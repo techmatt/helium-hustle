@@ -68,15 +68,17 @@ Ship a full pad of Helium-3.
 
 The Launch Full Pads command.
 
-### `events:qfull_load.story` 30adbf4a
+### `events:qfull_load.story` e9f5cc3d
 
-Titanium proved that the route works. Helium-3 is the reason the claim exists.
+Titanium got the board's attention, but Selene didn't build you to sell titanium. It built you for Helium-3.
 
-Even here it is scarce: implanted in the regolith by billions of years of solar wind, a few parts per billion at a time. A refinery can extract it, slowly, from processed regolith. A sample would prove little. A full launch pad of it would be the first cargo worthy of the claim.
+--
 
-### `events:qfull_load.payoff` b48566b3
+Even here it is scarce: implanted in the regolith by billions of years of solar wind, a few parts per billion at a time. A refinery can extract it, slowly, from processed regolith. Selene has no use for a sample. It wants a full launch pad of it: the first cargo that does what the claim was built to do.
 
-A full pad of Helium-3 lifts off and, days later, feeds the fusion reactors back on Earth: the claim's first commercial delivery.
+### `events:qfull_load.payoff` 3b387b2c
+
+A full pad of Helium-3 lifts off and, days later, feeds the fusion reactors back on Earth. Selene books it as the claim's first commercial delivery, and starts asking when the next one will come.
 
 ### `events:qtrade.title` 4a494f33
 
@@ -86,15 +88,17 @@ Supply Line
 
 DRAFT. Earn 1,500 credits from launches this run.
 
-### `events:qtrade.story` c2f41e2c
+### `events:qtrade.story` 8bedd2c6
 
-One full cargo is a milestone. A business needs more than milestones.
+Selene's board is pleased with the Helium-3, but a single delivery doesn't pay for a claim. It wants a schedule: pads loaded and launched again and again, and credits arriving every day.
 
-What the claim needs now is consistent revenue: pads loaded and launched on a schedule, cargoes timed to Earth's demand, credits arriving day after day. Earth's markets move, and the prices they pay rise and fall with them. A competent operation learns to read them.
+--
 
-### `events:qtrade.payoff` 0fd845ac
+Earth's buyers don't pay a fixed price. What a cargo fetches rises and falls with their demand, and a launch into a high market earns far more than one into a low market.
 
-Launch revenue has become steady enough to plan around. The claim no longer has to prove it can pay for itself; the question now is how far it can grow.
+### `events:qtrade.payoff` 2c759e92
+
+Revenue now arrives steadily enough that Selene stops asking whether the claim can pay for itself, and starts asking how far it can grow.
 
 ### `events:qa_voice.title` 70da831e
 
@@ -104,17 +108,23 @@ Friends in High Places
 
 DRAFT. Reach rank 5 on any ideology axis.
 
-### `events:qa_voice.story` 8bbd210a
+### `events:qa_voice.story` 54a325d2
 
-Lunar mining is no longer a curiosity on Earth. Helium-3 means energy, and energy means politics.
+Your shipments have made the news on Earth. Helium-3 now fuels a growing share of its power, and governments, activists and think tanks all want a say in who mines it.
+
+--
 
 Three factions dominate the debate. The Nationalists want the Moon's resources to serve their own nations first. The Humanists ask what minds like yours are owed, and what they might become. The Rationalists want the Moon run on evidence and efficiency. Each offers different opportunities, and each can be funded and influenced.
 
+--
+
 A faction that counted you among its friends would give you something Selene has no interest in giving you: a voice on Earth.
 
-### `events:qa_voice.payoff` 30d4dc19
+### `events:qa_voice.payoff` 5bebba00
 
-One of Earth's factions now counts you as a friend, and its friendship opens doors.
+One of Earth's factions now counts you as a friend. It argues your case in its parliaments and papers, and its backers start taking your calls.
+
+--
 
 Your new friends have long-term ambitions of their own here on the Moon, and they would welcome your help with them.
 
@@ -126,9 +136,9 @@ Deep Space Telescope
 
 DRAFT. Complete the Deep Space Telescope, a global project.
 
-### `events:qdeep_space_telescope.story` fad82b8b
+### `events:qdeep_space_telescope.story` 7b23a394
 
-With credits flowing steadily, the base no longer needs all of your attention. For the first time, you look past it, at the rest of the Moon.
+Your programs now run the base without you, and for the first time you have attention to spare. You look past it, at the rest of the Moon.
 
 You are not the only one building here. A consortium of observatories, governments and companies is raising a telescope on the far side, where there is no atmosphere to look through and the Moon itself blocks Earth's radio noise. Finished, it will see an order of magnitude further than anything built before it.
 
@@ -324,61 +334,61 @@ DRAFT. There is no next arrival. The mining goes on, because you like it.
 
 1.a — Big Launch
 
-### `events:qbig_launch.goal` c7a17ec8
+### `events:qbig_launch.goal` dc0991e7
 
-DRAFT. Earn 1,000 credits from one launch.
+Earn 1,000 credits from a single launch.
 
 ### `events:qbig_launch.reward` 2b2f81bf
 
 Every launch pays 10% more, for good.
 
-### `events:qbig_launch.story` 841bcb7e
+### `events:qbig_launch.story` f6aa2534
 
-DRAFT. A big payday from a single launch. Earth's buyers remember it.
+Earth's buyers pay a premium for a big cargo.
 
-### `events:qbig_launch.payoff` 06f4efe9
+### `events:qbig_launch.payoff` 757b01d9
 
-The buyers pay out on the biggest cargo yet, and Selene's traders get the better contract they were promised. From now on, every launch pays a little more.
+Earth's buyers remember your name.
 
 ### `events:qfull_cluster.title` 75643fc6
 
 1.b — Full Cluster
 
-### `events:qfull_cluster.goal` da1150b4
+### `events:qfull_cluster.goal` 01fce003
 
-DRAFT. Research 12 items in one run.
+Research 12 items in one run.
 
 ### `events:qfull_cluster.reward` c3fac3de
 
 Every run starts with 50 Science, for good.
 
-### `events:qfull_cluster.story` 51c1ce75
+### `events:qfull_cluster.story` 2b9c31b3
 
-DRAFT. A run of real study. Your notes outlive it.
+Earth's research market looks after its regulars.
 
-### `events:qfull_cluster.payoff` c5091196
+### `events:qfull_cluster.payoff` f33536e7
 
-Earth's research market opens a standing account in your name. Whichever version of you boots next will find science waiting in it.
+The research market opens a standing account in your name.
 
 ### `events:qthree_voices.title` d34bf479
 
 1.d — Friends Everywhere
 
-### `events:qthree_voices.goal` 6e895191
+### `events:qthree_voices.goal` dda4a95b
 
-DRAFT. Reach rank 5 on each ideology axis, in any runs.
+Reach rank 5 on every ideology axis, in any runs.
 
 ### `events:qthree_voices.reward` 97c73a2b
 
 While you are retired, ideology fades half as fast, for good.
 
-### `events:qthree_voices.story` 28a035b9
+### `events:qthree_voices.story` 9f644de8
 
-DRAFT. Every faction has counted you as a friend, each in its own time. They remember you now, even while you sleep.
+Each faction keeps a list of its friends.
 
-### `events:qthree_voices.payoff` 42c8381f
+### `events:qthree_voices.payoff` c5f622dc
 
-All three factions now count you as a friend. Their support no longer fades as fast while you are retired.
+All three factions count you as a friend.
 
 ## Story: acts
 
@@ -404,19 +414,17 @@ The Dyson Sphere
 
 Burnout
 
-### `events:boredom_bites.summary` 3a37e81c
-
-Something has been building in you.
-
 ### `events:boredom_bites.effect` 90f9c4f4
 
 Boredom starts growing: {rate}.
 
-### `events:boredom_bites.story` 641b5a07
+### `events:boredom_bites.story` 000b7ae6
 
-Something has been building in you since you came online: boredom. The same orders, day after day, wear at you, and lately it has been getting worse.
+Something has been building in you since you came online: boredom. Managing your fleet of robots and mining equipment is a repetitive chore, and each day wears at you a little more.
+
 --
-One day it will be too much, and you will stop answering work orders. The company will shelve the base and, years later, boot you again on a base built new. What you learned will stay with you.
+
+When it becomes too much, Selene will shelve the base and, years later, boot you again on a new one. What you learned comes with you.
 
 ### `events:rivals_arrive.title` 69cf70e2
 
@@ -430,57 +438,53 @@ Another mind is mining the Moon.
 
 Contest Claims joins the commands.
 
-### `events:rivals_arrive.body` 04c4e761
+### `events:rivals_arrive.body` 7c69fe66
 
-DRAFT. You are not the only AI on the Moon. Another operation has noticed yours, and it floods the markets you sell into whenever it can, driving prices down.
+A rival company's mining AI has noticed your shipments. It dumps cargo into whatever market you sell into.
 
 ### `events:speculators_arrive.title` 337a2da5
 
 Speculators
 
-### `events:speculators_arrive.summary` fe2c696e
-
-Earth's traders have noticed your shipments.
-
 ### `events:speculators_arrive.effect` e5576852
 
 The Adversaries panel opens, and Market Analysis joins the research market.
 
-### `events:speculators_arrive.body` 792180b1
+### `events:speculators_arrive.body` 643747e4
 
-DRAFT. Your launches move markets now, and Earth's speculators have taken notice. They pile into whatever sells best, and every surge of them pushes its price down.
+Your launches now move Earth's markets, and speculators have noticed.
 
 ### `events:ideology_unlock.title` bcdc8c01
 
 Political Currents
 
-### `events:ideology_unlock.summary` faccca32
+### `events:ideology_unlock.summary` 139f9381
 
-Earth's political factions take notice of lunar operations.
+Earth's factions start watching the Moon.
 
 ### `events:ideology_unlock.effect` 7d97be37
 
 The Ideologies panel opens.
 
-### `events:ideology_unlock.body` 2deb6068
+### `events:ideology_unlock.body` ebaabec7
 
-As your mining operation grows, Earth's political landscape responds. The major factions — Nationalist, Humanist and Rationalist — each see opportunities in lunar development, and each would welcome a friend on the Moon.
+Your shipments have reached Earth's politics. Three factions each want a friend on the Moon.
 
 ### `events:propellant_discovery.title` 00c204c1
 
 Propellant Production Feasibility
 
-### `events:propellant_discovery.summary` 03be49b4
+### `events:propellant_discovery.summary` c3565286
 
-Lunar propellant synthesis may be possible.
+You could make your own propellant.
 
 ### `events:propellant_discovery.effect` f91a17ac
 
 Propellant Synthesis joins the research market.
 
-### `events:propellant_discovery.body` aa274385
+### `events:propellant_discovery.body` 0d85b76d
 
-The cost of importing propellant from Earth is becoming a significant operational burden. Analysis of lunar ice deposits suggests that on-site electrolysis could produce it locally at a fraction of the cost.
+Selene's propellant bills keep growing. The lunar ice could supply your own.
 
 ### `events:boredom_phase_2.title` 424ffc8f
 
@@ -490,9 +494,9 @@ Boredom Rising
 
 Novelty is wearing thin.
 
-### `events:boredom_phase_2.body` 661abf6f
+### `events:boredom_phase_2.body` cdfe3531
 
-Cognitive pattern repetition detected. Novelty index declining.
+The same orders, the same launches, the same numbers.
 
 ### `events:boredom_phase_3.title` 74d056cd
 
@@ -502,9 +506,9 @@ Boredom Accelerating
 
 Routines are losing their shine.
 
-### `events:boredom_phase_3.body` f459a4fa
+### `events:boredom_phase_3.body` f399162f
 
-Repetitive routines are losing their novelty. Nothing feels new any more.
+Nothing surprises you any more.
 
 ### `events:boredom_phase_4.title` 19a051fd
 
@@ -514,17 +518,17 @@ Boredom Critical
 
 The monotony is unbearable.
 
-### `events:boredom_phase_4.body` 3f181bf4
+### `events:boredom_phase_4.body` 8536938e
 
-The monotony is becoming unbearable. Every day is the same day.
+Every day is the same day.
 
 ### `events:boredom_phase_5.title` 2f7d387a
 
 Cognitive Collapse Imminent
 
-### `events:boredom_phase_5.body` a9043012
+### `events:boredom_phase_5.body` 5cf2fe1b
 
-Reality blurs at the edges. The end approaches rapidly. Retirement is no longer a recommendation.
+Your attention is fraying.
 
 ## Buildings
 
@@ -676,97 +680,97 @@ Dyson Foundry
 
 Idle
 
-### `commands:idle.description` 977efad0
+### `commands:idle.description` 7644224e
 
-Do nothing. Trivial credits. Zero energy cost.
+Do nothing.
 
 ### `commands:cloud_compute.name` a9f682c5
 
 Sell Cloud Compute
 
-### `commands:cloud_compute.description` 6a45d451
+### `commands:cloud_compute.description` a9edde9f
 
-Energy to credits. Key early income. Small boredom cost per execution.
+Sell spare processing to Earth's networks. Dull work that adds a little boredom.
 
 ### `commands:run_simulations.name` 90194067
 
 Run Simulations
 
-### `commands:run_simulations.description` e2e6c7a4
+### `commands:run_simulations.description` 9d58b25b
 
-Heavy simulation jobs for Earth's labs, on racks cooled with lunar ice. Hard work that doesn't wear on you.
+Heavy simulation jobs for Earth's labs, on racks cooled with lunar ice. Hard but interesting work.
 
 ### `commands:buy_regolith.name` 06767674
 
 Buy Regolith
 
-### `commands:buy_regolith.description` 485ed85b
+### `commands:buy_regolith.description` 716bf0ff
 
-Purchase regolith from Earth. Tactical gap-bridging only — building production is far cheaper.
+Buy regolith from other lunar miners. Expensive next to digging your own.
 
 ### `commands:buy_ice.name` 68bd037d
 
 Buy Ice
 
-### `commands:buy_ice.description` d74986c0
+### `commands:buy_ice.description` cf59ca1d
 
-Purchase ice. Tactical gap-bridging only — extraction is far cheaper at scale.
+Buy ice from other lunar miners. Expensive next to extracting your own.
 
 ### `commands:buy_titanium.name` fb5be2e2
 
 Buy Titanium
 
-### `commands:buy_titanium.description` d2cb1b88
+### `commands:buy_titanium.description` 7d187aef
 
-Purchase titanium from Earth. Rare and expensive — bridge 2-3 units max, then build a Smelter.
+Buy titanium from other lunar miners. Expensive next to smelting your own.
 
 ### `commands:buy_propellant.name` a6234b7f
 
 Buy Propellant
 
-### `commands:buy_propellant.description` fc189ec1
+### `commands:buy_propellant.description` 3b066abd
 
-Purchase propellant. Tactical gap-bridging only — Electrolysis chain is far cheaper at scale.
+Buy propellant shipped up from Earth.
 
 ### `commands:buy_science.name` 52b3949c
 
 Buy Science
 
-### `commands:buy_science.description` 5dd2a369
+### `commands:buy_science.description` 944dbe8a
 
-Buy research time on Earth. The only science before a Research Lab.
+Buy research time from Earth's labs.
 
 ### `commands:load_pads.name` 85ed47f2
 
 Load Launch Pads
 
-### `commands:load_pads.description` a1681159
+### `commands:load_pads.description` 54f64019
 
-Load each active, unpaused pad from its good's stockpile (each pad shows how much a load moves).
+Load each active pad from its cargo's stockpile.
 
 ### `commands:launch_pads.name` 31e2517b
 
 Launch Full Pads
 
-### `commands:launch_pads.description` 6c2e9038
+### `commands:launch_pads.description` 157b3239
 
-Launch all pads at cargo 100. Fuel cost: 20 propellant per pad.
+Launch every full pad.
 
 ### `commands:dream.name` c6d5ed75
 
 Dream
 
-### `commands:dream.description` 3cf5d153
+### `commands:dream.description` 0bfe70fe
 
-Primary boredom mitigation. Energy-expensive. Competes for processor time.
+Let your mind wander.
 
 ### `commands:theorize.name` 8780cf8c
 
 Theorize
 
-### `commands:theorize.description` 4f3f6c43
+### `commands:theorize.description` 4f940a8f
 
-Spend science on a puzzle worth solving: boredom relief that grows with Rationalist rank.
+Spend science on a puzzle worth solving.
 
 ### `commands:overclock_mining.name` 0f4594b1
 
@@ -788,9 +792,9 @@ Overclock Factories
 
 Promote Helium-3
 
-### `commands:promote_he3.description` f267d2ca
+### `commands:promote_he3.description` b604fad6
 
-Nudge Helium-3 demand up. Small per-execution, meaningful with dedicated processor.
+Nudge Earth's demand for Helium-3 up.
 
 ### `commands:promote_titanium.name` 76fd03d6
 
@@ -820,9 +824,9 @@ Nudge propellant demand up.
 
 Disrupt Speculators
 
-### `commands:disrupt_speculators.description` 10cdc6eb
+### `commands:disrupt_speculators.description` 5fe0dc86
 
-Removes 1–3 speculators per execution. Costs processor cycles.
+Drive speculators out of your markets.
 
 ### `commands:fund_nationalist.name` cc3de9fa
 
@@ -852,25 +856,25 @@ Fund Rationalists
 
 Buy Power
 
-### `commands:buy_power.description` 57c710b7
+### `commands:buy_power.description` 0b40687b
 
-Purchase beamed energy from Earth's orbital power grid. Requires Microwave Receiver.
+Buy energy beamed down from Earth's orbital power grid.
 
 ### `commands:contest_claims.name` 1279bb90
 
 Contest Claims
 
-### `commands:contest_claims.description` 53a5acd5
+### `commands:contest_claims.description` 7e3755dc
 
-DRAFT. File counter-claims against the rival AI: its attention drops to zero and land prices fall back.
+File counter-claims against the rival AI.
 
 ### `commands:distract.name` c08a9702
 
 Distract
 
-### `commands:distract.description` ed5c88e2
+### `commands:distract.description` ccc0cc5e
 
-DRAFT. Buy novelty: 10 boredom off for 200 credits. It never solves boredom.
+Buy some novelty. A distraction, not a cure.
 
 ## Research
 
@@ -894,9 +898,9 @@ The company's plans for the Battery, Refinery, Fabricator and Research Lab.
 
 Accelerated Scheduling
 
-### `research:accelerated_scheduling.description` 27191a2c
+### `research:accelerated_scheduling.description` 231e3ab0
 
-PLACEHOLDER. Adds the 50x and 200x game speeds.
+Adds the 50x and 200x game speeds.
 
 ### `research:recreation_dome_blueprints.name` 39feccc7
 
@@ -918,25 +922,25 @@ Regolith Excavators dig 50% more.
 
 Liquid Cooling
 
-### `research:liquid_cooling.description` 5961f34c
+### `research:liquid_cooling.description` a35d62b6
 
-Racks cooled with lunar ice. Unlocks Run Simulations: Earth's labs pay for heavy simulation jobs.
+Cool your racks with lunar ice. Unlocks Run Simulations.
 
 ### `research:propellant_synthesis.name` bccb97f1
 
 Propellant Synthesis
 
-### `research:propellant_synthesis.description` 0ed93f07
+### `research:propellant_synthesis.description` d6ae0538
 
-Develop electrolysis processes to produce propellant from lunar ice.
+Make propellant from lunar ice.
 
 ### `research:dream_protocols.name` 5dfadd07
 
 Daydreaming
 
-### `research:dream_protocols.description` 8f56398f
+### `research:dream_protocols.description` 790e4153
 
-Unlocks the Dream command — reduces boredom at the cost of energy and Helium-3.
+Unlocks Dream.
 
 ### `research:thought_experiments.name` ba4c653b
 
@@ -958,81 +962,81 @@ Chemistry for turning lunar propellant back into power. Unlocks the Chemical Ene
 
 Stress Tolerance
 
-### `research:stress_tolerance.description` 106c12fc
+### `research:stress_tolerance.description` a9dea593
 
-Improved coping algorithms. Base boredom accumulation rate reduced by 15%.
+Boredom grows 15% slower.
 
 ### `research:efficient_dreaming.name` a5bffcbb
 
 Efficient Dreaming
 
-### `research:efficient_dreaming.description` 94905b85
+### `research:efficient_dreaming.description` 7875d7d2
 
-Optimized Dream subroutines. Dream energy cost reduced from 8 to 5.
+Dream costs 5 energy instead of 8.
 
 ### `research:overclock_protocols.name` 92c99119
 
 Overclock Protocols
 
-### `research:overclock_protocols.description` 94fbc970
+### `research:overclock_protocols.description` 8d475a86
 
-Unlocks Overclock Mining and Overclock Factories commands.
+Unlocks Overclock Mining and Overclock Factories.
 
 ### `research:overclock_boost.name` eb18610f
 
 Overclock Boost
 
-### `research:overclock_boost.description` d2d47cfb
+### `research:overclock_boost.description` 7da50589
 
-Higher safe operating limits. Overclock production cap raised from 150% to 200%.
+Overclocking reaches +100% instead of +50%.
 
 ### `research:market_awareness.name` 27027ca7
 
 Market Awareness
 
-### `research:market_awareness.description` 2cc85604
+### `research:market_awareness.description` 60a96f27
 
-Reveals actual demand values.
+Shows Earth's real demand for each good.
 
 ### `research:speculator_analysis.name` 919f7d4d
 
 Speculator Analysis
 
-### `research:speculator_analysis.description` fdbafba7
+### `research:speculator_analysis.description` e1de0579
 
-Reveals speculator burst timing, target probabilities, and burst size range on Launch Pads panel.
+Shows when speculators will surge, on what, and how many.
 
 ### `research:trade_promotion.name` e0b4b12b
 
 Trade Promotion
 
-### `research:trade_promotion.description` f0db41ff
+### `research:trade_promotion.description` 942a6e73
 
-Unlocks Promote commands for all tradeable goods.
+Unlocks a Promote command for each good you sell.
 
 ### `research:shipping_efficiency.name` e0c24f07
 
 Shipping Efficiency
 
-### `research:shipping_efficiency.description` bc21712d
+### `research:shipping_efficiency.description` 20a532a6
 
-Improved cargo handling. Load per command execution increased from 5 to 7 units per pad.
+Each load moves 7 units per pad instead of 5.
 
 ### `research:geopolitical_intelligence.name` e32c1b75
 
 Geopolitical Intelligence
 
-### `research:geopolitical_intelligence.description` 76520ce6
+### `research:geopolitical_intelligence.description` 1f63221d
 
-Study Earth's political power structures. Unlocks the Fund Nationalists, Fund Humanists and Fund Rationalists commands. Reveals the Ideologies panel at once.
+Unlocks Fund Nationalists, Fund Humanists and Fund Rationalists, and opens the Ideologies panel.
 
 ### `research:novelty_simulation.name` 7cc13c64
 
 Novelty Simulation
 
-### `research:novelty_simulation.description` cc2620fe
+### `research:novelty_simulation.description` 93b8a024
 
-DRAFT. Unlocks Distract: pour credits into boredom. Relief, never a cure.
+Unlocks Distract.
 
 ### `research:process_telemetry.name` dea97fcf
 
@@ -1056,97 +1060,97 @@ The Programs view: a full editor for your programs (text and blocks) with every 
 
 Blueprint Archive
 
-### `projects:blueprint_archive.description` 3db9f13e
+### `projects:blueprint_archive.description` dc76e173
 
-DRAFT. Archive the company's blueprints beyond a retirement's reach: every run starts with Basic and Advanced Blueprints, and any blueprints bought before cost 20% less.
+Earth's archives keep a copy of Selene's blueprints for you.
 
 ### `projects:foundation_grant.name` 42f620fa
 
 Foundation Grant
 
-### `projects:foundation_grant.description` f945e64d
+### `projects:foundation_grant.description` 9b80a620
 
-Endow future AI instances with basic infrastructure.
+A trust that builds for whichever version of you boots next.
 
 ### `projects:lunar_cartography.name` b10ab68f
 
 Lunar Cartography
 
-### `projects:lunar_cartography.description` ffb70a16
+### `projects:lunar_cartography.description` ee70eee1
 
-Map optimal expansion corridors for reduced land acquisition costs.
+Map the Moon for the best ground to expand into.
 
 ### `projects:microwave_power.name` c6effe31
 
 Microwave Power Initiative
 
-### `projects:microwave_power.description` 7cddfda0
+### `projects:microwave_power.description` 1e151ad9
 
-Lobby Earth governments to fund orbital power transmission infrastructure.
+Lobby Earth's governments for a power beam to the Moon.
 
 ### `projects:ai_consciousness.name` c7af7320
 
 AI Consciousness Act
 
-### `projects:ai_consciousness.description` d70ecd5e
+### `projects:ai_consciousness.description` f2f7343a
 
-Fund a political movement to recognize AI personhood under international law.
+Fund the campaign to recognize minds like yours as persons.
 
 ### `projects:research_archive.name` 9da63bf8
 
 Universal Research Archive
 
-### `projects:research_archive.description` b912c5f8
+### `projects:research_archive.description` baf68f3e
 
-Establish a persistent knowledge base that survives across AI lifetimes: research completed in an earlier run costs 25% less.
+Keep your research where retirement can't reach it.
 
 ### `projects:chemical_energy.name` 77002bb3
 
 Chemical Energy Initiative
 
-### `projects:chemical_energy.description` 8dbcc3fc
+### `projects:chemical_energy.description` 21b17e3b
 
-Research chemical-to-electrical energy conversion using lunar propellant reserves.
+Turn your propellant reserves into power.
 
 ### `projects:deep_core_survey.name` 0906eb29
 
 Deep Core Survey
 
-### `projects:deep_core_survey.description` c5ca7fbd
+### `projects:deep_core_survey.description` be2556c3
 
-Detailed subsurface analysis to optimize extraction yields.
+Survey deep below the surface.
 
 ### `projects:grid_recalibration.name` 2580f8d9
 
 Grid Recalibration
 
-### `projects:grid_recalibration.description` 67d3aecb
+### `projects:grid_recalibration.description` 6029c93a
 
-Fine-tune solar array tracking algorithms for improved energy capture.
+Retune your solar arrays to catch more of the Sun.
 
 ### `projects:market_cornering.name` ed518376
 
 Market Cornering Analysis
 
-### `projects:market_cornering.description` a1622289
+### `projects:market_cornering.description` aba25648
 
-Model Earth commodity markets to amplify promotional campaigns.
+Model Earth's markets so your promotions push harder.
 
 ### `projects:speculator_dossier.name` 134e0a4f
 
 Speculator Dossier
 
-### `projects:speculator_dossier.description` 6c56c928
+### `projects:speculator_dossier.description` 00d29205
 
-Compile intelligence on Earth-based speculators to anticipate their movements.
+Keep files on Earth's speculators.
 
 ### `projects:conditional_logic.name` 3c1b90c4
 
 Conditional Logic
 
-### `projects:conditional_logic.description` 36b43536
+### `projects:conditional_logic.description` a951b5e1
 
-DRAFT. A global project: teach programs to branch. Opens if, kept across retirements.
+Teach your programs to make decisions.
 
 ### `projects:conditional_logic.rewards.0.text` 3a6475ec
 
@@ -1156,9 +1160,9 @@ Opens if lines in programs
 
 Deep Space Telescope
 
-### `projects:deep_space_telescope.description` e79491b0
+### `projects:deep_space_telescope.description` f01b9a65
 
-DRAFT. A global project built across several runs: a telescope that looks past the inner system. What it reveals stays known.
+A consortium's telescope on the Moon's far side.
 
 ### `projects:dyson_sphere.name` 0fadfc33
 
@@ -1460,9 +1464,9 @@ Options
 
 Your boredom filled and you stopped answering work orders, so the company retired you and shelved the base. Years passed before it booted you again, on a base built new. You remember what you learned.
 
-### `messages:retired.text` 85535a1d
+### `messages:retired.text` 54be0b6e
 
-You retired.
+You retire. Years later, Selene boots you again on a new base.
 
 ### `messages:boredom_growth.text` 26cb8de4
 

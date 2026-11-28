@@ -35,7 +35,7 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
   offers *Replay its story* (its modals). The spine is one unbroken line behind every dot,
   the active beat's included, with side quests branching off it.
 - **Right panel (Matt, 2026-11-26; 112).** Top to bottom: the main-quest box (pinned); the program;
-  **Events**, one line per one-off event fired this run (title and its one-line summary, no
+  **Events**, one line per one-off event fired this run (title and its one-line summary, if any; no
   body or Effect) and per project completion this run ("Project complete."; 124), newest
   first, a click reopening its popup; **Side Quests** (Matt,
   2026-11-26), a fold like Events, "Side Quests (done/started)", folded showing the
