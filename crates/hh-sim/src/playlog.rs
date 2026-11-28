@@ -234,7 +234,7 @@ impl Log {
         for (n, tick, t, v) in parsed {
             let kind = field(&v, "kind", n)?.as_str().ok_or(format!("line {n}: kind"))?.to_string();
             match kind.as_str() {
-                "record_start" | "snapshot" | "landmark" | "run_end" => {
+                "record_start" | "snapshot" | "landmark" | "event" | "run_end" => {
                     has_record = true;
                     record.read(&v);
                 }
@@ -643,10 +643,11 @@ pub fn record_line(log: &Log) -> String {
     match &log.record {
         None => "play record: none (logs written before 135 keep none)".to_string(),
         Some(r) => format!(
-            "play record: {} snapshots, {} milestones, {} landmarks, {} runs ended{}",
+            "play record: {} snapshots, {} milestones, {} landmarks, {} events, {} runs ended{}",
             r.snapshots,
             r.milestones.len(),
             r.landmarks.len(),
+            r.events.len(),
             r.runs.len(),
             match r.start {
                 Some((_, run, day, true)) => format!("; begun mid-career at run {run} day {day} (a save from before records)"),

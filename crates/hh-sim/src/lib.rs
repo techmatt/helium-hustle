@@ -21,6 +21,7 @@ pub mod params;
 pub mod pool;
 pub mod playlog;
 pub mod playrecord;
+pub mod search;
 pub mod summary;
 pub mod vs;
 
@@ -47,6 +48,8 @@ pub const USAGE: &str = "usage:
                                                    --at T: the state at career tick T instead, what walls a run in)
   hh-sim summarize GAMES.jsonl [--milestones F]    a read's games: each run, the milestones, the career at the end
   hh-sim agents                                    the ladder's rungs
+  hh-sim search [--tier T] [--seeds N] [--first-seed S] [--budget N] [--threads T] [--max-ticks N] [--start a,b] [--write] [--eval NAME] [--agent SPEC]
+                                                   plans by rollout on run 1 (configs/sim/plans/; --eval: one plan's run-1 table, --agent: a player's)
   hh-sim axes [--seeds N] [--first-seed S] [--skills skilled,medium] [--axes a,b] [--runs N] [--max-ticks N]
               [--config F] [--set module.key=value]... [--threads T]
                                                    the committed ideology players: run and day each first reaches rank 5
@@ -246,6 +249,9 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     }
     if cmd == "axes" {
         return axes::run(rest);
+    }
+    if cmd == "search" {
+        return search::run(rest);
     }
     let o = parse(rest)?;
     if cmd != "replay" && cmd != "objectives" && !o.rest.is_empty() {

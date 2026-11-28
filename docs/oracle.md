@@ -18,7 +18,7 @@ author, cloned, plays a copy of the game under the goals, and the score picks. T
 looks exactly when the author would (plans fall due at its next look) and rollouts look as
 often, so a rollout of the current goals is what will happen.
 
-- **Strategy** (each run's start, every `replan` ticks, default 500: so an uncommitted oracle
+- **Strategy** (without a plan; each run's start, every `replan` ticks, default 500: so an uncommitted oracle
   may start Friends in High Places' campaign up to ~500 days late; a committed one also re-chooses at once
   when Friends in High Places starts or ends and when its campaign's project completes): standing bundles, a fixed table
   (`strategies`, its rows documented there; `strategy=k` pins row k): the author's own,
@@ -26,6 +26,15 @@ often, so a rollout of the current goals is what will happen.
   funded. Each is played `long` ticks through retirements. The quests profile, while 1.5 Friends in High Places is
   under way, tries one campaign per axis (`campaign`: trade, Dream held, the axis funded, then
   its rank-5 project) and keeps the best.
+- **On a plan** (`plan=<name>`, Matt's ruling 2026-11-28; the skilled tier and
+  `vs-human --skilled` run `plan=skilled`): no fixed table and no tactics. At each phase
+  switch of the plan (`agents/plan.rs`) and every `replan` ticks it plays the plan beside
+  one change each to the current phase (`strategy::plan_options`: a lab more or fewer, each
+  visible research first, the side-by-side projects reversed, the bank off, the funding
+  reserve) for `long` ticks and keeps the best; a rollout scores as below, plus 1,000,000
+  for each of Blueprint Archive and Lunar Cartography it finishes in run 1. A phase's
+  `hold` also stops the prestige retirement. The same plan without rollouts is the cheaper
+  skilled proxy (`author:plan=skilled`, [agents.md](agents.md) *Plans*).
 - **Committed** (`commit=k`, 130; 1 Nationalist, 2 Humanist, 3 Rationalist, the author's
   knob too): every strategy carries `Directives::commit` (only the axis's boredom tool:
   Dream, Theorize, or Recreation Domes bought from half the cap; its tool's research, and

@@ -20,6 +20,7 @@ pub mod author;
 pub mod builder;
 pub mod handsoff;
 pub mod loadout;
+pub mod plan;
 pub mod oracle;
 pub mod progress;
 pub mod random;
@@ -216,10 +217,17 @@ pub fn build(player: &str, seed: u64, ms: &Milestones) -> Result<Box<dyn Agent>,
     let (kind, rest) = spec.split_once(':').unwrap_or((spec, ""));
     let mut knobs = BTreeMap::new();
     let mut loadout_path = None;
+    let mut plan = None;
     for kv in rest.split(',').filter(|s| !s.is_empty()) {
         let (k, v) = kv.split_once('=').ok_or_else(|| format!("agent {spec:?}: expected key=value, got {kv:?}"))?;
         if kind == "handsoff" && k == "loadout" {
             loadout_path = Some(v);
+            continue;
+        }
+        // `plan=<name>`: a tier or seed plan of the plan file (`plan.rs`), or a path to
+        // a plan's JSON (native only).
+        if (kind == "author" || kind == "oracle") && k == "plan" {
+            plan = Some(read_plan(v)?);
             continue;
         }
         let v: i64 = v.parse().map_err(|_| format!("agent {spec:?}: {k}={v} is not an integer"))?;
@@ -237,7 +245,11 @@ pub fn build(player: &str, seed: u64, ms: &Milestones) -> Result<Box<dyn Agent>,
         }
         "author" => {
             knobs.check(author::KNOBS, kind)?;
-            Ok(Box::new(author::Author::new(&knobs)))
+            let a = author::Author::new(&knobs);
+            Ok(Box::new(match plan {
+                Some(p) => a.with_plan(p),
+                None => a,
+            }))
         }
         "handsoff" => {
             knobs.check(&handsoff::knobs(), kind)?;
@@ -247,7 +259,7 @@ pub fn build(player: &str, seed: u64, ms: &Milestones) -> Result<Box<dyn Agent>,
         }
         "oracle" => {
             knobs.check(oracle::KNOBS, kind)?;
-            Ok(Box::new(oracle::Oracle::new(&knobs, ms)?))
+            Ok(Box::new(oracle::Oracle::new(&knobs, ms, plan)?))
         }
         "planner" => Err(format!("agent {kind:?} is a hook for a later rung, not built yet")),
         _ => Err(format!(
@@ -255,6 +267,16 @@ pub fn build(player: &str, seed: u64, ms: &Milestones) -> Result<Box<dyn Agent>,
             RUNGS.iter().map(|r| r.0).collect::<Vec<_>>().join(", ")
         )),
     }
+}
+
+/// A `plan=<name>` knob's plan: the plan file's tier or seed of that name, else a
+/// plan JSON file at that path (native only).
+fn read_plan(name: &str) -> Result<plan::Plan, String> {
+    if !name.ends_with(".json") {
+        return plan::PlanFile::named(name);
+    }
+    let text = read_loadout(name).map_err(|e| e.replace("loadout=", "plan="))?;
+    serde_json::from_str(&text).map_err(|e| format!("plan={name}: {e}"))
 }
 
 /// A `loadout=<path>` knob's file (native only).

@@ -189,9 +189,9 @@ impl Recorder {
     /// lines are `take_start`'s.
     #[wasm_bindgen(constructor)]
     pub fn new(state_json: &str, resumed: bool) -> Result<Recorder, JsValue> {
-        let (_, g) = load(state_json)?;
+        let (r, g) = load(state_json)?;
         let ms = milestones()?;
-        let (rec, start) = hh_sim::playrecord::Recorder::new(&ms, &g, resumed);
+        let (rec, start) = hh_sim::playrecord::Recorder::new(&ms, &r, &g, resumed);
         Ok(Recorder { rec, ms, start })
     }
 

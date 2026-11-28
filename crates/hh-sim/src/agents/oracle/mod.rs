@@ -3,7 +3,10 @@
 //! copies of the game (its privilege: [`Player::fork`], the future included)
 //! and keeps what scores best:
 //!
-//! - **Strategy** (each new run, and every `replan` ticks): a bundle of
+//! - **On a plan** (`plan=<name>`, 147): no table and no tactics; at each phase
+//!   switch and every `replan` ticks, the plan beside one change each to its current
+//!   phase ([`strategy::plan_options`]), the best by rollout kept (docs/oracle.md).
+//! - **Strategy** (without a plan; each new run, and every `replan` ticks): a bundle of
 //!   standing goals ([`strategies`], a fixed table: the author's own; trade,
 //!   i.e. Trade Promotion research, the market program and a different good
 //!   on each pad, with the main program run last; an ideology axis funded;
@@ -111,6 +114,10 @@ impl Looks {
 
 pub struct Oracle {
     base: Author,
+    /// The plan's phase and research bought at the last look (a plan-runner:
+    /// `plan=<name>`): a change is a decision point.
+    phase: Option<usize>,
+    bought: usize,
     w: Weights,
     pub profile: Profile,
     /// The milestones it scores (the career's).
@@ -169,7 +176,7 @@ pub struct Oracle {
 impl Oracle {
     /// An oracle scoring milestones `ms`. A `strategy` knob past the table's
     /// end is refused.
-    pub fn new(k: &Knobs, ms: &Milestones) -> Result<Self, String> {
+    pub fn new(k: &Knobs, ms: &Milestones, plan: Option<super::plan::Plan>) -> Result<Self, String> {
         let pin = k.get("strategy", -1);
         let rows = strategies().len();
         if usize::try_from(pin).is_ok_and(|i| i >= rows) {
@@ -185,6 +192,7 @@ impl Oracle {
         let mut base = Author::new(&Knobs([("cond".to_string(), 0)].into_iter().collect()));
         base.set_gaps(1, k.get("max_gap", 10).max(1) as u64);
         base.set_stale_days(stale_days);
+        base.run_plan = plan;
         Ok(Oracle {
             base,
             w,
@@ -229,6 +237,8 @@ impl Oracle {
             rollouts: 0,
             note: String::new(),
             base_acted: false,
+            phase: None,
+            bought: 0,
         })
     }
 
@@ -280,7 +290,7 @@ impl Agent for Oracle {
         // A stale run held by Dream retires.
         let stale = day.saturating_sub(self.built_day) >= self.stale_days;
         // (Committed, the author's own rule decides: `Directives::retires_stale`.)
-        if self.base.dir.sustain && self.commit.is_none() && stale && p.view().can_retire {
+        if self.base.dir.sustain && !self.base.dir.hold && self.commit.is_none() && stale && p.view().can_retire {
             let _ = p.apply(&Action::Retire);
             return;
         }
@@ -305,8 +315,22 @@ impl Agent for Oracle {
                 }
             }
         }
+        // A plan-runner: the plan's phase switches are decision points too.
+        // A research bought is one too (Matt, 2026-11-28: research buys, lab and phase
+        // switches, project choice).
+        let phase = self.base.run_plan.as_ref().and_then(|pl| pl.phase(p.view()));
+        let bought = p.view().research.iter().filter(|r| r.done).count();
+        if self.base.run_plan.is_some() && (phase != self.phase || bought != self.bought) {
+            self.phase = phase;
+            self.bought = bought;
+            self.next_strategy = tick;
+        }
         if tick >= self.next_strategy {
-            self.choose_strategy(p);
+            if self.base.run_plan.is_some() {
+                self.choose_plan(p);
+            } else {
+                self.choose_strategy(p);
+            }
             self.next_strategy = tick + self.replan;
         }
         // A target bought: its goal is met, plan again now.
@@ -316,7 +340,9 @@ impl Agent for Oracle {
                 self.next_plan = tick;
             }
         }
-        if tick >= self.next_plan {
+        // A plan-runner has no tactics: its decision points are the plan's (Matt,
+        // 2026-11-28: research, labs and phase switches, project choice), above.
+        if tick >= self.next_plan && self.base.run_plan.is_none() {
             self.plan(p);
             self.next_plan = tick + self.every;
         }

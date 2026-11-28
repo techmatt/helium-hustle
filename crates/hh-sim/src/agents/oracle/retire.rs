@@ -17,6 +17,8 @@ impl Oracle {
         let can = p.view().can_retire;
         // Committed, never while funding its axis toward rank 5 this run.
         let committed_ok = self.base.dir.commit.is_none() || self.base.dir.retires_stale(p.view());
+        // A plan's hold: the plan, not the prestige rule, keeps the run.
+        let committed_ok = committed_ok && !self.base.dir.hold;
         let g = p.state();
         let open = self.retire && can && committed_ok && g.run.day >= self.min_run;
         if !open {

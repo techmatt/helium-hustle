@@ -121,7 +121,8 @@ it in the header's `warnings:` line, led by its kind. Before its report, every i
 tripped check. Its kinds (each defined in the script's docstring, with its flags) are
 **parity**, **tunables** (exceptions, each with its reason, in `scripts/warning_checks.json`),
 **platform-floats**, **balance** (the judge: `docs/principles.md`, *The judge*), **docs**,
-**qa** and **checks**.
+**qa**, **checks** and **human** (the human floor: the skilled player behind a logged human
+career on a run-1 milestone; off unless `--human`, ~2.5 minutes, a heavy read).
 
 And one by hand, also kind **docs:** a rules change without its `docs/rules-history.md` row, or
 a `RULES_REVISION` bump without the golden constants moved (or the reverse).

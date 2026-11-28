@@ -368,7 +368,21 @@ export function justMoved(): boolean {
 
 /** The player opened a panel or a program tab (the play log keeps where attention went). */
 export function noteOpened(kind: 'panel' | 'program_tab', id: string | number): void {
+  lastLookAt = Date.now();
   playlog.log(kind, kind === 'panel' ? { panel: id } : { program: id });
+}
+
+/** Human pacing (147), on each `action` line the player made: real minutes since their
+ * previous action (`gap_min`) and since they last opened a panel or tab (`look_min`), to
+ * the hundredth; null for the page's first. */
+let lastActAt: number | null = null;
+let lastLookAt: number | null = null;
+function pacing(): { gap_min: number | null; look_min: number | null } {
+  const now = Date.now();
+  const mins = (t: number | null) => (t === null ? null : Math.round((now - t) / 600) / 100);
+  const p = { gap_min: mins(lastActAt), look_min: mins(lastLookAt) };
+  lastActAt = now;
+  return p;
 }
 
 export function seen(key: string): void {
@@ -742,7 +756,7 @@ export function act(action: Action): boolean {
     if (head().career.run_number !== run) endedState = before;
     const tick = head().tick;
     game.actions.push({ tick, action });
-    playlog.log('action', { tick, action });
+    playlog.log('action', { tick, action, ...pacing() });
     observe();
     store.notice = null;
   } catch (e) {

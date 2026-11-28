@@ -80,17 +80,22 @@ quarter of the player's tick apart: `vs_human` in `configs/sim/milestones.json`)
 bought nothing), with each side's next five purchases. `--json`: one line, every row's
 `GameResult` and the divergence. Exit 1 if the log doesn't replay to its fingerprint.
 **`--skilled`** (131; from the record since 135) reads the log's **play record** instead
-of replaying it, so it works on a log from any revision: the human's milestones and long
-goals as the log recorded them, beside the skilled player (`skilled=oracle:profile=4`,
-minutes for a long career) on today's rules, the log's config and seed, for as many ticks:
-each milestone's run and day, each global project's first completion, the first rank 5 this
-run (its axis), projects done and credits a day by run (the player's from
-`GameResult::landmarks`). The skilled side's actions and state: `trace --agents
-oracle:profile=4 --first-seed <the log's seed>` (`--at T`) plays the same career when the
-log's config is the baseline's (146). Alone: no `--agents` or `--humans`. A log from before 135 has no
-record and says so. Logs land where web/README.md, *Play logs*, says: Matt's in
-`C:\Code\gdrive-sync\helium-hustle\playlogs\` (kept for good), one file per career, every
-session on the `game` target or `vite preview`, nothing to press.
+of replaying it, so it works on a log from any revision, beside the skilled player
+(`skilled=oracle:profile=4,plan=skilled`: the oracle on the searched plan, [agents.md](agents.md) *Plans*; minutes for a long career) on today's rules, the log's config
+and seed, for as many ticks: each milestone's run and day, each main quest's completion and
+research's first purchase (147: the record's `event` lines; the skilled career's actions
+are played again under the same recorder, so both sides read alike), each global project's
+first completion and the first, the first rank 5 this run (its axis), projects done and
+credits a day by run. **Human floor** (Matt, 147; a warning, never gating): an `At/ahead`
+column (`yes`: met at or before the human by run then day, or the human never did) on the
+milestones, main quests and first project; a run-1 one the skilled player is behind on
+prints `warning: human floor: <goal> skilled run 1 day X, human day Y` (`--json`:
+`human_floor`), and `warning_checks.py --human` runs it over every recorded, unaccelerated
+log. The skilled side's play: `trace --agents oracle:profile=4,plan=skilled --first-seed <seed>` when
+the log's config is the baseline's (146). Alone: no `--agents` or `--humans`. A log from
+before 135 has no record and says so; one from before 147 has no quest or research rows on
+its side. Logs land where web/README.md, *Play logs*, says (Matt's in
+`C:\Code\gdrive-sync\helium-hustle\playlogs\`, kept for good).
 
 **Old logs.** Loading is tolerant: a header config missing a key added since takes
 today's default (`configs/baseline.json`) and one with a key since removed drops it, each
@@ -147,9 +152,9 @@ baseline), 3010-3012 (011, sup.), 3013-3015 (011, the oracle's final read), 3016
 loadouts), 4-8 (036, development), 3024-3039 (036, sup.), 3040-3047 (036, hands-off against
 main), 3048-3055 (037, sup.), 3056-3063 (037, verbs: hands-off share), 3064-3071 (038,
 sup.), 3072-3079 (038, done steps), 3080-3087 (039, hands-off retire and fund lines),
-0 (041, tuning), 3088-3093 (041, autopilot; 042, development), 3094-3096 (042), 3097-3104 (044), 3105-3112 (046, paired), 3113-3118 (060, sup.), 3119-3124 (060, loadouts), 3125-3130 (061, hands-off loadout), 3131-3136 (062, hands-off retire line), 3137-3142 (065, step-cost players, fresh read), 3143-3146 (074, the author's run-1 opening), 3147-3149 (130, sup.), 3150-3152 (130, ideology parity final read), 3153-3155 (130, final), 3156-3158 (131, a final read before the diff review's bank fix), 3159-3161 (131, final read).
+0 (041, tuning), 3088-3093 (041, autopilot; 042, development), 3094-3096 (042), 3097-3104 (044), 3105-3112 (046, paired), 3113-3118 (060, sup.), 3119-3124 (060, loadouts), 3125-3130 (061, hands-off loadout), 3131-3136 (062, hands-off retire line), 3137-3142 (065, step-cost players, fresh read), 3143-3146 (074, the author's run-1 opening), 3147-3149 (130, sup.), 3150-3152 (130, ideology parity final read), 3153-3155 (130, final), 3156-3158 (131, a final read before the diff review's bank fix), 3159-3161 (131, final read), 3162-3163 (147, sup.), 3164-3165 (147, the skilled run-1 final read after the diff review, with seed 0).
 
-Next free: 3162
+Next free: 3166
 
 ## `run` and `replay`
 
@@ -181,10 +186,8 @@ view and act only through actions.
 
 ## `objectives`
 
-Plays one of the Godot optimizer's scenario files (`reference/scenarios/*.json`) with the
-script, limited to the scenario's available buildings and commands (Godot ids mapped to
-the port's), from a new game until the first run's forced retirement. It prints each
-objective's tick against its target window (`in`, `early`, `late`, `not hit`), when the
-scenario's end condition was met, and the career log. Objective types: `building` (with
-`count`), `resource` (stockpile `threshold`), `event` `shipment_complete` and
+Plays a Godot optimizer scenario file (`reference/scenarios/*.json`) with the script,
+limited to its buildings and commands, until run 1's forced retirement, and prints each
+objective's tick against its window (`in`, `early`, `late`, `not hit`), the end condition
+and the career log. Objective types: `building`, `resource`, `event` `shipment_complete`,
 `boredom_N`. About 0.2 s.

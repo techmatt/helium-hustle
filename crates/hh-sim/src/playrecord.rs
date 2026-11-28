@@ -3,7 +3,7 @@
 //! change. Nothing in it is recomputed later: `hh-sim vs-human --skilled` reads it
 //! instead of replaying ([`PlayRecord`]).
 //!
-//! Four kinds of line, each with the career `tick` and the `run` and `day` it is about:
+//! Five kinds of line, each with the career `tick` and the `run` and `day` it is about:
 //! - `record_start`: the record's format, and whether it began mid-career (`resumed`, a
 //!   save from before records, so its first milestones read late);
 //! - `snapshot`, about every [`SNAPSHOT_DAYS`] run days and on each run's first look:
@@ -11,14 +11,16 @@
 //!   boredom, and credits earned this run;
 //! - `landmark`: `milestone:<id>`, `project:<id>` (a project's first completion),
 //!   `rank5:<axis>` (the first this-run rank 5 on that axis), each once a career;
-//! - `run_end`: a run's days, credits earned and credits a day.
+//! - `event` (147): one happening, `<what>:<id>` (the list: [`Seen`]);
+//! - `run_end`: a run's days, credits earned and credits a day, and (147) why it ended
+//!   (`forced` or `chosen`) and its [`RunSummary`].
 //!
 //! The milestones and landmarks are the sim's own measure ([`Marks`]), so the human's
 //! record and a sim player's career read alike.
 
 use std::collections::BTreeMap;
 
-use hh_core::modules::{economy, ideology};
+use hh_core::modules::{attention, economy, events, ideology, projects};
 use hh_core::{content, Fx, GameState, Rules};
 use serde::{Deserialize, Serialize};
 
@@ -46,11 +48,132 @@ pub enum Line {
         earned: i64,
     },
     Landmark { tick: u64, run: u32, day: u64, landmark: String },
-    RunEnd { tick: u64, run: u32, day: u64, earned: i64, per_day: f64 },
+    Event { tick: u64, run: u32, day: u64, event: String },
+    RunEnd {
+        tick: u64,
+        run: u32,
+        day: u64,
+        earned: i64,
+        per_day: f64,
+        /// `forced` or `chosen` (absent in a log from before 147).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        reason: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        summary: Option<RunSummary>,
+    },
+}
+
+/// A finished run in a few counts: the engine's own run stats, and the project
+/// completions the record saw in it.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RunSummary {
+    pub buildings_built: u32,
+    pub research: u32,
+    pub projects_done: u32,
+    pub shipments: u32,
 }
 
 fn whole(x: Fx) -> i64 {
     x.floor_int()
+}
+
+/// What the record last saw, so `event` lines are the differences (147). Each `event`
+/// names `<what>:<id>`:
+/// - `quest_start:<id>` (the main quest now active), `quest_done:<id>` (any quest
+///   completed, main or side);
+/// - `research:<id>`, bought this run;
+/// - `first:<building>`, the first copy owned this run (bought, built or granted after the
+///   run began: a run's starting buildings don't count);
+/// - `fund_start:<project>` and `fund_end:<project>` (its funding rates go from all zero
+///   to any nonzero, and back), `project_done:<project>` (each completion);
+/// - `adversary:<id>` and `adversary_gone:<id>` (speculators, rivals: present at their
+///   Attention threshold);
+/// - `fired:<event>`, a one-off event firing this run (`speculators_arrive`,
+///   `boredom_phase_3`; quests are `quest_*`);
+/// - `rank:<axis>:<n>`, an axis's ideology rank changing;
+/// - `log:<kind>:<id>`, a career log entry the others don't cover (achievements,
+///   unlocks, the timeline's: timeline, victory, earth tech, timeline end).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct Seen {
+    quest: Option<String>,
+    quests: std::collections::BTreeSet<String>,
+    research: std::collections::BTreeSet<String>,
+    built: std::collections::BTreeSet<String>,
+    funded: std::collections::BTreeSet<String>,
+    done: BTreeMap<String, u32>,
+    present: std::collections::BTreeSet<String>,
+    fired: std::collections::BTreeSet<String>,
+    ranks: BTreeMap<String, i64>,
+    log: usize,
+    /// Project completions this run (the run summary's).
+    run_projects: u32,
+}
+
+impl Seen {
+    fn now(r: &Rules, g: &GameState) -> Seen {
+        let c = content();
+        Seen {
+            quest: events::active_quest(g).map(|e| e.id.clone()),
+            quests: g.career.completed_quests.clone(),
+            research: g.run.research.clone(),
+            built: g.run.buildings.iter().filter(|(_, h)| h.owned > 0).map(|(k, _)| k.clone()).collect(),
+            funded: funded(g),
+            done: c.projects.iter().map(|p| (p.id.clone(), projects::completions(g, p))).collect(),
+            present: attention::ADVERSARIES.iter().filter(|a| attention::present(r, g, a)).map(|a| a.to_string()).collect(),
+            fired: g.run.events.keys().filter(|id| c.event(id).is_none_or(|e| e.is_one_off())).cloned().collect(),
+            ranks: content::AXES.iter().map(|a| (a.to_string(), ideology::rank(r, g, a))).collect(),
+            log: g.career.log.len(),
+            run_projects: 0,
+        }
+    }
+
+    /// The happenings from what was seen to `now`, as `event` names; `new_run`: a run began
+    /// since (its research, buildings and fired events start over, silently but for the
+    /// events).
+    fn diff(&mut self, now: Seen, g: &GameState, new_run: bool) -> Vec<String> {
+        let mut out = Vec::new();
+        if now.quest != self.quest {
+            if let Some(q) = &now.quest {
+                out.push(format!("quest_start:{q}"));
+            }
+        }
+        out.extend(now.quests.difference(&self.quests).map(|q| format!("quest_done:{q}")));
+        if new_run {
+            self.run_projects = 0;
+            self.fired.clear();
+        } else {
+            out.extend(now.research.difference(&self.research).map(|x| format!("research:{x}")));
+            out.extend(now.built.difference(&self.built).map(|x| format!("first:{x}")));
+        }
+        out.extend(now.funded.difference(&self.funded).map(|x| format!("fund_start:{x}")));
+        out.extend(self.funded.difference(&now.funded).map(|x| format!("fund_end:{x}")));
+        for (id, n) in &now.done {
+            if *n > self.done.get(id).copied().unwrap_or(0) {
+                out.push(format!("project_done:{id}"));
+                self.run_projects += 1;
+            }
+        }
+        out.extend(now.present.difference(&self.present).map(|x| format!("adversary:{x}")));
+        out.extend(self.present.difference(&now.present).map(|x| format!("adversary_gone:{x}")));
+        out.extend(now.fired.difference(&self.fired).map(|x| format!("fired:{x}")));
+        for (axis, n) in &now.ranks {
+            if self.ranks.get(axis) != Some(n) {
+                out.push(format!("rank:{axis}:{n}"));
+            }
+        }
+        for e in g.career.log.iter().skip(self.log.min(now.log)) {
+            if !matches!(e.kind.as_str(), "quest" | "research" | "project" | "retired" | "forced_retirement") {
+                out.push(format!("log:{}:{}", e.kind, e.id));
+            }
+        }
+        let run_projects = self.run_projects;
+        *self = Seen { run_projects, ..now };
+        out
+    }
+}
+
+fn funded(g: &GameState) -> std::collections::BTreeSet<String> {
+    g.run.project_rates.iter().filter(|(_, rates)| rates.values().any(|v| *v != Fx::ZERO)).map(|(k, _)| k.clone()).collect()
 }
 
 /// Keeps the record as a career plays: [`Recorder::before`] before each tick,
@@ -64,12 +187,22 @@ pub struct Recorder {
     earned: Fx,
     /// The run and day of the last snapshot.
     snapshot: Option<(u32, u64)>,
+    /// What the `event` lines are the differences from; none in a recorder saved before
+    /// 147 (its first observation sets it, silently).
+    #[serde(default)]
+    seen: Option<Seen>,
 }
 
 impl Recorder {
     /// A record from the state now; `resumed`: the career began before it.
-    pub fn new(ms: &Milestones, g: &GameState, resumed: bool) -> (Recorder, Vec<Line>) {
-        let rec = Recorder { marks: Marks::new(ms, g), run: g.career.run_number, earned: g.run.stats.credits_earned, snapshot: None };
+    pub fn new(ms: &Milestones, r: &Rules, g: &GameState, resumed: bool) -> (Recorder, Vec<Line>) {
+        let rec = Recorder {
+            marks: Marks::new(ms, g),
+            run: g.career.run_number,
+            earned: g.run.stats.credits_earned,
+            snapshot: None,
+            seen: Some(Seen::now(r, g)),
+        };
         let start = Line::RecordStart { format: FORMAT.into(), tick: g.tick, run: g.career.run_number, day: g.run.day, resumed };
         (rec, vec![start])
     }
@@ -84,13 +217,30 @@ impl Recorder {
     pub fn observe(&mut self, ms: &Milestones, r: &Rules, g: &GameState, ticked: bool) -> Vec<Line> {
         let mut out = Vec::new();
         let mut ended = None;
-        if g.career.run_number != self.run {
+        let new_run = g.career.run_number != self.run;
+        if new_run {
             if let Some(e) = last_retirement(g) {
                 let per_day = if e.day > 0 { self.earned.to_f64() / e.day as f64 } else { 0.0 };
-                out.push(Line::RunEnd { tick: g.tick, run: e.run, day: e.day, earned: whole(self.earned), per_day });
+                let reason = Some(if e.kind == "forced_retirement" { "forced" } else { "chosen" }.to_string());
+                let summary = g.career.last_run.as_ref().map(|l| RunSummary {
+                    buildings_built: l.stats.buildings_built,
+                    research: l.stats.research_completed,
+                    projects_done: self.seen.as_ref().map_or(0, |s| s.run_projects),
+                    shipments: l.stats.shipments,
+                });
+                out.push(Line::RunEnd { tick: g.tick, run: e.run, day: e.day, earned: whole(self.earned), per_day, reason, summary });
                 ended = Some((e.run, e.day));
             }
             self.run = g.career.run_number;
+        }
+        let now = Seen::now(r, g);
+        match &mut self.seen {
+            None => self.seen = Some(now),
+            Some(seen) => {
+                for event in seen.diff(now, g, new_run) {
+                    out.push(Line::Event { tick: g.tick, run: g.career.run_number, day: g.run.day, event });
+                }
+            }
         }
         self.marks.tracker.after_state(g);
         let at = |h: &Hit, key: String| Line::Landmark { tick: g.tick, run: h.run, day: h.day, landmark: key };
@@ -158,6 +308,58 @@ pub struct PlayRecord {
     pub snapshots: u64,
     /// The last snapshot's tick, run, day and credits earned.
     pub last: Option<(u64, u32, u64, i64)>,
+    /// Every `event` line (147; none in an older log), in order.
+    pub events: Vec<(String, Hit)>,
+    /// Each ended run's reason and summary, by run (147).
+    pub run_ends: BTreeMap<u32, (Option<String>, Option<RunSummary>)>,
+}
+
+/// The first hit of each `event` line under `prefix` (`quest_done:`), by the rest.
+pub fn firsts(events: &[(String, Hit)], prefix: &str) -> BTreeMap<String, Hit> {
+    let mut out = BTreeMap::new();
+    for (e, h) in events {
+        if let Some(id) = e.strip_prefix(prefix) {
+            out.entry(id.to_string()).or_insert(*h);
+        }
+    }
+    out
+}
+
+/// A career's record from its actions, played again from the start under a recorder to
+/// `end_tick` (the skilled player's side of `vs-human --skilled`, read as a log's is).
+pub fn record_actions(
+    config: &hh_core::Config,
+    seed: u64,
+    scenario: Option<&hh_core::Scenario>,
+    actions: &[hh_core::Stamped],
+    end_tick: u64,
+    ms: &Milestones,
+) -> Result<PlayRecord, String> {
+    let mut s = hh_core::Session::new(config, seed, scenario)?;
+    let (mut rec, lines) = Recorder::new(ms, &s.rules, &s.state, false);
+    let mut record = PlayRecord::default();
+    let read = |ls: Vec<Line>, record: &mut PlayRecord| {
+        for l in ls {
+            record.read(&serde_json::to_value(l).expect("a line serializes"));
+        }
+    };
+    read(lines, &mut record);
+    let mut i = 0;
+    while s.state.tick < end_tick {
+        let mut acted = false;
+        while i < actions.len() && actions[i].tick == s.state.tick {
+            s.apply(&actions[i].action)?;
+            i += 1;
+            acted = true;
+        }
+        if acted {
+            read(rec.observe(ms, &s.rules, &s.state, false), &mut record);
+        }
+        rec.before(&s.state);
+        s.advance(1);
+        read(rec.observe(ms, &s.rules, &s.state, true), &mut record);
+    }
+    Ok(record)
 }
 
 impl PlayRecord {
@@ -179,9 +381,11 @@ impl PlayRecord {
                     None => self.landmarks.entry(landmark).or_insert(hit),
                 };
             }
-            Line::RunEnd { run, day, per_day, .. } => {
+            Line::Event { tick, run, day, event } => self.events.push((event, Hit { tick, run, day })),
+            Line::RunEnd { run, day, per_day, reason, summary, .. } => {
                 if !self.runs.iter().any(|r| r.run == run) {
                     self.runs.push(RunCredits { run, days: day, per_day, open: false });
+                    self.run_ends.insert(run, (reason, summary));
                 }
             }
         }
@@ -216,7 +420,7 @@ mod tests {
         let actions = played.record().actions;
         let mut s = Session::new(&config, 7, None).unwrap();
         let mut meter = crate::career::Meter::new(&s, &ms, &[]);
-        let (mut rec, mut lines) = Recorder::new(&ms, &s.state, false);
+        let (mut rec, mut lines) = Recorder::new(&ms, &s.rules, &s.state, false);
         let mut record = PlayRecord::default();
         let mut snaps = 0;
         let mut i = 0;
@@ -250,6 +454,12 @@ mod tests {
         }
         assert_eq!(record.snapshots, snaps);
         assert!((900 / SNAPSHOT_DAYS - 1..=900 / SNAPSHOT_DAYS + 2).contains(&snaps), "{snaps} snapshots");
+        // A recorder saved before 147 (no `seen`) restores, and starts its events silently.
+        let mut old = serde_json::to_value(&rec).unwrap();
+        old.as_object_mut().unwrap().remove("seen");
+        let mut old: Recorder = serde_json::from_value(old).unwrap();
+        old.before(&s.state);
+        assert!(!old.observe(&ms, &s.rules, &s.state, true).iter().any(|l| matches!(l, Line::Event { .. })));
         // A recorder survives a save: the same lines after a round trip.
         let back: Recorder = serde_json::from_str(&serde_json::to_string(&rec).unwrap()).unwrap();
         let (mut a, mut b) = (rec, back);
@@ -257,5 +467,27 @@ mod tests {
         b.before(&s.state);
         s.advance(1);
         assert_eq!(a.observe(&ms, &s.rules, &s.state, true), b.observe(&ms, &s.rules, &s.state, true));
+    }
+
+    /// The record's `event` lines and a `run_end`'s reason and summary (147), on a scripted
+    /// career that retires.
+    #[test]
+    fn a_record_keeps_quests_research_first_builds_and_why_runs_end() {
+        let config = hh_core::Config::from_json(include_str!("../../../configs/baseline.json")).unwrap();
+        let ms = Milestones::from_json(include_str!("../../../configs/sim/milestones.json")).unwrap();
+        let mut played = Session::new(&config, 7, None).unwrap();
+        hh_core::driver::play(&mut played, 2000, hh_core::driver::Policy::Script);
+        assert!(played.state.career.retirements > 0, "the scripted career retires");
+        let rec = record_actions(&config, 7, None, &played.record().actions, played.state.tick, &ms).unwrap();
+        let has = |p: &str| rec.events.iter().any(|(e, _)| e.starts_with(p));
+        for p in ["quest_start:", "quest_done:", "research:", "first:", "fired:", "adversary:"] {
+            assert!(has(p), "{p}: {:?}", rec.events);
+        }
+        // A quest done is the career's, once; its day is in its run.
+        let done = firsts(&rec.events, "quest_done:");
+        assert_eq!(done.keys().collect::<Vec<_>>(), played.state.career.completed_quests.iter().collect::<Vec<_>>());
+        let (reason, summary) = &rec.run_ends[&1];
+        assert!(matches!(reason.as_deref(), Some("forced" | "chosen")), "{reason:?}");
+        assert!(summary.as_ref().is_some_and(|s| s.buildings_built > 0), "{summary:?}");
     }
 }

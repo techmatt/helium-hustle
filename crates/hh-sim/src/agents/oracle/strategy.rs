@@ -5,6 +5,7 @@
 use hh_core::GameState;
 
 use super::super::author::{Directives, AXES as AXIS_PROJECTS};
+use super::super::plan::{Phase, Plan};
 use super::super::Player;
 use super::score::Profile;
 use super::Oracle;
@@ -158,6 +159,27 @@ impl Oracle {
         }
     }
 
+    /// A plan-runner's strategy (147): the plan as it stands beside one change each
+    /// to its current phase ([`plan_options`]), each played `long` ticks; the best
+    /// becomes the plan. Asked at each phase switch and every `replan` ticks, in place
+    /// of the fixed table.
+    pub(super) fn choose_plan(&mut self, p: &mut Player) {
+        let Some(plan) = self.base.run_plan.clone() else { return };
+        let options = plan_options(&plan, p.view());
+        let plans: Vec<Plan> = options.iter().map(|x| x.1.clone()).collect();
+        let scores = self.plan_rollouts(p, &plans, self.long);
+        let mut best = 0;
+        for (i, s) in scores.iter().enumerate() {
+            if *s > scores[best] {
+                best = i;
+            }
+        }
+        let (label, chosen) = options[best].clone();
+        self.note = format!("plan {}: {label}: {}", plan.label(p.view()), scores[best]);
+        self.strategy_label = format!("plan {label}");
+        self.base.run_plan = Some(chosen);
+    }
+
     /// One tactical change from `cur` each, within the strategy.
     fn candidates(&self, p: &mut Player, cur: &Directives) -> Vec<(String, Directives)> {
         let v = p.view();
@@ -238,6 +260,46 @@ impl Oracle {
     }
 }
 
+/// The plan-level options at a decision point: the plan as it stands, then one
+/// change each to its current phase: a lab more or fewer, each visible research
+/// moved first, the side-by-side projects reordered, the bank on or off, and the
+/// funding reserve.
+pub fn plan_options(plan: &Plan, v: &hh_core::View) -> Vec<(String, Plan)> {
+    let mut out = vec![("keep".to_string(), plan.clone())];
+    let Some(i) = plan.phase(v) else { return out };
+    let mut push = |label: String, f: &dyn Fn(&mut Phase)| {
+        let mut q = plan.clone();
+        f(&mut q.phases[i]);
+        if !out.iter().any(|x| x.1 == q) {
+            out.push((label, q));
+        }
+    };
+    let ph = plan.phases[i].clone();
+    push("labs +1".into(), &|x| x.labs += 1);
+    if ph.labs > 0 {
+        push("labs -1".into(), &|x| x.labs -= 1);
+    }
+    for r in v.research.iter().filter(|r| r.visible && !r.done && crate::agents::buys_research(r.id)).take(4) {
+        let id = r.id.to_string();
+        push(format!("research {id} first"), &|x| {
+            x.research.retain(|y| *y != id);
+            x.research.insert(0, id.clone());
+        });
+    }
+    if ph.fund.len() > 1 {
+        push("fund reversed".into(), &|x| x.fund.reverse());
+    }
+    if !ph.bank.is_empty() {
+        push("no bank".into(), &|x| x.bank.clear());
+    }
+    if !ph.fund.is_empty() {
+        for r in [None, Some(100), Some(300)] {
+            push(format!("reserve {r:?}"), &|x| x.reserve = r);
+        }
+    }
+    out
+}
+
 /// `cur` with the goals `a` and `b` each changed.
 fn merge(cur: &Directives, a: &Directives, b: &Directives) -> Directives {
     let pick = |x: bool| if x { a } else { b };
@@ -255,6 +317,8 @@ fn merge(cur: &Directives, a: &Directives, b: &Directives) -> Directives {
         hoard: pick(a.hoard != cur.hoard).hoard,
         main_last: pick(a.main_last != cur.main_last).main_last,
         commit: cur.commit.clone(),
+        // A plan's phase fields are the plan's, not a tactic's.
+        ..cur.clone()
     }
 }
 

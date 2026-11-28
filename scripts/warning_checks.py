@@ -27,6 +27,12 @@ Checks:
   the judge's one home; targets in docs/principles.md).
 - qa: the last `npm run qa` in this tree (`out/qa/report.json`, if any) had a pass that
   never reached the ending (its `ended` false): qa stalled unnoticed from 071 to 082.
+- human (off unless `--human`): the human floor (Matt, 147): the skilled player behind a
+  logged human on a run-1 milestone, main quest or first project. Runs `hh-sim vs-human
+  <log> --skilled` (release) over each log in the play-log folder (`HH_PLAYLOG_DIR`, else
+  the synced `C:\\Code\\gdrive-sync\\helium-hustle\\playlogs`, else `out/playlogs`) that has a
+  play record and no accelerator, and surfaces its `warning: human floor:` lines. Each log
+  plays a skilled career as long as the human's: minutes, so on request only.
 - checks: one of the checks above crashed (its exception); the rest may not have run.
 """
 
@@ -289,6 +295,42 @@ def check_balance():
             out.append(line)
 
 
+def playlog_dir():
+    """Where the web's play logs go (web/vite.config.ts's `playlogDir`)."""
+    if os.environ.get("HH_PLAYLOG_DIR"):
+        return Path(os.environ["HH_PLAYLOG_DIR"]).resolve()
+    synced = Path(r"C:\Code\gdrive-sync\helium-hustle")
+    return synced / "playlogs" if synced.exists() else ROOT / "out" / "playlogs"
+
+
+def check_human():
+    """The human floor: `hh-sim vs-human LOG --skilled` over each recorded, unaccelerated
+    log; its `warning: human floor:` lines, by log."""
+    d = playlog_dir()
+    logs = sorted(p for p in d.glob("*.jsonl") if not p.name.startswith("bot_")) if d.exists() else []
+    logs = [p for p in logs if '"kind":"record_start"' in p.read_text(encoding="utf-8", errors="replace")]
+    if not logs:
+        return
+    b = run(["cargo", "build", "--release", "-q", "-p", "hh-sim"], timeout=600)
+    if b.returncode != 0:
+        warn("human", f"hh-sim build failed: {(b.stderr or b.stdout).strip().splitlines()[-1:]}")
+        return
+    target = Path(os.environ.get("CARGO_TARGET_DIR") or ROOT / "target")
+    if not target.is_absolute():
+        target = ROOT / target
+    exe = target / "release" / ("hh-sim.exe" if os.name == "nt" else "hh-sim")
+    for p in logs:
+        r = run([str(exe), "vs-human", str(p), "--skilled"], timeout=1800)
+        if r.returncode != 0:
+            # An accelerated log is a usage error: no human's pace, so no floor.
+            if "accelerator" not in (r.stderr + r.stdout):
+                warn("human", f"{p.name}: vs-human --skilled failed: {(r.stderr or r.stdout).strip().splitlines()[-1:]}")
+            continue
+        for line in r.stdout.splitlines():
+            if line.startswith("warning: human floor: "):
+                warn("human", f"{p.name}: {line[len('warning: human floor: '):]}")
+
+
 def check_qa():
     """The last qa run's passes each reached the ending (web/scripts/qa.mjs writes
     `ended` per pass; a report from before 089 has none and is skipped)."""
@@ -333,7 +375,7 @@ def wanted(flag, paths, changed):
     return any(p.startswith(paths) for p in changed)
 
 
-FLAGS = ("--all", "--no-parity", "--no-balance")
+FLAGS = ("--all", "--no-parity", "--no-balance", "--human")
 
 
 def main():
@@ -358,6 +400,8 @@ def main():
             check_parity()
         if wanted("--no-balance", BALANCE_PATHS, changed):
             check_balance()
+        if "--human" in args:
+            check_human()
     except Exception as e:  # a broken check is itself a warning; never gate
         warn("checks", f"scripts/warning_checks.py failed: {type(e).__name__}: {e}")
     finally:

@@ -10,6 +10,10 @@ use super::super::{progress, Agent, Player};
 use super::Oracle;
 use crate::milestones::{Tracker, When};
 
+/// A plan option's weight on each run-1 project of the ruling its rollout finishes
+/// (player strategy: more than a rollout's credits can reach).
+const RULING_WEIGHT: i64 = 1_000_000;
+
 /// What a profile values beyond credits, in credits per unit.
 #[derive(Debug, Clone, Copy)]
 pub struct Weights {
@@ -102,14 +106,26 @@ impl Oracle {
     pub(super) fn rollouts(&mut self, p: &Player, dirs: &[Directives], horizon: u64, through: bool) -> Vec<i64> {
         self.rollouts += dirs.len() as u64;
         let me: &Oracle = self;
-        crate::pool::map(dirs, |d| me.play_out(p, d, horizon, through))
+        crate::pool::map(dirs, |d| me.play_out(p, d, horizon, through, None))
     }
 
-    fn play_out(&self, p: &Player, dir: &Directives, horizon: u64, through: bool) -> i64 {
+    /// Rollouts of the current goals under each of `plans` (a plan-running oracle's
+    /// plan-level options, `strategy.rs`), in order.
+    pub(super) fn plan_rollouts(&mut self, p: &Player, plans: &[crate::agents::plan::Plan], horizon: u64) -> Vec<i64> {
+        self.rollouts += plans.len() as u64;
+        let me: &Oracle = self;
+        let dir = self.base.dir.clone();
+        crate::pool::map(plans, |pl| me.play_out(p, &dir, horizon, true, Some(pl)))
+    }
+
+    fn play_out(&self, p: &Player, dir: &Directives, horizon: u64, through: bool, plan: Option<&crate::agents::plan::Plan>) -> i64 {
         let ms = &self.ms;
         let mut s: Session = p.fork();
         let mut a = self.base.clone();
         a.dir = dir.clone();
+        if let Some(pl) = plan {
+            a.run_plan = Some(pl.clone());
+        }
         a.set_gaps(1, self.roll_gap);
         let start = s.state.clone();
         let mut run = s.state.career.run_number;
@@ -162,6 +178,15 @@ impl Oracle {
         }
         let sample = sample.filter(|x| x.3 == s.state.career.run_number).map(|x| (x.0, x.1, x.2));
         let mut total = self.score(&start, &s, sample);
+        if plan.is_some() {
+            // A plan option is scored as the search scores plans: the run-1 projects
+            // of the ruling first (rulings/sim.md), each done in run 1 in this rollout
+            // outweighing any credits.
+            let done = |g: &GameState| {
+                g.career.log.iter().filter(|e| e.run == 1 && e.kind == "project" && crate::search::RULING.contains(&e.id.as_str())).count() as i64
+            };
+            total += RULING_WEIGHT * (done(&s.state) - done(&start));
+        }
         for &(_, t) in &hits {
             let early = end.saturating_sub(t) as i64;
             total += self.w.milestone + self.w.early * early;

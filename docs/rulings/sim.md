@@ -23,7 +23,9 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   breakdown, story, event texts, nav and others); reading one panics. Play is identical to
   the full view, checked on the pinned careers.
 - **Oracle (013, defaults).** The oracle lives in `experiments/ceiling.json`; `hh-sim ladder` stays fast and `vs-human` excludes the
-  oracle; its strategies are a fixed table; it takes `--milestones`. Its `Looks` and
+  oracle; it takes `--milestones`. Its strategies were a fixed table; on a plan (Matt,
+  2026-11-28, below) they are the plan's options, and the table stays only for the
+  committed `axes` players and specs without a plan. Its `Looks` and
   `milestones::Tracker` judge history milestones differently: the next oracle item moves it to
   `Tracker` semantics and re-pins.
 - **Play logs across rules changes (Matt, 2026-11-27; 135).** A log loads tolerantly (a
@@ -40,9 +42,25 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   Blueprint Archive, Lunar Cartography and Foundation Grant done): rank 5 within one run.
   Levers: `rank_base_score` for when, per-axis tool strength and nudges for parity, Fund
   identical on every axis. *Default (130):* rollouts keep their foresight.
+- **Players run plans; search finds the plans (Matt, 2026-11-28; 147).** *What to do* is
+  a plan (data: phases keyed to landmarks, never days: build order and labs, research
+  priority, banking targets, project choice, order and funding, pads and market, the
+  retirement trigger); *how to play it* is the agent. The author (medium) and the oracle
+  (skilled) run plans; tiers differ by plan quality and look frequency, plus the oracle's
+  rollouts, which choose among plan-level options at research, lab and phase switches and
+  project choice. The skilled plan without rollouts is the cheaper skilled proxy.
+  `hh-sim search` finds each tier's plan offline by rollout on a few seeds, scored
+  lexicographically (run 1's projects, then quest and milestone timing, then credits),
+  seeded with a plan from Matt's record (an existence proof, not a target) and the
+  hand-tuned rule; one committed file per rules revision; its default run about 30 minutes.
+  Other rungs move onto plans only where simple; the fixtures stay ([agents.md](../agents.md), *Plans*).
+- **Human floor (Matt, 2026-11-28; 147).** `vs-human --skilled` reports per milestone
+  whether the skilled player is at or ahead of each logged human career; behind on a run-1
+  milestone is a warning (kind `human`, `warning_checks.py --human`), never gating.
 - **Projects in skilled run 1 (Matt, 2026-11-27; 131).** Projects open at Friends in High Places' start;
   finishing Blueprint Archive and Lunar Cartography in run 1 is the player's job: bank
-  ahead, then fund both at the cap from the day they open (about 70 days).
+  ahead, then fund both at the cap from the day they open (about 70 days). On rules 52
+  (Matt, 2026-11-28) the agent and its plan meet it, never a rules change.
 - **Roster (131, default).** Fixtures `random`, `greedy`; tiers casual (`casual`), medium
   (`author`), skilled (`oracle`); the measure `handsoff`; the human models. None retired
   ([agents.md](../agents.md), *Roster*).

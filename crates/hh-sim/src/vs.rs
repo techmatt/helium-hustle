@@ -25,7 +25,7 @@ use std::collections::BTreeMap;
 
 use crate::milestones::{Hit, Milestones, VsHuman};
 use crate::playlog;
-use crate::playrecord::{PlayRecord, RunCredits};
+use crate::playrecord::{firsts, PlayRecord, RunCredits};
 use crate::{list, read, usage, Fail, HUMANS, LADDER, MILESTONES, THREADS};
 
 /// A row: the human or a sim player, by name.
@@ -274,9 +274,9 @@ pub fn report(rows: &[Row], div: &Divergence, ms: &Milestones, humans: &Humans, 
 
 /// `hh-sim vs-human LOG [--agents a,b] [--humans a,b] [--ticks N] [--json]
 /// [--threads T] [--milestones F] [--human-models F] [--include-accelerated]`.
-/// `--skilled`'s player: the skilled tier, the oracle's quests profile (the
-/// skilled side of `hh-sim axes`, uncommitted: it picks its own axis).
-pub const SKILLED: &str = "skilled=oracle:profile=4";
+/// `--skilled`'s player: the skilled tier, the oracle's quests profile on the skilled
+/// plan (`configs/sim/plans/`; uncommitted: it picks its own axis).
+pub const SKILLED: &str = "skilled=oracle:profile=4,plan=skilled";
 
 /// `run N day D` for a hit, `-` for none.
 fn at(h: Option<&Hit>) -> String {
@@ -290,11 +290,19 @@ pub struct Side {
     pub milestones: BTreeMap<String, Hit>,
     pub landmarks: BTreeMap<String, Hit>,
     pub runs: Vec<RunCredits>,
+    /// Each quest's completion and each research's first purchase, from the record's
+    /// `event` lines (147; empty for a log from before them).
+    pub quests: BTreeMap<String, Hit>,
+    pub research: BTreeMap<String, Hit>,
+    /// Whether its record has `event` lines at all: a log from before them leaves its
+    /// quest and research rows unjudged (`not recorded`), never "the human never did".
+    pub events: bool,
 }
 
 impl Side {
-    /// A sim player's career, as measured.
-    pub fn of_game(g: &GameResult) -> Side {
+    /// A sim player's career, as measured; its quests and research from `rec`, the
+    /// record of the same career (`playrecord::record_actions`).
+    pub fn of_game(g: &GameResult, rec: &PlayRecord) -> Side {
         let per = |r: &RunResult, open: bool| RunCredits {
             run: r.run,
             days: r.ticks,
@@ -304,13 +312,75 @@ impl Side {
         let runs = g.runs.iter().map(|r| per(r, false)).chain(g.current.iter().map(|r| per(r, true))).collect();
         // Landmark ticks from the career's start in a GameResult; career ticks, as a record's.
         let landmarks = g.landmarks.iter().map(|(k, h)| (k.clone(), Hit { tick: h.tick + g.start_tick, ..*h })).collect();
-        Side { milestones: g.milestones.clone(), landmarks, runs }
+        Side {
+            milestones: g.milestones.clone(),
+            landmarks,
+            runs,
+            quests: firsts(&rec.events, "quest_done:"),
+            research: firsts(&rec.events, "research:"),
+            events: true,
+        }
     }
 
     /// A human's career, as its play log recorded it.
     pub fn of_record(r: &PlayRecord) -> Side {
-        Side { milestones: r.milestones.clone(), landmarks: r.landmarks.clone(), runs: r.credits_by_run() }
+        Side {
+            milestones: r.milestones.clone(),
+            landmarks: r.landmarks.clone(),
+            runs: r.credits_by_run(),
+            quests: firsts(&r.events, "quest_done:"),
+            research: firsts(&r.events, "research:"),
+            events: !r.events.is_empty(),
+        }
     }
+
+    /// The first global project done, any.
+    fn first_project(&self) -> Option<&Hit> {
+        self.landmarks.iter().filter(|(k, _)| k.starts_with("project:")).map(|(_, h)| h).min_by_key(|h| (h.run, h.day))
+    }
+}
+
+/// The human floor (Matt, 147): `yes` where the skilled player met a goal at or before
+/// the human (run, then day) or the human never did, `no` where behind, `-` where
+/// neither met it.
+fn floor(human: Option<&Hit>, skilled: Option<&Hit>) -> &'static str {
+    match (human, skilled) {
+        (None, None) => "-",
+        (None, Some(_)) => "yes",
+        (Some(_), None) => "no",
+        (Some(h), Some(s)) => {
+            if (s.run, s.day) <= (h.run, h.day) {
+                "yes"
+            } else {
+                "no"
+            }
+        }
+    }
+}
+
+/// A run-1 goal the human met where the skilled player is behind: a later run-1 day,
+/// or not met in run 1. A warning, never a failure.
+fn floor_warning(goal: &str, human: Option<&Hit>, skilled: Option<&Hit>) -> Option<String> {
+    let h = human.filter(|h| h.run == 1)?;
+    match skilled.filter(|s| s.run == 1) {
+        Some(s) if s.day <= h.day => None,
+        Some(s) => Some(format!("human floor: {goal} skilled run 1 day {}, human day {}", s.day, h.day)),
+        None => Some(format!("human floor: {goal} skilled not met in run 1, human day {}", h.day)),
+    }
+}
+
+/// The human floor's warnings over the milestones, main quests' completions and the
+/// first project done.
+pub fn human_floor(human: &Side, skilled: &Side, ms: &Milestones) -> Vec<String> {
+    let mut out = Vec::new();
+    for m in &ms.milestones {
+        out.extend(floor_warning(&m.id, human.milestones.get(&m.id), skilled.milestones.get(&m.id)));
+    }
+    for q in hh_core::content().events.iter().filter(|e| e.is_chain()) {
+        out.extend(floor_warning(&format!("quest {}", q.id), human.quests.get(&q.id), skilled.quests.get(&q.id)));
+    }
+    out.extend(floor_warning("first project", human.first_project(), skilled.first_project()));
+    out
 }
 
 fn credits_line(s: &Side) -> String {
@@ -327,19 +397,42 @@ fn credits_line(s: &Side) -> String {
     parts.join(", ")
 }
 
-/// The human against the skilled player (131): run and day of each milestone, each
-/// global project's first completion, the first rank 5, and credits a day by run.
+/// The human against the skilled player (131): run and day of each milestone, each main
+/// quest's completion and research's first purchase (147), each global project's first
+/// completion, the first rank 5, and credits a day by run; `At/ahead`: the human floor
+/// ([`floor`]), its run-1 warnings after the table.
 pub fn skilled_report(human: &Side, skilled: &Side, ms: &Milestones) -> String {
     let mut t = String::from("\n## Against the skilled player (`--skilled`: ");
-    let _ = writeln!(t, "{SKILLED})\n\n| Goal | Human | Skilled |\n|---|---|---|");
+    let _ = writeln!(t, "{SKILLED})\n\n| Goal | Human | Skilled | At/ahead |\n|---|---|---|---|");
+    let row = |t: &mut String, goal: &str, h: Option<&Hit>, s: Option<&Hit>, judged: bool| {
+        let _ = writeln!(t, "| {goal} | {} | {} | {} |", at(h), at(s), if judged { floor(h, s) } else { "" });
+    };
     for m in &ms.milestones {
-        let _ = writeln!(t, "| {} {} | {} | {} |", m.id, m.name, at(human.milestones.get(&m.id)), at(skilled.milestones.get(&m.id)));
+        row(&mut t, &format!("{} {}", m.id, m.name), human.milestones.get(&m.id), skilled.milestones.get(&m.id), true);
+    }
+    let c = hh_core::content();
+    for q in c.events.iter().filter(|e| e.is_chain()) {
+        let (h, s) = (human.quests.get(&q.id), skilled.quests.get(&q.id));
+        if !human.events && s.is_some() {
+            let _ = writeln!(t, "| quest {} | not recorded | {} | - |", q.id, at(s));
+        } else if h.is_some() || s.is_some() {
+            row(&mut t, &format!("quest {}", q.id), h, s, true);
+        }
+    }
+    for x in &c.research {
+        let (h, s) = (human.research.get(&x.id), skilled.research.get(&x.id));
+        if !human.events && s.is_some() {
+            let _ = writeln!(t, "| research {} | not recorded | {} | |", x.id, at(s));
+        } else if h.is_some() || s.is_some() {
+            row(&mut t, &format!("research {}", x.id), h, s, false);
+        }
     }
     let keys: std::collections::BTreeSet<&String> =
         human.landmarks.keys().chain(skilled.landmarks.keys()).filter(|k| k.starts_with("project:")).collect();
     for k in keys {
-        let _ = writeln!(t, "| {k} | {} | {} |", at(human.landmarks.get(k)), at(skilled.landmarks.get(k)));
+        row(&mut t, k, human.landmarks.get(k), skilled.landmarks.get(k), false);
     }
+    row(&mut t, "first project done", human.first_project(), skilled.first_project(), true);
     // Rank 5 on any axis, first (the axis named).
     let first = |g: &Side| {
         g.landmarks
@@ -348,10 +441,17 @@ pub fn skilled_report(human: &Side, skilled: &Side, ms: &Milestones) -> String {
             .min_by_key(|(_, h)| (h.run, h.day))
             .map_or("-".to_string(), |(k, h)| format!("{} ({})", at(Some(h)), &k["rank5:".len()..]))
     };
-    let _ = writeln!(t, "| rank 5 this run, first | {} | {} |", first(human), first(skilled));
+    let _ = writeln!(t, "| rank 5 this run, first | {} | {} | |", first(human), first(skilled));
     let done = |g: &Side| g.landmarks.keys().filter(|k| k.starts_with("project:")).count();
-    let _ = writeln!(t, "| global projects done | {} | {} |", done(human), done(skilled));
-    let _ = writeln!(t, "| credits a day, by run (`+` under way) | {} | {} |", credits_line(human), credits_line(skilled));
+    let _ = writeln!(t, "| global projects done | {} | {} | |", done(human), done(skilled));
+    let _ = writeln!(t, "| credits a day, by run (`+` under way) | {} | {} | |", credits_line(human), credits_line(skilled));
+    let warnings = human_floor(human, skilled, ms);
+    if !warnings.is_empty() {
+        t.push('\n');
+    }
+    for w in warnings {
+        let _ = writeln!(t, "warning: {w}");
+    }
     t
 }
 
@@ -371,7 +471,7 @@ fn skilled_from_record(path: &str, milestones: &str, ticks: Option<u64>, include
     }
     let start = hh_core::Session::new(&log.config, log.seed, log.scenario.as_ref()).map_err(Fail::Usage)?.state.tick;
     let span = ticks.unwrap_or(log.last_tick.saturating_sub(start)).max(1);
-    let g = career::play(&career::Game {
+    let (g, played) = career::play_session(&career::Game {
         config: &log.config,
         seed: log.seed,
         scenario: log.scenario.as_ref(),
@@ -383,7 +483,12 @@ fn skilled_from_record(path: &str, milestones: &str, ticks: Option<u64>, include
         trace: false,
     })
     .map_err(Fail::Usage)?;
-    let (human, skilled) = (Side::of_record(rec), Side::of_game(&g));
+    // The skilled career's record, as a log's is written: its actions played again under a
+    // recorder (one more play of the same ticks, no agent).
+    let skilled_rec =
+        crate::playrecord::record_actions(&log.config, log.seed, log.scenario.as_ref(), &played.record().actions, played.state.tick, &ms)
+            .map_err(Fail::Usage)?;
+    let (human, skilled) = (Side::of_record(rec), Side::of_game(&g, &skilled_rec));
     if json {
         return Ok(serde_json::json!({
             "log": path,
@@ -391,6 +496,7 @@ fn skilled_from_record(path: &str, milestones: &str, ticks: Option<u64>, include
             "rules_revision": log.rules_revision,
             "warnings": log.warnings,
             "ticks": span,
+            "human_floor": human_floor(&human, &skilled, &ms),
             "human": human,
             "skilled": skilled,
         })

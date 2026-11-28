@@ -1,0 +1,148 @@
+search skilled: seeds 100..103, budget 4000, 3920 plans played in 715 s
+start matt146: ruling 1, days 22732, credits 27453
+start hand: ruling 0, days 24993, credits 25037
+matt146: ruling 2, days 19970, credits 33399 (evals 339)
+matt146: ruling 5, days 15755, credits 50319 (evals 685)
+matt146: ruling 6, days 14251, credits 46773 (evals 1030)
+matt146: ruling 8, days 13262, credits 58959 (evals 1376)
+matt146: ruling 8, days 13239, credits 58824 (evals 1723)
+matt146: ruling 8, days 13237, credits 58994 (evals 2070)
+matt146: ruling 8, days 13237, credits 59595 (evals 2415)
+matt146: ruling 8, days 13237, credits 59600 (evals 2762)
+matt146: local best ruling 8, days 13237, credits 59600
+hand: ruling 4, days 18380, credits 37482 (evals 3254)
+hand: ruling 4, days 18044, credits 39027 (evals 3399)
+hand: ruling 6, days 13216, credits 54723 (evals 3543)
+hand: ruling 6, days 13103, credits 54743 (evals 3725)
+hand: local best ruling 6, days 13103, credits 54743
+
+best: ruling 8, days 13237, credits 59600
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Credits |
+|---|---|---|---|---|---|---|---|
+| 100 | 1486 (forced) | 851 | 1051 | 1213 | 1422 | 4 | 14795 |
+| 101 | 1484 (forced) | 848 | 1047 | 1223 | 1425 | 4 | 14699 |
+| 102 | 1489 (forced) | 852 | 1052 | 1223 | 1410 | 4 | 15110 |
+| 103 | 1484 (forced) | 837 | 1037 | 1199 | 1405 | 4 | 14996 |
+
+{
+  "note": "Matt's first career (146, rules 51): labs from day 571 and 709, six research, then banking for the projects",
+  "phases": [
+    {
+      "from": "start",
+      "build": [
+        [
+          "fabricator",
+          1
+        ],
+        [
+          "smelter",
+          2
+        ],
+        [
+          "launch_pad",
+          1
+        ]
+      ],
+      "research": [
+        "basic_blueprints",
+        "advanced_blueprints"
+      ],
+      "pause": false
+    },
+    {
+      "from": "research:advanced_blueprints",
+      "labs": 1,
+      "build": [
+        [
+          "fabricator",
+          1
+        ]
+      ],
+      "research": [
+        "regolith_processing",
+        "propellant_synthesis",
+        "liquid_cooling",
+        "geopolitical_intelligence"
+      ]
+    },
+    {
+      "from": "research:propellant_synthesis",
+      "labs": 2,
+      "build": [
+        [
+          "fabricator",
+          1
+        ],
+        [
+          "ice_extractor",
+          3
+        ],
+        [
+          "electrolysis",
+          1
+        ]
+      ],
+      "research": [
+        "regolith_processing",
+        "liquid_cooling",
+        "geopolitical_intelligence"
+      ],
+      "pause": false
+    },
+    {
+      "from": "quest:qfull_load",
+      "labs": 2,
+      "build": [
+        [
+          "fabricator",
+          1
+        ],
+        [
+          "ice_extractor",
+          3
+        ],
+        [
+          "electrolysis",
+          1
+        ]
+      ],
+      "research": [
+        "regolith_processing",
+        "propellant_synthesis",
+        "liquid_cooling",
+        "geopolitical_intelligence"
+      ],
+      "bank": [
+        "blueprint_archive",
+        "lunar_cartography"
+      ],
+      "pause": false,
+      "hold": true
+    },
+    {
+      "from": "quest:qtrade",
+      "research": [
+        "geopolitical_intelligence"
+      ],
+      "fund": [
+        "blueprint_archive",
+        "lunar_cartography"
+      ],
+      "reserve": 100,
+      "pause": false,
+      "hold": true
+    },
+    {
+      "from": "project:lunar_cartography",
+      "research": [
+        "geopolitical_intelligence"
+      ],
+      "fund": [
+        "blueprint_archive",
+        "foundation_grant"
+      ],
+      "hold": true
+    }
+  ]
+}

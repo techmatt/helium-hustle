@@ -55,6 +55,27 @@ pub struct Directives {
     /// retires for being stale (boredom ends it: `retires_stale`).
     /// Funding itself is `axis` (the committed players set both).
     pub commit: Option<String>,
+    /// A plan's phase (`agents/plan.rs`, 147): Research Labs owned before
+    /// anything else is bought (0: the builder's own order).
+    pub labs: u32,
+    /// A plan's opening build order: `(building, count)` owned first, in order.
+    pub build: Vec<(String, u32)>,
+    /// A plan's funding rate: credits kept back from its side-by-side projects.
+    pub reserve: Option<u32>,
+    /// A plan's research priority, bought before [`RESEARCH`] (after the
+    /// directed one and a committed player's own).
+    pub first_research: Vec<String>,
+    /// A plan's bank: these projects' unpaid credits and regolith are kept
+    /// on hand (no purchase below them) until one of them opens.
+    pub bank_for: Vec<String>,
+    /// A plan's side-by-side projects: funded together at the caps while open,
+    /// as a committed player funds [`PARALLEL`].
+    pub side_by_side: Vec<String>,
+    /// A plan's pause switch, in place of the author's `pause` knob.
+    pub pause: Option<bool>,
+    /// A plan's hold: no stale-run retirement (the run plays on until boredom
+    /// or the plan's next phase ends the hold).
+    pub hold: bool,
 }
 
 /// Quest 1.4 Supply Line, whose completion starts 1.5 Friends in High Places (rank 5 on any
@@ -122,14 +143,15 @@ impl Directives {
                 ranked.retain(|(id, _)| id != dome);
                 ranked.insert(0, (dome.to_string(), i64::MAX));
             }
-            // Banking for the projects: science made before they open (Fund's
-            // research and their science; a 131 trace had no lab until run-1 day 1,162).
-            let lab = "research_lab";
-            let labs = v.buildings.iter().find(|b| b.id == lab && b.unlocked).map(|b| b.owned);
-            if self.banking(v) && labs.is_some_and(|n| n < BANK_LABS) {
-                ranked.retain(|(id, _)| id != lab);
-                ranked.insert(0, (lab.to_string(), i64::MAX));
-            }
+        }
+        // Banking for the projects (committed): science made before they open
+        // (Fund's research and their science; a 131 trace had no lab until
+        // run-1 day 1,162).
+        let lab = "research_lab";
+        let labs = v.buildings.iter().find(|b| b.id == lab && b.unlocked).map(|b| b.owned);
+        if self.commit.is_some() && self.banking(v) && labs.is_some_and(|n| n < BANK_LABS) {
+            ranked.retain(|(id, _)| id != lab);
+            ranked.insert(0, (lab.to_string(), i64::MAX));
         }
         if let Some(t) = &self.target {
             if v.buildings.iter().any(|b| b.id == t && b.unlocked) {
@@ -137,12 +159,27 @@ impl Directives {
                 ranked.insert(0, (t.clone(), i64::MAX));
             }
         }
+        // A plan's phase outranks a tactic's target: its lab count, then its build
+        // order's first building short of its count.
+        let first = if labs.is_some_and(|n| n < self.labs) {
+            Some(lab.to_string())
+        } else {
+            self.build.iter().find(|(id, n)| v.buildings.iter().any(|b| b.id == id && b.unlocked && b.owned < *n)).map(|x| x.0.clone())
+        };
+        if let Some(id) = first {
+            ranked.retain(|(x, _)| *x != id);
+            ranked.insert(0, (id, i64::MAX));
+        }
     }
 
     /// Research worth its science whatever else is open: all of it, or the
     /// directed one.
     pub(super) fn wants_research(&self, id: &str) -> bool {
-        self.all_research || self.research.as_deref() == Some(id) || self.tool_research() == Some(id) || self.fund_research().contains(&id)
+        self.all_research
+            || self.research.as_deref() == Some(id)
+            || self.tool_research() == Some(id)
+            || self.fund_research().contains(&id)
+            || self.first_research.iter().any(|r| r == id)
     }
 
     /// Research in the order wanted: committed, Fund's; the directed one,
@@ -153,12 +190,25 @@ impl Directives {
             .copied()
             .chain(self.research.as_deref())
             .chain(self.tool_research())
+            .chain(self.first_research.iter().map(String::as_str))
             .chain(RESEARCH.iter().copied())
     }
 
     /// Projects in the order funded: the pushed one, then [`PROJECTS`].
     pub(super) fn project_order(&self) -> impl Iterator<Item = &str> {
         self.project.as_deref().into_iter().chain(PROJECTS.iter().copied())
+    }
+
+    /// Whether project `id` is funded side by side at the caps: a committed
+    /// player's [`PARALLEL`], or a plan's `side_by_side`.
+    pub(super) fn side(&self, id: &str) -> bool {
+        (self.commit.is_some() && PARALLEL.contains(&id)) || self.side_by_side.iter().any(|p| p == id)
+    }
+
+    /// Whether a plan's build order still wants building `id` (owning `owned`): it is
+    /// bought even into the bank, as the plan's labs are.
+    pub(super) fn builds_first(&self, id: &str, owned: u32) -> bool {
+        self.build.iter().any(|(b, n)| b == id && owned < *n)
     }
 
     /// Whether project `id` is pushed (funded with everything to spare).
@@ -206,6 +256,11 @@ impl Directives {
     /// (131). From the view's project costs (both listed before they open).
     pub(super) fn banking(&self, v: &View) -> bool {
         let done = |q: &str| v.completed_quests.contains(&q);
+        if !self.bank_for.is_empty() {
+            // A plan's bank: until one of its projects opens.
+            let open = |id: &str| v.projects.iter().any(|p| p.id == id && (p.unlocked || p.completed));
+            return !self.bank_for.iter().any(|id| open(id));
+        }
         self.commit.is_some() && done(FULL_LOAD_QUEST) && !done(TRADE_QUEST)
     }
 
@@ -214,7 +269,8 @@ impl Directives {
             return Vec::new();
         }
         let mut bank: BTreeMap<String, Fx> = BTreeMap::new();
-        for p in v.projects.iter().filter(|p| PARALLEL.contains(&p.id) && !p.completed) {
+        let banked = |id: &str| if self.bank_for.is_empty() { PARALLEL.contains(&id) } else { self.bank_for.iter().any(|b| b == id) };
+        for p in v.projects.iter().filter(|p| banked(p.id) && !p.completed) {
             for (res, &c) in p.costs.iter().filter(|(r, _)| *r == "credits" || *r == "regolith") {
                 let paid = p.progress.get(res).copied().unwrap_or(Fx::ZERO);
                 *bank.entry(res.clone()).or_default() += (c - paid).max(Fx::ZERO);
@@ -239,6 +295,9 @@ impl Directives {
     /// while holding boredom down; committed, not while 1.5 Friends in High Places (rank 5
     /// this run) is under way: each such run plays out until boredom ends it.
     pub fn retires_stale(&self, v: &View) -> bool {
+        if self.hold {
+            return false;
+        }
         if self.commit.is_some() {
             let done = |q: &str| v.completed_quests.contains(&q);
             return !(done(TRADE_QUEST) && !done(VOICE_QUEST));

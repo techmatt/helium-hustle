@@ -769,7 +769,7 @@ fn record_lines(s: &hh_core::Session) -> Vec<serde_json::Value> {
     let ms = hh_sim::milestones::Milestones::from_json(&std::fs::read_to_string(root("configs/sim/milestones.json")).unwrap()).unwrap();
     let rec = s.record();
     let mut g = hh_core::Session::new(&rec.config, rec.seed, None).unwrap();
-    let (mut r, mut lines) = Recorder::new(&ms, &g.state, false);
+    let (mut r, mut lines) = Recorder::new(&ms, &g.rules, &g.state, false);
     let mut i = 0;
     while g.state.tick < rec.ticks {
         while i < rec.actions.len() && rec.actions[i].tick == g.state.tick {
@@ -817,9 +817,35 @@ fn vs_human_skilled_reads_the_play_record_and_today_replays_best_effort() {
     lines[0] = head.to_string();
     std::fs::write(&with, lines.join("\n") + "\n").unwrap();
     let out = run(&args(&["vs-human", &with, "--skilled", "--milestones", &msf, "--human-models", &hf])).unwrap();
-    for want in ["## Against the skilled player", "| M1 First Light | run 1 day", "credits a day, by run", "play record: ", "rules revision 1 (this engine plays"] {
+    for want in [
+        "## Against the skilled player",
+        "| At/ahead |",
+        "| M1 First Light | run 1 day",
+        "| quest ",
+        "| research ",
+        "credits a day, by run",
+        "play record: ",
+        "rules revision 1 (this engine plays",
+    ] {
         assert!(out.contains(want), "{want}: {out}");
     }
+    // A record from before 147 (no `event` lines, a bare `run_end`) still reads: no
+    // quest rows on the human's side, the rest as before.
+    let older = format!("{dir}/rec-older.jsonl");
+    let kept: Vec<String> = lines
+        .iter()
+        .filter(|l| !l.contains("\"kind\":\"event\""))
+        .map(|l| {
+            let mut v: serde_json::Value = serde_json::from_str(l).unwrap();
+            if v["kind"] == "run_end" {
+                v.as_object_mut().unwrap().retain(|k, _| k != "reason" && k != "summary");
+            }
+            v.to_string()
+        })
+        .collect();
+    std::fs::write(&older, kept.join("\n") + "\n").unwrap();
+    let out = run(&args(&["vs-human", &older, "--skilled", "--milestones", &msf, "--human-models", &hf])).unwrap();
+    assert!(out.contains("| M1 First Light | run 1 day") && out.contains(" 0 events,"), "{out}");
     // Best effort on today's rules: every action of a log made today applies...
     let out = run(&args(&["playlog", &with, "--today"])).unwrap();
     assert!(out.contains("Every action applied"), "{out}");

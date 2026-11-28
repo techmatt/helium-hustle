@@ -5,8 +5,9 @@ every player follows, the builder it scores with, when it looks). Split from age
 (133) at the docs size margin.
 
 
-Its choices (target, research, projects, when to look) are in `author.rs`, what the oracle's
-and the committed players' goals change in `author/directives.rs`; every program text
+Its choices (target, research, projects, when to look) are in `author.rs`, what the oracle's,
+the committed players' and a plan's goals change in `author/directives.rs` (a plan's phase
+is set on them at each look: [agents.md](agents.md), *Plans*); every program text
 it writes, saved or not, is built in `author/templates.rs`. The rung that matters most: program authoring is the core skill. Its target is the best-scored
 building whose missing inputs can be made or bought; one short of an input nothing makes and no
 command buys (circuits) works toward that input's maker, or the building that unlocks the maker

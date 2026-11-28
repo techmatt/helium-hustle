@@ -14,18 +14,53 @@ guard engine and agent code.
 | `random` | **Fixture**: uniform actions; replay, refusal and robustness floor | ladder, `PINNED` |
 | `greedy` | **Fixture**: the builder alone (no programs, projects or retirement) | ladder, `PINNED` |
 | `casual` (`author:min_gap=120`) | **Casual tier**: the author looking about 12 times a run | ladder, the judge (`balance.json`) |
-| `author` | **Medium tier**: programs, research, projects, Dream, retirement | ladder, the judge, `axes` medium (`commit=k`) |
+| `author` | **Medium tier**: programs, research, projects, Dream, retirement; runs a plan with `plan=<name>` (*Plans*) | ladder, the judge, `axes` medium (`commit=k`) |
+| `proxy` (`author:plan=skilled`) | **Cheaper skilled proxy**: the skilled plan without rollouts, checked against the oracle | `hh-sim search --agent` |
 | `handsoff` | **Measure**: Act 1's exit, automation alone ([rulings/sim.md](rulings/sim.md)) | ladder *Hands-off*, `HANDSOFF_PIN` |
-| `oracle` | **Skilled tier**: the author steered by rollouts, future included ([oracle.md](oracle.md)) | `ceiling.json`, `axes` skilled (`profile=4,commit=k`), `vs-human --skilled` (uncommitted: picks its axis) |
+| `oracle` | **Skilled tier**: the author steered by rollouts, future included ([oracle.md](oracle.md)); on a plan (`plan=skilled`) its strategies are plan options | `ceiling.json`, `axes` skilled (`profile=4,commit=k`), `vs-human --skilled` (`oracle:profile=4,plan=skilled`) |
 | human models (`configs/sim/humans.json`) | **Human model**: real minutes from looks; not a player | ladder `--humans`, `vs-human` |
 
 Each is read by a check or a tier. Not built: `planner` (plans across retirements without
 peeking; hook `Agent::new_run`).
 
-**Missing for balance work** (not built): a cheaper skilled proxy (the oracle with
-`long`/`horizon` cut, or the committed author with the oracle's run-1 project plan, checked
-against the oracle; a read's cost: [experiments.md](experiments.md), *Costs*); a
-human-calibrated tier from Matt's logged careers (`vs-human --skilled` sets one beside it).
+**Missing for balance work** (not built): a human-calibrated tier from Matt's logged
+careers (`vs-human --skilled` sets one beside it).
+
+## Plans (`agents/plan.rs`, `hh-sim search`)
+
+Matt's ruling (2026-11-28): players run plans; a search finds the plans. A **plan** is data
+(serde JSON): phases in order, each starting at a landmark (`start`, `quest:<id>` done,
+`research:<id>` bought this run, `project:<id>` done), never a day; the current phase is the
+last whose landmark is met (quest, research and project ids, and what each quest opens:
+`hh-sim gates`). A phase's fields, each optional (unset: the author's own rule):
+`labs` (Research Labs owned first), `build` (`[id, count]` owned first, in order: the opening
+build order), `research` (priority, before the author's list), `bank` (projects whose unpaid
+credits and regolith are kept on hand until one opens), `fund` (projects funded side by side
+at the caps), `reserve` (credits kept back from them), `diversify`/`market`/`main_last`
+(pads and market), `sustain`, `pause` (the author's pausing; off in every searched plan:
+pausing flips the builder's energy check, so the target flapped look to look), `hold` (no
+stale retirement) and `stale_days` (the retirement trigger). The author plays the phase at
+each look (`Author::follow_plan`); an empty plan plays as the plain author.
+
+Plans live in `configs/sim/plans/rules<N>.json`, one file per rules revision (built in):
+`tiers` (`skilled`, `medium`) and `seeds`, the search's starting points: `matt146` (from
+Matt's first career, 146: an existence proof) and `hand` (131's committed run-1 rule). The
+medium tier is the empty plan today (the plain author: its pins stand). A rules change
+re-runs the search into a new file.
+
+`hh-sim search` (`search.rs`): steepest-ascent local search from each start; the
+neighborhood is every one-field change to every phase (a lab ±1, a research added, removed
+or moved, a build entry ±1 or moved, a fund order, the bank, a switch, a phase's landmark, a
+phase added or dropped), all played in parallel; the best improving move is kept until none
+improves or `--budget` plans are played (cached by JSON; results in candidate order, so
+any thread count gives the same plan). Each plan plays run 1 on `--seeds` seeds, scored
+lexicographically: Blueprint Archive and Lunar Cartography done in run 1 (the ruling),
+then the summed run-1 days of 1.3, 1.4 and the later project (a miss: the run's length + 500),
+then run-1 credits. Why local search: a plan is a few discrete fields a phase, with no
+continuous space for CMA-style methods, and a run 1 costs ~0.1 s, so a full neighborhood
+(~200 plans) is cheap. Defaults: seeds 100-103, `--budget 4000` (~12 minutes on 4
+threads), starts the tier, `hand` and `matt146`. `--write` puts the best plan in the tier; `--eval NAME` prints one
+plan's run-1 table, `--agent SPEC` any player's (the oracle on a plan, the proxy).
 
 ## Rules every player follows
 

@@ -59,7 +59,7 @@ use super::builder::{Builder, BRIDGES, INPUT_BRIDGES};
 mod directives;
 mod templates;
 pub use directives::Directives;
-use directives::{BANK_LABS, PARALLEL};
+use directives::BANK_LABS;
 use templates::*;
 use super::{amount, cap, ceil_int, command_cost, command_unlocked, credits_price, made, Agent, Knobs, Player};
 
@@ -199,6 +199,10 @@ pub struct Author {
     plan_from: usize,
     /// Ends the look at a retirement (the hands-off player plays the new run).
     pub stop_at_retire: bool,
+    /// The plan it runs (`plan.rs`): its phase's choices set on `dir` each look.
+    pub run_plan: Option<super::plan::Plan>,
+    /// The stale-run days without a plan's (the `stale_days` knob).
+    own_stale: u64,
 }
 
 impl Author {
@@ -254,6 +258,22 @@ impl Author {
             plan: Vec::new(),
             plan_from: 0,
             stop_at_retire: false,
+            run_plan: None,
+            own_stale: k.get("stale_days", 300).max(1) as u64,
+        }
+    }
+
+    /// Plays `plan` (the plan-runner).
+    pub fn with_plan(mut self, plan: super::plan::Plan) -> Self {
+        self.run_plan = Some(plan);
+        self
+    }
+
+    /// Sets the plan's current phase on the directives.
+    fn follow_plan(&mut self, v: &View) {
+        if let Some(plan) = &self.run_plan {
+            let stale = plan.apply(v, &mut self.dir);
+            self.stale_days = stale.unwrap_or(self.own_stale).max(1);
         }
     }
 
@@ -316,6 +336,7 @@ impl Author {
     /// Days a run may buy nothing before it retires.
     pub fn set_stale_days(&mut self, days: u64) {
         self.stale_days = days.max(1);
+        self.own_stale = self.stale_days;
     }
 
     /// Pauses buildings that eat a material the target is short of (regolith,
@@ -361,7 +382,7 @@ impl Author {
             target = t.clone();
             let Some(t) = t else { break };
             // Committed, nothing bought into the projects' bank (131).
-            let banked = |v: &View, id: &str| v.buildings.iter().find(|b| b.id == id).is_some_and(|b| (b.id == "research_lab" && b.owned < BANK_LABS) || self.dir.keeps_bank(v, &b.cost));
+            let banked = |v: &View, id: &str| v.buildings.iter().find(|b| b.id == id).is_some_and(|b| (b.id == "research_lab" && b.owned < BANK_LABS.max(self.dir.labs)) || self.dir.builds_first(b.id, b.owned) || self.dir.keeps_bank(v, &b.cost));
             if !banked(v, &t) {
                 break;
             }
@@ -522,7 +543,7 @@ impl Author {
         // Committed: Blueprint Archive and Lunar Cartography side by side, at
         // the cap, while either is open (131: about 70 days from the bank).
         let parallel: Vec<&hh_core::view::ProjectView> =
-            open.iter().filter(|p| self.dir.commit.is_some() && PARALLEL.contains(&p.id)).copied().collect();
+            open.iter().filter(|p| self.dir.side(p.id)).copied().collect();
         let chosen: Vec<&hh_core::view::ProjectView> = match open.iter().find(|p| self.dir.pushes(p.id)) {
             _ if !parallel.is_empty() => parallel.clone(),
             Some(p) => vec![*p],
@@ -541,7 +562,11 @@ impl Author {
         for proj in &chosen {
             let side = parallel.iter().any(|x| x.id == proj.id);
             let pushed = self.dir.pushes(proj.id) || side;
-            let movable = can_move(proj);
+            // A plan's side-by-side projects: every resource moves on its own, so
+            // spending the credits on hand to zero no longer stops the others for a look
+            // (147: the rates flapped on and off every look). The committed players keep
+            // the flap for now (their `axes` reads stand on it).
+            let movable = (side && self.dir.side_by_side.iter().any(|x| x == proj.id)) || can_move(proj);
             for res in proj.costs.keys() {
                 let max = proj.max_rates.get(res).copied().unwrap_or(Fx::ZERO);
                 let rate = if !movable {
@@ -560,7 +585,10 @@ impl Author {
                         "science" => max.mul_ratio(self.science_share, 100),
                         // Side by side: all on hand, at most the cap (they
                         // come before the next building, 131).
-                        "credits" if side => amount(v, "credits").max(Fx::ZERO).min(max),
+                        "credits" if side => {
+                            let keep = Fx::from_int(i64::from(self.dir.reserve.unwrap_or(0)));
+                            (amount(v, "credits") - keep).max(Fx::ZERO).min(max)
+                        }
                         // Pushed: everything past the target's price.
                         "credits" if pushed => (amount(v, "credits") - keep).max(Fx::ZERO).min(max),
                         // A tenth of the credits past twice the target's price and 200.
@@ -920,9 +948,10 @@ impl Agent for Author {
         let (run, day, built) = {
             let v = p.view();
             self.income.read(v);
-            self.b.reserve = self.dir.energy_reserve(self.reserve, v);
             (v.run, v.day, v.run_stats.buildings_built)
         };
+        self.follow_plan(p.view());
+        self.b.reserve = self.dir.energy_reserve(self.reserve, p.view());
         self.track(p.view());
         if run != self.run || built != self.built {
             self.run = run;
@@ -951,7 +980,7 @@ impl Agent for Author {
         // How long until it looks again decides how it writes programs.
         let gap = self.plan_gap(p.view(), target.as_deref());
         // Pausing pays only while it looks often enough to undo it.
-        let paused = if gap <= self.hand_gap { target.as_deref() } else { None };
+        let paused = if gap <= self.hand_gap && self.dir.pause.unwrap_or(self.pause) { target.as_deref() } else { None };
         self.pause_for(p, paused);
         self.projects(p, target.as_deref());
         super::pick_cargo(p);
