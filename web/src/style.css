@@ -38,6 +38,10 @@
   --mech-tint: #f7efe2;
   --ok-head: #d3ecdb;
   --warn-head: #f5e6c3;
+  /* Kept (legacy) research (140): a gold edge, a faint gold tint, the ∞ chip's text. */
+  --gold: #c9a227;
+  --gold-tint: #fcf7e6;
+  --gold-text: #7a5a00;
   --bad-tint: #fbecea;
   --skip-tint: #efede8;
   --on-neg: #ffffff;
@@ -82,6 +86,9 @@
   --mech-tint: #2c2821;
   --ok-head: #213a2b;
   --warn-head: #3a311c;
+  --gold: #d4af37;
+  --gold-tint: #29261b;
+  --gold-text: #ecc95e;
   --bad-tint: #2f2120;
   --skip-tint: #26262c;
   --on-neg: #16161a;
@@ -2214,6 +2221,18 @@ button.go:hover:not(:disabled) {
 .nav-tile .dot.dot-cargo {
   background: var(--neg);
 }
+/* Full pads short of propellant (140): yellow, on the tile and the Launch Pad card. */
+.nav-tile .dot.dot-fuel {
+  background: var(--gold);
+}
+.card.building.pads-no-fuel {
+  border-color: var(--gold);
+  background: var(--warn-head);
+}
+.card.building.pads-no-fuel .card-status {
+  color: var(--accent-text);
+  font-weight: 600;
+}
 /* An affordable building's or research's name row is tinted (every card's head has the same
    box, so a card turning affordable moves nothing). Research shows it by the bar alone, no
    outline (124). */
@@ -2229,6 +2248,44 @@ button.go:hover:not(:disabled) {
 }
 .card.research.can-buy {
   border-color: var(--line);
+}
+/* Kept research (140): a gold left edge and a faint gold tint; the head keeps its own tint
+   (green while affordable). */
+.card.research.kept {
+  background: var(--gold-tint);
+  box-shadow: inset 4px 0 0 var(--gold);
+}
+.card.research.kept.can-buy:hover {
+  background: var(--ok-tint);
+}
+/* The tinted head would cover the gold edge: it draws its own (the "new" edge, below, wins). */
+.card.research.kept .card-head {
+  box-shadow: inset 4px 0 0 var(--gold);
+}
+/* A fresh kept card still shows the "new" edge; the gold edge returns once it is seen. */
+.card.research.kept.is-new {
+  box-shadow: inset 4px 0 0 var(--accent);
+}
+/* The kept chip (icons.tsx KeptChip): gold, where ✓ Done sits, and inline in the header line. */
+.kept-chip {
+  flex: none;
+  display: inline-block;
+  padding: 0 5px;
+  min-width: 18px;
+  height: 18px;
+  line-height: 16px;
+  border: 1px solid var(--gold);
+  border-radius: 9px;
+  background: var(--gold-tint);
+  color: var(--gold-text);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  cursor: help;
+}
+.card-head .kept-chip {
+  margin-left: auto;
 }
 /* The tinted head would cover the card's "new" edge: it draws its own. */
 .card.building.is-new .card-head,

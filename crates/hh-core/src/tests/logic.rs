@@ -243,6 +243,60 @@ fn a_repeated_line_records_each_run_of_its_pass_for_the_gutter() {
 }
 
 #[test]
+fn editing_a_program_keeps_its_pointer_on_its_instruction() {
+    // Matt, 140: only Reset and a load restart the pointer.
+    let r = rules();
+    let mut g = game(&r);
+    let at = |g: &GameState| (g.run.programs[0].entry, g.run.programs[0].step);
+    let edit = |g: &mut GameState, entries: Vec<Entry>, from: Vec<Option<u32>>| {
+        r.apply(g, &Action::EditProgram { program: 0, entries, from }).unwrap()
+    };
+    let (a, b, c) = (Entry::command("idle", 1), Entry::command("idle", 3), Entry::command("cloud_compute", 1));
+    let three = vec![a.clone(), b.clone(), c.clone()];
+    r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 1 }).unwrap();
+    put(&r, &mut g, three.clone()).unwrap();
+    r.advance(&mut g, 3);
+    assert_eq!(at(&g), (1, 2), "2 of x3 done on line 2");
+    // A count raised: 2 of 3 goes on at 3 of 4, its gutter record kept.
+    let b4 = Entry::command("idle", 4);
+    edit(&mut g, vec![a.clone(), b4.clone(), c.clone()], vec![Some(0), Some(1), Some(2)]);
+    assert_eq!(at(&g), (1, 2));
+    assert_eq!(g.run.programs[0].repeats.get(&1).map(|x| x.done), Some(2));
+    // A line inserted above: the pointer moves down with its line.
+    edit(&mut g, vec![c.clone(), a.clone(), b4.clone(), c.clone()], vec![None, Some(0), Some(1), Some(2)]);
+    assert_eq!(at(&g), (2, 2));
+    // Reordered: the same instruction, wherever it went.
+    edit(&mut g, vec![b4.clone(), c.clone(), a.clone(), c.clone()], vec![Some(2), Some(0), Some(1), Some(3)]);
+    assert_eq!(at(&g), (0, 2));
+    // Moved again with a line below deleted, then the count lowered to the runs done: the
+    // next line, fresh.
+    edit(&mut g, vec![c.clone(), b4.clone(), a.clone()], vec![Some(1), Some(0), Some(2)]);
+    assert_eq!(at(&g), (1, 2));
+    edit(&mut g, vec![c.clone(), Entry::command("idle", 2), a.clone()], vec![Some(0), Some(1), Some(2)]);
+    assert_eq!(at(&g), (2, 0));
+    // A line added below; then the current line deleted: the line taking its place, fresh;
+    // with none below, the pointer wraps to the top.
+    edit(&mut g, vec![c.clone(), b.clone(), a.clone(), c.clone()], vec![Some(0), Some(1), Some(2), None]);
+    assert_eq!(at(&g), (2, 0));
+    edit(&mut g, vec![c.clone(), b.clone(), c.clone()], vec![Some(0), Some(1), Some(3)]);
+    assert_eq!(at(&g), (2, 0), "the line below moved up into its place");
+    edit(&mut g, vec![c.clone(), b.clone()], vec![Some(0), Some(1)]);
+    assert_eq!(at(&g), (0, 0), "nothing below: wraps to the top");
+    // An instruction changed in place: the pointer stays, no runs done.
+    r.advance(&mut g, 2);
+    assert_eq!(at(&g), (1, 1));
+    edit(&mut g, vec![c.clone(), Entry::command("cloud_compute", 3)], vec![Some(0), Some(1)]);
+    assert_eq!(at(&g), (1, 0));
+    // Origins must match the lines, each old line at most once.
+    assert!(r.apply(&mut g, &Action::EditProgram { program: 0, entries: vec![a.clone()], from: vec![] }).is_err());
+    assert!(r.apply(&mut g, &Action::EditProgram { program: 0, entries: vec![a.clone(), a.clone()], from: vec![Some(0), Some(0)] }).is_err());
+    assert!(r.apply(&mut g, &Action::EditProgram { program: 0, entries: vec![a.clone()], from: vec![Some(5)] }).is_err());
+    // set_program still restarts it.
+    put(&r, &mut g, three).unwrap();
+    assert_eq!(at(&g), (0, 0));
+}
+
+#[test]
 fn a_program_of_only_false_ifs_idles_after_one_loop() {
     let r = rules();
     let mut g = game(&r);

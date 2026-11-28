@@ -226,6 +226,8 @@ pub enum Visibility {
     QuestActive { quest: String },
     /// The career flag is set.
     Flag { flag: String },
+    /// The panel is open this run (an event's `enable_nav_panel`, as the nav's `panel`).
+    PanelOpen { panel: String },
     /// Every one holds.
     AllOf { all: Vec<Visibility> },
     /// Any one holds.
@@ -241,7 +243,8 @@ impl Visibility {
             | Visibility::Never
             | Visibility::BoredomAbove { .. }
             | Visibility::ShipmentsCompleted { .. }
-            | Visibility::Flag { .. } => true,
+            | Visibility::Flag { .. }
+            | Visibility::PanelOpen { .. } => true,
             Visibility::EventCompleted { event } => c.event(event).is_some(),
             Visibility::ResearchPurchased { research: x } => c.research_item(x).is_some(),
             Visibility::BuildingCount { building, .. } => c.building(building).is_some(),

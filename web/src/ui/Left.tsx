@@ -10,6 +10,7 @@ import { Breakdown, RateCell, Section, isCapped, modText, navShown, risingIsBad 
 import { QuestPicture, questPicture } from './art';
 import { Chip, Horizon, NavIcon } from './icons';
 import { navSlots } from './navSlots';
+import { padsShortOfFuel, shortOfFuelText } from './padState';
 import { FIRST_GROUP } from './resourceOrder';
 import { CalendarStrip } from './Saga';
 import { TakeoverButtons, type Takeover } from './Takeover';
@@ -58,6 +59,8 @@ export function Left({
   const padReady = v.pads.some((p) => p.ready && !p.paused);
   // A working pad with No cargo loads nothing until the player picks one.
   const padNoCargo = v.pads.some((p) => p.active && p.good === null);
+  // Full pads short of propellant: yellow (140).
+  const padsNoFuel = padsShortOfFuel(v.pads);
   // The one resource row expanded to its breakdown, if any.
   const [expanded, setExpanded] = useState<string | null>(null);
   // A resource hidden (a new run) closes its breakdown, so it never reopens by itself.
@@ -89,6 +92,7 @@ export function Left({
             {navHasNews(t.id) && <span class="dot dot-new" title="Something new" />}
             {t.id === 'launch_pads' && padReady && <span class="dot dot-ready" data-testid="pads-ready" title="A pad is ready to launch" />}
             {t.id === 'launch_pads' && padNoCargo && <span class="dot dot-cargo" data-testid="pads-no-cargo" title="A pad has No cargo: pick one" />}
+            {t.id === 'launch_pads' && padsNoFuel > 0 && <span class="dot dot-fuel" data-testid="pads-no-fuel" title={shortOfFuelText(padsNoFuel)} />}
           </button>
         ))}
       </nav>

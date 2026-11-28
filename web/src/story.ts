@@ -150,7 +150,11 @@ export function sideQuestPages(q: SideQuestView): StoryPage[] {
  * shown it before; every project completion its own. Under the autopilot (`pilot`)
  * nothing is given and no popup counts as seen; the told record still moves on. */
 export function tellPages(v: View, mode: 'load' | 'intro' | 'play', t: Told, opts: { pilot: boolean; hideSeen: boolean; fill: Fill }): StoryPage[] {
+  // Popups due together (Matt, 140): the trigger-based ones first (side quests, events,
+  // project completions), then the main-quest boundary last and together, never split: the
+  // finished quest's completion, then the next quest's intro.
   const pages: StoryPage[] = [];
+  const boundary: StoryPage[] = [];
   const quest = v.quest;
   for (const q of v.story) {
     if (t.stories.has(q.id)) continue;
@@ -160,8 +164,8 @@ export function tellPages(v: View, mode: 'load' | 'intro' | 'play', t: Told, opt
       pages.push(...completionPages(q, 'OK'));
       continue;
     }
-    if (q.id !== t.lastQuest) pages.push(...introPages(q));
-    pages.push(...completionPages(q, 'Continue'));
+    if (q.id !== t.lastQuest) boundary.push(...introPages(q));
+    boundary.push(...completionPages(q, 'Continue'));
   }
   for (const e of v.event_texts) {
     const key = `${runTag(v)}:${e.id}`;
@@ -186,8 +190,9 @@ export function tellPages(v: View, mode: 'load' | 'intro' | 'play', t: Told, opt
   const fresh = mode === 'intro' && v.run === 1 && v.day === 0 && v.completed_quests.length === 0;
   if (quest && quest.id !== t.lastQuest && !t.opened.has(quest.id)) {
     t.opened.add(quest.id);
-    if (mode === 'play' || fresh) pages.push(...introPages(quest));
+    if (mode === 'play' || fresh) boundary.push(...introPages(quest));
   }
+  pages.push(...boundary);
   // A chain completion nothing follows ends the chain: its button closes it.
   const end = pages.at(-1);
   if (end?.kind === 'payoff' && end.close === 'Continue') end.close = 'OK';

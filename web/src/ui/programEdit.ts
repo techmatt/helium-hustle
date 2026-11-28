@@ -148,6 +148,71 @@ export function otherUnit(r: Reading): Reading {
   return r;
 }
 
+// ---- where each line came from (`edit_program`, 140) ----------------------------------
+
+/** An entry's old line, carried through a list edit: every edit here copies an entry with a
+ * spread, which keeps it; JSON (what the engine gets) drops it. */
+export const ORIGIN: unique symbol = Symbol('origin');
+type Tagged = Entry & { [ORIGIN]?: number };
+
+/** The lines tagged with their indices, for an edit to carry ([`originsOf`]). */
+export function tagged(es: Entry[]): Entry[] {
+  return es.map((e, i) => ({ ...e, [ORIGIN]: i }) as Tagged);
+}
+
+/** Per line of an edit's result, the old line it came from (`null`: new), each old line at
+ * most once; the tags stripped. An edit that rebuilt every line (an insert through the
+ * text form) carries none: then the lines are matched ([`matchOrigins`]). */
+export function originsOf(old: Entry[], next: Entry[]): { entries: Entry[]; from: (number | null)[] } {
+  const seen = new Set<number>();
+  const from = next.map((e) => {
+    const k = (e as Tagged)[ORIGIN];
+    if (k === undefined || seen.has(k)) return null;
+    seen.add(k);
+    return k;
+  });
+  const entries = next.map((e) => {
+    const { [ORIGIN]: _, ...rest } = e as Tagged;
+    return rest as Entry;
+  });
+  if (old.length > 0 && from.every((k) => k === null)) return { entries, from: matchOrigins(old, entries) };
+  return { entries, from };
+}
+
+/** A line's instruction, its count and indent aside: a count changed, or a line moved in
+ * or out of a body, is the same line. */
+function lineKey(e: Entry): string {
+  const { indented: _, ...rest } = e;
+  return JSON.stringify(rest.op === 'command' ? { ...rest, count: 0 } : rest);
+}
+
+/** The old line each new line came from, for a rewrite that names none (the text editor, an
+ * insert through the text form): the best run of lines in order with the same instruction
+ * (counts and indent aside) are kept, the rest new. A line unchanged outright outweighs one
+ * matched by instruction alone, and of two equal new lines the earlier is the new one (a
+ * line inserted above its twin leaves the pointer on the twin). */
+export function matchOrigins(old: Entry[], next: Entry[]): (number | null)[] {
+  const a = old.map(lineKey);
+  const b = next.map(lineKey);
+  const w = (i: number, j: number) => (a[i] !== b[j] ? 0 : JSON.stringify(old[i]) === JSON.stringify(next[j]) ? 2 : 1);
+  // best[i][j]: the heaviest common run of old[i..] and next[j..].
+  const best = Array.from({ length: a.length + 1 }, () => new Array<number>(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i--) {
+    for (let j = b.length - 1; j >= 0; j--) {
+      const pair = w(i, j) > 0 ? best[i + 1][j + 1] + w(i, j) : 0;
+      best[i][j] = Math.max(pair, best[i + 1][j], best[i][j + 1]);
+    }
+  }
+  const from: (number | null)[] = new Array(b.length).fill(null);
+  for (let i = 0, j = 0; i < a.length && j < b.length; ) {
+    // Skipping the new line first on a tie: it is the inserted one.
+    if (best[i][j + 1] === best[i][j]) j++;
+    else if (w(i, j) > 0 && best[i][j] === best[i + 1][j + 1] + w(i, j)) from[j++] = i++;
+    else i++;
+  }
+  return from;
+}
+
 /** An instruction's line (`line`, unindented, as the instruction panel lists it) put into a
  * program's text lines: below line `cursor` with its indent (in the body under an `if` or
  * `else` line; an `if` or `else` itself at the top level, with an empty body line under

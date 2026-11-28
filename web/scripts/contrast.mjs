@@ -40,6 +40,10 @@ const PAIRS = [
   // An eternal scope icon's glyph on its filled box.
   ['card', ['accent-text']],
   ['on-neg', ['neg']],
+  // Kept research's ∞ chip on its tint; its card's text and muted lines on that tint (140).
+  ['gold-text', ['gold-tint', 'panel', 'card', 'ok-head']],
+  ['text', ['gold-tint']],
+  ['muted', ['gold-tint']],
   ['axis-nationalist', ['panel', 'card']],
   ['axis-humanist', ['panel', 'card']],
   ['axis-rationalist', ['panel', 'card']],

@@ -13,7 +13,7 @@ import { commandTip, slotLetter } from '../format';
 import { act, parseProgramText, setNotice, store, type Store } from '../store';
 import { DOT_TITLE, ELSE_TITLE, GutterMark, entryStatus, flaggedStatus, noteStatus, type LineStatus } from './Gutter';
 import { InstructionPanel } from './Instructions';
-import { insertLine } from './programEdit';
+import { insertLine, matchOrigins } from './programEdit';
 
 /** Wait this long after the last keystroke before re-parsing. */
 const PARSE_DEBOUNCE_MS = 80;
@@ -69,14 +69,20 @@ function edited(draft: string, base: Base, parsed: Parse | null): boolean {
   return true;
 }
 
-/** Sends the draft's lines as the program, unless they are its lines already
- * (`set_program` restarts the pointer). Returns the program's lines after, or the error. */
+/** Sends the draft's lines as the program, unless they are its lines already. The pointer
+ * stays on its instruction (`edit_program`, 140): the lines kept are matched by their
+ * instruction, counts aside. Returns the program's lines after, or the error. */
 function applyDraft(program: number, text: string): { entries: Entry[] } | { error: string } {
   const r = parse(text);
   if (!r.result) return { error: r.error ?? 'the text could not be read' };
   const now = store.view.programs[program]?.entries ?? [];
-  if (JSON.stringify(r.result.entries) !== JSON.stringify(now)) {
-    if (!act({ type: 'set_program', program, entries: r.result.entries })) {
+  const entries = r.result.entries;
+  if (JSON.stringify(entries) !== JSON.stringify(now)) {
+    const sent =
+      entries.length === 0
+        ? act({ type: 'set_program', program, entries })
+        : act({ type: 'edit_program', program, entries, from: matchOrigins(now, entries) });
+    if (!sent) {
       return { error: store.summary ? 'the run ended' : (store.notice ?? 'not applied') };
     }
   }

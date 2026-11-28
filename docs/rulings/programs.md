@@ -33,6 +33,13 @@ The rules as implemented: [rules/programs.md](../rules/programs.md).
   nothing else: no resources, no boredom. An `if` takes its step too, costs nothing else and
   can't fail; a false `if` skips its whole body at once, however long. Notes and locked lines
   are free. *Default (038):* `load pads` is done when no pad of the good would take cargo.
+- **Editing never moves the pointer (Matt, 2026-11-28; 140).** Only Reset and loading a
+  program restart it. A row's count changed keeps the pointer and the row's progress (2 of
+  x3 raised to x4 goes on at 3 of 4); lowered to or below what's done, the pointer moves to
+  the next row. A row inserted or deleted above the pointer shifts it with its row; the
+  current row deleted, it moves to the row taking its place, fresh; a reorder keeps it on the
+  same instruction. *Default (140):* the current row's instruction changed in place keeps the
+  pointer there with no runs done. Engine: `edit_program` (docs/rules/programs.md).
 - **Locked lines (2026-11-22, 064; replaces 063's "fails and advances").** A line for
   something not unlocked this run (program logic, `if`, a reading's research, a command,
   building, research item or project) is kept (loaded, pasted or set) and skipped for free,

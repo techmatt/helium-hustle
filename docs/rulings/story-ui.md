@@ -54,7 +54,11 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
   when it has none: 1.5, 1.6), then the next quest's *intro* (its story panels, then its
   Goal only, never another quest's reward; a side quest's popup from the right panel too).
   A quest with neither payoff nor reward still gets its completion, its title alone
-  (default, 139). Replay in Story is the quest's intro, then its completion. **"Hide popups for
+  (default, 139). Replay in Story is the quest's intro, then its completion. **Popup order**
+  (Matt, 2026-11-28; 140): popups due together show the trigger-based ones first (events,
+  research and feasibility beats, side quests, project completions), then the main-quest
+  boundary last and together (the completion, then the next quest's intro), never split by
+  another popup. **"Hide popups for
   events you've already seen"**, a checkbox in Options (Matt, 2026-11-26), on by default, remembered per browser
   (`localStorage`): when on, an event whose popup this career has shown before (any earlier
   run; the set is kept in the save) doesn't pop up again but still lands in Events and Recent

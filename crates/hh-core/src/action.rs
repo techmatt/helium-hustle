@@ -17,8 +17,12 @@ pub enum Action {
     /// Set how many of a building type run.
     SetActive { building: String, active: u32 },
     BuyLand,
-    /// Replace a program's lines.
+    /// Replace a program's lines; its pointer restarts at the top.
     SetProgram { program: u32, entries: Vec<Entry> },
+    /// Edit a program's lines, its pointer kept on its instruction
+    /// (`programs::edit_program`): `from[j]` is the old line new line `j`
+    /// came from, null for a new line.
+    EditProgram { program: u32, entries: Vec<Entry>, from: Vec<Option<u32>> },
     /// Set how many processors run a program.
     SetProcessors { program: u32, processors: u32 },
     /// Save a program's lines to the loadout library: a new slot (`slot`

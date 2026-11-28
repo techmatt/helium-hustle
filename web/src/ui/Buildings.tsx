@@ -6,17 +6,28 @@ import { act, actAll, seen, store, type Store } from '../store';
 import { buildingArt } from './cardArt';
 import { AxisMark, CostLine, FlowLines, ResChip, Section, cardButton, freshClass, name, navShown, ranPercent, shortText, useHint } from './common';
 import { Chip } from './icons';
+import { padsShortOfFuel, shortOfFuelText } from './padState';
+
+/** The building whose copies are the pads (`v.pads`). */
+const LAUNCH_PAD = 'launch_pad';
 
 /** `?all-cards` in the URL (the QA checker's): every building's card, revealed or not, so
  * every card picture can be looked at. Display only; off in normal use. */
 const ALL_CARDS = new URLSearchParams(location.search).has('all-cards');
 
+/** Capacity (storage and boredom caps) is the second section, after Core (Matt, 140).
+ * Display only: the building rows keep their content order, which the engine resolves in. */
+function sectionOrder(cats: string[]): string[] {
+  const rest = cats.filter((c) => c !== 'core' && c !== 'capacity');
+  return [...cats.filter((c) => c === 'core'), ...cats.filter((c) => c === 'capacity'), ...rest];
+}
+
 export function Buildings({ s }: { s: Store }) {
   const v = s.view;
   const land = v.resources.find((r) => r.id === 'land');
   const shown = v.buildings.filter((b) => b.visible || b.owned > 0 || ALL_CARDS);
-  // Categories in content order of their first building.
-  const categories = [...new Set(v.buildings.map((b) => b.category))];
+  // Categories in content order of their first building, but Capacity right after Core (140).
+  const categories = sectionOrder([...new Set(v.buildings.map((b) => b.category))]);
   const tags = navShown(v, 'ideologies');
   return (
     <div class="panel" data-panel="buildings">
@@ -149,6 +160,8 @@ export function Card({ v, b, tags, fresh }: { v: View; b: BuildingView; tags: bo
   // reads the engine's view now, not this render's, so two quick clicks buy two and a
   // double-click buys what its two clicks would, never more.
   const [hint, showHint] = useHint();
+  // The Launch Pad card turns yellow while any pad is full but short of propellant (140).
+  const noFuel = b.id === LAUNCH_PAD ? padsShortOfFuel(v.pads) : 0;
   const buy = (times: number) => {
     // Just after a sell-out the click was meant for a Sell button that went (`sell1`).
     if (performance.now() - soldOutAt < SOLD_OUT_MS) return;
@@ -163,7 +176,8 @@ export function Card({ v, b, tags, fresh }: { v: View; b: BuildingView; tags: bo
   };
   return (
     <div
-      class={`card building ${b.affordable ? 'can-buy' : 'cannot-buy'}${freshClass(fresh, key)}`}
+      class={`card building ${b.affordable ? 'can-buy' : 'cannot-buy'}${noFuel > 0 ? ' pads-no-fuel' : ''}${freshClass(fresh, key)}`}
+      data-pads-no-fuel={noFuel > 0 ? noFuel : undefined}
       data-id={b.id}
       data-owned={b.owned}
       data-short={b.short.join(' ')}
@@ -215,8 +229,12 @@ export function Card({ v, b, tags, fresh }: { v: View; b: BuildingView; tags: bo
             )}
           </div>
           {/* The status row's space is always kept, so a card never jumps as a stall comes and goes. */}
-          <div class="card-status" data-card-status title={b.starved ? shortText(v, b.starved) : undefined}>
-            {b.starved ? (
+          <div class="card-status" data-card-status title={b.starved ? shortText(v, b.starved) : noFuel > 0 ? shortOfFuelText(noFuel) : undefined}>
+            {noFuel > 0 && !b.starved ? (
+              <span class="stall stall-no-fuel" data-testid="pads-no-fuel-status">
+                {shortOfFuelText(noFuel)}
+              </span>
+            ) : b.starved ? (
               <span class="stall stall-input_starved">
                 {Number(b.starved.ran) > 0 ? `running at ${ranPercent(b.starved.ran)}` : 'not running'} · <ResChip v={v} id={b.starved.resource} /> short
                 {/* Effects (a processor, a pad, decay) come only from the copies paid for; a

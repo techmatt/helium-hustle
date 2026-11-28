@@ -5,9 +5,10 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { boredomText, commandTip, dateText, delta, fillRate, held, num, perDay, signed, slotLetter } from '../src/format.ts';
 import { inPanelOrder, panelEntries } from '../src/ui/resourceOrder.ts';
 import { navSlots } from '../src/ui/navSlots.ts';
+import { padState, padsShortOfFuel, shortOfFuelText } from '../src/ui/padState.ts';
 import { offeredSpeed, speedsOffered } from '../src/speeds.ts';
 import { clearTold, newTold, paragraphsOf, replayPages, sideQuestPages, tellPages } from '../src/story.ts';
-import { blockEnd, blockLen, canAddElse, canIndent, insertLine, moveLines, otherUnit, removeLine, sameEntry, setIndent, tidy } from '../src/ui/programEdit.ts';
+import { blockEnd, blockLen, canAddElse, canIndent, insertLine, matchOrigins, moveLines, originsOf, otherUnit, removeLine, sameEntry, setIndent, tagged, tidy } from '../src/ui/programEdit.ts';
 
 const cases = [
   [0, '0'],
@@ -131,6 +132,37 @@ edit(setIndent(lines(['if X', 'b']), 1, true), ['if X', '  b'], 'indent under an
 edit(setIndent(lines(['if X', '  b', 'c']), 2, true), ['if X', '  b', '  c'], 'indent under a body line');
 edit(setIndent(lines(['if X', 'if Y']), 1, true), ['if X', 'if Y'], 'an if is never indented');
 edit(setIndent(lines(['if X', '  b', '  c', 'd']), 1, false), ['if X', '  c', 'b', 'd'], 'un-indent moves out below the block');
+// Where each line came from (`edit_program`, 140): a list edit carries its lines' tags; a
+// count change keeps the line; a rewrite with no tags is matched by instruction.
+{
+  const old = lines(['a', 'b', 'c']);
+  const moved = originsOf(old, moveLines(tagged(old), 2, 0));
+  assert.deepEqual(moved.from, [2, 0, 1], 'a move carries origins');
+  assert.deepEqual(text(moved.entries), ['c', 'a', 'b']);
+  assert.ok(moved.entries.every((e) => Object.getOwnPropertySymbols(e).length === 0), 'tags stripped');
+  assert.deepEqual(originsOf(old, removeLine(tagged(old), 1)).from, [0, 2], 'a delete');
+  const counted = tagged(old).map((x, j) => (j === 1 ? { ...x, count: 4 } : x));
+  assert.deepEqual(originsOf(old, counted).from, [0, 1, 2], 'a count change keeps the line');
+  assert.deepEqual(originsOf(old, [...tagged(old), ...lines(['d'])]).from, [0, 1, 2, null], 'a line added');
+  assert.deepEqual(originsOf(old, lines(['x', 'a', 'c'])).from, [null, 0, 2], 'a rewrite is matched');
+  assert.deepEqual(matchOrigins(old, [{ op: 'command', command: 'b', count: 7 }, ...lines(['c'])]), [1, 2], 'counts aside');
+  assert.deepEqual(matchOrigins(lines(['a', 'a']), lines(['a'])), [0], 'of twins, the first is kept');
+  assert.deepEqual(matchOrigins(lines(['a']), lines(['a', 'a'])), [null, 0], 'a twin inserted above is the new one');
+  const x3 = { op: 'command', command: 'b', count: 3 };
+  assert.deepEqual(matchOrigins([lines(['c'])[0], x3], [lines(['c'])[0], { ...x3, count: 1 }, x3]), [0, null, 1], 'an exact match beats one by instruction');
+  assert.deepEqual(matchOrigins(lines(['if X', 'b']), lines(['if X', '  b'])), [0, 1], 'indent aside');
+}
+// Pads full but short of propellant (140): counted for the yellow Launch Pad card and dot.
+{
+  const pad = (o = {}) => ({ active: true, paused: false, good: 'he3', ready: false, fueled: false, cargo: '100', capacity: '100', cooldown: 0, ...o });
+  assert.equal(padState(pad()), 'blocked');
+  assert.equal(padState(pad({ fueled: true, ready: true })), 'ready');
+  assert.equal(padState(pad({ cargo: '99' })), 'loading', 'not full');
+  assert.equal(padState(pad({ paused: true })), 'paused');
+  assert.equal(padsShortOfFuel([pad(), pad(), pad({ fueled: true, cooldown: 2 }), pad({ active: false })]), 2);
+  assert.equal(shortOfFuelText(2), '2 pads full, need propellant to launch');
+  assert.equal(shortOfFuelText(1), '1 pad full, need propellant to launch');
+}
 assert.equal(canIndent(lines(['a', 'b']), 1), false);
 assert.equal(canIndent(lines(['a']), 0), false);
 // tidy un-indents a line that lost its `if`.
@@ -279,8 +311,21 @@ edits += 4;
   // Replay (Story): the intro, then the completion; a side quest's popup: its goal only.
   assert.deepEqual(rows(replayPages(done0([]))), [['q0', 'story', 'Was.', 'Did.', undefined], ['q0', 'payoff', '', undefined, '20 propellant.']], 'replay: intro, then completion');
   assert.deepEqual(rows(sideQuestPages({ ...q2, story: [] })), [['q1', 'story', '', 'Do it.', undefined]], 'a side quest popup: its goal, no reward');
+  const pd0 = { id: 'p0', name: 'P0', day: 4, completion: 1, costs: { credits: '100' }, reward_text: [] };
   const side = tellPages({ ...view(1, []), story: [{ ...done0([]), id: 's1', chain: false }] }, 'play', newTold(), opts());
   assert.deepEqual(rows(side), [['s1', 'payoff', '', undefined, '20 propellant.']], 'a side completion: no story stand-in');
+  // Due together (140): the trigger-based popups first (a side quest, an event, a project),
+  // then the boundary last and unbroken: the completion, then the next quest's intro.
+  {
+    const tt = newTold();
+    tt.lastQuest = 'q0';
+    const all = tellPages({ ...view(1, [ev('beat')], q2, [pd0]), story: [done0([]), { ...done0([]), id: 's1', chain: false }] }, 'play', tt, opts());
+    assert.deepEqual(
+      all.map((p) => [p.quest ?? p.title, p.kind]),
+      [['s1', 'payoff'], ['beat', 'story'], ['p0', 'payoff'], ['q0', 'payoff'], ['q1', 'story'], ['q1', 'story']],
+      'triggers first, then the completion and the intro together',
+    );
+  }
   // A project completion: its own popup each completion, never at a load or under the pilot.
   const pd = (completion) => ({ id: 'p1', name: 'P1', day: 4, completion, costs: { credits: '100' }, reward_text: ['More.'] });
   const pt = newTold();

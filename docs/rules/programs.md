@@ -66,7 +66,7 @@ reading's unit. One reading per thing (`state::Reading`, JSON `kind`):
 
 | Reading | Reads | Resources |
 |---|---|---|
-| `percent` (`resource`) | Fill: `amount / cap × 100`, at most 100 (programs run before the day's clamp). | A capped resource (Energy, Regolith, Ice, Helium-3, Titanium, Circuit Boards, Propellant) or boredom (of its cap, boredom.md). |
+| `percent` (`resource`) | Fill: `amount / cap × 100`, at most 100 (programs run before the day's clamp). | A capped resource or boredom (of its cap, boredom.md). |
 | `amount` (`resource`) | The amount held; a capped one at most its cap. | Any resource but land and processors. |
 | `free_processors` | Processors active buildings grant that no program holds (`processors_free`): `> 0` exactly when `assign processors <tab> all` would add some. | |
 | `free_land` | Land not built on. | |
@@ -80,10 +80,8 @@ box reads `%` (`percent`) or an amount (`amount`), "Propellant < 20%" or "< 20".
 **Researched readings** (`energy_per_day`, `days_since_purchase`) open while a research item
 with the `program_readings` effect (Process Telemetry, research.md) is done this run: before
 it, a clause using one is locked (below) and reads nothing. A clause whose reading reads nothing (a cap of 0) is false; an `if` with a
-researched reading not open is locked (*Locked lines*). The view's `readings` offer, in that order, each visible capped resource's
-fill, boredom's, each visible uncapped resource's amount, free processors, free land, once
-there is a pad idle pads, and once researched energy per day and days since a purchase
-(`view/programs.rs`): 13 in Act 1, 15 with the research. The Resources panel's per-day
+researched reading not open is locked (*Locked lines*). The view's `readings` offer the open ones, visible resources only (idle pads once there is
+a pad; `view/programs.rs`). The Resources panel's per-day
 number is the day's rate (`Run.day_net`): production less demand, a brownout's unmet demand
 counted.
 
@@ -125,13 +123,17 @@ when a command is visible: [commands.md](commands.md).
 | Action | Refused when |
 |---|---|
 | `set_program {program, entries}` | more than `max_entries` lines; an unknown command, building or resource; a `count` or `up_to` of 0; an indented line with no `if`, `else` or body line above it; an indented `if` or `else`; an `else` not after an `if` or its body, or a second one; a reading of the wrong kind for its resource (*Conditions*); a verb with an unknown or missing target (`load`: a blank name; one no loadout has fails when run), a tab or amount it doesn't take or lacks, an amount of 0 (but `assign_processors` and `fund`), `set_pads ... all`; a note or unparsed text over `line_text_max` characters or with a line break; or no such program. Never on what this run has unlocked (*Locked lines*) |
+| `edit_program {program, entries, from}` | what `set_program` refuses; `from` not one per line, or naming an old line out of range or twice |
 | `set_processors {program, processors}` | no such program, or the other programs' processors plus this number exceed what the active Data Centers grant |
 | `save_loadout {program, slot, name}` (`slot` null: a new slot) | no such program or slot; an empty program; a blank or overlong name; a new slot with the library full |
 | `load_loadout {loadout, program}` | no such loadout or program; lines `set_program` refuses |
 | `rename_loadout {loadout, name}` / `delete_loadout {loadout}` | no such loadout; a blank or overlong name (deleting moves later slots up) |
 
-`set_program` replaces the whole queue and restarts its pointer at the top. A body line
-carries `"indented": true`.
+`set_program` (the UI's Reset) and a load restart the pointer at the top. `edit_program`
+(`from[j]`: new line `j`'s old line, null if new) keeps it on its instruction, as
+docs/rulings/programs.md (*Editing never moves the pointer*) has it; a deleted line's
+pointer goes to the line after the last kept one above (wrapping). Repeat records and
+today's outcomes move with their lines. A body line carries `"indented": true`.
 
 ## Text form
 

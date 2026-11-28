@@ -906,9 +906,9 @@ The company's plans for the Battery, Refinery, Fabricator and Research Lab.
 
 Accelerated Scheduling
 
-### `research:accelerated_scheduling.description` a3151149
+### `research:accelerated_scheduling.description` 27191a2c
 
-PLACEHOLDER. Adds the 50x and 200x game speeds. Bought once for the whole career.
+PLACEHOLDER. Adds the 50x and 200x game speeds.
 
 ### `research:recreation_dome_blueprints.name` 39feccc7
 
@@ -962,9 +962,9 @@ Unlocks the Theorize command: spend science to relieve boredom.
 
 Electrochemistry
 
-### `research:electrochemistry.description` 2690867e
+### `research:electrochemistry.description` 029877e3
 
-Chemistry for turning lunar propellant back into power. Unlocks the Chemical Energy Initiative project once Projects is available. Bought once for the whole career.
+Chemistry for turning lunar propellant back into power. Unlocks the Chemical Energy Initiative project.
 
 ### `research:stress_tolerance.name` c4464790
 
@@ -1058,9 +1058,9 @@ Programs read two more gauges: Energy per day (yesterday's net energy) and Days 
 
 Programming
 
-### `research:programming.description` 4c57837b
+### `research:programming.description` 9a16791d
 
-The Programs view: a full editor for your programs (text and blocks) with every instruction listed. Bought once for the whole career.
+The Programs view: a full editor for your programs (text and blocks) with every instruction listed.
 
 ## Projects
 

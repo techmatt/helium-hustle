@@ -21,7 +21,8 @@ holds now. Both take the same conditions:
 | `event_completed` | that event fired this run ([events.md](events.md)) |
 | `boredom_above` | boredom is strictly above `threshold` (no content row uses it yet) |
 | `research_purchased` | that item was bought this run |
-| `building_count` | at least `count` of the building owned this run (bonus buildings included) (no content row uses it yet) |
+| `building_count` | at least `count` of the building owned this run (bonus buildings included) |
+| `panel_open` | the panel `panel` is open this run (an event's `enable_nav_panel`, [events.md](events.md)) |
 | `shipments_completed` | career shipments in finished runs plus this run's reach `count` |
 | `quest_completed` | the quest is completed (in any run) |
 | `quest_active` | the quest is active or completed |
@@ -78,9 +79,11 @@ count as bought from day 0 of every run while the project counts as completed ([
   Accelerated Scheduling (30 science, placeholder, category *Self-Maintenance*, `never`
   visible: out of Act 1 until Act 2 places it) sets `fast_speeds`: the view's `fast_speeds` opens the
   50x and 200x game speeds in the UI (display only; no rule reads it).
-  Electrochemistry (1,000 science, category *Extraction*, visible once 8 Solar Panels are
-  owned in the run, granted copies included; Matt, 130) sets `electrochemistry`, which
-  unlocks the Chemical Energy Initiative project ([projects.md](projects.md)).
+  Electrochemistry (1,000 science, category *Extraction*, visible once Projects is open and
+  8 Solar Panels are owned in the run, granted copies included; Matt, 130 and 140) sets
+  `electrochemistry`, which unlocks the Chemical Energy Initiative project
+  ([projects.md](projects.md)). Shown by this run's holdings, it is never granted by
+  `grant_flags_due`. The UI marks every career-flag item with the gold ∞ Kept chip.
 
 A purchase of research (as of a building or land) sets the run's `last_purchase`.
 
@@ -111,7 +114,7 @@ Every number is on the content rows: costs, visibility thresholds and effect val
 `visible_when`, `reveal_when`, a `category` and a placeholder `description`. A group (a
 category) is revealed by its rows' `reveal_when`, a trigger of this run (the same on each row,
 but for Recreation Dome Blueprints and Electrochemistry, in Extraction but revealed always:
-its 8 Solar Panels gate it, before any Lab):
+Projects open and its 8 Solar Panels gate it, before any Lab):
 
 | Group | Revealed |
 |---|---|

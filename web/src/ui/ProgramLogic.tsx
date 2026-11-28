@@ -166,8 +166,7 @@ const fieldSelect = {
 };
 
 /** A number field that keeps what is being typed through redraws (the game redraws
- * every day) and sends it when the field is left or Enter is pressed: a rewrite restarts
- * the program. `commit` checks the text and refuses what it can't use, which then reverts.
+ * every day) and sends it when the field is left or Enter is pressed. `commit` checks the text and refuses what it can't use, which then reverts.
  * A text input (`inputmode` numeric), not `type="number"`: a number input's selection
  * can't be set, so a press on its selected text would drag the text rather than select. */
 function NumberField({ value, commit, ...rest }: { value: string; commit: (text: string) => void } & Record<string, unknown>) {
@@ -228,8 +227,7 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: str
         // The engine's "500.000000" as 500.
         value={String(Number(c.value))}
         commit={(text) => {
-          // The same number written another way ("06", "500.0") is no edit: a rewrite
-          // restarts the program.
+          // The same number written another way ("06", "500.0") is no edit.
           if (/^-?\d{1,12}(\.\d{1,6})?$/.test(text) && Number(text) !== Number(c.value)) set({ ...c, value: text });
         }}
       />

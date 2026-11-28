@@ -134,6 +134,84 @@ pub fn set_program(r: &Rules, g: &mut GameState, program: u32, entries: &[Entry]
     put_entries(g, program, entries)
 }
 
+/// Edits a program's queue without moving its pointer (Matt, 140): `from[j]` is
+/// the old line new line `j` came from (`None`: a new line), each old line at
+/// most once. The pointer stays on its instruction wherever that line went,
+/// with its runs done (a count raised to 4 at 2 of 3 goes on at 3 of 4); a
+/// count lowered to or below the runs done, it moves to the next line. An
+/// instruction changed in place keeps the pointer, with no runs done. The
+/// current line deleted, the pointer goes to the line now in its place (the
+/// one after the last kept line above it), fresh. Each line's repeat record and
+/// today's outcome go with it.
+pub fn edit_program(
+    r: &Rules,
+    g: &mut GameState,
+    program: u32,
+    entries: &[Entry],
+    from: &[Option<u32>],
+) -> Result<(), String> {
+    check_entries(r, g, program, entries)?;
+    let n = slot_letter(program);
+    let old_len = g.run.programs[program as usize].entries.len();
+    if from.len() != entries.len() {
+        return Err(format!("Program {n}: {} lines but {} origins", entries.len(), from.len()));
+    }
+    let mut used = vec![false; old_len];
+    for k in from.iter().flatten() {
+        let k = *k as usize;
+        if k >= old_len || std::mem::replace(&mut used[k], true) {
+            return Err(format!("Program {n}: a bad origin, line {}", k + 1));
+        }
+    }
+    // Old line -> new line.
+    let to: BTreeMap<u32, u32> = from.iter().enumerate().filter_map(|(j, k)| k.map(|k| (k, j as u32))).collect();
+    let len = entries.len() as u32;
+    let p = program_mut(g, program)?;
+    let (entry, step) = (p.entry, p.step);
+    let wrap = |j: u32| if j >= len { 0 } else { j };
+    let (entry, step) = match to.get(&entry) {
+        Some(&j) => {
+            let (old, new) = (&p.entries[entry as usize].op, &entries[j as usize].op);
+            match (old, new) {
+                (Op::Command { command: a, .. }, Op::Command { command: b, count }) if a == b => {
+                    if step >= *count { (wrap(j + 1), 0) } else { (j, step) }
+                }
+                _ if old == new => (j, step),
+                _ => (j, 0),
+            }
+        }
+        // The line now in its place: after the last kept line that stood above it.
+        None => (wrap(to.range(..entry).map(|(_, &j)| j + 1).max().unwrap_or(0)), 0),
+    };
+    let repeats = std::mem::take(&mut p.repeats);
+    // A line the pointer left keeps no pass in progress; one it stays on keeps its own.
+    p.repeats = repeats
+        .into_iter()
+        .filter_map(|(k, rep)| to.get(&k).map(|&j| (j, rep)))
+        .filter(|&(j, _)| matches!(entries[j as usize].op, Op::Command { count, .. } if count > 1))
+        .collect();
+    p.entries = entries.to_vec();
+    p.entry = entry;
+    p.step = step;
+    if let Some(lines) = g.run.today.lines.remove(&program) {
+        let moved: BTreeMap<u32, LineOutcome> = lines.into_iter().filter_map(|(k, o)| to.get(&k).map(|&j| (j, o))).collect();
+        if !moved.is_empty() {
+            g.run.today.lines.insert(program, moved);
+        }
+    }
+    let prefix = format!("program:{program}:");
+    let mine: Vec<String> = g.run.today.shorts.keys().filter(|k| k.starts_with(&prefix)).cloned().collect();
+    let mut moved = Vec::new();
+    for k in mine {
+        let s = g.run.today.shorts.remove(&k).expect("listed above");
+        if let Some(&j) = k[prefix.len()..].parse::<u32>().ok().and_then(|line| to.get(&line)) {
+            moved.push((format!("{prefix}{j}"), s));
+        }
+    }
+    g.run.today.shorts.extend(moved);
+    Ok(())
+}
+
 /// Whether `entries` may go in a program: on their form only, never on what
 /// this run has unlocked.
 fn check_entries(r: &Rules, g: &GameState, program: u32, entries: &[Entry]) -> Result<(), String> {

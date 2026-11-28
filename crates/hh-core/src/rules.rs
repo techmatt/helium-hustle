@@ -126,6 +126,7 @@ impl Rules {
             Action::SetActive { building, active } => economy::set_active(&mut h, building, *active),
             Action::BuyLand => economy::buy_land(self, &mut h),
             Action::SetProgram { program, entries } => programs::set_program(self, &mut h, *program, entries),
+            Action::EditProgram { program, entries, from } => programs::edit_program(self, &mut h, *program, entries, from),
             Action::SetProcessors { program, processors } => {
                 programs::set_processors(&mut h, *program, *processors)
             }

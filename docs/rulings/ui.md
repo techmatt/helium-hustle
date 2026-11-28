@@ -87,13 +87,26 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   square, knocked-out glyph, name as tooltip) for every resource, ideology axis and rival,
   everywhere they appear. Rival colors are fixed (`icons.tsx`).
 - **Scope icons (2026-11-25).** A small corner icon on any card whose effect survives a
-  retirement (research, projects, side-quest rewards, Programming): **Legacy** survives a
+  retirement (projects and side-quest rewards; research has its own kept chip, below): **Legacy** survives a
   retirement, **Eternal** survives everything. Run-only things have none. Before the swarm's
   reveal every durable thing shows Legacy; Eternal appears only after it (the difference needs
   timelines to explain). Hovering gives one line ("Kept when you retire."). The engine's view
   says which (`keep`); `ScopeIcon` in `icons.tsx`. *Default (099):* placeholder glyphs ◆ and ∞
-  on the amber accent; the icon shows done or not; an owned Programming (its card gone) shows
-  none; a side quest with no reward of its own would have none (none does today).
+  on the amber accent; the icon shows done or not; a side quest with no reward of its own would have none (none does today).
+- **Kept research (Matt, 2026-11-28; 140).** Kept (legacy) research stands out: a gold left
+  edge, a faint gold tint, and a small gold **∞** chip where ✓ Done sits, reading "✓ ∞ Kept"
+  once bought; hovering it: "Kept across retirements: bought once for the whole career." The
+  Research header reads "Research resets each run; ∞ Kept research lasts the whole career."
+  with the chip inline. It replaces the ◆ scope icon on research cards (projects and Story
+  keep theirs: default, 140). Retirement and timeline legacy look alike for now. No kept
+  item's description repeats it ("Bought once for the whole career" dropped).
+- **Buildings sections (Matt, 2026-11-28; 140).** Core, then **Capacity** (Battery, Storage
+  Depot, Recreation Dome with its Nationalist tag; the former Storage), then the rest in
+  content order. The order is the UI's; the rows keep their content order.
+- **Launch Pads short of propellant (Matt, 2026-11-28; 140).** While any pad is full but
+  can't launch for lack of propellant, the Launch Pad building card turns yellow and the
+  Launch Pads nav tile shows a yellow dot, both with the hover "N pads full, need propellant
+  to launch"; back to normal once propellant covers a launch or no pad is full.
 - **Chip colors (028, default).** Resource, axis and rival chip colors stay TS maps in
   `icons.tsx` (the chip needs the hex for its ink-contrast choice, and they are the same in
   both themes); only the axis text colors are CSS tokens.

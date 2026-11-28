@@ -117,6 +117,19 @@ export function ScopeIcon({ keep }: { keep: Keep }) {
   );
 }
 
+/** What hovering a kept research item's chip says (Matt, 140). */
+export const KEPT_LINE = 'Kept across retirements: bought once for the whole career.';
+
+/** Kept (legacy) research's gold ∞ chip: alone on a card not bought yet and in the Research
+ * header line, `✓ ∞ Kept` once bought. Retirement and timeline legacy read alike for now. */
+export function KeptChip({ done = false }: { done?: boolean }) {
+  return (
+    <span class={`kept-chip${done ? ' done' : ''}`} data-testid="kept-chip" title={KEPT_LINE} aria-label={done ? `Done. ${KEPT_LINE}` : KEPT_LINE}>
+      {done ? '✓ ∞ Kept' : '∞'}
+    </span>
+  );
+}
+
 /** Painted tiles (`<id>.webp`); a placeholder `<id>.svg` stands in until one is painted. */
 const NAV_NORMAL = {
   ...byName(import.meta.glob<string>('../assets/nav/*.svg', { eager: true, query: '?url', import: 'default' }), '.svg'),

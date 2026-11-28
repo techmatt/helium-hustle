@@ -128,6 +128,26 @@ fn unlocks_are_staggered() {
     assert!(!shown(&r, &g).contains(&"process_telemetry") && !shown(&r, &g).contains(&"accelerated_scheduling"));
 }
 
+/// Electrochemistry shows once Projects is open and 8 Solar Panels are owned (Matt, 140: 8
+/// Solar Panels alone no longer do), and is bought, never granted.
+#[test]
+fn electrochemistry_waits_for_projects_and_8_solar_panels() {
+    let r = rules();
+    let mut g = r.new_game(1);
+    g.run.enabled_panels.insert(crate::modules::research::RESEARCH_PANEL.into());
+    let shown = |g: &GameState| r.view(g).research.iter().any(|x| x.id == "electrochemistry" && x.visible);
+    own(&mut g, "solar_panel", 8);
+    assert!(!g.run.enabled_panels.contains("projects"));
+    assert!(!shown(&g), "8 Solar Panels without Projects");
+    g.run.enabled_panels.insert("projects".into());
+    assert!(shown(&g), "Projects open and 8 Solar Panels");
+    // Shown by holdings, never granted by the story's progress.
+    crate::modules::research::grant_flags_due(&mut g);
+    assert!(!g.career.flags.contains("electrochemistry"));
+    own(&mut g, "solar_panel", 7);
+    assert!(!shown(&g), "Projects open, 7 Solar Panels");
+}
+
 /// Research groups reveal by this run's triggers, items bought before included: run 2's
 /// day 0 shows Blueprints and (Friends in High Places active) Political Influence and Programming only;
 /// the Lab's groups follow its Research Lab, Market Analysis its speculators.

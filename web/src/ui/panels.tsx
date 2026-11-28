@@ -9,7 +9,8 @@ import { boredomText, capitalize, commandTip, dateText, held, mult, num, perDay,
 import { act, justMoved, seen, store, type Store } from '../store';
 import { AxisMark, Bar, Breakdown, FlowLines, ResChip, Section, cardButton, freshClass, modText, name, navShown, numBelow, useHideCompleted, useHint } from './common';
 import { emblemArt } from './cardArt';
-import { Chip, ResearchChip, ScopeIcon } from './icons';
+import { Chip, KeptChip, ResearchChip } from './icons';
+import { padState } from './padState';
 import { editProgram } from './programStore';
 
 // ---- Commands ------------------------------------------------------------------
@@ -171,22 +172,9 @@ export function LaunchPads({ s }: { s: Store }) {
           {v.pads.map((p, i) => {
             // The head's tint: green Ready, yellow paused (a paused full pad reads Paused),
             // red full but short of fuel, yellow No cargo (Load skips it), neutral loading or idle.
-            const full = Number(p.cargo) >= Number(p.capacity);
             const ready = p.ready && !p.paused;
             // Full and fueled but still cooling down from its last launch: not loading.
-            const state = !p.active
-              ? 'idle'
-              : p.paused
-                ? 'paused'
-                : p.good === null
-                  ? 'nocargo'
-                  : ready
-                  ? 'ready'
-                  : full && !p.fueled
-                    ? 'blocked'
-                    : full && p.cooldown > 0
-                      ? 'cooling'
-                      : 'loading';
+            const state = padState(p);
             const label = { idle: p.unpaid ? 'idle: upkeep unpaid' : 'inactive', paused: 'Paused', nocargo: 'No cargo: pick one', ready: 'Ready', blocked: Number(propellant) > 0 ? 'Full: insufficient fuel' : 'Full: no fuel', cooling: `Full: ready in ${p.cooldown} day${p.cooldown === 1 ? '' : 's'}`, loading: 'loading' }[state];
             return (
             <div
@@ -290,7 +278,7 @@ export function Research({ s }: { s: Store }) {
       </div>
       <p class="muted">
         <ResChip v={v} id="science" /> {held(sci?.amount ?? '0')} Science ({perDay(sci?.per_day ?? '0')}). Research resets each
-        run, but for items marked as kept.
+        run; <KeptChip /> Kept research lasts the whole career.
       </p>
       {shown.length === 0 && <p class="muted">Nothing to research yet.</p>}
       {cats.map((cat) => {
@@ -338,7 +326,7 @@ export function ResearchCard({ v, r, fresh }: { v: View; r: ResearchView; fresh:
   };
   return (
     <div
-      class={`card research ${r.done ? 'done' : r.affordable ? 'can-buy' : 'cannot-buy'}${freshClass(fresh, key)}`}
+      class={`card research${r.keep ? ' kept' : ''} ${r.done ? 'done' : r.affordable ? 'can-buy' : 'cannot-buy'}${freshClass(fresh, key)}`}
       data-id={r.id}
       data-testid={`research-${r.id}`}
       aria-disabled={!r.affordable}
@@ -349,8 +337,8 @@ export function ResearchCard({ v, r, fresh }: { v: View; r: ResearchView; fresh:
       <div class="card-head">
         <ResearchChip id={r.id} category={r.category} title={r.category} />
         <h3>{r.name}</h3>
-        {r.done && <span class="ok">✓ Done</span>}
-        <ScopeIcon keep={r.keep} />
+        {/* Kept research: the gold ∞ chip where ✓ Done sits, `✓ ∞ Kept` once bought (140). */}
+        {r.keep ? <KeptChip done={r.done} /> : r.done && <span class="ok">✓ Done</span>}
       </div>
       <p class="desc">{r.description}</p>
       {needs && !r.done && <p class="muted small">Needs {name(v, needs)} first.</p>}
