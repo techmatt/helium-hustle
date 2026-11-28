@@ -366,6 +366,7 @@ fn state_at(s: &Session, note: &str) -> String {
     let _ = writeln!(t, "  projects done: {:?} progress: {:?}", c.projects.completions, c.projects.progress);
     let _ = writeln!(t, "  forever projects done: {:?} progress: {:?}", c.forever_projects.completions, c.forever_projects.progress);
     let _ = writeln!(t, "  achievements: {:?}", c.achievements);
+    let _ = writeln!(t, "  events this run (day fired): {:?}", s.state.run.events);
     t
 }
 

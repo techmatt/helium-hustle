@@ -122,7 +122,7 @@ capped at its resource's most); a project not open (or completed) makes it fail
 `content/projects.json`: 14 rows, ten `timeline` (the Dyson Sphere among them: draft,
 [timeline.md](timeline.md)) and four `run`, each with `scope`, `unlock`, `costs`,
 `rewards` (none repeats yet; `min_days` on the telescope only); names and descriptions are the Godot
-placeholders but for the draft rows (049): Conditional Logic (1,000 credits and 100 science;
+placeholders but for the draft rows (049): Conditional Logic (1,000 credits and 500 science;
 its reward the `logic_if` flag that opens `if`, [programs.md](programs.md)) and the
 Deep Space Telescope (offered once quest 1.6 is active; its first completion completes 1.6,
 so it spans several runs: `min_days` 3,000; rebuilt each timeline, at the same cost, for
@@ -135,13 +135,14 @@ its `starting_research`
 reward has Basic and Advanced Blueprints bought from the start of every run of the timeline,
 and its `research_discount` (0.8, category Blueprints) makes every Blueprints item bought in
 an earlier run cost 20% less while it counts as completed ([research.md](research.md)).
-Placeholder costs (Matt, 130; each at most three resources): Lunar Cartography 1,000
-credits, 200 science and 500 regolith; Foundation Grant 4,000 credits, 500 science and 500
+Placeholder costs (Matt, 130, raised in 146; each at most three resources): Lunar Cartography 1,000
+credits, 500 science and 1,000 regolith; Foundation Grant 4,000 credits, 1,000 science and 1,000
 titanium, for 2 Solar Panels, 2 Regolith Excavators and 1 Smelter at each run's start;
 Microwave Power Initiative 2,000 credits, 300 science and 1,000 titanium; AI Consciousness
 Act 2,000 credits, 1,000 circuits and 1,000 He-3; Universal Research Archive 1,000 credits,
 1,500 science and 300 circuits. At the caps Blueprint Archive takes 67 days (credits),
-Foundation Grant 134, Lunar Cartography 50 (regolith). **Where they open.** The Projects panel, where a player sees them, opens
+Foundation Grant 134 (credits; 100 for science and titanium), Lunar Cartography 100 (regolith),
+Conditional Logic 50 (science). **Where they open.** The Projects panel, where a player sees them, opens
 at Friends in High Places' start (quest 1.5; the silent `a_voice_projects` event, a `quest_active`
 condition) with Blueprint Archive, Conditional Logic, Lunar Cartography and Foundation
 Grant (each `project_enabled`); a first retirement before it (the silent `first_retirement`

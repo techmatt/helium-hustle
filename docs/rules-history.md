@@ -6,6 +6,7 @@ about 400 bytes; rows older than the last ten revisions are trimmed to a line (M
 
 | Revision | Item | What changed | Why |
 |---|---|---|---|
+| 52 | 146_matt_run1_vs_oracle | Global project costs: Lunar Cartography 1,000 credits + 500 science + 1,000 regolith (was 200 science, 500 regolith); Foundation Grant 4,000 credits + 1,000 science + 1,000 titanium (was 500 each); Conditional Logic 1,000 credits + 500 science (was 100). 51 → 52. | Matt (2026-11-28, parked P1): his run 1 nearly finished a third project, too far. |
 | 51 | 143_parked_rules_edits | A run starts at 20 energy (was 100, a full bar). The last Solar Panel and the last Data Center can't be sold (new building field `min_count`, 1 for them, 0 for the rest; `sell` refuses at it). 50 → 51. | Matt (2026-11-28, parked P1, P2): the energy bar visibly climbs from near-empty. |
 | 50 | 140_ui_batch_legacy_capacity_pointer_modals | Electrochemistry shows only once Projects is open, with 8 Solar Panels (new visibility `panel_open`). New action `edit_program`: an edit keeps the pointer on its instruction (with its runs done; a count lowered to them moves on); only `set_program` (Reset) and a load restart it. Storage buildings' category is `capacity`. 49 → 50. | Matt's 140 rulings 3-5. |
 | 49 | 136_prose_import_act1_quests | Every building's price rounds to whole units, halves up, untagged ones too (a scaled 22.5 is 23), as 131's tagged prices. Act 1 quest text and titles (no play change); 1.6 lists no reward. 48 → 49. | Matt (2026-11-27, parked P1): what's shown is what's charged; his prose pass 1. |

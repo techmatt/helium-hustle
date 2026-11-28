@@ -379,6 +379,9 @@ pub struct Replayed {
     pub fingerprint: String,
     /// The log's last fingerprint matched the replay's at the last tick.
     pub matches: Option<bool>,
+    /// The replayed state's career log (quests, research, projects, retirements),
+    /// as `trace` prints a sim player's.
+    pub career_log: String,
 }
 
 /// Replays the log tick by tick under a [`Meter`]; the career's real clock
@@ -426,6 +429,19 @@ pub fn replay(log: &Log, milestones: &Milestones) -> Result<Replayed, String> {
     let start = s.state.tick;
     let mut clock = Clock { points: vec![(start, 0.0)] };
     let mut i = 0usize;
+    // Each run's events as last seen before it ended (`run.events` is cleared at
+    // a retirement, forced in a tick or chosen by an action): (run, id -> the day
+    // it fired). Seen after each tick and each tick's actions.
+    let mut run_events: (u32, BTreeMap<String, u64>) = (s.state.career.run_number, s.state.run.events.clone());
+    let mut ended_events: Vec<(u32, BTreeMap<String, u64>)> = Vec::new();
+    let mut see = |s: &Session, run_events: &mut (u32, BTreeMap<String, u64>)| {
+        if s.state.career.run_number != run_events.0 {
+            let next = (s.state.career.run_number, s.state.run.events.clone());
+            ended_events.push(std::mem::replace(run_events, next));
+        } else if s.state.run.events.len() != run_events.1.len() {
+            run_events.1 = s.state.run.events.clone();
+        }
+    };
     loop {
         // Every action stamped at this tick, then a look.
         let mut acted = 0u32;
@@ -436,6 +452,7 @@ pub fn replay(log: &Log, milestones: &Milestones) -> Result<Replayed, String> {
         }
         if acted > 0 {
             meter.look(&s, acted);
+            see(&s, &mut run_events);
         }
         if i < log.actions.len() && log.actions[i].tick < s.state.tick {
             return Err(format!("action {i}: tick {} is before tick {}", log.actions[i].tick, s.state.tick));
@@ -447,7 +464,9 @@ pub fn replay(log: &Log, milestones: &Milestones) -> Result<Replayed, String> {
         let prev = clock.total();
         clock.points.push((k, reached(k).max(prev)));
         meter.tick(&mut s)?;
+        see(&s, &mut run_events);
     }
+    ended_events.push(run_events);
     // Time at the last tick (deciding, paused) is played too.
     let end = active.last().copied().unwrap_or(0.0);
     if end > clock.total() {
@@ -458,7 +477,17 @@ pub fn replay(log: &Log, milestones: &Milestones) -> Result<Replayed, String> {
     let mut game = meter.finish(&s, log.seed, "human", Vec::new(), wall.elapsed().as_secs_f64());
     game.real_s = Some(clock.total());
     game.own_clock = Some(clock);
-    Ok(Replayed { game, time: time_use(log), fingerprint, matches })
+    let mut career_log = crate::objectives::career_log(&s.state);
+    career_log.push_str("events by run (day fired):\n");
+    for (run, events) in &ended_events {
+        let mut by_day: Vec<(&u64, &String)> = events.iter().map(|(id, d)| (d, id)).collect();
+        by_day.sort();
+        let line = by_day.iter().map(|(d, id)| format!("{id}@{d}")).collect::<Vec<_>>().join(", ");
+        let _ = writeln!(career_log, "  run {run}: {line}");
+    }
+    let p = &s.state.career.projects;
+    let _ = writeln!(career_log, "projects at the end: done {:?}, progress {:?}", p.completions, p.progress);
+    Ok(Replayed { game, time: time_use(log), fingerprint, matches, career_log })
 }
 
 /// An action the best-effort replay couldn't apply.
@@ -723,5 +752,7 @@ pub fn report(path: &str, log: &Log, r: &Replayed, milestones: Milestones, human
         count(&log.kinds),
         if log.duplicates > 0 { format!(" ({} repeated lines dropped)", log.duplicates) } else { String::new() }
     );
+    t.push('\n');
+    t.push_str(&r.career_log);
     t
 }

@@ -245,7 +245,7 @@ fn the_ladder_prints_its_tables_and_writes_results() {
 /// seed 1 and checks the run after Conditional Logic's, where the loadout
 /// file plays, ships and buys. A new loadout file moves the pin: copy it from
 /// the failing assertion.
-const HANDSOFF_PIN: &str = "96d55d4e9758d364";
+const HANDSOFF_PIN: &str = "f1bd6d6306693acb";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~7 s)"]
@@ -414,7 +414,7 @@ fn the_oracle_plays_on_copies_and_its_game_replays() {
     let half = fingerprints.len() / 2;
     assert_eq!(fingerprints[..half], fingerprints[half..]);
     // Seeds 1 and 2 of the oracle, then of the pinned one.
-    assert_eq!(fingerprints[..half], ["541378b90495afb5", "b69222e741469140", "17a67ac8c0e974ed", "e0f1b5665b1a5804"]);
+    assert_eq!(fingerprints[..half], ["ca57292d017c8814", "1a4ae32c8ed76c5e", "cf0cd88122114f2c", "0430bfdb7d949952"]);
 }
 
 /// `--agents` splits players, not knobs: a knob's value may hold a `:` (a

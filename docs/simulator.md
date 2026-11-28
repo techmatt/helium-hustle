@@ -58,7 +58,10 @@ career with the same `Meter` (`career.rs`) as a sim player's (a decision: a tick
 human applied actions), so its tables are the ladder's for one human row; its real time is
 the log's wall clock (each tick reached at its share of the time between logged points;
 time paused before a tick counts toward it; time with the page closed doesn't count). Then
-where the time went (sessions, hidden and closed, pauses, each speed, actions, panels). `--json` prints the
+where the time went (sessions, hidden and closed, pauses, each speed, actions, panels), and
+the replayed career log as `trace` prints it (quests, research, projects, retirements), each
+run's events with the day they fired (Speculators among them; an ended run's events fired
+on the tick that retired it are missed), and the projects' progress at the end. `--json` prints the
 career's `GameResult` (the `games.jsonl` line a sim career writes) with the time use.
 
 ### Against a human
@@ -82,7 +85,9 @@ goals as the log recorded them, beside the skilled player (`skilled=oracle:profi
 minutes for a long career) on today's rules, the log's config and seed, for as many ticks:
 each milestone's run and day, each global project's first completion, the first rank 5 this
 run (its axis), projects done and credits a day by run (the player's from
-`GameResult::landmarks`). Alone: no `--agents` or `--humans`. A log from before 135 has no
+`GameResult::landmarks`). The skilled side's actions and state: `trace --agents
+oracle:profile=4 --first-seed <the log's seed>` (`--at T`) plays the same career when the
+log's config is the baseline's (146). Alone: no `--agents` or `--humans`. A log from before 135 has no
 record and says so. Logs land where web/README.md, *Play logs*, says: Matt's in
 `C:\Code\gdrive-sync\helium-hustle\playlogs\` (kept for good), one file per career, every
 session on the `game` target or `vite preview`, nothing to press.

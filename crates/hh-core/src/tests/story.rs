@@ -406,9 +406,9 @@ fn playtest_batch_1_reads_as_ruled() {
         open,
         [
             ("blueprint_archive", f("2000"), f("300")),
-            ("foundation_grant", f("4000"), f("500")),
-            ("lunar_cartography", f("1000"), f("200")),
-            ("conditional_logic", f("1000"), f("100")),
+            ("foundation_grant", f("4000"), f("1000")),
+            ("lunar_cartography", f("1000"), f("500")),
+            ("conditional_logic", f("1000"), f("500")),
         ]
     );
     let sides: Vec<_> = v.side_quests.iter().map(|s| (s.id, s.parent)).collect();
