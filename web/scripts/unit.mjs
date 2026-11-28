@@ -7,7 +7,7 @@ import { inPanelOrder, panelEntries } from '../src/ui/resourceOrder.ts';
 import { navSlots } from '../src/ui/navSlots.ts';
 import { padState, padsShortOfFuel, shortOfFuelText } from '../src/ui/padState.ts';
 import { offeredSpeed, speedsOffered } from '../src/speeds.ts';
-import { clearTold, newTold, paragraphsOf, replayPages, sideQuestPages, tellPages } from '../src/story.ts';
+import { clearTold, completionPages, eventPages, newTold, paragraphsOf, replayPages, sideQuestPages, tellPages } from '../src/story.ts';
 import { blockEnd, blockLen, canAddElse, canIndent, insertLine, matchOrigins, moveLines, originsOf, otherUnit, removeLine, sameEntry, setIndent, tagged, tidy } from '../src/ui/programEdit.ts';
 
 const cases = [
@@ -342,6 +342,23 @@ edits += 4;
   clearTold(t);
   assert.equal(t.seenPopups.size + t.stories.size, 0);
   edits += 29;
+}
+
+// One text per purpose (Matt, 141): Burnout's popup is both its story panels, the effect on the
+// last; a side quest's payoff (1.a, amendment #4248) heads its completion, its Reward under it.
+{
+  const burnout = { id: 'boredom_bites', title: 'Burnout', summary: 's', goal: '', reward: '', effect: 'Rate {rate}.', body: '', rate: '0.199', story: ['One.', 'Two.'] };
+  const pages = eventPages(burnout, fillRate);
+  assert.deepEqual(pages.map((p) => p.text), ['One.', 'Two.']);
+  assert.ok(!pages[0].effect && pages[1].effect === 'Rate +0.2/day.');
+  const side = { id: 'qbig_launch', title: '1.a', summary: '', goal: 'Do.', reward: 'More pay.', effect: '', body: '', chain: false, story: ['Begin.'], payoff: ['Paid.'], picture: null };
+  const done = completionPages(side, 'OK');
+  assert.equal(done.length, 1);
+  assert.deepEqual([done[0].kind, done[0].text, done[0].reward], ['payoff', 'Paid.', 'More pay.']);
+  // Live: a side quest completed this tick pops its completion through tellPages.
+  const live = tellPages({ run: 1, day: 5, story: [side], event_texts: [], project_done: [], quest: null, completed_quests: ['qbig_launch'], saga: { ended: 0 } }, 'play', newTold(), { pilot: false, hideSeen: true, fill: fillRate });
+  assert.deepEqual(live.map((p) => [p.quest, p.kind, p.text, p.reward]), [['qbig_launch', 'payoff', 'Paid.', 'More pay.']]);
+  edits += 6;
 }
 
 console.log(`unit ok (${cases.length + 4 + edits + pictures.length + act1.length} checks)`);

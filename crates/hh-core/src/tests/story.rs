@@ -526,6 +526,39 @@ fn story_text_splits_into_panels() {
     assert!(done.payoff.len() == 1 && done.reward.contains("20 propellant"), "{}", done.reward);
 }
 
+/// One text per purpose (Matt, 141): Burnout's popup is its story (no `body` beside it), the
+/// boredom phases share one effect line (`boredom_growth`), and a side quest may have a payoff,
+/// carried to its completion modal (1.a's).
+#[test]
+fn one_text_per_purpose() {
+    let c = crate::content::content();
+    let bites = c.event("boredom_bites").unwrap();
+    assert!(bites.body.is_empty() && crate::content::panels(&bites.story).len() == 2);
+    for e in c.events.iter().filter(|e| e.is_one_off() && !e.silent) {
+        assert!(e.body.is_empty() != e.story.is_empty(), "{}: one popup text", e.id);
+    }
+    let r = rules();
+    let mut g = r.new_game(1);
+    for p in ["boredom_phase_3", "boredom_phase_4", "boredom_phase_5"] {
+        g.run.events.insert(p.into(), 0);
+    }
+    let v = r.view(&g);
+    let p5 = v.event_texts.iter().find(|s| s.id == "boredom_phase_5").unwrap();
+    assert_eq!(p5.effect, c.message("boredom_growth"));
+    assert!(p5.effect.contains("{rate}") && p5.summary.is_empty());
+    g.career.completed_quests.insert("qbig_launch".into());
+    // Its trigger (the speculators seen, beside 1.5 Trade) lists it on Story.
+    g.career.flags.insert("speculators_seen".into());
+    g.career.completed_quests.insert("qtrade".into());
+    let v = r.view(&g);
+    let big = v.story.iter().find(|s| s.id == "qbig_launch").unwrap();
+    assert!(!big.chain && big.payoff.len() == 1 && !big.reward.is_empty());
+    let card = v.side_quests.iter().find(|s| s.id == "qbig_launch").expect("a done side quest is listed");
+    assert!(card.done && card.payoff == big.payoff, "its Story card carries the payoff once done");
+    let open = v.side_quests.iter().filter(|s| !s.done);
+    assert!(open.into_iter().all(|s| s.payoff.is_empty()), "no payoff while open");
+}
+
 /// Mechanics never live in narrative (docs/rulings/story-ui.md, *Quest mechanics text*): every
 /// quest has a goal and a reward only if it grants something (never "None."), and every event's narrative (a one-off's summary, body,
 /// story and payoff) carries no numbers (the digits in a name excepted: He-3, HELIOS-1), no `{rate}` and no

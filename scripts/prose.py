@@ -21,11 +21,13 @@ other byte (layout, escapes) stays as it was. Ids are never edited. Import never
 to read the prose: the fingerprint is the check that an edit was made against the current text.
 
 Covered: names, titles, summaries, quest goals and rewards, one-off events' effects and
-bodies, every quest's story and a chain quest's payoff (one text each: panels split by a
+bodies, every quest's story and payoff, chain or side (one text each: panels split by a
 `--` line, paragraphs by a blank line), descriptions,
 reward descriptions, sub-objective labels, project reward texts and the messages the view
-carries (`messages.json`: the run summary's line). Silent events have no
-text and are left out. UI chrome written in `web/src` is not content and is not here.
+carries (`messages.json`: the run summary's line, the boredom phases' shared effect). One
+text per purpose (Matt, 141): no field repeats another's text, so each is here once.
+Silent events have no text and are left out. UI chrome written in `web/src` is not
+content and is not here.
 """
 
 import hashlib

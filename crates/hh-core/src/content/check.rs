@@ -157,17 +157,19 @@ impl Content {
                     && e.summary.is_empty()
                     && e.effect.is_empty()
             } else {
-                e.goal.is_empty() && e.reward.is_empty() && (e.silent || !e.summary.is_empty())
+                e.goal.is_empty() && e.reward.is_empty()
             };
-            need(mechanics_ok, format!("{w}: a quest has a goal and maybe a reward, never \"None.\" (no summary or effect); a one-off event a summary"));
-            // Every quest tells a story (and has no `body`); a payoff is a chain quest's; a
-            // one-off has a story only when `once`. No panel is empty.
+            need(mechanics_ok, format!("{w}: a quest has a goal and maybe a reward, never \"None.\" (no summary or effect)"));
+            // One text per purpose (Matt, 141): every quest tells a story (and has no `body`),
+            // and may have a payoff; a shown one-off has a `body` or, only when `once`, a
+            // `story` (its popup reads it), never both; a silent one has neither. No panel is empty.
             let story_ok = if e.is_one_off() {
-                e.payoff.is_empty() && (e.story.is_empty() || e.once)
+                let texts = usize::from(!e.body.is_empty()) + usize::from(!e.story.is_empty());
+                e.payoff.is_empty() && (e.story.is_empty() || e.once) && texts == usize::from(!e.silent)
             } else {
-                e.body.is_empty() && !e.story.trim().is_empty() && (e.payoff.is_empty() || e.is_chain())
+                e.body.is_empty() && !e.story.trim().is_empty()
             };
-            need(story_ok, format!("{w}: a quest has a story and no body, a payoff only on the chain; a one-off a story only when once"));
+            need(story_ok, format!("{w}: a quest has a story and no body; a shown one-off a body or (when once) a story, not both"));
             let panels_ok = [&e.story, &e.payoff]
                 .iter()
                 .all(|t| t.is_empty() || crate::content::panels(t).len() == t.lines().filter(|l| l.trim() == "--").count() + 1);

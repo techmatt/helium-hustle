@@ -257,6 +257,9 @@ pub struct SideQuestView {
     pub reward: Text,
     /// Its story's panels (`content::panels`), one popup page each.
     pub story: Vec<Text>,
+    /// Its payoff's panels once done (its Story card shows them after its story; its
+    /// completion modal reads the completed quest's `story` entry); empty while open.
+    pub payoff: Vec<Text>,
     /// The chain quest whose completion started it (it branches off that beat).
     pub parent: Option<Text>,
     pub done: bool,
@@ -280,14 +283,15 @@ pub struct ActView {
 pub struct StoryView {
     pub id: Text,
     pub title: Text,
-    /// A one-off event's one line (empty on a quest).
+    /// A one-off event's one line (empty on a quest, and on a one-off without one).
     pub summary: Text,
     /// A quest's mechanics text (empty on a one-off event).
     pub goal: Text,
     pub reward: Text,
-    /// A one-off event's mechanics text (may hold `{rate}`, as `body`; empty on a quest).
+    /// A one-off event's mechanics text (may hold `{rate}`; a boredom phase's is the
+    /// `boredom_growth` message; empty on a quest).
     pub effect: Text,
-    /// A one-off event's text (empty on a quest: it has `story`).
+    /// A one-off event's text (empty on a quest, and on a one-off with a `story`).
     pub body: Text,
     /// A boredom-phase event's boredom per day, for the UI to fill `{rate}` in
     /// `effect` with (the Stats panel's formatting); `None` for the rest.
@@ -295,7 +299,7 @@ pub struct StoryView {
     /// A chain quest (not a side quest or one-off event): its transition is
     /// a story modal in the UI.
     pub chain: bool,
-    /// A quest's (or `once` one-off's) story (shown as it became active) and a chain
+    /// A quest's (or `once` one-off's) story (shown as it became active) and a
     /// quest's payoff (shown as it completed): their panels, one modal page each.
     pub story: Vec<Text>,
     pub payoff: Vec<Text>,

@@ -401,7 +401,7 @@ export interface QuestView {
 export interface StoryView {
   id: string;
   title: string;
-  /** A one-off event's one line (empty on a quest). */
+  /** A one-off event's one line (empty on a quest, and on a one-off without one). */
   summary: string;
   /** A quest's mechanics text: its task and what completing it did (empty on an event). */
   goal: string;
@@ -409,13 +409,13 @@ export interface StoryView {
   /** A one-off event's mechanics text: what it does (empty on a quest). May hold `{rate}`:
    * fill it with `fillRate` (format.ts). */
   effect: string;
-  /** A one-off event's text (empty on a quest: it has `story`). */
+  /** A one-off event's text (empty on a quest, and on a one-off with a `story`). */
   body: string;
   /** A boredom-phase event's boredom per day, for `{rate}`; null for the rest. */
   rate?: Fx | null;
   /** A quest's (or a once one-off's) story panels, shown when it began. */
   story?: string[];
-  /** A chain quest's payoff panels, its completion modal's text (empty: that modal shows
+  /** A quest's payoff panels (chain or side), its completion modal's text (empty: that modal shows
    * its title and reward alone). */
   payoff?: string[];
   /** A main-story quest (false for a side quest; absent on event texts). */
@@ -456,6 +456,8 @@ export interface SideQuestView {
   reward: string;
   /** Its story's panels, one popup page each. */
   story: string[];
+  /** Its payoff's panels once done (its Story card shows them after its story); empty while open. */
+  payoff: string[];
   /** The chain quest it branches off (its completion started it). */
   parent: string | null;
   done: boolean;

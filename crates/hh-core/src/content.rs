@@ -428,7 +428,8 @@ pub struct Event {
     pub beat: Option<String>,
     pub silent: bool,
     pub title: String,
-    /// A one-off event's one line (a quest has `goal` instead).
+    /// A one-off event's one line, the feed's beside its title (a quest has `goal` instead);
+    /// optional: without one the feed shows the title alone.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub summary: String,
     /// A quest's mechanics text (docs/rulings/story-ui.md, *Quest mechanics text*): what to do,
@@ -439,10 +440,12 @@ pub struct Event {
     pub goal: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub reward: String,
-    /// A one-off event's mechanics text: what it does (may hold `{rate}`, as `body` did).
+    /// A one-off event's mechanics text: what it does (may hold `{rate}`). A boredom-phase
+    /// event without one shows the `boredom_growth` message (the view: one text for all four).
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub effect: String,
-    /// A one-off event's text (a quest has `story` instead).
+    /// A one-off event's text, its popup's (a quest has `story` instead; a `once` one-off
+    /// with a `story` has no body: one text per purpose).
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub body: String,
     /// A quest's story (every quest has one), shown when it becomes active (a side quest's
@@ -451,7 +454,7 @@ pub struct Event {
     /// paragraphs inside a panel kept.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub story: String,
-    /// A chain quest's payoff, shown when it completes (same format as `story`): its
+    /// A quest's payoff (chain or side), shown when it completes (same format as `story`): its
     /// completion modal's text, above its reward. Without one, that modal shows its title
     /// and reward alone.
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -673,8 +676,9 @@ pub struct Message {
     pub text: String,
 }
 
-/// The messages the view reads: the run summary's line on why the run ended.
-pub const MESSAGES: &[&str] = &["forced_retirement", "retired"];
+/// The messages the view reads: the run summary's line on why the run ended, and the
+/// boredom phases' shared effect line.
+pub const MESSAGES: &[&str] = &["forced_retirement", "retired", "boredom_growth"];
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Content {

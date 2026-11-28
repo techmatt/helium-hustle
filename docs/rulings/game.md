@@ -90,8 +90,14 @@ Programs have their own part ([programs.md](programs.md)); boredom and ideology 
   carries a fingerprint of its exported text; import takes a partial file and skips an entry
   whose id is gone or fingerprint stale, unread (2026-11-27). Text Matt writes fresh comes
   unstamped and is applied by id (`import --unstamped`; 2026-11-28, 136). UI
-  prose the engine's view carries (the run summary's line on why the run ended) is content
-  too, in `content/messages.json`.
+  prose the engine's view carries (the run summary's line on why the run ended, the boredom
+  phases' effect line) is content
+  too, in `content/messages.json`. **One text per purpose (Matt, 2026-11-28, 141):** no field
+  repeats or near-repeats another's; a pair collapses to one source the UI reads in both
+  places (an event with a `story` has no `body`: its popup shows the story; the boredom
+  phases share one `boredom_growth` effect line). Fields with a distinct purpose stay (a
+  feed `summary`, mechanics `effect`/`reward`/`goal`). Side quests may have a `payoff` too
+  (amendment #4248), shown above the Reward on their completion.
 - **Story modals (2026-11-23).** Each chain quest's transition pauses the game with two
   modals (Matt, 2026-11-28, 139): the finished quest's completion (its payoff, its reward
   under it), then the next quest's intro (its story, its goal under it, no reward), in the

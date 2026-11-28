@@ -131,7 +131,7 @@ function Side({ x }: { x: SideQuestView }) {
       <div class="side-card">
         <Card
           testid="story-side-toggle"
-          texts={x.story}
+          texts={[...x.story, ...(x.payoff ?? [])]}
           collapsed={bar}
           head={
             <span class="side-title">

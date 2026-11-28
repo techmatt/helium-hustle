@@ -52,6 +52,7 @@ pub(super) fn side_quests(r: &Rules, g: &GameState) -> Vec<SideQuestView> {
                 goal: &e.goal,
                 reward: &e.reward,
                 story: panels(&e.story),
+                payoff: if done { panels(&e.payoff) } else { Vec::new() },
                 parent: match &e.trigger {
                     Trigger::QuestComplete { quest } => Some(quest.as_str()),
                     Trigger::Flag { beside, .. } => Some(beside.as_str()),
@@ -129,6 +130,10 @@ fn event_story(r: &Rules, g: &GameState, e: &'static Event) -> StoryView {
             rate = rate.checked_mul(boredom::escalation(r, g.run.day)).unwrap_or(Fx::MAX);
         }
         s.rate = Some(rate);
+        // The phases share one effect line (Burnout keeps its own).
+        if s.effect.is_empty() {
+            s.effect = content().message("boredom_growth");
+        }
     }
     s
 }

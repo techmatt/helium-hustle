@@ -108,29 +108,31 @@ trigger and condition hold.
 
 `category` decides chain quest, side quest or one-off. `silent` keeps a one-off event out of
 the activity feed and the view's event list (display only). Text no rule reads: `title`, a
-one-off's `summary` (its headline) and `body`, a quest's `story` and `payoff` (narrative only), and the
+one-off's `summary` (its feed headline, optional) and its popup text, a `body` or (a `once`
+one's) a `story`, never both, a quest's `story` and `payoff` (narrative only), and the
 mechanics fields, a quest's `goal` and `reward` (the reward lists only real grants and is
 absent, never "None.", on a quest that grants nothing; no `hints`) and a one-off's `effect`
-(rulings/story-ui.md, *Quest mechanics text*; checked at load).
-The view hands a boredom phase its `rate`, the phase's boredom per day (the last phase's with
-today's yearly escalation, [boredom.md](boredom.md)), and the UI fills its
-effect's `{rate}` with it as Stats shows boredom growth. The run records the day
+(rulings/story-ui.md, *Quest mechanics text*; checked at load). One text per purpose
+(Matt, 141): no field repeats another's. The view hands a boredom phase its `rate`, the
+phase's boredom per day (the last phase's with today's yearly escalation,
+[boredom.md](boredom.md)), and, the phases having no `effect` of their own, the shared
+`boredom_growth` line (`messages.json`); the UI fills its `{rate}` as Stats shows boredom growth. The run records the day
 each one-off fired (`Run.events`, display only); the view lists them by that day, content
 order within a day (side quests aside), marking all but the latest of Burnout and the
 boredom phases `superseded`; the right column's Events list leaves those out and shows the
 rest newest first (rulings/story-ui.md, *Right panel*).
 
 **Story modals** (UI only: no rule reads them, sims never see them). Every quest, chain or
-side, has a `story` (no `body`: that is a one-off's); a chain quest may have a `payoff`. Each
+side, has a `story` (no `body`: that is a one-off's) and may have a `payoff`. Each
 is one text: panels split by a line holding only `--`, paragraphs inside a panel by a blank
 line; the view carries the panels (`content::panels`), one modal page each, and Story's
 cards show one at a time. Each quest boundary is two modals: the finished quest's
 completion (its payoff, if any, its reward under it, if any) and the next quest's intro (its
 story, its goal under it, no reward). A side quest's popup is its story with its goal, its
-completion its reward (a payoff is a chain quest's); a one-off's is its `story` pages (Burnout's),
-else its `body`, with its effect. The view
+completion its payoff, if any, its reward under it; a one-off's is its `story` pages (Burnout's)
+or its `body`, with its effect. The view
 carries them (`quest.story`; each completed quest's `chain`, `story` and `payoff`;
-`side_quests[].story`); the web UI's
+`side_quests[].story`, and `payoff` once done); the web UI's
 `story.ts` orders the pages, and when popups show is rulings/story-ui.md's, *Popups*. A
 quest (chain or side) may name a `picture`, the stem of a web asset (`[a-z0-9_]`; the view
 carries it on `quest`, `story` and `side_quests`; where it shows: rulings/story-ui.md,

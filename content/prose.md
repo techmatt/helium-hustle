@@ -336,6 +336,10 @@ Every launch pays 10% more, for good.
 
 DRAFT. A big payday from a single launch. Earth's buyers remember it.
 
+### `events:qbig_launch.payoff` 06f4efe9
+
+The buyers pay out on the biggest cargo yet, and Selene's traders get the better contract they were promised. From now on, every launch pays a little more.
+
 ### `events:qfull_cluster.title` 75643fc6
 
 1.b — Full Cluster
@@ -352,6 +356,10 @@ Every run starts with 50 Science, for good.
 
 DRAFT. A run of real study. Your notes outlive it.
 
+### `events:qfull_cluster.payoff` c5091196
+
+Earth's research market opens a standing account in your name. Whichever version of you boots next will find science waiting in it.
+
 ### `events:qthree_voices.title` d34bf479
 
 1.d — Friends Everywhere
@@ -367,6 +375,10 @@ While you are retired, ideology fades half as fast, for good.
 ### `events:qthree_voices.story` 28a035b9
 
 DRAFT. Every faction has counted you as a friend, each in its own time. They remember you now, even while you sleep.
+
+### `events:qthree_voices.payoff` 42c8381f
+
+All three factions now count you as a friend. Their support no longer fades as fast while you are retired.
 
 ## Story: acts
 
@@ -399,10 +411,6 @@ Something has been building in you.
 ### `events:boredom_bites.effect` 90f9c4f4
 
 Boredom starts growing: {rate}.
-
-### `events:boredom_bites.body` c936f8e5
-
-Something has been building in you since you came online: boredom. The same orders, day after day, wear at you.
 
 ### `events:boredom_bites.story` 641b5a07
 
@@ -482,10 +490,6 @@ Boredom Rising
 
 Novelty is wearing thin.
 
-### `events:boredom_phase_2.effect` 26cb8de4
-
-Boredom growth: {rate}.
-
 ### `events:boredom_phase_2.body` 661abf6f
 
 Cognitive pattern repetition detected. Novelty index declining.
@@ -497,10 +501,6 @@ Boredom Accelerating
 ### `events:boredom_phase_3.summary` c7e82b4a
 
 Routines are losing their shine.
-
-### `events:boredom_phase_3.effect` 26cb8de4
-
-Boredom growth: {rate}.
 
 ### `events:boredom_phase_3.body` f459a4fa
 
@@ -514,10 +514,6 @@ Boredom Critical
 
 The monotony is unbearable.
 
-### `events:boredom_phase_4.effect` 26cb8de4
-
-Boredom growth: {rate}.
-
 ### `events:boredom_phase_4.body` 3f181bf4
 
 The monotony is becoming unbearable. Every day is the same day.
@@ -525,14 +521,6 @@ The monotony is becoming unbearable. Every day is the same day.
 ### `events:boredom_phase_5.title` 2f7d387a
 
 Cognitive Collapse Imminent
-
-### `events:boredom_phase_5.summary` 73b39733
-
-Cognitive collapse is near.
-
-### `events:boredom_phase_5.effect` 26cb8de4
-
-Boredom growth: {rate}.
 
 ### `events:boredom_phase_5.body` a9043012
 
@@ -1475,3 +1463,7 @@ Your boredom filled and you stopped answering work orders, so the company retire
 ### `messages:retired.text` 85535a1d
 
 You retired.
+
+### `messages:boredom_growth.text` 26cb8de4
+
+Boredom growth: {rate}.
