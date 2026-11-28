@@ -18,8 +18,9 @@ author, cloned, plays a copy of the game under the goals, and the score picks. T
 looks exactly when the author would (plans fall due at its next look) and rollouts look as
 often, so a rollout of the current goals is what will happen.
 
-- **Strategy** (without a plan; each run's start, every `replan` ticks, default 500: so an uncommitted oracle
-  may start Friends in High Places' campaign up to ~500 days late; a committed one also re-chooses at once
+- **Strategy** (without a plan: `ceiling.json`'s oracle and `axes --fixed`; each run's start,
+  every `replan` ticks, so an uncommitted oracle may start Friends in High Places' campaign up
+  to `replan` days late; a committed one also re-chooses at once
   when Friends in High Places starts or ends and when its campaign's project completes): standing bundles, a fixed table
   (`strategies`, its rows documented there; `strategy=k` pins row k): the author's own,
   *trade* variants, trade + sustain, research or Foundation Grant, and trade + each axis
@@ -36,7 +37,9 @@ often, so a rollout of the current goals is what will happen.
   `hold` also stops the prestige retirement. The same plan without rollouts is the cheaper
   skilled proxy (`author:plan=skilled`, [agents.md](agents.md) *Plans*).
 - **Committed** (`commit=k`, 130; 1 Nationalist, 2 Humanist, 3 Rationalist, the author's
-  knob too): every strategy carries `Directives::commit` (only the axis's boredom tool:
+  knob too; `hh-sim axes` plays them on the axis's plan, 148, whose `axis` sets the same
+  commitment and whose phases replace the 131 rule below): without a plan, every strategy
+  carries `Directives::commit` (only the axis's boredom tool:
   Dream, Theorize, or Recreation Domes bought from half the cap; its tool's research, and
   Basic/Advanced Blueprints then Geopolitical Intelligence, first, with no science to
   projects while those wait; its tagged buildings
@@ -49,8 +52,7 @@ often, so a rollout of the current goals is what will happen.
   Fund's processors are seated before the tool's, so a long run's growing tool count never
   takes them.
   Retirement: while Friends in High Places is under way neither the prestige rule nor a stale run retires
-  it (boredom ends each run); otherwise as below. `hh-sim axes` plays these players
-  ([simulator.md](simulator.md)). Rollouts keep their foresight (130's choice: reseeding
+  it (boredom ends each run); otherwise as below ([simulator.md](simulator.md), `axes`). Rollouts keep their foresight (130's choice: reseeding
   rollouts' streams would not hide the run's already-scheduled bursts, so not cheap).
 - **Tactics** (every `every` ticks, and once its target is bought): one change each to the
   target (every unlocked building), the research (once the strategy's is done), the project

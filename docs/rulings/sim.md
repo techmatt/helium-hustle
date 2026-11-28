@@ -24,8 +24,8 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   the full view, checked on the pinned careers.
 - **Oracle (013, defaults).** The oracle lives in `experiments/ceiling.json`; `hh-sim ladder` stays fast and `vs-human` excludes the
   oracle; it takes `--milestones`. Its strategies were a fixed table; on a plan (Matt,
-  2026-11-28, below) they are the plan's options, and the table stays only for the
-  committed `axes` players and specs without a plan. Its `Looks` and
+  2026-11-28, below) they are the plan's options, and the table stays only for specs
+  without a plan (`ceiling.json`'s oracle, `axes --fixed`). Its `Looks` and
   `milestones::Tracker` judge history milestones differently: the next oracle item moves it to
   `Tracker` semantics and re-pins.
 - **Play logs across rules changes (Matt, 2026-11-27; 135).** A log loads tolerantly (a
@@ -36,7 +36,10 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   working; exact replay at the log's revision stays `scripts/baseline.py`'s.
 - **Ideology parity (Matt, 2026-11-27; 130, targets placeholders).** One committed player per
   axis at each skill (funds its axis, uses its boredom tool, buys its tagged buildings, a
-  sensible retirement), read by `hh-sim axes`. Skilled (the oracle): run 1 finishes Blueprint
+  sensible retirement), read by `hh-sim axes`. *On plans (Matt, 2026-11-28; 148):* each is
+  a plan-run player on a plan searched to play its axis well (`axis_<axis>_<skill>`),
+  replacing the strategy table and 131's hard-wired run-1 rule; `axes` reports each axis's
+  result against the bars below, so a weak or broken axis shows as a number. Skilled (the oracle): run 1 finishes Blueprint
   Archive and Lunar Cartography but ends under ~80% of the rank-5 score; run 2 reaches rank 5
   on every axis, each axis's day within ±15% of the three-axis mean. Medium (the author, from
   Blueprint Archive, Lunar Cartography and Foundation Grant done): rank 5 within one run.
@@ -48,7 +51,12 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   retirement trigger); *how to play it* is the agent. The author (medium) and the oracle
   (skilled) run plans; tiers differ by plan quality and look frequency, plus the oracle's
   rollouts, which choose among plan-level options at research, lab and phase switches and
-  project choice. The skilled plan without rollouts is the cheaper skilled proxy.
+  project choice. The skilled plan without rollouts is the cheaper skilled proxy. *Every tier
+  (Matt, 2026-11-28; 148):* plans own the opening (build order and counts, when to buy
+  science and which research), the builder the fallback for what a plan leaves unset;
+  medium (`author`) runs a searched plan restricted to be coarser than skilled (fewer phases
+  and fields) at its normal looks, between casual and skilled; casual runs the medium plan
+  at its sparse looks.
   `hh-sim search` finds each tier's plan offline by rollout on a few seeds, scored
   lexicographically (run 1's projects, then quest and milestone timing, then credits),
   seeded with a plan from Matt's record (an existence proof, not a target) and the
@@ -59,7 +67,8 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   milestone is a warning (kind `human`, `warning_checks.py --human`), never gating.
 - **Projects in skilled run 1 (Matt, 2026-11-27; 131).** Projects open at Friends in High Places' start;
   finishing Blueprint Archive and Lunar Cartography in run 1 is the player's job: bank
-  ahead, then fund both at the cap from the day they open (about 70 days). On rules 52
+  ahead, then fund both at the cap from the day they open (how long that takes is their
+  costs over the funding cap). On rules 52
   (Matt, 2026-11-28) the agent and its plan meet it, never a rules change.
 - **Roster (131, default).** Fixtures `random`, `greedy`; tiers casual (`casual`), medium
   (`author`), skilled (`oracle`); the measure `handsoff`; the human models. None retired

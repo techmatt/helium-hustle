@@ -88,7 +88,7 @@ allocator's time); `playlog --today` on a 158-action log 0.3 s (`vs-human` not r
 log on disk is on today's rules). The
 engine natively: ~79,000 ticks a second bare, ~3,200 with a view a tick (the ladder's
 footer). Other careers play 4,000-20,000 ticks a second, slower the more often their player
-looks (random and the author every 5-10 ticks, the casual author every ~130): a view
+looks (random and the author often, the casual author at most every `min_gap`): a view
 (~190-280 µs over the golden game's ticks 100-1500, more for a committed player) costs ten state copies, so a rollout that plays an agent is view-bound.
 Where a skilled career's time goes, and what is left to gain:
 [137](../experiments/results/137_profiling_sim_speed/README.md).
@@ -109,11 +109,11 @@ the built-in `configs/sim/handsoff_loadout.txt` (a path without commas).
 **Tuning a committed player (`hh-sim axes`):** a skilled read (`--skills skilled --seeds 3`,
 9 oracle careers) is about 75 s on 6 threads, one seed (3 careers, the default) about 35 s
 (idle threads play the last cases' rollouts), the medium one a second. A run-1 question needs only run 1:
-`--skills skilled --runs 1` (run 1 is roughly half a skilled career's days); `--axes a,b` narrows further. Change one
+`--skills skilled --runs 1`; `--axes a,b` narrows further. Change one
 thing a read: 131 tested bank, cap-rate funding and gating together and three reads went to
 untangling them (one variant deadlocked every career). A paired before/after uses the same
-`--first-seed`; the seed-to-seed spread of run-1 project completion is wide (2/9 and 4/9 on
-two fresh triples of one player), so a 3-seed difference of one or two cases is noise.
+`--first-seed`; the seed-to-seed spread of run-1 project completion is wide (fresh seed triples of one player
+differ by as much), so a 3-seed difference of one or two cases is noise.
 
 ## Reads against another revision
 

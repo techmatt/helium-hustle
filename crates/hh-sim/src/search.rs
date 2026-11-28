@@ -8,6 +8,15 @@
 //!    two projects, summed (an unmet one counts as the run's length plus `MISS`);
 //! 3. credits earned in run 1.
 //!
+//! Tiers (148): `skilled` searches every field; `medium` only coarse plans ([`coarse`]:
+//! at most [`COARSE_PHASES`] phases, labs, research, bank, fund and hold, no build order,
+//! science, reserve or switches), so the medium player stays a coarser planner than the
+//! skilled one; `axis_<axis>_<skill>` plays the plan on that axis (its `axis` set) in
+//! `hh-sim axes`'s case (skilled: a new game, two runs; medium: the medium start, one
+//! run) and scores, after the run-1 projects (skilled only), rank 5 reached (skilled: in
+//! run 2, with run 1 under 80% of its score, the parity bars), then the career days to
+//! it (no credits term). `--agent` reads run 1 whatever the tier.
+//!
 //! **Method: steepest-ascent local search from several starting plans.** A plan is
 //! a handful of discrete fields per phase (lab count, a research list, bank and fund
 //! lists, switches, a landmark), so there is no gradient or continuous space for a
@@ -35,6 +44,9 @@ pub const RULING: [&str; 2] = ["blueprint_archive", "lunar_cartography"];
 const QUESTS: [&str; 2] = ["qfull_load", "qtrade"];
 /// Days a missed landmark adds past the run's end (search strategy, not a rule).
 const MISS: u64 = 500;
+/// Days an axis case scores when it breaks a skilled parity bar (rank 5 in run 1, or run 1
+/// at 80% of its score): more than any two runs played (search strategy).
+const EARLY: u64 = 100_000;
 
 /// What run 1 did under a plan on one seed.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -47,6 +59,10 @@ pub struct Run1 {
     pub projects: BTreeMap<String, u64>,
     pub research: Vec<(String, u64)>,
     pub credits: i64,
+    /// Axis searches: rank 5 reached, and the career days to it (else all days
+    /// played plus `MISS`), in place of run 1's timing.
+    pub reached: bool,
+    pub axis_days: Option<u64>,
 }
 
 impl Run1 {
@@ -55,6 +71,9 @@ impl Run1 {
     }
 
     fn timing(&self) -> u64 {
+        if let Some(d) = self.axis_days {
+            return d;
+        }
         let day = |m: Option<&u64>| m.copied().unwrap_or(self.days + MISS);
         let q: u64 = QUESTS.iter().map(|q| day(self.quests.get(*q))).sum();
         let p = RULING.iter().map(|p| day(self.projects.get(*p))).max().unwrap_or(0);
@@ -66,6 +85,8 @@ impl Run1 {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Score {
     pub ruling: i64,
+    /// Axis searches: cases reaching rank 5 (0 for the run-1 tiers).
+    pub reached: i64,
     /// Negated summed days (sooner is bigger).
     pub timing: i64,
     pub credits: i64,
@@ -73,13 +94,14 @@ pub struct Score {
 
 impl std::fmt::Display for Score {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "ruling {}, days {}, credits {}", self.ruling, -self.timing, self.credits)
+        write!(f, "ruling {}, rank5 {}, days {}, credits {}", self.ruling, self.reached, -self.timing, self.credits)
     }
 }
 
 pub fn score(runs: &[Run1]) -> Score {
     Score {
         ruling: runs.iter().map(Run1::ruling).sum(),
+        reached: runs.iter().map(|r| i64::from(r.reached)).sum(),
         timing: -(runs.iter().map(Run1::timing).sum::<u64>() as i64),
         credits: runs.iter().map(|r| r.credits).sum(),
     }
@@ -177,6 +199,94 @@ pub struct Opts {
     pub threads: usize,
     pub max_ticks: u64,
     pub knobs: Knobs,
+    pub mode: Mode,
+}
+
+/// What a tier's search plays and keeps (148).
+#[derive(Debug, Clone, PartialEq)]
+pub enum Mode {
+    /// Run 1 from a new game, every field (the skilled tier).
+    Run1,
+    /// Run 1, coarse plans only (the medium tier).
+    Coarse,
+    /// `hh-sim axes`'s case on an axis at a skill; coarse at medium.
+    Axis { axis: &'static str, skill: &'static str },
+}
+
+impl Mode {
+    fn coarse(&self) -> bool {
+        matches!(self, Mode::Coarse | Mode::Axis { skill: "medium", .. })
+    }
+}
+
+/// Plays an axis case under `plan` on the plan-runner, read as a [`Run1`].
+fn axis_case(config: &Config, seed: u64, knobs: &Knobs, plan: &Plan, axis: &'static str, skill: &'static str, max_ticks: u64) -> Result<Run1, String> {
+    let mut agent = Author::new(knobs).with_plan(plan.clone());
+    let runs = if skill == "skilled" { 2 } else { 1 };
+    let c = crate::axes::play_agent(config, axis, skill, seed, runs, max_ticks, &mut agent)?;
+    let mut r = Run1 { seed, ..Run1::default() };
+    if let Some(first) = c.runs.first() {
+        r.days = first.days;
+        r.forced = first.forced;
+        r.credits = 0;
+        if skill == "skilled" {
+            r.projects = first.done.iter().cloned().collect();
+        }
+    }
+    let before: u64 = c.runs.iter().map(|x| x.days).sum();
+    // Skilled, rank 5 in run 1 or a run 1 at 80% of its score breaks a parity bar
+    // (rulings/sim.md): scored as not reached, so the search never trades toward it.
+    let bar = hh_core::modules::ideology::score_for_rank(&hh_core::Rules::new(config)?, 5);
+    let early = skill == "skilled"
+        && (c.reached.as_ref().is_some_and(|x| x.0 == 1) || c.runs.first().is_some_and(|x| x.best.mul_int(100) >= bar.mul_int(80)));
+    r.reached = c.reached.is_some() && !early;
+    r.axis_days = Some(match c.reached.as_ref().filter(|_| !early) {
+        Some((_, day, _)) => c.runs[..c.runs.len().saturating_sub(1)].iter().map(|x| x.days).sum::<u64>() + day,
+        // A broken bar ends the race early (fewer days played): it scores past any
+        // honest miss, never under one.
+        None if early => EARLY,
+        None => before + MISS,
+    });
+    Ok(r)
+}
+
+/// Phases a coarse (medium) plan may have.
+pub const COARSE_PHASES: usize = 3;
+
+/// Whether `p` is coarse: few phases, and only labs, research (at most three),
+/// bank, fund and hold set (148: the medium player's plan).
+pub fn coarse(p: &Plan) -> bool {
+    p.phases.len() <= COARSE_PHASES
+        && p.phases.iter().all(|ph| {
+            ph.build.is_empty()
+                && ph.research.len() <= 3
+                && ph.science.is_none()
+                && ph.reserve.is_none()
+                && ph.diversify.is_none()
+                && ph.market.is_none()
+                && ph.main_last.is_none()
+                && ph.pause.is_none()
+                && ph.sustain.is_none()
+                && ph.stale_days.is_none()
+        })
+}
+
+/// `p` cut down to a coarse plan: its first phases, the coarse fields.
+pub fn coarsen(p: &Plan) -> Plan {
+    let mut q = p.clone();
+    q.phases.truncate(COARSE_PHASES);
+    for ph in &mut q.phases {
+        *ph = Phase {
+            from: ph.from.clone(),
+            labs: ph.labs,
+            research: ph.research.iter().take(3).cloned().collect(),
+            bank: ph.bank.clone(),
+            fund: ph.fund.clone(),
+            hold: ph.hold,
+            ..Phase::default()
+        };
+    }
+    q
 }
 
 /// Plays plans on every seed, in parallel, results in plan order; cached by JSON.
@@ -203,7 +313,10 @@ impl Evaluator<'_> {
                 sc.spawn(|| loop {
                     let j = next.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
                     let Some(&(i, seed)) = todo.get(j) else { break };
-                    let r = run1(self.config, seed, &self.o.knobs, &plans[i], self.o.max_ticks);
+                    let r = match &self.o.mode {
+                        Mode::Axis { axis, skill } => axis_case(self.config, seed, &self.o.knobs, &plans[i], axis, skill, self.o.max_ticks),
+                        _ => run1(self.config, seed, &self.o.knobs, &plans[i], self.o.max_ticks),
+                    };
                     out.lock().unwrap()[j] = Some(r);
                 });
             }
@@ -253,6 +366,10 @@ const LANDMARKS: &[&str] = &[
     "research:basic_blueprints",
     "research:advanced_blueprints",
     "quest:qfirst_shipment",
+    "building:refinery:1",
+    "building:storage_depot:1",
+    "building:launch_pad:1",
+    "building:research_lab:1",
     "quest:qfull_load",
     "quest:qtrade",
     "project:blueprint_archive",
@@ -262,7 +379,10 @@ const LANDMARKS: &[&str] = &[
 /// Every plan one field away from `p`.
 pub fn neighbors(p: &Plan) -> Vec<Plan> {
     let mut out: Vec<Plan> = Vec::new();
+    // Shadowed phases dropped (`Plan::normalized`): a landmark moved onto a later
+    // phase's plays as that phase's removal.
     let mut push = |q: Plan| {
+        let q = q.normalized();
         if q != *p && !out.contains(&q) {
             out.push(q);
         }
@@ -341,6 +461,8 @@ pub fn neighbors(p: &Plan) -> Vec<Plan> {
         push(with(&|x| x.main_last = cycle(x.main_last)));
         push(with(&|x| x.sustain = cycle(x.sustain)));
         push(with(&|x| x.pause = cycle(x.pause)));
+        // `science` false plays as unset: a toggle, not a cycle.
+        push(with(&|x| x.science = if x.science.is_some() { None } else { Some(true) }));
         if i > 0 {
             for l in LANDMARKS {
                 push(with(&|x| x.from = l.to_string()));
@@ -394,7 +516,7 @@ pub fn search(config: &Config, o: &Opts, starts: &[(String, Plan)]) -> Result<Fo
             if ev.evals >= o.budget {
                 break;
             }
-            let ns = neighbors(&cur.1);
+            let ns: Vec<Plan> = neighbors(&cur.1).into_iter().filter(|q| !o.mode.coarse() || coarse(q)).collect();
             let room = o.budget.saturating_sub(ev.evals).max(1);
             let ns: Vec<Plan> = ns.into_iter().take(room.max(1)).collect();
             let scored = ev.eval(&ns)?;
@@ -466,7 +588,24 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     }
     let config = crate::load_config(BASELINE)?;
     let file = PlanFile::parse(PLANS).map_err(Fail::Usage)?;
-    let o = Opts { seeds: (first..first + n).collect(), budget, threads, max_ticks, knobs: Knobs::default() };
+    // The tier's mode (148): `skilled`, `medium`, or `axis_<axis>_<skill>`.
+    let mode = match tier.as_str() {
+        "skilled" => Mode::Run1,
+        "medium" => Mode::Coarse,
+        t => {
+            let axis = hh_core::content::AXES.iter().copied().find(|a| t.starts_with(&format!("axis_{a}_")));
+            let skill = ["skilled", "medium"].into_iter().find(|k| t.ends_with(&format!("_{k}")));
+            match (axis, skill) {
+                (Some(axis), Some(skill)) if t == crate::axes::plan_name(axis, skill) => Mode::Axis { axis, skill },
+                _ => return usage(format!("search: unknown tier {t:?} (skilled, medium, axis_<axis>_<skilled|medium>)")),
+            }
+        }
+    };
+    // Two runs need room (the skilled axis case), unless set.
+    if matches!(mode, Mode::Axis { skill: "skilled", .. }) && !args.iter().any(|a| a == "--max-ticks") {
+        max_ticks *= 2;
+    }
+    let o = Opts { seeds: (first..first + n).collect(), budget, threads, max_ticks, knobs: Knobs::default(), mode: mode.clone() };
     let named = |name: &str| file.tiers.get(name).or_else(|| file.seeds.get(name)).cloned().ok_or_else(|| Fail::Usage(format!("no plan {name:?} in {PLANS_PATH}")));
     if let Some(spec) = agent {
         // One player spec's run 1 on each seed, on the threads.
@@ -486,8 +625,25 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         let (s, runs) = ev.eval(&[plan]).map_err(Fail::Usage)?.remove(0);
         return Ok(format!("plan {name}: {s}\n\n{}", runs_table(&runs)));
     }
-    let names = starts.unwrap_or_else(|| vec![tier.clone(), "hand".into(), "matt146".into()]);
-    let starts: Vec<(String, Plan)> = names.iter().map(|n| named(n).map(|p| (n.clone(), p))).collect::<Result<_, _>>()?;
+    let names = starts.unwrap_or_else(|| match &mode {
+        Mode::Run1 => vec![tier.clone(), "hand".into(), "matt146".into(), "opening".into()],
+        Mode::Coarse => vec![tier.clone(), "skilled".into(), "hand".into(), "matt146".into()],
+        Mode::Axis { skill, .. } => {
+            let mut v = vec![tier.clone(), if *skill == "skilled" { "skilled" } else { "medium" }.into(), "hand".into()];
+            v.dedup();
+            v
+        }
+    });
+    // A start missing from the file (a first search for its tier) is skipped.
+    let mut starts: Vec<(String, Plan)> = names.iter().filter(|n| **n != tier || file.tiers.contains_key(n.as_str())).map(|n| named(n).map(|p| (n.clone(), p))).collect::<Result<_, _>>()?;
+    for (_, p) in &mut starts {
+        if o.mode.coarse() {
+            *p = coarsen(p);
+        }
+        if let Mode::Axis { axis, .. } = &mode {
+            p.axis = Some(axis.to_string());
+        }
+    }
     let t0 = std::time::Instant::now();
     let found = search(&config, &o, &starts).map_err(Fail::Usage)?;
     let mut t = format!(

@@ -1,0 +1,36 @@
+baseline (config 5aeb475666e9de1b), rank 5 at score 730.000000; runs: days (best score as % of rank 5, f forced, c cut by --max-ticks; x@day: done that day)
+players: each axis's searched plan per skill (configs/sim/plans/, axis_<axis>_<skill>)
+| Skill | Axis | Seed | Reached | Runs | Projects done by then | Wall s |
+|---|---|---|---|---|---|---|
+| skilled | nationalist | 1 | run 2 day 1148 | 1379f (0% trade@978 ba@1149 lc@1284 [ba lc]), 1148 (100% trade@0 fund@377 [ba lc]) | blueprint_archive, lunar_cartography | 18 |
+| skilled | nationalist | 2 | run 2 day 1148 | 1393f (0% trade@845 ba@1003 lc@1188 [ba lc]), 1148 (100% trade@0 fund@377 [ba lc]) | blueprint_archive, lunar_cartography | 16 |
+| skilled | humanist | 1 | run 2 day 1372 | 1441f (43% trade@774 fund@1289 lc@1011 ba@1052 [ba lc]), 1372 (100% trade@0 fund@563 [ba lc]) | blueprint_archive, lunar_cartography | 22 |
+| skilled | humanist | 2 | run 2 day 1218 | 1403f (0% trade@785 ba@996 lc@1066 [ba lc]), 1218 (100% trade@0 fund@429 [ba lc]) | blueprint_archive, lunar_cartography | 23 |
+| skilled | rationalist | 1 | run 2 day 1235 | 1496f (67% trade@1128 fund@1138 ba@1194 lc@1280 [ba lc]), 1235 (100% trade@0 fund@532 [ba lc]) | blueprint_archive, lunar_cartography | 18 |
+| skilled | rationalist | 2 | run 2 day 1432 | 1498f (69% trade@1132 fund@1142 ba@1198 lc@1271 [ba lc]), 1432 (100% trade@0 fund@538 [ba lc]) | blueprint_archive, lunar_cartography | 21 |
+| medium | nationalist | 1 | run 1 day 1045 | 1045 (100% trade@611 fund@690 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | nationalist | 2 | run 1 day 976 | 976 (100% trade@545 fund@616 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | humanist | 1 | run 1 day 870 | 870 (100% trade@501 fund@511 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | humanist | 2 | run 1 day 922 | 922 (100% trade@553 fund@563 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 1 | run 1 day 1255 | 1255 (100% trade@517 fund@520 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 2 | run 1 day 957 | 957 (100% trade@546 fund@598 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+
+## Parity bars
+
+| Skill | Axis | Bar | Result | Met |
+|---|---|---|---|---|
+| skilled | nationalist | run 1 finishes BA and LC | 2 of 2 seeds | yes |
+| skilled | nationalist | run 1 under 80% of rank 5 | [0, 0]% | yes |
+| skilled | nationalist | run 2 reaches rank 5 | 2 of 2 seeds | yes |
+| skilled | nationalist | run-2 day within 15% of the mean | day 1148, -9% of the mean 1259 | yes |
+| skilled | humanist | run 1 finishes BA and LC | 2 of 2 seeds | yes |
+| skilled | humanist | run 1 under 80% of rank 5 | [43, 0]% | yes |
+| skilled | humanist | run 2 reaches rank 5 | 2 of 2 seeds | yes |
+| skilled | humanist | run-2 day within 15% of the mean | day 1295, +3% of the mean 1259 | yes |
+| skilled | rationalist | run 1 finishes BA and LC | 2 of 2 seeds | yes |
+| skilled | rationalist | run 1 under 80% of rank 5 | [67, 69]% | yes |
+| skilled | rationalist | run 2 reaches rank 5 | 2 of 2 seeds | yes |
+| skilled | rationalist | run-2 day within 15% of the mean | day 1334, +6% of the mean 1259 | yes |
+| medium | nationalist | rank 5 within one run | 2 of 2 seeds (days [1045, 976]) | yes |
+| medium | humanist | rank 5 within one run | 2 of 2 seeds (days [870, 922]) | yes |
+| medium | rationalist | rank 5 within one run | 2 of 2 seeds (days [1255, 957]) | yes |

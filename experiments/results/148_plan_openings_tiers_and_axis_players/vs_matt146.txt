@@ -1,0 +1,37 @@
+C:/Code/gdrive-sync/helium-hustle/playlogs/2026-11-28_10-58-29_c2bb4f_seed-0.jsonl: seed 0, config 5aeb475666e9de1b, rules revision 51 (this engine plays 52): the human's play record over 1580 ticks; the skilled player on today's rules
+play record: 159 snapshots, 6 milestones, 2 landmarks, 0 events, 1 runs ended
+
+## Against the skilled player (`--skilled`: skilled=oracle:profile=4,plan=skilled)
+
+| Goal | Human | Skilled | At/ahead |
+|---|---|---|---|
+| M1 First Light | run 1 day 71 | run 1 day 60 | yes |
+| M2 First Shipment | run 1 day 303 | run 1 day 232 | yes |
+| M3 Program Awakening | run 1 day 773 | run 1 day 429 | yes |
+| M4 First Retirement | run 1 day 1579 | run 1 day 1425 | yes |
+| M5 Positive Credit Flow | - | run 1 day 1025 | yes |
+| M6 Speed Becomes Useful | - | - | - |
+| M7 Boredom Management | - | - | - |
+| M8 Diversified Trade | run 1 day 1310 | - | no |
+| M9 Credit Surplus | - | - | - |
+| M10 Market Manipulation | - | - | - |
+| M11 First Major Project | run 1 day 1185 | run 1 day 1000 | yes |
+| M12 Adversary Subverted | - | - | - |
+| M13 Ideology Influence | - | - | - |
+| M14 Timeline Unlocked | - | - | - |
+| quest qpower_boot_sequence | not recorded | run 1 day 61 | - |
+| quest qfirst_shipment | not recorded | run 1 day 233 | - |
+| quest qfull_load | not recorded | run 1 day 579 | - |
+| quest qtrade | not recorded | run 1 day 754 | - |
+| research basic_blueprints | not recorded | run 1 day 100 | |
+| research advanced_blueprints | not recorded | run 1 day 297 | |
+| research regolith_processing | not recorded | run 1 day 463 | |
+| research liquid_cooling | not recorded | run 1 day 683 | |
+| project:blueprint_archive | run 1 day 1185 | run 1 day 1000 |  |
+| project:lunar_cartography | run 1 day 1404 | run 1 day 1190 |  |
+| first project done | run 1 day 1185 | run 1 day 1000 | yes |
+| rank 5 this run, first | - | - | |
+| global projects done | 2 | 2 | |
+| credits a day, by run (`+` under way) | 9 | 14, 4+ | |
+
+warning: human floor: M8 skilled not met in run 1, human day 1310

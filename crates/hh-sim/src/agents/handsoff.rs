@@ -82,7 +82,9 @@ impl HandsOff {
     pub fn new(k: &Knobs, file: Option<(&str, &str)>) -> Result<Self, String> {
         let (path, text) = file.unwrap_or(("configs/sim/handsoff_loadout.txt", LOADOUT));
         let loadout = loadout::parse(text).map_err(|e| format!("{path}: {e}"))?;
-        let mut author = Author::new(k);
+        // Its runs before `if` are the medium tier's (148: the author on the medium plan),
+        // the player the ladder's *Hands-off* share divides by.
+        let mut author = Author::new(k).with_plan(super::plan::PlanFile::named("medium")?);
         author.stop_at_retire = true;
         Ok(HandsOff {
             author,

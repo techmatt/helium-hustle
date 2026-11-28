@@ -53,15 +53,15 @@ credits, a building count) is not seen.
 - **M3** reads "meaningful automation" as the second processor, not as a
   program of a given shape: a program is the agent's choice, a processor is the game's.
 - **M5** and **M6**'s thresholds (25 and 100 credits a day over 100 days) are guesses at
-  "positive" and "useful": one Cloud Compute processor earns 5 a day, so 25 needs shipping or
-  several processors. Credits earned can't be split between shipments and commands without a
+  "positive" and "useful": M5's is above what one Cloud Compute processor earns, so it needs
+  shipping or several processors. Credits earned can't be split between shipments and commands without a
   state change, so the rate counts both.
 - **M7** asks for Dream used and Stress Tolerance bought ("Dream and research"), not for a run
   that actually lasted longer.
 - **M8**'s "diversified" is three goods of the four; a launch is seen as its good's market
   revenue rising over a tick, or a ready pad cooling down after it.
-- **M9**'s 20,000 is about two and a half times what one idle Cloud Compute processor earns
-  in a forced-length run (5 a day × ~1,600 days), so idling can't meet it; 8,000 could.
+- **M9**'s threshold is set well above what one idle Cloud Compute processor earns in a
+  forced-length run, so idling can't meet it.
 - **M10** counts use in the career, not both in the same run.
 - **M12** reads "speculators managed" as owning the building that decays them; Speculator
   Dossier (the Strategic project) is the other candidate.
@@ -71,8 +71,8 @@ credits, a building count) is not seen.
 **Sim players play in game time** (Matt's ruling): a player acts whenever a decision is useful
 and skips stretches that need none ([agents.md](agents.md#when-it-looks)), so results are ticks
 and **decisions** (looks that applied an action), never speed-dependent. The ladder's players:
-`random`, `greedy`, `author` (playing well, with condition programs kept in the library: about
-90 decisions a run), `casual` (the author looking at most every 120 ticks: about 12 a run),
+`random`, `greedy`, `author` (playing well, with condition programs kept in the library),
+`casual` (the author with a long minimum gap between looks, its spec's `min_gap`),
 `handsoff` (the author's first runs, then the best known loadout at each reset: how far
 automation alone carries a run, [experiments.md](experiments.md#measures)). Above them, in its own spec
 (`experiments/ceiling.json`), `oracle` (the ceiling: the author steered by rollouts that see
@@ -81,16 +81,17 @@ the future; not read by the judge).
 **Human models** (`configs/sim/humans.json`) are a separate, occasional projection of a career
 to real minutes: each decision takes `decide_s` seconds, and the gap to the next look plays its
 first `burst_after` ticks at `play` speed and the rest at `burst`. Human play is decisions at
-1-3x with brief bursts to 5-20x (200x comes later, once programs automate more): `careful` 1x
-and 5x, `mixed` 2x (a mix of 1x and 3x) and 10x, `brisk` 3x and 20x. A model changes no game;
+1-3x with brief bursts to 5-20x (200x comes later, once programs automate more): `careful`,
+`mixed` and `brisk` span that range, slowest to fastest (their speeds: `humans.json`). A
+model changes no game;
 a human's play log has its own clock (`hh-sim playlog`, `vs-human`), against which a model can
 be checked.
 
 ## The judge
 
 The balance warnings (`python scripts/warning_checks.py`, `balance:` lines) read the `author`
-and `casual` players ([agents.md](agents.md)), 2 seeds, careers of 20 retirements, real time
-under the `mixed` model (`experiments/balance.json`, the judge's one home: its first `humans`
+and `casual` players ([agents.md](agents.md)), on the spec's seeds and career length, real
+time under the `mixed` model (`experiments/balance.json`, the judge's one home: its first `humans`
 entry is the model; the bands and thresholds are `configs/sim/milestones.json`'s). A check
 named in `judge.paused` writes no line: now M2-M14 and `run1` (both run-1 bands), until the
 balance work rebases them from Matt's play records (rulings/sim.md, *Judge paused*). A line is
@@ -106,8 +107,9 @@ written for:
 
 The run-1 bands are keyed by player: "played well" is the author, "played casually" the casual
 author. The 30-minute band is read for the author only: the `mixed` model bursts through every
-quiet stretch, so the casual player's 120-tick gaps take about 5 real minutes a run there, which
-says how the model treats a player who leaves the game alone, not how long casual play takes.
+quiet stretch, so the casual player's long gaps take only a few real minutes a run there,
+which says how the model treats a player who leaves the game alone, not how long casual play
+takes.
 
 ## What limits income
 
@@ -115,12 +117,11 @@ Found by the oracle (rev 3, [011's findings](../experiments/results/011_oracle_p
 a balance item starts here:
 
 - **Energy is the late wall.** Every source but Solar Panel sits behind a global project
-  or a rank-5 project, and Solar Panel's titanium price passes the titanium cap by about the
-  tenth copy (#10 needs 230 against a 170 cap). With energy at 0, income topped out near 75
-  credits a day (best 100-day rate 75.6, short of M6's 100). Programs, Dream and Promote all
-  draw on it.
+  or a rank-5 project, and Solar Panel's titanium price soon passes the titanium cap. With
+  energy at 0, income topped out short of M6's rate. Programs, Dream and Promote all draw on
+  it.
 - **Demand stops binding under Promote.** One processor promoting what ships holds He-3 and
-  circuits at the 1.1 demand ceiling; the oracle researches Trade Promotion first in most
+  circuits at the demand ceiling; the oracle researches Trade Promotion first in most
   runs.
 - **Boredom stops being a clock once Dream is researched:** two processors on Dream hold a run
   indefinitely, so a strong run ends by choice (the prestige rule), not by force.

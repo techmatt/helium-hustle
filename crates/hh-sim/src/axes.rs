@@ -1,12 +1,13 @@
-//! `hh-sim axes`: the committed ideology players (130), one per axis at each
-//! skill, each playing a career until this run's rank on its axis first
+//! `hh-sim axes`: the committed ideology players (130; on plans, 148), one per axis
+//! at each skill, each playing a career until this run's rank on its axis first
 //! reaches 5 (quest 1.5 Friends in High Places' bar) or `--runs` runs end.
 //!
-//! - **skilled**: the oracle (quests profile) committed to the axis
-//!   (`oracle:profile=4,commit=k`), from a new game.
-//! - **medium**: the author committed to the axis (`author:commit=k`), from a
-//!   new game with Blueprint Archive, Lunar Cartography and Foundation Grant
-//!   already completed.
+//! - **skilled**: the oracle (quests profile) on the axis's searched plan
+//!   (`oracle:profile=4,commit=k,plan=axis_<axis>_skilled`), from a new game.
+//! - **medium**: the author on the axis's coarse plan
+//!   (`author:commit=k,plan=axis_<axis>_medium`), from a new game with Blueprint
+//!   Archive, Lunar Cartography and Foundation Grant already completed.
+//! - `--fixed`: 130's committed players (the oracle's strategy table, 131's rule).
 //!
 //! Each case prints the run and day rank 5 was first reached, the projects
 //! completed by then, and each run's length and best score on the axis as a
@@ -42,10 +43,10 @@ fn short(id: &str) -> String {
 const MEDIUM_START: &[&str] = &["blueprint_archive", "lunar_cartography", "foundation_grant"];
 
 /// One run of a case: its length and the best this-run score on the axis.
-struct Run {
-    days: u64,
-    best: Fx,
-    forced: bool,
+pub(crate) struct Run {
+    pub(crate) days: u64,
+    pub(crate) best: Fx,
+    pub(crate) forced: bool,
     /// Cut short by `--max-ticks` with the run under way (134: such a run was dropped).
     cut: bool,
     /// The day its Fund command was first open at a look.
@@ -55,25 +56,33 @@ struct Run {
     /// Global projects completed in the career at its end.
     projects: Vec<String>,
     /// Projects completed during the run, each with its day, in order.
-    done: Vec<(String, u64)>,
+    pub(crate) done: Vec<(String, u64)>,
 }
 
 /// One case's career.
-struct Case {
+pub(crate) struct Case {
     axis: &'static str,
     skill: &'static str,
     seed: u64,
-    runs: Vec<Run>,
+    pub(crate) runs: Vec<Run>,
     /// Run and day rank 5 was first reached, and the projects done by then.
-    reached: Option<(u32, u64, Vec<String>)>,
+    pub(crate) reached: Option<(u32, u64, Vec<String>)>,
     wall_s: f64,
 }
 
-/// The agent spec of a skill on an axis (`k` its `commit` knob value).
-fn spec(skill: &str, k: usize) -> String {
+/// The plan-file name of an axis's plan at a skill (148): `axis_humanist_skilled`.
+pub(crate) fn plan_name(axis: &str, skill: &str) -> String {
+    format!("axis_{axis}_{skill}")
+}
+
+/// The agent spec of a skill on an axis (`k` its `commit` knob value): the tier's
+/// player on the axis's searched plan (148; `--fixed`: 130's committed players, the
+/// oracle's strategy table and 131's hard-wired run-1 rule).
+fn spec(skill: &str, axis: &str, k: usize, fixed: bool) -> String {
+    let plan = if fixed { String::new() } else { format!(",plan={}", plan_name(axis, skill)) };
     match skill {
-        "skilled" => format!("oracle:profile=4,commit={k}"),
-        _ => format!("author:commit={k}"),
+        "skilled" => format!("oracle:profile=4,commit={k}{plan}"),
+        _ => format!("author:commit={k}{plan}"),
     }
 }
 
@@ -172,16 +181,22 @@ impl career::Watch for Race {
     }
 }
 
-fn play(config: &Config, axis: &'static str, k: usize, skill: &'static str, seed: u64, max_runs: u32, max_ticks: u64) -> Result<Case, String> {
-    let start = std::time::Instant::now();
+#[allow(clippy::too_many_arguments)]
+fn play(config: &Config, axis: &'static str, k: usize, skill: &'static str, seed: u64, max_runs: u32, max_ticks: u64, fixed: bool) -> Result<Case, String> {
     let ms = load_milestones(MILESTONES).map_err(|e| format!("{e:?}"))?;
+    let mut agent = agents::build(&spec(skill, axis, k, fixed), seed, &ms)?;
+    play_agent(config, axis, skill, seed, max_runs, max_ticks, agent.as_mut())
+}
+
+/// One case played by `agent` (the search's plan-runner, or a roster spec).
+pub(crate) fn play_agent(config: &Config, axis: &'static str, skill: &'static str, seed: u64, max_runs: u32, max_ticks: u64, agent: &mut dyn agents::Agent) -> Result<Case, String> {
+    let start = std::time::Instant::now();
     let scenario = (skill == "medium").then(medium_start);
     let mut s = Session::new(config, seed, scenario.as_ref())?;
-    let mut agent = agents::build(&spec(skill, k), seed, &ms)?;
     let case = Case { axis, skill, seed, runs: Vec::new(), reached: None, wall_s: 0.0 };
     let from = s.state.career.log.len();
     let mut race = Race { axis, fund: format!("fund_{axis}"), max_runs, case, best: Fx::ZERO, last_day: 0, fund_day: None, trade_day: None, from };
-    career::drive(&mut s, agent.as_mut(), max_ticks, &mut race)?;
+    career::drive(&mut s, agent, max_ticks, &mut race)?;
     if !career::Watch::done(&race, &s) && race.last_day > 0 {
         race.end_run(&s, false);
         if let Some(r) = race.case.runs.last_mut() {
@@ -201,6 +216,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     let mut axes: Vec<String> = AXES.iter().map(|a| a.to_string()).collect();
     let mut config = BASELINE.to_string();
     let mut set: Vec<String> = Vec::new();
+    let mut fixed = false;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{a} needs a value")));
@@ -215,6 +231,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             "--axes" => axes = crate::list(&val()?),
             "--config" => config = val()?,
             "--set" => set.push(val()?),
+            "--fixed" => fixed = true,
             other => return usage(format!("axes: unknown option {other:?}")),
         }
     }
@@ -251,7 +268,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
                         lend.give();
                         break;
                     };
-                    let r = play(&config, axis, k, skill, seed, runs, max_ticks);
+                    let r = play(&config, axis, k, skill, seed, runs, max_ticks, fixed);
                     results.lock().unwrap_or_else(|e| e.into_inner()).push((i, r));
                 }
             });
@@ -262,10 +279,11 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     let bar = ideology::score_for_rank(&hh_core::Rules::new(&config).map_err(Fail::Usage)?, RANK);
     let mut out = String::new();
     let _ = writeln!(out, "{} (config {}), rank {RANK} at score {bar}; runs: days (best score as % of rank {RANK}, f forced, c cut by --max-ticks; x@day: done that day)", config.name, config.hash());
+    let _ = writeln!(out, "players: {}", if fixed { "--fixed (130's committed players: the oracle's strategy table, 131's run-1 rule)" } else { "each axis's searched plan per skill (configs/sim/plans/, axis_<axis>_<skill>)" });
     let _ = writeln!(out, "| Skill | Axis | Seed | Reached | Runs | Projects done by then | Wall s |");
     let _ = writeln!(out, "|---|---|---|---|---|---|---|");
-    for (_, r) in results {
-        let c = r.map_err(Fail::Check)?;
+    let cases: Vec<Case> = results.into_iter().map(|(_, r)| r).collect::<Result<_, _>>().map_err(Fail::Check)?;
+    for c in &cases {
         let reached = c.reached.as_ref().map_or("no".to_string(), |(run, day, _)| format!("run {run} day {day}"));
         let runs: Vec<String> = c
             .runs
@@ -282,5 +300,54 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         let projects = c.reached.as_ref().map_or("-".to_string(), |(_, _, p)| p.join(", "));
         let _ = writeln!(out, "| {} | {} | {} | {reached} | {} | {projects} | {:.0} |", c.skill, c.axis, c.seed, runs.join(", "), c.wall_s);
     }
+    out.push_str(&parity(&cases, bar));
     Ok(out)
+}
+
+/// Each axis's result against the ideology-parity ruling's bars (docs/rulings/sim.md,
+/// *Ideology parity*), over the seeds played: skilled, run 1 finishes Blueprint Archive
+/// and Lunar Cartography and ends under 80% of the rank-5 score, run 2 reaches rank 5,
+/// each axis's run-2 day within 15% of the three axes' mean; medium, rank 5 within one run.
+fn parity(cases: &[Case], bar: Fx) -> String {
+    let mut out = String::from("\n## Parity bars\n\n| Skill | Axis | Bar | Result | Met |\n|---|---|---|---|---|\n");
+    let yes = |b: bool| if b { "yes" } else { "**no**" };
+    for skill in ["skilled", "medium"] {
+        let of = |axis: &str| cases.iter().filter(move |c| c.skill == skill && c.axis == axis).collect::<Vec<_>>();
+        let axes: Vec<&str> = AXES.iter().copied().filter(|a| !of(a).is_empty()).collect();
+        if axes.is_empty() {
+            continue;
+        }
+        // Mean run-2 day of rank 5 per axis (over the seeds that reached it in run 2).
+        let day2 = |axis: &str| {
+            let d: Vec<u64> = of(axis).iter().filter_map(|c| c.reached.as_ref().filter(|r| r.0 == 2).map(|r| r.1)).collect();
+            (!d.is_empty()).then(|| d.iter().sum::<u64>() as f64 / d.len() as f64)
+        };
+        let days: Vec<f64> = axes.iter().filter_map(|a| day2(a)).collect();
+        // The three-axis mean (the ruling's): none when an axis wasn't played or missed.
+        let mean = (days.len() == AXES.len()).then(|| days.iter().sum::<f64>() / days.len() as f64);
+        for axis in &axes {
+            let cs = of(axis);
+            let n = cs.len();
+            if skill == "skilled" {
+                let both = cs.iter().filter(|c| c.runs.first().is_some_and(|r| crate::search::RULING.iter().all(|p| r.done.iter().any(|d| d.0 == *p)))).count();
+                let pct: Vec<i64> = cs.iter().filter_map(|c| c.runs.first()).map(|r| if bar > Fx::ZERO { (r.best.mul_int(100) / bar).floor_int() } else { 0 }).collect();
+                let under = cs.iter().all(|c| c.reached.as_ref().is_none_or(|r| r.0 > 1)) && pct.iter().all(|&p| p < 80);
+                let r2 = cs.iter().filter(|c| c.reached.as_ref().is_some_and(|r| r.0 == 2)).count();
+                let _ = writeln!(out, "| skilled | {axis} | run 1 finishes BA and LC | {both} of {n} seeds | {} |", yes(both == n));
+                let _ = writeln!(out, "| skilled | {axis} | run 1 under 80% of rank 5 | {:?}% | {} |", pct, yes(under));
+                let _ = writeln!(out, "| skilled | {axis} | run 2 reaches rank 5 | {r2} of {n} seeds | {} |", yes(r2 == n));
+                let (res, met) = match (day2(axis), mean) {
+                    (Some(d), Some(m)) => (format!("day {d:.0}, {:+.0}% of the mean {m:.0}", (d / m - 1.0) * 100.0), (d / m - 1.0).abs() <= 0.15),
+                    (Some(d), None) => (format!("day {d:.0}; no three-axis mean (an axis not played or not reached in run 2)"), false),
+                    _ => ("not reached in run 2".to_string(), false),
+                };
+                let _ = writeln!(out, "| skilled | {axis} | run-2 day within 15% of the mean | {res} | {} |", yes(met));
+            } else {
+                let one = cs.iter().filter(|c| c.reached.as_ref().is_some_and(|r| r.0 == 1)).count();
+                let days: Vec<u64> = cs.iter().filter_map(|c| c.reached.as_ref().map(|r| r.1)).collect();
+                let _ = writeln!(out, "| medium | {axis} | rank 5 within one run | {one} of {n} seeds (days {days:?}) | {} |", yes(one == n));
+            }
+        }
+    }
+    out
 }

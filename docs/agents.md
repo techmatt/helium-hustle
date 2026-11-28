@@ -13,11 +13,11 @@ guard engine and agent code.
 |---|---|---|
 | `random` | **Fixture**: uniform actions; replay, refusal and robustness floor | ladder, `PINNED` |
 | `greedy` | **Fixture**: the builder alone (no programs, projects or retirement) | ladder, `PINNED` |
-| `casual` (`author:min_gap=120`) | **Casual tier**: the author looking about 12 times a run | ladder, the judge (`balance.json`) |
-| `author` | **Medium tier**: programs, research, projects, Dream, retirement; runs a plan with `plan=<name>` (*Plans*) | ladder, the judge, `axes` medium (`commit=k`) |
+| `casual` (`author:min_gap=120,plan=medium`) | **Casual tier**: the medium plan at sparse looks (`min_gap`) | ladder, the judge (`balance.json`) |
+| `author` (`author:plan=medium`) | **Medium tier**: programs, research, projects, Dream, retirement, on the searched coarse plan (*Plans*) | ladder, the judge, `axes` medium (`commit=k,plan=axis_<axis>_medium`) |
 | `proxy` (`author:plan=skilled`) | **Cheaper skilled proxy**: the skilled plan without rollouts, checked against the oracle | `hh-sim search --agent` |
 | `handsoff` | **Measure**: Act 1's exit, automation alone ([rulings/sim.md](rulings/sim.md)) | ladder *Hands-off*, `HANDSOFF_PIN` |
-| `oracle` | **Skilled tier**: the author steered by rollouts, future included ([oracle.md](oracle.md)); on a plan (`plan=skilled`) its strategies are plan options | `ceiling.json`, `axes` skilled (`profile=4,commit=k`), `vs-human --skilled` (`oracle:profile=4,plan=skilled`) |
+| `oracle` | **Skilled tier**: the author steered by rollouts, future included ([oracle.md](oracle.md)); on a plan (`plan=skilled`) its strategies are plan options | `ceiling.json` (no plan: the strategy table), `axes` skilled (`profile=4,commit=k,plan=axis_<axis>_skilled`), `vs-human --skilled` (`oracle:profile=4,plan=skilled`) |
 | human models (`configs/sim/humans.json`) | **Human model**: real minutes from looks; not a player | ladder `--humans`, `vs-human` |
 
 Each is read by a check or a tier. Not built: `planner` (plans across retirements without
@@ -30,37 +30,54 @@ careers (`vs-human --skilled` sets one beside it).
 
 Matt's ruling (2026-11-28): players run plans; a search finds the plans. A **plan** is data
 (serde JSON): phases in order, each starting at a landmark (`start`, `quest:<id>` done,
-`research:<id>` bought this run, `project:<id>` done), never a day; the current phase is the
-last whose landmark is met (quest, research and project ids, and what each quest opens:
-`hh-sim gates`). A phase's fields, each optional (unset: the author's own rule):
-`labs` (Research Labs owned first), `build` (`[id, count]` owned first, in order: the opening
-build order), `research` (priority, before the author's list), `bank` (projects whose unpaid
-credits and regolith are kept on hand until one opens), `fund` (projects funded side by side
-at the caps), `reserve` (credits kept back from them), `diversify`/`market`/`main_last`
-(pads and market), `sustain`, `pause` (the author's pausing; off in every searched plan:
-pausing flips the builder's energy check, so the target flapped look to look), `hold` (no
-stale retirement) and `stale_days` (the retirement trigger). The author plays the phase at
-each look (`Author::follow_plan`); an empty plan plays as the plain author.
+`research:<id>` bought this run, `project:<id>` done, `building:<id>:<n>` owned this run),
+never a day; the current phase is the last whose landmark is met, so a phase with a later
+one's landmark never plays (the search drops it: `Plan::normalized`) (quest, research and project
+ids, and what each quest opens: `hh-sim gates`). A plan may name an `axis` (148): the player
+then funds it, uses its boredom tool and scores its tagged buildings up, as the `commit` knob
+does, and the plan's phases replace 131's hard-wired run-1 rule (two labs, the bank during
+1.4, Blueprint Archive and Lunar Cartography side by side). A phase's fields, each optional
+(unset: the author's own rule, so the builder is the fallback for whatever a plan leaves
+unset, from the first look): `labs` (Research Labs owned first), `build` (`[id, count]` owned
+first, in order: the opening build order), `research` (priority, before the author's list),
+`science` (Buy Science for the next wanted research from every credit on hand, ahead of the
+target; unset, only the Blueprints' science from credits past the target's price), `bank`
+(projects whose unpaid credits and regolith are kept on hand until one opens), `fund`
+(projects funded side by side at the caps), `reserve` (credits kept back from them),
+`diversify`/`market`/`main_last` (pads and market), `sustain`, `pause` (the author's
+pausing), `hold` (no stale retirement) and `stale_days` (the retirement trigger); `hold` and
+`stale_days` keep run 1 only (a searched plan is scored on run 1; later runs retire by the
+player's own rule). The author plays the phase at each look (`Author::follow_plan`); an empty
+plan plays as the plain author.
 
 Plans live in `configs/sim/plans/rules<N>.json`, one file per rules revision (built in):
-`tiers` (`skilled`, `medium`) and `seeds`, the search's starting points: `matt146` (from
-Matt's first career, 146: an existence proof) and `hand` (131's committed run-1 rule). The
-medium tier is the empty plan today (the plain author: its pins stand). A rules change
-re-runs the search into a new file.
+`tiers` and `seeds`, the search's starting points: `matt146` (from Matt's first career, 146:
+an existence proof), `opening` (148: 146's opening, science bought from the start and He-3
+before the Fabricator) and `hand` (131's committed run-1 rule). Tiers: `skilled` (the oracle's
+and the proxy's), `medium` (the author's and the casual player's) and one per axis and skill,
+`axis_<axis>_skilled` and `axis_<axis>_medium` (`hh-sim axes`'s players). A rules change
+re-runs the searches into a new file.
 
-`hh-sim search` (`search.rs`): steepest-ascent local search from each start; the
+`hh-sim search --tier T` (`search.rs`): steepest-ascent local search from each start; the
 neighborhood is every one-field change to every phase (a lab ±1, a research added, removed
 or moved, a build entry ±1 or moved, a fund order, the bank, a switch, a phase's landmark, a
 phase added or dropped), all played in parallel; the best improving move is kept until none
 improves or `--budget` plans are played (cached by JSON; results in candidate order, so
-any thread count gives the same plan). Each plan plays run 1 on `--seeds` seeds, scored
+any thread count gives the same plan). `skilled` plays run 1 on `--seeds` seeds, scored
 lexicographically: Blueprint Archive and Lunar Cartography done in run 1 (the ruling),
-then the summed run-1 days of 1.3, 1.4 and the later project (a miss: the run's length + 500),
-then run-1 credits. Why local search: a plan is a few discrete fields a phase, with no
-continuous space for CMA-style methods, and a run 1 costs ~0.1 s, so a full neighborhood
-(~200 plans) is cheap. Defaults: seeds 100-103, `--budget 4000` (~12 minutes on 4
-threads), starts the tier, `hand` and `matt146`. `--write` puts the best plan in the tier; `--eval NAME` prints one
-plan's run-1 table, `--agent SPEC` any player's (the oracle on a plan, the proxy).
+then the summed run-1 days of 1.3, 1.4 and the later project (a miss: the run's length plus
+`MISS`), then run-1 credits. `medium` scores the same but keeps only coarse plans
+(`search::coarse`: at most `COARSE_PHASES` phases, and only labs, at most three research,
+bank, fund and hold), so the medium player plans more coarsely than the skilled one at its
+own look frequency; its starts are the others cut down (`coarsen`). `axis_<axis>_<skill>`
+plays `hh-sim axes`'s case for that axis (skilled: a new game, two runs; medium: the medium
+start, one run; medium coarse), scored by the run-1 projects (skilled), then rank 5
+reached, then the career days to it. Why local search: a plan is a few discrete fields a
+phase, with no continuous space for CMA-style methods, and a run is cheap, so a full
+neighborhood is cheap to play. Defaults: seeds 100-103, `--budget 4000` (inside the ~30
+minutes Matt asked of the default), starts by tier (the tier's own plan first). `--write`
+puts the best plan in the tier; `--eval NAME` prints one plan's run-1 table, `--agent SPEC`
+any player's (the oracle on a plan, the proxy).
 
 ## Rules every player follows
 
@@ -87,7 +104,7 @@ plan's run-1 table, `--agent SPEC` any player's (the oracle on a plan, the proxy
 
 | Rung | What it does |
 |---|---|
-| `random` | Each look, `actions` times: one action uniform over what the view offers (an affordable building or research, land, a random 1-4 line program on a random program, free processors to a random program, a random rate on an open project); points a No-cargo pad at the first good it may carry (`pick_cargo`), launches a full pad by hand; retires with chance 1 in `retire_odds` a look; looks every `every` ticks. |
+| `random` | Each look, `actions` times: one action uniform over what the view offers (an affordable building or research, land, a short random program on a random program, free processors to a random program, a random rate on an open project); points a No-cargo pad at the first good it may carry (`pick_cargo`), launches a full pad by hand; retires with chance 1 in `retire_odds` a look; looks every `every` ticks. |
 | `greedy` | The **builder**: buys the best-scored building it can afford (land included), up to `buys` a look, never saving; the cheapest affordable research; one command on the first program with every processor, chosen afresh each look. No projects, no voluntary retirement. Looks again when its target comes within reach, at most `max_gap` ticks on. |
 | `author` | The **program author**: the builder's score, but saves for its target; writes condition programs kept in the library; research, projects (the cheapest open `run` one beside the first other in `PROJECTS` order: re-funded after a timeline's end), ideology, Dream, market commands; retires a stale run. `all_research` is a no-op today (the author looks only at `RESEARCH`). |
 | `handsoff` | **Automation alone**: the author's until the run `if` opens in (the loadout guards with `if`; again once a timeline's end closes it), then from the next run it loads the best known loadout (`configs/sim/handsoff_loadout.txt`) and seats processors at each reset; its one hand is a stale-run retirement, a backstop to the loadout's own `retire` line. |
@@ -102,16 +119,17 @@ Research: random's in `Random::act`, greedy's cheapest affordable, the author's
 ## The builder (`builder.rs`)
 
 A scored build order, roughly the Godot optimizer's greedy over purchase orderings. Each unlocked
-building scores its base weight (`WEIGHTS`: Data Center 90 first; Storage Depot and Battery 0,
-bought only when a price needs them, below) times its keep percent per copy owned (Launch Pad
-40%, Data Center 85%; `decay` sets one for all), then:
+building scores its base weight (`WEIGHTS`: Data Center first; Storage Depot and Battery
+none, bought only when a price needs them, below) times its keep percent per copy owned (per
+building in `WEIGHTS`; `decay` sets one for all), then:
 
 - 0 if every product sits at its cap (no more of a capped pile);
 - +`starved`% for the maker of an input some building is starved of (Solar Panel for energy);
 - +`starved`% for the first Launch Pad while a tradeable good sits at its cap.
 
-The best is then **resolved** to what it needs first, up to four steps: an energy user that
-would leave less than `reserve` spare energy a day (content rates of active buildings) gives
+The best is then **resolved** to what it needs first, a few steps deep: an energy user that
+would leave less than `reserve` spare energy a day (content rates of owned buildings, paused ones counted as running, so the author's pause
+doesn't flip its target) gives
 way to a Solar Panel; a price past a cap gives way to a Storage Depot (a Battery for energy).
 Land is bought first when short and credits cover it and the price.
 
@@ -142,10 +160,10 @@ research it wants is affordable; boredom reaches `dream_at`; the pad's cooldown 
 run would retire. The soonest not already true is its gap, clamped to
 `min_gap`..`max_gap`; `max_gap` covers what it can't foresee (events, demand, stalls). Greedy
 waits for its target or `max_gap`; random looks every `every` ticks; a forced retirement wakes
-any player. The casual player (`min_gap` 120) writes the standing cycle, about 12 looks a run.
+any player. The casual player (its long `min_gap`) writes the standing cycle.
 
 A hand plan is also rewritten to run its due lines again once the pointer passed into its
-filler, never over one that reaches the next look: about 90 decisions a run.
+filler, never over one that reaches the next look.
 
 **The hands-off player** (`handsoff.rs`): its programs are data,
 `configs/sim/handsoff_loadout.txt` (the form: `agents/loadout.rs`; what its tabs do: the

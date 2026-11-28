@@ -1,0 +1,17 @@
+oracle:profile=4,plan=skilled: ruling 2, rank5 0, days 2520, credits 20114
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Credits |
+|---|---|---|---|---|---|---|---|
+| 0 | 1424 (forced) | 578 | 753 | 999 | 1189 | 4 | 20114 |
+oracle:profile=4,plan=skilled: ruling 4, rank5 0, days 4951, credits 40958
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Credits |
+|---|---|---|---|---|---|---|---|
+| 3166 | 1434 (forced) | 576 | 760 | 990 | 1124 | 4 | 20669 |
+| 3167 | 1428 (forced) | 576 | 754 | 987 | 1161 | 4 | 20289 |
+author:plan=skilled: ruling 4, rank5 0, days 4781, credits 40190
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Credits |
+|---|---|---|---|---|---|---|---|
+| 3166 | 1429 (forced) | 576 | 756 | 988 | 1056 | 3 | 20550 |
+| 3167 | 1430 (forced) | 576 | 756 | 988 | 1061 | 3 | 19640 |

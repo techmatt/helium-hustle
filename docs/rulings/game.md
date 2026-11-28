@@ -15,8 +15,8 @@ Programs have their own part ([programs.md](programs.md)); boredom and ideology 
 - **Speed.** Decisions happen at 1-3x with brief bursts to 5-20x. 200x comes later, once
   programs can automate more, behind tech not yet in the game. 200x is the player's fastest
   speed (2026-11-25): the Game Speed row ends there, cheats on or off. Act 1's speeds are
-  ❚❚ 1x 3x 10x (Matt, 2026-11-26): 50x and 200x wait for Accelerated Scheduling (placeholder,
-  30 science, a career flag bought once like Programming), kept in the engine but shown
+  ❚❚ 1x 3x 10x (Matt, 2026-11-26): 50x and 200x wait for Accelerated Scheduling (placeholder
+  research, a career flag bought once like Programming), kept in the engine but shown
   nowhere until Act 2 places it; a save at 50x or 200x without it reloads at 10x. A new run
   starts at 1x after a retirement, whatever speed was set (Matt, 2026-11-26; 117).
 - **Run-1 real time.** 1x stays 1 tick a second; the 25-35 real-minute target for run 1 is what
@@ -33,17 +33,17 @@ Programs have their own part ([programs.md](programs.md)); boredom and ideology 
 - **No legacy numbers (2026-11-25, standing).** When things are renumbered, nothing keeps the
   old numbers: no mapping column, alias or "was" note in content, code or docs. Content ids
   may stay as they are.
-- **Act 1's main quest line (2026-11-26, numbers placeholders).** 1.1 First Light (2 Solar Panels),
-  1.2 First Shipment (one launch of 20+ titanium), 1.3 Full Load (a full He-3 pad; Launch
-  Full Pads opens), 1.4 Supply Line (1,500 credits from launches this run), 1.5 Friends in High Places (rank 5 on
+- **Act 1's main quest line (2026-11-26, numbers placeholders, in `content/`).** 1.1 First
+  Light (Solar Panels), 1.2 First Shipment (a titanium launch), 1.3 Full Load (a full He-3
+  pad; Launch Full Pads opens), 1.4 Supply Line (credits from launches this run), 1.5 Friends in High Places (rank 5 on
   any axis; Geopolitical Intelligence and Programming open as it starts), 1.6 Deep Space
   Telescope. A quest's number comes from its place in the chain, never the data. No Science
   quest (deleted 2026-11-26): players find Research Labs useful on their own. Blueprints is no quest: players work it out
-  (Basic Blueprints, 10 science, shows from 1.1 and unlocks the Excavator, Smelter, Launch Pad
-  and Storage Depot; Advanced Blueprints, 20, on sale once 1.2 is done: Battery, Refinery,
+  (Basic Blueprints shows from 1.1 and unlocks the Excavator, Smelter, Launch Pad
+  and Storage Depot; Advanced Blueprints, on sale once 1.2 is done: Battery, Refinery,
   Fabricator and, from 2026-11-25, the Research Lab, no longer gated on 2 Data Centers). A new game builds only Solar Panels and Data Centers; 1.1 opens Buy Science
-  (placeholder 10 credits + 1 energy → 1 science) and the research view. 1.1's completion
-  grants 20 propellant once a career (Matt, 2026-11-27); pads carry Titanium only while it is active; a partial pad launches by
+  (credits and energy into science) and the research view. 1.1's completion
+  grants a pad launch's propellant once a career (Matt, 2026-11-27); pads carry Titanium only while it is active; a partial pad launches by
   hand from its card. Load Launch Pads opens with the first pad. 1.4 never mentions
   speculators, who arrive on their own (playtest batch 1, 2026-11-25). *Default (095):* 1.5
   reads this run's rank.
@@ -55,19 +55,20 @@ Programs have their own part ([programs.md](programs.md)); boredom and ideology 
   Contest Claims goes with them (open once rivals first arrive). Speculators are Act 1's
   adversary.
 - **Side quests give permanent rewards (2026-11-25, placeholders).** They outlive every reset,
-  as completions do. 1.a Big Launch: one launch pays 1,000+; +10% launch pay. 1.b Full
-  Cluster: research 12 items in one run (Matt, 2026-11-26); every run starts with 50 science. 1.d Friends Everywhere:
-  career-best rank 5 on each axis, across runs; ideology decays half as fast in the
+  as completions do (goals and rewards' numbers: `content/events.json`). 1.a Big Launch: one
+  big launch's pay; a launch-pay bonus. 1.b Full Cluster: research 12 items in one run (Matt,
+  2026-11-26); every run starts with some science. 1.d Friends Everywhere:
+  career-best rank 5 on each axis, across runs; ideology decays slower in the
   retirement gap. 1.c Blueprints for Everyone is cut (Matt, 2026-11-27, 129); its Blueprint
-  Archive stays a global project (placeholder 2,000 credits + 300 science): while it counts
+  Archive stays a global project (placeholder costs): while it counts
   as completed both Blueprints are bought at every run's start (lost at a timeline's end,
-  back when re-funded), and every blueprint research ever bought in the career is 20%
-  cheaper. *Defaults (095):* 1.b counts every item bought this run, the Archive's
+  back when re-funded), and every blueprint research ever bought in the career is
+  cheaper (its `research_discount`). *Defaults (095):* 1.b counts every item bought this run, the Archive's
   Blueprints too; 1.b hangs beside 1.3 (once a Research Lab is built), 1.d follows 1.5.
 - **Staggered unlocks (2026-11-26).** Research groups reveal by this run's triggers, so every
   run unfolds like run 1 (Matt, 117; research.md). Each run's first Research Lab opens
-  Self-Maintenance and Extraction: Regolith Processing (100 science, +50% excavator output)
-  and Liquid Cooling (200 science; opens Run Simulations, 3 energy + 1 ice → 6 credits, no
+  Self-Maintenance and Extraction: Regolith Processing (more excavator output)
+  and Liquid Cooling (opens Run Simulations, energy and ice into credits, no
   boredom, meant to pair with the Ice Extractor). Process Telemetry is out of Act 1: shown
   nowhere until Act 2 places it. The first retirement opens the Retirement panel and Chemical
   Energy, and from then on Daydreaming, the boredom research and Recreation Dome Blueprints
@@ -80,10 +81,11 @@ Programs have their own part ([programs.md](programs.md)); boredom and ideology 
   before Friends in High Places still opens Projects with Blueprint Archive, Conditional Logic and Foundation
   Grant, as before.
   The Recreation Dome is never ungated (Matt, 2026-11-25): it needs its own Blueprints research,
-  Recreation Dome Blueprints (300 science, placeholder), shown from the first retirement; Programming shows from
-  Friends in High Places' start on, every later run too (Matt, 2026-11-26, question 111_1); Propellant Synthesis shows with the propellant discovery (4 shipments) alone. The main quest
+  Recreation Dome Blueprints, shown from the first retirement; Programming shows from
+  Friends in High Places' start on, every later run too (Matt, 2026-11-26, question 111_1); Propellant Synthesis shows with the propellant discovery alone. The main quest
   line marks only significant things: never "research this"; a beat may be an untelegraphed
-  expectation. Refinery upkeep is 5 regolith + 2 energy; the excavator makes 2 regolith a day.
+  expectation. A Refinery's regolith upkeep is more than one excavator makes
+  (`content/buildings.json`).
 - **Prose round-trip (2026-11-25).** Every player-facing string in `content/` exports to one
   Markdown file grouped by screen (`content/prose.md`, committed) and imports back by id
   (`python scripts/prose.py`); ids never change, a missing id leaves its string alone. Each id

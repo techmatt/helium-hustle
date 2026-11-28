@@ -24,9 +24,8 @@ rate = phase_rates[phase - 1] × multiplier × escalation_per_year ^ years
 
 where the run's day is the day before this tick's day count rises (the first tick of a run
 grows at day 0's rate), and `years` is the full years (`days_per_year`, the economy's, 365)
-since the last phase started: 0 before it. At baseline the last phase starts on day 2000
-(Year 6, day 176), so from day 2365 the rate is 3 × 1.25, from day 2730 3 × 1.5625, and so
-on: no fixed relief outlasts it. Growth is added straight to boredom; it is not production
+since the last phase started: 0 before it. So each full year after the last phase starts
+multiplies its rate once more: no fixed relief outlasts it. Growth is added straight to boredom; it is not production
 and does not count in the day's flows.
 
 **Recreation Dome relief.** Right after growth, each working building with a
@@ -83,10 +82,11 @@ None. Boredom moves only through the day and commands.
 | `escalation_per_year` | 1.25 | 1 to 100 | After the last phase starts, the rate is multiplied by this each full year. |
 <!-- /params -->
 
-`phase_days` must start at 0 and rise, one per rate (a load error otherwise). At baseline
-with no modifiers, a run after Burnout has 20 + 60 + 250 = 330 boredom by day 1000 and
-reaches 1000 on day 1670; the run Burnout fires in starts at day 200, so 310 by day 1000 and
-1000 on day 1690. Command boredom brings either sooner.
+`phase_days` must start at 0 and rise, one per rate (a load error otherwise). With no
+modifiers, a run's boredom on a day is the sum of each phase's rate times its days so far,
+and the run is forced to retire on the day that sum reaches the cap; the run Burnout fires
+in misses the days before it, so it reaches the cap a little later. Command boredom brings
+either sooner.
 
 ## Content
 

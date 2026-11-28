@@ -1,0 +1,66 @@
+search medium: seeds 100..103, budget 2000, 1203 plans played in 124 s
+start medium: ruling 0, rank5 0, days 17459, credits 52828
+start skilled: ruling 1, rank5 0, days 14746, credits 54183
+start hand: ruling 0, rank5 0, days 14955, credits 30832
+start matt146: ruling 1, rank5 0, days 14746, credits 54183
+skilled: ruling 2, rank5 0, days 14760, credits 52809 (evals 81)
+skilled: ruling 5, rank5 0, days 13972, credits 40127 (evals 154)
+skilled: ruling 6, rank5 0, days 13408, credits 40728 (evals 228)
+skilled: ruling 7, rank5 0, days 13468, credits 42748 (evals 299)
+skilled: ruling 7, rank5 0, days 13403, credits 42471 (evals 370)
+skilled: local best ruling 7, rank5 0, days 13403, credits 42471
+matt146: ruling 2, rank5 0, days 14760, credits 52809 (evals 518)
+matt146: ruling 5, rank5 0, days 13972, credits 40127 (evals 591)
+matt146: ruling 6, rank5 0, days 13408, credits 40728 (evals 665)
+matt146: ruling 7, rank5 0, days 13468, credits 42748 (evals 736)
+matt146: ruling 7, rank5 0, days 13403, credits 42471 (evals 807)
+matt146: local best ruling 7, rank5 0, days 13403, credits 42471
+hand: ruling 3, rank5 0, days 15118, credits 48483 (evals 961)
+hand: ruling 4, rank5 0, days 15121, credits 48917 (evals 1032)
+hand: ruling 4, rank5 0, days 15119, credits 48933 (evals 1113)
+hand: local best ruling 4, rank5 0, days 15119, credits 48933
+medium: local best ruling 0, rank5 0, days 17459, credits 52828
+
+best: ruling 7, rank5 0, days 13403, credits 42471
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Credits |
+|---|---|---|---|---|---|---|---|
+| 100 | 1549 (forced) | 684 | 950 | 1455 | 1519 | 3 | 10499 |
+| 101 | 1550 (forced) | 660 | 1044 | 1412 | 1472 | 5 | 10988 |
+| 102 | 1555 (forced) | 683 | 959 | 1467 | 1488 | 3 | 10534 |
+| 103 | 1554 (forced) | 683 | 1207 | 1502 | - | 5 | 10450 |
+
+{
+  "note": "hh-sim search --tier skilled: ruling 8, rank5 0, days 9532, credits 79306",
+  "phases": [
+    {
+      "from": "start",
+      "research": [
+        "basic_blueprints",
+        "advanced_blueprints"
+      ]
+    },
+    {
+      "from": "research:advanced_blueprints",
+      "labs": 2,
+      "research": [
+        "propellant_synthesis",
+        "liquid_cooling",
+        "regolith_processing"
+      ]
+    },
+    {
+      "from": "research:propellant_synthesis",
+      "labs": 2,
+      "research": [
+        "liquid_cooling",
+        "regolith_processing",
+        "geopolitical_intelligence"
+      ],
+      "fund": [
+        "lunar_cartography",
+        "blueprint_archive"
+      ]
+    }
+  ]
+}

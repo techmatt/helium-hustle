@@ -279,6 +279,9 @@ impl Agent for Oracle {
         if fresh {
             self.run = run;
             self.base.dir = Directives::default();
+            // A plan's axis and hold hold from the run's first look, before the
+            // retirement checks below (148).
+            self.base.follow_plan(p.view());
             self.next_plan = tick;
             self.next_strategy = tick;
         }

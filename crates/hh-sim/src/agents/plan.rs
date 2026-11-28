@@ -23,6 +23,11 @@ pub const PLANS_PATH: &str = "configs/sim/plans/rules52.json";
 pub struct Plan {
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub note: String,
+    /// An ideology axis played whole career (148): funded, its boredom tool used,
+    /// its tagged buildings scored up, as the `commit` knob does; the plan's own
+    /// phases replace 131's hard-wired run-1 rule (labs, bank, side-by-side funding).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub axis: Option<String>,
     pub phases: Vec<Phase>,
 }
 
@@ -44,6 +49,11 @@ pub struct Phase {
     /// Research priority: bought in this order before the author's own list.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub research: Vec<String>,
+    /// Buying science (148): Buy Science for the next research wanted (the plan's
+    /// list, then the Blueprints) from every credit on hand, ahead of the target's
+    /// price; unset, only the Blueprints' science, from credits past that price.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub science: Option<bool>,
     /// Banking targets: these projects' unpaid credits and regolith are kept on hand
     /// (nothing bought below them) until one of them opens.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -64,8 +74,8 @@ pub struct Phase {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub main_last: Option<bool>,
     /// Pausing the buildings that eat what the target is short of (the author's
-    /// `pause`): pausing frees energy, which flips the builder's energy check, so a
-    /// paused look and the next can each pick another target.
+    /// `pause`). (The builder's energy check counts paused buildings as running, 148,
+    /// so a pause no longer flips the target.)
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pause: Option<bool>,
     /// Hold boredom down with Dream.
@@ -90,6 +100,10 @@ pub fn met(v: &View, landmark: &str) -> bool {
         Some(("quest", id)) => v.completed_quests.contains(&id),
         Some(("research", id)) => v.research.iter().any(|r| r.id == id && r.done),
         Some(("project", id)) => v.projects.iter().any(|p| p.id == id && p.completed),
+        // `building:<id>:<n>`: `n` owned this run (148: an opening's steps).
+        Some(("building", rest)) => rest.rsplit_once(':').is_some_and(|(id, n)| {
+            n.parse::<u32>().is_ok_and(|n| v.buildings.iter().any(|b| b.id == id && b.owned >= n))
+        }),
         Some(_) => false,
     }
 }
@@ -103,6 +117,14 @@ impl Plan {
     /// Sets the phase's fields on `dir`; returns the stale-run days it sets. Switches
     /// the phase leaves unset keep `dir`'s (the author's own, or the oracle's).
     pub fn apply(&self, v: &View, dir: &mut Directives) -> Option<u64> {
+        if let Some(axis) = &self.axis {
+            dir.commit = Some(axis.clone());
+            dir.axis = Some(axis.clone());
+            if dir.fund_procs == 0 {
+                dir.fund_procs = 2;
+            }
+        }
+        dir.planned = true;
         let i = self.phase(v)?;
         let ph = &self.phases[i];
         dir.labs = ph.labs;
@@ -119,7 +141,21 @@ impl Plan {
         dir.main_last = ph.main_last.unwrap_or(dir.main_last);
         dir.sustain = ph.sustain.unwrap_or(dir.sustain);
         dir.pause = ph.pause;
-        ph.stale_days
+        dir.buy_science = ph.science.unwrap_or(false);
+        // Run 1 alone, as `hold` (148): later runs retire by the player's own rule.
+        ph.stale_days.filter(|_| v.run == 1)
+    }
+
+    /// The plan without phases a later phase of the same landmark shadows (never current:
+    /// the last met wins), so two plans that play alike compare equal.
+    pub fn normalized(mut self) -> Plan {
+        let froms: Vec<String> = self.phases.iter().map(|p| p.from.clone()).collect();
+        let mut i = 0;
+        self.phases.retain(|p| {
+            i += 1;
+            !froms[i..].contains(&p.from)
+        });
+        self
     }
 
     /// A one-line label, for notes.
@@ -174,8 +210,9 @@ mod tests {
             assert!(f.tiers.contains_key(t), "tier {t}");
         }
         for p in f.tiers.values().chain(f.seeds.values()) {
+            assert_eq!(*p, p.clone().normalized(), "a shadowed phase in {:?}", p.note);
             for ph in &p.phases {
-                let ok = ph.from == "start" || ["quest:", "research:", "project:"].iter().any(|k| ph.from.starts_with(k));
+                let ok = ph.from == "start" || ["quest:", "research:", "project:", "building:"].iter().any(|k| ph.from.starts_with(k));
                 assert!(ok, "landmark {:?}", ph.from);
             }
         }

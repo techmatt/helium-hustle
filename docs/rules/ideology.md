@@ -26,8 +26,7 @@ score_for_rank(n) = rank_base_score × (rank_growth^n − 1) / (rank_growth − 
 ```
 
 with the power exact (`Fx::pow_int`, [README.md](README.md)), then rounded to `rank_figures`
-significant figures, halves up (`Fx::round_sig`; Matt, 131). At baseline (base 55, 2 figures):
-rank 1 at 55, 2 at 140, 3 at 260, 4 at 450, 5 at 730. An axis's rank is the highest whole *n* (at
+significant figures, halves up (`Fx::round_sig`; Matt, 131). An axis's rank is the highest whole *n* (at
 most `max_rank`) with `score_for_rank(n) <= |score|`, negated for a negative score. A rank
 too costly to represent is never reached.
 
@@ -76,8 +75,8 @@ the retirement gap's `gap_days` days ([career.md](career.md)) each is multiplied
 `0.5^(1 / (half_life_days × ideology_half_life_mult))` (fractional, through `libm`, floored
 to 10^-6): proportional decay toward 0, one half-life for all three axes. The modifier is
 side quest 1.d Friends Everywhere's reward (×2 once it is completed). A new run starts each axis at its carried score.
-At baseline (1,825 days, a 365-day half-life) a run keeps about 3% of the last run's scores
-(about 18% with Friends Everywhere).
+A run keeps `0.5^(gap_days / half-life)` of the last run's scores (more with Friends
+Everywhere).
 Run 1, and the first run after a timeline's end (the career resets), start every axis at 0.
 
 ## Actions

@@ -134,11 +134,13 @@ impl Builder {
         out
     }
 
-    /// Energy active buildings make a day minus what they use (content rates).
+    /// Energy owned buildings make a day minus what they use (content rates).
+    /// Paused buildings count as running (148): the author's pause freed their energy,
+    /// which flipped this check and its target look to look (147, seed 0 days 463-700).
     pub fn energy_spare(v: &View) -> Fx {
         let mut net = Fx::ZERO;
         for b in &v.buildings {
-            let n = b.active as i64;
+            let n = b.owned as i64;
             net += b.produces.get("energy").copied().unwrap_or(Fx::ZERO).mul_int(n);
             net -= b.upkeep.get("energy").copied().unwrap_or(Fx::ZERO).mul_int(n);
         }

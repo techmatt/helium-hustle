@@ -76,6 +76,12 @@ pub struct Directives {
     /// A plan's hold: no stale-run retirement (the run plays on until boredom
     /// or the plan's next phase ends the hold).
     pub hold: bool,
+    /// A plan's science switch (148): Buy Science for the next wanted research from
+    /// every credit on hand.
+    pub buy_science: bool,
+    /// Played from a plan, any plan (148): a committed player's 131 run-1 rule (two
+    /// labs, the bank during 1.4, [`PARALLEL`] side by side) gives way to the plan's phases.
+    pub planned: bool,
 }
 
 /// Quest 1.4 Supply Line, whose completion starts 1.5 Friends in High Places (rank 5 on any
@@ -149,7 +155,7 @@ impl Directives {
         // run-1 day 1,162).
         let lab = "research_lab";
         let labs = v.buildings.iter().find(|b| b.id == lab && b.unlocked).map(|b| b.owned);
-        if self.commit.is_some() && self.banking(v) && labs.is_some_and(|n| n < BANK_LABS) {
+        if self.commit.is_some() && !self.planned && self.banking(v) && labs.is_some_and(|n| n < BANK_LABS) {
             ranked.retain(|(id, _)| id != lab);
             ranked.insert(0, (lab.to_string(), i64::MAX));
         }
@@ -202,7 +208,7 @@ impl Directives {
     /// Whether project `id` is funded side by side at the caps: a committed
     /// player's [`PARALLEL`], or a plan's `side_by_side`.
     pub(super) fn side(&self, id: &str) -> bool {
-        (self.commit.is_some() && PARALLEL.contains(&id)) || self.side_by_side.iter().any(|p| p == id)
+        (self.commit.is_some() && !self.planned && PARALLEL.contains(&id)) || self.side_by_side.iter().any(|p| p == id)
     }
 
     /// Whether a plan's build order still wants building `id` (owning `owned`): it is
@@ -261,7 +267,7 @@ impl Directives {
             let open = |id: &str| v.projects.iter().any(|p| p.id == id && (p.unlocked || p.completed));
             return !self.bank_for.iter().any(|id| open(id));
         }
-        self.commit.is_some() && done(FULL_LOAD_QUEST) && !done(TRADE_QUEST)
+        self.commit.is_some() && !self.planned && done(FULL_LOAD_QUEST) && !done(TRADE_QUEST)
     }
 
     pub(super) fn bank(&self, v: &View) -> Vec<(String, Fx)> {

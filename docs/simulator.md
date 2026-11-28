@@ -75,13 +75,13 @@ the log's clock, each player's under the ladder's human models or `--humans`), w
 a decision. Then the human against the **best player** (most milestones, then most credits
 earned): buildings and commands only one side used, and where the human first parted from it,
 matching the two build orders purchase by purchase, run by run (a purchase in a run's last
-tick counts in the next run): first in **when** (the same building more than 50 ticks or a
-quarter of the player's tick apart: `vs_human` in `configs/sim/milestones.json`) and first in **what** (a different building, or one side
+tick counts in the next run): first in **when** (the same building further apart than
+`vs_human`'s bounds in `configs/sim/milestones.json`) and first in **what** (a different building, or one side
 bought nothing), with each side's next five purchases. `--json`: one line, every row's
 `GameResult` and the divergence. Exit 1 if the log doesn't replay to its fingerprint.
 **`--skilled`** (131; from the record since 135) reads the log's **play record** instead
 of replaying it, so it works on a log from any revision, beside the skilled player
-(`skilled=oracle:profile=4,plan=skilled`: the oracle on the searched plan, [agents.md](agents.md) *Plans*; minutes for a long career) on today's rules, the log's config
+(`skilled=oracle:profile=4,plan=skilled`, [agents.md](agents.md) *Plans*) on today's rules, the log's config
 and seed, for as many ticks: each milestone's run and day, each main quest's completion and
 research's first purchase (147: the record's `event` lines; the skilled career's actions
 are played again under the same recorder, so both sides read alike), each global project's
@@ -89,8 +89,7 @@ first completion and the first, the first rank 5 this run (its axis), projects d
 credits a day by run. **Human floor** (Matt, 147; a warning, never gating): an `At/ahead`
 column (`yes`: met at or before the human by run then day, or the human never did) on the
 milestones, main quests and first project; a run-1 one the skilled player is behind on
-prints `warning: human floor: <goal> skilled run 1 day X, human day Y` (`--json`:
-`human_floor`), and `warning_checks.py --human` runs it over every recorded, unaccelerated
+prints `warning: human floor: ...` (`--json`: `human_floor`), and `warning_checks.py --human` runs it over every recorded, unaccelerated
 log. The skilled side's play: `trace --agents oracle:profile=4,plan=skilled --first-seed <seed>` when
 the log's config is the baseline's (146). Alone: no `--agents` or `--humans`. A log from
 before 135 has no record and says so; one from before 147 has no quest or research rows on
@@ -118,19 +117,22 @@ fresh career so natively. The draft later acts: the author's `agents/arc.rs`
 
 ### Ideology parity
 
-**`axes`** (130) plays the committed ideology players, one per axis at each skill: *skilled*,
-the oracle (`oracle:profile=4,commit=k`) from a new game; *medium*, the author
-(`author:commit=k`) from a new game with Blueprint Archive, Lunar Cartography and Foundation
-Grant completed. Each career stops when this run's rank on its axis first reaches 5 (Friends in High Places)
-or after `--runs` runs; it prints the run and day, the projects done by then, and per run its
-days (`f` forced), best axis score as % of the rank-5 score, Supply Line's and Fund's days, each
-project completed that run with its day (`ba@1012`: never funded and funded late read apart
-without a trace) and the global projects done at its end. It plays through
-`career::drive`, the loop `play` and `trace` share (a `Watch` per caller). `--seeds`, `--first-seed`, `--skills`, `--axes`, `--set`, `--threads`;
-a skilled career is 35-60 s on one thread. A thread with no case left (fewer cases than
-`--threads`, or the queue run dry) plays the remaining cases' rollouts (`hh-sim::pool`, one
-pool a grid; also `experiment`'s grids): the same games, never more than `--threads` threads. Its read:
-experiments/results/130_ideology_parity_sim/.
+**`axes`** (130; on plans, 148) plays one plan-run player per axis at each skill, the
+"agent that tests each ideology": *skilled*, the oracle on its axis's searched plan
+(`oracle:profile=4,commit=k,plan=axis_<axis>_skilled`) from a new game; *medium*, the author
+on its coarse axis plan (`author:commit=k,plan=axis_<axis>_medium`) from a new game with
+Blueprint Archive, Lunar Cartography and Foundation Grant completed (`--fixed`: 130's
+committed players, the strategy table and 131's run-1 rule, for a before/after). Each career
+stops when this run's rank on its axis first reaches 5 (Friends in High Places) or after
+`--runs` runs; it prints the run and day, the projects done by then, and per run its days
+(`f` forced), best axis score as % of the rank-5 score, Supply Line's and Fund's days, each
+project completed that run with its day (`ba@1012`) and the global projects done at its end;
+then a *Parity bars* table: each axis's result against the ideology-parity ruling's bars
+(rulings/sim.md), so a weak or broken axis shows as a number. It plays through
+`career::drive` (a `Watch` per caller). `--seeds`, `--first-seed`, `--skills`, `--axes`,
+`--set`, `--threads`. A thread with no case left plays the remaining cases' rollouts
+(`hh-sim::pool`): the same games, never more than `--threads` threads. Reads:
+experiments/results/130_ideology_parity_sim/, 148_plan_openings_tiers_and_axis_players/.
 
 ### Grid reads
 
@@ -152,9 +154,9 @@ baseline), 3010-3012 (011, sup.), 3013-3015 (011, the oracle's final read), 3016
 loadouts), 4-8 (036, development), 3024-3039 (036, sup.), 3040-3047 (036, hands-off against
 main), 3048-3055 (037, sup.), 3056-3063 (037, verbs: hands-off share), 3064-3071 (038,
 sup.), 3072-3079 (038, done steps), 3080-3087 (039, hands-off retire and fund lines),
-0 (041, tuning), 3088-3093 (041, autopilot; 042, development), 3094-3096 (042), 3097-3104 (044), 3105-3112 (046, paired), 3113-3118 (060, sup.), 3119-3124 (060, loadouts), 3125-3130 (061, hands-off loadout), 3131-3136 (062, hands-off retire line), 3137-3142 (065, step-cost players, fresh read), 3143-3146 (074, the author's run-1 opening), 3147-3149 (130, sup.), 3150-3152 (130, ideology parity final read), 3153-3155 (130, final), 3156-3158 (131, a final read before the diff review's bank fix), 3159-3161 (131, final read), 3162-3163 (147, sup.), 3164-3165 (147, the skilled run-1 final read after the diff review, with seed 0).
+0 (041, tuning), 3088-3093 (041, autopilot; 042, development), 3094-3096 (042), 3097-3104 (044), 3105-3112 (046, paired), 3113-3118 (060, sup.), 3119-3124 (060, loadouts), 3125-3130 (061, hands-off loadout), 3131-3136 (062, hands-off retire line), 3137-3142 (065, step-cost players, fresh read), 3143-3146 (074, the author's run-1 opening), 3147-3149 (130, sup.), 3150-3152 (130, ideology parity final read), 3153-3155 (130, final), 3156-3158 (131, a final read before the diff review's bank fix), 3159-3161 (131, final read), 3162-3163 (147, sup.), 3164-3165 (147, the skilled run-1 final read after the diff review, with seed 0), 3166-3167 (148, the skilled run-1 final read on plans, with seed 0).
 
-Next free: 3166
+Next free: 3168
 
 ## `run` and `replay`
 

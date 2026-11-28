@@ -49,10 +49,10 @@ pub const USAGE: &str = "usage:
   hh-sim summarize GAMES.jsonl [--milestones F]    a read's games: each run, the milestones, the career at the end
   hh-sim agents                                    the ladder's rungs
   hh-sim search [--tier T] [--seeds N] [--first-seed S] [--budget N] [--threads T] [--max-ticks N] [--start a,b] [--write] [--eval NAME] [--agent SPEC]
-                                                   plans by rollout on run 1 (configs/sim/plans/; --eval: one plan's run-1 table, --agent: a player's)
+                                                   plans by rollout (--tier skilled, medium, axis_<axis>_<skill>; configs/sim/plans/; --eval: one plan's run-1 table, --agent: a player's)
   hh-sim axes [--seeds N] [--first-seed S] [--skills skilled,medium] [--axes a,b] [--runs N] [--max-ticks N]
-              [--config F] [--set module.key=value]... [--threads T]
-                                                   the committed ideology players: run and day each first reaches rank 5
+              [--config F] [--set module.key=value]... [--threads T] [--fixed]
+                                                   the ideology players on their axis plans: run and day each first reaches rank 5, the parity bars
   hh-sim speed                                     native engine speed (ticks/s)
   hh-sim playlog LOG.jsonl [--json] [--milestones F] [--human-models F] [--today]   replay and measure a human's play log (--today: best-effort on today's rules)
   hh-sim vs-human LOG.jsonl [--agents a,b] [--humans a,b] [--ticks N] [--json] [--threads T] [--milestones F] [--human-models F] [--include-accelerated] [--skilled: the log's record beside the skilled player alone, no replay]

@@ -9,6 +9,13 @@ several of them and the calls that are not code rules.
 A new ruling, or a change to one, updates its line in its part in place. A part near the docs
 size margin splits again (a new file here, a row below); never trim a ruling to make room.
 
+**Rulings and docs record decisions, not derived numbers (Matt, 2026-11-28; 148).** A
+ruling or a current doc carries a number only when the number is the decision (a target or
+bar Matt chose). Parameter values live only in config and content and the generated tables;
+a consequence of the current parameters (a duration, a count, "about N days") or an
+illustrative figure is stated as the relation instead. Reports and write-ups
+(`experiments/results/`) are dated history and exempt.
+
 | Part | What it holds |
 |---|---|
 | [rulings/game.md](rulings/game.md) | Pillars, speed, tuning and placeholders, Act 1 (no legacy numbers, the main quest line 1.1-1.6, Burnout and rivals off the line, side quests' permanent rewards, staggered unlocks, the prose round-trip and one text per purpose, story modals and the quest text format), No-cargo pads, adversaries, the day's rate, rules port picks |

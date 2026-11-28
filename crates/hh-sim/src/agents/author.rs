@@ -270,7 +270,7 @@ impl Author {
     }
 
     /// Sets the plan's current phase on the directives.
-    fn follow_plan(&mut self, v: &View) {
+    pub(crate) fn follow_plan(&mut self, v: &View) {
         if let Some(plan) = &self.run_plan {
             let stale = plan.apply(v, &mut self.dir);
             self.stale_days = stale.unwrap_or(self.own_stale).max(1);
@@ -496,6 +496,14 @@ impl Author {
         }
     }
 
+    /// Science still short of the next research wanted (a plan's `science`, 148),
+    /// whole units rounded up, while Buy Science is open.
+    fn science_for_research(&self, v: &View) -> Option<u32> {
+        let r = self.next_research(v)?;
+        let short = super::ceil_int(r.cost - amount(v, "science"));
+        (short > 0 && command_unlocked(v, "buy_science")).then_some(short as u32)
+    }
+
     /// Science is spoken for while research worth it is visible and unbought.
     fn science_wanted(&self, v: &View) -> bool {
         RESEARCH
@@ -562,11 +570,10 @@ impl Author {
         for proj in &chosen {
             let side = parallel.iter().any(|x| x.id == proj.id);
             let pushed = self.dir.pushes(proj.id) || side;
-            // A plan's side-by-side projects: every resource moves on its own, so
-            // spending the credits on hand to zero no longer stops the others for a look
-            // (147: the rates flapped on and off every look). The committed players keep
-            // the flap for now (their `axes` reads stand on it).
-            let movable = (side && self.dir.side_by_side.iter().any(|x| x == proj.id)) || can_move(proj);
+            // Side by side, every resource moves on its own, so spending the credits on
+            // hand to zero doesn't stop the others for a look (147 found the rates
+            // flapping on and off every look; fixed for every player, 148).
+            let movable = side || can_move(proj);
             for res in proj.costs.keys() {
                 let max = proj.max_rates.get(res).copied().unwrap_or(Fx::ZERO);
                 let rate = if !movable {
@@ -701,9 +708,12 @@ impl Author {
         };
         // Science for the next Blueprints on sale, ahead of the rest, from the
         // credits past the target's price (as the bridges buy).
-        if let Some(short) = super::science_short(v) {
+        // A plan's `science` (148): for the next wanted research, from every credit.
+        let short = if self.dir.buy_science { self.science_for_research(v) } else { super::science_short(v) };
+        if let Some(short) = short {
             let each = command_cost(v, "buy_science", "credits");
-            let spare = amount(v, "credits") - target.map_or(Fx::ZERO, |t| price(v, t, "credits"));
+            let keep = if self.dir.buy_science { Fx::ZERO } else { target.map_or(Fx::ZERO, |t| price(v, t, "credits")) };
+            let spare = amount(v, "credits") - keep;
             let n = if each > Fx::ZERO { (spare / each).floor_int().min(i64::from(short)) } else { 0 };
             if n > 0 {
                 want[main].insert(0, e("buy_science", n as u32));

@@ -140,9 +140,8 @@ credits, 500 science and 1,000 regolith; Foundation Grant 4,000 credits, 1,000 s
 titanium, for 2 Solar Panels, 2 Regolith Excavators and 1 Smelter at each run's start;
 Microwave Power Initiative 2,000 credits, 300 science and 1,000 titanium; AI Consciousness
 Act 2,000 credits, 1,000 circuits and 1,000 He-3; Universal Research Archive 1,000 credits,
-1,500 science and 300 circuits. At the caps Blueprint Archive takes 67 days (credits),
-Foundation Grant 134 (credits; 100 for science and titanium), Lunar Cartography 100 (regolith),
-Conditional Logic 50 (science). **Where they open.** The Projects panel, where a player sees them, opens
+1,500 science and 300 circuits. Funded at the caps, a project takes the longest of its costs
+over their caps, in days (or its own minimum, where it has a longer one). **Where they open.** The Projects panel, where a player sees them, opens
 at Friends in High Places' start (quest 1.5; the silent `a_voice_projects` event, a `quest_active`
 condition) with Blueprint Archive, Conditional Logic, Lunar Cartography and Foundation
 Grant (each `project_enabled`); a first retirement before it (the silent `first_retirement`

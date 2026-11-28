@@ -17,10 +17,10 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
   merely appearing on the market (players find it by the unread dots; Matt, 2026-11-26);
   secondary effects go unlisted; panels aren't rewards (Matt, 2026-11-28, 136: 1.6 opens the
   Timeline panel and the Experiment Lab with no Reward line; 138: 1.1's line drops the
-  Research panel, "Buy Science and 20 propellant.", though the panel still opens); a quest that grants nothing shows no reward line at all (no
+  Research panel, naming Buy Science and the propellant, though the panel still opens); a quest that grants nothing shows no reward line at all (no
   "None."). No how-to hints (Matt, 2026-11-26): quests carry no `hints` and nothing shows
   a "How:" line, no handholding until playtests say what's needed. A one-off's Effect states
-  only the actual change, tersely ("Boredom starts growing: +0.2/day."), never explaining it
+  only the actual change, tersely ("Boredom starts growing: {rate}."), never explaining it
   or telegraphing what comes later; the narrative carries the meaning (Matt, 2026-11-26). The
   popups (a quest's Reward on its completion's last page, its Goal on its intro's last page;
   a one-off's Effect) and Story cards use it. The right panel is the exception: the main-quest box (amendment

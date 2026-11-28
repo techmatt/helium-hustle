@@ -60,12 +60,12 @@ The rules as implemented: [rules/programs.md](../rules/programs.md).
 - **No partial purchases (Matt, 2026-11-25; 119).** Every command needs its full cost for
   each execution, or that execution doesn't happen (a red dot naming what's short; its step
   still spent); repeat counts are per execution; a buy whose output would overflow its cap
-  doesn't run, judged as the line runs (held + output > cap: Buy Power at 95 of 100 energy
-  is skipped even if upkeep drains it later), for every command with a capped product;
+  doesn't run, judged as the line runs (held + output > cap: Buy Power near the energy cap
+  is skipped even if upkeep would drain it later), for every command with a capped product;
   loading pads still tops up partially (not a purchase); fractions from production rates
   stay.
 - **Programming (2026-11-25, replacing 2026-11-24's).** **Programming** is a research-view
-  item (placeholder 200 science), on sale from quest 1.5 Friends in High Places' start on (Matt, 2026-11-26); not a quest
+  item (placeholder price), on sale from quest 1.5 Friends in High Places' start on (Matt, 2026-11-26); not a quest
   task. Buying it is permanent: a career flag (`programming`) that survives retirement and
   a timeline's end, like `swarm_revealed`; once bought it never shows again. It hides only
   the Programs nav tile and its view (Text | Blocks, the all-instructions panel); the
@@ -75,8 +75,8 @@ The rules as implemented: [rules/programs.md](../rules/programs.md).
 - **Program loadouts (2026-11-20).** Each program has save / load buttons. A saved program
   goes into a library that persists across retirements (career state), so a player keeps
   programs for different stages and loads one into any program tab. Programs still empty on
-  retirement; loading is how they come back. *Defaults (035):* 12 slots, display names up to
-  40 characters, loading leaves processors as assigned; the buttons are open from run 1.
+  retirement; loading is how they come back. *Defaults (035):* a fixed slot count and display-name
+  length (`programs.library_slots`, `loadout_name_max`), loading leaves processors as assigned; the buttons are open from run 1.
 - **Programs persist (2026-11-22).** A player's programs carry over across runs (a saved
   library); building it is its own item when Matt asks.
 - **"Add to Program" (2026-11-22)**, not "Add to Program 1": the active program is implied.
@@ -131,7 +131,7 @@ The rules as implemented: [rules/programs.md](../rules/programs.md).
   `golden_start` scenario with `if` open (049_1). *Defaults (040):* `free processors` is
   granted by active buildings less assigned (what `assign processors ... all` would add);
   `idle pads` is pads with no cargo (a cooling pad counts, and a No-cargo pad, 069).
-- **Program tabs at a glance (Matt, 2026-11-26).** Each of the right column's five tabs
+- **Program tabs at a glance (Matt, 2026-11-26).** Each of the right column's program tabs
   shows its processor count beside its number (`1 ⚙2`); a tab with none shows just its
   number, dimmed. A tab with processors has a status light left of the number, judged on
   the last day played: green, every step ran in full; yellow, some steps were short, failed

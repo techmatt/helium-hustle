@@ -11,7 +11,7 @@ is set on them at each look: [agents.md](agents.md), *Plans*); every program tex
 it writes, saved or not, is built in `author/templates.rs`. The rung that matters most: program authoring is the core skill. Its target is the best-scored
 building whose missing inputs can be made or bought; one short of an input nothing makes and no
 command buys (circuits) works toward that input's maker, or the building that unlocks the maker
-(`requires`). A resolved target still past a cap (a ninth Storage Depot) gives way to the
+(`requires`). A resolved target still past a cap (a Storage Depot priced past one) gives way to the
 building itself if under its caps, else is skipped (a maker step past a cap is skipped). It
 buys others only from credits past the target's price.
 How it writes the main program depends on the gap to its next look ([agents.md](agents.md#when-it-looks)):
@@ -45,7 +45,9 @@ finished `build`) cost a step each loop.
 A program is rewritten only when its text changes (a rewrite restarts its pointer), through
 the library (`Player::put_program`). Extra pads carry a good other
 than He-3 at its cap. Looking often (gap ≤ `hand_gap`), it pauses buildings that eat a
-material its target is short of, and runs them again once it isn't.
+material its target is short of, and runs them again once it isn't (the builder's energy
+check counts them as running, so a pause doesn't change the target). Side-by-side projects
+each move on their own: credits spent to zero don't stop the others' rates for a look.
 
 **Science.** Research resets each run; a `timeline` project's progress doesn't. Research comes
 in a fixed order (`author.rs`), the Blueprints first, saving science for the first visible
@@ -56,5 +58,5 @@ first open other one in a fixed order; each only when every cost can move (on ha
 made); science at the project's most a day when no research waits, else `science_share`
 percent of it; credits a tenth
 of those past twice the target's price plus 200 a day, anything else `project_rate`, all under
-the funding caps (`configs/baseline.json` `projects`: 30 credits, 10 others). It retires
+the funding caps (`configs/baseline.json` `projects`). It retires
 once the run has bought nothing for `stale_days` days.
