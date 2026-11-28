@@ -1,12 +1,17 @@
-// The Buildings panel: the Land bar, then a collapsible section per category of cards.
+// The Buildings panel: the Land bar, then the categories' sections packed into rows by fit
+// (144), each row one collapsible header ("CORE · CAPACITY") over its cards.
+
+import type { RefObject } from 'preact';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 
 import type { BuildingView, View } from '../engine';
 import { capitalize, num } from '../format';
-import { act, actAll, seen, store, type Store } from '../store';
+import { act, actAll, gameEpoch, seen, store, type Store } from '../store';
 import { buildingArt } from './cardArt';
 import { AxisMark, CostLine, FlowLines, ResChip, Section, cardButton, freshClass, name, navShown, ranPercent, shortText, useHint } from './common';
 import { Chip } from './icons';
 import { padsShortOfFuel, shortOfFuelText } from './padState';
+import { grownSizes, packSections } from './sectionPack';
 
 /** The building whose copies are the pads (`v.pads`). */
 const LAUNCH_PAD = 'launch_pad';
@@ -22,6 +27,48 @@ function sectionOrder(cats: string[]): string[] {
   return [...cats.filter((c) => c === 'core'), ...cats.filter((c) => c === 'capacity'), ...rest];
 }
 
+/** This run's memory for the packing (144), display only: each category's buildings shown
+ * so far (sizes only grow), and when each row of the last layout appeared (its fade-in). A
+ * new run, a new game or a load (`gameEpoch`) starts it again; a page reload rebuilds it
+ * from what is shown. */
+const pack = { epoch: -1, run: -1, seen: new Map<string, Set<string>>(), born: new Map<string, number>(), laidOut: false };
+/** A row that appears after the run's first layout fades in for this long (style.css `row-in`). */
+const ROW_IN_MS = 400;
+/** The categories folded, so a fold holds while rows re-pack (a resize, an unlock): a row
+ * is folded while every section in it is; its header folds or unfolds them all. */
+const folded = new Set<string>();
+
+function packMemory(v: View) {
+  if (v.run !== pack.run || gameEpoch !== pack.epoch) {
+    pack.epoch = gameEpoch;
+    pack.run = v.run;
+    pack.seen = new Map();
+    pack.born = new Map();
+    pack.laidOut = false;
+  }
+  return pack;
+}
+
+/** The cards grid's column count at the panel's width now: a hidden, empty `.cards` grid's
+ * resolved tracks (auto-fill), so the packing follows the stylesheet's card width. */
+function useColumns(): [RefObject<HTMLDivElement | null>, number] {
+  const probe = useRef<HTMLDivElement>(null);
+  const [cols, setCols] = useState(0);
+  useLayoutEffect(() => {
+    const el = probe.current;
+    if (!el) return;
+    const measure = () => {
+      const tracks = getComputedStyle(el).gridTemplateColumns.split(' ').filter((t) => t && t !== 'none').length;
+      setCols(Math.max(1, tracks));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [probe, cols];
+}
+
 export function Buildings({ s }: { s: Store }) {
   const v = s.view;
   const land = v.resources.find((r) => r.id === 'land');
@@ -29,6 +76,18 @@ export function Buildings({ s }: { s: Store }) {
   // Categories in content order of their first building, but Capacity right after Core (140).
   const categories = sectionOrder([...new Set(v.buildings.map((b) => b.category))]);
   const tags = navShown(v, 'ideologies');
+  // Sections packed into rows by fit (144): sized by what the run has shown, never fewer.
+  const [probe, cols] = useColumns();
+  const mem = packMemory(v);
+  const sizes = grownSizes(mem.seen, shown);
+  const rows = cols > 0 ? packSections(categories.map((cat) => ({ cat, size: sizes.get(cat) ?? 0 })), cols) : [];
+  // A row not in the last layout (an unlock or a narrower window split it off) fades in.
+  const now = performance.now();
+  const born = new Map(rows.map((r) => [r.key, mem.born.get(r.key) ?? (mem.laidOut ? now : -Infinity)]));
+  if (rows.length > 0) {
+    mem.born = born;
+    mem.laidOut = true;
+  }
   return (
     <div class="panel" data-panel="buildings">
       <h2>Buildings</h2>
@@ -53,17 +112,27 @@ export function Buildings({ s }: { s: Store }) {
           Buy Land
         </button>
       </div>
-      {categories.map((cat) => {
-        const cards = shown.filter((b) => b.category === cat);
-        if (cards.length === 0) return null;
+      {/* The packing's ruler: an empty, hidden cards grid at the rows' width. */}
+      <div class="cards-probe" aria-hidden="true">
+        <div class="cards" ref={probe} />
+      </div>
+      {rows.map((r) => {
+        // A row keeps its place (its header and fold) while its cards come and go.
+        const cards = r.cats.flatMap((cat) => shown.filter((b) => b.category === cat));
+        const fresh = now - (born.get(r.key) ?? -Infinity) < ROW_IN_MS;
+        const open = !r.cats.every((c) => folded.has(c));
+        const fold = (o: boolean) => r.cats.forEach((c) => (o ? folded.delete(c) : folded.add(c)));
         return (
-          <Section key={cat} title={cat.toUpperCase()} dark>
-            <div class="cards">
-              {cards.map((b) => (
-                <Card key={b.id} v={v} b={b} tags={tags} fresh={s.fresh} />
-              ))}
-            </div>
-          </Section>
+          <div key={r.key} class={`building-row${fresh ? ' row-in' : ''}`} data-cats={r.cats.join(' ')}>
+            {/* Keyed by its fold, so a row re-packed under a header takes the fold it should. */}
+            <Section key={open ? 'open' : 'folded'} title={r.cats.map((c) => c.toUpperCase()).join(' · ')} dark open={open} onToggle={fold}>
+              <div class="cards">
+                {cards.map((b) => (
+                  <Card key={b.id} v={v} b={b} tags={tags} fresh={s.fresh} />
+                ))}
+              </div>
+            </Section>
+          </div>
         );
       })}
       {s.cheatsEnabled && <CheatCard v={v} />}

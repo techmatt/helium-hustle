@@ -5,6 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { boredomText, commandTip, dateText, delta, fillRate, held, num, perDay, signed, slotLetter } from '../src/format.ts';
 import { inPanelOrder, panelEntries } from '../src/ui/resourceOrder.ts';
 import { navSlots } from '../src/ui/navSlots.ts';
+import { grownSizes, packSections } from '../src/ui/sectionPack.ts';
 import { padState, padsShortOfFuel, shortOfFuelText } from '../src/ui/padState.ts';
 import { offeredSpeed, speedsOffered } from '../src/speeds.ts';
 import { clearTold, completionPages, eventPages, newTold, paragraphsOf, replayPages, sideQuestPages, tellPages } from '../src/story.ts';
@@ -358,6 +359,27 @@ edits += 4;
   // Live: a side quest completed this tick pops its completion through tellPages.
   const live = tellPages({ run: 1, day: 5, story: [side], event_texts: [], project_done: [], quest: null, completed_quests: ['qbig_launch'], saga: { ended: 0 } }, 'play', newTold(), { pilot: false, hideSeen: true, fill: fillRate });
   assert.deepEqual(live.map((p) => [p.quest, p.kind, p.text, p.reward]), [['qbig_launch', 'payoff', 'Paid.', 'More pay.']]);
+  edits += 6;
+}
+
+// The Buildings view's rows (144): sections packed by fit, sizes that only grow.
+{
+  const rows = (secs, cols) => packSections(secs.map(([cat, size]) => ({ cat, size })), cols).map((r) => r.cats.join('+'));
+  // Early run 1 at 3 columns: Core (Data Center, Solar Panel) with Capacity (Storage Depot),
+  // then Extraction, Processing and Trade (one each); a section with nothing shown is skipped.
+  const early = [['core', 2], ['capacity', 1], ['extraction', 1], ['processing', 1], ['trade', 1], ['science', 0]];
+  assert.deepEqual(rows(early, 3), ['core+capacity', 'extraction+processing+trade']);
+  // A narrower window splits sooner.
+  assert.deepEqual(rows(early, 2), ['core', 'capacity+extraction', 'processing+trade']);
+  // An unlock that overflows a row splits it; the earlier row keeps its key.
+  assert.deepEqual(rows([['core', 2], ['capacity', 2], ['extraction', 1]], 3), ['core', 'capacity+extraction']);
+  assert.equal(packSections([{ cat: 'core', size: 2 }, { cat: 'capacity', size: 2 }], 3)[0].key, 'core');
+  // A section wider than a row stands alone; nothing joins its last line.
+  assert.deepEqual(rows([['processing', 4], ['trade', 1], ['science', 1]], 3), ['processing', 'trade+science']);
+  // Sizes only grow: a building no longer shown still counts for the run.
+  const seen = new Map();
+  grownSizes(seen, [{ id: 'battery', category: 'capacity' }, { id: 'storage_depot', category: 'capacity' }]);
+  assert.equal(grownSizes(seen, [{ id: 'storage_depot', category: 'capacity' }]).get('capacity'), 2);
   edits += 6;
 }
 

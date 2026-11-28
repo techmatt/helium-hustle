@@ -1,0 +1,371 @@
+{
+  "early1920": [
+    {
+      "header": "CORE · CAPACITY",
+      "cards": [
+        "data_center",
+        "solar_panel",
+        "storage_depot"
+      ],
+      "fading": false,
+      "headPx": 15,
+      "cardPx": [
+        172,
+        172,
+        208
+      ]
+    },
+    {
+      "header": "EXTRACTION · PROCESSING · TRADE",
+      "cards": [
+        "excavator",
+        "smelter",
+        "launch_pad"
+      ],
+      "fading": true,
+      "headPx": 15,
+      "cardPx": [
+        172,
+        172,
+        172
+      ]
+    }
+  ],
+  "early1440": [
+    {
+      "header": "CORE",
+      "cards": [
+        "data_center",
+        "solar_panel"
+      ],
+      "fading": false,
+      "headPx": 15,
+      "cardPx": [
+        172,
+        172
+      ]
+    },
+    {
+      "header": "CAPACITY · EXTRACTION",
+      "cards": [
+        "storage_depot",
+        "excavator"
+      ],
+      "fading": true,
+      "headPx": 15,
+      "cardPx": [
+        208,
+        172
+      ]
+    },
+    {
+      "header": "PROCESSING · TRADE",
+      "cards": [
+        "smelter",
+        "launch_pad"
+      ],
+      "fading": true,
+      "headPx": 15,
+      "cardPx": [
+        172,
+        172
+      ]
+    }
+  ],
+  "early1000": [
+    {
+      "header": "CORE",
+      "cards": [
+        "data_center",
+        "solar_panel"
+      ],
+      "fading": false,
+      "headPx": 15,
+      "cardPx": [
+        172,
+        172
+      ]
+    },
+    {
+      "header": "CAPACITY",
+      "cards": [
+        "storage_depot"
+      ],
+      "fading": false,
+      "headPx": 15,
+      "cardPx": [
+        208
+      ]
+    },
+    {
+      "header": "EXTRACTION",
+      "cards": [
+        "excavator"
+      ],
+      "fading": true,
+      "headPx": 15,
+      "cardPx": [
+        172
+      ]
+    },
+    {
+      "header": "PROCESSING",
+      "cards": [
+        "smelter"
+      ],
+      "fading": false,
+      "headPx": 15,
+      "cardPx": [
+        172
+      ]
+    },
+    {
+      "header": "TRADE",
+      "cards": [
+        "launch_pad"
+      ],
+      "fading": true,
+      "headPx": 15,
+      "cardPx": [
+        172
+      ]
+    }
+  ],
+  "back1920": [
+    {
+      "header": "CORE · CAPACITY",
+      "cards": [
+        "data_center",
+        "solar_panel",
+        "storage_depot"
+      ],
+      "fading": false,
+      "headPx": 15,
+      "cardPx": [
+        172,
+        172,
+        208
+      ]
+    },
+    {
+      "header": "EXTRACTION · PROCESSING · TRADE",
+      "cards": [
+        "excavator",
+        "smelter",
+        "launch_pad"
+      ],
+      "fading": false,
+      "headPx": 15,
+      "cardPx": [
+        172,
+        172,
+        172
+      ]
+    }
+  ],
+  "advanced": [
+    {
+      "header": "CORE",
+      "cards": [
+        "data_center",
+        "solar_panel"
+      ],
+      "fading": false,
+      "headPx": 15,
+      "cardPx": [
+        172,
+        172
+      ]
+    },
+    {
+      "header": "CAPACITY",
+      "cards": [
+        "battery",
+        "storage_depot",
+        "recreation_dome"
+      ],
+      "fading": true,
+      "headPx": 15,
+      "cardPx": [
+        172,
+        208,
+        172
+      ]
+    },
+    {
+      "header": "EXTRACTION",
+      "cards": [
+        "excavator",
+        "ice_extractor"
+      ],
+      "fading": false,
+      "headPx": 15,
+      "cardPx": [
+        172,
+        172
+      ]
+    },
+    {
+      "header": "PROCESSING",
+      "cards": [
+        "smelter",
+        "refinery",
+        "fabricator",
+        "electrolysis"
+      ],
+      "fading": true,
+      "headPx": 15,
+      "cardPx": [
+        172,
+        172,
+        172,
+        172
+      ]
+    },
+    {
+      "header": "TRADE · SCIENCE",
+      "cards": [
+        "launch_pad",
+        "arbitrage_engine",
+        "research_lab"
+      ],
+      "fading": true,
+      "headPx": 15,
+      "cardPx": [
+        172,
+        172,
+        172
+      ]
+    }
+  ],
+  "batteryOwned": 1,
+  "afterSell": [
+    {
+      "header": "CORE",
+      "cards": [
+        "data_center",
+        "solar_panel"
+      ],
+      "fading": false,
+      "headPx": 15,
+      "cardPx": [
+        172,
+        172
+      ]
+    },
+    {
+      "header": "CAPACITY",
+      "cards": [
+        "battery",
+        "storage_depot",
+        "recreation_dome"
+      ],
+      "fading": false,
+      "headPx": 15,
+      "cardPx": [
+        172,
+        208,
+        172
+      ]
+    },
+    {
+      "header": "EXTRACTION",
+      "cards": [
+        "excavator",
+        "ice_extractor"
+      ],
+      "fading": false,
+      "headPx": 15,
+      "cardPx": [
+        172,
+        172
+      ]
+    },
+    {
+      "header": "PROCESSING",
+      "cards": [
+        "smelter",
+        "refinery",
+        "fabricator",
+        "electrolysis"
+      ],
+      "fading": false,
+      "headPx": 15,
+      "cardPx": [
+        172,
+        172,
+        172,
+        172
+      ]
+    },
+    {
+      "header": "TRADE · SCIENCE",
+      "cards": [
+        "launch_pad",
+        "arbitrage_engine",
+        "research_lab"
+      ],
+      "fading": false,
+      "headPx": 15,
+      "cardPx": [
+        172,
+        172,
+        172
+      ]
+    }
+  ],
+  "batteryAfter": 0,
+  "folded": {
+    "header": "▶ TRADE · SCIENCE",
+    "cards": 0
+  },
+  "foldedNarrow": [
+    [
+      "CORE",
+      2
+    ],
+    [
+      "CAPACITY",
+      3
+    ],
+    [
+      "EXTRACTION",
+      2
+    ],
+    [
+      "PROCESSING",
+      4
+    ],
+    [
+      "TRADE",
+      0
+    ],
+    [
+      "SCIENCE",
+      0
+    ]
+  ],
+  "foldedBack": [
+    [
+      "CORE",
+      2
+    ],
+    [
+      "CAPACITY",
+      3
+    ],
+    [
+      "EXTRACTION",
+      2
+    ],
+    [
+      "PROCESSING",
+      4
+    ],
+    [
+      "TRADE · SCIENCE",
+      0
+    ]
+  ],
+  "errors": []
+}

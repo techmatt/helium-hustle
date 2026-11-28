@@ -55,22 +55,20 @@ Three columns and a status bar:
   a window under 800 px), and at the foot the active main quest's picture, else the lunar
   horizon.
 - **Middle:** a starry sky, then the active panel. Buildings (`Buildings.tsx`): the Land bar
-  (green and click-to-buy like a card when affordable), a collapsible section per category
-  of cards (the picture beside flows and status, one row of cost, land and Sell). A click on
-  an affordable card (outlined in green, its name row tinted), off its controls, builds one
-  (Shift: up to ten; ignored for 0.5 s after the summary or a story text closes); any other
-  card says why it can't. Research cards work the same way (affordable: name row tinted, no
-  outline). Commands: a card per verb (Buy, Promote, ...), a target dropdown. Pad cards tint
-  their head: green Ready, yellow Paused, red full but short of fuel. Stats: a Boredom
-  section (this run's boredom by source, totalling it; then per day), then every other
-  resource's breakdown. Story (`Story.tsx`): the quest archive, a spine of main-story beats under
+  (green, click-to-buy, when affordable), then the categories' sections packed into rows by
+  fit (`sectionPack.ts`; columns read off a hidden empty cards grid), one fold per row. A
+  click on an affordable card (outlined in green), off its controls, builds one (Shift: up
+  to ten; ignored for 0.5 s after a popup closes); any other card says why it can't.
+  Research cards work the same way (no outline). Commands: a card per verb, a target
+  dropdown. Pad cards tint their head: green Ready, yellow Paused, red full but short of
+  fuel. Stats: a Boredom section (by source, then per day), then every other resource's
+  breakdown. Story (`Story.tsx`): the quest archive, a spine of main-story beats under
   painted act bands, side quests off it (docs/rulings/story-ui.md, *Story cards*);
   Achievements: badges by category. Acts 2 and 3 (`Saga.tsx`, DRAFT; `docs/arc.md`):
   Timeline, Earth Lab, Meta-Controller, Vault, Dyson; the ending covers the screen once.
-- **Right** (`Right.tsx`): the main quest in its own slot at the top, which nothing else
-  takes; program tabs A to E (each the engine's status light, and its ⚙ count when it has
-  processors: "B ⚙1") with
-  processors −/+, Reset, Save / Load (`Library.tsx`, the loadout library); a line per
+- **Right** (`Right.tsx`): the main quest in its own top slot; program tabs A to E (each
+  the engine's status light, and a ⚙ count with processors: "B ⚙1") with processors −/+,
+  Reset, Save / Load (`Library.tsx`, the loadout library); a line per
   instruction (`ProgramLines.tsx`, each row's editors `ProgramLogic.tsx`'s), dragged to
   reorder (an `if` takes its body and `else`), tinted by today's outcome (a failed line says
   why), the next line in an accent frame. Once unlocked, Add: If, Else, Build, Buy Land, Verb;

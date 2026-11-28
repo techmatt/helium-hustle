@@ -102,7 +102,16 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   item's description repeats it ("Bought once for the whole career" dropped).
 - **Buildings sections (Matt, 2026-11-28; 140).** Core, then **Capacity** (Battery, Storage
   Depot, Recreation Dome with its Nationalist tag; the former Storage), then the rest in
-  content order. The order is the UI's; the rows keep their content order.
+  content order. The order is the UI's; the rows keep their content order. *Packed by fit
+  (Matt, 2026-11-28; 144):* one flow; a section joins the row before it when all its cards
+  fit in the columns left there, else starts a row of its own, and sections sharing a row
+  share one header ("Core · Capacity"), whose fold folds them all. The real row width
+  decides (a narrower window splits sooner), no fixed pairs or thresholds; a section wider
+  than a row stands alone (default). A section's size is what the run has unlocked in it,
+  so the layout only grows in a run (selling never re-merges) and a new run starts packed;
+  display memory only, rebuilt after a reload (default). A row split off (by an unlock, or a
+  narrower window) fades in; a fold holds while rows re-pack. Short header bars; cards keep
+  their own height in a row.
 - **Launch Pads short of propellant (Matt, 2026-11-28; 140).** While any pad is full but
   can't launch for lack of propellant, the Launch Pad building card turns yellow and the
   Launch Pads nav tile shows a yellow dot, both with the hover "N pads full, need propellant

@@ -394,6 +394,10 @@ export function navHasNews(id: string): boolean {
 
 // ---- the game ------------------------------------------------------------------
 
+/** Bumped each time the game in play is replaced (a new game, a save loaded): display
+ * memory kept per run (the Buildings rows' packing) starts again. */
+export let gameEpoch = 0;
+
 function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load' : 'play'): void {
   const before = store.view?.run;
   const v = engine.view(game.state);
@@ -678,6 +682,7 @@ export function newGame(seed: string, scenario: Scenario | null, why = 'new game
     playlog.log('career_end', { reason: why });
   }
   game = { state, seed, scenario, actions: [], careerId: '' };
+  gameEpoch++;
   // The `if` history was the old game's.
   ifHistory.length = 0;
   store.view = undefined as unknown as View;

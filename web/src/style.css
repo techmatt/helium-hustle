@@ -1217,6 +1217,39 @@ tr.is-new td:first-child {
 .priority li {
   display: contents;
 }
+/* Buildings (144): sections packed into rows by fit, each row one short header. The probe
+   is an empty cards grid at the rows' width (a fold body's side padding), whose resolved
+   tracks say how many cards a row holds. Cards keep their own height in a row (a long
+   effect list doesn't stretch its neighbors). A row that splits off fades in. */
+.cards-probe {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  padding: 0 2px;
+}
+[data-panel='buildings'] .cards {
+  align-items: start;
+}
+[data-panel='buildings'] .fold {
+  margin-bottom: 4px;
+}
+[data-panel='buildings'] .fold-dark > .fold-head {
+  font-size: 11px;
+  line-height: 1.2;
+  padding: 1px 2px;
+}
+[data-panel='buildings'] .fold-body {
+  padding: 4px 2px;
+}
+.building-row.row-in {
+  animation: row-in 0.25s ease-out;
+}
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
 .cards.wide {
   grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
 }
@@ -1502,7 +1535,8 @@ tr.is-new td:first-child {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .nav-tile.fresh {
+  .nav-tile.fresh,
+  .building-row.row-in {
     animation: none;
   }
   .beat-node.is-active .beat-dot::after {
