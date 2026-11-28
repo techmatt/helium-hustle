@@ -6,23 +6,24 @@
 
 import type { Amounts, ProjectDoneView, SideQuestView, StoryView, View } from './engine';
 
-/** One page of the main-story modal: one panel of a story or payoff (its paragraphs split
- * by a blank line, `paragraphsOf`). */
+/** One page of the story modal: one panel of a story or payoff (its paragraphs split by a
+ * blank line, `paragraphsOf`). A quest boundary is two modals (Matt, 2026-11-28, 139):
+ * the finished quest's completion (`payoff` pages: its conclusion, if any, then its
+ * reward) and the next quest's intro (`story` pages, its goal on the last); the modal
+ * redraws fresh where the quest or the kind changes (App.tsx `StoryModal`). */
 export interface StoryPage {
   /** The quest it belongs to. */
   quest: string;
   title: string;
-  /** `story`: the quest's opening text; `payoff`: its completion text. */
+  /** `story`: the quest's opening text (its intro); `payoff`: its completion. */
   kind: 'story' | 'payoff';
+  /** Empty on a completion with no conclusion text (its title and reward only). */
   text: string;
-  /** The next quest's one-line task (its goal), on a transition's last page (mechanics
-   * text, shown apart from the paragraph). */
+  /** The quest's own one-line task (its goal), on its intro's last page (mechanics text,
+   * shown apart from the paragraph). */
   task?: string;
-  /** The finished quest's reward, on its last payoff page (mechanics text). */
+  /** The quest's own reward, on its completion's last page (mechanics text). */
   reward?: string;
-  /** The rewards of the chain quests finished without a payoff (their completion has no
-   * popup of its own), on the last page of the next quest's story, after its task. */
-  doneRewards?: string[];
   /** A one-off event's effect, on its last page (mechanics text). */
   effect?: string;
   /** Its quest's picture's file stem (above the paragraph), null when it has none. */
@@ -76,28 +77,24 @@ export function paragraphsOf(text: string): string[] {
     .filter((p) => p.length > 0);
 }
 
-/** A finished chain quest's payoff pages, its reward on the last; false when it has no
- * payoff (its reward then closes the next quest's story: `doneRewards`). */
-export function payoffPages(q: StoryView, pages: StoryPage[]): boolean {
-  const at = pages.length;
-  for (const t of q.payoff ?? []) pages.push({ quest: q.id, title: q.title, kind: 'payoff', text: t, picture: q.picture ?? null });
-  if (pages.length > at && q.reward) pages[pages.length - 1].reward = q.reward;
-  return pages.length > at;
-}
-
-/** A completed side quest's popup: its payoff (its story when it has none), its reward. */
-export function sideDonePages(q: StoryView): StoryPage[] {
-  const texts = q.payoff && q.payoff.length > 0 ? q.payoff : openingOf(q).length > 0 ? openingOf(q) : [''];
-  const pages: StoryPage[] = texts.map((text) => ({ quest: q.id, title: q.title, kind: 'payoff', text, picture: q.picture ?? null, close: 'OK' }));
-  if (q.reward) pages[pages.length - 1].reward = q.reward;
+/** A finished quest's completion modal, main or side: its title marked complete, its
+ * payoff panels (one page with no text when it has none), its reward on the last page
+ * (no line when it has none). Nothing of the next quest's: that is its intro. */
+export function completionPages(q: StoryView, close: string): StoryPage[] {
+  const texts = q.payoff && q.payoff.length > 0 ? q.payoff : [''];
+  const pages: StoryPage[] = texts.map((text) => ({ quest: q.id, title: q.title, kind: 'payoff', text, picture: q.picture ?? null }));
+  const last = pages[pages.length - 1];
+  last.close = close;
+  if (q.reward) last.reward = q.reward;
   return pages;
 }
 
-/** Puts the carried rewards (chain quests finished without a payoff) on the last of
- * `pages` from `from` on, emptying `carried`; nothing when no page is there. */
-function closeWith(pages: StoryPage[], from: number, carried: string[]): void {
-  if (carried.length === 0 || pages.length <= from) return;
-  pages[pages.length - 1].doneRewards = carried.splice(0);
+/** A quest's intro modal: its story panels, its goal on the last page, no reward (none of
+ * another quest's, and its own shows on its completion and its Story card). */
+export function introPages(q: { id: string; title: string; goal?: string; story?: string[]; picture?: string | null }): StoryPage[] {
+  const pages: StoryPage[] = openingOf(q).map((text) => ({ quest: q.id, title: q.title, kind: 'story' as const, text, picture: q.picture ?? null }));
+  if (pages.length > 0 && q.goal) pages[pages.length - 1].task = q.goal;
+  return pages;
 }
 
 /** A one-off event's popup: its story (its body when it has none), its effect. */
@@ -127,54 +124,44 @@ export function projectKey(v: Pick<View, 'run' | 'saga'>, p: ProjectDoneView): s
   return `${runTag(v)}:project:${p.id}:${p.completion}`;
 }
 
-/** A finished chain quest's modal again (Story's Replay): its opening, then its payoff
- * (without one, its reward closes its opening, after its goal). */
+/** A finished chain quest's modals again (Story's Replay): its intro (its story, its
+ * goal), then its completion (its payoff, if any, then its reward). */
 export function replayPages(q: StoryView): StoryPage[] {
-  const pages: StoryPage[] = openingOf(q).map((text) => ({ quest: q.id, title: q.title, kind: 'story' as const, text, picture: q.picture ?? null }));
-  if (pages.length > 0 && q.goal) pages[pages.length - 1].task = q.goal;
-  if (!payoffPages(q, pages) && q.reward) closeWith(pages, 0, [q.reward]);
-  return pages;
+  return [...introPages(q), ...completionPages(q, 'OK')];
 }
 
-/** An open side quest's popup: its story, one page a panel, with its goal and reward on
- * the last. */
+/** An open side quest's popup (the right column): its intro, one page a panel (one with
+ * no text when it has no story), its goal on the last; its reward shows on its
+ * completion and its Story card. */
 export function sideQuestPages(q: SideQuestView): StoryPage[] {
-  const texts = openingOf(q).length > 0 ? openingOf(q) : [''];
-  const pages: StoryPage[] = texts.map((text) => ({ quest: q.id, title: q.title, kind: 'story' as const, text, picture: q.picture ?? null, close: 'OK' }));
-  const last = pages[pages.length - 1];
-  if (q.goal) last.task = q.goal;
-  if (q.reward) last.reward = q.reward;
+  const pages = introPages(q);
+  if (pages.length === 0) pages.push({ quest: q.id, title: q.title, kind: 'story', text: '', picture: q.picture ?? null, task: q.goal || undefined });
+  pages[pages.length - 1].close = 'OK';
   return pages;
 }
 
 /** The pages `v` tells, recording what it told in `t`. A main-story transition (the
- * active quest changed from X to Y) gives each chain quest completed since, in chain order
- * (one that was never shown active first gets its opening), its payoff, then Y's opening
- * with its task on the last page. A chain quest without a payoff gives no page of its
- * own: its reward closes the next story told (`doneRewards`, after the task). On load nothing is given; a brand-new game (run 1, day 0,
- * nothing completed) gives only its first quest's opening (`intro`). A completed side quest
- * gives its payoff and reward. Every one-off event fired gives its popup, unless
- * `hideSeen` is on and this career has shown it before; every project completion its own. Under the autopilot (`pilot`)
+ * active quest changed from X to Y) gives, for each chain quest completed since in chain
+ * order, its completion modal (one never shown active gets its intro first), then Y's
+ * intro: two modals a boundary, never a quest's reward in another's (Matt, 2026-11-28,
+ * 139). On load nothing is given; a brand-new game (run 1, day 0, nothing completed) gives
+ * only its first quest's intro (`intro`). A completed side quest gives its completion.
+ * Every one-off event fired gives its popup, unless `hideSeen` is on and this career has
+ * shown it before; every project completion its own. Under the autopilot (`pilot`)
  * nothing is given and no popup counts as seen; the told record still moves on. */
 export function tellPages(v: View, mode: 'load' | 'intro' | 'play', t: Told, opts: { pilot: boolean; hideSeen: boolean; fill: Fill }): StoryPage[] {
   const pages: StoryPage[] = [];
   const quest = v.quest;
-  // Rewards of chain quests finished without a payoff: they close the next quest's story.
-  const carried: string[] = [];
   for (const q of v.story) {
     if (t.stories.has(q.id)) continue;
     t.stories.add(q.id);
     if (mode !== 'play') continue;
     if (!q.chain) {
-      pages.push(...sideDonePages(q));
+      pages.push(...completionPages(q, 'OK'));
       continue;
     }
-    if (q.id !== t.lastQuest) {
-      const from = pages.length;
-      for (const text of openingOf(q)) pages.push({ quest: q.id, title: q.title, kind: 'story', text, picture: q.picture ?? null });
-      closeWith(pages, from, carried);
-    }
-    if (!payoffPages(q, pages) && q.reward) carried.push(q.reward);
+    if (q.id !== t.lastQuest) pages.push(...introPages(q));
+    pages.push(...completionPages(q, 'Continue'));
   }
   for (const e of v.event_texts) {
     const key = `${runTag(v)}:${e.id}`;
@@ -199,16 +186,11 @@ export function tellPages(v: View, mode: 'load' | 'intro' | 'play', t: Told, opt
   const fresh = mode === 'intro' && v.run === 1 && v.day === 0 && v.completed_quests.length === 0;
   if (quest && quest.id !== t.lastQuest && !t.opened.has(quest.id)) {
     t.opened.add(quest.id);
-    if (mode === 'play' || fresh) {
-      const from = pages.length;
-      for (const text of openingOf(quest)) pages.push({ quest: quest.id, title: quest.title, kind: 'story', text, picture: quest.picture });
-      if (pages.length > 0) Object.assign(pages[pages.length - 1], { task: quest.goal });
-      closeWith(pages, from, carried);
-    }
+    if (mode === 'play' || fresh) pages.push(...introPages(quest));
   }
-  // No next story told (none follows, or it was told already): the rewards close whatever
-  // this redraw tells last, else they show only on the quest's Story card.
-  closeWith(pages, 0, carried);
+  // A chain completion nothing follows ends the chain: its button closes it.
+  const end = pages.at(-1);
+  if (end?.kind === 'payoff' && end.close === 'Continue') end.close = 'OK';
   t.lastQuest = quest?.id ?? null;
   return opts.pilot ? [] : pages;
 }

@@ -232,8 +232,8 @@ function holdClock(): Speed {
   return was;
 }
 
-/** Story's finished-beat click: that quest's modal chain again (its opening, then its
- * payoff), the clock stopped as for a transition. Nothing while another modal or the
+/** Story's finished-beat click: that quest's modals again (its intro, then its
+ * completion), the clock stopped as for a transition. Nothing while another modal or the
  * autopilot holds the screen. */
 export function replayStory(q: StoryView): void {
   showPages(replayPages(q));
@@ -258,8 +258,8 @@ export function replayProject(p: ProjectDoneView): void {
   showPages(projectPages(p));
 }
 
-/** An open side quest's click (the right column): its popup, its story with its goal and
- * reward. */
+/** An open side quest's click (the right column): its intro popup, its story with its
+ * goal (its reward shows on its completion). */
 export function showSideQuest(q: SideQuestView): void {
   showPages(sideQuestPages(q));
 }

@@ -415,8 +415,8 @@ export interface StoryView {
   rate?: Fx | null;
   /** A quest's (or a once one-off's) story panels, shown when it began. */
   story?: string[];
-  /** A chain quest's payoff panels, shown when it completed (empty: no popup of its own;
-   * its reward closes the next quest's story). */
+  /** A chain quest's payoff panels, its completion modal's text (empty: that modal shows
+   * its title and reward alone). */
   payoff?: string[];
   /** A main-story quest (false for a side quest; absent on event texts). */
   chain?: boolean;

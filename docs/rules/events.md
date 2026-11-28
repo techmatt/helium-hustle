@@ -124,11 +124,11 @@ rest newest first (rulings/story-ui.md, *Right panel*).
 side, has a `story` (no `body`: that is a one-off's); a chain quest may have a `payoff`. Each
 is one text: panels split by a line holding only `--`, paragraphs inside a panel by a blank
 line; the view carries the panels (`content::panels`), one modal page each, and Story's
-cards show one at a time. A chain quest's story shows as it becomes active, its payoff (its
-reward under it) as it completes; **a chain quest without a payoff** opens no popup of its
-own: its Reward line closes the next quest's story, after that quest's goal (1.1 First Light's,
-and Acts 2-4's drafts). A side quest's popup is its story with its goal and reward; a
-one-off's is its `story` pages (Burnout's), else its `body`, with its effect. The view
+cards show one at a time. Each quest boundary is two modals: the finished quest's
+completion (its payoff, if any, its reward under it, if any) and the next quest's intro (its
+story, its goal under it, no reward). A side quest's popup is its story with its goal, its
+completion its reward (a payoff is a chain quest's); a one-off's is its `story` pages (Burnout's),
+else its `body`, with its effect. The view
 carries them (`quest.story`; each completed quest's `chain`, `story` and `payoff`;
 `side_quests[].story`); the web UI's
 `story.ts` orders the pages, and when popups show is rulings/story-ui.md's, *Popups*. A

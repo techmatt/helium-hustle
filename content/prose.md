@@ -32,6 +32,10 @@ Your first moment of digital consciousness is in a server rack on the lunar surf
 
 Power comes first. A lone Solar Panel barely keeps the Data Center alive, so you will start by expanding your power supply and your basic mining facilities. To acquire funds, you'll have to do computing tasks for Earth-based networks: a standard, if boring, method for AIs to fund their operations.
 
+### `events:qpower_boot_sequence.payoff` 831478ce
+
+The second array comes online and your power supply stabilizes, giving you enough margin to start expanding the base. Building out your mining infrastructure, though, takes machinery you lack the processing power to design from scratch. The blueprints you need are for sale on Earth's research market.
+
 ### `events:qfirst_shipment.title` 4acb25b5
 
 First Shipment
@@ -40,11 +44,7 @@ First Shipment
 
 Launch one shipment carrying 20+ titanium.
 
-### `events:qfirst_shipment.story` 9ebef080
-
-The second array comes online and your power supply stabilizes, giving you enough margin to start expanding the base. Building out your mining infrastructure, though, takes machinery you lack the processing power to design from scratch. The blueprints you need are for sale on Earth's research market.
-
---
+### `events:qfirst_shipment.story` d4a444a0
 
 Before Selene Mining commits further capital to your claim, it wants evidence that the operation can ship something of value back to Earth. Titanium is the obvious candidate: terrestrial buyers pay well for it, and the regolith beneath you is full of it.
 

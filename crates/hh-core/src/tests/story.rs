@@ -485,8 +485,8 @@ fn a_panel_a_purchase_opens_shows_at_once() {
     assert!(!shown(&g, "research"));
 }
 
-/// A story text's panels split at a line holding only `--`, paragraphs inside kept; 1.1 has
-/// no payoff (its reward closes 1.2's story) and 1.2's story reaches the view in panels.
+/// A story text's panels split at a line holding only `--`, paragraphs inside kept; 1.1's
+/// payoff is one panel (its completion modal, 139) and 1.2's story reaches the view in panels.
 #[test]
 fn story_text_splits_into_panels() {
     use crate::content::panels;
@@ -494,16 +494,16 @@ fn story_text_splits_into_panels() {
     assert_eq!(panels("Only one -- panel."), ["Only one -- panel."]);
     assert!(panels("").is_empty());
     let c = crate::content::content();
-    assert!(c.event("qpower_boot_sequence").unwrap().payoff.is_empty());
+    assert_eq!(panels(&c.event("qpower_boot_sequence").unwrap().payoff).len(), 1);
     let r = rules();
     let mut g = r.new_game(1);
     own(&mut g, "solar_panel", 2);
     r.advance(&mut g, 1);
     let v = r.view(&g);
     let q = v.quest.as_ref().unwrap();
-    assert_eq!((q.id, q.story.len()), ("qfirst_shipment", 2));
+    assert_eq!((q.id, q.story.len()), ("qfirst_shipment", 1));
     let done = v.story.iter().find(|s| s.id == "qpower_boot_sequence").unwrap();
-    assert!(done.payoff.is_empty() && done.reward.contains("20 propellant"), "{}", done.reward);
+    assert!(done.payoff.len() == 1 && done.reward.contains("20 propellant"), "{}", done.reward);
 }
 
 /// Mechanics never live in narrative (docs/rulings/story-ui.md, *Quest mechanics text*): every

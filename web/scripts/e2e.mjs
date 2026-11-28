@@ -222,9 +222,6 @@ const ORDER = [
 ];
 /** Where play stops: 1.3 Full Load done. */
 const OPENING_END = 'qtrade';
-/** Chain quests without a payoff (1.1, 135): no page of their own; their reward closes the
- * next quest's story. */
-const NO_PAYOFF = new Set(JSON.parse(readFileSync(resolve(here, '../../content/events.json'), 'utf8')).filter((e) => e.category === 'story' && !e.payoff).map((e) => e.id));
 
 /** Plays the opening from the screen, reading each story modal as it opens. Returns the
  * quests reached and the transitions seen; checks as it goes that every quest change came
@@ -285,7 +282,7 @@ async function playOpening() {
       // The wake that moved the quest may have opened its modal after the check above:
       // read it first (the modal holds the clock, so if it isn't open now it never opened).
       if (await exists('[data-testid="story-modal"]')) continue;
-      check(told.has(s.quest) && (paid.has(quest) || NO_PAYOFF.has(quest)), `${quest} -> ${s.quest} opened a story modal chain: ${quest}'s payoff (unless it has none), then ${s.quest}'s story ending on its task`);
+      check(told.has(s.quest) && paid.has(quest), `${quest} -> ${s.quest} opened ${quest}'s completion modal, then ${s.quest}'s intro ending on its task`);
       quest = s.quest;
       reached.push(quest);
     }
@@ -1066,7 +1063,11 @@ async function storyView() {
   check(open12.reward === '' && !!open12.font && !/Mono|monospace/i.test(open12.font), `expanded 1.2 shows no reward line ("${open12.reward}") in ${open12.font.slice(0, 20)}`);
   await click('[data-testid="story-beat-done"][data-beat="qfirst_shipment"] [data-testid="story-replay"]', 'replay 1.2');
   const pages = await readStory();
-  check(pages.length > 0 && pages.every((p) => p.quest === 'qfirst_shipment'), `a finished beat's Replay replays its modal chain: ${pages.map((p) => `${p.quest}/${p.kind}`).join(' ')}`);
+  // Its intro (story, ending on its goal), then its completion (139).
+  check(
+    pages.length > 1 && pages.every((p) => p.quest === 'qfirst_shipment') && pages[0].kind === 'story' && pages.at(-1).kind === 'payoff',
+    `a finished beat's Replay replays its intro, then its completion: ${pages.map((p) => `${p.quest}/${p.kind}`).join(' ')}`,
+  );
   await autoStory();
   // Achievements: its own tile, badges grouped by category.
   check(await navVisible('achievements'), 'an Achievements nav tile');

@@ -22,10 +22,8 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
   a "How:" line, no handholding until playtests say what's needed. A one-off's Effect states
   only the actual change, tersely ("Boredom starts growing: +0.2/day."), never explaining it
   or telegraphing what comes later; the narrative carries the meaning (Matt, 2026-11-26). The
-  popups (reward on the last payoff page, the next goal on the last page; a one-off's Effect)
-  and Story cards use it. **A chain quest without a payoff** (Matt, 2026-11-27; 135) shows
-  its Reward line at the end of the next quest's story popup, after the goal; its completion
-  opens no popup of its own (1.1 First Light has none). The right panel is the exception: the main-quest box (amendment
+  popups (a quest's Reward on its completion's last page, its Goal on its intro's last page;
+  a one-off's Effect) and Story cards use it. The right panel is the exception: the main-quest box (amendment
   #3203: its title, its goal as one plain line in the UI font, and its progress), the
   side-quest lines and the Events lines carry no mechanics text. A content test
   keeps digits, `{rate}` and UI instructions out of narrative; new quests are written so.
@@ -42,15 +40,21 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
   first, a click reopening its popup; **Side Quests** (Matt,
   2026-11-26), a fold like Events, "Side Quests (done/started)", folded showing the
   closest-to-done one's progress, the open ones only (title and progress bar; a click opens its
-  popup: story, goal, reward), hidden when none is open; Recent Activity. Burnout and the boredom phases supersede each other
+  intro popup: story, goal), hidden when none is open; Recent Activity. Burnout and the boredom phases supersede each other
   in Events: only the latest fired this run shows (the engine view's `superseded`); Recent
   Activity still logs each. In the run Burnout fires in, Boredom Rising is skipped (no popup,
   no Events line; Matt, 2026-11-26, 113): it is the phase-2 notice from later runs. No
   "Completed" section and no side-quest banner: Story is the quest archive.
 - **Popups (Matt, 2026-11-26; 112).** Every one-off event (Propellant discovery, Political
   Currents, Burnout, each boredom phase, each adversary's arrival: Matt, 2026-11-26, P7) and every main and side quest completion opens a
-  popup when it fires (a chain quest without a payoff excepted, above) (the story modal, the clock held until its last button). A side quest's
-  completion popup shows its reward, then it leaves the right panel. **"Hide popups for
+  popup when it fires (the story modal, the clock held until its last button). A side quest's
+  completion popup shows its reward, then it leaves the right panel. **Each quest boundary
+  is two modals** (Matt, 2026-11-28, 139; main and side): the finished quest's *completion*
+  (its title marked complete, its conclusion text (`payoff`) if any, then its Reward, no line
+  when it has none: 1.5, 1.6), then the next quest's *intro* (its story panels, then its
+  Goal only, never another quest's reward; a side quest's popup from the right panel too).
+  A quest with neither payoff nor reward still gets its completion, its title alone
+  (default, 139). Replay in Story is the quest's intro, then its completion. **"Hide popups for
   events you've already seen"**, a checkbox in Options (Matt, 2026-11-26), on by default, remembered per browser
   (`localStorage`): when on, an event whose popup this career has shown before (any earlier
   run; the set is kept in the save) doesn't pop up again but still lands in Events and Recent

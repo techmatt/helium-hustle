@@ -448,8 +448,9 @@ pub struct Event {
     /// paragraphs inside a panel kept.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub story: String,
-    /// A chain quest's payoff, shown when it completes (same format as `story`). Without
-    /// one, its reward closes the next quest's story and its completion has no popup.
+    /// A chain quest's payoff, shown when it completes (same format as `story`): its
+    /// completion modal's text, above its reward. Without one, that modal shows its title
+    /// and reward alone.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub payoff: String,
     /// A quest's picture (display only, never read by a rule): the stem of a file in

@@ -92,10 +92,10 @@ Programs have their own part ([programs.md](programs.md)); boredom and ideology 
   unstamped and is applied by id (`import --unstamped`; 2026-11-28, 136). UI
   prose the engine's view carries (the run summary's line on why the run ended) is content
   too, in `content/messages.json`.
-- **Story modals (2026-11-23).** Each chain quest's transition is a modal that pauses the
-  game: the finished quest's payoff (its reward under it), then the next quest's story, then
-  its goal in the mechanics style (story-ui.md, *Quest mechanics text*; a quest without a
-  payoff: its reward closes the next story instead). **Text format (Matt, 2026-11-27; 135):**
+- **Story modals (2026-11-23).** Each chain quest's transition pauses the game with two
+  modals (Matt, 2026-11-28, 139): the finished quest's completion (its payoff, its reward
+  under it), then the next quest's intro (its story, its goal under it, no reward), in the
+  mechanics style (story-ui.md, *Quest mechanics text* and *Popups*). **Text format (Matt, 2026-11-27; 135):**
   a quest has `title`, `story` and an optional `payoff`, each one text, panels split by a
   line holding only `--` and paragraphs inside a panel kept (no `body`: that is a one-off's);
   one panel a modal, one button, play resumes

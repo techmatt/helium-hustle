@@ -78,7 +78,8 @@ or configs (when to run what: CLAUDE.md, *Working rules*): a test over ~3 s is m
 edit), and `cargo test-slow` runs only those. Both aliases (`.cargo/config.toml`) run
 `crates/xtask`: it builds as `cargo test` does (cargo's flags before a `--`, `--workspace`
 unless a package is named), then runs every test binary at once, each printed whole as it
-ends, then their times. A bare word filters
+ends, then their times (a red binary's panics sit in its block above the times, so don't
+tail the log short). A bare word filters
 tests, as for `cargo test`: `cargo test-all -j 3 -p hh-sim golden -- --test-threads=3`.
 The test profile is `opt-level = 2` with overflow checks; test and sim binaries (never
 hh-core or wasm) use mimalloc (twice Windows' allocator's speed). To time tests one by one, run the test binary itself (`<exe> --list`,

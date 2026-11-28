@@ -6,7 +6,7 @@ import { boredomText, commandTip, dateText, delta, fillRate, held, num, perDay, 
 import { inPanelOrder, panelEntries } from '../src/ui/resourceOrder.ts';
 import { navSlots } from '../src/ui/navSlots.ts';
 import { offeredSpeed, speedsOffered } from '../src/speeds.ts';
-import { clearTold, newTold, paragraphsOf, tellPages } from '../src/story.ts';
+import { clearTold, newTold, paragraphsOf, replayPages, sideQuestPages, tellPages } from '../src/story.ts';
 import { blockEnd, blockLen, canAddElse, canIndent, insertLine, moveLines, otherUnit, removeLine, sameEntry, setIndent, tidy } from '../src/ui/programEdit.ts';
 
 const cases = [
@@ -249,20 +249,38 @@ edits += 4;
   const q = { id: 'q1', title: 'Q1', summary: '', goal: 'Do it.', reward: '', effect: '', body: '', story: ['Begin.'], picture: null };
   const opened = tellPages(view(1, [], q), 'play', newTold(), opts());
   assert.deepEqual(opened.map((p) => [p.text, p.task]), [['Begin.', 'Do it.']], 'a new quest opens with its task last');
-  // A chain quest without a payoff (1.1, 135): no page of its own; its reward closes the
-  // next quest's story, after its task. With a payoff, the reward stays on the payoff.
-  const done0 = (payoff) => ({ id: 'q0', title: 'Q0', summary: '', goal: 'Did.', reward: '20 propellant.', effect: '', body: '', chain: true, story: ['Was.'], payoff, picture: null });
-  const q2 = { ...q, story: ['One.', 'Two.\n\nTwo, second paragraph.'] };
-  const shift = (payoff) => {
+  // A quest boundary is two modals (139): the finished quest's completion (its payoff if
+  // any, then its own reward, if any) and the next quest's intro (its story, its goal
+  // last, never a reward).
+  const done0 = (payoff, reward = '20 propellant.') => ({ id: 'q0', title: 'Q0', summary: '', goal: 'Did.', reward, effect: '', body: '', chain: true, story: ['Was.'], payoff, picture: null });
+  const q2 = { ...q, reward: 'Its own.', story: ['One.', 'Two.\n\nTwo, second paragraph.'] };
+  const shift = (payoff, reward) => {
     const tt = newTold();
     tt.lastQuest = 'q0';
-    return tellPages({ ...view(1, [], q2), story: [done0(payoff)] }, 'play', tt, opts());
+    return tellPages({ ...view(1, [], q2), story: [done0(payoff, reward)] }, 'play', tt, opts());
   };
+  const rows = (ps) => ps.map((p) => [p.quest, p.kind, p.text, p.task, p.reward]);
+  const intro = [
+    ['q1', 'story', 'One.', undefined, undefined],
+    ['q1', 'story', 'Two.\n\nTwo, second paragraph.', 'Do it.', undefined],
+  ];
   const bare = shift([]);
-  assert.deepEqual(bare.map((p) => [p.kind, p.text, p.task, p.doneRewards]), [['story', 'One.', undefined, undefined], ['story', 'Two.\n\nTwo, second paragraph.', 'Do it.', ['20 propellant.']]], 'no payoff: the reward closes the next story');
-  assert.deepEqual(paragraphsOf(bare[1].text), ['Two.', 'Two, second paragraph.'], 'a panel keeps its paragraphs');
-  const paid = shift(['Paid.']);
-  assert.deepEqual(paid.map((p) => [p.text, p.reward, p.doneRewards]), [['Paid.', '20 propellant.', undefined], ['One.', undefined, undefined], ['Two.\n\nTwo, second paragraph.', undefined, undefined]], 'a payoff carries its own reward');
+  assert.deepEqual(rows(bare), [['q0', 'payoff', '', undefined, '20 propellant.'], ...intro], 'no payoff: a completion of its title and reward, then the intro');
+  assert.deepEqual(paragraphsOf(bare[2].text), ['Two.', 'Two, second paragraph.'], 'a panel keeps its paragraphs');
+  assert.deepEqual(rows(shift(['Paid.'])), [['q0', 'payoff', 'Paid.', undefined, '20 propellant.'], ...intro], 'a payoff carries its own reward');
+  assert.deepEqual(rows(shift(['Paid.'], '')), [['q0', 'payoff', 'Paid.', undefined, undefined], ...intro], 'no reward: no Reward line (1.6)');
+  assert.equal(shift([])[0].close, 'Continue', 'a completion ends on its own button');
+  const alone = newTold();
+  alone.lastQuest = 'q0';
+  assert.equal(tellPages({ ...view(1, []), story: [done0([])] }, 'play', alone, opts()).at(-1).close, 'OK', 'a completion nothing follows closes on OK');
+  // A chain quest never shown active (finished at once) gets its intro, then its completion.
+  const skipped = tellPages({ ...view(1, [], q2), story: [done0(['Paid.'])] }, 'play', newTold(), opts());
+  assert.deepEqual(skipped.map((p) => [p.quest, p.kind, p.task, p.reward]).slice(0, 2), [['q0', 'story', 'Did.', undefined], ['q0', 'payoff', undefined, '20 propellant.']], 'skipped: its intro, then its completion');
+  // Replay (Story): the intro, then the completion; a side quest's popup: its goal only.
+  assert.deepEqual(rows(replayPages(done0([]))), [['q0', 'story', 'Was.', 'Did.', undefined], ['q0', 'payoff', '', undefined, '20 propellant.']], 'replay: intro, then completion');
+  assert.deepEqual(rows(sideQuestPages({ ...q2, story: [] })), [['q1', 'story', '', 'Do it.', undefined]], 'a side quest popup: its goal, no reward');
+  const side = tellPages({ ...view(1, []), story: [{ ...done0([]), id: 's1', chain: false }] }, 'play', newTold(), opts());
+  assert.deepEqual(rows(side), [['s1', 'payoff', '', undefined, '20 propellant.']], 'a side completion: no story stand-in');
   // A project completion: its own popup each completion, never at a load or under the pilot.
   const pd = (completion) => ({ id: 'p1', name: 'P1', day: 4, completion, costs: { credits: '100' }, reward_text: ['More.'] });
   const pt = newTold();
@@ -278,7 +296,7 @@ edits += 4;
   assert.equal(tellPages(view(1, [ev('late')], null, [], 1), 'play', pt, opts()).length, 0, 'told once there too');
   clearTold(t);
   assert.equal(t.seenPopups.size + t.stories.size, 0);
-  edits += 22;
+  edits += 29;
 }
 
 console.log(`unit ok (${cases.length + 4 + edits + pictures.length + act1.length} checks)`);

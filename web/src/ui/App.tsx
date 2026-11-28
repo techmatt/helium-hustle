@@ -219,12 +219,15 @@ function StatusBar({ s }: { s: Store }) {
   );
 }
 
-/** A main-story transition: one paragraph a page, under the quest's picture when it has
- * one, the next quest's task on the last;
- * the clock is stopped until its last button. */
+/** The story modal: one panel a page, under the quest's picture when it has one. Queued
+ * pages make a chain of modals (a quest's completion, then the next one's intro: story.ts
+ * `StoryPage`); each redraws fresh and ends on its own button (`close`); the clock is
+ * stopped until the last. */
 function StoryModal({ s }: { s: Store }) {
   const p = s.storyPages[0];
   const last = s.storyPages.length === 1;
+  const next = s.storyPages[1];
+  const ends = !next || next.quest !== p.quest || next.kind !== p.kind;
   // Each page takes the keyboard (Enter reads on): `autoFocus` only works on a page
   // load, so the first modal of a visit had it and later ones didn't.
   const button = useRef<HTMLButtonElement>(null);
@@ -243,6 +246,7 @@ function StoryModal({ s }: { s: Store }) {
   return (
     <div class="modal-back">
       <div
+        key={`${p.quest}:${p.kind}`}
         class="modal story-modal"
         role="dialog"
         aria-label={p.title}
@@ -265,18 +269,9 @@ function StoryModal({ s }: { s: Store }) {
           ))
         )}
         {(p.reward || p.effect) && <Mechanics reward={p.reward} effect={p.effect} />}
-        {(p.task || p.doneRewards) && (
+        {p.task && (
           <div class="story-task">
-            {/* The next goal, then the rewards of the quests finished without a payoff
-                (their completion has no popup of its own), in the same tinted block. */}
-            <Mechanics goal={p.task} reward={p.task ? undefined : p.doneRewards?.join(' ')}>
-              {p.task &&
-                p.doneRewards?.map((r, i) => (
-                  <span key={i} class="mech-line mech-reward" data-testid="story-done-reward">
-                    <span class="mech-key">Reward:</span> {r}
-                  </span>
-                ))}
-            </Mechanics>
+            <Mechanics goal={p.task} />
           </div>
         )}
         <button
@@ -293,7 +288,7 @@ function StoryModal({ s }: { s: Store }) {
             if (e.key === 'Enter' && (e.repeat || justMoved())) e.preventDefault();
           }}
         >
-          {last ? (p.close ?? 'Begin') : 'Continue'}
+          {ends ? (p.close ?? (last ? 'Begin' : 'Continue')) : 'Continue'}
         </button>
       </div>
     </div>
