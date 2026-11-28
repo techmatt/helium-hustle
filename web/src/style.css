@@ -1035,6 +1035,17 @@ tr.is-new td:first-child {
   align-items: center;
   gap: 6px;
 }
+/* A card line or price a lasting modifier changed (145): a small ▲, the math on hover. */
+.flow.modified {
+  cursor: help;
+}
+.mod-mark {
+  font-size: 9px;
+  opacity: 0.75;
+}
+.cost-item.modified {
+  cursor: help;
+}
 .ideology-badge {
   display: inline-flex;
 }

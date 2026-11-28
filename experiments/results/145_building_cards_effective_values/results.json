@@ -1,0 +1,169 @@
+{
+  "before": {
+    "excavator": {
+      "lines": [
+        {
+          "line": "produces:regolith",
+          "text": "+2 Regolith/day",
+          "marked": false,
+          "title": null
+        },
+        {
+          "line": "upkeep:energy",
+          "text": "−1 Energy/day",
+          "marked": false,
+          "title": null
+        }
+      ],
+      "cost": [
+        {
+          "res": "credits",
+          "text": "35",
+          "title": "Credits"
+        },
+        {
+          "res": "land",
+          "text": "1",
+          "title": "Land"
+        }
+      ]
+    },
+    "smelter": {
+      "lines": [
+        {
+          "line": "produces:titanium",
+          "text": "+0.5 Titanium/day",
+          "marked": false,
+          "title": null
+        },
+        {
+          "line": "upkeep:energy",
+          "text": "−3 Energy/day",
+          "marked": false,
+          "title": null
+        },
+        {
+          "line": "upkeep:regolith",
+          "text": "−2 Regolith/day",
+          "marked": false,
+          "title": null
+        }
+      ],
+      "cost": [
+        {
+          "res": "credits",
+          "text": "40",
+          "title": "Credits"
+        },
+        {
+          "res": "land",
+          "text": "2",
+          "title": "Land"
+        },
+        {
+          "res": "regolith",
+          "text": "20",
+          "title": "Regolith"
+        }
+      ]
+    }
+  },
+  "after": {
+    "excavator": {
+      "lines": [
+        {
+          "line": "produces:regolith",
+          "text": "+3 Regolith/day\n▲",
+          "marked": true,
+          "title": "+2 base\n× 1.5 (Regolith Processing)\n= +3"
+        },
+        {
+          "line": "upkeep:energy",
+          "text": "−1 Energy/day",
+          "marked": false,
+          "title": null
+        }
+      ],
+      "cost": [
+        {
+          "res": "credits",
+          "text": "35",
+          "title": "Credits"
+        },
+        {
+          "res": "land",
+          "text": "1",
+          "title": "Land"
+        }
+      ]
+    },
+    "smelter": {
+      "lines": [
+        {
+          "line": "produces:titanium",
+          "text": "+0.5 Titanium/day",
+          "marked": false,
+          "title": null
+        },
+        {
+          "line": "upkeep:energy",
+          "text": "−3 Energy/day",
+          "marked": false,
+          "title": null
+        },
+        {
+          "line": "upkeep:regolith",
+          "text": "−2 Regolith/day",
+          "marked": false,
+          "title": null
+        }
+      ],
+      "cost": [
+        {
+          "res": "credits",
+          "text": "40",
+          "title": "Credits"
+        },
+        {
+          "res": "land",
+          "text": "2",
+          "title": "Land"
+        },
+        {
+          "res": "regolith",
+          "text": "20",
+          "title": "Regolith"
+        }
+      ]
+    }
+  },
+  "bought": {
+    "lines": [
+      {
+        "line": "produces:regolith",
+        "text": "+3 Regolith/day\n▲",
+        "marked": true,
+        "title": "+2 base\n× 1.5 (Regolith Processing)\n= +3"
+      },
+      {
+        "line": "upkeep:energy",
+        "text": "−1 Energy/day",
+        "marked": false,
+        "title": null
+      }
+    ],
+    "cost": [
+      {
+        "res": "credits",
+        "text": "79",
+        "title": "Credits\n35 base\n× 2.25 (×1.5 per copy, 2 bought)\n= 79 (rounded to whole units)"
+      },
+      {
+        "res": "land",
+        "text": "1",
+        "title": "Land"
+      }
+    ]
+  },
+  "errors": []
+}

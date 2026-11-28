@@ -74,6 +74,36 @@ pub struct ResourceView {
     pub grantable: bool,
 }
 
+/// One factor in a card line's math: `× value` (`÷` when `divide`), named by its source
+/// ("Regolith Processing", "Nationalist rank 2", "1.5 per copy, 3 bought").
+#[derive(Debug, Clone, Serialize)]
+pub struct Factor {
+    pub label: String,
+    pub value: Fx,
+    pub divide: bool,
+}
+
+/// A card value and its math: `base`, each lasting factor in turn, = `value` (the
+/// engine's own number, so it can't drift from the rules). No factors: unmodified.
+#[derive(Debug, Clone, Serialize)]
+pub struct LineMath {
+    pub base: Fx,
+    pub factors: Vec<Factor>,
+    pub value: Fx,
+}
+
+/// One effect line of a building card, per working copy, with every lasting modifier
+/// (research, achievements, projects, quests, Earth techs, its axis's rank) in and the
+/// day's transient states (overclocks, shortages, caps) out.
+#[derive(Debug, Clone, Serialize)]
+pub struct EffectLine {
+    /// `produces`, `upkeep`, `stores` (a cap), `grants` or `relief` (boredom off a day).
+    pub kind: Text,
+    pub resource: Text,
+    #[serde(flatten)]
+    pub math: LineMath,
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct BuildingView {
     pub id: Text,
@@ -92,6 +122,8 @@ pub struct BuildingView {
     pub max_count: Option<u32>,
     /// Price of the next one (`Fx::MAX` past the number range).
     pub cost: BTreeMap<String, Fx>,
+    /// Each price's math: its base, the per-copy scaling, its axis's discount.
+    pub cost_math: Shown<BTreeMap<String, LineMath>>,
     pub land: u32,
     /// What the next one needs that there isn't enough of now: cost
     /// resources, and `land`.
@@ -103,6 +135,9 @@ pub struct BuildingView {
     pub stores: BTreeMap<Text, Fx>,
     /// Resources one active copy grants (processors).
     pub grants: BTreeMap<Text, Fx>,
+    /// The card's effect lines at what one copy gives this run, with their math:
+    /// produces, upkeep, stores, grants, then boredom relief, each in resource order.
+    pub lines: Shown<Vec<EffectLine>>,
     /// What unlocks it (content).
     pub requires: &'static Requirement,
     /// Buyable now (unlocked, land, price, limit).
@@ -701,7 +736,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
     let next = r.peek(g);
     let same_run = next.career.run_number == g.career.run_number;
     let resources = stock::resources(r, g, &next, same_run);
-    let buildings = stock::buildings(r, g);
+    let buildings = stock::buildings(r, g, skip);
     let commands = commands::commands(r, g);
     let markets = trade::markets(r, g);
     let quest = quests::quest(r, g);

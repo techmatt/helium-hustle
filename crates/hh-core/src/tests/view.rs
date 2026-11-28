@@ -238,11 +238,64 @@ fn the_sim_players_view_is_the_full_view_without_what_they_never_read() {
     v.activity = Shown::Skipped("activity");
     v.breakdown = Shown::Skipped("breakdown");
     v.names = Shown::Skipped("names");
+    for b in &mut v.buildings {
+        b.cost_math = Shown::Skipped("cost_math");
+        b.lines = Shown::Skipped("lines");
+    }
     assert_eq!(format!("{a:?}"), format!("{v:?}"));
     let read = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| a.next_run.starting_credits));
     assert!(read.is_err(), "reading a left-out field panics");
     let e = serde_json::to_string(&a).unwrap_err().to_string();
     // The first left out in field order.
-    assert!(e.contains("view.verbs: left out"), "{e}");
+    assert!(e.contains("view.cost_math: left out"), "{e}");
     assert!(serde_json::to_string(&r.view(g)).is_ok());
+}
+
+#[test]
+fn building_lines_show_lasting_modifiers_with_their_math() {
+    let r = rules();
+    let mut g = r.new_game(1);
+    let line = |g: &GameState, b: &str, kind: &str, res: &str| {
+        let v = r.view(g);
+        let card = v.building(b).unwrap();
+        card.lines.iter().find(|l| l.kind == kind && l.resource == res).map(|l| l.math.clone()).unwrap()
+    };
+    // Unmodified: the content rate, no factors.
+    let dig = line(&g, "excavator", "produces", "regolith");
+    assert_eq!((dig.base, dig.value), (f("2"), f("2")));
+    assert!(dig.factors.is_empty());
+    // Regolith Processing: Excavators dig 50% more, and touches nothing it doesn't name.
+    g.run.research.insert("regolith_processing".into());
+    let dig = line(&g, "excavator", "produces", "regolith");
+    assert_eq!((dig.base, dig.value), (f("2"), f("3")));
+    assert_eq!(dig.factors.len(), 1);
+    assert_eq!((dig.factors[0].label.as_str(), dig.factors[0].value), ("Regolith Processing", f("1.5")));
+    let smelt = line(&g, "smelter", "upkeep", "regolith");
+    assert_eq!((smelt.value, smelt.factors.len()), (f("2"), 0));
+    let ice = line(&g, "ice_extractor", "produces", "ice");
+    assert_eq!((ice.value, ice.factors.len()), (f("1"), 0));
+    let upkeep = line(&g, "excavator", "upkeep", "energy");
+    assert_eq!((upkeep.value, upkeep.factors.len()), (f("1"), 0));
+    // The card's number is the one the sim makes: one Excavator digs 3 that day.
+    own(&mut g, "excavator", 1);
+    own(&mut g, "solar_panel", 3);
+    r.advance(&mut g, 1);
+    assert_eq!(g.run.today.flows["regolith"]["building:excavator"].produced, f("3"));
+}
+
+#[test]
+fn a_price_shows_its_per_copy_scaling() {
+    let r = rules();
+    let mut g = r.new_game(1);
+    let v = r.view(&g);
+    assert!(v.building("excavator").unwrap().cost_math["credits"].factors.is_empty());
+    own(&mut g, "excavator", 2);
+    let v = r.view(&g);
+    let card = v.building("excavator").unwrap();
+    let m = &card.cost_math["credits"];
+    assert_eq!(m.base, f("35"));
+    assert_eq!(m.value, card.cost["credits"]);
+    assert_eq!(m.factors.len(), 1);
+    assert_eq!(m.factors[0].value, f("2.25"));
+    assert_eq!(m.factors[0].label, "×1.5 per copy, 2 bought");
 }

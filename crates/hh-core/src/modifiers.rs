@@ -61,37 +61,105 @@ fn sources(key: &str) -> Option<&'static Sources> {
         .get(key)
 }
 
-pub fn modifier(r: &Rules, g: &GameState, key: &str) -> Fx {
-    // An unknown key would silently read 1: catch a typo at a call site in tests.
-    debug_assert!(crate::content::MODIFIER_KEYS.contains(&key), "unknown modifier key {key:?}");
-    let mut m = Fx::ONE;
+/// One live source of a modifier key, for a display's breakdown ([`modifier_sources`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Source {
+    Achievement(&'static str),
+    /// A completed quest's `modifier` unlock (a side quest's permanent reward).
+    Quest(&'static str),
+    /// A completed project, with its completion count (its value is the stacked one).
+    Project(&'static str, u32),
+    Research(&'static str),
+    /// A held Earth tech.
+    EarthTech(&'static str),
+    /// Buy Power's career scaling from peak production.
+    Career,
+}
+
+impl Source {
+    /// The source's display name ("Regolith Processing", "Deep Core Survey ×2").
+    pub fn label(self) -> String {
+        let c = content();
+        match self {
+            Source::Achievement(id) => c.achievements.iter().find(|a| a.id == id).map_or(id, |a| &a.name).to_string(),
+            Source::Quest(id) => c.event(id).map_or(id, |e| &e.title).to_string(),
+            Source::Project(id, n) => {
+                let name = c.project(id).map_or(id, |p| &p.name);
+                if n > 1 { format!("{name} ×{n}") } else { name.to_string() }
+            }
+            Source::Research(id) => c.research_item(id).map_or(id, |x| &x.name).to_string(),
+            Source::EarthTech(id) => c.earth_tech.iter().find(|t| t.id == id).map_or(id, |t| &t.name).to_string(),
+            Source::Career => "Career peak power".to_string(),
+        }
+    }
+}
+
+/// Calls `f` with each live source of `key` and its factor, in the order
+/// [`modifier`] takes the product in (Buy Power's career scaling always, even at 1).
+fn each_source(r: &Rules, g: &GameState, key: &str, mut f: impl FnMut(Source, Fx)) {
     if let Some(s) = sources(key) {
         for &(id, value) in &s.achievements {
             if g.career.achievements.contains(id) {
-                m = m * value;
+                f(Source::Achievement(id), value);
             }
         }
-        // A completed quest's `modifier` unlock (a side quest's permanent reward).
         for &(id, value) in &s.quests {
             if g.career.completed_quests.contains(id) {
-                m = m * value;
+                f(Source::Quest(id), value);
             }
         }
         for &(p, value) in &s.projects {
             let n = crate::modules::projects::completions(g, p);
             if n > 0 {
-                m = m * crate::modules::projects::stacked(value, n);
+                f(Source::Project(&p.id, n), crate::modules::projects::stacked(value, n));
             }
         }
         for &(id, value) in &s.research {
             if g.run.research.contains(id) {
-                m = m * value;
+                f(Source::Research(id), value);
             }
         }
     }
-    m = m * crate::modules::timeline::modifier(g, key);
-    if key == "buy_power_mult" {
-        m = m * crate::modules::career::buy_power_mult(r, g);
+    for t in content().earth_tech.iter().filter(|t| g.saga.techs.contains_key(&t.id)) {
+        for e in &t.effects {
+            if let crate::content::TechEffect::Modifier { key: k, value } = e {
+                if k == key {
+                    f(Source::EarthTech(&t.id), *value);
+                }
+            }
+        }
     }
-    m
+    if key == "buy_power_mult" {
+        f(Source::Career, crate::modules::career::buy_power_mult(r, g));
+    }
+}
+
+/// `key`'s live sources other than ×1, each with its factor, in product order: the
+/// breakdown a card shows under [`modifier`]'s value.
+pub fn modifier_sources(r: &Rules, g: &GameState, key: &str) -> Vec<(Source, Fx)> {
+    let mut v = Vec::new();
+    each_source(r, g, key, |s, x| {
+        if x != Fx::ONE {
+            v.push((s, x));
+        }
+    });
+    v
+}
+
+pub fn modifier(r: &Rules, g: &GameState, key: &str) -> Fx {
+    // An unknown key would silently read 1: catch a typo at a call site in tests.
+    debug_assert!(crate::content::MODIFIER_KEYS.contains(&key), "unknown modifier key {key:?}");
+    // The Earth techs' product is taken apart and joins the rest after it (then the
+    // career's), the grouping this has always rounded with.
+    let mut m = Fx::ONE;
+    let mut techs = Fx::ONE;
+    each_source(r, g, key, |s, x| match s {
+        Source::EarthTech(_) => techs = techs * x,
+        Source::Career => {
+            m = m * techs * x;
+            techs = Fx::ONE;
+        }
+        _ => m = m * x,
+    });
+    m * techs
 }

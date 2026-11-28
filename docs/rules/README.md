@@ -129,11 +129,12 @@ hang on float rounding.
 
 A modifier key's value is the product of every live source naming it, 1 with none
 (`modifiers.rs`). It is derived on demand from the career and the run, never stored.
+`modifier_sources` lists the live sources by name, for a building card's breakdown.
 
 | Key | Source | Applies to |
 |---|---|---|
 | `extractor_output_mult` | Deep Core Survey (Strategic project; unreachable, [projects.md](projects.md#port-notes)) | Regolith Excavator and Ice Extractor output |
-| `excavator_output_mult` | Strip Mining (achievement) | Regolith Excavator output |
+| `excavator_output_mult` | Regolith Processing (research), Strip Mining (achievement) | Regolith Excavator output |
 | `solar_output_mult` | Grid Recalibration (Strategic) | Solar Panel output |
 | `building_upkeep_mult` | none now (Predictive Maintenance, its source, was cut in 129) | every building's upkeep |
 | `promote_effectiveness_mult` | Market Cornering (Strategic) | Promote's demand effect |

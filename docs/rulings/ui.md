@@ -29,6 +29,14 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   it. A building gets a line only for a mechanic worth pointing out that its stat lines don't
   show; rising cost is never one. *Default (093):* only the Arbitrage Engine and the Microwave
   Receiver have one. An empty `description` shows no line.
+- **Building card values (Matt, 2026-11-28; 145).** Effect lines show what one copy gives
+  this run, every lasting modifier in (research, achievements, projects, quests, Earth techs,
+  its axis's rank): +3 Regolith/day for an Excavator after Regolith Processing. A modified
+  line carries a small ▲, and its hover gives the base, one line per modifier naming its
+  source, then the result. Transient states stay out of the number: stalls and shortages
+  keep their chips, and an overclock (a few days) is left out (*default*, 145). A price's
+  hover breaks it down too: base, × per copy bought, ÷ its axis. The engine's view computes
+  it all (`BuildingView::lines`, `cost_math`).
 - **Nothing upcoming is telegraphed (2026-11-25).** UI for something not yet present stays
   hidden until it appears. The speculator column (Launch Pads' Markets) and the Adversaries
   panel's Speculators section wait for speculators' first arrival in the run (093 default:

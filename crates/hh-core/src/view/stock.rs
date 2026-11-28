@@ -1,10 +1,13 @@
 //! The Resources and Buildings panels: each resource's amount, cap and rates, and each building's price, state and action.
 
+use std::collections::BTreeMap;
+
 use super::breakdown::short_view;
-use super::{BuildingView, ResourceView};
+use super::{BuildingView, EffectLine, Factor, LineMath, ResourceView, Shown, Text};
 use crate::action::Action;
-use crate::content::{content, BuildingEffect};
+use crate::content::{content, Building, BuildingEffect};
 use crate::fx::Fx;
+use crate::modifiers::modifier;
 use crate::modules::*;
 use crate::rules::Rules;
 use crate::state::GameState;
@@ -32,8 +35,110 @@ pub(super) fn resources(r: &Rules, g: &GameState, next: &GameState, same_run: bo
         .collect()
 }
 
+/// `x` with its trailing zeros trimmed ("1.5", "2").
+fn short(x: Fx) -> String {
+    let s = x.to_string();
+    s.trim_end_matches('0').trim_end_matches('.').to_string()
+}
+
+fn capitalize(s: &str) -> String {
+    let mut c = s.chars();
+    c.next().map_or(String::new(), |f| f.to_uppercase().chain(c).collect())
+}
+
+/// The factors each live source of the modifier `keys` gives (×1 left out).
+fn key_factors(r: &Rules, g: &GameState, keys: &[&str]) -> Vec<Factor> {
+    keys.iter()
+        .flat_map(|k| crate::modifiers::modifier_sources(r, g, k))
+        .map(|(s, value)| Factor { label: s.label(), value, divide: false })
+        .collect()
+}
+
+/// A tagged building's axis modifier as a factor ("Nationalist rank 2"), none at ×1.
+fn axis_factor(r: &Rules, g: &GameState, b: &Building, divide: bool) -> Option<Factor> {
+    let axis = b.ideology.as_deref()?;
+    let m = ideology::modifier(r, g, axis);
+    (m != Fx::ONE).then(|| Factor {
+        label: format!("{} rank {}", capitalize(axis), ideology::rank(r, g, axis)),
+        value: m,
+        divide,
+    })
+}
+
+/// A card's effect lines, each one copy's value this run as the sim computes it
+/// (`economy::resolve_stage`, `economy::cap`, `boredom::cap`, `boredom::building_relief`),
+/// overclocks left out: a day's state, not a lasting modifier.
+fn lines(r: &Rules, g: &GameState, b: &'static Building) -> Vec<EffectLine> {
+    let mut out = Vec::new();
+    let mut line = |kind: Text, resource: Text, base: Fx, factors: Vec<Factor>, value: Fx| {
+        out.push(EffectLine { kind, resource, math: LineMath { base, factors, value } });
+    };
+    let keys: Vec<&str> = b.output_modifiers.iter().map(String::as_str).collect();
+    let output = keys.iter().fold(Fx::ONE, |f, k| f * modifier(r, g, k));
+    for (res, &base) in &b.produces {
+        line("produces", res, base, key_factors(r, g, &keys), base * output);
+    }
+    let upkeep = modifier(r, g, "building_upkeep_mult");
+    for (res, &base) in &b.upkeep {
+        line("upkeep", res, base, key_factors(r, g, &["building_upkeep_mult"]), base * upkeep);
+    }
+    for e in &b.effects {
+        if let BuildingEffect::Store { resource, amount } = e {
+            // Boredom's cap scales with the tagged axis; every other cap but energy's
+            // with `storage_cap_mult` (applied to the whole cap, so to each share).
+            let (factors, m) = match resource.as_str() {
+                economy::BOREDOM => match axis_factor(r, g, b, false) {
+                    Some(f) => {
+                        let m = f.value;
+                        (vec![f], m)
+                    }
+                    None => (vec![], Fx::ONE),
+                },
+                economy::ENERGY => (vec![], Fx::ONE),
+                _ => (key_factors(r, g, &["storage_cap_mult"]), modifier(r, g, "storage_cap_mult")),
+            };
+            line("stores", resource, *amount, factors, *amount * m);
+        }
+    }
+    for e in &b.effects {
+        if let BuildingEffect::Grant { resource, amount } = e {
+            line("grants", resource, *amount, vec![], *amount);
+        }
+    }
+    let relief = boredom::building_relief(r, g, b);
+    if relief > Fx::ZERO {
+        let base: Fx = b.effects.iter().map(|e| if let BuildingEffect::BoredomRelief { amount } = e { *amount } else { Fx::ZERO }).sum();
+        line("relief", economy::BOREDOM, base, axis_factor(r, g, b, false).into_iter().collect(), relief);
+    }
+    out
+}
+
+/// Each price's math (`economy::price`): its content base, × `cost_scaling` per copy
+/// bought (free copies don't count), ÷ its axis's modifier, then rounded to whole units.
+fn cost_math(r: &Rules, g: &GameState, b: &Building, cost: &BTreeMap<String, Fx>) -> BTreeMap<String, LineMath> {
+    let (bought, _) = economy::price_parts(r, g, b);
+    let mut factors = Vec::new();
+    if bought > 0 {
+        let free = g.run.buildings.get(&b.id).map_or(0, |h| h.bonus.min(h.owned));
+        let label = if free > 0 {
+            format!("×{} per copy, {bought} bought; {free} free not counted", short(b.cost_scaling))
+        } else {
+            format!("×{} per copy, {bought} bought", short(b.cost_scaling))
+        };
+        factors.push(Factor { label, value: b.cost_scaling.pow_int(bought).unwrap_or(Fx::MAX), divide: false });
+    }
+    factors.extend(axis_factor(r, g, b, true));
+    b.cost
+        .iter()
+        .map(|(res, &base)| {
+            let value = cost.get(res).copied().unwrap_or(base);
+            (res.clone(), LineMath { base, factors: factors.clone(), value })
+        })
+        .collect()
+}
+
 /// Every building, in content order.
-pub(super) fn buildings(r: &Rules, g: &GameState) -> Vec<BuildingView> {
+pub(super) fn buildings(r: &Rules, g: &GameState, skip: bool) -> Vec<BuildingView> {
     content()
         .buildings
         .iter()
@@ -63,6 +168,8 @@ pub(super) fn buildings(r: &Rules, g: &GameState) -> Vec<BuildingView> {
                     .collect()
             };
             BuildingView {
+                cost_math: Shown::new(skip, "cost_math", || cost_math(r, g, b, &cost)),
+                lines: Shown::new(skip, "lines", || lines(r, g, b)),
                 id: &b.id,
                 name: &b.name,
                 description: &b.description,

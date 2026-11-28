@@ -58,7 +58,8 @@ Three columns and a status bar:
   (green, click-to-buy, when affordable), then the categories' sections packed into rows by
   fit (`sectionPack.ts`; columns read off a hidden empty cards grid), one fold per row. A
   click on an affordable card (outlined in green), off its controls, builds one (Shift: up
-  to ten; ignored for 0.5 s after a popup closes); any other card says why it can't.
+  to ten; ignored for 0.5 s after a popup closes); any other card says why it can't. Lines
+  and prices hover their math (the view's `lines`, `cost_math`).
   Research cards work the same way (no outline). Commands: a card per verb, a target
   dropdown. Pad cards tint their head: green Ready, yellow Paused, red full but short of
   fuel. Stats: a Boredom section (by source, then per day), then every other resource's

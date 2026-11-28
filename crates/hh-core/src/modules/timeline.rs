@@ -87,19 +87,6 @@ pub fn live_effects(g: &GameState) -> impl Iterator<Item = &'static TechEffect> 
     content().earth_tech.iter().filter(|t| g.saga.techs.contains_key(&t.id)).flat_map(|t| t.effects.iter())
 }
 
-/// The modifier product the held Earth techs give `key` (`modifiers.rs`).
-pub fn modifier(g: &GameState, key: &str) -> Fx {
-    let mut m = Fx::ONE;
-    for e in live_effects(g) {
-        if let TechEffect::Modifier { key: k, value } = e {
-            if k == key {
-                m = m * *value;
-            }
-        }
-    }
-    m
-}
-
 pub fn has_feature(g: &GameState, feature: &str) -> bool {
     live_effects(g).any(|e| matches!(e, TechEffect::Unlock { feature: f } if f == feature))
 }

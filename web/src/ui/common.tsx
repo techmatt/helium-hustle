@@ -2,7 +2,7 @@
 
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { Amounts, FlowRow, Fx, QuestView, ResourceView, ShortView, View } from '../engine';
+import type { Amounts, FlowRow, Fx, LineMath, QuestView, ResourceView, ShortView, View } from '../engine';
 import { capitalize, num, perDay } from '../format';
 import { justMoved } from '../store';
 import { Chip } from './icons';
@@ -445,16 +445,57 @@ export function Breakdown({ v, id, avg = false }: { v: View; id: string; avg?: b
 /** A cost on one wrapping line: each resource's chip (its name on hover) and amount, red
  * where short, in the Resources panel's order; `land`, when given (a building's land), in
  * Land's place there. */
-export function CostLine({ v, cost, short = [], land }: { v: View; cost: Amounts; short?: string[]; land?: number }) {
+/** A card value's breakdown for its hover (the engine's math, display only): the base, one
+ * line per factor naming its source, then the result, each shown by `show`. None for a value
+ * nothing modifies. */
+export function mathText(m: LineMath, show: (x: Fx) => string, digits = 3): string | undefined {
+  if (m.factors.length === 0) return undefined;
+  return [
+    `${show(m.base)} base`,
+    ...m.factors.map((f) => `${f.divide ? '÷' : '×'} ${num(f.value, digits)} (${f.label})`),
+    `= ${show(m.value)}`,
+  ].join('\n');
+}
+
+/** Whether a price's shown math multiplies out to other than its whole-unit price (the
+ * engine rounds it: `economy::price`). Display only. */
+function rounded(m: LineMath): boolean {
+  const exact = m.factors.reduce((x, f) => (f.divide ? x / Number(f.value) : x * Number(f.value)), Number(m.base));
+  return Math.abs(exact - Number(m.value)) > 1e-6;
+}
+
+export function CostLine({
+  v,
+  cost,
+  short = [],
+  land,
+  math,
+}: {
+  v: View;
+  cost: Amounts;
+  short?: string[];
+  land?: number;
+  /** Each price's math (a building's `cost_math`): its hover breaks the price down. */
+  math?: Record<string, LineMath>;
+}) {
   const items: [string, string][] = Object.entries(cost).map(([res, amt]) => [res, num(amt)]);
   if (land !== undefined) items.push(['land', String(land)]);
   return (
     <span class="cost-line">
-      {inPanelOrder(v.resources, items, ([res]) => res).map(([res, amt]) => (
-        <span key={res} class={`cost-item${short.includes(res) ? ' short' : ''}`} data-res={res} title={name(v, res)}>
-          <ResChip v={v} id={res} /> {amt}
-        </span>
-      ))}
+      {inPanelOrder(v.resources, items, ([res]) => res).map(([res, amt]) => {
+        const m = math?.[res];
+        const how = m && mathText(m, (x) => num(x), 4);
+        return (
+          <span
+            key={res}
+            class={`cost-item${short.includes(res) ? ' short' : ''}${how ? ' modified' : ''}`}
+            data-res={res}
+            title={how ? `${name(v, res)}\n${how}${rounded(m) ? ' (rounded to whole units)' : ''}` : name(v, res)}
+          >
+            <ResChip v={v} id={res} /> {amt}
+          </span>
+        );
+      })}
     </span>
   );
 }

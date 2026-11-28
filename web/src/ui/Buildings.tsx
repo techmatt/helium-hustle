@@ -4,13 +4,14 @@
 import type { RefObject } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 
-import type { BuildingView, View } from '../engine';
+import type { BuildingView, EffectLine, Fx, View } from '../engine';
 import { capitalize, num } from '../format';
 import { act, actAll, gameEpoch, seen, store, type Store } from '../store';
 import { buildingArt } from './cardArt';
-import { AxisMark, CostLine, FlowLines, ResChip, Section, cardButton, freshClass, name, navShown, ranPercent, shortText, useHint } from './common';
+import { AxisMark, CostLine, ResChip, Section, cardButton, freshClass, mathText, name, navShown, ranPercent, shortText, useHint } from './common';
 import { Chip } from './icons';
 import { padsShortOfFuel, shortOfFuelText } from './padState';
+import { inPanelOrder } from './resourceOrder';
 import { grownSizes, packSections } from './sectionPack';
 
 /** The building whose copies are the pads (`v.pads`). */
@@ -195,6 +196,62 @@ function CheatCard({ v }: { v: View }) {
   );
 }
 
+/** How each kind of effect line reads: its sign, its suffix. */
+const LINE_KINDS: Record<EffectLine['kind'], { sign: '+' | '−'; suffix: string; neg?: boolean }> = {
+  produces: { sign: '+', suffix: '/day' },
+  upkeep: { sign: '−', suffix: '/day', neg: true },
+  stores: { sign: '+', suffix: ' cap' },
+  grants: { sign: '+', suffix: '' },
+  relief: { sign: '−', suffix: '/day' },
+};
+
+/** A card's effect lines (the engine's `lines`): what one copy gives this run, lasting
+ * modifiers in (145). A modified line carries a small ▲ and its math on hover; a day's
+ * stall keeps its own chip below and never changes these numbers. */
+function EffectLines({ v, b }: { v: View; b: BuildingView }) {
+  const kinds = Object.keys(LINE_KINDS) as EffectLine['kind'][];
+  return (
+    <>
+      {kinds.flatMap((kind) =>
+        inPanelOrder(
+          v.resources,
+          b.lines.filter((l) => l.kind === kind),
+          (l) => l.resource,
+        ).map((l) => {
+          const k = LINE_KINDS[kind];
+          const digits = kind === 'relief' ? 2 : 1;
+          const show = (x: Fx) => `${k.sign}${num(x, digits)}`;
+          const how = mathText(l, show);
+          // A tagged building's boredom store and relief are × its axis: its icon beside them.
+          const axis = l.resource === 'boredom' && (kind === 'stores' || kind === 'relief') ? b.ideology : null;
+          return (
+            <div
+              class={`flow ${k.neg ? 'neg' : 'pos'}${how ? ' modified' : ''}`}
+              key={`${kind}:${l.resource}`}
+              data-line={`${kind}:${l.resource}`}
+              data-testid={kind === 'relief' ? 'boredom-relief' : undefined}
+              title={how}
+            >
+              <ResChip v={v} id={l.resource} /> {`${show(l.value)} ${name(v, l.resource)}${k.suffix}`}
+              {how && (
+                <span class="mod-mark" aria-label="modified">
+                  ▲
+                </span>
+              )}
+              {axis && (
+                <>
+                  {' '}
+                  <AxisMark v={v} axis={axis} />
+                </>
+              )}
+            </div>
+          );
+        }),
+      )}
+    </>
+  );
+}
+
 /** Why a gray card buys nothing, in a few words. */
 /** When a building type's last copy was last sold (performance.now()): no building card buys
  * for `SOLD_OUT_MS` after. Its Sell buttons go with it, and a card no longer shown takes its
@@ -280,22 +337,7 @@ export function Card({ v, b, tags, fresh }: { v: View; b: BuildingView; tags: bo
         <div class="card-text">
           {b.description && <p class="desc">{b.description}</p>}
           <div class="effects">
-            <FlowLines v={v} amounts={b.produces} sign={1} />
-            <FlowLines v={v} amounts={b.upkeep} sign={-1} />
-            {/* A tagged building's boredom store and relief are × its axis: its icon beside them. */}
-            <FlowLines v={v} amounts={b.stores} sign={1} suffix=" cap" axis={(res) => (res === 'boredom' ? b.ideology : null)} />
-            <FlowLines v={v} amounts={b.grants} sign={1} suffix="" />
-            {Number(b.boredom_relief) > 0 && (
-              <div class="flow pos" data-testid="boredom-relief">
-                <ResChip v={v} id="boredom" /> −{num(b.boredom_relief, 2)} {name(v, 'boredom')}/day
-                {b.ideology && (
-                  <>
-                    {' '}
-                    <AxisMark v={v} axis={b.ideology} />
-                  </>
-                )}
-              </div>
-            )}
+            <EffectLines v={v} b={b} />
           </div>
           {/* The status row's space is always kept, so a card never jumps as a stall comes and goes. */}
           <div class="card-status" data-card-status title={b.starved ? shortText(v, b.starved) : noFuel > 0 ? shortOfFuelText(noFuel) : undefined}>
@@ -323,7 +365,7 @@ export function Card({ v, b, tags, fresh }: { v: View; b: BuildingView; tags: bo
         {atLimit ? (
           <span class="muted">At its limit ({b.max_count}).</span>
         ) : (
-          <CostLine v={v} cost={b.cost} short={b.short} land={b.land} />
+          <CostLine v={v} cost={b.cost} short={b.short} land={b.land} math={b.cost_math} />
         )}
         <span class={hint ? 'buy-hint short' : 'buy-hint muted'}>{hint ?? (b.unlocked ? '' : 'Locked')}</span>
         {b.owned > 0 && (

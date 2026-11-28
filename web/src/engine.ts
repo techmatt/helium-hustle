@@ -43,6 +43,26 @@ export interface ResourceView {
   grantable: boolean;
 }
 
+/** One factor in a card value's math: `× value` (`÷` when `divide`), named by its source. */
+export interface Factor {
+  label: string;
+  value: Fx;
+  divide: boolean;
+}
+
+/** A card value and its math (the engine's): `base`, each lasting factor, = `value`. */
+export interface LineMath {
+  base: Fx;
+  factors: Factor[];
+  value: Fx;
+}
+
+/** A building card's effect line, per working copy, lasting modifiers in, transient states out. */
+export interface EffectLine extends LineMath {
+  kind: 'produces' | 'upkeep' | 'stores' | 'grants' | 'relief';
+  resource: string;
+}
+
 export interface BuildingView {
   id: string;
   name: string;
@@ -58,12 +78,17 @@ export interface BuildingView {
   bonus: number;
   max_count: number | null;
   cost: Amounts;
+  /** Each price's math: base, per-copy scaling, its axis's discount. */
+  cost_math: Record<string, LineMath>;
   land: number;
   short: string[];
+  /** Content rates, before modifiers (the card shows `lines`). */
   produces: Amounts;
   upkeep: Amounts;
   stores: Amounts;
   grants: Amounts;
+  /** The card's effect lines at what one copy gives this run, with their math. */
+  lines: EffectLine[];
   affordable: boolean;
   /** It owns as many as its limit allows. */
   at_limit: boolean;

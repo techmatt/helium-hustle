@@ -224,11 +224,10 @@ pub fn visible(g: &GameState, b: &Building) -> bool {
 /// is not a price here, so the modifier never touches it. A price past `Fx`'s
 /// range is `Fx::MAX`: shown, never affordable.
 pub fn price(r: &Rules, g: &GameState, b: &Building) -> BTreeMap<String, Fx> {
-    let h = g.run.buildings.get(&b.id).copied().unwrap_or_default();
-    let bought = h.owned.saturating_sub(h.bonus) as i64;
+    let (bought, m) = price_parts(r, g, b);
     let mut factor = b.cost_scaling.pow_int(bought);
-    if let Some(axis) = &b.ideology {
-        let inv = Fx::ONE / super::ideology::modifier(r, g, axis);
+    if let Some(m) = m {
+        let inv = Fx::ONE / m;
         factor = factor.and_then(|f| f.checked_mul(inv));
     }
     // Every building's price rounds to whole units, after ÷m for a tagged one, every
@@ -238,6 +237,14 @@ pub fn price(r: &Rules, g: &GameState, b: &Building) -> BTreeMap<String, Fx> {
         .iter()
         .map(|(res, &base)| (res.clone(), factor.and_then(|f| base.checked_mul(f)).map_or(Fx::MAX, whole)))
         .collect()
+}
+
+/// [`price`]'s inputs beside the content cost: the copies bought (owned less the free
+/// ones), the power of `cost_scaling`, and the tagged axis's modifier `m`, if tagged.
+pub fn price_parts(r: &Rules, g: &GameState, b: &Building) -> (i64, Option<Fx>) {
+    let h = g.run.buildings.get(&b.id).copied().unwrap_or_default();
+    let bought = h.owned.saturating_sub(h.bonus) as i64;
+    (bought, b.ideology.as_deref().map(|axis| super::ideology::modifier(r, g, axis)))
 }
 
 pub fn affordable(g: &GameState, cost: &BTreeMap<String, Fx>) -> bool {
@@ -458,7 +465,7 @@ pub fn refresh(g: &mut GameState) {
 }
 
 /// The multiplier on `b`'s production now: its output modifiers times its
-/// category's overclock (science's Rationalist bonus is applied in [`resolve`]).
+/// category's overclock.
 fn output_factor(r: &Rules, g: &GameState, b: &Building) -> Fx {
     let mut f = super::programs::overclock_factor(r, g, &b.category);
     for k in &b.output_modifiers {

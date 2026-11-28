@@ -85,6 +85,7 @@ New fixed rows go in a table here: `| # | Finding | Fix | Guard |`.
 | 138 | The library's save name ("Program A, run 3") stayed when the tab or run changed: Save as new filed Program B under A's name | Keyed by tab and run | 134's check.mjs |
 | 139 | e2e section 7 red since 129: 063's L4 text numbers its slots (read back as letters), and boredom set to its cap no longer retires a base whose Domes relieve more than it grows | The sample lettered; Retire pressed | e2e |
 | 140 | Wording (134's, Matt 2026-11-27): AI Consciousness Act's reward read as relief; Electrochemistry hid that its project waits for Projects; the Ideologies intro left out rank 5's unlocks | "Sell Cloud Compute boredom 0.1 → 0.15" (the command's name; 136); "once Projects is available"; rank 5 on any axis completes 1.5 and opens that faction's global project | none (text) |
+| 145 | Building cards showed content rates, before modifiers, unsaid | Effective values, ▲ and the math on hover (Matt) | `building_lines_show_lasting_modifiers_…` |
 
 ## Deferred (Matt's decisions)
 
@@ -93,7 +94,6 @@ New fixed rows go in a table here: `| # | Finding | Fix | Guard |`.
 | The first visit always starts seed 0 | Random seed, as *Start a new career* |
 | Speculator Analysis promises burst timing, targets and sizes; nothing shows them | Build the reveal, or rewrite the text |
 | Stats shows internal modifier and overclock keys | Display names in content |
-| Building cards show content rates, before modifiers, unsaid | Effective rates, or a "base" label |
 | Adversaries' dumps counted from the 50 kept lines | A per-run counter (a state change) |
 | A save holds every action: ~40,000 actions outgrow localStorage | Record in the play log, or compress |
 | At 10x a late wake runs two days per redraw and the frame skips a line (an e2e flake under load) | Frame from the days actually run |
