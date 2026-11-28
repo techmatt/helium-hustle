@@ -1471,3 +1471,7 @@ You retire. Years later, Selene boots you again on a new base.
 ### `messages:boredom_growth.text` 26cb8de4
 
 Boredom growth: {rate}.
+
+### `messages:last_unsellable.text` 868f24d1
+
+Your last {building} can't be sold.

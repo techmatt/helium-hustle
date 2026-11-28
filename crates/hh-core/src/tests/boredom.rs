@@ -155,8 +155,10 @@ fn selling_refunds_half_the_average_price_paid() {
     r.apply(&mut g, &Action::Sell { building: "solar_panel".into() }).unwrap();
     assert_eq!(g.amount("credits") - before, (paid - avg) * f("0.5"), "the last bought copy: the rest");
     let before = g.amount("credits");
+    let h = g.run.buildings.get_mut("solar_panel").unwrap();
+    (h.owned, h.active, h.free) = (2, 2, 2);
     r.apply(&mut g, &Action::Sell { building: "solar_panel".into() }).unwrap();
-    assert_eq!(g.amount("credits"), before, "a starting copy refunds nothing");
+    assert_eq!(g.amount("credits"), before, "a free copy refunds nothing");
     assert!(g.run.paid.is_empty());
 }
 

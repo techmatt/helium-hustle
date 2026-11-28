@@ -24,7 +24,8 @@ Covered: names, titles, summaries, quest goals and rewards, one-off events' effe
 bodies, every quest's story and payoff, chain or side (one text each: panels split by a
 `--` line, paragraphs by a blank line), descriptions,
 reward descriptions, sub-objective labels, project reward texts and the messages the view
-carries (`messages.json`: the run summary's line, the boredom phases' shared effect). One
+carries (`messages.json`: the run summary's line, the boredom phases' shared effect, the
+last-copy Sell hover). One
 text per purpose (Matt, 141): no field repeats another's text, so each is here once.
 Silent events have no text and are left out. UI chrome written in `web/src` is not
 content and is not here.

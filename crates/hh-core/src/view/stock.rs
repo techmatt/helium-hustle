@@ -84,6 +84,8 @@ pub(super) fn buildings(r: &Rules, g: &GameState) -> Vec<BuildingView> {
                 grants: effect(true),
                 affordable: economy::buy_blocker(r, g, b).is_none(),
                 at_limit: economy::at_limit(g, b),
+                sellable: economy::sellable(g, b),
+                sell_blocked: if h.owned > 0 { economy::sell_blocker(g, b) } else { None },
                 unlocked: economy::unlocked(g, b),
                 visible: economy::visible(g, b),
                 stall: g.run.today.stalls.get(&b.id).copied(),

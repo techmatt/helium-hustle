@@ -64,6 +64,9 @@ cost, never today's price, so a rank swing can't be farmed (not shown in the UI)
 counted as `free`), one goes with no land back. Active is lowered only if it would exceed
 owned (an idle copy goes first); bonus is lowered the same way, so selling a bought copy
 lowers the next price. Starting buildings count toward the price (they are not `bonus`).
+Selling never takes a type below its content `min_count`: 1 for the Solar Panel and the Data
+Center (the last one can't be sold: the view's `sellable` and `sell_blocked`, the
+`last_unsellable` message, the Sell buttons disabled with it as their hover), 0 for the rest.
 
 **Land.** The next land purchase costs
 `land_base_cost × land_cost_scaling ^ land_bought × land_cost_mult × R`
@@ -113,7 +116,8 @@ absent from the day counts zero, so it is a true mean over the run's first `k` d
 one-off 200 on day 30 reads 10); a step too small to move it lands on the day's value, so a quiet source
 reaches zero and drops out. The view's `breakdown` lists both per resource, sources first.
 
-**New run:** resources from `starting_resources`, buildings from `starting_buildings` (owned
+**New run:** resources from `starting_resources` (energy 20 of its 100 cap: the bar climbs
+from near-empty), buildings from `starting_buildings` (owned
 and active, no land taken), then run-start bonus buildings from projects and achievements
 ([career.md](career.md)).
 
@@ -122,7 +126,7 @@ and active, no land taken), then run-start bonus buildings from projects and ach
 | Action | Refused when |
 |---|---|
 | `buy {building}` | unknown id, locked, at `max_count`, short of land, or can't afford the price |
-| `sell {building}` | unknown id, or none owned |
+| `sell {building}` | unknown id, none owned, or at its `min_count` (the last Solar Panel or Data Center) |
 | `set_active {building, active}` | unknown id, or `active` over the number owned |
 | `buy_land` | credits short of the price, or the price is past `Fx`'s range |
 
@@ -133,7 +137,7 @@ A refused action changes nothing.
 <!-- params:economy -->
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
-| `starting_resources` | energy 100, land 30 | 0 to 1000000000 | Resources at the start of every run, by id. |
+| `starting_resources` | energy 20, land 30 | 0 to 1000000000 | Resources at the start of every run, by id. |
 | `starting_buildings` | data_center 1, solar_panel 1 | 0 to 1000 | Buildings owned (and active) at the start of every run. |
 | `land_base_cost` | 200 | 0 to 1000000000 | Credits for the first land purchase. |
 | `land_cost_scaling` | 1.5 | 1 to 10 | Each land purchase multiplies the next one's price by this. |
@@ -150,7 +154,7 @@ d mod days_per_year + 1" (day 0 is Year 1, day 1). State stores days.
 ## Content
 
 `content/resources.json`: each resource's `cap` (null for none). `content/buildings.json`:
-`category`, `ideology`, `requires`, `land`, `cost`, `cost_scaling`, `max_count`, `produces`,
+`category`, `ideology`, `requires`, `land`, `cost`, `cost_scaling`, `max_count`, `min_count` (the sell floor), `produces`,
 `upkeep`, `effects` (`grant`, `store`, `speculator_decay` for demand.md, `boredom_relief`
 for boredom.md), `nudge` (ideology.md) and
 `output_modifiers`, and a `description` no rule reads: empty (the card shows no line) unless

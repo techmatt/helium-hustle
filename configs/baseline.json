@@ -13,7 +13,7 @@
     "economy": {
       "variant": "arc1",
       "params": {
-        "starting_resources": { "energy": "100", "land": "30" },
+        "starting_resources": { "energy": "20", "land": "30" },
         "starting_buildings": { "solar_panel": 1, "data_center": 1 },
         "land_base_cost": "200",
         "land_cost_scaling": "1.5",

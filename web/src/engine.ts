@@ -67,6 +67,10 @@ export interface BuildingView {
   affordable: boolean;
   /** It owns as many as its limit allows. */
   at_limit: boolean;
+  /** How many can be sold now (owned above its floor, content `min_count`). */
+  sellable: number;
+  /** Why none can be sold, the Sell buttons' hover ("Your last Solar Panel can't be sold."); null while any can or none is owned. */
+  sell_blocked: string | null;
   unlocked: boolean;
   visible: boolean;
   stall: 'input_starved' | 'output_capped' | null;

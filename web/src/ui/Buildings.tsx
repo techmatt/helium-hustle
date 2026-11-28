@@ -259,17 +259,31 @@ export function Card({ v, b, tags, fresh }: { v: View; b: BuildingView; tags: bo
         <span class={hint ? 'buy-hint short' : 'buy-hint muted'}>{hint ?? (b.unlocked ? '' : 'Locked')}</span>
         {b.owned > 0 && (
           <>
-            <button type="button" class="tiny sell" title="Sell one (refunds its land and half its average price paid; a free copy, nothing)" onClick={() => sell1(b.id)}>
+            {/* At its floor (the last Solar Panel or Data Center) both are disabled, the
+                engine's reason the hover (`sell_blocked`); Sell All sells only those above it. */}
+            <button
+              type="button"
+              class="tiny sell"
+              disabled={b.sell_blocked !== null}
+              title={b.sell_blocked ?? 'Sell one (refunds its land and half its average price paid; a free copy, nothing)'}
+              onClick={() => sell1(b.id)}
+            >
               Sell 1
             </button>
             <button
               type="button"
               class="tiny sell"
-              title="Sell every one (refunds their land and half their average price paid; free copies, nothing)"
+              disabled={b.sell_blocked !== null}
+              title={b.sell_blocked ?? (b.sellable < b.owned
+                ? `Sell all but your last ${b.name} (refunds their land and half their average price paid; free copies, nothing)`
+                : 'Sell every one (refunds their land and half their average price paid; free copies, nothing)')}
               onClick={() => {
-                if (confirm(`Sell all ${b.owned} ${b.name}? Bought copies refund their land and half their average price paid; free copies (starting or granted), nothing.`)) {
-                  actAll(Array.from({ length: b.owned }, () => ({ type: 'sell', building: b.id })));
-                  soldOutAt = performance.now();
+                const n = b.sellable;
+                const all = n >= b.owned;
+                const what = all ? `all ${b.owned} ${b.name}` : `${n} of ${b.owned} ${b.name} (your last one stays)`;
+                if (confirm(`Sell ${what}? Bought copies refund their land and half their average price paid; free copies (starting or granted), nothing.`)) {
+                  actAll(Array.from({ length: n }, () => ({ type: 'sell', building: b.id })));
+                  if (all) soldOutAt = performance.now();
                 }
               }}
             >

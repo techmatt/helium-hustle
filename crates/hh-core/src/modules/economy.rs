@@ -296,8 +296,12 @@ pub fn buy(r: &Rules, g: &mut GameState, id: &str) -> Result<(), String> {
 /// and `sell_refund_share` of the type's average price paid (never today's
 /// price, so a rank swing can't be farmed); once only free copies (starting,
 /// bonus) remain, one goes with no refund. An idle copy goes before an active one.
+/// Never below the type's `min_count` (`sell_blocker`).
 pub fn sell(r: &Rules, g: &mut GameState, id: &str) -> Result<(), String> {
     let b = content().building(id).ok_or_else(|| format!("sell: unknown building {id:?}"))?;
+    if let Some(why) = sell_blocker(g, b) {
+        return Err(format!("sell {}: {why}", b.name));
+    }
     let h = g.run.buildings.get_mut(&b.id).filter(|h| h.owned > 0);
     let Some(h) = h else {
         return Err(format!("sell {}: none owned", b.name));
@@ -337,6 +341,23 @@ pub fn sell(r: &Rules, g: &mut GameState, id: &str) -> Result<(), String> {
     }
     refresh(g);
     Ok(())
+}
+
+/// How many of a type can be sold now: those owned above its `min_count`.
+pub fn sellable(g: &GameState, b: &Building) -> u32 {
+    g.owned(&b.id).saturating_sub(b.min_count)
+}
+
+/// Why one can't be sold now, if it can't: none owned (no text), or the
+/// `min_count` floor reached (the `last_unsellable` message, its `{building}` the name).
+pub fn sell_blocker(g: &GameState, b: &Building) -> Option<String> {
+    if sellable(g, b) > 0 {
+        return None;
+    }
+    if g.owned(&b.id) == 0 {
+        return Some("none owned".to_string());
+    }
+    Some(content().message("last_unsellable").replace("{building}", &b.name))
 }
 
 /// Sets how many of a type run (the rest stay owned, idle, still on their land).

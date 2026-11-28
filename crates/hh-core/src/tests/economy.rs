@@ -12,7 +12,7 @@ fn a_new_game_starts_from_the_config() {
     let r = rules();
     let g = r.new_game(3);
     assert_eq!((g.tick, g.run.day, g.career.run_number), (0, 0, 1));
-    assert_eq!(g.amount("energy"), f("100"));
+    assert_eq!(g.amount("energy"), f("20"));
     assert_eq!(g.amount("land"), f("30"));
     assert_eq!(g.amount("credits"), Fx::ZERO);
     assert_eq!((g.owned("solar_panel"), g.owned("data_center")), (1, 1));
@@ -68,9 +68,37 @@ fn selling_refunds_land_only_for_copies_that_took_it() {
     let sell = Action::Sell { building: "solar_panel".into() };
     r.apply(&mut g, &sell).unwrap();
     assert_eq!(g.amount("land"), f("30"), "the bought panel's land comes back");
+    // A second free copy (as a run-start bonus gives) goes, with no land back.
+    let h = g.run.buildings.get_mut("solar_panel").unwrap();
+    (h.owned, h.active, h.free) = (2, 2, 2);
     r.apply(&mut g, &sell).unwrap();
-    assert_eq!(g.amount("land"), f("30"), "the starting panel took none");
-    assert!(r.apply(&mut g, &sell).unwrap_err().contains("none owned"));
+    assert_eq!(g.amount("land"), f("30"), "a free panel took none");
+    assert_eq!(g.owned("solar_panel"), 1);
+}
+
+#[test]
+fn the_last_solar_panel_and_data_center_cant_be_sold() {
+    let r = rules();
+    let mut g = r.new_game(1);
+    let v = r.view(&g);
+    let card = |v: &crate::view::View, id: &str| {
+        let b = v.buildings.iter().find(|b| b.id == id).unwrap();
+        (b.sellable, b.sell_blocked.clone())
+    };
+    assert_eq!(card(&v, "solar_panel"), (0, Some("Your last Solar Panel can't be sold.".into())));
+    assert_eq!(card(&v, "data_center"), (0, Some("Your last Data Center can't be sold.".into())));
+    assert_eq!(card(&v, "excavator"), (0, None), "none owned: no floor to explain");
+    for id in ["solar_panel", "data_center"] {
+        let why = r.apply(&mut g, &Action::Sell { building: id.into() }).unwrap_err();
+        assert!(why.contains("can't be sold"), "{why}");
+        assert_eq!(g.owned(id), 1);
+    }
+    own(&mut g, "solar_panel", 3);
+    own(&mut g, "excavator", 1);
+    let v = r.view(&g);
+    assert_eq!(card(&v, "solar_panel"), (2, None));
+    assert_eq!(card(&v, "excavator"), (1, None), "no floor: the last one sells");
+    r.apply(&mut g, &Action::Sell { building: "excavator".into() }).unwrap();
 }
 
 #[test]
@@ -257,7 +285,8 @@ fn scenario_by(id: &str) -> &'static Scenario {
 fn caps_bind_at_the_end_of_the_day_and_overflow_is_counted() {
     let r = rules();
     let mut g = r.new_game(1);
-    // Energy starts at its cap; the panel's 6 less the data center's 4 overflows.
+    // Energy at its cap: the panel's 6 less the data center's 4 overflows.
+    set(&mut g, "energy", "100");
     r.advance(&mut g, 1);
     assert_eq!(g.amount("energy"), f("100"));
     assert_eq!(g.run.today.overflow["energy"], f("2"));
@@ -425,6 +454,7 @@ fn programs_run_and_show_their_lines_in_queue_order_day_after_day() {
         own(&mut g, "data_center", procs);
         // Power for the Data Centers' upkeep over the 20 days (no brownout idles a line).
         own(&mut g, "solar_panel", 2);
+        set(&mut g, "energy", "100");
         r.apply(&mut g, &Action::SetProcessors { program: 0, processors: procs }).unwrap();
         program(&r, &mut g, &queue);
         let names: Vec<_> = queue.iter().map(|&(c, n)| Entry::command(c, n)).collect();

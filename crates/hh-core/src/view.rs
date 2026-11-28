@@ -109,6 +109,11 @@ pub struct BuildingView {
     pub affordable: bool,
     /// It owns as many as its limit allows.
     pub at_limit: bool,
+    /// How many can be sold now (owned above its `min_count`).
+    pub sellable: u32,
+    /// Why none can be sold, the Sell buttons' hover (`economy::sell_blocker`), if owned
+    /// and at its floor ("Your last Solar Panel can't be sold."); none while any can.
+    pub sell_blocked: Option<String>,
     pub unlocked: bool,
     pub visible: bool,
     /// Its stall today, if any.

@@ -51,7 +51,7 @@ move the swarm's countdown.
 
 1. A fresh run: every content resource at 0, the config's `starting_buildings`
    (economy) owned and active, the tradeable goods in content order as loading priority.
-2. The config's `starting_resources` (economy: 100 energy, 30 land). Starting buildings take
+2. The config's `starting_resources` (economy: 20 energy, 30 land). Starting buildings take
    no land.
 3. Ideology: each axis's score is the career's carried score, decayed through the gap (0 in
    run 1 and after a timeline's end, [ideology.md](ideology.md)).

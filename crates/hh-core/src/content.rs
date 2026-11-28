@@ -136,6 +136,8 @@ pub struct Building {
     pub land: u32,
     pub cost_scaling: Fx,
     pub max_count: Option<u32>,
+    /// Selling stops at this many owned (1: the last one can't be sold; 0: no floor).
+    pub min_count: u32,
     /// Price of the first one, by resource id.
     pub cost: Amounts,
     /// Made per day by each active one.
@@ -676,9 +678,9 @@ pub struct Message {
     pub text: String,
 }
 
-/// The messages the view reads: the run summary's line on why the run ended, and the
-/// boredom phases' shared effect line.
-pub const MESSAGES: &[&str] = &["forced_retirement", "retired", "boredom_growth"];
+/// The messages the view reads: the run summary's line on why the run ended, the
+/// boredom phases' shared effect line, and why a building's last copy can't be sold.
+pub const MESSAGES: &[&str] = &["forced_retirement", "retired", "boredom_growth", "last_unsellable"];
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Content {
