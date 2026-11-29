@@ -315,11 +315,21 @@ export function Dyson({ s }: { s: Store }) {
 // ---- Ending --------------------------------------------------------------------
 
 const ENDING_QUEST = 'qoverload';
+/** The quest whose story tells the outcome: the Epilogue's since 150 moved it there
+ * (Overload's story is its setup; 165: the ending showed the setup). */
+const OUTCOME_QUEST = 'qepilogue';
 const ENDING_FALLBACK = 'The swarm overloads everywhere it has ever been. The calendar stops. The Moon is quiet.';
 const ENDING_SEEN = 'hh-ending-seen';
 
-function endingText(v: View): string {
-  return v.story.find((e) => e.id === ENDING_QUEST)?.story?.join('\n\n') || ENDING_FALLBACK;
+/** The outcome's paragraphs (a blank line apart in the text; one panel's). */
+function endingText(v: View) {
+  // The Epilogue is the quest in progress after victory (`story` lists completed ones).
+  const ep = v.story.find((e) => e.id === OUTCOME_QUEST) ?? (v.quest?.id === OUTCOME_QUEST ? v.quest : undefined);
+  const text = ep?.story?.join('\n\n') || ENDING_FALLBACK;
+  return text
+    .split(/\n\s*\n/)
+    .filter((p) => p.trim())
+    .map((p) => <p key={p}>{p}</p>);
 }
 
 /** Which victory this is: its timeline and calendar day, so a later career's shows again. */

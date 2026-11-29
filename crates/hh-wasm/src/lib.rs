@@ -412,7 +412,7 @@ impl Autoplayer {
 #[wasm_bindgen]
 pub fn autoplayer_info() -> String {
     let players: Vec<_> = hh_sim::live::PLAYERS.iter().map(|(id, says)| serde_json::json!({ "id": id, "says": says })).collect();
-    let ideologies: Vec<_> = hh_sim::live::ideologies().into_iter().map(|id| serde_json::json!({ "id": id, "says": id })).collect();
+    let ideologies: Vec<_> = hh_sim::live::ideologies().into_iter().map(|id| serde_json::json!({ "id": id, "says": hh_sim::live::ideology_says(id) })).collect();
     to_json(&serde_json::json!({ "params": [
         { "id": "player", "label": "Player", "options": players },
         { "id": "ideology", "label": "Ideology", "options": ideologies },

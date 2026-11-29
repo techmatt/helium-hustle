@@ -951,7 +951,7 @@ fn search_tier(config: &Config, r: &TierRun, threads: usize, write: bool) -> Res
         let text = serde_json::to_string_pretty(&f).map_err(|e| Fail::Usage(e.to_string()))? + "\n";
         let path = crate::agents::plan::plans_file();
         std::fs::write(&path, text).map_err(|e| Fail::Usage(format!("{}: {e}", path.display())))?;
-        let _ = writeln!(t, "written to {PLANS_PATH} (tier {tier}); players read it at run time");
+        let _ = writeln!(t, "written to {} (tier {tier}); players read it at run time", path.display());
     }
     Ok(t)
 }
@@ -1005,9 +1005,15 @@ fn stale(config: &Config, threads: usize, write: bool) -> Result<String, Fail> {
             eprintln!("{tier}: unchanged");
             continue;
         }
+        // A plan picked by hand (`chosen`, `kept`: 164) is never replaced by the search's
+        // plain best: the search runs as a read and the tier is left for a hand decision.
+        let hand = ["chosen", "kept"].into_iter().find(|k| file.search.get(&tier).and_then(|e| e.get(*k)).is_some());
         let _ = writeln!(t, "{tier}: moved ({was} -> {s}), searched again");
         eprintln!("{tier}: moved ({was} -> {s}), searching");
-        t += &search_tier(config, &r, threads, write)?;
+        t += &search_tier(config, &r, threads, write && hand.is_none())?;
+        if let (Some(k), true) = (hand, write) {
+            let _ = writeln!(t, "{tier}: not written: its plan is `{k}` by hand (see its note); decide it by hand");
+        }
         t.push('\n');
     }
     Ok(t)
@@ -1025,7 +1031,12 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     let mut require: Option<String> = None;
     let (mut write, mut stale_only, mut eval, mut agent, mut knob_arg) = (false, false, None::<String>, None::<String>, None::<String>);
     let mut it = args.iter();
+    // The options given other than --threads and --write (--stale takes no others).
+    let mut given: Vec<&str> = Vec::new();
     while let Some(a) = it.next() {
+        if !matches!(a.as_str(), "--threads" | "--write" | "--stale") {
+            given.push(a);
+        }
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{a} needs a value")));
         let num = |s: String| s.parse::<u64>().map_err(|_| Fail::Usage(format!("{a}: {s} is not a number")));
         match a.as_str() {
@@ -1043,6 +1054,27 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             "--write" => write = true,
             "--stale" => stale_only = true,
             _ => return usage(format!("search: unexpected argument {a:?}")),
+        }
+    }
+    // Usage errors before any play (165): each of these once ran on, ignored or panicked.
+    if stale_only && !given.is_empty() {
+        return usage(format!("search: --stale replays each tier's recorded settings and takes only --threads and --write, not {}", given.join(" ")));
+    }
+    if n == 0 {
+        return usage("search: --seeds must be at least 1".to_string());
+    }
+    if let Some(r) = &require {
+        if hh_core::content::content().research_item(r).is_none() {
+            return usage(format!("search: --require {r:?} is no research id"));
+        }
+        if agent.is_some() {
+            return usage("search: --require scores plans; --agent plays a player spec, unscored by it".to_string());
+        }
+    }
+    // `--eval NAME` of a tier plays and scores as that tier, unless --tier says otherwise.
+    if let Some(name) = &eval {
+        if !given.contains(&"--tier") && tier_mode(name).is_ok() {
+            tier = name.clone();
         }
     }
     let config = crate::load_config(BASELINE)?;

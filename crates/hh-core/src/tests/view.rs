@@ -297,5 +297,5 @@ fn a_price_shows_its_per_copy_scaling() {
     assert_eq!(m.value, card.cost["credits"]);
     assert_eq!(m.factors.len(), 1);
     assert_eq!(m.factors[0].value, f("2.25"));
-    assert_eq!(m.factors[0].label, "×1.5 per copy, 2 bought");
+    assert_eq!(m.factors[0].label, "×1.5 per copy, 2 counted");
 }

@@ -4,7 +4,7 @@
 // words and lays out what the view sends.
 
 import type { View } from '../engine';
-import { num } from '../format';
+import { num, small } from '../format';
 import { Bar, ResChip, Section, name } from './common';
 import { stems } from './assets';
 import { Chip, NavIcon } from './icons';
@@ -53,8 +53,7 @@ export function countText(a: Adversary): string {
 
 /** A percentage a day, to a tenth below 10%. */
 function odds(x: string): string {
-  const p = Number(x) * 100;
-  return `${num(p, p > 0 && p < 10 ? 1 : 0)}% a day`;
+  return `${small(Number(x) * 100)}% a day`;
 }
 
 /** The adversary's portrait (`src/assets/adversaries/<id>.webp`; speculators: Matt's pick 4,
@@ -75,7 +74,7 @@ function counters(v: View, id: string): string[] {
   const out: string[] = [];
   if (id === 'speculators') {
     if (cmd('disrupt_speculators')) out.push('Disrupt Speculators drives out one speculator each time it runs.');
-    if (v.buildings.some((b) => b.id === 'arbitrage_engine' && b.visible)) out.push('Each Arbitrage Engine clears speculators from every market each day.');
+    if (v.buildings.some((b) => b.id === 'arbitrage_engine' && b.visible)) out.push('Each Arbitrage Engine drains speculators from every market each day.');
     if (v.commands.some((c) => c.id.startsWith('promote_') && c.unlocked)) out.push('Promoting a good damps the speculators on its market.');
   } else if (id === 'rivals') {
     if (cmd('contest_claims')) out.push('Contest Claims drives every crew out and clears their pressure.');
@@ -188,7 +187,7 @@ function SpeculatorPools({ v }: { v: View }) {
             <td>
               <ResChip v={v} id={m.good} /> {m.name}
             </td>
-            <td>{m.speculators !== null ? `Speculators: ${num(m.speculators, Number(m.speculators) < 10 ? 1 : 0)}` : 'none seen'}</td>
+            <td>{m.speculators !== null ? `Speculators: ${small(m.speculators)}` : 'none seen'}</td>
           </tr>
         ))}
       </tbody>

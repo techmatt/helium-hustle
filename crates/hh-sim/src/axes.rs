@@ -40,7 +40,7 @@ fn short(id: &str) -> String {
 }
 
 /// Projects the medium player starts with completed (Matt's ruling, 130).
-const MEDIUM_START: &[&str] = &["blueprint_archive", "lunar_cartography", "foundation_grant"];
+pub(crate) const MEDIUM_START: &[&str] = &["blueprint_archive", "lunar_cartography", "foundation_grant"];
 
 /// One run of a case: its length and the best this-run score on the axis.
 pub(crate) struct Run {
@@ -86,7 +86,7 @@ fn spec(skill: &str, axis: &str, k: usize, fixed: bool) -> String {
     }
 }
 
-fn medium_start() -> Scenario {
+pub(crate) fn medium_start() -> Scenario {
     Scenario {
         name: "medium start".into(),
         description: "Blueprint Archive, Lunar Cartography and Foundation Grant completed".into(),
@@ -105,6 +105,9 @@ struct Race {
     last_day: u64,
     fund_day: Option<u64>,
     trade_day: Option<u64>,
+    /// Supply Line was seen done in an earlier run: the day is its run's only (165: every
+    /// later run printed trade@<its first day>).
+    trade_seen: bool,
     /// The career log's length when the run began: its `project` entries
     /// since are the run's completions (run numbers restart at a timeline's end).
     from: usize,
@@ -130,8 +133,9 @@ impl career::Watch for Race {
         if self.fund_day.is_none() && agents::command_unlocked(p.view(), &self.fund) {
             self.fund_day = Some(p.view().day);
         }
-        if self.trade_day.is_none() && p.state().career.completed_quests.contains(TRADE) {
+        if !self.trade_seen && p.state().career.completed_quests.contains(TRADE) {
             self.trade_day = Some(p.view().day);
+            self.trade_seen = true;
         }
     }
 
@@ -186,7 +190,7 @@ pub(crate) fn play_agent(config: &Config, axis: &'static str, skill: &'static st
     let mut s = Session::new(config, seed, scenario.as_ref())?;
     let case = Case { axis, skill, seed, runs: Vec::new(), reached: None, wall_s: 0.0 };
     let from = s.state.career.log.len();
-    let mut race = Race { axis, fund: format!("fund_{axis}"), max_runs, case, best: Fx::ZERO, last_day: 0, fund_day: None, trade_day: None, from };
+    let mut race = Race { axis, fund: format!("fund_{axis}"), max_runs, case, best: Fx::ZERO, last_day: 0, fund_day: None, trade_day: None, trade_seen: false, from };
     career::drive(&mut s, agent, max_ticks, &mut race)?;
     if !career::Watch::done(&race, &s) && race.last_day > 0 {
         race.end_run(&s, false);

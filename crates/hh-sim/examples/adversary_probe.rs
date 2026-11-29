@@ -1,7 +1,10 @@
 //! An adversary's life in one sim career (155): each day's speculator pressure and
-//! fund count, beside the Attention the rules-53 formula (1 per unit launched, 0.5 a
+//! speculator count, beside the Attention the rules-53 formula (1 per unit launched, 0.5 a
 //! day lost, present at 500) would have reached on the same launches. Prints the
 //! first day each reaches its first arrival, and a sample line every 100 days.
+//! Since 162 (rules 55) pressure comes from credits earned, not cargo: the `launched` and
+//! `old` columns, read back from the pressure, are credits × `speculator_per_credit`, not
+//! cargo; `trace --at` prints the adversary lines for a current read.
 //! `cargo run --release -p hh-sim --example adversary_probe -- [agent] [seed] [retirements]`
 use hh_core::modules::attention;
 use hh_core::record::Session;
@@ -44,7 +47,7 @@ impl Watch for Probe {
         }
         if day % 100 == 0 {
             println!(
-                "run {run} day {day:>5}: launched {:>10.0} old {:>8.1} | pressure {:>8.1} funds {n}",
+                "run {run} day {day:>5}: launched {:>10.0} old {:>8.1} | pressure {:>8.1} speculators {n}",
                 sold.to_f64(),
                 self.old.to_f64(),
                 attention::pressure(g, attention::SPECULATORS).to_f64()
@@ -71,5 +74,5 @@ fn main() {
     let mut ag = agents::build(agent, seed, &ms).unwrap();
     let mut w = Probe { retirements, old: Fx::ZERO, cargo_seen: Fx::ZERO, last: Fx::ZERO, decay, old_first: None, new_first: None, max_count: 0 };
     drive(&mut s, ag.as_mut(), 60_000, &mut w).unwrap();
-    println!("old first present (run, day): {:?}; new first fund: {:?}; most funds at once: {}", w.old_first, w.new_first, w.max_count);
+    println!("old first present (run, day): {:?}; new first speculator: {:?}; most speculators at once: {}", w.old_first, w.new_first, w.max_count);
 }

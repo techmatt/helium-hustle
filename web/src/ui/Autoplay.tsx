@@ -5,7 +5,7 @@
 import { useState } from 'preact/hooks';
 import { engine } from '../engine';
 import { listCheckpoints, removeCheckpoint } from '../save';
-import { autoplay, loadCheckpoint, setAutoplay, setAutoplayParam, type Store } from '../store';
+import { autoplay, checkpointLoads, loadCheckpoint, setAutoplay, setAutoplayParam, type Store } from '../store';
 
 const TIP =
   'Autoplayer: a sim player plays this game live, at the speed set, until switched off; ' +
@@ -32,7 +32,7 @@ export function AutoplayBar({ s }: { s: Store }) {
           >
             {p.options.map((o) => (
               <option key={o.id} value={o.id} title={o.says}>
-                {o.id === 'none' ? 'none' : o.id.charAt(0).toUpperCase() + o.id.slice(1)}
+                {o.id.charAt(0).toUpperCase() + o.id.slice(1)}
               </option>
             ))}
           </select>
@@ -49,24 +49,37 @@ export function Checkpoints() {
   return (
     <div class="checkpoints" data-testid="checkpoints">
       <p>Checkpoints {list.length === 0 && <span class="muted small">(none yet: switching the autoplayer off saves one)</span>}</p>
-      {list.map((c) => (
-        <p key={c.at} class="checkpoint">
-          <span>{c.name}</span> <span class="muted small">{new Date(c.at).toLocaleString()}</span>{' '}
-          <button type="button" class="checkpoint-load" onClick={() => loadCheckpoint(c)}>
-            Load
-          </button>{' '}
-          <button
-            type="button"
-            class="checkpoint-delete"
-            onClick={() => {
-              removeCheckpoint(c.at);
-              redraw((n) => n + 1);
-            }}
-          >
-            Delete
-          </button>
-        </p>
-      ))}
+      {list.map((c) => {
+        // One from another rules revision or config is listed with its Load off (165: it
+        // was refused only after the click).
+        const loads = checkpointLoads(c);
+        const why = c.save.revision !== engine.rulesRevision() ? `rules ${c.save.revision}, this build plays ${engine.rulesRevision()}` : 'another config';
+        return (
+          <p key={c.at} class="checkpoint">
+            <span>{c.name}</span> <span class="muted small">{new Date(c.at).toLocaleString()}</span>{' '}
+            {!loads && <span class="muted small">({why}: it can't load) </span>}
+            <button
+              type="button"
+              class="checkpoint-load"
+              disabled={!loads}
+              title={loads ? undefined : `Saved on ${why}`}
+              onClick={() => loadCheckpoint(c)}
+            >
+              Load
+            </button>{' '}
+            <button
+              type="button"
+              class="checkpoint-delete"
+              onClick={() => {
+                removeCheckpoint(c.at);
+                redraw((n) => n + 1);
+              }}
+            >
+              Delete
+            </button>
+          </p>
+        );
+      })}
     </div>
   );
 }

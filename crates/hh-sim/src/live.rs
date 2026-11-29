@@ -58,11 +58,12 @@ impl Seat {
     }
 }
 
-/// The players the toolbar offers, weakest first: name, what it is.
+/// The players the toolbar offers, weakest first: name, what it is (with an ideology, see
+/// [`ideology_says`]).
 pub const PLAYERS: &[(&str, &str)] = &[
-    ("casual", "the author at casual's sparse looks on casual's plan"),
-    ("medium", "the author on the medium plan"),
-    ("skilled", "the skilled proxy: the author on the skilled plan, no oracle rollouts"),
+    ("casual", "the author at casual's sparse looks on casual's plan (with an ideology: see Ideology)"),
+    ("medium", "the author on the medium plan (with an ideology: see Ideology)"),
+    ("skilled", "the skilled proxy: the author on the skilled plan, no oracle rollouts (with an ideology: its skilled axis plan)"),
 ];
 
 /// The ideologies the toolbar offers: `none`, then the axes (`hh_core::content::AXES`).
@@ -70,10 +71,36 @@ pub fn ideologies() -> Vec<&'static str> {
     std::iter::once("none").chain(AXES.iter().copied()).collect()
 }
 
-/// The agent spec for a player and an ideology (player strategy, docs/rulings/sim.md).
+/// An Ideology option's tooltip: what the players play with it (`spec_for`).
+pub fn ideology_says(id: &str) -> String {
+    if id == "none" {
+        return "no axis: each player's own plan".into();
+    }
+    format!(
+        "funds {id}: skilled plays the {id} skilled plan; medium and casual their own plan until the medium start's projects \
+         (Blueprint Archive, Lunar Cartography, Foundation Grant) are done, then the {id} medium plan"
+    )
+}
+
+/// The agent spec for a player and an ideology on `g` (player strategy, docs/rulings/sim.md).
 /// An axis plays that axis's plan (`axis_<axis>_<skill>`, with the `commit` knob, as
 /// `hh-sim axes`); casual, with no axis plan of its own, plays the medium axis plan at
-/// its own looks.
+/// its own looks. The medium axis plans are searched from the medium start (its projects
+/// done, `axes::MEDIUM_START`) and bank for those projects from day 0: until the career has
+/// them, medium and casual play their own plan committed to the axis (165: from a fresh
+/// game they bought almost nothing in run 1).
+pub fn spec_for(player: &str, ideology: &str, g: &GameState) -> Result<String, String> {
+    let s = spec(player, ideology)?;
+    let started = crate::axes::MEDIUM_START.iter().all(|p| hh_core::modules::projects::completed(g, p));
+    if ideology == "none" || player == "skilled" || started {
+        return Ok(s);
+    }
+    let k = AXES.iter().position(|a| *a == ideology).map_or(0, |k| k + 1);
+    let looks = if player == "casual" { format!("{},", crate::search::CASUAL_KNOBS) } else { String::new() };
+    Ok(format!("author:{looks}commit={k},plan={player}"))
+}
+
+/// [`spec_for`] on a career with the medium start's projects done: the axis plans as named.
 pub fn spec(player: &str, ideology: &str) -> Result<String, String> {
     let looks = match player {
         "casual" => format!("{},", crate::search::CASUAL_KNOBS),
@@ -110,7 +137,7 @@ pub struct Live {
 
 impl Live {
     pub fn new(state: GameState, ms: Milestones, player: &str, ideology: &str) -> Result<Live, String> {
-        let spec = spec(player, ideology)?;
+        let spec = spec_for(player, ideology, &state)?;
         let s = Session::resume(state)?;
         let seat = Seat::new(agents::build(&spec, s.state.seed, &ms)?, s.state.career.run_number);
         Ok(Live { s, seat, ms, player: player.into(), ideology: ideology.into(), spec })
@@ -118,7 +145,7 @@ impl Live {
 
     /// Another player or ideology: a fresh seat at the same game, looking at once.
     pub fn set(&mut self, player: &str, ideology: &str) -> Result<(), String> {
-        let spec = spec(player, ideology)?;
+        let spec = spec_for(player, ideology, &self.s.state)?;
         let agent = agents::build(&spec, self.s.state.seed, &self.ms)?;
         // The run it last saw is the game's now: no new-run hook for a run under way.
         self.seat = Seat::new(agent, self.s.state.career.run_number);
@@ -131,6 +158,15 @@ impl Live {
     /// own copy, which then equals [`Live::state`].
     pub fn look(&mut self, state: GameState) -> Look {
         self.s.state = state;
+        // The medium start's projects done since: the axis plan takes the seat.
+        if let Ok(spec) = spec_for(&self.player, &self.ideology, &self.s.state) {
+            if spec != self.spec {
+                if let Ok(agent) = agents::build(&spec, self.s.state.seed, &self.ms) {
+                    self.seat.replace(agent);
+                    self.spec = spec;
+                }
+            }
+        }
         let from = self.s.actions().len();
         let next = self.seat.look(&mut self.s, |_| {});
         let actions = self.s.actions()[from..].iter().map(|a| a.action.clone()).collect();
@@ -229,5 +265,28 @@ mod tests {
         play(&r, &mut live, &mut g, 300);
         live.set("skilled", "rationalist").unwrap();
         play(&r, &mut live, &mut g, 300);
+    }
+
+    /// Medium and casual with an ideology, from a fresh game, play their own plan committed
+    /// to the axis and build (165: the axis medium plan banked for the medium start's
+    /// projects and bought almost nothing); once those projects are done, the axis plan.
+    #[test]
+    fn an_ideology_from_a_fresh_game_still_builds() {
+        let (r, ms, g0) = fresh(7);
+        assert_eq!(spec_for("medium", "humanist", &g0).unwrap(), "author:commit=2,plan=medium");
+        assert_eq!(spec_for("casual", "nationalist", &g0).unwrap(), "author:min_gap=120,commit=1,plan=casual");
+        assert_eq!(spec_for("skilled", "humanist", &g0).unwrap(), spec("skilled", "humanist").unwrap());
+        for i in AXES {
+            let mut g = g0.clone();
+            let mut live = Live::new(g.clone(), ms.clone(), "medium", i).unwrap();
+            play(&r, &mut live, &mut g, 1500);
+            let built = g.career.lifetime.buildings_built + g.run.stats.buildings_built;
+            assert!(built > 3, "{i}: buildings bought: {built}");
+        }
+        let started = r.start(7, Some(&crate::axes::medium_start()));
+        let mut live = Live::new(g0.clone(), ms, "medium", "humanist").unwrap();
+        assert_eq!(live.spec, "author:commit=2,plan=medium");
+        live.look(started);
+        assert_eq!(live.spec, spec("medium", "humanist").unwrap(), "the axis plan once the medium start's projects are done");
     }
 }

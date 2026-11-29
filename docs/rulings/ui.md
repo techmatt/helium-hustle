@@ -50,8 +50,8 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   the swarm's reveal (1.6): the global projects' section reads "Global" until then.
 - **Adversaries view and tracker (Matt, 2026-11-28; 155).** One card per adversary seen in the
   career, kept (count 0) once seen: art, name, a one-line description in the story voice,
-  status and count, a pressure bar with arrival and drift odds, what draws them ("every unit
-  of cargo you launch"), what they do, and only the counters unlocked, never hints. The left
+  status and count, a pressure bar with arrival and drift odds, what draws them ("every credit
+  you earn" since 162), what they do, and only the counters unlocked, never hints. The left
   column has an Adversaries block under Ideology (icon, name, count) while a seen adversary's
   count is above 0 or pressure is building (*default (155):* a new entity's odds above 0;
   never for one unseen); a click opens the view. The speculators' portrait: Matt's pick 4,

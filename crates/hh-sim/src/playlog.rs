@@ -178,10 +178,29 @@ impl Log {
             None | Some(Value::Null) => None,
             Some(s) => Some(serde_json::from_value(s.clone()).map_err(|e| format!("header scenario: {e}"))?),
         };
-        let mut actions: Vec<Stamped> = match h.get("prior_actions") {
-            None | Some(Value::Null) => Vec::new(),
-            Some(a) => serde_json::from_value(a.clone()).map_err(|e| format!("header prior_actions: {e}"))?,
-        };
+        // One element at a time, as the action lines are (165: one stale prior action, from
+        // a checkpoint's log on another build, refused the whole log): an unreadable one is
+        // listed with them, an accelerator still counted by its kind.
+        let mut actions: Vec<Stamped> = Vec::new();
+        let mut prior_unreadable: Vec<(u64, String)> = Vec::new();
+        let mut prior_accelerated = false;
+        match h.get("prior_actions") {
+            None | Some(Value::Null) => {}
+            Some(Value::Array(list)) => {
+                for (i, a) in list.iter().enumerate() {
+                    match serde_json::from_value::<Stamped>(a.clone()) {
+                        Ok(s) => actions.push(s),
+                        Err(e) => {
+                            let tick = a.get("tick").and_then(Value::as_u64).unwrap_or(0);
+                            prior_unreadable.push((tick, format!("header prior_actions[{i}]: {e}")));
+                            let k = a.pointer("/action/cheat/kind").and_then(Value::as_str);
+                            prior_accelerated |= matches!(k, Some("boost" | "autopilot" | "cheat_building" | "complete_research"));
+                        }
+                    }
+                }
+            }
+            Some(_) => return Err("header prior_actions: not a list".to_string()),
+        }
         let text_of = |k: &str| h.get(k).and_then(Value::as_str).unwrap_or("").to_string();
         let mut log = Log {
             career: text_of("career"),
@@ -199,9 +218,9 @@ impl Log {
             rejected: BTreeMap::new(),
             panels: BTreeMap::new(),
             duplicates: 0,
-            accelerated: actions.iter().any(|a| is_accelerator(&a.action)),
+            accelerated: prior_accelerated || actions.iter().any(|a| is_accelerator(&a.action)),
             warnings,
-            unreadable: Vec::new(),
+            unreadable: prior_unreadable,
             record: None,
             // A checkpoint's log: its record starts fresh at that tick, so the first tick's
             // observation lists every goal met before it, the autoplayer's too.
@@ -737,7 +756,7 @@ pub fn report(path: &str, log: &Log, r: &Replayed, milestones: Milestones, human
     t.push('\n');
     t.push_str(&experiment::tables(&[sum], &loaded));
     let u = &r.time;
-    let _ = writeln!(t, "\n## Real time\n");
+    let _ = writeln!(t, "\n## Where the real time went\n");
     let _ = writeln!(
         t,
         "{} sessions, {} min played ({} min of it hidden), {} min closed between sessions; {} pauses{}",
@@ -825,5 +844,20 @@ mod tests {
         assert_eq!(mixed.actions.len(), 2, "its moves replay with the rest");
         let resumed = log_with(serde_json::json!({"human_from_tick": 300}), &[]);
         assert_eq!(resumed.human_from(), 302, "the record's catch-up tick is the autoplayer's");
+    }
+
+    /// A checkpoint log's prior action this build can't read is listed as unreadable, as an
+    /// action line's is; the log still loads (165: the whole log was refused).
+    #[test]
+    fn an_unreadable_prior_action_is_listed_not_fatal() {
+        let prior = serde_json::json!([
+            {"tick": 3, "action": {"type": "buy", "building": "solar_panel"}},
+            {"tick": 7, "action": {"type": "frobnicate"}},
+            {"tick": 9, "action": {"type": "cheat", "cheat": {"kind": "boost", "shape": "old"}}},
+        ]);
+        let log = log_with(serde_json::json!({"prior_actions": prior}), &[]);
+        assert_eq!(log.actions.len(), 1);
+        assert_eq!(log.unreadable.iter().map(|u| u.0).collect::<Vec<_>>(), vec![7, 9]);
+        assert!(log.accelerated, "an unreadable boost still counts by its kind");
     }
 }

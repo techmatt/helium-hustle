@@ -73,6 +73,12 @@ fn bad_input_is_a_usage_error() {
         vec!["objectives", "x.json", "--policy", "greedy"],
         vec!["frobnicate"],
         vec![],
+        // search (165): --stale takes no other option, no seeds, an unknown --require, and
+        // --require beside --agent are refused before any play.
+        vec!["search", "--stale", "--tier", "medium"],
+        vec!["search", "--eval", "skilled", "--seeds", "0"],
+        vec!["search", "--eval", "skilled", "--require", "propellant_synthesys"],
+        vec!["search", "--agent", "author", "--require", "propellant_synthesis"],
     ] {
         assert!(matches!(run(&args(&a)), Err(Fail::Usage(_))), "{a:?}");
     }

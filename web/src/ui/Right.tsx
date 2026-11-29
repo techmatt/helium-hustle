@@ -427,6 +427,15 @@ function describe(v: View, a: Activity): ComponentChildren {
     case 'unlock':
       // The one unlock logged so far: the program instructions (`program_logic`).
       return 'Programs can now use Build, Buy Land and verb lines';
+    // The timeline's lines (165: their ids showed, "swarm_overloaded").
+    case 'timeline':
+      return `Timeline ${a.id.replace(/^timeline_/, '')} began`;
+    case 'victory':
+      return 'Victory: the swarm overloaded';
+    case 'swarm_repelled':
+      return 'The swarm was driven back';
+    case 'earth_tech':
+      return `Earth tech: ${name(v, a.id)}`;
     default:
       return name(v, a.id);
   }

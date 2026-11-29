@@ -108,7 +108,7 @@ either sooner.
   the end (Godot's "advance day" last), forced retirement is checked after it, and the next
   run starts at once.
 - Candidate: the AI Consciousness Act's command boredom values replace the commands' own
-  (0.3 to 0.45 for Sell Cloud Compute, ×1.5, Matt 130); the handoffs say only that it
+  (0.3 to 0.45 for Sell Cloud Compute: ×1.5, Matt 130; 0.45 is 163's default); the handoffs say only that it
   modifies them.
 - Changed: Sell Cloud Compute adds 0.3 boredom an execution (Matt, 163; the Godot data's
   0.1 made it too effective an income).

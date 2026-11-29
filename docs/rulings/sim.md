@@ -105,7 +105,10 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   TypeScript. One bot: the autopilot shares its seat. Its moves are tagged `by: autoplayer`;
   `vs-human` reads a mixed career as human only from where Matt took over. *Defaults
   (158):* not marked `accelerated`; casual with an ideology plays the axis's medium plan at
-  casual's looks; Off after a reload; the 10 newest checkpoints kept.
+  casual's looks; Off after a reload; the 10 newest checkpoints kept. *Default (165, asked):*
+  medium and casual with an ideology play their own plan committed to the axis until the
+  career has the medium start's projects (the axis medium plans bank for them from day 0
+  and bought almost nothing on a fresh career), then the axis medium plan.
 - **Warning checks.** Surfaced, never gating; which are on: CLAUDE.md, *Warning checks*.
 - **Judge paused (Matt, 2026-11-27).** The judge's M2-M14 lines and run 1's length bands
   (ticks and real minutes) for author and casual are off (`judge.paused` in

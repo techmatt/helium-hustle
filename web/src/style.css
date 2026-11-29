@@ -358,7 +358,8 @@ ul.plain {
   border: none;
   background: none;
   padding: 2px 0;
-  color: var(--accent);
+  /* The text token (165: --accent read 3.82:1 on the light panel). */
+  color: var(--accent-text);
   cursor: pointer;
   font-size: 12px;
 }
@@ -1327,8 +1328,8 @@ tr.is-new td:first-child {
   visibility: hidden;
   padding: 0 2px;
 }
-/* 250 px, not the shared 290 (Matt, laptop-friendly): Core and Capacity share a row at
-   1440 px wide. */
+/* 250 px, not the shared 290 (Matt, laptop-friendly): three columns from about 1520 px
+   wide, where Core and Capacity can share a row (two at 1440: 151's check). */
 [data-panel='buildings'] .cards {
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   align-items: start;
@@ -2837,6 +2838,11 @@ button.go:hover:not(:disabled) {
 .adv-pressure .bar .fill {
   background: color-mix(in srgb, var(--tone) 50%, var(--track));
 }
+/* Dark's tones are light: at 50% the label read 3.5-4.2:1 on the fill (165); 35% keeps
+ * every adversary at 5:1 or better. */
+:root[data-theme='dark'] .adv-pressure .bar .fill {
+  background: color-mix(in srgb, var(--tone) 35%, var(--track));
+}
 .adv-odds {
   font-size: 13px;
 }
@@ -2867,8 +2873,10 @@ button.go:hover:not(:disabled) {
   cursor: pointer;
   font: inherit;
 }
+/* --hover, the background the adversary palette is checked on (165: light speculators'
+ * gold on --strip was 4.45:1). */
 .adv-row:hover {
-  background: var(--strip);
+  background: var(--hover);
 }
 .adv-row-icon .nav-icon,
 .adv-row-icon img {

@@ -681,10 +681,10 @@ pub fn tables(sums: &[Summary], l: &Loaded) -> String {
     }
     let _ = writeln!(t, "\nTargets (run windows): {}", targets_line(ms));
     if sums.iter().any(|s| !s.real.is_empty()) {
-        let _ = writeln!(
-            t,
-            "\n## Real time (projected by a human model, configs/sim/humans.json: real minutes; medians for run 1 and milestones, means over finished runs)\n"
-        );
+        // A play log's rows are its own clock (`playlog`'s "log"), no model's projection (165).
+        let own = sums.iter().flat_map(|s| &s.real).all(|r| r.human == "log");
+        let source = if own { "the log's own clock" } else { "projected by a human model, configs/sim/humans.json" };
+        let _ = writeln!(t, "\n## Real time ({source}: real minutes; medians for run 1 and milestones, means over finished runs)\n");
         let _ = writeln!(t, "{}", milestone_head(ms, "| Player | Human | Run 1 min | Run min | Min/dec |"));
         for s in sums {
             for r in &s.real {

@@ -524,7 +524,10 @@ function runTicks(ticks: number, toQuest = true): void {
   while (ticks > 0) {
     // The autoplayer's look falls due before the next tick: it acts, then the days go on
     // (a retirement it chose stops them: the summary holds the clock).
-    if (live && live.left <= 0 && autoplayLook()) {
+    // In a jump (not `toQuest`), only a retirement it chose stops the days: a popup its
+    // actions opened shows after, as a jump's quest changes do (165: the jump stopped at the
+    // first one, short of its days, unsaid).
+    if (live && live.left <= 0 && autoplayLook() && (toQuest || head().career.run_number !== run)) {
       // What its actions opened (a popup, the run summary) shows on the day it came, and
       // holds the clock as a click's would.
       ranLines = lines;
@@ -741,6 +744,19 @@ export function newGame(seed: string, scenario: Scenario | null, why = 'new game
   clearTold(told);
   save();
   refresh(true, 'intro');
+  // 50x and 200x wait for Accelerated Scheduling: a new game (a debug scenario has no
+  // intro to hold the clock) started at one without it plays at 10x (165: it ran on at
+  // 200x with no speed button lit).
+  const fast = store.view?.fast_speeds ?? false;
+  resumeSpeed = offeredSpeed(resumeSpeed, fast);
+  const sp = offeredSpeed(store.speed, fast);
+  if (store.storyPages.length === 0 && sp !== store.speed) {
+    clock.setSpeed(sp);
+    playlog.log('speed', { from: store.speed, speed: sp });
+    store.speed = sp;
+    save();
+    emit();
+  }
 }
 
 /** A fresh career on a random seed. */
@@ -1061,6 +1077,8 @@ function autoplayLook(): boolean {
     return false;
   }
   live.left = look.next;
+  // The plan it plays can change at a look (an axis plan once the medium start's projects are done).
+  autoplay.spec = live.ap.spec();
   if (look.actions.length === 0) return false;
   let run = head().career.run_number;
   for (const a of look.actions) {
@@ -1131,23 +1149,32 @@ function stopAutoplay(keep: boolean): void {
   setNotice(failed ? `Autoplayer off; the checkpoint could not be kept (${failed}).` : `Autoplayer off: saved checkpoint "${name}".`);
 }
 
+/** A checkpoint this build can load: its rules revision and config are this build's. */
+export function checkpointLoads(c: Checkpoint): boolean {
+  return c.save.revision === engine.rulesRevision() && c.save.configHash === configHash;
+}
+
 /** Loads a named checkpoint: the career in play closes its log, and the checkpoint's game
  * plays on under a new log (its actions so far as the header's prior actions, the human's
  * play read from where the autoplayer handed it back). The page reloads to it. */
 export function loadCheckpoint(c: Checkpoint): void {
   if (stoodDown) return setNotice(ANOTHER_TAB);
-  if (c.save.revision !== engine.rulesRevision() || c.save.configHash !== configHash) {
+  if (!checkpointLoads(c)) {
     return setNotice(`Checkpoint "${c.name}" is from another rules revision or config: it can't load.`);
   }
   stopAutoplay(false);
   abortAutopilot();
   clock.wake();
   checkpoint();
+  // No career id: the load opens a new log for it; paused, as a load after a jump. Storage
+  // full: the oldest checkpoints go first, as for the autosave (the one loading is in hand).
+  const loaded: Save = { ...c.save, careerId: undefined, record: null, speed: 0, page: playlog.pageId };
+  let failed = writeSave(loaded);
+  while (failed && dropOldestCheckpoint()) failed = writeSave(loaded);
+  // The career in play goes on (165: its log was closed before a failed write).
+  if (failed) return setNotice(`Checkpoint load failed (${failed}).`);
   playlog.log('career_end', { reason: `checkpoint loaded: ${c.name}` });
   playlog.log('session_end', { reason: 'checkpoint loaded' });
-  // No career id: the load opens a new log for it; paused, as a load after a jump.
-  const failed = writeSave({ ...c.save, careerId: undefined, record: null, speed: 0, page: playlog.pageId });
-  if (failed) return setNotice(`Checkpoint load failed (${failed}).`);
   // This page writes nothing more over it.
   stoodDown = true;
   clock.stop();

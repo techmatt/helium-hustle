@@ -74,7 +74,8 @@ tiers play `hh-sim axes`'s case (skilled: two runs; medium: the medium start, co
 scored by the run-1 projects (skilled), rank 5 reached, then career days to it. Progress
 goes to stderr. `--write` puts the tier's plan and settings into the file in place;
 `--stale [--write]` replays each tier's plan at its recorded settings and searches again
-only the tiers whose score moved; `--eval NAME` prints a plan's run-1 table (with
+only the tiers whose score moved (a hand-picked one, `chosen` or `kept`, is not written);
+`--eval NAME` prints a plan's run-1 table (with
 Propellant Synthesis's day and the bought goods), `--agent SPEC` any player's; `--knobs`;
 `--require R` (a read, never written) scores out a run 1 that doesn't research `R`.
 

@@ -46,7 +46,9 @@ const RIVAL_COLORS: Record<string, string> = {
 };
 
 /** Adversary class colors (159's palette), hues the axes leave empty. As text, an
- * adversary takes `--adv-<id>` in style.css, which has a readable variant per theme. */
+ * adversary takes `--adv-<id>` in style.css, which has a readable variant per theme. No
+ * screen draws an adversary chip yet, and glyphs.mjs (which reads the three maps above)
+ * has baked no glyph for one: a chip drawn today is a plain color square. */
 const ADVERSARY_COLORS: Record<string, string> = {
   speculators: '#e3a91b',
   rivals: '#9a3fbf',

@@ -37,6 +37,15 @@ export function num(x: Fx | number, digits = 1): string {
   return trim(n.toFixed(digits));
 }
 
+/** `num`, but a positive figure too small to show reads "<0.1" (at 1 digit), never "0":
+ * a speculator pool of 0.04 still draws Disrupt Speculators first, and an arrival odds of
+ * 0.03% still says one may come (165). Under 10, `digits` places; from 10 up, whole. */
+export function small(x: Fx | number, digits = 1): string {
+  const n = typeof x === 'number' ? x : Number(x);
+  const s = num(n, n < 10 ? digits : 0);
+  return n > 0 && s === '0' ? `<${(10 ** -digits).toFixed(digits)}` : s;
+}
+
 /** A stock on hand: `num`'s format, rounded down to what it shows under 10,000, so a stock
  * never reads as more than is held there. Prices are whole units, shown exactly under 10,000:
  * 5.96 titanium read "6" beside a Solar Panel's price of 6, short of titanium (138). From

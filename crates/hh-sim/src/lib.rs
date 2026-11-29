@@ -50,7 +50,7 @@ pub const USAGE: &str = "usage:
   hh-sim summarize GAMES.jsonl [--milestones F]    a read's games: each run, the milestones, the career at the end
   hh-sim agents                                    the ladder's rungs
   hh-sim search [--tier T] [--seeds N] [--first-seed S] [--budget N] [--threads T] [--max-ticks N] [--start a,b] [--write] [--eval NAME] [--agent SPEC] [--knobs k=v,...] [--stale] [--require R]
-                                                   plans by rollout (--tier skilled, medium, casual, axis_<axis>_<skill>; configs/sim/plans/, read at run time; --write: the tier in place; --stale: search again only tiers whose plan's recorded score moved; --eval: one plan's run-1 table, --agent: a player's; --knobs: the author knobs plans play at; --require R: a read scoring out a run 1 without research R)
+                                                   plans by rollout (--tier skilled, medium, casual, axis_<axis>_<skill>; configs/sim/plans/, read at run time; --write: the tier in place; --stale: search again only tiers whose plan's recorded score moved, with --threads and --write only, a hand-picked tier searched but not written; --eval: one plan's run-1 table, --agent: a player's; --knobs: the author knobs plans play at; --require R: a read scoring out a run 1 without research R)
   hh-sim axes [--seeds N] [--first-seed S] [--skills skilled,medium] [--axes a,b] [--runs N] [--max-ticks N]
               [--config F] [--set module.key=value]... [--threads T] [--fixed]
                                                    the ideology players on their axis plans: run and day each first reaches rank 5, the parity bars

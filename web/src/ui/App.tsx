@@ -81,9 +81,17 @@ export function App() {
       e.stopPropagation();
     };
     window.addEventListener('click', onClick, true);
+    // Its press, too: a double-click's second press selected the text it landed on (165:
+    // a whole panel highlighted after a double-click on the run summary's Continue).
+    const onDown = (e: MouseEvent) => {
+      if (!justMoved() || (e.target as Element | null)?.closest?.('.modal')) return;
+      e.preventDefault();
+    };
+    window.addEventListener('mousedown', onDown, true);
     return () => {
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('click', onClick, true);
+      window.removeEventListener('mousedown', onDown, true);
     };
   }, []);
   // A panel whose tile hides (a new run re-gates it) falls back to Buildings.
@@ -143,7 +151,9 @@ export function App() {
       {/* Never two modals at once: a story chain that came with a retirement waits for
           the summary's Continue (the clock stays stopped throughout). */}
       {!s.summary && s.storyPages.length > 0 && <StoryModal s={s} />}
-      <Ending v={s.view} />
+      {/* After the victory's popups are read (165: it covered the story modal, whose Enter
+          still turned its hidden pages). */}
+      {!s.summary && s.storyPages.length === 0 && <Ending v={s.view} />}
     </div>
   );
 }

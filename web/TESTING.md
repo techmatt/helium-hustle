@@ -91,12 +91,16 @@ Per pass:
   reaches 1.5 Friends in High Places, else in run 2 once the debug autopilot's *Next quest step* reaches it;
   then the Programs view and the right column's program edited.
 - **Run 2** at 10x, a reload, the replay check, the play log replayed by `hh-sim playlog` (a
-  release build, or `HH_SIM`: a fresh worktree has none, so build it first), and on the
-  first pass only a second tab and site data blocked.
+  release build, or `HH_SIM`: a fresh worktree has none, so build it first; rebuild it after
+  a content edit), and on the first pass only a second tab and site data blocked.
+- **The live autoplayer** (165, ~20 s): cheats on, every toolbar option taken, On at 10x, a
+  60-day jump with it on, Off's checkpoint listed and loaded (the page reloads to its day).
 - **At run 1's end and in every debug scenario** (each played, its panels audited): every
   breakdown opened; scenario-specific probes (`late_unlocks`: a pad's good switched, Recent
   Activity's unread count, an Events popup; `everything`: the takeovers, a program in every
-  text-grammar form, project funding steps under a held +). A career short of 1.5 is played
+  text-grammar form, project funding steps under a held +; `speculator_crowd`: one good a
+  pad, 10-day jumps to the first burst, its line, the card, tracker and pools against
+  Launch Pads' Markets, ~15 s). A career short of 1.5 is played
   on by *Next quest step*; after the scenarios *Everything* plays to the ending (~15 s) and
   every later-act panel is audited. The late panels again in the other theme; every
   building's card (`?all-cards`) in both. Cards with placeholder art are not findings.
@@ -110,6 +114,7 @@ warns (kind `qa`) while the tree's last report has one.
 npm run build && npx vite preview --port 0          # a static build: dev-server reloads break a pass
 HH_URL=http://localhost:<port>/ npm run qa           # required, as for e2e; ~6.5 min a pass, ~20 min in all (run 1 at 10x)
 HH_SEEDS=11 HH_WIDTHS=1280 npm run qa                # one pass at one width: ~6 min
+HH_LONG=12 HH_AUTOPLAY=skilled HH_WIDTHS=1280 npm run qa   # the autoplayer's long run: heap, frames, checkpoint storage
 ```
 
 Progress lines carry the pass's elapsed time (m:ss) at each quest and phase; its summary

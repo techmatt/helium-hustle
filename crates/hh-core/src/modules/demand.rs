@@ -1,6 +1,6 @@
 //! **demand**: each tradeable good's demand, from gradient noise, speculator
-//! pools, rival dumps, launch saturation, Promote and coupling, times the
-//! Nationalist bonus (docs/rules/demand.md).
+//! pools, rival dumps, launch saturation, Promote and coupling
+//! (docs/rules/demand.md).
 
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
 use crate::config::ModuleConfig;
@@ -268,8 +268,7 @@ fn burst_interval(r: &Rules, g: &mut GameState) -> u64 {
 }
 
 /// The daily demand update (before any building or program runs): pools decay (proportionally,
-/// plus each Arbitrage Engine's flat amount, both times the Nationalist
-/// bonus), promote, rival pressure and saturation fade, then demand is set.
+/// plus each Arbitrage Engine's flat amount), promote, rival pressure and saturation fade, then demand is set.
 pub fn update(r: &Rules, g: &mut GameState) {
     super::attention::day(r, g);
     let p = &r.p.demand;

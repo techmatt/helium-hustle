@@ -38,6 +38,9 @@ const ROW_IN_MS = 400;
 /** The categories folded, so a fold holds while rows re-pack (a resize, an unlock): a row
  * is folded while every section in it is; its header folds or unfolds them all. */
 const folded = new Set<string>();
+/** The categories the last layout showed: one new to it that joins a row whose others are
+ * all folded is folded too, so the row stays folded (165: it unfolded). */
+let laidCats = new Set<string>();
 
 function packMemory(v: View) {
   if (v.run !== pack.run || gameEpoch !== pack.epoch) {
@@ -88,6 +91,11 @@ export function Buildings({ s }: { s: Store }) {
   if (rows.length > 0) {
     mem.born = born;
     mem.laidOut = true;
+    for (const r of rows) {
+      const old = r.cats.filter((c) => laidCats.has(c));
+      if (old.length > 0 && old.length < r.cats.length && old.every((c) => folded.has(c))) r.cats.forEach((c) => folded.add(c));
+    }
+    laidCats = new Set(rows.flatMap((r) => r.cats));
   }
   return (
     <div class="panel" data-panel="buildings">
@@ -392,7 +400,8 @@ export function Card({ v, b, tags, fresh }: { v: View; b: BuildingView; tags: bo
               onClick={() => {
                 const n = b.sellable;
                 const all = n >= b.owned;
-                const what = all ? `all ${b.owned} ${b.name}` : `${n} of ${b.owned} ${b.name} (your last one stays)`;
+                // "Copies of": the content names are singular (165: "Sell all 4 Regolith Excavator?").
+                const what = all ? (b.owned === 1 ? `your one ${b.name}` : `all ${b.owned} copies of ${b.name}`) : `${n} of your ${b.owned} copies of ${b.name} (your last one stays)`;
                 if (confirm(`Sell ${what}? Bought copies refund their land and half their average price paid; free copies (starting or granted), nothing.`)) {
                   actAll(Array.from({ length: n }, () => ({ type: 'sell', building: b.id })));
                   if (all) soldOutAt = performance.now();

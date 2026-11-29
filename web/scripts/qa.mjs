@@ -18,8 +18,14 @@
 //   input      (also) a project rate step the engine refused, a held + from 0 that stopped
 //              early or stepped on after release, an Events popup that didn't hold the
 //              clock or whose OK's double-click reached under it, an autopilot quest step that
-//              never finished or left the quest where it was
-//   assets     an image that failed to load; a building card picture missing, not 96 px or
+//              never finished or left the quest where it was; the live autoplayer (after run
+//              2's play log) refusing an option, playing no day at 10x, a jump with it on
+//              short of its days, Off saving no checkpoint or one not listed loadable, a
+//              checkpoint loading to another day
+//   text       (also) scenario speculator_crowd played to its first burst: the burst line,
+//              the card's count against the tracker, each pool's figure (never "0" above
+//              0) on the card against Launch Pads' Markets
+//   assets     an image that failed to load; a building card picture missing, not 96 px (76 on a narrow card) or
 //              never shown; text in a bundled font at a weight or style it doesn't ship
 //   console    any page error or console.error, a failed replay check, a play log that
 //              `hh-sim playlog` doesn't reproduce
@@ -53,6 +59,8 @@
 //   HH_BROWSER a browser off the usual paths
 //   HH_PACE    <seconds>: instead, a first visit left at 1x that long (story pages turned every 10 s), a shot every 15 s
 //              (`<out>/pace/`)
+//   HH_AUTOPLAY with HH_LONG, skilled|medium|casual: the live autoplayer plays that career (cheats
+//              on), switched Off (a checkpoint) and On every 3 minutes; logs checkpoint storage too
 //   HH_LONG    <minutes>: instead, one career that long at 10x (Act 1's fastest), logging heap, DOM size,
 //              save size and the worst frame each minute (`<out>/long/`)
 // The DevTools harness (launch, waitFor, load, panel...) is scripts/cdp.mjs.
@@ -79,6 +87,9 @@ const NO_ART = [
 /** Act 1's fastest speed: 50x and 200x wait for Accelerated Scheduling (docs/rulings/game.md,
  * *Speed*), which only scenario everything's career holds. */
 const FAST = 10;
+/** HH_LONG's player: '' (Sell Cloud Compute in a program) or the live autoplayer's Player
+ * (HH_AUTOPLAY=skilled|medium|casual: cheats on, Off and On again every 3 minutes). */
+const AUTOPLAY = process.env.HH_AUTOPLAY ?? '';
 /** Run 1's speed: 10x by default; 3 plays it as a person would (about 3 minutes to a shipment). */
 const RUN1_SPEED = Number(process.env.HH_SPEED ?? FAST);
 /** The quests while Programming is not yet on sale (it goes on sale as 1.5 Friends in High Places starts). */
@@ -324,7 +335,12 @@ const AUDIT = `(() => {
       continue;
     }
     const r = img.getBoundingClientRect();
-    if (img.complete && (Math.round(r.width) !== 96 || Math.round(r.height) !== 96)) out.push({ kind: 'assets', what: 'card picture not 96 px: ' + c.dataset.id + ' ' + r.width + 'x' + r.height });
+    // 96 px, or 76 on a card whose content box is 280 px wide or less (151's narrow card;
+    // style.css's container query reads the content box).
+    const cs = getComputedStyle(c);
+    const inner = c.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const px = inner <= 280 ? 76 : 96;
+    if (img.complete && (Math.round(r.width) !== px || Math.round(r.height) !== px)) out.push({ kind: 'assets', what: 'card picture not ' + px + ' px: ' + c.dataset.id + ' ' + r.width + 'x' + r.height });
     const body = c.querySelector('.card-body')?.getBoundingClientRect();
     if (body && body.height < 95.5) out.push({ kind: 'overflow', what: 'card body shorter than its picture: ' + c.dataset.id + ' ' + body.height });
     for (const t of c.querySelectorAll('.card-text, .card-actions')) {
@@ -519,6 +535,8 @@ async function pass(seed, width, theme, others = []) {
     moment++;
     lastDay = await day().catch(() => lastDay);
     for (const f of await evaluate(AUDIT)) note(f.kind, f.what);
+    // A Recent Activity line ending in a content id (165: "swarm_overloaded", Earth techs).
+    for (const t of await evaluate(`[...document.querySelectorAll('[data-testid="events-activity"] li')].map((li) => li.textContent.trim()).filter((t) => /:\\s*[a-z0-9]+(_[a-z0-9]+)+$/.test(t))`)) note('text', `a raw id in Recent Activity: "${t}"`);
     for (const id of await evaluate(`[...document.querySelectorAll('.card.building img.card-art')].filter((i) => i.complete && i.naturalWidth === 192).map((i) => i.closest('.card').dataset.id)`)) artSeen.add(id);
     const worst = await evaluate(`(() => { const g = window.__qaFrames; const w = g ? g.worst : 0; if (g) g.worst = 0; return w; })()`);
     if (worst > FRAME_MS) note('frame', `a ${Math.round(worst)} ms frame gap before "${name}"`);
@@ -1478,6 +1496,9 @@ async function pass(seed, width, theme, others = []) {
       const under = await evaluate(`(() => { const e = document.elementFromPoint(${p.x}, ${p.y}); return e ? (e.closest('.card, button')?.className ?? e.tagName) : ''; })()`);
       const hint = await evaluate(`[...document.querySelectorAll('.buy-hint.short')].map((h) => h.textContent).join(' ')`);
       if ((await evaluate(owned)) !== o0 || hint) note('input', `a double-click on Continue: its second click landed on ${under} (Buy actions ${o0} -> ${await evaluate(owned)}${hint ? `, hint "${hint}"` : ''})`);
+      // Nor selects what it landed on (165: the whole panel under it highlighted).
+      if (await selection()) note('input', `a double-click on Continue selected text under it: "${(await selection()).slice(0, 40)}"`);
+      await evaluate('getSelection().removeAllRanges()');
       await sleep(500);
       if ((await run()) !== runBefore + 1) note('input', `forced retirement: after Continue the run is ${await run()}, not ${runBefore + 1}`);
       if ((await evaluate(`document.querySelector('#speeds button[aria-pressed="true"]')?.dataset.speed`)) !== '1') note('input', 'Continue after a forced retirement did not start the new run at 1x');
@@ -1503,6 +1524,129 @@ async function pass(seed, width, theme, others = []) {
       // Reproduced, or not checkable yet (no checkpoint at the last tick so far): fine.
       if (!/final state reproduced|no fingerprint at its last tick/.test(r.stdout ?? '')) note('console', `hh-sim playlog ${file}: ${(r.stdout + r.stderr).slice(0, 300)}`);
     } else note('console', `play log not checked (career ${career || '-'}, dir ${logDir || '-'}, ${existsSync(sim) ? 'hh-sim found' : `no ${sim}`})`);
+    /** The notice line's text ('' when none). */
+    const noticeText = () => evaluate(`document.getElementById('notice')?.textContent ?? ''`);
+    /** The live autoplayer (158; cheats on): its toolbar in the bottom bar, every option of
+     * every select taken without a refusal, On at 10x playing days, a jump ahead with it on
+     * playing every day asked (165: it stopped at the first popup), Off saving a checkpoint
+     * that lists with Load on, and Load reloading the page to that checkpoint's day. */
+    const autoplayProbe = async () => {
+      phase('the autoplayer');
+      try {
+        await page.cheats();
+        await waitFor(`!!document.getElementById('autoplay-toggle')`, 'the autoplayer toolbar', 3000);
+        await capture('autoplay-toolbar');
+        const selects = await evaluate(`[...document.querySelectorAll('#autoplay select')].map((s) => ({ id: s.id, value: s.value, options: [...s.options].map((o) => o.value) }))`);
+        if (!selects.length) note('input', 'the autoplayer toolbar has no parameter selects');
+        for (const s of selects) {
+          for (const o of s.options) {
+            await setValue(`#${s.id}`, o);
+            const said = await noticeText();
+            if (/Autoplayer:/.test(said)) note('input', `autoplayer ${s.id} = ${o} refused: ${said.slice(0, 120)}`);
+          }
+          await setValue(`#${s.id}`, s.value);
+        }
+        await click('#autoplay-toggle', 'autoplay on');
+        if ((await evaluate(`document.getElementById('autoplay')?.dataset.on`)) !== '1') note('input', `autoplay On did not take: ${(await noticeText()).slice(0, 120)}`);
+        const d0 = await day();
+        await speed(FAST);
+        await sleep(3000);
+        await speed(0);
+        await moments(await look());
+        if (await exists('[data-testid="summary"]')) await click('[data-testid="continue"]', 'continue');
+        const d1 = await day();
+        if (d1 === d0) note('input', `the autoplayer at ${FAST}x played no day in 3 s (day ${d0})`);
+        // A jump ahead with it on plays every day asked, unless a retirement ends the run.
+        const r0 = await run();
+        await page.cheats();
+        await setValue('#cheat-days', '60');
+        await click('#cheat-jump', 'jump 60 days');
+        await sleep(300);
+        const d2 = await day();
+        if ((await run()) === r0 && !(await exists('[data-testid="summary"]')) && d2 !== d1 + 60) note('input', `a 60-day jump with the autoplayer on went day ${d1} -> ${d2}`);
+        await moments(await look());
+        if (await exists('[data-testid="summary"]')) await click('[data-testid="continue"]', 'continue');
+        await capture('autoplay-on');
+        await page.cheats();
+        await click('#autoplay-toggle', 'autoplay off');
+        const said = await noticeText();
+        const name = (said.match(/saved checkpoint "([^"]+)"/) ?? [])[1];
+        if (!name) note('input', `autoplay Off saved no checkpoint: "${said.slice(0, 120)}"`);
+        await page.debugMenu();
+        const rows = await evaluate(`[...document.querySelectorAll('[data-testid="checkpoints"] .checkpoint')].map((p) => ({ text: p.textContent, off: p.querySelector('.checkpoint-load')?.disabled ?? true }))`);
+        await capture('autoplay-checkpoints');
+        const row = rows.find((r) => name && r.text.includes(name));
+        if (name && !row) note('input', `checkpoint "${name}" not listed in Options`);
+        else if (row?.off) note('input', `checkpoint "${name}" listed with its Load off`);
+        if (row && !row.off) {
+          const want = await day();
+          await click('[data-testid="checkpoints"] .checkpoint .checkpoint-load', 'load checkpoint');
+          await sleep(1500);
+          await waitFor(READY, 'the page after a checkpoint load', 30000);
+          await evaluate(FRAMES);
+          await moments(await look());
+          if ((await day()) !== want) note('input', `a checkpoint loaded to day ${await day()}, saved on day ${want}`);
+        }
+      } catch (e) {
+        note('input', `autoplayer probe: ${String(e).slice(0, 160)}`);
+      }
+      try {
+        await page.debugMenu();
+        if (await evaluate(`document.getElementById('cheats-toggle')?.checked`)) await click('#cheats-toggle', 'cheats off');
+      } catch {}
+    };
+    /** Scenario speculator_crowd (162): five speculators, played on to their first burst
+     * (10-day jumps): the Recent Activity line names the target and the splash, the card's
+     * count, the tracker's and the burst's pools agree, each market's pool reads the same
+     * on the card and in Launch Pads' Markets (with Market Awareness), and no pool reads 0
+     * while above 0 (165: "<0.1"). */
+    const speculatorProbe = async (when) => {
+      const burst = `!!document.querySelector('[data-testid="events-activity"] li[data-kind="speculator_burst"]')`;
+      try {
+        // One good a pad, as the scenario says: four pads on Helium-3 never fill from its stock,
+        // so nothing launches and no burst comes.
+        await panel('launch_pads');
+        const goods = ['he3', 'titanium', 'circuits', 'propellant'];
+        for (let i = 0; i < goods.length; i++) if (await exists(`.card.pad[data-pad="${i}"] select`)) await setValue(`.card.pad[data-pad="${i}"] select`, goods[i]);
+        for (let i = 0; i < 45 && !(await evaluate(burst)); i++) {
+          await page.cheats();
+          await setValue('#cheat-days', '10');
+          await click('#cheat-jump', 'jump 10 days');
+          await sleep(150);
+          await page.readStory();
+          if (await exists('[data-testid="summary"]')) break;
+        }
+        if (!(await evaluate(burst))) return note('input', `${when}: no speculator burst by day ${await day()}`);
+        const line = await evaluate(`document.querySelector('[data-testid="events-activity"] li[data-kind="speculator_burst"]').textContent`);
+        // After its date; the chip's SVG title repeats the good's name in the text, unseen.
+        if (!/^Year \d+, day \d+: Speculator surge: [\d.,KM]+ speculators target .+, [\d.,KM]+ more spill onto the other markets$/.test(line.trim())) note('text', `${when}: the burst line reads "${line}"`);
+        await panel('adversaries');
+        await capture(`scenario-${when}-burst`);
+        const card = await evaluate(`(() => {
+          const c = document.querySelector('[data-testid="adversary-speculators"]');
+          const pools = Object.fromEntries([...document.querySelectorAll('[data-testid="speculator-pools"] tr')].map((tr) => [tr.children[0].textContent.trim(), tr.children[1].textContent.trim()]));
+          return { count: c?.dataset.count ?? null, name: c?.querySelector('[data-testid="adversary-count-speculators"]')?.textContent ?? '',
+            tracker: document.querySelector('[data-testid="adversary-tracker"] [data-adversary="speculators"] .adv-row-count')?.textContent ?? null, pools };
+        })()`);
+        if (card.name !== `Speculators: ${card.count}`) note('text', `${when}: the card reads "${card.name}" with ${card.count} speculators`);
+        if (card.tracker !== null && card.tracker !== card.count) note('text', `${when}: the tracker reads ${card.tracker}, the card ${card.count}`);
+        const pools = Object.entries(card.pools);
+        if (!pools.length) note('text', `${when}: no speculator pools on the card after a burst`);
+        for (const [good, t] of pools) if (!/^Speculators: (<0\.1|[\d.,KM]+)$/.test(t) || t === 'Speculators: 0') note('text', `${when}: ${good}'s pool reads "${t}"`);
+        await panel('launch_pads');
+        const markets = await evaluate(`(() => {
+          const t = document.querySelector('[data-panel="launch_pads"] .grid-table');
+          const heads = [...(t?.querySelectorAll('thead th') ?? [])].map((th) => th.textContent.trim());
+          const col = heads.indexOf('Speculators');
+          return col < 0 ? null : Object.fromEntries([...t.querySelectorAll('tbody tr')].map((tr) => [tr.children[0].textContent.trim(), tr.children[col].textContent.trim()]));
+        })()`);
+        if (markets) for (const [good, t] of pools) if (markets[good] !== undefined && `Speculators: ${markets[good]}` !== t) note('text', `${when}: ${good}'s pool reads "${t}" on the card, "${markets[good]}" in Markets`);
+        await capture(`scenario-${when}-markets`);
+      } catch (e) {
+        note('input', `${when}: speculator probe: ${String(e).slice(0, 160)}`);
+      }
+    };
+    await autoplayProbe();
     phase('the debug scenarios');
     // Every debug-menu scenario, every panel it shows, a few days played. The list is in
     // the Debug fold, closed again once Options remounts: open it before reading.
@@ -1548,6 +1692,7 @@ async function pass(seed, width, theme, others = []) {
         await takeoverProbe(sc);
         await projectProbe(sc);
       }
+      if (sc === 'speculator_crowd') await speculatorProbe(sc);
       if (sc === 'late_unlocks') {
         await padProbe(sc);
         await unreadProbe(sc);
@@ -1569,6 +1714,10 @@ async function pass(seed, width, theme, others = []) {
       if (!(await exists('[data-testid="ending"]'))) note('input', `the autopilot's Everything ended without the ending: ${(await evaluate(`document.getElementById('accel-status')?.textContent ?? ''`)).slice(0, 120)}`);
       else ended = true;
       await knownFrame("the debug autopilot's ending");
+      // The outcome is the Epilogue's story, not Saga.tsx's stand-in (165: Overload's setup, then the stand-in).
+      const endText = await evaluate(`document.querySelector('[data-testid="ending"] blockquote')?.textContent ?? ''`);
+      const epilogue = JSON.parse(readFileSync(resolve(here, '../../content/events.json'), 'utf-8')).find((e) => e.id === 'qepilogue')?.story ?? '';
+      if (ended && !endText.startsWith(epilogue.split('\n')[0].trim())) note('text', `the Ending reads "${endText.slice(0, 80)}", not the Epilogue's outcome`);
       await capture('ending');
       await evaluate(`[...document.querySelectorAll('[data-testid="ending"] button')].find((b) => /Close/.test(b.textContent))?.click()`);
       await sleep(300);
@@ -1742,9 +1891,20 @@ async function longRun(minutes) {
   };
   await open();
   await js(`for (let i = 0; i < 40; i++) document.querySelector('[data-testid="story-next"]')?.click()`);
-  await js(`document.querySelector('.nav-tile[data-nav="commands"]').click()`);
-  await sleep(200);
-  await js(`document.querySelector('[data-testid="add-cloud_compute"]')?.click()`);
+  if (AUTOPLAY) {
+    // Cheats on (the toolbar's gate), the player picked; the loop below keeps it On.
+    await js(`document.querySelector('.nav-tile[data-nav="options"]').click()`);
+    await sleep(200);
+    await js(`document.querySelector('[data-testid="debug"] .fold-head')?.click()`);
+    await sleep(200);
+    await js(`const c = document.getElementById('cheats-toggle'); if (c && !c.checked) c.click();`);
+    await sleep(200);
+    await js(`const s = document.getElementById('autoplay-player'); if (s) { s.value = ${q(AUTOPLAY)}; s.dispatchEvent(new Event('change', { bubbles: true })); }`);
+  } else {
+    await js(`document.querySelector('.nav-tile[data-nav="commands"]').click()`);
+    await sleep(200);
+    await js(`document.querySelector('[data-testid="add-cloud_compute"]')?.click()`);
+  }
   await js(`document.querySelector('#speeds button[data-speed="${FAST}"]').click()`);
   const t0 = Date.now();
   let lastReload = t0;
@@ -1755,12 +1915,16 @@ async function longRun(minutes) {
     // Story texts, summaries and an empty program after a new run: as a player would.
     await js(`for (let i = 0; i < 40; i++) document.querySelector('[data-testid="story-next"]')?.click();
       document.querySelector('[data-testid="continue"]')?.click();
-      if (!document.querySelector('.lines li') && document.querySelector('[data-panel="commands"]')) document.querySelector('[data-testid="add-cloud_compute"]')?.click();
-      if (!document.querySelector('[data-panel="commands"]')) document.querySelector('.nav-tile[data-nav="commands"]')?.click();
+      if (${!AUTOPLAY}) {
+        if (!document.querySelector('.lines li') && document.querySelector('[data-panel="commands"]')) document.querySelector('[data-testid="add-cloud_compute"]')?.click();
+        if (!document.querySelector('[data-panel="commands"]')) document.querySelector('.nav-tile[data-nav="commands"]')?.click();
+      } else if (document.getElementById('autoplay')?.dataset.on === '0') document.getElementById('autoplay-toggle')?.click();
       if (document.querySelector('#speeds button[aria-pressed="true"]')?.dataset.speed !== '${FAST}') document.querySelector('#speeds button[data-speed="${FAST}"]').click();`);
     if (Date.now() - lastTheme > 180_000) {
       lastTheme = Date.now();
       await js(`localStorage.setItem('hh.theme', document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); document.documentElement.dataset.theme = localStorage.getItem('hh.theme')`);
+      // The autoplayer Off (a checkpoint saved) and the loop's next pass On again.
+      if (AUTOPLAY) await js(`document.getElementById('autoplay-toggle')?.click()`);
     }
     if (Date.now() - lastReload > 120_000) {
       lastReload = Date.now();
@@ -1772,7 +1936,9 @@ async function longRun(minutes) {
     const heap = (await send('Runtime.getHeapUsage')).result?.usedSize ?? 0;
     const row = await evaluate(`(() => { const g = window.__qaFrames; const w = g ? g.worst : 0; if (g) g.worst = 0;
       return { day: document.getElementById('day').textContent, run: document.getElementById('run').textContent,
-        nodes: document.getElementsByTagName('*').length, saveKb: Math.round((localStorage.getItem('hh.save') ?? '').length / 1024), worstFrame: Math.round(w) }; })()`);
+        nodes: document.getElementsByTagName('*').length, saveKb: Math.round((localStorage.getItem('hh.save') ?? '').length / 1024),
+        checkpointsKb: Math.round((localStorage.getItem('hh.checkpoints') ?? '').length / 1024), autoplay: document.getElementById('autoplay')?.dataset.on ?? '-',
+        notice: (document.getElementById('notice')?.textContent ?? '').slice(0, 80), worstFrame: Math.round(w) }; })()`);
     rows.push({ minute, heapMb: Math.round(heap / 1e5) / 10, ...row });
     const r = await send('Page.captureScreenshot', { format: 'png' });
     writeFileSync(resolve(dir, `${String(minute).padStart(2, '0')}.png`), Buffer.from(r.result.data, 'base64'));
@@ -1786,6 +1952,10 @@ async function longRun(minutes) {
     if (last.heapMb - first.heapMb > HEAP_GROWTH_MB / 2) findings.push(`heap grew ${first.heapMb} -> ${last.heapMb} MB`);
     if (last.nodes > first.nodes * 2 + 200) findings.push(`DOM grew ${first.nodes} -> ${last.nodes} elements`);
     if (last.saveKb > 2048) findings.push(`the save is ${last.saveKb} KB`);
+    // localStorage holds about 5 MB (UTF-16: ~2.5 M characters on some browsers).
+    for (const r of rows) if (r.saveKb + r.checkpointsKb > 4096) findings.push(`minute ${r.minute}: the save and checkpoints hold ${r.saveKb + r.checkpointsKb} KB`);
+    for (const r of rows) if (/could not|failed/i.test(r.notice)) findings.push(`minute ${r.minute}: notice "${r.notice}"`);
+    if (AUTOPLAY && rows.every((r) => r.day === first.day && r.run === first.run)) findings.push('the autoplayer never moved the day');
     for (const r of rows) if (r.worstFrame > FRAME_MS) findings.push(`minute ${r.minute}: a ${r.worstFrame} ms frame gap`);
   }
   for (const e of errs) findings.push(`console: ${e}`);

@@ -5,7 +5,7 @@
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import type { CommandView, Fx, ResearchView, View } from '../engine';
-import { boredomText, capitalize, commandTip, dateText, held, mult, num, perDay, signed, slotLetter } from '../format';
+import { boredomText, capitalize, commandTip, dateText, held, mult, num, perDay, signed, slotLetter, small } from '../format';
 import { act, justMoved, seen, store, type Store } from '../store';
 import { AxisMark, Bar, Breakdown, FlowLines, ResChip, Section, cardButton, freshClass, modText, name, navShown, numBelow, useHideCompleted, useHint } from './common';
 import { emblemArt } from './cardArt';
@@ -143,8 +143,8 @@ export function LaunchPads({ s }: { s: Store }) {
                   <ResChip v={v} id={m.good} /> {m.name}
                 </td>
                 <td>{m.demand !== null ? `${num(Number(m.demand) * 100, 0)}% (${m.tier})` : m.tier}</td>
-                {/* Under 10, a decimal: a pool of 0.4 still draws Disrupt Speculators first. */}
-                {specs && <td>{m.speculators !== null ? num(m.speculators, Number(m.speculators) < 10 ? 1 : 0) : '—'}</td>}
+                {/* Under 10, a decimal (and "<0.1", never 0): a pool of 0.04 still draws Disrupt Speculators first. */}
+                {specs && <td>{m.speculators !== null ? small(m.speculators) : '—'}</td>}
               </tr>
             ))}
           </tbody>

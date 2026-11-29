@@ -2,7 +2,7 @@
 //   node scripts/unit.mjs   (npm run unit)
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { boredomText, commandTip, dateText, delta, fillRate, held, num, perDay, signed, slotLetter } from '../src/format.ts';
+import { boredomText, commandTip, dateText, delta, fillRate, held, num, perDay, signed, slotLetter, small } from '../src/format.ts';
 import { inPanelOrder, panelEntries } from '../src/ui/resourceOrder.ts';
 import { navSlots } from '../src/ui/navSlots.ts';
 import { grownSizes, packSections } from '../src/ui/sectionPack.ts';
@@ -92,6 +92,8 @@ assert.equal(boredomText('0'), '');
 assert.equal(boredomText('-10'), '−10');
 // Ideology scores and ranks: a minus sign, none on a figure that shows as 0 (134).
 assert.deepEqual(['-12.5', '-0.01', '3', -2, 0].map((x) => signed(x)), ['−12.5', '0', '3', '−2', '0']);
+// A speculator pool or an arrival odds too small to show is "<0.1", never "0" (165).
+assert.deepEqual(['0.04', '0', '0.05', '9.96', '12.4', 0.003].map((x) => small(x)), ['<0.1', '0', '0.1', '10', '12', '<0.1']);
 // Program slots are lettered: A for the first.
 assert.deepEqual([0, 1, 4].map(slotLetter), ['A', 'B', 'E']);
 // The retirement summary's deltas round to the row's precision first: boredom growth moving

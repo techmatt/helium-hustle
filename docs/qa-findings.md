@@ -8,9 +8,9 @@ The checker that finds most of these is `web/scripts/qa.mjs` ([web/TESTING.md](.
 
 ## Fixed
 
-Rows 1-125 (bug hunts 007 to 122) are fixed, summarized here by kind so a hunt doesn't
+Rows 1-145 (bug hunts 007 to 134) are fixed, summarized here by kind so a hunt doesn't
 re-report them; the full rows are in git history (rows 1-77: this file before 032; 78-93:
-before 090; 94-116: before 122; 117-125: before 134). A new fixed row continues the table below, and a later prune folds it here.
+before 090; 94-116: before 122; 117-125: before 134; 126-145: before 165). A new fixed row continues the table below, and a later prune folds it here.
 
 - **Numbers and text** (#3, 13, 20, 32, 44, 45, 47, 53, 54, 64, 70): `num()` rounding and
   separators; signed ideology scores and next-rank targets; one floored `ranPercent`; "had"
@@ -59,6 +59,13 @@ before 090; 94-116: before 122; 117-125: before 134). A new fixed row continues 
   contrast; faked Rajdhani 400 and Plex 700; a Story card's cut first line; e2e's popup
   picture wait; Jump ahead refused under a popup; the summary's backdrop over a reload; gray
   skipped repeat dots.
+- **Rows 126-145:** the status bar's date slot; the summary's "ended on" date; the last
+  boredom phase's `{rate}`; popup keys per timeline (`runTag`); Sell's refund wording; Dome
+  relief, base growth and Foundation Grant wording; signed ideology figures; a Dome's
+  between-days rank becoming the career best; hh-sim `vs-human`/`axes` edges; `prose.py`'s
+  BOM and `#` lines; qa's program letters; a sell-out double-click buying back; the library's
+  save name per tab and run; e2e section 7; 1.5's reward and Electrochemistry wording;
+  building cards' effective values.
 
 Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_replays_…`,
 `a_partial_pass_building_that_ran_in_full_is_not_starved`, `unpaid_upkeep_withholds_…`,
@@ -70,22 +77,20 @@ New fixed rows go in a table here: `| # | Finding | Fix | Guard |`.
 
 | # | Finding | Fix | Guard |
 |---|---|---|---|
-| 126 | The status bar's date ("Year 1, day 202", 129) cut by its 100 px slot (104); qa let a 1 px ellipsis pass | 136 px; qa counts any ellipsis cut | qa *overflow*, 134's check.mjs |
-| 127 | The run summary's "ended on" date read the new run's day (day 1), or a day past the last day played | The date the status bar behind it shows | qa forced retirement, 134's check.mjs |
-| 128 | The last boredom phase's `{rate}` left out the yearly escalation that Stats counts | The view applies it | `the_last_boredom_phase_rate_counts_the_yearly_escalation` |
-| 129 | After a timeline ends, run 1 of the next met the first's popup and Events keys: project and event popups skipped, read marks kept | Keys carry the timeline (`runTag`) | `npm run unit` |
-| 130 | Sell hovers and Sell All said only land comes back (129 refunds half the average price paid; free copies nothing) | Say so | 134's check.mjs |
-| 131 | Wording: Dome relief to 1 place (rank −1's 0.45 read 0.5); Stats' base growth "before commands and Dream"; Research and Retirement "research resets" with kept items; Foundation Grant "2 Regolith Excavator and 1 Smelter and 2 Solar Panel" | 2 places; "buildings' relief and commands"; "but for items marked as kept"; "Regolith Excavator ×2, Smelter, Solar Panel ×2" | 134's check.mjs |
-| 132 | Ideology figures: "Rank -2" beside "−124"; "−0" for a decayed score; a negative carried score missing from the summary and Retirement, and carried rows and axis marks shown before Ideologies opens | `signed()`; either sign listed; gated on the Ideologies tile | `npm run unit` |
-| 133 | A rank reached by a Dome's nudge between days, then Retire, was shown in the summary but never became the career best (a lost rank-5 unlock) | A run's close raises the bests first (rules 47) | `a_rank_a_dome_reaches_between_days_…` |
-| 134 | hh-sim: `vs-human --agents , --skilled` panicked after playing; an older log buried its revision error under the usage; `--skilled` credited a retirement tick's landmark to the next run and a scenario's starting projects to run 1; `axes` dropped a run cut by `--max-ticks` | Usage error first; the revision named; the ended run; skipped; kept as `c` | hh-sim `cli` |
-| 135 | `prose.py import`: a BOM dropped the first entry; a text line starting with `#` cut its entry, unsaid | Both read | none (scripts) |
-| 136 | qa's grammar probe wrote `program 2`, read back `program B` since 129 | Letters | qa *text* |
-| 137 | A double-click on the last copy's Sell 1: its buttons (and an unshown card) go, so the second click bought it back or the card that slid under the pointer | No building card buys for 0.5 s after a sell-out | 134's check.mjs (a real double-click) |
-| 138 | The library's save name ("Program A, run 3") stayed when the tab or run changed: Save as new filed Program B under A's name | Keyed by tab and run | 134's check.mjs |
-| 139 | e2e section 7 red since 129: 063's L4 text numbers its slots (read back as letters), and boredom set to its cap no longer retires a base whose Domes relieve more than it grows | The sample lettered; Retire pressed | e2e |
-| 140 | Wording (134's, Matt 2026-11-27): AI Consciousness Act's reward read as relief; Electrochemistry hid that its project waits for Projects; the Ideologies intro left out rank 5's unlocks | "Sell Cloud Compute boredom 0.1 → 0.15" (the command's name; 136); "once Projects is available"; rank 5 on any axis completes 1.5 and opens that faction's global project | none (text) |
-| 145 | Building cards showed content rates, before modifiers, unsaid | Effective values, ▲ and the math on hover (Matt) | `building_lines_show_lasting_modifiers_…` |
+| 146 | A speculator pool under 0.05 and arrival odds under 0.05% read "0" (Disrupt still drew on it) | `small()`: "<0.1" | `npm run unit` |
+| 147 | Contrast: the tracker's count on hover (light, 4.45:1); "Show all" (light, 3.82:1); the pressure bar's label (dark, 3.5-4.2:1) | `--hover`; `--accent-text`; a 35% dark mix | qa *contrast*, contrast.mjs |
+| 148 | A jump ahead with the autoplayer on stopped at the first popup its moves opened, short of its days, unsaid | Plays on, as a jump does; popups after | qa *autoplayer* |
+| 149 | A failed checkpoint Load (storage full) had closed the career's log; one from another revision listed loadable | The save first, then the log; Load off, the reason shown | qa *autoplayer* |
+| 150 | A double-click on the run summary's Continue selected the panel's text under it | Its press is guarded as its click | qa forced retirement |
+| 151 | Victory: the Ending showed Overload's setup (150 moved the outcome), paragraphs run together, over the story modal (Enter turned its hidden pages) | The Epilogue's outcome (the quest in progress), after the popups | qa *text* (the ending) |
+| 152 | A folded Buildings row unfolded when a newly unlocked section joined it | The newcomer joins the fold | none (UI) |
+| 153 | A debug scenario started at 50x/200x kept it without Accelerated Scheduling, no button lit | Clamped as a load is | none (debug) |
+| 154 | hh-sim `search`: `--stale` ignored other options and `--write` replaced hand-picked (`chosen`, `kept`) tiers; `--seeds 0` panicked; a bad `--require` scored silently; `--eval casual` scored as skilled | Usage errors; hand-picked tiers not written; the tier's mode | hh-sim `cli` |
+| 155 | hh-sim: one unreadable prior action refused a checkpoint's log; `playlog`'s own clock titled "projected by a human model"; `axes`' `trade@` on every run after 1.4 | Listed as unreadable; headings; once | `an_unreadable_prior_action_is_listed_not_fatal` |
+| 156 | Wording: Arbitrage "clears" (drains 1 a day); Cloud Compute "each sale adds boredom" (none before Burnout); the price hover's "bought"; "Sell all 4 Regolith Excavator?"; "none"; stale docs (demand.md's 0.04, ui.md's cargo, row 55, "funds") | Reworded | none (text) |
+| 157 | qa: a narrow card's 76 px art (151) read as a finding; `speculator_crowd`'s pads all on Helium-3 never launched | The content box's width; one good a pad | qa |
+| 158 | The autoplayer, Medium or Casual with an ideology before the medium start's projects, idle all run 1 (the axis plan banks for them) | Its own plan committed to the axis until then (asked Matt) | `an_ideology_from_a_fresh_game_still_builds` |
+| 159 | Recent Activity showed ids for the timeline's lines ("swarm_overloaded", "timeline_2") and Earth techs | Worded; Earth techs in the view's names | qa *text* |
 
 ## Deferred (Matt's decisions)
 
@@ -103,6 +108,13 @@ New fixed rows go in a table here: `| # | Finding | Fix | Guard |`.
 | qa once (090, seed 45 at 1280): the debug autopilot's Everything reached super timeline 4 and the page answered nothing for 30 s, so the pass never reached the ending; the same seed passed on a rerun | Debug only; if it recurs, have the autopilot yield between chunks in late timelines |
 | A refusal notice stays up until the next accepted action or its ×, across days and a retirement (seen 160 days on, under 089's since-removed Run) | Clear it at a run's end, or fade it after ~5 s |
 | A program's tab light is red on a run's first day (and a scenario's start) before any day has run: "no steps ran", nothing wrong yet | No light (or a gray one) until the run's first day has played |
+| The Ending (151's fix) repeats the Epilogue's first page, read just before it | Drop the Ending modal (the Epilogue tells it), or give it its own text (Matt's call) |
+| The Epilogue's last intro page reads "Goal: None: the game is won. …" under a "Begin" button | A goal like "Keep the base running." and an "OK" (Matt's prose) |
+| A Buildings section keeps its header after its last card is sold (bonus copies of a building not yet unlocked) | Size sections by unlocked buildings only, as the ruling says |
+| `playlog --human-models` is parsed and loaded but changes nothing | Remove it from `playlog` |
+| The autoplayer's On/Off mashed saves one identical checkpoint per Off, pushing older ones out of the 10 kept | Skip a checkpoint at the newest one's tick |
+| `playlog`/`vs-human` say the autoplayer "played to tick N+1" on a checkpoint's log | Print the logged handover tick |
+| One word, "Speculators", for the count and for each market's pool units | A noun for pool units, everywhere at once (Matt's call; ruling 162 says "Speculators: n") |
 | None of Matt's play logs (rules 45 and older) replays on this build, and `vs-human --skilled` (131) runs on none of them: a 130 build (`baseline.py`) has no `--skilled` (134) | Fine for `playlog`; for `--skilled`, play a fresh career on the current build |
 
 

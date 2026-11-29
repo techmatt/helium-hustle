@@ -686,7 +686,7 @@ export interface View {
   project_done: ProjectDoneView[];
   achievement_list: AchievementView[];
   rivals: { id: string; name: string; good: string; dumps_seen: number }[];
-  /** Each adversary (docs/rules/attention.md): its count of entities (funds, crews), pressure, the mark the next
+  /** Each adversary (docs/rules/attention.md): its count of entities (speculators, crews), pressure, the mark the next
    * entity needs, today's arrival and drift odds; `building`: the count is above 0 or one may arrive; `seen`: it has
    * arrived at some point in the career. */
   adversaries: {

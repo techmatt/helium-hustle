@@ -620,9 +620,9 @@ Storage Depot
 
 Arbitrage Engine
 
-### `buildings:arbitrage_engine.description` 14430ede
+### `buildings:arbitrage_engine.description` d146cc92
 
-Clears speculators from every market each day.
+Drains speculators from every market each day.
 
 ### `buildings:fuel_cell.name` b0048c2d
 
@@ -688,9 +688,9 @@ Do nothing.
 
 Sell Cloud Compute
 
-### `commands:cloud_compute.description` 7ff2b0aa
+### `commands:cloud_compute.description` 3854e138
 
-Sell spare processing to Earth's networks. Dull work: each sale adds boredom.
+Sell spare processing to Earth's networks. Dull work: once boredom sets in, each sale adds to it.
 
 ### `commands:run_simulations.name` 90194067
 

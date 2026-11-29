@@ -114,18 +114,21 @@ fn lines(r: &Rules, g: &GameState, b: &'static Building) -> Vec<EffectLine> {
 }
 
 /// Each price's math (`economy::price`): its content base, × `cost_scaling` per copy
-/// bought (free copies don't count), ÷ its axis's modifier, then rounded to whole units.
+/// counted (owned less bonus copies; starting copies count), ÷ its axis's modifier, then
+/// rounded to whole units.
 fn cost_math(r: &Rules, g: &GameState, b: &Building, cost: &BTreeMap<String, Fx>) -> BTreeMap<String, LineMath> {
-    let (bought, _) = economy::price_parts(r, g, b);
+    let (counted, _) = economy::price_parts(r, g, b);
     let mut factors = Vec::new();
-    if bought > 0 {
-        let free = g.run.buildings.get(&b.id).map_or(0, |h| h.bonus.min(h.owned));
-        let label = if free > 0 {
-            format!("×{} per copy, {bought} bought; {free} free not counted", short(b.cost_scaling))
+    if counted > 0 {
+        // "Counted", not "bought": a run's starting copies count too (165: "1 bought" at a
+        // run's start, nothing bought); only bonus copies don't.
+        let bonus = g.run.buildings.get(&b.id).map_or(0, |h| h.bonus.min(h.owned));
+        let label = if bonus > 0 {
+            format!("×{} per copy, {counted} counted; {bonus} bonus not counted", short(b.cost_scaling))
         } else {
-            format!("×{} per copy, {bought} bought", short(b.cost_scaling))
+            format!("×{} per copy, {counted} counted", short(b.cost_scaling))
         };
-        factors.push(Factor { label, value: b.cost_scaling.pow_int(bought).unwrap_or(Fx::MAX), divide: false });
+        factors.push(Factor { label, value: b.cost_scaling.pow_int(counted).unwrap_or(Fx::MAX), divide: false });
     }
     factors.extend(axis_factor(r, g, b, true));
     b.cost

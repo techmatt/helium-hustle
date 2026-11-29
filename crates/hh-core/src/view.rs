@@ -75,7 +75,7 @@ pub struct ResourceView {
 }
 
 /// One factor in a card line's math: `× value` (`÷` when `divide`), named by its source
-/// ("Regolith Processing", "Nationalist rank 2", "1.5 per copy, 3 bought").
+/// ("Regolith Processing", "Nationalist rank 2", "1.5 per copy, 3 counted").
 #[derive(Debug, Clone, Serialize)]
 pub struct Factor {
     pub label: String,
@@ -693,6 +693,8 @@ fn names() -> &'static BTreeMap<Text, Text> {
         c.projects.iter().for_each(|x| name(&x.id, &x.name));
         c.achievements.iter().for_each(|x| name(&x.id, &x.name));
         c.rivals.iter().for_each(|x| name(&x.id, &x.name));
+        // An Earth tech's Recent Activity line names it (165: its id showed).
+        c.earth_tech.iter().for_each(|x| name(&x.id, &x.name));
         c.events.iter().filter(|e| !e.title.is_empty()).for_each(|x| name(&x.id, &x.title));
         names
     })
