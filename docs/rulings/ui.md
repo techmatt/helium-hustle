@@ -55,8 +55,9 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
 - **Ideologies view (Matt, 2026-11-26; 117).** The three axes carry gravitas: each a bold card
   with its emblem filling a 160 px left-edge slot, its name centered in its color, a large
   rank numeral and a full-width rank bar. Emblems (Matt's picks, 2026-11-26; 119, picker
-  `ideology_emblems_r1`): Nationalist the claim marker, Humanist the garden dome, Rationalist
-  the archive (`web/src/assets/ideology/`); an axis with no file shows its chip at 112 px.
+  `ideology_emblems_r1`): Humanist the garden dome, Rationalist the archive (kept in round 2),
+  Nationalist three armored interceptors over a fortified pad (Matt, 2026-11-28; 157, picker
+  `ideology_art_r2`) (`web/src/assets/ideology/`); an axis with no file shows its chip at 112 px.
   Each card shows its axis's modifier ×m (Matt, 2026-11-27; 129;
   [boredom.md](boredom.md)), and an output scaled by an axis shows that axis's icon beside it.
 - **Dates are years and days (Matt, 2026-11-27; 129).** Every player-facing date shows as

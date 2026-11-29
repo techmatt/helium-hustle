@@ -20,7 +20,8 @@ export function projectArt(id: string): string | undefined {
 }
 
 // Ideology emblems: one painted panel per axis (`src/assets/ideology/<axis>.webp`, 320x400, 2x
-// the Ideologies card's 160 px slot; made by experiments/results/119_no_partial_purchases/emblems.py).
+// the Ideologies card's 160 px slot; made by experiments/results/119_no_partial_purchases/emblems.py,
+// Nationalist since by experiments/results/157_ship_ideology_art_r2/emblems.py).
 const EMBLEMS = stems(import.meta.glob<string>('../assets/ideology/*.webp', { eager: true, query: '?url', import: 'default' }));
 
 /** The URL of an ideology axis's emblem, if it has one. */
