@@ -31,7 +31,10 @@ The game's other rulings are in [game.md](game.md); the rules themselves in
   display. Rank thresholds round to two significant figures after the
   geometric formula.
 - **AI Consciousness Act (Matt, 2026-11-27; 131).** Its one boredom entry is Cloud Compute
-  ×1.5; the Load Pads and Disrupt Speculators entries are gone.
+  ×1.5; the Load Pads and Disrupt Speculators entries are gone. *Default (163):* ×1.5 of
+  the new 0.3, so 0.45.
+- **Sell Cloud Compute's boredom (Matt, 2026-11-28; 163).** +0.3 an execution (was 0.1): it
+  was too effective; this slows it and pushes the player toward boredom-free income.
 - **Boredom tools (2026-11-27; 129, numbers placeholders, in `content/`).** Nationalist:
   the Recreation Dome, its cap increase ×m dominant in Act 1, plus a small daily relief ×m
   while working. Humanist: Dream, flat relief ×m (replacing an older per-rank factor), costs

@@ -308,7 +308,7 @@ fn commands_convert_in_full_or_not_at_all_and_never_past_a_cap() {
     program(&r, &mut g, &[("cloud_compute", 1)]);
     r.advance(&mut g, 1);
     assert_eq!(g.amount("credits"), f("5"));
-    assert_eq!(g.amount("boredom"), f("0.1") + f("0.1"), "phase growth plus the command's");
+    assert_eq!(g.amount("boredom"), f("0.1") + f("0.3"), "phase growth plus the command's");
     // Buy Titanium with half its credits: no partial purchase. It fails, nothing paid or
     // made, and notes what it was short of.
     set(&mut g, "credits", "10");

@@ -688,9 +688,9 @@ Do nothing.
 
 Sell Cloud Compute
 
-### `commands:cloud_compute.description` a9edde9f
+### `commands:cloud_compute.description` 7ff2b0aa
 
-Sell spare processing to Earth's networks. Dull work that adds a little boredom.
+Sell spare processing to Earth's networks. Dull work: each sale adds boredom.
 
 ### `commands:run_simulations.name` 90194067
 

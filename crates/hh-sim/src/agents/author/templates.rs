@@ -119,7 +119,8 @@ fn rate(v: &View, res: &str) -> Fx {
 pub(super) fn sustain_dreamers(v: &View, total: u32) -> u32 {
     let two = v.boredom.amount.mul_int(3) >= v.boredom.cap.mul_int(2);
     // An allowance of 0.2 boredom a processor a tick (mirrors no one value:
-    // twice Cloud Compute's 0.1, content/commands.json).
+    // set at twice Cloud Compute's old 0.1, below its 0.3 since rules 56; the
+    // next plan re-search may retune it, content/commands.json).
     let cmds = Fx::from_int(i64::from(total)).mul_ratio(1, 5);
     // Halved: Dream's relief is 2 a processor (mirrors configs/baseline.json
     // `dream.relief`, before the Humanist bonus).

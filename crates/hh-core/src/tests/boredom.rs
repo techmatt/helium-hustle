@@ -123,7 +123,8 @@ fn dream_and_theorize_relieve_by_their_axis_and_nudge_it() {
     let cmd = |id: &str| v.commands.iter().find(|c| c.id == id).unwrap().boredom;
     assert_eq!(cmd("dream"), f("-2.2"));
     assert_eq!(cmd("theorize"), f("-3.63"));
-    assert_eq!(cmd("cloud_compute"), f("0.1"));
+    // Sell Cloud Compute's card shows its +0.3 (Matt, 163).
+    assert_eq!(cmd("cloud_compute"), f("0.3"));
 }
 
 #[test]
