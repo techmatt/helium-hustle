@@ -1553,14 +1553,18 @@ async function everyPanel() {
     check(text > 20, `panel ${id} opens (${text} chars)`);
     await shot(`panel-${id}`);
   }
-  // Act 1's tiles: every nav row but those whose panel only a DRAFT quest (Acts 2 and 3) opens.
+  // Act 1's tiles: every nav row but those whose panel only a later act opens (story quests
+  // in file order from the one whose completion opens Act 2, 1.6, the quest before
+  // content/acts.json's Act 2 `opens_with`, on).
   const content = (f) => JSON.parse(readFileSync(resolve(here, `../../content/${f}`), 'utf8'));
-  const draftPanels = new Set(
-    content('events.json')
-      .filter((e) => (e.goal ?? '').startsWith('DRAFT'))
+  const chain = content('events.json').filter((e) => e.category === 'story');
+  const act2 = chain.findIndex((e) => e.id === content('acts.json').find((a) => a.act === 2).opens_with);
+  const laterPanels = new Set(
+    chain
+      .slice(act2 - 1)
       .flatMap((e) => (e.unlocks ?? []).filter((u) => u.type === 'enable_nav_panel').map((u) => u.panel)),
   );
-  const act1 = content('nav.json').map((n) => n.id).filter((id) => !draftPanels.has(id));
+  const act1 = content('nav.json').map((n) => n.id).filter((id) => !laterPanels.has(id));
   const missing = act1.filter((id) => !tiles.includes(id));
   check(!missing.length, `all ${act1.length} Act 1 nav tiles (content/nav.json) reachable: ${tiles.join(', ')}${missing.length ? `; missing ${missing.join(', ')}` : ''}`);
   check(!(await evaluate(`document.querySelector('.status').textContent`)).includes('CHEATED'), 'the bottom bar shows no CHEATED tag');

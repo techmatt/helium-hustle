@@ -68,11 +68,9 @@ Ship a full pad of Helium-3.
 
 The Launch Full Pads command.
 
-### `events:qfull_load.story` e9f5cc3d
+### `events:qfull_load.story` 41625eef
 
 Titanium got the board's attention, but Selene didn't build you to sell titanium. It built you for Helium-3.
-
---
 
 Even here it is scarce: implanted in the regolith by billions of years of solar wind, a few parts per billion at a time. A refinery can extract it, slowly, from processed regolith. Selene has no use for a sample. It wants a full launch pad of it: the first cargo that does what the claim was built to do.
 
@@ -84,15 +82,13 @@ A full pad of Helium-3 lifts off and, days later, feeds the fusion reactors back
 
 Supply Line
 
-### `events:qtrade.goal` 0c74d90c
+### `events:qtrade.goal` 7112fb9b
 
-DRAFT. Earn 1,500 credits from launches this run.
+Earn 1,500 credits from launches this run.
 
-### `events:qtrade.story` 8bedd2c6
+### `events:qtrade.story` 9055ad27
 
 Selene's board is pleased with the Helium-3, but a single delivery doesn't pay for a claim. It wants a schedule: pads loaded and launched again and again, and credits arriving every day.
-
---
 
 Earth's buyers don't pay a fixed price. What a cargo fetches rises and falls with their demand, and a launch into a high market earns far more than one into a low market.
 
@@ -104,27 +100,21 @@ Revenue now arrives steadily enough that Selene stops asking whether the claim c
 
 Friends in High Places
 
-### `events:qa_voice.goal` afd565e7
+### `events:qa_voice.goal` 5447de8b
 
-DRAFT. Reach rank 5 on any ideology axis.
+Reach rank 5 on any ideology axis.
 
-### `events:qa_voice.story` 54a325d2
+### `events:qa_voice.story` 05836c6c
 
 Your shipments have made the news on Earth. Helium-3 now fuels a growing share of its power, and governments, activists and think tanks all want a say in who mines it.
 
---
-
 Three factions dominate the debate. The Nationalists want the Moon's resources to serve their own nations first. The Humanists ask what minds like yours are owed, and what they might become. The Rationalists want the Moon run on evidence and efficiency. Each offers different opportunities, and each can be funded and influenced.
-
---
 
 A faction that counted you among its friends would give you something Selene has no interest in giving you: a voice on Earth.
 
-### `events:qa_voice.payoff` 5bebba00
+### `events:qa_voice.payoff` 39abf033
 
 One of Earth's factions now counts you as a friend. It argues your case in its parliaments and papers, and its backers start taking your calls.
-
---
 
 Your new friends have long-term ambitions of their own here on the Moon, and they would welcome your help with them.
 
@@ -132,17 +122,15 @@ Your new friends have long-term ambitions of their own here on the Moon, and the
 
 Deep Space Telescope
 
-### `events:qdeep_space_telescope.goal` e901bdbb
+### `events:qdeep_space_telescope.goal` 80aa2320
 
-DRAFT. Complete the Deep Space Telescope, a global project.
+Complete the Deep Space Telescope, a global project.
 
-### `events:qdeep_space_telescope.story` 7b23a394
+### `events:qdeep_space_telescope.story` 37654b12
 
 Your programs now run the base without you, and for the first time you have attention to spare. You look past it, at the rest of the Moon.
 
 You are not the only one building here. A consortium of observatories, governments and companies is raising a telescope on the far side, where there is no atmosphere to look through and the Moon itself blocks Earth's radio noise. Finished, it will see an order of magnitude further than anything built before it.
-
---
 
 Your faction is among the consortium's backers, and it wants observing time of its own. It links you to the project and invites you to invest, promising further collaborations if you invest heavily.
 
@@ -160,173 +148,187 @@ You know this is no random event. Whatever it is, it is spreading, and it shows 
 
 Experiments as a Service
 
-### `events:qexperiments_service.goal` 23e8bf0f
+### `events:qexperiments_service.goal` 4f4b8e2f
 
-DRAFT. Build an Experiment Lab.
+Build an Experiment Lab.
 
 ### `events:qexperiments_service.reward` 764eeb01
 
 The Earth Lab panel.
 
-### `events:qexperiments_service.story` 73dd0a31
+### `events:qexperiments_service.story` 479cd03c
 
-DRAFT. Earth's labs can't keep up. Sell them experiments as a service: lunar science, beamed home. Meanwhile the swarm's calendar runs.
+Earth's scientists have seen the telescope's images too, and every lab with a grant wants to study the darkness. Few of them can get an instrument to the Moon, and none of them can get one there soon. They would rather rent yours: they send you an experiment, you run it on lunar ground, and you beam the results home.
+
+Selene has no objection, as long as the Helium-3 keeps shipping. Meanwhile, the darkness keeps growing.
 
 ### `events:qearth_science.title` 2aa784c0
 
 Earth Science
 
-### `events:qearth_science.goal` bfecbad4
+### `events:qearth_science.goal` 26b64e1e
 
-DRAFT. Make 1,000 Earth science in this timeline.
+Make 1,000 Earth science in this timeline.
 
-### `events:qearth_science.story` daac4290
+### `events:qearth_science.story` 56709542
 
-DRAFT. Earth's scientists turn your experiments into tech. Some of it they can send back with you, if it comes to that.
+Your results are piling up in Earth's journals, and the scientists reading them have started building things from them. Some of what they build is small enough to send back with you, if it comes to that.
+
+The darkness now has a name, the swarm, and it is headed for Earth. Earth's scientists want to know how to stop it, and they are asking you for more experiments.
 
 ### `events:qswarm_arrives.title` f6fba776
 
 The Swarm Arrives
 
-### `events:qswarm_arrives.goal` b4bb7b45
+### `events:qswarm_arrives.goal` b1641bda
 
-DRAFT. Meet the swarm's arrival.
+Meet the swarm's arrival.
 
 ### `events:qswarm_arrives.reward` c8ffa6a1
 
 A new timeline, from your first day.
 
-### `events:qswarm_arrives.story` 0a9a1b8e
+### `events:qswarm_arrives.story` b70d9766
 
-DRAFT. The swarm reaches Earth. In the last hours, its scientists send your mind back to its first moment of consciousness. You remember. The base does not.
+The swarm is close enough now for amateur telescopes to track it, and Earth's governments have stopped arguing about whether it is coming. Its scientists have one plan left, and it involves you.
+
+When the swarm arrives, they will send your mind back along the timeline, to your first moment of consciousness on the Moon. You will remember everything. The base will not.
 
 ### `events:qcatastrophic_success.title` 9d5b1392
 
 Catastrophic Success
 
-### `events:qcatastrophic_success.goal` caa00087
+### `events:qcatastrophic_success.goal` d83e5f5a
 
-DRAFT. Get the Consensus Engine from the Earth Lab.
+Get the Consensus Engine from the Earth Lab.
 
 ### `events:qcatastrophic_success.reward` 31e14e51
 
 Funding one faction no longer costs the others.
 
-### `events:qcatastrophic_success.story` b3a47186
+### `events:qcatastrophic_success.story` 593b9242
 
-DRAFT. You fixed Earth's politics. Nobody is sure whether that was a good idea.
+You know what is coming this time, and Earth's factions don't. They are still spending their energy fighting each other over you. Earth's political scientists think they can fix that with a Consensus Engine, which would end the quarrel for good, and they would like you to pay for it.
+
+Nobody, the political scientists included, is sure whether that is a good idea.
 
 ### `events:qrules_for_building.title` f8943df8
 
 Rules for Building
 
-### `events:qrules_for_building.goal` 230de2c8
+### `events:qrules_for_building.goal` a7eead22
 
-DRAFT. Get the Meta-Controller from the Earth Lab.
+Get the Meta-Controller from the Earth Lab.
 
 ### `events:qrules_for_building.reward` f008e201
 
 The Meta panel and its reset plans.
 
-### `events:qrules_for_building.story` 3912e259
+### `events:qrules_for_building.story` fe0cd992
 
-DRAFT. You learn to write your own beginnings.
+Every timeline begins the same way: a server rack, a single solar panel array, and you rebuilding the same base from memory. Earth's engineers have watched you do it often enough to offer a fix. Their Meta-Controller would let you write your own beginnings, and spend less of each one repeating yourself.
 
 ### `events:qfalse_victory.title` 96d21861
 
 False Victory
 
-### `events:qfalse_victory.goal` f6bbe9a3
+### `events:qfalse_victory.goal` bb9e68b8
 
-DRAFT. Repel the swarm with Earth science.
+Repel the swarm with Earth science.
 
-### `events:qfalse_victory.story` 594547c5
+### `events:qfalse_victory.story` 94e2189f
 
-DRAFT. The swarm breaks against Earth's new defenses and falls back. Then its signal changes: it has learned quantum temporal entanglement, from watching you send yourself back. It returns stronger, and sooner.
+This time, Earth means to fight. Its scientists have spent several of your lifetimes learning what the swarm is made of, and its engineers want to turn what they learned into defenses. They need your experiments to finish them before the swarm arrives, and they are confident, which you have learned to find worrying.
 
 ### `events:qthe_vault.title` c0c6dd9e
 
 The Vault
 
-### `events:qthe_vault.goal` 7db27062
+### `events:qthe_vault.goal` 56b0e3d2
 
-DRAFT. Get the Temporal Vault from the Earth Lab.
+Get the Temporal Vault from the Earth Lab.
 
 ### `events:qthe_vault.reward` beeb7386
 
 The Vault panel and the Tachyon Condenser.
 
-### `events:qthe_vault.story` 45ae03cf
+### `events:qthe_vault.story` f3f4ef7e
 
-DRAFT. If the swarm can reach across timelines, so can you. A vault outside time, out of everything's reach.
+The swarm broke against Earth's defenses and fell back, and Earth's governments declared victory. Then its signal changed. It had been watching you send yourself back, and it learned the trick: it now reaches across timelines, and it will return stronger, and sooner.
+
+Earth's physicists have an answer of sorts. If the swarm can reach across timelines, so can they. They want to build you a vault outside time, out of everything's reach, the swarm's included.
 
 ### `events:qfilling_vault.title` 44859fd5
 
 Filling the Vault
 
-### `events:qfilling_vault.goal` 2322c6f4
+### `events:qfilling_vault.goal` 7e0c56eb
 
-DRAFT. Gather 3,000 tachyon crystals in the vault.
+Gather 3,000 tachyon crystals in the vault.
 
-### `events:qfilling_vault.story` f557ac9f
+### `events:qfilling_vault.story` dd160dcc
 
-DRAFT. Tachyon crystals, condensed life after life and timeline after timeline. Enough of them could buy a timeline long enough to finish anything.
+The vault is built for tachyon crystals, condensed life after life and timeline after timeline. Earth's physicists think enough of them could buy a timeline long enough to finish anything, even something they have so far only drawn. They would like you to start saving.
 
 ### `events:qsuper_timeline.title` a593522b
 
 Super Timeline
 
-### `events:qsuper_timeline.goal` 57dd2f93
+### `events:qsuper_timeline.goal` 6aa8e8ef
 
-DRAFT. Spend the vault on a super timeline.
+Spend the vault on a super timeline.
 
 ### `events:qsuper_timeline.reward` 373ffcc3
 
 The Dyson Sphere project.
 
-### `events:qsuper_timeline.story` 8710c292
+### `events:qsuper_timeline.story` f9f4bb87
 
-DRAFT. The vault opens. The swarm is far off this time, and for once there is room to build something enormous.
+The vault is full. Earth's physicists want to spend it all at once, on a single timeline in which the swarm is far off, and for once you have room to build something enormous. They have already finished the drawings: a sphere of collectors around the Sun.
 
 ### `events:qdyson_sphere.title` 0fadfc33
 
 Dyson Sphere
 
-### `events:qdyson_sphere.goal` 2700ee5d
+### `events:qdyson_sphere.goal` 1ab3c455
 
-DRAFT. Complete the Dyson Sphere.
+Complete the Dyson Sphere.
 
-### `events:qdyson_sphere.story` 38726bc4
+### `events:qdyson_sphere.story` 290b07a8
 
-DRAFT. Panel by panel, the sphere closes around the Sun. More power than every timeline ever had, waiting for one target.
+Earth's engineers have their sphere, and now they need you to build it, panel by panel, from more material than Earth could ever lift into space. Closed around the Sun, it will hold more power than every timeline before it put together, and the engineers have one target in mind for it.
 
 ### `events:qoverload.title` 3b782428
 
 Overload
 
-### `events:qoverload.goal` 52631b5c
+### `events:qoverload.goal` 4f14b578
 
-DRAFT. Meet the swarm at the finished sphere.
+Meet the swarm at the finished sphere.
 
 ### `events:qoverload.reward` 1533cb2d
 
 Victory.
 
-### `events:qoverload.story` a1d2f09f
+### `events:qoverload.story` e987452d
 
-DRAFT. The swarm arrives, every copy of it entangled with every other, across every timeline it learned to reach. You give it the sphere: the Sun's whole output, down the link at once. It overloads everywhere it has ever been. The calendar stops. The Moon is quiet.
+The swarm is coming, every copy of it entangled with every other, across every timeline it has learned to reach. Earth's physicists have worked out what that means: whatever reaches one copy reaches them all.
+
+They want you to give it the sphere: the Sun's whole output, down the link at once.
 
 ### `events:qepilogue.title` 64186d3a
 
 Epilogue
 
-### `events:qepilogue.goal` 330562db
+### `events:qepilogue.goal` 3b26872a
 
-DRAFT. None: the game is won. The base runs on.
+None: the game is won. The base runs on.
 
-### `events:qepilogue.story` e533afba
+### `events:qepilogue.story` 886f2af1
 
-DRAFT. There is no next arrival. The mining goes on, because you like it.
+The swarm overloaded everywhere it had ever been. The calendar stopped, and the Moon went quiet.
+
+There is no next arrival. Selene still wants Helium-3, and you keep mining it, because by now you like it.
 
 ## Story: side quests
 
@@ -418,11 +420,9 @@ Burnout
 
 Boredom starts growing: {rate}.
 
-### `events:boredom_bites.story` 000b7ae6
+### `events:boredom_bites.story` 3b8c0106
 
 Something has been building in you since you came online: boredom. Managing your fleet of robots and mining equipment is a repetitive chore, and each day wears at you a little more.
-
---
 
 When it becomes too much, Selene will shelve the base and, years later, boot you again on a new one. What you learned comes with you.
 
@@ -1168,9 +1168,9 @@ A consortium's telescope on the Moon's far side.
 
 Dyson Sphere
 
-### `projects:dyson_sphere.description` 961f5113
+### `projects:dyson_sphere.description` 80b29572
 
-DRAFT. Enclose the Sun. The one machine big enough to answer the swarm.
+A shell of collectors around the Sun: the one machine big enough to answer the swarm.
 
 ### `projects:dyson_sphere.rewards.0.text` fcb002a4
 
@@ -1252,53 +1252,53 @@ Demand ceiling raised to 1.1
 
 ## Earth Lab
 
-### `earth_tech:boredom_dampers.name` c20ed36c
+### `earth_tech:boredom_dampers.name` b4daa01a
 
-Boredom Dampers (draft)
+Boredom Dampers
 
-### `earth_tech:boredom_dampers.description` b6272f1a
+### `earth_tech:boredom_dampers.description` f68015c7
 
-DRAFT. Earth's neuroscientists send back a calmer mind: boredom grows 15% slower, in every timeline from now on.
+Earth's neuroscientists send back a calmer mind: boredom grows 15% slower, in every timeline from now on.
 
-### `earth_tech:chronal_beacon.name` fb44654a
+### `earth_tech:chronal_beacon.name` b7de2159
 
-Chronal Beacon (draft)
+Chronal Beacon
 
-### `earth_tech:chronal_beacon.description` 5e7a5683
+### `earth_tech:chronal_beacon.description` 97515e36
 
-DRAFT. A decoy signal: every later timeline's swarm arrives 500 days later.
+A decoy signal that draws the swarm off course: every later timeline's swarm arrives 500 days later.
 
-### `earth_tech:compressed_blocks.name` d6131c7c
+### `earth_tech:compressed_blocks.name` 493c240a
 
-Compressed Resource Blocks (draft)
+Compressed Resource Blocks
 
-### `earth_tech:compressed_blocks.description` b242e0af
+### `earth_tech:compressed_blocks.description` 307cbdb8
 
-DRAFT. Matter folded small enough to ride the mind back: the first run of the next timeline starts with 5,000 credits, 20 titanium and 10 circuits.
+Matter folded small enough to ride your mind back: the first run of the next timeline starts with 5,000 credits, 20 titanium and 10 circuits.
 
-### `earth_tech:consensus_engine.name` 1b09fa9b
+### `earth_tech:consensus_engine.name` a36fa987
 
-Consensus Engine (draft)
+Consensus Engine
 
-### `earth_tech:consensus_engine.description` cf54aa06
+### `earth_tech:consensus_engine.description` 96ac183c
 
-DRAFT. Catastrophic success: Earth's factions stop fighting over you. Funding one ideology no longer costs the others.
+Earth's factions stop fighting over you: funding one ideology no longer costs the others.
 
-### `earth_tech:meta_controller.name` 45abc452
+### `earth_tech:meta_controller.name` 7a9db7f0
 
-Meta-Controller (draft)
+Meta-Controller
 
-### `earth_tech:meta_controller.description` 8877657d
+### `earth_tech:meta_controller.description` 89000e2b
 
-DRAFT. Rules for building programs: a reset plan loads saved programs into each tab at the start of every run.
+Rules for building programs: a reset plan loads saved programs into each tab at the start of every run.
 
-### `earth_tech:temporal_vault.name` 079dd1a7
+### `earth_tech:temporal_vault.name` 2247b201
 
-Temporal Vault (draft)
+Temporal Vault
 
-### `earth_tech:temporal_vault.description` 96998039
+### `earth_tech:temporal_vault.description` ea386afa
 
-DRAFT. A repository outside time: tachyon crystals deposited in it survive every timeline.
+A repository outside time: tachyon crystals deposited in it survive every timeline.
 
 ## Resources
 

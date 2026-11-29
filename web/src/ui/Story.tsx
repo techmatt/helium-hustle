@@ -25,15 +25,12 @@ function panels(q: StoryView): string[] {
 
 /** A card's one line: the text's first sentence, with "…" when more follows (story-ui.md, *Story cards*). */
 function firstLine(texts: string[]): string {
-  const whole = (texts[0] ?? '').trim();
-  // A draft's "DRAFT." marker stays, with the sentence after it.
-  const mark = /^DRAFT\.\s+/.exec(whole)?.[0] ?? '';
-  const t = whole.slice(mark.length);
+  const t = (texts[0] ?? '').trim();
   const m = /^.*?[.!?](?=\s|$)/s.exec(t);
   const first = m ? m[0] : t;
   const more = first.length < t.length || texts.length > 1;
   // A period gives way to the "…"; a ? or ! stays.
-  return mark + (more ? `${first.replace(/\.+$/, '')}…` : first);
+  return (more ? `${first.replace(/\.+$/, '')}…` : first);
 }
 
 /** A Story card, collapsed by default (Matt, docs/rulings/story-ui.md, *Story cards*): its head

@@ -124,12 +124,12 @@ const PINNED: &[(&str, u64, &str)] = &[
     ("random", 2, "e65646df1cb57e14"),
     ("greedy", 1, "162a54186f81e8b9"),
     ("greedy", 2, "4dad9cab57b257ee"),
-    ("author", 1, "3cf338f58f1488fd"),
-    ("author", 2, "e5d9d94339df85dd"),
-    ("casual", 1, "1a8bb2d870434aa9"),
-    ("casual", 2, "02de8072b2255377"),
-    ("handsoff", 1, "3cf338f58f1488fd"),
-    ("handsoff", 2, "e5d9d94339df85dd"),
+    ("author", 1, "ba730397def26e76"),
+    ("author", 2, "ba008770d1793d95"),
+    ("casual", 1, "832d4d69372e99fe"),
+    ("casual", 2, "024d426898420518"),
+    ("handsoff", 1, "ba730397def26e76"),
+    ("handsoff", 2, "ba008770d1793d95"),
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run
@@ -245,7 +245,7 @@ fn the_ladder_prints_its_tables_and_writes_results() {
 /// seed 1 and checks the run after Conditional Logic's, where the loadout
 /// file plays, ships and buys. A new loadout file moves the pin: copy it from
 /// the failing assertion.
-const HANDSOFF_PIN: &str = "76dd90154a545833";
+const HANDSOFF_PIN: &str = "0a5616f7c1fe34f8";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~7 s)"]
@@ -414,7 +414,7 @@ fn the_oracle_plays_on_copies_and_its_game_replays() {
     let half = fingerprints.len() / 2;
     assert_eq!(fingerprints[..half], fingerprints[half..]);
     // Seeds 1 and 2 of the oracle, then of the pinned one.
-    assert_eq!(fingerprints[..half], ["02671e2a9e52ce8a", "fabe4ab6c4e70357", "d00c17206be1f368", "5ebcc14521153a62"]);
+    assert_eq!(fingerprints[..half], ["02671e2a9e52ce8a", "fabe4ab6c4e70357", "71eb45c51df9bbcf", "5ebcc14521153a62"]);
 }
 
 /// `--agents` splits players, not knobs: a knob's value may hold a `:` (a

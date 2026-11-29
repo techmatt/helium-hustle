@@ -14,8 +14,8 @@ use serde::{Deserialize, Serialize};
 use super::author::Directives;
 
 /// The plan file for today's rules revision: each tier's best plan, the search's seeds.
-pub const PLANS: &str = include_str!("../../../../configs/sim/plans/rules52.json");
-pub const PLANS_PATH: &str = "configs/sim/plans/rules52.json";
+pub const PLANS: &str = include_str!("../../../../configs/sim/plans/rules53.json");
+pub const PLANS_PATH: &str = "configs/sim/plans/rules53.json";
 
 /// A plan: phases in order; the current phase is the last whose landmark is met.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]

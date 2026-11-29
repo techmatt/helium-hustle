@@ -27,6 +27,17 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
   #3203: its title, its goal as one plain line in the UI font, and its progress), the
   side-quest lines and the Events lines carry no mechanics text. A content test
   keeps digits, `{rate}` and UI instructions out of narrative; new quests are written so.
+- **Story voice and page breaks (Matt, 2026-11-28; 150).** Story text reads like Act 1's
+  opening: you are HELIOS-1, and things happen to you. Second person (you, or an actor near
+  you, is the subject); pressure comes from someone wanting something, never a general truth;
+  each fact causes the next, plain and concrete with a little dry wit; no maxims or closing
+  morals; a payoff reports an event and who reacted. A page break (`--`) marks a real
+  narrative break only: a jump in time or place, or a reveal that lands on its own (1.6's
+  payoff closing "You know this is no random event…"), never a sentence or two put on their
+  own page; a short story or payoff is one page. No content text (quests, events, cards,
+  names) carries a "DRAFT" marker: later acts' text is a plain, short working draft until
+  they are designed. The later-act panels' DRAFT header badge stays (their mechanics are
+  still rough; amendment #4496).
 - **Story cards (Matt, 2026-11-25; 108).** Every card in Story, main or side, starts
   collapsed: its picture, title (a ✓ once finished) and its story's first line with "…";
   an unfinished one also its progress. A click expands it to its story, one panel at a time
@@ -64,8 +75,8 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
   run; the set is kept in the save) doesn't pop up again but still lands in Events and Recent
   Activity. Quest completions pop up once a career anyway. **Project completions** (Matt,
   2026-11-27; 124): every one opens a popup as a quest completion does (never hidden as seen,
-  not at a load, not under the autopilot): the project's name ("… complete") and card
-  picture, a Reward line per reward and what that completion cost in total, in the
+  not at a load, not under the autopilot): the project's name ("… complete"), its card's
+  description under it (Matt, 2026-11-28, 150), its card picture, a Reward line per reward and what that completion cost in total, in the
   mechanics style; it lists in Events.
 - **Recent Activity filter (2026-11-25).** Checkboxes under the list show or hide each kind
   of line (shipments, quests, story, research, projects, achievements, adversaries, other),

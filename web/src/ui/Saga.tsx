@@ -13,7 +13,7 @@ import { Project } from './Projects';
 /** The tag on every draft panel's header. */
 function Draft() {
   return (
-    <span class="draft-tag" title="A draft: rough mechanics, placeholder numbers and text">
+    <span class="draft-tag" title="A draft: rough mechanics and placeholder numbers">
       DRAFT
     </span>
   );

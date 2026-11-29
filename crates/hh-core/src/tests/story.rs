@@ -194,7 +194,7 @@ fn burnout_fires_once_a_career_and_rivals_wait_for_act_2() {
     r.advance(&mut g, 1);
     assert!(g.run.events.contains_key("boredom_bites"));
     let bites = r.view(&g).event_texts.iter().find(|e| e.id == "boredom_bites").map(|e| e.story.len());
-    assert_eq!(bites, Some(2), "its story pages reach the view");
+    assert_eq!(bites, Some(1), "its story (one page: story-ui.md, *Story voice and page breaks*) reaches the view");
     r.advance(&mut g, 5);
     assert!(!g.run.events.contains_key("boredom_phase_2"), "Burnout's run skips Boredom Rising");
     g.run.events.clear();
@@ -533,7 +533,7 @@ fn story_text_splits_into_panels() {
 fn one_text_per_purpose() {
     let c = crate::content::content();
     let bites = c.event("boredom_bites").unwrap();
-    assert!(bites.body.is_empty() && crate::content::panels(&bites.story).len() == 2);
+    assert!(bites.body.is_empty() && crate::content::panels(&bites.story).len() == 1);
     for e in c.events.iter().filter(|e| e.is_one_off() && !e.silent) {
         assert!(e.body.is_empty() != e.story.is_empty(), "{}: one popup text", e.id);
     }

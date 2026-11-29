@@ -23,7 +23,7 @@ Skill: from clicking commands to programs that run whole runs. The chain is 1.1 
 only significant things; 1.a, 1.b and 1.d are side quests that complete beside it, never hold it up,
 and give permanent rewards. A new game can build only Solar Panels and Data Centers. Each chain
 quest's transition is a story modal in the UI (its `story` and `payoff` panels in
-`content/events.json`, placeholder text; no doc copies them; [rules/events.md](rules/events.md),
+`content/events.json`, Matt's text; no doc copies them; [rules/events.md](rules/events.md),
 *Story modals*). The Opens columns are the design's, by hand; `hh-sim gates` lists what each
 quest opens as built (its unlocks, the `requires`, research and projects gated on it). The
 conditions' and rewards' numbers are content's (`content/events.json`).
@@ -84,7 +84,8 @@ aren't built yet):
 
 ## Acts 2-4: unaligned with the design doc
 
-The 042 scaffolding: rough mechanics, placeholder numbers, art and text, kept running so the
+The 042 scaffolding: rough mechanics, placeholder numbers and art, and working-draft text
+(plain and short, in the story voice of rulings/story-ui.md), kept running so the
 autopilot reaches the ending. **Unaligned with the design doc.** Act 2 starts when the
 Telescope (1.6) is finished.
 

@@ -295,24 +295,33 @@ function StoryModal({ s }: { s: Store }) {
   );
 }
 
-/** A project completion's popup body: its card picture beside what it gives (one Reward
- * line each) and what that completion cost, in the mechanics style. */
+/** A project completion's popup body: its card's description (Matt, 150), then its card
+ * picture beside what it gives (one Reward line each) and what that completion cost, in
+ * the mechanics style. */
 function ProjectDone({ v, p }: { v: View; p: NonNullable<StoryPage['project']> }) {
   const art = projectArt(p.id);
+  const body = v.projects.find((x) => x.id === p.id)?.description ?? '';
   return (
-    <div class="project-done" data-testid="project-done">
-      {art && <img class="card-art" src={art} alt="" width={128} height={128} draggable={false} />}
-      <span class="mechanics" data-testid="mechanics">
-        {p.rewards.map((r, i) => (
-          <span class="mech-line mech-reward" key={i}>
-            <span class="mech-key">Reward:</span> {r}
+    <>
+      {body && (
+        <p class="story-text" data-testid="project-done-body">
+          {body}
+        </p>
+      )}
+      <div class="project-done" data-testid="project-done">
+        {art && <img class="card-art" src={art} alt="" width={128} height={128} draggable={false} />}
+        <span class="mechanics" data-testid="mechanics">
+          {p.rewards.map((r, i) => (
+            <span class="mech-line mech-reward" key={i}>
+              <span class="mech-key">Reward:</span> {r}
+            </span>
+          ))}
+          <span class="mech-line mech-cost">
+            <span class="mech-key">Cost:</span> <CostLine v={v} cost={p.costs} />
           </span>
-        ))}
-        <span class="mech-line mech-cost">
-          <span class="mech-key">Cost:</span> <CostLine v={v} cost={p.costs} />
         </span>
-      </span>
-    </div>
+      </div>
+    </>
   );
 }
 
