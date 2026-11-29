@@ -16,7 +16,24 @@ changed): an id missing from the file leaves its string alone and is listed as n
 an id the content no longer has, an entry without a fingerprint, and one whose fingerprint no
 longer matches the content (the string changed since that export) are each reported and
 skipped; `--unstamped` applies an entry without a fingerprint by id instead (text written
-fresh, not edited from an export: 136's prose pass). Only strings whose text changed are rewritten, in place in the JSON text, so every
+fresh, not edited from an export: 136's prose pass).
+
+Import also reads the planner's form, with no heading and no fingerprint (so it needs
+`--unstamped`), mixed freely with the export's:
+
+    events:qbig_launch.goal: Earn 1,000 credits from a single launch.
+
+    events:qtrade.story
+    First paragraph, on one line.
+    --
+    A new panel's first paragraph.
+    Its second paragraph.
+
+An id line at the start of a line, then `: ` and the whole text on that line; or the id alone,
+then the text up to the next id line or heading: each non-blank line is a paragraph, a line of
+only `--` a panel break (blank lines are ignored, so a paragraph is one line). An id line with
+anything else after it (`id (first paragraph only)`) is a note, not text: reported and
+skipped. Only strings whose text changed are rewritten, in place in the JSON text, so every
 other byte (layout, escapes) stays as it was. Ids are never edited. Import never needs anyone
 to read the prose: the fingerprint is the check that an edit was made against the current text.
 
@@ -33,6 +50,7 @@ content and is not here.
 
 import hashlib
 import json
+import re
 import sys
 import textwrap
 from pathlib import Path
@@ -200,32 +218,70 @@ def export(texts):
     return '\n'.join(lines) + '\n'
 
 
-def parse(md):
-    """{key: (fingerprint or None, text)} from an exported (and edited) file."""
+# A planner-form id line: `<file>:<id>.<field>` at the start of a line, then the rest.
+PLAIN_ID = re.compile(r'(' + '|'.join(FILES) + r'):([A-Za-z0-9_\-]+(?:\.[A-Za-z0-9_\-]+)+)(.*)')
+
+
+def plain_text(lines):
+    """A planner-form block's text: each non-blank line a paragraph, a `--` line a panel break."""
+    panels = [[]]
+    for line in lines:
+        line = line.strip()
+        if line == '--':
+            panels.append([])
+        elif line:
+            panels[-1].append(line)
+    return '\n\n--\n\n'.join('\n\n'.join(p) for p in panels)
+
+
+def parse(md, notes=None):
+    """{key: (fingerprint or None, text)} from an exported (and edited) file, or the planner's.
+
+    An id line followed by anything but `: text` is a note, not text: it is listed in `notes`
+    (when given) with its id, and the entry is left out.
+    """
     out = {}
     key = None
     fp = None
+    plain = False
     body = []
 
     def close():
-        if key is not None:
-            while body and not body[0].strip():
-                body.pop(0)
-            while body and not body[-1].strip():
-                body.pop()
-            out[key] = (fp, '\n'.join(body))
+        if key is None:
+            return
+        if plain:
+            out[key] = (None, plain_text(body))
+            return
+        while body and not body[0].strip():
+            body.pop(0)
+        while body and not body[-1].strip():
+            body.pop()
+        out[key] = (fp, '\n'.join(body))
 
     # Only the export's own headings end an entry: a text line of an entry that starts with
     # `#` stays in its body (134: it cut the entry there, unsaid).
     headings = {f'## {title}' for _, title in SCREENS}
     for line in md.lstrip('﻿').splitlines():
         head = line.rstrip()
+        m = PLAIN_ID.fullmatch(head)
         if head.startswith('### `') and '`' in head[5:]:
             close()
             end = head.index('`', 5)
             key = head[5:end]
             fp = head[end + 1:].strip() or None
+            plain = False
             body = []
+        elif m:
+            close()
+            key, plain, body = f'{m.group(1)}:{m.group(2)}', True, []
+            rest = m.group(3)
+            if rest.startswith(': ') or rest == ':':
+                out[key] = (None, rest[1:].strip())
+                key = None
+            elif rest.strip():
+                if notes is not None:
+                    notes.append((key, rest.strip()))
+                key = None
         elif head in headings or (key is None and (line.startswith('## ') or line.startswith('# '))):
             close()
             key = None
@@ -301,7 +357,10 @@ def main(argv):
         if len(files) != 1:
             print('import needs the edited file')
             return 2
-        entries = parse(Path(files[0]).read_text(encoding='utf-8'))
+        notes = []
+        entries = parse(Path(files[0]).read_text(encoding='utf-8'), notes)
+        for k, note in notes:
+            print(f'skipped, a note after the id, not text (edit it by hand): {k} {note}')
         new, gone, unstamped, stale, absent = apply(texts, entries, unstamped_ok)
         for k in gone:
             print(f'skipped, id gone from content: {k}')
@@ -323,7 +382,7 @@ def main(argv):
         for stem in changed:
             json.loads(new[stem])
             (CONTENT / f'{stem}.json').write_text(new[stem], encoding='utf-8', newline='\n')
-        skipped = len(gone) + (0 if unstamped_ok else len(unstamped)) + len(stale)
+        skipped = len(gone) + (0 if unstamped_ok else len(unstamped)) + len(stale) + len(notes)
         print(f'{len(entries)} strings read, {skipped} skipped, {len(changed)} files changed: '
               f'{", ".join(changed) or "none"}')
         return 0

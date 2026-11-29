@@ -369,9 +369,10 @@ export function Card({ v, b, tags, fresh }: { v: View; b: BuildingView; tags: bo
         )}
         <span class={hint ? 'buy-hint short' : 'buy-hint muted'}>{hint ?? (b.unlocked ? '' : 'Locked')}</span>
         {b.owned > 0 && (
-          <>
+          <span class="sell-pair">
             {/* At its floor (the last Solar Panel or Data Center) both are disabled, the
-                engine's reason the hover (`sell_blocked`); Sell All sells only those above it. */}
+                engine's reason the hover (`sell_blocked`); Sell All sells only those above it.
+                The pair wraps as one, to the row's right end. */}
             <button
               type="button"
               class="tiny sell"
@@ -400,7 +401,7 @@ export function Card({ v, b, tags, fresh }: { v: View; b: BuildingView; tags: bo
             >
               Sell All
             </button>
-          </>
+          </span>
         )}
       </div>
     </div>

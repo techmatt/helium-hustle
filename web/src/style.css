@@ -1030,6 +1030,17 @@ tr.is-new td:first-child {
   object-fit: contain;
   user-select: none;
 }
+/* A narrow building card (a laptop's three columns) draws its picture at 76 px, so its
+   effect lines keep one line each. */
+.card.building {
+  container-type: inline-size;
+}
+@container (max-width: 280px) {
+  .card.building .card-art {
+    width: 76px;
+    height: 76px;
+  }
+}
 .flow {
   display: flex;
   align-items: center;
@@ -1195,6 +1206,11 @@ tr.is-new td:first-child {
 .card-actions .buy-hint.short {
   color: var(--neg);
 }
+.sell-pair {
+  display: inline-flex;
+  gap: 6px;
+  margin-left: auto;
+}
 .card-actions .sell,
 .card-actions .sell:hover:not(:disabled) {
   color: var(--neg);
@@ -1238,7 +1254,10 @@ tr.is-new td:first-child {
   visibility: hidden;
   padding: 0 2px;
 }
+/* 250 px, not the shared 290 (Matt, laptop-friendly): Core and Capacity share a row at
+   1440 px wide. */
 [data-panel='buildings'] .cards {
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   align-items: start;
 }
 [data-panel='buildings'] .fold {
