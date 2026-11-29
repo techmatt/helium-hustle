@@ -630,7 +630,7 @@ pub fn execute(r: &Rules, g: &mut GameState, c: &Command, src: &str, short: &str
         g.consume(src, res, v);
     }
     for (res, &v) in &produces {
-        g.produce(src, res, v);
+        super::attention::produce(r, g, src, res, v);
     }
     // Boredom counts by command, not program (the Stats view's Boredom section).
     let bsrc = format!("command:{}", c.id);

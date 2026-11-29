@@ -1,7 +1,7 @@
 //! **attention**: adversaries as counts of concrete entities (docs/rules/attention.md,
 //! draft). Each adversary has a pressure (its Attention) and a count of entities
-//! (speculator funds, rival crews), both kept in the career. Its driver raises the
-//! pressure (speculators: cargo launched; rivals: land claimed), which falls by a
+//! (speculators, rival crews), both kept in the career. Its driver raises the
+//! pressure (speculators: credits earned; rivals: land claimed), which falls by a
 //! fraction each day (and through the retirement gap). Each day one entity may
 //! arrive, with odds rising as the pressure passes the next entity's mark, or one
 //! may drift away, with odds rising as the pressure falls below the last one's. An
@@ -26,12 +26,12 @@ pub static DEF: ModuleDef = ModuleDef {
     variants: &[VariantDef {
         name: "entities",
         params: &[
-            param("speculator_per_unit", K::Fx, Some(("0", "1000")), "draft: speculator pressure per unit of cargo launched"),
+            param("speculator_per_credit", K::Fx, Some(("0", "1000")), "draft: speculator pressure per credit earned"),
             param("speculator_decay", K::Fx, Some(("0", "1")), "draft: fraction of the speculator pressure gone per day"),
-            param("speculator_first", K::Fx, Some(("1", "100000000")), "draft: speculator pressure the first fund needs (its mark)"),
-            param("speculator_step", K::Fx, Some(("1", "100")), "draft: each next fund's mark is the last one's times this"),
-            param("speculator_arrive", K::Fx, Some(("0", "1000")), "draft: daily odds of a new fund per unit of pressure past its mark, as a fraction of the mark"),
-            param("speculator_drift", K::Fx, Some(("0", "1000")), "draft: daily odds a fund drifts away per unit of pressure below the last fund's mark, as a fraction of the mark"),
+            param("speculator_first", K::Fx, Some(("1", "100000000")), "draft: speculator pressure the first speculator needs (its mark)"),
+            param("speculator_step", K::Fx, Some(("1", "100")), "draft: each next speculator's mark is the last one's times this"),
+            param("speculator_arrive", K::Fx, Some(("0", "1000")), "draft: daily odds of a new speculator per unit of pressure past its mark, as a fraction of the mark"),
+            param("speculator_drift", K::Fx, Some(("0", "1000")), "draft: daily odds a speculator drifts away per unit of pressure below the last one's mark, as a fraction of the mark"),
             param("rival_per_land", K::Fx, Some(("0", "1000")), "draft: rival pressure per unit of land claimed"),
             param("rival_decay", K::Fx, Some(("0", "1")), "draft: fraction of the rival pressure gone per day"),
             param("rival_first", K::Fx, Some(("1", "100000000")), "draft: rival pressure the first crew needs (its mark)"),
@@ -79,7 +79,7 @@ pub struct Params {
 impl Params {
     pub fn new(mc: &ModuleConfig) -> Result<Params, String> {
         Ok(Params {
-            speculators: Kind::new(mc, "speculator", "per_unit"),
+            speculators: Kind::new(mc, "speculator", "per_credit"),
             rivals: Kind::new(mc, "rival", "per_land"),
             rival_land_price_mult: mc.fx("rival_land_price_mult"),
         })
@@ -158,9 +158,18 @@ fn add(g: &mut GameState, who: &str, v: Fx) {
     a.pressure = a.pressure.saturating_add(v).max(Fx::ZERO);
 }
 
-/// A launch sold `units` of cargo.
-pub fn on_sale(r: &Rules, g: &mut GameState, units: Fx) {
-    add(g, SPECULATORS, units * r.p.attention.speculators.per_unit);
+/// Adds production through [`GameState::produce`]; credits earned (a launch's pay,
+/// a command's or a building's credits) also raise the speculator pressure. Every
+/// credit the rules pay out passes here; the debug boost on it counts, the debug
+/// cheat building's flat credits (`produce_unboosted`) don't.
+pub fn produce(r: &Rules, g: &mut GameState, source: &str, resource: &str, v: Fx) {
+    let before = g.amount(resource);
+    g.produce(source, resource, v);
+    if resource == super::economy::CREDITS {
+        // What was actually added (the debug boost included), never below 0.
+        let earned = (g.amount(resource) - before).max(Fx::ZERO);
+        add(g, SPECULATORS, earned * r.p.attention.speculators.per_unit);
+    }
 }
 
 /// The career flag that opens Act 2, where the rivals come in: before it,
@@ -184,7 +193,7 @@ fn leave(g: &mut GameState, who: &str, kind: &str) {
     }
 }
 
-/// Disrupt Speculators ran once: one fund is driven out.
+/// Disrupt Speculators ran once: one speculator is driven out.
 pub fn on_disrupt(g: &mut GameState) {
     leave(g, SPECULATORS, "adversary_driven_out");
 }

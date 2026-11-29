@@ -7,7 +7,7 @@
 use std::fmt::Write as _;
 use std::time::Instant;
 
-use hh_core::{driver, Config, Session};
+use hh_core::{driver, Config, Fx, Session};
 
 use crate::experiment::{self, Spec, Variant};
 use crate::{list, read, read_text, usage, Fail, BALANCE, BASELINE, HUMANS, LADDER, MILESTONES, THREADS};
@@ -351,10 +351,14 @@ fn state_at(s: &Session, note: &str) -> String {
         );
     }
     for m in &v.markets {
-        let _ = writeln!(t, "  market {:10} demand {:?} tier {}", m.good, m.demand.map(|d| d.to_string()), m.tier);
+        let pool = s.state.run.markets.get(&m.good).map_or(Fx::ZERO, |x| x.speculators);
+        let _ = writeln!(t, "  market {:10} demand {:?} tier {} speculators {}", m.good, m.demand.map(|d| d.to_string()), m.tier, pool);
     }
     let _ = writeln!(t, "  # {note}");
     let c = &s.state.career;
+    for (who, a) in &c.adversaries {
+        let _ = writeln!(t, "adversary {who}: count {} pressure {} (bursts this run {})", a.count, a.pressure, s.state.run.bursts);
+    }
     let _ = writeln!(
         t,
         "career: retirements {} best run days {} best run credits {}",

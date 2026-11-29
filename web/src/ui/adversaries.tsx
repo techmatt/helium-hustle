@@ -12,17 +12,20 @@ import { Chip, NavIcon } from './icons';
 type Adversary = View['adversaries'][number];
 
 /** Each adversary's words: its name, its entity (one, many), a line in the story voice,
- * what draws it and what it does. */
-const ADVERSARY_TEXT: Record<string, { name: string; one: string; many: string; line: string; draws: string; does: string[] }> = {
+ * what draws it and what it does. `named`: its count reads "Name: N" (the speculators,
+ * Matt 162), not "N crews". */
+const ADVERSARY_TEXT: Record<string, { name: string; one: string; many: string; named?: boolean; line: string; draws: string; does: string[] }> = {
   speculators: {
     name: 'Speculators',
-    one: 'fund',
-    many: 'funds',
-    line: "Earth's speculator funds have learned that your launches move markets, and they want a piece of every one.",
-    draws: 'Every unit of cargo you launch.',
+    one: 'speculator',
+    many: 'speculators',
+    named: true,
+    line: "Earth's speculators have learned that your money moves markets, and they want a piece of all of it.",
+    draws: 'Every credit you earn.',
     does: [
-      'Each fund joins the speculator surges that pile onto a good you sell, pushing its demand down; more funds, bigger surges.',
-      'With no fund here, no surge lands.',
+      'Each speculator joins the surges that pile onto a good you sell, pushing its demand down; more speculators, bigger surges.',
+      'A surge spills onto your other markets too, by a different amount on each; the more speculators, the bigger the spill.',
+      'With no speculator here, no surge lands.',
     ],
   },
   rivals: {
@@ -41,9 +44,10 @@ function text(id: string) {
   return ADVERSARY_TEXT[id] ?? { name: id, one: 'agent', many: 'agents', line: '', draws: '', does: [] };
 }
 
-/** "2 funds", "1 crew", "0 funds". */
+/** "Speculators: 2", "1 crew", "0 crews". */
 export function countText(a: Adversary): string {
   const t = text(a.id);
+  if (t.named) return `${t.name}: ${a.count}`;
   return `${a.count} ${a.count === 1 ? t.one : t.many}`;
 }
 
@@ -70,8 +74,8 @@ function counters(v: View, id: string): string[] {
   const cmd = (c: string) => v.commands.find((x) => x.id === c && x.unlocked);
   const out: string[] = [];
   if (id === 'speculators') {
-    if (cmd('disrupt_speculators')) out.push('Disrupt Speculators drives out one fund each time it runs.');
-    if (v.buildings.some((b) => b.id === 'arbitrage_engine' && b.visible)) out.push('Arbitrage Engines thin out the speculators on every market each day.');
+    if (cmd('disrupt_speculators')) out.push('Disrupt Speculators drives out one speculator each time it runs.');
+    if (v.buildings.some((b) => b.id === 'arbitrage_engine' && b.visible)) out.push('Each Arbitrage Engine clears speculators from every market each day.');
     if (v.commands.some((c) => c.id.startsWith('promote_') && c.unlocked)) out.push('Promoting a good damps the speculators on its market.');
   } else if (id === 'rivals') {
     if (cmd('contest_claims')) out.push('Contest Claims drives every crew out and clears their pressure.');
@@ -90,11 +94,19 @@ function Card({ v, a }: { v: View; a: Adversary }) {
       <Portrait id={a.id} />
       <div class="adv-body">
         <div class="adv-head">
-          <span class="adv-name">{t.name}</span>
+          {t.named ? (
+            <span class="adv-name" data-testid={`adversary-count-${a.id}`}>
+              {countText(a)}
+            </span>
+          ) : (
+            <span class="adv-name">{t.name}</span>
+          )}
           <span class={`adv-status adv-${status.toLowerCase()}`}>{status}</span>
-          <span class="adv-count" data-testid={`adversary-count-${a.id}`}>
-            {countText(a)}
-          </span>
+          {!t.named && (
+            <span class="adv-count" data-testid={`adversary-count-${a.id}`}>
+              {countText(a)}
+            </span>
+          )}
         </div>
         <p class="adv-line">{t.line}</p>
         <div class="adv-pressure" title={`Pressure ${num(a.pressure, 0)} of the ${num(a.next_mark, 0)} the next ${t.one} needs`}>
@@ -176,7 +188,7 @@ function SpeculatorPools({ v }: { v: View }) {
             <td>
               <ResChip v={v} id={m.good} /> {m.name}
             </td>
-            <td>{m.speculators !== null ? `${num(m.speculators, Number(m.speculators) < 10 ? 1 : 0)} speculators on the market` : 'none seen'}</td>
+            <td>{m.speculators !== null ? `Speculators: ${num(m.speculators, Number(m.speculators) < 10 ? 1 : 0)}` : 'none seen'}</td>
           </tr>
         ))}
       </tbody>
@@ -209,8 +221,8 @@ export function AdversaryTracker({ v, open }: { v: View; open: (id: string) => v
       {rows.map((a) => (
         <button type="button" key={a.id} class={`adv-row adv-tone-${a.id}`}data-adversary={a.id} title="Open Adversaries" onClick={() => open('adversaries')}>
           <span class="adv-row-icon">{PORTRAITS[a.id] ? <img src={PORTRAITS[a.id]} alt="" width={18} height={18} /> : <NavIcon id="adversaries" />}</span>
-          <span class="adv-row-name">{text(a.id).name}</span>
-          <span class="adv-row-count num">{countText(a)}</span>
+          <span class="adv-row-name">{text(a.id).named ? `${text(a.id).name}:` : text(a.id).name}</span>
+          <span class="adv-row-count num">{text(a.id).named ? a.count : countText(a)}</span>
         </button>
       ))}
     </Section>

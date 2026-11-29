@@ -1,0 +1,26 @@
+== per_credit 0.05
+4100 tick 2000 run 3 day 269 processors 1 lan count 0 pressure 40.53946 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+4100 tick 4000 run 10 day 169 processors 1 la count 0 pressure 27.18872 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+4100 tick 6000 run 12 day 494 processors 4 la count 0 pressure 265.7940 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+4100 tick 8000 run 13 day 1124 processors 2 l count 0 pressure 205.9388 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+4100 tick 10000 run 14 day 1170 processors 3  count 0 pressure 184.8285 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+4100 tick 12000 run 15 day 1219 processors 3  count 0 pressure 216.2070 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+4100 tick 14000 run 16 day 1349 processors 2  count 0 pressure 228.7557 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+4100 tick 16000 run 17 day 1330 processors 2  count 0 pressure 254.8654 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+4100 tick 18000 run 18 day 1754 processors 5  count 0 pressure 222.6624 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+4100 tick 20000 run 19 day 1662 processors 4  count 0 pressure 224.5523 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+4100 tick 22000 run 20 day 1828 processors 5  count 0 pressure 280.0888 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+4100 tick 24000 run 22 day 270 processors 2 l count 0 pressure 38.26541 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+== per_credit 0.2
+4100 tick 2000 run 2 day 574 processors 2 lan count 1 pressure 652.4279 bursts 0 arrive_day 556 | he3=0 titanium=0 circuits=0 propellant=0
+4100 tick 4000 run 7 day 252 processors 1 lan count 0 pressure 153.2175 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+4100 tick 6000 run 13 day 452 processors 4 la count 1 pressure 854.4607 bursts 1 arrive_day 344 | he3=23 titanium=2 circuits=2 propellant=2
+4100 tick 8000 run 14 day 1136 processors 3 l count 1 pressure 638.5926 bursts 2 arrive_day 933 | he3=57 titanium=6 circuits=5 propellant=5
+4100 tick 10000 run 15 day 1012 processors 3  count 1 pressure 577.9359 bursts 1 arrive_day 818 | he3=10 titanium=1 circuits=1 propellant=1
+4100 tick 12000 run 16 day 1416 processors 3  count 1 pressure 590.8699 bursts 1 arrive_day 981 | he3=0 titanium=0 circuits=0 propellant=0
+4100 tick 14000 run 17 day 1295 processors 2  count 1 pressure 588.9995 bursts 2 arrive_day 953 | he3=30 titanium=3 circuits=2 propellant=1
+4100 tick 16000 run 18 day 1508 processors 3  count 1 pressure 652.6552 bursts 2 arrive_day 1018 | he3=0 titanium=0 circuits=0 propellant=0
+4100 tick 18000 run 19 day 1338 processors 3  count 1 pressure 534.6442 bursts 2 arrive_day 886 | he3=0 titanium=0 circuits=0 propellant=0
+4100 tick 20000 run 20 day 1926 processors 5  count 1 pressure 921.7763 bursts 5 arrive_day 729 | he3=0 titanium=0 circuits=0 propellant=0
+4100 tick 22000 run 22 day 183 processors 1 l count 0 pressure 119.0081 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+4100 tick 24000 run 23 day 244 processors 2 l count 0 pressure 151.6718 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0

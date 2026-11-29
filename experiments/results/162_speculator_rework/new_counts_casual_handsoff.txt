@@ -1,0 +1,24 @@
+casual=author:min_gap=120,plan=casual s4100 tick 2000 run 2 day 369 processors 1 lan count 0 pressure 183.3585 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+casual=author:min_gap=120,plan=casual s4100 tick 4000 run 3 day 929 processors 1 lan count 0 pressure 278.0264 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+casual=author:min_gap=120,plan=casual s4100 tick 6000 run 4 day 1329 processors 1 la count 0 pressure 475.1450 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+casual=author:min_gap=120,plan=casual s4100 tick 8000 run 6 day 649 processors 1 lan count 0 pressure 262.3711 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+casual=author:min_gap=120,plan=casual s4100 tick 10000 run 8 day 489 processors 1 la count 0 pressure 289.8010 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+casual=author:min_gap=120,plan=casual s4100 tick 12000 run 10 day 329 processors 1 l count 0 pressure 222.3549 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+casual=author:min_gap=120,plan=casual s4100 tick 14000 run 12 day 169 processors 1 l count 0 pressure 117.7202 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+casual=author:min_gap=120,plan=casual s4100 tick 16000 run 14 day 9 processors 1 lan count 0 pressure 19.34235 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+casual=author:min_gap=120,plan=casual s4100 tick 18000 run 15 day 929 processors 1 l count 0 pressure 355.4453 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+casual=author:min_gap=120,plan=casual s4100 tick 20000 run 17 day 769 processors 1 l count 0 pressure 337.2424 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+casual=author:min_gap=120,plan=casual s4100 tick 22000 run 19 day 609 processors 1 l count 0 pressure 263.1174 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+casual=author:min_gap=120,plan=casual s4100 tick 24000 run 21 day 449 processors 1 l count 0 pressure 281.5046 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+handsoff s4100 tick 2000 run 2 day 443 processors 2 lan count 0 pressure 298.7297 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+handsoff s4100 tick 4000 run 3 day 953 processors 2 lan count 1 pressure 941.7186 bursts 1 arrive_day 634 | he3=19 titanium=2 circuits=2 propellant=2
+handsoff s4100 tick 6000 run 4 day 788 processors 1 lan count 0 pressure 270.4971 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+handsoff s4100 tick 8000 run 5 day 1208 processors 1 la count 0 pressure 379.2485 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+handsoff s4100 tick 10000 run 7 day 108 processors 1 la count 0 pressure 38.18103 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+handsoff s4100 tick 12000 run 8 day 588 processors 1 la count 0 pressure 180.9732 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+handsoff s4100 tick 14000 run 9 day 1068 processors 1 l count 0 pressure 347.0197 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+handsoff s4100 tick 16000 run 11 day 28 processors 1 la count 0 pressure 9.784780 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+handsoff s4100 tick 18000 run 12 day 448 processors 1 l count 0 pressure 166.6999 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+handsoff s4100 tick 20000 run 13 day 928 processors 1 l count 0 pressure 356.1693 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+handsoff s4100 tick 22000 run 14 day 1408 processors 1  count 0 pressure 413.0367 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0
+handsoff s4100 tick 24000 run 16 day 308 processors 1 l count 0 pressure 120.4266 bursts 0 arrive_day - | he3=0 titanium=0 circuits=0 propellant=0

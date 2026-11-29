@@ -39,12 +39,16 @@ entity may arrive or drift away: [attention.md](attention.md)); then, for every 
 
 **Speculator bursts.** A burst is due when the run day reaches the scheduled day. Its target
 is drawn (stream `speculators`) in proportion to each good's shipment revenue since the last
-burst (goods walked in id order). If no good has revenue, or no speculator fund is here
-([attention.md](attention.md)), or Nationalist is at its major rank (its major effect,
-[ideology.md](ideology.md)), there is no burst: nothing is drawn, the counter does not move,
+burst (goods walked in id order). If no good has revenue, or no speculator is here
+([attention.md](attention.md)), there is no burst: nothing is drawn, the counter does not move,
 revenue keeps adding up, and the next one is scheduled anyway. Otherwise the target's pool gains
-`size × burst_growth ^ bursts × funds` (`funds` the fund count), `size` uniform in `burst_size_min`..`burst_size_max` and
-`bursts` the bursts so far this run; then every good's revenue resets to 0. The next burst
+`add = size × burst_growth ^ bursts × count` (`count` the speculators here), `size` uniform in `burst_size_min`..`burst_size_max` and
+`bursts` the bursts so far this run. **Splash:** each other good, in id order, gains
+`add × splash_scale × u`, `u` uniform in `splash_share_min`..`splash_share_max` (stream
+`speculator_splash`, one draw per other good each burst) and `splash_scale = min(splash_max,
+splash_per_speculator × count)`; so one speculator splashes a little, many splash a lot, and the
+other markets move by different amounts. Then every good's revenue resets to 0. The Recent
+Activity line gives the target's gain and the splash in all. The next burst
 comes `floor(interval × speculator_burst_interval_mult)` days on (at least 1), the interval
 uniform in `burst_interval_min`..`burst_interval_max`. The first is scheduled at run start.
 
@@ -64,7 +68,7 @@ promote_effectiveness_mult` (Market Cornering Analysis: x1.3), and its pool is m
 coupling term.
 
 **Disrupt Speculators** draws an amount uniform in `disrupt_min`..`disrupt_max` (stream
-`disrupt`, drawn every execution), drives out one speculator fund if any is here
+`disrupt`, drawn every execution), drives out one speculator if any is here
 ([attention.md](attention.md)), and takes the amount off the first good, in loading priority, whose
 pool is above 0, floored at 0. If every pool is 0, nothing happens; the command's cost is still
 spent. Each execution sets the career flag `used_disrupt_speculators` (the command's content
@@ -107,9 +111,13 @@ commands they need their full cost. Loading priority, which Disrupt reads, is se
 | `burst_size_min` | 20 | 0 to 1000000 | Smallest burst before growth. |
 | `burst_size_max` | 50 | 0 to 1000000 | Largest burst before growth. |
 | `burst_growth` | 1.1 | 1 to 10 | Each burst this run multiplies the next one's size by this. |
+| `splash_per_speculator` | 0.12 | 0 to 10 | Draft: a burst's splash scale per speculator present (splash_scale = min(splash_max, this × count)). |
+| `splash_max` | 0.75 | 0 to 10 | Draft: the most a burst's splash scale reaches. |
+| `splash_share_min` | 0.2 | 0 to 10 | Draft: least of the splash each other good's pool gets (a draw per good). |
+| `splash_share_max` | 1 | 0 to 10 | Draft: most of the splash each other good's pool gets. |
 | `disrupt_min` | 1 | 0 to 1000 | Fewest speculators one Disrupt removes. |
 | `disrupt_max` | 3 | 0 to 1000 | Most speculators one Disrupt removes. |
-| `arbitrage_decay_per_engine` | 0.04 | 0 to 1000 | Speculators each working (active, upkeep paid) Arbitrage Engine removes from every pool per day. |
+| `arbitrage_decay_per_engine` | 1 | 0 to 1000 | Speculators each working (active, upkeep paid) Arbitrage Engine removes from every pool per day. |
 | `promote_effect` | 0.03 | 0 to 10 | Demand one Promote adds, before `promote_effectiveness_mult`. |
 | `promote_decay` | 0.001 | 0 to 10 | Promote effect lost per day. |
 | `promote_speculator_dampening` | 0.9 | 0 to 1 | A Promote multiplies its good's speculator pool by this. |

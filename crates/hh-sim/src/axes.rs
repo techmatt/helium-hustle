@@ -90,16 +90,7 @@ fn medium_start() -> Scenario {
     Scenario {
         name: "medium start".into(),
         description: "Blueprint Archive, Lunar Cartography and Foundation Grant completed".into(),
-        start: Start {
-            tick: 0,
-            resources: Default::default(),
-            buildings: Default::default(),
-            panels: Vec::new(),
-            programs: Vec::new(),
-            flags: Vec::new(),
-            projects: MEDIUM_START.iter().map(|s| s.to_string()).collect(),
-            events: Vec::new(),
-        },
+        start: Start { projects: MEDIUM_START.iter().map(|s| s.to_string()).collect(), ..Default::default() },
     }
 }
 

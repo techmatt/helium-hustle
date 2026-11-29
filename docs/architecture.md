@@ -129,7 +129,8 @@ before Act 4's done, shows Story's four act bands). Their contents are asserted 
 `tests/replay.rs` `everything`'s nav tiles, flags, active quest and processors, and replays
 `rich` (as hh-sim's `tests/cli.rs` does); e2e plays `late_unlocks` (sections 2, 6, 11), `everything` (7-10), `rich` and `at_cap`
 (3, 5) and `pad_loading` (5); `speculators_due` is for hand checks (speculators' first
-arrival popup: 116's `check.mjs`). An edit to a scenario, or to the content it leans on, reruns both.
+arrival popup: 116's `check.mjs`), `speculator_crowd` (five speculators, a burst's splash) for
+hand checks and `tests/attention.rs`'s play-through. An edit to a scenario, or to the content it leans on, reruns both.
 
 ## Records and saves
 

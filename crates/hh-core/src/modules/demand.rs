@@ -13,6 +13,8 @@ use crate::state::{GameState, Market};
 
 const NOISE: &str = "demand_noise";
 const SPECULATORS: &str = "speculators";
+/// A burst's splash shares, one draw per other good.
+const SPLASH: &str = "speculator_splash";
 const RIVALS: &str = "rivals";
 const SATURATION: &str = "launch_saturation";
 const DISRUPT: &str = "disrupt";
@@ -38,6 +40,10 @@ pub static DEF: ModuleDef = ModuleDef {
             param("burst_size_min", K::Int, Some(("0", "1000000")), "smallest burst before growth"),
             param("burst_size_max", K::Int, Some(("0", "1000000")), "largest burst before growth"),
             param("burst_growth", K::Fx, Some(("1", "10")), "each burst this run multiplies the next one's size by this"),
+            param("splash_per_speculator", K::Fx, Some(("0", "10")), "draft: a burst's splash scale per speculator present (splash_scale = min(splash_max, this × count))"),
+            param("splash_max", K::Fx, Some(("0", "10")), "draft: the most a burst's splash scale reaches"),
+            param("splash_share_min", K::Fx, Some(("0", "10")), "draft: least of the splash each other good's pool gets (a draw per good)"),
+            param("splash_share_max", K::Fx, Some(("0", "10")), "draft: most of the splash each other good's pool gets"),
             param("disrupt_min", K::Fx, Some(("0", "1000")), "fewest speculators one Disrupt removes"),
             param("disrupt_max", K::Fx, Some(("0", "1000")), "most speculators one Disrupt removes"),
             param("arbitrage_decay_per_engine", K::Fx, Some(("0", "1000")), "speculators each working (active, upkeep paid) Arbitrage Engine removes from every pool per day"),
@@ -51,7 +57,7 @@ pub static DEF: ModuleDef = ModuleDef {
             param("coupling_fraction", K::Fx, Some(("0", "10")), "share of the other goods' promote effect a good gains"),
             param("tier_bounds", K::FxList, Some(("0", "10")), "demand bounds between the LOW / MEDIUM / HIGH / VERY HIGH labels"),
         ],
-        rng: &[NOISE, SPECULATORS, RIVALS, SATURATION, DISRUPT],
+        rng: &[NOISE, SPECULATORS, SPLASH, RIVALS, SATURATION, DISRUPT],
     }],
 };
 
@@ -73,6 +79,10 @@ pub struct Params {
     pub burst_size_min: u32,
     pub burst_size_max: u32,
     pub burst_growth: Fx,
+    pub splash_per_speculator: Fx,
+    pub splash_max: Fx,
+    pub splash_share_min: Fx,
+    pub splash_share_max: Fx,
     pub disrupt_min: Fx,
     pub disrupt_max: Fx,
     pub arbitrage_decay_per_engine: Fx,
@@ -107,6 +117,10 @@ impl Params {
             burst_size_min: u("burst_size_min"),
             burst_size_max: u("burst_size_max"),
             burst_growth: mc.fx("burst_growth"),
+            splash_per_speculator: mc.fx("splash_per_speculator"),
+            splash_max: mc.fx("splash_max"),
+            splash_share_min: mc.fx("splash_share_min"),
+            splash_share_max: mc.fx("splash_share_max"),
             disrupt_min: mc.fx("disrupt_min"),
             disrupt_max: mc.fx("disrupt_max"),
             arbitrage_decay_per_engine: mc.fx("arbitrage_decay_per_engine"),
@@ -130,6 +144,7 @@ impl Params {
             (p.noise_freq_min, p.noise_freq_max),
             (p.disrupt_min, p.disrupt_max),
             (p.saturation_min, p.saturation_max),
+            (p.splash_share_min, p.splash_share_max),
         ];
         if ordered.iter().any(|(lo, hi)| lo > hi)
             || p.burst_interval_min > p.burst_interval_max
@@ -275,6 +290,13 @@ pub fn update(r: &Rules, g: &mut GameState) {
     compute(r, g);
 }
 
+/// A burst's splash scale with `count` speculators present:
+/// `min(splash_max, splash_per_speculator × count)`.
+pub fn splash_scale(r: &Rules, count: u32) -> Fx {
+    let p = &r.p.demand;
+    p.splash_per_speculator.mul_int(i64::from(count)).min(p.splash_max)
+}
+
 /// After shipments: a speculator burst when due (its target drawn in
 /// proportion to each good's revenue since the last burst; no revenue, no
 /// burst), and each rival's dump when due.
@@ -282,11 +304,10 @@ pub fn bursts(r: &Rules, g: &mut GameState) {
     let p = &r.p.demand;
     if g.run.day >= g.run.next_burst_day {
         let total: Fx = g.run.markets.values().map(|m| m.revenue).sum();
-        // Bursts land only while some fund is here (attention.md), scaled by the
-        // count, and never at a Nationalist major rank (ideology.md).
-        let funds = super::attention::count(g, super::attention::SPECULATORS);
-        let landing = funds > 0 && !super::ideology::major(r, g, "nationalist");
-        if total > Fx::ZERO && landing {
+        // Bursts land only while some speculator is here (attention.md), scaled by
+        // the count.
+        let count = super::attention::count(g, super::attention::SPECULATORS);
+        if total > Fx::ZERO && count > 0 {
             let one = u32::try_from(Fx::ONE.steps()).expect("scale fits u32");
             let k = g.stream(SPECULATORS).below(one);
             let at = total.mul_ratio(k as i64, one as i64);
@@ -304,13 +325,26 @@ pub fn bursts(r: &Rules, g: &mut GameState) {
             let growth = p.burst_growth.pow_int(g.run.bursts as i64).unwrap_or(Fx::MAX);
             let add = Fx::from_int(size as i64)
                 .checked_mul(growth)
-                .and_then(|a| a.checked_mul(Fx::from_int(i64::from(funds))))
+                .and_then(|a| a.checked_mul(Fx::from_int(i64::from(count))))
                 .unwrap_or(Fx::MAX);
             let m = g.run.markets.get_mut(&target).expect("drawn from markets");
             m.speculators = m.speculators.saturating_add(add);
             m.speculators_seen |= m.speculators > Fx::ZERO;
+            // Splash: every other good (id order, one draw each) gains
+            // `add × splash_scale × u`, u uniform in the share range.
+            let splash = add.checked_mul(splash_scale(r, count)).unwrap_or(Fx::MAX);
+            let others: Vec<String> = g.run.markets.keys().filter(|k| **k != target).cloned().collect();
+            let mut splashed = Fx::ZERO;
+            for good in others {
+                let u = g.stream(SPLASH).fx_in(p.splash_share_min, p.splash_share_max);
+                let v = splash.checked_mul(u).unwrap_or(Fx::MAX);
+                let m = g.run.markets.get_mut(&good).expect("a market key");
+                m.speculators = m.speculators.saturating_add(v);
+                m.speculators_seen |= m.speculators > Fx::ZERO;
+                splashed = splashed.saturating_add(v);
+            }
             g.run.bursts += 1;
-            g.activity("speculator_burst", &target, Some(add), None);
+            g.activity("speculator_burst", &target, Some(add), Some(splashed));
             for m in g.run.markets.values_mut() {
                 m.revenue = Fx::ZERO;
             }

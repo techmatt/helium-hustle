@@ -450,9 +450,9 @@ Speculators
 
 The Adversaries panel opens, and Market Analysis joins the research market.
 
-### `events:speculators_arrive.body` 643747e4
+### `events:speculators_arrive.body` 02bc28e5
 
-Your launches now move Earth's markets, and speculators have noticed.
+Your earnings now move Earth's markets, and speculators have noticed.
 
 ### `events:ideology_unlock.title` bcdc8c01
 
@@ -620,9 +620,9 @@ Storage Depot
 
 Arbitrage Engine
 
-### `buildings:arbitrage_engine.description` 750333fb
+### `buildings:arbitrage_engine.description` 14430ede
 
-Speculators leave every market faster each day.
+Clears speculators from every market each day.
 
 ### `buildings:fuel_cell.name` b0048c2d
 
@@ -824,9 +824,9 @@ Nudge propellant demand up.
 
 Disrupt Speculators
 
-### `commands:disrupt_speculators.description` 376415a3
+### `commands:disrupt_speculators.description` 710bf23e
 
-Drive one speculator fund out of your markets.
+Drive one speculator out of your markets.
 
 ### `commands:fund_nationalist.name` cc3de9fa
 

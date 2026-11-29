@@ -151,7 +151,7 @@ active one and a "???" from these (cards: rulings/story-ui.md, *Story cards*).
 **Activity feed** (display: no rule reads it). The run keeps a feed of what happened, by
 day: each completed quest, earned achievement, completed project and bought research (the
 career log's lines), each fired non-silent one-off event, each shipment (good, cargo,
-credits), speculator burst (good, speculators added), rival dump, and adversary arrival,
+credits), speculator burst (good, speculators added, speculators splashed onto the others), rival dump, and adversary arrival,
 drift and drive-out ([attention.md](attention.md)). At the end of each day
 and after each action the oldest lines beyond `activity_kept` are dropped; a new run starts
 it empty. The view also gives each quest's countable progress (owned, produced, shipments,

@@ -230,14 +230,13 @@ pub fn launch(r: &Rules, g: &mut GameState, i: usize) {
     let pay = payout(r, g, i);
     let good = pad_good(g, i).expect("a pad with cargo has a good").to_string();
     let demand = g.run.markets.get(&good).map_or(Fx::ZERO, |m| m.demand);
-    g.produce("launch", CREDITS, pay);
+    super::attention::produce(r, g, "launch", CREDITS, pay);
     g.run.stats.shipments += 1;
     let cargo = g.run.pads[i].cargo;
     g.run.stats.best_launch = g.run.stats.best_launch.max(pay);
     g.run.stats.trade_credits = g.run.stats.trade_credits.saturating_add(pay);
     let best = g.run.stats.best_cargo.entry(good.clone()).or_insert(Fx::ZERO);
     *best = (*best).max(cargo);
-    super::attention::on_sale(r, g, cargo);
     g.activity("shipment", &good, Some(pay), Some(cargo));
     let p = &mut g.run.pads[i];
     p.cargo = Fx::ZERO;

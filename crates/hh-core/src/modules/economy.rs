@@ -539,7 +539,7 @@ fn resolve_stage(r: &Rules, g: &mut GameState, free: bool) -> Fx {
                     g.consume(&src, res, v);
                 }
                 for (res, &v) in &prod {
-                    g.produce(&src, res, v);
+                    super::attention::produce(r, g, &src, res, v);
                     if res == ENERGY {
                         energy_made += v;
                     }
@@ -578,7 +578,7 @@ fn resolve_stage(r: &Rules, g: &mut GameState, free: bool) -> Fx {
             g.consume(&src, res, v * frac);
         }
         for (res, &v) in &prod {
-            g.produce(&src, res, v * frac);
+            super::attention::produce(r, g, &src, res, v * frac);
             if res == ENERGY {
                 energy_made += v * frac;
             }

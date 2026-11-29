@@ -1,0 +1,7 @@
+PASS the save took the patch (5 speculators, four pads with cargo)
+PASS the left block reads Speculators: 5: Speculators:5
+PASS no burst yet before its window
+PASS a burst landed
+PASS the Recent Activity line names the target and the splash: Year 1, day 217: Speculator surge: 150 speculators target Helium-3 Helium-3, 93.7 more spill onto the other markets
+PASS every market dropped the day after the burst: [["Helium-3 Helium-3",39],["Titanium Titanium",27],["Circuit Boards Circuit Boards",13],["Propellant Propellant",14]]
+PASS by varying amounts: [["Helium-3 Helium-3",39],["Titanium Titanium",27],["Circuit Boards Circuit Boards",13],["Propellant Propellant",14]]

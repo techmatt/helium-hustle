@@ -314,7 +314,8 @@ pub enum LineOutcome {
 pub struct Activity {
     pub day: u64,
     /// `shipment` (id: the good, quantity: cargo, amount: credits),
-    /// `speculator_burst` (id: the good, amount: speculators added),
+    /// `speculator_burst` (id: the good, amount: speculators added, quantity:
+    /// speculators splashed onto the other goods in all),
     /// `rival_dump` (id: the rival), `adversary_arrived` / `adversary_left` /
     /// `adversary_driven_out` (id: the adversary, quantity: its count after), `event` (a one-off event),
     /// `cargo_lost` (id: the good, quantity: lost, amount: the pad's 1-based
@@ -458,7 +459,7 @@ pub struct LogEntry {
 }
 
 /// One adversary's state (attention.md): its pressure (Attention) and how many of
-/// its entities (speculator funds, rival crews) are here.
+/// its entities (speculators, rival crews) are here.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Adversary {

@@ -380,7 +380,7 @@ pub struct RivalView {
 pub struct AdversaryView {
     /// `speculators` or `rivals`.
     pub id: Text,
-    /// How many of its entities (funds, crews) are here.
+    /// How many of its entities (speculators, crews) are here.
     pub count: u32,
     /// Its pressure (Attention), and the mark the next entity needs.
     pub pressure: Fx,

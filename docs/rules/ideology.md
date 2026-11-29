@@ -57,7 +57,7 @@ current rank is at least `major_rank` (5), its major effect is on:
 
 | Axis | Major effect |
 |---|---|
-| Nationalist | speculator bursts stop landing ([demand.md](demand.md)) |
+| Nationalist | none: open (162 removed burst cancellation, which Matt never approved) |
 | Humanist | Dream costs only its energy, no He-3 ([dream.md](dream.md)) |
 | Rationalist | none for now (130: the earlier-run free research was never approved, Matt) |
 

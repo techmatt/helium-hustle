@@ -6,6 +6,7 @@ about 400 bytes; rows older than the last ten revisions are trimmed to a line (M
 
 | Revision | Item | What changed | Why |
 |---|---|---|---|
+| 55 | 162_speculator_rework | Speculator pressure per credit earned (`speculator_per_credit`, was cargo × `speculator_per_unit`); a burst splashes every other pool by `size × min(splash_max, splash_per_speculator × count) × u`; Arbitrage Engine drains 1 a pool a day (was 0.04); Nationalist's major rank no longer cancels bursts. 54 → 55. | Matt (2026-11-28). |
 | 54 | 155_adversary_entities_and_panel | Adversaries are counts of entities (funds, crews): Attention is pressure (cargo launched, land claimed) decaying by a fraction a day; daily, one may arrive past the next mark or drift off below the last. Bursts × funds, none at 0; Disrupt drives out one fund. 53 → 54. | Matt (2026-11-28). |
 | 53 | 150_prose_draft_pass_and_page_breaks | Electrolysis Plant upkeep 3 energy a day (was 1; its ice and propellant unchanged). Every DRAFT text gets a working pass and fewer page breaks (no play change). 52 → 53. | Matt (2026-11-28, parked P1). |
 | 52 | 146_matt_run1_vs_oracle | Global project costs: Lunar Cartography 1,000 credits + 500 science + 1,000 regolith (was 200 science, 500 regolith); Foundation Grant 4,000 credits + 1,000 science + 1,000 titanium (was 500 each); Conditional Logic 1,000 credits + 500 science (was 100). 51 → 52. | Matt (2026-11-28, parked P1): his run 1 nearly finished a third project, too far. |

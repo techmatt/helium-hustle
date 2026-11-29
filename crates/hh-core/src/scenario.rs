@@ -10,7 +10,7 @@
 //! ```
 //!
 //! `tick`, `resources`, `buildings`, `panels` and `programs` are required (any
-//! may be empty); `flags`, `projects` and `events` are optional. A listed
+//! may be empty); `flags`, `projects`, `events` and `adversaries` are optional. A listed
 //! resource or building replaces the new game's value, the rest stay; panels
 //! and flags add to the run's and career's; programs replace from the first.
 
@@ -20,7 +20,7 @@ use std::sync::OnceLock;
 
 use crate::content::{content, NavCondition};
 use crate::fx::Fx;
-use crate::state::{Entry, GameState, Holding};
+use crate::state::{Adversary, Entry, GameState, Holding};
 
 const FILES: &[(&str, &str)] = &[
     // First: the debug menu's default pick.
@@ -30,11 +30,12 @@ const FILES: &[(&str, &str)] = &[
     ("late_unlocks.json", include_str!("../../../scenarios/late_unlocks.json")),
     ("pad_loading.json", include_str!("../../../scenarios/pad_loading.json")),
     ("speculators_due.json", include_str!("../../../scenarios/speculators_due.json")),
+    ("speculator_crowd.json", include_str!("../../../scenarios/speculator_crowd.json")),
     ("golden_start.json", include_str!("../../../scenarios/golden_start.json")),
     ("story_acts.json", include_str!("../../../scenarios/story_acts.json")),
 ];
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Start {
     pub tick: u64,
@@ -58,6 +59,11 @@ pub struct Start {
     /// (the story beats done).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub events: Vec<String>,
+    /// Adversaries at the start (`speculators`, `rivals`): each one's pressure
+    /// and count, kept in the career (give a pressure past the count's mark,
+    /// or they drift off).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub adversaries: BTreeMap<String, Adversary>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -102,6 +108,11 @@ impl Scenario {
         for p in &self.start.projects {
             if c.project(p).is_none() {
                 errors.push(format!("start.projects: {p:?} is no project"));
+            }
+        }
+        for a in self.start.adversaries.keys() {
+            if !crate::modules::attention::ADVERSARIES.contains(&a.as_str()) {
+                errors.push(format!("start.adversaries.{a}: unknown adversary"));
             }
         }
         for (i, entries) in self.start.programs.iter().enumerate() {
@@ -157,6 +168,9 @@ impl Scenario {
         }
         g.run.enabled_panels.extend(self.start.panels.iter().cloned());
         g.career.flags.extend(self.start.flags.iter().cloned());
+        for (who, a) in &self.start.adversaries {
+            g.career.adversaries.insert(who.clone(), a.clone());
+        }
         for id in &self.start.events {
             let e = content().event(id).expect("checked");
             if !e.is_one_off() {

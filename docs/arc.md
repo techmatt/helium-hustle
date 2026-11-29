@@ -33,7 +33,7 @@ conditions' and rewards' numbers are content's (`content/events.json`).
 | 1.1 First Light | `qpower_boot_sequence` | game start | Solar Panels owned | the Buy Science command and the research view (Basic Blueprints shows: the Excavator, Smelter, Launch Pad and Storage Depot; nothing asks for it); done, a launch's Propellant once a career (the first launch's) | aligned |
 | 1.2 First shipment | `qfirst_shipment` | 1.1 | one launch carrying titanium | while it is active pads carry Titanium only, and a partial pad launches by hand from its card; done, Advanced Blueprints (Battery, Refinery, Fabricator, Research Lab) goes on sale | aligned |
 | 1.3 Full load | `qfull_load` | 1.2 | one launch carrying a full pad of He-3 | (teaches He-3, the claim's real export); the Launch Full Pads command | aligned |
-| 1.4 Supply Line | `qtrade` | 1.3 | credits from launches this run (from before the quest's start too) | nothing. Speculators arrive on their own (funds drawn by cargo launched, [attention.md](rules/attention.md)) | draft |
+| 1.4 Supply Line | `qtrade` | 1.3 | credits from launches this run (from before the quest's start too) | nothing. Speculators arrive on their own (drawn by credits earned, [attention.md](rules/attention.md)) | draft |
 | 1.5 Friends in High Places | `qa_voice` | 1.4 | rank 5 on any ideology axis this run | on start, Geopolitical Intelligence (Fund, the Ideologies panel) and Programming (research, bought once for the career: the Programs view, the full editor; programs, Add to Program and loadouts are open from day 1); done, Overclock Protocols | draft |
 | 1.6 Deep Space Telescope | `qdeep_space_telescope` | 1.5 | the Deep Space Telescope global project (its own minimum duration is longer than a run, so several runs) | Act 2: the `swarm_revealed` flag, the swarm's countdown, the Timeline view, the Experiment Lab, the rivals | draft |
 | 1.a Big launch | `qbig_launch` (side) | the `speculators_seen` flag (beside 1.4) | one launch's pay past a threshold | for good: more launch pay (`shipment_credit_mult`) | draft |
@@ -58,11 +58,11 @@ calendar.
 
 Placeholder choices (049), all for Matt to keep or replace:
 
-- **Major ranks (rank 5).** Nationalist: speculator bursts stop landing. Humanist: Dream costs
+- **Major ranks (rank 5).** Nationalist: none (open, Matt's; 162 removed burst cancellation). Humanist: Dream costs
   only its energy (no He-3). Rationalist: none for now (130). The ranks
   between raise the axis's modifier `m` ([rules/ideology.md](rules/ideology.md)).
 - **Techniques.** Speculator disruption: *Disrupt Speculators*, open once Speculator Analysis
-  is researched, drives out one speculator fund per execution.
+  is researched, drives out one speculator per execution.
   Anti-rival (Act 2): *Contest Claims* clears the rivals' pressure and crews (the neutralize stub).
 - **Retirement.** A gap of `career.gap_days`, simulated day by day, the same in every act and
   unseen in Act 1 (no calendar): ideology scores decay by a half-life (`ideology.half_life_days`,

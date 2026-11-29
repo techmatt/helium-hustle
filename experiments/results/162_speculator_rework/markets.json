@@ -1,0 +1,36 @@
+{
+ "before": {
+  "Helium-3 Helium-3": 51,
+  "Titanium Titanium": 51,
+  "Circuit Boards Circuit Boards": 47,
+  "Propellant Propellant": 55
+ },
+ "after": {
+  "Helium-3 Helium-3": 12,
+  "Titanium Titanium": 24,
+  "Circuit Boards Circuit Boards": 34,
+  "Propellant Propellant": 41
+ },
+ "rows": [
+  [
+   "Helium-3 Helium-3",
+   "12% (LOW)",
+   "149"
+  ],
+  [
+   "Titanium Titanium",
+   "24% (LOW)",
+   "48"
+  ],
+  [
+   "Circuit Boards Circuit Boards",
+   "34% (MEDIUM)",
+   "22"
+  ],
+  [
+   "Propellant Propellant",
+   "41% (MEDIUM)",
+   "24"
+  ]
+ ]
+}

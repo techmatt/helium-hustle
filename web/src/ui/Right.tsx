@@ -383,6 +383,7 @@ function describe(v: View, a: Activity): ComponentChildren {
       return (
         <>
           Speculator surge: {num(a.amount ?? '0')} speculators target <ResChip v={v} id={a.id} /> {name(v, a.id)}
+          {Number(a.quantity ?? '0') > 0 && <>, {num(a.quantity ?? '0')} more spill onto the other markets</>}
         </>
       );
     case 'rival_dump': {
@@ -397,7 +398,13 @@ function describe(v: View, a: Activity): ComponentChildren {
     case 'adversary_left':
     case 'adversary_driven_out': {
       const n = Number(a.quantity ?? '0');
-      const [one, many, who] = a.id === 'rivals' ? ['crew', 'crews', 'rival'] : ['fund', 'funds', 'speculator'];
+      if (a.id !== 'rivals') {
+        const now = `Speculators: ${n}`;
+        if (a.kind === 'adversary_arrived') return `A speculator has arrived (${now})`;
+        if (a.kind === 'adversary_left') return `A speculator drifted away (${now})`;
+        return `A speculator was driven out (${now})`;
+      }
+      const [one, many, who] = ['crew', 'crews', 'rival'];
       const now = `${n} ${n === 1 ? one : many} now`;
       if (a.kind === 'adversary_arrived') return `A ${who} ${one} has arrived (${now})`;
       if (a.kind === 'adversary_left') return `A ${who} ${one} drifted away (${now})`;

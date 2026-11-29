@@ -1,0 +1,13 @@
+{
+  "name": "speculator_crowd",
+  "description": "Day 20, five speculators here (pressure between the fifth and sixth marks) and the Adversaries panel open: four Launch Pads (pick one cargo each: He-3, Titanium, Circuits, Propellant), ten Storage Depots stocked with every good, and three Data Centers whose program loads and launches the pads. The first burst lands its full size on one market and splashes the other three by different amounts. Buy Market Awareness to read demand on the Launch Pads chart.",
+  "start": {
+    "tick": 20,
+    "resources": { "credits": "2000", "energy": "200", "science": "300", "he3": "600", "titanium": "600", "circuits": "600", "propellant": "600" },
+    "buildings": { "solar_panel": 12, "data_center": 3, "launch_pad": 4, "storage_depot": 10 },
+    "panels": [],
+    "events": ["qpower_boot_sequence", "qfirst_shipment", "qfull_load", "speculators_arrive"],
+    "adversaries": { "speculators": { "pressure": "70000", "count": 5 } },
+    "programs": [[{ "op": "command", "command": "load_pads", "count": 2 }, { "op": "command", "command": "launch_pads", "count": 1 }]]
+  }
+}

@@ -43,9 +43,13 @@
         "burst_size_min": 20,
         "burst_size_max": 50,
         "burst_growth": "1.1",
+        "splash_per_speculator": "0.12",
+        "splash_max": "0.75",
+        "splash_share_min": "0.2",
+        "splash_share_max": "1",
         "disrupt_min": "1",
         "disrupt_max": "3",
-        "arbitrage_decay_per_engine": "0.04",
+        "arbitrage_decay_per_engine": "1",
         "promote_effect": "0.03",
         "promote_decay": "0.001",
         "promote_speculator_dampening": "0.9",
@@ -60,7 +64,7 @@
     "attention": {
       "variant": "entities",
       "params": {
-        "speculator_per_unit": "1",
+        "speculator_per_credit": "0.2",
         "speculator_decay": "0.002",
         "speculator_first": "500",
         "speculator_step": "3",

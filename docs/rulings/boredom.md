@@ -48,4 +48,5 @@ The game's other rulings are in [game.md](game.md); the rules themselves in
   rank swings can't be farmed. Land is refunded as before; free copies refund nothing. Not
   shown in the UI.
 - **Major ranks (2026-11-21).** Ideology rank 5 is a major rank (probably 10, 15 and 20 too)
-  bringing a discrete major change; the ranks between raise the modifier.
+  bringing a discrete major change; the ranks between raise the modifier. Nationalist's
+  major effect is empty, open for Matt (162: burst cancellation removed, never approved).

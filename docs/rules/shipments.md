@@ -49,9 +49,8 @@ propellant can run out partway through.
    to the run's `trade_credits` (every launch's pay this run, which the `trade_credits`
    condition reads) and raises the good's
    best cargo (the most of it one launch carried this run, `best_cargo`, which the
-   `launch_cargo` and `launch_full` conditions read), adds the cargo
-   × `speculator_per_unit` to the speculators' Attention ([attention.md](attention.md)),
-   empties the pad and sets its cooldown to `launch_cooldown`.
+   `launch_cargo` and `launch_full` conditions read; the pay, as credits earned, raises the
+   speculators' pressure, [attention.md](attention.md)), empties the pad and sets its cooldown to `launch_cooldown`.
 4. Raises the good's launch saturation and adds the payout to its burst-target revenue
    ([demand.md](demand.md)). Demand moves at the next day's update, so every launch of a good
    in one day pays the same demand.

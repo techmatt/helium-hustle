@@ -130,18 +130,25 @@ Programs have their own part ([programs.md](programs.md)); boredom and ideology 
   low that launching blindly is unprofitable. Casual's pre-1.3 sensitivity (154) is accepted,
   not a rules problem.
 - **Adversaries are counts of entities (Matt, 2026-11-28; 155; candidate, design doc's
-  Adversaries tab, *Entities*).** An adversary is a count of concrete entities (speculator
-  funds, rival crews); zero is the goal. Attention is the pressure, hidden from the tracker:
+  Adversaries tab, *Entities*).** An adversary is a count of concrete entities (speculators,
+  rival crews); zero is the goal. Attention is the pressure, hidden from the tracker:
   success in its domain raises it, and it sets the odds of a new entity arriving (the formula
   sets the odds, not the outcome). Entities act and stack (effects add; tiers are count
-  thresholds). Counters remove entities (Disrupt Speculators drives out one fund), and
+  thresholds). Counters remove entities (Disrupt Speculators drives out one speculator), and
   entities drift away on their own as pressure falls, in place of a decay number. A named
   rival is the character who talks to you; its count is its agents ("Halcyon · 2 crews").
   Open: arrival odds and drift as functions of pressure, per-entity effect sizes, count tiers.
   *Defaults (155):* pressure decays proportionally; the n-th entity's mark is first ×
-  step^(n−1); a burst scales linearly with the funds; the rival AIs share one count (crews)
+  step^(n−1); a burst scales linearly with the count; the rival AIs share one count (crews)
   and keep their one tier (dumps and the land price while any crew is here). All
   placeholders ([rules/attention.md](../rules/attention.md)).
+- **Speculators scale with the economy and splash (Matt, 2026-11-28; 162).** Manageable at
+  typical early year-counts, critical late in a long run if ignored. Pressure rises with
+  credits earned, not cargo. A plain count, "Speculators: N" everywhere (no "funds"), a pool
+  per market. A burst adds its full size to its target and `size × splash_scale(count) × u`
+  to each other good (`u` per good), so the chart moves unpredictably; the scale is minor at
+  1, major when many pile up. Engines drain a flat amount from every pool a day; the counters
+  work on splashed pools unchanged. No Nationalist burst cancellation (never approved).
 - **The day's rate is production less demand (2026-11-20).** What buildings and programs
   wanted counts, met or not, so Energy reads negative all through a brownout; a capped
   resource's rate is its uncapped rate. It is the Resources panel's per-day number (for the
