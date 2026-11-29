@@ -55,7 +55,10 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   column has an Adversaries block under Ideology (icon, name, count) while a seen adversary's
   count is above 0 or pressure is building (*default (155):* a new entity's odds above 0;
   never for one unseen); a click opens the view. The speculators' portrait: picker
-  `adversary_art_r1` (until a pick, the Adversaries nav painting stands in).
+  `adversary_art_r2` (until a pick, the Adversaries nav painting stands in). *Speculators'
+  mood (Matt, 2026-11-28; 159):* not evil, day traders on Earth messing with your work (a busy,
+  energetic trading floor, never sinister), leaning yellow/gold. *Adversary colors (Matt,
+  2026-11-28):* never an ideology's (red, green, cobalt blue); 159 proposes a palette.
 - **Hide completed (Matt, 2026-11-25).** Research and Projects each have a "Hide completed"
   checkbox at the top (bought research; finished one-off projects), remembered per browser
   (`localStorage`, like the Programs mode), not in the save. Something completed while the
