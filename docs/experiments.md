@@ -14,7 +14,7 @@ that folder; a script a later item must rerun belongs under `experiments/results
 
 Grid options (`ladder`, `experiment`, `compare`, `balance`, `trace`) override the spec:
 `--agents a,b` (players; knobs stay with their agent: `author:a=1,b=2,greedy` is two;
-`casual=author:min_gap=120` names one), `--humans a,b` (human models for the real-time
+`casual=author:min_gap=110` names one), `--humans a,b` (human models for the real-time
 table), `--seeds N`, `--first-seed S`, `--retirements N`, `--max-ticks N`, `--config F`,
 `--set module.key=value` (repeatable; added to every variant), `--threads T` (default 6),
 `--human-models F`, `--milestones F`; `--out DIR` for `ladder`, `experiment` (default

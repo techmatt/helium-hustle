@@ -1,0 +1,41 @@
+search casual: seeds 100..103, budget 800, 808 plans played in 85 s
+start casual: ruling -400, rank5 0, days 22026, bought 12095, credits 21286
+start medium: ruling -300, rank5 0, days 22033, bought 11945, credits 21487
+start hand: ruling -400, rank5 0, days 22039, bought 10925, credits 20869
+start skilled: ruling -400, rank5 0, days 22025, bought 12125, credits 21610
+medium: local best ruling -300, rank5 0, days 22033, bought 11945, credits 21487
+skilled: ruling -300, rank5 0, days 22031, bought 11875, credits 21440 (evals 350)
+skilled: local best ruling -300, rank5 0, days 22031, bought 11875, credits 21440
+casual: ruling -300, rank5 0, days 22037, bought 11655, credits 21083 (evals 622)
+casual: ruling -300, rank5 0, days 22031, bought 11875, credits 21440 (evals 688)
+casual: local best ruling -300, rank5 0, days 22031, bought 11875, credits 21440
+hand: local best ruling -400, rank5 0, days 22039, bought 10925, credits 20869
+restarts: 0
+simpler (size 7): ruling -300, rank5 0, days 22031, bought 11875, credits 21440 (evals 800)
+simpler (size 6): ruling -300, rank5 0, days 22031, bought 11875, credits 21440 (evals 804)
+simpler (size 5): ruling -300, rank5 0, days 22031, bought 11875, credits 21440 (evals 807)
+
+best: ruling -300, rank5 0, days 22031, bought 11875, credits 21440
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 100 | 1521 (forced) | - | - | - | - | 2 | - | 2850 | 4775 |
+| 101 | 1524 (forced) | - | - | - | - | 2 | - | 2860 | 4636 |
+| 102 | 1526 (forced) | 840 | 961 | - | - | 3 | - | 3425 | 7529 |
+| 103 | 1523 (forced) | - | - | - | - | 2 | - | 2740 | 4500 |
+
+{
+  "note": "164: hh-sim search --tier skilled from the searched plan with --require propellant_synthesis (budget 1200): ruling 8, rank5 0, days 8970, bought 8730, credits 41903; 17 summed days behind the score's best (seed skilled_score_best), chosen for the done-when bar: Propellant Synthesis researched on every search seed",
+  "phases": [
+    {
+      "from": "start"
+    },
+    {
+      "from": "research:advanced_blueprints",
+      "labs": 2,
+      "research": [
+        "regolith_processing"
+      ]
+    }
+  ]
+}

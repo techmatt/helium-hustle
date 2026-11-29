@@ -1,0 +1,78 @@
+search axis_humanist_medium: seeds 100..107, budget 500, 500 plans played in 524 s
+start axis_humanist_medium: ruling 0, rank5 1, days 36768, bought 0, credits 0
+start medium: ruling 0, rank5 8, days 23912, bought 0, credits 0
+start hand: ruling 0, rank5 2, days 32724, bought 0, credits 0
+medium: ruling 0, rank5 8, days 22414, bought 0, credits 0 (evals 84)
+medium: ruling 0, rank5 8, days 21104, bought 0, credits 0 (evals 151)
+medium: ruling 0, rank5 8, days 20547, bought 0, credits 0 (evals 216)
+medium: ruling 0, rank5 8, days 20063, bought 0, credits 0 (evals 291)
+medium: ruling 0, rank5 8, days 20020, bought 0, credits 0 (evals 369)
+medium: local best ruling 0, rank5 8, days 20020, bought 0, credits 0
+hand: local best ruling 0, rank5 2, days 32724, bought 0, credits 0
+axis_humanist_medium: local best ruling 0, rank5 1, days 36768, bought 0, credits 0
+restarts: 0
+
+best: ruling 0, rank5 8, days 20020, bought 0, credits 0
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 100 | 1334 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 101 | 1264 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 102 | 1337 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 103 | 1293 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 104 | 1266 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 105 | 1418 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 106 | 1302 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 107 | 1429 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+
+{
+  "note": "rules 54's searched plan, kept on rules 56 (164: the search's best, ruling 2 on the search seeds, never opened `if` within 5 runs for the hands-off player): ruling 0, rank5 0, days 14315, bought 8295, credits 32650",
+  "axis": "humanist",
+  "phases": [
+    {
+      "from": "start",
+      "research": [
+        "basic_blueprints",
+        "advanced_blueprints"
+      ]
+    },
+    {
+      "from": "building:storage_depot:1",
+      "labs": 2,
+      "research": [
+        "propellant_synthesis",
+        "liquid_cooling",
+        "regolith_processing"
+      ]
+    },
+    {
+      "from": "building:launch_pad:1",
+      "labs": 1,
+      "research": [
+        "regolith_processing",
+        "liquid_cooling",
+        "geopolitical_intelligence"
+      ],
+      "fund": [
+        "blueprint_archive",
+        "lunar_cartography",
+        "foundation_grant"
+      ]
+    }
+  ]
+}
+
+fresh seeds 1100..1107: ruling 0, rank5 8, days 20036, bought 0, credits 0
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 1100 | 1431 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1101 | 1275 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1102 | 1336 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1103 | 1269 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1104 | 1429 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1105 | 1418 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1106 | 1307 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1107 | 1270 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+
+written to configs/sim/plans/rules56.json (tier axis_humanist_medium); players read it at run time

@@ -13,7 +13,7 @@ guard engine and agent code.
 |---|---|---|
 | `random` | **Fixture**: uniform actions; replay, refusal and robustness floor | ladder, `PINNED` |
 | `greedy` | **Fixture**: the builder alone (no programs, projects or retirement) | ladder, `PINNED` |
-| `casual` (`author:min_gap=120,plan=casual`) | **Casual tier**: its own coarse plan at sparse looks (`min_gap`), the author's knobs otherwise | ladder, the judge (`balance.json`) |
+| `casual` (`author:min_gap=110,plan=casual`) | **Casual tier**: its own coarse plan at sparse looks (`min_gap`), the author's knobs otherwise | ladder, the judge (`balance.json`) |
 | `author` (`author:plan=medium`) | **Medium tier**: programs, research, projects, Dream, retirement, on the searched coarse plan (*Plans*) | ladder, the judge, `axes` medium (`commit=k,plan=axis_<axis>_medium`) |
 | `proxy` (`author:plan=skilled`) | **Cheaper skilled proxy**: the skilled plan without rollouts, checked against the oracle | `hh-sim search --agent` |
 | `handsoff` | **Measure**: Act 1's exit, automation alone ([rulings/sim.md](rulings/sim.md)) | ladder *Hands-off*, `HANDSOFF_PIN` |
@@ -68,14 +68,14 @@ regolith, ice, titanium, propellant, not science; Matt, 164), then run-1 credits
 keeps only coarse plans (`coarse`: at most `COARSE_PHASES` phases; labs, at most three
 research, bank, fund, hold); its starts cut down (`coarsen`). `casual` is coarse, played at
 `CASUAL_KNOBS`, keeps a research phase after the Blueprints (Matt, 164:
-`has_research_phase`; a run 1 stopping at the Blueprints scores out), then shrinks to the smallest plan scoring as well (`size`). Axis
-tiers play `hh-sim axes`'s case (skilled: two runs; medium: the medium start, coarse),
+`has_research_phase`; run 1 past the Blueprints on every seed), then shrinks to the smallest plan scoring as well (`size`). Axis
+tiers play `hh-sim axes`'s case (skilled: two runs; medium: coarse, `--fresh`'s, 170),
 scored by the run-1 projects (skilled), rank 5 reached, then career days to it. Progress
-goes to stderr. `--write` puts the tier's plan and settings into the file in place;
+goes to stderr. `--write` puts the tier's plan and settings into the file in place, unless
+it falls well short on fresh seeds (`shortfall`; `--force` anyway);
 `--stale [--write]` replays each tier's plan at its recorded settings and searches again
 only the tiers whose score moved (a hand-picked one, `chosen` or `kept`, is not written);
-`--eval NAME` prints a plan's run-1 table (with
-Propellant Synthesis's day and the bought goods), `--agent SPEC` any player's; `--knobs`;
+`--eval NAME` prints a plan's run-1 table, `--agent SPEC` any player's; `--knobs`;
 `--require R` (a read, never written) scores out a run 1 that doesn't research `R`.
 
 ## Rules every player follows
@@ -95,7 +95,7 @@ Propellant Synthesis's day and the bought goods), `--agent SPEC` any player's; `
   differ between native and wasm. Every game's record is replayed and must reach its state.
 - **Spec syntax:** `[name=]kind[:knob=value,...]`, integer knobs (but `handsoff`'s native
   `loadout=<path>`, docs/experiments.md); a name labels a player
-  (`casual=author:min_gap=120`); an unknown knob is an error.
+  (`casual=author:min_gap=110`); an unknown knob is an error.
 - **Agent code is player code** ([rulings/sim.md](rulings/sim.md)).
 - **Pinned games.** An agent edit changes how a player plays, not the game: no
   `RULES_REVISION` bump. Agent edits are guarded by the pinned games (`PINNED`, `HANDSOFF_PIN` and
@@ -167,7 +167,7 @@ research it wants is affordable; boredom reaches `dream_at`; the pad's cooldown 
 run would retire. The soonest not already true is its gap, clamped to
 `min_gap`..`max_gap`; `max_gap` covers what it can't foresee (events, demand, stalls). Greedy
 waits for its target or `max_gap`; random looks every `every` ticks; a forced retirement wakes
-any player. The casual player (its long `min_gap`) writes the standing cycle.
+any player. Looks are sparse past `hand_gap`; the casual player (its long `min_gap`) writes the standing cycle.
 
 A hand plan is also rewritten to run its due lines again once the pointer passed into its
 filler, never over one that reaches the next look.

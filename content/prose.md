@@ -320,9 +320,9 @@ They want you to give it the sphere: the Sun's whole output, down the link at on
 
 Epilogue
 
-### `events:qepilogue.goal` 3b26872a
+### `events:qepilogue.goal` 28a40739
 
-None: the game is won. The base runs on.
+Keep the base running.
 
 ### `events:qepilogue.story` 886f2af1
 

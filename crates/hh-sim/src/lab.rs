@@ -38,7 +38,7 @@ struct Grid {
 
 /// Players, comma-separated; a piece with `=` after a spec with knobs is
 /// another knob of it unless it names a player (`name=kind[:...]`, a rung's
-/// kind): `author:a=1,b=2,greedy` is two players, `casual=author:min_gap=120`
+/// kind): `author:a=1,b=2,greedy` is two players, `casual=author:min_gap=110`
 /// one, named, and `handsoff:every=5,loadout=C:/x.txt` one.
 pub fn agent_list(s: &str) -> Vec<String> {
     let names_a_player = |piece: &str| {

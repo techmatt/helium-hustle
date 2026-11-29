@@ -284,6 +284,9 @@ edits += 4;
   const q = { id: 'q1', title: 'Q1', summary: '', goal: 'Do it.', reward: '', effect: '', body: '', story: ['Begin.'], picture: null };
   const opened = tellPages(view(1, [], q), 'play', newTold(), opts());
   assert.deepEqual(opened.map((p) => [p.text, p.task]), [['Begin.', 'Do it.']], 'a new quest opens with its task last');
+  assert.equal(opened.at(-1).close, undefined, 'a quest intro ends on Begin');
+  const epilogue = tellPages(view(1, [], { ...q, id: 'qepilogue' }), 'play', newTold(), opts());
+  assert.equal(epilogue.at(-1).close, 'OK', "the Epilogue's intro ends on OK (Matt, 165)");
   // A quest boundary is two modals (139): the finished quest's completion (its payoff if
   // any, then its own reward, if any) and the next quest's intro (its story, its goal
   // last, never a reward).

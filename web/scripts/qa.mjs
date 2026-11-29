@@ -1711,15 +1711,16 @@ async function pass(seed, width, theme, others = []) {
       await click('#accel-end', 'autopilot: everything');
       await waitFor(`document.getElementById('accel-status')?.dataset.running === '0'`, 'the autopilot to the end', 180000);
       if (Date.now() - t0 > 60000) note('frame', `the autopilot's Everything took ${Math.round((Date.now() - t0) / 1000)} s`);
+      // The outcome shows in the Dyson panel once won (no Ending modal since 170: Matt, 165).
+      if ((await look()).nav.includes('dyson')) await panel('dyson');
       if (!(await exists('[data-testid="ending"]'))) note('input', `the autopilot's Everything ended without the ending: ${(await evaluate(`document.getElementById('accel-status')?.textContent ?? ''`)).slice(0, 120)}`);
       else ended = true;
       await knownFrame("the debug autopilot's ending");
       // The outcome is the Epilogue's story, not Saga.tsx's stand-in (165: Overload's setup, then the stand-in).
-      const endText = await evaluate(`document.querySelector('[data-testid="ending"] blockquote')?.textContent ?? ''`);
+      const endText = await evaluate(`document.querySelector('[data-testid="ending"]')?.textContent ?? ''`);
       const epilogue = JSON.parse(readFileSync(resolve(here, '../../content/events.json'), 'utf-8')).find((e) => e.id === 'qepilogue')?.story ?? '';
       if (ended && !endText.startsWith(epilogue.split('\n')[0].trim())) note('text', `the Ending reads "${endText.slice(0, 80)}", not the Epilogue's outcome`);
       await capture('ending');
-      await evaluate(`[...document.querySelectorAll('[data-testid="ending"] button')].find((b) => /Close/.test(b.textContent))?.click()`);
       await sleep(300);
       await moments(await look());
       for (const id of (await look()).nav) {

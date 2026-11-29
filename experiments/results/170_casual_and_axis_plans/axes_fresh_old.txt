@@ -1,0 +1,25 @@
+baseline (config b279a866fa2eea46), rank 5 at score 730.000000; runs: days (best score as % of rank 5, f forced, c cut by --max-ticks; x@day: done that day)
+medium from a new game
+players: each axis's searched plan per skill (configs/sim/plans/, axis_<axis>_<skill>)
+| Skill | Axis | Seed | Reached | Runs | Projects done by then | Wall s |
+|---|---|---|---|---|---|---|
+| medium | nationalist | 100 | no | 1346f (0% []), 1376f (0% trade@1104 fund@1307 []), 1155f (0% ba@264 [ba]) | - | 0 |
+| medium | nationalist | 101 | no | 1346f (0% []), 1354f (18% trade@1136 fund@1210 []), 1194f (0% ba@428 [ba]) | - | 0 |
+| medium | nationalist | 102 | no | 1346f (0% []), 1351f (18% trade@1126 fund@1208 []), 1235f (0% ba@408 [ba]) | - | 0 |
+| medium | nationalist | 103 | no | 1346f (0% []), 1413f (0% trade@1308 []), 1349f (42% fund@1039 ba@289 lc@1278 [ba lc]) | - | 1 |
+| medium | humanist | 100 | no | 1346f (0% []), 1377f (0% trade@1000 fund@1299 []), 1156f (0% ba@208 [ba]) | - | 0 |
+| medium | humanist | 101 | no | 1346f (0% []), 1370f (0% trade@1264 []), 1211f (0% ba@403 [ba]) | - | 0 |
+| medium | humanist | 102 | no | 1346f (0% []), 1379f (0% trade@1118 fund@1310 []), 1193f (0% ba@306 [ba]) | - | 0 |
+| medium | humanist | 103 | run 3 day 2106 | 1346f (0% []), 1892f (22% []), 2106 (100% trade@1680 fund@1915 ba@1925 [ba]) | blueprint_archive | 1 |
+| medium | rationalist | 100 | no | 1346f (0% []), 1377f (0% []), 1262f (42% trade@742 fund@976 []) | - | 0 |
+| medium | rationalist | 101 | no | 1346f (0% []), 1312f (0% trade@1029 []), 1283f (79% fund@703 ba@832 lc@1082 [ba lc]) | - | 0 |
+| medium | rationalist | 102 | no | 1346f (0% []), 1310f (0% trade@1039 []), 1283f (75% fund@736 ba@860 lc@1110 [ba lc]) | - | 0 |
+| medium | rationalist | 103 | no | 1346f (0% []), 1386f (0% trade@1092 []), 1290f (23% fund@1124 ba@1213 [ba]) | - | 0 |
+
+## Parity bars
+
+| Skill | Axis | Bar | Result | Met |
+|---|---|---|---|---|
+| medium | nationalist | rank 5 from a new game | 0 of 4 seeds () | - |
+| medium | humanist | rank 5 from a new game | 1 of 4 seeds (run 3 career day 5344) | - |
+| medium | rationalist | rank 5 from a new game | 0 of 4 seeds () | - |

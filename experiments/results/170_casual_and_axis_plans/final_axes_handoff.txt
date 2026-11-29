@@ -1,0 +1,25 @@
+baseline (config b279a866fa2eea46), rank 5 at score 730.000000; runs: days (best score as % of rank 5, f forced, c cut by --max-ticks; x@day: done that day)
+medium from a new game, 165's handoff (the medium plan committed to the axis until the medium start's projects)
+players: each axis's searched plan per skill (configs/sim/plans/, axis_<axis>_<skill>)
+| Skill | Axis | Seed | Reached | Runs | Projects done by then | Wall s |
+|---|---|---|---|---|---|---|
+| medium | nationalist | 3182 | run 2 day 1296 | 1369f (0% trade@1274 []), 1296 (100% fund@515 []) |  | 0 |
+| medium | nationalist | 3183 | run 2 day 1288 | 1418f (40% trade@922 fund@1112 []), 1288 (100% fund@516 []) |  | 0 |
+| medium | nationalist | 3184 | run 2 day 1297 | 1367f (0% trade@1214 []), 1297 (100% fund@516 []) |  | 0 |
+| medium | nationalist | 3185 | run 2 day 1292 | 1418f (21% trade@1167 fund@1273 []), 1292 (100% fund@515 []) |  | 0 |
+| medium | humanist | 3182 | run 2 day 1513 | 1367f (0% trade@1215 []), 1513 (100% fund@545 ba@1294 lc@1376 [ba lc]) | blueprint_archive, lunar_cartography | 0 |
+| medium | humanist | 3183 | run 2 day 1555 | 1417f (39% trade@926 fund@1116 []), 1555 (100% fund@552 []) |  | 0 |
+| medium | humanist | 3184 | run 2 day 1573 | 1413f (22% trade@1125 fund@1246 []), 1573 (100% fund@544 []) |  | 0 |
+| medium | humanist | 3185 | run 2 day 1536 | 1403f (46% trade@906 fund@1056 []), 1536 (100% fund@552 []) |  | 0 |
+| medium | rationalist | 3182 | run 2 day 1287 | 1367f (0% trade@1215 []), 1287 (100% fund@588 []) |  | 0 |
+| medium | rationalist | 3183 | run 2 day 1287 | 1417f (39% trade@926 fund@1116 []), 1287 (100% fund@595 []) |  | 0 |
+| medium | rationalist | 3184 | run 2 day 1282 | 1413f (22% trade@1125 fund@1246 []), 1282 (100% fund@587 []) |  | 0 |
+| medium | rationalist | 3185 | run 2 day 1285 | 1403f (46% trade@906 fund@1056 []), 1285 (100% fund@595 []) |  | 0 |
+
+## Parity bars
+
+| Skill | Axis | Bar | Result | Met |
+|---|---|---|---|---|
+| medium | nationalist | rank 5 from a new game | 4 of 4 seeds (run 2 career day 2665; run 2 career day 2706; run 2 career day 2664; run 2 career day 2710) | - |
+| medium | humanist | rank 5 from a new game | 4 of 4 seeds (run 2 career day 2880; run 2 career day 2972; run 2 career day 2986; run 2 career day 2939) | - |
+| medium | rationalist | rank 5 from a new game | 4 of 4 seeds (run 2 career day 2654; run 2 career day 2704; run 2 career day 2695; run 2 career day 2688) | - |

@@ -14,8 +14,8 @@
 //! skilled one; `casual` (149) keeps coarse plans too, played at casual's knobs
 //! ([`CASUAL_KNOBS`]), then takes the smallest plan scoring as well; `axis_<axis>_<skill>`
 //! plays the plan on that axis (its `axis` set) in
-//! `hh-sim axes`'s case (skilled: a new game, two runs; medium: the medium start, one
-//! run) and scores, after the run-1 projects (skilled only), rank 5 reached (skilled: in
+//! `hh-sim axes`'s case (skilled: a new game, two runs; medium: a new game, up to
+//! [`MEDIUM_RUNS`] runs, 170) and scores, after the run-1 projects (skilled only), rank 5 reached (skilled: in
 //! run 2, with run 1 under 80% of its score, the parity bars), then the career days to
 //! it (no credits term). `--agent` reads run 1 whatever the tier.
 //!
@@ -278,11 +278,12 @@ impl Mode {
 
 /// The casual player's knobs (player strategy, docs/rulings/sim.md), as in the ladder's
 /// `casual=author:<these>,plan=casual` (experiments/ladder.json, experiments/balance.json):
-/// its looks at least 120 ticks apart (Matt, 2026-11-28; 149: casual's plan is searched
-/// at casual's own looks) and nothing else: 149's `reserve=0,loads=40` went once the
+/// its looks at least 110 ticks apart (Matt, 2026-11-28; 149: casual's plan is searched
+/// at casual's own looks; Matt, 2026-11-29; 170: a looser gap than 149's 120, casual checking
+/// in more often) and nothing else: 149's `reserve=0,loads=40` went once the
 /// author resolved a whole purchase chain at a look (154,
 /// experiments/results/154_sparse_look_play/).
-pub const CASUAL_KNOBS: &str = "min_gap=120";
+pub const CASUAL_KNOBS: &str = "min_gap=110";
 
 /// `k=v,...` integer knobs (`--knobs`).
 fn parse_knobs(s: &str) -> Result<Knobs, String> {
@@ -297,11 +298,27 @@ fn parse_knobs(s: &str) -> Result<Knobs, String> {
     Ok(Knobs(m))
 }
 
+/// Runs a medium axis case plays from a new game before it counts as a miss (170; search
+/// strategy).
+pub const MEDIUM_RUNS: u32 = 3;
+
+/// Runs an axis case plays at `skill`: skilled two (run 1's projects, run 2's rank 5),
+/// medium [`MEDIUM_RUNS`]. The search's `max_ticks` scales with it.
+pub fn axis_runs(skill: &str) -> u32 {
+    if skill == "skilled" {
+        2
+    } else {
+        MEDIUM_RUNS
+    }
+}
+
 /// Plays an axis case under `plan` on the plan-runner, read as a [`Run1`].
 fn axis_case(config: &Config, seed: u64, knobs: &Knobs, plan: &Plan, axis: &'static str, skill: &'static str, max_ticks: u64) -> Result<Run1, String> {
     let mut agent = Author::new(knobs).with_plan(plan.clone());
-    let runs = if skill == "skilled" { 2 } else { 1 };
-    let c = crate::axes::play_agent(config, axis, skill, seed, runs, max_ticks, &mut agent)?;
+    // Medium from a new game (Matt, 2026-11-29; 170: so the live autoplayer plays the plan
+    // from the start), up to `MEDIUM_RUNS` runs; skilled two runs, as before.
+    let runs = axis_runs(skill);
+    let c = crate::axes::play_agent(config, axis, skill, seed, runs, max_ticks, &mut agent, true)?;
     let mut r = Run1 { seed, ..Run1::default() };
     if let Some(first) = c.runs.first() {
         r.days = first.days;
@@ -371,6 +388,51 @@ impl Evaluator<'_> {
         Ok(keys.iter().map(|k| self.cache[k].clone()).collect())
     }
 }
+
+/// How far past the search seeds a `--write`'s fresh-seed check plays by default (170):
+/// search seeds 100-103 check on 1100-1103.
+pub const FRESH_OFFSET: u64 = 1000;
+
+/// The fresh-seed check's seeds for `seeds`: the same count, [`FRESH_OFFSET`] on.
+pub fn fresh_seeds(seeds: &[u64]) -> Vec<u64> {
+    seeds.iter().map(|s| s + FRESH_OFFSET).collect()
+}
+
+/// "Well short" on fresh seeds (Matt, 2026-11-29; 170, the threshold an executor's
+/// default): a share of landmark cases (run-1 projects, rank 5 reached, casual's or
+/// `--require`'s bar met) under [`FRESH_SHARE`] of the search seeds' share, or summed
+/// days a seed more than [`FRESH_DAYS`] percent of the search seeds'. 164's score-best
+/// skilled plan (8 of 8 projects on the search seeds, 4 of 8 fresh; 2,238 days a seed,
+/// then 2,797) is short on both; its committed plan (8, then 7; 2,243 days, then 2,503)
+/// passes.
+pub fn shortfall(search: &[Run1], fresh: &[Run1], mode: &Mode, require: Option<&str>) -> Option<String> {
+    let mut why = Vec::new();
+    let share = |runs: &[Run1], f: &dyn Fn(&Run1) -> i64| runs.iter().map(f).sum::<i64>() as f64 / runs.len().max(1) as f64;
+    let bar = |x: &Run1| {
+        let casual = *mode != Mode::Casual || past_blueprints(x);
+        let req = require.is_none_or(|r| x.research.iter().any(|y| y.0 == r));
+        i64::from(casual && req)
+    };
+    type Count<'a> = &'a dyn Fn(&Run1) -> i64;
+    let cases: [(&str, Count); 3] = [("run-1 projects", &Run1::ruling), ("rank 5 reached", &|x: &Run1| i64::from(x.reached)), ("bar met", &bar)];
+    for (name, f) in cases {
+        let (a, b) = (share(search, f), share(fresh, f));
+        if a > 0.0 && b < a * FRESH_SHARE {
+            why.push(format!("{name} {b:.2} a seed against {a:.2}"));
+        }
+    }
+    let days = |runs: &[Run1]| share(runs, &|x: &Run1| x.timing() as i64);
+    let (a, b) = (days(search), days(fresh));
+    if b * 100.0 > a * FRESH_DAYS {
+        why.push(format!("days {b:.0} a seed against {a:.0}"));
+    }
+    (!why.is_empty()).then(|| why.join(", "))
+}
+
+/// The fresh-seed check's bars (170; tooling, not rules): the share of cases kept, and
+/// the days a seed allowed, in percent of the search seeds'.
+const FRESH_SHARE: f64 = 0.75;
+const FRESH_DAYS: f64 = 120.0;
 
 /// Non-improving moves a kick plays the neighborhoods of (search strategy).
 const KICKS: usize = 3;
@@ -544,6 +606,34 @@ mod tests {
         }
     }
 
+    /// `--write`'s fresh-seed check (170) refuses 164's score-best skilled plan (8 of 8
+    /// projects on the search seeds, 4 of 8 fresh) and passes its committed one (8, then 7),
+    /// and reads casual's bar on fresh seeds.
+    #[test]
+    fn the_fresh_check_refuses_a_plan_well_short() {
+        let run = |projects: usize, days: u64, research: &[&str]| Run1 {
+            days,
+            projects: RULING.iter().take(projects).map(|p| (p.to_string(), days)).collect(),
+            quests: QUESTS.iter().map(|q| (q.to_string(), days)).collect(),
+            research: research.iter().map(|r| (r.to_string(), 1)).collect(),
+            ..Run1::default()
+        };
+        let search: Vec<Run1> = (0..4).map(|_| run(2, 750, &[])).collect();
+        let half: Vec<Run1> = [2, 0, 2, 0].iter().map(|&n| run(n, 750, &[])).collect();
+        let most: Vec<Run1> = [2, 2, 2, 1].iter().map(|&n| run(n, 800, &[])).collect();
+        assert!(shortfall(&search, &half, &Mode::Run1, None).is_some_and(|w| w.contains("run-1 projects")));
+        assert_eq!(shortfall(&search, &most, &Mode::Run1, None), None);
+        // Days a seed 25% past the search seeds' are well short (`most`'s 12% isn't).
+        let slow: Vec<Run1> = (0..4).map(|_| run(2, 940, &[])).collect();
+        assert!(shortfall(&search, &slow, &Mode::Run1, None).is_some_and(|w| w.contains("days")));
+        // Casual: the search met its bar on every seed, fresh on one of four.
+        let past = |r: &[&str]| -> Vec<Run1> { (0..4).map(|_| run(0, 1200, r)).collect() };
+        let mut fresh = past(&["basic_blueprints"]);
+        fresh[0] = run(0, 1200, &["regolith_processing"]);
+        assert!(shortfall(&past(&["regolith_processing"]), &fresh, &Mode::Casual, None).is_some_and(|w| w.contains("bar met")));
+        assert_eq!(shortfall(&past(&["regolith_processing"]), &past(&["regolith_processing"]), &Mode::Casual, None), None);
+    }
+
     /// A start without a research phase gets one, and the casual search keeps only plans
     /// with one.
     #[test]
@@ -555,20 +645,17 @@ mod tests {
     }
 
     /// The committed casual plan is coarse, keeps its research phase after the Blueprints
-    /// (Matt's 164 ruling) and, at casual's looks alone (no other knob), reaches 1.3 Full
-    /// Load and 1.4 Supply Line in run 1 on seed 0 (154's bar: real run-1 progress at
-    /// sparse looks that doesn't hinge on a knob). Its run 1 researching past the
-    /// Blueprints (149's bar) is the bar this test should also hold, and does not on rules
-    /// 56: at casual's looks no plan gets there (land and credits wall run 1, boredom
-    /// forces the retirement; Matt's question 164-1,
-    /// experiments/results/164_plan_search_widening/). Asserting it would make `cargo
-    /// test-all` red, so it stays unasserted until that is settled.
+    /// (Matt's 164 ruling) and, at casual's looks alone (no other knob), researches past
+    /// the Blueprints in run 1 (149's bar, restored by 170's looser looks) and reaches 1.3
+    /// Full Load and 1.4 Supply Line (154's bar: real run-1 progress at sparse looks) on
+    /// seed 0, a seed outside the search's.
     #[test]
-    fn the_casual_plan_reaches_supply_line() {
+    fn the_casual_plan_gets_past_the_blueprints() {
         let config = Config::from_json(include_str!("../../../../configs/baseline.json")).unwrap();
         let plan = PlanFile::named("casual").unwrap();
         assert!(coarse(&plan) && has_research_phase(&plan), "{plan:?}");
         let r = run1(&config, 0, &parse_knobs(CASUAL_KNOBS).unwrap(), &plan, 4000).unwrap();
+        assert!(past_blueprints(&r), "run 1 researched only the Blueprints: {:?}", r.research);
         assert!(r.quests.contains_key("qfull_load") && r.quests.contains_key("qtrade"), "{r:?}");
     }
 }

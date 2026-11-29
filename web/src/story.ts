@@ -90,8 +90,13 @@ export function completionPages(q: StoryView, close: string): StoryPage[] {
 export function introPages(q: { id: string; title: string; goal?: string; story?: string[]; picture?: string | null }): StoryPage[] {
   const pages: StoryPage[] = (q.story ?? []).map((text) => ({ quest: q.id, title: q.title, kind: 'story' as const, text, picture: q.picture ?? null }));
   if (pages.length > 0 && q.goal) pages[pages.length - 1].task = q.goal;
+  // The Epilogue has nothing to begin: OK (Matt, 165).
+  if (pages.length > 0 && q.id === EPILOGUE) pages[pages.length - 1].close = 'OK';
   return pages;
 }
+
+/** The last quest: its goal is a send-off, not a task to begin. */
+const EPILOGUE = 'qepilogue';
 
 /** A one-off event's popup: its story (its body when it has none), its effect. */
 export function eventPages(e: StoryView, fill: Fill): StoryPage[] {

@@ -637,6 +637,7 @@ impl Author {
         }
         let keep = target.map_or(Fx::ZERO, |t| price(v, t, "credits"));
         let fund_waits = self.next_research(v).is_some_and(|r| self.dir.fund_research().contains(&r.id));
+        let plan_research_waits = self.next_research(v).is_some_and(|r| self.dir.wants_research(r.id));
         let mut want = Vec::new();
         for proj in &chosen {
             let side = parallel.iter().any(|x| x.id == proj.id);
@@ -658,6 +659,10 @@ impl Author {
                         // In run 1 the side-by-side projects come first
                         // (rank 5 waits for run 2 anyway, 131).
                         "science" if fund_waits && !(side && v.run == 1) => Fx::ZERO,
+                        // At sparse looks a plan's research waiting keeps the science
+                        // (170: a project's share of it over a casual gap left run 1 at
+                        // the Blueprints wherever 1.4 opened the projects first).
+                        "science" if self.b.sparse() && plan_research_waits => Fx::ZERO,
                         // All of it, unless research is waiting: then a share.
                         "science" if !self.science_wanted(v) => max,
                         "science" => max.mul_ratio(self.science_share, 100),

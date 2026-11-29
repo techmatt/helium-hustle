@@ -1,0 +1,42 @@
+search casual: seeds 100..103, budget 800, 811 plans played in 104 s
+start casual: ruling -400, rank5 0, days 21331, bought 4160, credits 29977
+start medium: ruling 0, rank5 0, days 22329, bought 2540, credits 25853
+start hand: ruling -400, rank5 0, days 21331, bought 4160, credits 29977
+start skilled: ruling -400, rank5 0, days 21331, bought 4160, credits 29977
+medium: ruling 0, rank5 0, days 21696, bought 2540, credits 29358 (evals 85)
+medium: local best ruling 0, rank5 0, days 21696, bought 2540, credits 29358
+casual: ruling 0, rank5 0, days 21696, bought 2540, credits 29358 (evals 428)
+casual: local best ruling 0, rank5 0, days 21696, bought 2540, credits 29358
+hand: ruling 0, rank5 0, days 21696, bought 2540, credits 29358 (evals 800)
+hand: local best ruling 0, rank5 0, days 21696, bought 2540, credits 29358
+skilled: local best ruling -400, rank5 0, days 21331, bought 4160, credits 29977
+restarts: 0
+simpler (size 8): ruling 0, rank5 0, days 21696, bought 2540, credits 29358 (evals 800)
+simpler (size 6): ruling 0, rank5 0, days 21696, bought 2540, credits 29358 (evals 806)
+simpler (size 5): ruling 0, rank5 0, days 21696, bought 2540, credits 29358 (evals 809)
+simpler (size 4): ruling 0, rank5 0, days 21696, bought 2540, credits 29358 (evals 811)
+
+best: ruling 0, rank5 0, days 21696, bought 2540, credits 29358
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 100 | 1308 (forced) | - | - | - | - | 3 | - | 635 | 7343 |
+| 101 | 1308 (forced) | - | - | - | - | 3 | - | 655 | 7366 |
+| 102 | 1308 (forced) | - | - | - | - | 3 | - | 615 | 7312 |
+| 103 | 1308 (forced) | - | - | - | - | 3 | - | 635 | 7337 |
+
+{
+  "note": "rules 54's searched plan, kept on rules 56 (164: the search's best, ruling 2 on the search seeds, never opened `if` within 5 runs for the hands-off player): ruling 0, rank5 0, days 14315, bought 8295, credits 32650",
+  "phases": [
+    {
+      "from": "start"
+    },
+    {
+      "from": "research:advanced_blueprints",
+      "labs": 1,
+      "research": [
+        "regolith_processing"
+      ]
+    }
+  ]
+}

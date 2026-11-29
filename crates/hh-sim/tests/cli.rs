@@ -132,8 +132,8 @@ const PINNED: &[(&str, u64, &str)] = &[
     ("greedy", 2, "ff5a19ca51e88e57"),
     ("author", 1, "6231d613afc842fa"),
     ("author", 2, "e49664bbd67e7fe0"),
-    ("casual", 1, "9bc1c605d577c88e"),
-    ("casual", 2, "ff4fcc268f06f4d9"),
+    ("casual", 1, "580549eb0354e66c"),
+    ("casual", 2, "61bc587753759d41"),
     ("handsoff", 1, "6231d613afc842fa"),
     ("handsoff", 2, "e49664bbd67e7fe0"),
 ];
@@ -163,7 +163,7 @@ impl Drop for FullView {
     }
 }
 
-const LADDER_PLAYERS: &str = "random,greedy,author=author:plan=medium,casual=author:min_gap=120,plan=casual,handsoff";
+const LADDER_PLAYERS: &str = "random,greedy,author=author:plan=medium,casual=author:min_gap=110,plan=casual,handsoff";
 
 /// Each game's (agent, seed, fingerprint) in a grid's `games.jsonl`.
 fn played(dir: &str) -> Vec<(String, u64, String)> {
@@ -219,7 +219,7 @@ fn the_ladder_writes_results_and_plays_the_same_games_on_both_views() {
         let per_run: u64 = runs.iter().map(|r| r["decisions"].as_u64().unwrap()).sum();
         assert!(per_run <= decisions, "{per_run} {decisions}");
         if v["cell"]["agent"] == "casual" {
-            assert!(ticks / looks >= 60, "the casual author looks at most every 120 ticks: {ticks} {looks}");
+            assert!(ticks / looks >= 60, "the casual author looks at most every 110 ticks: {ticks} {looks}");
         }
     }
     // `summarize` reads it back: each game's runs, milestones and career.
@@ -420,7 +420,7 @@ fn the_oracle_plays_on_copies_and_its_game_replays() {
 fn the_agent_list_keeps_knobs_with_their_player() {
     let l = |s: &str| hh_sim::lab::agent_list(s);
     assert_eq!(l("author:a=1,b=2,greedy"), ["author:a=1,b=2", "greedy"]);
-    assert_eq!(l("greedy,casual=author:min_gap=120"), ["greedy", "casual=author:min_gap=120"]);
+    assert_eq!(l("greedy,casual=author:min_gap=110"), ["greedy", "casual=author:min_gap=110"]);
     assert_eq!(l("h=handsoff:every=5,loadout=C:/x/a.txt,author"), ["h=handsoff:every=5,loadout=C:/x/a.txt", "author"]);
     assert_eq!(l("a=author:fill=4,b=author:fill=8"), ["a=author:fill=4", "b=author:fill=8"]);
 }

@@ -89,7 +89,8 @@ New fixed rows go in a table here: `| # | Finding | Fix | Guard |`.
 | 155 | hh-sim: one unreadable prior action refused a checkpoint's log; `playlog`'s own clock titled "projected by a human model"; `axes`' `trade@` on every run after 1.4 | Listed as unreadable; headings; once | `an_unreadable_prior_action_is_listed_not_fatal` |
 | 156 | Wording: Arbitrage "clears" (drains 1 a day); Cloud Compute "each sale adds boredom" (none before Burnout); the price hover's "bought"; "Sell all 4 Regolith Excavator?"; "none"; stale docs (demand.md's 0.04, ui.md's cargo, row 55, "funds") | Reworded | none (text) |
 | 157 | qa: a narrow card's 76 px art (151) read as a finding; `speculator_crowd`'s pads all on Helium-3 never launched | The content box's width; one good a pad | qa |
-| 158 | The autoplayer, Medium or Casual with an ideology before the medium start's projects, idle all run 1 (the axis plan banks for them) | Its own plan committed to the axis until then (asked Matt) | `an_ideology_from_a_fresh_game_still_builds` |
+| 158 | The autoplayer, Medium or Casual with an ideology before the medium start's projects, idle all run 1 (the axis plan banks for them) | The axis medium plans searched from a new game (170; 165's stopgap, its own plan until then, gone) | `an_ideology_from_a_fresh_game_still_builds` |
+| 170 | The victory Ending repeated the Epilogue's first page; the Epilogue's last intro page read "Goal: None: the game is won" under Begin | No Ending modal (the Dyson panel keeps the outcome); "Keep the base running." under OK (Matt) | qa *ending* (Dyson), `npm run unit` |
 | 159 | Recent Activity showed ids for the timeline's lines ("swarm_overloaded", "timeline_2") and Earth techs | Worded; Earth techs in the view's names | qa *text* |
 
 ## Deferred (Matt's decisions)
@@ -108,13 +109,10 @@ New fixed rows go in a table here: `| # | Finding | Fix | Guard |`.
 | qa once (090, seed 45 at 1280): the debug autopilot's Everything reached super timeline 4 and the page answered nothing for 30 s, so the pass never reached the ending; the same seed passed on a rerun | Debug only; if it recurs, have the autopilot yield between chunks in late timelines |
 | A refusal notice stays up until the next accepted action or its ×, across days and a retirement (seen 160 days on, under 089's since-removed Run) | Clear it at a run's end, or fade it after ~5 s |
 | A program's tab light is red on a run's first day (and a scenario's start) before any day has run: "no steps ran", nothing wrong yet | No light (or a gray one) until the run's first day has played |
-| The Ending (151's fix) repeats the Epilogue's first page, read just before it | Drop the Ending modal (the Epilogue tells it), or give it its own text (Matt's call) |
-| The Epilogue's last intro page reads "Goal: None: the game is won. …" under a "Begin" button | A goal like "Keep the base running." and an "OK" (Matt's prose) |
 | A Buildings section keeps its header after its last card is sold (bonus copies of a building not yet unlocked) | Size sections by unlocked buildings only, as the ruling says |
 | `playlog --human-models` is parsed and loaded but changes nothing | Remove it from `playlog` |
 | The autoplayer's On/Off mashed saves one identical checkpoint per Off, pushing older ones out of the 10 kept | Skip a checkpoint at the newest one's tick |
 | `playlog`/`vs-human` say the autoplayer "played to tick N+1" on a checkpoint's log | Print the logged handover tick |
-| One word, "Speculators", for the count and for each market's pool units | A noun for pool units, everywhere at once (Matt's call; ruling 162 says "Speculators: n") |
 | None of Matt's play logs (rules 45 and older) replays on this build, and `vs-human --skilled` (131) runs on none of them: a 130 build (`baseline.py`) has no `--skilled` (134) | Fine for `playlog`; for `--skilled`, play a fresh career on the current build |
 
 

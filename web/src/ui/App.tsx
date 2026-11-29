@@ -35,7 +35,7 @@ import { Stats } from './Stats';
 import { Projects } from './Projects';
 import { Right } from './Right';
 import { Achievements, Story } from './Story';
-import { Dyson, EarthLab, Ending, MetaController, Timeline, Vault } from './Saga';
+import { Dyson, EarthLab, MetaController, Timeline, Vault } from './Saga';
 import { TakeoverView, useTakeoversChanged, type Takeover } from './Takeover';
 import { cortexMockTakeover } from './CortexMock';
 import { programsTakeover } from './Programs';
@@ -149,9 +149,6 @@ export function App() {
       {/* Never two modals at once: a story chain that came with a retirement waits for
           the summary's Continue (the clock stays stopped throughout). */}
       {!s.summary && s.storyPages.length > 0 && <StoryModal s={s} />}
-      {/* After the victory's popups are read (165: it covered the story modal, whose Enter
-          still turned its hidden pages). */}
-      {!s.summary && s.storyPages.length === 0 && <Ending v={s.view} />}
     </div>
   );
 }

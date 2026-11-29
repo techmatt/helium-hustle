@@ -60,7 +60,7 @@ Three columns and a status bar:
   breakdown. Story (`Story.tsx`): the quest archive, a spine of main-story beats under
   painted act bands, side quests off it (docs/rulings/story-ui.md, *Story cards*);
   Achievements: badges by category. Acts 2 and 3 (`Saga.tsx`, DRAFT; `docs/arc.md`):
-  Timeline, Earth Lab, Meta-Controller, Vault, Dyson; the ending covers the screen once.
+  Timeline, Earth Lab, Meta-Controller, Vault, Dyson (the outcome, once won).
 - **Right** (`Right.tsx`): the main quest in its own top slot; program tabs A to E (each
   the engine's status light, and a ⚙ count with processors: "B ⚙1") with processors −/+,
   Reset, Save / Load (`Library.tsx`, the loadout library); a line per

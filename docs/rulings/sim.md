@@ -42,7 +42,7 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   result against the bars below, so a weak or broken axis shows as a number. Skilled (the oracle): run 1 finishes Blueprint
   Archive and Lunar Cartography but ends under ~80% of the rank-5 score; run 2 reaches rank 5
   on every axis, each axis's day within ±15% of the three-axis mean. Medium (the author, from
-  Blueprint Archive, Lunar Cartography and Foundation Grant done): rank 5 within one run.
+  Blueprint Archive, Lunar Cartography and Foundation Grant done): rank 5 within one run (its plan searched from a new game since 170).
   Levers: `rank_base_score` for when, per-axis tool strength and nudges for parity, Fund
   identical on every axis. *Default (130):* rollouts keep their foresight.
 - **Players run plans; search finds the plans (Matt, 2026-11-28; 147).** *What to do* is
@@ -57,19 +57,20 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   medium (`author`) runs a searched plan restricted to be coarser than skilled (fewer phases
   and fields) at its normal looks, between casual and skilled. *Casual (Matt, 2026-11-28;
   149):* its own coarse plan (`casual`, coarse or simpler), searched at casual's own looks
-  (`min_gap=120`), no longer the medium plan; it lands below medium and still makes real
+  (`min_gap`), no longer the medium plan; it lands below medium and still makes real
   run-1 progress (past the Blueprints, toward 1.3 and the projects); matching medium isn't
   the goal. *Casual's research phase (Matt, 2026-11-28; 164):* casual's plan keeps a fixed
   research phase after the Blueprints; the search may tune it but never take casual's
-  run-1 research back to the Blueprints alone. Unmet on rules 56: no plan at casual's
-  looks gets run 1 past the Blueprints, an agent finding (question 164-1); until it is
-  settled, 149's restored test checks the research phase and 1.3, not the bar itself. *Sparse looks (Matt, 2026-11-28; 154, replacing 149's `reserve=0,loads=40`):*
+  run-1 research back to the Blueprints alone. *Casual checks in more often (Matt,
+  2026-11-29; 170, answering 164-1):* a looser `min_gap` than 120 (*default, 170:* `CASUAL_KNOBS`), and
+  teaching the casual agent directly is fine (170: at sparse looks a plan's waiting
+  research keeps the science from projects); the test guards run 1 past the Blueprints. *Sparse looks (Matt, 2026-11-28; 154, replacing 149's `reserve=0,loads=40`):*
   at a look every player resolves a whole purchase chain (buys what the target needs,
   inputs like a Solar Panel's titanium included, from credits past the price) and never
   leaves a dependency for the next look; casual leans on programs between looks (selling,
   loading and launching, buying inputs), and where it can't, that is reported as a
-  design finding about automation; casual's only knob is `min_gap=120` (its look
-  frequency, for now; Matt's logged gaps are reported beside it for reference), and its
+  design finding about automation; casual's only knob is `min_gap` (its look
+  frequency; *default, 170:* above the author's `hand_gap`, where sparse play starts; Matt's logged gaps are reported beside it for reference), and its
   bar is real run-1 progress that doesn't hinge on a knob. *The gate (Matt, 2026-11-28;
   154):* working toward an input's maker before buying it, and the energy reserve not
   redirecting to a Solar Panel short of inputs, stay sparse-look rules (gap past
@@ -82,6 +83,12 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   not science),
   seeded with a plan from Matt's record (an existence proof, not a target) and the
   hand-tuned rule; one committed file per rules revision; its default run about 30 minutes.
+  *Skilled's plan (Matt, 2026-11-29; 164):* the committed propellant-researching plan stays
+  over the score's best (`skilled_score_best`), which overfit its search seeds. *Fresh seeds
+  (Matt, 2026-11-29; 170):* `--write` first plays the plan on seeds outside the search's and
+  refuses one that falls well short there (`--force` writes it anyway); *default (170):*
+  well short is a share of landmark cases (run-1 projects, rank 5, casual's bar) under 3/4
+  of the search seeds', or days a seed over 120% of theirs.
   Other rungs move onto plans only where simple; the fixtures stay ([agents.md](../agents.md), *Plans*).
 - **Human floor (Matt, 2026-11-28; 147).** `vs-human --skilled` reports per milestone
   whether the skilled player is at or ahead of each logged human career; behind on a run-1
@@ -105,10 +112,11 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   TypeScript. One bot: the autopilot shares its seat. Its moves are tagged `by: autoplayer`;
   `vs-human` reads a mixed career as human only from where Matt took over. *Defaults
   (158):* not marked `accelerated`; casual with an ideology plays the axis's medium plan at
-  casual's looks; Off after a reload; the 10 newest checkpoints kept. *Default (165, asked):*
-  medium and casual with an ideology play their own plan committed to the axis until the
-  career has the medium start's projects (the axis medium plans bank for them from day 0
-  and bought almost nothing on a fresh career), then the axis medium plan.
+  casual's looks; Off after a reload; the 10 newest checkpoints kept. *Axis medium
+  plans from a new game (Matt, 2026-11-29; 170):* searched from a fresh game, so medium and
+  casual with an ideology play the axis medium plan from the start; this replaced 165's
+  stopgap (Matt's ruling: their own plan committed to the axis until the medium start's
+  projects; the reads: experiments/results/170_casual_and_axis_plans/).
 - **Warning checks.** Surfaced, never gating; which are on: CLAUDE.md, *Warning checks*.
 - **Judge paused (Matt, 2026-11-27).** The judge's M2-M14 lines and run 1's length bands
   (ticks and real minutes) for author and casual are off (`judge.paused` in

@@ -1,0 +1,25 @@
+baseline (config b279a866fa2eea46), rank 5 at score 730.000000; runs: days (best score as % of rank 5, f forced, c cut by --max-ticks; x@day: done that day)
+medium from a new game
+players: each axis's searched plan per skill (configs/sim/plans/, axis_<axis>_<skill>)
+| Skill | Axis | Seed | Reached | Runs | Projects done by then | Wall s |
+|---|---|---|---|---|---|---|
+| medium | nationalist | 3182 | run 2 day 1293 | 1257f (0% trade@1251 []), 1293 (100% fund@512 []) |  | 0 |
+| medium | nationalist | 3183 | run 2 day 1301 | 1422f (0% trade@909 []), 1301 (100% fund@520 []) |  | 0 |
+| medium | nationalist | 3184 | run 2 day 1293 | 1269f (0% trade@1238 []), 1293 (100% fund@512 []) |  | 0 |
+| medium | nationalist | 3185 | run 2 day 1294 | 1277f (0% trade@1192 []), 1294 (100% fund@513 []) |  | 0 |
+| medium | humanist | 3182 | run 2 day 1220 | 1304f (0% trade@1125 []), 1220 (100% fund@486 []) |  | 0 |
+| medium | humanist | 3183 | run 2 day 1146 | 1422f (0% trade@913 []), 1146 (100% fund@563 []) |  | 0 |
+| medium | humanist | 3184 | run 2 day 1156 | 1274f (0% trade@1190 []), 1156 (100% fund@550 []) |  | 0 |
+| medium | humanist | 3185 | run 2 day 1149 | 1421f (0% trade@912 []), 1149 (100% fund@563 []) |  | 0 |
+| medium | rationalist | 3182 | run 2 day 1219 | 1347f (10% trade@1183 fund@1309 []), 1219 (100% fund@549 []) |  | 0 |
+| medium | rationalist | 3183 | run 2 day 1205 | 1405f (34% trade@911 fund@1155 []), 1205 (100% fund@552 []) |  | 0 |
+| medium | rationalist | 3184 | run 2 day 1221 | 1329f (0% trade@1298 []), 1221 (100% fund@549 []) |  | 0 |
+| medium | rationalist | 3185 | run 2 day 1216 | 1428f (26% trade@1088 fund@1245 []), 1216 (100% fund@549 []) |  | 0 |
+
+## Parity bars
+
+| Skill | Axis | Bar | Result | Met |
+|---|---|---|---|---|
+| medium | nationalist | rank 5 from a new game | 4 of 4 seeds (run 2 career day 2550; run 2 career day 2723; run 2 career day 2562; run 2 career day 2571) | - |
+| medium | humanist | rank 5 from a new game | 4 of 4 seeds (run 2 career day 2524; run 2 career day 2568; run 2 career day 2430; run 2 career day 2570) | - |
+| medium | rationalist | rank 5 from a new game | 4 of 4 seeds (run 2 career day 2566; run 2 career day 2610; run 2 career day 2550; run 2 career day 2644) | - |

@@ -216,8 +216,6 @@ export function autoplayLook(): boolean {
     return false;
   }
   live.left = look.next;
-  // The plan it plays can change at a look (an axis plan once the medium start's projects are done).
-  autoplay.spec = live.ap.spec();
   if (look.actions.length === 0) return false;
   let run = h.head().career.run_number;
   for (const a of look.actions) {

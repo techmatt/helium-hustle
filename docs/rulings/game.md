@@ -145,7 +145,7 @@ Programs have their own part ([programs.md](programs.md)); boredom and ideology 
 - **Speculators scale with the economy and splash (Matt, 2026-11-28; 162).** Manageable at
   typical early year-counts, critical late in a long run if ignored. Pressure rises with
   credits earned, not cargo. A plain count, "Speculators: N" everywhere (no "funds"), a pool
-  per market. A burst adds its full size to its target and `size × splash_scale(count) × u`
+  per market; "Speculators" is the noun for the count and the pool's units alike (Matt, 165). A burst adds its full size to its target and `size × splash_scale(count) × u`
   to each other good (`u` per good), so the chart moves unpredictably; the scale is minor at
   1, major when many pile up. Engines drain a flat amount from every pool a day; the counters
   work on splashed pools unchanged. No Nationalist burst cancellation (never approved).

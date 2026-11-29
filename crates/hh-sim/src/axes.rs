@@ -6,7 +6,9 @@
 //!   (`oracle:profile=4,commit=k,plan=axis_<axis>_skilled`), from a new game.
 //! - **medium**: the author on the axis's coarse plan
 //!   (`author:commit=k,plan=axis_<axis>_medium`), from a new game with Blueprint
-//!   Archive, Lunar Cartography and Foundation Grant already completed.
+//!   Archive, Lunar Cartography and Foundation Grant already completed (`--fresh`: from a
+//!   new game, as the plans are searched since 170; `--fresh --handoff`: 165's stopgap,
+//!   the medium plan committed to the axis until those projects are done, then the axis plan).
 //! - `--fixed`: 130's committed players (the oracle's strategy table, 131's rule).
 //!
 //! Each case prints the run and day rank 5 was first reached, the projects
@@ -170,17 +172,71 @@ impl career::Watch for Race {
     }
 }
 
+/// How a case starts and who plays it (`hh-sim axes`'s `--fixed`, `--fresh`, `--handoff`).
+#[derive(Debug, Clone, Copy, Default)]
+struct Way {
+    fixed: bool,
+    fresh: bool,
+    handoff: bool,
+}
+
 #[allow(clippy::too_many_arguments)]
-fn play(config: &Config, axis: &'static str, k: usize, skill: &'static str, seed: u64, max_runs: u32, max_ticks: u64, fixed: bool) -> Result<Case, String> {
+fn play(config: &Config, axis: &'static str, k: usize, skill: &'static str, seed: u64, max_runs: u32, max_ticks: u64, way: Way) -> Result<Case, String> {
     let ms = load_milestones(MILESTONES).map_err(|e| format!("{e:?}"))?;
-    let mut agent = agents::build(&spec(skill, axis, k, fixed), seed, &ms)?;
-    play_agent(config, axis, skill, seed, max_runs, max_ticks, agent.as_mut())
+    let mut agent = agents::build(&spec(skill, axis, k, way.fixed), seed, &ms)?;
+    if way.handoff && skill == "medium" {
+        let before = agents::build(&format!("author:commit={k},plan=medium"), seed, &ms)?;
+        let mut h = Handoff { before: Some(before), after: agent };
+        return play_agent(config, axis, skill, seed, max_runs, max_ticks, &mut h, way.fresh);
+    }
+    play_agent(config, axis, skill, seed, max_runs, max_ticks, agent.as_mut(), way.fresh)
+}
+
+/// 165's stopgap, as a read (170): the medium plan committed to the axis until the career
+/// has the medium start's projects ([`MEDIUM_START`]), then the axis plan, as the live
+/// autoplayer played an ideology from a fresh game before 170.
+struct Handoff {
+    before: Option<Box<dyn agents::Agent>>,
+    after: Box<dyn agents::Agent>,
+}
+
+impl Handoff {
+    fn now(&mut self, p: &Player) -> &mut dyn agents::Agent {
+        if MEDIUM_START.iter().all(|x| hh_core::modules::projects::completed(p.state(), x)) {
+            self.before = None;
+        }
+        match &mut self.before {
+            Some(b) => b.as_mut(),
+            None => self.after.as_mut(),
+        }
+    }
+}
+
+impl agents::Agent for Handoff {
+    fn act(&mut self, p: &mut Player) {
+        self.now(p).act(p);
+    }
+
+    fn next_look(&mut self, p: &mut Player) -> u64 {
+        self.now(p).next_look(p)
+    }
+
+    fn new_run(&mut self, p: &mut Player) {
+        self.now(p).new_run(p);
+    }
+
+    fn note(&self) -> String {
+        self.before.as_ref().unwrap_or(&self.after).note()
+    }
 }
 
 /// One case played by `agent` (the search's plan-runner, or a roster spec).
-pub(crate) fn play_agent(config: &Config, axis: &'static str, skill: &'static str, seed: u64, max_runs: u32, max_ticks: u64, agent: &mut dyn agents::Agent) -> Result<Case, String> {
+/// `fresh`: a medium case from a new game (170: the medium axis plans are searched so),
+/// else from the medium start.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn play_agent(config: &Config, axis: &'static str, skill: &'static str, seed: u64, max_runs: u32, max_ticks: u64, agent: &mut dyn agents::Agent, fresh: bool) -> Result<Case, String> {
     let start = std::time::Instant::now();
-    let scenario = (skill == "medium").then(medium_start);
+    let scenario = (skill == "medium" && !fresh).then(medium_start);
     let mut s = Session::new(config, seed, scenario.as_ref())?;
     let case = Case { axis, skill, seed, runs: Vec::new(), reached: None, wall_s: 0.0 };
     let from = s.state.career.log.len();
@@ -198,14 +254,14 @@ pub(crate) fn play_agent(config: &Config, axis: &'static str, skill: &'static st
 
 /// `hh-sim axes [--seeds N] [--first-seed S] [--skills a,b] [--axes a,b]
 /// [--runs N] [--max-ticks N] [--config F] [--set module.key=value]...
-/// [--threads T]`.
+/// [--threads T] [--fixed] [--fresh [--handoff]]`.
 pub fn run(args: &[String]) -> Result<String, Fail> {
     let (mut seeds, mut first, mut runs, mut max_ticks, mut threads) = (1u64, 1u64, 3u32, 40_000u64, THREADS);
     let mut skills: Vec<String> = vec!["skilled".into(), "medium".into()];
     let mut axes: Vec<String> = AXES.iter().map(|a| a.to_string()).collect();
     let mut config = BASELINE.to_string();
     let mut set: Vec<String> = Vec::new();
-    let mut fixed = false;
+    let mut way = Way::default();
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{a} needs a value")));
@@ -220,9 +276,14 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             "--axes" => axes = crate::list(&val()?),
             "--config" => config = val()?,
             "--set" => set.push(val()?),
-            "--fixed" => fixed = true,
+            "--fixed" => way.fixed = true,
+            "--fresh" => way.fresh = true,
+            "--handoff" => way.handoff = true,
             other => return usage(format!("axes: unknown option {other:?}")),
         }
+    }
+    if way.handoff && (!way.fresh || way.fixed) {
+        return usage("axes: --handoff plays 165's stopgap from a new game: it needs --fresh, not --fixed".to_string());
     }
     let base = load_config(&config)?;
     let config = crate::experiment::apply_set(&base, &set).map_err(Fail::Usage)?;
@@ -246,12 +307,15 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     // thread to the cases still playing (the oracle's rollouts).
     let results = crate::pool::par_map(jobs.len(), threads, |i| {
         let (axis, k, skill, seed) = jobs[i];
-        play(&config, axis, k, skill, seed, runs, max_ticks, fixed)
+        play(&config, axis, k, skill, seed, runs, max_ticks, way)
     });
     let bar = ideology::score_for_rank(&hh_core::Rules::new(&config).map_err(Fail::Usage)?, RANK);
     let mut out = String::new();
     let _ = writeln!(out, "{} (config {}), rank {RANK} at score {bar}; runs: days (best score as % of rank {RANK}, f forced, c cut by --max-ticks; x@day: done that day)", config.name, config.hash());
-    let _ = writeln!(out, "players: {}", if fixed { "--fixed (130's committed players: the oracle's strategy table, 131's run-1 rule)" } else { "each axis's searched plan per skill (configs/sim/plans/, axis_<axis>_<skill>)" });
+    if way.fresh {
+        let _ = writeln!(out, "medium from a new game{}", if way.handoff { ", 165's handoff (the medium plan committed to the axis until the medium start's projects)" } else { "" });
+    }
+    let _ = writeln!(out, "players: {}", if way.fixed { "--fixed (130's committed players: the oracle's strategy table, 131's run-1 rule)" } else { "each axis's searched plan per skill (configs/sim/plans/, axis_<axis>_<skill>)" });
     let _ = writeln!(out, "| Skill | Axis | Seed | Reached | Runs | Projects done by then | Wall s |");
     let _ = writeln!(out, "|---|---|---|---|---|---|---|");
     let cases: Vec<Case> = results.into_iter().collect::<Result<_, _>>().map_err(Fail::Check)?;
@@ -272,15 +336,16 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         let projects = c.reached.as_ref().map_or("-".to_string(), |(_, _, p)| p.join(", "));
         let _ = writeln!(out, "| {} | {} | {} | {reached} | {} | {projects} | {:.0} |", c.skill, c.axis, c.seed, runs.join(", "), c.wall_s);
     }
-    out.push_str(&parity(&cases, bar));
+    out.push_str(&parity(&cases, bar, way.fresh));
     Ok(out)
 }
 
 /// Each axis's result against the ideology-parity ruling's bars (docs/rulings/sim.md,
 /// *Ideology parity*), over the seeds played: skilled, run 1 finishes Blueprint Archive
 /// and Lunar Cartography and ends under 80% of the rank-5 score, run 2 reaches rank 5,
-/// each axis's run-2 day within 15% of the three axes' mean; medium, rank 5 within one run.
-fn parity(cases: &[Case], bar: Fx) -> String {
+/// each axis's run-2 day within 15% of the three axes' mean; medium, rank 5 within one run
+/// (`fresh`: from a new game, where that bar doesn't apply: reached, and the career days).
+fn parity(cases: &[Case], bar: Fx, fresh: bool) -> String {
     let mut out = String::from("\n## Parity bars\n\n| Skill | Axis | Bar | Result | Met |\n|---|---|---|---|---|\n");
     let yes = |b: bool| if b { "yes" } else { "**no**" };
     for skill in ["skilled", "medium"] {
@@ -314,6 +379,14 @@ fn parity(cases: &[Case], bar: Fx) -> String {
                     _ => ("not reached in run 2".to_string(), false),
                 };
                 let _ = writeln!(out, "| skilled | {axis} | run-2 day within 15% of the mean | {res} | {} |", yes(met));
+            } else if fresh {
+                // From a new game (170) the medium-start bar doesn't apply: reached, and the
+                // career days to it.
+                let got: Vec<String> = cs.iter().filter_map(|c| c.reached.as_ref().map(|r| (c, r))).map(|(c, r)| {
+                    let before: u64 = c.runs[..c.runs.len().saturating_sub(1)].iter().map(|x| x.days).sum();
+                    format!("run {} career day {}", r.0, before + r.1)
+                }).collect();
+                let _ = writeln!(out, "| medium | {axis} | rank 5 from a new game | {} of {n} seeds ({}) | - |", got.len(), got.join("; "));
             } else {
                 let one = cs.iter().filter(|c| c.reached.as_ref().is_some_and(|r| r.0 == 1)).count();
                 let days: Vec<u64> = cs.iter().filter_map(|c| c.reached.as_ref().map(|r| r.1)).collect();

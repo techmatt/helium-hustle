@@ -2547,9 +2547,6 @@ button.go:hover:not(:disabled) {
   font-size: 13px;
   text-align: center;
 }
-.ending-back {
-  z-index: 20;
-}
 /* The Programs view (Programs.tsx): the Text | Blocks toggle, and the Blocks mode's rows
    with the run gutter first. */
 .mode-toggle {
@@ -2733,10 +2730,6 @@ button.go:hover:not(:disabled) {
 }
 .mech-cost .cost-line {
   vertical-align: middle;
-}
-.modal.ending {
-  border-top: 4px solid var(--accent);
-  text-align: center;
 }
 
 /* ---- adversaries (adversaries.tsx) ---- */

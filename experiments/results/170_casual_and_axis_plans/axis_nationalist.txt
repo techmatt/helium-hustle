@@ -1,0 +1,73 @@
+search axis_nationalist_medium: seeds 100..103, budget 800, 800 plans played in 429 s
+start axis_nationalist_medium: ruling 0, rank5 0, days 17811, bought 0, credits 0
+start medium: ruling 0, rank5 4, days 10724, bought 0, credits 0
+start hand: ruling 0, rank5 0, days 16884, bought 0, credits 0
+medium: ruling 0, rank5 4, days 10675, bought 0, credits 0 (evals 84)
+medium: ruling 0, rank5 4, days 10674, bought 0, credits 0 (evals 150)
+medium: ruling 0, rank5 4, days 10673, bought 0, credits 0 (evals 224)
+medium: kick to ruling 0, rank5 4, days 10613, bought 0, credits 0 (evals 499)
+medium: kick to ruling 0, rank5 4, days 10433, bought 0, credits 0 (evals 752)
+medium: ruling 0, rank5 4, days 10266, bought 0, credits 0 (evals 784)
+medium: local best ruling 0, rank5 4, days 10266, bought 0, credits 0
+hand: local best ruling 0, rank5 0, days 16884, bought 0, credits 0
+axis_nationalist_medium: local best ruling 0, rank5 0, days 17811, bought 0, credits 0
+restarts: 0
+
+best: ruling 0, rank5 4, days 10266, bought 0, credits 0
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 100 | 1268 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 101 | 1296 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 102 | 1273 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 103 | 1272 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+
+{
+  "note": "rules 54's searched plan, kept on rules 56 (164: the search's best, ruling 2 on the search seeds, never opened `if` within 5 runs for the hands-off player): ruling 0, rank5 0, days 14315, bought 8295, credits 32650",
+  "axis": "nationalist",
+  "phases": [
+    {
+      "from": "start",
+      "labs": 1,
+      "research": [
+        "regolith_processing",
+        "basic_blueprints",
+        "advanced_blueprints"
+      ]
+    },
+    {
+      "from": "quest:qtrade",
+      "labs": 2,
+      "research": [
+        "liquid_cooling",
+        "propellant_synthesis",
+        "regolith_processing"
+      ]
+    },
+    {
+      "from": "research:regolith_processing",
+      "labs": 1,
+      "research": [
+        "liquid_cooling",
+        "regolith_processing",
+        "geopolitical_intelligence"
+      ],
+      "fund": [
+        "blueprint_archive",
+        "lunar_cartography",
+        "foundation_grant"
+      ]
+    }
+  ]
+}
+
+fresh seeds 1100..1103: ruling 0, rank5 4, days 10564, bought 0, credits 0
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 1100 | 1431 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1101 | 1422 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1102 | 1271 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1103 | 1275 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+
+written to configs/sim/plans/rules56.json (tier axis_nationalist_medium); players read it at run time

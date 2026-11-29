@@ -34,7 +34,7 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   this run, every lasting modifier in (research, achievements, projects, quests, Earth techs,
   its axis's rank): an Excavator's regolith line includes Regolith Processing's bonus once
   bought. A modified
-  line carries a small ▲, and its hover gives the base, one line per modifier naming its
+  line carries a small ▲, raised or lowered (no ▼; Matt, 165), and its hover gives the base, one line per modifier naming its
   source, then the result. Transient states stay out of the number: stalls and shortages
   keep their chips, and an overclock (a few days) is left out (*default*, 145). A price's
   hover breaks it down too: base, × per copy bought, ÷ its axis. The engine's view computes

@@ -1,0 +1,44 @@
+search casual: seeds 100..107, budget 800, 800 plans played in 162 s
+start casual: ruling -800, rank5 0, days 34558, bought 19260, credits 54376
+start medium: ruling -800, rank5 0, days 34558, bought 19260, credits 54376
+start hand: ruling -800, rank5 0, days 34568, bought 16080, credits 49537
+start skilled: ruling -800, rank5 0, days 34558, bought 19260, credits 54376
+casual: ruling -100, rank5 0, days 36923, bought 19660, credits 47740 (evals 70)
+casual: local best ruling -100, rank5 0, days 36923, bought 19660, credits 47740
+medium: ruling -100, rank5 0, days 36932, bought 19410, credits 48078 (evals 427)
+medium: ruling -100, rank5 0, days 36925, bought 19840, credits 47653 (evals 506)
+medium: kick to ruling -100, rank5 0, days 36923, bought 19660, credits 47740 (evals 785)
+medium: local best ruling -100, rank5 0, days 36923, bought 19660, credits 47740
+skilled: local best ruling -800, rank5 0, days 34558, bought 19260, credits 54376
+hand: local best ruling -800, rank5 0, days 34568, bought 16080, credits 49537
+restarts: 0
+
+best: ruling -100, rank5 0, days 36923, bought 19660, credits 47740
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 100 | 1493 (forced) | 1210 | 1423 | - | - | 3 | - | 2535 | 6268 |
+| 101 | 1500 (forced) | 1210 | 1421 | - | - | 3 | - | 2515 | 5927 |
+| 102 | 1498 (forced) | 1210 | 1423 | - | - | 3 | - | 2465 | 5846 |
+| 103 | 1500 (forced) | 1210 | 1421 | - | - | 3 | - | 2415 | 5747 |
+| 104 | 1498 (forced) | 1210 | 1423 | - | - | 3 | - | 2325 | 6383 |
+| 105 | 1500 (forced) | 1210 | 1421 | - | - | 3 | - | 2375 | 5864 |
+| 106 | 1500 (forced) | 1210 | 1421 | - | - | 3 | - | 2535 | 5822 |
+| 107 | 1500 (forced) | 1210 | 1301 | - | - | 2 | - | 2495 | 5883 |
+
+{
+  "note": "hh-sim search --tier casual: ruling -400, rank5 0, days 18209, bought 9300, credits 26201",
+  "phases": [
+    {
+      "from": "start",
+      "labs": 1
+    },
+    {
+      "from": "building:refinery:1",
+      "labs": 1,
+      "research": [
+        "regolith_processing"
+      ]
+    }
+  ]
+}

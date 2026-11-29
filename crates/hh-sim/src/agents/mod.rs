@@ -189,7 +189,7 @@ pub const RUNGS: &[(&str, &str)] = &[
 ];
 
 /// A player's name and its agent spec: `name=kind[:key=value,...]` names a
-/// player (`casual=author:min_gap=120`); a bare spec is its own name.
+/// player (`casual=author:min_gap=110`); a bare spec is its own name.
 pub fn named(player: &str) -> (&str, &str) {
     let head = player.split(':').next().unwrap_or(player);
     match head.split_once('=') {
@@ -198,7 +198,7 @@ pub fn named(player: &str) -> (&str, &str) {
     }
 }
 
-/// A player's agent kind: `author` for `casual=author:min_gap=120`.
+/// A player's agent kind: `author` for `casual=author:min_gap=110`.
 pub fn kind(player: &str) -> &str {
     let spec = named(player).1;
     spec.split_once(':').map_or(spec, |x| x.0)

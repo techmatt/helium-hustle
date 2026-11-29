@@ -89,7 +89,7 @@ pub(crate) fn outcomes(g: &crate::GameState) -> Vec<Option<crate::state::LineOut
 // scripts/wasm-smoke.mjs); never type them (README, *Rules changes*).
 const GOLDEN_REVISION: u32 = 56;
 const GOLDEN_FINGERPRINT: &str = "db06a275a6e7214a";
-const GOLDEN_CONTENT_HASH: &str = "048550c7c83ad465";
+const GOLDEN_CONTENT_HASH: &str = "f74995daf3e44029";
 const GOLDEN_CONFIG_HASH: &str = "b279a866fa2eea46";
 
 pub(crate) fn golden_session() -> Session {

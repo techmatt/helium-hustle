@@ -1,12 +1,10 @@
 // The later acts' panels (DRAFT, 042; docs/arc.md): Timeline, Earth Lab, Meta-Controller,
-// Vault and Dyson, the calendar strip and the ending overlay. Each shows what the view's
+// Vault and Dyson (with the outcome once won), the calendar strip. Each shows what the view's
 // `saga` has; every number and rule comes from the engine.
 
-import { useState } from 'preact/hooks';
 import type { TechView, View } from '../engine';
 import { capitalize, dateText, num, slotLetter } from '../format';
 import { panelEntries } from './resourceOrder';
-import { storageGet, storageSet } from '../save';
 import { act, type Store } from '../store';
 import { Bar, ResChip, Section, name } from './common';
 import { Project } from './Projects';
@@ -306,21 +304,21 @@ export function Dyson({ s }: { s: Store }) {
       {p ? <Project v={v} p={p} fresh={s.fresh} /> : <p class="muted">Not unlocked yet.</p>}
       {v.saga.victory && (
         <Section title="The ending">
-          <blockquote>{endingText(v)}</blockquote>
+          <blockquote data-testid="ending">{endingText(v)}</blockquote>
         </Section>
       )}
     </div>
   );
 }
 
-// ---- Ending --------------------------------------------------------------------
+// ---- The ending ----------------------------------------------------------------
+// No modal of its own (Matt, 165): the Epilogue's popup tells the outcome; the Dyson
+// panel keeps it after.
 
-const ENDING_QUEST = 'qoverload';
 /** The quest whose story tells the outcome: the Epilogue's since 150 moved it there
  * (Overload's story is its setup; 165: the ending showed the setup). */
 const OUTCOME_QUEST = 'qepilogue';
 const ENDING_FALLBACK = 'The swarm overloads everywhere it has ever been. The calendar stops. The Moon is quiet.';
-const ENDING_SEEN = 'hh-ending-seen';
 
 /** The outcome's paragraphs (a blank line apart in the text; one panel's). */
 function endingText(v: View) {
@@ -331,39 +329,4 @@ function endingText(v: View) {
     .split(/\n\s*\n/)
     .filter((p) => p.trim())
     .map((p) => <p key={p}>{p}</p>);
-}
-
-/** Which victory this is: its timeline and calendar day, so a later career's shows again. */
-function victoryKey(v: View): string {
-  const last = v.saga.history[v.saga.history.length - 1];
-  return last ? `${last.number}:${last.days}:${v.saga.ended}` : '';
-}
-
-function seenEnding(v: View): boolean {
-  return storageGet(ENDING_SEEN) === victoryKey(v);
-}
-
-/** Over everything the first time the saga's victory shows; Close remembers it. */
-export function Ending({ v }: { v: View }) {
-  const [closed, setClosed] = useState(false);
-  if (!v.saga.victory || closed || seenEnding(v)) return null;
-  const close = () => {
-    // Storage off: it shows again on the next load.
-    storageSet(ENDING_SEEN, victoryKey(v));
-    setClosed(true);
-  };
-  const story = v.story.find((e) => e.id === ENDING_QUEST);
-  return (
-    <div class="modal-back ending-back">
-      <div class="modal ending" role="dialog" aria-label="The ending" data-testid="ending">
-        <h2>
-          {story?.title ?? 'Overload'} <Draft />
-        </h2>
-        <blockquote>{endingText(v)}</blockquote>
-        <button type="button" class="big" onClick={close}>
-          Close
-        </button>
-      </div>
-    </div>
-  );
 }
