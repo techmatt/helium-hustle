@@ -47,6 +47,9 @@ const PAIRS = [
   ['axis-nationalist', ['panel', 'card']],
   ['axis-humanist', ['panel', 'card']],
   ['axis-rationalist', ['panel', 'card']],
+  ['adv-speculators', ['panel', 'card', 'hover']],
+  ['adv-rivals', ['panel', 'card', 'hover']],
+  ['adv-swarm', ['panel', 'card', 'hover']],
   ['#ffffff', ['#c62828', '#2e7d32', '#1565c0']],
 ];
 

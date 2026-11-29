@@ -54,14 +54,20 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   of cargo you launch"), what they do, and only the counters unlocked, never hints. The left
   column has an Adversaries block under Ideology (icon, name, count) while a seen adversary's
   count is above 0 or pressure is building (*default (155):* a new entity's odds above 0;
-  never for one unseen); a click opens the view. The speculators' portrait: picker
-  `adversary_art_r2` (until a pick, the Adversaries nav painting stands in). *Speculators'
+  never for one unseen); a click opens the view. The speculators' portrait: Matt's pick 4,
+  the huddle (`adversary_art_r2`; 160); an adversary without art shows the Adversaries nav
+  painting. *Speculators'
   mood (Matt, 2026-11-28; 159):* not evil, day traders on Earth messing with your work (a busy,
   energetic trading floor, never sinister), leaning yellow/gold. *Adversary colors (Matt,
-  2026-11-28):* never an ideology's (red, green, cobalt blue); 159 proposes a palette.
+  2026-11-28):* never an ideology's (red, green, cobalt blue); 159's palette (160):
+  speculators gold, rivals violet, swarm cyan, a chip and a text token per theme
+  (`--adv-<id>`) on the card's name, Active status, pressure fill and the tracker's count.
+  *Near colors (Matt, 2026-11-28):* 10+ adversaries will come, so close to another use
+  (speculators' gold, kept research's ∞ gold) is fine, never identical: where two match
+  exactly, nudge one slightly (none did at 160).
 - **Hide completed (Matt, 2026-11-25).** Research and Projects each have a "Hide completed"
   checkbox at the top (bought research; finished one-off projects), remembered per browser
-  (`localStorage`, like the Programs mode), not in the save. Something completed while the
+  (`localStorage`), not in the save. Something completed while the
   view is open stays shown until the player leaves the view. *Default (104):* Projects starts
   ticked (096's no finished one-offs), Research unticked.
 - **Ideologies view (Matt, 2026-11-26; 117).** The three axes carry gravitas: each a bold card
@@ -96,8 +102,8 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   full set fits about the old 3×3 large grid's height. No reserved blank cells (Matt,
   2026-11-26, over 109's default): the open tiles pack from the top in `content/nav.json`'s
   order with no gaps, a panel that opens appears with a short fade and the unread dot; every nav
-  dot (unread, pad ready, No cargo) sits fully inside its own tile, at its right edge centered
-  on the label (111, 112), side by side there when a tile shows more than one. The order,
+  dot (unread, pad ready, No cargo) sits inside its tile, right edge, centered on the label,
+  side by side when a tile shows more than one. The order,
   read row by row (Matt, 2026-11-27; 124): Buildings, Research / Commands, Programs / Launch
   Pads, Projects / every other tile (Adversaries, Ideologies, Retirement, later panels) /
   Achievements, Story / Stats, Options; the utility tail (the file's last rows) follows
@@ -107,7 +113,7 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   `web/src/assets/{chips,nav,horizon}/`, so a new style swaps files only. Painterly nav icons
   (24 px beside the label, one nav layout above); the earthlight horizon; chip icons (color
   square, knocked-out glyph, name as tooltip) for every resource, ideology axis and rival,
-  everywhere they appear. Rival colors are fixed (`icons.tsx`).
+  everywhere they appear.
 - **Scope icons (2026-11-25).** A small corner icon on any card whose effect survives a
   retirement (projects and side-quest rewards; research has its own kept chip, below): **Legacy** survives a
   retirement, **Eternal** survives everything. Run-only things have none. Before the swarm's
@@ -138,9 +144,9 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   can't launch for lack of propellant, the Launch Pad building card turns yellow and the
   Launch Pads nav tile shows a yellow dot, both with the hover "N pads full, need propellant
   to launch"; back to normal once propellant covers a launch or no pad is full.
-- **Chip colors (028, default).** Resource, axis and rival chip colors stay TS maps in
-  `icons.tsx` (the chip needs the hex for its ink-contrast choice, and they are the same in
-  both themes); only the axis text colors are CSS tokens.
+- **Chip colors (028, default).** Chip colors stay TS maps in `icons.tsx` (the chip needs
+  the hex for its ink choice; one per both themes); only axis and adversary text colors are
+  CSS tokens.
 - **Cortex mock (2026-11-22).** Contrast first: inside the wheel's rim a plain solid ground per
   theme; decoration (bezel, corona, neurons) only outside the rim. It follows the app's
   theme. The Grand Theorems sit left of the wheel in a framed brass case, clear of the nav,

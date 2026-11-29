@@ -45,6 +45,14 @@ const RIVAL_COLORS: Record<string, string> = {
   fringe9: '#9e9d24',
 };
 
+/** Adversary class colors (159's palette), hues the axes leave empty. As text, an
+ * adversary takes `--adv-<id>` in style.css, which has a readable variant per theme. */
+const ADVERSARY_COLORS: Record<string, string> = {
+  speculators: '#e3a91b',
+  rivals: '#9a3fbf',
+  swarm: '#00a3ad',
+};
+
 /** Each chip's glyph: the inside of its 24-unit SVG file. */
 const GLYPHS = svgInner(import.meta.glob<string>('../assets/chips/*.svg', { eager: true, query: '?raw', import: 'default' }));
 
@@ -68,9 +76,9 @@ function ChipSvg({ id, fill, glyph, title, size }: { id: string; fill: string; g
   );
 }
 
-/** A chip for a resource, ideology axis or rival AI: its color square and glyph. */
+/** A chip for a resource, ideology axis, rival AI or adversary: its color square and glyph. */
 export function Chip({ id, title, size = 14 }: { id: string; title: string; size?: number }) {
-  const fill = RESOURCE_COLORS[id] ?? AXIS_COLORS[id] ?? RIVAL_COLORS[id] ?? '#999999';
+  const fill = RESOURCE_COLORS[id] ?? AXIS_COLORS[id] ?? RIVAL_COLORS[id] ?? ADVERSARY_COLORS[id] ?? '#999999';
   return <ChipSvg id={id} fill={fill} glyph={GLYPHS[id] ?? ''} title={title} size={size} />;
 }
 

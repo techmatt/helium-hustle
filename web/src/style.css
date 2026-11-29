@@ -48,6 +48,10 @@
   --axis-nationalist: #b4352c;
   --axis-humanist: #1f7a42;
   --axis-rationalist: #1f5fa8;
+  /* Adversary text, one hue each (159's palette; chips: ADVERSARY_COLORS in icons.tsx). */
+  --adv-speculators: #8a6200;
+  --adv-rivals: #7b2d9e;
+  --adv-swarm: #00727a;
   --backdrop: rgb(33 31 27 / 45%);
   --shadow: rgb(0 0 0 / 22%);
   /* The art: the starry sky over the middle column. */
@@ -95,6 +99,9 @@
   --axis-nationalist: #f28b82;
   --axis-humanist: #62d98b;
   --axis-rationalist: #8ab4f8;
+  --adv-speculators: #f2c14e;
+  --adv-rivals: #d29bf0;
+  --adv-swarm: #4fd6dc;
   --backdrop: rgb(0 0 0 / 60%);
   --shadow: rgb(0 0 0 / 50%);
   --star: rgb(255 255 255 / 55%);
@@ -2732,6 +2739,20 @@ button.go:hover:not(:disabled) {
 }
 
 /* ---- adversaries (adversaries.tsx) ---- */
+/* Each adversary's color (`--tone`) on its card and tracker row; one line per adversary. */
+.adv-card,
+.adv-row {
+  --tone: var(--text);
+}
+.adv-tone-speculators {
+  --tone: var(--adv-speculators);
+}
+.adv-tone-rivals {
+  --tone: var(--adv-rivals);
+}
+.adv-tone-swarm {
+  --tone: var(--adv-swarm);
+}
 .adv-card {
   display: flex;
   gap: 14px;
@@ -2779,7 +2800,7 @@ button.go:hover:not(:disabled) {
   font-family: var(--font-head);
   font-size: 18px;
   font-weight: 600;
-  color: var(--neg);
+  color: var(--tone);
 }
 .adv-status {
   font-size: 12px;
@@ -2789,8 +2810,8 @@ button.go:hover:not(:disabled) {
   color: var(--muted);
 }
 .adv-status.adv-active {
-  color: var(--neg);
-  border-color: var(--neg);
+  color: var(--tone);
+  border-color: var(--tone);
 }
 .adv-count {
   margin-left: auto;
@@ -2810,6 +2831,11 @@ button.go:hover:not(:disabled) {
 }
 .adv-pressure .bar {
   flex: 1;
+}
+/* The pressure fill: the adversary's text color softened into the track, the way the
+ * theme's own fills sit (pastel in light, deep in dark) under the bar's label. */
+.adv-pressure .bar .fill {
+  background: color-mix(in srgb, var(--tone) 50%, var(--track));
 }
 .adv-odds {
   font-size: 13px;
@@ -2852,5 +2878,5 @@ button.go:hover:not(:disabled) {
 }
 .adv-row-count {
   margin-left: auto;
-  color: var(--neg);
+  color: var(--tone);
 }

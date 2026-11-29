@@ -53,8 +53,9 @@ function odds(x: string): string {
   return `${num(p, p > 0 && p < 10 ? 1 : 0)}% a day`;
 }
 
-/** The adversary's portrait; until its art ships (`src/assets/adversaries/<id>.webp`), the
- * Adversaries nav painting stands in (a placeholder). */
+/** The adversary's portrait (`src/assets/adversaries/<id>.webp`; speculators: Matt's pick 4,
+ * huddle, adversary_art_r2); until an adversary's art ships, the Adversaries nav painting
+ * stands in (a placeholder). */
 function Portrait({ id }: { id: string }) {
   const src = PORTRAITS[id];
   return (
@@ -85,7 +86,7 @@ function Card({ v, a }: { v: View; a: Adversary }) {
   const frac = Number(a.next_mark) > 0 ? Number(a.pressure) / Number(a.next_mark) : 0;
   const status = a.count > 0 ? 'Active' : a.building ? 'Gathering' : 'Away';
   return (
-    <div class="adv-card" data-testid={`adversary-${a.id}`} data-count={a.count}>
+    <div class={`adv-card adv-tone-${a.id}`} data-testid={`adversary-${a.id}`} data-count={a.count}>
       <Portrait id={a.id} />
       <div class="adv-body">
         <div class="adv-head">
@@ -97,7 +98,7 @@ function Card({ v, a }: { v: View; a: Adversary }) {
         </div>
         <p class="adv-line">{t.line}</p>
         <div class="adv-pressure" title={`Pressure ${num(a.pressure, 0)} of the ${num(a.next_mark, 0)} the next ${t.one} needs`}>
-          <span class="muted">Pressure</span> <Bar frac={frac} tone="red" label={`${num(a.pressure, 0)} / ${num(a.next_mark, 0)}`} />
+          <span class="muted">Pressure</span> <Bar frac={frac} tone="adv" label={`${num(a.pressure, 0)} / ${num(a.next_mark, 0)}`} />
         </div>
         <div class="adv-odds muted">
           A new {t.one}: {odds(a.arrival_odds)}
@@ -206,7 +207,7 @@ export function AdversaryTracker({ v, open }: { v: View; open: (id: string) => v
   return (
     <Section title="Adversaries" testid="adversary-tracker">
       {rows.map((a) => (
-        <button type="button" key={a.id} class="adv-row" data-adversary={a.id} title="Open Adversaries" onClick={() => open('adversaries')}>
+        <button type="button" key={a.id} class={`adv-row adv-tone-${a.id}`}data-adversary={a.id} title="Open Adversaries" onClick={() => open('adversaries')}>
           <span class="adv-row-icon">{PORTRAITS[a.id] ? <img src={PORTRAITS[a.id]} alt="" width={18} height={18} /> : <NavIcon id="adversaries" />}</span>
           <span class="adv-row-name">{text(a.id).name}</span>
           <span class="adv-row-count num">{countText(a)}</span>
