@@ -48,8 +48,8 @@ pub const USAGE: &str = "usage:
                                                    --at T: the state at career tick T instead, what walls a run in)
   hh-sim summarize GAMES.jsonl [--milestones F]    a read's games: each run, the milestones, the career at the end
   hh-sim agents                                    the ladder's rungs
-  hh-sim search [--tier T] [--seeds N] [--first-seed S] [--budget N] [--threads T] [--max-ticks N] [--start a,b] [--write] [--eval NAME] [--agent SPEC]
-                                                   plans by rollout (--tier skilled, medium, axis_<axis>_<skill>; configs/sim/plans/; --eval: one plan's run-1 table, --agent: a player's)
+  hh-sim search [--tier T] [--seeds N] [--first-seed S] [--budget N] [--threads T] [--max-ticks N] [--start a,b] [--write] [--eval NAME] [--agent SPEC] [--knobs k=v,...]
+                                                   plans by rollout (--tier skilled, medium, casual, axis_<axis>_<skill>; configs/sim/plans/; --eval: one plan's run-1 table, --agent: a player's; --knobs: the author knobs plans play at)
   hh-sim axes [--seeds N] [--first-seed S] [--skills skilled,medium] [--axes a,b] [--runs N] [--max-ticks N]
               [--config F] [--set module.key=value]... [--threads T] [--fixed]
                                                    the ideology players on their axis plans: run and day each first reaches rank 5, the parity bars

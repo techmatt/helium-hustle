@@ -11,7 +11,9 @@
 //! Tiers (148): `skilled` searches every field; `medium` only coarse plans ([`coarse`]:
 //! at most [`COARSE_PHASES`] phases, labs, research, bank, fund and hold, no build order,
 //! science, reserve or switches), so the medium player stays a coarser planner than the
-//! skilled one; `axis_<axis>_<skill>` plays the plan on that axis (its `axis` set) in
+//! skilled one; `casual` (149) keeps coarse plans too, played at casual's knobs
+//! ([`CASUAL_KNOBS`]), then takes the smallest plan scoring as well; `axis_<axis>_<skill>`
+//! plays the plan on that axis (its `axis` set) in
 //! `hh-sim axes`'s case (skilled: a new game, two runs; medium: the medium start, one
 //! run) and scores, after the run-1 projects (skilled only), rank 5 reached (skilled: in
 //! run 2, with run 1 under 80% of its score, the parity bars), then the career days to
@@ -209,14 +211,39 @@ pub enum Mode {
     Run1,
     /// Run 1, coarse plans only (the medium tier).
     Coarse,
+    /// Run 1, coarse plans only, played at the casual player's looks (149:
+    /// [`CASUAL_MIN_GAP`]).
+    Casual,
     /// `hh-sim axes`'s case on an axis at a skill; coarse at medium.
     Axis { axis: &'static str, skill: &'static str },
 }
 
 impl Mode {
     fn coarse(&self) -> bool {
-        matches!(self, Mode::Coarse | Mode::Axis { skill: "medium", .. })
+        matches!(self, Mode::Coarse | Mode::Casual | Mode::Axis { skill: "medium", .. })
     }
+}
+
+/// The casual player's knobs (player strategy, docs/rulings/sim.md), as in the ladder's
+/// `casual=author:<these>,plan=casual` (experiments/ladder.json, experiments/balance.json):
+/// its looks at least 120 ticks apart (Matt, 2026-11-28; 149: casual's plan is searched
+/// at casual's own looks), no energy reserve held (`reserve=0`: at sparse looks the
+/// builder's reserve kept the Smelter waiting on a Solar Panel short of titanium, and
+/// run 1 earned nothing) and longer standing cycles (`loads=40`). 149's sweep:
+/// experiments/results/149_casual_plan_search/.
+pub const CASUAL_KNOBS: &str = "min_gap=120,reserve=0,loads=40";
+
+/// `k=v,...` integer knobs (`--knobs`).
+fn parse_knobs(s: &str) -> Result<Knobs, String> {
+    let mut m = BTreeMap::new();
+    for kv in s.split(',').filter(|x| !x.is_empty()) {
+        let (k, v) = kv.split_once('=').ok_or_else(|| format!("--knobs: expected key=value, got {kv:?}"))?;
+        if !crate::agents::author::KNOBS.contains(&k) {
+            return Err(format!("--knobs: unknown author knob {k:?}"));
+        }
+        m.insert(k.to_string(), v.parse::<i64>().map_err(|_| format!("--knobs: {k}={v} is not an integer"))?);
+    }
+    Ok(Knobs(m))
 }
 
 /// Plays an axis case under `plan` on the plan-runner, read as a [`Run1`].
@@ -534,8 +561,34 @@ pub fn search(config: &Config, o: &Opts, starts: &[(String, Plan)]) -> Result<Fo
             best = Some(cur);
         }
     }
-    let (score, plan, runs) = best.ok_or("no start plan")?;
+    let (mut score, mut plan, mut runs) = best.ok_or("no start plan")?;
+    // Casual (149): then the simplest plan that plays as well. A smaller coarse
+    // neighbor scoring at least the best, and buying no less research (the score
+    // doesn't count it; past the Blueprints is casual's bar), replaces it, the smallest
+    // first, until none does (Matt: the casual plan coarse "or something simpler where
+    // that helps").
+    if o.mode == Mode::Casual {
+        let bought = |runs: &[Run1]| runs.iter().map(|r| r.research.len()).sum::<usize>();
+        while ev.evals < o.budget {
+            let mut ns: Vec<Plan> = neighbors(&plan).into_iter().filter(|q| coarse(q) && size(q) < size(&plan)).collect();
+            ns.sort_by_key(size);
+            let scored = ev.eval(&ns)?;
+            match ns.into_iter().zip(scored).find(|(_, (s, r))| *s >= score && bought(r) >= bought(&runs)) {
+                Some((p, (s, r))) => {
+                    let _ = writeln!(log, "simpler (size {}): {s} (evals {})", size(&p), ev.evals);
+                    (score, plan, runs) = (s, p, r);
+                }
+                None => break,
+            }
+        }
+    }
     Ok(Found { plan, score, runs, evals: ev.evals, log })
+}
+
+/// A plan's size, for the casual search's simplest plan: its phases and every
+/// entry they set (labs counted per lab).
+pub fn size(p: &Plan) -> usize {
+    p.phases.iter().map(|ph| 1 + ph.labs as usize + ph.research.len() + ph.bank.len() + ph.fund.len() + usize::from(ph.hold) + ph.build.len()).sum()
 }
 
 fn runs_table(runs: &[Run1]) -> String {
@@ -560,14 +613,14 @@ fn runs_table(runs: &[Run1]) -> String {
 }
 
 /// `hh-sim search [--tier T] [--seeds N] [--first-seed S] [--budget N] [--threads T]
-/// [--max-ticks N] [--start a,b] [--write] [--eval NAME]`.
+/// [--max-ticks N] [--start a,b] [--write] [--eval NAME] [--agent SPEC] [--knobs k=v,...]`.
 pub fn run(args: &[String]) -> Result<String, Fail> {
     // Defaults: dev seeds 100-103 (the final read takes fresh ones), and a budget whose
     // run is ~12 minutes on 4 threads (147: 3,920 plans in 715 s), inside the ~30
     // minutes Matt asked of the default.
     let (mut tier, mut n, mut first, mut budget, mut threads, mut max_ticks) = ("skilled".to_string(), 4u64, 100u64, 4000usize, THREADS, 4000u64);
     let mut starts: Option<Vec<String>> = None;
-    let (mut write, mut eval, mut agent) = (false, None::<String>, None::<String>);
+    let (mut write, mut eval, mut agent, mut knob_text) = (false, None::<String>, None::<String>, None::<String>);
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{a} needs a value")));
@@ -582,6 +635,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             "--start" => starts = Some(crate::list(&val()?)),
             "--eval" => eval = Some(val()?),
             "--agent" => agent = Some(val()?),
+            "--knobs" => knob_text = Some(val()?),
             "--write" => write = true,
             _ => return usage(format!("search: unexpected argument {a:?}")),
         }
@@ -592,12 +646,13 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     let mode = match tier.as_str() {
         "skilled" => Mode::Run1,
         "medium" => Mode::Coarse,
+        "casual" => Mode::Casual,
         t => {
             let axis = hh_core::content::AXES.iter().copied().find(|a| t.starts_with(&format!("axis_{a}_")));
             let skill = ["skilled", "medium"].into_iter().find(|k| t.ends_with(&format!("_{k}")));
             match (axis, skill) {
                 (Some(axis), Some(skill)) if t == crate::axes::plan_name(axis, skill) => Mode::Axis { axis, skill },
-                _ => return usage(format!("search: unknown tier {t:?} (skilled, medium, axis_<axis>_<skilled|medium>)")),
+                _ => return usage(format!("search: unknown tier {t:?} (skilled, medium, casual, axis_<axis>_<skilled|medium>)")),
             }
         }
     };
@@ -605,7 +660,13 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     if matches!(mode, Mode::Axis { skill: "skilled", .. }) && !args.iter().any(|a| a == "--max-ticks") {
         max_ticks *= 2;
     }
-    let o = Opts { seeds: (first..first + n).collect(), budget, threads, max_ticks, knobs: Knobs::default(), mode: mode.clone() };
+    // Casual plans are searched at casual's own looks and knobs (149), the others at the
+    // author's defaults; `--eval NAME` at the knobs NAME's search recorded; `--knobs`
+    // overrides any of them.
+    let recorded = eval.as_ref().and_then(|n| file.search.get(n)).and_then(|s| s.get("knobs")).and_then(|k| k.as_str()).map(String::from);
+    let knob_text = knob_text.or(recorded).unwrap_or_else(|| if mode == Mode::Casual { CASUAL_KNOBS.to_string() } else { String::new() });
+    let knobs = parse_knobs(&knob_text).map_err(Fail::Usage)?;
+    let o = Opts { seeds: (first..first + n).collect(), budget, threads, max_ticks, knobs, mode: mode.clone() };
     let named = |name: &str| file.tiers.get(name).or_else(|| file.seeds.get(name)).cloned().ok_or_else(|| Fail::Usage(format!("no plan {name:?} in {PLANS_PATH}")));
     if let Some(spec) = agent {
         // One player spec's run 1 on each seed, on the threads.
@@ -628,6 +689,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     let names = starts.unwrap_or_else(|| match &mode {
         Mode::Run1 => vec![tier.clone(), "hand".into(), "matt146".into(), "opening".into()],
         Mode::Coarse => vec![tier.clone(), "skilled".into(), "hand".into(), "matt146".into()],
+        Mode::Casual => vec![tier.clone(), "medium".into(), "hand".into(), "skilled".into()],
         Mode::Axis { skill, .. } => {
             let mut v = vec![tier.clone(), if *skill == "skilled" { "skilled" } else { "medium" }.into(), "hand".into()];
             v.dedup();
@@ -636,6 +698,8 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     });
     // A start missing from the file (a first search for its tier) is skipped.
     let mut starts: Vec<(String, Plan)> = names.iter().filter(|n| **n != tier || file.tiers.contains_key(n.as_str())).map(|n| named(n).map(|p| (n.clone(), p))).collect::<Result<_, _>>()?;
+    // The starts played, as `--write` records them.
+    let names: Vec<String> = starts.iter().map(|s| s.0.clone()).collect();
     for (_, p) in &mut starts {
         if o.mode.coarse() {
             *p = coarsen(p);
@@ -663,10 +727,14 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         let mut plan = found.plan.clone();
         plan.note = format!("hh-sim search --tier {tier}: {}", found.score);
         f.tiers.insert(tier.clone(), plan);
+        let mut entry = serde_json::json!({ "seeds": o.seeds, "budget": budget, "evals": found.evals, "max_ticks": max_ticks, "starts": names, "score": found.score.to_string() });
+        if !knob_text.is_empty() {
+            entry["knobs"] = serde_json::json!(knob_text);
+        }
         if let serde_json::Value::Object(m) = &mut f.search {
-            m.insert(tier.clone(), serde_json::json!({ "seeds": o.seeds, "budget": budget, "evals": found.evals, "max_ticks": max_ticks, "starts": names, "score": found.score.to_string() }));
+            m.insert(tier.clone(), entry);
         } else {
-            f.search = serde_json::json!({ tier.clone(): { "seeds": o.seeds, "budget": budget, "evals": found.evals, "max_ticks": max_ticks, "starts": names, "score": found.score.to_string() } });
+            f.search = serde_json::json!({ tier.clone(): entry });
         }
         let text = serde_json::to_string_pretty(&f).map_err(|e| Fail::Usage(e.to_string()))? + "\n";
         std::fs::write(PLANS_PATH, text).map_err(|e| Fail::Usage(format!("{PLANS_PATH}: {e}")))?;
@@ -694,5 +762,17 @@ mod tests {
         for (i, a) in ns.iter().enumerate() {
             assert!(!ns[..i].contains(a));
         }
+    }
+
+    /// The committed casual plan is coarse and, at casual's knobs, takes run 1 past the
+    /// Blueprints on seed 0 (149's bar: real run-1 progress at sparse looks).
+    #[test]
+    fn the_casual_plan_gets_past_the_blueprints() {
+        let config = Config::from_json(include_str!("../../../configs/baseline.json")).unwrap();
+        let plan = PlanFile::named("casual").unwrap();
+        assert!(coarse(&plan), "{plan:?}");
+        let r = run1(&config, 0, &parse_knobs(CASUAL_KNOBS).unwrap(), &plan, 4000).unwrap();
+        let past = r.research.iter().filter(|(id, _)| !id.ends_with("_blueprints")).count();
+        assert!(past > 0 && r.quests.contains_key("qfull_load"), "{r:?}");
     }
 }

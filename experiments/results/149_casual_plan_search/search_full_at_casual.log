@@ -1,0 +1,110 @@
+search skilled: seeds 100..103, budget 1500, 1500 plans played in 88 s
+start skilled: ruling 0, rank5 0, days 25284, credits 29116
+start hand: ruling 0, rank5 0, days 20077, credits 28652
+start matt146: ruling 0, rank5 0, days 20077, credits 28652
+start opening: ruling 0, rank5 0, days 25308, credits 27500
+hand: local best ruling 0, rank5 0, days 20077, credits 28652
+matt146: ruling 0, rank5 0, days 20000, credits 30205 (evals 519)
+matt146: local best ruling 0, rank5 0, days 20000, credits 30205
+skilled: ruling 0, rank5 0, days 17892, credits 31468 (evals 1186)
+skilled: ruling 0, rank5 0, days 17204, credits 33079 (evals 1488)
+skilled: local best ruling 0, rank5 0, days 17204, credits 33079
+opening: local best ruling 0, rank5 0, days 25308, credits 27500
+
+best: ruling 0, rank5 0, days 17204, credits 33079
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Credits |
+|---|---|---|---|---|---|---|---|
+| 100 | 1601 (forced) | 1080 | 1120 | - | - | 2 | 8656 |
+| 101 | 1601 (forced) | 1080 | 1120 | - | - | 2 | 7802 |
+| 102 | 1601 (forced) | 1080 | 1120 | - | - | 2 | 7797 |
+| 103 | 1601 (forced) | 1080 | 1120 | - | - | 2 | 8824 |
+
+{
+  "note": "hh-sim search --tier skilled: ruling 8, rank5 0, days 9532, credits 79306",
+  "phases": [
+    {
+      "from": "start",
+      "build": [
+        [
+          "smelter",
+          1
+        ],
+        [
+          "storage_depot",
+          2
+        ],
+        [
+          "launch_pad",
+          1
+        ]
+      ],
+      "research": [
+        "basic_blueprints",
+        "advanced_blueprints"
+      ],
+      "science": true,
+      "pause": false
+    },
+    {
+      "from": "research:advanced_blueprints",
+      "labs": 1,
+      "research": [
+        "regolith_processing",
+        "propellant_synthesis",
+        "liquid_cooling",
+        "geopolitical_intelligence"
+      ],
+      "diversify": true,
+      "pause": false
+    },
+    {
+      "from": "research:propellant_synthesis",
+      "labs": 2,
+      "build": [
+        [
+          "fabricator",
+          1
+        ],
+        [
+          "ice_extractor",
+          3
+        ],
+        [
+          "electrolysis",
+          1
+        ]
+      ],
+      "research": [
+        "regolith_processing",
+        "liquid_cooling",
+        "geopolitical_intelligence"
+      ],
+      "pause": false
+    },
+    {
+      "from": "quest:qfull_load",
+      "research": [
+        "geopolitical_intelligence"
+      ],
+      "fund": [
+        "blueprint_archive",
+        "lunar_cartography"
+      ],
+      "reserve": 100,
+      "hold": true
+    },
+    {
+      "from": "project:lunar_cartography",
+      "research": [
+        "geopolitical_intelligence"
+      ],
+      "fund": [
+        "blueprint_archive",
+        "foundation_grant"
+      ],
+      "hold": true
+    }
+  ]
+}
+done

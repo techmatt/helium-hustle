@@ -1,0 +1,21 @@
+author:min_gap=120,reserve=0,plan=casual,loads=30: ruling 0, rank5 0, days 25680, credits 13429
+author:min_gap=120,reserve=0,plan=casual,loads=35: ruling 0, rank5 0, days 25656, credits 14113
+author:min_gap=120,reserve=0,plan=casual,loads=45: ruling 0, rank5 0, days 25221, credits 29152
+author:min_gap=120,reserve=0,plan=casual,loads=50: ruling 0, rank5 0, days 18230, credits 28853
+author:min_gap=120,reserve=0,plan=casual,loads=40,buys=2: ruling 0, rank5 0, days 22632, credits 23662
+author:min_gap=120,reserve=0,plan=casual,loads=40,buys=4: ruling 0, rank5 0, days 25272, credits 29655
+author:min_gap=120,reserve=0,plan=casual,loads=40,hand_gap=0: ruling 0, rank5 0, days 20077, credits 28652
+author:min_gap=120,reserve=0,plan=casual,loads=40,starved=0: ruling 0, rank5 0, days 20077, credits 28652
+author:min_gap=120,reserve=0,plan=casual,loads=40,decay=1: ruling 0, rank5 0, days 25224, credits 21509
+author:min_gap=120,reserve=0,plan=casual,loads=40,fill=20: ruling 0, rank5 0, days 20077, credits 28652
+author:min_gap=120,reserve=0,plan=casual,loads=40,stale_days=200: ruling 0, rank5 0, days 20077, credits 28652
+author:min_gap=120,reserve=0,plan=casual,loads=40,wait_demand=1: ruling 0, rank5 0, days 20077, credits 28652
+author:min_gap=120,reserve=0,plan=casual,loads=40,construct=0: ruling 0, rank5 0, days 20077, credits 28652
+author:min_gap=120,reserve=0,plan=casual,loads=40,ship_loads=4: ruling 0, rank5 0, days 20077, credits 28652
+author:min_gap=120,reserve=0,plan=casual,loads=40,diversify=1: ruling 0, rank5 0, days 20077, credits 28652
+author:min_gap=120,reserve=0,plan=casual,loads=40,market=0: ruling 0, rank5 0, days 20077, credits 28652
+author:min_gap=120,reserve=0,plan=casual,loads=40,dream_at=80: ruling 0, rank5 0, days 20077, credits 28652
+author:min_gap=120,reserve=0,plan=casual,loads=40,science_share=0: ruling 0, rank5 0, days 20077, credits 28652
+author:min_gap=120,reserve=0,plan=casual,loads=40,max_gap=180: ruling 0, rank5 0, days 25428, credits 18188
+author:min_gap=120,reserve=0,plan=casual,loads=40,max_gap=150: ruling 0, rank5 0, days 25308, credits 19902
+sweep-done

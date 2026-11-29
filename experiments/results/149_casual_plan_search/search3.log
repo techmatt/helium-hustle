@@ -1,0 +1,35 @@
+search casual: seeds 100..103, budget 3000, 265 plans played in 15 s
+start medium: ruling 0, rank5 0, days 20077, credits 28652
+start hand: ruling 0, rank5 0, days 20077, credits 28652
+start skilled: ruling 0, rank5 0, days 20077, credits 28652
+medium: local best ruling 0, rank5 0, days 20077, credits 28652
+hand: local best ruling 0, rank5 0, days 20077, credits 28652
+skilled: local best ruling 0, rank5 0, days 20077, credits 28652
+simpler (size 9): ruling 0, rank5 0, days 20077, credits 28652 (evals 239)
+simpler (size 6): ruling 0, rank5 0, days 20077, credits 28652 (evals 249)
+simpler (size 5): ruling 0, rank5 0, days 20077, credits 28652 (evals 254)
+simpler (size 4): ruling 0, rank5 0, days 20077, credits 28652 (evals 259)
+simpler (size 3): ruling 0, rank5 0, days 20077, credits 28652 (evals 263)
+simpler (size 2): ruling 0, rank5 0, days 20077, credits 28652 (evals 265)
+
+best: ruling 0, rank5 0, days 20077, credits 28652
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Credits |
+|---|---|---|---|---|---|---|---|
+| 100 | 1609 (forced) | 1440 | 1440 | - | - | 4 | 7355 |
+| 101 | 1609 (forced) | 1440 | 1440 | - | - | 4 | 7102 |
+| 102 | 1609 (forced) | 1440 | 1561 | - | - | 4 | 6922 |
+| 103 | 1609 (forced) | 1440 | 1440 | - | - | 4 | 7273 |
+
+{
+  "note": "hh-sim search --tier medium: ruling 7, rank5 0, days 13403, credits 42471",
+  "phases": [
+    {
+      "from": "start",
+      "research": [
+        "regolith_processing"
+      ]
+    }
+  ]
+}
+written to configs/sim/plans/rules52.json (tier casual); rebuild to play it

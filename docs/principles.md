@@ -72,7 +72,8 @@ credits, a building count) is not seen.
 and skips stretches that need none ([agents.md](agents.md#when-it-looks)), so results are ticks
 and **decisions** (looks that applied an action), never speed-dependent. The ladder's players:
 `random`, `greedy`, `author` (playing well, with condition programs kept in the library),
-`casual` (the author with a long minimum gap between looks, its spec's `min_gap`),
+`casual` (the author with a long minimum gap between looks, its spec's `min_gap`, on its own
+plan and knobs),
 `handsoff` (the author's first runs, then the best known loadout at each reset: how far
 automation alone carries a run, [experiments.md](experiments.md#measures)). Above them, in its own spec
 (`experiments/ceiling.json`), `oracle` (the ceiling: the author steered by rollouts that see

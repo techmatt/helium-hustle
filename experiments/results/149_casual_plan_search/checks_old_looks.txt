@@ -1,0 +1,49 @@
+author:min_gap=120,plan=medium: ruling 0, rank5 0, days 25584, credits 15325
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Credits |
+|---|---|---|---|---|---|---|---|
+| 100 | 1632 (forced) | - | - | - | - | 2 | 3849 |
+| 101 | 1632 (forced) | - | - | - | - | 2 | 3830 |
+| 102 | 1632 (forced) | - | - | - | - | 2 | 3831 |
+| 103 | 1632 (forced) | - | - | - | - | 2 | 3815 |
+author:min_gap=120,plan=skilled: ruling 0, rank5 0, days 25584, credits 15325
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Credits |
+|---|---|---|---|---|---|---|---|
+| 100 | 1632 (forced) | - | - | - | - | 2 | 3849 |
+| 101 | 1632 (forced) | - | - | - | - | 2 | 3830 |
+| 102 | 1632 (forced) | - | - | - | - | 2 | 3831 |
+| 103 | 1632 (forced) | - | - | - | - | 2 | 3815 |
+author:min_gap=120,plan=opening: ruling 0, rank5 0, days 25584, credits 15325
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Credits |
+|---|---|---|---|---|---|---|---|
+| 100 | 1632 (forced) | - | - | - | - | 2 | 3849 |
+| 101 | 1632 (forced) | - | - | - | - | 2 | 3830 |
+| 102 | 1632 (forced) | - | - | - | - | 2 | 3831 |
+| 103 | 1632 (forced) | - | - | - | - | 2 | 3815 |
+author:min_gap=120,plan=matt146: ruling 0, rank5 0, days 25584, credits 15325
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Credits |
+|---|---|---|---|---|---|---|---|
+| 100 | 1632 (forced) | - | - | - | - | 2 | 3849 |
+| 101 | 1632 (forced) | - | - | - | - | 2 | 3830 |
+| 102 | 1632 (forced) | - | - | - | - | 2 | 3831 |
+| 103 | 1632 (forced) | - | - | - | - | 2 | 3815 |
+author:min_gap=120,plan=hand: ruling 0, rank5 0, days 25611, credits 14905
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Credits |
+|---|---|---|---|---|---|---|---|
+| 100 | 1632 (forced) | - | - | - | - | 2 | 3849 |
+| 101 | 1635 (forced) | - | - | - | - | 2 | 3690 |
+| 102 | 1635 (forced) | - | - | - | - | 2 | 3691 |
+| 103 | 1635 (forced) | - | - | - | - | 2 | 3675 |
+author:min_gap=120,reserve=0,plan=medium: ruling 0, rank5 0, days 21696, credits 18983
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Credits |
+|---|---|---|---|---|---|---|---|
+| 100 | 1630 (forced) | 1200 | - | - | - | 2 | 4939 |
+| 101 | 1635 (forced) | 1200 | 1582 | - | - | 2 | 5089 |
+| 102 | 1635 (forced) | 1200 | 1582 | - | - | 2 | 5253 |
+| 103 | 1634 (forced) | - | - | - | - | 2 | 3702 |
+checks2-done

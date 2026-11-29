@@ -126,8 +126,8 @@ const PINNED: &[(&str, u64, &str)] = &[
     ("greedy", 2, "4dad9cab57b257ee"),
     ("author", 1, "3cf338f58f1488fd"),
     ("author", 2, "e5d9d94339df85dd"),
-    ("casual", 1, "59d517d13eb32298"),
-    ("casual", 2, "b1d53df58ee3734d"),
+    ("casual", 1, "1a8bb2d870434aa9"),
+    ("casual", 2, "02de8072b2255377"),
     ("handsoff", 1, "3cf338f58f1488fd"),
     ("handsoff", 2, "e5d9d94339df85dd"),
 ];
@@ -157,7 +157,7 @@ impl Drop for FullView {
     }
 }
 
-const LADDER_PLAYERS: &str = "random,greedy,author=author:plan=medium,casual=author:min_gap=120,plan=medium,handsoff";
+const LADDER_PLAYERS: &str = "random,greedy,author=author:plan=medium,casual=author:min_gap=120,reserve=0,loads=40,plan=casual,handsoff";
 
 /// Each game's (agent, seed, fingerprint) in a grid's `games.jsonl`.
 fn played(dir: &str) -> Vec<(String, u64, String)> {

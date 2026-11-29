@@ -55,8 +55,13 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   (Matt, 2026-11-28; 148):* plans own the opening (build order and counts, when to buy
   science and which research), the builder the fallback for what a plan leaves unset;
   medium (`author`) runs a searched plan restricted to be coarser than skilled (fewer phases
-  and fields) at its normal looks, between casual and skilled; casual runs the medium plan
-  at its sparse looks.
+  and fields) at its normal looks, between casual and skilled. *Casual (Matt, 2026-11-28;
+  149):* its own coarse plan (`casual`, coarse or simpler), searched at casual's own looks
+  (`min_gap=120`), no longer the medium plan; it lands below medium and still makes real
+  run-1 progress (past the Blueprints, toward 1.3 and the projects); matching medium isn't
+  the goal. *Its knobs (Matt, 2026-11-28; 149):* casual also plays its own sparse-look
+  strategy, `reserve=0,loads=40` (player code), searched with its plan: on the author's,
+  run 1 stalls at casual's looks on any plan.
   `hh-sim search` finds each tier's plan offline by rollout on a few seeds, scored
   lexicographically (run 1's projects, then quest and milestone timing, then credits),
   seeded with a plan from Matt's record (an existence proof, not a target) and the

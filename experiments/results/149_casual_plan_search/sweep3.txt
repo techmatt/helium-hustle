@@ -1,0 +1,13 @@
+author:min_gap=120,plan=medium,reserve=0,loads=40: ruling 0, rank5 0, days 20077, credits 28652
+author:min_gap=120,plan=medium,reserve=0,loads=40,buys=6: ruling 0, rank5 0, days 25455, credits 24527
+author:min_gap=120,plan=medium,reserve=0,loads=40,buys=10: ruling 0, rank5 0, days 25272, credits 29520
+author:min_gap=120,plan=medium,reserve=0,loads=40,loads=80: ruling 0, rank5 0, days 25416, credits 22695
+author:min_gap=120,plan=medium,reserve=0,loads=40,loads=120: ruling 0, rank5 0, days 25320, credits 21007
+author:min_gap=120,plan=medium,reserve=0,loads=40,loads=60: ruling 0, rank5 0, days 25320, credits 22692
+author:min_gap=120,plan=medium,reserve=0,loads=40,hand_gap=120: ruling 0, rank5 0, days 24909, credits 26923
+author:min_gap=120,plan=medium,reserve=0,loads=40,decay=0: ruling 0, rank5 0, days 25224, credits 21509
+author:min_gap=120,plan=medium,reserve=0,loads=40,buys=6,loads=80: ruling 0, rank5 0, days 25344, credits 23393
+author:min_gap=120,plan=medium,reserve=0,loads=40,science_share=100: ruling 0, rank5 0, days 20077, credits 28652
+author:min_gap=120,plan=medium,reserve=0,loads=40,project_rate=10: ruling 0, rank5 0, days 20077, credits 28652
+author:min_gap=120,plan=medium,reserve=0,loads=40,buys=6,decay=0: ruling 0, rank5 0, days 25224, credits 21509
+sweep-done

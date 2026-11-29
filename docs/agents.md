@@ -13,7 +13,7 @@ guard engine and agent code.
 |---|---|---|
 | `random` | **Fixture**: uniform actions; replay, refusal and robustness floor | ladder, `PINNED` |
 | `greedy` | **Fixture**: the builder alone (no programs, projects or retirement) | ladder, `PINNED` |
-| `casual` (`author:min_gap=120,plan=medium`) | **Casual tier**: the medium plan at sparse looks (`min_gap`) | ladder, the judge (`balance.json`) |
+| `casual` (`author:min_gap=120,reserve=0,loads=40,plan=casual`) | **Casual tier**: its own coarse plan at sparse looks (`min_gap`); no energy reserve, long standing cycles | ladder, the judge (`balance.json`) |
 | `author` (`author:plan=medium`) | **Medium tier**: programs, research, projects, Dream, retirement, on the searched coarse plan (*Plans*) | ladder, the judge, `axes` medium (`commit=k,plan=axis_<axis>_medium`) |
 | `proxy` (`author:plan=skilled`) | **Cheaper skilled proxy**: the skilled plan without rollouts, checked against the oracle | `hh-sim search --agent` |
 | `handsoff` | **Measure**: Act 1's exit, automation alone ([rulings/sim.md](rulings/sim.md)) | ladder *Hands-off*, `HANDSOFF_PIN` |
@@ -54,7 +54,7 @@ Plans live in `configs/sim/plans/rules<N>.json`, one file per rules revision (bu
 `tiers` and `seeds`, the search's starting points: `matt146` (from Matt's first career, 146:
 an existence proof), `opening` (148: 146's opening, science bought from the start and He-3
 before the Fabricator) and `hand` (131's committed run-1 rule). Tiers: `skilled` (the oracle's
-and the proxy's), `medium` (the author's and the casual player's) and one per axis and skill,
+and the proxy's), `medium` (the author's), `casual` (149) and one per axis and skill,
 `axis_<axis>_skilled` and `axis_<axis>_medium` (`hh-sim axes`'s players). A rules change
 re-runs the searches into a new file.
 
@@ -69,15 +69,16 @@ then the summed run-1 days of 1.3, 1.4 and the later project (a miss: the run's 
 `MISS`), then run-1 credits. `medium` scores the same but keeps only coarse plans
 (`search::coarse`: at most `COARSE_PHASES` phases, and only labs, at most three research,
 bank, fund and hold), so the medium player plans more coarsely than the skilled one at its
-own look frequency; its starts are the others cut down (`coarsen`). `axis_<axis>_<skill>`
+own look frequency; its starts are the others cut down (`coarsen`). `casual` is coarse too,
+played at casual's knobs (`search::CASUAL_KNOBS`, the ladder's), then shrunk to the smallest
+plan scoring as well with no less research (`search::size`). `axis_<axis>_<skill>`
 plays `hh-sim axes`'s case for that axis (skilled: a new game, two runs; medium: the medium
 start, one run; medium coarse), scored by the run-1 projects (skilled), then rank 5
-reached, then the career days to it. Why local search: a plan is a few discrete fields a
-phase, with no continuous space for CMA-style methods, and a run is cheap, so a full
-neighborhood is cheap to play. Defaults: seeds 100-103, `--budget 4000` (inside the ~30
+reached, then the career days to it. Local search because a plan is a few discrete fields a
+phase (no continuous space) and a full neighborhood is cheap to play. Defaults: seeds 100-103, `--budget 4000` (inside the ~30
 minutes Matt asked of the default), starts by tier (the tier's own plan first). `--write`
 puts the best plan in the tier; `--eval NAME` prints one plan's run-1 table, `--agent SPEC`
-any player's (the oracle on a plan, the proxy).
+any player's; `--knobs k=v,...` plays plans at other author knobs.
 
 ## Rules every player follows
 
@@ -96,7 +97,7 @@ any player's (the oracle on a plan, the proxy).
   differ between native and wasm. Every game's record is replayed and must reach its state.
 - **Spec syntax:** `[name=]kind[:knob=value,...]`, integer knobs (but `handsoff`'s native
   `loadout=<path>`, docs/experiments.md); a name labels a player
-  (`casual=author:min_gap=120`, the ladder's casual player); an unknown knob is an error.
+  (`casual=author:min_gap=120`); an unknown knob is an error.
 - **Agent code is player code** ([rulings/sim.md](rulings/sim.md)).
 - **Pinned games.** An agent edit changes how a player plays, not the game: no
   `RULES_REVISION` bump. Agent edits are guarded by the pinned games (`PINNED`, `HANDSOFF_PIN` and

@@ -2,7 +2,7 @@
   "name": "balance",
   "note": "The judge's cells (docs/principles.md, The judge) for the balance warning check and as compare's default grid: the author and the casual author in game time, run 1's real time under the mixed human model, careers of 20 retirements, 2 seeds.",
   "configs": ["configs/baseline.json"],
-  "agents": ["author=author:plan=medium", "casual=author:min_gap=120,plan=medium"],
+  "agents": ["author=author:plan=medium", "casual=author:min_gap=120,reserve=0,loads=40,plan=casual"],
   "humans": ["mixed"],
   "seeds": 2,
   "first_seed": 1,

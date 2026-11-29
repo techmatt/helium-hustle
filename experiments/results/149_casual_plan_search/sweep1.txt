@@ -1,0 +1,20 @@
+author:min_gap=120,plan=medium: ruling 0, rank5 0, days 25584, credits 15325
+author:min_gap=120,plan=medium,hand_gap=120: ruling 0, rank5 0, days 22888, credits 28092
+author:min_gap=120,plan=medium,hand_gap=200: ruling 0, rank5 0, days 22888, credits 28092
+author:min_gap=120,plan=medium,loads=5: ruling 0, rank5 0, days 25632, credits 20687
+author:min_gap=120,plan=medium,loads=2: ruling 0, rank5 0, days 25692, credits 15533
+author:min_gap=120,plan=medium,loads=60: ruling 0, rank5 0, days 25416, credits 20029
+author:min_gap=120,plan=medium,buys=1: ruling 0, rank5 0, days 25572, credits 15124
+author:min_gap=120,plan=medium,buys=8: ruling 0, rank5 0, days 25584, credits 15325
+author:min_gap=120,plan=medium,construct=0: ruling 0, rank5 0, days 25584, credits 15325
+author:min_gap=120,plan=medium,cond=0: ruling 0, rank5 0, days 25584, credits 15325
+author:min_gap=120,plan=medium,wait_demand=1: ruling 0, rank5 0, days 25584, credits 15325
+author:min_gap=120,plan=medium,compute=0: ruling 0, rank5 0, days 26280, credits 5056
+author:min_gap=120,plan=medium,pause=0: ruling 0, rank5 0, days 25584, credits 15325
+author:min_gap=120,plan=medium,ship_loads=1: ruling 0, rank5 0, days 25584, credits 15325
+author:min_gap=120,plan=medium,ship_loads=5: ruling 0, rank5 0, days 25584, credits 15325
+author:min_gap=120,plan=medium,fill=1: ruling 0, rank5 0, days 25584, credits 15325
+author:min_gap=120,plan=medium,fill=30: ruling 0, rank5 0, days 25584, credits 15325
+author:min_gap=120,plan=medium,reserve=0: ruling 0, rank5 0, days 21696, credits 18983
+author:min_gap=120,plan=medium,reserve=200: ruling 0, rank5 0, days 25164, credits 21800
+sweep-done

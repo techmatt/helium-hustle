@@ -1,0 +1,74 @@
+author:min_gap=120,reserve=0,loads=40,plan=casual: ruling 0, rank5 0, days 30294, credits 42305
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Credits |
+|---|---|---|---|---|---|---|---|
+| 200 | 1609 (forced) | 1440 | 1440 | - | - | 4 | 7136 |
+| 201 | 1609 (forced) | 1440 | 1440 | - | - | 4 | 7048 |
+| 202 | 1608 (forced) | 1560 | 1560 | - | - | 3 | 6924 |
+| 203 | 1609 (forced) | 1440 | 1440 | - | - | 4 | 7160 |
+| 204 | 1609 (forced) | 1440 | 1561 | - | - | 4 | 6893 |
+| 205 | 1609 (forced) | 1440 | 1440 | - | - | 4 | 7144 |
+author:min_gap=120,reserve=0,loads=45,plan=casual: ruling 0, rank5 0, days 6309, credits 7334
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Credits |
+|---|---|---|---|---|---|---|---|
+| 0 | 1603 (forced) | - | - | - | - | 4 | 7334 |
+author:min_gap=120,reserve=0,loads=45,plan=casual: ruling 0, rank5 0, days 25221, credits 29152
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Credits |
+|---|---|---|---|---|---|---|---|
+| 100 | 1603 (forced) | - | - | - | - | 4 | 7523 |
+| 101 | 1603 (forced) | - | - | - | - | 4 | 7400 |
+| 102 | 1598 (forced) | - | - | - | - | 3 | 7036 |
+| 103 | 1603 (forced) | - | - | - | - | 4 | 7193 |
+author:min_gap=120,reserve=0,loads=50,plan=casual: ruling 0, rank5 0, days 4694, credits 7196
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Credits |
+|---|---|---|---|---|---|---|---|
+| 0 | 1612 (forced) | 1200 | 1382 | - | - | 2 | 7196 |
+author:min_gap=120,reserve=0,loads=50,plan=casual: ruling 0, rank5 0, days 18230, credits 28853
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Credits |
+|---|---|---|---|---|---|---|---|
+| 100 | 1612 (forced) | 1200 | 1200 | - | - | 2 | 7511 |
+| 101 | 1612 (forced) | 1200 | 1200 | - | - | 2 | 7065 |
+| 102 | 1612 (forced) | 1200 | 1200 | - | - | 2 | 7256 |
+| 103 | 1612 (forced) | 1200 | 1382 | - | - | 2 | 7021 |
+author:min_gap=120,reserve=0,loads=55,plan=casual: ruling 0, rank5 0, days 6327, credits 6035
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Credits |
+|---|---|---|---|---|---|---|---|
+| 0 | 1609 (forced) | - | - | - | - | 2 | 6035 |
+author:min_gap=120,reserve=0,loads=55,plan=casual: ruling 0, rank5 0, days 25305, credits 24189
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Credits |
+|---|---|---|---|---|---|---|---|
+| 100 | 1608 (forced) | - | - | - | - | 2 | 6256 |
+| 101 | 1609 (forced) | - | - | - | - | 2 | 5959 |
+| 102 | 1609 (forced) | - | - | - | - | 2 | 6043 |
+| 103 | 1609 (forced) | - | - | - | - | 2 | 5931 |
+author:min_gap=120,reserve=0,loads=40,plan=out/149_casual_plan_search/plans/empty.json: ruling 0, rank5 0, days 20077, credits 28652
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Credits |
+|---|---|---|---|---|---|---|---|
+| 100 | 1609 (forced) | 1440 | 1440 | - | - | 3 | 7355 |
+| 101 | 1609 (forced) | 1440 | 1440 | - | - | 3 | 7102 |
+| 102 | 1609 (forced) | 1440 | 1561 | - | - | 3 | 6922 |
+| 103 | 1609 (forced) | 1440 | 1440 | - | - | 3 | 7273 |
+author:min_gap=120,reserve=0,loads=40,plan=out/149_casual_plan_search/plans/start_only.json: ruling 0, rank5 0, days 20077, credits 28652
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Credits |
+|---|---|---|---|---|---|---|---|
+| 100 | 1609 (forced) | 1440 | 1440 | - | - | 3 | 7355 |
+| 101 | 1609 (forced) | 1440 | 1440 | - | - | 3 | 7102 |
+| 102 | 1609 (forced) | 1440 | 1561 | - | - | 3 | 6922 |
+| 103 | 1609 (forced) | 1440 | 1440 | - | - | 3 | 7273 |
+plan casual: ruling 0, rank5 0, days 20077, credits 28652
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Credits |
+|---|---|---|---|---|---|---|---|
+| 100 | 1609 (forced) | 1440 | 1440 | - | - | 4 | 7355 |
+| 101 | 1609 (forced) | 1440 | 1440 | - | - | 4 | 7102 |
+| 102 | 1609 (forced) | 1440 | 1561 | - | - | 4 | 6922 |
+| 103 | 1609 (forced) | 1440 | 1440 | - | - | 4 | 7273 |
+checks-done

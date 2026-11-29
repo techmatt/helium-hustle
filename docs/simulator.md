@@ -7,8 +7,7 @@ S="cargo run -q --release -p hh-sim --"
 $S run --seed 1 --ticks 1700 --policy script            # the scripted opening, to a retirement
 $S run --scenario rich --ticks 100 --policy greedy      # from a named starting state
 $S run --scenario-file my.json --ticks 50               # from any scenario file
-$S run --seed 5 --ticks 1000 --json                     # machine-readable, with the full state
-$S run --seed 5 --ticks 1000 --save out/r.json          # write the game's record
+$S run --seed 5 --ticks 1000 --json                     # machine-readable, with the full state (--save out/r.json: the record)
 $S replay out/r.json                                    # rebuild and check records (--summary: the end state)
 $S objectives reference/scenarios/run1_fresh.json      # a Godot optimizer scenario, scored
 $S show                                                 # resolved config, hashes, revision
@@ -154,9 +153,9 @@ baseline), 3010-3012 (011, sup.), 3013-3015 (011, the oracle's final read), 3016
 loadouts), 4-8 (036, development), 3024-3039 (036, sup.), 3040-3047 (036, hands-off against
 main), 3048-3055 (037, sup.), 3056-3063 (037, verbs: hands-off share), 3064-3071 (038,
 sup.), 3072-3079 (038, done steps), 3080-3087 (039, hands-off retire and fund lines),
-0 (041, tuning), 3088-3093 (041, autopilot; 042, development), 3094-3096 (042), 3097-3104 (044), 3105-3112 (046, paired), 3113-3118 (060, sup.), 3119-3124 (060, loadouts), 3125-3130 (061, hands-off loadout), 3131-3136 (062, hands-off retire line), 3137-3142 (065, step-cost players, fresh read), 3143-3146 (074, the author's run-1 opening), 3147-3149 (130, sup.), 3150-3152 (130, ideology parity final read), 3153-3155 (130, final), 3156-3158 (131, a final read before the diff review's bank fix), 3159-3161 (131, final read), 3162-3163 (147, sup.), 3164-3165 (147, the skilled run-1 final read after the diff review, with seed 0), 3166-3167 (148, the skilled run-1 final read on plans, with seed 0).
+0 (041, tuning), 3088-3093 (041, autopilot; 042, development), 3094-3096 (042), 3097-3104 (044), 3105-3112 (046, paired), 3113-3118 (060, sup.), 3119-3124 (060, loadouts), 3125-3130 (061, hands-off loadout), 3131-3136 (062, hands-off retire line), 3137-3142 (065, step-cost players, fresh read), 3143-3146 (074, the author's run-1 opening), 3147-3149 (130, sup.), 3150-3152 (130, ideology parity final read), 3153-3155 (130, final), 3156-3158 (131, a final read before the diff review's bank fix), 3159-3161 (131, final read), 3162-3163 (147, sup.), 3164-3165 (147, the skilled run-1 final read after the diff review, with seed 0), 3166-3167 (148, the skilled run-1 final read on plans, with seed 0), 200-205 and 3168-3171 (149, casual).
 
-Next free: 3168
+Next free: 3172
 
 ## `run` and `replay`
 
