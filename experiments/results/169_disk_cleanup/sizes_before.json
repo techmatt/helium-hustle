@@ -1,0 +1,97 @@
+{
+ "main_children": {
+  ".cargo": 721,
+  ".git": 95144055,
+  ".gitattributes": 86,
+  ".gitignore": 376,
+  "art (link)": 0,
+  "Cargo.lock": 7610,
+  "Cargo.toml": 1051,
+  "CLAUDE.md": 8677,
+  "configs": 44953,
+  "content": 99170,
+  "crates": 1373558,
+  "docs": 328746,
+  "experiments": 85326951,
+  "LICENSE": 1089,
+  "README.md": 9746,
+  "reference": 144368,
+  "scenarios": 8269,
+  "scripts": 57672,
+  "target": 392528111,
+  "web": 82638043
+ },
+ "main/web": {
+  "index.html": 728,
+  "node_modules": 76347726,
+  "package-lock.json": 43859,
+  "package.json": 932,
+  "README.md": 14305,
+  "scripts": 298325,
+  "src": 5915639,
+  "TESTING.md": 9860,
+  "tsconfig.json": 489,
+  "vite.config.ts": 6180
+ },
+ "main/crates": {
+  "hh-core": 744477,
+  "hh-sim": 602313,
+  "hh-wasm": 20082,
+  "xtask": 6686
+ },
+ "main/experiments": {
+  "balance.json": 501,
+  "ceiling.json": 539,
+  "ladder.json": 768,
+  "results": 85325143
+ },
+ "main/target": {
+  ".rustc_info.json": 2609,
+  "CACHEDIR.TAG": 177,
+  "release": 162811349,
+  "wasm32-unknown-unknown": 229713976
+ },
+ "main/.git": {
+  "config": 304,
+  "description": 73,
+  "HEAD": 21,
+  "hooks": 20618,
+  "index": 148358,
+  "info": 514,
+  "logs": 85192,
+  "objects": 94739942,
+  "ORIG_HEAD": 41,
+  "packed-refs": 169,
+  "refs": 153,
+  "worktrees": 148670
+ },
+ "main/reference": {
+  "data": 42301,
+  "docs": 98425,
+  "README.md": 2081,
+  "scenarios": 1561
+ },
+ "main_links": [
+  "C:\\Code\\helium-hustle\\art"
+ ],
+ "drive": {
+  "archive": 217321563,
+  "art": 613162161,
+  "playlogs": 1633551,
+  "screenshots": 80068312
+ },
+ "drive_archive": {
+  "art": 217321563
+ },
+ "worktrees": {
+  "169_disk_cleanup": 90308487
+ },
+ "wt_links": [
+  "C:\\Code\\helium-hustle-worktrees\\helium-hustle\\169_disk_cleanup\\art"
+ ],
+ "main_build": {
+  "web/node_modules": 76347726,
+  "web/src/wasm": 3397622,
+  "target": 392528111
+ }
+}

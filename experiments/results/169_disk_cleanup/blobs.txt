@@ -1,0 +1,70 @@
+blobs: 4581, total on-disk 90.5 MB, raw 143.3 MB
+
+On-disk by path prefix (top 15):
+      8.5 MB  experiments/results/029_energy_priority_breakdown
+      4.2 MB  experiments/results/077_story_title_art_r2
+      3.8 MB  experiments/results/056_cortex_one_grammar
+      3.3 MB  experiments/results/055_cortex_frames
+      3.1 MB  experiments/results/052_cortex_polish
+      2.5 MB  experiments/results/124_parked_batch_cards_nav_project_popups
+      2.4 MB  experiments/results/057_cortex_skip_theorems
+      2.4 MB  experiments/results/096_ui_playtest_fixes
+      2.3 MB  experiments/results/027_art_in_game
+      2.2 MB  experiments/results/080_ship_act1_quest_pictures
+      2.2 MB  experiments/results/112_right_panel_events_and_popups
+      2.0 MB  web/src/assets
+      2.0 MB  experiments/results/108_mechanics_style_and_story_cards
+      1.9 MB  experiments/results/078_ship_story_headers_title_and_picture_slots
+      1.7 MB  experiments/results/075_story_view_and_achievements_tile
+
+Largest 25 blobs (disk, raw, in HEAD?, path, adding commit):
+    6.24   6.28 Y experiments/results/029_energy_priority_breakdown/qa/contact-11-1280-light.png
+        7b09d78 2026-11-16 helium-hustle/029_energy_priority_breakdown: 029: review fixes (no zero
+    1.18   1.18 Y experiments/results/156_ideology_art_r2/overview.png
+        2d1a291 2026-11-28 helium-hustle/156_ideology_art_r2: 156: diff review fixes: sheets draw 
+    0.90   0.90 Y experiments/results/052_cortex_polish/cortex-dark-tip.png
+        df015d5 2026-11-22 helium-hustle/052_cortex_polish: 052: Cortex mock polished: five signat
+    0.88   0.89 Y experiments/results/052_cortex_polish/cortex-dark.png
+        df015d5 2026-11-22 helium-hustle/052_cortex_polish: 052: Cortex mock polished: five signat
+    0.80   0.81 Y experiments/results/052_cortex_polish/cortex-dark-refused.png
+        df015d5 2026-11-22 helium-hustle/052_cortex_polish: 052: Cortex mock polished: five signat
+    0.72   0.72 Y experiments/results/056_cortex_one_grammar/cortex-light-locked-ladder.png
+        81cd1fc 2026-11-22 helium-hustle/056_cortex_one_grammar: 056: Cortex mock, one grammar: Vi
+    0.71   0.72 Y experiments/results/056_cortex_one_grammar/cortex-light-locked-bridge.png
+        81cd1fc 2026-11-22 helium-hustle/056_cortex_one_grammar: 056: Cortex mock, one grammar: Vi
+    0.71   0.71 Y experiments/results/056_cortex_one_grammar/cortex-light.png
+        81cd1fc 2026-11-22 helium-hustle/056_cortex_one_grammar: 056: Cortex mock, one grammar: Vi
+    0.71   0.71 Y experiments/results/055_cortex_frames/cortex-light-hover.png
+        4af110e 2026-11-22 helium-hustle/055_cortex_frames: 055: Cortex mock frames: a brass dial 
+    0.70   0.71 Y experiments/results/055_cortex_frames/cortex-light.png
+        4af110e 2026-11-22 helium-hustle/055_cortex_frames: 055: Cortex mock frames: a brass dial 
+    0.70   0.70 Y experiments/results/057_cortex_skip_theorems/cortex-light.png
+        54cd1c8 2026-11-22 helium-hustle/057_cortex_skip_theorems: 057: Cortex mock, pair Theorems
+    0.70   0.70 Y experiments/results/057_cortex_skip_theorems/cortex-light-hover-clarity.png
+        54cd1c8 2026-11-22 helium-hustle/057_cortex_skip_theorems: 057: Cortex mock, pair Theorems
+    0.66   0.66 Y experiments/results/139_quest_completion_and_intro_modals/139_quest_1_6_completion.png
+        6b1d02a 2026-11-28 helium-hustle/139_quest_completion_and_intro_modals: 139: README: where
+    0.60   0.66 Y experiments/results/077_story_title_art_r2/shots/page_sky.jpg
+        db0f781 2026-11-23 helium-hustle/077_story_title_art_r2: 077: diff review fixes: title col
+    0.59   0.60 Y experiments/results/096_ui_playtest_fixes/096_story_act4_light.png
+        3f95ca7 2026-11-25 helium-hustle/096_ui_playtest_fixes: 096: diff review fixes. Recent Act
+    0.59   0.60 Y experiments/results/096_ui_playtest_fixes/096_story_act4_dark.png
+        3f95ca7 2026-11-25 helium-hustle/096_ui_playtest_fixes: 096: diff review fixes. Recent Act
+    0.59   0.59 Y experiments/results/108_mechanics_style_and_story_cards/108_story_collapsed_active.png
+        fc05921 2026-11-25 helium-hustle/108_mechanics_style_and_story_cards: 108: diff review fix
+    0.59   0.59 Y experiments/results/142_prose_import_pass2_act1/142_supply_line_intro.png
+        b8e7543 2026-11-28 helium-hustle/142_prose_import_pass2_act1: 142: diff review fixes: the 
+    0.59   0.68 Y experiments/results/077_story_title_art_r2/shots/page_current.jpg
+        db0f781 2026-11-23 helium-hustle/077_story_title_art_r2: 077: diff review fixes: title col
+    0.58   0.64 Y experiments/results/077_story_title_art_r2/shots/page_tall.jpg
+        db0f781 2026-11-23 helium-hustle/077_story_title_art_r2: 077: diff review fixes: title col
+    0.58   0.66 Y experiments/results/077_story_title_art_r2/shots/page_side.jpg
+        db0f781 2026-11-23 helium-hustle/077_story_title_art_r2: 077: diff review fixes: title col
+    0.54   0.54 Y experiments/results/056_cortex_one_grammar/cortex-dark-locked-bridge.png
+        81cd1fc 2026-11-22 helium-hustle/056_cortex_one_grammar: 056: Cortex mock, one grammar: Vi
+    0.54   0.54 Y experiments/results/056_cortex_one_grammar/cortex-dark-locked-ladder.png
+        81cd1fc 2026-11-22 helium-hustle/056_cortex_one_grammar: 056: Cortex mock, one grammar: Vi
+    0.54   0.54 Y experiments/results/056_cortex_one_grammar/cortex-dark.png
+        81cd1fc 2026-11-22 helium-hustle/056_cortex_one_grammar: 056: Cortex mock, one grammar: Vi
+    0.53   0.53 Y experiments/results/055_cortex_frames/cortex-dark-hover.png
+        4af110e 2026-11-22 helium-hustle/055_cortex_frames: 055: Cortex mock frames: a brass dial 

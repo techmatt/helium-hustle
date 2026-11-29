@@ -130,3 +130,7 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
 - Windows can't replace a running exe: copy a binary to `out/` to run it while rebuilding.
   `warning_checks.py` rebuilds `target/release/hh-sim.exe`, so its parity and balance checks
   fail ("Access is denied") while that binary runs.
+- Disk: the main checkout's `target/` is only the wasm build cache (`npm run game` serves
+  `web/src/wasm/`, not `target/`), and cargo keeps each superseded dependency hash beside the
+  new one, so it doubles within days; deleting it costs one cold wasm build. Cleanup recipe
+  and its measure and link-safe delete scripts: `experiments/results/169_disk_cleanup/`.
