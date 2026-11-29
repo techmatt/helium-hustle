@@ -256,7 +256,7 @@ fn burst_interval(r: &Rules, g: &mut GameState) -> u64 {
 /// plus each Arbitrage Engine's flat amount, both times the Nationalist
 /// bonus), promote, rival pressure and saturation fade, then demand is set.
 pub fn update(r: &Rules, g: &mut GameState) {
-    super::attention::decay_day(r, g);
+    super::attention::day(r, g);
     let p = &r.p.demand;
     let mut engines = 0i64;
     for b in &content().buildings {
@@ -282,10 +282,10 @@ pub fn bursts(r: &Rules, g: &mut GameState) {
     let p = &r.p.demand;
     if g.run.day >= g.run.next_burst_day {
         let total: Fx = g.run.markets.values().map(|m| m.revenue).sum();
-        // Bursts land only while the speculators are present (attention.md),
-        // and never at a Nationalist major rank (ideology.md).
-        let landing = super::attention::present(r, g, super::attention::SPECULATORS)
-            && !super::ideology::major(r, g, "nationalist");
+        // Bursts land only while some fund is here (attention.md), scaled by the
+        // count, and never at a Nationalist major rank (ideology.md).
+        let funds = super::attention::count(g, super::attention::SPECULATORS);
+        let landing = funds > 0 && !super::ideology::major(r, g, "nationalist");
         if total > Fx::ZERO && landing {
             let one = u32::try_from(Fx::ONE.steps()).expect("scale fits u32");
             let k = g.stream(SPECULATORS).below(one);
@@ -302,7 +302,10 @@ pub fn bursts(r: &Rules, g: &mut GameState) {
             let target = target.expect("a positive total has a target");
             let size = g.stream(SPECULATORS).int_in(p.burst_size_min, p.burst_size_max);
             let growth = p.burst_growth.pow_int(g.run.bursts as i64).unwrap_or(Fx::MAX);
-            let add = Fx::from_int(size as i64).checked_mul(growth).unwrap_or(Fx::MAX);
+            let add = Fx::from_int(size as i64)
+                .checked_mul(growth)
+                .and_then(|a| a.checked_mul(Fx::from_int(i64::from(funds))))
+                .unwrap_or(Fx::MAX);
             let m = g.run.markets.get_mut(&target).expect("drawn from markets");
             m.speculators = m.speculators.saturating_add(add);
             m.speculators_seen |= m.speculators > Fx::ZERO;
@@ -354,7 +357,7 @@ pub fn promote(r: &Rules, g: &mut GameState, good: &str) {
 pub fn disrupt(r: &Rules, g: &mut GameState) {
     let p = &r.p.demand;
     let amount = g.stream(DISRUPT).fx_in(p.disrupt_min, p.disrupt_max);
-    super::attention::on_disrupt(r, g);
+    super::attention::on_disrupt(g);
     let order = g.run.loading_priority.clone();
     for good in order {
         if let Some(m) = g.run.markets.get_mut(&good) {

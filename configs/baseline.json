@@ -58,16 +58,21 @@
       }
     },
     "attention": {
-      "variant": "minimal",
+      "variant": "entities",
       "params": {
         "speculator_per_unit": "1",
-        "speculator_threshold": "500",
-        "speculator_decay": "0.5",
+        "speculator_decay": "0.002",
+        "speculator_first": "500",
+        "speculator_step": "3",
+        "speculator_arrive": "0.5",
+        "speculator_drift": "0.5",
         "rival_per_land": "1",
-        "rival_threshold": "100",
-        "rival_decay": "0.02",
-        "rival_land_price_mult": "3",
-        "disrupt_attention": "20"
+        "rival_decay": "0.0005",
+        "rival_first": "100",
+        "rival_step": "3",
+        "rival_arrive": "0.5",
+        "rival_drift": "0.5",
+        "rival_land_price_mult": "3"
       }
     },
     "programs": {

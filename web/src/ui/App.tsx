@@ -24,8 +24,8 @@ import { paragraphsOf, type StoryPage } from '../story';
 import { Chip } from './icons';
 import { Left } from './Left';
 import { Options } from './Options';
+import { Adversaries } from './adversaries';
 import {
-  Adversaries,
   Commands,
   Ideologies,
   LaunchPads,
@@ -160,7 +160,7 @@ function Panel({ id, s, program }: { id: string; s: Store; program: number }) {
     case 'ideologies':
       return <Ideologies s={s} />;
     case 'adversaries':
-      return <Adversaries s={s} />;
+      return <Adversaries v={s.view} />;
     case 'stats':
       return <Stats s={s} />;
     case 'story':

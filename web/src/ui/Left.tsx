@@ -1,5 +1,5 @@
-// Left column: title, nav grid, speed controls, Resources and Ideology, and at the foot
-// the active main quest's picture (the lunar-base horizon when it has none).
+// Left column: title, nav grid, speed controls, Resources, Ideology and the Adversaries
+// tracker (the scene picture sits at the right panel's foot: Right.tsx).
 
 import { Fragment, type ComponentChildren } from 'preact';
 import { speedsOffered } from '../clock';
@@ -7,8 +7,8 @@ import { capitalize, held, num, perDay, signed } from '../format';
 import { navHasNews, seen, setSpeed, type Store } from '../store';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Breakdown, RateCell, Section, isCapped, modText, navShown, risingIsBad } from './common';
-import { QuestPicture, questPicture } from './art';
-import { Chip, Horizon, NavIcon } from './icons';
+import { AdversaryTracker } from './adversaries';
+import { Chip, NavIcon } from './icons';
 import { navSlots } from './navSlots';
 import { padsShortOfFuel, shortOfFuelText } from './padState';
 import { FIRST_GROUP } from './resourceOrder';
@@ -214,14 +214,7 @@ export function Left({
           </table>
         </Section>
       )}
-      {/* The active main quest's picture; the lunar-base horizon when it has none. */}
-      {questPicture(v.quest?.picture) ? (
-        <div class="horizon quest-scene" data-quest={v.quest?.id} aria-hidden="true">
-          <QuestPicture stem={v.quest?.picture} at="left" />
-        </div>
-      ) : (
-        <Horizon v={v} />
-      )}
+      <AdversaryTracker v={v} open={open} />
     </aside>
   );
 }

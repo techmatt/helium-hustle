@@ -315,7 +315,8 @@ pub struct Activity {
     pub day: u64,
     /// `shipment` (id: the good, quantity: cargo, amount: credits),
     /// `speculator_burst` (id: the good, amount: speculators added),
-    /// `rival_dump` (id: the rival), `event` (a one-off event),
+    /// `rival_dump` (id: the rival), `adversary_arrived` / `adversary_left` /
+    /// `adversary_driven_out` (id: the adversary, quantity: its count after), `event` (a one-off event),
     /// `cargo_lost` (id: the good, quantity: lost, amount: the pad's 1-based
     /// number: cargo a switch returned past the stockpile's cap), and the
     /// career log's kinds but the retirements ([`LogEntry::kind`]; `unlock`: a
@@ -456,6 +457,15 @@ pub struct LogEntry {
     pub id: String,
 }
 
+/// One adversary's state (attention.md): its pressure (Attention) and how many of
+/// its entities (speculator funds, rival crews) are here.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Adversary {
+    pub pressure: Fx,
+    pub count: u32,
+}
+
 /// Everything that persists across retirements.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -495,9 +505,9 @@ pub struct Career {
     /// Saved programs (the loadout library), kept across retirements; at most
     /// `library_slots`. Loading one is how a program comes back in a new run.
     pub library: Vec<Loadout>,
-    /// Each adversary's Attention (attention.md, draft): kept across
-    /// retirements, decaying through the gap.
-    pub attention: BTreeMap<String, Fx>,
+    /// Each adversary's pressure and entity count (attention.md, draft): kept
+    /// across retirements, the pressure decaying through the gap.
+    pub adversaries: BTreeMap<String, Adversary>,
     /// Ideology scores carried into the next run: a retirement keeps them,
     /// decayed through the gap (career.md).
     pub ideology: BTreeMap<String, Fx>,

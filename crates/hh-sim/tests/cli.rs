@@ -120,16 +120,16 @@ fn grid(cmd: &str, agents: &str, extra: &[&str]) -> Vec<String> {
 /// all. Copy them from the failing assertion (or the test's `games.jsonl`).
 /// (The handsoff rows play only the author's runs: [`HANDSOFF_PIN`] pins its loadout.)
 const PINNED: &[(&str, u64, &str)] = &[
-    ("random", 1, "11ab9e65d9334986"),
-    ("random", 2, "e65646df1cb57e14"),
-    ("greedy", 1, "162a54186f81e8b9"),
-    ("greedy", 2, "4dad9cab57b257ee"),
-    ("author", 1, "ba730397def26e76"),
-    ("author", 2, "ba008770d1793d95"),
-    ("casual", 1, "c101fa4f5a93503f"),
-    ("casual", 2, "a82276d93c8e610e"),
-    ("handsoff", 1, "ba730397def26e76"),
-    ("handsoff", 2, "ba008770d1793d95"),
+    ("random", 1, "9a3ceb7fedb1f988"),
+    ("random", 2, "f92c88d9775cacc1"),
+    ("greedy", 1, "e476c5be201f1e57"),
+    ("greedy", 2, "12872609c856063b"),
+    ("author", 1, "5d217a511d12d06b"),
+    ("author", 2, "e9f104ec6f18329c"),
+    ("casual", 1, "5c0d6a705e6ca897"),
+    ("casual", 2, "c81c4e626bbf81dc"),
+    ("handsoff", 1, "5d217a511d12d06b"),
+    ("handsoff", 2, "e9f104ec6f18329c"),
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run
@@ -245,7 +245,7 @@ fn the_ladder_prints_its_tables_and_writes_results() {
 /// seed 1 and checks the run after Conditional Logic's, where the loadout
 /// file plays, ships and buys. A new loadout file moves the pin: copy it from
 /// the failing assertion.
-const HANDSOFF_PIN: &str = "0a5616f7c1fe34f8";
+const HANDSOFF_PIN: &str = "f5207407dddaafe1";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~7 s)"]
@@ -414,7 +414,7 @@ fn the_oracle_plays_on_copies_and_its_game_replays() {
     let half = fingerprints.len() / 2;
     assert_eq!(fingerprints[..half], fingerprints[half..]);
     // Seeds 1 and 2 of the oracle, then of the pinned one.
-    assert_eq!(fingerprints[..half], ["02671e2a9e52ce8a", "fabe4ab6c4e70357", "71eb45c51df9bbcf", "5ebcc14521153a62"]);
+    assert_eq!(fingerprints[..half], ["a5099e62a65761f4", "4b8c347db7bd6552", "6ebb3fe24c04e26b", "35817559ff59bfd8"]);
 }
 
 /// `--agents` splits players, not knobs: a knob's value may hold a `:` (a

@@ -1,52 +1,71 @@
-# Attention (module `attention`, variant `minimal`): DRAFT
+# Attention (module `attention`, variant `entities`): DRAFT
 
-**Draft.** The minimal Attention model that brings the adversaries in: the
-speculators, Act 1's (who arrive on their own, no quest asks for them), and the rival AIs,
-Act 2's. Thresholds, drivers and decay are placeholders ([../arc.md](../arc.md)).
+**Draft.** Adversaries as counts of concrete entities: the speculators' funds, Act 1's (who
+arrive on their own, no quest asks for them), and the rival AIs' crews, Act 2's. Every number
+is a placeholder (Matt, 2026-11-28; open: arrival odds and drift as functions of pressure,
+per-entity effect sizes, count tiers; [../arc.md](../arc.md)).
 
 ## Rules
 
-**Attention.** Each adversary, `speculators` and `rivals` (fixed ids in code), has one
-Attention number, kept in the career: a retirement keeps it, and it decays through the
-retirement gap ([career.md](career.md)). A timeline's end clears it (draft,
-[timeline.md](timeline.md)). Attention never goes below 0.
+**State.** Each adversary, `speculators` and `rivals` (fixed ids in code), has a pressure (its
+Attention, never below 0) and a count of entities, both kept in the career: a retirement keeps
+them, the gap decays the pressure ([career.md](career.md)), and a timeline's end clears both
+(draft, [timeline.md](timeline.md)).
 
-| Adversary | Driver | Rises by |
-|---|---|---|
-| speculators | units sold | each launch's cargo × `speculator_per_unit` |
-| rivals | land claimed | each Buy Land's land (`land_per_purchase`) × `rival_per_land`, by hand or program, once the career flag `swarm_revealed` is set (Act 2, quest 1.6 done; `attention::RIVALS_FROM_FLAG`); none before |
+| Adversary | Entity | Driver | Pressure rises by |
+|---|---|---|---|
+| speculators | fund | cargo launched | each launch's cargo × `speculator_per_unit` |
+| rivals | crew | land claimed | each Buy Land's land (`land_per_purchase`) × `rival_per_land`, by hand or program, once the career flag `swarm_revealed` is set (Act 2, quest 1.6 done; `attention::RIVALS_FROM_FLAG`); none before |
 
-**Decay.** Each day, before demand is set ([the day](README.md#the-day), step 4, inside
-demand's update), each adversary loses its `*_decay` (linear), floored at 0. Each day of the
-retirement gap does the same.
+**Marks.** The `n`-th entity's mark is `*_first × *_step^(n−1)`: the pressure at which it
+can arrive.
 
-**Present (one tier).** An adversary is present while its Attention is at or above its
-`*_threshold`, and gone once it falls below. While present:
+**The day.** Each day, before demand is set ([the day](README.md#the-day), step 4, inside
+demand's update), each pressure loses its `*_decay` fraction (`p −= p × decay`). Then for
+each adversary, in that order, one draw `u` uniform in 0..1 (stream `adversaries`, drawn
+every day):
 
-- *speculators*: speculator bursts land ([demand.md](demand.md)); while absent a burst that
-  comes due lands nothing (the next is still scheduled).
-- *rivals*: each rival dumps on its good when its day comes ([demand.md](demand.md)), and
-  the land price is multiplied by `rival_land_price_mult` ([economy.md](economy.md)).
+- *arrival odds* `min(1, *_arrive × (p − m₊)/m₊)` while the pressure `p` is past `m₊`, the
+  next entity's mark (else 0): if `u` is below them, one entity arrives;
+- otherwise *drift odds* `min(1, *_drift × (m − p)/m)` while the count is above 0 and `p` is
+  below `m`, the last entity's mark (else 0): if `u` is below them, one drifts away.
 
-**Techniques.** The *neutralize* stub sets an adversary's Attention to 0: the Contest Claims
-command (effect `neutralize`, adversary `rivals`; open once the silent `rivals_arrive` sets
-the career flag `contest_claims`) runs it. Disrupt Speculators (open while research
-Speculator Analysis is bought) also takes `disrupt_attention` off the speculators' Attention
-per execution ([demand.md](demand.md)).
+So the count settles between the marks the pressure sits between, at most one change a day.
 
-**Events.** The `adversary_present` condition holds while the adversary is present
-([events.md](events.md)). Two silent one-offs read it: `rivals_arrive`, the first time rivals
-are present, sets `contest_claims`; `speculators_arrive`, the first time speculators are
-present, sets the career flag `speculators_seen` (side quest 1.a's trigger) and opens the
+**Gap.** Each day of the retirement gap the pressure decays as above (no draws); then the
+count drops to the entities whose marks the pressure still reaches.
+
+**Present.** An adversary is present while its count is above 0. Entities act and stack:
+
+- *speculators*: a speculator burst that comes due lands its size × the fund count
+  ([demand.md](demand.md)); with no fund it lands nothing (the next is still scheduled).
+- *rivals*: while any crew is here each rival dumps on its good when its day comes
+  ([demand.md](demand.md)), and the land price is multiplied by `rival_land_price_mult`
+  ([economy.md](economy.md)). One tier: the count changes nothing more yet.
+
+**Counters.** Disrupt Speculators (open while research Speculator Analysis is bought) drives
+out one fund per execution, if any is here ([demand.md](demand.md)). The *neutralize* stub
+clears an adversary's pressure and count: the Contest Claims command (effect `neutralize`,
+adversary `rivals`; open once `rivals_arrive` sets the career flag
+`contest_claims`) runs it.
+
+**Activity.** An arrival, a drift and a Disrupt each add a Recent Activity line (kinds
+`adversary_arrived`, `adversary_left`, `adversary_driven_out`, with the count after).
+
+**Events.** The `adversary_present` condition holds while the count is above 0
+([events.md](events.md)). Two one-off popups read it: `rivals_arrive`, the first time rivals
+are present, sets `contest_claims`; `speculators_arrive`, the first fund's arrival,
+sets the career flag `speculators_seen` (side quest 1.a's trigger) and opens the
 `adversaries` panel; its firing this run reveals the Market Analysis research
 ([research.md](research.md)).
 
-**Display.** The view's `adversaries` gives each adversary's Attention, threshold,
-presence and `seen` (present now, or an event waiting on its presence seen in the career).
-Nothing upcoming is telegraphed (UI only): the Speculators column of Launch Pads' Markets
-table and the Adversaries panel's Speculators section stay hidden until some market has had
-speculators this run; the panel's Attention row for an adversary and its Rival AIs section
-until it is `seen`.
+**Display.** The view's `adversaries` gives each adversary's count, pressure, next mark,
+arrival and drift odds, presence, `building` (count above 0 or arrival odds above 0) and
+`seen` (present now, or an event waiting on its presence seen in the career). UI only, nothing
+upcoming telegraphed: the Adversaries view has one card per seen adversary (kept at 0); the
+left column's Adversaries block lists a seen adversary while `building`; the Speculators
+column of Launch Pads' Markets and the card's market table wait until some market has had
+speculators this run.
 
 ## Actions
 
@@ -57,14 +76,19 @@ None of its own: Contest Claims and Disrupt Speculators are commands run by prog
 <!-- params:attention -->
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
-| `speculator_per_unit` | 1 | 0 to 1000 | Speculator Attention per unit of cargo launched. |
-| `speculator_threshold` | 500 | 0 to 100000000 | Speculator Attention at which speculators are present. |
-| `speculator_decay` | 0.5 | 0 to 1000000 | Speculator Attention lost per day (linear). |
-| `rival_per_land` | 1 | 0 to 1000 | Rival Attention per unit of land claimed. |
-| `rival_threshold` | 100 | 0 to 100000000 | Rival Attention at which the rival AIs are present. |
-| `rival_decay` | 0.02 | 0 to 1000000 | Rival Attention lost per day (linear). |
-| `rival_land_price_mult` | 3 | 1 to 1000 | Land price multiplier while the rivals are present. |
-| `disrupt_attention` | 20 | 0 to 1000000 | Speculator Attention one Disrupt Speculators takes off. |
+| `speculator_per_unit` | 1 | 0 to 1000 | Draft: speculator pressure per unit of cargo launched. |
+| `speculator_decay` | 0.002 | 0 to 1 | Draft: fraction of the speculator pressure gone per day. |
+| `speculator_first` | 500 | 1 to 100000000 | Draft: speculator pressure the first fund needs (its mark). |
+| `speculator_step` | 3 | 1 to 100 | Draft: each next fund's mark is the last one's times this. |
+| `speculator_arrive` | 0.5 | 0 to 1000 | Draft: daily odds of a new fund per unit of pressure past its mark, as a fraction of the mark. |
+| `speculator_drift` | 0.5 | 0 to 1000 | Draft: daily odds a fund drifts away per unit of pressure below the last fund's mark, as a fraction of the mark. |
+| `rival_per_land` | 1 | 0 to 1000 | Draft: rival pressure per unit of land claimed. |
+| `rival_decay` | 0.0005 | 0 to 1 | Draft: fraction of the rival pressure gone per day. |
+| `rival_first` | 100 | 1 to 100000000 | Draft: rival pressure the first crew needs (its mark). |
+| `rival_step` | 3 | 1 to 100 | Draft: each next crew's mark is the last one's times this. |
+| `rival_arrive` | 0.5 | 0 to 1000 | Draft: daily odds of a new crew per unit of pressure past its mark, as a fraction of the mark. |
+| `rival_drift` | 0.5 | 0 to 1000 | Draft: daily odds a crew drifts away per unit of pressure below the last crew's mark, as a fraction of the mark. |
+| `rival_land_price_mult` | 3 | 1 to 1000 | Draft: land price multiplier while any rival crew is present. |
 <!-- /params -->
 
 ## Content

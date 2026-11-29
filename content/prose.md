@@ -824,9 +824,9 @@ Nudge propellant demand up.
 
 Disrupt Speculators
 
-### `commands:disrupt_speculators.description` 5fe0dc86
+### `commands:disrupt_speculators.description` 376415a3
 
-Drive speculators out of your markets.
+Drive one speculator fund out of your markets.
 
 ### `commands:fund_nationalist.name` cc3de9fa
 

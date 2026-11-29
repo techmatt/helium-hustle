@@ -5,7 +5,8 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
 [story-ui.md](story-ui.md).
 
 - **Art direction (2026-11-15): B "Earthrise".** Warm gray regolith surfaces, an amber accent,
-  a lunar horizon with the habitat at the foot of the left column. The layout is kept.
+  a lunar horizon with the habitat at the foot of the right panel (the left column's until
+  155). The layout is kept.
   Earth lives in the paintings, with no globe over the middle column. Resource colors are
   never hidden. A **light theme** for debugging stays, 1:1 with dark: same layout, markup and art, only color tokens swap. "Flash"/3D (a live
   view of the base growing) comes later; plan a home for it, build later.
@@ -39,14 +40,22 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   hover breaks it down too: base, × per copy bought, ÷ its axis. The engine's view computes
   it all (`BuildingView::lines`, `cost_math`).
 - **Nothing upcoming is telegraphed (2026-11-25).** UI for something not yet present stays
-  hidden until it appears. The speculator column (Launch Pads' Markets) and the Adversaries
-  panel's Speculators section wait for speculators' first arrival in the run (093 default:
+  hidden until it appears. The speculator column (Launch Pads' Markets) and the Speculators
+  card's market table wait for speculators' first burst in the run (093 default:
   per run), the Adversaries panel and Speculator Analysis for their first arrival in the
   career (the Arbitrage Engine waits for Market Awareness: Matt, 2026-11-26), and side quest 1.a, which names them, starts then too (once 1.4 is
-  reached). The Adversaries panel's Rival AIs section and Attention row wait for the rivals'
+  reached). The Rival AIs' card waits for the rivals'
   first arrival in the career (096 default: the view's `seen`, present now or their arrival
   event seen). Projects never shows a locked card. No player-facing text names timelines before
   the swarm's reveal (1.6): the global projects' section reads "Global" until then.
+- **Adversaries view and tracker (Matt, 2026-11-28; 155).** One card per adversary seen in the
+  career, kept (count 0) once seen: art, name, a one-line description in the story voice,
+  status and count, a pressure bar with arrival and drift odds, what draws them ("every unit
+  of cargo you launch"), what they do, and only the counters unlocked, never hints. The left
+  column has an Adversaries block under Ideology (icon, name, count) while a seen adversary's
+  count is above 0 or pressure is building (*default (155):* a new entity's odds above 0;
+  never for one unseen); a click opens the view. The speculators' portrait: picker
+  `adversary_art_r1` (until a pick, the Adversaries nav painting stands in).
 - **Hide completed (Matt, 2026-11-25).** Research and Projects each have a "Hide completed"
   checkbox at the top (bought research; finished one-off projects), remembered per browser
   (`localStorage`, like the Programs mode), not in the save. Something completed while the

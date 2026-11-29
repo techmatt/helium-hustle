@@ -203,10 +203,10 @@ fn burnout_fires_once_a_career_and_rivals_wait_for_act_2() {
     assert!(!g.run.events.contains_key("boredom_bites"), "once a career");
     assert!(g.run.events.contains_key("boredom_phase_2"), "a later run's phase-2 notice");
     crate::modules::attention::on_land(&r, &mut g, f("1000"));
-    assert_eq!(crate::modules::attention::attention(&g, "rivals"), Fx::ZERO);
+    assert_eq!(crate::modules::attention::pressure(&g, "rivals"), Fx::ZERO);
     g.career.flags.insert("swarm_revealed".into());
     crate::modules::attention::on_land(&r, &mut g, f("1000"));
-    assert!(crate::modules::attention::attention(&g, "rivals") > Fx::ZERO);
+    assert!(crate::modules::attention::pressure(&g, "rivals") > Fx::ZERO);
 }
 
 /// Boredom stays at 0 until Burnout fires, the day's growth and command boredom
@@ -586,7 +586,7 @@ fn narrative_carries_no_mechanics() {
 fn speculators_arrive_with_a_popup_and_the_engine_waits_for_market_awareness() {
     let r = rules();
     let mut g = r.new_game(1);
-    g.career.attention.insert("speculators".into(), f("600"));
+    g.career.adversaries.insert("speculators".into(), crate::state::Adversary { pressure: f("600"), count: 1 });
     r.advance(&mut g, 1);
     assert!(g.run.events.contains_key("speculators_arrive"));
     let arrival = r.view(&g).event_texts.into_iter().find(|e| e.id == "speculators_arrive").map(|e| e.title);

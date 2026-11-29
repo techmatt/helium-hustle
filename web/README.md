@@ -48,12 +48,10 @@ Three columns and a status bar:
   name, open tiles packed, utility tiles last; a dot inside a tile's right edge marks it new
   this run or its panel holding something new; on Launch Pads a green dot while a pad is
   ready, a red one while a pad has No cargo), the speed buttons, Resources (Energy, Credits,
-  Land, Boredom, Processors, then the rest; amount / cap and the engine's rate per day; at
-  its cap the surplus thrown away, muted (Energy's green): "+9 CAP"; short of demand, red:
-  "−7 SHORT"; a click on a row opens its breakdown in place: last day's sources and sinks,
-  who went short), each ideology axis's rank once Ideologies is unlocked (folded at first in
-  a window under 800 px), and at the foot the active main quest's picture, else the lunar
-  horizon.
+  Land, Boredom, Processors, then the rest; amount / cap and the rate per day; at
+  its cap muted: "+9 CAP"; short of demand, red: "−7 SHORT"; a click on a row opens its
+  breakdown: last day's sources and sinks), each ideology axis's rank once Ideologies is unlocked (folded at first in
+  a window under 800 px), then the Adversaries tracker (`adversaries.tsx`).
 - **Middle:** a starry sky, then the active panel. Buildings (`Buildings.tsx`): the Land bar
   (green, click-to-buy, when affordable), then the categories' sections packed into rows by
   fit (`sectionPack.ts`; columns read off a hidden empty cards grid), one fold per row. A
@@ -80,7 +78,8 @@ Three columns and a status bar:
   line shows its outcome over them (`advance_run`'s `lines`), no frame. Below the program:
   Events (each one-off and project completion this run, `store.ts` `eventLines`, a click
   reopening its popup), Side Quests and Recent Activity, each fold with an unread count or
-  progress (docs/rulings/story-ui.md, *Right panel*).
+  progress (docs/rulings/story-ui.md, *Right panel*); at the foot the quest picture (else
+  the horizon), Recent Activity filling the height above it (Show all).
 - **Bottom:** day and run, Boredom and Energy bars with their rates
   (capped as in Resources; "cap tomorrow" the day before a forced retirement).
 - **Takeover views** (`Takeover.tsx`, listed in `ui/App.tsx`): a large view over the middle

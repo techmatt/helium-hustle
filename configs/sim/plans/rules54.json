@@ -1,5 +1,5 @@
 {
-  "rules_revision": 53,
+  "rules_revision": 54,
   "note": "Each tier's plan (crates/hh-sim/src/agents/plan.rs), written by hh-sim search; seeds are its starting points.",
   "search": {
     "axis_humanist_medium": {
@@ -22,7 +22,7 @@
       "budget": 600,
       "evals": 600,
       "max_ticks": 8000,
-      "score": "ruling 8, rank5 4, days 9976, credits 0",
+      "score": "ruling 8, rank5 4, days 10204, credits 0",
       "seeds": [
         100,
         101,
@@ -36,7 +36,7 @@
     },
     "axis_nationalist_medium": {
       "budget": 500,
-      "evals": 326,
+      "evals": 235,
       "max_ticks": 4000,
       "score": "ruling 0, rank5 4, days 3796, credits 0",
       "seeds": [
@@ -54,7 +54,7 @@
       "budget": 600,
       "evals": 600,
       "max_ticks": 8000,
-      "score": "ruling 8, rank5 4, days 10372, credits 0",
+      "score": "ruling 8, rank5 4, days 10338, credits 0",
       "seeds": [
         100,
         101,
@@ -100,7 +100,7 @@
     },
     "casual": {
       "budget": 4000,
-      "evals": 478,
+      "evals": 483,
       "knobs": "min_gap=120",
       "max_ticks": 4000,
       "score": "ruling 0, rank5 0, days 18641, credits 30372",
@@ -139,7 +139,7 @@
       "budget": 3000,
       "evals": 3000,
       "max_ticks": 4000,
-      "score": "ruling 8, rank5 0, days 9532, credits 79306",
+      "score": "ruling 8, rank5 0, days 9532, credits 79602",
       "seeds": [
         100,
         101,
@@ -176,7 +176,7 @@
       ]
     },
     "axis_humanist_skilled": {
-      "note": "hh-sim search --tier axis_humanist_skilled: ruling 8, rank5 4, days 9976, credits 0",
+      "note": "hh-sim search --tier axis_humanist_skilled: ruling 8, rank5 4, days 10204, credits 0",
       "axis": "humanist",
       "phases": [
         {
@@ -199,11 +199,10 @@
             "basic_blueprints",
             "advanced_blueprints"
           ],
-          "science": true,
-          "pause": false
+          "science": true
         },
         {
-          "from": "building:research_lab:1",
+          "from": "research:advanced_blueprints",
           "labs": 1,
           "research": [
             "regolith_processing",
@@ -246,7 +245,6 @@
             "blueprint_archive",
             "lunar_cartography"
           ],
-          "reserve": 100,
           "hold": true
         }
       ]
@@ -282,7 +280,7 @@
       ]
     },
     "axis_nationalist_skilled": {
-      "note": "hh-sim search --tier axis_nationalist_skilled: ruling 8, rank5 4, days 10372, credits 0",
+      "note": "hh-sim search --tier axis_nationalist_skilled: ruling 8, rank5 4, days 10338, credits 0",
       "axis": "nationalist",
       "phases": [
         {
@@ -358,7 +356,6 @@
             "blueprint_archive",
             "lunar_cartography"
           ],
-          "reserve": 100,
           "hold": true
         }
       ]
@@ -484,7 +481,7 @@
       ]
     },
     "skilled": {
-      "note": "hh-sim search --tier skilled: ruling 8, rank5 0, days 9532, credits 79306",
+      "note": "hh-sim search --tier skilled: ruling 8, rank5 0, days 9532, credits 79602",
       "phases": [
         {
           "from": "start",
@@ -553,7 +550,6 @@
             "blueprint_archive",
             "lunar_cartography"
           ],
-          "reserve": 100,
           "hold": true
         },
         {

@@ -124,9 +124,19 @@ Programs have their own part ([programs.md](programs.md)); boredom and ideology 
   discarded, by *Saves* in [engine.md](engine.md)). Every sim player and script picks a cargo. *Defaults (069, 074):* quest 1.2
   teaches it; the sim players' pick is one fixed hand, the first good a pad may carry now
   (`agents::pick_cargo`: Titanium during 1.2, else the loading priority's first); the Launch Pads tile shows a red dot while a working pad has No cargo.
-- **Adversaries on minimal Attention (2026-11-21).** Speculators and rivals each have one
-  Attention, raised by a driver, present at a threshold (one tier), decaying linearly, with
-  a neutralize stub. All placeholders ([rules/attention.md](../rules/attention.md)).
+- **Adversaries are counts of entities (Matt, 2026-11-28; 155; candidate, design doc's
+  Adversaries tab, *Entities*).** An adversary is a count of concrete entities (speculator
+  funds, rival crews); zero is the goal. Attention is the pressure, hidden from the tracker:
+  success in its domain raises it, and it sets the odds of a new entity arriving (the formula
+  sets the odds, not the outcome). Entities act and stack (effects add; tiers are count
+  thresholds). Counters remove entities (Disrupt Speculators drives out one fund), and
+  entities drift away on their own as pressure falls, in place of a decay number. A named
+  rival is the character who talks to you; its count is its agents ("Halcyon · 2 crews").
+  Open: arrival odds and drift as functions of pressure, per-entity effect sizes, count tiers.
+  *Defaults (155):* pressure decays proportionally; the n-th entity's mark is first ×
+  step^(n−1); a burst scales linearly with the funds; the rival AIs share one count (crews)
+  and keep their one tier (dumps and the land price while any crew is here). All
+  placeholders ([rules/attention.md](../rules/attention.md)).
 - **The day's rate is production less demand (2026-11-20).** What buildings and programs
   wanted counts, met or not, so Energy reads negative all through a brownout; a capped
   resource's rate is its uncapped rate. It is the Resources panel's per-day number (for the

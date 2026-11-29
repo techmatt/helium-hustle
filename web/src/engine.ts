@@ -686,8 +686,20 @@ export interface View {
   project_done: ProjectDoneView[];
   achievement_list: AchievementView[];
   rivals: { id: string; name: string; good: string; dumps_seen: number }[];
-  /** Each adversary's Attention, threshold and presence (docs/rules/attention.md); `seen`: it has arrived at some point in the career. */
-  adversaries: { id: string; attention: Fx; threshold: Fx; present: boolean; seen: boolean }[];
+  /** Each adversary (docs/rules/attention.md): its count of entities (funds, crews), pressure, the mark the next
+   * entity needs, today's arrival and drift odds; `building`: the count is above 0 or one may arrive; `seen`: it has
+   * arrived at some point in the career. */
+  adversaries: {
+    id: string;
+    count: number;
+    pressure: Fx;
+    next_mark: Fx;
+    arrival_odds: Fx;
+    drift_odds: Fx;
+    present: boolean;
+    building: boolean;
+    seen: boolean;
+  }[];
   overclocks: { target: string; bonus: Fx; until_day: number }[];
   modifiers: Record<string, Fx>;
   /** Every live project reward, as `Project: what it gives`. */

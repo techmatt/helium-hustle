@@ -1,6 +1,6 @@
 // The Earthrise art: the starry sky over the center column (Earth lives in the paintings
 // now: the act bands and the quest pictures), the Story act bands and the quest pictures.
-// The lunar horizon at the foot of the left column is icons.tsx's.
+// The lunar horizon at the foot of the right panel is icons.tsx's.
 //
 // The sky is the home for a later live view of the base (Flash/3D): replace what <Sky>
 // draws and keep its box (style.css `.sky`), so nothing else on the page moves.
@@ -45,9 +45,9 @@ export function questPicture(stem: string | null | undefined): string | undefine
   return stem ? QUEST_PICTURES[stem] : undefined;
 }
 
-/** A quest's picture where it shows: the story modal (`modal`), the left column's foot
- * (`left`) or a finished beat's thumbnail (`thumb`); nothing when it has none. */
-export function QuestPicture({ stem, at }: { stem: string | null | undefined; at: 'modal' | 'left' | 'thumb' }) {
+/** A quest's picture where it shows: the story modal (`modal`), the right panel's foot
+ * (`scene`) or a finished beat's thumbnail (`thumb`); nothing when it has none. */
+export function QuestPicture({ stem, at }: { stem: string | null | undefined; at: 'modal' | 'scene' | 'thumb' }) {
   const src = questPicture(stem);
   if (!src) return null;
   return <img class={`quest-pic quest-pic-${at}`} data-testid={`quest-pic-${at}`} data-picture={stem} src={src} alt="" draggable={false} />;

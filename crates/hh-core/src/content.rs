@@ -329,7 +329,7 @@ pub enum Condition {
     CreditsEarned { amount: Fx },
     /// The career's retirements (forced or chosen) reach `count`.
     Retirements { count: u32 },
-    /// The adversary is present now (its Attention at its threshold, attention.md).
+    /// The adversary is present now (at least one of its entities here, attention.md).
     AdversaryPresent { adversary: String },
     /// Launches paid at least `amount` credits in all this run.
     TradeCredits { amount: Fx },

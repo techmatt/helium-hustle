@@ -1,154 +1,255 @@
-//! **attention**: the minimal Attention model that brings the adversaries in
-//! (docs/rules/attention.md, draft). Each adversary has one Attention number,
-//! kept in the career: its driver raises it (speculators: units sold; rivals:
-//! land claimed), it decays linearly each day (and through the retirement
-//! gap), and the adversary is present while it is at or above its threshold
-//! (one tier). Neutralizing sets it to zero.
+//! **attention**: adversaries as counts of concrete entities (docs/rules/attention.md,
+//! draft). Each adversary has a pressure (its Attention) and a count of entities
+//! (speculator funds, rival crews), both kept in the career. Its driver raises the
+//! pressure (speculators: cargo launched; rivals: land claimed), which falls by a
+//! fraction each day (and through the retirement gap). Each day one entity may
+//! arrive, with odds rising as the pressure passes the next entity's mark, or one
+//! may drift away, with odds rising as the pressure falls below the last one's. An
+//! adversary is present while its count is above zero. Counters remove entities.
 
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
 use crate::config::ModuleConfig;
 use crate::fx::Fx;
 use crate::rules::Rules;
-use crate::state::GameState;
+use crate::state::{Adversary, GameState};
 
 /// The adversaries, fixed ids (like the ideology axes).
 pub const SPECULATORS: &str = "speculators";
 pub const RIVALS: &str = "rivals";
 pub const ADVERSARIES: &[&str] = &[SPECULATORS, RIVALS];
 
+/// The random stream for arrivals and departures.
+const ARRIVALS: &str = "adversaries";
+
 pub static DEF: ModuleDef = ModuleDef {
     id: "attention",
     variants: &[VariantDef {
-        name: "minimal",
+        name: "entities",
         params: &[
-            param("speculator_per_unit", K::Fx, Some(("0", "1000")), "speculator Attention per unit of cargo launched"),
-            param("speculator_threshold", K::Fx, Some(("0", "100000000")), "speculator Attention at which speculators are present"),
-            param("speculator_decay", K::Fx, Some(("0", "1000000")), "speculator Attention lost per day (linear)"),
-            param("rival_per_land", K::Fx, Some(("0", "1000")), "rival Attention per unit of land claimed"),
-            param("rival_threshold", K::Fx, Some(("0", "100000000")), "rival Attention at which the rival AIs are present"),
-            param("rival_decay", K::Fx, Some(("0", "1000000")), "rival Attention lost per day (linear)"),
-            param("rival_land_price_mult", K::Fx, Some(("1", "1000")), "land price multiplier while the rivals are present"),
-            param("disrupt_attention", K::Fx, Some(("0", "1000000")), "speculator Attention one Disrupt Speculators takes off"),
+            param("speculator_per_unit", K::Fx, Some(("0", "1000")), "draft: speculator pressure per unit of cargo launched"),
+            param("speculator_decay", K::Fx, Some(("0", "1")), "draft: fraction of the speculator pressure gone per day"),
+            param("speculator_first", K::Fx, Some(("1", "100000000")), "draft: speculator pressure the first fund needs (its mark)"),
+            param("speculator_step", K::Fx, Some(("1", "100")), "draft: each next fund's mark is the last one's times this"),
+            param("speculator_arrive", K::Fx, Some(("0", "1000")), "draft: daily odds of a new fund per unit of pressure past its mark, as a fraction of the mark"),
+            param("speculator_drift", K::Fx, Some(("0", "1000")), "draft: daily odds a fund drifts away per unit of pressure below the last fund's mark, as a fraction of the mark"),
+            param("rival_per_land", K::Fx, Some(("0", "1000")), "draft: rival pressure per unit of land claimed"),
+            param("rival_decay", K::Fx, Some(("0", "1")), "draft: fraction of the rival pressure gone per day"),
+            param("rival_first", K::Fx, Some(("1", "100000000")), "draft: rival pressure the first crew needs (its mark)"),
+            param("rival_step", K::Fx, Some(("1", "100")), "draft: each next crew's mark is the last one's times this"),
+            param("rival_arrive", K::Fx, Some(("0", "1000")), "draft: daily odds of a new crew per unit of pressure past its mark, as a fraction of the mark"),
+            param("rival_drift", K::Fx, Some(("0", "1000")), "draft: daily odds a crew drifts away per unit of pressure below the last crew's mark, as a fraction of the mark"),
+            param("rival_land_price_mult", K::Fx, Some(("1", "1000")), "draft: land price multiplier while any rival crew is present"),
         ],
-        rng: &[],
+        rng: &[ARRIVALS],
     }],
 };
 
+/// One adversary's numbers.
+#[derive(Clone)]
+pub struct Kind {
+    pub per_unit: Fx,
+    pub decay: Fx,
+    pub first: Fx,
+    pub step: Fx,
+    pub arrive: Fx,
+    pub drift: Fx,
+}
+
+impl Kind {
+    fn new(mc: &ModuleConfig, prefix: &str, unit: &str) -> Kind {
+        let k = |s: &str| mc.fx(&format!("{prefix}_{s}"));
+        Kind {
+            per_unit: k(unit),
+            decay: k("decay"),
+            first: k("first"),
+            step: k("step"),
+            arrive: k("arrive"),
+            drift: k("drift"),
+        }
+    }
+}
+
 #[derive(Clone)]
 pub struct Params {
-    pub speculator_per_unit: Fx,
-    pub speculator_threshold: Fx,
-    pub speculator_decay: Fx,
-    pub rival_per_land: Fx,
-    pub rival_threshold: Fx,
-    pub rival_decay: Fx,
+    pub speculators: Kind,
+    pub rivals: Kind,
     pub rival_land_price_mult: Fx,
-    pub disrupt_attention: Fx,
 }
 
 impl Params {
     pub fn new(mc: &ModuleConfig) -> Result<Params, String> {
         Ok(Params {
-            speculator_per_unit: mc.fx("speculator_per_unit"),
-            speculator_threshold: mc.fx("speculator_threshold"),
-            speculator_decay: mc.fx("speculator_decay"),
-            rival_per_land: mc.fx("rival_per_land"),
-            rival_threshold: mc.fx("rival_threshold"),
-            rival_decay: mc.fx("rival_decay"),
+            speculators: Kind::new(mc, "speculator", "per_unit"),
+            rivals: Kind::new(mc, "rival", "per_land"),
             rival_land_price_mult: mc.fx("rival_land_price_mult"),
-            disrupt_attention: mc.fx("disrupt_attention"),
         })
     }
 }
 
-fn threshold(r: &Rules, who: &str) -> Fx {
+fn kind<'a>(r: &'a Rules, who: &str) -> &'a Kind {
     if who == SPECULATORS {
-        r.p.attention.speculator_threshold
+        &r.p.attention.speculators
     } else {
-        r.p.attention.rival_threshold
+        &r.p.attention.rivals
     }
 }
 
-fn decay(r: &Rules, who: &str) -> Fx {
-    if who == SPECULATORS {
-        r.p.attention.speculator_decay
-    } else {
-        r.p.attention.rival_decay
+fn get(g: &GameState, who: &str) -> Adversary {
+    g.career.adversaries.get(who).cloned().unwrap_or_default()
+}
+
+fn entry<'a>(g: &'a mut GameState, who: &str) -> &'a mut Adversary {
+    g.career.adversaries.entry(who.to_string()).or_default()
+}
+
+/// The adversary's pressure (its Attention) now.
+pub fn pressure(g: &GameState, who: &str) -> Fx {
+    get(g, who).pressure
+}
+
+/// How many of the adversary's entities are here now.
+pub fn count(g: &GameState, who: &str) -> u32 {
+    get(g, who).count
+}
+
+/// The pressure the `n`-th entity needs (`n >= 1`): `first × step^(n−1)`.
+pub fn mark(r: &Rules, who: &str, n: u32) -> Fx {
+    let k = kind(r, who);
+    let up = k.step.pow_int(i64::from(n.saturating_sub(1))).unwrap_or(Fx::MAX);
+    k.first.checked_mul(up).unwrap_or(Fx::MAX)
+}
+
+/// The adversary is present: at least one of its entities is here.
+pub fn present(_r: &Rules, g: &GameState, who: &str) -> bool {
+    count(g, who) > 0
+}
+
+/// `rate × gap / mark`, capped at 1: a day's odds (0 when the gap is not positive).
+fn odds(rate: Fx, gap: Fx, mark: Fx) -> Fx {
+    if gap <= Fx::ZERO || mark <= Fx::ZERO {
+        return Fx::ZERO;
     }
+    // A mark is at least 1 (its range), so the quotient fits.
+    let share = gap / mark;
+    share.checked_mul(rate).unwrap_or(Fx::MAX).min(Fx::ONE)
 }
 
-/// The adversary's Attention now.
-pub fn attention(g: &GameState, who: &str) -> Fx {
-    g.career.attention.get(who).copied().unwrap_or(Fx::ZERO)
+/// Today's odds that one more entity arrives: rising as the pressure passes the
+/// next entity's mark.
+pub fn arrival_odds(r: &Rules, g: &GameState, who: &str) -> Fx {
+    let a = get(g, who);
+    let m = mark(r, who, a.count.saturating_add(1));
+    odds(kind(r, who).arrive, a.pressure - m, m)
 }
 
-/// The Attention at which the adversary is present.
-pub fn threshold_of(r: &Rules, who: &str) -> Fx {
-    threshold(r, who)
-}
-
-/// The adversary is present: its Attention is at or above its threshold.
-pub fn present(r: &Rules, g: &GameState, who: &str) -> bool {
-    attention(g, who) >= threshold(r, who)
+/// Today's odds that one entity drifts away: rising as the pressure falls below
+/// the last entity's mark (0 with none here).
+pub fn drift_odds(r: &Rules, g: &GameState, who: &str) -> Fx {
+    let a = get(g, who);
+    if a.count == 0 {
+        return Fx::ZERO;
+    }
+    let m = mark(r, who, a.count);
+    odds(kind(r, who).drift, m - a.pressure, m)
 }
 
 fn add(g: &mut GameState, who: &str, v: Fx) {
-    let a = g.career.attention.entry(who.to_string()).or_insert(Fx::ZERO);
-    *a = a.saturating_add(v).max(Fx::ZERO);
+    let a = entry(g, who);
+    a.pressure = a.pressure.saturating_add(v).max(Fx::ZERO);
 }
 
 /// A launch sold `units` of cargo.
 pub fn on_sale(r: &Rules, g: &mut GameState, units: Fx) {
-    add(g, SPECULATORS, units * r.p.attention.speculator_per_unit);
+    add(g, SPECULATORS, units * r.p.attention.speculators.per_unit);
 }
 
 /// The career flag that opens Act 2, where the rivals come in: before it,
-/// land claimed draws no rival Attention (attention.md).
+/// land claimed draws no rival pressure (attention.md).
 pub const RIVALS_FROM_FLAG: &str = "swarm_revealed";
 
 /// `land` units of land were claimed.
 pub fn on_land(r: &Rules, g: &mut GameState, land: Fx) {
     if g.career.flags.contains(RIVALS_FROM_FLAG) {
-        add(g, RIVALS, land * r.p.attention.rival_per_land);
+        add(g, RIVALS, land * r.p.attention.rivals.per_unit);
     }
 }
 
-/// Disrupt Speculators ran once.
-pub fn on_disrupt(r: &Rules, g: &mut GameState) {
-    add(g, SPECULATORS, Fx::ZERO - r.p.attention.disrupt_attention);
+/// One entity leaves (if any is here), with its activity line.
+fn leave(g: &mut GameState, who: &str, kind: &str) {
+    let a = entry(g, who);
+    if a.count > 0 {
+        a.count -= 1;
+        let n = a.count;
+        g.activity(kind, who, None, Some(Fx::from_int(i64::from(n))));
+    }
 }
 
-/// One day's linear decay for every adversary (each day, and each day of
-/// the retirement gap).
-pub fn decay_day(r: &Rules, g: &mut GameState) {
+/// Disrupt Speculators ran once: one fund is driven out.
+pub fn on_disrupt(g: &mut GameState) {
+    leave(g, SPECULATORS, "adversary_driven_out");
+}
+
+/// One day's pressure decay for every adversary (each day, and each day of the
+/// retirement gap): the pressure loses its `*_decay` fraction.
+pub(crate) fn decay_day(r: &Rules, g: &mut GameState) {
     for &who in ADVERSARIES {
-        add(g, who, Fx::ZERO - decay(r, who));
+        let d = kind(r, who).decay;
+        let a = entry(g, who);
+        a.pressure = (a.pressure - a.pressure * d).max(Fx::ZERO);
     }
 }
 
-/// `days` of [`decay_day`] at once (the retirement gap): the decay is linear and
-/// floored at zero, so `days` of it are `max(0, a − days × decay)`, exact. The view
-/// previews a retirement on every look, and the gap's 1,825 days one by one were
-/// most of a late view's cost (094).
-pub fn decay_days(r: &Rules, g: &mut GameState, days: u64) {
-    if days == 0 {
-        return;
-    }
-    // In range: gap_days ≤ 100,000 and a decay ≤ 1,000,000 a day.
-    let n = i64::try_from(days).expect("a gap's days fit an i64");
+/// The day's adversary update (before demand is set): every pressure decays, then
+/// each adversary, in `ADVERSARIES` order, may gain one entity or lose one. One
+/// draw each a day whether or not anything can happen, so the stream's place never
+/// hangs on the state.
+pub fn day(r: &Rules, g: &mut GameState) {
+    decay_day(r, g);
+    let one = u32::try_from(Fx::ONE.steps()).expect("scale fits u32");
     for &who in ADVERSARIES {
-        let lost = decay(r, who).mul_int(n);
-        let a = g.career.attention.entry(who.to_string()).or_insert(Fx::ZERO);
-        *a = if lost >= *a { Fx::ZERO } else { *a - lost };
+        let k = g.stream(ARRIVALS).below(one);
+        let roll = Fx::ZERO.plus_steps(i64::from(k));
+        let (arrive, drift) = (arrival_odds(r, g, who), drift_odds(r, g, who));
+        if roll < arrive {
+            let a = entry(g, who);
+            a.count += 1;
+            let n = a.count;
+            g.activity("adversary_arrived", who, None, Some(Fx::from_int(i64::from(n))));
+        } else if roll < drift {
+            leave(g, who, "adversary_left");
+        }
     }
 }
 
-/// The neutralize stub: the adversary's Attention goes to zero.
+/// `days` of the retirement gap: each pressure decays day by day (stopping once a
+/// day leaves it as it was), then each count drops to the entities its pressure
+/// still reaches the marks of (no draws in the gap).
+pub fn gap_days(r: &Rules, g: &mut GameState, days: u64) {
+    for &who in ADVERSARIES {
+        let d = kind(r, who).decay;
+        let a = entry(g, who);
+        for _ in 0..days {
+            let next = (a.pressure - a.pressure * d).max(Fx::ZERO);
+            if next == a.pressure {
+                break;
+            }
+            a.pressure = next;
+        }
+        let p = a.pressure;
+        let mut n = get(g, who).count;
+        while n > 0 && p < mark(r, who, n) {
+            n -= 1;
+        }
+        entry(g, who).count = n;
+    }
+}
+
+/// The neutralize stub: the adversary's pressure and count go to zero.
 pub fn neutralize(g: &mut GameState, who: &str) {
-    g.career.attention.insert(who.to_string(), Fx::ZERO);
+    g.career.adversaries.insert(who.to_string(), Adversary::default());
 }
 
-/// The land price factor from the adversaries (the rivals' while present).
+/// The land price factor from the adversaries (the rivals' while any crew is here).
 pub fn land_price_mult(r: &Rules, g: &GameState) -> Fx {
     if present(r, g, RIVALS) {
         r.p.attention.rival_land_price_mult

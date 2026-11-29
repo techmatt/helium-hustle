@@ -32,8 +32,8 @@ The module's params, `overclock_base_cap` among them, are in [programs.md](progr
    0 (boredom.md, *Burnout starts it*).
 7. The command is marked used in the career (it stays visible in later runs), and its effect
    applies: Load (shipments.md), Launch full pads (shipments.md), Dream (dream.md), Promote and
-   Disrupt (demand.md), Fund (ideology.md), Neutralize (Contest Claims: the named
-   adversary's Attention to 0, [attention.md](attention.md)), Overclock (below).
+   Disrupt (demand.md), Fund (ideology.md), Neutralize (Contest Claims: clears the named
+   adversary's pressure and count, [attention.md](attention.md)), Overclock (below).
 8. A command with both `ideology` and `nudge` adds `nudge` to that axis (Dream, Theorize:
    0.5; ideology.md, *Nudges*): after its effect, so every tool's relief reads the rank
    from before the run.

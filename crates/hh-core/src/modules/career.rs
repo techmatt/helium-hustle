@@ -172,12 +172,12 @@ fn close_run(r: &Rules, g: &mut GameState, forced: bool) {
 /// one, taken faster: below), in which
 /// only the slow systems run: every carried ideology score decays
 /// proportionally toward zero (one half-life for all three axes), and every
-/// adversary's Attention decays linearly. Unseen in Act 1 (no calendar).
+/// adversary's pressure decays and its count drops to what the pressure still
+/// holds (`attention::gap_days`). Unseen in Act 1 (no calendar).
 ///
-/// The scores and the Attention decay apart (neither reads the other), so each runs
-/// its own days; and a score's day is a function of its value alone, so once one
-/// leaves it as it was, so would every later one: the loop stops there. The Attention's
-/// linear decay takes its days at once (`attention::decay_days`). The same numbers as
+/// The scores and the pressures decay apart (neither reads the other), so each runs
+/// its own days; and a day is a function of the value alone, so once one leaves it
+/// as it was, so would every later one: the loop stops there. The same numbers as
 /// day by day, much faster: the view previews a retirement on every look.
 fn gap(r: &Rules, g: &mut GameState) {
     let (f, days) = (super::ideology::gap_decay_factor(r, g), r.p.career.gap_days);
@@ -190,7 +190,7 @@ fn gap(r: &Rules, g: &mut GameState) {
             *v = next;
         }
     }
-    super::attention::decay_days(r, g, days);
+    super::attention::gap_days(r, g, days);
     g.career.gap_days += days;
 }
 

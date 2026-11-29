@@ -1,4 +1,4 @@
-//! The rivals and the adversaries (speculators, rivals): who is around and how close each is.
+//! The rivals and the adversaries (speculators, rivals): who is around, how many, and how close the next is.
 
 use super::{AdversaryView, RivalView};
 use crate::content::{content, Condition};
@@ -24,12 +24,20 @@ pub(super) fn rivals(g: &GameState) -> Vec<RivalView> {
 pub(super) fn adversaries(r: &Rules, g: &GameState) -> Vec<AdversaryView> {
     attention::ADVERSARIES
         .iter()
-        .map(|&id| AdversaryView {
-            id,
-            attention: attention::attention(g, id),
-            threshold: attention::threshold_of(r, id),
-            present: attention::present(r, g, id),
-            seen: adversary_seen(r, g, id),
+        .map(|&id| {
+            let count = attention::count(g, id);
+            let arrival_odds = attention::arrival_odds(r, g, id);
+            AdversaryView {
+                id,
+                count,
+                pressure: attention::pressure(g, id),
+                next_mark: attention::mark(r, id, count.saturating_add(1)),
+                arrival_odds,
+                drift_odds: attention::drift_odds(r, g, id),
+                present: count > 0,
+                building: count > 0 || arrival_odds > crate::fx::Fx::ZERO,
+                seen: adversary_seen(r, g, id),
+            }
         })
         .collect()
 }

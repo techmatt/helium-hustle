@@ -42,7 +42,7 @@ of every run.
 | `days_survived` | the run's days, today included, reach `days` (unused) |
 | `credits_earned` | credits produced this run reach `amount` (unused) |
 | `retirements` | the career's retirements, forced or chosen, reach `count` |
-| `adversary_present` | the adversary is present now ([attention.md](attention.md)) |
+| `adversary_present` | the adversary is present now: its count above 0 ([attention.md](attention.md)) |
 | `trade_credits` | this run's launches paid at least `amount` credits in all (`stats.trade_credits`, [shipments.md](shipments.md)), from before the quest's start too |
 | `launch_credits` | one launch this run paid at least `amount` credits ([shipments.md](shipments.md)) |
 | `launch_cargo` | one launch this run carried at least `amount` of `resource` |
@@ -151,10 +151,11 @@ active one and a "???" from these (cards: rulings/story-ui.md, *Story cards*).
 **Activity feed** (display: no rule reads it). The run keeps a feed of what happened, by
 day: each completed quest, earned achievement, completed project and bought research (the
 career log's lines), each fired non-silent one-off event, each shipment (good, cargo,
-credits), speculator burst (good, speculators added) and rival dump. At the end of each day
+credits), speculator burst (good, speculators added), rival dump, and adversary arrival,
+drift and drive-out ([attention.md](attention.md)). At the end of each day
 and after each action the oldest lines beyond `activity_kept` are dropped; a new run starts
 it empty. The view also gives each quest's countable progress (owned, produced, shipments,
-days, credits, best rank, retirements, Attention against its threshold, best launch) beside
+days, credits, best rank, retirements, an adversary's count against 1, best launch) beside
 its condition.
 
 ## Actions

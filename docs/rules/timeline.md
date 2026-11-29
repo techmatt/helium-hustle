@@ -53,7 +53,7 @@ Spendable Earth science becomes `science_made × science_carry`. The career hard
 1: the mind keeps flags, researched/owned/used ids, seen events, quests and sub-objectives,
 achievements, the log, the program library and `forever` projects (progress and
 completions); everything else resets (retirements, lifetime totals, bests, ideology bests and
-carried scores, Attention, gap days, peak power, `timeline` projects, and with them every reward and building they give, `if` and the Archive's Blueprints included; a super timeline
+carried scores, adversaries (pressure and count), gap days, peak power, `timeline` projects, and with them every reward and building they give, `if` and the Archive's Blueprints included; a super timeline
 keeps `timeline` projects). The next timeline starts and a new run begins.
 
 **Earth techs** (`content/earth_tech.json`) are bought with Earth science

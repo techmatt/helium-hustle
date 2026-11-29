@@ -51,7 +51,9 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
   first, a click reopening its popup; **Side Quests** (Matt,
   2026-11-26), a fold like Events, "Side Quests (done/started)", folded showing the
   closest-to-done one's progress, the open ones only (title and progress bar; a click opens its
-  intro popup: story, goal), hidden when none is open; Recent Activity. Burnout and the boredom phases supersede each other
+  intro popup: story, goal), hidden when none is open; Recent Activity, open, filling only the
+  height left above the scene art at the panel's foot (newest first, cut off, a "Show all" that
+  expands it; long programs shrink it: Matt, 2026-11-28; 155). Burnout and the boredom phases supersede each other
   in Events: only the latest fired this run shows (the engine view's `superseded`); Recent
   Activity still logs each. In the run Burnout fires in, Boredom Rising is skipped (no popup,
   no Events line; Matt, 2026-11-26, 113): it is the phase-2 notice from later runs. No
@@ -89,8 +91,8 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
   HUSTLE in glowing amber, a glowing rule), CSS on the theme tokens. Later acts' art shows
   only once the act is reached.
 - **Quest pictures (2026-11-23).** Every quest may carry a picture (content, display only):
-  medium above its story modal's paragraph, at the left column's foot while it is the active
-  main quest (replacing the lunar-base scene, which stays the fallback for a quest without
+  medium above its story modal's paragraph, at the right panel's foot (Matt, 2026-11-28;
+  155: it was the left column's) while it is the active main quest (replacing the lunar-base scene, which stays the fallback for a quest without
   one), and as a thumbnail beside a beat's title in Story. Layouts must look right without
   one. Act 1's are Matt's picks from `quest_pictures_act1_r1` (080), 1.1's `earthrise`; a
   picture's stem is a word, never a quest number (099). A

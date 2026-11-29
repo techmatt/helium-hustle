@@ -1012,7 +1012,7 @@ async function storyView() {
       bands: [...p.querySelectorAll('[data-testid="act-band"]')].map((b) => b.textContent),
       bandArt: [...p.querySelectorAll('[data-testid="act-band"]')].map((b) => /url\\(/.test(getComputedStyle(b).backgroundImage)),
       thumbs: [...p.querySelectorAll('[data-testid="story-beat-done"]')].map((b) => b.querySelector('[data-testid="quest-pic-thumb"]')?.dataset.picture ?? ''),
-      leftPic: document.querySelector('.col-left > .quest-scene [data-testid="quest-pic-left"]')?.dataset.picture ?? null,
+      leftPic: document.querySelector('.col-right > .quest-scene [data-testid="quest-pic-scene"]')?.dataset.picture ?? null,
       activeThumb: a?.querySelector('[data-testid="quest-pic-thumb"]')?.dataset.picture ?? null,
       thumbsLoaded: [...p.querySelectorAll('[data-testid="quest-pic-thumb"]')].every((i) => i.complete && i.naturalWidth > 0),
       done: ids('[data-testid="story-beat-done"]'),
@@ -1037,11 +1037,11 @@ async function storyView() {
   check(st.bandArt.every(Boolean), `the act band is painted: ${JSON.stringify(st.bandArt)}`);
   const chain = content('events.json').filter((e) => e.category === 'story').map((e) => e.id);
   // Every Act 1 quest has its picture: each finished beat's thumbnail, the active beat's,
-  // and the active quest's at the left column's foot (the horizon only for one without).
+  // and the active quest's at the right panel's foot (the horizon only for one without).
   const pictureOf = Object.fromEntries(content('events.json').map((e) => [e.id, e.picture ?? '']));
   const want = chain.slice(0, at - 1).map((id) => pictureOf[id]);
   check(want.every(Boolean) && st.thumbs.join() === want.join() && st.thumbsLoaded, `each finished beat shows its picture's thumbnail (loaded ${st.thumbsLoaded}): ${JSON.stringify(st.thumbs)}`);
-  check(!!pictureOf[chain[at - 1]] && st.activeThumb === pictureOf[chain[at - 1]] && st.leftPic === st.activeThumb, `the active beat's thumbnail and the left column's foot show 1.${at}'s picture: ${st.activeThumb} / ${st.leftPic}`);
+  check(!!pictureOf[chain[at - 1]] && st.activeThumb === pictureOf[chain[at - 1]] && st.leftPic === st.activeThumb, `the active beat's thumbnail and the right panel's foot show 1.${at}'s picture: ${st.activeThumb} / ${st.leftPic}`);
   check(st.done.join() === chain.slice(0, at - 1).join(), `the ${at - 1} finished beats lit, in order: ${st.done.join(', ')}`);
   check(st.lines.length > 0 && st.lines.every((t) => t.endsWith('…')), `each finished beat shows one line ending "…": ${JSON.stringify(st.lines.slice(0, 2))}`);
   check(st.active === chain[at - 1] && st.glow, `1.${at} is the glowing active beat: ${st.active} glow ${st.glow}`);
@@ -1387,12 +1387,12 @@ async function freshGame() {
     await sleep(400);
     const held = (await day()) === d0;
     await shot('story-modal-intro');
-    // 1.1's picture (earthrise) above the modal's paragraph and at the left
-    // column's foot; the split-glow title; no Earth globe over the middle column.
+    // 1.1's picture (earthrise) above the modal's paragraph and at the right
+    // panel's foot; the split-glow title; no Earth globe over the middle column.
     const pic = await evaluate(`(() => {
       const m = document.querySelector('[data-testid="story-modal"] [data-testid="quest-pic-modal"]');
       const t = document.querySelector('[data-testid="story-modal"] .story-text');
-      const l = document.querySelector('.col-left > .quest-scene [data-testid="quest-pic-left"]');
+      const l = document.querySelector('.col-right > .quest-scene [data-testid="quest-pic-scene"]');
       return {
         modal: m?.dataset.picture ?? null,
         above: !!m && !!t && (m.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING) > 0,
@@ -1403,7 +1403,7 @@ async function freshGame() {
       };
     })()`);
     check(pic.modal === 'earthrise' && pic.above && pic.loaded, `1.1's modal shows its picture above its paragraph: ${JSON.stringify(pic)}`);
-    check(pic.left === 'earthrise', `the left column's foot shows 1.1's picture: ${pic.left}`);
+    check(pic.left === 'earthrise', `the right panel's foot shows 1.1's picture: ${pic.left}`);
     check(/\bsplit-glow\b/.test(pic.title) && !pic.earth, `the split-glow title and no Earth globe: ${pic.title} earth ${pic.earth}`);
     const pages = await readStory();
     check(

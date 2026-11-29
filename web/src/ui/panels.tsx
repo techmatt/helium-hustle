@@ -1,5 +1,5 @@
 // The middle column's other panels: Commands, Launch Pads, Research, Ideologies,
-// Adversaries, Stats and Retirement (Projects: Projects.tsx; Story and Achievements:
+// Stats and Retirement (Projects: Projects.tsx; Story and Achievements:
 // Story.tsx). Each shows what the view has.
 
 import type { ComponentChildren } from 'preact';
@@ -410,86 +410,11 @@ export function Ideologies({ s }: { s: Store }) {
   );
 }
 
-// ---- Adversaries -------------------------------------------------------------------
+// ---- Adversaries: adversaries.tsx -----------------------------------------------------
 
 /** Speculators have been in some market this run (the view sends `null` until then). */
 function speculatorsSeen(v: View): boolean {
   return v.markets.some((m) => m.speculators !== null);
-}
-
-export function Adversaries({ s }: { s: Store }) {
-  const v = s.view;
-  // Only those that have arrived in the career: nothing upcoming is telegraphed (ui.md).
-  const seen = v.adversaries.filter((a) => a.seen);
-  const rivals = seen.some((a) => a.id === 'rivals');
-  return (
-    <div class="panel" data-panel="adversaries">
-      <h2>Adversaries</h2>
-      <Section title="Attention">
-        <p class="muted">
-          {rivals ? 'Selling draws speculators; claiming land draws the rival AIs. Each comes' : 'Selling draws speculators. They come'} in once
-          {rivals ? ' its' : ' their'} Attention reaches its threshold, and Attention fades day by day.
-        </p>
-        <table class="grid-table">
-          <tbody>
-            {seen.map((a) => (
-              <tr key={a.id} data-testid={`attention-${a.id}`}>
-                <td>{a.id === 'rivals' ? 'Rival AIs' : 'Speculators'}</td>
-                <td>
-                  {num(a.attention, 0)} / {num(a.threshold, 0)}
-                </td>
-                <td>{a.present ? 'present' : 'away'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </Section>
-      {rivals && (
-        <Section title="Rival AIs">
-          <p class="muted">Rivals dump goods on Earth's markets from time to time, pushing that good's demand down.</p>
-          <table class="grid-table">
-            <thead>
-              <tr>
-                <th>Rival</th>
-                <th>Market</th>
-                <th title="Among the recent activity kept (the last lines of Recent Activity)">Recent dumps</th>
-              </tr>
-            </thead>
-            <tbody>
-              {v.rivals.map((r) => (
-                <tr key={r.id}>
-                  <td>
-                    <Chip id={r.id} title={r.name} /> {r.name}
-                  </td>
-                  <td>
-                    <ResChip v={v} id={r.good} /> {name(v, r.good)}
-                  </td>
-                  <td>{r.dumps_seen}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Section>
-      )}
-      {speculatorsSeen(v) && (
-        <Section title="Speculators">
-          <p class="muted">Speculators gather on goods that earn; they suppress demand until they drift away or are disrupted.</p>
-          <table class="grid-table">
-            <tbody>
-              {v.markets.map((m) => (
-                <tr key={m.good}>
-                  <td>
-                    <ResChip v={v} id={m.good} /> {m.name}
-                  </td>
-                  <td>{m.speculators !== null ? `${num(m.speculators, Number(m.speculators) < 10 ? 1 : 0)} speculators` : 'none seen'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Section>
-      )}
-    </div>
-  );
 }
 
 // ---- Stats -------------------------------------------------------------------------

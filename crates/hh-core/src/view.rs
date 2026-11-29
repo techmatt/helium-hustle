@@ -380,9 +380,19 @@ pub struct RivalView {
 pub struct AdversaryView {
     /// `speculators` or `rivals`.
     pub id: Text,
-    pub attention: Fx,
-    pub threshold: Fx,
+    /// How many of its entities (funds, crews) are here.
+    pub count: u32,
+    /// Its pressure (Attention), and the mark the next entity needs.
+    pub pressure: Fx,
+    pub next_mark: Fx,
+    /// Today's odds that one more entity arrives, and that one drifts away.
+    pub arrival_odds: Fx,
+    pub drift_odds: Fx,
+    /// Its count is above zero.
     pub present: bool,
+    /// Pressure is building: its count is above zero, or a new entity may arrive
+    /// (the left panel's tracker shows it then, once `seen`).
+    pub building: bool,
     /// It has arrived at some point in the career: present now, or an event
     /// waiting on its presence has happened (display only: the UI hides what
     /// hasn't come yet).
@@ -559,7 +569,7 @@ pub struct View {
     /// Every achievement, earned or not, in content order.
     pub achievement_list: Shown<Vec<AchievementView>>,
     pub rivals: Shown<Vec<RivalView>>,
-    /// Each adversary's Attention, threshold and presence (attention.md).
+    /// Each adversary's count, pressure, odds and presence (attention.md).
     pub adversaries: Shown<Vec<AdversaryView>>,
     /// Live overclocks.
     pub overclocks: Vec<Overclock>,

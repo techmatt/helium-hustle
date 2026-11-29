@@ -142,7 +142,7 @@ pub fn progress(r: &Rules, g: &GameState, c: &Condition) -> Option<(Fx, Fx)> {
         Condition::CreditsEarned { amount } => Some((g.run.stats.credits_earned, *amount)),
         Condition::Retirements { count } => Some((n(g.career.retirements.into()), n((*count).into()))),
         Condition::AdversaryPresent { adversary } => {
-            Some((super::attention::attention(g, adversary), super::attention::threshold_of(r, adversary)))
+            Some((Fx::from_int(i64::from(super::attention::count(g, adversary))), Fx::ONE))
         }
         Condition::LaunchCredits { amount } => Some((g.run.stats.best_launch, *amount)),
         Condition::TradeCredits { amount } => Some((g.run.stats.trade_credits, *amount)),

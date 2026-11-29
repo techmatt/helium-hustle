@@ -70,9 +70,9 @@ Center (the last one can't be sold: the view's `sellable` and `sell_blocked`, th
 
 **Land.** The next land purchase costs
 `land_base_cost × land_cost_scaling ^ land_bought × land_cost_mult × R`
-credits and gives `land_per_purchase` land, where `R` is `rival_land_price_mult` while the
-rivals are present, else 1 ([attention.md](attention.md)). Each purchase raises the rivals'
-Attention by the land gained × `rival_per_land`, once Act 2 begins (`swarm_revealed`). `land_bought` counts this run's purchases.
+credits and gives `land_per_purchase` land, where `R` is `rival_land_price_mult` while any
+rival crew is here, else 1 ([attention.md](attention.md)). Each purchase raises the rivals'
+pressure by the land gained × `rival_per_land`, once Act 2 begins (`swarm_revealed`). `land_bought` counts this run's purchases.
 
 **Daily resolution**, over building types in content order, each type's active copies
 together, in two stages around the programs ([the day](README.md#the-day)): first the

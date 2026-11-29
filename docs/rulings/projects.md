@@ -32,7 +32,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   day by day, unseen in Act 1, in which only slow systems run: ideology decays
   proportionally toward zero (one half-life for all three axes, placeholder
   `ideology.half_life_days`),
-  Attention linearly. Retirement wipes buildings, resources, research, talent points (not
+  adversary pressure by its daily fraction, each count falling to what the pressure holds. Retirement wipes buildings, resources, research, talent points (not
   built) and active programs; it keeps loadouts (which exist from the start and are always kept), bests
   and firsts, achievements, storyline progress, global projects, ideology and adversaries.
   Every retirement, in any act, simulates this same gap (2026-11-24): one parameter

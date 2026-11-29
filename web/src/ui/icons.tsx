@@ -157,7 +157,7 @@ function lastLaunch(v: View): string {
   return '';
 }
 
-/** The lunar horizon at the foot of the left column: bare until the first pad is built,
+/** The lunar horizon at the foot of the right panel: bare until the first pad is built,
  * then the pad; for a few seconds after each launch the rocket climbs. */
 export function Horizon({ v }: { v: View }) {
   const launch = lastLaunch(v);

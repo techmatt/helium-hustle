@@ -192,10 +192,13 @@ export function Section({
   unread = 0,
   onRead,
   onToggle,
+  cls = '',
 }: {
   title: ComponentChildren;
   children: ComponentChildren;
   open?: boolean;
+  /** An extra class on the section (layout hooks). */
+  cls?: string;
   dark?: boolean;
   testid?: string;
   unread?: number;
@@ -239,7 +242,7 @@ export function Section({
     return () => clearInterval(t);
   }, [pending]);
   return (
-    <section class={`fold ${dark ? 'fold-dark' : ''}`} data-testid={testid} data-unread={tracks ? unread : undefined}>
+    <section class={`fold ${dark ? 'fold-dark' : ''} ${cls}`} data-testid={testid} data-unread={tracks ? unread : undefined}>
       <button type="button" class="fold-head" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span class="caret">{open ? '▼' : '▶'}</span> {title}
         {unread > 0 && (

@@ -1,8 +1,10 @@
 // Right column: the main quest, program tabs (processors, command lines), Events (this
-// run's one-off events and project completions), the open side quests and Recent Activity.
+// run's one-off events and project completions), the open side quests, Recent Activity
+// (filling the height left, truncated, "Show all" to expand) and at the foot the active
+// main quest's picture (the lunar-base horizon when it has none).
 
 import type { ComponentChildren } from 'preact';
-import { useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Activity, View } from '../engine';
 import { dateText, num, slotLetter } from '../format';
 import {
@@ -20,7 +22,8 @@ import {
 } from '../store';
 import { daysPerWake } from '../clock';
 import { Bar, Quest, ResChip, Section, name } from './common';
-import { Chip } from './icons';
+import { QuestPicture, questPicture } from './art';
+import { Chip, Horizon } from './icons';
 import { AddLogic } from './ProgramLogic';
 import { Library, type LibraryMode } from './Library';
 import { canAddElse } from './programEdit';
@@ -48,6 +51,14 @@ export function Right({
       {/* The program, from day 1: Programming opens only the full editor (the Programs view). */}
       <Programs s={s} program={program} setProgram={setProgram} />
       <Events s={s} />
+      {/* The active main quest's picture; the lunar-base horizon when it has none. */}
+      {questPicture(s.view.quest?.picture) ? (
+        <div class="horizon quest-scene" data-quest={s.view.quest?.id} aria-hidden="true">
+          <QuestPicture stem={s.view.quest?.picture} at="scene" />
+        </div>
+      ) : (
+        <Horizon v={s.view} />
+      )}
     </aside>
   );
 }
@@ -216,7 +227,7 @@ const ACTIVITY_GROUPS: [string, string, string[]][] = [
   ['research', 'Research', ['research']],
   ['projects', 'Projects', ['project']],
   ['achievements', 'Achievements', ['achievement']],
-  ['adversaries', 'Adversaries', ['speculator_burst', 'rival_dump']],
+  ['adversaries', 'Adversaries', ['speculator_burst', 'rival_dump', 'adversary_arrived', 'adversary_left', 'adversary_driven_out']],
 ];
 const OTHER_GROUP = 'other';
 
@@ -266,8 +277,22 @@ function Events({ s }: { s: Store }) {
   const labels: [string, string][] = ACTIVITY_GROUPS.map(([id, label]) => [id, label]);
   labels.push([OTHER_GROUP, 'Other']);
   const groups = labels.filter(([id]) => present.has(id));
+  // Recent Activity fills the height left above the scene art, newest first, cut off at
+  // the bottom; "Show all" lets it run its full length (the column scrolls).
+  const [all_, setAll] = useState(false);
+  const list = useRef<HTMLUListElement>(null);
+  const [clipped, setClipped] = useState(false);
+  useLayoutEffect(() => {
+    const el = list.current;
+    if (!el) return;
+    const check = () => setClipped(el.scrollHeight > el.clientHeight + 1);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  });
   return (
-    <div class="events" data-testid="events">
+    <div class={`events${all_ ? ' show-all' : ''}`} data-testid="events">
       <Section
         title={`Events (${texts.length})`}
         dark
@@ -309,17 +334,23 @@ function Events({ s }: { s: Store }) {
       <Section
         title={`Recent Activity (${recent.length})`}
         dark
+        cls="activity-fold"
         testid="events-activity"
         unread={activity.length}
         onRead={() => markRead(activity)}
       >
-        <ul class="plain activity">
+        <ul class={`plain activity${clipped && !all_ ? ' clipped' : ''}`} ref={list} data-testid="activity-list">
           {recent.map(({ a, key }) => (
             <li key={key} class={`act-${tone(a)}${activity.includes(key) ? ' is-unread' : ''}`} data-kind={a.kind} data-day={a.day}>
               {dateText(a.day, v.days_per_year)}: {describe(v, a)}
             </li>
           ))}
         </ul>
+        {(clipped || all_) && (
+          <button type="button" class="link-button activity-more" data-testid="activity-show-all" onClick={() => setAll(!all_)}>
+            {all_ ? 'Show fewer' : 'Show all'}
+          </button>
+        )}
         {groups.length > 0 && (
           <div class="activity-filter" data-testid="activity-filter">
             {groups.map(([id, label]) => (
@@ -335,7 +366,7 @@ function Events({ s }: { s: Store }) {
 }
 
 function tone(a: Activity): 'good' | 'bad' | 'info' {
-  if (a.kind === 'speculator_burst' || a.kind === 'rival_dump' || a.kind === 'cargo_lost') return 'bad';
+  if (a.kind === 'speculator_burst' || a.kind === 'rival_dump' || a.kind === 'cargo_lost' || a.kind === 'adversary_arrived') return 'bad';
   if (a.kind === 'event') return 'info';
   return 'good';
 }
@@ -361,6 +392,16 @@ function describe(v: View, a: Activity): ComponentChildren {
           <Chip id={a.id} title={name(v, a.id)} /> {name(v, a.id)} flooded the {r ? <ResChip v={v} id={r.good} /> : null} {r ? name(v, r.good) : '?'} market
         </>
       );
+    }
+    case 'adversary_arrived':
+    case 'adversary_left':
+    case 'adversary_driven_out': {
+      const n = Number(a.quantity ?? '0');
+      const [one, many, who] = a.id === 'rivals' ? ['crew', 'crews', 'rival'] : ['fund', 'funds', 'speculator'];
+      const now = `${n} ${n === 1 ? one : many} now`;
+      if (a.kind === 'adversary_arrived') return `A ${who} ${one} has arrived (${now})`;
+      if (a.kind === 'adversary_left') return `A ${who} ${one} drifted away (${now})`;
+      return `A ${who} ${one} was driven out (${now})`;
     }
     case 'cargo_lost':
       return (
