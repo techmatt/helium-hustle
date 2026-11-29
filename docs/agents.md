@@ -114,15 +114,16 @@ any player's; `--knobs k=v,...` plays plans at other author knobs.
 Knobs and their defaults: each rung's `KNOBS` list (`random.rs`, `builder.rs`, `author.rs`,
 `oracle/mod.rs`) and the `k.get(name, default)` beside it; `hh-sim agents` lists the rungs.
 
-Research: random's in `Random::act`, greedy's cheapest affordable, the author's
-`next_research` (handsoff and the oracle inherit it); all skip `agents::NEVER_BUY`.
+Research: the author's `next_research` (handsoff and the oracle inherit it); every player
+skips `agents::NEVER_BUY`.
 
 ## The builder (`builder.rs`)
 
 A scored build order, roughly the Godot optimizer's greedy over purchase orderings. Each unlocked
 building scores its base weight (`WEIGHTS`: Data Center first; Storage Depot and Battery
 none, bought only when a price needs them, below) times its keep percent per copy owned (per
-building in `WEIGHTS`; `decay` sets one for all), then:
+building in `WEIGHTS`; `decay` sets one for all; only a signal below lifts a Refinery over
+the Data Center chain), then:
 
 - 0 if every product sits at its cap (no more of a capped pile);
 - +`starved`% for the maker of an input some building is starved of (Solar Panel for energy);

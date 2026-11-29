@@ -66,7 +66,10 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   loading and launching, buying inputs), and where it can't, that is reported as a
   design finding about automation; casual's only knob is `min_gap=120` (its look
   frequency, for now; Matt's logged gaps are reported beside it for reference), and its
-  bar is real run-1 progress that doesn't hinge on a knob.
+  bar is real run-1 progress that doesn't hinge on a knob. *The gate (Matt, 2026-11-28;
+  154):* working toward an input's maker before buying it, and the energy reserve not
+  redirecting to a Solar Panel short of inputs, stay sparse-look rules (gap past
+  `hand_gap`); at frequent looks they cost medium and skilled their run-1 projects.
   `hh-sim search` finds each tier's plan offline by rollout on a few seeds, scored
   lexicographically (run 1's projects, then quest and milestone timing, then credits),
   seeded with a plan from Matt's record (an existence proof, not a target) and the
