@@ -22,6 +22,7 @@ import {
 } from '../store';
 import { Section } from './common';
 import { CortexMockToggle } from './CortexMock';
+import { Checkpoints } from './Autoplay';
 
 export function Options({ s }: { s: Store }) {
   const [confirm, setConfirm] = useState(false);
@@ -195,6 +196,7 @@ function Debug({ s }: { s: Store }) {
             <span class="muted small">The cheat building is on the Buildings panel while Cheats is on.</span>
           </p>
           <Accelerators s={s} />
+          <Checkpoints />
           <p>
             Jump ahead{' '}
             <input id="cheat-days" size={6} value={days} onInput={(e) => setDays((e.target as HTMLInputElement).value)} /> days{' '}

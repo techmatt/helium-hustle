@@ -83,6 +83,18 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
 - **Roster (131, default).** Fixtures `random`, `greedy`; tiers casual (`casual`), medium
   (`author`), skilled (`oracle`); the measure `handsoff`; the human models. None retired
   ([agents.md](../agents.md), *Roster*).
+- **The live autoplayer (Matt, 2026-11-28; 158).** A sim player Matt hands his live game to
+  and takes back (web/README.md, *The autoplayer*): a debug toolbar in the bottom bar, cheats
+  on only: On/Off, Player (casual, medium, skilled: the skilled proxy `author:plan=skilled`,
+  no oracle rollouts live), Ideology (none or an axis, which picks its axis plan); more
+  parameters may come. It plays live at the speed set, through the UI's action path, with
+  no stop conditions, waiting while a modal is open. Off saves a named checkpoint that
+  reloads. It writes its own programs into the loadouts (its tooltip says so). The
+  plan-runner runs in wasm through `hh-wasm`, on the committed plan files, no agent logic in
+  TypeScript. One bot: the autopilot shares its seat. Its moves are tagged `by: autoplayer`;
+  `vs-human` reads a mixed career as human only from where Matt took over. *Defaults
+  (158):* not marked `accelerated`; casual with an ideology plays the axis's medium plan at
+  casual's looks; Off after a reload; the 10 newest checkpoints kept.
 - **Warning checks.** Surfaced, never gating; which are on: CLAUDE.md, *Warning checks*.
 - **Judge paused (Matt, 2026-11-27).** The judge's M2-M14 lines and run 1's length bands
   (ticks and real minutes) for author and casual are off (`judge.paused` in

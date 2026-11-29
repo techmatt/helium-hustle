@@ -24,6 +24,7 @@ import { paragraphsOf, type StoryPage } from '../story';
 import { Chip } from './icons';
 import { Left } from './Left';
 import { Options } from './Options';
+import { AutoplayBar } from './Autoplay';
 import { Adversaries } from './adversaries';
 import {
   Commands,
@@ -215,6 +216,7 @@ function StatusBar({ s }: { s: Store }) {
             (Resources still marks it). */}
         {v.retires_next ? '—' : energy !== undefined && !isCapped(energy) ? <RateCell r={energy} /> : perDay(energy?.per_day ?? '0')}
       </span>
+      {s.cheatsEnabled && <AutoplayBar s={s} />}
     </footer>
   );
 }

@@ -12,8 +12,8 @@ How the engine is put together. The rules are in [rules/](rules/README.md); the 
   caches that change no result: the rules of the last config seen, and the last state
   it handed out with its JSON, so a call on that same string skips the parse (a page
   wake's `view` after its `advance_run`). It also links
-  `hh-sim`'s library for the debug autopilot alone (a sim player driving the page's game:
-  [simulator.md](simulator.md#accelerators)); `hh-sim` code it reaches must not read the
+  `hh-sim`'s library for the debug sim players alone (the autopilot and the live
+  autoplayer, one seat: [simulator.md](simulator.md#accelerators)); `hh-sim` code it reaches must not read the
   clock (`Instant` panics in wasm) or the disk.
 - **`web/`**: Vite + TypeScript + Preact. Renders the engine's view, sends actions, owns
   the wall clock ([web/README.md](../web/README.md)).

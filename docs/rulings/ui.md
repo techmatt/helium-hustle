@@ -151,6 +151,7 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
 - **Cheats (2026-11-23).** No CHEATED tag in the bottom bar; a cheated career stays marked
   in its save and files (and the debug info). The Cheat Fountain makes +1000 credits a day;
   its other +10/day incomes and −10/day boredom are unchanged.
+- **The autoplayer toolbar (Matt, 2026-11-28; 158):** [sim.md](sim.md), *The live autoplayer*.
 - **Screenshots (2026-11-22).** An item that makes screenshots keeps them in its results
   folder and also copies them to `C:\Code\gdrive-sync\helium-hustle\screenshots\` as
   `NNN_*.png` (NNN: the item's number), a standing exception to the outside-the-worktree

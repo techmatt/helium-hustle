@@ -371,6 +371,54 @@ impl Autopilot {
     }
 }
 
+/// The live autoplayer (`hh_sim::live`; Matt, 2026-11-28): a sim player that plays the
+/// page's game at the page's speed. The page calls [`Autoplayer::look`] when the ticks
+/// it returned last have passed, and applies the actions it returns through its own
+/// action path.
+#[wasm_bindgen]
+pub struct Autoplayer {
+    live: hh_sim::live::Live,
+}
+
+#[wasm_bindgen]
+impl Autoplayer {
+    /// `player`: `casual`, `medium` or `skilled`; `ideology`: `none` or an axis.
+    #[wasm_bindgen(constructor)]
+    pub fn new(state_json: &str, player: &str, ideology: &str) -> Result<Autoplayer, JsValue> {
+        let (_, g) = load(state_json)?;
+        Ok(Autoplayer { live: hh_sim::live::Live::new(g, milestones()?, player, ideology).map_err(err)? })
+    }
+
+    /// Another player or ideology: a fresh seat, looking at once.
+    pub fn set(&mut self, player: &str, ideology: &str) -> Result<(), JsValue> {
+        self.live.set(player, ideology).map_err(err)
+    }
+
+    /// The agent spec playing now.
+    pub fn spec(&self) -> String {
+        self.live.spec.clone()
+    }
+
+    /// A look at the page's state now: `{"actions": [<Action>...], "next": <ticks to
+    /// the next look>}`.
+    pub fn look(&mut self, state_json: &str) -> Result<String, JsValue> {
+        let (_, g) = load(state_json)?;
+        Ok(to_json(&self.live.look(g)))
+    }
+}
+
+/// The autoplayer's choices: `{"params": [{"id", "label", "options": [{"id", "says"}]}]}`
+/// (more parameters join the list).
+#[wasm_bindgen]
+pub fn autoplayer_info() -> String {
+    let players: Vec<_> = hh_sim::live::PLAYERS.iter().map(|(id, says)| serde_json::json!({ "id": id, "says": says })).collect();
+    let ideologies: Vec<_> = hh_sim::live::ideologies().into_iter().map(|id| serde_json::json!({ "id": id, "says": id })).collect();
+    to_json(&serde_json::json!({ "params": [
+        { "id": "player", "label": "Player", "options": players },
+        { "id": "ideology", "label": "Ideology", "options": ideologies },
+    ] }))
+}
+
 /// The sim's milestones, embedded from `configs/sim/milestones.json`.
 fn milestones() -> Result<hh_sim::milestones::Milestones, JsValue> {
     hh_sim::milestones::Milestones::from_json(include_str!("../../../configs/sim/milestones.json")).map_err(err)

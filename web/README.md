@@ -44,20 +44,16 @@ npm run preview                              # serve web/dist/
 Three columns and a status bar:
 
 - **Left** (`Left.tsx`): the title, the calendar strip once the swarm is revealed, the nav
-  grid (tiles from `content/nav.json`, laid out by `navSlots.ts`: two columns of icon and
-  name, open tiles packed, utility tiles last; a dot inside a tile's right edge marks it new
-  this run or its panel holding something new; on Launch Pads a green dot while a pad is
-  ready, a red one while a pad has No cargo), the speed buttons, Resources (Energy, Credits,
-  Land, Boredom, Processors, then the rest; amount / cap and the rate per day; at
-  its cap muted: "+9 CAP"; short of demand, red: "−7 SHORT"; a click on a row opens its
-  breakdown: last day's sources and sinks), each ideology axis's rank once Ideologies is unlocked (folded at first in
-  a window under 800 px), then the Adversaries tracker (`adversaries.tsx`).
-- **Middle:** a starry sky, then the active panel. Buildings (`Buildings.tsx`): the Land bar
-  (green, click-to-buy, when affordable), then the categories' sections packed into rows by
-  fit (`sectionPack.ts`; columns read off a hidden empty cards grid), one fold per row. A
-  click on an affordable card (outlined in green), off its controls, builds one (Shift: up
-  to ten; ignored for 0.5 s after a popup closes); any other card says why it can't. Lines
-  and prices hover their math (the view's `lines`, `cost_math`).
+  grid (`content/nav.json`, laid out by `navSlots.ts`; a dot marks a tile new this run or
+  its panel holding something new; Launch Pads' green while a pad is ready, red while one
+  has No cargo), the speed buttons, Resources (amount / cap and the rate a day; "+9 CAP"
+  muted, "−7 SHORT" red; a click opens the last day's sources and sinks), the ideology
+  ranks once Ideologies is unlocked, then the Adversaries tracker (`adversaries.tsx`).
+- **Middle:** a starry sky, then the active panel. Buildings (`Buildings.tsx`): the Land bar,
+  then the categories' sections packed into rows by fit (`sectionPack.ts`), one fold per
+  row. A click on an affordable card (outlined in green) builds one (Shift: up to ten;
+  ignored for 0.5 s after a popup closes); any other says why it can't. Lines and prices
+  hover their math.
   Research cards work the same way (no outline). Commands: a card per verb, a target
   dropdown. Pad cards tint their head: green Ready, yellow Paused, red full but short of
   fuel. Stats: a Boredom section (by source, then per day), then every other resource's
@@ -68,29 +64,23 @@ Three columns and a status bar:
 - **Right** (`Right.tsx`): the main quest in its own top slot; program tabs A to E (each
   the engine's status light, and a ⚙ count with processors: "B ⚙1") with processors −/+,
   Reset, Save / Load (`Library.tsx`, the loadout library); a line per
-  instruction (`ProgramLines.tsx`, each row's editors `ProgramLogic.tsx`'s), dragged to
-  reorder (an `if` takes its body and `else`), tinted by today's outcome (a failed line says
-  why), the next line in an accent frame. Once unlocked, Add: If, Else, Build, Buy Land, Verb;
-  the line forms are docs/rules/programs.md's. Body lines indent under their `if` or `else`
-  (⇥/⇤) and gray with it when jumped; a note (`#`) is muted text, an unparsed line a
-  red-tinted disabled row with its reason, a locked one dimmed, "locked this run" (the
-  view's `errors` and `locked`). Above 10x a redraw covers several days: each
+  instruction (`ProgramLines.tsx`, each row's editors `ProgramLogic.tsx`'s; how rows draw:
+  their headers), dragged to reorder, tinted by today's outcome, the next line in an accent
+  frame. Above 10x a redraw covers several days: each
   line shows its outcome over them (`advance_run`'s `lines`), no frame. Below the program:
   Events (each one-off and project completion this run, `store.ts` `eventLines`, a click
   reopening its popup), Side Quests and Recent Activity, each fold with an unread count or
   progress (docs/rulings/story-ui.md, *Right panel*); at the foot the quest picture (else
   the horizon), Recent Activity filling the height above it (Show all).
 - **Bottom:** day and run, Boredom and Energy bars with their rates
-  (capped as in Resources; "cap tomorrow" the day before a forced retirement).
+  (capped as in Resources; "cap tomorrow" the day before a forced retirement); with Cheats
+  on, the **autoplayer** toolbar (`ui/Autoplay.tsx`, below).
 - **Takeover views** (`Takeover.tsx`, listed in `ui/App.tsx`): a large view over the middle
   and right columns, the left staying, under a slim strip with the day, key resources and
-  pause; the game runs on behind it, the covered columns mounted but hidden. Esc or a nav
-  tile closes one. Users: the Cortex mock (below) and **Programs** (`Programs.tsx`, opened by
-  its nav tile; docs/rulings/programs.md, *Programs view*): **Text** (`TextEditor.tsx`) and
-  **Blocks** on the same program, the last mode kept in `localStorage` `hh-programs-mode`,
-  both with the run gutter (`Gutter.tsx`) and the **All instructions** panel
-  (`Instructions.tsx`, inserting with `programEdit.ts` `insertLine`). Those files' headers
-  say how each behaves.
+  pause; the game runs on behind it. Esc or a nav tile closes one. Users: the Cortex mock
+  (below) and **Programs** (`Programs.tsx`; docs/rulings/programs.md, *Programs view*):
+  Text (`TextEditor.tsx`) and Blocks, the gutter (`Gutter.tsx`) and All instructions
+  (`Instructions.tsx`); their headers say how each behaves.
 - **Modals**, each holding the clock: the run summary (the ended run's last state behind
   it, saved with it); the story modal (`story.ts` `tellPages`, unit-checked) at a main-quest
   change, a side quest's or project's completion and each one-off event, the new task last
@@ -148,6 +138,13 @@ keep its box.
   player and boost ([simulator.md](../docs/simulator.md#accelerators)). Engine actions, so
   replay stays exact; any cheat marks the game cheated in its save (shown in the debug
   info, not the bottom bar), the autopilot ACCELERATED too.
+- **The autoplayer** (docs/rulings/sim.md; `hh_sim::live`, the wasm `Autoplayer`): one
+  select per parameter `autoplayer_info` lists. `runTicks` stops at each of its looks and
+  applies its actions through `applyNow` (the path `act` takes); a modal holding the clock
+  holds it too. Off after a reload. **Off saves a named checkpoint** (the 10 newest in
+  `hh.checkpoints`, under Cheats with Load and Delete): Load closes the career's log and
+  reloads the page to it under a new log, header `human_from_tick`. One of it and the
+  autopilot plays at a time.
 
 ## Play logs
 
@@ -185,7 +182,9 @@ be replayed exactly and set against the sim players (`hh-sim playlog`, `hh-sim v
 
 `hh-sim playlog <file>` replays the logged actions on the header's config, seed and
 scenario and checks the last fingerprint. An autopilot's actions
-are logged as any others, its days closed by `jump_end` as a jump's.
+are logged as any others, its days closed by `jump_end` as a jump's. The autoplayer's
+`action` lines carry `by: "autoplayer"` (no pacing fields), and `autoplay` lines mark it
+on (player, ideology, spec) and off; `vs-human --skilled` reads the human from its last move.
 
 ## Source
 

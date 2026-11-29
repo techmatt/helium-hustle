@@ -18,7 +18,8 @@ use hh_core::modules::events::sub_key;
 use hh_core::{Action, Boost, Cheat, GameState, Session, Stamped};
 use serde::Serialize;
 
-use crate::agents::{self, Agent, Player};
+use crate::agents;
+use crate::live::Seat;
 use crate::milestones::{Milestones, Tracker};
 
 /// The default drivers, `|`-separated: the autopilot plays the first and moves
@@ -122,7 +123,8 @@ pub struct Status {
 
 pub struct Autopilot {
     s: Session,
-    agent: Box<dyn Agent>,
+    /// The driver at the game (`crate::live::Seat`, the live autoplayer's seat too).
+    seat: Seat,
     /// The driver specs, and which one plays.
     specs: Vec<String>,
     driver: usize,
@@ -134,9 +136,6 @@ pub struct Autopilot {
     met: BTreeSet<String>,
     aim: Vec<String>,
     hits: Vec<Hit>,
-    seen_run: u32,
-    /// Ticks left before the next look.
-    gap: u64,
     played: u64,
     budget: u64,
 }
@@ -179,9 +178,8 @@ impl Autopilot {
         tracker.before(&s);
         tracker.after(&s);
         let mut ap = Autopilot {
-            seen_run: s.state.career.run_number,
+            seat: Seat::new(agent, s.state.career.run_number),
             s,
-            agent,
             specs,
             driver: 0,
             since: 0,
@@ -191,7 +189,6 @@ impl Autopilot {
             met: BTreeSet::new(),
             aim: Vec::new(),
             hits: Vec::new(),
-            gap: 0,
             played: 0,
             budget,
         };
@@ -272,25 +269,11 @@ impl Autopilot {
             if self.specs.len() > 1 && self.played - self.since >= STALL {
                 self.driver = (self.driver + 1) % self.specs.len();
                 let spec = &self.specs[self.driver];
-                self.agent = agents::build(spec, self.s.state.seed, &self.ms).expect("checked in new");
+                self.seat.replace(agents::build(spec, self.s.state.seed, &self.ms).expect("checked in new"));
                 self.since = self.played;
-                self.gap = 0;
             }
-            if self.gap == 0 {
-                let mut p = Player::new(&mut self.s);
-                let run = p.view().run;
-                if run != self.seen_run {
-                    self.agent.new_run(&mut p);
-                    self.seen_run = run;
-                }
-                self.agent.act(&mut p);
-                watch(Watched::Look, p.session());
-                let run = p.view().run;
-                if run != self.seen_run {
-                    self.agent.new_run(&mut p);
-                    self.seen_run = run;
-                }
-                self.gap = self.agent.next_look(&mut p).max(1);
+            if self.seat.gap == 0 {
+                self.seat.look(&mut self.s, |s| watch(Watched::Look, s));
                 self.tracker.after(&self.s);
                 self.note_hits();
                 if self.reached() {
@@ -306,10 +289,10 @@ impl Autopilot {
             self.note_hits();
             self.played += 1;
             left -= 1;
-            self.gap -= 1;
+            self.seat.gap -= 1;
             // A forced retirement wakes the player.
             if self.s.state.career.run_number != run {
-                self.gap = 0;
+                self.seat.gap = 0;
             }
         }
         self.status()

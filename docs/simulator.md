@@ -41,7 +41,7 @@ node scripts/wasm-speed.mjs                   # the same in wasm (on web/src/was
 $S params --write                             # docs/rules param tables from REGISTRY (a test fails when stale)
 $S playlog C:/Code/gdrive-sync/helium-hustle/playlogs/<career>.jsonl   # a human's career (--json: one line)
 $S vs-human C:/Code/gdrive-sync/helium-hustle/playlogs/<career>.jsonl  # the sim players beside it
-$S accelerate --seed 3                        # debug: the autopilot
+$S accelerate --seed 3                        # debug: the autopilot (Accelerators)
 ```
 
 **A career.** At each look the player reads the view and acts, then says how many ticks to
@@ -53,15 +53,11 @@ afterwards, so the same game reads under any model.
 
 **`playlog`** replays a web play log ([web/README.md](../web/README.md), *Play logs*) and
 checks the fingerprint logged at its last tick (exit 1 on a mismatch). It measures the
-career with the same `Meter` (`career.rs`) as a sim player's (a decision: a tick where the
-human applied actions), so its tables are the ladder's for one human row; its real time is
-the log's wall clock (each tick reached at its share of the time between logged points;
-time paused before a tick counts toward it; time with the page closed doesn't count). Then
-where the time went (sessions, hidden and closed, pauses, each speed, actions, panels), and
-the replayed career log as `trace` prints it (quests, research, projects, retirements), each
-run's events with the day they fired (Speculators among them; an ended run's events fired
-on the tick that retired it are missed), and the projects' progress at the end. `--json` prints the
-career's `GameResult` (the `games.jsonl` line a sim career writes) with the time use.
+career with a sim player's `Meter` (`career.rs`), so its tables are the ladder's for one
+human row; its real time is
+the log's wall clock (time with the page closed doesn't count). Then where the time went,
+the replayed career log as `trace` prints it, each run's events, and the projects' progress
+at the end. `--json` prints the career's `GameResult` with the time use.
 
 ### Against a human
 
@@ -95,24 +91,27 @@ before 135 has no record and says so; one from before 147 has no quest or resear
 its side. Logs land where web/README.md, *Play logs*, says (Matt's in
 `C:\Code\gdrive-sync\helium-hustle\playlogs\`, kept for good).
 
-**Old logs.** Loading is tolerant: a header config missing a key added since takes
-today's default (`configs/baseline.json`) and one with a key since removed drops it, each
-with a `warning:` line. Exact replay is still the log's own revision's
+**Old logs.** Loading is tolerant: a header config key added since takes today's default
+(`configs/baseline.json`), one since removed is dropped, each with a `warning:` line. Exact replay is still the log's own revision's
 (`scripts/baseline.py`); **`playlog LOG --today`** plays the actions best-effort on today's
 rules, skipping what today's game refuses, and prints where they first stop working
 ("run 2 day 412 (tick 1630): Buy Smelter skipped, 22 credits short") and the skips by action.
 
 ### Accelerators
 
-Debug only. The debug menu's cheats add the **autopilot**
-(`autopilot.rs`, with its default boost, [rules](rules/README.md#cheats)): a sim player
-plays on honestly toward the **next milestone**, the **next main-quest step** (an `all_of`
-sub-objective counts) or **everything**. Steps: `configs/sim/milestones.json` and the
-`story` events not `never`. Its drivers (`DEFAULT_AGENT`) switch after a long stall. A boost or autopilot marks the career
-`accelerated`, a speed past 200x (the debug speeds older pages offered) its log: `playlog` says so, `vs-human` refuses it
-(`--include-accelerated`), the autopilot's days count as jumped. `accelerate` plays a
-fresh career so natively. The draft later acts: the author's `agents/arc.rs`
-([042](../experiments/results/042_draft_whole_arc/README.md)).
+Debug only, one bot (`live::Seat`: an agent, its look gap, its new-run hook) with two
+drivers. The **autopilot** (`autopilot.rs`, the debug menu's cheats, with its default
+boost, [rules](rules/README.md#cheats)) plays on toward the **next milestone**, the **next
+main-quest step** or **everything** (steps: `configs/sim/milestones.json` and the `story`
+events not `never`); its drivers (`DEFAULT_AGENT`) switch after a long stall. A boost or
+autopilot marks the career `accelerated`, a speed past 200x its log: `playlog` says so,
+`vs-human` refuses it (`--include-accelerated`), the autopilot's days count as jumped.
+`accelerate` plays a fresh career so natively. The **live autoplayer** (`live.rs`; the
+toolbar: web/README.md) plays the page's game at its speed (`live::spec`: player and
+ideology to a plan), marking nothing `accelerated`. Its moves are `by: "autoplayer"`;
+`vs-human --skilled` reads the human from after its last move or switch-off
+(`Log::human_from`; a checkpoint log's `human_from_tick`, plus the record's catch-up tick):
+goals before go unjudged. Plain `vs-human` refuses such a log (`--include-autoplayer`).
 
 ### Ideology parity
 

@@ -41,6 +41,9 @@ export interface Save {
   /** The page that wrote it: a claim by another tab always changes the save, so the
    * tab playing before hears of it (`storage` fires only on a change). */
   page?: string;
+  /** A checkpoint's tick where the autoplayer handed the game back: a log opened from it
+   * reads the human's play from there (its header's `human_from_tick`). */
+  humanFrom?: number;
 }
 
 /** localStorage, which throws on every touch when the browser blocks site data: a read
@@ -110,4 +113,58 @@ export function writeSave(save: Save): string | null {
 
 export function clearSave(): void {
   storageRemove(SAVE_KEY);
+}
+
+// ---- named checkpoints (debug: the autoplayer's switch-off, 158) ----------------------
+
+const CHECKPOINTS_KEY = 'hh.checkpoints';
+/** Checkpoints kept, newest first; older ones drop off (and while storage is full). */
+export const MAX_CHECKPOINTS = 10;
+
+export interface Checkpoint {
+  name: string;
+  /** Wall-clock ms it was written. */
+  at: number;
+  save: Save;
+}
+
+export function listCheckpoints(): Checkpoint[] {
+  try {
+    const v = JSON.parse(storageGet(CHECKPOINTS_KEY) ?? '[]') as Checkpoint[];
+    return Array.isArray(v) ? v.filter((c) => c && typeof c.name === 'string' && c.save && typeof c.save.state === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeCheckpoints(list: Checkpoint[]): boolean {
+  try {
+    localStorage.setItem(CHECKPOINTS_KEY, JSON.stringify(list));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Adds a checkpoint first, dropping the oldest past the limit or while storage is full;
+ * returns why it could not be kept at all, or null. */
+export function addCheckpoint(c: Checkpoint): string | null {
+  const list = [c, ...listCheckpoints()].slice(0, MAX_CHECKPOINTS);
+  while (list.length > 0) {
+    if (writeCheckpoints(list)) return list[0] === c ? null : 'storage full';
+    list.pop();
+  }
+  return 'storage full';
+}
+
+/** Drops the oldest checkpoint (the autosave comes first when storage fills); returns
+ * whether there was one. */
+export function dropOldestCheckpoint(): boolean {
+  const list = listCheckpoints();
+  if (list.length === 0) return false;
+  return writeCheckpoints(list.slice(0, -1));
+}
+
+export function removeCheckpoint(at: number): void {
+  writeCheckpoints(listCheckpoints().filter((c) => c.at !== at));
 }

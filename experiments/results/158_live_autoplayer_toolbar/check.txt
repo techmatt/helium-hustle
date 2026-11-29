@@ -1,0 +1,15 @@
+PASS the toolbar shows in the bottom bar with cheats on, Off
+PASS On
+PASS days played at 10x: 606 ticks in 60 s
+PASS quests advance: qfirst_shipment, qfull_load, qpower_boot_sequence
+PASS buildings (18) and research (3) bought
+PASS Off saved a named checkpoint: autoplay off · Run 1 day 607
+PASS the checkpoint holds the game where Off left it
+PASS its name says where
+PASS Off
+PASS the game moved on past the checkpoint (tick 647)
+PASS the checkpoint reloads to that spot (tick 607, day 607)
+PASS the same state, byte for byte
+PASS each axis leads its own scores: nationalist, humanist
+PASS what it funds differs: [lunar_cartography] vs [deep_space_telescope]
+PASS no page errors

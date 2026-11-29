@@ -15,6 +15,7 @@ pub mod experiment;
 pub mod gates;
 pub mod human;
 pub mod lab;
+pub mod live;
 pub mod milestones;
 pub mod objectives;
 pub mod params;
@@ -55,7 +56,7 @@ pub const USAGE: &str = "usage:
                                                    the ideology players on their axis plans: run and day each first reaches rank 5, the parity bars
   hh-sim speed                                     native engine speed (ticks/s)
   hh-sim playlog LOG.jsonl [--json] [--milestones F] [--human-models F] [--today]   replay and measure a human's play log (--today: best-effort on today's rules)
-  hh-sim vs-human LOG.jsonl [--agents a,b] [--humans a,b] [--ticks N] [--json] [--threads T] [--milestones F] [--human-models F] [--include-accelerated] [--skilled: the log's record beside the skilled player alone, no replay]
+  hh-sim vs-human LOG.jsonl [--agents a,b] [--humans a,b] [--ticks N] [--json] [--threads T] [--milestones F] [--human-models F] [--include-accelerated] [--include-autoplayer] [--skilled: the log's record beside the skilled player alone, no replay]
                                                    the sim players on the log's game, beside the human
   hh-sim accelerate [--seed S] [--config F] [--agent SPEC] [--boost P,R,B | --no-boost] [--target milestone|quest|end]
                     [--budget TICKS] [--save RECORD]   debug: a fresh career on the autopilot (docs/simulator.md, Accelerators)

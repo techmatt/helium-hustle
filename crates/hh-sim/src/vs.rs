@@ -297,6 +297,16 @@ pub struct Side {
     /// Whether its record has `event` lines at all: a log from before them leaves its
     /// quest and research rows unjudged (`not recorded`), never "the human never did".
     pub events: bool,
+    /// The tick the human's own play starts (158: where the live autoplayer last handed
+    /// the game back; 0 for a sim player or an all-human log). A goal met before it, or
+    /// met by neither side before it, is the autoplayer's and is not judged.
+    pub from: u64,
+}
+
+/// A goal is read only from the human's takeover on (158): not when the human's hit, or
+/// with none the skilled player's, came before it.
+fn before(h: Option<&Hit>, s: Option<&Hit>, from: u64) -> bool {
+    from > 0 && h.or(s).is_some_and(|x| x.tick < from)
 }
 
 impl Side {
@@ -319,6 +329,7 @@ impl Side {
             quests: firsts(&rec.events, "quest_done:"),
             research: firsts(&rec.events, "research:"),
             events: true,
+            from: 0,
         }
     }
 
@@ -331,6 +342,7 @@ impl Side {
             quests: firsts(&r.events, "quest_done:"),
             research: firsts(&r.events, "research:"),
             events: !r.events.is_empty(),
+            from: 0,
         }
     }
 
@@ -360,7 +372,10 @@ fn floor(human: Option<&Hit>, skilled: Option<&Hit>) -> &'static str {
 
 /// A run-1 goal the human met where the skilled player is behind: a later run-1 day,
 /// or not met in run 1. A warning, never a failure.
-fn floor_warning(goal: &str, human: Option<&Hit>, skilled: Option<&Hit>) -> Option<String> {
+fn floor_warning(goal: &str, human: Option<&Hit>, skilled: Option<&Hit>, from: u64) -> Option<String> {
+    if before(human, skilled, from) {
+        return None;
+    }
     let h = human.filter(|h| h.run == 1)?;
     match skilled.filter(|s| s.run == 1) {
         Some(s) if s.day <= h.day => None,
@@ -374,12 +389,12 @@ fn floor_warning(goal: &str, human: Option<&Hit>, skilled: Option<&Hit>) -> Opti
 pub fn human_floor(human: &Side, skilled: &Side, ms: &Milestones) -> Vec<String> {
     let mut out = Vec::new();
     for m in &ms.milestones {
-        out.extend(floor_warning(&m.id, human.milestones.get(&m.id), skilled.milestones.get(&m.id)));
+        out.extend(floor_warning(&m.id, human.milestones.get(&m.id), skilled.milestones.get(&m.id), human.from));
     }
     for q in hh_core::content().events.iter().filter(|e| e.is_chain()) {
-        out.extend(floor_warning(&format!("quest {}", q.id), human.quests.get(&q.id), skilled.quests.get(&q.id)));
+        out.extend(floor_warning(&format!("quest {}", q.id), human.quests.get(&q.id), skilled.quests.get(&q.id), human.from));
     }
-    out.extend(floor_warning("first project", human.first_project(), skilled.first_project()));
+    out.extend(floor_warning("first project", human.first_project(), skilled.first_project(), human.from));
     out
 }
 
@@ -403,9 +418,14 @@ fn credits_line(s: &Side) -> String {
 /// ([`floor`]), its run-1 warnings after the table.
 pub fn skilled_report(human: &Side, skilled: &Side, ms: &Milestones) -> String {
     let mut t = String::from("\n## Against the skilled player (`--skilled`: ");
-    let _ = writeln!(t, "{SKILLED})\n\n| Goal | Human | Skilled | At/ahead |\n|---|---|---|---|");
+    let _ = writeln!(t, "{SKILLED})\n");
+    if human.from > 0 {
+        let _ = writeln!(t, "The live autoplayer played to tick {}: goals before it are its, not judged (`autoplayer`).\n", human.from - 1);
+    }
+    let _ = writeln!(t, "| Goal | Human | Skilled | At/ahead |\n|---|---|---|---|");
     let row = |t: &mut String, goal: &str, h: Option<&Hit>, s: Option<&Hit>, judged: bool| {
-        let _ = writeln!(t, "| {goal} | {} | {} | {} |", at(h), at(s), if judged { floor(h, s) } else { "" });
+        let mark = if before(h, s, human.from) { "autoplayer" } else if judged { floor(h, s) } else { "" };
+        let _ = writeln!(t, "| {goal} | {} | {} | {mark} |", at(h), at(s));
     };
     for m in &ms.milestones {
         row(&mut t, &format!("{} {}", m.id, m.name), human.milestones.get(&m.id), skilled.milestones.get(&m.id), true);
@@ -488,7 +508,8 @@ fn skilled_from_record(path: &str, milestones: &str, ticks: Option<u64>, include
     let skilled_rec =
         crate::playrecord::record_actions(&log.config, log.seed, log.scenario.as_ref(), &played.record().actions, played.state.tick, &ms)
             .map_err(Fail::Usage)?;
-    let (human, skilled) = (Side::of_record(rec), Side::of_game(&g, &skilled_rec));
+    let (mut human, skilled) = (Side::of_record(rec), Side::of_game(&g, &skilled_rec));
+    human.from = log.human_from();
     if json {
         return Ok(serde_json::json!({
             "log": path,
@@ -521,7 +542,7 @@ fn skilled_from_record(path: &str, milestones: &str, ticks: Option<u64>, include
 pub fn run(args: &[String]) -> Result<String, Fail> {
     let mut path = None;
     let (mut json, mut threads, mut ticks) = (false, THREADS, None::<u64>);
-    let (mut include_accelerated, mut skilled) = (false, false);
+    let (mut include_accelerated, mut skilled, mut include_autoplayer) = (false, false, false);
     let mut agents: Option<Vec<String>> = None;
     let mut models: Option<Vec<String>> = None;
     let mut milestones = MILESTONES.to_string();
@@ -532,6 +553,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         match a.as_str() {
             "--json" => json = true,
             "--include-accelerated" => include_accelerated = true,
+            "--include-autoplayer" => include_autoplayer = true,
             "--skilled" => skilled = true,
             "--agents" => agents = Some(crate::lab::agent_list(&val()?)),
             "--humans" => models = Some(list(&val()?)),
@@ -589,7 +611,18 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             "vs-human: {path} used an accelerator (boost, autopilot or debug speed): no human's pace (--include-accelerated to compare anyway)"
         ));
     }
-    let h = playlog::replay(&log, &ms).map_err(|e| Fail::Check(format!("{path}: replay failed: {e}")))?;
+    // A career the live autoplayer played part of (158): the replayed row's build order,
+    // runs and time are partly its, so only `--skilled` (from the takeover on) reads it,
+    // unless asked; then the human's row keeps the milestones met from the takeover on.
+    let from = log.human_from();
+    if from > 0 && !include_autoplayer {
+        return usage(format!(
+            "vs-human: the live autoplayer played {path} to tick {}: --skilled reads the human from there (--include-autoplayer to compare the whole career anyway)",
+            from - 1
+        ));
+    }
+    let mut h = playlog::replay(&log, &ms).map_err(|e| Fail::Check(format!("{path}: replay failed: {e}")))?;
+    h.game.milestones.retain(|_, x| x.tick >= from);
     let span = ticks.unwrap_or(h.game.ticks).max(1);
     let out = crate::experiment::par_map(agents.len(), threads, |j| {
         career::play(&career::Game {
@@ -637,6 +670,9 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
                 None => ", no fingerprint at the log's last tick to check",
             }
         );
+        if from > 0 {
+            let _ = writeln!(t, "The live autoplayer played to tick {} (--include-autoplayer): the human row's milestones count from there; its runs, builds and time are the whole career's.\n", from - 1);
+        }
         t.push_str(&report(&rows, &div, &ms, &humans, &models));
         t
     };

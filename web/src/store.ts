@@ -18,6 +18,8 @@ import {
   type Advanced,
   type AutopilotStatus,
   type AutopilotTarget,
+  type AutoplayLook,
+  type AutoplayParams,
   type InstructionGroup,
   type LastRun,
   type LinesRun,
@@ -31,9 +33,9 @@ import {
   type View,
 } from './engine';
 import { fillRate } from './format';
-import type { Autopilot, Recorder } from './wasm/hh_wasm.js';
+import type { Autopilot, Autoplayer, Recorder } from './wasm/hh_wasm.js';
 import * as playlog from './playlog';
-import { clearSave, loadSave, SAVE_KEY, storageGet, storageSet, writeSave } from './save';
+import { addCheckpoint, dropOldestCheckpoint, clearSave, loadSave, SAVE_KEY, storageGet, storageSet, writeSave, type Checkpoint, type Save } from './save';
 import { clearTold, eventPages, newTold, projectKey, projectPages, runTag, replayPages, sideQuestPages, tellPages, type StoryPage } from './story';
 /** wasm's `advance_run` takes a u32 tick count; larger catch-ups go in chunks. */
 const MAX_CHUNK = 1_000_000;
@@ -520,12 +522,28 @@ function runTicks(ticks: number, toQuest = true): void {
   const run = store.view.run;
   let lines: LinesRun | null = null;
   while (ticks > 0) {
-    const n = Math.min(ticks, MAX_CHUNK);
+    // The autoplayer's look falls due before the next tick: it acts, then the days go on
+    // (a retirement it chose stops them: the summary holds the clock).
+    if (live && live.left <= 0 && autoplayLook()) {
+      // What its actions opened (a popup, the run summary) shows on the day it came, and
+      // holds the clock as a click's would.
+      ranLines = lines;
+      lines = null;
+      refresh();
+      if (head().career.run_number !== run || store.summary || store.storyPages.length > 0) {
+        save();
+        return;
+      }
+    }
+    const n = Math.min(ticks, MAX_CHUNK, live ? live.left : MAX_CHUNK);
     const pre = game.state;
     const r = advance(pre, n);
     game.state = r.state;
     if (r.record) logRecord(r.record);
-    lines = r.lines; // one chunk in practice (MAX_CHUNK); a later one supersedes
+    if (live) live.left -= r.ran;
+    // A forced retirement wakes the autoplayer at the new run's first look.
+    if (live && r.stopped && head().career.run_number !== run) live.left = 0;
+    lines = r.lines; // the last chunk's (a later one supersedes)
     ticks -= r.ran;
     // The run ended on this chunk's last tick (nothing changed before it, or the chunk
     // would have stopped there): its last day's state, again, for the summary's backdrop.
@@ -541,7 +559,19 @@ function save(): void {
   if (stoodDown) return;
   lastSave = performance.now();
   if (lastSave - lastCheckpoint > CHECKPOINT_MS) checkpoint();
-  const failed = writeSave({
+  const s = currentSave();
+  let failed = writeSave(s);
+  // Storage full: the autosave matters more than the oldest checkpoints.
+  while (failed && dropOldestCheckpoint()) failed = writeSave(s);
+  // Said until a save lands again (an action's success clears the notice line, so a save
+  // that fails again says it again): the game is no longer being kept.
+  if (failed && (!saveFailed || store.notice === null)) store.notice = `Autosave failed (${failed}): progress since is not kept in this browser.`;
+  saveFailed = failed !== null;
+}
+
+/** The game in hand as a save (the autosave's, and a checkpoint's). */
+function currentSave(): Save {
+  return {
     careerId: game.careerId,
     revision: engine.rulesRevision(),
     configHash,
@@ -561,11 +591,7 @@ function save(): void {
     speedBeforeStory,
     record: recorder?.to_json() ?? null,
     page: playlog.pageId,
-  });
-  // Said until a save lands again (an action's success clears the notice line, so a save
-  // that fails again says it again): the game is no longer being kept.
-  if (failed && (!saveFailed || store.notice === null)) store.notice = `Autosave failed (${failed}): progress since is not kept in this browser.`;
-  saveFailed = failed !== null;
+  };
 }
 
 export function setNotice(text: string | null): void {
@@ -664,9 +690,10 @@ function observe(): void {
 }
 
 /** Starts a play log for the game in hand; `prior` are its actions taken before. */
-function openLog(prior: Stamped[]): string {
+function openLog(prior: Stamped[], humanFrom?: number): string {
   const id = playlog.newCareerId(game.seed);
   playlog.open(id, {
+    ...(humanFrom !== undefined ? { human_from_tick: humanFrom } : {}),
     career: id,
     rules_revision: engine.rulesRevision(),
     config_hash: configHash,
@@ -691,6 +718,7 @@ export function newGame(seed: string, scenario: Scenario | null, why = 'new game
   // name) and the record carry that.
   seed = String((JSON.parse(state) as { seed: number | string }).seed ?? seed);
   abortAutopilot();
+  stopAutoplay(false);
   if (game) {
     checkpoint();
     playlog.log('career_end', { reason: why });
@@ -748,7 +776,17 @@ export function act(action: Action): boolean {
     setNotice('The run ended just before that: nothing was done.');
     return false;
   }
-  let ok = true;
+  const ok = applyNow(action, run, null);
+  if (ok) store.notice = null;
+  save();
+  refresh();
+  return ok;
+}
+
+/** Applies an action to the game in hand and logs it (`by`: `autoplayer` for the
+ * autoplayer's moves, null for the player's); the one path every action takes. `run`:
+ * the run before it. No save or redraw. */
+function applyNow(action: Action, run: number, by: 'autoplayer' | null): boolean {
   const before = game.state;
   try {
     game.state = engine.apply(game.state, action);
@@ -756,17 +794,14 @@ export function act(action: Action): boolean {
     if (head().career.run_number !== run) endedState = before;
     const tick = head().tick;
     game.actions.push({ tick, action });
-    playlog.log('action', { tick, action, ...pacing() });
+    playlog.log('action', by ? { tick, action, by } : { tick, action, ...pacing() });
     observe();
-    store.notice = null;
+    return true;
   } catch (e) {
-    playlog.log('rejected', { action, error: String(e) });
+    playlog.log('rejected', by ? { action, error: String(e), by } : { action, error: String(e) });
     store.notice = String(e);
-    ok = false;
+    return false;
   }
-  save();
-  refresh();
-  return ok;
 }
 
 /** Applies actions in order, stopping at the first that fails. */
@@ -819,6 +854,8 @@ export function continueAfterRetirement(): void {
 }
 
 export function setCheatsEnabled(on: boolean): void {
+  // Its toolbar goes with the cheats: so does the autoplayer (Off, as its button would).
+  if (!on) setAutoplay(false);
   playlog.log('debug', { what: 'cheats', on });
   store.cheatsEnabled = on;
   storageSet(CHEATS_KEY, on ? '1' : '0');
@@ -879,6 +916,7 @@ function pilotStep(ap: Autopilot): AutopilotStatus {
  * play time in the log (`jump_end` closes them, as for jump ahead). */
 export function runAutopilot(target: AutopilotTarget, agent: string, boost: string, budget: number): void {
   if (pilot || stoodDown || store.summary || store.storyPages.length > 0) return;
+  if (live) return setNotice('The autoplayer is on: switch it off first.');
   setSpeed(0);
   const career = game.careerId;
   const met = pilotMet(career);
@@ -987,6 +1025,137 @@ function pilotBusy(): boolean {
   return true;
 }
 
+// ---- the live autoplayer --------------------------------------------------------------
+// A sim player handed the live game (Matt, 2026-11-28; 158): it plays at the page's speed,
+// looking when its last look said, through the action path every action takes (`applyNow`,
+// tagged `by: autoplayer` in the play log). No stop conditions: it waits while a modal
+// holds the clock, and Off hands the game back, saving a named checkpoint. It comes back
+// Off after a reload (its player's memory is not saved); its choices are kept.
+
+const AUTOPLAY_KEY = 'hh.autoplay';
+
+function loadAutoplayParams(): AutoplayParams {
+  try {
+    const v = JSON.parse(storageGet(AUTOPLAY_KEY) ?? 'null') as Partial<AutoplayParams> | null;
+    return { player: v?.player ?? 'skilled', ideology: v?.ideology ?? 'none' };
+  } catch {
+    return { player: 'skilled', ideology: 'none' };
+  }
+}
+
+/** The toolbar's state: on or off, its choices, the agent spec playing. */
+export const autoplay: { on: boolean; params: AutoplayParams; spec: string } = { on: false, params: loadAutoplayParams(), spec: '' };
+/** The autoplayer at the game, and the ticks to its next look (0 or less: due). */
+let live: { ap: Autoplayer; left: number } | null = null;
+
+/** One look: the autoplayer's actions applied in order (one it can't make here is logged
+ * as rejected and the rest still go), then its next look is set. */
+function autoplayLook(): boolean {
+  if (!live) return false;
+  let look: AutoplayLook;
+  try {
+    look = JSON.parse(live.ap.look(game.state)) as AutoplayLook;
+  } catch (e) {
+    stopAutoplay(false);
+    setNotice(`Autoplayer failed and is off: ${e}`);
+    return false;
+  }
+  live.left = look.next;
+  if (look.actions.length === 0) return false;
+  let run = head().career.run_number;
+  for (const a of look.actions) {
+    applyNow(a, run, 'autoplayer');
+    run = head().career.run_number;
+  }
+  return true;
+}
+
+export function setAutoplay(on: boolean): void {
+  if (on === autoplay.on || stoodDown) return;
+  if (!on) return stopAutoplay(true);
+  if (pilot) return setNotice('The autopilot is playing: Stop it first.');
+  try {
+    live = { ap: engine.autoplayer(game.state, autoplay.params), left: 0 };
+  } catch (e) {
+    return setNotice(`Autoplayer: ${e}`);
+  }
+  autoplay.on = true;
+  autoplay.spec = live.ap.spec();
+  playlog.log('autoplay', { on: true, ...autoplay.params, spec: autoplay.spec });
+  emit();
+}
+
+export function setAutoplayParam(id: keyof AutoplayParams, value: string): void {
+  const params = { ...autoplay.params, [id]: value };
+  if (live) {
+    try {
+      live.ap.set(params.player, params.ideology);
+    } catch (e) {
+      // Refused: the old choice plays on, and the toolbar shows it.
+      setNotice(`Autoplayer: ${e}`);
+      return;
+    }
+    live.left = 0;
+    autoplay.spec = live.ap.spec();
+    playlog.log('autoplay', { on: true, ...params, spec: autoplay.spec });
+  }
+  autoplay.params = params;
+  storageSet(AUTOPLAY_KEY, JSON.stringify(params));
+  emit();
+}
+
+/** Off: the game is the player's again. `keep`: save a named checkpoint of where the
+ * autoplayer left it (not when the career it played is gone). */
+function stopAutoplay(keep: boolean): void {
+  if (!live) return;
+  // The days owed are still the autoplayer's.
+  if (keep) clock.wake();
+  if (!live) return;
+  const ap = live.ap;
+  live = null;
+  autoplay.on = false;
+  autoplay.spec = '';
+  try {
+    ap.free();
+  } catch {}
+  if (!keep) {
+    playlog.log('autoplay', { on: false });
+    emit();
+    return;
+  }
+  const g = head();
+  const name = `autoplay off · Run ${g.career.run_number} day ${g.run.day}`;
+  // No recorder: a loaded checkpoint starts a new record (and log).
+  const failed = addCheckpoint({ name, at: Date.now(), save: { ...currentSave(), record: null, humanFrom: g.tick } });
+  playlog.log('autoplay', { on: false, checkpoint: name });
+  setNotice(failed ? `Autoplayer off; the checkpoint could not be kept (${failed}).` : `Autoplayer off: saved checkpoint "${name}".`);
+}
+
+/** Loads a named checkpoint: the career in play closes its log, and the checkpoint's game
+ * plays on under a new log (its actions so far as the header's prior actions, the human's
+ * play read from where the autoplayer handed it back). The page reloads to it. */
+export function loadCheckpoint(c: Checkpoint): void {
+  if (stoodDown) return setNotice(ANOTHER_TAB);
+  if (c.save.revision !== engine.rulesRevision() || c.save.configHash !== configHash) {
+    return setNotice(`Checkpoint "${c.name}" is from another rules revision or config: it can't load.`);
+  }
+  stopAutoplay(false);
+  abortAutopilot();
+  clock.wake();
+  checkpoint();
+  playlog.log('career_end', { reason: `checkpoint loaded: ${c.name}` });
+  playlog.log('session_end', { reason: 'checkpoint loaded' });
+  // No career id: the load opens a new log for it; paused, as a load after a jump.
+  const failed = writeSave({ ...c.save, careerId: undefined, record: null, speed: 0, page: playlog.pageId });
+  if (failed) return setNotice(`Checkpoint load failed (${failed}).`);
+  // This page writes nothing more over it.
+  stoodDown = true;
+  clock.stop();
+  playlog.flushOnLeave();
+  playlog.close();
+  window.location.reload();
+}
+
 // ---- record and replay check ----------------------------------------------------------
 
 export function record() {
@@ -1027,6 +1196,7 @@ function standDown(): void {
   if (stoodDown) return;
   stoodDown = true;
   abortAutopilot();
+  stopAutoplay(false);
   clock.stop();
   clock.speed = 0;
   store.speed = 0;
@@ -1064,7 +1234,7 @@ export function start(): void {
       game ={ state: s.state, seed: s.seed, scenario: s.scenario, actions: s.actions, careerId: s.careerId ?? '' };
       // A save from before play logs: its log starts now, carrying the actions so far.
       const fresh = !game.careerId;
-      if (fresh) game.careerId = openLog(game.actions);
+      if (fresh) game.careerId = openLog(game.actions, s.humanFrom);
       else playlog.open(game.careerId, null);
       // A save from before play records (or a new log) starts its record now, mid-career.
       startRecorder(fresh ? null : (s.record ?? null), true);
@@ -1139,6 +1309,9 @@ export function start(): void {
     if (stoodDown) return;
     clock.wake();
     checkpoint();
+    // The days to here were the autoplayer's: the log hands the game back now (it comes
+    // back Off).
+    if (live) stopAutoplay(false);
     playlog.log('session_end');
     save();
     playlog.flushOnLeave();

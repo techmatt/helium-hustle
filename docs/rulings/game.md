@@ -124,6 +124,11 @@ Programs have their own part ([programs.md](programs.md)); boredom and ideology 
   discarded, by *Saves* in [engine.md](engine.md)). Every sim player and script picks a cargo. *Defaults (069, 074):* quest 1.2
   teaches it; the sim players' pick is one fixed hand, the first good a pad may carry now
   (`agents::pick_cargo`: Titanium during 1.2, else the loading priority's first); the Launch Pads tile shows a red dot while a working pad has No cargo.
+- **No self-launching pads (Matt, 2026-11-28).** No self-launching pads and no extra pre-1.3
+  launch automation for idle play; playtests decide if anything is needed. Design goal:
+  self-launching should be unwise, since adversaries (speculators) can drive a good's value so
+  low that launching blindly is unprofitable. Casual's pre-1.3 sensitivity (154) is accepted,
+  not a rules problem.
 - **Adversaries are counts of entities (Matt, 2026-11-28; 155; candidate, design doc's
   Adversaries tab, *Entities*).** An adversary is a count of concrete entities (speculator
   funds, rival crews); zero is the goal. Attention is the pressure, hidden from the tracker:

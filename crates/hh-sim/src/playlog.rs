@@ -70,6 +70,10 @@ pub struct Log {
     pub unreadable: Vec<(u64, String)>,
     /// The play record the log carries (logs from 135 on), if any.
     pub record: Option<PlayRecord>,
+    /// The live autoplayer played part of the career (158): the tick it last handed the
+    /// game back (its last move or switch-off, or a checkpoint log's `human_from_tick`).
+    /// The human's play is read from there ([`Log::human_from`]).
+    pub autoplayed_to: Option<u64>,
 }
 
 /// A logged config, read tolerantly (Matt, 2026-11-27): as it is if this build takes it;
@@ -145,6 +149,12 @@ fn as_u64(v: &Value, k: &str, line: usize) -> Result<u64, String> {
 }
 
 impl Log {
+    /// The first tick of the human's own play: 0, or the tick after the live autoplayer's
+    /// last (158). `vs-human` reads the human from here.
+    pub fn human_from(&self) -> u64 {
+        self.autoplayed_to.map_or(0, |t| t + 1)
+    }
+
     /// A log read strictly: its config as logged, or an error.
     pub fn parse(text: &str) -> Result<Log, String> {
         Log::parse_with(text, None)
@@ -193,6 +203,9 @@ impl Log {
             warnings,
             unreadable: Vec::new(),
             record: None,
+            // A checkpoint's log: its record starts fresh at that tick, so the first tick's
+            // observation lists every goal met before it, the autoplayer's too.
+            autoplayed_to: h.get("human_from_tick").and_then(Value::as_u64).map(|t| t + 1),
         };
         let mut record = PlayRecord::default();
         let mut has_record = false;
@@ -233,6 +246,11 @@ impl Log {
         let mut hidden = false;
         for (n, tick, t, v) in parsed {
             let kind = field(&v, "kind", n)?.as_str().ok_or(format!("line {n}: kind"))?.to_string();
+            // The autoplayer's moves (`by`) and its switch-off (158).
+            let by_autoplayer = v.get("by").and_then(Value::as_str) == Some("autoplayer");
+            if by_autoplayer || (kind == "autoplay" && v.get("on").and_then(Value::as_bool) == Some(false)) {
+                log.autoplayed_to = Some(log.autoplayed_to.map_or(tick, |t| t.max(tick)));
+            }
             match kind.as_str() {
                 "record_start" | "snapshot" | "landmark" | "event" | "run_end" => {
                     has_record = true;
@@ -692,6 +710,9 @@ pub fn report(path: &str, log: &Log, r: &Replayed, milestones: Milestones, human
     if log.accelerated {
         let _ = writeln!(t, "ACCELERATED: an accelerator (boost, autopilot or debug speed) was used: not a human's pace");
     }
+    if let Some(to) = log.autoplayed_to {
+        let _ = writeln!(t, "AUTOPLAYER: the live autoplayer played to tick {to}; the human's play is from there");
+    }
     for w in &log.warnings {
         let _ = writeln!(t, "warning: {w}");
     }
@@ -756,4 +777,53 @@ pub fn report(path: &str, log: &Log, r: &Replayed, milestones: Milestones, human
     t.push('\n');
     t.push_str(&r.career_log);
     t
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn log_with(header_extra: Value, lines: &[Value]) -> Log {
+        let c = Config::from_json(include_str!("../../../configs/baseline.json")).unwrap();
+        let mut h = serde_json::json!({
+            "kind": "header", "format": FORMAT, "career": "t", "rules_revision": RULES_REVISION,
+            "config_hash": c.hash(), "config": c, "seed": "1", "scenario": null, "prior_actions": [],
+        });
+        for (k, v) in header_extra.as_object().unwrap() {
+            h[k] = v.clone();
+        }
+        let text: String = std::iter::once(&h).chain(lines).map(|l| format!("{l}\n")).collect();
+        Log::parse(&text).unwrap()
+    }
+
+    fn line(kind: &str, tick: u64, extra: Value) -> Value {
+        let mut l = serde_json::json!({"t": tick as f64, "kind": kind, "tick": tick, "run": 1, "day": tick, "speed": 1});
+        for (k, v) in extra.as_object().unwrap() {
+            l[k] = v.clone();
+        }
+        l
+    }
+
+    /// The live autoplayer's moves and switch-off set where the human's play starts (158);
+    /// a log without them is all human, and a checkpoint log's header carries it.
+    #[test]
+    fn autoplayer_moves_mark_where_the_human_takes_over() {
+        let buy = serde_json::json!({"type": "buy", "building": "solar_panel"});
+        let human = log_with(serde_json::json!({}), &[line("action", 5, serde_json::json!({"action": buy}))]);
+        assert_eq!((human.autoplayed_to, human.human_from()), (None, 0));
+        let mixed = log_with(
+            serde_json::json!({}),
+            &[
+                line("autoplay", 0, serde_json::json!({"on": true})),
+                line("action", 40, serde_json::json!({"action": buy, "by": "autoplayer"})),
+                line("autoplay", 90, serde_json::json!({"on": false})),
+                line("action", 120, serde_json::json!({"action": buy})),
+            ],
+        );
+        assert_eq!(mixed.human_from(), 91);
+        assert!(!mixed.accelerated, "the autoplayer is no accelerator");
+        assert_eq!(mixed.actions.len(), 2, "its moves replay with the rest");
+        let resumed = log_with(serde_json::json!({"human_from_tick": 300}), &[]);
+        assert_eq!(resumed.human_from(), 302, "the record's catch-up tick is the autoplayer's");
+    }
 }

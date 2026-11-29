@@ -37,6 +37,9 @@ interface Header {
   scenario: Scenario | null;
   /** Actions taken before this log began (a career joined mid-way). */
   prior_actions: Stamped[];
+  /** A log opened from an autoplayer checkpoint: the tick the autoplayer handed the game
+   * back (the prior actions up to it are partly its; `vs-human` reads the human from here). */
+  human_from_tick?: number;
 }
 
 type Line = Record<string, unknown>;

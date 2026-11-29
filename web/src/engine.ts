@@ -795,7 +795,27 @@ export const engine = {
     new wasm.Autopilot(state, target, agent, boost, budget, JSON.stringify(met)),
   autopilotInfo: (): { agent: string; boost: string; steps: { id: string; name: string }[] } =>
     JSON.parse(wasm.autopilot_info()),
+  /** The live autoplayer (`hh_sim::live`): a sim player that looks when told, returning
+   * its actions for the page to apply and the ticks to its next look. Free it when done. */
+  autoplayer: (state: string, params: AutoplayParams): wasm.Autoplayer => new wasm.Autoplayer(state, params.player, params.ideology),
+  autoplayerInfo: (): AutoplayerInfo => JSON.parse(wasm.autoplayer_info()),
 };
+
+/** The autoplayer's choices (`autoplayer_info`): more parameters join the list. */
+export interface AutoplayerInfo {
+  params: { id: keyof AutoplayParams; label: string; options: { id: string; says: string }[] }[];
+}
+
+export interface AutoplayParams {
+  player: string;
+  ideology: string;
+}
+
+/** `hh_sim::live::Look`. */
+export interface AutoplayLook {
+  actions: Action[];
+  next: number;
+}
 
 export type AutopilotTarget = 'milestone' | 'quest' | 'end';
 
