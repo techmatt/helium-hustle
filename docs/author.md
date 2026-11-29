@@ -14,12 +14,23 @@ command buys (circuits) works toward that input's maker, or the building that un
 (`requires`). A resolved target still past a cap (a Storage Depot priced past one) gives way to the
 building itself if under its caps, else is skipped (a maker step past a cap is skipped). It
 buys others only from credits past the target's price.
+
+**The whole chain at a look** (Matt, 2026-11-28; 154). Every player's main program bridges
+what the target is still short of past what its makers make before the next look (the hand
+plan from credits past the price; the standing cycle from what it earns during the gap). At
+sparse looks (gap past `hand_gap`, the builder's `horizon`): a target short of an input no
+owned building makes, whose shortfall would cost more by `buy_*` than the input's cheapest
+maker (its own short inputs bought too), works toward the maker first (a Smelter, not twenty
+bought titanium for a Fabricator); a full pad launches before building; a building whose
+every product sits at its cap, with no pad or building taking it, pauses while another is
+short of an input it eats (never a power maker). Looking often, the maker-first step cost the
+medium plan its run-1 projects on seeds 100-102, so it stays a sparse-look rule.
 How it writes the main program depends on the gap to its next look ([agents.md](agents.md#when-it-looks)):
 
 | Program | Template | Processors |
 |---|---|---|
 | 1, gap ≤ `hand_gap` | a plan to the next look: `launch_pads` if a pad is full and fueled (with `wait_demand=1`, only into HIGH demand or better, MEDIUM once the good piles at its cap); `buy_propellant` × the fuel short when a pad is within 25 of full; `load_pads` × the loads that would move cargo, at most `loads`; `buy_*` × the target's missing titanium, regolith or ice as far as spare credits go; then `cloud_compute` × 2 × `max_gap` × processors | the rest |
-| 1, longer gaps | a standing cycle that earns before it spends: `load_pads × loads`, `launch_pads`, `cloud_compute × loads`, `buy_propellant × fuel`, `buy_*` × the target's missing inputs no building makes, at most `loads` | the rest |
+| 1, longer gaps | a standing cycle that earns before it spends: `load_pads × loads`, `launch_pads`, `cloud_compute × loads`, `buy_propellant × fuel`, `buy_*` × the target's missing inputs past what their makers make before the next look, at most `loads` | the rest |
 | 2 | `dream` | 1 while boredom is past `dream_at`% of its cap and the run still builds |
 | 3 | `fund_<axis>`: the first of humanist, rationalist, nationalist whose persistent project isn't done | 1 when 3 or more are left |
 | 4 | `promote_<good>` per pad good, `disrupt_speculators` | 1 when 3 or more are left |

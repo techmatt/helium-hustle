@@ -99,11 +99,11 @@
       ]
     },
     "casual": {
-      "budget": 3000,
-      "evals": 265,
-      "knobs": "min_gap=120,reserve=0,loads=40",
+      "budget": 4000,
+      "evals": 478,
+      "knobs": "min_gap=120",
       "max_ticks": 4000,
-      "score": "ruling 0, rank5 0, days 20077, credits 28652",
+      "score": "ruling 0, rank5 0, days 18641, credits 30372",
       "seeds": [
         100,
         101,
@@ -111,6 +111,7 @@
         103
       ],
       "starts": [
+        "casual",
         "medium",
         "hand",
         "skilled"
@@ -434,12 +435,16 @@
       ]
     },
     "casual": {
-      "note": "hh-sim search --tier casual: ruling 0, rank5 0, days 20077, credits 28652",
+      "note": "hh-sim search --tier casual: ruling 0, rank5 0, days 18641, credits 30372",
       "phases": [
         {
-          "from": "start",
-          "research": [
-            "regolith_processing"
+          "from": "start"
+        },
+        {
+          "from": "quest:qfull_load",
+          "bank": [
+            "blueprint_archive",
+            "lunar_cartography"
           ]
         }
       ]

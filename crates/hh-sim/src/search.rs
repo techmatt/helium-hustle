@@ -227,11 +227,10 @@ impl Mode {
 /// The casual player's knobs (player strategy, docs/rulings/sim.md), as in the ladder's
 /// `casual=author:<these>,plan=casual` (experiments/ladder.json, experiments/balance.json):
 /// its looks at least 120 ticks apart (Matt, 2026-11-28; 149: casual's plan is searched
-/// at casual's own looks), no energy reserve held (`reserve=0`: at sparse looks the
-/// builder's reserve kept the Smelter waiting on a Solar Panel short of titanium, and
-/// run 1 earned nothing) and longer standing cycles (`loads=40`). 149's sweep:
-/// experiments/results/149_casual_plan_search/.
-pub const CASUAL_KNOBS: &str = "min_gap=120,reserve=0,loads=40";
+/// at casual's own looks) and nothing else: 149's `reserve=0,loads=40` went once the
+/// author resolved a whole purchase chain at a look (154,
+/// experiments/results/154_sparse_look_play/).
+pub const CASUAL_KNOBS: &str = "min_gap=120";
 
 /// `k=v,...` integer knobs (`--knobs`).
 fn parse_knobs(s: &str) -> Result<Knobs, String> {
@@ -764,15 +763,15 @@ mod tests {
         }
     }
 
-    /// The committed casual plan is coarse and, at casual's knobs, takes run 1 past the
-    /// Blueprints on seed 0 (149's bar: real run-1 progress at sparse looks).
+    /// The committed casual plan is coarse and, at casual's looks alone (no other knob),
+    /// reaches 1.3 Full Load and 1.4 Supply Line in run 1 on seed 0 (154's bar: real
+    /// run-1 progress at sparse looks that doesn't hinge on a knob).
     #[test]
-    fn the_casual_plan_gets_past_the_blueprints() {
+    fn the_casual_plan_reaches_supply_line() {
         let config = Config::from_json(include_str!("../../../configs/baseline.json")).unwrap();
         let plan = PlanFile::named("casual").unwrap();
         assert!(coarse(&plan), "{plan:?}");
         let r = run1(&config, 0, &parse_knobs(CASUAL_KNOBS).unwrap(), &plan, 4000).unwrap();
-        let past = r.research.iter().filter(|(id, _)| !id.ends_with("_blueprints")).count();
-        assert!(past > 0 && r.quests.contains_key("qfull_load"), "{r:?}");
+        assert!(r.quests.contains_key("qfull_load") && r.quests.contains_key("qtrade"), "{r:?}");
     }
 }

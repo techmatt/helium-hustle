@@ -1,0 +1,42 @@
+search casual: seeds 100..103, budget 4000, 478 plans played in 30 s
+start casual: ruling 0, rank5 0, days 18641, credits 28755
+start medium: ruling 0, rank5 0, days 19585, credits 24661
+start hand: ruling 0, rank5 0, days 18643, credits 28269
+start skilled: ruling 0, rank5 0, days 19585, credits 24659
+casual: local best ruling 0, rank5 0, days 18641, credits 28755
+hand: ruling 0, rank5 0, days 18641, credits 30372 (evals 122)
+hand: local best ruling 0, rank5 0, days 18641, credits 30372
+medium: ruling 0, rank5 0, days 18641, credits 28755 (evals 264)
+medium: local best ruling 0, rank5 0, days 18641, credits 28755
+skilled: ruling 0, rank5 0, days 18641, credits 28755 (evals 403)
+skilled: local best ruling 0, rank5 0, days 18641, credits 28755
+simpler (size 7): ruling 0, rank5 0, days 18641, credits 30372 (evals 465)
+simpler (size 6): ruling 0, rank5 0, days 18641, credits 30372 (evals 469)
+simpler (size 5): ruling 0, rank5 0, days 18641, credits 30372 (evals 473)
+simpler (size 4): ruling 0, rank5 0, days 18641, credits 30372 (evals 476)
+
+best: ruling 0, rank5 0, days 18641, credits 30372
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Credits |
+|---|---|---|---|---|---|---|---|
+| 100 | 1630 (forced) | 1200 | 1340 | - | - | 2 | 7787 |
+| 101 | 1630 (forced) | 1200 | 1340 | - | - | 2 | 7730 |
+| 102 | 1630 (forced) | 1200 | 1301 | - | - | 2 | 7813 |
+| 103 | 1630 (forced) | 1200 | 1340 | - | - | 2 | 7042 |
+
+{
+  "note": "131's committed run-1 rule, uncommitted: two labs and the bank during 1.4, both projects side by side once open",
+  "phases": [
+    {
+      "from": "start"
+    },
+    {
+      "from": "quest:qfull_load",
+      "bank": [
+        "blueprint_archive",
+        "lunar_cartography"
+      ]
+    }
+  ]
+}
+written to configs/sim/plans/rules53.json (tier casual); rebuild to play it

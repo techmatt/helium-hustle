@@ -341,9 +341,31 @@ impl Author {
 
     /// Pauses buildings that eat a material the target is short of (regolith,
     /// ice, titanium, circuits), so the stock can build up; runs everything
-    /// else at full.
-    fn pause_for(&self, p: &mut Player, target: Option<&str>) {
+    /// else at full. At sparse looks (`sparse`) it also pauses a building whose
+    /// every product sits at its cap, with no pad taking it and no building
+    /// eating it, while another building is short of an input it eats: three
+    /// Smelters at a full titanium store ate the regolith 1.3's Refinery needed
+    /// for a whole look (154). Never a power maker.
+    fn pause_for(&self, p: &mut Player, target: Option<&str>, sparse: bool) {
         let v = p.view();
+        // The inputs a starved building is actually short of.
+        let starved: Vec<&str> = v
+            .buildings
+            .iter()
+            .filter(|b| b.active > 0 && b.stall == Some(hh_core::state::Stall::InputStarved))
+            .flat_map(|b| {
+                b.upkeep.iter().filter(move |(r, need)| amount(v, r) < need.mul_int(b.active as i64)).map(|(r, _)| r.as_str())
+            })
+            .collect();
+        let shipped = |res: &str| v.pads.iter().any(|p| p.active && p.good.as_deref() == Some(res) && p.cargo < p.capacity);
+        let eaten = |res: &str| v.buildings.iter().any(|x| x.owned > 0 && x.upkeep.contains_key(res));
+        let wasted = |b: &hh_core::view::BuildingView| {
+            sparse
+                && !b.produces.is_empty()
+                && !b.produces.contains_key("energy")
+                && b.produces.keys().all(|r| cap(v, r).is_some_and(|c| amount(v, r) >= c) && !shipped(r) && !eaten(r))
+                && b.upkeep.keys().any(|r| r != "energy" && starved.contains(&r.as_str()))
+        };
         let short: Vec<String> = target
             .and_then(|t| v.buildings.iter().find(|b| b.id == t))
             .map(|b| {
@@ -359,7 +381,7 @@ impl Author {
             .iter()
             .filter(|b| b.owned > 0)
             .filter_map(|b| {
-                let pause = self.pause && b.upkeep.keys().any(|res| short.contains(res));
+                let pause = (self.pause && b.upkeep.keys().any(|res| short.contains(res))) || wasted(b);
                 let want = if pause { 0 } else { b.owned };
                 (b.active != want).then(|| Action::SetActive { building: b.id.to_string(), active: want })
             })
@@ -430,6 +452,12 @@ impl Author {
                 continue;
             };
             let t = b.id.to_string();
+            // The whole chain at a look (Matt, 2026-11-28; 154): an input bought
+            // by command costing more than an idle maker of it works toward the
+            // maker first (a Smelter, not 20 bought titanium a Fabricator).
+            if let Some(step) = self.maker_first(v, b).filter(|_| self.b.horizon > 0) {
+                return Some(step);
+            }
             let mut ok = true;
             for (res, &need) in &b.cost {
                 if amount(v, res) >= need || res == "credits" {
@@ -450,6 +478,55 @@ impl Author {
             }
             if ok {
                 return Some(t);
+            }
+        }
+        None
+    }
+
+    /// For a target short of an input no running building makes: its
+    /// cheapest unlocked maker, resolved, when that costs fewer credits than
+    /// the shortfall bought by command (154). None when bridging is cheaper,
+    /// the maker is over a cap, or it is the target itself.
+    fn maker_first(&self, v: &View, b: &hh_core::view::BuildingView) -> Option<String> {
+        for (res, &need) in &b.cost {
+            let have = amount(v, res);
+            // Owned, not running, counts too: a maker paused at its cap is no
+            // reason to buy another.
+            let owned = v.buildings.iter().any(|x| x.owned > 0 && x.produces.contains_key(res));
+            if res == "credits" || have >= need || owned {
+                continue;
+            }
+            let bridge = BRIDGES
+                .iter()
+                .find(|(r, c)| r == res && command_unlocked(v, c))
+                .map(|(_, c)| command_cost(v, c, "credits").mul_int(ceil_int(need - have)));
+            let Some(bridge) = bridge else { continue };
+            let maker = v
+                .buildings
+                .iter()
+                .filter(|m| m.unlocked && m.id != b.id && m.produces.contains_key(res) && !over_cap(v, m))
+                .min_by_key(|m| credits_price(m));
+            let Some(m) = maker else { continue };
+            // The maker's own price, its short inputs bought by command too
+            // (one no command buys and nothing makes rules it out).
+            let mut price = credits_price(m);
+            let mut ok = true;
+            for (r, &n) in m.cost.iter().filter(|(r, _)| *r != "credits") {
+                let short = n - amount(v, r);
+                if short <= Fx::ZERO || made(v, r) {
+                    continue;
+                }
+                match BRIDGES.iter().find(|(x, c)| x == r && command_unlocked(v, c)) {
+                    Some((_, c)) => price += command_cost(v, c, "credits").mul_int(ceil_int(short)),
+                    None => ok = false,
+                }
+            }
+            if !ok || price >= bridge {
+                continue;
+            }
+            let step = self.b.resolve(v, m.id);
+            if step != b.id && v.buildings.iter().any(|x| x.id == step && !over_cap(v, x)) {
+                return Some(step.to_string());
             }
         }
         None
@@ -704,7 +781,7 @@ impl Author {
             let fill = (2 * self.max_gap.max(gap) * u64::from(left.max(1))).min(1000) as u32;
             hand_plan(v, &pads, target, filler, fill, self.wait_demand, self.loads)
         } else {
-            standing_cycle(v, &pads, target, filler, self.loads)
+            standing_cycle(v, &pads, target, filler, self.loads, gap)
         };
         // Science for the next Blueprints on sale, ahead of the rest, from the
         // credits past the target's price (as the bridges buy).
@@ -962,6 +1039,8 @@ impl Agent for Author {
         };
         self.follow_plan(p.view());
         self.b.reserve = self.dir.energy_reserve(self.reserve, p.view());
+        // The last gap stands in for the next (it is chosen after building).
+        self.b.horizon = if self.gap > self.hand_gap { self.gap } else { 0 };
         self.track(p.view());
         if run != self.run || built != self.built {
             self.run = run;
@@ -980,6 +1059,11 @@ impl Agent for Author {
                 return;
             }
         }
+        // At sparse looks a full pad launches before building, so the look sees
+        // it empty (154).
+        if self.gap > self.hand_gap {
+            super::hand_launch(p);
+        }
         self.research(p);
         let target = self.build(p);
         let v = p.view();
@@ -991,7 +1075,7 @@ impl Agent for Author {
         let gap = self.plan_gap(p.view(), target.as_deref());
         // Pausing pays only while it looks often enough to undo it.
         let paused = if gap <= self.hand_gap && self.dir.pause.unwrap_or(self.pause) { target.as_deref() } else { None };
-        self.pause_for(p, paused);
+        self.pause_for(p, paused, gap > self.hand_gap);
         self.projects(p, target.as_deref());
         super::pick_cargo(p);
         super::hand_launch(p);

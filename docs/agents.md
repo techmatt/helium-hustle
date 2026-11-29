@@ -13,7 +13,7 @@ guard engine and agent code.
 |---|---|---|
 | `random` | **Fixture**: uniform actions; replay, refusal and robustness floor | ladder, `PINNED` |
 | `greedy` | **Fixture**: the builder alone (no programs, projects or retirement) | ladder, `PINNED` |
-| `casual` (`author:min_gap=120,reserve=0,loads=40,plan=casual`) | **Casual tier**: its own coarse plan at sparse looks (`min_gap`); no energy reserve, long standing cycles | ladder, the judge (`balance.json`) |
+| `casual` (`author:min_gap=120,plan=casual`) | **Casual tier**: its own coarse plan at sparse looks (`min_gap`), the author's knobs otherwise | ladder, the judge (`balance.json`) |
 | `author` (`author:plan=medium`) | **Medium tier**: programs, research, projects, Dream, retirement, on the searched coarse plan (*Plans*) | ladder, the judge, `axes` medium (`commit=k,plan=axis_<axis>_medium`) |
 | `proxy` (`author:plan=skilled`) | **Cheaper skilled proxy**: the skilled plan without rollouts, checked against the oracle | `hh-sim search --agent` |
 | `handsoff` | **Measure**: Act 1's exit, automation alone ([rulings/sim.md](rulings/sim.md)) | ladder *Hands-off*, `HANDSOFF_PIN` |
@@ -105,10 +105,10 @@ any player's; `--knobs k=v,...` plays plans at other author knobs.
 
 | Rung | What it does |
 |---|---|
-| `random` | Each look, `actions` times: one action uniform over what the view offers (an affordable building or research, land, a short random program on a random program, free processors to a random program, a random rate on an open project); points a No-cargo pad at the first good it may carry (`pick_cargo`), launches a full pad by hand; retires with chance 1 in `retire_odds` a look; looks every `every` ticks. |
+| `random` | Each look, `actions` times: one action uniform over what the view offers (`Random::act`); the pad hand below; retires with chance 1 in `retire_odds` a look; looks every `every` ticks. |
 | `greedy` | The **builder**: buys the best-scored building it can afford (land included), up to `buys` a look, never saving; the cheapest affordable research; one command on the first program with every processor, chosen afresh each look. No projects, no voluntary retirement. Looks again when its target comes within reach, at most `max_gap` ticks on. |
-| `author` | The **program author**: the builder's score, but saves for its target; writes condition programs kept in the library; research, projects (the cheapest open `run` one beside the first other in `PROJECTS` order: re-funded after a timeline's end), ideology, Dream, market commands; retires a stale run. `all_research` is a no-op today (the author looks only at `RESEARCH`). |
-| `handsoff` | **Automation alone**: the author's until the run `if` opens in (the loadout guards with `if`; again once a timeline's end closes it), then from the next run it loads the best known loadout (`configs/sim/handsoff_loadout.txt`) and seats processors at each reset; its one hand is a stale-run retirement, a backstop to the loadout's own `retire` line. |
+| `author` | The **program author** ([author.md](author.md)): the builder's score, but saves for its target; condition programs kept in the library; research, projects, ideology, Dream, market; retires a stale run. |
+| `handsoff` | **Automation alone**: the author's until `if` opens, then from the next run the best known loadout (`configs/sim/handsoff_loadout.txt`, below) at each reset; its one hand is a stale-run retirement. |
 | `oracle` | The **ceiling** ([oracle.md](oracle.md)). Profiles: `profile` 0 milestones, 1 credits, 2 ideology, 3 builder, 4 quests. |
 
 Knobs and their defaults: each rung's `KNOBS` list (`random.rs`, `builder.rs`, `author.rs`,
@@ -126,12 +126,17 @@ building in `WEIGHTS`; `decay` sets one for all), then:
 
 - 0 if every product sits at its cap (no more of a capped pile);
 - +`starved`% for the maker of an input some building is starved of (Solar Panel for energy);
+- at sparse looks (`horizon`, the author's gap past `hand_gap`; 154): a pad with room keeps
+  its good from counting as capped, and +`starved`% for the maker of a pad's good nothing
+  running makes, of He-3 during 1.3 Full Load, and (Launch Full Pads open) of a pad's good
+  its makers can't make two pads of before the next look;
 - +`starved`% for the first Launch Pad while a tradeable good sits at its cap.
 
 The best is then **resolved** to what it needs first, a few steps deep: an energy user that
 would leave less than `reserve` spare energy a day (content rates of owned buildings, paused ones counted as running, so the author's pause
 doesn't flip its target) gives
-way to a Solar Panel; a price past a cap gives way to a Storage Depot (a Battery for energy).
+way to a Solar Panel, unless (at sparse looks) the panel waits on what the user makes and the user still runs
+without the reserve (a Smelter for the panel's titanium, 154); a price past a cap gives way to a Storage Depot (a Battery for energy).
 Land is bought first when short and credits cover it and the price.
 
 Every player (random, greedy, the author and those built on it) has one fixed hand on pads:
@@ -139,7 +144,9 @@ a pad with No cargo, or a first pad on another good (empty, or its cargo fits ba
 stockpile), carries the first good a pad may carry now (`pad_goods`: Titanium during 1.2,
 then He-3; `agents::pick_cargo`, each look; the golden script re-points every empty pad
 likewise). Until Launch Full Pads opens (1.3), every player hand-launches a full pad or one
-holding a `launch_cargo` quest's amount (`agents::hand_launch`). The hands-off loadout
+holding a `launch_cargo` quest's amount (`agents::hand_launch`; so 1.3, a full pad of He-3,
+always needs a Refinery and a hand look), and a pad it empties takes
+its cargo pick in the same look (else the standing cycle reloads the old good). The hands-off loadout
 sets `set pads he3 up to 1`.
 
 A hand-played command (`hand_command`, greedy's): launch a full fueled pad; fuel a full pad;

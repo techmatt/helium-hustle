@@ -1,0 +1,3 @@
+## 2026-11-28_12-30-20_cca78c_seed-0: 115 actions
+run 1: 84 distinct game days with an action; days between them median 9, p90 48, max 251
+run 1: actions 115, visits (gap > 1.0 min) 5, last action day 1609; game days between visits median 349.5, max 888; gap_min median 0.08, p90 0.38, max 5.58; look_min median 0.17, p90 0.85

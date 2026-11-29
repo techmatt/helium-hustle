@@ -120,6 +120,12 @@ differ by as much), so a 3-seed difference of one or two cases is noise.
 Every read of another tree runs from that tree's root (*Paths*, above): a base binary run in
 the branch's worktree reads the branch's `configs/` and may fail to load them.
 
+**A sim-player change is read for every tier, not just its target.** The builder and the
+author are shared, and a loss can show only on a fresh seed (154: the skilled proxy lost
+Lunar Cartography on 3172 alone). The quick read is one player's run-1 table a seed:
+`hh-sim search --tier casual --agent SPEC --seeds N --first-seed S`, well under a second a
+seed (`experiments/results/154_sparse_look_play/read.sh` loops it over specs).
+
 - **Main, or any commit:** `python scripts/baseline.py <rev>` extracts it (`git archive`, no
   worktree registered) to `out/baseline/<sha>/`, builds its release `hh-sim` in its own
   target dir and prints the copy's root and binary: run the binary from that root. It sees

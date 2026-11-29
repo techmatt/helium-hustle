@@ -78,7 +78,7 @@ pub(super) fn hand_plan(
 /// The main program for longer gaps: a standing cycle that ships and earns
 /// unattended. It earns before it spends, so a cycle started broke still pays
 /// its way.
-pub(super) fn standing_cycle(v: &View, pads: &[&PadView], target: Option<&str>, filler: &str, loads: u32) -> Vec<Entry> {
+pub(super) fn standing_cycle(v: &View, pads: &[&PadView], target: Option<&str>, filler: &str, loads: u32, gap: u64) -> Vec<Entry> {
     let e = Entry::command;
     let mut lines = Vec::new();
     let shipping = pads.first().filter(|_| command_unlocked(v, "load_pads"));
@@ -90,20 +90,27 @@ pub(super) fn standing_cycle(v: &View, pads: &[&PadView], target: Option<&str>, 
     if let Some(pad) = shipping {
         lines.push(e("buy_propellant", pad.fuel.floor_int().max(1) as u32));
     }
-    // Bridges for the target's inputs no building makes (`loads` caps the
-    // overbuy). Bridging what a building makes too, as far as spare credits
-    // go, got the casual author its second processor in run 1 but cost it
-    // the first shipment there (4 seeds).
+    // Bridges for what the target lacks past what its makers make before the
+    // next look (154: a look leaves no input for the next one), `loads` capping
+    // the overbuy a cycle.
+    // Not held to the credits past the price at the look, as the hand plan's
+    // are: the cycle buys from what it earns during the gap (capped that way, 1.3
+    // came a look later under `loads` 30-60 on seeds 0, 100-103; 154).
     if let Some(b) = target.and_then(|t| v.buildings.iter().find(|b| b.id == t)) {
         for &(res, cmd) in INPUT_BRIDGES {
-            let need = b.cost.get(res).copied().unwrap_or(Fx::ZERO) - amount(v, res);
-            let made = made(v, res);
-            if need > Fx::ZERO && !made && command_unlocked(v, cmd) {
+            let rate = if made(v, res) { rate(v, res).max(Fx::ZERO) } else { Fx::ZERO };
+            let need = b.cost.get(res).copied().unwrap_or(Fx::ZERO) - amount(v, res) - rate.mul_int(gap as i64);
+            if need > Fx::ZERO && command_unlocked(v, cmd) {
                 lines.push(e(cmd, need.floor_int().saturating_add(1).min(i64::from(loads)) as u32));
             }
         }
     }
     lines
+}
+
+/// A resource's net change a day in the view.
+fn rate(v: &View, res: &str) -> Fx {
+    v.resources.iter().find(|r| r.id == res).map_or(Fx::ZERO, |r| r.change_per_day)
 }
 
 /// Dream processors while holding boredom down (`sustain`): enough to

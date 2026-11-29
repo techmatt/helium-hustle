@@ -7,9 +7,11 @@
 //! needs read from the view:
 //! - a building whose every product sits at its cap scores 0 (no more of a
 //!   capped pile);
-//! - an input a building is starved of raises its maker by `starved`%;
+//! - an input a building is starved of, or a pad's cargo nothing running
+//!   makes, raises its maker by `starved`%;
 //! - an energy user that would leave less than `reserve` spare energy a day
-//!   gives way to a Solar Panel.
+//!   gives way to a Solar Panel, unless (at sparse looks) the panel waits on what that user
+//!   makes and the user still runs (spare stays at or above 0).
 //!
 //! A target priced past a cap gives way to a Storage Depot (a Battery for
 //! energy); one short of land buys land first when credits allow.
@@ -55,6 +57,8 @@ const MAKERS: &[(&str, &str)] = &[
     ("energy", "solar_panel"),
     ("regolith", "excavator"),
     ("ice", "ice_extractor"),
+    ("titanium", "smelter"),
+    ("he3", "refinery"),
     ("circuits", "fabricator"),
     ("propellant", "electrolysis"),
 ];
@@ -80,6 +84,9 @@ pub struct Builder {
     pub starved: i64,
     /// Spare energy a day an energy user must leave.
     pub reserve: Fx,
+    /// Ticks to the next look when looks are sparse (the author sets it past
+    /// its `hand_gap`), else 0: a pad its makers can't fill by then raises them.
+    pub horizon: u64,
 }
 
 impl Builder {
@@ -88,6 +95,7 @@ impl Builder {
             decay: k.0.get("decay").map(|d| (*d).clamp(1, 100)),
             starved: k.get("starved", 100).max(0),
             reserve: Fx::from_int(k.get("reserve", 3).max(0)),
+            horizon: 0,
         }
     }
 
@@ -105,6 +113,28 @@ impl Builder {
                 }
             }
         }
+        // At sparse looks (`horizon`, the ticks to the next look; 154: at casual's
+        // looks nothing else brought the Refinery), a pad's cargo nothing running
+        // makes is starved too: the pad waits on it. So is He-3 while 1.3 Full Load
+        // asks for a full pad of it (its goal text; mirrors content/events.json
+        // `qfull_load`'s condition). Once programs launch full pads, so is a pad's
+        // good its makers can't make two pads of before the next look (earlier, it
+        // took 1.3's Refinery a look later).
+        let sparse = self.horizon > 0;
+        let launches = super::command_unlocked(v, "launch_pads");
+        for pad in v.pads.iter().filter(|p| sparse && p.active) {
+            let Some(g) = pad.good.as_deref() else { continue };
+            // What its owned makers make at full (a starved maker's net rate of 0
+            // would keep raising more starved makers).
+            let rate: Fx = v.buildings.iter().map(|b| b.produces.get(g).copied().unwrap_or(Fx::ZERO).mul_int(b.owned as i64)).fold(Fx::ZERO, |a, x| a + x);
+            let slow = launches && rate.mul_int(self.horizon as i64) < pad.capacity.mul_int(2);
+            if !super::made(v, g) || slow {
+                starved.insert(g);
+            }
+        }
+        if sparse && v.quest.as_ref().is_some_and(|q| q.kind == "launch_full") && !super::made(v, "he3") {
+            starved.insert("he3");
+        }
         let glut = v.markets.iter().any(|m| super::cap(v, &m.good).is_some_and(|c| amount(v, &m.good) >= c));
         let mut out: Vec<(String, i64)> = Vec::new();
         for b in v.buildings.iter().filter(|b| b.unlocked) {
@@ -114,8 +144,11 @@ impl Builder {
             for _ in 0..b.owned.min(64) {
                 s = s * keep / 100;
             }
+            // At sparse looks a pad with room for the good takes from the pile (154:
+            // He-3 at its cap the look a full pad launched scored the Refinery 0).
+            let shipped = |res: &str| sparse && v.pads.iter().any(|p| p.active && p.good.as_deref() == Some(res) && p.cargo < p.capacity);
             let capped = !b.produces.is_empty()
-                && b.produces.keys().all(|res| super::cap(v, res).is_some_and(|c| amount(v, res) >= c));
+                && b.produces.keys().all(|res| super::cap(v, res).is_some_and(|c| amount(v, res) >= c) && !shipped(res));
             if capped {
                 s = 0;
             }
@@ -164,7 +197,15 @@ impl Builder {
     fn resolve_once<'v>(&self, v: &'v View, id: &'v str) -> &'v str {
         let Some(b) = v.buildings.iter().find(|b| b.id == id) else { return id };
         let uses = b.upkeep.get("energy").copied().unwrap_or(Fx::ZERO);
-        if uses > Fx::ZERO && Self::energy_spare(v) - uses < self.reserve && unlocked(v, "solar_panel") {
+        let spare = Self::energy_spare(v) - uses;
+        // Not when the panel waits on what this building makes and it runs
+        // without the reserve (a Smelter for the panel's titanium; 154).
+        let waits_on_it = self.horizon > 0 && v
+            .buildings
+            .iter()
+            .find(|s| s.id == "solar_panel")
+            .is_some_and(|s| s.cost.iter().any(|(res, &need)| b.produces.contains_key(res) && super::amount(v, res) < need));
+        if uses > Fx::ZERO && spare < self.reserve && unlocked(v, "solar_panel") && !(waits_on_it && spare >= Fx::ZERO) {
             return "solar_panel";
         }
         for (res, &price) in &b.cost {

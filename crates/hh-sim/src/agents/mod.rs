@@ -331,8 +331,14 @@ pub fn hand_launch(p: &mut Player) {
         })
         .map(|i| i as u32)
         .collect();
+    let launched = !pads.is_empty();
     for pad in pads {
         let _ = p.apply(&Action::Launch { pad });
+    }
+    // An emptied pad takes its cargo now: left for the next look, the standing
+    // cycle loaded the old good again and the switch to He-3 never came (154).
+    if launched {
+        pick_cargo(p);
     }
 }
 

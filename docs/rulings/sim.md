@@ -59,9 +59,14 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   149):* its own coarse plan (`casual`, coarse or simpler), searched at casual's own looks
   (`min_gap=120`), no longer the medium plan; it lands below medium and still makes real
   run-1 progress (past the Blueprints, toward 1.3 and the projects); matching medium isn't
-  the goal. *Its knobs (Matt, 2026-11-28; 149):* casual also plays its own sparse-look
-  strategy, `reserve=0,loads=40` (player code), searched with its plan: on the author's,
-  run 1 stalls at casual's looks on any plan.
+  the goal. *Sparse looks (Matt, 2026-11-28; 154, replacing 149's `reserve=0,loads=40`):*
+  at a look every player resolves a whole purchase chain (buys what the target needs,
+  inputs like a Solar Panel's titanium included, from credits past the price) and never
+  leaves a dependency for the next look; casual leans on programs between looks (selling,
+  loading and launching, buying inputs), and where it can't, that is reported as a
+  design finding about automation; casual's only knob is `min_gap=120` (its look
+  frequency, for now; Matt's logged gaps are reported beside it for reference), and its
+  bar is real run-1 progress that doesn't hinge on a knob.
   `hh-sim search` finds each tier's plan offline by rollout on a few seeds, scored
   lexicographically (run 1's projects, then quest and milestone timing, then credits),
   seeded with a plan from Matt's record (an existence proof, not a target) and the
