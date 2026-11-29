@@ -1,0 +1,8 @@
+author:plan=skilled: ruling 7, rank5 0, days 10010, bought 9590, credits 41686
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 3178 | 1276 (forced) | 496 | 809 | 1090 | 1169 | 3 | 729 | 2365 | 10530 |
+| 3179 | 1337 (forced) | 494 | 814 | 1271 | - | 3 | 744 | 3045 | 11012 |
+| 3180 | 1269 (forced) | 472 | 693 | 1029 | 1020 | 3 | 1232 | 2010 | 10141 |
+| 3181 | 1265 (forced) | 472 | 684 | 1041 | 1014 | 3 | 1238 | 2170 | 10003 |

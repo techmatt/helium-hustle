@@ -36,49 +36,47 @@ one's landmark never plays (the search drops it: `Plan::normalized`) (quest, res
 ids, and what each quest opens: `hh-sim gates`). A plan may name an `axis` (148): the player
 then funds it, uses its boredom tool and scores its tagged buildings up, as the `commit` knob
 does, and the plan's phases replace 131's hard-wired run-1 rule (two labs, the bank during
-1.4, Blueprint Archive and Lunar Cartography side by side). A phase's fields, each optional
-(unset: the author's own rule, so the builder is the fallback for whatever a plan leaves
-unset, from the first look): `labs` (Research Labs owned first), `build` (`[id, count]` owned
-first, in order: the opening build order), `research` (priority, before the author's list),
-`science` (Buy Science for the next wanted research from every credit on hand, ahead of the
-target; unset, only the Blueprints' science from credits past the target's price), `bank`
-(projects whose unpaid credits and regolith are kept on hand until one opens), `fund`
-(projects funded side by side at the caps), `reserve` (credits kept back from them),
-`diversify`/`market`/`main_last` (pads and market), `sustain`, `pause` (the author's
-pausing), `hold` (no stale retirement) and `stale_days` (the retirement trigger); `hold` and
-`stale_days` keep run 1 only (a searched plan is scored on run 1; later runs retire by the
-player's own rule). The author plays the phase at each look (`Author::follow_plan`); an empty
-plan plays as the plain author.
+1.4, Blueprint Archive and Lunar Cartography side by side). A phase's fields (`plan::Phase`'s
+doc comments say each), all optional (unset: the author's own rule, the builder the
+fallback): `labs`, `build` (the opening build order), `research`, `science`, `bank`, `fund`,
+`reserve`, `diversify`/`market`/`main_last`, `sustain`, `pause`, `hold` and `stale_days`
+(these two keep run 1 only: a searched plan is scored on run 1). The author plays the phase
+at each look (`Author::follow_plan`); an empty plan plays as the plain author.
 
-Plans live in `configs/sim/plans/rules<N>.json`, one file per rules revision (built in):
-`tiers` and `seeds`, the search's starting points: `matt146` (from Matt's first career, 146:
-an existence proof), `opening` (148: 146's opening, science bought from the start and He-3
-before the Fabricator) and `hand` (131's committed run-1 rule). Tiers: `skilled` (the oracle's
-and the proxy's), `medium` (the author's), `casual` (149) and one per axis and skill,
-`axis_<axis>_skilled` and `axis_<axis>_medium` (`hh-sim axes`'s players). A rules change
-re-runs the searches into a new file.
+Plans live in `configs/sim/plans/rules<N>.json` (`plan::PLANS_PATH`), one file per rules
+revision, read at run time natively (a written plan plays with no rebuild; wasm builds it
+in): `tiers` and `seeds`, the starting points: `matt146` (Matt's first career, 146),
+`opening` (148), `hand` (131's run-1 rule), `science_first` (164: science and Propellant
+Synthesis before funding) and `propellant_first` (164: the best plan found that researches
+Propellant Synthesis, `--require`); `skilled_score_best` is the score's pick, kept beside the
+committed skilled plan, a `--require` one (164's write-up says why). Propellant Synthesis shows only after 4 shipments
+(`propellant_discovery`), so propellant is bought until then whatever the plan. Tiers: `skilled` (the oracle's and the proxy's), `medium` (the
+author's), `casual` (149) and `axis_<axis>_<skilled|medium>` (`hh-sim axes`'s players).
 
-`hh-sim search --tier T` (`search.rs`): steepest-ascent local search from each start; the
-neighborhood is every one-field change to every phase (a lab ±1, a research added, removed
-or moved, a build entry ±1 or moved, a fund order, the bank, a switch, a phase's landmark, a
-phase added or dropped), all played in parallel; the best improving move is kept until none
-improves or `--budget` plans are played (cached by JSON; results in candidate order, so
-any thread count gives the same plan). `skilled` plays run 1 on `--seeds` seeds, scored
-lexicographically: Blueprint Archive and Lunar Cartography done in run 1 (the ruling),
-then the summed run-1 days of 1.3, 1.4 and the later project (a miss: the run's length plus
-`MISS`), then run-1 credits. `medium` scores the same but keeps only coarse plans
-(`search::coarse`: at most `COARSE_PHASES` phases, and only labs, at most three research,
-bank, fund and hold), so the medium player plans more coarsely than the skilled one at its
-own look frequency; its starts are the others cut down (`coarsen`). `casual` is coarse too,
-played at casual's knobs (`search::CASUAL_KNOBS`, the ladder's), then shrunk to the smallest
-plan scoring as well with no less research (`search::size`). `axis_<axis>_<skill>`
-plays `hh-sim axes`'s case for that axis (skilled: a new game, two runs; medium: the medium
-start, one run; medium coarse), scored by the run-1 projects (skilled), then rank 5
-reached, then the career days to it. Local search because a plan is a few discrete fields a
-phase (no continuous space) and a full neighborhood is cheap to play. Defaults: seeds 100-103, `--budget 4000` (inside the ~30
-minutes Matt asked of the default), starts by tier (the tier's own plan first). `--write`
-puts the best plan in the tier; `--eval NAME` prints one plan's run-1 table, `--agent SPEC`
-any player's; `--knobs k=v,...` plays plans at other author knobs.
+`hh-sim search --tier T` (`search.rs`): steepest ascent from each start over every one-field
+change to every phase (a lab ±1, a research added, removed or moved, a build entry ±1 or
+moved, a fund order, the bank, a switch, a landmark, a phase added or dropped) plus two-field
+moves (164, `compound`: funding pushed to a later landmark with the projects banked and
+science bought for a research first; `science` with a research first); stuck, a kick plays
+the best `KICKS` non-improving moves' neighborhoods (two steps); after the starts, restarts
+(iterated local search: the best plan perturbed by `RESTART_MOVES` moves from a fixed
+stream, climbed again) spend the rest of the budget. Cached by JSON, results in
+candidate order (any thread count, the same plan), until `--budget` plans. Run 1 on
+`--seeds` seeds is scored lexicographically: Blueprint Archive and Lunar Cartography done in
+run 1, then the summed run-1 days of 1.3, 1.4 and the later project (a miss: the run's
+length plus `MISS`), then credits spent buying goods the player could make (`BOUGHT`:
+regolith, ice, titanium, propellant, not science; Matt, 164), then run-1 credits. `medium`
+keeps only coarse plans (`coarse`: at most `COARSE_PHASES` phases; labs, at most three
+research, bank, fund, hold); its starts cut down (`coarsen`). `casual` is coarse, played at
+`CASUAL_KNOBS`, keeps a research phase after the Blueprints (Matt, 164:
+`has_research_phase`; a run 1 stopping at the Blueprints scores out), then shrinks to the smallest plan scoring as well (`size`). Axis
+tiers play `hh-sim axes`'s case (skilled: two runs; medium: the medium start, coarse),
+scored by the run-1 projects (skilled), rank 5 reached, then career days to it. Progress
+goes to stderr. `--write` puts the tier's plan and settings into the file in place;
+`--stale [--write]` replays each tier's plan at its recorded settings and searches again
+only the tiers whose score moved; `--eval NAME` prints a plan's run-1 table (with
+Propellant Synthesis's day and the bought goods), `--agent SPEC` any player's; `--knobs`;
+`--require R` (a read, never written) scores out a run 1 that doesn't research `R`.
 
 ## Rules every player follows
 

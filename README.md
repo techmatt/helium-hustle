@@ -87,6 +87,10 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   -p hh-sim` (failing pins write their games to `out/hh-sim-tests/`), then `python
   scripts/set_pins.py` copies them in. A red hands-off loadout test needs a new loadout, not a
   patch (a search: `experiments/results/113_handsoff_loadout_research/`): `hh-sim trace --agents handsoff --at T` shows the wall; report it.
+- **The sim plans:** rename `configs/sim/plans/rules<N>.json` to the new revision (and
+  `plan::PLANS_PATH` and its wasm `include_str!`), then `hh-sim search --stale --write`
+  (release; ~30 minutes if every tier moved) searches again only the tiers whose plan
+  plays differently on the new rules ([docs/agents.md](docs/agents.md), *Plans*).
 - **A param** added, removed or re-ranged: `cargo run -q --release -p hh-sim -- params
   --write` regenerates the `docs/rules/` param tables.
 - **Names outside `content/`:** content ids appear in `configs/sim/`, the sim agents, tests and

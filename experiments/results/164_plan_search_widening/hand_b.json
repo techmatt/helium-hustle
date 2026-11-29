@@ -1,0 +1,10 @@
+{
+  "note": "164 hand plan B: bank and buy science for Propellant Synthesis at 1.3, fund once it is in",
+  "phases": [
+    {"from": "start", "build": [["smelter", 1], ["launch_pad", 1], ["storage_depot", 2]], "research": ["basic_blueprints", "advanced_blueprints"], "science": true, "pause": false},
+    {"from": "research:advanced_blueprints", "labs": 1, "research": ["propellant_synthesis", "regolith_processing", "liquid_cooling", "geopolitical_intelligence"], "science": true, "pause": false},
+    {"from": "quest:qfull_load", "labs": 2, "research": ["propellant_synthesis", "geopolitical_intelligence"], "science": true, "bank": ["blueprint_archive", "lunar_cartography"], "hold": true},
+    {"from": "research:propellant_synthesis", "labs": 2, "build": [["fabricator", 1], ["ice_extractor", 3], ["electrolysis", 1]], "research": ["geopolitical_intelligence"], "fund": ["blueprint_archive", "lunar_cartography"], "hold": true},
+    {"from": "project:lunar_cartography", "research": ["geopolitical_intelligence"], "fund": ["blueprint_archive", "foundation_grant"], "hold": true}
+  ]
+}

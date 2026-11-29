@@ -1,0 +1,229 @@
+  start casual: ruling -400, rank5 0, days 19652, bought 8520, credits 22102
+  start medium: ruling -400, rank5 0, days 19652, bought 8120, credits 22102
+  start hand: ruling -400, rank5 0, days 19094, bought 8515, credits 22685
+  start skilled: ruling -400, rank5 0, days 19652, bought 8520, credits 22102
+  hand: ruling -400, rank5 0, days 18212, bought 9405, credits 26212 (plans 98, 3 s)
+  hand: ruling -400, rank5 0, days 18209, bought 9300, credits 26201 (plans 180, 6 s)
+  hand: local best ruling -400, rank5 0, days 18209, bought 9300, credits 26201 (plans 498, 17 s)
+  medium: ruling -400, rank5 0, days 18209, bought 9300, credits 26201 (plans 579, 20 s)
+  medium: local best ruling -400, rank5 0, days 18209, bought 9300, credits 26201 (plans 831, 29 s)
+  casual: ruling -400, rank5 0, days 18209, bought 9300, credits 26201 (plans 907, 31 s)
+  casual: local best ruling -400, rank5 0, days 18209, bought 9300, credits 26201 (plans 1187, 41 s)
+  skilled: ruling -400, rank5 0, days 18209, bought 9300, credits 26201 (plans 1268, 44 s)
+  skilled: local best ruling -400, rank5 0, days 18209, bought 9300, credits 26201 (plans 1520, 53 s)
+search casual: seeds 100..103, budget 3000, 1527 plans played in 53 s
+start casual: ruling -400, rank5 0, days 19652, bought 8520, credits 22102
+start medium: ruling -400, rank5 0, days 19652, bought 8120, credits 22102
+start hand: ruling -400, rank5 0, days 19094, bought 8515, credits 22685
+start skilled: ruling -400, rank5 0, days 19652, bought 8520, credits 22102
+hand: ruling -400, rank5 0, days 18212, bought 9405, credits 26212 (evals 98)
+hand: ruling -400, rank5 0, days 18209, bought 9300, credits 26201 (evals 180)
+hand: local best ruling -400, rank5 0, days 18209, bought 9300, credits 26201
+medium: ruling -400, rank5 0, days 18209, bought 9300, credits 26201 (evals 579)
+medium: local best ruling -400, rank5 0, days 18209, bought 9300, credits 26201
+casual: ruling -400, rank5 0, days 18209, bought 9300, credits 26201 (evals 907)
+casual: local best ruling -400, rank5 0, days 18209, bought 9300, credits 26201
+skilled: ruling -400, rank5 0, days 18209, bought 9300, credits 26201 (evals 1268)
+skilled: local best ruling -400, rank5 0, days 18209, bought 9300, credits 26201
+simpler (size 7): ruling -400, rank5 0, days 18209, bought 9300, credits 26201 (evals 1520)
+simpler (size 5): ruling -400, rank5 0, days 18209, bought 9300, credits 26201 (evals 1525)
+simpler (size 4): ruling -400, rank5 0, days 18209, bought 9300, credits 26201 (evals 1527)
+
+best: ruling -400, rank5 0, days 18209, bought 9300, credits 26201
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 100 | 1522 (forced) | 1200 | 1340 | - | - | 2 | - | 2405 | 7005 |
+| 101 | 1522 (forced) | 1200 | 1340 | - | - | 2 | - | 2205 | 6234 |
+| 102 | 1522 (forced) | 1200 | 1301 | - | - | 2 | - | 2405 | 6874 |
+| 103 | 1522 (forced) | 1200 | 1340 | - | - | 2 | - | 2285 | 6088 |
+
+{
+  "note": "131's committed run-1 rule, uncommitted: two labs and the bank during 1.4, both projects side by side once open",
+  "phases": [
+    {
+      "from": "start"
+    },
+    {
+      "from": "building:refinery:1",
+      "labs": 1,
+      "research": [
+        "regolith_processing"
+      ]
+    }
+  ]
+}
+written to configs/sim/plans/rules56.json (tier casual); players read it at run time
+CASUAL_DONE
+  start skilled: ruling -392, rank5 0, days 10320, bought 12520, credits 48900
+  start science_first: ruling -400, rank5 0, days 17573, bought 2890, credits 31309
+  start opening: ruling 0, rank5 0, days 13721, bought 13980, credits 32619
+  opening: ruling 3, rank5 0, days 12592, bought 14000, credits 40495 (plans 455, 44 s)
+  opening: ruling 7, rank5 0, days 11506, bought 13900, credits 42740 (plans 903, 87 s)
+  opening: ruling 7, rank5 0, days 11428, bought 12770, credits 42933 (plans 1345, 128 s)
+  opening: ruling 8, rank5 0, days 10914, bought 12320, credits 42507 (plans 1803, 173 s)
+  opening: ruling 8, rank5 0, days 10754, bought 11180, credits 42401 (plans 2258, 218 s)
+  opening: ruling 8, rank5 0, days 10749, bought 11280, credits 41664 (plans 2717, 263 s)
+  opening: local best ruling 8, rank5 0, days 10749, bought 11280, credits 41664 (plans 3000, 291 s)
+search skilled: seeds 100..103, budget 3000, 3000 plans played in 292 s
+start skilled: ruling -392, rank5 0, days 10320, bought 12520, credits 48900
+start science_first: ruling -400, rank5 0, days 17573, bought 2890, credits 31309
+start opening: ruling 0, rank5 0, days 13721, bought 13980, credits 32619
+opening: ruling 3, rank5 0, days 12592, bought 14000, credits 40495 (evals 455)
+opening: ruling 7, rank5 0, days 11506, bought 13900, credits 42740 (evals 903)
+opening: ruling 7, rank5 0, days 11428, bought 12770, credits 42933 (evals 1345)
+opening: ruling 8, rank5 0, days 10914, bought 12320, credits 42507 (evals 1803)
+opening: ruling 8, rank5 0, days 10754, bought 11180, credits 42401 (evals 2258)
+opening: ruling 8, rank5 0, days 10749, bought 11280, credits 41664 (evals 2717)
+opening: local best ruling 8, rank5 0, days 10749, bought 11280, credits 41664
+skilled: local best ruling -392, rank5 0, days 10320, bought 12520, credits 48900
+science_first: local best ruling -400, rank5 0, days 17573, bought 2890, credits 31309
+
+best: ruling 8, rank5 0, days 10749, bought 11280, credits 41664
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 100 | 1321 (forced) | 587 | 905 | 1295 | 1286 | 6 | 814 | 2800 | 10343 |
+| 101 | 1301 (forced) | 586 | 888 | 1242 | 1219 | 6 | 813 | 2910 | 10722 |
+| 102 | 1315 (forced) | 586 | 791 | 1120 | 1148 | 5 | 801 | 2630 | 9870 |
+| 103 | 1298 (forced) | 586 | 895 | 1240 | 1228 | 6 | 809 | 2940 | 10729 |
+
+{
+  "note": "148's opening from Matt's 146 career: science bought from the start, Advanced Blueprints early, He-3 storage and Refineries before the Fabricator, then the skilled plan's later phases",
+  "phases": [
+    {
+      "from": "start",
+      "build": [
+        [
+          "launch_pad",
+          1
+        ],
+        [
+          "smelter",
+          1
+        ],
+        [
+          "storage_depot",
+          1
+        ]
+      ],
+      "research": [
+        "basic_blueprints",
+        "advanced_blueprints"
+      ],
+      "science": true,
+      "pause": false
+    },
+    {
+      "from": "research:advanced_blueprints",
+      "labs": 1,
+      "build": [
+        [
+          "refinery",
+          2
+        ],
+        [
+          "fabricator",
+          1
+        ],
+        [
+          "smelter",
+          2
+        ]
+      ],
+      "research": [
+        "regolith_processing",
+        "propellant_synthesis",
+        "liquid_cooling",
+        "geopolitical_intelligence"
+      ],
+      "pause": false
+    },
+    {
+      "from": "research:propellant_synthesis",
+      "labs": 2,
+      "build": [
+        [
+          "fabricator",
+          1
+        ],
+        [
+          "ice_extractor",
+          3
+        ],
+        [
+          "electrolysis",
+          1
+        ]
+      ],
+      "research": [
+        "regolith_processing",
+        "liquid_cooling",
+        "geopolitical_intelligence"
+      ],
+      "pause": false
+    },
+    {
+      "from": "quest:qfull_load",
+      "labs": 2,
+      "build": [
+        [
+          "fabricator",
+          1
+        ],
+        [
+          "ice_extractor",
+          3
+        ],
+        [
+          "electrolysis",
+          1
+        ]
+      ],
+      "research": [
+        "regolith_processing",
+        "propellant_synthesis",
+        "liquid_cooling",
+        "geopolitical_intelligence"
+      ],
+      "pause": false,
+      "hold": true
+    },
+    {
+      "from": "quest:qtrade",
+      "build": [
+        [
+          "ice_extractor",
+          1
+        ],
+        [
+          "electrolysis",
+          1
+        ]
+      ],
+      "research": [
+        "propellant_synthesis",
+        "geopolitical_intelligence"
+      ],
+      "fund": [
+        "blueprint_archive",
+        "lunar_cartography"
+      ],
+      "reserve": 100,
+      "pause": false,
+      "hold": true
+    },
+    {
+      "from": "project:lunar_cartography",
+      "research": [
+        "geopolitical_intelligence"
+      ],
+      "fund": [
+        "blueprint_archive",
+        "lunar_cartography"
+      ],
+      "hold": true
+    }
+  ]
+}
+REQUIRE_DONE

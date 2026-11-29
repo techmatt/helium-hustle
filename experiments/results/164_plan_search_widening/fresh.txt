@@ -1,0 +1,56 @@
+CAS3_DONE
+==== skilled old
+author:plan=out/164_plan_search_widening/old/skilled.json: ruling 3, rank5 0, days 12015, bought 16250, credits 52207
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 3178 | 1147 (forced) | 576 | 753 | 984 | - | 4 | - | 4270 | 13434 |
+| 3179 | 1131 (forced) | 578 | 817 | - | - | 5 | 772 | 4140 | 13094 |
+| 3180 | 1148 (forced) | 576 | 752 | 990 | - | 4 | - | 3910 | 13067 |
+| 3181 | 1156 (forced) | 578 | 803 | 1040 | - | 5 | 763 | 3930 | 12612 |
+==== skilled new
+author:plan=skilled: ruling 4, rank5 0, days 11189, bought 9090, credits 38635
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 3178 | 1470 (forced) | 496 | 780 | - | - | 7 | 770 | 2915 | 8744 |
+| 3179 | 1465 (forced) | 494 | 843 | - | - | 7 | 753 | 2675 | 9145 |
+| 3180 | 1363 (forced) | 472 | 774 | 1195 | 1182 | 5 | 718 | 1420 | 10258 |
+| 3181 | 1288 (forced) | 472 | 681 | 1047 | 1024 | 4 | 1245 | 2080 | 10488 |
+==== medium old
+author:plan=out/164_plan_search_widening/old/medium.json: ruling 0, rank5 0, days 14814, bought 8465, credits 31194
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 3178 | 1430 (forced) | 689 | 1137 | - | - | 5 | 997 | 2365 | 7090 |
+| 3179 | 1368 (forced) | 710 | 1129 | - | - | 5 | 921 | 1940 | 8167 |
+| 3180 | 1371 (forced) | 703 | 1138 | - | - | 5 | 915 | 2030 | 8015 |
+| 3181 | 1365 (forced) | 661 | 1113 | - | - | 5 | 1123 | 2130 | 7922 |
+==== medium new
+author:plan=medium: ruling 0, rank5 0, days 14604, bought 10795, credits 38080
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 3178 | 1311 (forced) | 689 | 1204 | - | - | 4 | 1027 | 3105 | 9734 |
+| 3179 | 1403 (forced) | 710 | 1061 | - | - | 4 | - | 3030 | 9295 |
+| 3180 | 1378 (forced) | 703 | 1086 | - | - | 5 | 911 | 2590 | 9142 |
+| 3181 | 1277 (forced) | 661 | 1121 | - | - | 4 | - | 2070 | 9909 |
+==== casual old
+author:min_gap=120,plan=out/164_plan_search_widening/old/casual.json: ruling 0, rank5 0, days 18172, bought 9450, credits 26908
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 3178 | 1523 (forced) | 1200 | 1340 | - | - | 2 | - | 2320 | 6380 |
+| 3179 | 1522 (forced) | 1200 | 1301 | - | - | 2 | - | 2405 | 7211 |
+| 3180 | 1523 (forced) | 1200 | 1340 | - | - | 2 | - | 2320 | 6373 |
+| 3181 | 1522 (forced) | 1200 | 1301 | - | - | 2 | - | 2405 | 6944 |
+==== casual new
+author:min_gap=120,plan=casual: ruling 0, rank5 0, days 18170, bought 9620, credits 27790
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 3178 | 1522 (forced) | 1200 | 1340 | - | - | 2 | - | 2405 | 6776 |
+| 3179 | 1522 (forced) | 1200 | 1301 | - | - | 2 | - | 2405 | 7211 |
+| 3180 | 1522 (forced) | 1200 | 1340 | - | - | 2 | - | 2405 | 6859 |
+| 3181 | 1522 (forced) | 1200 | 1301 | - | - | 2 | - | 2405 | 6944 |
+FRESH_DONE

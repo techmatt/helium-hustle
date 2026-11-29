@@ -4,7 +4,7 @@
 //! and fields, not agent code. The author plays whatever phase is current
 //! ([`Plan::apply`] sets its [`Directives`] at each look): the plan-runner. The best
 //! plan of each tier comes from `hh-sim search` (`crate::search`) and is committed per
-//! rules revision in `configs/sim/plans/` ([`PLANS`]).
+//! rules revision in `configs/sim/plans/` ([`PLANS_PATH`], read at run time).
 
 use std::collections::BTreeMap;
 
@@ -14,8 +14,45 @@ use serde::{Deserialize, Serialize};
 use super::author::Directives;
 
 /// The plan file for today's rules revision: each tier's best plan, the search's seeds.
-pub const PLANS: &str = include_str!("../../../../configs/sim/plans/rules54.json");
-pub const PLANS_PATH: &str = "configs/sim/plans/rules54.json";
+/// Native builds read it at run time ([`plans_text`]: a written plan plays with no
+/// rebuild); wasm has no files and builds it in.
+pub const PLANS_PATH: &str = "configs/sim/plans/rules56.json";
+#[cfg(target_arch = "wasm32")]
+const BUILT_IN: &str = include_str!("../../../../configs/sim/plans/rules56.json");
+
+/// The plan file's text as it is on disk now (native: from the repo root, else from
+/// this crate's checkout, as tests run; wasm: the built-in copy). Uncached: the search
+/// rereads it after each write.
+pub fn read_plans() -> Result<String, String> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        Ok(BUILT_IN.to_string())
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let path = plans_file();
+        std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))
+    }
+}
+
+/// Where the plan file is on disk (native): [`PLANS_PATH`] from the working directory
+/// (the repo root), else from this crate's checkout (tests run in the crate). A search's
+/// `--write` writes back to the same path it read. (Wasm reads the built-in copy and
+/// writes nothing.)
+pub fn plans_file() -> std::path::PathBuf {
+    let here = std::path::Path::new(PLANS_PATH);
+    if here.exists() {
+        here.to_path_buf()
+    } else {
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").join(PLANS_PATH)
+    }
+}
+
+/// The plan file's text, read once a process (the players' plans).
+pub fn plans_text() -> Result<&'static str, String> {
+    static TEXT: std::sync::OnceLock<Result<String, String>> = std::sync::OnceLock::new();
+    TEXT.get_or_init(read_plans).as_deref().map_err(Clone::clone)
+}
 
 /// A plan: phases in order; the current phase is the last whose landmark is met.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -187,9 +224,9 @@ impl PlanFile {
         serde_json::from_str(text).map_err(|e| format!("plan file: {e}"))
     }
 
-    /// The built-in file's plan named `name`: a tier, else a seed.
+    /// The plan file's plan named `name`: a tier, else a seed.
     pub fn named(name: &str) -> Result<Plan, String> {
-        let f = PlanFile::parse(PLANS)?;
+        let f = PlanFile::parse(plans_text()?)?;
         f.tiers
             .get(name)
             .or_else(|| f.seeds.get(name))
@@ -205,7 +242,7 @@ mod tests {
     /// The committed plan file parses and names the tiers the players load.
     #[test]
     fn the_plan_file_parses() {
-        let f = PlanFile::parse(PLANS).unwrap();
+        let f = PlanFile::parse(plans_text().unwrap()).unwrap();
         for t in ["skilled", "medium"] {
             assert!(f.tiers.contains_key(t), "tier {t}");
         }

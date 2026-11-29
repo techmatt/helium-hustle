@@ -1,0 +1,1387 @@
+{
+  "rules_revision": 56,
+  "note": "Each tier's plan (crates/hh-sim/src/agents/plan.rs), written by hh-sim search; seeds are its starting points.",
+  "search": {
+    "axis_humanist_medium": {
+      "budget": 600,
+      "evals": 600,
+      "max_ticks": 4000,
+      "score": "ruling 0, rank5 4, days 4162, bought 0, credits 0",
+      "seeds": [
+        100,
+        101,
+        102,
+        103
+      ],
+      "starts": [
+        "axis_humanist_medium",
+        "medium",
+        "hand"
+      ]
+    },
+    "axis_humanist_skilled": {
+      "budget": 800,
+      "evals": 800,
+      "max_ticks": 8000,
+      "score": "ruling 8, rank5 3, days 10907, bought 0, credits 0",
+      "seeds": [
+        100,
+        101,
+        102,
+        103
+      ],
+      "starts": [
+        "axis_humanist_skilled",
+        "skilled",
+        "propellant_first",
+        "hand"
+      ]
+    },
+    "axis_nationalist_medium": {
+      "budget": 600,
+      "evals": 600,
+      "max_ticks": 4000,
+      "score": "ruling 0, rank5 3, days 5208, bought 0, credits 0",
+      "seeds": [
+        100,
+        101,
+        102,
+        103
+      ],
+      "starts": [
+        "axis_nationalist_medium",
+        "medium",
+        "hand"
+      ]
+    },
+    "axis_nationalist_skilled": {
+      "budget": 800,
+      "evals": 800,
+      "max_ticks": 8000,
+      "score": "ruling 8, rank5 4, days 9462, bought 0, credits 0",
+      "seeds": [
+        100,
+        101,
+        102,
+        103
+      ],
+      "starts": [
+        "axis_nationalist_skilled",
+        "skilled",
+        "propellant_first",
+        "hand"
+      ]
+    },
+    "axis_rationalist_medium": {
+      "budget": 600,
+      "evals": 600,
+      "max_ticks": 4000,
+      "score": "ruling 0, rank5 4, days 4525, bought 0, credits 0",
+      "seeds": [
+        100,
+        101,
+        102,
+        103
+      ],
+      "starts": [
+        "axis_rationalist_medium",
+        "medium",
+        "hand"
+      ]
+    },
+    "axis_rationalist_skilled": {
+      "budget": 800,
+      "evals": 800,
+      "max_ticks": 8000,
+      "score": "ruling 8, rank5 4, days 9249, bought 0, credits 0",
+      "seeds": [
+        100,
+        101,
+        102,
+        103
+      ],
+      "starts": [
+        "axis_rationalist_skilled",
+        "skilled",
+        "propellant_first",
+        "hand"
+      ]
+    },
+    "casual": {
+      "budget": 1500,
+      "evals": 1500,
+      "knobs": "min_gap=120",
+      "max_ticks": 4000,
+      "score": "ruling -400, rank5 0, days 18209, bought 9300, credits 26201",
+      "seeds": [
+        100,
+        101,
+        102,
+        103
+      ],
+      "starts": [
+        "casual",
+        "medium",
+        "hand",
+        "skilled"
+      ]
+    },
+    "medium": {
+      "budget": 3000,
+      "evals": 3000,
+      "max_ticks": 4000,
+      "score": "ruling 0, rank5 0, days 14315, bought 8295, credits 32650",
+      "seeds": [
+        100,
+        101,
+        102,
+        103
+      ],
+      "starts": [
+        "medium",
+        "skilled",
+        "propellant_first",
+        "hand",
+        "matt146"
+      ],
+      "kept": "164: rules 54's plan kept (see the tier's note)"
+    },
+    "skilled": {
+      "budget": 8000,
+      "evals": 8000,
+      "max_ticks": 4000,
+      "score": "ruling 8, rank5 0, days 8970, bought 8730, credits 41903",
+      "seeds": [
+        100,
+        101,
+        102,
+        103
+      ],
+      "starts": [
+        "skilled",
+        "propellant_first",
+        "opening",
+        "science_first",
+        "matt146",
+        "hand"
+      ],
+      "chosen": "164: the --require propellant_synthesis best from the round-3 plan (see the tier's note)"
+    }
+  },
+  "tiers": {
+    "axis_humanist_medium": {
+      "note": "hh-sim search --tier axis_humanist_medium: ruling 0, rank5 4, days 4162, bought 0, credits 0",
+      "axis": "humanist",
+      "phases": [
+        {
+          "from": "start",
+          "labs": 2,
+          "research": [
+            "trade_promotion"
+          ],
+          "bank": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "hold": true
+        },
+        {
+          "from": "quest:qtrade",
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "hold": true
+        }
+      ]
+    },
+    "axis_humanist_skilled": {
+      "note": "hh-sim search --tier axis_humanist_skilled: ruling 8, rank5 3, days 10907, bought 0, credits 0",
+      "axis": "humanist",
+      "phases": [
+        {
+          "from": "start",
+          "build": [
+            [
+              "smelter",
+              1
+            ],
+            [
+              "launch_pad",
+              1
+            ],
+            [
+              "storage_depot",
+              2
+            ]
+          ],
+          "research": [
+            "basic_blueprints",
+            "advanced_blueprints"
+          ],
+          "science": true,
+          "pause": false
+        },
+        {
+          "from": "research:advanced_blueprints",
+          "build": [
+            [
+              "refinery",
+              2
+            ],
+            [
+              "smelter",
+              2
+            ]
+          ],
+          "research": [
+            "regolith_processing",
+            "propellant_synthesis",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "pause": false
+        },
+        {
+          "from": "research:propellant_synthesis",
+          "labs": 2,
+          "build": [
+            [
+              "fabricator",
+              1
+            ],
+            [
+              "ice_extractor",
+              3
+            ],
+            [
+              "electrolysis",
+              1
+            ]
+          ],
+          "research": [
+            "regolith_processing",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "pause": false
+        },
+        {
+          "from": "quest:qfull_load",
+          "labs": 2,
+          "build": [
+            [
+              "fabricator",
+              1
+            ],
+            [
+              "ice_extractor",
+              3
+            ],
+            [
+              "electrolysis",
+              1
+            ]
+          ],
+          "research": [
+            "propellant_synthesis",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "pause": false,
+          "hold": true
+        },
+        {
+          "from": "quest:qtrade",
+          "build": [
+            [
+              "ice_extractor",
+              1
+            ],
+            [
+              "electrolysis",
+              1
+            ]
+          ],
+          "research": [
+            "liquid_cooling",
+            "propellant_synthesis",
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "reserve": 100,
+          "pause": false,
+          "hold": true
+        },
+        {
+          "from": "project:lunar_cartography",
+          "research": [
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "hold": true
+        },
+        {
+          "from": "project:blueprint_archive",
+          "research": [
+            "propellant_synthesis",
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "hold": true
+        }
+      ]
+    },
+    "axis_nationalist_medium": {
+      "note": "hh-sim search --tier axis_nationalist_medium: ruling 0, rank5 3, days 5208, bought 0, credits 0",
+      "axis": "nationalist",
+      "phases": [
+        {
+          "from": "start",
+          "labs": 2,
+          "research": [
+            "trade_promotion",
+            "regolith_processing"
+          ],
+          "bank": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "hold": true
+        },
+        {
+          "from": "quest:qtrade",
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "hold": true
+        }
+      ]
+    },
+    "axis_nationalist_skilled": {
+      "note": "hh-sim search --tier axis_nationalist_skilled: ruling 8, rank5 4, days 9462, bought 0, credits 0",
+      "axis": "nationalist",
+      "phases": [
+        {
+          "from": "start",
+          "build": [
+            [
+              "smelter",
+              1
+            ],
+            [
+              "launch_pad",
+              1
+            ],
+            [
+              "storage_depot",
+              2
+            ]
+          ],
+          "research": [
+            "basic_blueprints",
+            "advanced_blueprints"
+          ],
+          "science": true,
+          "pause": false
+        },
+        {
+          "from": "research:advanced_blueprints",
+          "labs": 2,
+          "research": [
+            "regolith_processing",
+            "propellant_synthesis",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ]
+        },
+        {
+          "from": "building:refinery:1",
+          "research": [
+            "trade_promotion",
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "reserve": 100,
+          "hold": true
+        },
+        {
+          "from": "research:propellant_synthesis",
+          "research": [
+            "geopolitical_intelligence"
+          ],
+          "science": true,
+          "fund": [
+            "blueprint_archive",
+            "foundation_grant"
+          ],
+          "hold": true
+        }
+      ]
+    },
+    "axis_rationalist_medium": {
+      "note": "hh-sim search --tier axis_rationalist_medium: ruling 0, rank5 4, days 4525, bought 0, credits 0",
+      "axis": "rationalist",
+      "phases": [
+        {
+          "from": "start",
+          "labs": 1,
+          "research": [
+            "basic_blueprints",
+            "advanced_blueprints"
+          ]
+        },
+        {
+          "from": "building:storage_depot:1",
+          "labs": 2,
+          "research": [
+            "regolith_processing"
+          ],
+          "bank": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "hold": true
+        },
+        {
+          "from": "quest:qtrade",
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "hold": true
+        }
+      ]
+    },
+    "axis_rationalist_skilled": {
+      "note": "hh-sim search --tier axis_rationalist_skilled: ruling 8, rank5 4, days 9249, bought 0, credits 0",
+      "axis": "rationalist",
+      "phases": [
+        {
+          "from": "start",
+          "build": [
+            [
+              "smelter",
+              1
+            ],
+            [
+              "launch_pad",
+              1
+            ],
+            [
+              "storage_depot",
+              2
+            ]
+          ],
+          "research": [
+            "basic_blueprints",
+            "advanced_blueprints"
+          ],
+          "science": true,
+          "pause": false
+        },
+        {
+          "from": "research:advanced_blueprints",
+          "labs": 2,
+          "research": [
+            "regolith_processing",
+            "propellant_synthesis",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "pause": false
+        },
+        {
+          "from": "quest:qfull_load",
+          "labs": 1,
+          "research": [
+            "trade_promotion",
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "reserve": 300,
+          "hold": true
+        },
+        {
+          "from": "research:propellant_synthesis",
+          "research": [
+            "geopolitical_intelligence"
+          ],
+          "science": true,
+          "fund": [
+            "blueprint_archive",
+            "foundation_grant"
+          ],
+          "hold": true
+        }
+      ]
+    },
+    "casual": {
+      "note": "hh-sim search --tier casual: ruling -400, rank5 0, days 18209, bought 9300, credits 26201",
+      "phases": [
+        {
+          "from": "start"
+        },
+        {
+          "from": "building:refinery:1",
+          "labs": 1,
+          "research": [
+            "regolith_processing"
+          ]
+        }
+      ]
+    },
+    "medium": {
+      "note": "rules 54's searched plan, kept on rules 56 (164: the search's best, ruling 2 on the search seeds, never opened `if` within 5 runs for the hands-off player): ruling 0, rank5 0, days 14315, bought 8295, credits 32650",
+      "phases": [
+        {
+          "from": "start",
+          "research": [
+            "basic_blueprints",
+            "advanced_blueprints"
+          ]
+        },
+        {
+          "from": "research:advanced_blueprints",
+          "labs": 2,
+          "research": [
+            "propellant_synthesis",
+            "liquid_cooling",
+            "regolith_processing"
+          ]
+        },
+        {
+          "from": "research:propellant_synthesis",
+          "labs": 2,
+          "research": [
+            "liquid_cooling",
+            "regolith_processing",
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "lunar_cartography",
+            "blueprint_archive"
+          ]
+        }
+      ]
+    },
+    "skilled": {
+      "note": "164: hh-sim search --tier skilled from the searched plan with --require propellant_synthesis (budget 1200): ruling 8, rank5 0, days 8970, bought 8730, credits 41903; 17 summed days behind the score's best (seed skilled_score_best), chosen for the done-when bar: Propellant Synthesis researched on every search seed",
+      "phases": [
+        {
+          "from": "start",
+          "build": [
+            [
+              "smelter",
+              1
+            ],
+            [
+              "launch_pad",
+              1
+            ],
+            [
+              "storage_depot",
+              2
+            ]
+          ],
+          "research": [
+            "basic_blueprints",
+            "advanced_blueprints"
+          ],
+          "science": true,
+          "pause": false
+        },
+        {
+          "from": "research:advanced_blueprints",
+          "build": [
+            [
+              "refinery",
+              2
+            ],
+            [
+              "smelter",
+              2
+            ]
+          ],
+          "research": [
+            "regolith_processing",
+            "propellant_synthesis",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "pause": false
+        },
+        {
+          "from": "research:propellant_synthesis",
+          "labs": 2,
+          "build": [
+            [
+              "fabricator",
+              1
+            ],
+            [
+              "ice_extractor",
+              3
+            ],
+            [
+              "electrolysis",
+              1
+            ]
+          ],
+          "research": [
+            "regolith_processing",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "pause": false
+        },
+        {
+          "from": "quest:qfull_load",
+          "labs": 2,
+          "build": [
+            [
+              "fabricator",
+              1
+            ],
+            [
+              "ice_extractor",
+              3
+            ],
+            [
+              "electrolysis",
+              1
+            ]
+          ],
+          "research": [
+            "regolith_processing",
+            "propellant_synthesis",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "pause": false,
+          "hold": true
+        },
+        {
+          "from": "quest:qtrade",
+          "build": [
+            [
+              "ice_extractor",
+              1
+            ],
+            [
+              "electrolysis",
+              1
+            ]
+          ],
+          "research": [
+            "liquid_cooling",
+            "propellant_synthesis",
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "reserve": 100,
+          "pause": false,
+          "hold": true
+        },
+        {
+          "from": "building:research_lab:1",
+          "research": [
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "reserve": 100,
+          "hold": true
+        },
+        {
+          "from": "project:blueprint_archive",
+          "research": [
+            "propellant_synthesis",
+            "geopolitical_intelligence"
+          ],
+          "science": true,
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "hold": true
+        }
+      ]
+    }
+  },
+  "seeds": {
+    "hand": {
+      "note": "131's committed run-1 rule, uncommitted: two labs and the bank during 1.4, both projects side by side once open",
+      "phases": [
+        {
+          "from": "start",
+          "research": [
+            "basic_blueprints",
+            "advanced_blueprints"
+          ],
+          "pause": false
+        },
+        {
+          "from": "quest:qfull_load",
+          "labs": 2,
+          "bank": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "pause": false,
+          "hold": true
+        },
+        {
+          "from": "quest:qtrade",
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "pause": false,
+          "hold": true
+        }
+      ]
+    },
+    "matt146": {
+      "note": "Matt's first career (146, rules 51): labs from day 571 and 709, six research, then banking for the projects",
+      "phases": [
+        {
+          "from": "start",
+          "research": [
+            "basic_blueprints",
+            "advanced_blueprints"
+          ],
+          "pause": false
+        },
+        {
+          "from": "research:advanced_blueprints",
+          "labs": 1,
+          "build": [
+            [
+              "fabricator",
+              1
+            ]
+          ],
+          "research": [
+            "regolith_processing",
+            "propellant_synthesis",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "pause": false
+        },
+        {
+          "from": "research:propellant_synthesis",
+          "labs": 2,
+          "build": [
+            [
+              "fabricator",
+              1
+            ],
+            [
+              "ice_extractor",
+              3
+            ],
+            [
+              "electrolysis",
+              1
+            ]
+          ],
+          "research": [
+            "regolith_processing",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "pause": false
+        },
+        {
+          "from": "quest:qfull_load",
+          "labs": 2,
+          "build": [
+            [
+              "fabricator",
+              1
+            ],
+            [
+              "ice_extractor",
+              3
+            ],
+            [
+              "electrolysis",
+              1
+            ]
+          ],
+          "research": [
+            "regolith_processing",
+            "propellant_synthesis",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "bank": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "pause": false,
+          "hold": true
+        },
+        {
+          "from": "quest:qtrade",
+          "research": [
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "pause": false,
+          "hold": true
+        },
+        {
+          "from": "project:lunar_cartography",
+          "fund": [
+            "blueprint_archive",
+            "foundation_grant"
+          ],
+          "pause": false,
+          "hold": true
+        }
+      ]
+    },
+    "opening": {
+      "note": "148's opening from Matt's 146 career: science bought from the start, Advanced Blueprints early, He-3 storage and Refineries before the Fabricator, then the skilled plan's later phases",
+      "phases": [
+        {
+          "from": "start",
+          "build": [
+            [
+              "smelter",
+              1
+            ],
+            [
+              "launch_pad",
+              1
+            ],
+            [
+              "storage_depot",
+              1
+            ]
+          ],
+          "research": [
+            "basic_blueprints",
+            "advanced_blueprints"
+          ],
+          "science": true,
+          "pause": false
+        },
+        {
+          "from": "research:advanced_blueprints",
+          "labs": 1,
+          "build": [
+            [
+              "refinery",
+              2
+            ],
+            [
+              "fabricator",
+              1
+            ],
+            [
+              "smelter",
+              2
+            ]
+          ],
+          "research": [
+            "regolith_processing",
+            "propellant_synthesis",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "pause": false
+        },
+        {
+          "from": "research:propellant_synthesis",
+          "labs": 2,
+          "build": [
+            [
+              "fabricator",
+              1
+            ],
+            [
+              "ice_extractor",
+              3
+            ],
+            [
+              "electrolysis",
+              1
+            ]
+          ],
+          "research": [
+            "regolith_processing",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "pause": false
+        },
+        {
+          "from": "quest:qfull_load",
+          "labs": 2,
+          "build": [
+            [
+              "fabricator",
+              1
+            ],
+            [
+              "ice_extractor",
+              3
+            ],
+            [
+              "electrolysis",
+              1
+            ]
+          ],
+          "research": [
+            "regolith_processing",
+            "propellant_synthesis",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "bank": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "pause": false,
+          "hold": true
+        },
+        {
+          "from": "quest:qtrade",
+          "research": [
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "reserve": 100,
+          "pause": false,
+          "hold": true
+        },
+        {
+          "from": "project:lunar_cartography",
+          "research": [
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "foundation_grant"
+          ],
+          "hold": true
+        }
+      ]
+    },
+    "propellant_first": {
+      "note": "164's best plan that researches Propellant Synthesis on every search seed (hh-sim search --tier skilled --require propellant_synthesis, budget 3000, rules 56)",
+      "phases": [
+        {
+          "from": "start",
+          "build": [
+            [
+              "launch_pad",
+              1
+            ],
+            [
+              "smelter",
+              1
+            ],
+            [
+              "storage_depot",
+              1
+            ]
+          ],
+          "research": [
+            "basic_blueprints",
+            "advanced_blueprints"
+          ],
+          "science": true,
+          "pause": false
+        },
+        {
+          "from": "research:advanced_blueprints",
+          "labs": 1,
+          "build": [
+            [
+              "refinery",
+              2
+            ],
+            [
+              "fabricator",
+              1
+            ],
+            [
+              "smelter",
+              2
+            ]
+          ],
+          "research": [
+            "regolith_processing",
+            "propellant_synthesis",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "pause": false
+        },
+        {
+          "from": "research:propellant_synthesis",
+          "labs": 2,
+          "build": [
+            [
+              "fabricator",
+              1
+            ],
+            [
+              "ice_extractor",
+              3
+            ],
+            [
+              "electrolysis",
+              1
+            ]
+          ],
+          "research": [
+            "regolith_processing",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "pause": false
+        },
+        {
+          "from": "quest:qfull_load",
+          "labs": 2,
+          "build": [
+            [
+              "fabricator",
+              1
+            ],
+            [
+              "ice_extractor",
+              3
+            ],
+            [
+              "electrolysis",
+              1
+            ]
+          ],
+          "research": [
+            "regolith_processing",
+            "propellant_synthesis",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "pause": false,
+          "hold": true
+        },
+        {
+          "from": "quest:qtrade",
+          "build": [
+            [
+              "ice_extractor",
+              1
+            ],
+            [
+              "electrolysis",
+              1
+            ]
+          ],
+          "research": [
+            "propellant_synthesis",
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "reserve": 100,
+          "pause": false,
+          "hold": true
+        },
+        {
+          "from": "project:lunar_cartography",
+          "research": [
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "hold": true
+        }
+      ]
+    },
+    "science_first": {
+      "note": "164's hand plan: science bought and Propellant Synthesis researched before the projects are funded (the projects banked until an Electrolysis runs)",
+      "phases": [
+        {
+          "from": "start",
+          "build": [
+            [
+              "smelter",
+              1
+            ],
+            [
+              "launch_pad",
+              1
+            ],
+            [
+              "storage_depot",
+              2
+            ]
+          ],
+          "research": [
+            "basic_blueprints",
+            "advanced_blueprints"
+          ],
+          "science": true,
+          "pause": false
+        },
+        {
+          "from": "research:advanced_blueprints",
+          "labs": 1,
+          "research": [
+            "propellant_synthesis",
+            "regolith_processing",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "science": true,
+          "pause": false
+        },
+        {
+          "from": "research:propellant_synthesis",
+          "labs": 2,
+          "build": [
+            [
+              "fabricator",
+              1
+            ],
+            [
+              "ice_extractor",
+              3
+            ],
+            [
+              "electrolysis",
+              1
+            ]
+          ],
+          "research": [
+            "regolith_processing",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "pause": false
+        },
+        {
+          "from": "quest:qfull_load",
+          "research": [
+            "propellant_synthesis",
+            "geopolitical_intelligence"
+          ],
+          "science": true,
+          "bank": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "hold": true
+        },
+        {
+          "from": "building:electrolysis:1",
+          "research": [
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "hold": true
+        },
+        {
+          "from": "project:lunar_cartography",
+          "research": [
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "foundation_grant"
+          ],
+          "hold": true
+        }
+      ]
+    },
+    "skilled_score_best": {
+      "note": "164: the skilled search's best by the score (ruling 8, rank5 0, days 8953, bought 9090, credits 42019); Propellant Synthesis on 2 of 4 search seeds",
+      "phases": [
+        {
+          "from": "start",
+          "build": [
+            [
+              "smelter",
+              1
+            ],
+            [
+              "launch_pad",
+              1
+            ],
+            [
+              "storage_depot",
+              2
+            ]
+          ],
+          "research": [
+            "basic_blueprints",
+            "advanced_blueprints"
+          ],
+          "science": true,
+          "pause": false
+        },
+        {
+          "from": "research:advanced_blueprints",
+          "build": [
+            [
+              "refinery",
+              2
+            ],
+            [
+              "smelter",
+              2
+            ]
+          ],
+          "research": [
+            "regolith_processing",
+            "propellant_synthesis",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "pause": false
+        },
+        {
+          "from": "research:propellant_synthesis",
+          "labs": 2,
+          "build": [
+            [
+              "fabricator",
+              1
+            ],
+            [
+              "ice_extractor",
+              3
+            ],
+            [
+              "electrolysis",
+              1
+            ]
+          ],
+          "research": [
+            "regolith_processing",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "pause": false
+        },
+        {
+          "from": "quest:qfull_load",
+          "labs": 2,
+          "build": [
+            [
+              "fabricator",
+              1
+            ],
+            [
+              "ice_extractor",
+              3
+            ],
+            [
+              "electrolysis",
+              1
+            ]
+          ],
+          "research": [
+            "regolith_processing",
+            "propellant_synthesis",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "pause": false,
+          "hold": true
+        },
+        {
+          "from": "quest:qtrade",
+          "build": [
+            [
+              "ice_extractor",
+              1
+            ],
+            [
+              "electrolysis",
+              1
+            ]
+          ],
+          "research": [
+            "liquid_cooling",
+            "propellant_synthesis",
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "reserve": 100,
+          "pause": false,
+          "hold": true
+        },
+        {
+          "from": "project:lunar_cartography",
+          "research": [
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "hold": true
+        },
+        {
+          "from": "project:blueprint_archive",
+          "research": [
+            "propellant_synthesis",
+            "geopolitical_intelligence"
+          ],
+          "science": true,
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "hold": true
+        }
+      ]
+    }
+  }
+}

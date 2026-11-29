@@ -1,0 +1,732 @@
+==== skilled 10:35:57 PM
+  start skilled: ruling 3, rank5 0, days 12122, bought 15890, credits 50200
+  start opening: ruling 0, rank5 0, days 13721, bought 13980, credits 32619
+  start matt146: ruling 0, rank5 0, days 21117, bought 15750, credits 23750
+  start hand: ruling 0, rank5 0, days 22914, bought 16290, credits 22287
+  start science_first: ruling 0, rank5 0, days 17573, bought 2890, credits 31309
+  skilled: ruling 8, rank5 0, days 10343, bought 13010, credits 49973 (plans 368, 32 s)
+  skilled: ruling 8, rank5 0, days 10328, bought 13040, credits 49978 (plans 726, 65 s)
+  skilled: ruling 8, rank5 0, days 10320, bought 12960, credits 49985 (plans 1083, 96 s)
+  skilled: ruling 8, rank5 0, days 10320, bought 12520, credits 48900 (plans 1442, 128 s)
+  skilled: local best ruling 8, rank5 0, days 10320, bought 12520, credits 48900 (plans 2829, 253 s)
+  opening: ruling 5, rank5 0, days 13849, bought 13260, credits 38682 (plans 3281, 296 s)
+  opening: ruling 5, rank5 0, days 11868, bought 14310, credits 42686 (plans 3722, 334 s)
+  opening: ruling 6, rank5 0, days 10959, bought 13560, credits 43728 (plans 4168, 373 s)
+  opening: ruling 7, rank5 0, days 10850, bought 13120, credits 44112 (plans 4611, 411 s)
+  opening: ruling 7, rank5 0, days 10695, bought 12940, credits 44136 (plans 4995, 447 s)
+  opening: local best ruling 7, rank5 0, days 10695, bought 12940, credits 44136 (plans 5000, 448 s)
+search skilled: seeds 100..103, budget 5000, 5000 plans played in 448 s
+start skilled: ruling 3, rank5 0, days 12122, bought 15890, credits 50200
+start opening: ruling 0, rank5 0, days 13721, bought 13980, credits 32619
+start matt146: ruling 0, rank5 0, days 21117, bought 15750, credits 23750
+start hand: ruling 0, rank5 0, days 22914, bought 16290, credits 22287
+start science_first: ruling 0, rank5 0, days 17573, bought 2890, credits 31309
+skilled: ruling 8, rank5 0, days 10343, bought 13010, credits 49973 (evals 368)
+skilled: ruling 8, rank5 0, days 10328, bought 13040, credits 49978 (evals 726)
+skilled: ruling 8, rank5 0, days 10320, bought 12960, credits 49985 (evals 1083)
+skilled: ruling 8, rank5 0, days 10320, bought 12520, credits 48900 (evals 1442)
+skilled: local best ruling 8, rank5 0, days 10320, bought 12520, credits 48900
+opening: ruling 5, rank5 0, days 13849, bought 13260, credits 38682 (evals 3281)
+opening: ruling 5, rank5 0, days 11868, bought 14310, credits 42686 (evals 3722)
+opening: ruling 6, rank5 0, days 10959, bought 13560, credits 43728 (evals 4168)
+opening: ruling 7, rank5 0, days 10850, bought 13120, credits 44112 (evals 4611)
+opening: ruling 7, rank5 0, days 10695, bought 12940, credits 44136 (evals 4995)
+opening: local best ruling 7, rank5 0, days 10695, bought 12940, credits 44136
+science_first: local best ruling 0, rank5 0, days 17573, bought 2890, credits 31309
+matt146: local best ruling 0, rank5 0, days 21117, bought 15750, credits 23750
+hand: local best ruling 0, rank5 0, days 22914, bought 16290, credits 22287
+best: ruling 8, rank5 0, days 10320, bought 12520, credits 48900
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 100 | 1197 (forced) | 651 | 803 | 1032 | 1110 | 5 | - | 2870 | 12083 |
+| 101 | 1196 (forced) | 648 | 810 | 1029 | 1107 | 5 | - | 2990 | 12067 |
+| 102 | 1204 (forced) | 648 | 853 | 1087 | 1144 | 5 | - | 3430 | 12083 |
+| 103 | 1203 (forced) | 644 | 804 | 1022 | 1098 | 5 | - | 3230 | 12667 |
+{
+  "note": "hh-sim search --tier skilled: ruling 8, rank5 0, days 9532, credits 79602",
+  "phases": [
+    {
+      "from": "start",
+      "build": [
+        [
+          "smelter",
+          1
+        ],
+        [
+          "launch_pad",
+          1
+        ],
+        [
+          "storage_depot",
+          2
+        ]
+      ],
+      "research": [
+        "basic_blueprints",
+        "advanced_blueprints"
+      ],
+      "science": true,
+      "pause": false
+    },
+    {
+      "from": "research:advanced_blueprints",
+      "labs": 2,
+      "research": [
+        "regolith_processing",
+        "propellant_synthesis",
+        "liquid_cooling",
+        "geopolitical_intelligence"
+      ],
+      "pause": false
+    },
+    {
+      "from": "research:propellant_synthesis",
+      "labs": 2,
+      "build": [
+        [
+          "fabricator",
+          1
+        ],
+        [
+          "ice_extractor",
+          3
+        ],
+        [
+          "electrolysis",
+          1
+        ]
+      ],
+      "research": [
+        "regolith_processing",
+        "liquid_cooling",
+        "geopolitical_intelligence"
+      ],
+      "pause": false
+    },
+    {
+      "from": "quest:qfull_load",
+      "research": [
+        "trade_promotion",
+        "geopolitical_intelligence"
+      ],
+      "fund": [
+        "blueprint_archive",
+        "lunar_cartography"
+      ],
+      "reserve": 100,
+      "hold": true
+    },
+    {
+      "from": "project:lunar_cartography",
+      "research": [
+        "geopolitical_intelligence"
+      ],
+      "science": true,
+      "fund": [
+        "blueprint_archive",
+        "foundation_grant"
+      ],
+      "hold": true
+    }
+  ]
+}
+written to configs/sim/plans/rules56.json (tier skilled); players read it at run time
+==== medium 10:43:26 PM
+  start medium: ruling 0, rank5 0, days 14315, bought 8295, credits 32650
+  start skilled: ruling 0, rank5 0, days 14399, bought 10225, credits 35028
+  start hand: ruling 0, rank5 0, days 14329, bought 11050, credits 27473
+  start matt146: ruling 0, rank5 0, days 14061, bought 9875, credits 37473
+  matt146: ruling 2, rank5 0, days 14159, bought 9175, credits 36716 (plans 85, 8 s)
+  matt146: ruling 2, rank5 0, days 14128, bought 8975, credits 36206 (plans 161, 15 s)
+  matt146: ruling 2, rank5 0, days 14122, bought 9175, credits 36465 (plans 226, 21 s)
+  matt146: local best ruling 2, rank5 0, days 14122, bought 9175, credits 36465 (plans 499, 47 s)
+  medium: ruling 0, rank5 0, days 14175, bought 9775, credits 36746 (plans 580, 55 s)
+  medium: ruling 2, rank5 0, days 14283, bought 9035, credits 35799 (plans 658, 63 s)
+  medium: ruling 2, rank5 0, days 14228, bought 8945, credits 35590 (plans 733, 71 s)
+  medium: ruling 2, rank5 0, days 14201, bought 9245, credits 36367 (plans 824, 82 s)
+  medium: ruling 2, rank5 0, days 14175, bought 9015, credits 36471 (plans 916, 92 s)
+  medium: ruling 2, rank5 0, days 14169, bought 9015, credits 36465 (plans 1008, 103 s)
+  medium: local best ruling 2, rank5 0, days 14169, bought 9015, credits 36465 (plans 1322, 139 s)
+  hand: ruling 2, rank5 0, days 14512, bought 8145, credits 33812 (plans 1410, 150 s)
+  hand: ruling 2, rank5 0, days 14290, bought 8615, credits 33073 (plans 1495, 159 s)
+  hand: ruling 2, rank5 0, days 14175, bought 9015, credits 36471 (plans 1588, 167 s)
+  hand: ruling 2, rank5 0, days 14169, bought 8995, credits 36470 (plans 1681, 174 s)
+  hand: local best ruling 2, rank5 0, days 14169, bought 8995, credits 36470 (plans 1995, 201 s)
+  skilled: local best ruling 0, rank5 0, days 14399, bought 10225, credits 35028 (plans 2000, 202 s)
+search medium: seeds 100..103, budget 2000, 2000 plans played in 202 s
+start medium: ruling 0, rank5 0, days 14315, bought 8295, credits 32650
+start skilled: ruling 0, rank5 0, days 14399, bought 10225, credits 35028
+start hand: ruling 0, rank5 0, days 14329, bought 11050, credits 27473
+start matt146: ruling 0, rank5 0, days 14061, bought 9875, credits 37473
+matt146: ruling 2, rank5 0, days 14159, bought 9175, credits 36716 (evals 85)
+matt146: ruling 2, rank5 0, days 14128, bought 8975, credits 36206 (evals 161)
+matt146: ruling 2, rank5 0, days 14122, bought 9175, credits 36465 (evals 226)
+matt146: local best ruling 2, rank5 0, days 14122, bought 9175, credits 36465
+medium: ruling 0, rank5 0, days 14175, bought 9775, credits 36746 (evals 580)
+medium: ruling 2, rank5 0, days 14283, bought 9035, credits 35799 (evals 658)
+medium: ruling 2, rank5 0, days 14228, bought 8945, credits 35590 (evals 733)
+medium: ruling 2, rank5 0, days 14201, bought 9245, credits 36367 (evals 824)
+medium: ruling 2, rank5 0, days 14175, bought 9015, credits 36471 (evals 916)
+medium: ruling 2, rank5 0, days 14169, bought 9015, credits 36465 (evals 1008)
+medium: local best ruling 2, rank5 0, days 14169, bought 9015, credits 36465
+hand: ruling 2, rank5 0, days 14512, bought 8145, credits 33812 (evals 1410)
+hand: ruling 2, rank5 0, days 14290, bought 8615, credits 33073 (evals 1495)
+hand: ruling 2, rank5 0, days 14175, bought 9015, credits 36471 (evals 1588)
+hand: ruling 2, rank5 0, days 14169, bought 8995, credits 36470 (evals 1681)
+hand: local best ruling 2, rank5 0, days 14169, bought 8995, credits 36470
+skilled: local best ruling 0, rank5 0, days 14399, bought 10225, credits 35028
+best: ruling 2, rank5 0, days 14122, bought 9175, credits 36465
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 100 | 1333 (forced) | 684 | 950 | 1307 | - | 2 | - | 2195 | 8793 |
+| 101 | 1286 (forced) | 660 | 1061 | - | - | 4 | - | 2375 | 9512 |
+| 102 | 1336 (forced) | 683 | 959 | 1315 | - | 2 | - | 2110 | 8714 |
+| 103 | 1285 (forced) | 683 | 1202 | - | - | 4 | 1022 | 2495 | 9446 |
+{
+  "note": "Matt's first career (146, rules 51): labs from day 571 and 709, six research, then banking for the projects",
+  "phases": [
+    {
+      "from": "start",
+      "research": [
+        "basic_blueprints",
+        "advanced_blueprints"
+      ]
+    },
+    {
+      "from": "research:advanced_blueprints",
+      "labs": 1,
+      "research": [
+        "propellant_synthesis",
+        "regolith_processing",
+        "liquid_cooling"
+      ],
+      "fund": [
+        "blueprint_archive",
+        "lunar_cartography"
+      ]
+    },
+    {
+      "from": "research:regolith_processing",
+      "labs": 2,
+      "research": [
+        "regolith_processing",
+        "liquid_cooling",
+        "geopolitical_intelligence"
+      ]
+    }
+  ]
+}
+written to configs/sim/plans/rules56.json (tier medium); players read it at run time
+==== casual 10:46:48 PM
+  start casual: ruling 0, rank5 0, days 19094, bought 8515, credits 22685
+  start medium: ruling 0, rank5 0, days 19652, bought 8120, credits 22102
+  start hand: ruling 0, rank5 0, days 19094, bought 8515, credits 22685
+  start skilled: ruling 0, rank5 0, days 19652, bought 8520, credits 22102
+  casual: ruling 0, rank5 0, days 18212, bought 9405, credits 26212 (plans 89, 3 s)
+  casual: ruling 0, rank5 0, days 18209, bought 9300, credits 26201 (plans 172, 6 s)
+  casual: local best ruling 0, rank5 0, days 18209, bought 9300, credits 26201 (plans 508, 17 s)
+  hand: ruling 0, rank5 0, days 18212, bought 9405, credits 26212 (plans 604, 20 s)
+  hand: ruling 0, rank5 0, days 18209, bought 9300, credits 26201 (plans 698, 23 s)
+  hand: local best ruling 0, rank5 0, days 18209, bought 9300, credits 26201 (plans 1037, 35 s)
+  medium: ruling 0, rank5 0, days 18209, bought 9300, credits 26201 (plans 1118, 37 s)
+  medium: local best ruling 0, rank5 0, days 18209, bought 9300, credits 26201 (plans 1370, 46 s)
+  skilled: ruling 0, rank5 0, days 18209, bought 9300, credits 26201 (plans 1451, 49 s)
+  skilled: local best ruling 0, rank5 0, days 18209, bought 9300, credits 26201 (plans 1703, 57 s)
+search casual: seeds 100..103, budget 3000, 1707 plans played in 57 s
+start casual: ruling 0, rank5 0, days 19094, bought 8515, credits 22685
+start medium: ruling 0, rank5 0, days 19652, bought 8120, credits 22102
+start hand: ruling 0, rank5 0, days 19094, bought 8515, credits 22685
+start skilled: ruling 0, rank5 0, days 19652, bought 8520, credits 22102
+casual: ruling 0, rank5 0, days 18212, bought 9405, credits 26212 (evals 89)
+casual: ruling 0, rank5 0, days 18209, bought 9300, credits 26201 (evals 172)
+casual: local best ruling 0, rank5 0, days 18209, bought 9300, credits 26201
+hand: ruling 0, rank5 0, days 18212, bought 9405, credits 26212 (evals 604)
+hand: ruling 0, rank5 0, days 18209, bought 9300, credits 26201 (evals 698)
+hand: local best ruling 0, rank5 0, days 18209, bought 9300, credits 26201
+medium: ruling 0, rank5 0, days 18209, bought 9300, credits 26201 (evals 1118)
+medium: local best ruling 0, rank5 0, days 18209, bought 9300, credits 26201
+skilled: ruling 0, rank5 0, days 18209, bought 9300, credits 26201 (evals 1451)
+skilled: local best ruling 0, rank5 0, days 18209, bought 9300, credits 26201
+simpler (size 4): ruling 0, rank5 0, days 18209, bought 9300, credits 26201 (evals 1703)
+simpler (size 3): ruling 0, rank5 0, days 18209, bought 9300, credits 26201 (evals 1706)
+simpler (size 2): ruling 0, rank5 0, days 18209, bought 9300, credits 26201 (evals 1707)
+best: ruling 0, rank5 0, days 18209, bought 9300, credits 26201
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 100 | 1522 (forced) | 1200 | 1340 | - | - | 2 | - | 2405 | 7005 |
+| 101 | 1522 (forced) | 1200 | 1340 | - | - | 2 | - | 2205 | 6234 |
+| 102 | 1522 (forced) | 1200 | 1301 | - | - | 2 | - | 2405 | 6874 |
+| 103 | 1522 (forced) | 1200 | 1340 | - | - | 2 | - | 2285 | 6088 |
+{
+  "note": "hh-sim search --tier casual: ruling 0, rank5 0, days 18641, credits 30372",
+  "phases": [
+    {
+      "from": "start",
+      "research": [
+        "regolith_processing"
+      ]
+    }
+  ]
+}
+written to configs/sim/plans/rules56.json (tier casual); players read it at run time
+==== axis_humanist_medium 10:47:45 PM
+  start axis_humanist_medium: ruling 0, rank5 1, days 6407, bought 0, credits 0
+  start medium: ruling 0, rank5 0, days 6696, bought 0, credits 0
+  start hand: ruling 0, rank5 2, days 5654, bought 0, credits 0
+  hand: ruling 0, rank5 2, days 5177, bought 0, credits 0 (plans 91, 9 s)
+  hand: ruling 0, rank5 4, days 4162, bought 0, credits 0 (plans 154, 14 s)
+  hand: local best ruling 0, rank5 4, days 4162, bought 0, credits 0 (plans 427, 36 s)
+  axis_humanist_medium: ruling 0, rank5 2, days 5177, bought 0, credits 0 (plans 500, 43 s)
+search axis_humanist_medium: seeds 100..103, budget 500, 500 plans played in 43 s
+start axis_humanist_medium: ruling 0, rank5 1, days 6407, bought 0, credits 0
+start medium: ruling 0, rank5 0, days 6696, bought 0, credits 0
+start hand: ruling 0, rank5 2, days 5654, bought 0, credits 0
+hand: ruling 0, rank5 2, days 5177, bought 0, credits 0 (evals 91)
+hand: ruling 0, rank5 4, days 4162, bought 0, credits 0 (evals 154)
+hand: local best ruling 0, rank5 4, days 4162, bought 0, credits 0
+axis_humanist_medium: ruling 0, rank5 2, days 5177, bought 0, credits 0 (evals 500)
+axis_humanist_medium: local best ruling 0, rank5 2, days 5177, bought 0, credits 0
+medium: local best ruling 0, rank5 0, days 6696, bought 0, credits 0
+best: ruling 0, rank5 4, days 4162, bought 0, credits 0
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 100 | 1053 | - | - | - | - | 0 | - | 0 | 0 |
+| 101 | 1076 | - | - | - | - | 0 | - | 0 | 0 |
+| 102 | 967 | - | - | - | - | 0 | - | 0 | 0 |
+| 103 | 1066 | - | - | - | - | 0 | - | 0 | 0 |
+{
+  "note": "131's committed run-1 rule, uncommitted: two labs and the bank during 1.4, both projects side by side once open",
+  "axis": "humanist",
+  "phases": [
+    {
+      "from": "start",
+      "labs": 2,
+      "research": [
+        "trade_promotion"
+      ],
+      "bank": [
+        "blueprint_archive",
+        "lunar_cartography"
+      ],
+      "hold": true
+    },
+    {
+      "from": "quest:qtrade",
+      "fund": [
+        "blueprint_archive",
+        "lunar_cartography"
+      ],
+      "hold": true
+    }
+  ]
+}
+written to configs/sim/plans/rules56.json (tier axis_humanist_medium); players read it at run time
+==== axis_humanist_skilled 10:48:28 PM
+  start axis_humanist_skilled: ruling 2, rank5 3, days 10532, bought 0, credits 0
+  start skilled: ruling 5, rank5 0, days 12644, bought 0, credits 0
+  start hand: ruling 0, rank5 0, days 12368, bought 0, credits 0
+  skilled: ruling 7, rank5 4, days 10964, bought 0, credits 0 (plans 358, 59 s)
+  skilled: ruling 7, rank5 4, days 9733, bought 0, credits 0 (plans 600, 109 s)
+search axis_humanist_skilled: seeds 100..103, budget 600, 600 plans played in 109 s
+start axis_humanist_skilled: ruling 2, rank5 3, days 10532, bought 0, credits 0
+start skilled: ruling 5, rank5 0, days 12644, bought 0, credits 0
+start hand: ruling 0, rank5 0, days 12368, bought 0, credits 0
+skilled: ruling 7, rank5 4, days 10964, bought 0, credits 0 (evals 358)
+skilled: ruling 7, rank5 4, days 9733, bought 0, credits 0 (evals 600)
+skilled: local best ruling 7, rank5 4, days 9733, bought 0, credits 0
+axis_humanist_skilled: local best ruling 2, rank5 3, days 10532, bought 0, credits 0
+hand: local best ruling 0, rank5 0, days 12368, bought 0, credits 0
+best: ruling 7, rank5 4, days 9733, bought 0, credits 0
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 100 | 1289 (forced) | - | - | - | 1244 | 0 | - | 0 | 0 |
+| 101 | 1292 (forced) | - | - | 1286 | 1253 | 0 | - | 0 | 0 |
+| 102 | 1189 (forced) | - | - | 1101 | 1174 | 0 | - | 0 | 0 |
+| 103 | 1316 (forced) | - | - | 1179 | 1091 | 0 | - | 0 | 0 |
+{
+  "note": "hh-sim search --tier skilled: ruling 8, rank5 0, days 10320, bought 12520, credits 48900",
+  "axis": "humanist",
+  "phases": [
+    {
+      "from": "start",
+      "build": [
+        [
+          "smelter",
+          1
+        ],
+        [
+          "launch_pad",
+          1
+        ],
+        [
+          "storage_depot",
+          2
+        ]
+      ],
+      "research": [
+        "basic_blueprints",
+        "advanced_blueprints"
+      ],
+      "science": true,
+      "pause": false
+    },
+    {
+      "from": "research:advanced_blueprints",
+      "labs": 2,
+      "research": [
+        "regolith_processing",
+        "propellant_synthesis",
+        "liquid_cooling",
+        "geopolitical_intelligence"
+      ],
+      "pause": false
+    },
+    {
+      "from": "research:propellant_synthesis",
+      "labs": 2,
+      "build": [
+        [
+          "fabricator",
+          1
+        ],
+        [
+          "ice_extractor",
+          3
+        ],
+        [
+          "electrolysis",
+          1
+        ]
+      ],
+      "research": [
+        "regolith_processing",
+        "liquid_cooling",
+        "geopolitical_intelligence"
+      ],
+      "pause": false
+    },
+    {
+      "from": "quest:qfull_load",
+      "labs": 1,
+      "research": [
+        "trade_promotion",
+        "geopolitical_intelligence"
+      ],
+      "fund": [
+        "blueprint_archive",
+        "lunar_cartography"
+      ],
+      "reserve": 100,
+      "hold": true
+    },
+    {
+      "from": "building:electrolysis:1",
+      "research": [
+        "geopolitical_intelligence"
+      ],
+      "science": true,
+      "fund": [
+        "blueprint_archive",
+        "foundation_grant"
+      ],
+      "hold": true
+    }
+  ]
+}
+written to configs/sim/plans/rules56.json (tier axis_humanist_skilled); players read it at run time
+==== axis_nationalist_medium 10:50:18 PM
+  start axis_nationalist_medium: ruling 0, rank5 0, days 6244, bought 0, credits 0
+  start medium: ruling 0, rank5 0, days 7008, bought 0, credits 0
+  start hand: ruling 0, rank5 0, days 6244, bought 0, credits 0
+  axis_nationalist_medium: ruling 0, rank5 1, days 5533, bought 0, credits 0 (plans 91, 8 s)
+  axis_nationalist_medium: ruling 0, rank5 3, days 5288, bought 0, credits 0 (plans 185, 16 s)
+  axis_nationalist_medium: ruling 0, rank5 3, days 5208, bought 0, credits 0 (plans 256, 22 s)
+  axis_nationalist_medium: local best ruling 0, rank5 3, days 5208, bought 0, credits 0 (plans 489, 44 s)
+  hand: ruling 0, rank5 1, days 6247, bought 0, credits 0 (plans 500, 45 s)
+search axis_nationalist_medium: seeds 100..103, budget 500, 500 plans played in 45 s
+start axis_nationalist_medium: ruling 0, rank5 0, days 6244, bought 0, credits 0
+start medium: ruling 0, rank5 0, days 7008, bought 0, credits 0
+start hand: ruling 0, rank5 0, days 6244, bought 0, credits 0
+axis_nationalist_medium: ruling 0, rank5 1, days 5533, bought 0, credits 0 (evals 91)
+axis_nationalist_medium: ruling 0, rank5 3, days 5288, bought 0, credits 0 (evals 185)
+axis_nationalist_medium: ruling 0, rank5 3, days 5208, bought 0, credits 0 (evals 256)
+axis_nationalist_medium: local best ruling 0, rank5 3, days 5208, bought 0, credits 0
+hand: ruling 0, rank5 1, days 6247, bought 0, credits 0 (evals 500)
+hand: local best ruling 0, rank5 1, days 6247, bought 0, credits 0
+medium: local best ruling 0, rank5 0, days 7008, bought 0, credits 0
+best: ruling 0, rank5 3, days 5208, bought 0, credits 0
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 100 | 1193 | - | - | - | - | 0 | - | 0 | 0 |
+| 101 | 949 | - | - | - | - | 0 | - | 0 | 0 |
+| 102 | 1282 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 103 | 1284 | - | - | - | - | 0 | - | 0 | 0 |
+{
+  "note": "hh-sim search --tier axis_nationalist_medium: ruling 0, rank5 4, days 3796, credits 0",
+  "axis": "nationalist",
+  "phases": [
+    {
+      "from": "start",
+      "labs": 2,
+      "research": [
+        "trade_promotion",
+        "regolith_processing"
+      ],
+      "bank": [
+        "blueprint_archive",
+        "lunar_cartography"
+      ],
+      "hold": true
+    },
+    {
+      "from": "quest:qtrade",
+      "fund": [
+        "blueprint_archive",
+        "lunar_cartography"
+      ],
+      "hold": true
+    }
+  ]
+}
+written to configs/sim/plans/rules56.json (tier axis_nationalist_medium); players read it at run time
+==== axis_nationalist_skilled 10:51:03 PM
+  start axis_nationalist_skilled: ruling 3, rank5 0, days 11244, bought 0, credits 0
+  start skilled: ruling 8, rank5 0, days 12365, bought 0, credits 0
+  start hand: ruling 0, rank5 0, days 12849, bought 0, credits 0
+  skilled: ruling 8, rank5 0, days 11604, bought 0, credits 0 (plans 358, 57 s)
+  skilled: ruling 8, rank5 4, days 9466, bought 0, credits 0 (plans 599, 95 s)
+  skilled: local best ruling 8, rank5 4, days 9466, bought 0, credits 0 (plans 600, 95 s)
+search axis_nationalist_skilled: seeds 100..103, budget 600, 600 plans played in 95 s
+start axis_nationalist_skilled: ruling 3, rank5 0, days 11244, bought 0, credits 0
+start skilled: ruling 8, rank5 0, days 12365, bought 0, credits 0
+start hand: ruling 0, rank5 0, days 12849, bought 0, credits 0
+skilled: ruling 8, rank5 0, days 11604, bought 0, credits 0 (evals 358)
+skilled: ruling 8, rank5 4, days 9466, bought 0, credits 0 (evals 599)
+skilled: local best ruling 8, rank5 4, days 9466, bought 0, credits 0
+axis_nationalist_skilled: local best ruling 3, rank5 0, days 11244, bought 0, credits 0
+hand: local best ruling 0, rank5 0, days 12849, bought 0, credits 0
+best: ruling 8, rank5 4, days 9466, bought 0, credits 0
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 100 | 1186 (forced) | - | - | 1032 | 1110 | 0 | - | 0 | 0 |
+| 101 | 1184 (forced) | - | - | 1029 | 1107 | 0 | - | 0 | 0 |
+| 102 | 1193 (forced) | - | - | 1087 | 1144 | 0 | - | 0 | 0 |
+| 103 | 1191 (forced) | - | - | 1022 | 1098 | 0 | - | 0 | 0 |
+{
+  "note": "hh-sim search --tier skilled: ruling 8, rank5 0, days 10320, bought 12520, credits 48900",
+  "axis": "nationalist",
+  "phases": [
+    {
+      "from": "start",
+      "build": [
+        [
+          "smelter",
+          1
+        ],
+        [
+          "launch_pad",
+          1
+        ],
+        [
+          "storage_depot",
+          2
+        ]
+      ],
+      "research": [
+        "basic_blueprints",
+        "advanced_blueprints"
+      ],
+      "science": true,
+      "pause": false
+    },
+    {
+      "from": "research:advanced_blueprints",
+      "labs": 2,
+      "research": [
+        "regolith_processing",
+        "propellant_synthesis",
+        "liquid_cooling",
+        "geopolitical_intelligence"
+      ],
+      "pause": false
+    },
+    {
+      "from": "building:refinery:1",
+      "research": [
+        "trade_promotion",
+        "geopolitical_intelligence"
+      ],
+      "fund": [
+        "blueprint_archive",
+        "lunar_cartography"
+      ],
+      "reserve": 100,
+      "hold": true
+    },
+    {
+      "from": "research:propellant_synthesis",
+      "research": [
+        "geopolitical_intelligence"
+      ],
+      "science": true,
+      "fund": [
+        "blueprint_archive",
+        "foundation_grant"
+      ],
+      "hold": true
+    }
+  ]
+}
+written to configs/sim/plans/rules56.json (tier axis_nationalist_skilled); players read it at run time
+==== axis_rationalist_medium 10:52:39 PM
+  start axis_rationalist_medium: ruling 0, rank5 1, days 6381, bought 0, credits 0
+  start medium: ruling 0, rank5 0, days 6994, bought 0, credits 0
+  start hand: ruling 0, rank5 0, days 6730, bought 0, credits 0
+  axis_rationalist_medium: ruling 0, rank5 3, days 5167, bought 0, credits 0 (plans 98, 10 s)
+  axis_rationalist_medium: kick to ruling 0, rank5 4, days 4825, bought 0, credits 0 (plans 431, 45 s)
+  axis_rationalist_medium: ruling 0, rank5 4, days 4726, bought 0, credits 0 (plans 485, 51 s)
+  axis_rationalist_medium: local best ruling 0, rank5 4, days 4726, bought 0, credits 0 (plans 500, 52 s)
+search axis_rationalist_medium: seeds 100..103, budget 500, 500 plans played in 52 s
+start axis_rationalist_medium: ruling 0, rank5 1, days 6381, bought 0, credits 0
+start medium: ruling 0, rank5 0, days 6994, bought 0, credits 0
+start hand: ruling 0, rank5 0, days 6730, bought 0, credits 0
+axis_rationalist_medium: ruling 0, rank5 3, days 5167, bought 0, credits 0 (evals 98)
+axis_rationalist_medium: kick to ruling 0, rank5 4, days 4825, bought 0, credits 0 (evals 431)
+axis_rationalist_medium: ruling 0, rank5 4, days 4726, bought 0, credits 0 (evals 485)
+axis_rationalist_medium: local best ruling 0, rank5 4, days 4726, bought 0, credits 0
+hand: local best ruling 0, rank5 0, days 6730, bought 0, credits 0
+medium: local best ruling 0, rank5 0, days 6994, bought 0, credits 0
+best: ruling 0, rank5 4, days 4726, bought 0, credits 0
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 100 | 1218 | - | - | - | - | 0 | - | 0 | 0 |
+| 101 | 1141 | - | - | - | - | 0 | - | 0 | 0 |
+| 102 | 1104 | - | - | - | - | 0 | - | 0 | 0 |
+| 103 | 1263 | - | - | - | - | 0 | - | 0 | 0 |
+{
+  "note": "hh-sim search --tier axis_rationalist_medium: ruling 0, rank5 4, days 4026, credits 0",
+  "axis": "rationalist",
+  "phases": [
+    {
+      "from": "start",
+      "labs": 1,
+      "research": [
+        "basic_blueprints",
+        "advanced_blueprints"
+      ]
+    },
+    {
+      "from": "building:refinery:1",
+      "labs": 2,
+      "research": [
+        "propellant_synthesis",
+        "regolith_processing"
+      ]
+    },
+    {
+      "from": "research:propellant_synthesis",
+      "labs": 2,
+      "research": [
+        "liquid_cooling",
+        "regolith_processing",
+        "geopolitical_intelligence"
+      ],
+      "fund": [
+        "lunar_cartography",
+        "blueprint_archive"
+      ]
+    }
+  ]
+}
+written to configs/sim/plans/rules56.json (tier axis_rationalist_medium); players read it at run time
+==== axis_rationalist_skilled 10:53:31 PM
+  start axis_rationalist_skilled: ruling 0, rank5 4, days 10016, bought 0, credits 0
+  start skilled: ruling 8, rank5 0, days 12445, bought 0, credits 0
+  start hand: ruling 0, rank5 0, days 11298, bought 0, credits 0
+  skilled: ruling 8, rank5 4, days 10042, bought 0, credits 0 (plans 358, 57 s)
+  skilled: ruling 8, rank5 4, days 9302, bought 0, credits 0 (plans 599, 98 s)
+  skilled: local best ruling 8, rank5 4, days 9302, bought 0, credits 0 (plans 600, 98 s)
+search axis_rationalist_skilled: seeds 100..103, budget 600, 600 plans played in 98 s
+start axis_rationalist_skilled: ruling 0, rank5 4, days 10016, bought 0, credits 0
+start skilled: ruling 8, rank5 0, days 12445, bought 0, credits 0
+start hand: ruling 0, rank5 0, days 11298, bought 0, credits 0
+skilled: ruling 8, rank5 4, days 10042, bought 0, credits 0 (evals 358)
+skilled: ruling 8, rank5 4, days 9302, bought 0, credits 0 (evals 599)
+skilled: local best ruling 8, rank5 4, days 9302, bought 0, credits 0
+axis_rationalist_skilled: local best ruling 0, rank5 4, days 10016, bought 0, credits 0
+hand: local best ruling 0, rank5 0, days 11298, bought 0, credits 0
+best: ruling 8, rank5 4, days 9302, bought 0, credits 0
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 100 | 1211 (forced) | - | - | 1064 | 1082 | 0 | - | 0 | 0 |
+| 101 | 1211 (forced) | - | - | 1055 | 1069 | 0 | - | 0 | 0 |
+| 102 | 1211 (forced) | - | - | 1116 | 1136 | 0 | - | 0 | 0 |
+| 103 | 1210 (forced) | - | - | 1064 | 1086 | 0 | - | 0 | 0 |
+{
+  "note": "hh-sim search --tier skilled: ruling 8, rank5 0, days 10320, bought 12520, credits 48900",
+  "axis": "rationalist",
+  "phases": [
+    {
+      "from": "start",
+      "build": [
+        [
+          "smelter",
+          1
+        ],
+        [
+          "launch_pad",
+          1
+        ],
+        [
+          "storage_depot",
+          2
+        ]
+      ],
+      "research": [
+        "basic_blueprints",
+        "advanced_blueprints"
+      ],
+      "science": true,
+      "pause": false
+    },
+    {
+      "from": "research:advanced_blueprints",
+      "labs": 2,
+      "research": [
+        "regolith_processing",
+        "propellant_synthesis",
+        "liquid_cooling",
+        "geopolitical_intelligence"
+      ],
+      "pause": false
+    },
+    {
+      "from": "quest:qfull_load",
+      "labs": 1,
+      "research": [
+        "trade_promotion",
+        "geopolitical_intelligence"
+      ],
+      "fund": [
+        "blueprint_archive",
+        "lunar_cartography"
+      ],
+      "reserve": 100,
+      "hold": true
+    },
+    {
+      "from": "research:propellant_synthesis",
+      "research": [
+        "geopolitical_intelligence"
+      ],
+      "science": true,
+      "fund": [
+        "blueprint_archive",
+        "foundation_grant"
+      ],
+      "hold": true
+    }
+  ]
+}
+written to configs/sim/plans/rules56.json (tier axis_rationalist_skilled); players read it at run time
+SEARCH_ALL_DONE 10:55:09 PM

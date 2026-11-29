@@ -59,7 +59,11 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   149):* its own coarse plan (`casual`, coarse or simpler), searched at casual's own looks
   (`min_gap=120`), no longer the medium plan; it lands below medium and still makes real
   run-1 progress (past the Blueprints, toward 1.3 and the projects); matching medium isn't
-  the goal. *Sparse looks (Matt, 2026-11-28; 154, replacing 149's `reserve=0,loads=40`):*
+  the goal. *Casual's research phase (Matt, 2026-11-28; 164):* casual's plan keeps a fixed
+  research phase after the Blueprints; the search may tune it but never take casual's
+  run-1 research back to the Blueprints alone. Unmet on rules 56: no plan at casual's
+  looks gets run 1 past the Blueprints, an agent finding (question 164-1); until it is
+  settled, 149's restored test checks the research phase and 1.3, not the bar itself. *Sparse looks (Matt, 2026-11-28; 154, replacing 149's `reserve=0,loads=40`):*
   at a look every player resolves a whole purchase chain (buys what the target needs,
   inputs like a Solar Panel's titanium included, from credits past the price) and never
   leaves a dependency for the next look; casual leans on programs between looks (selling,
@@ -71,7 +75,11 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   redirecting to a Solar Panel short of inputs, stay sparse-look rules (gap past
   `hand_gap`); at frequent looks they cost medium and skilled their run-1 projects.
   `hh-sim search` finds each tier's plan offline by rollout on a few seeds, scored
-  lexicographically (run 1's projects, then quest and milestone timing, then credits),
+  lexicographically (run 1's projects, then quest and milestone timing, then wasteful
+  buying, then credits; *Matt, 2026-11-28; 164:* wasteful buying is the credits spent
+  buying resources the player could make, ranked below the landmark days and above the
+  credits tiebreak; *default (164):* regolith, ice, titanium and propellant, all of run 1,
+  not science),
   seeded with a plan from Matt's record (an existence proof, not a target) and the
   hand-tuned rule; one committed file per rules revision; its default run about 30 minutes.
   Other rungs move onto plans only where simple; the fixtures stay ([agents.md](../agents.md), *Plans*).

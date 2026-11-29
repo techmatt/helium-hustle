@@ -1,0 +1,49 @@
+  start casual: ruling -400, rank5 0, days 18209, bought 9300, credits 26201
+  start hand: ruling -400, rank5 0, days 18213, bought 8760, credits 25525
+  start skilled: ruling -400, rank5 0, days 22860, bought 9510, credits 20309
+  start opening: ruling -400, rank5 0, days 19552, bought 10650, credits 24126
+  start science_first: ruling -400, rank5 0, days 22860, bought 9510, credits 20309
+  casual: local best ruling -400, rank5 0, days 18209, bought 9300, credits 26201 (plans 530, 23 s)
+  hand: ruling -400, rank5 0, days 18210, bought 8595, credits 24976 (plans 725, 32 s)
+  hand: ruling -400, rank5 0, days 18209, bought 9300, credits 26201 (plans 917, 40 s)
+  hand: local best ruling -400, rank5 0, days 18209, bought 9300, credits 26201 (plans 1498, 64 s)
+  opening: local best ruling -400, rank5 0, days 19552, bought 10650, credits 24126 (plans 1500, 64 s)
+search skilled: seeds 100..103, budget 1500, 1500 plans played in 64 s
+start casual: ruling -400, rank5 0, days 18209, bought 9300, credits 26201
+start hand: ruling -400, rank5 0, days 18213, bought 8760, credits 25525
+start skilled: ruling -400, rank5 0, days 22860, bought 9510, credits 20309
+start opening: ruling -400, rank5 0, days 19552, bought 10650, credits 24126
+start science_first: ruling -400, rank5 0, days 22860, bought 9510, credits 20309
+casual: local best ruling -400, rank5 0, days 18209, bought 9300, credits 26201
+hand: ruling -400, rank5 0, days 18210, bought 8595, credits 24976 (evals 725)
+hand: ruling -400, rank5 0, days 18209, bought 9300, credits 26201 (evals 917)
+hand: local best ruling -400, rank5 0, days 18209, bought 9300, credits 26201
+opening: local best ruling -400, rank5 0, days 19552, bought 10650, credits 24126
+skilled: local best ruling -400, rank5 0, days 22860, bought 9510, credits 20309
+science_first: local best ruling -400, rank5 0, days 22860, bought 9510, credits 20309
+
+best: ruling -400, rank5 0, days 18209, bought 9300, credits 26201
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 100 | 1522 (forced) | 1200 | 1340 | - | - | 2 | - | 2405 | 7005 |
+| 101 | 1522 (forced) | 1200 | 1340 | - | - | 2 | - | 2205 | 6234 |
+| 102 | 1522 (forced) | 1200 | 1301 | - | - | 2 | - | 2405 | 6874 |
+| 103 | 1522 (forced) | 1200 | 1340 | - | - | 2 | - | 2285 | 6088 |
+
+{
+  "note": "hh-sim search --tier casual: ruling -400, rank5 0, days 18209, bought 9300, credits 26201",
+  "phases": [
+    {
+      "from": "start"
+    },
+    {
+      "from": "building:refinery:1",
+      "labs": 1,
+      "research": [
+        "regolith_processing"
+      ]
+    }
+  ]
+}
+CASREQ_DONE
