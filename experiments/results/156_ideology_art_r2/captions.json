@@ -1,0 +1,19 @@
+{
+  "nat-bastion": "Fortress: a squat armored bastion with a shield crest, red searchlights sweeping the sky",
+  "nat-rampart": "Gate: an armored gatehouse with a shield crest and a red pennant, seen up the approach road",
+  "nat-battery": "Defense battery: a twin-barrelled cannon turret behind regolith berms, barrels raised",
+  "nat-radar": "Early warning: a tilted radar wall glowing in a red grid on a bunker base",
+  "nat-dome-shield": "Protection: a vast armored turtle-shell canopy with small white domes safe beneath it",
+  "nat-sentinel": "Sentinel: a heavy armored guardian robot with a tower shield, standing before a base",
+  "nat-gauntlet": "Seal: a colossal armored fist with a shield crest, clenched and rising out of the regolith",
+  "nat-interceptors": "Force: three armored interceptors climbing off a fortified pad on red engine glow",
+  "nat-shield": "Heraldic: a battle-worn gunmetal kite shield with a red band, bolted to a fortified wall",
+  "rat-observatory": "Observatory: a white telescope dome open on blue light, orbit lines traced across the sky",
+  "rat-atrium": "Archive hall: inside the Research Archive, tiers of blue data cores around a column of light",
+  "rat-dividers": "Heraldic: a cobalt medallion with white drafting dividers over measuring rings",
+  "rat-orrery": "Orrery: a white mechanical orrery with orbits traced in blue, in a clean white hall",
+  "rat-lattice": "Model: a crystal lattice of white spheres lit blue from within, in a white lab",
+  "rat-lab": "Laboratory: a white robotic arm holding a rock sample in a blue scanning beam",
+  "rat-survey": "Survey: a white surveying instrument casting a blue triangulation grid over a crater, Earth above",
+  "rat-tower": "Data tower: a slender white tower of stacked rings, each glowing a band of blue"
+}
