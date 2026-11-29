@@ -16,3 +16,7 @@ hh-sim.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 wasm-bindgen.workspace = true
+
+# The native tests' allocator only (lib.rs's tests); never in the wasm build.
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+mimalloc.workspace = true

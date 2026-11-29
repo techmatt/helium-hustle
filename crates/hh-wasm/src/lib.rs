@@ -453,6 +453,10 @@ pub fn replay(record_json: &str) -> Result<String, JsValue> {
 mod tests {
     use super::*;
 
+    // As hh-core's tests: the Windows allocator, not the code, sets a native test game's pace.
+    #[global_allocator]
+    static ALLOC: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
     const BASELINE: &str = include_str!("../../../configs/baseline.json");
 
     /// The state cache's premise: a state's JSON parses back to an equal state, early,

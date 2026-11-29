@@ -46,8 +46,8 @@ Rust stable (nothing pins a version) with the `wasm32-unknown-unknown` target, w
 Times are on this machine, otherwise idle.
 
 ```sh
-cargo test --workspace                       # the fast lane: ~6 s once built, ~11 s after an hh-core edit; first build ~1.5 min
-cargo test-all                               # the full run, slow lane too: ~38 s built, ~3 min cold
+cargo test --workspace                       # the fast lane: ~7 s once built, ~11 s after an hh-core edit; first build ~2 min
+cargo test-all                               # the full run, slow lane too: ~22 s built, ~2.5 min cold
 cargo clippy --workspace --all-targets       # must stay clean; ~7 s
 cargo run -q -p hh-sim -- run --seed 1 --ticks 365 --policy script
 cargo run -q --release -p hh-sim -- ladder   # the agent ladder: ~20 s
@@ -69,7 +69,12 @@ red binary's panics sit in its block above the times, so don't tail the log shor
 filters tests: `cargo test-all -p hh-sim golden`. To time single tests, run the test binary
 itself (`<exe> --list`, `<exe> --exact <name>`), under `target/debug/build/<crate>/<hash>/out/`
 (per-test times: `RUSTC_BOOTSTRAP=1 <exe> -Z unstable-options --report-time`; set on `cargo`
-instead, it rebuilds everything).
+instead, it rebuilds everything). `cargo test` runs its binaries one after another, so the
+fast lane costs the sum of each binary's slowest test; in `cli.rs` the tests holding
+`view_lock` also run one after another, so a grid one of them plays already is checked there,
+not played again. A fresh target dir's first build spends its ~2 minutes compiling hh-core and
+hh-sim at the test profile's `opt-level = 2`, lib and test harness each; rust-lld links no
+faster than the default linker here.
 In `web/`, e2e and qa are the browser lanes, on request only (web/TESTING.md).
 
 **A second target dir** (a parallel helper) is set absolute:

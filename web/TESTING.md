@@ -6,7 +6,7 @@ and serving the page: [README.md](README.md). e2e and qa share the DevTools harn
 `pickCommand`, the debug menu): a UI change a helper reads is fixed there once.
 
 **When to run them** (light testing per item, CLAUDE.md): a `web/` change runs `npm test`,
-the web fast lane (`npm run check` then `npm run unit`, ~1.5 s). e2e (~5 min) and qa
+the web fast lane (`npm run check` then `npm run unit`, ~1.5 s). e2e (~4 min) and qa
 (~20 min) run only in a bug hunt or when the prompt asks; an item that changes a helper
 they read still fixes it, unrun. One browser at a time on this machine: several exhaust
 its memory.
@@ -18,7 +18,8 @@ protocol (no packages; the harness, shared with qa, is `scripts/cdp.mjs`) agains
 served page: `HH_URL`, required (it exits naming `vite preview` when unset),
 `HH_BROWSER` for a browser off the usual paths, `HH_SHOTS=<dir>` to save PNGs (an item's
 results folder; kept shots are also copied to the shared screenshots folder, CLAUDE.md). About
-5 min: Act 1 plays at 10x, its fastest, so run 1 to the boredom cap takes ~3.
+4 min (252 s): Act 1 plays at 10x, its fastest, so section 1 takes ~2:45 of it (the opening
+to 1.3 ~1 min, then run 1 to the boredom cap ~1:45); sections 2 to 11 take ~1:20.
 `HH_ONLY=<n>[,<n>...]` runs only those sections (what a skipped one leaves behind is set up
 directly). **What each section checks is `scripts/e2e.mjs`'s header**; in short, run in the
 order 1, 2, 3, 6 to 11, 5, 4:

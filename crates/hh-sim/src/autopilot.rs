@@ -458,7 +458,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "slow lane: a whole career on the autopilot, to the ending, ~114,000 ticks (~30-37 s)"]
+    #[ignore = "slow lane: a whole career on the autopilot, to the ending, ~114,000 ticks (~20 s)"]
     fn a_fresh_career_on_the_autopilot_reaches_every_step() {
         let (c, ms, g) = fresh(2);
         let boost = Some(parse_boost(DEFAULT_BOOST).unwrap());
@@ -469,11 +469,12 @@ mod tests {
         use hh_core::modules::projects::completed;
         let r = hh_core::Rules::new(&c).unwrap();
         let (mut retire_moves, mut first, mut unbuilt_days) = (0, None, 0u64);
-        let st = loop {
-            let g = ap.state();
-            let (was, retirements) = (g.saga.timeline.clone(), g.career.retirements);
-            let st = ap.step(1);
-            let g = ap.state();
+        // Checked after every tick against the state after the one before (the player's
+        // look between them included), as a loop of `step(1)` would, without a status a
+        // tick; and once more at the end, for a look that reached the target untimed.
+        let mut prev = (ap.state().saga.timeline.clone(), ap.state().career.retirements);
+        let mut check = |g: &GameState| {
+            let (was, retirements) = std::mem::replace(&mut prev, (g.saga.timeline.clone(), g.career.retirements));
             if !g.career.completed_quests.contains("qdeep_space_telescope") && g.saga.ended == 0 {
                 assert!(g.saga.timeline.is_none(), "no calendar before 1.6");
             }
@@ -504,11 +505,19 @@ mod tests {
                     }
                 }
             }
-            if st.reached || st.gave_up {
-                break st;
-            }
         };
-        assert!(first.is_some_and(|d| (36_000..=36_500).contains(&d)), "about 100 years at discovery: {first:?}");
+        let mut looked = false;
+        let st = ap.step_watched(u64::MAX, |w, s| match w {
+            Watched::Look => looked = true,
+            Watched::AfterTick => {
+                looked = false;
+                check(&s.state);
+            }
+            Watched::BeforeTick => {}
+        });
+        if looked {
+            check(ap.state());
+        }        assert!(first.is_some_and(|d| (36_000..=36_500).contains(&d)), "about 100 years at discovery: {first:?}");
         assert!(retire_moves > 0, "retirements moved the countdown");
         println!("clock: {unbuilt_days} later-timeline ticks counted with no Telescope standing");
         assert!(unbuilt_days > 0, "a later timeline counts before its Telescope is rebuilt");

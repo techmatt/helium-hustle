@@ -177,31 +177,16 @@ fn played(dir: &str) -> Vec<(String, u64, String)> {
         .collect()
 }
 
-/// The sim players' own view (`Rules::agent_view`, docs/rulings/sim.md *View*) plays the
-/// same games as the full view: the ladder's pinned careers on both, identical to each other
-/// and to `PINNED`. (A field it leaves out that a player starts reading panics instead.)
+/// The ladder's grid, played on the sim players' own view, prints its tables, writes its
+/// results and plays `PINNED`'s games. Then the same grid on the full view: the sim players'
+/// view (`Rules::agent_view`, docs/rulings/sim.md *View*) plays the same games as the full
+/// view. (A field it leaves out that a player starts reading panics instead.) One test, so
+/// the grid plays twice, not three times, under the view lock.
 #[test]
-fn sim_players_play_the_same_games_on_both_views() {
-    let _v = view_lock();
-    let dir = root("out/hh-sim-tests/views-agent");
-    run(&grid("experiment", LADDER_PLAYERS, &["--out", &dir, "--threads", "3"])).unwrap();
-    let agent = played(&dir);
-    let full = {
-        let _full = FullView::on();
-        let dir = root("out/hh-sim-tests/views-full");
-        run(&grid("experiment", LADDER_PLAYERS, &["--out", &dir, "--threads", "3"])).unwrap();
-        played(&dir)
-    };
-    assert_eq!(agent, full, "the sim players' view played other games than the full view");
-    let pinned: Vec<(String, u64, String)> = PINNED.iter().map(|&(a, s, f)| (a.into(), s, f.into())).collect();
-    assert_eq!(agent, pinned, "the ladder's players played other games (PINNED's doc says what to do)");
-}
-
-#[test]
-fn the_ladder_prints_its_tables_and_writes_results() {
+fn the_ladder_writes_results_and_plays_the_same_games_on_both_views() {
     let _v = view_lock();
     let dir = root("out/hh-sim-tests/ladder");
-    let out = run(&grid("experiment", LADDER_PLAYERS, &["--out", &dir, "--threads", "3"])).unwrap();
+    let out = run(&grid("experiment", LADDER_PLAYERS, &["--out", &dir, "--threads", "5"])).unwrap();
     for want in [
         "## Pace in game time",
         "## Milestones",
@@ -243,6 +228,13 @@ fn the_ladder_prints_its_tables_and_writes_results() {
     for want in ["## Runs (10 games", "| author | 1 | 1 |", "| casual | 2 | 2 |","## Milestones", "| M1 |", "## Career at the end"] {
         assert!(s.contains(want), "{want}: {s}");
     }
+    let full = {
+        let _full = FullView::on();
+        let dir = root("out/hh-sim-tests/views-full");
+        run(&grid("experiment", LADDER_PLAYERS, &["--out", &dir, "--threads", "5"])).unwrap();
+        played(&dir)
+    };
+    assert_eq!(played(&dir), full, "the sim players' view played other games than the full view");
 }
 
 /// The hands-off player's own play, pinned: the small grid's careers end
@@ -254,7 +246,7 @@ fn the_ladder_prints_its_tables_and_writes_results() {
 const HANDSOFF_PIN: &str = "732a37b327b79acf";
 
 #[test]
-#[ignore = "slow lane: a 5-run career (~7 s)"]
+#[ignore = "slow lane: a 5-run career (~4 s)"]
 fn the_handsoff_loadout_ships_and_buys_after_if_opens() {
     let _v = view_lock();
     let dir = root("out/hh-sim-tests/handsoff");
@@ -278,7 +270,6 @@ fn the_handsoff_loadout_ships_and_buys_after_if_opens() {
 }
 
 #[test]
-#[ignore = "slow lane: the grid under two human models (~7 s)"]
 fn real_time_is_a_projection_that_changes_no_game() {
     let fp = |humans: &str| {
         let dir = root(&format!("out/hh-sim-tests/humans-{}", humans.replace(',', "-")));
@@ -304,7 +295,7 @@ fn real_time_is_a_projection_that_changes_no_game() {
 }
 
 #[test]
-#[ignore = "slow lane: the grid at two thread counts (~10 s)"]
+#[ignore = "slow lane: the grid at two thread counts (~3-5 s)"]
 fn a_game_is_the_same_whatever_the_thread_count() {
     let fp = |threads: &str| {
         let dir = root(&format!("out/hh-sim-tests/threads{threads}"));
@@ -378,7 +369,6 @@ fn bad_grids_are_usage_errors() {
 }
 
 #[test]
-#[ignore = "slow lane: the grid with knobs and one program (~4 s)"]
 fn agents_keep_their_knobs_and_cope_with_one_program() {
     let dir = root("out/hh-sim-tests/knobs");
     let out = run(&grid(
@@ -394,17 +384,18 @@ fn agents_keep_their_knobs_and_cope_with_one_program() {
 /// second play is the same game, a strategy pinned by its row in the table
 /// (trade) and its knobs parse, and both play the pinned games (an oracle
 /// refactor keeps them; see `PINNED`). The second play reads the full view: the oracle's
-/// games on the sim players' view are the same (`sim_players_play_the_same_games_on_both_views`).
+/// games on the sim players' view are the same (`the_ladder_writes_results_and_plays_the_same_games_on_both_views`).
 #[test]
-#[ignore = "slow lane: an oracle career plays thousands of rollouts (~25 s)"]
+#[ignore = "slow lane: oracle careers play thousands of rollouts (~9-15 s)"]
 fn the_oracle_plays_on_copies_and_its_game_replays() {
     let _v = view_lock();
     let dir = root("out/hh-sim-tests/oracle");
     let player = "oracle:horizon=90,long=200,every=200,replan=1000,width=2";
     let trade = hh_sim::agents::oracle::strategy_index("trade").unwrap();
     let mut fingerprints = Vec::new();
-    for threads in ["1", "2"] {
-        let _full = (threads == "2").then(FullView::on);
+    // The second play on 4 threads: its 4 careers side by side.
+    for threads in ["1", "4"] {
+        let _full = (threads == "4").then(FullView::on);
         let a = grid("experiment", &format!("{player},pinned=oracle:strategy={trade},horizon=60,long=100,every=400"), &[
             "--out", &dir, "--threads", threads,
         ]);
@@ -795,8 +786,19 @@ fn record_lines(s: &hh_core::Session) -> Vec<serde_json::Value> {
     }).collect()
 }
 
-#[test]
-fn vs_human_skilled_reads_the_play_record_and_today_replays_best_effort() {
+/// A 600-tick scripted log, written bare (`<dir>/<tag>-none.jsonl`, no play record) and with
+/// its play record under a header from rules revision 1 (`<tag>-with.jsonl`): the two
+/// `vs_human_skilled_` tests', each under its own tag (they run side by side).
+struct SkilledLogs {
+    dir: String,
+    msf: String,
+    hf: String,
+    bare: String,
+    with: String,
+    lines: Vec<String>,
+}
+
+fn skilled_logs(tag: &str) -> SkilledLogs {
     use hh_core::{driver, Config, Session};
     let dir = root("out/hh-sim-tests");
     std::fs::create_dir_all(&dir).unwrap();
@@ -804,15 +806,9 @@ fn vs_human_skilled_reads_the_play_record_and_today_replays_best_effort() {
     let c = Config::from_json(&std::fs::read_to_string(baseline()).unwrap()).unwrap();
     let mut s = Session::new(&c, 7, None).unwrap();
     driver::play(&mut s, 600, driver::Policy::Script);
-    // No record (a log from before 135): said plainly.
-    let bare = format!("{dir}/rec-none.jsonl");
+    let bare = format!("{dir}/{tag}-none.jsonl");
     write_log_of(&bare, &c, &s, false);
-    match run(&args(&["vs-human", &bare, "--skilled", "--milestones", &msf, "--human-models", &hf])) {
-        Err(Fail::Check(e)) => assert!(e.contains("no play record"), "{e}"),
-        other => panic!("{:?}", other.map(|_| ())),
-    }
-    // With a record, and a header from another revision: no replay needed.
-    let with = format!("{dir}/rec-with.jsonl");
+    let with = format!("{dir}/{tag}-with.jsonl");
     let mut text = std::fs::read_to_string(&bare).unwrap();
     for l in record_lines(&s) {
         text.push_str(&format!("{l}\n"));
@@ -822,6 +818,18 @@ fn vs_human_skilled_reads_the_play_record_and_today_replays_best_effort() {
     head["rules_revision"] = serde_json::json!(1);
     lines[0] = head.to_string();
     std::fs::write(&with, lines.join("\n") + "\n").unwrap();
+    SkilledLogs { dir, msf, hf, bare, with, lines }
+}
+
+#[test]
+fn vs_human_skilled_reads_the_play_record() {
+    let SkilledLogs { msf, hf, bare, with, .. } = skilled_logs("rec");
+    // No record (a log from before 135): said plainly.
+    match run(&args(&["vs-human", &bare, "--skilled", "--milestones", &msf, "--human-models", &hf])) {
+        Err(Fail::Check(e)) => assert!(e.contains("no play record"), "{e}"),
+        other => panic!("{:?}", other.map(|_| ())),
+    }
+    // With a record, and a header from another revision: no replay needed.
     let out = run(&args(&["vs-human", &with, "--skilled", "--milestones", &msf, "--human-models", &hf])).unwrap();
     for want in [
         "## Against the skilled player",
@@ -835,6 +843,11 @@ fn vs_human_skilled_reads_the_play_record_and_today_replays_best_effort() {
     ] {
         assert!(out.contains(want), "{want}: {out}");
     }
+}
+
+#[test]
+fn vs_human_skilled_reads_an_older_record_and_today_replays_best_effort() {
+    let SkilledLogs { dir, msf, hf, with, lines, .. } = skilled_logs("rec2");
     // A record from before 147 (no `event` lines, a bare `run_end`) still reads: no
     // quest rows on the human's side, the rest as before.
     let older = format!("{dir}/rec-older.jsonl");
