@@ -26,14 +26,12 @@ import { Left } from './Left';
 import { Options } from './Options';
 import { AutoplayBar } from './Autoplay';
 import { Adversaries } from './adversaries';
-import {
-  Commands,
-  Ideologies,
-  LaunchPads,
-  Research,
-  Retirement,
-  Stats,
-} from './panels';
+import { Commands } from './Commands';
+import { Ideologies } from './Ideologies';
+import { LaunchPads } from './LaunchPads';
+import { Research } from './Research';
+import { Retirement } from './Retirement';
+import { Stats } from './Stats';
 import { Projects } from './Projects';
 import { Right } from './Right';
 import { Achievements, Story } from './Story';

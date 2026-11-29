@@ -10,7 +10,7 @@ import { Breakdown, RateCell, Section, isCapped, modText, navShown, risingIsBad 
 import { AdversaryTracker } from './adversaries';
 import { Chip, NavIcon } from './icons';
 import { navSlots } from './navSlots';
-import { padsShortOfFuel, shortOfFuelText } from './padState';
+import { padState, padsShortOfFuel, shortOfFuelText } from './padState';
 import { FIRST_GROUP } from './resourceOrder';
 import { CalendarStrip } from './Saga';
 import { TakeoverButtons, type Takeover } from './Takeover';
@@ -56,7 +56,7 @@ export function Left({
   if (lastShown.current !== null) for (const id of shown) if (!lastShown.current.has(id)) fading.current.add(id);
   for (const id of fading.current) if (!shown.has(id)) fading.current.delete(id);
   lastShown.current = shown;
-  const padReady = v.pads.some((p) => p.ready && !p.paused);
+  const padReady = v.pads.some((p) => padState(p) === 'ready');
   // A working pad with No cargo loads nothing until the player picks one.
   const padNoCargo = v.pads.some((p) => p.active && p.good === null);
   // Full pads short of propellant: yellow (140).

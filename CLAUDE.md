@@ -64,6 +64,8 @@ Locked by Matt: changing any of these is his decision, not an implementation det
 - **Each doc keeps under about 15 KB** (README, CLAUDE.md, web/README, web/TESTING and every
   page under `docs/`). Leave about 1 KB free: an item that fills a page trims it first,
   cutting what the code or a generated table already says, never moving text to an archive.
+  The margin is 14,336 B: `wc -c` a page before adding to it (`python
+  scripts/warning_checks.py --no-parity --no-balance` names every page past it).
 - **Every rules change** updates the `docs/rules/` files it touches and adds its row to
   `docs/rules-history.md` (revision, what changed, why) in the same commit.
 - **Facts learned while working go in the page for their area**, never only in a report: build,
@@ -118,7 +120,7 @@ Write the report to the path conductor's preamble gives, starting with the heade
 Warnings are surfaced, never gate: an item whose own change trips one still finishes, and lists
 it in the header's `warnings:` line, led by its kind. Before its report, every item runs
 `python scripts/warning_checks.py`: it always exits 0 and prints one `<kind>: <text>` line per
-tripped check. Its kinds (each defined in the script's docstring, with its flags) are
+tripped check (`no warnings` when none). Its kinds (each defined in the script's docstring, with its flags) are
 **parity**, **tunables** (exceptions, each with its reason, in `scripts/warning_checks.json`),
 **platform-floats**, **balance** (the judge: `docs/principles.md`, *The judge*), **docs**,
 **qa**, **checks** and **human** (the human floor: the skilled player behind a logged human

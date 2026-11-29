@@ -4,6 +4,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Amounts, FlowRow, Fx, LineMath, QuestView, ResourceView, ShortView, View } from '../engine';
 import { capitalize, num, perDay } from '../format';
+import { storageGet, storageSet } from '../save';
 import { justMoved } from '../store';
 import { Chip } from './icons';
 import { inPanelOrder, panelEntries } from './resourceOrder';
@@ -36,12 +37,8 @@ export function modText(m: Fx): string {
  * leaves the view (the component unmounts). `shows(id, done)`: whether a card shows. */
 export function useHideCompleted(key: string, byDefault: boolean) {
   const [hide, setHide] = useState(() => {
-    try {
-      const s = localStorage.getItem(key);
-      return s === null ? byDefault : s === '1';
-    } catch {
-      return byDefault;
-    }
+    const s = storageGet(key);
+    return s === null ? byDefault : s === '1';
   });
   // Ids seen not yet completed during this visit to the view.
   const open = useRef(new Set<string>());
@@ -49,11 +46,8 @@ export function useHideCompleted(key: string, byDefault: boolean) {
     // Ticking it hides everything completed, this visit's too.
     open.current.clear();
     setHide(on);
-    try {
-      localStorage.setItem(key, on ? '1' : '0');
-    } catch {
-      // A private window may refuse storage: the setting still applies for now.
-    }
+    // A private window may refuse storage: the setting still applies for now.
+    storageSet(key, on ? '1' : '0');
   };
   const shows = (id: string, done: boolean): boolean => {
     if (!done) {
@@ -175,6 +169,22 @@ export function Bar({ frac, tone = 'green', label }: { frac: number; tone?: stri
 /** Boredom against its cap (the status bar and the takeover strip). */
 export function BoredomBar({ v }: { v: View }) {
   return <Bar frac={Number(v.boredom.amount) / Number(v.boredom.cap)} tone="red" label={`${num(v.boredom.amount)} / ${num(v.boredom.cap)}`} />;
+}
+
+/** A two-column key/value table (Stats, Retirement). */
+export function Rows({ rows }: { rows: [ComponentChildren, string | number][] }) {
+  return (
+    <table class="grid-table kv">
+      <tbody>
+        {rows.map(([k, val], i) => (
+          <tr key={i}>
+            <td>{k}</td>
+            <td class="num">{val}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
 }
 
 /** How long an open section must be on screen before its unread items count as read. */

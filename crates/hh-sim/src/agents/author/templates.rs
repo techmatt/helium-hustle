@@ -29,7 +29,7 @@ pub(super) fn hand_plan(
         // Launch into good demand: HIGH or better, or MEDIUM once
         // the good piles at its cap (waiting would waste it).
         let tier = v.markets.iter().find(|m| m.good == good).map_or("", |m| m.tier);
-        let piled = cap(v, good).is_some_and(|c| amount(v, good) >= c);
+        let piled = at_cap(v, good);
         let good_demand = match tier {
             "HIGH" | "VERY HIGH" => true,
             "MEDIUM" => piled || !wait_demand,
@@ -57,7 +57,7 @@ pub(super) fn hand_plan(
             lines.push(e("load_pads", stock.min(room).min(i64::from(loads)) as u32));
         }
     }
-    if let Some(b) = target.and_then(|t| v.buildings.iter().find(|b| b.id == t)) {
+    if let Some(b) = target.and_then(|t| v.building(t)) {
         let mut spare = credits - keep;
         for &(res, cmd) in INPUT_BRIDGES {
             let need = b.cost.get(res).copied().unwrap_or(Fx::ZERO) - amount(v, res);
@@ -96,7 +96,7 @@ pub(super) fn standing_cycle(v: &View, pads: &[&PadView], target: Option<&str>, 
     // Not held to the credits past the price at the look, as the hand plan's
     // are: the cycle buys from what it earns during the gap (capped that way, 1.3
     // came a look later under `loads` 30-60 on seeds 0, 100-103; 154).
-    if let Some(b) = target.and_then(|t| v.buildings.iter().find(|b| b.id == t)) {
+    if let Some(b) = target.and_then(|t| v.building(t)) {
         for &(res, cmd) in INPUT_BRIDGES {
             let rate = if made(v, res) { rate(v, res).max(Fx::ZERO) } else { Fx::ZERO };
             let need = b.cost.get(res).copied().unwrap_or(Fx::ZERO) - amount(v, res) - rate.mul_int(gap as i64);
@@ -106,11 +106,6 @@ pub(super) fn standing_cycle(v: &View, pads: &[&PadView], target: Option<&str>, 
         }
     }
     lines
-}
-
-/// A resource's net change a day in the view.
-fn rate(v: &View, res: &str) -> Fx {
-    v.resources.iter().find(|r| r.id == res).map_or(Fx::ZERO, |r| r.change_per_day)
 }
 
 /// Dream processors while holding boredom down (`sustain`): enough to
@@ -179,7 +174,7 @@ pub(super) fn construction(v: &View, b: &hh_core::view::BuildingView, filler: &s
 /// Whether the target is short of an input a `buy_*` command brings, with
 /// credits past its price for at least one (what a hand plan would buy).
 pub(super) fn bridge_due(v: &View, target: Option<&str>) -> bool {
-    let Some(b) = target.and_then(|t| v.buildings.iter().find(|b| b.id == t)) else { return false };
+    let Some(b) = target.and_then(|t| v.building(t)) else { return false };
     let spare = amount(v, "credits") - credits_price(b);
     INPUT_BRIDGES.iter().any(|&(res, cmd)| {
         let each = command_cost(v, cmd, "credits");
@@ -317,7 +312,7 @@ pub(super) fn build_order_program(v: &View, order: &[(String, u32, Vec<Bridge>)]
     let mut lines = Vec::new();
     let land = order
         .iter()
-        .filter_map(|(id, _, _)| v.buildings.iter().find(|b| b.id == id).map(|b| b.land))
+        .filter_map(|(id, _, _)| v.building(id).map(|b| b.land))
         .max()
         .unwrap_or(0);
     if land > 0 {

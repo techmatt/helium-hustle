@@ -227,7 +227,7 @@ pub fn condition_text(c: &Condition) -> String {
             None => format!("Needs {flag}"),
         },
         Condition::EventNotFired { event } => {
-            let t = content().events.iter().find(|e| &e.id == event).map_or(event.as_str(), |e| e.title.as_str());
+            let t = content().event(event).map_or(event.as_str(), |e| e.title.as_str());
             format!("Not in a run where {t} happened")
         }
         Condition::DaysSurvived { days } => format!("Last {days} days in a run"),
@@ -243,7 +243,7 @@ pub fn condition_text(c: &Condition) -> String {
         Condition::QuietDays { days } => format!("{days} days without an order"),
         Condition::EarthScience { amount } => format!("{} Earth science this timeline", n(*amount)),
         Condition::EarthTech { tech } => {
-            let t = content().earth_tech.iter().find(|t| &t.id == tech).map_or(tech.as_str(), |t| t.name.as_str());
+            let t = content().earth_tech(tech).map_or(tech.as_str(), |t| t.name.as_str());
             format!("Hold {t}")
         }
         Condition::TimelinesEnded { count } => format!("End {count} timelines"),

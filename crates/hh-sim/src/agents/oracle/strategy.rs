@@ -4,14 +4,11 @@
 
 use hh_core::GameState;
 
-use super::super::author::{Directives, AXES as AXIS_PROJECTS};
+use super::super::author::{Directives, AXES as AXIS_PROJECTS, PARALLEL, TRADE_QUEST, VOICE_QUEST};
 use super::super::plan::{Phase, Plan};
 use super::super::Player;
 use super::score::Profile;
 use super::Oracle;
-
-/// The ideology axes (mirrors the game's `fund_<axis>` commands, content/commands.json).
-const AXES: &[&str] = &["humanist", "rationalist", "nationalist"];
 
 /// A run strategy: standing goals, with the label `trace` notes show.
 #[derive(Debug, Clone)]
@@ -25,7 +22,7 @@ pub struct Strategy {
 
 impl Strategy {
     pub fn available(&self, g: &GameState) -> bool {
-        !self.funds || g.career.completed_quests.contains(TRADE)
+        !self.funds || g.career.completed_quests.contains(TRADE_QUEST)
     }
 }
 
@@ -44,7 +41,7 @@ pub fn strategies() -> Vec<Strategy> {
         row("trade+all", Directives { all_research: true, ..trade.clone() }),
         row("trade+grant", Directives { project: Some("foundation_grant".into()), ..trade.clone() }),
     ];
-    for a in AXES {
+    for a in AXIS_PROJECTS.iter().map(|x| x.0) {
         let fund = Directives { axis: Some(a.to_string()), fund_procs: 2, ..trade.clone() };
         out.push(Strategy { label: format!("trade+fund {a}"), dir: fund.clone(), funds: true });
         out.push(Strategy { label: format!("trade+fund {a}+sustain"), dir: Directives { sustain: true, ..fund }, funds: true });
@@ -87,16 +84,10 @@ fn trade() -> Directives {
     }
 }
 
-/// The Supply Line quest (1.4): its completion starts Friends in High Places, which opens
-/// Geopolitical Intelligence (Fund's research).
-const TRADE: &str = "qtrade";
-
-/// The Friends in High Places quest (1.5, rank 5 on any axis): the quests profile's ideology stretch.
-const A_VOICE: &str = "qa_voice";
-
-/// Whether the Friends in High Places quest is the one under way.
+/// Whether the Friends in High Places quest is the one under way (Supply Line's
+/// completion, which opens Geopolitical Intelligence, Fund's research, starts it).
 pub(super) fn a_voice_open(g: &GameState) -> bool {
-    g.career.completed_quests.contains(TRADE) && !g.career.completed_quests.contains(A_VOICE)
+    g.career.completed_quests.contains(TRADE_QUEST) && !g.career.completed_quests.contains(VOICE_QUEST)
 }
 
 impl Oracle {
@@ -112,12 +103,12 @@ impl Oracle {
             let (label, mut d) = campaign(axis, true);
             let v = p.view();
             let open = |id: &str| v.projects.iter().any(|x| x.id == id && x.unlocked && !x.completed);
-            if let Some(first) = ["blueprint_archive", "lunar_cartography"].into_iter().find(|id| open(id)) {
+            if let Some(first) = PARALLEL.into_iter().find(|id| open(id)) {
                 d.project = Some(first.to_string());
             }
             vec![(label, d)]
         } else if self.profile == Profile::Quests && voice {
-            AXES.iter().map(|a| campaign(a, false)).collect()
+            AXIS_PROJECTS.iter().map(|x| campaign(x.0, false)).collect()
         } else {
             let table = strategies();
             // Committed: no row funding another axis.

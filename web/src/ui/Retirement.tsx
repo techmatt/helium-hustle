@@ -1,0 +1,93 @@
+// The Retirement panel: this run's totals, the next run's bonuses and the Retire button.
+// Shows what the view has.
+
+import type { ComponentChildren } from 'preact';
+import { useState } from 'preact/hooks';
+import type { Fx, View } from '../engine';
+import { capitalize, dateText, mult, num, perDay, signed } from '../format';
+import { act, type Store } from '../store';
+import { Rows, Section, navShown } from './common';
+import { Chip } from './icons';
+
+function changeText(now: Fx, next: Fx, fmt: (x: Fx) => string): string {
+  return Number(now) === Number(next) ? fmt(next) : `${fmt(now)} → ${fmt(next)}`;
+}
+
+export function NextRunRows({ v }: { v: View }) {
+  const c = v.career;
+  const n = v.next_run;
+  const rows: [ComponentChildren, string][] = [
+    ['Starting credits', changeText(c.starting_credits, n.starting_credits, (x) => num(x))],
+    ['Boredom growth (resilience)', changeText(c.boredom_resilience, n.boredom_resilience, mult)],
+  ];
+  if (Number(n.buy_power_mult) !== 1) rows.push(['Buy Power scaling', changeText(c.buy_power_mult, n.buy_power_mult, mult)]);
+  // A carried score either way once Ideologies is open: a negative one costs (m below 1;
+  // 134: only scores above 0 were listed, and before the panel opened too).
+  for (const a of navShown(v, 'ideologies') ? n.ideology : []) {
+    if (signed(a.score) !== '0') rows.push([
+      <>
+        <Chip id={a.axis} title={capitalize(a.axis)} /> {capitalize(a.axis)} carried
+      </>,
+      `score ${signed(a.score)} (rank ${signed(a.rank)})`,
+    ]);
+  }
+  return <Rows rows={rows} />;
+}
+
+export function Retirement({ s }: { s: Store }) {
+  const v = s.view;
+  // The run the confirm was opened in: a run that ended meanwhile (boredom) drops it, so
+  // a stale "Yes, retire" can't end the next run on its first day.
+  const [confirmRun, setConfirmRun] = useState<number | null>(null);
+  const confirming = confirmRun === v.run;
+  const setConfirming = (on: boolean) => setConfirmRun(on ? v.run : null);
+  return (
+    <div class="panel" data-panel="retirement">
+      <h2>Retirement</h2>
+      <p class="muted">
+        Retiring ends this run: buildings, resources, research (but for items marked as kept), Strategic projects and every project's funding rates reset. The career keeps its
+        bests, achievements, global projects, quests, saved programs, {navShown(v, 'programs') ? 'Programming, ' : ''}ideology (fading through the years away), adversaries and what you have
+        seen. Boredom at its cap retires you anyway.
+      </p>
+      <Section title={`This run (${dateText(v.day, v.days_per_year)})`}>
+        <Rows
+          rows={[
+            ['Credits earned', num(v.run_stats.credits_earned)],
+            ['Shipments completed', v.run_stats.shipments],
+            ['Buildings built', v.run_stats.buildings_built],
+            ['Peak energy production', perDay(v.run_stats.peak_energy)],
+            ['Research completed', v.run_stats.research_completed],
+            ['Run length', `${num(v.day)} days`],
+          ]}
+        />
+      </Section>
+      <Section title="Next run bonuses (if you retire now)">
+        <NextRunRows v={v} />
+      </Section>
+      {!confirming ? (
+        <button type="button" class="big" data-testid="retire" disabled={!v.can_retire} onClick={() => setConfirming(true)}>
+          Retire Now
+        </button>
+      ) : (
+        <div class="confirm">
+          <span>Retire and start run {v.run + 1}?</span>
+          <button
+            type="button"
+            class="big danger"
+            data-testid="retire-confirm"
+            disabled={!v.can_retire}
+            onClick={() => {
+              setConfirming(false);
+              act({ type: 'retire' });
+            }}
+          >
+            Yes, retire
+          </button>
+          <button type="button" onClick={() => setConfirming(false)}>
+            Cancel
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

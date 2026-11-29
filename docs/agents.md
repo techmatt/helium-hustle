@@ -45,15 +45,14 @@ at each look (`Author::follow_plan`); an empty plan plays as the plain author.
 
 Plans live in `configs/sim/plans/rules<N>.json` (`plan::PLANS_PATH`), one file per rules
 revision, read at run time natively (a written plan plays with no rebuild; wasm builds it
-in): `tiers` and `seeds`, the starting points: `matt146` (Matt's first career, 146),
-`opening` (148), `hand` (131's run-1 rule), `science_first` (164: science and Propellant
-Synthesis before funding) and `propellant_first` (164: the best plan found that researches
-Propellant Synthesis, `--require`); `skilled_score_best` is the score's pick, kept beside the
-committed skilled plan, a `--require` one (164's write-up says why). Propellant Synthesis shows only after 4 shipments
-(`propellant_discovery`), so propellant is bought until then whatever the plan. Tiers: `skilled` (the oracle's and the proxy's), `medium` (the
-author's), `casual` (149) and `axis_<axis>_<skilled|medium>` (`hh-sim axes`'s players).
+in): `tiers`, and `seeds`, the search's starting points (each named in the file, e.g.
+`matt146`, Matt's first career; `skilled_score_best` is the score's pick, kept beside the
+committed `--require` skilled plan: 164's write-up says why). Propellant Synthesis shows only
+once `propellant_discovery` fires (a shipment count), so propellant is bought until then
+whatever the plan. Tiers: `skilled` (the oracle's and the proxy's), `medium` (the author's),
+`casual` (149) and `axis_<axis>_<skilled|medium>` (`hh-sim axes`'s players).
 
-`hh-sim search --tier T` (`search.rs`): steepest ascent from each start over every one-field
+`hh-sim search --tier T` (`search/`): steepest ascent from each start over every one-field
 change to every phase (a lab ±1, a research added, removed or moved, a build entry ±1 or
 moved, a fund order, the bank, a switch, a landmark, a phase added or dropped) plus two-field
 moves (164, `compound`: funding pushed to a later landmark with the projects banked and
@@ -183,7 +182,8 @@ research not yet done goes in without those `if` blocks and is rewritten once it
 ## The oracle (`oracle/`)
 
 The ceiling: the author steered by rollouts on copies of the game, the future included:
-[oracle.md](oracle.md).
+[oracle.md](oracle.md). The view-only players read content through the view; the oracle's
+score and `agents/progress.rs` read rows from `hh_core::content::content()`.
 
 ## Adding a rung
 

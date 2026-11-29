@@ -6,6 +6,7 @@ import { useState } from 'preact/hooks';
 import type { TechView, View } from '../engine';
 import { capitalize, dateText, num, slotLetter } from '../format';
 import { panelEntries } from './resourceOrder';
+import { storageGet, storageSet } from '../save';
 import { act, type Store } from '../store';
 import { Bar, ResChip, Section, name } from './common';
 import { Project } from './Projects';
@@ -339,11 +340,7 @@ function victoryKey(v: View): string {
 }
 
 function seenEnding(v: View): boolean {
-  try {
-    return localStorage.getItem(ENDING_SEEN) === victoryKey(v);
-  } catch {
-    return false;
-  }
+  return storageGet(ENDING_SEEN) === victoryKey(v);
 }
 
 /** Over everything the first time the saga's victory shows; Close remembers it. */
@@ -351,11 +348,8 @@ export function Ending({ v }: { v: View }) {
   const [closed, setClosed] = useState(false);
   if (!v.saga.victory || closed || seenEnding(v)) return null;
   const close = () => {
-    try {
-      localStorage.setItem(ENDING_SEEN, victoryKey(v));
-    } catch {
-      // Storage off: it shows again on the next load.
-    }
+    // Storage off: it shows again on the next load.
+    storageSet(ENDING_SEEN, victoryKey(v));
     setClosed(true);
   };
   const story = v.story.find((e) => e.id === ENDING_QUEST);

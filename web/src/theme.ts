@@ -2,6 +2,8 @@
 // Themes differ only in the color tokens style.css sets under `:root[data-theme=...]`;
 // index.html sets the attribute before the first paint, so the page never flashes.
 
+import { storageSet } from './save';
+
 export type Theme = 'light' | 'dark';
 
 const KEY = 'hh.theme';
@@ -13,9 +15,7 @@ export function theme(): Theme {
 
 export function setTheme(t: Theme): void {
   document.documentElement.dataset.theme = t;
-  try {
-    localStorage.setItem(KEY, t);
-  } catch {}
+  storageSet(KEY, t);
   listeners.forEach((f) => f());
 }
 

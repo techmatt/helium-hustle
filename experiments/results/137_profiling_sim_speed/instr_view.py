@@ -1,6 +1,6 @@
 import re, pathlib
-p = pathlib.Path(r"C:\Code\helium-hustle-worktrees\helium-hustle\137_profiling_sim_speed\crates\hh-core\src\view.rs")
-s = p.read_text()
+p = pathlib.Path(__file__).resolve().parents[3] / 'crates/hh-core/src/view.rs'
+s = p.read_text(encoding='utf-8')
 start = s.index("pub fn build(r: &Rules, g: &GameState) -> View {")
 body = s[start:]
 names = []
@@ -25,5 +25,5 @@ macro = ("pub static VT: [std::sync::atomic::AtomicU64; 64] = [const { std::sync
          "pub static VT_NAMES: &[&str] = &[" + ", ".join(f'"{n}"' for n in names) + "];\n"
          "macro_rules! vt { ($i:expr, $e:expr) => {{ let t = std::time::Instant::now(); let r = $e; VT[$i].fetch_add(t.elapsed().as_nanos() as u64, std::sync::atomic::Ordering::Relaxed); r }} }\n")
 s2 = s[:start] + macro + new_body + rest
-p.write_text(s2)
+p.write_text(s2, encoding='utf-8', newline='\n')
 print(len(names), names)

@@ -4,6 +4,9 @@
 //! keyed by the game seed and the FNV-1a hash of the purpose name, so a new
 //! draw in one system never shifts the numbers another sees. Each variant
 //! declares its purposes (`VariantDef::rng`); none is shared.
+//!
+//! A [`Stream`]'s draws: `new(seed, purpose)`, `below(n)` (0..n), `int_in(lo, hi)`
+//! and `fx_in(lo, hi)` (inclusive ranges).
 
 use rand::{RngCore, SeedableRng};
 use rand_chacha::ChaCha8Rng;

@@ -14,6 +14,7 @@ import { act, parseProgramText, setNotice, store, type Store } from '../store';
 import { DOT_TITLE, ELSE_TITLE, GutterMark, entryStatus, flaggedStatus, noteStatus, type LineStatus } from './Gutter';
 import { InstructionPanel } from './Instructions';
 import { insertLine, matchOrigins } from './programEdit';
+import { ProgramTabs } from './ProgramTabs';
 
 /** Wait this long after the last keystroke before re-parsing. */
 const PARSE_DEBOUNCE_MS = 80;
@@ -228,22 +229,7 @@ function ProgramDraft({ s, program, setProgram, bar }: { s: Store; program: numb
     <div class="text-editor" data-testid="text-editor" data-program={program}>
       <div class="te-bar">
         {bar}
-        <div class="te-tabs" role="tablist">
-          {v.programs.map((q, i) => (
-            <button
-              type="button"
-              role="tab"
-              key={i}
-              data-testid={`text-editor-tab-${i}`}
-              aria-selected={i === program}
-              class={i === program ? 'active' : ''}
-              title={i === program ? undefined : 'Switch program (saves this one first)'}
-              onClick={() => i !== program && setProgram(i)}
-            >
-              {q.processors > 0 ? '● ' : ''}Program {slotLetter(i)}
-            </button>
-          ))}
-        </div>
+        <ProgramTabs programs={v.programs} at={program} testid="text-editor-tab-" title="Switch program (saves this one first)" pick={setProgram} />
         <button
           type="button"
           class="te-apply"

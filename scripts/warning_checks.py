@@ -1,5 +1,5 @@
 """Warning checks (CLAUDE.md, *Warning checks*). Prints one `<kind>: <text>` line per
-tripped check and nothing when clean; always exits 0 (warnings never gate).
+tripped check and `no warnings` when clean; always exits 0 (warnings never gate).
 
     python scripts/warning_checks.py            the static checks, and parity and balance when
                                                 the branch touched what they measure
@@ -218,14 +218,22 @@ def check_floats():
         warn("platform-floats", "crates/hh-core/Cargo.toml no longer denies clippy::disallowed_methods")
 
 
+def target_dir():
+    """Cargo's target dir: CARGO_TARGET_DIR (a relative one taken from the root), else target/."""
+    t = os.environ.get("CARGO_TARGET_DIR")
+    if not t:
+        return ROOT / "target"
+    return Path(t) if os.path.isabs(t) else ROOT / t
+
+
 def run(cmd, **kw):
     """Runs a tool; a missing one is a failed run (exit 127), never an exception."""
     exe = shutil.which(cmd[0]) or cmd[0]
     # A relative CARGO_TARGET_DIR would resolve against each tool's own directory (the wasm
     # build runs cargo in crates/hh-wasm, leaving a stray target there): pin it to the root.
     env = dict(os.environ)
-    if env.get("CARGO_TARGET_DIR") and not os.path.isabs(env["CARGO_TARGET_DIR"]):
-        env["CARGO_TARGET_DIR"] = str(ROOT / env["CARGO_TARGET_DIR"])
+    if env.get("CARGO_TARGET_DIR"):
+        env["CARGO_TARGET_DIR"] = str(target_dir())
     try:
         return subprocess.run([exe, *cmd[1:]], cwd=ROOT, capture_output=True, text=True,
                               encoding="utf-8", errors="replace", env=env, **kw)
@@ -315,10 +323,7 @@ def check_human():
     if b.returncode != 0:
         warn("human", f"hh-sim build failed: {(b.stderr or b.stdout).strip().splitlines()[-1:]}")
         return
-    target = Path(os.environ.get("CARGO_TARGET_DIR") or ROOT / "target")
-    if not target.is_absolute():
-        target = ROOT / target
-    exe = target / "release" / ("hh-sim.exe" if os.name == "nt" else "hh-sim")
+    exe = target_dir() / "release" / ("hh-sim.exe" if os.name == "nt" else "hh-sim")
     for p in logs:
         r = run([str(exe), "vs-human", str(p), "--skilled"], timeout=1800)
         if r.returncode != 0:
@@ -407,6 +412,8 @@ def main():
     finally:
         for line in out:
             print(line)
+        if not out:
+            print("no warnings")
 
 
 if __name__ == "__main__":

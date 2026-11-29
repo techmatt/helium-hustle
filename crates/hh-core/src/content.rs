@@ -792,6 +792,14 @@ impl Content {
         self.projects.iter().find(|p| p.id == id)
     }
 
+    pub fn earth_tech(&self, id: &str) -> Option<&EarthTech> {
+        self.earth_tech.iter().find(|t| t.id == id)
+    }
+
+    pub fn achievement(&self, id: &str) -> Option<&Achievement> {
+        self.achievements.iter().find(|a| a.id == id)
+    }
+
     /// Buildings an event's `enable_building` gates: buyable only once enabled this run.
     pub fn event_gated(&self, building: &str) -> bool {
         self.events.iter().any(|e| {

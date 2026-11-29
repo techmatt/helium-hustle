@@ -14,6 +14,9 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def main():
+    if sys.argv[1:]:  # `--help` (or any argument) prints this and writes nothing
+        print(__doc__)
+        return
     out = subprocess.run(["cargo", "run", "-q", "--release", "-p", "hh-sim", "--", "golden"],
                          cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
     m = re.search(r"revision (\d+) fingerprint ([0-9a-f]{16}) content ([0-9a-f]{16}) config ([0-9a-f]{16})", out.stdout)

@@ -451,7 +451,7 @@ pub trait Watch {
 /// Plays `agent` on `s` look by look until `watch` is done or `max_ticks`
 /// pass: each look the agent acts (a new run's hook first), then the ticks to
 /// its next look play, a run's end (a forced retirement) waking it early.
-/// The one loop every career shares (`play`, `hh-sim trace`, `hh-sim axes`).
+/// The one loop every career shares (`play`, `hh-sim trace`, `hh-sim axes`, `hh-sim search`).
 pub fn drive(s: &mut Session, agent: &mut dyn agents::Agent, max_ticks: u64, watch: &mut impl Watch) -> Result<(), String> {
     let mut seen_run = 0u32;
     let max_tick = s.state.tick.saturating_add(max_ticks);

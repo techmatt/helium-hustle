@@ -1,8 +1,8 @@
 // What the story modal tells, and when: the pages of a main-story transition, a side
 // quest's completion, a one-off event's popup and a project completion's, built from the
-// engine's view. Pure (type
-// imports only, the effect filler passed in), so scripts/unit.mjs runs it under Node; the
-// store (`store.ts` `tell`) holds the `Told` record and opens the pages.
+// engine's view. Pure (type imports only, the effect filler passed in), so scripts/unit.mjs
+// runs it under Node; the store (`store.ts` `tell`) holds the `Told` record and opens the
+// pages.
 
 import type { Amounts, ProjectDoneView, SideQuestView, StoryView, View } from './engine';
 
@@ -64,11 +64,6 @@ export function clearTold(t: Told): void {
   t.lastQuest = null;
 }
 
-/** A quest's opening panels (the engine's view splits its `story` at `--` lines). */
-export function openingOf(q: { story?: string[] }): string[] {
-  return q.story ?? [];
-}
-
 /** A panel's paragraphs: split at blank lines (display only). */
 export function paragraphsOf(text: string): string[] {
   return text
@@ -89,10 +84,11 @@ export function completionPages(q: StoryView, close: string): StoryPage[] {
   return pages;
 }
 
-/** A quest's intro modal: its story panels, its goal on the last page, no reward (none of
- * another quest's, and its own shows on its completion and its Story card). */
+/** A quest's intro modal: its story panels (the engine's view splits its `story` at `--`
+ * lines), its goal on the last page, no reward (none of another quest's, and its own shows
+ * on its completion and its Story card). */
 export function introPages(q: { id: string; title: string; goal?: string; story?: string[]; picture?: string | null }): StoryPage[] {
-  const pages: StoryPage[] = openingOf(q).map((text) => ({ quest: q.id, title: q.title, kind: 'story' as const, text, picture: q.picture ?? null }));
+  const pages: StoryPage[] = (q.story ?? []).map((text) => ({ quest: q.id, title: q.title, kind: 'story' as const, text, picture: q.picture ?? null }));
   if (pages.length > 0 && q.goal) pages[pages.length - 1].task = q.goal;
   return pages;
 }
@@ -100,7 +96,8 @@ export function introPages(q: { id: string; title: string; goal?: string; story?
 /** A one-off event's popup: its story (its body when it has none), its effect. */
 export function eventPages(e: StoryView, fill: Fill): StoryPage[] {
   const texts = e.story && e.story.length > 0 ? e.story : [e.body || e.summary];
-  const pages: StoryPage[] = texts.map((text) => ({ quest: e.id, title: e.title, kind: 'story', text, picture: e.picture ?? null, close: 'OK' }));
+  const pages: StoryPage[] = texts.map((text) => ({ quest: e.id, title: e.title, kind: 'story', text, picture: e.picture ?? null }));
+  pages[pages.length - 1].close = 'OK';
   if (e.effect) pages[pages.length - 1].effect = fill(e.effect, e.rate);
   return pages;
 }

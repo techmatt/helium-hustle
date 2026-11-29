@@ -74,7 +74,8 @@ pub struct Plan {
 #[serde(deny_unknown_fields)]
 pub struct Phase {
     /// The landmark that starts it: `start`, `quest:<id>` (completed, career-wide),
-    /// `research:<id>` (bought this run) or `project:<id>` (completed, career-wide).
+    /// `research:<id>` (bought this run), `project:<id>` (completed, career-wide) or
+    /// `building:<id>:<n>` (n owned this run).
     pub from: String,
     /// Research Labs owned before anything else is bought (when to start science).
     #[serde(default, skip_serializing_if = "is_zero")]
@@ -213,8 +214,8 @@ pub struct PlanFile {
     #[serde(default)]
     pub search: serde_json::Value,
     pub tiers: BTreeMap<String, Plan>,
-    /// Starting points: `matt146` (from Matt's first career, an existence proof) and
-    /// `hand` (the hand-tuned committed behaviour, 131).
+    /// Starting points the search was seeded with (e.g. `matt146`, from Matt's first
+    /// career, and `hand`, 131's committed behaviour); the file lists them all.
     #[serde(default)]
     pub seeds: BTreeMap<String, Plan>,
 }
@@ -224,12 +225,15 @@ impl PlanFile {
         serde_json::from_str(text).map_err(|e| format!("plan file: {e}"))
     }
 
+    /// The plan named `name`: a tier, else a seed.
+    pub fn get(&self, name: &str) -> Option<&Plan> {
+        self.tiers.get(name).or_else(|| self.seeds.get(name))
+    }
+
     /// The plan file's plan named `name`: a tier, else a seed.
     pub fn named(name: &str) -> Result<Plan, String> {
         let f = PlanFile::parse(plans_text()?)?;
-        f.tiers
-            .get(name)
-            .or_else(|| f.seeds.get(name))
+        f.get(name)
             .cloned()
             .ok_or_else(|| format!("plan {name:?} not in {PLANS_PATH} (tiers: {})", f.tiers.keys().cloned().collect::<Vec<_>>().join(", ")))
     }

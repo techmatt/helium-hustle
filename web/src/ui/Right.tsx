@@ -7,6 +7,7 @@ import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Activity, View } from '../engine';
 import { dateText, num, slotLetter } from '../format';
+import { storageGet, storageSet } from '../save';
 import {
   act,
   eventItems,
@@ -240,7 +241,7 @@ const HIDDEN_KEY = 'hh-activity-hidden';
 
 function savedHidden(): string[] {
   try {
-    const raw = JSON.parse(localStorage.getItem(HIDDEN_KEY) ?? '[]');
+    const raw = JSON.parse(storageGet(HIDDEN_KEY) ?? '[]');
     return Array.isArray(raw) ? raw.filter((x): x is string => typeof x === 'string') : [];
   } catch {
     return [];
@@ -255,11 +256,8 @@ function Events({ s }: { s: Store }) {
   const toggle = (group: string) => {
     const next = hidden.includes(group) ? hidden.filter((g) => g !== group) : [...hidden, group];
     setHidden(next);
-    try {
-      localStorage.setItem(HIDDEN_KEY, JSON.stringify(next));
-    } catch {
-      // A private window may refuse storage: the filter still applies until reload.
-    }
+    // A private window may refuse storage: the filter still applies until reload.
+    storageSet(HIDDEN_KEY, JSON.stringify(next));
   };
   const keys = eventItems(v);
   const unread = (sec: EventSection) => unreadIn(v, sec);

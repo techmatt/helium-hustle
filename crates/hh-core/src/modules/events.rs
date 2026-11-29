@@ -289,7 +289,8 @@ pub(crate) fn fire(g: &mut GameState, e: &Event) {
 
 /// A quest completing in play: it fires, and its `on_complete` grants are paid (once: a
 /// quest completes once a career, and a new run re-applies only `unlocks`). A scenario's
-/// starting quests only fire: its resources are as its file gives them.
+/// starting quests only fire: its resources are as its file gives them, plus any `grant`
+/// in a starting event's `unlocks` (qfull_cluster's science), as at a new run's start.
 fn complete(g: &mut GameState, q: &Event) {
     g.career.completed_quests.insert(q.id.clone());
     fire(g, q);

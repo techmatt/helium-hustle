@@ -150,13 +150,7 @@ impl career::Watch for Race {
         let g = &s.state;
         if g.career.run_number != run {
             // The run ended (chosen or forced): `retirements` rose either way.
-            let forced = g
-                .career
-                .log
-                .iter()
-                .rev()
-                .find(|e| e.kind == "retired" || e.kind == "forced_retirement")
-                .is_some_and(|e| e.kind == "forced_retirement");
+            let forced = crate::milestones::last_retirement(g).is_some_and(|e| e.kind == "forced_retirement");
             self.end_run(s, forced);
             return Ok(());
         }
@@ -248,36 +242,19 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             }
         }
     }
-    let next = std::sync::atomic::AtomicUsize::new(0);
-    let results = std::sync::Mutex::new(Vec::new());
     // Workers without a case, and each one the queue runs dry for, lend their
     // thread to the cases still playing (the oracle's rollouts).
-    let lend = crate::pool::Lend::new(threads.saturating_sub(jobs.len()));
-    std::thread::scope(|sc| {
-        for _ in 0..threads.min(jobs.len()) {
-            sc.spawn(|| {
-                let _worker = lend.enter();
-                loop {
-                    let i = next.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-                    let Some(&(axis, k, skill, seed)) = jobs.get(i) else {
-                        lend.give();
-                        break;
-                    };
-                    let r = play(&config, axis, k, skill, seed, runs, max_ticks, fixed);
-                    results.lock().unwrap_or_else(|e| e.into_inner()).push((i, r));
-                }
-            });
-        }
+    let results = crate::pool::par_map(jobs.len(), threads, |i| {
+        let (axis, k, skill, seed) = jobs[i];
+        play(&config, axis, k, skill, seed, runs, max_ticks, fixed)
     });
-    let mut results = results.into_inner().unwrap_or_else(|e| e.into_inner());
-    results.sort_by_key(|r| r.0);
     let bar = ideology::score_for_rank(&hh_core::Rules::new(&config).map_err(Fail::Usage)?, RANK);
     let mut out = String::new();
     let _ = writeln!(out, "{} (config {}), rank {RANK} at score {bar}; runs: days (best score as % of rank {RANK}, f forced, c cut by --max-ticks; x@day: done that day)", config.name, config.hash());
     let _ = writeln!(out, "players: {}", if fixed { "--fixed (130's committed players: the oracle's strategy table, 131's run-1 rule)" } else { "each axis's searched plan per skill (configs/sim/plans/, axis_<axis>_<skill>)" });
     let _ = writeln!(out, "| Skill | Axis | Seed | Reached | Runs | Projects done by then | Wall s |");
     let _ = writeln!(out, "|---|---|---|---|---|---|---|");
-    let cases: Vec<Case> = results.into_iter().map(|(_, r)| r).collect::<Result<_, _>>().map_err(Fail::Check)?;
+    let cases: Vec<Case> = results.into_iter().collect::<Result<_, _>>().map_err(Fail::Check)?;
     for c in &cases {
         let reached = c.reached.as_ref().map_or("no".to_string(), |(run, day, _)| format!("run {run} day {day}"));
         let runs: Vec<String> = c

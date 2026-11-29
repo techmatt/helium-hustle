@@ -6,8 +6,10 @@
 // Sections (each under a `// ----` marker): the store and `useStore`; "new" markers; the
 // story modal (what it tells is `story.ts`'s, pure); unread events (the right column's
 // Events); the game (`refresh`, the one place a new view lands); `if` history and the text
-// editor's parse; ticking and saves; the play log; actions, speed and retirement; the
-// autopilot; record and replay check; tabs and `start` (load or new game).
+// editor's parse; ticking and saves; the play log (its recorder and `openLog` are
+// `record.ts`'s); actions, speed and retirement; named checkpoints; the game record and
+// replay check; tabs and `start` (load or new game). The autopilot and the live autoplayer
+// are `autoplay.ts`'s (handed the store's internals by `initAutoplay`; re-exported here).
 
 import { useEffect, useState } from 'preact/hooks';
 import baselineConfig from '../../configs/baseline.json?raw';
@@ -15,17 +17,11 @@ import { Clock, SPEEDS, offeredSpeed, type Speed } from './clock';
 import {
   engine,
   type Action,
-  type Advanced,
-  type AutopilotStatus,
-  type AutopilotTarget,
-  type AutoplayLook,
-  type AutoplayParams,
   type InstructionGroup,
   type LastRun,
   type LinesRun,
   type ParsedText,
   type ProjectDoneView,
-  type RecordLine,
   type Scenario,
   type SideQuestView,
   type Stamped,
@@ -33,9 +29,21 @@ import {
   type View,
 } from './engine';
 import { fillRate } from './format';
-import type { Autopilot, Autoplayer, Recorder } from './wasm/hh_wasm.js';
+import {
+  abortAutopilot,
+  autoplayLeft,
+  autoplayLive,
+  autoplayLook,
+  autoplayRan,
+  initAutoplay,
+  pilotBusy,
+  pilotRunning,
+  setAutoplay,
+  stopAutoplay,
+} from './autoplay';
 import * as playlog from './playlog';
-import { addCheckpoint, dropOldestCheckpoint, clearSave, loadSave, SAVE_KEY, storageGet, storageSet, writeSave, type Checkpoint, type Save } from './save';
+import { advance, logRecord, observe, openLog, recorderJson, startRecorder, type LogGame } from './record';
+import { dropOldestCheckpoint, clearSave, loadSave, SAVE_KEY, storageGet, storageSet, writeSave, type Checkpoint, type Save } from './save';
 import { clearTold, eventPages, newTold, projectKey, projectPages, runTag, replayPages, sideQuestPages, tellPages, type StoryPage } from './story';
 /** wasm's `advance_run` takes a u32 tick count; larger catch-ups go in chunks. */
 const MAX_CHUNK = 1_000_000;
@@ -122,6 +130,23 @@ const baseline = new Set<string>();
 const listeners = new Set<() => void>();
 export const clock = new Clock(runTicks);
 
+export { autoplay, pilotStatus, runAutopilot, setAutoplay, setAutoplayParam, stopAutopilot } from './autoplay';
+initAutoplay({
+  game: () => game,
+  head,
+  applyNow,
+  save,
+  refresh,
+  checkpoint,
+  currentSave,
+  emit,
+  stoodDown: () => stoodDown,
+  held: () => !!store.summary || store.storyPages.length > 0,
+  setNotice,
+  setSpeed,
+  clock,
+});
+
 export const store: Store = {
   view: undefined as unknown as View,
   speed: 1,
@@ -200,6 +225,27 @@ function track(v: View, reset: boolean): void {
   }
 }
 
+export function seen(key: string): void {
+  if (store.fresh.delete(key)) emit();
+}
+
+/** The nav tile each kind of item lives under. */
+const PANEL_OF: Record<string, string> = {
+  building: 'buildings',
+  command: 'commands',
+  research: 'research',
+  project: 'projects',
+};
+
+/** The nav tile has news: it was revealed, or something fresh sits in its panel. */
+export function navHasNews(id: string): boolean {
+  for (const k of store.fresh) {
+    const [kind] = k.split(':');
+    if (k === `nav:${id}` || PANEL_OF[kind] === id) return true;
+  }
+  return false;
+}
+
 // ---- the story modal -----------------------------------------------------------------
 
 /** What this page session has told (`story.ts`). */
@@ -209,7 +255,7 @@ const told = newTold();
  * a completed side quest or a one-off event fired. Either way an event lands in the right
  * column's Events list (`eventItems`). */
 function tell(v: View, mode: 'load' | 'intro' | 'play'): void {
-  const pages = tellPages(v, mode, told, { pilot: !!pilot, hideSeen: store.hideSeenPopups, fill: fillRate });
+  const pages = tellPages(v, mode, told, { pilot: pilotRunning(), hideSeen: store.hideSeenPopups, fill: fillRate });
   if (pages.length > 0) openStory(pages);
 }
 
@@ -287,6 +333,16 @@ export function nextStoryPage(): void {
   emit();
 }
 
+/** When the screen last moved under the pointer by the player's own click (a story text
+ * dismissed, a story page turned, the run summary closed) or a story modal opened: what
+ * slides under the cursor is not what they clicked, so a building card and the story
+ * modal's button ignore clicks for a moment after (`justMoved`). */
+let movedAt = -Infinity;
+const MOVED_MS = 500;
+export function justMoved(): boolean {
+  return performance.now() - movedAt < MOVED_MS;
+}
+
 // ---- unread events -------------------------------------------------------------------
 
 /** The right column's sections that count unread items. */
@@ -356,56 +412,6 @@ export function markRead(keys: string[]): void {
     for (const k of readItems) if (!now.has(k)) readItems.delete(k);
   }
   if (changed) emit();
-}
-
-/** When the screen last moved under the pointer by the player's own click (a story text
- * dismissed, a story page turned, the run summary closed) or a story modal opened: what
- * slides under the cursor is not what they clicked, so a building card and the story
- * modal's button ignore clicks for a moment after (`justMoved`). */
-let movedAt = -Infinity;
-const MOVED_MS = 500;
-export function justMoved(): boolean {
-  return performance.now() - movedAt < MOVED_MS;
-}
-
-/** The player opened a panel or a program tab (the play log keeps where attention went). */
-export function noteOpened(kind: 'panel' | 'program_tab', id: string | number): void {
-  lastLookAt = Date.now();
-  playlog.log(kind, kind === 'panel' ? { panel: id } : { program: id });
-}
-
-/** Human pacing (147), on each `action` line the player made: real minutes since their
- * previous action (`gap_min`) and since they last opened a panel or tab (`look_min`), to
- * the hundredth; null for the page's first. */
-let lastActAt: number | null = null;
-let lastLookAt: number | null = null;
-function pacing(): { gap_min: number | null; look_min: number | null } {
-  const now = Date.now();
-  const mins = (t: number | null) => (t === null ? null : Math.round((now - t) / 600) / 100);
-  const p = { gap_min: mins(lastActAt), look_min: mins(lastLookAt) };
-  lastActAt = now;
-  return p;
-}
-
-export function seen(key: string): void {
-  if (store.fresh.delete(key)) emit();
-}
-
-/** The nav tile each kind of item lives under. */
-const PANEL_OF: Record<string, string> = {
-  building: 'buildings',
-  command: 'commands',
-  research: 'research',
-  project: 'projects',
-};
-
-/** The nav tile has news: it was revealed, or something fresh sits in its panel. */
-export function navHasNews(id: string): boolean {
-  for (const k of store.fresh) {
-    const [kind] = k.split(':');
-    if (k === `nav:${id}` || PANEL_OF[kind] === id) return true;
-  }
-  return false;
 }
 
 // ---- the game ------------------------------------------------------------------
@@ -527,7 +533,8 @@ function runTicks(ticks: number, toQuest = true): void {
     // In a jump (not `toQuest`), only a retirement it chose stops the days: a popup its
     // actions opened shows after, as a jump's quest changes do (165: the jump stopped at the
     // first one, short of its days, unsaid).
-    if (live && live.left <= 0 && autoplayLook() && (toQuest || head().career.run_number !== run)) {
+    const due = autoplayLeft();
+    if (due !== null && due <= 0 && autoplayLook() && (toQuest || head().career.run_number !== run)) {
       // What its actions opened (a popup, the run summary) shows on the day it came, and
       // holds the clock as a click's would.
       ranLines = lines;
@@ -538,14 +545,13 @@ function runTicks(ticks: number, toQuest = true): void {
         return;
       }
     }
-    const n = Math.min(ticks, MAX_CHUNK, live ? live.left : MAX_CHUNK);
+    const n = Math.min(ticks, MAX_CHUNK, autoplayLeft() ?? MAX_CHUNK);
     const pre = game.state;
     const r = advance(pre, n);
     game.state = r.state;
     if (r.record) logRecord(r.record);
-    if (live) live.left -= r.ran;
     // A forced retirement wakes the autoplayer at the new run's first look.
-    if (live && r.stopped && head().career.run_number !== run) live.left = 0;
+    if (autoplayLive()) autoplayRan(r.ran, r.stopped && head().career.run_number !== run);
     lines = r.lines; // the last chunk's (a later one supersedes)
     ticks -= r.ran;
     // The run ended on this chunk's last tick (nothing changed before it, or the chunk
@@ -592,7 +598,7 @@ function currentSave(): Save {
     storyPages: store.storyPages,
     seenPopups: [...told.seenPopups],
     speedBeforeStory,
-    record: recorder?.to_json() ?? null,
+    record: recorderJson(),
     page: playlog.pageId,
   };
 }
@@ -626,87 +632,35 @@ function checkpoint(kind = 'checkpoint'): void {
   playlog.log(kind, { tick: g.tick, run: g.career.run_number, day: g.run.day, fingerprint: engine.fingerprint(game.state) });
 }
 
-/** The play record's recorder for the career in play (`engine.recorder`): every state the
- * page reaches goes through it, and its lines go to the log. */
-let recorder: Recorder | null = null;
+// The play record's recorder and `openLog` are `record.ts`'s.
 
-/** Logs play record lines (their own `tick`, `run` and `day`). */
-function logRecord(lines: RecordLine[]): void {
-  for (const l of lines) playlog.log(l.kind, l);
+/** What the play log's header carries about the game in hand (`openLog`). */
+function logGame(): LogGame {
+  return { seed: game.seed, scenario: game.scenario, config: head().config, configHash };
 }
 
-/** The recorder for the game in hand: `saved`, resumed, or a new record (`resumed`: the
- * career began before it). A recorder the engine can't read starts a new record. */
-function startRecorder(saved: string | null, resumed: boolean): void {
-  recorder?.free();
-  recorder = null;
-  try {
-    if (saved) {
-      recorder = engine.restoreRecorder(saved);
-      return;
-    }
-  } catch (e) {
-    console.warn(`play record: the saved recorder is unreadable (${e}); a new record starts`);
-    resumed = true;
-  }
-  try {
-    recorder = engine.recorder(game.state, resumed);
-    logRecord(JSON.parse(recorder.take_start()) as RecordLine[]);
-  } catch (e) {
-    // Observation only: a recorder that fails costs the record, never the game.
-    console.warn(`play record: off (${e})`);
-    recorder = null;
-  }
+/** A `session_start` line's fields (`how`: what the session began with). */
+function sessionFields(how: string): { how: string; width: number; height: number; agent: string } {
+  return { how, width: window.innerWidth, height: window.innerHeight, agent: navigator.userAgent };
 }
 
-/** Turns the recorder off after it threw (the record ends there). After a panic wasm
- * may still count it borrowed, so `free` can throw too: it is dropped either way. */
-function dropRecorder(e: unknown): void {
-  console.warn(`play record: off (${e})`);
-  try {
-    recorder?.free();
-  } catch {}
-  recorder = null;
+/** The player opened a panel or a program tab (the play log keeps where attention went). */
+export function noteOpened(kind: 'panel' | 'program_tab', id: string | number): void {
+  lastLookAt = Date.now();
+  playlog.log(kind, kind === 'panel' ? { panel: id } : { program: id });
 }
 
-/** `advance_run`, through the recorder when there is one. A recorder that throws is
- * turned off (the record ends there) and the days play on without it. */
-function advance(state: string, n: number): Advanced {
-  if (recorder) {
-    try {
-      return JSON.parse(recorder.advance_run(state, n)) as Advanced;
-    } catch (e) {
-      dropRecorder(e);
-    }
-  }
-  return engine.advanceRun(state, n);
-}
-
-/** Records the state in hand (after actions). */
-function observe(): void {
-  if (!recorder) return;
-  try {
-    logRecord(JSON.parse(recorder.observe(game.state)) as RecordLine[]);
-  } catch (e) {
-    console.warn(`play record: ${e}`);
-  }
-}
-
-/** Starts a play log for the game in hand; `prior` are its actions taken before. */
-function openLog(prior: Stamped[], humanFrom?: number): string {
-  const id = playlog.newCareerId(game.seed);
-  playlog.open(id, {
-    ...(humanFrom !== undefined ? { human_from_tick: humanFrom } : {}),
-    career: id,
-    rules_revision: engine.rulesRevision(),
-    config_hash: configHash,
-    engine: engine.version(),
-    config: head().config,
-    seed: game.seed,
-    scenario: game.scenario,
-    prior_actions: prior,
-  });
-  return id;
+/** Human pacing (147), on each `action` line the player made: real minutes since their
+ * previous action (`gap_min`) and since they last opened a panel or tab (`look_min`), to
+ * the hundredth; null for the page's first. */
+let lastActAt: number | null = null;
+let lastLookAt: number | null = null;
+function pacing(): { gap_min: number | null; look_min: number | null } {
+  const now = Date.now();
+  const mins = (t: number | null) => (t === null ? null : Math.round((now - t) / 600) / 100);
+  const p = { gap_min: mins(lastActAt), look_min: mins(lastLookAt) };
+  lastActAt = now;
+  return p;
 }
 
 // ---- actions, speed and retirement -----------------------------------------------------
@@ -731,15 +685,12 @@ export function newGame(seed: string, scenario: Scenario | null, why = 'new game
   // The `if` history was the old game's.
   ifHistory.length = 0;
   store.view = undefined as unknown as View;
-  game.careerId = openLog([]);
+  game.careerId = openLog(logGame(), []);
   playlog.log('new_game', { why, seed, scenario: scenario?.name ?? null });
-  startRecorder(null, false);
+  startRecorder(game.state, null, false);
   // A career begun mid-visit starts its own session (a page load logs its own).
-  if (sessionOpen) playlog.log('session_start', { how: 'new', width: window.innerWidth, height: window.innerHeight, agent: navigator.userAgent });
-  store.summary = null;
-  store.backdrop = null;
-  backdropState = null;
-  store.summaryBase = null;
+  if (sessionOpen) playlog.log('session_start', sessionFields('new'));
+  clearSummary();
   store.storyPages = [];
   clearTold(told);
   save();
@@ -781,7 +732,7 @@ export function act(action: Action): boolean {
   // play into the new run unseen. So does the story modal.
   if (store.summary || store.storyPages.length > 0 || pilotBusy()) {
     // A debug button pressed under one used to do nothing, silently (124): say why.
-    if (action.type === 'cheat' && !pilot) setNotice(`Cheat refused: close the ${store.summary ? 'run summary' : 'popup'} first.`);
+    if (action.type === 'cheat' && !pilotRunning()) setNotice(`Cheat refused: close the ${store.summary ? 'run summary' : 'popup'} first.`);
     return false;
   }
   const run = store.view.run;
@@ -811,7 +762,7 @@ function applyNow(action: Action, run: number, by: 'autoplayer' | null): boolean
     const tick = head().tick;
     game.actions.push({ tick, action });
     playlog.log('action', by ? { tick, action, by } : { tick, action, ...pacing() });
-    observe();
+    observe(game.state);
     return true;
   } catch (e) {
     playlog.log('rejected', by ? { action, error: String(e), by } : { action, error: String(e) });
@@ -828,10 +779,10 @@ export function actAll(actions: Action[]): void {
 export function setSpeed(want: Speed): void {
   // 50x and 200x wait for Accelerated Scheduling (the view's `fast_speeds`).
   const s = offeredSpeed(want, store.view?.fast_speeds ?? false);
-  // Settle the ticks owed at the old speed first: they may end the run, and then the
-  // summary holds the clock stopped.
   if (stoodDown) return;
   if (s !== 0 && pilotBusy()) return;
+  // Settle the ticks owed at the old speed first: they may end the run, and then the
+  // summary holds the clock stopped.
   clock.wake();
   // The summary and the story modal hold the clock stopped until closed.
   if (store.summary || store.storyPages.length > 0) return;
@@ -849,15 +800,20 @@ export function togglePause(): void {
   setSpeed(store.speed === 0 ? resumeSpeed : 0);
 }
 
+/** No run summary open, nor its backdrop. */
+function clearSummary(): void {
+  store.summary = null;
+  store.backdrop = null;
+  backdropState = null;
+  store.summaryBase = null;
+}
+
 /** Closes the retirement summary and plays the new run at 1x, whatever speed was set before
  * (Matt, 117). */
 export function continueAfterRetirement(): void {
   if (stoodDown) return;
   movedAt = performance.now();
-  store.summary = null;
-  store.backdrop = null;
-  backdropState = null;
-  store.summaryBase = null;
+  clearSummary();
   playlog.log('continue');
   // A story chain that came with the retirement shows next, the clock still stopped; its
   // last page plays on at 1x.
@@ -901,253 +857,7 @@ export function jumpAhead(days: number): void {
   save();
 }
 
-// ---- the autopilot --------------------------------------------------------------------
-
-/** A running autopilot (debug accelerator), if any. */
-let pilot: { ap: Autopilot; stop: boolean } | null = null;
-/** Ticks the autopilot plays between redraws. */
-const PILOT_CHUNK = 2000;
-
-/** The autopilot's progress line (null while none ran this visit). */
-export const pilotStatus: { text: string | null; running: boolean } = { text: null, running: false };
-
-/** An autopilot chunk, the recorder following its days and looks. */
-function pilotStep(ap: Autopilot): AutopilotStatus {
-  if (recorder) {
-    try {
-      const r = JSON.parse(ap.step_recorded(PILOT_CHUNK, recorder)) as { status: AutopilotStatus; record: RecordLine[] };
-      logRecord(r.record);
-      return r.status;
-    } catch (e) {
-      dropRecorder(e);
-    }
-  }
-  return JSON.parse(ap.step(PILOT_CHUNK)) as AutopilotStatus;
-}
-
-/** Hands the game to a sim player (the debug autopilot, docs/simulator.md *Accelerators*):
- * it plays on, honestly and with the boost when given, until `target` is reached, the
- * budget is spent or Stop. Its actions (the boost and autopilot cheats first) join the
- * record and the play log as any others, so replay stays exact; the jump's days take no
- * play time in the log (`jump_end` closes them, as for jump ahead). */
-export function runAutopilot(target: AutopilotTarget, agent: string, boost: string, budget: number): void {
-  if (pilot || stoodDown || store.summary || store.storyPages.length > 0) return;
-  if (live) return setNotice('The autoplayer is on: switch it off first.');
-  setSpeed(0);
-  const career = game.careerId;
-  const met = pilotMet(career);
-  let ap: Autopilot;
-  try {
-    ap = engine.autopilot(game.state, target, agent, boost, budget, met);
-  } catch (e) {
-    setNotice(`Autopilot: ${e}`);
-    return;
-  }
-  const mine = { ap, stop: false };
-  pilot = mine;
-  pilotStatus.running = true;
-  playlog.log('debug', { what: 'autopilot', target, agent, boost, budget });
-  const startedAt = performance.now();
-  const take = () => {
-    const acts = JSON.parse(ap.take_actions()) as Stamped[];
-    for (const a of acts) {
-      game.actions.push(a);
-      playlog.log('action', { tick: a.tick, action: a.action });
-    }
-    game.state = ap.state();
-  };
-  const finish = (text: string) => {
-    pilot = null;
-    pilotStatus.running = false;
-    pilotStatus.text = text;
-    freePilot(ap);
-    clock.forgetTimeAway();
-    checkpoint('jump_end');
-    save();
-    refresh(true);
-  };
-  const chunk = () => {
-    // Aborted (a new game, another tab): the career it played is gone; nothing is taken.
-    if (pilot !== mine) return;
-    let st: AutopilotStatus;
-    try {
-      st = pilotStep(ap);
-      take();
-    } catch (e) {
-      finish(`Autopilot failed: ${e}`);
-      return;
-    }
-    for (const h of st.hits) if (!met.includes(h.id)) met.push(h.id);
-    storageSet(PILOT_MET_KEY, JSON.stringify({ career, met }));
-    const secs = ((performance.now() - startedAt) / 1000).toFixed(1);
-    const last = st.hits.length ? st.hits[st.hits.length - 1].name : 'nothing yet';
-    const text =
-      `${st.reached ? 'Reached' : st.gave_up ? 'Gave up' : mine.stop ? 'Stopped' : 'Playing'}: ` +
-      `${st.ticks_played} days in ${secs} s, run ${st.run}; ${st.hits.length} steps met (last: ${last}); ` +
-      `${st.left.length} left${st.left.length && st.left.length <= 4 ? ` (${st.left.join('; ')})` : ''}`;
-    if (st.reached || st.gave_up || mine.stop) return finish(text);
-    pilotStatus.text = text;
-    // Each chunk saved: the save, the play log and `hh.pilotMet` stay in step if the
-    // page dies or another tab takes the career mid-run.
-    save();
-    refresh(true);
-    window.setTimeout(chunk, 0);
-  };
-  window.setTimeout(chunk, 0);
-}
-
-export function stopAutopilot(): void {
-  if (pilot) pilot.stop = true;
-}
-
-/** Drops a running autopilot without taking its game (the career it played is gone). */
-function abortAutopilot(): void {
-  if (!pilot) return;
-  const ap = pilot.ap;
-  pilot = null;
-  pilotStatus.running = false;
-  pilotStatus.text = 'Autopilot dropped: the career changed.';
-  freePilot(ap);
-}
-
-/** Frees the wasm object; after a panic mid-step it may still count as borrowed and
- * refuse (its memory is then lost, a debug run's worth). */
-function freePilot(ap: Autopilot): void {
-  try {
-    ap.free();
-  } catch {
-    // ignored: see above
-  }
-}
-
-/** The steps the autopilot has met in this career (`hh.pilotMet`): a milestone met in an
- * earlier run (a run's building count, a credit rate) stays met for the next *Next
- * milestone*. */
-const PILOT_MET_KEY = 'hh.pilotMet';
-function pilotMet(career: string): string[] {
-  try {
-    const v = JSON.parse(storageGet(PILOT_MET_KEY) ?? 'null') as { career?: string; met?: string[] } | null;
-    return v?.career === career && Array.isArray(v.met) ? v.met : [];
-  } catch {
-    return [];
-  }
-}
-
-/** While the autopilot plays, the game is its: a hand action, a speed or a jump would
- * land on a state the next chunk replaces. */
-function pilotBusy(): boolean {
-  if (!pilot) return false;
-  setNotice('The autopilot is playing: Stop it first.');
-  return true;
-}
-
-// ---- the live autoplayer --------------------------------------------------------------
-// A sim player handed the live game (Matt, 2026-11-28; 158): it plays at the page's speed,
-// looking when its last look said, through the action path every action takes (`applyNow`,
-// tagged `by: autoplayer` in the play log). No stop conditions: it waits while a modal
-// holds the clock, and Off hands the game back, saving a named checkpoint. It comes back
-// Off after a reload (its player's memory is not saved); its choices are kept.
-
-const AUTOPLAY_KEY = 'hh.autoplay';
-
-function loadAutoplayParams(): AutoplayParams {
-  try {
-    const v = JSON.parse(storageGet(AUTOPLAY_KEY) ?? 'null') as Partial<AutoplayParams> | null;
-    return { player: v?.player ?? 'skilled', ideology: v?.ideology ?? 'none' };
-  } catch {
-    return { player: 'skilled', ideology: 'none' };
-  }
-}
-
-/** The toolbar's state: on or off, its choices, the agent spec playing. */
-export const autoplay: { on: boolean; params: AutoplayParams; spec: string } = { on: false, params: loadAutoplayParams(), spec: '' };
-/** The autoplayer at the game, and the ticks to its next look (0 or less: due). */
-let live: { ap: Autoplayer; left: number } | null = null;
-
-/** One look: the autoplayer's actions applied in order (one it can't make here is logged
- * as rejected and the rest still go), then its next look is set. */
-function autoplayLook(): boolean {
-  if (!live) return false;
-  let look: AutoplayLook;
-  try {
-    look = JSON.parse(live.ap.look(game.state)) as AutoplayLook;
-  } catch (e) {
-    stopAutoplay(false);
-    setNotice(`Autoplayer failed and is off: ${e}`);
-    return false;
-  }
-  live.left = look.next;
-  // The plan it plays can change at a look (an axis plan once the medium start's projects are done).
-  autoplay.spec = live.ap.spec();
-  if (look.actions.length === 0) return false;
-  let run = head().career.run_number;
-  for (const a of look.actions) {
-    applyNow(a, run, 'autoplayer');
-    run = head().career.run_number;
-  }
-  return true;
-}
-
-export function setAutoplay(on: boolean): void {
-  if (on === autoplay.on || stoodDown) return;
-  if (!on) return stopAutoplay(true);
-  if (pilot) return setNotice('The autopilot is playing: Stop it first.');
-  try {
-    live = { ap: engine.autoplayer(game.state, autoplay.params), left: 0 };
-  } catch (e) {
-    return setNotice(`Autoplayer: ${e}`);
-  }
-  autoplay.on = true;
-  autoplay.spec = live.ap.spec();
-  playlog.log('autoplay', { on: true, ...autoplay.params, spec: autoplay.spec });
-  emit();
-}
-
-export function setAutoplayParam(id: keyof AutoplayParams, value: string): void {
-  const params = { ...autoplay.params, [id]: value };
-  if (live) {
-    try {
-      live.ap.set(params.player, params.ideology);
-    } catch (e) {
-      // Refused: the old choice plays on, and the toolbar shows it.
-      setNotice(`Autoplayer: ${e}`);
-      return;
-    }
-    live.left = 0;
-    autoplay.spec = live.ap.spec();
-    playlog.log('autoplay', { on: true, ...params, spec: autoplay.spec });
-  }
-  autoplay.params = params;
-  storageSet(AUTOPLAY_KEY, JSON.stringify(params));
-  emit();
-}
-
-/** Off: the game is the player's again. `keep`: save a named checkpoint of where the
- * autoplayer left it (not when the career it played is gone). */
-function stopAutoplay(keep: boolean): void {
-  if (!live) return;
-  // The days owed are still the autoplayer's.
-  if (keep) clock.wake();
-  if (!live) return;
-  const ap = live.ap;
-  live = null;
-  autoplay.on = false;
-  autoplay.spec = '';
-  try {
-    ap.free();
-  } catch {}
-  if (!keep) {
-    playlog.log('autoplay', { on: false });
-    emit();
-    return;
-  }
-  const g = head();
-  const name = `autoplay off · Run ${g.career.run_number} day ${g.run.day}`;
-  // No recorder: a loaded checkpoint starts a new record (and log).
-  const failed = addCheckpoint({ name, at: Date.now(), save: { ...currentSave(), record: null, humanFrom: g.tick } });
-  playlog.log('autoplay', { on: false, checkpoint: name });
-  setNotice(failed ? `Autoplayer off; the checkpoint could not be kept (${failed}).` : `Autoplayer off: saved checkpoint "${name}".`);
-}
+// ---- named checkpoints --------------------------------------------------------------
 
 /** A checkpoint this build can load: its rules revision and config are this build's. */
 export function checkpointLoads(c: Checkpoint): boolean {
@@ -1183,9 +893,9 @@ export function loadCheckpoint(c: Checkpoint): void {
   window.location.reload();
 }
 
-// ---- record and replay check ----------------------------------------------------------
+// ---- the game record (hh-record/1) and replay check ---------------------------------
 
-export function record() {
+function gameRecord() {
   return {
     format: 'hh-record/1',
     rules_revision: engine.rulesRevision(),
@@ -1202,7 +912,7 @@ export function record() {
 
 export function checkReplay(): void {
   try {
-    const r = engine.replay(record());
+    const r = engine.replay(gameRecord());
     const ok = r.fingerprint === engine.fingerprint(game.state) && r.warnings.length === 0;
     playlog.log('debug', { what: 'replay_check', ok });
     setNotice(ok ? `Replay ok: ${r.fingerprint}` : `Replay MISMATCH: ${r.fingerprint} ${r.warnings.join('; ')}`);
@@ -1258,13 +968,13 @@ export function start(): void {
     try {
       const s = loaded.save;
       const fast = engine.view(s.state).fast_speeds; // throws if the engine can't read it
-      game ={ state: s.state, seed: s.seed, scenario: s.scenario, actions: s.actions, careerId: s.careerId ?? '' };
+      game = { state: s.state, seed: s.seed, scenario: s.scenario, actions: s.actions, careerId: s.careerId ?? '' };
       // A save from before play logs: its log starts now, carrying the actions so far.
       const fresh = !game.careerId;
-      if (fresh) game.careerId = openLog(game.actions, s.humanFrom);
+      if (fresh) game.careerId = openLog(logGame(), game.actions, s.humanFrom);
       else playlog.open(game.careerId, null);
       // A save from before play records (or a new log) starts its record now, mid-career.
-      startRecorder(fresh ? null : (s.record ?? null), true);
+      startRecorder(game.state, fresh ? null : (s.record ?? null), true);
       how = 'save';
       // A speed no longer offered (an older save's 2000x or 10000x debug speed) reloads as 1x;
       // 50x or 200x without Accelerated Scheduling as 10x.
@@ -1315,12 +1025,7 @@ export function start(): void {
     if (loaded) setNotice(loaded.discarded);
     if (loaded) how = 'save discarded';
   }
-  playlog.log('session_start', {
-    how,
-    width: window.innerWidth,
-    height: window.innerHeight,
-    agent: navigator.userAgent,
-  });
+  playlog.log('session_start', sessionFields(how));
   checkpoint();
   sessionOpen = true;
   // Claims the career: a tab already playing it stands down (below, in that tab).
@@ -1338,7 +1043,7 @@ export function start(): void {
     checkpoint();
     // The days to here were the autoplayer's: the log hands the game back now (it comes
     // back Off).
-    if (live) stopAutoplay(false);
+    if (autoplayLive()) stopAutoplay(false);
     playlog.log('session_end');
     save();
     playlog.flushOnLeave();

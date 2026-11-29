@@ -79,7 +79,7 @@ impl Params {
 }
 
 fn tech(id: &str) -> Option<&'static EarthTech> {
-    content().earth_tech.iter().find(|t| t.id == id)
+    content().earth_tech(id)
 }
 
 /// Every effect of the Earth techs held now.

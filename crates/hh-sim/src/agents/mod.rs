@@ -7,7 +7,7 @@
 //! give the same game. Agents use integers and `Fx` only (no floats), so a
 //! decision can't differ between native and wasm builds.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use hh_core::state::Entry;
@@ -294,8 +294,7 @@ fn read_loadout(path: &str) -> Result<String, String> {
 /// keeps its own, deliberately unlike this one; see its comment there): a No-cargo pad carries the first
 /// good a pad may carry now (`pad_goods`: Titanium during 1.2, then the
 /// loading priority's first, He-3 at baseline), and so does a first pad on
-/// another good (1.2's Titanium pad turns to He-3 after it), as `driver.rs`'s
-/// script does: empty, or loaded when its cargo fits back in the stockpile
+/// another good (1.2's Titanium pad turns to He-3 after it): empty, or loaded when its cargo fits back in the stockpile
 /// (a switch returns it; a pad reloaded with Titanium in the look that
 /// launched 1.2's shipment otherwise kept it all run, buying Titanium to ship
 /// it: 121). Player strategy, not a rule (docs/agents.md).
@@ -391,6 +390,37 @@ pub fn cap(v: &View, id: &str) -> Option<Fx> {
     v.resources.iter().find(|r| r.id == id).and_then(|r| r.cap)
 }
 
+/// Whether `res` sits at (or past) its cap; never for an uncapped resource.
+pub fn at_cap(v: &View, res: &str) -> bool {
+    cap(v, res).is_some_and(|c| amount(v, res) >= c)
+}
+
+/// Whether an active pad on `res` has room for more of it.
+pub fn pad_takes(v: &View, res: &str) -> bool {
+    v.pads.iter().any(|p| p.active && p.good.as_deref() == Some(res) && p.cargo < p.capacity)
+}
+
+/// A resource's net change a day in the view.
+pub fn rate(v: &View, res: &str) -> Fx {
+    v.resources.iter().find(|r| r.id == res).map_or(Fx::ZERO, |r| r.change_per_day)
+}
+
+/// The upkeep resources input-starved buildings are short of (on hand below
+/// what their active copies need).
+pub fn starved_inputs(v: &View) -> BTreeSet<&str> {
+    let mut starved = BTreeSet::new();
+    for b in &v.buildings {
+        if b.active > 0 && b.stall == Some(hh_core::state::Stall::InputStarved) {
+            for (res, need) in b.upkeep {
+                if amount(v, res) < need.mul_int(b.active as i64) {
+                    starved.insert(res.as_str());
+                }
+            }
+        }
+    }
+    starved
+}
+
 pub fn command_unlocked(v: &View, id: &str) -> bool {
     v.commands.iter().any(|c| c.id == id && c.unlocked)
 }
@@ -421,7 +451,7 @@ pub fn ticks_to_afford(v: &View, cost: &BTreeMap<String, Fx>, credit_rate: Fx) -
         let rate = if res == "credits" {
             credit_rate
         } else {
-            v.resources.iter().find(|r| r.id == *res).map_or(Fx::ZERO, |r| r.change_per_day)
+            rate(v, res)
         };
         most = most.max(ticks_to(amount(v, res), need, rate)?);
     }

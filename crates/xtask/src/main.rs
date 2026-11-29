@@ -96,7 +96,8 @@ fn main() {
     test_args.extend(after.iter().cloned());
     let start = Instant::now();
     let (tx, rx) = std::sync::mpsc::channel();
-    for (name, exe, dir) in bins.clone() {
+    let count = bins.len();
+    for (name, exe, dir) in bins {
         let (tx, test_args) = (tx.clone(), test_args.clone());
         std::thread::spawn(move || {
             let t = Instant::now();
@@ -127,7 +128,7 @@ fn main() {
         failed |= !ok;
         times.push(format!("{name}: {secs:.1} s{}", if ok { "" } else { ", FAILED" }));
     }
-    println!("==== {} binaries side by side, {:.1} s:", bins.len(), start.elapsed().as_secs_f64());
+    println!("==== {count} binaries side by side, {:.1} s:", start.elapsed().as_secs_f64());
     for t in times {
         println!("  {t}");
     }

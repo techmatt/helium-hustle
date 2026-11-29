@@ -9,7 +9,7 @@
 //! - **Strategy** (without a plan; each new run, and every `replan` ticks): a bundle of
 //!   standing goals ([`strategies`], a fixed table: the author's own; trade,
 //!   i.e. Trade Promotion research, the market program and a different good
-//!   on each pad, with the main program run last; an ideology axis funded;
+//!   on each pad, with the main program run last (and once with it first); an ideology axis funded;
 //!   Dream held against boredom; Foundation Grant pushed; all research), each
 //!   played for `long` ticks, through retirements.
 //! - **Tactics** (every `every` ticks, and once a target is bought): within

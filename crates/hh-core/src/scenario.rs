@@ -11,7 +11,8 @@
 //!
 //! `tick`, `resources`, `buildings`, `panels` and `programs` are required (any
 //! may be empty); `flags`, `projects`, `events` and `adversaries` are optional. A listed
-//! resource or building replaces the new game's value, the rest stay; panels
+//! resource or building replaces the new game's value, the rest stay (a starting event's
+//! `grant` unlocks then add to it, `events::fire`); panels
 //! and flags add to the run's and career's; programs replace from the first.
 
 use serde::{Deserialize, Serialize};

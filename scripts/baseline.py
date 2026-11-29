@@ -11,9 +11,9 @@ package-lock differs needs its own), its wasm (`web/scripts/build-wasm.mjs`, tar
 the `vite preview` line (Git Bash) to serve it on a port of your choosing: its play logs
 go to the copy's `out/playlogs/`, stamped commit `unknown` (never this tree's).
 
-Extracts <rev> (`git archive`, no worktree registered) to `out/baseline/<sha>/`, or
-`out/baseline/<sha>-agents-<rev2>/` with --agents-from (replacing an earlier copy
-there), optionally lays <rev2>'s
+Extracts <rev> (`git archive`, no worktree registered) to `out/baseline/<sha>/`
+(`<sha>-agents-<rev2>/` with --agents-from, `-web` appended with --web), replacing an
+earlier copy there; with --agents-from it lays <rev2>'s
 `crates/hh-sim/src/agents/` over it (new rules, old agents: rev HEAD, rev2 main),
 and builds its release `hh-sim` into `out/target-baseline` (absolute, its own
 target dir). Prints the copy's root and binary: run the binary from that root,

@@ -35,7 +35,7 @@ $S balance                                    # the judge's missed targets, as b
 $S trace --agents author --retirements 2      # one career (the grid's first agent at --first-seed; --retirements at least 1): actions, the agent's notes (#; the oracle's carry its last plan note and the author's look), the career log
 $S trace --lines                              # ... and each day's program lines run, in queue order
 $S trace --agents oracle --first-seed 2 --at 1500   # the state at a tick: what walls a run in
-$S agents                                     # the ladder's rungs
+$S agents                                     # the ladder's rungs (specs: agents.md, *Roster*)
 $S speed                                      # native engine speed
 node scripts/wasm-speed.mjs                   # the same in wasm (on web/src/wasm)
 $S params --write                             # docs/rules param tables from REGISTRY (a test fails when stale)
@@ -106,8 +106,8 @@ main-quest step** or **everything** (steps: `configs/sim/milestones.json` and th
 events not `never`); its drivers (`DEFAULT_AGENT`) switch after a long stall. A boost or
 autopilot marks the career `accelerated`, a speed past 200x its log: `playlog` says so,
 `vs-human` refuses it (`--include-accelerated`), the autopilot's days count as jumped.
-`accelerate` plays a fresh career so natively. The **live autoplayer** (`live.rs`; the
-toolbar: web/README.md) plays the page's game at its speed (`live::spec`: player and
+`accelerate` plays a fresh career so natively. The **live autoplayer** (`live.rs`; web:
+`store.ts`, `ui/Autoplay.tsx`) plays the page's game at its speed (`live::spec`: player and
 ideology to a plan), marking nothing `accelerated`. Its moves are `by: "autoplayer"`;
 `vs-human --skilled` reads the human from after its last move or switch-off
 (`Log::human_from`; a checkpoint log's `human_from_tick`, plus the record's catch-up tick):

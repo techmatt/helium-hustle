@@ -38,6 +38,9 @@ def sub_one(text, pat, new, what):
 
 
 def main():
+    if sys.argv[1:]:  # `--help` (or any argument) prints this and writes nothing
+        print(__doc__)
+        return
     text = CLI.read_text(encoding="utf-8")
     ladder = games("ladder")
     if ladder:
@@ -56,7 +59,7 @@ def main():
         text = sub_one(text, r"assert_eq!\(fingerprints\[\.\.half\], \[[^\]]*\]\);",
                        f"assert_eq!(fingerprints[..half], [{fps}]);", "oracle pin")
         print(f"oracle: {fps}")
-    CLI.write_bytes(text.encode("utf-8"))
+    CLI.write_text(text, encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

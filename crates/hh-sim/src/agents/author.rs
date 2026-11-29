@@ -5,16 +5,8 @@
 //! the ticks to its next look, `gap` (`plan_gap`: the soonest its
 //! target or next research is affordable, boredom reaches `dream_at`, the pad
 //! cools down or a stale run would retire; `min_gap`..`max_gap`). How it writes
-//! the main program depends on that gap:
-//!
-//! | Program | Template | Processors |
-//! |---|---|---|
-//! | 1 main, `gap <= hand_gap` | a plan to the next look: `launch_pads` if a pad is full; `buy_propellant` × the fuel short when a pad is within 25 of full; `load_pads` × the loads that would move cargo, at most `loads`; `buy_*` × the target's missing titanium, regolith or ice, as far as credits past its price go; then `cloud_compute` × 2 × `max_gap` × processors | the rest |
-//! | 1 main, longer gaps | a standing cycle: `load_pads × loads, launch_pads, cloud_compute × loads, buy_propellant × fuel`, `buy_*` × the target's missing inputs past what their makers make before the next look, at most `loads` | the rest |
-//! | 2 dream | `dream` | 1 while boredom is past `dream_at`% of its cap and the run still builds |
-//! | 3 fund | `fund_<axis>`: the first axis (humanist, rationalist, nationalist) whose persistent project isn't done | 1 when 3 or more are left |
-//! | 4 market | `promote_<good>` for each pad good, `disrupt_speculators` | 1 when 3 or more are left |
-//! | 5 construction (`construct`) | `if Free land < its land and Credits > the land price` / `buy land` (only while short of land); `if Credits > its price and <its scarcest other input> > its price` (a capped input as a percent of its cap) / `build <target> up to owned + 1`; then the filler × 1 | 1 when 2 or more are left, once `if` and `build` are unlocked (never under the oracle's `main_last`, which puts the main program in that slot) |
+//! the main program depends on that gap. How it writes each program, by gap:
+//! docs/author.md (the table).
 //!
 //! With `cond` (default 1; the oracle runs 0) and program logic open, the
 //! table gives way to condition programs, one text each, saved by name
@@ -59,9 +51,12 @@ use super::builder::{Builder, BRIDGES, INPUT_BRIDGES};
 mod directives;
 mod templates;
 pub use directives::Directives;
+pub(crate) use directives::{PARALLEL, TRADE_QUEST, VOICE_QUEST};
 use directives::BANK_LABS;
 use templates::*;
-use super::{amount, cap, ceil_int, command_cost, command_unlocked, credits_price, made, Agent, Knobs, Player};
+use super::{
+    amount, at_cap, cap, ceil_int, command_cost, command_unlocked, credits_price, made, pad_takes, rate, starved_inputs, Agent, Knobs, Player,
+};
 
 pub const KNOBS: &[&str] = &[
     "decay", "starved", "reserve", "buys", "compute", "dream_at", "stale_days", "project_rate", "fund", "market",
@@ -349,25 +344,17 @@ impl Author {
     fn pause_for(&self, p: &mut Player, target: Option<&str>, sparse: bool) {
         let v = p.view();
         // The inputs a starved building is actually short of.
-        let starved: Vec<&str> = v
-            .buildings
-            .iter()
-            .filter(|b| b.active > 0 && b.stall == Some(hh_core::state::Stall::InputStarved))
-            .flat_map(|b| {
-                b.upkeep.iter().filter(move |(r, need)| amount(v, r) < need.mul_int(b.active as i64)).map(|(r, _)| r.as_str())
-            })
-            .collect();
-        let shipped = |res: &str| v.pads.iter().any(|p| p.active && p.good.as_deref() == Some(res) && p.cargo < p.capacity);
+        let starved = starved_inputs(v);
         let eaten = |res: &str| v.buildings.iter().any(|x| x.owned > 0 && x.upkeep.contains_key(res));
         let wasted = |b: &hh_core::view::BuildingView| {
             sparse
                 && !b.produces.is_empty()
                 && !b.produces.contains_key("energy")
-                && b.produces.keys().all(|r| cap(v, r).is_some_and(|c| amount(v, r) >= c) && !shipped(r) && !eaten(r))
+                && b.produces.keys().all(|r| at_cap(v, r) && !pad_takes(v, r) && !eaten(r))
                 && b.upkeep.keys().any(|r| r != "energy" && starved.contains(&r.as_str()))
         };
         let short: Vec<String> = target
-            .and_then(|t| v.buildings.iter().find(|b| b.id == t))
+            .and_then(|t| v.building(t))
             .map(|b| {
                 b.cost
                     .iter()
@@ -403,9 +390,16 @@ impl Author {
             let t = self.reachable_target(v);
             target = t.clone();
             let Some(t) = t else { break };
-            // Committed, nothing bought into the projects' bank (131).
-            let banked = |v: &View, id: &str| v.buildings.iter().find(|b| b.id == id).is_some_and(|b| (b.id == "research_lab" && b.owned < BANK_LABS.max(self.dir.labs)) || self.dir.builds_first(b.id, b.owned) || self.dir.keeps_bank(v, &b.cost));
-            if !banked(v, &t) {
+            // Committed or planned: nothing bought into the projects' bank, but
+            // labs and a plan's build order (131, 147).
+            let may_buy = |v: &View, id: &str| {
+                v.building(id).is_some_and(|b| {
+                    (b.id == "research_lab" && b.owned < BANK_LABS.max(self.dir.labs))
+                        || self.dir.builds_first(b.id, b.owned)
+                        || self.dir.keeps_bank(v, &b.cost)
+                })
+            };
+            if !may_buy(v, &t) {
                 break;
             }
             if Builder::try_buy(p, &t) {
@@ -446,7 +440,7 @@ impl Author {
         for (id, _) in ranked {
             let Some(b) = [self.b.resolve(v, &id), id.as_str()]
                 .into_iter()
-                .filter_map(|t| v.buildings.iter().find(|b| b.id == t))
+                .filter_map(|t| v.building(t))
                 .find(|b| !over_cap(v, b))
             else {
                 continue;
@@ -455,7 +449,7 @@ impl Author {
             // The whole chain at a look (Matt, 2026-11-28; 154): an input bought
             // by command costing more than an idle maker of it works toward the
             // maker first (a Smelter, not 20 bought titanium a Fabricator).
-            if let Some(step) = self.maker_first(v, b).filter(|_| self.b.horizon > 0) {
+            if let Some(step) = self.maker_first(v, b).filter(|_| self.b.sparse()) {
                 return Some(step);
             }
             let mut ok = true;
@@ -709,16 +703,16 @@ impl Author {
         if self.dir.diversify {
             // Goods with a maker running, dearest first (the view has no
             // prices: [`DEAREST`], the baseline's order).
-            let first = v.pads.first().map(|p| p.good.clone());
+            let first: Option<String> = v.pads.first().and_then(|p| p.good.clone());
             let others: Vec<String> = DEAREST
                 .iter()
                 .filter(|g| v.markets.iter().any(|m| m.good == **g))
                 .filter(|g| v.buildings.iter().any(|b| b.active > 0 && b.produces.contains_key(**g)))
                 .map(|g| g.to_string())
-                .filter(|g| Some(g) != first.as_ref().and_then(|f| f.as_ref()))
+                .filter(|g| Some(g) != first.as_ref())
                 .collect();
             for (i, pad) in v.pads.iter().enumerate().skip(1) {
-                let Some(good) = others.get(i - 1).or(first.as_ref().and_then(|f| f.as_ref())) else { continue };
+                let Some(good) = others.get(i - 1).or(first.as_ref()) else { continue };
                 if pad.cargo == Fx::ZERO && pad.good.as_ref() != Some(good) {
                     sets.push(Action::SetPadGood { pad: i as u32, good: Some(good.clone()) });
                 }
@@ -868,7 +862,7 @@ impl Author {
             procs[BUILD] = 1;
             left -= 1;
         } else if self.construct && v.if_open && left > 1 && BUILD < want.len() && BUILD != main {
-            if let Some(b) = target.and_then(|t| v.buildings.iter().find(|b| b.id == t && b.unlocked)) {
+            if let Some(b) = target.and_then(|t| v.building(t)).filter(|b| b.unlocked) {
                 want[BUILD] = construction(v, b, filler);
                 procs[BUILD] = 1;
                 left -= 1;
@@ -971,14 +965,13 @@ impl Author {
     /// most `max_gap` (what it can't foresee: events, demand, a stall).
     fn plan_gap(&self, v: &View, target: Option<&str>) -> u64 {
         let mut soon = u64::MAX;
-        if let Some(b) = target.and_then(|t| v.buildings.iter().find(|b| b.id == t)) {
+        if let Some(b) = target.and_then(|t| v.building(t)) {
             if let Some(t) = super::ticks_to_afford(v, &b.cost, self.income.rate) {
                 sooner(&mut soon, t);
             }
         }
         if let Some(r) = self.next_research(v) {
-            let rate = v.resources.iter().find(|x| x.id == "science").map_or(Fx::ZERO, |x| x.change_per_day);
-            if let Some(t) = super::ticks_to(amount(v, "science"), r.cost, rate) {
+            if let Some(t) = super::ticks_to(amount(v, "science"), r.cost, rate(v, "science")) {
                 sooner(&mut soon, t);
             }
         }
@@ -1008,11 +1001,7 @@ fn sooner(soon: &mut u64, t: u64) {
 }
 
 fn price(v: &View, id: &str, res: &str) -> Fx {
-    v.buildings
-        .iter()
-        .find(|b| b.id == id)
-        .and_then(|b| b.cost.get(res).copied())
-        .unwrap_or(Fx::ZERO)
+    v.building(id).and_then(|b| b.cost.get(res).copied()).unwrap_or(Fx::ZERO)
 }
 
 /// Whether `b` costs more of some capped resource than its cap holds: it
@@ -1061,7 +1050,7 @@ impl Agent for Author {
         }
         // At sparse looks a full pad launches before building, so the look sees
         // it empty (154).
-        if self.gap > self.hand_gap {
+        if self.b.sparse() {
             super::hand_launch(p);
         }
         self.research(p);

@@ -11,7 +11,6 @@ pub use judge::{balance, compare_table};
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::io::Write as _;
-use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 
 use hh_core::{Config, Scenario};
@@ -223,32 +222,6 @@ pub(crate) fn milestone_head(ms: &Milestones, lead: &str) -> String {
     format!("{head}\n{rule}")
 }
 
-/// `f(0..n)` on up to `threads` threads, each taking the next index as it frees;
-/// results in index order, so the output never depends on the thread count. A
-/// thread with no job left lends itself to the oracle's rollouts ([`crate::pool`]).
-pub(crate) fn par_map<T: Send>(n: usize, threads: usize, f: impl Fn(usize) -> T + Sync) -> Vec<T> {
-    let next = AtomicUsize::new(0);
-    let out: Mutex<Vec<Option<T>>> = Mutex::new((0..n).map(|_| None).collect());
-    let lend = crate::pool::Lend::new(threads.max(1).saturating_sub(n.max(1)));
-    std::thread::scope(|sc| {
-        for _ in 0..threads.clamp(1, n.max(1)) {
-            sc.spawn(|| {
-                let _worker = lend.enter();
-                loop {
-                    let j = next.fetch_add(1, Ordering::SeqCst);
-                    if j >= n {
-                        lend.give();
-                        break;
-                    }
-                    let r = f(j);
-                    out.lock().expect("no panics while held")[j] = Some(r);
-                }
-            });
-        }
-    });
-    out.into_inner().expect("threads joined").into_iter().map(|r| r.expect("every job ran")).collect()
-}
-
 /// Plays the grid on `threads` threads. `read` turns a config path into its
 /// text. With `stream`, a directory, each game's line goes to its
 /// `games.jsonl` as the game finishes (finish order; [`write_out`] rewrites
@@ -311,7 +284,7 @@ pub fn run(
             Err(e) => eprintln!("[{done}/{}] {}: {e}", jobs.len(), cell.agent),
         }
     };
-    let out = par_map(jobs.len(), threads, |j| {
+    let out = crate::pool::par_map(jobs.len(), threads, |j| {
         let (c, seed) = jobs[j];
         let (cell, ci) = &cells[c];
         let game = career::Game {

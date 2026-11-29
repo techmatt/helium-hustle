@@ -1,7 +1,7 @@
 //! The shared modifier framework (docs/rules/README.md, *Modifiers*): a
 //! modifier key's value is the product of every live source naming it
 //! (earned achievements, completed quests' `modifier` unlocks, completed
-//! projects, research done this run, career bonuses), 1 with none.
+//! projects, research done this run, held Earth techs, career bonuses), 1 with none.
 //! Derived on demand, never stored, so it can't go stale.
 
 use std::collections::BTreeMap;
@@ -81,14 +81,14 @@ impl Source {
     pub fn label(self) -> String {
         let c = content();
         match self {
-            Source::Achievement(id) => c.achievements.iter().find(|a| a.id == id).map_or(id, |a| &a.name).to_string(),
+            Source::Achievement(id) => c.achievement(id).map_or(id, |a| &a.name).to_string(),
             Source::Quest(id) => c.event(id).map_or(id, |e| &e.title).to_string(),
             Source::Project(id, n) => {
                 let name = c.project(id).map_or(id, |p| &p.name);
                 if n > 1 { format!("{name} ×{n}") } else { name.to_string() }
             }
             Source::Research(id) => c.research_item(id).map_or(id, |x| &x.name).to_string(),
-            Source::EarthTech(id) => c.earth_tech.iter().find(|t| t.id == id).map_or(id, |t| &t.name).to_string(),
+            Source::EarthTech(id) => c.earth_tech(id).map_or(id, |t| &t.name).to_string(),
             Source::Career => "Career peak power".to_string(),
         }
     }

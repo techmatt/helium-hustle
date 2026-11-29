@@ -272,8 +272,6 @@ pub fn report(rows: &[Row], div: &Divergence, ms: &Milestones, humans: &Humans, 
     t
 }
 
-/// `hh-sim vs-human LOG [--agents a,b] [--humans a,b] [--ticks N] [--json]
-/// [--threads T] [--milestones F] [--human-models F] [--include-accelerated]`.
 /// `--skilled`'s player: the skilled tier, the oracle's quests profile on the skilled
 /// plan (`configs/sim/plans/`; uncommitted: it picks its own axis).
 pub const SKILLED: &str = "skilled=oracle:profile=4,plan=skilled";
@@ -484,12 +482,8 @@ fn skilled_from_record(path: &str, milestones: &str, ticks: Option<u64>, include
             "{path}: no play record: logs written before 135 keep none, so --skilled can't read this one. A plain vs-human replays it on a build of its own revision (scripts/baseline.py)."
         )));
     };
-    if log.accelerated && !include_accelerated {
-        return usage(format!(
-            "vs-human: {path} used an accelerator (boost, autopilot or debug speed): no human's pace (--include-accelerated to compare anyway)"
-        ));
-    }
-    let start = hh_core::Session::new(&log.config, log.seed, log.scenario.as_ref()).map_err(Fail::Usage)?.state.tick;
+    refuse_accelerated(path, &log, include_accelerated)?;
+    let start =hh_core::Session::new(&log.config, log.seed, log.scenario.as_ref()).map_err(Fail::Usage)?.state.tick;
     let span = ticks.unwrap_or(log.last_tick.saturating_sub(start)).max(1);
     let (g, played) = career::play_session(&career::Game {
         config: &log.config,
@@ -539,6 +533,19 @@ fn skilled_from_record(path: &str, milestones: &str, ticks: Option<u64>, include
     Ok(t)
 }
 
+/// A log an accelerator played is no human's pace: refused unless `include`.
+fn refuse_accelerated(path: &str, log: &playlog::Log, include: bool) -> Result<(), Fail> {
+    if log.accelerated && !include {
+        return usage(format!(
+            "vs-human: {path} used an accelerator (boost, autopilot or debug speed): no human's pace (--include-accelerated to compare anyway)"
+        ));
+    }
+    Ok(())
+}
+
+/// `hh-sim vs-human LOG [--agents a,b] [--humans a,b] [--ticks N] [--json]
+/// [--threads T] [--milestones F] [--human-models F] [--include-accelerated]
+/// [--skilled] [--include-autoplayer]`.
 pub fn run(args: &[String]) -> Result<String, Fail> {
     let mut path = None;
     let (mut json, mut threads, mut ticks) = (false, THREADS, None::<u64>);
@@ -606,11 +613,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         names.push(name);
     }
     let log = crate::load_log(&path)?;
-    if log.accelerated && !include_accelerated {
-        return usage(format!(
-            "vs-human: {path} used an accelerator (boost, autopilot or debug speed): no human's pace (--include-accelerated to compare anyway)"
-        ));
-    }
+    refuse_accelerated(&path, &log, include_accelerated)?;
     // A career the live autoplayer played part of (158): the replayed row's build order,
     // runs and time are partly its, so only `--skilled` (from the takeover on) reads it,
     // unless asked; then the human's row keeps the milestones met from the takeover on.
@@ -624,7 +627,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     let mut h = playlog::replay(&log, &ms).map_err(|e| Fail::Check(format!("{path}: replay failed: {e}")))?;
     h.game.milestones.retain(|_, x| x.tick >= from);
     let span = ticks.unwrap_or(h.game.ticks).max(1);
-    let out = crate::experiment::par_map(agents.len(), threads, |j| {
+    let out = crate::pool::par_map(agents.len(), threads, |j| {
         career::play(&career::Game {
             config: &log.config,
             seed: log.seed,

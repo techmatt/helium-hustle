@@ -1458,7 +1458,7 @@ Stats
 
 Options
 
-## Messages (the run summary)
+## Messages (lines the view carries: run summary, boredom, Sell)
 
 ### `messages:forced_retirement.text` 08ff116c
 

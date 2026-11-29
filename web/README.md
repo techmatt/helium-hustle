@@ -46,7 +46,7 @@ Three columns and a status bar:
 - **Left** (`Left.tsx`): the title, the calendar strip once the swarm is revealed, the nav
   grid (`content/nav.json`, laid out by `navSlots.ts`; a dot marks a tile new this run or
   its panel holding something new; Launch Pads' green while a pad is ready, red while one
-  has No cargo), the speed buttons, Resources (amount / cap and the rate a day; "+9 CAP"
+  has No cargo, yellow while one is full but short of propellant), the speed buttons, Resources (amount / cap and the rate a day; "+9 CAP"
   muted, "−7 SHORT" red; a click opens the last day's sources and sinks), the ideology
   ranks once Ideologies is unlocked, then the Adversaries tracker (`adversaries.tsx`).
 - **Middle:** a starry sky, then the active panel. Buildings (`Buildings.tsx`): the Land bar,
@@ -55,8 +55,8 @@ Three columns and a status bar:
   ignored for 0.5 s after a popup closes); any other says why it can't. Lines and prices
   hover their math.
   Research cards work the same way (no outline). Commands: a card per verb, a target
-  dropdown. Pad cards tint their head: green Ready, yellow Paused, red full but short of
-  fuel. Stats: a Boredom section (by source, then per day), then every other resource's
+  dropdown. Pad cards tint their head: green Ready, yellow Paused or No cargo, red full but
+  short of fuel. Stats: a Boredom section (by source, then per day), then every other resource's
   breakdown. Story (`Story.tsx`): the quest archive, a spine of main-story beats under
   painted act bands, side quests off it (docs/rulings/story-ui.md, *Story cards*);
   Achievements: badges by category. Acts 2 and 3 (`Saga.tsx`, DRAFT; `docs/arc.md`):
@@ -64,8 +64,7 @@ Three columns and a status bar:
 - **Right** (`Right.tsx`): the main quest in its own top slot; program tabs A to E (each
   the engine's status light, and a ⚙ count with processors: "B ⚙1") with processors −/+,
   Reset, Save / Load (`Library.tsx`, the loadout library); a line per
-  instruction (`ProgramLines.tsx`, each row's editors `ProgramLogic.tsx`'s; how rows draw:
-  their headers), dragged to reorder, tinted by today's outcome, the next line in an accent
+  instruction (`ProgramLines.tsx`, row editors in `ProgramLogic.tsx`), dragged to reorder, tinted by today's outcome, the next line in an accent
   frame. Above 10x a redraw covers several days: each
   line shows its outcome over them (`advance_run`'s `lines`), no frame. Below the program:
   Events (each one-off and project completion this run, `store.ts` `eventLines`, a click
@@ -80,7 +79,7 @@ Three columns and a status bar:
   pause; the game runs on behind it. Esc or a nav tile closes one. Users: the Cortex mock
   (below) and **Programs** (`Programs.tsx`; docs/rulings/programs.md, *Programs view*):
   Text (`TextEditor.tsx`) and Blocks, the gutter (`Gutter.tsx`) and All instructions
-  (`Instructions.tsx`); their headers say how each behaves.
+  (`Instructions.tsx`).
 - **Modals**, each holding the clock: the run summary (the ended run's last state behind
   it, saved with it); the story modal (`story.ts` `tellPages`, unit-checked) at a main-quest
   change, a side quest's or project's completion and each one-off event, the new task last
@@ -173,9 +172,8 @@ be replayed exactly and set against the sim players (`hh-sim playlog`, `hh-sim v
   written as the game plays, so a log stays readable after the rules change (nothing is
   recomputed later): `record_start`, a `snapshot` about every 10 run days (resources,
   buildings, ranks, boredom, credits earned), a `landmark` the first time each milestone,
-  project completion and this-run rank 5 is met, an `event` per happening (147: quests,
-  research, first builds, project funding, adversaries, rank changes and more: `Seen` in
-  `playrecord.rs`), and a `run_end` (credits a day, `reason` forced or chosen, a `summary`).
+  project completion and this-run rank 5 is met, an `event` per happening (147: the
+  kinds are `Seen` in `playrecord.rs`), and a `run_end` (credits a day, `reason` forced or chosen, a `summary`).
   The store feeds the recorder every state it reaches: `runTicks` (`recorder.advance_run`),
   `act` and the autopilot (`step_recorded`). A recorder that throws is turned off, never
   the game. It is saved with the game; a save from before records starts one `resumed`.
@@ -189,7 +187,8 @@ on (player, ideology, spec) and off; `vs-human --skilled` reads the human from i
 ## Source
 
 `src/store.ts` holds the game in play (actions, ticking, saves, "new" markers, the run
-summary; its header indexes its sections), `src/story.ts` what the story modal tells
+summary; its header indexes its sections), `src/autoplay.ts` the autopilot and the live
+autoplayer (handed the store's internals by `initAutoplay`), `src/story.ts` what the story modal tells
 (pure), `src/playlog.ts` the play log's client half (the queue, sends to `/__playlog`,
 career ids), `src/ui/` the panels; each file's header says the rest. The config is
 `configs/baseline.json`, imported at build time.
@@ -197,7 +196,9 @@ career ids), `src/ui/` the panels; each file's header says the rest. The config 
 - **A new popup kind:** a `StoryPage` builder in `story.ts` (as `eventPages`,
   `projectPages`), its loop in `tellPages`, and, to list it under Events, a line kind in
   `store.ts` `eventLines`. The flow: `tell` queues `tellPages`' pages, `openStory` shows
-  them, `ui/App.tsx` `StoryModal` renders them.
+  them, `ui/App.tsx` `StoryModal` renders them. Quest text comes in two view types,
+  `StoryView` (`v.story`, completed and chain quests) and `SideQuestView`
+  (`v.side_quests`, open ones): a text change reaches both.
 - **Events' data path:** the view's `event_texts` → `store.ts` `listedEvents` (drops
   superseded ones), with `project_done`, → `eventLines` (one keyed line each) →
   `eventItems` (the keys, for unread counts) → `ui/Right.tsx`.

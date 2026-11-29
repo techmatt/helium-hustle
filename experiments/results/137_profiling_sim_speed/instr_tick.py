@@ -1,6 +1,6 @@
 import re, pathlib
-p = pathlib.Path(r"C:\Code\helium-hustle-worktrees\helium-hustle\137_profiling_sim_speed\crates\hh-core\src\rules.rs")
-s = p.read_text()
+p = pathlib.Path(__file__).resolve().parents[3] / 'crates/hh-core/src/rules.rs'
+s = p.read_text(encoding='utf-8')
 a = s.index("    fn tick(&self, g: &mut GameState) {")
 b = s.index("    /// Applies a player action between ticks.")
 body = s[a:b]
@@ -15,5 +15,5 @@ for ln in body.split("\n"):
     out.append(ln)
 s = s[:a] + "\n".join(out) + s[b:]
 s += "\npub static TICK_NAMES: &[&str] = &[" + ", ".join(f'"{n}"' for n in names) + "];\n"
-p.write_bytes(s.encode())
+p.write_text(s, encoding='utf-8', newline='\n')
 print(names)

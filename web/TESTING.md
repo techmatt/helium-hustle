@@ -58,11 +58,17 @@ A story modal refuses every action and speed until read: `readStory()` reads one
   overlay, not a `data-panel`: `.nav-tile[data-nav="programs"]`, wait for
   `[data-testid="mode-text"]`, Escape closes it. One-offs fire only under real play (the
   autopilot plays past popups): 112's `check_prop.mjs` takes two autopilot quest steps, then
-  launches by hand with grants and 4-day jumps.
+  launches by hand with grants and 4-day jumps. What each scenario reaches is its
+  `description` in `scenarios/<name>.json` (the debug menu's hover). Cheat grants clamp at
+  the resource's cap (boredom at its cap), so a stock above cap needs a cap building first.
+  A popup holds the clock, so a check reads it away (`autoStory`) before timing days.
 - Edge needs an **absolute** `--user-data-dir` (the script resolves it).
 - Leaving a page fires `pagehide`, then `visibilitychange`; the page saves on both, so a
   test editing the save does it after both, or edits `localStorage` then sets
-  `Storage.prototype.setItem = () => {}` before reloading (104's and 117's `check.mjs`).
+  `Storage.prototype.setItem = () => {}` before reloading (104's and 117's `check.mjs`),
+  or edits it, then dispatches `new StorageEvent('storage', { key: 'hh.save' })` in the
+  page: it stands down as if another tab took the career and writes nothing more, so the
+  reload reads the patch (155's `check.mjs`).
 
 `npm run unit` (Node, no page) checks `src/format.ts` (numbers, `delta`, `commandTip`,
 `fillRate`: an event effect's `{rate}`), `programEdit.ts`'s line edits, `story.ts`'s popups

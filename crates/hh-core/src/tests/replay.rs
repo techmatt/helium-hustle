@@ -106,6 +106,29 @@ fn a_bad_rng_seed_is_an_error_not_a_panic() {
     assert!(GameState::from_json(&bad).is_err());
 }
 
+/// A scenario's listed resources start as its file gives them, plus the `grant` unlocks of
+/// its starting events (`events::fire`; on-completion grants are never paid at setup: 135).
+#[test]
+fn a_scenarios_start_resources_are_its_files_plus_starting_grants() {
+    let r = rules();
+    for s in scenarios() {
+        let g = r.start(1, Some(s));
+        for (res, &v) in &s.start.resources {
+            let granted: Fx = s
+                .start
+                .events
+                .iter()
+                .flat_map(|id| &crate::content::content().event(id).expect("checked").unlocks)
+                .filter_map(|u| match u {
+                    crate::content::Unlock::Grant { resource, amount } if resource == res => Some(*amount),
+                    _ => None,
+                })
+                .sum();
+            assert_eq!(g.run.resources.get(res).copied(), Some(v + granted), "{}: {res}", s.name);
+        }
+    }
+}
+
 #[test]
 fn scenarios_load_and_bad_ones_are_named() {
     assert!(scenarios().len() >= 2);

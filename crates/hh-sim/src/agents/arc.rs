@@ -39,7 +39,7 @@ pub fn act(p: &mut Player) {
     for &(id, keep) in BUILD {
         for _ in 0..2 {
             let v = p.view();
-            let Some(b) = v.buildings.iter().find(|b| b.id == id) else { break };
+            let Some(b) = v.building(id) else { break };
             if b.owned >= keep {
                 break;
             }

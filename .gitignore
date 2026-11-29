@@ -5,8 +5,9 @@
 /art
 /target/
 node_modules/
+# Backstop: a bare `wasm-pack build` in crates/hh-wasm (the real build is web/src/wasm).
 /crates/hh-wasm/pkg/
 /web/dist/
 /web/src/wasm/
-bash.exe.stackdump
+*.stackdump
 __pycache__/

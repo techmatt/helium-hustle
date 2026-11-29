@@ -1,0 +1,73 @@
+//! The loadout library (the career's saved programs): save, load, rename, delete.
+
+use super::{check_entries, put_entries};
+use crate::rules::Rules;
+use crate::state::{slot_letter, GameState, Loadout};
+
+/// A loadout name as kept: trimmed, not empty, at most `loadout_name_max`
+/// characters.
+fn loadout_name(r: &Rules, name: &str) -> Result<String, String> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err("A loadout needs a name".to_string());
+    }
+    let max = r.p.programs.loadout_name_max;
+    if name.chars().count() > max {
+        return Err(format!("A loadout name is at most {max} characters"));
+    }
+    Ok(name.to_string())
+}
+
+fn loadout_mut(g: &mut GameState, loadout: u32) -> Result<&mut Loadout, String> {
+    let n = g.career.library.len();
+    g.career.library.get_mut(loadout as usize).ok_or_else(|| format!("Loadout {}: there are {n}", loadout + 1))
+}
+
+/// Saves a program's lines to the library: a new slot (`slot` `None`, while
+/// fewer than `library_slots` are held) or over an existing one.
+pub fn save_loadout(r: &Rules, g: &mut GameState, program: u32, slot: Option<u32>, name: &str) -> Result<(), String> {
+    let name = loadout_name(r, name)?;
+    let entries = g
+        .run
+        .programs
+        .get(program as usize)
+        .map(|p| p.entries.clone())
+        .ok_or_else(|| format!("Program {}: there are {}", slot_letter(program), g.run.programs.len()))?;
+    if entries.is_empty() {
+        return Err(format!("Program {}: nothing to save", slot_letter(program)));
+    }
+    let l = Loadout { name, entries };
+    match slot {
+        None => {
+            if g.career.library.len() >= r.p.programs.library_slots {
+                return Err(format!("The library is full ({} loadouts)", r.p.programs.library_slots));
+            }
+            g.career.library.push(l);
+        }
+        Some(i) => *loadout_mut(g, i)? = l,
+    }
+    Ok(())
+}
+
+/// Replaces a program's lines with a loadout's, as `set_program` would, but
+/// without refusing what this run hasn't unlocked yet: those lines fail, or
+/// read nothing, when run.
+pub fn load_loadout(r: &Rules, g: &mut GameState, loadout: u32, program: u32) -> Result<(), String> {
+    let entries = loadout_mut(g, loadout)?.entries.clone();
+    check_entries(r, g, program, &entries)?;
+    put_entries(g, program, &entries)
+}
+
+pub fn rename_loadout(r: &Rules, g: &mut GameState, loadout: u32, name: &str) -> Result<(), String> {
+    let name = loadout_name(r, name)?;
+    loadout_mut(g, loadout)?.name = name;
+    Ok(())
+}
+
+/// Removes a loadout; later ones move up a slot.
+pub fn delete_loadout(g: &mut GameState, loadout: u32) -> Result<(), String> {
+    loadout_mut(g, loadout)?;
+    g.career.library.remove(loadout as usize);
+    crate::modules::timeline::loadout_deleted(g, loadout);
+    Ok(())
+}

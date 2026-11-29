@@ -249,7 +249,8 @@ pub struct Today {
     /// breakdown). Sources: `building:<id>`, `program:<n>` (0-based), `pads`
     /// (loading and switch returns), `launch`, `buy`, `sell`, `land`,
     /// `research`, `projects`, `growth` (boredom), `command:<id>` (a command's
-    /// boredom, Dream's relief included), `cap` (overflow).
+    /// boredom, Dream's relief included), `cap` (overflow), `event` (quest and
+    /// event grants), `cheat_building` (the debug building).
     /// Player actions after the day's tick count in it too.
     pub flows: BTreeMap<String, BTreeMap<String, Flow>>,
     /// Who ran short, by source (`building:<id>`, `program:<n>:<line>`): the
@@ -634,6 +635,8 @@ impl GameState {
 
     /// Adds production: the resource, today's flow (by source) and the run's total.
     /// Every resource made passes here, so the debug boost applies here alone.
+    /// Call `attention::produce`, not this: credits made here directly skip the
+    /// speculators' pressure (162).
     pub(crate) fn produce(&mut self, source: &str, resource: &str, v: Fx) {
         let v = crate::cheat::boosted(self, resource, v);
         self.produce_unboosted(source, resource, v);

@@ -139,7 +139,7 @@ Research Lab is built) the Recreation Dome, through those buildings' `requires`
 | 1.5 completes | Overclock Protocols; Overclock Boost once it is bought |
 | 1.6 Deep Space Telescope completes | Novelty Simulation (draft, [timeline.md](timeline.md)) |
 
-Propellant Synthesis shows with the propellant discovery event (4 shipments), once its group is. Side quest 1.b
+Propellant Synthesis shows with the propellant discovery event (its shipment count: `content/events.json`), once its group is. Side quest 1.b
 Full Cluster's `research_count` counts the items bought this run (Archive-granted Blueprints
 included); Market Awareness only reveals demand, and Speculator Analysis opens Disrupt
 Speculators ([demand.md](demand.md)). The `research` panel

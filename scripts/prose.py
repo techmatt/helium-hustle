@@ -74,7 +74,7 @@ SCREENS = [
     ('resources', 'Resources'),
     ('rivals', 'Adversaries'),
     ('nav', 'Navigation'),
-    ('messages', 'Messages (the run summary)'),
+    ('messages', 'Messages (lines the view carries: run summary, boredom, Sell)'),
 ]
 # The content files read and written: SCREENS' stems, each once, in its order.
 FILES = list(dict.fromkeys(stem.split(':')[0] for stem, _ in SCREENS))
@@ -377,7 +377,8 @@ def main(argv):
             exported = parse(DEFAULT_OUT.read_text(encoding='utf-8'))
             show('ids new since the export (not in content/prose.md: export again to edit them)',
                  [k for k in absent if k not in exported])
-        show('ids in content but not in this file (left as they are)', absent)
+        if absent:  # a count only: a partial import leaves hundreds
+            print(f'{len(absent)} ids in content but not in this file (left as they are)')
         changed = [s for s in FILES if new[s] != texts[s]]
         for stem in changed:
             json.loads(new[stem])

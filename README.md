@@ -19,7 +19,8 @@ implemented: [docs/rules/](docs/rules/README.md).
 |---|---|
 | `crates/hh-core` | The rules engine (CLAUDE.md, *Engine rules*). |
 | `crates/hh-sim` | Native CLI: runs seeds, replays records, and plays careers with the sim agents ([docs/simulator.md](docs/simulator.md), [docs/agents.md](docs/agents.md)). |
-| `crates/hh-wasm` | wasm-bindgen bindings for `web/`, JSON in and out (with `hh-sim`'s agents, for the debug autopilot). |
+| `crates/hh-wasm` | wasm-bindgen bindings for `web/`, JSON in and out (with `hh-sim`'s agents, for the debug autopilot and the live autoplayer). |
+| `crates/xtask` | The test runner behind `cargo test-all` and `cargo test-slow` (*Build and test*). |
 | `web/` | The browser UI ([web/README.md](web/README.md)). `web/src/engine.ts` mirrors hh-core's `View` by hand, and hh-sim reads view fields the page doesn't: grep both before dropping or renaming one. |
 | `configs/` | Game configs: modules, variants and every tunable number. `configs/sim/`: the simulator's data. |
 | `content/` | Game data, embedded in `hh-core`; `prose.md` is `scripts/prose.py`'s export of every player-facing string. |
@@ -57,6 +58,9 @@ cd web && npm ci && npm run dev              # the browser UI (web/README.md)
 cd web && npm run wasm && npm test           # the web fast lane, ~1.5 s once web/src/wasm exists
 ```
 
+Run `hh-sim` from the repo root: its default files (`configs/`, `experiments/`,
+`reference/scenarios/`) resolve from the working directory (docs/experiments.md, *Paths*).
+
 **Test lanes.** When to run which: CLAUDE.md, *Working rules*. A test over ~3 s is marked
 `#[ignore = "slow lane: ..."]` and only `cargo test-all` (or `cargo test-slow`, those alone)
 runs it. Both aliases (`.cargo/config.toml`) run `crates/xtask`: it builds as `cargo test`
@@ -88,7 +92,8 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   scripts/set_pins.py` copies them in. A red hands-off loadout test needs a new loadout, not a
   patch (a search: `experiments/results/113_handsoff_loadout_research/`): `hh-sim trace --agents handsoff --at T` shows the wall; report it.
 - **The sim plans:** rename `configs/sim/plans/rules<N>.json` to the new revision (and
-  `plan::PLANS_PATH` and its wasm `include_str!`), then `hh-sim search --stale --write`
+  `plan::PLANS_PATH` and `BUILT_IN`'s `include_str!` beside it in `agents/plan.rs`; only a
+  `--write` restamps the file's `rules_revision`), then `hh-sim search --stale --write`
   (release; ~30 minutes if every tier moved) searches again only the tiers whose plan
   plays differently on the new rules, leaving a moved hand-picked tier (`chosen`, `kept`)
   unwritten for a hand decision ([docs/agents.md](docs/agents.md), *Plans*).
@@ -107,7 +112,11 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
 - Windows 10, Git Bash and PowerShell. 6 cores, 12 threads. LF line endings (`.gitattributes`);
   Git Bash `grep` can't detect CRLF: use `git ls-files --eol`.
 - Python writes cp1252 and CRLF by default: scripts open files with `encoding='utf-8',
-  newline='\n'`.
+  newline='\n'`, and one whose stdout is redirected to a file calls
+  `sys.stdout.reconfigure(encoding='utf-8', newline='\n')` first.
+- No sampling profiler without an elevated shell (samply, the Windows Performance Toolkit),
+  which conductor refuses: profile with temporary timers, 137's recipe
+  (`experiments/results/137_profiling_sim_speed/README.md`).
 - Write a multi-line edit script with the Write tool and run the file: a Git Bash heredoc
   loses a level of backslash escaping, and conductor's hooks refuse heredocs and `sed -i` that
   write files.

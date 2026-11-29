@@ -6,9 +6,16 @@
 //!
 //! **The rounding rule** (the only one in `hh-core`): a result that falls
 //! between two representable values is rounded **toward negative infinity**
-//! (floor). It applies to `*`, `/`, [`Fx::mul_ratio`] and [`Fx::from_f64`].
+//! (floor). It applies to every product, quotient and float conversion.
 //! Products and quotients are computed in `i128`, so only the final result is
 //! rounded. Addition and subtraction are exact.
+//!
+//! **The methods, by rounding:** exact: `from_int`, `mul_int`, `plus_steps`,
+//! `steps`, `+`, `-`, `parse`; floored: `*`, `/`, `mul_ratio`, `floor_int`,
+//! `checked_mul`, `pow_int`, `try_from_f64`/`from_f64`; display-grade (halves
+//! away from zero, asked for by a rule): `round_to`, `round_whole`, `round_sig`;
+//! total: `saturating_add`. There is no `checked_div`: `/` panics on zero or
+//! overflow.
 //!
 //! **Overflow panics** (checked arithmetic) in every build: a wrapped number
 //! would be a silent rules bug.
@@ -80,7 +87,12 @@ impl Fx {
 
     /// `self * num / den` with one rounding at the end, for exact ratios.
     pub fn mul_ratio(self, num: i64, den: i64) -> Fx {
-        narrow(div_floor(self.0 as Wide * num as Wide, den as Wide), "mul_ratio")
+        self.ratio(num, den, "mul_ratio")
+    }
+
+    /// `mul_ratio`, its overflow panic naming `what`.
+    fn ratio(self, num: i64, den: i64, what: &str) -> Fx {
+        narrow(div_floor(self.0 as Wide * num as Wide, den as Wide), what)
     }
 
     /// The nearest multiple of `unit` (a positive `Fx`), halves away from zero:
@@ -332,8 +344,9 @@ impl Div for Fx {
     type Output = Fx;
     /// Rounded by the rounding rule (floor). Panics on division by zero.
     fn div(self, o: Fx) -> Fx {
-        // Scale the dividend up first; `mul_ratio` keeps it in i128.
-        Fx(self.0).mul_ratio(SCALE, o.0)
+        // Scale the dividend up first, in i128 (`ratio`: an inline `*` here would trip
+        // clippy's arithmetic-impl lint).
+        self.ratio(SCALE, o.0, "/")
     }
 }
 

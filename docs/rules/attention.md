@@ -64,10 +64,11 @@ sets the career flag `speculators_seen` (side quest 1.a's trigger) and opens the
 arrival and drift odds, presence, `building` (count above 0 or arrival odds above 0) and
 `seen` (present now, or an event waiting on its presence seen in the career). UI only, nothing
 upcoming telegraphed: the Adversaries view has one card per seen adversary (kept at 0); the
-left column's Adversaries block lists a seen adversary while `building` (the speculators'
-count reads "Speculators: N", each market's pool "Speculators: n"); the Speculators
+left column's Adversaries block lists a seen adversary while `building`; the Speculators
 column of Launch Pads' Markets and the card's market table wait until some market has had
-speculators this run.
+speculators this run. Speculators elsewhere: bursts and splash, demand.md; the design,
+../arc.md; Matt's rulings, ../rulings/game.md (adversaries, their labels) and
+../rulings/ui.md (the Adversaries view and tracker).
 
 ## Actions
 

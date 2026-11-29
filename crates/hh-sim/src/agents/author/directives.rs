@@ -86,8 +86,9 @@ pub struct Directives {
 
 /// Quest 1.4 Supply Line, whose completion starts 1.5 Friends in High Places (rank 5 on any
 /// axis this run), content/events.json.
-const TRADE_QUEST: &str = "qtrade";
-const VOICE_QUEST: &str = "qa_voice";
+pub(crate) const TRADE_QUEST: &str = "qtrade";
+/// Quest 1.5 Friends in High Places (rank 5 on any axis): the quests profile's ideology stretch.
+pub(crate) const VOICE_QUEST: &str = "qa_voice";
 /// Quest 1.3 Full Load: its completion starts 1.4 Supply Line.
 const FULL_LOAD_QUEST: &str = "qfull_load";
 /// The projects Friends in High Places' start opens, banked for and funded side by side at
@@ -154,7 +155,7 @@ impl Directives {
         // (Fund's research and their science; a 131 trace had no lab until
         // run-1 day 1,162).
         let lab = "research_lab";
-        let labs = v.buildings.iter().find(|b| b.id == lab && b.unlocked).map(|b| b.owned);
+        let labs = v.building(lab).filter(|b| b.unlocked).map(|b| b.owned);
         if self.commit.is_some() && !self.planned && self.banking(v) && labs.is_some_and(|n| n < BANK_LABS) {
             ranked.retain(|(id, _)| id != lab);
             ranked.insert(0, (lab.to_string(), i64::MAX));

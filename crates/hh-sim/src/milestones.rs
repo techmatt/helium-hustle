@@ -309,7 +309,8 @@ pub fn last_retirement(g: &GameState) -> Option<&hh_core::state::LogEntry> {
 /// When each milestone and long goal was first met, read as a career plays: one home
 /// for the sim's measure ([`crate::career::Meter`]) and the web client's live play
 /// record ([`crate::playrecord`]), so `vs-human --skilled` sets like beside like.
-/// Call [`Marks::step`] after each tick and each round of actions, with
+/// Call [`Marks::check`] (milestones) and [`Marks::landmarks`] (long goals) after each
+/// tick and each round of actions, with
 /// [`Tracker::before_state`] before each tick.
 #[derive(Debug, Clone, serde::Serialize, Deserialize)]
 pub struct Marks {

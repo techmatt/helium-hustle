@@ -181,18 +181,15 @@ impl Content {
                 let slug = !p.is_empty() && p.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_');
                 need(!e.is_one_off() && slug, format!("{w}: picture is a file stem, on quests"));
             }
+            let grants = |us: &[Unlock]| {
+                us.iter().all(|u| matches!(u, Unlock::Grant { resource, amount } if res(resource) && *amount > Fx::ZERO))
+            };
             need(
-                e.on_start
-                    .iter()
-                    .all(|u| matches!(u, Unlock::Grant { resource, amount } if res(resource) && *amount > Fx::ZERO))
-                    && (e.on_start.is_empty() || e.is_chain()),
+                grants(&e.on_start) && (e.on_start.is_empty() || e.is_chain()),
                 format!("{w}: on_start takes grants, on chain quests"),
             );
             need(
-                e.on_complete
-                    .iter()
-                    .all(|u| matches!(u, Unlock::Grant { resource, amount } if res(resource) && *amount > Fx::ZERO))
-                    && (e.on_complete.is_empty() || !e.is_one_off()),
+                grants(&e.on_complete) && (e.on_complete.is_empty() || !e.is_one_off()),
                 format!("{w}: on_complete takes grants, on quests"),
             );
             if let Some(goods) = &e.pad_goods {

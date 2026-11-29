@@ -8,7 +8,7 @@
 
 import { useState } from 'preact/hooks';
 import { engine } from '../engine';
-import { slotLetter } from '../format';
+import { storageGet, storageSet } from '../save';
 import { parseProgramText, type Store } from '../store';
 import { navShown } from './common';
 import { InstructionPanel } from './Instructions';
@@ -16,6 +16,7 @@ import { AddLogic } from './ProgramLogic';
 import { blockEnd, canAddElse, insertLine } from './programEdit';
 import { editProgram } from './programStore';
 import { ProgramLines } from './ProgramLines';
+import { ProgramTabs } from './ProgramTabs';
 import type { Takeover } from './Takeover';
 import { TextEditor } from './TextEditor';
 
@@ -25,11 +26,7 @@ type ProgramsMode = 'text' | 'blocks';
 const MODE_KEY = 'hh-programs-mode';
 
 function savedMode(): ProgramsMode {
-  try {
-    return localStorage.getItem(MODE_KEY) === 'text' ? 'text' : 'blocks';
-  } catch {
-    return 'blocks';
-  }
+  return storageGet(MODE_KEY) === 'text' ? 'text' : 'blocks';
 }
 
 /** The takeover: opened by the Programs nav tile, on the program the right column shows. */
@@ -50,11 +47,8 @@ function ProgramsView({ s, program, setProgram }: { s: Store; program: number; s
   const [mode, setMode] = useState<ProgramsMode>(savedMode);
   const pick = (m: ProgramsMode) => {
     setMode(m);
-    try {
-      localStorage.setItem(MODE_KEY, m);
-    } catch {
-      // A private window may refuse storage: the mode still switches.
-    }
+    // A private window may refuse storage: the mode still switches.
+    storageSet(MODE_KEY, m);
   };
   const toggle = (
     <div class="mode-toggle" role="group" aria-label="Edit as">
@@ -96,21 +90,7 @@ function BlockEditor({ s, program, setProgram, bar }: { s: Store; program: numbe
     <div class="text-editor block-editor" data-testid="block-editor" data-program={at}>
       <div class="te-bar">
         {bar}
-        <div class="te-tabs" role="tablist">
-          {v.programs.map((q, i) => (
-            <button
-              type="button"
-              role="tab"
-              key={i}
-              data-testid={`blocks-tab-${i}`}
-              aria-selected={i === at}
-              class={i === at ? 'active' : ''}
-              onClick={() => i !== at && setProgram(i)}
-            >
-              {q.processors > 0 ? '● ' : ''}Program {slotLetter(i)}
-            </button>
-          ))}
-        </div>
+        <ProgramTabs programs={v.programs} at={at} testid="blocks-tab-" pick={setProgram} />
       </div>
       <div class="te-main">
         <div class="block-main">

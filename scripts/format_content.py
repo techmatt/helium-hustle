@@ -25,6 +25,9 @@ def layout(rows):
 
 
 def main(argv):
+    if any(a != '--check' for a in argv):  # `--help` (or any other argument) rewrites nothing
+        print(__doc__)
+        return 2
     check = '--check' in argv
     off = []
     for p in sorted(CONTENT.glob('*.json')):
