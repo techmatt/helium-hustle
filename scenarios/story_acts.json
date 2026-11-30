@@ -1,6 +1,6 @@
 {
   "name": "story_acts",
-  "description": "Story's later acts (display checks): everything's base with every chain quest before Act 4's first done (Acts 1-3 and the side quests), so Story shows all four act bands and Act 4's first quest is active.",
+  "description": "Story's later acts (display checks): everything's base with every chain quest before Act 5's first done (Acts 1-4 and the side quests), so Story shows all five act bands and Act 5's first quest is active.",
   "start": {
     "tick": 0,
     "resources": {

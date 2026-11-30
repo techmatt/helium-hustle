@@ -175,7 +175,7 @@ Triggers, conditions and unlocks are content (`content/events.json`).
 `content/events.json`, 33 rows; the file holds each row's trigger, condition and unlocks.
 
 - **Eighteen `story`:** Act 1's beats 1.1 First Light to 1.6 Deep Space Telescope (the swarm's
-  reveal; [../arc.md](../arc.md)), then the draft 2.1 to 4.2 and the Epilogue (4.3).
+  reveal; [../arc.md](../arc.md)), then the draft 2.1 to 5.2 and the Epilogue (5.3).
 - **Three `side`**, each with a permanent reward: 1.a Big Launch and 1.d Friends Everywhere a
   `modifier`, 1.b Full Cluster a `grant` (50 Science, so every later run starts with it).
   1.a and 1.b hang beside a chain quest on a flag a one-off sets; 1.d follows 1.5's

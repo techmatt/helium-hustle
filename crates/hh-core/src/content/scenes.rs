@@ -34,8 +34,8 @@ pub struct Slide {
     /// The panel's file stem (`web/src/assets/scenes/<stem>.webp`); a missing file shows a
     /// plain dark slide.
     pub image: String,
-    /// A card's title when it isn't its act's own ("Act 2: The Arrival" while acts.json
-    /// still names Act 2 "The Swarm"); empty, a card shows "Act N: <its act's name>".
+    /// A card's title when it isn't its act's own (none does now); empty, a card shows
+    /// "Act N: <its act's name>" from `content/acts.json`.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub title: String,
     /// The slide's own text; a card has none, a slide has this or `from`.

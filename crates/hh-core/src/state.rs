@@ -71,7 +71,7 @@ pub struct Saga {
     pub repelled: u32,
     /// The swarm learned entanglement (after the first false victory).
     pub entangled: bool,
-    /// The vault's stock (Act 3), by resource.
+    /// The vault's stock (Act 4), by resource.
     pub vault: BTreeMap<String, Fx>,
     /// Resources kept across a retirement inside a super timeline.
     pub carry: BTreeMap<String, Fx>,
@@ -106,7 +106,7 @@ pub struct Timeline {
     pub strength: Fx,
     /// Earth science made this timeline.
     pub science_made: Fx,
-    /// A super timeline (Act 3): vault spent, resources and projects survive retirements.
+    /// A super timeline (Act 4): vault spent, resources and projects survive retirements.
     pub super_timeline: bool,
 }
 

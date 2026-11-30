@@ -124,7 +124,7 @@ debug menu use them. A record carries its scenario in full, so a later edit to t
 can't change an old record. `everything` (first, the menu's default) is Matt's test-all
 start: Act 1's beats 1.1-1.5 and 1.a, 1.b and 1.d done, every Act 1 view open, a rich working base;
 the rest serve tests and e2e (`golden_start` the golden; `story_acts`, every chain quest
-before Act 4's done, shows Story's four act bands). Their contents are asserted on: hh-core's
+before Act 5's done, shows Story's five act bands). Their contents are asserted on: hh-core's
 `tests/economy.rs` reads `late_unlocks`' one-energy shortage and its programs,
 `tests/replay.rs` `everything`'s nav tiles, flags, active quest and processors, and replays
 `rich` (as hh-sim's `tests/cli.rs` does); e2e plays `late_unlocks` (sections 2, 6, 11), `everything` (7-10), `rich` and `at_cap`

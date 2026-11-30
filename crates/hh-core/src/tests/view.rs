@@ -113,11 +113,17 @@ fn story_timeline_view_has_acts_beats_and_started_side_quests() {
     }
     g.career.completed_quests.remove(&chain[chain.len() - 1].id);
     let v = r.view(&g);
-    assert_eq!(v.acts.len(), crate::content::content().acts.len());
+    // The design doc's five acts (placeholder quests past Act 1), each a band in Story.
+    let names: Vec<_> = v.acts.iter().map(|a| (a.act, a.name)).collect();
+    assert_eq!(
+        names,
+        [(1, "First Light"), (2, "The Arrival"), (3, "Convergence"), (4, "The Vault"), (5, "Daybreak")]
+    );
     let q = v.quest.as_ref().unwrap();
-    assert_eq!((q.act, q.more), (Some(4), false));
-    assert_eq!(crate::content::content().act_of("qthe_vault"), Some(3));
-    assert_eq!(crate::content::content().act_of("qfilling_vault"), Some(3));
+    assert_eq!((q.act, q.more), (Some(5), false));
+    assert_eq!(crate::content::content().act_of("qfalse_victory"), Some(3));
+    assert_eq!(crate::content::content().act_of("qthe_vault"), Some(4));
+    assert_eq!(crate::content::content().act_of("qfilling_vault"), Some(4));
 }
 
 #[test]

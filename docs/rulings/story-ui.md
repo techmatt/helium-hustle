@@ -60,8 +60,8 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
   the act's first quest's story as its summary and its goal, replacing that quest's intro
   (Matt, 2026-11-29, 172). Drafted scene text carries `"draft": true` on its slide, never a
   DRAFT in the text. Act 1 is named "First Light" (Matt, 172); a card shows "Act N: <its
-  act's name>" unless its row gives its own title (Act 2's "The Arrival", while acts.json
-  keeps "The Swarm" until Act 2 is aligned). A slide with no painting is a
+  act's name>" from acts.json, which names the design doc's five acts (174); a row's own
+  title only where it differs. A slide with no painting is a
   plain dark slide. The panels shipped are Matt's picks from `scene_panels_r1` (173).
 - **Act 1's void (Matt, 2026-11-29, 172 picks; 173).** In Act 1 the void in the sky is
   subtle, not dramatic: a small, quiet absence most people aren't yet concerned about, and

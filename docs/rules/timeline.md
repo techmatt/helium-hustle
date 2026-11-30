@@ -103,6 +103,6 @@ credits; like an effect command it needs its full cost.
 `content/earth_tech.json` (6 techs); resources `earth_science`, `tachyon`, `neodymium`,
 `dyson_material`; buildings Experiment Lab, Tachyon Condenser, Neodymium Mine, Dyson Foundry;
 the Novelty Simulation research and Distract command; the Dyson Sphere project; quests 2.1 to
-4.2 and the Epilogue; nav tiles `timeline`, `earth_lab`, `meta`, `vault`, `dyson`. Fixed in code
+5.2 and the Epilogue; nav tiles `timeline`, `earth_lab`, `meta`, `vault`, `dyson`. Fixed in code
 (`timeline.rs`): `swarm_revealed`, `earth_science`, `tachyon`, `dyson_sphere` and the feature
 names.

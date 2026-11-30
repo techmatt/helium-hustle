@@ -1,10 +1,23 @@
 """Every player-facing string in `content/`, out to one Markdown file and back.
 
-    python scripts/prose.py export [FILE]   # write the strings (default content/prose.md)
+    python scripts/prose.py export [FILE]   # write the strings (default: content/prose.md,
+                                            # and content/prose_act1.md, Act 1's slice)
+        [--act N]                           # only act N's slice (below) to FILE
     python scripts/prose.py import FILE     # write FILE's edited strings back into content/
         [--unstamped]                       # also apply entries with no fingerprint, by id
     python scripts/prose.py check           # the round trip changes nothing, and
-                                            # content/prose.md matches the content
+                                            # content/prose.md and prose_act1.md are current
+
+An act's slice (`--act N`, 174: Matt's Act 1 prose pass) is the same format cut to one act
+and its way out: every text of act N's chain quests (`acts.json`: the act opening at or
+before each in file order) and of its side quests (`beat` N.x), its one-off events (Act 1
+unless `ONE_OFF_ACT` places one later), the names of acts N and N+1, the scenes opening
+acts N and N+1 (the new game and the end of act N: slides, cards, the objective), and the
+title, story and goal of the quest act N+1's scene takes its objective from (its modal shows
+all three). A scene's slide
+borrowing a story paragraph (`from`) has no text of its own, so that text shows once, under
+its quest. A drafted string (`"draft": true` beside it) carries `draft` after its
+fingerprint, in either file; import reads only the fingerprint.
 
 The file is grouped by screen; each string is a `### \\`<file>:<id>.<field>\\` <fp>` heading
 with its text under it, as many lines as it holds (a quest's `story` and `payoff` are one text
@@ -59,6 +72,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / 'content'
 DEFAULT_OUT = CONTENT / 'prose.md'
+# Act slices `export` (no FILE) and `check` keep current: act -> file.
+SLICES = {1: CONTENT / 'prose_act1.md'}
+# One-off events placed after Act 1 (docs/arc.md); every other one-off is Act 1's.
+ONE_OFF_ACT = {'rivals_arrive': 2}
 
 # File stem -> its screen, in the order the export lists them. Events split three ways.
 SCREENS = [
@@ -157,7 +174,8 @@ class Scanner:
 
 
 def scan(stem, text):
-    """(key, screen, start, end, value) for each player-facing string of one file."""
+    """(key, screen, start, end, value, row, draft) for each player-facing string of one file:
+    `row` the top-level row holding it, `draft` whether the object holding it says so."""
     sc = Scanner(text)
     rows = sc.value([])
     out = []
@@ -173,17 +191,51 @@ def scan(stem, text):
         # A row's id, then each step: an array element with an id is named by it.
         parts = []
         node = row
+        holder = row
         for p in path[1:]:
             if isinstance(p, int) and isinstance(node[p], dict) and 'id' in node[p]:
                 parts.append(str(node[p]['id']))
             else:
                 parts.append(str(p))
+            holder = node
             node = node[p]
         rid = row.get('id', row.get('act'))
         key = f'{stem}:{rid}.' + '.'.join(parts)
         screen = f'events:{row["category"]}' if stem == 'events' else stem
-        out.append((key, screen, start, end, value))
+        out.append((key, screen, start, end, value, row, holder.get('draft') is True))
     return out
+
+
+def in_act(texts, act):
+    """A predicate on scan's (stem, key, row): is the string in act `act`'s slice?"""
+    acts = json.loads(texts['acts'])
+    opens = {a['opens_with']: a['act'] for a in acts}
+    chain_act = {}
+    current = None
+    for e in json.loads(texts['events']):
+        if e.get('category') == 'story':
+            current = opens.get(e['id'], current)
+            chain_act[e['id']] = current
+    scenes = [s for s in json.loads(texts['scenes']) if s['act'] in (act, act + 1)]
+    exit_quest = {s['objective']['quest'] for s in scenes if s['act'] == act + 1}
+
+    def keep(stem, key, row):
+        if stem in ('acts', 'scenes'):
+            return row['act'] in (act, act + 1)
+        if stem != 'events':
+            return False
+        cat = row.get('category')
+        if cat == 'story':
+            if chain_act.get(row['id']) == act:
+                return True
+            field = key.split('.', 1)[1]
+            return row['id'] in exit_quest and field in ('title', 'story', 'goal')
+        if cat == 'side':
+            return str(row.get('beat', '')).split('.')[0] == str(act)
+        if cat == 'ongoing':
+            return ONE_OFF_ACT.get(row['id'], 1) == act
+        return False
+    return keep
 
 
 def read_all():
@@ -195,15 +247,24 @@ def fingerprint(value):
     return hashlib.sha256(value.encode('utf-8')).hexdigest()[:8]
 
 
-def export(texts):
+def export(texts, act=None):
+    """The whole file, or with `act` that act's slice (the module docstring)."""
+    keep = in_act(texts, act) if act is not None else None
     by_screen = {s: [] for s, _ in SCREENS}
     for stem in FILES:
-        for key, screen, _, _, value in scan(stem, texts[stem]):
-            by_screen[screen].append((key, value))
-    lines = [
-        '# Helium Hustle: player-facing text',
-        '',
-        'Generated by `python scripts/prose.py export` from `content/`; edit the text under any',
+        for key, screen, _, _, value, row, draft in scan(stem, texts[stem]):
+            if keep is None or keep(stem, key, row):
+                by_screen[screen].append((key, value, draft))
+    if act is None:
+        lines = ['# Helium Hustle: player-facing text', '',
+                 'Generated by `python scripts/prose.py export` from `content/`; edit the text under any']
+    else:
+        lines = [f'# Helium Hustle: Act {act} and its way into Act {act + 1}', '',
+                 f'Generated by `python scripts/prose.py export --act {act}` from `content/`: Act {act}\'s',
+                 f'quests, one-offs and scenes, the scene into Act {act + 1} and the title, story and goal its',
+                 'objective shows (a slide borrowing a quest\'s paragraph has no text of its own: edit',
+                 'it under the quest). `draft` after a heading marks drafted text. Edit the text under any']
+    lines += [
         'heading and bring it back with `python scripts/prose.py import <this file>`. Never edit a',
         'heading: it is the string\'s id and the fingerprint of the text it was exported with. A',
         'file may carry only the entries being changed; a heading deleted leaves its string as it',
@@ -213,8 +274,8 @@ def export(texts):
         if not by_screen[screen]:
             continue
         lines += ['', f'## {title}']
-        for key, value in by_screen[screen]:
-            lines += ['', f'### `{key}` {fingerprint(value)}', '']
+        for key, value, draft in by_screen[screen]:
+            lines += ['', f'### `{key}` {fingerprint(value)}' + (' draft' if draft else ''), '']
             if value:
                 lines.append(value)
     return '\n'.join(lines) + '\n'
@@ -270,7 +331,8 @@ def parse(md, notes=None):
             close()
             end = head.index('`', 5)
             key = head[5:end]
-            fp = head[end + 1:].strip() or None
+            # The fingerprint, then any marks (`draft`), which import ignores.
+            fp = (head[end + 1:].split() or [None])[0]
             plain = False
             body = []
         elif m:
@@ -310,7 +372,7 @@ def apply(texts, entries, unstamped_ok=False):
         text = texts[stem]
         pieces = []
         pos = 0
-        for key, _, start, end, value in scan(stem, text):
+        for key, _, start, end, value, _, _ in scan(stem, text):
             known.append(key)
             if key not in entries:
                 continue
@@ -349,9 +411,27 @@ def main(argv):
         return 2
     texts = read_all()
     if argv[0] == 'export':
-        path = Path(argv[1]) if len(argv) > 1 else DEFAULT_OUT
-        path.write_text(export(texts), encoding='utf-8', newline='\n')
-        print(f'wrote {path}')
+        args = argv[1:]
+        act = None
+        if '--act' in args:
+            i = args.index('--act')
+            if i + 1 >= len(args) or not args[i + 1].isdigit():
+                print('--act needs an act number')
+                return 2
+            act = int(args[i + 1])
+            del args[i:i + 2]
+        if len(args) > 1:
+            print('export takes one FILE at most')
+            return 2
+        if args:
+            outs = [(Path(args[0]), act)]
+        elif act is not None:
+            outs = [(SLICES.get(act, CONTENT / f'prose_act{act}.md'), act)]
+        else:
+            outs = [(DEFAULT_OUT, None)] + [(p, a) for a, p in SLICES.items()]
+        for path, a in outs:
+            path.write_text(export(texts, a), encoding='utf-8', newline='\n')
+            print(f'wrote {path}')
         return 0
     if argv[0] == 'import':
         unstamped_ok = '--unstamped' in argv[1:]
@@ -395,10 +475,20 @@ def main(argv):
     if bad:
         print(f'round trip changed: {bad}')
         return 1
-    if not DEFAULT_OUT.exists() or DEFAULT_OUT.read_text(encoding='utf-8') != md:
-        print('content/prose.md is stale: run python scripts/prose.py export')
-        return 1
-    print('round trip clean; content/prose.md current')
+    files = [(DEFAULT_OUT, md)]
+    for act, path in SLICES.items():
+        part = export(texts, act)
+        new, gone, unstamped, stale, _ = apply(texts, parse(part))
+        bad = [s for s in FILES if new[s] != texts[s]] + gone + unstamped + stale
+        if bad:
+            print(f'act {act} slice: round trip changed: {bad}')
+            return 1
+        files.append((path, part))
+    for path, want in files:
+        if not path.exists() or path.read_text(encoding='utf-8') != want:
+            print(f'content/{path.name} is stale: run python scripts/prose.py export')
+            return 1
+    print('round trip clean; ' + ', '.join(f'content/{p.name}' for p, _ in files) + ' current')
     return 0
 
 

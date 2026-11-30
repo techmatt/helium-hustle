@@ -576,7 +576,7 @@ mod tests {
         assert!(retire_moves > 0, "retirements moved the countdown");
         println!("clock: {unbuilt_days} later-timeline ticks counted with no Telescope standing");
         assert!(unbuilt_days > 0, "a later timeline counts before its Telescope is rebuilt");
-        // Every milestone and every main-quest step through the ending (4.2)
+        // Every milestone and every main-quest step through the ending (5.2)
         // is met (Matt's ruling on question 042_1).
         assert!(st.reached, "{st:?}");
         assert!(st.left.is_empty(), "steps left: {:?}", st.left);

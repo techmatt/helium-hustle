@@ -300,7 +300,7 @@ fn the_vault_buys_a_super_timeline_and_a_finished_sphere_wins() {
     g.saga.techs.insert("temporal_vault".into(), u32::MAX);
     set(&mut g, "tachyon", "3000");
     r.apply(&mut g, &Action::Deposit { resource: "tachyon".into() }).unwrap();
-    assert!(r.apply(&mut g, &Action::BeginSuperTimeline).is_err(), "3.2 Filling the Vault first");
+    assert!(r.apply(&mut g, &Action::BeginSuperTimeline).is_err(), "4.2 Filling the Vault first");
     g.career.completed_quests.insert("qfilling_vault".into());
     g.career.projects.completions.insert("foundation_grant".into(), 1);
     r.apply(&mut g, &Action::BeginSuperTimeline).unwrap();

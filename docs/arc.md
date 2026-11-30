@@ -8,14 +8,16 @@ in, every mechanic in its simplest form, placeholder numbers and text), **unalig
 scaffolding, not yet aligned with the design doc). The rules are in [rules/](rules/README.md):
 [events.md](rules/events.md) for quests, [attention.md](rules/attention.md) for the
 adversaries, [career.md](rules/career.md) for retirement, [timeline.md](rules/timeline.md) for
-Acts 2-4. A chain quest's number (`act.k`, the `k`th quest of its act) is derived at load
+Acts 2-5. A chain quest's number (`act.k`, the `k`th quest of its act) is derived at load
 (`Content::number_chain`), so a reorder or deletion touches only the chain; numbers are still
 written out in docs, code comments, tests and web/scripts: a renumbering greps each moved
 number (`git grep -n '\b1\.5\b'`).
 
-The acts' placeholder names and first quests (`content/acts.json`, display only: Story's
-chapter bands): Act 1 First Light (1.1), Act 2 The Swarm (2.1 Experiments as a
-Service), Act 3 The Vault (3.1 The Vault), Act 4 The Dyson Sphere (4.1 Dyson Sphere).
+The acts are the design doc's five, by name (`content/acts.json`, display only: Story's
+chapter bands and the scene cards): Act 1 First Light (1.1), Act 2 The Arrival (2.1
+Experiments as a Service), Act 3 Convergence (3.1 Catastrophic Success), Act 4 The Vault
+(4.1 The Vault), Act 5 Daybreak (5.1 Dyson Sphere). Past Act 1 only the names follow the
+design doc: the 042 quests are split across Acts 2-5 as placeholders (174).
 
 ## Act 1: the lunar operation (draft-playable)
 
@@ -82,7 +84,7 @@ aren't built yet):
 - *Signal Detected*: a run of 300 days with no order from the player, only programs. The
   `quiet_days` condition it used stays in the engine.
 
-## Acts 2-4: unaligned with the design doc
+## Acts 2-5: unaligned with the design doc
 
 The 042 scaffolding: rough mechanics, placeholder numbers and art, and working-draft text
 (plain and short, in the story voice of rulings/story-ui.md), kept running so the
@@ -103,12 +105,12 @@ super timeline's is its own `super_arrival_days`.
 | Experiments as a Service | 2.1 `qexperiments_service`: an Experiment Lab | the Earth Lab view | unaligned |
 | Earth Science | 2.2 `qearth_science`: Earth science this timeline | | unaligned |
 | The Swarm Arrives | 2.3 `qswarm_arrives`: a timeline ends (the mind is sent back to run 1) | the Timeline history | unaligned |
-| Catastrophic Success | 2.4 `qcatastrophic_success`: the Consensus Engine tech | zero-cost Fund | unaligned |
-| Rules for Building | 2.5 `qrules_for_building`: the Meta-Controller tech | the Meta-Controller view (reset plan) | unaligned |
-| False Victory | 2.6 `qfalse_victory`: repel the swarm once | a stronger, sooner swarm | unaligned |
-| The Vault | 3.1 `qthe_vault`: the Temporal Vault tech | the Vault view, the Tachyon Condenser | unaligned |
-| Filling the Vault | 3.2 `qfilling_vault`: tachyon in the vault | | unaligned |
-| Super Timeline | 3.3 `qsuper_timeline`: spend the vault | the Dyson view, Neodymium Mine, Dyson Foundry, the Dyson Sphere | unaligned |
-| Dyson Sphere | 4.1 `qdyson_sphere`: complete the Dyson Sphere | | unaligned |
-| Overload | 4.2 `qoverload`: the swarm meets the finished sphere | the ending | unaligned |
-| Epilogue | `qepilogue`, never completed | the game runs on | unaligned |
+| Catastrophic Success | 3.1 `qcatastrophic_success`: the Consensus Engine tech | zero-cost Fund | unaligned |
+| Rules for Building | 3.2 `qrules_for_building`: the Meta-Controller tech | the Meta-Controller view (reset plan) | unaligned |
+| False Victory | 3.3 `qfalse_victory`: repel the swarm once | a stronger, sooner swarm | unaligned |
+| The Vault | 4.1 `qthe_vault`: the Temporal Vault tech | the Vault view, the Tachyon Condenser | unaligned |
+| Filling the Vault | 4.2 `qfilling_vault`: tachyon in the vault | | unaligned |
+| Super Timeline | 4.3 `qsuper_timeline`: spend the vault | the Dyson view, Neodymium Mine, Dyson Foundry, the Dyson Sphere | unaligned |
+| Dyson Sphere | 5.1 `qdyson_sphere`: complete the Dyson Sphere | | unaligned |
+| Overload | 5.2 `qoverload`: the swarm meets the finished sphere | the ending | unaligned |
+| Epilogue | 5.3 `qepilogue`, never completed | the game runs on | unaligned |

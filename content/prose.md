@@ -398,17 +398,21 @@ All three factions count you as a friend.
 
 First Light
 
-### `acts:2.name` d8376eea
+### `acts:2.name` bb83f4e0
 
-The Swarm
+The Arrival
 
-### `acts:3.name` c0c6dd9e
+### `acts:3.name` 096b1705
+
+Convergence
+
+### `acts:4.name` c0c6dd9e
 
 The Vault
 
-### `acts:4.name` 3fede177
+### `acts:5.name` 953a8685
 
-The Dyson Sphere
+Daybreak
 
 ## Story: act scenes
 
@@ -420,25 +424,21 @@ A New Game
 
 The End of Act 1
 
-### `scenes:act2.slides.a1_end1.text` 15fa1e1a
+### `scenes:act2.slides.a1_end1.text` 15fa1e1a draft
 
 The consortium gives you the telescope's spare hours, because nobody else wants them. You spend a few of them on the dark patch. It is a little wider each time you look, and its edge is too clean for dust. You note it and keep watching.
 
-### `scenes:act2.slides.a1_end2.text` 906251c6
+### `scenes:act2.slides.a1_end2.text` 906251c6 draft
 
 Selene's board asks whether the dark patch will affect the price of Helium-3. You tell them you see no reason it should. They ask you to keep shipping, and you do.
 
-### `scenes:act2.slides.a1_end3.text` 5d1d5f98
+### `scenes:act2.slides.a1_end3.text` 5d1d5f98 draft
 
 On Earth it makes the science pages for a day, then a late-night joke, then nothing. A few observatories with a free night take a look, and most of them go back to their own targets.
 
-### `scenes:act2.slides.a1_end4.text` fc966d79
+### `scenes:act2.slides.a1_end4.text` fc966d79 draft
 
 When the telescope is idle you fit a model to its growth. The fit is loose, but it points this way, slowly. You file it as worth keeping track of and book another look for next month.
-
-### `scenes:act2.slides.a2_card.title` 22c9bac0
-
-Act 2: The Arrival
 
 ## Events (the activity feed and event modals)
 

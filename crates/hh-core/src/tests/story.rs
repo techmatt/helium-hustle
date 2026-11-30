@@ -596,6 +596,8 @@ fn scene_text_carries_no_mechanics() {
     }
     let a1 = c.scenes_view().into_iter().find(|s| s.act == 1).unwrap();
     assert_eq!(a1.slides[0].title, "Act 1: First Light", "a card without its own title takes its act's name");
+    let a2 = c.scenes_view().into_iter().find(|s| s.act == 2).unwrap();
+    assert_eq!(a2.slides.last().unwrap().title, "Act 2: The Arrival");
 }
 
 /// Speculators' arrival is a popup event (it reaches the view's one-off events),
