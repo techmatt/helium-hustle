@@ -40,6 +40,7 @@ import { TakeoverView, useTakeoversChanged, type Takeover } from './Takeover';
 import { Scene } from './Scene';
 import { cortexMockTakeover } from './CortexMock';
 import { programsTakeover } from './Programs';
+import { mockViewTakeovers } from './mockViews';
 
 /** The takeover views, in their left-column order. */
 const TAKEOVERS: Takeover[] = [cortexMockTakeover];
@@ -101,8 +102,20 @@ export function App() {
   }, []);
   // The Programs view works on the program tab the right column shows; its nav tile opens it.
   const programs = programsTakeover(program, pickProgram);
+  // The Timeline and Earth Tech mocks (179): nav tiles that open takeovers, cheats only.
+  const mocks = mockViewTakeovers((id) => {
+    noteOpened('panel', id);
+    setPanel(id);
+    setTakeoverId(null);
+  });
+  /** Takeovers a nav tile opens (its tile shows as active while open). */
+  const tileTakeovers = [programs.id, ...mocks.map((t) => t.id)];
   // A takeover whose button hides closes with it.
-  const takeover = [...TAKEOVERS, programs].find((t) => t.id === takeoverId && t.shown(s)) ?? null;
+  const takeover = [...TAKEOVERS, programs, ...mocks].find((t) => t.id === takeoverId && t.shown(s)) ?? null;
+  // ...for good: its button showing again later doesn't reopen it.
+  useEffect(() => {
+    if (takeoverId !== null && takeover === null) setTakeoverId(null);
+  }, [takeoverId, takeover]);
   const closeTakeover = useCallback(() => setTakeoverId(null), []);
   // The notice: over the middle column, or over a takeover while one hides that column
   // (a failed save mustn't wait for it to close).
@@ -122,11 +135,13 @@ export function App() {
     <div class={`app${takeover ? ' taking-over' : ''}`}>
       <Left
         s={s}
-        panel={takeover ? (takeover.id === programs.id ? programs.id : null) : shown}
+        panel={takeover ? (tileTakeovers.includes(takeover.id) ? takeover.id : null) : shown}
         open={(id) => {
-          noteOpened('panel', id);
-          // The Programs tile opens its takeover (again: closes it); the middle panel stays.
-          if (id === programs.id) {
+          // The mock views' tiles aren't the engine's panels: nothing for the play log.
+          if (!mocks.some((t) => t.id === id)) noteOpened('panel', id);
+          // The Programs tile (and a mock view's) opens its takeover (again: closes it); the
+          // middle panel stays.
+          if (tileTakeovers.includes(id)) {
             setTakeoverId((cur) => (cur === id ? null : id));
             return;
           }

@@ -64,9 +64,9 @@ Three columns and a status bar:
 - **Right** (`Right.tsx`): the main quest in its own top slot; program tabs A to E (each
   the engine's status light, and a ⚙ count with processors: "B ⚙1") with processors −/+,
   Reset, Save / Load (`Library.tsx`, the loadout library); a line per
-  instruction (`ProgramLines.tsx`, row editors in `ProgramLogic.tsx`), dragged to reorder, tinted by today's outcome, the next line in an accent
-  frame. Above 10x a redraw covers several days: each
-  line shows its outcome over them (`advance_run`'s `lines`), no frame. Below the program:
+  instruction (`ProgramLines.tsx`, row editors in `ProgramLogic.tsx`), dragged to reorder,
+  tinted by today's outcome, the next line framed. Above 10x a redraw covers several days:
+  each line shows its outcome over them (`advance_run`'s `lines`). Below the program:
   Events (each one-off and project completion this run, `store.ts` `eventLines`, a click
   reopening its popup), Side Quests and Recent Activity, each fold with an unread count or
   progress (docs/rulings/story-ui.md, *Right panel*); at the foot the quest picture (else
@@ -77,7 +77,8 @@ Three columns and a status bar:
 - **Takeover views** (`Takeover.tsx`, listed in `ui/App.tsx`): a large view over the middle
   and right columns, the left staying, under a slim strip with the day, key resources and
   pause; the game runs on behind it. Esc or a nav tile closes one. Users: the Cortex mock
-  (below) and **Programs** (`Programs.tsx`; docs/rulings/programs.md, *Programs view*):
+  (below), the Timeline and Earth Tech mocks (`mockViews.tsx`; nav tiles, cheats only) and
+  **Programs** (`Programs.tsx`):
   Text (`TextEditor.tsx`) and Blocks, the gutter (`Gutter.tsx`) and All instructions
   (`Instructions.tsx`).
 - **Modals**, each holding the clock: the run summary (the ended run's last state behind
@@ -127,8 +128,8 @@ keep its box.
 - **One tab at a time:** a page claims the save when it loads; a tab already playing it
   sees the change (`storage` event), stops and says to reload.
 - **Debug menu** (Options → Debug): the theme, a scenario (`scenarios/`) or a new game from
-  a seed; *Check replay* replays the record in wasm and compares fingerprints; a line with
-  engine, revision, config hash, seed, action count and fingerprint; *Cortex mock in the left
+  a seed; *Check replay* replays the record in wasm and compares fingerprints; the debug info line
+  (`#debug-info`); *Cortex mock in the left
   column* (a UI-only talent-tree mock, `src/ui/CortexMock.tsx`). **Cheats** (off by
   default, remembered in `hh.cheats`): grant a resource, set boredom, complete all
   research, jump ahead N days, the **cheat building** (a hazard-striped *Cheat Fountain*

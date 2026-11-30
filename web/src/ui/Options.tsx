@@ -23,6 +23,7 @@ import {
 } from '../store';
 import { Section } from './common';
 import { CortexMockToggle } from './CortexMock';
+import { MockBar } from './MockBar';
 import { Checkpoints } from './Autoplay';
 
 export function Options({ s }: { s: Store }) {
@@ -198,6 +199,10 @@ function Debug({ s }: { s: Store }) {
           </p>
           <Accelerators s={s} />
           <SetQuest />
+          <div class="mock-views-option">
+            <p class="muted small">The Timeline and Earth Tech views (UI only, placeholder data): their tiles show while Cheats is on, except in Act 1.</p>
+            <MockBar timeline />
+          </div>
           <Checkpoints />
           <p>
             Jump ahead{' '}

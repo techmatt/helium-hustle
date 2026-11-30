@@ -150,16 +150,9 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
 - **Chip colors (028, default).** Chip colors stay TS maps in `icons.tsx` (the chip needs
   the hex for its ink choice; one per both themes); only axis and adversary text colors are
   CSS tokens.
-- **Cortex mock (2026-11-22).** Contrast first: inside the wheel's rim a plain solid ground per
-  theme; decoration (bezel, corona, neurons) only outside the rim. It follows the app's
-  theme. The Grand Theorems sit left of the wheel in a framed brass case, clear of the nav,
-  centered on the core. Pair Theorems join non-adjacent sectors (a pentagram); bridges join
-  neighbors (057). A socket's or fan's part switches with one click, free.
-  One grammar (056): lines are prerequisites, Y and V forks, split sockets, bridges, gates; a
-  sector's personality is only how it arranges them (Vigilance: a ladder). Drawn lines and
-  prerequisites are one set. Hovering a locked node outlines its prerequisites and the lines
-  in, owned and missing apart.
-  Not built: an Act 4 upgrade lets a fan hold several parts at once.
+- **Mock views** (the Cortex mock; the Timeline and Earth Tech views): [ui-views.md](ui-views.md).
+  Candidate view specs from the design doc: [Timeline](../ui/timeline.md),
+  [Earth Tech](../ui/earth-tech.md).
 - **Cheats (2026-11-23).** No CHEATED tag in the bottom bar; a cheated career stays marked
   in its save and files (and the debug info). The Cheat Fountain makes +1000 credits a day;
   its other +10/day incomes and −10/day boredom are unchanged.

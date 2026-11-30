@@ -1,0 +1,36 @@
+# Rulings: mock views (UI built ahead of its system)
+
+Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
+Views built as UI only, on placeholder data behind cheats, before the engine system they show
+exists. Split from [ui.md](ui.md) when that part filled (179).
+
+- **Cortex mock (2026-11-22).** Contrast first: inside the wheel's rim a plain solid ground per
+  theme; decoration (bezel, corona, neurons) only outside the rim. It follows the app's
+  theme. The Grand Theorems sit left of the wheel in a framed brass case, clear of the nav,
+  centered on the core. Pair Theorems join non-adjacent sectors (a pentagram); bridges join
+  neighbors (057). A socket's or fan's part switches with one click, free.
+  One grammar (056): lines are prerequisites, Y and V forks, split sockets, bridges, gates; a
+  sector's personality is only how it arranges them (Vigilance: a ladder). Drawn lines and
+  prerequisites are one set. Hovering a locked node outlines its prerequisites and the lines
+  in, owned and missing apart.
+  Not built: an Act 4 upgrade lets a fan hold several parts at once.
+- **Timeline and Earth Tech views (Matt, 2026-11-30; 179).** Both built to finished quality
+  as UI only, on placeholder data, ahead of the calendar and Earth Tech systems. Their specs
+  are candidates from the design doc: [ui/timeline.md](../ui/timeline.md) and
+  [ui/earth-tech.md](../ui/earth-tech.md).
+  - **One data interface each.** The Timeline reads a `TimelineSource` (`read(): TimelineData
+    | null`, in `web/src/ui/timelineData.ts`) and Earth Tech an `EarthTechSource`
+    (`read(): EarthTechData | null`, `earthTechData.ts`); null means hidden (Act 1). Today
+    each source is a placeholder (`viewsMock.ts`). Wiring in a real system swaps only the
+    source; the real one comes from the engine's view, as every number does (CLAUDE.md:
+    clients hold no rules).
+  - **Placement (default).** Two nav tiles, Timeline and Earth Tech, after the play tiles
+    and before the utility tiles, shown only with cheats on. Each opens a takeover, as
+    Programs does, since the Timeline's lanes and detail pane need the middle and right
+    columns. The tiles are client-side, not `content/nav.json` rows. The engine's own
+    `timeline` and `earth_lab` tiles still open the older draft panels (`Saga.tsx`).
+  - **States (default).** A MOCK strip atop each view, and in Options' cheats, picks the
+    placeholder state: Act 1 (both tiles hidden, an open view closes), first timeline,
+    later timeline, or mid-retirement (the gap grows live). The Timeline also has a
+    three-timelines toggle (Act 4's rows); Earth Tech has a button that fires an unlock.
+    Clicking Retire in the Timeline starts the mock mid-retirement; it retires nothing.

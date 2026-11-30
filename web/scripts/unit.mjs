@@ -5,6 +5,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { boredomText, commandTip, dateText, delta, fillRate, held, num, perDay, signed, slotLetter, small } from '../src/format.ts';
 import { inPanelOrder, panelEntries } from '../src/ui/resourceOrder.ts';
 import { navSlots } from '../src/ui/navSlots.ts';
+import { clusterPins, headerParts, placeholderTimeline, proportional, sampleAt } from '../src/ui/timelineData.ts';
+import { activeShare, categoryRate, etaDays, etaText, nextNode, nodeLabel, nodeToFire, placeholderEarthTech } from '../src/ui/earthTechData.ts';
 import { grownSizes, packSections } from '../src/ui/sectionPack.ts';
 import { padState, padsShortOfFuel, shortOfFuelText } from '../src/ui/padState.ts';
 import { offeredSpeed, speedsOffered } from '../src/speeds.ts';
@@ -435,6 +437,65 @@ edits += 4;
   grownSizes(seen, [{ id: 'battery', category: 'capacity' }, { id: 'storage_depot', category: 'capacity' }]);
   assert.equal(grownSizes(seen, [{ id: 'storage_depot', category: 'capacity' }]).get('capacity'), 2);
   edits += 6;
+}
+
+// The Timeline and Earth Tech views' placeholder data and helpers (179).
+{
+  const first = placeholderTimeline({ hidden: false, later: false, retiringFor: null, threeTimelines: false });
+  assert.equal(placeholderTimeline({ hidden: true, later: false, retiringFor: null, threeTimelines: false }), null);
+  // The spec's header, from the first timeline's placeholder.
+  assert.equal(headerParts(first, false).join(' · '), '2134 · 86 years to arrival (extrapolated) · 3 retirements · retire now: back online 2139');
+  assert.equal(headerParts(first, true).join(' · '), '2134 → 2139 · 81 years to arrival (extrapolated) · 4 retirements · back online 2139');
+  // Act 1 fills 2100-2120 in proportion to its days; later timelines have no band.
+  assert.deepEqual(first.rows[0].act1, { from: 2100, to: 2120 });
+  assert.deepEqual(proportional([1, 3], 2100, 2120), [[2100, 2105], [2105, 2120]]);
+  const later = placeholderTimeline({ hidden: false, later: true, retiringFor: null, threeTimelines: false });
+  assert.equal(later.arrivalBasis, 'observed');
+  assert.equal(later.rows[0].act1, null);
+  assert.equal(later.arrival, first.arrival);
+  // Three timelines: one current, last.
+  const three = placeholderTimeline({ hidden: false, later: false, retiringFor: null, threeTimelines: true });
+  assert.deepEqual(three.rows.map((r) => r.current), [false, false, true]);
+  // Mid-retirement: the live gap grows with the time retired, and stops at the cost.
+  const gapAt = (t) => placeholderTimeline({ hidden: false, later: false, retiringFor: t, threeTimelines: false }).rows[0].segments.find((s) => s.kind === 'gap' && s.live);
+  assert.ok(gapAt(1).end - gapAt(1).start < gapAt(3).end - gapAt(3).start);
+  assert.equal(gapAt(99).end - gapAt(99).start, 5);
+  // Pins: crowded ones merge; a cluster's width merges marks that would still overlap.
+  const pin = (id, year) => ({ id, kind: 'quest', name: id, year, opened: '' });
+  const x = (y) => (y - 2100) * 10;
+  const m = clusterPins([pin('a', 2100), pin('b', 2101), pin('c', 2110), pin('d', 2111.5), pin('e', 2114)], x, 20);
+  assert.deepEqual(m.map((k) => k.pins.length), [2, 2, 1]);
+  assert.deepEqual(clusterPins([pin('a', 2100), pin('b', 2101), pin('c', 2103.2)], x, 20, 40).map((k) => k.pins.length), [3]);
+  assert.deepEqual(sampleAt([{ year: 2120, values: [1] }, { year: 2121, values: [2] }], 2121.5).values, [2]);
+  edits += 14;
+}
+{
+  const d = placeholderEarthTech({ hidden: false, later: false, checked: new Set(['materials']), fired: new Set() });
+  assert.equal(placeholderEarthTech({ hidden: true, later: false, checked: new Set(), fired: new Set() }), null);
+  const [mat, en] = d.categories;
+  // Active output (×1.3 Rationalist) goes to the checked categories only...
+  assert.equal(activeShare(d, mat), 4 * 1.3);
+  assert.equal(activeShare(d, en), 0);
+  assert.equal(categoryRate(d, en), en.passive);
+  // ...or, none checked, evenly to all.
+  const none = placeholderEarthTech({ hidden: false, later: false, checked: new Set(), fired: new Set() });
+  assert.equal(activeShare(none, none.categories[1]), (4 * 1.3) / 4);
+  // The first timeline: every unreached node is ??; a later one names those seen before.
+  assert.ok(d.categories.every((c) => c.nodes.every((n) => n.reached || nodeLabel(n).unknown)));
+  const later = placeholderEarthTech({ hidden: false, later: true, checked: new Set(), fired: new Set() });
+  assert.ok(later.categories.some((c) => c.nodes.some((n) => !n.reached && nodeLabel(n).seen)));
+  // The next node, its ETA, and the debug button's pick (a blueprint or project first).
+  const n = nextNode(mat);
+  assert.equal(n.threshold, 800);
+  assert.equal(etaDays(mat, n, 2), Math.ceil((800 - mat.points) / 2));
+  assert.equal(etaDays(mat, n, 0), null);
+  assert.equal(etaText(100, 365), 'in 100 days');
+  assert.equal(etaText(730, 365), 'in 2.0 years');
+  const f = nodeToFire(d);
+  assert.ok(f.n.kind === 'blueprint' || f.n.kind === 'project');
+  const fired = placeholderEarthTech({ hidden: false, later: false, checked: new Set(), fired: new Set([f.n.id]) });
+  assert.ok(fired.feed.some((l) => l.id === f.n.id));
+  edits += 14;
 }
 
 console.log(`unit ok (${cases.length + 4 + edits + pictures.length + act1.length} checks)`);
