@@ -16,9 +16,9 @@ use super::author::Directives;
 /// The plan file for today's rules revision: each tier's best plan, the search's seeds.
 /// Native builds read it at run time ([`plans_text`]: a written plan plays with no
 /// rebuild); wasm has no files and builds it in.
-pub const PLANS_PATH: &str = "configs/sim/plans/rules58.json";
+pub const PLANS_PATH: &str = "configs/sim/plans/rules59.json";
 #[cfg(target_arch = "wasm32")]
-const BUILT_IN: &str = include_str!("../../../../configs/sim/plans/rules58.json");
+const BUILT_IN: &str = include_str!("../../../../configs/sim/plans/rules59.json");
 
 /// The plan file's text as it is on disk now (native: from the repo root, else from
 /// this crate's checkout, as tests run; wasm: the built-in copy). Uncached: the search
@@ -75,7 +75,7 @@ pub struct Plan {
 pub struct Phase {
     /// The landmark that starts it: `start`, `quest:<id>` (completed, career-wide),
     /// `research:<id>` (bought this run), `project:<id>` (completed, career-wide) or
-    /// `building:<id>:<n>` (n owned this run).
+    /// `building:<id>:<n>` (n owned this run) or `run:<n>` (run n or later, 180).
     pub from: String,
     /// Research Labs owned before anything else is bought (when to start science).
     #[serde(default, skip_serializing_if = "is_zero")]
@@ -125,6 +125,10 @@ pub struct Phase {
     pub hold: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stale_days: Option<u64>,
+    /// Retire as soon as the run can (180: Act 1's three-run arc, run 2 retiring at rank 5,
+    /// its 1.6 phase's).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub retire: bool,
 }
 
 fn is_zero(x: &u32) -> bool {
@@ -142,6 +146,9 @@ pub fn met(v: &View, landmark: &str) -> bool {
         Some(("building", rest)) => rest.rsplit_once(':').is_some_and(|(id, n)| {
             n.parse::<u32>().is_ok_and(|n| v.buildings.iter().any(|b| b.id == id && b.owned >= n))
         }),
+        // `run:<n>`: this is run `n` or a later one (180: run 2's build-up before rank 5 and
+        // run 3's Telescope, the three-run arc, docs/rulings/sim.md).
+        Some(("run", n)) => n.parse::<u32>().is_ok_and(|n| v.run >= n),
         Some(_) => false,
     }
 }
@@ -171,13 +178,14 @@ impl Plan {
         dir.first_research = ph.research.clone();
         dir.bank_for = ph.bank.clone();
         dir.side_by_side = ph.fund.clone();
-        // A searched plan is a run-1 plan (the search scores run 1): its hold keeps run 1
-        // alone, and later runs retire by the author's own rule.
+        // `hold` keeps run 1 alone (most tiers' searches score run 1; 180's arc retires run
+        // 2 by a phase's `retire`); later runs retire by the author's own rule.
         dir.hold = ph.hold && v.run == 1;
         dir.diversify = ph.diversify.unwrap_or(dir.diversify);
         dir.market = ph.market.unwrap_or(dir.market);
         dir.main_last = ph.main_last.unwrap_or(dir.main_last);
         dir.sustain = ph.sustain.unwrap_or(dir.sustain);
+        dir.retire_now = ph.retire;
         dir.pause = ph.pause;
         dir.buy_science = ph.science.unwrap_or(false);
         // Run 1 alone, as `hold` (148): later runs retire by the player's own rule.
@@ -253,7 +261,7 @@ mod tests {
         for p in f.tiers.values().chain(f.seeds.values()) {
             assert_eq!(*p, p.clone().normalized(), "a shadowed phase in {:?}", p.note);
             for ph in &p.phases {
-                let ok = ph.from == "start" || ["quest:", "research:", "project:", "building:"].iter().any(|k| ph.from.starts_with(k));
+                let ok = ph.from == "start" || ["quest:", "research:", "project:", "building:", "run:"].iter().any(|k| ph.from.starts_with(k));
                 assert!(ok, "landmark {:?}", ph.from);
             }
         }

@@ -33,8 +33,10 @@ often, so a rollout of the current goals is what will happen.
   one change each to the current phase (`strategy::plan_options`: a lab more or fewer, each
   visible research first, the side-by-side projects reversed, the bank off, the funding
   reserve) for `long` ticks and keeps the best; a rollout scores as below, plus 1,000,000
-  for each of Blueprint Archive and Lunar Cartography it finishes in run 1. A phase's
-  `hold` also stops the prestige retirement. The same plan without rollouts is the cheaper
+  for each of Blueprint Archive and Lunar Cartography it finishes in run 1. A kept change
+  stays in its plan for the rest of the career, later runs included. While an act capstone
+  is open (180) it makes no more changes: its horizon can't see a run-3 build-out pay. A
+  phase's `hold` also stops the prestige retirement. The same plan without rollouts is the cheaper
   skilled proxy (`author:plan=skilled`, [agents.md](agents.md) *Plans*).
 - **Committed** (`commit=k`, 130; 1 Nationalist, 2 Humanist, 3 Rationalist, the author's
   knob too; `hh-sim axes` plays them on the axis's plan, 148, whose `axis` sets the same

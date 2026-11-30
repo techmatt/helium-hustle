@@ -30,7 +30,8 @@ careers (`vs-human --skilled` sets one beside it).
 
 Matt's ruling (2026-11-28): players run plans; a search finds the plans. A **plan** is data
 (serde JSON): phases in order, each starting at a landmark (`start`, `quest:<id>` done,
-`research:<id>` bought this run, `project:<id>` done, `building:<id>:<n>` owned this run),
+`research:<id>` bought this run, `project:<id>` done, `building:<id>:<n>` owned this run,
+`run:<n>` run n or later),
 never a day; the current phase is the last whose landmark is met, so a phase with a later
 one's landmark never plays (the search drops it: `Plan::normalized`) (quest, research and project
 ids, and what each quest opens: `hh-sim gates`). A plan may name an `axis` (148): the player
@@ -40,7 +41,7 @@ does, and the plan's phases replace 131's hard-wired run-1 rule (two labs, the b
 doc comments say each), all optional (unset: the author's own rule, the builder the
 fallback): `labs`, `build` (the opening build order), `research`, `science`, `bank`, `fund`,
 `reserve`, `diversify`/`market`/`main_last`, `sustain`, `pause`, `hold` and `stale_days`
-(these two keep run 1 only: a searched plan is scored on run 1). The author plays the phase
+(these two run 1 only), `retire` (180). The author plays the phase
 at each look (`Author::follow_plan`); an empty plan plays as the plain author.
 
 Plans live in `configs/sim/plans/rules<N>.json` (`plan::PLANS_PATH`), one file per rules
@@ -53,10 +54,8 @@ whatever the plan. Tiers: `skilled` (the oracle's and the proxy's), `medium` (th
 `casual` (149) and `axis_<axis>_<skilled|medium>` (`hh-sim axes`'s players).
 
 `hh-sim search --tier T` (`search/`): steepest ascent from each start over every one-field
-change to every phase (a lab ±1, a research added, removed or moved, a build entry ±1 or
-moved, a fund order, the bank, a switch, a landmark, a phase added or dropped) plus two-field
-moves (164, `compound`: funding pushed to a later landmark with the projects banked and
-science bought for a research first; `science` with a research first); stuck, a kick plays
+change to every phase plus two-field moves (164, `compound`; both in `search/moves.rs`);
+stuck, a kick plays
 the best `KICKS` non-improving moves' neighborhoods (two steps); after the starts, restarts
 (iterated local search: the best plan perturbed by `RESTART_MOVES` moves from a fixed
 stream, climbed again) spend the rest of the budget. Cached by JSON, results in
@@ -69,10 +68,12 @@ keeps only coarse plans (`coarse`: at most `COARSE_PHASES` phases; labs, at most
 research, bank, fund, hold); its starts cut down (`coarsen`). `casual` is coarse, played at
 `CASUAL_KNOBS`, keeps a research phase after the Blueprints (Matt, 164:
 `has_research_phase`; run 1 past the Blueprints on every seed), then shrinks to the smallest plan scoring as well (`size`). Axis
-tiers play `hh-sim axes`'s case (skilled: two runs; medium: coarse, `--fresh`'s, 170),
-scored by the run-1 projects (skilled), rank 5 reached, then career days to it; skilled
-then (178) what the run made from rank 5 to its retirement (`axes --window`, at most
-`WINDOW_DAYS`), weighted by `search::ECONOMY`. Progress
+tiers play `hh-sim axes`'s case (skilled: Act 1's three-run arc, 180, until run `ARC_RUNS`
+ends, the Telescope done or not; medium: coarse, `--fresh`'s, 170), scored by the run-1
+projects (skilled), rank 5 reached (skilled: in run 2), then (skilled) the Telescope done by
+run 3, then career days to rank 5, skilled adding the Telescope's (a miss: `ARC_MISS` and
+twice its unpaid thousandths), last what run 3 made (`ECONOMY`). Only skilled axis plans use the arc's landmarks (`run:2`,
+`quest:qa_voice`, `run:3`: `ARC_LANDMARKS`). Progress
 goes to stderr. `--write` puts the tier's plan and settings into the file in place, unless
 it falls well short on fresh seeds (`shortfall`; `--force` anyway);
 `--stale [--write]` replays each tier's plan at its recorded settings and searches again

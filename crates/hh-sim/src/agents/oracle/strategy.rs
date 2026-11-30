@@ -156,6 +156,17 @@ impl Oracle {
     /// of the fixed table.
     pub(super) fn choose_plan(&mut self, p: &mut Player) {
         let Some(plan) = self.base.run_plan.clone() else { return };
+        // An act's capstone open (180, any plan): no more rollout changes; the plan as it
+        // stands plays on (earlier picks, made before 1.6, stay in it). The rollouts'
+        // horizon scores a run-3 build-out's cost and not the Telescope it funds a thousand
+        // days on: on a Rationalist dev read (rules 58) they took a lab away, kept one
+        // Fabricator and paid 577 of 2,000 circuits by run 3's end, where the plan-runner
+        // finished it.
+        let v = p.view();
+        if v.projects.iter().any(|x| x.unlocked && !x.completed && crate::agents::author::is_capstone(v, x.id)) {
+            self.note = format!("plan {}: kept (capstone open)", plan.label(v));
+            return;
+        }
         let options = plan_options(&plan, p.view());
         let plans: Vec<Plan> = options.iter().map(|x| x.1.clone()).collect();
         let scores = self.plan_rollouts(p, &plans, self.long);

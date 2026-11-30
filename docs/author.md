@@ -81,5 +81,8 @@ spare science and circuits while a plan phase's labs or build order are short an
 reaching new counts (`BUILD_OUT_TAKES`, `BUILD_STALL_DAYS`; 178: the build-out first); a
 building eating a cost it is taking pauses once the capstone needs none of what it makes
 (labs, once its science is paid, leave it their circuits, research or not); and while
-it is the one funded the run never retires as stale. It retires
+it is the one funded the run never retires as stale. Once a phase's build order is done,
+nothing else is bought while the capstone owes credits (180). A plan phase's `sustain` sets
+Dream as a committed player's tool too, and then it buys a Refinery when nothing makes He-3
+(`DREAM_FUEL`, 180); a phase's `retire` retires the run as soon as it can (180). It retires
 once the run has bought nothing for `stale_days` days.

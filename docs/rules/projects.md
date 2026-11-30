@@ -129,13 +129,14 @@ completion completes 1.6; rebuilt each timeline, at the same cost, for its place
 passive, `science_output_mult` and `nationalist_growth_mult` ×1.1, and only that: the
 swarm's countdown runs without it, and what 1.6 opened stays: [timeline.md](timeline.md)).
 **The Telescope's costs** (Matt, 177; a capstone may take four or five resources, any other
-project at most three): 8,000 credits and 2,000 titanium for its structure, 2,000 circuits
-for its detectors, 3,000 science for observing programs and analysis; no minimum. Each is
-the larger of about 70% of what a strong skilled sim run makes of that resource from 1.6's
-start to the retirement that ends the run, and the sanity floor (Matt, 178: at least twice
-the largest cost of that resource among Act 1's other projects; [rulings/projects.md](../rulings/projects.md)).
-The floor binds on all four, so a skilled player funds it over more than one run: progress
-carries across runs within a timeline. Chemical Energy Initiative (2,000 credits, 2,000 propellant,
+project at most three): 2,900 credits and 570 titanium for its structure, 1,250 circuits
+for its detectors, 800 science for observing programs and analysis; no minimum (Matt, 180:
+Act 1 is a three-run arc, run 2 retiring at rank 5 and run 3 funding the Telescope from its
+economy). Circuits and science were set at 70% of what a skilled sim player's run 3 made on
+rules 58 (the shipped run 3 makes a little less: they are 73% and 85% of it); credits and
+titanium about 90% of what that run 3 pays toward it, since its build-out spends the rest ([rulings/projects.md](../rulings/projects.md)). All four sit under the sanity floor (twice
+the largest cost of that resource among Act 1's other projects), which for the Telescope is
+a reported check, not a bound. Progress carries across runs within a timeline. Chemical Energy Initiative (2,000 credits, 2,000 propellant,
 1,000 ice) is offered once the research Electrochemistry is bought (its career flag
 `electrochemistry`, [research.md](research.md)). Blueprint Archive (draft: 2,000 credits and 300 science):
 its `starting_research`

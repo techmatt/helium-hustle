@@ -7,12 +7,22 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   separate, occasional human model that maps ticks to real minutes ([agents.md](../agents.md)).
 - **Sim players are proxies (Matt, 2026-11-30; 178).** When a sim player under-plays (a weak
   economy, never funding something, stalling), fix the player. Never size content down to fit
-  it. *The skilled players' economy after 1.5 (178):* each `axis_<axis>_skilled` plan has a
-  post-1.5 phase (from `quest:qa_voice`), and its search scores, after rank 5's days, what the
-  run makes from 1.6's start to its retirement, at most `search::WINDOW_DAYS` of it (`search::economy`); while that phase's build
-  order is short and still progressing, an act capstone takes only spare science and circuits,
-  and a building eating a cost it is taking pauses once the capstone needs none of what it
-  makes (*defaults, 178*).
+  it. *The skilled players play Act 1's three-run arc (Matt, 2026-11-30; 180; the arc:
+  [projects.md](projects.md)):* each `axis_<axis>_skilled` search scores, after rank 5 by run
+  2 (within the parity bars, below), the Telescope completed by the end of run 3, then the
+  career days to rank 5 and to the Telescope, summed (*default, 180*). Plans may key phases to
+  `run:2` (run 2 before 1.5: economy where it pays) and `run:3` beside 178's post-1.5 phase
+  (`quest:qa_voice`). *Run 2 retires at rank 5 (Matt, 2026-11-30; 180, replacing his first
+  answer to hold it open with Dream):* run 2 is not held open with Dream or a boredom tool (a
+  little Telescope funding in it is fine, not the plan); run 3 is the payoff, its economy
+  built and the Telescope funded from it, and the search's effort goes into run 3's phase
+  (a phase's `retire`: the run retires as soon as it can). *Defaults (180):* a phase's
+  `sustain` means Dream for a committed player too, who then buys a Refinery when nothing
+  makes He-3; once a phase's build order is done, nothing else is bought while the capstone
+  owes credits; the oracle plays its plan without rollout changes while an act capstone is
+  open. While a phase's build order is short and still progressing, an act
+  capstone takes only spare science and circuits, and a building eating a cost it is taking
+  pauses once the capstone needs none of what it makes (*defaults, 178*).
 - **Agent code is player code (022, default).** Sim agents' numbers (knob defaults, weights,
   caps) are strategy, not rules, so CLAUDE.md's "no defaults in code" does not cover them; a
   number that mirrors a config or content value says so in a comment.

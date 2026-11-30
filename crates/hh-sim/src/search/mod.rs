@@ -14,11 +14,14 @@
 //! skilled one; `casual` (149) keeps coarse plans too, played at casual's knobs
 //! ([`CASUAL_KNOBS`]), then takes the smallest plan scoring as well; `axis_<axis>_<skill>`
 //! plays the plan on that axis (its `axis` set) in
-//! `hh-sim axes`'s case (skilled: a new game, two runs; medium: a new game, up to
+//! `hh-sim axes`'s case (skilled: a new game, Act 1's three-run arc, 180: to the end of
+//! run [`ARC_RUNS`], the Telescope done or not; medium: a new game, up to
 //! [`MEDIUM_RUNS`] runs, 170) and scores, after the run-1 projects (skilled only), rank 5 reached (skilled: in
-//! run 2, with run 1 under 80% of its score, the parity bars), then (medium, 171) rank 5
+//! run 2, with run 1 under 80% of its score, the parity bars), then (skilled, 180) the
+//! Telescope completed by the end of run 3, then (medium, 171) rank 5
 //! within one run from the medium start, the parity bar's case, then the career days to
-//! it, both cases' summed (no credits term). `--agent` reads run 1 whatever the tier.
+//! it, both cases' summed, skilled adding the Telescope's career day (no credits term;
+//! skilled's run-3 economy a tiebreak). `--agent` reads run 1 whatever the tier.
 //!
 //! **Method: steepest-ascent local search from several starting plans.** A plan is
 //! a handful of discrete fields per phase (lab count, a research list, bank and fund
@@ -57,12 +60,10 @@ const MISS: u64 = 500;
 /// at 80% of its score): more than any two runs played (search strategy).
 const EARLY: u64 = 100_000;
 
-/// Days of the post-1.5 window a skilled axis case plays at most (178; search cost).
-pub const WINDOW_DAYS: u64 = 600;
-
-/// The post-1.5 economy's weights (178): each resource's output from 1.6's start to the
-/// run's end, in thousandths of its weight (the Telescope's floor, and He-3), summed.
-/// Search strategy: a weight mirrors content/projects.json's floor where it has one.
+/// The economy's weights (178): each resource's output (180: run 3's, the arc's economy
+/// run) in thousandths of its weight, summed; a tiebreak after the arc's days.
+/// Search strategy: the weights are 178's sanity floor for the Telescope (a fixed scale,
+/// no longer its costs since 180).
 pub const ECONOMY: [(&str, i64); 5] = [("credits", 8000), ("titanium", 2000), ("circuits", 2000), ("science", 3000), ("he3", 2000)];
 
 /// A window's economy score ([`ECONOMY`]).
@@ -92,8 +93,13 @@ pub struct Run1 {
     /// its day (else the run's days plus `MISS`), added to the timing.
     pub start_reached: Option<bool>,
     pub start_days: Option<u64>,
-    /// Skilled axis searches (178): what the run made after rank 5 ([`economy`]).
+    /// Skilled axis searches: what run 3 made ([`economy`]; 178 read run 2 after rank 5).
     pub economy: i64,
+    /// Skilled axis searches (180, the three-run arc): the act's capstone completed by the
+    /// end of run [`ARC_RUNS`], and the career days to it (else [`ARC_MISS`] plus twice
+    /// its unpaid thousandths, summed over its costs), added to the timing.
+    pub capstone: bool,
+    pub capstone_days: Option<u64>,
 }
 
 impl Run1 {
@@ -103,7 +109,7 @@ impl Run1 {
 
     fn timing(&self) -> u64 {
         if let Some(d) = self.axis_days {
-            return d + self.start_days.unwrap_or(0);
+            return d + self.start_days.unwrap_or(0) + self.capstone_days.unwrap_or(0);
         }
         let day = |m: Option<&u64>| m.copied().unwrap_or(self.days + MISS);
         let q: u64 = QUESTS.iter().map(|q| day(self.quests.get(*q))).sum();
@@ -118,13 +124,16 @@ pub struct Score {
     pub ruling: i64,
     /// Axis searches: cases reaching rank 5 (0 for the run-1 tiers).
     pub reached: i64,
+    /// Skilled axis searches (180): cases completing the act's capstone by the end of
+    /// run [`ARC_RUNS`], ranked after rank 5 by run 2 (0 for every other tier).
+    pub capstone: i64,
     /// Medium axis searches (171): medium-start cases reaching rank 5 within one run,
     /// ranked after the new-game cases (None for every other tier).
     pub start_reached: Option<i64>,
     /// Negated summed days (sooner is bigger).
     pub timing: i64,
-    /// Skilled axis searches (178): the post-1.5 economy, summed ([`economy`]); ranked
-    /// after rank 5's days, which a post-1.5 phase leaves as they were.
+    /// Skilled axis searches: what run 3 made, summed ([`economy`]; 180, was 178's run 2
+    /// after rank 5); the last tiebreak before waste and credits.
     pub economy: i64,
     /// Negated credits spent buying goods the player could make ([`Run1::waste`];
     /// Matt, 2026-11-28; 164: below the landmark days, above the credits tiebreak).
@@ -136,7 +145,8 @@ impl std::fmt::Display for Score {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let start = self.start_reached.map_or(String::new(), |n| format!(", start rank5 {n}"));
         let econ = if self.economy != 0 { format!(", economy {}", self.economy) } else { String::new() };
-        write!(f, "ruling {}, rank5 {}{start}, days {}{econ}, bought {}, credits {}", self.ruling, self.reached, -self.timing, -self.waste, self.credits)
+        let cap = if self.capstone != 0 { format!(", telescope {}", self.capstone) } else { String::new() };
+        write!(f, "ruling {}, rank5 {}{cap}{start}, days {}{econ}, bought {}, credits {}", self.ruling, self.reached, -self.timing, -self.waste, self.credits)
     }
 }
 
@@ -145,6 +155,7 @@ pub fn score(runs: &[Run1]) -> Score {
     Score {
         ruling: runs.iter().map(Run1::ruling).sum(),
         reached: runs.iter().map(|r| i64::from(r.reached)).sum(),
+        capstone: runs.iter().map(|r| i64::from(r.capstone)).sum(),
         start_reached: (!starts.is_empty()).then(|| starts.iter().map(|&x| i64::from(x)).sum()),
         timing: -(runs.iter().map(Run1::timing).sum::<u64>() as i64),
         economy: runs.iter().map(|r| r.economy).sum(),
@@ -300,10 +311,23 @@ impl Mode {
         matches!(self, Mode::Coarse | Mode::Casual | Mode::Axis { skill: "medium", .. })
     }
 
-    /// Whether the tier's search may play `p`: coarse where the tier is, and casual's
-    /// plan keeps its research phase after the Blueprints (164).
+    /// Whether the tier's search may play `p`: coarse where the tier is, casual's
+    /// plan keeps its research phase after the Blueprints (164), and only the skilled axis
+    /// searches, which play the three-run arc, use its landmarks (180).
     fn keeps(&self, p: &Plan) -> bool {
-        (!self.coarse() || coarse(p)) && (*self != Mode::Casual || has_research_phase(p))
+        let arc = matches!(self, Mode::Axis { skill: "skilled", .. });
+        (!self.coarse() || coarse(p)) && (*self != Mode::Casual || has_research_phase(p)) && (arc || !uses_arc(p)) && (!arc || retires_at_rank5(p))
+    }
+
+    /// The tier's moves from `p`: its neighbors the tier [`keeps`](Mode::keeps). The skilled
+    /// axis searches (180) change only the arc's phases (from an [`ARC_LANDMARKS`] landmark,
+    /// added, changed or dropped), run 1's phases as searched before: a neighborhood a
+    /// fifth the size, and run 1's rank-5 race and projects left alone.
+    fn moves(&self, p: &Plan) -> Vec<Plan> {
+        let arc = matches!(self, Mode::Axis { skill: "skilled", .. });
+        let run1 = |q: &Plan| -> Vec<Phase> { q.phases.iter().filter(|ph| !ARC_LANDMARKS.contains(&ph.from.as_str())).cloned().collect() };
+        let base = run1(p);
+        neighbors(p).into_iter().filter(|q| self.keeps(q) && (!arc || run1(q) == base)).collect()
     }
 }
 
@@ -333,11 +357,21 @@ fn parse_knobs(s: &str) -> Result<Knobs, String> {
 /// strategy).
 pub const MEDIUM_RUNS: u32 = 3;
 
-/// Runs an axis case plays at `skill`: skilled two (run 1's projects, run 2's rank 5),
-/// medium [`MEDIUM_RUNS`]. The search's `max_ticks` scales with it.
+/// Act 1's three-run arc (Matt, 2026-11-30; 180): run 1 a standard retirement, run 2 rank 5
+/// (1.5) and retiring, run 3 the Deep Space Telescope (1.6). A skilled axis case plays to
+/// this run's end, the Telescope done or not.
+pub const ARC_RUNS: u32 = 3;
+
+/// Days a Telescope missed by run 3's end scores before its unpaid share: past any three
+/// runs played (search strategy, 180).
+const ARC_MISS: u64 = 20_000;
+
+/// Runs an axis case plays at `skill`: skilled the arc's [`ARC_RUNS`] (run 1's projects,
+/// run 2's rank 5, the Telescope by run 3), medium [`MEDIUM_RUNS`]. The search's
+/// `max_ticks` scales with it.
 pub fn axis_runs(skill: &str) -> u32 {
     if skill == "skilled" {
-        2
+        ARC_RUNS
     } else {
         MEDIUM_RUNS
     }
@@ -347,9 +381,11 @@ pub fn axis_runs(skill: &str) -> u32 {
 fn axis_case(config: &Config, seed: u64, knobs: &Knobs, plan: &Plan, axis: &'static str, skill: &'static str, max_ticks: u64) -> Result<Run1, String> {
     let mut agent = Author::new(knobs).with_plan(plan.clone());
     // Medium from a new game (Matt, 2026-11-29; 170: so the live autoplayer plays the plan
-    // from the start), up to `MEDIUM_RUNS` runs; skilled two runs, as before.
-    let runs = axis_runs(skill);
-    let c = crate::axes::play_agent(config, axis, skill, seed, runs, max_ticks, &mut agent, true, (skill == "skilled").then_some((WINDOW_DAYS, false)))?;
+    // from the start), up to `MEDIUM_RUNS` runs. Skilled (180): two runs for rank 5, then on
+    // to the end of run `ARC_RUNS`, the Telescope done or not.
+    let skilled = skill == "skilled";
+    let runs = if skilled { 2 } else { axis_runs(skill) };
+    let c = crate::axes::play_agent(config, axis, skill, seed, runs, max_ticks, &mut agent, true, skilled.then_some((u64::MAX, true)), skilled.then_some(ARC_RUNS))?;
     let mut r = Run1 { seed, ..Run1::default() };
     if let Some(first) = c.runs.first() {
         r.days = first.days;
@@ -359,7 +395,8 @@ fn axis_case(config: &Config, seed: u64, knobs: &Knobs, plan: &Plan, axis: &'sta
             r.projects = first.done.iter().cloned().collect();
         }
     }
-    r.economy = c.window.as_ref().map_or(0, |w| economy(&w.made));
+    // Skilled (180): what run 3 made, the arc's economy run (run 2 retires at rank 5).
+    r.economy = c.last_made.as_ref().map_or(0, |(made, _)| economy(made));
     let before: u64 = c.runs.iter().map(|x| x.days).sum();
     // Skilled, rank 5 in run 1 or a run 1 at 80% of its score breaks a parity bar
     // (rulings/sim.md): scored as not reached, so the search never trades toward it.
@@ -368,18 +405,27 @@ fn axis_case(config: &Config, seed: u64, knobs: &Knobs, plan: &Plan, axis: &'sta
         && (c.reached.as_ref().is_some_and(|x| x.0 == 1) || c.runs.first().is_some_and(|x| x.best.mul_int(100) >= bar.mul_int(80)));
     r.reached = c.reached.is_some() && !early;
     r.axis_days = Some(match c.reached.as_ref().filter(|_| !early) {
-        Some((_, day, _)) => c.runs[..c.runs.len().saturating_sub(1)].iter().map(|x| x.days).sum::<u64>() + day,
+        // The runs before the reaching one (skilled plays runs after it, 180).
+        Some((_, day, _)) => c.runs[..c.reached_run.saturating_sub(1)].iter().map(|x| x.days).sum::<u64>() + day,
         // A broken bar ends the race early (fewer days played): it scores past any
         // honest miss, never under one.
         None if early => EARLY,
         None => before + MISS,
     });
+    // The arc's run 3 (180): the Telescope by its end, at its career day; a miss scores
+    // `ARC_MISS` plus twice its unpaid thousandths, whatever the days played (a shorter run 3
+    // must not score better), so a plan funding more of it ranks higher.
+    if skilled {
+        let hit = c.capstone_at.filter(|x| x.0 <= ARC_RUNS && r.reached).map(|x| x.2);
+        r.capstone = hit.is_some();
+        r.capstone_days = Some(hit.unwrap_or(ARC_MISS + 2 * c.capstone_left.max(0) as u64));
+    }
     // Medium, the parity bar's own case too (171, 170's follow-up): from the medium start,
     // rank 5 within one run, on a new player with the same plan (one run's ticks).
     if skill == "medium" {
         let mut agent = Author::new(knobs).with_plan(plan.clone());
         let one = max_ticks / u64::from(MEDIUM_RUNS);
-        let c = crate::axes::play_agent(config, axis, skill, seed, 1, one, &mut agent, false, None)?;
+        let c = crate::axes::play_agent(config, axis, skill, seed, 1, one, &mut agent, false, None, None)?;
         let hit = c.reached.as_ref().filter(|x| x.0 == 1).map(|x| x.1);
         r.start_reached = Some(hit.is_some());
         r.start_days = Some(hit.unwrap_or_else(|| c.runs.first().map_or(0, |x| x.days) + MISS));
@@ -456,9 +502,10 @@ pub fn shortfall(search: &[Run1], fresh: &[Run1], mode: &Mode, require: Option<&
         i64::from(casual && req)
     };
     type Count<'a> = &'a dyn Fn(&Run1) -> i64;
-    let cases: [(&str, Count); 4] = [
+    let cases: [(&str, Count); 5] = [
         ("run-1 projects", &Run1::ruling),
         ("rank 5 reached", &|x: &Run1| i64::from(x.reached)),
+        ("Telescope by run 3", &|x: &Run1| i64::from(x.capstone)),
         ("medium-start rank 5", &|x: &Run1| i64::from(x.start_reached == Some(true))),
         ("bar met", &bar),
     ];
@@ -499,6 +546,14 @@ pub fn search(config: &Config, o: &Opts, starts: &[(String, Plan)]) -> Result<Fo
     let t0 = std::time::Instant::now();
     let mut ev = Evaluator { config, o, cache: BTreeMap::new(), evals: 0 };
     let mut log = String::new();
+    // The skilled axis searches keep only starts that play the arc as Matt set it (180:
+    // run 2 retiring at rank 5); another can't be climbed into one and must not be written.
+    let arc = matches!(o.mode, Mode::Axis { skill: "skilled", .. });
+    let starts: Vec<(String, Plan)> = starts.iter().filter(|s| !arc || o.mode.keeps(&s.1)).cloned().collect();
+    if starts.is_empty() {
+        return Err("search: no start plays the three-run arc (a `quest:qa_voice` phase that retires, then `run:3`)".into());
+    }
+    let starts = &starts[..];
     let plans: Vec<Plan> = starts.iter().map(|s| s.1.clone()).collect();
     let first = ev.eval(&plans)?;
     let mut best: Option<(Score, Plan, Vec<Run1>)> = None;
@@ -532,7 +587,7 @@ pub fn search(config: &Config, o: &Opts, starts: &[(String, Plan)]) -> Result<Fo
         let before = ev.evals;
         let mut p = best.1.clone();
         for _ in 0..RESTART_MOVES {
-            let ns: Vec<Plan> = neighbors(&p).into_iter().filter(|q| o.mode.keeps(q)).collect();
+            let ns: Vec<Plan> = o.mode.moves(&p);
             if ns.is_empty() {
                 break;
             }
@@ -561,7 +616,7 @@ pub fn search(config: &Config, o: &Opts, starts: &[(String, Plan)]) -> Result<Fo
         // Past the budget too (the restarts spend it all): each step shrinks the plan,
         // so the pass ends.
         loop {
-            let mut ns: Vec<Plan> = neighbors(&plan).into_iter().filter(|q| o.mode.keeps(q) && size(q) < size(&plan)).collect();
+            let mut ns: Vec<Plan> = o.mode.moves(&plan).into_iter().filter(|q| size(q) < size(&plan)).collect();
             ns.sort_by_key(size);
             let scored = ev.eval(&ns)?;
             match ns.into_iter().zip(scored).find(|(_, (s, r))| *s >= score && bought(r) >= bought(&runs)) {
@@ -585,7 +640,7 @@ fn climb(ev: &mut Evaluator<'_>, o: &Opts, name: &str, mut cur: (Score, Plan, Ve
         if ev.evals >= o.budget {
             break;
         }
-        let ns: Vec<Plan> = neighbors(&cur.1).into_iter().filter(|q| o.mode.keeps(q)).collect();
+        let ns: Vec<Plan> = o.mode.moves(&cur.1);
         let room = o.budget.saturating_sub(ev.evals).max(1);
         let ns: Vec<Plan> = ns.into_iter().take(room).collect();
         let scored = ev.eval(&ns)?;
@@ -607,7 +662,7 @@ fn climb(ev: &mut Evaluator<'_>, o: &Opts, name: &str, mut cur: (Score, Plan, Ve
             if room == 0 {
                 break;
             }
-            let ns2: Vec<Plan> = neighbors(p).into_iter().filter(|q| o.mode.keeps(q) && *q != cur.1).take(room).collect();
+            let ns2: Vec<Plan> = o.mode.moves(p).into_iter().filter(|q| *q != cur.1).take(room).collect();
             let sc2 = ev.eval(&ns2)?;
             for t in ns2.into_iter().zip(sc2) {
                 if t.1 .0 > cur.0 && kick.as_ref().is_none_or(|k| t.1 .0 > k.1 .0) {

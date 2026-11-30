@@ -17,8 +17,10 @@
 //! opened (`fund@`) and each project completed that run (`ba@1012`, from the
 //! career log), then the global projects done at its end (`[ba lc]`). Cases run
 //! in parallel (`--threads`). `--window DAYS` (178) plays each case on from rank 5 to the
-//! retirement ending that run (or DAYS) and tables what it made (the skilled search's
-//! post-1.5 economy); `--follow` then plays on until the act's capstone completes.
+//! retirement ending that run (or DAYS) and tables what it made; `--follow` then plays on
+//! until the act's capstone completes; `--last-run N` (180, with both) plays to run N's end,
+//! the capstone done or not, and tables what it was paid and what run N made (the skilled
+//! search's economy, run 3's).
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -78,7 +80,27 @@ pub(crate) struct Case {
     pub(crate) window: Option<Window>,
     /// When the act's capstone completed (`--follow`, 178): run, run day, career tick.
     pub(crate) capstone_at: Option<(u32, u64, u64)>,
+    /// The capstone's unpaid share at the case's end, in thousandths of each cost, summed
+    /// over its costs (180: the search's gradient toward a Telescope not yet finished).
+    pub(crate) capstone_left: i64,
+    /// What the capstone had been paid of each cost at the case's end (its costs once
+    /// completed; 180: the walls a run-3 read reports).
+    pub(crate) capstone_paid: BTreeMap<String, Fx>,
+    /// `--last-run N` (180): what run N produced, by resource, and its days, once it ended.
+    pub(crate) last_made: Option<(BTreeMap<String, Fx>, u64)>,
     wall_s: f64,
+}
+
+/// The capstone's paid amounts now, each at most its cost ([`Case::capstone_paid`]), and
+/// its unpaid share ([`Case::capstone_left`]: 0 once completed).
+fn capstone_paid(g: &hh_core::state::GameState) -> (BTreeMap<String, Fx>, i64) {
+    let Some(p) = hh_core::content::content().project(capstone_id()) else { return (BTreeMap::new(), 0) };
+    let done = hh_core::modules::projects::completed(g, &p.id);
+    let progress = hh_core::modules::projects::progress(g, p);
+    let paid: BTreeMap<String, Fx> =
+        p.costs.iter().map(|(r, c)| (r.clone(), if done { *c } else { progress.and_then(|m| m.get(r)).copied().unwrap_or(Fx::ZERO).min(*c) })).collect();
+    let left = p.costs.iter().filter(|(_, c)| **c > Fx::ZERO).map(|(r, c)| ((*c - paid[r]).mul_int(1000) / *c).floor_int()).sum();
+    (paid, left)
 }
 
 /// What a case's run made from rank 5 (1.5 done, 1.6 open) to the retirement that ends
@@ -150,6 +172,8 @@ struct Race {
     rest_of_reached: bool,
     /// The window under way: the run's `produced` at its start and at the last day.
     win: Option<(Window, Made, Made)>,
+    /// Stop once this run ends (180: the skilled search's three-run arc).
+    last_run: Option<u32>,
 }
 
 /// A run's `produced`, by resource.
@@ -273,7 +297,12 @@ impl career::Watch for Race {
         Ok(())
     }
 
-    fn done(&self, _s: &Session) -> bool {
+    fn done(&self, s: &Session) -> bool {
+        // `--last-run` (180): that run plays to its end, the capstone done or not, so its
+        // whole output is read; a case short of rank 5 by `max_runs` stops there.
+        if let Some(n) = self.last_run {
+            return s.state.career.run_number > n || (self.case.reached.is_none() && self.case.runs.len() as u32 >= self.max_runs);
+        }
         let followed = !self.follow || self.case.capstone_at.is_some();
         let reached = self.case.reached.is_some() && (self.window_cap.is_none() || (self.case.window.is_some() && followed));
         reached || (self.case.reached.is_none() && self.case.runs.len() as u32 >= self.max_runs)
@@ -291,6 +320,8 @@ struct Way {
     window: Option<u64>,
     /// `--follow` (178): with `--window`, play on until the capstone completes.
     follow: bool,
+    /// `--last-run N` (180): stop once run N ends (the three-run arc: run 3).
+    last_run: Option<u32>,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -300,9 +331,9 @@ fn play(config: &Config, axis: &'static str, k: usize, skill: &'static str, seed
     if way.handoff && skill == "medium" {
         let before = agents::build(&format!("author:commit={k},plan=medium"), seed, &ms)?;
         let mut h = Handoff { before: Some(before), after: agent };
-        return play_agent(config, axis, skill, seed, max_runs, max_ticks, &mut h, way.fresh, way.window.map(|w| (w, way.follow)));
+        return play_agent(config, axis, skill, seed, max_runs, max_ticks, &mut h, way.fresh, way.window.map(|w| (w, way.follow)), way.last_run);
     }
-    play_agent(config, axis, skill, seed, max_runs, max_ticks, agent.as_mut(), way.fresh, way.window.map(|w| (w, way.follow)))
+    play_agent(config, axis, skill, seed, max_runs, max_ticks, agent.as_mut(), way.fresh, way.window.map(|w| (w, way.follow)), way.last_run)
 }
 
 /// 165's stopgap, as a read (170): the medium plan committed to the axis until the career
@@ -347,13 +378,13 @@ impl agents::Agent for Handoff {
 /// `fresh`: a medium case from a new game (170: the medium axis plans are searched so),
 /// else from the medium start.
 #[allow(clippy::too_many_arguments)]
-pub(crate) fn play_agent(config: &Config, axis: &'static str, skill: &'static str, seed: u64, max_runs: u32, max_ticks: u64, agent: &mut dyn agents::Agent, fresh: bool, window: Option<(u64, bool)>) -> Result<Case, String> {
+pub(crate) fn play_agent(config: &Config, axis: &'static str, skill: &'static str, seed: u64, max_runs: u32, max_ticks: u64, agent: &mut dyn agents::Agent, fresh: bool, window: Option<(u64, bool)>, last_run: Option<u32>) -> Result<Case, String> {
     let start = std::time::Instant::now();
     let scenario = (skill == "medium" && !fresh).then(medium_start);
     let mut s = Session::new(config, seed, scenario.as_ref())?;
-    let case = Case { axis, skill, seed, runs: Vec::new(), reached: None, reached_run: 0, window: None, capstone_at: None, wall_s: 0.0 };
+    let case = Case { axis, skill, seed, runs: Vec::new(), reached: None, reached_run: 0, window: None, capstone_at: None, capstone_left: 0, capstone_paid: BTreeMap::new(), last_made: None, wall_s: 0.0 };
     let from = s.state.career.log.len();
-    let mut race = Race { axis, fund: format!("fund_{axis}"), max_runs, case, best: Fx::ZERO, last_day: 0, fund_day: None, trade_day: None, trade_seen: false, from, window_cap: window.map(|w| w.0), follow: window.is_some_and(|w| w.1), rest_of_reached: false, win: None };
+    let mut race = Race { axis, fund: format!("fund_{axis}"), max_runs, case, best: Fx::ZERO, last_day: 0, fund_day: None, trade_day: None, trade_seen: false, from, window_cap: window.map(|w| w.0), follow: window.is_some_and(|w| w.1), rest_of_reached: false, win: None, last_run };
     career::drive(&mut s, agent, max_ticks, &mut race)?;
     if race.win.is_some() {
         race.close_window("cut");
@@ -363,13 +394,15 @@ pub(crate) fn play_agent(config: &Config, axis: &'static str, skill: &'static st
             r.cut = true;
         }
     }
+    (race.case.capstone_paid, race.case.capstone_left) = capstone_paid(&s.state);
+    race.case.last_made = s.state.career.last_run.as_ref().filter(|r| Some(r.run) == last_run).map(|r| (r.stats.produced.clone(), r.days));
     race.case.wall_s = start.elapsed().as_secs_f64();
     Ok(race.case)
 }
 
 /// `hh-sim axes [--seeds N] [--first-seed S] [--skills a,b] [--axes a,b]
 /// [--runs N] [--max-ticks N] [--config F] [--set module.key=value]...
-/// [--threads T] [--fixed] [--fresh [--handoff]] [--window DAYS [--follow]]`.
+/// [--threads T] [--fixed] [--fresh [--handoff]] [--window DAYS [--follow]] [--last-run N]`.
 pub fn run(args: &[String]) -> Result<String, Fail> {
     let (mut seeds, mut first, mut runs, mut max_ticks, mut threads) = (1u64, 1u64, 3u32, 40_000u64, THREADS);
     let mut skills: Vec<String> = vec!["skilled".into(), "medium".into()];
@@ -396,8 +429,12 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             "--handoff" => way.handoff = true,
             "--window" => way.window = Some(num(val()?)?),
             "--follow" => way.follow = true,
+            "--last-run" => way.last_run = Some(num(val()?)? as u32),
             other => return usage(format!("axes: unknown option {other:?}")),
         }
+    }
+    if way.last_run.is_some() && !way.follow {
+        return usage("axes: --last-run plays rank 5's run out, then later runs: it needs --window DAYS --follow".to_string());
     }
     if way.follow && way.window.is_none() {
         return usage("axes: --follow plays on after --window's: it needs --window DAYS".to_string());
@@ -459,6 +496,9 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     if way.window.is_some() {
         out.push_str(&windows(&cases));
     }
+    if let Some(n) = way.last_run {
+        out.push_str(&last_run_output(&cases, n));
+    }
     out.push_str(&parity(&cases, bar, way.fresh));
     Ok(out)
 }
@@ -487,6 +527,57 @@ fn windows(cases: &[Case]) -> String {
         };
         let _ = writeln!(out, "| {} | {} | {} | {} | {} | {} | {cap} |{total}{daily}", c.skill, c.axis, c.seed, w.start_day, w.days, w.end);
     }
+    // 180: what the capstone had been paid when the case ended (`--last-run`: the walls at
+    // that run's end).
+    let _ = writeln!(out, "\n## {} paid at the case's end\n\n| Skill | Axis | Seed | Runs played | Completed (run) | Paid |\n|---|---|---|---|---|---|", capstone_id());
+    for c in cases {
+        let paid: Vec<String> = c.capstone_paid.iter().map(|(r, x)| format!("{r} {}", x.floor_int())).collect();
+        let done = c.capstone_at.map_or("no".to_string(), |(run, ..)| format!("run {run}"));
+        let _ = writeln!(out, "| {} | {} | {} | {} | {done} | {} |", c.skill, c.axis, c.seed, c.runs.len(), paid.join(", "));
+    }
+    out
+}
+
+/// `--last-run N`'s output table (180): what run N made, each case, and the median over
+/// the cases that played it with 70% of it (Matt, 2026-11-30: each Telescope cost about
+/// 70% of a skilled run 3's output, the median over fresh seeds).
+fn last_run_output(cases: &[Case], n: u32) -> String {
+    let goods = WINDOW_GOODS.join(" | ");
+    let mut out = format!("\n## Run {n}'s output\n\n| Skill | Axis | Seed | Days | made: {goods} |\n|---|---|---|---|{}\n", "---|".repeat(WINDOW_GOODS.len()));
+    let mut all: BTreeMap<&str, Vec<i64>> = BTreeMap::new();
+    for c in cases {
+        let Some((made, days)) = &c.last_made else {
+            let _ = writeln!(out, "| {} | {} | {} | not played |{}", c.skill, c.axis, c.seed, " - |".repeat(WINDOW_GOODS.len()));
+            continue;
+        };
+        let row: String = WINDOW_GOODS
+            .iter()
+            .map(|g| {
+                let x = made.get(*g).copied().unwrap_or(Fx::ZERO).floor_int();
+                all.entry(g).or_default().push(x);
+                format!(" {x} |")
+            })
+            .collect();
+        let _ = writeln!(out, "| {} | {} | {} | {days} |{row}", c.skill, c.axis, c.seed);
+    }
+    let median = |v: &mut Vec<i64>| {
+        v.sort_unstable();
+        let k = v.len();
+        if k == 0 {
+            0
+        } else if k % 2 == 1 {
+            v[k / 2]
+        } else {
+            (v[k / 2 - 1] + v[k / 2]) / 2
+        }
+    };
+    let (mut med, mut seventy) = (String::new(), String::new());
+    for g in WINDOW_GOODS {
+        let m = all.get_mut(g).map_or(0, median);
+        med.push_str(&format!(" {m} |"));
+        seventy.push_str(&format!(" {} |", m * 7 / 10));
+    }
+    let _ = writeln!(out, "| median | | | |{med}\n| 70% | | | |{seventy}");
     out
 }
 

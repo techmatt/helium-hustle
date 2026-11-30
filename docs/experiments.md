@@ -111,8 +111,13 @@ the built-in `configs/sim/handsoff_loadout.txt` (a path without commas).
 Nationalist, 2 Humanist, 3 Rationalist): the `skilled` plan plays run 1 only well. What a
 run makes after 1.5: `axes --skills skilled --window DAYS` plays each case on from rank 5
 to its retirement (or DAYS) and tables what it made, a day and in all, and when the
-Telescope finished (178; 12 oracle careers about 1 minute on 6 threads). What a run made
-between two ticks: `trace --at T` twice, its `run produced:` line.
+Telescope finished (178; 12 oracle careers about 1 minute on 6 threads). The three-run arc
+(180): `axes --skills skilled --window 100000 --follow --last-run 3` stops at run 3's end and
+tables what the Telescope was paid by then (12 oracle careers about 50 s on 6 threads). The
+plan-runner's arc on any seeds, a few seconds: `search --tier axis_<axis>_skilled --eval
+axis_<axis>_skilled --first-seed S --seeds N`. Find a funding wall with `trace --agents
+author:commit=k,plan=... --at T` at run 3's last tick (its `progress:` line) before an
+oracle read. What a run made between two ticks: `trace --at T` twice, its `run produced:` line.
 
 **Tuning a committed player (`hh-sim axes`):** a skilled read (`--skills skilled --seeds 3`,
 9 oracle careers) is about 75 s on 6 threads, one seed (3 careers, the default) about 35 s

@@ -136,6 +136,11 @@ const CAPSTONE_DAYS: i64 = 10;
 /// eat (strategy).
 const BUILD_OUT_TAKES: &[&str] = &["science", "circuits"];
 
+/// Dream's fuel maker (mirrors content: Dream costs He-3, a Refinery makes it), bought
+/// first while He-3 on hand is under `DREAM_FUEL_LOW` and nothing makes it (strategy, 180).
+const DREAM_FUEL: &str = "refinery";
+const DREAM_FUEL_LOW: i64 = 5;
+
 /// Days without build-out progress after which a plan's build-out stops holding a
 /// capstone back (strategy, 178; the author's own stale-run days).
 const BUILD_STALL_DAYS: u64 = 300;
@@ -381,6 +386,14 @@ impl Author {
         self.dir.building_out(v) && v.day.saturating_sub(self.out_day) < BUILD_STALL_DAYS
     }
 
+    /// Whether an open capstone this player funds still owes credits (180).
+    fn capstone_owes_credits(&self, v: &View) -> bool {
+        self.dir.capstone_funded(v)
+            && v.projects.iter().any(|x| {
+                x.unlocked && !x.completed && is_capstone(v, x.id) && x.costs.get("credits").is_some_and(|c| x.progress.get("credits").copied().unwrap_or(Fx::ZERO) < *c)
+            })
+    }
+
     /// Pauses buildings that eat a material the target is short of (regolith,
     /// ice, titanium, circuits), so the stock can build up; runs everything
     /// else at full. At sparse looks (`sparse`) it also pauses a building whose
@@ -448,6 +461,22 @@ impl Author {
     fn build(&mut self, p: &mut Player) -> Option<String> {
         let mut target = None;
         if self.dir.hoard {
+            return None;
+        }
+        // Dream's fuel (180): a committed plan-runner holding boredom with Dream buys a
+        // Refinery first when nothing makes He-3 (a Nationalist at rank 5 had Dream and no
+        // He-3, the builder's target a panel, then depots, until boredom ended the run).
+        if self.dir.commit.is_some() && self.dir.sustain && self.dir.planned && command_unlocked(p.view(), "dream") {
+            let v = p.view();
+            if !v.buildings.iter().any(|b| b.owned > 0 && b.produces.contains_key("he3")) && amount(v, "he3") < Fx::from_int(DREAM_FUEL_LOW) {
+                Builder::try_buy(p, DREAM_FUEL);
+            }
+        }
+        // An open capstone's credits come before the builder's own picks (180): once the
+        // phase's build order is done (or stalled), nothing more is bought while the capstone
+        // it funds still owes credits. The fallback builder spent run 3's credits on
+        // ever-dearer depots and panels: a Rationalist run 3 earned 8,846 and paid 552.
+        if !self.dir.build.is_empty() && !self.building_out(p.view()) && self.capstone_owes_credits(p.view()) {
             return None;
         }
         let sparse = self.b.sparse();
@@ -1149,7 +1178,8 @@ impl Agent for Author {
             self.built_day = day;
         }
         let v = p.view();
-        if v.can_retire && self.dir.retires_stale(v) && day.saturating_sub(self.built_day) >= self.stale_days {
+        // A plan phase's `retire` (180: run 2 retires at rank 5, Act 1's three-run arc).
+        if v.can_retire && (self.dir.retire_now || (self.dir.retires_stale(v) && day.saturating_sub(self.built_day) >= self.stale_days)) {
             let _ = p.apply(&Action::Retire);
             let v = p.view();
             self.run = v.run;

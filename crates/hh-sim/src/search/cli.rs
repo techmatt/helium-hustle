@@ -28,7 +28,7 @@ fn runs_table(runs: &[Run1]) -> String {
     }
     // Axis cases (171): each seed's rank 5 from a new game and, medium, from the medium start.
     if runs.iter().any(|r| r.axis_days.is_some()) {
-        t += "\n| Seed | Rank 5 from a new game (career day) | Medium start: rank 5 in run 1 (day) |\n|---|---|---|\n";
+        t += "\n| Seed | Rank 5 from a new game (career day) | Medium start: rank 5 in run 1 (day) | Telescope by run 3 (career day; else scored days) |\n|---|---|---|---|\n";
         for r in runs {
             let fresh = if r.reached { r.axis_days.map_or("-".into(), |d| d.to_string()) } else { "no".into() };
             let start = match (r.start_reached, r.start_days) {
@@ -36,7 +36,12 @@ fn runs_table(runs: &[Run1]) -> String {
                 (Some(false), _) => "no".into(),
                 _ => "-".into(),
             };
-            let _ = writeln!(t, "| {} | {fresh} | {start} |", r.seed);
+            let cap = match r.capstone_days {
+                Some(d) if r.capstone => d.to_string(),
+                Some(d) => format!("no ({d})"),
+                None => "-".into(),
+            };
+            let _ = writeln!(t, "| {} | {fresh} | {start} | {cap} |", r.seed);
         }
     }
     t
@@ -113,8 +118,6 @@ fn search_tier(config: &Config, r: &TierRun, threads: usize, write: bool) -> Res
     // A start missing from the file (a first search for its tier, a seed not there) is skipped.
     let mut starts: Vec<(String, Plan)> =
         names.iter().filter_map(|n| file.get(n).map(|p| (n.clone(), p.clone()))).collect();
-    // The starts played, as `--write` records them.
-    let names: Vec<String> = starts.iter().map(|s| s.0.clone()).collect();
     for (_, p) in &mut starts {
         if o.mode.coarse() {
             *p = coarsen(p);
@@ -126,6 +129,17 @@ fn search_tier(config: &Config, r: &TierRun, threads: usize, write: bool) -> Res
             *p = with_research_phase(p);
         }
     }
+    // A skilled axis tier keeps only starts playing the arc (180, `search` drops the rest).
+    if matches!(o.mode, Mode::Axis { skill: "skilled", .. }) {
+        for (n, p) in &starts {
+            if !o.mode.keeps(p) {
+                eprintln!("{tier}: start {n} dropped: not a three-run arc plan");
+            }
+        }
+        starts.retain(|(_, p)| o.mode.keeps(p));
+    }
+    // The starts played, as `--write` records them.
+    let names: Vec<String> = starts.iter().map(|s| s.0.clone()).collect();
     let t0 = std::time::Instant::now();
     let found = search(config, &o, &starts).map_err(Fail::Usage)?;
     let (first, last) = (r.seeds.first().copied().unwrap_or(0), r.seeds.last().copied().unwrap_or(0));

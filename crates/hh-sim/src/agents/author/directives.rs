@@ -30,6 +30,8 @@ pub struct Directives {
     /// Hold boredom down with Dream (enough processors to outpace growth,
     /// from a third of the cap), and never retire for a stale run.
     pub sustain: bool,
+    /// A plan phase's `retire` (180): retire as soon as the run can.
+    pub retire_now: bool,
     /// Meant to buy all visible research, not only [`RESEARCH`], but a no-op
     /// today: `next_research` and `science_wanted` look only at the directed
     /// id and [`RESEARCH`], so it plays as the plain author (kept for the
@@ -50,7 +52,7 @@ pub struct Directives {
     /// Committed to one ideology axis (130): its boredom tool is the only
     /// one used (Dream for Humanist, Theorize for Rationalist, held as
     /// `sustain` holds Dream; Recreation Domes for Nationalist, bought from
-    /// half the boredom cap), its tool's research comes first, its tagged
+    /// half the boredom cap; a plan's `sustain` makes it Dream on any axis, 180), its tool's research comes first, its tagged
     /// buildings score ×3/2, and while 1.5 Friends in High Places is under way no run
     /// retires for being stale (boredom ends it: `retires_stale`).
     /// Funding itself is `axis` (the committed players set both).
@@ -100,9 +102,13 @@ pub(super) const BANK_LABS: u32 = 2;
 /// Each decision the directives change, one method each: the author asks
 /// these, and with none set each answers as the plain author plays.
 impl Directives {
-    /// The command holding boredom down: the committed axis's tool (none
-    /// for Nationalist, whose tool is a building), else Dream with `sustain`.
+    /// The command holding boredom down: Dream with a plan's `sustain`, committed or not
+    /// (180; the oracle's fixed table keeps its committed tool), else the committed axis's
+    /// tool (none for Nationalist, whose tool is a building).
     pub fn tool_command(&self) -> Option<&'static str> {
+        if self.sustain && self.planned {
+            return Some("dream");
+        }
         match self.commit.as_deref() {
             Some("humanist") => Some("dream"),
             Some("rationalist") => Some("theorize"),
@@ -111,8 +117,12 @@ impl Directives {
         }
     }
 
-    /// The research that opens the committed axis's tool.
+    /// The research that opens the boredom tool ([`Directives::tool_command`]'s, or the
+    /// committed Nationalist's Recreation Dome).
     pub(super) fn tool_research(&self) -> Option<&'static str> {
+        if self.sustain && self.planned && self.commit.is_some() {
+            return Some("dream_protocols");
+        }
         match self.commit.as_deref() {
             Some("humanist") => Some("dream_protocols"),
             Some("rationalist") => Some("thought_experiments"),

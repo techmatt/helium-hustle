@@ -1,5 +1,5 @@
 {
-  "rules_revision": 58,
+  "rules_revision": 59,
   "note": "Each tier's plan (crates/hh-sim/src/agents/plan.rs), written by hh-sim search; seeds are its starting points.",
   "search": {
     "axis_humanist_medium": {
@@ -38,10 +38,20 @@
       ]
     },
     "axis_humanist_skilled": {
-      "budget": 2500,
-      "evals": 2500,
-      "max_ticks": 8000,
-      "score": "ruling 8, rank5 4, days 9624, economy 7824, bought 0, credits 0",
+      "budget": 350,
+      "evals": 350,
+      "fresh": {
+        "forced": "run-1 projects 1.25 a seed against 2.00",
+        "score": "ruling 5, rank5 4, telescope 4, days 25898, economy 9823, bought 0, credits 0",
+        "seeds": [
+          1100,
+          1101,
+          1102,
+          1103
+        ]
+      },
+      "max_ticks": 12000,
+      "score": "ruling 8, rank5 4, telescope 4, days 24295, economy 9814, bought 0, credits 0",
       "seeds": [
         100,
         101,
@@ -50,8 +60,7 @@
       ],
       "starts": [
         "axis_humanist_skilled",
-        "axis_humanist_skilled_econ_c",
-        "axis_humanist_skilled_rules57"
+        "axis_humanist_skilled_arc_t"
       ]
     },
     "axis_nationalist_medium": {
@@ -90,10 +99,10 @@
       ]
     },
     "axis_nationalist_skilled": {
-      "budget": 2500,
-      "evals": 2500,
-      "max_ticks": 8000,
-      "score": "ruling 8, rank5 4, days 9462, economy 964, bought 0, credits 0",
+      "budget": 350,
+      "evals": 350,
+      "max_ticks": 12000,
+      "score": "ruling 6, rank5 4, telescope 3, days 40977, economy 9701, bought 0, credits 0",
       "seeds": [
         100,
         101,
@@ -102,9 +111,9 @@
       ],
       "starts": [
         "axis_nationalist_skilled",
-        "axis_nationalist_skilled_econ_c",
-        "axis_nationalist_skilled_rules57"
-      ]
+        "axis_nationalist_skilled_arc_t"
+      ],
+      "chosen": "180: the all-phase Nationalist search's move (start phase `pause` unset), over 16 plan-runner seeds; see the tier's note"
     },
     "axis_rationalist_medium": {
       "budget": 800,
@@ -142,10 +151,10 @@
       ]
     },
     "axis_rationalist_skilled": {
-      "budget": 2500,
-      "evals": 2500,
-      "max_ticks": 8000,
-      "score": "ruling 8, rank5 4, days 9249, economy 2865, bought 0, credits 0",
+      "budget": 350,
+      "evals": 350,
+      "max_ticks": 12000,
+      "score": "ruling 5, rank5 4, telescope 4, days 25030, economy 9915, bought 0, credits 0",
       "seeds": [
         100,
         101,
@@ -154,9 +163,9 @@
       ],
       "starts": [
         "axis_rationalist_skilled",
-        "axis_rationalist_skilled_econ_c",
-        "axis_rationalist_skilled_rules57"
-      ]
+        "axis_rationalist_skilled_arc_t"
+      ],
+      "chosen": "180: the all-phase Nationalist search's move (start phase `pause` unset), over 16 plan-runner seeds; see the tier's note"
     },
     "casual": {
       "budget": 800,
@@ -275,7 +284,7 @@
       ]
     },
     "axis_humanist_skilled": {
-      "note": "hh-sim search --tier axis_humanist_skilled (178, the post-1.5 economy scored): ruling 8, rank5 4, days 9624, economy 7824, bought 0, credits 0; searched at economy 7972 (4303/8670/1111 for rationalist/humanist/nationalist), replayed with 178's final capstone rules (a stalled build-out stops holding the Telescope back; during a build-out it takes spare circuits too)",
+      "note": "hh-sim search --tier axis_humanist_skilled: ruling 8, rank5 4, telescope 4, days 24295, economy 9814, bought 0, credits 0",
       "axis": "humanist",
       "phases": [
         {
@@ -421,31 +430,16 @@
         },
         {
           "from": "quest:qa_voice",
-          "labs": 3,
+          "labs": 1,
+          "retire": true
+        },
+        {
+          "from": "run:3",
+          "labs": 1,
           "build": [
             [
               "excavator",
-              5
-            ],
-            [
-              "launch_pad",
-              1
-            ],
-            [
-              "refinery",
-              2
-            ],
-            [
-              "smelter",
-              3
-            ],
-            [
-              "excavator",
-              7
-            ],
-            [
-              "fabricator",
-              2
+              4
             ],
             [
               "ice_extractor",
@@ -453,11 +447,24 @@
             ],
             [
               "smelter",
+              2
+            ],
+            [
+              "fabricator",
+              3
+            ],
+            [
+              "solar_panel",
+              3
+            ],
+            [
+              "fabricator",
               4
             ]
           ],
           "research": [
             "regolith_processing",
+            "propellant_synthesis",
             "shipping_efficiency"
           ]
         }
@@ -505,7 +512,7 @@
       ]
     },
     "axis_nationalist_skilled": {
-      "note": "hh-sim search --tier axis_nationalist_skilled (178, the post-1.5 economy scored): ruling 8, rank5 4, days 9462, economy 964, bought 0, credits 0; searched at economy 1111 (4303/8670/1111 for rationalist/humanist/nationalist), replayed with 178's final capstone rules (a stalled build-out stops holding the Telescope back; during a build-out it takes spare circuits too)",
+      "note": "180: hand-picked (`chosen`): the searched plan with the start phase's `pause: false` dropped; the plan-runner's Telescope by run 3 over seeds 100-107 and 3226-3233 rises (Nationalist 11 to 14 of 16, Rationalist 13 to 14), where the search seeds alone score it lower (ruling 6, rank5 4, telescope 3, days 40977, economy 9701, bought 0, credits 0)",
       "axis": "nationalist",
       "phases": [
         {
@@ -528,8 +535,7 @@
             "basic_blueprints",
             "advanced_blueprints"
           ],
-          "science": true,
-          "pause": false
+          "science": true
         },
         {
           "from": "research:advanced_blueprints",
@@ -568,31 +574,41 @@
         },
         {
           "from": "quest:qa_voice",
-          "labs": 3,
+          "labs": 1,
+          "retire": true
+        },
+        {
+          "from": "run:3",
+          "labs": 1,
           "build": [
             [
-              "launch_pad",
-              1
+              "excavator",
+              4
             ],
             [
-              "refinery",
-              3
+              "ice_extractor",
+              2
             ],
             [
               "smelter",
-              4
+              2
             ],
             [
               "fabricator",
               3
             ],
             [
-              "excavator",
-              5
+              "solar_panel",
+              3
+            ],
+            [
+              "fabricator",
+              4
             ]
           ],
           "research": [
             "regolith_processing",
+            "propellant_synthesis",
             "shipping_efficiency"
           ]
         }
@@ -625,7 +641,7 @@
       ]
     },
     "axis_rationalist_skilled": {
-      "note": "hh-sim search --tier axis_rationalist_skilled (178, the post-1.5 economy scored): ruling 8, rank5 4, days 9249, economy 2865, bought 0, credits 0; searched at economy 4303 (4303/8670/1111 for rationalist/humanist/nationalist), replayed with 178's final capstone rules (a stalled build-out stops holding the Telescope back; during a build-out it takes spare circuits too)",
+      "note": "180: hand-picked (`chosen`): the searched plan with the start phase's `pause: false` dropped; the plan-runner's Telescope by run 3 over seeds 100-107 and 3226-3233 rises (Nationalist 11 to 14 of 16, Rationalist 13 to 14), where the search seeds alone score it lower (ruling 5, rank5 4, telescope 4, days 25030, economy 9915, bought 0, credits 0)",
       "axis": "rationalist",
       "phases": [
         {
@@ -648,8 +664,7 @@
             "basic_blueprints",
             "advanced_blueprints"
           ],
-          "science": true,
-          "pause": false
+          "science": true
         },
         {
           "from": "research:advanced_blueprints",
@@ -690,31 +705,16 @@
         },
         {
           "from": "quest:qa_voice",
-          "labs": 3,
+          "labs": 1,
+          "retire": true
+        },
+        {
+          "from": "run:3",
+          "labs": 1,
           "build": [
             [
-              "launch_pad",
-              1
-            ],
-            [
               "excavator",
-              7
-            ],
-            [
-              "refinery",
-              2
-            ],
-            [
-              "smelter",
-              3
-            ],
-            [
-              "excavator",
-              7
-            ],
-            [
-              "fabricator",
-              2
+              4
             ],
             [
               "ice_extractor",
@@ -722,11 +722,24 @@
             ],
             [
               "smelter",
+              2
+            ],
+            [
+              "fabricator",
+              3
+            ],
+            [
+              "solar_panel",
+              3
+            ],
+            [
+              "fabricator",
               4
             ]
           ],
           "research": [
             "regolith_processing",
+            "propellant_synthesis",
             "shipping_efficiency"
           ]
         }
@@ -959,6 +972,527 @@
         }
       ]
     },
+    "axis_humanist_skilled_arc_t": {
+      "note": "180: axis_humanist_skilled, three-run arc start t: r with the Rationalist's run:3 economy phase (rules 58's search)",
+      "axis": "humanist",
+      "phases": [
+        {
+          "from": "start",
+          "build": [
+            [
+              "smelter",
+              1
+            ],
+            [
+              "launch_pad",
+              1
+            ],
+            [
+              "storage_depot",
+              2
+            ]
+          ],
+          "research": [
+            "basic_blueprints",
+            "advanced_blueprints"
+          ],
+          "science": true,
+          "pause": false
+        },
+        {
+          "from": "research:advanced_blueprints",
+          "build": [
+            [
+              "refinery",
+              2
+            ],
+            [
+              "smelter",
+              2
+            ]
+          ],
+          "research": [
+            "regolith_processing",
+            "propellant_synthesis",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "pause": false
+        },
+        {
+          "from": "research:propellant_synthesis",
+          "labs": 2,
+          "build": [
+            [
+              "fabricator",
+              1
+            ],
+            [
+              "ice_extractor",
+              3
+            ],
+            [
+              "electrolysis",
+              1
+            ]
+          ],
+          "research": [
+            "regolith_processing",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "pause": false
+        },
+        {
+          "from": "quest:qfull_load",
+          "labs": 2,
+          "build": [
+            [
+              "fabricator",
+              1
+            ],
+            [
+              "ice_extractor",
+              3
+            ],
+            [
+              "electrolysis",
+              1
+            ]
+          ],
+          "research": [
+            "propellant_synthesis",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "pause": false,
+          "hold": true
+        },
+        {
+          "from": "quest:qtrade",
+          "build": [
+            [
+              "ice_extractor",
+              1
+            ],
+            [
+              "electrolysis",
+              1
+            ]
+          ],
+          "research": [
+            "liquid_cooling",
+            "propellant_synthesis",
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "reserve": 300,
+          "hold": true
+        },
+        {
+          "from": "project:lunar_cartography",
+          "research": [
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "reserve": 100,
+          "hold": true
+        },
+        {
+          "from": "project:blueprint_archive",
+          "labs": 1,
+          "research": [
+            "propellant_synthesis",
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "hold": true
+        },
+        {
+          "from": "quest:qa_voice",
+          "labs": 1,
+          "retire": true
+        },
+        {
+          "from": "run:3",
+          "labs": 1,
+          "build": [
+            [
+              "excavator",
+              4
+            ],
+            [
+              "ice_extractor",
+              2
+            ],
+            [
+              "smelter",
+              2
+            ],
+            [
+              "fabricator",
+              3
+            ],
+            [
+              "solar_panel",
+              3
+            ],
+            [
+              "fabricator",
+              4
+            ]
+          ],
+          "research": [
+            "regolith_processing",
+            "propellant_synthesis",
+            "shipping_efficiency"
+          ]
+        }
+      ]
+    },
+    "axis_humanist_skilled_econ_c": {
+      "note": "178: axis_humanist_skilled with a hand-written post-1.5 economy phase (c, excavators first), a search start",
+      "axis": "humanist",
+      "phases": [
+        {
+          "from": "start",
+          "build": [
+            [
+              "smelter",
+              1
+            ],
+            [
+              "launch_pad",
+              1
+            ],
+            [
+              "storage_depot",
+              2
+            ]
+          ],
+          "research": [
+            "basic_blueprints",
+            "advanced_blueprints"
+          ],
+          "science": true,
+          "pause": false
+        },
+        {
+          "from": "research:advanced_blueprints",
+          "build": [
+            [
+              "refinery",
+              2
+            ],
+            [
+              "smelter",
+              2
+            ]
+          ],
+          "research": [
+            "regolith_processing",
+            "propellant_synthesis",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "pause": false
+        },
+        {
+          "from": "research:propellant_synthesis",
+          "labs": 2,
+          "build": [
+            [
+              "fabricator",
+              1
+            ],
+            [
+              "ice_extractor",
+              3
+            ],
+            [
+              "electrolysis",
+              1
+            ]
+          ],
+          "research": [
+            "regolith_processing",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "pause": false
+        },
+        {
+          "from": "quest:qfull_load",
+          "labs": 2,
+          "build": [
+            [
+              "fabricator",
+              1
+            ],
+            [
+              "ice_extractor",
+              3
+            ],
+            [
+              "electrolysis",
+              1
+            ]
+          ],
+          "research": [
+            "propellant_synthesis",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "pause": false,
+          "hold": true
+        },
+        {
+          "from": "quest:qtrade",
+          "build": [
+            [
+              "ice_extractor",
+              1
+            ],
+            [
+              "electrolysis",
+              1
+            ]
+          ],
+          "research": [
+            "liquid_cooling",
+            "propellant_synthesis",
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "reserve": 100,
+          "pause": false,
+          "hold": true
+        },
+        {
+          "from": "project:lunar_cartography",
+          "research": [
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "hold": true
+        },
+        {
+          "from": "project:blueprint_archive",
+          "research": [
+            "propellant_synthesis",
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "hold": true
+        },
+        {
+          "from": "quest:qa_voice",
+          "labs": 3,
+          "build": [
+            [
+              "excavator",
+              5
+            ],
+            [
+              "launch_pad",
+              1
+            ],
+            [
+              "refinery",
+              2
+            ],
+            [
+              "smelter",
+              3
+            ],
+            [
+              "excavator",
+              7
+            ],
+            [
+              "fabricator",
+              2
+            ],
+            [
+              "ice_extractor",
+              2
+            ],
+            [
+              "smelter",
+              4
+            ]
+          ],
+          "research": [
+            "regolith_processing",
+            "shipping_efficiency"
+          ]
+        }
+      ]
+    },
+    "axis_humanist_skilled_rules57": {
+      "note": "178: rules 57's axis_humanist_skilled (no post-1.5 phase), kept as a search start and the before side",
+      "axis": "humanist",
+      "phases": [
+        {
+          "from": "start",
+          "build": [
+            [
+              "smelter",
+              1
+            ],
+            [
+              "launch_pad",
+              1
+            ],
+            [
+              "storage_depot",
+              2
+            ]
+          ],
+          "research": [
+            "basic_blueprints",
+            "advanced_blueprints"
+          ],
+          "science": true,
+          "pause": false
+        },
+        {
+          "from": "research:advanced_blueprints",
+          "build": [
+            [
+              "refinery",
+              2
+            ],
+            [
+              "smelter",
+              2
+            ]
+          ],
+          "research": [
+            "regolith_processing",
+            "propellant_synthesis",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "pause": false
+        },
+        {
+          "from": "research:propellant_synthesis",
+          "labs": 2,
+          "build": [
+            [
+              "fabricator",
+              1
+            ],
+            [
+              "ice_extractor",
+              3
+            ],
+            [
+              "electrolysis",
+              1
+            ]
+          ],
+          "research": [
+            "regolith_processing",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "pause": false
+        },
+        {
+          "from": "quest:qfull_load",
+          "labs": 2,
+          "build": [
+            [
+              "fabricator",
+              1
+            ],
+            [
+              "ice_extractor",
+              3
+            ],
+            [
+              "electrolysis",
+              1
+            ]
+          ],
+          "research": [
+            "propellant_synthesis",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "pause": false,
+          "hold": true
+        },
+        {
+          "from": "quest:qtrade",
+          "build": [
+            [
+              "ice_extractor",
+              1
+            ],
+            [
+              "electrolysis",
+              1
+            ]
+          ],
+          "research": [
+            "liquid_cooling",
+            "propellant_synthesis",
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "reserve": 100,
+          "pause": false,
+          "hold": true
+        },
+        {
+          "from": "project:lunar_cartography",
+          "research": [
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "hold": true
+        },
+        {
+          "from": "project:blueprint_archive",
+          "research": [
+            "propellant_synthesis",
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "hold": true
+        }
+      ]
+    },
     "axis_nationalist_medium_start": {
       "note": "164's axis_nationalist_medium plan (searched from the medium start, rules 56 before 170), a start for the two-case search (171)",
       "axis": "nationalist",
@@ -981,6 +1515,280 @@
           "fund": [
             "blueprint_archive",
             "lunar_cartography"
+          ],
+          "hold": true
+        }
+      ]
+    },
+    "axis_nationalist_skilled_arc_t": {
+      "note": "180: axis_nationalist_skilled, three-run arc start t: r with the Rationalist's run:3 economy phase (rules 58's search)",
+      "axis": "nationalist",
+      "phases": [
+        {
+          "from": "start",
+          "build": [
+            [
+              "smelter",
+              1
+            ],
+            [
+              "launch_pad",
+              1
+            ],
+            [
+              "storage_depot",
+              2
+            ]
+          ],
+          "research": [
+            "basic_blueprints",
+            "advanced_blueprints"
+          ],
+          "science": true,
+          "pause": false
+        },
+        {
+          "from": "research:advanced_blueprints",
+          "labs": 2,
+          "research": [
+            "regolith_processing",
+            "propellant_synthesis",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ]
+        },
+        {
+          "from": "building:refinery:1",
+          "research": [
+            "trade_promotion",
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "reserve": 100,
+          "hold": true
+        },
+        {
+          "from": "research:propellant_synthesis",
+          "research": [
+            "geopolitical_intelligence"
+          ],
+          "science": true,
+          "fund": [
+            "blueprint_archive",
+            "foundation_grant"
+          ],
+          "hold": true
+        },
+        {
+          "from": "quest:qa_voice",
+          "labs": 1,
+          "retire": true
+        },
+        {
+          "from": "run:3",
+          "labs": 1,
+          "build": [
+            [
+              "excavator",
+              4
+            ],
+            [
+              "ice_extractor",
+              2
+            ],
+            [
+              "smelter",
+              2
+            ],
+            [
+              "fabricator",
+              3
+            ],
+            [
+              "solar_panel",
+              3
+            ],
+            [
+              "fabricator",
+              4
+            ]
+          ],
+          "research": [
+            "regolith_processing",
+            "propellant_synthesis",
+            "shipping_efficiency"
+          ]
+        }
+      ]
+    },
+    "axis_nationalist_skilled_econ_c": {
+      "note": "178: axis_nationalist_skilled with a hand-written post-1.5 economy phase (c, excavators first), a search start",
+      "axis": "nationalist",
+      "phases": [
+        {
+          "from": "start",
+          "build": [
+            [
+              "smelter",
+              1
+            ],
+            [
+              "launch_pad",
+              1
+            ],
+            [
+              "storage_depot",
+              2
+            ]
+          ],
+          "research": [
+            "basic_blueprints",
+            "advanced_blueprints"
+          ],
+          "science": true,
+          "pause": false
+        },
+        {
+          "from": "research:advanced_blueprints",
+          "labs": 2,
+          "research": [
+            "regolith_processing",
+            "propellant_synthesis",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ]
+        },
+        {
+          "from": "building:refinery:1",
+          "research": [
+            "trade_promotion",
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "reserve": 100,
+          "hold": true
+        },
+        {
+          "from": "research:propellant_synthesis",
+          "research": [
+            "geopolitical_intelligence"
+          ],
+          "science": true,
+          "fund": [
+            "blueprint_archive",
+            "foundation_grant"
+          ],
+          "hold": true
+        },
+        {
+          "from": "quest:qa_voice",
+          "labs": 3,
+          "build": [
+            [
+              "excavator",
+              5
+            ],
+            [
+              "launch_pad",
+              1
+            ],
+            [
+              "refinery",
+              2
+            ],
+            [
+              "smelter",
+              3
+            ],
+            [
+              "excavator",
+              7
+            ],
+            [
+              "fabricator",
+              2
+            ],
+            [
+              "ice_extractor",
+              2
+            ],
+            [
+              "smelter",
+              4
+            ]
+          ],
+          "research": [
+            "regolith_processing",
+            "shipping_efficiency"
+          ]
+        }
+      ]
+    },
+    "axis_nationalist_skilled_rules57": {
+      "note": "178: rules 57's axis_nationalist_skilled (no post-1.5 phase), kept as a search start and the before side",
+      "axis": "nationalist",
+      "phases": [
+        {
+          "from": "start",
+          "build": [
+            [
+              "smelter",
+              1
+            ],
+            [
+              "launch_pad",
+              1
+            ],
+            [
+              "storage_depot",
+              2
+            ]
+          ],
+          "research": [
+            "basic_blueprints",
+            "advanced_blueprints"
+          ],
+          "science": true,
+          "pause": false
+        },
+        {
+          "from": "research:advanced_blueprints",
+          "labs": 2,
+          "research": [
+            "regolith_processing",
+            "propellant_synthesis",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ]
+        },
+        {
+          "from": "building:refinery:1",
+          "research": [
+            "trade_promotion",
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "reserve": 100,
+          "hold": true
+        },
+        {
+          "from": "research:propellant_synthesis",
+          "research": [
+            "geopolitical_intelligence"
+          ],
+          "science": true,
+          "fund": [
+            "blueprint_archive",
+            "foundation_grant"
           ],
           "hold": true
         }
@@ -1015,6 +1823,286 @@
           "fund": [
             "blueprint_archive",
             "lunar_cartography"
+          ],
+          "hold": true
+        }
+      ]
+    },
+    "axis_rationalist_skilled_arc_t": {
+      "note": "180: axis_rationalist_skilled, three-run arc start t: r with the Rationalist's run:3 economy phase (rules 58's search)",
+      "axis": "rationalist",
+      "phases": [
+        {
+          "from": "start",
+          "build": [
+            [
+              "smelter",
+              1
+            ],
+            [
+              "launch_pad",
+              1
+            ],
+            [
+              "storage_depot",
+              2
+            ]
+          ],
+          "research": [
+            "basic_blueprints",
+            "advanced_blueprints"
+          ],
+          "science": true,
+          "pause": false
+        },
+        {
+          "from": "research:advanced_blueprints",
+          "labs": 2,
+          "research": [
+            "regolith_processing",
+            "propellant_synthesis",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "pause": false
+        },
+        {
+          "from": "quest:qfull_load",
+          "labs": 1,
+          "research": [
+            "trade_promotion",
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "reserve": 300,
+          "hold": true
+        },
+        {
+          "from": "research:propellant_synthesis",
+          "research": [
+            "geopolitical_intelligence"
+          ],
+          "science": true,
+          "fund": [
+            "blueprint_archive",
+            "foundation_grant"
+          ],
+          "hold": true
+        },
+        {
+          "from": "quest:qa_voice",
+          "labs": 1,
+          "retire": true
+        },
+        {
+          "from": "run:3",
+          "labs": 1,
+          "build": [
+            [
+              "excavator",
+              4
+            ],
+            [
+              "ice_extractor",
+              2
+            ],
+            [
+              "smelter",
+              2
+            ],
+            [
+              "fabricator",
+              3
+            ],
+            [
+              "solar_panel",
+              3
+            ],
+            [
+              "fabricator",
+              4
+            ]
+          ],
+          "research": [
+            "regolith_processing",
+            "propellant_synthesis",
+            "shipping_efficiency"
+          ]
+        }
+      ]
+    },
+    "axis_rationalist_skilled_econ_c": {
+      "note": "178: axis_rationalist_skilled with a hand-written post-1.5 economy phase (c, excavators first), a search start",
+      "axis": "rationalist",
+      "phases": [
+        {
+          "from": "start",
+          "build": [
+            [
+              "smelter",
+              1
+            ],
+            [
+              "launch_pad",
+              1
+            ],
+            [
+              "storage_depot",
+              2
+            ]
+          ],
+          "research": [
+            "basic_blueprints",
+            "advanced_blueprints"
+          ],
+          "science": true,
+          "pause": false
+        },
+        {
+          "from": "research:advanced_blueprints",
+          "labs": 2,
+          "research": [
+            "regolith_processing",
+            "propellant_synthesis",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "pause": false
+        },
+        {
+          "from": "quest:qfull_load",
+          "labs": 1,
+          "research": [
+            "trade_promotion",
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "reserve": 300,
+          "hold": true
+        },
+        {
+          "from": "research:propellant_synthesis",
+          "research": [
+            "geopolitical_intelligence"
+          ],
+          "science": true,
+          "fund": [
+            "blueprint_archive",
+            "foundation_grant"
+          ],
+          "hold": true
+        },
+        {
+          "from": "quest:qa_voice",
+          "labs": 3,
+          "build": [
+            [
+              "excavator",
+              5
+            ],
+            [
+              "launch_pad",
+              1
+            ],
+            [
+              "refinery",
+              2
+            ],
+            [
+              "smelter",
+              3
+            ],
+            [
+              "excavator",
+              7
+            ],
+            [
+              "fabricator",
+              2
+            ],
+            [
+              "ice_extractor",
+              2
+            ],
+            [
+              "smelter",
+              4
+            ]
+          ],
+          "research": [
+            "regolith_processing",
+            "shipping_efficiency"
+          ]
+        }
+      ]
+    },
+    "axis_rationalist_skilled_rules57": {
+      "note": "178: rules 57's axis_rationalist_skilled (no post-1.5 phase), kept as a search start and the before side",
+      "axis": "rationalist",
+      "phases": [
+        {
+          "from": "start",
+          "build": [
+            [
+              "smelter",
+              1
+            ],
+            [
+              "launch_pad",
+              1
+            ],
+            [
+              "storage_depot",
+              2
+            ]
+          ],
+          "research": [
+            "basic_blueprints",
+            "advanced_blueprints"
+          ],
+          "science": true,
+          "pause": false
+        },
+        {
+          "from": "research:advanced_blueprints",
+          "labs": 2,
+          "research": [
+            "regolith_processing",
+            "propellant_synthesis",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ],
+          "pause": false
+        },
+        {
+          "from": "quest:qfull_load",
+          "labs": 1,
+          "research": [
+            "trade_promotion",
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "reserve": 300,
+          "hold": true
+        },
+        {
+          "from": "research:propellant_synthesis",
+          "research": [
+            "geopolitical_intelligence"
+          ],
+          "science": true,
+          "fund": [
+            "blueprint_archive",
+            "foundation_grant"
           ],
           "hold": true
         }
@@ -1672,578 +2760,8 @@
         }
       ]
     },
-    "axis_humanist_skilled_rules57": {
-      "note": "178: rules 57's axis_humanist_skilled (no post-1.5 phase), kept as a search start and the before side",
-      "axis": "humanist",
-      "phases": [
-        {
-          "from": "start",
-          "build": [
-            [
-              "smelter",
-              1
-            ],
-            [
-              "launch_pad",
-              1
-            ],
-            [
-              "storage_depot",
-              2
-            ]
-          ],
-          "research": [
-            "basic_blueprints",
-            "advanced_blueprints"
-          ],
-          "science": true,
-          "pause": false
-        },
-        {
-          "from": "research:advanced_blueprints",
-          "build": [
-            [
-              "refinery",
-              2
-            ],
-            [
-              "smelter",
-              2
-            ]
-          ],
-          "research": [
-            "regolith_processing",
-            "propellant_synthesis",
-            "liquid_cooling",
-            "geopolitical_intelligence"
-          ],
-          "pause": false
-        },
-        {
-          "from": "research:propellant_synthesis",
-          "labs": 2,
-          "build": [
-            [
-              "fabricator",
-              1
-            ],
-            [
-              "ice_extractor",
-              3
-            ],
-            [
-              "electrolysis",
-              1
-            ]
-          ],
-          "research": [
-            "regolith_processing",
-            "liquid_cooling",
-            "geopolitical_intelligence"
-          ],
-          "pause": false
-        },
-        {
-          "from": "quest:qfull_load",
-          "labs": 2,
-          "build": [
-            [
-              "fabricator",
-              1
-            ],
-            [
-              "ice_extractor",
-              3
-            ],
-            [
-              "electrolysis",
-              1
-            ]
-          ],
-          "research": [
-            "propellant_synthesis",
-            "liquid_cooling",
-            "geopolitical_intelligence"
-          ],
-          "pause": false,
-          "hold": true
-        },
-        {
-          "from": "quest:qtrade",
-          "build": [
-            [
-              "ice_extractor",
-              1
-            ],
-            [
-              "electrolysis",
-              1
-            ]
-          ],
-          "research": [
-            "liquid_cooling",
-            "propellant_synthesis",
-            "geopolitical_intelligence"
-          ],
-          "fund": [
-            "blueprint_archive",
-            "lunar_cartography"
-          ],
-          "reserve": 100,
-          "pause": false,
-          "hold": true
-        },
-        {
-          "from": "project:lunar_cartography",
-          "research": [
-            "geopolitical_intelligence"
-          ],
-          "fund": [
-            "blueprint_archive",
-            "lunar_cartography"
-          ],
-          "hold": true
-        },
-        {
-          "from": "project:blueprint_archive",
-          "research": [
-            "propellant_synthesis",
-            "geopolitical_intelligence"
-          ],
-          "fund": [
-            "blueprint_archive",
-            "lunar_cartography"
-          ],
-          "hold": true
-        }
-      ]
-    },
-    "axis_nationalist_skilled_rules57": {
-      "note": "178: rules 57's axis_nationalist_skilled (no post-1.5 phase), kept as a search start and the before side",
-      "axis": "nationalist",
-      "phases": [
-        {
-          "from": "start",
-          "build": [
-            [
-              "smelter",
-              1
-            ],
-            [
-              "launch_pad",
-              1
-            ],
-            [
-              "storage_depot",
-              2
-            ]
-          ],
-          "research": [
-            "basic_blueprints",
-            "advanced_blueprints"
-          ],
-          "science": true,
-          "pause": false
-        },
-        {
-          "from": "research:advanced_blueprints",
-          "labs": 2,
-          "research": [
-            "regolith_processing",
-            "propellant_synthesis",
-            "liquid_cooling",
-            "geopolitical_intelligence"
-          ]
-        },
-        {
-          "from": "building:refinery:1",
-          "research": [
-            "trade_promotion",
-            "geopolitical_intelligence"
-          ],
-          "fund": [
-            "blueprint_archive",
-            "lunar_cartography"
-          ],
-          "reserve": 100,
-          "hold": true
-        },
-        {
-          "from": "research:propellant_synthesis",
-          "research": [
-            "geopolitical_intelligence"
-          ],
-          "science": true,
-          "fund": [
-            "blueprint_archive",
-            "foundation_grant"
-          ],
-          "hold": true
-        }
-      ]
-    },
-    "axis_rationalist_skilled_rules57": {
-      "note": "178: rules 57's axis_rationalist_skilled (no post-1.5 phase), kept as a search start and the before side",
-      "axis": "rationalist",
-      "phases": [
-        {
-          "from": "start",
-          "build": [
-            [
-              "smelter",
-              1
-            ],
-            [
-              "launch_pad",
-              1
-            ],
-            [
-              "storage_depot",
-              2
-            ]
-          ],
-          "research": [
-            "basic_blueprints",
-            "advanced_blueprints"
-          ],
-          "science": true,
-          "pause": false
-        },
-        {
-          "from": "research:advanced_blueprints",
-          "labs": 2,
-          "research": [
-            "regolith_processing",
-            "propellant_synthesis",
-            "liquid_cooling",
-            "geopolitical_intelligence"
-          ],
-          "pause": false
-        },
-        {
-          "from": "quest:qfull_load",
-          "labs": 1,
-          "research": [
-            "trade_promotion",
-            "geopolitical_intelligence"
-          ],
-          "fund": [
-            "blueprint_archive",
-            "lunar_cartography"
-          ],
-          "reserve": 300,
-          "hold": true
-        },
-        {
-          "from": "research:propellant_synthesis",
-          "research": [
-            "geopolitical_intelligence"
-          ],
-          "science": true,
-          "fund": [
-            "blueprint_archive",
-            "foundation_grant"
-          ],
-          "hold": true
-        }
-      ]
-    },
-    "axis_humanist_skilled_econ_c": {
-      "note": "178: axis_humanist_skilled with a hand-written post-1.5 economy phase (c, excavators first), a search start",
-      "axis": "humanist",
-      "phases": [
-        {
-          "from": "start",
-          "build": [
-            [
-              "smelter",
-              1
-            ],
-            [
-              "launch_pad",
-              1
-            ],
-            [
-              "storage_depot",
-              2
-            ]
-          ],
-          "research": [
-            "basic_blueprints",
-            "advanced_blueprints"
-          ],
-          "science": true,
-          "pause": false
-        },
-        {
-          "from": "research:advanced_blueprints",
-          "build": [
-            [
-              "refinery",
-              2
-            ],
-            [
-              "smelter",
-              2
-            ]
-          ],
-          "research": [
-            "regolith_processing",
-            "propellant_synthesis",
-            "liquid_cooling",
-            "geopolitical_intelligence"
-          ],
-          "pause": false
-        },
-        {
-          "from": "research:propellant_synthesis",
-          "labs": 2,
-          "build": [
-            [
-              "fabricator",
-              1
-            ],
-            [
-              "ice_extractor",
-              3
-            ],
-            [
-              "electrolysis",
-              1
-            ]
-          ],
-          "research": [
-            "regolith_processing",
-            "liquid_cooling",
-            "geopolitical_intelligence"
-          ],
-          "pause": false
-        },
-        {
-          "from": "quest:qfull_load",
-          "labs": 2,
-          "build": [
-            [
-              "fabricator",
-              1
-            ],
-            [
-              "ice_extractor",
-              3
-            ],
-            [
-              "electrolysis",
-              1
-            ]
-          ],
-          "research": [
-            "propellant_synthesis",
-            "liquid_cooling",
-            "geopolitical_intelligence"
-          ],
-          "pause": false,
-          "hold": true
-        },
-        {
-          "from": "quest:qtrade",
-          "build": [
-            [
-              "ice_extractor",
-              1
-            ],
-            [
-              "electrolysis",
-              1
-            ]
-          ],
-          "research": [
-            "liquid_cooling",
-            "propellant_synthesis",
-            "geopolitical_intelligence"
-          ],
-          "fund": [
-            "blueprint_archive",
-            "lunar_cartography"
-          ],
-          "reserve": 100,
-          "pause": false,
-          "hold": true
-        },
-        {
-          "from": "project:lunar_cartography",
-          "research": [
-            "geopolitical_intelligence"
-          ],
-          "fund": [
-            "blueprint_archive",
-            "lunar_cartography"
-          ],
-          "hold": true
-        },
-        {
-          "from": "project:blueprint_archive",
-          "research": [
-            "propellant_synthesis",
-            "geopolitical_intelligence"
-          ],
-          "fund": [
-            "blueprint_archive",
-            "lunar_cartography"
-          ],
-          "hold": true
-        },
-        {
-          "from": "quest:qa_voice",
-          "labs": 3,
-          "build": [
-            [
-              "excavator",
-              5
-            ],
-            [
-              "launch_pad",
-              1
-            ],
-            [
-              "refinery",
-              2
-            ],
-            [
-              "smelter",
-              3
-            ],
-            [
-              "excavator",
-              7
-            ],
-            [
-              "fabricator",
-              2
-            ],
-            [
-              "ice_extractor",
-              2
-            ],
-            [
-              "smelter",
-              4
-            ]
-          ],
-          "research": [
-            "regolith_processing",
-            "shipping_efficiency"
-          ]
-        }
-      ]
-    },
-    "axis_nationalist_skilled_econ_c": {
-      "note": "178: axis_nationalist_skilled with a hand-written post-1.5 economy phase (c, excavators first), a search start",
-      "axis": "nationalist",
-      "phases": [
-        {
-          "from": "start",
-          "build": [
-            [
-              "smelter",
-              1
-            ],
-            [
-              "launch_pad",
-              1
-            ],
-            [
-              "storage_depot",
-              2
-            ]
-          ],
-          "research": [
-            "basic_blueprints",
-            "advanced_blueprints"
-          ],
-          "science": true,
-          "pause": false
-        },
-        {
-          "from": "research:advanced_blueprints",
-          "labs": 2,
-          "research": [
-            "regolith_processing",
-            "propellant_synthesis",
-            "liquid_cooling",
-            "geopolitical_intelligence"
-          ]
-        },
-        {
-          "from": "building:refinery:1",
-          "research": [
-            "trade_promotion",
-            "geopolitical_intelligence"
-          ],
-          "fund": [
-            "blueprint_archive",
-            "lunar_cartography"
-          ],
-          "reserve": 100,
-          "hold": true
-        },
-        {
-          "from": "research:propellant_synthesis",
-          "research": [
-            "geopolitical_intelligence"
-          ],
-          "science": true,
-          "fund": [
-            "blueprint_archive",
-            "foundation_grant"
-          ],
-          "hold": true
-        },
-        {
-          "from": "quest:qa_voice",
-          "labs": 3,
-          "build": [
-            [
-              "excavator",
-              5
-            ],
-            [
-              "launch_pad",
-              1
-            ],
-            [
-              "refinery",
-              2
-            ],
-            [
-              "smelter",
-              3
-            ],
-            [
-              "excavator",
-              7
-            ],
-            [
-              "fabricator",
-              2
-            ],
-            [
-              "ice_extractor",
-              2
-            ],
-            [
-              "smelter",
-              4
-            ]
-          ],
-          "research": [
-            "regolith_processing",
-            "shipping_efficiency"
-          ]
-        }
-      ]
-    },
-    "axis_rationalist_skilled_econ_c": {
-      "note": "178: axis_rationalist_skilled with a hand-written post-1.5 economy phase (c, excavators first), a search start",
+    "axis_rationalist_skilled_searched_180": {
+      "note": "180: the search's best on its seeds (100-103), kept beside the chosen tier: hh-sim search --tier axis_rationalist_skilled: ruling 8, rank5 4, telescope 4, days 23543, economy 9797, bought 0, credits 0",
       "axis": "rationalist",
       "phases": [
         {
@@ -2308,31 +2826,16 @@
         },
         {
           "from": "quest:qa_voice",
-          "labs": 3,
+          "labs": 1,
+          "retire": true
+        },
+        {
+          "from": "run:3",
+          "labs": 1,
           "build": [
             [
               "excavator",
-              5
-            ],
-            [
-              "launch_pad",
-              1
-            ],
-            [
-              "refinery",
-              2
-            ],
-            [
-              "smelter",
-              3
-            ],
-            [
-              "excavator",
-              7
-            ],
-            [
-              "fabricator",
-              2
+              4
             ],
             [
               "ice_extractor",
@@ -2340,11 +2843,128 @@
             ],
             [
               "smelter",
+              2
+            ],
+            [
+              "fabricator",
+              3
+            ],
+            [
+              "solar_panel",
+              3
+            ],
+            [
+              "fabricator",
               4
             ]
           ],
           "research": [
             "regolith_processing",
+            "propellant_synthesis",
+            "shipping_efficiency"
+          ]
+        }
+      ]
+    },
+    "axis_nationalist_skilled_searched_180": {
+      "note": "180: the search's best on its seeds (100-103), kept beside the chosen tier: hh-sim search --tier axis_nationalist_skilled: ruling 8, rank5 4, telescope 4, days 23988, economy 9803, bought 0, credits 0",
+      "axis": "nationalist",
+      "phases": [
+        {
+          "from": "start",
+          "build": [
+            [
+              "smelter",
+              1
+            ],
+            [
+              "launch_pad",
+              1
+            ],
+            [
+              "storage_depot",
+              2
+            ]
+          ],
+          "research": [
+            "basic_blueprints",
+            "advanced_blueprints"
+          ],
+          "science": true,
+          "pause": false
+        },
+        {
+          "from": "research:advanced_blueprints",
+          "labs": 2,
+          "research": [
+            "regolith_processing",
+            "propellant_synthesis",
+            "liquid_cooling",
+            "geopolitical_intelligence"
+          ]
+        },
+        {
+          "from": "building:refinery:1",
+          "research": [
+            "trade_promotion",
+            "geopolitical_intelligence"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "reserve": 100,
+          "hold": true
+        },
+        {
+          "from": "research:propellant_synthesis",
+          "research": [
+            "geopolitical_intelligence"
+          ],
+          "science": true,
+          "fund": [
+            "blueprint_archive",
+            "foundation_grant"
+          ],
+          "hold": true
+        },
+        {
+          "from": "quest:qa_voice",
+          "labs": 1,
+          "retire": true
+        },
+        {
+          "from": "run:3",
+          "labs": 1,
+          "build": [
+            [
+              "excavator",
+              4
+            ],
+            [
+              "ice_extractor",
+              2
+            ],
+            [
+              "smelter",
+              2
+            ],
+            [
+              "fabricator",
+              3
+            ],
+            [
+              "solar_panel",
+              3
+            ],
+            [
+              "fabricator",
+              4
+            ]
+          ],
+          "research": [
+            "regolith_processing",
+            "propellant_synthesis",
             "shipping_efficiency"
           ]
         }
