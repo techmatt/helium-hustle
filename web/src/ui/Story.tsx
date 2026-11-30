@@ -18,13 +18,15 @@ import { QuestPicture, actBand } from './art';
 import { ScopeIcon } from './icons';
 import { Bar, Mechanics, QuestProgress, QuestTitle } from './common';
 
-/** An act's painted band. When the act has a scene (the one that opens it: Act 1's is the
+/** An act's painted band: its scene's card image, else its own side band (art.tsx
+ * `actBand`). When the act has a scene (the one that opens it: Act 1's is the
  * new game's, a later act's the boundary into it, the ending act's slides first) the band
  * plays it on a click or Enter. Bands show for the acts reached this career; with Cheats on
  * (`debug`) also for every act with a scene not reached yet. */
 function ActBand({ act, name }: { act: number; name: string }) {
-  const art = actBand(act);
   const scene = sceneForAct(act);
+  const card = scene?.slides.find((x) => x.card)?.image;
+  const art = actBand(act, card);
   const play = scene ? () => replayScene(scene.id) : undefined;
   return (
     <div

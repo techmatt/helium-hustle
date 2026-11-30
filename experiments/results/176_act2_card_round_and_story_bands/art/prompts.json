@@ -1,0 +1,59 @@
+{
+ "preamble": "Art for a sci-fi idle game about an AI that starts by running helium-3 mining on the Moon and ends up building a Dyson sphere against a swarm of self-copying machines. Near-future, clean and plausible engineering: white and light grey hulls with orange safety trim, warm grey lunar regolith, an amber accent (warm lit windows, lamps). No people anywhere.",
+ "preamble_people": "Art for a sci-fi idle game about an AI that starts by running helium-3 mining on the Moon and ends up building a Dyson sphere against a swarm of self-copying machines. Near-future, clean and plausible: a modern government and science setting on Earth, an amber accent (warm desk lamps, lit screens). This picture is on Earth and has people in it, painted loosely as figures, faces small and not detailed.",
+ "no_text": "No text, letters, numbers, logos or UI anywhere in the picture: charts and papers show only lines, curves and dots, never legible writing.",
+ "painterly": "Style: painterly space concept art for a game, matching a set of painted building thumbnails and a painted lunar horizon: hard, harsh sunlight with no atmosphere, crisp light, deep black-brown shadows, painted surfaces with thick visible brush strokes, large readable masses of light and shadow, a black space sky. A hand-painted illustration, never a photograph, never a photoreal 3D render, never a clean vector or cel-shaded sprite, never pixel art.",
+ "painterly_indoor": "Style: painterly concept art for a game, matching a set of painted space scenes: strong, directional warm light against deep black-brown shadows, painted surfaces with thick visible brush strokes, large readable masses of light and shadow. A hand-painted illustration, never a photograph, never a photoreal 3D render, never a clean vector or cel-shaded sprite, never pixel art.",
+ "shape": "Image shape: wide landscape, 3:2. Fill the whole frame edge to edge: no border, no letterbox bars, no vignette frame.",
+ "quiet": "In this part of the story nothing is wrong in the sky. The sky is an ordinary, beautiful, complete star field: no dark patch, no starless region, no void, no black disc, no eclipse, no hole in the stars, no ships, machines, creatures, eyes or strange lights anywhere in it. The mood is calm, patient and curious, never ominous.",
+ "quiet_indoor": "Nothing alarming is happening: no screens showing ships, monsters or red warnings, no dark patch or void in any chart, no one shouting, pointing or afraid. The mood is calm, attentive and a little curious, an ordinary working meeting.",
+ "framing": {
+  "card": "A full-screen title card for a chapter of the story, big, epic and cinematic, with a sense of vast scale: one strong, simple composition with a clear focal point, readable at a glance. The picture will be shown full screen and cropped to 16:9, so keep everything important out of the top and bottom twelfth of the picture. The chapter title will be drawn in large light letters across the center of the picture, so keep a calm, darker, low-detail area across the middle and lower third (plain black sky or deep shadow) with the subject arranged around it, above it or at the sides; the bottom fifth stays dark and plain."
+ },
+ "kinds": {
+  "room": {"preamble": "preamble_people", "painterly": "painterly_indoor", "quiet": "quiet_indoor"},
+  "scope": {"preamble": "preamble", "painterly": "painterly", "quiet": "quiet"}
+ },
+ "draws": {
+  "a2_card-1": [
+   "card", "room",
+   "The briefing: a long conference table seen from one end in a dim, high-ceilinged government briefing room on Earth, a dozen astronomers, officials and a couple of politicians in suits seated along it, the table covered in large printed star charts and light curves (thin wavering lines with small dips), paper coffee cups among them, one chart pushed aside at an angle. Warm pools of light from low lamps over the table, the far wall and ceiling in deep shadow. A real, serious, ordinary meeting; nobody alarmed."
+  ],
+  "a2_card-2": [
+   "card", "room",
+   "The briefing: a high overhead view straight down onto a long dark table in a briefing room, astronomers, officials and two politicians seated around it seen from above, the table a patchwork of printed star charts and light curves, coffee cups and pens scattered across them, one chart pushed off to the side half over the edge. Lit by a row of warm lamps; the floor around the table falls into black shadow. Quiet attention; nobody alarmed."
+  ],
+  "a2_card-3": [
+   "card", "room",
+   "The briefing: a wide, low view across a long table in a wood-paneled briefing room at night, tall dark windows behind, astronomers in shirtsleeves explaining a printed light curve to two politicians and a few officials who lean in, listening; star charts spread along the table, coffee cups, one chart pushed aside. Warm lamplight on the faces and papers, the upper half of the room in deep shadow. Curious, measured, a working meeting."
+  ],
+  "a2_card-4": [
+   "card", "room",
+   "The briefing: a long table seen from the side at eye level, people seated along the far side in a row like a painting of a council, astronomers, uniformed officials and a couple of politicians, the table between us and them heaped with printed star charts and light curves, coffee cups, one chart pushed aside toward the near edge. A single long warm light over the table; the room above and behind them dark. Calm, attentive, ordinary."
+  ],
+  "a2_card-5": [
+   "card", "scope",
+   "The Deep Space Telescope at night: one enormous segmented optical mirror, dozens of hexagonal white-gold segments, set into a wide crater on the far side of the Moon, seen from the crater rim, its surface reflecting stars; a few small white support buildings with amber windows and a thin road winding down to it give the scale. Above, the whole sky is the arc of the Milky Way. One single epic instrument, not an array. Grand, quiet, starlit."
+  ],
+  "a2_card-6": [
+   "card", "scope",
+   "The Deep Space Telescope at night: a low view across the floor of a far-side crater toward one colossal segmented mirror rising at one side of the picture like a great hexagonal bowl on its mount, a tiny service road and two small support buildings with amber lamps at its foot for scale; the rest of the frame is a deep, dense starfield and the Milky Way. One instrument, not an array. Vast and silent."
+  ],
+  "a2_card-7": [
+   "card", "scope",
+   "The Deep Space Telescope at night: seen from high above and far away, a single huge segmented mirror glinting in the bowl of a far-side crater, a road winding across the grey plain to a small cluster of support buildings with amber lights, all tiny under an immense starlit sky with the Milky Way overhead; in one small patch of stars, a very faint thin measurement grid of fine amber lines, small and easy to miss. One instrument, not an array. Epic scale, calm."
+  ],
+  "a2_card-8": [
+   "card", "scope",
+   "The Deep Space Telescope at night: the great segmented mirror in its crater at the upper part of the frame, tilted toward the sky, its hexagons catching starlight, a few small white support buildings and a lit road along the crater wall; the Milky Way arcs over it from side to side. No Earth in the sky (this is the far side). One instrument, not an array. Majestic and quiet."
+  ],
+  "a2_card-9": [
+   "card", "scope",
+   "The Deep Space Telescope at night: the whole floor of a far-side crater is one gigantic shallow mirror, built into the ground like a bowl of hundreds of hexagonal glass segments, not a dish on a mount and not on legs; seen at a low angle from the crater wall, its surface mirrors the Milky Way above, a thin road and a few small white support buildings with amber windows on the rim for scale. One single epic instrument. Vast, still, starlit."
+  ],
+  "a2_card-10": [
+   "card", "scope",
+   "The Deep Space Telescope at night: from high on one side, a huge segmented optical mirror set flush into a far-side crater, hexagonal segments catching starlight, a slender receiver tower on cables above its center; a road switchbacks down the crater wall past three small support buildings. Above, a deep starfield with the Milky Way, and in one small patch of stars a very faint thin grid of fine amber lines, easy to miss. One instrument, not an array, not a radio dish. Grand and calm."
+  ]
+ }
+}

@@ -5,7 +5,8 @@
 // The sky is the home for a later live view of the base (Flash/3D): replace what <Sky>
 // draws and keep its box (style.css `.sky`), so nothing else on the page moves.
 //
-// Files: src/assets/story/act<N>.webp (the act bands) and src/assets/quests/<stem>.webp
+// Files: src/assets/story/act<N>.webp (the act bands' fallback when an act's scene has no
+// card image) and src/assets/quests/<stem>.webp
 // (a quest's `picture` in content/events.json), src/assets/scenes/<stem>.webp (an act scene
 // slide's `image` in content/scenes.json, written by
 // experiments/results/172_act_scenes_prototype/art/process.py), written by
@@ -38,9 +39,11 @@ const ACT_BANDS = stems(import.meta.glob<string>('../assets/story/act*.webp', { 
 const SCENE_PANELS = stems(import.meta.glob<string>('../assets/scenes/*.webp', { eager: true, query: '?url', import: 'default' }));
 const QUEST_PICTURES = stems(import.meta.glob<string>('../assets/quests/*.webp', { eager: true, query: '?url', import: 'default' }));
 
-/** An act band's painting, if the act has one. */
-export function actBand(act: number): string | undefined {
-  return ACT_BANDS[`act${act}`];
+/** An act band's painting: the card image of the act's scene (`card`, its slide's `image`
+ * stem: the same panel the scene shows, so a newly shipped card updates the band too), else
+ * the act's own side band (src/assets/story/act<N>.webp), else none (the plain band). */
+export function actBand(act: number, card?: string): string | undefined {
+  return (card ? SCENE_PANELS[card] : undefined) ?? ACT_BANDS[`act${act}`];
 }
 
 /** An act scene slide's panel (its `image` stem), undefined when there is no file yet. */

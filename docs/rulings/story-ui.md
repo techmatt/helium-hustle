@@ -62,9 +62,11 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
   DRAFT in the text. Act 1 is named "First Light" (Matt, 172); a card shows "Act N: <its
   act's name>" from acts.json, which names the design doc's five acts (174); a row's own
   title only where it differs. A slide with no painting is a
-  plain dark slide. The panels shipped are Matt's picks from `scene_panels_r1` (173), but
-  the end of Act 1 (`a1_end1`-`a1_end4`, `a2_card`), which shows `scene_panels_r2`'s first
-  candidates (175) until he picks.
+  plain dark slide. The panels shipped are Matt's picks from `scene_panels_r1` (173) and,
+  for the end of Act 1 (`a1_end1`-`a1_end4`, `a2_card`), from `scene_panels_r2` (176). The
+  Act 2 card is redrawn in `act2_card_r1` (176: the briefing room or the far-side Deep Space
+  Telescope at night, never like Act 1's base under Earth, no Swarm); r2's pick shows until
+  Matt picks.
 - **Act 1's faint transits (Matt, 2026-11-30; 175; replaces 173's subtle void).** The
   telescope doesn't see a void. It sees a scatter of faint transits: tiny dips in starlight,
   the way exoplanets are found, across a handful of distant stars in one region of the sky.
@@ -124,8 +126,10 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
   one only for a kind already in the feed. *Default (096):* remembered per browser
   (`localStorage`), not in the save.
 - **Story art and title (2026-11-23, story_title_art_r2).** Each act opens with a painted
-  side band (3:1, title at the left): Act 1 round 2's `side3` (launch pad and domes), Acts
-  2-4 round 1's `side`. No sky, bleed, tall backdrop, painted spine or full-width takeover:
+  side band (3:1, title at the left) showing its act's card image, the one its scene uses,
+  so a newly picked card updates the band too (Matt, 2026-11-30; 176). An act without a card
+  image falls back to its round's side painting: Act 1 round 2's `side3`, Acts 2-4 round 1's
+  `side`. No sky, bleed, tall backdrop, painted spine or full-width takeover:
   Story stays in the middle column on the amber spine. Title: `split-glow` (HELIUM in ink,
   HUSTLE in glowing amber, a glowing rule), CSS on the theme tokens. Later acts' art shows
   only once the act is reached.

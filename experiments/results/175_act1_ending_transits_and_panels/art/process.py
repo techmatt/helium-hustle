@@ -27,6 +27,9 @@ SLIDES = list(dict.fromkeys(k.rsplit("-", 1)[0] for k in DRAWS))
 CUT = set(json.loads((HERE / "cut.json").read_text(encoding="utf-8")))
 PICKS_FILE = HERE / "picks.json"
 PICKS = json.loads(PICKS_FILE.read_text(encoding="utf-8")) if PICKS_FILE.exists() else {}
+# Slides whose shipped file a later round owns: a2_card is 176's act2_card_r1
+# (../../176_act2_card_round_and_story_bands/art/process.py), so a rerun here never undoes it.
+OWNED_LATER = {"a2_card"}
 
 
 def crop_16x9(im: Image.Image) -> Image.Image:
@@ -59,6 +62,9 @@ def main() -> None:
     WEB.mkdir(parents=True, exist_ok=True)
     SHIP.mkdir(parents=True, exist_ok=True)
     for slide in SLIDES:
+        if slide in OWNED_LATER:
+            print(f"process: {slide}: shipped by a later round, skipped")
+            continue
         keys = kept(slide)
         for n in keys:
             panel(RAW / f"{slide}-{n}.png").save(WEB / f"{slide}-{n}.webp", quality=QUALITY, method=6)
