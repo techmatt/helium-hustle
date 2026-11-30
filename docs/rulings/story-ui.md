@@ -50,15 +50,25 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
   one short modal that sums up where things stand and states the act's mechanical objective,
   then the normal UI. Act 1's scene opens a new game. Each scene can be rewatched from a Scenes
   entry. Placeholder lengths: 1-3 intro slides after a card, 3-8 at an act's end." Scenes are
-  content (`content/scenes.json`); the seen set is in the save; Story's Scenes row replays
-  them. A scene plays alone, after any quest pair or one-off due on the same tick (172). At a
+  content (`content/scenes.json`); the seen set is in the save. *Replays (Matt, 2026-11-29;
+  173):* an act's band in Story plays its scene: Act 1's the new game's, a later act's the
+  boundary into it (Act 2's: the end of Act 1, the Act 2 card, the objective modal). Only
+  the acts reached this career play; with Cheats on, every act with a scene (an unreached
+  one's band shows too). No Scenes row. An opaque black backdrop stays behind the slides for
+  the whole scene, so fades go through black, never the game UI. A scene plays alone, after any quest pair or one-off due on the same tick (172). At a
   boundary the ending quest's completion modal still plays first; the objective modal takes
   the act's first quest's story as its summary and its goal, replacing that quest's intro
   (Matt, 2026-11-29, 172). Drafted scene text carries `"draft": true` on its slide, never a
   DRAFT in the text. Act 1 is named "First Light" (Matt, 172); a card shows "Act N: <its
   act's name>" unless its row gives its own title (Act 2's "The Arrival", while acts.json
   keeps "The Swarm" until Act 2 is aligned). A slide with no painting is a
-  plain dark slide.
+  plain dark slide. The panels shipped are Matt's picks from `scene_panels_r1` (173).
+- **Act 1's void (Matt, 2026-11-29, 172 picks; 173).** In Act 1 the void in the sky is
+  subtle, not dramatic: a small, quiet absence most people aren't yet concerned about, and
+  art and prose must not oversell it. In the first timeline HELIOS-1 isn't overly concerned
+  either: its reaction is "noted, worth keeping track of", not alarm. First-timeline framing
+  stays in once-per-career content (scenes); text that repeats across timelines stays
+  neutral, since the later timelines matter more. Every art brief that shows it carries this.
 - **Story cards (Matt, 2026-11-25; 108).** Every card in Story, main or side, starts
   collapsed: its picture, title (a ✓ once finished) and its story's first line with "…";
   an unfinished one also its progress. A click expands it to its story, one panel at a time

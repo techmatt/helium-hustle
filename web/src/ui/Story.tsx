@@ -1,6 +1,6 @@
 // Story and Achievements. Story is a vertical quest timeline: one node per main-story
 // beat on one unbroken spine, oldest at the top, each act opening with its painted chapter
-// band, side quests branching off the beat that started them, one dim "???" below the
+// band (a click plays the act's scene), side quests branching off the beat that started them, one dim "???" below the
 // active beat. Every card starts collapsed: its quest picture's thumbnail, title (a ✓ once
 // finished) and its story's first line, an unfinished one its progress too; a click expands
 // it to its story, one panel at a time, and its Goal and Reward lines in the mechanics style (a finished
@@ -12,34 +12,58 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { SideQuestView, StoryView, View } from '../engine';
 import { capitalize, num } from '../format';
-import { justMoved, replayScene, replayStory, scenesSeen, type Store } from '../store';
+import { justMoved, replayScene, replayStory, sceneForAct, type Store } from '../store';
 import { paragraphsOf } from '../story';
 import { QuestPicture, actBand } from './art';
 import { ScopeIcon } from './icons';
 import { Bar, Mechanics, QuestProgress, QuestTitle } from './common';
 
-/** Scenes: the act scenes this career has played, each a button replaying it (its slides,
- * then its objective modal); hidden until one has played. */
-function Scenes() {
-  const seen = scenesSeen();
-  if (seen.length === 0) return null;
+/** An act's painted band. When the act has a scene (the one that opens it: Act 1's is the
+ * new game's, a later act's the boundary into it, the ending act's slides first) the band
+ * plays it on a click or Enter. Bands show for the acts reached this career; with Cheats on
+ * (`debug`) also for every act with a scene not reached yet. */
+function ActBand({ act, name }: { act: number; name: string }) {
+  const art = actBand(act);
+  const scene = sceneForAct(act);
+  const play = scene ? () => replayScene(scene.id) : undefined;
   return (
-    <div class="story-scenes" data-testid="story-scenes">
-      <span class="muted">Scenes</span>
-      {seen.map((x) => (
-        <button
-          key={x.id}
-          type="button"
-          class="small"
-          data-testid="scene-replay"
-          data-scene={x.id}
-          onClick={(e) => (e.detail > 0 && justMoved() ? undefined : replayScene(x.id))}
-        >
-          {x.name}
-        </button>
-      ))}
+    <div
+      class={`act-band${art ? ' has-art' : ''}${play ? ' plays' : ''}`}
+      data-testid="act-band"
+      data-act={act}
+      data-scene={scene?.id}
+      style={art ? { backgroundImage: `url(${art})` } : undefined}
+      role={play ? 'button' : undefined}
+      tabIndex={play ? 0 : undefined}
+      title={scene ? `Play the scene: ${scene.name}` : undefined}
+      // Not the second click of a double-click on a modal's last button.
+      onClick={play && ((e) => (e.detail > 0 && justMoved() ? undefined : play()))}
+      onKeyDown={
+        play &&
+        ((e) => {
+          if (e.key !== 'Enter' || e.repeat) return;
+          e.preventDefault();
+          play();
+        })
+      }
+    >
+      <span class="act-number">Act {act}</span>
+      <span class="act-name">{name}</span>
     </div>
   );
+}
+
+/** The acts whose bands show: those reached, then with Cheats on every act with a scene
+ * not reached yet. */
+function bands(v: View, cheats: boolean): { act: number; name: string; reached: boolean }[] {
+  const out = v.acts.map((a) => ({ act: a.act, name: a.name, reached: true }));
+  if (!cheats) return out;
+  for (let act = (out.at(-1)?.act ?? 0) + 1; ; act++) {
+    const s = sceneForAct(act);
+    if (!s) break;
+    out.push({ act, name: s.act_name, reached: false });
+  }
+  return out;
 }
 
 /** A finished quest's panels: its story's, then its payoff's. */
@@ -190,19 +214,10 @@ export function Story({ s }: { s: Store }) {
   return (
     <div class="panel story-panel" data-panel="story">
       <h2>Story</h2>
-      <Scenes />
       <div class="story-timeline" data-testid="story-timeline">
-        {v.acts.map((a) => (
-          <section key={a.act} class="story-act" data-act={a.act}>
-            <div
-              class={`act-band${actBand(a.act) ? ' has-art' : ''}`}
-              data-testid="act-band"
-              data-act={a.act}
-              style={actBand(a.act) ? { backgroundImage: `url(${actBand(a.act)})` } : undefined}
-            >
-              <span class="act-number">Act {a.act}</span>
-              <span class="act-name">{a.name}</span>
-            </div>
+        {bands(v, s.cheatsEnabled).map((a) => (
+          <section key={a.act} class="story-act" data-act={a.act} data-reached={a.reached ? '1' : '0'}>
+            <ActBand act={a.act} name={a.name} />
             {done
               .filter((q) => q.act === a.act)
               .map((q) => (

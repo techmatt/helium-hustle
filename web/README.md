@@ -134,9 +134,10 @@ keep its box.
   research, jump ahead N days, the **cheat building** (a hazard-striped *Cheat Fountain*
   card at the foot of the Buildings panel while Cheats are on; its numbers:
   `crates/hh-core/src/cheat.rs`); the **accelerators**: the autopilot with its default
-  player and boost ([simulator.md](../docs/simulator.md#accelerators)). Engine actions, so
+  player and boost ([simulator.md](../docs/simulator.md#accelerators)); **Set current
+  quest** (docs/rulings/sim.md). Engine actions, so
   replay stays exact; any cheat marks the game cheated in its save (shown in the debug
-  info, not the bottom bar), the autopilot ACCELERATED too.
+  info only), the autopilot ACCELERATED too.
 - **The autoplayer** (docs/rulings/sim.md; `hh_sim::live`, the wasm `Autoplayer`): one
   select per parameter `autoplayer_info` lists. `runTicks` stops at each of its looks and
   applies its actions through `applyNow` (the path `act` takes); a modal holding the clock

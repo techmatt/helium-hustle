@@ -1,7 +1,7 @@
 //! Debug cheats (the web debug menu's Cheats section). They are actions like
 //! any other, so a cheated game replays exactly; any cheat marks the game
 //! (`GameState::cheated`) for good. No rule reads the mark. The accelerators
-//! (boost, autopilot, cheat building, complete research) also mark it
+//! (boost, autopilot, cheat building, complete research, complete quest) also mark it
 //! `accelerated`; the boost is read through
 //! [`boosted`] and the boredom multiplier, the cheat building through [`tick`].
 
@@ -97,6 +97,10 @@ pub fn apply(r: &Rules, g: &mut GameState, c: &Cheat) -> Result<(), String> {
                     g.note("research", &item.id);
                 }
             }
+            g.accelerated = true;
+        }
+        Cheat::CompleteQuest => {
+            crate::modules::events::force_complete(r, g)?;
             g.accelerated = true;
         }
     }

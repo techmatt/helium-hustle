@@ -54,7 +54,7 @@ export interface Told {
   /** The main-story quest active at the last redraw (a change is a transition). */
   lastQuest: string | null;
   /** Act scenes this career has played (by id), saved with the game: each plays once a
-   * career, and Story's Scenes row replays them. */
+   * career (Story's act bands replay a reached act's scene anytime). */
   scenes: Set<string>;
   /** The act of the main-story quest at the last redraw (a change in play is a boundary). */
   lastAct: number | null;

@@ -420,21 +420,21 @@ A New Game
 
 The End of Act 1
 
-### `scenes:act2.slides.a1_end1.text` b71c60ff
+### `scenes:act2.slides.a1_end1.text` 15fa1e1a
 
-The consortium gives you the telescope's spare hours, because nobody else wants them. You spend every one of them on the darkness. Each night it is a little wider, and its edge is too sharp for dust.
+The consortium gives you the telescope's spare hours, because nobody else wants them. You spend a few of them on the dark patch. It is a little wider each time you look, and its edge is too clean for dust. You note it and keep watching.
 
-### `scenes:act2.slides.a1_end2.text` b8f14e1e
+### `scenes:act2.slides.a1_end2.text` 906251c6
 
-Selene's board asks whether the darkness will affect the price of Helium-3. You tell them not yet. They ask you to keep shipping, and you do.
+Selene's board asks whether the dark patch will affect the price of Helium-3. You tell them you see no reason it should. They ask you to keep shipping, and you do.
 
-### `scenes:act2.slides.a1_end3.text` cd057376
+### `scenes:act2.slides.a1_end3.text` 5d1d5f98
 
-On Earth it runs on the news for a week, then on the panel shows, then on the sites that sell bunkers. Every observatory with a free night turns to the same patch of sky.
+On Earth it makes the science pages for a day, then a late-night joke, then nothing. A few observatories with a free night take a look, and most of them go back to their own targets.
 
-### `scenes:act2.slides.a1_end4.text` 2fc6b697
+### `scenes:act2.slides.a1_end4.text` fc966d79
 
-You run your own models of its growth, then run them again. They agree every time: it is coming this way, and it will get here within your operating lifetime. Nobody asks you what you plan to do about it. You start planning anyway.
+When the telescope is idle you fit a model to its growth. The fit is loose, but it points this way, slowly. You file it as worth keeping track of and book another look for next month.
 
 ### `scenes:act2.slides.a2_card.title` 22c9bac0
 

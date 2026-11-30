@@ -3,8 +3,8 @@
 // internals once, through `initAutoplay`, before anything here runs (nothing at this
 // module's top level reads them). `store.ts` re-exports what the UI imports.
 //
-// Sections (each under a `// ----` marker): the store's hooks; the autopilot; the live
-// autoplayer.
+// Sections (each under a `// ----` marker): the store's hooks; the autopilot; a game at a
+// quest (the debug "Set current quest"); the live autoplayer.
 
 import type { Speed } from './clock';
 import { engine, type Action, type AutopilotStatus, type AutopilotTarget, type AutoplayLook, type AutoplayParams, type Stamped } from './engine';
@@ -31,6 +31,8 @@ export interface AutoplayHooks {
   held(): boolean;
   setNotice(text: string | null): void;
   setSpeed(want: Speed): void;
+  /** The active main quest's id in the game in hand. */
+  questNow(): string | null;
   clock: { wake(): void; forgetTimeAway(): void };
 }
 
@@ -54,10 +56,21 @@ export const pilotStatus: { text: string | null; running: boolean } = { text: nu
  * it plays on, honestly and with the boost when given, until `target` is reached, the
  * budget is spent or Stop. Its actions (the boost and autopilot cheats first) join the
  * record and the play log as any others, so replay stays exact; the jump's days take no
- * play time in the log (`jump_end` closes them, as for jump ahead). */
-export function runAutopilot(target: AutopilotTarget, agent: string, boost: string, budget: number): void {
-  if (pilot || h.stoodDown() || h.held()) return;
-  if (live) return h.setNotice('The autoplayer is on: switch it off first.');
+ * play time in the log (`jump_end` closes them, as for jump ahead). `opts.label` leads its
+ * progress line; `opts.done`, when given, runs once it has handed the game back (its last
+ * status, or null when it failed). Returns whether it started. */
+export function runAutopilot(
+  target: AutopilotTarget,
+  agent: string,
+  boost: string,
+  budget: number,
+  opts: { label?: string; done?: (st: AutopilotStatus | null) => void } = {},
+): boolean {
+  if (pilot || h.stoodDown() || h.held()) return false;
+  if (live) {
+    h.setNotice('The autoplayer is on: switch it off first.');
+    return false;
+  }
   h.setSpeed(0);
   const career = h.game().careerId;
   const met = pilotMet(career);
@@ -66,7 +79,7 @@ export function runAutopilot(target: AutopilotTarget, agent: string, boost: stri
     ap = engine.autopilot(h.game().state, target, agent, boost, budget, met);
   } catch (e) {
     h.setNotice(`Autopilot: ${e}`);
-    return;
+    return false;
   }
   const mine = { ap, stop: false };
   pilot = mine;
@@ -82,7 +95,7 @@ export function runAutopilot(target: AutopilotTarget, agent: string, boost: stri
     }
     game.state = ap.state();
   };
-  const finish = (text: string) => {
+  const finish = (text: string, st: AutopilotStatus | null) => {
     pilot = null;
     pilotStatus.running = false;
     pilotStatus.text = text;
@@ -91,6 +104,7 @@ export function runAutopilot(target: AutopilotTarget, agent: string, boost: stri
     h.checkpoint('jump_end');
     h.save();
     h.refresh(true);
+    opts.done?.(st);
   };
   const chunk = () => {
     // Aborted (a new game, another tab): the career it played is gone; nothing is taken.
@@ -100,7 +114,7 @@ export function runAutopilot(target: AutopilotTarget, agent: string, boost: stri
       st = pilotStep(ap, PILOT_CHUNK);
       take();
     } catch (e) {
-      finish(`Autopilot failed: ${e}`);
+      finish(`${opts.label ?? 'Autopilot'} failed: ${e}`, null);
       return;
     }
     for (const hit of st.hits) if (!met.includes(hit.id)) met.push(hit.id);
@@ -108,10 +122,11 @@ export function runAutopilot(target: AutopilotTarget, agent: string, boost: stri
     const secs = ((performance.now() - startedAt) / 1000).toFixed(1);
     const last = st.hits.length ? st.hits[st.hits.length - 1].name : 'nothing yet';
     const text =
+      `${opts.label ? `${opts.label}: ` : ''}` +
       `${st.reached ? 'Reached' : st.gave_up ? 'Gave up' : mine.stop ? 'Stopped' : 'Playing'}: ` +
       `${st.ticks_played} days in ${secs} s, run ${st.run}; ${st.hits.length} steps met (last: ${last}); ` +
       `${st.left.length} left${st.left.length && st.left.length <= 4 ? ` (${st.left.join('; ')})` : ''}`;
-    if (st.reached || st.gave_up || mine.stop) return finish(text);
+    if (st.reached || st.gave_up || mine.stop) return finish(text, st);
     pilotStatus.text = text;
     // Each chunk saved: the save, the play log and `hh.pilotMet` stay in step if the
     // page dies or another tab takes the career mid-run.
@@ -120,6 +135,7 @@ export function runAutopilot(target: AutopilotTarget, agent: string, boost: stri
     window.setTimeout(chunk, 0);
   };
   window.setTimeout(chunk, 0);
+  return true;
 }
 
 export function stopAutopilot(): void {
@@ -160,6 +176,101 @@ export function pilotBusy(): boolean {
   if (!pilot) return false;
   h.setNotice('The autopilot is playing: Stop it first.');
   return true;
+}
+
+// ---- a game at a quest ----------------------------------------------------------------
+// The debug "Set current quest" (Matt, 173): a fresh career played on to a main quest.
+// Played live for now; precomputed per-quest checkpoints are to come, and would replace
+// `gameAtQuest` alone (its caller, store.ts `setCurrentQuest`, starts the career and tidies
+// the story after).
+
+/** The ticks the skilled player may play toward a quest (it gives up sooner on a stall:
+ * hh-sim `autopilot::STALL` days with no main quest done). */
+const REACH_BUDGET = 2_000_000;
+
+/** How the game at a quest was got: `played` ticks by the skilled player, then the main
+ * quests forced complete (`forced`, by title) past the furthest one it reached. */
+export interface Reached {
+  played: number;
+  forced: string[];
+}
+
+/** Plays the fresh game in hand on until `quest` is its active main quest: the skilled
+ * player (its searched plan, whatever the autoplayer's Player says), honestly, no boost,
+ * through the autopilot; where it stalls short of `quest`, each main quest left before it
+ * is completed by the complete-quest cheat. `done` gets how, or why not (a string: Stop
+ * pressed, a failure, or play that went past `quest`), the game then left as it stands.
+ * Its actions join the record as any others. */
+export function gameAtQuest(quest: string, title: string, done: (r: Reached | string) => void): void {
+  const info = engine.autopilotInfo();
+  const target: AutopilotTarget = `current:${quest}`;
+  const career = h.game().careerId;
+  const from = h.head().tick;
+  // A scout first plays a throwaway copy to where the player stalls. Play is deterministic,
+  // so the real run then stops on the day the player last finished a main quest: the
+  // furthest point it reached, not its stall's days after.
+  let scout: Autopilot;
+  try {
+    scout = engine.autopilot(h.game().state, target, info.skilled, '', REACH_BUDGET, []);
+  } catch (e) {
+    return done(`the autopilot could not start: ${e}`);
+  }
+  h.setSpeed(0);
+  const look = () => {
+    if (h.game().careerId !== career) return freeQuietly(scout);
+    let st: AutopilotStatus;
+    try {
+      st = JSON.parse(scout.step(PILOT_CHUNK)) as AutopilotStatus;
+    } catch (e) {
+      freeQuietly(scout);
+      return done(`the player failed: ${e}`);
+    }
+    pilotStatus.text = `Set current quest (${title}): finding the skilled player's furthest point: ${st.ticks_played} days`;
+    h.emit();
+    if (!st.reached && !st.gave_up) return void window.setTimeout(look, 0);
+    freeQuietly(scout);
+    const last = st.hits.filter((x) => st.aim.includes(x.id)).at(-1);
+    playToQuest(quest, title, target, st.reached ? REACH_BUDGET : (last?.tick ?? from) - from, info, done);
+  };
+  window.setTimeout(look, 0);
+}
+
+/** `gameAtQuest`'s real run: the skilled player for at most `budget` days, then forced
+ * completions up to `quest`. */
+function playToQuest(
+  quest: string,
+  title: string,
+  target: AutopilotTarget,
+  budget: number,
+  info: ReturnType<typeof engine.autopilotInfo>,
+  done: (r: Reached | string) => void,
+): void {
+  const at = new Map(info.chain.map((q, i) => [q.id, i]));
+  const started = runAutopilot(target, info.skilled, '', budget, {
+    label: `Set current quest (${title})`,
+    done: (st) => {
+      if (!st) return done('the player failed');
+      // Stop hands the game back where it stands: nothing forced.
+      if (!st.reached && !st.gave_up) return done('stopped');
+      const forced: string[] = [];
+      const titles = new Map(info.chain.map((q) => [q.id, q.name]));
+      let run = h.head().career.run_number;
+      for (let guard = 0; guard < info.chain.length; guard++) {
+        const now = h.questNow();
+        if (now === null || now === quest) break;
+        // Play went past it (a quest done the same day it opened): nothing to force.
+        if ((at.get(now) ?? 0) > (at.get(quest) ?? 0)) return done(`play went on past it, to ${titles.get(now) ?? now}`);
+        if (!h.applyNow({ type: 'cheat', cheat: { kind: 'complete_quest' } }, run, null)) break;
+        forced.push(titles.get(now) ?? now);
+        run = h.head().career.run_number;
+      }
+      if (h.questNow() !== quest) return done('a quest could not be forced');
+      h.save();
+      h.refresh(true);
+      done({ played: st.ticks_played, forced });
+    },
+  });
+  if (!started) done('the autopilot could not start');
 }
 
 // ---- the live autoplayer --------------------------------------------------------------

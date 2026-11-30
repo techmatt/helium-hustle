@@ -16,6 +16,7 @@ import {
   runAutopilot,
   setCheatsEnabled,
   setHideSeenPopups,
+  setCurrentQuest,
   setNotice,
   stopAutopilot,
   type Store,
@@ -196,6 +197,7 @@ function Debug({ s }: { s: Store }) {
             <span class="muted small">The cheat building is on the Buildings panel while Cheats is on.</span>
           </p>
           <Accelerators s={s} />
+          <SetQuest />
           <Checkpoints />
           <p>
             Jump ahead{' '}
@@ -215,6 +217,38 @@ function Debug({ s }: { s: Store }) {
         </div>
       )}
     </Section>
+  );
+}
+
+/** Set current quest (Matt, 173): every main quest in chain order; picking one starts a new
+ * career played on to it (store.ts `setCurrentQuest`), its progress in the autopilot's line. */
+function SetQuest() {
+  const chain = engine.autopilotInfo().chain;
+  return (
+    <p>
+      <label>
+        Set current quest{' '}
+        <select
+          id="set-quest"
+          value=""
+          disabled={pilotStatus.running}
+          onChange={(e) => {
+            const el = e.target as HTMLSelectElement;
+            const quest = el.value;
+            el.value = '';
+            if (quest) setCurrentQuest(quest);
+          }}
+        >
+          <option value="">Pick a quest…</option>
+          {chain.map((q) => (
+            <option key={q.id} value={q.id}>
+              {q.name}
+            </option>
+          ))}
+        </select>
+      </label>{' '}
+      <span class="muted small">A new career: the skilled player plays to it, then any quest it can't reach is forced complete.</span>
+    </p>
   );
 }
 

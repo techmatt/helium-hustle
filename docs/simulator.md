@@ -99,14 +99,13 @@ rules, skipping what today's game refuses, and prints where they first stop work
 
 ### Accelerators
 
-Debug only, one bot (`live::Seat`: an agent, its look gap, its new-run hook) with two
-drivers. The **autopilot** (`autopilot.rs`, the debug menu's cheats, with its default
+Debug only, one bot (`live::Seat`) with two drivers. The **autopilot** (`autopilot.rs`, the debug menu's cheats, with its default
 boost, [rules](rules/README.md#cheats)) plays on toward the **next milestone**, the **next
-main-quest step** or **everything** (steps: `configs/sim/milestones.json` and the `story`
+main-quest step**, **everything** or a main quest made **current** (steps: `configs/sim/milestones.json` and the `story`
 events not `never`); its drivers (`DEFAULT_AGENT`) switch after a long stall. A boost or
 autopilot marks the career `accelerated`, a speed past 200x its log: `playlog` says so,
 `vs-human` refuses it (`--include-accelerated`), the autopilot's days count as jumped.
-`accelerate` plays a fresh career so natively. The **live autoplayer** (`live.rs`; web:
+`accelerate` plays a fresh career natively. The **live autoplayer** (`live.rs`; web:
 `store.ts`, `ui/Autoplay.tsx`) plays the page's game at its speed (`live::spec`: player and
 ideology to a plan), marking nothing `accelerated`. Its moves are `by: "autoplayer"`;
 `vs-human --skilled` reads the human from after its last move or switch-off

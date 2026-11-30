@@ -1541,6 +1541,16 @@ tr.is-new td:first-child {
   font-weight: 600;
   letter-spacing: 0.02em;
 }
+/* A band whose act has a scene plays it on a click (Story.tsx `ActBand`). */
+.act-band.plays {
+  cursor: pointer;
+}
+.act-band.plays:hover,
+.act-band.plays:focus-visible {
+  outline: none;
+  border-color: #f5a524;
+  box-shadow: 0 0 0 1px #f5a524, 0 0 14px rgb(245 165 36 / 35%);
+}
 /* A finished beat's title, after its quest picture's thumbnail when it has one. */
 .beat-head {
   display: flex;
@@ -2498,17 +2508,16 @@ button.go:hover:not(:disabled) {
   vertical-align: 1px;
 }
 
-/* Story's Scenes row: a replay button per act scene played. */
-.story-scenes {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin: 0 0 10px;
-}
-
 /* ---- act scenes (Scene.tsx): full screen, the painting under a dark fade at its foot;
    the same in both themes (the art and its fade carry the colors) ---- */
+/* Opaque for the whole scene (App.tsx): a slide's fade-in goes through black, never
+   through the game UI. */
+.scene-back {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #07060a;
+}
 .scene {
   position: fixed;
   inset: 0;

@@ -1,8 +1,8 @@
 """Turns 172's raw scene panel draws (art/scene_panels_r1/raw/<slide>-<n>.png, 3:2) into webp.
 
 - Every kept candidate: art/scene_panels_r1/web/<slide>-<n>.webp (center 16:9 crop, 1920 wide).
-- Each slide's shipped panel: web/src/assets/scenes/<slide>.webp, candidate 1, or the lowest
-  numbered kept candidate when 1 is missing. Slides with no draw get no file (the game falls
+- Each slide's shipped panel: web/src/assets/scenes/<slide>.webp, Matt's pick from the picker
+  (picks.json, 173), else candidate 1, or the lowest numbered kept candidate when 1 is missing. Slides with no draw get no file (the game falls
   back to a dark slide).
 
 Candidates listed in CUT (near-duplicates) are skipped. Run from anywhere; needs Pillow.
@@ -24,6 +24,7 @@ QUALITY = 82
 DRAWS = json.loads((HERE / "prompts.json").read_text(encoding="utf-8"))["draws"]
 SLIDES = list(dict.fromkeys(k.rsplit("-", 1)[0] for k in DRAWS))
 CUT = set(json.loads((HERE / "cut.json").read_text(encoding="utf-8")))
+PICKS = json.loads((HERE / "picks.json").read_text(encoding="utf-8"))
 
 
 def crop_16x9(im: Image.Image) -> Image.Image:
@@ -60,8 +61,9 @@ def main() -> None:
         for n in keys:
             panel(RAW / f"{slide}-{n}.png").save(WEB / f"{slide}-{n}.webp", quality=QUALITY, method=6)
         if keys:
-            (SHIP / f"{slide}.webp").write_bytes((WEB / f"{slide}-{keys[0]}.webp").read_bytes())
-            print(f"process: {slide}: {len(keys)} kept, ships {keys[0]}")
+            ship = PICKS[slide] if PICKS.get(slide) in keys else keys[0]
+            (SHIP / f"{slide}.webp").write_bytes((WEB / f"{slide}-{ship}.webp").read_bytes())
+            print(f"process: {slide}: {len(keys)} kept, ships {ship}")
         else:
             print(f"process: {slide}: no draw, nothing shipped")
 

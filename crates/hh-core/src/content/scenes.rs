@@ -88,6 +88,8 @@ pub struct SceneView {
     pub id: String,
     pub act: u32,
     pub name: String,
+    /// The name of the act it opens (`content/acts.json`).
+    pub act_name: String,
     pub slides: Vec<SlideView>,
     /// The objective modal: the quest's numbered title, the summary's paragraphs, its goal.
     pub quest: String,
@@ -155,6 +157,7 @@ impl Content {
                     id: s.id.clone(),
                     act: s.act,
                     name: s.name.clone(),
+                    act_name: self.acts.iter().find(|a| a.act == s.act).map_or(String::new(), |a| a.name.clone()),
                     slides: s
                         .slides
                         .iter()

@@ -530,6 +530,8 @@ export interface SceneView {
   id: string;
   act: number;
   name: string;
+  /** The name of the act it opens (`content/acts.json`). */
+  act_name: string;
   slides: SlideView[];
   quest: string;
   title: string;
@@ -830,7 +832,9 @@ export const engine = {
    * `target`; `met`: step ids met earlier in the career. Free it when done. */
   autopilot: (state: string, target: AutopilotTarget, agent: string, boost: string, budget: number, met: string[]): wasm.Autopilot =>
     new wasm.Autopilot(state, target, agent, boost, budget, JSON.stringify(met)),
-  autopilotInfo: (): { agent: string; boost: string; steps: { id: string; name: string }[] } =>
+  /** Also the main chain in order (`chain`) and the skilled player's spec (`skilled`), for
+   * the debug "Set current quest". */
+  autopilotInfo: (): { agent: string; boost: string; steps: { id: string; name: string }[]; chain: { id: string; name: string }[]; skilled: string } =>
     JSON.parse(wasm.autopilot_info()),
   /** The live autoplayer (`hh_sim::live`): a sim player that looks when told, returning
    * its actions for the page to apply and the ticks to its next look. Free it when done. */
@@ -854,7 +858,8 @@ export interface AutoplayLook {
   next: number;
 }
 
-export type AutopilotTarget = 'milestone' | 'quest' | 'end';
+/** `current:<quest id>`: until that main quest is the active one (gives up on a stall). */
+export type AutopilotTarget = 'milestone' | 'quest' | 'end' | `current:${string}`;
 
 /** `hh_sim::autopilot::Status`. */
 export interface AutopilotStatus {

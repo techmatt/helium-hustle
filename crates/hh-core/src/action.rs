@@ -88,6 +88,11 @@ pub enum Cheat {
     CheatBuilding,
     /// Completes every research item not done this run, free.
     CompleteResearch,
+    /// Completes the active main quest as play would (its unlocks and
+    /// `on_complete` grants), its condition unmet: the debug "Set current
+    /// quest" uses it past where a sim player gets. Refused on a quest that
+    /// never completes (the Epilogue).
+    CompleteQuest,
 }
 
 /// The career's debug boost (`Cheat::Boost`): factors, 1 = off.

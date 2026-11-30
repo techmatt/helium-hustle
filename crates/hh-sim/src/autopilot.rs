@@ -79,6 +79,10 @@ pub enum Target {
     Quest,
     /// Every step.
     End,
+    /// Every main quest before this one (a chain quest's id), so that it is the active
+    /// main quest: the debug "Set current quest". It gives up early, after [`STALL`]
+    /// ticks with none of them met, at the furthest point the player got to.
+    Current(&'static str),
 }
 
 impl Target {
@@ -87,7 +91,13 @@ impl Target {
             "milestone" => Ok(Target::Milestone),
             "quest" => Ok(Target::Quest),
             "end" => Ok(Target::End),
-            _ => Err(format!("autopilot: unknown target {s:?} (milestone, quest, end)")),
+            _ => match s.strip_prefix("current:") {
+                Some(q) => match content().events.iter().find(|e| e.is_chain() && e.id == q) {
+                    Some(e) => Ok(Target::Current(e.id.as_str())),
+                    None => Err(format!("autopilot: {q:?} is no main quest")),
+                },
+                None => Err(format!("autopilot: unknown target {s:?} (milestone, quest, end, current:<quest>)")),
+            },
         }
     }
 }
@@ -138,6 +148,10 @@ pub struct Autopilot {
     hits: Vec<Hit>,
     played: u64,
     budget: u64,
+    /// `Target::Current`: give up after [`STALL`] ticks with no aimed step met.
+    stall_stop: bool,
+    /// `played` when an aimed step was last met.
+    aim_since: u64,
 }
 
 /// What [`Autopilot::step_watched`] tells its watcher.
@@ -191,6 +205,8 @@ impl Autopilot {
             hits: Vec::new(),
             played: 0,
             budget,
+            stall_stop: matches!(target, Target::Current(_)),
+            aim_since: 0,
         };
         ap.met = ap.met_now();
         ap.met.extend(known.iter().filter(|k| ap.steps.iter().any(|x| x.id == **k)).cloned());
@@ -199,6 +215,15 @@ impl Autopilot {
             Target::Milestone => open.iter().find(|x| x.id.starts_with("milestone:")).map(|x| vec![x.id.clone()]),
             Target::Quest => open.iter().find(|x| x.id.starts_with("quest:")).map(|x| vec![x.id.clone()]),
             Target::End => Some(open.iter().map(|x| x.id.clone()).collect()),
+            Target::Current(q) => Some(
+                content()
+                    .events
+                    .iter()
+                    .filter(|e| e.is_chain())
+                    .take_while(|e| e.id != q)
+                    .map(|e| format!("quest:{}", e.id))
+                    .collect(),
+            ),
         }
         .unwrap_or_default();
         if let Some(b) = boost {
@@ -206,11 +231,12 @@ impl Autopilot {
             ap.s.apply(&Action::Cheat { cheat: a })?;
         }
         let name = match target {
-            Target::Milestone => "milestone",
-            Target::Quest => "quest",
-            Target::End => "end",
+            Target::Milestone => "milestone".to_string(),
+            Target::Quest => "quest".to_string(),
+            Target::End => "end".to_string(),
+            Target::Current(q) => format!("current:{q}"),
         };
-        ap.s.apply(&Action::Cheat { cheat: Cheat::Autopilot { target: name.to_string() } })?;
+        ap.s.apply(&Action::Cheat { cheat: Cheat::Autopilot { target: name } })?;
         Ok(ap)
     }
 
@@ -237,6 +263,9 @@ impl Autopilot {
             if self.met.insert(id.clone()) {
                 if let Some(st) = self.steps.iter().find(|x| x.id == id) {
                     self.since = self.played;
+                    if self.aim.contains(&id) {
+                        self.aim_since = self.played;
+                    }
                     self.hits.push(Hit {
                         id,
                         name: st.name.clone(),
@@ -252,6 +281,11 @@ impl Autopilot {
         self.aim.iter().all(|a| self.met.contains(a))
     }
 
+    /// The budget is spent, or (`Target::Current`) the aimed steps stalled.
+    fn out_of_time(&self) -> bool {
+        self.played >= self.budget || (self.stall_stop && self.played - self.aim_since >= STALL)
+    }
+
     /// Plays up to `ticks` more ticks (looks included), stopping early once the
     /// target is reached or the budget is spent.
     pub fn step(&mut self, ticks: u64) -> Status {
@@ -263,7 +297,7 @@ impl Autopilot {
     /// follows an autopilot's days as it follows the page's own.
     pub fn step_watched(&mut self, ticks: u64, mut watch: impl FnMut(Watched, &Session)) -> Status {
         let mut left = ticks;
-        while left > 0 && !self.reached() && self.played < self.budget {
+        while left > 0 && !self.reached() && !self.out_of_time() {
             // Stalled: the next driver takes over at once (a fresh player, as a
             // new seat at the same game).
             if self.specs.len() > 1 && self.played - self.since >= STALL {
@@ -302,7 +336,7 @@ impl Autopilot {
         Status {
             aim: self.aim.clone(),
             reached: self.reached(),
-            gave_up: !self.reached() && self.played >= self.budget,
+            gave_up: !self.reached() && self.out_of_time(),
             ticks_played: self.played,
             driver: self.specs[self.driver].clone(),
             tick: self.s.state.tick,
@@ -455,6 +489,27 @@ mod tests {
         let rec = s_record(&c, 3, &actions, next.state());
         let (replayed, _) = rec.replay().unwrap();
         assert_eq!(replayed.fingerprint(), next.state().fingerprint(), "the autopilot's game replays exactly");
+    }
+
+    #[test]
+    fn current_plays_until_the_quest_is_active_or_gives_up_on_a_stall() {
+        let (_, ms, g) = fresh(5);
+        let skilled = crate::live::spec("skilled", "none").unwrap();
+        let target = Target::parse("current:qtrade").unwrap();
+        let mut ap = Autopilot::new(g.clone(), ms.clone(), &skilled, target, None, 50_000, &[]).unwrap();
+        let st = ap.step(u64::MAX);
+        assert!(st.reached, "{st:?}");
+        assert_eq!(st.aim.len(), 3, "the three quests before 1.4: {:?}", st.aim);
+        assert_eq!(hh_core::modules::events::active_quest(ap.state()).unwrap().id, "qtrade");
+        assert_eq!(ap.state().boost, None, "no boost");
+        assert!(Target::parse("current:qbig_launch").is_err(), "a side quest is no main quest");
+        // The Epilogue is past anything the skilled proxy reaches: it stops at a stall,
+        // long before the budget.
+        let target = Target::parse("current:qepilogue").unwrap();
+        let mut ap = Autopilot::new(g, ms, &skilled, target, None, 1_000_000, &[]).unwrap();
+        let st = ap.step(u64::MAX);
+        assert!(!st.reached && st.gave_up, "{st:?}");
+        assert!(st.ticks_played < 100_000, "{}", st.ticks_played);
     }
 
     #[test]

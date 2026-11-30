@@ -149,7 +149,13 @@ export function App() {
       {live.summary && <Summary s={live} />}
       {/* Never two modals at once: a story chain that came with a retirement waits for
           the summary's Continue (the clock stays stopped throughout). */}
-      {!s.summary && s.storyPages.length > 0 && s.storyPages[0].slide && <Scene slide={s.storyPages[0].slide} scene={s.storyPages[0].quest} />}
+      {/* The backdrop stays for the whole scene, so each slide fades in over black, never
+          over the game behind it. */}
+      {!s.summary && s.storyPages.length > 0 && s.storyPages[0].slide && (
+        <div class="scene-back" data-testid="scene-back">
+          <Scene slide={s.storyPages[0].slide} scene={s.storyPages[0].quest} />
+        </div>
+      )}
       {!s.summary && s.storyPages.length > 0 && !s.storyPages[0].slide && <StoryModal s={s} />}
     </div>
   );

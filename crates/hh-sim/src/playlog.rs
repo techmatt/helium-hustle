@@ -135,7 +135,7 @@ pub fn is_accelerator(a: &Action) -> bool {
     matches!(
         a,
         Action::Cheat {
-            cheat: Cheat::Boost { .. } | Cheat::Autopilot { .. } | Cheat::CheatBuilding | Cheat::CompleteResearch
+            cheat: Cheat::Boost { .. } | Cheat::Autopilot { .. } | Cheat::CheatBuilding | Cheat::CompleteResearch | Cheat::CompleteQuest
         }
     )
 }

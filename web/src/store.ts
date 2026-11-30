@@ -36,6 +36,7 @@ import {
   autoplayLive,
   autoplayLook,
   autoplayRan,
+  gameAtQuest,
   initAutoplay,
   pilotBusy,
   pilotRunning,
@@ -145,6 +146,7 @@ initAutoplay({
   held: () => !!store.summary || store.storyPages.length > 0,
   setNotice,
   setSpeed,
+  questNow: () => engine.view(game.state).quest?.id ?? null,
   clock,
 });
 
@@ -288,13 +290,13 @@ function allScenes(): SceneView[] {
   return scenes;
 }
 
-/** The act scenes this career has played, in content order (Story's Scenes row). */
-export function scenesSeen(): SceneView[] {
-  return allScenes().filter((s) => told.scenes.has(s.id));
+/** The scene opening `act` (its band in Story plays it), if content has one. */
+export function sceneForAct(act: number): SceneView | undefined {
+  return allScenes().find((s) => s.act === act);
 }
 
-/** Story's Scenes row: that scene again, its slides and its objective modal, the clock
- * stopped as for a transition. */
+/** An act band's click in Story: that act's scene again, its slides and its objective
+ * modal, the clock stopped as for a transition. */
 export function replayScene(id: string): void {
   const s = allScenes().find((x) => x.id === id);
   if (s) showPages(scenePages(s));
@@ -744,6 +746,35 @@ export function newGame(seed: string, scenario: Scenario | null, why = 'new game
     save();
     emit();
   }
+}
+
+/** The debug "Set current quest" (Cheats on; Matt, 173): a fresh career, played on until
+ * `quest` is its active main quest (`gameAtQuest`: the skilled player, then forced
+ * completions past where it stalls), with a progress line while it plays. What it played
+ * past pops nothing up; every act scene up to the quest's act counts as seen, so their
+ * bands in Story replay them. The game is left paused. */
+export function setCurrentQuest(quest: string): void {
+  if (stoodDown) return setNotice(ANOTHER_TAB);
+  if (pilotRunning()) return setNotice('The autopilot is playing: Stop it first.');
+  const title = engine.autopilotInfo().chain.find((q) => q.id === quest)?.name ?? quest;
+  newCareer();
+  // The new game's own scene and intro: not for a game set at a quest.
+  store.storyPages = [];
+  setNotice(`Set current quest: the skilled player is playing a new career to ${title}…`);
+  playlog.log('debug', { what: 'set_current_quest', quest });
+  gameAtQuest(quest, title, (r) => {
+    if (typeof r === 'string') return setNotice(`Set current quest: not at ${title} (${r}); the game is as it was left.`);
+    const act = store.view.quest?.act ?? 1;
+    for (const s of allScenes()) if (s.act <= act) told.scenes.add(s.id);
+    save();
+    const days = `${r.played.toLocaleString()} days`;
+    setNotice(
+      r.forced.length === 0
+        ? `Set current quest: at ${title}, played by the skilled player (${days}).`
+        : `Set current quest: at ${title}. The skilled player played ${days} and got no further than ` +
+            `${r.forced[0]}; forced complete: ${r.forced.join(', ')}.`,
+    );
+  });
 }
 
 /** A fresh career on a random seed. */

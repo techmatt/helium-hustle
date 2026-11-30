@@ -106,6 +106,31 @@ fn the_cheat_building_adds_a_thousand_credits_and_ten_to_every_other_shown_incom
 }
 
 #[test]
+fn complete_quest_moves_the_chain_on_and_replays() {
+    let mut s = Session::new(&baseline(), 13, None).unwrap();
+    s.advance(1);
+    let first = crate::modules::events::active_quest(&s.state).unwrap().id.clone();
+    s.apply(&Action::Cheat { cheat: crate::Cheat::CompleteQuest }).unwrap();
+    assert!(s.state.cheated && s.state.accelerated);
+    assert!(s.state.career.completed_quests.contains(&first));
+    s.advance(1);
+    let next = crate::modules::events::active_quest(&s.state).unwrap().id.clone();
+    assert_ne!(next, first);
+    let (g, warnings) = Record::from_json(&s.record().to_json()).unwrap().replay().unwrap();
+    assert!(warnings.is_empty(), "{warnings:?}");
+    assert_eq!(g.fingerprint(), s.state.fingerprint());
+    // The chain's end never completes.
+    let chain: Vec<_> = crate::content::content().events.iter().filter(|e| e.is_chain()).collect();
+    for _ in 0..chain.len() {
+        if s.apply(&Action::Cheat { cheat: crate::Cheat::CompleteQuest }).is_err() {
+            break;
+        }
+    }
+    assert_eq!(crate::modules::events::active_quest(&s.state).unwrap().id, chain.last().unwrap().id);
+    assert!(s.apply(&Action::Cheat { cheat: crate::Cheat::CompleteQuest }).is_err());
+}
+
+#[test]
 fn complete_all_research_finishes_every_item_and_marks_the_game() {
     let mut s = Session::new(&baseline(), 12, None).unwrap();
     s.apply(&Action::Cheat { cheat: crate::Cheat::CompleteResearch }).unwrap();

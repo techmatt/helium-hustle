@@ -302,6 +302,27 @@ fn complete(g: &mut GameState, q: &Event) {
     g.note("quest", &q.id);
 }
 
+/// The complete-quest cheat (`cheat.rs`): the active main quest starts (if it hadn't) and
+/// completes as in play, whether or not its condition holds; its sub-objectives latch as
+/// done. A `never` quest (the chain's end) is refused.
+pub(crate) fn force_complete(r: &Rules, g: &mut GameState) -> Result<(), String> {
+    let Some(q) = active_quest(g) else {
+        return Err("cheat: no active quest".into());
+    };
+    if matches!(q.condition, Condition::Never) {
+        return Err(format!("cheat: {} never completes", q.id));
+    }
+    start(g, q);
+    latch(r, g, q);
+    if let Condition::AllOf { sub_objectives } = &q.condition {
+        for s in sub_objectives {
+            g.career.completed_sub_objectives.insert(sub_key(&q.id, &s.id));
+        }
+    }
+    complete(g, q);
+    Ok(())
+}
+
 /// End of tick: the active quest completes if its condition holds (and the
 /// next may too, the same day); then each one-off event not yet fired this
 /// run fires if triggered and its condition holds; then each side quest not

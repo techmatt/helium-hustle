@@ -9,7 +9,8 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   155). The layout is kept.
   Earth lives in the paintings, with no globe over the middle column. Resource colors are
   never hidden. A **light theme** for debugging stays, 1:1 with dark: same layout, markup and art, only color tokens swap. "Flash"/3D (a live
-  view of the base growing) comes later; plan a home for it, build later.
+  view of the base growing) comes later; plan a home for it, build later. Act 1's void is
+  painted subtle, never dramatic (story-ui.md, *Act 1's void*).
 - **Project and research art (2026-11-25, project_art_r1, research_glyphs_r1).** Project cards
   carry a picture in the building cards' style and place (96 px, under the title beside the
   text; the funding rows run full width below). Research cards lead their title with a 22 px

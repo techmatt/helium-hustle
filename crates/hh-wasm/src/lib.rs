@@ -431,14 +431,24 @@ fn milestones() -> Result<hh_sim::milestones::Milestones, JsValue> {
 }
 
 /// The autopilot's defaults and every step it knows (milestones, then
-/// main-quest steps): `{"agent", "boost", "steps": [{id, name}]}`.
+/// main-quest steps): `{"agent", "boost", "steps": [{id, name}]}`; and for the debug
+/// "Set current quest", the main chain in order (`chain`: `[{id, name}]`, its display
+/// name numbered) and the skilled player's spec (`skilled`).
 #[wasm_bindgen]
 pub fn autopilot_info() -> Result<String, JsValue> {
     let ms = milestones()?;
+    let chain: Vec<_> = hh_core::content::content()
+        .events
+        .iter()
+        .filter(|e| e.is_chain())
+        .map(|e| serde_json::json!({ "id": e.id, "name": e.title }))
+        .collect();
     Ok(to_json(&serde_json::json!({
         "agent": hh_sim::autopilot::DEFAULT_AGENT,
         "boost": hh_sim::autopilot::DEFAULT_BOOST,
         "steps": hh_sim::autopilot::steps(&ms),
+        "chain": chain,
+        "skilled": hh_sim::live::spec("skilled", "none").map_err(err)?,
     })))
 }
 

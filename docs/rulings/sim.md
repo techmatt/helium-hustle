@@ -105,6 +105,15 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
 - **Roster (131, default).** Fixtures `random`, `greedy`; tiers casual (`casual`), medium
   (`author`), skilled (`oracle`); the measure `handsoff`; the human models. None retired
   ([agents.md](../agents.md), *Roster*).
+- **Set current quest (Matt, 2026-11-29; 173).** A debug dropdown (Cheats on) of every main
+  quest in chain order. A pick starts a fresh career that the skilled player (`live::spec`'s
+  skilled, whatever the toolbar's Player) plays headless, no boost, until that quest is
+  current (autopilot target `current:<quest>`), with a progress line. Where it stalls short
+  (`STALL` days with no main quest done), the game is taken from the day it last finished
+  one (a scout run finds it; play is deterministic) and the complete-quest cheat finishes
+  each quest left; the notice says so. Every scene up to the quest's act counts as seen. Played live for
+  now: precomputed per-quest checkpoints come later and replace `gameAtQuest`
+  (`web/src/autoplay.ts`) alone.
 - **The live autoplayer (Matt, 2026-11-28; 158).** A sim player Matt hands his live game to
   and takes back (web/README.md, *The autoplayer*): a debug toolbar in the bottom bar, cheats
   on only: On/Off, Player (casual, medium, skilled: the skilled proxy `author:plan=skilled`,
