@@ -62,13 +62,20 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
   DRAFT in the text. Act 1 is named "First Light" (Matt, 172); a card shows "Act N: <its
   act's name>" from acts.json, which names the design doc's five acts (174); a row's own
   title only where it differs. A slide with no painting is a
-  plain dark slide. The panels shipped are Matt's picks from `scene_panels_r1` (173).
-- **Act 1's void (Matt, 2026-11-29, 172 picks; 173).** In Act 1 the void in the sky is
-  subtle, not dramatic: a small, quiet absence most people aren't yet concerned about, and
-  art and prose must not oversell it. In the first timeline HELIOS-1 isn't overly concerned
-  either: its reaction is "noted, worth keeping track of", not alarm. First-timeline framing
-  stays in once-per-career content (scenes); text that repeats across timelines stays
-  neutral, since the later timelines matter more. Every art brief that shows it carries this.
+  plain dark slide. The panels shipped are Matt's picks from `scene_panels_r1` (173), but
+  the end of Act 1 (`a1_end1`-`a1_end4`, `a2_card`), which shows `scene_panels_r2`'s first
+  candidates (175) until he picks.
+- **Act 1's faint transits (Matt, 2026-11-30; 175; replaces 173's subtle void).** The
+  telescope doesn't see a void. It sees a scatter of faint transits: tiny dips in starlight,
+  the way exoplanets are found, across a handful of distant stars in one region of the sky.
+  They're barely above the noise and don't repeat on a planet's schedule. Plotted by date,
+  they drift slowly from star to star. The error bars are wide, and the likeliest
+  explanations are noise, starspots or uncatalogued planets. HELIOS-1 only notes it and keeps
+  watching, and Earth doesn't care. Art and prose never show a dark patch, a starless void or
+  anything dramatic (a light-curve or transit motif only small and understated; no visible
+  ships). First-timeline framing stays in once-per-career content (scenes); text that repeats
+  across timelines stays neutral, since the later timelines matter more. Every art brief for
+  Act 1's sky carries this.
 - **Story cards (Matt, 2026-11-25; 108).** Every card in Story, main or side, starts
   collapsed: its picture, title (a ✓ once finished) and its story's first line with "…";
   an unfinished one also its progress. A click expands it to its story, one panel at a time

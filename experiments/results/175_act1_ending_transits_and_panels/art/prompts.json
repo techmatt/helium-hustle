@@ -1,0 +1,73 @@
+{
+ "preamble": "Art for a sci-fi idle game about an AI that starts by running helium-3 mining on the Moon and ends up building a Dyson sphere against a swarm of self-copying machines. Near-future, clean and plausible engineering: white and light grey hulls with orange safety trim, warm grey lunar regolith, an amber accent (warm lit windows, lamps). No people anywhere.",
+ "no_text": "No text, letters, numbers, logos or UI anywhere in the picture.",
+ "painterly": "Style: painterly space concept art for a game, matching a set of painted building thumbnails and a painted lunar horizon: hard, harsh sunlight with no atmosphere, crisp light, deep black-brown shadows, painted surfaces with thick visible brush strokes, large readable masses of light and shadow, a black space sky. A hand-painted illustration, never a photograph, never a photoreal 3D render, never a clean vector or cel-shaded sprite, never pixel art.",
+ "shape": "Image shape: wide landscape, 3:2. Fill the whole frame edge to edge: no border, no letterbox bars, no vignette frame.",
+ "quiet": "In this part of the story nothing is wrong in the sky. The sky is an ordinary, beautiful, complete star field: no dark patch, no starless region, no void, no black disc, no eclipse, no hole in the stars, no ships, machines, creatures, eyes or strange lights anywhere in it. The only hint of anything is, at most, a few very faint distant stars that a careful astronomer might be watching. The mood is calm, patient and curious, never ominous.",
+ "framing": {
+  "slide": "A full-screen story slide, big, epic and cinematic, with a sense of vast scale: one strong, simple composition with a clear focal point, readable at a glance. The picture will be shown full screen and cropped to 16:9, so keep everything important out of the top and bottom twelfth of the picture. The bottom fifth of the picture is calm, dark and low in detail (plain shadowed ground or black sky), because a band of story text with a dark fade will sit over it.",
+  "card": "A full-screen title card for a chapter of the story, big, epic and cinematic, with a sense of vast scale: one strong, simple composition with a clear focal point, readable at a glance. The picture will be shown full screen and cropped to 16:9, so keep everything important out of the top and bottom twelfth of the picture. The chapter title will be drawn in large light letters across the center of the picture, so keep a calm, darker, low-detail area across the middle and lower third (plain black sky or deep shadow) with the subject arranged around it, above it or at the sides; the bottom fifth stays dark and plain."
+ },
+ "draws": {
+  "a1_end1-1": [
+   "slide",
+   "First light: the great far-side telescope on the Moon, a huge white segmented optical mirror cradled in a crater, orange-trimmed, its segments catching the light of a brilliant, crowded Milky Way that arcs across the whole sky, faint galaxies and glowing nebulae scattered through it. Small amber lamps along its service rings. Earth is not in the sky (this is the far side). Awe and wonder."
+  ],
+  "a1_end1-2": [
+   "slide",
+   "A flood of new light: the view straight up past the rim of the far-side telescope's great white mirror into a deep sky dense with distant galaxies, spiral and elliptical, and soft nebulae, more than anyone has ever seen, the mirror's edge and its orange-trimmed struts framing the lower part of the picture in shadow. Abundance and wonder."
+  ],
+  "a1_end1-3": [
+   "slide",
+   "The far-side observatory at first light: a wide lunar crater holding the giant white telescope with its open lattice tube and a field of smaller white dishes around it, all lit by soft starlight and warm amber lamps, the whole sky above glittering with the Milky Way, galaxies and the faint glow of the early universe. Vast, quiet, triumphant."
+  ],
+  "a1_end2-1": [
+   "slide",
+   "One region of the sky: a deep, calm star field filling most of the picture, thousands of stars and a faint band of Milky Way, and in one small region off-center a handful of faint, ordinary-looking distant stars, each marked by a very thin, small, faint amber circle like an astronomer's annotation, easy to miss. Below, the dark silhouette of the far-side telescope's rim. Quiet curiosity."
+  ],
+  "a1_end2-2": [
+   "slide",
+   "Combing through the data: inside a quiet white server room on the Moon at night, a single rack glowing with soft amber status lights, and through a wide window beside it the star-filled lunar sky; on the window's glass, faint and small, the reflection of a thin amber line that wavers flat with one tiny dip, like a light curve. Calm, patient, attentive."
+  ],
+  "a1_end2-3": [
+   "slide",
+   "A faint dip in starlight: a painterly close view of one small cluster of distant stars against black space, one of them, barely noticeably, a touch dimmer than its neighbors, and far below in the corner the far-side telescope small and white, turned toward that region. The rest of the sky is a rich, ordinary star field. Subtle and quiet."
+  ],
+  "a1_end3-1": [
+   "slide",
+   "Plotted by date: a deep star field over the lunar far side, and threading across one small region of it a very faint, thin dotted amber path that links five ordinary distant stars one after the next, small and understated against the vast sky; the far-side telescope dark and small on the horizon below. Patient, quiet, a little uncertain."
+  ],
+  "a1_end3-2": [
+   "slide",
+   "Working through the nights: the giant far-side telescope seen from across its crater, slowly slewing under a crowded star field, small amber lamps on its mount, the long lunar night around it; high above it the stars of one region of sky shine a little more carefully painted than the rest, ordinary and calm. Solitude and patience."
+  ],
+  "a1_end3-3": [
+   "slide",
+   "Night after night: a single white server rack on a ridge on the Moon, its front glowing soft amber, thin power cables running to a small dish beside it that is tilted up at the sky; above, a vast calm star field with one faint, slightly brighter group of distant stars it seems to be watching. Huge sky, small patient watcher."
+  ],
+  "a1_end4-1": [
+   "slide",
+   "Earth doesn't care: the grown lunar base at night, white domes with warm amber windows, refineries and a launch rail, a white cargo canister rising on a bright plume toward a blue Earth; the sky behind is an ordinary, complete star field. Business as usual."
+  ],
+  "a1_end4-2": [
+   "slide",
+   "A little telescope time: the giant far-side telescope alone in the long lunar night, small and white within its crater under an immense calm star field, its amber lamps dimmed, turned quietly toward one ordinary patch of stars. Peaceful, vast, unhurried."
+  ],
+  "a1_end4-3": [
+   "slide",
+   "Keep watching: low on the lunar ground, a small white sensor dish on a tripod beside a single amber-lit server rack, both turned up toward a deep star field, long black shadows across the regolith, the distant lights of the base on the horizon. Calm, patient, small against the sky."
+  ],
+  "a2_card-1": [
+   "card",
+   "The Arrival: the lunar horizon at the bottom with the small amber lights of the base and the white far-side telescope at one side, and above it a vast, ordinary, beautiful star field and the arc of the Milky Way. Calm before anything happens, enormous and silent."
+  ],
+  "a2_card-2": [
+   "card",
+   "The Arrival: a wide low view across the grey lunar plain to the base on the horizon at one side, white domes and amber windows, a cargo canister on its pad; above, the blue Earth at the other side of a deep, calm star field. Quiet and vast."
+  ],
+  "a2_card-3": [
+   "card",
+   "The Arrival: the great white far-side telescope at one edge of the picture, seen from below, its mirror turned up to a deep star field crowded with faint galaxies; the middle of the picture is open black sky full of ordinary stars. Wonder and quiet."
+  ]
+ }
+}

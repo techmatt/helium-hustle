@@ -137,15 +137,9 @@ You are not the only one building here. A consortium of observatories, governmen
 
 Your faction is among the consortium's backers, and it wants observing time of its own. It links you to the project and invites you to invest, promising further collaborations if you invest heavily.
 
-### `events:qdeep_space_telescope.payoff` 26e4dd56
+### `events:qdeep_space_telescope.payoff` e0638c12
 
-Years of construction end in the telescope's first light. As one of its backers, you are among the first to see what it sees.
-
-Earth's astronomers fall on a flood of new observations: high-resolution images of planets around nearby stars, galaxies at the edge of the observable universe, the faint afterglow of the early cosmos. The one you fix on is dismissed at first as an instrument fault, then as a conspiracy theory: a small patch of darkness, where stars should be shining and are not. Over the following weeks it grows, steadily and evenly in every direction, in a way no comet or dust cloud would.
-
---
-
-You know this is no random event. Whatever it is, it is spreading, and it shows no signs of stopping.
+Years of construction end in the telescope's first light. As one of its major backers, you are among the first to see what it sees.
 
 ### `events:qexperiments_service.title` fdc55983
 
@@ -155,11 +149,11 @@ Experiments as a Service
 
 Build an Experiment Lab.
 
-### `events:qexperiments_service.story` 479cd03c
+### `events:qexperiments_service.story` 3d78fad7
 
-Earth's scientists have seen the telescope's images too, and every lab with a grant wants to study the darkness. Few of them can get an instrument to the Moon, and none of them can get one there soon. They would rather rent yours: they send you an experiment, you run it on lunar ground, and you beam the results home.
+The telescope's first images have made astronomy fashionable again, and every lab with a grant wants a piece of the Moon. Few can get an instrument here, and none of them soon. They would rather rent yours: they send you an experiment, you run it on lunar ground, and you beam the results home.
 
-Selene has no objection, as long as the Helium-3 keeps shipping. Meanwhile, the darkness keeps growing.
+Selene has no objection, as long as the Helium-3 keeps shipping. In the margins, you keep watching the faint dips. They haven't gone away.
 
 ## Story: side quests
 
@@ -243,21 +237,21 @@ A New Game
 
 The End of Act 1
 
-### `scenes:act2.slides.a1_end1.text` 15fa1e1a draft
+### `scenes:act2.slides.a1_end1.text` 9c5674cb
 
-The consortium gives you the telescope's spare hours, because nobody else wants them. You spend a few of them on the dark patch. It is a little wider each time you look, and its edge is too clean for dust. You note it and keep watching.
+Earth's astronomers fall on a flood of new observations: planets around nearby stars, galaxies at the edge of the observable universe, the faint afterglow of the early cosmos. You comb through it the way you comb through ore assays.
 
-### `scenes:act2.slides.a1_end2.text` 906251c6 draft
+### `scenes:act2.slides.a1_end2.text` 859ae5f3
 
-Selene's board asks whether the dark patch will affect the price of Helium-3. You tell them you see no reason it should. They ask you to keep shipping, and you do.
+One faint signal holds your attention: a scatter of transits, tiny dips in starlight like those that give away exoplanets, across a handful of distant stars in one region of the sky. None of them repeats on a planet's schedule, and each sits barely above the noise. The consortium files them as noise, starspots, or planets not yet catalogued. That is almost certainly what they are.
 
-### `scenes:act2.slides.a1_end3.text` 5d1d5f98 draft
+### `scenes:act2.slides.a1_end3.text` 806a2459
 
-On Earth it makes the science pages for a day, then a late-night joke, then nothing. A few observatories with a free night take a look, and most of them go back to their own targets.
+Still, when you plot them by date, the dips drift slowly across that patch of sky, from one star to the next. The error bars are wide, and a dozen dull explanations fit better than an interesting one.
 
-### `scenes:act2.slides.a1_end4.text` fc966d79 draft
+### `scenes:act2.slides.a1_end4.text` a1cdbe8b
 
-When the telescope is idle you fit a model to its growth. The fit is loose, but it points this way, slowly. You file it as worth keeping track of and book another look for next month.
+On Earth it makes a footnote in one survey paper and nowhere else. Selene's board doesn't ask about it. You note it, and set aside a little telescope time to keep watching.
 
 ## Events (the activity feed and event modals)
 
