@@ -101,7 +101,10 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   `--write` restamps the file's `rules_revision`), then `hh-sim search --stale --write`
   (release; ~30 minutes if every tier moved) searches again only the tiers whose plan
   plays differently on the new rules, leaving a moved hand-picked tier (`chosen`, `kept`)
-  unwritten for a hand decision ([docs/agents.md](docs/agents.md), *Plans*).
+  unwritten for a hand decision ([docs/agents.md](docs/agents.md), *Plans*). When the prompt
+  defers the search to a later item, a red `the_skilled_plan_finishes_both_run1_projects`
+  (`search/mod.rs`) stays red and goes in `carry:`; `#[ignore]` can't park it (test-all runs
+  ignored tests).
 - **A param** added, removed or re-ranged: `cargo run -q --release -p hh-sim -- params
   --write` regenerates the `docs/rules/` param tables.
 - **Names outside `content/`:** content ids appear in `configs/sim/`, the sim agents, tests and

@@ -114,8 +114,8 @@ pub(super) fn standing_cycle(v: &View, pads: &[&PadView], target: Option<&str>, 
 pub(super) fn sustain_dreamers(v: &View, total: u32) -> u32 {
     let two = v.boredom.amount.mul_int(3) >= v.boredom.cap.mul_int(2);
     // An allowance of 0.2 boredom a processor a tick (mirrors no one value:
-    // set at twice Cloud Compute's old 0.1, below its 0.3 since rules 56; the
-    // next plan re-search may retune it, content/commands.json).
+    // set at twice Cloud Compute's 0.1 before rules 56, now below its 0.3
+    // (content/commands.json); player strategy, kept through 164's re-search).
     let cmds = Fx::from_int(i64::from(total)).mul_ratio(1, 5);
     // Halved: Dream's relief is 2 a processor (mirrors configs/baseline.json
     // `dream.relief`, before the Humanist bonus).
