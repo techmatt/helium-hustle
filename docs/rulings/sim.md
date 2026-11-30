@@ -42,7 +42,7 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   result against the bars below, so a weak or broken axis shows as a number. Skilled (the oracle): run 1 finishes Blueprint
   Archive and Lunar Cartography but ends under ~80% of the rank-5 score; run 2 reaches rank 5
   on every axis, each axis's day within ±15% of the three-axis mean. Medium (the author, from
-  Blueprint Archive, Lunar Cartography and Foundation Grant done): rank 5 within one run (its plan searched from a new game since 170).
+  Blueprint Archive, Lunar Cartography and Foundation Grant done): rank 5 within one run (its plan searched from a new game since 170; *171:* scored on both cases, the new game first, then this medium start).
   Levers: `rank_base_score` for when, per-axis tool strength and nudges for parity, Fund
   identical on every axis. *Default (130):* rollouts keep their foresight.
 - **Players run plans; search finds the plans (Matt, 2026-11-28; 147).** *What to do* is
@@ -64,7 +64,11 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   run-1 research back to the Blueprints alone. *Casual checks in more often (Matt,
   2026-11-29; 170, answering 164-1):* a looser `min_gap` than 120 (*default, 170:* `CASUAL_KNOBS`), and
   teaching the casual agent directly is fine (170: at sparse looks a plan's waiting
-  research keeps the science from projects); the test guards run 1 past the Blueprints. *Sparse looks (Matt, 2026-11-28; 154, replacing 149's `reserve=0,loads=40`):*
+  research keeps the science from projects); the test guards run 1 past the Blueprints.
+  *Teach casual first (Matt, 2026-11-29; 171):* its sparse-look purchases include land and
+  the Research Lab's circuits chain, as a casual human glancing in would; then loosen
+  `min_gap` only as far as the bar still needs ("somewhat"; *Matt, 2026-11-29, 171-1:*
+  170's gap kept, simplest and least disruptive; casual may check in more often later). *Sparse looks (Matt, 2026-11-28; 154, replacing 149's `reserve=0,loads=40`):*
   at a look every player resolves a whole purchase chain (buys what the target needs,
   inputs like a Solar Panel's titanium included, from credits past the price) and never
   leaves a dependency for the next look; casual leans on programs between looks (selling,

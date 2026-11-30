@@ -1,0 +1,69 @@
+skilled: unchanged (ruling 8, rank5 0, days 8970, bought 8730, credits 41903)
+medium: unchanged (ruling 0, rank5 0, days 14315, bought 8295, credits 32650)
+casual: moved (ruling 0, rank5 0, days 36923, bought 19660, credits 47740 -> ruling 0, rank5 0, days 36923, bought 19570, credits 47740), searched again
+search casual: seeds 100..107, budget 800, 800 plans played in 57 s
+start casual: ruling 0, rank5 0, days 36923, bought 19570, credits 47740
+start medium: ruling -800, rank5 0, days 34558, bought 19260, credits 54376
+start hand: ruling -800, rank5 0, days 34856, bought 16320, credits 50152
+start skilled: ruling -800, rank5 0, days 34558, bought 19260, credits 54376
+casual: local best ruling 0, rank5 0, days 36923, bought 19570, credits 47740
+medium: ruling -100, rank5 0, days 36932, bought 19380, credits 48078 (evals 368)
+medium: ruling -100, rank5 0, days 36925, bought 19750, credits 47653 (evals 447)
+medium: kick to ruling -100, rank5 0, days 36923, bought 19570, credits 47740 (evals 726)
+medium: local best ruling -100, rank5 0, days 36923, bought 19570, credits 47740
+skilled: local best ruling -800, rank5 0, days 34558, bought 19260, credits 54376
+hand: local best ruling -800, rank5 0, days 34856, bought 16320, credits 50152
+restarts: 0
+
+best: ruling 0, rank5 0, days 36923, bought 19570, credits 47740
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 100 | 1493 (forced) | 1210 | 1423 | - | - | 3 | - | 2535 | 6268 |
+| 101 | 1500 (forced) | 1210 | 1421 | - | - | 3 | - | 2515 | 5927 |
+| 102 | 1498 (forced) | 1210 | 1423 | - | - | 3 | - | 2435 | 5846 |
+| 103 | 1500 (forced) | 1210 | 1421 | - | - | 3 | - | 2405 | 5747 |
+| 104 | 1498 (forced) | 1210 | 1423 | - | - | 3 | - | 2325 | 6383 |
+| 105 | 1500 (forced) | 1210 | 1421 | - | - | 3 | - | 2375 | 5864 |
+| 106 | 1500 (forced) | 1210 | 1421 | - | - | 3 | - | 2485 | 5822 |
+| 107 | 1500 (forced) | 1210 | 1301 | - | - | 3 | - | 2495 | 5883 |
+
+{
+  "note": "hh-sim search --tier casual: ruling 0, rank5 0, days 36923, bought 19660, credits 47740",
+  "phases": [
+    {
+      "from": "start",
+      "labs": 1
+    },
+    {
+      "from": "building:refinery:1",
+      "labs": 1,
+      "research": [
+        "regolith_processing",
+        "geopolitical_intelligence"
+      ]
+    }
+  ]
+}
+
+fresh seeds 1100..1107: ruling -100, rank5 0, days 36563, bought 19550, credits 48510
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 1100 | 1493 (forced) | 1210 | 1423 | - | - | 3 | - | 2535 | 6558 |
+| 1101 | 1500 (forced) | 1210 | 1301 | - | - | 3 | - | 2475 | 5955 |
+| 1102 | 1500 (forced) | 1210 | 1301 | - | - | 3 | - | 2425 | 6042 |
+| 1103 | 1500 (forced) | 1210 | 1301 | - | - | 3 | - | 2445 | 5970 |
+| 1104 | 1498 (forced) | 1210 | 1423 | - | - | 2 | - | 2435 | 5441 |
+| 1105 | 1500 (forced) | 1210 | 1301 | - | - | 3 | - | 2495 | 5901 |
+| 1106 | 1498 (forced) | 1210 | 1423 | - | - | 3 | - | 2385 | 6352 |
+| 1107 | 1498 (forced) | 1210 | 1423 | - | - | 3 | - | 2355 | 6291 |
+
+written to configs/sim/plans/rules56.json (tier casual); players read it at run time
+
+axis_humanist_medium: unchanged (ruling 0, rank5 4, start rank5 4, days 14637, bought 0, credits 0)
+axis_humanist_skilled: unchanged (ruling 8, rank5 3, days 10907, bought 0, credits 0)
+axis_nationalist_medium: unchanged (ruling 0, rank5 4, start rank5 4, days 14621, bought 0, credits 0)
+axis_nationalist_skilled: unchanged (ruling 8, rank5 4, days 9462, bought 0, credits 0)
+axis_rationalist_medium: unchanged (ruling 0, rank5 8, start rank5 6, days 30793, bought 0, credits 0)
+axis_rationalist_skilled: unchanged (ruling 8, rank5 4, days 9249, bought 0, credits 0)

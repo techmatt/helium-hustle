@@ -1,0 +1,44 @@
+search casual: seeds 100..103, budget 800, 801 plans played in 56 s
+start casual: ruling 0, rank5 0, days 18519, bought 9890, credits 23788
+start medium: ruling -400, rank5 0, days 17250, bought 9590, credits 27146
+start hand: ruling -400, rank5 0, days 17332, bought 8170, credits 25089
+start skilled: ruling -400, rank5 0, days 17250, bought 9590, credits 27146
+casual: ruling 0, rank5 0, days 18519, bought 9060, credits 23788 (evals 72)
+casual: local best ruling 0, rank5 0, days 18519, bought 9060, credits 23788
+medium: ruling 0, rank5 0, days 18528, bought 9620, credits 24137 (evals 470)
+medium: ruling 0, rank5 0, days 18519, bought 9890, credits 23788 (evals 549)
+medium: local best ruling 0, rank5 0, days 18519, bought 9890, credits 23788
+skilled: local best ruling -400, rank5 0, days 17250, bought 9590, credits 27146
+hand: local best ruling -400, rank5 0, days 17332, bought 8170, credits 25089
+restarts: 0
+simpler (size 7): ruling 0, rank5 0, days 18519, bought 9060, credits 23788 (evals 800)
+
+best: ruling 0, rank5 0, days 18519, bought 9060, credits 23788
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 100 | 1493 (forced) | 1210 | 1423 | - | - | 3 | - | 2265 | 6268 |
+| 101 | 1500 (forced) | 1210 | 1421 | - | - | 3 | - | 2315 | 5927 |
+| 102 | 1498 (forced) | 1210 | 1423 | - | - | 3 | - | 2265 | 5846 |
+| 103 | 1500 (forced) | 1210 | 1421 | - | - | 3 | - | 2215 | 5747 |
+
+{
+  "note": "hh-sim search --tier casual: ruling 0, rank5 0, days 36923, bought 19660, credits 47740",
+  "phases": [
+    {
+      "from": "start",
+      "labs": 1
+    },
+    {
+      "from": "building:refinery:1",
+      "labs": 1,
+      "research": [
+        "regolith_processing"
+      ],
+      "fund": [
+        "blueprint_archive",
+        "lunar_cartography"
+      ]
+    }
+  ]
+}

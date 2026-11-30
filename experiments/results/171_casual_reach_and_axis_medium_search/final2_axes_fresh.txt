@@ -1,0 +1,37 @@
+baseline (config b279a866fa2eea46), rank 5 at score 730.000000; runs: days (best score as % of rank 5, f forced, c cut by --max-ticks; x@day: done that day)
+medium from a new game
+players: each axis's searched plan per skill (configs/sim/plans/, axis_<axis>_<skill>)
+| Skill | Axis | Seed | Reached | Runs | Projects done by then | Wall s |
+|---|---|---|---|---|---|---|
+| medium | nationalist | 3190 | run 2 day 1286 | 1291f (0% trade@1240 []), 1286 (100% fund@505 []) |  | 0 |
+| medium | nationalist | 3191 | run 2 day 1304 | 1428f (0% trade@1072 []), 1304 (100% fund@523 []) |  | 0 |
+| medium | nationalist | 3192 | run 2 day 1296 | 1364f (0% trade@1112 []), 1296 (100% fund@515 []) |  | 0 |
+| medium | nationalist | 3193 | run 2 day 1290 | 1305f (0% trade@1196 []), 1290 (100% fund@509 []) |  | 0 |
+| medium | nationalist | 3194 | run 2 day 1198 | 1324f (0% trade@1025 ba@1312 [ba]), 1198 (100% fund@417 lc@1169 [ba lc]) | blueprint_archive, lunar_cartography | 0 |
+| medium | nationalist | 3195 | run 2 day 1295 | 1313f (0% trade@1103 []), 1295 (100% fund@514 []) |  | 0 |
+| medium | nationalist | 3196 | run 2 day 1301 | 1421f (0% trade@927 []), 1301 (100% fund@520 []) |  | 0 |
+| medium | nationalist | 3197 | run 2 day 1295 | 1321f (0% trade@1125 []), 1295 (100% fund@514 []) |  | 0 |
+| medium | humanist | 3190 | run 2 day 1245 | 1298f (0% trade@1190 []), 1245 (100% fund@514 []) |  | 0 |
+| medium | humanist | 3191 | run 2 day 1264 | 1422f (0% trade@925 []), 1264 (100% fund@534 []) |  | 0 |
+| medium | humanist | 3192 | run 2 day 1260 | 1428f (0% trade@1031 []), 1260 (100% fund@530 []) |  | 0 |
+| medium | humanist | 3193 | no | 1271f (0% []), 1498 (36% ba@1492 [ba]), 885 (1% [ba]) | - | 0 |
+| medium | humanist | 3194 | run 2 day 1256 | 1294f (0% trade@1195 []), 1256 (100% fund@526 []) |  | 0 |
+| medium | humanist | 3195 | run 2 day 1259 | 1278f (0% trade@1146 []), 1259 (100% fund@529 []) |  | 0 |
+| medium | humanist | 3196 | run 2 day 1266 | 1417f (0% trade@903 []), 1266 (100% fund@536 []) |  | 0 |
+| medium | humanist | 3197 | run 2 day 1259 | 1259f (0% trade@1038 []), 1259 (100% fund@529 ba@559 [ba]) | blueprint_archive | 0 |
+| medium | rationalist | 3190 | run 2 day 1229 | 1340f (0% trade@1207 []), 1229 (100% fund@549 []) |  | 0 |
+| medium | rationalist | 3191 | run 2 day 1205 | 1407f (33% trade@924 fund@1167 []), 1205 (100% fund@552 []) |  | 0 |
+| medium | rationalist | 3192 | run 2 day 1214 | 1400f (19% trade@1117 fund@1270 []), 1214 (100% fund@549 []) |  | 0 |
+| medium | rationalist | 3193 | run 2 day 1229 | 1333f (0% trade@1306 []), 1229 (100% fund@549 []) |  | 0 |
+| medium | rationalist | 3194 | run 2 day 1229 | 1336f (0% trade@1199 []), 1229 (100% fund@549 []) |  | 0 |
+| medium | rationalist | 3195 | run 3 day 1197 | 1311f (0% []), 1234f (2% trade@1054 []), 1197 (100% fund@531 []) |  | 0 |
+| medium | rationalist | 3196 | run 2 day 1210 | 1408f (33% trade@912 fund@1168 []), 1210 (100% fund@551 []) |  | 0 |
+| medium | rationalist | 3197 | run 2 day 1202 | 1304f (0% trade@1301 []), 1202 (100% fund@544 []) |  | 0 |
+
+## Parity bars
+
+| Skill | Axis | Bar | Result | Met |
+|---|---|---|---|---|
+| medium | nationalist | rank 5 from a new game | 8 of 8 seeds (run 2 career day 2577; run 2 career day 2732; run 2 career day 2660; run 2 career day 2595; run 2 career day 2522; run 2 career day 2608; run 2 career day 2722; run 2 career day 2616) | - |
+| medium | humanist | rank 5 from a new game | 7 of 8 seeds (run 2 career day 2543; run 2 career day 2686; run 2 career day 2688; run 2 career day 2550; run 2 career day 2537; run 2 career day 2683; run 2 career day 2518) | - |
+| medium | rationalist | rank 5 from a new game | 8 of 8 seeds (run 2 career day 2569; run 2 career day 2612; run 2 career day 2614; run 2 career day 2562; run 2 career day 2565; run 3 career day 3742; run 2 career day 2618; run 2 career day 2506) | - |

@@ -16,8 +16,9 @@
 //! plays the plan on that axis (its `axis` set) in
 //! `hh-sim axes`'s case (skilled: a new game, two runs; medium: a new game, up to
 //! [`MEDIUM_RUNS`] runs, 170) and scores, after the run-1 projects (skilled only), rank 5 reached (skilled: in
-//! run 2, with run 1 under 80% of its score, the parity bars), then the career days to
-//! it (no credits term). `--agent` reads run 1 whatever the tier.
+//! run 2, with run 1 under 80% of its score, the parity bars), then (medium, 171) rank 5
+//! within one run from the medium start, the parity bar's case, then the career days to
+//! it, both cases' summed (no credits term). `--agent` reads run 1 whatever the tier.
 //!
 //! **Method: steepest-ascent local search from several starting plans.** A plan is
 //! a handful of discrete fields per phase (lab count, a research list, bank and fund
@@ -74,6 +75,10 @@ pub struct Run1 {
     /// played plus `MISS`), in place of run 1's timing.
     pub reached: bool,
     pub axis_days: Option<u64>,
+    /// Medium axis searches (171): the medium-start case's rank 5 within one run, and
+    /// its day (else the run's days plus `MISS`), added to the timing.
+    pub start_reached: Option<bool>,
+    pub start_days: Option<u64>,
 }
 
 impl Run1 {
@@ -83,7 +88,7 @@ impl Run1 {
 
     fn timing(&self) -> u64 {
         if let Some(d) = self.axis_days {
-            return d;
+            return d + self.start_days.unwrap_or(0);
         }
         let day = |m: Option<&u64>| m.copied().unwrap_or(self.days + MISS);
         let q: u64 = QUESTS.iter().map(|q| day(self.quests.get(*q))).sum();
@@ -98,6 +103,9 @@ pub struct Score {
     pub ruling: i64,
     /// Axis searches: cases reaching rank 5 (0 for the run-1 tiers).
     pub reached: i64,
+    /// Medium axis searches (171): medium-start cases reaching rank 5 within one run,
+    /// ranked after the new-game cases (None for every other tier).
+    pub start_reached: Option<i64>,
     /// Negated summed days (sooner is bigger).
     pub timing: i64,
     /// Negated credits spent buying goods the player could make ([`Run1::waste`];
@@ -108,14 +116,17 @@ pub struct Score {
 
 impl std::fmt::Display for Score {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "ruling {}, rank5 {}, days {}, bought {}, credits {}", self.ruling, self.reached, -self.timing, -self.waste, self.credits)
+        let start = self.start_reached.map_or(String::new(), |n| format!(", start rank5 {n}"));
+        write!(f, "ruling {}, rank5 {}{start}, days {}, bought {}, credits {}", self.ruling, self.reached, -self.timing, -self.waste, self.credits)
     }
 }
 
 pub fn score(runs: &[Run1]) -> Score {
+    let starts: Vec<bool> = runs.iter().filter_map(|r| r.start_reached).collect();
     Score {
         ruling: runs.iter().map(Run1::ruling).sum(),
         reached: runs.iter().map(|r| i64::from(r.reached)).sum(),
+        start_reached: (!starts.is_empty()).then(|| starts.iter().map(|&x| i64::from(x)).sum()),
         timing: -(runs.iter().map(Run1::timing).sum::<u64>() as i64),
         waste: -runs.iter().map(|r| r.waste).sum::<i64>(),
         credits: runs.iter().map(|r| r.credits).sum(),
@@ -342,6 +353,16 @@ fn axis_case(config: &Config, seed: u64, knobs: &Knobs, plan: &Plan, axis: &'sta
         None if early => EARLY,
         None => before + MISS,
     });
+    // Medium, the parity bar's own case too (171, 170's follow-up): from the medium start,
+    // rank 5 within one run, on a new player with the same plan (one run's ticks).
+    if skill == "medium" {
+        let mut agent = Author::new(knobs).with_plan(plan.clone());
+        let one = max_ticks / u64::from(MEDIUM_RUNS);
+        let c = crate::axes::play_agent(config, axis, skill, seed, 1, one, &mut agent, false)?;
+        let hit = c.reached.as_ref().filter(|x| x.0 == 1).map(|x| x.1);
+        r.start_reached = Some(hit.is_some());
+        r.start_days = Some(hit.unwrap_or_else(|| c.runs.first().map_or(0, |x| x.days) + MISS));
+    }
     Ok(r)
 }
 
@@ -414,7 +435,12 @@ pub fn shortfall(search: &[Run1], fresh: &[Run1], mode: &Mode, require: Option<&
         i64::from(casual && req)
     };
     type Count<'a> = &'a dyn Fn(&Run1) -> i64;
-    let cases: [(&str, Count); 3] = [("run-1 projects", &Run1::ruling), ("rank 5 reached", &|x: &Run1| i64::from(x.reached)), ("bar met", &bar)];
+    let cases: [(&str, Count); 4] = [
+        ("run-1 projects", &Run1::ruling),
+        ("rank 5 reached", &|x: &Run1| i64::from(x.reached)),
+        ("medium-start rank 5", &|x: &Run1| i64::from(x.start_reached == Some(true))),
+        ("bar met", &bar),
+    ];
     for (name, f) in cases {
         let (a, b) = (share(search, f), share(fresh, f));
         if a > 0.0 && b < a * FRESH_SHARE {
@@ -632,6 +658,15 @@ mod tests {
         fresh[0] = run(0, 1200, &["regolith_processing"]);
         assert!(shortfall(&past(&["regolith_processing"]), &fresh, &Mode::Casual, None).is_some_and(|w| w.contains("bar met")));
         assert_eq!(shortfall(&past(&["regolith_processing"]), &past(&["regolith_processing"]), &Mode::Casual, None), None);
+        // Medium axis (171): the medium-start case counts too, and ranks after a new game's.
+        let axis = |start: bool| Run1 { reached: true, axis_days: Some(2500), start_reached: Some(start), start_days: Some(1100), ..Run1::default() };
+        let mode = Mode::Axis { axis: "humanist", skill: "medium" };
+        let met: Vec<Run1> = (0..4).map(|_| axis(true)).collect();
+        let one: Vec<Run1> = [true, false, false, false].map(axis).to_vec();
+        assert!(shortfall(&met, &one, &mode, None).is_some_and(|w| w.contains("medium-start")));
+        assert!(score(&met) > score(&one) && score(&one).start_reached == Some(1));
+        let fresh_miss = Run1 { reached: false, ..axis(true) };
+        assert!(score(&[axis(false)]) > score(&[fresh_miss]), "a new game's rank 5 ranks first");
     }
 
     /// A start without a research phase gets one, and the casual search keeps only plans

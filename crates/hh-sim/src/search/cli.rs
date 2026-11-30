@@ -26,6 +26,19 @@ fn runs_table(runs: &[Run1]) -> String {
             r.credits
         );
     }
+    // Axis cases (171): each seed's rank 5 from a new game and, medium, from the medium start.
+    if runs.iter().any(|r| r.axis_days.is_some()) {
+        t += "\n| Seed | Rank 5 from a new game (career day) | Medium start: rank 5 in run 1 (day) |\n|---|---|---|\n";
+        for r in runs {
+            let fresh = if r.reached { r.axis_days.map_or("-".into(), |d| d.to_string()) } else { "no".into() };
+            let start = match (r.start_reached, r.start_days) {
+                (Some(true), Some(d)) => d.to_string(),
+                (Some(false), _) => "no".into(),
+                _ => "-".into(),
+            };
+            let _ = writeln!(t, "| {} | {fresh} | {start} |", r.seed);
+        }
+    }
     t
 }
 

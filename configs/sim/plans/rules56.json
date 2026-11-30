@@ -3,10 +3,10 @@
   "note": "Each tier's plan (crates/hh-sim/src/agents/plan.rs), written by hh-sim search; seeds are its starting points.",
   "search": {
     "axis_humanist_medium": {
-      "budget": 500,
-      "evals": 500,
+      "budget": 800,
+      "evals": 800,
       "fresh": {
-        "score": "ruling 0, rank5 8, days 20036, bought 0, credits 0",
+        "score": "ruling 0, rank5 8, start rank5 6, days 30662, bought 0, credits 0",
         "seeds": [
           1100,
           1101,
@@ -19,7 +19,7 @@
         ]
       },
       "max_ticks": 12000,
-      "score": "ruling 0, rank5 8, days 20020, bought 0, credits 0",
+      "score": "ruling 0, rank5 8, start rank5 7, days 30157, bought 0, credits 0",
       "seeds": [
         100,
         101,
@@ -32,6 +32,7 @@
       ],
       "starts": [
         "axis_humanist_medium",
+        "axis_humanist_medium_start",
         "medium",
         "hand"
       ]
@@ -58,24 +59,33 @@
       "budget": 800,
       "evals": 800,
       "fresh": {
-        "score": "ruling 0, rank5 4, days 10564, bought 0, credits 0",
+        "score": "ruling 0, rank5 8, start rank5 7, days 30462, bought 0, credits 0",
         "seeds": [
           1100,
           1101,
           1102,
-          1103
+          1103,
+          1104,
+          1105,
+          1106,
+          1107
         ]
       },
       "max_ticks": 12000,
-      "score": "ruling 0, rank5 4, days 10266, bought 0, credits 0",
+      "score": "ruling 0, rank5 8, start rank5 6, days 30938, bought 0, credits 0",
       "seeds": [
         100,
         101,
         102,
-        103
+        103,
+        104,
+        105,
+        106,
+        107
       ],
       "starts": [
         "axis_nationalist_medium",
+        "axis_nationalist_medium_start",
         "medium",
         "hand"
       ]
@@ -102,24 +112,33 @@
       "budget": 800,
       "evals": 800,
       "fresh": {
-        "score": "ruling 0, rank5 4, days 11597, bought 0, credits 0",
+        "score": "ruling 0, rank5 8, start rank5 7, days 32916, bought 0, credits 0",
         "seeds": [
           1100,
           1101,
           1102,
-          1103
+          1103,
+          1104,
+          1105,
+          1106,
+          1107
         ]
       },
       "max_ticks": 12000,
-      "score": "ruling 0, rank5 4, days 10187, bought 0, credits 0",
+      "score": "ruling 0, rank5 8, start rank5 6, days 30793, bought 0, credits 0",
       "seeds": [
         100,
         101,
         102,
-        103
+        103,
+        104,
+        105,
+        106,
+        107
       ],
       "starts": [
         "axis_rationalist_medium",
+        "axis_rationalist_medium_start",
         "medium",
         "hand"
       ]
@@ -160,7 +179,7 @@
       },
       "knobs": "min_gap=110",
       "max_ticks": 4000,
-      "score": "ruling 0, rank5 0, days 36923, bought 19660, credits 47740",
+      "score": "ruling 0, rank5 0, days 36923, bought 19570, credits 47740",
       "seeds": [
         100,
         101,
@@ -222,11 +241,12 @@
   },
   "tiers": {
     "axis_humanist_medium": {
-      "note": "hh-sim search --tier axis_humanist_medium: ruling 0, rank5 8, days 20020, bought 0, credits 0",
+      "note": "hh-sim search --tier axis_humanist_medium: ruling 0, rank5 8, start rank5 7, days 30157, bought 0, credits 0",
       "axis": "humanist",
       "phases": [
         {
           "from": "start",
+          "labs": 1,
           "research": [
             "basic_blueprints",
             "advanced_blueprints"
@@ -404,15 +424,15 @@
       ]
     },
     "axis_nationalist_medium": {
-      "note": "hh-sim search --tier axis_nationalist_medium: ruling 0, rank5 4, days 10266, bought 0, credits 0",
+      "note": "hh-sim search --tier axis_nationalist_medium: ruling 0, rank5 8, start rank5 6, days 30938, bought 0, credits 0",
       "axis": "nationalist",
       "phases": [
         {
           "from": "start",
           "labs": 1,
           "research": [
+            "propellant_synthesis",
             "regolith_processing",
-            "basic_blueprints",
             "advanced_blueprints"
           ]
         },
@@ -433,10 +453,13 @@
             "regolith_processing",
             "geopolitical_intelligence"
           ],
+          "bank": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
           "fund": [
             "blueprint_archive",
-            "lunar_cartography",
-            "foundation_grant"
+            "lunar_cartography"
           ]
         }
       ]
@@ -506,7 +529,7 @@
       ]
     },
     "axis_rationalist_medium": {
-      "note": "hh-sim search --tier axis_rationalist_medium: ruling 0, rank5 4, days 10187, bought 0, credits 0",
+      "note": "hh-sim search --tier axis_rationalist_medium: ruling 0, rank5 8, start rank5 6, days 30793, bought 0, credits 0",
       "axis": "rationalist",
       "phases": [
         {
@@ -522,10 +545,10 @@
         },
         {
           "from": "research:propellant_synthesis",
-          "labs": 2,
+          "labs": 1,
           "research": [
+            "programming",
             "regolith_processing",
-            "liquid_cooling",
             "geopolitical_intelligence"
           ]
         }
@@ -598,7 +621,7 @@
       ]
     },
     "casual": {
-      "note": "hh-sim search --tier casual: ruling 0, rank5 0, days 36923, bought 19660, credits 47740",
+      "note": "hh-sim search --tier casual: ruling 0, rank5 0, days 36923, bought 19570, credits 47740",
       "phases": [
         {
           "from": "start",
@@ -798,6 +821,93 @@
     }
   },
   "seeds": {
+    "axis_humanist_medium_start": {
+      "note": "164's axis_humanist_medium plan (searched from the medium start, rules 56 before 170), a start for the two-case search (171)",
+      "axis": "humanist",
+      "phases": [
+        {
+          "from": "start",
+          "labs": 2,
+          "research": [
+            "trade_promotion"
+          ],
+          "bank": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "hold": true
+        },
+        {
+          "from": "quest:qtrade",
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "hold": true
+        }
+      ]
+    },
+    "axis_nationalist_medium_start": {
+      "note": "164's axis_nationalist_medium plan (searched from the medium start, rules 56 before 170), a start for the two-case search (171)",
+      "axis": "nationalist",
+      "phases": [
+        {
+          "from": "start",
+          "labs": 2,
+          "research": [
+            "trade_promotion",
+            "regolith_processing"
+          ],
+          "bank": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "hold": true
+        },
+        {
+          "from": "quest:qtrade",
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "hold": true
+        }
+      ]
+    },
+    "axis_rationalist_medium_start": {
+      "note": "164's axis_rationalist_medium plan (searched from the medium start, rules 56 before 170), a start for the two-case search (171)",
+      "axis": "rationalist",
+      "phases": [
+        {
+          "from": "start",
+          "labs": 1,
+          "research": [
+            "basic_blueprints",
+            "advanced_blueprints"
+          ]
+        },
+        {
+          "from": "building:storage_depot:1",
+          "labs": 2,
+          "research": [
+            "regolith_processing"
+          ],
+          "bank": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "hold": true
+        },
+        {
+          "from": "quest:qtrade",
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
+          ],
+          "hold": true
+        }
+      ]
+    },
     "hand": {
       "note": "131's committed run-1 rule, uncommitted: two labs and the bank during 1.4, both projects side by side once open",
       "phases": [

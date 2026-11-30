@@ -120,7 +120,7 @@ goals before go unjudged. Plain `vs-human` refuses such a log (`--include-autopl
 (`oracle:profile=4,commit=k,plan=axis_<axis>_skilled`) from a new game; *medium*, the author
 on its coarse axis plan (`author:commit=k,plan=axis_<axis>_medium`) from a new game with
 Blueprint Archive, Lunar Cartography and Foundation Grant completed (`--fresh`: a new
-game, as searched, 170; `--handoff`: 165's stopgap; `--fixed`: 130's
+game, 170; searched on both, 171; `--handoff`: 165's stopgap; `--fixed`: 130's
 committed players, the strategy table and 131's run-1 rule, for a before/after). Each career
 stops when this run's rank on its axis first reaches 5 (Friends in High Places) or after
 `--runs` runs; it prints the run and day, the projects done by then, and per run its days
@@ -152,9 +152,9 @@ baseline), 3010-3012 (011, sup.), 3013-3015 (011, the oracle's final read), 3016
 loadouts), 4-8 (036, development), 3024-3039 (036, sup.), 3040-3047 (036, hands-off against
 main), 3048-3055 (037, sup.), 3056-3063 (037, verbs: hands-off share), 3064-3071 (038,
 sup.), 3072-3079 (038, done steps), 3080-3087 (039, hands-off retire and fund lines),
-0 (041, tuning), 3088-3093 (041, autopilot; 042, development), 3094-3096 (042), 3097-3104 (044), 3105-3112 (046, paired), 3113-3118 (060, sup.), 3119-3124 (060, loadouts), 3125-3130 (061, hands-off loadout), 3131-3136 (062, hands-off retire line), 3137-3142 (065, step-cost players, fresh read), 3143-3146 (074, the author's run-1 opening), 3147-3149 (130, sup.), 3150-3152 (130, ideology parity final read), 3153-3155 (130, final), 3156-3158 (131, a final read before the diff review's bank fix), 3159-3161 (131, final read), 3162-3163 (147, sup.), 3164-3165 (147, the skilled run-1 final read after the diff review, with seed 0), 3166-3167 (148, the skilled run-1 final read on plans, with seed 0), 200-205 and 3168-3171 (149, casual), 3172-3177 (154, casual at sparse looks, final read), 3178-3181 (164, every tier's searched plan against its rules-54 plan, final read), 1100-1107 (170: `search --write`'s fresh check, reused), 3182-3185 (170, final read).
+0 (041, tuning), 3088-3093 (041, autopilot; 042, development), 3094-3096 (042), 3097-3104 (044), 3105-3112 (046, paired), 3113-3118 (060, sup.), 3119-3124 (060, loadouts), 3125-3130 (061, hands-off loadout), 3131-3136 (062, hands-off retire line), 3137-3142 (065, step-cost players, fresh read), 3143-3146 (074, the author's run-1 opening), 3147-3149 (130, sup.), 3150-3152 (130, ideology parity final read), 3153-3155 (130, final), 3156-3158 (131, a final read before the diff review's bank fix), 3159-3161 (131, final read), 3162-3163 (147, sup.), 3164-3165 (147, the skilled run-1 final read after the diff review, with seed 0), 3166-3167 (148, the skilled run-1 final read on plans, with seed 0), 200-205 and 3168-3171 (149, casual), 3172-3177 (154, casual at sparse looks, final read), 3178-3181 (164, every tier's searched plan against its rules-54 plan, final read), 1100-1115 (170, 171: `--write`'s fresh check, reused), 3182-3185 (170, final read), 3186-3197 (171, final reads).
 
-Next free: 3186
+Next free: 3198
 
 ## `run` and `replay`
 

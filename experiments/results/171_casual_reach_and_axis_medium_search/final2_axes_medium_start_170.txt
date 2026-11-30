@@ -1,0 +1,36 @@
+baseline (config b279a866fa2eea46), rank 5 at score 730.000000; runs: days (best score as % of rank 5, f forced, c cut by --max-ticks; x@day: done that day)
+players: each axis's searched plan per skill (configs/sim/plans/, axis_<axis>_<skill>)
+| Skill | Axis | Seed | Reached | Runs | Projects done by then | Wall s |
+|---|---|---|---|---|---|---|
+| medium | nationalist | 3190 | run 2 day 1361 | 1116f (0% trade@577 [ba fg lc]), 1361 (100% fund@356 cl@635 [ba fg lc cl]) | blueprint_archive, foundation_grant, lunar_cartography, conditional_logic | 0 |
+| medium | nationalist | 3191 | run 1 day 1105 | 1105 (100% trade@523 fund@747 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | nationalist | 3192 | run 1 day 1077 | 1077 (100% trade@531 fund@714 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | nationalist | 3193 | run 1 day 1078 | 1078 (100% trade@522 fund@720 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | nationalist | 3194 | run 1 day 1194 | 1194 (100% trade@530 fund@794 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | nationalist | 3195 | run 1 day 1071 | 1071 (100% trade@546 fund@712 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | nationalist | 3196 | run 1 day 1088 | 1088 (100% trade@511 fund@730 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | nationalist | 3197 | run 3 day 1494 | 1114f (0% trade@569 [ba fg lc]), 1379f (91% fund@395 cl@555 [ba fg lc cl]), 1494 (100% fund@775 [ba fg lc cl]) | blueprint_archive, foundation_grant, lunar_cartography, conditional_logic | 1 |
+| medium | humanist | 3190 | run 2 day 1010 | 1023f (0% trade@629 [ba fg lc]), 1010 (100% fund@377 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | humanist | 3191 | run 2 day 1009 | 1169f (41% trade@544 fund@873 [ba fg lc]), 1009 (100% fund@388 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | humanist | 3192 | run 2 day 1062 | 1082f (56% trade@564 fund@887 [ba fg lc]), 1062 (100% fund@376 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | humanist | 3193 | run 2 day 1209 | 986f (0% trade@666 [ba fg lc]), 1209 (100% fund@369 cl@663 [ba fg lc cl]) | blueprint_archive, foundation_grant, lunar_cartography, conditional_logic | 0 |
+| medium | humanist | 3194 | run 2 day 1040 | 1013f (0% trade@657 mc@987 [ba fg lc]), 1040 (100% fund@369 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | humanist | 3195 | run 2 day 1011 | 1000f (0% trade@649 [ba fg lc]), 1011 (100% fund@371 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | humanist | 3196 | run 2 day 1212 | 1006f (0% trade@603 mc@923 [ba fg lc]), 1212 (100% fund@371 cl@665 [ba fg lc cl]) | blueprint_archive, foundation_grant, lunar_cartography, conditional_logic | 0 |
+| medium | humanist | 3197 | run 2 day 1011 | 994f (0% trade@663 [ba fg lc]), 1011 (100% fund@371 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 3190 | run 1 day 1218 | 1218 (100% trade@666 fund@863 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 3191 | run 2 day 1428 | 1087f (0% trade@748 mc@1053 [ba fg lc]), 1428 (100% fund@374 cl@614 [ba fg lc cl]) | blueprint_archive, foundation_grant, lunar_cartography, conditional_logic | 0 |
+| medium | rationalist | 3192 | run 1 day 1245 | 1245 (100% trade@718 fund@890 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 3193 | run 2 day 1096 | 1241f (92% trade@705 fund@915 [ba fg lc]), 1096 (100% fund@411 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 3194 | run 2 day 1011 | 1288f (90% trade@542 fund@662 [ba fg lc]), 1011 (100% fund@373 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 3195 | run 2 day 1016 | 1233f (58% trade@700 fund@836 [ba fg lc]), 1016 (100% fund@368 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 3196 | run 2 day 1012 | 1301f (98% trade@515 fund@610 [ba fg lc]), 1012 (100% fund@374 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 3197 | run 1 day 1258 | 1258 (100% trade@654 fund@876 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+
+## Parity bars
+
+| Skill | Axis | Bar | Result | Met |
+|---|---|---|---|---|
+| medium | nationalist | rank 5 within one run | 6 of 8 seeds (days [1361, 1105, 1077, 1078, 1194, 1071, 1088, 1494]) | **no** |
+| medium | humanist | rank 5 within one run | 0 of 8 seeds (days [1010, 1009, 1062, 1209, 1040, 1011, 1212, 1011]) | **no** |
+| medium | rationalist | rank 5 within one run | 3 of 8 seeds (days [1218, 1428, 1245, 1096, 1011, 1016, 1012, 1258]) | **no** |

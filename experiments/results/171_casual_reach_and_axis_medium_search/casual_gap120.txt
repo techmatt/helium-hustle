@@ -1,0 +1,46 @@
+search casual: seeds 100..103, budget 800, 820 plans played in 53 s
+start casual: ruling -400, rank5 0, days 19652, bought 8520, credits 22102
+start medium: ruling -400, rank5 0, days 19652, bought 8520, credits 22102
+start hand: ruling -400, rank5 0, days 18210, bought 8595, credits 24113
+start skilled: ruling -400, rank5 0, days 18209, bought 9300, credits 26201
+skilled: local best ruling -400, rank5 0, days 18209, bought 9300, credits 26201
+hand: ruling 0, rank5 0, days 24252, bought 6140, credits 16095 (evals 368)
+hand: local best ruling 0, rank5 0, days 24252, bought 6140, credits 16095
+casual: ruling -400, rank5 0, days 18209, bought 9300, credits 26201 (evals 759)
+casual: local best ruling -400, rank5 0, days 18209, bought 9300, credits 26201
+medium: local best ruling -400, rank5 0, days 19652, bought 8520, credits 22102
+restarts: 0
+simpler (size 11): ruling 0, rank5 0, days 24252, bought 6140, credits 16095 (evals 800)
+simpler (size 9): ruling 0, rank5 0, days 24252, bought 6140, credits 16095 (evals 808)
+simpler (size 8): ruling 0, rank5 0, days 24252, bought 6140, credits 16095 (evals 813)
+simpler (size 7): ruling 0, rank5 0, days 24252, bought 6140, credits 16095 (evals 817)
+simpler (size 6): ruling 0, rank5 0, days 24252, bought 6140, credits 16095 (evals 819)
+
+best: ruling 0, rank5 0, days 24252, bought 6140, credits 16095
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 100 | 1521 (forced) | - | - | - | - | 3 | - | 1535 | 4112 |
+| 101 | 1521 (forced) | - | - | - | - | 3 | - | 1535 | 3950 |
+| 102 | 1521 (forced) | - | - | - | - | 3 | - | 1535 | 4051 |
+| 103 | 1521 (forced) | - | - | - | - | 3 | - | 1535 | 3982 |
+
+{
+  "note": "131's committed run-1 rule, uncommitted: two labs and the bank during 1.4, both projects side by side once open",
+  "phases": [
+    {
+      "from": "start"
+    },
+    {
+      "from": "research:advanced_blueprints",
+      "labs": 1,
+      "research": [
+        "regolith_processing"
+      ],
+      "bank": [
+        "blueprint_archive",
+        "lunar_cartography"
+      ]
+    }
+  ]
+}

@@ -14,7 +14,8 @@
 //!   makes and the user still runs (spare stays at or above 0).
 //!
 //! A target priced past a cap gives way to a Storage Depot (a Battery for
-//! energy); one short of land buys land first when credits allow.
+//! energy); one short of land buys land first when credits allow (at sparse
+//! looks, 171: once they cover the land alone, [`Builder::buy_land_for`]).
 //!
 //! **`greedy`** buys the best-scored affordable building, up to `buys` a look,
 //! never saving for a dearer one, buys the cheapest affordable research, and
@@ -235,6 +236,17 @@ impl Builder {
             return p.apply(&a).is_ok();
         }
         false
+    }
+
+    /// Land as a step of the purchase chain, for sparse looks (Matt, 2026-11-29; 171:
+    /// casual's sparse-look purchases include land, as a human glancing in would): buys
+    /// land when `id` is short of it and credits cover the land alone, not only the land
+    /// and the price ([`Builder::try_buy`]), so the next look's buy doesn't wait on it.
+    /// Returns whether it bought.
+    pub fn buy_land_for(p: &mut Player, id: &str) -> bool {
+        let v = p.view();
+        let Some(b) = v.building(id) else { return false };
+        amount(v, "land") < Fx::from_int(i64::from(b.land)) && amount(v, "credits") >= v.land_price && p.apply(&Action::BuyLand).is_ok()
     }
 }
 

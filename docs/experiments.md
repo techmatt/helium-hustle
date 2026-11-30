@@ -140,6 +140,10 @@ seed (`experiments/results/154_sparse_look_play/read.sh` loops it over specs).
 - **A content or config what-if** (a readonly item included): a copy as above, edit its
   `content/` or `configs/`, rebuild there with an absolute `CARGO_TARGET_DIR`
   ([README](../README.md#build-and-test)), run from it. A `--set` is enough for a param.
+- **Another plan file, same binary** (an old commit's plans, a search's unwritten plan):
+  plans are read from the cwd's `configs/sim/plans/`, so copy `configs/` to a folder under
+  `out/`, put the plan file there and run this tree's binary from that folder (171's
+  `final2.sh` reads 170's plans so, paired).
 - **Golden plays the same** (a refactor, or a state-only change): diff a pre-change binary's
   `run --policy script --scenario golden_start --seed 18446744073709551615 --ticks 2000` printout against the new
   one's; when play is unchanged only the fingerprint lines differ. A config-only change

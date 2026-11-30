@@ -1,0 +1,57 @@
+search casual: seeds 100..103, budget 800, 834 plans played in 54 s
+start casual: ruling -400, rank5 0, days 24252, bought 7740, credits 16095
+start medium: ruling -400, rank5 0, days 24252, bought 7740, credits 16095
+start hand: ruling -400, rank5 0, days 18383, bought 8410, credits 22452
+start skilled: ruling -400, rank5 0, days 18566, bought 9220, credits 24633
+hand: ruling -400, rank5 0, days 18256, bought 8200, credits 24445 (evals 98)
+hand: ruling -400, rank5 0, days 18256, bought 8000, credits 22399 (evals 180)
+hand: local best ruling -400, rank5 0, days 18256, bought 8000, credits 22399
+skilled: ruling -400, rank5 0, days 18383, bought 9150, credits 22062 (evals 579)
+skilled: ruling -400, rank5 0, days 18383, bought 8370, credits 21962 (evals 643)
+skilled: local best ruling -400, rank5 0, days 18383, bought 8370, credits 21962
+casual: ruling -400, rank5 0, days 18383, bought 9150, credits 22062 (evals 800)
+casual: local best ruling -400, rank5 0, days 18383, bought 9150, credits 22062
+medium: local best ruling -400, rank5 0, days 24252, bought 7740, credits 16095
+restarts: 0
+simpler (size 14): ruling -400, rank5 0, days 18256, bought 8000, credits 22399 (evals 800)
+simpler (size 13): ruling -400, rank5 0, days 18256, bought 8000, credits 22399 (evals 808)
+simpler (size 12): ruling -400, rank5 0, days 18256, bought 8000, credits 22399 (evals 817)
+simpler (size 11): ruling -400, rank5 0, days 18256, bought 8000, credits 22399 (evals 824)
+simpler (size 10): ruling -400, rank5 0, days 18256, bought 8000, credits 22399 (evals 830)
+
+best: ruling -400, rank5 0, days 18256, bought 8000, credits 22399
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 100 | 1522 (forced) | 1200 | 1281 | - | - | 2 | - | 1960 | 5633 |
+| 101 | 1522 (forced) | 1200 | 1403 | - | - | 2 | - | 2040 | 5469 |
+| 102 | 1522 (forced) | 1200 | 1281 | - | - | 2 | - | 1960 | 5854 |
+| 103 | 1522 (forced) | 1200 | 1403 | - | - | 2 | - | 2040 | 5443 |
+
+{
+  "note": "131's committed run-1 rule, uncommitted: two labs and the bank during 1.4, both projects side by side once open",
+  "phases": [
+    {
+      "from": "start"
+    },
+    {
+      "from": "building:storage_depot:1",
+      "labs": 1,
+      "research": [
+        "regolith_processing"
+      ],
+      "bank": [
+        "blueprint_archive",
+        "lunar_cartography"
+      ]
+    },
+    {
+      "from": "quest:qtrade",
+      "labs": 1,
+      "fund": [
+        "blueprint_archive",
+        "lunar_cartography"
+      ]
+    }
+  ]
+}

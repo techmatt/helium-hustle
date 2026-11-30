@@ -1,0 +1,49 @@
+search casual: seeds 100..103, budget 800, 827 plans played in 53 s
+start casual: ruling -400, rank5 0, days 24264, bought 7740, credits 16132
+start medium: ruling -400, rank5 0, days 24264, bought 7740, credits 16132
+start hand: ruling -400, rank5 0, days 18080, bought 8540, credits 24110
+start skilled: ruling -400, rank5 0, days 18324, bought 10220, credits 24172
+hand: ruling 0, rank5 0, days 24264, bought 6140, credits 16132 (evals 98)
+hand: local best ruling 0, rank5 0, days 24264, bought 6140, credits 16132
+skilled: ruling 0, rank5 0, days 18080, bought 9820, credits 24110 (evals 498)
+skilled: ruling 0, rank5 0, days 18080, bought 8460, credits 23869 (evals 562)
+skilled: local best ruling 0, rank5 0, days 18080, bought 8460, credits 23869
+casual: ruling 0, rank5 0, days 18080, bought 9820, credits 24110 (evals 800)
+casual: local best ruling 0, rank5 0, days 18080, bought 9820, credits 24110
+medium: local best ruling -400, rank5 0, days 24264, bought 7740, credits 16132
+restarts: 0
+simpler (size 12): ruling 0, rank5 0, days 18080, bought 8460, credits 23869 (evals 800)
+simpler (size 10): ruling 0, rank5 0, days 18080, bought 8460, credits 23869 (evals 809)
+simpler (size 9): ruling 0, rank5 0, days 18080, bought 8460, credits 23869 (evals 816)
+simpler (size 8): ruling 0, rank5 0, days 18080, bought 8460, credits 23869 (evals 822)
+
+best: ruling 0, rank5 0, days 18080, bought 8460, credits 23869
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 100 | 1524 (forced) | 1150 | 1346 | - | - | 3 | - | 2115 | 5889 |
+| 101 | 1524 (forced) | 1150 | 1346 | - | - | 3 | - | 2115 | 5988 |
+| 102 | 1524 (forced) | 1150 | 1346 | - | - | 3 | - | 2115 | 6097 |
+| 103 | 1524 (forced) | 1150 | 1346 | - | - | 3 | - | 2115 | 5895 |
+
+{
+  "note": "164: hh-sim search --tier skilled from the searched plan with --require propellant_synthesis (budget 1200): ruling 8, rank5 0, days 8970, bought 8730, credits 41903; 17 summed days behind the score's best (seed skilled_score_best), chosen for the done-when bar: Propellant Synthesis researched on every search seed",
+  "phases": [
+    {
+      "from": "start"
+    },
+    {
+      "from": "building:refinery:1",
+      "labs": 1,
+      "research": [
+        "regolith_processing",
+        "geopolitical_intelligence"
+      ],
+      "fund": [
+        "blueprint_archive",
+        "lunar_cartography",
+        "foundation_grant"
+      ]
+    }
+  ]
+}

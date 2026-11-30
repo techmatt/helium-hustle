@@ -1,0 +1,131 @@
+search axis_humanist_medium: seeds 100..115, budget 800, 800 plans played in 1045 s
+start axis_humanist_medium: ruling 0, rank5 16, start rank5 11, days 61530, bought 0, credits 0
+start axis_humanist_medium_start: ruling 0, rank5 4, start rank5 9, days 95108, bought 0, credits 0
+start medium: ruling 0, rank5 16, start rank5 0, days 73409, bought 0, credits 0
+axis_humanist_medium: local best ruling 0, rank5 16, start rank5 11, days 61530, bought 0, credits 0
+medium: ruling 0, rank5 16, start rank5 7, days 70249, bought 0, credits 0 (evals 357)
+medium: ruling 0, rank5 16, start rank5 9, days 69903, bought 0, credits 0 (evals 447)
+medium: ruling 0, rank5 16, start rank5 9, days 62519, bought 0, credits 0 (evals 540)
+medium: ruling 0, rank5 16, start rank5 15, days 63161, bought 0, credits 0 (evals 631)
+medium: ruling 0, rank5 16, start rank5 15, days 62161, bought 0, credits 0 (evals 711)
+medium: ruling 0, rank5 16, start rank5 15, days 61979, bought 0, credits 0 (evals 794)
+medium: local best ruling 0, rank5 16, start rank5 15, days 61979, bought 0, credits 0
+axis_humanist_medium_start: local best ruling 0, rank5 4, start rank5 9, days 95108, bought 0, credits 0
+restarts: 0
+
+best: ruling 0, rank5 16, start rank5 15, days 61979, bought 0, credits 0
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 100 | 1283 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 101 | 1256 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 102 | 1289 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 103 | 1294 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 104 | 1257 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 105 | 1409 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 106 | 1303 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 107 | 1429 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 108 | 1294 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 109 | 1324 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 110 | 1291 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 111 | 1425 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 112 | 1281 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 113 | 1342 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 114 | 1279 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 115 | 1267 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+
+| Seed | Rank 5 from a new game (career day) | Medium start: rank 5 in run 1 (day) |
+|---|---|---|
+| 100 | 2602 | 1024 |
+| 101 | 3009 | 984 |
+| 102 | 2598 | 991 |
+| 103 | 2644 | 972 |
+| 104 | 2561 | 1021 |
+| 105 | 2723 | 980 |
+| 106 | 3057 | 1063 |
+| 107 | 3275 | 995 |
+| 108 | 2978 | 1031 |
+| 109 | 2640 | 973 |
+| 110 | 2612 | no |
+| 111 | 2762 | 1013 |
+| 112 | 2603 | 1026 |
+| 113 | 2657 | 1020 |
+| 114 | 3020 | 1086 |
+| 115 | 3669 | 1021 |
+
+{
+  "note": "rules 54's searched plan, kept on rules 56 (164: the search's best, ruling 2 on the search seeds, never opened `if` within 5 runs for the hands-off player): ruling 0, rank5 0, days 14315, bought 8295, credits 32650",
+  "axis": "humanist",
+  "phases": [
+    {
+      "from": "start",
+      "research": [
+        "basic_blueprints",
+        "advanced_blueprints"
+      ]
+    },
+    {
+      "from": "building:refinery:1",
+      "labs": 1,
+      "research": [
+        "regolith_processing",
+        "shipping_efficiency"
+      ]
+    },
+    {
+      "from": "research:propellant_synthesis",
+      "labs": 3,
+      "research": [
+        "liquid_cooling",
+        "regolith_processing",
+        "geopolitical_intelligence"
+      ],
+      "fund": [
+        "lunar_cartography",
+        "blueprint_archive"
+      ]
+    }
+  ]
+}
+
+fresh seeds 1100..1115: ruling 0, rank5 16, start rank5 10, days 68258, bought 0, credits 0
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 1100 | 1431 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1101 | 1273 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1102 | 1285 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1103 | 1273 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1104 | 1428 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1105 | 1423 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1106 | 1308 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1107 | 1276 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1108 | 1295 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1109 | 1405 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1110 | 1429 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1111 | 1262 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1112 | 1405 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1113 | 1429 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1114 | 1349 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1115 | 1407 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+
+| Seed | Rank 5 from a new game (career day) | Medium start: rank 5 in run 1 (day) |
+|---|---|---|
+| 1100 | 3258 | no |
+| 1101 | 3056 | 998 |
+| 1102 | 2604 | 987 |
+| 1103 | 3015 | no |
+| 1104 | 2764 | 1028 |
+| 1105 | 3469 | 984 |
+| 1106 | 4227 | no |
+| 1107 | 3078 | 992 |
+| 1108 | 3039 | 979 |
+| 1109 | 2717 | no |
+| 1110 | 3223 | 1008 |
+| 1111 | 3020 | no |
+| 1112 | 3192 | no |
+| 1113 | 2765 | 991 |
+| 1114 | 3101 | 1014 |
+| 1115 | 2701 | 980 |
+
+NOT WRITTEN: the plan falls well short on fresh seeds (medium-start rank 5 0.62 a seed against 0.94); `--force` writes it anyway

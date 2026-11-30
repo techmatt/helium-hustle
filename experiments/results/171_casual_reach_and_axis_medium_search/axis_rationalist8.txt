@@ -1,0 +1,94 @@
+search axis_rationalist_medium: seeds 100..107, budget 800, 800 plans played in 422 s
+start axis_rationalist_medium: ruling 0, rank5 8, start rank5 3, days 32877, bought 0, credits 0
+start axis_rationalist_medium_start: ruling 0, rank5 0, start rank5 4, days 47437, bought 0, credits 0
+start medium: ruling 0, rank5 8, start rank5 3, days 33719, bought 0, credits 0
+start hand: ruling 0, rank5 3, start rank5 0, days 48243, bought 0, credits 0
+axis_rationalist_medium: ruling 0, rank5 8, start rank5 6, days 30815, bought 0, credits 0 (evals 89)
+axis_rationalist_medium: ruling 0, rank5 8, start rank5 6, days 30798, bought 0, credits 0 (evals 184)
+axis_rationalist_medium: ruling 0, rank5 8, start rank5 6, days 30793, bought 0, credits 0 (evals 281)
+axis_rationalist_medium: local best ruling 0, rank5 8, start rank5 6, days 30793, bought 0, credits 0
+medium: ruling 0, rank5 8, start rank5 5, days 31888, bought 0, credits 0 (evals 654)
+medium: ruling 0, rank5 8, start rank5 6, days 32133, bought 0, credits 0 (evals 721)
+medium: ruling 0, rank5 8, start rank5 6, days 31997, bought 0, credits 0 (evals 795)
+medium: local best ruling 0, rank5 8, start rank5 6, days 31997, bought 0, credits 0
+hand: ruling 0, rank5 3, start rank5 2, days 47589, bought 0, credits 0 (evals 800)
+hand: local best ruling 0, rank5 3, start rank5 2, days 47589, bought 0, credits 0
+axis_rationalist_medium_start: local best ruling 0, rank5 0, start rank5 4, days 47437, bought 0, credits 0
+restarts: 0
+
+best: ruling 0, rank5 8, start rank5 6, days 30793, bought 0, credits 0
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 100 | 1363 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 101 | 1304 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 102 | 1365 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 103 | 1335 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 104 | 1323 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 105 | 1409 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 106 | 1346 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 107 | 1395 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+
+| Seed | Rank 5 from a new game (career day) | Medium start: rank 5 in run 1 (day) |
+|---|---|---|
+| 100 | 2575 | 1136 |
+| 101 | 2506 | 1097 |
+| 102 | 2577 | no |
+| 103 | 2555 | 1098 |
+| 104 | 2537 | no |
+| 105 | 2619 | 1120 |
+| 106 | 2571 | 1162 |
+| 107 | 2614 | 1091 |
+
+{
+  "note": "hh-sim search --tier axis_rationalist_medium: ruling 0, rank5 4, days 10187, bought 0, credits 0",
+  "axis": "rationalist",
+  "phases": [
+    {
+      "from": "start",
+      "research": [
+        "basic_blueprints",
+        "advanced_blueprints"
+      ]
+    },
+    {
+      "from": "research:advanced_blueprints",
+      "labs": 1
+    },
+    {
+      "from": "research:propellant_synthesis",
+      "labs": 1,
+      "research": [
+        "programming",
+        "regolith_processing",
+        "geopolitical_intelligence"
+      ]
+    }
+  ]
+}
+
+fresh seeds 1100..1107: ruling 0, rank5 8, start rank5 7, days 32916, bought 0, credits 0
+
+| Seed | Run-1 days | 1.3 | 1.4 | Blueprint Archive | Lunar Cartography | Research | Propellant Synthesis | Bought goods (credits) | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| 1100 | 1404 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1101 | 1323 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1102 | 1365 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1103 | 1310 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1104 | 1392 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1105 | 1408 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1106 | 1342 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+| 1107 | 1309 (forced) | - | - | - | - | 0 | - | 0 | 0 |
+
+| Seed | Rank 5 from a new game (career day) | Medium start: rank 5 in run 1 (day) |
+|---|---|---|
+| 1100 | 2622 | 1172 |
+| 1101 | 2543 | 1123 |
+| 1102 | 2577 | 1126 |
+| 1103 | 3834 | 1159 |
+| 1104 | 2610 | 1121 |
+| 1105 | 2614 | 1098 |
+| 1106 | 2563 | 1177 |
+| 1107 | 3824 | no |
+
+written to configs/sim/plans/rules56.json (tier axis_rationalist_medium); players read it at run time

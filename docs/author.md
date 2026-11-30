@@ -24,7 +24,11 @@ maker (its own short inputs bought too), works toward the maker first (a Smelter
 bought titanium for a Fabricator); a full pad launches before building; a building whose
 every product sits at its cap, with no pad or building taking it, pauses while another is
 short of an input it eats (never a power maker). Looking often, the maker-first step cost the
-medium plan its run-1 projects on seeds 100-102, so it stays a sparse-look rule.
+medium plan its run-1 projects on seeds 100-102, so it stays a sparse-look rule. Also at
+sparse looks (Matt, 2026-11-29; 171: land and the Research Lab's circuits chain, as a casual
+human glancing in would buy them): a target short of land buys land once credits cover the
+land alone (then tries the target again), and any step toward a Research Lab (its Fabricator
+for the circuits, or what that needs first) passes the projects' bank wherever the lab would.
 How it writes the main program depends on the gap to its next look ([agents.md](agents.md#when-it-looks)):
 
 | Program | Template | Processors |

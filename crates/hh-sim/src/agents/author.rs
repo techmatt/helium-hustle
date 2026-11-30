@@ -385,11 +385,12 @@ impl Author {
         if self.dir.hoard {
             return None;
         }
+        let sparse = self.b.sparse();
         for _ in 0..self.buys {
             let v = p.view();
-            let t = self.reachable_target(v);
-            target = t.clone();
-            let Some(t) = t else { break };
+            let found = self.reachable_target(v);
+            target = found.as_ref().map(|x| x.0.clone());
+            let Some((t, goal)) = found else { break };
             // Committed or planned: nothing bought into the projects' bank, but
             // labs and a plan's build order (131, 147).
             let may_buy = |v: &View, id: &str| {
@@ -399,10 +400,20 @@ impl Author {
                         || self.dir.keeps_bank(v, &b.cost)
                 })
             };
-            if !may_buy(v, &t) {
+            // At sparse looks the lab's circuits chain (Matt, 2026-11-29; 171): any step toward
+            // a Research Lab the bank lets through (its Fabricator, or what that needs first,
+            // `reachable_target`) is let through too; at
+            // casual's looks a planned bank held the Fabricator back until run 1's end.
+            let lab_chain = sparse && t != goal && goal == "research_lab" && may_buy(v, &goal);
+            if !may_buy(v, &t) && !lab_chain {
                 break;
             }
             if Builder::try_buy(p, &t) {
+                continue;
+            }
+            // At sparse looks land is a step of the chain (171): bought once credits cover
+            // the land alone, then the step tried again.
+            if sparse && Builder::buy_land_for(p, &t) && Builder::try_buy(p, &t) {
                 continue;
             }
             // Credits to spare beyond the target: the best affordable other.
@@ -433,8 +444,9 @@ impl Author {
     /// over its cap (a Storage Depot's cost grows 1.5x a buy, the cap it adds
     /// linearly). Then the building itself is the target if it fits its caps
     /// (an Arbitrage Engine resolved to a Solar Panel that needs a ninth
-    /// depot), else it is skipped.
-    fn reachable_target(&self, v: &View) -> Option<String> {
+    /// depot), else it is skipped. Returns the step and the building it works
+    /// toward (the same when the step is the building itself).
+    fn reachable_target(&self, v: &View) -> Option<(String, String)> {
         let mut ranked = self.b.ranked(v);
         self.dir.rank_target(v, &mut ranked);
         for (id, _) in ranked {
@@ -450,7 +462,7 @@ impl Author {
             // by command costing more than an idle maker of it works toward the
             // maker first (a Smelter, not 20 bought titanium a Fabricator).
             if let Some(step) = self.maker_first(v, b).filter(|_| self.b.sparse()) {
-                return Some(step);
+                return Some((step, t));
             }
             let mut ok = true;
             for (res, &need) in &b.cost {
@@ -466,12 +478,12 @@ impl Author {
                 if let Some(step) = Self::toward_maker(v, res) {
                     let step = self.b.resolve(v, step);
                     if v.buildings.iter().any(|m| m.id == step && !over_cap(v, m)) {
-                        return Some(step.to_string());
+                        return Some((step.to_string(), t.clone()));
                     }
                 }
             }
             if ok {
-                return Some(t);
+                return Some((t.clone(), t));
             }
         }
         None
