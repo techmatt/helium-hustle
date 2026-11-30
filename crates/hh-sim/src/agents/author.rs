@@ -131,6 +131,15 @@ pub(crate) fn is_capstone(v: &View, id: &str) -> bool {
 /// Days a capstone's take of what is on hand is spread over (strategy, 177).
 const CAPSTONE_DAYS: i64 = 10;
 
+/// What a capstone still takes during a plan's build-out (178): what the build-out's
+/// buildings don't cost much of (science), and circuits, which the labs would otherwise
+/// eat (strategy).
+const BUILD_OUT_TAKES: &[&str] = &["science", "circuits"];
+
+/// Days without build-out progress after which a plan's build-out stops holding a
+/// capstone back (strategy, 178; the author's own stale-run days).
+const BUILD_STALL_DAYS: u64 = 300;
+
 /// Ideology axes in funding order, each with its rank-5 persistent project
 /// (mirrors content/projects.json; the order is strategy).
 pub(crate) const AXES: &[(&str, &str)] = &[
@@ -211,6 +220,13 @@ pub struct Author {
     pub run_plan: Option<super::plan::Plan>,
     /// The stale-run days without a plan's (the `stale_days` knob).
     own_stale: u64,
+    /// The run and plan phase seen at the last look, the build-out's best progress in
+    /// them, and the day it was reached or they changed (178: a build-out that stops
+    /// progressing stops holding a capstone back; a new high, not any change, since the
+    /// oracle's plan options move the lab count up and down).
+    out_seen: (u32, Option<usize>),
+    out_best: u32,
+    out_day: u64,
 }
 
 impl Author {
@@ -268,6 +284,9 @@ impl Author {
             stop_at_retire: false,
             run_plan: None,
             own_stale: k.get("stale_days", 300).max(1) as u64,
+            out_seen: (0, None),
+            out_best: 0,
+            out_day: 0,
         }
     }
 
@@ -282,6 +301,13 @@ impl Author {
         if let Some(plan) = &self.run_plan {
             let stale = plan.apply(v, &mut self.dir);
             self.stale_days = stale.unwrap_or(self.own_stale).max(1);
+            let seen = (v.run, plan.phase(v));
+            let progress = self.dir.build_progress(v);
+            if seen != self.out_seen || progress > self.out_best {
+                self.out_seen = seen;
+                self.out_best = progress;
+                self.out_day = v.day;
+            }
         }
     }
 
@@ -347,6 +373,14 @@ impl Author {
         self.own_stale = self.stale_days;
     }
 
+    /// Whether a plan's build-out holds an open capstone back (178). One that hasn't moved
+    /// for `BUILD_STALL_DAYS` no longer does (a build order short of a building it couldn't
+    /// reach, a Fabricator without ice or land, kept the Telescope at its science alone for
+    /// 15 runs).
+    fn building_out(&self, v: &View) -> bool {
+        self.dir.building_out(v) && v.day.saturating_sub(self.out_day) < BUILD_STALL_DAYS
+    }
+
     /// Pauses buildings that eat a material the target is short of (regolith,
     /// ice, titanium, circuits), so the stock can build up; runs everything
     /// else at full. At sparse looks (`sparse`) it also pauses a building whose
@@ -376,12 +410,30 @@ impl Author {
                     .collect()
             })
             .unwrap_or_default();
+        // An open capstone's unpaid costs (178): a building eating one the capstone is
+        // taking now ([`BUILD_OUT_TAKES`] alone during a build-out) whose every product the
+        // capstone no longer needs pauses, so its input goes to the capstone (Research Labs
+        // ate the circuits the Telescope waited on for runs; gated also on no research
+        // wanting science, they never paused: some research always waits).
+        let building_out = self.building_out(v);
+        let unpaid: Vec<&str> = v
+            .projects
+            .iter()
+            .filter(|x| self.dir.capstone_funded(v) && x.unlocked && !x.completed && is_capstone(v, x.id))
+            .flat_map(|x| x.costs.iter().filter(|(r, c)| x.progress.get(*r).copied().unwrap_or(Fx::ZERO) < **c).map(|(r, _)| r.as_str()))
+            .collect();
+        let feeds_capstone = |b: &hh_core::view::BuildingView| {
+            !unpaid.is_empty()
+                && !b.produces.is_empty()
+                && b.upkeep.keys().any(|r| unpaid.contains(&r.as_str()) && (!building_out || BUILD_OUT_TAKES.contains(&r.as_str())))
+                && b.produces.keys().all(|r| !unpaid.contains(&r.as_str()))
+        };
         let sets: Vec<Action> = v
             .buildings
             .iter()
             .filter(|b| b.owned > 0)
             .filter_map(|b| {
-                let pause = (self.pause && b.upkeep.keys().any(|res| short.contains(res))) || wasted(b);
+                let pause = (self.pause && b.upkeep.keys().any(|res| short.contains(res))) || wasted(b) || feeds_capstone(b);
                 let want = if pause { 0 } else { b.owned };
                 (b.active != want).then(|| Action::SetActive { building: b.id.to_string(), active: want })
             })
@@ -666,6 +718,7 @@ impl Author {
         let keep = target.map_or(Fx::ZERO, |t| price(v, t, "credits"));
         let fund_waits = self.next_research(v).is_some_and(|r| self.dir.fund_research().contains(&r.id));
         let plan_research_waits = self.next_research(v).is_some_and(|r| self.dir.wants_research(r.id));
+        let building_out = self.building_out(v);
         let mut want = Vec::new();
         for proj in &chosen {
             let side = parallel.iter().any(|x| x.id == proj.id);
@@ -692,6 +745,12 @@ impl Author {
                     let spare = amount(v, res).max(Fx::ZERO).mul_ratio(1, CAPSTONE_DAYS);
                     match res.as_str() {
                         "science" if super::science_short(v).is_some() => Fx::ZERO,
+                        // A plan's build-out first (178): while its phase's labs or build
+                        // order are short, the capstone takes only spare science and
+                        // circuits (`BUILD_OUT_TAKES`), and the run grows the economy it
+                        // is then funded from.
+                        r if building_out && BUILD_OUT_TAKES.contains(&r) => spare.min(max),
+                        _ if building_out => Fx::ZERO,
                         "credits" => max,
                         _ => spare.min(max),
                     }

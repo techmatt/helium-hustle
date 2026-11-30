@@ -5,6 +5,14 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
 - **Sim players.** The default sim player is independent of game speed: it acts whenever a
   decision is useful and skips ahead through stretches that need none. Attention and speed are a
   separate, occasional human model that maps ticks to real minutes ([agents.md](../agents.md)).
+- **Sim players are proxies (Matt, 2026-11-30; 178).** When a sim player under-plays (a weak
+  economy, never funding something, stalling), fix the player. Never size content down to fit
+  it. *The skilled players' economy after 1.5 (178):* each `axis_<axis>_skilled` plan has a
+  post-1.5 phase (from `quest:qa_voice`), and its search scores, after rank 5's days, what the
+  run makes from 1.6's start to its retirement, at most `search::WINDOW_DAYS` of it (`search::economy`); while that phase's build
+  order is short and still progressing, an act capstone takes only spare science and circuits,
+  and a building eating a cost it is taking pauses once the capstone needs none of what it
+  makes (*defaults, 178*).
 - **Agent code is player code (022, default).** Sim agents' numbers (knob defaults, weights,
   caps) are strategy, not rules, so CLAUDE.md's "no defaults in code" does not cover them; a
   number that mirrors a config or content value says so in a comment.

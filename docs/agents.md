@@ -70,7 +70,9 @@ research, bank, fund, hold); its starts cut down (`coarsen`). `casual` is coarse
 `CASUAL_KNOBS`, keeps a research phase after the Blueprints (Matt, 164:
 `has_research_phase`; run 1 past the Blueprints on every seed), then shrinks to the smallest plan scoring as well (`size`). Axis
 tiers play `hh-sim axes`'s case (skilled: two runs; medium: coarse, `--fresh`'s, 170),
-scored by the run-1 projects (skilled), rank 5 reached, then career days to it. Progress
+scored by the run-1 projects (skilled), rank 5 reached, then career days to it; skilled
+then (178) what the run made from rank 5 to its retirement (`axes --window`, at most
+`WINDOW_DAYS`), weighted by `search::ECONOMY`. Progress
 goes to stderr. `--write` puts the tier's plan and settings into the file in place, unless
 it falls well short on fresh seeds (`shortfall`; `--force` anyway);
 `--stale [--write]` replays each tier's plan at its recorded settings and searches again
@@ -182,8 +184,7 @@ research not yet done goes in without those `if` blocks and is rewritten once it
 ## The oracle (`oracle/`)
 
 The ceiling: the author steered by rollouts on copies of the game, the future included:
-[oracle.md](oracle.md). The view-only players read content through the view; the oracle's
-score and `agents/progress.rs` read rows from `hh_core::content::content()`.
+[oracle.md](oracle.md).
 
 ## Adding a rung
 

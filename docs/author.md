@@ -76,6 +76,10 @@ of those past twice the target's price plus 200 a day, anything else `project_ra
 the funding caps (`configs/baseline.json` `projects`). An act's capstone (`CAPSTONES`, 177:
 the Deep Space Telescope, until its quest completes) takes the other slot ahead of the order,
 each cost at a tenth of what is on hand a day (credits at their most a day, so each day's
-income goes to it before the next look's purchases; no Fund line meanwhile), and while
+income goes to it before the next look's purchases; no Fund line meanwhile), but only
+spare science and circuits while a plan phase's labs or build order are short and still
+reaching new counts (`BUILD_OUT_TAKES`, `BUILD_STALL_DAYS`; 178: the build-out first); a
+building eating a cost it is taking pauses once the capstone needs none of what it makes
+(labs, once its science is paid, leave it their circuits, research or not); and while
 it is the one funded the run never retires as stale. It retires
 once the run has bought nothing for `stale_days` days.

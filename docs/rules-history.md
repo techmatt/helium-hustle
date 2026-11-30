@@ -6,6 +6,7 @@ about 400 bytes; rows older than the last ten revisions are trimmed to a line (M
 
 | Revision | Item | What changed | Why |
 |---|---|---|---|
+| 58 | 178_telescope_resize_strong_economy | Deep Space Telescope costs 8,000 credits, 2,000 titanium, 2,000 circuits and 3,000 science (was 500, 50, 40 and 150). 57 → 58. | Matt (2026-11-30): sized by a strong economy, never under the sanity floor (twice Act 1's largest other cost of each resource); 177's shrink to a weak sim player overturned. |
 | 57 | 177_telescope_capstone_costs | Deep Space Telescope costs 500 credits, 50 titanium, 40 circuits and 150 science (was 30,000 credits and 5,000 science); its 3,000-day `min_days` dropped. Act 2's last Act 1 slide gains a line. 56 → 57. | Matt (2026-11-30): Act 1's capstone, finishable within a skilled run; ~70% of a skilled run's output after 1.6 opens. |
 | 56 | 163_cloud_compute_boredom | Sell Cloud Compute adds 0.3 boredom an execution (was 0.1); the AI Consciousness Act's entry for it is 0.45 (×1.5 kept, was 0.15). 55 → 56. | Matt (2026-11-28): too effective; slows it and favors boredom-free income. |
 | 55 | 162_speculator_rework | Speculator pressure per credit earned (`speculator_per_credit`, was cargo × `speculator_per_unit`); a burst splashes every other pool by `add × min(splash_max, splash_per_speculator × count) × u` (`add` the target's gain); Arbitrage Engine drains 1 a pool a day (was 0.04); Nationalist's major rank no longer cancels bursts. 54 → 55. | Matt (2026-11-28). |

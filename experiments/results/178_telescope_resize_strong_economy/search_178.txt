@@ -1,0 +1,36 @@
+search axis_rationalist_skilled: seeds 100..103, budget 2500, 2500 plans played in 518 s
+start axis_rationalist_skilled: ruling 8, rank5 4, days 9249, economy 3494, bought 0, credits 0
+start axis_rationalist_skilled_econ_c: ruling 8, rank5 4, days 9249, economy 3848, bought 0, credits 0
+start axis_rationalist_skilled_econ_d: ruling 8, rank5 4, days 9249, economy 2948, bought 0, credits 0
+start axis_rationalist_skilled_econ_b: ruling 8, rank5 4, days 9249, economy 3086, bought 0, credits 0
+axis_rationalist_skilled_econ_c: ruling 8, rank5 4, days 9249, economy 4016, bought 0, credits 0 (evals 386)
+axis_rationalist_skilled_econ_c: ruling 8, rank5 4, days 9249, economy 4169, bought 0, credits 0 (evals 764)
+axis_rationalist_skilled_econ_c: ruling 8, rank5 4, days 9249, economy 4303, bought 0, credits 0 (evals 1142)
+axis_rationalist_skilled_econ_c: local best ruling 8, rank5 4, days 9249, economy 4303, bought 0, credits 0
+axis_rationalist_skilled: local best ruling 8, rank5 4, days 9249, economy 3494, bought 0, credits 0
+axis_rationalist_skilled_econ_b: local best ruling 8, rank5 4, days 9249, economy 3086, bought 0, credits 0
+axis_rationalist_skilled_econ_d: local best ruling 8, rank5 4, days 9249, economy 2948, bought 0, credits 0
+search axis_humanist_skilled: seeds 100..103, budget 2500, 2500 plans played in 632 s
+start axis_humanist_skilled: ruling 8, rank5 3, days 10907, economy 5467, bought 0, credits 0
+start axis_humanist_skilled_econ_c: ruling 8, rank5 3, days 10907, economy 6290, bought 0, credits 0
+start axis_humanist_skilled_econ_d: ruling 8, rank5 3, days 10907, economy 6289, bought 0, credits 0
+start axis_humanist_skilled_econ_b: ruling 8, rank5 3, days 10907, economy 5185, bought 0, credits 0
+axis_humanist_skilled_econ_c: ruling 8, rank5 4, days 9700, economy 8395, bought 0, credits 0 (evals 615)
+axis_humanist_skilled_econ_c: ruling 8, rank5 4, days 9626, economy 8512, bought 0, credits 0 (evals 1224)
+axis_humanist_skilled_econ_c: ruling 8, rank5 4, days 9625, economy 8629, bought 0, credits 0 (evals 1831)
+axis_humanist_skilled_econ_c: ruling 8, rank5 4, days 9624, economy 8670, bought 0, credits 0 (evals 2437)
+axis_humanist_skilled_econ_c: local best ruling 8, rank5 4, days 9624, economy 8670, bought 0, credits 0
+axis_humanist_skilled_econ_d: local best ruling 8, rank5 3, days 10907, economy 6289, bought 0, credits 0
+axis_humanist_skilled: local best ruling 8, rank5 3, days 10907, economy 5467, bought 0, credits 0
+search axis_nationalist_skilled: seeds 100..103, budget 2500, 2500 plans played in 446 s
+start axis_nationalist_skilled: ruling 8, rank5 4, days 9462, economy 1036, bought 0, credits 0
+start axis_nationalist_skilled_econ_c: ruling 8, rank5 4, days 9462, economy 1036, bought 0, credits 0
+start axis_nationalist_skilled_econ_d: ruling 8, rank5 4, days 9462, economy 1029, bought 0, credits 0
+start axis_nationalist_skilled_econ_b: ruling 8, rank5 4, days 9462, economy 1036, bought 0, credits 0
+axis_nationalist_skilled: ruling 8, rank5 4, days 9462, economy 1045, bought 0, credits 0 (evals 405)
+axis_nationalist_skilled: ruling 8, rank5 4, days 9462, economy 1111, bought 0, credits 0 (evals 804)
+axis_nationalist_skilled: local best ruling 8, rank5 4, days 9462, economy 1111, bought 0, credits 0
+axis_nationalist_skilled_econ_c: local best ruling 8, rank5 4, days 9462, economy 1036, bought 0, credits 0
+axis_nationalist_skilled_econ_b: local best ruling 8, rank5 4, days 9462, economy 1036, bought 0, credits 0
+axis_nationalist_skilled_econ_d: local best ruling 8, rank5 4, days 9462, economy 1029, bought 0, credits 0
+restarts: 0

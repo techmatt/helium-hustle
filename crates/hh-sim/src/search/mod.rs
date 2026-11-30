@@ -57,6 +57,19 @@ const MISS: u64 = 500;
 /// at 80% of its score): more than any two runs played (search strategy).
 const EARLY: u64 = 100_000;
 
+/// Days of the post-1.5 window a skilled axis case plays at most (178; search cost).
+pub const WINDOW_DAYS: u64 = 600;
+
+/// The post-1.5 economy's weights (178): each resource's output from 1.6's start to the
+/// run's end, in thousandths of its weight (the Telescope's floor, and He-3), summed.
+/// Search strategy: a weight mirrors content/projects.json's floor where it has one.
+pub const ECONOMY: [(&str, i64); 5] = [("credits", 8000), ("titanium", 2000), ("circuits", 2000), ("science", 3000), ("he3", 2000)];
+
+/// A window's economy score ([`ECONOMY`]).
+pub fn economy(made: &BTreeMap<String, Fx>) -> i64 {
+    ECONOMY.iter().map(|(g, w)| made.get(*g).copied().unwrap_or(Fx::ZERO).mul_int(1000).floor_int() / w).sum()
+}
+
 /// What run 1 did under a plan on one seed.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Run1 {
@@ -79,6 +92,8 @@ pub struct Run1 {
     /// its day (else the run's days plus `MISS`), added to the timing.
     pub start_reached: Option<bool>,
     pub start_days: Option<u64>,
+    /// Skilled axis searches (178): what the run made after rank 5 ([`economy`]).
+    pub economy: i64,
 }
 
 impl Run1 {
@@ -108,6 +123,9 @@ pub struct Score {
     pub start_reached: Option<i64>,
     /// Negated summed days (sooner is bigger).
     pub timing: i64,
+    /// Skilled axis searches (178): the post-1.5 economy, summed ([`economy`]); ranked
+    /// after rank 5's days, which a post-1.5 phase leaves as they were.
+    pub economy: i64,
     /// Negated credits spent buying goods the player could make ([`Run1::waste`];
     /// Matt, 2026-11-28; 164: below the landmark days, above the credits tiebreak).
     pub waste: i64,
@@ -117,7 +135,8 @@ pub struct Score {
 impl std::fmt::Display for Score {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let start = self.start_reached.map_or(String::new(), |n| format!(", start rank5 {n}"));
-        write!(f, "ruling {}, rank5 {}{start}, days {}, bought {}, credits {}", self.ruling, self.reached, -self.timing, -self.waste, self.credits)
+        let econ = if self.economy != 0 { format!(", economy {}", self.economy) } else { String::new() };
+        write!(f, "ruling {}, rank5 {}{start}, days {}{econ}, bought {}, credits {}", self.ruling, self.reached, -self.timing, -self.waste, self.credits)
     }
 }
 
@@ -128,6 +147,7 @@ pub fn score(runs: &[Run1]) -> Score {
         reached: runs.iter().map(|r| i64::from(r.reached)).sum(),
         start_reached: (!starts.is_empty()).then(|| starts.iter().map(|&x| i64::from(x)).sum()),
         timing: -(runs.iter().map(Run1::timing).sum::<u64>() as i64),
+        economy: runs.iter().map(|r| r.economy).sum(),
         waste: -runs.iter().map(|r| r.waste).sum::<i64>(),
         credits: runs.iter().map(|r| r.credits).sum(),
     }
@@ -329,7 +349,7 @@ fn axis_case(config: &Config, seed: u64, knobs: &Knobs, plan: &Plan, axis: &'sta
     // Medium from a new game (Matt, 2026-11-29; 170: so the live autoplayer plays the plan
     // from the start), up to `MEDIUM_RUNS` runs; skilled two runs, as before.
     let runs = axis_runs(skill);
-    let c = crate::axes::play_agent(config, axis, skill, seed, runs, max_ticks, &mut agent, true)?;
+    let c = crate::axes::play_agent(config, axis, skill, seed, runs, max_ticks, &mut agent, true, (skill == "skilled").then_some((WINDOW_DAYS, false)))?;
     let mut r = Run1 { seed, ..Run1::default() };
     if let Some(first) = c.runs.first() {
         r.days = first.days;
@@ -339,6 +359,7 @@ fn axis_case(config: &Config, seed: u64, knobs: &Knobs, plan: &Plan, axis: &'sta
             r.projects = first.done.iter().cloned().collect();
         }
     }
+    r.economy = c.window.as_ref().map_or(0, |w| economy(&w.made));
     let before: u64 = c.runs.iter().map(|x| x.days).sum();
     // Skilled, rank 5 in run 1 or a run 1 at 80% of its score breaks a parity bar
     // (rulings/sim.md): scored as not reached, so the search never trades toward it.
@@ -358,7 +379,7 @@ fn axis_case(config: &Config, seed: u64, knobs: &Knobs, plan: &Plan, axis: &'sta
     if skill == "medium" {
         let mut agent = Author::new(knobs).with_plan(plan.clone());
         let one = max_ticks / u64::from(MEDIUM_RUNS);
-        let c = crate::axes::play_agent(config, axis, skill, seed, 1, one, &mut agent, false)?;
+        let c = crate::axes::play_agent(config, axis, skill, seed, 1, one, &mut agent, false, None)?;
         let hit = c.reached.as_ref().filter(|x| x.0 == 1).map(|x| x.1);
         r.start_reached = Some(hit.is_some());
         r.start_days = Some(hit.unwrap_or_else(|| c.runs.first().map_or(0, |x| x.days) + MISS));

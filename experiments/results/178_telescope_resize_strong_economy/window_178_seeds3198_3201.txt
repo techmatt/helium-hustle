@@ -1,0 +1,50 @@
+baseline (config b279a866fa2eea46), rank 5 at score 730.000000; runs: days (best score as % of rank 5, f forced, c cut by --max-ticks; x@day: done that day)
+players: each axis's searched plan per skill (configs/sim/plans/, axis_<axis>_<skill>)
+| Skill | Axis | Seed | Reached | Runs | Projects done by then | Wall s |
+|---|---|---|---|---|---|---|
+| skilled | nationalist | 3198 | run 2 day 1213 | 1212f (0% trade@857 lc@1124 ba@1196 [ba lc]), 1213 (100% fund@445 [ba lc]) | blueprint_archive, lunar_cartography | 25 |
+| skilled | nationalist | 3199 | no | 1185f (0% trade@810 ba@1034 lc@1101 [ba lc]), 1255f (98% fund@616 [ba lc]), 1223f (82% fund@712 [ba lc]) | - | 27 |
+| skilled | nationalist | 3200 | run 2 day 1264 | 1187f (0% trade@824 ba@1123 lc@1161 [ba lc]), 1264 (100% fund@534 [ba lc]) | blueprint_archive, lunar_cartography | 22 |
+| skilled | nationalist | 3201 | run 2 day 1167 | 1215f (0% trade@817 lc@1095 ba@1138 [ba lc]), 1167 (100% fund@396 [ba lc]) | blueprint_archive, lunar_cartography | 16 |
+| skilled | humanist | 3198 | run 2 day 1267 | 1225f (0% trade@772 ba@1012 lc@1204 [ba lc]), 1267 (100% fund@437 [ba lc]) | blueprint_archive, lunar_cartography | 41 |
+| skilled | humanist | 3199 | run 2 day 1262 | 1345f (10% trade@766 fund@1275 lc@1133 ba@1256 [ba lc]), 1262 (100% fund@436 [ba lc]) | blueprint_archive, lunar_cartography | 48 |
+| skilled | humanist | 3200 | run 2 day 1145 | 1293f (0% trade@707 ba@1057 lc@1251 [ba lc]), 1145 (100% fund@556 [ba lc]) | blueprint_archive, lunar_cartography | 32 |
+| skilled | humanist | 3201 | run 2 day 1267 | 1283f (0% trade@784 ba@1197 lc@1205 [ba lc]), 1267 (100% fund@437 [ba lc]) | blueprint_archive, lunar_cartography | 33 |
+| skilled | rationalist | 3198 | run 2 day 1109 | 1205f (0% trade@857 ba@1112 lc@1158 [ba lc]), 1109 (100% fund@443 [ba lc]) | blueprint_archive, lunar_cartography | 17 |
+| skilled | rationalist | 3199 | run 2 day 1108 | 1202f (0% trade@766 ba@1072 lc@1133 [ba lc]), 1108 (100% fund@442 [ba lc]) | blueprint_archive, lunar_cartography | 16 |
+| skilled | rationalist | 3200 | run 2 day 1108 | 1200f (0% trade@824 ba@1057 lc@1135 [ba lc]), 1108 (100% fund@442 [ba lc]) | blueprint_archive, lunar_cartography | 11 |
+| skilled | rationalist | 3201 | run 2 day 1110 | 1269f (0% trade@805 ba@1126 lc@1134 [ba lc]), 1110 (100% fund@444 [ba lc]) | blueprint_archive, lunar_cartography | 9 |
+
+## After rank 5 (1.6 open) to the run's end
+
+| Skill | Axis | Seed | From day | Days | End | deep_space_telescope capstone | made: credits | titanium | circuits | science | he3 | a day: credits | titanium | circuits | science | he3 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| skilled | nationalist | 3198 | 1213 | 120 | forced | - | 1821 | 44 | 28 | 149 | 69 | 15.18 | 0.37 | 0.24 | 1.25 | 0.58 |
+| skilled | nationalist | 3199 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | nationalist | 3200 | 1264 | 53 | forced | - | 907 | 20 | 20 | 106 | 57 | 17.13 | 0.39 | 0.39 | 2.00 | 1.09 |
+| skilled | nationalist | 3201 | 1167 | 116 | forced | - | 950 | 59 | 41 | 176 | 92 | 8.19 | 0.51 | 0.35 | 1.52 | 0.79 |
+| skilled | humanist | 3198 | 1267 | 2063 | forced | - | 14413 | 3342 | 1677 | 2285 | 3731 | 6.99 | 1.62 | 0.81 | 1.11 | 1.81 |
+| skilled | humanist | 3199 | 1262 | 2084 | forced | - | 14721 | 1925 | 945 | 2765 | 3581 | 7.06 | 0.92 | 0.45 | 1.33 | 1.72 |
+| skilled | humanist | 3200 | 1145 | 2119 | forced | - | 23442 | 2567 | 1111 | 1657 | 1507 | 11.06 | 1.21 | 0.52 | 0.78 | 0.71 |
+| skilled | humanist | 3201 | 1267 | 2069 | forced | - | 14334 | 3360 | 1687 | 2305 | 3758 | 6.93 | 1.62 | 0.82 | 1.11 | 1.82 |
+| skilled | rationalist | 3198 | 1109 | 259 | forced | - | 3056 | 143 | 129 | 518 | 225 | 11.80 | 0.55 | 0.50 | 2.00 | 0.87 |
+| skilled | rationalist | 3199 | 1108 | 257 | forced | - | 3158 | 141 | 123 | 498 | 213 | 12.29 | 0.55 | 0.48 | 1.94 | 0.83 |
+| skilled | rationalist | 3200 | 1108 | 251 | forced | - | 2854 | 125 | 120 | 486 | 208 | 11.37 | 0.50 | 0.48 | 1.94 | 0.83 |
+| skilled | rationalist | 3201 | 1110 | 239 | forced | - | 2846 | 120 | 109 | 316 | 249 | 11.91 | 0.50 | 0.46 | 1.32 | 1.04 |
+
+## Parity bars
+
+| Skill | Axis | Bar | Result | Met |
+|---|---|---|---|---|
+| skilled | nationalist | run 1 finishes BA and LC | 4 of 4 seeds | yes |
+| skilled | nationalist | run 1 under 80% of rank 5 | [0, 0, 0, 0]% | yes |
+| skilled | nationalist | run 2 reaches rank 5 | 3 of 4 seeds | **no** |
+| skilled | nationalist | run-2 day within 15% of the mean | day 1215, +2% of the mean 1186 | yes |
+| skilled | humanist | run 1 finishes BA and LC | 4 of 4 seeds | yes |
+| skilled | humanist | run 1 under 80% of rank 5 | [0, 10, 0, 0]% | yes |
+| skilled | humanist | run 2 reaches rank 5 | 4 of 4 seeds | yes |
+| skilled | humanist | run-2 day within 15% of the mean | day 1235, +4% of the mean 1186 | yes |
+| skilled | rationalist | run 1 finishes BA and LC | 4 of 4 seeds | yes |
+| skilled | rationalist | run 1 under 80% of rank 5 | [0, 0, 0, 0]% | yes |
+| skilled | rationalist | run 2 reaches rank 5 | 4 of 4 seeds | yes |
+| skilled | rationalist | run-2 day within 15% of the mean | day 1109, -7% of the mean 1186 | yes |

@@ -29,10 +29,25 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   economy is strong. The balance ruling still holds for Act 1 as a whole: from a fresh start,
   even a skilled player can't easily get through all of Act 1 in one run; that ruling is
   about Act 1 from the beginning, not the Telescope's own build. *Sizing (Matt, 2026-11-30;
-  177-1):* each cost about 70% of what a strong skilled run produces of that resource from
-  1.6's start to retirement, not sized to the funding caps; it needn't be hard: players
-  reach Act 2 fairly easily, and a typical skilled seed finishes it within the run. No
-  `min_days` (*default, 177*).
+  177-1, restated 178):* each cost about 70% of what a strong skilled run produces of that
+  resource from 1.6's start to retirement (the median over fresh seeds), not sized to the
+  funding caps, and never below the sanity floor (below). "A skilled player's potential
+  deliverable" means what a strong player with a well-built base produces: the sim player
+  stands in for that player, so where it falls short it is fixed, and content is never sized
+  down to fit it (*Sim players are proxies*, [sim.md](sim.md)); 177's shrink to fit the sim
+  player's weak post-1.5 economy was overturned. If the strong player can't fund the floor
+  within the run, the floor ships anyway; progress carries across runs within a timeline, so
+  a weaker player finishes in a later run. No `min_days` (*default, 177*).
+- **A sanity floor for content sized from sim output (Matt, 2026-11-30; 178).** An executor
+  never takes a cost below this floor without Matt's word. For an act capstone, each cost is
+  at least twice the largest cost of that resource among the act's other projects. Matt:
+  "Today in Act 1 that means at least 8,000 credits, 2,000 titanium and 2,000 science;
+  circuits at least twice the largest Act 1 circuit cost, or a clearly major amount if no
+  other Act 1 project uses circuits." *Default (178), Matt to confirm:* an act's other
+  projects are every non-capstone project a player can open in that act, the rank-5 ideology
+  projects included (1.5 opens them), which puts science at 3,000 (Research Archive's 1,500)
+  and circuits at 2,000 (AI Consciousness Act's 1,000); the shipped Telescope meets both
+  readings.
 - **Bonus stacking (2026-11-21).** Bonuses from one source add; separate
   sources multiply. Exponential stacking only for a few named exceptions (Paradigms, late
   techs, the catastrophic-success tech); repeatable projects are rare exceptions.

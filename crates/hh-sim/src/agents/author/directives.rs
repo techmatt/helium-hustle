@@ -218,6 +218,20 @@ impl Directives {
         self.build.iter().any(|(b, n)| b == id && owned < *n)
     }
 
+    /// Whether a plan's phase still wants buildings (178): its lab count or a build-order
+    /// entry short, of a building unlocked now. An act's capstone waits on it.
+    pub(super) fn building_out(&self, v: &View) -> bool {
+        let short = |id: &str, n: u32| v.buildings.iter().any(|b| b.id == id && b.unlocked && b.owned < n);
+        short("research_lab", self.labs) || self.build.iter().any(|(id, n)| short(id, *n))
+    }
+
+    /// How far a plan's build-out has come (178): the labs and build-order counts owned,
+    /// each up to its count.
+    pub(super) fn build_progress(&self, v: &View) -> u32 {
+        let owned = |id: &str, n: u32| v.buildings.iter().find(|b| b.id == id).map_or(0, |b| b.owned.min(n));
+        owned("research_lab", self.labs) + self.build.iter().map(|(id, n)| owned(id, *n)).sum::<u32>()
+    }
+
     /// Whether project `id` is pushed (funded with everything to spare).
     pub(super) fn pushes(&self, id: &str) -> bool {
         self.project.as_deref() == Some(id)
@@ -301,6 +315,13 @@ impl Directives {
     /// Whether a run that has bought nothing for `stale_days` retires: not
     /// while holding boredom down; committed, not while 1.5 Friends in High Places (rank 5
     /// this run) is under way: each such run plays out until boredom ends it.
+    /// Whether an open capstone is the project `Author::projects` funds (178): not while
+    /// hoarding, or while a pushed or side-by-side project comes first.
+    pub(super) fn capstone_funded(&self, v: &View) -> bool {
+        let open = |p: &&hh_core::view::ProjectView| p.unlocked && !p.completed;
+        !self.hoard && !v.projects.iter().filter(open).any(|p| self.pushes(p.id) || self.side(p.id))
+    }
+
     pub fn retires_stale(&self, v: &View) -> bool {
         if self.hold {
             return false;
