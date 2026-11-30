@@ -6,7 +6,9 @@
 // draws and keep its box (style.css `.sky`), so nothing else on the page moves.
 //
 // Files: src/assets/story/act<N>.webp (the act bands) and src/assets/quests/<stem>.webp
-// (a quest's `picture` in content/events.json), written by
+// (a quest's `picture` in content/events.json), src/assets/scenes/<stem>.webp (an act scene
+// slide's `image` in content/scenes.json, written by
+// experiments/results/172_act_scenes_prototype/art/process.py), written by
 // experiments/results/078_ship_story_headers_title_and_picture_slots/process.py (the bands)
 // and experiments/results/080_ship_act1_quest_pictures/process.py (Act 1's first set; 099
 // renamed them to bare stems, and 095's new line moved beats, so that script no longer
@@ -33,11 +35,17 @@ export function Sky() {
 }
 
 const ACT_BANDS = stems(import.meta.glob<string>('../assets/story/act*.webp', { eager: true, query: '?url', import: 'default' }));
+const SCENE_PANELS = stems(import.meta.glob<string>('../assets/scenes/*.webp', { eager: true, query: '?url', import: 'default' }));
 const QUEST_PICTURES = stems(import.meta.glob<string>('../assets/quests/*.webp', { eager: true, query: '?url', import: 'default' }));
 
 /** An act band's painting, if the act has one. */
 export function actBand(act: number): string | undefined {
   return ACT_BANDS[`act${act}`];
+}
+
+/** An act scene slide's panel (its `image` stem), undefined when there is no file yet. */
+export function scenePanel(stem: string): string | undefined {
+  return SCENE_PANELS[stem];
 }
 
 /** A quest's picture (its `picture` stem), undefined when it has none. */

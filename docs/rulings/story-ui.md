@@ -38,6 +38,27 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
   names) carries a "DRAFT" marker: later acts' text is a plain, short working draft until
   they are designed. The later-act panels' DRAFT header badge stays (their mechanics are
   still rough; amendment #4496).
+- **Act scenes (Matt, 2026-11-29, design doc's Storyline tab; 172).** "The start of Act 1
+  and every act boundary play a scene, once per career, because acts never go back. A scene
+  is a chain of full-screen slides. Each slide is one image with a few lines of text in a band
+  at its foot (a dark fade under the text), advanced by a click, Enter or Space. Esc skips the
+  scene, and the clock is paused. A slide may reuse a painting with a different crop or a slow
+  pan. At a boundary, the ending act's slides run first (the end of Acts 2 and 3 carry the
+  longer ones: the fleet reveal; the false victory and Haven). Then the next act's card plays:
+  one slide with the image and the act's title ("Act 3: Convergence"), nothing else. The card
+  is followed by that act's intro slides. The scene replaces the act's story modal. It ends in
+  one short modal that sums up where things stand and states the act's mechanical objective,
+  then the normal UI. Act 1's scene opens a new game. Each scene can be rewatched from a Scenes
+  entry. Placeholder lengths: 1-3 intro slides after a card, 3-8 at an act's end." Scenes are
+  content (`content/scenes.json`); the seen set is in the save; Story's Scenes row replays
+  them. A scene plays alone, after any quest pair or one-off due on the same tick (172). At a
+  boundary the ending quest's completion modal still plays first; the objective modal takes
+  the act's first quest's story as its summary and its goal, replacing that quest's intro
+  (Matt, 2026-11-29, 172). Drafted scene text carries `"draft": true` on its slide, never a
+  DRAFT in the text. Act 1 is named "First Light" (Matt, 172); a card shows "Act N: <its
+  act's name>" unless its row gives its own title (Act 2's "The Arrival", while acts.json
+  keeps "The Swarm" until Act 2 is aligned). A slide with no painting is a
+  plain dark slide.
 - **Story cards (Matt, 2026-11-25; 108).** Every card in Story, main or side, starts
   collapsed: its picture, title (a ✓ once finished) and its story's first line with "…";
   an unfinished one also its progress. A click expands it to its story, one panel at a time
@@ -65,7 +86,8 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
   is two modals** (Matt, 2026-11-28, 139; main and side): the finished quest's *completion*
   (its title marked complete, its conclusion text (`payoff`) if any, then its Reward, no line
   when it has none: 1.5, 1.6), then the next quest's *intro* (its story panels, then its
-  Goal only, never another quest's reward; a side quest's popup from the right panel too).
+  Goal only, never another quest's reward; a side quest's popup from the right panel too; an
+  act's first quest gets its act scene instead: *Act scenes*).
   A quest with neither payoff nor reward still gets its completion, its title alone
   (default, 139). Replay in Story is the quest's intro, then its completion. **Popup order**
   (Matt, 2026-11-28; 140): popups due together show the trigger-based ones first (events,

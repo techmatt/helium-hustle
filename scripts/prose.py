@@ -42,7 +42,8 @@ bodies, every quest's story and payoff, chain or side (one text each: panels spl
 `--` line, paragraphs by a blank line), descriptions,
 reward descriptions, sub-objective labels, project reward texts and the messages the view
 carries (`messages.json`: the run summary's line, the boredom phases' shared effect, the
-last-copy Sell hover). One
+last-copy Sell hover) and the act scenes' own slide texts and card titles (`scenes.json`;
+a slide taking a quest story's paragraph has no text of its own). One
 text per purpose (Matt, 141): no field repeats another's text, so each is here once.
 Silent events have no text and are left out. UI chrome written in `web/src` is not
 content and is not here.
@@ -64,6 +65,7 @@ SCREENS = [
     ('events:story', 'Story: the main quest line'),
     ('events:side', 'Story: side quests'),
     ('acts', 'Story: acts'),
+    ('scenes', 'Story: act scenes'),
     ('events:ongoing', 'Events (the activity feed and event modals)'),
     ('buildings', 'Buildings'),
     ('commands', 'Commands'),

@@ -12,11 +12,35 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { SideQuestView, StoryView, View } from '../engine';
 import { capitalize, num } from '../format';
-import { justMoved, replayStory, type Store } from '../store';
+import { justMoved, replayScene, replayStory, scenesSeen, type Store } from '../store';
 import { paragraphsOf } from '../story';
 import { QuestPicture, actBand } from './art';
 import { ScopeIcon } from './icons';
 import { Bar, Mechanics, QuestProgress, QuestTitle } from './common';
+
+/** Scenes: the act scenes this career has played, each a button replaying it (its slides,
+ * then its objective modal); hidden until one has played. */
+function Scenes() {
+  const seen = scenesSeen();
+  if (seen.length === 0) return null;
+  return (
+    <div class="story-scenes" data-testid="story-scenes">
+      <span class="muted">Scenes</span>
+      {seen.map((x) => (
+        <button
+          key={x.id}
+          type="button"
+          class="small"
+          data-testid="scene-replay"
+          data-scene={x.id}
+          onClick={(e) => (e.detail > 0 && justMoved() ? undefined : replayScene(x.id))}
+        >
+          {x.name}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 /** A finished quest's panels: its story's, then its payoff's. */
 function panels(q: StoryView): string[] {
@@ -166,6 +190,7 @@ export function Story({ s }: { s: Store }) {
   return (
     <div class="panel story-panel" data-panel="story">
       <h2>Story</h2>
+      <Scenes />
       <div class="story-timeline" data-testid="story-timeline">
         {v.acts.map((a) => (
           <section key={a.act} class="story-act" data-act={a.act}>

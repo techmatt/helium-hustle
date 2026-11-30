@@ -37,6 +37,7 @@ import { Right } from './Right';
 import { Achievements, Story } from './Story';
 import { Dyson, EarthLab, MetaController, Timeline, Vault } from './Saga';
 import { TakeoverView, useTakeoversChanged, type Takeover } from './Takeover';
+import { Scene } from './Scene';
 import { cortexMockTakeover } from './CortexMock';
 import { programsTakeover } from './Programs';
 
@@ -148,7 +149,8 @@ export function App() {
       {live.summary && <Summary s={live} />}
       {/* Never two modals at once: a story chain that came with a retirement waits for
           the summary's Continue (the clock stays stopped throughout). */}
-      {!s.summary && s.storyPages.length > 0 && <StoryModal s={s} />}
+      {!s.summary && s.storyPages.length > 0 && s.storyPages[0].slide && <Scene slide={s.storyPages[0].slide} scene={s.storyPages[0].quest} />}
+      {!s.summary && s.storyPages.length > 0 && !s.storyPages[0].slide && <StoryModal s={s} />}
     </div>
   );
 }

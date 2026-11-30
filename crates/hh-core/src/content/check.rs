@@ -374,6 +374,7 @@ impl Content {
                 }
             }
         }
+        self.check_scenes(&mut need);
         for r in [crate::modules::timeline::EARTH_SCIENCE, crate::modules::timeline::TACHYON] {
             need(res(r), format!("engine resource {r:?} missing from content"));
         }

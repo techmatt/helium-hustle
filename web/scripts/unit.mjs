@@ -8,7 +8,7 @@ import { navSlots } from '../src/ui/navSlots.ts';
 import { grownSizes, packSections } from '../src/ui/sectionPack.ts';
 import { padState, padsShortOfFuel, shortOfFuelText } from '../src/ui/padState.ts';
 import { offeredSpeed, speedsOffered } from '../src/speeds.ts';
-import { clearTold, completionPages, eventPages, newTold, paragraphsOf, replayPages, sideQuestPages, tellPages } from '../src/story.ts';
+import { clearTold, completionPages, eventPages, newTold, paragraphsOf, replayPages, scenePages, sideQuestPages, tellPages } from '../src/story.ts';
 import { blockEnd, blockLen, canAddElse, canIndent, insertLine, matchOrigins, moveLines, originsOf, otherUnit, removeLine, sameEntry, setIndent, tagged, tidy } from '../src/ui/programEdit.ts';
 
 const cases = [
@@ -262,6 +262,55 @@ assert.deepEqual(speedsOffered(false), [0, 1, 3, 10]);
 assert.deepEqual(speedsOffered(true), [0, 1, 3, 10, 50, 200]);
 assert.deepEqual([offeredSpeed(200, false), offeredSpeed(50, false), offeredSpeed(3, false), offeredSpeed(200, true)], [10, 10, 3, 200]);
 edits += 4;
+
+// Act scenes (story.ts `scenePages`, docs/rulings/story-ui.md *Act scenes*): a new game opens
+// on Act 1's, replacing its first quest's intro; an act boundary plays the next act's after
+// the finished quest's completion, alone and last; each once a career, never under the
+// autopilot or at a load.
+{
+  const slide = (id, o = {}) => ({ id, card: false, image: id, title: '', text: `${id} text`, view: null, pan: null, ...o });
+  const sc = (id, act, quest) => ({ id, act, name: id, quest, title: quest, summary: ['Where.', 'Now.'], goal: 'Go.', picture: null, slides: [slide(`${id}_card`, { card: true, title: `Act ${act}`, text: '' }), slide(`${id}_1`)] });
+  const scenes = [sc('act1', 1, 'q1'), sc('act2', 2, 'q2')];
+  const opts = { pilot: false, hideSeen: true, fill: fillRate, scenes };
+  const q1 = { id: 'q1', title: 'Q1', goal: 'Do it.', story: ['Begin.'], picture: null, act: 1 };
+  const fresh = { run: 1, day: 0, story: [], event_texts: [], project_done: [], quest: q1, completed_quests: [], saga: { ended: 0 } };
+  const t = newTold();
+  const opening = tellPages(fresh, 'intro', t, opts);
+  assert.deepEqual(opening.map((p) => [p.quest, p.kind, p.task]), [['act1', 'slide', undefined], ['act1', 'slide', undefined], ['q1', 'story', 'Go.']], 'a new game: the card, the slides, the objective modal (no intro)');
+  assert.equal(opening[2].text, 'Where.\n\nNow.');
+  assert.deepEqual([...t.scenes], ['act1']);
+  const q2 = { ...q1, id: 'q2', act: 2 };
+  const done1 = { id: 'q1', title: 'Q1', summary: '', goal: 'Do it.', reward: '', effect: '', body: '', chain: true, story: ['Begin.'], payoff: ['Paid.'], picture: null };
+  const boundary = { ...fresh, day: 9, quest: q2, story: [done1], event_texts: [{ id: 'e', title: 'E', summary: 'e line', goal: '', reward: '', effect: '', body: '', rate: null }], completed_quests: ['q1'] };
+  const shift = tellPages(boundary, 'play', t, opts);
+  assert.deepEqual(shift.map((p) => [p.quest, p.kind]), [['e', 'story'], ['q1', 'payoff'], ['act2', 'slide'], ['act2', 'slide'], ['q2', 'story']], 'a boundary: the trigger popups, the completion, then the scene alone');
+  assert.equal(shift[1].close, 'Continue');
+  const again = newTold();
+  again.scenes.add('act1');
+  assert.deepEqual(tellPages(fresh, 'intro', again, opts).map((p) => p.kind), ['story'], 'a scene already played: the intro as before');
+  const pilot = newTold();
+  pilot.lastQuest = 'q1';
+  pilot.lastAct = 1;
+  tellPages(boundary, 'play', pilot, { ...opts, pilot: true });
+  assert.deepEqual([...pilot.scenes], [], 'the autopilot plays no scene');
+  // ...nor does one play later mid-act, there or after a load (a save from before scenes).
+  const q3 = { ...q1, id: 'q3', act: 2 };
+  const done2 = { ...done1, id: 'q2', payoff: [] };
+  const inAct = { ...boundary, quest: q3, story: [done2], event_texts: [], completed_quests: ['q1', 'q2'] };
+  assert.deepEqual(tellPages(inAct, 'play', pilot, opts).map((p) => p.quest), ['q2', 'q3'], 'after the autopilot: no scene mid-act');
+  const loaded = newTold();
+  tellPages({ ...boundary, story: [], event_texts: [] }, 'load', loaded, opts);
+  assert.deepEqual(tellPages(inAct, 'play', loaded, opts).map((p) => p.kind), ['payoff', 'story'], 'after a load: no scene mid-act');
+  // One tell finishing the act's last quest and its first: the scene stands in for the
+  // first's intro, before its completion.
+  const jump = newTold();
+  jump.lastQuest = 'q1';
+  jump.lastAct = 1;
+  const both = tellPages({ ...inAct, story: [done1, done2] }, 'play', jump, opts);
+  assert.deepEqual(both.map((p) => [p.quest, p.kind]), [['q1', 'payoff'], ['act2', 'slide'], ['act2', 'slide'], ['q2', 'story'], ['q2', 'payoff'], ['q3', 'story']], 'a jump across: completion, scene, then the rest');
+  assert.deepEqual(scenePages(scenes[0]).at(-1).picture, null);
+  edits += 1;
+}
 
 // The story modal's popups (story.ts `tellPages`): each told once per run, a seen event hidden
 // with "Hide popups" on, nothing marked seen under the autopilot or at a load.

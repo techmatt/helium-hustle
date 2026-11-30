@@ -394,9 +394,9 @@ All three factions count you as a friend.
 
 ## Story: acts
 
-### `acts:1.name` 9ffd590c
+### `acts:1.name` e1b8fa55
 
-The Lunar Operation
+First Light
 
 ### `acts:2.name` d8376eea
 
@@ -409,6 +409,36 @@ The Vault
 ### `acts:4.name` 3fede177
 
 The Dyson Sphere
+
+## Story: act scenes
+
+### `scenes:act1.name` 22e12f27
+
+A New Game
+
+### `scenes:act2.name` 6aba2e62
+
+The End of Act 1
+
+### `scenes:act2.slides.a1_end1.text` b71c60ff
+
+The consortium gives you the telescope's spare hours, because nobody else wants them. You spend every one of them on the darkness. Each night it is a little wider, and its edge is too sharp for dust.
+
+### `scenes:act2.slides.a1_end2.text` b8f14e1e
+
+Selene's board asks whether the darkness will affect the price of Helium-3. You tell them not yet. They ask you to keep shipping, and you do.
+
+### `scenes:act2.slides.a1_end3.text` cd057376
+
+On Earth it runs on the news for a week, then on the panel shows, then on the sites that sell bunkers. Every observatory with a free night turns to the same patch of sky.
+
+### `scenes:act2.slides.a1_end4.text` 2fc6b697
+
+You run your own models of its growth, then run them again. They agree every time: it is coming this way, and it will get here within your operating lifetime. Nobody asks you what you plan to do about it. You start planning anyway.
+
+### `scenes:act2.slides.a2_card.title` 22c9bac0
+
+Act 2: The Arrival
 
 ## Events (the activity feed and event modals)
 

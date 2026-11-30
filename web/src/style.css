@@ -2498,6 +2498,119 @@ button.go:hover:not(:disabled) {
   vertical-align: 1px;
 }
 
+/* Story's Scenes row: a replay button per act scene played. */
+.story-scenes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+
+/* ---- act scenes (Scene.tsx): full screen, the painting under a dark fade at its foot;
+   the same in both themes (the art and its fade carry the colors) ---- */
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  background: #07060a;
+  cursor: pointer;
+  outline: none;
+  animation: scene-in 0.6s ease-out;
+}
+.scene.scene-dark {
+  background: radial-gradient(ellipse at 50% 35%, #1d1a20 0%, #07060a 70%);
+}
+.scene-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--sx, 50%) var(--sy, 50%);
+  transform-origin: var(--sx, 50%) var(--sy, 50%);
+  transform: scale(var(--sz, 1));
+  user-select: none;
+}
+/* A slow pan: one crop to the other over the slide's time on screen. */
+.scene-art.scene-pan {
+  animation: scene-pan 24s ease-in-out forwards;
+}
+@keyframes scene-pan {
+  from {
+    object-position: var(--from-sx) var(--from-sy);
+    transform-origin: var(--from-sx) var(--from-sy);
+    transform: scale(var(--from-sz));
+  }
+  to {
+    object-position: var(--to-sx) var(--to-sy);
+    transform-origin: var(--to-sx) var(--to-sy);
+    transform: scale(var(--to-sz));
+  }
+}
+@keyframes scene-in {
+  from {
+    opacity: 0;
+  }
+}
+.scene-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 18vh 8vw 7vh;
+  background: linear-gradient(to bottom, transparent, rgba(5, 4, 6, 0.78) 45%, rgba(5, 4, 6, 0.92));
+}
+.scene-text {
+  max-width: 62rem;
+  margin: 0 auto 0.6em;
+  color: #f1ebe2;
+  font-size: clamp(1rem, 1.35vw, 1.45rem);
+  line-height: 1.55;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+.scene-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 60%, rgba(5, 4, 6, 0.55) 0%, transparent 60%);
+  pointer-events: none;
+}
+.scene-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 54%;
+  z-index: 1;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-head);
+  font-size: clamp(2rem, 5vw, 4.6rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f7ecd8;
+  text-shadow: 0 0 18px rgba(245, 165, 36, 0.55), 0 2px 6px rgba(0, 0, 0, 0.9);
+}
+.scene-title::after {
+  content: '';
+  display: block;
+  height: 2px;
+  width: min(40vw, 30rem);
+  margin: 0.35em auto 0;
+  background: linear-gradient(90deg, transparent, #f5a524 30% 70%, transparent);
+  box-shadow: 0 0 10px rgba(245, 165, 36, 0.7);
+}
+.scene-keys {
+  position: absolute;
+  right: 1.4vw;
+  bottom: 1.2vh;
+  z-index: 1;
+  font-size: 0.75rem;
+  color: rgba(241, 235, 226, 0.45);
+}
+
 /* ---- modal ---- */
 .modal-back {
   position: fixed;

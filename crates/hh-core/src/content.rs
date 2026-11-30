@@ -15,6 +15,9 @@ use crate::fx::Fx;
 use crate::hash::{fnv1a64, hex};
 
 mod check;
+mod scenes;
+
+pub use scenes::{paragraphs, Frame, Objective, Passage, Scene, SceneView, Slide, SlideView};
 
 /// The embedded files, in hash order: `(name, text)`.
 pub(crate) const FILES: &[(&str, &str)] = &[
@@ -30,6 +33,7 @@ pub(crate) const FILES: &[(&str, &str)] = &[
     ("earth_tech.json", include_str!("../../../content/earth_tech.json")),
     ("acts.json", include_str!("../../../content/acts.json")),
     ("messages.json", include_str!("../../../content/messages.json")),
+    ("scenes.json", include_str!("../../../content/scenes.json")),
 ];
 
 /// The modifier keys rewards may name (docs/rules/README.md, *Modifiers*).
@@ -696,6 +700,8 @@ pub struct Content {
     pub earth_tech: Vec<EarthTech>,
     pub acts: Vec<Act>,
     pub messages: Vec<Message>,
+    /// Act scenes (display only).
+    pub scenes: Vec<Scene>,
 }
 
 fn parse<T: for<'de> Deserialize<'de>>(name: &str) -> Result<Vec<T>, String> {
@@ -718,6 +724,7 @@ impl Content {
             earth_tech: parse("earth_tech.json")?,
             acts: parse("acts.json")?,
             messages: parse("messages.json")?,
+            scenes: parse("scenes.json")?,
         };
         c.number_chain()?;
         c.check()?;

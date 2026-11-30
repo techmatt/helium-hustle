@@ -132,7 +132,9 @@ The view carries them (`quest.story`; each completed quest's `chain`, `story` an
 What each popup shows and when: rulings/story-ui.md, *Popups*. A
 quest (chain or side) may name a `picture`, the stem of a web asset (`[a-z0-9_]`; the view
 carries it on `quest`, `story` and `side_quests`; where it shows: rulings/story-ui.md,
-*Quest pictures*).
+*Quest pictures*). **Act scenes** (`content/scenes.json`, UI only): slides with an image
+stem and their own text or a quest story's paragraph, then an objective from a chain quest;
+wasm `scenes()` fills the texts in. When they play: rulings/story-ui.md, *Act scenes*.
 
 **Story's timeline** (display only). Each chain quest belongs to an act: `content/acts.json`
 names the acts (placeholder names) and the chain quest each opens with; a quest is in the

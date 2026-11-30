@@ -2,7 +2,7 @@
 // packages) against a served page.
 //   1. A fresh game through the normal UI only (no debug menu): only Solar Panel and Data
 //      Center offered, the right-column program, Add to Program and loadout buttons but no
-//      Run and no Programs tile (two quick adds both land), 1.1's story modal alone,
+//      Run and no Programs tile (two quick adds both land), Act 1's scene, then 1.1's objective modal alone,
 //      then the opening through 1.3 Full Load (each
 //      quest change a modal chain holding the clock; the first pad offers Titanium only;
 //      Launch Full Pads never shown), no Retirement
@@ -1033,7 +1033,7 @@ async function storyView() {
       text: p.textContent,
     };
   })()`);
-  check(st.bands.length === 1 && /Act 1/.test(st.bands[0]) && /The Lunar Operation/.test(st.bands[0]), `Story opens with the Act 1 band alone: ${JSON.stringify(st.bands)}`);
+  check(st.bands.length === 1 && /Act 1/.test(st.bands[0]) && /First Light/.test(st.bands[0]), `Story opens with the Act 1 band alone: ${JSON.stringify(st.bands)}`);
   check(st.bandArt.every(Boolean), `the act band is painted: ${JSON.stringify(st.bandArt)}`);
   const chain = content('events.json').filter((e) => e.category === 'story').map((e) => e.id);
   // Every Act 1 quest has its picture: each finished beat's thumbnail, the active beat's,
@@ -1386,6 +1386,11 @@ async function freshGame() {
     const d0 = await day();
     await sleep(400);
     const held = (await day()) === d0;
+    // Act 1's scene first (172): its card, then its slides, clicked through to 1.1's
+    // objective modal (the scene stands in for 1.1's intro).
+    const card = await evaluate(`document.querySelector('[data-testid="scene"]')?.dataset.slide ?? null`);
+    check(card === 'a1_card', `a new game opens on the Act 1 card: ${card}`);
+    for (let i = 0; i < 10 && (await exists('[data-testid="scene"]')); i++) await click('[data-testid="scene"]', 'scene slide');
     await shot('story-modal-intro');
     // 1.1's picture (earthrise) above the modal's paragraph and at the right
     // panel's foot; the split-glow title; no Earth globe over the middle column.

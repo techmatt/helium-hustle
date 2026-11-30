@@ -89,7 +89,7 @@ fn story_timeline_view_has_acts_beats_and_started_side_quests() {
     let mut g = r.new_game(1);
     let v = r.view(&g);
     // A new game: Act 1 alone, 1.1 active in it with more to come, no side quest started.
-    assert_eq!(v.acts.iter().map(|a| (a.act, a.name)).collect::<Vec<_>>(), vec![(1, "The Lunar Operation")]);
+    assert_eq!(v.acts.iter().map(|a| (a.act, a.name)).collect::<Vec<_>>(), vec![(1, "First Light")]);
     let q = v.quest.as_ref().unwrap();
     assert_eq!((q.id, q.beat, q.act, q.more), ("qpower_boot_sequence", Some("1.1"), Some(1), true));
     assert!(v.side_quests.is_empty());

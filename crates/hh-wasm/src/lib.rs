@@ -95,6 +95,12 @@ pub fn resolve_config(config_json: &str) -> Result<String, JsValue> {
     Ok(to_json(&serde_json::json!({ "hash": c.hash(), "config": c })))
 }
 
+/// The act scenes, texts filled in (`hh_core::content::SceneView`; display only).
+#[wasm_bindgen]
+pub fn scenes() -> String {
+    to_json(&hh_core::content().scenes_view())
+}
+
 /// The embedded scenarios: `[{name, description, start}]`.
 #[wasm_bindgen]
 pub fn scenarios() -> String {

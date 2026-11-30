@@ -503,6 +503,41 @@ export interface ActView {
   name: string;
 }
 
+/** A crop of a scene's painting: its focus point (percent) and zoom (percent, 100 the whole). */
+export interface Frame {
+  x: number;
+  y: number;
+  zoom: number;
+}
+
+/** One full-screen slide of an act scene (hh-core `content::SlideView`). */
+export interface SlideView {
+  id: string;
+  /** An act's card: its image and `title`, nothing else. */
+  card: boolean;
+  /** Its panel's file stem (`src/assets/scenes/<stem>.webp`). */
+  image: string;
+  title: string;
+  text: string;
+  view: Frame | null;
+  /** A slow pan from the first crop to the second. */
+  pan: [Frame, Frame] | null;
+}
+
+/** An act scene (`content/scenes.json`, texts filled in): its slides, then its objective
+ * modal (`quest`'s numbered title, the summary's paragraphs, its goal and picture). */
+export interface SceneView {
+  id: string;
+  act: number;
+  name: string;
+  slides: SlideView[];
+  quest: string;
+  title: string;
+  summary: string[];
+  goal: string;
+  picture: string | null;
+}
+
 export interface AchievementView {
   id: string;
   name: string;
@@ -764,6 +799,8 @@ export const engine = {
   rulesRevision: (): number => wasm.rules_revision(),
   resolveConfig: (config: string): { hash: string; config: unknown } => JSON.parse(wasm.resolve_config(config)),
   scenarios: (): Scenario[] => JSON.parse(wasm.scenarios()),
+  /** The act scenes (content, display only). */
+  scenes: (): SceneView[] => JSON.parse(wasm.scenes()),
   newGame: (config: string, seed: string, scenario = ''): string => wasm.new_game(config, seed, scenario),
   /** Plays up to `ticks` days, stopping after a tick that retired the run; also returns
    * the program lines run over those ticks. */

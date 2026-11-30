@@ -579,6 +579,25 @@ fn narrative_carries_no_mechanics() {
     }
 }
 
+/// An act scene's own slide text is narrative too (story-ui.md, *Act scenes*): no numbers,
+/// no `{rate}`, no UI instructions; a card's title is its act's unless it says otherwise.
+#[test]
+fn scene_text_carries_no_mechanics() {
+    let c = crate::content::content();
+    for s in c.scenes_view() {
+        for l in &s.slides {
+            let t = l.text.replace("Helium-3", "").replace("He-3", "").replace("HELIOS-1", "");
+            assert!(!t.contains("{rate}") && !t.bytes().any(|b| b.is_ascii_digit()), "{}: a number in its text: {t}", l.id);
+            for word in ["press ", "Press ", "click", "Click", "Reward:", "Goal:"] {
+                assert!(!t.contains(word), "{}: an instruction ({word:?}) in its text: {t}", l.id);
+            }
+            assert_eq!(l.card, !l.title.is_empty(), "{}: a card has a title, a slide none", l.id);
+        }
+    }
+    let a1 = c.scenes_view().into_iter().find(|s| s.act == 1).unwrap();
+    assert_eq!(a1.slides[0].title, "Act 1: First Light", "a card without its own title takes its act's name");
+}
+
 /// Speculators' arrival is a popup event (it reaches the view's one-off events),
 /// the Arbitrage Engine waits for Market Awareness, and Full Cluster (1.b)
 /// takes 12 research items in one run.

@@ -7,7 +7,8 @@
       "crates/hh-core/src/hash.rs": "FNV-1a constants and hex widths",
       "crates/hh-core/src/rng.rs": "ChaCha seed widths and hex parsing",
       "crates/hh-core/src/driver.rs": "the golden game's fixed seed, length and policy, and the script's build order",
-      "crates/hh-core/src/program_text.rs": "a text form, no rules: word counts and a table's length"
+      "crates/hh-core/src/program_text.rs": "a text form, no rules: word counts and a table's length",
+      "crates/hh-core/src/content/scenes.rs": "display only, no rules: a pan's two crops and a crop's percent bounds"
     },
     "exceptions": [
       {

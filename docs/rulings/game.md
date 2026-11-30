@@ -104,13 +104,14 @@ Programs have their own part ([programs.md](programs.md)); boredom and ideology 
   completion.
 - **Story modals (2026-11-23).** Each chain quest's transition pauses the game with two
   modals (Matt, 2026-11-28, 139): the finished quest's completion (its payoff, its reward
-  under it), then the next quest's intro (its story, its goal under it, no reward), in the
+  under it), then the next quest's intro (its story, its goal under it, no reward; at an act's start its
+  scene instead), in the
   mechanics style (story-ui.md, *Quest mechanics text* and *Popups*). **Text format (Matt, 2026-11-27; 135):**
   a quest has `title`, `story` and an optional `payoff`, each one text, panels split by a
   line holding only `--` and paragraphs inside a panel kept (no `body`: that is a one-off's);
   one panel a modal, one button, play resumes
   after the last; a chain's unread pages and the speed it resumes are in the save, so a
-  reload mid-chain shows them again (082's deferral). No modal at game start but the first quest's; side quests and one-off events pop up too (story-ui.md, *Popups*); sims
+  reload mid-chain shows them again (082's deferral). No modal at game start but Act 1's scene (story-ui.md, *Act scenes*); side quests and one-off events pop up too (story-ui.md, *Popups*); sims
   never see them (UI only). Placeholder story for every Act 1 beat lives only in content
   (`story` and `payoff` on the quest rows); docs point at it, never copy it. Matt's story
   pass comes much later.

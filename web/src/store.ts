@@ -23,6 +23,7 @@ import {
   type ParsedText,
   type ProjectDoneView,
   type Scenario,
+  type SceneView,
   type SideQuestView,
   type Stamped,
   type StoryView,
@@ -44,7 +45,7 @@ import {
 import * as playlog from './playlog';
 import { advance, logRecord, observe, openLog, recorderJson, startRecorder, type LogGame } from './record';
 import { dropOldestCheckpoint, clearSave, loadSave, SAVE_KEY, storageGet, storageSet, writeSave, type Checkpoint, type Save } from './save';
-import { clearTold, eventPages, newTold, projectKey, projectPages, runTag, replayPages, sideQuestPages, tellPages, type StoryPage } from './story';
+import { clearTold, eventPages, newTold, projectKey, projectPages, runTag, replayPages, scenePages, sideQuestPages, tellPages, type StoryPage } from './story';
 /** wasm's `advance_run` takes a u32 tick count; larger catch-ups go in chunks. */
 const MAX_CHUNK = 1_000_000;
 /** What a tab that stood down (another tab plays the career) says when used. */
@@ -255,7 +256,7 @@ const told = newTold();
  * a completed side quest or a one-off event fired. Either way an event lands in the right
  * column's Events list (`eventItems`). */
 function tell(v: View, mode: 'load' | 'intro' | 'play'): void {
-  const pages = tellPages(v, mode, told, { pilot: pilotRunning(), hideSeen: store.hideSeenPopups, fill: fillRate });
+  const pages = tellPages(v, mode, told, { pilot: pilotRunning(), hideSeen: store.hideSeenPopups, fill: fillRate, scenes: allScenes() });
   if (pages.length > 0) openStory(pages);
 }
 
@@ -278,6 +279,40 @@ function holdClock(): Speed {
   clock.setSpeed(0);
   store.speed = 0;
   return was;
+}
+
+/** The act scenes (content), read once. */
+let scenes: SceneView[] | null = null;
+function allScenes(): SceneView[] {
+  scenes ??= engine.scenes();
+  return scenes;
+}
+
+/** The act scenes this career has played, in content order (Story's Scenes row). */
+export function scenesSeen(): SceneView[] {
+  return allScenes().filter((s) => told.scenes.has(s.id));
+}
+
+/** Story's Scenes row: that scene again, its slides and its objective modal, the clock
+ * stopped as for a transition. */
+export function replayScene(id: string): void {
+  const s = allScenes().find((x) => x.id === id);
+  if (s) showPages(scenePages(s));
+}
+
+/** Esc on a scene's slide: skips its slides to its objective modal. */
+export function skipScene(): void {
+  if (stoodDown) return;
+  const first = store.storyPages[0];
+  if (first?.kind !== 'slide') return;
+  movedAt = performance.now();
+  while (store.storyPages[0]?.kind === 'slide' && store.storyPages[0].quest === first.quest) store.storyPages.shift();
+  playlog.log('scene_skipped', { id: first.quest });
+  if (store.storyPages.length === 0) {
+    setSpeed(speedBeforeStory);
+    return;
+  }
+  emit();
 }
 
 /** Story's finished-beat click: that quest's modals again (its intro, then its
@@ -597,6 +632,7 @@ function currentSave(): Save {
     resumeSpeed,
     storyPages: store.storyPages,
     seenPopups: [...told.seenPopups],
+    seenScenes: [...told.scenes],
     speedBeforeStory,
     record: recorderJson(),
     page: playlog.pageId,
@@ -995,6 +1031,9 @@ export function start(): void {
       // The events whose popup this career has shown.
       told.seenPopups.clear();
       if (Array.isArray(s.seenPopups)) for (const id of s.seenPopups) if (typeof id === 'string') told.seenPopups.add(id);
+      // The act scenes this career has played: none plays again.
+      told.scenes.clear();
+      if (Array.isArray(s.seenScenes)) for (const id of s.seenScenes) if (typeof id === 'string') told.scenes.add(id);
       refresh(true);
       // A run summary left open is still open.
       store.summary = s.summary ?? null;

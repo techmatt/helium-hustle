@@ -234,10 +234,15 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
   };
   /** Reads the main-story modal through, page by page (it pauses the game; actions and
    * speeds are refused while it is open). Returns the pages read: quest, kind, text, task,
-   * whether the clock was paused on it. `onPage(page)` runs on each before its button. */
+   * whether the clock was paused on it. `onPage(page)` runs on each before its button. An
+   * act scene's slides (`[data-testid="scene"]`) are clicked through, not returned. */
   const readStory = async (onPage = async () => {}) => {
     const pages = [];
-    for (let i = 0; i < 40 && (await exists('[data-testid="story-modal"]')); i++) {
+    for (let i = 0; i < 60 && (await exists('[data-testid="story-modal"], [data-testid="scene"]')); i++) {
+      if (await exists('[data-testid="scene"]')) {
+        await click('[data-testid="scene"]', 'scene slide');
+        continue;
+      }
       pages.push(
         await evaluate(`(() => {
           const m = document.querySelector('[data-testid="story-modal"]');
@@ -261,7 +266,7 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     for (let i = 0; i < 10; i++) {
       if (await evaluate(`document.querySelector('#speeds button[aria-pressed="true"]')?.dataset.speed === ${q(String(s))}`)) return;
       await sleep(100);
-      if (!(await exists('[data-testid="story-modal"], [data-testid="summary"]'))) await click(sel, `speed ${s}`);
+      if (!(await exists('[data-testid="story-modal"], [data-testid="scene"], [data-testid="summary"]'))) await click(sel, `speed ${s}`);
     }
   };
   /** Clicks through every story modal as it opens, from now until the page is left (a
@@ -269,7 +274,7 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
   const autoStory = () =>
     evaluate(`(() => {
       if (window.__autoStory) return;
-      const go = () => { for (let i = 0; i < 40; i++) { const b = document.querySelector('[data-testid="story-next"]'); if (!b) break; b.click(); } };
+      const go = () => { for (let i = 0; i < 60; i++) { const b = document.querySelector('[data-testid="story-next"], [data-testid="scene"]'); if (!b) break; b.click(); } };
       window.__autoStory = new MutationObserver(go);
       window.__autoStory.observe(document.body, { childList: true, subtree: true });
       go();

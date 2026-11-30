@@ -4,7 +4,7 @@
 // runs it under Node; the store (`store.ts` `tell`) holds the `Told` record and opens the
 // pages.
 
-import type { Amounts, ProjectDoneView, SideQuestView, StoryView, View } from './engine';
+import type { Amounts, ProjectDoneView, SceneView, SideQuestView, SlideView, StoryView, View } from './engine';
 
 /** One page of the story modal: one panel of a story or payoff (its paragraphs split by a
  * blank line, `paragraphsOf`). A quest boundary is two modals (Matt, 2026-11-28, 139):
@@ -15,8 +15,9 @@ export interface StoryPage {
   /** The quest it belongs to. */
   quest: string;
   title: string;
-  /** `story`: the quest's opening text (its intro); `payoff`: its completion. */
-  kind: 'story' | 'payoff';
+  /** `story`: the quest's opening text (its intro); `payoff`: its completion; `slide`: one
+   * full-screen slide of an act scene (`slide`; Scene.tsx draws it, not the modal). */
+  kind: 'story' | 'payoff' | 'slide';
   /** Empty on a completion with no conclusion text (its title and reward only). */
   text: string;
   /** The quest's own one-line task (its goal), on its intro's last page (mechanics text,
@@ -33,6 +34,8 @@ export interface StoryPage {
   /** A project completion's popup (`text` empty): its card picture, what it gives and
    * what that completion cost. */
   project?: { id: string; rewards: string[]; costs: Amounts };
+  /** An act scene's slide (`kind: 'slide'`; `quest` is the scene's id). */
+  slide?: SlideView;
 }
 
 /** An event effect's `{rate}` filled in (`format.ts` `fillRate`). */
@@ -50,10 +53,15 @@ export interface Told {
   opened: Set<string>;
   /** The main-story quest active at the last redraw (a change is a transition). */
   lastQuest: string | null;
+  /** Act scenes this career has played (by id), saved with the game: each plays once a
+   * career, and Story's Scenes row replays them. */
+  scenes: Set<string>;
+  /** The act of the main-story quest at the last redraw (a change in play is a boundary). */
+  lastAct: number | null;
 }
 
 export function newTold(): Told {
-  return { stories: new Set(), seenPopups: new Set(), opened: new Set(), lastQuest: null };
+  return { stories: new Set(), seenPopups: new Set(), opened: new Set(), lastQuest: null, scenes: new Set(), lastAct: null };
 }
 
 /** Forgets the session's story (a new game). */
@@ -62,6 +70,8 @@ export function clearTold(t: Told): void {
   t.seenPopups.clear();
   t.opened.clear();
   t.lastQuest = null;
+  t.scenes.clear();
+  t.lastAct = null;
 }
 
 /** A panel's paragraphs: split at blank lines (display only). */
@@ -112,6 +122,20 @@ export function projectPages(p: ProjectDoneView): StoryPage[] {
   return [{ quest: p.id, title: p.name, kind: 'payoff', text: '', picture: null, close: 'OK', project: { id: p.id, rewards: p.reward_text, costs: p.costs } }];
 }
 
+/** An act scene (docs/rulings/story-ui.md, *Act scenes*): its slides, one full-screen page
+ * each, then its objective modal (where things stand, the act's first goal), which
+ * replaces that quest's intro. */
+export function scenePages(s: SceneView): StoryPage[] {
+  const slides: StoryPage[] = s.slides.map((l) => ({ quest: s.id, title: l.title, kind: 'slide', text: l.text, picture: null, slide: l }));
+  const objective: StoryPage = { quest: s.quest, title: s.title, kind: 'story', text: s.summary.join('\n\n'), task: s.goal || undefined, picture: s.picture ?? null };
+  return [...slides, objective];
+}
+
+/** The scene opening the act `quest` belongs to, if this career has not played it. */
+function sceneDue(quest: { act: number | null }, scenes: SceneView[], t: Told): SceneView | undefined {
+  return scenes.find((s) => s.act === quest.act && !t.scenes.has(s.id));
+}
+
 /** This run's part of a told or Events key: its number, after a timeline's end with the
  * timelines ended before it, as a new timeline starts again at run 1 (134: its run 1 met
  * the first timeline's keys and lost its popups). The first timeline keeps the plain number,
@@ -150,14 +174,32 @@ export function sideQuestPages(q: SideQuestView): StoryPage[] {
  * only its first quest's intro (`intro`). A completed side quest gives its completion.
  * Every one-off event fired gives its popup, unless `hideSeen` is on and this career has
  * shown it before; every project completion its own. Under the autopilot (`pilot`)
- * nothing is given and no popup counts as seen; the told record still moves on. */
-export function tellPages(v: View, mode: 'load' | 'intro' | 'play', t: Told, opts: { pilot: boolean; hideSeen: boolean; fill: Fill }): StoryPage[] {
+ * nothing is given and no popup counts as seen; the told record still moves on.
+ *
+ * An act scene (`scenes`) plays once a career, when a brand-new game opens Act 1 or play
+ * crosses into a new act (never at a load, a scenario's start or mid-act). It replaces the
+ * act's first quest's intro and comes after everything else due that tick (the finished
+ * act's last completion included); when the act's first quest also finished in the same
+ * tell, it comes before that quest's completion. Under the autopilot it doesn't play and
+ * doesn't count as seen. */
+export function tellPages(
+  v: View,
+  mode: 'load' | 'intro' | 'play',
+  t: Told,
+  opts: { pilot: boolean; hideSeen: boolean; fill: Fill; scenes?: SceneView[] },
+): StoryPage[] {
   // Popups due together (Matt, 140): the trigger-based ones first (side quests, events,
   // project completions), then the main-quest boundary last and together, never split: the
   // finished quest's completion, then the next quest's intro.
   const pages: StoryPage[] = [];
   const boundary: StoryPage[] = [];
+  const scene: StoryPage[] = [];
   const quest = v.quest;
+  const fresh = mode === 'intro' && v.run === 1 && v.day === 0 && v.completed_quests.length === 0;
+  const entering = !!quest && quest.id !== t.lastQuest && !t.opened.has(quest.id);
+  const crossed = quest?.act != null && (fresh || (mode === 'play' && t.lastAct !== null && quest.act !== t.lastAct));
+  const due = quest && entering && crossed && !opts.pilot ? sceneDue(quest, opts.scenes ?? [], t) : undefined;
+  let placed = false;
   for (const q of v.story) {
     if (t.stories.has(q.id)) continue;
     t.stories.add(q.id);
@@ -166,7 +208,11 @@ export function tellPages(v: View, mode: 'load' | 'intro' | 'play', t: Told, opt
       pages.push(...completionPages(q, 'OK'));
       continue;
     }
-    if (q.id !== t.lastQuest) boundary.push(...introPages(q));
+    // The act's first quest finished in the same tell: its scene stands in for its intro.
+    if (due && q.id === due.quest) {
+      boundary.push(...scenePages(due));
+      placed = true;
+    } else if (q.id !== t.lastQuest) boundary.push(...introPages(q));
     boundary.push(...completionPages(q, 'Continue'));
   }
   for (const e of v.event_texts) {
@@ -189,15 +235,22 @@ export function tellPages(v: View, mode: 'load' | 'intro' | 'play', t: Told, opt
     t.stories.add(key);
     if (mode === 'play') pages.push(...projectPages(p));
   }
-  const fresh = mode === 'intro' && v.run === 1 && v.day === 0 && v.completed_quests.length === 0;
-  if (quest && quest.id !== t.lastQuest && !t.opened.has(quest.id)) {
+  if (due) t.scenes.add(due.id);
+  if (quest && entering) {
     t.opened.add(quest.id);
-    if (mode === 'play' || fresh) boundary.push(...introPages(quest));
+    if (due && !placed && due.quest === quest.id) scene.push(...scenePages(due));
+    else if (mode === 'play' || fresh) {
+      // A scene whose objective is neither this quest nor one finished now (content
+      // checks it is the act's): it still plays, then this quest's intro.
+      if (due && !placed) scene.push(...scenePages(due));
+      scene.push(...introPages(quest));
+    }
   }
-  pages.push(...boundary);
+  pages.push(...boundary, ...scene);
   // A chain completion nothing follows ends the chain: its button closes it.
   const end = pages.at(-1);
   if (end?.kind === 'payoff' && end.close === 'Continue') end.close = 'OK';
   t.lastQuest = quest?.id ?? null;
+  t.lastAct = quest?.act ?? t.lastAct;
   return opts.pilot ? [] : pages;
 }

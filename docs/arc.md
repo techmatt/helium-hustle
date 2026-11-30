@@ -14,7 +14,7 @@ written out in docs, code comments, tests and web/scripts: a renumbering greps e
 number (`git grep -n '\b1\.5\b'`).
 
 The acts' placeholder names and first quests (`content/acts.json`, display only: Story's
-chapter bands): Act 1 The Lunar Operation (1.1), Act 2 The Swarm (2.1 Experiments as a
+chapter bands): Act 1 First Light (1.1), Act 2 The Swarm (2.1 Experiments as a
 Service), Act 3 The Vault (3.1 The Vault), Act 4 The Dyson Sphere (4.1 Dyson Sphere).
 
 ## Act 1: the lunar operation (draft-playable)

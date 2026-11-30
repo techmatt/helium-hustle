@@ -1162,6 +1162,8 @@ async function pass(seed, width, theme, others = []) {
     await setValue('#seed', seed);
     await click('#new-game', 'new game');
     await capture('new-game');
+    // Act 1's scene (172) stands before 1.1's objective modal: read through its slides.
+    for (let i = 0; i < 10 && (await exists('[data-testid="scene"]')); i++) await click('[data-testid="scene"]', 'scene slide');
     if (await exists('[data-testid="story-modal"]')) await introProbe();
     if ((await page.readStory()).length === 0 && !introRead) note('text', 'a new game opened no story modal for its first quest');
 
