@@ -45,16 +45,38 @@ export function mockChanged(): void {
   for (const f of listeners) f();
 }
 
+/** Opens a mock view's takeover, or with null closes it (App registers it). */
+let openView: (id: string | null) => void = () => {};
+
+export function setViewOpener(f: (id: string | null) => void): void {
+  openView = f;
+}
+
 /** Picks a state. Mid-retirement starts its gap now, from the later timeline when
- * `fromLater` (Retire clicked there), else from the first. */
-export function setScenario(sc: MockScenario, nowMs: number, fromLater = false): void {
-  if (sc !== viewsMock.scenario) viewsMock.fired.clear();
+ * `fromLater` (Retire clicked there), else from the first, and opens the Timeline: a
+ * retirement plays out there, wherever Retire was clicked. */
+export function setScenario(sc: MockScenario, nowMs: number, fromLater = mockIsLater()): void {
+  const prev = viewsMock.scenario;
+  if (sc !== prev) viewsMock.fired.clear();
   viewsMock.scenario = sc;
   if (sc === 'retiring') {
+    // A retirement restarted mid-way keeps the state it first retired from.
+    if (prev !== 'retiring') retireFrom = prev === 'later' ? 'later' : 'first';
     viewsMock.retireStartedMs = nowMs;
     viewsMock.retireFromLater = fromLater;
+    openView('timeline_view');
   }
   mockChanged();
+}
+
+/** The state a mock retirement began in (Continue brings it back). */
+let retireFrom: MockScenario = 'first';
+
+/** The finished retirement's Continue: the next run begins (in the mock, the state it
+ * retired from comes back) and the view closes for play. */
+export function continueAfterRetirement(nowMs: number): void {
+  setScenario(retireFrom, nowMs);
+  openView(null);
 }
 
 /** The placeholder's later-timeline data shows (names known, the arrival observed). */
@@ -63,15 +85,13 @@ export function mockIsLater(): boolean {
   return sc === 'later' || viewsMock.threeTimelines || (sc === 'retiring' && viewsMock.retireFromLater);
 }
 
-/** Real time per calendar year while the placeholder's gap grows. */
-const MS_PER_YEAR = 1200;
-/** The live gap holds at full length this long (in years' time) before it replays. */
-const HOLD_YEARS = 2;
+/** Real time the retirement's gap takes to grow its full length (Matt, 181: about 1.5 s). */
+export const RETIRE_ANIM_MS = 1500;
 
-/** Years the mid-retirement gap has run (it replays, so the growth stays visible). */
+/** Years the mid-retirement gap has run; at the cost or past it, the retirement is done
+ * (its summary and Continue wait). */
 function retiringFor(nowMs: number): number {
-  const years = (nowMs - viewsMock.retireStartedMs) / MS_PER_YEAR;
-  return years % (RETIRE_YEARS + HOLD_YEARS);
+  return ((nowMs - viewsMock.retireStartedMs) / RETIRE_ANIM_MS) * RETIRE_YEARS;
 }
 
 /** The Timeline view's source today: the placeholder. */

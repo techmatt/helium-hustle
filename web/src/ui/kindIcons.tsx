@@ -1,6 +1,6 @@
 // Kind icons for the Timeline and Earth Tech views (179, placeholder glyphs): milestone
-// pins (quest, unlock, act boundary, Telescope) and Earth Tech unlocks (blueprint,
-// research, building, project, passive). 16-unit line drawings in the current color, so
+// pins by lane (Earth Tech unlock, research, project; 181) and Earth Tech unlocks
+// (blueprint, research, building, project, passive). 16-unit line drawings in the current color, so
 // each takes its color from where it sits.
 
 import type { PinKind } from './timelineData';
@@ -9,14 +9,8 @@ import type { NodeKind } from './earthTechData';
 export type IconKind = PinKind | NodeKind;
 
 const PATHS: Record<IconKind, string> = {
-  // A flag on a pole.
-  quest: 'M4 14V2 M4 2.5h8l-2 3 2 3H4',
-  // An open padlock.
-  unlock: 'M3.5 7.5h9v6.5h-9z M5.5 7.5V5a2.5 2.5 0 0 1 5-0.5 M8 10v1.5',
-  // Two chevrons: a boundary crossed.
-  act: 'M3 3l4 5-4 5 M8.5 3l4 5-4 5',
-  // A telescope on a tripod.
-  telescope: 'M2.5 7.5l9-4 1.2 2.8-9 4z M7 9l-2 5 M7 9l2 5 M11.5 3.5l1.2 2.8',
+  // A globe: Earth's tech.
+  earth: 'M8 2a6 6 0 1 1 0 12a6 6 0 1 1 0-12 M2 8h12 M8 2c-2.4 2.8-2.4 9.2 0 12 M8 2c2.4 2.8 2.4 9.2 0 12',
   // A rolled plan with a grid.
   blueprint: 'M2.5 3.5h11v9h-11z M2.5 7h11 M2.5 10h11 M6 3.5v9 M10 3.5v9',
   // A flask.
@@ -30,10 +24,7 @@ const PATHS: Record<IconKind, string> = {
 };
 
 export const KIND_NAMES: Record<IconKind, string> = {
-  quest: 'Quest',
-  unlock: 'Unlock',
-  act: 'Act boundary',
-  telescope: 'Telescope',
+  earth: 'Earth Tech unlock',
   blueprint: 'Blueprint',
   research: 'Research',
   building: 'Building',

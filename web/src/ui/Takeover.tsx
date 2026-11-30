@@ -3,7 +3,8 @@
 // button in the left column (for the text editor, the program panel's) opens it; that
 // button again, Esc or ✕ closes it. The game keeps
 // running behind it: the columns it covers stay mounted, only hidden, and a slim status
-// strip on top shows the day, boredom, a few key resources and pause.
+// strip on top shows the day, boredom, a few key resources and pause (a `noStrip` view
+// keeps only pause).
 
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
@@ -23,6 +24,9 @@ export type Takeover = {
   bleed?: boolean;
   /** Opened from elsewhere (the program panel's Text editor), with no left-column button. */
   noButton?: boolean;
+  /** No status strip: the head keeps only its title, Pause and Close (the Timeline and
+   * Earth Tech mocks, 181: the bottom bar already shows the date, boredom and resources). */
+  noStrip?: boolean;
   shown: (s: Store) => boolean;
   render: (s: Store) => ComponentChildren;
 };
@@ -103,7 +107,7 @@ export function TakeoverView({ s, t, close, banners }: { s: Store; t: Takeover; 
     <section class="takeover" data-takeover={t.id} aria-label={t.label}>
       <div class="takeover-head">
         <h2>{t.title}</h2>
-        <StatusStrip s={s} />
+        {t.noStrip ? <PauseButton s={s} /> : <StatusStrip s={s} />}
         <button type="button" class="takeover-close" data-takeover-close={t.id} title="Close (Esc)" onClick={close}>
           ✕ Close
         </button>
@@ -118,7 +122,6 @@ export function TakeoverView({ s, t, close, banners }: { s: Store; t: Takeover; 
 /** Day, boredom, a few key resources and pause, so the game behind stays in view. */
 function StatusStrip({ s }: { s: Store }) {
   const v = s.view;
-  const paused = s.speed === 0;
   return (
     <div class="takeover-strip" data-testid="takeover-strip">
       <span class="takeover-day">{dateText(v.day, v.days_per_year)}</span>
@@ -135,16 +138,23 @@ function StatusStrip({ s }: { s: Store }) {
           </span>
         </span>
       ))}
-      <button
-        type="button"
-        class="takeover-pause"
-        id="takeover-pause"
-        aria-pressed={paused}
-        title={paused ? 'Resume (space)' : 'Pause (space)'}
-        onClick={togglePause}
-      >
-        {paused ? '▶ Resume' : `❚❚ Pause (${s.speed}x)`}
-      </button>
+      <PauseButton s={s} />
     </div>
+  );
+}
+
+function PauseButton({ s }: { s: Store }) {
+  const paused = s.speed === 0;
+  return (
+    <button
+      type="button"
+      class="takeover-pause"
+      id="takeover-pause"
+      aria-pressed={paused}
+      title={paused ? 'Resume (space)' : 'Pause (space)'}
+      onClick={togglePause}
+    >
+      {paused ? '▶ Resume' : `❚❚ Pause (${s.speed}x)`}
+    </button>
   );
 }

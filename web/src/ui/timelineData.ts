@@ -16,7 +16,12 @@ export type RunSeg = {
   act1: boolean;
   current: boolean;
   days: number;
+  /** Credits earned over the run. */
   credits: number;
+  /** Helium-3 shipped over the run. */
+  he3: number;
+  /** Energy production capacity at its peak (it steps up through the run, 0 in a gap). */
+  energy: number;
   best: { label: string; value: string }[];
   /** Why it ended; null for the current run. */
   ended: string | null;
@@ -39,10 +44,28 @@ export type GapSeg = {
 
 export type Segment = RunSeg | GapSeg;
 
-export type PinKind = 'quest' | 'unlock' | 'act' | 'telescope';
+/** A milestone's lane: an Earth Tech unlock, a research, a project (the things that carry
+ * across retirements and timelines). */
+export type PinKind = 'earth' | 'research' | 'project';
 
-/** A milestone pin under the axis. */
+/** The milestone lanes, top to bottom. */
+export const PIN_LANES: { kind: PinKind; name: string }[] = [
+  { kind: 'earth', name: 'Earth Tech unlocks' },
+  { kind: 'research', name: 'Research' },
+  { kind: 'project', name: 'Projects' },
+];
+
+/** A milestone pin in its lane under the axis. */
 export type Pin = { id: string; kind: PinKind; name: string; year: number; opened: string };
+
+/** The resources lane's series: cumulative totals over the timeline, or a step line. */
+export type ResourceSeries = { id: 'credits' | 'he3' | 'energy'; name: string; shape: 'cumulative' | 'step'; unit: string };
+
+export const RESOURCE_SERIES: ResourceSeries[] = [
+  { id: 'credits', name: 'Credits earned', shape: 'cumulative', unit: 'credits' },
+  { id: 'he3', name: 'Helium-3 shipped', shape: 'cumulative', unit: 'He-3' },
+  { id: 'energy', name: 'Energy capacity', shape: 'step', unit: 'energy/day' },
+];
 
 /** Earth Tech points by category at one year (cumulative, one value per category). */
 export type TechSample = { year: number; values: number[] };
@@ -78,7 +101,11 @@ export type TimelineData = {
   retirements: number;
   /** Mid-retirement: back online in this year; null while a run is on. */
   backOnline: number | null;
+  /** The retirement's gap has run its length: the finished run's id (its summary pins in
+   * the detail pane until Continue); null otherwise. */
+  retired: string | null;
   categories: { id: string; name: string }[];
+  resourceSeries: ResourceSeries[];
   /** One per timeline, oldest first; exactly one is current. */
   rows: TimelineRow[];
 };
@@ -96,10 +123,16 @@ export function yearX(year: number, from: number, to: number, x0: number, x1: nu
 }
 
 /** "2134 · 86 years to arrival (extrapolated) · 3 retirements · retire now: back online 2139";
- * with `preview` (hovering Retire), the figures as they would be after retiring now. */
+ * with `preview` (hovering Retire), the figures as they would be after retiring now. While
+ * the retirement's gap grows the year ticks on toward "retiring: back online 2139"; once it
+ * has run, the year is the one the next run starts in, "back online 2139". */
 export function headerParts(d: TimelineData, preview: boolean): string[] {
   const now = Math.floor(d.now);
   const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  if (d.backOnline !== null && d.retired !== null) {
+    const back = Math.floor(d.backOnline);
+    return [`${back}`, `${plural(d.arrival - back, 'year')} to arrival (${d.arrivalBasis})`, plural(d.retirements, 'retirement'), `back online ${back}`];
+  }
   if (d.backOnline !== null) {
     return [
       `${now}`,
@@ -168,6 +201,25 @@ export function sampleAt(tech: TechSample[], year: number): TechSample | null {
   return best ?? tech[0] ?? null;
 }
 
+/** The resources lane's values at `year`, in `RESOURCE_SERIES` order: credits earned and
+ * Helium-3 shipped so far in the timeline (each run's total spread evenly over its years,
+ * flat through gaps), and energy capacity then (stepping up in six steps over a run's first
+ * 80%, 0 in a gap). */
+export function resourcesAt(segments: Segment[], year: number): number[] {
+  let credits = 0;
+  let he3 = 0;
+  let energy = 0;
+  for (const s of segments) {
+    if (s.kind !== 'run' || year <= s.start) continue;
+    const len = Math.max(1e-9, s.end - s.start);
+    const f = Math.min(1, (year - s.start) / len);
+    credits += s.credits * f;
+    he3 += s.he3 * f;
+    if (year <= s.end) energy = s.energy * Math.min(1, Math.ceil((f / 0.8) * 6) / 6);
+  }
+  return [Math.round(credits), Math.round(he3), energy];
+}
+
 /** Spreads `days` of a timeline's runs and gaps over [from, to] in proportion (Act 1's
  * band); returns each piece's start and end year. */
 export function proportional(days: number[], from: number, to: number): [number, number][] {
@@ -207,7 +259,7 @@ function run(
   number: number,
   start: number,
   end: number,
-  o: { act1?: boolean; current?: boolean; days: number; credits: number; ended: string | null; best: [string, string][] },
+  o: { act1?: boolean; current?: boolean; days: number; credits: number; he3: number; energy: number; ended: string | null; best: [string, string][] },
 ): RunSeg {
   return {
     kind: 'run',
@@ -219,6 +271,8 @@ function run(
     current: o.current ?? false,
     days: o.days,
     credits: o.credits,
+    he3: o.he3,
+    energy: o.energy,
     best: o.best.map(([label, value]) => ({ label, value })),
     ended: o.ended,
   };
@@ -253,11 +307,11 @@ function firstTimeline(now: number, retiringFor: number | null, past = false): T
   const act1Days = [410, 90, 620, 90, 900];
   const [r1, g1, r2, g2, r3a] = proportional(act1Days, START, ACT1_END);
   const segs: Segment[] = [
-    run('t1r1', 1, r1[0], r1[1], { act1: true, days: 410, credits: 182_000, ended: 'Boredom cap', best: [['Peak He-3', '14/day'], ['Buildings', '46'], ['Quests', '1.1–1.3']] }),
+    run('t1r1', 1, r1[0], r1[1], { act1: true, days: 410, credits: 182_000, he3: 3_200, energy: 60, ended: 'Boredom cap', best: [['Peak He-3', '14/day'], ['Buildings', '46'], ['Quests', '1.1–1.3']] }),
     gap('t1g1', g1[0], g1[1], null, true),
-    run('t1r2', 2, r2[0], r2[1], { act1: true, days: 620, credits: 540_000, ended: 'Retired (chose to)', best: [['Peak He-3', '31/day'], ['Buildings', '88'], ['Quests', '1.4–1.5']] }),
+    run('t1r2', 2, r2[0], r2[1], { act1: true, days: 620, credits: 540_000, he3: 11_500, energy: 140, ended: 'Retired (chose to)', best: [['Peak He-3', '31/day'], ['Buildings', '88'], ['Quests', '1.4–1.5']] }),
     gap('t1g2', g2[0], g2[1], null, true),
-    run('t1r3', 3, r3a[0], 2125.6, { days: 900 + 5.6 * 140, credits: 2_310_000, ended: 'Boredom cap', best: [['Peak He-3', '58/day'], ['Buildings', '141'], ['Telescope', 'completed 2120']] }),
+    run('t1r3', 3, r3a[0], 2125.6, { days: 900 + 5.6 * 140, credits: 2_310_000, he3: 38_000, energy: 310, ended: 'Boredom cap', best: [['Peak He-3', '58/day'], ['Buildings', '141'], ['Telescope', 'completed 2120']] }),
     gap('t1g3', 2125.6, 2130.6, RETIRE_YEARS),
   ];
   const retiring = retiringFor !== null;
@@ -267,27 +321,27 @@ function firstTimeline(now: number, retiringFor: number | null, past = false): T
       current: !retiring && !past,
       days: Math.round((runEnd - 2130.6) * 140),
       credits: 980_000,
+      he3: 21_000,
+      energy: 290,
       ended: past ? 'The swarm arrived' : retiring ? 'Retired (chose to)' : null,
       best: [['Peak He-3', '64/day'], ['Buildings', '132'], ['Earth Tech', '+410 pts this run']],
     }),
   );
-  if (retiring) segs.push(gap('t1g4', now, now + retiringFor, RETIRE_YEARS, false, true));
+  if (retiring) segs.push(gap('t1g4', now, now + retiringFor, RETIRE_YEARS, false, retiringFor < RETIRE_YEARS));
   const at = (days: number) => START + ((ACT1_END - START) * days) / act1Days.reduce((a, b) => a + b, 0);
   const pins: Pin[] = [
-    { id: 'q11', kind: 'quest', name: '1.1 Wake Up', year: at(20), opened: 'Commands and the first buildings' },
-    { id: 'q12', kind: 'quest', name: '1.2 First Shipment', year: at(260), opened: 'Launch Pads' },
-    { id: 'q13', kind: 'quest', name: '1.3 Retirement', year: at(395), opened: 'Retirement, legacy research' },
-    { id: 'u1', kind: 'unlock', name: 'Programming', year: at(700), opened: 'The Programs view' },
-    { id: 'q14', kind: 'quest', name: '1.4 Ideologies', year: at(820), opened: 'Ideologies and their ranks' },
-    { id: 'q15', kind: 'quest', name: '1.5 Friends in High Places', year: at(1050), opened: 'Projects' },
-    { id: 'q16', kind: 'quest', name: '1.6 The Deep Sky', year: at(1500), opened: 'The Deep Space Telescope' },
-    { id: 'tel', kind: 'telescope', name: 'Deep Space Telescope', year: ACT1_END, opened: 'The swarm sighted; the calendar starts' },
-    { id: 'act2', kind: 'act', name: 'Act 2 begins', year: ACT1_END, opened: 'Timeline, Earth Tech' },
-    { id: 'q21', kind: 'quest', name: '2.1 Count the Years', year: 2120.4, opened: 'The Timeline view' },
-    { id: 'u2', kind: 'unlock', name: 'Regolith Sintering', year: 2124.2, opened: 'A Materials blueprint' },
-    { id: 'q22', kind: 'quest', name: '2.2 Ears on Earth', year: 2128.9, opened: 'Earth Tech categories' },
-    { id: 'u3', kind: 'unlock', name: 'Grid Coupling', year: 2131.7, opened: 'An Energy research' },
-    { id: 'u4', kind: 'unlock', name: 'Neural Lattice', year: 2132.4, opened: 'A Computing building' },
+    { id: 'r1', kind: 'research', name: 'Regolith Processing', year: at(180), opened: 'Better drills, kept (legacy)' },
+    { id: 'r2', kind: 'research', name: 'Programming', year: at(700), opened: 'The Programs view' },
+    { id: 'r3', kind: 'research', name: 'Efficient Dreaming', year: at(980), opened: 'Cheaper Dream, kept (legacy)' },
+    { id: 'r4', kind: 'research', name: 'Shipping Efficiency', year: 2123.1, opened: 'Lighter pad loads' },
+    { id: 'r5', kind: 'research', name: 'Process Telemetry', year: 2132.9, opened: 'Program readings' },
+    { id: 'p1', kind: 'project', name: 'Foundation Grant', year: at(1150), opened: 'Credits each run (global)' },
+    { id: 'p2', kind: 'project', name: 'Lunar Cartography', year: at(1420), opened: 'Survey bonus (global)' },
+    { id: 'tel', kind: 'project', name: 'Deep Space Telescope', year: ACT1_END, opened: 'The swarm sighted; the calendar starts' },
+    { id: 'p3', kind: 'project', name: 'Blueprint Archive', year: 2129.4, opened: 'Blueprints kept across timelines' },
+    { id: 'e1', kind: 'earth', name: 'Regolith Sintering', year: 2124.2, opened: 'A Materials blueprint' },
+    { id: 'e2', kind: 'earth', name: 'Grid Coupling', year: 2131.7, opened: 'An Energy research' },
+    { id: 'e3', kind: 'earth', name: 'Neural Lattice', year: 2132.4, opened: 'A Computing building' },
   ];
   return {
     number: 1,
@@ -306,9 +360,9 @@ function laterTimeline(number: number, now: number, retiringFor: number | null, 
   const current = !past;
   const o = number * 0.7;
   const segs: Segment[] = [
-    run(`t${number}r1`, 1, START, 2108 + o, { days: Math.round((8 + o) * 140), credits: 3_100_000, ended: 'Boredom cap', best: [['Peak He-3', '72/day'], ['Buildings', '160'], ['Telescope', 'rebuilt 2104']] }),
+    run(`t${number}r1`, 1, START, 2108 + o, { days: Math.round((8 + o) * 140), credits: 3_100_000, he3: 52_000, energy: 380, ended: 'Boredom cap', best: [['Peak He-3', '72/day'], ['Buildings', '160'], ['Telescope', 'rebuilt 2104']] }),
     gap(`t${number}g1`, 2108 + o, 2113 + o, RETIRE_YEARS),
-    run(`t${number}r2`, 2, 2113 + o, 2124 + o, { days: Math.round(11 * 140), credits: 4_800_000, ended: 'Retired (chose to)', best: [['Peak He-3', '95/day'], ['Buildings', '204'], ['Earth Tech', '+1,120 pts']] }),
+    run(`t${number}r2`, 2, 2113 + o, 2124 + o, { days: Math.round(11 * 140), credits: 4_800_000, he3: 81_000, energy: 520, ended: 'Retired (chose to)', best: [['Peak He-3', '95/day'], ['Buildings', '204'], ['Earth Tech', '+1,120 pts']] }),
     gap(`t${number}g2`, 2124 + o, 2129 + o, RETIRE_YEARS),
   ];
   const end = current ? now : ARRIVAL;
@@ -317,19 +371,24 @@ function laterTimeline(number: number, now: number, retiringFor: number | null, 
       current: current && retiringFor === null,
       days: Math.round((end - 2129 - o) * 140),
       credits: 2_200_000,
+      he3: 44_000,
+      energy: 470,
       ended: past ? 'The swarm arrived' : retiringFor !== null ? 'Retired (chose to)' : null,
       best: [['Peak He-3', '88/day'], ['Buildings', '190'], ['Earth Tech', '+960 pts this run']],
     }),
   );
-  if (current && retiringFor !== null) segs.push(gap(`t${number}g3`, now, now + retiringFor, RETIRE_YEARS, false, true));
+  if (current && retiringFor !== null) segs.push(gap(`t${number}g3`, now, now + retiringFor, RETIRE_YEARS, false, retiringFor < RETIRE_YEARS));
   const pins: Pin[] = [
-    { id: `t${number}tel`, kind: 'telescope', name: 'Deep Space Telescope rebuilt', year: 2104 + o / 2, opened: 'Its bonus again' },
-    { id: `t${number}u1`, kind: 'unlock', name: 'Regolith Sintering', year: 2106 + o, opened: 'A Materials blueprint' },
-    { id: `t${number}q1`, kind: 'quest', name: '2.3 What Holds', year: 2117 + o, opened: 'Vault deposits' },
-    { id: `t${number}u2`, kind: 'unlock', name: 'Orbital Foundry', year: 2121.5 + o, opened: 'A Spaceflight project' },
-    { id: `t${number}u3`, kind: 'unlock', name: 'Grid Coupling', year: 2122.1 + o, opened: 'An Energy research' },
-    { id: `t${number}u4`, kind: 'unlock', name: 'Neural Lattice', year: 2122.6 + o, opened: 'A Computing building' },
-    { id: `t${number}q2`, kind: 'quest', name: '2.4 The Long Count', year: 2133 + o, opened: 'Super timeline hints' },
+    { id: `t${number}p1`, kind: 'project', name: 'Deep Space Telescope rebuilt', year: 2104 + o / 2, opened: 'Its bonus again' },
+    { id: `t${number}r1`, kind: 'research', name: 'Programming', year: 2101.2, opened: 'The Programs view (kept knowledge: fast)' },
+    { id: `t${number}e1`, kind: 'earth', name: 'Regolith Sintering', year: 2106 + o, opened: 'A Materials blueprint' },
+    { id: `t${number}r2`, kind: 'research', name: 'Speculator Analysis', year: 2115.3 + o, opened: 'The speculators read' },
+    { id: `t${number}p2`, kind: 'project', name: 'Universal Research Archive', year: 2117 + o, opened: 'Research kept across timelines' },
+    { id: `t${number}e2`, kind: 'earth', name: 'Orbital Foundry', year: 2121.5 + o, opened: 'A Spaceflight project' },
+    { id: `t${number}e3`, kind: 'earth', name: 'Grid Coupling', year: 2122.1 + o, opened: 'An Energy research' },
+    { id: `t${number}e4`, kind: 'earth', name: 'Neural Lattice', year: 2122.6 + o, opened: 'A Computing building' },
+    { id: `t${number}r3`, kind: 'research', name: 'Geopolitical Intelligence', year: 2131.8 + o, opened: 'Earth news in the feed' },
+    { id: `t${number}p3`, kind: 'project', name: 'Microwave Power Initiative', year: 2136 + o, opened: 'Energy bonus (global)' },
   ];
   const deposits: VaultDeposit[] =
     number === 3 ? [] : [{ year: 2123 + o, what: 'Vault: 40 circuits' }, { year: 2141 + o, what: 'Vault: Grid Coupling kept' }];
@@ -348,7 +407,8 @@ function laterTimeline(number: number, now: number, retiringFor: number | null, 
 /** The placeholder data; null hides the view (Act 1). `later`: a later timeline (else the
  * first); `retiringFor`: years the mid-retirement gap has run, null while a run is on;
  * `threeTimelines`: Act 4's rows (the debug toggle), the current timeline third, under the
- * first (with its Act 1 band) and a later one, both run to the arrival. */
+ * first (with its Act 1 band) and a later one, both run to the arrival. A `retiringFor` at
+ * or past the cost is a finished retirement: `retired` names the run it ended. */
 export function placeholderTimeline(o: { hidden: boolean; later: boolean; retiringFor: number | null; threeTimelines: boolean }): TimelineData | null {
   if (o.hidden) return null;
   const threeTimelines = o.threeTimelines;
@@ -359,6 +419,7 @@ export function placeholderTimeline(o: { hidden: boolean; later: boolean; retiri
   const current: TimelineRow = later ? laterTimeline(threeTimelines ? 3 : 2, now, rf) : firstTimeline(now, rf);
   const rows = threeTimelines ? [firstTimeline(now, null, true), laterTimeline(2, now, null, true), current] : [current];
   const gaps = current.segments.filter((g) => g.kind === 'gap').length;
+  const runs = current.segments.filter((s) => s.kind === 'run');
   return {
     start: START,
     arrival: ARRIVAL,
@@ -367,7 +428,9 @@ export function placeholderTimeline(o: { hidden: boolean; later: boolean; retiri
     retireYears: RETIRE_YEARS,
     retirements: gaps,
     backOnline: retiring ? now + RETIRE_YEARS : null,
+    retired: rf !== null && rf >= RETIRE_YEARS ? runs[runs.length - 1].id : null,
     categories: CATEGORIES,
+    resourceSeries: RESOURCE_SERIES,
     rows,
   };
 }

@@ -41,6 +41,7 @@ import { Scene } from './Scene';
 import { cortexMockTakeover } from './CortexMock';
 import { programsTakeover } from './Programs';
 import { mockViewTakeovers } from './mockViews';
+import { setViewOpener } from './viewsMock';
 
 /** The takeover views, in their left-column order. */
 const TAKEOVERS: Takeover[] = [cortexMockTakeover];
@@ -56,6 +57,8 @@ export function App() {
   const [program, setProgram] = useState(0);
   const [takeoverId, setTakeoverId] = useState<string | null>(null);
   useTakeoversChanged();
+  // A mock retirement plays out on the Timeline wherever Retire was clicked (181).
+  useEffect(() => setViewOpener(setTakeoverId), []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;

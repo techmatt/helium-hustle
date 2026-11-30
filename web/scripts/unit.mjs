@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { boredomText, commandTip, dateText, delta, fillRate, held, num, perDay, signed, slotLetter, small } from '../src/format.ts';
 import { inPanelOrder, panelEntries } from '../src/ui/resourceOrder.ts';
 import { navSlots } from '../src/ui/navSlots.ts';
-import { clusterPins, headerParts, placeholderTimeline, proportional, sampleAt } from '../src/ui/timelineData.ts';
+import { clusterPins, headerParts, placeholderTimeline, proportional, resourcesAt, sampleAt } from '../src/ui/timelineData.ts';
 import { activeShare, categoryRate, etaDays, etaText, nextNode, nodeLabel, nodeToFire, placeholderEarthTech } from '../src/ui/earthTechData.ts';
 import { grownSizes, packSections } from '../src/ui/sectionPack.ts';
 import { padState, padsShortOfFuel, shortOfFuelText } from '../src/ui/padState.ts';
@@ -457,17 +457,38 @@ edits += 4;
   const three = placeholderTimeline({ hidden: false, later: false, retiringFor: null, threeTimelines: true });
   assert.deepEqual(three.rows.map((r) => r.current), [false, false, true]);
   // Mid-retirement: the live gap grows with the time retired, and stops at the cost.
-  const gapAt = (t) => placeholderTimeline({ hidden: false, later: false, retiringFor: t, threeTimelines: false }).rows[0].segments.find((s) => s.kind === 'gap' && s.live);
+  const gapAt = (t) => placeholderTimeline({ hidden: false, later: false, retiringFor: t, threeTimelines: false }).rows[0].segments.find((s) => s.id === 't1g4');
   assert.ok(gapAt(1).end - gapAt(1).start < gapAt(3).end - gapAt(3).start);
   assert.equal(gapAt(99).end - gapAt(99).start, 5);
+  // A finished retirement (181): the gap stops growing, names the run it ended, and the
+  // header ticks to the year the next run starts in.
+  const done = placeholderTimeline({ hidden: false, later: false, retiringFor: 5, threeTimelines: false });
+  assert.equal(done.retired, 't1r4');
+  assert.equal(gapAt(5).live, false);
+  assert.equal(placeholderTimeline({ hidden: false, later: false, retiringFor: 2, threeTimelines: false }).retired, null);
+  assert.equal(headerParts(done, false).join(' · '), '2139 · 81 years to arrival (extrapolated) · 4 retirements · back online 2139');
+  // Pins sit in their three lanes only (181).
+  assert.ok(first.rows[0].pins.every((p) => ['earth', 'research', 'project'].includes(p.kind)));
+  // The resources lane: cumulative credits and He-3 reach each run's totals; energy steps
+  // up through a run and is 0 in a gap.
+  const segs = first.rows[0].segments;
+  const runs = segs.filter((s) => s.kind === 'run');
+  const [cr, he] = resourcesAt(segs, 2200);
+  assert.equal(cr, runs.reduce((a, r) => a + r.credits, 0));
+  assert.equal(he, runs.reduce((a, r) => a + r.he3, 0));
+  const g3 = segs.find((s) => s.id === 't1g3');
+  assert.equal(resourcesAt(segs, (g3.start + g3.end) / 2)[2], 0);
+  const r4 = segs.find((s) => s.id === 't1r4');
+  assert.ok(resourcesAt(segs, r4.start + 0.1)[2] < resourcesAt(segs, r4.end - 0.1)[2]);
+  assert.equal(resourcesAt(segs, r4.end - 0.1)[2], r4.energy);
   // Pins: crowded ones merge; a cluster's width merges marks that would still overlap.
-  const pin = (id, year) => ({ id, kind: 'quest', name: id, year, opened: '' });
+  const pin = (id, year) => ({ id, kind: 'research', name: id, year, opened: '' });
   const x = (y) => (y - 2100) * 10;
   const m = clusterPins([pin('a', 2100), pin('b', 2101), pin('c', 2110), pin('d', 2111.5), pin('e', 2114)], x, 20);
   assert.deepEqual(m.map((k) => k.pins.length), [2, 2, 1]);
   assert.deepEqual(clusterPins([pin('a', 2100), pin('b', 2101), pin('c', 2103.2)], x, 20, 40).map((k) => k.pins.length), [3]);
   assert.deepEqual(sampleAt([{ year: 2120, values: [1] }, { year: 2121, values: [2] }], 2121.5).values, [2]);
-  edits += 14;
+  edits += 25;
 }
 {
   const d = placeholderEarthTech({ hidden: false, later: false, checked: new Set(['materials']), fired: new Set() });

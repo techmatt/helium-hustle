@@ -31,6 +31,11 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
     `timeline` and `earth_lab` tiles still open the older draft panels (`Saga.tsx`).
   - **States (default).** A MOCK strip atop each view, and in Options' cheats, picks the
     placeholder state: Act 1 (both tiles hidden, an open view closes), first timeline,
-    later timeline, or mid-retirement (the gap grows live). The Timeline also has a
-    three-timelines toggle (Act 4's rows); Earth Tech has a button that fires an unlock.
-    Clicking Retire in the Timeline starts the mock mid-retirement; it retires nothing.
+    later timeline, or mid-retirement. The Timeline also has a three-timelines toggle (Act
+    4's rows); Earth Tech has a button that fires an unlock. The mock retires nothing.
+  - **Pass 2 (Matt, 2026-11-30; 181).** Milestones in three lanes by type (Earth Tech
+    unlocks, Research, Projects), no quest or act pins; a resources lane under Earth Tech;
+    a runs table; neither takeover has the stats strip (the bottom bar has it). A
+    retirement plays out on the Timeline: Retire, anywhere (in the mock: its Retire button
+    and the state strip's Mid-retirement), opens it, grows the gap over about 1.5 s, then
+    pins the finished run's summary with Continue. Timeline comparison is paged: not built.

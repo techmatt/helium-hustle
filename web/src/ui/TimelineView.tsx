@@ -1,26 +1,30 @@
-// The Timeline view (179; spec: docs/ui/timeline.md): calendar time at a glance, how much
-// is left and what retiring now costs. UI only, on placeholder data behind cheats: it reads
-// a `TimelineSource` (timelineData.ts), so wiring in the real calendar swaps the source.
+// The Timeline view (179, pass 2 in 181; spec: docs/ui/timeline.md): calendar time at a
+// glance, how much is left and what retiring now costs. UI only, on placeholder data behind
+// cheats: it reads a `TimelineSource` (timelineData.ts), so wiring in the real calendar swaps
+// the source.
 
 import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { num } from '../format';
 import { KIND_NAMES, KindGlyph, KindIcon } from './kindIcons';
 import {
+  PIN_LANES,
   clusterPins,
   headerParts,
+  resourcesAt,
   sampleAt,
   yearX,
   type GapSeg,
   type Pin,
   type PinMark,
+  type ResourceSeries,
   type RunSeg,
   type TimelineData,
   type TimelineRow,
   type TimelineSource,
 } from './timelineData';
 import { MockBar, useMock } from './MockBar';
-import { setScenario, mockIsLater, viewsMock } from './viewsMock';
+import { continueAfterRetirement, setScenario, mockIsLater, viewsMock } from './viewsMock';
 
 /** What the detail pane shows: hovered (a preview) or clicked (pinned). */
 type Sel =
@@ -28,42 +32,47 @@ type Sel =
   | { kind: 'gap'; row: number; id: string }
   | { kind: 'pin'; id: string }
   | { kind: 'deposit'; row: number; index: number }
-  | { kind: 'tech'; year: number };
+  | { kind: 'tech'; year: number }
+  | { kind: 'res'; year: number };
 
 const same = (a: Sel | null, b: Sel | null) => JSON.stringify(a) === JSON.stringify(b);
 
 // Geometry, in px.
-const GUTTER = 96; // row and lane labels
+const GUTTER = 140; // row and lane labels ("EARTH TECH UNLOCKS" the widest)
 const PAD_R = 16;
 const TOP = 40; // marker labels, then the year labels, then the axis
 const ROW_CUR = 40;
 const ROW_PAST = 30;
 const ROW_GAP = 8;
-const TECH_H = 110;
-const PINS_H = 44;
-const LANE_GAP = 16;
-const PIN_R = 9;
+const TECH_H = 90;
+const RES_H = 72;
+/** One milestone lane's height. */
+const PIN_LANE_H = 26;
+const LANE_GAP = 12;
+const PIN_R = 8;
 /** Pins closer than this merge into a cluster. */
 const PIN_MIN_GAP = 2 * PIN_R + 2;
 /** A "+N" cluster's width. */
-const CLUSTER_W = 30;
+const CLUSTER_W = 28;
 
 export function TimelineView({ source }: { source: TimelineSource }) {
   useMock();
   const d = source.read();
-  // The live gap grows: redraw while retiring.
+  // The live gap grows: redraw while retiring, until the gap has run its length.
   const [, setFrame] = useState(0);
-  const retiring = d?.backOnline != null;
+  const growing = d?.backOnline != null && d.retired === null;
   useEffect(() => {
-    if (!retiring) return;
-    const id = window.setInterval(() => setFrame((n) => n + 1), 100);
+    if (!growing) return;
+    const id = window.setInterval(() => setFrame((n) => n + 1), 40);
     return () => window.clearInterval(id);
-  }, [retiring]);
+  }, [growing]);
+  const retiring = d?.backOnline != null;
   const [preview, setPreview] = useState(false);
   const [hover, setHover] = useState<Sel | null>(null);
   const [pinned, setPinned] = useState<Sel | null>(null);
+  const [series, setSeries] = useState<ResourceSeries['id']>('credits');
   // Another placeholder state is other data: a pin or hover into the old one goes.
-  const stateKey = `${viewsMock.scenario}|${viewsMock.threeTimelines}|${viewsMock.retireFromLater}`;
+  const stateKey = `${viewsMock.scenario}|${viewsMock.threeTimelines}|${viewsMock.retireFromLater}|${viewsMock.retireStartedMs}`;
   useEffect(() => {
     setPinned(null);
     setHover(null);
@@ -72,15 +81,20 @@ export function TimelineView({ source }: { source: TimelineSource }) {
   const sel = hover ?? pinned;
   const toggle = (s: Sel) => setPinned((cur) => (same(cur, s) ? null : s));
   const parts = headerParts(d, preview && !retiring);
+  const cur = d.rows.find((r) => r.current) ?? d.rows[d.rows.length - 1];
+  const curIndex = d.rows.indexOf(cur);
+  // The run lit on the axis: a pinned one (a click, or a runs-table row), else the one a
+  // finished retirement ended.
+  const litRun = pinned?.kind === 'run' && pinned.row === curIndex ? pinned.id : pinned === null ? d.retired : null;
   return (
     <div class="xv tl-view" data-view="timeline">
       <MockBar timeline />
-      <div class={`card xv-head tl-head${preview ? ' previewing' : ''}`}>
+      <div class={`card xv-head tl-head${preview ? ' previewing' : ''}${d.retired ? ' retired' : ''}`}>
         <p class="tl-header" data-testid="tl-header">
           {parts.map((p, i) => (
             <Fragment key={i}>
               {i > 0 && <span class="tl-sep"> · </span>}
-              <span class={i === 0 ? 'tl-year' : i === 3 && !retiring ? 'tl-cost' : undefined}>{p}</span>
+              <span class={i === 0 ? 'tl-year' : i === 3 && (!retiring || d.retired) ? 'tl-cost' : undefined}>{p}</span>
             </Fragment>
           ))}
         </p>
@@ -99,13 +113,14 @@ export function TimelineView({ source }: { source: TimelineSource }) {
             setScenario('retiring', performance.now(), mockIsLater());
           }}
         >
-          {retiring ? 'Retiring…' : 'Retire'}
+          {d.retired ? 'Retired' : retiring ? 'Retiring…' : 'Retire'}
         </button>
       </div>
       <div class="tl-main">
-        <Chart d={d} preview={preview && !retiring} sel={sel} pinned={pinned} setHover={setHover} toggle={toggle} />
+        <Chart d={d} cur={cur} curIndex={curIndex} preview={preview && !retiring} sel={sel} pinned={pinned} litRun={litRun} series={series} setSeries={setSeries} setHover={setHover} toggle={toggle} />
         <Detail d={d} sel={sel} pinned={pinned !== null && hover === null} preview={preview && !retiring} unpin={() => setPinned(null)} />
       </div>
+      <RunsTable row={cur} ri={curIndex} pinned={pinned} litRun={litRun} toggle={toggle} />
     </div>
   );
 }
@@ -140,16 +155,26 @@ function useWidth<T extends HTMLElement>(): [preact.RefObject<T | null>, number]
 
 function Chart({
   d,
+  cur,
+  curIndex,
   preview,
   sel,
   pinned,
+  litRun,
+  series,
+  setSeries,
   setHover,
   toggle,
 }: {
   d: TimelineData;
+  cur: TimelineRow;
+  curIndex: number;
   preview: boolean;
   sel: Sel | null;
   pinned: Sel | null;
+  litRun: string | null;
+  series: ResourceSeries['id'];
+  setSeries: (id: ResourceSeries['id']) => void;
   setHover: (s: Sel | null) => void;
   toggle: (s: Sel) => void;
 }) {
@@ -170,9 +195,7 @@ function Chart({
   const x0 = GUTTER;
   const x1 = W - PAD_R;
   const X = (y: number) => yearX(y, d.start, d.arrival, x0, x1);
-  const cur = d.rows.find((r) => r.current) ?? d.rows[d.rows.length - 1];
-  const curIndex = d.rows.indexOf(cur);
-  // Rows, then the Earth Tech lane, then the pins lane.
+  // Rows, then the Earth Tech lane, the resources lane and the milestone lanes.
   let y = TOP + 8;
   const rowY = d.rows.map((r) => {
     const at = y;
@@ -180,15 +203,27 @@ function Chart({
     return at;
   });
   const techY = y + LANE_GAP - ROW_GAP;
-  const pinsY = techY + TECH_H + LANE_GAP;
-  const H = pinsY + PINS_H + 6;
+  const resY = techY + TECH_H + LANE_GAP;
+  const pinsY = resY + RES_H + LANE_GAP;
+  const lanesBottom = pinsY + PIN_LANES.length * PIN_LANE_H;
+  const H = lanesBottom + 6;
   const now = d.now;
   const nowX = X(now);
   const step = W < 640 ? 20 : 10;
   const ticks: number[] = [];
   for (let t = d.start; t <= d.arrival; t += step) ticks.push(t);
-  const marks = clusterPins(cur.pins, X, PIN_MIN_GAP, CLUSTER_W + 4);
-  const open = marks.find((m) => m.pins.length > 1 && m.pins[0].id === clusterId) ?? null;
+  const lanes = PIN_LANES.map((l, i) => ({
+    ...l,
+    y: pinsY + i * PIN_LANE_H + PIN_LANE_H / 2,
+    marks: clusterPins(
+      cur.pins.filter((p) => p.kind === l.kind),
+      X,
+      PIN_MIN_GAP,
+      CLUSTER_W + 4,
+    ),
+  }));
+  let open: { m: PinMark; y: number } | null = null;
+  for (const l of lanes) for (const m of l.marks) if (m.pins.length > 1 && m.pins[0].id === clusterId) open = { m, y: l.y };
   const isSel = (s: Sel) => same(sel, s);
   const isPinned = (s: Sel) => same(pinned, s);
   const act = (s: Sel) => ({
@@ -202,17 +237,19 @@ function Chart({
     onKeyDown: (e: KeyboardEvent) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
+        // Space here picks the mark; it must not reach the pause key too.
+        e.stopPropagation();
         toggle(s);
       }
     },
   });
   const band = cur.act1;
-  const lanesBottom = pinsY + PINS_H;
   const ghostEnd = now + d.retireYears;
+  const lit = litRun ? (cur.segments.find((s) => s.id === litRun && s.kind === 'run') ?? null) : null;
   return (
     <div class="card tl-chart" ref={ref} data-testid="tl-chart">
       {width > 0 && (
-        <svg width={W} height={H} class="tl-svg" role="img" aria-label="The timeline: runs, retirement gaps, Earth Tech and milestones from 2100 to the arrival">
+        <svg width={W} height={H} class="tl-svg" role="img" aria-label="The timeline: runs, retirement gaps, Earth Tech, resources and milestones from 2100 to the arrival">
           <defs>
             <pattern id="tl-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
               <rect width="6" height="6" class="tl-hatch-bg" />
@@ -234,6 +271,8 @@ function Chart({
               </text>
             </g>
           )}
+          {/* A run picked (on the axis or in the runs table): its years down every lane. */}
+          {lit && <rect x={X(lit.start)} y={TOP} width={Math.max(2, X(lit.end) - X(lit.start))} height={lanesBottom - TOP} class="tl-run-hl" data-testid="tl-run-hl" />}
           {/* The axis: years only. */}
           <line x1={x0} x2={x1} y1={TOP} y2={TOP} class="tl-axis" />
           {ticks.map((t) => (
@@ -281,25 +320,33 @@ function Chart({
           <text x={8} y={techY + 14} class="tl-lane-label">
             Earth Tech
           </text>
-          <text x={8} y={pinsY + PINS_H / 2 + 4} class="tl-lane-label">
-            Milestones
+          <text x={8} y={resY + 14} class="tl-lane-label">
+            Resources
           </text>
           <TechLane row={cur} d={d} X={X} y={techY} x0={x0} x1={x1} now={now} sel={sel} setHover={setHover} toggle={toggle} />
-          <line x1={x0} x2={x1} y1={pinsY + PINS_H / 2} y2={pinsY + PINS_H / 2} class="tl-pin-rail" />
-          {marks.map((m) => (
-            <PinMarkG
-              key={m.pins[0].id}
-              m={m}
-              y={pinsY + PINS_H / 2}
-              act={act}
-              isSel={isSel}
-              open={open === m}
-              openCluster={() => {
-                keepCluster();
-                setCluster(m.pins[0].id);
-              }}
-              dropCluster={dropCluster}
-            />
+          <ResourceLane row={cur} d={d} X={X} y={resY} x0={x0} x1={x1} series={series} sel={sel} setHover={setHover} toggle={toggle} />
+          {lanes.map((l) => (
+            <g key={l.kind} class={`tl-pin-lane tl-kind-${l.kind}`} data-lane={l.kind}>
+              <text x={8} y={l.y + 4} class="tl-lane-label">
+                {l.name}
+              </text>
+              <line x1={x0} x2={x1} y1={l.y} y2={l.y} class="tl-pin-rail" />
+              {l.marks.map((m) => (
+                <PinMarkG
+                  key={m.pins[0].id}
+                  m={m}
+                  y={l.y}
+                  act={act}
+                  isSel={isSel}
+                  open={open?.m === m}
+                  openCluster={() => {
+                    keepCluster();
+                    setCluster(m.pins[0].id);
+                  }}
+                  dropCluster={dropCluster}
+                />
+              ))}
+            </g>
           ))}
           {/* Now and the arrival, over everything. */}
           <line x1={nowX} x2={nowX} y1={TOP - 14} y2={lanesBottom} class="tl-now" />
@@ -312,11 +359,21 @@ function Chart({
           </text>
         </svg>
       )}
+      {/* The resources lane's series selector, over the lane's left end. */}
+      {width > 0 && (
+        <div class="xv-seg tl-res-pick" role="group" aria-label="Resource series" style={{ left: `${x0 + 10}px`, top: `${resY + 12}px` }}>
+          {d.resourceSeries.map((s) => (
+            <button type="button" key={s.id} data-series={s.id} aria-pressed={series === s.id} onClick={() => setSeries(s.id)}>
+              {s.name}
+            </button>
+          ))}
+        </div>
+      )}
       {open && (
         <ClusterList
-          m={open}
-          left={open.x}
-          top={pinsY + PINS_H / 2 - PIN_R - 6}
+          m={open.m}
+          left={open.m.x}
+          top={open.y - PIN_R - 6}
           width={W}
           act={act}
           isSel={isSel}
@@ -405,6 +462,14 @@ function Row({
   );
 }
 
+/** The year under the pointer, from an event on a lane's hit rect. */
+function yearUnder(e: MouseEvent, d: TimelineData, x0: number, x1: number): number | null {
+  const svg = (e.currentTarget as SVGElement).ownerSVGElement;
+  if (!svg) return null;
+  const px = e.clientX - svg.getBoundingClientRect().left;
+  return Math.round(d.start + ((px - x0) / (x1 - x0)) * (d.arrival - d.start));
+}
+
 function TechLane({
   row,
   d,
@@ -431,7 +496,6 @@ function TechLane({
   const tech = row.tech;
   const top = Math.max(1, ...tech.map((t) => t.values.reduce((a, b) => a + b, 0)));
   const Y = (v: number) => y + TECH_H - (v / top) * (TECH_H - 6);
-  const yearAt = (px: number) => d.start + ((px - x0) / (x1 - x0)) * (d.arrival - d.start);
   const areas = d.categories.map((c, k) => {
     const lo = (t: { values: number[] }) => t.values.slice(0, k).reduce((a, b) => a + b, 0);
     const hi = (t: { values: number[] }) => lo(t) + t.values[k];
@@ -442,11 +506,8 @@ function TechLane({
   const s = sel?.kind === 'tech' ? sampleAt(tech, sel.year) : null;
   const from = tech[0]?.year ?? now;
   const pick = (e: MouseEvent): Sel | null => {
-    const svg = (e.currentTarget as SVGElement).ownerSVGElement;
-    if (!svg) return null;
-    const px = e.clientX - svg.getBoundingClientRect().left;
-    const yr = Math.round(yearAt(px));
-    if (yr < from || yr > now) return null;
+    const yr = yearUnder(e, d, x0, x1);
+    if (yr === null || yr < from || yr > now) return null;
     return { kind: 'tech', year: yr };
   };
   return (
@@ -467,6 +528,93 @@ function TechLane({
         width={Math.max(0, X(now) - X(from))}
         height={TECH_H}
         class="tl-hit tl-tech-hit"
+        onMouseMove={(e) => setHover(pick(e as unknown as MouseEvent))}
+        onMouseLeave={() => setHover(null)}
+        onClick={(e) => {
+          const p = pick(e as unknown as MouseEvent);
+          if (p) toggle(p);
+        }}
+      />
+    </g>
+  );
+}
+
+/** The resources lane: the picked series over the current timeline, cumulative (an area)
+ * or a step line; hovering a year shows every series' value then in the detail pane. */
+function ResourceLane({
+  row,
+  d,
+  X,
+  y,
+  x0,
+  x1,
+  series,
+  sel,
+  setHover,
+  toggle,
+}: {
+  row: TimelineRow;
+  d: TimelineData;
+  X: (y: number) => number;
+  y: number;
+  x0: number;
+  x1: number;
+  series: ResourceSeries['id'];
+  sel: Sel | null;
+  setHover: (s: Sel | null) => void;
+  toggle: (s: Sel) => void;
+}) {
+  const k = d.resourceSeries.findIndex((s) => s.id === series);
+  const shape = d.resourceSeries[k].shape;
+  const segs = row.segments;
+  const from = segs[0]?.start ?? d.start;
+  const to = segs.length ? Math.max(...segs.map((s) => s.end)) : d.now;
+  // Samples: evenly across the timeline, plus every segment's ends (where a step falls).
+  const years = new Set<number>();
+  const n = 360;
+  for (let i = 0; i <= n; i++) years.add(from + ((to - from) * i) / n);
+  for (const s of segs) {
+    years.add(s.start);
+    years.add(s.end);
+  }
+  const pts = [...years].sort((a, b) => a - b).map((yr) => ({ yr, v: resourcesAt(segs, yr)[k] }));
+  const top = Math.max(1, ...pts.map((p) => p.v));
+  const Y = (v: number) => y + RES_H - (v / top) * (RES_H - 30);
+  const xy = (yr: number, v: number) => `${X(yr).toFixed(1)},${Y(v).toFixed(1)}`;
+  let line = '';
+  if (pts.length) {
+    if (shape === 'step') {
+      line = `M${xy(pts[0].yr, pts[0].v)}`;
+      for (let i = 1; i < pts.length; i++) line += `L${xy(pts[i].yr, pts[i - 1].v)}L${xy(pts[i].yr, pts[i].v)}`;
+    } else line = `M${pts.map((p) => xy(p.yr, p.v)).join('L')}`;
+  }
+  const area = pts.length ? `${line}L${xy(pts[pts.length - 1].yr, 0)}L${xy(pts[0].yr, 0)}Z` : '';
+  const at = sel?.kind === 'res' ? sel.year : null;
+  const pick = (e: MouseEvent): Sel | null => {
+    const yr = yearUnder(e, d, x0, x1);
+    if (yr === null || yr < Math.floor(from) || yr > to) return null;
+    return { kind: 'res', year: yr };
+  };
+  return (
+    <g class={`tl-res res-${series}`} data-testid="tl-res">
+      <rect x={x0} y={y} width={x1 - x0} height={RES_H} class="tl-lane-bg" />
+      <path d={area} class="tl-res-area" />
+      <path d={line} class="tl-res-line" />
+      {at !== null && (
+        <g class="tl-tech-guide">
+          <line x1={X(at)} x2={X(at)} y1={y} y2={y + RES_H} />
+          <circle cx={X(at)} cy={Y(resourcesAt(segs, at)[k])} r={3.5} />
+        </g>
+      )}
+      <text x={x1 - 4} y={y + 12} class="tl-res-top" text-anchor="end">
+        {num(top)} {d.resourceSeries[k].unit}
+      </text>
+      <rect
+        x={X(from)}
+        y={y + 26}
+        width={Math.max(0, X(to) - X(from))}
+        height={RES_H - 26}
+        class="tl-hit tl-res-hit"
         onMouseMove={(e) => setHover(pick(e as unknown as MouseEvent))}
         onMouseLeave={() => setHover(null)}
         onClick={(e) => {
@@ -499,9 +647,9 @@ function PinMarkG({
     const p = m.pins[0];
     const key: Sel = { kind: 'pin', id: p.id };
     return (
-      <g {...act(key)} class={`tl-pin kind-${p.kind}${isSel(key) ? ' sel' : ''}`} data-pin={p.id}>
+      <g {...act(key)} class={`tl-pin${isSel(key) ? ' sel' : ''}`} data-pin={p.id}>
         <circle cx={m.x} cy={y} r={PIN_R} />
-        <KindGlyph kind={p.kind} x={m.x} y={y} size={12} />
+        <KindGlyph kind={p.kind} x={m.x} y={y} size={11} />
       </g>
     );
   }
@@ -555,13 +703,71 @@ function ClusterList({
       {m.pins.map((p) => {
         const key: Sel = { kind: 'pin', id: p.id };
         return (
-          <div key={p.id} {...act(key)} class={`tl-cluster-item kind-${p.kind}${isSel(key) ? ' sel' : ''}`}>
+          <div key={p.id} {...act(key)} class={`tl-cluster-item tl-kind-${p.kind}${isSel(key) ? ' sel' : ''}`}>
             <KindIcon kind={p.kind} />
             <span class="tl-ci-name">{p.name}</span>
             <span class="tl-ci-year">{Math.floor(p.year)}</span>
           </div>
         );
       })}
+    </div>
+  );
+}
+
+// ---- the runs table ----
+
+const runYears = (s: RunSeg) => (s.act1 ? 'Act 1' : `${Math.floor(s.start)}–${s.current ? 'now' : Math.floor(s.end)}`);
+const runLength = (s: RunSeg) => (s.act1 ? `${num(s.days)} days` : yrs(s.start, s.end));
+
+/** One row per run in the current timeline; a click lights that run on the axis. */
+function RunsTable({ row, ri, pinned, litRun, toggle }: { row: TimelineRow; ri: number; pinned: Sel | null; litRun: string | null; toggle: (s: Sel) => void }) {
+  const runs = row.segments.filter((s): s is RunSeg => s.kind === 'run');
+  return (
+    <div class="card tl-runs" data-testid="tl-runs">
+      <table class="tl-runs-table">
+        <thead>
+          <tr>
+            <th>Run</th>
+            <th>Years</th>
+            <th>Length</th>
+            <th class="num">Credits</th>
+            <th class="num">Helium-3 shipped</th>
+            <th>Best</th>
+            <th>Why it ended</th>
+          </tr>
+        </thead>
+        <tbody>
+          {runs.map((s) => {
+            const key: Sel = { kind: 'run', row: ri, id: s.id };
+            return (
+              <tr
+                key={s.id}
+                data-run={s.id}
+                class={`${same(pinned, key) || litRun === s.id ? 'sel' : ''}${s.current ? ' current' : ''}`}
+                tabIndex={0}
+                aria-selected={same(pinned, key)}
+                onClick={() => toggle(key)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    // Space here picks the row; it must not reach the pause key too.
+                    e.stopPropagation();
+                    toggle(key);
+                  }
+                }}
+              >
+                <td>{s.number}</td>
+                <td>{runYears(s)}</td>
+                <td>{runLength(s)}</td>
+                <td class="num">{num(s.credits)}</td>
+                <td class="num">{num(s.he3)}</td>
+                <td class="tl-runs-best">{s.best.map((b) => `${b.label} ${b.value}`).join(' · ')}</td>
+                <td>{s.ended ?? <span class="pos">still running</span>}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -585,8 +791,33 @@ function pinInAct1(d: TimelineData, p: Pin): boolean {
 
 const yrs = (a: number, b: number) => `${(b - a).toFixed(1)} yrs`;
 
+/** A run's figures (the detail pane: a hovered or pinned run, the finished run's summary). */
+function RunFigures({ s }: { s: RunSeg }) {
+  return (
+    <dl class="xv-dl">
+      <dt>Years</dt>
+      <dd>{s.act1 ? 'Act 1, before the calendar' : runYears(s)}</dd>
+      <dt>Length</dt>
+      <dd>{runLength(s)}</dd>
+      <dt>Credits</dt>
+      <dd>{num(s.credits)}</dd>
+      <dt>He-3 shipped</dt>
+      <dd>{num(s.he3)}</dd>
+      {s.best.map((b) => (
+        <Fragment key={b.label}>
+          <dt>{b.label}</dt>
+          <dd>{b.value}</dd>
+        </Fragment>
+      ))}
+      <dt>Ended</dt>
+      <dd>{s.ended ?? <span class="pos">still running</span>}</dd>
+    </dl>
+  );
+}
+
 function Detail({ d, sel, pinned, preview, unpin }: { d: TimelineData; sel: Sel | null; pinned: boolean; preview: boolean; unpin: () => void }) {
   let body;
+  const cur = d.rows.find((r) => r.current) ?? d.rows[d.rows.length - 1];
   if (preview) {
     const now = Math.floor(d.now);
     const back = now + d.retireYears;
@@ -615,24 +846,7 @@ function Detail({ d, sel, pinned, preview, unpin }: { d: TimelineData; sel: Sel 
       body = (
         <>
           <DetailHead kicker={`Timeline ${row.number} · run ${s.number}`} title={s.current ? 'This run' : `Run ${s.number}`} />
-          <dl class="xv-dl">
-            <dt>Years</dt>
-            <dd>
-              {s.act1 ? 'Act 1, before the calendar' : `${Math.floor(s.start)}–${s.current ? 'now' : Math.floor(s.end)}`}
-            </dd>
-            <dt>Length</dt>
-            <dd>{s.act1 ? `${num(s.days)} days` : yrs(s.start, s.end)}</dd>
-            <dt>Credits</dt>
-            <dd>{num(s.credits)}</dd>
-            {s.best.map((b) => (
-              <Fragment key={b.label}>
-                <dt>{b.label}</dt>
-                <dd>{b.value}</dd>
-              </Fragment>
-            ))}
-            <dt>Ended</dt>
-            <dd>{s.ended ?? <span class="pos">still running</span>}</dd>
-          </dl>
+          <RunFigures s={s} />
         </>
       );
     } else if (s?.kind === 'gap') {
@@ -687,7 +901,6 @@ function Detail({ d, sel, pinned, preview, unpin }: { d: TimelineData; sel: Sel 
         </>
       );
   } else if (sel?.kind === 'tech') {
-    const cur = d.rows.find((r) => r.current) ?? d.rows[d.rows.length - 1];
     const s = sampleAt(cur.tech, sel.year);
     if (s)
       body = (
@@ -708,13 +921,46 @@ function Detail({ d, sel, pinned, preview, unpin }: { d: TimelineData; sel: Sel 
           </dl>
         </>
       );
+  } else if (sel?.kind === 'res') {
+    const v = resourcesAt(cur.segments, sel.year);
+    body = (
+      <>
+        <DetailHead kicker="Resources" title={`${sel.year}`} />
+        <dl class="xv-dl">
+          {d.resourceSeries.map((s, i) => (
+            <Fragment key={s.id}>
+              <dt>{s.shape === 'cumulative' ? `${s.name}, so far` : s.name}</dt>
+              <dd class="num">{num(v[i])}</dd>
+            </Fragment>
+          ))}
+        </dl>
+        <p class="muted small">Totals count from this timeline's start; energy capacity is 0 while retired.</p>
+      </>
+    );
   }
+  // A finished retirement: the run it ended, pinned until Continue (a hover still previews).
+  const finished = d.retired ? findSeg(d, d.rows.indexOf(cur), d.retired) : null;
+  if (!body && finished?.kind === 'run')
+    body = (
+      <div data-testid="tl-summary">
+        <DetailHead kicker={`Timeline ${cur.number} · run ${finished.number} complete`} title={`Back online ${Math.floor(d.backOnline ?? d.now)}`} />
+        <RunFigures s={finished} />
+        <p class="muted small">
+          Run {finished.number + 1} starts in {Math.floor(d.backOnline ?? d.now)}, {d.arrival - Math.floor(d.backOnline ?? d.now)} years before the arrival.
+        </p>
+      </div>
+    );
   return (
-    <aside class={`card tl-detail${pinned ? ' pinned' : ''}`} data-testid="tl-detail">
+    <aside class={`card tl-detail${pinned || finished ? ' pinned' : ''}`} data-testid="tl-detail">
       {body ?? <Legend d={d} />}
       {pinned && body && (
         <button type="button" class="tiny tl-unpin" onClick={unpin}>
           Unpin
+        </button>
+      )}
+      {finished && (
+        <button type="button" class="big tl-continue" data-testid="tl-continue" onClick={() => continueAfterRetirement(performance.now())}>
+          Continue
         </button>
       )}
     </aside>
@@ -737,7 +983,7 @@ function Legend({ d }: { d: TimelineData }) {
   return (
     <>
       <DetailHead kicker="Details" title="Hover for a closer look" />
-      <p class="muted small">Hover a run, a gap, a pin or the Earth Tech lane; click to keep it here.</p>
+      <p class="muted small">Hover a run, a gap, a pin or a lane; click to keep it here. Click a run in the table below to light it on the axis.</p>
       <ul class="xv-legend">
         <li>
           <span class="lg-run" /> Run
@@ -760,9 +1006,9 @@ function Legend({ d }: { d: TimelineData }) {
         ))}
       </ul>
       <ul class="xv-legend">
-        {(['quest', 'unlock', 'act', 'telescope'] as const).map((k) => (
-          <li key={k} class={`kind-${k}`}>
-            <KindIcon kind={k} /> {KIND_NAMES[k]}
+        {PIN_LANES.map((l) => (
+          <li key={l.kind} class={`tl-kind-${l.kind}`}>
+            <KindIcon kind={l.kind} /> {l.name}
           </li>
         ))}
       </ul>

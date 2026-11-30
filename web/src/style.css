@@ -3159,16 +3159,14 @@ button.go:hover:not(:disabled) {
   flex: none;
   vertical-align: -2px;
 }
-.kind-quest {
-  color: var(--accent-text);
-}
-.kind-unlock {
+/* The Timeline's milestone lanes (181). */
+.tl-kind-earth {
   color: var(--info);
 }
-.kind-act {
-  color: var(--text);
+.tl-kind-research {
+  color: var(--accent-text);
 }
-.kind-telescope {
+.tl-kind-project {
   color: var(--gold-text);
 }
 
@@ -3505,6 +3503,105 @@ button.go:hover:not(:disabled) {
 .tl-unpin {
   align-self: flex-start;
   margin-top: 6px;
+}
+/* A picked run's years down every lane (181). */
+.tl-run-hl {
+  fill: var(--accent);
+  opacity: 0.12;
+  pointer-events: none;
+}
+/* The resources lane (181): one series, an area under its line. */
+.tl-res-area {
+  fill: var(--info);
+  opacity: 0.18;
+}
+.tl-res-line {
+  fill: none;
+  stroke: var(--info);
+  stroke-width: 1.6;
+}
+.tl-res.res-energy .tl-res-area {
+  fill: var(--et-energy);
+}
+.tl-res.res-energy .tl-res-line {
+  stroke: var(--et-energy);
+}
+.tl-res.res-he3 .tl-res-area {
+  fill: var(--accent);
+}
+.tl-res.res-he3 .tl-res-line {
+  stroke: var(--accent);
+}
+.tl-res-top {
+  fill: var(--muted);
+  font-size: 10.5px;
+}
+.tl-res-hit {
+  cursor: crosshair;
+}
+.tl-res-pick {
+  position: absolute;
+  z-index: 2;
+}
+.tl-res-pick button {
+  font-size: 11px;
+  padding: 0 7px;
+  background: var(--card);
+}
+/* The finished retirement's Continue (181). */
+.tl-continue {
+  margin-top: 10px;
+  width: 100%;
+}
+.tl-head.retired {
+  border-color: var(--accent);
+}
+/* The runs table (181): one row per run; a click lights the run on the axis. */
+.tl-runs {
+  padding: 4px 8px 6px;
+  overflow-x: auto;
+}
+.tl-runs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.tl-runs-table th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 11.5px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.tl-runs-table td {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.tl-runs-table .num {
+  text-align: right;
+}
+.tl-runs-table td.tl-runs-best {
+  white-space: normal;
+  color: var(--muted);
+  font-size: 12px;
+}
+.tl-runs-table tbody tr {
+  cursor: pointer;
+  outline: none;
+}
+.tl-runs-table tbody tr:hover,
+.tl-runs-table tbody tr:focus-visible {
+  background: var(--hover);
+}
+.tl-runs-table tbody tr.sel {
+  background: var(--sel-bg);
+}
+.tl-runs-table tbody tr.sel td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 /* -- Earth Tech -- */
