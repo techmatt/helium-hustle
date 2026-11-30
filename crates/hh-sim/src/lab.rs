@@ -355,6 +355,10 @@ fn state_at(s: &Session, note: &str) -> String {
         let _ = writeln!(t, "  market {:10} demand {:?} tier {} speculators {}", m.good, m.demand.map(|d| d.to_string()), m.tier, pool);
     }
     let _ = writeln!(t, "  # {note}");
+    // The run's output so far (before caps) and credits earned: what a run makes (177).
+    let stats = &s.state.run.stats;
+    let made: Vec<String> = stats.produced.iter().map(|(k, x)| format!("{k} {}", x.floor_int())).collect();
+    let _ = writeln!(t, "run produced: {}; credits earned {}", made.join(", "), stats.credits_earned.floor_int());
     let c = &s.state.career;
     for (who, a) in &c.adversaries {
         let _ = writeln!(t, "adversary {who}: count {} pressure {} (bursts this run {})", a.count, a.pressure, s.state.run.bursts);

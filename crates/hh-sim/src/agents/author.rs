@@ -118,6 +118,19 @@ pub(crate) const PROJECTS: &[&str] = &[
     "grid_recalibration",
 ];
 
+/// Act-ending capstones (177), each with the quest it completes: while that quest
+/// is not yet done, funded before the other non-`run` projects, from what is on
+/// hand. A later timeline's rebuild is not one.
+pub(crate) const CAPSTONES: &[(&str, &str)] = &[("deep_space_telescope", "qdeep_space_telescope")];
+
+/// Whether project `id` is a capstone whose quest is still open.
+pub(crate) fn is_capstone(v: &View, id: &str) -> bool {
+    CAPSTONES.iter().any(|(p, q)| *p == id && !v.completed_quests.contains(q))
+}
+
+/// Days a capstone's take of what is on hand is spread over (strategy, 177).
+const CAPSTONE_DAYS: i64 = 10;
+
 /// Ideology axes in funding order, each with its rank-5 persistent project
 /// (mirrors content/projects.json; the order is strategy).
 pub(crate) const AXES: &[(&str, &str)] = &[
@@ -635,13 +648,16 @@ impl Author {
         // the cap, while either is open (131: about 70 days from the bank).
         let parallel: Vec<&hh_core::view::ProjectView> =
             open.iter().filter(|p| self.dir.side(p.id)).copied().collect();
+        // An act's capstone (177: the Telescope, the quest's own goal) once open
+        // comes before the order's other non-`run` projects.
+        let capstone = open.iter().find(|p| is_capstone(v, p.id)).copied();
         let chosen: Vec<&hh_core::view::ProjectView> = match open.iter().find(|p| self.dir.pushes(p.id)) {
             _ if !parallel.is_empty() => parallel.clone(),
             Some(p) => vec![*p],
             None => {
                 let cheap_run = open.iter().filter(|p| p.scope == "run" && can_move(p)).min_by_key(|p| total(p));
-                let other = open.iter().find(|p| p.scope != "run");
-                cheap_run.into_iter().chain(other).copied().collect()
+                let other = capstone.or_else(|| open.iter().find(|p| p.scope != "run").copied());
+                cheap_run.into_iter().copied().chain(other).collect()
             }
         };
         if chosen.is_empty() {
@@ -653,15 +669,32 @@ impl Author {
         let mut want = Vec::new();
         for proj in &chosen {
             let side = parallel.iter().any(|x| x.id == proj.id);
-            let pushed = self.dir.pushes(proj.id) || side;
+            let capstone = is_capstone(v, proj.id);
+            let pushed = self.dir.pushes(proj.id) || side || capstone;
             // Side by side, every resource moves on its own, so spending the credits on
             // hand to zero doesn't stop the others for a look (147 found the rates
             // flapping on and off every look; fixed for every player, 148).
-            let movable = side || can_move(proj);
+            let movable = side || capstone || can_move(proj);
             for res in proj.costs.keys() {
                 let max = proj.max_rates.get(res).copied().unwrap_or(Fx::ZERO);
                 let rate = if !movable {
                     Fx::ZERO
+                } else if capstone {
+                    // A capstone takes what is on hand spread over `CAPSTONE_DAYS`
+                    // (about a look's gap), so the run's own production funds it and
+                    // the economy still grows (177: at the caps from a run's first day
+                    // it took every credit and bar of titanium and the run never built;
+                    // at half a cap, circuits the labs use never qualified; credits only
+                    // past the target's price never moved, the builder always having a
+                    // next target; nor from all on hand, a look's purchases coming
+                    // first): credits at the most a day, so each day's drain takes the
+                    // day's income before the next look's purchases.
+                    let spare = amount(v, res).max(Fx::ZERO).mul_ratio(1, CAPSTONE_DAYS);
+                    match res.as_str() {
+                        "science" if super::science_short(v).is_some() => Fx::ZERO,
+                        "credits" => max,
+                        _ => spare.min(max),
+                    }
                 } else {
                     match res.as_str() {
                         // None while the Blueprints wait on science: the base's buildings come first.
@@ -843,8 +876,11 @@ impl Author {
             procs[dream] = 1;
             left -= 1;
         }
-        // Fund an ideology axis.
-        if let Some((axis, fund_procs)) = self.dir.funded_axis() {
+        // Fund an ideology axis; not while a capstone is open (177: Fund's 5 credits
+        // a day ran before the projects' drain and left the Telescope no credits).
+        let capstone_open = v.projects.iter().any(|p| p.unlocked && !p.completed && is_capstone(v, p.id));
+        if capstone_open {
+        } else if let Some((axis, fund_procs)) = self.dir.funded_axis() {
             let cmd = format!("fund_{axis}");
             if command_unlocked(v, &cmd) && left > 1 && FUND < want.len() {
                 let n = fund_procs.min(left - 1);

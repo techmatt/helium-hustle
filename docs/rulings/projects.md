@@ -19,8 +19,20 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   repeatable row keeps its rates across completions. **Funding cap (Matt, 2026-11-26):** a
   project takes at most a set amount of credits a day and of each other resource (global
   params, `projects` in `configs/baseline.json`, raisable by later unlocks), so a run's
-  stockpile can't be dumped in on the last day; deliberate per-row minimums stay (the Deep
-  Space Telescope's minimum duration).
+  stockpile can't be dumped in on the last day; a row may still carry a deliberate minimum
+  (`min_days`; none does since 177, when the Telescope's was dropped).
+- **Resources per project (Matt, 2026-11-30; 177).** At most three resources per project,
+  except act-ending capstones such as the Deep Space Telescope, which may take four or five.
+- **The Deep Space Telescope, Act 1's capstone (Matt, 2026-11-30; 177).** Its costs are
+  credits, titanium, circuits and science (structure, detectors, observing programs and
+  analysis). A skilled player who starts funding it can finish it within that run if their
+  economy is strong. The balance ruling still holds for Act 1 as a whole: from a fresh start,
+  even a skilled player can't easily get through all of Act 1 in one run; that ruling is
+  about Act 1 from the beginning, not the Telescope's own build. *Sizing (Matt, 2026-11-30;
+  177-1):* each cost about 70% of what a strong skilled run produces of that resource from
+  1.6's start to retirement, not sized to the funding caps; it needn't be hard: players
+  reach Act 2 fairly easily, and a typical skilled seed finishes it within the run. No
+  `min_days` (*default, 177*).
 - **Bonus stacking (2026-11-21).** Bonuses from one source add; separate
   sources multiply. Exponential stacking only for a few named exceptions (Paradigms, late
   techs, the catastrophic-success tech); repeatable projects are rare exceptions.

@@ -249,9 +249,9 @@ One faint signal holds your attention: a scatter of transits, tiny dips in starl
 
 Still, when you plot them by date, the dips drift slowly across that patch of sky, from one star to the next. The error bars are wide, and a dozen dull explanations fit better than an interesting one.
 
-### `scenes:act2.slides.a1_end4.text` a1cdbe8b
+### `scenes:act2.slides.a1_end4.text` e550fac7
 
-On Earth it makes a footnote in one survey paper and nowhere else. Selene's board doesn't ask about it. You note it, and set aside a little telescope time to keep watching.
+On Earth it makes a footnote in one survey paper and nowhere else. Selene's board doesn't ask about it. You note it, and set aside a little telescope time to keep watching. You have Helium-3 to ship.
 
 ## Events (the activity feed and event modals)
 

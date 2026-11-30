@@ -163,10 +163,14 @@ fn a_repeatable_project_grows_its_costs_and_keeps_its_rates() {
     g.career.forever_projects.completions.insert(p.id.clone(), 2);
     assert_eq!(crate::modules::projects::cost(&g, &p, "credits"), f("400"), "100 × 2²");
     assert_eq!(crate::modules::projects::max_rate(&r, &g, &p, "credits"), f("30"), "the cap, whatever the cost");
-    // A deliberate minimum (the telescope's 3,000 days) lowers the cap further.
-    let t = crate::content::content().project("deep_space_telescope").unwrap();
-    assert_eq!(crate::modules::projects::max_rate(&r, &g, t, "credits"), f("10"), "30,000 / 3,000");
-    assert_eq!(crate::modules::projects::max_rate(&r, &g, t, "science"), f("1.666667"), "5,000 / 3,000 rounded up");
+    // A deliberate minimum (no row has one today; the telescope's 3,000 days until 177)
+    // lowers the cap further.
+    let mut costs = std::collections::BTreeMap::new();
+    costs.insert("credits".to_string(), f("30000"));
+    costs.insert("science".to_string(), f("5000"));
+    let t = Project { min_days: Some(3000), costs, repeat: None, ..base.clone() };
+    assert_eq!(crate::modules::projects::max_rate(&r, &g, &t, "credits"), f("10"), "30,000 / 3,000");
+    assert_eq!(crate::modules::projects::max_rate(&r, &g, &t, "science"), f("1.666667"), "5,000 / 3,000 rounded up");
 }
 
 #[test]

@@ -63,10 +63,10 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
   act's name>" from acts.json, which names the design doc's five acts (174); a row's own
   title only where it differs. A slide with no painting is a
   plain dark slide. The panels shipped are Matt's picks from `scene_panels_r1` (173) and,
-  for the end of Act 1 (`a1_end1`-`a1_end4`, `a2_card`), from `scene_panels_r2` (176). The
-  Act 2 card is redrawn in `act2_card_r1` (176: the briefing room or the far-side Deep Space
-  Telescope at night, never like Act 1's base under Earth, no Swarm); r2's pick shows until
-  Matt picks.
+  for the end of Act 1 (`a1_end1`-`a1_end4`), from `scene_panels_r2` (176). The Act 2 card
+  (`a2_card`) is from `act2_card_r1` (176: the briefing room or the far-side Deep Space
+  Telescope at night, never like Act 1's base under Earth, no Swarm): Matt's pick, candidate
+  2, the briefing room from overhead (177).
 - **Act 1's faint transits (Matt, 2026-11-30; 175; replaces 173's subtle void).** The
   telescope doesn't see a void. It sees a scatter of faint transits: tiny dips in starlight,
   the way exoplanets are found, across a handful of distant stars in one region of the sky.

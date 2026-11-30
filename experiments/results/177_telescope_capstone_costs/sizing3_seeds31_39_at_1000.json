@@ -1,0 +1,280 @@
+[
+ {
+  "seed": 31,
+  "axis": "humanist",
+  "qa": [
+   2640,
+   2,
+   1304
+  ],
+  "end": [
+   3511,
+   2,
+   2176
+  ],
+  "done": [
+   3510,
+   2,
+   2174
+  ],
+  "window_days": 870,
+  "made": {
+   "circuits": 350,
+   "credits": 4877,
+   "credits_earned": 4877,
+   "energy": 41760,
+   "he3": 656,
+   "ice": 0,
+   "propellant": 140,
+   "regolith": 5229,
+   "science": 1046,
+   "titanium": 350
+  }
+ },
+ {
+  "seed": 32,
+  "axis": "rationalist",
+  "qa": [
+   2308,
+   2,
+   1105
+  ],
+  "end": [
+   2608,
+   2,
+   1406
+  ],
+  "done": [
+   3197,
+   3,
+   588
+  ],
+  "window_days": 299,
+  "made": {
+   "circuits": 149,
+   "credits": 1495,
+   "credits_earned": 1495,
+   "energy": 10764,
+   "he3": 179,
+   "ice": 0,
+   "regolith": 1794,
+   "science": 598,
+   "titanium": 149
+  }
+ },
+ {
+  "seed": 33,
+  "axis": "nationalist",
+  "qa": [
+   2363,
+   2,
+   1175
+  ],
+  "end": [
+   2489,
+   2,
+   1302
+  ],
+  "done": [
+   3179,
+   3,
+   689
+  ],
+  "window_days": 125,
+  "made": {
+   "circuits": 62,
+   "credits": 625,
+   "credits_earned": 625,
+   "energy": 4500,
+   "ice": 0,
+   "regolith": 750,
+   "science": 38,
+   "titanium": 62
+  }
+ },
+ {
+  "seed": 34,
+  "axis": "humanist",
+  "qa": [
+   2518,
+   2,
+   1269
+  ],
+  "end": [
+   3342,
+   2,
+   2094
+  ],
+  "done": [
+   3341,
+   2,
+   2092
+  ],
+  "window_days": 823,
+  "made": {
+   "circuits": 412,
+   "credits": 4115,
+   "credits_earned": 4115,
+   "energy": 40735,
+   "he3": 823,
+   "ice": 0,
+   "regolith": 7407,
+   "science": 1574,
+   "titanium": 411
+  }
+ },
+ {
+  "seed": 35,
+  "axis": "rationalist",
+  "qa": [
+   2248,
+   2,
+   1099
+  ],
+  "end": [
+   2631,
+   2,
+   1483
+  ],
+  "done": [
+   3165,
+   3,
+   533
+  ],
+  "window_days": 382,
+  "made": {
+   "circuits": 191,
+   "credits": 1910,
+   "credits_earned": 1910,
+   "energy": 13752,
+   "he3": 229,
+   "ice": 0,
+   "regolith": 2292,
+   "science": 764,
+   "titanium": 191
+  }
+ },
+ {
+  "seed": 36,
+  "axis": "nationalist",
+  "qa": [
+   2359,
+   2,
+   1175
+  ],
+  "end": [
+   2484,
+   2,
+   1301
+  ],
+  "done": [
+   3174,
+   3,
+   689
+  ],
+  "window_days": 124,
+  "made": {
+   "circuits": 62,
+   "credits": 620,
+   "credits_earned": 620,
+   "energy": 4464,
+   "ice": 0,
+   "regolith": 744,
+   "science": 38,
+   "titanium": 62
+  }
+ },
+ {
+  "seed": 37,
+  "axis": "humanist",
+  "qa": [
+   2678,
+   2,
+   1331
+  ],
+  "end": [
+   3469,
+   2,
+   2123
+  ],
+  "done": [
+   3465,
+   2,
+   2118
+  ],
+  "window_days": 790,
+  "made": {
+   "circuits": 361,
+   "credits": 4745,
+   "credits_earned": 4745,
+   "energy": 37920,
+   "he3": 722,
+   "ice": 0,
+   "propellant": 140,
+   "regolith": 6286,
+   "science": 1045,
+   "titanium": 361
+  }
+ },
+ {
+  "seed": 38,
+  "axis": "rationalist",
+  "qa": [
+   2319,
+   2,
+   1111
+  ],
+  "end": [
+   2617,
+   2,
+   1410
+  ],
+  "done": [
+   3206,
+   3,
+   588
+  ],
+  "window_days": 297,
+  "made": {
+   "circuits": 148,
+   "credits": 1485,
+   "credits_earned": 1485,
+   "energy": 10692,
+   "he3": 178,
+   "ice": 0,
+   "regolith": 1782,
+   "science": 594,
+   "titanium": 148
+  }
+ },
+ {
+  "seed": 39,
+  "axis": "nationalist",
+  "qa": [
+   2421,
+   2,
+   1176
+  ],
+  "end": [
+   2546,
+   2,
+   1302
+  ],
+  "done": [
+   3207,
+   3,
+   660
+  ],
+  "window_days": 124,
+  "made": {
+   "circuits": 62,
+   "credits": 620,
+   "credits_earned": 620,
+   "energy": 4464,
+   "ice": 0,
+   "regolith": 744,
+   "science": 38,
+   "titanium": 62
+  }
+ }
+]

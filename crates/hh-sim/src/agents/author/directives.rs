@@ -305,6 +305,15 @@ impl Directives {
         if self.hold {
             return false;
         }
+        // An open capstone the author funds is the run's work, not a stale run
+        // (177: its funding takes the surplus building would, and a 300-day stale
+        // retirement ended every run that funded it). Not while hoarding, or while a
+        // pushed or side-by-side project comes first (`Author::projects`).
+        let open = |p: &&hh_core::view::ProjectView| p.unlocked && !p.completed;
+        let first = v.projects.iter().filter(open).any(|p| self.pushes(p.id) || self.side(p.id));
+        if !self.hoard && !first && v.projects.iter().filter(open).any(|p| super::is_capstone(v, p.id)) {
+            return false;
+        }
         if self.commit.is_some() {
             let done = |q: &str| v.completed_quests.contains(&q);
             return !(done(TRADE_QUEST) && !done(VOICE_QUEST));

@@ -16,9 +16,9 @@ use super::author::Directives;
 /// The plan file for today's rules revision: each tier's best plan, the search's seeds.
 /// Native builds read it at run time ([`plans_text`]: a written plan plays with no
 /// rebuild); wasm has no files and builds it in.
-pub const PLANS_PATH: &str = "configs/sim/plans/rules56.json";
+pub const PLANS_PATH: &str = "configs/sim/plans/rules57.json";
 #[cfg(target_arch = "wasm32")]
-const BUILT_IN: &str = include_str!("../../../../configs/sim/plans/rules56.json");
+const BUILT_IN: &str = include_str!("../../../../configs/sim/plans/rules57.json");
 
 /// The plan file's text as it is on disk now (native: from the repo root, else from
 /// this crate's checkout, as tests run; wasm: the built-in copy). Uncached: the search

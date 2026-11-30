@@ -15,10 +15,11 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
 - **Project and research art (2026-11-25, project_art_r1, research_glyphs_r1).** Project cards
   carry a picture in the building cards' style and place (96 px, under the title beside the
   text; the funding rows run full width below). Research cards lead their title with a 22 px
-  chip, its square in the item's category color (`ResearchChip` in `icons.tsx`). The picks
-  are listed in `experiments/results/100_wire_project_art_and_research_glyphs/`. An
-  affordable research shows it as a building card does, its name row tinted green, with no
-  outline; an unaffordable one stays plain (Matt, 2026-11-27; 124).
+  chip in the item's category color. An affordable research shows it as a building card
+  does, its name row tinted green, with no outline (Matt, 2026-11-27; 124).
+- **The Deep Space Telescope's look (Matt, 2026-11-30; 177).** `docs/art/deep_space_telescope.png`
+  (a vast hexagon mirror in a crater, seen from the rim) is canonical for now: every draw
+  that shows the Telescope uses it as its reference image.
 - **Building art (2026-11-16).** Cards use painterly cut-outs at each building's natural 3/4
   view (019's `cut34`: no fixed camera, a small irregular regolith patch, transparent
   background), as a 96 px thumbnail cropped tight on the building, under the title beside the

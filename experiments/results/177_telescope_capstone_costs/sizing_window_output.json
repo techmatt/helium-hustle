@@ -1,0 +1,163 @@
+[
+ {
+  "seed": 9,
+  "axis": "nationalist",
+  "qa": [
+   2383,
+   2,
+   1175
+  ],
+  "end": [
+   2509,
+   2,
+   1302
+  ],
+  "done": null,
+  "window_days": 125,
+  "made": {
+   "circuits": 62,
+   "credits": 625,
+   "credits_earned": 625,
+   "energy": 4500,
+   "ice": 0,
+   "regolith": 750,
+   "science": 158,
+   "titanium": 62
+  }
+ },
+ {
+  "seed": 10,
+  "axis": "humanist",
+  "qa": [
+   2811,
+   2,
+   1528
+  ],
+  "end": [
+   4762,
+   2,
+   3480
+  ],
+  "done": null,
+  "window_days": 1950,
+  "made": {
+   "circuits": 975,
+   "credits": 13255,
+   "credits_earned": 13255,
+   "energy": 93600,
+   "he3": 3900,
+   "ice": 0,
+   "propellant": 793,
+   "regolith": 29250,
+   "science": 4875,
+   "titanium": 1004
+  }
+ },
+ {
+  "seed": 11,
+  "axis": "rationalist",
+  "qa": [
+   2308,
+   2,
+   1101
+  ],
+  "end": [
+   2814,
+   2,
+   1608
+  ],
+  "done": null,
+  "window_days": 505,
+  "made": {
+   "circuits": 252,
+   "credits": 2525,
+   "credits_earned": 2525,
+   "energy": 18180,
+   "he3": 303,
+   "ice": 0,
+   "regolith": 3030,
+   "science": 1010,
+   "titanium": 252
+  }
+ },
+ {
+  "seed": 12,
+  "axis": "nationalist",
+  "qa": [
+   2367,
+   2,
+   1178
+  ],
+  "end": [
+   2490,
+   2,
+   1302
+  ],
+  "done": null,
+  "window_days": 122,
+  "made": {
+   "circuits": 61,
+   "credits": 610,
+   "credits_earned": 610,
+   "energy": 4392,
+   "ice": 0,
+   "regolith": 732,
+   "science": 158,
+   "titanium": 61
+  }
+ },
+ {
+  "seed": 13,
+  "axis": "humanist",
+  "qa": [
+   2495,
+   2,
+   1265
+  ],
+  "end": [
+   4711,
+   2,
+   3482
+  ],
+  "done": null,
+  "window_days": 2215,
+  "made": {
+   "circuits": 1103,
+   "credits": 9815,
+   "credits_earned": 9815,
+   "energy": 106320,
+   "he3": 2205,
+   "ice": 0,
+   "regolith": 19935,
+   "science": 5518,
+   "titanium": 1354
+  }
+ },
+ {
+  "seed": 14,
+  "axis": "rationalist",
+  "qa": [
+   2321,
+   2,
+   1111
+  ],
+  "end": [
+   2706,
+   2,
+   1497
+  ],
+  "done": null,
+  "window_days": 384,
+  "made": {
+   "circuits": 192,
+   "credits": 1920,
+   "credits_earned": 1920,
+   "energy": 13824,
+   "he3": 230,
+   "ice": 0,
+   "regolith": 2304,
+   "science": 768,
+   "titanium": 192
+  }
+ }
+]

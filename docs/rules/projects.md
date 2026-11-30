@@ -34,8 +34,8 @@ is refused), so one set of conditions serves quests and projects. Today's rows u
 (`repeat: {cost_growth}`) multiplies every cost by `cost_growth` once per completion so
 far (`Fx::pow_int`, no float). **The funding cap:** a project takes at most
 `credits_per_day` credits a day and at most `other_per_day` of each other resource (params;
-raisable later by unlocks). A row with a deliberate `min_days` (only the Deep Space
-Telescope's 3,000) also caps each rate at its current cost over those days, rounded up a step.
+raisable later by unlocks). A row with a deliberate `min_days` (none today) also caps each
+rate at its current cost over those days, rounded up a step.
 So a run's stockpile can't be dumped into a project on its last day.
 
 **Drain** (each day, projects in file order). For each project with any rate set that is
@@ -121,14 +121,20 @@ capped at its resource's most); a project not open (or completed) makes it fail
 
 `content/projects.json`: 14 rows, ten `timeline` (the Dyson Sphere among them: draft,
 [timeline.md](timeline.md)) and four `run`, each with `scope`, `unlock`, `costs`,
-`rewards` (none repeats yet; `min_days` on the telescope only); names and descriptions are the Godot
+`rewards` (none repeats yet; no row has `min_days`); names and descriptions are the Godot
 placeholders but for the draft rows (049): Conditional Logic (1,000 credits and 500 science;
 its reward the `logic_if` flag that opens `if`, [programs.md](programs.md)) and the
-Deep Space Telescope (offered once quest 1.6 is active; its first completion completes 1.6,
-so it spans several runs: `min_days` 3,000; rebuilt each timeline, at the same cost, for
-its placeholder passive, `science_output_mult` and `nationalist_growth_mult` ×1.1, and only
-that: the swarm's countdown runs without it, and what 1.6 opened stays:
-[timeline.md](timeline.md)). Chemical Energy Initiative (2,000 credits, 2,000 propellant,
+Deep Space Telescope, Act 1's capstone (offered once quest 1.6 is active; its first
+completion completes 1.6; rebuilt each timeline, at the same cost, for its placeholder
+passive, `science_output_mult` and `nationalist_growth_mult` ×1.1, and only that: the
+swarm's countdown runs without it, and what 1.6 opened stays: [timeline.md](timeline.md)).
+**The Telescope's costs** (Matt, 177; a capstone may take four or five resources, any other
+project at most three): 500 credits and 50 titanium for its structure, 40 circuits for
+its detectors, 150 science for observing programs and analysis; no minimum. Each is about
+70% of what a skilled sim run makes of that resource from 1.6's start to the retirement that
+ends the run (Matt, 177: aimed so a typical skilled seed finishes it within that run; it
+needn't be hard), then cut to about a quarter of that until most skilled seeds did, so production,
+not the funding cap, sets how long it takes; progress still carries across runs. Chemical Energy Initiative (2,000 credits, 2,000 propellant,
 1,000 ice) is offered once the research Electrochemistry is bought (its career flag
 `electrochemistry`, [research.md](research.md)). Blueprint Archive (draft: 2,000 credits and 300 science):
 its `starting_research`

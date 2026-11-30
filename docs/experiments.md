@@ -106,6 +106,12 @@ needs no rebuild. Hands-off loadout variants the same way, natively: `--agents
 "a=handsoff:loadout=out/x/a.txt,b=handsoff:loadout=out/x/b.txt"` plays each file in place of
 the built-in `configs/sim/handsoff_loadout.txt` (a path without commas).
 
+**Past run 1** (1.5, 1.6, the Telescope) read the axis skilled players
+(`trace --agents oracle:profile=4,commit=k,plan=axis_<axis>_skilled`, `commit` 1
+Nationalist, 2 Humanist, 3 Rationalist): the `skilled` plan plays run 1 only well. What a run
+made between two ticks: `trace --at T` twice, its `run produced:` line
+(`experiments/results/177_telescope_capstone_costs/produce.py`).
+
 **Tuning a committed player (`hh-sim axes`):** a skilled read (`--skills skilled --seeds 3`,
 9 oracle careers) is about 75 s on 6 threads, one seed (3 careers, the default) about 35 s
 (idle threads play the last cases' rollouts), the medium one a second. A run-1 question needs only run 1:
