@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
 use crate::config::ModuleConfig;
-use crate::content::{content, Amounts, Building, BuildingEffect, Requirement};
+use crate::content::{content, Amounts, Building, BuildingEffect, Requirement, ResearchEffect};
 use crate::fx::Fx;
 use crate::modifiers::modifier;
 use crate::rules::Rules;
@@ -474,6 +474,36 @@ fn output_factor(r: &Rules, g: &GameState, b: &Building) -> Fx {
     f
 }
 
+/// One live research `building_output_add` (Panel Efficiency): each copy of `building`
+/// makes `value` more `resource`, before its output factor.
+pub struct OutputAdd {
+    pub research: &'static str,
+    pub building: &'static str,
+    pub resource: &'static str,
+    pub value: Fx,
+}
+
+/// The `building_output_add`s of research done this run, in content order.
+pub fn output_adds(g: &GameState) -> Vec<OutputAdd> {
+    content()
+        .research
+        .iter()
+        .filter(|item| g.run.research.contains(&item.id))
+        .filter_map(|item| match &item.effect {
+            Some(ResearchEffect::BuildingOutputAdd { building, resource, value }) => {
+                Some(OutputAdd { research: &item.id, building, resource, value: *value })
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+/// One copy of `b`'s `res` production before its output factor: its `produces` amount
+/// `base` plus each of `adds` naming it.
+pub fn base_output(adds: &[OutputAdd], b: &Building, res: &str, base: Fx) -> Fx {
+    adds.iter().filter(|a| a.building == b.id && a.resource == res).fold(base, |x, a| x + a.value)
+}
+
 /// Buildings that take no upkeep produce (the day's first stage, before
 /// programs pay); returns the energy they made, for [`resolve`].
 pub fn produce_free(r: &Rules, g: &mut GameState) -> Fx {
@@ -507,6 +537,7 @@ pub fn resolve(r: &Rules, g: &mut GameState, free_energy: Fx) {
 fn resolve_stage(r: &Rules, g: &mut GameState, free: bool) -> Fx {
     let eps = r.p.economy.upkeep_epsilon;
     let upkeep_mult = modifier(r, g, "building_upkeep_mult");
+    let adds = output_adds(g);
     let mut energy_made = Fx::ZERO;
     // Per running building: (id, production, upkeep) for its active count.
     let mut pending: Vec<(String, Amounts, Amounts)> = Vec::new();
@@ -520,7 +551,7 @@ fn resolve_stage(r: &Rules, g: &mut GameState, free: bool) -> Fx {
             .produces
             .iter()
             .map(|(res, &v)| {
-                (res.clone(), v.mul_int(n) * f)
+                (res.clone(), base_output(&adds, b, res, v).mul_int(n) * f)
             })
             .collect::<BTreeMap<_, _>>();
         let upk = b.upkeep.iter().map(|(res, &v)| (res.clone(), v.mul_int(n) * upkeep_mult)).collect();

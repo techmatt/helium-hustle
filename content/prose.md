@@ -942,6 +942,14 @@ Regolith Processing
 
 Regolith Excavators dig 50% more.
 
+### `research:panel_efficiency.name` 94ceb539
+
+Panel Efficiency
+
+### `research:panel_efficiency.description` c67bf568
+
+Each Solar Panel makes 1 more energy.
+
 ### `research:liquid_cooling.name` 44e9f329
 
 Liquid Cooling

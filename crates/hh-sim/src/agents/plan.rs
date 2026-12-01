@@ -16,9 +16,9 @@ use super::author::Directives;
 /// The plan file for today's rules revision: each tier's best plan, the search's seeds.
 /// Native builds read it at run time ([`plans_text`]: a written plan plays with no
 /// rebuild); wasm has no files and builds it in.
-pub const PLANS_PATH: &str = "configs/sim/plans/rules62.json";
+pub const PLANS_PATH: &str = "configs/sim/plans/rules63.json";
 #[cfg(target_arch = "wasm32")]
-const BUILT_IN: &str = include_str!("../../../../configs/sim/plans/rules62.json");
+const BUILT_IN: &str = include_str!("../../../../configs/sim/plans/rules63.json");
 
 /// The skilled player's plan (`plan=econ_arc`; 189, the skilled tier since 191): the
 /// three-run arc, hand-written, built in (native and wasm play the committed file).

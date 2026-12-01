@@ -50,7 +50,7 @@ fn capitalize(s: &str) -> String {
 fn key_factors(r: &Rules, g: &GameState, keys: &[&str]) -> Vec<Factor> {
     keys.iter()
         .flat_map(|k| crate::modifiers::modifier_sources(r, g, k))
-        .map(|(s, value)| Factor { label: s.label(), value, divide: false })
+        .map(|(s, value)| Factor { label: s.label(), value, divide: false, add: false })
         .collect()
 }
 
@@ -62,6 +62,7 @@ fn axis_factor(r: &Rules, g: &GameState, b: &Building, divide: bool) -> Option<F
         label: format!("{} rank {}", capitalize(axis), ideology::rank(r, g, axis)),
         value: m,
         divide,
+        add: false,
     })
 }
 
@@ -75,8 +76,21 @@ fn lines(r: &Rules, g: &GameState, b: &'static Building) -> Vec<EffectLine> {
     };
     let keys: Vec<&str> = b.output_modifiers.iter().map(String::as_str).collect();
     let output = keys.iter().fold(Fx::ONE, |f, k| f * modifier(r, g, k));
+    let adds = economy::output_adds(g);
     for (res, &base) in &b.produces {
-        line("produces", res, base, key_factors(r, g, &keys), base * output);
+        // Research's flat additions first (`economy::base_output`), then the multipliers.
+        let mut factors: Vec<Factor> = adds
+            .iter()
+            .filter(|a| a.building == b.id && a.resource == res.as_str())
+            .map(|a| Factor {
+                label: crate::modifiers::Source::Research(a.research).label(),
+                value: a.value,
+                divide: false,
+                add: true,
+            })
+            .collect();
+        factors.extend(key_factors(r, g, &keys));
+        line("produces", res, base, factors, economy::base_output(&adds, b, res, base) * output);
     }
     let upkeep = modifier(r, g, "building_upkeep_mult");
     for (res, &base) in &b.upkeep {
@@ -123,7 +137,7 @@ fn cost_math(r: &Rules, g: &GameState, b: &Building, cost: &BTreeMap<String, Fx>
         } else {
             format!("×{} per copy, {counted} counted", short(b.cost_scaling))
         };
-        factors.push(Factor { label, value: b.cost_scaling.pow_int(counted).unwrap_or(Fx::MAX), divide: false });
+        factors.push(Factor { label, value: b.cost_scaling.pow_int(counted).unwrap_or(Fx::MAX), divide: false, add: false });
     }
     factors.extend(axis_factor(r, g, b, true));
     b.cost

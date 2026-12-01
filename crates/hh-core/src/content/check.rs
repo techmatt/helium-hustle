@@ -132,6 +132,10 @@ impl Content {
             if let Some(ResearchEffect::Modifier { key, .. }) = &r.effect {
                 need(modifier(key), format!("{w}: unknown modifier {key:?}"));
             }
+            if let Some(ResearchEffect::BuildingOutputAdd { building, resource, .. }) = &r.effect {
+                let makes = self.building(building).is_some_and(|b| b.produces.contains_key(resource));
+                need(makes, format!("{w}: {building:?} doesn't make {resource:?}"));
+            }
         }
         for e in &self.events {
             let w = format!("event {:?}", e.id);

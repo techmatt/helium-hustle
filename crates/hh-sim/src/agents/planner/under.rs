@@ -1316,7 +1316,7 @@ impl Brain {
         }
         for r in cx.v.research.iter().filter(|r| r.visible && !r.done && crate::agents::buys_research(r.id)) {
             let opens = cx.m.recipes.iter().any(|x| x.needs.as_deref() == Some(&*r.id));
-            let scales = content().research.iter().any(|x| x.id.as_str() == &*r.id && matches!(x.effect, Some(hh_core::content::ResearchEffect::Modifier { .. })));
+            let scales = content().research.iter().any(|x| x.id.as_str() == &*r.id && matches!(x.effect, Some(hh_core::content::ResearchEffect::Modifier { .. } | hh_core::content::ResearchEffect::BuildingOutputAdd { .. })));
             if opens || scales {
                 chains.push(vec![Item::Research(r.id.to_string())]);
             }

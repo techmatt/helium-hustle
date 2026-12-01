@@ -109,8 +109,8 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   (`search/mod.rs`) stays red and goes in `carry:`; `#[ignore]` can't park it (test-all runs
   ignored tests). While a plan-tier test is red, `cargo test --workspace` stops at its
   binary: `--no-fail-fast` runs the rest. Red since rules 62 (191): the casual plan's run-1
-  bar (`search/mod.rs`) and the hands-off loadout's `if` bar (`tests/cli.rs`), until the
-  plain author is re-taught Sell Cloud Compute's boredom.
+  bar (`search/mod.rs`), until the plain author is re-taught Sell Cloud Compute's boredom
+  (the hands-off loadout's `if` bar, red with it, passes again on rules 63).
 - **A param** added, removed or re-ranged: `cargo run -q --release -p hh-sim -- params
   --write` regenerates the `docs/rules/` param tables.
 - **Names outside `content/`:** content ids appear in `configs/sim/`, the sim agents, tests and

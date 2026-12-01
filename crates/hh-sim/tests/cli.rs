@@ -130,12 +130,12 @@ const PINNED: &[(&str, u64, &str)] = &[
     ("random", 2, "dbdd53b275170444"),
     ("greedy", 1, "73c66147521a7f1d"),
     ("greedy", 2, "c36dbd0b5afc0cd2"),
-    ("author", 1, "e18b7fff8561af71"),
-    ("author", 2, "57b5d6562ab41f24"),
+    ("author", 1, "ca23bf90085b79c3"),
+    ("author", 2, "a86f054926346a06"),
     ("casual", 1, "e3cb1e464c8351c8"),
     ("casual", 2, "9c260062b860fe0f"),
-    ("handsoff", 1, "e18b7fff8561af71"),
-    ("handsoff", 2, "57b5d6562ab41f24"),
+    ("handsoff", 1, "ca23bf90085b79c3"),
+    ("handsoff", 2, "a86f054926346a06"),
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run
@@ -243,7 +243,7 @@ fn the_ladder_writes_results_and_plays_the_same_games_on_both_views() {
 /// seed 1 and checks the run after Conditional Logic's, where the loadout
 /// file plays, ships and buys. A new loadout file moves the pin: copy it from
 /// the failing assertion.
-const HANDSOFF_PIN: &str = "1a384e17c9e667d2";
+const HANDSOFF_PIN: &str = "02161b29d1a9b15e";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~4 s)"]
@@ -397,7 +397,7 @@ fn the_planner_under_the_author_and_the_reference_opening_play() {
 /// strategy and purchase rollouts included. A refactor of `planner/under.rs` or of the
 /// author's hooks keeps it; a change to how it plays moves it: copy the new one from the
 /// failing assertion.
-const ECON_PIN: &str = "8a9cdf5270dd53a5";
+const ECON_PIN: &str = "c71e60d5724d8948";
 
 #[test]
 #[ignore = "slow lane: 400 days with whole-run rollouts"]

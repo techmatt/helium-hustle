@@ -81,7 +81,8 @@ the types that take upkeep (`resolve`) on what is left. So programs are paid bef
 building's upkeep, from the stock and the upkeep-free production; energy an upkeep
 building makes (Fuel Cell) reaches programs the next day, through the stock. Each stage:
 
-1. Each type's production is `produces × active × output factor`, where the output factor is
+1. Each type's production is `produces × active × output factor` (`produces` plus any live
+   research `building_output_add` naming it, [research.md](research.md)), where the output factor is
    the overclock factor for its `category` (commands.md) times each of its
    `output_modifiers`. Its upkeep is `upkeep × active × building_upkeep_mult`.
 2. A type whose every product is at or over its cap is marked `output_capped` for the day; it

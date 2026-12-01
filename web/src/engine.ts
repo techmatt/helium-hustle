@@ -43,11 +43,13 @@ export interface ResourceView {
   grantable: boolean;
 }
 
-/** One factor in a card value's math: `× value` (`÷` when `divide`), named by its source. */
+/** One factor in a card value's math: `× value` (`÷` when `divide`, `+` when `add`: a flat
+ * addition to the base, before the multipliers), named by its source. */
 export interface Factor {
   label: string;
   value: Fx;
   divide: boolean;
+  add: boolean;
 }
 
 /** A card value and its math (the engine's): `base`, each lasting factor, = `value`. */

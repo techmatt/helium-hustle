@@ -84,8 +84,8 @@ fn act_1_reads_1_1_to_1_6() {
     assert_eq!(side, ["1.a", "1.b", "1.d"], "1.c is gone (P1, 129); the others keep their ids");
 }
 
-/// Staggered unlocks: the first Research Lab opens only Regolith Processing and
-/// Liquid Cooling; the first retirement Projects, Daydreaming and the Retirement
+/// Staggered unlocks: the first Research Lab opens only Regolith Processing, Panel
+/// Efficiency and Liquid Cooling; the first retirement Projects, Daydreaming and the Retirement
 /// panel; speculators' arrival Market Analysis; Friends in High Places Geopolitical Intelligence
 /// and Programming on start (shown from then on) and Overclock Protocols on completion.
 #[test]
@@ -102,7 +102,7 @@ fn unlocks_are_staggered() {
     assert!(g.career.flags.contains("research_lab"));
     let after = shown(&r, &g);
     let opened: Vec<&str> = after.iter().copied().filter(|x| !before.contains(x)).collect();
-    assert_eq!(opened, ["regolith_processing", "liquid_cooling"]);
+    assert_eq!(opened, ["regolith_processing", "panel_efficiency", "liquid_cooling"]);
     assert!(!g.run.enabled_panels.contains("projects"));
     // The first retirement: Projects, Daydreaming, the Retirement panel.
     g.career.retirements = 1;

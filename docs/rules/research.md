@@ -65,6 +65,10 @@ count as bought from day 0 of every run while the project counts as completed ([
   the shared modifier framework ([README.md](README.md), *Modifiers*). Regolith Processing
   (100 science, category *Extraction*, visible once this run's Research Lab is built): `excavator_output_mult`
   1.5, so Regolith Excavators make 50% more ([economy.md](economy.md)).
+- `building_output_add` (`building`, `resource`, `value`): each copy of the building makes
+  `value` more of the resource, added to its `produces` before the output factor
+  ([economy.md](economy.md)). Panel Efficiency (placeholder, *Extraction*, shown as Regolith
+  Processing is): each Solar Panel makes 1 more energy.
 - `program_readings` (Process Telemetry, 50 science, `never` visible: out of Act 1 until Act 2 places it, its own category
   *Program Analysis*): programs' `energy per day` and `days since a purchase` readings
   open ([programs.md](programs.md)).
@@ -110,7 +114,7 @@ Every number is on the content rows: costs, visibility thresholds and effect val
 
 ## Content
 
-`content/research.json`: 22 rows, each with `cost`, optional `requires`, optional `effect`,
+`content/research.json`: 23 rows, each with `cost`, optional `requires`, optional `effect`,
 `visible_when`, `reveal_when`, a `category` and a placeholder `description`. A group (a
 category) is revealed by its rows' `reveal_when`, a trigger of this run (the same on each row,
 but for Recreation Dome Blueprints and Electrochemistry, in Extraction but revealed always:
@@ -132,7 +136,7 @@ Research Lab is built) the Recreation Dome, through those buildings' `requires`
 
 | When | Shows |
 |---|---|
-| Its group revealed | Regolith Processing, Liquid Cooling (200 science, *Self-Maintenance*; no effect of its own: Run Simulations `requires` it, [commands.md](commands.md)), Market Awareness |
+| Its group revealed | Regolith Processing, Panel Efficiency, Liquid Cooling (200 science, *Self-Maintenance*; no effect of its own: Run Simulations `requires` it, [commands.md](commands.md)), Market Awareness |
 | First retirement (flag `retired`) | Daydreaming (Dream Protocols) and Thought Experiments (300 science, *Self-Maintenance*: Theorize, [commands.md](commands.md)); Stress Tolerance and Efficient Dreaming once it is bought |
 | Market Awareness bought | Speculator Analysis and Trade Promotion; Shipping Efficiency at 10 shipments |
 | Quest 1.5 Friends in High Places starts | Geopolitical Intelligence, Programming |

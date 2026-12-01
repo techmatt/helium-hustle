@@ -67,7 +67,8 @@ Programs have their own part ([programs.md](programs.md)); boredom and ideology 
   Blueprints too; 1.b hangs beside 1.3 (once a Research Lab is built), 1.d follows 1.5.
 - **Staggered unlocks (2026-11-26).** Research groups reveal by this run's triggers, so every
   run unfolds like run 1 (Matt, 117; research.md). Each run's first Research Lab opens
-  Self-Maintenance and Extraction: Regolith Processing (more excavator output)
+  Self-Maintenance and Extraction: Regolith Processing (more excavator output),
+  Panel Efficiency (more energy per Solar Panel; a placeholder, Matt, 2026-12-01)
   and Liquid Cooling (opens Run Simulations, energy and ice into credits, no
   boredom, meant to pair with the Ice Extractor). Process Telemetry is out of Act 1: shown
   nowhere until Act 2 places it. The first retirement opens the Retirement panel and Chemical

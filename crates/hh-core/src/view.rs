@@ -76,13 +76,15 @@ pub struct ResourceView {
     pub grantable: bool,
 }
 
-/// One factor in a card line's math: `× value` (`÷` when `divide`), named by its source
+/// One factor in a card line's math: `× value` (`÷` when `divide`, `+` when `add`: a flat
+/// addition to the base, listed before the multipliers), named by its source
 /// ("Regolith Processing", "Nationalist rank 2", "1.5 per copy, 3 counted").
 #[derive(Debug, Clone, Serialize)]
 pub struct Factor {
     pub label: String,
     pub value: Fx,
     pub divide: bool,
+    pub add: bool,
 }
 
 /// A card value and its math: `base`, each lasting factor in turn, = `value` (the

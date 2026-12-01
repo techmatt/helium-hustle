@@ -9,7 +9,7 @@
     "overrides": [],
     "player": "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc",
     "quest": "qpower_boot_sequence",
-    "rules_revision": 62,
+    "rules_revision": 63,
     "run": 1,
     "seed": "193001",
     "tick": 0
@@ -24,7 +24,7 @@
     "overrides": [],
     "player": "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc",
     "quest": "qfirst_shipment",
-    "rules_revision": 62,
+    "rules_revision": 63,
     "run": 1,
     "seed": "193001",
     "tick": 61
@@ -39,14 +39,14 @@
     "overrides": [],
     "player": "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc",
     "quest": "qfull_load",
-    "rules_revision": 62,
+    "rules_revision": 63,
     "run": 1,
     "seed": "193001",
     "tick": 221
   },
   {
     "config_hash": "31d93ad1d0d09360",
-    "day": 435,
+    "day": 420,
     "format": "hh-checkpoint/1",
     "id": "qtrade",
     "name": "1.4 — Supply Line",
@@ -54,14 +54,14 @@
     "overrides": [],
     "player": "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc",
     "quest": "qtrade",
-    "rules_revision": 62,
+    "rules_revision": 63,
     "run": 1,
     "seed": "193001",
-    "tick": 435
+    "tick": 420
   },
   {
     "config_hash": "31d93ad1d0d09360",
-    "day": 615,
+    "day": 617,
     "format": "hh-checkpoint/1",
     "id": "qa_voice",
     "name": "1.5 — Friends in High Places",
@@ -69,14 +69,14 @@
     "overrides": [],
     "player": "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc",
     "quest": "qa_voice",
-    "rules_revision": 62,
+    "rules_revision": 63,
     "run": 1,
     "seed": "193001",
-    "tick": 615
+    "tick": 617
   },
   {
     "config_hash": "31d93ad1d0d09360",
-    "day": 1131,
+    "day": 1183,
     "format": "hh-checkpoint/1",
     "id": "qdeep_space_telescope",
     "name": "1.6 — Deep Space Telescope",
@@ -84,10 +84,10 @@
     "overrides": [],
     "player": "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc",
     "quest": "qdeep_space_telescope",
-    "rules_revision": 62,
+    "rules_revision": 63,
     "run": 2,
     "seed": "193001",
-    "tick": 2595
+    "tick": 2506
   },
   {
     "config_hash": "31d93ad1d0d09360",
@@ -110,9 +110,9 @@
     ],
     "player": "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc",
     "quest": "qdeep_space_telescope",
-    "rules_revision": 62,
+    "rules_revision": 63,
     "run": 3,
     "seed": "193001",
-    "tick": 2595
+    "tick": 2507
   }
 ]

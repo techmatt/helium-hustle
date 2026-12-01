@@ -289,6 +289,35 @@ fn building_lines_show_lasting_modifiers_with_their_math() {
     assert_eq!(g.run.today.flows["regolith"]["building:excavator"].produced, f("3"));
 }
 
+/// Panel Efficiency (195): 150 science, each Solar Panel makes 1 more energy, on the
+/// card (a `+` factor) and in the day; Propellant Synthesis costs 75.
+#[test]
+fn panel_efficiency_adds_one_energy_per_panel() {
+    let r = rules();
+    let mut g = r.new_game(1);
+    let cost = |id: &str| crate::content().research_item(id).unwrap().cost;
+    assert_eq!((cost("panel_efficiency"), cost("propellant_synthesis")), (f("150"), f("75")));
+    let sun = |g: &GameState| {
+        let v = r.view(g);
+        let card = v.building("solar_panel").unwrap();
+        card.lines.iter().find(|l| l.kind == "produces" && l.resource == "energy").map(|l| l.math.clone()).unwrap()
+    };
+    let before = sun(&g);
+    assert_eq!((before.base, before.value, before.factors.len()), (f("6"), f("6"), 0));
+    g.run.research.insert("panel_efficiency".into());
+    let after = sun(&g);
+    assert_eq!((after.base, after.value), (f("6"), f("7")));
+    assert_eq!(after.factors.len(), 1);
+    let fac = &after.factors[0];
+    assert_eq!((fac.label.as_str(), fac.value, fac.add), ("Panel Efficiency", f("1"), true));
+    // Nothing else moves, and the day makes what the card says.
+    let dig = r.view(&g);
+    assert!(dig.building("excavator").unwrap().lines.iter().all(|l| l.math.factors.is_empty()));
+    let n = i64::from(g.active("solar_panel"));
+    r.advance(&mut g, 1);
+    assert_eq!(g.run.today.flows["energy"]["building:solar_panel"].produced, f("7").mul_int(n));
+}
+
 #[test]
 fn a_price_shows_its_per_copy_scaling() {
     let r = rules();

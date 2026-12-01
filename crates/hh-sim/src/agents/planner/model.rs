@@ -98,6 +98,7 @@ impl Model {
             _ => None,
         };
         let amounts = |m: &hh_core::content::Amounts, f: Fx| -> Vec<(usize, Fx)> { m.iter().filter(|(k, _)| k.as_str() != "boredom").map(|(k, x)| (ix(k), *x * f)).collect() };
+        let adds = hh_core::modules::economy::output_adds(&s.state);
         let mut recipes = Vec::new();
         for b in &c.buildings {
             let bv = v.buildings.iter().find(|x| x.id == b.id.as_str());
@@ -110,7 +111,7 @@ impl Model {
                 command: String::new(),
                 good: None,
                 ins: amounts(&b.upkeep, Fx::ONE),
-                outs: amounts(&b.produces, factor),
+                outs: amounts(&b.produces.iter().map(|(k, x)| (k.clone(), hh_core::modules::economy::base_output(&adds, b, k, *x))).collect(), factor),
                 grant,
                 land: b.land,
                 stores: b.effects.iter().filter_map(|e| if let BuildingEffect::Store { resource, amount } = e { res.iter().position(|r| r == resource).map(|i| (i, *amount)) } else { None }).collect(),
@@ -218,7 +219,21 @@ impl Model {
                 r.open = true;
             }
         }
-        if let Some(ResearchEffect::Modifier { key, value }) = content().research.iter().find(|r| r.id == id).and_then(|r| r.effect.as_ref()) {
+        let effect = content().research.iter().find(|r| r.id == id).and_then(|r| r.effect.as_ref());
+        // A flat addition to a building's base output: its recipe's output grows by
+        // (base + value) / base, whatever factor already scales it.
+        if let Some(ResearchEffect::BuildingOutputAdd { building, resource, value }) = effect {
+            let base = content().building(building).and_then(|b| b.produces.get(resource)).copied();
+            let at = m.res.iter().position(|r| r == resource);
+            if let (Some(base), Some(at)) = (base.filter(|b| *b > Fx::ZERO), at) {
+                for r in m.recipes.iter_mut().filter(|r| r.kind == Kind::Building && r.id == *building) {
+                    for o in r.outs.iter_mut().filter(|o| o.0 == at) {
+                        o.1 = o.1 * (base + *value) / base;
+                    }
+                }
+            }
+        }
+        if let Some(ResearchEffect::Modifier { key, value }) = effect {
             for r in &mut m.recipes {
                 if r.mods.iter().any(|k| k == key) {
                     for o in &mut r.outs {

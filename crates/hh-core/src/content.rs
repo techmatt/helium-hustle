@@ -209,6 +209,9 @@ pub enum ResearchEffect {
     CareerFlag { flag: String },
     /// Multiplies a modifier key while it is done this run (`crate::modifiers`).
     Modifier { key: String, value: Fx },
+    /// Each copy of `building` makes `value` more `resource`, added to its `produces`
+    /// before the output factor, while it is done this run (`economy::output_adds`).
+    BuildingOutputAdd { building: String, resource: String, value: Fx },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

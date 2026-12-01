@@ -465,7 +465,7 @@ export function mathText(m: LineMath, show: (x: Fx) => string, digits = 3): stri
   if (m.factors.length === 0) return undefined;
   return [
     `${show(m.base)} base`,
-    ...m.factors.map((f) => `${f.divide ? '÷' : '×'} ${num(f.value, digits)} (${f.label})`),
+    ...m.factors.map((f) => `${f.add ? '+' : f.divide ? '÷' : '×'} ${num(f.value, digits)} (${f.label})`),
     `= ${show(m.value)}`,
   ].join('\n');
 }
@@ -473,7 +473,10 @@ export function mathText(m: LineMath, show: (x: Fx) => string, digits = 3): stri
 /** Whether a price's shown math multiplies out to other than its whole-unit price (the
  * engine rounds it: `economy::price`). Display only. */
 function rounded(m: LineMath): boolean {
-  const exact = m.factors.reduce((x, f) => (f.divide ? x / Number(f.value) : x * Number(f.value)), Number(m.base));
+  const exact = m.factors.reduce(
+    (x, f) => (f.add ? x + Number(f.value) : f.divide ? x / Number(f.value) : x * Number(f.value)),
+    Number(m.base),
+  );
   return Math.abs(exact - Number(m.value)) > 1e-6;
 }
 
