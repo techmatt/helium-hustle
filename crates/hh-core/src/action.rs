@@ -93,6 +93,11 @@ pub enum Cheat {
     /// quest" uses it past where a sim player gets. Refused on a quest that
     /// never completes (the Epilogue).
     CompleteQuest,
+    /// Sets what a project's completions cost, for the rest of the career, in place of
+    /// its content row's costs (`GameState::cost_overrides`): the same resources, each
+    /// above zero. A debug checkpoint's override (a very large Telescope); the content
+    /// row is untouched.
+    ProjectCosts { project: String, costs: std::collections::BTreeMap<String, Fx> },
 }
 
 /// The career's debug boost (`Cheat::Boost`): factors, 1 = off.

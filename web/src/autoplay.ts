@@ -179,10 +179,10 @@ export function pilotBusy(): boolean {
 }
 
 // ---- a game at a quest ----------------------------------------------------------------
-// The debug "Set current quest" (Matt, 173): a fresh career played on to a main quest.
-// Played live for now; precomputed per-quest checkpoints are to come, and would replace
-// `gameAtQuest` alone (its caller, store.ts `setCurrentQuest`, starts the career and tidies
-// the story after).
+// The debug "Set current quest" (Matt, 173): a fresh career played on to a main quest, for
+// a quest with no saved checkpoint (193: store.ts `setCurrentQuest` loads one where there
+// is one, src/checkpoints.ts; else it starts the career, calls `gameAtQuest` and tidies the
+// story after).
 
 /** The ticks the skilled player may play toward a quest (it gives up sooner on a stall:
  * hh-sim `autopilot::STALL` days with no main quest done). */

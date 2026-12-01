@@ -11,6 +11,7 @@ pub mod agents;
 pub mod autopilot;
 pub mod axes;
 pub mod career;
+pub mod checkpoints;
 pub mod experiment;
 pub mod farm;
 pub mod gates;
@@ -65,6 +66,11 @@ pub const USAGE: &str = "usage:
   hh-sim playlog LOG.jsonl [--json] [--milestones F] [--human-models F] [--today]   replay and measure a human's play log (--today: best-effort on today's rules)
   hh-sim vs-human LOG.jsonl [--agents a,b] [--humans a,b] [--ticks N] [--json] [--threads T] [--milestones F] [--human-models F] [--include-accelerated] [--include-autoplayer] [--skilled [--agent SPEC]: the log's record beside the skilled player (or SPEC) alone, no replay]
                                                    the sim players on the log's game, beside the human
+  hh-sim checkpoints make [--seed S | --find FIRST..LAST] [--dir D]
+                                                   debug checkpoints (docs/checkpoints.md): the skilled player's career on one seed, a save as each Act 1 quest starts
+                                                   and each named one (run3_telescope), written to D (default web/public/checkpoints); --find: the first seed whose run 2 reaches rank 5 and whose arc completes
+  hh-sim checkpoints vs ID [LOG.jsonl] [--days N] [--every D] [--project P] [--dir D] [--agent SPEC]
+                                                   the skilled player from checkpoint ID, beside a play log started from it: what each paid of the project's costs, and credits earned, by day
   hh-sim accelerate [--seed S] [--config F] [--agent SPEC] [--boost P,R,B | --no-boost] [--target milestone|quest|end]
                     [--budget TICKS] [--save RECORD]   debug: a fresh career on the autopilot (docs/simulator.md, Accelerators)
 GRID: [SPEC.json] [--agents a,b] [--humans a,b] [--seeds N] [--first-seed S]
@@ -260,6 +266,9 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     }
     if cmd == "search" {
         return search::run(rest);
+    }
+    if cmd == "checkpoints" {
+        return checkpoints::run(rest);
     }
     if cmd == "farm" {
         return farm::cli(rest);

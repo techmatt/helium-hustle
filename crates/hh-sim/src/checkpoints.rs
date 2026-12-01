@@ -1,0 +1,612 @@
+//! `hh-sim checkpoints`: debug checkpoints (Matt, 2026-12-01; 193; docs/checkpoints.md).
+//! A checkpoint is a saved game the web debug menu loads instead of playing
+//! there: `make` plays one career of the skilled player ([`crate::vs::skilled_player`]) on
+//! one seed and writes a save at the moment each Act 1 quest becomes current, and one for
+//! each named checkpoint in `configs/sim/checkpoints.json` (a moment in the same career,
+//! with debug overrides: cheat actions applied to the save, so they hold only in games
+//! started from it). Each file carries the rules revision it was made on, the seed and
+//! the career's actions to that moment, so a play log begun from it replays from the seed.
+//!
+//! `vs` plays the skilled player on from a checkpoint (the same state, so the same seed
+//! and overrides) and sets it beside a play log begun from that checkpoint: what each has
+//! paid of a project's costs and the credits each earned, by day, both read from play
+//! record snapshots ([`crate::playrecord`]), the log's with no replay.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt::Write as _;
+
+use hh_core::modules::{events, ideology, projects};
+use hh_core::{content, Action, Cheat, GameState, Record, Session, Stamped, RULES_REVISION};
+use serde::{Deserialize, Serialize};
+
+use crate::agents::{self, Player};
+use crate::career::{drive, Watch};
+use crate::milestones::Milestones;
+use crate::playrecord::{Line, Recorder};
+use crate::{read, usage, Fail, BASELINE, MILESTONES};
+
+pub const FORMAT: &str = "hh-checkpoint/1";
+/// The seed and the named checkpoints.
+pub const SPEC: &str = "configs/sim/checkpoints.json";
+/// Where the web client reads them (served as `checkpoints/`).
+pub const DIR: &str = "web/public/checkpoints";
+
+/// `configs/sim/checkpoints.json`.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Spec {
+    /// The one career's seed.
+    seed: u64,
+    /// The career gives up after this many days (a seed whose arc never completes).
+    max_ticks: u64,
+    named: Vec<Named>,
+}
+
+/// A named checkpoint: a moment in the career, and the cheats laid over its save.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Named {
+    id: String,
+    name: String,
+    when: When,
+    overrides: Vec<Cheat>,
+}
+
+/// The first moment in run `run`; with `project_unfunded`, the first at which that
+/// project is open with nothing paid.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct When {
+    run: u32,
+    #[serde(default)]
+    project_unfunded: Option<String>,
+}
+
+/// A checkpoint file. `state` is the engine's state JSON, as a string.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Checkpoint {
+    pub format: String,
+    pub id: String,
+    pub name: String,
+    /// The main quest current at it (a quest checkpoint's own; a named one's too).
+    pub quest: Option<String>,
+    /// Whether Set current quest loads it for `quest` (a named one is its own entry).
+    pub named: bool,
+    pub rules_revision: u32,
+    pub config_hash: String,
+    #[serde(with = "seed_string")]
+    pub seed: u64,
+    pub tick: u64,
+    pub run: u32,
+    pub day: u64,
+    /// The player that played the career to here.
+    pub player: String,
+    pub overrides: Vec<Cheat>,
+    pub actions: Vec<Stamped>,
+    pub state: String,
+}
+
+mod seed_string {
+    use serde::{de::Error, Deserialize, Deserializer, Serializer};
+    pub fn serialize<S: Serializer>(v: &u64, s: S) -> Result<S::Ok, S::Error> {
+        s.collect_str(v)
+    }
+    pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<u64, D::Error> {
+        String::deserialize(d)?.parse().map_err(D::Error::custom)
+    }
+}
+
+/// The career's watch: takes each checkpoint the moment it is due.
+struct Maker<'a> {
+    spec: &'a Spec,
+    player: &'a str,
+    taken: BTreeSet<String>,
+    out: Vec<Checkpoint>,
+    /// Run 2's first rank 5, as (axis, day).
+    rank5: Option<(String, u64)>,
+    failed: Option<String>,
+}
+
+/// The act of the main quest current now (`None`: no quest is).
+fn act_now(g: &GameState) -> Option<u32> {
+    events::active_quest(g).and_then(|q| content().act_of(&q.id))
+}
+
+/// A main quest of a later act is current (none current is not past it).
+fn past_act_1(g: &GameState) -> bool {
+    act_now(g).is_some_and(|a| a > 1)
+}
+
+impl Maker<'_> {
+    fn see(&mut self, s: &Session) {
+        let g = &s.state;
+        let quest = events::active_quest(g);
+        if g.career.run_number == 2 && self.rank5.is_none() {
+            if let Some(a) = content::AXES.iter().find(|a| ideology::rank(&s.rules, g, a) >= 5) {
+                self.rank5 = Some((a.to_string(), g.run.day));
+            }
+        }
+        if let Some(q) = quest.filter(|q| content().act_of(&q.id) == Some(1)) {
+            if self.taken.insert(q.id.clone()) {
+                self.take(s, &q.id, &q.title, false, &[]);
+            }
+        }
+        for n in &self.spec.named {
+            let open = n.when.project_unfunded.as_ref().is_none_or(|id| {
+                content().project(id).is_some_and(|p| {
+                    projects::unlocked(&s.rules, g, p) && projects::progress(g, p).is_none_or(|m| m.values().all(|v| *v == hh_core::Fx::ZERO))
+                })
+            });
+            if g.career.run_number == n.when.run && open && self.taken.insert(n.id.clone()) {
+                self.take(s, &n.id, &n.name, true, &n.overrides);
+            }
+        }
+    }
+
+    fn take(&mut self, s: &Session, id: &str, name: &str, named: bool, overrides: &[Cheat]) {
+        let mut actions = s.record().actions;
+        let mut state = s.state.clone();
+        if !overrides.is_empty() {
+            let laid = Session::resume(state).and_then(|mut t| {
+                for c in overrides {
+                    t.apply(&Action::Cheat { cheat: c.clone() })?;
+                }
+                Ok(t)
+            });
+            match laid {
+                Ok(t) => {
+                    actions.extend(t.actions().iter().cloned());
+                    state = t.state;
+                }
+                Err(e) => {
+                    self.failed = Some(format!("{id}: {e}"));
+                    return;
+                }
+            }
+        }
+        self.out.push(Checkpoint {
+            format: FORMAT.into(),
+            id: id.into(),
+            name: name.into(),
+            quest: events::active_quest(&state).map(|q| q.id.clone()),
+            named,
+            rules_revision: RULES_REVISION,
+            config_hash: state.config.hash(),
+            seed: state.seed,
+            tick: state.tick,
+            run: state.career.run_number,
+            day: state.run.day,
+            player: self.player.into(),
+            overrides: overrides.to_vec(),
+            actions,
+            state: state.to_json(),
+        });
+    }
+}
+
+impl Watch for Maker<'_> {
+    fn acted(&mut self, p: &mut Player, _agent: &dyn agents::Agent) {
+        self.see(p.session());
+    }
+    fn looked(&mut self, s: &Session, _applied: u32) {
+        self.see(s);
+    }
+    fn tick(&mut self, s: &mut Session) -> Result<(), String> {
+        s.advance(1);
+        self.see(s);
+        Ok(())
+    }
+    /// The arc is complete once the main quest current is past Act 1.
+    fn done(&self, s: &Session) -> bool {
+        self.failed.is_some() || past_act_1(&s.state)
+    }
+}
+
+/// A career played for its checkpoints.
+struct Played {
+    checkpoints: Vec<Checkpoint>,
+    /// Run 2's first rank 5, as (axis, day).
+    rank5: Option<(String, u64)>,
+    /// The arc completed: the main quest moved past Act 1.
+    complete: bool,
+    /// The career day it stopped.
+    end: u64,
+}
+
+/// One career of the skilled player on `seed`.
+fn career(spec: &Spec, seed: u64, ms: &Milestones) -> Result<Played, String> {
+    let config = hh_core::Config::from_json(&crate::read_text(BASELINE)?)?;
+    let player = crate::vs::skilled_player();
+    let agent_spec = agents::named(&player).1;
+    let mut s = Session::new(&config, seed, None)?;
+    let mut agent = agents::build(agent_spec, seed, ms)?;
+    let mut w = Maker { spec, player: agent_spec, taken: BTreeSet::new(), out: Vec::new(), rank5: None, failed: None };
+    w.see(&s);
+    drive(&mut s, agent.as_mut(), spec.max_ticks, &mut w)?;
+    if let Some(e) = w.failed {
+        return Err(e);
+    }
+    let complete = past_act_1(&s.state);
+    Ok(Played { checkpoints: w.out, rank5: w.rank5, complete, end: s.state.tick })
+}
+
+fn make(args: &[String]) -> Result<String, Fail> {
+    let (mut seed, mut find, mut dir) = (None::<u64>, None::<(u64, u64)>, DIR.to_string());
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{a} needs a value")));
+        match a.as_str() {
+            "--seed" => seed = Some(val()?.parse().map_err(|_| Fail::Usage("bad --seed".into()))?),
+            "--find" => {
+                let v = val()?;
+                let r = v.split_once("..").and_then(|(a, b)| Some((a.parse().ok()?, b.parse().ok()?)));
+                find = Some(r.ok_or_else(|| Fail::Usage("--find FIRST..LAST".into()))?);
+            }
+            "--dir" => dir = val()?,
+            f => return usage(format!("checkpoints make: unknown argument {f:?}")),
+        }
+    }
+    let spec: Spec = serde_json::from_str(&read(SPEC)?).map_err(|e| Fail::Usage(format!("{SPEC}: {e}")))?;
+    let ms = crate::load_milestones(MILESTONES)?;
+    let mut t = String::new();
+    if let Some((first, last)) = find {
+        // A seed search writes nothing: the seed found goes in the spec file by hand.
+        for seed in first..=last {
+            let Played { checkpoints: cps, rank5, complete, end } = career(&spec, seed, &ms).map_err(Fail::Check)?;
+            let ok = rank5.is_some() && complete && spec.named.iter().all(|n| cps.iter().any(|c| c.id == n.id));
+            eprintln!("seed {seed}: run 2 rank 5 {rank5:?}, arc complete {complete} (day {end}), {} checkpoints{}", cps.len(), if ok { ": fits" } else { "" });
+            if ok {
+                let _ = writeln!(t, "seed {seed} fits: set it in {SPEC}, then `hh-sim checkpoints make`");
+                return Ok(t);
+            }
+        }
+        return Err(Fail::Check(format!("no seed in {first}..{last} fits")));
+    }
+    let seed = seed.unwrap_or(spec.seed);
+    let Played { checkpoints: cps, rank5, complete, end } = career(&spec, seed, &ms).map_err(Fail::Check)?;
+    let _ = writeln!(
+        t,
+        "seed {seed}, rules revision {RULES_REVISION}: run 2's first rank 5 {}, arc {} (career day {end})",
+        rank5.as_ref().map_or("never".to_string(), |(a, d)| format!("{a} on day {d}")),
+        if complete { "complete" } else { "NOT complete" },
+    );
+    std::fs::create_dir_all(&dir).map_err(|e| Fail::Usage(format!("{dir}: {e}")))?;
+    let mut index = Vec::new();
+    for c in &cps {
+        // The file must replay: the seed and its actions give its state.
+        let rec = Record { actions: c.actions.clone(), ticks: c.tick, ..Session::new(&hh_core::Config::from_json(&read(BASELINE)?).map_err(Fail::Usage)?, seed, None).map_err(Fail::Usage)?.record() };
+        let (g, _) = rec.replay().map_err(|e| Fail::Check(format!("{}: replay failed: {e}", c.id)))?;
+        if g.to_json() != c.state {
+            return Err(Fail::Check(format!("{}: its actions do not replay to its state", c.id)));
+        }
+        let path = format!("{dir}/{}.json", c.id);
+        let body = serde_json::to_string(c).expect("a checkpoint serializes") + "\n";
+        std::fs::write(&path, &body).map_err(|e| Fail::Usage(format!("{path}: {e}")))?;
+        let _ = writeln!(t, "{path}: {} (run {} day {}, {} actions, {} KB)", c.name, c.run, c.day, c.actions.len(), body.len() / 1024);
+        // The index: each file's facts, less its game.
+        let mut entry = serde_json::to_value(c).expect("a checkpoint serializes");
+        if let Some(m) = entry.as_object_mut() {
+            m.remove("actions");
+            m.remove("state");
+        }
+        index.push(entry);
+    }
+    let path = format!("{dir}/index.json");
+    let body = serde_json::to_string_pretty(&index).expect("an index serializes") + "\n";
+    std::fs::write(&path, body).map_err(|e| Fail::Usage(format!("{path}: {e}")))?;
+    // A file an earlier career wrote and this one did not (a renamed quest, a removed
+    // named row): the page ignores it (the index is rewritten), so it is only named here.
+    if let Ok(dir_files) = std::fs::read_dir(&dir) {
+        for f in dir_files.flatten().filter_map(|f| f.file_name().into_string().ok()) {
+            let id = f.strip_suffix(".json").unwrap_or("");
+            if !id.is_empty() && id != "index" && !cps.iter().any(|c| c.id == id) {
+                let _ = writeln!(t, "{dir}/{f}: left by an earlier career, not in the index: delete it");
+            }
+        }
+    }
+    let missing: Vec<&str> = spec.named.iter().filter(|n| !cps.iter().any(|c| c.id == n.id)).map(|n| n.id.as_str()).collect();
+    if !missing.is_empty() || !complete || rank5.is_none() {
+        return Err(Fail::Check(format!("{t}the career does not fit: named checkpoints never due {missing:?}, arc complete {complete}, run 2 rank 5 {rank5:?} (try --find FIRST..LAST)")));
+    }
+    Ok(t)
+}
+
+/// A point of a side's series: days since the checkpoint, what the project has been paid,
+/// credits earned since the checkpoint.
+#[derive(Debug, Clone, Default)]
+struct Sample {
+    days: u64,
+    run: u32,
+    day: u64,
+    paid: BTreeMap<String, i64>,
+    earned: i64,
+    done: bool,
+}
+
+/// A side's series from its record lines (in order) from `from` on.
+fn series(lines: &[Line], from: u64, project: &str, costs: &BTreeMap<String, i64>) -> Vec<Sample> {
+    let (mut banked, mut base, mut done, mut out) = (0i64, None::<i64>, false, Vec::new());
+    for l in lines {
+        match l {
+            Line::RunEnd { tick, earned, .. } if *tick >= from && base.is_some() => banked += earned,
+            Line::Event { tick, event, .. } if *tick >= from && event.strip_prefix("project_done:") == Some(project) => done = true,
+            Line::Snapshot { tick, run, day, earned, funding, .. } if *tick >= from => {
+                let b = *base.get_or_insert(*earned);
+                let paid = if done { costs.clone() } else { funding.get(project).cloned().unwrap_or_default() };
+                out.push(Sample { days: tick - from, run: *run, day: *day, paid, earned: banked + earned - b, done });
+            }
+            _ => {}
+        }
+    }
+    out
+}
+
+/// The sim player's watch: its play record's lines.
+struct Sampler<'a> {
+    ms: &'a Milestones,
+    rec: Recorder,
+    lines: Vec<Line>,
+}
+
+impl Watch for Sampler<'_> {
+    fn looked(&mut self, s: &Session, applied: u32) {
+        if applied > 0 {
+            self.lines.extend(self.rec.observe(self.ms, &s.rules, &s.state, false));
+        }
+    }
+    fn tick(&mut self, s: &mut Session) -> Result<(), String> {
+        self.rec.before(&s.state);
+        s.advance(1);
+        self.lines.extend(self.rec.observe(self.ms, &s.rules, &s.state, true));
+        Ok(())
+    }
+    fn done(&self, _s: &Session) -> bool {
+        false
+    }
+}
+
+/// A play log's header facts and record lines.
+struct HumanLog {
+    career: String,
+    rules_revision: u64,
+    checkpoint: Option<serde_json::Value>,
+    /// The header's `human_from_tick`.
+    human_from: Option<u64>,
+    lines: Vec<Line>,
+    last_tick: u64,
+}
+
+fn human_log(path: &str) -> Result<HumanLog, Fail> {
+    let text = read(path)?;
+    let mut h = HumanLog { career: String::new(), rules_revision: 0, checkpoint: None, human_from: None, lines: Vec::new(), last_tick: 0 };
+    let mut ids = BTreeSet::new();
+    for (n, raw) in text.lines().enumerate().filter(|x| !x.1.trim().is_empty()) {
+        let v: serde_json::Value = serde_json::from_str(raw).map_err(|e| Fail::Usage(format!("{path}:{}: {e}", n + 1)))?;
+        // A line sent twice (the page's retry) counts once.
+        if let Some(id) = v.get("id").and_then(|x| x.as_str()) {
+            if !ids.insert(id.to_string()) {
+                continue;
+            }
+        }
+        if v.get("kind").and_then(|k| k.as_str()) == Some("header") {
+            h.career = v.get("career").and_then(|x| x.as_str()).unwrap_or("").to_string();
+            h.rules_revision = v.get("rules_revision").and_then(|x| x.as_u64()).unwrap_or(0);
+            h.checkpoint = v.get("checkpoint").filter(|x| !x.is_null()).cloned();
+            h.human_from = v.get("human_from_tick").and_then(|x| x.as_u64());
+            continue;
+        }
+        h.last_tick = h.last_tick.max(v.get("tick").and_then(|x| x.as_u64()).unwrap_or(0));
+        if let Ok(l) = serde_json::from_value::<Line>(v) {
+            h.lines.push(l);
+        }
+    }
+    if h.career.is_empty() {
+        return Err(Fail::Usage(format!("{path}: no header line: not a play log")));
+    }
+    Ok(h)
+}
+
+pub fn load(dir: &str, id: &str) -> Result<Checkpoint, Fail> {
+    let path = format!("{dir}/{id}.json");
+    let c: Checkpoint = serde_json::from_str(&read(&path)?).map_err(|e| Fail::Usage(format!("{path}: {e}")))?;
+    if c.format != FORMAT {
+        return Err(Fail::Usage(format!("{path}: format {:?}, not {FORMAT}", c.format)));
+    }
+    Ok(c)
+}
+
+fn vs(args: &[String]) -> Result<String, Fail> {
+    let (mut id, mut log, mut days, mut every, mut project, mut dir, mut agent) =
+        (None::<String>, None::<String>, None::<u64>, 10u64, None::<String>, DIR.to_string(), None::<String>);
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{a} needs a value")));
+        match a.as_str() {
+            "--days" => days = Some(val()?.parse().map_err(|_| Fail::Usage("bad --days".into()))?),
+            "--every" => every = val()?.parse().ok().filter(|d| *d > 0).ok_or_else(|| Fail::Usage("bad --every".into()))?,
+            "--project" => project = Some(val()?),
+            "--dir" => dir = val()?,
+            "--agent" => agent = Some(val()?),
+            f if f.starts_with("--") => return usage(format!("checkpoints vs: unknown option {f:?}")),
+            f if id.is_none() => id = Some(f.to_string()),
+            f if log.is_none() => log = Some(f.to_string()),
+            f => return usage(format!("checkpoints vs: one log at a time (also given {f:?})")),
+        }
+    }
+    let Some(id) = id else { return usage("checkpoints vs: give a checkpoint id") };
+    let cp = load(&dir, &id)?;
+    let ms = crate::load_milestones(MILESTONES)?;
+    let state = GameState::from_json(&cp.state).map_err(|e| {
+        Fail::Check(format!("{id}: made on rules revision {}, and this build ({RULES_REVISION}) can't load it: {e}\nregenerate: hh-sim checkpoints make", cp.rules_revision))
+    })?;
+    let project = project
+        .or_else(|| cp.overrides.iter().find_map(|c| if let Cheat::ProjectCosts { project, .. } = c { Some(project.clone()) } else { None }))
+        .unwrap_or_else(|| "deep_space_telescope".to_string());
+    let Some(p) = content().project(&project) else { return usage(format!("checkpoints vs: unknown project {project:?}")) };
+    let costs: BTreeMap<String, i64> = projects::costs(&state, p).iter().map(|(k, v)| (k.clone(), v.floor_int())).collect();
+    let human = log.as_deref().map(human_log).transpose()?;
+    let span = days.or(human.as_ref().map(|h| h.last_tick.saturating_sub(cp.tick))).unwrap_or(500).max(1);
+
+    let player = agent.unwrap_or_else(crate::vs::skilled_player);
+    let mut s = Session::resume(state).map_err(Fail::Check)?;
+    let mut a = agents::build(agents::named(&player).1, cp.seed, &ms).map_err(Fail::Usage)?;
+    let (rec, lines) = Recorder::new(&ms, &s.rules, &s.state, true);
+    let mut w = Sampler { ms: &ms, rec, lines };
+    w.lines.extend(w.rec.observe(&ms, &s.rules, &s.state, false));
+    drive(&mut s, a.as_mut(), span, &mut w).map_err(Fail::Check)?;
+    let sim = series(&w.lines, cp.tick, &project, &costs);
+
+    let mut t = format!(
+        "checkpoint {id} ({}): seed {}, run {} day {}, made on rules revision {}{}\n",
+        cp.name,
+        cp.seed,
+        cp.run,
+        cp.day,
+        cp.rules_revision,
+        if cp.rules_revision != RULES_REVISION { format!(" (STALE: this engine plays {RULES_REVISION})") } else { String::new() },
+    );
+    for c in &cp.overrides {
+        let _ = writeln!(t, "override: {}", serde_json::to_string(c).expect("a cheat serializes"));
+    }
+    let cost_line: Vec<String> = costs.iter().map(|(k, v)| format!("{k} {v}")).collect();
+    let _ = writeln!(t, "{}: costs {}", p.name, cost_line.join(", "));
+    let _ = writeln!(t, "skilled: {player}, {span} days on from the checkpoint");
+    let mut human_series = None;
+    if let (Some(h), Some(path)) = (&human, &log) {
+        let named = h.checkpoint.as_ref().and_then(|c| c.get("id")).and_then(|x| x.as_str());
+        let made = h.checkpoint.as_ref().and_then(|c| c.get("rules_revision")).and_then(|x| x.as_u64());
+        let _ = writeln!(
+            t,
+            "human: {path} (career {}), rules revision {}, from checkpoint {} made on revision {}",
+            h.career,
+            h.rules_revision,
+            named.unwrap_or("NONE NAMED"),
+            made.map_or("?".to_string(), |r| r.to_string()),
+        );
+        if named != Some(id.as_str()) {
+            let _ = writeln!(t, "warning: the log does not name checkpoint {id}: the two sides may not share a start");
+        }
+        if made.is_some_and(|r| r != u64::from(cp.rules_revision)) || h.rules_revision != u64::from(RULES_REVISION) {
+            let _ = writeln!(t, "warning: the log, the checkpoint file and this engine are not all on one rules revision: the skilled side plays today's rules from today's file");
+        }
+        if let Some(from) = h.human_from.filter(|f| *f != cp.tick) {
+            let _ = writeln!(t, "warning: the log's human play starts at tick {from}, not the checkpoint's {}: the days between were the live autoplayer's, counted here as the human's", cp.tick);
+        }
+        let sr = series(&h.lines, cp.tick, &project, &costs);
+        if sr.is_empty() {
+            let _ = writeln!(t, "warning: the log has no record snapshots from tick {} on", cp.tick);
+        }
+        human_series = Some(sr);
+    }
+    let res: Vec<&String> = costs.keys().collect();
+    let at = |sr: &[Sample], d: u64| sr.iter().rev().find(|x| x.days <= d).cloned();
+    let cells = |x: Option<Sample>| -> String {
+        match x {
+            None => res.iter().map(|_| "- | ").collect::<String>() + "- | -",
+            Some(x) => {
+                let paid: String = res.iter().map(|r| format!("{} | ", x.paid.get(*r).copied().unwrap_or(0))).collect();
+                format!("{paid}{} | {}/{}{}", x.earned, x.run, x.day, if x.done { " done" } else { "" })
+            }
+        }
+    };
+    let head: String = res.iter().map(|r| format!("{r} | ")).collect();
+    let sides = if human_series.is_some() { vec!["human", "skilled"] } else { vec!["skilled"] };
+    let _ = write!(t, "\n| days |");
+    for side in &sides {
+        let _ = write!(t, " {side}: {head}earned | run/day |");
+    }
+    let _ = write!(t, "\n|---|");
+    for _ in &sides {
+        let _ = write!(t, "{}---|---|", "---|".repeat(res.len()));
+    }
+    t.push('\n');
+    let mut d = 0;
+    loop {
+        let _ = write!(t, "| {d} |");
+        if let Some(h) = &human_series {
+            let _ = write!(t, " {} |", cells(at(h, d)));
+        }
+        let _ = writeln!(t, " {} |", cells(at(&sim, d)));
+        if d >= span {
+            break;
+        }
+        d = (d + every).min(span);
+    }
+    let _ = writeln!(t, "\nPaid: toward the project's next completion, whole units. Earned: credits earned since the checkpoint. Each row is a side's last record snapshot at or before that day (snapshots come about every {} run days).", crate::playrecord::SNAPSHOT_DAYS);
+    let filled = |name: &str, sr: &[Sample], t: &mut String| {
+        if let Some(x) = sr.last() {
+            let parts: Vec<String> =
+                costs.iter().map(|(k, c)| format!("{k} {:.0}%", 100.0 * x.paid.get(k).copied().unwrap_or(0) as f64 / (*c).max(1) as f64)).collect();
+            let _ = writeln!(t, "{name} after {} days: {}; {} credits earned", x.days, parts.join(", "), x.earned);
+        }
+    };
+    if let Some(h) = &human_series {
+        filled("human", h, &mut t);
+    }
+    filled("skilled", &sim, &mut t);
+    Ok(t)
+}
+
+/// `hh-sim checkpoints make|vs ...`.
+pub fn run(args: &[String]) -> Result<String, Fail> {
+    match args.split_first() {
+        Some((c, rest)) if c == "make" => make(rest),
+        Some((c, rest)) if c == "vs" => vs(rest),
+        _ => usage("checkpoints: make or vs"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The committed spec reads, and each named checkpoint's overrides apply to a game.
+    #[test]
+    fn the_spec_reads_and_its_overrides_apply() {
+        let spec: Spec = serde_json::from_str(include_str!("../../../configs/sim/checkpoints.json")).unwrap();
+        let config = hh_core::Config::from_json(include_str!("../../../configs/baseline.json")).unwrap();
+        assert!(!spec.named.is_empty());
+        for n in &spec.named {
+            let mut s = Session::new(&config, spec.seed, None).unwrap();
+            for c in &n.overrides {
+                s.apply(&Action::Cheat { cheat: c.clone() }).unwrap_or_else(|e| panic!("{}: {e}", n.id));
+            }
+            if let Some(p) = &n.when.project_unfunded {
+                assert!(content().project(p).is_some(), "{}: unknown project {p}", n.id);
+            }
+        }
+    }
+
+    /// A side's series: paid from the snapshots' `funding`, credits earned since the first
+    /// snapshot across a retirement, the project's costs once it is done.
+    #[test]
+    fn a_series_reads_funding_and_earnings_from_the_checkpoint_on() {
+        let snap = |tick: u64, run: u32, day: u64, earned: i64, paid: i64| Line::Snapshot {
+            tick,
+            run,
+            day,
+            resources: BTreeMap::new(),
+            buildings: BTreeMap::new(),
+            ranks: BTreeMap::new(),
+            boredom: 0,
+            earned,
+            funding: if paid > 0 { BTreeMap::from([("p".to_string(), BTreeMap::from([("credits".to_string(), paid)]))]) } else { BTreeMap::new() },
+        };
+        let hit = |tick: u64, event: &str| Line::Event { tick, run: 3, day: 0, event: event.into() };
+        let lines = vec![
+            snap(90, 3, 90, 999, 5), // before the checkpoint: not read
+            snap(100, 3, 100, 40, 0),
+            snap(110, 3, 110, 70, 12),
+            Line::RunEnd { tick: 115, run: 3, day: 115, earned: 80, per_day: 0.0, reason: None, summary: None },
+            snap(116, 4, 0, 0, 12),
+            snap(126, 4, 10, 25, 30),
+            hit(130, "project_done:p"),
+            snap(136, 4, 20, 50, 0),
+        ];
+        let costs = BTreeMap::from([("credits".to_string(), 100)]);
+        let s = series(&lines, 100, "p", &costs);
+        let got: Vec<(u64, i64, i64)> = s.iter().map(|x| (x.days, x.paid.get("credits").copied().unwrap_or(0), x.earned)).collect();
+        assert_eq!(got, vec![(0, 0, 0), (10, 12, 30), (16, 12, 40), (26, 30, 65), (36, 100, 90)]);
+        assert!(s.last().unwrap().done);
+    }
+}

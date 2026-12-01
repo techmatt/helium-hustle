@@ -140,3 +140,33 @@ fn complete_all_research_finishes_every_item_and_marks_the_game() {
     assert_eq!(s.state.run.stats.research_completed as usize, c.research.len());
     assert_eq!(s.state.amount("science"), Fx::ZERO, "free");
 }
+
+#[test]
+fn project_costs_override_a_rows_costs_in_that_game_only_and_replay() {
+    let mut s = Session::new(&baseline(), 14, None).unwrap();
+    let p = crate::content::content().project("deep_space_telescope").unwrap();
+    let cheat = |costs: &[(&str, &str)]| Action::Cheat {
+        cheat: crate::Cheat::ProjectCosts { project: p.id.clone(), costs: costs.iter().map(|(k, v)| (k.to_string(), f(v))).collect() },
+    };
+    assert!(!s.state.to_json().contains("cost_overrides"), "a game with no override has no field");
+    let row = crate::modules::projects::costs(&s.state, p);
+    assert_eq!(row, p.costs);
+    // The row's own resources, each above zero: nothing else.
+    assert!(s.apply(&cheat(&[("credits", "20000")])).is_err());
+    assert!(s.apply(&cheat(&[("credits", "20000"), ("titanium", "0"), ("circuits", "1"), ("science", "1")])).is_err());
+    let big = [("credits", "20000"), ("titanium", "20000"), ("circuits", "20000"), ("science", "20000")];
+    s.apply(&cheat(&big)).unwrap();
+    assert!(s.state.cheated && !s.state.accelerated);
+    assert!(crate::modules::projects::costs(&s.state, p).values().all(|v| *v == f("20000")));
+    assert_eq!(p.costs, row, "the content row is untouched");
+    // Another game is on the row's costs; this one keeps the override over a retirement.
+    let other = Session::new(&baseline(), 14, None).unwrap();
+    assert_eq!(crate::modules::projects::costs(&other.state, p), row);
+    s.apply(&Action::Cheat { cheat: crate::Cheat::SetBoredom { amount: f("1000000") } }).unwrap();
+    s.advance(2);
+    assert_eq!(s.state.career.run_number, 2, "boredom at its cap retires the run");
+    assert!(crate::modules::projects::costs(&s.state, p).values().all(|v| *v == f("20000")));
+    let (g, warnings) = Record::from_json(&s.record().to_json()).unwrap().replay().unwrap();
+    assert!(warnings.is_empty(), "{warnings:?}");
+    assert_eq!(g.fingerprint(), s.state.fingerprint());
+}

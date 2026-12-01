@@ -93,9 +93,23 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   current (autopilot target `current:<quest>`), with a progress line. Where it stalls short
   (`STALL` days with no main quest done), the game is taken from the day it last finished
   one (a scout run finds it; play is deterministic) and the complete-quest cheat finishes
-  each quest left; the notice says so. Every scene up to the quest's act counts as seen. Played live for
-  now: precomputed per-quest checkpoints come later and replace `gameAtQuest`
-  (`web/src/autoplay.ts`) alone.
+  each quest left; the notice says so. Every scene up to the quest's act counts as seen.
+  *Checkpoints (Matt, 2026-12-01; 193):* a quest with a saved checkpoint loads it instead
+  (live play in the page takes minutes since 191); a quest with none (later acts) keeps the
+  behaviour above.
+- **Debug checkpoints (Matt, 2026-12-01; 193;** [checkpoints.md](../checkpoints.md)**).** A
+  checkpoint is a saved game at the moment a quest becomes current, made natively by the
+  skilled player (`agents::skilled`, committed to the Nationalist, its tools on) on one
+  fixed seed: one career, a save as each Act 1 quest starts; the seed's run 2 reaches rank 5
+  and its arc completes. Each records the rules revision it was made on; the debug menu
+  marks one from another revision stale and still loads it if the save loads. One command
+  regenerates them all. A checkpoint may also be named, not tied to a quest, and carry
+  debug overrides that apply only to games started from it (cheats on), with no rules or
+  content change for any override; the first, `run3_telescope`: run 3's first moment with
+  the Telescope open and nothing funded, its four costs at 20,000 each. A play log started
+  from one names its checkpoint and rules revision, and the sim player can start from the
+  same checkpoint, seed and override to be read beside it. *Defaults (193):* an override is
+  a cheat action in the game's state; a stale one that loads plays as this build's save.
 - **The live autoplayer (Matt, 2026-11-28; 158).** A sim player Matt hands his live game to
   and takes back (web/README.md, *The autoplayer*): a debug toolbar in the bottom bar, cheats
   on only: On/Off, Player (casual, medium, skilled: the planner under the author, its

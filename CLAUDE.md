@@ -121,7 +121,7 @@ it in the header's `warnings:` line, led by its kind. Before its report, every i
 check, `no warnings` when none). Its kinds, each defined with its flags in the script's
 docstring: **parity**, **tunables** (exceptions, each with its reason, in
 `scripts/warning_checks.json`), **platform-floats**, **balance** (the judge:
-`docs/principles.md`, *The judge*), **docs**, **qa**, **checks** and **human** (the human
+`docs/principles.md`, *The judge*), **docs**, **qa**, **checkpoints**, **checks** and **human** (the human
 floor; off unless `--human`, minutes, a heavy read).
 
 One more, by hand, also kind **docs:** a rules change without its `docs/rules-history.md` row,

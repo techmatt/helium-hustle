@@ -33,6 +33,9 @@ Checks:
   the synced `C:\\Code\\gdrive-sync\\helium-hustle\\playlogs`, else `out/playlogs`) that has a
   play record and no accelerator, and surfaces its `warning: human floor:` lines. Each log
   plays a skilled career as long as the human's: minutes, so on request only.
+- checkpoints: a saved debug checkpoint (web/public/checkpoints/index.json) made on a rules
+  revision other than `RULES_REVISION`: stale, the debug menu marks it (docs/checkpoints.md;
+  regenerate with `hh-sim checkpoints make`, about a minute).
 - checks: one of the checks above crashed (its exception); the rest may not have run.
 """
 
@@ -383,6 +386,18 @@ def wanted(flag, paths, changed):
 FLAGS = ("--all", "--no-parity", "--no-balance", "--human")
 
 
+def check_checkpoints():
+    """Saved debug checkpoints made on another rules revision (docs/checkpoints.md)."""
+    index = ROOT / "web" / "public" / "checkpoints" / "index.json"
+    if not index.exists():
+        return
+    now = int(re.search(r"pub const RULES_REVISION: u32 = (\d+);", (SRC / "lib.rs").read_text(encoding="utf-8")).group(1))
+    made = sorted({c["rules_revision"] for c in json.loads(index.read_text(encoding="utf-8"))})
+    if made and made != [now]:
+        warn("checkpoints", f"the saved debug checkpoints were made on rules revision {', '.join(map(str, made))} "
+                            f"(this is {now}): stale; regenerate with `hh-sim checkpoints make`")
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     args = sys.argv[1:]
@@ -400,6 +415,7 @@ def main():
         check_floats()
         check_docs()
         check_qa()
+        check_checkpoints()
         changed = touched()
         if wanted("--no-parity", PARITY_PATHS, changed):
             check_parity()

@@ -1,0 +1,24 @@
+checkpoint run3_telescope (Run 3: Telescope): seed 193001, run 3 day 0, made on rules revision 62
+override: {"kind":"project_costs","project":"deep_space_telescope","costs":{"circuits":"20000.000000","credits":"20000.000000","science":"20000.000000","titanium":"20000.000000"}}
+Deep Space Telescope: costs circuits 20000, credits 20000, science 20000, titanium 20000
+skilled: skilled=author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc, 600 days on from the checkpoint
+
+| days | skilled: circuits | credits | science | titanium | earned | run/day |
+|---|---|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 0 | 0 | 3/0 |
+| 50 | 0 | 0 | 0 | 1 | 200 | 3/50 |
+| 100 | 0 | 0 | 0 | 1 | 410 | 3/100 |
+| 150 | 14 | 0 | 0 | 1 | 600 | 3/150 |
+| 200 | 26 | 0 | 25 | 23 | 850 | 3/200 |
+| 250 | 41 | 0 | 75 | 49 | 1100 | 3/250 |
+| 300 | 56 | 0 | 125 | 49 | 1300 | 3/300 |
+| 350 | 82 | 0 | 175 | 64 | 1525 | 3/350 |
+| 400 | 122 | 0 | 225 | 64 | 1775 | 3/400 |
+| 450 | 162 | 0 | 275 | 64 | 1915 | 3/450 |
+| 500 | 205 | 53 | 325 | 95 | 2165 | 3/500 |
+| 550 | 270 | 303 | 375 | 145 | 2415 | 3/550 |
+| 600 | 335 | 553 | 425 | 195 | 2665 | 3/600 |
+
+Paid: toward the project's next completion, whole units. Earned: credits earned since the checkpoint. Each row is a side's last record snapshot at or before that day (snapshots come about every 10 run days).
+skilled after 600 days: circuits 2%, credits 3%, science 2%, titanium 1%; 2665 credits earned
+VS_END

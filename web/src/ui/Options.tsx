@@ -17,6 +17,8 @@ import {
   setCheatsEnabled,
   setHideSeenPopups,
   setCurrentQuest,
+  checkpointStale,
+  loadSavedCheckpoint,
   setNotice,
   stopAutopilot,
   type Store,
@@ -25,6 +27,7 @@ import { Section } from './common';
 import { CortexMockToggle } from './CortexMock';
 import { MockBar } from './MockBar';
 import { Checkpoints } from './Autoplay';
+import { overrideText, savedCheckpoints, type SavedCheckpoint } from '../checkpoints';
 
 export function Options({ s }: { s: Store }) {
   const [confirm, setConfirm] = useState(false);
@@ -229,7 +232,34 @@ function Debug({ s }: { s: Store }) {
  * career played on to it (store.ts `setCurrentQuest`), its progress in the autopilot's line. */
 function SetQuest() {
   const chain = engine.autopilotInfo().chain;
+  const saved = savedCheckpoints();
+  const stale = (c: SavedCheckpoint) => (checkpointStale(c) ? ` (stale: rules ${c.rules_revision})` : '');
+  const mark = (quest: string) => {
+    const c = saved.find((x) => !x.named && x.quest === quest);
+    return c ? ` · checkpoint${stale(c)}` : '';
+  };
+  const named = saved.filter((c) => c.named);
   return (
+    <>
+    {named.length > 0 && (
+      <p data-testid="saved-checkpoints">
+        Start from{' '}
+        {named.map((c) => (
+          <button
+            key={c.id}
+            class="saved-checkpoint"
+            data-checkpoint={c.id}
+            disabled={pilotStatus.running}
+            title={`Run ${c.run}, day ${c.day}, seed ${c.seed}, made on rules revision ${c.rules_revision}. ${c.overrides.map(overrideText).join('; ')}`}
+            onClick={() => loadSavedCheckpoint(c)}
+          >
+            {c.name}
+            {stale(c)}
+          </button>
+        ))}{' '}
+        <span class="muted small">Saved checkpoints with debug overrides (hover for what each changes).</span>
+      </p>
+    )}
     <p>
       <label>
         Set current quest{' '}
@@ -248,12 +278,17 @@ function SetQuest() {
           {chain.map((q) => (
             <option key={q.id} value={q.id}>
               {q.name}
+              {mark(q.id)}
             </option>
           ))}
         </select>
       </label>{' '}
-      <span class="muted small">A new career: the skilled player plays to it, then any quest it can't reach is forced complete.</span>
+      <span class="muted small">
+        A quest marked checkpoint loads the skilled player's saved game at its start. Any other: a new career the skilled player plays to
+        it in the page, then any quest it can't reach is forced complete.
+      </span>
     </p>
+    </>
   );
 }
 

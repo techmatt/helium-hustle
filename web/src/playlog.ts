@@ -40,6 +40,9 @@ interface Header {
   /** A log opened from an autoplayer checkpoint: the tick the autoplayer handed the game
    * back (the prior actions up to it are partly its; `vs-human` reads the human from here). */
   human_from_tick?: number;
+  /** A log opened from a saved debug checkpoint (193): which, the rules revision and
+   * config it was made on, and its tick (`hh-sim checkpoints vs` reads the log from there). */
+  checkpoint?: { id: string; name: string; rules_revision: number; config_hash: string; tick: number };
 }
 
 type Line = Record<string, unknown>;

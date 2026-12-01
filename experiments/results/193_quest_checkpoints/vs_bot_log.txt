@@ -1,0 +1,19 @@
+checkpoint run3_telescope (Run 3: Telescope): seed 193001, run 3 day 0, made on rules revision 62
+override: {"kind":"project_costs","project":"deep_space_telescope","costs":{"circuits":"20000.000000","credits":"20000.000000","science":"20000.000000","titanium":"20000.000000"}}
+Deep Space Telescope: costs circuits 20000, credits 20000, science 20000, titanium 20000
+skilled: skilled=author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc, 120 days on from the checkpoint
+human: out/193_quest_checkpoints/playlogs/bot_2026-12-01_10-39-52_ad6f78_seed-193001.jsonl (career bot_2026-12-01_10-39-52_ad6f78_seed-193001), rules revision 62, from checkpoint run3_telescope made on revision 62
+
+| days | human: circuits | credits | science | titanium | earned | run/day | skilled: circuits | credits | science | titanium | earned | run/day |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 0 | 0 | 3/0 | 0 | 0 | 0 | 0 | 0 | 3/0 |
+| 20 | 0 | 234 | 0 | 0 | 0 | 3/20 | 0 | 0 | 0 | 1 | 50 | 3/20 |
+| 40 | 0 | 234 | 0 | 0 | 0 | 3/40 | 0 | 0 | 0 | 1 | 150 | 3/40 |
+| 60 | 0 | 234 | 0 | 0 | 0 | 3/60 | 0 | 0 | 0 | 1 | 240 | 3/60 |
+| 80 | 0 | 234 | 0 | 0 | 0 | 3/80 | 0 | 0 | 0 | 1 | 335 | 3/80 |
+| 100 | 0 | 234 | 0 | 0 | 0 | 3/100 | 0 | 0 | 0 | 1 | 410 | 3/100 |
+| 120 | 0 | 234 | 0 | 0 | 0 | 3/120 | 1 | 0 | 0 | 1 | 470 | 3/120 |
+
+Paid: toward the project's next completion, whole units. Earned: credits earned since the checkpoint. Each row is a side's last record snapshot at or before that day (snapshots come about every 10 run days).
+human after 120 days: circuits 0%, credits 1%, science 0%, titanium 0%; 0 credits earned
+skilled after 120 days: circuits 0%, credits 0%, science 0%, titanium 0%; 470 credits earned

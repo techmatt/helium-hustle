@@ -8,7 +8,7 @@
 //!   save from before records, so its first milestones read late);
 //! - `snapshot`, about every [`SNAPSHOT_DAYS`] run days and on each run's first look:
 //!   resources and buildings owned (whole numbers, zeros left out), ideology ranks,
-//!   boredom, and credits earned this run;
+//!   boredom, credits earned this run, and what each part-paid project has been paid;
 //! - `landmark`: `milestone:<id>`, `project:<id>` (a project's first completion),
 //!   `rank5:<axis>` (the first this-run rank 5 on that axis), each once a career;
 //! - `event` (147): one happening, `<what>:<id>` (the list: [`Seen`]);
@@ -46,6 +46,10 @@ pub enum Line {
         boredom: i64,
         /// Credits earned this run so far.
         earned: i64,
+        /// What each project under way has been paid toward its next completion, by
+        /// resource (193; absent in an older log, and while nothing is part-paid).
+        #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+        funding: BTreeMap<String, BTreeMap<String, i64>>,
     },
     Landmark { tick: u64, run: u32, day: u64, landmark: String },
     Event { tick: u64, run: u32, day: u64, event: String },
@@ -276,7 +280,16 @@ fn snapshot(r: &Rules, g: &GameState) -> Line {
         .collect();
     let buildings = c.buildings.iter().map(|b| (b.id.clone(), g.owned(&b.id))).filter(|x| x.1 > 0).collect();
     let ranks = content::AXES.iter().map(|a| (a.to_string(), ideology::rank(r, g, a))).collect();
+    let funding = c
+        .projects
+        .iter()
+        .filter_map(|p| {
+            let paid: BTreeMap<String, i64> = projects::progress(g, p)?.iter().map(|(k, v)| (k.clone(), whole(*v))).filter(|x| x.1 != 0).collect();
+            (!paid.is_empty()).then(|| (p.id.clone(), paid))
+        })
+        .collect();
     Line::Snapshot {
+        funding,
         tick: g.tick,
         run: g.career.run_number,
         day: g.run.day,

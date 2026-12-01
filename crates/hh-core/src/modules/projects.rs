@@ -96,13 +96,23 @@ pub fn unlocked(r: &Rules, g: &GameState, p: &Project) -> bool {
 /// The next completion's cost of one resource: the row's cost times
 /// `cost_growth` once per completion so far.
 pub fn cost(g: &GameState, p: &Project, resource: &str) -> Fx {
-    cost_after(p, resource, completions(g, p))
+    cost_after(g, p, resource, completions(g, p))
+}
+
+/// The first completion's cost of one resource: the row's, or the debug override's
+/// (`Cheat::ProjectCosts`).
+fn base_cost(g: &GameState, p: &Project, resource: &str) -> Fx {
+    let row = || p.costs.get(resource).copied().unwrap_or(Fx::ZERO);
+    g.cost_overrides.get(&p.id).and_then(|m| m.get(resource)).copied().unwrap_or_else(row)
 }
 
 /// One resource's cost of the completion that follows `done` completions:
 /// the row's cost times `cost_growth` once per completion before it.
-pub fn cost_after(p: &Project, resource: &str, done: u32) -> Fx {
-    let base = p.costs.get(resource).copied().unwrap_or(Fx::ZERO);
+pub fn cost_after(g: &GameState, p: &Project, resource: &str, done: u32) -> Fx {
+    grown(p, base_cost(g, p, resource), done)
+}
+
+fn grown(p: &Project, base: Fx, done: u32) -> Fx {
     let Some(rep) = &p.repeat else { return base };
     rep.cost_growth.pow_int(i64::from(done)).and_then(|f| base.checked_mul(f)).unwrap_or(Fx::MAX)
 }

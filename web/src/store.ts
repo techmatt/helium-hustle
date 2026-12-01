@@ -45,7 +45,8 @@ import {
 } from './autoplay';
 import * as playlog from './playlog';
 import { advance, logRecord, observe, openLog, recorderJson, startRecorder, type LogGame } from './record';
-import { dropOldestCheckpoint, clearSave, loadSave, SAVE_KEY, storageGet, storageSet, writeSave, type Checkpoint, type Save } from './save';
+import { dropOldestCheckpoint, clearSave, loadSave, SAVE_KEY, storageGet, storageSet, writeSave, type Checkpoint, type CheckpointRef, type Save } from './save';
+import { checkpointsRead, fetchCheckpoint, loadIndex, savedCheckpoints, type SavedCheckpoint } from './checkpoints';
 import { clearTold, eventPages, newTold, projectKey, projectPages, runTag, replayPages, scenePages, sideQuestPages, tellPages, type StoryPage } from './story';
 /** wasm's `advance_run` takes a u32 tick count; larger catch-ups go in chunks. */
 const MAX_CHUNK = 1_000_000;
@@ -69,6 +70,8 @@ interface Game {
 /** A fingerprint line in the play log at least this often while playing. */
 const CHECKPOINT_MS = 10_000;
 let lastCheckpoint = 0;
+/** The saved debug checkpoint the game in hand was started from, if any (kept in its save). */
+let startedFrom: CheckpointRef | null = null;
 
 /** A run's starting values, as the career view gives them. */
 export interface SummaryBase {
@@ -638,6 +641,7 @@ function currentSave(): Save {
     speedBeforeStory,
     record: recorderJson(),
     page: playlog.pageId,
+    ...(startedFrom ? { checkpoint: startedFrom } : {}),
   };
 }
 
@@ -719,6 +723,7 @@ export function newGame(seed: string, scenario: Scenario | null, why = 'new game
     playlog.log('career_end', { reason: why });
   }
   game = { state, seed, scenario, actions: [], careerId: '' };
+  startedFrom = null;
   gameEpoch++;
   // The `if` history was the old game's.
   ifHistory.length = 0;
@@ -756,6 +761,10 @@ export function newGame(seed: string, scenario: Scenario | null, why = 'new game
 export function setCurrentQuest(quest: string): void {
   if (stoodDown) return setNotice(ANOTHER_TAB);
   if (pilotRunning()) return setNotice('The autopilot is playing: Stop it first.');
+  // A saved checkpoint for the quest (193) loads instead: no play in the page.
+  if (!checkpointsRead()) return setNotice('Set current quest: the saved checkpoints are still being read; pick again.');
+  const saved = savedCheckpoints().find((c) => !c.named && c.quest === quest);
+  if (saved) return loadSavedCheckpoint(saved);
   const title = engine.autopilotInfo().chain.find((q) => q.id === quest)?.name ?? quest;
   newCareer();
   // The new game's own scene and intro: not for a game set at a quest.
@@ -943,14 +952,68 @@ export function loadCheckpoint(c: Checkpoint): void {
   abortAutopilot();
   clock.wake();
   checkpoint();
+  reloadTo({ ...c.save, careerId: undefined, record: null, speed: 0, page: playlog.pageId }, c.name);
+}
+
+/** A saved debug checkpoint is stale: made on another rules revision or config. */
+export function checkpointStale(c: { rules_revision: number; config_hash: string }): boolean {
+  return c.rules_revision !== engine.rulesRevision() || c.config_hash !== configHash;
+}
+
+/** Loads a saved debug checkpoint (src/checkpoints.ts; Matt, 193): the career in play
+ * closes its log and the checkpoint's game plays on under a new one, whose header names
+ * the checkpoint and carries its actions, so the log replays from the seed. A stale one
+ * (another rules revision or config) loads if the engine reads its state, as this build's
+ * save; its log then does not replay. Every scene of its quest's act counts as seen. */
+export function loadSavedCheckpoint(c: SavedCheckpoint): void {
+  if (stoodDown) return setNotice(ANOTHER_TAB);
+  if (pilotRunning()) return setNotice('The autopilot is playing: Stop it first.');
+  setNotice(`Loading checkpoint "${c.name}"…`);
+  fetchCheckpoint(c.id).then(
+    (f) => {
+      if (stoodDown) return;
+      let act = 1;
+      try {
+        act = engine.view(f.state).quest?.act ?? 1; // throws if the engine can't read it
+      } catch (e) {
+        return setNotice(`Checkpoint "${c.name}" (rules revision ${f.rules_revision}) does not load on this build: ${e}. Regenerate: hh-sim checkpoints make.`);
+      }
+      stopAutoplay(false);
+      abortAutopilot();
+      clock.wake();
+      checkpoint();
+      reloadTo(
+        {
+          revision: engine.rulesRevision(),
+          configHash,
+          state: f.state,
+          seed: f.seed,
+          scenario: null,
+          actions: f.actions,
+          speed: 0,
+          seenScenes: allScenes().filter((s) => s.act <= act).map((s) => s.id),
+          record: null,
+          page: playlog.pageId,
+          humanFrom: f.tick,
+          checkpoint: { id: f.id, name: f.name, rules_revision: f.rules_revision, config_hash: f.config_hash, tick: f.tick },
+        },
+        f.name,
+      );
+    },
+    (e) => setNotice(`Checkpoint "${c.name}" could not be read (${e}).`),
+  );
+}
+
+/** Writes `loaded` as the save and reloads the page to it (the career in play, already
+ * settled and checkpointed, closes its log). */
+function reloadTo(loaded: Save, name: string): void {
   // No career id: the load opens a new log for it; paused, as a load after a jump. Storage
   // full: the oldest checkpoints go first, as for the autosave (the one loading is in hand).
-  const loaded: Save = { ...c.save, careerId: undefined, record: null, speed: 0, page: playlog.pageId };
   let failed = writeSave(loaded);
   while (failed && dropOldestCheckpoint()) failed = writeSave(loaded);
   // The career in play goes on (165: its log was closed before a failed write).
   if (failed) return setNotice(`Checkpoint load failed (${failed}).`);
-  playlog.log('career_end', { reason: `checkpoint loaded: ${c.name}` });
+  playlog.log('career_end', { reason: `checkpoint loaded: ${name}` });
   playlog.log('session_end', { reason: 'checkpoint loaded' });
   // This page writes nothing more over it.
   stoodDown = true;
@@ -1038,7 +1101,16 @@ export function start(): void {
       game = { state: s.state, seed: s.seed, scenario: s.scenario, actions: s.actions, careerId: s.careerId ?? '' };
       // A save from before play logs: its log starts now, carrying the actions so far.
       const fresh = !game.careerId;
-      if (fresh) game.careerId = openLog(logGame(), game.actions, s.humanFrom);
+      if (fresh) game.careerId = openLog(logGame(), game.actions, s.humanFrom, s.checkpoint);
+      startedFrom = s.checkpoint ?? null;
+      // The checkpoint itself just loaded (not a later autoplayer checkpoint of its game).
+      if (fresh && s.checkpoint && s.humanFrom === s.checkpoint.tick) {
+        const made = s.checkpoint.rules_revision;
+        setNotice(
+          `Checkpoint "${s.checkpoint.name}" loaded, paused.` +
+            (checkpointStale(s.checkpoint) ? ` It is stale (made on rules revision ${made}; this is ${engine.rulesRevision()}): regenerate with hh-sim checkpoints make.` : ''),
+        );
+      }
       else playlog.open(game.careerId, null);
       // A save from before play records (or a new log) starts its record now, mid-career.
       startRecorder(game.state, fresh ? null : (s.record ?? null), true);
@@ -1098,6 +1170,8 @@ export function start(): void {
   playlog.log('session_start', sessionFields(how));
   checkpoint();
   sessionOpen = true;
+  // The saved debug checkpoints this build ships: the debug menu lists them once read.
+  void loadIndex().then(emit);
   // Claims the career: a tab already playing it stands down (below, in that tab).
   save();
   clock.start();

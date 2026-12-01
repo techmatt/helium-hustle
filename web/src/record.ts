@@ -4,6 +4,7 @@
 // Observation only: a recorder that fails costs the record, never the game. It holds no
 // game state; the store passes in what it needs.
 
+import type { CheckpointRef } from './save';
 import { engine, type Advanced, type AutopilotStatus, type RecordLine, type Scenario, type Stamped } from './engine';
 import type { Autopilot, Recorder } from './wasm/hh_wasm.js';
 import * as playlog from './playlog';
@@ -111,10 +112,11 @@ export interface LogGame {
 }
 
 /** Starts a play log for the game in hand; `prior` are its actions taken before. */
-export function openLog(g: LogGame, prior: Stamped[], humanFrom?: number): string {
+export function openLog(g: LogGame, prior: Stamped[], humanFrom?: number, checkpoint?: CheckpointRef): string {
   const id = playlog.newCareerId(g.seed);
   playlog.open(id, {
     ...(humanFrom !== undefined ? { human_from_tick: humanFrom } : {}),
+    ...(checkpoint ? { checkpoint } : {}),
     career: id,
     rules_revision: engine.rulesRevision(),
     config_hash: g.configHash,

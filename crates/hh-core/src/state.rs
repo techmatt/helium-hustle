@@ -47,6 +47,10 @@ pub struct GameState {
     /// The debug boost (`Cheat::Boost`), absent while never set.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub boost: Option<crate::action::Boost>,
+    /// Debug cost overrides (`Cheat::ProjectCosts`): a project's costs in place of its
+    /// content row's, by project id. Absent from the JSON while empty.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub cost_overrides: BTreeMap<String, BTreeMap<String, Fx>>,
     /// The later acts (draft, docs/rules/timeline.md): what outlives a
     /// career. Absent from the JSON until the swarm is revealed.
     #[serde(default, skip_serializing_if = "Saga::is_default")]

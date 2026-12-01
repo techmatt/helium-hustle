@@ -46,6 +46,18 @@ export interface Save {
   /** A checkpoint's tick where the autoplayer handed the game back: a log opened from it
    * reads the human's play from there (its header's `human_from_tick`). */
   humanFrom?: number;
+  /** The saved debug checkpoint this game was started from (src/checkpoints.ts): its log's
+   * header names it. `rules_revision`: the revision the checkpoint was made on. */
+  checkpoint?: CheckpointRef;
+}
+
+/** A saved debug checkpoint, as a save and a play log's header name it. */
+export interface CheckpointRef {
+  id: string;
+  name: string;
+  rules_revision: number;
+  config_hash: string;
+  tick: number;
 }
 
 /** localStorage, which throws on every touch when the browser blocks site data: a read

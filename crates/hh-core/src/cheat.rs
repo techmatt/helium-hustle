@@ -99,6 +99,18 @@ pub fn apply(r: &Rules, g: &mut GameState, c: &Cheat) -> Result<(), String> {
             }
             g.accelerated = true;
         }
+        Cheat::ProjectCosts { project, costs } => {
+            let Some(p) = content().project(project) else {
+                return Err(format!("cheat: unknown project {project:?}"));
+            };
+            if !costs.keys().eq(p.costs.keys()) {
+                return Err(format!("cheat: {} costs exactly {}", p.name, p.costs.keys().cloned().collect::<Vec<_>>().join(", ")));
+            }
+            if costs.values().any(|v| *v <= Fx::ZERO) {
+                return Err("cheat: each cost must be above zero".into());
+            }
+            g.cost_overrides.insert(project.clone(), costs.clone());
+        }
         Cheat::CompleteQuest => {
             crate::modules::events::force_complete(r, g)?;
             g.accelerated = true;

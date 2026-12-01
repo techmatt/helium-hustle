@@ -1,0 +1,14 @@
+{
+  "seed": 193001,
+  "max_ticks": 12000,
+  "named": [
+    {
+      "id": "run3_telescope",
+      "name": "Run 3: Telescope",
+      "when": {"run": 3, "project_unfunded": "deep_space_telescope"},
+      "overrides": [
+        {"kind": "project_costs", "project": "deep_space_telescope", "costs": {"credits": "20000", "titanium": "20000", "circuits": "20000", "science": "20000"}}
+      ]
+    }
+  ]
+}

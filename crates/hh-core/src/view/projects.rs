@@ -110,7 +110,7 @@ pub(super) fn project_done(g: &GameState) -> Vec<ProjectDoneView> {
                 name: &p.name,
                 day: e.day,
                 completion,
-                costs: p.costs.keys().map(|res| (res.clone(), projects::cost_after(p, res, completion - 1))).collect(),
+                costs: p.costs.keys().map(|res| (res.clone(), projects::cost_after(g, p, res, completion - 1))).collect(),
                 reward_text: reward_text(p),
             })
         })

@@ -59,6 +59,7 @@ impl Rules {
             cheated: false,
             accelerated: false,
             boost: None,
+            cost_overrides: BTreeMap::new(),
             saga: Default::default(),
         };
         career::new_run(self, &mut g);

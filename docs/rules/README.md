@@ -176,7 +176,9 @@ replays exactly: **grant** adds to a resource up to its cap (not processors or b
 **jump ahead** marks a jump whose days then pass as usual, **complete research** finishes
 every research item not done this run (free; known to the career as if bought, so later
 runs see it), **complete quest** completes the active main quest as play would (its
-unlocks and rewards, its condition unmet; the Epilogue is refused), and the **cheat building** (1 credit, `Run`'s `cheat_buildings`, absent while
+unlocks and rewards, its condition unmet; the Epilogue is refused), **project costs** sets a
+project's costs for the rest of the career in place of its row's (state `cost_overrides`,
+absent while empty; a debug checkpoint's override, [checkpoints.md](../checkpoints.md)), and the **cheat building** (1 credit, `Run`'s `cheat_buildings`, absent while
 0, gone at retirement) adds per copy, unboosted, 1000 credits a day and 10 a day to every
 other resource the Resources panel shows (but land, processors and boredom) and takes 10
 a day off boredom, down to 0 (`cheat::tick`, after boredom grows). Its numbers are debug constants in
@@ -192,4 +194,4 @@ science made, `boredom` boredom's growth (the boredom multiplier). **Autopilot**
 where a sim player took over toward a target; its actions follow as any others. Either
 also sets `accelerated` (absent while false), which `hh-sim vs-human` refuses; so do the
 cheat building and complete research and quest. No honest
-game, the golden, a sim agent or a report uses a cheat, so none moves `RULES_REVISION`.
+game, the golden or a report uses a cheat, so none moves `RULES_REVISION`.
