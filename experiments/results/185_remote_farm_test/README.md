@@ -22,7 +22,9 @@
 - **Timing.** The box was loaded (Matt's messages 5604 and 5617), so these are ratios only.
   - 54 steps took ~27 min wall, against ~40 min for 184's local rate (~44 s a step on 6
     threads).
-  - The farm used 10 threads (6 main slots and 4 Chrome cores) on this box.
+  - The farm used up to 18 threads on this 12-thread box: 6 main slots, plus the same-box
+    Chrome tab, which joined at 4 cores and was raised by the broker to 12 Web Workers
+    (its worker logs show slots 0-11; 187's audit).
 
 ## The searches (`search_<axis>.md`)
 

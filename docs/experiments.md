@@ -113,7 +113,8 @@ run makes after 1.5: `axes --skills skilled --window DAYS` plays each case on fr
 to its retirement (or DAYS) and tables what it made, a day and in all, and when the
 Telescope finished (178; 12 oracle careers about 1 minute on 6 threads). The three-run arc
 (180): `axes --skills skilled --window 100000 --follow --last-run 3` stops at run 3's end and
-tables what the Telescope was paid by then (12 oracle careers about 50 s on 6 threads). The
+tables what the Telescope was paid by then, in all: run 3's net is that less the *After rank
+5* row (`experiments/results/186_arc_build_order_circuits/size.py`). ~50 s, 6 threads. The
 plan-runner's arc on any seeds, a few seconds: `search --tier axis_<axis>_skilled --eval
 axis_<axis>_skilled --first-seed S --seeds N`. Find a funding wall with `trace --agents
 author:commit=k,plan=... --at T` at run 3's last tick (its `progress:` line) before an
@@ -144,22 +145,11 @@ a case is ~0.35 s native, one thread, ~0.53 s in Node; a step of 26 coordinates 
 53 plans × seeds (424 cases at 8 seeds), ~30 s on 6 local threads. 185: browsers took most
 shards, merged output byte-identical to local. No worker joined? `chrome.exe --headless=new
 --user-data-dir=<out dir> <url>` (`url`: conductor's `.conductor/remote/broker.json`) joins
-this box. The section for
-`conductor.toml` (planner's file):
-
-```toml
-[remote]
-dir = "."
-port = 5339
-native_build = ["cargo", "build", "--release", "-p", "hh-sim"]
-native = ["target/release/hh-sim.exe", "farm", "{args}", "--seed", "{first}", "--games", "{count}", "--out", "{out}"]
-build = ["node", "scripts/farm/build.mjs", "{bundle}"]
-bundle_js = "farm.mjs"
-fingerprint = ["target/release/hh-sim.exe", "farm", "--fingerprint"]
-shard_seeds = 8
-seed_seconds = 0.5
-main_slots = 6
-```
+this box, but the broker grows a tab to every core (185: 12 beside 6 main slots). A cold bundle builds ~75 s: a
+shorter first job runs on the main box alone. `--write` changes the farm tree's key (a
+rebuild): searching axes at once, write after. The `[remote]` section (`native` is `hh-sim
+farm {args} --seed {first} --games {count} --out {out}`) is in conductor.toml, the
+planner's file.
 
 ## Reads against another revision
 

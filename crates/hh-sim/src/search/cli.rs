@@ -243,8 +243,10 @@ fn stale(config: &Config, threads: usize, write: bool) -> Result<String, Fail> {
     };
     tiers.sort_by_key(|x| (rank(x), x.clone()));
     for tier in tiers {
+        let arc = file.search.get(&tier).and_then(|e| e.get("arc")).and_then(serde_json::Value::as_bool) == Some(true);
         let Some((r, was)) = recorded(&file, &tier) else {
-            let _ = writeln!(t, "{tier}: no recorded search, skipped");
+            let why = if arc { "an arc plan (not replayed here: `search --arc --tier` it)" } else { "no recorded search" };
+            let _ = writeln!(t, "{tier}: {why}, skipped");
             continue;
         };
         let now = plan_file()?;
