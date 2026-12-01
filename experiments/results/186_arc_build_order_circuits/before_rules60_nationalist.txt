@@ -1,0 +1,8 @@
+case 0 seed 100 ruling 0 arc 1 funded 3742,398,123,1933 done - run3 1343,6354,714 fab 1,529
+case 1 seed 101 ruling 2 arc 1 funded 4032,474,140,2302 done - run3 1391,7664,2829 fab 1,620
+case 2 seed 102 ruling 2 arc 1 funded 3851,381,560,2279 done - run3 1385,8021,3076 fab 2,1045
+case 3 seed 103 ruling 2 arc 1 funded 4109,384,562,2293 done - run3 1388,8239,3349 fab 2,1050
+case 4 seed 104 ruling 1 arc 1 funded 4215,467,142,2305 done - run3 1390,7884,3034 fab 1,622
+case 5 seed 105 ruling 0 arc 1 funded 3491,398,123,1933 done - run3 1343,6123,483 fab 1,529
+case 6 seed 106 ruling 2 arc 1 funded 4170,471,141,2296 done - run3 1391,7847,3002 fab 1,620
+case 7 seed 107 ruling 2 arc 1 funded 4188,470,141,2287 done - run3 1390,7884,3014 fab 1,617

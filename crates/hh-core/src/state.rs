@@ -64,7 +64,7 @@ pub struct Saga {
     /// Earth techs held, by id: how many more timeline ends each survives
     /// (`u32::MAX` for good).
     pub techs: BTreeMap<String, u32>,
-    /// Earth science to spend on techs.
+    /// Earth Tech to spend on techs.
     pub science: Fx,
     /// Timelines ended so far, and the swarm repelled (false victories).
     pub ended: u32,
@@ -104,7 +104,7 @@ pub struct Timeline {
     pub arrival: u64,
     /// The swarm's strength this timeline.
     pub strength: Fx,
-    /// Earth science made this timeline.
+    /// Earth Tech made this timeline.
     pub science_made: Fx,
     /// A super timeline (Act 4): vault spent, resources and projects survive retirements.
     pub super_timeline: bool,
@@ -560,13 +560,46 @@ pub struct LastRun {
     pub ideology_ranks: BTreeMap<String, i64>,
 }
 
+/// Ids renamed since saves were made, old to new: a save holding an old one
+/// (a resource key, a completed quest) loads under the new. "Earth science"
+/// became Earth Tech (Matt, Nov 30).
+const RENAMED_IDS: &[(&str, &str)] = &[("earth_science", "earth_tech_points"), ("qearth_science", "qearth_tech")];
+
+/// Renames every object key and string value equal to an old id in `RENAMED_IDS`.
+fn rename_ids(v: &mut serde_json::Value) {
+    let new = |s: &str| RENAMED_IDS.iter().find(|(old, _)| *old == s).map(|(_, new)| new.to_string());
+    match v {
+        serde_json::Value::String(s) => {
+            if let Some(n) = new(s) {
+                *s = n;
+            }
+        }
+        serde_json::Value::Array(a) => a.iter_mut().for_each(rename_ids),
+        serde_json::Value::Object(o) => {
+            let entries = std::mem::take(o);
+            for (k, mut x) in entries {
+                rename_ids(&mut x);
+                o.insert(new(&k).unwrap_or(k), x);
+            }
+        }
+        _ => {}
+    }
+}
+
 impl GameState {
     pub fn to_json(&self) -> String {
         serde_json::to_string(self).expect("state serializes")
     }
 
     pub fn from_json(json: &str) -> Result<GameState, String> {
-        let mut g: GameState = serde_json::from_str(json).map_err(|e| format!("bad state JSON: {e}"))?;
+        let bad = |e: serde_json::Error| format!("bad state JSON: {e}");
+        let mut g: GameState = if RENAMED_IDS.iter().any(|(old, _)| json.contains(old)) {
+            let mut v: serde_json::Value = serde_json::from_str(json).map_err(bad)?;
+            rename_ids(&mut v);
+            serde_json::from_value(v).map_err(bad)?
+        } else {
+            serde_json::from_str(json).map_err(bad)?
+        };
         crate::modules::research::grant_past_flags(&mut g);
         Ok(g)
     }

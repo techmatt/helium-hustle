@@ -1,0 +1,18 @@
+farm-seeds: 360 seeds in 45 shards, 55.3s: main box 45 (native); record C:\Code\helium-hustle-control\.conductor\remote\jobs\j1796090610-58\job.json
+  axis_humanist_skilled step 0: ruling 13, arc 8, telescope 0, ticks 0, funded 44462 (360 cases, 99 s)
+farm-seeds: warning: uncommitted changes (docs/agents.md): the farm builds from them, but no commit holds the code this read ran, and a bundle build that takes only committed code would run different code. Commit before you farm
+farm-seeds: 360 seeds in 45 shards, 54.1s: main box 45 (native); record C:\Code\helium-hustle-control\.conductor\remote\jobs\j1796090744-61\job.json
+  axis_humanist_skilled step 1: ruling 13, arc 8, telescope 0, ticks 0, funded 53327 (360 cases, 232 s)
+farm-seeds: 360 seeds in 45 shards, 72.1s: browser Work laptop (bfbf20c98f3) 27 (wasm), main box 18 (native); mixed native and wasm; record C:\Code\helium-hustle-control\.conductor\remote\jobs\j1796090802-64\job.json
+  axis_humanist_skilled step 2: ruling 13, arc 8, telescope 0, ticks 0, funded 53374 (360 cases, 307 s)
+farm-seeds: 360 seeds in 45 shards, 39.8s: browser Work laptop (bfbf20c98f3) 21 (wasm), main box 24 (native); mixed native and wasm; record C:\Code\helium-hustle-control\.conductor\remote\jobs\j1796090874-67\job.json
+  axis_humanist_skilled step 3: ruling 13, arc 8, telescope 0, ticks 0, funded 53407 (360 cases, 348 s)
+farm-seeds: 360 seeds in 45 shards, 40.7s: browser Work laptop (bfbf20c98f3) 19 (wasm), main box 26 (native); mixed native and wasm; record C:\Code\helium-hustle-control\.conductor\remote\jobs\j1796090915-70\job.json
+  axis_humanist_skilled step 4: ruling 13, arc 8, telescope 0, ticks 0, funded 53431 (360 cases, 389 s)
+farm-seeds: 360 seeds in 45 shards, 41.0s: browser Work laptop (bfbf20c98f3) 20 (wasm), main box 25 (native); mixed native and wasm; record C:\Code\helium-hustle-control\.conductor\remote\jobs\j1796090957-73\job.json
+  axis_humanist_skilled step 5: ruling 13, arc 8, telescope 0, ticks 0, funded 53450 (360 cases, 432 s)
+farm-seeds: 360 seeds in 45 shards, 39.6s: browser Work laptop (bfbf20c98f3) 21 (wasm), main box 24 (native); mixed native and wasm; record C:\Code\helium-hustle-control\.conductor\remote\jobs\j1796090999-76\job.json
+  axis_humanist_skilled step 6: ruling 13, arc 8, telescope 0, ticks 0, funded 53469 (360 cases, 473 s)
+farm-seeds: 352 seeds in 44 shards, 28.4s: browser Work laptop (bfbf20c98f3) 20 (wasm), main box 24 (native); mixed native and wasm; record C:\Code\helium-hustle-control\.conductor\remote\jobs\j1796091040-78\job.json
+  axis_humanist_skilled step 7: ruling 13, arc 8, telescope 0, ticks 0, funded 53485 (352 cases, 502 s)
+farm-seeds: running locally (estimated 4.0s, under 10s)

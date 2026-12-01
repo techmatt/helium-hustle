@@ -41,21 +41,21 @@ does, and the plan's phases replace 131's hard-wired run-1 rule (two labs, the b
 doc comments say each), all optional (unset: the author's own rule, the builder the
 fallback): `labs`, `build` (the opening build order), `research`, `science`, `bank`, `fund`,
 `reserve`, `diversify`/`market`/`main_last`, `sustain`, `pause`, `hold` and `stale_days`
-(these two run 1 only), `retire` (180), `skip` and `share` (183). The author plays the phase
+(these two run 1 only), `retire` (180), `skip` and `share` (183), `chain` (186). The author plays the phase
 at each look (`Author::follow_plan`); an empty plan plays as the plain author.
 
 Plans live in `configs/sim/plans/rules<N>.json` (`plan::PLANS_PATH`), one file per rules
 revision, read at run time natively (a written plan plays with no rebuild; wasm builds it
 in): `tiers`, and `seeds`, the search's starting points (each named in the file, e.g.
-`matt146`, Matt's first career; `skilled_score_best` is the score's pick, kept beside the
-committed `--require` skilled plan: 164's write-up says why). Propellant Synthesis shows only
+`matt146`, Matt's first career; `skilled_score_best`, the score's pick beside the
+`--require` skilled plan: 164). Propellant Synthesis shows only
 once `propellant_discovery` fires (a shipment count), so propellant is bought until then
 whatever the plan. Tiers: `skilled` (the oracle's and the proxy's), `medium` (the author's),
 `casual` (149) and `axis_<axis>_<skilled|medium>` (`hh-sim axes`'s players).
 
 `hh-sim search --tier T` (`search/`; method: its module doc): steepest ascent over
 one- and two-field moves (`search/moves.rs`), kicks, then restarts, until `--budget` plans,
-the same on any thread count. Run 1 on `--seeds` seeds is scored lexicographically:
+any thread count alike. Run 1 on `--seeds` seeds is scored lexicographically:
 Blueprint Archive and Lunar Cartography in run 1, the run-1 days of 1.3, 1.4 and the
 later project (a miss: the run's length plus `MISS`), credits spent buying goods the player
 could make (`BOUGHT`, Matt, 164), then run-1 credits. `medium`
@@ -64,22 +64,23 @@ research, bank, fund, hold); its starts cut down (`coarsen`). `casual` is coarse
 `CASUAL_KNOBS`, keeps a research phase after the Blueprints (Matt, 164:
 `has_research_phase`; run 1 past the Blueprints on every seed), then shrinks to the smallest plan scoring as well (`size`). Axis
 tiers play `hh-sim axes`'s case (medium: coarse, `--fresh`'s, 170; skilled: `--arc`,
-below; 180's one-field search is superseded). Progress
-goes to stderr. `--write` puts the tier's plan and settings into the file in place, unless
+below). `--write` puts the tier's plan and settings into the file in place, unless
 it falls well short on fresh seeds (`shortfall`; `--force` anyway);
 `--stale [--write]` replays each tier's plan at its recorded settings and searches again
 only the tiers whose score moved (a hand-picked one, `chosen` or `kept`, is not written);
-`--eval NAME` prints a plan's run-1 table, `--agent SPEC` any player's; `--knobs`;
-`--require R` (a read, never written) scores out a run 1 not researching `R`.
+`--eval NAME`: a plan's run-1 table (`--agent SPEC`: a player's); `--knobs`;
+`--require R` (a read, never written) scores out a run 1 without research `R`.
 
 **Arc plans (183): `hh-sim search --arc --tier axis_<axis>_skilled`** (`search/arc.rs`'s
-module doc has the layout and score). 26 integers (`arc` in the plan) compiled onto the
+module doc: layout, score). 26 integers (`arc` in a plan) compiled onto the
 tier's run-1 phases: per run 2 and 3, building and lab counts in a `skip` phase (an entry
-stalled `SKIP_DAYS` is dropped; labs never); research toggles; run 1's retire trigger; the
-Telescope's `share` of each cost's surplus (in a build-out, only science and circuits). Run
-2's phase starts at `run:2+<run 1's last landmark>` (`a+b`: both met), so run 2's opening
-plays run 1's phases. Steepest ±1 ascent, a step one batch (every neighbor × seed), local or
-(`--farm DIR`) through `farm-seeds` (docs/experiments.md). Played `--bank` (the Telescope
+stalled `SKIP_DAYS` is dropped; labs never). Run 3's is `chain` (186,
+`arc::circuits_chain`): each Fabricator's inputs before it, its research first and kept
+from the Telescope, a stall deferred once, then dropped alone. Research toggles; run 1's
+retire trigger; the Telescope's `share` of each cost's surplus (in a build-out, only science
+and circuits). Run 2's phase starts at `run:2+<run 1's last landmark>` (`a+b`: both),
+so run 2's opening plays run 1's. ±1 ascent, a step one batch, local or `--farm DIR`
+(docs/experiments.md). Played `--bank` (the Telescope
 never completes, as at 100,000 a cost); after run-1 projects and the arc played, run 3's
 funding in thousandths of the rules-59 costs, `4 × min + sum` a seed;
 `--write`, `--force` as above.

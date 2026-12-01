@@ -47,7 +47,7 @@ pub enum Action {
     /// A debug cheat (`cheat.rs`): marks the game as cheated for good.
     Cheat { cheat: Cheat },
     // Draft (042), the later acts (docs/rules/timeline.md):
-    /// Buy an Earth tech with Earth science.
+    /// Buy an Earth tech with Earth Tech.
     BuyEarthTech { tech: String },
     /// The meta-controller's reset plan: load `loadout` into `program` at each
     /// new run (`null` clears the tab's entry).

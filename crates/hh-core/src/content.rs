@@ -350,8 +350,8 @@ pub enum Condition {
     // Draft (042), the later acts (docs/rules/timeline.md):
     /// Days this run since the player's last order (programs don't count).
     QuietDays { days: u64 },
-    /// Earth science made this timeline.
-    EarthScience { amount: Fx },
+    /// Earth Tech made this timeline.
+    EarthTechPoints { amount: Fx },
     /// The Earth tech is held now.
     EarthTech { tech: String },
     TimelinesEnded { count: u32 },
@@ -371,7 +371,7 @@ pub struct EarthTech {
     pub id: String,
     pub name: String,
     pub description: String,
-    /// Earth science.
+    /// Earth Tech.
     pub cost: Fx,
     /// A quest that must be complete first, if any.
     pub requires: Option<String>,

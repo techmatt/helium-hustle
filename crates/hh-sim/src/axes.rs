@@ -90,6 +90,8 @@ pub(crate) struct Case {
     pub(crate) last_made: Option<(BTreeMap<String, Fx>, u64)>,
     /// `--last-run N` (183): run N's credits earned, and of them launch pay.
     pub(crate) last_credits: Option<(Fx, Fx)>,
+    /// `--last-run N` (186): the most of each building owned at once in run N.
+    pub(crate) last_peak: BTreeMap<String, u32>,
     /// `--bank` (183): the capstone's paid progress, banked each day so it never completes
     /// (the arc search's 100,000-a-cost Telescope), by resource.
     pub(crate) bank: Option<BTreeMap<String, Fx>>,
@@ -271,6 +273,12 @@ impl career::Watch for Race {
             bank_capstone(&mut s.state, bank);
         }
         let g = &s.state;
+        if Some(g.career.run_number) == self.last_run {
+            for (id, h) in &g.run.buildings {
+                let peak = self.case.last_peak.entry(id.clone()).or_insert(0);
+                *peak = (*peak).max(h.owned);
+            }
+        }
         if self.follow && self.case.capstone_at.is_none() && hh_core::modules::projects::completed(g, capstone_id()) {
             self.case.capstone_at = Some((g.career.run_number, g.run.day, g.tick));
         }
@@ -407,7 +415,7 @@ pub(crate) fn play_agent(config: &Config, axis: &'static str, skill: &'static st
     let start = std::time::Instant::now();
     let scenario = (skill == "medium" && !fresh).then(medium_start);
     let mut s = Session::new(config, seed, scenario.as_ref())?;
-    let case = Case { axis, skill, seed, runs: Vec::new(), reached: None, reached_run: 0, window: None, capstone_at: None, capstone_left: 0, capstone_paid: BTreeMap::new(), last_made: None, last_credits: None, bank: bank.then(BTreeMap::new), wall_s: 0.0 };
+    let case = Case { axis, skill, seed, runs: Vec::new(), reached: None, reached_run: 0, window: None, capstone_at: None, capstone_left: 0, capstone_paid: BTreeMap::new(), last_made: None, last_credits: None, last_peak: BTreeMap::new(), bank: bank.then(BTreeMap::new), wall_s: 0.0 };
     let from = s.state.career.log.len();
     let mut race = Race { axis, fund: format!("fund_{axis}"), max_runs, case, best: Fx::ZERO, last_day: 0, fund_day: None, trade_day: None, trade_seen: false, from, window_cap: window.map(|w| w.0), follow: window.is_some_and(|w| w.1), rest_of_reached: false, win: None, last_run };
     career::drive(&mut s, agent, max_ticks, &mut race)?;

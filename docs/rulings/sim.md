@@ -25,7 +25,8 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   pauses once the capstone needs none of what it makes (*defaults, 178*). *Arc plans (Matt,
   2026-11-30; 183):* the skilled axis players' plans are a small integer vector for the
   whole arc (per-run building targets, research, a retire trigger, the Telescope's share of
-  each resource), stalled building targets skipped (labs kept), searched by ±1 coordinate ascent and scored
+  each resource), stalled building targets skipped (labs kept), run 3's Fabricator target
+  built with its inputs first (Matt, 186: fix the player), searched by ±1 ascent and scored
   by what run 3 funds of a Telescope no run completes, each cost normalized by its rules-59
   cost (`4 × min + sum`: *default, 183*); no He-3 requirement. A climb step is one batch,
   farmable on remote workers (`hh-sim farm`). 185 ran the searches on the farm and re-sized

@@ -73,7 +73,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   every timeline's countdown, super timelines too, runs from that timeline's first day and
   arrives on schedule whether or not the Telescope has been rebuilt (same cost, no cheaper
   rebuild); the rebuild gives only its passive. Arrival: a placeholder span after discovery
-  (`timeline.arrival_days`), the same every timeline; carried Earth science and research only push it later. No
+  (`timeline.arrival_days`), the same every timeline; carried Earth Tech and research only push it later. No
   per-timeline shortening or arrival floor (escalation is an Act 4 idea); the false victory's
   entanglement still shortens later timelines (Matt, question 085_1: the draft's intended
   escalation), and the other draft swarm mechanics stand. *Default (085):* a super

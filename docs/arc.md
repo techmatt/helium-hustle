@@ -93,7 +93,7 @@ Telescope (1.6) is finished.
 
 **The swarm's clock.** Finishing the Telescope discovers the swarm and starts its countdown:
 a placeholder span (`timeline.arrival_days`), the same every timeline, pushed later only by
-carried Earth science and research; each retirement's gap moves it by the gap's days. Nothing counts
+carried Earth Tech and research; each retirement's gap moves it by the gap's days. Nothing counts
 before the Telescope, so a player who never finishes it never reaches a timeline's end. The
 discovery is career-long: every later timeline's countdown runs from its first day, whether
 or not the Telescope (which a timeline's end takes) is rebuilt; the rebuild gives only its
@@ -103,7 +103,7 @@ super timeline's is its own `super_arrival_days`.
 | Story step | Quest | Opens | Status |
 |---|---|---|---|
 | Experiments as a Service | 2.1 `qexperiments_service`: an Experiment Lab | the Earth Lab view | unaligned |
-| Earth Science | 2.2 `qearth_science`: Earth science this timeline | | unaligned |
+| Earth Tech | 2.2 `qearth_tech`: Earth Tech this timeline | | unaligned |
 | The Swarm Arrives | 2.3 `qswarm_arrives`: a timeline ends (the mind is sent back to run 1) | the Timeline history | unaligned |
 | Catastrophic Success | 3.1 `qcatastrophic_success`: the Consensus Engine tech | zero-cost Fund | unaligned |
 | Rules for Building | 3.2 `qrules_for_building`: the Meta-Controller tech | the Meta-Controller view (reset plan) | unaligned |

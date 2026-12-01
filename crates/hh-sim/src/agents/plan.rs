@@ -16,9 +16,9 @@ use super::author::Directives;
 /// The plan file for today's rules revision: each tier's best plan, the search's seeds.
 /// Native builds read it at run time ([`plans_text`]: a written plan plays with no
 /// rebuild); wasm has no files and builds it in.
-pub const PLANS_PATH: &str = "configs/sim/plans/rules60.json";
+pub const PLANS_PATH: &str = "configs/sim/plans/rules61.json";
 #[cfg(target_arch = "wasm32")]
-const BUILT_IN: &str = include_str!("../../../../configs/sim/plans/rules60.json");
+const BUILT_IN: &str = include_str!("../../../../configs/sim/plans/rules61.json");
 
 /// The plan file's text as it is on disk now (native: from the repo root, else from
 /// this crate's checkout, as tests run; wasm: the built-in copy). Uncached: the search
@@ -137,6 +137,12 @@ pub struct Phase {
     /// the arc plans' targets, `search::arc`).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub skip: bool,
+    /// An arc plan's run-3 circuits chain (186, `search::arc`): its `research` before
+    /// Fund's and the axis tool's (Propellant Synthesis waited behind them to day 700, the
+    /// Fabricators without ice), and with `skip` a stalled entry deferred to the order's
+    /// end once, then dropped alone, the building's later entries kept.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub chain: bool,
     /// The capstone's share of each resource's surplus, in percent (183).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub share: BTreeMap<String, u32>,
@@ -205,6 +211,7 @@ impl Plan {
         dir.pause = ph.pause;
         dir.buy_science = ph.science.unwrap_or(false);
         dir.skip = ph.skip;
+        dir.chain = ph.chain;
         dir.capstone_share = ph.share.clone();
         // Run 1 alone, as `hold` (148): later runs retire by the player's own rule.
         ph.stale_days.filter(|_| v.run == 1)

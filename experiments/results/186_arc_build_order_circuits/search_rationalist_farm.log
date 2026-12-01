@@ -1,0 +1,14 @@
+farm-seeds: 352 seeds in 44 shards, 116.1s: browser Work laptop (bfbf20c98f3) 23 (wasm), main box 21 (native); mixed native and wasm; record C:\Code\helium-hustle-control\.conductor\remote\jobs\j1796090610-60\job.json
+  axis_rationalist_skilled step 0: ruling 9, arc 8, telescope 0, ticks 0, funded 43872 (352 cases, 158 s)
+farm-seeds: warning: uncommitted changes (docs/agents.md): the farm builds from them, but no commit holds the code this read ran, and a bundle build that takes only committed code would run different code. Commit before you farm
+farm-seeds: 344 seeds in 43 shards, 116.7s: browser Work laptop (bfbf20c98f3) 14 (wasm), main box 29 (native); mixed native and wasm; record C:\Code\helium-hustle-control\.conductor\remote\jobs\j1796090744-63\job.json
+  axis_rationalist_skilled step 1: ruling 9, arc 8, telescope 0, ticks 0, funded 54897 (344 cases, 292 s)
+farm-seeds: 344 seeds in 43 shards, 34.6s: browser Work laptop (bfbf20c98f3) 19 (wasm), main box 24 (native); mixed native and wasm; record C:\Code\helium-hustle-control\.conductor\remote\jobs\j1796090862-66\job.json
+  axis_rationalist_skilled step 2: ruling 9, arc 8, telescope 0, ticks 0, funded 59952 (344 cases, 328 s)
+farm-seeds: 344 seeds in 43 shards, 39.5s: browser Work laptop (bfbf20c98f3) 20 (wasm), main box 23 (native); mixed native and wasm; record C:\Code\helium-hustle-control\.conductor\remote\jobs\j1796090898-69\job.json
+  axis_rationalist_skilled step 3: ruling 9, arc 8, telescope 0, ticks 0, funded 60839 (344 cases, 369 s)
+farm-seeds: 344 seeds in 43 shards, 41.2s: browser Work laptop (bfbf20c98f3) 17 (wasm), main box 26 (native); mixed native and wasm; record C:\Code\helium-hustle-control\.conductor\remote\jobs\j1796090939-72\job.json
+  axis_rationalist_skilled step 4: ruling 9, arc 8, telescope 0, ticks 0, funded 60882 (344 cases, 411 s)
+farm-seeds: 344 seeds in 43 shards, 40.5s: browser Work laptop (bfbf20c98f3) 19 (wasm), main box 24 (native); mixed native and wasm; record C:\Code\helium-hustle-control\.conductor\remote\jobs\j1796090981-75\job.json
+  axis_rationalist_skilled step 5: ruling 9, arc 8, telescope 0, ticks 0, funded 60899 (344 cases, 453 s)
+farm-seeds: running locally (estimated 4.0s, under 10s)

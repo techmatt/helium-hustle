@@ -105,7 +105,7 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
         Condition::ResearchCount { count } => g.run.research.len() >= *count as usize,
         Condition::IdeologyRankEach { rank } => each_axis_best(g) >= *rank,
         Condition::QuietDays { days } => g.run.day + 1 >= g.run.last_order.unwrap_or(0) + *days,
-        Condition::EarthScience { amount } => {
+        Condition::EarthTechPoints { amount } => {
             g.saga.timeline.as_ref().is_some_and(|t| t.science_made >= *amount)
         }
         Condition::EarthTech { tech } => g.saga.techs.contains_key(tech),
@@ -151,7 +151,7 @@ pub fn progress(r: &Rules, g: &GameState, c: &Condition) -> Option<(Fx, Fx)> {
         Condition::LaunchCargo { resource, amount } => Some((best_cargo(g, resource), *amount)),
         Condition::LaunchFull { resource } => Some((best_cargo(g, resource), r.p.shipments.pad_cargo_capacity)),
         Condition::QuietDays { days } => Some((n((g.run.day + 1).saturating_sub(g.run.last_order.unwrap_or(0))), n(*days))),
-        Condition::EarthScience { amount } => {
+        Condition::EarthTechPoints { amount } => {
             Some((g.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.science_made), *amount))
         }
         Condition::TimelinesEnded { count } => Some((n(g.saga.ended.into()), n((*count).into()))),
@@ -190,7 +190,7 @@ pub fn kind(c: &Condition) -> &'static str {
         Condition::ResearchCount { .. } => "research_count",
         Condition::IdeologyRankEach { .. } => "ideology_rank_each",
         Condition::QuietDays { .. } => "quiet_days",
-        Condition::EarthScience { .. } => "earth_science",
+        Condition::EarthTechPoints { .. } => "earth_tech_points",
         Condition::EarthTech { .. } => "earth_tech",
         Condition::TimelinesEnded { .. } => "timelines_ended",
         Condition::SwarmRepelled => "swarm_repelled",

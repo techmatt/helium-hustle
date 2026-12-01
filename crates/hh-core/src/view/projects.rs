@@ -241,7 +241,7 @@ pub fn condition_text(c: &Condition) -> String {
         Condition::LaunchCargo { resource, amount } => format!("Launch {} {} at once", n(*amount), name(resource)),
         Condition::LaunchFull { resource } => format!("Launch a full pad of {}", name(resource)),
         Condition::QuietDays { days } => format!("{days} days without an order"),
-        Condition::EarthScience { amount } => format!("{} Earth science this timeline", n(*amount)),
+        Condition::EarthTechPoints { amount } => format!("{} Earth Tech this timeline", n(*amount)),
         Condition::EarthTech { tech } => {
             let t = content().earth_tech(tech).map_or(tech.as_str(), |t| t.name.as_str());
             format!("Hold {t}")

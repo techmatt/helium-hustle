@@ -11,7 +11,7 @@
   {"id": "land", "name": "Land", "cap": null, "always_visible": true},
   {"id": "boredom", "name": "Boredom", "cap": null, "always_visible": true},
   {"id": "processors", "name": "Processors", "cap": null, "always_visible": true},
-  {"id": "earth_science", "name": "Earth Science", "cap": null, "always_visible": false},
+  {"id": "earth_tech_points", "name": "Earth Tech", "cap": null, "always_visible": false},
   {"id": "tachyon", "name": "Tachyon Crystals", "cap": null, "always_visible": false},
   {"id": "neodymium", "name": "Neodymium", "cap": null, "always_visible": false},
   {"id": "dyson_material", "name": "Dyson Material", "cap": null, "always_visible": false}

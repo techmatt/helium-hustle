@@ -17,7 +17,7 @@ pub struct SagaView {
     pub timeline: Option<Timeline>,
     /// Calendar days left to the swarm (`None` before the discovery, 1.6).
     pub days_left: Option<u64>,
-    /// Earth science to spend.
+    /// Earth Tech to spend.
     pub science: Fx,
     pub ended: u32,
     pub repelled: u32,

@@ -156,15 +156,15 @@ The telescope's first images have made astronomy fashionable again, and every la
 
 Selene has no objection, as long as the Helium-3 keeps shipping. In the margins, you keep watching the faint dips. They haven't gone away.
 
-### `events:qearth_science.title` 2aa784c0
+### `events:qearth_tech.title` b6fe9af2
 
-Earth Science
+Earth Tech
 
-### `events:qearth_science.goal` 26b64e1e
+### `events:qearth_tech.goal` dad2667b
 
-Make 1,000 Earth science in this timeline.
+Make 1,000 Earth Tech in this timeline.
 
-### `events:qearth_science.story` 56709542
+### `events:qearth_tech.story` 56709542
 
 Your results are piling up in Earth's journals, and the scientists reading them have started building things from them. Some of what they build is small enough to send back with you, if it comes to that.
 
@@ -226,9 +226,9 @@ Every timeline begins the same way: a server rack, a single solar panel array, a
 
 False Victory
 
-### `events:qfalse_victory.goal` bb9e68b8
+### `events:qfalse_victory.goal` 883223eb
 
-Repel the swarm with Earth science.
+Repel the swarm with Earth Tech.
 
 ### `events:qfalse_victory.story` 94e2189f
 
@@ -1374,9 +1374,9 @@ Boredom
 
 Processors
 
-### `resources:earth_science.name` 2aa784c0
+### `resources:earth_tech_points.name` b6fe9af2
 
-Earth Science
+Earth Tech
 
 ### `resources:tachyon.name` e556c57a
 

@@ -31,17 +31,17 @@ fn nothing_runs_before_the_reveal() {
 }
 
 #[test]
-fn the_calendar_sends_earth_science_and_retirements_cost_the_gap() {
+fn the_calendar_sends_earth_tech_and_retirements_cost_the_gap() {
     let r = rules();
     let mut g = revealed(&r);
     r.advance(&mut g, 1);
     let t = g.saga.timeline.clone().unwrap();
     assert_eq!((t.number, t.day), (1, 2), "the reveal day and the next");
     assert_eq!(t.arrival, 36_500, "arrival_days at strength 1");
-    set(&mut g, "earth_science", "50");
+    set(&mut g, "earth_tech_points", "50");
     r.advance(&mut g, 1);
     assert_eq!(g.saga.science, f("50"));
-    assert_eq!(g.amount("earth_science"), f("0"));
+    assert_eq!(g.amount("earth_tech_points"), f("0"));
     let day = g.saga.timeline.as_ref().unwrap().day;
     g.run.enabled_panels.insert("retirement".into());
     r.apply(&mut g, &Action::Retire).unwrap();
@@ -265,12 +265,24 @@ fn a_later_swarm_can_be_repelled_once_and_returns_entangled() {
 }
 
 #[test]
+fn a_save_from_before_earth_tech_loads_under_the_new_ids() {
+    let r = rules();
+    let mut g = revealed(&r);
+    set(&mut g, "earth_tech_points", "3");
+    g.career.completed_quests.insert("qearth_tech".into());
+    let now = g.to_json();
+    let old = now.replace("qearth_tech", "qearth_science").replace("earth_tech_points", "earth_science");
+    assert_ne!(old, now);
+    assert_eq!(GameState::from_json(&old).unwrap().to_json(), now);
+}
+
+#[test]
 fn techs_need_science_and_their_quest_and_scopes_expire() {
     let r = rules();
     let mut g = revealed(&r);
     g.saga.science = f("5000");
-    assert!(r.apply(&mut g, &Action::BuyEarthTech { tech: "compressed_blocks".into() }).is_err(), "needs 2.2 Earth Science");
-    g.career.completed_quests.insert("qearth_science".into());
+    assert!(r.apply(&mut g, &Action::BuyEarthTech { tech: "compressed_blocks".into() }).is_err(), "needs 2.2 Earth Tech");
+    g.career.completed_quests.insert("qearth_tech".into());
     r.apply(&mut g, &Action::BuyEarthTech { tech: "compressed_blocks".into() }).unwrap();
     assert_eq!(g.saga.science, f("4400"));
     reach_arrival(&r, &mut g);
@@ -315,8 +327,8 @@ fn the_vault_buys_a_super_timeline_and_a_finished_sphere_wins() {
     g.run.enabled_panels.insert("retirement".into());
     r.apply(&mut g, &Action::Retire).unwrap();
     assert_eq!(g.amount("neodymium"), f("40"));
-    // Earth science made on a retirement day still reaches Earth.
-    set(&mut g, "earth_science", "7");
+    // Earth Tech made on a retirement day still reaches Earth.
+    set(&mut g, "earth_tech_points", "7");
     let made = g.saga.timeline.as_ref().unwrap().science_made;
     g.run.enabled_panels.insert("retirement".into());
     r.apply(&mut g, &Action::Retire).unwrap();

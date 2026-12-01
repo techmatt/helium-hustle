@@ -24,7 +24,7 @@ const RESOURCE_COLORS: Record<string, string> = {
   land: '#4caf50',
   boredom: '#8a8a8a',
   processors: '#d63ad6',
-  earth_science: '#2f7fd0',
+  earth_tech_points: '#2f7fd0',
   tachyon: '#00c2c7',
   neodymium: '#5f7d8c',
   dyson_material: '#ff9f1c',

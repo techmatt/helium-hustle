@@ -85,7 +85,7 @@ export function Timeline({ s }: { s: Store }) {
                 <td class="num">{num(t.strength)}</td>
               </tr>
               <tr>
-                <td>Earth science made this timeline</td>
+                <td>Earth Tech made this timeline</td>
                 <td class="num">{num(t.science_made)}</td>
               </tr>
               <tr>
@@ -116,7 +116,7 @@ export function Timeline({ s }: { s: Store }) {
               <tr>
                 <th>#</th>
                 <th class="num">Days</th>
-                <th class="num">Earth science</th>
+                <th class="num">Earth Tech</th>
                 <th class="num">Swarm strength</th>
                 <th>Outcome</th>
               </tr>
@@ -149,7 +149,7 @@ export function EarthLab({ s }: { s: Store }) {
     <div class="panel" data-panel="earth_lab">
       <Head title="Earth Lab" />
       <p class="muted">
-        Earth science to spend: <strong>{num(v.saga.science)}</strong>. Earth techs are kept for this timeline, the next one too, or for good.
+        Earth Tech to spend: <strong>{num(v.saga.science)}</strong>. Earth techs are kept for this timeline, the next one too, or for good.
       </p>
       <div class="cards">
         {v.saga.techs.map((t) => (
@@ -169,7 +169,7 @@ function Tech({ t }: { t: TechView }) {
       </div>
       <p class="desc">{t.description}</p>
       <p class="small">
-        Cost {num(t.cost)} Earth science · kept {SCOPES[t.scope] ?? t.scope}
+        Cost {num(t.cost)} Earth Tech · kept {SCOPES[t.scope] ?? t.scope}
         {t.held && t.ends_left !== null && <span class="muted"> · survives {t.ends_left} more timeline ends</span>}
       </p>
       {!t.held && (

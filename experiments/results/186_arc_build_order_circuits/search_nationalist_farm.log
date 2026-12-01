@@ -1,0 +1,20 @@
+farm-seeds: 360 seeds in 45 shards, 95.3s: browser Work laptop (bfbf20c98f3) 13 (wasm), main box 32 (native); mixed native and wasm; record C:\Code\helium-hustle-control\.conductor\remote\jobs\j1796090610-59\job.json
+  axis_nationalist_skilled step 0: ruling 11, arc 8, telescope 0, ticks 0, funded 30396 (360 cases, 138 s)
+farm-seeds: warning: uncommitted changes (docs/agents.md): the farm builds from them, but no commit holds the code this read ran, and a bundle build that takes only committed code would run different code. Commit before you farm
+farm-seeds: 352 seeds in 44 shards, 100.7s: main box 44 (native); record C:\Code\helium-hustle-control\.conductor\remote\jobs\j1796090744-62\job.json
+  axis_nationalist_skilled step 1: ruling 11, arc 8, telescope 0, ticks 0, funded 45688 (352 cases, 277 s)
+farm-seeds: 352 seeds in 44 shards, 37.6s: browser Work laptop (bfbf20c98f3) 23 (wasm), main box 21 (native); mixed native and wasm; record C:\Code\helium-hustle-control\.conductor\remote\jobs\j1796090846-65\job.json
+  axis_nationalist_skilled step 2: ruling 11, arc 8, telescope 0, ticks 0, funded 48833 (352 cases, 316 s)
+farm-seeds: 352 seeds in 44 shards, 41.2s: browser Work laptop (bfbf20c98f3) 22 (wasm), main box 22 (native); mixed native and wasm; record C:\Code\helium-hustle-control\.conductor\remote\jobs\j1796090885-68\job.json
+  axis_nationalist_skilled step 3: ruling 11, arc 8, telescope 0, ticks 0, funded 50764 (352 cases, 358 s)
+farm-seeds: 352 seeds in 44 shards, 39.8s: browser Work laptop (bfbf20c98f3) 21 (wasm), main box 23 (native); mixed native and wasm; record C:\Code\helium-hustle-control\.conductor\remote\jobs\j1796090927-71\job.json
+  axis_nationalist_skilled step 4: ruling 11, arc 8, telescope 0, ticks 0, funded 51906 (352 cases, 399 s)
+farm-seeds: 352 seeds in 44 shards, 40.7s: browser Work laptop (bfbf20c98f3) 20 (wasm), main box 24 (native); mixed native and wasm; record C:\Code\helium-hustle-control\.conductor\remote\jobs\j1796090968-74\job.json
+  axis_nationalist_skilled step 5: ruling 11, arc 8, telescope 0, ticks 0, funded 52510 (352 cases, 441 s)
+farm-seeds: 352 seeds in 44 shards, 40.3s: browser Work laptop (bfbf20c98f3) 19 (wasm), main box 25 (native); mixed native and wasm; record C:\Code\helium-hustle-control\.conductor\remote\jobs\j1796091010-77\job.json
+  axis_nationalist_skilled step 6: ruling 11, arc 8, telescope 0, ticks 0, funded 53598 (352 cases, 483 s)
+farm-seeds: 344 seeds in 43 shards, 26.4s: browser Work laptop (bfbf20c98f3) 21 (wasm), main box 22 (native); mixed native and wasm; record C:\Code\helium-hustle-control\.conductor\remote\jobs\j1796091052-79\job.json
+  axis_nationalist_skilled step 7: ruling 11, arc 8, telescope 0, ticks 0, funded 57749 (344 cases, 510 s)
+farm-seeds: 344 seeds in 43 shards, 14.2s: browser Work laptop (bfbf20c98f3) 19 (wasm), main box 24 (native); mixed native and wasm; record C:\Code\helium-hustle-control\.conductor\remote\jobs\j1796091079-80\job.json
+  axis_nationalist_skilled step 8: ruling 11, arc 8, telescope 0, ticks 0, funded 57765 (344 cases, 525 s)
+farm-seeds: running locally (estimated 4.0s, under 10s)

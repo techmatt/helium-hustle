@@ -642,7 +642,7 @@ export interface SagaView {
   timeline: TimelineView | null;
   /** Days left to the swarm (null before the discovery, 1.6). */
   days_left: number | null;
-  /** Earth science to spend. */
+  /** Earth Tech to spend. */
   science: Fx;
   ended: number;
   repelled: number;

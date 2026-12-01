@@ -2,7 +2,9 @@
 //! (run 1 retires, run 2 reaches rank 5 and retires, run 3 builds the Telescope) as a
 //! short vector of integers ([`LEN`]), compiled onto the tier's run-1 phases
 //! ([`compile`]): for runs 2 and 3 each, target counts of [`BUILDINGS`] and Research
-//! Labs (a `skip` phase: a target that makes no progress is dropped, never stalled on);
+//! Labs (a `skip` phase: a target that makes no progress is dropped, never stalled on;
+//! run 3's is also a `chain` phase, its Fabricator target's inputs first, its research
+//! first, a stalled entry deferred once before it is dropped: [`circuits_chain`], 186);
 //! research toggles over [`RESEARCH`]; run 1's retire trigger; and the capstone's share
 //! of each of [`SHARES`]'s surplus.
 //!
@@ -84,22 +86,65 @@ pub fn neighborhood(x: &[i64]) -> Vec<Vec<i64>> {
     out
 }
 
-/// One run's phase from its slice of the vector.
-fn run_phase(from: &str, x: &[i64], counts: usize) -> Phase {
+/// Index of a building in [`BUILDINGS`].
+fn at(id: &str) -> usize {
+    BUILDINGS.iter().position(|b| *b == id).expect("an arc building")
+}
+
+/// The research an Ice Extractor needs: a circuits chain's ice (186).
+const ICE_RESEARCH: &str = "propellant_synthesis";
+
+/// One run's phase from its slice of the vector. `circuits` (run 3, 186): the Fabricator
+/// target's chain comes first, inputs included (see [`circuits_chain`]).
+fn run_phase(from: &str, x: &[i64], counts: usize, circuits: bool) -> Phase {
     let n = |i: usize| x[counts + i].max(0) as u32;
     let top = (0..BUILDINGS.len()).map(n).max().unwrap_or(0);
-    let mut build = Vec::new();
+    let mut build = if circuits { circuits_chain(&|id| n(at(id))) } else { Vec::new() };
+    let have = |build: &[(String, u32)], id: &str| build.iter().filter(|(b, _)| b == id).map(|x| x.1).max().unwrap_or(0);
     // Level by level, so every chain grows together (one of each, then two of each).
     for k in 1..=top {
         for (i, b) in BUILDINGS.iter().enumerate() {
-            if n(i) >= k {
+            if n(i) >= k && have(&build, b) < k {
                 build.push((b.to_string(), k));
             }
         }
     }
-    let research = RESEARCH.iter().enumerate().filter(|(i, _)| x[RES + i] > 0).map(|(_, r)| r.to_string()).collect();
+    let mut research: Vec<String> = RESEARCH.iter().enumerate().filter(|(i, _)| x[RES + i] > 0).map(|(_, r)| r.to_string()).collect();
+    // The chain's ice needs its research, whatever the toggle (inputs included).
+    if circuits && n(at("fabricator")) > 0 && !research.iter().any(|r| r == ICE_RESEARCH) {
+        research.insert(0, ICE_RESEARCH.to_string());
+    }
     let share = SHARES.iter().enumerate().map(|(i, r)| (r.to_string(), (x[SHARE + i].clamp(0, 10) * 10) as u32)).collect();
-    Phase { from: from.into(), labs: n(BUILDINGS.len()), build, research, skip: true, share, ..Phase::default() }
+    Phase { from: from.into(), labs: n(BUILDINGS.len()), build, research, skip: true, chain: circuits, share, ..Phase::default() }
+}
+
+/// Run 3's circuits chain (186): Fabricator by Fabricator up to its target, each level's
+/// inputs before it. A Fabricator eats a regolith a day and costs titanium and ice, so
+/// level `k` first has an Ice Extractor, a Smelter per two Fabricators (at most the
+/// Smelter target, at least one) and enough Excavators for the chain's regolith upkeep
+/// (2 a day each against 2 a Smelter and 1 a Fabricator), above their own targets if
+/// need be; the rest of each target comes after, level by level. Every chain building
+/// eats energy, so fewer inputs leave more for Fabricators. The level-by-level order of 183 put every building's level `k` before any
+/// Fabricator's `k + 1`: a Refinery's 5 regolith a day starved the Smelters and the run
+/// built one Fabricator (183 saw targets of 4 and 8 play the same).
+fn circuits_chain(n: &dyn Fn(&str) -> u32) -> Vec<(String, u32)> {
+    let mut build: Vec<(String, u32)> = Vec::new();
+    let mut push = |id: &str, k: u32| {
+        let had = build.iter().filter(|(b, _)| b == id).map(|x| x.1).max().unwrap_or(0);
+        for j in had + 1..=k {
+            build.push((id.to_string(), j));
+        }
+    };
+    for k in 1..=n("fabricator") {
+        let s = k.div_ceil(2).min(n("smelter").max(1));
+        let i = 1;
+        let e = k.min(n("excavator")).max((2 * s + k).div_ceil(2));
+        push("excavator", e);
+        push("smelter", s);
+        push("ice_extractor", i);
+        push("fabricator", k);
+    }
+    build
 }
 
 /// The plan an arc vector plays: `base`'s run-1 phases (its `run:` phases dropped), run 1's
@@ -127,7 +172,7 @@ pub fn compile(base: &Plan, x: &[i64]) -> Result<Plan, String> {
     // choices (its research, Fund's among them, labs, funding), the arc's targets added. A
     // bare `run:2` phase (no labs, no research, no opening) missed rank 5 in run 2 on
     // every axis on seed 100.
-    let mut two = run_phase("run:2", x, R2);
+    let mut two = run_phase("run:2", x, R2, false);
     let race = &phases[voice - 1];
     let mut research = race.research.clone();
     research.extend(two.research.iter().filter(|r| !race.research.contains(r)).cloned());
@@ -136,7 +181,7 @@ pub fn compile(base: &Plan, x: &[i64]) -> Result<Plan, String> {
     two.hold = false;
     two.stale_days = None;
     phases.insert(voice, two);
-    phases.push(run_phase("run:3", x, R3));
+    phases.push(run_phase("run:3", x, R3, true));
     Ok(Plan { note: base.note.clone(), axis: base.axis.clone(), arc: x.to_vec(), phases })
 }
 
@@ -249,34 +294,37 @@ pub struct Outcome {
     pub done: Option<(u32, u64)>,
     /// Run 3's days, credits earned and launch pay.
     pub run3: (u64, i64, i64),
+    /// Run 3's most Fabricators owned at once, and the circuits it made (186: the build order's check).
+    pub fab: (i64, i64),
 }
 
 impl Outcome {
-    /// `case <i> seed <s> ruling <n> arc <0|1> funded <c,t,ci,s> done <run:tick|-> run3 <days,earned,launches>`.
+    /// `case <i> seed <s> ruling <n> arc <0|1> funded <c,t,ci,s> done <run:tick|-> run3 <days,earned,launches> fab <n,circuits>`.
     pub fn line(&self, i: usize, seed: u64) -> String {
         let f: Vec<String> = self.funded.iter().map(i64::to_string).collect();
         let done = self.done.map_or("-".to_string(), |(r, t)| format!("{r}:{t}"));
-        format!("case {i} seed {seed} ruling {} arc {} funded {} done {done} run3 {},{},{}\n", self.ruling, u8::from(self.arc), f.join(","), self.run3.0, self.run3.1, self.run3.2)
+        format!("case {i} seed {seed} ruling {} arc {} funded {} done {done} run3 {},{},{} fab {},{}\n", self.ruling, u8::from(self.arc), f.join(","), self.run3.0, self.run3.1, self.run3.2, self.fab.0, self.fab.1)
     }
 
     /// Reads a [`Outcome::line`]: its case index and outcome.
     pub fn parse(line: &str) -> Result<(usize, Outcome), String> {
         let w: Vec<&str> = line.split_whitespace().collect();
         let bad = || format!("farm line {line:?}");
-        if w.len() != 14 || w[0] != "case" {
+        if w.len() != 16 || w[0] != "case" || w[14] != "fab" {
             return Err(bad());
         }
         let num = |s: &str| s.parse::<i64>().map_err(|_| bad());
         let f = ints(w[9]).map_err(|_| bad())?;
         let r3 = ints(w[13]).map_err(|_| bad())?;
-        if f.len() != 4 || r3.len() != 3 {
+        let fab = ints(w[15]).map_err(|_| bad())?;
+        if f.len() != 4 || r3.len() != 3 || fab.len() != 2 {
             return Err(bad());
         }
         let done = match w[11].split_once(':') {
             Some((r, t)) => Some((num(r)? as u32, num(t)? as u64)),
             None => None,
         };
-        let o = Outcome { ruling: num(w[5])?, arc: w[7] == "1", funded: [f[0], f[1], f[2], f[3]], done, run3: (r3[0] as u64, r3[1], r3[2]) };
+        let o = Outcome { ruling: num(w[5])?, arc: w[7] == "1", funded: [f[0], f[1], f[2], f[3]], done, run3: (r3[0] as u64, r3[1], r3[2]), fab: (fab[0], fab[1]) };
         Ok((num(w[1])? as usize, o))
     }
 
@@ -305,6 +353,9 @@ pub fn case(config: &Config, seed: u64, plan: &Plan, axis: &'static str, bank: b
     }
     if let (Some((_, days)), Some((earned, trade))) = (&c.last_made, c.last_credits) {
         o.run3 = (*days, earned.floor_int(), trade.floor_int());
+    }
+    if let Some((made, _)) = &c.last_made {
+        o.fab = (i64::from(c.last_peak.get("fabricator").copied().unwrap_or(0)), made.get("circuits").copied().unwrap_or(Fx::ZERO).floor_int());
     }
     Ok(o)
 }
@@ -428,10 +479,10 @@ pub fn run(args: &[String]) -> Result<String, crate::Fail> {
     let fos = play(&config, &base, &fb, threads, farm.as_deref()).map_err(Fail::Check)?;
     let fsc = score(&fos);
     let _ = writeln!(log, "fresh seeds {}-{}: {fsc}", ff, ff + n - 1);
-    let mut t = format!("# search --arc {tier}\n\n{log}\n| Seeds | Seed | Run-1 projects | Arc | Funded (c, ti, ci, sci) | Run 3 days | Run 3 credits | of them launches |\n|---|---|---|---|---|---|---|---|\n");
+    let mut t = format!("# search --arc {tier}\n\n{log}\n| Seeds | Seed | Run-1 projects | Arc | Funded (c, ti, ci, sci) | Run 3 days | Run 3 credits | of them launches | Run-3 Fabricators | Run-3 circuits |\n|---|---|---|---|---|---|---|---|---|---|\n");
     for (kind, ss, oo) in [("search", &seeds, &os), ("fresh", &fseeds, &fos)] {
         for (s, o) in ss.iter().zip(oo.iter()) {
-            let _ = writeln!(t, "| {kind} | {s} | {} | {} | {:?} | {} | {} | {} |", o.ruling, o.arc, o.funded, o.run3.0, o.run3.1, o.run3.2);
+            let _ = writeln!(t, "| {kind} | {s} | {} | {} | {:?} | {} | {} | {} | {} | {} |", o.ruling, o.arc, o.funded, o.run3.0, o.run3.1, o.run3.2, o.fab.0, o.fab.1);
         }
     }
     let short = fsc.arc * 4 < sc.arc * 3 || fsc.ruling * 4 < sc.ruling * 3;
@@ -470,7 +521,7 @@ mod tests {
         assert_eq!(Batch::parse(&b.args()).unwrap(), b);
         assert_eq!(Batch::parse(&[b.args().join(" ")]).unwrap(), b, "one joined argument, as the wasm side gets");
         assert_eq!(b.cases(), neighborhood(&START).len() * 2);
-        let o = Outcome { ruling: 2, arc: true, funded: [1, 2, 3, 4], done: Some((3, 99)), run3: (700, 5000, 4000) };
+        let o = Outcome { ruling: 2, arc: true, funded: [1, 2, 3, 4], done: Some((3, 99)), run3: (700, 5000, 4000), fab: (4, 900) };
         assert_eq!(Outcome::parse(&o.line(7, 3)).unwrap(), (7, o));
         for axis in hh_core::content::AXES {
             let p = compile(&base_plan(axis).unwrap(), &START).unwrap();

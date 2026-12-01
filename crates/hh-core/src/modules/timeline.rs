@@ -1,5 +1,5 @@
 //! **timeline** (variant `draft`, 042): the later acts as a rough draft
-//! (docs/rules/timeline.md). The calendar and the swarm, Earth science and
+//! (docs/rules/timeline.md). The calendar and the swarm, Earth Tech and
 //! Earth techs, the hard reset when a timeline ends (the mind sent back), the
 //! meta-controller's reset plan, the vault, the super timeline and the
 //! Dyson-sphere ending. Everything here waits on the swarm's reveal (the
@@ -18,7 +18,7 @@ use std::collections::BTreeMap;
 /// from its first day, Telescope rebuilt or not (the rebuild gives only its passive).
 pub const REVEAL_FLAG: &str = "swarm_revealed";
 /// The resource the Experiment Lab makes; each day's stock goes to Earth.
-pub const EARTH_SCIENCE: &str = "earth_science";
+pub const EARTH_TECH_POINTS: &str = "earth_tech_points";
 /// The vault's resource.
 pub const TACHYON: &str = "tachyon";
 /// The project whose completion turns the super timeline's arrival into victory.
@@ -32,11 +32,11 @@ pub static DEF: ModuleDef = ModuleDef {
         name: "draft",
         params: &[
             param("arrival_days", K::Int, Some(("1", "10000000")), "countdown days to the swarm's arrival, from its discovery (1.6) in timeline 1 and from the first day in each later one, before delays"),
-            param("arrival_days_per_science", K::Fx, Some(("0", "1000")), "days of delay per unit of Earth science carried into a timeline"),
+            param("arrival_days_per_science", K::Fx, Some(("0", "1000")), "days of delay per unit of Earth Tech carried into a timeline"),
             param("entangle_mult", K::Fx, Some(("1", "100")), "the swarm's strength once it learns entanglement (after the first false victory)"),
-            param("repel_science", K::Fx, Some(("0", "100000000")), "Earth science made this timeline that repels the swarm once"),
+            param("repel_science", K::Fx, Some(("0", "100000000")), "Earth Tech made this timeline that repels the swarm once"),
             param("return_days", K::Int, Some(("1", "10000000")), "calendar days until a repelled swarm returns"),
-            param("science_carry", K::Fx, Some(("0", "1")), "fraction of a timeline's Earth science made that carries into the next"),
+            param("science_carry", K::Fx, Some(("0", "1")), "fraction of a timeline's Earth Tech made that carries into the next"),
             param("super_tachyon", K::Fx, Some(("0", "100000000")), "tachyon in the vault a super timeline spends"),
             param("super_arrival_days", K::Int, Some(("1", "10000000")), "calendar days to the swarm in a super timeline"),
             param("super_carry", K::FxMap, Some(("0", "1")), "fraction of each resource a super timeline's retirement keeps for the next run"),
@@ -98,7 +98,7 @@ fn strength(r: &Rules, g: &GameState) -> Fx {
 }
 
 /// Starts timeline `number`: the swarm's countdown from the base, plus the
-/// Earth science carried in and the delay techs, divided by its strength. The
+/// Earth Tech carried in and the delay techs, divided by its strength. The
 /// same base in every timeline; only entanglement (after the false victory)
 /// shortens it.
 fn start_timeline(r: &Rules, g: &mut GameState, number: u32, super_timeline: bool) {
@@ -119,7 +119,7 @@ fn start_timeline(r: &Rules, g: &mut GameState, number: u32, super_timeline: boo
 }
 
 /// The last step of the day: the calendar starts at the discovery (1.6),
-/// moves the day's Earth science to Earth, advances and meets the swarm on
+/// moves the day's Earth Tech to Earth, advances and meets the swarm on
 /// its day.
 pub fn tick(r: &Rules, g: &mut GameState) {
     if g.saga.victory {
@@ -140,11 +140,11 @@ pub fn tick(r: &Rules, g: &mut GameState) {
     arrive(r, g);
 }
 
-/// The run's whole stock of Earth science goes to Earth (each day, and before
+/// The run's whole stock of Earth Tech goes to Earth (each day, and before
 /// a retirement resets the run).
 fn send_science(g: &mut GameState) {
     let Some(t) = g.saga.timeline.as_mut() else { return };
-    let sent = g.run.resources.insert(EARTH_SCIENCE.to_string(), Fx::ZERO).unwrap_or(Fx::ZERO);
+    let sent = g.run.resources.insert(EARTH_TECH_POINTS.to_string(), Fx::ZERO).unwrap_or(Fx::ZERO);
     g.saga.science += sent;
     t.science_made += sent;
 }
@@ -184,7 +184,7 @@ fn arrive(r: &Rules, g: &mut GameState) {
 
 /// The mind goes back to its first moment: the career hard-resets to run 1
 /// of a new timeline. The mind keeps quests, flags, the library, achievements
-/// and what it has seen; Earth science carries a fraction; techs by scope.
+/// and what it has seen; Earth Tech carries a fraction; techs by scope.
 fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
     let p = &r.p.timeline;
     let t = g.saga.timeline.clone().expect("a timeline");
@@ -309,7 +309,7 @@ pub fn tech_blocker(g: &GameState, id: &str) -> Option<String> {
         }
     }
     if g.saga.science < t.cost {
-        return Some("earth tech: not enough Earth science".into());
+        return Some("earth tech: not enough Earth Tech".into());
     }
     None
 }

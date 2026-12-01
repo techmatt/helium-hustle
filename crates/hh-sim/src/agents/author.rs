@@ -236,8 +236,16 @@ pub struct Author {
     out_seen: (u32, Option<usize>),
     out_best: u32,
     out_day: u64,
+    /// The day the build-out last grew or its phase began (186): a `skip` phase's stall
+    /// clock restarts at each dropped or deferred entry, so the capstone's
+    /// `BUILD_STALL_DAYS` count from this one (a long order deferring entry after entry
+    /// held run 3's credits back to its end).
+    grew_day: u64,
     /// Build-order entries a `skip` phase dropped (183), cleared at a new phase or run.
-    skipped: Vec<String>,
+    skipped: Vec<(String, u32)>,
+    /// Build-order entries a `skip` phase moved to its order's end at their first stall
+    /// (186), cleared with `skipped`.
+    deferred: Vec<(String, u32)>,
 }
 
 impl Author {
@@ -298,7 +306,9 @@ impl Author {
             out_seen: (0, None),
             out_best: 0,
             out_day: 0,
+            grew_day: 0,
             skipped: Vec::new(),
+            deferred: Vec::new(),
         }
     }
 
@@ -316,27 +326,45 @@ impl Author {
             let seen = (v.run, plan.phase(v));
             if seen != self.out_seen {
                 self.skipped.clear();
+                self.deferred.clear();
             }
             if self.dir.skip {
-                self.dir.build.retain(|(id, _)| !self.skipped.contains(id));
+                self.dir.build.retain(|x| !self.skipped.contains(x));
+                // Deferred entries go last, in the order they stalled.
+                self.dir.build.retain(|x| !self.deferred.contains(x));
+                self.dir.build.extend(self.deferred.iter().filter(|x| !self.skipped.contains(x)).cloned());
             }
             let progress = self.dir.build_progress(v);
             if seen != self.out_seen || progress > self.out_best {
                 self.out_seen = seen;
                 self.out_best = progress;
                 self.out_day = v.day;
+                self.grew_day = v.day;
             }
             // A `skip` phase (183): the first build-order entry short of its count that has
             // made no progress for `SKIP_DAYS` (this look's progress counted) is dropped for
             // the phase, never stalled on, and the progress mark rebased on what is left.
+            // With `chain` (186) it is first deferred to the order's end, and dropped alone at
+            // its second stall, the building's later entries kept: dropping every entry of
+            // the building at a Fabricator's first wait for ice left run 3 one Fabricator.
             // Labs are never dropped, and nothing is while they are short: they come first
             // and are the run's science.
             if self.dir.skip && v.day.saturating_sub(self.out_day) >= SKIP_DAYS {
                 let short = |id: &str, n: u32| v.buildings.iter().any(|b| b.id == id && b.unlocked && b.owned < n);
                 if !short("research_lab", self.dir.labs) {
-                    if let Some(id) = self.dir.build.iter().find(|(id, n)| short(id, *n)).map(|x| x.0.clone()) {
-                        self.dir.build.retain(|(x, _)| *x != id);
-                        self.skipped.push(id);
+                    if let Some(entry) = self.dir.build.iter().find(|(id, n)| short(id, *n)).cloned() {
+                        if self.dir.chain && !self.deferred.contains(&entry) {
+                            self.dir.build.retain(|x| *x != entry);
+                            self.deferred.push(entry.clone());
+                            self.dir.build.push(entry);
+                        } else if self.dir.chain {
+                            self.dir.build.retain(|x| *x != entry);
+                            self.skipped.push(entry);
+                        } else {
+                            let gone: Vec<(String, u32)> = self.dir.build.iter().filter(|x| x.0 == entry.0).cloned().collect();
+                            self.dir.build.retain(|x| x.0 != entry.0);
+                            self.skipped.extend(gone);
+                        }
                         self.out_best = self.dir.build_progress(v);
                         self.out_day = v.day;
                     }
@@ -412,7 +440,7 @@ impl Author {
     /// reach, a Fabricator without ice or land, kept the Telescope at its science alone for
     /// 15 runs).
     fn building_out(&self, v: &View) -> bool {
-        self.dir.building_out(v) && v.day.saturating_sub(self.out_day) < BUILD_STALL_DAYS
+        self.dir.building_out(v) && v.day.saturating_sub(self.grew_day) < BUILD_STALL_DAYS
     }
 
     /// Whether an open capstone this player funds still owes credits (180).
@@ -804,6 +832,11 @@ impl Author {
                     let share = (!self.dir.capstone_share.is_empty()).then(|| i64::from(self.dir.capstone_share.get(res).copied().unwrap_or(0)));
                     match res.as_str() {
                         "science" if super::science_short(v).is_some() => Fx::ZERO,
+                        // An arc plan's (any `share` phase's) wanted research waiting, Fund's
+                        // and the tool's included, keeps the science (186: at a full science
+                        // share run 3 never bought Propellant Synthesis, so never an Ice
+                        // Extractor, and its Fabricators starved of ice).
+                        "science" if share.is_some() && plan_research_waits => Fx::ZERO,
                         // An arc plan's share (183): its percent of the surplus, in place of
                         // the rules below; during the build-out still only what it spares
                         // (`BUILD_OUT_TAKES`: taking credits from a run's first day starved

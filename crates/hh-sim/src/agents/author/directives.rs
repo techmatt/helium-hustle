@@ -85,8 +85,12 @@ pub struct Directives {
     /// labs, the bank during 1.4, [`PARALLEL`] side by side) gives way to the plan's phases.
     pub planned: bool,
     /// A plan's `skip` (183): a build-order entry that makes no progress for
-    /// [`SKIP_DAYS`](super::SKIP_DAYS) is dropped for the rest of the phase, never stalled on.
+    /// [`SKIP_DAYS`](super::SKIP_DAYS) is dropped for the rest of the phase, never stalled on
+    /// (with `chain`, deferred to the order's end first).
     pub skip: bool,
+    /// A plan's `chain` (186): its research before Fund's and the tool's, and a stalled
+    /// build-order entry deferred once, then dropped alone.
+    pub chain: bool,
     /// A plan's `share` (183): an open capstone takes this percent of each resource's
     /// surplus (what is on hand, spread over the capstone days) from the first day,
     /// build-out or not; unset, the author's own capstone rule.
@@ -208,10 +212,12 @@ impl Directives {
 
     /// Research in the order wanted: committed, Fund's; the directed one,
     /// the committed tool's, then [`RESEARCH`].
+    /// A plan's `chain` phase (186) puts its own list first.
     pub(super) fn research_order(&self) -> impl Iterator<Item = &str> {
-        self.fund_research()
-            .iter()
-            .copied()
+        let own = if self.chain { self.first_research.as_slice() } else { &[] };
+        own.iter()
+            .map(String::as_str)
+            .chain(self.fund_research().iter().copied())
             .chain(self.research.as_deref())
             .chain(self.tool_research())
             .chain(self.first_research.iter().map(String::as_str))
