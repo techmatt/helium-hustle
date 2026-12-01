@@ -64,6 +64,8 @@ Locked by Matt: changing any of these is his decision, not an implementation det
   moving text to an archive.
 - **Every rules change** updates the `docs/rules/` files it touches and adds its row to
   `docs/rules-history.md` (revision, what changed, why) in the same commit.
+- **A change to a clock or a boredom or pacing rule** (run, gap, timeline, boredom growth, cap
+  or relief) updates the relations in `docs/scaffold.md` in the same commit.
 - **Facts learned while working go in the page for their area**, never only in a report: build,
   test and this machine in `README.md`; a read's cost and recipe in `docs/experiments.md`.
 
