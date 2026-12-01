@@ -1,8 +1,9 @@
-//! The agent ladder (docs/agents.md): sim players that read only the engine's
-//! view and act only through its actions, as the web client does.
+//! The agent ladder (docs/agents.md): sim players that act only through the engine's
+//! actions, as the web client does, most of them reading only its view.
 //!
-//! An agent never sees the state: it gets a [`Player`], which hands out the
-//! view and applies actions. Each agent's randomness is its own stream, keyed
+//! An agent gets a [`Player`], which hands out the view and applies actions (the oracle
+//! also reads the state and plays ahead on a fork, the planner reads the session: the
+//! privileged seats). Each agent's randomness is its own stream, keyed
 //! by the game seed and the agent's kind, so the same seed, config and agent
 //! give the same game. Agents use integers and `Fx` only (no floats), so a
 //! decision can't differ between native and wasm builds.
@@ -21,6 +22,7 @@ pub mod builder;
 pub mod handsoff;
 pub mod loadout;
 pub mod plan;
+pub mod planner;
 pub mod oracle;
 pub mod progress;
 pub mod random;
@@ -65,7 +67,8 @@ impl<'a> Player<'a> {
         &self.s.state
     }
 
-    /// The oracle's seat only, like [`Player::state`]: the session (its milestone tracker).
+    /// The oracle's seat (its milestone tracker) and the planner's (the rules, config
+    /// and state its model is built from, docs/rulings/sim-players.md): the session.
     pub fn session(&self) -> &Session {
         self.s
     }
@@ -160,9 +163,8 @@ impl Knobs {
     }
 }
 
-/// The rungs, weakest first. `planner` is a hook for a later item: a player
-/// that plans across retirements without peeking (through
-/// [`Agent::new_run`]); `oracle` is the ceiling, a full-information planner.
+/// The rungs. `planner` (188) models the economy instead of running a plan;
+/// `oracle` is the ceiling, the author steered by rollouts.
 ///
 /// Where each one acts, for a rule that needs every player to make a new move:
 /// - `random`: `random.rs` `Random::act`, then [`pick_cargo`] and [`hand_launch`].
@@ -184,7 +186,7 @@ pub const RUNGS: &[(&str, &str)] = &[
     ("greedy", "scored build order, one hand-picked command at a time"),
     ("author", "the builder plus programs written from templates, research, projects, Dream"),
     ("handsoff", "the author until `if` opens, then the best known loadout (a file) loaded at each reset; one hand: a stale-run retirement"),
-    ("planner", "not built: plans across retirements without peeking (hook: Agent::new_run)"),
+    ("planner", "models the economy from content: buys what finishes its goal's basket soonest, programs to the solve's step split"),
     ("oracle", "the author steered by rollouts on copies of the game (the future included): run strategies, then tactics"),
 ];
 
@@ -261,7 +263,10 @@ pub fn build(player: &str, seed: u64, ms: &Milestones) -> Result<Box<dyn Agent>,
             knobs.check(oracle::KNOBS, kind)?;
             Ok(Box::new(oracle::Oracle::new(&knobs, ms, plan)?))
         }
-        "planner" => Err(format!("agent {kind:?} is a hook for a later rung, not built yet")),
+        "planner" => {
+            knobs.check(planner::KNOBS, kind)?;
+            Ok(Box::new(planner::Planner::new(&knobs)))
+        }
         _ => Err(format!(
             "unknown agent {kind:?} (rungs: {})",
             RUNGS.iter().map(|r| r.0).collect::<Vec<_>>().join(", ")

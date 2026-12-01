@@ -474,7 +474,7 @@ pub fn skilled_report(human: &Side, skilled: &Side, ms: &Milestones) -> String {
 }
 
 /// `vs-human LOG --skilled`: the log's record beside the skilled player, no replay.
-fn skilled_from_record(path: &str, milestones: &str, ticks: Option<u64>, include_accelerated: bool, json: bool) -> Result<String, Fail> {
+fn skilled_from_record(path: &str, milestones: &str, ticks: Option<u64>, include_accelerated: bool, json: bool, agent: Option<&str>) -> Result<String, Fail> {
     let ms = crate::load_milestones(milestones)?;
     let log = crate::load_log(path)?;
     let Some(rec) = &log.record else {
@@ -489,7 +489,7 @@ fn skilled_from_record(path: &str, milestones: &str, ticks: Option<u64>, include
         config: &log.config,
         seed: log.seed,
         scenario: log.scenario.as_ref(),
-        agent: crate::agents::named(SKILLED).1,
+        agent: crate::agents::named(agent.unwrap_or(SKILLED)).1,
         retirements: u32::MAX,
         max_ticks: span,
         milestones: &ms,
@@ -529,7 +529,12 @@ fn skilled_from_record(path: &str, milestones: &str, ticks: Option<u64>, include
         let _ = writeln!(t, "warning: {w}");
     }
     let _ = writeln!(t, "{}", playlog::record_line(&log));
-    t.push_str(&skilled_report(&human, &skilled, &ms));
+    let report = skilled_report(&human, &skilled, &ms);
+    // `--agent SPEC`: the column is that player's, and the heading says so.
+    t.push_str(&match agent {
+        Some(spec) => report.replacen(SKILLED, &format!("--agent {spec}, in the Skilled column"), 1),
+        None => report,
+    });
     Ok(t)
 }
 
@@ -551,6 +556,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     let (mut json, mut threads, mut ticks) = (false, THREADS, None::<u64>);
     let (mut include_accelerated, mut skilled, mut include_autoplayer) = (false, false, false);
     let mut agents: Option<Vec<String>> = None;
+    let mut agent: Option<String> = None;
     let mut models: Option<Vec<String>> = None;
     let mut milestones = MILESTONES.to_string();
     let mut human_models = HUMANS.to_string();
@@ -563,6 +569,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             "--include-autoplayer" => include_autoplayer = true,
             "--skilled" => skilled = true,
             "--agents" => agents = Some(crate::lab::agent_list(&val()?)),
+            "--agent" => agent = Some(val()?),
             "--humans" => models = Some(list(&val()?)),
             "--ticks" => ticks = Some(val()?.parse().map_err(|_| Fail::Usage("bad --ticks".into()))?),
             "--threads" => threads = val()?.parse().map_err(|_| Fail::Usage("bad --threads".into()))?,
@@ -581,7 +588,10 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         if agents.is_some() || models.is_some() {
             return usage("vs-human --skilled reads the log's record and plays the skilled player alone: no --agents or --humans");
         }
-        return skilled_from_record(&path, &milestones, ticks, include_accelerated, json);
+        return skilled_from_record(&path, &milestones, ticks, include_accelerated, json, agent.as_deref());
+    }
+    if agent.is_some() {
+        return usage("vs-human: --agent names the player --skilled sets beside the record (--agents for a replayed comparison)");
     }
     // The ladder's players and human models unless given; never the oracle by
     // default (its careers take minutes: `--agents oracle` asks for it).

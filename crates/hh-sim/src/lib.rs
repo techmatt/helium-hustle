@@ -46,8 +46,10 @@ pub const USAGE: &str = "usage:
   hh-sim experiment SPEC.json [GRID]               any spec
   hh-sim compare [--config A] [--config-b B] [--set module.key=value]... [GRID]
   hh-sim balance [GRID]                            balance: lines for the judge's missed targets
-  hh-sim trace [GRID] [--lines | --at T]           one career's actions and milestones (--lines: each day's program lines run;
-                                                   --at T: the state at career tick T instead, what walls a run in)
+  hh-sim trace [GRID] [--lines | --at T | --economy [--run N] [--every D]]
+                                                   one career's actions and milestones (--lines: each day's program lines run;
+                                                   --at T: the state at career tick T instead, what walls a run in;
+                                                   --economy: stocks, rates and buildings every D days (default 50), each purchase with the player's note)
   hh-sim summarize GAMES.jsonl [--milestones F]    a read's games: each run, the milestones, the career at the end
   hh-sim agents                                    the ladder's rungs
   hh-sim search [--tier T] [--seeds N] [--first-seed S] [--budget N] [--threads T] [--max-ticks N] [--start a,b] [--write] [--eval NAME] [--agent SPEC] [--knobs k=v,...] [--stale] [--require R] [--fresh-first S] [--force]
@@ -56,12 +58,12 @@ pub const USAGE: &str = "usage:
                                                    the skilled axis players' arc plans (26 integers, docs/agents.md): ±1 ascent, each step one batch (--farm: through conductor's farm-seeds)
   hh-sim farm <batch args> --seed F --games C [--out O] | hh-sim farm --fingerprint
                                                    a search batch's cases F .. F + C, one line each (conductor's remote workers; docs/experiments.md)
-  hh-sim axes [--seeds N] [--first-seed S] [--skills skilled,medium] [--axes a,b] [--runs N] [--max-ticks N]
+  hh-sim axes [--seeds N] [--first-seed S] [--skills skilled,medium,planner] [--axes a,b] [--runs N] [--max-ticks N]
               [--config F] [--set module.key=value]... [--threads T] [--fixed] [--fresh [--handoff]] [--window DAYS [--follow]] [--last-run N] [--bank]
                                                    the ideology players on their axis plans: run and day each first reaches rank 5, the parity bars (--fresh: medium from a new game; --handoff: 165's stopgap, the medium plan until the medium start's projects; --window: then on to that run's retirement or DAYS, what it made; --follow: then on until the Telescope completes; --last-run N, with --window and --follow: play to run N's end, the Telescope done or not, and table what it paid and what run N made; --bank: the Telescope never completes, its paid progress banked each day)
   hh-sim speed                                     native engine speed (ticks/s)
   hh-sim playlog LOG.jsonl [--json] [--milestones F] [--human-models F] [--today]   replay and measure a human's play log (--today: best-effort on today's rules)
-  hh-sim vs-human LOG.jsonl [--agents a,b] [--humans a,b] [--ticks N] [--json] [--threads T] [--milestones F] [--human-models F] [--include-accelerated] [--include-autoplayer] [--skilled: the log's record beside the skilled player alone, no replay]
+  hh-sim vs-human LOG.jsonl [--agents a,b] [--humans a,b] [--ticks N] [--json] [--threads T] [--milestones F] [--human-models F] [--include-accelerated] [--include-autoplayer] [--skilled [--agent SPEC]: the log's record beside the skilled player (or SPEC) alone, no replay]
                                                    the sim players on the log's game, beside the human
   hh-sim accelerate [--seed S] [--config F] [--agent SPEC] [--boost P,R,B | --no-boost] [--target milestone|quest|end]
                     [--budget TICKS] [--save RECORD]   debug: a fresh career on the autopilot (docs/simulator.md, Accelerators)

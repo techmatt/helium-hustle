@@ -1,0 +1,41 @@
+C:/Code/gdrive-sync/helium-hustle/playlogs/2026-11-28_21-42-42_30114f_seed-0.jsonl: seed 0, config 9329088e98431d7f, rules revision 54 (this engine plays 61): the human's play record over 1256 ticks; the skilled player on today's rules
+warning: config modules.attention.params.speculator_per_credit: not in the log; today's default "0.2" used
+warning: config modules.attention.params.speculator_per_unit: no longer a key; the log's "1.000000" dropped
+warning: config modules.demand.params.splash_max: not in the log; today's default "0.75" used
+warning: config modules.demand.params.splash_per_speculator: not in the log; today's default "0.12" used
+warning: config modules.demand.params.splash_share_max: not in the log; today's default "1" used
+warning: config modules.demand.params.splash_share_min: not in the log; today's default "0.2" used
+play record: 126 snapshots, 4 milestones, 0 landmarks, 36 events, 0 runs ended
+
+## Against the skilled player (`--skilled`: --agent planner:axis=2, in the Skilled column)
+
+The live autoplayer played to tick 1256: goals before it are its, not judged (`autoplayer`).
+
+| Goal | Human | Skilled | At/ahead |
+|---|---|---|---|
+| M1 First Light | run 1 day 67 | run 1 day 54 | autoplayer |
+| M2 First Shipment | run 1 day 227 | run 1 day 274 | autoplayer |
+| M3 Program Awakening | run 1 day 503 | - | autoplayer |
+| M4 First Retirement | - | - | - |
+| M5 Positive Credit Flow | - | - | - |
+| M6 Speed Becomes Useful | - | - | - |
+| M7 Boredom Management | - | - | - |
+| M8 Diversified Trade | - | - | - |
+| M9 Credit Surplus | - | - | - |
+| M10 Market Manipulation | - | - | - |
+| M11 First Major Project | - | - | - |
+| M12 Adversary Subverted | - | - | - |
+| M13 Ideology Influence | run 1 day 1137 | - | autoplayer |
+| M14 Timeline Unlocked | - | - | - |
+| quest qpower_boot_sequence | run 1 day 68 | run 1 day 55 | autoplayer |
+| quest qfirst_shipment | run 1 day 228 | run 1 day 275 | autoplayer |
+| quest qfull_load | run 1 day 675 | run 1 day 664 | autoplayer |
+| quest qtrade | run 1 day 845 | run 1 day 793 | autoplayer |
+| research basic_blueprints | run 1 day 97 | run 1 day 169 | autoplayer |
+| research advanced_blueprints | run 1 day 297 | run 1 day 389 | autoplayer |
+| research regolith_processing | run 1 day 483 | - | autoplayer |
+| research geopolitical_intelligence | run 1 day 854 | - | autoplayer |
+| first project done | - | - | - |
+| rank 5 this run, first | - | - | |
+| global projects done | 0 | 0 | |
+| credits a day, by run (`+` under way) | 9+ | 5+ | |

@@ -142,6 +142,8 @@ fn spec(skill: &str, axis: &str, k: usize, fixed: bool) -> String {
     let plan = if fixed { String::new() } else { format!(",plan={}", plan_name(axis, skill)) };
     match skill {
         "skilled" => format!("oracle:profile=4,commit={k}{plan}"),
+        // The planner (188) plays no plan: its axis is a knob.
+        "planner" => format!("planner:axis={k}"),
         _ => format!("author:commit={k}{plan}"),
     }
 }
@@ -491,7 +493,8 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         let skill: &'static str = match sk.as_str() {
             "skilled" => "skilled",
             "medium" => "medium",
-            other => return usage(format!("axes: unknown skill {other:?} (skilled, medium)")),
+            "planner" => "planner",
+            other => return usage(format!("axes: unknown skill {other:?} (skilled, medium, planner)")),
         };
         for ax in &axes {
             let Some(k) = AXES.iter().position(|a| a == ax) else {
@@ -514,7 +517,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     if way.fresh {
         let _ = writeln!(out, "medium from a new game{}", if way.handoff { ", 165's handoff (the medium plan committed to the axis until the medium start's projects)" } else { "" });
     }
-    let _ = writeln!(out, "players: {}", if way.fixed { "--fixed (130's committed players: the oracle's strategy table, 131's run-1 rule)" } else { "each axis's searched plan per skill (configs/sim/plans/, axis_<axis>_<skill>)" });
+    let _ = writeln!(out, "players: {}", if way.fixed { "--fixed (130's committed players: the oracle's strategy table, 131's run-1 rule)" } else { "each axis's searched plan per skill (configs/sim/plans/, axis_<axis>_<skill>); planner: no plan, the axis its knob" });
     let _ = writeln!(out, "| Skill | Axis | Seed | Reached | Runs | Projects done by then | Wall s |");
     let _ = writeln!(out, "|---|---|---|---|---|---|---|");
     let cases: Vec<Case> = results.into_iter().collect::<Result<_, _>>().map_err(Fail::Check)?;

@@ -348,11 +348,37 @@ fn balance_without_a_human_model_says_so() {
     assert!(out.contains("balance: run 1's real time not judged: the spec names no human model, author"), "{out}");
 }
 
+/// The planner (188) plays a game's opening and its record replays; its model holds a
+/// recipe for every content building and every command that makes something.
+#[test]
+fn the_planner_plays_and_models_all_content() {
+    let out = run(&grid("trace", "planner:axis=2", &["--max-ticks", "120"])).unwrap();
+    assert!(out.contains("replay ok"), "{out}");
+    assert!(out.contains("# goal "), "the planner's note names its goal: {out}");
+    let config = hh_core::Config::from_json(&std::fs::read_to_string(baseline()).unwrap()).unwrap();
+    let s = hh_core::Session::new(&config, 1, None).unwrap();
+    let v = s.rules.view(&s.state);
+    let m = hh_sim::agents::planner::model::Model::build(&s, &v, Some("humanist"), None);
+    let c = hh_core::content();
+    for b in &c.buildings {
+        assert!(m.recipe(&b.id).is_some(), "no recipe for building {}", b.id);
+    }
+    for cmd in c.commands.iter().filter(|x| x.effect.is_none() && !x.produces.is_empty()) {
+        assert!(m.recipe(&cmd.id).is_some(), "no recipe for command {}", cmd.id);
+    }
+    assert!(m.recipe("fund_humanist").is_some() && m.recipe("fund_nationalist").is_none(), "only its axis's Fund counts as score");
+    // One processor, nothing to do: the split puts it on the best earner.
+    let st: Vec<hh_core::Fx> = m.res.iter().map(|id| if id.starts_with('~') { hh_core::Fx::ZERO } else { v.amount(id) }).collect();
+    let credits = m.idx("credits");
+    let (n, _, rates) = m.split(&m.owned(&v), &[(credits, hh_core::Fx::from_int(100), None)], &st);
+    assert!(rates[credits] > hh_core::Fx::ZERO, "the split earns: {n:?}");
+}
+
 #[test]
 fn bad_grids_are_usage_errors() {
     for (agents, extra) in [
         ("smart", vec![]),
-        ("planner", vec![]),
+        ("planner:bogus=1", vec![]),
         ("author:bogus=1", vec![]),
         ("author", vec!["--humans", "warp"]),
         ("a=author,a=greedy", vec![]),

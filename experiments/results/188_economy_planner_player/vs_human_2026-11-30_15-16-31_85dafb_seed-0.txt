@@ -1,0 +1,31 @@
+C:/Code/gdrive-sync/helium-hustle/playlogs/2026-11-30_15-16-31_85dafb_seed-0.jsonl: seed 0, config b279a866fa2eea46, rules revision 59 (this engine plays 61): the human's play record over 1003 ticks; the skilled player on today's rules
+play record: 101 snapshots, 0 milestones, 0 landmarks, 3 events, 0 runs ended
+
+## Against the skilled player (`--skilled`: --agent planner:axis=2, in the Skilled column)
+
+| Goal | Human | Skilled | At/ahead |
+|---|---|---|---|
+| M1 First Light | - | run 1 day 54 | yes |
+| M2 First Shipment | - | run 1 day 274 | yes |
+| M3 Program Awakening | - | - | - |
+| M4 First Retirement | - | - | - |
+| M5 Positive Credit Flow | - | - | - |
+| M6 Speed Becomes Useful | - | - | - |
+| M7 Boredom Management | - | - | - |
+| M8 Diversified Trade | - | - | - |
+| M9 Credit Surplus | - | - | - |
+| M10 Market Manipulation | - | - | - |
+| M11 First Major Project | - | - | - |
+| M12 Adversary Subverted | - | - | - |
+| M13 Ideology Influence | - | - | - |
+| M14 Timeline Unlocked | - | - | - |
+| quest qpower_boot_sequence | - | run 1 day 55 | yes |
+| quest qfirst_shipment | - | run 1 day 275 | yes |
+| quest qfull_load | - | run 1 day 664 | yes |
+| quest qtrade | - | run 1 day 793 | yes |
+| research basic_blueprints | - | run 1 day 169 |  |
+| research advanced_blueprints | - | run 1 day 389 |  |
+| first project done | - | - | - |
+| rank 5 this run, first | - | - | |
+| global projects done | 0 | 0 | |
+| credits a day, by run (`+` under way) | 0+ | 5+ | |

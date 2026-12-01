@@ -71,55 +71,8 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   Blueprint Archive, Lunar Cartography and Foundation Grant done): rank 5 within one run (its plan searched from a new game since 170; *171:* scored on both cases, the new game first, then this medium start).
   Levers: `rank_base_score` for when, per-axis tool strength and nudges for parity, Fund
   identical on every axis. *Default (130):* rollouts keep their foresight.
-- **Players run plans; search finds the plans (Matt, 2026-11-28; 147).** *What to do* is
-  a plan (data: phases keyed to landmarks, never days: build order and labs, research
-  priority, banking targets, project choice, order and funding, pads and market, the
-  retirement trigger); *how to play it* is the agent. The author (medium) and the oracle
-  (skilled) run plans; tiers differ by plan quality and look frequency, plus the oracle's
-  rollouts, which choose among plan-level options at research, lab and phase switches and
-  project choice. The skilled plan without rollouts is the cheaper skilled proxy. *Every tier
-  (Matt, 2026-11-28; 148):* plans own the opening (build order and counts, when to buy
-  science and which research), the builder the fallback for what a plan leaves unset;
-  medium (`author`) runs a searched plan restricted to be coarser than skilled (fewer phases
-  and fields) at its normal looks, between casual and skilled. *Casual (Matt, 2026-11-28;
-  149):* its own coarse plan (`casual`, coarse or simpler), searched at casual's own looks
-  (`min_gap`), no longer the medium plan; it lands below medium and still makes real
-  run-1 progress (past the Blueprints, toward 1.3 and the projects); matching medium isn't
-  the goal. *Casual's research phase (Matt, 2026-11-28; 164):* casual's plan keeps a fixed
-  research phase after the Blueprints; the search may tune it but never take casual's
-  run-1 research back to the Blueprints alone. *Casual checks in more often (Matt,
-  2026-11-29; 170, answering 164-1):* a looser `min_gap` than 120 (*default, 170:* `CASUAL_KNOBS`), and
-  teaching the casual agent directly is fine (170: at sparse looks a plan's waiting
-  research keeps the science from projects); the test guards run 1 past the Blueprints.
-  *Teach casual first (Matt, 2026-11-29; 171):* its sparse-look purchases include land and
-  the Research Lab's circuits chain, as a casual human glancing in would; then loosen
-  `min_gap` only as far as the bar still needs ("somewhat"; *Matt, 2026-11-29, 171-1:*
-  170's gap kept, simplest and least disruptive; casual may check in more often later). *Sparse looks (Matt, 2026-11-28; 154, replacing 149's `reserve=0,loads=40`):*
-  at a look every player resolves a whole purchase chain (buys what the target needs,
-  inputs like a Solar Panel's titanium included, from credits past the price) and never
-  leaves a dependency for the next look; casual leans on programs between looks (selling,
-  loading and launching, buying inputs), and where it can't, that is reported as a
-  design finding about automation; casual's only knob is `min_gap` (its look
-  frequency; *default, 170:* above the author's `hand_gap`, where sparse play starts; Matt's logged gaps are reported beside it for reference), and its
-  bar is real run-1 progress that doesn't hinge on a knob. *The gate (Matt, 2026-11-28;
-  154):* working toward an input's maker before buying it, and the energy reserve not
-  redirecting to a Solar Panel short of inputs, stay sparse-look rules (gap past
-  `hand_gap`); at frequent looks they cost medium and skilled their run-1 projects.
-  `hh-sim search` finds each tier's plan offline by rollout on a few seeds, scored
-  lexicographically (run 1's projects, then quest and milestone timing, then wasteful
-  buying, then credits; *Matt, 2026-11-28; 164:* wasteful buying is the credits spent
-  buying resources the player could make, ranked below the landmark days and above the
-  credits tiebreak; *default (164):* regolith, ice, titanium and propellant, all of run 1,
-  not science),
-  seeded with a plan from Matt's record (an existence proof, not a target) and the
-  hand-tuned rule; one committed file per rules revision; its default run about 30 minutes.
-  *Skilled's plan (Matt, 2026-11-29; 164):* the committed propellant-researching plan stays
-  over the score's best (`skilled_score_best`), which overfit its search seeds. *Fresh seeds
-  (Matt, 2026-11-29; 170):* `--write` first plays the plan on seeds outside the search's and
-  refuses one that falls well short there (`--force` writes it anyway); *default (170):*
-  well short is a share of landmark cases (run-1 projects, rank 5, casual's bar) under 3/4
-  of the search seeds', or days a seed over 120% of theirs.
-  Other rungs move onto plans only where simple; the fixtures stay ([agents.md](../agents.md), *Plans*).
+- **Players run plans; search finds the plans (147), and the planner (188):**
+  [sim-players.md](sim-players.md).
 - **Human floor (Matt, 2026-11-28; 147).** `vs-human --skilled` reports per milestone
   whether the skilled player is at or ahead of each logged human career; behind on a run-1
   milestone is a warning (kind `human`, `warning_checks.py --human`), never gating.

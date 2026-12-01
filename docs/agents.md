@@ -6,8 +6,7 @@ The simulator's players (`crates/hh-sim/src/agents/`). What they're measured aga
 
 ## Roster
 
-Each player has one job (131's review): balance work reads the three tiers, the fixtures
-guard engine and agent code.
+Each player has one job (131): balance work reads the tiers, the fixtures guard the code.
 
 | Player (spec) | Role | Read by |
 |---|---|---|
@@ -18,10 +17,10 @@ guard engine and agent code.
 | `proxy` (`author:plan=skilled`) | **Cheaper skilled proxy**: the skilled plan without rollouts, checked against the oracle | `hh-sim search --agent` |
 | `handsoff` | **Measure**: Act 1's exit, automation alone ([rulings/sim.md](rulings/sim.md)) | ladder *Hands-off*, `HANDSOFF_PIN` |
 | `oracle` | **Skilled tier**: the author steered by rollouts, future included ([oracle.md](oracle.md)); on a plan (`plan=skilled`) its strategies are plan options | `ceiling.json` (no plan: the strategy table), `axes` skilled (`profile=4,commit=k,plan=axis_<axis>_skilled`), `vs-human --skilled` (`oracle:profile=4,plan=skilled`) |
+| `planner` (`planner:axis=k`) | **Economy model** (188, *The planner*): no plan | `axes --skills planner`, `vs-human --skilled --agent` |
 | human models (`configs/sim/humans.json`) | **Human model**: real minutes from looks; not a player | ladder `--humans`, `vs-human` |
 
-Each is read by a check or a tier. Not built: `planner` (plans across retirements without
-peeking; hook `Agent::new_run`).
+Each is read by a check or a tier.
 
 **Missing for balance work** (not built): a human-calibrated tier from Matt's logged
 careers (`vs-human --skilled` sets one beside it).
@@ -72,27 +71,21 @@ only the tiers whose score moved (a hand-picked one, `chosen` or `kept`, is not 
 `--require R` (a read, never written) scores out a run 1 without research `R`.
 
 **Arc plans (183): `hh-sim search --arc --tier axis_<axis>_skilled`** (`search/arc.rs`'s
-module doc: layout, score). 26 integers (`arc` in a plan) compiled onto the
-tier's run-1 phases: per run 2 and 3, building and lab counts in a `skip` phase (an entry
-stalled `SKIP_DAYS` is dropped; labs never). Run 3's is `chain` (186,
-`arc::circuits_chain`): each Fabricator's inputs before it, its research first and kept
-from the Telescope, a stall deferred once, then dropped alone. Research toggles; run 1's
-retire trigger; the Telescope's `share` of each cost's surplus (in a build-out, only science
-and circuits). Run 2's phase starts at `run:2+<run 1's last landmark>` (`a+b`: both),
-so run 2's opening plays run 1's. ±1 ascent, a step one batch, local or `--farm DIR`
-(docs/experiments.md). Played `--bank` (the Telescope
-never completes, as at 100,000 a cost); after run-1 projects and the arc played, run 3's
-funding in thousandths of the rules-59 costs, `4 × min + sum` a seed;
-`--write`, `--force` as above.
+module doc). 26 integers (`arc` in a plan)
+compiled onto the tier's run-1 phases: runs 2 and 3's building and lab counts, research
+toggles, run 1's retire trigger, the Telescope's `share` of each cost's surplus. ±1 ascent,
+a step one batch, local or `--farm DIR` (docs/experiments.md), played `--bank`; `--write`,
+`--force` as above.
 
 ## Rules every player follows
 
-- **The view and actions only.** An agent gets a `Player`: `view()` (the engine's `View`, as
-  the web client gets it, less the fields no sim player reads: `Rules::agent_view`) and `apply(action)`. It never sees the state: what an agent needs
-  that the view lacks goes into the view. The one exception is the oracle's privilege (Matt's ruling: it may see the
-  future), its privileged seats: `Player::state()` (the whole state), `Player::session()`
-  (the session, for its milestone tracker) and `Player::fork()`, a copy of the game to play
-  ahead on (`Session::fork`). It still acts only through `apply`.
+- **Actions only; the view for most.** An agent gets a `Player`: `view()` (the engine's `View`
+  less the fields no sim player reads: `Rules::agent_view`) and `apply(action)`. Sim players
+  may read the content tables and the config directly (Matt, 2026-11-30; rulings/sim-players.md).
+  The oracle also takes the privileged seats `Player::state()`, `Player::session()` and
+  `Player::fork()` (a copy of the game to play ahead on); the planner reads the session
+  (rules, config, state) and does not fork. The other rungs read the view alone. Every
+  player acts only through `apply`.
 - **Game time only.** A player acts at a look, then says how many ticks to skip to its next
   (`Agent::next_look`, below): no speed or attention setting touches a game. Real time is a
   human model's projection afterwards ([principles.md](principles.md#players-and-human-models)).
@@ -116,15 +109,14 @@ funding in thousandths of the rules-59 costs, `4 × min + sum` a seed;
 | `handsoff` | **Automation alone**: the author's until `if` opens, then from the next run the best known loadout (`configs/sim/handsoff_loadout.txt`, below) at each reset; its one hand is a stale-run retirement. |
 | `oracle` | The **ceiling** ([oracle.md](oracle.md)). Profiles: `profile` 0 milestones, 1 credits, 2 ideology, 3 builder, 4 quests. |
 
-Knobs and defaults: each rung's `KNOBS` and its `k.get(name, default)` calls; `hh-sim
-agents` lists the rungs.
+Knobs and defaults: each rung's `KNOBS` and `k.get(name, default)` calls (`hh-sim agents`).
 
 Research: the author's `next_research` (handsoff and the oracle inherit it), never
 `agents::NEVER_BUY`.
 
 ## The builder (`builder.rs`)
 
-A scored build order, roughly the Godot optimizer's greedy over purchase orderings. Each unlocked
+A scored build order. Each unlocked
 building scores its base weight (`WEIGHTS`: Data Center first; Storage Depot and Battery
 none, bought only when a price needs them, below) times its keep percent per copy owned (per
 building in `WEIGHTS`; `decay` sets one for all; only a signal below lifts a Refinery over
@@ -155,11 +147,6 @@ always needs a Refinery and a hand look), and a pad it empties takes
 its cargo pick in the same look (else the standing cycle reloads the old good). The hands-off loadout
 sets `set pads he3 up to 1`.
 
-A hand-played command (`hand_command`, greedy's): launch a full fueled pad; fuel a full pad;
-load when a load of its good waits; Buy Science while short of the next Blueprints on
-sale; buy the target's missing titanium, regolith or ice from
-credits past its price; else Cloud Compute (Idle without the energy).
-
 ## The program author (`author.rs`)
 
 The program author, the medium tier and the base of the casual, hands-off and oracle
@@ -176,23 +163,38 @@ run would retire. The soonest not already true is its gap, clamped to
 waits for its target or `max_gap`; random looks every `every` ticks; a forced retirement wakes
 any player. Looks are sparse past `hand_gap`; the casual player (its long `min_gap`) writes the standing cycle.
 
-A hand plan is also rewritten to run its due lines again once the pointer passed into its
-filler, never over one that reaches the next look.
-
 **The hands-off player** (`handsoff.rs`): its programs are data,
-`configs/sim/handsoff_loadout.txt` (the form: `agents/loadout.rs`; what its tabs do: the
-file's header), replaced when the rules or the best loadout change (then re-pin
-`HANDSOFF_PIN`; a refused tab panics). Each reset it puts the file's tabs in through the
-library (saved as `hands-off N`) and seats processors by its `seat` line; a tab reading
-research not yet done goes in without those `if` blocks and is rewritten once it is.
+`configs/sim/handsoff_loadout.txt` (the form: `agents/loadout.rs`; its tabs: the file's
+header), replaced when the rules or the best loadout change (then re-pin `HANDSOFF_PIN`).
+Each reset it loads the tabs through the library and seats processors by its `seat` line.
 
 ## The oracle (`oracle/`)
 
 The ceiling: the author steered by rollouts on copies of the game, the future included:
 [oracle.md](oracle.md).
 
+## The planner (`planner/`, 188)
+
+A model of the economy: no plan, no author. Each look:
+
+- **Goal**: a basket read from the active quest's condition in `content/events.json`
+  (a building's price; cargo to launch; launch credits; the quest's rank as Fund score on its `axis`
+  knob; a project's unpaid costs), plus up to three open timeline projects under 3,000
+  units of cost; with none, 3,000 more credits.
+- **Model** (`model.rs`): every content building and command as a recipe, pads as a
+  converter from the shipments config; nothing per building. A steady-state solve gives
+  each rate; steps go to the command (with what feeds it) that cuts the basket's days most.
+- **Purchases**: each buildable building, alone, with the makers of what it would run
+  short of, with a pad for a good it makes; each useful research. A chain scores the days
+  to afford it piece by piece plus the basket's days after; the best is bought in order.
+- **Program**: one cycle matching the step split; credits are earned first when a spend
+  outruns them. Basket projects are funded at the cap when nothing is being saved for.
+  It retires when forced, or stalled (`stale` days, no buy, no chain).
+
+Not built: a fork check of the model's picks, a retirement horizon, boredom tools. Its
+note (`trace --economy`): the goal, its days, the binding resource.
+
 ## Adding a rung
 
-A rung is a module under `agents/` implementing `Agent` (`act`, `next_look`, and `new_run` for
-plans across retirements), named in `agents::build` and `RUNGS`, reading only the `Player`. A test plays it
-in a small grid (`crates/hh-sim/tests/cli.rs`).
+A rung is a module under `agents/` implementing `Agent` (`act`, `next_look`, `new_run`),
+named in `agents::build` and `RUNGS`. A test plays it in a small grid (`tests/cli.rs`).

@@ -32,10 +32,11 @@ $S summarize out/experiments/ladder/games.jsonl      # each game's runs, milesto
 $S compare --config-b configs/other.json      # two configs, paired on the same seeds
 $S compare --set boredom.base_cap=500         # a param (or module.variant=name) against the base
 $S balance                                    # the judge's missed targets, as balance: lines (~5 s)
-$S trace --agents author --retirements 2      # one career (the grid's first agent at --first-seed; --retirements at least 1): actions, the agent's notes (#; the oracle's carry its last plan note and the author's look), the career log
+$S trace --agents author --retirements 2      # one career (the first agent at --first-seed; --retirements at least 1): actions, notes (#), the career log
 $S trace --lines                              # ... and each day's program lines run, in queue order
 $S trace --agents oracle --first-seed 2 --at 1500   # the state at a tick: what walls a run in
-$S agents                                     # the ladder's rungs (specs: agents.md, *Roster*)
+$S trace --economy --run 3 --every 50   # a run over time: stocks, rates, buys, why
+$S agents                                     # the rungs (agents.md, *Roster*)
 $S speed                                      # native engine speed
 node scripts/wasm-speed.mjs                   # the same in wasm (on web/src/wasm)
 $S params --write                             # docs/rules param tables from REGISTRY (a test fails when stale)
@@ -86,7 +87,7 @@ column (`yes`: met at or before the human by run then day, or the human never di
 milestones, main quests and first project; a run-1 one the skilled player is behind on
 prints `warning: human floor: ...` (`--json`: `human_floor`), and `warning_checks.py --human` runs it over every recorded, unaccelerated
 log. The skilled side's play: `trace --agents oracle:profile=4,plan=skilled --first-seed <seed>` when
-the log's config is the baseline's (146). Alone: no `--agents` or `--humans`. A log from
+the log's config is the baseline's (146). Alone: no `--agents` or `--humans` (`--agent SPEC`: that player instead). A log from
 before 135 has no record and says so; one from before 147 has no quest or research rows on
 its side. Logs land where web/README.md, *Play logs*, says (Matt's in
 `C:\Code\gdrive-sync\helium-hustle\playlogs\`, kept for good).
@@ -143,7 +144,7 @@ fresh seeds: `python scripts/seeds.py next N` prints the next N; `--take` also m
 free* past them (every seed below it counts as spent). The item records its range here and in
 its write-up. Before freezing a long read, every player and knob changed since its last full
 dev career plays one. **Dev seeds** 1-3 are for development, on/off checks and the standing specs
-(`ladder.json`, `ceiling.json`, `balance.json` start at 1).
+(the standing specs start at 1).
 
 Spent (superseded reads marked *sup.*): 1-3 and 100-103 (005, development), 1000-1004 (005,
 rev-2 baseline), 2000-2003 (005, a compare), 3000-3009 (008), 3010-3015
@@ -151,9 +152,9 @@ rev-2 baseline), 2000-2003 (005, a compare), 3000-3009 (008), 3010-3015
 loadouts), 4-8 (036, development), 3024-3039 (036, sup.), 3040-3047 (036, hands-off against
 main), 3048-3055 (037, sup.), 3056-3063 (037, verbs: hands-off share), 3064-3071 (038,
 sup.), 3072-3079 (038, done steps), 3080-3087 (039, hands-off retire and fund lines),
-0 (041, tuning), 3088-3093 (041, autopilot; 042, development), 3094-3096 (042), 3097-3104 (044), 3105-3112 (046, paired), 3113-3118 (060, sup.), 3119-3124 (060, loadouts), 3125-3130 (061, hands-off loadout), 3131-3136 (062, hands-off retire line), 3137-3142 (065, step-cost players, fresh read), 3143-3146 (074, the author's run-1 opening), 3147-3155 (130, sup. and final reads), 3156-3158 (131, a pre-fix final read), 3159-3161 (131, final read), 3162-3163 (147, sup.), 3164-3165 (147, skilled run-1 final read, with seed 0), 3166-3167 (148, the skilled run-1 final read on plans, with seed 0), 200-205 and 3168-3171 (149, casual), 3172-3177 (154, casual at sparse looks, final read), 3178-3181 (164, every tier's searched plan against its rules-54 plan, final read), 1100-1115 (170, 171: `--write`'s fresh check, reused), 3182-3185 (170, final read), 3186-3197 (171, final reads), 3198-3205 (178, sizing and fresh reads), 3206-3241 (180, dev, calibration and fresh reads), 3242-3243 (183, native = wasm farm check), 3244-3275 (185, 186: sizing and fresh reads).
+0 (041, tuning), 3088-3093 (041, autopilot; 042, development), 3094-3096 (042), 3097-3104 (044), 3105-3112 (046, paired), 3113-3118 (060, sup.), 3119-3124 (060, loadouts), 3125-3130 (061, hands-off loadout), 3131-3136 (062, hands-off retire line), 3137-3142 (065, step-cost players, fresh read), 3143-3146 (074, the author's run-1 opening), 3147-3155 (130, sup. and final reads), 3156-3158 (131, a pre-fix final read), 3159-3161 (131, final read), 3162-3163 (147, sup.), 3164-3165 (147, skilled run-1 final read, with seed 0), 3166-3167 (148, the skilled run-1 final read on plans, with seed 0), 200-205 and 3168-3171 (149, casual), 3172-3177 (154, casual at sparse looks, final read), 3178-3181 (164, every tier's searched plan against its rules-54 plan, final read), 1100-1115 (170, 171: `--write`'s fresh check, reused), 3182-3185 (170, final read), 3186-3197 (171, final reads), 3198-3205 (178, sizing and fresh reads), 3206-3241 (180, dev, calibration and fresh reads), 3242-3243 (183, native = wasm farm check), 3244-3275 (185, 186: sizing and fresh reads), 3276-3283 (188).
 
-Next free: 3276
+Next free: 3284
 
 ## `run` and `replay`
 

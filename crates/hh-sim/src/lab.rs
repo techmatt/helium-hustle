@@ -34,6 +34,12 @@ struct Grid {
     lines: bool,
     /// `trace --at T`: the state at career tick T instead of the trace.
     at: Option<u64>,
+    /// `trace --economy`: one career's economy over time ([`economy_trace`]).
+    economy: bool,
+    /// `trace --economy --run N`: only that run.
+    run: Option<u32>,
+    /// `trace --economy --every D`: a sample every D days (default 50).
+    every: Option<u64>,
 }
 
 /// Players, comma-separated; a piece with `=` after a spec with knobs is
@@ -74,6 +80,9 @@ fn parse(args: &[String]) -> Result<Grid, Fail> {
         match a.as_str() {
             "--lines" => g.lines = true,
             "--at" => g.at = Some(num(a, val(a)?)?),
+            "--economy" => g.economy = true,
+            "--run" => g.run = Some(num::<u32>(a, val(a)?)?),
+            "--every" => g.every = Some(num::<u64>(a, val(a)?)?.max(1)),
             "--agents" => g.agents = Some(agent_list(&val(a)?)),
             "--humans" => g.humans = Some(list(&val(a)?)),
             "--seeds" => g.seeds = Some(num(a, val(a)?)?),
@@ -139,8 +148,11 @@ impl Grid {
         if self.config_b.is_some() && !config_b {
             return usage("--config-b is compare's");
         }
-        if (self.lines || self.at.is_some()) && cmd != "trace" {
-            return usage("--lines and --at are trace's");
+        if (self.lines || self.at.is_some() || self.economy) && cmd != "trace" {
+            return usage("--lines, --at and --economy are trace's");
+        }
+        if (self.run.is_some() || self.every.is_some()) && !self.economy {
+            return usage("--run and --every are trace --economy's");
         }
         Ok(())
     }
@@ -230,6 +242,9 @@ pub fn run(cmd: &str, args: &[String]) -> Result<String, Fail> {
             let l = g.load(g.spec(&path)?)?;
             let s = &l.spec;
             let (config, scenario) = experiment::first_cell(s, &read_text).map_err(Fail::Usage)?;
+            if g.economy {
+                return economy_trace(&config, scenario.as_ref(), s.first_seed, &s.agents[0], s.retirements, s.max_ticks, &l.milestones, g.run, g.every.unwrap_or(50));
+            }
             // With --at, the career runs to that tick whatever its retirements.
             let game = crate::career::Game {
                 config: &config,
@@ -460,4 +475,94 @@ pub fn wasm_speed_line() -> String {
         Ok(o) => format!("engine speed, wasm: failed ({})", String::from_utf8_lossy(&o.stderr).trim()),
         Err(e) => format!("engine speed, wasm: not measured (node: {e})"),
     }
+}
+
+/// `trace --economy` (188): one career's economy over time, for any player. A line for
+/// each look that bought something (what, and the player's note: its goal, the days it
+/// counts, the binding resource, what it saves for), and a sample every `every` days:
+/// stocks with their change a day, buildings owned, launches and launch pay so far this
+/// run, the inputs buildings are starved of. `run`: only that run.
+#[allow(clippy::too_many_arguments)]
+fn economy_trace(config: &Config, scenario: Option<&hh_core::Scenario>, seed: u64, agent: &str, retirements: u32, max_ticks: u64, ms: &crate::milestones::Milestones, run: Option<u32>, every: u64) -> Result<String, Fail> {
+    use crate::agents::{self, Player};
+    use std::collections::BTreeMap;
+    struct Econ {
+        out: String,
+        only: Option<u32>,
+        every: u64,
+        retirements: u32,
+        run: u32,
+        next: u64,
+        owned: BTreeMap<String, u32>,
+        done: usize,
+    }
+    impl crate::career::Watch for Econ {
+        fn acted(&mut self, p: &mut Player, agent: &dyn agents::Agent) {
+            let note = agent.note();
+            let trade = p.state().run.stats.trade_credits;
+            let v = p.view();
+            if v.run != self.run {
+                self.run = v.run;
+                self.next = 0;
+                self.owned.clear();
+                self.done = 0;
+                if self.only.is_none_or(|r| r == v.run) {
+                    let _ = writeln!(self.out, "\n## Run {}", v.run);
+                }
+            }
+            let mut bought: Vec<String> = Vec::new();
+            for b in &v.buildings {
+                let had = self.owned.insert(b.id.to_string(), b.owned).unwrap_or(0);
+                if b.owned > had && v.day > 0 {
+                    bought.push(format!("{} x{}", b.id, b.owned - had));
+                }
+            }
+            let done = v.research.iter().filter(|r| r.done).count();
+            if done > self.done && v.day > 0 {
+                bought.push(format!("{} research", done - self.done));
+            }
+            self.done = done;
+            if self.only.is_some_and(|r| r != v.run) {
+                return;
+            }
+            if !bought.is_empty() {
+                let _ = writeln!(self.out, "day {:>5}  bought {}  # {note}", v.day, bought.join(", "));
+            }
+            if v.day >= self.next {
+                self.next = v.day + self.every;
+                let stocks: Vec<String> = v
+                    .resources
+                    .iter()
+                    .filter(|r| (r.amount != Fx::ZERO || r.change_per_day != Fx::ZERO) && r.id != "land" && r.id != "processors")
+                    .map(|r| format!("{} {} ({:+.1}/d)", r.id, r.amount.floor_int(), r.change_per_day.to_f64()))
+                    .collect();
+                let owned: Vec<String> = v.buildings.iter().filter(|b| b.owned > 0).map(|b| format!("{} {}", b.id, b.owned)).collect();
+                let starved: Vec<&str> = agents::starved_inputs(v).into_iter().collect();
+                let _ = writeln!(
+                    self.out,
+                    "day {:>5}  stocks: {}\n           buildings: {}; processors {}; shipments {}, launch pay {} of {} credits earned; starved of: {}\n           # {note}",
+                    v.day,
+                    stocks.join(", "),
+                    owned.join(", "),
+                    v.processors,
+                    v.run_stats.shipments,
+                    trade.floor_int(),
+                    v.run_stats.credits_earned.floor_int(),
+                    if starved.is_empty() { "-".to_string() } else { starved.join(", ") },
+                );
+            }
+        }
+        fn tick(&mut self, s: &mut Session) -> Result<(), String> {
+            s.advance(1);
+            Ok(())
+        }
+        fn done(&self, s: &Session) -> bool {
+            s.state.career.retirements >= self.retirements
+        }
+    }
+    let mut s = Session::new(config, seed, scenario).map_err(Fail::Usage)?;
+    let mut a = agents::build(agents::named(agent).1, seed, ms).map_err(Fail::Usage)?;
+    let mut w = Econ { out: format!("{agent}, seed {seed}: bought lines carry the player's note at that look; samples every {every} days\n"), only: run, every, retirements, run: 0, next: 0, owned: BTreeMap::new(), done: 0 };
+    crate::career::drive(&mut s, a.as_mut(), max_ticks, &mut w).map_err(Fail::Usage)?;
+    Ok(w.out)
 }
