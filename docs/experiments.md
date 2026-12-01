@@ -128,6 +128,36 @@ untangling them (one variant deadlocked every career). A paired before/after use
 `--first-seed`; the seed-to-seed spread of run-1 project completion is wide (fresh seed triples of one player
 differ by as much), so a 3-seed difference of one or two cases is noise.
 
+## Farming a search
+
+An arc search step (`hh-sim search --arc`, [agents.md](agents.md)) is one batch of cases,
+conductor's "seed range" being the case range: `hh-sim farm <batch args> --seed F --games C
+--out O` plays cases F to F + C (`--fingerprint`: rules, content and plan-file hashes, two cases' hash).
+`--farm DIR` hands each step to `farm-seeds` (`scripts/farm/farm-seeds`, first on PATH, is a
+native stand-in for a test without a broker); without it the step plays on `--threads`.
+The wasm bundle is `crates/hh-farm`, built by `node scripts/farm/build.mjs BUNDLE`;
+`node scripts/farm/run.mjs BUNDLE F C OUT -- <batch args>` plays a shard in Node, and its
+output is byte-identical to native's (183: 12 cases on each axis,
+fingerprints equal). Wasm has no clock: sim code a bundle runs keeps `Instant` behind
+`cfg(not(target_arch = "wasm32"))` (it panicked as `unreachable`). Cost (183, quiet box):
+a case is ~0.35 s native, one thread, ~0.53 s in Node; a step of 26 coordinates is up to
+53 plans × seeds (424 cases at 8 seeds), ~30 s on 6 local threads. The section for
+`conductor.toml` (planner's file):
+
+```toml
+[remote]
+dir = "."
+port = 5339
+native_build = ["cargo", "build", "--release", "-p", "hh-sim"]
+native = ["target/release/hh-sim.exe", "farm", "{args}", "--seed", "{first}", "--games", "{count}", "--out", "{out}"]
+build = ["node", "scripts/farm/build.mjs", "{bundle}"]
+bundle_js = "farm.mjs"
+fingerprint = ["target/release/hh-sim.exe", "farm", "--fingerprint"]
+shard_seeds = 8
+seed_seconds = 0.5
+main_slots = 6
+```
+
 ## Reads against another revision
 
 Every read of another tree runs from that tree's root (*Paths*, above): a base binary run in

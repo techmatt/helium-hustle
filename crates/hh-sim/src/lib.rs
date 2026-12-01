@@ -12,6 +12,7 @@ pub mod autopilot;
 pub mod axes;
 pub mod career;
 pub mod experiment;
+pub mod farm;
 pub mod gates;
 pub mod human;
 pub mod lab;
@@ -51,9 +52,13 @@ pub const USAGE: &str = "usage:
   hh-sim agents                                    the ladder's rungs
   hh-sim search [--tier T] [--seeds N] [--first-seed S] [--budget N] [--threads T] [--max-ticks N] [--start a,b] [--write] [--eval NAME] [--agent SPEC] [--knobs k=v,...] [--stale] [--require R] [--fresh-first S] [--force]
                                                    plans by rollout (--tier skilled, medium, casual, axis_<axis>_<skill>; configs/sim/plans/, read at run time; --write: the tier in place, once it holds up on fresh seeds (default the search seeds + 1000, or --fresh-first S; --force writes one well short there); --stale: search again only tiers whose plan's recorded score moved, with --threads and --write only, a hand-picked tier searched but not written; --eval: one plan's run-1 table, --agent: a player's; --knobs: the author knobs plans play at; --require R: a read scoring out a run 1 without research R)
+  hh-sim search --arc --tier axis_<axis>_skilled [--seeds N] [--first-seed S] [--steps N] [--threads T] [--start 1,2,...] [--farm DIR] [--fresh-first S] [--write]
+                                                   the skilled axis players' arc plans (26 integers, docs/agents.md): ±1 ascent, each step one batch (--farm: through conductor's farm-seeds)
+  hh-sim farm <batch args> --seed F --games C [--out O] | hh-sim farm --fingerprint
+                                                   a search batch's cases F .. F + C, one line each (conductor's remote workers; docs/experiments.md)
   hh-sim axes [--seeds N] [--first-seed S] [--skills skilled,medium] [--axes a,b] [--runs N] [--max-ticks N]
-              [--config F] [--set module.key=value]... [--threads T] [--fixed] [--fresh [--handoff]] [--window DAYS [--follow]] [--last-run N]
-                                                   the ideology players on their axis plans: run and day each first reaches rank 5, the parity bars (--fresh: medium from a new game; --handoff: 165's stopgap, the medium plan until the medium start's projects; --window: then on to that run's retirement or DAYS, what it made; --follow: then on until the Telescope completes; --last-run N, with --window and --follow: play to run N's end, the Telescope done or not, and table what it paid and what run N made)
+              [--config F] [--set module.key=value]... [--threads T] [--fixed] [--fresh [--handoff]] [--window DAYS [--follow]] [--last-run N] [--bank]
+                                                   the ideology players on their axis plans: run and day each first reaches rank 5, the parity bars (--fresh: medium from a new game; --handoff: 165's stopgap, the medium plan until the medium start's projects; --window: then on to that run's retirement or DAYS, what it made; --follow: then on until the Telescope completes; --last-run N, with --window and --follow: play to run N's end, the Telescope done or not, and table what it paid and what run N made; --bank: the Telescope never completes, its paid progress banked each day)
   hh-sim speed                                     native engine speed (ticks/s)
   hh-sim playlog LOG.jsonl [--json] [--milestones F] [--human-models F] [--today]   replay and measure a human's play log (--today: best-effort on today's rules)
   hh-sim vs-human LOG.jsonl [--agents a,b] [--humans a,b] [--ticks N] [--json] [--threads T] [--milestones F] [--human-models F] [--include-accelerated] [--include-autoplayer] [--skilled: the log's record beside the skilled player alone, no replay]
@@ -253,6 +258,9 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     }
     if cmd == "search" {
         return search::run(rest);
+    }
+    if cmd == "farm" {
+        return farm::cli(rest);
     }
     let o = parse(rest)?;
     if cmd != "replay" && cmd != "objectives" && !o.rest.is_empty() {

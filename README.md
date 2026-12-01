@@ -53,6 +53,7 @@ cargo run -q -p hh-sim -- run --seed 1 --ticks 365 --policy script
 cargo run -q --release -p hh-sim -- ladder   # the agent ladder: ~20 s
 node web/scripts/build-wasm.mjs              # -> web/src/wasm; ~80 s cold, <1 s when inputs are unchanged
 node scripts/wasm-smoke.mjs                  # native = wasm on that build; ~1 s
+node scripts/farm/build.mjs out/farm-bundle  # the remote workers' bundle (crates/hh-farm); ~100 s cold, ~35 s warm
 python scripts/warning_checks.py             # warning checks: ~1 s, up to 2 min when parity or balance runs (--help)
 cd web && npm ci && npm run dev              # the browser UI (web/README.md)
 cd web && npm run wasm && npm test           # the web fast lane, ~1.5 s once web/src/wasm exists

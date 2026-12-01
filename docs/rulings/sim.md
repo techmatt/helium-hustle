@@ -22,7 +22,14 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   owes credits; the oracle plays its plan without rollout changes while an act capstone is
   open. While a phase's build order is short and still progressing, an act
   capstone takes only spare science and circuits, and a building eating a cost it is taking
-  pauses once the capstone needs none of what it makes (*defaults, 178*).
+  pauses once the capstone needs none of what it makes (*defaults, 178*). *Arc plans (Matt,
+  2026-11-30; 183):* the skilled axis players' plans are a small integer vector for the
+  whole arc (per-run building targets, research, a retire trigger, the Telescope's share of
+  each resource), stalled building targets skipped (labs kept), searched by ±1 coordinate ascent and scored
+  by what run 3 funds of a Telescope no run completes, each cost normalized by its rules-59
+  cost (`4 × min + sum`: *default, 183*); no He-3 requirement. A climb step is one batch,
+  farmable on remote workers (`hh-sim farm`). 184 runs the searches and re-sizes the
+  Telescope from run 3's net funding (Matt, message 5534).
 - **Agent code is player code (022, default).** Sim agents' numbers (knob defaults, weights,
   caps) are strategy, not rules, so CLAUDE.md's "no defaults in code" does not cover them; a
   number that mirrors a config or content value says so in a comment.

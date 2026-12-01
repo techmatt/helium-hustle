@@ -277,6 +277,10 @@ fn stale(config: &Config, threads: usize, write: bool) -> Result<String, Fail> {
 /// [--max-ticks N] [--start a,b] [--write] [--eval NAME] [--agent SPEC] [--knobs k=v,...]
 /// [--stale] [--require R] [--fresh-first S] [--force]`.
 pub fn run(args: &[String]) -> Result<String, Fail> {
+    // `--arc` (183): the skilled axis tiers' arc plans, their own search (`search::arc`).
+    if args.iter().any(|a| a == "--arc") {
+        return super::arc::run(args);
+    }
     // Defaults: dev seeds 100-103 (the final read takes fresh ones), and a budget whose
     // run is ~12 minutes on 4 threads (147: 3,920 plans in 715 s), inside the ~30
     // minutes Matt asked of the default.

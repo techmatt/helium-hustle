@@ -1,0 +1,12 @@
+case 10 seed 100 ruling 0 arc 1 funded 3437,370,140,2268 done - run3 1389,7631,2731
+case 11 seed 101 ruling 1 arc 1 funded 3326,376,143,2248 done - run3 1388,7766,2846
+case 12 seed 100 ruling 0 arc 1 funded 3437,370,140,2268 done - run3 1389,7631,2731
+case 13 seed 101 ruling 1 arc 1 funded 3326,376,143,2248 done - run3 1388,7766,2846
+case 14 seed 100 ruling 0 arc 1 funded 3437,370,140,2268 done - run3 1389,7631,2731
+case 15 seed 101 ruling 1 arc 1 funded 3326,376,143,2248 done - run3 1388,7766,2846
+case 16 seed 100 ruling 0 arc 1 funded 3437,370,140,2268 done - run3 1389,7631,2731
+case 17 seed 101 ruling 1 arc 1 funded 3326,376,143,2248 done - run3 1388,7766,2846
+case 18 seed 100 ruling 0 arc 1 funded 3437,370,140,2268 done - run3 1389,7631,2731
+case 19 seed 101 ruling 1 arc 1 funded 3326,376,143,2248 done - run3 1388,7766,2846
+case 20 seed 100 ruling 0 arc 1 funded 3437,370,140,2268 done - run3 1389,7631,2731
+case 21 seed 101 ruling 1 arc 1 funded 3326,376,143,2248 done - run3 1388,7766,2846

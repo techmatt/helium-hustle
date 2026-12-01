@@ -65,6 +65,10 @@ pub struct Plan {
     /// phases replace 131's hard-wired run-1 rule (labs, bank, side-by-side funding).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub axis: Option<String>,
+    /// The arc parameters the phases were compiled from (183, `search::arc`): a skilled
+    /// axis plan's integers, kept so a later search starts from them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub arc: Vec<i64>,
     pub phases: Vec<Phase>,
 }
 
@@ -129,6 +133,13 @@ pub struct Phase {
     /// its 1.6 phase's).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub retire: bool,
+    /// Skip build-order entries that make no progress instead of stalling on them (183:
+    /// the arc plans' targets, `search::arc`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub skip: bool,
+    /// The capstone's share of each resource's surplus, in percent (183).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub share: BTreeMap<String, u32>,
 }
 
 fn is_zero(x: &u32) -> bool {
@@ -137,6 +148,11 @@ fn is_zero(x: &u32) -> bool {
 
 /// Whether a landmark is met in the view.
 pub fn met(v: &View, landmark: &str) -> bool {
+    // `a+b` (183): both met (an arc plan's run-2 phase, `run:2+<run 1's last landmark>`,
+    // starts once run 2's opening has reached where run 1's last phase began).
+    if let Some((a, b)) = landmark.split_once('+') {
+        return met(v, a) && met(v, b);
+    }
     match landmark.split_once(':') {
         None => landmark == "start",
         Some(("quest", id)) => v.completed_quests.contains(&id),
@@ -188,6 +204,8 @@ impl Plan {
         dir.retire_now = ph.retire;
         dir.pause = ph.pause;
         dir.buy_science = ph.science.unwrap_or(false);
+        dir.skip = ph.skip;
+        dir.capstone_share = ph.share.clone();
         // Run 1 alone, as `hold` (148): later runs retire by the player's own rule.
         ph.stale_days.filter(|_| v.run == 1)
     }

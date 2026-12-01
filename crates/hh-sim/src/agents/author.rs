@@ -145,6 +145,10 @@ const DREAM_FUEL_LOW: i64 = 5;
 /// capstone back (strategy, 178; the author's own stale-run days).
 const BUILD_STALL_DAYS: u64 = 300;
 
+/// Days a `skip` phase's build-order entry may make no progress before it is dropped
+/// (strategy, 183: the arc plans' unbuildable targets).
+pub(crate) const SKIP_DAYS: u64 = 60;
+
 /// Ideology axes in funding order, each with its rank-5 persistent project
 /// (mirrors content/projects.json; the order is strategy).
 pub(crate) const AXES: &[(&str, &str)] = &[
@@ -232,6 +236,8 @@ pub struct Author {
     out_seen: (u32, Option<usize>),
     out_best: u32,
     out_day: u64,
+    /// Build-order entries a `skip` phase dropped (183), cleared at a new phase or run.
+    skipped: Vec<String>,
 }
 
 impl Author {
@@ -292,6 +298,7 @@ impl Author {
             out_seen: (0, None),
             out_best: 0,
             out_day: 0,
+            skipped: Vec::new(),
         }
     }
 
@@ -307,11 +314,33 @@ impl Author {
             let stale = plan.apply(v, &mut self.dir);
             self.stale_days = stale.unwrap_or(self.own_stale).max(1);
             let seen = (v.run, plan.phase(v));
+            if seen != self.out_seen {
+                self.skipped.clear();
+            }
+            if self.dir.skip {
+                self.dir.build.retain(|(id, _)| !self.skipped.contains(id));
+            }
             let progress = self.dir.build_progress(v);
             if seen != self.out_seen || progress > self.out_best {
                 self.out_seen = seen;
                 self.out_best = progress;
                 self.out_day = v.day;
+            }
+            // A `skip` phase (183): the first build-order entry short of its count that has
+            // made no progress for `SKIP_DAYS` (this look's progress counted) is dropped for
+            // the phase, never stalled on, and the progress mark rebased on what is left.
+            // Labs are never dropped, and nothing is while they are short: they come first
+            // and are the run's science.
+            if self.dir.skip && v.day.saturating_sub(self.out_day) >= SKIP_DAYS {
+                let short = |id: &str, n: u32| v.buildings.iter().any(|b| b.id == id && b.unlocked && b.owned < n);
+                if !short("research_lab", self.dir.labs) {
+                    if let Some(id) = self.dir.build.iter().find(|(id, n)| short(id, *n)).map(|x| x.0.clone()) {
+                        self.dir.build.retain(|(x, _)| *x != id);
+                        self.skipped.push(id);
+                        self.out_best = self.dir.build_progress(v);
+                        self.out_day = v.day;
+                    }
+                }
             }
         }
     }
@@ -772,8 +801,15 @@ impl Author {
                     // first): credits at the most a day, so each day's drain takes the
                     // day's income before the next look's purchases.
                     let spare = amount(v, res).max(Fx::ZERO).mul_ratio(1, CAPSTONE_DAYS);
+                    let share = (!self.dir.capstone_share.is_empty()).then(|| i64::from(self.dir.capstone_share.get(res).copied().unwrap_or(0)));
                     match res.as_str() {
                         "science" if super::science_short(v).is_some() => Fx::ZERO,
+                        // An arc plan's share (183): its percent of the surplus, in place of
+                        // the rules below; during the build-out still only what it spares
+                        // (`BUILD_OUT_TAKES`: taking credits from a run's first day starved
+                        // its Blueprints and buildings, a humanist run 3 funding credits alone).
+                        r if share.is_some() && building_out && !BUILD_OUT_TAKES.contains(&r) => Fx::ZERO,
+                        _ if share.is_some() => spare.mul_ratio(share.unwrap_or(0), 100).min(max),
                         // A plan's build-out first (178): while its phase's labs or build
                         // order are short, the capstone takes only spare science and
                         // circuits (`BUILD_OUT_TAKES`), and the run grows the economy it

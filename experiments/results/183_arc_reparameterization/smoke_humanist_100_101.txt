@@ -1,0 +1,17 @@
+# search --arc axis_humanist_skilled
+
+step 0: ruling 4, arc 1, telescope 0, ticks 0, funded 5230 (94 cases, 7 s)
+  move to [4, 2, 1, 2, 1, 2, 2, 1, 6, 3, 2, 3, 3, 4, 3, 2, 1, 1, 1, 0, 0, 0, 5, 5, 5, 5]: ruling 4, arc 2, telescope 0, ticks 0, funded 10514
+step 1: ruling 4, arc 2, telescope 0, ticks 0, funded 10514 (94 cases, 15 s)
+  move to [4, 2, 1, 2, 1, 2, 2, 1, 6, 3, 2, 3, 3, 4, 3, 1, 1, 1, 1, 0, 0, 0, 5, 5, 5, 5]: ruling 4, arc 2, telescope 0, ticks 0, funded 11218
+step 2: ruling 4, arc 2, telescope 0, ticks 0, funded 11218 (94 cases, 23 s)
+  move to [4, 2, 1, 2, 1, 2, 2, 1, 5, 3, 2, 3, 3, 4, 3, 1, 1, 1, 1, 0, 0, 0, 5, 5, 5, 5]: ruling 4, arc 2, telescope 0, ticks 0, funded 11681
+best [4, 2, 1, 2, 1, 2, 2, 1, 5, 3, 2, 3, 3, 4, 3, 1, 1, 1, 1, 0, 0, 0, 5, 5, 5, 5]: ruling 4, arc 2, telescope 0, ticks 0, funded 11681
+fresh seeds 1100-1101: ruling 3, arc 2, telescope 0, ticks 0, funded 11654
+
+| Seeds | Seed | Run-1 projects | Arc | Funded (c, ti, ci, sci) | Run 3 days | Run 3 credits | of them launches |
+|---|---|---|---|---|---|---|---|
+| search | 100 | 2 | true | [3893, 1236, 286, 954] | 1304 | 6290 | 0 |
+| search | 101 | 2 | true | [3886, 1235, 285, 955] | 1304 | 6285 | 0 |
+| fresh | 1100 | 1 | true | [3909, 1241, 287, 959] | 1304 | 6290 | 0 |
+| fresh | 1101 | 2 | true | [3853, 1224, 282, 950] | 1304 | 6280 | 0 |

@@ -55,7 +55,7 @@ pub(crate) struct Run {
     pub(crate) best: Fx,
     pub(crate) forced: bool,
     /// Cut short by `--max-ticks` with the run under way (134: such a run was dropped).
-    cut: bool,
+    pub(crate) cut: bool,
     /// The day its Fund command was first open at a look.
     fund_day: Option<u64>,
     /// The day quest 1.4 Supply Line was first seen done at a look (Friends in High Places' start).
@@ -88,6 +88,11 @@ pub(crate) struct Case {
     pub(crate) capstone_paid: BTreeMap<String, Fx>,
     /// `--last-run N` (180): what run N produced, by resource, and its days, once it ended.
     pub(crate) last_made: Option<(BTreeMap<String, Fx>, u64)>,
+    /// `--last-run N` (183): run N's credits earned, and of them launch pay.
+    pub(crate) last_credits: Option<(Fx, Fx)>,
+    /// `--bank` (183): the capstone's paid progress, banked each day so it never completes
+    /// (the arc search's 100,000-a-cost Telescope), by resource.
+    pub(crate) bank: Option<BTreeMap<String, Fx>>,
     wall_s: f64,
 }
 
@@ -176,6 +181,19 @@ struct Race {
     last_run: Option<u32>,
 }
 
+/// Moves the capstone's paid progress into `bank` (183, `--bank`): it never completes, as
+/// at a cost no run pays (the arc search's 100,000 a cost), and what was paid is counted.
+fn bank_capstone(g: &mut hh_core::state::GameState, bank: &mut BTreeMap<String, Fx>) {
+    if let Some(m) = g.career.projects.progress.get_mut(capstone_id()) {
+        for (r, x) in m.iter_mut() {
+            if *x > Fx::ZERO {
+                *bank.entry(r.clone()).or_insert(Fx::ZERO) += *x;
+                *x = Fx::ZERO;
+            }
+        }
+    }
+}
+
 /// A run's `produced`, by resource.
 type Made = BTreeMap<String, Fx>;
 
@@ -249,6 +267,9 @@ impl career::Watch for Race {
     fn tick(&mut self, s: &mut Session) -> Result<(), String> {
         let run = s.state.career.run_number;
         s.advance(1);
+        if let Some(bank) = &mut self.case.bank {
+            bank_capstone(&mut s.state, bank);
+        }
         let g = &s.state;
         if self.follow && self.case.capstone_at.is_none() && hh_core::modules::projects::completed(g, capstone_id()) {
             self.case.capstone_at = Some((g.career.run_number, g.run.day, g.tick));
@@ -322,6 +343,8 @@ struct Way {
     follow: bool,
     /// `--last-run N` (180): stop once run N ends (the three-run arc: run 3).
     last_run: Option<u32>,
+    /// `--bank` (183): the capstone never completes, its paid progress banked each day.
+    bank: bool,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -331,9 +354,9 @@ fn play(config: &Config, axis: &'static str, k: usize, skill: &'static str, seed
     if way.handoff && skill == "medium" {
         let before = agents::build(&format!("author:commit={k},plan=medium"), seed, &ms)?;
         let mut h = Handoff { before: Some(before), after: agent };
-        return play_agent(config, axis, skill, seed, max_runs, max_ticks, &mut h, way.fresh, way.window.map(|w| (w, way.follow)), way.last_run);
+        return play_agent(config, axis, skill, seed, max_runs, max_ticks, &mut h, way.fresh, way.window.map(|w| (w, way.follow)), way.last_run, way.bank);
     }
-    play_agent(config, axis, skill, seed, max_runs, max_ticks, agent.as_mut(), way.fresh, way.window.map(|w| (w, way.follow)), way.last_run)
+    play_agent(config, axis, skill, seed, max_runs, max_ticks, agent.as_mut(), way.fresh, way.window.map(|w| (w, way.follow)), way.last_run, way.bank)
 }
 
 /// 165's stopgap, as a read (170): the medium plan committed to the axis until the career
@@ -378,11 +401,13 @@ impl agents::Agent for Handoff {
 /// `fresh`: a medium case from a new game (170: the medium axis plans are searched so),
 /// else from the medium start.
 #[allow(clippy::too_many_arguments)]
-pub(crate) fn play_agent(config: &Config, axis: &'static str, skill: &'static str, seed: u64, max_runs: u32, max_ticks: u64, agent: &mut dyn agents::Agent, fresh: bool, window: Option<(u64, bool)>, last_run: Option<u32>) -> Result<Case, String> {
+pub(crate) fn play_agent(config: &Config, axis: &'static str, skill: &'static str, seed: u64, max_runs: u32, max_ticks: u64, agent: &mut dyn agents::Agent, fresh: bool, window: Option<(u64, bool)>, last_run: Option<u32>, bank: bool) -> Result<Case, String> {
+    // No clock in wasm (std's `Instant` panics there: the farm bundle plays these cases).
+    #[cfg(not(target_arch = "wasm32"))]
     let start = std::time::Instant::now();
     let scenario = (skill == "medium" && !fresh).then(medium_start);
     let mut s = Session::new(config, seed, scenario.as_ref())?;
-    let case = Case { axis, skill, seed, runs: Vec::new(), reached: None, reached_run: 0, window: None, capstone_at: None, capstone_left: 0, capstone_paid: BTreeMap::new(), last_made: None, wall_s: 0.0 };
+    let case = Case { axis, skill, seed, runs: Vec::new(), reached: None, reached_run: 0, window: None, capstone_at: None, capstone_left: 0, capstone_paid: BTreeMap::new(), last_made: None, last_credits: None, bank: bank.then(BTreeMap::new), wall_s: 0.0 };
     let from = s.state.career.log.len();
     let mut race = Race { axis, fund: format!("fund_{axis}"), max_runs, case, best: Fx::ZERO, last_day: 0, fund_day: None, trade_day: None, trade_seen: false, from, window_cap: window.map(|w| w.0), follow: window.is_some_and(|w| w.1), rest_of_reached: false, win: None, last_run };
     career::drive(&mut s, agent, max_ticks, &mut race)?;
@@ -395,8 +420,16 @@ pub(crate) fn play_agent(config: &Config, axis: &'static str, skill: &'static st
         }
     }
     (race.case.capstone_paid, race.case.capstone_left) = capstone_paid(&s.state);
-    race.case.last_made = s.state.career.last_run.as_ref().filter(|r| Some(r.run) == last_run).map(|r| (r.stats.produced.clone(), r.days));
-    race.case.wall_s = start.elapsed().as_secs_f64();
+    if let Some(bank) = &race.case.bank {
+        race.case.capstone_paid = bank.clone();
+    }
+    let last = s.state.career.last_run.as_ref().filter(|r| Some(r.run) == last_run);
+    race.case.last_made = last.map(|r| (r.stats.produced.clone(), r.days));
+    race.case.last_credits = last.map(|r| (r.stats.credits_earned, r.stats.trade_credits));
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        race.case.wall_s = start.elapsed().as_secs_f64();
+    }
     Ok(race.case)
 }
 
@@ -430,6 +463,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             "--window" => way.window = Some(num(val()?)?),
             "--follow" => way.follow = true,
             "--last-run" => way.last_run = Some(num(val()?)? as u32),
+            "--bank" => way.bank = true,
             other => return usage(format!("axes: unknown option {other:?}")),
         }
     }
@@ -543,7 +577,10 @@ fn windows(cases: &[Case]) -> String {
 /// 70% of a skilled run 3's output, the median over fresh seeds).
 fn last_run_output(cases: &[Case], n: u32) -> String {
     let goods = WINDOW_GOODS.join(" | ");
-    let mut out = format!("\n## Run {n}'s output\n\n| Skill | Axis | Seed | Days | made: {goods} |\n|---|---|---|---|{}\n", "---|".repeat(WINDOW_GOODS.len()));
+    let mut out = format!(
+        "\n## Run {n}'s output\n\n| Skill | Axis | Seed | Days | made: {goods} | credits earned | of them launches | credits a day | capstone paid (career): credits, titanium, circuits, science |\n|---|---|---|---|{}---|---|---|---|\n",
+        "---|".repeat(WINDOW_GOODS.len())
+    );
     let mut all: BTreeMap<&str, Vec<i64>> = BTreeMap::new();
     for c in cases {
         let Some((made, days)) = &c.last_made else {
@@ -558,7 +595,22 @@ fn last_run_output(cases: &[Case], n: u32) -> String {
                 format!(" {x} |")
             })
             .collect();
-        let _ = writeln!(out, "| {} | {} | {} | {days} |{row}", c.skill, c.axis, c.seed);
+        let (earned, launches) = c.last_credits.unwrap_or((Fx::ZERO, Fx::ZERO));
+        let tenths = if *days > 0 { (earned.mul_int(10) / Fx::from_int(*days as i64)).floor_int() } else { 0 };
+        let paid: Vec<String> =
+            ["credits", "titanium", "circuits", "science"].iter().map(|r| c.capstone_paid.get(*r).copied().unwrap_or(Fx::ZERO).floor_int().to_string()).collect();
+        let _ = writeln!(
+            out,
+            "| {} | {} | {} | {days} |{row} {} | {} | {}.{} | {} |",
+            c.skill,
+            c.axis,
+            c.seed,
+            earned.floor_int(),
+            launches.floor_int(),
+            tenths / 10,
+            tenths % 10,
+            paid.join(", ")
+        );
     }
     let median = |v: &mut Vec<i64>| {
         v.sort_unstable();
@@ -578,6 +630,9 @@ fn last_run_output(cases: &[Case], n: u32) -> String {
         seventy.push_str(&format!(" {} |", m * 7 / 10));
     }
     let _ = writeln!(out, "| median | | | |{med}\n| 70% | | | |{seventy}");
+    if cases.iter().any(|c| c.bank.is_some()) {
+        out.push_str("\n(--bank: the capstone never completed; its paid column is what was funded toward a cost no run pays.)\n");
+    }
     out
 }
 

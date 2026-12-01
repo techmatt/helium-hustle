@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/hh-core", "crates/hh-sim", "crates/hh-wasm", "crates/xtask"]
+members = ["crates/hh-core", "crates/hh-sim", "crates/hh-wasm", "crates/hh-farm", "crates/xtask"]
 
 [workspace.package]
 version = "0.1.0"

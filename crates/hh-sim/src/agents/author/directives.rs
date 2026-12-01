@@ -84,6 +84,13 @@ pub struct Directives {
     /// Played from a plan, any plan (148): a committed player's 131 run-1 rule (two
     /// labs, the bank during 1.4, [`PARALLEL`] side by side) gives way to the plan's phases.
     pub planned: bool,
+    /// A plan's `skip` (183): a build-order entry that makes no progress for
+    /// [`SKIP_DAYS`](super::SKIP_DAYS) is dropped for the rest of the phase, never stalled on.
+    pub skip: bool,
+    /// A plan's `share` (183): an open capstone takes this percent of each resource's
+    /// surplus (what is on hand, spread over the capstone days) from the first day,
+    /// build-out or not; unset, the author's own capstone rule.
+    pub capstone_share: BTreeMap<String, u32>,
 }
 
 /// Quest 1.4 Supply Line, whose completion starts 1.5 Friends in High Places (rank 5 on any
