@@ -169,8 +169,8 @@ impl Knobs {
     }
 }
 
-/// The rungs. `planner` (188) models the economy instead of running a plan;
-/// `oracle` is the ceiling, the author steered by rollouts.
+/// The rungs. `oracle` is the ceiling, the author steered by rollouts. (The skilled tier
+/// is no rung of its own: the author with the `econ` knob, [`SKILLED`].)
 ///
 /// Where each one acts, for a rule that needs every player to make a new move:
 /// - `random`: `random.rs` `Random::act`, then [`pick_cargo`] and [`hand_launch`].
@@ -192,9 +192,23 @@ pub const RUNGS: &[(&str, &str)] = &[
     ("greedy", "scored build order, one hand-picked command at a time"),
     ("author", "the builder plus programs written from templates, research, projects, Dream"),
     ("handsoff", "the author until `if` opens, then the best known loadout (a file) loaded at each reset; one hand: a stale-run retirement"),
-    ("planner", "models the economy from content: buys what finishes its goal's basket soonest, programs to the solve's step split"),
     ("oracle", "the author steered by rollouts on copies of the game (the future included): run strategies, then tactics"),
 ];
+
+/// The skilled tier (Matt, 191): the planner under the author (docs/planner.md) on its
+/// three-run arc plan, committed to the axis of `commit` (1 Nationalist, 2 Humanist, 3
+/// Rationalist; none: it funds no rank). Every skilled read and the live autoplayer's
+/// skilled player are this spec. Fund gets three seats (191: with two, a run 2 without a
+/// boredom tool ended a few percent short of its rank on every dev seed).
+pub fn skilled(commit: Option<usize>) -> String {
+    let commit = commit.map_or(String::new(), |k| format!("commit={k},fund_procs=3,"));
+    format!("author:econ=1,cond=0,{commit}plan={}", plan::ECON_ARC)
+}
+
+/// The axis a skilled player with no axis named commits to (vs-human's, Set current
+/// quest's, the live autoplayer's with no ideology): the Nationalist, the first axis (a
+/// default, 191).
+pub const SKILLED_AXIS: usize = 1;
 
 /// A player's name and its agent spec: `name=kind[:key=value,...]` names a
 /// player (`casual=author:min_gap=110`); a bare spec is its own name.
@@ -270,10 +284,6 @@ pub fn build(player: &str, seed: u64, ms: &Milestones) -> Result<Box<dyn Agent>,
             knobs.check(oracle::KNOBS, kind)?;
             Ok(Box::new(oracle::Oracle::new(&knobs, ms, plan)?))
         }
-        "planner" => {
-            knobs.check(planner::KNOBS, kind)?;
-            Ok(Box::new(planner::Planner::new(&knobs)))
-        }
         _ => Err(format!(
             "unknown agent {kind:?} (rungs: {})",
             RUNGS.iter().map(|r| r.0).collect::<Vec<_>>().join(", ")
@@ -284,6 +294,9 @@ pub fn build(player: &str, seed: u64, ms: &Milestones) -> Result<Box<dyn Agent>,
 /// A `plan=<name>` knob's plan: the plan file's tier or seed of that name, else a
 /// plan JSON file at that path (native only).
 fn read_plan(name: &str) -> Result<plan::Plan, String> {
+    if name == plan::ECON_ARC {
+        return plan::econ_arc();
+    }
     if !name.ends_with(".json") {
         return plan::PlanFile::named(name);
     }

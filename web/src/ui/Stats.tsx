@@ -72,7 +72,7 @@ export function Stats({ s }: { s: Store }) {
             ['Buildings built', v.run_stats.buildings_built],
             ['Research completed', v.run_stats.research_completed],
             ['Peak energy production', perDay(v.run_stats.peak_energy)],
-            ['Base boredom growth (before buildings’ relief and commands)', `${perDay(v.boredom.rate, 2)} (phase ${v.boredom.phase} of ${v.boredom.phases})`],
+            ['Base boredom growth (before commands)', `${perDay(v.boredom.rate, 2)} (phase ${v.boredom.phase} of ${v.boredom.phases})`],
           ]}
         />
       </Section>

@@ -140,3 +140,53 @@ fn the_activity_feed_logs_shipments_and_quests_and_keeps_the_newest() {
     assert!(a.len() <= r.p.events.activity_kept);
     assert!(a.windows(2).all(|w| w[0].day <= w[1].day), "oldest first");
 }
+
+/// Promote is a counter that can also lift a little (Matt, 191): its term (the good's own
+/// and the coupling share) counts up to what speculators and rivals take plus
+/// `promote_lift` of the background, and launch saturation comes off after that limit.
+#[test]
+fn promote_counters_speculators_and_rivals_and_lifts_a_fifth_of_the_background() {
+    use crate::modules::demand;
+    let r = rules();
+    let p = &r.p.demand;
+    assert_eq!(p.promote_lift, f("0.2"));
+    let day = |g: &mut crate::GameState, set: &dyn Fn(&mut crate::state::Market)| {
+        for (good, m) in g.run.markets.iter_mut() {
+            (m.speculators, m.rival_pressure, m.saturation, m.promote) = (Fx::ZERO, Fx::ZERO, Fx::ZERO, Fx::ZERO);
+            if good == "he3" {
+                set(m);
+            }
+        }
+        demand::update(&r, g);
+        let m = &g.run.markets["he3"];
+        let background = p.base_demand + demand::noise(&r, m, g.run.day);
+        (m.demand, background, demand::suppression(&r, m.speculators) + m.rival_pressure, m.saturation)
+    };
+    let clamp = |x: Fx| x.max(p.min_demand).min(p.max_demand);
+    let mut g = r.new_game(1);
+    // No speculators, no rivals: however much is promoted, 20% over the background.
+    let (d, bg, taken, _) = day(&mut g, &|m| m.promote = f("5"));
+    assert_eq!(taken, Fx::ZERO);
+    assert_eq!(d, clamp(bg + bg * p.promote_lift));
+    // A small promote counts whole.
+    let (d, bg, _, _) = day(&mut g, &|m| m.promote = f("0.031"));
+    assert_eq!(d, clamp(bg + f("0.03")));
+    // Speculators and a rival's dump are countered in full, then the same lift.
+    let (d, bg, taken, _) = day(&mut g, &|m| (m.speculators, m.rival_pressure, m.promote) = (f("50"), f("0.1"), f("5")));
+    assert!(taken > f("0.3"));
+    assert_eq!(d, clamp(bg + bg * p.promote_lift));
+    // The player's own launch saturation is never offset: it comes off after the limit.
+    let (d, bg, _, sat) = day(&mut g, &|m| (m.saturation, m.promote) = (f("0.3"), f("5")));
+    assert!(sat > f("0.29"));
+    assert_eq!(d, clamp(bg + bg * p.promote_lift - sat));
+    // The coupling share of another good's promote is inside the same limit.
+    let other = g.run.markets.keys().find(|k| *k != "he3").unwrap().clone();
+    for m in g.run.markets.values_mut() {
+        (m.speculators, m.rival_pressure, m.saturation, m.promote) = (Fx::ZERO, Fx::ZERO, Fx::ZERO, Fx::ZERO);
+    }
+    g.run.markets.get_mut(&other).unwrap().promote = f("50");
+    demand::update(&r, &mut g);
+    let m = &g.run.markets["he3"];
+    let bg = p.base_demand + demand::noise(&r, m, g.run.day);
+    assert_eq!(m.demand, clamp(bg + bg * p.promote_lift));
+}

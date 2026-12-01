@@ -58,7 +58,7 @@ pub const USAGE: &str = "usage:
                                                    the skilled axis players' arc plans (26 integers, docs/agents.md): ±1 ascent, each step one batch (--farm: through conductor's farm-seeds)
   hh-sim farm <batch args> --seed F --games C [--out O] | hh-sim farm --fingerprint
                                                    a search batch's cases F .. F + C, one line each (conductor's remote workers; docs/experiments.md)
-  hh-sim axes [--seeds N] [--first-seed S] [--skills skilled,medium,planner] [--axes a,b] [--runs N] [--max-ticks N]
+  hh-sim axes [--seeds N] [--first-seed S] [--skills skilled,medium] [--knobs k=v,...] [--reference] [--axes a,b] [--runs N] [--max-ticks N]
               [--config F] [--set module.key=value]... [--threads T] [--fixed] [--fresh [--handoff]] [--window DAYS [--follow]] [--last-run N] [--bank]
                                                    the ideology players on their axis plans: run and day each first reaches rank 5, the parity bars (--fresh: medium from a new game; --handoff: 165's stopgap, the medium plan until the medium start's projects; --window: then on to that run's retirement or DAYS, what it made; --follow: then on until the Telescope completes; --last-run N, with --window and --follow: play to run N's end, the Telescope done or not, and table what it paid and what run N made; --bank: the Telescope never completes, its paid progress banked each day)
   hh-sim speed                                     native engine speed (ticks/s)

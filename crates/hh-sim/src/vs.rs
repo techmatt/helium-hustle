@@ -272,9 +272,11 @@ pub fn report(rows: &[Row], div: &Divergence, ms: &Milestones, humans: &Humans, 
     t
 }
 
-/// `--skilled`'s player: the skilled tier, the oracle's quests profile on the skilled
-/// plan (`configs/sim/plans/`; uncommitted: it picks its own axis).
-pub const SKILLED: &str = "skilled=oracle:profile=4,plan=skilled";
+/// `--skilled`'s player: the skilled tier (`agents::skilled`, the planner under the
+/// author) committed to `agents::SKILLED_AXIS`.
+pub fn skilled_player() -> String {
+    format!("skilled={}", crate::agents::skilled(Some(crate::agents::SKILLED_AXIS)))
+}
 
 /// `run N day D` for a hit, `-` for none.
 fn at(h: Option<&Hit>) -> String {
@@ -416,7 +418,7 @@ fn credits_line(s: &Side) -> String {
 /// ([`floor`]), its run-1 warnings after the table.
 pub fn skilled_report(human: &Side, skilled: &Side, ms: &Milestones) -> String {
     let mut t = String::from("\n## Against the skilled player (`--skilled`: ");
-    let _ = writeln!(t, "{SKILLED})\n");
+    let _ = writeln!(t, "{})\n", skilled_player());
     if human.from > 0 {
         let _ = writeln!(t, "The live autoplayer played to tick {}: goals before it are its, not judged (`autoplayer`).\n", human.from - 1);
     }
@@ -489,7 +491,7 @@ fn skilled_from_record(path: &str, milestones: &str, ticks: Option<u64>, include
         config: &log.config,
         seed: log.seed,
         scenario: log.scenario.as_ref(),
-        agent: crate::agents::named(agent.unwrap_or(SKILLED)).1,
+        agent: crate::agents::named(agent.unwrap_or(&skilled_player())).1,
         retirements: u32::MAX,
         max_ticks: span,
         milestones: &ms,
@@ -532,7 +534,7 @@ fn skilled_from_record(path: &str, milestones: &str, ticks: Option<u64>, include
     let report = skilled_report(&human, &skilled, &ms);
     // `--agent SPEC`: the column is that player's, and the heading says so.
     t.push_str(&match agent {
-        Some(spec) => report.replacen(SKILLED, &format!("--agent {spec}, in the Skilled column"), 1),
+        Some(spec) => report.replacen(&skilled_player(), &format!("--agent {spec}, in the Skilled column"), 1),
         None => report,
     });
     Ok(t)

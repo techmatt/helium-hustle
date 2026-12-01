@@ -105,7 +105,7 @@ raised to zero.
 cheats, run setup, derived processors or the clamp's lift of a rounding dip) is recorded
 under its source for the day (`today.flows`: each building type, each program, pad
 loading and switch returns, launches, building and land purchases, sales, research,
-projects, boredom growth, `command:<id>` boredom, `building:<id>` relief, and `cap`, the clamp's cut). Player actions after a
+projects, boredom growth, `command:<id>` boredom, and `cap`, the clamp's cut). Player actions after a
 tick count in that day. Who ran short is recorded too (`today.shorts`): a building type
 in the partial pass, or a program line short of a cost (it failed, fraction 0): the scarcest
 input, the need, what there was and the fraction run. At each tick's
@@ -155,8 +155,7 @@ d mod days_per_year + 1" (day 0 is Year 1, day 1). State stores days.
 
 `content/resources.json`: each resource's `cap` (null for none). `content/buildings.json`:
 `category`, `ideology`, `requires`, `land`, `cost`, `cost_scaling`, `max_count`, `min_count` (the sell floor), `produces`,
-`upkeep`, `effects` (`grant`, `store`, `speculator_decay` for demand.md, `boredom_relief`
-for boredom.md), `nudge` (ideology.md) and
+`upkeep`, `effects` (`grant`, `store`, `speculator_decay` for demand.md), `nudge` (ideology.md) and
 `output_modifiers`, and a `description` no rule reads: empty (the card shows no line) unless
 the building has a mechanic its stat lines don't show (now the Arbitrage Engine and the
 Microwave Receiver). A run opens with only the Solar Panel and Data Center buildable: the

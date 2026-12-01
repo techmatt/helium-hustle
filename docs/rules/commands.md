@@ -28,8 +28,8 @@ The module's params, `overclock_base_cap` among them, are in [programs.md](progr
 6. It adds its flat `boredom`; a completed project with
    `boredom_modifiers` replaces a command's boredom with its own value. A negative one
    (Theorize, the draft Distract) takes that much off, never below zero, × `m` of the
-   command's `ideology` axis when it has one (ideology.md). Before Burnout a positive one is
-   0 (boredom.md, *Burnout starts it*).
+   command's `ideology` axis when it has one (ideology.md). It counts from day 0 of every
+   run, before Burnout too (boredom.md, *Burnout starts the growth*).
 7. The command is marked used in the career (it stays visible in later runs), and its effect
    applies: Load (shipments.md), Launch full pads (shipments.md), Dream (dream.md), Promote and
    Disrupt (demand.md), Fund (ideology.md), Neutralize (Contest Claims: clears the named
@@ -59,7 +59,7 @@ category (economy.md). The view fills a description's `{days}` with those days (
 First Light's completion, and Launch Full Pads with 1.3 Full Load's (`quest_completed`); before
 then pads launch by hand ([shipments.md](shipments.md)). Run Simulations (3 energy and 1 ice
 for 6 credits, no boredom) needs research Liquid Cooling. Theorize (Rationalist's boredom
-tool: 20 science for −3 boredom × m, 130's parity tuning) needs research Thought Experiments ([research.md](research.md)). The Buy commands for goods cost 1 energy and credits: Ice 5,
+tool: 1 science for −0.4 boredom × m, a small effect over many steps; a baseline, Matt, 191) needs research Thought Experiments ([research.md](research.md)). The Buy commands for goods cost 1 energy and credits: Ice 5,
 Regolith and Propellant 10, Science 10, Titanium 20. Disrupt Speculators needs research
 Speculator Analysis; Contest Claims, Act 2's, the career flag `contest_claims` (set by the
 silent `rivals_arrive`, [attention.md](attention.md)).

@@ -16,10 +16,9 @@ Each player has one job (131): balance work reads the tiers, the fixtures guard 
 | `author` (`author:plan=medium`) | **Medium tier**: programs, research, projects, Dream, retirement, on the searched coarse plan (*Plans*) | ladder, the judge, `axes` medium (`commit=k,plan=axis_<axis>_medium`) |
 | `proxy` (`author:plan=skilled`) | **Cheaper skilled proxy**: the skilled plan without rollouts, checked against the oracle | `hh-sim search --agent` |
 | `handsoff` | **Measure**: Act 1's exit, automation alone ([rulings/sim.md](rulings/sim.md)) | ladder *Hands-off*, `HANDSOFF_PIN` |
-| `oracle` | **Skilled tier**: the author steered by rollouts, future included ([oracle.md](oracle.md)); on a plan (`plan=skilled`) its strategies are plan options | `ceiling.json` (no plan: the strategy table), `axes` skilled (`profile=4,commit=k,plan=axis_<axis>_skilled`), `vs-human --skilled` (`oracle:profile=4,plan=skilled`) |
-| `econ` (`author:econ=1,cond=0,commit=k,plan=configs/sim/plans/econ_arc.json`) | **Skilled Act 1 player** (189): the planner under the author ([planner.md](planner.md)) | `axes --skills econ --reference` |
+| `oracle` | **Ceiling** (the skilled tier until 191): the author steered by rollouts, future included ([oracle.md](oracle.md)); on a plan (`plan=skilled`) its strategies are plan options | `ceiling.json` (no plan: the strategy table), `axes --fixed` |
+| skilled (`agents::skilled(k)`: `author:econ=1,cond=0,commit=k,fund_procs=3,plan=econ_arc`) | **Skilled tier** (Matt, 191): the planner under the author ([planner.md](planner.md)); `tool=0,promote=0` plays it with no boredom tool and no Promote | `axes` skilled, `vs-human --skilled`, the live autoplayer's skilled and Set current quest (both Nationalist when no axis is named) |
 | reference opening (`axes::REFERENCE_SPEC`) | **Yardstick** (189): the author on a fixed script ([planner.md](planner.md)) | `axes --reference` |
-| `planner` (`planner:axis=k`) | **Economy model** (188): no plan, no author; superseded by `econ` for reads | `axes --skills planner`, `vs-human --skilled --agent` |
 | human models (`configs/sim/humans.json`) | **Human model**: real minutes from looks; not a player | ladder `--humans`, `vs-human` |
 
 Each is read by a check or a tier.
@@ -177,10 +176,10 @@ The ceiling: the author steered by rollouts on copies of the game, the future in
 
 ## The planner (`planner/`)
 
-A model of the economy read from content, in two players ([planner.md](planner.md)): the
-planner under the author (189, the `econ` knob: what to build and research is the model's,
-the engine deciding between its picks and between the run's strategies on forks), and 188's
-standalone `planner`. That page also holds the reference opening.
+A model of the economy read from content ([planner.md](planner.md)), under the author (189,
+the `econ` knob: what to build and research is the model's, the engine deciding between its
+picks and between the run's strategies on forks): the skilled tier (191). 188's standalone
+`planner` player is gone; its model stays. That page also holds the reference opening.
 
 **For Act 2 the player would need** (not built; planner.md, *Beyond Act 1*): each
 adversary's pressure as a state it forecasts (rival crews triple land's price); the run's

@@ -116,9 +116,6 @@ pub enum BuildingEffect {
     Store { resource: String, amount: Fx },
     /// Each active one speeds speculator decay (demand config).
     SpeculatorDecay,
-    /// Each working one takes `amount` boredom off each day, times its
-    /// tagged axis's modifier (the Recreation Dome, boredom.md).
-    BoredomRelief { amount: Fx },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

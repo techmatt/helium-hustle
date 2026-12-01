@@ -129,12 +129,13 @@ completion completes 1.6; rebuilt each timeline, at the same cost, for its place
 passive, `science_output_mult` and `nationalist_growth_mult` ×1.1, and only that: the
 swarm's countdown runs without it, and what 1.6 opened stays: [timeline.md](timeline.md)).
 **The Telescope's costs** (Matt, 177; a capstone may take four or five resources, any other
-project at most three): 2,100 credits and 460 titanium for its structure, 460 circuits
-for its detectors, 930 science for observing programs and analysis; no minimum (Matt, 180:
+project at most three): 2,100 credits and 530 titanium for its structure, 750 circuits
+for its detectors, 1,600 science for observing programs and analysis; no minimum (Matt, 180:
 Act 1 is a three-run arc, run 2 retiring at rank 5 and run 3 funding the Telescope from its
-economy). Each is one cost shared by the three axes (185, 186): per axis, 85% of a lower-quartile
-seed's net run-3 funding toward a 100k-of-each Telescope (the skilled arc plans, `axes
---bank`), the least of the three, rounded ([rulings/projects.md](../rulings/projects.md)). All four sit under the sanity floor (twice
+economy). Each is one cost shared by the three axes, sized to the skilled player with its
+boredom tool and Promote off (191): 90% of what run 3 funds of it on the least of the seeds
+whose run 2 reached rank 5 (`axes --bank --knobs tool=0,promote=0`), rounded
+([rulings/projects.md](../rulings/projects.md)). All four sit under the sanity floor (twice
 the largest cost of that resource among Act 1's other projects), which for the Telescope is
 a reported check, not a bound. Progress carries across runs within a timeline. Chemical Energy Initiative (2,000 credits, 2,000 propellant,
 1,000 ice) is offered once the research Electrochemistry is bought (its career flag
@@ -165,6 +166,6 @@ event, [events.md](events.md)) opens the panel with all of those but Lunar Carto
 - Candidate: a `quest_active` gate holds while the quest is active or after it is
   completed (the Deep Space Telescope stays fundable after 1.6 completes).
 - Candidate: AI Consciousness Act's `command_boredom` values replace the commands' own
-  boredom per execution rather than adding to it: Cloud Compute's 0.45 is ×1.5 its own 0.3
-  (Matt, 130; 0.3 since 163). It is the only entry (Matt, 131: Load Pads' 0.3 and Disrupt Speculators' 0.5
+  boredom per execution rather than adding to it: Cloud Compute's 0.75 is ×1.5 its own 0.5
+  (Matt, 130; 0.5 since 191). It is the only entry (Matt, 131: Load Pads' 0.3 and Disrupt Speculators' 0.5
   dropped).

@@ -1452,7 +1452,7 @@ tr.is-new td:first-child {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
-/* An axis icon beside a figure it scales (a Dome's relief, Dream's boredom). */
+/* An axis icon beside a figure it scales (a Dome's cap, Dream's boredom). */
 .axis-mark {
   display: inline-flex;
   vertical-align: middle;

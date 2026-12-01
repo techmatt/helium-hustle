@@ -47,7 +47,7 @@ Times are on this machine, otherwise idle.
 
 ```sh
 cargo test --workspace                       # the fast lane: ~7 s once built, ~11 s after an hh-core edit; first build ~2 min
-cargo test-all                               # the full run, slow lane too: ~22 s built, ~2.5 min cold
+cargo test-all                               # the full run, slow lane too: ~32 s built, ~2.5 min cold
 cargo clippy --workspace --all-targets       # must stay clean; ~7 s
 cargo run -q -p hh-sim -- run --seed 1 --ticks 365 --policy script
 cargo run -q --release -p hh-sim -- ladder   # the agent ladder: ~20 s
@@ -107,7 +107,10 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   skilled axis arc tiers, which are searched with `search --arc` instead. When the prompt
   defers the search to a later item, a red `the_skilled_plan_finishes_both_run1_projects`
   (`search/mod.rs`) stays red and goes in `carry:`; `#[ignore]` can't park it (test-all runs
-  ignored tests).
+  ignored tests). While a plan-tier test is red, `cargo test --workspace` stops at its
+  binary: `--no-fail-fast` runs the rest. Red since rules 62 (191): the casual plan's run-1
+  bar (`search/mod.rs`) and the hands-off loadout's `if` bar (`tests/cli.rs`), until the
+  plain author is re-taught Sell Cloud Compute's boredom.
 - **A param** added, removed or re-ranged: `cargo run -q --release -p hh-sim -- params
   --write` regenerates the `docs/rules/` param tables.
 - **Names outside `content/`:** content ids appear in `configs/sim/`, the sim agents, tests and
@@ -132,7 +135,8 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   loses a level of backslash escaping, and conductor's hooks refuse heredocs and `sed -i` that
   write files.
 - An agent's Bash `cd` persists into its later calls and into conductor's `start`: use absolute
-  paths or `cd` inside one `&&` chain.
+  paths or `cd` inside one `&&` chain. Conductor's hooks also refuse a shell `sleep` (wait
+  with `wait_for`) and a heredoc that writes a file outside `out/`.
 - Windows can't replace a running exe: copy a binary to `out/` to run it while rebuilding.
   `warning_checks.py` rebuilds `target/release/hh-sim.exe`, so its parity and balance checks
   fail ("Access is denied") while that binary runs.

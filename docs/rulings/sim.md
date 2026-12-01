@@ -30,7 +30,9 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   by what run 3 funds of a Telescope no run completes, each cost normalized by its rules-59
   cost (`4 × min + sum`: *default, 183*); no He-3 requirement. A climb step is one batch,
   farmable on remote workers (`hh-sim farm`). 185 ran the searches on the farm and re-sized
-  the Telescope from run 3's net funding (Matt, message 5534).
+  the Telescope from run 3's net funding (Matt, message 5534). *Since 191* these searched
+  arc players are the old stack: the skilled tier and the Telescope's sizing are the planner
+  under the author's ([sim-players.md](sim-players.md), [projects.md](projects.md)).
 - **Agent code is player code (022, default).** Sim agents' numbers (knob defaults, weights,
   caps) are strategy, not rules, so CLAUDE.md's "no defaults in code" does not cover them; a
   number that mirrors a config or content value says so in a comment.
@@ -82,11 +84,12 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   costs over the funding cap). On rules 52
   (Matt, 2026-11-28) the agent and its plan meet it, never a rules change.
 - **Roster (131, default).** Fixtures `random`, `greedy`; tiers casual (`casual`), medium
-  (`author`), skilled (`oracle`); the measure `handsoff`; the human models. None retired
-  ([agents.md](../agents.md), *Roster*).
+  (`author`), skilled (the planner under the author, Matt, 191:
+  [sim-players.md](sim-players.md)); the ceiling `oracle`; the measure `handsoff`; the human
+  models ([agents.md](../agents.md), *Roster*).
 - **Set current quest (Matt, 2026-11-29; 173).** A debug dropdown (Cheats on) of every main
-  quest in chain order. A pick starts a fresh career that the skilled player (`live::spec`'s
-  skilled, whatever the toolbar's Player) plays headless, no boost, until that quest is
+  quest in chain order. A pick starts a fresh career that the skilled player (`agents::skilled`,
+  whatever the toolbar's Player; *default, 191:* committed to the Nationalist) plays headless, no boost, until that quest is
   current (autopilot target `current:<quest>`), with a progress line. Where it stalls short
   (`STALL` days with no main quest done), the game is taken from the day it last finished
   one (a scout run finds it; play is deterministic) and the complete-quest cheat finishes
@@ -95,8 +98,9 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   (`web/src/autoplay.ts`) alone.
 - **The live autoplayer (Matt, 2026-11-28; 158).** A sim player Matt hands his live game to
   and takes back (web/README.md, *The autoplayer*): a debug toolbar in the bottom bar, cheats
-  on only: On/Off, Player (casual, medium, skilled: the skilled proxy `author:plan=skilled`,
-  no oracle rollouts live), Ideology (none or an axis, which picks its axis plan); more
+  on only: On/Off, Player (casual, medium, skilled: the planner under the author, its
+  rollouts included, 191; *default:* with no ideology, the Nationalist), Ideology (none or an axis,
+  which picks its axis plan); more
   parameters may come. It plays live at the speed set, through the UI's action path, with
   no stop conditions, waiting while a modal is open. Off saves a named checkpoint that
   reloads. It writes its own programs into the loadouts (its tooltip says so). The

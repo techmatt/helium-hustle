@@ -3,6 +3,15 @@
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean),
 split from [sim.md](sim.md) (188).
 
+- **`econ` is the skilled tier (Matt, 2026-12-01; 191).** The planner under the author
+  (below) is the skilled sim player: `axes --skills skilled`, the live autoplayer and
+  `gameAtQuest`, and every sizing or pacing read use it. The standalone 188 `planner` agent
+  and its rung are removed; the model it used stays. The rest of the old stack (the arc-plan
+  search, the farm, `size.py`) waits for a later cleanup, and no read depends on the old
+  skilled players. It re-chooses its strategy by its rollouts when rules change; where it
+  mis-models new rules it is fixed there, not by hand rules. Its boredom tool and Promote
+  each have an off switch (`tool=0`, `promote=0`): the tools-off player the Telescope is
+  sized against ([projects.md](projects.md)).
 - **The planner (Matt, 2026-11-30; 188).** A good player is the goal: earlier guidance
   ("players run plans; a search finds the plans", below, and the view-only rule,
   [sim.md](sim.md) *View*) does not constrain the `planner` player. Sim players read the
@@ -10,7 +19,7 @@ split from [sim.md](sim.md) (188).
   fork. It should not depend on fine-grained market timing: decisions at the granularity a
   person plays at. It is player code: no rules or content change comes with it
   ([agents.md](../agents.md), *The planner*). The existing players, plans and pins stay
-  until a later item removes the old stack.
+  until a later item removes the old stack (*191:* the standalone `planner` player is gone).
 - **The planner under the author (Matt, 2026-11-30; 189).** The planner goes under the
   author, not beside it: it replaces the builder's weights and the fixed research order, and
   nothing else. Fund, projects, Dream, pads and retirement stay the author's. The goal is a

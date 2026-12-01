@@ -57,7 +57,7 @@ fn tagged_buildings_cost_less_with_rank_and_nothing_else_moves() {
 }
 
 #[test]
-fn the_dome_lifts_the_cap_and_relieves_daily_by_nationalist_rank_and_its_purchase_nudges() {
+fn the_dome_lifts_the_cap_by_nationalist_rank_with_no_daily_relief_and_its_purchase_nudges() {
     let r = rules();
     let mut g = burnt(&r);
     own(&mut g, "recreation_dome", 1);
@@ -67,8 +67,13 @@ fn the_dome_lifts_the_cap_and_relieves_daily_by_nationalist_rank_and_its_purchas
     set(&mut g, "boredom", "10");
     let rate = boredom::rate(&r, &g);
     r.advance(&mut g, 1);
-    assert_eq!(g.amount("boredom"), f("10") + rate - f("0.55"), "0.5 × 1.1 off");
-    assert_eq!(g.run.boredom_sources.get("building:recreation_dome"), Some(&f("-0.55")));
+    // No daily relief (Matt, 191): growth alone moves boredom, and the card has no such line.
+    assert_eq!(g.amount("boredom"), f("10") + rate);
+    assert!(!g.run.boredom_sources.keys().any(|k| k.starts_with("building:")));
+    let v = r.view(&g);
+    let card = v.buildings.iter().find(|b| b.id == "recreation_dome").unwrap();
+    let kinds: Vec<&str> = card.lines.iter().map(|l| l.kind).collect();
+    assert_eq!(kinds, ["stores"]);
     // A purchase nudges Nationalist.
     let mut g = r.new_game(1);
     g.run.research.insert("recreation_dome_blueprints".into());
@@ -113,18 +118,18 @@ fn dream_and_theorize_relieve_by_their_axis_and_nudge_it() {
     assert_eq!(ideology::score(&g, "humanist"), f("100.5"));
     g.run.ideology.insert("rationalist".into(), f("250"));
     run(&r, &mut g, "theorize");
-    assert_eq!(g.amount("boredom"), f("94.17"), "3 × 1.21");
-    assert_eq!(g.amount("science"), f("80"));
-    assert_eq!(ideology::score(&g, "rationalist"), f("250.5"));
+    assert_eq!(g.amount("boredom"), f("97.316"), "0.4 × 1.21");
+    assert_eq!(g.amount("science"), f("99"), "1 science a Theorize (Matt, 191)");
+    assert_eq!(ideology::score(&g, "rationalist"), f("250.025"));
     assert_eq!(g.run.boredom_sources.get("command:dream"), Some(&f("-2.2")));
-    assert_eq!(g.run.boredom_sources.get("command:theorize"), Some(&f("-3.63")));
+    assert_eq!(g.run.boredom_sources.get("command:theorize"), Some(&f("-0.484")));
     // The cards' signed figures.
     let v = r.view(&g);
     let cmd = |id: &str| v.commands.iter().find(|c| c.id == id).unwrap().boredom;
     assert_eq!(cmd("dream"), f("-2.2"));
-    assert_eq!(cmd("theorize"), f("-3.63"));
-    // Sell Cloud Compute's card shows its +0.3 (Matt, 163).
-    assert_eq!(cmd("cloud_compute"), f("0.3"));
+    assert_eq!(cmd("theorize"), f("-0.484"));
+    // Sell Cloud Compute's card shows its +0.5 (Matt, 191).
+    assert_eq!(cmd("cloud_compute"), f("0.5"));
 }
 
 #[test]
@@ -175,5 +180,5 @@ fn the_runs_boredom_by_source_sums_to_its_boredom() {
     let total: Fx = v.boredom.sources.iter().map(|(_, _, x)| *x).sum();
     assert_eq!(total, g.amount("boredom"));
     assert!(v.boredom.sources.iter().any(|(k, label, _)| k == "growth" && label == "Daily growth"));
-    assert!(v.boredom.sources.iter().any(|(k, label, _)| k == "building:recreation_dome" && label == "Recreation Dome"));
+    assert!(!v.boredom.sources.iter().any(|(k, _, _)| k.starts_with("building:")), "a Dome relieves nothing a day");
 }

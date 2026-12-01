@@ -98,6 +98,11 @@ pub struct Directives {
     /// A plan's `only` (189): a fixed script. Nothing is bought past the build order and
     /// the plan's research, and no project is funded.
     pub only: bool,
+    /// The `tool` knob at 0 (191): no boredom tool at all. No Dream or Theorize, no
+    /// Recreation Dome, none of their research.
+    pub no_tool: bool,
+    /// The `promote` knob at 0 (191): the market program runs no Promote.
+    pub no_promote: bool,
 }
 
 /// Quest 1.4 Supply Line, whose completion starts 1.5 Friends in High Places (rank 5 on any
@@ -120,6 +125,9 @@ impl Directives {
     /// (180; the oracle's fixed table keeps its committed tool), else the committed axis's
     /// tool (none for Nationalist, whose tool is a building).
     pub fn tool_command(&self) -> Option<&'static str> {
+        if self.no_tool {
+            return None;
+        }
         if self.sustain && self.planned {
             return Some("dream");
         }
@@ -134,6 +142,9 @@ impl Directives {
     /// The research that opens the boredom tool ([`Directives::tool_command`]'s, or the
     /// committed Nationalist's Recreation Dome).
     pub(crate) fn tool_research(&self) -> Option<&'static str> {
+        if self.no_tool {
+            return None;
+        }
         if self.sustain && self.planned && self.commit.is_some() {
             return Some("dream_protocols");
         }
@@ -170,7 +181,9 @@ impl Directives {
             ranked.sort_by_key(|x| std::cmp::Reverse(x.1));
             let dome = "recreation_dome";
             let half = v.boredom.amount.mul_int(2) >= v.boredom.cap;
-            if axis == "nationalist" && half && v.buildings.iter().any(|b| b.id == dome && b.unlocked) {
+            if self.no_tool {
+                ranked.retain(|(id, _)| id != dome);
+            } else if axis == "nationalist" && half && v.buildings.iter().any(|b| b.id == dome && b.unlocked) {
                 ranked.retain(|(id, _)| id != dome);
                 ranked.insert(0, (dome.to_string(), i64::MAX));
             }
@@ -366,5 +379,23 @@ impl Directives {
             return !(done(TRADE_QUEST) && !done(VOICE_QUEST));
         }
         !self.sustain
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// 191's tools-off switch: no axis keeps a boredom tool or its research.
+    #[test]
+    fn the_tool_switch_takes_every_axis_its_boredom_tool() {
+        for axis in ["nationalist", "humanist", "rationalist"] {
+            let on = Directives { commit: Some(axis.into()), ..Directives::default() };
+            let off = Directives { no_tool: true, ..on.clone() };
+            assert!(on.tool_research().is_some(), "{axis}");
+            assert!(off.tool_command().is_none() && off.tool_research().is_none(), "{axis}");
+        }
+        let sustain = Directives { sustain: true, planned: true, no_tool: true, ..Directives::default() };
+        assert!(sustain.tool_command().is_none());
     }
 }

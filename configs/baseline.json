@@ -52,6 +52,7 @@
         "arbitrage_decay_per_engine": "1",
         "promote_effect": "0.03",
         "promote_decay": "0.001",
+        "promote_lift": "0.2",
         "promote_speculator_dampening": "0.9",
         "rival_decay": "0.003",
         "saturation_min": "0.1",

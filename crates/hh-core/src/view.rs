@@ -99,7 +99,7 @@ pub struct LineMath {
 /// day's transient states (overclocks, shortages, caps) out.
 #[derive(Debug, Clone, Serialize)]
 pub struct EffectLine {
-    /// `produces`, `upkeep`, `stores` (a cap), `grants` or `relief` (boredom off a day).
+    /// `produces`, `upkeep`, `stores` (a cap), or `grants`.
     pub kind: Text,
     pub resource: Text,
     #[serde(flatten)]
@@ -114,8 +114,6 @@ pub struct BuildingView {
     pub category: Text,
     /// The ideology axis it is tagged to (price ÷ its modifier), if any.
     pub ideology: Option<Text>,
-    /// Its daily boredom relief per working copy now (× its axis's modifier); 0 for none.
-    pub boredom_relief: Fx,
     pub owned: u32,
     pub active: u32,
     /// Active copies whose upkeep the last pass paid: the ones giving effects.
@@ -138,7 +136,7 @@ pub struct BuildingView {
     /// Resources one active copy grants (processors).
     pub grants: BTreeMap<Text, Fx>,
     /// The card's effect lines at what one copy gives this run, with their math:
-    /// produces, upkeep, stores, grants, then boredom relief, each in resource order.
+    /// produces, upkeep, stores, then grants, each in resource order.
     pub lines: Shown<Vec<EffectLine>>,
     /// What unlocks it (content).
     pub requires: &'static Requirement,

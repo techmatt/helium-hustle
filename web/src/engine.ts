@@ -59,7 +59,7 @@ export interface LineMath {
 
 /** A building card's effect line, per working copy, lasting modifiers in, transient states out. */
 export interface EffectLine extends LineMath {
-  kind: 'produces' | 'upkeep' | 'stores' | 'grants' | 'relief';
+  kind: 'produces' | 'upkeep' | 'stores' | 'grants';
   resource: string;
 }
 
@@ -69,8 +69,6 @@ export interface BuildingView {
   description: string;
   category: string;
   ideology: string | null;
-  /** Daily boredom relief per working copy now (× its axis's modifier); 0 for none. */
-  boredom_relief: Fx;
   owned: number;
   active: number;
   /** Active copies whose upkeep the last pass paid: the ones giving effects. */

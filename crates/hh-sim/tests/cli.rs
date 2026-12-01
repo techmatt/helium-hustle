@@ -126,16 +126,16 @@ fn grid(cmd: &str, agents: &str, extra: &[&str]) -> Vec<String> {
 /// all. Copy them from the failing assertion (or the test's `games.jsonl`).
 /// (The handsoff rows play only the author's runs: [`HANDSOFF_PIN`] pins its loadout.)
 const PINNED: &[(&str, u64, &str)] = &[
-    ("random", 1, "70969ebf740238ef"),
-    ("random", 2, "246be7002dc2b12a"),
-    ("greedy", 1, "a01e868896491b74"),
-    ("greedy", 2, "71ff4d4731a2ca43"),
-    ("author", 1, "1da137d82b146d22"),
-    ("author", 2, "3b0a9238307b7eac"),
-    ("casual", 1, "905a4843cf853cc4"),
-    ("casual", 2, "5714270dfa54a61d"),
-    ("handsoff", 1, "1da137d82b146d22"),
-    ("handsoff", 2, "3b0a9238307b7eac"),
+    ("random", 1, "b57efac1134c0196"),
+    ("random", 2, "dbdd53b275170444"),
+    ("greedy", 1, "73c66147521a7f1d"),
+    ("greedy", 2, "c36dbd0b5afc0cd2"),
+    ("author", 1, "e18b7fff8561af71"),
+    ("author", 2, "57b5d6562ab41f24"),
+    ("casual", 1, "e3cb1e464c8351c8"),
+    ("casual", 2, "9c260062b860fe0f"),
+    ("handsoff", 1, "e18b7fff8561af71"),
+    ("handsoff", 2, "57b5d6562ab41f24"),
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run
@@ -243,7 +243,7 @@ fn the_ladder_writes_results_and_plays_the_same_games_on_both_views() {
 /// seed 1 and checks the run after Conditional Logic's, where the loadout
 /// file plays, ships and buys. A new loadout file moves the pin: copy it from
 /// the failing assertion.
-const HANDSOFF_PIN: &str = "dca4570f77c06adb";
+const HANDSOFF_PIN: &str = "1a384e17c9e667d2";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~4 s)"]
@@ -348,13 +348,10 @@ fn balance_without_a_human_model_says_so() {
     assert!(out.contains("balance: run 1's real time not judged: the spec names no human model, author"), "{out}");
 }
 
-/// The planner (188) plays a game's opening and its record replays; its model holds a
-/// recipe for every content building and every command that makes something.
+/// The planner's model holds a recipe for every content building and every command that
+/// makes something.
 #[test]
-fn the_planner_plays_and_models_all_content() {
-    let out = run(&grid("trace", "planner:axis=2", &["--max-ticks", "120"])).unwrap();
-    assert!(out.contains("replay ok"), "{out}");
-    assert!(out.contains("# goal "), "the planner's note names its goal: {out}");
+fn the_planners_model_holds_all_content() {
     let config = hh_core::Config::from_json(&std::fs::read_to_string(baseline()).unwrap()).unwrap();
     let s = hh_core::Session::new(&config, 1, None).unwrap();
     let v = s.rules.view(&s.state);
@@ -379,11 +376,14 @@ fn the_planner_plays_and_models_all_content() {
 /// opening's script plays and buys nothing off its list.
 #[test]
 fn the_planner_under_the_author_and_the_reference_opening_play() {
-    let econ = format!("author:econ=1,cond=0,commit=1,plan={}", root(hh_sim::axes::ECON_PLAN));
+    let econ = hh_sim::agents::skilled(Some(1));
     let out = run(&grid("trace", &econ, &["--seeds", "1", "--max-ticks", "150"])).unwrap();
     assert!(out.contains("replay ok"), "{out}");
     assert!(out.contains("goal qpower_boot_sequence") && out.contains("strategy {no export line"), "the planner's note names its goal and its strategy: {out}");
     assert!(out.contains("solar_panel"), "it buys the quest's Solar Panel: {out}");
+    // The tools-off player (191): the same spec with its boredom tool and Promote off.
+    let out = run(&grid("trace", &format!("{econ},tool=0,promote=0"), &["--seeds", "1", "--max-ticks", "150"])).unwrap();
+    assert!(out.contains("replay ok") && out.contains("goal qpower_boot_sequence"), "{out}");
     let reference = hh_sim::axes::REFERENCE_SPEC.replace("configs/sim/reference_opening.json", &root("configs/sim/reference_opening.json"));
     let out = run(&grid("trace", &reference, &["--seeds", "1", "--max-ticks", "700"])).unwrap();
     assert!(out.contains("replay ok"), "{out}");
@@ -397,14 +397,14 @@ fn the_planner_under_the_author_and_the_reference_opening_play() {
 /// strategy and purchase rollouts included. A refactor of `planner/under.rs` or of the
 /// author's hooks keeps it; a change to how it plays moves it: copy the new one from the
 /// failing assertion.
-const ECON_PIN: &str = "df7a2c5ae06183fd";
+const ECON_PIN: &str = "8a9cdf5270dd53a5";
 
 #[test]
 #[ignore = "slow lane: 400 days with whole-run rollouts"]
 fn the_planner_under_the_author_is_pinned() {
     let _v = view_lock();
     let dir = root("out/hh-sim-tests/econ");
-    let econ = format!("author:econ=1,cond=0,commit=1,plan={}", root(hh_sim::axes::ECON_PLAN));
+    let econ = hh_sim::agents::skilled(Some(1));
     let mut a = grid("experiment", &econ, &["--out", &dir, "--max-ticks", "400"]);
     let i = a.iter().position(|x| x == "--seeds").unwrap();
     a[i + 1] = "1".into();
@@ -419,7 +419,7 @@ fn the_planner_under_the_author_is_pinned() {
 fn bad_grids_are_usage_errors() {
     for (agents, extra) in [
         ("smart", vec![]),
-        ("planner:bogus=1", vec![]),
+        ("planner:axis=1", vec![]),
         ("author:bogus=1", vec![]),
         ("author", vec!["--humans", "warp"]),
         ("a=author,a=greedy", vec![]),
@@ -478,7 +478,7 @@ fn the_oracle_plays_on_copies_and_its_game_replays() {
     let half = fingerprints.len() / 2;
     assert_eq!(fingerprints[..half], fingerprints[half..]);
     // Seeds 1 and 2 of the oracle, then of the pinned one.
-    assert_eq!(fingerprints[..half], ["5a223d6905703a7a", "89394fdc3136b0a9", "0f075de5cca2095e", "722e9e4468d1cbb2"]);
+    assert_eq!(fingerprints[..half], ["d4e06d8acb46b56d", "3a70d63483272cb5", "a51d487a71343a8f", "968666ea856d0b1e"]);
 }
 
 /// `--agents` splits players, not knobs: a knob's value may hold a `:` (a
@@ -889,6 +889,7 @@ fn skilled_logs(tag: &str) -> SkilledLogs {
 }
 
 #[test]
+#[ignore = "slow lane: 600 days of the skilled player's rollouts (~20 s)"]
 fn vs_human_skilled_reads_the_play_record() {
     let SkilledLogs { msf, hf, bare, with, .. } = skilled_logs("rec");
     // No record (a log from before 135): said plainly.
@@ -913,6 +914,7 @@ fn vs_human_skilled_reads_the_play_record() {
 }
 
 #[test]
+#[ignore = "slow lane: 600 days of the skilled player's rollouts (~20 s)"]
 fn vs_human_skilled_reads_an_older_record_and_today_replays_best_effort() {
     let SkilledLogs { dir, msf, hf, with, lines, .. } = skilled_logs("rec2");
     // A record from before 147 (no `event` lines, a bare `run_end`) still reads: no

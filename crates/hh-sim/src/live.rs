@@ -63,7 +63,7 @@ impl Seat {
 pub const PLAYERS: &[(&str, &str)] = &[
     ("casual", "the author at casual's sparse looks on casual's plan (with an ideology: see Ideology)"),
     ("medium", "the author on the medium plan (with an ideology: see Ideology)"),
-    ("skilled", "the skilled proxy: the author on the skilled plan, no oracle rollouts (with an ideology: its skilled axis plan)"),
+    ("skilled", "the skilled player: the author with the economy planner under it, its rollouts included (with an ideology: committed to it; with none: to the Nationalist)"),
 ];
 
 /// The ideologies the toolbar offers: `none`, then the axes (`hh_core::content::AXES`).
@@ -76,7 +76,7 @@ pub fn ideology_says(id: &str) -> String {
     if id == "none" {
         return "no axis: each player's own plan".into();
     }
-    format!("funds {id}: skilled plays the {id} skilled plan; medium and casual the {id} medium plan (casual at its own looks)")
+    format!("funds {id}: skilled commits to {id}; medium and casual play the {id} medium plan (casual at its own looks)")
 }
 
 /// The agent spec for a player and an ideology (player strategy, docs/rulings/sim.md): an
@@ -90,14 +90,23 @@ pub fn spec(player: &str, ideology: &str) -> Result<String, String> {
         "medium" | "skilled" => String::new(),
         _ => return Err(format!("autoplayer: unknown player {player:?} (casual, medium, skilled)")),
     };
-    if ideology == "none" {
-        return Ok(format!("author:{looks}plan={player}"));
-    }
-    let Some(k) = AXES.iter().position(|a| *a == ideology) else {
-        return Err(format!("autoplayer: unknown ideology {ideology:?} (none, {})", AXES.join(", ")));
+    let axis = if ideology == "none" {
+        None
+    } else {
+        let Some(k) = AXES.iter().position(|a| *a == ideology) else {
+            return Err(format!("autoplayer: unknown ideology {ideology:?} (none, {})", AXES.join(", ")));
+        };
+        Some(k + 1)
     };
-    let skill = if player == "skilled" { "skilled" } else { "medium" };
-    Ok(format!("author:{looks}commit={},plan={}", k + 1, crate::axes::plan_name(ideology, skill)))
+    // Skilled (191): the planner under the author, whatever the ideology. With none it
+    // commits to the default axis: uncommitted it funds no rank and stalls at 1.5.
+    if player == "skilled" {
+        return Ok(crate::agents::skilled(Some(axis.unwrap_or(crate::agents::SKILLED_AXIS))));
+    }
+    match axis {
+        None => Ok(format!("author:{looks}plan={player}")),
+        Some(k) => Ok(format!("author:{looks}commit={k},plan={}", crate::axes::plan_name(ideology, "medium"))),
+    }
 }
 
 /// What a look did: the actions taken, in order, and the ticks to the next look.
@@ -197,10 +206,10 @@ mod tests {
 
     #[test]
     fn specs_name_the_plans() {
-        assert_eq!(spec("skilled", "none").unwrap(), "author:plan=skilled");
+        assert_eq!(spec("skilled", "none").unwrap(), "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc");
         assert_eq!(spec("casual", "none").unwrap(), "author:min_gap=110,plan=casual");
         assert_eq!(spec("casual", "humanist").unwrap(), "author:min_gap=110,commit=2,plan=axis_humanist_medium");
-        assert_eq!(spec("skilled", "rationalist").unwrap(), "author:commit=3,plan=axis_rationalist_skilled");
+        assert_eq!(spec("skilled", "rationalist").unwrap(), "author:econ=1,cond=0,commit=3,fund_procs=3,plan=econ_arc");
         assert!(spec("oracle", "none").is_err() && spec("medium", "x").is_err());
         let ms = Milestones::from_json(include_str!("../../../configs/sim/milestones.json")).unwrap();
         for (p, _) in PLAYERS {
@@ -210,10 +219,23 @@ mod tests {
         }
     }
 
+    /// The skilled seat (191: the planner under the author, its rollouts included) plays
+    /// from the page's state too. Its first look alone rolls the run out under every
+    /// strategy, so it is no fast-lane test.
+    #[test]
+    #[ignore = "slow lane: the skilled player's strategy rollouts (~10 s)"]
+    fn the_skilled_seat_plays_live() {
+        let (r, ms, mut g) = fresh(5);
+        let mut live = Live::new(g.clone(), ms, "skilled", "none").unwrap();
+        let acted = play(&r, &mut live, &mut g, 200);
+        let built = g.career.lifetime.buildings_built + g.run.stats.buildings_built;
+        assert!(acted > 3 && built > 0, "{acted} actions, {built} built");
+    }
+
     #[test]
     fn the_page_applying_its_looks_plays_run_1_on() {
         let (r, ms, mut g) = fresh(5);
-        let mut live = Live::new(g.clone(), ms, "skilled", "none").unwrap();
+        let mut live = Live::new(g.clone(), ms, "medium", "none").unwrap();
         let acted = play(&r, &mut live, &mut g, 1500);
         let built = g.career.lifetime.buildings_built + g.run.stats.buildings_built;
         assert!(acted > 10, "{acted} actions");
@@ -237,7 +259,7 @@ mod tests {
         let mut g = g0.clone();
         let mut live = Live::new(g.clone(), ms, "casual", "none").unwrap();
         play(&r, &mut live, &mut g, 300);
-        live.set("skilled", "rationalist").unwrap();
+        live.set("medium", "rationalist").unwrap();
         play(&r, &mut live, &mut g, 300);
     }
 

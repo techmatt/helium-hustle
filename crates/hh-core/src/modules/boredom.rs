@@ -1,5 +1,6 @@
 //! **boredom**: once Burnout has fired in the career, boredom grows each day by
-//! the phase of the run's day count, times the stacked rate modifiers; its cap is a base plus Recreation Domes;
+//! the phase of the run's day count, times the stacked rate modifiers (a command's flat boredom
+//! counts from the first day); its cap is a base plus Recreation Domes;
 //! reaching the cap forces retirement (`career`) (docs/rules/boredom.md).
 
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
@@ -82,22 +83,6 @@ fn axis_mod(r: &Rules, g: &GameState, b: &Building) -> Fx {
     b.ideology.as_deref().map_or(Fx::ONE, |a| super::ideology::modifier(r, g, a))
 }
 
-/// One working building's daily boredom relief now (its `boredom_relief` × its
-/// axis's modifier); zero for a building without one.
-pub fn building_relief(r: &Rules, g: &GameState, b: &Building) -> Fx {
-    let mut v = Fx::ZERO;
-    for e in &b.effects {
-        if let BuildingEffect::BoredomRelief { amount } = e {
-            v += *amount;
-        }
-    }
-    if v == Fx::ZERO {
-        Fx::ZERO
-    } else {
-        v * axis_mod(r, g, b)
-    }
-}
-
 /// The stacked growth-rate multiplier: research (Stress Tolerance), Humanist
 /// rank (discount ^ rank), completed projects (AI Consciousness Act) and the
 /// career's boredom resilience; the debug boost's `boredom` factor when set.
@@ -121,7 +106,8 @@ pub fn multiplier(r: &Rules, g: &GameState) -> Fx {
 pub const BURNOUT_FLAG: &str = "burnout";
 
 /// Whether boredom grows yet: not until Burnout fires, once a career (Matt,
-/// 2026-11-26). Before it, the day's growth and command boredom are zero.
+/// 2026-11-26). Before it the day's growth is zero; a command's flat boredom
+/// counts regardless (Matt, 191).
 pub fn started(g: &GameState) -> bool {
     g.career.flags.contains(BURNOUT_FLAG)
 }
@@ -156,20 +142,6 @@ pub fn grow(r: &Rules, g: &mut GameState) {
     let v = rate(r, g);
     g.add(BOREDOM, v);
     g.track("growth", BOREDOM, v, Fx::ZERO);
-    // Working buildings' daily relief (the Recreation Dome), never below zero;
-    // none before Burnout, when there is nothing to relieve.
-    for b in &content().buildings {
-        let n = g.working(&b.id) as i64;
-        if n == 0 {
-            continue;
-        }
-        let want = building_relief(r, g, b).mul_int(n);
-        let off = want.min(g.amount(BOREDOM));
-        if off > Fx::ZERO {
-            g.add(BOREDOM, -off);
-            g.track(&format!("building:{}", b.id), BOREDOM, Fx::ZERO, off);
-        }
-    }
 }
 
 /// Boredom reached its cap: the run must end (checked after the tick's clamp).

@@ -514,8 +514,8 @@ pub fn boredom_effect(r: &Rules, g: &GameState, c: &Command) -> Fx {
 }
 
 /// The flat boredom one execution adds: the content's, unless a completed
-/// project's boredom modifiers replace it. Zero before Burnout starts boredom
-/// (`boredom::started`); a relief (negative) stands, × its tagged axis's
+/// project's boredom modifiers replace it, from day 0 of every run (Burnout
+/// starts only the daily growth); a relief (negative) is × its tagged axis's
 /// modifier when it has one (Theorize).
 pub fn flat_boredom(r: &Rules, g: &GameState, c: &Command) -> Fx {
     let mut b = c.boredom;
@@ -525,9 +525,6 @@ pub fn flat_boredom(r: &Rules, g: &GameState, c: &Command) -> Fx {
                 b = *v;
             }
         }
-    }
-    if b > Fx::ZERO && !super::boredom::started(g) {
-        return Fx::ZERO;
     }
     if b < Fx::ZERO {
         if let Some(axis) = &c.ideology {

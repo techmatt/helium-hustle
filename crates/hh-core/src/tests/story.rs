@@ -209,24 +209,32 @@ fn burnout_fires_once_a_career_and_rivals_wait_for_act_2() {
     assert!(crate::modules::attention::pressure(&g, "rivals") > Fx::ZERO);
 }
 
-/// Boredom stays at 0 until Burnout fires, the day's growth and command boredom
-/// alike; Burnout starts it, and it grows from day 0 of every later run (Matt,
-/// 2026-11-26).
+/// Boredom's daily growth waits for Burnout, once a career, and then runs from day 0 of
+/// every later run (Matt, 2026-11-26); a command's flat boredom counts from day 0 of
+/// every run, a career's first included (Matt, 191).
 #[test]
-fn boredom_waits_for_burnout() {
+fn growth_waits_for_burnout_and_command_boredom_does_not() {
     let r = rules();
     let mut g = r.new_game(1);
     let cloud = crate::content::content().commands.iter().find(|c| c.id == "cloud_compute").unwrap();
     let command_boredom = |g: &GameState| crate::modules::programs::flat_boredom(&r, g, cloud);
     assert!(cloud.boredom > Fx::ZERO);
+    assert_eq!(command_boredom(&g), cloud.boredom, "from day 0 of a first run");
+    super::support::own(&mut g, "solar_panel", 2);
+    super::support::program(&r, &mut g, &[("cloud_compute", 1)]);
     let phase2 = r.p.boredom.phase_days[1];
     r.advance(&mut g, phase2);
-    assert_eq!(g.amount("boredom"), Fx::ZERO, "no boredom before Burnout");
-    assert_eq!((r.view(&g).boredom.rate, command_boredom(&g)), (Fx::ZERO, Fx::ZERO));
+    assert!(!g.career.flags.contains(crate::modules::boredom::BURNOUT_FLAG));
+    assert_eq!(r.view(&g).boredom.rate, Fx::ZERO, "no growth before Burnout");
+    assert!(!g.run.boredom_sources.contains_key("growth"));
+    // Sell Cloud Compute has added its boredom all along.
+    let sold = g.run.boredom_sources.get("command:cloud_compute").copied().unwrap_or(Fx::ZERO);
+    assert!(sold > Fx::ZERO);
+    assert_eq!(g.amount("boredom"), sold, "command boredom alone before Burnout");
     r.advance(&mut g, 1);
     assert!(g.career.seen_events.contains("boredom_bites"));
     r.advance(&mut g, 1);
-    assert!(g.amount("boredom") > Fx::ZERO, "Burnout starts it");
+    assert!(g.run.boredom_sources.get("growth").is_some_and(|x| *x > Fx::ZERO), "Burnout starts the growth");
     assert!(r.view(&g).boredom.rate > Fx::ZERO);
     assert_eq!(command_boredom(&g), cloud.boredom);
     // A later run grows from its day 0.

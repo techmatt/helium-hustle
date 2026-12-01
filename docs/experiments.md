@@ -106,23 +106,22 @@ needs no rebuild. Hands-off loadout variants the same way, natively: `--agents
 "a=handsoff:loadout=out/x/a.txt,b=handsoff:loadout=out/x/b.txt"` plays each file in place of
 the built-in `configs/sim/handsoff_loadout.txt` (a path without commas).
 
-**Past run 1** (1.5, 1.6, the Telescope) read the axis skilled players
-(`trace --agents oracle:profile=4,commit=k,plan=axis_<axis>_skilled`, `commit` 1
-Nationalist, 2 Humanist, 3 Rationalist): the `skilled` plan plays run 1 only well. What a
+**Past run 1** (1.5, 1.6, the Telescope) read the skilled player on an axis
+(`trace --agents author:econ=1,cond=0,commit=k,fund_procs=3,plan=econ_arc`, `commit` 1
+Nationalist, 2 Humanist, 3 Rationalist). What a
 run makes after 1.5: `axes --skills skilled --window DAYS` plays each case on from rank 5
 to its retirement (or DAYS) and tables what it made, a day and in all, and when the
-Telescope finished (178; 12 oracle careers about 1 minute on 6 threads). The three-run arc
+Telescope finished (178). The three-run arc
 (180): `axes --skills skilled --window 100000 --follow --last-run 3` stops at run 3's end and
 tables what the Telescope was paid by then, in all: run 3's net is that less the *After rank
-5* row (`experiments/results/186_arc_build_order_circuits/size.py`). ~50 s, 6 threads. The
-plan-runner's arc on any seeds, a few seconds: `search --tier axis_<axis>_skilled --eval
-axis_<axis>_skilled --first-seed S --seeds N`. Find a funding wall with `trace --agents
-author:commit=k,plan=... --at T` at run 3's last tick (its `progress:` line) before an
-oracle read. What a run made between two ticks: `trace --at T` twice, its `run produced:` line.
+5* row; `--bank` holds the Telescope open so the paid column is what the arc can fund
+(191's sizing: `experiments/results/191_market_boredom_rules_econ_tier_telescope/`). Find
+a funding wall with `trace --agents <spec> --at T` at run 3's last tick (its `progress:`
+line). What a run made between two ticks: `trace --at T` twice, its `run produced:` line.
 
-**Tuning a committed player (`hh-sim axes`):** a skilled read (`--skills skilled --seeds 3`,
-9 oracle careers) is about 75 s on 6 threads, one seed (3 careers, the default) about 35 s
-(idle threads play the last cases' rollouts), the medium one a second. A run-1 question needs only run 1:
+**Tuning a committed player (`hh-sim axes`):** a skilled three-run career is about 85 s
+(release, six side by side; about 25 s with `tool=0,promote=0`: its rollouts play the rest
+of the run under each strategy), the medium one a second. A run-1 question needs only run 1:
 `--skills skilled --runs 1`; `--axes a,b` narrows further. Change one
 thing a read: 131 tested bank, cap-rate funding and gating together and three reads went to
 untangling them (one variant deadlocked every career). A paired before/after uses the same

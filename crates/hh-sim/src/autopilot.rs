@@ -494,7 +494,9 @@ mod tests {
     #[test]
     fn current_plays_until_the_quest_is_active_or_gives_up_on_a_stall() {
         let (_, ms, g) = fresh(5);
-        let skilled = crate::live::spec("skilled", "none").unwrap();
+        // The medium player: the autopilot's targets are the test, and the skilled player's
+        // rollouts take minutes to play to a stall (191).
+        let skilled = crate::live::spec("medium", "none").unwrap();
         let target = Target::parse("current:qtrade").unwrap();
         let mut ap = Autopilot::new(g.clone(), ms.clone(), &skilled, target, None, 50_000, &[]).unwrap();
         let st = ap.step(u64::MAX);
@@ -503,7 +505,7 @@ mod tests {
         assert_eq!(hh_core::modules::events::active_quest(ap.state()).unwrap().id, "qtrade");
         assert_eq!(ap.state().boost, None, "no boost");
         assert!(Target::parse("current:qbig_launch").is_err(), "a side quest is no main quest");
-        // The Epilogue is past anything the skilled proxy reaches: it stops at a stall,
+        // The Epilogue is past anything a sim player reaches: it stops at a stall,
         // long before the budget.
         let target = Target::parse("current:qepilogue").unwrap();
         let mut ap = Autopilot::new(g, ms, &skilled, target, None, 1_000_000, &[]).unwrap();

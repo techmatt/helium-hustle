@@ -210,7 +210,6 @@ const LINE_KINDS: Record<EffectLine['kind'], { sign: '+' | '−'; suffix: string
   upkeep: { sign: '−', suffix: '/day', neg: true },
   stores: { sign: '+', suffix: ' cap' },
   grants: { sign: '+', suffix: '' },
-  relief: { sign: '−', suffix: '/day' },
 };
 
 /** A card's effect lines (the engine's `lines`): what one copy gives this run, lasting
@@ -227,17 +226,15 @@ function EffectLines({ v, b }: { v: View; b: BuildingView }) {
           (l) => l.resource,
         ).map((l) => {
           const k = LINE_KINDS[kind];
-          const digits = kind === 'relief' ? 2 : 1;
-          const show = (x: Fx) => `${k.sign}${num(x, digits)}`;
+          const show = (x: Fx) => `${k.sign}${num(x, 1)}`;
           const how = mathText(l, show);
-          // A tagged building's boredom store and relief are × its axis: its icon beside them.
-          const axis = l.resource === 'boredom' && (kind === 'stores' || kind === 'relief') ? b.ideology : null;
+          // A tagged building's boredom store is × its axis: its icon beside it.
+          const axis = l.resource === 'boredom' && kind === 'stores' ? b.ideology : null;
           return (
             <div
               class={`flow ${k.neg ? 'neg' : 'pos'}${how ? ' modified' : ''}`}
               key={`${kind}:${l.resource}`}
               data-line={`${kind}:${l.resource}`}
-              data-testid={kind === 'relief' ? 'boredom-relief' : undefined}
               title={how}
             >
               <ResChip v={v} id={l.resource} /> {`${show(l.value)} ${name(v, l.resource)}${k.suffix}`}

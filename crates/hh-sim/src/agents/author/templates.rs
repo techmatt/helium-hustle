@@ -108,18 +108,19 @@ pub(super) fn standing_cycle(v: &View, pads: &[&PadView], target: Option<&str>, 
     lines
 }
 
-/// Dream processors while holding boredom down (`sustain`): enough to
-/// outpace growth and a command's boredom a processor once boredom passes a
-/// third of its cap; one more past two thirds.
-pub(super) fn sustain_dreamers(v: &View, total: u32) -> u32 {
+/// Processors on the boredom tool `tool` (Dream, Theorize) while holding boredom down
+/// (`sustain`): enough to outpace growth and a command's boredom a processor once boredom
+/// passes a third of its cap; one more past two thirds.
+pub(super) fn sustain_dreamers(v: &View, total: u32, tool: &str) -> u32 {
     let two = v.boredom.amount.mul_int(3) >= v.boredom.cap.mul_int(2);
     // An allowance of 0.2 boredom a processor a tick (mirrors no one value:
-    // set at twice Cloud Compute's 0.1 before rules 56, now below its 0.3
+    // set at twice Cloud Compute's 0.1 before rules 56, now below its 0.5
     // (content/commands.json); player strategy, kept through 164's re-search).
     let cmds = Fx::from_int(i64::from(total)).mul_ratio(1, 5);
-    // Halved: Dream's relief is 2 a processor (mirrors configs/baseline.json
-    // `dream.relief`, before the Humanist bonus).
-    (v.boredom.rate + cmds).mul_ratio(1, 2).floor_int() as u32 + 1 + u32::from(two)
+    // Over the tool's relief a step as the view gives it (191: Theorize's 0.4 takes
+    // many processors where Dream's 2 takes one).
+    let relief = v.commands.iter().find(|c| c.id == tool).map_or(Fx::ZERO, |c| -c.boredom).max(Fx::ONE.mul_ratio(1, 10));
+    ((v.boredom.rate + cmds) / relief).floor_int() as u32 + 1 + u32::from(two)
 }
 
 /// The author's own axis to fund: the first in [`AXES`] whose persistent
@@ -130,10 +131,10 @@ pub(super) fn own_axis(v: &View) -> Option<&'static str> {
 
 /// The market program: promote what ships, disrupt speculators (empty when
 /// none is unlocked).
-pub(super) fn market_program(v: &View, pads: &[&PadView]) -> Vec<Entry> {
+pub(super) fn market_program(v: &View, pads: &[&PadView], promote: bool) -> Vec<Entry> {
     let e = Entry::command;
     let mut lines = Vec::new();
-    for pad in pads {
+    for pad in pads.iter().filter(|_| promote) {
         let Some(good) = &pad.good else { continue };
         let cmd = format!("promote_{good}");
         if command_unlocked(v, &cmd) && !lines.iter().any(|l: &Entry| l.command_id() == Some(cmd.as_str())) {

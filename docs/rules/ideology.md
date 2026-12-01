@@ -38,7 +38,7 @@ upkeep):
 
 | Axis | Tagged buildings, price ÷m ([economy.md](economy.md)) | Boredom tool, effect ×m |
 |---|---|---|
-| Nationalist | Recreation Dome, Launch Pad, Arbitrage Engine | Recreation Dome: boredom cap and daily relief ([boredom.md](boredom.md)) |
+| Nationalist | Recreation Dome, Launch Pad, Arbitrage Engine | Recreation Dome: boredom cap ([boredom.md](boredom.md)) |
 | Humanist | Data Center, Battery | Dream relief ([dream.md](dream.md)) |
 | Rationalist | Research Lab, Fabricator | Theorize relief ([commands.md](commands.md)) |
 
@@ -50,7 +50,7 @@ field names the axis whose boredom tool it is.
 
 **Nudges.** Using a path's boredom tool nudges its axis's score up, with no cross penalty:
 each Recreation Dome purchase adds the building's `nudge` (2.5) to Nationalist, and each Dream
-or Theorize execution adds the command's `nudge` (0.5) to Humanist or Rationalist (130's parity tuning).
+or Theorize execution adds the command's `nudge` to Humanist or Rationalist (Dream 0.5, 130's parity tuning; Theorize 0.025, 191: scaled with its cost).
 
 **Major ranks** (draft, 049; placeholder effects, [../arc.md](../arc.md)). While an axis's
 current rank is at least `major_rank` (5), its major effect is on:

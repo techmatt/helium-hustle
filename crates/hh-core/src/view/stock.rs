@@ -66,7 +66,7 @@ fn axis_factor(r: &Rules, g: &GameState, b: &Building, divide: bool) -> Option<F
 }
 
 /// A card's effect lines, each one copy's value this run as the sim computes it
-/// (`economy::resolve_stage`, `economy::cap`, `boredom::cap`, `boredom::building_relief`),
+/// (`economy::resolve_stage`, `economy::cap`, `boredom::cap`),
 /// overclocks left out: a day's state, not a lasting modifier.
 fn lines(r: &Rules, g: &GameState, b: &'static Building) -> Vec<EffectLine> {
     let mut out = Vec::new();
@@ -104,11 +104,6 @@ fn lines(r: &Rules, g: &GameState, b: &'static Building) -> Vec<EffectLine> {
         if let BuildingEffect::Grant { resource, amount } = e {
             line("grants", resource, *amount, vec![], *amount);
         }
-    }
-    let relief = boredom::building_relief(r, g, b);
-    if relief > Fx::ZERO {
-        let base: Fx = b.effects.iter().map(|e| if let BuildingEffect::BoredomRelief { amount } = e { *amount } else { Fx::ZERO }).sum();
-        line("relief", economy::BOREDOM, base, axis_factor(r, g, b, false).into_iter().collect(), relief);
     }
     out
 }
@@ -178,7 +173,6 @@ pub(super) fn buildings(r: &Rules, g: &GameState, skip: bool) -> Vec<BuildingVie
                 description: &b.description,
                 category: &b.category,
                 ideology: b.ideology.as_deref(),
-                boredom_relief: boredom::building_relief(r, g, b),
                 owned: h.owned,
                 active: h.active,
                 working: g.working(&b.id),

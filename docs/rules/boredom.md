@@ -6,12 +6,13 @@ Growth is the first step of [the day](README.md#the-day); the retirement check i
 
 ## Rules
 
-**Burnout starts it.** Boredom stays at 0 and does not grow until Burnout (`boredom_bites`,
-[events.md](events.md)) has fired in the career: it fires at phase 2, once a career, and sets
-the career flag `burnout` (`boredom::started`). Before it the day's growth `rate` is 0 and a
-command's positive flat boredom is 0 (a negative one, relief, stands). The phase still moves
-with the day, so the phase events fire on time. From that run's next tick on, and in every
-later run from day 0, boredom grows as below.
+**Burnout starts the growth.** Boredom does not grow by the day until Burnout
+(`boredom_bites`, [events.md](events.md)) has fired in the career: it fires at phase 2, once
+a career, and sets the career flag `burnout` (`boredom::started`). Before it the day's
+growth `rate` is 0. The phase still moves with the day, so the phase events fire on time.
+From that run's next tick on, and in every later run from day 0, boredom grows as below.
+A command's flat boredom has no such wait (Matt, 191): it counts from day 0 of every run,
+the first run of a career included.
 
 **Phase.** A run's phase is the number of `phase_days` entries at or below the run's day
 (1-based: day 0 is phase 1). At the start of each tick the phase is stored on the run
@@ -27,11 +28,6 @@ grows at day 0's rate), and `years` is the full years (`days_per_year`, the econ
 since the last phase started: 0 before it. So each full year after the last phase starts
 multiplies its rate once more: no fixed relief outlasts it. Growth is added straight to boredom; it is not production
 and does not count in the day's flows.
-
-**Recreation Dome relief.** Right after growth, each working building with a
-`boredom_relief` effect takes `amount × m` (its tagged axis's modifier,
-[ideology.md](ideology.md)) off boredom, never below zero: each Recreation Dome takes
-0.5 × m(Nationalist) a day.
 
 **Rate multiplier.** The product of, in this order (each `Fx` product rounded by the one rule
 in [README.md](README.md)):
@@ -49,12 +45,13 @@ below zero; see [commands.md](commands.md) and [dream.md](dream.md). Boredom is 
 command product, so it never causes the output-cap skip.
 
 **Sources.** Every boredom flow is tracked by source, signed, and summed over the run
-(`boredom_sources`, the Stats view's Boredom section): `growth`, `command:<id>` per command
-(Dream's included) and `building:<id>` (the dome's relief).
+(`boredom_sources`, the Stats view's Boredom section): `growth` and `command:<id>` per
+command (Dream's included).
 
 **Cap.** `cap = base_cap + Σ store(boredom) × m` over *working* buildings (active, upkeep
 paid), `m` each building's tagged axis's modifier (1 untagged): each working Recreation Dome
-adds its content `store` of 100 × m(Nationalist). The `storage_cap_mult` modifier does not apply to
+adds its content `store` of 100 × m(Nationalist), and that is all a Dome does to boredom
+(its daily relief is gone, Matt, 191). The `storage_cap_mult` modifier does not apply to
 boredom. The cap is computed on demand, so buying, selling or idling a dome moves it at once.
 
 **Clamp.** Like every capped resource, boredom is cut to its cap in the end-of-tick clamp
@@ -85,13 +82,13 @@ None. Boredom moves only through the day and commands.
 `phase_days` must start at 0 and rise, one per rate (a load error otherwise). With no
 modifiers, a run's boredom on a day is the sum of each phase's rate times its days so far,
 and the run is forced to retire on the day that sum reaches the cap; the run Burnout fires
-in misses the days before it, so it reaches the cap a little later. Command boredom brings
-either sooner.
+in misses the growth of the days before it, so it reaches the cap a little later. Command
+boredom brings either sooner.
 
 ## Content
 
 `content/resources.json` row `boredom` (uncapped there: its cap is this module's);
-`content/buildings.json` `store` effects on boredom and `boredom_relief` effects (Recreation Dome);
+`content/buildings.json` `store` effects on boredom (Recreation Dome);
 `content/research.json` `boredom_rate_multiplier` effects; `content/projects.json`
 `boredom_modifiers` rewards; `content/commands.json` per-command `boredom`;
 `content/events.json` `boredom_phase` triggers (phase 2 to 5 messages).
@@ -108,7 +105,7 @@ either sooner.
   the end (Godot's "advance day" last), forced retirement is checked after it, and the next
   run starts at once.
 - Candidate: the AI Consciousness Act's command boredom values replace the commands' own
-  (0.3 to 0.45 for Sell Cloud Compute: ×1.5, Matt 130; 0.45 is 163's default); the handoffs say only that it
-  modifies them.
-- Changed: Sell Cloud Compute adds 0.3 boredom an execution (Matt, 163; the Godot data's
-  0.1 made it too effective an income).
+  (Sell Cloud Compute's ×1.5, Matt 130: 0.75 of today's 0.5, 191's default as 0.45 was 163's);
+  the handoffs say only that it modifies them.
+- Changed: Sell Cloud Compute adds 0.5 boredom an execution (Matt, 191; 0.3 since 163, the
+  Godot data's 0.1 before): boredom is its deterrent.

@@ -170,7 +170,7 @@ fn reward_text(p: &Project) -> Vec<String> {
             }
             ProjectReward::BoredomModifiers { base_rate_mult, command_boredom } => {
                 // The change, from the command's own boredom (Matt, 2026-11-27: "Sell Cloud
-                // Compute boredom 0.1 → 0.15", 0.3 → 0.45 since 163), never read as relief.
+                // Compute boredom 0.1 → 0.15", 0.5 → 0.75 since 191), never read as relief.
                 let cmds: Vec<String> = command_boredom
                     .iter()
                     .map(|(c, v)| {

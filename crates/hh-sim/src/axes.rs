@@ -2,14 +2,15 @@
 //! at each skill, each playing a career until this run's rank on its axis first
 //! reaches 5 (quest 1.5 Friends in High Places' bar) or `--runs` runs end.
 //!
-//! - **skilled**: the oracle (quests profile) on the axis's searched plan
-//!   (`oracle:profile=4,commit=k,plan=axis_<axis>_skilled`), from a new game.
+//! - **skilled**: the planner under the author on its arc plan, committed to the axis
+//!   (`agents::skilled`: `author:econ=1,cond=0,commit=k,plan=econ_arc`), from a new game.
 //! - **medium**: the author on the axis's coarse plan
 //!   (`author:commit=k,plan=axis_<axis>_medium`), from a new game with Blueprint
 //!   Archive, Lunar Cartography and Foundation Grant already completed (`--fresh`: from a
 //!   new game, as the plans are searched since 170; `--fresh --handoff`: 165's stopgap,
 //!   the medium plan committed to the axis until those projects are done, then the axis plan).
-//! - `--fixed`: 130's committed players (the oracle's strategy table, 131's rule).
+//! - `--fixed`: 130's committed players (the oracle's strategy table for skilled, 131's
+//!   rule), the skilled tier before 191.
 //!
 //! Each case prints the run and day rank 5 was first reached, the projects
 //! completed by then, and each run's length and best score on the axis as a
@@ -46,7 +47,7 @@ fn short(id: &str) -> String {
     id.split('_').filter_map(|w| w.chars().next()).collect()
 }
 
-/// `--knobs` (189): more knobs for the `econ` skill's player.
+/// `--knobs` (189): more knobs for the skilled player (`tool=0,promote=0`: 191's tools-off player).
 static ECON_KNOBS: std::sync::OnceLock<String> = std::sync::OnceLock::new();
 /// `--reference` (189): each case also plays the reference opening from the start of run
 /// 1 and of `--last-run`'s run.
@@ -56,9 +57,6 @@ static REFERENCE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool:
 /// opening): the author on a fixed script (`configs/sim/reference_opening.json`), no
 /// projects, Fund, market or construction program.
 pub const REFERENCE_SPEC: &str = "author:plan=configs/sim/reference_opening.json,cond=0,fund=0,market=0,construct=0";
-
-/// The `econ` skill's plan (189): the three-run arc with no build order or research, any axis.
-pub const ECON_PLAN: &str = "configs/sim/plans/econ_arc.json";
 
 /// A run's credits: earned, of them launch pay, and its days.
 pub(crate) type Credits = (Fx, Fx, u64);
@@ -193,12 +191,10 @@ pub(crate) fn plan_name(axis: &str, skill: &str) -> String {
 fn spec(skill: &str, axis: &str, k: usize, fixed: bool) -> String {
     let plan = if fixed { String::new() } else { format!(",plan={}", plan_name(axis, skill)) };
     match skill {
-        "skilled" => format!("oracle:profile=4,commit={k}{plan}"),
-        // The planner (188) plays no plan: its axis is a knob.
-        "planner" => format!("planner:axis={k}"),
-        // The planner under the author (189): the author on the axis's arc plan, what it
-        // builds and researches the planner's (`--knobs`: more of its knobs).
-        "econ" => format!("author:econ=1,cond=0,commit={k},plan={ECON_PLAN}{}", ECON_KNOBS.get().map_or(String::new(), |x| format!(",{x}"))),
+        "skilled" if fixed => format!("oracle:profile=4,commit={k}{plan}"),
+        // The planner under the author (189; the skilled tier, 191): the author on the arc
+        // plan, what it builds and researches the planner's (`--knobs`: more of its knobs).
+        "skilled" => format!("{}{}", crate::agents::skilled(Some(k)), ECON_KNOBS.get().map_or(String::new(), |x| format!(",{x}"))),
         _ => format!("author:commit={k}{plan}"),
     }
 }
@@ -581,9 +577,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         let skill: &'static str = match sk.as_str() {
             "skilled" => "skilled",
             "medium" => "medium",
-            "planner" => "planner",
-            "econ" => "econ",
-            other => return usage(format!("axes: unknown skill {other:?} (skilled, medium, planner, econ)")),
+            other => return usage(format!("axes: unknown skill {other:?} (skilled, medium)")),
         };
         for ax in &axes {
             let Some(k) = AXES.iter().position(|a| a == ax) else {
@@ -606,7 +600,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     if way.fresh {
         let _ = writeln!(out, "medium from a new game{}", if way.handoff { ", 165's handoff (the medium plan committed to the axis until the medium start's projects)" } else { "" });
     }
-    let _ = writeln!(out, "players: {}", if way.fixed { "--fixed (130's committed players: the oracle's strategy table, 131's run-1 rule)" } else { "each axis's searched plan per skill (configs/sim/plans/, axis_<axis>_<skill>); planner: no plan, the axis its knob" });
+    let _ = writeln!(out, "players: {}", if way.fixed { "--fixed (130's committed players: the oracle's strategy table, 131's run-1 rule)" } else { "skilled: the planner under the author on its arc plan (configs/sim/plans/econ_arc.json); medium: each axis's searched plan (configs/sim/plans/, axis_<axis>_medium)" });
     let _ = writeln!(out, "| Skill | Axis | Seed | Reached | Runs | Projects done by then | Wall s |");
     let _ = writeln!(out, "|---|---|---|---|---|---|---|");
     let cases: Vec<Case> = results.into_iter().collect::<Result<_, _>>().map_err(Fail::Check)?;

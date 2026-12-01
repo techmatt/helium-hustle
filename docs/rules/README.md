@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **61** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **62** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 The game is the Godot build's **Arc 1** ported into `hh-core` (revision 2), with the
@@ -44,8 +44,8 @@ One tick is one in-game day. Each tick, in this order (`Rules::tick`, `rules.rs`
 
 1. Yesterday's flows fold into the breakdown's rolling average and the day's record
    clears (economy; display only).
-2. **Boredom** grows by the phase rate, escalated past the last phase, and working
-   Recreation Domes relieve it (boredom); then the debug **cheat building**, if
+2. **Boredom** grows by the phase rate, escalated past the last phase (boredom); then the
+   debug **cheat building**, if
    bought, makes and relieves (*Cheats*).
 3. **Overclocks** past their last day expire (programs).
 4. **Adversaries**: each pressure decays and one entity may arrive or drift away

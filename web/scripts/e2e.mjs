@@ -722,8 +722,7 @@ async function textEditor() {
   await click('[data-testid="loadout-save-new"]');
   await sleep(100);
   const runBefore = await run();
-  // A Retire press: boredom set to its cap no longer retires this base, whose Recreation
-  // Domes relieve more a day than it grows (129).
+  // A Retire press ends the run.
   await panel('retirement');
   await click('[data-testid="retire"]');
   await click('[data-testid="retire-confirm"]');

@@ -11,10 +11,18 @@ shows in demand tomorrow.
 **Demand.** For each good, on run day `d`:
 
 ```
-raw    = base_demand + noise(d) − suppression(speculators) − rival_pressure
-         − saturation + promote + coupling_fraction × (sum of the other goods' promote)
-demand = clamp(raw, min_demand, max(ceiling, min_demand))
+background = base_demand + noise(d)
+taken      = suppression(speculators) + rival_pressure
+promoted   = min(promote + coupling_fraction × (sum of the other goods' promote),
+                 taken + promote_lift × background)
+raw        = background − taken + promoted − saturation
+demand     = clamp(raw, min_demand, max(ceiling, min_demand))
 ```
+
+Promote is a counter that can also lift a little (Matt, 191): its term counts only up to
+what speculators and rivals are taking off the good, plus `promote_lift` of the background.
+It never offsets the player's own launch saturation, which comes off after that limit. The
+stored promote has no cap of its own: what is past the limit only lasts longer as it fades.
 
 `ceiling = max_demand × demand_ceiling` modifiers (Market Timer
 raises it to 1.1).
@@ -65,7 +73,7 @@ payout to its burst-target revenue.
 **Promote** (a command naming a good): the good's promote rises by `promote_effect ×
 promote_effectiveness_mult` (Market Cornering Analysis: x1.3), and its pool is multiplied by
 `promote_speculator_dampening`. Every other good gains `coupling_fraction` of it through the
-coupling term.
+coupling term, inside that good's own limit (*Demand*).
 
 **Disrupt Speculators** draws an amount uniform in `disrupt_min`..`disrupt_max` (stream
 `disrupt`, drawn every execution), drives out one speculator if any is here
@@ -120,6 +128,7 @@ commands they need their full cost. Loading priority, which Disrupt reads, is se
 | `arbitrage_decay_per_engine` | 1 | 0 to 1000 | Speculators each working (active, upkeep paid) Arbitrage Engine removes from every pool per day. |
 | `promote_effect` | 0.03 | 0 to 10 | Demand one Promote adds, before `promote_effectiveness_mult`. |
 | `promote_decay` | 0.001 | 0 to 10 | Promote effect lost per day. |
+| `promote_lift` | 0.2 | 0 to 10 | Share of a good's background demand (base_demand + noise) its promote term may add beyond what speculators and rivals take. |
 | `promote_speculator_dampening` | 0.9 | 0 to 1 | A Promote multiplies its good's speculator pool by this. |
 | `rival_decay` | 0.003 | 0 to 10 | Rival pressure lost per day. |
 | `saturation_min` | 0.1 | 0 to 10 | Least demand a launch takes from its good. |
@@ -163,6 +172,9 @@ Load checks: one gain per octave with a positive sum, each `*_min` at most its `
 - Candidate: coupling gives a good `coupling_fraction` of the other goods' Promote effects.
 - Candidate: Promote adds 0.03 x `promote_effectiveness_mult`, fading 0.001 a day, and damps
   its good's pool by x0.9 (`promote_speculator_dampening` is named in the data with no formula).
+- Changed: the promote term is limited to what speculators and rivals take plus
+  `promote_lift` of the background (Matt, 191; unlimited, one processor pinned demand at its
+  ceiling). Undoing saturation and a larger lift are later upgrades, not built.
 - Candidate: rival pressure, launch saturation and promote fade linearly per day.
 - Candidate: a burst targets each good's shipment revenue since the last burst; no revenue,
   no burst.

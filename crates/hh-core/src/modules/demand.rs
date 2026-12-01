@@ -49,6 +49,7 @@ pub static DEF: ModuleDef = ModuleDef {
             param("arbitrage_decay_per_engine", K::Fx, Some(("0", "1000")), "speculators each working (active, upkeep paid) Arbitrage Engine removes from every pool per day"),
             param("promote_effect", K::Fx, Some(("0", "10")), "demand one Promote adds, before promote_effectiveness_mult"),
             param("promote_decay", K::Fx, Some(("0", "10")), "promote effect lost per day"),
+            param("promote_lift", K::Fx, Some(("0", "10")), "share of a good's background demand (base_demand + noise) its promote term may add beyond what speculators and rivals take"),
             param("promote_speculator_dampening", K::Fx, Some(("0", "1")), "a Promote multiplies its good's speculator pool by this"),
             param("rival_decay", K::Fx, Some(("0", "10")), "rival pressure lost per day"),
             param("saturation_min", K::Fx, Some(("0", "10")), "least demand a launch takes from its good"),
@@ -88,6 +89,7 @@ pub struct Params {
     pub arbitrage_decay_per_engine: Fx,
     pub promote_effect: Fx,
     pub promote_decay: Fx,
+    pub promote_lift: Fx,
     pub promote_speculator_dampening: Fx,
     pub rival_decay: Fx,
     pub saturation_min: Fx,
@@ -126,6 +128,7 @@ impl Params {
             arbitrage_decay_per_engine: mc.fx("arbitrage_decay_per_engine"),
             promote_effect: mc.fx("promote_effect"),
             promote_decay: mc.fx("promote_decay"),
+            promote_lift: mc.fx("promote_lift"),
             promote_speculator_dampening: mc.fx("promote_speculator_dampening"),
             rival_decay: mc.fx("rival_decay"),
             saturation_min: mc.fx("saturation_min"),
@@ -217,10 +220,14 @@ fn compute(r: &Rules, g: &mut GameState) {
     for good in goods {
         let coupling: Fx = promotes.iter().filter(|(k, _)| *k != good).map(|(_, v)| *v).sum();
         let m = &g.run.markets[&good];
-        let raw = p.base_demand + noise(r, m, day) - suppression(r, m.speculators) - m.rival_pressure
-            - m.saturation
-            + m.promote
-            + coupling * p.coupling_fraction;
+        // Promote is a counter that can also lift a little (Matt, 191): its term
+        // counts up to what speculators and rivals take, plus `promote_lift` of the
+        // background. Launch saturation comes off after that limit.
+        let background = p.base_demand + noise(r, m, day);
+        let taken = suppression(r, m.speculators) + m.rival_pressure;
+        let limit = taken + (background * p.promote_lift).max(Fx::ZERO);
+        let promote = (m.promote + coupling * p.coupling_fraction).min(limit);
+        let raw = background - taken + promote - m.saturation;
         let d = raw.max(p.min_demand).min(ceil.max(p.min_demand));
         g.run.markets.get_mut(&good).expect("listed").demand = d;
     }

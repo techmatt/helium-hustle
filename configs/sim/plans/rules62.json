@@ -1,12 +1,12 @@
 {
-  "rules_revision": 61,
+  "rules_revision": 62,
   "note": "Each tier's plan (crates/hh-sim/src/agents/plan.rs), written by hh-sim search; seeds are its starting points.",
   "search": {
     "axis_humanist_medium": {
       "budget": 800,
       "evals": 800,
       "fresh": {
-        "score": "ruling 0, rank5 8, start rank5 6, days 30662, bought 0, credits 0",
+        "score": "ruling 0, rank5 7, start rank5 3, days 31946, bought 0, credits 0",
         "seeds": [
           1100,
           1101,
@@ -19,7 +19,7 @@
         ]
       },
       "max_ticks": 12000,
-      "score": "ruling 0, rank5 8, start rank5 7, days 30157, bought 0, credits 0",
+      "score": "ruling 0, rank5 8, start rank5 1, days 30344, bought 0, credits 0",
       "seeds": [
         100,
         101,
@@ -70,7 +70,7 @@
       "budget": 800,
       "evals": 800,
       "fresh": {
-        "score": "ruling 0, rank5 8, start rank5 7, days 30462, bought 0, credits 0",
+        "score": "ruling 0, rank5 0, start rank5 4, days 31242, bought 0, credits 0",
         "seeds": [
           1100,
           1101,
@@ -83,7 +83,7 @@
         ]
       },
       "max_ticks": 12000,
-      "score": "ruling 0, rank5 8, start rank5 6, days 30938, bought 0, credits 0",
+      "score": "ruling 0, rank5 0, start rank5 3, days 29269, bought 0, credits 0",
       "seeds": [
         100,
         101,
@@ -194,9 +194,9 @@
     },
     "casual": {
       "budget": 800,
-      "evals": 800,
+      "evals": 828,
       "fresh": {
-        "score": "ruling -100, rank5 0, days 36563, bought 19550, credits 48510",
+        "score": "ruling 0, rank5 0, days 43800, bought 12280, credits 32533",
         "seeds": [
           1100,
           1101,
@@ -210,7 +210,7 @@
       },
       "knobs": "min_gap=110",
       "max_ticks": 4000,
-      "score": "ruling 0, rank5 0, days 36923, bought 19570, credits 47740",
+      "score": "ruling 0, rank5 0, days 43800, bought 12280, credits 32475",
       "seeds": [
         100,
         101,
@@ -272,7 +272,7 @@
   },
   "tiers": {
     "axis_humanist_medium": {
-      "note": "hh-sim search --tier axis_humanist_medium: ruling 0, rank5 8, start rank5 7, days 30157, bought 0, credits 0",
+      "note": "hh-sim search --tier axis_humanist_medium: ruling 0, rank5 8, start rank5 1, days 30344, bought 0, credits 0",
       "axis": "humanist",
       "phases": [
         {
@@ -284,7 +284,7 @@
           ]
         },
         {
-          "from": "building:storage_depot:1",
+          "from": "building:refinery:1",
           "labs": 2,
           "research": [
             "propellant_synthesis",
@@ -293,7 +293,7 @@
           ]
         },
         {
-          "from": "building:launch_pad:1",
+          "from": "project:blueprint_archive",
           "labs": 1,
           "research": [
             "regolith_processing",
@@ -675,21 +675,24 @@
       ]
     },
     "axis_nationalist_medium": {
-      "note": "hh-sim search --tier axis_nationalist_medium: ruling 0, rank5 8, start rank5 6, days 30938, bought 0, credits 0",
+      "note": "hh-sim search --tier axis_nationalist_medium: ruling 0, rank5 0, start rank5 3, days 29269, bought 0, credits 0",
       "axis": "nationalist",
       "phases": [
         {
           "from": "start",
           "labs": 1,
           "research": [
-            "propellant_synthesis",
             "regolith_processing",
             "advanced_blueprints"
+          ],
+          "fund": [
+            "blueprint_archive",
+            "lunar_cartography"
           ]
         },
         {
           "from": "quest:qtrade",
-          "labs": 2,
+          "labs": 1,
           "research": [
             "liquid_cooling",
             "propellant_synthesis",
@@ -697,8 +700,8 @@
           ]
         },
         {
-          "from": "research:regolith_processing",
-          "labs": 1,
+          "from": "research:propellant_synthesis",
+          "labs": 2,
           "research": [
             "liquid_cooling",
             "regolith_processing",
@@ -1266,18 +1269,20 @@
       ]
     },
     "casual": {
-      "note": "hh-sim search --tier casual: ruling 0, rank5 0, days 36923, bought 19570, credits 47740",
+      "note": "hh-sim search --tier casual: ruling 0, rank5 0, days 43800, bought 12280, credits 32475",
       "phases": [
         {
-          "from": "start",
-          "labs": 1
+          "from": "start"
         },
         {
-          "from": "building:refinery:1",
+          "from": "quest:qfirst_shipment",
           "labs": 1,
           "research": [
-            "regolith_processing",
-            "geopolitical_intelligence"
+            "regolith_processing"
+          ],
+          "bank": [
+            "blueprint_archive",
+            "lunar_cartography"
           ]
         }
       ]

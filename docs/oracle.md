@@ -27,8 +27,8 @@ often, so a rollout of the current goals is what will happen.
   funded. Each is played `long` ticks through retirements. The quests profile, while 1.5 Friends in High Places is
   under way, tries one campaign per axis (`campaign`: trade, Dream held, the axis funded, then
   its rank-5 project) and keeps the best.
-- **On a plan** (`plan=<name>`, Matt's ruling 2026-11-28; the skilled tier and
-  `vs-human --skilled` run `plan=skilled`): no fixed table and no tactics. At each phase
+- **On a plan** (`plan=<name>`, Matt's ruling 2026-11-28; the skilled tier until 191,
+  when the planner under the author took it): no fixed table and no tactics. At each phase
   switch of the plan (`agents/plan.rs`) and every `replan` ticks it plays the plan beside
   one change each to the current phase (`strategy::plan_options`: a lab more or fewer, each
   visible research first, the side-by-side projects reversed, the bank off, the funding

@@ -712,9 +712,9 @@ Do nothing.
 
 Sell Cloud Compute
 
-### `commands:cloud_compute.description` 3854e138
+### `commands:cloud_compute.description` d76df370
 
-Sell spare processing to Earth's networks. Dull work: once boredom sets in, each sale adds to it.
+Sell spare processing to Earth's networks. Dull work: each sale adds to boredom.
 
 ### `commands:run_simulations.name` 90194067
 

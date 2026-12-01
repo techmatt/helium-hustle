@@ -27,9 +27,9 @@
 //! The income of a set of buildings ([`Econ::flow`]) is the model's steady-state solve plus
 //! the steps as the author's programs spend them: Fund's seats while a rank is the goal,
 //! the market program's processor once a Promote is open, loads for what the pads sell
-//! (each good at `demand`, no faster than launch saturation fades; a promoted good at
-//! `promoted`, uncapped), fuel bought when none is made, the rest on the best credit
-//! command the energy runs.
+//! (each good at `demand`, a promoted good at `promoted`, neither faster than launch
+//! saturation fades: Promote never offsets it, 191), fuel bought when none is made, the
+//! rest on the best credit command the energy runs.
 //!
 //! `Fx` and integers only. Its numbers are player strategy (knobs), not rules. The two
 //! environment variables it reads (`PLANNER_DEBUG`, and `PLANNER_POLICY` in the author)
@@ -84,11 +84,17 @@ pub struct Advice {
 /// behind them and the plan's projects (the boredom tool's needs come last either way).
 /// `patient`: growth goes ahead of a step that only cuts the goal's days when it pays
 /// back within twice `quick` days, not `quick`.
+/// `quiet` (191): the spare steps idle. No credit command that adds boredom (Sell Cloud
+/// Compute) fills them, so the run lasts as long as natural growth lets it.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Policy {
     pub export: Option<String>,
     pub first: bool,
     pub patient: bool,
+    pub quiet: bool,
+    /// The run goes without the author's boredom tool (191): no Dream or Theorize, no
+    /// Recreation Dome, none of their research.
+    pub no_tool: bool,
 }
 
 impl Policy {
@@ -97,6 +103,8 @@ impl Policy {
             Some(g) => format!("sell {g} promoted{}", if self.first { " first" } else { "" }),
             None => "no export line".to_string(),
         };
+        let line = if self.quiet { format!("{line}, spare steps idle") } else { line };
+        let line = if self.no_tool { format!("{line}, no boredom tool") } else { line };
         if self.patient {
             format!("{line}, patient growth")
         } else {
@@ -129,7 +137,10 @@ pub struct Proposal {
 pub struct Brain {
     /// Expected demand at launch, percent; and of a good the market program promotes.
     demand: i64,
-    promoted: i64,
+    promoted: Option<i64>,
+    /// The author's `promote` knob (191): at 0 no Promote is planned for, no export line
+    /// proposed and none of Promote's research bought.
+    promote: bool,
     /// Switches (knobs `feasible`, `idle`, `promo`): no chain past the energy the panels
     /// make; idle makers paused; Promote's research bought when it shows.
     feasible: bool,
@@ -163,6 +174,11 @@ pub struct Brain {
     unpaid: i64,
     /// The model's credits a day at its last look ([`Brain::above_average`]).
     income: Fx,
+    /// Fund's seats as the model counts them at its last look, while a rank is its goal
+    /// ([`Brain::fund_seats`]).
+    seats: Option<i64>,
+    /// The config's `land_cost_scaling`, read at each look ([`Brain::settle`]'s land hold).
+    land_scale: Fx,
     left: Fx,
     dropped: Vec<String>,
     idle: Vec<String>,
@@ -192,6 +208,11 @@ pub struct Flow {
     /// Ideology score a day from the Fund steps the credits and energy pay for (a rank
     /// goal's basket; a score sheds only across a retirement).
     pub score: Fx,
+    /// Boredom a day the filler's steps add (Sell Cloud Compute's, from day 0 of every
+    /// run: 191).
+    pub bored: Fx,
+    /// Processors seated on Fund.
+    pub seats: i64,
 }
 
 /// The author's Fund program while a rank is the goal: the processors it seats (all but
@@ -221,7 +242,7 @@ struct Econ {
     goods: Vec<(usize, Fx)>,
     /// Goods a Promote command names (content): the research still to buy before the
     /// author's market program can run it (none: open now). A promoted good sells at
-    /// `promoted` demand, and launch saturation no longer caps it.
+    /// `promoted` demand; launch saturation caps it as it does any good (191).
     promote: BTreeMap<usize, Vec<String>>,
     /// A promoted unit's credits over a plain one's, in hundredths.
     lift: i64,
@@ -233,8 +254,9 @@ struct Econ {
     sat_rate: Fx,
     /// Open buy commands by resource: credits and energy a unit.
     buy: BTreeMap<usize, (Fx, Fx)>,
-    /// Open credit commands that take energy alone: credits and energy a step, best first.
-    earners: Vec<(Fx, Fx)>,
+    /// Open credit commands that take energy alone: credits, energy and boredom a step,
+    /// best first. A `quiet` strategy leaves out the ones that add boredom.
+    earners: Vec<(Fx, Fx, Fx)>,
     fund: Option<Fund>,
     /// What a step of the author's boredom tool spends (Dream: energy and Helium-3), once
     /// the tool is open: each side processor is counted as running it every day. Without
@@ -268,7 +290,8 @@ struct Eval {
     cost: Fx,
     /// The flow once the chain stands, with Fund seated: what a goal's basket is paid from.
     goal: Flow,
-    /// Credits a day added while buying (Fund unseated): what growth weighs.
+    /// Credits a day added while buying (Fund unseated), as a share of what the run earns
+    /// over its days left: what growth weighs.
     gain: Fx,
 }
 
@@ -300,13 +323,17 @@ enum Need {
 }
 
 impl Econ {
-    fn new(s: &Session, v: &View, m: &Model, demand: i64, promoted: i64) -> Econ {
+    fn new(s: &Session, v: &View, m: &Model, demand: i64, promoted: Option<i64>, quiet: bool) -> Econ {
         let sp = s.rules.config.module("shipments").expect("shipments module");
         let dm = s.rules.config.module("demand").expect("demand module");
         let modifier = |k: &str| hh_core::modifiers::modifier(&s.rules, &s.state, k);
         let pad_cap = sp.fx("pad_cargo_capacity") * modifier("cargo_capacity_mult");
         let pay = modifier("shipment_credit_mult");
         let d = Fx::ONE.mul_ratio(demand, 100);
+        // A promoted good's expected demand, percent: the config's background with its
+        // whole lift (`base_demand × (1 + promote_lift)`: what Promote reaches with the
+        // speculators and rivals countered), unless the `promoted` knob names one.
+        let promoted = promoted.unwrap_or_else(|| (dm.fx("base_demand") * (Fx::ONE + dm.fx("promote_lift"))).mul_int(100).floor_int()).max(demand);
         let values = sp.fx_map("base_values");
         let goods = v.pad_goods.iter().filter_map(|g| values.get(g.as_str()).map(|x| (m.idx(g), *x * d * pay))).collect();
         let sat_mid = (dm.fx("saturation_min") + dm.fx("saturation_max")).mul_ratio(1, 2);
@@ -324,7 +351,10 @@ impl Econ {
                     let price = of(&r.ins, credits);
                     let earns = of(&r.outs, credits);
                     if earns > Fx::ZERO && r.ins.iter().all(|x| x.0 == energy) {
-                        earners.push((earns, of(&r.ins, energy)));
+                        let bored = content().commands.iter().find(|c| c.id == r.id).map_or(Fx::ZERO, |c| hh_core::modules::programs::flat_boredom(&s.rules, &s.state, c)).max(Fx::ZERO);
+                        if !(quiet && bored > Fx::ZERO) {
+                            earners.push((earns, of(&r.ins, energy), bored));
+                        }
                     } else if price > Fx::ZERO && r.ins.iter().all(|x| x.0 == energy || x.0 == credits) {
                         for &(i, out) in r.outs.iter().filter(|o| o.1 > Fx::ZERO) {
                             let each = (price / out, of(&r.ins, energy) / out);
@@ -384,13 +414,41 @@ impl Econ {
         }
     }
 
+    /// Energy a processor's step takes at the filler's rate (a quiet strategy's idle
+    /// steps still load, buy fuel and build: a load's energy stands for them).
+    fn step_energy(&self) -> Fx {
+        self.earners.first().map_or(self.load_energy, |x| x.1)
+    }
+
     /// Energy a day the boredom tool's `side` processors take.
     fn tool_energy(&self, side: i64) -> Fx {
         self.tool.iter().filter(|c| c.0 == self.energy).map(|c| c.1).sum::<Fx>().mul_int(side.max(0))
     }
 
     /// The steady state of buildings `n` with `side` processors off the main program.
+    /// `funded`: Fund is seated, on as many processors (up to its `fund_procs`) as gain the
+    /// most score a day: a seat the credits can't pay for is a step the filler would have
+    /// earned with (191: with every spare processor seated, one Sell Cloud Compute
+    /// processor paid for one Fund step a day however many Data Centers stood).
     fn flow(&self, m: &Model, n: &Counts, side: i64, funded: bool, done: &[String]) -> Flow {
+        let Some(f) = self.fund.as_ref().filter(|_| funded) else { return self.flow_seated(m, n, side, 0, done) };
+        let mut best = self.flow_seated(m, n, side, 0, done);
+        for seats in 1..=f.seats.max(0) {
+            let fl = self.flow_seated(m, n, side, seats, done);
+            if fl.seats < seats {
+                break;
+            }
+            // A tie goes to more seats, as the author seats them: what a seat can't pay
+            // for today it pays for from the credits on hand.
+            if fl.score >= best.score {
+                best = fl;
+            }
+        }
+        best
+    }
+
+    /// [`Econ::flow`] with at most `most` processors seated on Fund.
+    fn flow_seated(&self, m: &Model, n: &Counts, side: i64, most: i64, done: &[String]) -> Flow {
         let mut nb = n.clone();
         for (j, r) in m.recipes.iter().enumerate() {
             if r.kind != Kind::Building {
@@ -421,7 +479,7 @@ impl Econ {
             made[i] -= a.mul_int(side.max(0));
         }
         let procs = m.processors(&nb);
-        let seats = self.fund.as_ref().filter(|_| funded).map_or(0, |f| f.seats.min(procs - 1 - side).max(0));
+        let seats = self.fund.as_ref().map_or(0, |f| f.seats.min(most).min(procs - 1 - side).max(0));
         let mut steps = Fx::from_int((procs - side - seats).max(procs.min(1)));
         let mut energy = made[self.energy].max(Fx::ZERO);
         // Fund's steps run before the main program's: their energy comes first.
@@ -448,11 +506,8 @@ impl Econ {
             .iter()
             .filter(|g| g.0 != self.fuel && !self.reserved.contains(&g.0))
             .map(|g| {
-                if market && promoted(g.0) {
-                    (g.0, g.1.mul_ratio(self.lift, 100), through)
-                } else {
-                    (g.0, g.1, self.sat_rate.min(through))
-                }
+                let value = if market && promoted(g.0) { g.1.mul_ratio(self.lift, 100) } else { g.1 };
+                (g.0, value, self.sat_rate.min(through))
             })
             .collect();
         if goods.len() > 1 {
@@ -489,11 +544,12 @@ impl Econ {
             fuel_free -= free * f;
         }
         // The rest on the credit commands the energy runs, best first.
-        let mut filled = Fx::ZERO;
-        for &(earns, en) in &self.earners {
+        let (mut filled, mut bored) = (Fx::ZERO, Fx::ZERO);
+        for &(earns, en, b) in &self.earners {
             let k = if en > Fx::ZERO { steps.min(energy / en) } else { steps };
             if k > Fx::ZERO {
                 filled += earns * k;
+                bored += b * k;
                 steps -= k;
                 energy -= en * k;
             }
@@ -511,7 +567,7 @@ impl Econ {
             credits = gross - f.credits * k;
             score = k;
         }
-        Flow { credits, launch, made, score }
+        Flow { credits, launch, made, score, bored, seats }
     }
 }
 
@@ -519,8 +575,11 @@ impl Brain {
     /// The planner, when the author's `econ` knob asks for it.
     pub fn new(k: &Knobs) -> Option<Brain> {
         (k.get("econ", 0) != 0).then(|| Brain {
-            demand: k.get("demand", 35).clamp(1, 100),
-            promoted: k.get("promoted", 90).clamp(1, 110),
+            // 45: what an unpromoted Helium-3 launch paid on rules 62 (the reference
+            // opening's ten launches, seed 100: 0.44 of base value).
+            demand: k.get("demand", 45).clamp(1, 100),
+            promoted: Some(k.get("promoted", 0)).filter(|x| *x > 0).map(|x| x.clamp(1, 200)),
+            promote: k.get("promote", 1) != 0,
             feasible: k.get("feasible", 1) != 0,
             pause_idle: k.get("idle", 1) != 0,
             promo: k.get("promo", 1) != 0,
@@ -541,6 +600,8 @@ impl Brain {
             goal_days: Fx::ZERO,
             unpaid: 0,
             income: Fx::ZERO,
+            seats: None,
+            land_scale: Fx::ONE,
             left: Fx::ZERO,
             dropped: Vec::new(),
             idle: Vec::new(),
@@ -557,6 +618,13 @@ impl Brain {
         &self.advice
     }
 
+    /// The most processors Fund is worth seating now, by the model (at least one: credits
+    /// on hand pay for steps the day's income doesn't). No limit while no rank is the
+    /// model's goal: the author's own count stands.
+    pub fn fund_seats(&self) -> u32 {
+        self.seats.map_or(u32::MAX, |s| s.clamp(1, i64::from(u32::MAX)) as u32)
+    }
+
     /// Whether the run's strategy is due another choice: at a run's first look, then
     /// every `policy_days`.
     pub fn policy_due(&self, v: &View) -> bool {
@@ -566,15 +634,24 @@ impl Brain {
     /// The strategies to try, the standing one first: no export line, and the good the
     /// first pad carries (every player's fixed hand, `agents::pick_cargo`) when content
     /// has a Promote command for it, ahead of the goal's baskets or behind them; each
-    /// with growth at its usual patience and at twice it.
-    pub fn policies(&self, v: &View) -> Vec<Policy> {
+    /// with growth at its usual patience and at twice it, and with the spare steps on the
+    /// filler or idle; and, where the author has a boredom tool (`has_tool`), no export
+    /// line without it.
+    pub fn policies(&self, v: &View, has_tool: bool) -> Vec<Policy> {
         let mut out = vec![self.policy.clone()];
-        let good = v.pad_goods.first().filter(|g| content().commands.iter().any(|c| matches!(&c.effect, Some(CommandEffect::Promote { good }) if good == *g)));
-        for patient in [false, true] {
-            out.push(Policy { patient, ..Policy::default() });
-            if let Some(good) = good {
-                out.push(Policy { export: Some(good.clone()), first: true, patient });
-                out.push(Policy { export: Some(good.clone()), first: false, patient });
+        let good = v.pad_goods.first().filter(|g| self.promote && content().commands.iter().any(|c| matches!(&c.effect, Some(CommandEffect::Promote { good }) if good == *g)));
+        // `quiet` only where a credit command adds boredom (content).
+        let bores = content().commands.iter().any(|c| c.boredom > Fx::ZERO && c.produces.contains_key("credits"));
+        for quiet in if bores { vec![false, true] } else { vec![false] } {
+            for patient in [false, true] {
+                out.push(Policy { patient, quiet, ..Policy::default() });
+                if has_tool {
+                    out.push(Policy { patient, quiet, no_tool: true, ..Policy::default() });
+                }
+                if let Some(good) = good {
+                    out.push(Policy { export: Some(good.clone()), first: true, patient, quiet, no_tool: false });
+                    out.push(Policy { export: Some(good.clone()), first: false, patient, quiet, no_tool: false });
+                }
             }
         }
         let mut seen: Vec<Policy> = Vec::new();
@@ -671,22 +748,25 @@ impl Brain {
         }
     }
 
-    /// Days until boredom ends the run, from its rate now scaled by the config's phases.
-    fn days_left(s: &Session, v: &View) -> Fx {
+    /// Days until boredom ends the run: its growth rate now scaled by the config's phases
+    /// (none before Burnout has fired: from the day it does, the second phase's first),
+    /// plus `extra` a day from the commands the steps run (191: a command's boredom
+    /// counts from day 0 of every run).
+    fn days_left(s: &Session, v: &View, extra: Fx) -> Fx {
         let bm = s.rules.config.module("boredom").expect("boredom module");
         let (days, rates) = (bm.int_list("phase_days"), bm.fx_list("phase_rates"));
         let phase = |d: i64| days.iter().rposition(|&x| x <= d).and_then(|i| rates.get(i)).copied().unwrap_or(Fx::ONE);
         let now = phase(v.day as i64);
-        if v.boredom.rate <= Fx::ZERO || now <= Fx::ZERO {
-            return Fx::from_int(FAR);
-        }
+        let started = hh_core::modules::boredom::started(&s.state);
+        let burnout = days.get(1).copied().unwrap_or(0);
         // The view's rate is the last day's: none at a run's first look.
-        let rate = if v.day == 0 { now } else { v.boredom.rate };
+        let scale = if started && v.day > 0 && now > Fx::ZERO && v.boredom.rate > Fx::ZERO { v.boredom.rate / now } else { Fx::ONE };
         let mut b = v.boredom.amount;
         let mut d = v.day as i64;
         let step = 10;
         while b < v.boredom.cap && d - (v.day as i64) < FAR {
-            b += rate * phase(d) / now * Fx::from_int(step);
+            let growth = if started || d >= burnout { phase(d) * scale } else { Fx::ZERO };
+            b += (growth + extra) * Fx::from_int(step);
             d += step;
         }
         Fx::from_int(d - v.day as i64)
@@ -694,8 +774,10 @@ impl Brain {
 
     fn cx<'a>(&self, s: &'a Session, v: &'a View, dir: &Directives, side: i64) -> Cx<'a> {
         let m = Model::build(s, v, None, None);
-        let left = Self::days_left(s, v);
-        let mut e = Econ::new(s, v, &m, self.demand, self.promoted);
+        let mut e = Econ::new(s, v, &m, self.demand, self.promoted, self.policy.quiet);
+        if !self.promote {
+            e.promote.clear();
+        }
         e.fund = self.fund(s, v, dir);
         e.tool = dir
             .tool_command()
@@ -713,6 +795,7 @@ impl Brain {
         let st: Vec<Fx> = m.res.iter().map(|id| if id.starts_with('~') { Fx::ZERO } else { amount(v, id) }).collect();
         let flow0 = e.flow(&m, &n0, side, false, &[]);
         let goal0 = e.flow(&m, &n0, side, true, &[]);
+        let left = Self::days_left(s, v, flow0.bored);
         Cx { s, v, m, e, n0, st, flow0, goal0, feasible: self.feasible, late_power: self.late_power, slow_makers: self.slow_makers, side, left }
     }
 
@@ -792,7 +875,7 @@ impl Brain {
             spare += r.outs.iter().filter(|o| o.0 == e).map(|o| o.1).sum::<Fx>() * n[j];
             spare -= r.ins.iter().filter(|i| i.0 == e).map(|i| i.1).sum::<Fx>() * n[j];
         }
-        spare - cx.e.earners.first().map_or(Fx::ZERO, |x| x.1).mul_int(cx.m.processors(n)) - cx.e.tool_energy(cx.side)
+        spare - cx.e.step_energy().mul_int(cx.m.processors(n)) - cx.e.tool_energy(cx.side)
     }
 
     /// A chain bought in order on the model: the days to afford it, its cost, and the
@@ -816,7 +899,14 @@ impl Brain {
             return None;
         }
         let goal = cx.e.flow(&sim.m, &sim.n, cx.side, true, &done);
-        let gain = fl.credits - cx.flow0.credits;
+        // The gain a day, over the run's days left as they stand: a chain whose steps add
+        // boredom (a Data Center's Sell Cloud Compute, 191) shortens the run, and what the
+        // run then earns in all is what counts.
+        let gain = if fl.bored == cx.flow0.bored || cx.left <= Fx::ZERO {
+            fl.credits - cx.flow0.credits
+        } else {
+            (fl.credits * Self::days_left(cx.s, cx.v, fl.bored) - cx.flow0.credits * cx.left) / cx.left
+        };
         Some(Eval { days, cost, goal, gain })
     }
 
@@ -851,7 +941,7 @@ impl Brain {
             let (rates, _) = cx.m.solve(&n, None);
             let mut short = cx.m.shortest(&n, &none);
             // Energy for the steps too (the filler's, a step).
-            let step_energy = cx.e.earners.first().map_or(Fx::ZERO, |x| x.1).mul_int(cx.m.processors(&n));
+            let step_energy = cx.e.step_energy().mul_int(cx.m.processors(&n));
             if short.is_none() && rates[cx.e.energy] < step_energy {
                 short = Some(cx.e.energy);
             }
@@ -1176,16 +1266,25 @@ impl Brain {
             if must.is_some() || better.is_some() {
                 continue;
             }
-            // Every chain the model proposes, by the days it cuts from this basket.
+            // Every chain the model proposes, by the days it cuts from this basket. The
+            // run's days left count too (191): a chain whose steps add boredom shortens
+            // the run, so it is better only when the basket still fits the run it
+            // leaves, or, where it doesn't fit now, when more of it would be paid.
             let mut opens: Option<(Fx, &Vec<Item>)> = None;
+            let left_now = Self::days_left(cx.s, cx.v, cx.goal0.bored);
             for (chain, ev) in evals {
-                let total = Self::basket_days(cx, &basket, &ev.goal) + ev.days;
+                let after = Self::basket_days(cx, &basket, &ev.goal);
+                let total = after + ev.days;
                 if days >= never {
                     if total < never && opens.as_ref().is_none_or(|o| total < o.0 || (total == o.0 && chain.len() < o.1.len())) {
                         opens = Some((total, chain));
                     }
                 } else if total + Fx::ONE < days && better.as_ref().is_none_or(|b| days - total > b.1) {
-                    better = Some((chain.clone(), days - total));
+                    let left_then = (Self::days_left(cx.s, cx.v, ev.goal.bored) - ev.days).max(Fx::ZERO);
+                    let helps = if days <= left_now { after <= left_then } else { after <= left_then || left_then * days > left_now * after };
+                    if helps {
+                        better = Some((chain.clone(), days - total));
+                    }
                 }
             }
             if let Some((_, chain)) = opens {
@@ -1329,9 +1428,9 @@ impl Brain {
     /// `side`: processors on the author's side programs but Fund's and the market's;
     /// `funding`: on Fund.
     pub fn propose(&mut self, s: &Session, v: &View, dir: &Directives, side: i64, funding: i64) -> Offer {
-        if self.line > 0 && self.policy.export.is_none() {
+        if self.line > 0 && self.promote && self.policy.export.is_none() {
             let good = content().commands.iter().find_map(|c| if let Some(CommandEffect::Promote { good }) = &c.effect { v.pad_goods.iter().find(|g| *g == good).cloned() } else { None });
-            self.policy = Policy { export: good, first: self.line == 1, patient: false };
+            self.policy = Policy { export: good, first: self.line == 1, ..Policy::default() };
         }
         let mut cx = self.cx(s, v, dir, side);
         if cx.e.fund.is_none() && funding > 0 {
@@ -1341,6 +1440,8 @@ impl Brain {
         let (text, needs) = self.needs(&cx, dir);
         self.refine(&mut cx, &needs);
         self.income = cx.flow0.credits;
+        self.seats = cx.e.fund.as_ref().map(|_| cx.goal0.seats);
+        self.land_scale = s.rules.config.module("economy").expect("economy module").fx("land_cost_scaling");
         self.unpaid = self.unpaid(&cx, dir);
         let evals = Self::candidates(&cx);
         let Critical { must, better, waiting } = self.critical(&cx, &needs, &evals);
@@ -1363,8 +1464,36 @@ impl Brain {
             Some(Item::Research(id)) => v.research.iter().any(|r| r.id == id.as_str() && r.visible && !r.done),
             None => false,
         };
+        // Growth ahead of a step the goal can't move without, when buying it first gets
+        // that step sooner on the model (191: a run 2 that built its labs on one
+        // processor's income opened Fund on day 380 and ended short of its rank).
+        let sooner = must.as_ref().filter(|_| !(bought && next_ok)).and_then(|m| {
+            let alone = Self::eval(&cx, m)?.days;
+            growth
+                .iter()
+                .filter(|g| head_build(g))
+                .take(5)
+                .filter_map(|g| {
+                    // What both chains name is bought once.
+                    let mut spare = g.chain.clone();
+                    let rest = m.iter().filter(|it| match spare.iter().position(|x| x == *it) {
+                        Some(i) => {
+                            spare.remove(i);
+                            false
+                        }
+                        None => true,
+                    });
+                    let both: Vec<Item> = g.chain.iter().chain(rest).cloned().collect();
+                    Self::eval(&cx, &both).map(|ev| (ev.days, g))
+                })
+                .filter(|(days, _)| *days + Fx::ONE < alone)
+                .min_by_key(|(days, _)| *days)
+                .map(|(_, g)| g.chain.clone())
+        });
         let main = if bought && next_ok {
             Some(Proposal { chain: kept, recoup: Fx::ZERO, why: "chain" })
+        } else if let Some(chain) = sooner {
+            Some(Proposal { chain, recoup: Fx::ZERO, why: "sooner" })
         } else if let Some(chain) = must {
             Some(Proposal { chain, recoup: Fx::ZERO, why: "must" })
         } else {
@@ -1449,6 +1578,15 @@ impl Brain {
         }
         if let Some(b) = a.target.as_deref().and_then(|t| v.building(t)) {
             a.hold = b.cost.clone();
+            // With the land it lacks (each purchase dearer by the config's scaling, as
+            // `Sim::cost` counts it): held at its price alone, a depot short of land sat
+            // unbought for 700 days while Fund took every credit past it.
+            let short = i64::from(b.land) - amount(v, "land").floor_int();
+            if short > 0 {
+                let per = v.land_per_purchase.floor_int().max(1);
+                let land: Fx = (0..(short + per - 1) / per).map(|q| v.land_price * self.land_scale.pow_int(q).unwrap_or(Fx::MAX)).sum();
+                *a.hold.entry("credits".to_string()).or_insert(Fx::ZERO) += land;
+            }
             a.growing = true;
         }
         self.advice = a;

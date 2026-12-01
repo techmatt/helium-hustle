@@ -62,7 +62,7 @@ use super::{
 pub const KNOBS: &[&str] = &[
     "decay", "starved", "reserve", "buys", "compute", "dream_at", "stale_days", "project_rate", "fund", "market",
     "hand_gap", "loads", "pause", "wait_demand", "min_gap", "max_gap", "construct", "cond", "diversify",
-    "all_research", "science_share", "ship_loads", "fill", "dream_fill", "commit", "fund_procs",
+    "all_research", "science_share", "ship_loads", "fill", "dream_fill", "commit", "fund_procs", "tool", "promote",
 ];
 
 /// Library names of the condition programs (`cond`): one saved copy each,
@@ -254,6 +254,8 @@ pub struct Author {
     /// The planner under the author (189, the `econ` knob): what to build and research,
     /// in place of the builder's weights and [`RESEARCH`] ([`Author::consult`]).
     pub brain: Option<Brain>,
+    /// The `tool` knob at 0 (191): no boredom tool, whatever the planner's strategy.
+    no_tool: bool,
     /// The last strategy choice's scores, for the note.
     policy_note: String,
 }
@@ -275,6 +277,10 @@ impl Author {
                 axis: super::axis_knob(k.get("commit", 0)).map(String::from),
                 fund_procs: k.get("fund_procs", 2).clamp(1, 64) as u32,
                 commit: super::axis_knob(k.get("commit", 0)).map(String::from),
+                // `tool` and `promote` (191, default 1): 0 plays without any boredom
+                // tool, without Promote.
+                no_tool: k.get("tool", 1) == 0,
+                no_promote: k.get("promote", 1) == 0,
                 ..Directives::default()
             },
             reserve: b.reserve,
@@ -320,6 +326,7 @@ impl Author {
             skipped: Vec::new(),
             deferred: Vec::new(),
             brain: Brain::new(k),
+            no_tool: k.get("tool", 1) == 0,
             policy_note: String::new(),
         }
     }
@@ -385,6 +392,17 @@ impl Author {
         }
     }
 
+    /// What fills the main program's spare steps: Sell Cloud Compute (the `compute`
+    /// knob), unless the planner's strategy leaves them idle (`Policy::quiet`, 191: each
+    /// sale adds boredom).
+    fn filler(&self) -> &'static str {
+        if self.compute && !self.brain.as_ref().is_some_and(|b| b.policy.quiet) {
+            "cloud_compute"
+        } else {
+            "idle"
+        }
+    }
+
     /// The planner's standing advice, when it plays under this author.
     fn advice(&self) -> Option<&Advice> {
         self.brain.as_ref().map(Brain::advice)
@@ -398,6 +416,7 @@ impl Author {
             let (policy, scores) = self.choose_policy(p, &brain);
             let v = p.view().clone();
             brain.set_policy(&v, policy);
+            self.dir.no_tool = self.no_tool || brain.policy.no_tool;
             self.policy_note = scores;
         }
         if brain.stale(p.view()) {
@@ -428,8 +447,9 @@ impl Author {
     /// `retire` ended ahead of one it didn't; then the least of its goal left unpaid at
     /// its last look ([`Brain::goal_left`]: a run that can't finish its goal still plays
     /// toward it); then the side quests done (each a permanent reward); then, for a run
-    /// its plan retired, the fewest days (as days short of a million), else its credits a
-    /// day (in thousandths).
+    /// its plan retired, the fewest days (as days short of a million), else the credits
+    /// the run earned (191: not its credits a day, which a short run on Sell Cloud Compute
+    /// wins while earning less).
     fn rollout(&self, p: &Player, mut brain: Brain) -> Score {
         /// The longest a rollout plays (days): past any run.
         const HORIZON: u64 = 4000;
@@ -437,6 +457,7 @@ impl Author {
         brain.policy_days = 0;
         let mut s = p.fork();
         let mut a = self.clone();
+        a.dir.no_tool = self.no_tool || brain.policy.no_tool;
         a.brain = Some(brain);
         let (run, end) = (s.state.career.run_number, s.state.tick + HORIZON);
         // The main line's quests and the projects kept past a retirement. A side quest
@@ -468,7 +489,7 @@ impl Author {
         let days = ended.map_or(s.state.run.day, |r| r.days).max(1) as i64;
         match ended {
             Some(r) if !r.forced && a.dir.retire_now => (done(&s), true, 0, side, Fx::from_int(1_000_000 - days)),
-            _ => (last.0, false, -a.brain.as_ref().map_or(0, Brain::goal_left), side, last.1.mul_int(1000) / Fx::from_int(days)),
+            _ => (last.0, false, -a.brain.as_ref().map_or(0, Brain::goal_left), side, last.1),
         }
     }
 
@@ -479,7 +500,8 @@ impl Author {
     fn choose_policy(&self, p: &Player, brain: &Brain) -> (super::planner::under::Policy, String) {
         let mut best: Option<(Score, super::planner::under::Policy)> = None;
         let mut scores = Vec::new();
-        for policy in brain.policies(p.view_now()) {
+        let has_tool = !self.no_tool && self.dir.commit.is_some();
+        for policy in brain.policies(p.view_now(), has_tool) {
             let mut b = brain.clone();
             b.set_policy(p.view_now(), policy.clone());
             let score = self.rollout(p, b);
@@ -522,7 +544,7 @@ impl Author {
         }
         if v.run != self.seen_run {
             if self.seen_run != 0 && self.order.len() > self.plan_from {
-                let filler = if self.compute { "cloud_compute" } else { "idle" };
+                let filler = self.filler();
                 // What it covers (the line cap may cut it short): a later run
                 // that buys past that rewrites it.
                 (self.plan, self.plan_from) = build_order_program(v, &self.order, filler);
@@ -1142,7 +1164,7 @@ impl Author {
         // With `main_last`, every other program runs before the main one.
         let (main, dream) = self.dir.program_slots(want.len());
         // Main: by hand while looks come often, else a standing cycle.
-        let filler = if self.compute { "cloud_compute" } else { "idle" };
+        let filler = self.filler();
         // Condition programs once the game allows them: one fixed text each.
         // (Its templates guard with `if`, a global project's unlock.)
         let cond = self.cond && v.if_open;
@@ -1192,8 +1214,13 @@ impl Author {
                 .map_or(0, |(_, n)| n);
             // Nor, under the planner (189), while the goal asks for science.
             let science_free = science_free && !(tool == "theorize" && self.advice().is_some_and(|a| a.science_spoken));
-            if third && science_free && command_unlocked(v, tool) && left > 1 && dream < want.len() {
-                let n = sustain_dreamers(v, total).min(left.saturating_sub(1 + fund_seat).max(1));
+            // A tool whose step relieves less than a day's growth holds nothing on one
+            // processor (191: Theorize's 0.4): it takes the spare processors, never the
+            // seat Fund would have. One that does (Dream) always gets a processor.
+            let relief = v.commands.iter().find(|c| c.id == tool).map_or(Fx::ZERO, |c| -c.boredom);
+            let seat = u32::from(relief >= v.boredom.rate);
+            let n = sustain_dreamers(v, total, tool).min(left.saturating_sub(1 + fund_seat).max(seat));
+            if third && science_free && command_unlocked(v, tool) && left > 1 && dream < want.len() && n > 0 {
                 want[dream] = vec![e(tool, 1)];
                 procs[dream] = n;
                 left -= n;
@@ -1228,7 +1255,9 @@ impl Author {
                 _ => u32::MAX,
             };
             if command_unlocked(v, &cmd) && left > 1 && FUND < want.len() && paid_for > 0 {
-                let n = fund_procs.min(left - 1).min(paid_for);
+                // Under the planner, no more seats than the credits a day pay for (191).
+                let worth = self.brain.as_ref().map_or(u32::MAX, Brain::fund_seats);
+                let n = fund_procs.min(left - 1).min(paid_for).min(worth);
                 want[FUND] = vec![e(&cmd, 1)];
                 procs[FUND] = n;
                 left -= n;
@@ -1244,7 +1273,7 @@ impl Author {
             }
         }
         if self.dir.market_runs(self.market, left) && !pads.is_empty() && MARKET < want.len() {
-            let lines = market_program(v, &pads);
+            let lines = market_program(v, &pads, !self.dir.no_promote);
             if !lines.is_empty() {
                 want[MARKET] = lines;
                 procs[MARKET] = 1;

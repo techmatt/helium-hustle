@@ -27,25 +27,42 @@ The game's other rulings are in [game.md](game.md); the rules themselves in
 - **Rounding after ÷m (Matt, 2026-11-27; 131, 136).** Every building price rounds to whole
   units internally, after the ideology modifier for a tagged one, untagged ones too, every
   resource (what's shown is what's charged).
-  Tool effects (Dome relief, Dream, Theorize) stay exact internally and round only for
+  Tool effects (Dream, Theorize) stay exact internally and round only for
   display. Rank thresholds round to two significant figures after the
   geometric formula.
 - **AI Consciousness Act (Matt, 2026-11-27; 131).** Its one boredom entry is Cloud Compute
-  ×1.5; the Load Pads and Disrupt Speculators entries are gone. *Default (163):* ×1.5 of
-  the new 0.3, so 0.45.
-- **Sell Cloud Compute's boredom (Matt, 2026-11-28; 163).** +0.3 an execution (was 0.1): it
-  was too effective; this slows it and pushes the player toward boredom-free income.
+  ×1.5; the Load Pads and Disrupt Speculators entries are gone. *Default (163, 191):* ×1.5
+  of the command's own boredom as it stands.
+- **Sell Cloud Compute's boredom (Matt, 2026-12-01; 191, raising 163's 0.3).** +0.5 an
+  execution: its deterrent is boredom, pushing the player toward boredom-free income.
+- **No special case before Burnout (Matt, 2026-12-01; 191).** A command's flat boredom
+  counts from day 0 of every run, the first run of a career included. Natural growth is
+  unchanged: it starts when Burnout fires, once a career, and then runs from day 0 of
+  every later run.
+- **Act 1 is not a balance target (Matt, 2026-12-01; 191).** Act 2 is the first; Act 1's
+  numbers are placeholders Matt adjusts from play. His intent for Act 1: launching your
+  surplus is the credit engine; Promote and the boredom tools are optional extras a player
+  uses to do even better, never needed to finish.
+- **Promote is a counter that can also lift a little (Matt, 2026-12-01; 191).** Its term
+  (the good's own and the coupling share) counts only up to what speculators and rivals are
+  taking off that good, plus a share of the background (`base_demand + noise`;
+  `demand.promote_lift`, a placeholder). It never offsets the player's own launch
+  saturation, still fades daily and still dampens the pool. Undoing saturation is a later
+  upgrade and abilities will raise the lift later: neither is built.
 - **Boredom tools (2026-11-27; 129, numbers placeholders, in `content/`).** Nationalist:
-  the Recreation Dome, its cap increase ×m dominant in Act 1, plus a small daily relief ×m
-  while working. Humanist: Dream, flat relief ×m (replacing an older per-rank factor), costs
+  the Recreation Dome, its cap increase ×m (*Matt, 2026-12-01; 191:* its daily relief is
+  removed and returns later as a special power; no hook is kept for it). Humanist: Dream, flat relief ×m (replacing an older per-rank factor), costs
   as before. Rationalist: Theorize, a new command spending science for flat relief ×m (its
-  relief a free variable by Matt's 130 ruling, tuned for parity), its unlock beside
-  Daydreaming's. *Default (129):* Theorize's unlock is the research Thought Experiments
+  relief a free variable by Matt's 130 ruling; *Matt, 2026-12-01; 191:* Dream is a big
+  effect on few processor steps, Theorize a small one spread over many, so a Rationalist
+  needs many processors on it; a baseline only, the three tools balanced against each
+  other in Act 2), its unlock beside Daydreaming's. *Default (129):* Theorize's unlock is the research Thought Experiments
   (Self-Maintenance, shown and revealed with Daydreaming and listed right after it).
 - **Axis nudges (2026-11-27; 129).** Using a path's tool nudges its axis score a little: Dome
   purchases Nationalist, Dream runs Humanist, Theorize runs Rationalist, with no cross
   penalty. *Default (129; tuned in 130 for parity):* each row's `nudge` in `content/` (a Dome purchase,
-  a Dream or Theorize execution).
+  a Dream or Theorize execution; *191:* Theorize's scaled down with its cost, the same
+  score per science as before).
 - **Refunds (2026-11-27; 129).** Each building type tracks its average price paid; selling a
   bought copy refunds half of it (Matt: share 0.5, every resource), not of today's price, so
   rank swings can't be farmed. Land is refunded as before; free copies refund nothing. Not

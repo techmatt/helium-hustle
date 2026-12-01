@@ -77,7 +77,7 @@ bought nothing), with each side's next five purchases. `--json`: one line, every
 `GameResult` and the divergence. Exit 1 if the log doesn't replay to its fingerprint.
 **`--skilled`** (131; from the record since 135) reads the log's **play record** instead
 of replaying it, so it works on a log from any revision, beside the skilled player
-(`skilled=oracle:profile=4,plan=skilled`, [agents.md](agents.md) *Plans*) on today's rules, the log's config
+(`agents::skilled`, Nationalist: [agents.md](agents.md)) on today's rules, the log's config
 and seed, for as many ticks: each milestone's run and day, each main quest's completion and
 research's first purchase (147: the record's `event` lines; the skilled career's actions
 are played again under the same recorder, so both sides read alike), each global project's
@@ -86,7 +86,7 @@ credits a day by run. **Human floor** (Matt, 147; a warning, never gating): an `
 column (`yes`: met at or before the human by run then day, or the human never did) on the
 milestones, main quests and first project; a run-1 one the skilled player is behind on
 prints `warning: human floor: ...` (`--json`: `human_floor`), and `warning_checks.py --human` runs it over every recorded, unaccelerated
-log. The skilled side's play: `trace --agents oracle:profile=4,plan=skilled --first-seed <seed>` when
+log. The skilled side's play: `trace --agents author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc --first-seed <seed>` when
 the log's config is the baseline's (146). Alone: no `--agents` or `--humans` (`--agent SPEC`: that player instead). A log from
 before 135 has no record and says so; one from before 147 has no quest or research rows on
 its side. Logs land where web/README.md, *Play logs*, says (Matt's in
@@ -116,8 +116,8 @@ goals before go unjudged. Plain `vs-human` refuses such a log (`--include-autopl
 ### Ideology parity
 
 **`axes`** (130; on plans, 148) plays one plan-run player per axis at each skill:
-*skilled*, the oracle on its axis's searched plan
-(`oracle:profile=4,commit=k,plan=axis_<axis>_skilled`) from a new game; *medium*, the author
+*skilled*, the planner under the author committed to the axis (191; `--knobs k=v,...`
+adds knobs, `tool=0,promote=0` the tools-off player) from a new game; *medium*, the author
 on its coarse axis plan (`author:commit=k,plan=axis_<axis>_medium`) from a new game with
 Blueprint Archive, Lunar Cartography and Foundation Grant completed (`--fresh`: a new
 game, 170; searched on both, 171; `--handoff`: 165's stopgap; `--fixed`: 130's
@@ -146,11 +146,16 @@ its write-up. Before freezing a long read, every player and knob changed since i
 dev career plays one. **Dev seeds** 1-3 are for development, on/off checks and the standing specs
 (the standing specs start at 1).
 
-Spent (superseded reads marked *sup.*): 1-3 and 100-103 (005, development), 1000-1004 (005,
-rev-2 baseline), 2000-2003 (005, a compare), 3000-3087 (008 to 039: loadouts, hands-off and verb reads, some superseded),
-0 (041, tuning), 3088-3093 (041, autopilot; 042, development), 3094-3096 (042), 3097-3104 (044), 3105-3112 (046, paired), 3113-3118 (060, sup.), 3119-3124 (060, loadouts), 3125-3130 (061, hands-off loadout), 3131-3136 (062, hands-off retire line), 3137-3142 (065, step-cost players, fresh read), 3143-3146 (074, the author's run-1 opening), 3147-3155 (130, sup. and final reads), 3156-3158 (131, a pre-fix final read), 3159-3161 (131, final read), 3162-3163 (147, sup.), 3164-3165 (147, skilled run-1 final read, with seed 0), 3166-3167 (148, the skilled run-1 final read on plans, with seed 0), 200-205 and 3168-3171 (149, casual), 3172-3177 (154, casual at sparse looks, final read), 3178-3181 (164, every tier's searched plan against its rules-54 plan, final read), 1100-1115 (170, 171: `--write`'s fresh check, reused), 3182-3185 (170, final read), 3186-3197 (171, final reads), 3198-3205 (178, sizing and fresh reads), 3206-3241 (180, dev, calibration and fresh reads), 3242-3243 (183, native = wasm farm check), 3244-3275 (185, 186: sizing and fresh reads), 3276-3283 (188), 3284-3403 (189, sup.: the planner under the author before its last changes), 3404-3507 (189: its final reads, three sets of 8 an axis; 3412-3427 and 3436-3451 sup.).
+Spent (superseded reads marked *sup.*; an item's write-up has its own ranges): 1-3 and
+100-139 (development), 0, 200-205, 1000-1004, 1100-1115 and 2000-2003 (005 to 171:
+baselines, compares, casual, `--write`'s fresh check), 3000-3197 (008 to 171: loadout,
+hands-off, verb, opening, plan and casual reads), 3198-3205 (178), 3206-3241 (180),
+3242-3243 (183), 3244-3275 (185, 186), 3276-3283 (188), 3284-3507 (189; its final reads
+3404-3411, 3428-3435 and 3452-3507), 3508-3510 (190, read-only facts), 3511-3518 (191:
+the Telescope's sizing read, tools-off), 3519-3526 (191: its final reads, tools-off and
+tools-on paired).
 
-Next free: 3508
+Next free: 3527
 
 ## `run` and `replay`
 
