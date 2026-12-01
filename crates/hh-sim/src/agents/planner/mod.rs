@@ -15,6 +15,7 @@
 //! for "why did it buy that". It changes no decision.
 
 pub mod model;
+pub mod under;
 
 use std::collections::BTreeMap;
 
@@ -44,13 +45,13 @@ const FLOAT_DAYS: i64 = 12;
 const FUEL_PRICE: i64 = 10;
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
-enum Item {
+pub enum Item {
     Build(String),
     Research(String),
 }
 
 impl Item {
-    fn id(&self) -> &str {
+    pub fn id(&self) -> &str {
         match self {
             Item::Build(s) | Item::Research(s) => s,
         }
@@ -159,13 +160,13 @@ fn hundredths(x: Fx) -> String {
 
 /// A purchase chain tried on the model: buys in order, each waited for at the rates of
 /// what stands before it.
-struct Sim<'a> {
+pub(super) struct Sim<'a> {
     s: &'a Session,
     v: &'a View,
-    m: Model,
-    n: Counts,
-    st: Vec<Fx>,
-    caps: Vec<Option<Fx>>,
+    pub(super) m: Model,
+    pub(super) n: Counts,
+    pub(super) st: Vec<Fx>,
+    pub(super) caps: Vec<Option<Fx>>,
     free_land: i64,
     land_bought: i64,
     added: BTreeMap<String, i64>,
@@ -174,13 +175,13 @@ struct Sim<'a> {
 }
 
 impl<'a> Sim<'a> {
-    fn new(s: &'a Session, v: &'a View, m: &Model, st: &[Fx]) -> Sim<'a> {
+    pub(super) fn new(s: &'a Session, v: &'a View, m: &Model, st: &[Fx]) -> Sim<'a> {
         Sim { s, v, m: m.clone(), n: m.owned(v), st: st.to_vec(), caps: m.cap.clone(), free_land: amount(v, "land").floor_int(), land_bought: 0, added: BTreeMap::new(), t1: Fx::ZERO }
     }
 
     /// The item's price now: the view's next price scaled by the copies the chain already
     /// added, plus the land it lacks.
-    fn cost(&self, item: &Item) -> Vec<(usize, Fx)> {
+    pub(super) fn cost(&self, item: &Item) -> Vec<(usize, Fx)> {
         let mut cost: BTreeMap<usize, Fx> = BTreeMap::new();
         match item {
             Item::Research(id) => {
@@ -210,7 +211,7 @@ impl<'a> Sim<'a> {
     }
 
     /// A capped resource the item's price asks more of than the cap holds.
-    fn over_cap(&self, cost: &[(usize, Fx)]) -> Option<usize> {
+    pub(super) fn over_cap(&self, cost: &[(usize, Fx)]) -> Option<usize> {
         cost.iter().find(|(i, x)| self.caps[*i].is_some_and(|c| *x > c)).map(|x| x.0)
     }
 
@@ -233,6 +234,12 @@ impl<'a> Sim<'a> {
         for (i, x) in &cost {
             self.st[*i] = (self.st[*i] - *x).max(Fx::ZERO);
         }
+        self.take(item);
+    }
+
+    /// Applies the item to the model (its price already paid): research opens and scales
+    /// recipes, a building adds a copy, its land and its storage.
+    pub(super) fn take(&mut self, item: &Item) {
         match item {
             Item::Research(id) => self.m = self.m.with_research(id),
             Item::Build(id) => {

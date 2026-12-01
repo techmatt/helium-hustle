@@ -17,7 +17,9 @@ Each player has one job (131): balance work reads the tiers, the fixtures guard 
 | `proxy` (`author:plan=skilled`) | **Cheaper skilled proxy**: the skilled plan without rollouts, checked against the oracle | `hh-sim search --agent` |
 | `handsoff` | **Measure**: Act 1's exit, automation alone ([rulings/sim.md](rulings/sim.md)) | ladder *Hands-off*, `HANDSOFF_PIN` |
 | `oracle` | **Skilled tier**: the author steered by rollouts, future included ([oracle.md](oracle.md)); on a plan (`plan=skilled`) its strategies are plan options | `ceiling.json` (no plan: the strategy table), `axes` skilled (`profile=4,commit=k,plan=axis_<axis>_skilled`), `vs-human --skilled` (`oracle:profile=4,plan=skilled`) |
-| `planner` (`planner:axis=k`) | **Economy model** (188, *The planner*): no plan | `axes --skills planner`, `vs-human --skilled --agent` |
+| `econ` (`author:econ=1,cond=0,commit=k,plan=configs/sim/plans/econ_arc.json`) | **Skilled Act 1 player** (189): the planner under the author ([planner.md](planner.md)) | `axes --skills econ --reference` |
+| reference opening (`axes::REFERENCE_SPEC`) | **Yardstick** (189): the author on a fixed script ([planner.md](planner.md)) | `axes --reference` |
+| `planner` (`planner:axis=k`) | **Economy model** (188): no plan, no author; superseded by `econ` for reads | `axes --skills planner`, `vs-human --skilled --agent` |
 | human models (`configs/sim/humans.json`) | **Human model**: real minutes from looks; not a player | ladder `--humans`, `vs-human` |
 
 Each is read by a check or a tier.
@@ -83,9 +85,9 @@ a step one batch, local or `--farm DIR` (docs/experiments.md), played `--bank`; 
   less the fields no sim player reads: `Rules::agent_view`) and `apply(action)`. Sim players
   may read the content tables and the config directly (Matt, 2026-11-30; rulings/sim-players.md).
   The oracle also takes the privileged seats `Player::state()`, `Player::session()` and
-  `Player::fork()` (a copy of the game to play ahead on); the planner reads the session
-  (rules, config, state) and does not fork. The other rungs read the view alone. Every
-  player acts only through `apply`.
+  `Player::fork()` (a copy of the game to play ahead on); the planners read the session
+  (rules, config, state), and the one under the author forks. The other rungs read the
+  view alone. Every player acts only through `apply`.
 - **Game time only.** A player acts at a look, then says how many ticks to skip to its next
   (`Agent::next_look`, below): no speed or attention setting touches a game. Real time is a
   human model's projection afterwards ([principles.md](principles.md#players-and-human-models)).
@@ -173,26 +175,18 @@ Each reset it loads the tabs through the library and seats processors by its `se
 The ceiling: the author steered by rollouts on copies of the game, the future included:
 [oracle.md](oracle.md).
 
-## The planner (`planner/`, 188)
+## The planner (`planner/`)
 
-A model of the economy: no plan, no author. Each look:
+A model of the economy read from content, in two players ([planner.md](planner.md)): the
+planner under the author (189, the `econ` knob: what to build and research is the model's,
+the engine deciding between its picks and between the run's strategies on forks), and 188's
+standalone `planner`. That page also holds the reference opening.
 
-- **Goal**: a basket read from the active quest's condition in `content/events.json`
-  (a building's price; cargo to launch; launch credits; the quest's rank as Fund score on its `axis`
-  knob; a project's unpaid costs), plus up to three open timeline projects under 3,000
-  units of cost; with none, 3,000 more credits.
-- **Model** (`model.rs`): every content building and command as a recipe, pads as a
-  converter from the shipments config; nothing per building. A steady-state solve gives
-  each rate; steps go to the command (with what feeds it) that cuts the basket's days most.
-- **Purchases**: each buildable building, alone, with the makers of what it would run
-  short of, with a pad for a good it makes; each useful research. A chain scores the days
-  to afford it piece by piece plus the basket's days after; the best is bought in order.
-- **Program**: one cycle matching the step split; credits are earned first when a spend
-  outruns them. Basket projects are funded at the cap when nothing is being saved for.
-  It retires when forced, or stalled (`stale` days, no buy, no chain).
-
-Not built: a fork check of the model's picks, a retirement horizon, boredom tools. Its
-note (`trace --economy`): the goal, its days, the binding resource.
+**For Act 2 the player would need** (not built; planner.md, *Beyond Act 1*): each
+adversary's pressure as a state it forecasts (rival crews triple land's price); the run's
+days left from the timeline's calendar and the swarm's clock, not boredom alone; a value
+for what a run leaves across a reset (Earth techs, the vault), so a rollout can score past
+one run; the later acts' quest conditions in its goal walk.
 
 ## Adding a rung
 

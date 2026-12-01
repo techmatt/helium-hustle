@@ -146,6 +146,10 @@ pub struct Phase {
     /// The capstone's share of each resource's surplus, in percent (183).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub share: BTreeMap<String, u32>,
+    /// A fixed script (189, the reference opening): only the build order and the research
+    /// list are bought, nothing after them; no project is funded and no run retires stale.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub only: bool,
 }
 
 fn is_zero(x: &u32) -> bool {
@@ -202,7 +206,8 @@ impl Plan {
         dir.side_by_side = ph.fund.clone();
         // `hold` keeps run 1 alone (most tiers' searches score run 1; 180's arc retires run
         // 2 by a phase's `retire`); later runs retire by the author's own rule.
-        dir.hold = ph.hold && v.run == 1;
+        dir.hold = (ph.hold && v.run == 1) || ph.only;
+        dir.only = ph.only;
         dir.diversify = ph.diversify.unwrap_or(dir.diversify);
         dir.market = ph.market.unwrap_or(dir.market);
         dir.main_last = ph.main_last.unwrap_or(dir.main_last);

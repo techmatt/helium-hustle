@@ -374,6 +374,47 @@ fn the_planner_plays_and_models_all_content() {
     assert!(rates[credits] > hh_core::Fx::ZERO, "the split earns: {n:?}");
 }
 
+/// The planner under the author (189) plays an opening on its arc plan and its record
+/// replays: its note names the goal and the strategy the engine chose; the reference
+/// opening's script plays and buys nothing off its list.
+#[test]
+fn the_planner_under_the_author_and_the_reference_opening_play() {
+    let econ = format!("author:econ=1,cond=0,commit=1,plan={}", root(hh_sim::axes::ECON_PLAN));
+    let out = run(&grid("trace", &econ, &["--seeds", "1", "--max-ticks", "150"])).unwrap();
+    assert!(out.contains("replay ok"), "{out}");
+    assert!(out.contains("goal qpower_boot_sequence") && out.contains("strategy {no export line"), "the planner's note names its goal and its strategy: {out}");
+    assert!(out.contains("solar_panel"), "it buys the quest's Solar Panel: {out}");
+    let reference = hh_sim::axes::REFERENCE_SPEC.replace("configs/sim/reference_opening.json", &root("configs/sim/reference_opening.json"));
+    let out = run(&grid("trace", &reference, &["--seeds", "1", "--max-ticks", "700"])).unwrap();
+    assert!(out.contains("replay ok"), "{out}");
+    for off in ["data_center x", "research_lab x", "fabricator x", "storage_depot x"] {
+        assert!(!out.contains(&format!("bought {off}")), "the reference opening bought off its script ({off}): {out}");
+    }
+    assert!(out.contains("excavator"), "the reference opening builds its Excavators: {out}");
+}
+
+/// The planner under the author's own play, pinned (189): 400 days of run 1 on seed 1, its
+/// strategy and purchase rollouts included. A refactor of `planner/under.rs` or of the
+/// author's hooks keeps it; a change to how it plays moves it: copy the new one from the
+/// failing assertion.
+const ECON_PIN: &str = "df7a2c5ae06183fd";
+
+#[test]
+#[ignore = "slow lane: 400 days with whole-run rollouts"]
+fn the_planner_under_the_author_is_pinned() {
+    let _v = view_lock();
+    let dir = root("out/hh-sim-tests/econ");
+    let econ = format!("author:econ=1,cond=0,commit=1,plan={}", root(hh_sim::axes::ECON_PLAN));
+    let mut a = grid("experiment", &econ, &["--out", &dir, "--max-ticks", "400"]);
+    let i = a.iter().position(|x| x == "--seeds").unwrap();
+    a[i + 1] = "1".into();
+    run(&a).unwrap();
+    let games = std::fs::read_to_string(format!("{dir}/games.jsonl")).unwrap();
+    let v: serde_json::Value = serde_json::from_str(games.lines().next().unwrap()).unwrap();
+    assert_eq!(v["replay_ok"], true);
+    assert_eq!(v["fingerprint"], ECON_PIN, "the planner under the author played another game (ECON_PIN's doc)");
+}
+
 #[test]
 fn bad_grids_are_usage_errors() {
     for (agents, extra) in [

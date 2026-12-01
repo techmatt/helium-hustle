@@ -1,0 +1,13 @@
+{
+  "note": "189: the hand-written reference opening, the yardstick for a sim player's credits a day (docs/agents.md, The reference opening). A fixed script, not searched: Excavators, a Smelter, a Launch Pad, two Refineries, fuel bought by the author's own program. Nothing is bought past it.",
+  "phases": [
+    {
+      "from": "start",
+      "build": [["solar_panel", 2], ["excavator", 2], ["smelter", 1], ["launch_pad", 1], ["excavator", 5], ["refinery", 2]],
+      "research": ["basic_blueprints", "advanced_blueprints"],
+      "science": true,
+      "hold": true,
+      "only": true
+    }
+  ]
+}

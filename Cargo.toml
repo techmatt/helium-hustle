@@ -26,5 +26,13 @@ wasm-bindgen = "0.2"
 [profile.test]
 opt-level = 2
 
+# The sim-player edit loop (189; README, *Build and test*): `cargo build --profile fast -p
+# hh-sim` (target/fast/hh-sim.exe). Release speed for play, but incremental, so an edit to
+# an agent rebuilds in a fraction of release's time. Never for a committed read or a pin.
+[profile.fast]
+inherits = "release"
+incremental = true
+codegen-units = 256
+
 [profile.release.package.hh-wasm]
 opt-level = "s"

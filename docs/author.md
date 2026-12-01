@@ -86,3 +86,12 @@ nothing else is bought while the capstone owes credits (180). A plan phase's `su
 Dream as a committed player's tool too, and then it buys a Refinery when nothing makes He-3
 (`DREAM_FUEL`, 180); a phase's `retire` retires the run as soon as it can (180). It retires
 once the run has bought nothing for `stale_days` days.
+
+**Under the planner** (the `econ` knob, 189; [planner.md](planner.md)). The target and the
+research wanted are the planner's (`Author::consult`, at each look and after each purchase;
+one purchase, then it is asked again), so the builder's weights, `RESEARCH`'s order and a
+plan's `build`, `labs` and `research` play no part, and nothing is bought from spare
+credits. A look ends at a retirement. What else yields to it: planner.md, *What yields under
+the planner*. A plan's `only` (the reference opening) makes the author a fixed script:
+nothing bought past the plan's build order and research, no project funded, no stale
+retirement.

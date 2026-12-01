@@ -47,6 +47,7 @@ use hh_core::view::PadView;
 use hh_core::{Action, Fx, View};
 
 use super::builder::{Builder, BRIDGES, INPUT_BRIDGES};
+use super::planner::under::{Advice, Brain};
 
 mod directives;
 mod templates;
@@ -122,6 +123,10 @@ pub(crate) const PROJECTS: &[&str] = &[
 /// is not yet done, funded before the other non-`run` projects, from what is on
 /// hand. A later timeline's rebuild is not one.
 pub(crate) const CAPSTONES: &[(&str, &str)] = &[("deep_space_telescope", "qdeep_space_telescope")];
+
+/// A rollout's score ([`Author::rollout`]): goals done, plan-retired, minus the goal's
+/// share left unpaid, side quests done, then days or credits.
+type Score = (usize, bool, i64, usize, Fx);
 
 /// Whether project `id` is a capstone whose quest is still open.
 pub(crate) fn is_capstone(v: &View, id: &str) -> bool {
@@ -246,6 +251,11 @@ pub struct Author {
     /// Build-order entries a `skip` phase moved to its order's end at their first stall
     /// (186), cleared with `skipped`.
     deferred: Vec<(String, u32)>,
+    /// The planner under the author (189, the `econ` knob): what to build and research,
+    /// in place of the builder's weights and [`RESEARCH`] ([`Author::consult`]).
+    pub brain: Option<Brain>,
+    /// The last strategy choice's scores, for the note.
+    policy_note: String,
 }
 
 impl Author {
@@ -309,6 +319,8 @@ impl Author {
             grew_day: 0,
             skipped: Vec::new(),
             deferred: Vec::new(),
+            brain: Brain::new(k),
+            policy_note: String::new(),
         }
     }
 
@@ -371,6 +383,134 @@ impl Author {
                 }
             }
         }
+    }
+
+    /// The planner's standing advice, when it plays under this author.
+    fn advice(&self) -> Option<&Advice> {
+        self.brain.as_ref().map(Brain::advice)
+    }
+
+    /// Asks the planner (189) what to build and research when its advice is stale. Where
+    /// it offers more than one way on, the engine decides ([`Author::fork_pick`]).
+    fn consult(&mut self, p: &mut Player) {
+        let Some(mut brain) = self.brain.take() else { return };
+        if brain.policy_due(p.view()) {
+            let (policy, scores) = self.choose_policy(p, &brain);
+            let v = p.view().clone();
+            brain.set_policy(&v, policy);
+            self.policy_note = scores;
+        }
+        if brain.stale(p.view()) {
+            let v = p.view().clone();
+            // Processors off the main program: Fund's, and the other side programs' (the
+            // market's is the model's to count).
+            let (main, _) = self.dir.program_slots(v.programs.len());
+            let seated = |keep: &dyn Fn(usize) -> bool| -> i64 { v.programs.iter().enumerate().filter(|(i, _)| *i != main && keep(*i)).map(|(_, x)| i64::from(x.processors)).sum() };
+            let (side, funding) = (seated(&|i| i != FUND && i != MARKET), seated(&|i| i == FUND));
+            let mut offer = brain.propose(p.session(), &v, &self.dir, side, funding);
+            let pick = if offer.builds.len() > 1 && brain.forks > 0 {
+                let (i, scores) = self.fork_pick(p, &brain, &offer);
+                offer.note = format!("{}; forks {scores}", offer.note);
+                i
+            } else {
+                0
+            };
+            brain.settle(&v, &offer, pick, None);
+        }
+        self.dir.buy_science = brain.advice().buy_science;
+        self.brain = Some(brain);
+    }
+
+    /// The rest of the run played on a fork of the game by this author with `brain` under
+    /// it (189: the engine decides), the model alone deciding from there (no forks of its
+    /// own, the strategy held). Its score, the better the higher: the main line's quests
+    /// and the projects kept past a retirement completed at the run's end; then a run its plan's
+    /// `retire` ended ahead of one it didn't; then the least of its goal left unpaid at
+    /// its last look ([`Brain::goal_left`]: a run that can't finish its goal still plays
+    /// toward it); then the side quests done (each a permanent reward); then, for a run
+    /// its plan retired, the fewest days (as days short of a million), else its credits a
+    /// day (in thousandths).
+    fn rollout(&self, p: &Player, mut brain: Brain) -> Score {
+        /// The longest a rollout plays (days): past any run.
+        const HORIZON: u64 = 4000;
+        brain.forks = 0;
+        brain.policy_days = 0;
+        let mut s = p.fork();
+        let mut a = self.clone();
+        a.brain = Some(brain);
+        let (run, end) = (s.state.career.run_number, s.state.tick + HORIZON);
+        // The main line's quests and the projects kept past a retirement. A side quest
+        // counts further down: one a promoted launch completes outranked a rank 97% reached.
+        let done = |s: &hh_core::Session| {
+            let c = hh_core::content::content();
+            let kept = c.projects.iter().filter(|x| x.scope != hh_core::content::Scope::Run && hh_core::modules::projects::completed(&s.state, &x.id));
+            let chain = c.events.iter().filter(|e| e.is_chain() && s.state.career.completed_quests.contains(&e.id));
+            chain.count() + kept.count()
+        };
+        let mut last = (done(&s), s.state.run.stats.credits_earned);
+        while s.state.tick < end && s.state.career.run_number == run {
+            let gap = {
+                let mut fp = Player::new(&mut s);
+                a.act(&mut fp);
+                a.next_look(&mut fp).max(1)
+            };
+            for _ in 0..gap {
+                if s.state.tick >= end || s.state.career.run_number != run {
+                    break;
+                }
+                last = (done(&s), s.state.run.stats.credits_earned);
+                s.advance(1);
+            }
+        }
+        // Side quests (each a permanent reward) count once the main goal's are level.
+        let side = hh_core::content::content().events.iter().filter(|e| e.is_side() && s.state.career.completed_quests.contains(&e.id)).count();
+        let ended = s.state.career.last_run.as_ref().filter(|r| r.run == run && s.state.career.run_number != run);
+        let days = ended.map_or(s.state.run.day, |r| r.days).max(1) as i64;
+        match ended {
+            Some(r) if !r.forced && a.dir.retire_now => (done(&s), true, 0, side, Fx::from_int(1_000_000 - days)),
+            _ => (last.0, false, -a.brain.as_ref().map_or(0, Brain::goal_left), side, last.1.mul_int(1000) / Fx::from_int(days)),
+        }
+    }
+
+    /// The engine decides the run's strategy (189): the rest of the run is played on a fork
+    /// under each strategy the planner proposes ([`Brain::policies`], the standing one
+    /// first) and the best run wins ([`Author::rollout`]); a tie keeps the earlier one.
+    /// Returns it and the scores, for the note.
+    fn choose_policy(&self, p: &Player, brain: &Brain) -> (super::planner::under::Policy, String) {
+        let mut best: Option<(Score, super::planner::under::Policy)> = None;
+        let mut scores = Vec::new();
+        for policy in brain.policies(p.view_now()) {
+            let mut b = brain.clone();
+            b.set_policy(p.view_now(), policy.clone());
+            let score = self.rollout(p, b);
+            if std::env::var("PLANNER_POLICY").is_ok() {
+                eprintln!("  policy run {} day {}: {}: {} done, retired {}, {} left, {}", p.view_now().run, p.view_now().day, policy.label(), score.0, score.1, -score.2, score.4.floor_int());
+            }
+            scores.push(format!("{}: {} done, {}", policy.label(), score.0, score.4.floor_int()));
+            if best.as_ref().is_none_or(|(b, _)| score > *b) {
+                best = Some((score, policy));
+            }
+        }
+        (best.map_or_else(|| brain.policy.clone(), |x| x.1), scores.join("; "))
+    }
+
+    /// The engine decides the purchase (189): the rest of the run is played on a fork with
+    /// each of the offer's builds bought first (buying nothing: none for the planner's
+    /// `horizon` days), and the best run wins ([`Author::rollout`]); a tie goes to the
+    /// model's order. Returns the pick and the scores, for the note.
+    fn fork_pick(&self, p: &Player, brain: &Brain, offer: &super::planner::under::Offer) -> (usize, String) {
+        let mut best: Option<(usize, Score)> = None;
+        let mut scores = Vec::new();
+        for (i, prop) in offer.builds.iter().enumerate() {
+            let mut b = brain.clone();
+            b.settle(p.view_now(), offer, i, Some(brain.horizon));
+            let score = self.rollout(p, b);
+            scores.push(format!("{}={}/{}", prop.chain.first().map_or("wait", |x| x.id()), score.0, score.4.floor_int()));
+            if best.as_ref().is_none_or(|(_, b)| score > *b) {
+                best = Some((i, score));
+            }
+        }
+        (best.map_or(0, |x| x.0), scores.join(" "))
     }
 
     /// Notes purchases since the last look. At a new run, a last run that
@@ -503,7 +643,9 @@ impl Author {
             .iter()
             .filter(|b| b.owned > 0)
             .filter_map(|b| {
-                let pause = (self.pause && b.upkeep.keys().any(|res| short.contains(res))) || wasted(b) || feeds_capstone(b);
+                // The planner's idle makers (189): every product unwanted now.
+                let idle = self.advice().is_some_and(|a| a.pause.iter().any(|id| id == b.id));
+                let pause = (self.pause && b.upkeep.keys().any(|res| short.contains(res))) || wasted(b) || feeds_capstone(b) || idle;
                 let want = if pause { 0 } else { b.owned };
                 (b.active != want).then(|| Action::SetActive { building: b.id.to_string(), active: want })
             })
@@ -517,7 +659,7 @@ impl Author {
     /// beyond the target's price. Returns the target.
     fn build(&mut self, p: &mut Player) -> Option<String> {
         let mut target = None;
-        if self.dir.hoard {
+        if self.dir.hoard || (self.dir.only && !self.dir.building_out(p.view())) {
             return None;
         }
         // Dream's fuel (180): a committed plan-runner holding boredom with Dream buys a
@@ -560,12 +702,19 @@ impl Author {
                 break;
             }
             if Builder::try_buy(p, &t) {
+                // The planner's next pick stands on what was just bought.
+                self.consult(p);
                 continue;
             }
             // At sparse looks land is a step of the chain (171): bought once credits cover
             // the land alone, then the step tried again.
             if sparse && Builder::buy_land_for(p, &t) && Builder::try_buy(p, &t) {
                 continue;
+            }
+            // The planner's pick is the only one: nothing else from spare credits. Nor
+            // does a fixed script buy off its list.
+            if self.brain.is_some() || self.dir.only {
+                break;
             }
             // Credits to spare beyond the target: the best affordable other.
             let v = p.view();
@@ -598,7 +747,15 @@ impl Author {
     /// depot), else it is skipped. Returns the step and the building it works
     /// toward (the same when the step is the building itself).
     fn reachable_target(&self, v: &View) -> Option<(String, String)> {
-        let mut ranked = self.b.ranked(v);
+        // The planner's pick (189), with the directives' own firsts (a tactic's target, the
+        // committed Nationalist's Recreation Dome) ahead of it; no builder weights.
+        if let Some(a) = self.advice() {
+            let mut ranked: Vec<(String, i64)> = a.target.iter().map(|t| (t.clone(), 1)).collect();
+            self.dir.rank_target(v, &mut ranked);
+            return ranked.into_iter().find(|(id, s)| *s > 0 && v.building(id).is_some_and(|b| b.unlocked && !over_cap(v, b))).map(|(id, _)| (id.clone(), id));
+        }
+        // A fixed script (189): its build order's next entry, never the builder's own pick.
+        let mut ranked = if self.dir.only { Vec::new() } else { self.b.ranked(v) };
         self.dir.rank_target(v, &mut ranked);
         for (id, _) in ranked {
             let Some(b) = [self.b.resolve(v, &id), id.as_str()]
@@ -714,8 +871,13 @@ impl Author {
     /// The research it wants next: the directed one first, then [`RESEARCH`]
     /// order.
     fn next_research<'v>(&self, v: &'v View) -> Option<&'v hh_core::view::ResearchView> {
+        // The planner's pick (189), in place of the order.
+        if let Some(a) = self.advice() {
+            return a.research.as_deref().and_then(|id| v.research.iter().find(|r| r.id == id && r.visible && !r.done));
+        }
         self.dir
             .research_order()
+            .filter(|id| !self.dir.only || self.dir.first_research.iter().any(|r| r == id))
             .filter_map(|id| v.research.iter().find(|r| r.id == id))
             .find(|r| r.visible && !r.done && self.worth(r.id))
     }
@@ -740,6 +902,9 @@ impl Author {
 
     /// Science is spoken for while research worth it is visible and unbought.
     fn science_wanted(&self, v: &View) -> bool {
+        if self.brain.is_some() {
+            return self.next_research(v).is_some();
+        }
         RESEARCH
             .iter()
             .any(|id| v.research.iter().any(|r| r.id == *id && r.visible && !r.done && self.worth(id)))
@@ -747,7 +912,7 @@ impl Author {
 
     fn projects(&self, p: &mut Player, target: Option<&str>) {
         let v = p.view();
-        if self.dir.hoard {
+        if self.dir.hoard || self.dir.only {
             let stops: Vec<Action> = v
                 .projects
                 .iter()
@@ -768,6 +933,9 @@ impl Author {
             .project_order()
             .filter_map(|id| v.projects.iter().find(|p| p.id == id))
             .filter(|p| p.unlocked && !p.completed)
+            // Under the planner (189) only the goal's projects: the plan phase's and the
+            // act's capstone. Another's credits and science are the goal's.
+            .filter(|p| self.brain.is_none() || self.dir.side(p.id) || is_capstone(v, p.id) || self.dir.pushes(p.id))
             .fold(Vec::new(), |mut o: Vec<&hh_core::view::ProjectView>, p| {
                 // The pushed one is also in PROJECTS: once each.
                 if !o.iter().any(|x| x.id == p.id) {
@@ -803,8 +971,14 @@ impl Author {
         }
         let keep = target.map_or(Fx::ZERO, |t| price(v, t, "credits"));
         let fund_waits = self.next_research(v).is_some_and(|r| self.dir.fund_research().contains(&r.id));
-        let plan_research_waits = self.next_research(v).is_some_and(|r| self.dir.wants_research(r.id));
-        let building_out = self.building_out(v);
+        let advice = self.advice();
+        let plan_research_waits = self.next_research(v).is_some_and(|r| advice.is_some() || self.dir.wants_research(r.id));
+        // The planner's pending purchase (189) is a build-out too: a project takes nothing
+        // its price asks for.
+        let growing = advice.is_some_and(|a| a.growing);
+        let held = |res: &str| advice.is_some_and(|a| a.growing && a.hold.contains_key(res));
+        let out_takes = |res: &str| if advice.is_some() { !held(res) } else { BUILD_OUT_TAKES.contains(&res) };
+        let building_out = self.building_out(v) || growing;
         let mut want = Vec::new();
         for proj in &chosen {
             let side = parallel.iter().any(|x| x.id == proj.id);
@@ -841,13 +1015,13 @@ impl Author {
                         // the rules below; during the build-out still only what it spares
                         // (`BUILD_OUT_TAKES`: taking credits from a run's first day starved
                         // its Blueprints and buildings, a humanist run 3 funding credits alone).
-                        r if share.is_some() && building_out && !BUILD_OUT_TAKES.contains(&r) => Fx::ZERO,
+                        r if share.is_some() && building_out && !out_takes(r) => Fx::ZERO,
                         _ if share.is_some() => spare.mul_ratio(share.unwrap_or(0), 100).min(max),
                         // A plan's build-out first (178): while its phase's labs or build
                         // order are short, the capstone takes only spare science and
                         // circuits (`BUILD_OUT_TAKES`), and the run grows the economy it
                         // is then funded from.
-                        r if building_out && BUILD_OUT_TAKES.contains(&r) => spare.min(max),
+                        r if building_out && out_takes(r) => spare.min(max),
                         _ if building_out => Fx::ZERO,
                         "credits" => max,
                         _ => spare.min(max),
@@ -864,12 +1038,13 @@ impl Author {
                         // At sparse looks a plan's research waiting keeps the science
                         // (170: a project's share of it over a casual gap left run 1 at
                         // the Blueprints wherever 1.4 opened the projects first).
-                        "science" if self.b.sparse() && plan_research_waits => Fx::ZERO,
+                        "science" if (self.b.sparse() || advice.is_some()) && plan_research_waits => Fx::ZERO,
                         // All of it, unless research is waiting: then a share.
                         "science" if !self.science_wanted(v) => max,
                         "science" => max.mul_ratio(self.science_share, 100),
                         // Side by side: all on hand, at most the cap (they
                         // come before the next building, 131).
+                        r if held(r) => Fx::ZERO,
                         "credits" if side => {
                             let keep = Fx::from_int(i64::from(self.dir.reserve.unwrap_or(0)));
                             (amount(v, "credits") - keep).max(Fx::ZERO).min(max)
@@ -1015,6 +1190,8 @@ impl Author {
                 .funded_axis()
                 .filter(|(a, _)| command_unlocked(v, &format!("fund_{a}")) && FUND < want.len())
                 .map_or(0, |(_, n)| n);
+            // Nor, under the planner (189), while the goal asks for science.
+            let science_free = science_free && !(tool == "theorize" && self.advice().is_some_and(|a| a.science_spoken));
             if third && science_free && command_unlocked(v, tool) && left > 1 && dream < want.len() {
                 let n = sustain_dreamers(v, total).min(left.saturating_sub(1 + fund_seat).max(1));
                 want[dream] = vec![e(tool, 1)];
@@ -1039,8 +1216,19 @@ impl Author {
         if capstone_open {
         } else if let Some((axis, fund_procs)) = self.dir.funded_axis() {
             let cmd = format!("fund_{axis}");
-            if command_unlocked(v, &cmd) && left > 1 && FUND < want.len() {
-                let n = fund_procs.min(left - 1);
+            // The planner's pending purchase (189) comes before Fund's steps, as before a
+            // project's funding: Fund's credits a step would keep its price out of reach.
+            // Fund seats only the processors the credits past that price pay for until
+            // the next look (seated whenever the price was on hand, its steps took it
+            // back under and a rank run flapped to 96%).
+            let hold = self.advice().filter(|a| a.growing).and_then(|a| a.hold.get("credits").copied());
+            let a_step = command_cost(v, &cmd, "credits").mul_int(gap.max(1) as i64);
+            let paid_for = match hold {
+                Some(c) if a_step > Fx::ZERO => ((amount(v, "credits") - c) / a_step).floor_int().clamp(0, i64::from(u32::MAX)) as u32,
+                _ => u32::MAX,
+            };
+            if command_unlocked(v, &cmd) && left > 1 && FUND < want.len() && paid_for > 0 {
+                let n = fund_procs.min(left - 1).min(paid_for);
                 want[FUND] = vec![e(&cmd, 1)];
                 procs[FUND] = n;
                 left -= n;
@@ -1237,6 +1425,20 @@ impl Agent for Author {
             (v.run, v.day, v.run_stats.buildings_built)
         };
         self.follow_plan(p.view());
+        // The planner under the author (189) replaces the plan's build order, labs and
+        // research; the phase's other fields stand.
+        if self.brain.is_some() {
+            self.dir.labs = 0;
+            self.dir.build.clear();
+            self.dir.first_research.clear();
+            self.dir.skip = false;
+            self.dir.chain = false;
+            self.consult(p);
+            // Side-by-side projects it puts out of this run's reach give way to the rest.
+            if let Some(a) = self.brain.as_ref().map(Brain::advice) {
+                self.dir.side_by_side.retain(|id| !a.drop.contains(id));
+            }
+        }
         self.b.reserve = self.dir.energy_reserve(self.reserve, p.view());
         // The last gap stands in for the next (it is chosen after building).
         self.b.horizon = if self.gap > self.hand_gap { self.gap } else { 0 };
@@ -1248,13 +1450,22 @@ impl Agent for Author {
         }
         let v = p.view();
         // A plan phase's `retire` (180: run 2 retires at rank 5, Act 1's three-run arc).
-        if v.can_retire && (self.dir.retire_now || (self.dir.retires_stale(v) && day.saturating_sub(self.built_day) >= self.stale_days)) {
+        // Under the planner (189) a run earning above its own average is not stale.
+        let earning = self.brain.as_ref().is_some_and(|b| b.above_average(v));
+        if v.can_retire && (self.dir.retire_now || (self.dir.retires_stale(v) && !earning && day.saturating_sub(self.built_day) >= self.stale_days)) {
             let _ = p.apply(&Action::Retire);
             let v = p.view();
             self.run = v.run;
             self.built = v.run_stats.buildings_built;
             self.built_day = v.day;
             self.track(p.view());
+            // Under the planner (189) the look ends here too: its advice was the ended
+            // run's, and a watch (`axes --reference`) forks the new run before anything
+            // is spent in it. The new run's first look comes a day on.
+            if self.brain.is_some() {
+                self.gap = 1;
+                return;
+            }
             if self.stop_at_retire {
                 return;
             }
@@ -1284,7 +1495,9 @@ impl Agent for Author {
         self.gap = gap;
         // Last, so its project funding (the Dyson Sphere) outlives the
         // author's own stop of every project but its pick.
-        super::arc::act(p);
+        if self.brain.as_ref().is_none_or(Brain::later_acts) {
+            super::arc::act(p);
+        }
         let v = p.view();
         self.last_note = format!(
             "target {}, credits {}, processors {}, gap {gap}",
@@ -1292,5 +1505,11 @@ impl Agent for Author {
             amount(v, "credits").floor_int(),
             v.processors
         );
+        if let Some(a) = self.advice() {
+            self.last_note = format!("{}; {}", self.last_note, a.note);
+            if !self.policy_note.is_empty() {
+                self.last_note = format!("{}; strategy {{{}}}", self.last_note, std::mem::take(&mut self.policy_note));
+            }
+        }
     }
 }

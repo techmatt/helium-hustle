@@ -95,6 +95,9 @@ pub struct Directives {
     /// surplus (what is on hand, spread over the capstone days) from the first day,
     /// build-out or not; unset, the author's own capstone rule.
     pub capstone_share: BTreeMap<String, u32>,
+    /// A plan's `only` (189): a fixed script. Nothing is bought past the build order and
+    /// the plan's research, and no project is funded.
+    pub only: bool,
 }
 
 /// Quest 1.4 Supply Line, whose completion starts 1.5 Friends in High Places (rank 5 on any
@@ -130,7 +133,7 @@ impl Directives {
 
     /// The research that opens the boredom tool ([`Directives::tool_command`]'s, or the
     /// committed Nationalist's Recreation Dome).
-    pub(super) fn tool_research(&self) -> Option<&'static str> {
+    pub(crate) fn tool_research(&self) -> Option<&'static str> {
         if self.sustain && self.planned && self.commit.is_some() {
             return Some("dream_protocols");
         }

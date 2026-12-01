@@ -1,0 +1,81 @@
+baseline (config b279a866fa2eea46), rank 5 at score 730.000000; runs: days (best score as % of rank 5, f forced, c cut by --max-ticks; x@day: done that day)
+players: each axis's searched plan per skill (configs/sim/plans/, axis_<axis>_<skill>); planner: no plan, the axis its knob
+| Skill | Axis | Seed | Reached | Runs | Projects done by then | Wall s |
+|---|---|---|---|---|---|---|
+| econ | nationalist | 3404 | run 2 day 1371 | 1184f (0% trade@635 ba@871 lc@1117 [ba lc]), 1371 (100% fund@620 [ba lc]), 2757f (4% dst@1675 [ba lc dst]) | blueprint_archive, lunar_cartography | 85 |
+| econ | nationalist | 3405 | run 2 day 1244 | 1382f (0% trade@734 ba@1183 lc@1366 [ba lc]), 1244 (100% fund@478 [ba lc]), 2736f (4% dst@1579 [ba lc dst]) | blueprint_archive, lunar_cartography | 88 |
+| econ | nationalist | 3406 | run 2 day 1613 | 1184f (0% trade@733 ba@882 lc@1123 [ba lc]), 1613 (100% fund@614 [ba lc]), 2611f (4% dst@1669 [ba lc dst]) | blueprint_archive, lunar_cartography | 72 |
+| econ | nationalist | 3407 | run 2 day 1455 | 1182f (0% trade@737 ba@873 lc@1131 [ba lc]), 1455 (100% fund@623 [ba lc]), 2734f (4% dst@1785 [ba lc dst]) | blueprint_archive, lunar_cartography | 72 |
+| econ | nationalist | 3408 | run 2 day 1604 | 1197f (0% trade@740 ba@881 lc@1128 [ba lc]), 1604 (100% fund@622 [ba lc]), 2818f (4% dst@1588 [ba lc dst]) | blueprint_archive, lunar_cartography | 94 |
+| econ | nationalist | 3409 | run 2 day 1396 | 1182f (0% trade@646 ba@855 lc@1128 [ba lc]), 1396 (100% fund@619 [ba lc]), 2755f (4% dst@1458 [ba lc dst]) | blueprint_archive, lunar_cartography | 85 |
+| econ | nationalist | 3410 | run 2 day 1446 | 1188f (0% trade@744 ba@873 lc@1130 [ba lc]), 1446 (100% fund@619 [ba lc]), 2646f (4% dst@1763 [ba lc dst]) | blueprint_archive, lunar_cartography | 72 |
+| econ | nationalist | 3411 | run 2 day 1530 | 1184f (0% trade@644 ba@875 lc@1120 [ba lc]), 1530 (100% fund@609 [ba lc]), 2630f (4% dst@1599 [ba lc dst]) | blueprint_archive, lunar_cartography | 76 |
+
+## After rank 5 (1.6 open) to the run's end
+
+| Skill | Axis | Seed | From day | Days | End | deep_space_telescope capstone | made: credits | titanium | circuits | science | he3 | a day: credits | titanium | circuits | science | he3 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| econ | nationalist | 3404 | 1371 | 9 | retired | - (run 3 day 1676, career tick 4241) | 20 | 4 | 4 | 0 | 21 | 2.22 | 0.50 | 0.50 | 0.00 | 2.40 |
+| econ | nationalist | 3405 | 1244 | 9 | retired | - (run 3 day 1580, career tick 4216) | 40 | 4 | 4 | 0 | 9 | 4.44 | 0.50 | 0.50 | 0.00 | 1.00 |
+| econ | nationalist | 3406 | 1613 | 5 | retired | - (run 3 day 1670, career tick 4473) | 25 | 5 | 5 | 0 | 5 | 5.00 | 1.00 | 1.00 | 0.00 | 1.00 |
+| econ | nationalist | 3407 | 1455 | 6 | retired | - (run 3 day 1786, career tick 4430) | 30 | 6 | 3 | 0 | 6 | 5.00 | 1.00 | 0.50 | 0.00 | 1.00 |
+| econ | nationalist | 3408 | 1604 | 2 | retired | - (run 3 day 1589, career tick 4393) | 10 | 1 | 2 | 0 | 2 | 5.00 | 0.50 | 1.00 | 0.00 | 1.00 |
+| econ | nationalist | 3409 | 1396 | 5 | retired | - (run 3 day 1459, career tick 4043) | 25 | 5 | 2 | 0 | 5 | 5.00 | 1.00 | 0.50 | 0.00 | 1.00 |
+| econ | nationalist | 3410 | 1446 | 0 | retired | - (run 3 day 1764, career tick 4399) | 0 | 0 | 0 | 0 | 0 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| econ | nationalist | 3411 | 1530 | 5 | retired | - (run 3 day 1600, career tick 4320) | 25 | 5 | 2 | 0 | 10 | 5.00 | 1.00 | 0.50 | 0.00 | 2.00 |
+
+## deep_space_telescope paid at the case's end
+
+| Skill | Axis | Seed | Runs played | Completed (run) | Paid |
+|---|---|---|---|---|---|
+| econ | nationalist | 3404 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| econ | nationalist | 3405 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| econ | nationalist | 3406 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| econ | nationalist | 3407 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| econ | nationalist | 3408 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| econ | nationalist | 3409 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| econ | nationalist | 3410 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| econ | nationalist | 3411 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+
+## Run 3's output
+
+| Skill | Axis | Seed | Days | made: credits | titanium | circuits | science | he3 | credits earned | of them launches | credits a day | capstone paid (career): credits, titanium, circuits, science |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| econ | nationalist | 3404 | 2758 | 82802 | 2485 | 2323 | 2212 | 4544 | 82802 | 75262 | 30.0 | 2100, 460, 460, 930 |
+| econ | nationalist | 3405 | 2737 | 79036 | 2715 | 2390 | 1983 | 4384 | 79036 | 68631 | 28.8 | 2100, 460, 460, 930 |
+| econ | nationalist | 3406 | 2612 | 58998 | 2600 | 2274 | 2208 | 3303 | 58998 | 49288 | 22.5 | 2100, 460, 460, 930 |
+| econ | nationalist | 3407 | 2735 | 64193 | 2589 | 2272 | 2193 | 3433 | 64193 | 54158 | 23.4 | 2100, 460, 460, 930 |
+| econ | nationalist | 3408 | 2819 | 88185 | 2832 | 2457 | 2210 | 4748 | 88185 | 79935 | 31.2 | 2100, 460, 460, 930 |
+| econ | nationalist | 3409 | 2756 | 66136 | 2589 | 2431 | 2160 | 3545 | 66136 | 54901 | 23.9 | 2100, 460, 460, 930 |
+| econ | nationalist | 3410 | 2647 | 55271 | 1966 | 2448 | 2228 | 3557 | 55271 | 46041 | 20.8 | 2100, 460, 460, 930 |
+| econ | nationalist | 3411 | 2631 | 70381 | 2611 | 2245 | 2212 | 4282 | 70381 | 61496 | 26.7 | 2100, 460, 460, 930 |
+| median | | | | 68258 | 2594 | 2356 | 2209 | 3919 |
+| 70% | | | | 47780 | 1815 | 1649 | 1546 | 2743 |
+
+## Against the reference opening (author:plan=configs/sim/reference_opening.json,cond=0,fund=0,market=0,construct=0)
+
+| Skill | Axis | Seed | Run 1 days | credits a day | reference days | reference a day | Run 3 days | credits a day | launch share | reference days | reference a day | reference launch share | Rank 5 | Capstone |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| econ | nationalist | 3404 | 1185 | 10.7 | 1468 | 6.5 | 2758 | 30.0 | 90% | 1421 | 7.5 | 59% | run 2 day 1371 | run 3 day 1676 |
+| econ | nationalist | 3405 | 1383 | 11.6 | 1469 | 6.4 | 2737 | 28.8 | 86% | 1422 | 7.1 | 57% | run 2 day 1244 | run 3 day 1580 |
+| econ | nationalist | 3406 | 1185 | 10.9 | 1469 | 6.4 | 2612 | 22.5 | 83% | 1424 | 7.2 | 57% | run 2 day 1613 | run 3 day 1670 |
+| econ | nationalist | 3407 | 1183 | 10.5 | 1469 | 6.3 | 2735 | 23.4 | 84% | 1422 | 6.7 | 54% | run 2 day 1455 | run 3 day 1786 |
+| econ | nationalist | 3408 | 1198 | 10.4 | 1469 | 6.3 | 2819 | 31.2 | 90% | 1424 | 7.2 | 57% | run 2 day 1604 | run 3 day 1589 |
+| econ | nationalist | 3409 | 1183 | 10.9 | 1469 | 6.7 | 2756 | 23.9 | 83% | 1424 | 7.1 | 57% | run 2 day 1396 | run 3 day 1459 |
+| econ | nationalist | 3410 | 1189 | 10.7 | 1468 | 6.1 | 2647 | 20.8 | 83% | 1422 | 7.3 | 58% | run 2 day 1446 | run 3 day 1764 |
+| econ | nationalist | 3411 | 1185 | 10.6 | 1468 | 6.2 | 2631 | 26.7 | 87% | 1424 | 7.2 | 57% | run 2 day 1530 | run 3 day 1600 |
+
+## Bars (189)
+
+| Skill | Axis | Bar | Player | Reference | Met |
+|---|---|---|---|---|---|
+| econ | nationalist | run 1 median credits a day above the reference | 10.7 | 6.3 | yes |
+| econ | nationalist | run 3 median credits a day above the reference | 25.3 | 7.2 | yes |
+| econ | nationalist | run 3 launches pay more than half its credits (median share) | 85% | 57% | yes |
+| econ | nationalist | the arc: rank 5 by the end of run 2, the capstone in run 3 | 8 of 8 seeds | - | yes |
+
+## Parity bars
+
+| Skill | Axis | Bar | Result | Met |
+|---|---|---|---|---|
+FRESH-DONE

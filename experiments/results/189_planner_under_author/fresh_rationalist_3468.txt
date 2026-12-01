@@ -1,0 +1,81 @@
+baseline (config b279a866fa2eea46), rank 5 at score 730.000000; runs: days (best score as % of rank 5, f forced, c cut by --max-ticks; x@day: done that day)
+players: each axis's searched plan per skill (configs/sim/plans/, axis_<axis>_<skill>); planner: no plan, the axis its knob
+| Skill | Axis | Seed | Reached | Runs | Projects done by then | Wall s |
+|---|---|---|---|---|---|---|
+| econ | rationalist | 3468 | run 2 day 1158 | 1182f (0% trade@639 ba@857 lc@1107 [ba lc]), 1158 (100% fund@371 [ba lc]), 1064 (3% dst@994 [ba lc dst]) | blueprint_archive, lunar_cartography | 38 |
+| econ | rationalist | 3469 | run 2 day 1173 | 1180f (0% trade@638 ba@867 lc@1124 [ba lc]), 1173 (100% fund@371 [ba lc]), 1064 (3% dst@994 [ba lc dst]) | blueprint_archive, lunar_cartography | 39 |
+| econ | rationalist | 3470 | run 2 day 1200 | 1420f (0% trade@641 ba@990 lc@1290 [ba lc]), 1200 (100% fund@482 [ba lc]), 1416f (3% dst@1375 [ba lc dst]) | blueprint_archive, lunar_cartography | 47 |
+| econ | rationalist | 3471 | run 2 day 1171 | 1176f (0% trade@630 ba@844 lc@1140 [ba lc]), 1171 (100% fund@372 [ba lc]), 1083 (3% dst@1027 [ba lc dst]) | blueprint_archive, lunar_cartography | 37 |
+| econ | rationalist | 3472 | run 2 day 1229 | 1387f (0% trade@757 ba@1165 lc@1353 [ba lc]), 1229 (100% fund@481 [ba lc]), 1029f (3% dst@1026 [ba lc dst]) | blueprint_archive, lunar_cartography | 37 |
+| econ | rationalist | 3473 | run 2 day 1178 | 1194f (0% trade@637 ba@875 lc@1170 [ba lc]), 1178 (100% fund@371 [ba lc]), 1064 (3% dst@994 [ba lc dst]) | blueprint_archive, lunar_cartography | 40 |
+| econ | rationalist | 3474 | run 2 day 1164 | 1182f (0% trade@741 ba@887 lc@1125 [ba lc]), 1164 (100% fund@374 [ba lc]), 1062 (3% dst@991 [ba lc dst]) | blueprint_archive, lunar_cartography | 33 |
+| econ | rationalist | 3475 | run 2 day 1236 | 1391f (0% trade@652 ba@1151 lc@1337 [ba lc]), 1236 (100% fund@484 [ba lc]), 1037f (3% dst@1018 [ba lc dst]) | blueprint_archive, lunar_cartography | 33 |
+
+## After rank 5 (1.6 open) to the run's end
+
+| Skill | Axis | Seed | From day | Days | End | deep_space_telescope capstone | made: credits | titanium | circuits | science | he3 | a day: credits | titanium | circuits | science | he3 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| econ | rationalist | 3468 | 1158 | 5 | retired | - (run 3 day 995, career tick 3341) | 25 | 2 | 5 | 0 | 0 | 5.00 | 0.50 | 1.00 | 0.00 | 0.00 |
+| econ | rationalist | 3469 | 1173 | 0 | retired | - (run 3 day 995, career tick 3349) | 0 | 0 | 0 | 0 | 0 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| econ | rationalist | 3470 | 1200 | 8 | retired | - (run 3 day 1376, career tick 4005) | 40 | 4 | 4 | 16 | 8 | 5.00 | 0.50 | 0.50 | 2.00 | 1.00 |
+| econ | rationalist | 3471 | 1171 | 3 | retired | - (run 3 day 1028, career tick 3379) | 15 | 1 | 3 | 0 | 0 | 5.00 | 0.50 | 1.00 | 0.00 | 0.00 |
+| econ | rationalist | 3472 | 1229 | 4 | retired | - (run 3 day 1027, career tick 3648) | 20 | 2 | 2 | 8 | 4 | 5.00 | 0.50 | 0.50 | 2.00 | 1.00 |
+| econ | rationalist | 3473 | 1178 | 5 | retired | - (run 3 day 995, career tick 3373) | 25 | 2 | 5 | 0 | 0 | 5.00 | 0.50 | 1.00 | 0.00 | 0.00 |
+| econ | rationalist | 3474 | 1164 | 5 | retired | - (run 3 day 992, career tick 3344) | 25 | 2 | 5 | 0 | 0 | 5.00 | 0.50 | 1.00 | 0.00 | 0.00 |
+| econ | rationalist | 3475 | 1236 | 0 | retired | - (run 3 day 1019, career tick 3647) | 0 | 0 | 0 | 0 | 0 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+
+## deep_space_telescope paid at the case's end
+
+| Skill | Axis | Seed | Runs played | Completed (run) | Paid |
+|---|---|---|---|---|---|
+| econ | rationalist | 3468 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| econ | rationalist | 3469 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| econ | rationalist | 3470 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| econ | rationalist | 3471 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| econ | rationalist | 3472 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| econ | rationalist | 3473 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| econ | rationalist | 3474 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| econ | rationalist | 3475 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+
+## Run 3's output
+
+| Skill | Axis | Seed | Days | made: credits | titanium | circuits | science | he3 | credits earned | of them launches | credits a day | capstone paid (career): credits, titanium, circuits, science |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| econ | rationalist | 3468 | 1064 | 9235 | 1025 | 872 | 1409 | 0 | 9235 | 0 | 8.6 | 2100, 460, 460, 930 |
+| econ | rationalist | 3469 | 1064 | 9235 | 1025 | 872 | 1409 | 0 | 9235 | 0 | 8.6 | 2100, 460, 460, 930 |
+| econ | rationalist | 3470 | 1417 | 17981 | 1413 | 1074 | 2182 | 2030 | 17981 | 13441 | 12.6 | 2100, 460, 460, 930 |
+| econ | rationalist | 3471 | 1083 | 9570 | 1048 | 879 | 1372 | 0 | 9570 | 0 | 8.8 | 2100, 460, 460, 930 |
+| econ | rationalist | 3472 | 1030 | 10825 | 1007 | 826 | 1270 | 0 | 10825 | 0 | 10.5 | 2100, 460, 460, 930 |
+| econ | rationalist | 3473 | 1064 | 9235 | 1025 | 872 | 1409 | 0 | 9235 | 0 | 8.6 | 2100, 460, 460, 930 |
+| econ | rationalist | 3474 | 1062 | 9135 | 1024 | 871 | 1410 | 0 | 9135 | 0 | 8.6 | 2100, 460, 460, 930 |
+| econ | rationalist | 3475 | 1038 | 10840 | 1020 | 839 | 1324 | 0 | 10840 | 0 | 10.4 | 2100, 460, 460, 930 |
+| median | | | | 9402 | 1025 | 872 | 1409 | 0 |
+| 70% | | | | 6581 | 717 | 610 | 986 | 0 |
+
+## Against the reference opening (author:plan=configs/sim/reference_opening.json,cond=0,fund=0,market=0,construct=0)
+
+| Skill | Axis | Seed | Run 1 days | credits a day | reference days | reference a day | Run 3 days | credits a day | launch share | reference days | reference a day | reference launch share | Rank 5 | Capstone |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| econ | rationalist | 3468 | 1183 | 11.0 | 1469 | 6.3 | 1064 | 8.6 | 0% | 1422 | 6.7 | 54% | run 2 day 1158 | run 3 day 995 |
+| econ | rationalist | 3469 | 1181 | 10.9 | 1469 | 6.3 | 1064 | 8.6 | 0% | 1422 | 6.5 | 53% | run 2 day 1173 | run 3 day 995 |
+| econ | rationalist | 3470 | 1421 | 12.8 | 1469 | 6.6 | 1417 | 12.6 | 74% | 1423 | 7.4 | 59% | run 2 day 1200 | run 3 day 1376 |
+| econ | rationalist | 3471 | 1177 | 10.7 | 1468 | 6.5 | 1083 | 8.8 | 0% | 1422 | 6.7 | 54% | run 2 day 1171 | run 3 day 1028 |
+| econ | rationalist | 3472 | 1388 | 11.4 | 1469 | 6.5 | 1030 | 10.5 | 0% | 1422 | 7.2 | 57% | run 2 day 1229 | run 3 day 1027 |
+| econ | rationalist | 3473 | 1195 | 10.9 | 1468 | 6.5 | 1064 | 8.6 | 0% | 1422 | 6.8 | 55% | run 2 day 1178 | run 3 day 995 |
+| econ | rationalist | 3474 | 1183 | 10.6 | 1468 | 6.1 | 1062 | 8.6 | 0% | 1422 | 6.4 | 52% | run 2 day 1164 | run 3 day 992 |
+| econ | rationalist | 3475 | 1392 | 11.9 | 1468 | 6.4 | 1038 | 10.4 | 0% | 1422 | 7.0 | 56% | run 2 day 1236 | run 3 day 1019 |
+
+## Bars (189)
+
+| Skill | Axis | Bar | Player | Reference | Met |
+|---|---|---|---|---|---|
+| econ | rationalist | run 1 median credits a day above the reference | 10.9 | 6.4 | yes |
+| econ | rationalist | run 3 median credits a day above the reference | 8.7 | 6.7 | yes |
+| econ | rationalist | run 3 launches pay more than half its credits (median share) | 0% | 54% | **no** |
+| econ | rationalist | the arc: rank 5 by the end of run 2, the capstone in run 3 | 8 of 8 seeds | - | yes |
+
+## Parity bars
+
+| Skill | Axis | Bar | Result | Met |
+|---|---|---|---|---|
+FRESH-DONE

@@ -60,6 +60,12 @@ impl<'a> Player<'a> {
         self.view.as_ref().expect("just built")
     }
 
+    /// The view as it stands, without rebuilding it (for a seat that holds the player
+    /// by shared reference; empty until [`Player::view`] was called this look).
+    pub fn view_now(&self) -> &View {
+        self.view.as_ref().expect("Player::view was called this look")
+    }
+
     /// The oracle's seat only (docs/agents.md): the whole state, and a copy of
     /// the game to try moves on (its future included: seeded draws, events).
     /// The other rungs read the view alone.
@@ -246,7 +252,8 @@ pub fn build(player: &str, seed: u64, ms: &Milestones) -> Result<Box<dyn Agent>,
             Ok(Box::new(builder::Greedy::new(&knobs)))
         }
         "author" => {
-            knobs.check(author::KNOBS, kind)?;
+            let known: Vec<&str> = author::KNOBS.iter().chain(planner::under::KNOBS).copied().collect();
+            knobs.check(&known, kind)?;
             let a = author::Author::new(&knobs);
             Ok(Box::new(match plan {
                 Some(p) => a.with_plan(p),
@@ -280,7 +287,11 @@ fn read_plan(name: &str) -> Result<plan::Plan, String> {
     if !name.ends_with(".json") {
         return plan::PlanFile::named(name);
     }
-    let text = read_loadout(name).map_err(|e| e.replace("loadout=", "plan="))?;
+    // From the working directory (the repo root), else from this crate's checkout, as
+    // the plan file is found (`plan::plans_file`): tests run in the crate.
+    let text = read_loadout(name)
+        .or_else(|e| read_loadout(&format!("{}/../../{name}", env!("CARGO_MANIFEST_DIR"))).map_err(|_| e))
+        .map_err(|e| e.replace("loadout=", "plan="))?;
     serde_json::from_str(&text).map_err(|e| format!("plan={name}: {e}"))
 }
 

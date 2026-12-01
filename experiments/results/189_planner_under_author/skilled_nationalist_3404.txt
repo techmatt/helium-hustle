@@ -1,0 +1,84 @@
+baseline (config b279a866fa2eea46), rank 5 at score 730.000000; runs: days (best score as % of rank 5, f forced, c cut by --max-ticks; x@day: done that day)
+players: each axis's searched plan per skill (configs/sim/plans/, axis_<axis>_<skill>); planner: no plan, the axis its knob
+| Skill | Axis | Seed | Reached | Runs | Projects done by then | Wall s |
+|---|---|---|---|---|---|---|
+| skilled | nationalist | 3404 | run 2 day 1179 | 1188f (0% trade@826 ba@1035 lc@1107 [ba lc]), 1179 (100% fund@408 [ba lc]), 2318f (4% fund@420 dst@1199 [ba lc dst]) | blueprint_archive, lunar_cartography | 19 |
+| skilled | nationalist | 3405 | run 2 day 1282 | 1203f (0% trade@834 lc@1152 ba@1162 [ba lc]), 1282 (100% fund@445 [ba lc]), 2147f (4% fund@477 dst@1379 [ba lc dst]) | blueprint_archive, lunar_cartography | 23 |
+| skilled | nationalist | 3406 | run 2 day 1166 | 1217f (0% trade@821 lc@1112 ba@1136 [ba lc]), 1166 (100% fund@395 [ba lc]), 2236f (4% fund@407 dst@1187 [ba lc dst]) | blueprint_archive, lunar_cartography | 17 |
+| skilled | nationalist | 3407 | run 2 day 1180 | 1194f (0% trade@873 ba@1095 lc@1164 [ba lc]), 1180 (100% fund@409 [ba lc]), 2316f (4% fund@421 dst@1200 [ba lc dst]) | blueprint_archive, lunar_cartography | 18 |
+| skilled | nationalist | 3408 | run 2 day 1168 | 1208f (0% trade@837 ba@1127 lc@1143 [ba lc]), 1168 (100% fund@397 [ba lc]), 2234f (4% fund@409 dst@1189 [ba lc dst]) | blueprint_archive, lunar_cartography | 17 |
+| skilled | nationalist | 3409 | run 2 day 1174 | 1211f (0% trade@823 lc@1109 ba@1183 [ba lc]), 1174 (100% fund@403 [ba lc]), 2225f (4% fund@415 dst@1195 [ba lc dst]) | blueprint_archive, lunar_cartography | 17 |
+| skilled | nationalist | 3410 | run 2 day 1213 | 1211f (0% trade@836 lc@1112 ba@1166 [ba lc]), 1213 (100% fund@445 [ba lc]), 2112f (4% fund@477 dst@1378 [ba lc dst]) | blueprint_archive, lunar_cartography | 10 |
+| skilled | nationalist | 3411 | run 2 day 1182 | 1290f (0% trade@930 lc@1220 ba@1261 [ba lc]), 1182 (100% fund@411 [ba lc]), 2313f (4% fund@423 dst@1202 [ba lc dst]) | blueprint_archive, lunar_cartography | 10 |
+
+## After rank 5 (1.6 open) to the run's end
+
+| Skill | Axis | Seed | From day | Days | End | deep_space_telescope capstone | made: credits | titanium | circuits | science | he3 | a day: credits | titanium | circuits | science | he3 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| skilled | nationalist | 3404 | 1179 | 9 | retired | - (run 3 day 1200, career tick 3577) | 45 | 4 | 4 | 18 | 0 | 5.00 | 0.50 | 0.50 | 2.00 | 0.00 |
+| skilled | nationalist | 3405 | 1282 | 3 | retired | - (run 3 day 1380, career tick 3869) | 15 | 1 | 1 | 6 | 1 | 5.00 | 0.50 | 0.50 | 2.00 | 0.60 |
+| skilled | nationalist | 3406 | 1166 | 9 | retired | - (run 3 day 1188, career tick 3581) | 45 | 4 | 4 | 18 | 0 | 5.00 | 0.50 | 0.50 | 2.00 | 0.00 |
+| skilled | nationalist | 3407 | 1180 | 9 | retired | - (run 3 day 1201, career tick 3585) | 45 | 4 | 4 | 18 | 0 | 5.00 | 0.50 | 0.50 | 2.00 | 0.00 |
+| skilled | nationalist | 3408 | 1168 | 9 | retired | - (run 3 day 1190, career tick 3576) | 45 | 4 | 4 | 18 | 0 | 5.00 | 0.50 | 0.50 | 2.00 | 0.00 |
+| skilled | nationalist | 3409 | 1174 | 9 | retired | - (run 3 day 1196, career tick 3591) | 45 | 4 | 4 | 18 | 0 | 5.00 | 0.50 | 0.50 | 2.00 | 0.00 |
+| skilled | nationalist | 3410 | 1213 | 7 | retired | - (run 3 day 1379, career tick 3811) | 35 | 3 | 3 | 14 | 4 | 5.00 | 0.50 | 0.50 | 2.00 | 0.60 |
+| skilled | nationalist | 3411 | 1182 | 9 | retired | - (run 3 day 1203, career tick 3685) | 45 | 4 | 4 | 18 | 0 | 5.00 | 0.50 | 0.50 | 2.00 | 0.00 |
+
+## deep_space_telescope paid at the case's end
+
+| Skill | Axis | Seed | Runs played | Completed (run) | Paid |
+|---|---|---|---|---|---|
+| skilled | nationalist | 3404 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| skilled | nationalist | 3405 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| skilled | nationalist | 3406 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| skilled | nationalist | 3407 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| skilled | nationalist | 3408 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| skilled | nationalist | 3409 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| skilled | nationalist | 3410 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| skilled | nationalist | 3411 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+
+## Run 3's output
+
+| Skill | Axis | Seed | Days | made: credits | titanium | circuits | science | he3 | credits earned | of them launches | credits a day | capstone paid (career): credits, titanium, circuits, science |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| skilled | nationalist | 3404 | 2319 | 11310 | 2926 | 1895 | 4674 | 638 | 11310 | 0 | 4.8 | 2100, 460, 460, 930 |
+| skilled | nationalist | 3405 | 2148 | 10480 | 2681 | 1700 | 3105 | 615 | 10480 | 0 | 4.8 | 2100, 460, 460, 930 |
+| skilled | nationalist | 3406 | 2237 | 10910 | 2733 | 1768 | 4300 | 627 | 10910 | 0 | 4.8 | 2100, 460, 460, 930 |
+| skilled | nationalist | 3407 | 2317 | 11300 | 2922 | 1892 | 4674 | 636 | 11300 | 0 | 4.8 | 2100, 460, 460, 930 |
+| skilled | nationalist | 3408 | 2235 | 10900 | 2729 | 1765 | 4287 | 619 | 10900 | 0 | 4.8 | 2100, 460, 460, 930 |
+| skilled | nationalist | 3409 | 2226 | 10845 | 2840 | 1838 | 3960 | 593 | 10845 | 0 | 4.8 | 2100, 460, 460, 930 |
+| skilled | nationalist | 3410 | 2113 | 10305 | 2629 | 1666 | 3397 | 600 | 10305 | 0 | 4.8 | 2100, 460, 460, 930 |
+| skilled | nationalist | 3411 | 2314 | 11290 | 2913 | 1887 | 4683 | 636 | 11290 | 0 | 4.8 | 2100, 460, 460, 930 |
+| median | | | | 10905 | 2786 | 1803 | 4293 | 623 |
+| 70% | | | | 7633 | 1950 | 1262 | 3005 | 436 |
+
+## Against the reference opening (author:plan=configs/sim/reference_opening.json,cond=0,fund=0,market=0,construct=0)
+
+| Skill | Axis | Seed | Run 1 days | credits a day | reference days | reference a day | Run 3 days | credits a day | launch share | reference days | reference a day | reference launch share | Rank 5 | Capstone |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| skilled | nationalist | 3404 | 1189 | 10.6 | 1468 | 6.5 | 2319 | 4.8 | 0% | 1422 | 7.1 | 57% | run 2 day 1179 | run 3 day 1200 |
+| skilled | nationalist | 3405 | 1204 | 10.9 | 1469 | 6.4 | 2148 | 4.8 | 0% | 1421 | 6.7 | 54% | run 2 day 1282 | run 3 day 1380 |
+| skilled | nationalist | 3406 | 1218 | 10.9 | 1469 | 6.4 | 2237 | 4.8 | 0% | 1420 | 6.6 | 53% | run 2 day 1166 | run 3 day 1188 |
+| skilled | nationalist | 3407 | 1195 | 10.4 | 1469 | 6.3 | 2317 | 4.8 | 0% | 1422 | 7.0 | 56% | run 2 day 1180 | run 3 day 1201 |
+| skilled | nationalist | 3408 | 1209 | 11.3 | 1469 | 6.3 | 2235 | 4.8 | 0% | 1420 | 6.6 | 53% | run 2 day 1168 | run 3 day 1190 |
+| skilled | nationalist | 3409 | 1212 | 10.7 | 1469 | 6.7 | 2226 | 4.8 | 0% | 1420 | 6.7 | 54% | run 2 day 1174 | run 3 day 1196 |
+| skilled | nationalist | 3410 | 1212 | 10.9 | 1468 | 6.1 | 2113 | 4.8 | 0% | 1420 | 6.7 | 54% | run 2 day 1213 | run 3 day 1379 |
+| skilled | nationalist | 3411 | 1291 | 8.2 | 1468 | 6.2 | 2314 | 4.8 | 0% | 1422 | 6.6 | 53% | run 2 day 1182 | run 3 day 1203 |
+
+## Bars (189)
+
+| Skill | Axis | Bar | Player | Reference | Met |
+|---|---|---|---|---|---|
+| skilled | nationalist | run 1 median credits a day above the reference | 10.8 | 6.3 | yes |
+| skilled | nationalist | run 3 median credits a day above the reference | 4.8 | 6.7 | **no** |
+| skilled | nationalist | run 3 launches pay more than half its credits (median share) | 0% | 54% | **no** |
+| skilled | nationalist | the arc: rank 5 by the end of run 2, the capstone in run 3 | 8 of 8 seeds | - | yes |
+
+## Parity bars
+
+| Skill | Axis | Bar | Result | Met |
+|---|---|---|---|---|
+| skilled | nationalist | run 1 finishes BA and LC | 8 of 8 seeds | yes |
+| skilled | nationalist | run 1 under 80% of rank 5 | [0, 0, 0, 0, 0, 0, 0, 0]% | yes |
+| skilled | nationalist | run 2 reaches rank 5 | 8 of 8 seeds | yes |
+| skilled | nationalist | run-2 day within 15% of the mean | day 1193; no three-axis mean (an axis not played or not reached in run 2) | **no** |

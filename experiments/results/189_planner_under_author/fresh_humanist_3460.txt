@@ -1,0 +1,81 @@
+baseline (config b279a866fa2eea46), rank 5 at score 730.000000; runs: days (best score as % of rank 5, f forced, c cut by --max-ticks; x@day: done that day)
+players: each axis's searched plan per skill (configs/sim/plans/, axis_<axis>_<skill>); planner: no plan, the axis its knob
+| Skill | Axis | Seed | Reached | Runs | Projects done by then | Wall s |
+|---|---|---|---|---|---|---|
+| econ | humanist | 3460 | run 2 day 1745 | 1181f (0% trade@643 ba@851 lc@1109 [ba lc]), 1745 (100% fund@419 [ba lc]), 2014 (43% dst@1665 [ba lc dst]) | blueprint_archive, lunar_cartography | 67 |
+| econ | humanist | 3461 | run 2 day 1722 | 1181f (0% trade@638 ba@864 lc@1121 [ba lc]), 1722 (100% fund@371 [ba lc]), 2099 (56% dst@1794 [ba lc dst]) | blueprint_archive, lunar_cartography | 69 |
+| econ | humanist | 3462 | run 2 day 1165 | 1226f (0% trade@663 ba@955 lc@1128 [ba lc]), 1165 (100% fund@375 [ba lc]), 2029 (52% dst@1621 [ba lc dst]) | blueprint_archive, lunar_cartography | 55 |
+| econ | humanist | 3463 | run 2 day 1159 | 1370f (0% trade@772 ba@1173 lc@1319 [ba lc]), 1159 (100% fund@373 [ba lc]), 1903 (45% dst@1470 [ba lc dst]) | blueprint_archive, lunar_cartography | 60 |
+| econ | humanist | 3464 | run 2 day 1462 | 1183f (0% trade@638 ba@877 lc@1120 [ba lc]), 1462 (100% fund@617 [ba lc]), 2129 (59% dst@1550 [ba lc dst]) | blueprint_archive, lunar_cartography | 58 |
+| econ | humanist | 3465 | run 2 day 1162 | 1179f (0% trade@635 ba@861 lc@1109 [ba lc]), 1162 (100% fund@372 [ba lc]), 2040 (63% dst@1775 [ba lc dst]) | blueprint_archive, lunar_cartography | 58 |
+| econ | humanist | 3466 | run 2 day 1150 | 1359f (0% trade@636 ba@778 lc@1149 [ba lc]), 1150 (100% fund@362 [ba lc]), 2014 (43% dst@1679 [ba lc dst]) | blueprint_archive, lunar_cartography | 55 |
+| econ | humanist | 3467 | run 2 day 1156 | 1182f (0% trade@730 ba@869 lc@1114 [ba lc]), 1156 (100% fund@371 [ba lc]), 2185 (56% dst@1848 [ba lc dst]) | blueprint_archive, lunar_cartography | 56 |
+
+## After rank 5 (1.6 open) to the run's end
+
+| Skill | Axis | Seed | From day | Days | End | deep_space_telescope capstone | made: credits | titanium | circuits | science | he3 | a day: credits | titanium | circuits | science | he3 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| econ | humanist | 3460 | 1745 | 7 | retired | - (run 3 day 1666, career tick 4600) | 35 | 3 | 7 | 0 | 14 | 5.00 | 0.50 | 1.00 | 0.00 | 2.00 |
+| econ | humanist | 3461 | 1722 | 5 | retired | - (run 3 day 1795, career tick 4704) | 25 | 2 | 5 | 0 | 15 | 5.00 | 0.50 | 1.00 | 0.00 | 3.00 |
+| econ | humanist | 3462 | 1165 | 0 | retired | - (run 3 day 1622, career tick 4014) | 0 | 0 | 0 | 0 | 0 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| econ | humanist | 3463 | 1159 | 1 | retired | - (run 3 day 1471, career tick 4002) | 5 | 0 | 1 | 1 | 1 | 5.00 | 0.50 | 1.00 | 1.33 | 1.00 |
+| econ | humanist | 3464 | 1462 | 9 | retired | - (run 3 day 1551, career tick 4206) | 10 | 4 | 4 | 0 | 18 | 1.11 | 0.50 | 0.50 | 0.00 | 2.00 |
+| econ | humanist | 3465 | 1162 | 0 | retired | - (run 3 day 1776, career tick 4118) | 0 | 0 | 0 | 0 | 0 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| econ | humanist | 3466 | 1150 | 1 | retired | - (run 3 day 1680, career tick 4191) | 5 | 0 | 0 | 0 | 1 | 5.00 | 0.50 | 0.80 | 0.00 | 1.00 |
+| econ | humanist | 3467 | 1156 | 2 | retired | - (run 3 day 1849, career tick 4190) | 10 | 1 | 1 | 0 | 2 | 5.00 | 0.50 | 0.80 | 0.00 | 1.00 |
+
+## deep_space_telescope paid at the case's end
+
+| Skill | Axis | Seed | Runs played | Completed (run) | Paid |
+|---|---|---|---|---|---|
+| econ | humanist | 3460 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| econ | humanist | 3461 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| econ | humanist | 3462 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| econ | humanist | 3463 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| econ | humanist | 3464 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| econ | humanist | 3465 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| econ | humanist | 3466 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| econ | humanist | 3467 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+
+## Run 3's output
+
+| Skill | Axis | Seed | Days | made: credits | titanium | circuits | science | he3 | credits earned | of them launches | credits a day | capstone paid (career): credits, titanium, circuits, science |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| econ | humanist | 3460 | 2014 | 29853 | 2006 | 1474 | 2165 | 3885 | 29853 | 23743 | 14.8 | 2100, 460, 460, 930 |
+| econ | humanist | 3461 | 2099 | 24749 | 1974 | 1890 | 2227 | 1728 | 24749 | 13084 | 11.7 | 2100, 460, 460, 930 |
+| econ | humanist | 3462 | 2029 | 23004 | 1682 | 1678 | 2228 | 1608 | 23004 | 11394 | 11.3 | 2100, 460, 460, 930 |
+| econ | humanist | 3463 | 1903 | 22066 | 1775 | 1705 | 2239 | 1498 | 22066 | 12216 | 11.5 | 2100, 460, 460, 930 |
+| econ | humanist | 3464 | 2129 | 28085 | 1232 | 1936 | 2157 | 1744 | 28085 | 16065 | 13.1 | 2100, 460, 460, 930 |
+| econ | humanist | 3465 | 2040 | 20481 | 1882 | 1773 | 2147 | 1408 | 20481 | 2331 | 10.0 | 2100, 460, 460, 930 |
+| econ | humanist | 3466 | 2014 | 30191 | 1970 | 1372 | 2158 | 3954 | 30191 | 24036 | 14.9 | 2100, 460, 460, 930 |
+| econ | humanist | 3467 | 2185 | 27699 | 1256 | 1782 | 2155 | 2301 | 27699 | 19784 | 12.6 | 2100, 460, 460, 930 |
+| median | | | | 26224 | 1828 | 1739 | 2161 | 1736 |
+| 70% | | | | 18356 | 1279 | 1217 | 1512 | 1215 |
+
+## Against the reference opening (author:plan=configs/sim/reference_opening.json,cond=0,fund=0,market=0,construct=0)
+
+| Skill | Axis | Seed | Run 1 days | credits a day | reference days | reference a day | Run 3 days | credits a day | launch share | reference days | reference a day | reference launch share | Rank 5 | Capstone |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| econ | humanist | 3460 | 1182 | 11.0 | 1469 | 6.4 | 2014 | 14.8 | 79% | 1425 | 7.3 | 58% | run 2 day 1745 | run 3 day 1666 |
+| econ | humanist | 3461 | 1182 | 10.9 | 1468 | 6.5 | 2099 | 11.7 | 52% | 1424 | 7.4 | 58% | run 2 day 1722 | run 3 day 1795 |
+| econ | humanist | 3462 | 1227 | 10.0 | 1469 | 6.9 | 2029 | 11.3 | 49% | 1422 | 6.6 | 53% | run 2 day 1165 | run 3 day 1622 |
+| econ | humanist | 3463 | 1371 | 8.1 | 1469 | 6.3 | 1903 | 11.5 | 55% | 1423 | 7.1 | 57% | run 2 day 1159 | run 3 day 1471 |
+| econ | humanist | 3464 | 1184 | 10.8 | 1469 | 6.6 | 2129 | 13.1 | 57% | 1422 | 7.0 | 56% | run 2 day 1462 | run 3 day 1551 |
+| econ | humanist | 3465 | 1180 | 10.7 | 1468 | 6.6 | 2040 | 10.0 | 11% | 1422 | 6.6 | 54% | run 2 day 1162 | run 3 day 1776 |
+| econ | humanist | 3466 | 1360 | 14.3 | 1468 | 6.5 | 2014 | 14.9 | 79% | 1423 | 7.1 | 57% | run 2 day 1150 | run 3 day 1680 |
+| econ | humanist | 3467 | 1183 | 10.9 | 1468 | 6.6 | 2185 | 12.6 | 71% | 1422 | 6.3 | 52% | run 2 day 1156 | run 3 day 1849 |
+
+## Bars (189)
+
+| Skill | Axis | Bar | Player | Reference | Met |
+|---|---|---|---|---|---|
+| econ | humanist | run 1 median credits a day above the reference | 10.8 | 6.5 | yes |
+| econ | humanist | run 3 median credits a day above the reference | 12.1 | 7.0 | yes |
+| econ | humanist | run 3 launches pay more than half its credits (median share) | 56% | 56% | yes |
+| econ | humanist | the arc: rank 5 by the end of run 2, the capstone in run 3 | 8 of 8 seeds | - | yes |
+
+## Parity bars
+
+| Skill | Axis | Bar | Result | Met |
+|---|---|---|---|---|
+FRESH-DONE

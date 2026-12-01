@@ -46,6 +46,54 @@ fn short(id: &str) -> String {
     id.split('_').filter_map(|w| w.chars().next()).collect()
 }
 
+/// `--knobs` (189): more knobs for the `econ` skill's player.
+static ECON_KNOBS: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+/// `--reference` (189): each case also plays the reference opening from the start of run
+/// 1 and of `--last-run`'s run.
+static REFERENCE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// The reference opening (189; Matt, 2026-11-30: the yardstick is a hand-written reference
+/// opening): the author on a fixed script (`configs/sim/reference_opening.json`), no
+/// projects, Fund, market or construction program.
+pub const REFERENCE_SPEC: &str = "author:plan=configs/sim/reference_opening.json,cond=0,fund=0,market=0,construct=0";
+
+/// The `econ` skill's plan (189): the three-run arc with no build order or research, any axis.
+pub const ECON_PLAN: &str = "configs/sim/plans/econ_arc.json";
+
+/// A run's credits: earned, of them launch pay, and its days.
+pub(crate) type Credits = (Fx, Fx, u64);
+
+/// The reference opening played on a fork of `s` from where it stands to the end of the
+/// run under way.
+fn reference_run(s: &Session, seed: u64) -> Result<Credits, String> {
+    let ms = load_milestones(MILESTONES).map_err(|e| format!("{e:?}"))?;
+    let mut agent = agents::build(REFERENCE_SPEC, seed, &ms)?;
+    let mut f = s.fork();
+    let run = f.state.career.run_number;
+    let end = f.state.tick.saturating_add(20_000);
+    let mut last = (Fx::ZERO, Fx::ZERO, 0);
+    while f.state.career.run_number == run && f.state.tick < end {
+        let gap = {
+            let mut p = Player::new(&mut f);
+            agent.act(&mut p);
+            agent.next_look(&mut p).max(1)
+        };
+        for _ in 0..gap {
+            if f.state.career.run_number != run || f.state.tick >= end {
+                break;
+            }
+            f.advance(1);
+            if f.state.career.run_number == run {
+                last = (f.state.run.stats.credits_earned, f.state.run.stats.trade_credits, f.state.run.day);
+            }
+        }
+    }
+    Ok(match f.state.career.last_run.as_ref().filter(|r| r.run == run && f.state.career.run_number != run) {
+        Some(r) => (r.stats.credits_earned, r.stats.trade_credits, r.days),
+        None => last,
+    })
+}
+
 /// Projects the medium player starts with completed (Matt's ruling, 130).
 pub(crate) const MEDIUM_START: &[&str] = &["blueprint_archive", "lunar_cartography", "foundation_grant"];
 
@@ -95,6 +143,10 @@ pub(crate) struct Case {
     /// `--bank` (183): the capstone's paid progress, banked each day so it never completes
     /// (the arc search's 100,000-a-cost Telescope), by resource.
     pub(crate) bank: Option<BTreeMap<String, Fx>>,
+    /// Each finished run's credits, by run number (189).
+    pub(crate) run_credits: BTreeMap<u32, Credits>,
+    /// `--reference` (189): the reference opening's credits from the same start, by run.
+    pub(crate) reference: BTreeMap<u32, Credits>,
     wall_s: f64,
 }
 
@@ -144,6 +196,9 @@ fn spec(skill: &str, axis: &str, k: usize, fixed: bool) -> String {
         "skilled" => format!("oracle:profile=4,commit={k}{plan}"),
         // The planner (188) plays no plan: its axis is a knob.
         "planner" => format!("planner:axis={k}"),
+        // The planner under the author (189): the author on the axis's arc plan, what it
+        // builds and researches the planner's (`--knobs`: more of its knobs).
+        "econ" => format!("author:econ=1,cond=0,commit={k},plan={ECON_PLAN}{}", ECON_KNOBS.get().map_or(String::new(), |x| format!(",{x}"))),
         _ => format!("author:commit={k}{plan}"),
     }
 }
@@ -219,6 +274,24 @@ impl Race {
         self.best = Fx::ZERO;
     }
 
+    /// Notes the run that just ended (189): its credits, from the career's last-run record.
+    fn note_run(&mut self, s: &Session) {
+        if let Some(r) = &s.state.career.last_run {
+            self.case.run_credits.insert(r.run, (r.stats.credits_earned, r.stats.trade_credits, r.days));
+        }
+    }
+
+    /// `--reference` (189): at the start of run 1 and of `--last-run`'s run, the reference
+    /// opening plays that run on a fork.
+    fn reference(&mut self, s: &Session) -> Result<(), String> {
+        let run = s.state.career.run_number;
+        if REFERENCE.load(std::sync::atomic::Ordering::Relaxed) && (run == 1 || Some(run) == self.last_run) && !self.case.reference.contains_key(&run) {
+            let r = reference_run(s, self.case.seed)?;
+            self.case.reference.insert(run, r);
+        }
+        Ok(())
+    }
+
     /// Ends the rank-5 run's remainder without a run row (it was pushed at rank 5).
     fn skip_run(&mut self, s: &Session) {
         self.rest_of_reached = false;
@@ -256,6 +329,10 @@ impl career::Watch for Race {
 
     /// A retirement the agent chose.
     fn retired(&mut self, p: &mut Player) {
+        self.note_run(p.session());
+        if let Err(e) = self.reference(p.session()) {
+            eprintln!("axes: reference opening: {e}");
+        }
         if self.win.is_some() {
             self.close_window("retired");
             self.from = p.session().state.career.log.len();
@@ -285,6 +362,9 @@ impl career::Watch for Race {
             self.case.capstone_at = Some((g.career.run_number, g.run.day, g.tick));
         }
         if g.career.run_number != run {
+            self.note_run(s);
+            self.reference(s)?;
+            let g = &s.state;
             // The run ended (chosen or forced): `retirements` rose either way.
             let forced = crate::milestones::last_retirement(g).is_some_and(|e| e.kind == "forced_retirement");
             if self.win.is_some() {
@@ -417,9 +497,10 @@ pub(crate) fn play_agent(config: &Config, axis: &'static str, skill: &'static st
     let start = std::time::Instant::now();
     let scenario = (skill == "medium" && !fresh).then(medium_start);
     let mut s = Session::new(config, seed, scenario.as_ref())?;
-    let case = Case { axis, skill, seed, runs: Vec::new(), reached: None, reached_run: 0, window: None, capstone_at: None, capstone_left: 0, capstone_paid: BTreeMap::new(), last_made: None, last_credits: None, last_peak: BTreeMap::new(), bank: bank.then(BTreeMap::new), wall_s: 0.0 };
+    let case = Case { axis, skill, seed, runs: Vec::new(), reached: None, reached_run: 0, window: None, capstone_at: None, capstone_left: 0, capstone_paid: BTreeMap::new(), last_made: None, last_credits: None, last_peak: BTreeMap::new(), bank: bank.then(BTreeMap::new), run_credits: BTreeMap::new(), reference: BTreeMap::new(), wall_s: 0.0 };
     let from = s.state.career.log.len();
     let mut race = Race { axis, fund: format!("fund_{axis}"), max_runs, case, best: Fx::ZERO, last_day: 0, fund_day: None, trade_day: None, trade_seen: false, from, window_cap: window.map(|w| w.0), follow: window.is_some_and(|w| w.1), rest_of_reached: false, win: None, last_run };
+    race.reference(&s)?;
     career::drive(&mut s, agent, max_ticks, &mut race)?;
     if race.win.is_some() {
         race.close_window("cut");
@@ -474,6 +555,10 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             "--follow" => way.follow = true,
             "--last-run" => way.last_run = Some(num(val()?)? as u32),
             "--bank" => way.bank = true,
+            "--reference" => REFERENCE.store(true, std::sync::atomic::Ordering::Relaxed),
+            "--knobs" => {
+                let _ = ECON_KNOBS.set(val()?);
+            }
             other => return usage(format!("axes: unknown option {other:?}")),
         }
     }
@@ -482,6 +567,9 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     }
     if way.follow && way.window.is_none() {
         return usage("axes: --follow plays on after --window's: it needs --window DAYS".to_string());
+    }
+    if REFERENCE.load(std::sync::atomic::Ordering::Relaxed) && way.bank {
+        return usage("axes: --reference reads the capstone's completion, which --bank holds off: drop one".to_string());
     }
     if way.handoff && (!way.fresh || way.fixed) {
         return usage("axes: --handoff plays 165's stopgap from a new game: it needs --fresh, not --fixed".to_string());
@@ -494,7 +582,8 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             "skilled" => "skilled",
             "medium" => "medium",
             "planner" => "planner",
-            other => return usage(format!("axes: unknown skill {other:?} (skilled, medium, planner)")),
+            "econ" => "econ",
+            other => return usage(format!("axes: unknown skill {other:?} (skilled, medium, planner, econ)")),
         };
         for ax in &axes {
             let Some(k) = AXES.iter().position(|a| a == ax) else {
@@ -544,8 +633,85 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     if let Some(n) = way.last_run {
         out.push_str(&last_run_output(&cases, n));
     }
+    if REFERENCE.load(std::sync::atomic::Ordering::Relaxed) {
+        out.push_str(&reference_bars(&cases, way.last_run));
+    }
     out.push_str(&parity(&cases, bar, way.fresh));
     Ok(out)
+}
+
+/// Credits a day, in tenths.
+fn a_day(c: &Credits) -> i64 {
+    if c.2 == 0 {
+        0
+    } else {
+        (c.0.mul_int(10) / Fx::from_int(c.2 as i64)).floor_int()
+    }
+}
+
+fn tenths(x: i64) -> String {
+    format!("{}.{}", x / 10, x % 10)
+}
+
+fn median(mut xs: Vec<i64>) -> Option<i64> {
+    xs.sort_unstable();
+    let n = xs.len();
+    (n > 0).then(|| if n % 2 == 1 { xs[n / 2] } else { (xs[n / 2 - 1] + xs[n / 2]) / 2 })
+}
+
+/// `--reference`'s tables (189): each case's run-1 and last-run credits a day beside the
+/// reference opening's from the same start, then 189's three bars for each skill and axis:
+/// the median credits a day strictly above the reference's in both runs, launches paying
+/// more than half the last run's credits, and the arc held (rank 5 by the end of run 2,
+/// the capstone done in the last run) on all seeds but one.
+fn reference_bars(cases: &[Case], last_run: Option<u32>) -> String {
+    let n = last_run.unwrap_or(1);
+    let mut out = format!(
+        "\n## Against the reference opening ({REFERENCE_SPEC})\n\n| Skill | Axis | Seed | Run 1 days | credits a day | reference days | reference a day | Run {n} days | credits a day | launch share | reference days | reference a day | reference launch share | Rank 5 | Capstone |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n"
+    );
+    let share = |c: &Credits| if c.0 > Fx::ZERO { (c.1.mul_int(100) / c.0).floor_int() } else { 0 };
+    let cell = |c: Option<&Credits>| c.map_or(("-".to_string(), "-".to_string(), "-".to_string()), |c| (c.2.to_string(), tenths(a_day(c)), format!("{}%", share(c))));
+    for c in cases {
+        let (d1, a1, _) = cell(c.run_credits.get(&1));
+        let (rd1, ra1, _) = cell(c.reference.get(&1));
+        let (dn, an, sn) = cell(c.run_credits.get(&n));
+        let (rdn, ran, rsn) = cell(c.reference.get(&n));
+        let rank = c.reached.as_ref().map_or("no".to_string(), |(run, day, _)| format!("run {run} day {day}"));
+        let cap = c.capstone_at.map_or("no".to_string(), |(run, day, _)| format!("run {run} day {day}"));
+        let _ = writeln!(out, "| {} | {} | {} | {d1} | {a1} | {rd1} | {ra1} | {dn} | {an} | {sn} | {rdn} | {ran} | {rsn} | {rank} | {cap} |", c.skill, c.axis, c.seed);
+    }
+    out.push_str("\n## Bars (189)\n\n| Skill | Axis | Bar | Player | Reference | Met |\n|---|---|---|---|---|---|\n");
+    let mut groups: Vec<(&str, &str)> = cases.iter().map(|c| (c.skill, c.axis)).collect();
+    groups.dedup();
+    let yes = |b: bool| if b { "yes" } else { "**no**" };
+    for (skill, axis) in groups {
+        let of: Vec<&Case> = cases.iter().filter(|c| c.skill == skill && c.axis == axis).collect();
+        let seeds = of.len();
+        // A seed whose run never finished (or whose reference failed) is counted out
+        // loud, and a bar read on fewer seeds than played is not met.
+        let cell = |xs: &[i64], show: &dyn Fn(i64) -> String| match median(xs.to_vec()) {
+            Some(m) if xs.len() == seeds => show(m),
+            Some(m) => format!("{} ({} of {seeds} seeds)", show(m), xs.len()),
+            None => "-".to_string(),
+        };
+        for run in if n == 1 { vec![1] } else { vec![1, n] } {
+            let mine: Vec<i64> = of.iter().filter_map(|c| c.run_credits.get(&run).map(a_day)).collect();
+            let theirs: Vec<i64> = of.iter().filter_map(|c| c.reference.get(&run).map(a_day)).collect();
+            let met = mine.len() == seeds && theirs.len() == seeds && matches!((median(mine.clone()), median(theirs.clone())), (Some(a), Some(b)) if a > b);
+            let _ = writeln!(out, "| {skill} | {axis} | run {run} median credits a day above the reference | {} | {} | {} |", cell(&mine, &tenths), cell(&theirs, &tenths), yes(met));
+        }
+        // The launch share and the arc are the last run's: read only with `--last-run`.
+        if last_run.is_none() {
+            continue;
+        }
+        let pct = |x: i64| format!("{x}%");
+        let shares: Vec<i64> = of.iter().filter_map(|c| c.run_credits.get(&n).map(share)).collect();
+        let ref_shares: Vec<i64> = of.iter().filter_map(|c| c.reference.get(&n).map(share)).collect();
+        let _ = writeln!(out, "| {skill} | {axis} | run {n} launches pay more than half its credits (median share) | {} | {} | {} |", cell(&shares, &pct), cell(&ref_shares, &pct), yes(shares.len() == seeds && median(shares.clone()).is_some_and(|x| x > 50)));
+        let arc = of.iter().filter(|c| c.reached.as_ref().is_some_and(|r| r.0 <= 2) && c.capstone_at.is_some_and(|a| a.0 == n)).count();
+        let _ = writeln!(out, "| {skill} | {axis} | the arc: rank 5 by the end of run 2, the capstone in run {n} | {arc} of {seeds} seeds | - | {} |", yes(arc + 1 >= seeds && seeds > 0));
+    }
+    out
 }
 
 /// Resources a window reports (178: the Telescope's four costs and He-3).

@@ -147,14 +147,10 @@ dev career plays one. **Dev seeds** 1-3 are for development, on/off checks and t
 (the standing specs start at 1).
 
 Spent (superseded reads marked *sup.*): 1-3 and 100-103 (005, development), 1000-1004 (005,
-rev-2 baseline), 2000-2003 (005, a compare), 3000-3009 (008), 3010-3015
-(011), 3016-3023 (035,
-loadouts), 4-8 (036, development), 3024-3039 (036, sup.), 3040-3047 (036, hands-off against
-main), 3048-3055 (037, sup.), 3056-3063 (037, verbs: hands-off share), 3064-3071 (038,
-sup.), 3072-3079 (038, done steps), 3080-3087 (039, hands-off retire and fund lines),
-0 (041, tuning), 3088-3093 (041, autopilot; 042, development), 3094-3096 (042), 3097-3104 (044), 3105-3112 (046, paired), 3113-3118 (060, sup.), 3119-3124 (060, loadouts), 3125-3130 (061, hands-off loadout), 3131-3136 (062, hands-off retire line), 3137-3142 (065, step-cost players, fresh read), 3143-3146 (074, the author's run-1 opening), 3147-3155 (130, sup. and final reads), 3156-3158 (131, a pre-fix final read), 3159-3161 (131, final read), 3162-3163 (147, sup.), 3164-3165 (147, skilled run-1 final read, with seed 0), 3166-3167 (148, the skilled run-1 final read on plans, with seed 0), 200-205 and 3168-3171 (149, casual), 3172-3177 (154, casual at sparse looks, final read), 3178-3181 (164, every tier's searched plan against its rules-54 plan, final read), 1100-1115 (170, 171: `--write`'s fresh check, reused), 3182-3185 (170, final read), 3186-3197 (171, final reads), 3198-3205 (178, sizing and fresh reads), 3206-3241 (180, dev, calibration and fresh reads), 3242-3243 (183, native = wasm farm check), 3244-3275 (185, 186: sizing and fresh reads), 3276-3283 (188).
+rev-2 baseline), 2000-2003 (005, a compare), 3000-3087 (008 to 039: loadouts, hands-off and verb reads, some superseded),
+0 (041, tuning), 3088-3093 (041, autopilot; 042, development), 3094-3096 (042), 3097-3104 (044), 3105-3112 (046, paired), 3113-3118 (060, sup.), 3119-3124 (060, loadouts), 3125-3130 (061, hands-off loadout), 3131-3136 (062, hands-off retire line), 3137-3142 (065, step-cost players, fresh read), 3143-3146 (074, the author's run-1 opening), 3147-3155 (130, sup. and final reads), 3156-3158 (131, a pre-fix final read), 3159-3161 (131, final read), 3162-3163 (147, sup.), 3164-3165 (147, skilled run-1 final read, with seed 0), 3166-3167 (148, the skilled run-1 final read on plans, with seed 0), 200-205 and 3168-3171 (149, casual), 3172-3177 (154, casual at sparse looks, final read), 3178-3181 (164, every tier's searched plan against its rules-54 plan, final read), 1100-1115 (170, 171: `--write`'s fresh check, reused), 3182-3185 (170, final read), 3186-3197 (171, final reads), 3198-3205 (178, sizing and fresh reads), 3206-3241 (180, dev, calibration and fresh reads), 3242-3243 (183, native = wasm farm check), 3244-3275 (185, 186: sizing and fresh reads), 3276-3283 (188), 3284-3403 (189, sup.: the planner under the author before its last changes), 3404-3507 (189: its final reads, three sets of 8 an axis; 3412-3427 and 3436-3451 sup.).
 
-Next free: 3284
+Next free: 3508
 
 ## `run` and `replay`
 

@@ -1,0 +1,84 @@
+baseline (config b279a866fa2eea46), rank 5 at score 730.000000; runs: days (best score as % of rank 5, f forced, c cut by --max-ticks; x@day: done that day)
+players: each axis's searched plan per skill (configs/sim/plans/, axis_<axis>_<skill>); planner: no plan, the axis its knob
+| Skill | Axis | Seed | Reached | Runs | Projects done by then | Wall s |
+|---|---|---|---|---|---|---|
+| skilled | rationalist | 3468 | run 2 day 1106 | 1211f (0% trade@831 ba@1064 lc@1090 [ba lc]), 1106 (100% fund@440 [ba lc]), 1132 (3% fund@417 dst@1125 [ba lc dst]) | blueprint_archive, lunar_cartography | 13 |
+| skilled | rationalist | 3469 | run 2 day 1109 | 1268f (0% trade@833 lc@1139 ba@1224 [ba lc]), 1109 (100% fund@443 [ba lc]), 1134 (3% fund@420 dst@1128 [ba lc dst]) | blueprint_archive, lunar_cartography | 13 |
+| skilled | rationalist | 3470 | run 2 day 1117 | 1177f (0% trade@848 ba@1066 [ba]), 1117 (100% fund@443 lc@462 [ba lc]), 1134 (3% fund@420 dst@1128 [ba lc dst]) | blueprint_archive, lunar_cartography | 13 |
+| skilled | rationalist | 3471 | run 2 day 1112 | 1213f (0% trade@874 ba@1094 lc@1104 [ba lc]), 1112 (100% fund@441 [ba lc]), 1135 (3% fund@418 dst@1128 [ba lc dst]) | blueprint_archive, lunar_cartography | 13 |
+| skilled | rationalist | 3472 | run 2 day 1108 | 1216f (0% trade@839 ba@1123 lc@1190 [ba lc]), 1108 (100% fund@442 [ba lc]), 1133 (3% fund@419 dst@1127 [ba lc dst]) | blueprint_archive, lunar_cartography | 13 |
+| skilled | rationalist | 3473 | run 2 day 1296 | 1209f (0% trade@866 lc@1121 ba@1157 [ba lc]), 1296 (100% fund@460 [ba lc]), 1323 (3% fund@479 dst@1313 [ba lc dst]) | blueprint_archive, lunar_cartography | 14 |
+| skilled | rationalist | 3474 | run 2 day 1116 | 1212f (0% trade@810 ba@1063 lc@1086 [ba lc]), 1116 (100% fund@443 [ba lc]), 1136 (3% fund@421 dst@1129 [ba lc dst]) | blueprint_archive, lunar_cartography | 5 |
+| skilled | rationalist | 3475 | run 2 day 1175 | 1293f (0% trade@935 lc@1274 [lc]), 1175 (100% fund@484 ba@2 [ba lc]), 1137 (3% fund@420 dst@1130 [ba lc dst]) | blueprint_archive, lunar_cartography | 6 |
+
+## After rank 5 (1.6 open) to the run's end
+
+| Skill | Axis | Seed | From day | Days | End | deep_space_telescope capstone | made: credits | titanium | circuits | science | he3 | a day: credits | titanium | circuits | science | he3 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| skilled | rationalist | 3468 | 1106 | 4 | retired | - (run 3 day 1126, career tick 3448) | 20 | 2 | 2 | 8 | 2 | 5.00 | 0.50 | 0.50 | 2.00 | 0.60 |
+| skilled | rationalist | 3469 | 1109 | 4 | retired | - (run 3 day 1129, career tick 3511) | 20 | 2 | 2 | 8 | 2 | 5.00 | 0.50 | 0.50 | 2.00 | 0.60 |
+| skilled | rationalist | 3470 | 1117 | 6 | retired | - (run 3 day 1129, career tick 3430) | 30 | 3 | 3 | 12 | 3 | 5.00 | 0.50 | 0.50 | 2.00 | 0.60 |
+| skilled | rationalist | 3471 | 1112 | 9 | retired | - (run 3 day 1129, career tick 3464) | 45 | 4 | 4 | 18 | 5 | 5.00 | 0.50 | 0.50 | 2.00 | 0.60 |
+| skilled | rationalist | 3472 | 1108 | 4 | retired | - (run 3 day 1128, career tick 3457) | 20 | 2 | 2 | 8 | 2 | 5.00 | 0.50 | 0.50 | 2.00 | 0.60 |
+| skilled | rationalist | 3473 | 1296 | 0 | retired | - (run 3 day 1314, career tick 3820) | 0 | 0 | 0 | 0 | 0 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| skilled | rationalist | 3474 | 1116 | 7 | retired | - (run 3 day 1130, career tick 3466) | 35 | 3 | 3 | 14 | 4 | 5.00 | 0.50 | 0.50 | 2.00 | 0.60 |
+| skilled | rationalist | 3475 | 1175 | 9 | retired | - (run 3 day 1131, career tick 3609) | 45 | 4 | 4 | 18 | 5 | 5.00 | 0.50 | 0.50 | 2.00 | 0.60 |
+
+## deep_space_telescope paid at the case's end
+
+| Skill | Axis | Seed | Runs played | Completed (run) | Paid |
+|---|---|---|---|---|---|
+| skilled | rationalist | 3468 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| skilled | rationalist | 3469 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| skilled | rationalist | 3470 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| skilled | rationalist | 3471 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| skilled | rationalist | 3472 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| skilled | rationalist | 3473 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| skilled | rationalist | 3474 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+| skilled | rationalist | 3475 | 3 | run 3 | circuits 460, credits 2100, science 930, titanium 460 |
+
+## Run 3's output
+
+| Skill | Axis | Seed | Days | made: credits | titanium | circuits | science | he3 | credits earned | of them launches | credits a day | capstone paid (career): credits, titanium, circuits, science |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| skilled | rationalist | 3468 | 1132 | 5315 | 1328 | 1053 | 1851 | 0 | 5315 | 0 | 4.6 | 2100, 460, 460, 930 |
+| skilled | rationalist | 3469 | 1134 | 5325 | 1329 | 1053 | 1849 | 0 | 5325 | 0 | 4.6 | 2100, 460, 460, 930 |
+| skilled | rationalist | 3470 | 1134 | 5320 | 1330 | 1053 | 1849 | 0 | 5320 | 0 | 4.6 | 2100, 460, 460, 930 |
+| skilled | rationalist | 3471 | 1135 | 5325 | 1333 | 1055 | 1855 | 0 | 5325 | 0 | 4.6 | 2100, 460, 460, 930 |
+| skilled | rationalist | 3472 | 1133 | 5320 | 1328 | 1052 | 1849 | 0 | 5320 | 0 | 4.6 | 2100, 460, 460, 930 |
+| skilled | rationalist | 3473 | 1323 | 6621 | 1246 | 923 | 1836 | 277 | 6621 | 971 | 5.0 | 2100, 460, 460, 930 |
+| skilled | rationalist | 3474 | 1136 | 5330 | 1331 | 1055 | 1851 | 0 | 5330 | 0 | 4.6 | 2100, 460, 460, 930 |
+| skilled | rationalist | 3475 | 1137 | 5340 | 1333 | 1055 | 1855 | 0 | 5340 | 0 | 4.6 | 2100, 460, 460, 930 |
+| median | | | | 5325 | 1329 | 1053 | 1850 | 0 |
+| 70% | | | | 3727 | 930 | 737 | 1295 | 0 |
+
+## Against the reference opening (author:plan=configs/sim/reference_opening.json,cond=0,fund=0,market=0,construct=0)
+
+| Skill | Axis | Seed | Run 1 days | credits a day | reference days | reference a day | Run 3 days | credits a day | launch share | reference days | reference a day | reference launch share | Rank 5 | Capstone |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| skilled | rationalist | 3468 | 1212 | 10.0 | 1469 | 6.3 | 1132 | 4.6 | 0% | 1422 | 6.3 | 52% | run 2 day 1106 | run 3 day 1126 |
+| skilled | rationalist | 3469 | 1269 | 9.0 | 1469 | 6.3 | 1134 | 4.6 | 0% | 1420 | 6.8 | 55% | run 2 day 1109 | run 3 day 1129 |
+| skilled | rationalist | 3470 | 1178 | 10.8 | 1469 | 6.6 | 1134 | 4.6 | 0% | 1422 | 6.5 | 53% | run 2 day 1117 | run 3 day 1129 |
+| skilled | rationalist | 3471 | 1214 | 10.3 | 1468 | 6.5 | 1135 | 4.6 | 0% | 1420 | 6.8 | 54% | run 2 day 1112 | run 3 day 1129 |
+| skilled | rationalist | 3472 | 1217 | 9.6 | 1469 | 6.5 | 1133 | 4.6 | 0% | 1422 | 6.3 | 51% | run 2 day 1108 | run 3 day 1128 |
+| skilled | rationalist | 3473 | 1210 | 10.6 | 1468 | 6.5 | 1323 | 5.0 | 14% | 1421 | 6.9 | 55% | run 2 day 1296 | run 3 day 1314 |
+| skilled | rationalist | 3474 | 1213 | 10.2 | 1468 | 6.1 | 1136 | 4.6 | 0% | 1422 | 6.5 | 53% | run 2 day 1116 | run 3 day 1130 |
+| skilled | rationalist | 3475 | 1294 | 8.3 | 1468 | 6.4 | 1137 | 4.6 | 0% | 1422 | 6.6 | 54% | run 2 day 1175 | run 3 day 1131 |
+
+## Bars (189)
+
+| Skill | Axis | Bar | Player | Reference | Met |
+|---|---|---|---|---|---|
+| skilled | rationalist | run 1 median credits a day above the reference | 10.1 | 6.4 | yes |
+| skilled | rationalist | run 3 median credits a day above the reference | 4.6 | 6.5 | **no** |
+| skilled | rationalist | run 3 launches pay more than half its credits (median share) | 0% | 53% | **no** |
+| skilled | rationalist | the arc: rank 5 by the end of run 2, the capstone in run 3 | 8 of 8 seeds | - | yes |
+
+## Parity bars
+
+| Skill | Axis | Bar | Result | Met |
+|---|---|---|---|---|
+| skilled | rationalist | run 1 finishes BA and LC | 6 of 8 seeds | **no** |
+| skilled | rationalist | run 1 under 80% of rank 5 | [0, 0, 0, 0, 0, 0, 0, 0]% | yes |
+| skilled | rationalist | run 2 reaches rank 5 | 8 of 8 seeds | yes |
+| skilled | rationalist | run-2 day within 15% of the mean | day 1142; no three-axis mean (an axis not played or not reached in run 2) | **no** |

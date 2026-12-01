@@ -11,6 +11,23 @@ split from [sim.md](sim.md) (188).
   person plays at. It is player code: no rules or content change comes with it
   ([agents.md](../agents.md), *The planner*). The existing players, plans and pins stay
   until a later item removes the old stack.
+- **The planner under the author (Matt, 2026-11-30; 189).** The planner goes under the
+  author, not beside it: it replaces the builder's weights and the fixed research order, and
+  nothing else. Fund, projects, Dream, pads and retirement stay the author's. The goal is a
+  skilled player that finds a real credit engine and plays the three-run arc (run 1
+  retires, run 2 rank 5, run 3 the Telescope), the base for Act 2 and later: mechanisms
+  that read content over hand rules for single cases. One axis first, the other two once
+  its bars hold. *Default (189):* a project and Fund take nothing the planner's pending
+  purchase asks for, labs pause when nothing asks for science, and a run earning above its
+  own average is not retired as stale ([planner.md](../planner.md), *What yields under the
+  planner*, lists them all): with Fund and the projects first no purchase was affordable.
+- **The yardstick is a hand-written reference opening (Matt, 2026-11-30; 189),** not Matt's
+  logs: a fixed, obvious build script played by the engine from the state the compared run
+  starts from. The bars it sets (8 fresh seeds): median credits a day strictly above it in
+  run 1 and run 3; launches pay more than half of run 3's credits, any export good; the arc
+  holds on at least 7 of 8 seeds. If a measure conflicts with the goal, the goal wins and
+  both are reported. *Default (189):* the script is two Solar Panels, Excavators, a Smelter,
+  a Launch Pad and two Refineries, fuel bought (`configs/sim/reference_opening.json`).
 - **Players run plans; search finds the plans (Matt, 2026-11-28; 147).** *What to do* is
   a plan (data: phases keyed to landmarks, never days: build order and labs, research
   priority, banking targets, project choice, order and funding, pads and market, the
