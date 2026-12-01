@@ -28,8 +28,8 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   each resource), stalled building targets skipped (labs kept), searched by ±1 coordinate ascent and scored
   by what run 3 funds of a Telescope no run completes, each cost normalized by its rules-59
   cost (`4 × min + sum`: *default, 183*); no He-3 requirement. A climb step is one batch,
-  farmable on remote workers (`hh-sim farm`). 184 runs the searches and re-sizes the
-  Telescope from run 3's net funding (Matt, message 5534).
+  farmable on remote workers (`hh-sim farm`). 185 ran the searches on the farm and re-sized
+  the Telescope from run 3's net funding (Matt, message 5534).
 - **Agent code is player code (022, default).** Sim agents' numbers (knob defaults, weights,
   caps) are strategy, not rules, so CLAUDE.md's "no defaults in code" does not cover them; a
   number that mirrors a config or content value says so in a comment.

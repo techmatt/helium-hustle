@@ -63,8 +63,8 @@ keeps only coarse plans (`coarse`: at most `COARSE_PHASES` phases; labs, at most
 research, bank, fund, hold); its starts cut down (`coarsen`). `casual` is coarse, played at
 `CASUAL_KNOBS`, keeps a research phase after the Blueprints (Matt, 164:
 `has_research_phase`; run 1 past the Blueprints on every seed), then shrinks to the smallest plan scoring as well (`size`). Axis
-tiers play `hh-sim axes`'s case (medium: coarse, `--fresh`'s, 170; skilled: 180's
-one-field arc search, scored by the Telescope by run 3, superseded by `--arc`). Progress
+tiers play `hh-sim axes`'s case (medium: coarse, `--fresh`'s, 170; skilled: `--arc`,
+below; 180's one-field search is superseded). Progress
 goes to stderr. `--write` puts the tier's plan and settings into the file in place, unless
 it falls well short on fresh seeds (`shortfall`; `--force` anyway);
 `--stale [--write]` replays each tier's plan at its recorded settings and searches again
@@ -81,7 +81,8 @@ Telescope's `share` of each cost's surplus (in a build-out, only science and cir
 plays run 1's phases. Steepest ±1 ascent, a step one batch (every neighbor × seed), local or
 (`--farm DIR`) through `farm-seeds` (docs/experiments.md). Played `--bank` (the Telescope
 never completes, as at 100,000 a cost); after run-1 projects and the arc played, run 3's
-funding in thousandths of the rules-59 costs, `4 × min + sum` a seed.
+funding in thousandths of the rules-59 costs, `4 × min + sum` a seed;
+`--write`, `--force` as above.
 
 ## Rules every player follows
 

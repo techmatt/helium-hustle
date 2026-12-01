@@ -362,11 +362,11 @@ pub fn play(config: &Config, base: &Plan, b: &Batch, threads: usize, farm: Optio
 }
 
 /// `hh-sim search --arc --tier axis_<axis>_skilled [--seeds N] [--first-seed S] [--steps N]
-/// [--threads T] [--start 1,2,...] [--farm DIR] [--write]`.
+/// [--threads T] [--start 1,2,...] [--farm DIR] [--write [--force]]`.
 pub fn run(args: &[String]) -> Result<String, crate::Fail> {
     use crate::Fail;
     let (mut tier, mut n, mut first, mut steps, mut threads) = (String::new(), 8u64, 100u64, 20usize, crate::THREADS);
-    let (mut start, mut farm, mut write, mut fresh_first) = (None, None, false, None);
+    let (mut start, mut farm, mut write, mut fresh_first, mut force) = (None, None, false, None, false);
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{a} needs a value")));
@@ -382,6 +382,7 @@ pub fn run(args: &[String]) -> Result<String, crate::Fail> {
             "--farm" => farm = Some(val()?),
             "--fresh-first" => fresh_first = Some(num(val()?)?),
             "--write" => write = true,
+            "--force" => force = true,
             other => return crate::usage(format!("search --arc: unknown option {other:?}")),
         }
     }
@@ -434,14 +435,17 @@ pub fn run(args: &[String]) -> Result<String, crate::Fail> {
         }
     }
     let short = fsc.arc * 4 < sc.arc * 3 || fsc.ruling * 4 < sc.ruling * 3;
-    if write && short {
-        let _ = writeln!(t, "\nNOT WRITTEN: well short on fresh seeds ({fsc} against {sc})");
+    if write && short && !force {
+        let _ = writeln!(t, "\nNOT WRITTEN: well short on fresh seeds ({fsc} against {sc}); `--force` writes it anyway");
     } else if write {
         let mut f = PlanFile::parse(&crate::agents::plan::read_plans().map_err(Fail::Usage)?).map_err(Fail::Usage)?;
         let mut plan = compile(&base, &cur).map_err(Fail::Usage)?;
         plan.note = format!("hh-sim search --arc --tier {tier}: {sc}");
         f.tiers.insert(tier.clone(), plan);
-        let entry = serde_json::json!({ "arc": true, "seeds": seeds, "steps": steps, "score": sc.to_string(), "fresh": { "seeds": fseeds, "score": fsc.to_string() } });
+        let mut entry = serde_json::json!({ "arc": true, "seeds": seeds, "steps": steps, "score": sc.to_string(), "fresh": { "seeds": fseeds, "score": fsc.to_string() } });
+        if short {
+            entry["fresh"]["forced"] = serde_json::json!(format!("well short on fresh seeds ({fsc} against {sc})"));
+        }
         if let serde_json::Value::Object(m) = &mut f.search {
             m.insert(tier.clone(), entry);
         }

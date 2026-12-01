@@ -1,0 +1,5 @@
+farm-seeds: native from commit 5ef049f2343f (--at 5ef049f2343f; the working tree is not used)
+farm-seeds: runs from farm tree C:\Code\helium-hustle-control\.conductor\remote\trees\0 (commit 5ef049f2343f; 0 file(s) copied in)
+farm-seeds: 376 seeds in 47 shards, 19.0s: browser Chrome on Win32 (b2c7ab14fcb) 17 (wasm), browser Work laptop (bfbf20c98f3) 21 (wasm), main box 9 (native); mixed native and wasm; record C:\Code\helium-hustle-control\.conductor\remote\jobs\j1796087724-57\job.json
+FARM3_DONE 0
+BYTE_MATCH

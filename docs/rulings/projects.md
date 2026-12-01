@@ -31,13 +31,12 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   opens in":* run 1 plays to a standard retirement and gets some good things; run 2 reaches
   ideology rank 5 (1.5) and retires; run 3 builds a great economy and completes the
   Telescope (1.6) from it. A fairly skilled player has no trouble finishing it by the end of
-  run 3; an incredible one may do it in run 2. *Sizing (Matt, 2026-11-30; 180, replacing
-  177-1 and 178's):* each cost about 70% of what a skilled run 3 produces of that resource
-  (the median over fresh seeds), so a fairly skilled player finishes in run 3; every cost may
-  move up or down, and the sanity floor (below) is a check reported beside it, not a bound.
-  *Credits and titanium (Matt, 2026-11-30; 180-2):* about 90% of what a skilled run 3
-  actually pays toward the Telescope (its build-out spends the rest), circuits and science
-  at 70% of output; Matt adjusts after playing if it's too easy.
+  run 3; an incredible one may do it in run 2. *Sizing (Matt, 2026-11-30; 185, replacing
+  180's 70% of output and 90% of pay):* one cost shared by the axes, each resource the least
+  across axes of 85% of a lower-quartile seed's net run-3 funding toward a 100k-of-each
+  Telescope (the searched skilled arc plans), rounded; every axis finishes on at least 6 of
+  8 fresh seeds. Every cost may move up or down, and the sanity floor (below) is a check
+  reported beside it, not a bound. Matt adjusts after playing if it's too easy.
   The sim player stands in for a strong player with a well-built base, so where it falls
   short it is fixed (*Sim players are proxies*, [sim.md](sim.md)). Progress carries across
   runs within a timeline. No `min_days` (*default, 177*).

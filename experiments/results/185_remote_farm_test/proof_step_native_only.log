@@ -1,0 +1,33 @@
+farm-seeds: native from commit 5ef049f2343f
+farm-seeds: runs from farm tree C:\Code\helium-hustle-control\.conductor\remote\trees\0 (the code as it is now; 1388 file(s) copied in)
+farm-seeds: 376 seeds in 47 shards, 39.3s: main box 47 (native); record C:\Code\helium-hustle-control\.conductor\remote\jobs\j1796085630-1\job.json
+  axis_humanist_skilled step 0: ruling 13, arc 4, telescope 0, ticks 0, funded 22491 (376 cases, 97 s)
+farm-seeds: native from commit 5ef049f2343f
+farm-seeds: runs from farm tree C:\Code\helium-hustle-control\.conductor\remote\trees\0 (the code as it is now; 0 file(s) copied in)
+farm-seeds: running locally (estimated 4.0s, under 10s)
+# search --arc axis_humanist_skilled
+
+step 0: ruling 13, arc 4, telescope 0, ticks 0, funded 22491 (376 cases, 97 s)
+  move to [4, 2, 1, 2, 2, 2, 2, 2, 6, 3, 2, 3, 3, 4, 3, 2, 1, 1, 1, 0, 0, 0, 5, 5, 5, 5]: ruling 13, arc 7, telescope 0, ticks 0, funded 39876
+best [4, 2, 1, 2, 2, 2, 2, 2, 6, 3, 2, 3, 3, 4, 3, 2, 1, 1, 1, 0, 0, 0, 5, 5, 5, 5]: ruling 13, arc 7, telescope 0, ticks 0, funded 39876
+fresh seeds 1100-1107: ruling 7, arc 7, telescope 0, ticks 0, funded 39747
+
+| Seeds | Seed | Run-1 projects | Arc | Funded (c, ti, ci, sci) | Run 3 days | Run 3 credits | of them launches |
+|---|---|---|---|---|---|---|---|
+| search | 100 | 2 | true | [3478, 371, 140, 2277] | 1390 | 7613 | 2688 |
+| search | 101 | 2 | true | [3443, 376, 145, 2248] | 1391 | 7904 | 2994 |
+| search | 102 | 2 | true | [2931, 391, 578, 2282] | 1388 | 7351 | 2396 |
+| search | 103 | 2 | true | [3364, 376, 144, 2250] | 1391 | 7772 | 2862 |
+| search | 104 | 1 | true | [3387, 390, 577, 2280] | 1389 | 7851 | 2901 |
+| search | 105 | 2 | true | [3257, 374, 141, 2260] | 1390 | 7430 | 2505 |
+| search | 106 | 2 | true | [3214, 375, 145, 2246] | 1390 | 7650 | 2745 |
+| search | 107 | 0 | false | [0, 0, 0, 0] | 0 | 0 | 0 |
+| fresh | 1100 | 1 | true | [3543, 391, 576, 2265] | 1388 | 8283 | 3333 |
+| fresh | 1101 | 2 | true | [3252, 370, 141, 2237] | 1388 | 7623 | 2678 |
+| fresh | 1102 | 2 | true | [3033, 354, 141, 2258] | 1389 | 7173 | 2233 |
+| fresh | 1103 | 0 | true | [3125, 390, 577, 2280] | 1387 | 7555 | 2575 |
+| fresh | 1104 | 0 | true | [3512, 364, 140, 2269] | 1388 | 7677 | 2722 |
+| fresh | 1105 | 2 | true | [3255, 375, 144, 2248] | 1390 | 7651 | 2741 |
+| fresh | 1106 | 0 | true | [3358, 377, 145, 2251] | 1390 | 7831 | 2886 |
+| fresh | 1107 | 0 | false | [0, 0, 0, 0] | 0 | 0 | 0 |
+PROOF_DONE 0

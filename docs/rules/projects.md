@@ -129,12 +129,12 @@ completion completes 1.6; rebuilt each timeline, at the same cost, for its place
 passive, `science_output_mult` and `nationalist_growth_mult` ×1.1, and only that: the
 swarm's countdown runs without it, and what 1.6 opened stays: [timeline.md](timeline.md)).
 **The Telescope's costs** (Matt, 177; a capstone may take four or five resources, any other
-project at most three): 2,900 credits and 570 titanium for its structure, 1,250 circuits
-for its detectors, 800 science for observing programs and analysis; no minimum (Matt, 180:
+project at most three): 2,900 credits and 320 titanium for its structure, 110 circuits
+for its detectors, 1,700 science for observing programs and analysis; no minimum (Matt, 180:
 Act 1 is a three-run arc, run 2 retiring at rank 5 and run 3 funding the Telescope from its
-economy). Circuits and science were set at 70% of what a skilled sim player's run 3 made on
-rules 58 (the shipped run 3 makes a little less: they are 73% and 85% of it); credits and
-titanium about 90% of what that run 3 pays toward it, since its build-out spends the rest ([rulings/projects.md](../rulings/projects.md)). All four sit under the sanity floor (twice
+economy). Each is one cost shared by the three axes (185): per axis, 85% of a lower-quartile
+seed's net run-3 funding toward a 100k-of-each Telescope (the skilled arc plans, `axes
+--bank`), the least of the three, rounded ([rulings/projects.md](../rulings/projects.md)). All four sit under the sanity floor (twice
 the largest cost of that resource among Act 1's other projects), which for the Telescope is
 a reported check, not a bound. Progress carries across runs within a timeline. Chemical Energy Initiative (2,000 credits, 2,000 propellant,
 1,000 ice) is offered once the research Electrochemistry is bought (its career flag

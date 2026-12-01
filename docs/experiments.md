@@ -141,7 +141,10 @@ output is byte-identical to native's (183: 12 cases on each axis,
 fingerprints equal). Wasm has no clock: sim code a bundle runs keeps `Instant` behind
 `cfg(not(target_arch = "wasm32"))` (it panicked as `unreachable`). Cost (183, quiet box):
 a case is ~0.35 s native, one thread, ~0.53 s in Node; a step of 26 coordinates is up to
-53 plans × seeds (424 cases at 8 seeds), ~30 s on 6 local threads. The section for
+53 plans × seeds (424 cases at 8 seeds), ~30 s on 6 local threads. 185: browsers took most
+shards, merged output byte-identical to local. No worker joined? `chrome.exe --headless=new
+--user-data-dir=<out dir> <url>` (`url`: conductor's `.conductor/remote/broker.json`) joins
+this box. The section for
 `conductor.toml` (planner's file):
 
 ```toml

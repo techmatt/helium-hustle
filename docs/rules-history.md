@@ -6,6 +6,7 @@ about 400 bytes; rows older than the last ten revisions are trimmed to a line (M
 
 | Revision | Item | What changed | Why |
 |---|---|---|---|
+| 60 | 185_remote_farm_test | Deep Space Telescope costs 320 titanium, 110 circuits and 1,700 science (was 570, 1,250 and 800); credits stay 2,900. 59 → 60. | Matt (2026-11-30): one shared cost, the least axis's 85% of a lower-quartile seed's run-3 funding (searched skilled arc plans, `--bank`); circuits are every axis's short resource. |
 | 59 | 180_act1_three_run_arc_player | Deep Space Telescope costs 2,900 credits, 570 titanium, 1,250 circuits and 800 science (was 8,000, 2,000, 2,000 and 3,000). 58 → 59. | Matt (2026-11-30): Act 1 is a three-run arc; circuits and science ~70% of a skilled run 3's output (rules-58 read), credits and titanium ~90% of what it pays; the 2× floor a reported check. |
 | 58 | 178_telescope_resize_strong_economy | Deep Space Telescope costs 8,000 credits, 2,000 titanium, 2,000 circuits and 3,000 science (was 500, 50, 40 and 150). 57 → 58. | Matt (2026-11-30): sized by a strong economy, never under the sanity floor (twice Act 1's largest other cost of each resource); 177's shrink to a weak sim player overturned. |
 | 57 | 177_telescope_capstone_costs | Deep Space Telescope costs 500 credits, 50 titanium, 40 circuits and 150 science (was 30,000 credits and 5,000 science); its 3,000-day `min_days` dropped. Act 2's last Act 1 slide gains a line. 56 → 57. | Matt (2026-11-30): Act 1's capstone, finishable within a skilled run; ~70% of a skilled run's output after 1.6 opens. |

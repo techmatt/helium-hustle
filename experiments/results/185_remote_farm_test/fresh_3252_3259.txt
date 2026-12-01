@@ -1,0 +1,134 @@
+baseline (config b279a866fa2eea46), rank 5 at score 730.000000; runs: days (best score as % of rank 5, f forced, c cut by --max-ticks; x@day: done that day)
+players: each axis's searched plan per skill (configs/sim/plans/, axis_<axis>_<skill>)
+| Skill | Axis | Seed | Reached | Runs | Projects done by then | Wall s |
+|---|---|---|---|---|---|---|
+| skilled | nationalist | 3252 | run 2 day 1178 | 1206f (0% trade@810 ba@1033 lc@1167 [ba lc]), 1178 (100% fund@407 [ba lc]), 1128 (3% dst@1125 [ba lc dst]) | blueprint_archive, lunar_cartography | 13 |
+| skilled | nationalist | 3253 | run 2 day 1173 | 1213f (0% trade@875 lc@1131 ba@1157 [ba lc]), 1173 (100% fund@402 [ba lc]), 1099 (3% dst@1097 [ba lc dst]) | blueprint_archive, lunar_cartography | 13 |
+| skilled | nationalist | 3254 | run 2 day 1190 | 1179f (0% trade@914 ba@1159 [ba]), 1190 (100% fund@389 [ba]), 1105 (3% dst@1100 [ba dst]) | blueprint_archive | 14 |
+| skilled | nationalist | 3255 | run 2 day 1180 | 1307f (0% trade@851 lc@1197 ba@1285 [ba lc]), 1180 (100% fund@409 [ba lc]), 1390f (3% fund@1295 dst@1256 [ba lc dst]) | blueprint_archive, lunar_cartography | 14 |
+| skilled | nationalist | 3256 | run 2 day 1180 | 1187f (0% trade@839 ba@1064 lc@1156 [ba lc]), 1180 (100% fund@409 [ba lc]), 1125 (3% dst@1117 [ba lc dst]) | blueprint_archive, lunar_cartography | 13 |
+| skilled | nationalist | 3257 | run 2 day 1176 | 1254f (0% trade@832 ba@1176 lc@1185 [ba lc]), 1176 (100% fund@405 [ba lc]), 1389f (3% fund@1290 dst@1244 [ba lc dst]) | blueprint_archive, lunar_cartography | 14 |
+| skilled | nationalist | 3258 | run 2 day 1177 | 1215f (0% trade@867 ba@1088 lc@1179 [ba lc]), 1177 (100% fund@406 [ba lc]), 1094 (3% dst@1089 [ba lc dst]) | blueprint_archive, lunar_cartography | 13 |
+| skilled | nationalist | 3259 | run 2 day 1167 | 1217f (0% trade@866 lc@1142 ba@1187 [ba lc]), 1167 (100% fund@396 [ba lc]), 1087 (3% dst@1084 [ba lc dst]) | blueprint_archive, lunar_cartography | 13 |
+| skilled | humanist | 3252 | run 2 day 1664 | 1224f (0% trade@768 ba@1021 lc@1215 [ba lc]), 1664 (100% fund@417 [ba lc]), 1096 (3% dst@1093 [ba lc dst]) | blueprint_archive, lunar_cartography | 31 |
+| skilled | humanist | 3253 | run 2 day 1638 | 1244f (0% trade@685 ba@989 lc@1226 [ba lc]), 1638 (100% fund@407 [ba lc]), 1268 (3% dst@1266 [ba lc dst]) | blueprint_archive, lunar_cartography | 27 |
+| skilled | humanist | 3254 | run 2 day 1573 | 1328f (0% trade@838 lc@1247 ba@1258 [ba lc]), 1573 (100% fund@405 [ba lc]), 1394f (3% fund@1266 dst@1248 [ba lc dst]) | blueprint_archive, lunar_cartography | 41 |
+| skilled | humanist | 3255 | run 2 day 1595 | 1279f (0% trade@719 ba@1061 lc@1116 [ba lc]), 1595 (100% fund@409 [ba lc]), 1555 (19% fund@1242 dst@1101 [ba lc dst]) | blueprint_archive, lunar_cartography | 40 |
+| skilled | humanist | 3256 | run 2 day 1659 | 1241f (0% trade@687 ba@1012 lc@1103 [ba lc]), 1659 (100% fund@417 [ba lc]), 1173 (3% dst@1165 [ba lc dst]) | blueprint_archive, lunar_cartography | 32 |
+| skilled | humanist | 3257 | run 2 day 1652 | 1301f (0% trade@834 lc@1158 ba@1218 [ba lc]), 1652 (100% fund@420 [ba lc]), 1274 (3% dst@1123 [ba lc dst]) | blueprint_archive, lunar_cartography | 37 |
+| skilled | humanist | 3258 | run 2 day 1600 | 1298f (0% trade@796 ba@1067 lc@1157 [ba lc]), 1600 (100% fund@414 [ba lc]), 1394f (3% fund@1295 dst@1267 [ba lc dst]) | blueprint_archive, lunar_cartography | 33 |
+| skilled | humanist | 3259 | run 2 day 1563 | 1270f (0% trade@789 lc@1215 ba@1243 [ba lc]), 1563 (100% fund@407 [ba lc]), 1183 (3% dst@1181 [ba lc dst]) | blueprint_archive, lunar_cartography | 33 |
+| skilled | rationalist | 3252 | run 2 day 1108 | 1203f (0% trade@810 ba@1033 lc@1141 [ba lc]), 1108 (100% fund@442 [ba lc]), 1301f (3% dst@1175 [ba lc dst]) | blueprint_archive, lunar_cartography | 11 |
+| skilled | rationalist | 3253 | run 2 day 1112 | 1271f (0% trade@867 ba@1180 lc@1235 [ba lc]), 1112 (100% fund@441 [ba lc]), 1301f (3% dst@1174 [ba lc dst]) | blueprint_archive, lunar_cartography | 12 |
+| skilled | rationalist | 3254 | run 3 day 1530 | 1154f (0% trade@854 ba@1063 [ba]), 1573f (59% fund@567 lc@296 [ba lc]), 1530 (100% fund@387 [ba lc]) | blueprint_archive, lunar_cartography | 22 |
+| skilled | rationalist | 3255 | run 2 day 1116 | 1307f (0% trade@851 lc@1197 ba@1285 [ba lc]), 1116 (100% fund@443 [ba lc]), 1302f (3% dst@1167 [ba lc dst]) | blueprint_archive, lunar_cartography | 12 |
+| skilled | rationalist | 3256 | run 2 day 1098 | 1201f (0% trade@839 ba@1091 lc@1126 [ba lc]), 1098 (100% fund@441 [ba lc]), 1301f (3% dst@1174 [ba lc dst]) | blueprint_archive, lunar_cartography | 11 |
+| skilled | rationalist | 3257 | run 2 day 1100 | 1263f (0% trade@839 ba@1179 lc@1207 [ba lc]), 1100 (100% fund@443 [ba lc]), 1301f (3% dst@1176 [ba lc dst]) | blueprint_archive, lunar_cartography | 11 |
+| skilled | rationalist | 3258 | run 2 day 1109 | 1206f (0% trade@867 ba@1088 lc@1152 [ba lc]), 1109 (100% fund@443 [ba lc]), 1301f (3% dst@1176 [ba lc dst]) | blueprint_archive, lunar_cartography | 7 |
+| skilled | rationalist | 3259 | run 2 day 1098 | 1207f (0% trade@776 ba@1091 lc@1123 [ba lc]), 1098 (100% fund@441 [ba lc]), 1301f (3% dst@1174 [ba lc dst]) | blueprint_archive, lunar_cartography | 9 |
+
+## After rank 5 (1.6 open) to the run's end
+
+| Skill | Axis | Seed | From day | Days | End | deep_space_telescope capstone | made: credits | titanium | circuits | science | he3 | a day: credits | titanium | circuits | science | he3 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| skilled | nationalist | 3252 | 1178 | 9 | retired | - (run 3 day 1126, career tick 3520) | 45 | 4 | 4 | 18 | 0 | 5.00 | 0.50 | 0.50 | 2.00 | 0.00 |
+| skilled | nationalist | 3253 | 1173 | 9 | retired | - (run 3 day 1098, career tick 3494) | 45 | 4 | 4 | 18 | 0 | 5.00 | 0.50 | 0.50 | 2.00 | 0.00 |
+| skilled | nationalist | 3254 | 1190 | 6 | retired | - (run 3 day 1101, career tick 3477) | 30 | 3 | 3 | 18 | 0 | 5.00 | 0.50 | 0.50 | 3.00 | 0.00 |
+| skilled | nationalist | 3255 | 1180 | 9 | retired | - (run 3 day 1257, career tick 3754) | 45 | 4 | 4 | 18 | 0 | 5.00 | 0.50 | 0.50 | 2.00 | 0.00 |
+| skilled | nationalist | 3256 | 1180 | 9 | retired | - (run 3 day 1118, career tick 3495) | 45 | 4 | 4 | 18 | 0 | 5.00 | 0.50 | 0.50 | 2.00 | 0.00 |
+| skilled | nationalist | 3257 | 1176 | 9 | retired | - (run 3 day 1245, career tick 3685) | 45 | 4 | 4 | 18 | 0 | 5.00 | 0.50 | 0.50 | 2.00 | 0.00 |
+| skilled | nationalist | 3258 | 1177 | 9 | retired | - (run 3 day 1090, career tick 3492) | 45 | 4 | 4 | 18 | 0 | 5.00 | 0.50 | 0.50 | 2.00 | 0.00 |
+| skilled | nationalist | 3259 | 1167 | 9 | retired | - (run 3 day 1085, career tick 3479) | 45 | 4 | 4 | 18 | 0 | 5.00 | 0.50 | 0.50 | 2.00 | 0.00 |
+| skilled | humanist | 3252 | 1664 | 7 | retired | - (run 3 day 1094, career tick 3990) | 0 | 3 | 3 | 17 | 7 | 0.00 | 0.50 | 0.50 | 2.50 | 1.00 |
+| skilled | humanist | 3253 | 1638 | 5 | retired | - (run 3 day 1267, career tick 4155) | 25 | 2 | 2 | 10 | 5 | 5.00 | 0.50 | 0.50 | 2.00 | 1.00 |
+| skilled | humanist | 3254 | 1573 | 5 | retired | - (run 3 day 1249, career tick 4156) | 25 | 2 | 2 | 12 | 5 | 5.00 | 0.50 | 0.50 | 2.50 | 1.00 |
+| skilled | humanist | 3255 | 1595 | 6 | retired | - (run 3 day 1102, career tick 3983) | 30 | 3 | 3 | 14 | 6 | 5.00 | 0.50 | 0.50 | 2.50 | 1.00 |
+| skilled | humanist | 3256 | 1659 | 0 | retired | - (run 3 day 1166, career tick 4067) | 0 | 0 | 0 | 0 | 0 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| skilled | humanist | 3257 | 1652 | 6 | retired | - (run 3 day 1124, career tick 4084) | 25 | 3 | 3 | 14 | 6 | 4.17 | 0.50 | 0.50 | 2.50 | 1.00 |
+| skilled | humanist | 3258 | 1600 | 0 | retired | - (run 3 day 1268, career tick 4167) | 0 | 0 | 0 | 0 | 0 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| skilled | humanist | 3259 | 1563 | 0 | retired | - (run 3 day 1182, career tick 4016) | 0 | 0 | 0 | 0 | 0 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| skilled | rationalist | 3252 | 1108 | 4 | retired | - (run 3 day 1176, career tick 3492) | 20 | 2 | 2 | 8 | 2 | 5.00 | 0.50 | 0.50 | 2.00 | 0.60 |
+| skilled | rationalist | 3253 | 1112 | 9 | retired | - (run 3 day 1175, career tick 3568) | 45 | 4 | 4 | 18 | 5 | 5.00 | 0.50 | 0.50 | 2.00 | 0.60 |
+| skilled | rationalist | 3254 | 1530 | 149 | forced | - | 2259 | 74 | 74 | 396 | 149 | 15.16 | 0.50 | 0.50 | 2.66 | 1.00 |
+| skilled | rationalist | 3255 | 1116 | 7 | retired | - (run 3 day 1168, career tick 3599) | 35 | 3 | 3 | 14 | 4 | 5.00 | 0.50 | 0.50 | 2.00 | 0.60 |
+| skilled | rationalist | 3256 | 1098 | 3 | retired | - (run 3 day 1175, career tick 3478) | 15 | 1 | 1 | 6 | 1 | 5.00 | 0.50 | 0.50 | 2.00 | 0.60 |
+| skilled | rationalist | 3257 | 1100 | 3 | retired | - (run 3 day 1177, career tick 3544) | 15 | 1 | 1 | 6 | 1 | 5.00 | 0.50 | 0.50 | 2.00 | 0.60 |
+| skilled | rationalist | 3258 | 1109 | 4 | retired | - (run 3 day 1177, career tick 3497) | 20 | 2 | 2 | 8 | 2 | 5.00 | 0.50 | 0.50 | 2.00 | 0.60 |
+| skilled | rationalist | 3259 | 1098 | 3 | retired | - (run 3 day 1175, career tick 3484) | 15 | 1 | 1 | 6 | 1 | 5.00 | 0.50 | 0.50 | 2.00 | 0.60 |
+
+## deep_space_telescope paid at the case's end
+
+| Skill | Axis | Seed | Runs played | Completed (run) | Paid |
+|---|---|---|---|---|---|
+| skilled | nationalist | 3252 | 3 | run 3 | circuits 110, credits 2900, science 1700, titanium 320 |
+| skilled | nationalist | 3253 | 3 | run 3 | circuits 110, credits 2900, science 1700, titanium 320 |
+| skilled | nationalist | 3254 | 3 | run 3 | circuits 110, credits 2900, science 1700, titanium 320 |
+| skilled | nationalist | 3255 | 3 | run 3 | circuits 110, credits 2900, science 1700, titanium 320 |
+| skilled | nationalist | 3256 | 3 | run 3 | circuits 110, credits 2900, science 1700, titanium 320 |
+| skilled | nationalist | 3257 | 3 | run 3 | circuits 110, credits 2900, science 1700, titanium 320 |
+| skilled | nationalist | 3258 | 3 | run 3 | circuits 110, credits 2900, science 1700, titanium 320 |
+| skilled | nationalist | 3259 | 3 | run 3 | circuits 110, credits 2900, science 1700, titanium 320 |
+| skilled | humanist | 3252 | 3 | run 3 | circuits 110, credits 2900, science 1700, titanium 320 |
+| skilled | humanist | 3253 | 3 | run 3 | circuits 110, credits 2900, science 1700, titanium 320 |
+| skilled | humanist | 3254 | 3 | run 3 | circuits 110, credits 2900, science 1700, titanium 320 |
+| skilled | humanist | 3255 | 3 | run 3 | circuits 110, credits 2900, science 1700, titanium 320 |
+| skilled | humanist | 3256 | 3 | run 3 | circuits 110, credits 2900, science 1700, titanium 320 |
+| skilled | humanist | 3257 | 3 | run 3 | circuits 110, credits 2900, science 1700, titanium 320 |
+| skilled | humanist | 3258 | 3 | run 3 | circuits 110, credits 2900, science 1700, titanium 320 |
+| skilled | humanist | 3259 | 3 | run 3 | circuits 110, credits 2900, science 1700, titanium 320 |
+| skilled | rationalist | 3252 | 3 | run 3 | circuits 110, credits 2900, science 1700, titanium 320 |
+| skilled | rationalist | 3253 | 3 | run 3 | circuits 110, credits 2900, science 1700, titanium 320 |
+| skilled | rationalist | 3254 | 3 | no | circuits 32, credits 1356, science 109, titanium 187 |
+| skilled | rationalist | 3255 | 3 | run 3 | circuits 110, credits 2900, science 1700, titanium 320 |
+| skilled | rationalist | 3256 | 3 | run 3 | circuits 110, credits 2900, science 1700, titanium 320 |
+| skilled | rationalist | 3257 | 3 | run 3 | circuits 110, credits 2900, science 1700, titanium 320 |
+| skilled | rationalist | 3258 | 3 | run 3 | circuits 110, credits 2900, science 1700, titanium 320 |
+| skilled | rationalist | 3259 | 3 | run 3 | circuits 110, credits 2900, science 1700, titanium 320 |
+
+## Run 3's output
+
+| Skill | Axis | Seed | Days | made: credits | titanium | circuits | science | he3 | credits earned | of them launches | credits a day | capstone paid (career): credits, titanium, circuits, science |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| skilled | nationalist | 3252 | 1128 | 6563 | 556 | 486 | 1725 | 688 | 6563 | 2658 | 5.8 | 2900, 320, 110, 1700 |
+| skilled | nationalist | 3253 | 1099 | 6178 | 538 | 474 | 1724 | 665 | 6178 | 2223 | 5.6 | 2900, 320, 110, 1700 |
+| skilled | nationalist | 3254 | 1105 | 6571 | 544 | 480 | 1757 | 656 | 6571 | 2571 | 5.9 | 2900, 320, 110, 1700 |
+| skilled | nationalist | 3255 | 1391 | 8406 | 764 | 1012 | 2333 | 888 | 8406 | 3556 | 6.0 | 2900, 320, 110, 1700 |
+| skilled | nationalist | 3256 | 1125 | 6747 | 553 | 485 | 1736 | 681 | 6747 | 2812 | 5.9 | 2900, 320, 110, 1700 |
+| skilled | nationalist | 3257 | 1390 | 8359 | 772 | 1004 | 2342 | 891 | 8359 | 3489 | 6.0 | 2900, 320, 110, 1700 |
+| skilled | nationalist | 3258 | 1094 | 6626 | 539 | 474 | 1738 | 650 | 6626 | 2656 | 6.0 | 2900, 320, 110, 1700 |
+| skilled | nationalist | 3259 | 1087 | 6294 | 535 | 471 | 1725 | 658 | 6294 | 2359 | 5.7 | 2900, 320, 110, 1700 |
+| skilled | humanist | 3252 | 1096 | 6201 | 536 | 470 | 1725 | 658 | 6201 | 2371 | 5.6 | 2900, 320, 110, 1700 |
+| skilled | humanist | 3253 | 1268 | 6955 | 628 | 927 | 2063 | 776 | 6955 | 2520 | 5.4 | 2900, 320, 110, 1700 |
+| skilled | humanist | 3254 | 1395 | 8351 | 773 | 1006 | 2350 | 895 | 8351 | 3531 | 5.9 | 2900, 320, 110, 1700 |
+| skilled | humanist | 3255 | 1555 | 9834 | 776 | 699 | 2751 | 1113 | 9834 | 4639 | 6.3 | 2900, 320, 110, 1700 |
+| skilled | humanist | 3256 | 1173 | 6657 | 575 | 511 | 1865 | 735 | 6657 | 2577 | 5.6 | 2900, 320, 110, 1700 |
+| skilled | humanist | 3257 | 1274 | 8075 | 631 | 559 | 2101 | 833 | 8075 | 3790 | 6.3 | 2900, 320, 110, 1700 |
+| skilled | humanist | 3258 | 1395 | 8352 | 759 | 1010 | 2328 | 886 | 8352 | 3522 | 5.9 | 2900, 320, 110, 1700 |
+| skilled | humanist | 3259 | 1183 | 6514 | 580 | 514 | 1895 | 741 | 6514 | 2369 | 5.5 | 2900, 320, 110, 1700 |
+| skilled | rationalist | 3252 | 1302 | 6300 | 2017 | 550 | 1997 | 0 | 6300 | 0 | 4.8 | 2900, 320, 110, 1700 |
+| skilled | rationalist | 3253 | 1302 | 6310 | 2020 | 550 | 1999 | 0 | 6310 | 0 | 4.8 | 2900, 320, 110, 1700 |
+| skilled | rationalist | 3254 | 1680 | 10227 | 842 | 780 | 3344 | 1024 | 10227 | 2402 | 6.0 | 1356, 187, 32, 109 |
+| skilled | rationalist | 3255 | 1303 | 6300 | 2017 | 551 | 2017 | 0 | 6300 | 0 | 4.8 | 2900, 320, 110, 1700 |
+| skilled | rationalist | 3256 | 1302 | 6305 | 2020 | 550 | 1999 | 0 | 6305 | 0 | 4.8 | 2900, 320, 110, 1700 |
+| skilled | rationalist | 3257 | 1302 | 6310 | 2017 | 549 | 1995 | 0 | 6310 | 0 | 4.8 | 2900, 320, 110, 1700 |
+| skilled | rationalist | 3258 | 1302 | 6305 | 2018 | 550 | 1995 | 0 | 6305 | 0 | 4.8 | 2900, 320, 110, 1700 |
+| skilled | rationalist | 3259 | 1302 | 6305 | 2021 | 550 | 1999 | 0 | 6305 | 0 | 4.8 | 2900, 320, 110, 1700 |
+| median | | | | 6567 | 761 | 550 | 1998 | 673 |
+| 70% | | | | 4596 | 532 | 385 | 1398 | 471 |
+
+## Parity bars
+
+| Skill | Axis | Bar | Result | Met |
+|---|---|---|---|---|
+| skilled | nationalist | run 1 finishes BA and LC | 7 of 8 seeds | **no** |
+| skilled | nationalist | run 1 under 80% of rank 5 | [0, 0, 0, 0, 0, 0, 0, 0]% | yes |
+| skilled | nationalist | run 2 reaches rank 5 | 8 of 8 seeds | yes |
+| skilled | nationalist | run-2 day within 15% of the mean | day 1178, -9% of the mean 1300 | yes |
+| skilled | humanist | run 1 finishes BA and LC | 8 of 8 seeds | yes |
+| skilled | humanist | run 1 under 80% of rank 5 | [0, 0, 0, 0, 0, 0, 0, 0]% | yes |
+| skilled | humanist | run 2 reaches rank 5 | 8 of 8 seeds | yes |
+| skilled | humanist | run-2 day within 15% of the mean | day 1618, +24% of the mean 1300 | **no** |
+| skilled | rationalist | run 1 finishes BA and LC | 7 of 8 seeds | **no** |
+| skilled | rationalist | run 1 under 80% of rank 5 | [0, 0, 0, 0, 0, 0, 0, 0]% | yes |
+| skilled | rationalist | run 2 reaches rank 5 | 7 of 8 seeds | **no** |
+| skilled | rationalist | run-2 day within 15% of the mean | day 1106, -15% of the mean 1300 | yes |
