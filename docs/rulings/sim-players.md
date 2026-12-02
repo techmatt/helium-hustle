@@ -6,12 +6,18 @@ split from [sim.md](sim.md) (188).
 - **`econ` is the skilled tier (Matt, 2026-12-01; 191).** The planner under the author
   (below) is the skilled sim player: `axes --skills skilled`, the live autoplayer and
   `gameAtQuest`, and every sizing or pacing read use it. The standalone 188 `planner` agent
-  and its rung are removed; the model it used stays. The rest of the old stack (the arc-plan
-  search, the farm, `size.py`) waits for a later cleanup, and no read depends on the old
-  skilled players. Where it mis-models new rules it is fixed there, not by hand rules
+  and its rung are removed; the model it used stays. Where it mis-models new rules it is fixed there, not by hand rules
   (its strategies are re-searched when rules change: below). Its boredom tool and Promote
   each have an off switch (`tool=0`, `promote=0`): the tools-off player the Telescope is
   sized against ([projects.md](projects.md)).
+- **One way to play skilled (Matt, 2026-12-01; 199).** The search-then-play player below
+  is the one skilled player. The old stack is removed: the arc-plan search and its plans,
+  the oracle, the old skilled players and their rungs (the proxy), `size.py`, the farm and
+  the planner's rollout code. The plain author and its tiers (casual, medium, hands-off)
+  stay, with their plans and plan search. The Rationalist's run-2 rank miss and the
+  Humanist's later Telescope are accepted for now, not to be chased
+  ([strategies.md](../strategies.md), *Known weak*). The saved checkpoints are made by
+  this player and regenerated with it.
 - **Search, then a fast player (Matt, 2026-12-01; 197;** [strategies.md](../strategies.md)**).**
   A skilled player with general skill at this game, the tool later acts are sized with:
   prefer what generalizes over what wins one case. A search may take minutes to hours
@@ -20,23 +26,25 @@ split from [sim.md](sim.md) (188).
   revision with a stale mark and one command to regenerate, and is choices at the level of
   lines and timing, never a build order of counts: the player's model still handles the
   mechanics. *Objective:* a goal that can finish in the run, the fewest days to finish;
-  one that cannot, the most paid into it by the run's end, plus what the run leaves that
-  the next one keeps. *Matt's logs are a yardstick only:* the player may not learn from or
+  one that cannot, its least-paid cost by the run's end, the one a project completes on,
+  with the sum of paid shares as the tie-break, then what the run keeps, then credits
+  (*Matt, 199;* 197's sum paid all the credits and almost no circuits). *Matt's logs are a yardstick only:* the player may not learn from or
   replay his actions. Tools on (boredom tools, Promote), the Nationalist first. No rule in
-  the player names a specific building, command or research. *Defaults (197, open):* "most
-  paid" is the sum over the goal's costs of each one's paid share, the least-paid cost a
-  tie-break; "what the run leaves" is the kept projects and side quests done, then credits;
+  the player names a specific building, command or research. *Defaults (197, open):* "what
+  the run leaves" is the kept projects and side quests done, then credits;
   the name rule covers every source file the skilled player runs, test-enforced, and
-  leaves the hand-written arc plan's projects and quests named; the saved checkpoints were
-  not regenerated with the new player.
+  leaves the hand-written arc plan's projects and quests named. *Default (199, open):*
+  the player has one strategy choice for the least-paid cost (`goal_from`: from a
+  searched day, growth buys what raises it), and credits earned stay the last tie-break
+  even where that leaves a run under a human's credits.
 - **The planner (Matt, 2026-11-30; 188).** A good player is the goal: earlier guidance
   ("players run plans; a search finds the plans", below, and the view-only rule,
   [sim.md](sim.md) *View*) does not constrain the `planner` player. Sim players read the
   content tables and config directly. The planner may know the seed and play ahead on a
   fork. It should not depend on fine-grained market timing: decisions at the granularity a
   person plays at. It is player code: no rules or content change comes with it
-  ([agents.md](../agents.md), *The planner*). The existing players, plans and pins stay
-  until a later item removes the old stack (*191:* the standalone `planner` player is gone).
+  ([agents.md](../agents.md), *The planner*). *191:* the standalone `planner` player is
+  gone; *199:* so is the rest of the old stack (above).
 - **The planner under the author (Matt, 2026-11-30; 189).** The planner goes under the
   author, not beside it: it replaces the builder's weights and the fixed research order, and
   nothing else. Fund, projects, Dream, pads and retirement stay the author's. The goal is a
@@ -57,10 +65,9 @@ split from [sim.md](sim.md) (188).
 - **Players run plans; search finds the plans (Matt, 2026-11-28; 147).** *What to do* is
   a plan (data: phases keyed to landmarks, never days: build order and labs, research
   priority, banking targets, project choice, order and funding, pads and market, the
-  retirement trigger); *how to play it* is the agent. The author (medium) and the oracle
-  (skilled) run plans; tiers differ by plan quality and look frequency, plus the oracle's
-  rollouts, which choose among plan-level options at research, lab and phase switches and
-  project choice. The skilled plan without rollouts is the cheaper skilled proxy. *Every tier
+  retirement trigger); *how to play it* is the agent. The author (medium) runs
+  plans; tiers differ by plan quality and look frequency (*199:* the skilled tier no
+  longer runs a searched plan: above). *Every tier
   (Matt, 2026-11-28; 148):* plans own the opening (build order and counts, when to buy
   science and which research), the builder the fallback for what a plan leaves unset;
   medium (`author`) runs a searched plan restricted to be coarser than skilled (fewer phases

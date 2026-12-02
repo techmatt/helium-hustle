@@ -26,9 +26,9 @@ fn runs_table(runs: &[Run1]) -> String {
             r.credits
         );
     }
-    // Axis cases (171): each seed's rank 5 from a new game and, medium, from the medium start.
+    // Axis cases (171): each seed's rank 5 from a new game and from the medium start.
     if runs.iter().any(|r| r.axis_days.is_some()) {
-        t += "\n| Seed | Rank 5 from a new game (career day) | Medium start: rank 5 in run 1 (day) | Telescope by run 3 (career day; else scored days) |\n|---|---|---|---|\n";
+        t += "\n| Seed | Rank 5 from a new game (career day) | Medium start: rank 5 in run 1 (day) |\n|---|---|---|\n";
         for r in runs {
             let fresh = if r.reached { r.axis_days.map_or("-".into(), |d| d.to_string()) } else { "no".into() };
             let start = match (r.start_reached, r.start_days) {
@@ -36,31 +36,21 @@ fn runs_table(runs: &[Run1]) -> String {
                 (Some(false), _) => "no".into(),
                 _ => "-".into(),
             };
-            let cap = match r.capstone_days {
-                Some(d) if r.capstone => d.to_string(),
-                Some(d) => format!("no ({d})"),
-                None => "-".into(),
-            };
-            let _ = writeln!(t, "| {} | {fresh} | {start} | {cap} |", r.seed);
+            let _ = writeln!(t, "| {} | {fresh} | {start} |", r.seed);
         }
     }
     t
 }
 
-/// A tier's mode (148): `skilled`, `medium`, `casual`, or `axis_<axis>_<skill>`.
+/// A tier's mode (148): `medium`, `casual`, or `axis_<axis>_medium`.
 fn tier_mode(tier: &str) -> Result<Mode, Fail> {
     Ok(match tier {
-        "skilled" => Mode::Run1,
         "medium" => Mode::Coarse,
         "casual" => Mode::Casual,
-        t => {
-            let axis = hh_core::content::AXES.iter().copied().find(|a| t.starts_with(&format!("axis_{a}_")));
-            let skill = ["skilled", "medium"].into_iter().find(|k| t.ends_with(&format!("_{k}")));
-            match (axis, skill) {
-                (Some(axis), Some(skill)) if t == crate::axes::plan_name(axis, skill) => Mode::Axis { axis, skill },
-                _ => return usage(format!("search: unknown tier {t:?} (skilled, medium, casual, axis_<axis>_<skilled|medium>)")),
-            }
-        }
+        t => match hh_core::content::AXES.iter().copied().find(|a| t == crate::axes::plan_name(a, "medium")) {
+            Some(axis) => Mode::Axis { axis },
+            None => return usage(format!("search: unknown tier {t:?} (medium, casual, axis_<axis>_medium)")),
+        },
     })
 }
 
@@ -73,7 +63,6 @@ struct TierRun {
     max_ticks: u64,
     starts: Option<Vec<String>>,
     knobs: Option<String>,
-    require: Option<String>,
     /// `--write`'s fresh-seed check (170): its seeds (unset: [`fresh_seeds`]), and
     /// `--force`, which writes a plan the check finds well short.
     fresh: Option<Vec<u64>>,
@@ -83,14 +72,9 @@ struct TierRun {
 /// The default starts of a tier's search (the tier's own plan first).
 fn default_starts(tier: &str, mode: &Mode) -> Vec<String> {
     match mode {
-        Mode::Run1 => vec![tier.into(), "hand".into(), "matt146".into(), "opening".into(), "science_first".into()],
-        Mode::Coarse => vec![tier.into(), "skilled".into(), "hand".into(), "matt146".into()],
-        Mode::Casual => vec![tier.into(), "medium".into(), "hand".into(), "skilled".into()],
-        Mode::Axis { skill, .. } => {
-            let mut v = vec![tier.into(), if *skill == "skilled" { "skilled" } else { "medium" }.into(), "hand".into()];
-            v.dedup();
-            v
-        }
+        Mode::Coarse => vec![tier.into(), "hand".into(), "matt146".into()],
+        Mode::Casual => vec![tier.into(), "medium".into(), "hand".into()],
+        Mode::Axis { .. } => vec![tier.into(), "medium".into(), "hand".into()],
     }
 }
 
@@ -112,31 +96,20 @@ fn search_tier(config: &Config, r: &TierRun, threads: usize, write: bool) -> Res
     let mode = tier_mode(&r.tier)?;
     let knob_text = knob_text(&mode, r.knobs.as_deref());
     let knobs = parse_knobs(&knob_text).map_err(Fail::Usage)?;
-    let o = Opts { seeds: r.seeds.clone(), budget: r.budget, threads, max_ticks: r.max_ticks, knobs, mode: mode.clone(), require: r.require.clone() };
+    let o = Opts { seeds: r.seeds.clone(), budget: r.budget, threads, max_ticks: r.max_ticks, knobs, mode: mode.clone() };
     let tier = &r.tier;
     let names = r.starts.clone().unwrap_or_else(|| default_starts(tier, &mode));
     // A start missing from the file (a first search for its tier, a seed not there) is skipped.
     let mut starts: Vec<(String, Plan)> =
         names.iter().filter_map(|n| file.get(n).map(|p| (n.clone(), p.clone()))).collect();
     for (_, p) in &mut starts {
-        if o.mode.coarse() {
-            *p = coarsen(p);
-        }
-        if let Mode::Axis { axis, .. } = &mode {
+        *p = coarsen(p);
+        if let Mode::Axis { axis } = &mode {
             p.axis = Some(axis.to_string());
         }
         if o.mode == Mode::Casual {
             *p = with_research_phase(p);
         }
-    }
-    // A skilled axis tier keeps only starts playing the arc (180, `search` drops the rest).
-    if matches!(o.mode, Mode::Axis { skill: "skilled", .. }) {
-        for (n, p) in &starts {
-            if !o.mode.keeps(p) {
-                eprintln!("{tier}: start {n} dropped: not a three-run arc plan");
-            }
-        }
-        starts.retain(|(_, p)| o.mode.keeps(p));
     }
     // The starts played, as `--write` records them.
     let names: Vec<String> = starts.iter().map(|s| s.0.clone()).collect();
@@ -167,7 +140,7 @@ fn search_tier(config: &Config, r: &TierRun, threads: usize, write: bool) -> Res
         let (fs, fruns) = ev.eval(std::slice::from_ref(&found.plan)).map_err(Fail::Usage)?.remove(0);
         let (ff, fl) = (fresh.first().copied().unwrap_or(0), fresh.last().copied().unwrap_or(0));
         let _ = writeln!(t, "\nfresh seeds {ff}..{fl}: {fs}\n\n{}", runs_table(&fruns));
-        let short = shortfall(&found.runs, &fruns, &mode, r.require.as_deref());
+        let short = shortfall(&found.runs, &fruns, &mode);
         fresh_entry = Some(serde_json::json!({ "seeds": fresh, "score": fs.to_string() }));
         if let Some(why) = short {
             if !r.force {
@@ -227,7 +200,6 @@ fn recorded(file: &PlanFile, tier: &str) -> Option<(TierRun, String)> {
         max_ticks: e.get("max_ticks")?.as_u64()?,
         starts,
         knobs: e.get("knobs").and_then(|k| k.as_str()).map(String::from),
-        require: None,
         fresh: e.get("fresh").and_then(|f| f.get("seeds")).and_then(|s| s.as_array()).map(|a| a.iter().filter_map(serde_json::Value::as_u64).collect()),
         force: false,
     };
@@ -240,27 +212,24 @@ fn recorded(file: &PlanFile, tier: &str) -> Option<(TierRun, String)> {
 fn stale(config: &Config, threads: usize, write: bool) -> Result<String, Fail> {
     let file = plan_file()?;
     let mut t = String::new();
-    // Skilled first and medium before casual: later tiers start from earlier ones.
+    // Medium before casual and the axes: later tiers start from earlier ones.
     let mut tiers: Vec<String> = file.tiers.keys().cloned().collect();
     let rank = |x: &str| match x {
-        "skilled" => 0,
         "medium" => 1,
         "casual" => 2,
         _ => 3,
     };
     tiers.sort_by_key(|x| (rank(x), x.clone()));
     for tier in tiers {
-        let arc = file.search.get(&tier).and_then(|e| e.get("arc")).and_then(serde_json::Value::as_bool) == Some(true);
         let Some((r, was)) = recorded(&file, &tier) else {
-            let why = if arc { "an arc plan (not replayed here: `search --arc --tier` it)" } else { "no recorded search" };
-            let _ = writeln!(t, "{tier}: {why}, skipped");
+            let _ = writeln!(t, "{tier}: no recorded search, skipped");
             continue;
         };
         let now = plan_file()?;
         let plan = now.tiers[&tier].clone();
         let mode = tier_mode(&tier)?;
         let knobs = parse_knobs(&knob_text(&mode, r.knobs.as_deref())).map_err(Fail::Usage)?;
-        let o = Opts { seeds: r.seeds.clone(), budget: 1, threads, max_ticks: r.max_ticks, knobs, mode, require: None };
+        let o = Opts { seeds: r.seeds.clone(), budget: 1, threads, max_ticks: r.max_ticks, knobs, mode };
         let mut ev = Evaluator { config, o: &o, cache: BTreeMap::new(), evals: 0 };
         let (s, _) = ev.eval(&[plan]).map_err(Fail::Usage)?.remove(0);
         if s.to_string() == was {
@@ -284,18 +253,13 @@ fn stale(config: &Config, threads: usize, write: bool) -> Result<String, Fail> {
 
 /// `hh-sim search [--tier T] [--seeds N] [--first-seed S] [--budget N] [--threads T]
 /// [--max-ticks N] [--start a,b] [--write] [--eval NAME] [--agent SPEC] [--knobs k=v,...]
-/// [--stale] [--require R] [--fresh-first S] [--force]`.
+/// [--stale] [--fresh-first S] [--force]`.
 pub fn run(args: &[String]) -> Result<String, Fail> {
-    // `--arc` (183): the skilled axis tiers' arc plans, their own search (`search::arc`).
-    if args.iter().any(|a| a == "--arc") {
-        return super::arc::run(args);
-    }
     // Defaults: dev seeds 100-103 (the final read takes fresh ones), and a budget whose
     // run is ~12 minutes on 4 threads (147: 3,920 plans in 715 s), inside the ~30
     // minutes Matt asked of the default.
-    let (mut tier, mut n, mut first, mut budget, mut threads, mut max_ticks) = ("skilled".to_string(), 4u64, 100u64, 4000usize, THREADS, 4000u64);
+    let (mut tier, mut n, mut first, mut budget, mut threads, mut max_ticks) = ("medium".to_string(), 4u64, 100u64, 4000usize, THREADS, 4000u64);
     let mut starts: Option<Vec<String>> = None;
-    let mut require: Option<String> = None;
     let (mut fresh_first, mut force) = (None::<u64>, false);
     let (mut write, mut stale_only, mut eval, mut agent, mut knob_arg) = (false, false, None::<String>, None::<String>, None::<String>);
     let mut it = args.iter();
@@ -318,7 +282,6 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             "--eval" => eval = Some(val()?),
             "--agent" => agent = Some(val()?),
             "--knobs" => knob_arg = Some(val()?),
-            "--require" => require = Some(val()?),
             "--fresh-first" => fresh_first = Some(num(val()?)?),
             "--force" => force = true,
             "--write" => write = true,
@@ -336,14 +299,6 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     if (fresh_first.is_some() || force) && !write {
         return usage("search: --fresh-first and --force qualify --write's fresh-seed check".to_string());
     }
-    if let Some(r) = &require {
-        if hh_core::content::content().research_item(r).is_none() {
-            return usage(format!("search: --require {r:?} is no research id"));
-        }
-        if agent.is_some() {
-            return usage("search: --require scores plans; --agent plays a player spec, unscored by it".to_string());
-        }
-    }
     // `--eval NAME` of a tier plays and scores as that tier, unless --tier says otherwise.
     if let Some(name) = &eval {
         if !given.contains(&"--tier") && tier_mode(name).is_ok() {
@@ -356,12 +311,9 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     }
     let file = plan_file()?;
     let mode = tier_mode(&tier)?;
-    // Two runs need room (the skilled axis case), and a medium one's runs from a new game
-    // (170), unless set.
-    if let Mode::Axis { skill, .. } = mode {
-        if !args.iter().any(|a| a == "--max-ticks") {
-            max_ticks *= u64::from(axis_runs(skill));
-        }
+    // An axis case's runs from a new game need room (170), unless set.
+    if matches!(mode, Mode::Axis { .. }) && !args.iter().any(|a| a == "--max-ticks") {
+        max_ticks *= u64::from(MEDIUM_RUNS);
     }
     // Casual plans are searched at casual's own looks and knobs (149), the others at the
     // author's defaults; `--eval NAME` at the knobs NAME's search recorded; `--knobs`
@@ -369,7 +321,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     let recorded_knobs = eval.as_ref().and_then(|n| file.search.get(n)).and_then(|s| s.get("knobs")).and_then(|k| k.as_str()).map(String::from);
     let knob_given = knob_arg.or(recorded_knobs);
     let knobs = parse_knobs(&knob_text(&mode, knob_given.as_deref())).map_err(Fail::Usage)?;
-    let o = Opts { seeds: (first..first + n).collect(), budget, threads, max_ticks, knobs, mode: mode.clone(), require: require.clone() };
+    let o = Opts { seeds: (first..first + n).collect(), budget, threads, max_ticks, knobs, mode };
     let named = |name: &str| file.get(name).cloned().ok_or_else(|| Fail::Usage(format!("no plan {name:?} in {PLANS_PATH}")));
     if let Some(spec) = agent {
         // One player spec's run 1 on each seed, on the threads.
@@ -384,13 +336,10 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         let (s, runs) = ev.eval(&[plan]).map_err(Fail::Usage)?.remove(0);
         return Ok(format!("plan {name}: {s}\n\n{}", runs_table(&runs)));
     }
-    if require.is_some() && write {
-        return usage("search: --require is a read, never written".to_string());
-    }
     let fresh = fresh_first.map(|f| (f..f + n).collect::<Vec<u64>>());
     if fresh.as_ref().is_some_and(|f| f.iter().any(|s| o.seeds.contains(s))) {
         return usage("search: --fresh-first overlaps the search seeds".to_string());
     }
-    let r = TierRun { tier, seeds: o.seeds.clone(), budget, max_ticks, starts, knobs: knob_given, require, fresh, force };
+    let r = TierRun { tier, seeds: o.seeds.clone(), budget, max_ticks, starts, knobs: knob_given, fresh, force };
     search_tier(&config, &r, threads, write)
 }

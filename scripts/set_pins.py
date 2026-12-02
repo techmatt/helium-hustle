@@ -6,10 +6,9 @@ does the golden game). Run the tests first, failing pins and all:
     cargo test-all -p hh-sim
     python scripts/set_pins.py
 
-Sets `PINNED` (the ladder's players, from ladder/games.jsonl), `HANDSOFF_PIN`
-(handsoff/games.jsonl) and the oracle's four (oracle/games.jsonl, written by a
-slow-lane test: `cargo test-all` runs it). A pin whose games file is missing is
-left as is and named. Prints what it set.
+Sets `PINNED` (the ladder's players, from ladder/games.jsonl) and `HANDSOFF_PIN`
+(handsoff/games.jsonl, written by a slow-lane test: `cargo test-all` runs it). A
+pin whose games file is missing is left as is and named. Prints what it set.
 """
 
 import json
@@ -53,12 +52,6 @@ def main():
         fp = handsoff[0]["fingerprint"]
         text = sub_one(text, r'const HANDSOFF_PIN: &str = "[0-9a-f]{16}";', f'const HANDSOFF_PIN: &str = "{fp}";', "HANDSOFF_PIN")
         print(f"HANDSOFF_PIN: {fp}")
-    oracle = games("oracle")
-    if oracle:
-        fps = ", ".join(f'"{g["fingerprint"]}"' for g in oracle)
-        text = sub_one(text, r"assert_eq!\(fingerprints\[\.\.half\], \[[^\]]*\]\);",
-                       f"assert_eq!(fingerprints[..half], [{fps}]);", "oracle pin")
-        print(f"oracle: {fps}")
     CLI.write_text(text, encoding="utf-8", newline="\n")
 
 

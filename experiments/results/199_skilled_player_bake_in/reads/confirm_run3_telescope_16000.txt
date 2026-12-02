@@ -1,0 +1,19 @@
+read from checkpoint run3_telescope (Run 3: Telescope), run 3 day 0, its future reseeded per seed on seeds 3535..3542
+strategies [run3_telescope] of configs/sim/strategies.json, searched on rules revision 63 (seeds [1, 2, 3, 4, 5, 6])
+  run 3: spare steps on the best credit command open; sell titanium promoted; hurry a goal that fits the run; no boredom tool; pay the goal from 20% of the run; buy what pays back within 70% of the days left and nets 0% over its cost; up to 1 extra processor(s) a line; against a goal out of reach, buy what raises its least-paid cost from 0% of the run
+  tried by hand, run 3: spare steps on the best credit command open; buy nothing just to hurry the goal; boredom tool on; pay the goal from 40% of the run; buy what pays back within 85% of the days left and nets 50% over its cost; up to 0 extra processor(s) a line; against a goal out of reach, buy what raises its least-paid cost from 40% of the run
+
+the skilled player, run 1 of the read
+| seed | run | days | end | earned | circuits | credits | science | titanium | paid, summed | least paid | goal paid | done |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 3535 | 3 | 1093 | forced | 10539 | 256 | 5734 | 370 | 348 | 6708 | 1.2% | 33.3% | 7 |
+| 3536 | 3 | 1093 | forced | 10551 | 256 | 5746 | 370 | 348 | 6720 | 1.2% | 33.4% | 7 |
+| 3537 | 3 | 1093 | forced | 10576 | 256 | 5771 | 370 | 348 | 6745 | 1.2% | 33.5% | 7 |
+| 3538 | 3 | 1093 | forced | 10559 | 256 | 5754 | 370 | 348 | 6728 | 1.2% | 33.4% | 7 |
+| 3539 | 3 | 1093 | forced | 10675 | 256 | 5870 | 370 | 348 | 6844 | 1.2% | 34.0% | 7 |
+| 3540 | 3 | 1098 | forced | 10396 | 282 | 3783 | 268 | 298 | 4631 | 1.3% | 23.0% | 7 |
+| 3541 | 3 | 1093 | forced | 10716 | 256 | 5911 | 370 | 348 | 6885 | 1.2% | 34.2% | 7 |
+| 3542 | 3 | 1093 | forced | 10589 | 256 | 5784 | 370 | 348 | 6758 | 1.2% | 33.6% | 7 |
+| median | | 1093 | | 10567 | 256 | 5762 | 370 | 348 | 6736 | 1.2% | 33.4% | 7 |
+
+8 careers of 1 run(s) in 0.80 s wall on 6 threads

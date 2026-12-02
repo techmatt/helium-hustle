@@ -132,36 +132,7 @@ const LANDMARKS: &[&str] = &[
     "quest:qtrade",
     "project:blueprint_archive",
     "project:lunar_cartography",
-    // 180, the skilled axis plans' three-run arc ([`ARC_LANDMARKS`]): run 2's play before
-    // rank 5, 1.6's (career-wide, so every later run's until a later phase), run 3's.
-    "run:2",
-    "quest:qa_voice",
-    "run:3",
 ];
-
-/// Landmarks only the skilled axis searches play (180: past run 1, the three-run arc).
-pub const ARC_LANDMARKS: &[&str] = &["run:2", "quest:qa_voice", "run:3"];
-
-/// Whether `p` plays the arc as Matt set it (2026-11-30; 180): run 2 retires at rank 5,
-/// not held open (its 1.6 phase retires and holds no boredom with Dream, nor does a run-2
-/// phase); run 3's own phase is the economy.
-pub fn retires_at_rank5(p: &Plan) -> bool {
-    let Some(v) = p.phases.iter().position(|ph| ph.from == "quest:qa_voice") else { return false };
-    let voice = &p.phases[v];
-    // Only run 3's phases after it, so it is run 2's phase from rank 5 on, and one at least
-    // (else run 3 retires at once too: 1.6 is career-wide).
-    let after = &p.phases[v + 1..];
-    voice.retire
-        && voice.sustain != Some(true)
-        && !after.is_empty()
-        && after.iter().all(|ph| ph.from == "run:3" && !ph.retire)
-        && p.phases.iter().all(|ph| ph.from != "run:2" || ph.sustain != Some(true))
-}
-
-/// Whether `p` has a phase from an arc landmark ([`ARC_LANDMARKS`]).
-pub fn uses_arc(p: &Plan) -> bool {
-    p.phases.iter().any(|ph| ARC_LANDMARKS.contains(&ph.from.as_str()))
-}
 
 /// Every plan one field away from `p`.
 pub fn neighbors(p: &Plan) -> Vec<Plan> {
@@ -235,10 +206,6 @@ pub fn neighbors(p: &Plan) -> Vec<Plan> {
             push(with(&|x| x.fund = f.iter().map(|s| s.to_string()).collect()));
         }
         push(with(&|x| x.hold = !x.hold));
-        // An arc phase may retire the run at once (180: run 2 at rank 5).
-        if ARC_LANDMARKS.contains(&ph.from.as_str()) {
-            push(with(&|x| x.retire = !x.retire));
-        }
         for sd in [None, Some(150), Some(500)] {
             push(with(&|x| x.stale_days = sd));
         }
@@ -263,15 +230,6 @@ pub fn neighbors(p: &Plan) -> Vec<Plan> {
                 q.phases.remove(i);
                 q
             });
-        }
-    }
-    // Run 2's own phase (180), copying the phase before 1.6's, inserted before it: run 2
-    // otherwise plays run 1's last phase until rank 5.
-    if let Some(v) = p.phases.iter().position(|x| x.from == "quest:qa_voice") {
-        if v > 0 && p.phases.iter().all(|x| x.from != "run:2") {
-            let mut q = p.clone();
-            q.phases.insert(v, Phase { from: "run:2".into(), hold: false, ..p.phases[v - 1].clone() });
-            push(q);
         }
     }
     // A new phase after the last, copying it, at a later landmark.

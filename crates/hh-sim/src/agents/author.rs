@@ -8,7 +8,7 @@
 //! the main program depends on that gap. How it writes each program, by gap:
 //! docs/author.md (the table).
 //!
-//! With `cond` (default 1; the oracle runs 0) and program logic open, the
+//! With `cond` (default 1; the skilled player runs 0) and program logic open, the
 //! table gives way to condition programs, one text each, saved by name
 //! ([`SHIP`], [`DREAM_WATCH`], [`FUND_NAME`], [`MARKET_NAME`], [`BUILD_ORDER`])
 //! and loaded back (side programs at each new run, where they keep their
@@ -34,10 +34,9 @@
 //! `project_rate`), and retires once the run has bought nothing for
 //! `stale_days` days. docs/author.md says the same.
 //!
-//! The oracle steers it through [`Directives`] (a target, research, a
-//! project, funding, Dream held, market, pads, hoarding, program order); each
-//! one set changes the rules above where its doc says. Unset, as for the
-//! `author` and `casual` rungs, they change nothing.
+//! A plan's phase and the `commit` knob steer it through [`Directives`] (labs, a
+//! build order, research, funding, Dream held, market, pads, program order); each
+//! one set changes the rules above where its doc says. Unset, they change nothing.
 
 use std::collections::BTreeMap;
 
@@ -55,7 +54,6 @@ mod plain;
 mod plan_follow;
 mod templates;
 pub use directives::Directives;
-pub(crate) use directives::{PARALLEL, TRADE_QUEST, VOICE_QUEST};
 use directives::BANK_LABS;
 use templates::*;
 use super::{
@@ -123,10 +121,6 @@ const DREAM_FUEL_LOW: i64 = 5;
 /// Days without build-out progress after which a plan's build-out stops holding a
 /// capstone back (strategy, 178; the author's own stale-run days).
 const BUILD_STALL_DAYS: u64 = 300;
-
-/// Days a `skip` phase's build-order entry may make no progress before it is dropped
-/// (strategy, 183: the arc plans' unbuildable targets).
-pub(crate) const SKIP_DAYS: u64 = 60;
 
 /// Ideology axes in funding order, each with its rank-5 persistent project
 /// (mirrors content/projects.json; the order is strategy). Not the `commit` knob's
@@ -214,23 +208,13 @@ pub struct Author {
     /// The stale-run days without a plan's (the `stale_days` knob).
     own_stale: u64,
     /// The run and plan phase seen at the last look and the build-out's best progress in
-    /// them (a new high, not any change, since the oracle's plan options move the lab
-    /// count up and down).
+    /// them (a new high, not any change).
     out_seen: (u32, Option<usize>),
     out_best: u32,
-    /// The `skip` phase's stall clock (`SKIP_DAYS` count from it): the day the build-out
-    /// last grew, its phase began, or an entry was last dropped or deferred (183).
-    skip_day: u64,
     /// The capstone's stall clock (`BUILD_STALL_DAYS` count from it; 178: a build-out
     /// that stops progressing stops holding a capstone back): the day the build-out last
-    /// grew or its phase began. Apart from `skip_day` since 186: a long order deferring
-    /// entry after entry held run 3's credits back to its end.
+    /// grew or its phase began.
     grew_day: u64,
-    /// Build-order entries a `skip` phase dropped (183), cleared at a new phase or run.
-    skipped: Vec<(String, u32)>,
-    /// Build-order entries a `skip` phase moved to its order's end at their first stall
-    /// (186), cleared with `skipped`.
-    deferred: Vec<(String, u32)>,
     /// The planner under the author (189, the `econ` knob): what to build and research,
     /// in place of the builder's weights and [`RESEARCH`] ([`Author::consult`]).
     pub brain: Option<Brain>,
@@ -305,10 +289,7 @@ impl Author {
             own_stale: k.get("stale_days", 300).max(1) as u64,
             out_seen: (0, None),
             out_best: 0,
-            skip_day: 0,
             grew_day: 0,
-            skipped: Vec::new(),
-            deferred: Vec::new(),
             brain: Brain::new(k),
             no_tool: k.get("tool", 1) == 0,
             strategies: BTreeMap::new(),
@@ -413,18 +394,6 @@ impl Author {
                 (b.id.to_string(), res)
             })
             .collect();
-    }
-
-    /// Its look gaps (the oracle sets its own and its rollouts').
-    pub fn set_gaps(&mut self, min_gap: u64, max_gap: u64) {
-        self.min_gap = min_gap.max(1);
-        self.max_gap = max_gap.max(self.min_gap);
-    }
-
-    /// Days a run may buy nothing before it retires.
-    pub fn set_stale_days(&mut self, days: u64) {
-        self.stale_days = days.max(1);
-        self.own_stale = self.stale_days;
     }
 
     /// Whether a plan's build-out holds an open capstone back (178). One that hasn't moved
@@ -868,12 +837,12 @@ impl Author {
                     let share = (!self.dir.capstone_share.is_empty()).then(|| i64::from(self.dir.capstone_share.get(res).copied().unwrap_or(0)));
                     match res.as_str() {
                         "science" if self.brain.is_none() && science_short(v).is_some() => Fx::ZERO,
-                        // An arc plan's (any `share` phase's) wanted research waiting, Fund's
+                        // A `share` phase's wanted research waiting, Fund's
                         // and the tool's included, keeps the science (186: at a full science
                         // share run 3 never bought Propellant Synthesis, so never an Ice
                         // Extractor, and its Fabricators starved of ice).
                         "science" if share.is_some() && plan_research_waits => Fx::ZERO,
-                        // An arc plan's share (183): its percent of the surplus, in place of
+                        // A plan's `share` (183): its percent of the surplus, in place of
                         // the rules below; during the build-out still only what it spares
                         // (`BUILD_OUT_TAKES`: taking credits from a run's first day starved
                         // its Blueprints and buildings, a humanist run 3 funding credits alone).
@@ -1321,8 +1290,6 @@ impl Agent for Author {
             self.dir.labs = 0;
             self.dir.build.clear();
             self.dir.first_research.clear();
-            self.dir.skip = false;
-            self.dir.chain = false;
             self.consult(p);
             // Side-by-side projects it puts out of this run's reach give way to the rest.
             if let Some(a) = self.brain.as_ref().map(Brain::advice) {

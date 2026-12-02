@@ -134,7 +134,7 @@ for its detectors, 1,600 science for observing programs and analysis; no minimum
 Act 1 is a three-run arc, run 2 retiring at rank 5 and run 3 funding the Telescope from its
 economy). Each is one cost shared by the three axes, sized to the skilled player with its
 boredom tool and Promote off (191): 90% of what run 3 funds of it on the least of the seeds
-whose run 2 reached rank 5 (`axes --bank --knobs tool=0,promote=0`), rounded
+whose run 2 reached rank 5, rounded
 ([rulings/projects.md](../rulings/projects.md)). All four sit under the sanity floor (twice
 the largest cost of that resource among Act 1's other projects), which for the Telescope is
 a reported check, not a bound. Progress carries across runs within a timeline. Chemical Energy Initiative (2,000 credits, 2,000 propellant,

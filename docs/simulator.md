@@ -26,7 +26,6 @@ careers in game time, against the targets in [principles.md](principles.md).
 ```sh
 $S ladder                                     # the ladder: experiments/ladder.json (~20 s)
 $S ladder --agents author --humans mixed --seeds 8 --retirements 5   # any slice of it
-$S experiment experiments/ceiling.json        # the oracle beside the author (~20 min on 6 threads)
 $S experiment experiments/balance.json --out out/b   # any spec
 $S summarize out/experiments/ladder/games.jsonl      # each game's runs, milestones, career (mid-read too)
 $S compare --config-b configs/other.json      # two configs, paired on the same seeds
@@ -34,7 +33,7 @@ $S compare --set boredom.base_cap=500         # a param (or module.variant=name)
 $S balance                                    # the judge's missed targets, as balance: lines (~5 s)
 $S trace --agents author --retirements 2      # one career (the first agent at --first-seed; --retirements at least 1): actions, notes (#), the career log
 $S trace --lines                              # ... and each day's program lines run, in queue order
-$S trace --agents oracle --first-seed 2 --at 1500   # the state at a tick: what walls a run in
+$S trace --agents author --first-seed 2 --at 1500   # the state at a tick: what walls a run in
 $S trace --economy --run 3 --every 50   # a run over time: stocks, rates, buys, why
 $S agents                                     # the rungs (agents.md, *Roster*)
 $S speed                                      # native engine speed
@@ -63,7 +62,7 @@ at the end. `--json` prints the career's `GameResult` with the time use.
 
 ### Against a human
 
-**`vs-human LOG`** replays the log, plays each sim player (the ladder's less any oracle, or `--agents`) on the
+**`vs-human LOG`** replays the log, plays each sim player (the ladder's, or `--agents`) on the
 log's config, seed and scenario for as many ticks as the human played (`--ticks N` for more),
 and prints them beside the human: ticks, retirements, each run's length, credits and
 decisions (`+` marks the run under way), decisions and ticks a decision, buildings and
@@ -87,7 +86,7 @@ credits a day by run. **Human floor** (Matt, 147; a warning, never gating): an `
 column (`yes`: met at or before the human by run then day, or the human never did) on the
 milestones, main quests and first project; a run-1 one the skilled player is behind on
 prints `warning: human floor: ...` (`--json`: `human_floor`), and `warning_checks.py --human` runs it over every recorded, unaccelerated
-log. The skilled side's play: `trace --agents author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc --first-seed <seed>` when
+log. The skilled side's play: `trace --agents author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career --first-seed <seed>` when
 the log's config is the baseline's (146). Alone: no `--agents` or `--humans` (`--agent SPEC`: that player instead). A log from
 before 135 has no record and says so; one from before 147 has no quest or research rows on
 its side. Logs land where web/README.md, *Play logs*, says (Matt's in
@@ -121,8 +120,7 @@ goals before go unjudged. Plain `vs-human` refuses such a log (`--include-autopl
 adds knobs, `tool=0,promote=0` the tools-off player) from a new game; *medium*, the author
 on its coarse axis plan (`author:commit=k,plan=axis_<axis>_medium`) from a new game with
 Blueprint Archive, Lunar Cartography and Foundation Grant completed (`--fresh`: a new
-game, 170; searched on both, 171; `--handoff`: 165's stopgap; `--fixed`: 130's
-committed players, the strategy table and 131's run-1 rule, for a before/after). Each career
+game, 170; searched on both, 171; `--handoff`: 165's stopgap). Each career
 stops when this run's rank on its axis first reaches 5 (Friends in High Places) or after
 `--runs` runs; it prints the run and day, the projects done by then, and per run its days
 (`f` forced), best axis score as % of the rank-5 score, Supply Line's and Fund's days, each
@@ -130,8 +128,7 @@ project completed that run with its day (`ba@1012`) and the global projects done
 then a *Parity bars* table: each axis's result against the ideology-parity ruling's bars
 (rulings/sim.md), so a weak or broken axis shows as a number. It plays through
 `career::drive` (a `Watch` per caller). `--seeds`, `--first-seed`, `--skills`, `--axes`,
-`--set`, `--threads`. A thread with no case left plays the remaining cases' rollouts
-(`hh-sim::pool`): the same games, never more than `--threads` threads.
+`--set`, `--threads` (`hh-sim::pool`: the same games on any thread count).
 
 ### Grid reads
 

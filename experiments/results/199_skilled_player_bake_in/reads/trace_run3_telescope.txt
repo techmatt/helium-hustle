@@ -1,0 +1,34 @@
+read from checkpoint run3_telescope (Run 3: Telescope), run 3 day 0, its future reseeded per seed on seeds 3527..3527
+strategies [run3_telescope] of configs/sim/strategies.json, searched on rules revision 63 (seeds [1, 2, 3, 4, 5, 6])
+  run 3: spare steps on the best credit command open; sell titanium promoted; hurry a goal that fits the run; no boredom tool; pay the goal from 20% of the run; buy what pays back within 70% of the days left and nets 0% over its cost; up to 1 extra processor(s) a line; against a goal out of reach, buy what raises its least-paid cost from 0% of the run
+
+the skilled player, run 1 of the read
+| seed | run | days | end | earned | circuits | credits | science | titanium | paid, summed | least paid | goal paid | done |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 3527 | 3 | 1145 | forced | 5320 | 902 | 2235 | 918 | 785 | 4840 | 3.9% | 24.0% | 7 |
+| median | | 1145 | | 5320 | 902 | 2235 | 918 | 785 | 4840 | 3.9% | 24.0% | 7 |
+
+1 careers of 1 run(s) in 0.16 s wall on 1 threads
+
+the first seed's looks that bought or researched:
+day 30: target smelter, credits 6, processors 1, gap 10; goal qdeep_space_telescope [sell titanium promoted]: 100000 days of 1100 left, 5/d (0 launches), score 0%/d; chain [smelter solar_panel launch_pad]
+day 40: target solar_panel, credits 16, processors 1, gap 10; goal qdeep_space_telescope [sell titanium promoted]: 100000 days of 1090 left, 5/d (0 launches), score 0%/d; chain [solar_panel launch_pad]
+day 64: target launch_pad, credits 16, processors 1, gap 10; goal qdeep_space_telescope [sell titanium promoted]: 100000 days of 1070 left, 5/d (0 launches), score 0%/d; chain [launch_pad]
+day 100: target excavator, credits 46, processors 1, gap 2; goal qdeep_space_telescope [sell titanium promoted]: 100000 days of 1030 left, 5/d (0 launches), score 0%/d; least [excavator solar_panel fabricator research_lab]
+day 102: target solar_panel, credits 3, processors 1, gap 10; goal qdeep_space_telescope [sell titanium promoted]: 100000 days of 1030 left, 5/d (0 launches), score 0%/d; chain [solar_panel fabricator research_lab]
+day 138: target fabricator, credits 35, processors 1, gap 10; goal qdeep_space_telescope [sell titanium promoted]: 100000 days of 1000 left, 5/d (0 launches), score 0%/d; chain [fabricator research_lab]
+day 188: target research_lab, credits 25, processors 1, gap 10; goal qdeep_space_telescope [sell titanium promoted]: 100000 days of 950 left, 5/d (0 launches), score 0%/d; chain [research_lab]
+day 207: target storage_depot, credits 0, processors 1, gap 10; goal qdeep_space_telescope [sell titanium promoted]: 66651 days of 930 left, 5/d (0 launches), score 0%/d; least [storage_depot solar_panel fabricator]
+day 219: target solar_panel, credits 0, processors 1, gap 10; goal qdeep_space_telescope [sell titanium promoted]: 66639 days of 920 left, 5/d (0 launches), score 0%/d; chain [solar_panel fabricator]
+day 248: target fabricator, credits 44, processors 1, gap 10; goal qdeep_space_telescope [sell titanium promoted]: 66610 days of 890 left, 5/d (0 launches), score 0%/d; chain [fabricator]
+day 338: target excavator, credits 44, processors 1, gap 10; goal qdeep_space_telescope [sell titanium promoted]: 39970 days of 810 left, 5/d (0 launches), score 0%/d; least [excavator storage_depot solar_panel smelter]
+day 348: target storage_depot, credits 15, processors 1, gap 10; goal qdeep_space_telescope [sell titanium promoted]: 39960 days of 800 left, 5/d (0 launches), score 0%/d; chain [storage_depot solar_panel smelter]
+day 363: target solar_panel, credits 0, processors 1, gap 10; goal qdeep_space_telescope [sell titanium promoted]: 39945 days of 780 left, 5/d (0 launches), score 0%/d; chain [solar_panel smelter]
+day 463: target smelter, credits 28, processors 1, gap 7; goal qdeep_space_telescope [sell titanium promoted]: 39925 days of 680 left, 5/d (0 launches), score 0%/d; chain [smelter]
+day 470: target solar_panel, credits 3, processors 1, gap 10; goal qdeep_space_telescope [sell titanium promoted]: 24813 days of 670 left, 5/d (0 launches), score 0%/d; growth [solar_panel data_center]
+day 530: target data_center, credits 50, processors 1, gap 10; goal qdeep_space_telescope [sell titanium promoted]: 24753 days of 610 left, 5/d (0 launches), score 0%/d; chain [data_center]
+day 560: target smelter, credits 82, processors 1, gap 2; goal qdeep_space_telescope [sell titanium promoted]: 24720 days of 580 left, 5/d (0 launches), score 0%/d; chain [smelter]
+day 562: target excavator, credits 2, processors 1, gap 10; goal qdeep_space_telescope [sell titanium promoted]: 24718 days of 580 left, 5/d (0 launches), score 0%/d; least [excavator fabricator]
+day 597: target fabricator, credits 0, processors 1, gap 10; goal qdeep_space_telescope [sell titanium promoted]: 24683 days of 550 left, 5/d (0 launches), score 0%/d; chain [fabricator]
+day 697: target -, credits 45, processors 1, gap 10; goal qdeep_space_telescope [sell titanium promoted]: 19520 days of 460 left, 5/d (0 launches), score 0%/d; wait []
+

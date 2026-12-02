@@ -123,12 +123,10 @@ impl Brain {
             Some(b) => cx.m.recipes.iter().enumerate().map(|(j, r)| r.stores.iter().filter(|x| x.0 == b).map(|x| x.1).sum::<Fx>() * (sim.n[j] - cx.n0[j]).max(Fx::ZERO)).sum(),
             None => Fx::ZERO,
         };
-        let gain = if (fl.bored == cx.flow0.bored && cap_add <= Fx::ZERO) || cx.left <= Fx::ZERO {
-            fl.credits - cx.flow0.credits
-        } else {
-            (fl.credits * Self::days_left_capped(cx.s, cx.v, fl.bored, cap_add) - cx.flow0.credits * cx.left) / cx.left
-        };
-        Ok(Eval { days, cost, goal, gain })
+        let same = (fl.bored == cx.flow0.bored && cap_add <= Fx::ZERO) || cx.left <= Fx::ZERO;
+        let left = if same { cx.left } else { Self::days_left_capped(cx.s, cx.v, fl.bored, cap_add) };
+        let gain = if same { fl.credits - cx.flow0.credits } else { (fl.credits * left - cx.flow0.credits * cx.left) / cx.left };
+        Ok(Eval { days, cost, goal, gain, left, st: sim.st })
     }
 
     /// The buildable building that makes the most of resource `i` for its price.

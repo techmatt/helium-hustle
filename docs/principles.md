@@ -80,9 +80,8 @@ and **decisions** (looks that applied an action), never speed-dependent. The lad
 `casual` (the author with a long minimum gap between looks, its spec's `min_gap`, on its own
 plan and knobs),
 `handsoff` (the author's first runs, then the best known loadout at each reset: how far
-automation alone carries a run, [experiments.md](experiments.md#measures)). Above them, in its own spec
-(`experiments/ceiling.json`), `oracle` (the ceiling: the author steered by rollouts that see
-the future; not read by the judge).
+automation alone carries a run, [experiments.md](experiments.md#measures)). The skilled player (the planner under the
+author, [agents.md](agents.md)) is read apart from the ladder, not by the judge.
 
 **Human models** (`configs/sim/humans.json`) are a separate, occasional projection of a career
 to real minutes: each decision takes `decide_s` seconds, and the gap to the next look plays its
@@ -119,7 +118,7 @@ takes.
 
 ## What limits income
 
-Found by the oracle (rev 3, [011's findings](../experiments/results/011_oracle_planner/README.md#findings-for-the-balance-work));
+Found by the oracle, a rollout player since removed (rev 3, [011's findings](../experiments/results/011_oracle_planner/README.md#findings-for-the-balance-work));
 a balance item starts here:
 
 - **Energy is the late wall.** Every source but Solar Panel sits behind a global project
@@ -127,7 +126,7 @@ a balance item starts here:
   energy at 0, income topped out short of M6's rate. Programs, Dream and Promote all draw on
   it.
 - **Demand stops binding under Promote.** One processor promoting what ships holds He-3 and
-  circuits at the demand ceiling; the oracle researches Trade Promotion first in most
+  circuits at the demand ceiling; the oracle researched Trade Promotion first in most
   runs.
 - **Dream stretches a run but no longer holds it:** flat relief is strong in the early
   phases and is outgrown by the escalation ([scaffold.md](scaffold.md), *Flat relief*), so

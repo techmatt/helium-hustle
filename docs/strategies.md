@@ -1,7 +1,8 @@
 # Strategies
 
-How the skilled sim player decides what a run is for (Matt, 2026-12-01; 197; the rulings:
-[rulings/sim-players.md](rulings/sim-players.md)). Two parts: a **search** that runs
+How the skilled sim player decides what a run is for (Matt, 2026-12-01; 197, 199; the
+rulings: [rulings/sim-players.md](rulings/sim-players.md)). It is the one way this repo
+plays skilled. Two parts: a **search** that runs
 offline, for minutes, and a **player** that plays what the search found in well under a
 second a run, with no rollouts of its own. The player and its model:
 [planner.md](planner.md).
@@ -21,6 +22,7 @@ The planner's model still works out every purchase; a strategy holds no building
 | `pay_from` | Percent of the run's expected days before which nothing is paid into a project and Fund is not seated: the run grows first. (What a full store would spill is paid meanwhile, and paying starts sooner where a project's most a day would leave something unpaid at the run's end.) |
 | `fit`, `margin` | Growth's patience: a purchase is made when the days to afford it plus the days to pay it back fit `fit` percent of the days left, and it nets `margin` percent over its cost by the run's end. |
 | `procs` | Processors a line's chain may add ahead. |
+| `goal_from` | Against a quest's project out of the run's reach: the percent of the run's expected days from which growth buys the chain that most raises the project's least-paid cost by the run's end (a credit growth chain first when that gets it sooner). 100: never, growth weighs credits alone. |
 
 The ids a strategy names (a command, a good) are data the search found from content. No
 code names one ([planner.md](planner.md), *Names*).
@@ -52,9 +54,11 @@ the seeds and the axis it was searched on:
 cargo run --release -p hh-sim -- strategy regenerate
 ```
 
-A checkpoint start is searched from the saved checkpoint as it stands; when the
-checkpoints are stale too, regenerate the career alone first (`strategy search new
---seeds 6 --write`), then `checkpoints make`, then `strategy regenerate`.
+A checkpoint start is searched from the saved checkpoint as it stands, and the
+checkpoints are made by the Nationalist career's player. When the checkpoints are stale
+too, the order that searches each start once is the career (`strategy search new --seeds
+6 --write`), `checkpoints make`, each checkpoint start, then the other axes:
+`experiments/results/199_skilled_player_bake_in/search.sh`.
 
 ## The search
 
@@ -71,21 +75,51 @@ every RNG stream of the saved game from the read's seed (`strategize::reseed`): 
 start, another future. Until something random is touched (a launch's demand, an event) two
 seeds play alike.
 
-**The objective** (Matt, 197), compared in this order over the seeds' sum:
+**The objective** (Matt, 197 and 199), compared in this order over the seeds' sum:
 
 1. the main quests and kept projects done by the run's end;
 2. the day the last of them was done (a goal that can finish: the fewest days);
-3. what is paid into what is still open: each cost's paid share of the quest's project,
-   summed (a rank: the run's best score over the rank's), plus every other kept project's;
-4. that project's least-paid cost; the side quests done; the credits earned.
+3. for a goal still open, its **least-paid cost**: the lowest paid share among the costs
+   of the quest's project, the one it completes on (a rank: the run's best score over
+   the rank's; a run whose quest is neither: none);
+4. the paid shares summed (the quest's project's, plus every other kept project's);
+5. the side quests done; the credits earned.
 
-*Default (197, open):* line 3 is the sum, not the least-paid cost the project completes
-on, and "what the run leaves that the next one keeps" is read as lines 1 and 4's kept
-things, not a value for the next run's play.
+*Default (197, open):* "what the run leaves that the next one keeps" is read as lines 1
+and 5's kept things, not a value for the next run's play.
 
-**Cost** (197, six threads): a search plays about 3,300 runs for each run it searches,
-two to three minutes; the write-up has the measured times
-(`experiments/results/197_skilled_player_search_then_fast_policy/`).
+Credits earned come last: against a goal out of reach the best strategy stops growing
+its credit income once credits are no longer the least-paid cost (199, held-out seeds, from
+`run3_telescope`: 5,300 earned and every cost at least 3.9% paid, where the sum
+objective's strategy earned 9,200 and paid no science; from the save Matt played, 10,400
+and 7.0% against 31,500 and 1.7%).
+
+**Cost** (199, four or five threads): a search plays 3,600 to 4,100 runs for each run it
+searches, about four minutes; a new game's three runs about ten.
+
+## Known weak
+
+Accepted for now (Matt, 199); not to be chased without a new ruling.
+
+- **The Rationalist misses rank 5 in run 2** (96% of it on 16 of 16 held-out seeds; rank 5
+  in run 3 on 7), and **the Humanist's Telescope comes late** (run 3, day 1630, median).
+  The Nationalist arc missed on 1 of 16 held-out seeds (3540: run 1 ran long). The reads:
+  199's write-up.
+- **A new career never researches Propellant Synthesis** (199), so no run of it has ice,
+  and none builds the simulations line; `run3_telescope`, made by this player, earns 5,300
+  to 10,600 where the save Matt played (the older player's, which had bought it) earned
+  16,000 and more. It shows only after a run's fourth shipment, or once bought in an
+  earlier run: run 1 ships but no chain through it pays back there, and runs 2 and 3 ship
+  nothing, so it never shows. The next player item (Matt, 199).
+- **What was tried** (197): a strategy choice to buy research for the runs after (`learn`)
+  and the goal's own research waiting for the pay day. They fixed both and broke run 1 on
+  some seeds. The patch and its reads:
+  `experiments/results/197_skilled_player_search_then_fast_policy/tried_learn/`. The
+  search needs more seeds, or a score for a run by what the next run does with it, first.
+- **Goal growth looks one chain ahead** (199): it starts on a searched day, not when the
+  model says the credit engine is big enough, so the searched day swings the result (the
+  save Matt played: 7.0% least-paid and 10,400 earned from 30%; 3.7% and 33,300, the
+  credits paid in full, from 40% with pay-ins from 40%).
 
 ## Reading what it found
 

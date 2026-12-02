@@ -73,12 +73,14 @@ fn bad_input_is_a_usage_error() {
         vec!["objectives", "x.json", "--policy", "greedy"],
         vec!["frobnicate"],
         vec![],
-        // search (165): --stale takes no other option, no seeds, an unknown --require, and
-        // --require beside --agent are refused before any play.
+        // search (165): --stale takes no other option, no seeds and an unknown tier are
+        // refused before any play; the removed commands and options are unknown.
         vec!["search", "--stale", "--tier", "medium"],
-        vec!["search", "--eval", "skilled", "--seeds", "0"],
-        vec!["search", "--eval", "skilled", "--require", "propellant_synthesys"],
-        vec!["search", "--agent", "author", "--require", "propellant_synthesis"],
+        vec!["search", "--eval", "medium", "--seeds", "0"],
+        vec!["search", "--tier", "skilled"],
+        vec!["search", "--arc", "--tier", "axis_humanist_skilled"],
+        vec!["farm", "--fingerprint"],
+        vec!["axes", "--fixed"],
     ] {
         assert!(matches!(run(&args(&a)), Err(Fail::Usage(_))), "{a:?}");
     }
@@ -414,6 +416,7 @@ fn the_planner_under_the_author_is_pinned() {
 fn bad_grids_are_usage_errors() {
     for (agents, extra) in [
         ("smart", vec![]),
+        ("oracle", vec![]),
         ("planner:axis=1", vec![]),
         ("author:bogus=1", vec![]),
         ("author", vec!["--humans", "warp"]),
@@ -440,40 +443,6 @@ fn agents_keep_their_knobs_and_cope_with_one_program() {
     ))
     .unwrap();
     assert!(out.contains("| author:hand_gap=0,loads=10 |") && out.contains("| greedy |"), "{out}");
-}
-
-/// The oracle plans on copies of the game: its own game's record replays, a
-/// second play is the same game, a strategy pinned by its row in the table
-/// (trade) and its knobs parse, and both play the pinned games (an oracle
-/// refactor keeps them; see `PINNED`). The second play reads the full view: the oracle's
-/// games on the sim players' view are the same (`the_ladder_writes_results_and_plays_the_same_games_on_both_views`).
-#[test]
-#[ignore = "slow lane: oracle careers play thousands of rollouts (~9-15 s)"]
-fn the_oracle_plays_on_copies_and_its_game_replays() {
-    let _v = view_lock();
-    let dir = root("out/hh-sim-tests/oracle");
-    let player = "oracle:horizon=90,long=200,every=200,replan=1000,width=2";
-    let trade = hh_sim::agents::oracle::strategy_index("trade").unwrap();
-    let mut fingerprints = Vec::new();
-    // The second play on 4 threads: its 4 careers side by side.
-    for threads in ["1", "4"] {
-        let _full = (threads == "4").then(FullView::on);
-        let a = grid("experiment", &format!("{player},pinned=oracle:strategy={trade},horizon=60,long=100,every=400"), &[
-            "--out", &dir, "--threads", threads,
-        ]);
-        let out = run(&a).unwrap();
-        assert!(out.contains(&format!("| {player} |")) && out.contains("| pinned |"), "{out}");
-        let games = std::fs::read_to_string(format!("{dir}/games.jsonl")).unwrap();
-        for line in games.lines() {
-            let g: serde_json::Value = serde_json::from_str(line).unwrap();
-            assert_eq!(g["replay_ok"], true, "{line}");
-            fingerprints.push(g["fingerprint"].as_str().unwrap().to_string());
-        }
-    }
-    let half = fingerprints.len() / 2;
-    assert_eq!(fingerprints[..half], fingerprints[half..]);
-    // Seeds 1 and 2 of the oracle, then of the pinned one.
-    assert_eq!(fingerprints[..half], ["d4e06d8acb46b56d", "3a70d63483272cb5", "a51d487a71343a8f", "968666ea856d0b1e"]);
 }
 
 /// `--agents` splits players, not knobs: a knob's value may hold a `:` (a
@@ -514,8 +483,8 @@ fn trace_at_prints_the_state_at_a_tick() {
     assert!(matches!(run(&grid("experiment", "author", &["--at", "300"])), Err(Fail::Usage(_))));
 }
 
-/// Every standing spec (`experiments/*.json`: ladder, ceiling, balance) loads
-/// and builds its players; the ladder keeps the oracle out (ceiling.json's).
+/// Every standing spec (`experiments/*.json`: ladder, balance) loads and builds its
+/// players.
 #[test]
 fn every_standing_spec_loads() {
     let read = |p: &str| std::fs::read_to_string(root(p)).map_err(|e| format!("{p}: {e}"));
@@ -526,26 +495,11 @@ fn every_standing_spec_loads() {
         if path.extension().is_some_and(|x| x == "json") {
             let spec = hh_sim::experiment::Spec::from_json(&std::fs::read_to_string(&path).unwrap()).unwrap();
             let l = hh_sim::experiment::load(spec, &humans, &ms, &read).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
-            if l.spec.name == "ladder" {
-                assert!(l.spec.agents.iter().all(|a| hh_sim::agents::kind(a) != "oracle"), "{:?}", l.spec.agents);
-            }
             names.push(l.spec.name);
         }
     }
     names.sort();
-    assert_eq!(names, ["balance", "ceiling", "ladder"]);
-}
-
-/// A strategy pinned past the table's end is refused.
-#[test]
-fn the_oracle_refuses_a_strategy_past_its_table() {
-    let rows = hh_sim::agents::oracle::strategies().len();
-    assert!(matches!(run(&grid("experiment", &format!("oracle:strategy={rows}"), &[])), Err(Fail::Usage(_))));
-}
-
-#[test]
-fn the_oracle_refuses_an_unknown_knob() {
-    assert!(matches!(run(&grid("experiment", "oracle:peek=1", &[])), Err(Fail::Usage(_))));
+    assert_eq!(names, ["balance", "ladder"]);
 }
 
 #[test]
@@ -604,8 +558,8 @@ fn trace_lines_show_the_queue_in_order() {
 /// can't differ between native and wasm builds (docs/agents.md).
 #[test]
 fn agents_use_no_floats_or_hash_maps() {
-    // Every file under `agents/`, subfolders (`oracle/`) included, and
-    // `milestones.rs`, whose `Tracker` the oracle's decisions run through.
+    // Every file under `agents/`, subfolders (`planner/`) included, and
+    // `milestones.rs`.
     let src = format!("{}/src", env!("CARGO_MANIFEST_DIR"));
     let mut dirs = vec![std::path::PathBuf::from(format!("{src}/agents"))];
     let tracker = std::fs::read_to_string(format!("{src}/milestones.rs")).unwrap();
@@ -884,7 +838,6 @@ fn skilled_logs(tag: &str) -> SkilledLogs {
 }
 
 #[test]
-#[ignore = "slow lane: 600 days of the skilled player's rollouts (~20 s)"]
 fn vs_human_skilled_reads_the_play_record() {
     let SkilledLogs { msf, hf, bare, with, .. } = skilled_logs("rec");
     // No record (a log from before 135): said plainly.
@@ -909,7 +862,6 @@ fn vs_human_skilled_reads_the_play_record() {
 }
 
 #[test]
-#[ignore = "slow lane: 600 days of the skilled player's rollouts (~20 s)"]
 fn vs_human_skilled_reads_an_older_record_and_today_replays_best_effort() {
     let SkilledLogs { dir, msf, hf, with, lines, .. } = skilled_logs("rec2");
     // A record from before 147 (no `event` lines, a bare `run_end`) still reads: no

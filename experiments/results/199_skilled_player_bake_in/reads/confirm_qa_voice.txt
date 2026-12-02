@@ -1,0 +1,31 @@
+read from checkpoint qa_voice (1.5 — Friends in High Places), run 1 day 651, its future reseeded per seed on seeds 3535..3542
+strategies [qa_voice] of configs/sim/strategies.json, searched on rules revision 63 (seeds [1, 2, 3, 4, 5, 6])
+  run 1: spare steps on the best credit command open; hurry a goal that fits the run; boredom tool on; pay the goal from 0% of the run; buy what pays back within 85% of the days left and nets 0% over its cost; up to 1 extra processor(s) a line
+
+the skilled player, run 1 of the read
+| seed | run | days | end | earned | paid, summed | least paid | goal paid | done |
+|---|---|---|---|---|---|---|---|---|
+| 3535 | 1 | 1111 | forced | 5798 | 0 | 0.0% | 0.0% | 6 (day 980) |
+| 3536 | 1 | 1094 | forced | 5085 | 0 | 0.0% | 0.0% | 6 (day 1004) |
+| 3537 | 1 | 1111 | forced | 5974 | 0 | 0.0% | 0.0% | 6 (day 980) |
+| 3538 | 1 | 1094 | forced | 4933 | 0 | 0.0% | 0.0% | 6 (day 1004) |
+| 3539 | 1 | 1094 | forced | 4899 | 0 | 0.0% | 0.0% | 6 (day 1004) |
+| 3540 | 1 | 1095 | forced | 4987 | 0 | 0.0% | 0.0% | 6 (day 1003) |
+| 3541 | 1 | 1094 | forced | 4873 | 0 | 0.0% | 0.0% | 6 (day 1021) |
+| 3542 | 1 | 1111 | forced | 5924 | 0 | 0.0% | 0.0% | 6 (day 980) |
+| median | | 1094 | | 5036 | 0 | 0.0% | 0.0% | 6 |
+
+8 careers of 1 run(s) in 0.34 s wall on 6 threads
+
+the reference opening, from the same start, that run
+| seed | run | days | end | earned | paid, summed | least paid | goal paid | done |
+|---|---|---|---|---|---|---|---|---|
+| 3535 | 1 | 1120 | forced | 5674 | 0 | 0.0% | 0.0% | 4 |
+| 3536 | 1 | 1120 | forced | 5358 | 0 | 0.0% | 0.0% | 4 |
+| 3537 | 1 | 1120 | forced | 5662 | 0 | 0.0% | 0.0% | 4 |
+| 3538 | 1 | 1120 | forced | 5215 | 0 | 0.0% | 0.0% | 4 |
+| 3539 | 1 | 1120 | forced | 5321 | 0 | 0.0% | 0.0% | 4 |
+| 3540 | 1 | 1120 | forced | 5436 | 0 | 0.0% | 0.0% | 4 |
+| 3541 | 1 | 1120 | forced | 4953 | 0 | 0.0% | 0.0% | 4 |
+| 3542 | 1 | 1120 | forced | 5621 | 0 | 0.0% | 0.0% | 4 |
+| median | | 1120 | | 5397 | 0 | 0.0% | 0.0% | 4 |

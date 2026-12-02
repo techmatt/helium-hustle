@@ -40,7 +40,8 @@ pub struct Outcome {
     /// Paid into the goal, thousandths: the quest's project (each cost's paid share,
     /// summed) or rank (score over the rank's), plus every other kept project's.
     pub progress: i64,
-    /// The quest's project: its least-paid cost's share, thousandths.
+    /// The quest's project: its least-paid cost's share, thousandths (a rank: the
+    /// run's best score over the rank's).
     pub least: i64,
     /// Side quests done in the career.
     pub kept: i64,
@@ -51,11 +52,12 @@ pub struct Outcome {
 }
 
 impl Outcome {
-    /// Higher is better, compared in order (Matt's objective, 197): the goals done; the
-    /// fewest days to the last of them; then, for what is still open, the most paid in,
-    /// its least-paid cost, the side quests kept, and the credits earned.
+    /// Higher is better, compared in order (Matt's objective, 197 and 199): the goals
+    /// done; the fewest days to the last of them; then, for what is still open, the
+    /// goal's least-paid cost (the one a project completes on), the shares paid summed,
+    /// the side quests kept, and the credits earned.
     fn key(&self) -> [i64; 6] {
-        [self.done, self.finished.map_or(0, |d| 1_000_000 - d as i64), self.progress, self.least, self.kept, self.credits]
+        [self.done, self.finished.map_or(0, |d| 1_000_000 - d as i64), self.least, self.progress, self.kept, self.credits]
     }
 
     pub fn paid_sum(&self) -> i64 {
@@ -156,7 +158,8 @@ fn play_agent(state: &GameState, a: &mut dyn Agent, mut trace: Option<&mut Strin
         Some(Condition::IdeologyRankAny { rank } | Condition::IdeologyRank { rank, .. }) => {
             let all = hh_core::modules::ideology::score_for_rank(&s.rules, *rank);
             if all > Fx::ZERO {
-                progress += (best_score.max(Fx::ZERO).mul_int(1000) / all).floor_int().clamp(0, 1000);
+                least = (best_score.max(Fx::ZERO).mul_int(1000) / all).floor_int().clamp(0, 1000);
+                progress += least;
             }
         }
         _ => {}
@@ -228,21 +231,22 @@ fn dims() -> (Vec<Vec<Set>>, Vec<Vec<Set>>) {
     let pay: Vec<Set> = [0u32, 10, 20, 30, 40, 50, 60, 75].into_iter().map(|x| Box::new(move |s: &mut Strategy| s.pay_from = x) as Set).collect();
     let fit: Vec<Set> = [40u32, 55, 70, 85, 100].into_iter().map(|x| Box::new(move |s: &mut Strategy| s.fit = x) as Set).collect();
     let margin: Vec<Set> = [0u32, 25, 50, 100, 200].into_iter().map(|x| Box::new(move |s: &mut Strategy| s.margin = x) as Set).collect();
+    let goal: Vec<Set> = [100u32, 0, 10, 20, 30, 40, 60].into_iter().map(|x| Box::new(move |s: &mut Strategy| s.goal_from = x) as Set).collect();
     let procs: Vec<Set> = [0u32, 1, 2, 3].into_iter().map(|x| Box::new(move |s: &mut Strategy| s.procs = x) as Set).collect();
-    (vec![earn, export, tool, shortcuts, rest, pay_coarse], vec![procs, pay, fit, margin, first])
+    (vec![earn, export, tool, shortcuts, rest, pay_coarse], vec![goal, procs, pay, fit, margin, first])
 }
 
 fn score_text(key: [i64; 6], n: i64) -> String {
     let n = n.max(1);
     // The mean day holds only where every seed did a goal this run.
     let when = if key[1] > 1_000_000 * (n - 1) { format!("the last on day {} (mean); ", (1_000_000 * n - key[1]) / n) } else { String::new() };
-    format!("{} main quests and kept projects done (sum over {n} seeds); {when}{}.{}% of the open goal's costs paid, summed (mean); {} credits earned (mean)", key[0], key[2] / n / 10, key[2] / n % 10, key[5] / n)
+    format!("{} main quests and kept projects done (sum over {n} seeds); {when}the open goal's least-paid cost (a rank: its score) {}.{}% paid, its costs summed {}.{}% (mean); {} credits earned (mean)", key[0], key[2] / n / 10, key[2] / n % 10, key[3] / n / 10, key[3] / n % 10, key[5] / n)
 }
 
 /// The best strategy for the run under way in `states` (one per search seed). First every
 /// combination of the line choices (what the spare steps run, the export line, the
 /// boredom tool, hurrying, resting) at three pay-in days; then, from each of the best [`KEEP`], the timing
-/// choices (processors ahead, when to pay, growth's patience and margin) by coordinate
+/// choices (when goal growth starts, processors ahead, when to pay, growth's patience and margin) by coordinate
 /// ascent: each choice's values tried in turn with the others held, the best kept, until a
 /// whole pass changes nothing (at most three passes). Lines first: with one pass over all
 /// seven choices a run 2 settled on a slow export line it could not leave.
@@ -504,20 +508,22 @@ type Rows = Vec<(u64, Outcome)>;
 
 fn table(name: &str, rows: &[(u64, Outcome)], t: &mut String) {
     let res: Vec<String> = rows.iter().flat_map(|r| r.1.paid.keys().cloned()).collect::<std::collections::BTreeSet<_>>().into_iter().collect();
-    let _ = writeln!(t, "\n{name}\n| seed | run | days | end | earned | {}paid, summed | goal paid | done |", res.iter().map(|r| format!("{r} | ")).collect::<String>());
-    let _ = writeln!(t, "|---|---|---|---|---|{}---|---|---|", "---|".repeat(res.len()));
+    let _ = writeln!(t, "\n{name}\n| seed | run | days | end | earned | {}paid, summed | least paid | goal paid | done |", res.iter().map(|r| format!("{r} | ")).collect::<String>());
+    let _ = writeln!(t, "|---|---|---|---|---|{}---|---|---|---|", "---|".repeat(res.len()));
     let cells = |o: &Outcome| res.iter().map(|r| format!("{} | ", o.paid.get(r).copied().unwrap_or(0))).collect::<String>();
     for (seed, o) in rows {
-        let _ = writeln!(t, "| {seed} | {} | {} | {} | {} | {}{} | {}.{}% | {} |", o.run, o.days, if o.forced { "forced" } else { "retired" }, o.credits, cells(o), o.paid_sum(), o.progress / 10, o.progress % 10, o.finished.map_or(format!("{}", o.done), |d| format!("{} (day {d})", o.done)));
+        let _ = writeln!(t, "| {seed} | {} | {} | {} | {} | {}{} | {}.{}% | {}.{}% | {} |", o.run, o.days, if o.forced { "forced" } else { "retired" }, o.credits, cells(o), o.paid_sum(), o.least / 10, o.least % 10, o.progress / 10, o.progress % 10, o.finished.map_or(format!("{}", o.done), |d| format!("{} (day {d})", o.done)));
     }
     let med = |f: &dyn Fn(&Outcome) -> i64| median(rows.iter().map(|r| f(&r.1)).collect());
     let _ = writeln!(
         t,
-        "| median | | {} | | {} | {}{} | {}.{}% | {} |",
+        "| median | | {} | | {} | {}{} | {}.{}% | {}.{}% | {} |",
         med(&|o| o.days as i64),
         med(&|o| o.credits),
         res.iter().map(|r| format!("{} | ", med(&|o| o.paid.get(r).copied().unwrap_or(0)))).collect::<String>(),
         med(&|o| o.paid_sum()),
+        med(&|o| o.least) / 10,
+        med(&|o| o.least) % 10,
         med(&|o| o.progress) / 10,
         med(&|o| o.progress) % 10,
         med(&|o| o.done)
@@ -733,6 +739,6 @@ mod tests {
         reseed(&mut h, 8);
         assert!(g.rng.iter().all(|(k, s)| serde_json::to_string(s).ok() != serde_json::to_string(&h.rng[k]).ok()));
         let (lines, timing) = dims();
-        assert!(lines.len() == 6 && timing.len() == 5 && lines.iter().chain(&timing).all(|x| x.len() >= 2));
+        assert!(lines.len() == 6 && timing.len() == 6 && lines.iter().chain(&timing).all(|x| x.len() >= 2));
     }
 }

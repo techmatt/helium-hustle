@@ -10,7 +10,7 @@ the day), `configs/baseline.json`, `docs/rules/README.md` (*Modules*, *The day*)
 `docs/rules/<id>.md` page whose `<!-- params:<id> -->` block
 `hh-sim params --write` fills; a new event condition (quests and project unlocks share
 them), `content.rs` (`Condition`), `content/check.rs` (`condition_ok`), `modules/events.rs` (`holds`, `progress`, `kind`),
-`view/projects.rs` (`condition_text`) and `hh-sim`'s `agents/progress.rs` (`condition`).
+`view/projects.rs` (`condition_text`) and `hh-sim`'s `agents/planner/under/goal.rs`.
 
 **A new content field** goes on its row struct in `content.rs` (checks in `content/check.rs`).
 An optional one is an `Option` with `#[serde(default, skip_serializing_if = "Option::is_none")]`

@@ -43,14 +43,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "hh-farm"
-version = "0.1.0"
-dependencies = [
- "hh-sim",
- "wasm-bindgen",
-]
-
-[[package]]
 name = "hh-sim"
 version = "0.1.0"
 dependencies = [

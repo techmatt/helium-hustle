@@ -595,14 +595,12 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     if agent.is_some() {
         return usage("vs-human: --agent names the player --skilled sets beside the record (--agents for a replayed comparison)");
     }
-    // The ladder's players and human models unless given; never the oracle by
-    // default (its careers take minutes: `--agents oracle` asks for it).
+    // The ladder's players and human models unless given.
     let (agents, models) = match (agents, models) {
         (Some(a), Some(m)) => (a, m),
         (a, m) => {
             let spec = crate::experiment::Spec::from_json(&read(LADDER)?).map_err(|e| Fail::Usage(format!("{LADDER}: {e}")))?;
-            let ladder = spec.agents.into_iter().filter(|p| crate::agents::kind(p) != "oracle").collect();
-            (a.unwrap_or(ladder), m.unwrap_or(spec.humans))
+            (a.unwrap_or(spec.agents), m.unwrap_or(spec.humans))
         }
     };
     // The best-player comparison needs one of these (134: `--agents ""` panicked after the

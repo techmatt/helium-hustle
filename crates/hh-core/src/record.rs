@@ -120,7 +120,7 @@ impl Session {
     }
 
     /// A copy of the game from here on, with an empty record: a sandbox to
-    /// try moves in (the oracle's rollouts). Its actions never reach this
+    /// try moves in (a sim read's reference play). Its actions never reach this
     /// session's record.
     pub fn fork(&self) -> Session {
         Session {

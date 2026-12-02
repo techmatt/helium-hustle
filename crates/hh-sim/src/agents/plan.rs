@@ -75,10 +75,6 @@ pub struct Plan {
     /// phases replace 131's hard-wired run-1 rule (labs, bank, side-by-side funding).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub axis: Option<String>,
-    /// The arc parameters the phases were compiled from (183, `search::arc`): a skilled
-    /// axis plan's integers, kept so a later search starts from them.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub arc: Vec<i64>,
     pub phases: Vec<Phase>,
 }
 
@@ -143,16 +139,6 @@ pub struct Phase {
     /// its 1.6 phase's).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub retire: bool,
-    /// Skip build-order entries that make no progress instead of stalling on them (183:
-    /// the arc plans' targets, `search::arc`).
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub skip: bool,
-    /// An arc plan's run-3 circuits chain (186, `search::arc`): its `research` before
-    /// Fund's and the axis tool's (Propellant Synthesis waited behind them to day 700, the
-    /// Fabricators without ice), and with `skip` a stalled entry deferred to the order's
-    /// end once, then dropped alone, the building's later entries kept.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub chain: bool,
     /// The capstone's share of each resource's surplus, in percent (183).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub share: BTreeMap<String, u32>,
@@ -168,11 +154,6 @@ fn is_zero(x: &u32) -> bool {
 
 /// Whether a landmark is met in the view.
 pub fn met(v: &View, landmark: &str) -> bool {
-    // `a+b` (183): both met (an arc plan's run-2 phase, `run:2+<run 1's last landmark>`,
-    // starts once run 2's opening has reached where run 1's last phase began).
-    if let Some((a, b)) = landmark.split_once('+') {
-        return met(v, a) && met(v, b);
-    }
     match landmark.split_once(':') {
         None => landmark == "start",
         Some(("quest", id)) => v.completed_quests.contains(&id),
@@ -196,7 +177,7 @@ impl Plan {
     }
 
     /// Sets the phase's fields on `dir`; returns the stale-run days it sets. Switches
-    /// the phase leaves unset keep `dir`'s (the author's own, or the oracle's).
+    /// the phase leaves unset keep `dir`'s (the author's own).
     pub fn apply(&self, v: &View, dir: &mut Directives) -> Option<u64> {
         if let Some(axis) = &self.axis {
             dir.commit = Some(axis.clone());
@@ -214,8 +195,9 @@ impl Plan {
         dir.first_research = ph.research.clone();
         dir.bank_for = ph.bank.clone();
         dir.side_by_side = ph.fund.clone();
-        // `hold` keeps run 1 alone (most tiers' searches score run 1; 180's arc retires run
-        // 2 by a phase's `retire`); later runs retire by the author's own rule.
+        // `hold` keeps run 1 alone (the run-1 tiers' searches score run 1; the skilled
+        // player's arc retires run 2 by a phase's `retire`); later runs retire by the
+        // author's own rule.
         dir.hold = (ph.hold && v.run == 1) || ph.only;
         dir.only = ph.only;
         dir.diversify = ph.diversify.unwrap_or(dir.diversify);
@@ -225,8 +207,6 @@ impl Plan {
         dir.retire_now = ph.retire;
         dir.pause = ph.pause;
         dir.buy_science = ph.science.unwrap_or(false);
-        dir.skip = ph.skip;
-        dir.chain = ph.chain;
         dir.capstone_share = ph.share.clone();
         // Run 1 alone, as `hold` (148): later runs retire by the player's own rule.
         ph.stale_days.filter(|_| v.run == 1)
@@ -295,7 +275,7 @@ mod tests {
     #[test]
     fn the_plan_file_parses() {
         let f = PlanFile::parse(plans_text().unwrap()).unwrap();
-        for t in ["skilled", "medium"] {
+        for t in ["medium", "casual", "axis_humanist_medium", "axis_nationalist_medium", "axis_rationalist_medium"] {
             assert!(f.tiers.contains_key(t), "tier {t}");
         }
         for p in f.tiers.values().chain(f.seeds.values()) {

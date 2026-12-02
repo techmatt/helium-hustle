@@ -16,8 +16,8 @@ use crate::view::View;
 
 #[derive(Clone)]
 pub struct Rules {
-    /// Shared with every game it starts and every copy of it (`Session::fork`, the
-    /// oracle's rollouts), so neither copies the config.
+    /// Shared with every game it starts and every copy of it (`Session::fork`),
+    /// so neither copies the config.
     pub config: Arc<Config>,
     pub config_hash: String,
     /// Every module's params (shared by copies, as the config).

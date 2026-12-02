@@ -67,7 +67,7 @@ use crate::agents::{amount, roles, Knobs};
 mod chains;
 mod goal;
 
-pub const KNOBS: &[&str] = &["econ", "demand", "promoted", "feasible", "pause_idle", "promo", "late_power", "slow_makers", "line", "quick", "margin", "rank_run", "acts", "replan", "fit", "sci_buy"];
+pub const KNOBS: &[&str] = &["econ", "demand", "promoted", "feasible", "pause_idle", "promo", "late_power", "slow_makers", "quick", "margin", "rank_run", "acts", "replan", "fit", "sci_buy"];
 
 /// Days that stand for "never".
 pub(super) const NEVER: i64 = 100_000;
@@ -118,10 +118,10 @@ impl Policy {
     }
 }
 
-/// What the planner offers at a look: the build slot's alternatives and the research slot.
+/// What the planner offers at a look: the build slot's chain and the research slot.
 #[derive(Debug, Clone)]
 pub struct Offer {
-    pub builds: Vec<Proposal>,
+    pub build: Proposal,
     pub research: Option<String>,
     /// The research is the head of the chain under way (its rest follows once bought).
     main_head: bool,
@@ -203,9 +203,6 @@ pub struct Brain {
     /// its export line.
     pub strat: Strategy,
     pub policy: Policy,
-    /// A strategy held all career, for a read (`line`: 1 the first Promote's good ahead
-    /// of the baskets, 2 behind them; 0: the engine's choice).
-    line: i64,
     /// The rest of the chain being bought, after the piece the advice names: followed
     /// piece by piece while each is bought within `replan` days (a chain re-chosen at
     /// every piece flipped between making titanium and buying it).
@@ -244,6 +241,12 @@ struct Eval {
     /// Credits a day added while buying (Fund unseated), as a share of what the run earns
     /// over its days left: what growth weighs.
     gain: Fx,
+    /// The run's days left from now once the chain stands (its steps' boredom and any
+    /// boredom cap it adds counted).
+    left: Fx,
+    /// The model's stock once the chain stands: what was on hand, what came in over the
+    /// wait (to each cap), less what the chain's pieces took.
+    st: Vec<Fx>,
 }
 
 /// Amounts to pay in: resource, amount left, the most a day.
@@ -313,7 +316,6 @@ impl Brain {
             science_spoken: false,
             strat: Strategy::default(),
             policy: Policy::default(),
-            line: k.get("line", 0),
             kept: Vec::new(),
         })
     }
@@ -496,6 +498,79 @@ impl Brain {
         out.into_iter().map(|x| x.1).collect()
     }
 
+    /// Against a quest's project out of the run's reach, from the strategy's `goal_from`
+    /// percent of the run's expected days (199; Matt's ruling: such a run plays for the
+    /// project's least-paid cost, the one it completes on): the chain after which the
+    /// least-paid cost's share stands highest at the run's end, by the model. A cost's
+    /// share then is what is paid, what the model's stock holds once the chain stands and
+    /// what still comes in over the days left from then, over what the project asks.
+    /// (The stock over a chain's wait is the model's, held to each store's cap and at the
+    /// rates before Fund is seated; with no chain it is today's stock and rates.)
+    /// A credit growth chain goes first when buying it first gets that chain sooner.
+    /// None when no chain raises it: credit growth goes on.
+    fn least_growth(&self, cx: &Cx, evals: &[(Vec<Item>, Eval)], growth: &[Proposal]) -> Option<Proposal> {
+        let v = cx.v;
+        if !self.hopeless || self.strat.goal_from >= 100 {
+            return None;
+        }
+        let total = v.day as i64 + cx.left.floor_int().max(0);
+        if (v.day as i64) * 100 < i64::from(self.strat.goal_from) * total {
+            return None;
+        }
+        let e = v.quest.as_ref().and_then(|q| content().events.iter().find(|e| e.id.as_str() == &*q.id))?;
+        let Condition::ProjectCompleted { project } = &e.condition else { return None };
+        let p = v.projects.iter().find(|p| p.id == project.as_str() && !p.completed)?;
+        // The least share and the shares' sum (each of 1) at the run's end.
+        let shares = |fl: &Flow, wait: Fx, left: Fx, st: &[Fx]| -> (Fx, Fx) {
+            let days = (left - wait).max(Fx::ZERO);
+            let (mut least, mut sum) = (Fx::ONE, Fx::ZERO);
+            for (res, cost) in p.costs.iter().filter(|x| *x.1 > Fx::ZERO) {
+                let i = cx.m.idx(res);
+                let paid = p.progress.get(res).copied().unwrap_or(Fx::ZERO);
+                let rate = if i == cx.e.credits { fl.credits } else { fl.made[i] };
+                let mut got = st[i].max(Fx::ZERO) + rate.max(Fx::ZERO) * days;
+                if let Some(most) = p.max_rates.get(res).copied().filter(|m| *m > Fx::ZERO) {
+                    got = got.min(most * left);
+                }
+                let share = (paid + got).min(*cost) / *cost;
+                least = least.min(share);
+                sum += share;
+            }
+            (least, sum)
+        };
+        let now = shares(&cx.goal0, Fx::ZERO, cx.left, &cx.st);
+        let step = Fx::ONE.mul_ratio(1, 10_000);
+        let (_, chain, alone) = evals
+            .iter()
+            // (One that could not stand before the run ends is no chain to buy: its
+            // stock would count income from past the run's end.)
+            .filter(|(chain, ev)| !chain.is_empty() && ev.days < ev.left)
+            .map(|(chain, ev)| (shares(&ev.goal, ev.days, ev.left, &ev.st), chain, ev.days))
+            .filter(|(s, _, _)| s.0 >= now.0 + step)
+            .max_by(|a, b| a.0.cmp(&b.0).then(b.1.len().cmp(&a.1.len())))?;
+        let sooner = growth
+            .iter()
+            .filter(|g| matches!(g.chain.first(), Some(Item::Build(_))))
+            .take(5)
+            .filter_map(|g| {
+                // What both chains name is bought once.
+                let mut spare = g.chain.clone();
+                let rest = chain.iter().filter(|it| match spare.iter().position(|x| x == *it) {
+                    Some(i) => {
+                        spare.remove(i);
+                        false
+                    }
+                    None => true,
+                });
+                let both: Vec<Item> = g.chain.iter().chain(rest).cloned().collect();
+                Self::eval(cx, &both).map(|ev| (ev.days, g))
+            })
+            .filter(|(days, _)| *days + Fx::ONE < alone)
+            .min_by_key(|(days, _)| *days)
+            .map(|(_, g)| Proposal { chain: g.chain.clone(), recoup: Fx::ZERO, why: "least, growth first" });
+        Some(sooner.unwrap_or(Proposal { chain: chain.clone(), recoup: Fx::ZERO, why: "least" }))
+    }
+
     /// Sets what the goal changes in the model: goods its basket asks for are not sold,
     /// and a lab is counted (and advised) as paused when no research on the critical path,
     /// no Promote's research and no basket asks for science. (The rule is written for any
@@ -558,9 +633,8 @@ impl Brain {
         cx.goal0 = cx.e.flow(&cx.m, &cx.n0, cx.side, true, &[]);
     }
 
-    /// The ways to go on from here. The build slot's alternatives come with the model's
-    /// pick first, more than one only when the choice is between growth chains (and buying
-    /// nothing). The research slot is filled beside it: the research of the chain
+    /// The way to go on from here. The build slot holds the model's pick (an empty chain:
+    /// buy nothing for now). The research slot is filled beside it: the research of the chain
     /// followed (a growth chain's too, while nothing critical is being bought), else what
     /// the critical path waits on, else the best growth research.
     /// `side`: processors on the author's side programs but Fund's and the market's;
@@ -570,7 +644,7 @@ impl Brain {
         // With the strategy's `rest` (197): while nothing is being bought and no goal
         // still owes credits, the spare steps leave a command that adds boredom for the
         // best that adds none. Credits with no use are not worth the run's days.
-        let buying = offer.builds.iter().any(|p| !p.chain.is_empty()) || offer.research.is_some();
+        let buying = !offer.build.chain.is_empty() || offer.research.is_some();
         if self.strat.rest && !buying && !self.owes_credits {
             self.fill = self.fill_quiet.clone();
         }
@@ -578,10 +652,6 @@ impl Brain {
     }
 
     fn propose_inner(&mut self, s: &Session, v: &View, dir: &Directives, side: i64, funding: i64) -> Offer {
-        if self.line > 0 && self.promote && self.policy.export.is_none() {
-            let good = content().commands.iter().find_map(|c| if let Some(CommandEffect::Promote { good }) = &c.effect { v.pad_goods.iter().find(|g| *g == good).cloned() } else { None });
-            self.policy = Policy { export: good, first: self.line == 1 };
-        }
         let mut cx = self.cx(s, v, dir, side);
         if cx.e.fund.is_none() && funding > 0 {
             cx.side += funding;
@@ -685,8 +755,13 @@ impl Brain {
         // With nothing critical, the growth chain that nets the most is the chain to
         // follow even when a research heads it (197: only its research was taken, and a
         // line behind a research was never built).
+        // Against a goal out of reach (199): the chain that most raises the goal's
+        // least-paid cost by the run's end, from the strategy's `goal_from` day.
+        let main = main.or_else(|| self.least_growth(&cx, &evals, &growth));
         let main = main.or_else(|| growth.first().filter(|g| !pressed && !head_build(g)).cloned());
-        let mut offer = Offer { builds: Vec::new(), research: waiting, main_head: false, rest: Vec::new(), note };
+        // The build slot until something fills it: buy nothing for now.
+        let wait = Proposal { chain: Vec::new(), recoup: Fx::ZERO, why: "wait" };
+        let mut offer = Offer { build: wait, research: waiting, main_head: false, rest: Vec::new(), note };
         let shown = |id: &str| v.research.iter().any(|r| r.id == id && r.visible && !r.done);
         match main {
             Some(p) if head_build(&p) => {
@@ -694,7 +769,7 @@ impl Brain {
                 if offer.research.is_none() {
                     offer.research = p.chain.iter().find_map(|x| if let Item::Research(id) = x { Some(id.clone()).filter(|id| shown(id)) } else { None });
                 }
-                offer.builds.push(p);
+                offer.build = p;
                 return offer;
             }
             // Its head is research: science buys it. Meanwhile the chain's next building
@@ -709,7 +784,7 @@ impl Brain {
                 if let Some(i) = ahead {
                     let it = rest.remove(i);
                     offer.rest = rest;
-                    offer.builds.push(Proposal { chain: vec![it], recoup: Fx::ZERO, why: "ahead" });
+                    offer.build = Proposal { chain: vec![it], recoup: Fx::ZERO, why: "ahead" };
                     return offer;
                 }
                 offer.rest = rest;
@@ -718,7 +793,7 @@ impl Brain {
         }
         // Pressed with nothing critical to buy: the goal's basket takes the income.
         if pressed {
-            offer.builds.push(Proposal { chain: Vec::new(), recoup: Fx::ZERO, why: "pressed" });
+            offer.build = Proposal { chain: Vec::new(), recoup: Fx::ZERO, why: "pressed" };
             return offer;
         }
         // The research slot, when the critical path leaves it free: what opens Promote
@@ -741,16 +816,15 @@ impl Brain {
         if offer.research.is_some() {
             self.idle.retain(|id| !v.building(id).is_some_and(|b| b.produces.contains_key("science")));
         }
-        offer.builds.extend(growth.into_iter().find(|g| head_build(g)));
-        if offer.builds.is_empty() {
-            offer.builds.push(Proposal { chain: Vec::new(), recoup: Fx::ZERO, why: "wait" });
+        if let Some(g) = growth.into_iter().find(|g| head_build(g)) {
+            offer.build = g;
         }
         offer
     }
 
     /// Takes the offer's build as the standing advice.
     pub fn settle(&mut self, v: &View, offer: &Offer) {
-        let p = &offer.builds[0];
+        let p = &offer.build;
         let mut a = Advice { note: format!("{}; {} [{}]", offer.note, p.why, p.chain.iter().map(Item::id).collect::<Vec<_>>().join(" ")), drop: self.dropped.clone(), pause: self.idle.clone(), science_spoken: self.science_spoken, ..Advice::default() };
         a.research = offer.research.clone();
         // Science is bought with credits for a research cheap enough, or one the chain

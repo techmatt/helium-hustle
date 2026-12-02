@@ -5,8 +5,8 @@ every player follows, the builder it scores with, when it looks). Split from age
 (133) at the docs size margin.
 
 
-Its choices (target, research, projects, when to look) are in `author.rs`, what the oracle's,
-the committed players' and a plan's goals change in `author/directives.rs` (a plan's phase
+Its choices (target, research, projects, when to look) are in `author.rs`, what the
+committed players' and a plan's goals change in `author/directives.rs` (a plan's phase
 is set on them at each look: [agents.md](agents.md), *Plans*); every program text
 it writes, saved or not, is built in `author/templates.rs`. The rung that matters most: program authoring is the core skill. Its target is the best-scored
 building whose missing inputs can be made or bought; one short of an input nothing makes and no
@@ -38,9 +38,9 @@ How it writes the main program depends on the gap to its next look ([agents.md](
 | 2 | `dream` | 1 while boredom is past `dream_at`% of its cap and the run still builds |
 | 3 | `fund_<axis>`: the first of humanist, rationalist, nationalist whose persistent project isn't done | 1 when 3 or more are left |
 | 4 | `promote_<good>` per pad good, `disrupt_speculators` | 1 when 3 or more are left |
-| 5 (`construct`) | construction: `if Free land < its land and Credits > the land price` / `buy land` (while short of land); `if Credits > the target's price and <its scarcest other input> > its price` (a capped input as a percent of its cap now) / `build <target> up to owned + 1`; then the filler × 1 | 1 when 2 or more are left, once the game unlocks `if` and `build` (not under the oracle's `main_last`: the main program takes the slot) |
+| 5 (`construct`) | construction: `if Free land < its land and Credits > the land price` / `buy land` (while short of land); `if Credits > the target's price and <its scarcest other input> > its price` (a capped input as a percent of its cap now) / `build <target> up to owned + 1`; then the filler × 1 | 1 when 2 or more are left, once the game unlocks `if` and `build` (not under a plan's `main_last`: the main program takes the slot) |
 
-**Condition programs** (`cond` 1 once `if` is open; the oracle runs the table's, `cond` 0)
+**Condition programs** (`cond` 1 once `if` is open; the skilled player runs the table's, `cond` 0)
 read the game, not this look's counts, so each is saved once by name; side programs load at
 each reset and keep their lines while unassigned (`author/templates.rs`). Every `if` costs a
 step (rev 19) and a bare line that can't act costs the same one step, so they guard only what

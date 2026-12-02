@@ -118,6 +118,11 @@ export async function launch({ width, height, emulate = false, profileRoot, port
   };
   try {
     await send('Page.enable');
+    // Options' "Skip intro" (a development switch, default on) is off under every browser
+    // lane with page storage unless a script sets it: the checks see a new game as a player will, scene first.
+    await send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `try { if (localStorage.getItem('hh-skip-intro') === null) localStorage.setItem('hh-skip-intro', '0'); } catch {}`,
+    });
     await send('Runtime.enable');
     if (log) await send('Log.enable');
     if (emulate) await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });

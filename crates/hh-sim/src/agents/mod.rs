@@ -1,9 +1,8 @@
 //! The agent ladder (docs/agents.md): sim players that act only through the engine's
 //! actions, as the web client does, most of them reading only its view.
 //!
-//! An agent gets a [`Player`], which hands out the view and applies actions (the oracle
-//! also reads the state and plays ahead on a fork, the planner reads the session: the
-//! privileged seats). Each agent's randomness is its own stream, keyed
+//! An agent gets a [`Player`], which hands out the view and applies actions (the planner
+//! also reads the session: the privileged seat). Each agent's randomness is its own stream, keyed
 //! by the game seed and the agent's kind, so the same seed, config and agent
 //! give the same game. Agents use integers and `Fx` only (no floats), so a
 //! decision can't differ between native and wasm builds.
@@ -24,8 +23,6 @@ pub mod loadout;
 pub mod plan;
 pub mod strategy;
 pub mod planner;
-pub mod oracle;
-pub mod progress;
 pub mod random;
 pub mod roles;
 
@@ -62,22 +59,16 @@ impl<'a> Player<'a> {
         self.view.as_ref().expect("just built")
     }
 
-    /// The oracle's seat only (docs/agents.md): the whole state, and a copy of
-    /// the game to try moves on (its future included: seeded draws, events).
-    /// The other rungs read the view alone.
+    /// The whole state, for the watches that measure a game (`axes`, the searches,
+    /// `checkpoints`, `trace`). Agents read the view alone.
     pub fn state(&self) -> &hh_core::GameState {
         &self.s.state
     }
 
-    /// The oracle's seat (its milestone tracker) and the planner's (the rules, config
-    /// and state its model is built from, docs/rulings/sim-players.md): the session.
+    /// The planner's seat (the rules, config and state its model is built from,
+    /// docs/rulings/sim-players.md) and the watches': the session.
     pub fn session(&self) -> &Session {
         self.s
-    }
-
-    /// The oracle's seat only: a copy of the game to play ahead on.
-    pub fn fork(&self) -> Session {
-        self.s.fork()
     }
 
     /// Applies an action; an illegal one changes nothing and returns its error.
@@ -165,8 +156,8 @@ impl Knobs {
     }
 }
 
-/// The rungs. `oracle` is the ceiling, the author steered by rollouts. (The skilled tier
-/// is no rung of its own: the author with the `econ` knob, [`SKILLED`].)
+/// The rungs. (The skilled tier is no rung of its own: the author with the `econ` knob,
+/// [`skilled`].)
 ///
 /// Where each one acts, for a rule that needs every player to make a new move:
 /// - `random`: `random.rs` `Random::act`, then [`pick_cargo`] and [`hand_launch`].
@@ -180,15 +171,12 @@ impl Knobs {
 ///   then `HandsOff::load` at each reset puts in the loadout file's lines
 ///   (`configs/sim/handsoff_loadout.txt`, or its `loadout=<path>`): its pads
 ///   move only by those lines.
-/// - `oracle`: `oracle/mod.rs` `Oracle::act`: the author's hands, steered by
-///   rollouts.
 /// - Not a sim player: hh-core's golden script (`driver.rs`) has its own hand.
 pub const RUNGS: &[(&str, &str)] = &[
     ("random", "uniform over the actions the view offers"),
     ("greedy", "scored build order, one hand-picked command at a time"),
     ("author", "the builder plus programs written from templates, research, projects, Dream"),
     ("handsoff", "the author until `if` opens, then the best known loadout (a file) loaded at each reset; one hand: a stale-run retirement"),
-    ("oracle", "the author steered by rollouts on copies of the game (the future included): run strategies, then tactics"),
 ];
 
 /// The skilled tier (Matt, 191): the planner under the author (docs/planner.md) on its
@@ -257,14 +245,14 @@ pub fn kind(player: &str) -> &str {
 }
 
 /// Builds an agent from its spec (`[name=]kind[:key=value,...]`) for a game
-/// seed. `ms` are the milestones the career is measured against (the oracle
-/// scores them in its rollouts).
+/// seed. `_ms` are the milestones the career is measured against (no rung reads them
+/// today).
 ///
 /// Knob values are integers, but one: `handsoff`'s `loadout=<path>` plays
 /// another loadout file instead of the built-in one (native only: a loadout
 /// sweep is one ladder of named variants, no rebuild; the path can't hold a
 /// `,`, the knob separator).
-pub fn build(player: &str, seed: u64, ms: &Milestones) -> Result<Box<dyn Agent>, String> {
+pub fn build(player: &str, seed: u64, _ms: &Milestones) -> Result<Box<dyn Agent>, String> {
     let spec = named(player).1;
     let (kind, rest) = spec.split_once(':').unwrap_or((spec, ""));
     let mut knobs = BTreeMap::new();
@@ -279,7 +267,7 @@ pub fn build(player: &str, seed: u64, ms: &Milestones) -> Result<Box<dyn Agent>,
         }
         // `plan=<name>`: a tier or seed plan of the plan file (`plan.rs`), or a path to
         // a plan's JSON (native only).
-        if (kind == "author" || kind == "oracle") && k == "plan" {
+        if kind == "author" && k == "plan" {
             plan = Some(read_plan(v)?);
             continue;
         }
@@ -323,10 +311,6 @@ pub fn build(player: &str, seed: u64, ms: &Milestones) -> Result<Box<dyn Agent>,
             let text = loadout_path.map(read_loadout).transpose()?;
             let file = loadout_path.zip(text.as_deref());
             Ok(Box::new(handsoff::HandsOff::new(&knobs, file)?))
-        }
-        "oracle" => {
-            knobs.check(oracle::KNOBS, kind)?;
-            Ok(Box::new(oracle::Oracle::new(&knobs, ms, plan)?))
         }
         _ => Err(format!(
             "unknown agent {kind:?} (rungs: {})",

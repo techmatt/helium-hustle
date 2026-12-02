@@ -1,7 +1,8 @@
-//! The oracle's and committed players' goals on top of the author's own
+//! A plan's and the committed players' goals on top of the author's own
 //! choices ([`Directives`]): one method per decision they change, asked by
-//! `author.rs` (the author's play) and set by the oracle (`oracle/`) and the
-//! `commit` knob. With none set each answers as the plain author plays.
+//! `author.rs` (the author's play) and set by the plan's phase (`plan.rs`), the
+//! planner under the author and the `commit` knob. With none set each answers as the
+//! plain author plays.
 //! A committed-player fix may also touch the author's `projects()` (the
 //! side-by-side [`PARALLEL`] funding), `programs()` (the tool's and Fund's
 //! seats) and `build()` (the bank's purchase gate).
@@ -13,8 +14,9 @@ use hh_core::{Fx, View};
 use super::{DREAM, MAIN, MARKET, PROJECTS, RESEARCH};
 use crate::agents::{amount, cap, command_cost, command_unlocked, roles};
 
-/// Goals a planner sets on top of the author's own choices (the oracle,
-/// docs/agents.md). Unset, the author plays as itself.
+/// Goals set on top of the author's own choices (a plan's phase, the `commit` knob;
+/// docs/agents.md). Unset, the author plays as itself. Nothing sets `target`,
+/// `research`, `project` or `hoard` today (they were the removed oracle's).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Directives {
     /// The building to save for, in place of the best-scored one.
@@ -35,8 +37,7 @@ pub struct Directives {
     /// Meant to buy all visible research, not only [`RESEARCH`], but a no-op
     /// today: `next_research` and `science_wanted` look only at the directed
     /// id and [`RESEARCH`], so it plays as the plain author (kept for the
-    /// oracle's strategy indices and the autopilot's second driver; whether
-    /// to make it work is open, docs/agents.md).
+    /// autopilot's second driver; whether to make it work is open, docs/agents.md).
     pub all_research: bool,
     /// Run the market program (Promote what ships, Disrupt) on one processor
     /// whenever two are free, not only three.
@@ -84,13 +85,6 @@ pub struct Directives {
     /// Played from a plan, any plan (148): a committed player's 131 run-1 rule (two
     /// labs, the bank during 1.4, [`PARALLEL`] side by side) gives way to the plan's phases.
     pub planned: bool,
-    /// A plan's `skip` (183): a build-order entry that makes no progress for
-    /// [`SKIP_DAYS`](super::SKIP_DAYS) is dropped for the rest of the phase, never stalled on
-    /// (with `chain`, deferred to the order's end first).
-    pub skip: bool,
-    /// A plan's `chain` (186): its research before Fund's and the tool's, and a stalled
-    /// build-order entry deferred once, then dropped alone.
-    pub chain: bool,
     /// A plan's `share` (183): an open capstone takes this percent of each resource's
     /// surplus (what is on hand, spread over the capstone days) from the first day,
     /// build-out or not; unset, the author's own capstone rule.
@@ -122,7 +116,7 @@ pub(super) const BANK_LABS: u32 = 2;
 /// these, and with none set each answers as the plain author plays.
 impl Directives {
     /// The command holding boredom down: Dream with a plan's `sustain`, committed or not
-    /// (180; the oracle's fixed table keeps its committed tool), else the committed axis's
+    /// (180), else the committed axis's
     /// tool (none for Nationalist, whose tool is a building).
     pub fn tool_command(&self) -> Option<&'static str> {
         if self.no_tool {
@@ -225,13 +219,11 @@ impl Directives {
     }
 
     /// Research in the order wanted: committed, Fund's; the directed one,
-    /// the committed tool's, then [`RESEARCH`].
-    /// A plan's `chain` phase (186) puts its own list first.
+    /// the committed tool's, a plan's own list, then [`RESEARCH`].
     pub(super) fn research_order(&self) -> impl Iterator<Item = &str> {
-        let own = if self.chain { self.first_research.as_slice() } else { &[] };
-        own.iter()
-            .map(String::as_str)
-            .chain(self.fund_research().iter().copied())
+        self.fund_research()
+            .iter()
+            .copied()
             .chain(self.research.as_deref())
             .chain(self.tool_research())
             .chain(self.first_research.iter().map(String::as_str))

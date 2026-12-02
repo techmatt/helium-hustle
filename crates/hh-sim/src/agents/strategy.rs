@@ -77,6 +77,19 @@ pub struct Strategy {
     /// this many more.
     #[serde(default = "one")]
     pub procs: u32,
+    /// Percent of the run's expected days from which, against a goal out of the run's
+    /// reach, growth buys the chain that most raises the goal's least-paid cost by the
+    /// run's end (199; 100: never, growth weighs credits alone).
+    #[serde(default = "never", skip_serializing_if = "is_never")]
+    pub goal_from: u32,
+}
+
+fn never() -> u32 {
+    100
+}
+
+fn is_never(x: &u32) -> bool {
+    *x >= 100
 }
 
 fn yes() -> bool {
@@ -97,7 +110,7 @@ fn one() -> u32 {
 
 impl Default for Strategy {
     fn default() -> Self {
-        Strategy { earn: None, export: None, export_first: false, shortcuts: true, rest: false, tool: true, pay_from: 0, fit: 70, margin: 0, procs: 1 }
+        Strategy { earn: None, export: None, export_first: false, shortcuts: true, rest: false, tool: true, pay_from: 0, fit: 70, margin: 0, procs: 1, goal_from: 100 }
     }
 }
 
@@ -114,14 +127,15 @@ impl Strategy {
             None => String::new(),
         };
         format!(
-            "{earn}{}{export}; {}; {}; pay the goal from {}% of the run; buy what pays back within {}% of the days left and nets {}% over its cost; up to {} extra processor(s) a line",
+            "{earn}{}{export}; {}; {}; pay the goal from {}% of the run; buy what pays back within {}% of the days left and nets {}% over its cost; up to {} extra processor(s) a line{}",
             if self.rest { ", and on one that adds no boredom once credits have no use" } else { "" },
             if self.shortcuts { "hurry a goal that fits the run" } else { "buy nothing just to hurry the goal" },
             if self.tool { "boredom tool on" } else { "no boredom tool" },
             self.pay_from,
             self.fit,
             self.margin,
-            self.procs
+            self.procs,
+            if self.goal_from < 100 { format!("; against a goal out of reach, buy what raises its least-paid cost from {}% of the run", self.goal_from) } else { String::new() }
         )
     }
 }

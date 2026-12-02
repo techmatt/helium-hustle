@@ -41,8 +41,13 @@ over days at the model's rates.
 
 **A goal out of the run's reach** (197: what it asks of the things already coming in takes
 over twice the run's days left, or the strategy's `pay_from` day has not come) is played for
-the most paid in by the run's end: no chain is bought for it, it presses nothing, growth
-decides, and the projects take what growth leaves. Before `pay_from` nothing is paid into a
+what is paid in by the run's end: it presses nothing, credit growth decides, and the projects
+take what growth leaves. From the strategy's `goal_from` day (199; a quest's project only)
+growth instead buys the chain after which the project's **least-paid cost** stands highest
+at the run's end by the model (`Brain::least_growth`: each cost's share is what is paid, what
+the model's stock holds once the chain stands and what still comes in over the days left
+from then; a chain that could not stand before the run ends is not weighed); a credit growth chain goes first when buying it first gets that chain sooner, and
+credit growth goes on when no chain raises the least share. Before `pay_from` nothing is paid into a
 project but what a full store would spill (a capped resource within a tenth of its cap,
 at the rate the buildings make it) and Fund is not seated; paying starts sooner on the day a project's most a day
 would otherwise leave something unpaid at the run's end.

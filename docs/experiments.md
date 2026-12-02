@@ -42,8 +42,7 @@ every building bought, the career's best ranks, the career's `timeline` and `for
 (`projects`; Strategic ones are only in `runs[].projects`), quests,
 sub-objectives and achievements at the end, its cell, the fingerprint and `replay_ok`),
 appended as each game finishes and rewritten in game order at the end: `summarize` reads it,
-a read still running included. The milestones
-(`--milestones`) are the oracle's too. Every command exits 1 if a game's record doesn't
+a read still running included. Every command exits 1 if a game's record doesn't
 replay to its state.
 `compare` prints the paired table (B minus A on the same seeds, mean difference and its
 standard error, per player; run 1's minutes under the spec's first human model) and both
@@ -82,14 +81,13 @@ After `ladder`'s and `experiment`'s tables, the engine's speed natively and in w
 ## Costs
 
 This machine, idle (137's figures, upper bounds): the ladder (5 players × 3 seeds, careers of
-20 retirements) about 19 s on 6 threads; `ceiling` about 20 minutes before 137 (not re-read
-since; its oracle careers play ~25% faster now, [oracle.md](oracle.md)); `balance` (4 careers) about 9 s (on mimalloc: half the Windows
+20 retirements) about 19 s on 6 threads; `balance` (4 careers) about 9 s (on mimalloc: half the Windows
 allocator's time); `playlog --today` on a 158-action log 0.3 s (`vs-human` not re-timed: no
 log on disk is on today's rules). The
 engine natively: ~79,000 ticks a second bare, ~3,200 with a view a tick (the ladder's
 footer). Other careers play 4,000-20,000 ticks a second, slower the more often their player
 looks (random and the author often, the casual author at most every `min_gap`): a view
-(~190-280 µs over the golden game's ticks 100-1500, more for a committed player) costs ten state copies, so a rollout that plays an agent is view-bound.
+(~190-280 µs over the golden game's ticks 100-1500, more for a committed player) costs ten state copies, so a search that plays an agent is view-bound.
 Where a skilled career's time goes, and what is left to gain:
 [137](../experiments/results/137_profiling_sim_speed/README.md).
 
@@ -114,8 +112,7 @@ to its retirement (or DAYS) and tables what it made, a day and in all, and when 
 Telescope finished (178). The three-run arc
 (180): `axes --skills skilled --window 100000 --follow --last-run 3` stops at run 3's end and
 tables what the Telescope was paid by then, in all: run 3's net is that less the *After rank
-5* row; `--bank` holds the Telescope open so the paid column is what the arc can fund
-(191's sizing: `experiments/results/191_market_boredom_rules_econ_tier_telescope/`). Find
+5* row. Find
 a funding wall with `trace --agents <spec> --at T` at run 3's last tick (its `progress:`
 line). What a run made between two ticks: `trace --at T` twice, its `run produced:` line;
 `--at` also prints the research held, each axis's score, rank and modifier, and the run's
@@ -130,27 +127,8 @@ untangling them (one variant deadlocked every career). A paired before/after use
 `--first-seed`; the seed-to-seed spread of run-1 project completion is wide (fresh seed triples of one player
 differ by as much), so a 3-seed difference of one or two cases is noise.
 
-## Farming a search
-
-An arc search step (`hh-sim search --arc`, [agents.md](agents.md)) is one batch of cases,
-conductor's "seed range" being the case range: `hh-sim farm <batch args> --seed F --games C
---out O` plays cases F to F + C (`--fingerprint`: rules, content and plan-file hashes, two cases' hash).
-`--farm DIR` hands each step to `farm-seeds` (`scripts/farm/farm-seeds`, first on PATH, is a
-native stand-in for a test without a broker); without it the step plays on `--threads`.
-The wasm bundle is `crates/hh-farm`, built by `node scripts/farm/build.mjs BUNDLE`;
-`node scripts/farm/run.mjs BUNDLE F C OUT -- <batch args>` plays a shard in Node, and its
-output is byte-identical to native's (183: 12 cases on each axis,
-fingerprints equal). Wasm has no clock: sim code a bundle runs keeps `Instant` behind
-`cfg(not(target_arch = "wasm32"))` (it panicked as `unreachable`). Cost (183, quiet box):
-a case is ~0.35 s native, one thread, ~0.53 s in Node; a step of 26 coordinates is up to
-53 plans × seeds (424 cases at 8 seeds), ~30 s on 6 local threads. 185: browsers took most
-shards, merged output byte-identical to local. No worker joined? `chrome.exe --headless=new
---user-data-dir=<out dir> <url>` (`url`: conductor's `.conductor/remote/broker.json`) joins
-this box, but the broker grows a tab to every core (185: 12 beside 6 main slots). A cold bundle builds ~75 s: a
-shorter first job runs on the main box alone. `--write` changes the farm tree's key (a
-rebuild): searching axes at once, write after. The `[remote]` section (`native` is `hh-sim
-farm {args} --seed {first} --games {count} --out {out}`) is in conductor.toml, the
-planner's file.
+**Wasm has no clock:** `hh-sim` code that may run in the wasm build keeps `Instant`
+behind `cfg(not(target_arch = "wasm32"))` (183: it panicked there as `unreachable`).
 
 ## Reads against another revision
 
@@ -158,7 +136,7 @@ Every read of another tree runs from that tree's root (*Paths*, above): a base b
 the branch's worktree reads the branch's `configs/` and may fail to load them.
 
 **A sim-player change is read for every tier, not just its target.** The builder and the
-author are shared, and a loss can show only on a fresh seed (154: the skilled proxy lost
+author are shared, and a loss can show only on a fresh seed (154: one plan-run player lost
 Lunar Cartography on 3172 alone). The quick read is one player's run-1 table a seed:
 `hh-sim search --tier casual --agent SPEC --seeds N --first-seed S`, well under a second a
 seed (`experiments/results/154_sparse_look_play/read.sh` loops it over specs).

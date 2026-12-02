@@ -181,12 +181,13 @@ export function sideQuestPages(q: SideQuestView): StoryPage[] {
  * act's first quest's intro and comes after everything else due that tick (the finished
  * act's last completion included); when the act's first quest also finished in the same
  * tell, it comes before that quest's completion. Under the autopilot it doesn't play and
- * doesn't count as seen. */
+ * doesn't count as seen. With `skipIntro` a brand-new game's scene and first intro don't
+ * play (the scene counts as seen). */
 export function tellPages(
   v: View,
   mode: 'load' | 'intro' | 'play',
   t: Told,
-  opts: { pilot: boolean; hideSeen: boolean; fill: Fill; scenes?: SceneView[] },
+  opts: { pilot: boolean; hideSeen: boolean; fill: Fill; scenes?: SceneView[]; skipIntro?: boolean },
 ): StoryPage[] {
   // Popups due together (Matt, 140): the trigger-based ones first (side quests, events,
   // project completions), then the main-quest boundary last and together, never split: the
@@ -199,6 +200,9 @@ export function tellPages(
   const entering = !!quest && quest.id !== t.lastQuest && !t.opened.has(quest.id);
   const crossed = quest?.act != null && (fresh || (mode === 'play' && t.lastAct !== null && quest.act !== t.lastAct));
   const due = quest && entering && crossed && !opts.pilot ? sceneDue(quest, opts.scenes ?? [], t) : undefined;
+  // Options' "Skip intro" (a development switch): a brand-new game's opening scene and
+  // first intro don't play. The scene counts as seen, so its band in Story replays it.
+  const skip = fresh && !!opts.skipIntro;
   let placed = false;
   for (const q of v.story) {
     if (t.stories.has(q.id)) continue;
@@ -238,7 +242,9 @@ export function tellPages(
   if (due) t.scenes.add(due.id);
   if (quest && entering) {
     t.opened.add(quest.id);
-    if (due && !placed && due.quest === quest.id) scene.push(...scenePages(due));
+    if (skip) {
+      // Straight into play.
+    } else if (due && !placed && due.quest === quest.id) scene.push(...scenePages(due));
     else if (mode === 'play' || fresh) {
       // A scene whose objective is neither this quest nor one finished now (content
       // checks it is the act's): it still plays, then this quest's intro.

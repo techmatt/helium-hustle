@@ -137,7 +137,7 @@ hand checks and `tests/attention.rs`'s play-through. An edit to a scenario, or t
 - **Record** (`record.rs`, format `hh-record/1`): config, seed, scenario, actions
   `[{tick, action}]`, the final tick, fingerprint and rules revision. `Session` plays a
   game and keeps its record; `Session::fork` copies the game with an empty record (the
-  oracle's rollouts, [oracle.md](oracle.md)).
+  live autoplayer's handover, `axes --reference`'s side run).
 - **Fingerprint**: FNV-1a of the state's JSON less its config, 16 hex digits: it pins play;
   the config is pinned beside it by its hash (`Config::hash`).
 - **Web saves**: the state, tagged with `RULES_REVISION` and the config hash; a mismatch

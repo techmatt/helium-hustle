@@ -7,7 +7,7 @@
     "name": "1.1 — First Light",
     "named": false,
     "overrides": [],
-    "player": "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc",
+    "player": "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career",
     "quest": "qpower_boot_sequence",
     "rules_revision": 63,
     "run": 1,
@@ -22,7 +22,7 @@
     "name": "1.2 — First Shipment",
     "named": false,
     "overrides": [],
-    "player": "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc",
+    "player": "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career",
     "quest": "qfirst_shipment",
     "rules_revision": 63,
     "run": 1,
@@ -31,63 +31,63 @@
   },
   {
     "config_hash": "31d93ad1d0d09360",
-    "day": 221,
+    "day": 243,
     "format": "hh-checkpoint/1",
     "id": "qfull_load",
     "name": "1.3 — Full Load",
     "named": false,
     "overrides": [],
-    "player": "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc",
+    "player": "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career",
     "quest": "qfull_load",
     "rules_revision": 63,
     "run": 1,
     "seed": "193001",
-    "tick": 221
+    "tick": 243
   },
   {
     "config_hash": "31d93ad1d0d09360",
-    "day": 420,
+    "day": 472,
     "format": "hh-checkpoint/1",
     "id": "qtrade",
     "name": "1.4 — Supply Line",
     "named": false,
     "overrides": [],
-    "player": "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc",
+    "player": "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career",
     "quest": "qtrade",
     "rules_revision": 63,
     "run": 1,
     "seed": "193001",
-    "tick": 420
+    "tick": 472
   },
   {
     "config_hash": "31d93ad1d0d09360",
-    "day": 617,
+    "day": 651,
     "format": "hh-checkpoint/1",
     "id": "qa_voice",
     "name": "1.5 — Friends in High Places",
     "named": false,
     "overrides": [],
-    "player": "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc",
+    "player": "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career",
     "quest": "qa_voice",
     "rules_revision": 63,
     "run": 1,
     "seed": "193001",
-    "tick": 617
+    "tick": 651
   },
   {
     "config_hash": "31d93ad1d0d09360",
-    "day": 1183,
+    "day": 1140,
     "format": "hh-checkpoint/1",
     "id": "qdeep_space_telescope",
     "name": "1.6 — Deep Space Telescope",
     "named": false,
     "overrides": [],
-    "player": "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc",
+    "player": "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career",
     "quest": "qdeep_space_telescope",
     "rules_revision": 63,
     "run": 2,
     "seed": "193001",
-    "tick": 2506
+    "tick": 2233
   },
   {
     "config_hash": "31d93ad1d0d09360",
@@ -108,11 +108,11 @@
         "project": "deep_space_telescope"
       }
     ],
-    "player": "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc",
+    "player": "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career",
     "quest": "qdeep_space_telescope",
     "rules_revision": 63,
     "run": 3,
     "seed": "193001",
-    "tick": 2507
+    "tick": 2235
   }
 ]

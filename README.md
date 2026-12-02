@@ -54,7 +54,6 @@ cargo run -q --release -p hh-sim -- ladder   # the agent ladder: ~20 s
 cargo build --profile fast -p hh-sim         # a sim player's edit loop: target/fast/hh-sim.exe, ~20 s an edit (release: 50-100 s); never for a committed read
 node web/scripts/build-wasm.mjs              # -> web/src/wasm; ~80 s cold, <1 s when inputs are unchanged
 node scripts/wasm-smoke.mjs                  # native = wasm on that build; ~1 s
-node scripts/farm/build.mjs out/farm-bundle  # the remote workers' bundle (crates/hh-farm); ~100 s cold, ~35 s warm
 python scripts/warning_checks.py             # warning checks: ~1 s, up to 2 min when parity or balance runs (--help)
 cd web && npm ci && npm run dev              # the browser UI (web/README.md)
 cd web && npm run wasm && npm test           # the web fast lane, ~1.5 s once web/src/wasm exists
@@ -103,9 +102,10 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   `--write` restamps the file's `rules_revision`), then `hh-sim search --stale --write`
   (release; ~30 minutes if every tier moved) searches again only the tiers whose plan
   plays differently on the new rules, leaving a moved hand-picked tier (`chosen`, `kept`)
-  unwritten for a hand decision ([docs/agents.md](docs/agents.md), *Plans*). It skips the
-  skilled axis arc tiers, which are searched with `search --arc` instead. When the prompt
-  defers the search to a later item, a red `the_skilled_plan_finishes_both_run1_projects`
+  unwritten for a hand decision ([docs/agents.md](docs/agents.md), *Plans*). The skilled
+  player has no plan to search: its strategies are `hh-sim strategy regenerate`'s
+  ([docs/strategies.md](docs/strategies.md)). When the prompt
+  defers the search to a later item, a red plan-tier test
   (`search/mod.rs`) stays red and goes in `carry:`; `#[ignore]` can't park it (test-all runs
   ignored tests). While a plan-tier test is red, `cargo test --workspace` stops at its
   binary: `--no-fail-fast` runs the rest. Red since rules 62 (191): the casual plan's run-1

@@ -58,6 +58,14 @@ const CHEATS_KEY = 'hh.cheats';
 /** Options' "Hide popups for events you've already seen" ('0': off; on by default). */
 const HIDE_SEEN_POPUPS_KEY = 'hh-hide-seen-popups';
 
+/** Options' Misc switches: things to skip while developing (Matt, 199), not meant for the
+ * final game. One row a switch (its id, its label, its default); it is remembered per
+ * browser under `hh-skip-<id>` and read with `store.skips[id]`. Adding one: a row here
+ * and the place that reads it. */
+export const DEV_SKIPS = [{ id: 'intro', label: 'Skip intro (a new game starts straight in play; the scene still replays from Story)', on: true }] as const;
+export type DevSkip = (typeof DEV_SKIPS)[number]['id'];
+const skipKey = (id: DevSkip) => `hh-skip-${id}`;
+
 interface Game {
   state: string;
   seed: string;
@@ -98,6 +106,8 @@ export interface Store {
   storyPages: StoryPage[];
   /** "Hide popups for events you've already seen" (Options' checkbox; per browser). */
   hideSeenPopups: boolean;
+  /** Options' Misc switches (`DEV_SKIPS`; per browser). */
+  skips: Record<DevSkip, boolean>;
   cheatsEnabled: boolean;
   seed: string;
   scenario: Scenario | null;
@@ -163,6 +173,7 @@ export const store: Store = {
   fresh: new Set(),
   storyPages: [],
   hideSeenPopups: storageGet(HIDE_SEEN_POPUPS_KEY) !== '0',
+  skips: Object.fromEntries(DEV_SKIPS.map((k) => [k.id, (storageGet(skipKey(k.id)) ?? (k.on ? '1' : '0')) === '1'])) as Record<DevSkip, boolean>,
   cheatsEnabled: storageGet(CHEATS_KEY) === '1',
   seed: '0',
   scenario: null,
@@ -261,7 +272,7 @@ const told = newTold();
  * a completed side quest or a one-off event fired. Either way an event lands in the right
  * column's Events list (`eventItems`). */
 function tell(v: View, mode: 'load' | 'intro' | 'play'): void {
-  const pages = tellPages(v, mode, told, { pilot: pilotRunning(), hideSeen: store.hideSeenPopups, fill: fillRate, scenes: allScenes() });
+  const pages = tellPages(v, mode, told, { pilot: pilotRunning(), hideSeen: store.hideSeenPopups, fill: fillRate, scenes: allScenes(), skipIntro: store.skips.intro });
   if (pages.length > 0) openStory(pages);
 }
 
@@ -356,6 +367,13 @@ export function showSideQuest(q: SideQuestView): void {
 export function setHideSeenPopups(on: boolean): void {
   store.hideSeenPopups = on;
   storageSet(HIDE_SEEN_POPUPS_KEY, on ? '1' : '0');
+  emit();
+}
+
+/** Options' Misc switches (remembered per browser). */
+export function setDevSkip(id: DevSkip, on: boolean): void {
+  store.skips = { ...store.skips, [id]: on };
+  storageSet(skipKey(id), on ? '1' : '0');
   emit();
 }
 

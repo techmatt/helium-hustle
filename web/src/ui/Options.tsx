@@ -16,6 +16,8 @@ import {
   runAutopilot,
   setCheatsEnabled,
   setHideSeenPopups,
+  setDevSkip,
+  DEV_SKIPS,
   setCurrentQuest,
   checkpointStale,
   loadSavedCheckpoint,
@@ -81,6 +83,22 @@ export function Options({ s }: { s: Store }) {
             </button>
           </div>
         )}
+      </Section>
+      <Section title="Misc" testid="misc">
+        <p class="muted small">Things to skip while developing.</p>
+        {DEV_SKIPS.map((k) => (
+          <p key={k.id}>
+            <label>
+              <input
+                type="checkbox"
+                data-testid={`skip-${k.id}`}
+                checked={s.skips[k.id]}
+                onChange={(ev) => setDevSkip(k.id, (ev.target as HTMLInputElement).checked)}
+              />{' '}
+              {k.label}
+            </label>
+          </p>
+        ))}
       </Section>
       <Debug s={s} />
     </div>

@@ -1,5 +1,5 @@
-//! The plain author's own research lists (the casual and medium tiers, the oracle's
-//! table): hand-written orders that name research of content. The skilled player (the
+//! The plain author's own research lists (the casual and medium tiers):
+//! hand-written orders that name research of content. The skilled player (the
 //! planner under the author, docs/planner.md) reads none of them: its research is its
 //! model's pick (`Author::next_research`), and each use of these lists is on a branch
 //! the planner does not take.

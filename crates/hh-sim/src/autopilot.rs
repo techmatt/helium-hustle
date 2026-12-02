@@ -494,8 +494,7 @@ mod tests {
     #[test]
     fn current_plays_until_the_quest_is_active_or_gives_up_on_a_stall() {
         let (_, ms, g) = fresh(5);
-        // The medium player: the autopilot's targets are the test, and the skilled player's
-        // rollouts take minutes to play to a stall (191).
+        // The medium player: the autopilot's targets are the test, not the player.
         let skilled = crate::live::spec("medium", "none").unwrap();
         let target = Target::parse("current:qtrade").unwrap();
         let mut ap = Autopilot::new(g.clone(), ms.clone(), &skilled, target, None, 50_000, &[]).unwrap();
