@@ -35,7 +35,7 @@ pub struct Directives {
     /// A plan phase's `retire` (180): retire as soon as the run can.
     pub retire_now: bool,
     /// Meant to buy all visible research, but a no-op today: the planner picks
-    /// the research (kept for the autopilot's second driver; whether to make it
+    /// the research (no default driver sets it since 203; whether to make it
     /// work is open, docs/agents.md).
     pub all_research: bool,
     /// Run the market program (Promote what ships, Disrupt) on one processor

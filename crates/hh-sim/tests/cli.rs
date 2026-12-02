@@ -130,12 +130,12 @@ const PINNED: &[(&str, u64, &str)] = &[
     ("random", 2, "dbdd53b275170444"),
     ("greedy", 1, "73c66147521a7f1d"),
     ("greedy", 2, "c36dbd0b5afc0cd2"),
-    ("author", 1, "b17524f1d2c8af82"),
-    ("author", 2, "aa2f655259e01950"),
+    ("author", 1, "e69e3844fbf1fe04"),
+    ("author", 2, "e6a61ff58fac1ede"),
     ("casual", 1, "53078c1231756ec8"),
     ("casual", 2, "7eacec55ee087235"),
-    ("handsoff", 1, "b17524f1d2c8af82"),
-    ("handsoff", 2, "aa2f655259e01950"),
+    ("handsoff", 1, "e69e3844fbf1fe04"),
+    ("handsoff", 2, "e6a61ff58fac1ede"),
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run
@@ -237,13 +237,13 @@ fn the_ladder_writes_results_and_plays_the_same_games_on_both_views() {
     assert_eq!(played(&dir), full, "the sim players' view played other games than the full view");
 }
 
-/// The hands-off player's own play, pinned: the small grid's careers end
-/// before it loads its loadout (`if` opens in run 3 or 4 on seeds 1-2, so
-/// PINNED's handsoff games are the author's), so this one plays 5 runs on
-/// seed 1 and checks the run after Conditional Logic's, where the loadout
-/// file plays, ships and buys. A new loadout file moves the pin: copy it from
-/// the failing assertion.
-const HANDSOFF_PIN: &str = "1a31adaf4b350584";
+/// The hands-off player's own play, pinned: the one player funds only its
+/// goal's projects, so from a new game `if` never opens and PINNED's handsoff
+/// games are medium's. This one plays `experiments/handsoff.json`'s start, `if`
+/// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
+/// run after the one `if` was open in, where the loadout file plays, ships and
+/// buys. A new loadout file moves the pin: copy it from the failing assertion.
+const HANDSOFF_PIN: &str = "53539ec24d437e9b";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~4 s)"]
@@ -251,6 +251,7 @@ fn the_handsoff_loadout_ships_and_buys_after_if_opens() {
     let _v = view_lock();
     let dir = root("out/hh-sim-tests/handsoff");
     let mut a = grid("experiment", "handsoff", &["--out", &dir]);
+    a[1] = root("experiments/handsoff.json");
     for (k, v) in [("--seeds", "1"), ("--retirements", "5")] {
         let i = a.iter().position(|x| x == k).unwrap();
         a[i + 1] = v.into();
@@ -259,11 +260,9 @@ fn the_handsoff_loadout_ships_and_buys_after_if_opens() {
     let games = std::fs::read_to_string(format!("{dir}/games.jsonl")).unwrap();
     let v: serde_json::Value = serde_json::from_str(games.lines().next().unwrap()).unwrap();
     let runs = v["runs"].as_array().unwrap();
-    let opened = runs
-        .iter()
-        .position(|r| r["projects"].as_array().unwrap().iter().any(|p| p == "conditional_logic"))
-        .expect("`if` opens within 5 runs");
-    let loaded = runs.get(opened + 1).expect("a run after `if` opens finished");
+    // `if` is open from the start (Conditional Logic completed by the scenario): run 1
+    // is medium's, the loadout plays from run 2.
+    let loaded = runs.get(1).expect("run 2 finished");
     assert!(loaded["shipments"].as_u64().unwrap() > 0 && loaded["buildings_built"].as_u64().unwrap() > 0, "{loaded}");
     assert_eq!(v["replay_ok"], true);
     assert_eq!(v["fingerprint"], HANDSOFF_PIN, "the hands-off player played another game (HANDSOFF_PIN's doc)");
@@ -497,7 +496,7 @@ fn every_standing_spec_loads() {
         }
     }
     names.sort();
-    assert_eq!(names, ["balance", "ladder"]);
+    assert_eq!(names, ["balance", "handsoff", "ladder"]);
 }
 
 #[test]

@@ -1,0 +1,8 @@
+seed 193001, rules revision 63: run 2's first rank 5 nationalist on day 1140, arc complete (career day 3312)
+web/public/checkpoints/qpower_boot_sequence.json: 1.1 — First Light (run 1 day 0, 0 actions, 9 KB)
+web/public/checkpoints/qfirst_shipment.json: 1.2 — First Shipment (run 1 day 61, 7 actions, 12 KB)
+web/public/checkpoints/qfull_load.json: 1.3 — Full Load (run 1 day 243, 28 actions, 18 KB)
+web/public/checkpoints/qtrade.json: 1.4 — Supply Line (run 1 day 472, 56 actions, 24 KB)
+web/public/checkpoints/qa_voice.json: 1.5 — Friends in High Places (run 1 day 651, 90 actions, 31 KB)
+web/public/checkpoints/qdeep_space_telescope.json: 1.6 — Deep Space Telescope (run 2 day 1140, 200 actions, 45 KB)
+web/public/checkpoints/run3_telescope.json: Run 3: Telescope (run 3 day 0, 202 actions, 40 KB)

@@ -72,7 +72,7 @@ split from [sim.md](sim.md) (188).
   strategies: medium looks at most every 15 days (`MEDIUM_GAP`), casual every 110
   (`min_gap`, its only knob; with no search its run 1 plays the same). (No search at the
   skilled player's looks, the other candidate, never reached rank 5.) Hands-off is medium
-  (Nationalist) until `if` opens. With no ideology every tier commits to the Nationalist, as skilled does.
+  (Nationalist) until `if` opens, and starts with it open (203: [sim.md](sim.md), *Hands-off*). With no ideology every tier commits to the Nationalist, as skilled does.
   The bars keep their intent: casual slower than medium, medium slower than skilled. Gone
   with the plain author: its research lists and builder weights, the tier plans and their
   plan file, `hh-sim search` (the medium and axis medium plans with it: nothing needed

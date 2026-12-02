@@ -37,6 +37,9 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   timeline's end closes `if` (084) until the author re-funds Conditional Logic. Its
   measure is its credits a run and milestones from run 2 on as a share of the author's on the
   same seeds (the ladder's *Hands-off* table, [experiments.md](../experiments.md#measures)).
+  *Its start (Matt, 2026-12-01; 203, the default taken):* `if` already open, the golden
+  start (`experiments/handsoff.json`): the one player funds only its goal's projects, so
+  from a new game it never funds Conditional Logic.
 - **View (009, default).** `per_day` and `next_run` keep playing a day or a retirement on a
   copy (exact; they show the next day, not the last). *Sim players get their own view (Matt,
   2026-11-28; 138, overturns 009's "full view"):* `Rules::agent_view`, the one builder with a

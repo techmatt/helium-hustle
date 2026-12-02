@@ -24,14 +24,15 @@ use crate::milestones::{Milestones, Tracker};
 
 /// The default drivers, `|`-separated: the autopilot plays the first and moves
 /// to the next (round the list) once [`STALL`] ticks pass with no step met.
-/// Both are the author, kept on in a run while it lasts (the Telescope wants
-/// long runs) and dreaming from the first boredom (the boost's slow boredom
-/// never reaches its usual threshold); the first ships every good made
-/// (`diversify`), the second doesn't. The second's `all_research` is a no-op
-/// today ([`Directives::all_research`](crate::agents::author::Directives)), so
-/// the two differ only in `diversify`.
-pub const DEFAULT_AGENT: &str =
-    "author:stale_days=4000,dream_at=1,diversify=1|author:stale_days=4000,dream_at=1,all_research=1";
+/// First the author uncommitted, kept on in a run while it lasts and dreaming from
+/// the first boredom (the boost's slow boredom never reaches its usual threshold),
+/// shipping every good made (`diversify`); then the skilled player committed to each
+/// axis in turn on its stored strategies (203: the uncommitted author stalls before
+/// the Telescope; the committed ones finish the main quests and, in turn, rank on
+/// each axis). Every driver plays past Act 1 (`acts=9`, 203): since the plain
+/// author's removal (200) the author is the planner, whose later-act hand
+/// (`agents/arc.rs`) is off unless `acts` names a later act.
+pub const DEFAULT_AGENT: &str = "author:stale_days=4000,dream_at=1,diversify=1,acts=9|author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career,acts=9|author:econ=1,cond=0,commit=2,fund_procs=3,plan=econ_arc,strat=career_humanist,acts=9|author:econ=1,cond=0,commit=3,fund_procs=3,plan=econ_arc,strat=career_rationalist,acts=9";
 
 /// Ticks with no step met before the autopilot changes driver (4,000 cut
 /// a global project short on one seed in six; 8,000 met every step on six).

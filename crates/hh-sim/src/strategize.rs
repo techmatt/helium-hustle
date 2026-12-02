@@ -69,6 +69,18 @@ impl Outcome {
     }
 }
 
+/// When the process's first search started (its progress lines' clock).
+static SEARCH_START: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
+
+/// A search's log line, kept for its output and also printed at once to stderr with the
+/// seconds since the process started (203: progress as each stage and run finishes).
+fn say(log: &mut String, line: String) {
+    let s = SEARCH_START.get_or_init(std::time::Instant::now).elapsed().as_secs();
+    eprintln!("[{s:>5} s] {line}");
+    log.push_str(&line);
+    log.push('\n');
+}
+
 fn add(a: [i64; 6], b: [i64; 6]) -> [i64; 6] {
     std::array::from_fn(|i| a[i] + b[i])
 }
@@ -184,8 +196,9 @@ fn career_stage(states: &[GameState], ranked: &[Strategy], tail: &Tail, commit: 
             break;
         }
     }
-    let _ = writeln!(log, "run {}: the run's own best, career-scored [{}]", states.first().map_or(1, |g| g.career.run_number), career_text(cache[&first], n));
-    let _ = writeln!(log, "run {}: career stage: {} [{}]", states.first().map_or(1, |g| g.career.run_number), at.label(), career_text(cache[&at], n));
+    let run = states.first().map_or(1, |g| g.career.run_number);
+    say(log, format!("run {run}: the run's own best, career-scored [{}]", career_text(cache[&first], n)));
+    say(log, format!("run {run}: stage 2 (the career) done: {} [{}]", at.label(), career_text(cache[&at], n)));
     Ok((at, evals))
 }
 
@@ -415,7 +428,7 @@ fn search_run(states: &[GameState], commit: Option<usize>, threads: usize, tail:
     eval(&combos, &mut cache)?;
     combos.sort_by(|a, b| cache[b].cmp(&cache[a]));
     combos.dedup();
-    let _ = writeln!(log, "run {run}: {} line combinations; best: {} [{}]", combos.len(), combos[0].label(), score_text(cache[&combos[0]], states.len() as i64));
+    say(log, format!("run {run}: stage 1 (the run alone): {} line combinations; best: {} [{}]", combos.len(), combos[0].label(), score_text(cache[&combos[0]], states.len() as i64)));
     let mut best = combos[0].clone();
     for start in combos.into_iter().take(KEEP) {
         let mut at = start;
@@ -445,7 +458,7 @@ fn search_run(states: &[GameState], commit: Option<usize>, threads: usize, tail:
             best = at;
         }
     }
-    let _ = writeln!(log, "run {run}: {} [{}]", best.label(), score_text(cache[&best], states.len() as i64));
+    say(log, format!("run {run}: stage 1 (the run alone) done: {} [{}]", best.label(), score_text(cache[&best], states.len() as i64)));
     // What the search tried, as a balance read: the best strategy of each line
     // combination (its timing choices set aside), the ten best combinations.
     let lines_of = |s: &Strategy| Strategy { earn: s.earn.clone(), export: s.export.clone(), tool: s.tool, shortcuts: s.shortcuts, rest: s.rest, ..Strategy::default() };
@@ -524,10 +537,12 @@ struct Args {
     variant: bool,
     /// `--try RUN=JSON`: a strategy for that run in place of the stored one (a what-if).
     tries: Vec<(u32, Strategy)>,
+    /// `--other F`: where a search writes the career its `learn` branch did not keep.
+    other: Option<String>,
 }
 
 fn args(rest: &[String], seeds: u64, first: u64) -> Result<Args, Fail> {
-    let mut a = Args { start: String::new(), seeds, first, runs: 3, threads: THREADS, write: false, file: strategy::PATH.to_string(), key: None, reference: false, plain: false, run_only: false, trace: false, dump: None, axis: agents::SKILLED_AXIS, variant: false, tries: Vec::new() };
+    let mut a = Args { start: String::new(), seeds, first, runs: 3, threads: THREADS, write: false, file: strategy::PATH.to_string(), key: None, reference: false, plain: false, run_only: false, trace: false, dump: None, axis: agents::SKILLED_AXIS, variant: false, tries: Vec::new(), other: None };
     let mut it = rest.iter();
     while let Some(x) = it.next() {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{x} needs a value")));
@@ -541,6 +556,7 @@ fn args(rest: &[String], seeds: u64, first: u64) -> Result<Args, Fail> {
             "--file" => a.file = val()?,
             "--key" => a.key = Some(val()?),
             "--dump" => a.dump = Some(val()?),
+            "--other" => a.other = Some(val()?),
             "--try" => {
                 let v = val()?;
                 let (run, json) = v.split_once('=').ok_or_else(|| Fail::Usage("--try RUN=JSON".into()))?;
@@ -593,30 +609,120 @@ fn search(rest: &[String]) -> Result<String, Fail> {
     if a.write && a.variant && same_file(&a.file, strategy::PATH) {
         return usage(format!("strategy search --content: a content variant's strategies are not the game's; give --file F (not {})", strategy::PATH));
     }
+    if a.other.as_deref().is_some_and(|o| same_file(o, strategy::PATH) || same_file(o, &a.file)) {
+        return usage("strategy search --other: not the game's strategies file nor --file");
+    }
     let seeds: Vec<u64> = (a.first..a.first + a.seeds).collect();
     let st = start(&a.start, &seeds, a.axis)?;
     let clock = std::time::Instant::now();
-    let mut t = format!("search from {} on seeds {}..{}\n", st.what, a.first, a.first + a.seeds - 1);
-    let mut states: Vec<GameState> = st.states.iter().map(|x| x.1.clone()).collect();
+    SEARCH_START.get_or_init(|| clock);
+    let mut t = String::new();
+    say(&mut t, format!("search from {} on seeds {}..{}", st.what, a.first, a.first + a.seeds - 1));
+    let states: Vec<GameState> = st.states.iter().map(|x| x.1.clone()).collect();
     let mut found = Found { rules_revision: RULES_REVISION, config: format!("{} content {}", config_hash(&states[0]), hh_core::content_hash()), start: st.what.clone(), seeds: seeds.clone(), axis: a.axis, ..Found::default() };
     let n_runs = if a.start == "new" { a.runs } else { 1 };
     // The career score's later runs (200): a career's runs after the one searched play
     // the strategies stored for them (the last search's), a checkpoint's next run the
     // candidate's own; the tail ends at the last run searched, or one past it while the
     // goal is open.
-    let stored = read_file(&a.file)?.starts.get(&a.key.clone().unwrap_or(st.key.clone())).map(|f| f.runs.clone()).unwrap_or_default();
-    let last_run = states[0].career.run_number + n_runs - 1;
-    for k in 0..n_runs {
+    let key = a.key.clone().unwrap_or(st.key.clone());
+    let stored = read_file(&a.file)?.starts.get(&key).map(|f| f.runs.clone()).unwrap_or_default();
+    let first_run = states[0].career.run_number;
+    let last_run = first_run + n_runs - 1;
+    // The `learn` branch (203): a new career's run 1 kept without `learn` is also played
+    // with it, the later runs searched again on what that leaves, and the career with the
+    // better career score on the search's seeds kept.
+    let branch = a.start == "new" && n_runs > 1 && !a.run_only && !a.tries.iter().any(|x| x.0 == first_run);
+    let after = search_runs(states.clone(), if branch { first_run } else { last_run }, last_run, &a, &seeds, &stored, &mut found, &mut t)?;
+    let mut other: Option<Found> = None;
+    if branch && !after.is_empty() {
+        let base_evals = found.evals;
+        let r1 = found.runs[&first_run].clone();
+        let mut main = found.clone();
+        say(&mut t, format!("runs {}-{last_run}: searched on run 1 as kept ({})", first_run + 1, if r1.learn { "with learn: it is the learn branch" } else { "without learn" }));
+        search_runs(after, last_run, last_run, &a, &seeds, &stored, &mut main, &mut t)?;
+        if r1.learn {
+            found = main;
+        } else {
+            say(&mut t, format!("the learn branch: run {first_run} with learn, runs {}-{last_run} searched again on what it leaves", first_run + 1));
+            let mut br = found.clone();
+            br.runs.insert(first_run, Strategy { learn: true, ..r1 });
+            let runs = br.runs.clone();
+            let played = crate::pool::par_map(states.len(), a.threads, |i| play(&states[i], &runs, Some(a.axis), None));
+            let played: Vec<(Outcome, GameState)> = played.into_iter().collect::<Result<_, _>>().map_err(Fail::Check)?;
+            let rows: Vec<(u64, Outcome)> = played.iter().enumerate().map(|(i, x)| (seeds[i], x.0.clone())).collect();
+            br.did.insert(first_run, did(&rows));
+            let next: Vec<GameState> = played.into_iter().map(|x| x.1).collect();
+            br.evals += states.len() as u64;
+            if next.iter().any(|g| g.career.run_number == first_run) {
+                say(&mut t, format!("run {first_run} with learn did not end on every seed within {RUN_CAP} days: the branch's later runs not searched"));
+            } else {
+                search_runs(next, last_run, last_run, &a, &seeds, &stored, &mut br, &mut t)?;
+            }
+            // Each whole career scored from the start, as the career stage scores a run.
+            let score = |f: &Found| -> Result<[i64; 6], Fail> {
+                let tail = Tail { later: f.runs.clone(), last: last_run };
+                let r = crate::pool::par_map(states.len(), a.threads, |i| career(&states[i], &f.runs[&first_run], &tail, Some(a.axis)));
+                r.into_iter().try_fold([0; 6], |acc, k| k.map(|k| add(acc, k))).map_err(Fail::Check)
+            };
+            let (sm, sb) = (score(&main)?, score(&br)?);
+            let n = states.len() as i64;
+            say(&mut t, format!("without learn: [{}]", career_text(sm, n)));
+            say(&mut t, format!("the learn branch: [{}]", career_text(sb, n)));
+            let evals = main.evals + br.evals - base_evals + 2 * states.len() as u64;
+            let (mut won, lost, name) = if sb > sm { (br, main, "the learn branch") } else { (main, br, "without learn") };
+            won.evals = evals;
+            won.tried.entry(first_run).or_default().insert(0, Tried { strategy: format!("kept: {name}"), score: format!("career scores: without learn [{}]; the learn branch [{}]", career_text(sm, n), career_text(sb, n)) });
+            say(&mut t, format!("kept {name}"));
+            found = won;
+            other = Some(lost);
+        }
+    }
+    found.seconds = clock.elapsed().as_secs();
+    let _ = writeln!(t, "{} run-rollouts in {} s on {} threads", found.evals, found.seconds, a.threads);
+    for (run, s) in &found.runs {
+        let _ = writeln!(t, "run {run}: {}", s.label());
+    }
+    if a.write {
+        write_found(&a.file, &key, found)?;
+        let _ = writeln!(t, "wrote {} [{key}]", a.file);
+    }
+    // `--other F`: the career the branch did not keep, for a held-out read of both.
+    match (&a.other, other) {
+        (Some(path), Some(o)) => {
+            write_found(path, &key, o)?;
+            let _ = writeln!(t, "wrote the career not kept to {path} [{key}]");
+        }
+        (Some(path), None) => {
+            let _ = writeln!(t, "no learn branch ran (run 1 kept learn itself, or no branch for this search): nothing written to {path}");
+        }
+        _ => {}
+    }
+    Ok(t)
+}
+
+fn write_found(path: &str, key: &str, found: Found) -> Result<(), Fail> {
+    let mut f = read_file(path)?;
+    f.starts.insert(key.to_string(), found);
+    let tmp = format!("{path}.tmp");
+    std::fs::write(&tmp, f.to_text()).and_then(|()| std::fs::rename(&tmp, path)).map_err(|e| Fail::Check(format!("{path}: {e}")))
+}
+
+/// Searches each run from the one under way in `states` to `stop` into `found`, each from
+/// the states the kept strategy of the run before leaves on each seed; each run's career
+/// stage scores it to `last_run` (the career's last). Returns the states after the last
+/// run searched (empty where a run did not end on every seed).
+fn search_runs(mut states: Vec<GameState>, stop: u32, last_run: u32, a: &Args, seeds: &[u64], stored: &BTreeMap<u32, Strategy>, found: &mut Found, t: &mut String) -> Result<Vec<GameState>, Fail> {
+    loop {
         let run = states[0].career.run_number;
         let tail = Tail { later: stored.range(run + 1..).map(|(r, s)| (*r, s.clone())).collect(), last: last_run };
-        // `--try RUN=JSON` fixes that run's strategy (200: a career searched on from a given
-        // run 1, the `learn` branch of search.sh).
+        // `--try RUN=JSON` fixes that run's strategy (a what-if).
         let (best, tried, evals) = match a.tries.iter().find(|x| x.0 == run) {
             Some((_, s)) => {
-                let _ = writeln!(t, "run {run}: given, not searched: {}", s.label());
+                say(t, format!("run {run}: given, not searched: {}", s.label()));
                 (s.clone(), Vec::new(), 0)
             }
-            None => search_run(&states, Some(a.axis), a.threads, (!a.run_only).then_some(&tail), &mut t).map_err(Fail::Check)?,
+            None => search_run(&states, Some(a.axis), a.threads, (!a.run_only).then_some(&tail), t).map_err(Fail::Check)?,
         };
         found.evals += evals;
         found.tried.insert(run, tried);
@@ -628,29 +734,17 @@ fn search(rest: &[String]) -> Result<String, Fail> {
         let played: Vec<(Outcome, GameState)> = played.into_iter().collect::<Result<_, _>>().map_err(Fail::Check)?;
         let rows: Vec<(u64, Outcome)> = played.iter().enumerate().map(|(i, x)| (seeds[i], x.0.clone())).collect();
         found.did.insert(run, did(&rows));
-        if k + 1 < n_runs {
-            // The next run starts where this one's best strategy leaves each seed.
-            states = played.into_iter().map(|x| x.1).collect();
-            if states.iter().any(|g| g.career.run_number == run) {
-                let _ = writeln!(t, "run {run} did not end on every seed within {RUN_CAP} days: later runs not searched");
-                break;
-            }
+        say(t, format!("run {run} done: kept {}", found.runs[&run].label()));
+        // The next run starts where this one's best strategy leaves each seed.
+        states = played.into_iter().map(|x| x.1).collect();
+        if states.iter().any(|g| g.career.run_number == run) {
+            say(t, format!("run {run} did not end on every seed within {RUN_CAP} days: later runs not searched"));
+            return Ok(Vec::new());
+        }
+        if run >= stop {
+            return Ok(states);
         }
     }
-    found.seconds = clock.elapsed().as_secs();
-    let _ = writeln!(t, "{} run-rollouts in {} s on {} threads", found.evals, found.seconds, a.threads);
-    for (run, s) in &found.runs {
-        let _ = writeln!(t, "run {run}: {}", s.label());
-    }
-    if a.write {
-        let key = a.key.clone().unwrap_or(st.key.clone());
-        let mut f = read_file(&a.file)?;
-        f.starts.insert(key.clone(), found);
-        let tmp = format!("{}.tmp", a.file);
-        std::fs::write(&tmp, f.to_text()).and_then(|()| std::fs::rename(&tmp, &a.file)).map_err(|e| Fail::Check(format!("{}: {e}", a.file)))?;
-        let _ = writeln!(t, "wrote {} [{key}]", a.file);
-    }
-    Ok(t)
 }
 
 fn median(mut v: Vec<i64>) -> i64 {

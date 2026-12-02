@@ -15,6 +15,7 @@ hands-off, verb, opening, plan and casual reads), 3198-3205 (178), 3206-3241 (18
 3404-3411, 3428-3435 and 3452-3507), 3508-3510 (190, read-only facts), 3511-3518 (191:
 the Telescope's sizing read, tools-off), 3519-3526 (191: its final reads, tools-off and
 tools-on paired), 201-208 and 301-308 (197: its held-out reads; its development reads
-101-108), 3527-3542 (199: its held-out reads, 3535-3542 the confirm).
+101-108), 3527-3542 (199: its held-out reads, 3535-3542 the confirm), 3543-3558 (200: its
+held-out reads), 3559-3582 (203: careers 3559-3574, `run3_telescope` 3575-3582).
 
-Next free: 3543
+Next free: 3583

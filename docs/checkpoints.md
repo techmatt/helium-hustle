@@ -17,9 +17,8 @@ on: `vs::skilled_player`) on one fixed seed, played natively, with a save writte
   which that project is open with nothing paid) and its **overrides**, a list of cheat
   actions (`Action::Cheat`'s JSON) applied to the save. The debug menu lists it under
   *Start from* (Cheats on). `run3_telescope` ("Run 3: Telescope") is run 3's start, holding
-  what runs 1 and 2 left, with the Telescope's four costs overridden. (The skilled player's career never buys
-  Propellant Synthesis, so from this start it shows only after the run's fourth shipment:
-  docs/strategies.md, *Known weak*.)
+  what runs 1 and 2 left, with the Telescope's four costs overridden. (What the career
+  researches and builds, and what run 3 does from here: docs/strategies.md, *Known weak*.)
 
 An override changes that one game only: it is a cheat in the game's own state and action
 list (`project_costs` sets `GameState::cost_overrides`, docs/rules/README.md, *Cheats*), so

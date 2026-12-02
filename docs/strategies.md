@@ -58,14 +58,15 @@ cargo run --release -p hh-sim -- strategy regenerate
 A checkpoint start is searched from the saved checkpoint as it stands, and the
 checkpoints are made by the Nationalist career's player. When the checkpoints are stale
 too, the order that searches each start once is the career (`strategy search new --seeds
-6 --write`), its `learn` branch (below), `checkpoints make`, each checkpoint start, then
-the other axes: `experiments/results/200_career_scored_search_one_player/search.sh`.
-`strategy regenerate` runs no branch.
+6 --write`), `checkpoints make`, each checkpoint start, then the other axes. A career's
+search runs its `learn` branch itself (below), so `strategy regenerate` re-runs the
+branch: a stored `learn` is kept or dropped by the career score, never by omission.
 
 ## The search
 
 `hh-sim strategy search START` plays the skilled player to the end of the run on every
-search seed under each candidate, and keeps the best, in two stages.
+search seed under each candidate, and keeps the best, in two stages; a new career's
+search then runs the `learn` branch (below) after run 1.
 
 1. **The run alone.** Every combination of the line choices (`earn`, `export`, `tool`,
    `shortcuts`, `rest`) at three pay-in days; then, from each of the best four, the timing
@@ -106,28 +107,35 @@ the fewest days to the last; for a goal still open, its least-paid cost (the low
 share among the costs of the quest's project; a rank: the run's best score over the
 rank's), then the shares summed; the side quests; the credits earned.
 
-**Cost** (200, four threads): a new game's three runs about 15 minutes (about 12,000
-run-rollouts, the career stage about a third of them); a checkpoint start about six.
+**Cost** (203, six threads, a quiet box): a new game's three runs with the `learn` branch
+about 17 minutes (about 20,000 run-rollouts; the branch's second search of runs 2 and 3
+about 40% of them, none when run 1 keeps `learn` itself); a checkpoint start about six
+minutes on four threads (200).
 
-**The `learn` branch** (200). The career stage scores run 1 against the runs after as
-they are stored, and those were searched without the research `learn` buys, so it can
-miss a career that wants it. That `search.sh`'s `branch` step searches runs 2 and 3 again
-from run 1 with `learn` on (`strategy search new --try 1=JSON --file F`); the career with
-the better career score on the search's seeds is kept (compared by hand: `strategy read
-new --seeds 6 --first-seed 1 --file F` on each).
+**The `learn` branch** (200; in the search since 203). The career stage scores run 1
+against the runs after as they are stored, and those were searched without the research
+`learn` buys, so it can miss a career that wants it. A new career's search therefore,
+after run 1, searches runs 2 and 3 on run 1 as kept, and, when run 1 was kept without
+`learn`, plays run 1 again with it and searches runs 2 and 3 again on what that leaves.
+Each whole career is scored from the start by the career score on the search's seeds;
+the better is kept (a tie: without `learn`), and run 1's `tried` list says which with
+both scores. `--other F` writes the career not kept to `F`, for a held-out read of both.
+Progress goes to stderr as each stage and run finishes. `--try 1=JSON` (a run given by
+hand) and `--run-only` skip the branch.
 
 ## Known weak
 
 Accepted for now (Matt, 199 and 200); not to be chased without a new ruling.
 
-- **The Humanist's Telescope comes late** (run 3). Its 200 search read worse on held-out
-  seeds and was not stored: it plays 199's. (The Rationalist's rank 5 now comes in run 2.)
-  The reads: 199's and 200's write-ups.
+- **The Humanist's Telescope comes late** (run 3). Its 203 search (the `learn` branch won)
+  finished it sooner where it finished but missed it on 3 of 16 held-out seeds, so it was
+  not stored: it plays 199's. The search checks no seed past its own six. The reads: 199's,
+  200's and 203's write-ups.
+- **The stored careers were searched before 203's fix** to run 1's career stage (with the
+  branch on it scored run 1 alone); a `regenerate` searches them again with it.
 - **The Nationalist's career researches Propellant Synthesis but never builds the
-  simulations line** (200): its run 3 finishes the Telescope without it. The Rationalist's
-  researches it in run 1 and builds the line in run 2; the Humanist's does neither (not
-  searched on the `learn` branch). From `run3_telescope`, made by the Nationalist career,
-  run 3 builds the line and earns several times what 199's player did.
+  simulations line** (200): its run 3 finishes the Telescope without it. From
+  `run3_telescope`, made by the Nationalist career, run 3 builds the line.
 - **Goal growth looks one chain ahead** (199): it starts on a searched day, not when the
   model says the credit engine is big enough; the career score now picks that day by what
   the run after pays.

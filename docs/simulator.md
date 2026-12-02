@@ -100,7 +100,7 @@ rules, skipping what today's game refuses, and prints where they first stop work
 
 ### Accelerators
 
-Debug only, one bot (`live::Seat`) with two drivers. The **autopilot** (`autopilot.rs`, the debug menu's cheats, with its default
+Debug only, one bot (`live::Seat`) with its drivers. The **autopilot** (`autopilot.rs`, the debug menu's cheats, with its default
 boost, [rules](rules/README.md#cheats)) plays on toward the **next milestone**, the **next
 main-quest step**, **everything** or a main quest made **current** (steps: `configs/sim/milestones.json` and the `story`
 events not `never`); its drivers (`DEFAULT_AGENT`) switch after a long stall. A boost or
