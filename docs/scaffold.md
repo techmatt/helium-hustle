@@ -87,7 +87,8 @@ L       = the first d with Bor(d) ≥ cap        =  f(cap / μ),  f the inverse 
 ```
 
 `cap = B.base_cap`; the **default length** `L0 = f(B.base_cap)`. The game's first run is a
-little longer: boredom is 0 until Burnout fires (events.md), once a game. Command boredom (a
+little longer: growth is 0 until Burnout fires (events.md), once a game; command boredom
+counts from day 0 regardless (boredom.md). Command boredom (a
 row's `boredom` in `content/commands.json`, or a completed project's `command_boredom` in its
 place; not scaled by `μ`) adds to `Bor` and shortens `L`.
 
@@ -100,7 +101,7 @@ buys less the longer the run already is, except a stretch. The rest of this page
 buys `1 / rate(L)` days, so in the escalation the same cap buys `e` times fewer days each
 year, and the cap for a run of `k × L0` is `Bor(k × L0)`: geometric in `k`.
 
-**Flat relief `ρ` a day** (a Dome's `boredom_relief` × m(Nationalist); Dream's
+**Flat relief `ρ` a day** (Dream's
 `modules.dream.params.relief` × m(Humanist); Theorize's negative `boredom` × m(Rationalist);
 Distract's, unscaled (draft); the commands' per execution, so `ρ` = executions a day ×
 relief): boredom floors at zero, so nothing accrues while `rate(d) ≤ ρ`. With `d*` the first

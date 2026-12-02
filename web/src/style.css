@@ -3832,7 +3832,8 @@ button.et-node:hover:not(:disabled) {
   color: var(--muted);
 }
 .et-next-name {
-  font-weight: 700;
+  /* 600: Plex Sans ships no 700 (qa *assets*, 204). */
+  font-weight: 600;
   font-size: 13px;
 }
 .et-next-line {

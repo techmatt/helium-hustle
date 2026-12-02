@@ -98,7 +98,9 @@ pub fn spec(player: &str, ideology: &str) -> Result<String, String> {
         };
         k + 1
     };
-    Ok(tier(Some(k)))
+    // Past Act 1 too (204): the planner's goal and its later-act hand are off unless `acts`
+    // names a later act (as the debug autopilot's drivers, 203); Act 1 play is the same.
+    Ok(format!("{},acts=9", tier(Some(k))))
 }
 
 /// What a look did: the actions taken, in order, and the ticks to the next look.
@@ -198,10 +200,10 @@ mod tests {
 
     #[test]
     fn specs_name_the_plans() {
-        assert_eq!(spec("skilled", "none").unwrap(), "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career");
-        assert_eq!(spec("casual", "none").unwrap(), "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career,min_gap=110");
-        assert_eq!(spec("medium", "humanist").unwrap(), format!("{},min_gap=15", spec("skilled", "humanist").unwrap()));
-        assert_eq!(spec("skilled", "rationalist").unwrap(), "author:econ=1,cond=0,commit=3,fund_procs=3,plan=econ_arc,strat=career_rationalist");
+        assert_eq!(spec("skilled", "none").unwrap(), "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career,acts=9");
+        assert_eq!(spec("casual", "none").unwrap(), "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career,min_gap=110,acts=9");
+        assert_eq!(spec("medium", "humanist").unwrap(), "author:econ=1,cond=0,commit=2,fund_procs=3,plan=econ_arc,strat=career_humanist,min_gap=15,acts=9");
+        assert_eq!(spec("skilled", "rationalist").unwrap(), "author:econ=1,cond=0,commit=3,fund_procs=3,plan=econ_arc,strat=career_rationalist,acts=9");
         assert!(spec("oracle", "none").is_err() && spec("medium", "x").is_err());
         let ms = Milestones::from_json(include_str!("../../../configs/sim/milestones.json")).unwrap();
         for (p, _) in PLAYERS {
@@ -209,6 +211,35 @@ mod tests {
                 agents::build(&spec(p, i).unwrap(), 0, &ms).unwrap();
             }
         }
+    }
+
+    /// 204: from 1.6's checkpoint, the live players play on past the reveal: 2.1 done and
+    /// Earth Tech earned within 3,000 days. Without `acts` (200 to 203) the planner had no
+    /// goal past Act 1 and its later-act hand was off: it sat at 2.1 with none.
+    #[test]
+    #[ignore = "slow lane: two careers from 1.6's checkpoint past the reveal (~1 s release, ~15 s debug)"]
+    fn the_live_players_play_past_act_1() {
+        let (r, ms, _) = fresh(5);
+        let dir = format!("{}/../../web/public/checkpoints", env!("CARGO_MANIFEST_DIR"));
+        let cp = crate::checkpoints::load(&dir, "qdeep_space_telescope").unwrap();
+        let g0 = GameState::from_json(&cp.state).unwrap();
+        let mut reached = Vec::new();
+        for spec_of in [spec("medium", "none").unwrap(), spec("medium", "none").unwrap().replace(",acts=9", "")] {
+            let mut g = g0.clone();
+            let mut live = Live::new(g.clone(), ms.clone(), "medium", "none").unwrap();
+            live.seat = Seat::new(agents::build(&spec_of, g.seed, &ms).unwrap(), g.career.run_number);
+            let mut played = 0;
+            while g.saga.timeline.is_none() && played < 8000 {
+                play(&r, &mut live, &mut g, 500);
+                played += 500;
+            }
+            assert!(g.saga.timeline.is_some(), "{spec_of}: the Telescope done and the swarm revealed within {played} days");
+            let at = g.career.completed_quests.len();
+            play(&r, &mut live, &mut g, 3000);
+            reached.push((g.career.completed_quests.len() - at, g.saga.science));
+        }
+        assert!(reached[0].0 > 0 && reached[0].1 > hh_core::Fx::ZERO, "with acts: Act 2's first quest done, Earth Tech earned: {reached:?}");
+        assert_eq!(reached[1].0, 0, "without acts it sits at 2.1 (the bug's control): {reached:?}");
     }
 
     /// The skilled seat (191: the planner under the author; 197: on its stored

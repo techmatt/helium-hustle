@@ -102,6 +102,10 @@ Per pass:
   a content edit), and on the first pass only a second tab and site data blocked.
 - **The live autoplayer** (165, ~20 s): cheats on, every toolbar option taken, On at 10x, a
   60-day jump with it on, Off's checkpoint listed and loaded (the page reloads to its day).
+- **The saved debug checkpoints** (204, first pass only, ~25 s): each one in
+  `public/checkpoints/index.json` loaded (Set current quest, Start from) lands on its row's
+  quest, run and day, paused, under no earlier popup or scene; Set current quest to the
+  chain's last quest refuses a speed and Autoplay On while its scout plays, and Stop ends it.
 - **At run 1's end and in every debug scenario** (each played, its panels audited): every
   breakdown opened; scenario-specific probes (`late_unlocks`: a pad's good switched, Recent
   Activity's unread count, an Events popup; `everything`: the takeovers, a program in every

@@ -783,6 +783,7 @@ export function setCurrentQuest(quest: string): void {
   if (!checkpointsRead()) return setNotice('Set current quest: the saved checkpoints are still being read; pick again.');
   const saved = savedCheckpoints().find((c) => !c.named && c.quest === quest);
   if (saved) return loadSavedCheckpoint(saved);
+  checkpointPick++; // a checkpoint still loading from an earlier pick stands down
   const title = engine.autopilotInfo().chain.find((q) => q.id === quest)?.name ?? quest;
   newCareer();
   // The new game's own scene and intro: not for a game set at a quest.
@@ -851,8 +852,13 @@ function applyNow(action: Action, run: number, by: 'autoplayer' | null): boolean
   const before = game.state;
   try {
     game.state = engine.apply(game.state, action);
-    // A retirement: the run's last state backs its summary.
-    if (head().career.run_number !== run) endedState = before;
+    // A retirement: the run's last state backs its summary; one by hand also wakes the
+    // autoplayer at the new run's first look, as a forced one does (204: casual sat out up
+    // to 110 days of the new run).
+    if (head().career.run_number !== run) {
+      endedState = before;
+      if (by === null) autoplayRan(0, true);
+    }
     const tick = head().tick;
     game.actions.push({ tick, action });
     playlog.log('action', by ? { tick, action, by } : { tick, action, ...pacing() });
@@ -978,6 +984,9 @@ export function checkpointStale(c: { rules_revision: number; config_hash: string
   return c.rules_revision !== engine.rulesRevision() || c.config_hash !== configHash;
 }
 
+/** The latest saved-checkpoint pick (`loadSavedCheckpoint`). */
+let checkpointPick = 0;
+
 /** Loads a saved debug checkpoint (src/checkpoints.ts; Matt, 193): the career in play
  * closes its log and the checkpoint's game plays on under a new one, whose header names
  * the checkpoint and carries its actions, so the log replays from the seed. A stale one
@@ -987,9 +996,11 @@ export function loadSavedCheckpoint(c: SavedCheckpoint): void {
   if (stoodDown) return setNotice(ANOTHER_TAB);
   if (pilotRunning()) return setNotice('The autopilot is playing: Stop it first.');
   setNotice(`Loading checkpoint "${c.name}"…`);
+  // The last pick wins (204: two picks in a row loaded whichever file came first).
+  const mine = ++checkpointPick;
   fetchCheckpoint(c.id).then(
     (f) => {
-      if (stoodDown) return;
+      if (stoodDown || mine !== checkpointPick) return;
       let act = 1;
       try {
         act = engine.view(f.state).quest?.act ?? 1; // throws if the engine can't read it
@@ -1126,7 +1137,11 @@ export function start(): void {
         const made = s.checkpoint.rules_revision;
         setNotice(
           `Checkpoint "${s.checkpoint.name}" loaded, paused.` +
-            (checkpointStale(s.checkpoint) ? ` It is stale (made on rules revision ${made}; this is ${engine.rulesRevision()}): regenerate with hh-sim checkpoints make.` : ''),
+            (!checkpointStale(s.checkpoint)
+              ? ''
+              : made !== engine.rulesRevision()
+                ? ` It is stale (made on rules revision ${made}; this is ${engine.rulesRevision()}): regenerate with hh-sim checkpoints make.`
+                : ' It is stale (made on another config): regenerate with hh-sim checkpoints make.'),
         );
       }
       else playlog.open(game.careerId, null);

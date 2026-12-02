@@ -219,7 +219,7 @@ function Debug({ s }: { s: Store }) {
             <span class="muted small">The cheat building is on the Buildings panel while Cheats is on.</span>
           </p>
           <Accelerators s={s} />
-          <SetQuest />
+          <SetQuest names={s.view.names} />
           <div class="mock-views-option">
             <p class="muted small">The Timeline and Earth Tech views (UI only, placeholder data): their tiles show while Cheats is on, except in Act 1.</p>
             <MockBar timeline />
@@ -248,10 +248,12 @@ function Debug({ s }: { s: Store }) {
 
 /** Set current quest (Matt, 173): every main quest in chain order; picking one starts a new
  * career played on to it (store.ts `setCurrentQuest`), its progress in the autopilot's line. */
-function SetQuest() {
+function SetQuest({ names }: { names: Record<string, string> }) {
   const chain = engine.autopilotInfo().chain;
   const saved = savedCheckpoints();
-  const stale = (c: SavedCheckpoint) => (checkpointStale(c) ? ` (stale: rules ${c.rules_revision})` : '');
+  // Stale by its revision, or (same revision) by its config (204: "stale: rules 63" on 63).
+  const stale = (c: SavedCheckpoint) =>
+    !checkpointStale(c) ? '' : c.rules_revision !== engine.rulesRevision() ? ` (stale: rules ${c.rules_revision})` : ' (stale: another config)';
   const mark = (quest: string) => {
     const c = saved.find((x) => !x.named && x.quest === quest);
     return c ? ` · checkpoint${stale(c)}` : '';
@@ -268,7 +270,7 @@ function SetQuest() {
             class="saved-checkpoint"
             data-checkpoint={c.id}
             disabled={pilotStatus.running}
-            title={`Run ${c.run}, day ${c.day}, seed ${c.seed}, made on rules revision ${c.rules_revision}. ${c.overrides.map(overrideText).join('; ')}`}
+            title={`Run ${c.run}, day ${c.day}, seed ${c.seed}, made on rules revision ${c.rules_revision}. ${c.overrides.map((o) => overrideText(o, names)).join('; ')}`}
             onClick={() => loadSavedCheckpoint(c)}
           >
             {c.name}

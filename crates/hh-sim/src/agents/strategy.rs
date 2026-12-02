@@ -196,8 +196,10 @@ pub struct File {
 }
 
 impl File {
+    /// The error names no file: the caller knows which it read (204: a `--file F` that
+    /// failed read "F: configs/sim/strategies.json: ...").
     pub fn parse(text: &str) -> Result<File, String> {
-        serde_json::from_str(text).map_err(|e| format!("{PATH}: {e}"))
+        serde_json::from_str(text).map_err(|e| e.to_string())
     }
 
     pub fn built_in() -> File {
@@ -211,7 +213,7 @@ impl File {
         {
             let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").join(PATH);
             if let Ok(text) = std::fs::read_to_string(path) {
-                return File::parse(&text);
+                return File::parse(&text).map_err(|e| format!("{PATH}: {e}"));
             }
         }
         Ok(File::built_in())

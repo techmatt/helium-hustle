@@ -35,8 +35,8 @@ The module's params, `overclock_base_cap` among them, are in [programs.md](progr
    applies: Load (shipments.md), Launch full pads (shipments.md), Dream (dream.md), Promote and
    Disrupt (demand.md), Fund (ideology.md), Neutralize (Contest Claims: clears the named
    adversary's pressure and count, [attention.md](attention.md)), Overclock (below).
-8. A command with both `ideology` and `nudge` adds `nudge` to that axis (Dream, Theorize:
-   0.5; ideology.md, *Nudges*): after its effect, so every tool's relief reads the rank
+8. A command with both `ideology` and `nudge` adds `nudge` to that axis (Dream 0.5,
+   Theorize 0.025; ideology.md, *Nudges*): after its effect, so every tool's relief reads the rank
    from before the run.
 
 **Only as program lines.** No action runs a command directly: a Commands card's Add to

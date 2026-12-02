@@ -140,6 +140,7 @@ export function runAutopilot(
 
 export function stopAutopilot(): void {
   if (pilot) pilot.stop = true;
+  if (scouting) scoutStop = true;
 }
 
 /** Drops a running autopilot without taking its game (the career it played is gone). */
@@ -165,15 +166,23 @@ function pilotMet(career: string): string[] {
   }
 }
 
-/** An autopilot is playing. */
+/** Set current quest's scout is playing its throwaway copy (`gameAtQuest`): the game in
+ * hand must stay as it is until the real run starts from it (204: speeds, hand actions,
+ * the accelerators and the autoplayer were all accepted meanwhile, so the real run started
+ * from another state, or not at all). */
+let scouting = false;
+/** Stop pressed during the scout. */
+let scoutStop = false;
+
+/** An autopilot is playing (or Set current quest's scout, before it). */
 export function pilotRunning(): boolean {
-  return pilot !== null;
+  return pilot !== null || scouting;
 }
 
 /** While the autopilot plays, the game is its: a hand action, a speed or a jump would
  * land on a state the next chunk replaces. */
 export function pilotBusy(): boolean {
-  if (!pilot) return false;
+  if (!pilot && !scouting) return false;
   h.setNotice('The autopilot is playing: Stop it first.');
   return true;
 }
@@ -216,19 +225,32 @@ export function gameAtQuest(quest: string, title: string, done: (r: Reached | st
     return done(`the autopilot could not start: ${e}`);
   }
   h.setSpeed(0);
+  scouting = true;
+  pilotStatus.running = true;
+  const end = () => {
+    scouting = false;
+    pilotStatus.running = false;
+    freeQuietly(scout);
+  };
+  scoutStop = false;
   const look = () => {
-    if (h.game().careerId !== career) return freeQuietly(scout);
+    if (h.game().careerId !== career) return end();
+    if (scoutStop) {
+      end();
+      pilotStatus.text = `Set current quest (${title}): stopped.`;
+      return done('stopped');
+    }
     let st: AutopilotStatus;
     try {
       st = JSON.parse(scout.step(PILOT_CHUNK)) as AutopilotStatus;
     } catch (e) {
-      freeQuietly(scout);
+      end();
       return done(`the player failed: ${e}`);
     }
     pilotStatus.text = `Set current quest (${title}): finding the skilled player's furthest point: ${st.ticks_played} days`;
     h.emit();
     if (!st.reached && !st.gave_up) return void window.setTimeout(look, 0);
-    freeQuietly(scout);
+    end();
     const last = st.hits.filter((x) => st.aim.includes(x.id)).at(-1);
     playToQuest(quest, title, target, st.reached ? REACH_BUDGET : (last?.tick ?? from) - from, info, done);
   };
@@ -339,9 +361,9 @@ export function autoplayLook(): boolean {
 export function setAutoplay(on: boolean): void {
   if (on === autoplay.on || h.stoodDown()) return;
   if (!on) return stopAutoplay(true);
-  if (pilot) return h.setNotice('The autopilot is playing: Stop it first.');
+  if (pilotRunning()) return h.setNotice('The autopilot is playing: Stop it first.');
   try {
-    live = { ap: engine.autoplayer(h.game().state, autoplay.params), left: 0 };
+    live ={ ap: engine.autoplayer(h.game().state, autoplay.params), left: 0 };
   } catch (e) {
     return h.setNotice(`Autoplayer: ${e}`);
   }

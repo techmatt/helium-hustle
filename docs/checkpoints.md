@@ -45,7 +45,8 @@ first that fits, to set as `seed` in `configs/sim/checkpoints.json`.
 revision (or config) is *stale*: the debug menu marks it, and it still loads when the engine
 can read its state. It then plays on under today's rules but keeps the config in its state
 (the log's header gives that config beside this build's hash), and its log no longer replays
-from the seed. `python scripts/warning_checks.py` reports stale ones (kind `checkpoints`).
+from the seed. `python scripts/warning_checks.py` reports ones made on another rules
+revision (kind `checkpoints`); one stale by its config alone only the debug menu marks.
 
 **Adding one.** A row in `named` (id, name, `when`, `overrides`), then regenerate. A new
 kind of moment is a field on `When` in `crates/hh-sim/src/checkpoints.rs`; a new kind of
@@ -84,4 +85,5 @@ build, so one read of it serves every log on that revision. `vs` prints totals o
 `--dump FILE` also writes the sim side's play as JSON lines, in order: its record lines
 (snapshots, events), each action it applied (`kind: action`: purchases, research, program
 edits) and its note whenever that changed (`kind: note`, written ahead of that look's actions). Which
-run and day each checkpoint sits at: `index.json`, or `hh-sim strategy show`.
+run and day each checkpoint sits at: `index.json` (`hh-sim strategy show` names those of
+the checkpoints with strategies stored).

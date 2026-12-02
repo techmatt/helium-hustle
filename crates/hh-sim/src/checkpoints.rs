@@ -482,7 +482,13 @@ fn vs(args: &[String]) -> Result<String, Fail> {
 
     // The skilled player on the strategies searched from this checkpoint, when stored
     // (docs/strategies.md), else on the career's.
-    let player = agent.unwrap_or_else(|| format!("skilled={}", agents::skilled_from(Some(agents::SKILLED_AXIS), &id)));
+    // A reseeded save `strategy read ID --dump` wrote (`ID_<seed>`) plays ID's (204: it
+    // played the career's, so the comparison docs/strategies.md offers was of another player).
+    let start = match id.rsplit_once('_') {
+        Some((p, s)) if !p.is_empty() && s.parse::<u64>().is_ok() && !agents::skilled_from(Some(agents::SKILLED_AXIS), &id).ends_with(&format!("strat={id}")) => p.to_string(),
+        _ => id.clone(),
+    };
+    let player = agent.unwrap_or_else(|| format!("skilled={}", agents::skilled_from(Some(agents::SKILLED_AXIS), &start)));
     let mut s = Session::resume(state).map_err(Fail::Check)?;
     let mut a = agents::build(agents::named(&player).1, cp.seed, &ms).map_err(Fail::Usage)?;
     let (rec, lines) = Recorder::new(&ms, &s.rules, &s.state, true);

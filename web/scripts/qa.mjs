@@ -21,7 +21,10 @@
 //              never finished or left the quest where it was; the live autoplayer (after run
 //              2's play log) refusing an option, playing no day at 10x, a jump with it on
 //              short of its days, Off saving no checkpoint or one not listed loadable, a
-//              checkpoint loading to another day
+//              checkpoint loading to another day; the saved debug checkpoints (first pass):
+//              one loading off its index row's quest, run or day, unpaused, marked stale or
+//              under an earlier quest's popup or a scene; Set current quest's scout letting
+//              a speed or Autoplay On through, or Stop during it unsaid
 //   text       (also) scenario speculator_crowd played to its first burst: the burst line,
 //              the card's count against the tracker, each pool's figure (never "0" above
 //              0) on the card against Launch Pads' Markets
@@ -90,6 +93,8 @@ const FAST = 10;
 /** HH_LONG's player: '' (Sell Cloud Compute in a program) or the live autoplayer's Player
  * (HH_AUTOPLAY=skilled|medium|casual: cheats on, Off and On again every 3 minutes). */
 const AUTOPLAY = process.env.HH_AUTOPLAY ?? '';
+/** Nav tiles that open a takeover (`[data-takeover]`), not a `data-panel`. */
+const TAKEOVER_TILES = ['programs', 'timeline_view', 'earth_tech'];
 /** Run 1's speed: 10x by default; 3 plays it as a person would (about 3 minutes to a shipment). */
 const RUN1_SPEED = Number(process.env.HH_SPEED ?? FAST);
 /** The quests while Programming is not yet on sale (it goes on sale as 1.5 Friends in High Places starts). */
@@ -186,7 +191,8 @@ const AUDIT = `(() => {
       if (r.right > W + 1 && !el.closest('.modal')) out.push({ kind: 'overflow', what: 'off the right edge: ' + label(el) + ' right ' + Math.round(r.right) });
       if (parent && /^(BUTTON|TD)$/.test(parent.tagName)) {
         const p = parent.getBoundingClientRect();
-        if (r.right > p.right + 2 || r.left < p.left - 2) out.push({ kind: 'overflow', what: 'text past its ' + parent.tagName.toLowerCase() + ': ' + label(el) });
+        // A zero-size anchor (Earth Tech's node buttons, 179) hangs its label on purpose.
+        if (p.width > 0 && (r.right > p.right + 2 || r.left < p.left - 2)) out.push({ kind: 'overflow', what: 'text past its ' + parent.tagName.toLowerCase() + ': ' + label(el) });
       }
     }
   }
@@ -273,7 +279,8 @@ const AUDIT = `(() => {
     }
     if (clipped) continue;
     const top = document.elementFromPoint(x, y);
-    if (top && top !== el && !el.contains(top) && !top.contains(el) && !top.closest('.modal-back') && !document.querySelector('.modal-back'))
+    // Under a modal or an act scene (172; it covers the page on purpose) nothing is a target.
+    if (top && top !== el && !el.contains(top) && !top.contains(el) && !top.closest('.modal-back') && !document.querySelector('.modal-back, [data-testid="scene"]'))
       out.push({ kind: 'hidden', what: label(el) + ' covered by ' + label(top) });
   }
   // Text that is a placeholder or a broken value.
@@ -412,7 +419,7 @@ const AUDIT = `(() => {
     for (const [x, y] of [[r.left + 20, r.top + 12], [r.right - 20, r.top + 12], [r.right - 20, r.bottom - 12]]) {
       if (y < 0 || y > H) continue;
       const top = document.elementFromPoint(x, y);
-      if (top && !el.contains(top) && !document.querySelector('.modal-back')) out.push({ kind: 'hidden', what: label(el) + ' covered at ' + Math.round(x) + ',' + Math.round(y) + ' by ' + label(top) });
+      if (top && !el.contains(top) && !document.querySelector('.modal-back, [data-testid="scene"]')) out.push({ kind: 'hidden', what: label(el) + ' covered at ' + Math.round(x) + ',' + Math.round(y) + ' by ' + label(top) });
     }
   }
   return out;
@@ -514,9 +521,12 @@ async function pass(seed, width, theme, others = []) {
       return knownFrame('the first panel after Story');
     }
     if (id === 'story' && !storySeen) storySeen = 'pending';
-    if (id !== 'programs') return page.panel(id);
-    if (!(await exists('[data-takeover="programs"]'))) await click('.nav-tile[data-nav="programs"]', 'open Programs');
-    await waitFor(`!!document.querySelector('[data-takeover="programs"]')`, 'the Programs view', 3000);
+    // A tile that opens a takeover, not a panel: Programs, and with cheats on the Timeline
+    // and Earth Tech mock views (179; 204: qa waited for a `timeline_view` panel and its
+    // pass stopped there).
+    if (!TAKEOVER_TILES.includes(id)) return page.panel(id);
+    if (!(await exists(`[data-takeover="${id}"]`))) await click(`.nav-tile[data-nav="${id}"]`, `open ${id}`);
+    await waitFor(`!!document.querySelector('[data-takeover="${id}"]')`, `the ${id} view`, 3000);
   };
   const load = async () => {
     await page.load();
@@ -1164,6 +1174,9 @@ async function pass(seed, width, theme, others = []) {
     await capture('new-game');
     // Act 1's scene (172) stands before 1.1's objective modal: read through its slides.
     for (let i = 0; i < 10 && (await exists('[data-testid="scene"]')); i++) await click('[data-testid="scene"]', 'scene slide');
+    // The modal takes the focus a frame after the last slide goes (204: read at once, its
+    // button "didn't have the keyboard"; with real keys it does, 204's probe.mjs).
+    await sleep(300);
     if (await exists('[data-testid="story-modal"]')) await introProbe();
     if ((await page.readStory()).length === 0 && !introRead) note('text', 'a new game opened no story modal for its first quest');
 
@@ -1518,13 +1531,15 @@ async function pass(seed, width, theme, others = []) {
     const exe = process.platform === 'win32' ? '.exe' : '';
     const given = process.env.HH_SIM;
     // HH_SIM may name the binary without Windows' .exe (as the default path does not).
-    const sim = given ? (existsSync(given) || !existsSync(given + exe) ? given : given + exe) : resolve(here, '../../target/release/hh-sim' + exe);
+    // Absolute: it runs from the repo root (204: a relative HH_SIM failed to spawn there and
+    // the null output stopped the pass).
+    const sim = resolve(given ? (existsSync(given) || !existsSync(given + exe) ? given : given + exe) : resolve(here, '../../target/release/hh-sim' + exe));
     if (career && logDir && existsSync(sim)) {
       await sleep(3000); // the page sends its log every 2 s
       const file = resolve(logDir, `${career}.jsonl`);
       const r = spawnSync(sim, ['playlog', file], { encoding: 'utf-8', cwd: resolve(here, '../..') });
       // Reproduced, or not checkable yet (no checkpoint at the last tick so far): fine.
-      if (!/final state reproduced|no fingerprint at its last tick/.test(r.stdout ?? '')) note('console', `hh-sim playlog ${file}: ${(r.stdout + r.stderr).slice(0, 300)}`);
+      if (!/final state reproduced|no fingerprint at its last tick/.test(r.stdout ?? '')) note('console', `hh-sim playlog ${file}: ${`${r.error ?? ''}${r.stdout ?? ''}${r.stderr ?? ''}`.slice(0, 300)}`);
     } else note('console', `play log not checked (career ${career || '-'}, dir ${logDir || '-'}, ${existsSync(sim) ? 'hh-sim found' : `no ${sim}`})`);
     /** The notice line's text ('' when none). */
     const noticeText = () => evaluate(`document.getElementById('notice')?.textContent ?? ''`);
@@ -1648,7 +1663,71 @@ async function pass(seed, width, theme, others = []) {
         note('input', `${when}: speculator probe: ${String(e).slice(0, 160)}`);
       }
     };
+    /** The saved debug checkpoints (193; 204, first pass only, ~25 s): each Act 1 one
+     * through Set current quest, and each named one through Start from, lands on its
+     * index row's quest, run and day, paused, with no popup from an earlier quest and no
+     * scene; then a quest with no checkpoint (the chain's last): while its scout plays,
+     * a speed, Next milestone and Autoplay On are refused, and Stop ends it, said so. */
+    const savedCheckpointProbe = async () => {
+      phase('the saved checkpoints');
+      const where = () =>
+        evaluate(`({ quest: document.querySelector('[data-testid="quest"]')?.dataset.quest ?? null, day: Number(document.getElementById('day')?.dataset.day),
+          run: document.getElementById('run')?.textContent ?? '', speed: document.querySelector('#speeds button[aria-pressed="true"]')?.dataset.speed ?? null,
+          popup: document.querySelector('[data-testid="story-modal"]')?.dataset.quest ?? null, scene: !!document.querySelector('[data-testid="scene"]') })`);
+      const reloaded = async (go, what) => {
+        await evaluate('window.__stale = true');
+        await go();
+        await waitFor('!window.__stale', `the reload to ${what}`, 15000);
+        await waitFor(READY, `the page at ${what}`, 15000);
+        await sleep(600);
+        await evaluate(FRAMES);
+      };
+      try {
+        await page.cheats();
+        const index = await evaluate(`fetch('checkpoints/index.json').then((r) => r.json())`);
+        for (const c of index) {
+          await page.debugMenu();
+          if (c.named) await reloaded(() => click(`.saved-checkpoint[data-checkpoint="${c.id}"]`, `start from ${c.id}`), c.id);
+          else {
+            const label = await evaluate(`[...document.querySelectorAll('#set-quest option')].find((o) => o.value === ${q(c.quest)})?.textContent ?? ''`);
+            if (!/checkpoint/.test(label) || /stale/.test(label)) note('input', `Set current quest's ${c.quest} reads "${label}" (a checkpoint, not stale, expected)`);
+            await reloaded(() => setValue('#set-quest', c.quest), c.id);
+          }
+          const w = await where();
+          await capture(`checkpoint-${c.id}`);
+          if ((!c.named && w.quest !== c.quest) || w.day !== c.day || !w.run.includes(String(c.run)))
+            note('input', `checkpoint ${c.id} loaded at ${w.quest} run "${w.run}" day ${w.day} (its index: ${c.quest}, run ${c.run}, day ${c.day})`);
+          if (w.speed !== '0') note('input', `checkpoint ${c.id} loaded unpaused (${w.speed})`);
+          if ((w.popup && w.popup !== c.quest) || w.scene) note('text', `checkpoint ${c.id} loaded under ${w.scene ? 'a scene' : `${w.popup}'s popup`}`);
+          await page.readStory();
+          await page.cheats();
+        }
+        await page.debugMenu();
+        const last = await evaluate(`[...document.querySelectorAll('#set-quest option')].filter((o) => o.value && !/checkpoint/.test(o.textContent)).at(-1)?.value ?? null`);
+        if (last) {
+          await setValue('#set-quest', last);
+          await sleep(300);
+          if ((await evaluate(`document.getElementById('accel-status')?.dataset.running`)) === '1') {
+            await evaluate(`document.querySelector('#speeds button[data-speed="10"]').click(); document.getElementById('accel-milestone')?.click(); document.getElementById('autoplay-toggle')?.click()`);
+            await sleep(300);
+            const w = await where();
+            const on = await evaluate(`document.getElementById('autoplay')?.dataset.on`);
+            if (w.speed !== '0' || on !== '0') note('input', `Set current quest's scout (${last}) let a speed or Autoplay On through (speed ${w.speed}, autoplay ${on})`);
+            await click('#accel-stop', 'stop the scout');
+            await waitFor(`document.getElementById('accel-status')?.dataset.running === '0'`, 'the scout stopped', 10000);
+            if (!/stopped/.test(await noticeText())) note('input', `Stop during Set current quest's scout: "${(await noticeText()).slice(0, 120)}"`);
+          } else note('input', `Set current quest (${last}): no scout showed running`);
+        }
+      } catch (e) {
+        note('input', `saved checkpoints probe: ${String(e).slice(0, 160)}`);
+      }
+      try {
+        await page.debugMenu();
+        if (await evaluate(`document.getElementById('cheats-toggle')?.checked`)) await click('#cheats-toggle', 'cheats off');
+      } catch {}
+    };
     await autoplayProbe();
+    if (seed === seeds[0]) await savedCheckpointProbe();
     phase('the debug scenarios');
     // Every debug-menu scenario, every panel it shows, a few days played. The list is in
     // the Debug fold, closed again once Options remounts: open it before reading.
@@ -1668,6 +1747,11 @@ async function pass(seed, width, theme, others = []) {
       await click('#start-scenario', `start ${sc}`);
       await sleep(300);
       await knownFrame(`the debug scenario ${sc}'s start`);
+      // A day-0 scenario is a new game: Act 1's scene plays first (Skip intro is off under
+      // the harness). Read through it, or it holds the clock: no day played, no breakdown,
+      // and the autopilot's Everything refused (204).
+      await capture(`scenario-${sc}-start`);
+      for (let i = 0; i < 10 && (await exists('[data-testid="scene"]')); i++) await click('[data-testid="scene"]', 'scene slide');
       await moments(await look());
       // A scenario's pads start with No cargo: point each at Helium-3 so they load.
       if (await exists('.nav-tile[data-nav="launch_pads"]')) {

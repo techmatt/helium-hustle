@@ -1008,7 +1008,8 @@ async function storyView() {
     const a = p.querySelector('[data-testid="story-beat-active"]');
     const r = a?.getBoundingClientRect();
     return {
-      bands: [...p.querySelectorAll('[data-testid="act-band"]')].map((b) => b.textContent),
+      // The reached acts' bands (Cheats on also shows every later act with a scene, 173).
+      bands: [...p.querySelectorAll('[data-reached="1"] > [data-testid="act-band"]')].map((b) => b.textContent),
       bandArt: [...p.querySelectorAll('[data-testid="act-band"]')].map((b) => /url\\(/.test(getComputedStyle(b).backgroundImage)),
       thumbs: [...p.querySelectorAll('[data-testid="story-beat-done"]')].map((b) => b.querySelector('[data-testid="quest-pic-thumb"]')?.dataset.picture ?? ''),
       leftPic: document.querySelector('.col-right > .quest-scene [data-testid="quest-pic-scene"]')?.dataset.picture ?? null,
@@ -1543,15 +1544,18 @@ async function everyPanel() {
   const shownProjects = await evaluate(`[...document.querySelectorAll('[data-panel="projects"] .card.project')].map((c) => (c.classList.contains('locked') || /Locked:/.test(c.textContent) ? '!' : '') + c.dataset.id)`);
   check(!shownProjects.includes('predictive_maintenance') && shownProjects.every((id) => !id.startsWith('!')), `Projects shows no locked card: ${shownProjects.join(', ')}`);
   // Before the swarm's reveal no player-facing text names a timeline (096).
-  check(!/timeline/i.test(await evaluate(`document.body.innerText`)), 'nothing on the page names a timeline before the reveal');
+  // The cheats-only mock tiles (179: Timeline, Earth Tech) aside: a debug view, not the game's (204).
+  const said = await evaluate(`(() => { const b = document.body.cloneNode(true); b.querySelectorAll('.nav-tile[data-nav="timeline_view"], .nav-tile[data-nav="earth_tech"]').forEach((t) => t.remove()); document.body.after(b); const t = b.innerText; b.remove(); return t; })()`);
+  check(!/timeline/i.test(said), 'nothing on the page names a timeline before the reveal');
   await evaluate(`[...document.querySelectorAll('.card.project[data-id="market_cornering"] button[title^="Fund at the most"]')].forEach((b) => b.click())`);
   await waitFor(`/Done in \\d+ days/.test(document.querySelector('.card.project[data-id="market_cornering"]')?.textContent ?? '')`, 'days to done', 5000);
   const fundedText = await evaluate(`document.querySelector('.card.project[data-id="market_cornering"]').textContent`);
   check(/Done in 17 days/.test(fundedText), `a funded project shows its days to done: ${(fundedText.match(/Done in \d+ days?/) ?? ['none'])[0]}`);
   await shot('projects-funded');
   const tiles = await evaluate(`[...document.querySelectorAll('.nav-tile')].map((t) => t.dataset.nav)`);
-  // The Programs tile opens a takeover (section 10), not a panel.
-  for (const id of tiles.filter((t) => t !== 'programs')) {
+  // The Programs tile opens a takeover (section 10), not a panel; so do the cheats-only
+  // Timeline and Earth Tech mock tiles (179; 204: e2e waited for a timeline_view panel).
+  for (const id of tiles.filter((t) => !['programs', 'timeline_view', 'earth_tech'].includes(t))) {
     await panel(id);
     const text = await evaluate(`document.querySelector('[data-panel="${id}"]').textContent.length`);
     check(text > 20, `panel ${id} opens (${text} chars)`);
@@ -1725,11 +1729,20 @@ async function themeSection() {
       const r = e.getBoundingClientRect();
       return [r.x, r.y, r.width, r.height].map((n) => Math.round(n * 100)).join();
     }))`);
+  // On a mismatch, name the first element that differs (or the count that does).
+  const firstDiff = async (a, b) => {
+    const [x, y] = [JSON.parse(a), JSON.parse(b)];
+    const i = x.findIndex((v, k) => v !== y[k]);
+    const what = await evaluate(`(() => { const e = [...document.querySelectorAll('body *')][${Math.max(0, i)}]; return e ? e.tagName + '.' + e.className + ' "' + (e.textContent || '').trim().slice(0, 40) + '"' : '?'; })()`);
+    return ` (${x.length} vs ${y.length} elements; first difference #${i}: ${x[i]} vs ${y[i]}, now ${what})`;
+  };
   const pick = async (t, where = '#theme') => {
     const before = await layout();
     await click(`${where} [data-theme-pick="${t}"]`);
     await sleep(200);
-    check((await theme()) === t && (await layout()) === before, `${where} switches to ${t} with nothing moving`);
+    const now = await theme();
+    const after = await layout();
+    check(now === t && after === before, `${where} switches to ${t} with nothing moving${now === t ? '' : ` (theme ${now})`}${after === before ? '' : await firstDiff(before, after)}`);
   };
   check((await theme()) === 'light' && (await evaluate(`localStorage.getItem('hh.theme')`)) === null, 'the game opens in the light theme');
   await speed(0);
@@ -1752,13 +1765,6 @@ async function themeSection() {
       await shot(`theme-${t}-${p}`);
     }
   }
-  // On a mismatch, name the first element that differs (or the count that does).
-  const firstDiff = async (a, b) => {
-    const [x, y] = [JSON.parse(a), JSON.parse(b)];
-    const i = x.findIndex((v, k) => v !== y[k]);
-    const what = await evaluate(`(() => { const e = [...document.querySelectorAll('body *')][${Math.max(0, i)}]; return e ? e.tagName + '.' + e.className + ' "' + (e.textContent || '').trim().slice(0, 40) + '"' : '?'; })()`);
-    return ` (${x.length} vs ${y.length} elements; first difference #${i}: ${x[i]} vs ${y[i]}, now ${what})`;
-  };
   for (const p of ['buildings', 'commands']) {
     const same = looks[`light ${p}`] === looks[`dark ${p}`];
     check(same, `${p}: the same layout in both themes${same ? '' : await firstDiff(looks[`light ${p}`], looks[`dark ${p}`])}`);
@@ -1768,6 +1774,9 @@ async function themeSection() {
   await speed(0);
   await panel('options');
   await debugMenu();
+  // The debug menu's MOCK tags (179) are the first Plex Mono 600 on the page: let it load,
+  // or its swap lands between the two layouts (204).
+  await evaluate(`document.fonts.load("600 11px 'IBM Plex Mono'").then(() => new Promise((r) => setTimeout(r, 300)))`);
   await pick('light', '#debug-theme');
   await pick('dark');
   await pick('light');

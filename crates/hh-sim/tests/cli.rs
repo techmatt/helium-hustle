@@ -430,6 +430,29 @@ fn bad_grids_are_usage_errors() {
     }
 }
 
+/// 204: `strategy` options out of range were clamped silently (`--seeds 0` read one seed,
+/// `--axis 9` the Rationalist, `--runs 0` one run), and `show` of a missing file printed
+/// its name and nothing: each is a usage error.
+#[test]
+fn strategy_options_out_of_range_are_usage_errors() {
+    for a in [
+        vec!["strategy", "read", "new", "--seeds", "0"],
+        vec!["strategy", "read", "new", "--axis", "0"],
+        vec!["strategy", "read", "new", "--axis", "9"],
+        vec!["strategy", "search", "new", "--runs", "0"],
+        vec!["strategy", "search", "new", "--runs", "10"],
+        vec!["strategy", "show", "no/such/strategies.json"],
+        // search and read share a parser: the other's options are refused, not ignored.
+        vec!["strategy", "search", "new", "--trace"],
+        vec!["strategy", "search", "new", "--dump", "x"],
+        vec!["strategy", "read", "new", "--write"],
+        vec!["strategy", "read", "new", "--run-only"],
+        vec!["strategy", "read", "new", "--dump", "x"],
+    ] {
+        assert!(matches!(run(&args(&a)), Err(Fail::Usage(_))), "{a:?}");
+    }
+}
+
 #[test]
 fn agents_keep_their_knobs_and_cope_with_one_program() {
     let dir = root("out/hh-sim-tests/knobs");

@@ -541,6 +541,16 @@ struct Args {
     other: Option<String>,
 }
 
+fn in_range(flag: &str, v: u64, lo: u64, hi: u64) -> Result<u64, Fail> {
+    if (lo..=hi).contains(&v) {
+        Ok(v)
+    } else if hi == u64::MAX {
+        Err(Fail::Usage(format!("{flag} must be at least {lo} (given {v})")))
+    } else {
+        Err(Fail::Usage(format!("{flag} must be {lo} to {hi} (given {v})")))
+    }
+}
+
 fn args(rest: &[String], seeds: u64, first: u64) -> Result<Args, Fail> {
     let mut a = Args { start: String::new(), seeds, first, runs: 3, threads: THREADS, write: false, file: strategy::PATH.to_string(), key: None, reference: false, plain: false, run_only: false, trace: false, dump: None, axis: agents::SKILLED_AXIS, variant: false, tries: Vec::new(), other: None };
     let mut it = rest.iter();
@@ -548,11 +558,13 @@ fn args(rest: &[String], seeds: u64, first: u64) -> Result<Args, Fail> {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{x} needs a value")));
         let num = |s: String| s.parse::<u64>().map_err(|_| Fail::Usage(format!("{s:?} is not a number")));
         match x.as_str() {
-            "--seeds" => a.seeds = num(val()?)?.max(1),
+            // Out of range is a usage error (204: 0 seeds read as 1, axis 9 as the
+            // Rationalist, run 0 as run 1, silently).
+            "--seeds" => a.seeds = in_range("--seeds", num(val()?)?, 1, u64::MAX)?,
             "--first-seed" => a.first = num(val()?)?,
-            "--runs" => a.runs = num(val()?)?.clamp(1, 9) as u32,
+            "--runs" => a.runs = in_range("--runs", num(val()?)?, 1, 9)? as u32,
             "--threads" => a.threads = num(val()?)?.max(1) as usize,
-            "--axis" => a.axis = num(val()?)?.clamp(1, 3) as usize,
+            "--axis" => a.axis = in_range("--axis", num(val()?)?, 1, hh_core::content::AXES.len() as u64)? as usize,
             "--file" => a.file = val()?,
             "--key" => a.key = Some(val()?),
             "--dump" => a.dump = Some(val()?),
@@ -606,6 +618,10 @@ fn same_file(a: &str, b: &str) -> bool {
 
 fn search(rest: &[String]) -> Result<String, Fail> {
     let a = args(rest, 4, 1)?;
+    // One parser serves both: an option of the other's is refused, not ignored (204).
+    if a.reference || a.plain || a.trace || a.dump.is_some() {
+        return usage("strategy search: --reference, --plain, --trace and --dump are read's options");
+    }
     if a.write && a.variant && same_file(&a.file, strategy::PATH) {
         return usage(format!("strategy search --content: a content variant's strategies are not the game's; give --file F (not {})", strategy::PATH));
     }
@@ -712,6 +728,7 @@ fn write_found(path: &str, key: &str, found: Found) -> Result<(), Fail> {
 /// the states the kept strategy of the run before leaves on each seed; each run's career
 /// stage scores it to `last_run` (the career's last). Returns the states after the last
 /// run searched (empty where a run did not end on every seed).
+#[allow(clippy::too_many_arguments)]
 fn search_runs(mut states: Vec<GameState>, stop: u32, last_run: u32, a: &Args, seeds: &[u64], stored: &BTreeMap<u32, Strategy>, found: &mut Found, t: &mut String) -> Result<Vec<GameState>, Fail> {
     loop {
         let run = states[0].career.run_number;
@@ -761,7 +778,9 @@ type Rows = Vec<(u64, Outcome)>;
 
 fn table(name: &str, rows: &[(u64, Outcome)], t: &mut String) {
     let res: Vec<String> = rows.iter().flat_map(|r| r.1.paid.keys().cloned()).collect::<std::collections::BTreeSet<_>>().into_iter().collect();
-    let _ = writeln!(t, "\n{name}\n| seed | run | days | end | earned | {}paid, summed | least paid | goal paid | done |", res.iter().map(|r| format!("{r} | ")).collect::<String>());
+    // The last column but one is every kept project's paid shares summed, a cost each (204:
+    // headed "goal paid", it read 400.0% for one goal paid in full).
+    let _ = writeln!(t, "\n{name}\n| seed | run | days | end | earned | {}paid, summed | least paid | shares summed | done |", res.iter().map(|r| format!("{r} | ")).collect::<String>());
     let _ = writeln!(t, "|---|---|---|---|---|{}---|---|---|---|", "---|".repeat(res.len()));
     let cells = |o: &Outcome| res.iter().map(|r| format!("{} | ", o.paid.get(r).copied().unwrap_or(0))).collect::<String>();
     for (seed, o) in rows {
@@ -800,6 +819,12 @@ fn did(rows: &[(u64, Outcome)]) -> String {
 
 fn read_cmd(rest: &[String]) -> Result<String, Fail> {
     let a = args(rest, 8, 101)?;
+    if a.write || a.run_only || a.other.is_some() {
+        return usage("strategy read: --write, --run-only and --other are search's options");
+    }
+    if a.dump.is_some() && a.start == "new" {
+        return usage("strategy read --dump: a checkpoint start's saves (a new game has none to write)");
+    }
     let seeds: Vec<u64> = (a.first..a.first + a.seeds).collect();
     let st = start(&a.start, &seeds, a.axis)?;
     let file = read_file(&a.file)?;
@@ -905,6 +930,10 @@ fn read_cmd(rest: &[String]) -> Result<String, Fail> {
 
 fn show(rest: &[String]) -> Result<String, Fail> {
     let file = rest.first().map_or(strategy::PATH, String::as_str);
+    // A file named that isn't there is an error (204: it printed its name and nothing).
+    if file != strategy::PATH && !std::path::Path::new(file).exists() {
+        return usage(format!("strategy show: no file {file}"));
+    }
     let f = read_file(file)?;
     let mut t = format!("{file}\n");
     for (key, found) in &f.starts {

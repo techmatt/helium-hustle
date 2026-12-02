@@ -8,9 +8,9 @@ The checker that finds most of these is `web/scripts/qa.mjs` ([web/TESTING.md](.
 
 ## Fixed
 
-Rows 1-145 (bug hunts 007 to 134) are fixed, summarized here by kind so a hunt doesn't
+Rows 1-170 (bug hunts 007 to 165) are fixed, summarized here by kind so a hunt doesn't
 re-report them; the full rows are in git history (rows 1-77: this file before 032; 78-93:
-before 090; 94-116: before 122; 117-125: before 134; 126-145: before 165). A new fixed row continues the table below, and a later prune folds it here.
+before 090; 94-116: before 122; 117-125: before 134; 126-145: before 165; 146-170: before 204). A new fixed row continues the table below, and a later prune folds it here.
 
 - **Numbers and text** (#3, 13, 20, 32, 44, 45, 47, 53, 54, 64, 70): `num()` rounding and
   separators; signed ideology scores and next-rank targets; one floored `ranPercent`; "had"
@@ -66,32 +66,33 @@ before 090; 94-116: before 122; 117-125: before 134; 126-145: before 165). A new
   BOM and `#` lines; qa's program letters; a sell-out double-click buying back; the library's
   save name per tab and run; e2e section 7; 1.5's reward and Electrochemistry wording;
   building cards' effective values.
+- **Rows 146-170 (165):** "<0.1" for tiny speculator figures; tracker, "Show all" and
+  pressure-label contrast; a jump with the autoplayer on plays on past its popups; a failed
+  checkpoint Load keeps the log, another revision's not loadable; the summary's Continue
+  double-click; the victory Ending (no modal, "Keep the base running."); a fold keeps a new
+  Buildings section; debug scenario speed clamped; hh-sim `search`/`playlog`/`axes` edges;
+  Arbitrage, Cloud Compute and Sell all wording; medium and casual idle with an ideology;
+  Recent Activity's timeline and Earth tech ids.
 
 Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_replays_…`,
 `a_partial_pass_building_that_ran_in_full_is_not_starved`, `unpaid_upkeep_withholds_…`,
 `forced_retirement_…`, `npm run unit`, e2e, and qa's *text*, *overflow*, *program frame*,
 *input*, *card probe*, *story modal*, *contrast*, *second tab*, *assets*, *play log*,
-*breakdown*, *hidden*, *unread* and *storage blocked* checks.
+*breakdown*, *hidden*, *unread*, *storage blocked*, *autoplayer* and *ending* checks, contrast.mjs,
+`an_unreadable_prior_action_is_listed_not_fatal`, `an_ideology_from_a_fresh_game_still_builds`.
 
-New fixed rows go in a table here: `| # | Finding | Fix | Guard |`.
+New fixed rows go in a table here (the next is 179): `| # | Finding | Fix | Guard |`.
 
 | # | Finding | Fix | Guard |
 |---|---|---|---|
-| 146 | A speculator pool under 0.05 and arrival odds under 0.05% read "0" (Disrupt still drew on it) | `small()`: "<0.1" | `npm run unit` |
-| 147 | Contrast: the tracker's count on hover (light, 4.45:1); "Show all" (light, 3.82:1); the pressure bar's label (dark, 3.5-4.2:1) | `--hover`; `--accent-text`; a 35% dark mix | qa *contrast*, contrast.mjs |
-| 148 | A jump ahead with the autoplayer on stopped at the first popup its moves opened, short of its days, unsaid | Plays on, as a jump does; popups after | qa *autoplayer* |
-| 149 | A failed checkpoint Load (storage full) had closed the career's log; one from another revision listed loadable | The save first, then the log; Load off, the reason shown | qa *autoplayer* |
-| 150 | A double-click on the run summary's Continue selected the panel's text under it | Its press is guarded as its click | qa forced retirement |
-| 151 | Victory: the Ending showed Overload's setup (150 moved the outcome), paragraphs run together, over the story modal (Enter turned its hidden pages) | The Epilogue's outcome (the quest in progress), after the popups | qa *text* (the ending) |
-| 152 | A folded Buildings row unfolded when a newly unlocked section joined it | The newcomer joins the fold | none (UI) |
-| 153 | A debug scenario started at 50x/200x kept it without Accelerated Scheduling, no button lit | Clamped as a load is | none (debug) |
-| 154 | hh-sim `search`: `--stale` ignored other options and `--write` replaced hand-picked (`chosen`, `kept`) tiers; `--seeds 0` panicked; a bad `--require` scored silently; `--eval casual` scored as skilled | Usage errors; hand-picked tiers not written; the tier's mode | hh-sim `cli` |
-| 155 | hh-sim: one unreadable prior action refused a checkpoint's log; `playlog`'s own clock titled "projected by a human model"; `axes`' `trade@` on every run after 1.4 | Listed as unreadable; headings; once | `an_unreadable_prior_action_is_listed_not_fatal` |
-| 156 | Wording: Arbitrage "clears" (drains 1 a day); Cloud Compute "each sale adds boredom" (none before Burnout); the price hover's "bought"; "Sell all 4 Regolith Excavator?"; "none"; stale docs (demand.md's 0.04, ui.md's cargo, row 55, "funds") | Reworded | none (text) |
-| 157 | qa: a narrow card's 76 px art (151) read as a finding; `speculator_crowd`'s pads all on Helium-3 never launched | The content box's width; one good a pad | qa |
-| 158 | The autoplayer, Medium or Casual with an ideology before the medium start's projects, idle all run 1 (the axis plan banks for them) | The axis medium plans searched from a new game (170); since 200 medium is the one player at sparser looks, no plan | `an_ideology_from_a_fresh_game_still_builds` |
-| 170 | The victory Ending repeated the Epilogue's first page; the Epilogue's last intro page read "Goal: None: the game is won" under Begin | No Ending modal (the Dyson panel keeps the outcome); "Keep the base running." under OK (Matt) | qa *ending* (Dyson), `npm run unit` |
-| 159 | Recent Activity showed ids for the timeline's lines ("swarm_overloaded", "timeline_2") and Earth techs | Worded; Earth techs in the view's names | qa *text* |
+| 171 | The live autoplayer and Set current quest past Act 1 (since 200): no goal, no later-act hand; it sat at 2.1 | `acts=9` in `live::spec` | `the_live_players_play_past_act_1` |
+| 172 | Set current quest's scout left the game unlocked (speeds, hand actions, accelerators, Autoplay On), so the real run started elsewhere or not at all; Stop did nothing | Counts as the autopilot; Stop ends it | qa *saved checkpoints* |
+| 173 | A hand retirement didn't wake the autoplayer (Casual idle up to 110 days) | Wakes as after a forced one | none (UI) |
+| 174 | hh-sim `strategy`: `--axis`, `--seeds`, `--runs` clamped silently (`--axis 4 --write` hit the Rationalist); `show` of a missing file silent; the other command's options ignored; a bad `--file` named as the game's | Usage errors | hh-sim `cli` |
+| 175 | `checkpoints vs ID_<seed>` (`read --dump`) played the career's strategies | ID's | none |
+| 176 | Wording: "stale: rules 63" on 63 (config); override tooltip ids; `strategy read`'s "goal paid" 400%; a faked 700; stale scaffold, commands, planner, agents, checkpoints docs | Reworded | none |
+| 177 | qa: audited under Act 1's scene (~90 false *hidden*), stopped at the Timeline tile (since 179, no pass reached the ending), a relative `HH_SIM`; Earth Tech's labels as overflow. e2e: waited for a Timeline panel, read the mock tiles and Cheats' later act bands as the game's, a font swap as a theme move | Fixed in qa, e2e | qa, e2e |
+| 178 | Two checkpoint picks in a row: whichever file came first loaded | The last wins | 204's `odd_input.mjs` |
 
 ## Deferred (Matt's decisions)
 
@@ -114,7 +115,10 @@ New fixed rows go in a table here: `| # | Finding | Fix | Guard |`.
 | The autoplayer's On/Off mashed saves one identical checkpoint per Off, pushing older ones out of the 10 kept | Skip a checkpoint at the newest one's tick |
 | `playlog`/`vs-human` say the autoplayer "played to tick N+1" on a checkpoint's log | Print the logged handover tick |
 | None of Matt's play logs (rules 45 and older) replays on this build, and `vs-human --skilled` (131) runs on none of them: a 130 build (`baseline.py`) has no `--skilled` (134) | Fine for `playlog`; for `--skilled`, play a fresh career on the current build |
-
+| The debug autopilot's Everything never ends (over 180 s in qa): the one player meets no side content (M7, M10, M12, 1.b, 1.d) since 200, so qa's ending check fails (204) | 203's question to Matt; Everything aiming at the main chain alone would end it |
+| `run3_telescope`'s seeds all play one game (its run 3 draws no randomness: no pads), so its 6-seed search and held-out reads are one sample (204) | Search it on one seed, or perturb the start per seed |
+| A planner `fit=N` knob is ignored wherever stored strategies play (the run's strategy overwrites it) (204) | Refuse `fit` beside `strat`, or let the knob win |
+| Cheats on at 1280: the autoplayer's toolbar squeezes the status bar's bars, so a four-digit boredom cap cuts the label ("1,077 / 1,1") (204) | A min width on the bars; the toolbar's labels shorter |
 
 ## Won't fix
 
