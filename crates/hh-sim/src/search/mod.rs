@@ -41,6 +41,7 @@ use hh_core::{Config, Fx, Session};
 use crate::agents::author::Author;
 use crate::agents::plan::{read_plans, Phase, Plan, PlanFile, PLANS_PATH};
 use crate::agents::{Knobs, Player};
+use crate::axes::Read;
 use crate::career::{self, Watch};
 use crate::{usage, Fail, BASELINE, THREADS};
 
@@ -386,7 +387,8 @@ fn axis_case(config: &Config, seed: u64, knobs: &Knobs, plan: &Plan, axis: &'sta
     // to the end of run `ARC_RUNS`, the Telescope done or not.
     let skilled = skill == "skilled";
     let runs = if skilled { 2 } else { axis_runs(skill) };
-    let c = crate::axes::play_agent(config, axis, skill, seed, runs, max_ticks, &mut agent, true, skilled.then_some((u64::MAX, true)), skilled.then_some(ARC_RUNS), false)?;
+    let read = Read { max_runs: runs, max_ticks, fresh: true, window: skilled.then_some(u64::MAX), follow: skilled, last_run: skilled.then_some(ARC_RUNS), ..Read::default() };
+    let c = crate::axes::play_agent(config, axis, skill, seed, &mut agent, read)?;
     let mut r = Run1 { seed, ..Run1::default() };
     if let Some(first) = c.runs.first() {
         r.days = first.days;
@@ -426,7 +428,7 @@ fn axis_case(config: &Config, seed: u64, knobs: &Knobs, plan: &Plan, axis: &'sta
     if skill == "medium" {
         let mut agent = Author::new(knobs).with_plan(plan.clone());
         let one = max_ticks / u64::from(MEDIUM_RUNS);
-        let c = crate::axes::play_agent(config, axis, skill, seed, 1, one, &mut agent, false, None, None, false)?;
+        let c = crate::axes::play_agent(config, axis, skill, seed, &mut agent, Read { max_runs: 1, max_ticks: one, ..Read::default() })?;
         let hit = c.reached.as_ref().filter(|x| x.0 == 1).map(|x| x.1);
         r.start_reached = Some(hit.is_some());
         r.start_days = Some(hit.unwrap_or_else(|| c.runs.first().map_or(0, |x| x.days) + MISS));

@@ -6,7 +6,7 @@ content tables, the config and the state; its numbers are player strategy (knobs
 rules. It runs **no rollouts**: what the engine used to decide on forks is a strategy
 found offline ([strategies.md](strategies.md)). The other players: [agents.md](agents.md).
 
-## The planner under the author (`agents/planner/under.rs`, 189)
+## The planner under the author (`agents/planner/under.rs`, `under/`, `econ.rs`; 189)
 
 The skilled tier (Matt, 191). It is the program author ([author.md](author.md)) with the `econ`
 knob: the planner decides **what to build and what to research**, in place of the builder's
@@ -66,7 +66,7 @@ No chain may take the energy the panels make below what the buildings and the st
 A chain whose head is a research is still the chain followed: its research is saved for,
 and its next building that is open already is bought ahead.
 
-**The model** (`Econ::flow`) is 188's steady-state solve plus the steps as the author's main
+**The model** (`Econ::flow`, `agents/planner/econ.rs`) is 188's steady-state solve plus the steps as the author's main
 program spends them: loads for what the pads sell (at `demand`, no faster than launch
 saturation fades), fuel bought when none is made, then **the credit commands the strategy
 allows** (`earn`), most credits a step first, each as far as the energy and what the
@@ -113,7 +113,10 @@ tool's processors: [author.md](author.md).
 
 Knobs: `under::KNOBS`. `PLANNER_DEBUG=<career tick, or run × 100000 + day>` prints every
 chain weighed at that look, the credit commands it counts and why a chain was left out; a
-trailing `+` prints the first look at or after that day.
+trailing `+` prints the first look at or after that day. A `cand` line's columns: `wait`
+days to afford the chain, `cost` credits, `gain` the credits a day it adds as a share of
+what the run earns over its days left, `score` the ideology score a day with Fund seated
+(hundredths); `cand out (why)` is a chain that could not be bought on the model.
 
 ## The reference opening (189)
 

@@ -28,13 +28,13 @@ whether or not the Telescope has been rebuilt: the rebuild gives only its passiv
 `earth_tech_points` (Earth Tech, made by the Experiment Lab from science) goes to Earth, adding to the
 spendable Earth Tech and to this timeline's `science_made`; the countdown day rises and on
 the arrival day the swarm arrives. **Each retirement moves the countdown by the retirement
-gap**, `career.gap_days` (1,825 days, 5 years; [career.md](career.md)), the one gap of every
+gap**, `career.gap_days` ([career.md](career.md)), the one gap of every
 act (and sends that day's Earth Tech first).
 
 **Arrival day.** At a timeline's start: `(arrival_days + carried × arrival_days_per_science +
 Σ swarm delays) / strength`, whole days, where `carried` is the spendable Earth Tech carried
 in. `strength` is 1, or `entangle_mult` once the swarm has learned entanglement (the false
-victory's later escalation), so the base (100 years) is the same every timeline until then and
+victory's later escalation), so the base (`arrival_days`) is the same every timeline until then and
 carried science and delay techs only push it later. A super timeline's is `super_arrival_days`.
 
 **The swarm arrives.**

@@ -1,4 +1,4 @@
-"""Fresh seeds from the seed ledger in docs/simulator.md (*Seeds*).
+"""Fresh seeds from the seed ledger, docs/seeds.md.
 
     python scripts/seeds.py next N [--take] [--doc FILE]
 
@@ -12,7 +12,7 @@ import os
 import re
 import sys
 
-DOC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "simulator.md")
+DOC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "seeds.md")
 LEDGER = re.compile(r"Next free: (\d+)")
 
 

@@ -70,7 +70,7 @@ pub const USAGE: &str = "usage:
   hh-sim checkpoints make [--seed S | --find FIRST..LAST] [--dir D]
                                                    debug checkpoints (docs/checkpoints.md): the skilled player's career on one seed, a save as each Act 1 quest starts
                                                    and each named one (run3_telescope), written to D (default web/public/checkpoints); --find: the first seed whose run 2 reaches rank 5 and whose arc completes
-  hh-sim checkpoints vs ID [LOG.jsonl] [--days N] [--every D] [--project P] [--dir D] [--agent SPEC]
+  hh-sim checkpoints vs ID [LOG.jsonl] [--days N] [--every D] [--project P] [--dir D] [--agent SPEC] [--dump FILE]
                                                    the skilled player from checkpoint ID, beside a play log started from it: what each paid of the project's costs, and credits earned, by day
   hh-sim strategy search START [--seeds N] [--first-seed S] [--runs N] [--axis K] [--threads T] [--write] [--file F] [--key K] [--content DIR]
                                                    the skilled player's strategies, searched offline (docs/strategies.md): START is `new` (a new game, run by run)

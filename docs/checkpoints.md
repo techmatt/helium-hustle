@@ -61,7 +61,9 @@ LOG` replays it from the seed, and `vs-human LOG --skilled` judges only what cam
 
 **Exporting a log** needs no step: the dev server and `vite preview` write
 `<career>.jsonl` as the game plays, in `C:\Code\gdrive-sync\helium-hustle\playlogs\` on
-Matt's machine. Options shows the career id.
+Matt's machine. Options shows the career id. `python scripts/playlogs.py` tables the newest
+logs (rules revision, checkpoint, each run's days and credits earned, quests completed, what
+the last snapshot had paid into each project), so the log a prompt means is one read.
 
 ```
 cargo run --release -p hh-sim -- checkpoints vs run3_telescope LOG.jsonl
@@ -76,4 +78,9 @@ another project than the override's; `--agent SPEC` for another player). Both si
 from play record snapshots (the `funding` field, about every 10 run days), the human's
 straight from the log with no replay, so an old log still reads after a rules change. It
 warns when the log names another checkpoint or the revisions differ: the skilled side always
-plays today's rules from today's file.
+plays today's rules from today's file. That side is deterministic for a given file and
+build, so one read of it serves every log on that revision. `vs` prints totals only;
+`--dump FILE` also writes the sim side's play as JSON lines, in order: its record lines
+(snapshots, events), each action it applied (`kind: action`: purchases, research, program
+edits) and its note whenever that changed (`kind: note`, written ahead of that look's actions). Which
+run and day each checkpoint sits at: `index.json`, or `hh-sim strategy show`.

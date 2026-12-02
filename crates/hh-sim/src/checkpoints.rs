@@ -10,7 +10,8 @@
 //! `vs` plays the skilled player on from a checkpoint (the same state, so the same seed
 //! and overrides) and sets it beside a play log begun from that checkpoint: what each has
 //! paid of a project's costs and the credits each earned, by day, both read from play
-//! record snapshots ([`crate::playrecord`]), the log's with no replay.
+//! record snapshots ([`crate::playrecord`]), the log's with no replay. `--dump FILE`
+//! writes the sim side's play (record lines, actions, notes) as JSON lines.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -346,18 +347,49 @@ struct Sampler<'a> {
     ms: &'a Milestones,
     rec: Recorder,
     lines: Vec<Line>,
+    /// `--dump`: the sim side's play as JSON lines, in order: its record lines, each
+    /// action it applied (`kind: action`) and its note whenever that changed (`kind: note`).
+    dump: Option<Vec<String>>,
+    note: String,
+}
+
+impl Sampler<'_> {
+    fn keep(&mut self, new: Vec<Line>) {
+        if let Some(d) = &mut self.dump {
+            d.extend(new.iter().map(|l| serde_json::to_string(l).expect("a record line serializes")));
+        }
+        self.lines.extend(new);
+    }
 }
 
 impl Watch for Sampler<'_> {
+    fn acted(&mut self, p: &mut Player, agent: &dyn agents::Agent) {
+        if let Some(d) = &mut self.dump {
+            let note = agent.note();
+            if note != self.note {
+                let g = p.state();
+                d.push(serde_json::json!({ "kind": "note", "tick": g.tick, "run": g.career.run_number, "day": g.run.day, "note": note }).to_string());
+                self.note = note;
+            }
+        }
+    }
     fn looked(&mut self, s: &Session, applied: u32) {
+        if let Some(d) = &mut self.dump {
+            let acts = s.actions();
+            for a in &acts[acts.len().saturating_sub(applied as usize)..] {
+                d.push(serde_json::json!({ "kind": "action", "run": s.state.career.run_number, "day": s.state.run.day, "action": a }).to_string());
+            }
+        }
         if applied > 0 {
-            self.lines.extend(self.rec.observe(self.ms, &s.rules, &s.state, false));
+            let new = self.rec.observe(self.ms, &s.rules, &s.state, false);
+            self.keep(new);
         }
     }
     fn tick(&mut self, s: &mut Session) -> Result<(), String> {
         self.rec.before(&s.state);
         s.advance(1);
-        self.lines.extend(self.rec.observe(self.ms, &s.rules, &s.state, true));
+        let new = self.rec.observe(self.ms, &s.rules, &s.state, true);
+        self.keep(new);
         Ok(())
     }
     fn done(&self, _s: &Session) -> bool {
@@ -416,8 +448,8 @@ pub fn load(dir: &str, id: &str) -> Result<Checkpoint, Fail> {
 }
 
 fn vs(args: &[String]) -> Result<String, Fail> {
-    let (mut id, mut log, mut days, mut every, mut project, mut dir, mut agent) =
-        (None::<String>, None::<String>, None::<u64>, 10u64, None::<String>, DIR.to_string(), None::<String>);
+    let (mut id, mut log, mut days, mut every, mut project, mut dir, mut agent, mut dump) =
+        (None::<String>, None::<String>, None::<u64>, 10u64, None::<String>, DIR.to_string(), None::<String>, None::<String>);
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{a} needs a value")));
@@ -427,6 +459,7 @@ fn vs(args: &[String]) -> Result<String, Fail> {
             "--project" => project = Some(val()?),
             "--dir" => dir = val()?,
             "--agent" => agent = Some(val()?),
+            "--dump" => dump = Some(val()?),
             f if f.starts_with("--") => return usage(format!("checkpoints vs: unknown option {f:?}")),
             f if id.is_none() => id = Some(f.to_string()),
             f if log.is_none() => log = Some(f.to_string()),
@@ -453,9 +486,14 @@ fn vs(args: &[String]) -> Result<String, Fail> {
     let mut s = Session::resume(state).map_err(Fail::Check)?;
     let mut a = agents::build(agents::named(&player).1, cp.seed, &ms).map_err(Fail::Usage)?;
     let (rec, lines) = Recorder::new(&ms, &s.rules, &s.state, true);
-    let mut w = Sampler { ms: &ms, rec, lines };
-    w.lines.extend(w.rec.observe(&ms, &s.rules, &s.state, false));
+    let mut w = Sampler { ms: &ms, rec, lines: Vec::new(), dump: dump.as_ref().map(|_| Vec::new()), note: String::new() };
+    w.keep(lines);
+    let first = w.rec.observe(&ms, &s.rules, &s.state, false);
+    w.keep(first);
     drive(&mut s, a.as_mut(), span, &mut w).map_err(Fail::Check)?;
+    if let (Some(path), Some(d)) = (&dump, &w.dump) {
+        std::fs::write(path, d.join("\n") + "\n").map_err(|e| Fail::Usage(format!("{path}: {e}")))?;
+    }
     let sim = series(&w.lines, cp.tick, &project, &costs);
 
     let mut t = format!(

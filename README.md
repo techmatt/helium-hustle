@@ -125,9 +125,11 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
 
 - Windows 10, Git Bash and PowerShell. 6 cores, 12 threads. LF line endings (`.gitattributes`);
   Git Bash `grep` can't detect CRLF: use `git ls-files --eol`.
-- Python writes cp1252 and CRLF by default: scripts open files with `encoding='utf-8',
-  newline='\n'`, and one whose stdout is redirected to a file calls
-  `sys.stdout.reconfigure(encoding='utf-8', newline='\n')` first.
+- Python writes cp1252 and CRLF by default (`Path.write_text` too): scripts open files with
+  `encoding='utf-8', newline='\n'` or write bytes (`write_bytes(t.encode('utf-8'))`), and
+  one whose stdout is redirected to a file calls
+  `sys.stdout.reconfigure(encoding='utf-8', newline='\n')` first. A CRLF file under
+  `content/` moves the content hash (178: the build embeds its bytes).
 - No sampling profiler without an elevated shell (samply, the Windows Performance Toolkit),
   which conductor refuses: profile with temporary timers, 137's recipe
   (`experiments/results/137_profiling_sim_speed/README.md`).

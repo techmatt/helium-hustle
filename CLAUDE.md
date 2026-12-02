@@ -82,7 +82,9 @@ Locked by Matt: changing any of these is his decision, not an implementation det
   sweeps. A balance warning is reported, not chased.
 - **Background any step over ~30 seconds** (builds, tests, sims, servers) and wait on the real
   process (the `cargo`, `node` or test binary), never on a launcher that returns before the work
-  is done. A fresh worktree's first build takes minutes: give it its time. Before its first web
+  is done. A fresh worktree's first build takes minutes: give it its time. A running
+  `hh-sim.exe` blocks its own rebuild: copy it to `out/` before a long run (README, *This
+  machine*). Before its first web
   check, run `npm ci` and `npm run wasm` in `web/`.
 - **A before/after read** (main, another commit, new rules with old agents) builds its other
   side with `python scripts/baseline.py` (docs/experiments.md, *Reads against another revision*).

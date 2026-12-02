@@ -364,11 +364,6 @@ fn the_planners_model_holds_all_content() {
         assert!(m.recipe(&cmd.id).is_some(), "no recipe for command {}", cmd.id);
     }
     assert!(m.recipe("fund_humanist").is_some() && m.recipe("fund_nationalist").is_none(), "only its axis's Fund counts as score");
-    // One processor, nothing to do: the split puts it on the best earner.
-    let st: Vec<hh_core::Fx> = m.res.iter().map(|id| if id.starts_with('~') { hh_core::Fx::ZERO } else { v.amount(id) }).collect();
-    let credits = m.idx("credits");
-    let (n, _, rates) = m.split(&m.owned(&v), &[(credits, hh_core::Fx::from_int(100), None)], &st);
-    assert!(rates[credits] > hh_core::Fx::ZERO, "the split earns: {n:?}");
 }
 
 /// The planner under the author (189) plays an opening on its arc plan and its record
@@ -513,7 +508,7 @@ fn help_prints_the_usage() {
 #[test]
 fn trace_at_prints_the_state_at_a_tick() {
     let out = run(&grid("trace", "author", &["--at", "300"])).unwrap();
-    for want in ["tick 300 run 1 day ","solar_panel", "  program 1 procs ", "      1. ", "  pad 1 good ", "  # target ", "career: retirements 0"] {
+    for want in ["tick 300 run 1 day ","solar_panel", "  program 1 procs ", "      1. ", "  pad 1 good ", "  # target ", "research held: ", "ideology: ", "boredom by source: ", "career: retirements 0"] {
         assert!(out.contains(want), "{want}: {out}");
     }
     assert!(matches!(run(&grid("experiment", "author", &["--at", "300"])), Err(Fail::Usage(_))));

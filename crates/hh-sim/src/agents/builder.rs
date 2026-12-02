@@ -2,6 +2,14 @@
 //! over purchase orderings), shared by `greedy` and `author`, and the `greedy`
 //! agent itself.
 //!
+//! **What lives where.** *What* to buy at a look is the author's (`author.rs`:
+//! `Author::build`, `reachable_target`, `maker_first`; under the planner,
+//! `planner/under/`). This file is *how*: the scores ([`Builder::ranked`]), what a
+//! target gives way to ([`Builder::resolve`]) and the purchase itself
+//! ([`Builder::try_buy`], [`Builder::buy_land_for`]). It also holds the fixtures'
+//! research lists ([`NEVER_BUY`], [`BLUEPRINTS`], [`science_short`]), kept here so
+//! `agents/mod.rs` names no content id (197).
+//!
 //! **Scoring.** Each unlocked building scores its base weight ([`WEIGHTS`])
 //! times its keep percent per copy owned (`decay` sets one for all), with
 //! needs read from the view:

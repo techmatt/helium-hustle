@@ -2,7 +2,7 @@
 
 Grid reads with `hh-sim` (`ladder`, `experiment`, `compare`, `balance`, `trace`): the spec,
 the output, what each measure means, what a read costs, and recipes for reads against another
-revision. The commands themselves and the seed ledger: [simulator.md](simulator.md); the
+revision. The commands themselves: [simulator.md](simulator.md); the seed ledger: [seeds.md](seeds.md); the
 players: [agents.md](agents.md); the targets: [principles.md](principles.md).
 
 **Kept outputs.** An item's `out/keep/<name>/` leaves the worktree when it ends: conductor
@@ -107,8 +107,8 @@ needs no rebuild. Hands-off loadout variants the same way, natively: `--agents
 the built-in `configs/sim/handsoff_loadout.txt` (a path without commas).
 
 **Past run 1** (1.5, 1.6, the Telescope) read the skilled player on an axis
-(`trace --agents author:econ=1,cond=0,commit=k,fund_procs=3,plan=econ_arc`, `commit` 1
-Nationalist, 2 Humanist, 3 Rationalist). What a
+(`trace --agents <the spec in planner.md>`: `strat=` names its stored strategies, and
+without it none is played; `commit` 1 Nationalist, 2 Humanist, 3 Rationalist). What a
 run makes after 1.5: `axes --skills skilled --window DAYS` plays each case on from rank 5
 to its retirement (or DAYS) and tables what it made, a day and in all, and when the
 Telescope finished (178). The three-run arc
@@ -117,7 +117,9 @@ tables what the Telescope was paid by then, in all: run 3's net is that less the
 5* row; `--bank` holds the Telescope open so the paid column is what the arc can fund
 (191's sizing: `experiments/results/191_market_boredom_rules_econ_tier_telescope/`). Find
 a funding wall with `trace --agents <spec> --at T` at run 3's last tick (its `progress:`
-line). What a run made between two ticks: `trace --at T` twice, its `run produced:` line.
+line). What a run made between two ticks: `trace --at T` twice, its `run produced:` line;
+`--at` also prints the research held, each axis's score, rank and modifier, and the run's
+boredom by source.
 
 **Tuning a committed player (`hh-sim axes`):** a skilled three-run career is about 0.6 s
 (release, one thread; 197: it plays stored strategies, no rollouts; what a search of them

@@ -52,6 +52,7 @@ use super::planner::under::{Advice, Brain};
 
 mod directives;
 mod plain;
+mod plan_follow;
 mod templates;
 pub use directives::Directives;
 pub(crate) use directives::{PARALLEL, TRADE_QUEST, VOICE_QUEST};
@@ -128,7 +129,9 @@ const BUILD_STALL_DAYS: u64 = 300;
 pub(crate) const SKIP_DAYS: u64 = 60;
 
 /// Ideology axes in funding order, each with its rank-5 persistent project
-/// (mirrors content/projects.json; the order is strategy).
+/// (mirrors content/projects.json; the order is strategy). Not the `commit` knob's
+/// numbering: that is `hh_core::content::AXES`'s order (`agents::axis_knob`: 1
+/// Nationalist, 2 Humanist, 3 Rationalist).
 pub(crate) const AXES: &[(&str, &str)] = &[
     ("humanist", "ai_consciousness"),
     ("rationalist", "research_archive"),
@@ -210,17 +213,18 @@ pub struct Author {
     pub run_plan: Option<super::plan::Plan>,
     /// The stale-run days without a plan's (the `stale_days` knob).
     own_stale: u64,
-    /// The run and plan phase seen at the last look, the build-out's best progress in
-    /// them, and the day it was reached or they changed (178: a build-out that stops
-    /// progressing stops holding a capstone back; a new high, not any change, since the
-    /// oracle's plan options move the lab count up and down).
+    /// The run and plan phase seen at the last look and the build-out's best progress in
+    /// them (a new high, not any change, since the oracle's plan options move the lab
+    /// count up and down).
     out_seen: (u32, Option<usize>),
     out_best: u32,
-    out_day: u64,
-    /// The day the build-out last grew or its phase began (186): a `skip` phase's stall
-    /// clock restarts at each dropped or deferred entry, so the capstone's
-    /// `BUILD_STALL_DAYS` count from this one (a long order deferring entry after entry
-    /// held run 3's credits back to its end).
+    /// The `skip` phase's stall clock (`SKIP_DAYS` count from it): the day the build-out
+    /// last grew, its phase began, or an entry was last dropped or deferred (183).
+    skip_day: u64,
+    /// The capstone's stall clock (`BUILD_STALL_DAYS` count from it; 178: a build-out
+    /// that stops progressing stops holding a capstone back): the day the build-out last
+    /// grew or its phase began. Apart from `skip_day` since 186: a long order deferring
+    /// entry after entry held run 3's credits back to its end.
     grew_day: u64,
     /// Build-order entries a `skip` phase dropped (183), cleared at a new phase or run.
     skipped: Vec<(String, u32)>,
@@ -301,7 +305,7 @@ impl Author {
             own_stale: k.get("stale_days", 300).max(1) as u64,
             out_seen: (0, None),
             out_best: 0,
-            out_day: 0,
+            skip_day: 0,
             grew_day: 0,
             skipped: Vec::new(),
             deferred: Vec::new(),
@@ -317,61 +321,6 @@ impl Author {
     pub fn with_plan(mut self, plan: super::plan::Plan) -> Self {
         self.run_plan = Some(plan);
         self
-    }
-
-    /// Sets the plan's current phase on the directives.
-    pub(crate) fn follow_plan(&mut self, v: &View) {
-        if let Some(plan) = &self.run_plan {
-            let stale = plan.apply(v, &mut self.dir);
-            self.stale_days = stale.unwrap_or(self.own_stale).max(1);
-            let seen = (v.run, plan.phase(v));
-            if seen != self.out_seen {
-                self.skipped.clear();
-                self.deferred.clear();
-            }
-            if self.dir.skip {
-                self.dir.build.retain(|x| !self.skipped.contains(x));
-                // Deferred entries go last, in the order they stalled.
-                self.dir.build.retain(|x| !self.deferred.contains(x));
-                self.dir.build.extend(self.deferred.iter().filter(|x| !self.skipped.contains(x)).cloned());
-            }
-            let progress = self.dir.build_progress(v);
-            if seen != self.out_seen || progress > self.out_best {
-                self.out_seen = seen;
-                self.out_best = progress;
-                self.out_day = v.day;
-                self.grew_day = v.day;
-            }
-            // A `skip` phase (183): the first build-order entry short of its count that has
-            // made no progress for `SKIP_DAYS` (this look's progress counted) is dropped for
-            // the phase, never stalled on, and the progress mark rebased on what is left.
-            // With `chain` (186) it is first deferred to the order's end, and dropped alone at
-            // its second stall, the building's later entries kept: dropping every entry of
-            // the building at a Fabricator's first wait for ice left run 3 one Fabricator.
-            // Labs are never dropped, and nothing is while they are short: they come first
-            // and are the run's science.
-            if self.dir.skip && v.day.saturating_sub(self.out_day) >= SKIP_DAYS {
-                let short = |id: &str, n: u32| v.buildings.iter().any(|b| b.id == id && b.unlocked && b.owned < n);
-                if !short(roles::maker("science"), self.dir.labs) {
-                    if let Some(entry) = self.dir.build.iter().find(|(id, n)| short(id, *n)).cloned() {
-                        if self.dir.chain && !self.deferred.contains(&entry) {
-                            self.dir.build.retain(|x| *x != entry);
-                            self.deferred.push(entry.clone());
-                            self.dir.build.push(entry);
-                        } else if self.dir.chain {
-                            self.dir.build.retain(|x| *x != entry);
-                            self.skipped.push(entry);
-                        } else {
-                            let gone: Vec<(String, u32)> = self.dir.build.iter().filter(|x| x.0 == entry.0).cloned().collect();
-                            self.dir.build.retain(|x| x.0 != entry.0);
-                            self.skipped.extend(gone);
-                        }
-                        self.out_best = self.dir.build_progress(v);
-                        self.out_day = v.day;
-                    }
-                }
-            }
-        }
     }
 
     /// What fills the main program's spare steps. Under the planner (197), the credit

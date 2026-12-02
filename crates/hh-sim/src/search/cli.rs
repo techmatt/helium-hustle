@@ -182,12 +182,8 @@ fn search_tier(config: &Config, r: &TierRun, threads: usize, write: bool) -> Res
         }
     }
     if write {
-        // Reread: another tier may have been written since this one's search began.
-        let mut f = plan_file()?;
-        f.rules_revision = hh_core::RULES_REVISION;
         let mut plan = found.plan.clone();
         plan.note = format!("hh-sim search --tier {tier}: {}", found.score);
-        f.tiers.insert(tier.clone(), plan);
         let mut entry = serde_json::json!({ "seeds": o.seeds, "budget": r.budget, "evals": found.evals, "max_ticks": r.max_ticks, "starts": names, "score": found.score.to_string() });
         if !knob_text.is_empty() {
             entry["knobs"] = serde_json::json!(knob_text);
@@ -195,17 +191,28 @@ fn search_tier(config: &Config, r: &TierRun, threads: usize, write: bool) -> Res
         if let Some(f) = fresh_entry {
             entry["fresh"] = f;
         }
-        if let serde_json::Value::Object(m) = &mut f.search {
-            m.insert(tier.clone(), entry);
-        } else {
-            f.search = serde_json::json!({ tier.clone(): entry });
-        }
-        let text = serde_json::to_string_pretty(&f).map_err(|e| Fail::Usage(e.to_string()))? + "\n";
-        let path = crate::agents::plan::plans_file();
-        std::fs::write(&path, text).map_err(|e| Fail::Usage(format!("{}: {e}", path.display())))?;
+        let path = write_tier(tier, plan, entry)?;
         let _ = writeln!(t, "written to {} (tier {tier}); players read it at run time", path.display());
     }
     Ok(t)
+}
+
+/// Puts one tier's plan and its search entry into the plan file in place, every other
+/// tier untouched, and stamps the file with this build's rules revision.
+fn write_tier(tier: &str, plan: Plan, entry: serde_json::Value) -> Result<std::path::PathBuf, Fail> {
+    // Reread: another tier may have been written since this one's search began.
+    let mut f = plan_file()?;
+    f.rules_revision = hh_core::RULES_REVISION;
+    f.tiers.insert(tier.to_string(), plan);
+    if let serde_json::Value::Object(m) = &mut f.search {
+        m.insert(tier.to_string(), entry);
+    } else {
+        f.search = serde_json::json!({ tier: entry });
+    }
+    let text = serde_json::to_string_pretty(&f).map_err(|e| Fail::Usage(e.to_string()))? + "\n";
+    let path = crate::agents::plan::plans_file();
+    std::fs::write(&path, text).map_err(|e| Fail::Usage(format!("{}: {e}", path.display())))?;
+    Ok(path)
 }
 
 /// A tier's recorded search settings (`search` in the plan file), as `--stale` replays them.

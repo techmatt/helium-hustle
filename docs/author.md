@@ -73,7 +73,9 @@ first open other one in a fixed order; each only when every cost can move (on ha
 made); science at the project's most a day when no research waits, else `science_share`
 percent of it; credits a tenth
 of those past twice the target's price plus 200 a day, anything else `project_rate`, all under
-the funding caps (`configs/baseline.json` `projects`). An act's capstone (`CAPSTONES`, 177:
+the funding caps (`configs/baseline.json` `projects`). The day runs programs before projects
+drain (docs/rules/README.md, steps 6 and 8), so a credits rate gets nothing on a day a
+program line spent the credits first. An act's capstone (`CAPSTONES`, 177:
 the Deep Space Telescope, until its quest completes) takes the other slot ahead of the order,
 each cost at a tenth of what is on hand a day (credits at their most a day, so each day's
 income goes to it before the next look's purchases; no Fund line meanwhile), but only

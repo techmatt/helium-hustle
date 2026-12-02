@@ -1,0 +1,19 @@
+# Seeds
+
+The **seed ledger**: a read that must not be tuned on (a baseline, a confirming read) takes
+fresh seeds: `python scripts/seeds.py next N` prints the next N; `--take` also moves *Next
+free* past them (every seed below it counts as spent). The item records its range here and in
+its write-up. Before freezing a long read, every player and knob changed since its last full
+dev career plays one. **Dev seeds** 1-3 are for development, on/off checks and the standing specs
+(the standing specs start at 1).
+
+Spent (superseded reads marked *sup.*; an item's write-up has its own ranges): 1-3 and
+100-139 (development), 0, 200-205, 1000-1004, 1100-1115 and 2000-2003 (005 to 171:
+baselines, compares, casual, `--write`'s fresh check), 3000-3197 (008 to 171: loadout,
+hands-off, verb, opening, plan and casual reads), 3198-3205 (178), 3206-3241 (180),
+3242-3243 (183), 3244-3275 (185, 186), 3276-3283 (188), 3284-3507 (189; its final reads
+3404-3411, 3428-3435 and 3452-3507), 3508-3510 (190, read-only facts), 3511-3518 (191:
+the Telescope's sizing read, tools-off), 3519-3526 (191: its final reads, tools-off and
+tools-on paired).
+
+Next free: 3527

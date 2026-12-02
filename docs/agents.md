@@ -33,7 +33,9 @@ Matt's ruling (2026-11-28): players run plans; a search finds the plans. A **pla
 `research:<id>` bought this run, `project:<id>` done, `building:<id>:<n>` owned this run,
 `run:<n>` run n or later),
 never a day; the current phase is the last whose landmark is met, so a phase with a later
-one's landmark never plays (the search drops it: `Plan::normalized`) (quest, research and project
+one's landmark never plays (the search drops it: `Plan::normalized`); `quest:` and
+`project:` are career-wide, so the last such phase met opens every later run until a
+this-run or `run:<n>` landmark is met (quest, research and project
 ids, and what each quest opens: `hh-sim gates`). A plan may name an `axis` (148): the player
 then funds it, uses its boredom tool and scores its tagged buildings up, as the `commit` knob
 does, and the plan's phases replace 131's hard-wired run-1 rule (two labs, the bank during

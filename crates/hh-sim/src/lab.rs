@@ -374,6 +374,13 @@ fn state_at(s: &Session, note: &str) -> String {
     let stats = &s.state.run.stats;
     let made: Vec<String> = stats.produced.iter().map(|(k, x)| format!("{k} {}", x.floor_int())).collect();
     let _ = writeln!(t, "run produced: {}; credits earned {}", made.join(", "), stats.credits_earned.floor_int());
+    // What sets the run's boredom (190): research held, each axis's standing, and the
+    // run's boredom by source (growth and each command's, relief negative).
+    let held: Vec<&str> = v.research.iter().filter(|r| r.done).map(|r| r.id).collect();
+    let _ = writeln!(t, "research held: {}", held.join(", "));
+    let axes: Vec<String> = v.ideology.iter().map(|a| format!("{} score {} rank {} x{}", a.axis, a.score, a.rank, a.modifier)).collect();
+    let _ = writeln!(t, "ideology: {}", axes.join("; "));
+    let _ = writeln!(t, "boredom by source: {:?}", s.state.run.boredom_sources);
     let c = &s.state.career;
     for (who, a) in &c.adversaries {
         let _ = writeln!(t, "adversary {who}: count {} pressure {} (bursts this run {})", a.count, a.pressure, s.state.run.bursts);

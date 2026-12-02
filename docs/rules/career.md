@@ -77,8 +77,8 @@ A timeline's end (draft) hard-resets the career itself to run 1: [timeline.md](t
 
 - *Starting credits*, above (applied once, at run start).
 - *Boredom resilience*: `boredom_resilience_base ^ (best_run_days / boredom_resilience_period)`
-  multiplies boredom growth ([boredom.md](boredom.md)). A fractional power, through `libm`.
-  At 800 days, 0.990025.
+  multiplies boredom growth ([boredom.md](boredom.md)). A fractional power, through `libm`:
+  a best run of two periods multiplies growth by the base squared.
 - *Buy Power scaling*: `1 + max(0, peak_power − buy_power_peak_threshold) × buy_power_per_energy`,
   folded into the `buy_power_mult` modifier, which multiplies both Buy Power's cost and its
   energy ([programs.md](programs.md)). `peak_power` is the most energy buildings made (gross,

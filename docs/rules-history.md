@@ -2,7 +2,8 @@
 
 One row per `RULES_REVISION`, newest first: what changed in play and why. A row stays under
 about 400 bytes; rows older than the last ten revisions are trimmed to a line (Matt,
-2026-11-22). The detail is in git and each item's write-up.
+2026-11-22): the item adding revision N's row trims row N − 10 in the same edit. The detail
+is in git and each item's write-up.
 
 | Revision | Item | What changed | Why |
 |---|---|---|---|
@@ -16,12 +17,12 @@ about 400 bytes; rows older than the last ten revisions are trimmed to a line (M
 | 56 | 163_cloud_compute_boredom | Sell Cloud Compute adds 0.3 boredom an execution (was 0.1); the AI Consciousness Act's entry for it is 0.45 (×1.5 kept, was 0.15). 55 → 56. | Matt (2026-11-28): too effective; slows it and favors boredom-free income. |
 | 55 | 162_speculator_rework | Speculator pressure per credit earned (`speculator_per_credit`, was cargo × `speculator_per_unit`); a burst splashes every other pool by `add × min(splash_max, splash_per_speculator × count) × u` (`add` the target's gain); Arbitrage Engine drains 1 a pool a day (was 0.04); Nationalist's major rank no longer cancels bursts. 54 → 55. | Matt (2026-11-28). |
 | 54 | 155_adversary_entities_and_panel | Adversaries are counts of entities (funds, crews): Attention is pressure (cargo launched, land claimed) decaying by a fraction a day; daily, one may arrive past the next mark or drift off below the last. Bursts × funds, none at 0; Disrupt drives out one fund. 53 → 54. | Matt (2026-11-28). |
-| 53 | 150_prose_draft_pass_and_page_breaks | Electrolysis Plant upkeep 3 energy a day (was 1; its ice and propellant unchanged). Every DRAFT text gets a working pass and fewer page breaks (no play change). 52 → 53. | Matt (2026-11-28, parked P1). |
-| 52 | 146_matt_run1_vs_oracle | Global project costs: Lunar Cartography 1,000 credits + 500 science + 1,000 regolith (was 200 science, 500 regolith); Foundation Grant 4,000 credits + 1,000 science + 1,000 titanium (was 500 each); Conditional Logic 1,000 credits + 500 science (was 100). 51 → 52. | Matt (2026-11-28, parked P1): his run 1 nearly finished a third project, too far. |
-| 51 | 143_parked_rules_edits | A run starts at 20 energy (was 100, a full bar). The last Solar Panel and the last Data Center can't be sold (new building field `min_count`, 1 for them, 0 for the rest; `sell` refuses at it). 50 → 51. | Matt (2026-11-28, parked P1, P2): the energy bar visibly climbs from near-empty. |
-| 50 | 140_ui_batch_legacy_capacity_pointer_modals | Electrochemistry shows only once Projects is open, with 8 Solar Panels (new visibility `panel_open`). New action `edit_program`: an edit keeps the pointer on its instruction (with its runs done; a count lowered to them moves on); only `set_program` (Reset) and a load restart it. Storage buildings' category is `capacity`. 49 → 50. | Matt's 140 rulings 3-5. |
-| 49 | 136_prose_import_act1_quests | Every building's price rounds to whole units, halves up, untagged ones too (a scaled 22.5 is 23), as 131's tagged prices. Act 1 quest text and titles (no play change); 1.6 lists no reward. 48 → 49. | Matt (2026-11-27, parked P1): what's shown is what's charged; his prose pass 1. |
-| 48 | 135_play_records_story_format | The first launch's 20 propellant moves from 1.2's `on_start` to 1.1's completion (new `on_complete`: once a career, paid as the quest completes in play; not re-applied by a run, nor by a scenario's starting quests). Quest text: one `story` and optional `payoff`, `--` between panels; no quest `body`. | Matt (2026-11-27): 1.1's reward carries the propellant; the quest text format. |
+| 53 | 150_prose_draft_pass_and_page_breaks | Electrolysis Plant upkeep 3 energy a day (was 1). | Matt (2026-11-28, parked P1). |
+| 52 | 146_matt_run1_vs_oracle | Lunar Cartography, Foundation Grant and Conditional Logic cost more. | Matt (2026-11-28): his run 1 got too far. |
+| 51 | 143_parked_rules_edits | A run starts at 20 energy (was 100); the last Solar Panel and Data Center can't be sold (`min_count`). | Matt (2026-11-28, parked P1, P2). |
+| 50 | 140_ui_batch_legacy_capacity_pointer_modals | Electrochemistry shows once Projects is open (`panel_open`); `edit_program` keeps the pointer; storage buildings' category `capacity`. | Matt's 140 rulings 3-5. |
+| 49 | 136_prose_import_act1_quests | Every building's price rounds to whole units, halves up. | Matt (2026-11-27, parked P1): what's shown is what's charged. |
+| 48 | 135_play_records_story_format | The first launch's 20 propellant moves to 1.1's completion (new `on_complete`); quest text is one `story` and optional `payoff`. | Matt (2026-11-27). |
 | 47 | 134_bug_hunt | A run's close records the run's last ideology ranks and scores as bests first. | A bug (134): a lost rank-5 unlock. |
 | 46 | 131_sim_players_overhaul | Rank thresholds to 2 significant figures; AI Consciousness Act keeps only Cloud Compute ×1.5; tagged prices round after ÷m. | Matt's 131 rulings (2026-11-27). |
 | 45 | 130_ideology_parity_sim | Electrochemistry research; AI Consciousness Cloud Compute ×1.5; new global project costs; ideology parity tuning. | Matt's 130 rulings. |

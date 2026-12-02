@@ -5,6 +5,7 @@
 //! ([`Sim`]). By Matt's ruling (2026-11-30, docs/rulings/sim-players.md) they read content,
 //! the config and the state directly.
 
+pub mod econ;
 pub mod model;
 pub mod under;
 

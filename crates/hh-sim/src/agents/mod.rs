@@ -62,12 +62,6 @@ impl<'a> Player<'a> {
         self.view.as_ref().expect("just built")
     }
 
-    /// The view as it stands, without rebuilding it (for a seat that holds the player
-    /// by shared reference; empty until [`Player::view`] was called this look).
-    pub fn view_now(&self) -> &View {
-        self.view.as_ref().expect("Player::view was called this look")
-    }
-
     /// The oracle's seat only (docs/agents.md): the whole state, and a copy of
     /// the game to try moves on (its future included: seeded draws, events).
     /// The other rungs read the view alone.

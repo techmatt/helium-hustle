@@ -338,7 +338,8 @@ impl Outcome {
 /// Plays one arc case on the plan-runner (the author with `plan`), to run 3's end.
 pub fn case(config: &Config, seed: u64, plan: &Plan, axis: &'static str, bank: bool, max_ticks: u64) -> Result<Outcome, String> {
     let mut agent = Author::new(&Knobs::default()).with_plan(plan.clone());
-    let c = crate::axes::play_agent(config, axis, "skilled", seed, 2, max_ticks, &mut agent, true, Some((u64::MAX, true)), Some(super::ARC_RUNS), bank)?;
+    let read = crate::axes::Read { max_runs: 2, max_ticks, fresh: true, window: Some(u64::MAX), follow: true, last_run: Some(super::ARC_RUNS), bank, reference: false };
+    let c = crate::axes::play_agent(config, axis, "skilled", seed, &mut agent, read)?;
     let first = c.runs.first();
     let bar = hh_core::modules::ideology::score_for_rank(&hh_core::Rules::new(config)?, 5);
     let run1_ok = first.is_some_and(|r| !r.cut && r.best.mul_int(100) < bar.mul_int(80));

@@ -47,12 +47,6 @@ fn short(id: &str) -> String {
     id.split('_').filter_map(|w| w.chars().next()).collect()
 }
 
-/// `--knobs` (189): more knobs for the skilled player (`tool=0,promote=0`: 191's tools-off player).
-static ECON_KNOBS: std::sync::OnceLock<String> = std::sync::OnceLock::new();
-/// `--reference` (189): each case also plays the reference opening from the start of run
-/// 1 and of `--last-run`'s run.
-static REFERENCE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-
 /// The reference opening (189; Matt, 2026-11-30: the yardstick is a hand-written reference
 /// opening): the author on a fixed script (`configs/sim/reference_opening.json`), no
 /// projects, Fund, market or construction program.
@@ -188,13 +182,13 @@ pub(crate) fn plan_name(axis: &str, skill: &str) -> String {
 /// The agent spec of a skill on an axis (`k` its `commit` knob value): the tier's
 /// player on the axis's searched plan (148; `--fixed`: 130's committed players, the
 /// oracle's strategy table and 131's hard-wired run-1 rule).
-fn spec(skill: &str, axis: &str, k: usize, fixed: bool) -> String {
+fn spec(skill: &str, axis: &str, k: usize, fixed: bool, knobs: Option<&str>) -> String {
     let plan = if fixed { String::new() } else { format!(",plan={}", plan_name(axis, skill)) };
     match skill {
         "skilled" if fixed => format!("oracle:profile=4,commit={k}{plan}"),
         // The planner under the author (189; the skilled tier, 191): the author on the arc
         // plan, what it builds and researches the planner's (`--knobs`: more of its knobs).
-        "skilled" => format!("{}{}", crate::agents::skilled(Some(k)), ECON_KNOBS.get().map_or(String::new(), |x| format!(",{x}"))),
+        "skilled" => format!("{}{}", crate::agents::skilled(Some(k)), knobs.map_or(String::new(), |x| format!(",{x}"))),
         _ => format!("author:commit={k}{plan}"),
     }
 }
@@ -234,6 +228,8 @@ struct Race {
     win: Option<(Window, Made, Made)>,
     /// Stop once this run ends (180: the skilled search's three-run arc).
     last_run: Option<u32>,
+    /// [`Read::reference`].
+    reference: bool,
 }
 
 /// Moves the capstone's paid progress into `bank` (183, `--bank`): it never completes, as
@@ -281,7 +277,7 @@ impl Race {
     /// opening plays that run on a fork.
     fn reference(&mut self, s: &Session) -> Result<(), String> {
         let run = s.state.career.run_number;
-        if REFERENCE.load(std::sync::atomic::Ordering::Relaxed) && (run == 1 || Some(run) == self.last_run) && !self.case.reference.contains_key(&run) {
+        if self.reference && (run == 1 || Some(run) == self.last_run) && !self.case.reference.contains_key(&run) {
             let r = reference_run(s, self.case.seed)?;
             self.case.reference.insert(run, r);
         }
@@ -416,33 +412,50 @@ impl career::Watch for Race {
     }
 }
 
-/// How a case starts and who plays it (`hh-sim axes`'s `--fixed`, `--fresh`, `--handoff`).
+/// How a case is played and read: [`play_agent`]'s options, shared by `hh-sim axes` and
+/// the plan searches.
 #[derive(Debug, Clone, Copy, Default)]
-struct Way {
-    fixed: bool,
-    fresh: bool,
-    handoff: bool,
+pub(crate) struct Read {
+    /// A case short of rank 5 stops after this many runs.
+    pub max_runs: u32,
+    pub max_ticks: u64,
+    /// `--fresh`: a medium case from a new game (170: the medium axis plans are searched
+    /// so), else from the medium start.
+    pub fresh: bool,
     /// `--window DAYS` (178): after rank 5, play on to the run's retirement (or DAYS)
     /// and report what it made.
-    window: Option<u64>,
+    pub window: Option<u64>,
     /// `--follow` (178): with `--window`, play on until the capstone completes.
-    follow: bool,
+    pub follow: bool,
     /// `--last-run N` (180): stop once run N ends (the three-run arc: run 3).
-    last_run: Option<u32>,
+    pub last_run: Option<u32>,
     /// `--bank` (183): the capstone never completes, its paid progress banked each day.
-    bank: bool,
+    pub bank: bool,
+    /// `--reference` (189): each case also plays the reference opening from the start of
+    /// run 1 and of `--last-run`'s run.
+    pub reference: bool,
 }
 
-#[allow(clippy::too_many_arguments)]
-fn play(config: &Config, axis: &'static str, k: usize, skill: &'static str, seed: u64, max_runs: u32, max_ticks: u64, way: Way) -> Result<Case, String> {
+/// Who plays a case (`hh-sim axes`'s `--fixed`, `--handoff`, `--knobs`) and how it is read.
+#[derive(Debug, Clone, Default)]
+struct Way {
+    fixed: bool,
+    handoff: bool,
+    /// `--knobs` (189): more knobs for the skilled player (`tool=0,promote=0`: 191's
+    /// tools-off player).
+    knobs: Option<String>,
+    read: Read,
+}
+
+fn play(config: &Config, axis: &'static str, k: usize, skill: &'static str, seed: u64, way: &Way) -> Result<Case, String> {
     let ms = load_milestones(MILESTONES).map_err(|e| format!("{e:?}"))?;
-    let mut agent = agents::build(&spec(skill, axis, k, way.fixed), seed, &ms)?;
+    let mut agent = agents::build(&spec(skill, axis, k, way.fixed, way.knobs.as_deref()), seed, &ms)?;
     if way.handoff && skill == "medium" {
         let before = agents::build(&format!("author:commit={k},plan=medium"), seed, &ms)?;
         let mut h = Handoff { before: Some(before), after: agent };
-        return play_agent(config, axis, skill, seed, max_runs, max_ticks, &mut h, way.fresh, way.window.map(|w| (w, way.follow)), way.last_run, way.bank);
+        return play_agent(config, axis, skill, seed, &mut h, way.read);
     }
-    play_agent(config, axis, skill, seed, max_runs, max_ticks, agent.as_mut(), way.fresh, way.window.map(|w| (w, way.follow)), way.last_run, way.bank)
+    play_agent(config, axis, skill, seed, agent.as_mut(), way.read)
 }
 
 /// 165's stopgap, as a read (170): the medium plan committed to the axis until the career
@@ -483,11 +496,9 @@ impl agents::Agent for Handoff {
     }
 }
 
-/// One case played by `agent` (the search's plan-runner, or a roster spec).
-/// `fresh`: a medium case from a new game (170: the medium axis plans are searched so),
-/// else from the medium start.
-#[allow(clippy::too_many_arguments)]
-pub(crate) fn play_agent(config: &Config, axis: &'static str, skill: &'static str, seed: u64, max_runs: u32, max_ticks: u64, agent: &mut dyn agents::Agent, fresh: bool, window: Option<(u64, bool)>, last_run: Option<u32>, bank: bool) -> Result<Case, String> {
+/// One case played by `agent` (the search's plan-runner, or a roster spec), as `read` says.
+pub(crate) fn play_agent(config: &Config, axis: &'static str, skill: &'static str, seed: u64, agent: &mut dyn agents::Agent, read: Read) -> Result<Case, String> {
+    let Read { max_runs, max_ticks, fresh, window, follow, last_run, bank, reference } = read;
     // No clock in wasm (std's `Instant` panics there: the farm bundle plays these cases).
     #[cfg(not(target_arch = "wasm32"))]
     let start = std::time::Instant::now();
@@ -495,7 +506,7 @@ pub(crate) fn play_agent(config: &Config, axis: &'static str, skill: &'static st
     let mut s = Session::new(config, seed, scenario.as_ref())?;
     let case = Case { axis, skill, seed, runs: Vec::new(), reached: None, reached_run: 0, window: None, capstone_at: None, capstone_left: 0, capstone_paid: BTreeMap::new(), last_made: None, last_credits: None, last_peak: BTreeMap::new(), bank: bank.then(BTreeMap::new), run_credits: BTreeMap::new(), reference: BTreeMap::new(), wall_s: 0.0 };
     let from = s.state.career.log.len();
-    let mut race = Race { axis, fund: format!("fund_{axis}"), max_runs, case, best: Fx::ZERO, last_day: 0, fund_day: None, trade_day: None, trade_seen: false, from, window_cap: window.map(|w| w.0), follow: window.is_some_and(|w| w.1), rest_of_reached: false, win: None, last_run };
+    let mut race = Race { axis, fund: format!("fund_{axis}"), max_runs, case, best: Fx::ZERO, last_day: 0, fund_day: None, trade_day: None, trade_seen: false, from, window_cap: window, follow: window.is_some() && follow, rest_of_reached: false, win: None, last_run, reference };
     race.reference(&s)?;
     career::drive(&mut s, agent, max_ticks, &mut race)?;
     if race.win.is_some() {
@@ -524,12 +535,12 @@ pub(crate) fn play_agent(config: &Config, axis: &'static str, skill: &'static st
 /// [--runs N] [--max-ticks N] [--config F] [--set module.key=value]...
 /// [--threads T] [--fixed] [--fresh [--handoff]] [--window DAYS [--follow]] [--last-run N]`.
 pub fn run(args: &[String]) -> Result<String, Fail> {
-    let (mut seeds, mut first, mut runs, mut max_ticks, mut threads) = (1u64, 1u64, 3u32, 40_000u64, THREADS);
+    let (mut seeds, mut first, mut threads) = (1u64, 1u64, THREADS);
     let mut skills: Vec<String> = vec!["skilled".into(), "medium".into()];
     let mut axes: Vec<String> = AXES.iter().map(|a| a.to_string()).collect();
     let mut config = BASELINE.to_string();
     let mut set: Vec<String> = Vec::new();
-    let mut way = Way::default();
+    let mut way = Way { read: Read { max_runs: 3, max_ticks: 40_000, ..Read::default() }, ..Way::default() };
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{a} needs a value")));
@@ -537,37 +548,36 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         match a.as_str() {
             "--seeds" => seeds = num(val()?)?,
             "--first-seed" => first = num(val()?)?,
-            "--runs" => runs = num(val()?)? as u32,
-            "--max-ticks" => max_ticks = num(val()?)?,
+            "--runs" => way.read.max_runs = num(val()?)? as u32,
+            "--max-ticks" => way.read.max_ticks = num(val()?)?,
             "--threads" => threads = num(val()?)?.max(1) as usize,
             "--skills" => skills = crate::list(&val()?),
             "--axes" => axes = crate::list(&val()?),
             "--config" => config = val()?,
             "--set" => set.push(val()?),
             "--fixed" => way.fixed = true,
-            "--fresh" => way.fresh = true,
+            "--fresh" => way.read.fresh = true,
             "--handoff" => way.handoff = true,
-            "--window" => way.window = Some(num(val()?)?),
-            "--follow" => way.follow = true,
-            "--last-run" => way.last_run = Some(num(val()?)? as u32),
-            "--bank" => way.bank = true,
-            "--reference" => REFERENCE.store(true, std::sync::atomic::Ordering::Relaxed),
-            "--knobs" => {
-                let _ = ECON_KNOBS.set(val()?);
-            }
+            "--window" => way.read.window = Some(num(val()?)?),
+            "--follow" => way.read.follow = true,
+            "--last-run" => way.read.last_run = Some(num(val()?)? as u32),
+            "--bank" => way.read.bank = true,
+            "--reference" => way.read.reference = true,
+            "--knobs" => way.knobs = Some(val()?),
             other => return usage(format!("axes: unknown option {other:?}")),
         }
     }
-    if way.last_run.is_some() && !way.follow {
+    let read = way.read;
+    if read.last_run.is_some() && !read.follow {
         return usage("axes: --last-run plays rank 5's run out, then later runs: it needs --window DAYS --follow".to_string());
     }
-    if way.follow && way.window.is_none() {
+    if read.follow && read.window.is_none() {
         return usage("axes: --follow plays on after --window's: it needs --window DAYS".to_string());
     }
-    if REFERENCE.load(std::sync::atomic::Ordering::Relaxed) && way.bank {
+    if read.reference && read.bank {
         return usage("axes: --reference reads the capstone's completion, which --bank holds off: drop one".to_string());
     }
-    if way.handoff && (!way.fresh || way.fixed) {
+    if way.handoff && (!read.fresh || way.fixed) {
         return usage("axes: --handoff plays 165's stopgap from a new game: it needs --fresh, not --fixed".to_string());
     }
     let base = load_config(&config)?;
@@ -592,12 +602,12 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     // thread to the cases still playing (the oracle's rollouts).
     let results = crate::pool::par_map(jobs.len(), threads, |i| {
         let (axis, k, skill, seed) = jobs[i];
-        play(&config, axis, k, skill, seed, runs, max_ticks, way)
+        play(&config, axis, k, skill, seed, &way)
     });
     let bar = ideology::score_for_rank(&hh_core::Rules::new(&config).map_err(Fail::Usage)?, RANK);
     let mut out = String::new();
     let _ = writeln!(out, "{} (config {}), rank {RANK} at score {bar}; runs: days (best score as % of rank {RANK}, f forced, c cut by --max-ticks; x@day: done that day)", config.name, config.hash());
-    if way.fresh {
+    if read.fresh {
         let _ = writeln!(out, "medium from a new game{}", if way.handoff { ", 165's handoff (the medium plan committed to the axis until the medium start's projects)" } else { "" });
     }
     let _ = writeln!(out, "players: {}", if way.fixed { "--fixed (130's committed players: the oracle's strategy table, 131's run-1 rule)" } else { "skilled: the planner under the author on its arc plan (configs/sim/plans/econ_arc.json); medium: each axis's searched plan (configs/sim/plans/, axis_<axis>_medium)" });
@@ -621,16 +631,16 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         let projects = c.reached.as_ref().map_or("-".to_string(), |(_, _, p)| p.join(", "));
         let _ = writeln!(out, "| {} | {} | {} | {reached} | {} | {projects} | {:.0} |", c.skill, c.axis, c.seed, runs.join(", "), c.wall_s);
     }
-    if way.window.is_some() {
+    if read.window.is_some() {
         out.push_str(&windows(&cases));
     }
-    if let Some(n) = way.last_run {
+    if let Some(n) = read.last_run {
         out.push_str(&last_run_output(&cases, n));
     }
-    if REFERENCE.load(std::sync::atomic::Ordering::Relaxed) {
-        out.push_str(&reference_bars(&cases, way.last_run));
+    if read.reference {
+        out.push_str(&reference_bars(&cases, read.last_run));
     }
-    out.push_str(&parity(&cases, bar, way.fresh));
+    out.push_str(&parity(&cases, bar, read.fresh));
     Ok(out)
 }
 

@@ -41,10 +41,15 @@ credits, a building count) is not seen.
 | M8 | Diversified Trade | 3 different goods launched in one run | event | runs 5–8 |
 | M9 | Credit Surplus | 20,000 credits held | stockpile (credits are uncapped) | runs 5–10 |
 | M10 | Market Manipulation: Promote + Disrupt active | a Promote and Disrupt Speculators each run once in the career | event | runs 6–10 |
-| M11 | First Major Project (persistent) | a global (`timeline`) project completed | event | runs 8–15 |
-| M12 | Adversary Subverted: speculators managed | an Arbitrage Engine owned | capability | runs 8–15 |
-| M13 | Ideology Influence: rank 3+ in an axis | the career's best rank on any axis ≥ 3 | counter | runs 10–18 |
-| M14 | Timeline Unlocked: Arc 1 → Arc 2 | quest 1.6 Deep Space Telescope completed (the swarm's reveal) | event | runs 15–20 |
+| M11 | First Major Project (persistent) | a global (`timeline`) project completed | event | run 3 (the arc) |
+| M12 | Adversary Subverted: speculators managed | an Arbitrage Engine owned | capability | runs 8–15 (design doc; not re-set) |
+| M13 | Ideology Influence: rank 3+ in an axis | the career's best rank on any axis ≥ 3 | counter | by run 2 (the arc) |
+| M14 | Timeline Unlocked: Arc 1 → Arc 2 | quest 1.6 Deep Space Telescope completed (the swarm's reveal) | event | run 3 (the arc) |
+
+M11, M13 and M14's targets follow the three-run arc (rulings/projects.md: run 2 reaches rank 5,
+run 3 completes the Telescope, the first `timeline` project), which replaced the design doc's
+runs 8–20 for Act 1's end. The config's bands for them are still the design doc's; all are
+paused (*The judge*), so nothing reads them until the judge is rebased.
 
 **Judgment calls** (candidates; the data may move them):
 
@@ -124,8 +129,9 @@ a balance item starts here:
 - **Demand stops binding under Promote.** One processor promoting what ships holds He-3 and
   circuits at the demand ceiling; the oracle researches Trade Promotion first in most
   runs.
-- **Boredom stops being a clock once Dream is researched:** two processors on Dream hold a run
-  indefinitely, so a strong run ends by choice (the prestige rule), not by force.
+- **Dream stretches a run but no longer holds it:** flat relief is strong in the early
+  phases and is outgrown by the escalation ([scaffold.md](scaffold.md), *Flat relief*), so
+  even a strong run ends by force.
 
 ## Measures
 

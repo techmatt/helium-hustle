@@ -2,15 +2,13 @@
 //! command as a recipe (inputs and outputs a day per copy, or per processor step), launch
 //! pads as a converter, built from `content/` and the config with no per-building code.
 //! A steady-state solve gives each resource's net rate for a set of buildings and a split
-//! of processor steps; [`Model::days`] turns rates and stocks into days to finish a basket.
+//! of processor steps ([`Model::solve`]); what the steps earn on top of it is `econ.rs`'s,
+//! the decisions `under.rs`'s.
 //!
 //! `Fx` only (no floats): a decision can't differ between native and wasm.
 
 use hh_core::content::{content, BuildingEffect, CommandEffect, Requirement, ResearchEffect};
 use hh_core::{Fx, Session, View};
-
-/// Days that stand for "never" (a needed resource nothing makes), per such resource.
-pub const NEVER: i64 = 100_000;
 
 /// Days a flow resource's stock on hand is spread over as supply in the solve.
 const STOCK_DAYS: i64 = 40;
@@ -342,164 +340,6 @@ impl Model {
         (rates, frac)
     }
 
-    /// The most a stock resource (credits, science) could grow a day with every step on
-    /// what makes it ([`Model::most_of`]): what a plan that spends more of it than is held
-    /// earns it back at. Only for the stocks some command spends or the basket asks for.
-    fn earn(&self, base: &Counts, cmds: &[usize], basket: &[(usize, Fx, Option<Fx>)], stock: &[Fx]) -> Vec<Fx> {
-        (0..self.res.len())
-            .map(|i| {
-                let asked = basket.iter().any(|b| b.0 == i) || cmds.iter().any(|&j| self.recipes[j].ins.iter().any(|x| x.0 == i));
-                if self.stock_only[i] && asked {
-                    self.most_of(base, i, stock, true).1.max(Fx::ZERO)
-                } else {
-                    Fx::ZERO
-                }
-            })
-            .collect()
-    }
-
-    /// Days to hold every amount of `basket` (resource index, amount, most paid a day if
-    /// capped: a project's rate) from `stock` at `rates`. A stock resource the plan spends
-    /// faster than it earns is earned back first, at `earn`. A needed resource nothing
-    /// makes counts [`NEVER`].
-    pub fn days(&self, basket: &[(usize, Fx, Option<Fx>)], stock: &[Fx], rates: &[Fx], earn: &[Fx]) -> Fx {
-        let grows = Fx::EPSILON.mul_int(1000);
-        let mut t = Fx::ZERO;
-        let mut never = 0i64;
-        for &(i, need, most) in basket {
-            if let Some(m) = most.filter(|m| *m > Fx::ZERO) {
-                t = t.max(need / m);
-            }
-            let short = need - stock[i].max(Fx::ZERO);
-            if short <= Fx::ZERO || (self.stock_only[i] && rates[i] <= grows) {
-                continue;
-            }
-            if rates[i] > grows {
-                t = t.max(short / rates[i]);
-            } else {
-                never += 1;
-            }
-        }
-        // What the plan spends from a stock it doesn't refill is earned first.
-        let mut first = Fx::ZERO;
-        for i in 0..rates.len() {
-            if self.stock_only[i] && rates[i] <= grows {
-                let need: Fx = basket.iter().filter(|b| b.0 == i).map(|b| b.1).sum();
-                let owed = need + (Fx::ZERO - rates[i]) * t.min(Fx::from_int(NEVER)) - stock[i].max(Fx::ZERO);
-                if owed > Fx::ZERO {
-                    if earn[i] > grows {
-                        // A quarter over: earning it back is a second phase.
-                        first += (owed / earn[i]).mul_ratio(5, 4);
-                    } else {
-                        never += 1;
-                    }
-                }
-            }
-        }
-        t + first + Fx::from_int(never * NEVER)
-    }
-
-    /// [`Model::days`] without the earning back: the days the flows alone take.
-    pub fn flow_days(&self, basket: &[(usize, Fx, Option<Fx>)], stock: &[Fx], rates: &[Fx]) -> Fx {
-        self.days(basket, stock, rates, &vec![Fx::from_int(1_000_000_000); rates.len()])
-    }
-
-    /// A step of command `j` with the steps that feed it: for each flow input the spare
-    /// supply doesn't cover, the open command making the most of it a step (Buy Titanium for
-    /// a titanium load), two levels deep. Shares of one step, summing to 1.
-    fn bundle(&self, j: usize, n: &Counts, rates: &[Fx], stock: &[Fx], cmds: &[usize]) -> Vec<(usize, Fx)> {
-        let mut b: Vec<(usize, Fx)> = vec![(j, Fx::ONE)];
-        // What is spare: the net flow, and the stock on hand as the solve spreads it.
-        let mut spare: Vec<Fx> = (0..rates.len()).map(|i| rates[i] + if !self.stock_only[i] && self.cap[i].is_some() { stock[i].max(Fx::ZERO).mul_ratio(1, STOCK_DAYS) } else { Fx::ZERO }).collect();
-        let mut queue = vec![(j, Fx::ONE, 0u8)];
-        while let Some((q, x, depth)) = queue.pop() {
-            let r = &self.recipes[q];
-            for &(i, a) in &r.ins {
-                if self.stock_only[i] {
-                    continue;
-                }
-                let need = a * x * self.scale(r, n);
-                let have = spare[i].max(Fx::ZERO).min(need);
-                spare[i] -= have;
-                let rest = need - have;
-                if rest <= Fx::ZERO || depth >= 2 {
-                    continue;
-                }
-                let feeder = cmds.iter().filter(|&&c| c != q && self.recipes[c].kind == Kind::Command).filter_map(|&c| self.recipes[c].outs.iter().find(|o| o.0 == i && o.1 > Fx::ZERO).map(|o| (o.1, c))).max();
-                if let Some((out, f)) = feeder {
-                    let steps = rest / out;
-                    b.push((f, steps));
-                    queue.push((f, steps, depth + 1));
-                }
-            }
-        }
-        let total: Fx = b.iter().map(|x| x.1).sum();
-        b.iter().map(|(q, x)| (*q, *x / total)).collect()
-    }
-
-    /// The split of processor steps that finishes `basket` soonest, a part of a step at a
-    /// time: each goes to the open command (with the steps that feed it, [`Model::bundle`])
-    /// that cuts the days most (ties: more credits a day). Returns the counts with steps
-    /// set, the days, and the rates.
-    pub fn split(&self, base: &Counts, basket: &[(usize, Fx, Option<Fx>)], stock: &[Fx]) -> (Counts, Fx, Vec<Fx>) {
-        let mut n = base.clone();
-        let credits = self.idx("credits");
-        let cmds: Vec<usize> = (0..self.recipes.len()).filter(|&j| self.recipes[j].kind != Kind::Building && self.runs(j, base)).collect();
-        for (j, r) in self.recipes.iter().enumerate() {
-            if r.kind != Kind::Building {
-                n[j] = Fx::ZERO;
-            }
-        }
-        // Steps are split in parts while processors are few (one processor earns, then
-        // buys: a mix no whole step says).
-        let procs = self.processors(base);
-        let parts = if procs <= 3 { 4 } else if procs <= 8 { 2 } else { 1 };
-        let unit = Fx::ONE.mul_ratio(1, parts);
-        let (mut rates, _) = self.solve(&n, Some(stock));
-        let earn = self.earn(base, &cmds, basket, stock);
-        let best_t = self.days(basket, stock, &rates, &earn);
-        // No steps at all is the answer only when nothing is left to do: its days count
-        // what it would earn back at the full rate, which no part of a step matches.
-        // (Far past [`NEVER`], but small enough to add to: with no processor or no command
-        // to run, no step is placed and this is what comes back.)
-        let mut best = (n.clone(), if best_t > Fx::ZERO { Fx::from_int(NEVER * 100) } else { best_t }, rates.clone());
-        let total = procs * parts;
-        for placed in 0..total {
-            // Each command is judged with every step left on it (a part of a step alone
-            // undersells it), then gets one part.
-            let left = total - placed;
-            let mut pick: Option<(Counts, Fx, Fx)> = None;
-            for &j in &cmds {
-                if self.recipes[j].max.is_some_and(|m| n[j] >= m) {
-                    continue;
-                }
-                let b = self.bundle(j, &n, &rates, stock, &cmds);
-                let mut full = n.clone();
-                for (q, x) in &b {
-                    full[*q] += *x * unit.mul_int(left);
-                }
-                let (rt, _) = self.solve(&full, Some(stock));
-                let t = self.days(basket, stock, &rt, &earn);
-                if pick.as_ref().is_none_or(|(_, bt, bc)| t < *bt || (t == *bt && rt[credits] > *bc)) {
-                    let mut one = n.clone();
-                    for (q, x) in &b {
-                        one[*q] += *x * unit;
-                    }
-                    pick = Some((one, t, rt[credits]));
-                }
-            }
-            let Some((one, _, _)) = pick else { break };
-            n = one;
-            rates = self.solve(&n, Some(stock)).0;
-            // Every step is placed, the best prefix kept.
-            let t = self.days(basket, stock, &rates, &earn);
-            if t < best.1 || (t == best.1 && rates[credits] > best.2[credits]) {
-                best = (n.clone(), t, rates.clone());
-            }
-        }
-        best
-    }
-
     /// The flow resource most over-asked by what runs (supply over demand lowest), stock
     /// on hand counted as in [`Model::solve`]: what a chain's next maker should make.
     pub fn shortest(&self, n: &Counts, stock: &[Fx]) -> Option<usize> {
@@ -518,67 +358,5 @@ impl Model {
             }
         }
         (0..k).filter(|&i| !self.stock_only[i] && demand[i] > supply[i] + Fx::EPSILON.mul_int(100)).min_by_key(|&i| supply[i] * Fx::from_int(1000) / demand[i])
-    }
-
-    /// Every step on what makes the most of resource `i` a day (the earning phase before a
-    /// spend): the counts and that rate.
-    /// `ships`: launches count (a float to start shipping is earned without them: their
-    /// pay comes in a lump, after the fuel is bought).
-    pub fn most_of(&self, base: &Counts, i: usize, stock: &[Fx], ships: bool) -> (Counts, Fx) {
-        let mut n = base.clone();
-        let cmds: Vec<usize> = (0..self.recipes.len()).filter(|&j| self.recipes[j].kind != Kind::Building && (ships || self.recipes[j].kind != Kind::Ship) && self.runs(j, base)).collect();
-        for (j, r) in self.recipes.iter().enumerate() {
-            if r.kind != Kind::Building {
-                n[j] = Fx::ZERO;
-            }
-        }
-        let (mut rates, _) = self.solve(&n, Some(stock));
-        for _ in 0..self.processors(base) {
-            let mut pick: Option<(Counts, Vec<Fx>)> = None;
-            for &j in &cmds {
-                if self.recipes[j].max.is_some_and(|m| n[j] >= m) {
-                    continue;
-                }
-                let mut tryn = n.clone();
-                for (q, x) in self.bundle(j, &n, &rates, stock, &cmds) {
-                    tryn[q] += x;
-                }
-                let (rt, _) = self.solve(&tryn, Some(stock));
-                if pick.as_ref().is_none_or(|p| rt[i] > p.1[i]) {
-                    pick = Some((tryn, rt));
-                }
-            }
-            match pick {
-                Some((tryn, rt)) if rt[i] > rates[i] => {
-                    n = tryn;
-                    rates = rt;
-                }
-                _ => break,
-            }
-        }
-        (n, rates[i])
-    }
-
-    /// The flow resource whose shortage holds a running recipe back the most (the binding
-    /// one), if any.
-    pub fn binding(&self, n: &Counts) -> Option<String> {
-        let (_, frac) = self.solve(n, None);
-        let (j, f) = frac.iter().enumerate().filter(|(j, _)| n[*j] > Fx::ZERO).min_by_key(|(_, f)| **f)?;
-        if *f >= Fx::ONE {
-            return None;
-        }
-        // Its scarcest input: the one most over-asked.
-        let mut supply = vec![Fx::ZERO; self.res.len()];
-        let mut demand = vec![Fx::ZERO; self.res.len()];
-        for (q, r) in self.recipes.iter().enumerate() {
-            let x = n[q] * self.scale(r, n);
-            for &(i, a) in &r.outs {
-                supply[i] += a * x;
-            }
-            for &(i, a) in &r.ins {
-                demand[i] += a * x;
-            }
-        }
-        self.recipes[j].ins.iter().filter(|(i, _)| !self.stock_only[*i] && demand[*i] > supply[*i]).max_by_key(|(i, _)| demand[*i] - supply[*i]).map(|(i, _)| self.res[*i].clone())
     }
 }

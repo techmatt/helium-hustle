@@ -83,8 +83,8 @@ fn axis_mod(r: &Rules, g: &GameState, b: &Building) -> Fx {
     b.ideology.as_deref().map_or(Fx::ONE, |a| super::ideology::modifier(r, g, a))
 }
 
-/// The stacked growth-rate multiplier: research (Stress Tolerance), Humanist
-/// rank (discount ^ rank), completed projects (AI Consciousness Act) and the
+/// The stacked growth-rate multiplier: research (Stress Tolerance), completed
+/// projects (AI Consciousness Act), the `boredom_growth_mult` modifier and the
 /// career's boredom resilience; the debug boost's `boredom` factor when set.
 pub fn multiplier(r: &Rules, g: &GameState) -> Fx {
     let mut m = Fx::ONE;
