@@ -8,9 +8,9 @@ found offline ([strategies.md](strategies.md)). The other players: [agents.md](a
 
 ## The planner under the author (`agents/planner/under.rs`, `under/`, `econ.rs`; 189)
 
-The skilled tier (Matt, 191). It is the program author ([author.md](author.md)) with the `econ`
-knob: the planner decides **what to build and what to research**, in place of the builder's
-weights, a plan's build order and labs, and the fixed research order. Programs, pads, Dream,
+Every tier (200; the skilled tier since Matt, 191). It is the program author
+([author.md](author.md)), always: the planner decides **what to build and what to
+research**, in place of a plan's build order, labs and research. Programs, pads, Dream,
 the projects funded, Fund's command and retirement stay the author's.
 
 `hh-sim axes --skills skilled` plays it on the three-run arc (`agents::skilled`:
@@ -96,15 +96,15 @@ the others, and all of them while the quest's own basket (a rank's score) plus `
 doesn't fit the run's days left; science waits for the planner's research before a project
 takes it; Theorize waits while the goal asks for science; labs pause when nothing asks for
 science; a run earning more a day (by the model) than it has averaged is not retired as
-stale; a look ends at a retirement; the author's later-act hand (`agents/arc.rs`) and the
-plain author's Blueprints rule stay out.
+stale; a look ends at a retirement; the author's later-act hand (`agents/arc.rs`) stays out.
 
 **Names** (197). No source file the skilled player runs names a building, a command or a
 research: each is asked of content by the part it plays (`agents/roles.rs`: the command
 that loads pads, the one that buys a resource, an axis's boredom tool, what makes
 science), and a test holds the files to it (`the_skilled_player_names_no_content`). The
-plain author's own research lists and the builder's weights live in `author/plain.rs` and
-`builder.rs`, on branches the planner does not take. Still named, in the hand-written arc
+plain author and its research lists are gone (200); the Blueprints list the author's
+Theorize check reads (`BLUEPRINTS`) and the `greedy` fixture's weights live in
+`builder.rs`. Still named, in the hand-written arc
 plan and the author: Act 1's projects and quests (`PROJECTS`, `CAPSTONES`, `econ_arc.json`).
 
 **What the reads found.** Rules 62 (191): each Sell Cloud Compute step pays credits and

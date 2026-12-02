@@ -1,7 +1,7 @@
-//! `author`: the heuristic program author, the rung that matters most
-//! (program authoring is the core skill). It builds with the builder's scored
-//! order but saves for its target (buying another only from credits past the
-//! target's price), and writes programs from templates. After acting it picks
+//! `author`: the one sim player (200: casual, medium and skilled are this player at
+//! different looks and strategies, `agents::{casual, medium, skilled}`). The planner
+//! under it (`planner/under/`) picks what to build and research; the author buys its
+//! pick and nothing else, and writes programs from templates. After acting it picks
 //! the ticks to its next look, `gap` (`plan_gap`: the soonest its
 //! target or next research is affordable, boredom reaches `dream_at`, the pad
 //! cools down or a stale run would retire; `min_gap`..`max_gap`). How it writes
@@ -26,10 +26,10 @@
 //! While looking often, it pauses buildings that eat a material its target is
 //! short of, so the stock builds up.
 //!
-//! It buys research in [`RESEARCH`] order, funds the cheapest open `run`
+//! It buys the planner's research, funds the cheapest open `run`
 //! project whose costs can move beside the first open other one in
 //! [`PROJECTS`] order (each only when every cost can move; science at the most a
-//! day when no research waits, else `science_share` percent of the most; a
+//! day when no research waits, else none; a
 //! tenth of the credits past twice its target's price plus 200; anything else
 //! `project_rate`), and retires once the run has bought nothing for
 //! `stale_days` days. docs/author.md says the same.
@@ -40,17 +40,15 @@
 
 use std::collections::BTreeMap;
 
-use hh_core::content::Requirement;
 use hh_core::state::{Amount, Clause, Cmp, Condition, Entry, Join, Joined, Op, Reading, Verb};
 use hh_core::view::PadView;
 use hh_core::{Action, Fx, View};
 
-use super::builder::{science_short, Builder};
+use super::builder::Builder;
 use super::roles;
 use super::planner::under::{Advice, Brain};
 
 mod directives;
-mod plain;
 mod plan_follow;
 mod templates;
 pub use directives::Directives;
@@ -61,9 +59,9 @@ use super::{
 };
 
 pub const KNOBS: &[&str] = &[
-    "decay", "starved", "reserve", "buys", "compute", "dream_at", "stale_days", "project_rate", "fund", "market",
+    "decay", "starved", "reserve", "buys", "dream_at", "stale_days", "project_rate", "fund", "market",
     "hand_gap", "loads", "pause", "wait_demand", "min_gap", "max_gap", "construct", "cond", "diversify",
-    "all_research", "science_share", "ship_loads", "fill", "dream_fill", "commit", "fund_procs", "tool", "promote",
+    "all_research", "ship_loads", "fill", "dream_fill", "commit", "fund_procs", "tool", "promote",
 ];
 
 /// Library names of the condition programs (`cond`): one saved copy each,
@@ -74,8 +72,6 @@ pub const BUILD_ORDER: &str = "build order";
 pub(crate) const FUND_NAME: &str = "fund";
 pub(crate) const MARKET_NAME: &str = "market";
 
-pub use plain::RESEARCH;
-pub(crate) use plain::PLAN_RESEARCH;
 
 /// Projects the author funds: the first open non-`run` one in this order,
 /// beside the cheapest open `run` one whose costs can move (order only
@@ -148,18 +144,15 @@ pub(crate) const BUILD: usize = 4;
 
 #[derive(Clone)]
 pub struct Author {
-    /// The planner's goals (unset for the plain author).
+    /// The plan phase's and the axis's goals.
     pub dir: Directives,
     b: Builder,
     /// The builder's own energy reserve (its `reserve` knob).
     reserve: Fx,
     buys: u32,
-    compute: bool,
     dream_at: i64,
     stale_days: u64,
     project_rate: Fx,
-    /// Percent of a project's most a day of science while research waits.
-    science_share: i64,
     fund: bool,
     market: bool,
     /// Writes the construction program (Program 5) once the game allows it.
@@ -201,8 +194,6 @@ pub struct Author {
     /// lines may stop short of them all).
     plan: Vec<Entry>,
     plan_from: usize,
-    /// Ends the look at a retirement (the hands-off player plays the new run).
-    pub stop_at_retire: bool,
     /// The plan it runs (`plan.rs`): its phase's choices set on `dir` each look.
     pub run_plan: Option<super::plan::Plan>,
     /// The stale-run days without a plan's (the `stale_days` knob).
@@ -215,8 +206,8 @@ pub struct Author {
     /// that stops progressing stops holding a capstone back): the day the build-out last
     /// grew or its phase began.
     grew_day: u64,
-    /// The planner under the author (189, the `econ` knob): what to build and research,
-    /// in place of the builder's weights and [`RESEARCH`] ([`Author::consult`]).
+    /// The planner under the author (189; always, 200): what to build and research
+    /// ([`Author::consult`]). An option only while a look holds it.
     pub brain: Option<Brain>,
     /// The `tool` knob at 0 (191): no boredom tool, whatever the planner's strategy.
     no_tool: bool,
@@ -254,11 +245,9 @@ impl Author {
             reserve: b.reserve,
             b,
             buys: k.get("buys", 3).max(1) as u32,
-            compute: k.get("compute", 1) != 0,
             dream_at: k.get("dream_at", 60).clamp(0, 100),
             stale_days: k.get("stale_days", 300).max(1) as u64,
             project_rate: Fx::from_int(k.get("project_rate", 3).max(0)),
-            science_share: k.get("science_share", 50).clamp(0, 100),
             fund: k.get("fund", 1) != 0,
             market: k.get("market", 1) != 0,
             construct: k.get("construct", 1) != 0,
@@ -284,13 +273,15 @@ impl Author {
             unmade: BTreeMap::new(),
             plan: Vec::new(),
             plan_from: 0,
-            stop_at_retire: false,
             run_plan: None,
             own_stale: k.get("stale_days", 300).max(1) as u64,
             out_seen: (0, None),
             out_best: 0,
             grew_day: 0,
-            brain: Brain::new(k),
+            // One player (200): the planner always plays under the author, whatever the
+            // `econ` knob says (the plain author, its builder weights and research lists,
+            // is gone; `agents::build` refuses `econ=0`).
+            brain: Brain::new(&Knobs(k.0.iter().map(|(a, b)| (a.clone(), *b)).chain([("econ".to_string(), 1)]).collect())),
             no_tool: k.get("tool", 1) == 0,
             strategies: BTreeMap::new(),
             strategy_run: 0,
@@ -307,12 +298,12 @@ impl Author {
     /// What fills the main program's spare steps. Under the planner (197), the credit
     /// command its model picked at its last look from the ones its strategy allows
     /// ([`Brain::filler`]; before its first look, the command that spends nothing).
-    /// The plain author: Sell Cloud Compute (the `compute` knob), else Idle.
+    /// A fixed script's: the credit earner.
     fn filler(&self) -> String {
-        if let Some(b) = &self.brain {
-            return b.filler().unwrap_or(roles::rest()).to_string();
+        if self.dir.only {
+            return roles::earner().to_string();
         }
-        if self.compute { roles::earner() } else { roles::rest() }.to_string()
+        self.brain.as_ref().and_then(Brain::filler).unwrap_or(roles::rest()).to_string()
     }
 
     /// The planner's standing advice, when it plays under this author.
@@ -506,8 +497,8 @@ impl Author {
         for _ in 0..self.buys {
             let v = p.view();
             let found = self.reachable_target(v);
-            target = found.as_ref().map(|x| x.0.clone());
-            let Some((t, goal)) = found else { break };
+            target = found.clone();
+            let Some(t) = found else { break };
             // Committed or planned: nothing bought into the projects' bank, but
             // labs and a plan's build order (131, 147).
             let may_buy = |v: &View, id: &str| {
@@ -517,12 +508,7 @@ impl Author {
                         || self.dir.keeps_bank(v, &b.cost)
                 })
             };
-            // At sparse looks the lab's circuits chain (Matt, 2026-11-29; 171): any step toward
-            // a Research Lab the bank lets through (its Fabricator, or what that needs first,
-            // `reachable_target`) is let through too; at
-            // casual's looks a planned bank held the Fabricator back until run 1's end.
-            let lab_chain = sparse && t != goal && goal == roles::maker("science") && may_buy(v, &goal);
-            if !may_buy(v, &t) && !lab_chain {
+            if !may_buy(v, &t) {
                 break;
             }
             if Builder::try_buy(p, &t) {
@@ -535,175 +521,31 @@ impl Author {
             if sparse && Builder::buy_land_for(p, &t) && Builder::try_buy(p, &t) {
                 continue;
             }
-            // The planner's pick is the only one: nothing else from spare credits. Nor
-            // does a fixed script buy off its list.
-            if self.brain.is_some() || self.dir.only {
-                break;
-            }
-            // Credits to spare beyond the target: the best affordable other.
-            let v = p.view();
-            let keep = price(v, &t, "credits");
-            let spare = amount(v, "credits") - keep;
-            let other = self.b.ranked(v).into_iter().map(|(id, _)| id).find(|id| {
-                *id != t
-                    && v.buildings.iter().any(|b| {
-                        b.id == *id && b.affordable && credits_price(b) <= spare && self.dir.keeps_bank(v, &b.cost)
-                    })
-                    && self.b.resolve(v, id) == id.as_str()
-            });
-            match other {
-                Some(id) if Builder::try_buy(p, &id) => {}
-                _ => break,
-            }
+            // The planner's pick is the only one: nothing else from spare credits.
+            break;
         }
         target
     }
 
-    /// The best-scored building whose missing inputs can be made or bought.
-    /// A target short of an input nothing makes and no command buys (circuits)
-    /// works toward that input's maker, or the building that unlocks it.
-    /// A step costing more of a resource than its cap holds can never be
-    /// bought, and waiting on it deadlocks: [`Builder::resolve`] already
-    /// plans storage for an over-cap building, so this is the storage itself
-    /// over its cap (a Storage Depot's cost grows 1.5x a buy, the cap it adds
-    /// linearly). Then the building itself is the target if it fits its caps
-    /// (an Arbitrage Engine resolved to a Solar Panel that needs a ninth
-    /// depot), else it is skipped. Returns the step and the building it works
-    /// toward (the same when the step is the building itself).
-    fn reachable_target(&self, v: &View) -> Option<(String, String)> {
-        // The planner's pick (189), with the directives' own firsts (a tactic's target, the
-        // committed Nationalist's Recreation Dome) ahead of it; no builder weights.
-        if let Some(a) = self.advice() {
-            let mut ranked: Vec<(String, i64)> = a.target.iter().map(|t| (t.clone(), 1)).collect();
-            self.dir.rank_target(v, &mut ranked);
-            return ranked.into_iter().find(|(id, s)| *s > 0 && v.building(id).is_some_and(|b| b.unlocked && !over_cap(v, b))).map(|(id, _)| (id.clone(), id));
-        }
-        // A fixed script (189): its build order's next entry, never the builder's own pick.
-        let mut ranked = if self.dir.only { Vec::new() } else { self.b.ranked(v) };
+    /// The planner's pick (189), with the directives' own firsts (a tactic's target, the
+    /// committed Nationalist's Recreation Dome) ahead of it; no builder weights. A
+    /// building over a cap is skipped (the planner resolves its own chains).
+    /// A fixed script (a plan phase's `only`, 189: the reference opening) plays its build
+    /// order's next entry instead.
+    fn reachable_target(&self, v: &View) -> Option<String> {
+        let picks = if self.dir.only { None } else { self.advice()?.target.clone() };
+        let mut ranked: Vec<(String, i64)> = picks.into_iter().map(|t| (t, 1)).collect();
         self.dir.rank_target(v, &mut ranked);
-        for (id, _) in ranked {
-            let Some(b) = [self.b.resolve(v, &id), id.as_str()]
-                .into_iter()
-                .filter_map(|t| v.building(t))
-                .find(|b| !over_cap(v, b))
-            else {
-                continue;
-            };
-            let t = b.id.to_string();
-            // The whole chain at a look (Matt, 2026-11-28; 154): an input bought
-            // by command costing more than an idle maker of it works toward the
-            // maker first (a Smelter, not 20 bought titanium a Fabricator).
-            if let Some(step) = self.maker_first(v, b).filter(|_| self.b.sparse()) {
-                return Some((step, t));
-            }
-            let mut ok = true;
-            for (res, &need) in &b.cost {
-                if amount(v, res) >= need || res == "credits" {
-                    continue;
-                }
-                let bridged = roles::bridges(FUEL_RES).iter().any(|(r, c)| r == res && command_unlocked(v, c));
-                let made = made(v, res);
-                if bridged || made {
-                    continue;
-                }
-                ok = false;
-                if let Some(step) = Self::toward_maker(v, res) {
-                    let step = self.b.resolve(v, step);
-                    if v.buildings.iter().any(|m| m.id == step && !over_cap(v, m)) {
-                        return Some((step.to_string(), t.clone()));
-                    }
-                }
-            }
-            if ok {
-                return Some((t.clone(), t));
-            }
-        }
-        None
+        ranked.into_iter().find(|(id, s)| *s > 0 && v.building(id).is_some_and(|b| b.unlocked && !over_cap(v, b))).map(|(id, _)| id)
     }
 
-    /// For a target short of an input no running building makes: its
-    /// cheapest unlocked maker, resolved, when that costs fewer credits than
-    /// the shortfall bought by command (154). None when bridging is cheaper,
-    /// the maker is over a cap, or it is the target itself.
-    fn maker_first(&self, v: &View, b: &hh_core::view::BuildingView) -> Option<String> {
-        for (res, &need) in &b.cost {
-            let have = amount(v, res);
-            // Owned, not running, counts too: a maker paused at its cap is no
-            // reason to buy another.
-            let owned = v.buildings.iter().any(|x| x.owned > 0 && x.produces.contains_key(res));
-            if res == "credits" || have >= need || owned {
-                continue;
-            }
-            let bridge = roles::bridges(FUEL_RES)
-                .iter()
-                .find(|(r, c)| r == res && command_unlocked(v, c))
-                .map(|(_, c)| command_cost(v, c, "credits").mul_int(ceil_int(need - have)));
-            let Some(bridge) = bridge else { continue };
-            let maker = v
-                .buildings
-                .iter()
-                .filter(|m| m.unlocked && m.id != b.id && m.produces.contains_key(res) && !over_cap(v, m))
-                .min_by_key(|m| credits_price(m));
-            let Some(m) = maker else { continue };
-            // The maker's own price, its short inputs bought by command too
-            // (one no command buys and nothing makes rules it out).
-            let mut price = credits_price(m);
-            let mut ok = true;
-            for (r, &n) in m.cost.iter().filter(|(r, _)| *r != "credits") {
-                let short = n - amount(v, r);
-                if short <= Fx::ZERO || made(v, r) {
-                    continue;
-                }
-                match roles::bridges(FUEL_RES).iter().find(|(x, c)| x == r && command_unlocked(v, c)) {
-                    Some((_, c)) => price += command_cost(v, c, "credits").mul_int(ceil_int(short)),
-                    None => ok = false,
-                }
-            }
-            if !ok || price >= bridge {
-                continue;
-            }
-            let step = self.b.resolve(v, m.id);
-            if step != b.id && v.buildings.iter().any(|x| x.id == step && !over_cap(v, x)) {
-                return Some(step.to_string());
-            }
-        }
-        None
-    }
-
-    /// The first step toward a building that makes `res`: the maker if
-    /// unlocked, else the building its unlock asks for.
-    fn toward_maker<'v>(v: &'v View, res: &str) -> Option<&'v str> {
-        for m in v.buildings.iter().filter(|m| m.produces.contains_key(res)) {
-            if m.unlocked {
-                return Some(m.id);
-            }
-            if let Requirement::Building { building, .. } = &m.requires {
-                if v.buildings.iter().any(|x| x.id == *building && x.unlocked) {
-                    return Some(building);
-                }
-            }
-        }
-        None
-    }
-
-    /// Whether research `id` is worth science: directed or in [`RESEARCH`]
-    /// (an open project no longer holds research back; it takes a share).
-    fn worth(&self, id: &str) -> bool {
-        self.dir.wants_research(id) || RESEARCH.contains(&id)
-    }
-
-    /// The research it wants next: the directed one first, then [`RESEARCH`]
-    /// order.
+    /// The research it wants next: the planner's pick (189), or a fixed script's next.
     fn next_research<'v>(&self, v: &'v View) -> Option<&'v hh_core::view::ResearchView> {
-        // The planner's pick (189), in place of the order.
-        if let Some(a) = self.advice() {
-            return a.research.as_deref().and_then(|id| v.research.iter().find(|r| r.id == id && r.visible && !r.done));
+        let open = |id: &str| v.research.iter().find(|r| r.id == id && r.visible && !r.done);
+        if self.dir.only {
+            return self.dir.first_research.iter().find_map(|id| open(id));
         }
-        self.dir
-            .research_order()
-            .filter(|id| !self.dir.only || self.dir.first_research.iter().any(|r| r == id))
-            .filter_map(|id| v.research.iter().find(|r| r.id == id))
-            .find(|r| r.visible && !r.done && self.worth(r.id))
+        self.advice()?.research.as_deref().and_then(open)
     }
 
     fn research(&self, p: &mut Player) {
@@ -726,12 +568,7 @@ impl Author {
 
     /// Science is spoken for while research worth it is visible and unbought.
     fn science_wanted(&self, v: &View) -> bool {
-        if self.brain.is_some() {
-            return self.next_research(v).is_some();
-        }
-        RESEARCH
-            .iter()
-            .any(|id| v.research.iter().any(|r| r.id == *id && r.visible && !r.done && self.worth(id)))
+        self.next_research(v).is_some()
     }
 
     fn projects(&self, p: &mut Player, target: Option<&str>) {
@@ -764,7 +601,7 @@ impl Author {
             .filter(|p| p.unlocked && !p.completed)
             // Under the planner (189) only the goal's projects: the plan phase's and the
             // act's capstone. Another's credits and science are the goal's.
-            .filter(|p| self.brain.is_none() || self.dir.side(p.id) || is_capstone(v, p.id) || self.dir.pushes(p.id))
+            .filter(|p| self.dir.side(p.id) || is_capstone(v, p.id) || self.dir.pushes(p.id))
             .fold(Vec::new(), |mut o: Vec<&hh_core::view::ProjectView>, p| {
                 // The pushed one is also in PROJECTS: once each.
                 if !o.iter().any(|x| x.id == p.id) {
@@ -799,11 +636,8 @@ impl Author {
             return;
         }
         let keep = target.map_or(Fx::ZERO, |t| price(v, t, "credits"));
-        // (The plain author's; under the planner any research waiting keeps the science,
-        // `plan_research_waits`.)
-        let fund_waits = self.brain.is_none() && self.next_research(v).is_some_and(|r| self.dir.fund_research().contains(&r.id));
         let advice = self.advice();
-        let plan_research_waits = self.next_research(v).is_some_and(|r| advice.is_some() || self.dir.wants_research(r.id));
+        let plan_research_waits = self.science_wanted(v);
         // The planner's pending purchase (189) is a build-out too: a project takes nothing
         // its price asks for.
         let growing = advice.is_some_and(|a| a.growing);
@@ -836,7 +670,6 @@ impl Author {
                     let spare = amount(v, res).max(Fx::ZERO).mul_ratio(1, CAPSTONE_DAYS);
                     let share = (!self.dir.capstone_share.is_empty()).then(|| i64::from(self.dir.capstone_share.get(res).copied().unwrap_or(0)));
                     match res.as_str() {
-                        "science" if self.brain.is_none() && science_short(v).is_some() => Fx::ZERO,
                         // A `share` phase's wanted research waiting, Fund's
                         // and the tool's included, keeps the science (186: at a full science
                         // share run 3 never bought Propellant Synthesis, so never an Ice
@@ -859,20 +692,11 @@ impl Author {
                     }
                 } else {
                     match res.as_str() {
-                        // None while the Blueprints wait on science: the base's buildings come first.
-                        "science" if self.brain.is_none() && science_short(v).is_some() => Fx::ZERO,
-                        // Committed: none while Fund's research waits (the
-                        // run-2 Blueprint Archive took it for 1,300 days: 130).
-                        // In run 1 the side-by-side projects come first
-                        // (rank 5 waits for run 2 anyway, 131).
-                        "science" if fund_waits && !(side && v.run == 1) => Fx::ZERO,
-                        // At sparse looks a plan's research waiting keeps the science
-                        // (170: a project's share of it over a casual gap left run 1 at
-                        // the Blueprints wherever 1.4 opened the projects first).
-                        "science" if (self.b.sparse() || advice.is_some()) && plan_research_waits => Fx::ZERO,
-                        // All of it, unless research is waiting: then a share.
-                        "science" if !self.science_wanted(v) => max,
-                        "science" => max.mul_ratio(self.science_share, 100),
+                        // The planner's research waiting keeps the science (170: a
+                        // project's share of it over a casual gap left run 1 at the
+                        // Blueprints wherever 1.4 opened the projects first).
+                        "science" if plan_research_waits => Fx::ZERO,
+                        "science" => max,
                         // Side by side: all on hand, at most the cap (they
                         // come before the next building, 131).
                         r if held(r) => Fx::ZERO,
@@ -1001,22 +825,12 @@ impl Author {
         } else {
             standing_cycle(v, &pads, target, filler, self.loads, gap)
         };
-        // Science for the next Blueprints on sale, ahead of the rest, from the
-        // credits past the target's price (as the bridges buy).
-        // A plan's `science` (148): for the next wanted research, from every credit.
-        // (The plain author's Blueprints rule; under the planner its own research advice
-        // says what science is bought: `buy_science`.)
-        let short = if self.dir.buy_science {
-            self.science_for_research(v)
-        } else if self.brain.is_none() {
-            science_short(v)
-        } else {
-            None
-        };
+        // The planner's research advice says what science is bought (`buy_science`): for
+        // the next wanted research, from every credit.
+        let short = if self.dir.buy_science { self.science_for_research(v) } else { None };
         if let Some(short) = short {
             let each = command_cost(v, roles::buy("science"), "credits");
-            let keep = if self.dir.buy_science { Fx::ZERO } else { target.map_or(Fx::ZERO, |t| price(v, t, "credits")) };
-            let spare = amount(v, "credits") - keep;
+            let spare = amount(v, "credits");
             let n = if each > Fx::ZERO { (spare / each).floor_int().min(i64::from(short)) } else { 0 };
             if n > 0 {
                 want[main].insert(0, e(roles::buy("science"), n as u32));
@@ -1032,7 +846,7 @@ impl Author {
             // Theorize spends science: not while Fund's research (or the
             // Blueprints before it) waits on it.
             let spends_science = v.commands.iter().find(|c| c.id == tool).is_some_and(|c| c.costs.contains_key("science"));
-            let science_free = !spends_science || self.next_research(v).is_none_or(|r| r.affordable || !self.dir.fund_research().contains(&r.id));
+            let science_free = !spends_science || self.next_research(v).is_none_or(|r| r.affordable || !self.dir.fund_research(r.id));
             // Fund's processors come first: late in a long run the tool's
             // count grows with boredom and took them all (131).
             let fund_seat = self
@@ -1285,8 +1099,9 @@ impl Agent for Author {
         };
         self.follow_plan(p.view());
         // The planner under the author (189) replaces the plan's build order, labs and
-        // research; the phase's other fields stand.
-        if self.brain.is_some() {
+        // research; the phase's other fields stand. A fixed script (`only`) is played as
+        // written, the planner not asked.
+        if !self.dir.only {
             self.dir.labs = 0;
             self.dir.build.clear();
             self.dir.first_research.clear();
@@ -1319,13 +1134,8 @@ impl Agent for Author {
             // Under the planner (189) the look ends here too: its advice was the ended
             // run's, and a watch (`axes --reference`) forks the new run before anything
             // is spent in it. The new run's first look comes a day on.
-            if self.brain.is_some() {
-                self.gap = 1;
-                return;
-            }
-            if self.stop_at_retire {
-                return;
-            }
+            self.gap = 1;
+            return;
         }
         // At sparse looks a full pad launches before building, so the look sees
         // it empty (154).

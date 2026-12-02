@@ -2,7 +2,7 @@
 //! choices ([`Directives`]): one method per decision they change, asked by
 //! `author.rs` (the author's play) and set by the plan's phase (`plan.rs`), the
 //! planner under the author and the `commit` knob. With none set each answers as the
-//! plain author plays.
+//! author's defaults play.
 //! A committed-player fix may also touch the author's `projects()` (the
 //! side-by-side [`PARALLEL`] funding), `programs()` (the tool's and Fund's
 //! seats) and `build()` (the bank's purchase gate).
@@ -11,8 +11,8 @@ use std::collections::BTreeMap;
 
 use hh_core::{Fx, View};
 
-use super::{DREAM, MAIN, MARKET, PROJECTS, RESEARCH};
-use crate::agents::{amount, cap, command_cost, command_unlocked, roles};
+use super::{DREAM, MAIN, MARKET, PROJECTS};
+use crate::agents::{amount, cap, command_cost, command_unlocked, roles, BLUEPRINTS};
 
 /// Goals set on top of the author's own choices (a plan's phase, the `commit` knob;
 /// docs/agents.md). Unset, the author plays as itself. Nothing sets `target`,
@@ -34,10 +34,9 @@ pub struct Directives {
     pub sustain: bool,
     /// A plan phase's `retire` (180): retire as soon as the run can.
     pub retire_now: bool,
-    /// Meant to buy all visible research, not only [`RESEARCH`], but a no-op
-    /// today: `next_research` and `science_wanted` look only at the directed
-    /// id and [`RESEARCH`], so it plays as the plain author (kept for the
-    /// autopilot's second driver; whether to make it work is open, docs/agents.md).
+    /// Meant to buy all visible research, but a no-op today: the planner picks
+    /// the research (kept for the autopilot's second driver; whether to make it
+    /// work is open, docs/agents.md).
     pub all_research: bool,
     /// Run the market program (Promote what ships, Disrupt) on one processor
     /// whenever two are free, not only three.
@@ -65,8 +64,7 @@ pub struct Directives {
     pub build: Vec<(String, u32)>,
     /// A plan's funding rate: credits kept back from its side-by-side projects.
     pub reserve: Option<u32>,
-    /// A plan's research priority, bought before [`RESEARCH`] (after the
-    /// directed one and a committed player's own).
+    /// A plan's research priority (cleared each look: the planner picks research).
     pub first_research: Vec<String>,
     /// A plan's bank: these projects' unpaid credits and regolith are kept
     /// on hand (no purchase below them) until one of them opens.
@@ -113,7 +111,7 @@ pub(crate) const PARALLEL: [&str; 2] = ["blueprint_archive", "lunar_cartography"
 pub(super) const BANK_LABS: u32 = 2;
 
 /// Each decision the directives change, one method each: the author asks
-/// these, and with none set each answers as the plain author plays.
+/// these, and with none set each answers with the author's defaults.
 impl Directives {
     /// The command holding boredom down: Dream with a plan's `sustain`, committed or not
     /// (180), else the committed axis's
@@ -144,15 +142,11 @@ impl Directives {
         self.commit.as_deref().and_then(roles::tool_research)
     }
 
-    /// Committed, the research opening Fund (shown once Friends in High Places starts),
-    /// after only the Blueprints that open the base's science (before them
-    /// it waited all run 2 on science it couldn't make).
-    pub(super) fn fund_research(&self) -> &'static [&'static str] {
-        if self.commit.is_some() {
-            super::plain::FUND_RESEARCH
-        } else {
-            &[]
-        }
+    /// Committed, whether `id` is the research opening its axis's Fund (shown once
+    /// Friends in High Places starts) or the Blueprints before it that open the base's
+    /// science (before them it waited all run 2 on science it couldn't make).
+    pub(super) fn fund_research(&self, id: &str) -> bool {
+        self.commit.as_deref().is_some_and(|axis| BLUEPRINTS.contains(&id) || roles::research_of(roles::fund(axis)) == Some(id))
     }
 
     /// The builder's ranking with the target, while unlocked, first; for a
@@ -206,28 +200,6 @@ impl Directives {
             ranked.retain(|(x, _)| *x != id);
             ranked.insert(0, (id, i64::MAX));
         }
-    }
-
-    /// Research worth its science whatever else is open: all of it, or the
-    /// directed one.
-    pub(super) fn wants_research(&self, id: &str) -> bool {
-        self.all_research
-            || self.research.as_deref() == Some(id)
-            || self.tool_research() == Some(id)
-            || self.fund_research().contains(&id)
-            || self.first_research.iter().any(|r| r == id)
-    }
-
-    /// Research in the order wanted: committed, Fund's; the directed one,
-    /// the committed tool's, a plan's own list, then [`RESEARCH`].
-    pub(super) fn research_order(&self) -> impl Iterator<Item = &str> {
-        self.fund_research()
-            .iter()
-            .copied()
-            .chain(self.research.as_deref())
-            .chain(self.tool_research())
-            .chain(self.first_research.iter().map(String::as_str))
-            .chain(RESEARCH.iter().copied())
     }
 
     /// Projects in the order funded: the pushed one, then [`PROJECTS`].

@@ -640,7 +640,21 @@ impl Brain {
     /// `side`: processors on the author's side programs but Fund's and the market's;
     /// `funding`: on Fund.
     pub fn propose(&mut self, s: &Session, v: &View, dir: &Directives, side: i64, funding: i64) -> Offer {
-        let offer = self.propose_inner(s, v, dir, side, funding);
+        let mut offer = self.propose_inner(s, v, dir, side, funding);
+        // With the strategy's `learn` (200): a free research slot buys the cheapest
+        // research an event of this run showed that no run of the career has bought, so
+        // every later run starts with it shown. Content-blind: any such research.
+        if self.strat.learn && offer.research.is_none() {
+            let c = content();
+            let found_this_run = |id: &str| {
+                c.research.iter().any(|x| x.id == id && !s.state.career.researched.contains(&x.id) && matches!(x.visible_when, hh_core::content::Visibility::EventCompleted { .. }))
+            };
+            offer.research = v.research.iter().filter(|r| r.visible && !r.done && !roles::only_a_flag(r.id) && found_this_run(r.id)).min_by_key(|r| r.cost).map(|r| r.id.to_string());
+            // (A research slot in use keeps the labs running.)
+            if offer.research.is_some() {
+                self.idle.retain(|id| !v.building(id).is_some_and(|b| b.produces.contains_key("science")));
+            }
+        }
         // With the strategy's `rest` (197): while nothing is being bought and no goal
         // still owes credits, the spare steps leave a command that adds boredom for the
         // best that adds none. Credits with no use are not worth the run's days.

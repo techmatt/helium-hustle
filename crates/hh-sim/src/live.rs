@@ -59,10 +59,10 @@ impl Seat {
 }
 
 /// The players the toolbar offers, weakest first: name, what it is (with an ideology, see
-/// [`ideology_says`]).
+/// [`ideology_says`]). All three are the one player (200), handicapped below skilled.
 pub const PLAYERS: &[(&str, &str)] = &[
-    ("casual", "the author at casual's sparse looks on casual's plan (with an ideology: see Ideology)"),
-    ("medium", "the author on the medium plan (with an ideology: see Ideology)"),
+    ("casual", "the skilled player looking at most once every 110 days (with an ideology: committed to it; with none: to the Nationalist)"),
+    ("medium", "the skilled player looking at most once every 15 days (with an ideology: committed to it; with none: to the Nationalist)"),
     ("skilled", "the skilled player: the author with the economy planner under it, on its searched strategies (with an ideology: committed to it; with none: to the Nationalist)"),
 ];
 
@@ -74,39 +74,31 @@ pub fn ideologies() -> Vec<&'static str> {
 /// An Ideology option's tooltip: what the players play with it ([`spec`]).
 pub fn ideology_says(id: &str) -> String {
     if id == "none" {
-        return "no axis: each player's own plan".into();
+        return "no axis: every player commits to the Nationalist".into();
     }
-    format!("funds {id}: skilled commits to {id}; medium and casual play the {id} medium plan (casual at its own looks)")
+    format!("funds {id}: every player commits to {id}")
 }
 
-/// The agent spec for a player and an ideology (player strategy, docs/rulings/sim.md): an
-/// axis plays that axis's plan (`axis_<axis>_<skill>`, with the `commit` knob, as `hh-sim
-/// axes`); casual, with no axis plan of its own, the medium axis plan at its own looks. The
-/// medium axis plans are searched from a new game (170), so they play from the start (165's
-/// stopgap, the player's own plan until the medium start's projects, went with that).
+/// The agent spec for a player and an ideology (player strategy, docs/rulings/sim.md):
+/// the one player's tier (`agents::{casual, medium, skilled}`) committed to the axis, as
+/// `hh-sim axes`. With none it commits to the default axis: uncommitted it funds no rank
+/// and stalls at 1.5.
 pub fn spec(player: &str, ideology: &str) -> Result<String, String> {
-    let looks = match player {
-        "casual" => format!("{},", crate::search::CASUAL_KNOBS),
-        "medium" | "skilled" => String::new(),
+    let tier: fn(Option<usize>) -> String = match player {
+        "casual" => crate::agents::casual,
+        "medium" => crate::agents::medium,
+        "skilled" => crate::agents::skilled,
         _ => return Err(format!("autoplayer: unknown player {player:?} (casual, medium, skilled)")),
     };
-    let axis = if ideology == "none" {
-        None
+    let k = if ideology == "none" {
+        crate::agents::SKILLED_AXIS
     } else {
         let Some(k) = AXES.iter().position(|a| *a == ideology) else {
             return Err(format!("autoplayer: unknown ideology {ideology:?} (none, {})", AXES.join(", ")));
         };
-        Some(k + 1)
+        k + 1
     };
-    // Skilled (191): the planner under the author, whatever the ideology. With none it
-    // commits to the default axis: uncommitted it funds no rank and stalls at 1.5.
-    if player == "skilled" {
-        return Ok(crate::agents::skilled(Some(axis.unwrap_or(crate::agents::SKILLED_AXIS))));
-    }
-    match axis {
-        None => Ok(format!("author:{looks}plan={player}")),
-        Some(k) => Ok(format!("author:{looks}commit={k},plan={}", crate::axes::plan_name(ideology, "medium"))),
-    }
+    Ok(tier(Some(k)))
 }
 
 /// What a look did: the actions taken, in order, and the ticks to the next look.
@@ -207,8 +199,8 @@ mod tests {
     #[test]
     fn specs_name_the_plans() {
         assert_eq!(spec("skilled", "none").unwrap(), "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career");
-        assert_eq!(spec("casual", "none").unwrap(), "author:min_gap=110,plan=casual");
-        assert_eq!(spec("casual", "humanist").unwrap(), "author:min_gap=110,commit=2,plan=axis_humanist_medium");
+        assert_eq!(spec("casual", "none").unwrap(), "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career,min_gap=110");
+        assert_eq!(spec("medium", "humanist").unwrap(), format!("{},min_gap=15", spec("skilled", "humanist").unwrap()));
         assert_eq!(spec("skilled", "rationalist").unwrap(), "author:econ=1,cond=0,commit=3,fund_procs=3,plan=econ_arc,strat=career_rationalist");
         assert!(spec("oracle", "none").is_err() && spec("medium", "x").is_err());
         let ms = Milestones::from_json(include_str!("../../../configs/sim/milestones.json")).unwrap();
@@ -246,7 +238,7 @@ mod tests {
     fn the_ideology_changes_what_it_plays() {
         let (r, ms, g0) = fresh(7);
         let mut fps = Vec::new();
-        for i in ["none", "nationalist", "humanist"] {
+        for i in ["rationalist", "nationalist", "humanist"] {
             let mut g = g0.clone();
             let mut live = Live::new(g.clone(), ms.clone(), "medium", i).unwrap();
             play(&r, &mut live, &mut g, 2500);
@@ -261,9 +253,8 @@ mod tests {
         play(&r, &mut live, &mut g, 300);
     }
 
-    /// Medium and casual with an ideology, from a fresh game, play the axis medium plan
-    /// from the start and build (165: a plan searched from the medium start banked for its
-    /// projects and bought almost nothing; 170 searches them from a new game).
+    /// Medium and casual with an ideology, from a fresh game, build (165: a plan searched
+    /// from the medium start banked for its projects and bought almost nothing).
     #[test]
     fn an_ideology_from_a_fresh_game_still_builds() {
         let (r, ms, g0) = fresh(7);

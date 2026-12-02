@@ -73,14 +73,12 @@ fn bad_input_is_a_usage_error() {
         vec!["objectives", "x.json", "--policy", "greedy"],
         vec!["frobnicate"],
         vec![],
-        // search (165): --stale takes no other option, no seeds and an unknown tier are
-        // refused before any play; the removed commands and options are unknown.
-        vec!["search", "--stale", "--tier", "medium"],
-        vec!["search", "--eval", "medium", "--seeds", "0"],
-        vec!["search", "--tier", "skilled"],
-        vec!["search", "--arc", "--tier", "axis_humanist_skilled"],
+        // The removed commands and options are unknown (200: the plain author's plan
+        // search, and axes' --handoff).
+        vec!["search", "--tier", "medium"],
         vec!["farm", "--fingerprint"],
         vec!["axes", "--fixed"],
+        vec!["axes", "--fresh", "--handoff"],
     ] {
         assert!(matches!(run(&args(&a)), Err(Fail::Usage(_))), "{a:?}");
     }
@@ -132,12 +130,12 @@ const PINNED: &[(&str, u64, &str)] = &[
     ("random", 2, "dbdd53b275170444"),
     ("greedy", 1, "73c66147521a7f1d"),
     ("greedy", 2, "c36dbd0b5afc0cd2"),
-    ("author", 1, "ca23bf90085b79c3"),
-    ("author", 2, "a86f054926346a06"),
-    ("casual", 1, "e3cb1e464c8351c8"),
-    ("casual", 2, "9c260062b860fe0f"),
-    ("handsoff", 1, "ca23bf90085b79c3"),
-    ("handsoff", 2, "a86f054926346a06"),
+    ("author", 1, "b17524f1d2c8af82"),
+    ("author", 2, "aa2f655259e01950"),
+    ("casual", 1, "53078c1231756ec8"),
+    ("casual", 2, "7eacec55ee087235"),
+    ("handsoff", 1, "b17524f1d2c8af82"),
+    ("handsoff", 2, "aa2f655259e01950"),
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run
@@ -165,7 +163,7 @@ impl Drop for FullView {
     }
 }
 
-const LADDER_PLAYERS: &str = "random,greedy,author=author:plan=medium,casual=author:min_gap=110,plan=casual,handsoff";
+const LADDER_PLAYERS: &str = "random,greedy,author=author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career,min_gap=15,casual=author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career,min_gap=110,handsoff";
 
 /// Each game's (agent, seed, fingerprint) in a grid's `games.jsonl`.
 fn played(dir: &str) -> Vec<(String, u64, String)> {
@@ -245,7 +243,7 @@ fn the_ladder_writes_results_and_plays_the_same_games_on_both_views() {
 /// seed 1 and checks the run after Conditional Logic's, where the loadout
 /// file plays, ships and buys. A new loadout file moves the pin: copy it from
 /// the failing assertion.
-const HANDSOFF_PIN: &str = "02161b29d1a9b15e";
+const HANDSOFF_PIN: &str = "1a31adaf4b350584";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~4 s)"]

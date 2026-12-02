@@ -97,20 +97,10 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   -p hh-sim` (failing pins write their games to `out/hh-sim-tests/`), then `python
   scripts/set_pins.py` copies them in. A red hands-off loadout test needs a new loadout, not a
   patch (a search: `experiments/results/113_handsoff_loadout_research/`): `hh-sim trace --agents handsoff --at T` shows the wall; report it.
-- **The sim plans:** rename `configs/sim/plans/rules<N>.json` to the new revision (and
-  `plan::PLANS_PATH` and `BUILT_IN`'s `include_str!` beside it in `agents/plan.rs`; only a
-  `--write` restamps the file's `rules_revision`), then `hh-sim search --stale --write`
-  (release; ~30 minutes if every tier moved) searches again only the tiers whose plan
-  plays differently on the new rules, leaving a moved hand-picked tier (`chosen`, `kept`)
-  unwritten for a hand decision ([docs/agents.md](docs/agents.md), *Plans*). The skilled
-  player has no plan to search: its strategies are `hh-sim strategy regenerate`'s
-  ([docs/strategies.md](docs/strategies.md)). When the prompt
-  defers the search to a later item, a red plan-tier test
-  (`search/mod.rs`) stays red and goes in `carry:`; `#[ignore]` can't park it (test-all runs
-  ignored tests). While a plan-tier test is red, `cargo test --workspace` stops at its
-  binary: `--no-fail-fast` runs the rest. Red since rules 62 (191): the casual plan's run-1
-  bar (`search/mod.rs`), until the plain author is re-taught Sell Cloud Compute's boredom
-  (the hands-off loadout's `if` bar, red with it, passes again on rules 63).
+- **The sim players' strategies:** there is no plan search (200: casual, medium and skilled
+  are one player on the hand-written arc plan, `configs/sim/plans/econ_arc.json`, built in).
+  After a rules change, `hh-sim strategy regenerate` searches its stored strategies again
+  ([docs/strategies.md](docs/strategies.md)); every tier plays them.
 - **A param** added, removed or re-ranged: `cargo run -q --release -p hh-sim -- params
   --write` regenerates the `docs/rules/` param tables.
 - **Names outside `content/`:** content ids appear in `configs/sim/`, the sim agents, tests and

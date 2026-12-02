@@ -53,16 +53,15 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   working; exact replay at the log's revision stays `scripts/baseline.py`'s.
 - **Ideology parity (Matt, 2026-11-27; 130, targets placeholders).** One committed player per
   axis at each skill (funds its axis, uses its boredom tool, buys its tagged buildings, a
-  sensible retirement), read by `hh-sim axes`. *On plans (Matt, 2026-11-28; 148):* each is
-  a plan-run player on a plan searched to play its axis well (`axis_<axis>_<skill>`),
-  replacing the strategy table and 131's hard-wired run-1 rule; `axes` reports each axis's
+  sensible retirement), read by `hh-sim axes`. *Since 200* each is the one player committed
+  to the axis (medium at its sparser looks); `axes` reports each axis's
   result against the bars below, so a weak or broken axis shows as a number. Skilled (the planner under the author since 191): run 1 finishes Blueprint
   Archive and Lunar Cartography but ends under ~80% of the rank-5 score; run 2 reaches rank 5
-  on every axis, each axis's day within ±15% of the three-axis mean. Medium (the author, from
-  Blueprint Archive, Lunar Cartography and Foundation Grant done): rank 5 within one run (its plan searched from a new game since 170; *171:* scored on both cases, the new game first, then this medium start).
+  on every axis, each axis's day within ±15% of the three-axis mean. Medium (from
+  Blueprint Archive, Lunar Cartography and Foundation Grant done): rank 5 within one run.
   Levers: `rank_base_score` for when, per-axis tool strength and nudges for parity, Fund
   identical on every axis. 
-- **Players run plans; search finds the plans (147), and the planner (188):**
+- **Players run plans (147), the planner (188), one player for every tier (200):**
   [sim-players.md](sim-players.md).
 - **Human floor (Matt, 2026-11-28; 147).** `vs-human --skilled` reports per milestone
   whether the skilled player is at or ahead of each logged human career; behind on a run-1
@@ -73,7 +72,7 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   costs over the funding cap). On rules 52
   (Matt, 2026-11-28) the agent and its plan meet it, never a rules change.
 - **Roster (131, default).** Fixtures `random`, `greedy`; tiers casual (`casual`), medium
-  (`author`), skilled (the planner under the author, Matt, 191:
+  (`author`) and skilled, all the one player (200; skilled: Matt, 191:
   [sim-players.md](sim-players.md)); the measure `handsoff`; the human
   models ([agents.md](../agents.md), *Roster*).
 - **Set current quest (Matt, 2026-11-29; 173).** A debug dropdown (Cheats on) of every main
@@ -101,21 +100,17 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   a cheat action in the game's state; a stale one that loads plays as this build's save.
 - **The live autoplayer (Matt, 2026-11-28; 158).** A sim player Matt hands his live game to
   and takes back (web/README.md, *The autoplayer*): a debug toolbar in the bottom bar, cheats
-  on only: On/Off, Player (casual, medium, skilled: the planner under the author, on its
-  stored strategies with no rollouts, 197; *default:* with no ideology, the Nationalist), Ideology (none or an axis,
-  which picks its axis plan); more
+  on only: On/Off, Player (casual, medium, skilled: the one player, 200; skilled on its
+  stored strategies with no rollouts, 197; *default:* with no ideology, the Nationalist, every
+  tier since 200), Ideology (none or an axis, the axis it commits to); more
   parameters may come. It plays live at the speed set, through the UI's action path, with
   no stop conditions, waiting while a modal is open. Off saves a named checkpoint that
   reloads. It writes its own programs into the loadouts (its tooltip says so). The
-  plan-runner runs in wasm through `hh-wasm`, on the committed plan files, no agent logic in
+  plan-runner runs in wasm through `hh-wasm`, on the committed arc plan, no agent logic in
   TypeScript. One bot: the autopilot shares its seat. Its moves are tagged `by: autoplayer`;
   `vs-human` reads a mixed career as human only from where Matt took over. *Defaults
-  (158):* not marked `accelerated`; casual with an ideology plays the axis's medium plan at
-  casual's looks; Off after a reload; the 10 newest checkpoints kept. *Axis medium
-  plans from a new game (Matt, 2026-11-29; 170):* searched from a fresh game, so medium and
-  casual with an ideology play the axis medium plan from the start; this replaced 165's
-  stopgap (Matt's ruling: their own plan committed to the axis until the medium start's
-  projects; the reads: experiments/results/170_casual_and_axis_plans/).
+  (158):* not marked `accelerated`; Off after a reload; the 10 newest checkpoints kept.
+  Every tier with an ideology plays committed to it from the start.
 - **Warning checks.** Surfaced, never gating; which are on: CLAUDE.md, *Warning checks*.
 - **Judge paused (Matt, 2026-11-27).** The judge's M2-M14 lines and run 1's length bands
   (ticks and real minutes) for author and casual are off (`judge.paused` in

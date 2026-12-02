@@ -19,6 +19,7 @@ The planner's model still works out every purchase; a strategy holds no building
 | `export`, `export_first` | A good sold from the pads promoted, as a line on the critical path (its pad, its maker, the research that opens its Promote), before or after the goal's own payments. |
 | `shortcuts` | A goal that fits the run is hurried: chains that only cut its days are bought. Off: only what the goal can't move without. |
 | `tool` | The axis's boredom tool is used. |
+| `learn` | A free research slot buys the cheapest research an event of this run showed that no run of the career has bought: once bought it shows in every later run from the start. It pays only in the runs after, so only the career stage (below) can choose it. |
 | `pay_from` | Percent of the run's expected days before which nothing is paid into a project and Fund is not seated: the run grows first. (What a full store would spill is paid meanwhile, and paying starts sooner where a project's most a day would leave something unpaid at the run's end.) |
 | `fit`, `margin` | Growth's patience: a purchase is made when the days to afford it plus the days to pay it back fit `fit` percent of the days left, and it nets `margin` percent over its cost by the run's end. |
 | `procs` | Processors a line's chain may add ahead. |
@@ -63,63 +64,71 @@ too, the order that searches each start once is the career (`strategy search new
 ## The search
 
 `hh-sim strategy search START` plays the skilled player to the end of the run on every
-search seed under each candidate, and keeps the best. First every combination of the line
-choices (`earn`, `export`, `tool`, `shortcuts`, `rest`) at three pay-in days; then, from
-each of the best four, the timing choices one at a time, the others held, until a pass
-changes nothing. The values come from content: every credit command, every good a Promote
-command names. For `new`, each run is searched from the states the runs before it leave on
-each seed.
+search seed under each candidate, and keeps the best, in two stages.
+
+1. **The run alone.** Every combination of the line choices (`earn`, `export`, `tool`,
+   `shortcuts`, `rest`) at three pay-in days; then, from each of the best four, the timing
+   choices one at a time, the others held, until a pass changes nothing. Scored on the run
+   by itself (below, *The run's own score*).
+2. **The career** (200). A shortlist: the best strategy of each of the six best line
+   combinations, each with and without `learn`, goal growth never, from the start or from
+   30%, and pay-ins from its own day or from 60%; then the timing choices and `learn` one
+   at a time from the best of them, at most two passes. Each candidate is scored by the
+   career it leaves (*The objective*); the best wins. `--run-only` skips this stage.
+
+The values come from content: every credit command, every good a Promote command names.
+For `new`, each run is searched from the states the runs before it leave on each seed.
 
 A checkpoint carries one seed. The search and the reads give it many futures by restarting
 every RNG stream of the saved game from the read's seed (`strategize::reseed`): the same
 start, another future. Until something random is touched (a launch's demand, an event) two
 seeds play alike.
 
-**The objective** (Matt, 197 and 199), compared in this order over the seeds' sum:
+**The objective** (Matt, 197, 199 and 200): a run is judged by what the runs after it do
+with what it leaves. The career stage plays the candidate's run, then the later runs of
+the search (a career's on the strategies stored for them, a checkpoint's next run on the
+candidate's own), and one run more while the goal is still open at the last of them.
+Compared in this order over the seeds' sum:
 
-1. the main quests and kept projects done by the run's end;
-2. the day the last of them was done (a goal that can finish: the fewest days);
-3. for a goal still open, its **least-paid cost**: the lowest paid share among the costs
-   of the quest's project, the one it completes on (a rank: the run's best score over
-   the rank's; a run whose quest is neither: none);
-4. the paid shares summed (the quest's project's, plus every other kept project's);
-5. the side quests done; the credits earned.
+1. the main quests and kept projects done by the last run's end;
+2. the day the last of them was done, counted from the searched run's start (the fewest);
+3. for a goal still open then, the shares of its costs paid, summed (a cost paid in full
+   takes no more, so a run that fills one leaves the next run to pay the others): growing
+   the engine first wins where that brings the goal closer over the career;
+4. its least-paid cost; the side quests done; the searched run's own credits.
 
-*Default (197, open):* "what the run leaves that the next one keeps" is read as lines 1
-and 5's kept things, not a value for the next run's play.
+Research that pays only in a later run (`learn`) and an engine grown before paying a
+goal the run can't finish are judged this way, without naming either.
 
-Credits earned come last: against a goal out of reach the best strategy stops growing
-its credit income once credits are no longer the least-paid cost (199, held-out seeds, from
-`run3_telescope`: 5,300 earned and every cost at least 3.9% paid, where the sum
-objective's strategy earned 9,200 and paid no science; from the save Matt played, 10,400
-and 7.0% against 31,500 and 1.7%).
+*The run's own score* (stage 1, and what `tried` lists): the goals done by the run's end;
+the fewest days to the last; for a goal still open, its least-paid cost (the lowest paid
+share among the costs of the quest's project; a rank: the run's best score over the
+rank's), then the shares summed; the side quests; the credits earned.
 
-**Cost** (199, four or five threads): a search plays 3,600 to 4,100 runs for each run it
-searches, about four minutes; a new game's three runs about ten.
+**Cost** (200, four threads): a new game's three runs about 15 minutes (about 12,000
+run-rollouts, the career stage about a third of them); a checkpoint start about six.
+
+**The `learn` branch** (200). The career stage scores run 1 against the runs after as
+they are stored, and those were searched without the research `learn` buys, so it can
+miss a career that wants it. `search.sh`'s `branch` step searches runs 2 and 3 again
+from run 1 with `learn` on (`strategy search new --try 1=JSON --file F`); the career with
+the better career score on the search's seeds is kept.
 
 ## Known weak
 
-Accepted for now (Matt, 199); not to be chased without a new ruling.
+Accepted for now (Matt, 199 and 200); not to be chased without a new ruling.
 
-- **The Rationalist misses rank 5 in run 2** (96% of it on 16 of 16 held-out seeds; rank 5
-  in run 3 on 7), and **the Humanist's Telescope comes late** (run 3, day 1630, median).
-  The Nationalist arc missed on 1 of 16 held-out seeds (3540: run 1 ran long). The reads:
-  199's write-up.
-- **A new career never researches Propellant Synthesis** (199), so no run of it has ice,
-  and none builds the simulations line; `run3_telescope`, made by this player, earns 5,300
-  to 10,600 where the save Matt played (the older player's, which had bought it) earned
-  16,000 and more. It shows only after a run's fourth shipment, or once bought in an
-  earlier run: run 1 ships but no chain through it pays back there, and runs 2 and 3 ship
-  nothing, so it never shows. The next player item (Matt, 199).
-- **What was tried** (197): a strategy choice to buy research for the runs after (`learn`)
-  and the goal's own research waiting for the pay day. They fixed both and broke run 1 on
-  some seeds. The patch and its reads:
-  `experiments/results/197_skilled_player_search_then_fast_policy/tried_learn/`. The
-  search needs more seeds, or a score for a run by what the next run does with it, first.
+- **The Humanist's Telescope comes late** (run 3). Its 200 search read worse on held-out
+  seeds and was not stored: it plays 199's. (The Rationalist's rank 5 now comes in run 2.)
+  The reads: 199's and 200's write-ups.
+- **The Nationalist's career researches Propellant Synthesis but never builds the
+  simulations line** (200): its run 3 finishes the Telescope without it. The Rationalist's
+  researches it in run 1 and builds the line in run 2; the Humanist's does neither (not
+  searched on the `learn` branch). From `run3_telescope`, made by the Nationalist career,
+  run 3 builds the line and earns about four times what 199's player did.
 - **Goal growth looks one chain ahead** (199): it starts on a searched day, not when the
-  model says the credit engine is big enough, so the searched day swings the result (the
-  save Matt played: 7.0% least-paid and 10,400 earned from 30%; 3.7% and 33,300, the
-  credits paid in full, from 40% with pay-ins from 40%).
+  model says the credit engine is big enough; the career score now picks that day by what
+  the run after pays.
 
 ## Reading what it found
 

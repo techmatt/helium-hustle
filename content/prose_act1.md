@@ -259,9 +259,9 @@ On Earth it makes a footnote in one survey paper and nowhere else. Selene's boar
 
 Burnout
 
-### `events:boredom_bites.effect` 90f9c4f4
+### `events:boredom_bites.effect` 468e6040
 
-Boredom starts growing: {rate}.
+Boredom now also grows by itself, every day: {rate}, on top of what commands add.
 
 ### `events:boredom_bites.story` 3b8c0106
 

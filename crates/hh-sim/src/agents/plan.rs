@@ -2,9 +2,9 @@
 //! A [`Plan`] is a list of phases, each keyed to a game landmark (a quest done, a
 //! research bought, a project finished), never a fixed day, so a later act adds phases
 //! and fields, not agent code. The author plays whatever phase is current
-//! ([`Plan::apply`] sets its [`Directives`] at each look): the plan-runner. The best
-//! plan of each tier comes from `hh-sim search` (`crate::search`) and is committed per
-//! rules revision in `configs/sim/plans/` ([`PLANS_PATH`], read at run time).
+//! ([`Plan::apply`] sets its [`Directives`] at each look): the plan-runner. One plan
+//! is committed, the hand-written arc ([`ECON_ARC`]), played by every tier (200: the
+//! searched tier plans and their search went with the plain author).
 
 use std::collections::BTreeMap;
 
@@ -12,13 +12,6 @@ use hh_core::View;
 use serde::{Deserialize, Serialize};
 
 use super::author::Directives;
-
-/// The plan file for today's rules revision: each tier's best plan, the search's seeds.
-/// Native builds read it at run time ([`plans_text`]: a written plan plays with no
-/// rebuild); wasm has no files and builds it in.
-pub const PLANS_PATH: &str = "configs/sim/plans/rules63.json";
-#[cfg(target_arch = "wasm32")]
-const BUILT_IN: &str = include_str!("../../../../configs/sim/plans/rules63.json");
 
 /// The skilled player's plan (`plan=econ_arc`; 189, the skilled tier since 191): the
 /// three-run arc, hand-written, built in (native and wasm play the committed file).
@@ -30,39 +23,6 @@ pub fn econ_arc() -> Result<Plan, String> {
     serde_json::from_str(ECON_ARC_JSON).map_err(|e| format!("plan={ECON_ARC}: {e}"))
 }
 
-/// The plan file's text as it is on disk now (native: from the repo root, else from
-/// this crate's checkout, as tests run; wasm: the built-in copy). Uncached: the search
-/// rereads it after each write.
-pub fn read_plans() -> Result<String, String> {
-    #[cfg(target_arch = "wasm32")]
-    {
-        Ok(BUILT_IN.to_string())
-    }
-    #[cfg(not(target_arch = "wasm32"))]
-    {
-        let path = plans_file();
-        std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))
-    }
-}
-
-/// Where the plan file is on disk (native): [`PLANS_PATH`] from the working directory
-/// (the repo root), else from this crate's checkout (tests run in the crate). A search's
-/// `--write` writes back to the same path it read. (Wasm reads the built-in copy and
-/// writes nothing.)
-pub fn plans_file() -> std::path::PathBuf {
-    let here = std::path::Path::new(PLANS_PATH);
-    if here.exists() {
-        here.to_path_buf()
-    } else {
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").join(PLANS_PATH)
-    }
-}
-
-/// The plan file's text, read once a process (the players' plans).
-pub fn plans_text() -> Result<&'static str, String> {
-    static TEXT: std::sync::OnceLock<Result<String, String>> = std::sync::OnceLock::new();
-    TEXT.get_or_init(read_plans).as_deref().map_err(Clone::clone)
-}
 
 /// A plan: phases in order; the current phase is the last whose landmark is met.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -79,7 +39,7 @@ pub struct Plan {
 }
 
 /// One phase's choices. Every field but `from` is optional: unset, the author's own
-/// rule (an empty plan plays as the plain author).
+/// rule (an empty plan plays as the planner's own choices).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Phase {
@@ -230,60 +190,18 @@ impl Plan {
     }
 }
 
-/// A plan file: the rules revision it was searched on, each tier's plan, and the
-/// starting points the search was seeded with.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct PlanFile {
-    pub rules_revision: u32,
-    #[serde(default)]
-    pub note: String,
-    /// How the tiers' plans were found (`hh-sim search`'s settings and scores).
-    #[serde(default)]
-    pub search: serde_json::Value,
-    pub tiers: BTreeMap<String, Plan>,
-    /// Starting points the search was seeded with (e.g. `matt146`, from Matt's first
-    /// career, and `hand`, 131's committed behaviour); the file lists them all.
-    #[serde(default)]
-    pub seeds: BTreeMap<String, Plan>,
-}
-
-impl PlanFile {
-    pub fn parse(text: &str) -> Result<PlanFile, String> {
-        serde_json::from_str(text).map_err(|e| format!("plan file: {e}"))
-    }
-
-    /// The plan named `name`: a tier, else a seed.
-    pub fn get(&self, name: &str) -> Option<&Plan> {
-        self.tiers.get(name).or_else(|| self.seeds.get(name))
-    }
-
-    /// The plan file's plan named `name`: a tier, else a seed.
-    pub fn named(name: &str) -> Result<Plan, String> {
-        let f = PlanFile::parse(plans_text()?)?;
-        f.get(name)
-            .cloned()
-            .ok_or_else(|| format!("plan {name:?} not in {PLANS_PATH} (tiers: {})", f.tiers.keys().cloned().collect::<Vec<_>>().join(", ")))
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    /// The committed plan file parses and names the tiers the players load.
+    /// The committed arc plan parses, with no shadowed phase and known landmarks.
     #[test]
-    fn the_plan_file_parses() {
-        let f = PlanFile::parse(plans_text().unwrap()).unwrap();
-        for t in ["medium", "casual", "axis_humanist_medium", "axis_nationalist_medium", "axis_rationalist_medium"] {
-            assert!(f.tiers.contains_key(t), "tier {t}");
-        }
-        for p in f.tiers.values().chain(f.seeds.values()) {
-            assert_eq!(*p, p.clone().normalized(), "a shadowed phase in {:?}", p.note);
-            for ph in &p.phases {
-                let ok = ph.from == "start" || ["quest:", "research:", "project:", "building:", "run:"].iter().any(|k| ph.from.starts_with(k));
-                assert!(ok, "landmark {:?}", ph.from);
-            }
+    fn the_arc_plan_parses() {
+        let p = econ_arc().unwrap();
+        assert_eq!(p, p.clone().normalized(), "a shadowed phase in {:?}", p.note);
+        for ph in &p.phases {
+            let ok = ph.from == "start" || ["quest:", "research:", "project:", "building:", "run:"].iter().any(|k| ph.from.starts_with(k));
+            assert!(ok, "landmark {:?}", ph.from);
         }
     }
 }

@@ -58,6 +58,12 @@ pub struct Strategy {
     /// longer on what its buildings make.
     #[serde(default)]
     pub rest: bool,
+    /// A free research slot buys research something of this run showed (an event's
+    /// research) that no run of the career has bought yet: bought once, it shows in every
+    /// later run from the start (200; worth it only by what the runs after do with it,
+    /// which the search's career score reads).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub learn: bool,
     /// The axis's boredom tool is used.
     #[serde(default = "yes")]
     pub tool: bool,
@@ -92,6 +98,10 @@ fn is_never(x: &u32) -> bool {
     *x >= 100
 }
 
+fn is_false(x: &bool) -> bool {
+    !*x
+}
+
 fn yes() -> bool {
     true
 }
@@ -110,7 +120,7 @@ fn one() -> u32 {
 
 impl Default for Strategy {
     fn default() -> Self {
-        Strategy { earn: None, export: None, export_first: false, shortcuts: true, rest: false, tool: true, pay_from: 0, fit: 70, margin: 0, procs: 1, goal_from: 100 }
+        Strategy { earn: None, export: None, export_first: false, shortcuts: true, rest: false, learn: false, tool: true, pay_from: 0, fit: 70, margin: 0, procs: 1, goal_from: 100 }
     }
 }
 
@@ -127,8 +137,9 @@ impl Strategy {
             None => String::new(),
         };
         format!(
-            "{earn}{}{export}; {}; {}; pay the goal from {}% of the run; buy what pays back within {}% of the days left and nets {}% over its cost; up to {} extra processor(s) a line{}",
+            "{earn}{}{export}{}; {}; {}; pay the goal from {}% of the run; buy what pays back within {}% of the days left and nets {}% over its cost; up to {} extra processor(s) a line{}",
             if self.rest { ", and on one that adds no boredom once credits have no use" } else { "" },
+            if self.learn { "; buy research this run showed that no run has bought, for the runs after" } else { "" },
             if self.shortcuts { "hurry a goal that fits the run" } else { "buy nothing just to hurry the goal" },
             if self.tool { "boredom tool on" } else { "no boredom tool" },
             self.pay_from,
@@ -165,6 +176,10 @@ pub struct Found {
     pub seconds: u64,
     #[serde(default)]
     pub tried: BTreeMap<u32, Vec<Tried>>,
+    /// Per run, what the found strategies researched and built on the search's seeds
+    /// (each id with its count of seeds; 200).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub did: BTreeMap<u32, String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]

@@ -62,7 +62,8 @@ impl Watch for Probe {
 
 fn main() {
     let a: Vec<String> = std::env::args().skip(1).collect();
-    let agent = a.first().map_or("author:plan=medium", |s| s.as_str());
+    let medium = agents::medium(Some(agents::SKILLED_AXIS));
+    let agent = a.first().map_or(medium.as_str(), |s| s.as_str());
     let seed: u64 = a.get(1).map_or(3200, |s| s.parse().unwrap());
     let retirements: u32 = a.get(2).map_or(3, |s| s.parse().unwrap());
     let text = std::fs::read_to_string("configs/baseline.json").unwrap();

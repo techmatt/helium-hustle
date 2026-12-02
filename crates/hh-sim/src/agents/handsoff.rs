@@ -82,10 +82,18 @@ impl HandsOff {
     pub fn new(k: &Knobs, file: Option<(&str, &str)>) -> Result<Self, String> {
         let (path, text) = file.unwrap_or(("configs/sim/handsoff_loadout.txt", LOADOUT));
         let loadout = loadout::parse(text).map_err(|e| format!("{path}: {e}"))?;
-        // Its runs before `if` are the medium tier's (148: the author on the medium plan),
-        // the player the ladder's *Hands-off* share divides by.
-        let mut author = Author::new(k).with_plan(super::plan::PlanFile::named("medium")?);
-        author.stop_at_retire = true;
+        // Its runs before `if` are the medium tier's (200: the one player on its arc plan
+        // and stored strategies at medium's looks, committed to the default axis:
+        // `agents::medium(Some(SKILLED_AXIS))`), the player the ladder's *Hands-off* share
+        // divides by. A knob given wins over the tier's.
+        let mut k = k.clone();
+        let axis = super::SKILLED_AXIS;
+        for (key, v) in [("cond", 0), ("commit", axis as i64), ("fund_procs", 3), ("min_gap", i64::from(super::MEDIUM_GAP))] {
+            k.0.entry(key.to_string()).or_insert(v);
+        }
+        let mut author = Author::new(&k).with_plan(super::plan::econ_arc()?);
+        let file = super::strategy::File::read()?;
+        author.strategies = file.starts.get(&super::strategy::career_key(Some(axis))).or_else(|| file.starts.get(super::strategy::CAREER)).map(|f| f.runs.clone()).unwrap_or_default();
         Ok(HandsOff {
             author,
             loadout,

@@ -12,10 +12,10 @@ Each player has one job (131): balance work reads the tiers, the fixtures guard 
 |---|---|---|
 | `random` | **Fixture**: uniform actions; replay, refusal and robustness floor | ladder, `PINNED` |
 | `greedy` | **Fixture**: the builder alone (no programs, projects or retirement) | ladder, `PINNED` |
-| `casual` (`author:min_gap=110,plan=casual`) | **Casual tier**: its own coarse plan at sparse looks (`min_gap`), the author's knobs otherwise | ladder, the judge (`balance.json`) |
-| `author` (`author:plan=medium`) | **Medium tier**: programs, research, projects, Dream, retirement, on the searched coarse plan (*Plans*) | ladder, the judge, `axes` medium (`commit=k,plan=axis_<axis>_medium`) |
-| `handsoff` | **Measure**: Act 1's exit, automation alone ([rulings/sim.md](rulings/sim.md)) | ladder *Hands-off*, `HANDSOFF_PIN` |
-| skilled (`agents::skilled(k)`: `author:econ=1,cond=0,commit=k,fund_procs=3,plan=econ_arc,strat=<start>`) | **Skilled tier** (Matt, 191), the one skilled player: the planner under the author ([planner.md](planner.md)) on its stored strategies ([strategies.md](strategies.md)); `tool=0,promote=0` plays it with no boredom tool and no Promote | `axes` skilled, `vs-human --skilled`, the live autoplayer's skilled and Set current quest (both Nationalist when no axis is named) |
+| `casual` (`agents::casual(k)`: skilled's spec plus `min_gap=110`) | **Casual tier** (200): the one player at sparse looks (`agents::CASUAL_GAP`) | ladder, the judge (`balance.json`), the live autoplayer |
+| `author` (`agents::medium(k)`: skilled's spec plus `min_gap=15`) | **Medium tier** (200): the one player at sparser looks than skilled (`agents::MEDIUM_GAP`), on the same stored strategies | ladder, the judge, `axes` medium, the live autoplayer |
+| `handsoff` | **Measure**: Act 1's exit, automation alone ([rulings/sim.md](rulings/sim.md)); medium (Nationalist) until `if` opens | ladder *Hands-off*, `HANDSOFF_PIN` |
+| skilled (`agents::skilled(k)`: `author:econ=1,cond=0,commit=k,fund_procs=3,plan=econ_arc,strat=<start>`) | **Skilled tier** (Matt, 191), the one player at full strength: the planner under the author ([planner.md](planner.md)) on its stored strategies ([strategies.md](strategies.md)); `tool=0,promote=0` plays it with no boredom tool and no Promote | `axes` skilled, `vs-human --skilled`, the live autoplayer's skilled and Set current quest (both Nationalist when no axis is named) |
 | reference opening (`axes::REFERENCE_SPEC`) | **Yardstick** (189): the author on a fixed script ([planner.md](planner.md)) | `axes --reference` |
 | human models (`configs/sim/humans.json`) | **Human model**: real minutes from looks; not a player | ladder `--humans`, `vs-human` |
 
@@ -24,50 +24,27 @@ Each is read by a check or a tier.
 **Missing for balance work** (not built): a human-calibrated tier from Matt's logged
 careers (`vs-human --skilled` sets one beside it).
 
-## Plans (`agents/plan.rs`, `hh-sim search`)
+## Plans (`agents/plan.rs`)
 
-Matt's ruling (2026-11-28): players run plans; a search finds the plain author's plans
-(the skilled player's one plan, `econ_arc`, is hand-written: planner.md). A **plan** is data
+Matt's ruling (2026-11-28): players run plans. One plan is committed, the hand-written
+three-run arc `econ_arc` (`configs/sim/plans/econ_arc.json`, built in; planner.md), and
+every tier plays it (200: the plain author's searched tier plans, their plan file and
+`hh-sim search` are removed; a `plan=<path>.json` still plays any plan file). A **plan** is data
 (serde JSON): phases in order, each starting at a landmark (`start`, `quest:<id>` done,
 `research:<id>` bought this run, `project:<id>` done, `building:<id>:<n>` owned this run,
 `run:<n>` run n or later),
 never a day; the current phase is the last whose landmark is met, so a phase with a later
-one's landmark never plays (the search drops it: `Plan::normalized`); `quest:` and
+one's landmark never plays (`Plan::normalized` drops it); `quest:` and
 `project:` are career-wide, so the last such phase met opens every later run until a
 this-run or `run:<n>` landmark is met (quest, research and project
 ids, and what each quest opens: `hh-sim gates`). A plan may name an `axis` (148): the player
 then funds it, uses its boredom tool and scores its tagged buildings up, as the `commit` knob
-does, and the plan's phases replace 131's hard-wired run-1 rule (two labs, the bank during
-1.4, Blueprint Archive and Lunar Cartography side by side). A phase's fields (`plan::Phase`'s
-doc comments say each), all optional (unset: the author's own rule, the builder the
-fallback): `labs`, `build` (the opening build order), `research`, `science`, `bank`, `fund`,
+does. A phase's fields (`plan::Phase`'s doc comments say each), all optional (unset: the
+author's own rule): `labs`, `build` and `research` (all three set aside each look: the
+planner picks what to build and research), `science`, `bank`, `fund`,
 `reserve`, `diversify`/`market`/`main_last`, `sustain`, `pause`, `hold` and `stale_days`
 (these two run 1 only), `retire` (180), `share` (183), `only` (189). The author plays the phase
-at each look (`Author::follow_plan`); an empty plan plays as the plain author.
-
-Plans live in `configs/sim/plans/rules<N>.json` (`plan::PLANS_PATH`), one file per rules
-revision, read at run time natively (a written plan plays with no rebuild; wasm builds it
-in): `tiers`, and `seeds`, the search's starting points (each named in the file, e.g.
-`matt146`, Matt's first career). Propellant Synthesis shows only
-once `propellant_discovery` fires (a shipment count), so propellant is bought until then
-whatever the plan. Tiers: `medium` (the author's), `casual` (149) and
-`axis_<axis>_medium` (`hh-sim axes`'s medium players, the live autoplayer's with an ideology).
-
-`hh-sim search --tier T` (`search/`; method: its module doc): steepest ascent over
-one- and two-field moves (`search/moves.rs`), kicks, then restarts, until `--budget` plans,
-any thread count alike. Run 1 on `--seeds` seeds is scored lexicographically:
-Blueprint Archive and Lunar Cartography in run 1, the run-1 days of 1.3, 1.4 and the
-later project (a miss: the run's length plus `MISS`), credits spent buying goods the player
-could make (`BOUGHT`, Matt, 164), then run-1 credits. Every tier
-keeps only coarse plans (`coarse`: at most `COARSE_PHASES` phases; labs, at most three
-research, bank, fund, hold); its starts cut down (`coarsen`). `casual` is played at
-`CASUAL_KNOBS`, keeps a research phase after the Blueprints (Matt, 164:
-`has_research_phase`; run 1 past the Blueprints on every seed), then shrinks to the smallest plan scoring as well (`size`). Axis
-tiers play `hh-sim axes`'s medium case (`--fresh`'s, 170). `--write` puts the tier's plan and settings into the file in place, unless
-it falls well short on fresh seeds (`shortfall`; `--force` anyway);
-`--stale [--write]` replays each tier's plan at its recorded settings and searches again
-only the tiers whose score moved (a hand-picked one, `chosen` or `kept`, is not written);
-`--eval NAME`: a plan's run-1 table (`--agent SPEC`: a player's); `--knobs`.
+at each look (`Author::follow_plan`).
 
 ## Rules every player follows
 
@@ -96,17 +73,17 @@ only the tiers whose score moved (a hand-picked one, `chosen` or `kept`, is not 
 |---|---|
 | `random` | Each look, `actions` times: one action uniform over what the view offers (`Random::act`); the pad hand below; retires with chance 1 in `retire_odds` a look; looks every `every` ticks. |
 | `greedy` | The **builder**: buys the best-scored building it can afford (land included), up to `buys` a look, never saving; the cheapest affordable research; one command on the first program with every processor, chosen afresh each look. No projects, no voluntary retirement. Looks again when its target comes within reach, at most `max_gap` ticks on. |
-| `author` | The **program author** ([author.md](author.md)): the builder's score, but saves for its target; condition programs kept in the library; research, projects, ideology, Dream, market; retires a stale run. |
-| `handsoff` | **Automation alone**: the author's until `if` opens, then from the next run the best known loadout (`configs/sim/handsoff_loadout.txt`, below) at each reset; its one hand is a stale-run retirement. |
+| `author` | The **one player** ([author.md](author.md)): the planner under it picks what to build and research (no builder weights, no research lists; `econ=0`, the plain author, is refused, 200); condition programs kept in the library; projects, ideology, Dream, market; retires a stale run. |
+| `handsoff` | **Automation alone**: medium's until `if` opens, then from the next run the best known loadout (`configs/sim/handsoff_loadout.txt`, below) at each reset; its one hand is a stale-run retirement. |
 
 Knobs and defaults: each rung's `KNOBS` and `k.get(name, default)` calls (`hh-sim agents`).
 
-Research: the author's `next_research` (handsoff inherits it), never
+Research: the planner's pick (handsoff inherits it), never
 `agents::NEVER_BUY`.
 
 ## The builder (`builder.rs`)
 
-A scored build order. Each unlocked
+The `greedy` fixture's play (the author uses only its purchase helpers). A scored build order. Each unlocked
 building scores its base weight (`WEIGHTS`: Data Center first; Storage Depot and Battery
 none, bought only when a price needs them, below) times its keep percent per copy owned (per
 building in `WEIGHTS`; `decay` sets one for all; only a signal below lifts a Refinery over
@@ -139,8 +116,9 @@ sets `set pads he3 up to 1`.
 
 ## The program author (`author.rs`)
 
-The program author, the medium tier and the base of the casual, hands-off and skilled
-players: its target, programs, research and projects are in [author.md](author.md).
+The one player (200): casual, medium, hands-off (before `if`) and skilled are this author
+with the planner under it, at other looks and strategies (`agents::{casual, medium,
+skilled}`). Its target, programs, research and projects are in [author.md](author.md).
 
 ## When it looks
 
@@ -160,9 +138,10 @@ Each reset it loads the tabs through the library and seats processors by its `se
 
 ## The planner (`planner/`)
 
-A model of the economy read from content ([planner.md](planner.md)), under the author (189,
-the `econ` knob: what to build and research is the model's, on a strategy searched
-offline, [strategies.md](strategies.md); no rollouts, 197): the skilled tier (191). 188's standalone
+A model of the economy read from content ([planner.md](planner.md)), under the author (189;
+under every author since 200: what to build and research is the model's, on a strategy
+searched offline, [strategies.md](strategies.md), or with none stored the model's own
+defaults; no rollouts, 197). 188's standalone
 `planner` player is gone; its model stays. That page also holds the reference opening.
 
 **For Act 2 the player would need** (not built; planner.md, *Beyond Act 1*): each

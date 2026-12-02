@@ -4,11 +4,9 @@
 //!
 //! - **skilled**: the planner under the author on its arc plan, committed to the axis
 //!   (`agents::skilled`: `author:econ=1,cond=0,commit=k,plan=econ_arc`), from a new game.
-//! - **medium**: the author on the axis's coarse plan
-//!   (`author:commit=k,plan=axis_<axis>_medium`), from a new game with Blueprint
-//!   Archive, Lunar Cartography and Foundation Grant already completed (`--fresh`: from a
-//!   new game, as the plans are searched since 170; `--fresh --handoff`: 165's stopgap,
-//!   the medium plan committed to the axis until those projects are done, then the axis plan).
+//! - **medium**: the medium player committed to the axis (`agents::medium`: the skilled
+//!   spec at sparser looks), from a new game with Blueprint Archive, Lunar
+//!   Cartography and Foundation Grant already completed (`--fresh`: from a new game).
 //!
 //! Each case prints the run and day rank 5 was first reached, the projects
 //! completed by then, and each run's length and best score on the axis as a
@@ -161,20 +159,17 @@ fn capstone_id() -> &'static str {
     agents::author::CAPSTONES[0].0
 }
 
-/// The plan-file name of an axis's plan at a skill (148): `axis_humanist_medium`.
-pub(crate) fn plan_name(axis: &str, skill: &str) -> String {
-    format!("axis_{axis}_{skill}")
-}
+/// The run-1 projects of the ruling (rulings/sim.md, *Projects in skilled run 1*).
+const RULING: [&str; 2] = ["blueprint_archive", "lunar_cartography"];
 
-/// The agent spec of a skill on an axis (`k` its `commit` knob value): the skilled
-/// player committed to the axis, or the author on the axis's searched medium plan (148).
-fn spec(skill: &str, axis: &str, k: usize, knobs: Option<&str>) -> String {
-    match skill {
-        // The planner under the author (189; the skilled tier, 191): the author on the arc
-        // plan, what it builds and researches the planner's (`--knobs`: more of its knobs).
-        "skilled" => format!("{}{}", crate::agents::skilled(Some(k)), knobs.map_or(String::new(), |x| format!(",{x}"))),
-        _ => format!("author:commit={k},plan={}", plan_name(axis, skill)),
-    }
+/// The agent spec of a skill on an axis (`k` its `commit` knob value): the skilled or
+/// the medium player committed to the axis (`--knobs`: more of its knobs).
+fn spec(skill: &str, k: usize, knobs: Option<&str>) -> String {
+    let base = match skill {
+        "skilled" => crate::agents::skilled(Some(k)),
+        _ => crate::agents::medium(Some(k)),
+    };
+    format!("{base}{}", knobs.map_or(String::new(), |x| format!(",{x}")))
 }
 
 pub(crate) fn medium_start() -> Scenario {
@@ -387,8 +382,7 @@ pub(crate) struct Read {
     /// A case short of rank 5 stops after this many runs.
     pub max_runs: u32,
     pub max_ticks: u64,
-    /// `--fresh`: a medium case from a new game (170: the medium axis plans are searched
-    /// so), else from the medium start.
+    /// `--fresh`: a medium case from a new game, else from the medium start.
     pub fresh: bool,
     /// `--window DAYS` (178): after rank 5, play on to the run's retirement (or DAYS)
     /// and report what it made.
@@ -402,11 +396,10 @@ pub(crate) struct Read {
     pub reference: bool,
 }
 
-/// Who plays a case (`hh-sim axes`'s `--handoff`, `--knobs`) and how it is read.
+/// Who plays a case (`hh-sim axes`'s `--knobs`) and how it is read.
 #[derive(Debug, Clone, Default)]
 struct Way {
-    handoff: bool,
-    /// `--knobs` (189): more knobs for the skilled player (`tool=0,promote=0`: 191's
+    /// `--knobs` (189): more knobs for the player (`tool=0,promote=0`: 191's
     /// tools-off player).
     knobs: Option<String>,
     read: Read,
@@ -414,54 +407,11 @@ struct Way {
 
 fn play(config: &Config, axis: &'static str, k: usize, skill: &'static str, seed: u64, way: &Way) -> Result<Case, String> {
     let ms = load_milestones(MILESTONES).map_err(|e| format!("{e:?}"))?;
-    let mut agent = agents::build(&spec(skill, axis, k, way.knobs.as_deref()), seed, &ms)?;
-    if way.handoff && skill == "medium" {
-        let before = agents::build(&format!("author:commit={k},plan=medium"), seed, &ms)?;
-        let mut h = Handoff { before: Some(before), after: agent };
-        return play_agent(config, axis, skill, seed, &mut h, way.read);
-    }
+    let mut agent = agents::build(&spec(skill, k, way.knobs.as_deref()), seed, &ms)?;
     play_agent(config, axis, skill, seed, agent.as_mut(), way.read)
 }
 
-/// 165's stopgap, as a read (170): the medium plan committed to the axis until the career
-/// has the medium start's projects ([`MEDIUM_START`]), then the axis plan, as the live
-/// autoplayer played an ideology from a fresh game before 170.
-struct Handoff {
-    before: Option<Box<dyn agents::Agent>>,
-    after: Box<dyn agents::Agent>,
-}
-
-impl Handoff {
-    fn now(&mut self, p: &Player) -> &mut dyn agents::Agent {
-        if MEDIUM_START.iter().all(|x| hh_core::modules::projects::completed(p.state(), x)) {
-            self.before = None;
-        }
-        match &mut self.before {
-            Some(b) => b.as_mut(),
-            None => self.after.as_mut(),
-        }
-    }
-}
-
-impl agents::Agent for Handoff {
-    fn act(&mut self, p: &mut Player) {
-        self.now(p).act(p);
-    }
-
-    fn next_look(&mut self, p: &mut Player) -> u64 {
-        self.now(p).next_look(p)
-    }
-
-    fn new_run(&mut self, p: &mut Player) {
-        self.now(p).new_run(p);
-    }
-
-    fn note(&self) -> String {
-        self.before.as_ref().unwrap_or(&self.after).note()
-    }
-}
-
-/// One case played by `agent` (the search's plan-runner, or a roster spec), as `read` says.
+/// One case played by `agent` (a roster spec), as `read` says.
 pub(crate) fn play_agent(config: &Config, axis: &'static str, skill: &'static str, seed: u64, agent: &mut dyn agents::Agent, read: Read) -> Result<Case, String> {
     let Read { max_runs, max_ticks, fresh, window, follow, last_run, reference } = read;
     // No clock in wasm (std's `Instant` panics there).
@@ -495,7 +445,7 @@ pub(crate) fn play_agent(config: &Config, axis: &'static str, skill: &'static st
 
 /// `hh-sim axes [--seeds N] [--first-seed S] [--skills a,b] [--axes a,b]
 /// [--runs N] [--max-ticks N] [--config F] [--set module.key=value]...
-/// [--threads T] [--fresh [--handoff]] [--window DAYS [--follow]] [--last-run N]
+/// [--threads T] [--fresh] [--window DAYS [--follow]] [--last-run N]
 /// [--reference] [--knobs k=v,...]`.
 pub fn run(args: &[String]) -> Result<String, Fail> {
     let (mut seeds, mut first, mut threads) = (1u64, 1u64, THREADS);
@@ -519,7 +469,6 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             "--config" => config = val()?,
             "--set" => set.push(val()?),
             "--fresh" => way.read.fresh = true,
-            "--handoff" => way.handoff = true,
             "--window" => way.read.window = Some(num(val()?)?),
             "--follow" => way.read.follow = true,
             "--last-run" => way.read.last_run = Some(num(val()?)? as u32),
@@ -534,9 +483,6 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     }
     if read.follow && read.window.is_none() {
         return usage("axes: --follow plays on after --window's: it needs --window DAYS".to_string());
-    }
-    if way.handoff && !read.fresh {
-        return usage("axes: --handoff plays 165's stopgap from a new game: it needs --fresh".to_string());
     }
     let base = load_config(&config)?;
     let config = crate::experiment::apply_set(&base, &set).map_err(Fail::Usage)?;
@@ -564,9 +510,9 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     let mut out = String::new();
     let _ = writeln!(out, "{} (config {}), rank {RANK} at score {bar}; runs: days (best score as % of rank {RANK}, f forced, c cut by --max-ticks; x@day: done that day)", config.name, config.hash());
     if read.fresh {
-        let _ = writeln!(out, "medium from a new game{}", if way.handoff { ", 165's handoff (the medium plan committed to the axis until the medium start's projects)" } else { "" });
+        let _ = writeln!(out, "medium from a new game");
     }
-    let _ = writeln!(out, "players: skilled: the planner under the author on its arc plan (configs/sim/plans/econ_arc.json); medium: each axis's searched plan (configs/sim/plans/, axis_<axis>_medium)");
+    let _ = writeln!(out, "players: skilled: the planner under the author on its arc plan (configs/sim/plans/econ_arc.json) and stored strategies; medium: the same at medium's sparser looks (agents::MEDIUM_GAP)");
     let _ = writeln!(out, "| Skill | Axis | Seed | Reached | Runs | Projects done by then | Wall s |");
     let _ = writeln!(out, "|---|---|---|---|---|---|---|");
     let cases: Vec<Case> = results.into_iter().collect::<Result<_, _>>().map_err(Fail::Check)?;
@@ -796,7 +742,7 @@ fn parity(cases: &[Case], bar: Fx, fresh: bool) -> String {
             let cs = of(axis);
             let n = cs.len();
             if skill == "skilled" {
-                let both = cs.iter().filter(|c| c.runs.first().is_some_and(|r| crate::search::RULING.iter().all(|p| r.done.iter().any(|d| d.0 == *p)))).count();
+                let both = cs.iter().filter(|c| c.runs.first().is_some_and(|r| RULING.iter().all(|p| r.done.iter().any(|d| d.0 == *p)))).count();
                 let pct: Vec<i64> = cs.iter().filter_map(|c| c.runs.first()).map(|r| if bar > Fx::ZERO { (r.best.mul_int(100) / bar).floor_int() } else { 0 }).collect();
                 let under = cs.iter().all(|c| c.reached.as_ref().is_none_or(|r| r.0 > 1)) && pct.iter().all(|&p| p < 80);
                 let r2 = cs.iter().filter(|c| c.reached.as_ref().is_some_and(|r| r.0 == 2)).count();

@@ -1,34 +1,23 @@
 # The program author (`author.rs`)
 
-The `author` rung's play, the medium tier ([agents.md](agents.md): the roster, the rules
-every player follows, the builder it scores with, when it looks). Split from agents.md
-(133) at the docs size margin.
+The `author` rung: the frame the planner runs under, for every tier (casual, medium,
+skilled and hands-off before `if`: [agents.md](agents.md), the roster, the rules every
+player follows, when it looks). Split from agents.md (133) at the docs size margin.
 
 
-Its choices (target, research, projects, when to look) are in `author.rs`, what the
-committed players' and a plan's goals change in `author/directives.rs` (a plan's phase
-is set on them at each look: [agents.md](agents.md), *Plans*); every program text
-it writes, saved or not, is built in `author/templates.rs`. The rung that matters most: program authoring is the core skill. Its target is the best-scored
-building whose missing inputs can be made or bought; one short of an input nothing makes and no
-command buys (circuits) works toward that input's maker, or the building that unlocks the maker
-(`requires`). A resolved target still past a cap (a Storage Depot priced past one) gives way to the
-building itself if under its caps, else is skipped (a maker step past a cap is skipped). It
-buys others only from credits past the target's price.
+What it builds and researches is the planner's ([planner.md](planner.md)); the author buys
+that pick and nothing else, and owns programs, pads, projects, Dream, Fund and retirement.
+What the committed players' and a plan's goals change is in `author/directives.rs` (a plan's
+phase is set on them at each look: [agents.md](agents.md), *Plans*); every program text it
+writes, saved or not, is built in `author/templates.rs`. A target past a cap is skipped.
 
 **The whole chain at a look** (Matt, 2026-11-28; 154). Every player's main program bridges
 what the target is still short of past what its makers make before the next look (the hand
 plan from credits past the price; the standing cycle from what it earns during the gap). At
-sparse looks (gap past `hand_gap`, the builder's `horizon`): a target short of an input no
-owned building makes, whose shortfall would cost more by `buy_*` than the input's cheapest
-maker (its own short inputs bought too), works toward the maker first (a Smelter, not twenty
-bought titanium for a Fabricator); a full pad launches before building; a building whose
-every product sits at its cap, with no pad or building taking it, pauses while another is
-short of an input it eats (never a power maker). Looking often, the maker-first step cost the
-medium plan its run-1 projects on seeds 100-102, so it stays a sparse-look rule. Also at
-sparse looks (Matt, 2026-11-29; 171: land and the Research Lab's circuits chain, as a casual
-human glancing in would buy them): a target short of land buys land once credits cover the
-land alone (then tries the target again), and any step toward a Research Lab (its Fabricator
-for the circuits, or what that needs first) passes the projects' bank wherever the lab would.
+sparse looks (gap past `hand_gap`, the builder's `horizon`): a full pad launches before
+building; a building whose every product sits at its cap, with no pad or building taking it,
+pauses while another is short of an input it eats (never a power maker); a target short of
+land buys land once credits cover the land alone (171), then tries the target again.
 How it writes the main program depends on the gap to its next look ([agents.md](agents.md#when-it-looks)):
 
 | Program | Template | Processors |
@@ -64,14 +53,13 @@ material its target is short of, and runs them again once it isn't (the builder'
 check counts them as running, so a pause doesn't change the target). Side-by-side projects
 each move on their own: credits spent to zero don't stop the others' rates for a look.
 
-**Science.** Research resets each run; a `timeline` project's progress doesn't. Research comes
-in a fixed order (`author.rs`), the Blueprints first, saving science for the first visible
-item not bought (`next_research`): an unaffordable head starves all later research; while short of the next one on sale,
-its main program opens with Buy Science × as many as the credits past the target's price
-cover. **Projects:** the cheapest open `run` project, beside the
-first open other one in a fixed order; each only when every cost can move (on hand or
-made); science at the project's most a day when no research waits, else `science_share`
-percent of it; credits a tenth
+**Science.** Research resets each run; a `timeline` project's progress doesn't. The research
+wanted is the planner's pick (`next_research`); while its advice says so (`buy_science`) the
+main program opens with Buy Science × the science still short, from every credit.
+**Projects:** under the planner only the goal's projects (the plan phase's side-by-side ones,
+a pushed one and the act's capstone), the cheapest open `run` project beside the first open
+other one in a fixed order; each only when every cost can move (on hand or made); science at
+the project's most a day when no research waits, else none; credits a tenth
 of those past twice the target's price plus 200 a day, anything else `project_rate`, all under
 the funding caps (`configs/baseline.json` `projects`). The day runs programs before projects
 drain (docs/rules/README.md, steps 6 and 8), so a credits rate gets nothing on a day a
@@ -89,15 +77,15 @@ Dream as a committed player's tool too, and then it buys a Refinery when nothing
 (`DREAM_FUEL`, 180); a phase's `retire` retires the run as soon as it can (180). It retires
 once the run has bought nothing for `stale_days` days.
 
-**Under the planner** (the `econ` knob, 189; [planner.md](planner.md)). The target and the
-research wanted are the planner's (`Author::consult`, at each look and after each purchase;
-one purchase, then it is asked again), so the builder's weights, `RESEARCH`'s order and a
-plan's `build`, `labs` and `research` play no part, and nothing is bought from spare
-credits. A look ends at a retirement. What else yields to it: planner.md, *What yields under
-the planner*. Since 191: Fund seats no more processors than the model's credits a day pay
-for; the spare steps run the credit command the planner's model picks (`Brain::filler`); the boredom tool
-takes processors by its relief a step as the view gives it (Theorize's small relief takes
-many), and one whose step relieves less than a day's growth takes only spare processors,
-never Fund's seat; the `tool` and `promote` knobs at 0 switch the tool and Promote off. A plan's `only` (the reference opening) makes the author a fixed script:
-nothing bought past the plan's build order and research, no project funded, no stale
-retirement.
+**Under the planner** (189; every author since 200: [planner.md](planner.md)). The target and
+the research wanted are the planner's (`Author::consult`, at each look and after each
+purchase; one purchase, then it is asked again), so a plan's `build`, `labs` and `research`
+play no part, and nothing is bought from spare credits. A look ends at a retirement. What
+else yields to it: planner.md, *What yields under the planner*. Since 191: Fund seats no more
+processors than the model's credits a day pay for; the spare steps run the credit command the
+planner's model picks (`Brain::filler`); the boredom tool takes processors by its relief a
+step as the view gives it (Theorize's small relief takes many), and one whose step relieves
+less than a day's growth takes only spare processors, never Fund's seat; the `tool` and
+`promote` knobs at 0 switch the tool and Promote off. A plan's `only` (the reference opening)
+makes the author a fixed script, the planner not asked: the build order's next entry and the
+plan's research, Cloud Compute as the filler, no project funded, no stale retirement.

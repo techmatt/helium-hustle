@@ -23,7 +23,6 @@ pub mod params;
 pub mod pool;
 pub mod playlog;
 pub mod playrecord;
-pub mod search;
 pub mod strategize;
 pub mod summary;
 pub mod vs;
@@ -53,11 +52,9 @@ pub const USAGE: &str = "usage:
                                                    --economy: stocks, rates and buildings every D days (default 50), each purchase with the player's note)
   hh-sim summarize GAMES.jsonl [--milestones F]    a read's games: each run, the milestones, the career at the end
   hh-sim agents                                    the ladder's rungs
-  hh-sim search [--tier T] [--seeds N] [--first-seed S] [--budget N] [--threads T] [--max-ticks N] [--start a,b] [--write] [--eval NAME] [--agent SPEC] [--knobs k=v,...] [--stale] [--fresh-first S] [--force]
-                                                   the plain author's plans, by local search (--tier medium, casual, axis_<axis>_medium; configs/sim/plans/, read at run time; --write: the tier in place, once it holds up on fresh seeds (default the search seeds + 1000, or --fresh-first S; --force writes one well short there); --stale: search again only tiers whose plan's recorded score moved, with --threads and --write only, a hand-picked tier searched but not written; --eval: one plan's run-1 table, --agent: a player's; --knobs: the author knobs plans play at)
   hh-sim axes [--seeds N] [--first-seed S] [--skills skilled,medium] [--knobs k=v,...] [--reference] [--axes a,b] [--runs N] [--max-ticks N]
-              [--config F] [--set module.key=value]... [--threads T] [--fresh [--handoff]] [--window DAYS [--follow]] [--last-run N]
-                                                   the ideology players (skilled: the skilled player committed to the axis; medium: the author on the axis's plan): run and day each first reaches rank 5, the parity bars (--fresh: medium from a new game; --handoff: 165's stopgap, the medium plan until the medium start's projects; --window: then on to that run's retirement or DAYS, what it made; --follow: then on until the Telescope completes; --last-run N, with --window and --follow: play to run N's end, the Telescope done or not, and table what it paid and what run N made)
+              [--config F] [--set module.key=value]... [--threads T] [--fresh] [--window DAYS [--follow]] [--last-run N]
+                                                   the ideology players (skilled: the skilled player committed to the axis; medium: the skilled player at medium's sparser looks, committed to it): run and day each first reaches rank 5, the parity bars (--fresh: medium from a new game; --window: then on to that run's retirement or DAYS, what it made; --follow: then on until the Telescope completes; --last-run N, with --window and --follow: play to run N's end, the Telescope done or not, and table what it paid and what run N made)
   hh-sim speed                                     native engine speed (ticks/s)
   hh-sim playlog LOG.jsonl [--json] [--milestones F] [--human-models F] [--today]   replay and measure a human's play log (--today: best-effort on today's rules)
   hh-sim vs-human LOG.jsonl [--agents a,b] [--humans a,b] [--ticks N] [--json] [--threads T] [--milestones F] [--human-models F] [--include-accelerated] [--include-autoplayer] [--skilled [--agent SPEC]: the log's record beside the skilled player (or SPEC) alone, no replay]
@@ -268,9 +265,6 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     }
     if cmd == "axes" {
         return axes::run(rest);
-    }
-    if cmd == "search" {
-        return search::run(rest);
     }
     if cmd == "checkpoints" {
         return checkpoints::run(rest);

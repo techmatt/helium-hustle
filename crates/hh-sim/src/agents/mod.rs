@@ -156,8 +156,8 @@ impl Knobs {
     }
 }
 
-/// The rungs. (The skilled tier is no rung of its own: the author with the `econ` knob,
-/// [`skilled`].)
+/// The rungs. (The tiers are no rungs of their own: the author, the one player, at
+/// [`casual`], [`medium`] and [`skilled`].)
 ///
 /// Where each one acts, for a rule that needs every player to make a new move:
 /// - `random`: `random.rs` `Random::act`, then [`pick_cargo`] and [`hand_launch`].
@@ -167,7 +167,7 @@ impl Knobs {
 ///   `Author::pads` points extra pads; `Author::programs` writes the program
 ///   lines from `author/templates.rs` (`hand_plan`, `standing_cycle`,
 ///   `ship_cycle`, `build_order_program`, `market_program`).
-/// - `handsoff`: `handsoff.rs` `HandsOff::act`: the author's until `if` opens,
+/// - `handsoff`: `handsoff.rs` `HandsOff::act`: medium's (the author) until `if` opens,
 ///   then `HandsOff::load` at each reset puts in the loadout file's lines
 ///   (`configs/sim/handsoff_loadout.txt`, or its `loadout=<path>`): its pads
 ///   move only by those lines.
@@ -175,8 +175,8 @@ impl Knobs {
 pub const RUNGS: &[(&str, &str)] = &[
     ("random", "uniform over the actions the view offers"),
     ("greedy", "scored build order, one hand-picked command at a time"),
-    ("author", "the builder plus programs written from templates, research, projects, Dream"),
-    ("handsoff", "the author until `if` opens, then the best known loadout (a file) loaded at each reset; one hand: a stale-run retirement"),
+    ("author", "the one player: the planner's picks plus programs written from templates, projects, Dream"),
+    ("handsoff", "medium until `if` opens, then the best known loadout (a file) loaded at each reset; one hand: a stale-run retirement"),
 ];
 
 /// The skilled tier (Matt, 191): the planner under the author (docs/planner.md) on its
@@ -194,6 +194,22 @@ pub fn skilled(commit: Option<usize>) -> String {
 fn skilled_on(commit: Option<usize>, start: &str) -> String {
     let commit = commit.map_or(String::new(), |k| format!("commit={k},fund_procs=3,"));
     format!("author:econ=1,cond=0,{commit}plan={},strat={start}", plan::ECON_ARC)
+}
+
+/// Medium's looks (200): at least this many ticks apart (player strategy, the handicap).
+pub const MEDIUM_GAP: u32 = 15;
+/// Casual's looks (149, 170): at least this many ticks apart.
+pub const CASUAL_GAP: u32 = 110;
+
+/// The medium tier (200): the one player handicapped by sparser looks alone: [`skilled`]'s
+/// spec, on the same stored strategies, looking at most every [`MEDIUM_GAP`] ticks.
+pub fn medium(commit: Option<usize>) -> String {
+    format!("{},min_gap={MEDIUM_GAP}", skilled(commit))
+}
+
+/// The casual tier (200): [`skilled`]'s spec at casual's sparse looks ([`CASUAL_GAP`]).
+pub fn casual(commit: Option<usize>) -> String {
+    format!("{},min_gap={CASUAL_GAP}", skilled(commit))
 }
 
 /// Whether strategies are stored for `start`.
@@ -265,8 +281,7 @@ pub fn build(player: &str, seed: u64, _ms: &Milestones) -> Result<Box<dyn Agent>
             loadout_path = Some(v);
             continue;
         }
-        // `plan=<name>`: a tier or seed plan of the plan file (`plan.rs`), or a path to
-        // a plan's JSON (native only).
+        // `plan=<name>`: `econ_arc` (`plan.rs`), or a path to a plan's JSON (native only).
         if kind == "author" && k == "plan" {
             plan = Some(read_plan(v)?);
             continue;
@@ -299,6 +314,9 @@ pub fn build(player: &str, seed: u64, _ms: &Milestones) -> Result<Box<dyn Agent>
         "author" => {
             let known: Vec<&str> = author::KNOBS.iter().chain(planner::under::KNOBS).copied().collect();
             knobs.check(&known, kind)?;
+            if knobs.get("econ", 1) == 0 {
+                return Err(format!("agent {spec:?}: econ=0 was the plain author, removed (200): every author plays the planner"));
+            }
             let mut a = author::Author::new(&knobs);
             a.strategies = strat.unwrap_or_default();
             Ok(Box::new(match plan {
@@ -319,17 +337,17 @@ pub fn build(player: &str, seed: u64, _ms: &Milestones) -> Result<Box<dyn Agent>
     }
 }
 
-/// A `plan=<name>` knob's plan: the plan file's tier or seed of that name, else a
-/// plan JSON file at that path (native only).
+/// A `plan=<name>` knob's plan: [`plan::ECON_ARC`], else a plan JSON file at that path
+/// (native only).
 fn read_plan(name: &str) -> Result<plan::Plan, String> {
     if name == plan::ECON_ARC {
         return plan::econ_arc();
     }
     if !name.ends_with(".json") {
-        return plan::PlanFile::named(name);
+        return Err(format!("plan={name}: not {} nor a .json path (the tier plans went with the plain author, 200)", plan::ECON_ARC));
     }
-    // From the working directory (the repo root), else from this crate's checkout, as
-    // the plan file is found (`plan::plans_file`): tests run in the crate.
+    // From the working directory (the repo root), else from this crate's checkout:
+    // tests run in the crate.
     let text = read_loadout(name)
         .or_else(|e| read_loadout(&format!("{}/../../{name}", env!("CARGO_MANIFEST_DIR"))).map_err(|_| e))
         .map_err(|e| e.replace("loadout=", "plan="))?;
@@ -518,5 +536,36 @@ impl Income {
             }
         }
         self.last = Some(now);
+    }
+}
+
+#[cfg(test)]
+mod tiers {
+    use crate::career::{play, Game, GameResult};
+    use crate::milestones::Milestones;
+
+    fn career(agent: &str) -> GameResult {
+        let config = hh_core::Config::from_json(include_str!("../../../../configs/baseline.json")).unwrap();
+        let ms = Milestones::from_json(include_str!("../../../../configs/sim/milestones.json")).unwrap();
+        let g = Game { config: &config, seed: 1, scenario: None, agent, retirements: 3, max_ticks: 6000, milestones: &ms, objectives: &[], trace: false };
+        play(&g).unwrap()
+    }
+
+    /// How far a career got: projects done, then its best rank on the axis it funds.
+    fn reach(r: &GameResult) -> (usize, i64) {
+        (r.projects.len(), r.best_ranks.values().copied().max().unwrap_or(0))
+    }
+
+    /// The tiers keep their order (200, the one player handicapped by looks): over a
+    /// three-run career casual gets less far than medium, medium no farther than skilled
+    /// (200, Matt's call: on 200's strategies medium reaches skilled's projects and rank on
+    /// seed 1);
+    /// casual still buys research in run 1 (its bar since the plain author went, Matt's
+    /// call: the old "past the Blueprints" went with casual's plan).
+    #[test]
+    fn casual_trails_medium_trails_skilled() {
+        let (c, m, s) = (career(&super::casual(Some(1))), career(&super::medium(Some(1))), career(&super::skilled(Some(1))));
+        assert!(reach(&c) < reach(&m) && reach(&m) <= reach(&s), "casual {:?}, medium {:?}, skilled {:?}", reach(&c), reach(&m), reach(&s));
+        assert!(c.runs.first().is_some_and(|r| r.research >= 2), "casual's run 1 research: {:?}", c.runs.first().map(|r| r.research));
     }
 }

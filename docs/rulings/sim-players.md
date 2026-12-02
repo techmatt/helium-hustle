@@ -13,8 +13,8 @@ split from [sim.md](sim.md) (188).
 - **One way to play skilled (Matt, 2026-12-01; 199).** The search-then-play player below
   is the one skilled player. The old stack is removed: the arc-plan search and its plans,
   the oracle, the old skilled players and their rungs (the proxy), `size.py`, the farm and
-  the planner's rollout code. The plain author and its tiers (casual, medium, hands-off)
-  stay, with their plans and plan search. The Rationalist's run-2 rank miss and the
+  the planner's rollout code. *200:* the plain author, its tier plans and their plan search
+  are removed too; casual and medium are this player at sparser looks (below). The Rationalist's run-2 rank miss and the
   Humanist's later Telescope are accepted for now, not to be chased
   ([strategies.md](../strategies.md), *Known weak*). The saved checkpoints are made by
   this player and regenerated with it.
@@ -25,18 +25,21 @@ split from [sim.md](sim.md) (188).
   few). A strategy is compact and readable (a balance read in itself), stored per rules
   revision with a stale mark and one command to regenerate, and is choices at the level of
   lines and timing, never a build order of counts: the player's model still handles the
-  mechanics. *Objective:* a goal that can finish in the run, the fewest days to finish;
-  one that cannot, its least-paid cost by the run's end, the one a project completes on,
-  with the sum of paid shares as the tie-break, then what the run keeps, then credits
-  (*Matt, 199;* 197's sum paid all the credits and almost no circuits). *Matt's logs are a yardstick only:* the player may not learn from or
+  mechanics. *Objective (Matt, 200):* a run is scored on the career, by what the runs
+  after it do with what it leaves: the goals done, the fewest days to the last of them,
+  and for a goal still open the shares of its costs paid by then, summed, before its
+  least-paid cost (growing the engine first wins where that brings the goal closer over
+  the career; 199's least-paid-first score of the run alone was too blunt, 197's sum of the
+  run alone paid all the credits and almost no circuits). *Matt's logs are a yardstick only:* the player may not learn from or
   replay his actions. Tools on (boredom tools, Promote), the Nationalist first. No rule in
   the player names a specific building, command or research. *Defaults (197, open):* "what
-  the run leaves" is the kept projects and side quests done, then credits;
+  the run leaves" is read by the career score (200), no value of its own;
   the name rule covers every source file the skilled player runs, test-enforced, and
   leaves the hand-written arc plan's projects and quests named. *Default (199, open):*
   the player has one strategy choice for the least-paid cost (`goal_from`: from a
-  searched day, growth buys what raises it), and credits earned stay the last tie-break
-  even where that leaves a run under a human's credits.
+  searched day, growth buys what raises it). *Default (200, open):* research for the
+  runs after is one strategy choice (`learn`: research an event of the run showed and no
+  run has bought), chosen only by the career score.
 - **The planner (Matt, 2026-11-30; 188).** A good player is the goal: earlier guidance
   ("players run plans; a search finds the plans", below, and the view-only rule,
   [sim.md](sim.md) *View*) does not constrain the `planner` player. Sim players read the
@@ -62,51 +65,24 @@ split from [sim.md](sim.md) (188).
   holds on at least 7 of 8 seeds. If a measure conflicts with the goal, the goal wins and
   both are reported. *Default (189):* the script is two Solar Panels, Excavators, a Smelter,
   a Launch Pad and two Refineries, fuel bought (`configs/sim/reference_opening.json`).
-- **Players run plans; search finds the plans (Matt, 2026-11-28; 147).** *What to do* is
-  a plan (data: phases keyed to landmarks, never days: build order and labs, research
-  priority, banking targets, project choice, order and funding, pads and market, the
-  retirement trigger); *how to play it* is the agent. The author (medium) runs
-  plans; tiers differ by plan quality and look frequency (*199:* the skilled tier no
-  longer runs a searched plan: above). *Every tier
-  (Matt, 2026-11-28; 148):* plans own the opening (build order and counts, when to buy
-  science and which research), the builder the fallback for what a plan leaves unset;
-  medium (`author`) runs a searched plan restricted to be coarser than skilled (fewer phases
-  and fields) at its normal looks, between casual and skilled. *Casual (Matt, 2026-11-28;
-  149):* its own coarse plan (`casual`, coarse or simpler), searched at casual's own looks
-  (`min_gap`), no longer the medium plan; it lands below medium and still makes real
-  run-1 progress (past the Blueprints, toward 1.3 and the projects); matching medium isn't
-  the goal. *Casual's research phase (Matt, 2026-11-28; 164):* casual's plan keeps a fixed
-  research phase after the Blueprints; the search may tune it but never take casual's
-  run-1 research back to the Blueprints alone. *Casual checks in more often (Matt,
-  2026-11-29; 170, answering 164-1):* a looser `min_gap` than 120 (*default, 170:* `CASUAL_KNOBS`), and
-  teaching the casual agent directly is fine (170: at sparse looks a plan's waiting
-  research keeps the science from projects); the test guards run 1 past the Blueprints.
-  *Teach casual first (Matt, 2026-11-29; 171):* its sparse-look purchases include land and
-  the Research Lab's circuits chain, as a casual human glancing in would; then loosen
-  `min_gap` only as far as the bar still needs ("somewhat"; *Matt, 2026-11-29, 171-1:*
-  170's gap kept, simplest and least disruptive; casual may check in more often later). *Sparse looks (Matt, 2026-11-28; 154, replacing 149's `reserve=0,loads=40`):*
-  at a look every player resolves a whole purchase chain (buys what the target needs,
-  inputs like a Solar Panel's titanium included, from credits past the price) and never
-  leaves a dependency for the next look; casual leans on programs between looks (selling,
-  loading and launching, buying inputs), and where it can't, that is reported as a
-  design finding about automation; casual's only knob is `min_gap` (its look
-  frequency; *default, 170:* above the author's `hand_gap`, where sparse play starts; Matt's logged gaps are reported beside it for reference), and its
-  bar is real run-1 progress that doesn't hinge on a knob. *The gate (Matt, 2026-11-28;
-  154):* working toward an input's maker before buying it, and the energy reserve not
-  redirecting to a Solar Panel short of inputs, stay sparse-look rules (gap past
-  `hand_gap`); at frequent looks they cost medium and skilled their run-1 projects.
-  `hh-sim search` finds each tier's plan offline by rollout on a few seeds, scored
-  lexicographically (run 1's projects, then quest and milestone timing, then wasteful
-  buying, then credits; *Matt, 2026-11-28; 164:* wasteful buying is the credits spent
-  buying resources the player could make, ranked below the landmark days and above the
-  credits tiebreak; *default (164):* regolith, ice, titanium and propellant, all of run 1,
-  not science),
-  seeded with a plan from Matt's record (an existence proof, not a target) and the
-  hand-tuned rule; one committed file per rules revision; its default run about 30 minutes.
-  *Skilled's plan (Matt, 2026-11-29; 164):* the committed propellant-researching plan stays
-  over the score's best (`skilled_score_best`), which overfit its search seeds. *Fresh seeds
-  (Matt, 2026-11-29; 170):* `--write` first plays the plan on seeds outside the search's and
-  refuses one that falls well short there (`--force` writes it anyway); *default (170):*
-  well short is a share of landmark cases (run-1 projects, rank 5, casual's bar) under 3/4
-  of the search seeds', or days a seed over 120% of theirs.
-  Other rungs move onto plans only where simple; the fixtures stay ([agents.md](../agents.md), *Plans*).
+- **One player for every tier (Matt, 2026-12-01; 200).** The plain author is retired:
+  casual and medium are the search-then-play player handicapped, and every reader of the
+  old tiers (hands-off, the judge, `axes` medium, the live autoplayer) plays the one player.
+  *Default (200), the handicap:* sparser looks alone, on the skilled player's own stored
+  strategies: medium looks at most every 15 days (`MEDIUM_GAP`), casual every 110
+  (`min_gap`, its only knob; with no search its run 1 plays the same). (No search at the
+  skilled player's looks, the other candidate, never reached rank 5.) Hands-off is medium
+  (Nationalist) until `if` opens. With no ideology every tier commits to the Nationalist, as skilled does.
+  The bars keep their intent: casual slower than medium, medium slower than skilled. Gone
+  with the plain author: its research lists and builder weights, the tier plans and their
+  plan file, `hh-sim search` (the medium and axis medium plans with it: nothing needed
+  them), axes' `--handoff`, and casual's run-1 plan bar.
+- **Players run plans (Matt, 2026-11-28; 147).** *What to do* is a plan (data: phases keyed
+  to landmarks, never days); *how to play it* is the agent. *Since 200* every tier plays the
+  one hand-written arc plan, the planner under the author choosing what to build and research.
+  *Sparse looks (Matt, 2026-11-28; 154):* at a look every player resolves a whole purchase
+  chain (buys what the target needs, inputs included, from credits past the price) and never
+  leaves a dependency for the next look; casual leans on programs between looks, and where
+  it can't, that is reported as a design finding about automation. *Teach casual first
+  (Matt, 2026-11-29; 171):* its sparse-look purchases include land, as a casual human
+  glancing in would (the planner's picks now carry the Research Lab's circuits chain).

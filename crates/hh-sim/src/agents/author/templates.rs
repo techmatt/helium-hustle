@@ -300,7 +300,7 @@ pub(super) fn dream_watch(dream_at: i64, filler: &str, fill: u32) -> Vec<Entry> 
 /// step a credits guard would take (rev 19), so a guard would only add one.
 /// With no count reading, the steps are not gated on the one before: each
 /// tries every loop it can pay for (done once N are owned), so the cheaper
-/// steps fill first. The plan's research comes first, bare too. A step whose price had an input
+/// steps fill first. A step whose price had an input
 /// nothing made then (bought with `buy_*` in that run) is led by `if` the
 /// input is under what that price asked `and` the credits cover that price
 /// and the buy: buy one (as the hand plan buys inputs only from credits past
@@ -322,9 +322,6 @@ pub(super) fn build_order_program(v: &View, order: &[(String, u32, Vec<Bridge>)]
         lines.push(when(clause(Reading::FreeLand, Cmp::Lt, i64::from(land)), None));
         lines.push(Entry::new(Op::BuyLand {}).indent());
     }
-    // The plan's research, each bought once science covers it (the rest
-    // waits for the author's looks).
-    lines.extend(research_lines(v, PLAN_RESEARCH));
     // Every purchase of a building merges into one `up to` line, at its first
     // place (each input at the most any of its purchases asked), and counts
     // the purchases merged: with no count reading the steps can't wait on
@@ -373,11 +370,4 @@ pub(super) fn build_order_program(v: &View, order: &[(String, u32, Vec<Bridge>)]
     }
     lines.push(Entry::command(filler, 1));
     (lines, covered)
-}
-
-/// `research <id>`, bare, for each of `ids` the view lists: short of science
-/// it fails in one step, as a false guard would take one; once researched, a
-/// done step.
-pub fn research_lines(v: &View, ids: &[&str]) -> Vec<Entry> {
-    ids.iter().filter(|id| v.research.iter().any(|r| r.id == **id)).map(|id| act(Verb::Research, Some(id), None)).collect()
 }

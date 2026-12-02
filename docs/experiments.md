@@ -137,9 +137,10 @@ the branch's worktree reads the branch's `configs/` and may fail to load them.
 
 **A sim-player change is read for every tier, not just its target.** The builder and the
 author are shared, and a loss can show only on a fresh seed (154: one plan-run player lost
-Lunar Cartography on 3172 alone). The quick read is one player's run-1 table a seed:
-`hh-sim search --tier casual --agent SPEC --seeds N --first-seed S`, well under a second a
-seed (`experiments/results/154_sparse_look_play/read.sh` loops it over specs).
+Lunar Cartography on 3172 alone). The quick read is the three tiers' careers side by side:
+`hh-sim experiment experiments/balance.json --agents skilled=SPEC,medium=SPEC,casual=SPEC
+--seeds 4 --retirements 3` (the specs: `agents::{skilled, medium, casual}`), about a second
+a career in release.
 
 - **Main, or any commit:** `python scripts/baseline.py <rev>` extracts it (`git archive`, no
   worktree registered) to `out/baseline/<sha>/`, builds its release `hh-sim` in its own

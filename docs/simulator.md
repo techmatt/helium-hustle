@@ -115,12 +115,12 @@ goals before go unjudged. Plain `vs-human` refuses such a log (`--include-autopl
 
 ### Ideology parity
 
-**`axes`** (130; on plans, 148) plays one plan-run player per axis at each skill:
+**`axes`** (130) plays one committed player per axis at each skill:
 *skilled*, the planner under the author committed to the axis (191; `--knobs k=v,...`
-adds knobs, `tool=0,promote=0` the tools-off player) from a new game; *medium*, the author
-on its coarse axis plan (`author:commit=k,plan=axis_<axis>_medium`) from a new game with
+adds knobs, `tool=0,promote=0` the tools-off player) from a new game; *medium*, the same
+player at medium's sparser looks (`agents::medium`, 200) from a new game with
 Blueprint Archive, Lunar Cartography and Foundation Grant completed (`--fresh`: a new
-game, 170; searched on both, 171; `--handoff`: 165's stopgap). Each career
+game). Each career
 stops when this run's rank on its axis first reaches 5 (Friends in High Places) or after
 `--runs` runs; it prints the run and day, the projects done by then, and per run its days
 (`f` forced), best axis score as % of the rank-5 score, Supply Line's and Fund's days, each

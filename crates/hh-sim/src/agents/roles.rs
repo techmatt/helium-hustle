@@ -181,8 +181,8 @@ mod tests {
 
     /// Bar D (197): no source file the skilled player runs names a building, a command or
     /// a research of content (a string literal equal to one's id), outside its tests.
-    /// `author/plain.rs` and `builder.rs` hold the plain author's own lists and weights,
-    /// which the skilled player does not read (docs/planner.md, *Names*).
+    /// `builder.rs` holds the `greedy` fixture's weights and the Blueprints list
+    /// (docs/planner.md, *Names*).
     #[test]
     fn the_skilled_player_names_no_content() {
         let c = content();

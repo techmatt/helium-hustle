@@ -87,7 +87,7 @@
     "rules_revision": 63,
     "run": 2,
     "seed": "193001",
-    "tick": 2233
+    "tick": 2232
   },
   {
     "config_hash": "31d93ad1d0d09360",
@@ -113,6 +113,6 @@
     "rules_revision": 63,
     "run": 3,
     "seed": "193001",
-    "tick": 2235
+    "tick": 2234
   }
 ]

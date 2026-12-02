@@ -1,0 +1,20 @@
+read from checkpoint run3_telescope (Run 3: Telescope), run 3 day 0, its future reseeded per seed on seeds 3543..3550
+strategies [run3_telescope] of configs/sim/strategies.json, searched on rules revision 63 (seeds [1, 2, 3, 4, 5, 6])
+  run 3: spare steps on the best credit command open; hurry a goal that fits the run; boredom tool on; pay the goal from 50% of the run; buy what pays back within 70% of the days left and nets 50% over its cost; up to 0 extra processor(s) a line; against a goal out of reach, buy what raises its least-paid cost from 30% of the run
+
+the skilled player, run 1 of the read
+| seed | run | days | end | earned | circuits | credits | science | titanium | paid, summed | least paid | goal paid | done |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 3543 | 3 | 1905 | forced | 20076 | 1076 | 10680 | 2849 | 1126 | 15731 | 5.3% | 78.5% | 7 |
+| 3544 | 3 | 1905 | forced | 20076 | 1076 | 10680 | 2849 | 1126 | 15731 | 5.3% | 78.5% | 7 |
+| 3545 | 3 | 1905 | forced | 20076 | 1076 | 10680 | 2849 | 1126 | 15731 | 5.3% | 78.5% | 7 |
+| 3546 | 3 | 1905 | forced | 20076 | 1076 | 10680 | 2849 | 1126 | 15731 | 5.3% | 78.5% | 7 |
+| 3547 | 3 | 1905 | forced | 20076 | 1076 | 10680 | 2849 | 1126 | 15731 | 5.3% | 78.5% | 7 |
+| 3548 | 3 | 1905 | forced | 20076 | 1076 | 10680 | 2849 | 1126 | 15731 | 5.3% | 78.5% | 7 |
+| 3549 | 3 | 1905 | forced | 20076 | 1076 | 10680 | 2849 | 1126 | 15731 | 5.3% | 78.5% | 7 |
+| 3550 | 3 | 1905 | forced | 20076 | 1076 | 10680 | 2849 | 1126 | 15731 | 5.3% | 78.5% | 7 |
+| median | | 1905 | | 20076 | 1076 | 10680 | 2849 | 1126 | 15731 | 5.3% | 78.5% | 7 |
+researched (seeds of 8): advanced_blueprints 8, basic_blueprints 8, liquid_cooling 8, propellant_synthesis 8, recreation_dome_blueprints 8
+built: data_center 8, excavator 8, fabricator 8, ice_extractor 8, recreation_dome 8, research_lab 8, smelter 8, solar_panel 8, storage_depot 8
+
+8 careers of 1 run(s) in 3.60 s wall on 1 threads
