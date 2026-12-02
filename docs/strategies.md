@@ -58,8 +58,9 @@ cargo run --release -p hh-sim -- strategy regenerate
 A checkpoint start is searched from the saved checkpoint as it stands, and the
 checkpoints are made by the Nationalist career's player. When the checkpoints are stale
 too, the order that searches each start once is the career (`strategy search new --seeds
-6 --write`), `checkpoints make`, each checkpoint start, then the other axes:
-`experiments/results/199_skilled_player_bake_in/search.sh`.
+6 --write`), its `learn` branch (below), `checkpoints make`, each checkpoint start, then
+the other axes: `experiments/results/200_career_scored_search_one_player/search.sh`.
+`strategy regenerate` runs no branch.
 
 ## The search
 
@@ -110,9 +111,10 @@ run-rollouts, the career stage about a third of them); a checkpoint start about 
 
 **The `learn` branch** (200). The career stage scores run 1 against the runs after as
 they are stored, and those were searched without the research `learn` buys, so it can
-miss a career that wants it. `search.sh`'s `branch` step searches runs 2 and 3 again
+miss a career that wants it. That `search.sh`'s `branch` step searches runs 2 and 3 again
 from run 1 with `learn` on (`strategy search new --try 1=JSON --file F`); the career with
-the better career score on the search's seeds is kept.
+the better career score on the search's seeds is kept (compared by hand: `strategy read
+new --seeds 6 --first-seed 1 --file F` on each).
 
 ## Known weak
 
@@ -125,7 +127,7 @@ Accepted for now (Matt, 199 and 200); not to be chased without a new ruling.
   simulations line** (200): its run 3 finishes the Telescope without it. The Rationalist's
   researches it in run 1 and builds the line in run 2; the Humanist's does neither (not
   searched on the `learn` branch). From `run3_telescope`, made by the Nationalist career,
-  run 3 builds the line and earns about four times what 199's player did.
+  run 3 builds the line and earns several times what 199's player did.
 - **Goal growth looks one chain ahead** (199): it starts on a searched day, not when the
   model says the credit engine is big enough; the career score now picks that day by what
   the run after pays.

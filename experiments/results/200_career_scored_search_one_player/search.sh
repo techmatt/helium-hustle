@@ -4,8 +4,9 @@
 # two checkpoint starts on the new saves, then the other two axes. Searches use seeds 1 to
 # 6 (the stored starts' own). Run from the repo root; B is a copy of
 # target/release/hh-sim.exe (a running exe blocks its own rebuild). T threads (default 4).
-# usage: search.sh B [STEP...]   (steps: career checkpoints run3_telescope qa_voice
-# humanist rationalist; none given: all, in that order)
+# usage: search.sh B [STEP...]   (steps: career branch checkpoints run3_telescope qa_voice
+# humanist rationalist; none given: all but branch, in that order). As run for 200: career,
+# then branch (its winner copied over with take_key.py), then the rest with T=2 and 4.
 set -u
 B=$1
 shift
