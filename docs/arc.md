@@ -1,6 +1,6 @@
 # The arc
 
-A map from the design doc's beats to the quests that carry them (`story` and `side` rows in
+A map from the design doc's beats (Acts 1-2 copied in [storyline.md](storyline.md)) to the quests that carry them (`story` and `side` rows in
 `content/events.json`; a side quest carries its `beat` id, a chain quest's number comes from its
 place in the chain) and their status. It records the current state
 only. Status: **aligned** (matches the design), **draft** (the beat's trigger and opens are
