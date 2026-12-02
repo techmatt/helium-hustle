@@ -1,0 +1,11 @@
+| seed | first run's last day | ended | earned | circuits | credits | science | titanium | paid, summed | project done | paid by the read's end |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 201 | 690 | yes | 6311 | 0 | 0 | 0 | 0 | 0 | no | 0 |
+| 202 | 690 | yes | 7301 | 0 | 0 | 0 | 0 | 0 | no | 0 |
+| 203 | 860 | yes | 7580 | 0 | 0 | 0 | 0 | 0 | no | 0 |
+| 204 | 800 | yes | 6850 | 0 | 0 | 0 | 0 | 0 | no | 0 |
+| 205 | 690 | yes | 6402 | 0 | 0 | 0 | 0 | 0 | no | 0 |
+| 206 | 860 | yes | 7456 | 0 | 0 | 0 | 0 | 0 | no | 0 |
+| 207 | 690 | yes | 6584 | 0 | 0 | 0 | 0 | 0 | no | 0 |
+| 208 | 610 | yes | 6590 | 0 | 0 | 0 | 0 | 0 | no | 0 |
+| median | 690 | | 6720 | 0 | 0 | 0 | 0 | 0 | | 0 |

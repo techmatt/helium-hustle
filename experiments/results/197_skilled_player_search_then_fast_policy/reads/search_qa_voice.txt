@@ -1,0 +1,6 @@
+search from checkpoint qa_voice (1.5 — Friends in High Places), run 1 day 617, its future reseeded per seed on seeds 1..6
+run 1: 480 line combinations; best: spare steps only on cloud_compute; hurry a goal that fits the run; boredom tool on; pay the goal from 60% of the run; buy what pays back within 70% of the days left and nets 0% over its cost; up to 1 extra processor(s) a line [36 main quests and kept projects done (sum over 6 seeds); the last on day 1184 (mean); 0.0% of the open goal's costs paid, summed (mean); 6925 credits earned (mean)]
+run 1: spare steps only on cloud_compute; hurry a goal that fits the run; boredom tool on; pay the goal from 60% of the run; buy what pays back within 70% of the days left and nets 0% over its cost; up to 1 extra processor(s) a line [36 main quests and kept projects done (sum over 6 seeds); the last on day 1184 (mean); 0.0% of the open goal's costs paid, summed (mean); 6925 credits earned (mean)]
+3300 run-rollouts in 135 s on 6 threads
+run 1: spare steps only on cloud_compute; hurry a goal that fits the run; boredom tool on; pay the goal from 60% of the run; buy what pays back within 70% of the days left and nets 0% over its cost; up to 1 extra processor(s) a line
+wrote configs/sim/strategies.json [qa_voice]

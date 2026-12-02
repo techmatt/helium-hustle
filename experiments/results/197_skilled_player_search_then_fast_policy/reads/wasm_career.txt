@@ -1,0 +1,8 @@
+spec: author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career
+seed 201: 3 runs ended at career days 1102, 2246, 3631
+378 looks: 865 ms in all; a look: median 0.77 ms, 95% 8.65 ms, longest 41.18 ms
+the career through the JSON API (state parsed and written every call): 2.5 s wall
+spec: author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career
+seed 205: 3 runs ended at career days 1111, 2253, 3639
+383 looks: 847 ms in all; a look: median 0.75 ms, 95% 8.11 ms, longest 40.98 ms
+the career through the JSON API (state parsed and written every call): 2.4 s wall

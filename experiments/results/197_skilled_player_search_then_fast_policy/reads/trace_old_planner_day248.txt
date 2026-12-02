@@ -1,0 +1,118 @@
+  cand wait    11 cost     76 gain    0.00 score 0 ["battery"]
+  cand wait    29 cost    190 gain    0.00 score 0 ["battery", "battery"]
+  cand wait    44 cost    387 gain    2.07 score 0 ["data_center"]
+  cand wait   120 cost   1504 gain    3.08 score 0 ["data_center", "storage_depot", "solar_panel", "data_center"]
+  cand wait    34 cost    177 gain    0.00 score 0 ["excavator"]
+  cand wait    87 cost    443 gain    0.00 score 0 ["excavator", "excavator"]
+  cand wait   399 cost   2191 gain    0.00 score 0 ["excavator", "excavator", "excavator", "excavator", "refinery", "storage_depot", "solar_panel", "refinery"]
+  cand wait    46 cost    264 gain    0.00 score 0 ["excavator", "refinery"]
+  cand wait   159 cost   1004 gain    1.65 score 0 ["excavator", "refinery", "storage_depot", "solar_panel", "launch_pad"]
+  cand wait   596 cost   3177 gain    0.00 score 0 ["excavator", "smelter", "excavator", "excavator", "storage_depot", "solar_panel", "excavator", "excavator", "refinery", "refinery"]
+  cand wait   292 cost   1980 gain    0.00 score 0 ["excavator", "smelter", "storage_depot", "solar_panel", "fabricator", "solar_panel", "fabricator"]
+  cand wait   352 cost   2482 gain    0.00 score 0 ["excavator", "smelter", "storage_depot", "solar_panel", "fabricator", "solar_panel", "fabricator", "recreation_dome_blueprints", "recreation_dome"]
+  cand wait   442 cost   3236 gain    0.00 score 0 ["excavator", "smelter", "storage_depot", "solar_panel", "fabricator", "solar_panel", "fabricator", "recreation_dome_blueprints", "recreation_dome", "recreation_dome"]
+  cand wait   162 cost    938 gain    0.00 score 0 ["excavator", "smelter", "storage_depot", "solar_panel", "smelter"]
+  cand wait   298 cost   1887 gain    4.17 score 0 ["excavator", "smelter", "propellant_synthesis", "ice_extractor", "storage_depot", "solar_panel", "ice_extractor", "electrolysis", "excavator", "solar_panel", "refinery", "launch_pad"]
+  cand wait    43 cost    301 gain    0.00 score 0 ["fabricator"]
+  cand wait   193 cost   1298 gain    0.00 score 0 ["fabricator", "storage_depot", "solar_panel", "fabricator"]
+  cand wait   155 cost   1041 gain    0.00 score 0 ["fabricator", "storage_depot", "solar_panel", "launch_pad"]
+  cand wait   215 cost   1422 gain    0.00 score 0 ["fabricator", "storage_depot", "solar_panel", "research_lab", "research_lab"]
+  cand wait    29 cost    204 gain    0.00 score 0 ["launch_pad"]
+  cand wait   156 cost   1046 gain    0.00 score 0 ["launch_pad", "storage_depot", "solar_panel", "launch_pad"]
+  cand wait    11 cost     87 gain    0.00 score 0 ["refinery"]
+  cand wait    35 cost    234 gain    0.00 score 0 ["research_lab"]
+  cand wait    17 cost     90 gain    0.00 score 0 ["smelter"]
+  cand wait    65 cost    456 gain    0.00 score 0 ["smelter", "storage_depot", "solar_panel"]
+  cand wait   201 cost   2008 gain    3.08 score 0 ["smelter", "storage_depot", "solar_panel", "data_center", "solar_panel", "data_center"]
+  cand wait   179 cost   1161 gain    0.00 score 0 ["smelter", "storage_depot", "solar_panel", "fabricator", "research_lab"]
+  cand wait   279 cost   1926 gain    0.00 score 0 ["smelter", "storage_depot", "solar_panel", "fabricator", "research_lab", "solar_panel", "research_lab"]
+  cand wait   129 cost    830 gain    0.00 score 0 ["smelter", "storage_depot", "solar_panel", "launch_pad"]
+  cand wait   145 cost   1040 gain    0.00 score 0 ["smelter", "storage_depot", "solar_panel", "solar_panel"]
+  cand wait   122 cost    739 gain    0.00 score 0 ["smelter", "propellant_synthesis", "ice_extractor", "storage_depot", "solar_panel", "ice_extractor", "electrolysis"]
+  cand wait   414 cost   2804 gain    0.00 score 0 ["smelter", "propellant_synthesis", "ice_extractor", "storage_depot", "solar_panel", "ice_extractor", "electrolysis", "solar_panel", "fabricator", "storage_depot", "storage_depot", "solar_panel", "launch_pad"]
+  cand wait   197 cost   1357 gain    0.00 score 0 ["smelter", "propellant_synthesis", "ice_extractor", "storage_depot", "solar_panel", "ice_extractor", "electrolysis", "solar_panel", "launch_pad"]
+  cand wait   242 cost   1663 gain    0.00 score 0 ["smelter", "propellant_synthesis", "ice_extractor", "storage_depot", "solar_panel", "ice_extractor", "electrolysis", "solar_panel", "launch_pad", "launch_pad"]
+  cand wait   210 cost   1368 gain    0.00 score 0 ["smelter", "propellant_synthesis", "ice_extractor", "storage_depot", "solar_panel", "ice_extractor", "ice_extractor", "ice_extractor", "solar_panel", "electrolysis", "electrolysis"]
+  cand wait    17 cost     90 gain    0.00 score 0 ["storage_depot"]
+  cand wait    47 cost    366 gain    0.00 score 0 ["storage_depot", "solar_panel"]
+  cand wait   114 cost    780 gain    0.00 score 0 ["storage_depot", "solar_panel", "solar_panel"]
+  cand wait    44 cost    225 gain    0.00 score 0 ["storage_depot", "storage_depot"]
+  cand wait   122 cost      0 gain    0.00 score 0 ["liquid_cooling"]
+  cand wait    72 cost      0 gain    0.00 score 0 ["panel_efficiency"]
+  cand wait     0 cost      0 gain    0.00 score 0 ["propellant_synthesis"]
+  cand wait    24 cost    125 gain    0.00 score 0 ["propellant_synthesis", "electrolysis"]
+  cand wait     4 cost     25 gain    0.00 score 0 ["propellant_synthesis", "ice_extractor"]
+  cand wait    11 cost     63 gain    0.00 score 0 ["propellant_synthesis", "ice_extractor", "ice_extractor"]
+  cand wait   192 cost   1278 gain    0.00 score 0 ["propellant_synthesis", "ice_extractor", "ice_extractor", "ice_extractor", "storage_depot", "solar_panel", "ice_extractor", "electrolysis", "solar_panel", "electrolysis"]
+  cand wait   104 cost    649 gain    0.00 score 0 ["propellant_synthesis", "ice_extractor", "ice_extractor", "storage_depot", "solar_panel", "electrolysis"]
+  cand wait   227 cost   1531 gain    4.17 score 0 ["propellant_synthesis", "ice_extractor", "ice_extractor", "storage_depot", "solar_panel", "electrolysis", "excavator", "refinery", "solar_panel", "launch_pad"]
+  cand wait   209 cost   1498 gain    0.00 score 0 ["propellant_synthesis", "ice_extractor", "ice_extractor", "storage_depot", "solar_panel", "electrolysis", "fabricator", "solar_panel", "launch_pad"]
+  cand wait   134 cost    853 gain    0.00 score 0 ["propellant_synthesis", "ice_extractor", "ice_extractor", "storage_depot", "solar_panel", "electrolysis", "launch_pad"]
+  cand wait   224 cost   1573 gain    0.00 score 0 ["propellant_synthesis", "ice_extractor", "ice_extractor", "storage_depot", "solar_panel", "electrolysis", "launch_pad", "solar_panel", "launch_pad"]
+  cand wait   197 cost   1357 gain    0.00 score 0 ["propellant_synthesis", "ice_extractor", "ice_extractor", "storage_depot", "solar_panel", "electrolysis", "smelter", "solar_panel", "launch_pad"]
+  cand wait   222 cost      0 gain    0.00 score 0 ["recreation_dome_blueprints"]
+  cand wait   222 cost    502 gain    0.00 score 0 ["recreation_dome_blueprints", "recreation_dome"]
+  cand wait   372 cost   1516 gain    0.00 score 0 ["recreation_dome_blueprints", "recreation_dome", "storage_depot", "recreation_dome"]
+  cand wait    22 cost      0 gain    0.00 score 0 ["regolith_processing"]
+checkpoint run3_telescope (Run 3: Telescope): seed 193001, run 3 day 0, made on rules revision 63
+override: {"kind":"project_costs","project":"deep_space_telescope","costs":{"circuits":"20000.000000","credits":"20000.000000","science":"20000.000000","titanium":"20000.000000"}}
+Deep Space Telescope: costs circuits 20000, credits 20000, science 20000, titanium 20000
+skilled: author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,forks=0,policy_days=0, 510 days on from the checkpoint
+
+| days | skilled: circuits | credits | science | titanium | earned | run/day |
+|---|---|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 0 | 0 | 3/0 |
+| 10 | 0 | 0 | 0 | 0 | 5 | 3/10 |
+| 20 | 0 | 0 | 0 | 0 | 55 | 3/20 |
+| 30 | 0 | 0 | 0 | 0 | 105 | 3/30 |
+| 40 | 0 | 0 | 0 | 0 | 155 | 3/40 |
+| 50 | 0 | 0 | 0 | 0 | 205 | 3/50 |
+| 60 | 0 | 0 | 0 | 0 | 245 | 3/60 |
+| 70 | 0 | 0 | 0 | 0 | 295 | 3/70 |
+| 80 | 0 | 0 | 0 | 0 | 335 | 3/80 |
+| 90 | 0 | 0 | 0 | 0 | 375 | 3/90 |
+| 100 | 0 | 0 | 0 | 0 | 415 | 3/100 |
+| 110 | 0 | 0 | 0 | 0 | 425 | 3/110 |
+| 120 | 1 | 0 | 0 | 0 | 475 | 3/120 |
+| 130 | 6 | 0 | 0 | 0 | 515 | 3/130 |
+| 140 | 11 | 0 | 0 | 0 | 555 | 3/140 |
+| 150 | 13 | 0 | 0 | 0 | 605 | 3/150 |
+| 160 | 13 | 0 | 0 | 3 | 655 | 3/160 |
+| 170 | 16 | 0 | 0 | 8 | 705 | 3/170 |
+| 180 | 19 | 0 | 6 | 13 | 755 | 3/180 |
+| 190 | 22 | 0 | 6 | 18 | 805 | 3/190 |
+| 200 | 25 | 0 | 6 | 23 | 855 | 3/200 |
+| 210 | 28 | 0 | 6 | 32 | 905 | 3/210 |
+| 220 | 31 | 0 | 6 | 42 | 955 | 3/220 |
+| 230 | 34 | 0 | 6 | 49 | 1005 | 3/230 |
+| 240 | 37 | 0 | 6 | 49 | 1055 | 3/240 |
+| 250 | 40 | 0 | 6 | 49 | 1105 | 3/250 |
+| 260 | 43 | 0 | 6 | 49 | 1155 | 3/260 |
+| 270 | 46 | 0 | 6 | 49 | 1205 | 3/270 |
+| 280 | 49 | 0 | 6 | 49 | 1255 | 3/280 |
+| 290 | 52 | 0 | 6 | 49 | 1295 | 3/290 |
+| 300 | 55 | 0 | 6 | 49 | 1305 | 3/300 |
+| 310 | 58 | 0 | 6 | 49 | 1345 | 3/310 |
+| 320 | 61 | 0 | 6 | 52 | 1380 | 3/320 |
+| 330 | 65 | 0 | 6 | 64 | 1430 | 3/330 |
+| 340 | 73 | 0 | 6 | 64 | 1480 | 3/340 |
+| 350 | 81 | 0 | 6 | 64 | 1530 | 3/350 |
+| 360 | 89 | 0 | 6 | 64 | 1580 | 3/360 |
+| 370 | 97 | 0 | 6 | 64 | 1630 | 3/370 |
+| 380 | 105 | 0 | 6 | 64 | 1680 | 3/380 |
+| 390 | 113 | 0 | 6 | 64 | 1730 | 3/390 |
+| 400 | 121 | 0 | 6 | 64 | 1780 | 3/400 |
+| 410 | 129 | 0 | 6 | 64 | 1815 | 3/410 |
+| 420 | 137 | 0 | 6 | 64 | 1835 | 3/420 |
+| 430 | 145 | 0 | 6 | 64 | 1865 | 3/430 |
+| 440 | 153 | 0 | 6 | 64 | 1885 | 3/440 |
+| 450 | 161 | 0 | 6 | 64 | 1915 | 3/450 |
+| 460 | 169 | 157 | 6 | 106 | 1935 | 3/460 |
+| 470 | 177 | 192 | 6 | 140 | 1965 | 3/470 |
+| 480 | 185 | 192 | 13 | 144 | 2015 | 3/480 |
+| 490 | 193 | 192 | 23 | 144 | 2065 | 3/490 |
+| 500 | 201 | 192 | 33 | 144 | 2115 | 3/500 |
+| 510 | 209 | 192 | 43 | 144 | 2165 | 3/510 |
+
+Paid: toward the project's next completion, whole units. Earned: credits earned since the checkpoint. Each row is a side's last record snapshot at or before that day (snapshots come about every 10 run days).
+skilled after 510 days: circuits 1%, credits 1%, science 0%, titanium 1%; 2165 credits earned

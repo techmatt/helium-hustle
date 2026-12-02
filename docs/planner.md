@@ -3,7 +3,8 @@
 The skilled sim player models the economy from content instead of running a searched build
 order (Matt's rulings: [rulings/sim-players.md](rulings/sim-players.md)). It reads the
 content tables, the config and the state; its numbers are player strategy (knobs), not
-rules. The other players: [agents.md](agents.md).
+rules. It runs **no rollouts**: what the engine used to decide on forks is a strategy
+found offline ([strategies.md](strategies.md)). The other players: [agents.md](agents.md).
 
 ## The planner under the author (`agents/planner/under.rs`, 189)
 
@@ -13,101 +14,106 @@ weights, a plan's build order and labs, and the fixed research order. Programs, 
 the projects funded, Fund's command and retirement stay the author's.
 
 `hh-sim axes --skills skilled` plays it on the three-run arc (`agents::skilled`:
-`author:econ=1,cond=0,commit=<axis>,fund_procs=3,plan=econ_arc`), as do `vs-human --skilled`
-and the live autoplayer's skilled player. The plan (`configs/sim/plans/econ_arc.json`, built
-in) is hand-written and holds only what stays the author's: the projects each run funds, the
-credits they leave for fuel, run 2's retirement at rank 5, the Telescope's shares, the
-market program. **Tools off** (191): `tool=0` plays with no boredom tool (no Dream or
-Theorize, no Recreation Dome, none of their research), `promote=0` with no Promote (no
-export line proposed, none of its research); `axes --knobs tool=0,promote=0` is the player
-the Telescope is sized against.
+`author:econ=1,cond=0,commit=<axis>,fund_procs=3,plan=econ_arc,strat=career`), as do
+`vs-human --skilled`, `checkpoints make` and the live autoplayer's skilled player. The plan
+(`configs/sim/plans/econ_arc.json`, built in) is hand-written and holds only what stays the
+author's: the projects each run funds, the credits they leave for fuel, run 2's retirement
+at rank 5, the Telescope's shares, the market program. `strat=<start>` names the stored
+strategies it plays (`career` with none stored: `Strategy::default()`; another start must be stored). **Tools off** (191): `tool=0`
+plays with no boredom tool, `promote=0` with no Promote; `axes --knobs tool=0,promote=0` is
+the player the Telescope is sized against.
 
 **The goal** is read from content at every look (`Brain::needs`): the active quest's
-condition, the plan phase's projects, the author's boredom tool. Each is walked back to what
-is unmet: a building, the research that opens it, the science that buys the research, the
+condition, the plan phase's projects, the author's boredom tool. Each is walked back to what is
+unmet: a building, the research that opens it, the science that buys the research, the
 maker of the science; a pad and the good's maker for a launch quest; what opens Fund for a
 rank; a maker of each thing the boredom tool spends. A project or a rank is a basket paid in
 over days at the model's rates.
 
-**One measure, days to the goal.** In the goal's order, the first need with a step worth
-buying gets it:
+**A goal that fits the run** is played for the fewest days, in the goal's order:
 
 - a step the goal can't move without (a part nothing makes) is bought at once, unless a
   growth chain bought first gets that step sooner on the model (then the growth chain);
-- a chain that cuts a basket's days by more than it takes to afford is bought when the
-  goal's days plus `margin` no longer fit the days boredom leaves the run, or when no growth
-  chain pays back within `quick` days; only a chain the basket still fits the run after
-  (its steps' boredom counted), or one that gets more of an unreachable basket paid;
+- a chain that only cuts a basket's days is bought (the strategy's `shortcuts`) when the
+  goal's days plus `margin` no longer fit the days boredom leaves the run, or when no
+  growth chain pays back within `quick` days;
 - once a basket fits only just, purchases stop and its projects take the income.
+
+**A goal out of the run's reach** (197: what it asks of the things already coming in takes
+over twice the run's days left, or the strategy's `pay_from` day has not come) is played for
+the most paid in by the run's end: no chain is bought for it, it presses nothing, growth
+decides, and the projects take what growth leaves. Before `pay_from` nothing is paid into a
+project but what a full store would spill (a capped resource within a tenth of its cap,
+at the rate the buildings make it) and Fund is not seated; paying starts sooner on the day a project's most a day
+would otherwise leave something unpaid at the run's end.
 
 **Growth** fills the rest. The model proposes chains: each buildable building alone, with
 the makers of what it would run short of (inputs bought, made, or made faster where its
-makers are slow), twice, and with a pad; each research that opens or scales a recipe.
-Within a chain, makers come first and power just before the piece that needs it. A chain is
-bought on the model piece by piece and scored by the days to afford it plus the days its
-added income takes to pay it back, kept when that fits `fit` percent of the run's days
-left. The added income is counted over the run's days left as they would then stand: a
-chain whose steps add boredom (a Data Center's Sell Cloud Compute) shortens the run. No chain may take the energy the panels make below what the buildings and the
-processors' steps use (or lower still, where it is below already): the engine starves whole
-buildings in its own order, where the model slows them all alike.
+makers are slow), twice, and with a pad; each research that opens or scales a recipe; and
+(197) **each credit command that needs setting up as a line** (a research to open it,
+or inputs to make): that research, makers of what its steps spend for every processor
+that would run it, a lab (or two) when its research has no science coming, and up to the
+strategy's `procs` more processors. Within a chain, makers
+come first and power just before the piece that needs it; a research not shown yet (its
+group revealed by a building's first copy: `research::revealed_by`) comes after that
+building. A chain is bought on the model piece by piece. It is kept when the days to
+afford it plus the days to pay it back fit `fit` percent of the run's days left and it
+nets `margin` percent over its cost by the run's end; the chain that nets the most is
+followed. The added income is counted over the run's days left as they would then stand:
+steps that add boredom shorten the run, a building that raises boredom's cap lengthens it.
+No chain may take the energy the panels make below what the buildings and the steps use.
+
+A chain whose head is a research is still the chain followed: its research is saved for,
+and its next building that is open already is bought ahead.
 
 **The model** (`Econ::flow`) is 188's steady-state solve plus the steps as the author's main
 program spends them: loads for what the pads sell (at `demand`, no faster than launch
-saturation fades), fuel bought when none is made, the rest on the best credit command the
-energy runs, with the boredom those steps add. A good whose Promote command is open sells
-at `promoted` demand (unset: the config's background with its whole lift) with one
-processor on the author's market program; saturation caps it like any good. While a rank
-is the goal Fund is seated on as many processors as gain the most score a day, each step
-paid from the income, and the author seats no more. The run's days left are boredom's
-growth plus what the steps add a day.
+saturation fades), fuel bought when none is made, then **the credit commands the strategy
+allows** (`earn`), most credits a step first, each as far as the energy and what the
+buildings make of its inputs go (a bought input costs a step and most of the pay, so
+inputs are made). A good whose Promote command is open sells at `promoted` demand with one
+processor on the author's market program. While a rank is the goal and the run is paying,
+Fund is seated on as many processors as gain the most score a day. The run's days left are
+boredom's growth plus what the steps add a day.
 
-**The engine decides**, twice, by one rollout (`Author::rollout`): the author plays the rest
-of the run on a fork, the model alone deciding from there, and the run is scored by the
-main line's quests and the projects kept past a retirement done at its end; then a run its
-plan retires ahead of one it doesn't; then by the least of its goal left unpaid (a rank's
-score, a project's costs: a run that can't finish its goal still plays toward it); then by
-the side quests done (each a permanent reward); then by the credits it earned (a run its
-plan retires: by its days).
+**The spare steps** run the allowed credit command worth the most a step now, counting
+the share of the steps its inputs cover (`Brain::filler`). With the strategy's `rest`,
+while nothing is being bought and no goal owes credits, they run the best that adds no
+boredom.
 
-- *The run's strategy* (`Author::choose_policy`), at a run's first look and every
-  `policy_days`: no export line, or the first pad's good sold promoted (its pad, its maker
-  and the research that opens its Promote on the critical path, ahead of the goal's baskets
-  or behind them); each with growth at its usual patience (`quick`) and at twice it; each
-  with the spare steps on Sell Cloud Compute or idle (`quiet`: no boredom from them); and
-  no export line without the boredom tool (`no_tool`: neither it nor its research).
-- *The purchase* (`Author::fork_pick`): the model's top `forks` growth chains, and buying
-  nothing for `horizon` days.
-
-A Nationalist's Recreation Domes stay the author's (`Directives::rank_target`: bought from
-half the boredom cap), not a chain of the planner's.
+A Nationalist's Recreation Domes are bought by the author from half the boredom cap
+(`Directives::rank_target`), and by growth where a Dome's days pay for it.
 
 **What yields under the planner.** A project takes nothing the planner's pending purchase
-asks for, and Fund seats only the processors the credits past its price pay for (with them
-first no purchase was ever affordable); only the plan's projects and the act's capstone are
-funded, one the run can't reach is dropped for the others, and all of them while the
-quest's own basket (a rank's score) plus `margin` doesn't fit the run's days left; science
-waits for the planner's research before a project takes it; Theorize waits while the goal
-asks for science; labs pause when nothing asks for science; a run earning more a day (by
-the model) than it has averaged is not retired as stale; a look ends at a retirement; the
-author's later-act hand (`agents/arc.rs`) stays out. These are the places where "Fund,
-projects, Dream and retirement stay the author's" gave way.
+asks for, and Fund seats only the processors the credits past its price pay for; only the
+plan's projects and the act's capstone are funded, one the run can't reach is dropped for
+the others, and all of them while the quest's own basket (a rank's score) plus `margin`
+doesn't fit the run's days left; science waits for the planner's research before a project
+takes it; Theorize waits while the goal asks for science; labs pause when nothing asks for
+science; a run earning more a day (by the model) than it has averaged is not retired as
+stale; a look ends at a retirement; the author's later-act hand (`agents/arc.rs`) and the
+plain author's Blueprints rule stay out.
 
-**What the reads found (191, rules 62).** Each Sell Cloud Compute step pays credits and
-adds boredom, so a run's boredom cap bounds what it can earn that way. A launch pays more a
-processor step than Cloud Compute once its bought fuel and its load and fuel steps are
-counted, with no boredom, but only a little more, and it takes several Refineries to keep
-one processor at it. The player therefore earns from Sell Cloud Compute and launches
-little, and a rank-5 run 2 without a boredom tool is paid by one Cloud Compute processor
-almost to the day. Promote adds at most `promote_lift` of the background, so no export
-line is chosen for it; before rules 62 it was the credit engine (189). The figures:
-[191's write-up](../experiments/results/191_market_boredom_rules_econ_tier_telescope/README.md).
+**Names** (197). No source file the skilled player runs names a building, a command or a
+research: each is asked of content by the part it plays (`agents/roles.rs`: the command
+that loads pads, the one that buys a resource, an axis's boredom tool, what makes
+science), and a test holds the files to it (`the_skilled_player_names_no_content`). The
+plain author's own research lists and the builder's weights live in `author/plain.rs` and
+`builder.rs`, on branches the planner does not take. Still named, in the hand-written arc
+plan and the author: Act 1's projects and quests (`PROJECTS`, `CAPSTONES`, `econ_arc.json`).
 
-A held purchase holds the credits for the land it lacks too (191: Fund took every credit
-past a Storage Depot's price and it was never bought). Fund's seats and the boredom tool's
-processors: [author.md](author.md).
+**What the reads found.** Rules 62 (191): each Sell Cloud Compute step pays credits and
+adds boredom, so the boredom cap bounds what a run earns that way; a rank-5 run 2 without
+a boredom tool is paid by one Cloud Compute processor almost to the day. Rules 63 (197):
+the lines the search finds, written as play advice, are in
+[197's write-up](../experiments/results/197_skilled_player_search_then_fast_policy/README.md).
+
+A held purchase holds the credits for the land it lacks too. Fund's seats and the boredom
+tool's processors: [author.md](author.md).
 
 Knobs: `under::KNOBS`. `PLANNER_DEBUG=<career tick, or run × 100000 + day>` prints every
-chain weighed at that look; `PLANNER_POLICY=1` prints every strategy rollout's score.
+chain weighed at that look, the credit commands it counts and why a chain was left out; a
+trailing `+` prints the first look at or after that day.
 
 ## The reference opening (189)
 
@@ -115,16 +121,15 @@ The yardstick for a sim player's credits a day (Matt, 2026-11-30): the author on
 script, `configs/sim/reference_opening.json` (a plan with `only`): two Solar Panels,
 Excavators, a Smelter, a Launch Pad, two Refineries, the two Blueprints; nothing bought past
 it, no project, Fund, market or construction program. `hh-sim axes --reference` plays it on
-a fork from the start of run 1 and of `--last-run`'s run, before the planner's first look
-there (a player without the planner has already acted in a run it chose to start), and
-prints both beside each other with 189's bars (the launch share and the arc need `--window
-DAYS --follow --last-run N`):
+a fork from the start of run 1 and of `--last-run`'s run, and prints both beside each other
+with 189's bars (the launch share and the arc need `--window DAYS --follow --last-run N`):
 
 ```sh
 hh-sim axes --skills skilled --axes nationalist --seeds 8 --first-seed S --window 100000 --follow --last-run 3 --reference
 ```
 
-`--knobs k=v,...` passes planner knobs. About 90 s for 8 seeds on 6 threads.
+`--knobs k=v,...` passes planner knobs. `hh-sim strategy read START --reference` plays it
+from any start beside the skilled player.
 
 ## Beyond Act 1
 
@@ -135,8 +140,8 @@ Not built. What the player would need for Act 2 and later:
   pressure as a state it forecasts, and Contest Claims and Disrupt as recipes.
 - **Timing.** Demand is one expected number. The calendar, the swarm's clock and a hard
   reset's date need the run's days left to come from the timeline, not from boredom alone.
-- **Cross-run value.** A strategy is scored on one run. Earth techs, the vault and anything
-  kept across a reset need a rollout that plays into the next run, or a value for what a
-  run leaves behind.
+- **Cross-run value.** A strategy is searched one run at a time, from the states the runs
+  before it leave. Earth techs, the vault and anything kept across a reset need a search
+  that scores a run by what the next one does with it.
 - **Later-act goals.** The goal walk stops at Act 1's quests (`acts`); Experiment Labs,
   Earth tech points and the Dyson Sphere are conditions it doesn't read yet.

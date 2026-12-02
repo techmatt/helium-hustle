@@ -1,0 +1,84 @@
+baseline (config 31d93ad1d0d09360), rank 5 at score 730.000000; runs: days (best score as % of rank 5, f forced, c cut by --max-ticks; x@day: done that day)
+players: skilled: the planner under the author on its arc plan (configs/sim/plans/econ_arc.json); medium: each axis's searched plan (configs/sim/plans/, axis_<axis>_medium)
+| Skill | Axis | Seed | Reached | Runs | Projects done by then | Wall s |
+|---|---|---|---|---|---|---|
+| skilled | nationalist | 201 | run 2 day 1132 | 1431f (0% trade@622 ba@1186 lc@1367 [ba lc]), 1132 (100% fund@372 [ba lc]), 1548 (3% dst@1542 [ba lc dst]) | blueprint_archive, lunar_cartography | 79 |
+| skilled | nationalist | 202 | run 2 day 1131 | 1453f (0% trade@715 ba@1126 lc@1311 [ba lc]), 1131 (100% fund@371 [ba lc]), 1550 (3% dst@1544 [ba lc dst]) | blueprint_archive, lunar_cartography | 84 |
+| skilled | nationalist | 203 | run 2 day 1187 | 1329f (0% trade@706 ba@1189 lc@1285 [ba lc]), 1187 (100% fund@384 [ba lc]), 1456f (3% dst@1451 [ba lc dst]) | blueprint_archive, lunar_cartography | 81 |
+| skilled | nationalist | 204 | run 2 day 1132 | 1318f (0% trade@637 ba@1084 lc@1229 [ba lc]), 1132 (100% fund@577 [ba lc]), 1458f (3% dst@1455 [ba lc dst]) | blueprint_archive, lunar_cartography | 85 |
+| skilled | nationalist | 205 | run 2 day 1132 | 1419f (0% trade@719 ba@959 lc@1275 [ba lc]), 1132 (100% fund@372 [ba lc]), 1557f (3% dst@1551 [ba lc dst]) | blueprint_archive, lunar_cartography | 81 |
+| skilled | nationalist | 206 | run 2 day 1701 | 1365f (0% trade@616 ba@1111 lc@1215 [ba lc]), 1701 (100% fund@598 [ba lc]), 1276f (3% dst@1198 [ba lc dst]) | blueprint_archive, lunar_cartography | 90 |
+| skilled | nationalist | 207 | run 2 day 1131 | 1430f (0% trade@737 ba@1203 lc@1378 [ba lc]), 1131 (100% fund@371 [ba lc]), 1548 (3% dst@1542 [ba lc dst]) | blueprint_archive, lunar_cartography | 67 |
+| skilled | nationalist | 208 | run 2 day 1160 | 1411f (0% trade@622 ba@1167 lc@1346 [ba lc]), 1160 (100% fund@611 [ba lc]), 1557f (3% dst@1552 [ba lc dst]) | blueprint_archive, lunar_cartography | 72 |
+
+## After rank 5 (1.6 open) to the run's end
+
+| Skill | Axis | Seed | From day | Days | End | deep_space_telescope capstone | made: credits | titanium | circuits | science | he3 | a day: credits | titanium | circuits | science | he3 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| skilled | nationalist | 201 | 1132 | 0 | retired | - (run 3 day 1543, career tick 4107) | 0 | 0 | 0 | 0 | 0 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| skilled | nationalist | 202 | 1131 | 0 | retired | - (run 3 day 1545, career tick 4130) | 0 | 0 | 0 | 0 | 0 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| skilled | nationalist | 203 | 1187 | 3 | retired | - (run 3 day 1452, career tick 3972) | 15 | 1 | 1 | 0 | 0 | 5.00 | 0.50 | 0.50 | 0.00 | 0.00 |
+| skilled | nationalist | 204 | 1132 | 8 | retired | - (run 3 day 1456, career tick 3915) | 40 | 4 | 0 | 0 | 16 | 5.00 | 0.50 | 0.00 | 0.00 | 2.00 |
+| skilled | nationalist | 205 | 1132 | 0 | retired | - (run 3 day 1552, career tick 4104) | 0 | 0 | 0 | 0 | 0 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| skilled | nationalist | 206 | 1701 | 1 | retired | - (run 3 day 1199, career tick 4267) | 5 | 0 | 1 | 0 | 1 | 5.00 | 0.50 | 1.00 | 0.00 | 1.00 |
+| skilled | nationalist | 207 | 1131 | 0 | retired | - (run 3 day 1543, career tick 4105) | 0 | 0 | 0 | 0 | 0 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| skilled | nationalist | 208 | 1160 | 6 | retired | - (run 3 day 1553, career tick 4131) | 30 | 6 | 3 | 12 | 12 | 5.00 | 1.00 | 0.50 | 2.00 | 2.00 |
+
+## deep_space_telescope paid at the case's end
+
+| Skill | Axis | Seed | Runs played | Completed (run) | Paid |
+|---|---|---|---|---|---|
+| skilled | nationalist | 201 | 3 | run 3 | circuits 750, credits 2100, science 1600, titanium 530 |
+| skilled | nationalist | 202 | 3 | run 3 | circuits 750, credits 2100, science 1600, titanium 530 |
+| skilled | nationalist | 203 | 3 | run 3 | circuits 750, credits 2100, science 1600, titanium 530 |
+| skilled | nationalist | 204 | 3 | run 3 | circuits 750, credits 2100, science 1600, titanium 530 |
+| skilled | nationalist | 205 | 3 | run 3 | circuits 750, credits 2100, science 1600, titanium 530 |
+| skilled | nationalist | 206 | 3 | run 3 | circuits 750, credits 2100, science 1600, titanium 530 |
+| skilled | nationalist | 207 | 3 | run 3 | circuits 750, credits 2100, science 1600, titanium 530 |
+| skilled | nationalist | 208 | 3 | run 3 | circuits 750, credits 2100, science 1600, titanium 530 |
+
+## Run 3's output
+
+| Skill | Axis | Seed | Days | made: credits | titanium | circuits | science | he3 | credits earned | of them launches | credits a day | capstone paid (career): credits, titanium, circuits, science |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| skilled | nationalist | 201 | 1548 | 3690 | 778 | 1367 | 1927 | 0 | 3690 | 0 | 2.3 | 2100, 530, 750, 1600 |
+| skilled | nationalist | 202 | 1550 | 3702 | 781 | 1366 | 1924 | 0 | 3702 | 0 | 2.3 | 2100, 530, 750, 1600 |
+| skilled | nationalist | 203 | 1457 | 4248 | 729 | 1264 | 1625 | 0 | 4248 | 0 | 2.9 | 2100, 530, 750, 1600 |
+| skilled | nationalist | 204 | 1459 | 4231 | 729 | 1265 | 1628 | 0 | 4231 | 0 | 2.8 | 2100, 530, 750, 1600 |
+| skilled | nationalist | 205 | 1558 | 3700 | 786 | 1375 | 1933 | 0 | 3700 | 0 | 2.3 | 2100, 530, 750, 1600 |
+| skilled | nationalist | 206 | 1277 | 6060 | 1252 | 1495 | 1981 | 0 | 6060 | 0 | 4.7 | 2100, 530, 750, 1600 |
+| skilled | nationalist | 207 | 1548 | 3685 | 779 | 1367 | 1927 | 0 | 3685 | 0 | 2.3 | 2100, 530, 750, 1600 |
+| skilled | nationalist | 208 | 1558 | 3704 | 785 | 1375 | 1932 | 0 | 3704 | 0 | 2.3 | 2100, 530, 750, 1600 |
+| median | | | | 3703 | 780 | 1367 | 1927 | 0 |
+| 70% | | | | 2592 | 546 | 956 | 1348 | 0 |
+
+## Against the reference opening (author:plan=configs/sim/reference_opening.json,cond=0,fund=0,market=0,construct=0)
+
+| Skill | Axis | Seed | Run 1 days | credits a day | reference days | reference a day | Run 3 days | credits a day | launch share | reference days | reference a day | reference launch share | Rank 5 | Capstone |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| skilled | nationalist | 201 | 1432 | 7.2 | 1285 | 6.3 | 1548 | 2.3 | 0% | 1284 | 6.5 | 52% | run 2 day 1132 | run 3 day 1543 |
+| skilled | nationalist | 202 | 1454 | 8.0 | 1285 | 6.3 | 1550 | 2.3 | 0% | 1286 | 6.6 | 53% | run 2 day 1131 | run 3 day 1545 |
+| skilled | nationalist | 203 | 1330 | 7.4 | 1285 | 6.7 | 1457 | 2.9 | 0% | 1282 | 6.5 | 52% | run 2 day 1187 | run 3 day 1452 |
+| skilled | nationalist | 204 | 1319 | 7.4 | 1285 | 6.4 | 1459 | 2.8 | 0% | 1282 | 6.6 | 53% | run 2 day 1132 | run 3 day 1456 |
+| skilled | nationalist | 205 | 1420 | 9.0 | 1285 | 6.5 | 1558 | 2.3 | 0% | 1285 | 6.7 | 54% | run 2 day 1132 | run 3 day 1552 |
+| skilled | nationalist | 206 | 1366 | 7.7 | 1285 | 6.6 | 1277 | 4.7 | 0% | 1287 | 7.4 | 58% | run 2 day 1701 | run 3 day 1199 |
+| skilled | nationalist | 207 | 1431 | 8.1 | 1285 | 6.7 | 1548 | 2.3 | 0% | 1285 | 6.5 | 52% | run 2 day 1131 | run 3 day 1543 |
+| skilled | nationalist | 208 | 1412 | 8.1 | 1285 | 5.8 | 1558 | 2.3 | 0% | 1285 | 6.7 | 54% | run 2 day 1160 | run 3 day 1553 |
+
+## Bars (189)
+
+| Skill | Axis | Bar | Player | Reference | Met |
+|---|---|---|---|---|---|
+| skilled | nationalist | run 1 median credits a day above the reference | 7.8 | 6.4 | yes |
+| skilled | nationalist | run 3 median credits a day above the reference | 2.3 | 6.6 | **no** |
+| skilled | nationalist | run 3 launches pay more than half its credits (median share) | 0% | 53% | **no** |
+| skilled | nationalist | the arc: rank 5 by the end of run 2, the capstone in run 3 | 8 of 8 seeds | - | yes |
+
+## Parity bars
+
+| Skill | Axis | Bar | Result | Met |
+|---|---|---|---|---|
+| skilled | nationalist | run 1 finishes BA and LC | 8 of 8 seeds | yes |
+| skilled | nationalist | run 1 under 80% of rank 5 | [0, 0, 0, 0, 0, 0, 0, 0]% | yes |
+| skilled | nationalist | run 2 reaches rank 5 | 8 of 8 seeds | yes |
+| skilled | nationalist | run-2 day within 15% of the mean | day 1213; no three-axis mean (an axis not played or not reached in run 2) | **no** |

@@ -704,9 +704,39 @@ pub struct Content {
     pub scenes: Vec<Scene>,
 }
 
+/// A content variant for a sim read (197): files that stand in for the embedded ones in
+/// this process. Unset in the game and in every test: only `hh-sim strategy --content`
+/// sets it, before content is first read.
+static VARIANT: OnceLock<Vec<(String, String)>> = OnceLock::new();
+/// Set once content has loaded: a variant after that would change nothing but the hash.
+static LOADED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// The embedded content files' names.
+pub fn file_names() -> Vec<&'static str> {
+    FILES.iter().map(|f| f.0).collect()
+}
+
+/// Sets the content variant (name, text): once, and before [`content`] is first called
+/// (content loads once a process).
+pub fn set_variant(files: Vec<(String, String)>) -> Result<(), String> {
+    if let Some(bad) = files.iter().find(|f| !FILES.iter().any(|x| x.0 == f.0)) {
+        return Err(format!("content variant: no content file named {:?}", bad.0));
+    }
+    if LOADED.load(std::sync::atomic::Ordering::SeqCst) {
+        return Err("content variant: content has loaded already (set it first)".to_string());
+    }
+    VARIANT.set(files).map_err(|_| "content variant: already set".to_string())
+}
+
+fn file_text(name: &str) -> &'static str {
+    if let Some(v) = VARIANT.get().and_then(|v| v.iter().find(|f| f.0 == name)) {
+        return v.1.as_str();
+    }
+    FILES.iter().find(|(n, _)| *n == name).expect("an embedded file").1
+}
+
 fn parse<T: for<'de> Deserialize<'de>>(name: &str) -> Result<Vec<T>, String> {
-    let (_, text) = FILES.iter().find(|(n, _)| *n == name).expect("an embedded file");
-    serde_json::from_str(text).map_err(|e| format!("content/{name}: {e}"))
+    serde_json::from_str(file_text(name)).map_err(|e| format!("content/{name}: {e}"))
 }
 
 impl Content {
@@ -821,16 +851,19 @@ impl Content {
 /// fails every test).
 pub fn content() -> &'static Content {
     static C: OnceLock<Content> = OnceLock::new();
-    C.get_or_init(|| Content::load().unwrap_or_else(|e| panic!("{e}")))
+    C.get_or_init(|| {
+        LOADED.store(true, std::sync::atomic::Ordering::SeqCst);
+        Content::load().unwrap_or_else(|e| panic!("{e}"))
+    })
 }
 
 /// FNV-1a over the embedded files' names and raw bytes.
 pub fn content_hash() -> String {
     let mut bytes = Vec::new();
-    for (name, text) in FILES {
+    for (name, _) in FILES {
         bytes.extend_from_slice(name.as_bytes());
         bytes.push(0);
-        bytes.extend_from_slice(text.as_bytes());
+        bytes.extend_from_slice(file_text(name).as_bytes());
         bytes.push(0);
     }
     hex(fnv1a64(&bytes))

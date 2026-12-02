@@ -372,14 +372,14 @@ fn the_planners_model_holds_all_content() {
 }
 
 /// The planner under the author (189) plays an opening on its arc plan and its record
-/// replays: its note names the goal and the strategy the engine chose; the reference
+/// replays: its note names the goal and the run's stored strategy; the reference
 /// opening's script plays and buys nothing off its list.
 #[test]
 fn the_planner_under_the_author_and_the_reference_opening_play() {
     let econ = hh_sim::agents::skilled(Some(1));
     let out = run(&grid("trace", &econ, &["--seeds", "1", "--max-ticks", "150"])).unwrap();
     assert!(out.contains("replay ok"), "{out}");
-    assert!(out.contains("goal qpower_boot_sequence") && out.contains("strategy {no export line"), "the planner's note names its goal and its strategy: {out}");
+    assert!(out.contains("goal qpower_boot_sequence") && out.contains("strategy {spare steps"), "the planner's note names its goal and its strategy: {out}");
     assert!(out.contains("solar_panel"), "it buys the quest's Solar Panel: {out}");
     // The tools-off player (191): the same spec with its boredom tool and Promote off.
     let out = run(&grid("trace", &format!("{econ},tool=0,promote=0"), &["--seeds", "1", "--max-ticks", "150"])).unwrap();
@@ -393,14 +393,14 @@ fn the_planner_under_the_author_and_the_reference_opening_play() {
     assert!(out.contains("excavator"), "the reference opening builds its Excavators: {out}");
 }
 
-/// The planner under the author's own play, pinned (189): 400 days of run 1 on seed 1, its
-/// strategy and purchase rollouts included. A refactor of `planner/under.rs` or of the
-/// author's hooks keeps it; a change to how it plays moves it: copy the new one from the
-/// failing assertion.
-const ECON_PIN: &str = "c71e60d5724d8948";
+/// The planner under the author's own play, pinned (189): 400 days of run 1 on seed 1, on
+/// its stored strategies (197: `configs/sim/strategies.json`, no rollouts). A refactor of
+/// `planner/under.rs` or of the author's hooks keeps it; a change to how it plays, or a
+/// new search of the `career` strategies, moves it: copy the new one from the failing
+/// assertion.
+const ECON_PIN: &str = "7b873c326dbca964";
 
 #[test]
-#[ignore = "slow lane: 400 days with whole-run rollouts"]
 fn the_planner_under_the_author_is_pinned() {
     let _v = view_lock();
     let dir = root("out/hh-sim-tests/econ");

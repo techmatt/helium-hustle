@@ -15,8 +15,8 @@ pub const NEVER: i64 = 100_000;
 /// Days a flow resource's stock on hand is spread over as supply in the solve.
 const STOCK_DAYS: i64 = 40;
 
-/// The launch pad building and its fuel: fixed ids in the engine (`shipments.rs`).
-pub const PAD: &str = "launch_pad";
+/// The pads' fuel, a resource: a fixed id in the engine (`shipments.rs`). The pad
+/// building itself is asked of content (`roles::pad`).
 pub const FUEL: &str = "propellant";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -67,6 +67,9 @@ pub struct Model {
     /// Resources that pile up without a cap and are spent from stock (credits, science).
     pub stock_only: Vec<bool>,
     pub cap: Vec<Option<Fx>>,
+    /// Research not shown yet that the first copy of a building would show (its group's
+    /// reveal: content), by research id: a chain buys that building first (197).
+    pub reveal: std::collections::BTreeMap<String, String>,
 }
 
 pub const CARGO: &str = "~cargo";
@@ -93,8 +96,16 @@ impl Model {
         let ix = |id: &str| res.iter().position(|r| r == id).expect("content resource");
         let cap: Vec<Option<Fx>> = res.iter().map(|id| v.resources.iter().find(|r| r.id == id.as_str()).and_then(|r| r.cap)).collect();
         let stock_only: Vec<bool> = res.iter().zip(&cap).map(|(id, c)| c.is_none() && !id.starts_with('~') && id != "land" && id != "processors").collect();
+        let mut reveal = std::collections::BTreeMap::new();
+        for item in c.research.iter().filter(|x| !crate::agents::roles::only_a_flag(&x.id) && !s.state.run.research.contains(&x.id)) {
+            if let Some(b) = hh_core::modules::research::revealed_by(&s.state, item) {
+                reveal.insert(item.id.clone(), b.to_string());
+            }
+        }
         let research_open = |r: &Requirement| match r {
-            Requirement::Research { research } => v.research.iter().find(|x| x.id == research.as_str() && x.visible && !x.done && super::super::buys_research(x.id)).map(|x| x.id.to_string()),
+            Requirement::Research { research } => {
+                v.research.iter().find(|x| x.id == research.as_str() && (x.visible || reveal.contains_key(research)) && !x.done && !crate::agents::roles::only_a_flag(x.id)).map(|x| x.id.to_string())
+            }
             _ => None,
         };
         let amounts = |m: &hh_core::content::Amounts, f: Fx| -> Vec<(usize, Fx)> { m.iter().filter(|(k, _)| k.as_str() != "boredom").map(|(k, x)| (ix(k), *x * f)).collect() };
@@ -206,7 +217,7 @@ impl Model {
                 _ => {}
             }
         }
-        Model { res, recipes, stock_only, cap }
+        Model { res, recipes, stock_only, cap, reveal }
     }
 
     /// The model after buying research `id`: what it opens is open, a modifier it carries
@@ -268,7 +279,7 @@ impl Model {
     }
 
     fn pads(&self, n: &Counts) -> Fx {
-        self.recipe(PAD).map_or(Fx::ZERO, |i| n[i])
+        self.recipe(crate::agents::roles::pad()).map_or(Fx::ZERO, |i| n[i])
     }
 
     /// A `Ship` recipe's flows scale with the pads carrying it; anything else by 1.

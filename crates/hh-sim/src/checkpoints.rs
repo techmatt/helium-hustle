@@ -447,7 +447,9 @@ fn vs(args: &[String]) -> Result<String, Fail> {
     let human = log.as_deref().map(human_log).transpose()?;
     let span = days.or(human.as_ref().map(|h| h.last_tick.saturating_sub(cp.tick))).unwrap_or(500).max(1);
 
-    let player = agent.unwrap_or_else(crate::vs::skilled_player);
+    // The skilled player on the strategies searched from this checkpoint, when stored
+    // (docs/strategies.md), else on the career's.
+    let player = agent.unwrap_or_else(|| format!("skilled={}", agents::skilled_from(Some(agents::SKILLED_AXIS), &id)));
     let mut s = Session::resume(state).map_err(Fail::Check)?;
     let mut a = agents::build(agents::named(&player).1, cp.seed, &ms).map_err(Fail::Usage)?;
     let (rec, lines) = Recorder::new(&ms, &s.rules, &s.state, true);

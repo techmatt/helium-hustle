@@ -63,7 +63,7 @@ impl Seat {
 pub const PLAYERS: &[(&str, &str)] = &[
     ("casual", "the author at casual's sparse looks on casual's plan (with an ideology: see Ideology)"),
     ("medium", "the author on the medium plan (with an ideology: see Ideology)"),
-    ("skilled", "the skilled player: the author with the economy planner under it, its rollouts included (with an ideology: committed to it; with none: to the Nationalist)"),
+    ("skilled", "the skilled player: the author with the economy planner under it, on its searched strategies (with an ideology: committed to it; with none: to the Nationalist)"),
 ];
 
 /// The ideologies the toolbar offers: `none`, then the axes (`hh_core::content::AXES`).
@@ -206,10 +206,10 @@ mod tests {
 
     #[test]
     fn specs_name_the_plans() {
-        assert_eq!(spec("skilled", "none").unwrap(), "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc");
+        assert_eq!(spec("skilled", "none").unwrap(), "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career");
         assert_eq!(spec("casual", "none").unwrap(), "author:min_gap=110,plan=casual");
         assert_eq!(spec("casual", "humanist").unwrap(), "author:min_gap=110,commit=2,plan=axis_humanist_medium");
-        assert_eq!(spec("skilled", "rationalist").unwrap(), "author:econ=1,cond=0,commit=3,fund_procs=3,plan=econ_arc");
+        assert_eq!(spec("skilled", "rationalist").unwrap(), "author:econ=1,cond=0,commit=3,fund_procs=3,plan=econ_arc,strat=career_rationalist");
         assert!(spec("oracle", "none").is_err() && spec("medium", "x").is_err());
         let ms = Milestones::from_json(include_str!("../../../configs/sim/milestones.json")).unwrap();
         for (p, _) in PLAYERS {
@@ -219,11 +219,9 @@ mod tests {
         }
     }
 
-    /// The skilled seat (191: the planner under the author, its rollouts included) plays
-    /// from the page's state too. Its first look alone rolls the run out under every
-    /// strategy, so it is no fast-lane test.
+    /// The skilled seat (191: the planner under the author; 197: on its stored
+    /// strategies, no rollouts) plays from the page's state too.
     #[test]
-    #[ignore = "slow lane: the skilled player's strategy rollouts (~10 s)"]
     fn the_skilled_seat_plays_live() {
         let (r, ms, mut g) = fresh(5);
         let mut live = Live::new(g.clone(), ms, "skilled", "none").unwrap();

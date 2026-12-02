@@ -1,0 +1,78 @@
+read from a new game, run by run on seeds 201..201
+strategies [career] of configs/sim/strategies.json, searched on rules revision 63 (seeds [1, 2, 3, 4, 5, 6])
+  run 1: spare steps only on cloud_compute; hurry a goal that fits the run; boredom tool on; pay the goal from 0% of the run; buy what pays back within 100% of the days left and nets 0% over its cost; up to 1 extra processor(s) a line
+  run 2: spare steps on the best credit command open; hurry a goal that fits the run; boredom tool on; pay the goal from 30% of the run; buy what pays back within 70% of the days left and nets 0% over its cost; up to 1 extra processor(s) a line
+  run 3: spare steps on the best credit command open, and on one that adds no boredom once credits have no use; hurry a goal that fits the run; boredom tool on; pay the goal from 0% of the run; buy what pays back within 70% of the days left and nets 0% over its cost; up to 1 extra processor(s) a line
+
+the skilled player, run 1 of the read
+| seed | run | days | end | earned | paid, summed | goal paid | done |
+|---|---|---|---|---|---|---|---|
+| 201 | 1 | 1102 | forced | 9030 | 0 | 0.0% | 6 (day 996) |
+| median | | 1102 | | 9030 | 0 | 0.0% | 6 |
+
+the skilled player, run 2 of the read
+| seed | run | days | end | earned | circuits | credits | science | titanium | paid, summed | goal paid | done |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 201 | 2 | 1143 | retired | 6145 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 (day 1141) |
+| median | | 1143 | | 6145 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 |
+
+the skilled player, run 3 of the read
+| seed | run | days | end | earned | circuits | credits | science | titanium | paid, summed | goal paid | done |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 201 | 3 | 1386 | forced | 4489 | 750 | 2100 | 1600 | 530 | 4980 | 400.0% | 9 (day 1377) |
+| median | | 1386 | | 4489 | 750 | 2100 | 1600 | 530 | 4980 | 400.0% | 9 |
+
+1 careers of 3 run(s) in 0.54 s wall on 1 threads
+
+the first seed's looks that bought or researched:
+day 60: target -, credits 45, processors 1, gap 10; goal qpower_boot_sequence: 0 days of 1070 left, 5/d (0 launches), score 0%/d; wait []
+day 90: target -, credits 45, processors 1, gap 10; goal qfirst_shipment: 0 days of 1060 left, 5/d (0 launches), score 0%/d; must [basic_blueprints excavator smelter solar_panel launch_pad]; ahead [solar_panel]
+day 130: target smelter, credits 60, processors 1, gap 10; goal qfirst_shipment: 0 days of 1010 left, 5/d (0 launches), score 0%/d; chain [smelter solar_panel launch_pad]
+day 140: target solar_panel, credits 40, processors 1, gap 10; goal qfirst_shipment: 0 days of 1000 left, 5/d (0 launches), score 0%/d; chain [solar_panel launch_pad]
+day 156: target launch_pad, credits 25, processors 1, gap 10; goal qfirst_shipment: 0 days of 990 left, 5/d (0 launches), score 0%/d; chain [launch_pad]
+day 192: target -, credits 30, processors 1, gap 10; goal qfirst_shipment: 0 days of 1020 left, 4/d (1 launches), score 0%/d; wait []
+day 272: target -, credits 167, processors 1, gap 10; goal qfull_load: 0 days of 890 left, 5/d (0 launches), score 0%/d; must [excavator excavator excavator solar_panel advanced_blueprints refinery]
+day 282: target excavator, credits 85, processors 1, gap 7; goal qfull_load: 0 days of 870 left, 5/d (0 launches), score 0%/d; chain [excavator solar_panel advanced_blueprints refinery]
+day 289: target solar_panel, credits 2, processors 1, gap 10; goal qfull_load: 0 days of 870 left, 5/d (0 launches), score 0%/d; chain [solar_panel advanced_blueprints refinery]
+day 303: target refinery, credits 4, processors 1, gap 10; goal qfull_load: 0 days of 850 left, 5/d (0 launches), score 0%/d; chain [refinery]
+day 323: target fabricator, credits 44, processors 1, gap 10; goal qfull_load: 0 days of 960 left, 5/d (4 launches), score 0%/d; growth [fabricator storage_depot solar_panel data_center]
+day 383: target storage_depot, credits 34, processors 1, gap 9; goal qfull_load: 0 days of 900 left, 5/d (4 launches), score 0%/d; chain [storage_depot solar_panel data_center]
+day 392: target solar_panel, credits 9, processors 1, gap 10; goal qfull_load: 0 days of 880 left, 5/d (4 launches), score 0%/d; chain [solar_panel data_center]
+day 480: target research_lab, credits 117, processors 1, gap 2; goal qtrade +blueprint_archive: 342 days of 800 left, 5/d (4 launches), score 0%/d; critical [storage_depot solar_panel data_center]
+day 556: target solar_panel, credits 305, processors 1, gap 2; goal qtrade +blueprint_archive: 308 days of 720 left, 5/d (4 launches), score 0%/d; chain [solar_panel data_center]
+day 558: target data_center, credits 153, processors 1, gap 4; goal qtrade +blueprint_archive +lunar_cartography: 335 days of 720 left, 5/d (4 launches), score 0%/d; chain [data_center]
+day 612: target -, credits 38, processors 2, gap 10; goal qtrade +blueprint_archive: 186 days of 480 left, 10/d (4 launches), score 0%/d; wait []
+day 812: target -, credits 203, processors 2, gap 10; goal qa_voice +lunar_cartography: 100000 days of 280 left, 10/d (4 launches), score 0%/d; must [regolith_processing]; pressed []
+day 822: target excavator, credits 65, processors 2, gap 10; goal qa_voice +lunar_cartography: 225 days of 270 left, 10/d (4 launches), score 0%/d; chain [excavator]
+day 867: target excavator, credits 256, processors 2, gap 1; goal qa_voice +lunar_cartography: 103 days of 230 left, 10/d (4 launches), score 0%/d; critical [excavator]
+day 872: target -, credits 5, processors 2, gap 10; goal qa_voice +lunar_cartography: 94 days of 230 left, 10/d (4 launches), score 0%/d; pressed []
+day 1022: target -, credits 429, processors 2, gap 10; goal qa_voice: 0 days of 80 left, 11/d (9 launches), score 0%/d; wait []
+day 30: target smelter, credits 15, processors 1, gap 10; goal qa_voice: 100000 days of 1100 left, 5/d (0 launches), score 0%/d; chain [smelter excavator solar_panel fabricator solar_panel research_lab research_lab]
+day 40: target excavator, credits 25, processors 1, gap 6; goal qa_voice: 100000 days of 1090 left, 5/d (0 launches), score 0%/d; chain [excavator solar_panel fabricator solar_panel research_lab research_lab]
+day 46: target solar_panel, credits 2, processors 1, gap 10; goal qa_voice: 100000 days of 1080 left, 5/d (0 launches), score 0%/d; chain [solar_panel fabricator solar_panel research_lab research_lab]
+day 66: target fabricator, credits 57, processors 1, gap 10; goal qa_voice: 100000 days of 1060 left, 5/d (0 launches), score 0%/d; chain [fabricator solar_panel research_lab research_lab]
+day 116: target solar_panel, credits 22, processors 1, gap 10; goal qa_voice: 100000 days of 1020 left, 5/d (0 launches), score 0%/d; chain [solar_panel research_lab research_lab]
+day 152: target research_lab, credits 34, processors 1, gap 10; goal qa_voice: 100000 days of 980 left, 5/d (0 launches), score 0%/d; chain [research_lab research_lab]
+day 170: target research_lab, credits 4, processors 1, gap 10; goal qa_voice: 100000 days of 960 left, 5/d (0 launches), score 0%/d; chain [research_lab]
+day 206: target storage_depot, credits 4, processors 1, gap 10; goal qa_voice: 100000 days of 930 left, 5/d (0 launches), score 0%/d; growth [storage_depot solar_panel data_center]
+day 218: target solar_panel, credits 4, processors 1, gap 10; goal qa_voice: 100000 days of 920 left, 5/d (0 launches), score 0%/d; chain [solar_panel data_center]
+day 238: target data_center, credits 3, processors 1, gap 10; goal qa_voice: 100000 days of 900 left, 5/d (0 launches), score 0%/d; chain [data_center]
+day 298: target -, credits 53, processors 2, gap 10; goal qa_voice: 100000 days of 600 left, 10/d (0 launches), score 0%/d; pressed []
+day 413: target -, credits 1203, processors 2, gap 10; goal qa_voice: 730 days of 510 left, 10/d (0 launches), score 100%/d; pressed []
+day 563: target -, credits 1203, processors 2, gap 10; goal qa_voice: 600 days of 400 left, 10/d (0 launches), score 100%/d; pressed []
+day 633: target -, credits 955, processors 2, gap 10; goal qa_voice: 507 days of 410 left, 10/d (0 launches), score 100%/d; pressed []
+day 30: target excavator, credits 15, processors 1, gap 10; goal qdeep_space_telescope: 100000 days of 1100 left, 5/d (0 launches), score 0%/d; chain [excavator smelter solar_panel fabricator excavator solar_panel storage_depot fabricator solar_panel research_lab research_lab]
+day 40: target smelter, credits 12, processors 1, gap 6; goal qdeep_space_telescope: 100000 days of 1090 left, 5/d (0 launches), score 0%/d; chain [smelter solar_panel fabricator excavator solar_panel storage_depot fabricator solar_panel research_lab research_lab]
+day 46: target solar_panel, credits 2, processors 1, gap 10; goal qdeep_space_telescope: 100000 days of 1080 left, 5/d (0 launches), score 0%/d; chain [solar_panel fabricator excavator solar_panel storage_depot fabricator solar_panel research_lab research_lab]
+day 74: target fabricator, credits 47, processors 1, gap 10; goal qdeep_space_telescope: 100000 days of 1060 left, 5/d (0 launches), score 0%/d; chain [fabricator excavator solar_panel storage_depot fabricator solar_panel research_lab research_lab]
+day 124: target solar_panel, credits 22, processors 1, gap 10; goal qdeep_space_telescope: 100000 days of 1010 left, 5/d (0 launches), score 0%/d; chain [solar_panel storage_depot fabricator research_lab solar_panel research_lab]
+day 160: target storage_depot, credits 34, processors 1, gap 8; goal qdeep_space_telescope: 100000 days of 970 left, 5/d (0 launches), score 0%/d; chain [storage_depot fabricator research_lab recreation_dome_blueprints recreation_dome]
+day 168: target fabricator, credits 14, processors 1, gap 10; goal qdeep_space_telescope: 100000 days of 970 left, 5/d (0 launches), score 0%/d; chain [fabricator research_lab recreation_dome_blueprints recreation_dome]
+day 248: target research_lab, credits 54, processors 1, gap 10; goal qdeep_space_telescope: 100000 days of 890 left, 5/d (0 launches), score 0%/d; chain [research_lab recreation_dome_blueprints recreation_dome]
+day 262: target solar_panel, credits 4, processors 1, gap 10; goal qdeep_space_telescope: 1600 days of 880 left, 5/d (0 launches), score 0%/d; critical [solar_panel research_lab]
+day 308: target research_lab, credits 33, processors 1, gap 10; goal qdeep_space_telescope: 1554 days of 840 left, 5/d (0 launches), score 0%/d; chain [research_lab]
+day 338: target -, credits 3, processors 1, gap 10; goal qdeep_space_telescope: 1047 days of 810 left, 5/d (0 launches), score 0%/d; pressed []
+day 430: target -, credits 20, processors 1, gap 10; goal qdeep_space_telescope: 957 days of 720 left, 5/d (0 launches), score 0%/d; pressed []
+day 940: target -, credits 103, processors 1, gap 10; goal qdeep_space_telescope: 519 days of 310 left, 5/d (0 launches), score 0%/d; pressed []
+day 1022: target -, credits 3, processors 1, gap 10; goal qdeep_space_telescope: 397 days of 250 left, 5/d (0 launches), score 0%/d; pressed []
+

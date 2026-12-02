@@ -8,10 +8,27 @@ split from [sim.md](sim.md) (188).
   `gameAtQuest`, and every sizing or pacing read use it. The standalone 188 `planner` agent
   and its rung are removed; the model it used stays. The rest of the old stack (the arc-plan
   search, the farm, `size.py`) waits for a later cleanup, and no read depends on the old
-  skilled players. It re-chooses its strategy by its rollouts when rules change; where it
-  mis-models new rules it is fixed there, not by hand rules. Its boredom tool and Promote
+  skilled players. Where it mis-models new rules it is fixed there, not by hand rules
+  (its strategies are re-searched when rules change: below). Its boredom tool and Promote
   each have an off switch (`tool=0`, `promote=0`): the tools-off player the Telescope is
   sized against ([projects.md](projects.md)).
+- **Search, then a fast player (Matt, 2026-12-01; 197;** [strategies.md](../strategies.md)**).**
+  A skilled player with general skill at this game, the tool later acts are sized with:
+  prefer what generalizes over what wins one case. A search may take minutes to hours
+  offline; the player plays what it found in seconds, with no rollouts of its own (or very
+  few). A strategy is compact and readable (a balance read in itself), stored per rules
+  revision with a stale mark and one command to regenerate, and is choices at the level of
+  lines and timing, never a build order of counts: the player's model still handles the
+  mechanics. *Objective:* a goal that can finish in the run, the fewest days to finish;
+  one that cannot, the most paid into it by the run's end, plus what the run leaves that
+  the next one keeps. *Matt's logs are a yardstick only:* the player may not learn from or
+  replay his actions. Tools on (boredom tools, Promote), the Nationalist first. No rule in
+  the player names a specific building, command or research. *Defaults (197, open):* "most
+  paid" is the sum over the goal's costs of each one's paid share, the least-paid cost a
+  tie-break; "what the run leaves" is the kept projects and side quests done, then credits;
+  the name rule covers every source file the skilled player runs, test-enforced, and
+  leaves the hand-written arc plan's projects and quests named; the saved checkpoints were
+  not regenerated with the new player.
 - **The planner (Matt, 2026-11-30; 188).** A good player is the goal: earlier guidance
   ("players run plans; a search finds the plans", below, and the view-only rule,
   [sim.md](sim.md) *View*) does not constrain the `planner` player. Sim players read the

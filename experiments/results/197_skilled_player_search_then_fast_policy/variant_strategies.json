@@ -1,0 +1,77 @@
+{
+  "note": "197, bar B(3): strategies searched on the content variant beside this file (variant/). Not the game's.",
+  "starts": {
+    "run3_telescope": {
+      "rules_revision": 63,
+      "config": "31d93ad1d0d09360 content b67cdd73f1e8bb19",
+      "start": "checkpoint run3_telescope (Run 3: Telescope), run 3 day 0, its future reseeded per seed",
+      "axis": 1,
+      "runs": {
+        "3": {
+          "export_first": false,
+          "shortcuts": false,
+          "rest": false,
+          "tool": true,
+          "pay_from": 75,
+          "fit": 70,
+          "margin": 0,
+          "procs": 1
+        }
+      },
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "evals": 3336,
+      "seconds": 153,
+      "tried": {
+        "3": [
+          {
+            "strategy": "spare steps on the best credit command open; buy nothing just to hurry the goal; boredom tool on; pay the goal from 75% of the run; buy what pays back within 70% of the days left and nets 0% over its cost; up to 0 extra processor(s) a line",
+            "score": "42 main quests and kept projects done (sum over 6 seeds); 38.1% of the open goal's costs paid, summed (mean); 13456 credits earned (mean)"
+          },
+          {
+            "strategy": "spare steps on the best credit command open, and on one that adds no boredom once credits have no use; buy nothing just to hurry the goal; boredom tool on; pay the goal from 75% of the run; buy what pays back within 70% of the days left and nets 0% over its cost; up to 0 extra processor(s) a line",
+            "score": "42 main quests and kept projects done (sum over 6 seeds); 38.1% of the open goal's costs paid, summed (mean); 13456 credits earned (mean)"
+          },
+          {
+            "strategy": "spare steps only on cloud_compute; buy nothing just to hurry the goal; boredom tool on; pay the goal from 75% of the run; buy what pays back within 70% of the days left and nets 0% over its cost; up to 0 extra processor(s) a line",
+            "score": "42 main quests and kept projects done (sum over 6 seeds); 38.1% of the open goal's costs paid, summed (mean); 13456 credits earned (mean)"
+          },
+          {
+            "strategy": "spare steps only on cloud_compute, and on one that adds no boredom once credits have no use; buy nothing just to hurry the goal; boredom tool on; pay the goal from 75% of the run; buy what pays back within 70% of the days left and nets 0% over its cost; up to 0 extra processor(s) a line",
+            "score": "42 main quests and kept projects done (sum over 6 seeds); 38.1% of the open goal's costs paid, summed (mean); 13456 credits earned (mean)"
+          },
+          {
+            "strategy": "spare steps on the best credit command open; buy nothing just to hurry the goal; no boredom tool; pay the goal from 60% of the run; buy what pays back within 70% of the days left and nets 0% over its cost; up to 1 extra processor(s) a line",
+            "score": "42 main quests and kept projects done (sum over 6 seeds); 35.2% of the open goal's costs paid, summed (mean); 11572 credits earned (mean)"
+          },
+          {
+            "strategy": "spare steps on the best credit command open, and on one that adds no boredom once credits have no use; buy nothing just to hurry the goal; no boredom tool; pay the goal from 60% of the run; buy what pays back within 70% of the days left and nets 0% over its cost; up to 1 extra processor(s) a line",
+            "score": "42 main quests and kept projects done (sum over 6 seeds); 35.2% of the open goal's costs paid, summed (mean); 11572 credits earned (mean)"
+          },
+          {
+            "strategy": "spare steps on the best credit command open; hurry a goal that fits the run; no boredom tool; pay the goal from 60% of the run; buy what pays back within 70% of the days left and nets 0% over its cost; up to 1 extra processor(s) a line",
+            "score": "42 main quests and kept projects done (sum over 6 seeds); 35.2% of the open goal's costs paid, summed (mean); 11572 credits earned (mean)"
+          },
+          {
+            "strategy": "spare steps on the best credit command open, and on one that adds no boredom once credits have no use; hurry a goal that fits the run; no boredom tool; pay the goal from 60% of the run; buy what pays back within 70% of the days left and nets 0% over its cost; up to 1 extra processor(s) a line",
+            "score": "42 main quests and kept projects done (sum over 6 seeds); 35.2% of the open goal's costs paid, summed (mean); 11572 credits earned (mean)"
+          },
+          {
+            "strategy": "spare steps only on cloud_compute; buy nothing just to hurry the goal; no boredom tool; pay the goal from 60% of the run; buy what pays back within 70% of the days left and nets 0% over its cost; up to 1 extra processor(s) a line",
+            "score": "42 main quests and kept projects done (sum over 6 seeds); 35.2% of the open goal's costs paid, summed (mean); 11572 credits earned (mean)"
+          },
+          {
+            "strategy": "spare steps only on cloud_compute, and on one that adds no boredom once credits have no use; buy nothing just to hurry the goal; no boredom tool; pay the goal from 60% of the run; buy what pays back within 70% of the days left and nets 0% over its cost; up to 1 extra processor(s) a line",
+            "score": "42 main quests and kept projects done (sum over 6 seeds); 35.2% of the open goal's costs paid, summed (mean); 11572 credits earned (mean)"
+          }
+        ]
+      }
+    }
+  }
+}

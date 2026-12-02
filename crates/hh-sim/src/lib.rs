@@ -25,6 +25,7 @@ pub mod pool;
 pub mod playlog;
 pub mod playrecord;
 pub mod search;
+pub mod strategize;
 pub mod summary;
 pub mod vs;
 
@@ -71,6 +72,15 @@ pub const USAGE: &str = "usage:
                                                    and each named one (run3_telescope), written to D (default web/public/checkpoints); --find: the first seed whose run 2 reaches rank 5 and whose arc completes
   hh-sim checkpoints vs ID [LOG.jsonl] [--days N] [--every D] [--project P] [--dir D] [--agent SPEC]
                                                    the skilled player from checkpoint ID, beside a play log started from it: what each paid of the project's costs, and credits earned, by day
+  hh-sim strategy search START [--seeds N] [--first-seed S] [--runs N] [--axis K] [--threads T] [--write] [--file F] [--key K] [--content DIR]
+                                                   the skilled player's strategies, searched offline (docs/strategies.md): START is `new` (a new game, run by run)
+                                                   or a checkpoint id; --write stores what it found in configs/sim/strategies.json
+  hh-sim strategy read START [--seeds N] [--first-seed S] [--runs N] [--axis K] [--threads T] [--reference] [--plain] [--trace] [--try RUN=JSON] [--dump DIR] [--file F] [--key K] [--content DIR]
+                                                   the skilled player on its stored strategies from START, on seeds the search did not see: each run's days,
+                                                   credits earned and what the goal was paid, with medians (--reference: the reference opening beside it)
+  hh-sim strategy show [FILE] | hh-sim strategy stale | hh-sim strategy regenerate [--threads T]
+                                                   the stored strategies as play advice with what the search tried; the starts searched on another rules revision;
+                                                   every stored start searched again and written (the one command after a rules change, about 15 minutes)
   hh-sim accelerate [--seed S] [--config F] [--agent SPEC] [--boost P,R,B | --no-boost] [--target milestone|quest|end]
                     [--budget TICKS] [--save RECORD]   debug: a fresh career on the autopilot (docs/simulator.md, Accelerators)
 GRID: [SPEC.json] [--agents a,b] [--humans a,b] [--seeds N] [--first-seed S]
@@ -269,6 +279,9 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     }
     if cmd == "checkpoints" {
         return checkpoints::run(rest);
+    }
+    if cmd == "strategy" {
+        return strategize::run(rest);
     }
     if cmd == "farm" {
         return farm::cli(rest);

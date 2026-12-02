@@ -119,9 +119,9 @@ tables what the Telescope was paid by then, in all: run 3's net is that less the
 a funding wall with `trace --agents <spec> --at T` at run 3's last tick (its `progress:`
 line). What a run made between two ticks: `trace --at T` twice, its `run produced:` line.
 
-**Tuning a committed player (`hh-sim axes`):** a skilled three-run career is about 85 s
-(release, six side by side; about 25 s with `tool=0,promote=0`: its rollouts play the rest
-of the run under each strategy), the medium one a second. A run-1 question needs only run 1:
+**Tuning a committed player (`hh-sim axes`):** a skilled three-run career is about 0.6 s
+(release, one thread; 197: it plays stored strategies, no rollouts; what a search of them
+costs: [strategies.md](strategies.md)), the medium one a second. A run-1 question needs only run 1:
 `--skills skilled --runs 1`; `--axes a,b` narrows further. Change one
 thing a read: 131 tested bank, cap-rate funding and gating together and three reads went to
 untangling them (one variant deadlocked every career). A paired before/after uses the same

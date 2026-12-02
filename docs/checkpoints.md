@@ -33,7 +33,7 @@ day, the player's spec, the overrides, the career's actions to that moment and t
 cargo run --release -p hh-sim -- checkpoints make
 ```
 
-About a minute; it rewrites every file and the index, and checks each file's actions replay
+About a second (since 197 the skilled player runs no rollouts); it rewrites every file and the index, and checks each file's actions replay
 to its state. It fails (files still written) when the career no longer fits: run 2 must reach
 rank 5, the arc must complete (the main quest moves past Act 1) and every named checkpoint
 must come due. It names any file an earlier career left that the index no longer lists (delete
@@ -68,7 +68,8 @@ cargo run --release -p hh-sim -- checkpoints vs run3_telescope LOG.jsonl
 ```
 
 plays the skilled player on from the checkpoint file (the same state, so the same seed and
-override) for as many days as the log has (`--days N`; with no log, the skilled side alone)
+override; on the strategies searched from that checkpoint when stored, else the career's:
+[strategies.md](strategies.md), whose `strategy read ID` plays it on many seeds) for as many days as the log has (`--days N`; with no log, the skilled side alone)
 and prints, every `--every` days (default 10), what each side has paid of each of the
 project's costs and the credits each has earned since the checkpoint (`--project` for
 another project than the override's; `--agent SPEC` for another player). Both sides are read

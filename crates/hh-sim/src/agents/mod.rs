@@ -22,10 +22,12 @@ pub mod builder;
 pub mod handsoff;
 pub mod loadout;
 pub mod plan;
+pub mod strategy;
 pub mod planner;
 pub mod oracle;
 pub mod progress;
 pub mod random;
+pub mod roles;
 
 /// Sim players read the full view instead of their own (process-wide; the drift test that
 /// plays the pinned careers on both views, `tests/cli.rs`).
@@ -200,9 +202,43 @@ pub const RUNGS: &[(&str, &str)] = &[
 /// Rationalist; none: it funds no rank). Every skilled read and the live autoplayer's
 /// skilled player are this spec. Fund gets three seats (191: with two, a run 2 without a
 /// boredom tool ended a few percent short of its rank on every dev seed).
+/// It plays the career strategies searched for its axis when those are stored
+/// (`strategy::career_key`), else the first axis's.
 pub fn skilled(commit: Option<usize>) -> String {
+    let own = strategy::career_key(commit);
+    skilled_on(commit, if stored(&own) { &own } else { strategy::CAREER })
+}
+
+fn skilled_on(commit: Option<usize>, start: &str) -> String {
     let commit = commit.map_or(String::new(), |k| format!("commit={k},fund_procs=3,"));
-    format!("author:econ=1,cond=0,{commit}plan={}", plan::ECON_ARC)
+    format!("author:econ=1,cond=0,{commit}plan={},strat={start}", plan::ECON_ARC)
+}
+
+/// Whether strategies are stored for `start`.
+fn stored(start: &str) -> bool {
+    strategy::File::read().is_ok_and(|f| f.starts.contains_key(start))
+}
+
+/// [`skilled`] on the strategies stored for `start` (a checkpoint's own, when a search
+/// was run from it), else its career's.
+pub fn skilled_from(commit: Option<usize>, start: &str) -> String {
+    if stored(start) {
+        return skilled_on(commit, start);
+    }
+    skilled(commit)
+}
+
+/// The skilled player ([`skilled`]) on the strategies `runs` instead of a stored start's:
+/// what `hh-sim strategy` searches with and reads.
+pub fn skilled_with(commit: Option<usize>, runs: BTreeMap<u32, strategy::Strategy>) -> Result<author::Author, String> {
+    let mut k: BTreeMap<String, i64> = [("econ", 1), ("cond", 0)].into_iter().map(|(a, b)| (a.to_string(), b)).collect();
+    if let Some(c) = commit {
+        k.insert("commit".to_string(), c as i64);
+        k.insert("fund_procs".to_string(), 3);
+    }
+    let mut a = author::Author::new(&Knobs(k)).with_plan(plan::econ_arc()?);
+    a.strategies = runs;
+    Ok(a)
 }
 
 /// The axis a skilled player with no axis named commits to (vs-human's, Set current
@@ -240,6 +276,7 @@ pub fn build(player: &str, seed: u64, ms: &Milestones) -> Result<Box<dyn Agent>,
     let mut knobs = BTreeMap::new();
     let mut loadout_path = None;
     let mut plan = None;
+    let mut strat = None;
     for kv in rest.split(',').filter(|s| !s.is_empty()) {
         let (k, v) = kv.split_once('=').ok_or_else(|| format!("agent {spec:?}: expected key=value, got {kv:?}"))?;
         if kind == "handsoff" && k == "loadout" {
@@ -250,6 +287,18 @@ pub fn build(player: &str, seed: u64, ms: &Milestones) -> Result<Box<dyn Agent>,
         // a plan's JSON (native only).
         if (kind == "author" || kind == "oracle") && k == "plan" {
             plan = Some(read_plan(v)?);
+            continue;
+        }
+        // `strat=<start>`: the strategies stored for that start (`strategy.rs`). The
+        // career's may be absent (the model's own defaults then play); any other start
+        // must be stored.
+        if kind == "author" && k == "strat" {
+            let file = strategy::File::read()?;
+            strat = Some(match file.starts.get(v) {
+                Some(f) => f.runs.clone(),
+                None if strategy::is_career(v) => BTreeMap::new(),
+                None => return Err(format!("agent {spec:?}: no strategies stored for start {v:?} ({})", strategy::PATH)),
+            });
             continue;
         }
         let v: i64 = v.parse().map_err(|_| format!("agent {spec:?}: {k}={v} is not an integer"))?;
@@ -268,7 +317,8 @@ pub fn build(player: &str, seed: u64, ms: &Milestones) -> Result<Box<dyn Agent>,
         "author" => {
             let known: Vec<&str> = author::KNOBS.iter().chain(planner::under::KNOBS).copied().collect();
             knobs.check(&known, kind)?;
-            let a = author::Author::new(&knobs);
+            let mut a = author::Author::new(&knobs);
+            a.strategies = strat.unwrap_or_default();
             Ok(Box::new(match plan {
                 Some(p) => a.with_plan(p),
                 None => a,
@@ -348,7 +398,7 @@ pub fn pick_cargo(p: &mut Player) {
 /// `launch_cargo` quest asks for (1.2's 20 titanium). Player strategy.
 pub fn hand_launch(p: &mut Player) {
     let v = p.view();
-    if command_unlocked(v, "launch_pads") {
+    if command_unlocked(v, roles::launch()) {
         return;
     }
     let ask = v.quest.as_ref().filter(|q| q.kind == "launch_cargo").and_then(|q| q.progress.as_ref()).map(|x| x.target);
@@ -370,26 +420,10 @@ pub fn hand_launch(p: &mut Player) {
     }
 }
 
-/// Research no sim player buys: Programming opens only the UI's Programs view
-/// (the editors), which no sim player uses (docs/rulings/programs.md).
-pub const NEVER_BUY: &[&str] = &["programming"];
-
-/// Research a sim player may buy (not in [`NEVER_BUY`]).
-pub fn buys_research(id: &str) -> bool {
-    !NEVER_BUY.contains(&id)
-}
-
-/// The Blueprints (Act 1's research of buildings), bought first.
-pub const BLUEPRINTS: &[&str] = &["basic_blueprints", "advanced_blueprints"];
-
-/// Science still short of the next Blueprints on sale (whole units, rounded
-/// up), if one is: what a player buys with Buy Science.
-pub fn science_short(v: &View) -> Option<u32> {
-    let science = amount(v, "science");
-    let r = v.research.iter().find(|r| BLUEPRINTS.contains(&r.id) && r.visible && !r.done)?;
-    let short = ceil_int(r.cost - science);
-    (short > 0 && command_unlocked(v, "buy_science")).then_some(short as u32)
-}
+// The fixtures' and the plain author's research lists (which research no sim player
+// buys, the Blueprints bought first) live in `builder.rs`; the skilled player's code asks
+// `roles` instead.
+pub use builder::{buys_research, science_short, BLUEPRINTS, NEVER_BUY};
 
 /// The whole part rounded up: a shortfall or room of 0.2 is one unit, not
 /// none (flooring a pad's 0.2 free cargo left it at 99.8/100, never full and

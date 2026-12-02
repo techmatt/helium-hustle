@@ -36,16 +36,16 @@ pub(super) fn hand_plan(
             _ => !wait_demand,
         };
         if full && pad.can_launch && good_demand {
-            lines.push(e("launch_pads", 1));
+            lines.push(e(roles::launch(), 1));
         }
-        let short = ceil_int(pad.fuel - amount(v, "propellant"));
-        let fuel_cost = command_cost(v, "buy_propellant", "credits");
+        let short = ceil_int(pad.fuel - amount(v, FUEL_RES));
+        let fuel_cost = command_cost(v, roles::buy(FUEL_RES), "credits");
         // Strategy: fuel once the pad is within 25 cargo of full.
         let near = pad.cargo + Fx::from_int(25) >= pad.capacity;
         if near && short > 0 && fuel_cost > Fx::ZERO {
             let n = short.min((credits / fuel_cost).floor_int());
             if n > 0 {
-                lines.push(e("buy_propellant", n as u32));
+                lines.push(e(roles::buy(FUEL_RES), n as u32));
             }
         }
         // Loads worth running (a partial load still counts, and so does a
@@ -54,12 +54,12 @@ pub(super) fn hand_plan(
         let stock = (ceil_int(amount(v, good)) + per - 1) / per;
         let room = (ceil_int(pad.capacity - pad.cargo) + per - 1) / per;
         if !full && stock > 0 && room > 0 {
-            lines.push(e("load_pads", stock.min(room).min(i64::from(loads)) as u32));
+            lines.push(e(roles::load(), stock.min(room).min(i64::from(loads)) as u32));
         }
     }
     if let Some(b) = target.and_then(|t| v.building(t)) {
         let mut spare = credits - keep;
-        for &(res, cmd) in INPUT_BRIDGES {
+        for (res, cmd) in roles::input_bridges() {
             let need = b.cost.get(res).copied().unwrap_or(Fx::ZERO) - amount(v, res);
             let each = command_cost(v, cmd, "credits");
             if need > Fx::ZERO && each > Fx::ZERO && command_unlocked(v, cmd) {
@@ -81,14 +81,14 @@ pub(super) fn hand_plan(
 pub(super) fn standing_cycle(v: &View, pads: &[&PadView], target: Option<&str>, filler: &str, loads: u32, gap: u64) -> Vec<Entry> {
     let e = Entry::command;
     let mut lines = Vec::new();
-    let shipping = pads.first().filter(|_| command_unlocked(v, "load_pads"));
+    let shipping = pads.first().filter(|_| command_unlocked(v, roles::load()));
     if shipping.is_some() {
-        lines.push(e("load_pads", loads));
-        lines.push(e("launch_pads", 1));
+        lines.push(e(roles::load(), loads));
+        lines.push(e(roles::launch(), 1));
     }
     lines.push(e(filler, loads));
     if let Some(pad) = shipping {
-        lines.push(e("buy_propellant", pad.fuel.floor_int().max(1) as u32));
+        lines.push(e(roles::buy(FUEL_RES), pad.fuel.floor_int().max(1) as u32));
     }
     // Bridges for what the target lacks past what its makers make before the
     // next look (154: a look leaves no input for the next one), `loads` capping
@@ -97,7 +97,7 @@ pub(super) fn standing_cycle(v: &View, pads: &[&PadView], target: Option<&str>, 
     // are: the cycle buys from what it earns during the gap (capped that way, 1.3
     // came a look later under `loads` 30-60 on seeds 0, 100-103; 154).
     if let Some(b) = target.and_then(|t| v.building(t)) {
-        for &(res, cmd) in INPUT_BRIDGES {
+        for (res, cmd) in roles::input_bridges() {
             let rate = if made(v, res) { rate(v, res).max(Fx::ZERO) } else { Fx::ZERO };
             let need = b.cost.get(res).copied().unwrap_or(Fx::ZERO) - amount(v, res) - rate.mul_int(gap as i64);
             if need > Fx::ZERO && command_unlocked(v, cmd) {
@@ -136,13 +136,13 @@ pub(super) fn market_program(v: &View, pads: &[&PadView], promote: bool) -> Vec<
     let mut lines = Vec::new();
     for pad in pads.iter().filter(|_| promote) {
         let Some(good) = &pad.good else { continue };
-        let cmd = format!("promote_{good}");
-        if command_unlocked(v, &cmd) && !lines.iter().any(|l: &Entry| l.command_id() == Some(cmd.as_str())) {
-            lines.push(e(&cmd, 1));
+        let cmd = roles::promote(good);
+        if command_unlocked(v, cmd) && !lines.iter().any(|l: &Entry| l.command_id() == Some(cmd)) {
+            lines.push(e(cmd, 1));
         }
     }
-    if command_unlocked(v, "disrupt_speculators") {
-        lines.push(e("disrupt_speculators", 1));
+    if command_unlocked(v, roles::disrupt()) {
+        lines.push(e(roles::disrupt(), 1));
     }
     lines
 }
@@ -177,7 +177,7 @@ pub(super) fn construction(v: &View, b: &hh_core::view::BuildingView, filler: &s
 pub(super) fn bridge_due(v: &View, target: Option<&str>) -> bool {
     let Some(b) = target.and_then(|t| v.building(t)) else { return false };
     let spare = amount(v, "credits") - credits_price(b);
-    INPUT_BRIDGES.iter().any(|&(res, cmd)| {
+    roles::input_bridges().iter().any(|&(res, cmd)| {
         let each = command_cost(v, cmd, "credits");
         b.cost.get(res).is_some_and(|&need| need > amount(v, res))
             && command_unlocked(v, cmd)
@@ -265,8 +265,8 @@ pub(super) fn ship_cycle(v: &View, filler: &str, ship_loads: i64, fill: u32) -> 
         let batch = cap(v, "he3").map_or(Fx::from_int(LOAD * ship_loads), |c| c.min(Fx::from_int(LOAD * ship_loads)));
         let loads = (batch.floor_int() / LOAD).max(1);
         lines.extend([
-            when(stock_below(v, "propellant", Fx::from_int(FUEL)), Some(idle(Cmp::Lt, pads))),
-            e("buy_propellant", 1).indent(),
+            when(stock_below(v, FUEL_RES, Fx::from_int(FUEL)), Some(idle(Cmp::Lt, pads))),
+            e(roles::buy(FUEL_RES), 1).indent(),
             act(Verb::LaunchPads, None, None),
             when(stock_at_least(v, "he3", Fx::from_int(LOAD * loads)), None),
         ]);
@@ -290,7 +290,7 @@ pub(super) fn ship_cycle(v: &View, filler: &str, ship_loads: i64, fill: u32) -> 
 /// filler × `fill`.
 pub(super) fn dream_watch(dream_at: i64, filler: &str, fill: u32) -> Vec<Entry> {
     let at = Clause { reading: Reading::Percent { resource: "boredom".to_string() }, cmp: Cmp::Gt, value: Fx::from_int(dream_at) - Fx::EPSILON };
-    vec![when(at, None), Entry::command("dream", 1).indent(), Entry::command(filler, fill)]
+    vec![when(at, None), Entry::command(roles::dream(), 1).indent(), Entry::command(filler, fill)]
 }
 
 /// The build order program from a run's purchases (`order`, in the order
@@ -364,7 +364,7 @@ pub(super) fn build_order_program(v: &View, order: &[(String, u32, Vec<Bridge>)]
             let credits = stock_at_least(v, "credits", rich);
             let always = matches!(low.reading, Reading::Percent { .. }) && low.value > Fx::from_int(100);
             lines.push(if always { when(credits, None) } else { when(low, Some(credits)) });
-            lines.push(Entry::command(&format!("buy_{r}"), 1).indent());
+            lines.push(Entry::command(roles::buy(&r), 1).indent());
         }
         // Bare (rev 19): short, it fails in one step, as a false credits
         // guard would take one; affordable or finished, it saves the guard's.

@@ -1,0 +1,70 @@
+== confirm_career_humanist.txt
+  the skilled player, run 1 of the read: days 1106, earned 9470, paid summed 0, goal paid 0.0%; done 6.0 (most 6 on 8 of 8); last goal's day median 982.0 on 8 of 8 seeds
+  the skilled player, run 2 of the read: days 1117, earned 7185, paid summed 0, goal paid 0.0%; done 7.0 (most 7 on 8 of 8); last goal's day median 1116.0 on 8 of 8 seeds
+  the skilled player, run 3 of the read: days 2517, earned 11356, paid summed 4980, goal paid 400.0%; done 9.0 (most 9 on 8 of 8); last goal's day median 2515.0 on 8 of 8 seeds
+  the reference opening, from the same start, that run: days 1285, earned 8322, paid summed 0, goal paid 0.0%; done 4.0 (most 4 on 8 of 8); last goal's day median 622.0 on 8 of 8 seeds
+== confirm_career_nationalist.txt
+  the skilled player, run 1 of the read: days 1106, earned 9470, paid summed 0, goal paid 0.0%; done 6.0 (most 6 on 8 of 8); last goal's day median 982.0 on 8 of 8 seeds
+  the skilled player, run 2 of the read: days 1141, earned 6135, paid summed 0, goal paid 0.0%; done 7.0 (most 7 on 8 of 8); last goal's day median 1139.0 on 8 of 8 seeds
+  the skilled player, run 3 of the read: days 1392, earned 4449, paid summed 4980, goal paid 400.0%; done 9.0 (most 9 on 8 of 8); last goal's day median 1376.5 on 8 of 8 seeds
+  the reference opening, from the same start, that run: days 1285, earned 8322, paid summed 0, goal paid 0.0%; done 4.0 (most 4 on 8 of 8); last goal's day median 622.0 on 8 of 8 seeds
+== confirm_career_rationalist.txt
+  the skilled player, run 1 of the read: days 1106, earned 9470, paid summed 0, goal paid 0.0%; done 6.0 (most 6 on 8 of 8); last goal's day median 982.0 on 8 of 8 seeds
+  the skilled player, run 2 of the read: days 1134, earned 5430, paid summed 0, goal paid 96.4%; done 6.0 (most 6 on 8 of 8); last goal's day median None on 0 of 8 seeds
+  the skilled player, run 3 of the read: days 1088, earned 5990, paid summed 0, goal paid 46.5%; done 6.5 (most 7 on 4 of 8); last goal's day median 1085.0 on 4 of 8 seeds
+  the reference opening, from the same start, that run: days 1285, earned 8322, paid summed 0, goal paid 0.0%; done 4.0 (most 4 on 8 of 8); last goal's day median 622.0 on 8 of 8 seeds
+== confirm_run3_telescope.txt
+  the skilled player, run 1 of the read: days 1707, earned 31463, paid summed 22152, goal paid 110.7%; done 7.0 (most 7 on 8 of 8); last goal's day median None on 0 of 8 seeds
+  the reference opening, from the same start, that run: days 1284, earned 8569, paid summed 0, goal paid 0.0%; done 7.0 (most 7 on 8 of 8); last goal's day median None on 0 of 8 seeds
+== confirm_variant.txt
+  the skilled player, run 1 of the read: days 1553, earned 14153, paid summed 8275, goal paid 41.1%; done 7.0 (most 7 on 8 of 8); last goal's day median None on 0 of 8 seeds
+  the reference opening, from the same start, that run: days 1308, earned 8843, paid summed 0, goal paid 0.0%; done 7.0 (most 7 on 8 of 8); last goal's day median None on 0 of 8 seeds
+== read_career.txt
+  the skilled player, run 1 of the read: days 1108, earned 9399, paid summed 0, goal paid 0.0%; done 6.0 (most 6 on 8 of 8); last goal's day median 985.0 on 8 of 8 seeds
+  the skilled player, run 2 of the read: days 1143, earned 6145, paid summed 0, goal paid 0.0%; done 7.0 (most 7 on 8 of 8); last goal's day median 1141.0 on 8 of 8 seeds
+  the skilled player, run 3 of the read: days 1390, earned 4459, paid summed 4980, goal paid 400.0%; done 9.0 (most 9 on 8 of 8); last goal's day median 1376.5 on 8 of 8 seeds
+  no strategy (the model's defaults), run 1 of the read: days 1284, earned 9545, paid summed 0, goal paid 0.0%; done 6.0 (most 6 on 8 of 8); last goal's day median 1067.0 on 8 of 8 seeds
+  no strategy (the model's defaults), run 2 of the read: days 1136, earned 5427, paid summed 0, goal paid 86.5%; done 6.0 (most 6 on 8 of 8); last goal's day median None on 0 of 8 seeds
+  no strategy (the model's defaults), run 3 of the read: days 1135, earned 5425, paid summed 0, goal paid 88.2%; done 6.0 (most 6 on 8 of 8); last goal's day median None on 0 of 8 seeds
+  the reference opening, from the same start, that run: days 1285, earned 8359, paid summed 0, goal paid 0.0%; done 4.0 (most 4 on 8 of 8); last goal's day median 621.0 on 8 of 8 seeds
+== read_career_humanist.txt
+  the skilled player, run 1 of the read: days 1108, earned 9399, paid summed 0, goal paid 0.0%; done 6.0 (most 6 on 8 of 8); last goal's day median 985.0 on 8 of 8 seeds
+  the skilled player, run 2 of the read: days 1092, earned 7170, paid summed 0, goal paid 0.0%; done 7.0 (most 7 on 8 of 8); last goal's day median 1089.0 on 8 of 8 seeds
+  the skilled player, run 3 of the read: days 2725, earned 12774, paid summed 4980, goal paid 400.0%; done 9.0 (most 9 on 8 of 8); last goal's day median 2453.0 on 8 of 8 seeds
+  the reference opening, from the same start, that run: days 1285, earned 8359, paid summed 0, goal paid 0.0%; done 4.0 (most 4 on 8 of 8); last goal's day median 621.0 on 8 of 8 seeds
+== read_career_humanist_on_nationalist_strategies.txt
+  the skilled player, run 1 of the read: days 1108, earned 9399, paid summed 0, goal paid 0.0%; done 6.0 (most 6 on 8 of 8); last goal's day median 985.0 on 8 of 8 seeds
+  the skilled player, run 2 of the read: days 1100, earned 7495, paid summed 0, goal paid 0.0%; done 7.0 (most 7 on 8 of 8); last goal's day median 1095.0 on 8 of 8 seeds
+  the skilled player, run 3 of the read: days 1199, earned 5753, paid summed 4618, goal paid 351.7%; done 7.0 (most 7 on 8 of 8); last goal's day median None on 0 of 8 seeds
+== read_career_rationalist.txt
+  the skilled player, run 1 of the read: days 1108, earned 9399, paid summed 0, goal paid 0.0%; done 6.0 (most 6 on 8 of 8); last goal's day median 985.0 on 8 of 8 seeds
+  the skilled player, run 2 of the read: days 1134, earned 5430, paid summed 0, goal paid 96.3%; done 6.0 (most 6 on 8 of 8); last goal's day median None on 0 of 8 seeds
+  the skilled player, run 3 of the read: days 1088, earned 5990, paid summed 0, goal paid 93.0%; done 6.0 (most 7 on 3 of 8); last goal's day median 1087 on 3 of 8 seeds
+  the reference opening, from the same start, that run: days 1285, earned 8359, paid summed 0, goal paid 0.0%; done 4.0 (most 4 on 8 of 8); last goal's day median 621.0 on 8 of 8 seeds
+== read_career_rationalist_on_nationalist_strategies.txt
+  the skilled player, run 1 of the read: days 1108, earned 9399, paid summed 0, goal paid 0.0%; done 6.0 (most 6 on 8 of 8); last goal's day median 985.0 on 8 of 8 seeds
+  the skilled player, run 2 of the read: days 1088, earned 5990, paid summed 0, goal paid 95.6%; done 6.0 (most 6 on 8 of 8); last goal's day median None on 0 of 8 seeds
+  the skilled player, run 3 of the read: days 1139, earned 5547, paid summed 0, goal paid 82.8%; done 6.0 (most 6 on 8 of 8); last goal's day median None on 0 of 8 seeds
+== read_qa_voice.txt
+  the skilled player, run 1 of the read: days 1306, earned 6755, paid summed 0, goal paid 0.0%; done 6.0 (most 6 on 8 of 8); last goal's day median 1184.0 on 8 of 8 seeds
+  no strategy (the model's defaults), run 1 of the read: days 1323, earned 5611, paid summed 0, goal paid 0.0%; done 6.0 (most 6 on 5 of 8); last goal's day median 1279.0 on 8 of 8 seeds
+  the reference opening, from the same start, that run: days 1331, earned 4835, paid summed 0, goal paid 0.0%; done 4.0 (most 4 on 8 of 8); last goal's day median None on 0 of 8 seeds
+== read_run3_telescope.txt
+  the skilled player, run 1 of the read: days 1707, earned 31463, paid summed 22152, goal paid 110.7%; done 7.0 (most 7 on 8 of 8); last goal's day median None on 0 of 8 seeds
+  no strategy (the model's defaults), run 1 of the read: days 1520, earned 14414, paid summed 14195, goal paid 70.8%; done 7.0 (most 7 on 8 of 8); last goal's day median None on 0 of 8 seeds
+  the reference opening, from the same start, that run: days 1284, earned 8560, paid summed 0, goal paid 0.0%; done 7.0 (most 7 on 8 of 8); last goal's day median None on 0 of 8 seeds
+== read_variant.txt
+  the skilled player, run 1 of the read: days 1553, earned 13562, paid summed 7582, goal paid 37.8%; done 7.0 (most 7 on 8 of 8); last goal's day median None on 0 of 8 seeds
+  no strategy (the model's defaults), run 1 of the read: days 1374, earned 9185, paid summed 2957, goal paid 14.7%; done 7.0 (most 7 on 8 of 8); last goal's day median None on 0 of 8 seeds
+  the reference opening, from the same start, that run: days 1308, earned 8883, paid summed 0, goal paid 0.0%; done 7.0 (most 7 on 8 of 8); last goal's day median None on 0 of 8 seeds
+== read_variant_games_strategy.txt
+  the skilled player, run 1 of the read: days 1263, earned 7712, paid summed 4560, goal paid 22.7%; done 7.0 (most 7 on 8 of 8); last goal's day median None on 0 of 8 seeds
+== confirm_old_player_career_axes.txt
+  nationalist: run-1 projects both done, median day 1274.5 (8 of 8); rank 5 in run 2, median day 1133.0 (6 of 8); Telescope in run 3, median day 1537.5 (6 of 8); career days to it, median 4097.0; run 1 days median 1404.5
+  humanist: run-1 projects both done, median day 1274.5 (8 of 8); rank 5 in run 2, median day 1133.5 (8 of 8); Telescope in run 3, median day 1786.5 (8 of 8); career days to it, median 4326.0; run 1 days median 1404.5
+  rationalist: run-1 projects both done, median day 1274.5 (8 of 8); rank 5 in run 2, median day 1133.0 (6 of 8); Telescope in run 3, median day 1406.0 (6 of 8); career days to it, median 3968.0; run 1 days median 1404.5
+== old_player_career_axes.txt
+  nationalist: run-1 projects both done, median day 1298.0 (8 of 8); rank 5 in run 2, median day 1132.0 (8 of 8); Telescope in run 3, median day 1542.0 (8 of 8); career days to it, median 4104.0; run 1 days median 1415.0; run 1 credits median 10978
+== old_player_career_axes_other.txt
+  humanist: run-1 projects both done, median day 1298.0 (8 of 8); rank 5 in run 2, median day 1131.5 (8 of 8); Telescope in run 3, median day 1908.0 (8 of 8); career days to it, median 4493.0; run 1 days median 1415.0
+  rationalist: run-1 projects both done, median day 1298.0 (8 of 8); rank 5 in run 2, median day 1131.5 (6 of 8); Telescope in run 3, median day 1414.0 (6 of 8); career days to it, median 3971.0; run 1 days median 1415.0

@@ -85,7 +85,7 @@ a step one batch, local or `--farm DIR` (docs/experiments.md), played `--bank`; 
   may read the content tables and the config directly (Matt, 2026-11-30; rulings/sim-players.md).
   The oracle also takes the privileged seats `Player::state()`, `Player::session()` and
   `Player::fork()` (a copy of the game to play ahead on); the planners read the session
-  (rules, config, state), and the one under the author forks. The other rungs read the
+  (rules, config, state). The other rungs read the
   view alone. Every player acts only through `apply`.
 - **Game time only.** A player acts at a look, then says how many ticks to skip to its next
   (`Agent::next_look`, below): no speed or attention setting touches a game. Real time is a
@@ -177,8 +177,8 @@ The ceiling: the author steered by rollouts on copies of the game, the future in
 ## The planner (`planner/`)
 
 A model of the economy read from content ([planner.md](planner.md)), under the author (189,
-the `econ` knob: what to build and research is the model's, the engine deciding between its
-picks and between the run's strategies on forks): the skilled tier (191). 188's standalone
+the `econ` knob: what to build and research is the model's, on a strategy searched
+offline, [strategies.md](strategies.md); no rollouts, 197): the skilled tier (191). 188's standalone
 `planner` player is gone; its model stays. That page also holds the reference opening.
 
 **For Act 2 the player would need** (not built; planner.md, *Beyond Act 1*): each

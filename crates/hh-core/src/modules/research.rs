@@ -39,6 +39,21 @@ pub fn visible(g: &GameState, item: &Research) -> bool {
         && (g.career.researched.contains(&item.id) || shows(g, &item.visible_when))
 }
 
+/// The building whose first copy would show `item` (197, for sim players that plan
+/// through the research market): the item is hidden only by its group's `reveal_when`,
+/// and that is an event whose condition is owning one of a building. None when it is
+/// shown already, or hidden for another reason.
+pub fn revealed_by<'a>(g: &GameState, item: &'a Research) -> Option<&'a str> {
+    if flag_held(g, item) || shows(g, &item.reveal_when) || !(g.career.researched.contains(&item.id) || shows(g, &item.visible_when)) {
+        return None;
+    }
+    let Visibility::EventCompleted { event } = &item.reveal_when else { return None };
+    match crate::content::content().event(event).map(|e| &e.condition) {
+        Some(crate::content::Condition::BuildingOwned { building, count: 1 }) => Some(building.as_str()),
+        _ => None,
+    }
+}
+
 /// A career-flag item whose flag is set: bought for good, never shown again.
 pub fn flag_held(g: &GameState, item: &Research) -> bool {
     matches!(&item.effect, Some(ResearchEffect::CareerFlag { flag }) if g.career.flags.contains(flag))

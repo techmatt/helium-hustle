@@ -42,6 +42,7 @@ node scripts/wasm-speed.mjs                   # the same in wasm (on web/src/was
 $S params --write                             # docs/rules param tables from REGISTRY (a test fails when stale)
 $S playlog C:/Code/gdrive-sync/helium-hustle/playlogs/<career>.jsonl   # a human's career (--json: one line)
 $S vs-human C:/Code/gdrive-sync/helium-hustle/playlogs/<career>.jsonl  # the sim players beside it
+$S strategy read new --reference              # the skilled player on its searched strategies (strategies.md; `search` finds them)
 $S accelerate --seed 3                        # debug: the autopilot (Accelerators)
 ```
 

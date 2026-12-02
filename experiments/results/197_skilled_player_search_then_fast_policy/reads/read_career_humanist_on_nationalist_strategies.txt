@@ -1,0 +1,46 @@
+read from a new game, run by run, committed to the humanist axis on seeds 201..208
+strategies [career] of configs/sim/strategies.json, searched on rules revision 63 (seeds [1, 2, 3, 4, 5, 6])
+  run 1: spare steps only on cloud_compute; hurry a goal that fits the run; boredom tool on; pay the goal from 0% of the run; buy what pays back within 100% of the days left and nets 0% over its cost; up to 1 extra processor(s) a line
+  run 2: spare steps on the best credit command open; hurry a goal that fits the run; boredom tool on; pay the goal from 30% of the run; buy what pays back within 70% of the days left and nets 0% over its cost; up to 1 extra processor(s) a line
+  run 3: spare steps on the best credit command open, and on one that adds no boredom once credits have no use; hurry a goal that fits the run; boredom tool on; pay the goal from 0% of the run; buy what pays back within 70% of the days left and nets 0% over its cost; up to 1 extra processor(s) a line
+
+the skilled player, run 1 of the read
+| seed | run | days | end | earned | paid, summed | goal paid | done |
+|---|---|---|---|---|---|---|---|
+| 201 | 1 | 1102 | forced | 9030 | 0 | 0.0% | 6 (day 996) |
+| 202 | 1 | 1108 | forced | 9312 | 0 | 0.0% | 6 (day 964) |
+| 203 | 1 | 1102 | forced | 9713 | 0 | 0.0% | 6 (day 994) |
+| 204 | 1 | 1108 | forced | 9487 | 0 | 0.0% | 6 (day 979) |
+| 205 | 1 | 1111 | forced | 9577 | 0 | 0.0% | 6 (day 969) |
+| 206 | 1 | 1110 | forced | 9045 | 0 | 0.0% | 6 (day 991) |
+| 207 | 1 | 1099 | forced | 8731 | 0 | 0.0% | 6 (day 1019) |
+| 208 | 1 | 1111 | forced | 9689 | 0 | 0.0% | 6 (day 961) |
+| median | | 1108 | | 9399 | 0 | 0.0% | 6 |
+
+the skilled player, run 2 of the read
+| seed | run | days | end | earned | circuits | credits | science | titanium | paid, summed | goal paid | done |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 201 | 2 | 1068 | retired | 6905 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 (day 1065) |
+| 202 | 2 | 1199 | retired | 9017 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 (day 1195) |
+| 203 | 2 | 1122 | retired | 7920 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 (day 1118) |
+| 204 | 2 | 1181 | retired | 8753 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 (day 1178) |
+| 205 | 2 | 1181 | retired | 8707 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 (day 1181) |
+| 206 | 2 | 1068 | retired | 6905 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 (day 1065) |
+| 207 | 2 | 1078 | retired | 6980 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 (day 1072) |
+| 208 | 2 | 1054 | retired | 7070 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 (day 1048) |
+| median | | 1100 | | 7495 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 |
+
+the skilled player, run 3 of the read
+| seed | run | days | end | earned | circuits | credits | science | titanium | paid, summed | goal paid | done |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 201 | 3 | 1209 | forced | 4898 | 638 | 2100 | 1500 | 415 | 4653 | 357.1% | 7 |
+| 202 | 3 | 1193 | forced | 5650 | 629 | 2100 | 1467 | 387 | 4583 | 348.5% | 7 |
+| 203 | 3 | 1199 | forced | 5977 | 633 | 2100 | 1494 | 392 | 4619 | 351.8% | 7 |
+| 204 | 3 | 1199 | forced | 6027 | 633 | 2100 | 1492 | 392 | 4617 | 351.6% | 7 |
+| 205 | 3 | 1193 | forced | 5797 | 629 | 2100 | 1469 | 388 | 4586 | 348.9% | 7 |
+| 206 | 3 | 1209 | forced | 4898 | 638 | 2100 | 1500 | 415 | 4653 | 357.1% | 7 |
+| 207 | 3 | 1197 | forced | 5846 | 633 | 2100 | 1484 | 389 | 4606 | 350.4% | 7 |
+| 208 | 3 | 1199 | forced | 5709 | 633 | 2100 | 1494 | 392 | 4619 | 351.8% | 7 |
+| median | | 1199 | | 5753 | 633 | 2100 | 1493 | 392 | 4618 | 351.7% | 7 |
+
+8 careers of 3 run(s) in 1.32 s wall on 6 threads

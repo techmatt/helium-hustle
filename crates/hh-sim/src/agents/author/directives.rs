@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 use hh_core::{Fx, View};
 
 use super::{DREAM, MAIN, MARKET, PROJECTS, RESEARCH};
-use crate::agents::{amount, cap, command_cost, command_unlocked};
+use crate::agents::{amount, cap, command_cost, command_unlocked, roles};
 
 /// Goals a planner sets on top of the author's own choices (the oracle,
 /// docs/agents.md). Unset, the author plays as itself.
@@ -128,14 +128,13 @@ impl Directives {
         if self.no_tool {
             return None;
         }
+        let dream = Some(roles::dream()).filter(|d| !d.is_empty());
         if self.sustain && self.planned {
-            return Some("dream");
+            return dream;
         }
         match self.commit.as_deref() {
-            Some("humanist") => Some("dream"),
-            Some("rationalist") => Some("theorize"),
-            Some(_) => None,
-            None => self.sustain.then_some("dream"),
+            Some(axis) => roles::tool_command(axis),
+            None => dream.filter(|_| self.sustain),
         }
     }
 
@@ -146,14 +145,9 @@ impl Directives {
             return None;
         }
         if self.sustain && self.planned && self.commit.is_some() {
-            return Some("dream_protocols");
+            return roles::research_of(roles::dream());
         }
-        match self.commit.as_deref() {
-            Some("humanist") => Some("dream_protocols"),
-            Some("rationalist") => Some("thought_experiments"),
-            Some("nationalist") => Some("recreation_dome_blueprints"),
-            _ => None,
-        }
+        self.commit.as_deref().and_then(roles::tool_research)
     }
 
     /// Committed, the research opening Fund (shown once Friends in High Places starts),
@@ -161,7 +155,7 @@ impl Directives {
     /// it waited all run 2 on science it couldn't make).
     pub(super) fn fund_research(&self) -> &'static [&'static str] {
         if self.commit.is_some() {
-            &["basic_blueprints", "advanced_blueprints", "geopolitical_intelligence"]
+            super::plain::FUND_RESEARCH
         } else {
             &[]
         }
@@ -179,19 +173,23 @@ impl Directives {
                 }
             }
             ranked.sort_by_key(|x| std::cmp::Reverse(x.1));
-            let dome = "recreation_dome";
-            let half = v.boredom.amount.mul_int(2) >= v.boredom.cap;
+            // The axis's boredom tool when it is a building (content: the Nationalist's
+            // Recreation Dome).
             if self.no_tool {
-                ranked.retain(|(id, _)| id != dome);
-            } else if axis == "nationalist" && half && v.buildings.iter().any(|b| b.id == dome && b.unlocked) {
-                ranked.retain(|(id, _)| id != dome);
-                ranked.insert(0, (dome.to_string(), i64::MAX));
+                // Tools off: no axis's boredom building is bought.
+                ranked.retain(|(id, _)| !roles::tool_buildings().contains(&id.as_str()));
+            } else if let Some(dome) = roles::tool_building(axis) {
+                let half = v.boredom.amount.mul_int(2) >= v.boredom.cap;
+                if half && v.buildings.iter().any(|b| b.id == dome && b.unlocked) {
+                    ranked.retain(|(id, _)| id != dome);
+                    ranked.insert(0, (dome.to_string(), i64::MAX));
+                }
             }
         }
         // Banking for the projects (committed): science made before they open
         // (Fund's research and their science; a 131 trace had no lab until
         // run-1 day 1,162).
-        let lab = "research_lab";
+        let lab = roles::maker("science");
         let labs = v.building(lab).filter(|b| b.unlocked).map(|b| b.owned);
         if self.commit.is_some() && !self.planned && self.banking(v) && labs.is_some_and(|n| n < BANK_LABS) {
             ranked.retain(|(id, _)| id != lab);
@@ -261,14 +259,14 @@ impl Directives {
     /// entry short, of a building unlocked now. An act's capstone waits on it.
     pub(super) fn building_out(&self, v: &View) -> bool {
         let short = |id: &str, n: u32| v.buildings.iter().any(|b| b.id == id && b.unlocked && b.owned < n);
-        short("research_lab", self.labs) || self.build.iter().any(|(id, n)| short(id, *n))
+        short(roles::maker("science"), self.labs) || self.build.iter().any(|(id, n)| short(id, *n))
     }
 
     /// How far a plan's build-out has come (178): the labs and build-order counts owned,
     /// each up to its count.
     pub(super) fn build_progress(&self, v: &View) -> u32 {
         let owned = |id: &str, n: u32| v.buildings.iter().find(|b| b.id == id).map_or(0, |b| b.owned.min(n));
-        owned("research_lab", self.labs) + self.build.iter().map(|(id, n)| owned(id, *n)).sum::<u32>()
+        owned(roles::maker("science"), self.labs) + self.build.iter().map(|(id, n)| owned(id, *n)).sum::<u32>()
     }
 
     /// Whether project `id` is pushed (funded with everything to spare).

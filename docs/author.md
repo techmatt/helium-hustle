@@ -93,7 +93,7 @@ one purchase, then it is asked again), so the builder's weights, `RESEARCH`'s or
 plan's `build`, `labs` and `research` play no part, and nothing is bought from spare
 credits. A look ends at a retirement. What else yields to it: planner.md, *What yields under
 the planner*. Since 191: Fund seats no more processors than the model's credits a day pay
-for; the spare steps idle when the planner's strategy says so (`quiet`); the boredom tool
+for; the spare steps run the credit command the planner's model picks (`Brain::filler`); the boredom tool
 takes processors by its relief a step as the view gives it (Theorize's small relief takes
 many), and one whose step relieves less than a day's growth takes only spare processors,
 never Fund's seat; the `tool` and `promote` knobs at 0 switch the tool and Promote off. A plan's `only` (the reference opening) makes the author a fixed script:

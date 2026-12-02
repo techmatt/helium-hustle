@@ -35,7 +35,9 @@ Checks:
   plays a skilled career as long as the human's: minutes, so on request only.
 - checkpoints: a saved debug checkpoint (web/public/checkpoints/index.json) made on a rules
   revision other than `RULES_REVISION`: stale, the debug menu marks it (docs/checkpoints.md;
-  regenerate with `hh-sim checkpoints make`, about a minute).
+  regenerate with `hh-sim checkpoints make`, about a second). Also a start of the skilled
+  player's stored strategies (configs/sim/strategies.json) searched on another revision
+  (docs/strategies.md; `hh-sim strategy regenerate`).
 - checks: one of the checks above crashed (its exception); the rest may not have run.
 """
 
@@ -396,6 +398,13 @@ def check_checkpoints():
     if made and made != [now]:
         warn("checkpoints", f"the saved debug checkpoints were made on rules revision {', '.join(map(str, made))} "
                             f"(this is {now}): stale; regenerate with `hh-sim checkpoints make`")
+    strategies = ROOT / "configs" / "sim" / "strategies.json"
+    if strategies.exists():
+        starts = json.loads(strategies.read_text(encoding="utf-8")).get("starts", {})
+        old = sorted(k for k, s in starts.items() if s.get("rules_revision") != now)
+        if old:
+            warn("checkpoints", f"the skilled player's strategies for {', '.join(old)} were searched on another rules revision "
+                                f"(this is {now}): stale; regenerate with `hh-sim strategy regenerate` (docs/strategies.md)")
 
 
 def main():

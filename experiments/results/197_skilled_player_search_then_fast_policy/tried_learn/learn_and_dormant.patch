@@ -1,0 +1,164 @@
+diff --git a/crates/hh-core/src/modules/research.rs b/crates/hh-core/src/modules/research.rs
+index aef2557..1b0e047 100644
+--- a/crates/hh-core/src/modules/research.rs
++++ b/crates/hh-core/src/modules/research.rs
+@@ -54,6 +54,13 @@ pub fn revealed_by<'a>(g: &GameState, item: &'a Research) -> Option<&'a str> {
+     }
+ }
+ 
++/// Whether `item` shows now only because of something that happened this run (an event:
++/// Propellant Synthesis after four shipments) and has never been bought: a run that
++/// buys it leaves it shown in every later run (197, for sim players).
++pub fn found_this_run(g: &GameState, item: &Research) -> bool {
++    visible(g, item) && !g.career.researched.contains(&item.id) && matches!(item.visible_when, Visibility::EventCompleted { .. })
++}
++
+ /// A career-flag item whose flag is set: bought for good, never shown again.
+ pub fn flag_held(g: &GameState, item: &Research) -> bool {
+     matches!(&item.effect, Some(ResearchEffect::CareerFlag { flag }) if g.career.flags.contains(flag))
+diff --git a/crates/hh-sim/src/agents/planner/under.rs b/crates/hh-sim/src/agents/planner/under.rs
+index 1825b67..3bc9e51 100644
+--- a/crates/hh-sim/src/agents/planner/under.rs
++++ b/crates/hh-sim/src/agents/planner/under.rs
+@@ -1279,7 +1279,12 @@ impl Brain {
+         }
+         let side = merged(&projects);
+         let mut side_done = false;
+-        for need in needs {
++        // Before the strategy's pay day the goal asks for nothing at all (197): no step,
++        // no research of its own (Fund's, the boredom tool's), no chain. The run builds
++        // its engine first; with the goal's research ahead of the engine's, a run 2
++        // spent its science on Fund's research and never built the engine.
++        let dormant = !self.paying(v);
++        for need in needs.iter().filter(|_| !dormant) {
+             let mut basket: Basket = Vec::new();
+             match need {
+                 Need::Project(..) => {
+@@ -1593,7 +1598,24 @@ impl Brain {
+     /// `side`: processors on the author's side programs but Fund's and the market's;
+     /// `funding`: on Fund.
+     pub fn propose(&mut self, s: &Session, v: &View, dir: &Directives, side: i64, funding: i64) -> Offer {
+-        let offer = self.propose_inner(s, v, dir, side, funding);
++        let mut offer = self.propose_inner(s, v, dir, side, funding);
++        // With the strategy's `learn` (197): a free research slot buys the cheapest
++        // research this run has found that no run has bought yet (content: one shown by an
++        // event of the run), so every later run starts with it shown.
++        if self.strat.learn && offer.research.is_none() {
++            let c = content();
++            offer.research = v
++                .research
++                .iter()
++                .filter(|r| r.visible && !r.done && !roles::only_a_flag(r.id))
++                .filter(|r| c.research.iter().any(|x| x.id.as_str() == &*r.id && hh_core::modules::research::found_this_run(&s.state, x)))
++                .min_by_key(|r| r.cost)
++                .map(|r| r.id.to_string());
++            // (A research slot in use keeps the labs running.)
++            if offer.research.is_some() {
++                self.idle.retain(|id| !v.building(id).is_some_and(|b| b.produces.contains_key("science")));
++            }
++        }
+         // With the strategy's `rest` (197): while nothing is being bought and no goal
+         // still owes credits, the spare steps leave a command that adds boredom for the
+         // best that adds none. Credits with no use are not worth the run's days.
+diff --git a/crates/hh-sim/src/agents/strategy.rs b/crates/hh-sim/src/agents/strategy.rs
+index 9c5f4b3..bafe124 100644
+--- a/crates/hh-sim/src/agents/strategy.rs
++++ b/crates/hh-sim/src/agents/strategy.rs
+@@ -58,6 +58,10 @@ pub struct Strategy {
+     /// longer on what its buildings make.
+     #[serde(default)]
+     pub rest: bool,
++    /// A free research slot buys research this run has found that no run has bought yet,
++    /// so later runs start with it shown (Propellant Synthesis, found by shipping).
++    #[serde(default)]
++    pub learn: bool,
+     /// The axis's boredom tool is used.
+     #[serde(default = "yes")]
+     pub tool: bool,
+@@ -97,7 +101,7 @@ fn one() -> u32 {
+ 
+ impl Default for Strategy {
+     fn default() -> Self {
+-        Strategy { earn: None, export: None, export_first: false, shortcuts: true, rest: false, tool: true, pay_from: 0, fit: 70, margin: 0, procs: 1 }
++        Strategy { earn: None, export: None, export_first: false, shortcuts: true, rest: false, learn: false, tool: true, pay_from: 0, fit: 70, margin: 0, procs: 1 }
+     }
+ }
+ 
+@@ -114,9 +118,10 @@ impl Strategy {
+             None => String::new(),
+         };
+         format!(
+-            "{earn}{}{export}; {}; {}; pay the goal from {}% of the run; buy what pays back within {}% of the days left and nets {}% over its cost; up to {} extra processor(s) a line",
++            "{earn}{}{export}; {}{}; {}; pay the goal from {}% of the run; buy what pays back within {}% of the days left and nets {}% over its cost; up to {} extra processor(s) a line",
+             if self.rest { ", and on one that adds no boredom once credits have no use" } else { "" },
+             if self.shortcuts { "hurry a goal that fits the run" } else { "buy nothing just to hurry the goal" },
++            if self.learn { "; buy research found this run, for the runs after" } else { "" },
+             if self.tool { "boredom tool on" } else { "no boredom tool" },
+             self.pay_from,
+             self.fit,
+diff --git a/crates/hh-sim/src/strategize.rs b/crates/hh-sim/src/strategize.rs
+index c106c5a..376bb49 100644
+--- a/crates/hh-sim/src/strategize.rs
++++ b/crates/hh-sim/src/strategize.rs
+@@ -33,9 +33,11 @@ pub struct Outcome {
+     pub run: u32,
+     pub days: u64,
+     pub forced: bool,
+-    /// Main quests done and kept projects completed, in the career.
++    /// Main quests done and kept projects completed, in the career, and the research an
++    /// event showed that the career has bought (it stays shown in later runs).
+     pub done: i64,
+-    /// The run day the last of them was done in this run (none this run: unset).
++    /// The run day the last quest or project of them was done in this run (none this
++    /// run: unset).
+     pub finished: Option<u64>,
+     /// Paid into the goal, thousandths: the quest's project (each cost's paid share,
+     /// summed) or rank (score over the rank's), plus every other kept project's.
+@@ -95,10 +97,15 @@ fn play_agent(state: &GameState, a: &mut dyn Agent, mut trace: Option<&mut Strin
+     let axes: Vec<&str> = content().commands.iter().filter_map(|x| if let Some(CommandEffect::Fund { axis }) = &x.effect { Some(axis.as_str()) } else { None }).collect();
+     let score_now = |g: &GameState| axes.iter().map(|a| hh_core::modules::ideology::score(g, a)).max().unwrap_or(Fx::ZERO);
+     let mut best_score = score_now(&s.state);
++    // Main quests done and kept projects completed: the goals whose day counts.
+     let goals = |g: &GameState| {
+         let c = content();
+         c.events.iter().filter(|e| e.is_chain() && g.career.completed_quests.contains(&e.id)).count() + c.projects.iter().filter(|x| x.scope != Scope::Run && hh_core::modules::projects::completed(g, &x.id)).count()
+     };
++    // Research an event of some run showed and the career has bought: it stays shown in
++    // every later run (what a run leaves that the next one keeps). Counted with the goals
++    // done, not in the day the last goal was done.
++    let learned = |g: &GameState| content().research.iter().filter(|x| g.career.researched.contains(&x.id) && matches!(x.visible_when, hh_core::content::Visibility::EventCompleted { .. })).count();
+     let mut done_now = goals(&s.state);
+     let mut finished = None;
+     // The run's goal project: the quest's at the start (a goal done in the run moves the
+@@ -183,7 +190,7 @@ fn play_agent(state: &GameState, a: &mut dyn Agent, mut trace: Option<&mut Strin
+             paid = map;
+         }
+     }
+-    let out = Outcome { run, days, forced, done: done as i64, finished, progress, least, kept: kept as i64, credits: credits.floor_int(), paid };
++    let out = Outcome { run, days, forced, done: (done + learned(&s.state)) as i64, finished, progress, least, kept: kept as i64, credits: credits.floor_int(), paid };
+     Ok((out, s.state))
+ }
+ 
+@@ -224,12 +231,13 @@ fn dims() -> (Vec<Vec<Set>>, Vec<Vec<Set>>) {
+     let pay_coarse: Vec<Set> = [0u32, 30, 60].into_iter().map(|x| Box::new(move |s: &mut Strategy| s.pay_from = x) as Set).collect();
+     let tool: Vec<Set> = vec![Box::new(|s| s.tool = true), Box::new(|s| s.tool = false)];
+     let shortcuts: Vec<Set> = vec![Box::new(|s| s.shortcuts = true), Box::new(|s| s.shortcuts = false)];
++    let learn: Vec<Set> = vec![Box::new(|s| s.learn = false), Box::new(|s| s.learn = true)];
+     let rest: Vec<Set> = vec![Box::new(|s| s.rest = false), Box::new(|s| s.rest = true)];
+     let pay: Vec<Set> = [0u32, 10, 20, 30, 40, 50, 60, 75].into_iter().map(|x| Box::new(move |s: &mut Strategy| s.pay_from = x) as Set).collect();
+     let fit: Vec<Set> = [40u32, 55, 70, 85, 100].into_iter().map(|x| Box::new(move |s: &mut Strategy| s.fit = x) as Set).collect();
+     let margin: Vec<Set> = [0u32, 25, 50, 100, 200].into_iter().map(|x| Box::new(move |s: &mut Strategy| s.margin = x) as Set).collect();
+     let procs: Vec<Set> = [0u32, 1, 2, 3].into_iter().map(|x| Box::new(move |s: &mut Strategy| s.procs = x) as Set).collect();
+-    (vec![earn, export, tool, shortcuts, rest, pay_coarse], vec![procs, pay, fit, margin, first])
++    (vec![earn, export, tool, shortcuts, rest, pay_coarse], vec![procs, pay, fit, margin, first, learn])
+ }
+ 
+ fn score_text(key: [i64; 6], n: i64) -> String {
+@@ -733,6 +741,6 @@ mod tests {
+         reseed(&mut h, 8);
+         assert!(g.rng.iter().all(|(k, s)| serde_json::to_string(s).ok() != serde_json::to_string(&h.rng[k]).ok()));
+         let (lines, timing) = dims();
+-        assert!(lines.len() == 6 && timing.len() == 5 && lines.iter().chain(&timing).all(|x| x.len() >= 2));
++        assert!(lines.len() == 6 && timing.len() == 6 && lines.iter().chain(&timing).all(|x| x.len() >= 2));
+     }
+ }

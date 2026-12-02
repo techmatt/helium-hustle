@@ -1,0 +1,32 @@
+read from checkpoint run3_telescope (Run 3: Telescope), run 3 day 0, its future reseeded per seed on seeds 301..308
+strategies [run3_telescope] of configs/sim/strategies.json, searched on rules revision 63 (seeds [1, 2, 3, 4, 5, 6])
+  run 3: spare steps on the best credit command open; buy nothing just to hurry the goal; boredom tool on; pay the goal from 40% of the run; buy what pays back within 85% of the days left and nets 50% over its cost; up to 0 extra processor(s) a line
+wrote 8 reseeded checkpoint files to out/keep/197_dumps_confirm/run3_telescope
+
+the skilled player, run 1 of the read
+| seed | run | days | end | earned | circuits | credits | science | titanium | paid, summed | goal paid | done |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 301 | 3 | 1707 | forced | 31463 | 341 | 20000 | 741 | 1070 | 22152 | 110.7% | 7 |
+| 302 | 3 | 1707 | forced | 31463 | 341 | 20000 | 741 | 1070 | 22152 | 110.7% | 7 |
+| 303 | 3 | 1707 | forced | 31463 | 341 | 20000 | 741 | 1070 | 22152 | 110.7% | 7 |
+| 304 | 3 | 1707 | forced | 31463 | 341 | 20000 | 741 | 1070 | 22152 | 110.7% | 7 |
+| 305 | 3 | 1707 | forced | 31463 | 341 | 20000 | 741 | 1070 | 22152 | 110.7% | 7 |
+| 306 | 3 | 1707 | forced | 31463 | 341 | 20000 | 741 | 1070 | 22152 | 110.7% | 7 |
+| 307 | 3 | 1707 | forced | 31463 | 341 | 20000 | 741 | 1070 | 22152 | 110.7% | 7 |
+| 308 | 3 | 1707 | forced | 31463 | 341 | 20000 | 741 | 1070 | 22152 | 110.7% | 7 |
+| median | | 1707 | | 31463 | 341 | 20000 | 741 | 1070 | 22152 | 110.7% | 7 |
+
+8 careers of 1 run(s) in 0.82 s wall on 6 threads
+
+the reference opening, from the same start, that run
+| seed | run | days | end | earned | circuits | credits | science | titanium | paid, summed | goal paid | done |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 301 | 3 | 1284 | forced | 8628 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 |
+| 302 | 3 | 1284 | forced | 8738 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 |
+| 303 | 3 | 1284 | forced | 8561 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 |
+| 304 | 3 | 1284 | forced | 8106 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 |
+| 305 | 3 | 1284 | forced | 8577 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 |
+| 306 | 3 | 1284 | forced | 8638 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 |
+| 307 | 3 | 1284 | forced | 8323 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 |
+| 308 | 3 | 1284 | forced | 8561 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 |
+| median | | 1284 | | 8569 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 |

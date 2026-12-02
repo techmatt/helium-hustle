@@ -95,7 +95,7 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   one (a scout run finds it; play is deterministic) and the complete-quest cheat finishes
   each quest left; the notice says so. Every scene up to the quest's act counts as seen.
   *Checkpoints (Matt, 2026-12-01; 193):* a quest with a saved checkpoint loads it instead
-  (live play in the page takes minutes since 191); a quest with none (later acts) keeps the
+  (live play in the page took minutes from 191 until 197's rollout-free player); a quest with none (later acts) keeps the
   behaviour above.
 - **Debug checkpoints (Matt, 2026-12-01; 193;** [checkpoints.md](../checkpoints.md)**).** A
   checkpoint is a saved game at the moment a quest becomes current, made natively by the
@@ -112,8 +112,8 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   a cheat action in the game's state; a stale one that loads plays as this build's save.
 - **The live autoplayer (Matt, 2026-11-28; 158).** A sim player Matt hands his live game to
   and takes back (web/README.md, *The autoplayer*): a debug toolbar in the bottom bar, cheats
-  on only: On/Off, Player (casual, medium, skilled: the planner under the author, its
-  rollouts included, 191; *default:* with no ideology, the Nationalist), Ideology (none or an axis,
+  on only: On/Off, Player (casual, medium, skilled: the planner under the author, on its
+  stored strategies with no rollouts, 197; *default:* with no ideology, the Nationalist), Ideology (none or an axis,
   which picks its axis plan); more
   parameters may come. It plays live at the speed set, through the UI's action path, with
   no stop conditions, waiting while a modal is open. Off saves a named checkpoint that

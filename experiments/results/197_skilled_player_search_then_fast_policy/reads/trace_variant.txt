@@ -1,0 +1,34 @@
+read from checkpoint run3_telescope (Run 3: Telescope), run 3 day 0, its future reseeded per seed on seeds 201..201
+strategies [run3_telescope] of experiments/results/197_skilled_player_search_then_fast_policy/variant_strategies.json, searched on rules revision 63 (seeds [1, 2, 3, 4, 5, 6])
+  run 3: spare steps on the best credit command open; buy nothing just to hurry the goal; boredom tool on; pay the goal from 75% of the run; buy what pays back within 70% of the days left and nets 0% over its cost; up to 1 extra processor(s) a line
+
+the skilled player, run 1 of the read
+| seed | run | days | end | earned | circuits | credits | science | titanium | paid, summed | goal paid | done |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 201 | 3 | 1553 | forced | 13201 | 205 | 6316 | 482 | 402 | 7405 | 36.9% | 7 |
+| median | | 1553 | | 13201 | 205 | 6316 | 482 | 402 | 7405 | 36.9% | 7 |
+
+1 careers of 1 run(s) in 0.37 s wall on 1 threads
+
+the first seed's looks that bought or researched:
+day 10: target excavator, credits 8, processors 1, gap 10; goal qdeep_space_telescope: 100000 days of 1120 left, 5/d (0 launches), score 0%/d; chain [excavator excavator excavator refinery solar_panel launch_pad]
+day 20: target excavator, credits 23, processors 1, gap 6; goal qdeep_space_telescope: 100000 days of 1110 left, 5/d (0 launches), score 0%/d; chain [excavator excavator refinery solar_panel launch_pad]
+day 26: target excavator, credits 0, processors 1, gap 10; goal qdeep_space_telescope: 100000 days of 1100 left, 5/d (0 launches), score 0%/d; chain [excavator refinery solar_panel launch_pad]
+day 42: target refinery, credits 1, processors 1, gap 10; goal qdeep_space_telescope: 100000 days of 1090 left, 5/d (0 launches), score 0%/d; chain [refinery solar_panel launch_pad]
+day 112: target solar_panel, credits 41, processors 1, gap 10; goal qdeep_space_telescope: 100000 days of 1020 left, 5/d (0 launches), score 0%/d; chain [solar_panel launch_pad]
+day 192: target launch_pad, credits 46, processors 1, gap 10; goal qdeep_space_telescope: 100000 days of 940 left, 5/d (0 launches), score 0%/d; chain [launch_pad]
+day 262: target refinery, credits 46, processors 1, gap 10; goal qdeep_space_telescope: 100000 days of 1160 left, 6/d (9 launches), score 0%/d; growth [refinery]
+day 382: target solar_panel, credits 338, processors 1, gap 7; goal qdeep_space_telescope: 100000 days of 1030 left, 6/d (9 launches), score 0%/d; chain [solar_panel smelter storage_depot solar_panel solar_panel fabricator research_lab propellant_synthesis ice_extractor ice_extractor electrolysis]
+day 401: target storage_depot, credits 60, processors 1, gap 10; goal qdeep_space_telescope: 100000 days of 1010 left, 6/d (9 launches), score 0%/d; chain [solar_panel solar_panel fabricator research_lab propellant_synthesis ice_extractor ice_extractor electrolysis]
+day 471: target -, credits 482, processors 1, gap 10; goal qdeep_space_telescope: 100000 days of 930 left, 6/d (9 launches), score 0%/d; chain [solar_panel fabricator research_lab propellant_synthesis ice_extractor ice_extractor electrolysis]
+day 501: target solar_panel, credits 457, processors 1, gap 10; goal qdeep_space_telescope: 100000 days of 900 left, 6/d (9 launches), score 0%/d; chain [solar_panel fabricator research_lab propellant_synthesis ice_extractor ice_extractor electrolysis]
+day 551: target fabricator, credits 564, processors 1, gap 10; goal qdeep_space_telescope: 100000 days of 850 left, 6/d (9 launches), score 0%/d; chain [fabricator research_lab propellant_synthesis ice_extractor ice_extractor electrolysis]
+day 637: target research_lab, credits 258, processors 1, gap 10; goal qdeep_space_telescope: 100000 days of 770 left, 6/d (9 launches), score 0%/d; chain [research_lab propellant_synthesis ice_extractor ice_extractor electrolysis]
+day 647: target excavator, credits 289, processors 1, gap 2; goal qdeep_space_telescope: 66666 days of 760 left, 6/d (9 launches), score 0%/d; growth [propellant_synthesis ice_extractor ice_extractor electrolysis solar_panel excavator refinery]; ahead [solar_panel]
+day 719: target -, credits 366, processors 1, gap 10; goal qdeep_space_telescope: 66604 days of 700 left, 6/d (9 launches), score 0%/d; growth [propellant_synthesis ice_extractor ice_extractor electrolysis solar_panel excavator refinery]; ahead [solar_panel]
+day 729: target ice_extractor, credits 80, processors 1, gap 10; goal qdeep_space_telescope: 66584 days of 690 left, 6/d (9 launches), score 0%/d; chain [electrolysis excavator refinery]
+day 785: target excavator, credits 10, processors 1, gap 10; goal qdeep_space_telescope: 66528 days of 530 left, 12/d (9 launches), score 0%/d; chain [excavator refinery]
+day 795: target -, credits 211, processors 1, gap 10; goal qdeep_space_telescope: 66518 days of 590 left, 18/d (16 launches), score 0%/d; wait []
+day 1012: target recreation_dome, credits 1941, processors 1, gap 10; goal qdeep_space_telescope: 66401 days of 460 left, 18/d (16 launches), score 0%/d; chain [recreation_dome]
+day 1068: target -, credits 2156, processors 1, gap 4; goal qdeep_space_telescope: 66458 days of 490 left, 18/d (16 launches), score 0%/d; wait []
+

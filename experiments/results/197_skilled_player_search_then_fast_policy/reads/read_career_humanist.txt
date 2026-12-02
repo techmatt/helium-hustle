@@ -1,0 +1,59 @@
+read from a new game, run by run, committed to the humanist axis on seeds 201..208
+strategies [career_humanist] of configs/sim/strategies.json, searched on rules revision 63 (seeds [1, 2, 3, 4, 5, 6])
+  run 1: spare steps only on cloud_compute; hurry a goal that fits the run; boredom tool on; pay the goal from 0% of the run; buy what pays back within 100% of the days left and nets 0% over its cost; up to 1 extra processor(s) a line
+  run 2: spare steps on the best credit command open; hurry a goal that fits the run; boredom tool on; pay the goal from 50% of the run; buy what pays back within 85% of the days left and nets 0% over its cost; up to 1 extra processor(s) a line
+  run 3: spare steps on the best credit command open, and on one that adds no boredom once credits have no use; buy nothing just to hurry the goal; boredom tool on; pay the goal from 10% of the run; buy what pays back within 70% of the days left and nets 0% over its cost; up to 1 extra processor(s) a line
+
+the skilled player, run 1 of the read
+| seed | run | days | end | earned | paid, summed | goal paid | done |
+|---|---|---|---|---|---|---|---|
+| 201 | 1 | 1102 | forced | 9030 | 0 | 0.0% | 6 (day 996) |
+| 202 | 1 | 1108 | forced | 9312 | 0 | 0.0% | 6 (day 964) |
+| 203 | 1 | 1102 | forced | 9713 | 0 | 0.0% | 6 (day 994) |
+| 204 | 1 | 1108 | forced | 9487 | 0 | 0.0% | 6 (day 979) |
+| 205 | 1 | 1111 | forced | 9577 | 0 | 0.0% | 6 (day 969) |
+| 206 | 1 | 1110 | forced | 9045 | 0 | 0.0% | 6 (day 991) |
+| 207 | 1 | 1099 | forced | 8731 | 0 | 0.0% | 6 (day 1019) |
+| 208 | 1 | 1111 | forced | 9689 | 0 | 0.0% | 6 (day 961) |
+| median | | 1108 | | 9399 | 0 | 0.0% | 6 |
+
+the skilled player, run 2 of the read
+| seed | run | days | end | earned | circuits | credits | science | titanium | paid, summed | goal paid | done |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 201 | 2 | 1083 | retired | 7210 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 (day 1079) |
+| 202 | 2 | 1108 | retired | 6995 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 (day 1104) |
+| 203 | 2 | 1095 | retired | 7010 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 (day 1089) |
+| 204 | 2 | 1117 | retired | 7110 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 (day 1116) |
+| 205 | 2 | 1119 | retired | 7170 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 (day 1117) |
+| 206 | 2 | 1083 | retired | 7190 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 (day 1075) |
+| 207 | 2 | 1084 | retired | 7220 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 (day 1079) |
+| 208 | 2 | 1090 | retired | 7170 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 (day 1089) |
+| median | | 1092 | | 7170 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 |
+
+the skilled player, run 3 of the read
+| seed | run | days | end | earned | circuits | credits | science | titanium | paid, summed | goal paid | done |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 201 | 3 | 2931 | forced | 14253 | 750 | 2100 | 1600 | 530 | 4980 | 400.0% | 9 (day 2382) |
+| 202 | 3 | 2517 | retired | 11325 | 750 | 2100 | 1600 | 530 | 4980 | 400.0% | 9 (day 2514) |
+| 203 | 3 | 2520 | retired | 11141 | 750 | 2100 | 1600 | 530 | 4980 | 400.0% | 9 (day 2520) |
+| 204 | 3 | 2517 | retired | 11501 | 750 | 2100 | 1600 | 530 | 4980 | 400.0% | 9 (day 2515) |
+| 205 | 3 | 2936 | forced | 14191 | 750 | 2100 | 1600 | 530 | 4980 | 400.0% | 9 (day 2392) |
+| 206 | 3 | 2932 | forced | 14062 | 750 | 2100 | 1600 | 530 | 4980 | 400.0% | 9 (day 2382) |
+| 207 | 3 | 2518 | retired | 11273 | 750 | 2100 | 1600 | 530 | 4980 | 400.0% | 9 (day 2516) |
+| 208 | 3 | 2935 | forced | 14047 | 750 | 2100 | 1600 | 530 | 4980 | 400.0% | 9 (day 2392) |
+| median | | 2725 | | 12774 | 750 | 2100 | 1600 | 530 | 4980 | 400.0% | 9 |
+
+8 careers of 3 run(s) in 2.21 s wall on 6 threads
+
+the reference opening, from the same start, that run
+| seed | run | days | end | earned | paid, summed | goal paid | done |
+|---|---|---|---|---|---|---|---|
+| 201 | 1 | 1285 | forced | 8202 | 0 | 0.0% | 4 (day 620) |
+| 202 | 1 | 1285 | forced | 8149 | 0 | 0.0% | 4 (day 711) |
+| 203 | 1 | 1285 | forced | 8659 | 0 | 0.0% | 4 (day 623) |
+| 204 | 1 | 1285 | forced | 8279 | 0 | 0.0% | 4 (day 619) |
+| 205 | 1 | 1285 | forced | 8439 | 0 | 0.0% | 4 (day 714) |
+| 206 | 1 | 1285 | forced | 8556 | 0 | 0.0% | 4 (day 619) |
+| 207 | 1 | 1285 | forced | 8713 | 0 | 0.0% | 4 (day 621) |
+| 208 | 1 | 1285 | forced | 7547 | 0 | 0.0% | 4 (day 621) |
+| median | | 1285 | | 8359 | 0 | 0.0% | 4 |

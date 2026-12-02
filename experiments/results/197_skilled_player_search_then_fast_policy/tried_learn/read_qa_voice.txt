@@ -1,0 +1,45 @@
+read from checkpoint qa_voice (1.5 — Friends in High Places), run 1 day 617, its future reseeded per seed on seeds 201..208
+strategies [qa_voice] of configs/sim/strategies.json, searched on rules revision 63 (seeds [1, 2, 3, 4, 5, 6])
+  run 1: spare steps only on cloud_compute; hurry a goal that fits the run; buy research found this run, for the runs after; boredom tool on; pay the goal from 0% of the run; buy what pays back within 40% of the days left and nets 0% over its cost; up to 1 extra processor(s) a line
+wrote 8 reseeded checkpoint files to out/keep/197_dumps/qa_voice
+
+the skilled player, run 1 of the read
+| seed | run | days | end | earned | paid, summed | goal paid | done |
+|---|---|---|---|---|---|---|---|
+| 201 | 1 | 1302 | forced | 5809 | 0 | 0.0% | 7 (day 1180) |
+| 202 | 1 | 1302 | forced | 6799 | 0 | 0.0% | 7 (day 1180) |
+| 203 | 1 | 1302 | forced | 6606 | 0 | 0.0% | 7 (day 1180) |
+| 204 | 1 | 1302 | forced | 6076 | 0 | 0.0% | 7 (day 1180) |
+| 205 | 1 | 1306 | forced | 5839 | 0 | 0.0% | 7 (day 1180) |
+| 206 | 1 | 1302 | forced | 6347 | 0 | 0.0% | 7 (day 1180) |
+| 207 | 1 | 1302 | forced | 6287 | 0 | 0.0% | 7 (day 1180) |
+| 208 | 1 | 1302 | forced | 6147 | 0 | 0.0% | 7 (day 1180) |
+| median | | 1302 | | 6217 | 0 | 0.0% | 7 |
+
+8 careers of 1 run(s) in 0.41 s wall on 6 threads
+
+no strategy (the model's defaults), run 1 of the read
+| seed | run | days | end | earned | credits | regolith | science | paid, summed | goal paid | done |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 201 | 1 | 1321 | forced | 5069 | 894 | 1000 | 500 | 2394 | 289.4% | 6 (day 1237) |
+| 202 | 1 | 1313 | forced | 5943 | 0 | 0 | 0 | 0 | 0.0% | 7 (day 1279) |
+| 203 | 1 | 1323 | forced | 6045 | 0 | 0 | 0 | 0 | 0.0% | 7 (day 1279) |
+| 204 | 1 | 1335 | forced | 6021 | 661 | 1000 | 500 | 2161 | 266.1% | 6 (day 1204) |
+| 205 | 1 | 1328 | forced | 5380 | 0 | 0 | 0 | 0 | 0.0% | 7 (day 1295) |
+| 206 | 1 | 1345 | forced | 5085 | 300 | 1000 | 500 | 1800 | 230.0% | 5 (day 1184) |
+| 207 | 1 | 1313 | forced | 5426 | 0 | 0 | 0 | 0 | 0.0% | 7 (day 1279) |
+| 208 | 1 | 1323 | forced | 5796 | 0 | 0 | 0 | 0 | 0.0% | 7 (day 1279) |
+| median | | 1323 | | 5611 | 0 | 0 | 0 | 0 | 0.0% | 7 |
+
+the reference opening, from the same start, that run
+| seed | run | days | end | earned | paid, summed | goal paid | done |
+|---|---|---|---|---|---|---|---|
+| 201 | 1 | 1331 | forced | 4678 | 0 | 0.0% | 4 |
+| 202 | 1 | 1331 | forced | 5420 | 0 | 0.0% | 4 |
+| 203 | 1 | 1331 | forced | 5015 | 0 | 0.0% | 4 |
+| 204 | 1 | 1331 | forced | 4827 | 0 | 0.0% | 4 |
+| 205 | 1 | 1331 | forced | 4717 | 0 | 0.0% | 4 |
+| 206 | 1 | 1331 | forced | 4995 | 0 | 0.0% | 4 |
+| 207 | 1 | 1331 | forced | 4734 | 0 | 0.0% | 4 |
+| 208 | 1 | 1331 | forced | 4843 | 0 | 0.0% | 4 |
+| median | | 1331 | | 4835 | 0 | 0.0% | 4 |

@@ -1,0 +1,44 @@
+read from checkpoint run3_telescope (Run 3: Telescope), run 3 day 0, its future reseeded per seed on seeds 201..208
+strategies [run3_telescope] of experiments/results/197_skilled_player_search_then_fast_policy/variant_strategies.json, searched on rules revision 63 (seeds [1, 2, 3, 4, 5, 6])
+  run 3: spare steps on the best credit command open; buy nothing just to hurry the goal; boredom tool on; pay the goal from 75% of the run; buy what pays back within 70% of the days left and nets 0% over its cost; up to 1 extra processor(s) a line
+
+the skilled player, run 1 of the read
+| seed | run | days | end | earned | circuits | credits | science | titanium | paid, summed | goal paid | done |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 201 | 3 | 1553 | forced | 13201 | 205 | 6316 | 482 | 402 | 7405 | 36.9% | 7 |
+| 202 | 3 | 1553 | forced | 13577 | 205 | 6546 | 482 | 402 | 7635 | 38.1% | 7 |
+| 203 | 3 | 1553 | forced | 14607 | 205 | 7660 | 482 | 402 | 8749 | 43.7% | 7 |
+| 204 | 3 | 1553 | forced | 13547 | 205 | 6440 | 482 | 402 | 7529 | 37.6% | 7 |
+| 205 | 3 | 1553 | forced | 12691 | 205 | 5786 | 482 | 402 | 6875 | 34.3% | 7 |
+| 206 | 3 | 1553 | forced | 14237 | 205 | 7173 | 482 | 402 | 8262 | 41.2% | 7 |
+| 207 | 3 | 1553 | forced | 14266 | 205 | 7160 | 482 | 402 | 8249 | 41.2% | 7 |
+| 208 | 3 | 1544 | forced | 12209 | 202 | 5803 | 464 | 394 | 6863 | 34.2% | 7 |
+| median | | 1553 | | 13562 | 205 | 6493 | 482 | 402 | 7582 | 37.8% | 7 |
+
+8 careers of 1 run(s) in 0.83 s wall on 6 threads
+
+no strategy (the model's defaults), run 1 of the read
+| seed | run | days | end | earned | circuits | credits | science | titanium | paid, summed | goal paid | done |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 201 | 3 | 1374 | forced | 9112 | 262 | 2253 | 84 | 281 | 2880 | 14.3% | 7 |
+| 202 | 3 | 1374 | forced | 9176 | 262 | 2327 | 85 | 281 | 2955 | 14.7% | 7 |
+| 203 | 3 | 1374 | forced | 9195 | 262 | 2336 | 85 | 281 | 2964 | 14.7% | 7 |
+| 204 | 3 | 1371 | forced | 9017 | 260 | 2203 | 85 | 280 | 2828 | 14.1% | 7 |
+| 205 | 3 | 1374 | forced | 9200 | 262 | 2331 | 85 | 281 | 2959 | 14.7% | 7 |
+| 206 | 3 | 1374 | forced | 9201 | 262 | 2342 | 85 | 281 | 2970 | 14.8% | 7 |
+| 207 | 3 | 1374 | forced | 9267 | 262 | 2398 | 85 | 281 | 3026 | 15.0% | 7 |
+| 208 | 3 | 1358 | forced | 8220 | 268 | 1681 | 6 | 301 | 2256 | 11.2% | 7 |
+| median | | 1374 | | 9185 | 262 | 2329 | 85 | 281 | 2957 | 14.7% | 7 |
+
+the reference opening, from the same start, that run
+| seed | run | days | end | earned | circuits | credits | science | titanium | paid, summed | goal paid | done |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 201 | 3 | 1308 | forced | 8937 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 |
+| 202 | 3 | 1308 | forced | 8945 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 |
+| 203 | 3 | 1308 | forced | 9532 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 |
+| 204 | 3 | 1308 | forced | 8989 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 |
+| 205 | 3 | 1308 | forced | 8764 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 |
+| 206 | 3 | 1308 | forced | 8512 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 |
+| 207 | 3 | 1308 | forced | 8539 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 |
+| 208 | 3 | 1308 | forced | 8830 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 |
+| median | | 1308 | | 8883 | 0 | 0 | 0 | 0 | 0 | 0.0% | 7 |

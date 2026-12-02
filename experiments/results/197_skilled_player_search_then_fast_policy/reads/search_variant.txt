@@ -1,0 +1,6 @@
+search from checkpoint run3_telescope (Run 3: Telescope), run 3 day 0, its future reseeded per seed on seeds 1..6
+run 3: 480 line combinations; best: spare steps on the best credit command open; buy nothing just to hurry the goal; boredom tool on; pay the goal from 60% of the run; buy what pays back within 70% of the days left and nets 0% over its cost; up to 1 extra processor(s) a line [42 main quests and kept projects done (sum over 6 seeds); 35.8% of the open goal's costs paid, summed (mean); 12684 credits earned (mean)]
+run 3: spare steps on the best credit command open; buy nothing just to hurry the goal; boredom tool on; pay the goal from 75% of the run; buy what pays back within 70% of the days left and nets 0% over its cost; up to 1 extra processor(s) a line [42 main quests and kept projects done (sum over 6 seeds); 38.1% of the open goal's costs paid, summed (mean); 13456 credits earned (mean)]
+3336 run-rollouts in 153 s on 6 threads
+run 3: spare steps on the best credit command open; buy nothing just to hurry the goal; boredom tool on; pay the goal from 75% of the run; buy what pays back within 70% of the days left and nets 0% over its cost; up to 1 extra processor(s) a line
+wrote experiments/results/197_skilled_player_search_then_fast_policy/variant_strategies.json [run3_telescope]

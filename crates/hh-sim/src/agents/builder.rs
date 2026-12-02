@@ -62,6 +62,27 @@ const MAKERS: &[(&str, &str)] = &[
     ("propellant", "electrolysis"),
 ];
 
+/// Research no sim player buys: Programming opens only the UI's Programs view
+/// (the editors), which no sim player uses (docs/rulings/programs.md).
+pub const NEVER_BUY: &[&str] = &["programming"];
+
+/// Research a sim player may buy (not in [`NEVER_BUY`]).
+pub fn buys_research(id: &str) -> bool {
+    !NEVER_BUY.contains(&id)
+}
+
+/// The Blueprints (Act 1's research of buildings), bought first.
+pub const BLUEPRINTS: &[&str] = &["basic_blueprints", "advanced_blueprints"];
+
+/// Science still short of the next Blueprints on sale (whole units, rounded
+/// up), if one is: what a player buys with Buy Science.
+pub fn science_short(v: &View) -> Option<u32> {
+    let science = amount(v, "science");
+    let r = v.research.iter().find(|r| BLUEPRINTS.contains(&r.id) && r.visible && !r.done)?;
+    let short = super::ceil_int(r.cost - science);
+    (short > 0 && command_unlocked(v, "buy_science")).then_some(short as u32)
+}
+
 /// Commands that bridge a missing resource, by resource: [`INPUT_BRIDGES`], then
 /// propellant (pads' fuel). Mirrors content/commands.json's `buy_*` commands.
 pub const BRIDGES: &[(&str, &str)] = &[
@@ -273,7 +294,7 @@ pub fn hand_command(v: &View, target: Option<&str>) -> &'static str {
             return "load_pads";
         }
     }
-    if super::science_short(v).is_some()
+    if science_short(v).is_some()
         && credits >= command_cost(v, "buy_science", "credits")
         && amount(v, "energy") >= command_cost(v, "buy_science", "energy")
     {
