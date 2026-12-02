@@ -1,6 +1,7 @@
 // The placeholder state behind the Timeline and Earth Tech views (179): UI only, behind
-// cheats, as the Cortex mock is. Neither the calendar nor Earth Tech exists in the engine
-// yet; each view reads its data through one typed source (timelineData.ts,
+// cheats, as the Cortex mock is. The engine has the calendar and Earth Tech only as drafts
+// (the `timeline` and `earth_lab` tiles' panels in Saga.tsx), not what these views show;
+// each view reads its data through one typed source (timelineData.ts,
 // earthTechData.ts), and wiring a real system in swaps only that source. Nothing here is
 // saved: a reload resets it.
 

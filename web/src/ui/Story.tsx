@@ -11,12 +11,12 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { SideQuestView, StoryView, View } from '../engine';
-import { capitalize, num } from '../format';
+import { capitalize } from '../format';
 import { justMoved, replayScene, replayStory, sceneForAct, type Store } from '../store';
 import { paragraphsOf } from '../story';
 import { QuestPicture, actBand } from './art';
 import { ScopeIcon } from './icons';
-import { Bar, Mechanics, QuestProgress, QuestTitle } from './common';
+import { Mechanics, ProgressBar, QuestProgress, QuestTitle } from './common';
 
 /** An act's painted band: its scene's card image, else its own side band (art.tsx
  * `actBand`). When the act has a scene (the one that opens it: Act 1's is the
@@ -169,9 +169,7 @@ function Sides({ v, parent }: { v: View; parent: string }) {
 }
 
 function Side({ x }: { x: SideQuestView }) {
-  const bar = !x.done && x.progress && (
-    <Bar frac={Number(x.progress.now) / Number(x.progress.target)} label={`${num(x.progress.now)} / ${num(x.progress.target)}`} />
-  );
+  const bar = !x.done && x.progress && <ProgressBar p={x.progress} />;
   return (
     <div class={`side-node ${x.done ? 'is-done' : 'is-open'}`} data-side={x.id} data-testid="story-side">
       <span class="side-dot" aria-hidden="true" />

@@ -56,16 +56,13 @@ each move on their own: credits spent to zero don't stop the others' rates for a
 **Science.** Research resets each run; a `timeline` project's progress doesn't. The research
 wanted is the planner's pick (`next_research`); while its advice says so (`buy_science`) the
 main program opens with Buy Science × the science still short, from every credit.
-**Projects:** under the planner only the goal's projects (the plan phase's side-by-side ones,
-a pushed one and the act's capstone), the cheapest open `run` project beside the first open
-other one in a fixed order; each only when every cost can move (on hand or made); science at
-the project's most a day when no research waits, else none; credits a tenth
-of those past twice the target's price plus 200 a day, anything else `project_rate`, all under
-the funding caps (`configs/baseline.json` `projects`). The day runs programs before projects
+**Projects:** under the planner only the goal's projects: the plan phase's side-by-side ones
+together, each cost at its most a day (science only when no research waits, credits past the
+phase's `reserve`), else the act's capstone (below), all under the funding caps
+(`configs/baseline.json` `projects`). The day runs programs before projects
 drain (docs/rules/README.md, steps 6 and 8), so a credits rate gets nothing on a day a
 program line spent the credits first. An act's capstone (`CAPSTONES`, 177:
-the Deep Space Telescope, until its quest completes) takes the other slot ahead of the order,
-each cost at a tenth of what is on hand a day (credits at their most a day, so each day's
+the Deep Space Telescope, until its quest completes) takes each cost at a tenth of what is on hand a day (credits at their most a day, so each day's
 income goes to it before the next look's purchases; no Fund line meanwhile), but only
 spare science and circuits while a plan phase's labs or build order are short and still
 reaching new counts (`BUILD_OUT_TAKES`, `BUILD_STALL_DAYS`; 178: the build-out first); a
@@ -74,7 +71,7 @@ building eating a cost it is taking pauses once the capstone needs none of what 
 it is the one funded the run never retires as stale. Once a phase's build order is done,
 nothing else is bought while the capstone owes credits (180). A plan phase's `sustain` sets
 Dream as a committed player's tool too, and then it buys a Refinery when nothing makes He-3
-(`DREAM_FUEL`, 180); a phase's `retire` retires the run as soon as it can (180). It retires
+(`DREAM_FUEL_LOW`, 180); a phase's `retire` retires the run as soon as it can (180). It retires
 once the run has bought nothing for `stale_days` days.
 
 **Under the planner** (189; every author since 200: [planner.md](planner.md)). The target and

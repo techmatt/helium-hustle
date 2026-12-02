@@ -26,13 +26,12 @@ npm run preview                              # serve web/dist/
   as a grandchild a tree kill can miss: start `node node_modules/vite/bin/vite.js
   [preview] --port <p> --strictPort`, or kill by port (`netstat -ano`, `taskkill //F //PID`).
 - **The wasm build:** `scripts/build-wasm.mjs` runs `wasm-pack build crates/hh-wasm
-  --target web --release` into `web/src/wasm/` (git-ignored); `HH_WASM_PROFILE=dev` builds
-  unoptimized. It skips the build when its inputs' hash (list: the script) matches
-  `web/src/wasm/.inputs`; `HH_WASM_FORCE=1` builds anyway. It reads a relative
-  `CARGO_TARGET_DIR` from the repo root.
-- **While the dev server runs**, editing `crates/hh-core`, `crates/hh-wasm`, `content/` or
-  `scenarios/` rebuilds the wasm and reloads the page; a `configs/baseline.json` edit reloads
-  it. A failed rebuild keeps the last good engine; the error is in the dev server's terminal.
+  --target web --release` into `web/src/wasm/` (git-ignored), skipped when its inputs' hash
+  matches `web/src/wasm/.inputs` (inputs and options: the script's header). It reads a
+  relative `CARGO_TARGET_DIR` from the repo root.
+- **While the dev server runs**, editing `crates/hh-core`, `hh-sim` or `hh-wasm`, `content/`,
+  `scenarios/` or `configs/sim/` rebuilds the wasm and reloads the page; a
+  `configs/baseline.json` edit reloads it. A failed rebuild keeps the last good engine; the error is in the dev server's terminal.
 
 ## Checks
 
@@ -122,7 +121,7 @@ keep its box.
   engine's reason in the notice line.
 - **Autosave:** `localStorage` `hh.save`, at most once a second while ticking, on every
   action and speed change, and when the page is hidden or closed: the state, the record
-  and the speed (a debug speed reloads as 1x), tagged with the rules revision and config
+  and the speed (a speed no longer offered reloads as 1x), tagged with the rules revision and config
   hash. A save from another revision or config, or one the engine can't read, is
   discarded with a notice.
 - **One tab at a time:** a page claims the save when it loads; a tab already playing it

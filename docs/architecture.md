@@ -12,8 +12,9 @@ How the engine is put together. The rules are in [rules/](rules/README.md); the 
   caches that change no result: the rules of the last config seen, and the last state
   it handed out with its JSON, so a call on that same string skips the parse (a page
   wake's `view` after its `advance_run`). It also links
-  `hh-sim`'s library for the debug sim players alone (the autopilot and the live
-  autoplayer, one seat: [simulator.md](simulator.md#accelerators)); `hh-sim` code it reaches must not read the
+  `hh-sim`'s library for the debug sim players (the autopilot and the live
+  autoplayer, one seat: [simulator.md](simulator.md#accelerators)) and for the play record
+  every career keeps (`playrecord`, `milestones`; `web/src/record.ts`); `hh-sim` code it reaches must not read the
   clock (`Instant` panics in wasm) or the disk.
 - **`web/`**: Vite + TypeScript + Preact. Renders the engine's view, sends actions, owns
   the wall clock ([web/README.md](../web/README.md)).
@@ -21,7 +22,9 @@ How the engine is put together. The rules are in [rules/](rules/README.md); the 
 ## Core invariants
 
 - **No I/O**: no files, network, env vars, stdout or logging. Content (`content/`) and
-  scenarios (`scenarios/`) are embedded with `include_str!`; configs are handed in.
+  scenarios (`scenarios/`) are embedded with `include_str!`; configs are handed in. One
+  exception, for sim reads only: `content::set_variant` (set by `hh-sim strategy
+  --content DIR`, before content first loads) swaps in other content files for that process.
 - **No clock**: time is a tick count passed in (`Rules::advance`). `std::time::Instant`
   and `SystemTime` are banned.
 - **No global RNG**: randomness comes only from per-purpose streams in `GameState::rng`,
@@ -48,7 +51,9 @@ Every quantity in game state is `Fx` (`fx.rs`): a private `i64` count of million
 
 - **One rounding rule: floor** (toward negative infinity), for `*`, `/`, `mul_ratio` and
   `from_f64`. Products and quotients are computed in `i128` and rounded once.
-  Addition and subtraction are exact. Overflow panics in every build, so rule code that
+  Addition and subtraction are exact. Beside it, a rule may ask by name for a
+  display-grade rounding, halves away from zero: `round_to`, `round_whole`, `round_sig`
+  (a price to whole credits, a threshold to two figures). Overflow panics in every build, so rule code that
   can meet huge values uses `checked_mul` (a price past range) or `saturating_add` (an
   uncapped running total) and decides what that means.
 - **Floats** only compute factors, through `math.rs` (the `libm` crate), and become `Fx`
@@ -103,7 +108,7 @@ holds every module's params and `Rules::tick` calls their functions in one order
 ([rules/README.md](rules/README.md#the-day)); `Rules::apply` dispatches each `Action` to
 its module, on a copy of the state that replaces it only on success. Content is serde
 structs in `content.rs` (unknown fields refused); `Content::check` (`content/check.rs`) validates ids (unique
-across all content) and references. `content_hash()` is FNV-1a over the embedded files.
+across all content) and references. `content_hash()` is FNV-1a over the content files in use (a variant's, when one is set).
 Shared derived values: `modifiers.rs` (the modifier framework).
 
 The modules are Arc 1's ([rules/README.md](rules/README.md)).
@@ -141,8 +146,11 @@ hand checks and `tests/attention.rs`'s play-through. An edit to a scenario, or t
 - **Fingerprint**: FNV-1a of the state's JSON less its config, 16 hex digits: it pins play;
   the config is pinned beside it by its hash (`Config::hash`).
 - **Web saves**: the state, tagged with `RULES_REVISION` and the config hash; a mismatch
-  discards the save. No migration code now; an easy one is allowed when it helps development
-  ([rulings/engine.md](rulings/engine.md#saves)).
+  discards the save. Loading (`GameState::from_json`) migrates in two easy ways, allowed
+  when they help development ([rulings/engine.md](rulings/engine.md#saves)): renamed ids
+  (`RENAMED_IDS`), and a state from before career-flag research (`flag_research` reads
+  false by its serde default) gets the flags its career is past
+  (`research::grant_past_flags`; `tests/programming.rs`).
 
 ## The view
 

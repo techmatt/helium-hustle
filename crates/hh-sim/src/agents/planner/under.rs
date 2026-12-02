@@ -277,9 +277,9 @@ enum Need {
 }
 
 impl Brain {
-    /// The planner, when the author's `econ` knob asks for it.
-    pub fn new(k: &Knobs) -> Option<Brain> {
-        (k.get("econ", 0) != 0).then(|| Brain {
+    /// The planner, under every author since 200 (`agents::build` refuses `econ=0`).
+    pub fn new(k: &Knobs) -> Brain {
+        Brain {
             // 45: what an unpromoted Helium-3 launch paid on rules 62 (the reference
             // opening's ten launches, seed 100: 0.44 of base value).
             demand: k.get("demand", 45).clamp(1, 100),
@@ -317,7 +317,7 @@ impl Brain {
             strat: Strategy::default(),
             policy: Policy::default(),
             kept: Vec::new(),
-        })
+        }
     }
 
     pub fn advice(&self) -> &Advice {

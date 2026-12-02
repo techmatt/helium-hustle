@@ -14,8 +14,8 @@ const GOLDEN_REVISION = 63;
 const GOLDEN_FINGERPRINT = '8ba867e9d9d56e15';
 const GOLDEN_CONTENT_HASH = 'd84d9394f5fc4175';
 const GOLDEN_CONFIG_HASH = '31d93ad1d0d09360';
-// The golden game (crates/hh-core/src/driver.rs): baseline, seed u64::MAX, 2000 ticks of
-// the scripted policy.
+// The golden game (crates/hh-core/src/driver.rs): baseline, seed u64::MAX, from the
+// `golden_start` scenario (GOLDEN_SCENARIO), 2000 ticks of the scripted policy.
 const SEED = '18446744073709551615';
 const TICKS = 2000;
 

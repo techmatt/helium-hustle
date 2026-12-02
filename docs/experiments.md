@@ -78,6 +78,12 @@ goals.
 
 After `ladder`'s and `experiment`'s tables, the engine's speed natively and in wasm.
 
+**Where each read starts:** `ladder`, `balance` and a spec without `scenario` a new game;
+hands-off's read (`experiments/handsoff.json`) `golden_start`; `axes` skilled a new game,
+medium the medium start (Blueprint Archive, Lunar Cartography, Foundation Grant done;
+`--fresh`: a new game); `strategy read ID` and `checkpoints vs ID` the checkpoint
+(`strategy read new`: a new game).
+
 ## Costs
 
 This machine, idle (137's figures, upper bounds): the ladder (5 players × 3 seeds, careers of
@@ -86,7 +92,7 @@ allocator's time); `playlog --today` on a 158-action log 0.3 s (`vs-human` not r
 log on disk is on today's rules). The
 engine natively: ~79,000 ticks a second bare, ~3,200 with a view a tick (the ladder's
 footer). Other careers play 4,000-20,000 ticks a second, slower the more often their player
-looks (random and the author often, the casual author at most every `min_gap`): a view
+looks (random often, medium and casual at most every `min_gap`): a view
 (~190-280 µs over the golden game's ticks 100-1500, more for a committed player) costs ten state copies, so a search that plays an agent is view-bound.
 Where a skilled career's time goes, and what is left to gain:
 [137](../experiments/results/137_profiling_sim_speed/README.md).
@@ -98,9 +104,10 @@ the rest is Preact's redraw. `experiments/results/094_profiling_pass/page_profil
 measures it against a `vite preview` (an unminified build, `npx vite build --minify false`,
 names the functions); `wake_wasm.mjs` there splits a wake's wasm calls.
 
-**Tuning a sim player:** one ladder with named knob variants, `--agents
-"a=author:fill=4,b=author:fill=8" --seeds 6` (9 author variants × 6 seeds about 1-2 minutes),
-needs no rebuild. Hands-off loadout variants the same way, natively: `--agents
+**Tuning a sim player:** one ladder with named knob variants, each a tier's spec
+(`agents::{skilled, medium, casual}`, as in `experiments/ladder.json`) plus the knob tried:
+`--agents "a=<spec>,fill=4,b=<spec>,fill=8" --seeds 6` needs no rebuild (a bare `author` is
+no tier: no plan, no strategies). Hands-off loadout variants the same way, natively: `--agents
 "a=handsoff:loadout=out/x/a.txt,b=handsoff:loadout=out/x/b.txt"` plays each file in place of
 the built-in `configs/sim/handsoff_loadout.txt` (a path without commas).
 
@@ -120,7 +127,7 @@ boredom by source.
 
 **Tuning a committed player (`hh-sim axes`):** a skilled three-run career is about 0.6 s
 (release, one thread; 197: it plays stored strategies, no rollouts; what a search of them
-costs: [strategies.md](strategies.md)), the medium one a second. A run-1 question needs only run 1:
+costs: [strategies.md](strategies.md)). A run-1 question needs only run 1:
 `--skills skilled --runs 1`; `--axes a,b` narrows further. Change one
 thing a read: 131 tested bank, cap-rate funding and gating together and three reads went to
 untangling them (one variant deadlocked every career). A paired before/after uses the same
@@ -156,10 +163,9 @@ a career in release.
 - **A content or config what-if** (a readonly item included): a copy as above, edit its
   `content/` or `configs/`, rebuild there with an absolute `CARGO_TARGET_DIR`
   ([README](../README.md#build-and-test)), run from it. A `--set` is enough for a param.
-- **Another plan file, same binary** (an old commit's plans, a search's unwritten plan):
-  plans are read from the cwd's `configs/sim/plans/`, so copy `configs/` to a folder under
-  `out/`, put the plan file there and run this tree's binary from that folder (171's
-  `final2.sh` reads 170's plans so, paired).
+- **Another plan file, same binary:** `econ_arc` is built in (`agents/plan.rs`); the
+  `author` knob `plan=<path>.json` plays a plan file instead (native only, the path from
+  the working directory), with no rebuild.
 - **Golden plays the same** (a refactor, or a state-only change): diff a pre-change binary's
   `run --policy script --scenario golden_start --seed 18446744073709551615 --ticks 2000` printout against the new
   one's; when play is unchanged only the fingerprint lines differ. A config-only change

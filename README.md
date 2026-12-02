@@ -19,7 +19,7 @@ implemented: [docs/rules/](docs/rules/README.md).
 |---|---|
 | `crates/hh-core` | The rules engine (CLAUDE.md, *Engine rules*). |
 | `crates/hh-sim` | Native CLI: runs seeds, replays records, and plays careers with the sim agents ([docs/simulator.md](docs/simulator.md), [docs/agents.md](docs/agents.md)). |
-| `crates/hh-wasm` | wasm-bindgen bindings for `web/`, JSON in and out (with `hh-sim`'s agents, for the debug autopilot and the live autoplayer). |
+| `crates/hh-wasm` | wasm-bindgen bindings for `web/`, JSON in and out (with `hh-sim`'s library, for the debug autopilot, the live autoplayer and the play record every career keeps). |
 | `crates/xtask` | The test runner behind `cargo test-all` and `cargo test-slow` (*Build and test*). |
 | `web/` | The browser UI ([web/README.md](web/README.md)). `web/src/engine.ts` mirrors hh-core's `View` by hand, and hh-sim reads view fields the page doesn't: grep both before dropping or renaming one. |
 | `configs/` | Game configs: modules, variants and every tunable number. `configs/sim/`: the simulator's data. |
@@ -75,12 +75,19 @@ fast lane costs the sum of each binary's slowest test; in `cli.rs` the tests hol
 `view_lock` also run one after another, so a grid one of them plays already is checked there,
 not played again. A fresh target dir's first build spends its ~2 minutes compiling hh-core and
 hh-sim at the test profile's `opt-level = 2`, lib and test harness each; rust-lld links no
-faster than the default linker here.
+faster than the default linker here. The test, `--release` and `--profile fast` builds share
+no artifacts: each one's first build is cold.
 In `web/`, e2e and qa are the browser lanes, on request only (web/TESTING.md).
 
 **A second target dir** (a parallel helper) is set absolute:
 `CARGO_TARGET_DIR="$(git rev-parse --show-toplevel)/out/target-<name>"`. wasm-pack runs cargo
 in `crates/hh-wasm`, so a relative one lands there.
+
+**A private copy of a revision:** `python scripts/baseline.py <rev>` (docs/experiments.md,
+*Reads against another revision*). A hand-made copy (`git archive`) needs `content/`,
+`configs/` and `scenarios/` to build, and for tests also `docs/rules/README.md`,
+`scripts/wasm-smoke.mjs` and `experiments/results/063_program_text_editor/`: the build
+embeds them (`include_str!`).
 
 **Rules changes.** The `golden_game` test (`crates/hh-core/src/tests/mod.rs`) pins the final
 state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` scenario).

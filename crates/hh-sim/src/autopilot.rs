@@ -185,15 +185,15 @@ impl Autopilot {
             return Err("autopilot: no driver".into());
         }
         for spec in &specs {
-            agents::build(spec, s.state.seed, &ms)?;
+            agents::build(spec, s.state.seed)?;
         }
-        let agent = agents::build(&specs[0], s.state.seed, &ms)?;
+        let agent = agents::build(&specs[0], s.state.seed)?;
         let steps = steps(&ms);
         let mut tracker = Tracker::new(&ms);
         tracker.before(&s);
         tracker.after(&s);
         let mut ap = Autopilot {
-            seat: Seat::new(agent, s.state.career.run_number),
+            seat: Seat::new(agent),
             s,
             specs,
             driver: 0,
@@ -304,7 +304,7 @@ impl Autopilot {
             if self.specs.len() > 1 && self.played - self.since >= STALL {
                 self.driver = (self.driver + 1) % self.specs.len();
                 let spec = &self.specs[self.driver];
-                self.seat.replace(agents::build(spec, self.s.state.seed, &self.ms).expect("checked in new"));
+                self.seat.replace(agents::build(spec, self.s.state.seed).expect("checked in new"));
                 self.since = self.played;
             }
             if self.seat.gap == 0 {
@@ -496,9 +496,9 @@ mod tests {
     fn current_plays_until_the_quest_is_active_or_gives_up_on_a_stall() {
         let (_, ms, g) = fresh(5);
         // The medium player: the autopilot's targets are the test, not the player.
-        let skilled = crate::live::spec("medium", "none").unwrap();
+        let medium = crate::live::spec("medium", "none").unwrap();
         let target = Target::parse("current:qtrade").unwrap();
-        let mut ap = Autopilot::new(g.clone(), ms.clone(), &skilled, target, None, 50_000, &[]).unwrap();
+        let mut ap = Autopilot::new(g.clone(), ms.clone(), &medium, target, None, 50_000, &[]).unwrap();
         let st = ap.step(u64::MAX);
         assert!(st.reached, "{st:?}");
         assert_eq!(st.aim.len(), 3, "the three quests before 1.4: {:?}", st.aim);
@@ -508,14 +508,14 @@ mod tests {
         // The Epilogue is past anything a sim player reaches: it stops at a stall,
         // long before the budget.
         let target = Target::parse("current:qepilogue").unwrap();
-        let mut ap = Autopilot::new(g, ms, &skilled, target, None, 1_000_000, &[]).unwrap();
+        let mut ap = Autopilot::new(g, ms, &medium, target, None, 1_000_000, &[]).unwrap();
         let st = ap.step(u64::MAX);
         assert!(!st.reached && st.gave_up, "{st:?}");
         assert!(st.ticks_played < 100_000, "{}", st.ticks_played);
     }
 
     #[test]
-    #[ignore = "slow lane: a whole career on the autopilot, to the ending, ~114,000 ticks (~20 s)"]
+    #[ignore = "slow lane: a whole career on the autopilot, to the ending (~100 s; red since 200: the one player misses side content, 203's question)"]
     fn a_fresh_career_on_the_autopilot_reaches_every_step() {
         let (c, ms, g) = fresh(2);
         let boost = Some(parse_boost(DEFAULT_BOOST).unwrap());
@@ -574,7 +574,8 @@ mod tests {
         });
         if looked {
             check(ap.state());
-        }        assert!(first.is_some_and(|d| (36_000..=36_500).contains(&d)), "about 100 years at discovery: {first:?}");
+        }
+        assert!(first.is_some_and(|d| (36_000..=36_500).contains(&d)), "about 100 years at discovery: {first:?}");
         assert!(retire_moves > 0, "retirements moved the countdown");
         println!("clock: {unbuilt_days} later-timeline ticks counted with no Telescope standing");
         assert!(unbuilt_days > 0, "a later timeline counts before its Telescope is rebuilt");

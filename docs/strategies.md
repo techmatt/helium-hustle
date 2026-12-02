@@ -48,7 +48,9 @@ stored. A run with no strategy stored plays `Strategy::default()`: the model's o
 **Stale.** A rules change does not regenerate them. An entry searched on another rules
 revision is stale: it still plays (a strategy is only choices), `strategy show` and
 `strategy read` mark it, and `python scripts/warning_checks.py` reports it (kind
-`checkpoints`). One command regenerates every stored start, the career first, each on
+`checkpoints`). Only the rules revision decides it: an entry's config and content hashes
+are a record (three entries record content `d7f6df47816c70bd`, searched before a content
+edit that left the revision put). One command regenerates every stored start, the career first, each on
 the seeds and the axis it was searched on:
 
 ```
@@ -152,7 +154,15 @@ credits it earned, what the goal was paid by cost and summed, and the goals done
 day of the last. `--reference` adds the reference opening from the same starts;
 `--plain` the player with no strategy; `--trace` the first seed's purchases with the
 planner's note; `--try RUN=JSON` a strategy given by hand for one run; `--runs N` how
-many runs of a `new` career. It ends with the wall time of the careers it played.
+many runs of a `new` career. It ends with the wall time of the careers it played; a
+speed read is `strategy read new --threads 1` (one career at a time).
+
+**The arc per axis, held-out:** save a 16-seed `strategy read new` per axis and side as
+`DIR/<axis>_<side>.txt` (axis `nat`, `hum`, `rat`; side `old`, `new`, `other`), then
+`python experiments/results/203_finish_career_search/arc_table.py DIR` tables each run's
+goal (run 1's goals, run 2's rank 5, run 3's Telescope) as seeds done, and the median
+Telescope day. A search's stderr lines carry the seconds since it started, as each stage
+and run finishes: its cost split per stage.
 
 **A content variant** (`--content DIR`, on `search` and `read`): the content files in
 `DIR` stand in for the game's for that process (`content::set_variant`; never the game's
@@ -164,3 +174,8 @@ file is refused. 197's variant and its read:
 **Another build's player from the same starts.** `strategy read ID --dump DIR` writes the
 reseeded saves as checkpoint files `ID_<seed>.json`; another build reads one with
 `checkpoints vs ID_<seed> --dir DIR`.
+
+**A refactor of the search, checked:** no test plays a search, so run `strategy search new
+--seeds 1 --runs 1 --threads 3` (about a minute, writes nothing) on this build and on a
+`scripts/baseline.py` copy of main, and diff the two outputs with the stderr seconds and the
+last line's wall time cut: they match line for line when the search's choices are unchanged.

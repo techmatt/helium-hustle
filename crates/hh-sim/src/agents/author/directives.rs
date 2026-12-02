@@ -11,21 +11,13 @@ use std::collections::BTreeMap;
 
 use hh_core::{Fx, View};
 
-use super::{DREAM, MAIN, MARKET, PROJECTS};
-use crate::agents::{amount, cap, command_cost, command_unlocked, roles, BLUEPRINTS};
+use super::{DREAM, MAIN, MARKET};
+use crate::agents::{amount, cap, roles, BLUEPRINTS};
 
 /// Goals set on top of the author's own choices (a plan's phase, the `commit` knob;
-/// docs/agents.md). Unset, the author plays as itself. Nothing sets `target`,
-/// `research`, `project` or `hoard` today (they were the removed oracle's).
+/// docs/agents.md). Unset, the author plays as itself.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Directives {
-    /// The building to save for, in place of the best-scored one.
-    pub target: Option<String>,
-    /// Research to buy first, saving science for it.
-    pub research: Option<String>,
-    /// The project to fund, in place of the first open one in order; funded
-    /// with everything to spare (credits past the target's price, all science).
-    pub project: Option<String>,
     /// The axis to fund, and processors on it (0: the author's own rule).
     pub axis: Option<String>,
     pub fund_procs: u32,
@@ -34,18 +26,12 @@ pub struct Directives {
     pub sustain: bool,
     /// A plan phase's `retire` (180): retire as soon as the run can.
     pub retire_now: bool,
-    /// Meant to buy all visible research, but a no-op today: the planner picks
-    /// the research (no default driver sets it since 203; whether to make it
-    /// work is open, docs/agents.md).
-    pub all_research: bool,
     /// Run the market program (Promote what ships, Disrupt) on one processor
     /// whenever two are free, not only three.
     pub market: bool,
     /// Extra pads each carry a different good with a maker running, dearest
     /// first, not only a good at its cap.
     pub diversify: bool,
-    /// Buy no buildings and fund no project: let credits pile up.
-    pub hoard: bool,
     /// The main program runs last (programs run in order), so Dream, Fund
     /// and the market get energy before Cloud Compute's filler takes it.
     pub main_last: bool,
@@ -183,14 +169,8 @@ impl Directives {
             ranked.retain(|(id, _)| id != lab);
             ranked.insert(0, (lab.to_string(), i64::MAX));
         }
-        if let Some(t) = &self.target {
-            if v.buildings.iter().any(|b| b.id == t && b.unlocked) {
-                ranked.retain(|(id, _)| id != t);
-                ranked.insert(0, (t.clone(), i64::MAX));
-            }
-        }
-        // A plan's phase outranks a tactic's target: its lab count, then its build
-        // order's first building short of its count.
+        // A plan's phase comes first: its lab count, then its build order's first
+        // building short of its count.
         let first = if labs.is_some_and(|n| n < self.labs) {
             Some(lab.to_string())
         } else {
@@ -200,11 +180,6 @@ impl Directives {
             ranked.retain(|(x, _)| *x != id);
             ranked.insert(0, (id, i64::MAX));
         }
-    }
-
-    /// Projects in the order funded: the pushed one, then [`PROJECTS`].
-    pub(super) fn project_order(&self) -> impl Iterator<Item = &str> {
-        self.project.as_deref().into_iter().chain(PROJECTS.iter().copied())
     }
 
     /// Whether project `id` is funded side by side at the caps: a committed
@@ -233,11 +208,6 @@ impl Directives {
         owned(roles::maker("science"), self.labs) + self.build.iter().map(|(id, n)| owned(id, *n)).sum::<u32>()
     }
 
-    /// Whether project `id` is pushed (funded with everything to spare).
-    pub(super) fn pushes(&self, id: &str) -> bool {
-        self.project.as_deref() == Some(id)
-    }
-
     /// The program slots of the main program and Dream, of `len`: main last
     /// with `main_last`, Dream first while holding boredom, else in order.
     pub(super) fn program_slots(&self, len: usize) -> (usize, usize) {
@@ -261,15 +231,6 @@ impl Directives {
     /// author's own rule (`own`, from 3 free), or directed from 2.
     pub(super) fn market_runs(&self, own: bool, left: u32) -> bool {
         (own && left > 2) || (self.market && left > 1)
-    }
-
-    /// The builder's energy reserve: holding boredom down, room for two
-    /// Dreams a day once Dream is unlocked (before, the room starved the run).
-    pub(super) fn energy_reserve(&self, own: Fx, v: &View) -> Fx {
-        match self.tool_command().filter(|c| command_unlocked(v, c)) {
-            Some(c) => own + command_cost(v, c, "energy").mul_int(2),
-            None => own,
-        }
     }
 
     /// Committed, what it banks while 1.4 Supply Line is under way (Friends in High Places' start
@@ -313,27 +274,27 @@ impl Directives {
         })
     }
 
+    /// Whether an open capstone is the project `Author::projects` funds (178): not while
+    /// a side-by-side project comes first.
+    pub(super) fn capstone_funded(&self, v: &View) -> bool {
+        let open = |p: &&hh_core::view::ProjectView| p.unlocked && !p.completed;
+        !v.projects.iter().filter(open).any(|p| self.side(p.id))
+    }
+
     /// Whether a run that has bought nothing for `stale_days` retires: not
     /// while holding boredom down; committed, not while 1.5 Friends in High Places (rank 5
     /// this run) is under way: each such run plays out until boredom ends it.
-    /// Whether an open capstone is the project `Author::projects` funds (178): not while
-    /// hoarding, or while a pushed or side-by-side project comes first.
-    pub(super) fn capstone_funded(&self, v: &View) -> bool {
-        let open = |p: &&hh_core::view::ProjectView| p.unlocked && !p.completed;
-        !self.hoard && !v.projects.iter().filter(open).any(|p| self.pushes(p.id) || self.side(p.id))
-    }
-
     pub fn retires_stale(&self, v: &View) -> bool {
         if self.hold {
             return false;
         }
         // An open capstone the author funds is the run's work, not a stale run
         // (177: its funding takes the surplus building would, and a 300-day stale
-        // retirement ended every run that funded it). Not while hoarding, or while a
-        // pushed or side-by-side project comes first (`Author::projects`).
+        // retirement ended every run that funded it). Not while a side-by-side project
+        // comes first (`Author::projects`).
         let open = |p: &&hh_core::view::ProjectView| p.unlocked && !p.completed;
-        let first = v.projects.iter().filter(open).any(|p| self.pushes(p.id) || self.side(p.id));
-        if !self.hoard && !first && v.projects.iter().filter(open).any(|p| super::is_capstone(v, p.id)) {
+        let first = v.projects.iter().filter(open).any(|p| self.side(p.id));
+        if !first && v.projects.iter().filter(open).any(|p| super::is_capstone(v, p.id)) {
             return false;
         }
         if self.commit.is_some() {

@@ -118,8 +118,8 @@ impl Condition {
     }
 }
 
-/// A program instruction. The set grows: a new kind is a new variant here and
-/// its arm in `programs::step`.
+/// A program instruction. The set grows: a new kind touches every place docs/extending.md,
+/// *A new program line kind*, lists (a variant here and its arm in `programs::step` first).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Op {
@@ -314,10 +314,7 @@ pub struct Repeat {
     pub first_fails: u8,
     #[serde(default, skip_serializing_if = "is_zero")]
     pub skipped: u32,
-    #[serde(default, skip_serializing_if = "is_zero_u8")]
+    #[serde(default, skip_serializing_if = "is_zero")]
     pub first_skips: u8,
 }
 
-fn is_zero_u8(n: &u8) -> bool {
-    *n == 0
-}

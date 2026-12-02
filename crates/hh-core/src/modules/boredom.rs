@@ -131,9 +131,19 @@ pub fn rate(r: &Rules, g: &GameState) -> Fx {
     if !started(g) {
         return Fx::ZERO;
     }
-    let i = phase(r, g.run.day) as usize - 1;
-    let base = r.p.boredom.phase_rates[i] * multiplier(r, g);
-    base.checked_mul(escalation(r, g.run.day)).unwrap_or(Fx::MAX)
+    phase_rate(r, g, phase(r, g.run.day) as usize - 1)
+}
+
+/// Phase `i`'s (0-based) growth a day under this run's multiplier, the last phase times its
+/// escalation today (before the last phase the escalation is 1).
+pub fn phase_rate(r: &Rules, g: &GameState, i: usize) -> Fx {
+    let rates = &r.p.boredom.phase_rates;
+    let base = rates[i] * multiplier(r, g);
+    if i + 1 == rates.len() {
+        base.checked_mul(escalation(r, g.run.day)).unwrap_or(Fx::MAX)
+    } else {
+        base
+    }
 }
 
 /// The first step of each tick: the phase is set from the day and boredom grows.

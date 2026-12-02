@@ -91,18 +91,15 @@ the Data Center chain), then:
 
 - 0 if every product sits at its cap (no more of a capped pile);
 - +`starved`% for the maker of an input some building is starved of (Solar Panel for energy);
-- at sparse looks (`horizon`, the author's gap past `hand_gap`; 154): a pad with room keeps
-  its good from counting as capped, and +`starved`% for the maker of a pad's good nothing
-  running makes, of He-3 during 1.3 Full Load, and (Launch Full Pads open) of a pad's good
-  its makers can't make two pads of before the next look;
 - +`starved`% for the first Launch Pad while a tradeable good sits at its cap.
 
 The best is then **resolved** to what it needs first, a few steps deep: an energy user that
-would leave less than `reserve` spare energy a day (content rates of owned buildings, paused ones counted as running, so the author's pause
-doesn't flip its target) gives
-way to a Solar Panel, unless (at sparse looks) the panel waits on what the user makes and the user still runs
-without the reserve (a Smelter for the panel's titanium, 154); a price past a cap gives way to a Storage Depot (a Battery for energy).
-Land is bought first when short and credits cover it and the price.
+would leave less than `reserve` spare energy a day (content rates of owned buildings, paused
+ones counted as running) gives way to a Solar Panel; a price past a cap gives way to a Storage
+Depot (a Battery for energy). Land is bought first when short and credits cover it and the
+price. The author reads none of this: it buys the planner's pick through `try_buy`, and at
+sparse looks (`horizon`, its gap past `hand_gap`) buys land once credits cover the land alone
+(`buy_land_for`, 171).
 
 Every player (random, greedy, the author and those built on it) has one fixed hand on pads:
 a pad with No cargo, or a first pad on another good (empty, or its cargo fits back in the
@@ -152,5 +149,5 @@ for what a run leaves across a reset (Earth techs, the vault) in the search's ca
 
 ## Adding a rung
 
-A rung is a module under `agents/` implementing `Agent` (`act`, `next_look`, `new_run`),
+A rung is a module under `agents/` implementing `Agent` (`act`, `next_look`, and `note` for traces),
 named in `agents::build` and `RUNGS`. A test plays it in a small grid (`tests/cli.rs`).

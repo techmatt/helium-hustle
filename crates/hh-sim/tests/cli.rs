@@ -165,6 +165,30 @@ impl Drop for FullView {
 
 const LADDER_PLAYERS: &str = "random,greedy,author=author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career,min_gap=15,casual=author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career,min_gap=110,handsoff";
 
+/// The experiment specs and [`LADDER_PLAYERS`] spell the tiers out by hand: each `author=`
+/// is medium's spec and each `casual=` casual's (`agents::medium`, `casual`), or a read
+/// plays a player no tier is.
+#[test]
+fn the_experiment_specs_spell_the_tiers_as_the_code_does() {
+    let medium = format!("author={}", hh_sim::agents::medium(Some(1)));
+    let casual = format!("casual={}", hh_sim::agents::casual(Some(1)));
+    let check = |what: &str, players: Vec<String>| {
+        for p in players {
+            if p.starts_with("author=") {
+                assert_eq!(p, medium, "{what}");
+            } else if p.starts_with("casual=") {
+                assert_eq!(p, casual, "{what}");
+            }
+        }
+    };
+    check("LADDER_PLAYERS", hh_sim::lab::agent_list(LADDER_PLAYERS));
+    for file in ["experiments/ladder.json", "experiments/balance.json", "experiments/handsoff.json"] {
+        let j: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(root(file)).unwrap()).unwrap();
+        let players = j["agents"].as_array().unwrap().iter().map(|a| a.as_str().unwrap().to_string()).collect();
+        check(file, players);
+    }
+}
+
 /// Each game's (agent, seed, fingerprint) in a grid's `games.jsonl`.
 fn played(dir: &str) -> Vec<(String, u64, String)> {
     let games = std::fs::read_to_string(format!("{dir}/games.jsonl")).unwrap();

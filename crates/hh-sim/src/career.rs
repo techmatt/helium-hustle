@@ -437,7 +437,7 @@ pub trait Watch {
     fn before(&mut self, _p: &mut Player) {}
     /// Right after the agent acted (its note is this look's).
     fn acted(&mut self, _p: &mut Player, _agent: &dyn agents::Agent) {}
-    /// After the agent retired at this look and its new run's hook ran.
+    /// After the agent retired at this look.
     fn retired(&mut self, _p: &mut Player) {}
     /// After a look, with the actions it applied.
     fn looked(&mut self, _s: &Session, _applied: u32) {}
@@ -449,30 +449,22 @@ pub trait Watch {
 }
 
 /// Plays `agent` on `s` look by look until `watch` is done or `max_ticks`
-/// pass: each look the agent acts (a new run's hook first), then the ticks to
-/// its next look play, a run's end (a forced retirement) waking it early.
-/// The one loop every career shares (`play`, `hh-sim trace`, `hh-sim axes`, `hh-sim strategy`).
+/// pass: each look the agent acts, then the ticks to its next look play, a
+/// run's end (a forced retirement) waking it early.
+/// The loop the careers share (`play`, `hh-sim trace`, `hh-sim axes`, `checkpoints`);
+/// `strategy`'s single-run plays and `axes --reference` have their own
+/// (`strategize::play_agent`, `axes::reference_run`).
 pub fn drive(s: &mut Session, agent: &mut dyn agents::Agent, max_ticks: u64, watch: &mut impl Watch) -> Result<(), String> {
-    let mut seen_run = 0u32;
     let max_tick = s.state.tick.saturating_add(max_ticks);
     'career: while !watch.done(s) && s.state.tick < max_tick {
         let (applied, gap) = {
             let mut p = Player::new(s);
-            let run = p.view().run;
-            if run != seen_run {
-                if seen_run != 0 {
-                    agent.new_run(&mut p);
-                }
-                seen_run = run;
-            }
+            let seen_run = p.view().run;
             watch.before(&mut p);
             agent.act(&mut p);
             watch.acted(&mut p, agent);
-            // A retirement the agent chose: its new run's hook comes at once.
-            let run = p.view().run;
-            if run != seen_run {
-                agent.new_run(&mut p);
-                seen_run = run;
+            // A retirement the agent chose.
+            if p.view().run != seen_run {
                 watch.retired(&mut p);
             }
             let gap = agent.next_look(&mut p).max(1);
@@ -530,7 +522,7 @@ impl Watch for Measured<'_> {
 pub fn play_session(game: &Game) -> Result<(GameResult, Session), String> {
     let start = Instant::now();
     let mut s = Session::new(game.config, game.seed, game.scenario)?;
-    let mut agent = agents::build(game.agent, game.seed, game.milestones)?;
+    let mut agent = agents::build(game.agent, game.seed)?;
     let meter = Meter::new(&s, game.milestones, game.objectives);
     let mut w = Measured { meter, retirements: game.retirements, trace: game.trace, notes: Vec::new() };
     drive(&mut s, agent.as_mut(), game.max_ticks, &mut w)?;

@@ -1,14 +1,13 @@
 // Builds crates/hh-wasm into web/src/wasm/ (git-ignored), so the page always runs the
 // engine from this checkout. Run by `npm run dev`, `npm run game` and `npm run build`,
-// and by the dev server's watcher when crates/, content/ or scenarios/ change.
+// and by the dev server's watcher when crates/, content/, scenarios/ or configs/sim/ change.
 //   HH_WASM_PROFILE=dev   faster unoptimized build (default: release)
 //   HH_WASM_FORCE=1       build even when nothing the wasm is built from has changed
 //
 // A build is skipped (in well under a second) when web/src/wasm/ already holds a build of
 // the same inputs: every file under crates/hh-core, crates/hh-sim and crates/hh-wasm (but
-// target/, out/ and pkg/), content/ and scenarios/, the workspace Cargo.toml and Cargo.lock, this script
-// and the profile,
-// hashed by content into web/src/wasm/.inputs. A build that runs costs most of a warm
+// target/, out/ and pkg/), content/, scenarios/ and configs/sim/ (crates/hh-sim embeds its
+// files), the workspace Cargo.toml and Cargo.lock, this script and the profile, hashed by content into web/src/wasm/.inputs. A build that runs costs most of a warm
 // start even when the Rust is unchanged (wasm-opt reruns every time).
 
 import { spawnSync } from 'node:child_process';
@@ -42,11 +41,11 @@ function inputsHash() {
   h.update(`profile ${profile}\n`);
   const list = [
     // The crates the wasm is built from (hh-wasm, hh-core, and hh-sim for the debug
-    // autopilot's sim players), and the milestones the autopilot embeds.
-    ...[join('crates', 'hh-core'), join('crates', 'hh-sim'), join('crates', 'hh-wasm'), 'content', 'scenarios'].flatMap((d) =>
-      files(join(repo, d)),
+    // autopilot's sim players), and configs/sim/, whose files hh-sim embeds (milestones,
+    // strategies, plans, the hands-off loadout).
+    ...[join('crates', 'hh-core'), join('crates', 'hh-sim'), join('crates', 'hh-wasm'), 'content', 'scenarios', join('configs', 'sim')].flatMap(
+      (d) => files(join(repo, d)),
     ),
-    join(repo, 'configs', 'sim', 'milestones.json'),
     join(repo, 'Cargo.toml'),
     join(repo, 'Cargo.lock'),
     fileURLToPath(import.meta.url),

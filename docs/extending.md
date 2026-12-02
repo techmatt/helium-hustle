@@ -26,10 +26,10 @@ list), the web
 
 **A new program line kind** (as `else`) touches `state::Op` (`describe`),
 `modules/programs.rs` (`check_line`, `Block` if it opens or joins a block, `locked`, `step`),
-`program_text.rs` (`op_text`, `parse_op`), the web `Op` (`engine.ts`), `ProgramLogic.tsx`
-(`lineText`, `LogicBody`, `AddLogic`), `ProgramLines.tsx`'s row (both the right column and
-the Programs view's Blocks mode), `programEdit.ts` (the block shape, with its
-checks in `web/scripts/unit.mjs`), the run gutter (`Gutter.tsx` `entryStatus`), and
+`program_text.rs` (`op_text`, `parse_op`), the web `Op` (`engine.ts`), `ui/ProgramLogic.tsx`
+(`lineText`, `LogicBody`, `AddLogic`), `ui/ProgramLines.tsx`'s row (both the right column and
+the Programs view's Blocks mode), `ui/programEdit.ts` (the block shape, with its
+checks in `web/scripts/unit.mjs`), the run gutter (`ui/Gutter.tsx` `entryStatus`), and
 `docs/rules/programs.md`.
 
 **A new comparison** touches `state::Cmp` (`symbol`), `program_text.rs` (`clause`'s

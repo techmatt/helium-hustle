@@ -22,7 +22,7 @@ import {
   type Store,
 } from '../store';
 import { daysPerWake } from '../clock';
-import { Bar, Quest, ResChip, Section, name } from './common';
+import { ProgressBar, Quest, ResChip, Section, name } from './common';
 import { QuestPicture, questPicture } from './art';
 import { Chip, Horizon } from './icons';
 import { AddLogic } from './ProgramLogic';
@@ -104,7 +104,7 @@ function SideQuests({ v }: { v: View }) {
       {open.map((q) => (
         <button type="button" key={q.id} class="side-pin-item" data-side-quest={q.id} title="Show this side quest" onClick={() => showSideQuest(q)}>
           <span class="side-pin-title">{q.title}</span>
-          {q.progress && <Bar frac={Number(q.progress.now) / Number(q.progress.target)} label={`${num(q.progress.now)} / ${num(q.progress.target)}`} />}
+          {q.progress && <ProgressBar p={q.progress} />}
         </button>
       ))}
     </Section>

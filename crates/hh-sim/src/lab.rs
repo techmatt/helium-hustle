@@ -1,8 +1,9 @@
 //! The measuring commands: `ladder`, `experiment`, `compare`, `balance`, `trace`
 //! (with its state dump and line replay), `agents`, `speed` (docs/simulator.md).
 //! `lib.rs` dispatches these here, `vs-human` to `vs.rs`, `accelerate` to
-//! `autopilot.rs`, `params` to `params.rs`, `axes` to `axes.rs`, `search` to
-//! `search/`, and runs `playlog`, `summarize` and the single-game commands itself.
+//! `autopilot.rs`, `params` to `params.rs`, `axes` to `axes.rs`, `checkpoints` to
+//! `checkpoints.rs`, `strategy` to `strategize.rs`, and runs `playlog`, `summarize`,
+//! `gates` and the single-game commands itself.
 
 use std::fmt::Write as _;
 use std::time::Instant;
@@ -243,7 +244,7 @@ pub fn run(cmd: &str, args: &[String]) -> Result<String, Fail> {
             let s = &l.spec;
             let (config, scenario) = experiment::first_cell(s, &read_text).map_err(Fail::Usage)?;
             if g.economy {
-                return economy_trace(&config, scenario.as_ref(), s.first_seed, &s.agents[0], s.retirements, s.max_ticks, &l.milestones, g.run, g.every.unwrap_or(50));
+                return economy_trace(&config, scenario.as_ref(), s.first_seed, &s.agents[0], s.retirements, s.max_ticks, g.run, g.every.unwrap_or(50));
             }
             // With --at, the career runs to that tick whatever its retirements.
             let game = crate::career::Game {
@@ -490,7 +491,7 @@ pub fn wasm_speed_line() -> String {
 /// stocks with their change a day, buildings owned, launches and launch pay so far this
 /// run, the inputs buildings are starved of. `run`: only that run.
 #[allow(clippy::too_many_arguments)]
-fn economy_trace(config: &Config, scenario: Option<&hh_core::Scenario>, seed: u64, agent: &str, retirements: u32, max_ticks: u64, ms: &crate::milestones::Milestones, run: Option<u32>, every: u64) -> Result<String, Fail> {
+fn economy_trace(config: &Config, scenario: Option<&hh_core::Scenario>, seed: u64, agent: &str, retirements: u32, max_ticks: u64, run: Option<u32>, every: u64) -> Result<String, Fail> {
     use crate::agents::{self, Player};
     use std::collections::BTreeMap;
     struct Econ {
@@ -568,7 +569,7 @@ fn economy_trace(config: &Config, scenario: Option<&hh_core::Scenario>, seed: u6
         }
     }
     let mut s = Session::new(config, seed, scenario).map_err(Fail::Usage)?;
-    let mut a = agents::build(agents::named(agent).1, seed, ms).map_err(Fail::Usage)?;
+    let mut a = agents::build(agents::named(agent).1, seed).map_err(Fail::Usage)?;
     let mut w = Econ { out: format!("{agent}, seed {seed}: bought lines carry the player's note at that look; samples every {every} days\n"), only: run, every, retirements, run: 0, next: 0, owned: BTreeMap::new(), done: 0 };
     crate::career::drive(&mut s, a.as_mut(), max_ticks, &mut w).map_err(Fail::Usage)?;
     Ok(w.out)

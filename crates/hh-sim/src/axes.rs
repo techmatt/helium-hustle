@@ -3,7 +3,8 @@
 //! reaches 5 (quest 1.5 Friends in High Places' bar) or `--runs` runs end.
 //!
 //! - **skilled**: the planner under the author on its arc plan, committed to the axis
-//!   (`agents::skilled`: `author:econ=1,cond=0,commit=k,plan=econ_arc`), from a new game.
+//!   (`agents::skilled`: `author:econ=1,cond=0,commit=k,fund_procs=3,plan=econ_arc,strat=<its
+//!   career key>`), from a new game.
 //! - **medium**: the medium player committed to the axis (`agents::medium`: the skilled
 //!   spec at sparser looks), from a new game with Blueprint Archive, Lunar
 //!   Cartography and Foundation Grant already completed (`--fresh`: from a new game).
@@ -28,7 +29,7 @@ use hh_core::{Config, Fx, Scenario, Session};
 
 use crate::agents::{self, Player};
 use crate::career;
-use crate::{load_config, load_milestones, usage, Fail, BASELINE, MILESTONES, THREADS};
+use crate::{load_config, usage, Fail, BASELINE, THREADS};
 
 /// The rank the players race to (mirrors content/events.json 1.5 Friends in High Places'
 /// `ideology_rank_any` 5).
@@ -53,8 +54,7 @@ pub(crate) type Credits = (Fx, Fx, u64);
 /// The reference opening played on a fork of `s` from where it stands to the end of the
 /// run under way.
 fn reference_run(s: &Session, seed: u64) -> Result<Credits, String> {
-    let ms = load_milestones(MILESTONES).map_err(|e| format!("{e:?}"))?;
-    let mut agent = agents::build(REFERENCE_SPEC, seed, &ms)?;
+    let mut agent = agents::build(REFERENCE_SPEC, seed)?;
     let mut f = s.fork();
     let run = f.state.career.run_number;
     let end = f.state.tick.saturating_add(20_000);
@@ -406,8 +406,7 @@ struct Way {
 }
 
 fn play(config: &Config, axis: &'static str, k: usize, skill: &'static str, seed: u64, way: &Way) -> Result<Case, String> {
-    let ms = load_milestones(MILESTONES).map_err(|e| format!("{e:?}"))?;
-    let mut agent = agents::build(&spec(skill, k, way.knobs.as_deref()), seed, &ms)?;
+    let mut agent = agents::build(&spec(skill, k, way.knobs.as_deref()), seed)?;
     play_agent(config, axis, skill, seed, agent.as_mut(), way.read)
 }
 
@@ -559,7 +558,8 @@ fn tenths(x: i64) -> String {
     format!("{}.{}", x / 10, x % 10)
 }
 
-fn median(mut xs: Vec<i64>) -> Option<i64> {
+/// The median (the mean of the middle two of an even count); none of no rows.
+pub(crate) fn median(mut xs: Vec<i64>) -> Option<i64> {
     xs.sort_unstable();
     let n = xs.len();
     (n > 0).then(|| if n % 2 == 1 { xs[n / 2] } else { (xs[n / 2 - 1] + xs[n / 2]) / 2 })

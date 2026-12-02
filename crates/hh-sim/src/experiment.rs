@@ -180,7 +180,7 @@ pub fn load(
         humans.get(h)?;
     }
     for a in &spec.agents {
-        crate::agents::build(a, 0, &milestones).map(|_| ())?;
+        crate::agents::build(a, 0).map(|_| ())?;
     }
     Ok(Loaded { spec, humans, milestones, objectives })
 }

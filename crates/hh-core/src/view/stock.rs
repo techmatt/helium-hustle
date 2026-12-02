@@ -36,7 +36,7 @@ pub(super) fn resources(r: &Rules, g: &GameState, next: &GameState, same_run: bo
 }
 
 /// `x` with its trailing zeros trimmed ("1.5", "2").
-fn short(x: Fx) -> String {
+fn trimmed(x: Fx) -> String {
     let s = x.to_string();
     s.trim_end_matches('0').trim_end_matches('.').to_string()
 }
@@ -133,9 +133,9 @@ fn cost_math(r: &Rules, g: &GameState, b: &Building, cost: &BTreeMap<String, Fx>
         // run's start, nothing bought); only bonus copies don't.
         let bonus = g.run.buildings.get(&b.id).map_or(0, |h| h.bonus.min(h.owned));
         let label = if bonus > 0 {
-            format!("×{} per copy, {counted} counted; {bonus} bonus not counted", short(b.cost_scaling))
+            format!("×{} per copy, {counted} counted; {bonus} bonus not counted", trimmed(b.cost_scaling))
         } else {
-            format!("×{} per copy, {counted} counted", short(b.cost_scaling))
+            format!("×{} per copy, {counted} counted", trimmed(b.cost_scaling))
         };
         factors.push(Factor { label, value: b.cost_scaling.pow_int(counted).unwrap_or(Fx::MAX), divide: false, add: false });
     }

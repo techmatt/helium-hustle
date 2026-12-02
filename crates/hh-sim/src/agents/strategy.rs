@@ -154,7 +154,8 @@ impl Strategy {
 /// What a search found for one start.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Found {
-    /// The rules revision and config hash the search ran on: another is stale.
+    /// The rules revision, and the config and content hashes, the search ran on: only
+    /// another rules revision is stale (the hashes are a record).
     pub rules_revision: u32,
     pub config: String,
     /// What the start is, in words.

@@ -419,8 +419,8 @@ pub struct Run {
     pub cheat_buildings: u32,
 }
 
-fn is_zero(n: &u32) -> bool {
-    *n == 0
+fn is_zero<T: Default + PartialEq>(n: &T) -> bool {
+    *n == T::default()
 }
 
 /// One scope's projects: progress toward the next completion, and how many

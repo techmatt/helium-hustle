@@ -6,9 +6,9 @@
 //! (`web/public/checkpoints/<id>.json`, its saved RNG streams reseeded per seed so one
 //! saved game gives many futures). The search plays the skilled player
 //! (`agents::skilled_with`) to the end of the run on every search seed under each
-//! candidate strategy and keeps the best by Matt's objective (197): a run the player
-//! retires itself, the fewest days; else the most paid into the goal by the run's end,
-//! then what the run leaves that the next one keeps.
+//! candidate strategy and keeps the best by Matt's objective (197, 199, 200;
+//! docs/strategies.md, *The objective*): the run alone first ([`Outcome::key`]), then
+//! its career score ([`career`]).
 //!
 //! Sim tooling: nothing here is a rule, and the player it searches for runs no rollouts.
 
@@ -23,7 +23,6 @@ use crate::agents::strategy::{self, Found, Strategy, Tried};
 use crate::agents::{self, Agent, Player};
 use crate::{load_config, read, usage, Fail, BASELINE, THREADS};
 
-const CHECKPOINTS: &str = "web/public/checkpoints";
 /// The longest a run is played (days): past any run boredom allows.
 const RUN_CAP: u64 = 20_000;
 
@@ -60,8 +59,8 @@ impl Outcome {
     /// done; the fewest days to the last of them; then, for what is still open, the
     /// goal's least-paid cost (the one a project completes on), the shares paid summed,
     /// the side quests kept, and the credits earned.
-    fn key(&self) -> [i64; 6] {
-        [self.done, self.finished.map_or(0, |d| 1_000_000 - d as i64), self.least, self.progress, self.kept, self.credits]
+    fn key(&self) -> RunScore {
+        RunScore { done: self.done, days: self.finished.map_or(0, |d| 1_000_000 - d as i64), least: self.least, progress: self.progress, kept: self.kept, credits: self.credits }
     }
 
     pub fn paid_sum(&self) -> i64 {
@@ -81,8 +80,69 @@ fn say(log: &mut String, line: String) {
     log.push('\n');
 }
 
-fn add(a: [i64; 6], b: [i64; 6]) -> [i64; 6] {
-    std::array::from_fn(|i| a[i] + b[i])
+/// A run's score ([`Outcome::key`]), summed over the search seeds; compared field by field
+/// in this order (higher is better).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord)]
+struct RunScore {
+    done: i64,
+    /// 1,000,000 less the day the last goal finished (0: none did).
+    days: i64,
+    least: i64,
+    progress: i64,
+    kept: i64,
+    credits: i64,
+}
+
+impl std::ops::Add for RunScore {
+    type Output = RunScore;
+    fn add(self, b: RunScore) -> RunScore {
+        RunScore { done: self.done + b.done, days: self.days + b.days, least: self.least + b.least, progress: self.progress + b.progress, kept: self.kept + b.kept, credits: self.credits + b.credits }
+    }
+}
+
+/// A career score ([`career`]), summed over the search seeds; compared field by field in
+/// this order (higher is better): the shares paid summed before the least-paid cost, the
+/// reverse of [`RunScore`].
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord)]
+struct CareerScore {
+    done: i64,
+    /// 1,000,000 less the career day, from the searched run's start, the last goal finished.
+    days: i64,
+    progress: i64,
+    least: i64,
+    kept: i64,
+    /// The searched run's own credits.
+    credits: i64,
+}
+
+impl std::ops::Add for CareerScore {
+    type Output = CareerScore;
+    fn add(self, b: CareerScore) -> CareerScore {
+        CareerScore { done: self.done + b.done, days: self.days + b.days, progress: self.progress + b.progress, least: self.least + b.least, kept: self.kept + b.kept, credits: self.credits + b.credits }
+    }
+}
+
+/// Scores each of `cands` not yet in `cache` on each of `states` search states
+/// (`score(candidate, state index)`), in parallel, summed over the states into `cache`;
+/// returns the rollouts played (both stages' evaluation, 197 and 200).
+fn score_new<S: Copy + Default + std::ops::Add<Output = S> + Send>(
+    cands: &[Strategy],
+    cache: &mut BTreeMap<Strategy, S>,
+    states: usize,
+    threads: usize,
+    score: &(impl Fn(&Strategy, usize) -> Result<S, String> + Sync),
+) -> Result<u64, String> {
+    let mut fresh: Vec<&Strategy> = cands.iter().filter(|c| !cache.contains_key(*c)).collect();
+    fresh.sort();
+    fresh.dedup();
+    let jobs: Vec<(usize, usize)> = (0..fresh.len()).flat_map(|i| (0..states).map(move |j| (i, j))).collect();
+    let res = crate::pool::par_map(jobs.len(), threads, |k| score(fresh[jobs[k].0], jobs[k].1));
+    for (k, r) in res.into_iter().enumerate() {
+        let key = r?;
+        let e = cache.entry(fresh[jobs[k].0].clone()).or_default();
+        *e = *e + key;
+    }
+    Ok(jobs.len() as u64)
 }
 
 /// What follows a searched run in its career score (200): the runs after it up to
@@ -102,7 +162,7 @@ pub struct Tail {
 /// the others), then its least-paid cost; side quests; the searched run's own credits. A run is judged by what the runs after it do
 /// with what it leaves: research that only pays later, and an engine grown before paying
 /// a goal the run can't finish, score by when the goal then finishes.
-fn career(state: &GameState, cand: &Strategy, tail: &Tail, commit: Option<usize>) -> Result<[i64; 6], String> {
+fn career(state: &GameState, cand: &Strategy, tail: &Tail, commit: Option<usize>) -> Result<CareerScore, String> {
     let run = state.career.run_number;
     let mut runs: BTreeMap<u32, Strategy> = tail.later.range(run + 1..).map(|(k, v)| (*k, v.clone())).collect();
     runs.insert(run, cand.clone());
@@ -120,16 +180,16 @@ fn career(state: &GameState, cand: &Strategy, tail: &Tail, commit: Option<usize>
         // then is the next goal's).
         let open = o.finished.is_none() && o.least < 1000;
         if stuck || o.run > tail.last || (o.run == tail.last && !open) {
-            return Ok([o.done, last_day.map_or(0, |d| 1_000_000 - d), o.progress, o.least, o.kept, credits]);
+            return Ok(CareerScore { done: o.done, days: last_day.map_or(0, |d| 1_000_000 - d), progress: o.progress, least: o.least, kept: o.kept, credits });
         }
         g = next;
     }
 }
 
-fn career_text(key: [i64; 6], n: i64) -> String {
+fn career_text(key: CareerScore, n: i64) -> String {
     let n = n.max(1);
-    let when = if key[1] > 1_000_000 * (n - 1) { format!("the last on day {} of the career from this run (mean); ", (1_000_000 * n - key[1]) / n) } else { String::new() };
-    format!("career: {} main quests and kept projects done (sum over {n} seeds); {when}the last run's open goal {}.{}% paid, its costs summed, {}.{}% least paid; this run {} credits earned (mean)", key[0], key[2] / n / 10, key[2] / n % 10, key[3] / n / 10, key[3] / n % 10, key[5] / n)
+    let when = if key.days > 1_000_000 * (n - 1) { format!("the last on day {} of the career from this run (mean); ", (1_000_000 * n - key.days) / n) } else { String::new() };
+    format!("career: {} main quests and kept projects done (sum over {n} seeds); {when}the last run's open goal {}.{}% paid, its costs summed, {}.{}% least paid; this run {} credits earned (mean)", key.done, key.progress / n / 10, key.progress / n % 10, key.least / n / 10, key.least / n % 10, key.credits / n)
 }
 
 /// The career stage of a run's search (200): a shortlist of the run-scored search's best
@@ -139,23 +199,11 @@ fn career_text(key: [i64; 6], n: i64) -> String {
 /// then the timing choices and `learn` from the best of them, one at a time, under the
 /// career score, until a pass changes nothing (at most two passes).
 fn career_stage(states: &[GameState], ranked: &[Strategy], tail: &Tail, commit: Option<usize>, threads: usize, log: &mut String) -> Result<(Strategy, u64), String> {
-    let mut cache: BTreeMap<Strategy, [i64; 6]> = BTreeMap::new();
+    let mut cache: BTreeMap<Strategy, CareerScore> = BTreeMap::new();
     let mut evals = 0u64;
-    let mut eval = |cands: &[Strategy], cache: &mut BTreeMap<Strategy, [i64; 6]>| -> Result<(), String> {
-        let mut fresh: Vec<&Strategy> = cands.iter().filter(|c| !cache.contains_key(*c)).collect();
-        fresh.sort();
-        fresh.dedup();
-        let jobs: Vec<(usize, usize)> = (0..fresh.len()).flat_map(|i| (0..states.len()).map(move |j| (i, j))).collect();
-        let res = crate::pool::par_map(jobs.len(), threads, |k| {
-            let (i, j) = jobs[k];
-            career(&states[j], fresh[i], tail, commit)
-        });
-        evals += jobs.len() as u64;
-        for (k, r) in res.into_iter().enumerate() {
-            let key = r?;
-            let e = cache.entry(fresh[jobs[k].0].clone()).or_insert([0; 6]);
-            *e = add(*e, key);
-        }
+    let score = |c: &Strategy, j: usize| career(&states[j], c, tail, commit);
+    let mut eval = |cands: &[Strategy], cache: &mut BTreeMap<Strategy, CareerScore>| -> Result<(), String> {
+        evals += score_new(cands, cache, states.len(), threads, &score)?;
         Ok(())
     };
     let n = states.len() as i64;
@@ -374,41 +422,32 @@ fn dims() -> (Vec<Vec<Set>>, Vec<Vec<Set>>) {
     (vec![earn, export, tool, shortcuts, rest, pay_coarse], vec![goal, procs, pay, fit, margin, first])
 }
 
-fn score_text(key: [i64; 6], n: i64) -> String {
+fn score_text(key: RunScore, n: i64) -> String {
     let n = n.max(1);
     // The mean day holds only where every seed did a goal this run.
-    let when = if key[1] > 1_000_000 * (n - 1) { format!("the last on day {} (mean); ", (1_000_000 * n - key[1]) / n) } else { String::new() };
-    format!("{} main quests and kept projects done (sum over {n} seeds); {when}the open goal's least-paid cost (a rank: its score) {}.{}% paid, its costs summed {}.{}% (mean); {} credits earned (mean)", key[0], key[2] / n / 10, key[2] / n % 10, key[3] / n / 10, key[3] / n % 10, key[5] / n)
+    let when = if key.days > 1_000_000 * (n - 1) { format!("the last on day {} (mean); ", (1_000_000 * n - key.days) / n) } else { String::new() };
+    format!("{} main quests and kept projects done (sum over {n} seeds); {when}the open goal's least-paid cost (a rank: its score) {}.{}% paid, its costs summed {}.{}% (mean); {} credits earned (mean)", key.done, key.least / n / 10, key.least / n % 10, key.progress / n / 10, key.progress / n % 10, key.credits / n)
 }
 
 /// The best strategy for the run under way in `states` (one per search seed). First every
 /// combination of the line choices (what the spare steps run, the export line, the
 /// boredom tool, hurrying, resting) at three pay-in days; then, from each of the best [`KEEP`], the timing
-/// choices (when goal growth starts, processors ahead, when to pay, growth's patience and margin) by coordinate
+/// choices (when goal growth starts, processors ahead, when to pay, growth's patience and margin, whether the
+/// export line comes first) by coordinate
 /// ascent: each choice's values tried in turn with the others held, the best kept, until a
 /// whole pass changes nothing (at most three passes). Lines first: with one pass over all
 /// seven choices a run 2 settled on a slow export line it could not leave.
 fn search_run(states: &[GameState], commit: Option<usize>, threads: usize, tail: Option<&Tail>, log: &mut String) -> Result<(Strategy, Vec<Tried>, u64), String> {
     const KEEP: usize = 4;
     let run = states.first().map_or(1, |g| g.career.run_number);
-    let mut cache: BTreeMap<Strategy, [i64; 6]> = BTreeMap::new();
+    let mut cache: BTreeMap<Strategy, RunScore> = BTreeMap::new();
     let mut evals = 0u64;
-    let mut eval = |cands: &[Strategy], cache: &mut BTreeMap<Strategy, [i64; 6]>| -> Result<(), String> {
-        let mut fresh: Vec<&Strategy> = cands.iter().filter(|c| !cache.contains_key(*c)).collect();
-        fresh.sort();
-        fresh.dedup();
-        let jobs: Vec<(usize, usize)> = (0..fresh.len()).flat_map(|i| (0..states.len()).map(move |j| (i, j))).collect();
-        let res = crate::pool::par_map(jobs.len(), threads, |k| {
-            let (i, j) = jobs[k];
-            let runs: BTreeMap<u32, Strategy> = [(run, fresh[i].clone())].into_iter().collect();
-            play(&states[j], &runs, commit, None).map(|x| x.0.key())
-        });
-        evals += jobs.len() as u64;
-        for (k, r) in res.into_iter().enumerate() {
-            let key = r?;
-            let e = cache.entry(fresh[jobs[k].0].clone()).or_insert([0; 6]);
-            *e = add(*e, key);
-        }
+    let score = |c: &Strategy, j: usize| {
+        let runs: BTreeMap<u32, Strategy> = [(run, c.clone())].into_iter().collect();
+        play(&states[j], &runs, commit, None).map(|x| x.0.key())
+    };
+    let mut eval = |cands: &[Strategy], cache: &mut BTreeMap<Strategy, RunScore>| -> Result<(), String> {
+        evals += score_new(cands, cache, states.len(), threads, &score)?;
         Ok(())
     };
     let (lines, timing) = dims();
@@ -462,7 +501,7 @@ fn search_run(states: &[GameState], commit: Option<usize>, threads: usize, tail:
     // What the search tried, as a balance read: the best strategy of each line
     // combination (its timing choices set aside), the ten best combinations.
     let lines_of = |s: &Strategy| Strategy { earn: s.earn.clone(), export: s.export.clone(), tool: s.tool, shortcuts: s.shortcuts, rest: s.rest, ..Strategy::default() };
-    let mut all: Vec<(&Strategy, &[i64; 6])> = cache.iter().collect();
+    let mut all: Vec<(&Strategy, &RunScore)> = cache.iter().collect();
     all.sort_by(|a, b| b.1.cmp(a.1));
     let mut seen: Vec<Strategy> = vec![lines_of(&best)];
     let mut ranked = vec![best.clone()];
@@ -504,7 +543,7 @@ fn start(arg: &str, seeds: &[u64], axis: usize) -> Result<Start, Fail> {
         let name = hh_core::content::AXES.get(axis.wrapping_sub(1)).copied().unwrap_or("no axis");
         return Ok(Start { key: strategy::career_key(Some(axis)), what: format!("a new game, run by run, committed to the {name} axis"), states });
     }
-    let cp = crate::checkpoints::load(CHECKPOINTS, arg)?;
+    let cp = crate::checkpoints::load(crate::checkpoints::DIR, arg)?;
     let base = GameState::from_json(&cp.state).map_err(|e| Fail::Check(format!("{arg}: made on rules revision {}, and this build ({RULES_REVISION}) can't load it: {e}", cp.rules_revision)))?;
     let states = seeds
         .iter()
@@ -676,10 +715,10 @@ fn search(rest: &[String]) -> Result<String, Fail> {
                 search_runs(next, last_run, last_run, &a, &seeds, &stored, &mut br, &mut t)?;
             }
             // Each whole career scored from the start, as the career stage scores a run.
-            let score = |f: &Found| -> Result<[i64; 6], Fail> {
+            let score = |f: &Found| -> Result<CareerScore, Fail> {
                 let tail = Tail { later: f.runs.clone(), last: last_run };
                 let r = crate::pool::par_map(states.len(), a.threads, |i| career(&states[i], &f.runs[&first_run], &tail, Some(a.axis)));
-                r.into_iter().try_fold([0; 6], |acc, k| k.map(|k| add(acc, k))).map_err(Fail::Check)
+                r.into_iter().try_fold(CareerScore::default(), |acc, k| k.map(|k| acc + k)).map_err(Fail::Check)
             };
             let (sm, sb) = (score(&main)?, score(&br)?);
             let n = states.len() as i64;
@@ -764,15 +803,6 @@ fn search_runs(mut states: Vec<GameState>, stop: u32, last_run: u32, a: &Args, s
     }
 }
 
-fn median(mut v: Vec<i64>) -> i64 {
-    v.sort_unstable();
-    if v.is_empty() {
-        return 0;
-    }
-    let n = v.len();
-    if n % 2 == 1 { v[n / 2] } else { (v[n / 2 - 1] + v[n / 2]) / 2 }
-}
-
 /// A read's rows for one run: seed and outcome.
 type Rows = Vec<(u64, Outcome)>;
 
@@ -786,7 +816,7 @@ fn table(name: &str, rows: &[(u64, Outcome)], t: &mut String) {
     for (seed, o) in rows {
         let _ = writeln!(t, "| {seed} | {} | {} | {} | {} | {}{} | {}.{}% | {}.{}% | {} |", o.run, o.days, if o.forced { "forced" } else { "retired" }, o.credits, cells(o), o.paid_sum(), o.least / 10, o.least % 10, o.progress / 10, o.progress % 10, o.finished.map_or(format!("{}", o.done), |d| format!("{} (day {d})", o.done)));
     }
-    let med = |f: &dyn Fn(&Outcome) -> i64| median(rows.iter().map(|r| f(&r.1)).collect());
+    let med = |f: &dyn Fn(&Outcome) -> i64| crate::axes::median(rows.iter().map(|r| f(&r.1)).collect()).unwrap_or(0);
     let _ = writeln!(
         t,
         "| median | | {} | | {} | {}{} | {}.{}% | {}.{}% | {} |",
@@ -854,7 +884,7 @@ fn read_cmd(rest: &[String]) -> Result<String, Fail> {
         // The start's reseeded saves as checkpoint files, for another build's
         // `checkpoints vs <id>_<seed> --dir DIR`.
         if a.start != "new" {
-            let cp = crate::checkpoints::load(CHECKPOINTS, &a.start)?;
+            let cp = crate::checkpoints::load(crate::checkpoints::DIR, &a.start)?;
             std::fs::create_dir_all(dir).map_err(|e| Fail::Check(format!("{dir}: {e}")))?;
             for (seed, g) in &st.states {
                 let mut c = cp.clone();
@@ -914,9 +944,8 @@ fn read_cmd(rest: &[String]) -> Result<String, Fail> {
     }
     if a.reference {
         // The reference opening (189) from each seed's same start, to that run's end.
-        let ms = crate::load_milestones(crate::MILESTONES)?;
         let res = crate::pool::par_map(st.states.len(), a.threads, |i| {
-            let mut agent = agents::build(crate::axes::REFERENCE_SPEC, st.states[i].0, &ms)?;
+            let mut agent = agents::build(crate::axes::REFERENCE_SPEC, st.states[i].0)?;
             play_agent(&st.states[i].1, agent.as_mut(), None).map(|x| x.0)
         });
         let rows: Vec<(u64, Outcome)> = res.into_iter().enumerate().map(|(i, r)| r.map(|o| (st.states[i].0, o))).collect::<Result<_, _>>().map_err(Fail::Check)?;
@@ -929,6 +958,9 @@ fn read_cmd(rest: &[String]) -> Result<String, Fail> {
 }
 
 fn show(rest: &[String]) -> Result<String, Fail> {
+    if let Some(x) = rest.get(1) {
+        return usage(format!("strategy show takes one file at most: {x}"));
+    }
     let file = rest.first().map_or(strategy::PATH, String::as_str);
     // A file named that isn't there is an error (204: it printed its name and nothing).
     if file != strategy::PATH && !std::path::Path::new(file).exists() {
@@ -987,8 +1019,11 @@ fn regenerate(rest: &[String]) -> Result<String, Fail> {
 }
 
 /// Starts whose stored strategies were searched on another rules revision
-/// (`scripts/warning_checks.py`, kind `checkpoints`).
-fn stale(_rest: &[String]) -> Result<String, Fail> {
+/// (`scripts/warning_checks.py`, kind `checkpoints`, checks the same in Python).
+fn stale(rest: &[String]) -> Result<String, Fail> {
+    if let Some(x) = rest.first() {
+        return usage(format!("strategy stale takes no options: {x}"));
+    }
     let f = read_file(strategy::PATH)?;
     let mut t = String::new();
     for (key, found) in f.starts.iter().filter(|x| x.1.rules_revision != RULES_REVISION) {

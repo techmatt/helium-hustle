@@ -123,13 +123,8 @@ fn story(e: &'static Event) -> StoryView {
 fn event_story(r: &Rules, g: &GameState, e: &'static Event) -> StoryView {
     let mut s = story(e);
     if let Trigger::BoredomPhase { phase } = e.trigger {
-        let rates = &r.p.boredom.phase_rates;
-        let i = (phase.max(1) as usize - 1).min(rates.len() - 1);
-        let mut rate = rates[i] * boredom::multiplier(r, g);
-        if i == rates.len() - 1 {
-            rate = rate.checked_mul(boredom::escalation(r, g.run.day)).unwrap_or(Fx::MAX);
-        }
-        s.rate = Some(rate);
+        let i = (phase.max(1) as usize - 1).min(r.p.boredom.phase_rates.len() - 1);
+        s.rate = Some(boredom::phase_rate(r, g, i));
         // The phases share one effect line (Burnout keeps its own).
         if s.effect.is_empty() {
             s.effect = content().message("boredom_growth");

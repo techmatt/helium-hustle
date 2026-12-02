@@ -88,6 +88,8 @@ Locked by Matt: changing any of these is his decision, not an implementation det
   check, run `npm ci` and `npm run wasm` in `web/`.
 - **A before/after read** (main, another commit, new rules with old agents) builds its other
   side with `python scripts/baseline.py` (docs/experiments.md, *Reads against another revision*).
+- **A read that must not be tuned on** takes fresh seeds (`python scripts/seeds.py next N
+  --take`) and records them in the ledger, [docs/seeds.md](docs/seeds.md).
 - **Browser checks, sweeps and e2e run against `vite preview`** (a static build), never the dev
   server: its watcher rebuilds the wasm and reloads the page when engine sources change.
 - **One cargo at a time in a target dir.** A parallel helper gets its own `CARGO_TARGET_DIR`,

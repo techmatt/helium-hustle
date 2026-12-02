@@ -2,7 +2,7 @@
 
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { Amounts, FlowRow, Fx, LineMath, QuestView, ResourceView, ShortView, View } from '../engine';
+import type { Amounts, FlowRow, Fx, LineMath, ProgressView, QuestView, ResourceView, ShortView, View } from '../engine';
 import { capitalize, num, perDay } from '../format';
 import { storageGet, storageSet } from '../save';
 import { justMoved } from '../store';
@@ -138,7 +138,7 @@ export function QuestProgress({ q }: { q: QuestView }) {
   return (
     <>
       {q.progress && subs.length === 0 && (
-        <Bar frac={Number(q.progress.now) / Number(q.progress.target)} label={`${num(q.progress.now)} / ${num(q.progress.target)}`} />
+        <ProgressBar p={q.progress} />
       )}
       {subs.map((x) => (
         <div key={x.id} class={`sub ${x.done ? 'done' : ''}`}>
@@ -164,6 +164,11 @@ export function Bar({ frac, tone = 'green', label }: { frac: number; tone?: stri
       {label !== undefined && <span class="bar-label">{label}</span>}
     </span>
   );
+}
+
+/** A quest's progress toward its target, labeled `now / target`. */
+export function ProgressBar({ p }: { p: ProgressView }) {
+  return <Bar frac={Number(p.now) / Number(p.target)} label={`${num(p.now)} / ${num(p.target)}`} />;
 }
 
 /** Boredom against its cap (the status bar and the takeover strip). */

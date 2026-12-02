@@ -128,7 +128,7 @@ pub(super) fn live_rewards(g: &GameState) -> Vec<String> {
 }
 
 /// A number to two places, trailing zeros dropped.
-pub(super) fn short(x: Fx) -> String {
+pub(super) fn two_places(x: Fx) -> String {
     let full = x.to_string();
     match full.split_once('.') {
         Some((whole, frac)) => {
@@ -162,7 +162,7 @@ fn reward_text(p: &Project) -> Vec<String> {
                     buildings.iter().map(|(b, n)| if *n == 1 { name(b) } else { format!("{} ×{n}", name(b)) }).collect();
                 format!("Every run starts with these free: {}", list.join(", "))
             }
-            ProjectReward::Modifier { key, value } => format!("{} ×{}", modifier_name(key), short(*value)),
+            ProjectReward::Modifier { key, value } => format!("{} ×{}", modifier_name(key), two_places(*value)),
             ProjectReward::Flag { text, .. } => text.clone(),
             ProjectReward::StartingResearch { research } => {
                 let list: Vec<String> = research.iter().map(|x| name(x)).collect();
@@ -175,14 +175,14 @@ fn reward_text(p: &Project) -> Vec<String> {
                     .iter()
                     .map(|(c, v)| {
                         let was = content().command(c).map_or(Fx::ZERO, |x| x.boredom);
-                        format!("{} boredom {} → {}", name(c), short(was), short(*v))
+                        format!("{} boredom {} → {}", name(c), two_places(was), two_places(*v))
                     })
                     .collect();
-                format!("Boredom growth ×{}; {}", short(*base_rate_mult), cmds.join(", "))
+                format!("Boredom growth ×{}; {}", two_places(*base_rate_mult), cmds.join(", "))
             }
             ProjectReward::ResearchDiscount { mult, category } => match category {
-                Some(cat) => format!("{cat} research bought in an earlier run costs ×{}", short(*mult)),
-                None => format!("Research bought in an earlier run costs ×{}", short(*mult)),
+                Some(cat) => format!("{cat} research bought in an earlier run costs ×{}", two_places(*mult)),
+                None => format!("Research bought in an earlier run costs ×{}", two_places(*mult)),
             },
         })
         .collect();
@@ -196,7 +196,7 @@ fn reward_text(p: &Project) -> Vec<String> {
 
 /// A condition as words (a project's unlock; display only).
 pub fn condition_text(c: &Condition) -> String {
-    let n = short;
+    let n = two_places;
     match c {
         Condition::BuildingOwned { building, count } => format!("Own {count} {}", name(building)),
         Condition::ResourceCumulative { resource, amount } => format!("Make {} {} this run", n(*amount), name(resource)),

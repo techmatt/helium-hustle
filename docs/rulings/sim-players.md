@@ -16,7 +16,8 @@ split from [sim.md](sim.md) (188).
   the planner's rollout code. *200:* the plain author, its tier plans and their plan search
   are removed too; casual and medium are this player at sparser looks (below). The Rationalist's run-2 rank miss and the
   Humanist's later Telescope are accepted for now, not to be chased
-  ([strategies.md](../strategies.md), *Known weak*). The saved checkpoints are made by
+  ([strategies.md](../strategies.md), *Known weak*; *203:* the stored Rationalist now
+  reaches rank 5 in run 2 on 16 of 16 held-out seeds, so only the Humanist's is listed there). The saved checkpoints are made by
   this player and regenerated with it.
 - **Search, then a fast player (Matt, 2026-12-01; 197;** [strategies.md](../strategies.md)**).**
   A skilled player with general skill at this game, the tool later acts are sized with:

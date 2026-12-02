@@ -70,9 +70,8 @@ fn main() {
     let c = Config::from_json(&text).unwrap();
     let j: serde_json::Value = serde_json::from_str(&text).unwrap();
     let decay = Fx::parse(j["modules"]["attention"]["params"]["speculator_decay"].as_str().unwrap()).unwrap();
-    let ms = hh_sim::milestones::Milestones::from_json(&std::fs::read_to_string("configs/sim/milestones.json").unwrap()).unwrap();
     let mut s = Session::new(&c, seed, None).unwrap();
-    let mut ag = agents::build(agent, seed, &ms).unwrap();
+    let mut ag = agents::build(agent, seed).unwrap();
     let mut w = Probe { retirements, old: Fx::ZERO, cargo_seen: Fx::ZERO, last: Fx::ZERO, decay, old_first: None, new_first: None, max_count: 0 };
     drive(&mut s, ag.as_mut(), 60_000, &mut w).unwrap();
     println!("old first present (run, day): {:?}; new first speculator: {:?}; most speculators at once: {}", w.old_first, w.new_first, w.max_count);

@@ -11,7 +11,8 @@ doctest = false
 
 [dependencies]
 hh-core.workspace = true
-# The debug autopilot only (`Autopilot`): a sim player driving the client's game.
+# The debug sim players (`autopilot`, `live`) and the play record every career keeps
+# (`playrecord`, `milestones`).
 hh-sim.workspace = true
 serde.workspace = true
 serde_json.workspace = true

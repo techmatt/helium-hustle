@@ -1,6 +1,7 @@
 //! The economy model the skilled player plans with (188, 189; docs/planner.md): [`model`]
 //! is the flow model read from content and the config, [`under`] the planner that decides
-//! what the program author builds and researches from it (the `econ` knob). This file
+//! what the program author builds and researches from it (under every author since 200;
+//! `econ=0` is refused in `agents::build`). This file
 //! holds what a chain of purchases is made of ([`Item`]) and how one is tried on the model
 //! ([`Sim`]). By Matt's ruling (2026-11-30, docs/rulings/sim-players.md) they read content,
 //! the config and the state directly.

@@ -24,7 +24,8 @@ Checks:
   inside the 1 KB margin below it (over 14,336 bytes, `wc -c`); or `content/prose.md` (a
   generated file, exempt from the cap) out of date with `content/`, or its round trip not clean.
 - balance: each target the judge misses (`hh-sim balance` on experiments/balance.json,
-  the judge's one home; targets in docs/principles.md).
+  the judge's one home; its bands and thresholds are configs/sim/milestones.json's,
+  described in docs/principles.md).
 - qa: the last `npm run qa` in this tree (`out/qa/report.json`, if any) had a pass that
   never reached the ending (its `ended` false): qa stalled unnoticed from 071 to 082.
 - human (off unless `--human`): the human floor (Matt, 147): the skilled player behind a

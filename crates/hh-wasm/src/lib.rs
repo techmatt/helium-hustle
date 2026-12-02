@@ -228,7 +228,6 @@ impl Recorder {
     }
 }
 
-
 /// The active quest's id: a change is a main-story transition, whose modal pauses the
 /// game on the day it happened (a fast speed's wake would otherwise play on past it).
 fn active_quest_id(g: &GameState) -> Option<&'static str> {
@@ -392,7 +391,7 @@ impl Autoplayer {
     #[wasm_bindgen(constructor)]
     pub fn new(state_json: &str, player: &str, ideology: &str) -> Result<Autoplayer, JsValue> {
         let (_, g) = load(state_json)?;
-        Ok(Autoplayer { live: hh_sim::live::Live::new(g, milestones()?, player, ideology).map_err(err)? })
+        Ok(Autoplayer { live: hh_sim::live::Live::new(g, player, ideology).map_err(err)? })
     }
 
     /// Another player or ideology: a fresh seat, looking at once.

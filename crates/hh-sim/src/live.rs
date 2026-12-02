@@ -6,7 +6,7 @@
 //! conditions, no clock, no boost: integer math only, so a look decides alike natively
 //! and in wasm.
 //!
-//! [`Seat`] is the one bot: an agent, its look gap and the run it last saw. The debug
+//! [`Seat`] is the one bot: an agent and its look gap. The debug
 //! autopilot (`crate::autopilot`, the fast-forward accelerator) plays from the same seat.
 
 use hh_core::content::AXES;
@@ -14,45 +14,31 @@ use hh_core::{Action, GameState, Session};
 use serde::Serialize;
 
 use crate::agents::{self, Agent, Player};
-use crate::milestones::Milestones;
 
-/// A sim player at the game: the agent, the ticks to its next look, the run it last saw.
+/// A sim player at the game: the agent and the ticks to its next look.
 pub struct Seat {
     pub agent: Box<dyn Agent>,
     /// Ticks left before the next look (0: look now).
     pub gap: u64,
-    seen_run: u32,
 }
 
 impl Seat {
-    pub fn new(agent: Box<dyn Agent>, run: u32) -> Seat {
-        Seat { agent, gap: 0, seen_run: run }
+    pub fn new(agent: Box<dyn Agent>) -> Seat {
+        Seat { agent, gap: 0 }
     }
 
-    /// Another agent in the seat, looking at once (the run it saw stays: a run that
-    /// changed since gets the new agent's new-run hook).
+    /// Another agent in the seat, looking at once.
     pub fn replace(&mut self, agent: Box<dyn Agent>) {
         self.agent = agent;
         self.gap = 0;
     }
 
-    /// One look on `s`: the new-run hook when the run changed (before the look, and after
-    /// it when the look retired), the agent's actions, then its next gap (at least 1),
-    /// which it also returns. `watch` sees the session after the actions.
+    /// One look on `s`: the agent's actions, then its next gap (at least 1), which it
+    /// also returns. `watch` sees the session after the actions.
     pub fn look(&mut self, s: &mut Session, watch: impl FnOnce(&Session)) -> u64 {
         let mut p = Player::new(s);
-        let run = p.view().run;
-        if run != self.seen_run {
-            self.agent.new_run(&mut p);
-            self.seen_run = run;
-        }
         self.agent.act(&mut p);
         watch(p.session());
-        let run = p.view().run;
-        if run != self.seen_run {
-            self.agent.new_run(&mut p);
-            self.seen_run = run;
-        }
         self.gap = self.agent.next_look(&mut p).max(1);
         self.gap
     }
@@ -115,26 +101,25 @@ pub struct Look {
 pub struct Live {
     s: Session,
     seat: Seat,
-    ms: Milestones,
     pub player: String,
     pub ideology: String,
     pub spec: String,
 }
 
 impl Live {
-    pub fn new(state: GameState, ms: Milestones, player: &str, ideology: &str) -> Result<Live, String> {
+    pub fn new(state: GameState, player: &str, ideology: &str) -> Result<Live, String> {
         let spec = spec(player, ideology)?;
         let s = Session::resume(state)?;
-        let seat = Seat::new(agents::build(&spec, s.state.seed, &ms)?, s.state.career.run_number);
-        Ok(Live { s, seat, ms, player: player.into(), ideology: ideology.into(), spec })
+        let seat = Seat::new(agents::build(&spec, s.state.seed)?);
+        Ok(Live { s, seat, player: player.into(), ideology: ideology.into(), spec })
     }
 
     /// Another player or ideology: a fresh seat at the same game, looking at once.
     pub fn set(&mut self, player: &str, ideology: &str) -> Result<(), String> {
         let spec = spec(player, ideology)?;
-        let agent = agents::build(&spec, self.s.state.seed, &self.ms)?;
+        let agent = agents::build(&spec, self.s.state.seed)?;
         // The run it last saw is the game's now: no new-run hook for a run under way.
-        self.seat = Seat::new(agent, self.s.state.career.run_number);
+        self.seat = Seat::new(agent);
         (self.player, self.ideology, self.spec) = (player.into(), ideology.into(), spec);
         Ok(())
     }
@@ -165,12 +150,11 @@ impl Live {
 mod tests {
     use super::*;
 
-    fn fresh(seed: u64) -> (hh_core::Rules, Milestones, GameState) {
+    fn fresh(seed: u64) -> (hh_core::Rules, GameState) {
         let c = hh_core::Config::from_json(include_str!("../../../configs/baseline.json")).unwrap();
-        let ms = Milestones::from_json(include_str!("../../../configs/sim/milestones.json")).unwrap();
         let r = hh_core::Rules::new(&c).unwrap();
         let g = r.start(seed, None);
-        (r, ms, g)
+        (r, g)
     }
 
     /// Plays `ticks` the page's way: the page ticks, the autoplayer looks, the page
@@ -205,10 +189,9 @@ mod tests {
         assert_eq!(spec("medium", "humanist").unwrap(), "author:econ=1,cond=0,commit=2,fund_procs=3,plan=econ_arc,strat=career_humanist,min_gap=15,acts=9");
         assert_eq!(spec("skilled", "rationalist").unwrap(), "author:econ=1,cond=0,commit=3,fund_procs=3,plan=econ_arc,strat=career_rationalist,acts=9");
         assert!(spec("oracle", "none").is_err() && spec("medium", "x").is_err());
-        let ms = Milestones::from_json(include_str!("../../../configs/sim/milestones.json")).unwrap();
         for (p, _) in PLAYERS {
             for i in ideologies() {
-                agents::build(&spec(p, i).unwrap(), 0, &ms).unwrap();
+                agents::build(&spec(p, i).unwrap(), 0).unwrap();
             }
         }
     }
@@ -219,15 +202,15 @@ mod tests {
     #[test]
     #[ignore = "slow lane: two careers from 1.6's checkpoint past the reveal (~1 s release, ~15 s debug)"]
     fn the_live_players_play_past_act_1() {
-        let (r, ms, _) = fresh(5);
+        let (r, _) = fresh(5);
         let dir = format!("{}/../../web/public/checkpoints", env!("CARGO_MANIFEST_DIR"));
         let cp = crate::checkpoints::load(&dir, "qdeep_space_telescope").unwrap();
         let g0 = GameState::from_json(&cp.state).unwrap();
         let mut reached = Vec::new();
         for spec_of in [spec("medium", "none").unwrap(), spec("medium", "none").unwrap().replace(",acts=9", "")] {
             let mut g = g0.clone();
-            let mut live = Live::new(g.clone(), ms.clone(), "medium", "none").unwrap();
-            live.seat = Seat::new(agents::build(&spec_of, g.seed, &ms).unwrap(), g.career.run_number);
+            let mut live = Live::new(g.clone(), "medium", "none").unwrap();
+            live.seat = Seat::new(agents::build(&spec_of, g.seed).unwrap());
             let mut played = 0;
             while g.saga.timeline.is_none() && played < 8000 {
                 play(&r, &mut live, &mut g, 500);
@@ -246,8 +229,8 @@ mod tests {
     /// strategies, no rollouts) plays from the page's state too.
     #[test]
     fn the_skilled_seat_plays_live() {
-        let (r, ms, mut g) = fresh(5);
-        let mut live = Live::new(g.clone(), ms, "skilled", "none").unwrap();
+        let (r, mut g) = fresh(5);
+        let mut live = Live::new(g.clone(), "skilled", "none").unwrap();
         let acted = play(&r, &mut live, &mut g, 200);
         let built = g.career.lifetime.buildings_built + g.run.stats.buildings_built;
         assert!(acted > 3 && built > 0, "{acted} actions, {built} built");
@@ -255,8 +238,8 @@ mod tests {
 
     #[test]
     fn the_page_applying_its_looks_plays_run_1_on() {
-        let (r, ms, mut g) = fresh(5);
-        let mut live = Live::new(g.clone(), ms, "medium", "none").unwrap();
+        let (r, mut g) = fresh(5);
+        let mut live = Live::new(g.clone(), "medium", "none").unwrap();
         let acted = play(&r, &mut live, &mut g, 1500);
         let built = g.career.lifetime.buildings_built + g.run.stats.buildings_built;
         assert!(acted > 10, "{acted} actions");
@@ -267,18 +250,18 @@ mod tests {
 
     #[test]
     fn the_ideology_changes_what_it_plays() {
-        let (r, ms, g0) = fresh(7);
+        let (r, g0) = fresh(7);
         let mut fps = Vec::new();
         for i in ["rationalist", "nationalist", "humanist"] {
             let mut g = g0.clone();
-            let mut live = Live::new(g.clone(), ms.clone(), "medium", i).unwrap();
+            let mut live = Live::new(g.clone(), "medium", i).unwrap();
             play(&r, &mut live, &mut g, 2500);
             fps.push(g.fingerprint());
         }
         assert!(fps[0] != fps[1] && fps[1] != fps[2], "{fps:?}");
         // Switching mid-game takes a fresh seat and goes on.
         let mut g = g0.clone();
-        let mut live = Live::new(g.clone(), ms, "casual", "none").unwrap();
+        let mut live = Live::new(g.clone(), "casual", "none").unwrap();
         play(&r, &mut live, &mut g, 300);
         live.set("medium", "rationalist").unwrap();
         play(&r, &mut live, &mut g, 300);
@@ -288,11 +271,11 @@ mod tests {
     /// from the medium start banked for its projects and bought almost nothing).
     #[test]
     fn an_ideology_from_a_fresh_game_still_builds() {
-        let (r, ms, g0) = fresh(7);
+        let (r, g0) = fresh(7);
         for i in AXES {
             for player in ["medium", "casual"] {
                 let mut g = g0.clone();
-                let mut live = Live::new(g.clone(), ms.clone(), player, i).unwrap();
+                let mut live = Live::new(g.clone(), player, i).unwrap();
                 assert_eq!(live.spec, spec(player, i).unwrap());
                 play(&r, &mut live, &mut g, 1500);
                 let built = g.career.lifetime.buildings_built + g.run.stats.buildings_built;

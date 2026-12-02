@@ -15,11 +15,13 @@
 //! needs read from the view:
 //! - a building whose every product sits at its cap scores 0 (no more of a
 //!   capped pile);
-//! - an input a building is starved of, or a pad's cargo nothing running
-//!   makes, raises its maker by `starved`%;
+//! - an input a building is starved of raises its maker by `starved`%, and a
+//!   good piling up at its cap with no pad raises the first Launch Pad the same;
 //! - an energy user that would leave less than `reserve` spare energy a day
-//!   gives way to a Solar Panel, unless (at sparse looks) the panel waits on what that user
-//!   makes and the user still runs (spare stays at or above 0).
+//!   gives way to a Solar Panel.
+//!
+//! The scores and [`Builder::resolve`] are the `greedy` fixture's alone: the author
+//! asks the planner instead.
 //!
 //! A target priced past a cap gives way to a Storage Depot (a Battery for
 //! energy); one short of land buys land first when credits allow (at sparse
@@ -113,10 +115,9 @@ pub struct Builder {
     /// Spare energy a day an energy user must leave.
     pub reserve: Fx,
     /// Ticks to the next look when looks are sparse (the author sets it past
-    /// its `hand_gap`; greedy never does), else 0: a pad its makers can't fill
-    /// by then raises them. Sparse looks ([`Builder::sparse`]) also switch rules
-    /// in [`Builder::ranked`], `resolve_once` and the author's `maker_first` and
-    /// launch-first.
+    /// its `hand_gap`; greedy never does), else 0. Sparse looks
+    /// ([`Builder::sparse`]) switch the author's land-first purchase and launch-first;
+    /// the scores ([`Builder::ranked`]) and `resolve_once` are greedy's alone.
     pub horizon: u64,
 }
 
@@ -138,29 +139,7 @@ impl Builder {
     /// Unlocked buildings by score, best first (ties in content order);
     /// zero scores dropped.
     pub fn ranked(&self, v: &View) -> Vec<(String, i64)> {
-        let mut starved = super::starved_inputs(v);
-        // At sparse looks (`horizon`, the ticks to the next look; 154: at casual's
-        // looks nothing else brought the Refinery), a pad's cargo nothing running
-        // makes is starved too: the pad waits on it. So is He-3 while 1.3 Full Load
-        // asks for a full pad of it (its goal text; mirrors content/events.json
-        // `qfull_load`'s condition). Once programs launch full pads, so is a pad's
-        // good its makers can't make two pads of before the next look (earlier, it
-        // took 1.3's Refinery a look later).
-        let sparse = self.sparse();
-        let launches = super::command_unlocked(v, "launch_pads");
-        for pad in v.pads.iter().filter(|p| sparse && p.active) {
-            let Some(g) = pad.good.as_deref() else { continue };
-            // What its owned makers make at full (a starved maker's net rate of 0
-            // would keep raising more starved makers).
-            let rate: Fx = v.buildings.iter().map(|b| b.produces.get(g).copied().unwrap_or(Fx::ZERO).mul_int(b.owned as i64)).fold(Fx::ZERO, |a, x| a + x);
-            let slow = launches && rate.mul_int(self.horizon as i64) < pad.capacity.mul_int(2);
-            if !super::made(v, g) || slow {
-                starved.insert(g);
-            }
-        }
-        if sparse && v.quest.as_ref().is_some_and(|q| q.kind == "launch_full") && !super::made(v, "he3") {
-            starved.insert("he3");
-        }
+        let starved = super::starved_inputs(v);
         let glut = v.markets.iter().any(|m| super::at_cap(v, &m.good));
         let mut out: Vec<(String, i64)> = Vec::new();
         for b in v.buildings.iter().filter(|b| b.unlocked) {
@@ -170,10 +149,7 @@ impl Builder {
             for _ in 0..b.owned.min(64) {
                 s = s * keep / 100;
             }
-            // At sparse looks a pad with room for the good takes from the pile (154:
-            // He-3 at its cap the look a full pad launched scored the Refinery 0).
-            let shipped = |res: &str| sparse && super::pad_takes(v, res);
-            let capped = !b.produces.is_empty() && b.produces.keys().all(|res| super::at_cap(v, res) && !shipped(res));
+            let capped = !b.produces.is_empty() && b.produces.keys().all(|res| super::at_cap(v, res));
             if capped {
                 s = 0;
             }
@@ -223,11 +199,7 @@ impl Builder {
         let Some(b) = v.building(id) else { return id };
         let uses = b.upkeep.get("energy").copied().unwrap_or(Fx::ZERO);
         let spare = Self::energy_spare(v) - uses;
-        // Not when the panel waits on what this building makes and it runs
-        // without the reserve (a Smelter for the panel's titanium; 154).
-        let waits_on_it = self.sparse()
-            && v.building("solar_panel").is_some_and(|s| s.cost.iter().any(|(res, &need)| b.produces.contains_key(res) && super::amount(v, res) < need));
-        if uses > Fx::ZERO && spare < self.reserve && unlocked(v, "solar_panel") && !(waits_on_it && spare >= Fx::ZERO) {
+        if uses > Fx::ZERO && spare < self.reserve && unlocked(v, "solar_panel") {
             return "solar_panel";
         }
         for (res, &price) in &b.cost {

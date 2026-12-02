@@ -13,8 +13,6 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use hh_core::state::Entry;
 use hh_core::{Action, Fx, Session, View};
 
-use crate::milestones::Milestones;
-
 pub mod arc;
 pub mod author;
 pub mod builder;
@@ -118,12 +116,6 @@ pub trait Agent: Send {
 
     /// Ticks until the next look (at least 1), asked once after each `act`.
     fn next_look(&mut self, p: &mut Player) -> u64;
-
-    /// Hook for the strategic rung: called once for each new run, at the
-    /// first look after a forced retirement (before `act`), or right after
-    /// the look in which the agent retired. A cross-retirement planner sets
-    /// its plan for the run here. The v0 agents keep nothing across runs.
-    fn new_run(&mut self, _p: &mut Player) {}
 
     /// What it is working toward, for `hh-sim trace` (empty: nothing to say).
     fn note(&self) -> String {
@@ -261,14 +253,13 @@ pub fn kind(player: &str) -> &str {
 }
 
 /// Builds an agent from its spec (`[name=]kind[:key=value,...]`) for a game
-/// seed. `_ms` are the milestones the career is measured against (no rung reads them
-/// today).
+/// seed.
 ///
 /// Knob values are integers, but one: `handsoff`'s `loadout=<path>` plays
 /// another loadout file instead of the built-in one (native only: a loadout
 /// sweep is one ladder of named variants, no rebuild; the path can't hold a
 /// `,`, the knob separator).
-pub fn build(player: &str, seed: u64, _ms: &Milestones) -> Result<Box<dyn Agent>, String> {
+pub fn build(player: &str, seed: u64) -> Result<Box<dyn Agent>, String> {
     let spec = named(player).1;
     let (kind, rest) = spec.split_once(':').unwrap_or((spec, ""));
     let mut knobs = BTreeMap::new();
@@ -416,10 +407,10 @@ pub fn hand_launch(p: &mut Player) {
     }
 }
 
-// The fixtures' and the plain author's research lists (which research no sim player
-// buys, the Blueprints bought first) live in `builder.rs`; the skilled player's code asks
-// `roles` instead.
-pub use builder::{buys_research, science_short, BLUEPRINTS, NEVER_BUY};
+// Research lists in `builder.rs`, kept out of the name-tested files: `NEVER_BUY` (no sim
+// player buys it) and `BLUEPRINTS` (the committed author's Fund research check,
+// `Directives::fund_research`).
+pub use builder::{buys_research, BLUEPRINTS, NEVER_BUY};
 
 /// The whole part rounded up: a shortfall or room of 0.2 is one unit, not
 /// none (flooring a pad's 0.2 free cargo left it at 99.8/100, never full and

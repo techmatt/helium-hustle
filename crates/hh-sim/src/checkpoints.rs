@@ -215,12 +215,12 @@ struct Played {
 }
 
 /// One career of the skilled player on `seed`.
-fn career(spec: &Spec, seed: u64, ms: &Milestones) -> Result<Played, String> {
+fn career(spec: &Spec, seed: u64) -> Result<Played, String> {
     let config = hh_core::Config::from_json(&crate::read_text(BASELINE)?)?;
     let player = crate::vs::skilled_player();
     let agent_spec = agents::named(&player).1;
     let mut s = Session::new(&config, seed, None)?;
-    let mut agent = agents::build(agent_spec, seed, ms)?;
+    let mut agent = agents::build(agent_spec, seed)?;
     let mut w = Maker { spec, player: agent_spec, taken: BTreeSet::new(), out: Vec::new(), rank5: None, failed: None };
     w.see(&s);
     drive(&mut s, agent.as_mut(), spec.max_ticks, &mut w)?;
@@ -248,12 +248,11 @@ fn make(args: &[String]) -> Result<String, Fail> {
         }
     }
     let spec: Spec = serde_json::from_str(&read(SPEC)?).map_err(|e| Fail::Usage(format!("{SPEC}: {e}")))?;
-    let ms = crate::load_milestones(MILESTONES)?;
     let mut t = String::new();
     if let Some((first, last)) = find {
         // A seed search writes nothing: the seed found goes in the spec file by hand.
         for seed in first..=last {
-            let Played { checkpoints: cps, rank5, complete, end } = career(&spec, seed, &ms).map_err(Fail::Check)?;
+            let Played { checkpoints: cps, rank5, complete, end } = career(&spec, seed).map_err(Fail::Check)?;
             let ok = rank5.is_some() && complete && spec.named.iter().all(|n| cps.iter().any(|c| c.id == n.id));
             eprintln!("seed {seed}: run 2 rank 5 {rank5:?}, arc complete {complete} (day {end}), {} checkpoints{}", cps.len(), if ok { ": fits" } else { "" });
             if ok {
@@ -264,7 +263,7 @@ fn make(args: &[String]) -> Result<String, Fail> {
         return Err(Fail::Check(format!("no seed in {first}..{last} fits")));
     }
     let seed = seed.unwrap_or(spec.seed);
-    let Played { checkpoints: cps, rank5, complete, end } = career(&spec, seed, &ms).map_err(Fail::Check)?;
+    let Played { checkpoints: cps, rank5, complete, end } = career(&spec, seed).map_err(Fail::Check)?;
     let _ = writeln!(
         t,
         "seed {seed}, rules revision {RULES_REVISION}: run 2's first rank 5 {}, arc {} (career day {end})",
@@ -490,7 +489,7 @@ fn vs(args: &[String]) -> Result<String, Fail> {
     };
     let player = agent.unwrap_or_else(|| format!("skilled={}", agents::skilled_from(Some(agents::SKILLED_AXIS), &start)));
     let mut s = Session::resume(state).map_err(Fail::Check)?;
-    let mut a = agents::build(agents::named(&player).1, cp.seed, &ms).map_err(Fail::Usage)?;
+    let mut a = agents::build(agents::named(&player).1, cp.seed).map_err(Fail::Usage)?;
     let (rec, lines) = Recorder::new(&ms, &s.rules, &s.state, true);
     let mut w = Sampler { ms: &ms, rec, lines: Vec::new(), dump: dump.as_ref().map(|_| Vec::new()), note: String::new() };
     w.keep(lines);

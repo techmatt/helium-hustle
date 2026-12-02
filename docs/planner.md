@@ -96,7 +96,8 @@ the others, and all of them while the quest's own basket (a rank's score) plus `
 doesn't fit the run's days left; science waits for the planner's research before a project
 takes it; Theorize waits while the goal asks for science; labs pause when nothing asks for
 science; a run earning more a day (by the model) than it has averaged is not retired as
-stale; a look ends at a retirement; the author's later-act hand (`agents/arc.rs`) stays out.
+stale; a look ends at a retirement; the author's later-act hand (`agents/arc.rs`) stays out
+unless the `acts` knob names a later act (the autopilot's drivers: `acts=9`).
 
 **Names** (197). No source file the skilled player runs names a building, a command or a
 research: each is asked of content by the part it plays (`agents/roles.rs`: the command

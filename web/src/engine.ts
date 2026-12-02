@@ -19,6 +19,9 @@ export interface Stamped {
   action: Action;
 }
 
+/** hh-core's `Scenario`, kept whole: saves, play logs and records persist it, and
+ * hh-sim's `playlog.rs` and `scripts/wasm-smoke.mjs` read it back (`start` too), though the
+ * page reads only `name` and `description`. */
 export interface Scenario {
   name: string;
   description: string;
@@ -755,9 +758,9 @@ export interface View {
     phases: number;
     /** Rate multiplier from the yearly escalation after the last phase (1 before it). */
     escalation: Fx;
-    /** This run's boredom by source (`growth`, `command:<id>`, `building:<id>`, `cap`,
-     * `other`), signed, summing to `amount`; largest first. */
-    /** This run's boredom by source: [source key, label, amount], summing to the amount. */
+    /** This run's boredom by source: [source key, its label, amount]. Keys: `growth`,
+     * `command:<id>`, `building:<id>`, `cap`, the cheat's, and `other` for what no source
+     * tracked; signed, summing to `amount`; largest magnitude first. */
     sources: [string, string, Fx][];
   };
   nav: { id: string; name: string; visible: boolean }[];
@@ -804,10 +807,9 @@ export const engine = {
   /** The act scenes (content, display only). */
   scenes: (): SceneView[] => JSON.parse(wasm.scenes()),
   newGame: (config: string, seed: string, scenario = ''): string => wasm.new_game(config, seed, scenario),
-  /** Plays up to `ticks` days, stopping after a tick that retired the run; also returns
-   * the program lines run over those ticks. */
-  /** `stopped`: it stopped early, after a tick that retired the run or changed the active
-   * quest; `ran`: the ticks it ran. */
+  /** Plays up to `ticks` days, stopping after a tick that retired the run or changed the
+   * active quest; also returns the program lines run over those ticks. `stopped`: it
+   * stopped early; `ran`: the ticks it ran. */
   advanceRun: (state: string, ticks: number): Advanced => JSON.parse(wasm.advance_run(state, ticks)),
   /** The play record a career's log keeps as it plays (`hh_sim::playrecord`): feed it
    * every state reached (its `advance_run` records each tick), log the lines it returns.

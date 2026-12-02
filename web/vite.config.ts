@@ -44,10 +44,14 @@ function engineWatch(): Plugin {
       server.watcher.add(dirs);
       const onChange = (file: string) => {
         const f = resolve(file);
-        // The page reads configs/baseline.json and the wasm of hh-core + hh-wasm (with
-        // content/ and scenarios/ embedded): an hh-sim or configs/sim edit changes neither.
+        // The page reads configs/baseline.json and the wasm of hh-core, hh-sim (the debug
+        // autopilot) and hh-wasm, with content/, scenarios/ and configs/sim/ embedded.
         if (f === resolve(repo, 'configs', 'baseline.json')) server.ws.send({ type: 'full-reload' });
-        else if (/[\\/](crates[\\/]hh-(core|wasm)|content|scenarios)[\\/]/.test(f) && !/[\\/](pkg|target)[\\/]/.test(f) && /\.(rs|json|toml)$/.test(f))
+        else if (
+          /[\\/](crates[\\/]hh-(core|sim|wasm)|content|scenarios|configs[\\/]sim)[\\/]/.test(f) &&
+          !/[\\/](pkg|target)[\\/]/.test(f) &&
+          /\.(rs|json|toml|txt)$/.test(f)
+        )
           rebuild(server);
       };
       server.watcher.on('change', onChange);

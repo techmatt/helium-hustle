@@ -71,10 +71,14 @@ A story modal refuses every action and speed until read: `readStory()` reads one
   page: it stands down as if another tab took the career and writes nothing more, so the
   reload reads the patch (155's `check.mjs`).
 
-`npm run unit` (Node, no page) checks `src/format.ts` (numbers, `delta`, `commandTip`,
-`fillRate`: an event effect's `{rate}`), `programEdit.ts`'s line edits, `story.ts`'s popups
-(told once a run, a seen one hidden, nothing seen under the autopilot or at a load), the
-nav slots, the offered speeds, that every quest `picture` has a file, then `scripts/contrast.mjs`
+`npm run unit` (Node, no page) runs `scripts/unit.mjs` over the client's pure helpers:
+`src/format.ts` (numbers, held stock, dates, `delta`, `commandTip`, `fillRate`: an event
+effect's `{rate}`), `resourceOrder.ts` (the Resources panel's order), `programEdit.ts`'s line
+edits, `padState.ts` (pads short of propellant), `story.ts`'s act scenes and popups (told
+once a run, a seen one hidden, nothing seen under the autopilot or at a load), the nav
+slots, the offered speeds, `sectionPack.ts` (the Buildings view's rows), the Timeline and
+Earth Tech mocks' data helpers (`timelineData.ts`, `earthTechData.ts`), that every quest
+`picture` has a file; then `scripts/contrast.mjs`
 the text-on-background pairs in its hand-kept `PAIRS` list, in both themes, at
 4.5:1 (7:1 for `pos-text`, the Resources rates' green): a new token needs its pairs there;
 then `scripts/css.mjs`: no two top-level rules for one lone selector set the same property

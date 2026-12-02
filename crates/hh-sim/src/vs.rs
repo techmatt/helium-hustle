@@ -615,7 +615,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     let ms = crate::load_milestones(&milestones)?;
     let mut names = vec!["human"];
     for a in &agents {
-        crate::agents::build(a, 0, &ms).map_err(Fail::Usage)?;
+        crate::agents::build(a, 0).map_err(Fail::Usage)?;
         let name = crate::agents::named(a).0;
         if names.contains(&name) {
             return usage(format!("vs-human: two rows named {name:?} (the log's row is \"human\")"));

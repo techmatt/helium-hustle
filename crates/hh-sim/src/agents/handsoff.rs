@@ -236,12 +236,11 @@ mod tests {
     /// `loadout=<path>` plays a file; a missing or bad one is a build error.
     #[test]
     fn the_loadout_knob_reads_a_file() {
-        let ms = crate::milestones::Milestones::from_json(include_str!("../../../../configs/sim/milestones.json")).unwrap();
         let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
         let good = format!("handsoff:loadout={root}/experiments/results/060_loadout_exploration/loadouts/L3_one_tab.txt,every=5");
-        assert!(super::super::build(&good, 1, &ms).is_ok());
+        assert!(super::super::build(&good, 1).is_ok());
         let missing = format!("handsoff:loadout={root}/no_such_loadout.txt");
-        assert!(super::super::build(&missing, 1, &ms).err().unwrap().contains("no_such_loadout.txt"));
-        assert!(super::super::build("author:loadout=x.txt", 1, &ms).is_err());
+        assert!(super::super::build(&missing, 1).err().unwrap().contains("no_such_loadout.txt"));
+        assert!(super::super::build("author:loadout=x.txt", 1).is_err());
     }
 }

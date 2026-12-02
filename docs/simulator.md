@@ -23,17 +23,21 @@ Each command refuses an option it doesn't read (`hh-sim help` lists each one's).
 The simulator measures balance and pacing: sim players ([agents.md](agents.md)) play whole
 careers in game time, against the targets in [principles.md](principles.md).
 
+`$SK` below stands for a tier's spec (a bare `author` is no tier since 200: no plan, no
+strategies): skilled is `author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career`,
+medium and casual the same plus `min_gap=` (`agents::skilled`, `medium`, `casual`).
+
 ```sh
-$S ladder                                     # the ladder: experiments/ladder.json (~20 s)
-$S ladder --agents author --humans mixed --seeds 8 --retirements 5   # any slice of it
+$S ladder                                     # the ladder: experiments/ladder.json (times: experiments.md, *Costs*)
+$S ladder --agents $SK --humans mixed --seeds 8 --retirements 5   # any slice of it
 $S experiment experiments/balance.json --out out/b   # any spec
 $S summarize out/experiments/ladder/games.jsonl      # each game's runs, milestones, career (mid-read too)
 $S compare --config-b configs/other.json      # two configs, paired on the same seeds
 $S compare --set boredom.base_cap=500         # a param (or module.variant=name) against the base
-$S balance                                    # the judge's missed targets, as balance: lines (~5 s)
-$S trace --agents author --retirements 2      # one career (the first agent at --first-seed; --retirements at least 1): actions, notes (#), the career log
+$S balance                                    # the judge's missed targets, as balance: lines
+$S trace --agents $SK --retirements 2         # one career (the first agent at --first-seed; --retirements at least 1): actions, notes (#), the career log
 $S trace --lines                              # ... and each day's program lines run, in queue order
-$S trace --agents author --first-seed 2 --at 1500   # the state at a tick: what walls a run in
+$S trace --agents $SK --first-seed 2 --at 1500   # the state at a tick: what walls a run in
 $S trace --economy --run 3 --every 50   # a run over time: stocks, rates, buys, why
 $S agents                                     # the rungs (agents.md, *Roster*)
 $S speed                                      # native engine speed

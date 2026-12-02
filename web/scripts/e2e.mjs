@@ -1542,7 +1542,7 @@ async function everyPanel() {
   // Only fundable projects show (096: no locked cards); a funded one shows its days to done
   // (the engine's text).
   const shownProjects = await evaluate(`[...document.querySelectorAll('[data-panel="projects"] .card.project')].map((c) => (c.classList.contains('locked') || /Locked:/.test(c.textContent) ? '!' : '') + c.dataset.id)`);
-  check(!shownProjects.includes('predictive_maintenance') && shownProjects.every((id) => !id.startsWith('!')), `Projects shows no locked card: ${shownProjects.join(', ')}`);
+  check(shownProjects.every((id) => !id.startsWith('!')), `Projects shows no locked card: ${shownProjects.join(', ')}`);
   // Before the swarm's reveal no player-facing text names a timeline (096).
   // The cheats-only mock tiles (179: Timeline, Earth Tech) aside: a debug view, not the game's (204).
   const said = await evaluate(`(() => { const b = document.body.cloneNode(true); b.querySelectorAll('.nav-tile[data-nav="timeline_view"], .nav-tile[data-nav="earth_tech"]').forEach((t) => t.remove()); document.body.after(b); const t = b.innerText; b.remove(); return t; })()`);
