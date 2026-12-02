@@ -1,0 +1,5 @@
+{
+  "1": {"earn": ["cloud_compute"], "learn": true, "shortcuts": true, "tool": false, "pay_from": 0, "fit": 100, "margin": 0, "procs": 0, "goal_from": 0},
+  "2": {"shortcuts": true, "tool": false, "pay_from": 60, "fit": 70, "margin": 0, "procs": 2, "goal_from": 0},
+  "3": {"shortcuts": true, "tool": true, "pay_from": 10, "fit": 85, "margin": 0, "procs": 0, "goal_from": 30}
+}

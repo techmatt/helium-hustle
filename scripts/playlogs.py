@@ -2,8 +2,9 @@
 
     python scripts/playlogs.py [DIR] [--last N] [--checkpoint ID] [--revision N]
 
-DIR defaults to Matt's play logs, C:\\Code\\gdrive-sync\\helium-hustle\\playlogs (web/README.md,
-*Play logs*). Newest first, a Markdown table: the log's file, its rules revision, the
+DIR defaults to where the web writes play logs, in vite's and warning_checks' order:
+`HH_PLAYLOG_DIR`, else Matt's synced C:\\Code\\gdrive-sync\\helium-hustle\\playlogs, else
+`out/playlogs/` (web/README.md, *Play logs*). Newest first, a Markdown table: the log's file, its rules revision, the
 checkpoint it began from (`-`: a new game), where it ended (run and day), each run that ended
 in it (run: days, credits earned), the quests completed in it (the last is the furthest) and
 what its last snapshot had paid into each project under way. Reads the lines as written: no
@@ -15,7 +16,18 @@ import json
 import os
 import sys
 
-DIR = r"C:\Code\gdrive-sync\helium-hustle\playlogs"
+SYNCED = r"C:\Code\gdrive-sync\helium-hustle"
+
+
+def default_dir():
+    """Where the web's play logs go, in the order web/vite.config.ts and
+    scripts/warning_checks.py use: `HH_PLAYLOG_DIR`, else the synced folder on Matt's
+    machine, else `out/playlogs/` in the repo."""
+    if os.environ.get("HH_PLAYLOG_DIR"):
+        return os.path.abspath(os.environ["HH_PLAYLOG_DIR"])
+    if os.path.isdir(SYNCED):
+        return os.path.join(SYNCED, "playlogs")
+    return os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "out", "playlogs")
 
 
 def read(path):
@@ -74,7 +86,7 @@ def main(argv):
             args.append(a)
     if len(args) > 1 or not opts["--last"].isdigit():
         sys.exit(__doc__)
-    folder = args[0] if args else DIR
+    folder = args[0] if args else default_dir()
     if not os.path.isdir(folder):
         sys.exit(f"{folder}: not a folder")
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")

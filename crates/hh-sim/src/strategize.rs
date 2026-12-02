@@ -192,13 +192,17 @@ fn career_text(key: CareerScore, n: i64) -> String {
     format!("career: {} main quests and kept projects done (sum over {n} seeds); {when}the last run's open goal {}.{}% paid, its costs summed, {}.{}% least paid; this run {} credits earned (mean)", key.done, key.progress / n / 10, key.progress / n % 10, key.least / n / 10, key.least / n % 10, key.credits / n)
 }
 
+/// The career stage's shortlist by default: the run-alone stage's six best line
+/// combinations (`--shortlist N` for another, at most the ten it keeps).
+const SHORTLIST: usize = 6;
+
 /// The career stage of a run's search (200): a shortlist of the run-scored search's best
-/// (the best strategy of each of its six best line combinations, each with and without
+/// (the best strategy of each of its `shortlist` best line combinations, each with and without
 /// `learn`, with goal growth never, from the start or from 30%, and with pay-ins from
 /// its own day or from 60%), scored by [`career`];
 /// then the timing choices and `learn` from the best of them, one at a time, under the
 /// career score, until a pass changes nothing (at most two passes).
-fn career_stage(states: &[GameState], ranked: &[Strategy], tail: &Tail, commit: Option<usize>, threads: usize, log: &mut String) -> Result<(Strategy, u64), String> {
+fn career_stage(states: &[GameState], ranked: &[Strategy], tail: &Tail, commit: Option<usize>, threads: usize, shortlist: usize, log: &mut String) -> Result<(Strategy, u64), String> {
     let mut cache: BTreeMap<Strategy, CareerScore> = BTreeMap::new();
     let mut evals = 0u64;
     let score = |c: &Strategy, j: usize| career(&states[j], c, tail, commit);
@@ -208,7 +212,7 @@ fn career_stage(states: &[GameState], ranked: &[Strategy], tail: &Tail, commit: 
     };
     let n = states.len() as i64;
     let mut short = Vec::new();
-    for s in ranked.iter().take(6) {
+    for s in ranked.iter().take(shortlist) {
         for learn in [false, true] {
             for goal_from in [s.goal_from, 100, 0, 30] {
                 for pay_from in [s.pay_from, 60] {
@@ -437,7 +441,7 @@ fn score_text(key: RunScore, n: i64) -> String {
 /// ascent: each choice's values tried in turn with the others held, the best kept, until a
 /// whole pass changes nothing (at most three passes). Lines first: with one pass over all
 /// seven choices a run 2 settled on a slow export line it could not leave.
-fn search_run(states: &[GameState], commit: Option<usize>, threads: usize, tail: Option<&Tail>, log: &mut String) -> Result<(Strategy, Vec<Tried>, u64), String> {
+fn search_run(states: &[GameState], commit: Option<usize>, threads: usize, tail: Option<&Tail>, shortlist: usize, log: &mut String) -> Result<(Strategy, Vec<Tried>, u64), String> {
     const KEEP: usize = 4;
     let run = states.first().map_or(1, |g| g.career.run_number);
     let mut cache: BTreeMap<Strategy, RunScore> = BTreeMap::new();
@@ -516,7 +520,7 @@ fn search_run(states: &[GameState], commit: Option<usize>, threads: usize, tail:
     }
     // The career stage (200): the run judged by the runs after it.
     if let Some(tail) = tail {
-        let (career_best, more) = career_stage(states, &ranked, tail, commit, threads, log)?;
+        let (career_best, more) = career_stage(states, &ranked, tail, commit, threads, shortlist, log)?;
         evals += more;
         if career_best != best {
             tried.insert(0, Tried { strategy: career_best.label(), score: "chosen by the career score (the search log has it)".to_string() });
@@ -578,6 +582,9 @@ struct Args {
     tries: Vec<(u32, Strategy)>,
     /// `--other F`: where a search writes the career its `learn` branch did not keep.
     other: Option<String>,
+    /// `--shortlist N`: the career stage's line combinations (206; the run-alone stage's
+    /// best of each, at most ten).
+    shortlist: usize,
 }
 
 fn in_range(flag: &str, v: u64, lo: u64, hi: u64) -> Result<u64, Fail> {
@@ -591,7 +598,7 @@ fn in_range(flag: &str, v: u64, lo: u64, hi: u64) -> Result<u64, Fail> {
 }
 
 fn args(rest: &[String], seeds: u64, first: u64) -> Result<Args, Fail> {
-    let mut a = Args { start: String::new(), seeds, first, runs: 3, threads: THREADS, write: false, file: strategy::PATH.to_string(), key: None, reference: false, plain: false, run_only: false, trace: false, dump: None, axis: agents::SKILLED_AXIS, variant: false, tries: Vec::new(), other: None };
+    let mut a = Args { start: String::new(), seeds, first, runs: 3, threads: THREADS, write: false, file: strategy::PATH.to_string(), key: None, reference: false, plain: false, run_only: false, trace: false, dump: None, axis: agents::SKILLED_AXIS, variant: false, tries: Vec::new(), other: None, shortlist: SHORTLIST };
     let mut it = rest.iter();
     while let Some(x) = it.next() {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{x} needs a value")));
@@ -608,6 +615,7 @@ fn args(rest: &[String], seeds: u64, first: u64) -> Result<Args, Fail> {
             "--key" => a.key = Some(val()?),
             "--dump" => a.dump = Some(val()?),
             "--other" => a.other = Some(val()?),
+            "--shortlist" => a.shortlist = in_range("--shortlist", num(val()?)?, 1, 10)? as usize,
             "--try" => {
                 let v = val()?;
                 let (run, json) = v.split_once('=').ok_or_else(|| Fail::Usage("--try RUN=JSON".into()))?;
@@ -655,7 +663,17 @@ fn same_file(a: &str, b: &str) -> bool {
     a == b || matches!((std::fs::canonicalize(a), std::fs::canonicalize(b)), (Ok(x), Ok(y)) if x == y)
 }
 
+/// `hh-sim strategy search`: a refusal by the held-out guard is a failed check (the
+/// output says why).
 fn search(rest: &[String]) -> Result<String, Fail> {
+    match search_guarded(rest)? {
+        (t, None) => Ok(t),
+        (t, Some(_)) => Err(Fail::Check(t)),
+    }
+}
+
+/// The search, and the held-out guard's refusal when `--write` was given and it refused.
+fn search_guarded(rest: &[String]) -> Result<(String, Option<String>), Fail> {
     let a = args(rest, 4, 1)?;
     // One parser serves both: an option of the other's is refused, not ignored (204).
     if a.reference || a.plain || a.trace || a.dump.is_some() {
@@ -737,10 +755,8 @@ fn search(rest: &[String]) -> Result<String, Fail> {
     let _ = writeln!(t, "{} run-rollouts in {} s on {} threads", found.evals, found.seconds, a.threads);
     for (run, s) in &found.runs {
         let _ = writeln!(t, "run {run}: {}", s.label());
-    }
-    if a.write {
-        write_found(&a.file, &key, found)?;
-        let _ = writeln!(t, "wrote {} [{key}]", a.file);
+        // As `--try` takes it, so a career the guard refuses can still be read (206).
+        let _ = writeln!(t, "  --try {run}='{}'", serde_json::to_string(s).unwrap_or_default());
     }
     // `--other F`: the career the branch did not keep, for a held-out read of both.
     match (&a.other, other) {
@@ -753,7 +769,35 @@ fn search(rest: &[String]) -> Result<String, Fail> {
         }
         _ => {}
     }
-    Ok(t)
+    let mut refused = None;
+    if a.write {
+        // The held-out guard (206): what the search found is stored only when it reaches
+        // the arc's steps on the guard's seeds at least as often as the stored entry, and as
+        // soon by the median day of the last.
+        let (verdict, text) = guard(&a, &key, &found, n_runs)?;
+        t.push_str(&text);
+        match verdict {
+            Ok(why) => {
+                found.held_out = text.lines().map(|l| l.trim_start_matches("held out ")).collect::<Vec<_>>().join("; ");
+                write_found(&a.file, &key, found)?;
+                say(&mut t, format!("stored ({why}): wrote {} [{key}]", a.file));
+            }
+            Err(why) => {
+                say(&mut t, format!("refused ({why}): {} [{key}] keeps the stored entry", a.file));
+                // A stale entry the guard just read on this revision, and kept over a fresh
+                // search, is current: it is stamped so, or it would stay stale for good.
+                if let Some(mut old) = read_file(&a.file)?.starts.get(&key).cloned().filter(|o| o.rules_revision != RULES_REVISION) {
+                    old.held_out = format!("kept over a search on revision {RULES_REVISION} (searched on {}): {}", old.rules_revision, text.lines().map(|l| l.trim_start_matches("held out ")).collect::<Vec<_>>().join("; "));
+                    old.rules_revision = RULES_REVISION;
+                    old.config.clone_from(&found.config);
+                    write_found(&a.file, &key, old)?;
+                    say(&mut t, format!("restamped {} [{key}] to rules revision {RULES_REVISION}", a.file));
+                }
+                refused = Some(why);
+            }
+        }
+    }
+    Ok((t, refused))
 }
 
 fn write_found(path: &str, key: &str, found: Found) -> Result<(), Fail> {
@@ -778,7 +822,7 @@ fn search_runs(mut states: Vec<GameState>, stop: u32, last_run: u32, a: &Args, s
                 say(t, format!("run {run}: given, not searched: {}", s.label()));
                 (s.clone(), Vec::new(), 0)
             }
-            None => search_run(&states, Some(a.axis), a.threads, (!a.run_only).then_some(&tail), t).map_err(Fail::Check)?,
+            None => search_run(&states, Some(a.axis), a.threads, (!a.run_only).then_some(&tail), a.shortlist, t).map_err(Fail::Check)?,
         };
         found.evals += evals;
         found.tried.insert(run, tried);
@@ -847,10 +891,131 @@ fn did(rows: &[(u64, Outcome)]) -> String {
     format!("researched (seeds of {}): {}\nbuilt: {}", rows.len(), count(&|o| &o.research), count(&|o| &o.built))
 }
 
+/// Each seed's career from its start, `n_runs` runs on `runs` (a run that does not end
+/// within [`RUN_CAP`] days ends the seed's career there): the outcomes by run, and the
+/// first seed's purchases with the planner's note when `trace` (one thread then).
+fn play_careers(states: &[(u64, GameState)], runs: &BTreeMap<u32, Strategy>, n_runs: u32, axis: usize, threads: usize, trace: bool) -> Result<(Vec<Rows>, String), Fail> {
+    let per_seed = crate::pool::par_map(states.len(), if trace { 1 } else { threads }, |i| {
+        let mut g = states[i].1.clone();
+        let mut outs = Vec::new();
+        let mut notes = String::new();
+        for _ in 0..n_runs {
+            let (o, next) = play(&g, runs, Some(axis), if trace && i == 0 { Some(&mut notes) } else { None })?;
+            let stuck = next.career.run_number == g.career.run_number;
+            outs.push(o);
+            g = next;
+            if stuck {
+                break;
+            }
+        }
+        Ok::<_, String>((outs, notes))
+    });
+    let mut by_run: Vec<Rows> = vec![Vec::new(); n_runs as usize];
+    let mut notes = String::new();
+    for (i, r) in per_seed.into_iter().enumerate() {
+        let (outs, n) = r.map_err(Fail::Check)?;
+        notes.push_str(&n);
+        for (k, o) in outs.into_iter().enumerate() {
+            by_run[k].push((states[i].0, o));
+        }
+    }
+    Ok((by_run, notes))
+}
+
+/// The held-out guard's seeds (206): the 16 careers 203 read held out, on which the
+/// Humanist's `learn` career, best on its six search seeds, missed run 3's goal on three.
+/// Fixed, so every guard decision reads the same futures; a final read of a stored entry
+/// takes fresh seeds (docs/seeds.md).
+const GUARD_FIRST: u64 = 3559;
+const GUARD_SEEDS: u64 = 16;
+
+fn guard_seeds() -> Vec<u64> {
+    (GUARD_FIRST..GUARD_FIRST + GUARD_SEEDS).collect()
+}
+
+/// The arc a read reached (206), outcomes only: per run of the read, the seeds that did
+/// the run's goal (a main quest or kept project done in it), a seed counting for a run
+/// only when it counted for every run before; and the median day of the last run on which
+/// its goal was done, over the seeds that counted (a new career's: run 1's goals, run 2's
+/// rank, run 3's Telescope).
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Arc {
+    steps: Vec<usize>,
+    seeds: usize,
+    day: Option<i64>,
+}
+
+impl Arc {
+    fn of(rows: &[Rows], seeds: usize) -> Arc {
+        let mut alive: Option<std::collections::BTreeSet<u64>> = None;
+        let mut steps = Vec::new();
+        let mut days = Vec::new();
+        for r in rows {
+            let did: std::collections::BTreeSet<u64> = r.iter().filter(|x| x.1.finished.is_some() && alive.as_ref().is_none_or(|a| a.contains(&x.0))).map(|x| x.0).collect();
+            days = r.iter().filter(|x| did.contains(&x.0)).filter_map(|x| x.1.finished.map(|d| d as i64)).collect();
+            steps.push(did.len());
+            alive = Some(did);
+        }
+        Arc { steps, seeds, day: crate::axes::median(days) }
+    }
+
+    fn text(&self) -> String {
+        let steps: Vec<String> = self.steps.iter().enumerate().map(|(k, n)| format!("run {} {n}/{}", k + 1, self.seeds)).collect();
+        format!("{}; median day of the last run's goal {}", steps.join(", "), self.day.map_or("-".to_string(), |d| d.to_string()))
+    }
+
+    /// Whether `self` (a search's find) may replace `stored`, and why: refused when any run's
+    /// goal is reached on fewer seeds, or on as many with a later median day (a tie stores).
+    fn against(&self, stored: &Arc) -> Result<String, String> {
+        let n = self.steps.len().max(stored.steps.len());
+        let at = |a: &Arc, k: usize| a.steps.get(k).copied().unwrap_or(0);
+        if let Some(k) = (0..n).find(|&k| at(self, k) < at(stored, k)) {
+            return Err(format!("run {}'s goal reached on {} of {} held-out seeds, the stored entry's on {}", k + 1, at(self, k), self.seeds, at(stored, k)));
+        }
+        if (0..n).any(|k| at(self, k) > at(stored, k)) {
+            return Ok("its goals reached on more held-out seeds".to_string());
+        }
+        match (self.day, stored.day) {
+            (Some(d), Some(s)) if d > s => Err(format!("its goals reached as often, but the last run's on median day {d}, the stored entry's on {s}")),
+            (Some(d), Some(s)) if d < s => Ok(format!("its goals reached as often, the last run's sooner (median day {d}, the stored {s})")),
+            _ => Ok("a tie with the stored entry".to_string()),
+        }
+    }
+}
+
+/// The held-out guard (206): `found` and the entry stored under `key` in `a.file`, each
+/// played on the guard's seeds from `a.start`, side by side; `Ok` to store, `Err` to keep
+/// the stored entry, each with why. The text is what to print.
+fn guard(a: &Args, key: &str, found: &Found, n_runs: u32) -> Result<(Result<String, String>, String), Fail> {
+    let seeds = guard_seeds();
+    let st = start(&a.start, &seeds, a.axis)?;
+    let mut t = String::new();
+    if seeds.iter().any(|s| found.seeds.contains(s)) {
+        say(&mut t, "warning: the guard's seeds include the search's own".to_string());
+    }
+    // Both sides play as many runs as the longer of the two careers, so a find with fewer
+    // runs is never judged on a shorter arc than the entry it would replace.
+    let stored = read_file(&a.file)?.starts.get(key).cloned();
+    let last = |runs: &BTreeMap<u32, Strategy>| runs.keys().next_back().copied().unwrap_or(0);
+    let n_runs = n_runs.max(last(&found.runs)).max(stored.as_ref().map_or(0, |o| last(&o.runs)));
+    let read = |runs: &BTreeMap<u32, Strategy>| -> Result<Arc, Fail> { Ok(Arc::of(&play_careers(&st.states, runs, n_runs, a.axis, a.threads, false)?.0, seeds.len())) };
+    let new = read(&found.runs)?;
+    say(&mut t, format!("held out (seeds {}..{}), found:  {}", seeds[0], seeds[seeds.len() - 1], new.text()));
+    let verdict = match stored.as_ref() {
+        Some(old) => {
+            let old_arc = read(&old.runs)?;
+            say(&mut t, format!("held out (seeds {}..{}), stored: {}", seeds[0], seeds[seeds.len() - 1], old_arc.text()));
+            new.against(&old_arc)
+        }
+        None => Ok(format!("nothing stored under [{key}]")),
+    };
+    Ok((verdict, t))
+}
+
 fn read_cmd(rest: &[String]) -> Result<String, Fail> {
     let a = args(rest, 8, 101)?;
-    if a.write || a.run_only || a.other.is_some() {
-        return usage("strategy read: --write, --run-only and --other are search's options");
+    if a.write || a.run_only || a.other.is_some() || a.shortlist != SHORTLIST {
+        return usage("strategy read: --write, --run-only, --other and --shortlist are search's options");
     }
     if a.dump.is_some() && a.start == "new" {
         return usage("strategy read --dump: a checkpoint start's saves (a new game has none to write)");
@@ -865,6 +1030,9 @@ fn read_cmd(rest: &[String]) -> Result<String, Fail> {
         runs.insert(*run, s.clone());
     }
     let mut t = format!("read from {} on seeds {}..{}\n", st.what, a.first, a.first + a.seeds - 1);
+    if st.states.iter().any(|x| guard_seeds().contains(&x.0)) {
+        let _ = writeln!(t, "warning: some of these seeds are the held-out guard's ({GUARD_FIRST}..{}): the searches stored were chosen on them", GUARD_FIRST + GUARD_SEEDS - 1);
+    }
     match found {
         Some(f) => {
             let stale = f.rules_revision != RULES_REVISION;
@@ -898,33 +1066,7 @@ fn read_cmd(rest: &[String]) -> Result<String, Fail> {
     }
     let n_runs = if a.start == "new" { a.runs } else { 1 };
     let clock = std::time::Instant::now();
-    let career = |runs: &BTreeMap<u32, Strategy>, trace: bool| -> Result<(Vec<Rows>, String), Fail> {
-        let per_seed = crate::pool::par_map(st.states.len(), if trace { 1 } else { a.threads }, |i| {
-            let mut g = st.states[i].1.clone();
-            let mut outs = Vec::new();
-            let mut notes = String::new();
-            for _ in 0..n_runs {
-                let (o, next) = play(&g, runs, Some(a.axis), if trace && i == 0 { Some(&mut notes) } else { None })?;
-                let stuck = next.career.run_number == g.career.run_number;
-                outs.push(o);
-                g = next;
-                if stuck {
-                    break;
-                }
-            }
-            Ok::<_, String>((outs, notes))
-        });
-        let mut by_run: Vec<Rows> = vec![Vec::new(); n_runs as usize];
-        let mut notes = String::new();
-        for (i, r) in per_seed.into_iter().enumerate() {
-            let (outs, n) = r.map_err(Fail::Check)?;
-            notes.push_str(&n);
-            for (k, o) in outs.into_iter().enumerate() {
-                by_run[k].push((st.states[i].0, o));
-            }
-        }
-        Ok((by_run, notes))
-    };
+    let career = |runs: &BTreeMap<u32, Strategy>, trace: bool| play_careers(&st.states, runs, n_runs, a.axis, a.threads, trace);
     for (run, s) in &a.tries {
         let _ = writeln!(t, "  tried by hand, run {run}: {}", s.label());
     }
@@ -935,6 +1077,8 @@ fn read_cmd(rest: &[String]) -> Result<String, Fail> {
         let _ = writeln!(t, "{}", did(r));
     }
     let careers = st.states.len() as u64;
+    // The arc as the held-out guard reads it (206).
+    let _ = writeln!(t, "\narc: {}", Arc::of(&rows, st.states.len()).text());
     let _ = writeln!(t, "\n{careers} careers of {n_runs} run(s) in {:.2} s wall on {} threads", wall.as_secs_f64(), a.threads);
     if a.plain {
         let (rows, _) = career(&BTreeMap::new(), false)?;
@@ -980,23 +1124,36 @@ fn show(rest: &[String]) -> Result<String, Fail> {
                 let _ = writeln!(t, "    on the search's seeds, {}", d.replace('\n', "\n    "));
             }
         }
+        if !found.held_out.is_empty() {
+            let _ = writeln!(t, "  held out when stored: {}", found.held_out);
+        }
     }
     Ok(t)
 }
 
-/// `hh-sim strategy regenerate [--threads T]`: every start stored in the game's file
-/// searched again and written, the career first, each on the seeds and for the runs it
-/// was searched on before. The one command after a rules change (the checkpoint starts
-/// search from the saved checkpoints as they stand: `checkpoints make` first when those
-/// are stale too).
+/// `hh-sim strategy regenerate [KEY ...] [--threads T]`: every start stored in the game's
+/// file (or those named) searched again, the career first, each on the seeds and for the
+/// runs it was searched on before, and written where the held-out guard lets it (206): a
+/// refusal keeps the stored entry and the next start goes on. The one command after a rules
+/// change (the checkpoint starts search from the saved checkpoints as they stand:
+/// `checkpoints make` first when those are stale too). Of the search's options only
+/// `--threads` (205: another would silently win over the stored seeds, runs or axis).
 fn regenerate(rest: &[String]) -> Result<String, Fail> {
-    if rest.iter().any(|x| x == "--content") {
-        return usage("strategy regenerate: the game's strategies are searched on the game's content (no --content)");
-    }
     let f = read_file(strategy::PATH)?;
-    let mut keys: Vec<&String> = f.starts.keys().collect();
+    let (mut only, mut threads) = (Vec::new(), None);
+    let mut it = rest.iter();
+    while let Some(x) = it.next() {
+        match x.as_str() {
+            "--threads" => threads = Some(it.next().ok_or_else(|| Fail::Usage("--threads needs a value".into()))?.clone()),
+            o if o.starts_with("--") => return usage(format!("strategy regenerate: {o} is not taken (only --threads: a start is searched on its stored seeds, runs and axis)")),
+            k if f.starts.contains_key(k) => only.push(k.to_string()),
+            k => return usage(format!("strategy regenerate: no start [{k}] stored in {}", strategy::PATH)),
+        }
+    }
+    let mut keys: Vec<&String> = f.starts.keys().filter(|k| only.is_empty() || only.contains(k)).collect();
     keys.sort_by_key(|k| (!strategy::is_career(k), *k != strategy::CAREER));
     let mut t = String::new();
+    let mut refused = Vec::new();
     for key in keys {
         let found = &f.starts[key];
         let start = if strategy::is_career(key) { "new" } else { key.as_str() };
@@ -1005,15 +1162,25 @@ fn regenerate(rest: &[String]) -> Result<String, Fail> {
         // stopped short of them.)
         let runs = if strategy::is_career(key) { found.runs.len().max(3) } else { 1 };
         let mut args: Vec<String> = [start, "--seeds", &found.seeds.len().max(1).to_string(), "--first-seed", &first.to_string(), "--runs", &runs.to_string(), "--axis", &found.axis.to_string(), "--key", key, "--write"].iter().map(|s| s.to_string()).collect();
-        args.extend(rest.iter().cloned());
-        match search(&args) {
-            Ok(out) => t.push_str(&out),
+        if let Some(n) = &threads {
+            args.extend(["--threads".to_string(), n.clone()]);
+        }
+        match search_guarded(&args) {
+            Ok((out, r)) => {
+                t.push_str(&out);
+                if let Some(why) = r {
+                    refused.push(format!("[{key}]: {why}"));
+                }
+            }
             // What was searched and written before the failure is still said.
             Err(Fail::Usage(e) | Fail::Check(e)) => return Err(Fail::Check(format!("{t}[{key}]: {e}"))),
         }
     }
     if t.is_empty() {
         t.push_str("no start stored: search one first (hh-sim strategy search new --write)\n");
+    }
+    if !refused.is_empty() {
+        let _ = writeln!(t, "\nthe held-out guard kept the stored entry for:\n  {}", refused.join("\n  "));
     }
     Ok(t)
 }
@@ -1066,6 +1233,20 @@ pub fn run(rest: &[String]) -> Result<String, Fail> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_guard_refuses_fewer_steps_or_a_later_day_and_stores_a_tie() {
+        let o = |run, finished: Option<u64>| Outcome { run, finished, ..Outcome::default() };
+        // Seed 2 misses run 2, so its run 3 does not count, done or not.
+        let rows: Vec<Rows> = vec![vec![(1, o(1, Some(5))), (2, o(1, Some(6)))], vec![(1, o(2, Some(9))), (2, o(2, None))], vec![(1, o(3, Some(30))), (2, o(3, Some(20)))]];
+        let a = Arc::of(&rows, 2);
+        assert_eq!((a.steps.clone(), a.day), (vec![2, 1, 1], Some(30)));
+        let arc = |steps: Vec<usize>, day| Arc { steps, seeds: 2, day };
+        assert!(arc(vec![2, 2, 1], Some(10)).against(&arc(vec![2, 2, 2], Some(40))).is_err(), "a step on fewer seeds");
+        assert!(arc(vec![2, 2, 2], Some(41)).against(&arc(vec![2, 2, 2], Some(40))).is_err(), "as often, later");
+        assert!(arc(vec![2, 2, 2], Some(40)).against(&arc(vec![2, 2, 2], Some(40))).is_ok(), "a tie stores");
+        assert!(arc(vec![2, 2, 2], Some(90)).against(&arc(vec![2, 2, 1], Some(40))).is_ok(), "more often, any day");
+    }
 
     #[test]
     fn a_reseed_changes_every_stream_and_the_dims_come_from_content() {

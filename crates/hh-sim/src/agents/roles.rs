@@ -188,7 +188,7 @@ mod tests {
         let c = content();
         let ids: Vec<&str> = c.buildings.iter().map(|b| b.id.as_str()).chain(c.commands.iter().map(|x| x.id.as_str())).chain(c.research.iter().map(|r| r.id.as_str())).collect();
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
-        let files = ["agents/mod.rs", "agents/roles.rs", "agents/strategy.rs", "agents/plan.rs", "agents/author.rs", "agents/author/directives.rs", "agents/author/plan_follow.rs", "agents/author/templates.rs", "agents/planner/mod.rs", "agents/planner/econ.rs", "agents/planner/model.rs", "agents/planner/under.rs", "agents/planner/under/chains.rs", "agents/planner/under/goal.rs", "strategize.rs"];
+        let files = ["agents/mod.rs", "agents/roles.rs", "agents/strategy.rs", "agents/plan.rs", "agents/author.rs", "agents/author/directives.rs", "agents/author/plan_follow.rs", "agents/author/templates.rs", "agents/planner/mod.rs", "agents/planner/econ.rs", "agents/planner/model.rs", "agents/planner/under.rs", "agents/planner/under/chains.rs", "agents/planner/under/goal.rs", "agents/side.rs", "strategize.rs"];
         let mut found = Vec::new();
         for f in files {
             let text = std::fs::read_to_string(root.join(f)).unwrap_or_else(|e| panic!("{f}: {e}"));

@@ -107,7 +107,15 @@ rules, skipping what today's game refuses, and prints where they first stop work
 Debug only, one bot (`live::Seat`) with its drivers. The **autopilot** (`autopilot.rs`, the debug menu's cheats, with its default
 boost, [rules](rules/README.md#cheats)) plays on toward the **next milestone**, the **next
 main-quest step**, **everything** or a main quest made **current** (steps: `configs/sim/milestones.json` and the `story`
-events not `never`); its drivers (`DEFAULT_AGENT`) switch after a long stall. A boost or
+events not `never`); its drivers (`DEFAULT_AGENT`) switch after a long stall. The first is
+the **side driver** (`side:<author knobs>`, `agents/side.rs`, 206): the skilled player with a
+layer that, each look, pursues the first open side quest (the view's) or milestone it knows
+(a building owned, research, commands used, a research count, a rank on every axis),
+following each row's requirements, and after a timeline's end funds again the global
+projects no main quest asks for; the autopilot's alone, never a tier or a read
+(`SIDE_DEBUG=1` prints its note). `accelerate` prints each step with its driver (`d2`) and
+`side` for a side step, to stdout when every step is reached and to stderr (a failed check)
+when not. A boost or
 autopilot marks the career `accelerated`, a speed past 200x its log: `playlog` says so,
 `vs-human` refuses it (`--include-accelerated`), the autopilot's days count as jumped.
 `accelerate` plays a fresh career natively. The **live autoplayer** (`live.rs`; web:

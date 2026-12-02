@@ -23,6 +23,7 @@ pub mod strategy;
 pub mod planner;
 pub mod random;
 pub mod roles;
+pub mod side;
 
 /// Sim players read the full view instead of their own (process-wide; the drift test that
 /// plays the pinned careers on both views, `tests/cli.rs`).
@@ -262,6 +263,10 @@ pub fn kind(player: &str) -> &str {
 pub fn build(player: &str, seed: u64) -> Result<Box<dyn Agent>, String> {
     let spec = named(player).1;
     let (kind, rest) = spec.split_once(':').unwrap_or((spec, ""));
+    // `side:<author knobs>`: the autopilot's side-content driver over that author (206).
+    if kind == "side" {
+        return Ok(Box::new(side::Side::new(build(&format!("author:{rest}"), seed)?)?));
+    }
     let mut knobs = BTreeMap::new();
     let mut loadout_path = None;
     let mut plan = None;

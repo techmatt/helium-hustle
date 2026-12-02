@@ -24,7 +24,11 @@ use crate::milestones::{Milestones, Tracker};
 
 /// The default drivers, `|`-separated: the autopilot plays the first and moves
 /// to the next (round the list) once [`STALL`] ticks pass with no step met.
-/// First the author uncommitted, kept on in a run while it lasts and dreaming from
+/// First the side-content driver (206, `agents/side.rs`): the skilled player committed
+/// to the Nationalist on its stored strategies, with the layer that goes after open side
+/// quests and milestones (since 200 nothing else plays side content; second in the list,
+/// it came in only after the author's stall, too late in run 1 to rank the other axes).
+/// Then the author uncommitted, kept on in a run while it lasts and dreaming from
 /// the first boredom (the boost's slow boredom never reaches its usual threshold),
 /// shipping every good made (`diversify`); then the skilled player committed to each
 /// axis in turn on its stored strategies (203: the uncommitted author stalls before
@@ -32,7 +36,7 @@ use crate::milestones::{Milestones, Tracker};
 /// each axis). Every driver plays past Act 1 (`acts=9`, 203): since the plain
 /// author's removal (200) the author is the planner, whose later-act hand
 /// (`agents/arc.rs`) is off unless `acts` names a later act.
-pub const DEFAULT_AGENT: &str = "author:stale_days=4000,dream_at=1,diversify=1,acts=9|author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career,acts=9|author:econ=1,cond=0,commit=2,fund_procs=3,plan=econ_arc,strat=career_humanist,acts=9|author:econ=1,cond=0,commit=3,fund_procs=3,plan=econ_arc,strat=career_rationalist,acts=9";
+pub const DEFAULT_AGENT: &str = "side:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career,acts=9|author:stale_days=4000,dream_at=1,diversify=1,acts=9|author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career,acts=9|author:econ=1,cond=0,commit=2,fund_procs=3,plan=econ_arc,strat=career_humanist,acts=9|author:econ=1,cond=0,commit=3,fund_procs=3,plan=econ_arc,strat=career_rationalist,acts=9";
 
 /// Ticks with no step met before the autopilot changes driver (4,000 cut
 /// a global project short on one seed in six; 8,000 met every step on six).
@@ -69,6 +73,14 @@ pub fn steps(ms: &Milestones) -> Vec<Step> {
         v.push(Step { id: format!("quest:{}", e.id), name: e.title.clone() });
     }
     v
+}
+
+/// Whether a step is a main quest's (a chain quest or one of its sub-objectives); the
+/// rest, milestones and side quests, are side steps.
+pub fn is_main(step: &str) -> bool {
+    let Some(q) = step.strip_prefix("quest:") else { return false };
+    let id = q.split(':').next().unwrap_or(q);
+    content().events.iter().any(|e| e.is_chain() && e.id == id)
 }
 
 /// What to play toward.
@@ -110,6 +122,8 @@ pub struct Hit {
     pub name: String,
     pub tick: u64,
     pub run: u32,
+    /// The driver playing when it was met (its index in the driver list, from 0).
+    pub driver: usize,
 }
 
 /// Where a run stands after a [`Autopilot::step`].
@@ -272,6 +286,7 @@ impl Autopilot {
                         name: st.name.clone(),
                         tick: self.s.state.tick,
                         run: self.s.state.career.run_number,
+                        driver: self.driver,
                     });
                 }
             }
@@ -407,8 +422,13 @@ pub fn cli(args: &[String]) -> Result<String, crate::Fail> {
     let secs = start.elapsed().as_secs_f64();
     let mut out = String::new();
     use std::fmt::Write as _;
+    // Each step met with the driver then playing (`d1` the first) and `side` for a side
+    // step (a milestone or side quest: 206).
     for h in &st.hits {
-        let _ = writeln!(out, "t{:>7} r{:<3} {}", h.tick, h.run, h.name);
+        let _ = writeln!(out, "t{:>7} r{:<3} d{} {:<4} {}", h.tick, h.run, h.driver + 1, if is_main(&h.id) { "" } else { "side" }, h.name);
+    }
+    for (i, spec) in agent.split('|').map(str::trim).filter(|x| !x.is_empty()).enumerate() {
+        let _ = writeln!(out, "d{}: {spec}", i + 1);
     }
     let _ = writeln!(
         out,
@@ -515,23 +535,34 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "slow lane: a whole career on the autopilot, to the ending (~100 s; red since 200: the one player misses side content, 203's question)"]
+    #[ignore = "slow lane: a whole career on the autopilot, every step, to the ending (~60 s)"]
     fn a_fresh_career_on_the_autopilot_reaches_every_step() {
         let (c, ms, g) = fresh(2);
         let boost = Some(parse_boost(DEFAULT_BOOST).unwrap());
-        let mut ap = Autopilot::new(g, ms, DEFAULT_AGENT, Target::End, boost, 200_000, &[]).unwrap();
+        let mut ap = Autopilot::new(g, ms.clone(), DEFAULT_AGENT, Target::End, boost, 200_000, &[]).unwrap();
         // The swarm's clock, tick by tick (085, 086): nothing before 1.6; then
         // a 100-year countdown that each retirement moves by the 5-year gap;
         // every later timeline's runs from its first day, Telescope or not.
         use hh_core::modules::projects::completed;
         let r = hh_core::Rules::new(&c).unwrap();
         let (mut retire_moves, mut first, mut unbuilt_days) = (0, None, 0u64);
+        // Each global project the drivers fund again after a timeline's end (below): the
+        // later timelines in which it stood complete at some tick.
+        let refund = ["blueprint_archive", "conditional_logic"];
+        let mut refunded: Vec<BTreeSet<u32>> = vec![BTreeSet::new(); refund.len()];
         // Checked after every tick against the state after the one before (the player's
         // look between them included), as a loop of `step(1)` would, without a status a
         // tick; and once more at the end, for a look that reached the target untimed.
         let mut prev = (ap.state().saga.timeline.clone(), ap.state().career.retirements);
         let mut check = |g: &GameState| {
             let (was, retirements) = std::mem::replace(&mut prev, (g.saga.timeline.clone(), g.career.retirements));
+            if let Some(t) = g.saga.timeline.as_ref().filter(|t| t.number > 1) {
+                for (k, id) in refund.iter().enumerate() {
+                    if completed(g, id) {
+                        refunded[k].insert(t.number);
+                    }
+                }
+            }
             if !g.career.completed_quests.contains("qdeep_space_telescope") && g.saga.ended == 0 {
                 assert!(g.saga.timeline.is_none(), "no calendar before 1.6");
             }
@@ -579,17 +610,24 @@ mod tests {
         assert!(retire_moves > 0, "retirements moved the countdown");
         println!("clock: {unbuilt_days} later-timeline ticks counted with no Telescope standing");
         assert!(unbuilt_days > 0, "a later timeline counts before its Telescope is rebuilt");
-        // Every milestone and every main-quest step through the ending (5.2)
-        // is met (Matt's ruling on question 042_1).
-        assert!(st.reached, "{st:?}");
-        assert!(st.left.is_empty(), "steps left: {:?}", st.left);
+        // Every main-quest step through the ending (5.2) is met (Matt's ruling on
+        // question 203_1); the side steps (milestones, side quests) it missed are printed.
+        // With the side driver (206) every step is met again: the every-step bar (042_1).
+        let main: Vec<Step> = steps(&ms).into_iter().filter(|x| is_main(&x.id)).collect();
+        let main_left: Vec<&str> = main.iter().filter(|x| st.left.contains(&x.name)).map(|x| x.name.as_str()).collect();
+        let side_left: Vec<&str> = st.left.iter().map(String::as_str).filter(|n| !main_left.contains(n)).collect();
+        println!("side steps not reached: {}", if side_left.is_empty() { "none".to_string() } else { side_left.join("; ") });
+        assert!(main_left.is_empty(), "main-quest steps left: {main_left:?}");
         assert!(ap.state().saga.victory, "the ending");
+        assert!(st.reached && st.left.is_empty(), "side steps left: {side_left:?}");
         // A timeline's end takes the global projects' effects; the drivers fund
-        // them again (084): the last timeline has the two the drivers need done
-        // (the Telescope's rebuild is optional, only its passive: 086).
+        // them again (084): the last timeline has the two the drivers need done (the
+        // Telescope's rebuild is optional, only its passive: 086).
         assert!(ap.state().saga.ended >= 1);
-        for id in ["blueprint_archive", "conditional_logic"] {
-            assert!(hh_core::modules::projects::completed(ap.state(), id), "{id} re-funded");
+        println!("re-funded in later timelines: {refunded:?}");
+        let last = ap.state().saga.timeline.as_ref().map_or(0, |t| t.number);
+        for (k, id) in refund.iter().enumerate() {
+            assert!(refunded[k].contains(&last), "{id} re-funded in the last timeline ({last})");
         }
     }
 }

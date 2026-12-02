@@ -871,6 +871,7 @@ export interface AutopilotStatus {
   ticks_played: number;
   tick: number;
   run: number;
-  hits: { id: string; name: string; tick: number; run: number }[];
+  /** `driver`: the index, from 0, of the driver playing when the step was met. */
+  hits: { id: string; name: string; tick: number; run: number; driver: number }[];
   left: string[];
 }

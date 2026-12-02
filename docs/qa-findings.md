@@ -81,7 +81,7 @@ Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_rep
 *breakdown*, *hidden*, *unread*, *storage blocked*, *autoplayer* and *ending* checks, contrast.mjs,
 `an_unreadable_prior_action_is_listed_not_fatal`, `an_ideology_from_a_fresh_game_still_builds`.
 
-New fixed rows go in a table here (the next is 179): `| # | Finding | Fix | Guard |`.
+New fixed rows go in a table here (the next is 180): `| # | Finding | Fix | Guard |`.
 
 | # | Finding | Fix | Guard |
 |---|---|---|---|
@@ -93,6 +93,7 @@ New fixed rows go in a table here (the next is 179): `| # | Finding | Fix | Guar
 | 176 | Wording: "stale: rules 63" on 63 (config); override tooltip ids; `strategy read`'s "goal paid" 400%; a faked 700; stale scaffold, commands, planner, agents, checkpoints docs | Reworded | none |
 | 177 | qa: audited under Act 1's scene (~90 false *hidden*), stopped at the Timeline tile (since 179, no pass reached the ending), a relative `HH_SIM`; Earth Tech's labels as overflow. e2e: waited for a Timeline panel, read the mock tiles and Cheats' later act bands as the game's, a font swap as a theme move | Fixed in qa, e2e | qa, e2e |
 | 178 | Two checkpoint picks in a row: whichever file came first loaded | The last wins | 204's `odd_input.mjs` |
+| 179 | The debug autopilot's Everything never ended: no driver met side content (M7, M10, M12, 1.b, 1.d) since 200 (204) | The side driver, first in its list (206) | `a_fresh_career_on_the_autopilot_reaches_every_step` (slow lane) |
 
 ## Deferred (Matt's decisions)
 
@@ -115,7 +116,6 @@ New fixed rows go in a table here (the next is 179): `| # | Finding | Fix | Guar
 | The autoplayer's On/Off mashed saves one identical checkpoint per Off, pushing older ones out of the 10 kept | Skip a checkpoint at the newest one's tick |
 | `playlog`/`vs-human` say the autoplayer "played to tick N+1" on a checkpoint's log | Print the logged handover tick |
 | None of Matt's play logs (rules 45 and older) replays on this build, and `vs-human --skilled` (131) runs on none of them: a 130 build (`baseline.py`) has no `--skilled` (134) | Fine for `playlog`; for `--skilled`, play a fresh career on the current build |
-| The debug autopilot's Everything never ends (over 180 s in qa): the one player meets no side content (M7, M10, M12, 1.b, 1.d) since 200, so qa's ending check fails (204) | 203's question to Matt; Everything aiming at the main chain alone would end it |
 | `run3_telescope`'s seeds all play one game (its run 3 draws no randomness: no pads), so its 6-seed search and held-out reads are one sample (204) | Search it on one seed, or perturb the start per seed |
 | A planner `fit=N` knob is ignored wherever stored strategies play (the run's strategy overwrites it) (204) | Refuse `fit` beside `strat`, or let the knob win |
 | Cheats on at 1280: the autoplayer's toolbar squeezes the status bar's bars, so a four-digit boredom cap cuts the label ("1,077 / 1,1") (204) | A min width on the bars; the toolbar's labels shorter |

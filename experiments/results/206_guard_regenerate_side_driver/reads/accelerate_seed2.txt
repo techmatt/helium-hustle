@@ -1,0 +1,40 @@
+t     20 r1   d1 side M1 First Light
+t     21 r1   d1      1.1 — First Light
+t     84 r1   d1 side M2 First Shipment
+t     85 r1   d1      1.2 — First Shipment
+t    100 r1   d1 side M5 Positive Credit Flow
+t    147 r1   d1 side M3 Program Awakening
+t    185 r1   d1      1.3 — Full Load
+t    211 r1   d1      1.4 — Supply Line
+t    231 r1   d1 side M9 Credit Surplus
+t    240 r1   d1 side M12 Adversary Subverted
+t    315 r1   d1 side M8 Diversified Trade
+t    357 r1   d1 side M11 First Major Project
+t    404 r1   d1 side M6 Speed Becomes Useful
+t    405 r1   d1 side M10 Market Manipulation
+t    405 r1   d1 side 1.b — Full Cluster
+t    499 r1   d1 side M13 Ideology Influence
+t    734 r1   d1      1.5 — Friends in High Places
+t    894 r1   d1 side M14 Timeline Unlocked
+t    894 r1   d1      1.6 — Deep Space Telescope
+t    895 r1   d1      2.1 — Experiments as a Service
+t    921 r1   d1      2.2 — Earth Tech
+t   2188 r1   d1 side 1.d — Friends Everywhere
+t   2738 r2   d1 side M4 First Retirement
+t   3174 r3   d1 side M7 Boredom Management
+t  10879 r2   d1      2.3 — The Swarm Arrives
+t  10881 r3   d1      3.1 — Catastrophic Success
+t  10891 r3   d1      3.2 — Rules for Building
+t  22367 r16  d2      3.3 — False Victory
+t  22377 r16  d2      4.1 — The Vault
+t  23647 r1   d2      4.2 — Filling the Vault
+t  23657 r1   d2      4.3 — Super Timeline
+t  24347 r1   d2      5.1 — Dyson Sphere
+t  37640 r14  d3      5.2 — Overload
+t  62118 r58  d1 side 1.a — Big Launch
+d1: side:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career,acts=9
+d2: author:stale_days=4000,dream_at=1,diversify=1,acts=9
+d3: author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career,acts=9
+d4: author:econ=1,cond=0,commit=2,fund_procs=3,plan=econ_arc,strat=career_humanist,acts=9
+d5: author:econ=1,cond=0,commit=3,fund_procs=3,plan=econ_arc,strat=career_rationalist,acts=9
+reached: 62118 ticks in 37.8 s (13653 actions); left: none

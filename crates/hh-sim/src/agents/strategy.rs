@@ -181,6 +181,10 @@ pub struct Found {
     /// (each id with its count of seeds; 200).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub did: BTreeMap<u32, String>,
+    /// The held-out guard's read when it was stored (206): the arc it reached on the
+    /// guard's seeds beside the entry it replaced.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub held_out: String,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]

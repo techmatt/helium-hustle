@@ -50,11 +50,12 @@ revision is stale: it still plays (a strategy is only choices), `strategy show` 
 `strategy read` mark it, and `python scripts/warning_checks.py` reports it (kind
 `checkpoints`). Only the rules revision decides it: an entry's config and content hashes
 are a record (three entries record content `d7f6df47816c70bd`, searched before a content
-edit that left the revision put). One command regenerates every stored start, the career first, each on
-the seeds and the axis it was searched on:
+edit that left the revision put). One command regenerates every stored start (or the keys named), the career first, each on
+the seeds and the axis it was searched on, through the held-out guard (below); of the
+search's options it takes only `--threads`:
 
 ```
-cargo run --release -p hh-sim -- strategy regenerate
+cargo run --release -p hh-sim -- strategy regenerate [career_humanist ...]
 ```
 
 A checkpoint start is searched from the saved checkpoint as it stands, and the
@@ -74,7 +75,8 @@ search then runs the `learn` branch (below) after run 1.
    `shortcuts`, `rest`) at three pay-in days; then, from each of the best four, the timing
    choices one at a time, the others held, until a pass changes nothing. Scored on the run
    by itself (below, *The run's own score*).
-2. **The career** (200). A shortlist: the best strategy of each of the six best line
+2. **The career** (200). A shortlist: the best strategy of each of the six (`--shortlist N`,
+   at most ten) best line
    combinations, each with and without `learn`, goal growth never, from the start or from
    30%, and pay-ins from its own day or from 60%; then the timing choices and `learn` one
    at a time from the best of them, at most two passes. Each candidate is scored by the
@@ -112,7 +114,8 @@ rank's), then the shares summed; the side quests; the credits earned.
 **Cost** (203, six threads, a quiet box): a new game's three runs with the `learn` branch
 about 17 minutes (about 20,000 run-rollouts; the branch's second search of runs 2 and 3
 about 40% of them, none when run 1 keeps `learn` itself); a checkpoint start about six
-minutes on four threads (200).
+minutes on four threads (200). With `--shortlist 10` (206): about 17 minutes on 6 seeds,
+27 on 10, 42 on 16.
 
 **The `learn` branch** (200; in the search since 203). The career stage scores run 1
 against the runs after as they are stored, and those were searched without the research
@@ -125,16 +128,30 @@ both scores. `--other F` writes the career not kept to `F`, for a held-out read 
 Progress goes to stderr as each stage and run finishes. `--try 1=JSON` (a run given by
 hand) and `--run-only` skip the branch.
 
+**The held-out guard** (206). Before `--write` stores what a search found (and so in every
+`regenerate`), it plays that and the entry stored under its key on the guard's 16 fixed
+seeds (`GUARD_FIRST`, `strategize.rs`; docs/seeds.md), each for as many runs as the
+longer of the two, and prints both reads: per run, the seeds on which a main quest or kept
+project was done in that run (for a career, run 1's goals, run 2's rank, run 3's Telescope;
+a seed counts for a run only when it counted for every run before) and the median day of
+the last run's. It refuses to store, saying why, when any run counts fewer seeds, or as
+many with a later median day; a tie stores. A refused `search` exits with a failed check;
+`regenerate` keeps the stored entry (restamped to the current revision when stale: the
+guard just played it on these rules) and goes on to the next. The entry
+stored records both reads (`held_out`, shown by `strategy show`). `strategy read` prints
+the same arc line and warns on the guard's seeds. Searches choose on the guard's seeds, so
+a final read of what was stored takes fresh ones. Given every run by `--try`, a search
+searches nothing and only the guard runs (seconds): how a hand-made career is checked.
+
 ## Known weak
 
 Accepted for now (Matt, 199 and 200); not to be chased without a new ruling.
 
-- **The Humanist's Telescope comes late** (run 3). Its 203 search (the `learn` branch won)
-  finished it sooner where it finished but missed it on 3 of 16 held-out seeds, so it was
-  not stored: it plays 199's. The search checks no seed past its own six. The reads: 199's,
-  200's and 203's write-ups.
-- **The stored careers were searched before 203's fix** to run 1's career stage (with the
-  branch on it scored run 1 alone); a `regenerate` searches them again with it.
+- **The Humanist's Telescope comes latest of the three** (run 3), though 206's searches
+  (regenerate, then `--shortlist 10` on 6, 10 and 16 seeds), each stored through the guard,
+  brought it sooner; the last round tied. The reads: 199's to 206's write-ups.
+- **The Nationalist and Rationalist careers predate 203's fix** to the career stage: 206's regenerate found
+  careers a day or a few later on the guard's seeds, and the guard kept the stored ones.
 - **The Nationalist's career researches Propellant Synthesis but never builds the
   simulations line** (200): its run 3 finishes the Telescope without it. From
   `run3_telescope`, made by the Nationalist career, run 3 builds the line.
@@ -157,11 +174,8 @@ planner's note; `--try RUN=JSON` a strategy given by hand for one run; `--runs N
 many runs of a `new` career. It ends with the wall time of the careers it played; a
 speed read is `strategy read new --threads 1` (one career at a time).
 
-**The arc per axis, held-out:** save a 16-seed `strategy read new` per axis and side as
-`DIR/<axis>_<side>.txt` (axis `nat`, `hum`, `rat`; side `old`, `new`, `other`), then
-`python experiments/results/203_finish_career_search/arc_table.py DIR` tables each run's
-goal (run 1's goals, run 2's rank 5, run 3's Telescope) as seeds done, and the median
-Telescope day. A search's stderr lines carry the seconds since it started, as each stage
+**The arc per axis, held-out:** a `strategy read new` ends with the guard's `arc:` line
+(each run's goal as seeds done, the median day of the last). A search's stderr lines carry the seconds since it started, as each stage
 and run finishes: its cost split per stage.
 
 **A content variant** (`--content DIR`, on `search` and `read`): the content files in

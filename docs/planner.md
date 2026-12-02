@@ -117,7 +117,8 @@ the lines the search finds, written as play advice, are in
 A held purchase holds the credits for the land it lacks too. Fund's seats and the boredom
 tool's processors: [author.md](author.md).
 
-Knobs: `under::KNOBS`. `PLANNER_DEBUG=<career tick, or run × 100000 + day>` prints every
+Knobs: `under::KNOBS`. The `fit` knob is ignored while a stored strategy plays: the
+strategy's own `fit` replaces it at each run's start. `PLANNER_DEBUG=<career tick, or run × 100000 + day>` prints every
 chain weighed at that look, the credit commands it counts and why a chain was left out; a
 trailing `+` prints the first look at or after that day. A `cand` line's columns: `wait`
 days to afford the chain, `cost` credits, `gain` the credits a day it adds as a share of

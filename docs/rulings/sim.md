@@ -114,6 +114,11 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   `vs-human` reads a mixed career as human only from where Matt took over. *Defaults
   (158):* not marked `accelerated`; Off after a reload; the 10 newest checkpoints kept.
   Every tier with an ideology plays committed to it from the start.
+- **The autopilot's every-step test (Matt, 042_1; 203_1; 206).** A fresh career on the
+  autopilot meets every main quest through the ending and prints the side steps it missed
+  (203_1); while it meets every step, it requires them all (206: the side driver,
+  [simulator.md](../simulator.md), *Accelerators*, plays side content; the autopilot's
+  only, never a tier). A side step it stops reaching drops back to the printed list.
 - **Warning checks.** Surfaced, never gating; which are on: CLAUDE.md, *Warning checks*.
 - **Judge paused (Matt, 2026-11-27).** The judge's M2-M14 lines and run 1's length bands
   (ticks and real minutes) for author and casual are off (`judge.paused` in
