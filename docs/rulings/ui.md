@@ -150,9 +150,9 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
 - **Chip colors (028, default).** Chip colors stay TS maps in `icons.tsx` (the chip needs
   the hex for its ink choice; one per both themes); only axis and adversary text colors are
   CSS tokens.
-- **Mock views** (the Cortex mock; the Timeline and Earth Tech views): [ui-views.md](ui-views.md).
-  Candidate view specs from the design doc: [Timeline](../ui/timeline.md),
-  [Earth Tech](../ui/earth-tech.md).
+- **Mock views** (the Cortex mock; the Timeline and Earth Tech views; the space battle):
+  [ui-views.md](ui-views.md). Candidate view specs from the design doc: [Timeline](../ui/timeline.md),
+  [Earth Tech](../ui/earth-tech.md); the battle's: [battle](../ui/battle.md).
 - **Cheats (2026-11-23).** No CHEATED tag in the bottom bar; a cheated career stays marked
   in its save and files (and the debug info). The Cheat Fountain makes +1000 credits a day;
   its other +10/day incomes and −10/day boredom are unchanged.

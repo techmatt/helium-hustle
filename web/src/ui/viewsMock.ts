@@ -53,6 +53,11 @@ export function setViewOpener(f: (id: string | null) => void): void {
   openView = f;
 }
 
+/** Opens the space battle mock's takeover (208: its button is in the cheats menu). */
+export function openBattle(): void {
+  openView('space_battle');
+}
+
 /** Picks a state. Mid-retirement starts its gap now, from the later timeline when
  * `fromLater` (Retire clicked there), else from the first, and opens the Timeline: a
  * retirement plays out there, wherever Retire was clicked. */

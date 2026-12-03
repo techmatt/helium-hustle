@@ -8,6 +8,7 @@ import { navSlots } from '../src/ui/navSlots.ts';
 import { clusterPins, headerParts, placeholderTimeline, proportional, resourcesAt, sampleAt } from '../src/ui/timelineData.ts';
 import { activeShare, categoryRate, etaDays, etaText, nextNode, nodeLabel, nodeToFire, placeholderEarthTech } from '../src/ui/earthTechData.ts';
 import { grownSizes, packSections } from '../src/ui/sectionPack.ts';
+import { BATTLE_PLACEHOLDER, DEFAULT_START, newBattle, playBattle, stepBattle } from '../src/ui/battleModel.ts';
 import { padState, padsShortOfFuel, shortOfFuelText } from '../src/ui/padState.ts';
 import { offeredSpeed, speedsOffered } from '../src/speeds.ts';
 import { clearTold, completionPages, eventPages, newTold, paragraphsOf, replayPages, scenePages, sideQuestPages, tellPages } from '../src/story.ts';
@@ -516,6 +517,43 @@ edits += 4;
   assert.ok(f.n.kind === 'blueprint' || f.n.kind === 'project');
   const fired = placeholderEarthTech({ hidden: false, later: false, checked: new Set(), fired: new Set([f.n.id]) });
   assert.ok(fired.feed.some((l) => l.id === f.n.id));
+  edits += 14;
+}
+
+// The space battle mock's model (208): seeded and repeatable, the even-spread relation
+// (damage = firepower x the share of it with an enemy in reach), default falls early, strong
+// forces win.
+{
+  const cfg = BATTLE_PLACEHOLDER;
+  const a = newBattle(cfg, DEFAULT_START);
+  const b = newBattle(cfg, DEFAULT_START);
+  for (let i = 0; i < 400; i++) {
+    stepBattle(cfg, a);
+    stepBattle(cfg, b);
+  }
+  assert.deepEqual(JSON.parse(JSON.stringify(a)), JSON.parse(JSON.stringify(b)), 'same start, same battle');
+  // Twelve point-blank stations, one per sector; the enemy in k of the sectors.
+  for (const fire of ['split', 'focus'])
+  for (const k of [1, 3, 6, 12]) {
+    const near = { ...cfg, fire, units: { ...cfg.units, station: { ...cfg.units.station, range: 0 } } };
+    const bt = newBattle(near, { stations: 12, frigates: 0, moon: false, firepower: 2, repair: 0, seed: 1 });
+    bt.nextWaveAt = null;
+    for (let s = 0; s < k; s++)
+      bt.units.push({ id: 1000 + s, kind: 'drone', ring: 0, sector: s, hp: 1e9, maxHp: 1e9, wave: 1, homeRing: 0, homeSector: s, nextMove: 1e9 });
+    stepBattle(near, bt);
+    const firepower = (12 * cfg.units.station.dps * 2) / cfg.ticksPerSecond;
+    assert.ok(Math.abs(bt.dealt.human - (firepower * k) / 12) < 1e-9, `damage = firepower x share in reach (k=${k})`);
+  }
+  // No forces: lost before the first wave.
+  assert.deepEqual(playBattle(cfg, { ...DEFAULT_START, stations: 0, frigates: 0, moon: false }), { outcome: 'lost', wave: 0, share: 0, ticks: 1 });
+  const fall = playBattle(cfg, DEFAULT_START);
+  assert.equal(fall.outcome, 'lost');
+  assert.ok(fall.wave <= 3, `the default forces fall on an early wave (${fall.wave})`);
+  // Strong forces (the view's preset) win on most seeds, seed 1 (the view's default) among them.
+  let wins = 0;
+  for (let seed = 1; seed <= 20; seed++) if (playBattle(cfg, { ...DEFAULT_START, stations: 12, frigates: 18, firepower: 1.5, seed }).outcome === 'won') wins++;
+  assert.ok(wins >= 15, `strong forces win on most seeds (${wins} of 20)`);
+  assert.equal(playBattle(cfg, { ...DEFAULT_START, stations: 12, frigates: 18, firepower: 1.5 }).outcome, 'won', 'strong forces win on seed 1');
   edits += 14;
 }
 

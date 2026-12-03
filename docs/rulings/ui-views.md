@@ -39,3 +39,16 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
     retirement plays out on the Timeline: Retire, anywhere (in the mock: its Retire button
     and the state strip's Mid-retirement), opens it, grows the gap over about 1.5 s, then
     pins the finished run's summary with Continue. Timeline comparison is paged: not built.
+- **Space battle (Matt, 2026-12-02; 208).** A mock takeover to see whether a cheap model
+  carries a picture worth watching; spec [ui/battle.md](../ui/battle.md). Waves, the
+  mothership in about wave 5 (destroying it wins); one loss condition, humanity's forces at
+  zero (Earth falls with them); a forced takeover on its own clock (about 10 ticks a second,
+  about 5 s between waves) with the base frozen; nothing the player does once it is joined
+  matters; the model a graph (each unit attacks a subset of the other side, wider for longer
+  range) that maps to a 2D picture round Earth.
+  - **Defaults (208).** Opened from the cheats menu (a button, no nav tile); the game pauses
+    while it is open and resumes on close. A ring-and-sector grid, reach in grid steps; the
+    enemy keeps closing until on top of a target. Focus fire (the weakest target in reach),
+    since split fire left a swarm unthinned until it died at once; split stays a variant. One typed source of starting forces
+    (`BattleSource`), today the mock controls. Client-side TS on plain numbers; a real one
+    goes in hh-core.

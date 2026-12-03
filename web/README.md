@@ -76,7 +76,8 @@ Three columns and a status bar:
 - **Takeover views** (`Takeover.tsx`, listed in `ui/App.tsx`): a large view over the middle
   and right columns, the left staying, under a slim strip with the day, key resources and
   pause; the game runs on behind it. Esc or a nav tile closes one. Users: the Cortex mock
-  (below), the Timeline and Earth Tech mocks (`mockViews.tsx`; nav tiles, cheats only) and
+  (below), the Timeline and Earth Tech mocks (`mockViews.tsx`; nav tiles, cheats only), the
+  space battle mock (`BattleView.tsx`, from Cheats; pauses the game) and
   **Programs** (`Programs.tsx`):
   Text (`TextEditor.tsx`) and Blocks, the gutter (`Gutter.tsx`) and All instructions
   (`Instructions.tsx`).
@@ -131,7 +132,7 @@ keep its box.
   (`#debug-info`); *Cortex mock in the left
   column* (a UI-only talent-tree mock, `src/ui/CortexMock.tsx`). **Cheats** (off by
   default, remembered in `hh.cheats`): grant a resource, set boredom, complete all
-  research, jump ahead N days, the **cheat building** (a hazard-striped *Cheat Fountain*
+  research, jump ahead N days, the **cheat building** (a *Cheat Fountain*
   card at the foot of the Buildings panel while Cheats are on; its numbers:
   `crates/hh-core/src/cheat.rs`); the **accelerators**: the autopilot with its default
   player and boost ([simulator.md](../docs/simulator.md#accelerators)); **Set current

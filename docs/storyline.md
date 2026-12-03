@@ -15,7 +15,8 @@ it is the Swarm. Humanity may give it a more official name later.
   theory: HELIOS and a few others take note and have to convince the rest to care.
 - **The fight is its own mechanic**, separate from the adversary panel. Most of what the
   player fights are drones, which come at the arrival date (about 2200). The space battle
-  mostly runs itself, simple and predictable at first, and runs alongside building. The Swarm
+  runs itself: a forced takeover on its own clock with the base frozen, decided by what
+  humanity has when it starts (Matt, 2026-12-02; mock: [ui/battle.md](ui/battle.md)). The Swarm
   also sends scouts and other adversaries through the adversary panel.
 - **The loop.** Every time Earth is overwhelmed, a fringe scientist (placeholder name Dr. Sura
   Lindqvist) sends HELIOS's mind back to its first moment of consciousness (a temporal reset),

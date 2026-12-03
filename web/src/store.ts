@@ -876,11 +876,19 @@ export function actAll(actions: Action[]): void {
   for (const a of actions) if (!act(a)) break;
 }
 
+/** While set, the clock stays paused: nothing resumes it (the space battle mock, 208: the
+ * base is frozen while the battle plays). */
+let frozen = false;
+
+export function setFrozen(on: boolean): void {
+  frozen = on;
+}
+
 export function setSpeed(want: Speed): void {
   // 50x and 200x wait for Accelerated Scheduling (the view's `fast_speeds`).
   const s = offeredSpeed(want, store.view?.fast_speeds ?? false);
   if (stoodDown) return;
-  if (s !== 0 && pilotBusy()) return;
+  if (s !== 0 && (pilotBusy() || frozen)) return;
   // Settle the ticks owed at the old speed first: they may end the run, and then the
   // summary holds the clock stopped.
   clock.wake();

@@ -28,6 +28,7 @@ import {
 import { Section } from './common';
 import { CortexMockToggle } from './CortexMock';
 import { MockBar } from './MockBar';
+import { openBattle } from './viewsMock';
 import { Checkpoints } from './Autoplay';
 import { overrideText, savedCheckpoints, type SavedCheckpoint } from '../checkpoints';
 
@@ -224,6 +225,13 @@ function Debug({ s }: { s: Store }) {
             <p class="muted small">The Timeline and Earth Tech views (UI only, placeholder data): their tiles show while Cheats is on, except in Act 1.</p>
             <MockBar timeline />
           </div>
+          <p class="mock-views-option">
+            <button type="button" id="open-battle" onClick={openBattle}>
+              Space battle
+            </button>{' '}
+            <span class="draft-tag">MOCK</span>{' '}
+            <span class="muted small">The Act 2 battle on a placeholder model, wired into nothing. The game pauses while it is open.</span>
+          </p>
           <Checkpoints />
           <p>
             Jump ahead{' '}

@@ -41,6 +41,7 @@ import { Scene } from './Scene';
 import { cortexMockTakeover } from './CortexMock';
 import { programsTakeover } from './Programs';
 import { mockViewTakeovers } from './mockViews';
+import { battleTakeover } from './BattleView';
 import { setViewOpener } from './viewsMock';
 
 /** The takeover views, in their left-column order. */
@@ -114,7 +115,8 @@ export function App() {
   /** Takeovers a nav tile opens (its tile shows as active while open). */
   const tileTakeovers = [programs.id, ...mocks.map((t) => t.id)];
   // A takeover whose button hides closes with it.
-  const takeover = [...TAKEOVERS, programs, ...mocks].find((t) => t.id === takeoverId && t.shown(s)) ?? null;
+  // The space battle mock (208) opens from the cheats menu only.
+  const takeover = [...TAKEOVERS, programs, ...mocks, battleTakeover].find((t) => t.id === takeoverId && t.shown(s)) ?? null;
   // ...for good: its button showing again later doesn't reopen it.
   useEffect(() => {
     if (takeoverId !== null && takeover === null) setTakeoverId(null);
