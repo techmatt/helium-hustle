@@ -106,7 +106,9 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   patch (a search: `experiments/results/113_handsoff_loadout_research/`): `hh-sim trace --agents handsoff --at T` shows the wall; report it.
 - **The sim players need nothing regenerated** (Matt, 2026-12-03; 221): casual, medium and
   skilled are the generalist, plain heuristics with no stored strategy. The full lane
-  rebuilds stale debug checkpoints into the tree (commit them with the change). The
+  rebuilds stale debug checkpoints into the tree (commit them with the change); a change to
+  a player's play under the same spec isn't seen as stale, so rebuild by hand
+  (`cargo run --release -p hh-sim -- checkpoints make`, docs/checkpoints.md). The
   expert's stored strategies are re-searched only when Matt asks
   ([docs/strategies.md](docs/strategies.md)).
 - **A param** added, removed or re-ranged: `cargo run -q --release -p hh-sim -- params

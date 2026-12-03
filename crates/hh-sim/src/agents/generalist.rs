@@ -11,25 +11,29 @@
 //!    - the building the main quest asks for;
 //!    - **starve nothing:** the input whose makers cover the least of what owned buildings
 //!      and the programs eat (content rates), worst first, gets its cheapest maker;
-//!    - boredom past half its cap: a building that raises the cap;
+//!    - boredom past half its cap: a building that raises the cap (not under a project);
 //!    - the objective's line: a cargo quest's pad and its good's maker; a rank's second
-//!      processor, labs while its Fund research is locked, a third processor;
-//!    - the export line (a pad, a maker of what pads carry); an unlocked credit command's
-//!      missing input maker; a project objective's cost makers; the table's
-//!      make-once-shipping rows; an outlet pad for a good at its cap; a pad's good's maker;
+//!      processor, labs while its Fund research is locked, a third processor; a project's
+//!      second processor;
+//!    - the export line (a pad, a maker of what pads carry; none under a rank or a project
+//!      when the table says so); an unlocked credit command's missing input maker; a
+//!      project objective's cost makers; the table's make-once-shipping rows; an outlet
+//!      pad for a good at its cap; a pad's good's maker;
 //!    - **a bit of everything:** the useful building of fastest payback (its worth over
-//!      a day's gain), waiting while cheap research is bought; under a rank or a project,
-//!      only within `payback` days.
+//!      a day's gain), waiting while cheap research is bought; under a rank only within
+//!      `payback` days; none under a project.
 //!
 //!    The target gives way to energy when it would eat more than is spare, to a maker when
-//!    buying an input would cost more than the maker, and to storage when its price is
-//!    past a cap. Bought while affordable (land first); short of a material a command
-//!    buys, the main program buys it.
+//!    buying an input not made past what owned buildings eat would cost more than the
+//!    maker, and to storage when its price is past a cap. Bought while affordable (land
+//!    first); short of a material a command buys, the main program buys it.
 //! 4. **Excess to the one objective:** past what the target needs, credits and goods
-//!    fund the main quest's project (its credits ahead of any building's), and processors
-//!    run Fund for a rank quest (paused while saving for a processor).
+//!    fund the table's project while it is open (its credits ahead of every building's),
+//!    else the main quest's project, and processors run Fund for a rank quest (paused
+//!    while saving for a processor or while the table's project is open).
 //! 5. **Programs:** the main program loads and launches pads, buys what is short, then
-//!    runs the best credit command; a second runs Fund while a rank is the objective.
+//!    runs the best credit command (the table's earner first under a project); a second
+//!    runs Fund while a rank is the objective.
 //! 6. **Retirement:** once nothing has moved (buildings, research, project progress,
 //!    ideology scores, science on hand) for `stale_days`. Labs and Fund move those most
 //!    looks, so in practice boredom ends most runs.
@@ -210,7 +214,7 @@ impl Generalist {
             }
         }
         // Boredom past half its cap: a building that raises the cap (the run's own clock).
-        if cap(v, "boredom").is_some_and(|c| amount(v, "boredom").mul_int(2) >= c) {
+        if !matches!(aim, Aim::Project(_)) && cap(v, "boredom").is_some_and(|c| amount(v, "boredom").mul_int(2) >= c) {
             let dome = v.buildings.iter().filter(|b| b.unlocked && !b.at_limit && stores(b.id, "boredom")).min_by_key(|b| Self::worth(v, b));
             if let Some(b) = dome {
                 return Some((b.id.to_string(), "boredom's cap"));
@@ -243,13 +247,21 @@ impl Generalist {
                     return Some(x);
                 }
             }
+            // A project: its credit engine first, a second processor (the expert's).
+            Aim::Project(_) => {
+                if let Some(x) = self.rank_processors(v, 2) {
+                    return Some((x.0, "the project's processors"));
+                }
+            }
             _ => {}
         }
         // The export line, the run's credit engine: a pad, and a maker of what pads carry.
-        if owned(pad) == 0 && v.building(pad).is_some_and(|b| b.unlocked && reachable(v, b)) && v.pad_goods.first().is_some_and(|g| owns_maker(v, g) || chain_maker(v, g).is_some()) {
+        // (Not under a rank or a project when the table says so: the processors earn.)
+        let ships = shipping(aim);
+        if ships && owned(pad) == 0 && v.building(pad).is_some_and(|b| b.unlocked && reachable(v, b)) && v.pad_goods.first().is_some_and(|g| owns_maker(v, g) || chain_maker(v, g).is_some()) {
             return Some((pad.to_string(), "the export line"));
         }
-        if owned(pad) > 0 {
+        if ships && owned(pad) > 0 {
             if let Some(m) = v.pad_goods.first().filter(|g| !owns_maker(v, g)).and_then(|g| chain_maker(v, g)) {
                 return Some((m, "the export line"));
             }
@@ -267,7 +279,7 @@ impl Generalist {
                 }
             }
         }
-        if owned(pad) > 0 {
+        if ships && owned(pad) > 0 {
             for res in cases::make_once_shipping() {
                 if !owns_maker(v, res) {
                     if let Some(m) = cheapest_maker(v, res) {
@@ -278,31 +290,34 @@ impl Generalist {
         }
         // A good piling at its cap that the pads carry, with no pad on it short of full:
         // another pad, its outlet.
-        if v.building(pad).is_some_and(|b| b.unlocked && reachable(v, b)) {
+        if ships && v.building(pad).is_some_and(|b| b.unlocked && reachable(v, b)) {
             let piling = v.pad_goods.first().into_iter().any(|g| at_cap(v, g) && !v.pads.iter().any(|x| x.active && x.good.as_deref() == Some(g.as_str()) && x.cargo < x.capacity));
             if piling {
                 return Some((pad.to_string(), "an outlet for a full store"));
             }
         }
         // A pad with nothing to carry: a maker of its good.
-        if let Some(g) = v.pads.iter().filter(|x| x.active).find_map(|x| x.good.as_deref().filter(|g| !owns_maker(v, g) && amount(v, g) <= Fx::ZERO)) {
+        if let Some(g) = v.pads.iter().filter(|x| ships && x.active).find_map(|x| x.good.as_deref().filter(|g| !owns_maker(v, g) && amount(v, g) <= Fx::ZERO)) {
             if let Some(m) = chain_maker(v, g) {
                 return Some((m, "a pad's good"));
             }
         }
         // A bit of everything: the useful building of fastest payback (its worth over what a
-        // day of it makes, [`Self::gain`]). While the objective takes credits (a rank, a
-        // project) only one that pays itself back within `payback` days.
+        // day of it makes, [`Self::gain`]). Under a rank only one that pays itself back
+        // within `payback` days; under a project none (it held the project's credits and
+        // goods for buildings the run then never needed).
+        if matches!(aim, Aim::Project(_)) {
+            return None;
+        }
         let payback = |b: &BuildingView| Self::worth(v, b) / self.gain(v, b).max(Fx::ONE / Fx::from_int(100));
-        let best = v.buildings.iter().filter(|b| useful(v, b)).min_by_key(|b| payback(b))?;
+        let best = v.buildings.iter().filter(|b| useful(v, b) && (ships || b.id != pad)).min_by_key(|b| payback(b))?;
         // Cheap research comes first: growth waits while its science is being bought (not
         // while a rank is funded: then no science is bought, [`Self::programs`]).
         let funded_rank = *aim == Aim::Rank && command_unlocked(v, roles::fund(self.axis));
         if research_first(v, self.focus()).is_some() && !funded_rank {
             return None;
         }
-        let wants_credits = matches!(aim, Aim::Rank | Aim::Project(_));
-        if !wants_credits || payback(best) <= Fx::from_int(self.payback as i64) {
+        if *aim != Aim::Rank || payback(best) <= Fx::from_int(self.payback as i64) {
             return Some((best.id.to_string(), "a bit of everything"));
         }
         None
@@ -333,12 +348,20 @@ impl Generalist {
     fn fund_project(&self, p: &mut Player, aim: &Aim, target: Option<&str>) {
         let v = p.view();
         let mut want: BTreeMap<String, Fx> = target.and_then(|t| v.building(t)).map(|b| b.cost.clone()).unwrap_or_default();
-        // (A project's credits come before any building's: the objective first.)
-        want.insert("credits".to_string(), if matches!(aim, Aim::Project(_)) { Fx::ZERO } else { held_credits(v, target) });
-        let science_hold = v.research.iter().filter(|r| r.visible && !r.done && super::buys_research(r.id) && !roles::only_a_flag(r.id)).map(|r| r.cost).min().unwrap_or(Fx::ZERO);
+        // The table's project, while open, comes first: the objective's waits for it.
+        let first = table_project(v);
+        // (The objective's project leaves the target's credits: under a project the target
+        // is something the run needs (a processor, a bottleneck's maker, a cost's maker), and
+        // taking its credits once stalled a run short of its pad. The table's project comes
+        // before every building: it is short and the next runs open on it.)
+        want.insert("credits".to_string(), if first.is_some() { Fx::ZERO } else { held_credits(v, target) });
+        let science_hold = if first.is_some() { Fx::ZERO } else { v.research.iter().filter(|r| r.visible && !r.done && super::buys_research(r.id) && !roles::only_a_flag(r.id)).map(|r| r.cost).min().unwrap_or(Fx::ZERO) };
         let mut acts = Vec::new();
         for x in v.projects.iter().filter(|x| x.unlocked && !x.completed) {
-            let ours = matches!(aim, Aim::Project(id) if id == x.id);
+            let ours = match first {
+                Some(id) => id == x.id,
+                None => matches!(aim, Aim::Project(id) if id == x.id),
+            };
             for (res, need) in &x.costs {
                 let paid = x.progress.get(res).copied().unwrap_or(Fx::ZERO);
                 let most = x.max_rates.get(res).copied().unwrap_or(Fx::ZERO);
@@ -455,7 +478,8 @@ impl Generalist {
         // the target's own credits (so the one processor still earns toward a second).
         // (Saving for a processor pauses it: the rank's engine first.)
         let saving = target.is_some_and(grants) && amount(v, "credits") <= held;
-        let funding = *aim == Aim::Rank && command_unlocked(v, fund) && !saving && (v.processors >= 2 || amount(v, "credits") > held);
+        // (Nor while the table's project is open: it comes first.)
+        let funding = *aim == Aim::Rank && command_unlocked(v, fund) && !saving && table_project(v).is_none() && (v.processors >= 2 || amount(v, "credits") > held);
         let total = v.processors;
         let on_fund = if funding && total >= 2 { (i64::from(total) * self.fund_share / 100).clamp(1, i64::from(total) - 1) as u32 } else { 0 };
         // One processor: Fund shares the main program, at `fund_share` of its earning steps.
@@ -591,6 +615,16 @@ fn next_research<'v>(v: &'v View, focus: Option<&str>) -> Option<(&'v str, Fx)> 
     open().find(|r| Some(r.id) == focus).or_else(|| open().find(|r| cases::research().any(|x| x == r.id))).or(Some(cheapest)).map(|r| (r.id, r.cost))
 }
 
+/// Whether the run builds an export line under `aim` ([`cases::Rule::NoExportForRankOrProject`]).
+fn shipping(aim: &Aim) -> bool {
+    !(cases::rule(cases::Rule::NoExportForRankOrProject) && matches!(aim, Aim::Rank | Aim::Project(_)))
+}
+
+/// The table's project ([`cases::projects`]) that is open and not completed, if any.
+fn table_project(v: &View) -> Option<&'static str> {
+    cases::projects().find(|id| v.projects.iter().any(|x| x.id == *id && x.unlocked && !x.completed))
+}
+
 /// Credits held back for the target: its price, and the land's when it is short of land.
 fn held_credits(v: &View, target: Option<&str>) -> Fx {
     target.and_then(|t| v.building(t)).map_or(Fx::ZERO, |b| credits_price(b) + if amount(v, "land") < Fx::from_int(i64::from(b.land)) { v.land_price } else { Fx::ZERO })
@@ -626,6 +660,14 @@ fn owns_maker(v: &View, res: &str) -> bool {
     v.buildings.iter().any(|b| b.owned > 0 && b.produces.get(res).is_some_and(|x| *x > Fx::ZERO))
 }
 
+/// Whether owned buildings make `res` past what they eat of it (content rates).
+fn net_made(v: &View, res: &str) -> bool {
+    match flows(v).get(res) {
+        Some((supply, used)) => supply > used,
+        None => owns_maker(v, res),
+    }
+}
+
 /// Whether every cost of `b` can be met: on hand, made by a building it owns, or bought
 /// by an open command.
 fn reachable(v: &View, b: &BuildingView) -> bool {
@@ -658,6 +700,10 @@ fn flows(v: &View) -> BTreeMap<&str, (Fx, Fx)> {
     }
     let e = f.entry("energy").or_default();
     e.1 += step_energy(v).mul_int(i64::from(v.processors));
+    // The credit command's other inputs, a step a processor a day.
+    for (r, x) in earner(v).and_then(|e| content().command(e)).map(|c| c.costs.iter().filter(|(r, _)| *r != "energy" && *r != "credits").collect::<Vec<_>>()).unwrap_or_default() {
+        f.entry(r.as_str()).or_default().1 += x.mul_int(i64::from(v.processors));
+    }
     let keys: Vec<&str> = f.keys().copied().collect();
     for b in v.buildings.iter().filter(|b| b.owned > 0) {
         let n = i64::from(b.owned);
@@ -700,10 +746,10 @@ fn resolve<'a>(v: &'a View, id: &'a str) -> &'a str {
         }
     }
     // Make, don't buy, when making is cheaper: a material short by more than its cheapest
-    // maker is worth, and not made, gets that maker first.
+    // maker is worth, and not made past what owned buildings eat, gets that maker first.
     for (res, price) in &b.cost {
         let gap = *price - amount(v, res);
-        if res != "credits" && gap > Fx::ZERO && !owns_maker(v, res) {
+        if res != "credits" && gap > Fx::ZERO && !net_made(v, res) {
             if let Some(m) = v.buildings.iter().filter(|x| x.unlocked && !x.at_limit && reachable(v, x) && x.produces.get(res.as_str()).is_some_and(|e| *e > Fx::ZERO)).min_by_key(|x| Generalist::worth(v, x)) {
                 if m.id != id && gap * unit_price(res) > Generalist::worth(v, m) {
                     return m.id;
@@ -764,11 +810,17 @@ fn chain_maker(v: &View, res: &str) -> Option<String> {
 /// The best credit command it can run: makes credits alone, no effect; the most credits
 /// a step less its non-energy costs at their prices.
 fn earner(v: &View) -> Option<&'static str> {
+    let open = |c: &&hh_core::content::Command| c.effect.is_none() && c.produces.len() == 1 && c.produces.get("credits").is_some_and(|x| *x > Fx::ZERO) && command_unlocked(v, &c.id) && c.costs.keys().all(|r| r == "energy" || owns_maker(v, r));
+    // The table's earner first, once it runs, while the objective is a project.
+    if matches!(aim(v), Aim::Project(_)) {
+        if let Some(c) = cases::earners().filter_map(|id| content().command(id)).find(|c| open(c)) {
+            return Some(c.id.as_str());
+        }
+    }
     content()
         .commands
         .iter()
-        .filter(|c| c.effect.is_none() && c.produces.len() == 1 && c.produces.get("credits").is_some_and(|x| *x > Fx::ZERO))
-        .filter(|c| command_unlocked(v, &c.id) && c.costs.keys().all(|r| r == "energy" || owns_maker(v, r)))
+        .filter(open)
         .max_by_key(|c| c.produces["credits"] - c.costs.iter().filter(|(r, _)| *r != "energy").map(|(r, n)| *n * unit_price(r)).fold(Fx::ZERO, |a, x| a + x))
         .map(|c| c.id.as_str())
 }
@@ -779,6 +831,8 @@ fn earner_input(v: &View) -> Option<String> {
         .commands
         .iter()
         .filter(|c| c.effect.is_none() && c.produces.len() == 1 && c.produces.contains_key("credits") && command_unlocked(v, &c.id))
+        // (The table's earner only where [`earner`] would run it: under a project.)
+        .filter(|c| matches!(aim(v), Aim::Project(_)) || !cases::earners().any(|e| e == c.id))
         .flat_map(|c| c.costs.keys())
         .filter(|r| *r != "energy" && !owns_maker(v, r))
         .find_map(|r| cheapest_maker(v, r))

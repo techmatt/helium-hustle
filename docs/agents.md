@@ -116,9 +116,8 @@ sets `set pads he3 up to 1`.
 
 ## The generalist (`generalist.rs`)
 
-The default player (Matt, 2026-12-03; 221; the rulings:
-[rulings/sim-players.md](rulings/sim-players.md)): casual, medium and skilled are it at
-other looks. A boring, heuristic player: nothing searched or stored,
+The default player (Matt, 2026-12-03; 221; [rulings/sim-players.md](rulings/sim-players.md)):
+casual, medium and skilled are it at other looks. Heuristic: nothing searched or stored,
 so a rules change needs nothing regenerated. Its **objective** is the main quest's next
 step read from the quest's condition (a building, a cargo, trade credits, a rank, a
 project). At each look:
@@ -127,23 +126,27 @@ project). At each look:
   `generalist.rs`): the quest's building; the bottleneck's cheapest maker (a resource
   consumed faster than made, the worst first: starve nothing); a building that raises
   boredom's cap once boredom is past half of it; the objective's line (a pad and its good's
-  maker for a cargo; for a rank, processors and labs while its Fund research is locked);
-  the export line; pads and makers that keep goods moving; then *a bit of everything*,
-  the useful building of fastest payback (under a rank or project, only within `payback`
-  days). Each target is resolved to what it needs first (energy, storage, a maker over
-  buying an input).
+  maker for a cargo; for a rank, processors and labs while its Fund research is locked;
+  for a project, a second processor); the export line (not under a rank or a project,
+  a table rule); pads and makers that keep goods moving; then *a bit of everything*,
+  the useful building of fastest payback (under a rank, only within `payback` days; none
+  under a project, nor the boredom-cap building: they held the project's credits and
+  circuits). Each target is resolved to what it needs first (energy, storage, a maker
+  over buying an input not made past what is eaten).
 - **Research:** cheap research first, then the objective's (a rank's Fund research), then
   the table's, then the cheapest. While a rank is funded, no science is bought with credits.
 - **Programs:** loads for the goods on hand, a launch; buys of what the target is short
   (science last); the best credit command. For a rank, Fund takes `fund_share` percent of
   the processors, paused while it saves for a processor.
-- **Projects:** the objective's project takes the excess, credits first.
+- **Projects:** the table's project while open (Fund waits) takes the excess, its credits
+  ahead of every building's; else the objective's, past what its target needs.
 - **Retires** when nothing has moved (buildings, research, projects, scores, science) for
   `stale_days`; labs and Fund move those most looks, so boredom ends most runs.
 
 **Special cases** (`generalist/cases.rs`; it names no building, command or research
-elsewhere; `hh-sim agents` prints the table), each row with its why: propellant made once
-shipping; an ice stock; two buildings skipped; one research early.
+elsewhere; `hh-sim agents` prints the table, each row with its why). Rows copied from the
+expert (222) are behaviours, never its counts or days, and frozen: nothing regenerated per
+rules revision (the players as a pair, [rulings/sim-players.md](rulings/sim-players.md)).
 
 **Readouts, not bars** (`hh-sim generalist`): per seed, the run and day of each Act 1 main
 quest; per tier, the Telescope by run 5 (the bar, Matt) on how many seeds.

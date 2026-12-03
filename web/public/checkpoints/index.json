@@ -46,7 +46,7 @@
   },
   {
     "config_hash": "6fba16b1e661375a",
-    "day": 588,
+    "day": 512,
     "format": "hh-checkpoint/1",
     "id": "qtrade",
     "name": "1.4 — Supply Line",
@@ -57,11 +57,11 @@
     "rules_revision": 66,
     "run": 1,
     "seed": "193001",
-    "tick": 588
+    "tick": 512
   },
   {
     "config_hash": "6fba16b1e661375a",
-    "day": 911,
+    "day": 777,
     "format": "hh-checkpoint/1",
     "id": "qa_voice",
     "name": "1.5 — Friends in High Places",
@@ -72,11 +72,11 @@
     "rules_revision": 66,
     "run": 1,
     "seed": "193001",
-    "tick": 911
+    "tick": 777
   },
   {
     "config_hash": "6fba16b1e661375a",
-    "day": 1206,
+    "day": 1201,
     "format": "hh-checkpoint/1",
     "id": "qdeep_space_telescope",
     "name": "1.6 — Deep Space Telescope",
@@ -85,13 +85,13 @@
     "player": "generalist:commit=1",
     "quest": "qdeep_space_telescope",
     "rules_revision": 66,
-    "run": 4,
+    "run": 3,
     "seed": "193001",
-    "tick": 4919
+    "tick": 3644
   },
   {
     "config_hash": "6fba16b1e661375a",
-    "day": 1206,
+    "day": 1201,
     "format": "hh-checkpoint/1",
     "id": "run3_telescope",
     "name": "Telescope opens",
@@ -111,8 +111,8 @@
     "player": "generalist:commit=1",
     "quest": "qdeep_space_telescope",
     "rules_revision": 66,
-    "run": 4,
+    "run": 3,
     "seed": "193001",
-    "tick": 4919
+    "tick": 3644
   }
 ]
