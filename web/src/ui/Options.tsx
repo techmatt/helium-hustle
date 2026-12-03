@@ -6,6 +6,8 @@ import { engine } from '../engine';
 import { onTheme, setTheme, theme, type Theme } from '../theme';
 import * as playlog from '../playlog';
 import {
+  allScenes,
+  playBeat,
   checkReplay,
   fingerprint,
   newCareer,
@@ -192,10 +194,43 @@ function Debug({ s }: { s: Store }) {
             <span class="draft-tag">MOCK</span>{' '}
             <span class="muted small">The Act 2 battle on a placeholder model, wired into nothing. The game pauses while it is open.</span>
           </p>
+          <PlayScene />
           <Checkpoints />
         </div>
       )}
     </Section>
+  );
+}
+
+/** Play scene (Matt, 215): every big beat (Dr. Quinn's scenes, the later falls' modal),
+ * played now whatever its trigger; once played it shows in Story's Scenes. */
+function PlayScene() {
+  const beats = allScenes().filter((x) => x.trigger);
+  if (beats.length === 0) return null;
+  return (
+    <p>
+      <label>
+        Play scene{' '}
+        <select
+          id="play-scene"
+          value=""
+          onChange={(e) => {
+            const el = e.target as HTMLSelectElement;
+            const id = el.value;
+            el.value = '';
+            if (id) playBeat(id);
+          }}
+        >
+          <option value="">Pick a scene…</option>
+          {beats.map((x) => (
+            <option key={x.id} value={x.id}>
+              {x.name}
+            </option>
+          ))}
+        </select>
+      </label>{' '}
+      <span class="muted small">Story's big beats, whatever their trigger. A played one shows in Story's Scenes.</span>
+    </p>
   );
 }
 

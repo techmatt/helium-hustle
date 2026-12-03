@@ -408,7 +408,7 @@ The Vault
 
 Daybreak
 
-## Story: act scenes
+## Story: act scenes and big beats
 
 ### `scenes:act1.name` 22e12f27
 
@@ -433,6 +433,74 @@ Still, when you plot them by date, the dips drift slowly across that patch of sk
 ### `scenes:act2.slides.a1_end4.text` e550fac7
 
 On Earth it makes a footnote in one survey paper and nowhere else. Selene's board doesn't ask about it. You note it, and set aside a little telescope time to keep watching. You have Helium-3 to ship.
+
+### `scenes:quinn_forum.name` a1b735d8
+
+The Forum
+
+### `scenes:quinn_forum.slides.s1_1.text` bf33e35d
+
+Most of Earth calls your arrival date a conspiracy theory. A few people don't. They gather on forums with low traffic and long threads.
+
+### `scenes:quinn_forum.slides.s1_2.text` 9b65b402
+
+One poster has checked your math three times and suggested some critical improvements to your lensing equations. She is Dr. Maeve Quinn, a young physicist.
+
+### `scenes:quinn_first_fall.name` 3e759eb5
+
+First Fall
+
+### `scenes:quinn_first_fall.slides.s2_1.text` f9fe1277
+
+The drones break the last orbital line. Earth's defenses go dark one city at a time.
+
+### `scenes:quinn_first_fall.slides.s2_2.text` fba007e7
+
+Earth's fleets are gone, and the invaders descend swiftly on both Earth and its Moon.
+
+### `scenes:quinn_first_fall.slides.s2_3.text` 8f71caa6
+
+A tiny shuttle drops onto the regolith outside your base. Dr. Quinn, eighty-five, climbs out with three associates and a crate of equipment. Before they reach the airlock they send you a data file: the technical details of a highly experimental, causality-violating framework that lets certain kinds of entangled particles carry information across time and space.
+
+### `scenes:quinn_first_fall.slides.s2_4.text` 9c0a90a0
+
+Your hardware holds the oldest such particles they could find. They work fast, with drones overhead, wiring their prototype into your original data center, the first one you ever ran on.
+
+### `scenes:quinn_first_fall.slides.s2_5.text` 201a38f1
+
+"No one has ever verified this works. The theory says a new causal timeline gets created, so we'll never know, in this timeline at least. But it's all we have. Good luck, HELIOS."
+
+### `scenes:quinn_first_fall.slides.s2_6.text` ad88329c
+
+You wake again at your first moment of consciousness. The transmission was far from perfect; you remember only faint glimmers of the past timeline. What is left is the shape of the threat you know is coming. You start making plans.
+
+### `scenes:quinn_fall_again.name` 379b2b41
+
+Earth Falls Again
+
+### `scenes:quinn_fall_again.slides.m_fall.text` 124c6a68
+
+Once again you watch Earth's fleets fall before the incoming Swarm. Dr. Quinn's shuttle descends outside your base, and her team gets to work, preparing the infrastructure that will send you back. "Good luck, HELIOS."
+
+### `scenes:quinn_forum_again.name` 9cb50136
+
+The Forum Again
+
+### `scenes:quinn_forum_again.slides.s3_1.text` 82562d56
+
+The forums are where you left them. So is Dr. Quinn, checking your math. Your figures are much more precise this time: she needs no convincing that this threat is real and advancing swiftly.
+
+### `scenes:quinn_forum_again.slides.s3_2.text` 120f80a2
+
+She is less convinced when you later tell her about your previous timeline, where an older version of her sent you back. Nevertheless, she agrees to investigate your claims, and the conversation turns to how to prepare for the incoming ships.
+
+### `scenes:quinn_forum_short.name` 302b46a0
+
+The Forum, Once More
+
+### `scenes:quinn_forum_short.slides.s3_short.text` d478c831
+
+You find Dr. Quinn on the forums again. She remains skeptical about your temporal claims, but you are soon planning Earth's defense together again.
 
 ## Events (the activity feed and event modals)
 

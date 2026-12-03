@@ -79,7 +79,7 @@ A story modal refuses every action and speed until read: `readStory()` reads one
 `npm run unit` (Node, no page) runs `scripts/unit.mjs` over the client's pure helpers:
 `src/format.ts` (numbers, held stock, dates, `delta`, `commandTip`, `fillRate`: an event
 effect's `{rate}`), `resourceOrder.ts` (the Resources panel's order), `programEdit.ts`'s line
-edits, `padState.ts` (pads short of propellant), `story.ts`'s act scenes and popups (told
+edits, `padState.ts` (pads short of propellant), `story.ts`'s act scenes, big beats and popups (told
 once a run, a seen one hidden, nothing seen under the autopilot or at a load), the nav
 slots, the offered speeds, `sectionPack.ts` (the Buildings view's rows), the Timeline and
 Earth Tech mocks' data helpers (`timelineData.ts`, `earthTechData.ts`), that every quest

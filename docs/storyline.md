@@ -59,6 +59,10 @@ card, 3-8 at an act's end.
 **Big beats.** A big story beat plays as a one-off full-screen scene even when it is not an
 act boundary. These scenes need an event trigger inside an act, a replay spot in Story and a
 short form for repeats, and they are used sparingly. The scouts beat is a feed event for now.
+Dr. Maeve Quinn's are the first (215): the forum where HELIOS-1 meets her (2140, timeline 1),
+the first fall, where she sends the mind back (a modal at every later fall), and the forum
+again (timeline 2; a one-slide short form from timeline 3). Story's Scenes replays the ones
+played ([rulings/story-ui.md](rulings/story-ui.md), *Big beats*).
 
 ## Persistence
 

@@ -31,7 +31,8 @@ export interface Save {
   /** The one-off events whose popup this career has shown (Events' "Hide popups for
    * events you've already seen"). */
   seenPopups?: string[];
-  /** The act scenes this career has played (each plays once a career; Story replays them). */
+  /** The scenes this career has played (an act scene plays once a career; Story replays
+   * them) and the big beats' occasions already come (`story.ts` `beatKey`). */
   seenScenes?: string[];
   /** A story modal chain's unread pages (the open one first) and the speed its last
    * page resumes: a reload mid-chain shows them again, the clock held. */

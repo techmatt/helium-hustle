@@ -17,7 +17,7 @@ use crate::hash::{fnv1a64, hex};
 mod check;
 mod scenes;
 
-pub use scenes::{paragraphs, Frame, Objective, Passage, Scene, SceneView, Slide, SlideView};
+pub use scenes::{paragraphs, Frame, Objective, Passage, Scene, SceneView, Slide, SlideView, SceneTrigger, Span};
 
 /// The embedded files, in hash order: `(name, text)`.
 pub(crate) const FILES: &[(&str, &str)] = &[

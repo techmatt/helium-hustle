@@ -1,26 +1,59 @@
-//! Act scenes (docs/rulings/story-ui.md, *Act scenes*): display only, no rule reads them.
-//! A scene opens an act (Act 1's a new game, each later one at its boundary): a chain of
-//! full-screen slides, then one objective modal. A slide's text is its own (`text`) or a
-//! paragraph of a quest's story (`from`), so a split story keeps one text (Matt, 141); the
-//! objective modal takes its summary from a quest's story paragraphs and its goal from that
-//! quest's `goal`.
+//! Scenes (docs/rulings/story-ui.md, *Act scenes*): display only, no rule reads them.
+//! An act scene opens an act (Act 1's a new game, each later one at its boundary): a chain
+//! of full-screen slides, then one objective modal. A big beat (`trigger`) is a one-off
+//! scene inside an act, slides only, or one normal modal (`modal`). A slide's text is its own
+//! (`text`) or a paragraph of a quest's story (`from`), so a split story keeps one text
+//! (Matt, 141); the objective modal takes its summary from a quest's story paragraphs and its
+//! goal from that quest's `goal`. When a beat plays is the web's (`story.ts` `beatPages`).
 
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
 use super::{panels, Content};
 
-/// A scene row of `content/scenes.json`.
+/// A scene row of `content/scenes.json`: an act scene (`act`, `objective`) or a big beat
+/// (`trigger`).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Scene {
     pub id: String,
     /// The act it opens: plays once a career, when the story first reaches that act.
-    pub act: u32,
-    /// Its line in the Scenes list.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub act: Option<u32>,
+    /// A big beat's moment: plays once each time it comes (215).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trigger: Option<SceneTrigger>,
+    /// A beat shown as one normal modal (its one slide's painting over its text, its name
+    /// the title), not full screen.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub modal: bool,
+    /// Its line in the Scenes list (a beat's) or its band's tooltip (an act scene's); a
+    /// modal's title.
     pub name: String,
     pub slides: Vec<Slide>,
-    pub objective: Objective,
+    /// An act scene's closing modal; a beat has none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub objective: Option<Objective>,
+}
+
+/// When a big beat plays (display only: the web reads the view's calendar and falls).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "on", rename_all = "snake_case", deny_unknown_fields)]
+pub enum SceneTrigger {
+    /// The calendar reaches `year` in a timeline numbered within `timelines`.
+    Year { year: u32, timelines: Span },
+    /// Earth falls (a timeline ends with the swarm's win), the fall counted within `falls`
+    /// (1: the first).
+    Fall { falls: Span },
+}
+
+/// A range of counts from 1: `from` to `to` inclusive, open-ended without `to`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Span {
+    pub from: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub to: Option<u32>,
 }
 
 /// One full-screen slide: an image with a few lines in a band at its foot, or an act's
@@ -86,12 +119,15 @@ pub struct Objective {
 #[derive(Debug, Clone, Serialize)]
 pub struct SceneView {
     pub id: String,
-    pub act: u32,
+    pub act: Option<u32>,
+    pub trigger: Option<SceneTrigger>,
+    pub modal: bool,
     pub name: String,
-    /// The name of the act it opens (`content/acts.json`).
+    /// The name of the act it opens (`content/acts.json`); empty for a beat.
     pub act_name: String,
     pub slides: Vec<SlideView>,
-    /// The objective modal: the quest's numbered title, the summary's paragraphs, its goal.
+    /// The objective modal: the quest's numbered title, the summary's paragraphs, its goal
+    /// (all empty for a beat: it has none).
     pub quest: String,
     pub title: String,
     pub summary: Vec<String>,
@@ -152,12 +188,15 @@ impl Content {
         self.scenes
             .iter()
             .map(|s| {
-                let q = self.event(&s.objective.quest);
+                let quest = s.objective.as_ref().map_or("", |o| o.quest.as_str());
+                let q = self.event(quest);
                 SceneView {
                     id: s.id.clone(),
                     act: s.act,
+                    trigger: s.trigger.clone(),
+                    modal: s.modal,
                     name: s.name.clone(),
-                    act_name: self.acts.iter().find(|a| a.act == s.act).map_or(String::new(), |a| a.name.clone()),
+                    act_name: self.acts.iter().find(|a| Some(a.act) == s.act).map_or(String::new(), |a| a.name.clone()),
                     slides: s
                         .slides
                         .iter()
@@ -165,7 +204,7 @@ impl Content {
                             id: l.id.clone(),
                             card: l.card,
                             image: l.image.clone(),
-                            title: if l.card { self.card_title(s.act, &l.title) } else { String::new() },
+                            title: if l.card { self.card_title(s.act.unwrap_or_default(), &l.title) } else { String::new() },
                             text: match &l.from {
                                 Some(p) => self.passage(&p.quest, p.paragraph).unwrap_or_default(),
                                 None => l.text.clone(),
@@ -174,13 +213,12 @@ impl Content {
                             pan: l.pan,
                         })
                         .collect(),
-                    quest: s.objective.quest.clone(),
+                    quest: quest.to_string(),
                     title: q.map_or(String::new(), |e| e.title.clone()),
                     summary: s
                         .objective
-                        .paragraphs
                         .iter()
-                        .filter_map(|&n| self.passage(&s.objective.quest, n))
+                        .flat_map(|o| o.paragraphs.iter().filter_map(|&n| self.passage(&o.quest, n)))
                         .collect(),
                     goal: q.map_or(String::new(), |e| e.goal.clone()),
                     picture: q.and_then(|e| e.picture.clone()),
@@ -189,22 +227,37 @@ impl Content {
             .collect()
     }
 
-    /// Scenes: ids unique (scenes and slides, a namespace of their own); one per act at
-    /// most, each naming a real act and opening it with a quest of that act; a card has no
-    /// text and a title only where it isn't its act's own, a slide its own text or a real story paragraph (never
-    /// both); an image a plain stem; a crop's focus inside the painting and its zoom 100%
-    /// or more; the objective a chain quest of the scene's act with a goal and real
-    /// paragraphs.
+    /// Scenes: ids unique (scenes and slides, a namespace of their own); each an act scene
+    /// (`act` and `objective`) or a big beat (`trigger`, no objective, no card), never both;
+    /// one act scene per act at most, each naming a real act and opening it with a quest of
+    /// that act, Act 1's there; a trigger's span from 1 and never ending before it starts; a
+    /// modal a beat of one slide; a card has no text and a title only where it isn't its
+    /// act's own, a slide its own text or a real story paragraph (never both); an image a
+    /// plain stem; a crop's focus inside the painting and its zoom 100% or more; the
+    /// objective a chain quest of the scene's act with a goal and real paragraphs.
     pub(super) fn check_scenes(&self, need: &mut dyn FnMut(bool, String)) {
         let mut ids = BTreeSet::new();
         let mut acts = BTreeSet::new();
         let stem = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_');
         let frame_ok = |f: &Frame| f.x <= 100 && f.y <= 100 && f.zoom >= 100;
+        let span_ok = |s: &Span| s.from >= 1 && s.to.is_none_or(|t| t >= s.from);
         for s in &self.scenes {
             let w = format!("scene {:?}", s.id);
             need(ids.insert(s.id.clone()), format!("{w}: id not unique"));
-            need(acts.insert(s.act), format!("{w}: another scene opens act {}", s.act));
-            need(self.acts.iter().any(|a| a.act == s.act), format!("{w}: no act {}", s.act));
+            need(s.act.is_some() != s.trigger.is_some(), format!("{w}: an act scene (act) or a big beat (trigger), one of them"));
+            need(s.act.is_some() == s.objective.is_some(), format!("{w}: an act scene has an objective, a beat none"));
+            if let Some(act) = s.act {
+                need(acts.insert(act), format!("{w}: another scene opens act {act}"));
+                need(self.acts.iter().any(|a| a.act == act), format!("{w}: no act {act}"));
+            }
+            match &s.trigger {
+                Some(SceneTrigger::Year { year, timelines }) => {
+                    need(*year > 0 && span_ok(timelines), format!("{w}: a year trigger needs a year and timelines from 1, `to` not before `from`"));
+                }
+                Some(SceneTrigger::Fall { falls }) => need(span_ok(falls), format!("{w}: a fall trigger's falls run from 1, `to` not before `from`")),
+                None => {}
+            }
+            need(!s.modal || (s.trigger.is_some() && s.slides.len() == 1), format!("{w}: a modal is a beat of one slide"));
             need(!s.name.is_empty(), format!("{w}: no name"));
             need(!s.slides.is_empty(), format!("{w}: no slides"));
             for l in &s.slides {
@@ -212,8 +265,9 @@ impl Content {
                 need(ids.insert(l.id.clone()), format!("{w}: id not unique"));
                 need(stem(&l.image), format!("{w}: image is not a plain stem"));
                 if l.card {
+                    need(s.act.is_some(), format!("{w}: only an act scene has a card"));
                     need(l.text.is_empty() && l.from.is_none(), format!("{w}: a card has no text"));
-                    need(l.title != self.card_title(s.act, ""), format!("{w}: its title is its act's own: leave it out (one text per purpose)"));
+                    need(l.title != self.card_title(s.act.unwrap_or_default(), ""), format!("{w}: its title is its act's own: leave it out (one text per purpose)"));
                 } else {
                     need(l.title.is_empty(), format!("{w}: only a card has a title"));
                     need(l.text.is_empty() != l.from.is_none(), format!("{w}: its own text or a story paragraph, one of them"));
@@ -224,10 +278,10 @@ impl Content {
                 need(l.view.iter().chain(l.pan.iter().flatten()).all(frame_ok), format!("{w}: a crop's focus is off the painting or its zoom under 100"));
                 need(l.view.is_none() || l.pan.is_none(), format!("{w}: a crop or a pan, not both"));
             }
-            let o = &s.objective;
+            let (Some(o), Some(act)) = (&s.objective, s.act) else { continue };
             let q = self.event(&o.quest);
             need(q.is_some_and(|e| e.is_chain() && !e.goal.is_empty()), format!("{w}: objective {:?} is not a chain quest with a goal", o.quest));
-            need(self.act_of(&o.quest) == Some(s.act), format!("{w}: objective {:?} is not in act {}", o.quest, s.act));
+            need(self.act_of(&o.quest) == Some(act), format!("{w}: objective {:?} is not in act {act}", o.quest));
             need(!o.paragraphs.is_empty(), format!("{w}: an objective with no summary"));
             for &n in &o.paragraphs {
                 need(self.passage(&o.quest, n).is_some(), format!("{w}: no paragraph {n} in {:?}'s story", o.quest));

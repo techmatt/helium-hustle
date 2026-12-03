@@ -10,7 +10,7 @@ import { activeShare, categoryRate, etaDays, etaText, nextNode, nodeLabel, nodeT
 import { grownSizes, packSections } from '../src/ui/sectionPack.ts';
 import { padState, padsShortOfFuel, shortOfFuelText } from '../src/ui/padState.ts';
 import { offeredSpeed, speedsOffered } from '../src/speeds.ts';
-import { clearTold, completionPages, eventPages, newTold, paragraphsOf, replayPages, scenePages, sideQuestPages, tellPages } from '../src/story.ts';
+import { anyScenePages, beatPages, calendarYear, clearTold, completionPages, eventPages, newTold, paragraphsOf, replayPages, scenePages, sideQuestPages, tellPages } from '../src/story.ts';
 import { blockEnd, blockLen, canAddElse, canIndent, insertLine, matchOrigins, moveLines, originsOf, otherUnit, removeLine, sameEntry, setIndent, tagged, tidy } from '../src/ui/programEdit.ts';
 
 const cases = [
@@ -311,6 +311,58 @@ edits += 4;
   const both = tellPages({ ...inAct, story: [done1, done2] }, 'play', jump, opts);
   assert.deepEqual(both.map((p) => [p.quest, p.kind]), [['q1', 'payoff'], ['act2', 'slide'], ['act2', 'slide'], ['q2', 'story'], ['q2', 'payoff'], ['q3', 'story']], 'a jump across: completion, scene, then the rest');
   assert.deepEqual(scenePages(scenes[0]).at(-1).picture, null);
+  edits += 1;
+}
+
+// Big beats (story.ts `beatsDue`, 215): a fall beat at each fall in its span, a modal beat one
+// normal modal with its painting, a year beat once a timeline when the calendar hook gives a
+// year (none yet: `calendarYear` is null), nothing at a load or under the autopilot; a played
+// beat's id is what Story's Scenes lists.
+{
+  const slide = (id) => ({ id, card: false, image: id, title: '', text: `${id} text`, view: null, pan: null });
+  const beat = (id, trigger, slides, modal = false) => ({ id, act: null, trigger, modal, name: id, act_name: '', quest: '', title: '', summary: [], goal: '', picture: null, slides: slides.map(slide) });
+  const scenes = [
+    beat('forum', { on: 'year', year: 2140, timelines: { from: 1, to: 1 } }, ['f1', 'f2']),
+    beat('first_fall', { on: 'fall', falls: { from: 1, to: 1 } }, ['a', 'b']),
+    beat('fall_again', { on: 'fall', falls: { from: 2 } }, ['m'], true),
+    beat('forum_short', { on: 'year', year: 2140, timelines: { from: 3 } }, ['s']),
+  ];
+  const fell = (n) => Array.from({ length: n }, () => ({ outcome: 'fell' }));
+  const view = (falls, timeline = 1, extra = []) => ({ run: 3, day: 5, story: [], event_texts: [], project_done: [], quest: null, completed_quests: ['q0'], saga: { ended: falls, history: [...fell(falls), ...extra], timeline: { number: timeline } } });
+  const opts = (o = {}) => ({ pilot: false, hideSeen: true, fill: fillRate, scenes, ...o });
+  const t = newTold();
+  assert.deepEqual(tellPages(view(0), 'load', t, opts()), [], 'a load: nothing');
+  assert.equal(calendarYear(view(0)), null, 'no calendar year yet');
+  assert.deepEqual(tellPages(view(0), 'play', t, opts()), [], 'no year: the forum waits');
+  const first = tellPages(view(1, 2), 'play', t, opts());
+  assert.deepEqual(first.map((p) => [p.quest, p.kind]), [['first_fall', 'slide'], ['first_fall', 'slide']], 'the first fall: its scene, no objective');
+  assert.deepEqual(tellPages(view(1, 2), 'play', t, opts()), [], 'once');
+  const second = tellPages(view(2, 3), 'play', t, opts());
+  assert.deepEqual(second.map((p) => [p.quest, p.kind, p.panel, p.close, p.title]), [['fall_again', 'story', 'm', 'OK', 'fall_again']], 'a later fall: one modal, its painting');
+  assert.equal(tellPages(view(3, 4), 'play', t, opts()).length, 1, 'every later fall');
+  assert.deepEqual(tellPages(view(3, 4, [{ outcome: 'super' }]), 'play', t, opts()), [], 'a super timeline is no fall');
+  assert.ok(t.scenes.has('first_fall') && t.scenes.has('fall_again') && !t.scenes.has('forum'), 'played beats count as played');
+  // The calendar hook given a year: the forum in timeline 1 once, the short form each timeline from 3.
+  const cal = (y) => opts({ calendar: () => y });
+  const y = newTold();
+  tellPages(view(0), 'load', y, cal(2139));
+  assert.deepEqual(tellPages(view(0), 'play', y, cal(2139)), [], 'before the year');
+  assert.deepEqual(tellPages(view(0), 'play', y, cal(2140)).map((p) => p.quest), ['forum', 'forum'], 'the year comes: the forum');
+  assert.deepEqual(tellPages(view(0), 'play', y, cal(2141)), [], 'once a timeline');
+  assert.deepEqual(tellPages(view(2, 2), 'play', y, cal(2140)).map((p) => p.quest), ['first_fall', 'first_fall', 'fall_again'], 'two falls in one tell: each its beat; timeline 2: not the forum (nor the short form)');
+  assert.deepEqual(tellPages(view(2, 3), 'play', y, cal(2140)).map((p) => p.quest), ['forum_short'], 'timeline 3: the short form');
+  assert.deepEqual(tellPages(view(3, 4), 'play', y, cal(2140)).map((p) => p.quest), ['fall_again', 'forum_short'], 'and again in timeline 4');
+  // Under the autopilot the occasion passes unplayed; a load marks what has come.
+  const p = newTold();
+  tellPages(view(0), 'load', p, opts());
+  assert.deepEqual(tellPages(view(1, 2), 'play', p, opts({ pilot: true })), []);
+  assert.ok(!p.scenes.has('first_fall'), 'the autopilot: not played');
+  assert.deepEqual(tellPages(view(1, 2), 'play', p, opts()), [], '...nor later');
+  const l = newTold();
+  assert.deepEqual(tellPages(view(1, 2), 'load', l, cal(2150)), [], 'a load past the year and a fall: nothing');
+  assert.deepEqual(tellPages(view(1, 2), 'play', l, cal(2150)), []);
+  assert.deepEqual(beatPages(scenes[1]).map((p) => p.slide.id), ['a', 'b']);
+  assert.deepEqual(anyScenePages(scenes[2]).map((p) => p.kind), ['story']);
   edits += 1;
 }
 

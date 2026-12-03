@@ -15,7 +15,7 @@ import {
   useStore,
   type Store,
 } from '../store';
-import { QuestPicture, Sky } from './art';
+import { QuestPicture, Sky, scenePanel } from './art';
 import { Buildings } from './Buildings';
 import { Bar, BoredomBar, CostLine, Mechanics, RateCell, Section, isCapped, navShown } from './common';
 import { projectArt } from './cardArt';
@@ -294,6 +294,9 @@ function StoryModal({ s }: { s: Store }) {
           {p.kind === 'payoff' && <span class="muted story-done"> complete</span>}
         </h2>
         <QuestPicture stem={p.picture} at="modal" />
+        {p.panel && scenePanel(p.panel) && (
+          <img class="modal-scene-panel" data-testid="modal-scene-panel" data-panel={p.panel} src={scenePanel(p.panel)} alt="" draggable={false} />
+        )}
         {p.project ? (
           <ProjectDone v={s.view} p={p.project} />
         ) : (

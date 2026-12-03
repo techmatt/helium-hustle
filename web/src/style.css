@@ -1529,6 +1529,46 @@ tr.is-new td:first-child {
 }
 /* A painted band (077's side framing; art.tsx `actBand`): the painting cropped 3:1, the
    title at the left over its night sky, light in both themes. */
+/* Story's Scenes (215): the big beats played, a row of painted tiles, each a replay. */
+.story-scenes {
+  margin-top: 20px;
+}
+.story-scenes h3 {
+  margin: 0 0 8px;
+}
+.scene-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.scene-line {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 168px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, #f5a524 35%, #000);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--panel, #111);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.scene-line:hover {
+  border-color: #f5a524;
+}
+.scene-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: #000;
+}
+.scene-name {
+  padding: 2px 8px 6px;
+  font-size: 13px;
+}
 .act-band.has-art {
   aspect-ratio: 3 / 1;
   min-height: 0;
@@ -2825,6 +2865,15 @@ button.go:hover:not(:disabled) {
   max-height: 240px;
   object-fit: cover;
   margin: 0 auto 12px;
+  border-radius: 6px;
+}
+/* A modal beat's scene panel (215: the later falls), wider than a quest picture: 16:9. */
+.modal-scene-panel {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  margin: 0 0 12px;
   border-radius: 6px;
 }
 .quest-pic-thumb {

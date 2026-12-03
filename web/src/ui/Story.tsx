@@ -12,9 +12,9 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { SideQuestView, StoryView, View } from '../engine';
 import { capitalize } from '../format';
-import { justMoved, replayScene, replayStory, sceneForAct, type Store } from '../store';
+import { justMoved, playedBeats, replayScene, replayStory, sceneForAct, type Store } from '../store';
 import { paragraphsOf } from '../story';
-import { QuestPicture, actBand } from './art';
+import { QuestPicture, actBand, scenePanel } from './art';
 import { ScopeIcon } from './icons';
 import { Mechanics, ProgressBar, QuestProgress, QuestTitle } from './common';
 
@@ -290,7 +290,41 @@ export function Story({ s }: { s: Store }) {
           </div>
         )}
       </div>
+      <Scenes />
     </div>
+  );
+}
+
+/** Scenes (Matt, 215): the big beats this career has played (on their own or from Cheats'
+ * Play scene), in content order, each line its first painting and its name; a click
+ * replays it. Hidden while none has played. Act scenes replay from their act bands. */
+function Scenes() {
+  const beats = playedBeats();
+  if (beats.length === 0) return null;
+  return (
+    <section class="story-scenes" data-testid="story-scenes">
+      <h3>Scenes</h3>
+      <div class="scene-list">
+        {beats.map((b) => {
+          const art = scenePanel(b.slides[0]?.image ?? '');
+          return (
+            <button
+              key={b.id}
+              type="button"
+              class="scene-line"
+              data-testid="scene-line"
+              data-scene={b.id}
+              title={`Play the scene: ${b.name}`}
+              // Not the second click of a double-click on a modal's last button.
+              onClick={(e) => (e.detail > 0 && justMoved() ? undefined : replayScene(b.id))}
+            >
+              {art ? <img class="scene-thumb" src={art} alt="" draggable={false} /> : <span class="scene-thumb" />}
+              <span class="scene-name">{b.name}</span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 

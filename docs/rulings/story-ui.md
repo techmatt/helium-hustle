@@ -67,6 +67,20 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
   (`a2_card`) is from `act2_card_r1` (176: the briefing room or the far-side Deep Space
   Telescope at night, never like Act 1's base under Earth, no Swarm): Matt's pick, candidate
   2, the briefing room from overhead (177).
+- **Big beats: Dr. Quinn's scenes (Matt, 2026-12-02; 215).** One-off full-screen scenes
+  inside an act, not act boundaries, with the act scenes' slide format and controls, no card
+  and no objective modal; text word for word from the prompt. Rows in `scenes.json` with a
+  `trigger`: *The Forum* (the calendar reaches 2140 in timeline 1), *First Fall* (Earth's
+  first fall; its wake reuses `a1_1`), *Earth Falls Again* (every later fall: a normal modal
+  with its painting, `modal`), *The Forum Again* (2140 in timeline 2) and its one-slide short
+  form (2140 in timeline 3 and on). Each plays once an occasion, after everything else due.
+  Triggers fire on their own once Act 2 makes the moment reachable. Defaults (215): the falls
+  hook the draft timeline's end (`fell` in the saga history); the year beats wait on a
+  `calendarYear` hook that is null until Act 2 gives the engine a calendar year. Until then each plays
+  from Cheats' *Play scene*, and once played (either way) shows in **Scenes**, Matt's choice:
+  default (215), a section at the foot of Story, one painted tile a beat, a click replaying
+  it. Act scenes keep their bands, no Scenes line. Panels: Matt's picks from
+  `quinn_scenes_r1` (215).
 - **Act 1's faint transits (Matt, 2026-11-30; 175; replaces 173's subtle void).** The
   telescope doesn't see a void. It sees a scatter of faint transits: tiny dips in starlight,
   the way exoplanets are found, across a handful of distant stars in one region of the sky.

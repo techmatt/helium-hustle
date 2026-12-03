@@ -4,7 +4,7 @@
 // runs it under Node; the store (`store.ts` `tell`) holds the `Told` record and opens the
 // pages.
 
-import type { Amounts, ProjectDoneView, SceneView, SideQuestView, SlideView, StoryView, View } from './engine';
+import type { Amounts, ProjectDoneView, SceneView, SideQuestView, SlideView, Span, StoryView, View } from './engine';
 
 /** One page of the story modal: one panel of a story or payoff (its paragraphs split by a
  * blank line, `paragraphsOf`). A quest boundary is two modals (Matt, 2026-11-28, 139):
@@ -36,6 +36,8 @@ export interface StoryPage {
   project?: { id: string; rewards: string[]; costs: Amounts };
   /** An act scene's slide (`kind: 'slide'`; `quest` is the scene's id). */
   slide?: SlideView;
+  /** A modal beat's painting (a scene panel's stem, art.tsx `scenePanel`), over its text. */
+  panel?: string;
 }
 
 /** An event effect's `{rate}` filled in (`format.ts` `fillRate`). */
@@ -53,15 +55,20 @@ export interface Told {
   opened: Set<string>;
   /** The main-story quest active at the last redraw (a change is a transition). */
   lastQuest: string | null;
-  /** Act scenes this career has played (by id), saved with the game: each plays once a
-   * career (Story's act bands replay a reached act's scene anytime). */
+  /** Scenes this career has played (by id), saved with the game: an act scene plays once a
+   * career (Story's act bands replay a reached act's scene anytime), a big beat shows in
+   * Story's Scenes once played. Also each beat occasion already come (`beatKey`), played or
+   * not, so none plays twice. */
   scenes: Set<string>;
   /** The act of the main-story quest at the last redraw (a change in play is a boundary). */
   lastAct: number | null;
+  /** Earth's falls at the last redraw (`fallCount`; null before the first): a rise in
+   * play is a fall. */
+  falls: number | null;
 }
 
 export function newTold(): Told {
-  return { stories: new Set(), seenPopups: new Set(), opened: new Set(), lastQuest: null, scenes: new Set(), lastAct: null };
+  return { stories: new Set(), seenPopups: new Set(), opened: new Set(), lastQuest: null, scenes: new Set(), lastAct: null, falls: null };
 }
 
 /** Forgets the session's story (a new game). */
@@ -72,6 +79,7 @@ export function clearTold(t: Told): void {
   t.lastQuest = null;
   t.scenes.clear();
   t.lastAct = null;
+  t.falls = null;
 }
 
 /** A panel's paragraphs: split at blank lines (display only). */
@@ -133,7 +141,85 @@ export function scenePages(s: SceneView): StoryPage[] {
 
 /** The scene opening the act `quest` belongs to, if this career has not played it. */
 function sceneDue(quest: { act: number | null }, scenes: SceneView[], t: Told): SceneView | undefined {
-  return scenes.find((s) => s.act === quest.act && !t.scenes.has(s.id));
+  return scenes.find((s) => s.act != null && s.act === quest.act && !t.scenes.has(s.id));
+}
+
+/** A big beat's pages (215; Matt: same slides and controls as an act scene): its slides,
+ * one full-screen page each, and no objective modal; a modal beat (`modal`) is one normal
+ * modal instead, its slide's painting over its text, its name the title. */
+export function beatPages(s: SceneView): StoryPage[] {
+  if (s.modal) {
+    const l = s.slides[0];
+    return [{ quest: s.id, title: s.name, kind: 'story', text: l.text, picture: null, panel: l.image, close: 'OK' }];
+  }
+  return s.slides.map((l) => ({ quest: s.id, title: l.title, kind: 'slide', text: l.text, picture: null, slide: l }));
+}
+
+/** A scene's pages, either kind: an act scene's (`scenePages`) or a beat's (`beatPages`). */
+export function anyScenePages(s: SceneView): StoryPage[] {
+  return s.trigger ? beatPages(s) : scenePages(s);
+}
+
+/** The calendar year, the hook the year beats wait on (215): null while the engine has no
+ * calendar year (the draft timeline counts days from the swarm's discovery, no year), so
+ * no year beat fires on its own yet. Act 2's calendar returns the year here. */
+export function calendarYear(_v: Pick<View, 'saga' | 'days_per_year'>): number | null {
+  return null;
+}
+
+/** Earth's falls this career: finished timelines the swarm won (`fell`), the reset's hook
+ * for the fall beats (a timeline spent on a super timeline or won is no fall). */
+export function fallCount(v: Pick<View, 'saga'>): number {
+  return v.saga.history.filter((h) => h.outcome === 'fell').length;
+}
+
+/** A beat occasion's key in the told record: the beat and its timeline or fall. */
+export function beatKey(id: string, occasion: string): string {
+  return `${id}@${occasion}`;
+}
+
+function inSpan(n: number, s: Span): boolean {
+  return n >= s.from && (s.to == null || n <= s.to);
+}
+
+/** The big beats due now (215), each once an occasion: a year beat once a timeline, when
+ * the calendar (`calendarYear`) reaches its year in a timeline in its span; a fall beat at
+ * each fall in its span (counted from the last redraw's `falls`). Only in play: a load, a
+ * scenario's start or a new game marks what has come as come, playing nothing. Under the
+ * autopilot nothing plays and nothing counts as seen, but the occasion passes. A played
+ * beat's id joins `t.scenes` (Story's Scenes lists it). */
+function beatsDue(
+  v: View,
+  mode: 'load' | 'intro' | 'play',
+  t: Told,
+  scenes: SceneView[],
+  pilot: boolean,
+  calendar: (v: View) => number | null,
+): SceneView[] {
+  const due: SceneView[] = [];
+  if (!scenes.some((s) => s.trigger)) return due;
+  const come = (s: SceneView, occasion: string) => {
+    const key = beatKey(s.id, occasion);
+    if (t.scenes.has(key)) return;
+    t.scenes.add(key);
+    if (mode !== 'play' || pilot) return;
+    t.scenes.add(s.id);
+    due.push(s);
+  };
+  const falls = fallCount(v);
+  const before = t.falls ?? falls;
+  t.falls = falls;
+  const year = calendar(v);
+  const timeline = v.saga.timeline?.number;
+  for (const s of scenes) {
+    const tr = s.trigger;
+    if (tr?.on === 'fall') {
+      for (let n = before + 1; n <= falls; n++) if (inSpan(n, tr.falls)) come(s, `f${n}`);
+    } else if (tr?.on === 'year' && year != null && timeline != null && year >= tr.year && inSpan(timeline, tr.timelines)) {
+      come(s, `t${timeline}`);
+    }
+  }
+  return due;
 }
 
 /** This run's part of a told or Events key: its number, after a timeline's end with the
@@ -182,12 +268,15 @@ export function sideQuestPages(q: SideQuestView): StoryPage[] {
  * act's last completion included); when the act's first quest also finished in the same
  * tell, it comes before that quest's completion. Under the autopilot it doesn't play and
  * doesn't count as seen. With `skipIntro` a brand-new game's scene and first intro don't
- * play (the scene counts as seen). */
+ * play (the scene counts as seen).
+ *
+ * A big beat (a scene with a `trigger`, `beatsDue`) plays last of all, once an occasion;
+ * `calendar` stands in for the `calendarYear` hook (the unit checks). */
 export function tellPages(
   v: View,
   mode: 'load' | 'intro' | 'play',
   t: Told,
-  opts: { pilot: boolean; hideSeen: boolean; fill: Fill; scenes?: SceneView[]; skipIntro?: boolean },
+  opts: { pilot: boolean; hideSeen: boolean; fill: Fill; scenes?: SceneView[]; skipIntro?: boolean; calendar?: (v: View) => number | null },
 ): StoryPage[] {
   // Popups due together (Matt, 140): the trigger-based ones first (side quests, events,
   // project completions), then the main-quest boundary last and together, never split: the
@@ -252,7 +341,9 @@ export function tellPages(
       scene.push(...introPages(quest));
     }
   }
-  pages.push(...boundary, ...scene);
+  // A big beat plays alone, after everything else due this tick (as an act scene does).
+  const beats = beatsDue(v, mode, t, opts.scenes ?? [], opts.pilot, opts.calendar ?? calendarYear).flatMap(beatPages);
+  pages.push(...boundary, ...scene, ...beats);
   // A chain completion nothing follows ends the chain: its button closes it.
   const end = pages.at(-1);
   if (end?.kind === 'payoff' && end.close === 'Continue') end.close = 'OK';

@@ -9,7 +9,8 @@
 // card image) and src/assets/quests/<stem>.webp
 // (a quest's `picture` in content/events.json), src/assets/scenes/<stem>.webp (an act scene
 // slide's `image` in content/scenes.json, written by
-// experiments/results/172_act_scenes_prototype/art/process.py), written by
+// experiments/results/172_act_scenes_prototype/art/process.py, Dr. Quinn's beats by
+// experiments/results/215_quinn_scenes_wiring/process.py), written by
 // experiments/results/078_ship_story_headers_title_and_picture_slots/process.py (the bands)
 // and experiments/results/080_ship_act1_quest_pictures/process.py (Act 1's first set; 099
 // renamed them to bare stems, and 095's new line moved beats, so that script no longer

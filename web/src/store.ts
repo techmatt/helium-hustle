@@ -47,7 +47,7 @@ import * as playlog from './playlog';
 import { advance, logRecord, observe, openLog, recorderJson, startRecorder, type LogGame } from './record';
 import { dropOldestCheckpoint, clearSave, loadSave, SAVE_KEY, storageGet, storageSet, writeSave, type Checkpoint, type CheckpointRef, type Save } from './save';
 import { checkpointsRead, fetchCheckpoint, loadIndex, savedCheckpoints, type SavedCheckpoint } from './checkpoints';
-import { clearTold, eventPages, newTold, projectKey, projectPages, runTag, replayPages, scenePages, sideQuestPages, tellPages, type StoryPage } from './story';
+import { anyScenePages, beatPages, clearTold, eventPages, newTold, projectKey, projectPages, runTag, replayPages, sideQuestPages, tellPages, type StoryPage } from './story';
 /** wasm's `advance_run` takes a u32 tick count; larger catch-ups go in chunks. */
 const MAX_CHUNK = 1_000_000;
 /** What a tab that stood down (another tab plays the career) says when used. */
@@ -272,8 +272,12 @@ const told = newTold();
  * a completed side quest or a one-off event fired. Either way an event lands in the right
  * column's Events list (`eventItems`). */
 function tell(v: View, mode: 'load' | 'intro' | 'play'): void {
+  const scenesBefore = told.scenes.size;
   const pages = tellPages(v, mode, told, { pilot: pilotRunning(), hideSeen: store.hideSeenPopups, fill: fillRate, scenes: allScenes(), skipIntro: store.skips.intro });
   if (pages.length > 0) openStory(pages);
+  // A big beat's occasion came in play (a fall, its year): kept at once, since a reload
+  // counts falls afresh from the save and would never play it (215).
+  if (mode === 'play' && told.scenes.size !== scenesBefore) save();
 }
 
 /** Queues modal pages, pausing the clock (the run summary, if open, already holds it). */
@@ -297,9 +301,9 @@ function holdClock(): Speed {
   return was;
 }
 
-/** The act scenes (content), read once. */
+/** The scenes (content): act scenes and big beats, read once. */
 let scenes: SceneView[] | null = null;
-function allScenes(): SceneView[] {
+export function allScenes(): SceneView[] {
   scenes ??= engine.scenes();
   return scenes;
 }
@@ -309,11 +313,29 @@ export function sceneForAct(act: number): SceneView | undefined {
   return allScenes().find((s) => s.act === act);
 }
 
-/** An act band's click in Story: that act's scene again, its slides and its objective
- * modal, the clock stopped as for a transition. */
+/** An act band's or a Scenes line's click in Story: that scene again (an act scene's
+ * slides and its objective modal; a beat's slides or its modal), the clock stopped as for
+ * a transition. */
 export function replayScene(id: string): void {
   const s = allScenes().find((x) => x.id === id);
-  if (s) showPages(scenePages(s));
+  if (s) showPages(anyScenePages(s));
+}
+
+/** The big beats this career has played (Story's Scenes, 215), in content order. */
+export function playedBeats(): SceneView[] {
+  return allScenes().filter((s) => s.trigger && told.scenes.has(s.id));
+}
+
+/** Cheats' "Play scene" (215): a big beat played now, whatever its trigger; it counts as
+ * played, so it shows in Story's Scenes. A display cheat: no engine action, nothing in the
+ * replay, the game not marked cheated. */
+export function playBeat(id: string): void {
+  const s = allScenes().find((x) => x.id === id && x.trigger);
+  if (!s || stoodDown || store.summary || store.storyPages.length > 0 || pilotBusy()) return;
+  told.scenes.add(s.id);
+  playlog.log('debug', { what: 'play_scene', id });
+  showPages(beatPages(s));
+  save();
 }
 
 /** Esc on a scene's slide: skips its slides to its objective modal. */
@@ -793,7 +815,7 @@ export function setCurrentQuest(quest: string): void {
   gameAtQuest(quest, title, (r) => {
     if (typeof r === 'string') return setNotice(`Set current quest: not at ${title} (${r}); the game is as it was left.`);
     const act = store.view.quest?.act ?? 1;
-    for (const s of allScenes()) if (s.act <= act) told.scenes.add(s.id);
+    for (const s of allScenes()) if (s.act != null && s.act <= act) told.scenes.add(s.id);
     save();
     const days = `${r.played.toLocaleString()} days`;
     setNotice(
@@ -1034,7 +1056,7 @@ export function loadSavedCheckpoint(c: SavedCheckpoint): void {
           scenario: null,
           actions: f.actions,
           speed: 0,
-          seenScenes: allScenes().filter((s) => s.act <= act).map((s) => s.id),
+          seenScenes: allScenes().filter((s) => s.act != null && s.act <= act).map((s) => s.id),
           record: null,
           page: playlog.pageId,
           humanFrom: f.tick,
@@ -1181,7 +1203,7 @@ export function start(): void {
       // The events whose popup this career has shown.
       told.seenPopups.clear();
       if (Array.isArray(s.seenPopups)) for (const id of s.seenPopups) if (typeof id === 'string') told.seenPopups.add(id);
-      // The act scenes this career has played: none plays again.
+      // The scenes this career has played and the beat occasions come: none plays again.
       told.scenes.clear();
       if (Array.isArray(s.seenScenes)) for (const id of s.seenScenes) if (typeof id === 'string') told.scenes.add(id);
       refresh(true);

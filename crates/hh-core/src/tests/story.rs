@@ -602,10 +602,35 @@ fn scene_text_carries_no_mechanics() {
             assert_eq!(l.card, !l.title.is_empty(), "{}: a card has a title, a slide none", l.id);
         }
     }
-    let a1 = c.scenes_view().into_iter().find(|s| s.act == 1).unwrap();
+    let a1 = c.scenes_view().into_iter().find(|s| s.act == Some(1)).unwrap();
     assert_eq!(a1.slides[0].title, "Act 1: First Light", "a card without its own title takes its act's name");
-    let a2 = c.scenes_view().into_iter().find(|s| s.act == 2).unwrap();
+    let a2 = c.scenes_view().into_iter().find(|s| s.act == Some(2)).unwrap();
     assert_eq!(a2.slides.last().unwrap().title, "Act 2: The Arrival");
+}
+
+/// Dr. Quinn's big beats (215): triggered scenes inside an act, no objective, no card; the
+/// first fall's last slide reuses Act 1's boot painting; the later falls' row is one modal.
+#[test]
+fn quinn_beats_are_triggered_scenes() {
+    use crate::content::{SceneTrigger as Trigger, Span};
+    let c = crate::content::content();
+    let views = c.scenes_view();
+    let beat = |id: &str| views.iter().find(|s| s.id == id).unwrap_or_else(|| panic!("no scene {id}"));
+    let year = |from, to| Some(Trigger::Year { year: 2140, timelines: Span { from, to } });
+    assert_eq!(beat("quinn_forum").trigger, year(1, Some(1)));
+    assert_eq!(beat("quinn_forum_again").trigger, year(2, Some(2)));
+    assert_eq!(beat("quinn_forum_short").trigger, year(3, None));
+    assert_eq!(beat("quinn_first_fall").trigger, Some(Trigger::Fall { falls: Span { from: 1, to: Some(1) } }));
+    let again = beat("quinn_fall_again");
+    assert_eq!(again.trigger, Some(Trigger::Fall { falls: Span { from: 2, to: None } }));
+    assert!(again.modal && again.slides.len() == 1);
+    let first = beat("quinn_first_fall");
+    assert_eq!(first.slides.len(), 6);
+    assert_eq!(first.slides[5].image, "a1_1", "the wake reuses Act 1's boot painting");
+    for s in views.iter().filter(|s| s.trigger.is_some()) {
+        assert!(s.act.is_none() && s.quest.is_empty() && s.summary.is_empty(), "{}: a beat has no objective", s.id);
+        assert!(s.slides.iter().all(|l| !l.card && !l.text.is_empty()), "{}: a beat's slides all carry text", s.id);
+    }
 }
 
 /// Speculators' arrival is a popup event (it reaches the view's one-off events),

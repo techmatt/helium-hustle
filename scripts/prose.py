@@ -65,8 +65,9 @@ bodies, every quest's story and payoff, chain or side (one text each: panels spl
 `--` line, paragraphs by a blank line), descriptions,
 reward descriptions, sub-objective labels, project reward texts and the messages the view
 carries (`messages.json`: the run summary's line, the boredom phases' shared effect, the
-last-copy Sell hover) and the act scenes' own slide texts and card titles (`scenes.json`;
-a slide taking a quest story's paragraph has no text of its own). One
+last-copy Sell hover) and the scenes' own slide texts, card titles and names (`scenes.json`:
+act scenes and big beats; a slide taking a quest story's paragraph has no text of its own;
+a big beat is in no act's slice). One
 text per purpose (Matt, 141): no field repeats another's text, so each is here once.
 Silent events have no text and are left out. UI chrome written in `web/src` is not
 content and is not here.
@@ -92,7 +93,7 @@ SCREENS = [
     ('events:story', 'Story: the main quest line'),
     ('events:side', 'Story: side quests'),
     ('acts', 'Story: acts'),
-    ('scenes', 'Story: act scenes'),
+    ('scenes', 'Story: act scenes and big beats'),
     ('events:ongoing', 'Events (the activity feed and event modals)'),
     ('buildings', 'Buildings'),
     ('commands', 'Commands'),
@@ -226,12 +227,13 @@ def in_act(texts, act):
         if e.get('category') == 'story':
             current = opens.get(e['id'], current)
             chain_act[e['id']] = current
-    scenes = [s for s in json.loads(texts['scenes']) if s['act'] in (act, act + 1)]
+    # Act scenes only: a big beat (a `trigger`, no `act`) is in no act's slice.
+    scenes = [s for s in json.loads(texts['scenes']) if s.get('act') in (act, act + 1)]
     exit_quest = {s['objective']['quest'] for s in scenes if s['act'] == act + 1}
 
     def keep(stem, key, row):
         if stem in ('acts', 'scenes'):
-            return row['act'] in (act, act + 1)
+            return row.get('act') in (act, act + 1)
         if stem != 'events':
             return False
         cat = row.get('category')

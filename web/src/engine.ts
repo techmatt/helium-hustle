@@ -525,13 +525,27 @@ export interface SlideView {
   pan: [Frame, Frame] | null;
 }
 
-/** An act scene (`content/scenes.json`, texts filled in): its slides, then its objective
- * modal (`quest`'s numbered title, the summary's paragraphs, its goal and picture). */
+/** A range of counts from 1, `to` inclusive, open-ended when null (hh-core `content::Span`). */
+export interface Span {
+  from: number;
+  to?: number | null;
+}
+
+/** When a big beat plays (hh-core `content::SceneTrigger`): the calendar reaching `year` in
+ * a timeline numbered within `timelines`, or Earth's fall counted within `falls`. */
+export type SceneTrigger = { on: 'year'; year: number; timelines: Span } | { on: 'fall'; falls: Span };
+
+/** A scene (`content/scenes.json`, texts filled in). An act scene (`act`): its slides, then
+ * its objective modal (`quest`'s numbered title, the summary's paragraphs, its goal and
+ * picture). A big beat (`trigger`, 215): its slides only (`quest` empty), or one normal
+ * modal (`modal`). */
 export interface SceneView {
   id: string;
-  act: number;
+  act: number | null;
+  trigger: SceneTrigger | null;
+  modal: boolean;
   name: string;
-  /** The name of the act it opens (`content/acts.json`). */
+  /** The name of the act it opens (`content/acts.json`); empty for a beat. */
   act_name: string;
   slides: SlideView[];
   quest: string;
