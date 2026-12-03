@@ -1,6 +1,6 @@
 [
   {"act": 1, "name": "First Light", "opens_with": "qpower_boot_sequence"},
-  {"act": 2, "name": "The Arrival", "opens_with": "qexperiments_service"},
+  {"act": 2, "name": "The Arrival", "opens_with": "qcountdown"},
   {"act": 3, "name": "Convergence", "opens_with": "qcatastrophic_success"},
   {"act": 4, "name": "The Vault", "opens_with": "qthe_vault"},
   {"act": 5, "name": "Daybreak", "opens_with": "qdyson_sphere"}

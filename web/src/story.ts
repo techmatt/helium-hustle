@@ -160,11 +160,10 @@ export function anyScenePages(s: SceneView): StoryPage[] {
   return s.trigger ? beatPages(s) : scenePages(s);
 }
 
-/** The calendar year, the hook the year beats wait on (215): null while the engine has no
- * calendar year (the draft timeline counts days from the swarm's discovery, no year), so
- * no year beat fires on its own yet. Act 2's calendar returns the year here. */
-export function calendarYear(_v: Pick<View, 'saga' | 'days_per_year'>): number | null {
-  return null;
+/** The calendar year, the hook the year beats wait on (215): the engine's (216), null in
+ * Act 1 (no calendar), so Dr. Quinn's forum fires at 2140 on its own. */
+export function calendarYear(v: Pick<View, 'saga'>): number | null {
+  return v.saga.year ?? null;
 }
 
 /** Earth's falls this career: finished timelines the swarm won (`fell`), the reset's hook

@@ -127,6 +127,7 @@ pub fn modifier_at(r: &Rules, rank: i64) -> Fx {
 pub fn nudge(g: &mut GameState, axis: &str, amount: Fx) {
     let v = g.run.ideology.entry(axis.to_string()).or_insert(Fx::ZERO);
     *v += amount;
+    super::timeline::invest(g, axis, amount);
 }
 
 /// The modifier key multiplying an axis's own growth (`None`: none yet).
@@ -138,20 +139,23 @@ fn growth_key(axis: &str) -> Option<&'static str> {
 }
 
 /// A Fund command: `fund_push` (times the axis's growth modifier) to its
-/// axis, `fund_push × fund_cross_penalty` from each other.
+/// axis, `fund_push × fund_cross_penalty` from each other, times that axis's
+/// timeline-record factor (timeline.md: a record rank softens it).
 pub fn fund(r: &Rules, g: &mut GameState, axis: &str) {
     let p = &r.p.ideology;
     // The Consensus Engine (draft Earth tech) sets this to 0.
     let cross = p.fund_push * p.fund_cross_penalty * crate::modifiers::modifier(r, g, "ideology_cross_mult");
     let push = growth_key(axis).map_or(p.fund_push, |k| p.fund_push * crate::modifiers::modifier(r, g, k));
     for &a in AXES {
+        let taken = if a == axis { Fx::ZERO } else { cross * super::timeline::cross_factor(r, g, a) };
         let v = g.run.ideology.entry(a.to_string()).or_insert(Fx::ZERO);
         if a == axis {
             *v += push;
         } else {
-            *v -= cross;
+            *v -= taken;
         }
     }
+    super::timeline::invest(g, axis, push);
 }
 
 /// End of tick: the career's best rank and score per axis.

@@ -19,7 +19,8 @@ asked for that day (programs.md); the Retire action retires between days.
 - *Career (persists):* run number, retirements, lifetime totals (credits earned, shipments,
   days, buildings built, research completed, launch pay as `trade_credits`), personal bests (longest run in days, most
   credits earned in a run, most shipments in a run), each axis's best ideology rank and best
-  score, the ideology scores carried into the next run, each adversary's pressure and count
+  score, the ideology scores carried into the next run, each axis's investment this
+  timeline (a timeline record's measure, [timeline.md](timeline.md)), each adversary's pressure and count
   ([attention.md](attention.md)), the days spent in retirement gaps, peak power, career
   flags (the program instructions' unlocks and Programming among them), the program loadout library
   ([programs.md](programs.md)), ids ever researched, owned and used, events seen, quests
@@ -34,8 +35,8 @@ asked for that day (programs.md); the Retire action retires between days.
 folds the run into the
 career (adds the run's stats and day count to the lifetime totals, raises each personal best
 it beats, counts a retirement, raises the run number), keeps the run's ideology scores in
-the career, runs the retirement gap (below), moves the swarm's countdown by the same gap once
-the swarm is discovered (draft, [timeline.md](timeline.md)), then starts a new run. The run's day
+the career, runs the retirement gap (below), moves the calendar by the same gap once the
+swarm is discovered ([timeline.md](timeline.md)), then starts a new run. The run's day
 count at retirement is its length (a forced retirement counts the tick it happened on).
 
 **The retirement gap** (draft). Between runs `gap_days` days pass, simulated one by
@@ -44,8 +45,9 @@ one, in which only the slow systems run: each carried ideology score is multipli
 what is left is `0.5^(gap_days / half-life)` of each score, more once side quest 1.d Friends
 Everywhere lengthens the half-life), and each adversary's pressure decays day by day,
 its count then dropping to what the pressure still holds ([attention.md](attention.md)). The career counts the gap's days. It is
-the one gap of every act: unseen in Act 1 (no calendar), and in Acts 2 and up the same days
-move the swarm's countdown.
+the one gap of every act: unseen in Act 1 (no calendar), and from Act 2 on the same days
+move the calendar (a retirement costs five years: Matt's placeholder until talents shorten
+it).
 
 **A new run** (a new game is run 1 of a fresh career), in this order:
 
@@ -68,10 +70,11 @@ move the swarm's countdown.
 10. Fresh markets: new noise, empty speculator pools, the first burst and rival dumps
     scheduled ([demand.md](demand.md)).
 11. Boredom phase 1.
-12. The later acts' run start (draft, [timeline.md](timeline.md)): compressed blocks in a
-    timeline's first run, a super timeline's carried resources, the reset plan's loads.
+12. The later acts' run start (draft, [timeline.md](timeline.md)): a super timeline's
+    carried resources, the reset plan's loads.
 
-A timeline's end (draft) hard-resets the career itself to run 1: [timeline.md](timeline.md).
+A timeline's end (the fall at the arrival: the temporal reset) hard-resets the career itself
+to run 1, keeping less than a retirement does: [timeline.md](timeline.md).
 
 **Career bonuses.** Derived from the career on demand, never stored:
 

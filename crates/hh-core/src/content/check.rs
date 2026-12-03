@@ -27,6 +27,8 @@ impl Content {
             | Condition::QuietDays { .. }
             | Condition::EarthTechPoints { .. }
             | Condition::TimelinesEnded { .. }
+            | Condition::CalendarYear { .. }
+            | Condition::BattleWon
             | Condition::SwarmRepelled
             | Condition::SuperTimeline
             | Condition::Victory => true,
@@ -367,14 +369,10 @@ impl Content {
             for e in &t.effects {
                 match e {
                     TechEffect::Modifier { key, .. } => need(modifier(key), format!("{w}: unknown modifier")),
-                    TechEffect::StartResources { resources } => {
-                        need(resources.keys().all(|r| res(r)), format!("{w}: unknown resource"))
-                    }
                     TechEffect::Unlock { feature } => need(
                         crate::modules::timeline::FEATURES.contains(&feature.as_str()),
                         format!("{w}: unknown feature"),
                     ),
-                    TechEffect::SwarmDelay { .. } => {}
                 }
             }
         }

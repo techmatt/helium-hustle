@@ -147,6 +147,8 @@ fn advance_run_with(state_json: &str, ticks: u32, mut rec: Option<&mut Recorder>
     let (r, mut g) = load(state_json)?;
     let run = g.career.run_number;
     let quest = active_quest_id(&g);
+    // A fall starts a new timeline at run 1: a fall in run 1 changes neither above.
+    let ended = g.saga.ended;
     let mut lines = hh_core::view::LinesRun::default();
     let mut stopped = false;
     let mut ran = 0u32;
@@ -161,7 +163,7 @@ fn advance_run_with(state_json: &str, ticks: u32, mut rec: Option<&mut Recorder>
         if let Some(rec) = rec.as_deref_mut() {
             record.extend(rec.rec.observe(&rec.ms, &r, &g, true));
         }
-        if g.career.run_number != run || active_quest_id(&g) != quest {
+        if g.career.run_number != run || active_quest_id(&g) != quest || g.saga.ended != ended {
             stopped = true;
             break;
         }
@@ -481,6 +483,17 @@ pub fn battle_fleet(config_json: &str, input_json: &str) -> Result<String, JsVal
     let r = battle_rules(config_json)?;
     let input = parse(input_json, "fleet input")?;
     hh_core::battle::fleet::build_fleet(&r.cfg, &input).map(|f| to_json(&f)).map_err(err)
+}
+
+/// The battle at Act 2's arrival (216, `hh_core::battle::fleet::arrival_start`): the
+/// `BattleStart` of the config's arrival placeholders, built up to `arrival_year`, with a
+/// fall's `battle_seed`.
+#[wasm_bindgen]
+pub fn battle_arrival(config_json: &str, arrival_year: i32, days_per_year: i32, seed: u32) -> Result<String, JsValue> {
+    let r = battle_rules(config_json)?;
+    hh_core::battle::fleet::arrival_start(&r.cfg, arrival_year.into(), days_per_year.into(), seed.into())
+        .map(|s| to_json(&s))
+        .map_err(err)
 }
 
 /// A whole battle (`hh_core::battle::play`): `start_json` is a `BattleStart` (its seed a

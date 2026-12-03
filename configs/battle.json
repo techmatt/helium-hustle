@@ -77,5 +77,6 @@
       { "name": "middle", "types": ["picket", "cutter", "hornet", "tender", "carrier"], "mix": { "picket": 3, "cutter": 2, "hornet": 3, "tender": 3, "carrier": 1 } },
       { "name": "full", "types": ["picket", "cutter", "hornet", "tender", "ranger", "carrier", "dreadnought", "ark"], "mix": { "picket": 2, "cutter": 1, "hornet": 2, "tender": 2, "ranger": 1, "carrier": 1, "dreadnought": 1, "ark": 2 } }
     ]
-  }
+  },
+  "arrival": { "industry": "1.5", "combat_strength": "1", "opening_year": 2170, "stage": "early" }
 }

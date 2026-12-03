@@ -20,6 +20,7 @@ import {
   type InstructionGroup,
   type LastRun,
   type LinesRun,
+  type EndSummary,
   type ParsedText,
   type ProjectDoneView,
   type Scenario,
@@ -55,6 +56,8 @@ const ANOTHER_TAB = 'This game is playing in another tab. Reload this tab to pla
 /** Autosave at most this often while ticking (and always on an action or leaving). */
 const SAVE_EVERY_MS = 1000;
 const CHEATS_KEY = 'hh.cheats';
+/** Cheats' "All speeds" (216): on unless switched off. */
+const FAST_CHEAT_KEY = 'hh.cheats.fast';
 /** Options' "Hide popups for events you've already seen" ('0': off; on by default). */
 const HIDE_SEEN_POPUPS_KEY = 'hh-hide-seen-popups';
 
@@ -88,12 +91,21 @@ export interface SummaryBase {
   buy_power_mult: string;
 }
 
+/** A fall (216) on screen: the battle at the arrival, then the fall's story pages, then the
+ * timeline summary; the clock is held throughout. */
+export interface Fall {
+  phase: 'battle' | 'story' | 'summary';
+  summary: EndSummary;
+}
+
 export interface Store {
   view: View;
   speed: Speed;
   notice: string | null;
   /** The finished run's summary, shown until Continue (the clock is paused meanwhile). */
   summary: LastRun | null;
+  /** A fall being shown (216): its battle, its story, then its timeline summary. */
+  fall: Fall | null;
   /** The ended run's view, shown behind its summary until Continue (kept over a reload:
    * its state is saved with the summary). */
   backdrop: View | null;
@@ -109,6 +121,9 @@ export interface Store {
   /** Options' Misc switches (`DEV_SKIPS`; per browser). */
   skips: Record<DevSkip, boolean>;
   cheatsEnabled: boolean;
+  /** Cheats' "All speeds" (Matt, 216): 50x and 200x without Accelerated Scheduling while
+   * Cheats is on; on by default, for debugging. */
+  fastCheat: boolean;
   seed: string;
   scenario: Scenario | null;
   actionCount: number;
@@ -156,7 +171,7 @@ initAutoplay({
   currentSave,
   emit,
   stoodDown: () => stoodDown,
-  held: () => !!store.summary || store.storyPages.length > 0,
+  held: () => held(),
   setNotice,
   setSpeed,
   questNow: () => engine.view(game.state).quest?.id ?? null,
@@ -168,6 +183,7 @@ export const store: Store = {
   speed: 1,
   notice: null,
   summary: null,
+  fall: null,
   backdrop: null,
   summaryBase: null,
   fresh: new Set(),
@@ -175,6 +191,7 @@ export const store: Store = {
   hideSeenPopups: storageGet(HIDE_SEEN_POPUPS_KEY) !== '0',
   skips: Object.fromEntries(DEV_SKIPS.map((k) => [k.id, (storageGet(skipKey(k.id)) ?? (k.on ? '1' : '0')) === '1'])) as Record<DevSkip, boolean>,
   cheatsEnabled: storageGet(CHEATS_KEY) === '1',
+  fastCheat: storageGet(FAST_CHEAT_KEY) !== '0',
   seed: '0',
   scenario: null,
   actionCount: 0,
@@ -282,7 +299,7 @@ function tell(v: View, mode: 'load' | 'intro' | 'play'): void {
 
 /** Queues modal pages, pausing the clock (the run summary, if open, already holds it). */
 function openStory(pages: StoryPage[]): void {
-  const first = store.storyPages.length === 0 && !store.summary;
+  const first = store.storyPages.length === 0 && !store.summary && !store.fall;
   // The modal comes up under a pointer that was aiming at something else: a click just
   // after (a card's double-click, a quick next click) must not read its first page away.
   if (first) movedAt = performance.now();
@@ -331,7 +348,7 @@ export function playedBeats(): SceneView[] {
  * replay, the game not marked cheated. */
 export function playBeat(id: string): void {
   const s = allScenes().find((x) => x.id === id && x.trigger);
-  if (!s || stoodDown || store.summary || store.storyPages.length > 0 || pilotBusy()) return;
+  if (!s || stoodDown || held() || pilotBusy()) return;
   told.scenes.add(s.id);
   playlog.log('debug', { what: 'play_scene', id });
   showPages(beatPages(s));
@@ -347,7 +364,7 @@ export function skipScene(): void {
   while (store.storyPages[0]?.kind === 'slide' && store.storyPages[0].quest === first.quest) store.storyPages.shift();
   playlog.log('scene_skipped', { id: first.quest });
   if (store.storyPages.length === 0) {
-    setSpeed(speedBeforeStory);
+    storyDone();
     return;
   }
   emit();
@@ -363,7 +380,7 @@ export function replayStory(q: StoryView): void {
 /** Opens `pages` as a popup on the player's click, the clock stopped as for a transition.
  * Nothing while another modal or the autopilot holds the screen. */
 function showPages(pages: StoryPage[]): void {
-  if (stoodDown || store.summary || store.storyPages.length > 0 || pilotBusy() || pages.length === 0) return;
+  if (stoodDown || held() || pilotBusy() || pages.length === 0) return;
   movedAt = performance.now();
   openStory(pages);
   emit();
@@ -407,7 +424,7 @@ export function nextStoryPage(): void {
   const p = store.storyPages.shift();
   if (p && store.storyPages.length === 0) {
     playlog.log('story_read', { id: p.quest });
-    setSpeed(speedBeforeStory);
+    storyDone();
     return;
   }
   emit();
@@ -502,6 +519,7 @@ export let gameEpoch = 0;
 
 function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load' : 'play'): void {
   const before = store.view?.run;
+  const endedBefore = store.view?.saga.ended;
   const v = engine.view(game.state);
   store.view = v;
   // Only the redraw after ticks has lines run; after an action or a load the queues may differ.
@@ -527,6 +545,15 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
     resumeSpeed = 1;
     playlog.log('retirement', { ended: v.last_run.run, forced: v.last_run.forced, days: v.last_run.days });
     checkpoint();
+    save();
+  }
+  if (endedBefore !== undefined && v.saga.ended > endedBefore && v.saga.last_end && !reset && !pilotRunning()) {
+    // A fall (216): the battle at the arrival takes over, then the fall's story, then the
+    // timeline summary; the clock is held throughout and Continue plays on at 1x.
+    store.fall = { phase: v.saga.last_end.end.battle_seed !== null ? 'battle' : 'summary', summary: v.saga.last_end };
+    holdClock();
+    resumeSpeed = 1;
+    playlog.log('fall', { timeline: v.saga.last_end.end.number, year: v.saga.last_end.end.year, outcome: v.saga.last_end.end.outcome });
     save();
   }
   // The ended run's last day first: an event that fired in the wake that retired the run
@@ -604,8 +631,11 @@ export function programInstructions(text: string, cursor: number): InstructionGr
  * jump: `toQuest`) after a quest change, so its story modal holds the clock on the day it
  * came; the wake's other days are not played. */
 function runTicks(ticks: number, toQuest = true): void {
-  if (store.summary || store.storyPages.length > 0) return;
+  if (held()) return;
   const run = store.view.run;
+  // A fall (216) starts a new timeline at run 1: it stops a jump as a retirement does.
+  const ended = store.view.saga.ended;
+  const fell = () => (head().saga?.ended ?? 0) !== ended;
   let lines: LinesRun | null = null;
   while (ticks > 0) {
     // The autoplayer's look falls due before the next tick: it acts, then the days go on
@@ -620,7 +650,7 @@ function runTicks(ticks: number, toQuest = true): void {
       ranLines = lines;
       lines = null;
       refresh();
-      if (head().career.run_number !== run || store.summary || store.storyPages.length > 0) {
+      if (head().career.run_number !== run || held()) {
         save();
         return;
       }
@@ -637,7 +667,7 @@ function runTicks(ticks: number, toQuest = true): void {
     // The run ended on this chunk's last tick (nothing changed before it, or the chunk
     // would have stopped there): its last day's state, again, for the summary's backdrop.
     if (r.stopped && head().career.run_number !== run) endedState = r.ran > 1 ? engine.advanceRun(pre, r.ran - 1).state : pre;
-    if (r.stopped && (toQuest || head().career.run_number !== run)) break;
+    if (r.stopped && (toQuest || head().career.run_number !== run || fell())) break;
   }
   if (performance.now() - lastSave > SAVE_EVERY_MS) save();
   ranLines = lines;
@@ -672,6 +702,7 @@ function currentSave(): Save {
     // held meanwhile), so a reload mid-chain shows its unread pages again.
     speed: clock.speed,
     summary: store.summary,
+    fall: store.fall,
     summaryBase: store.summaryBase,
     backdrop: (store.summary && backdropState) || null,
     resumeSpeed,
@@ -699,6 +730,8 @@ interface StateHead {
   config: unknown;
   career: { run_number: number };
   run: { day: number };
+  /** Absent before the swarm's reveal. */
+  saga?: { ended?: number };
 }
 
 function head(): StateHead {
@@ -775,13 +808,15 @@ export function newGame(seed: string, scenario: Scenario | null, why = 'new game
   if (sessionOpen) playlog.log('session_start', sessionFields('new'));
   clearSummary();
   store.storyPages = [];
+  // The old game's fall (its battle, story or summary) goes with it (216's review).
+  store.fall = null;
   clearTold(told);
   save();
   refresh(true, 'intro');
   // 50x and 200x wait for Accelerated Scheduling: a new game (a debug scenario has no
   // intro to hold the clock) started at one without it plays at 10x (165: it ran on at
   // 200x with no speed button lit).
-  const fast = store.view?.fast_speeds ?? false;
+  const fast = fastSpeeds(store.view);
   resumeSpeed = offeredSpeed(resumeSpeed, fast);
   const sp = offeredSpeed(store.speed, fast);
   if (store.storyPages.length === 0 && sp !== store.speed) {
@@ -847,9 +882,9 @@ export function act(action: Action): boolean {
   }
   // The run summary covers the screen: a key on a card still focused behind it must not
   // play into the new run unseen. So does the story modal.
-  if (store.summary || store.storyPages.length > 0 || pilotBusy()) {
+  if (held() || pilotBusy()) {
     // A debug button pressed under one used to do nothing, silently (124): say why.
-    if (action.type === 'cheat' && !pilotRunning()) setNotice(`Cheat refused: close the ${store.summary ? 'run summary' : 'popup'} first.`);
+    if (action.type === 'cheat' && !pilotRunning()) setNotice(`Cheat refused: close the ${store.summary ? 'run summary' : store.fall ? 'fall' : 'popup'} first.`);
     return false;
   }
   const run = store.view.run;
@@ -914,14 +949,14 @@ export function isFrozen(): boolean {
 
 export function setSpeed(want: Speed): void {
   // 50x and 200x wait for Accelerated Scheduling (the view's `fast_speeds`).
-  const s = offeredSpeed(want, store.view?.fast_speeds ?? false);
+  const s = offeredSpeed(want, fastSpeeds(store.view));
   if (stoodDown) return;
   if (s !== 0 && (pilotBusy() || frozen)) return;
   // Settle the ticks owed at the old speed first: they may end the run, and then the
   // summary holds the clock stopped.
   clock.wake();
-  // The summary and the story modal hold the clock stopped until closed.
-  if (store.summary || store.storyPages.length > 0) return;
+  // The summary, the story modal and a fall hold the clock stopped until closed.
+  if (held()) return;
   clock.setSpeed(s);
   // `speed` on a line is the speed from then on.
   if (s !== store.speed) playlog.log('speed', { from: store.speed, speed: s });
@@ -944,6 +979,43 @@ function clearSummary(): void {
   store.summaryBase = null;
 }
 
+/** Nothing holds the clock: no run summary, story page or fall open. */
+function held(): boolean {
+  return !!store.summary || store.storyPages.length > 0 || !!store.fall;
+}
+
+/** The last story page was read: a fall goes on to its timeline summary; otherwise play on
+ * at the speed before the story. */
+function storyDone(): void {
+  if (store.fall) {
+    if (store.fall.phase === 'story') store.fall = { ...store.fall, phase: 'summary' };
+    save();
+    emit();
+    return;
+  }
+  setSpeed(speedBeforeStory);
+}
+
+/** The battle at the arrival is over (its Continue): the fall's story pages next, then the
+ * timeline summary. */
+export function arrivalBattleDone(): void {
+  if (stoodDown || !store.fall || store.fall.phase !== 'battle') return;
+  movedAt = performance.now();
+  store.fall = { ...store.fall, phase: store.storyPages.length > 0 ? 'story' : 'summary' };
+  playlog.log('arrival_battle_done');
+  save();
+  emit();
+}
+
+/** Closes the timeline summary: the new timeline plays on at 1x. */
+export function continueAfterFall(): void {
+  if (stoodDown || !store.fall) return;
+  movedAt = performance.now();
+  store.fall = null;
+  playlog.log('continue_after_fall');
+  setSpeed(1);
+}
+
 /** Closes the retirement summary and plays the new run at 1x, whatever speed was set before
  * (Matt, 117). */
 export function continueAfterRetirement(): void {
@@ -961,12 +1033,36 @@ export function continueAfterRetirement(): void {
   setSpeed(1);
 }
 
+/** 50x and 200x are offered: Accelerated Scheduling researched (the view's `fast_speeds`,
+ * kept for the career), or Cheats' "All speeds" with Cheats on (216). */
+export function fastSpeeds(v: Pick<View, 'fast_speeds'> | undefined): boolean {
+  return (v?.fast_speeds ?? false) || (store.cheatsEnabled && store.fastCheat);
+}
+
+/** Cheats' "All speeds" (remembered per browser; on by default). */
+export function setFastCheat(on: boolean): void {
+  store.fastCheat = on;
+  storageSet(FAST_CHEAT_KEY, on ? '1' : '0');
+  playlog.log('debug', { what: 'fast_cheat', on });
+  dropFastSpeeds();
+  emit();
+}
+
+/** When 50x and 200x stop being offered (All speeds or Cheats switched off), the speed in
+ * play and the one a resume goes back to come down to 10x, so no speed runs unlit (165). */
+function dropFastSpeeds(): void {
+  if (fastSpeeds(store.view)) return;
+  resumeSpeed = offeredSpeed(resumeSpeed, false);
+  setSpeed(offeredSpeed(store.speed, false));
+}
+
 export function setCheatsEnabled(on: boolean): void {
   // Its toolbar goes with the cheats: so does the autoplayer (Off, as its button would).
   if (!on) setAutoplay(false);
   playlog.log('debug', { what: 'cheats', on });
   store.cheatsEnabled = on;
   storageSet(CHEATS_KEY, on ? '1' : '0');
+  dropFastSpeeds();
   emit();
 }
 
@@ -1162,7 +1258,7 @@ export function start(): void {
   if (loaded && 'save' in loaded) {
     try {
       const s = loaded.save;
-      const fast = engine.view(s.state).fast_speeds; // throws if the engine can't read it
+      const fast = fastSpeeds(engine.view(s.state)); // throws if the engine can't read it
       game = { state: s.state, seed: s.seed, scenario: s.scenario, actions: s.actions, careerId: s.careerId ?? '' };
       // A save from before play logs: its log starts now, carrying the actions so far.
       const fresh = !game.careerId;
@@ -1207,8 +1303,13 @@ export function start(): void {
       told.scenes.clear();
       if (Array.isArray(s.seenScenes)) for (const id of s.seenScenes) if (typeof id === 'string') told.scenes.add(id);
       refresh(true);
-      // A run summary left open is still open.
+      // A run summary left open is still open, and so is a fall.
       store.summary = s.summary ?? null;
+      store.fall = s.fall ?? null;
+      if (store.fall) {
+        clock.speed = 0;
+        store.speed = 0;
+      }
       store.summaryBase = (store.summary && s.summaryBase) || null;
       // Behind it, the ended run's last day, as before the reload (120).
       backdropState = (store.summary && s.backdrop) || null;

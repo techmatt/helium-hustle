@@ -114,7 +114,7 @@ keep its box.
 ## Using it
 
 - **Speed:** Pause, 1x to 10x, and 50x and 200x once Accelerated Scheduling is bought
-  (`speeds.ts`; a faster pick or save drops to 10x until then); at 1x a day a
+  (or Cheats' All speeds; else a pick or save drops to 10x); at 1x a day a
   second. Each timer wake (100 ms) runs the ticks owed since the last, so a throttled tab
   catches up (stopping at a forced retirement); a closed page is paused. Keys: space
   pauses or resumes, 1 to 5 pick 1x to 200x; a card reached with Tab buys on Enter.

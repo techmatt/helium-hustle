@@ -81,16 +81,16 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   built) and active programs; it keeps loadouts (which exist from the start and are always kept), bests
   and firsts, achievements, storyline progress, global projects, ideology and adversaries.
   Every retirement, in any act, simulates this same gap (2026-11-24): one parameter
-  (`career.gap_days`), which in Acts 2 and up also moves the swarm's countdown; no year
-  counter or calendar in Act 1.
-- **The swarm's clock (2026-11-24).** The countdown starts when 1.6's Deep Space Telescope
-  completes; before that nothing counts toward the swarm, so a player who hasn't finished it
-  never reaches a timeline's end. The discovery is career-long (2026-11-24, 086): from then on
-  every timeline's countdown, super timelines too, runs from that timeline's first day and
-  arrives on schedule whether or not the Telescope has been rebuilt (same cost, no cheaper
-  rebuild); the rebuild gives only its passive. Arrival: a placeholder span after discovery
-  (`timeline.arrival_days`), the same every timeline; carried Earth Tech and research only push it later. No
-  per-timeline shortening or arrival floor (escalation is an Act 4 idea); the false victory's
-  entanglement still shortens later timelines (Matt, question 085_1: the draft's intended
-  escalation), and the other draft swarm mechanics stand. *Default (085):* a super
-  timeline's `super_arrival_days` equals `arrival_days`.
+  (`career.gap_days`), which from Act 2 on also moves the calendar; no year counter or
+  calendar in Act 1.
+- **The swarm's clock (2026-11-24; the calendar since 2026-12-02, [act2.md](act2.md)).** The
+  calendar starts when 1.6's Deep Space Telescope completes; before that nothing counts toward
+  the swarm, so a player who hasn't finished it never reaches a timeline's end. The discovery
+  is career-long (2026-11-24, 086): from then on every timeline, super timelines too, runs its
+  calendar and meets the swarm on its date whether or not the Telescope has been rebuilt (same
+  cost, no cheaper rebuild); the rebuild gives only its passive. The arrival is a fixed date
+  ([act2.md](act2.md), *Calendar*), replacing the countdown and its pushes. No per-timeline
+  shortening or arrival floor (escalation is an Act 4 idea); the false victory's entanglement
+  still shortens later timelines (Matt, question 085_1: the draft's intended escalation), and
+  the other draft swarm mechanics stand. *Default (085):* a super timeline's
+  `super_arrival_days` equals the old countdown's span (`arrival_days`, removed in 216).

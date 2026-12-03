@@ -71,8 +71,8 @@ fn act_1_reads_1_1_to_1_6() {
         ]
     );
     // Each act numbers from 1: Act 2 opens with 2.1.
-    let q = c.event("qexperiments_service").unwrap();
-    assert_eq!((q.beat.as_deref(), q.title.as_str()), (Some("2.1"), "2.1 — Experiments as a Service"));
+    let q = c.event("qcountdown").unwrap();
+    assert_eq!((q.beat.as_deref(), q.title.as_str()), (Some("2.1"), "2.1 — The Countdown"));
     // A reward line lists only real grants: none for a quest that grants nothing, and
     // panels aren't rewards (1.6 opens the Timeline and the Experiment Lab unlisted; 136).
     let reward = |id: &str| c.event(id).unwrap().reward.as_str();

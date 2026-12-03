@@ -16,7 +16,9 @@ it is the Swarm. Humanity may give it a more official name later.
 - **The fight is its own mechanic**, separate from the adversary panel. Most of what the
   player fights are drones, which come at the arrival date (about 2200). The space battle
   runs itself: a forced takeover on its own clock with the base frozen, decided by what
-  humanity has when it starts (Matt, 2026-12-02; mock: [ui/battle.md](ui/battle.md)). The Swarm
+  humanity has when it starts (Matt, 2026-12-02; mock: [ui/battle.md](ui/battle.md)). For now
+  the battle at the arrival is unwinnable: it simulates quickly to the loss, and the loss is
+  the fall (Matt, 2026-12-02). The Swarm
   also sends scouts and other adversaries through the adversary panel.
 - **The loop.** Every time Earth is overwhelmed, a fringe scientist (placeholder name Dr. Sura
   Lindqvist) sends HELIOS's mind back to its first moment of consciousness (a temporal reset),
@@ -74,16 +76,29 @@ played ([rulings/story-ui.md](rulings/story-ui.md), *Big beats*).
 Achievements and storyline progress survive everything. Creativity is the one quantity a
 retirement refills rather than wipes.
 
+**What passes back, phase 1** (Matt, 2026-12-02): achievements, programs and loadouts, and two
+**timeline records**, automatic permanent pass-downs gated by a maximum, named apart from run
+bests and shown as their own strip on the Timeline view: the best timeline's total credits
+give a credit multiplier, and each axis's summed positive investment gives a rank that lowers
+the loss that axis takes when another is funded (fund Rationalists, and in the next timeline
+their downranking hurts less). Funding never survives. After each fall a timeline summary
+shows what improved against the prior timeline and what that does, after the first-fall
+scene or the later-falls modal; then the next timeline starts at 2100.
+
 ## Time rules
 
 - **A day is always a tick**, everywhere the UI shows time.
 - **The gap is simulated.** During a retirement's reset period only the world's slow systems
   run: ideology decays, the Swarm advances, Earth Tech holds. In Act 1 the gap is simulated
   but never shown: no year counter, no calendar.
-- **The countdown starts at the Telescope (1.7)**, so no timeline can end before it.
-  Placeholder arrival: about 100 years after discovery, the same each timeline through Act 3;
-  research and Earth Tech push it later. From Act 4 it comes earlier at progress thresholds,
-  up to a limit.
+- **The calendar starts at the Telescope (1.7)**, so no timeline can end before it (Matt,
+  2026-12-02, [rulings/act2.md](rulings/act2.md)). A year is 365 days and a retirement costs 5
+  years (placeholder, until talents shorten it). Act 1 always spans 2100 to 2120, however many
+  retirements, with the calendar hidden; Act 2's start sets the date to 2120 in timeline 1,
+  which runs to the arrival, and every later timeline runs from 2100. The arrival is a fixed
+  date, about 2200, shown clearly from Act 2's start in timeline 1 and from day 1 in every
+  later timeline, Telescope or not; nothing pushes it, and it does not move between timelines
+  in Act 2. From Act 4 it comes earlier at progress thresholds, up to a limit.
 - **Ideology decays proportionally toward zero**, one half-life for all three (placeholder: 1
   year). Adversaries can push an ideology down, below zero included.
 - **Earth Tech never decays.** It only grows, and is hard to get very high.

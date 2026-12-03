@@ -80,9 +80,10 @@ count as bought from day 0 of every run while the project counts as completed ([
   text and block editors, the all-instructions panel); no rule reads it, and the right
   column's program, Add to Program and loadouts are open without it. A state
   saved before revision 29 that loads with Programming visible gets the flag (`Career.flag_research`).
-  Accelerated Scheduling (30 science, placeholder, category *Self-Maintenance*, `never`
-  visible: out of Act 1 until Act 2 places it) sets `fast_speeds`: the view's `fast_speeds` opens the
-  50x and 200x game speeds in the UI (display only; no rule reads it).
+  Accelerated Scheduling (2,000 science, Matt: about 2,000; category *Self-Maintenance*,
+  visible once `swarm_revealed` is set, so from Act 2) sets `fast_speeds`, a career flag a
+  timeline's end keeps: the view's `fast_speeds` opens the 50x and 200x game speeds in the UI
+  (display only; no rule reads it; the web Cheats menu's toggle, on by default, offers them too).
   Electrochemistry (1,000 science, category *Extraction*, visible once Projects is open and
   8 Solar Panels are owned in the run, granted copies included; Matt, 130 and 140) sets
   `electrochemistry`, which unlocks the Chemical Energy Initiative project

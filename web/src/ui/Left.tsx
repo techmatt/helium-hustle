@@ -4,7 +4,7 @@
 import { Fragment, type ComponentChildren } from 'preact';
 import { speedsOffered } from '../clock';
 import { capitalize, held, num, perDay, signed } from '../format';
-import { navHasNews, seen, setSpeed, type Store } from '../store';
+import { fastSpeeds, navHasNews, seen, setSpeed, type Store } from '../store';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Breakdown, RateCell, Section, isCapped, modText, navShown, risingIsBad } from './common';
 import { AdversaryTracker } from './adversaries';
@@ -123,7 +123,7 @@ export function Left({
       <div class="speed">
         <div class="label">Game Speed</div>
         <div class="speeds" id="speeds" role="group" aria-label="Speed">
-          {speedsOffered(v.fast_speeds).map((sp) => (
+          {speedsOffered(fastSpeeds(v)).map((sp) => (
             <button
               type="button"
               key={sp}

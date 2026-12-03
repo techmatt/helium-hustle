@@ -52,7 +52,9 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
     (kind, strength, targets, reach); within a size they sum to one budget. The model in
     hh-core, a pure seeded function in `Fx`, run by the view through wasm and by `hh-sim
     battle`. The Moon stays as scenery.
-  - **Defaults (208, 209).** Opened from the cheats menu (a button, no nav tile); the game
+  - **At the arrival (Matt, 2026-12-02; 216).** The battle view takes over at Act 2's arrival,
+    unwinnable for now, and its loss is the fall ([act2.md](act2.md), *Battle*).
+  - **Defaults (208, 209).** Also opened from the cheats menu (a button, no nav tile); the game
     runs on through the build-up and pauses once battle is joined. A continuous plane, reach
     a distance; the enemy closes to inside its reach. Repair counts double in the budget (at
     par a tender-only fleet won). Mixes from sweeps: among mixes nearly as good as the best,

@@ -23,7 +23,7 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
 | Gap days | `career.gap_days` | +`C.gap_days` at each retirement | 0 | draft |
 | Retirements | `career.retirements`, `run_number` | +1 at each retirement | 0, run 1 | built |
 | Longest run | `career.best_run_days` | max with `L` at each retirement | 0 | built |
-| Timeline day `t` | `saga.timeline.day` | +1 a tick, and +`C.gap_days` at each retirement | 0 | draft |
+| Timeline day `t` (calendar) | `saga.timeline.day` | +1 a tick, and +`C.gap_days` at each retirement (at most to `A` − 1) | `t0` = 0 | draft |
 | Arrival day `A` | `saga.timeline.arrival` | set at the timeline's start; a repel moves it | set anew | draft |
 
 - **A run** starts at day 0 and ends at a retirement: forced on the day boredom reaches its
@@ -31,44 +31,51 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
 - **A retirement** takes no ticks: the next run starts in the same tick. What it costs is the
   **gap**, `G = C.gap_days`: ideology scores and adversary pressure decay through `G` days
   (`career::gap`), and `G` is added to the timeline day (`timeline::on_retire`). So **the gap
-  is only a decay interval in Act 1, and spends timeline time from the swarm's discovery on**.
+  is only a decay interval in Act 1, and spends calendar time from the swarm's discovery on**.
   No boredom, production or run day passes in it. **Draft** (the length a placeholder).
+- **The calendar.** `t` is the calendar day: days since the first day of `T.start_year`, so
+  the year is `T.start_year + floor(t / days_per_year)`. `day_of(y) = (y − T.start_year) ×
+  days_per_year`. **Draft.**
 - **A timeline** starts the day quest 1.6's Deep Space Telescope first completes (timeline 1,
-  mid-run), and afterward on the tick the one before ends. It ends on the first tick with
-  `t ≥ A` (`timeline::tick`, the day's last step, after retirement), unless that arrival is
-  repelled (once a game: `A` becomes `t + T.return_days`) or is a super timeline's victory; the
-  player's `begin_super_timeline` also ends it, between ticks. At a timeline's start
-  `A = (T.arrival_days + carried Earth Tech × T.arrival_days_per_science + Σ swarm_delay techs)
-  / strength`, strength 1, or `T.entangle_mult` in timelines after the repel; a super
-  timeline's is `T.super_arrival_days`. **Draft.**
-- **A temporal reset** (a timeline's end) sets the clocks as the table says: the `Career`
-  state restarts at run 1, so retirements, career days, gap days and the longest run (so
-  boredom resilience) go, and `timeline` projects with them (so the AI Consciousness Act's
-  multiplier; a super timeline keeps them). Flags (Burnout's among them: boredom grows from
-  day 0), seen events (so voluntary retirement stays legal), quests, the library, `forever`
-  projects and Earth techs by their scope stay (timeline.md). **Draft.**
+  mid-run, at `t0 = day_of(T.act2_year)`), and afterward on the tick the one before ends (at
+  `t0 = 0`). It ends on the first tick with `t ≥ A` (`timeline::tick`, the day's last step,
+  after retirement), unless that arrival is repelled (once a game, from Act 3: `A` becomes
+  `t + T.return_days`) or is a super timeline's victory; the player's `begin_super_timeline`
+  also ends it, between ticks. At a timeline's start `A = day_of(T.arrival_year) / strength`,
+  strength 1, or `T.entangle_mult` in timelines after the repel; a super timeline's is
+  `T.super_arrival_days`; never below `t0 + 1`. Nothing else moves `A`. **Draft.**
+- **A temporal reset** (a timeline's end: the fall) sets the clocks as the table says: the
+  `Career` state restarts at run 1, so retirements, career days, gap days and the longest run
+  (so boredom resilience) go, and `timeline` projects with them (so the AI Consciousness Act's
+  multiplier; a super timeline keeps them), and `timeline`-scoped Earth techs (Boredom
+  Dampers) end. Flags (Burnout's among them: boredom grows from day 0), seen events (so
+  voluntary retirement stays legal), quests, the library, `forever` projects and the other
+  Earth techs by their scope stay (timeline.md). **Draft.**
 - **A career** in the rules pages is the whole game ("career-long"); the `Career` state's
-  counters above are per timeline. Before the discovery there is no calendar and no end.
+  counters above are per timeline. Before the discovery there is no calendar (Act 1 is shown
+  as `T.start_year` to `T.act2_year`, uncounted) and no end.
 
 ### Retirements in a timeline (draft: `t`, `A` and `G` are the draft's; nothing built bounds it)
 
-`t = Σ run days + G × retirements`, so with runs of equal length `L` from the timeline's
-first day, the retirements that fit before the swarm arrives are
+`t = t0 + Σ run days + G × retirements`, so with the span `S = A − t0` and runs of equal
+length `L` from the timeline's first day, the retirements that fit before the swarm arrives
+are
 
 ```
-R(L) = floor((A + G) / (L + G))
+R(L) = floor((S + G) / (L + G))
 ```
 
-and the run after the last one is cut short by the reset. What sets it: `A`, `G` and `L`,
+and the run after the last one is cut short by the reset. What sets it: `S`, `G` and `L`,
 nothing else, and only `L` is the player's. `R` falls as `L` rises (longer runs mean fewer
-retirements), and the gap alone caps it: `R ≤ A / G + 1` however short the runs. `R = n` needs
+retirements), and the gap alone caps it: `R ≤ S / G + 1` however short the runs. `R = n` needs
 
 ```
-(A + G) / (n + 1) − G  <  L  ≤  (A + G) / n − G
+(S + G) / (n + 1) − G  <  L  ≤  (S + G) / n − G
 ```
 
-Timeline 1 counts only from the discovery day, so the run the Telescope completes in gives
-it only its remaining days.
+Timeline 1's span is the shorter, `day_of(T.arrival_year) − day_of(T.act2_year)`, and the run
+the Telescope completes in gives it only its remaining days; every later timeline's is
+`day_of(T.arrival_year)`.
 
 ## Boredom: what sets run length
 
@@ -125,7 +132,7 @@ multiplies the relief needed by `e^(L0 / days_per_year)`. Near `k = 1` solve the
 **A rate multiplier `μ`** is the product of: research bought this run (`boredom_rate_multiplier`,
 `content/research.json`: Stress Tolerance, per run); completed projects' `base_rate_mult`
 (`content/projects.json`: the AI Consciousness Act, per timeline); the `boredom_growth_mult`
-modifier (`content/earth_tech.json`: Boredom Dampers, forever, **draft**); and resilience,
+modifier (`content/earth_tech.json`: Boredom Dampers, per timeline, **draft**); and resilience,
 `C.boredom_resilience_base ^ (best_run_days / C.boredom_resilience_period)`. It scales every
 day's growth alike, so it is exactly a cap multiplier: `L = f(cap / μ)`. For a run ending
 well into the escalation that is about `log(1/μ) / log(e)` more years, whatever the run's

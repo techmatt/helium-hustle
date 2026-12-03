@@ -2718,6 +2718,37 @@ button.go:hover:not(:disabled) {
   font-size: 13px;
   text-align: center;
 }
+/* The timeline records' strip (216, Saga.tsx): one row of what passes down. */
+.records-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+  background: var(--banner);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 4px 8px;
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+.records-head {
+  font-weight: 600;
+}
+/* The battle at the arrival (216): it takes the whole screen over the game. */
+.arrival-back {
+  place-items: stretch;
+}
+.arrival-back .arrival-battle {
+  margin: 2vh 2vw;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.arrival-battle .battle {
+  flex: 1;
+  min-height: 0;
+  padding: 8px;
+}
 /* The Programs view (Programs.tsx): the Text | Blocks toggle, and the Blocks mode's rows
    with the run gutter first. */
 .mode-toggle {

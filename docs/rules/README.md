@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **64** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **65** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 The game is the Godot build's **Arc 1** ported into `hh-core` (revision 2), with the
@@ -36,7 +36,7 @@ table is generated from `REGISTRY` and the baseline (`hh-sim params --write`; a 
 | `events` | `arc1` | [events.md](events.md) | The quest chain, side quests and one-off events, with their unlocks. |
 | `achievements` | `arc1` | [achievements.md](achievements.md) | Six achievements with permanent rewards. |
 | `career` | `arc1` | [career.md](career.md) | Runs, retirement and its gap, what persists, career bonuses. |
-| `timeline` | `draft` | [timeline.md](timeline.md) | **Draft** Acts 2 and 3: calendar, swarm, Earth techs, hard resets, vault, super timeline, ending ([../arc.md](../arc.md)). |
+| `timeline` | `draft` | [timeline.md](timeline.md) | Act 2's calendar, fall at the arrival, temporal reset, timeline records; Earth techs; **draft** Acts 3 to 5 (vault, super timeline, ending). |
 
 ## The day
 
@@ -68,8 +68,8 @@ One tick is one in-game day. Each tick, in this order (`Rules::tick`, `rules.rs`
 15. The run's **day** count rises.
 16. Boredom at its cap **forces retirement**; otherwise a program's `retire` line that ran today
     retires the run voluntarily. The next run starts at once (career).
-17. **Timeline** (draft, after the reveal): Earth Tech goes to Earth, the countdown
-    rises and the swarm arrives on its day (timeline).
+17. **Timeline** (after the reveal): Earth Tech goes to Earth, the calendar
+    moves a day, and on the arrival date the battle is lost and Earth falls (timeline).
 18. The **activity feed** is cut to its newest `activity_kept` lines (events; display only).
     The same trim ends every applied action.
 
@@ -79,11 +79,11 @@ the page of the module that takes them (`crates/hh-core/src/action.rs` has them 
 ## Content
 
 `content/*.json`, embedded in `hh-core`: resources (16), buildings (20), commands (25),
-research (23), events (33: eighteen the quest chain, three side quests), projects (14),
-achievements (6), rivals (4), Earth techs (6, `earth_tech.json`), and two display-only
+research (23), events (34: nineteen the quest chain, three side quests), projects (14),
+achievements (6), rivals (4), Earth techs (4, `earth_tech.json`), and two display-only
 files: the UI's nav tiles (`nav.json`, 18: when each panel's tile shows) and the acts
 (`acts.json`, 5: each act's name and the chain quest it opens with, [events.md](events.md)). Act 1's beats are draft from
-1.4 on (1.1 to 1.3 open one mechanic at a time from a base of Solar Panels and Data Centers), Acts 2 to 5 unaligned scaffolding ([../arc.md](../arc.md)). Ids are unique across all files but `nav.json`, whose ids are panel names.
+1.4 on (1.1 to 1.3 open one mechanic at a time from a base of Solar Panels and Data Centers), Act 2 draft as far as phase 1 builds it, Acts 3 to 5 unaligned ([../arc.md](../arc.md)). Ids are unique across all files but `nav.json`, whose ids are panel names.
 `messages.json` holds UI prose the view carries (display only; its ids are fixed in code,
 `content::MESSAGES`): the run summary's line, `forced_retirement` or `retired`, and the
 boredom phases' shared effect line, `boredom_growth` (events.md), and the Sell buttons' hover
@@ -125,9 +125,7 @@ serves every whole power in play: building cost curves (x1.5, x1.4), land prices
 rank scores, the ideology modifier (1.1^r), boredom's yearly escalation (1.25^years) and
 speculator burst growth. A negative power is `1 / x^|n|`, floored once. Only fractional
 powers use floats, through `libm` (`crate::math`): boredom resilience (0.995^(days/400)) and
-the retirement gap's daily ideology decay (0.5^(1/365)). This matters: 1.1^r isn't exact as
-`f64`, so the float floor would land the modifier a step low, and a cost curve shouldn't
-hang on float rounding.
+the retirement gap's daily ideology decay (0.5^(1/365)).
 
 ## Modifiers
 
@@ -149,8 +147,8 @@ A modifier key's value is the product of every live source naming it, 1 with non
 | `cargo_capacity_mult` | Bulk Shipper (achievement) | cargo loaded per Load |
 | `demand_ceiling` | Market Timer (achievement) | the demand ceiling |
 | `buy_power_mult` | career peak power ([career.md](career.md)) | Buy Power's cost and output |
-| `boredom_growth_mult` | Boredom Dampers (Earth tech, draft) | boredom growth |
-| `ideology_cross_mult` | Consensus Engine (Earth tech, draft) | Fund's cross-penalty on the other axes |
+| `boredom_growth_mult` | Boredom Dampers (Earth tech) | boredom growth |
+| `ideology_cross_mult` | Consensus Engine (Earth tech) | Fund's cross-penalty on the other axes |
 | `science_output_mult` | Deep Space Telescope (global) | Research Lab output |
 | `nationalist_growth_mult` | Deep Space Telescope (global) | a Fund Nationalist's push to its own axis |
 | `ideology_half_life_mult` | 1.d Friends Everywhere (side quest) | the retirement gap's ideology half-life ([ideology.md](ideology.md)) |

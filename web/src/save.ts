@@ -22,6 +22,8 @@ export interface Save {
   speed: Speed;
   /** A run summary still open (Continue plays the new run at 1x), and the last speed played. */
   summary?: LastRun | null;
+  /** A fall left open (216): its battle, story or timeline summary. */
+  fall?: import('./store').Fall | null;
   /** What the summarized run started with (the summary's deltas). */
   summaryBase?: SummaryBase | null;
   /** With a summary open, the ended run's last state (its backdrop), so a reload keeps

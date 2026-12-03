@@ -93,7 +93,7 @@ export function TakeoverView({ s, t, close, banners }: { s: Store; t: Takeover; 
       if (e.key !== 'Escape' || e.ctrlKey || e.altKey || e.metaKey) return;
       // Nothing behind the run summary or a story modal acts: closing would try to save a
       // draft to a run that has ended, or that the modal holds (refused).
-      if (store.summary || store.storyPages.length > 0) return;
+      if (store.summary || store.storyPages.length > 0 || store.fall) return;
       e.preventDefault();
       // A field being typed in commits as it would on a click away (its change fires on
       // blur): removed while focused, it would drop what was typed.

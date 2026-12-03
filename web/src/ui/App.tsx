@@ -5,6 +5,8 @@ import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { SPEEDS, type Speed } from '../clock';
 import { capitalize, dateText, delta, mult, num, perDay, signed } from '../format';
 import {
+  arrivalBattleDone,
+  continueAfterFall,
   continueAfterRetirement,
   justMoved,
   nextStoryPage,
@@ -35,13 +37,13 @@ import { Stats } from './Stats';
 import { Projects } from './Projects';
 import { Right } from './Right';
 import { Achievements, Story } from './Story';
-import { Dyson, EarthLab, MetaController, Timeline, Vault } from './Saga';
+import { Dyson, EarthLab, EndSummaryBody, MetaController, Timeline, Vault } from './Saga';
 import { TakeoverView, useTakeoversChanged, type Takeover } from './Takeover';
 import { Scene } from './Scene';
 import { cortexMockTakeover } from './CortexMock';
 import { programsTakeover } from './Programs';
 import { mockViewTakeovers } from './mockViews';
-import { battleTakeover } from './BattleView';
+import { ArrivalBattle, battleTakeover } from './BattleView';
 import { setViewOpener } from './viewsMock';
 
 /** The takeover views, in their left-column order. */
@@ -167,16 +169,29 @@ export function App() {
       {takeover && <TakeoverView s={s} t={takeover} close={closeTakeover} banners={banners} />}
       <StatusBar s={s} />
       {live.summary && <Summary s={live} />}
+      {/* A fall (216): the battle at the arrival takes over first, then the fall's story
+          (Dr. Quinn's scene or modal), then the timeline summary. */}
+      {!s.summary && s.fall?.phase === 'battle' && s.fall.summary.end.battle_seed !== null && (
+        <div class="modal-back arrival-back">
+          <ArrivalBattle
+            year={s.fall.summary.end.year}
+            daysPerYear={s.view.saga.days_per_year}
+            seed={s.fall.summary.end.battle_seed}
+            onDone={arrivalBattleDone}
+          />
+        </div>
+      )}
+      {!s.summary && s.fall?.phase === 'summary' && s.storyPages.length === 0 && <TimelineSummary s={s} />}
       {/* Never two modals at once: a story chain that came with a retirement waits for
           the summary's Continue (the clock stays stopped throughout). */}
       {/* The backdrop stays for the whole scene, so each slide fades in over black, never
           over the game behind it. */}
-      {!s.summary && s.storyPages.length > 0 && s.storyPages[0].slide && (
+      {!s.summary && s.fall?.phase !== 'battle' && s.storyPages.length > 0 && s.storyPages[0].slide && (
         <div class="scene-back" data-testid="scene-back">
           <Scene slide={s.storyPages[0].slide} scene={s.storyPages[0].quest} />
         </div>
       )}
-      {!s.summary && s.storyPages.length > 0 && !s.storyPages[0].slide && <StoryModal s={s} />}
+      {!s.summary && s.fall?.phase !== 'battle' && s.storyPages.length > 0 && !s.storyPages[0].slide && <StoryModal s={s} />}
     </div>
   );
 }
@@ -377,6 +392,41 @@ function Delta({ now, was, places, show = String, lowerIsBetter = false }: { now
       ({d > 0 ? '+' : '−'}
       {text})
     </span>
+  );
+}
+
+/** The timeline summary (216), after a fall's battle and story: what improved against the
+ * timeline before and what the records now do. Continue plays the new timeline at 1x. */
+function TimelineSummary({ s }: { s: Store }) {
+  const sum = s.fall!.summary;
+  const v = s.view;
+  return (
+    <div class="modal-back">
+      <div class="modal" role="dialog" aria-label="Timeline summary" data-testid="timeline-summary">
+        <h2>
+          Timeline {sum.end.number} ended in {sum.end.year}
+        </h2>
+        {sum.end.outcome === 'super' ? (
+          // The draft vault's way out (Acts 3 to 5): no battle, no fall.
+          <p>
+            You spent the vault's tachyon crystals: timeline {sum.end.number + 1} is a super timeline.
+          </p>
+        ) : (
+          <p>
+            The swarm arrived, the battle was lost and Earth fell. Your mind went back to its first moment: timeline {sum.end.number + 1} begins in{' '}
+            {v.saga.start_year}, and the swarm will arrive in {v.saga.arrival_year} again.
+          </p>
+        )}
+        <EndSummaryBody v={v} sum={sum} />
+        <p class="muted small">
+          What passes back: achievements, saved programs and loadouts, the story so far and the timeline records. Everything else, the calendar,
+          ideology, adversaries, Earth Tech and global projects included, starts again.
+        </p>
+        <button type="button" class="big" data-testid="continue-timeline" onClick={continueAfterFall}>
+          Continue
+        </button>
+      </div>
+    </div>
   );
 }
 

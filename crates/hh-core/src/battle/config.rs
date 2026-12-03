@@ -175,6 +175,22 @@ pub struct BattleConfig {
     pub enemies: Vec<EnemyType>,
     pub waves: Waves,
     pub fleet: FleetRules,
+    pub arrival: Arrival,
+}
+
+/// The battle at Act 2's arrival (216): the fleet's two factors and unlocks,
+/// 209's placeholders (the mock's Early fleet) until their integration is
+/// decided (docs/ui/battle.md, *Integration*).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Arrival {
+    /// Industry points a day over the build-up.
+    pub industry: Fx,
+    pub combat_strength: Fx,
+    /// The build-up runs from this year's first day to the arrival.
+    pub opening_year: i64,
+    /// The stage whose types are unlocked.
+    pub stage: String,
 }
 
 impl BattleConfig {
@@ -296,6 +312,9 @@ impl BattleConfig {
                     errors.push(format!("stage {}: mix names {t:?}, not one of its types", st.name));
                 }
             }
+        }
+        if !self.fleet.stages.iter().any(|s| s.name == self.arrival.stage) {
+            errors.push(format!("arrival.stage: no stage {:?}", self.arrival.stage));
         }
         if self.fleet.yard_days.small == 0 || self.fleet.yard_days.big == 0 {
             errors.push("fleet.yard_days: must be positive".into());

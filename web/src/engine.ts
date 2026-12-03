@@ -613,12 +613,12 @@ export interface NextRunView {
   ideology: AxisView[];
 }
 
-/** A timeline (hh-core `state::Timeline`): the calendar and the swarm (draft, 042). */
+/** A timeline (hh-core `state::Timeline`): the calendar and the swarm's arrival. */
 export interface TimelineView {
   number: number;
-  /** Countdown days this timeline: from the discovery (1.6) in timeline 1, from the first day after (each retirement's gap counts too). */
+  /** The calendar day: days since the first day of the start year (timeline 1 starts at Act 2's year); each retirement's gap counts too. */
   day: number;
-  /** The countdown day the swarm arrives. */
+  /** The calendar day the swarm arrives. */
   arrival: number;
   strength: Fx;
   science_made: Fx;
@@ -628,11 +628,35 @@ export interface TimelineView {
 /** A past timeline (hh-core `state::TimelineEnd`). */
 export interface TimelineEnd {
   number: number;
+  /** The calendar day it ended on, and its year. */
   days: number;
+  year: number;
   science_made: Fx;
   strength: Fx;
   /** `fell`, `super` or `victory`. */
   outcome: string;
+  /** Credits earned in all its runs, and each axis's positive investment (the records' measures). */
+  credits_earned: Fx;
+  invested: Record<string, Fx>;
+  /** A fall's battle at the arrival: its seed (the battle view replays it). */
+  battle_seed: number | null;
+}
+
+/** The timeline records (hh-core `view::RecordsView`, 216) and what each does now. */
+export interface RecordsView {
+  credits: Fx;
+  credit_mult: Fx;
+  credit_mult_max: Fx;
+  axes: { axis: string; invested: Fx; rank: number; cross_factor: Fx }[];
+  rank_max: number;
+}
+
+/** The timeline summary (hh-core `view::EndSummary`): the last end against the one before. */
+export interface EndSummary {
+  end: TimelineEnd;
+  prior: TimelineEnd | null;
+  before: RecordsView;
+  after: RecordsView;
 }
 
 /** An Earth tech (hh-core `view::TechView`). */
@@ -657,6 +681,21 @@ export interface SagaView {
   timeline: TimelineView | null;
   /** Days left to the swarm (null before the discovery, 1.6). */
   days_left: number | null;
+  /** The calendar year now and the swarm's arrival year (null before the reveal: Act 1 has no calendar). */
+  year: number | null;
+  arrival_year: number | null;
+  /** The calendar's first year (every later timeline starts on it) and Act 2's in timeline 1. */
+  start_year: number;
+  act2_year: number;
+  days_per_year: number;
+  /** Years a retirement costs. */
+  retire_years: Fx;
+  /** This timeline so far. */
+  credits_earned: Fx;
+  invested: Record<string, Fx>;
+  records: RecordsView;
+  /** The last timeline's end (null before the first). */
+  last_end: EndSummary | null;
   /** Earth Tech to spend. */
   science: Fx;
   ended: number;
@@ -858,6 +897,9 @@ export const engine = {
   battleFleet: (config: string, input: BattleFleetInput): BattleFleet => JSON.parse(wasm.battle_fleet(config, JSON.stringify(input))),
   /** A whole battle's result: the same as `hh-sim battle play --json`. */
   battlePlay: (config: string, start: BattleStart): BattleResult => JSON.parse(wasm.battle_play(config, JSON.stringify(start))),
+  /** The battle at Act 2's arrival (216): the config's arrival fleet built up to the year, with a fall's seed. */
+  battleArrival: (config: string, arrivalYear: number, daysPerYear: number, seed: number): BattleStart =>
+    JSON.parse(wasm.battle_arrival(config, arrivalYear, daysPerYear, seed)),
   /** A battle the view steps a tick at a time. Free it when done. */
   battleSession: (config: string, start: BattleStart): wasm.BattleSession => new wasm.BattleSession(config, JSON.stringify(start)),
 };

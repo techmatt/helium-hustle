@@ -127,7 +127,7 @@ its reward the `logic_if` flag that opens `if`, [programs.md](programs.md)) and 
 Deep Space Telescope, Act 1's capstone (offered once quest 1.6 is active; its first
 completion completes 1.6; rebuilt each timeline, at the same cost, for its placeholder
 passive, `science_output_mult` and `nationalist_growth_mult` ×1.1, and only that: the
-swarm's countdown runs without it, and what 1.6 opened stays: [timeline.md](timeline.md)).
+calendar runs without it, and what 1.6 opened stays: [timeline.md](timeline.md)).
 **The Telescope's costs** (Matt, 177; a capstone may take four or five resources, any other
 project at most three): 10,000 credits and 500 titanium for its structure, 500 circuits
 for its detectors, 500 science for observing programs and analysis; no minimum. Matt's

@@ -141,19 +141,19 @@ Your faction is among the consortium's backers, and it wants observing time of i
 
 Years of construction end in the telescope's first light. As one of its major backers, you are among the first to see what it sees.
 
-### `events:qexperiments_service.title` fdc55983
+### `events:qcountdown.title` fda7a9c3
 
-Experiments as a Service
+The Countdown
 
-### `events:qexperiments_service.goal` 4f4b8e2f
+### `events:qcountdown.goal` a77d7619
 
-Build an Experiment Lab.
+Reach 2125.
 
-### `events:qexperiments_service.story` 3d78fad7
+### `events:qcountdown.story` e4a5c6d5
 
-The telescope's first images have made astronomy fashionable again, and every lab with a grant wants a piece of the Moon. Few can get an instrument here, and none of them soon. They would rather rent yours: they send you an experiment, you run it on lunar ground, and you beam the results home.
+The telescope's data reaches Earth, and with it the faint dips you noticed at first light. There are enough of them now to fit a track: something is crossing the dark toward Earth, and you can extrapolate when it will arrive.
 
-Selene has no objection, as long as the Helium-3 keeps shipping. In the margins, you keep watching the faint dips. They haven't gone away.
+You publish the date. Most of Earth calls it a conspiracy theory. From now on you keep a calendar, and every retirement costs you years on it.
 
 ## Story: side quests
 

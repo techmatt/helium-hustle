@@ -65,6 +65,16 @@
         "file": "crates/hh-core/src/cheat.rs",
         "literal": "10",
         "why": "the debug cheat building's daily amount (Matt's 058 spec; a cheat, not a rule of play)"
+      },
+      {
+        "file": "crates/hh-core/src/modules/timeline.rs",
+        "literal": "3",
+        "why": "REPEL_FROM_ACT: the story's structure (no repel until Act 3, the draft false victory), named with the acts, not a balance number (216)"
+      },
+      {
+        "file": "crates/hh-core/src/view/saga.rs",
+        "literal": "2",
+        "why": "an index, not a tunable: the timeline before the last ended is history[n - 2] (216's summary)"
       }
     ]
   }

@@ -2,8 +2,8 @@
 
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
 Programs have their own part ([programs.md](programs.md)); boredom and ideology theirs
-([boredom.md](boredom.md)); projects, bonuses, retirement and the swarm's clock theirs
-([projects.md](projects.md)).
+([boredom.md](boredom.md)); projects, bonuses and retirement theirs
+([projects.md](projects.md)); Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)).
 
 - **Pillars (locked).** Plans beat waiting: the game is solved by clever plans, manual early and
   programs later at high speed ("unlimited speed" is about 200x for now). Programs are the core
@@ -15,9 +15,9 @@ Programs have their own part ([programs.md](programs.md)); boredom and ideology 
 - **Speed.** Decisions happen at 1-3x with brief bursts to 5-20x. 200x comes later, once
   programs can automate more, behind tech not yet in the game. 200x is the player's fastest
   speed (2026-11-25): the Game Speed row ends there, cheats on or off. Act 1's speeds are
-  ❚❚ 1x 3x 10x (Matt, 2026-11-26): 50x and 200x wait for Accelerated Scheduling (placeholder
-  research, a career flag bought once like Programming), kept in the engine but shown
-  nowhere until Act 2 places it; a save at 50x or 200x without it reloads at 10x. A new run
+  ❚❚ 1x 3x 10x (Matt, 2026-11-26): 50x and 200x wait for Accelerated Scheduling, a permanent
+  research unlock from Act 2 for about 2,000 science; a Cheats toggle, on by default, offers
+  them for debugging ([act2.md](act2.md)); a save at 50x or 200x without it reloads at 10x. A new run
   starts at 1x after a retirement, whatever speed was set (Matt, 2026-11-26; 117).
 - **Run-1 real time.** 1x stays 1 tick a second; the 25-35 real-minute target for run 1 is what
   moves ([principles.md](../principles.md)).

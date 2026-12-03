@@ -316,8 +316,8 @@ edits += 4;
 
 // Big beats (story.ts `beatsDue`, 215): a fall beat at each fall in its span, a modal beat one
 // normal modal with its painting, a year beat once a timeline when the calendar hook gives a
-// year (none yet: `calendarYear` is null), nothing at a load or under the autopilot; a played
-// beat's id is what Story's Scenes lists.
+// year (`calendarYear`: the engine's `saga.year`, 216; null in Act 1), nothing at a load or
+// under the autopilot; a played beat's id is what Story's Scenes lists.
 {
   const slide = (id) => ({ id, card: false, image: id, title: '', text: `${id} text`, view: null, pan: null });
   const beat = (id, trigger, slides, modal = false) => ({ id, act: null, trigger, modal, name: id, act_name: '', quest: '', title: '', summary: [], goal: '', picture: null, slides: slides.map(slide) });
@@ -332,8 +332,15 @@ edits += 4;
   const opts = (o = {}) => ({ pilot: false, hideSeen: true, fill: fillRate, scenes, ...o });
   const t = newTold();
   assert.deepEqual(tellPages(view(0), 'load', t, opts()), [], 'a load: nothing');
-  assert.equal(calendarYear(view(0)), null, 'no calendar year yet');
+  assert.equal(calendarYear(view(0)), null, 'Act 1: no calendar year');
+  assert.equal(calendarYear({ saga: { year: 2140 } }), 2140, "Act 2: the engine's year");
   assert.deepEqual(tellPages(view(0), 'play', t, opts()), [], 'no year: the forum waits');
+  // The real hook: the forum comes at 2140 in timeline 1 on its own (216).
+  const real = newTold();
+  const at = (year) => ({ ...view(0), saga: { ...view(0).saga, year } });
+  tellPages(at(2139), 'load', real, opts({ calendar: calendarYear }));
+  assert.deepEqual(tellPages(at(2139), 'play', real, opts({ calendar: calendarYear })), [], '2139: not yet');
+  assert.deepEqual(tellPages(at(2140), 'play', real, opts({ calendar: calendarYear })).map((p) => p.quest), ['forum', 'forum'], '2140: the forum, on its own');
   const first = tellPages(view(1, 2), 'play', t, opts());
   assert.deepEqual(first.map((p) => [p.quest, p.kind]), [['first_fall', 'slide'], ['first_fall', 'slide']], 'the first fall: its scene, no objective');
   assert.deepEqual(tellPages(view(1, 2), 'play', t, opts()), [], 'once');

@@ -75,8 +75,8 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
   with its painting, `modal`), *The Forum Again* (2140 in timeline 2) and its one-slide short
   form (2140 in timeline 3 and on). Each plays once an occasion, after everything else due.
   Triggers fire on their own once Act 2 makes the moment reachable. Defaults (215): the falls
-  hook the draft timeline's end (`fell` in the saga history); the year beats wait on a
-  `calendarYear` hook that is null until Act 2 gives the engine a calendar year. Until then each plays
+  hook the timeline's end (`fell` in the saga history); the year beats read `calendarYear`,
+  the engine's calendar year since 216 (null in Act 1). Each also plays
   from Cheats' *Play scene*, and once played (either way) shows in **Scenes**, Matt's choice:
   default (215), a section at the foot of Story, one painted tile a beat, a click replaying
   it. Act scenes keep their bands, no Scenes line. Panels: Matt's picks from

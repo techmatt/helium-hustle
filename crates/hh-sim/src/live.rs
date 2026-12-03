@@ -196,8 +196,8 @@ mod tests {
         }
     }
 
-    /// 204: from 1.6's checkpoint, the live players play on past the reveal: 2.1 done and
-    /// Earth Tech earned within 3,000 days. Without `acts` (200 to 203) the planner had no
+    /// 204: from 1.6's checkpoint, the live players play on past the reveal: 2.2 done and
+    /// Earth Tech earned within 3,000 days (2.1 passes on the calendar alone, 216). Without `acts` (200 to 203) the planner had no
     /// goal past Act 1 and its later-act hand was off: it sat at 2.1 with none.
     #[test]
     #[ignore = "slow lane: two careers from 1.6's checkpoint past the reveal (~1 s release, ~15 s debug)"]
@@ -221,8 +221,10 @@ mod tests {
             play(&r, &mut live, &mut g, 3000);
             reached.push((g.career.completed_quests.len() - at, g.saga.science));
         }
-        assert!(reached[0].0 > 0 && reached[0].1 > hh_core::Fx::ZERO, "with acts: Act 2's first quest done, Earth Tech earned: {reached:?}");
-        assert_eq!(reached[1].0, 0, "without acts it sits at 2.1 (the bug's control): {reached:?}");
+        // 2.1 The Countdown is the calendar's alone (216: reach 2125), so both pass it;
+        // 2.2 is the first a player must act for.
+        assert!(reached[0].0 >= 2 && reached[0].1 > hh_core::Fx::ZERO, "with acts: past 2.2, Earth Tech earned: {reached:?}");
+        assert_eq!(reached[1].0, 1, "without acts it sits at 2.2 (the bug's control): {reached:?}");
     }
 
     /// The skilled seat (191: the planner under the author; 197: on its stored

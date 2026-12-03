@@ -626,3 +626,109 @@ function BattleControls({
     </div>
   );
 }
+
+/** The battle at Act 2's arrival (216): it takes over the screen at a fall, joined at once
+ * and played fast to the loss (Act 2's battle is unwinnable). The fleet is the battle
+ * config's arrival placeholders built up to the arrival year, with the fall's seed (all
+ * hh-core's, through wasm); Continue goes on to the fall's scene and the timeline summary. */
+export function ArrivalBattle({ year, daysPerYear, seed, onDone }: { year: number; daysPerYear: number; seed: number; onDone: () => void }) {
+  const start = useMemo(() => engine.battleArrival(BATTLE_CONFIG, year, daysPerYear, seed), [year, daysPerYear, seed]);
+  const [speed, setBattleSpeed] = useState(2);
+  const [, setFrame] = useState(0);
+  const [result, setResult] = useState<BattleResult | null>(null);
+  const renderer = useRef(new FieldRenderer());
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const session = useRef<BattleSession | null>(null);
+  const after = useRef(0);
+  const taken = useRef(false);
+  const [settled, setSettled] = useState(false);
+
+  useEffect(() => {
+    const s = engine.battleSession(BATTLE_CONFIG, start);
+    session.current = s;
+    const r = new FieldRenderer();
+    r.hold();
+    r.push(JSON.parse(s.frame()) as BattleFrame, performance.now(), 1000 / TICKS_PER_SECOND);
+    renderer.current = r;
+    return () => {
+      s.free();
+      session.current = null;
+    };
+  }, [start]);
+
+  useEffect(() => {
+    if (settled) return;
+    const tickMs = 1000 / TICKS_PER_SECOND / speed;
+    const id = window.setInterval(() => {
+      const s = session.current;
+      const r = renderer.current;
+      if (!s) return;
+      if (r.frame?.outcome && after.current++ >= AFTER_END_TICKS) {
+        setSettled(true);
+        return;
+      }
+      const f = JSON.parse(s.step()) as BattleFrame;
+      r.push(f, performance.now(), tickMs);
+      if (f.outcome && !taken.current) {
+        taken.current = true;
+        setResult(JSON.parse(s.result()) as BattleResult);
+      }
+      setFrame((n) => n + 1);
+    }, tickMs);
+    return () => window.clearInterval(id);
+  }, [speed, settled, start]);
+
+  useEffect(() => {
+    let raf = 0;
+    const loop = () => {
+      const c = canvas.current;
+      const ctx = c?.getContext('2d');
+      if (c && ctx) {
+        const d = window.devicePixelRatio || 1;
+        const w = c.clientWidth;
+        const h = c.clientHeight;
+        if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) {
+          c.width = Math.round(w * d);
+          c.height = Math.round(h * d);
+        }
+        ctx.setTransform(d, 0, 0, d, 0, 0);
+        const r = renderer.current;
+        const now = performance.now();
+        r.draw(ctx, w, h, now, { moonTurns: now / 150000, lost: r.frame?.outcome === 'lost', won: r.frame?.outcome === 'won' });
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  const f = renderer.current.frame;
+  return (
+    <div class="takeover arrival-battle" role="dialog" aria-label="The battle at the arrival" data-testid="arrival-battle">
+      <div class="takeover-head">
+        <h2>{year}: the swarm arrives</h2>
+        <div class="xv-seg" role="group" aria-label="Battle speed">
+          {SPEEDS.map((n) => (
+            <button type="button" key={n} data-battle-speed={n} aria-pressed={speed === n} onClick={() => setBattleSpeed(n)}>
+              {n}×
+            </button>
+          ))}
+        </div>
+        <span class="muted small">The fleet fights alone; the base waits.</span>
+        <button type="button" class="primary" data-testid="arrival-continue" disabled={!f?.outcome} onClick={onDone}>
+          Continue
+        </button>
+      </div>
+      <div class="battle battle-battle" data-phase="battle">
+        <div class="battle-main">
+          <div class={`battle-field${f?.outcome ? ` battle-${f.outcome}` : ''}`}>
+            <canvas ref={canvas} data-testid="battle-canvas" />
+            {f && <Arrival f={f} />}
+            {f && <Ending f={f} result={result} />}
+          </div>
+          <div class="battle-side">{f && <Readouts f={f} start={start.ships} />}</div>
+        </div>
+      </div>
+    </div>
+  );
+}

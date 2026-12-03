@@ -26,6 +26,7 @@ pub mod playlog;
 pub mod playrecord;
 pub mod strategize;
 pub mod summary;
+pub mod timelines;
 pub mod vs;
 
 // The unit tests' binary (main.rs and tests/cli.rs set their own): see main.rs.
@@ -42,6 +43,7 @@ pub const USAGE: &str = "usage:
   hh-sim gates                                     what each quest opens (unlocks, requires, research shown, projects, Earth techs)
   hh-sim golden
   hh-sim battle play|fleet|sweep ...                the space battle (209, hh-core's `battle`): `hh-sim battle help` for its options
+  hh-sim timelines [--seed S] [--timelines N] [--player P] [--json]   a career through N timelines (216): `hh-sim timelines help`
   hh-sim params [--config F] [--write]             each module's param table from the registry (--write: into docs/rules/)
   hh-sim objectives SCENARIO.json [--config F] [--seed S] [--ticks N]
   hh-sim ladder [SPEC.json] [GRID]                 the agent ladder in game time (default experiments/ladder.json)
@@ -274,6 +276,9 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     }
     if cmd == "axes" {
         return axes::run(rest);
+    }
+    if cmd == "timelines" {
+        return timelines::run(rest);
     }
     if cmd == "checkpoints" {
         return checkpoints::run(rest);

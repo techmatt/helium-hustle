@@ -535,14 +535,14 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "slow lane: a whole career on the autopilot, every step, to the ending (~60 s)"]
+    #[ignore = "slow lane: a whole career on the autopilot, every step it can meet, through falls (~90 s)"]
     fn a_fresh_career_on_the_autopilot_reaches_every_step() {
         let (c, ms, g) = fresh(2);
         let boost = Some(parse_boost(DEFAULT_BOOST).unwrap());
         let mut ap = Autopilot::new(g, ms.clone(), DEFAULT_AGENT, Target::End, boost, 200_000, &[]).unwrap();
-        // The swarm's clock, tick by tick (085, 086): nothing before 1.6; then
-        // a 100-year countdown that each retirement moves by the 5-year gap;
-        // every later timeline's runs from its first day, Telescope or not.
+        // The calendar, tick by tick (216): nothing before 1.6; then 2120 to the
+        // arrival at 2200 (80 years), each retirement 5 years of it; every later
+        // timeline's runs from 2100 to the same arrival, Telescope or not.
         use hh_core::modules::projects::completed;
         let r = hh_core::Rules::new(&c).unwrap();
         let (mut retire_moves, mut first, mut unbuilt_days) = (0, None, 0u64);
@@ -582,7 +582,8 @@ mod tests {
                 let same = a.number == b.number && b.arrival == a.arrival && !g.saga.victory;
                 if same {
                     let retired = u64::from(g.career.retirements - retirements);
-                    assert_eq!(b.day - a.day, 1 + retired * 1825, "a day, and 5 years a retirement");
+                    // A gap stops on the arrival's eve (216).
+                    assert!(b.day - a.day == 1 + retired * 1825 || (retired > 0 && b.day + 1 >= b.arrival), "a day, and 5 years a retirement: {} -> {}", a.day, b.day);
                     if retired > 0 {
                         let left = b.arrival.saturating_sub(b.day);
                         println!("clock: tick {} timeline {} retirement: swarm in {left} days ({:.1} years)", g.tick, b.number, left as f64 / 365.0);
@@ -606,28 +607,28 @@ mod tests {
         if looked {
             check(ap.state());
         }
-        assert!(first.is_some_and(|d| (36_000..=36_500).contains(&d)), "about 100 years at discovery: {first:?}");
+        assert!(first.is_some_and(|d| (29_000..=29_200).contains(&d)), "about 80 years at discovery (2120 to 2200): {first:?}");
         assert!(retire_moves > 0, "retirements moved the countdown");
         println!("clock: {unbuilt_days} later-timeline ticks counted with no Telescope standing");
         assert!(unbuilt_days > 0, "a later timeline counts before its Telescope is rebuilt");
-        // Every main-quest step through the ending (5.2) is met (Matt's ruling on
-        // question 203_1); the side steps (milestones, side quests) it missed are printed.
-        // With the side driver (206) every step is met again: the every-step bar (042_1).
+        // Every main-quest step before 2.11 Silenced is met; Silenced and all after it are
+        // not: the arrival's battle is unwinnable in Act 2 (216, Matt's ruling C), so the
+        // budget ends the career in a later timeline. Side steps missed are printed.
         let main: Vec<Step> = steps(&ms).into_iter().filter(|x| is_main(&x.id)).collect();
+        let wall = main.iter().position(|x| x.id.starts_with("quest:qsilenced")).expect("Silenced is a main step");
         let main_left: Vec<&str> = main.iter().filter(|x| st.left.contains(&x.name)).map(|x| x.name.as_str()).collect();
+        let early: Vec<&str> = main[..wall].iter().filter(|x| st.left.contains(&x.name)).map(|x| x.name.as_str()).collect();
         let side_left: Vec<&str> = st.left.iter().map(String::as_str).filter(|n| !main_left.contains(n)).collect();
         println!("side steps not reached: {}", if side_left.is_empty() { "none".to_string() } else { side_left.join("; ") });
-        assert!(main_left.is_empty(), "main-quest steps left: {main_left:?}");
-        assert!(ap.state().saga.victory, "the ending");
-        assert!(st.reached && st.left.is_empty(), "side steps left: {side_left:?}");
-        // A timeline's end takes the global projects' effects; the drivers fund
-        // them again (084): the last timeline has the two the drivers need done (the
-        // Telescope's rebuild is optional, only its passive: 086).
-        assert!(ap.state().saga.ended >= 1);
+        assert!(early.is_empty(), "main-quest steps before Silenced left: {early:?}");
+        assert!(!ap.state().saga.victory && !st.reached, "no ending: the battle is lost");
+        assert!(ap.state().career.completed_quests.contains("qswarm_arrives"), "2.10 Drones: met at the first fall");
+        // Each fall is a temporal reset that takes the global projects' effects; the
+        // drivers fund them again (084) in some later timeline.
+        assert!(ap.state().saga.ended >= 2, "falls: {}", ap.state().saga.ended);
         println!("re-funded in later timelines: {refunded:?}");
-        let last = ap.state().saga.timeline.as_ref().map_or(0, |t| t.number);
         for (k, id) in refund.iter().enumerate() {
-            assert!(refunded[k].contains(&last), "{id} re-funded in the last timeline ({last})");
+            assert!(!refunded[k].is_empty(), "{id} re-funded in a later timeline");
         }
     }
 }

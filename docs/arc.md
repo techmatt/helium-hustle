@@ -14,10 +14,11 @@ written out in docs, code comments, tests and web/scripts: a renumbering greps e
 number (`git grep -n '\b1\.5\b'`).
 
 The acts are the design doc's five, by name (`content/acts.json`, display only: Story's
-chapter bands and the scene cards): Act 1 First Light (1.1), Act 2 The Arrival (2.1
-Experiments as a Service), Act 3 Convergence (3.1 Catastrophic Success), Act 4 The Vault
-(4.1 The Vault), Act 5 Daybreak (5.1 Dyson Sphere). Past Act 1 only the names follow the
-design doc: the 042 quests are split across Acts 2-5 as placeholders (174).
+chapter bands and the scene cards): Act 1 First Light (1.1), Act 2 The Arrival (2.1 The
+Countdown), Act 3 Convergence (3.1 Catastrophic Success), Act 4 The Vault (4.1 The Vault),
+Act 5 Daybreak (5.1 Dyson Sphere). Act 2 follows the design doc's beats as far as phase 1
+(216) builds them; past it only the names do: the 042 quests are split across Acts 3-5 as
+placeholders (174).
 
 ## Act 1: the lunar operation (draft-playable)
 
@@ -37,7 +38,7 @@ conditions' and rewards' numbers are content's (`content/events.json`).
 | 1.3 Full load | `qfull_load` | 1.2 | one launch carrying a full pad of He-3 | (teaches He-3, the claim's real export); the Launch Full Pads command | aligned |
 | 1.4 Supply Line | `qtrade` | 1.3 | credits from launches this run (from before the quest's start too) | nothing. Speculators arrive on their own (drawn by credits earned, [attention.md](rules/attention.md)) | draft |
 | 1.5 Friends in High Places | `qa_voice` | 1.4 | rank 5 on any ideology axis this run | on start, Geopolitical Intelligence (Fund, the Ideologies panel) and Programming (research, bought once for the career: the Programs view, the full editor; programs, Add to Program and loadouts are open from day 1); done, Overclock Protocols | draft |
-| 1.6 Deep Space Telescope | `qdeep_space_telescope` | 1.5 | the Deep Space Telescope global project (Act 1's capstone, four costs sized from the skilled player's run 3 with its boredom tool and Promote off; progress carries across runs) | Act 2: the `swarm_revealed` flag, the swarm's countdown, the Timeline view, the Experiment Lab, the rivals | draft |
+| 1.6 Deep Space Telescope | `qdeep_space_telescope` | 1.5 | the Deep Space Telescope global project (Act 1's capstone, four costs sized from the skilled player's run 3 with its boredom tool and Promote off; progress carries across runs) | Act 2: the `swarm_revealed` flag, the calendar (2120 in timeline 1), the Timeline view, the Experiment Lab, the rivals | draft |
 | 1.a Big launch | `qbig_launch` (side) | the `speculators_seen` flag (beside 1.4) | one launch's pay past a threshold | for good: more launch pay (`shipment_credit_mult`) | draft |
 | 1.b Full cluster | `qfull_cluster` (side) | the `research_lab` flag (beside 1.3) | 12 research items bought in one run (Matt) | for good: every run starts with some Science | draft |
 | 1.d Three voices | `qthree_voices` (side) | 1.5 | career-best rank 5 on each axis, in any runs | for good: ideology decays slower in the retirement gap (`ideology_half_life_mult`) | draft |
@@ -84,27 +85,48 @@ aren't built yet):
 - *Signal Detected*: a run of 300 days with no order from the player, only programs. The
   `quiet_days` condition it used stays in the engine.
 
-## Acts 2-5: unaligned with the design doc
+## Act 2: the arrival (phase 1 built, draft)
+
+Act 2 starts when the Telescope (1.6) is finished. The design doc's beats are in
+[storyline.md](storyline.md); phase 1 (216) builds the loop's spine, and the beats with no
+mechanic yet are **unbuilt** rows. Quest numbers come from the chain, so beat 2.3 is quest
+2.2 and so on.
+
+**The calendar** ([rules/timeline.md](rules/timeline.md)). Finishing the Telescope starts
+it: timeline 1 runs from 2120 (Act 1, uncounted, spans 2100 to 2120), every later timeline
+from 2100. A day is a tick and each retirement's gap moves it five years (placeholder). The
+swarm arrives on a fixed date, the first day of 2200, the same every timeline: nothing
+pushes it. Nothing counts before the Telescope, so a player who never finishes it never
+reaches a timeline's end; the discovery is career-long, so every later timeline runs its
+calendar whether or not the Telescope (which a timeline's end takes) is rebuilt. At the
+arrival the battle is lost (unwinnable for now) and Earth falls: the temporal reset, after
+which the timeline records pass down.
+
+| Beat | Quest (id) | Condition | Opens | Status |
+|---|---|---|---|---|
+| 2.1 The countdown | 2.1 `qcountdown` | the calendar reaches 2125 (one retirement, or five years) | (the calendar and arrival date show from Act 2's start) | draft |
+| 2.2 Pressure valve | | | | unbuilt |
+| 2.3 Experiments-as-a-service | 2.2 `qexperiments_service` | an Experiment Lab | the Earth Lab view (Earth Tech, Earth techs) | draft |
+| 2.4 Know thyself | | | | unbuilt |
+| 2.5 Scouts | | | | unbuilt |
+| 2.6 Rules, not orders | | | | unbuilt |
+| 2.7 Drones | 2.3 `qswarm_arrives` "Drones" | meet the swarm at its arrival: the first fall (`timelines_ended` 1) | a new timeline from 2100 | draft |
+| 2.8 First fall | none | the arrival's battle, lost: the fall; Dr. Quinn's first-fall scene (a modal at later falls), then the timeline summary | the temporal reset, the timeline records | draft |
+| 2.9 Packing light | | | | unbuilt |
+| 2.10 The mothership | | | | unbuilt |
+| 2.11 Silenced | 2.4 `qsilenced` | destroy the mothership (`battle_won`: unreachable until the battle can be won) | Act 3 | draft |
+
+## Acts 3-5: unaligned with the design doc
 
 The 042 scaffolding: rough mechanics, placeholder numbers and art, and working-draft text
 (plain and short, in the story voice of rulings/story-ui.md), kept running so the
-autopilot reaches the ending. **Unaligned with the design doc.** Act 2 starts when the
-Telescope (1.6) is finished.
-
-**The swarm's clock.** Finishing the Telescope discovers the swarm and starts its countdown:
-a placeholder span (`timeline.arrival_days`), the same every timeline, pushed later only by
-carried Earth Tech and research; each retirement's gap moves it by the gap's days. Nothing counts
-before the Telescope, so a player who never finishes it never reaches a timeline's end. The
-discovery is career-long: every later timeline's countdown runs from its first day, whether
-or not the Telescope (which a timeline's end takes) is rebuilt; the rebuild gives only its
-passive. The false victory's entangled swarm comes sooner in later timelines (by `entangle_mult`); a
-super timeline's is its own `super_arrival_days`.
+autopilot reaches the ending. **Unaligned with the design doc.** Act 3 opens after 2.4
+Silenced, so for now no honest game reaches it. The false victory's entangled swarm comes
+sooner in later timelines (by `entangle_mult`); a super timeline's is its own
+`super_arrival_days`.
 
 | Story step | Quest | Opens | Status |
 |---|---|---|---|
-| Experiments as a Service | 2.1 `qexperiments_service`: an Experiment Lab | the Earth Lab view | unaligned |
-| Earth Tech | 2.2 `qearth_tech`: Earth Tech this timeline | | unaligned |
-| The Swarm Arrives | 2.3 `qswarm_arrives`: a timeline ends (the mind is sent back to run 1) | the Timeline history | unaligned |
 | Catastrophic Success | 3.1 `qcatastrophic_success`: the Consensus Engine tech | zero-cost Fund | unaligned |
 | Rules for Building | 3.2 `qrules_for_building`: the Meta-Controller tech | the Meta-Controller view (reset plan) | unaligned |
 | False Victory | 3.3 `qfalse_victory`: repel the swarm once | a stronger, sooner swarm | unaligned |

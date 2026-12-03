@@ -247,6 +247,8 @@ pub fn condition_text(c: &Condition) -> String {
             format!("Hold {t}")
         }
         Condition::TimelinesEnded { count } => format!("End {count} timelines"),
+        Condition::CalendarYear { year } => format!("Reach {year}"),
+        Condition::BattleWon => "Win the battle at the arrival".to_string(),
         Condition::SwarmRepelled => "Repel the swarm".to_string(),
         Condition::VaultHolds { resource, amount } => format!("The vault holds {} {}", n(*amount), name(resource)),
         Condition::SuperTimeline => "In a super timeline".to_string(),

@@ -355,6 +355,10 @@ pub enum Condition {
     /// The Earth tech is held now.
     EarthTech { tech: String },
     TimelinesEnded { count: u32 },
+    /// The calendar (Act 2 on) has reached the year.
+    CalendarYear { year: i64 },
+    /// A battle at the arrival was won (none can be yet: Act 2's is lost, 216).
+    BattleWon,
     SwarmRepelled,
     /// The vault holds at least `amount` of the resource.
     VaultHolds { resource: String, amount: Fx },
@@ -384,10 +388,6 @@ pub struct EarthTech {
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum TechEffect {
     Modifier { key: String, value: Fx },
-    /// Days added to the swarm's arrival in each timeline that starts while held.
-    SwarmDelay { days: u64 },
-    /// Resources added at the start of run 1 of the next timeline.
-    StartResources { resources: Amounts },
     /// A feature the engine names (`timeline::FEATURES`).
     Unlock { feature: String },
 }

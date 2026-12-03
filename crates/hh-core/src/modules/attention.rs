@@ -164,6 +164,8 @@ fn add(g: &mut GameState, who: &str, v: Fx) {
 /// cheat building's flat credits (`produce_unboosted`) don't.
 pub fn produce(r: &Rules, g: &mut GameState, source: &str, resource: &str, v: Fx) {
     let before = g.amount(resource);
+    // The timeline credit record multiplies every credit paid (timeline.md).
+    let v = if resource == super::economy::CREDITS { v * super::timeline::credit_mult(r, g) } else { v };
     g.produce(source, resource, v);
     if resource == super::economy::CREDITS {
         // What was actually added (the debug boost included), never below 0.

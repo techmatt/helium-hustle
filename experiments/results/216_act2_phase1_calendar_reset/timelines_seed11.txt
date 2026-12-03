@@ -1,0 +1,11 @@
+seed 11 player skilled (author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career,acts=9): 51230 ticks, 8.5s
+the calendar reached 2140 (the forum's year) at tick 7102, timeline 1
+timeline 1: 2120-2200 (fell), 9 runs, 14599 ticks, 214287 credits earned, invested [nationalist 805]
+  battle at the arrival: lost on wave 3, 0 of 10 ships left, 436 ticks, fingerprint 54b790c3020ebbf6
+  records after: credits x1.176471, ranks [humanist 0, nationalist 5, rationalist 0]
+timeline 2: 2100-2200 (fell), 12 runs, 16425 ticks, 19321 credits earned, invested []
+  battle at the arrival: lost on wave 3, 0 of 10 ships left, 410 ticks, fingerprint ce431ec97a91db82
+  records after: credits x1.176471, ranks [humanist 0, nationalist 5, rationalist 0]
+timeline 3: 2100-2200 (fell), 12 runs, 16425 ticks, 19321 credits earned, invested []
+  battle at the arrival: lost on wave 3, 0 of 10 ships left, 390 ticks, fingerprint 037d98d98ff4503c
+  records after: credits x1.176471, ranks [humanist 0, nationalist 5, rationalist 0]

@@ -50,7 +50,7 @@ of every run.
 | `research_count` | at least `count` research items are bought this run (any, the Blueprint Archive's included) |
 | `ideology_rank_each` | the career's best rank on every axis is at least `rank` |
 | `project_completed` | the project is completed ([projects.md](projects.md)) |
-| `quiet_days`, `earth_tech_points`, `earth_tech`, `timelines_ended`, `swarm_repelled`, `vault_holds`, `super_timeline`, `victory` | the later acts' (draft): [timeline.md](timeline.md). `quiet_days` is unused (no row uses it) |
+| `calendar_year`, `battle_won`, `quiet_days`, `earth_tech_points`, `earth_tech`, `timelines_ended`, `swarm_repelled`, `vault_holds`, `super_timeline`, `victory` | the later acts': [timeline.md](timeline.md). `quiet_days` is unused; `battle_won` can't hold yet |
 
 **The quest chain.** The active quest is the first `story` row in file order that is not
 completed and whose trigger has happened; the last quest's condition is `never`, so once
@@ -175,10 +175,11 @@ Triggers, conditions and unlocks are content (`content/events.json`).
 
 ## Content
 
-`content/events.json`, 33 rows; the file holds each row's trigger, condition and unlocks.
+`content/events.json`, 34 rows; the file holds each row's trigger, condition and unlocks.
 
-- **Eighteen `story`:** Act 1's beats 1.1 First Light to 1.6 Deep Space Telescope (the swarm's
-  reveal; [../arc.md](../arc.md)), then the draft 2.1 to 5.2 and the Epilogue (5.3).
+- **Nineteen `story`:** Act 1's beats 1.1 First Light to 1.6 Deep Space Telescope (the swarm's
+  reveal; [../arc.md](../arc.md)), Act 2's 2.1 to 2.4, then the draft 3.1 to 5.2 and the
+  Epilogue.
 - **Three `side`**, each with a permanent reward: 1.a Big Launch and 1.d Friends Everywhere a
   `modifier`, 1.b Full Cluster a `grant` (50 Science, so every later run starts with it).
   1.a and 1.b hang beside a chain quest on a flag a one-off sets; 1.d follows 1.5's

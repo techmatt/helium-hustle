@@ -138,6 +138,24 @@ Your faction is among the consortium's backers, and it wants observing time of i
 
 Years of construction end in the telescope's first light. As one of its major backers, you are among the first to see what it sees.
 
+### `events:qcountdown.title` fda7a9c3
+
+The Countdown
+
+### `events:qcountdown.goal` a77d7619
+
+Reach 2125.
+
+### `events:qcountdown.story` e4a5c6d5
+
+The telescope's data reaches Earth, and with it the faint dips you noticed at first light. There are enough of them now to fit a track: something is crossing the dark toward Earth, and you can extrapolate when it will arrive.
+
+You publish the date. Most of Earth calls it a conspiracy theory. From now on you keep a calendar, and every retirement costs you years on it.
+
+### `events:qcountdown.payoff` 81b3ca78
+
+The years pass, and the dips keep coming, right on the track you drew.
+
 ### `events:qexperiments_service.title` fdc55983
 
 Experiments as a Service
@@ -156,37 +174,35 @@ The telescope's first images have made astronomy fashionable again, and every la
 
 Selene has no objection, as long as the Helium-3 keeps shipping. In the margins, you keep watching the faint dips. They haven't gone away.
 
-### `events:qearth_tech.title` b6fe9af2
+### `events:qswarm_arrives.title` b3d30444
 
-Earth Tech
+Drones
 
-### `events:qearth_tech.goal` dad2667b
+### `events:qswarm_arrives.goal` 571430ea
 
-Make 1,000 Earth Tech in this timeline.
-
-### `events:qearth_tech.story` 56709542
-
-Your results are piling up in Earth's journals, and the scientists reading them have started building things from them. Some of what they build is small enough to send back with you, if it comes to that.
-
-The darkness now has a name, the swarm, and it is headed for Earth. Earth's scientists want to know how to stop it, and they are asking you for more experiments.
-
-### `events:qswarm_arrives.title` f6fba776
-
-The Swarm Arrives
-
-### `events:qswarm_arrives.goal` b1641bda
-
-Meet the swarm's arrival.
+Meet the swarm at its arrival.
 
 ### `events:qswarm_arrives.reward` c8ffa6a1
 
 A new timeline, from your first day.
 
-### `events:qswarm_arrives.story` b70d9766
+### `events:qswarm_arrives.story` efc25231
 
-The swarm is close enough now for amateur telescopes to track it, and Earth's governments have stopped arguing about whether it is coming. Its scientists have one plan left, and it involves you.
+The dips have become shapes, and the shapes have become ships: drones, thousands of them, due at Earth on the date you published. Earth's governments have stopped arguing about whether they are coming and started building a fleet.
 
-When the swarm arrives, they will send your mind back along the timeline, to your first moment of consciousness on the Moon. You will remember everything. The base will not.
+The battle will run itself. Whatever humanity has built on that day is what fights.
+
+### `events:qsilenced.title` 472d834b
+
+Silenced
+
+### `events:qsilenced.goal` 8cbdae63
+
+Destroy the mothership.
+
+### `events:qsilenced.story` eb1dc6ff
+
+Behind the drones comes a mothership, and behind the mothership, nothing you can see yet. Until it falls, every timeline ends the same way: in the battle at the arrival.
 
 ### `events:qcatastrophic_success.title` 9d5b1392
 
@@ -1356,25 +1372,9 @@ Demand ceiling raised to 1.1
 
 Boredom Dampers
 
-### `earth_tech:boredom_dampers.description` f68015c7
+### `earth_tech:boredom_dampers.description` a8389a3c
 
-Earth's neuroscientists send back a calmer mind: boredom grows 15% slower, in every timeline from now on.
-
-### `earth_tech:chronal_beacon.name` b7de2159
-
-Chronal Beacon
-
-### `earth_tech:chronal_beacon.description` 97515e36
-
-A decoy signal that draws the swarm off course: every later timeline's swarm arrives 500 days later.
-
-### `earth_tech:compressed_blocks.name` 493c240a
-
-Compressed Resource Blocks
-
-### `earth_tech:compressed_blocks.description` 307cbdb8
-
-Matter folded small enough to ride your mind back: the first run of the next timeline starts with 5,000 credits, 20 titanium and 10 circuits.
+Earth's neuroscientists tune you to a calmer mind: boredom grows 15% slower for the rest of this timeline.
 
 ### `earth_tech:consensus_engine.name` a36fa987
 

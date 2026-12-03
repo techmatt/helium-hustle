@@ -2,12 +2,13 @@
 // Vault and Dyson (with the outcome once won), the calendar strip. Each shows what the view's
 // `saga` has; every number and rule comes from the engine.
 
-import type { TechView, View } from '../engine';
-import { capitalize, dateText, num, slotLetter } from '../format';
+import type { EndSummary, TechView, View } from '../engine';
+import { capitalize, num, slotLetter } from '../format';
 import { panelEntries } from './resourceOrder';
 import { act, type Store } from '../store';
 import { Bar, ResChip, Section, name } from './common';
 import { Project } from './Projects';
+import { Chip } from './icons';
 
 /** The tag on every draft panel's header. */
 function Draft() {
@@ -28,34 +29,142 @@ function Head({ title }: { title: string }) {
 
 // ---- Calendar strip ------------------------------------------------------------
 
-/** Days as years, one decimal (display only; the engine's year length). */
+/** Years, one decimal (display only; the engine's year length). */
 function years(days: number, perYear: number): string {
   return (days / perYear).toFixed(1);
 }
 
-/** "Timeline N · day D · swarm in X days", once the swarm is discovered (1.6). */
+/** "Timeline N · 2134 · the swarm arrives 2200 (66 years)", from Act 2 on (216: the arrival
+ * date shows from Act 2's start in timeline 1 and from the first day of every later one). */
 export function CalendarStrip({ v }: { v: View }) {
-  const t = v.saga.timeline;
-  if (!v.saga.revealed || !t) return null;
+  const g = v.saga;
+  const t = g.timeline;
+  if (!g.revealed || !t) return null;
   const head = `${t.super_timeline ? 'Super timeline' : 'Timeline'} ${t.number}`;
-  const left = v.saga.days_left ?? 0;
+  const left = g.days_left ?? 0;
   return (
-    <div class="calendar-strip" data-testid="calendar-strip" title="The countdown: each retirement's gap counts too">
-      {head} · {dateText(t.day, v.days_per_year)} ·{' '}
-      {v.saga.victory ? (
+    <div class="calendar-strip" data-testid="calendar-strip" title="The calendar: a day is a day; a retirement costs years">
+      {head} · <b data-testid="calendar-year">{g.year}</b> ·{' '}
+      {g.victory ? (
         'the swarm is gone'
       ) : left > 0 ? (
-        `swarm in ${num(left)} days (${years(left, v.days_per_year)} years)`
+        <span data-testid="calendar-arrival">
+          the swarm arrives {g.arrival_year} ({years(left, g.days_per_year)} years)
+        </span>
       ) : (
-        <span class="neg">swarm here</span>
+        <span class="neg">the swarm is here</span>
       )}
     </div>
   );
 }
 
+// ---- Timeline records (216) ------------------------------------------------------
+
+const factor = (x: string) => `×${Number(x).toFixed(2)}`;
+
+/** The timeline records' strip: what passes down from the best timelines, and what it does. */
+export function RecordsStrip({ v }: { v: View }) {
+  const rec = v.saga.records;
+  return (
+    <div class="records-strip" data-testid="records-strip">
+      <span class="records-head" title="Timeline records: automatic and permanent, the best of any timeline (not run bests)">
+        Timeline records
+      </span>
+      <span class="records-item" data-testid="record-credits" title={`Credits paid ×this. The best timeline's credits earned; at most ${factor(rec.credit_mult_max)}`}>
+        <Chip id="credits" title="Credits" /> {num(rec.credits)} earned → credits {factor(rec.credit_mult)}
+      </span>
+      {rec.axes.map((a) => (
+        <span
+          key={a.axis}
+          class="records-item"
+          data-record-axis={a.axis}
+          title={`The most invested in ${capitalize(a.axis)} in one timeline, as a rank (at most ${rec.rank_max}): funding another axis takes ${factor(a.cross_factor)} as much from it`}
+        >
+          <Chip id={a.axis} title={capitalize(a.axis)} /> {capitalize(a.axis)} rank {a.rank} → loss {factor(a.cross_factor)}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** The timeline summary's body (216): this timeline against the one before, and the records
+ * before and after its end. The modal (App) and the Timeline panel both show it. */
+export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
+  const e = sum.end;
+  const prior = sum.prior;
+  const better = (now: string, was: string | undefined) => was !== undefined && Number(now) > Number(was);
+  return (
+    <>
+      <table class="grid-table kv" data-testid="timeline-summary-table">
+        <thead>
+          <tr>
+            <th />
+            <th class="num">Timeline {e.number}</th>
+            <th class="num">{prior ? `Timeline ${prior.number}` : 'Before'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Credits earned</td>
+            <td class={`num${better(e.credits_earned, prior?.credits_earned) ? ' pos' : ''}`}>{num(e.credits_earned)}</td>
+            <td class="num muted">{prior ? num(prior.credits_earned) : '—'}</td>
+          </tr>
+          {v.saga.records.axes.map((a) => {
+            const now = e.invested[a.axis] ?? '0';
+            const was = prior ? (prior.invested[a.axis] ?? '0') : undefined;
+            return (
+              <tr key={a.axis}>
+                <td>
+                  <Chip id={a.axis} title={capitalize(a.axis)} /> Invested in {capitalize(a.axis)}
+                </td>
+                <td class={`num${better(now, was) ? ' pos' : ''}`}>{num(now)}</td>
+                <td class="num muted">{was !== undefined ? num(was) : '—'}</td>
+              </tr>
+            );
+          })}
+          <tr>
+            <td>Earth Tech made</td>
+            <td class="num">{num(e.science_made)}</td>
+            <td class="num muted">{prior ? num(prior.science_made) : '—'}</td>
+          </tr>
+        </tbody>
+      </table>
+      <h3>What passes down</h3>
+      <table class="grid-table kv" data-testid="timeline-summary-records">
+        <tbody>
+          <tr>
+            <td>Credits paid (best timeline's credits)</td>
+            <td class="num">
+              {factor(sum.after.credit_mult)}
+              {sum.after.credit_mult !== sum.before.credit_mult && <span class="pos"> (was {factor(sum.before.credit_mult)})</span>}
+            </td>
+          </tr>
+          {sum.after.axes.map((a, i) => {
+            const b = sum.before.axes[i];
+            return (
+              <tr key={a.axis}>
+                <td>{capitalize(a.axis)} record rank: what funding another axis takes from it</td>
+                <td class="num">
+                  rank {a.rank}, {factor(a.cross_factor)}
+                  {b && b.rank !== a.rank && <span class="pos"> (was rank {b.rank})</span>}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      {sum.after.credit_mult === sum.before.credit_mult && sum.after.axes.every((a, i) => a.rank === sum.before.axes[i]?.rank) && (
+        <p class="muted" data-testid="timeline-summary-same">
+          No record improved this timeline: what passes down is as it was.
+        </p>
+      )}
+    </>
+  );
+}
+
 // ---- Timeline ------------------------------------------------------------------
 
-const OUTCOMES: Record<string, string> = { fell: 'The swarm won', super: 'Spent the vault', victory: 'Victory' };
+const OUTCOMES: Record<string, string> = { fell: 'Earth fell', super: 'Spent the vault', victory: 'Victory' };
 
 export function Timeline({ s }: { s: Store }) {
   const v = s.view;
@@ -65,34 +174,37 @@ export function Timeline({ s }: { s: Store }) {
     <div class="panel" data-panel="timeline">
       <Head title="Timeline" />
       <p class="muted">
-        A swarm is coming. Since the Deep Space Telescope found it, a countdown runs (each retirement's gap counts too); when it reaches the swarm,
-        the mind goes back to its first moment and a new timeline begins, its countdown running from the first day. Rebuilding the Telescope
-        only brings back its bonus.
+        A swarm is coming, on a date the Deep Space Telescope's data gave. Each retirement costs {num(g.retire_years)} years. When the swarm arrives
+        its battle is lost, Earth falls and the mind goes back to its first moment: a new timeline begins in {g.start_year}, toward the same date.
+        The best timelines' records pass down.
       </p>
+      <RecordsStrip v={v} />
       {t ? (
-        <Section title={`${t.super_timeline ? 'Super timeline' : 'Timeline'} ${t.number}`}>
+        <Section title={`${t.super_timeline ? 'Super timeline' : 'Timeline'} ${t.number}: ${g.year}`}>
           <div class="saga-bar">
-            <Bar frac={t.arrival > 0 ? t.day / t.arrival : 1} tone="red" label={`${dateText(t.day, v.days_per_year)} / ${dateText(t.arrival, v.days_per_year)}`} />
+            <Bar
+              frac={t.arrival > 0 ? t.day / t.arrival : 1}
+              tone="red"
+              label={`${g.year} / ${g.arrival_year}`}
+            />
           </div>
           <table class="grid-table kv">
             <tbody>
               <tr>
-                <td>Swarm arrives</td>
-                <td class="num">{`${dateText(t.arrival, v.days_per_year)} (in ${num(g.days_left ?? 0)} days, ${years(g.days_left ?? 0, v.days_per_year)} years)`}</td>
+                <td>The swarm arrives</td>
+                <td class="num">{`${g.arrival_year} (in ${years(g.days_left ?? 0, g.days_per_year)} years)`}</td>
               </tr>
               <tr>
-                <td>Swarm strength</td>
-                <td class="num">{num(t.strength)}</td>
+                <td>Credits earned this timeline</td>
+                <td class="num">{num(g.credits_earned)}</td>
               </tr>
               <tr>
                 <td>Earth Tech made this timeline</td>
                 <td class="num">{num(t.science_made)}</td>
               </tr>
               <tr>
-                <td>Timelines ended / swarms repelled</td>
-                <td class="num">
-                  {g.ended} / {g.repelled}
-                </td>
+                <td>Swarm strength</td>
+                <td class="num">{num(t.strength)}</td>
               </tr>
               {g.entangled && (
                 <tr>
@@ -115,9 +227,9 @@ export function Timeline({ s }: { s: Store }) {
             <thead>
               <tr>
                 <th>#</th>
-                <th class="num">Days</th>
+                <th class="num">Ended</th>
+                <th class="num">Credits earned</th>
                 <th class="num">Earth Tech</th>
-                <th class="num">Swarm strength</th>
                 <th>Outcome</th>
               </tr>
             </thead>
@@ -125,9 +237,9 @@ export function Timeline({ s }: { s: Store }) {
               {g.history.map((h) => (
                 <tr key={h.number}>
                   <td>{h.number}</td>
-                  <td class="num">{num(h.days)}</td>
+                  <td class="num">{h.year}</td>
+                  <td class="num">{num(h.credits_earned)}</td>
                   <td class="num">{num(h.science_made)}</td>
-                  <td class="num">{num(h.strength)}</td>
                   <td>{OUTCOMES[h.outcome] ?? capitalize(h.outcome)}</td>
                 </tr>
               ))}
@@ -135,6 +247,11 @@ export function Timeline({ s }: { s: Store }) {
           </table>
         )}
       </Section>
+      {g.last_end && (
+        <Section title={`Timeline ${g.last_end.end.number}'s end`}>
+          <EndSummaryBody v={v} sum={g.last_end} />
+        </Section>
+      )}
     </div>
   );
 }

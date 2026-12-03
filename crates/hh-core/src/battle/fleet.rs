@@ -143,6 +143,22 @@ pub fn first_ships(cfg: &BattleConfig, unlocked: &[String], n: usize) -> Vec<Str
     BuildOrder::new(weights).take(n).map(String::from).collect()
 }
 
+/// The fleet input of the battle at Act 2's arrival (216): the config's `arrival`
+/// placeholders, built up from its opening year to `arrival_year` at `days_per_year`.
+pub fn arrival_input(cfg: &BattleConfig, arrival_year: i64, days_per_year: i64) -> Result<FleetInput, String> {
+    let a = &cfg.arrival;
+    let stage = cfg.fleet.stages.iter().find(|s| s.name == a.stage).ok_or("battle: no arrival stage")?;
+    let days = ((arrival_year - a.opening_year).max(0) * days_per_year) as u32;
+    Ok(FleetInput { industry: a.industry, combat_strength: a.combat_strength, days, unlocked: stage.types.clone() })
+}
+
+/// The battle at Act 2's arrival: the arrival fleet on its last day, with the
+/// timeline's battle seed (`TimelineEnd::battle_seed`).
+pub fn arrival_start(cfg: &BattleConfig, arrival_year: i64, days_per_year: i64, seed: u64) -> Result<BattleStart, String> {
+    let input = arrival_input(cfg, arrival_year, days_per_year)?;
+    Ok(build_fleet(cfg, &input)?.start_on(input.days, seed))
+}
+
 pub fn build_fleet(cfg: &BattleConfig, input: &FleetInput) -> Result<Fleet, String> {
     for t in &input.unlocked {
         if cfg.ship(t).is_none() {

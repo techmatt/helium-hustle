@@ -1,11 +1,13 @@
 # Space battle (mock)
 
-Act 2's space battle, built ahead of its place in the game. The model is in `hh-core`
-(`battle/`, config [configs/battle.json](../../configs/battle.json)); the view is a cheats-only
-takeover (`web/src/ui/BattleView.tsx`, drawing `battleDraw.ts`, names `battleData.ts`) that
-runs it through wasm; `hh-sim battle` plays and sweeps it natively. Nothing in the game calls
-it: no trigger, rules, content or save data, so no rules revision. Options → Debug → Cheats →
-**Space battle** opens it. Rulings: [rulings/ui-views.md](../rulings/ui-views.md).
+Act 2's space battle. The model is in `hh-core` (`battle/`, config
+[configs/battle.json](../../configs/battle.json)); the view (`web/src/ui/BattleView.tsx`,
+drawing `battleDraw.ts`, names `battleData.ts`) runs it through wasm; `hh-sim battle` plays
+and sweeps it natively. The rules never play it: at Act 2's arrival the battle is lost by rule
+and Earth falls, recording a seed the view replays (*Integration*, below;
+[rules/timeline.md](../rules/timeline.md)). Options → Debug → Cheats → **Space battle** opens
+the mock. Rulings: [rulings/ui-views.md](../rulings/ui-views.md),
+[rulings/act2.md](../rulings/act2.md).
 
 ## Matt's rulings (2026-12-02)
 
@@ -131,13 +133,19 @@ wave 3; 30 ships of the full mix beat the mothership on most seeds.
   scenery. A fall turns Earth red with the swarm on it; a win scatters the swarm. The end
   panel gives the result's fingerprint (hh-sim's for the same inputs).
 
-## Integration (open, Matt's to decide)
+## Integration (Matt's to decide, but where 216 set it)
 
-- **What feeds industry a day**: placeholder, the control. Candidates: a share of the
+The arrival's inputs are `configs/battle.json`'s `arrival` block (industry, combat strength,
+opening year, unlocked stage: 209's Early fleet placeholders), built up to the arrival year
+(`battle::fleet::arrival_start`, wasm `battle_arrival`; `hh-sim timelines` plays it).
+
+- **What feeds industry a day**: placeholder, the config. Candidates: a share of the
   base's production, a resource stockpiled for the fleet.
-- **What feeds combat strength**: placeholder, the control. Candidates: research, Earth Tech.
-- **What opens the panel**: placeholder, cheats. Candidates: an Act 2 quest; the arrival
-  date on the Timeline.
-- **What unlocks types**: placeholder, the controls. Candidates: research or projects.
+- **What feeds combat strength**: placeholder, the config. Candidates: research, Earth Tech.
+- **What opens the panel**: the arrival (216). At a fall the battle takes over, joined at once
+  and played fast to the loss, with the fall's recorded seed; then the fall's scene and the
+  timeline summary. The cheats button still opens the mock.
+- **What unlocks types**: placeholder, the config's stage. Candidates: research or projects.
 - **What a timeline keeps**: placeholder, nothing. Candidates: yards, or the fleet itself.
-- **What a loss costs** and how the opening year relates to the run: open.
+- **What a loss costs**: the fall, the temporal reset ([rules/timeline.md](../rules/timeline.md)).
+  Act 2's battle is unwinnable for now. How the opening year relates to the run: open.

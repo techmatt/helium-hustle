@@ -1,0 +1,40 @@
+{
+  "falls": [
+    {
+      "at": "Year 1, day 1",
+      "text": "Timeline 1 ended in 2200\n\nThe swarm arrived, the battle was lost and Earth fell. Your mind went back to its first moment: timeline 2 begins in 2100, and the swarm will arrive in 2200 again.\n\n\tTimeline 1\tBefore\nCredits earned\t212K\t—\n Invested in Nationalist\t806\t—\n Invested in Humanist\t0\t—\n Invested in Rationalist\t0\t—\nEarth Tech made\t8,136\t—\nWhat passes down\nCredits paid (best timeline's credits)\t×1.17 (was ×1.00)\nNationalist record rank: what funding another axis takes from it\trank 5, ×0.67 (was rank 0)\nHumanist record rank: what funding another axis takes from it\trank 0, ×1.00\nRationalist record rank: what funding another axis takes from it\trank 0, ×1.00\n\nWhat passes back: achievements, saved programs and loadouts, the story so far and the timeline records. Everything else, the calendar, ideology, adversaries, Earth Tech and global projects included, starts again.\n\nContinue"
+    },
+    {
+      "at": "Year 1, day 1",
+      "text": "Timeline 2 ended in 2200\n\nThe swarm arrived, the battle was lost and Earth fell. Your mind went back to its first moment: timeline 3 begins in 2100, and the swarm will arrive in 2200 again.\n\n\tTimeline 2\tTimeline 1\nCredits earned\t19.3K\t212K\n Invested in Nationalist\t0\t806\n Invested in Humanist\t0\t0\n Invested in Rationalist\t0\t0\nEarth Tech made\t0\t8,136\nWhat passes down\nCredits paid (best timeline's credits)\t×1.17\nNationalist record rank: what funding another axis takes from it\trank 5, ×0.67\nHumanist record rank: what funding another axis takes from it\trank 0, ×1.00\nRationalist record rank: what funding another axis takes from it\trank 0, ×1.00\n\nNo record improved this timeline: what passes down is as it was.\n\nWhat passes back: achievements, saved programs and loadouts, the story so far and the timeline records. Everything else, the calendar, ideology, adversaries, Earth Tech and global projects included, starts again.\n\nContinue"
+    },
+    {
+      "at": "Year 1, day 1",
+      "text": "Timeline 3 ended in 2200\n\nThe swarm arrived, the battle was lost and Earth fell. Your mind went back to its first moment: timeline 4 begins in 2100, and the swarm will arrive in 2200 again.\n\n\tTimeline 3\tTimeline 2\nCredits earned\t19.3K\t19.3K\n Invested in Nationalist\t0\t0\n Invested in Humanist\t0\t0\n Invested in Rationalist\t0\t0\nEarth Tech made\t0\t0\nWhat passes down\nCredits paid (best timeline's credits)\t×1.17\nNationalist record rank: what funding another axis takes from it\trank 5, ×0.67\nHumanist record rank: what funding another axis takes from it\trank 0, ×1.00\nRationalist record rank: what funding another axis takes from it\trank 0, ×1.00\n\nNo record improved this timeline: what passes down is as it was.\n\nWhat passes back: achievements, saved programs and loadouts, the story so far and the timeline records. Everything else, the calendar, ideology, adversaries, Earth Tech and global projects included, starts again.\n\nContinue"
+    }
+  ],
+  "scenes": [
+    "act2",
+    "quinn_forum",
+    "quinn_first_fall",
+    "quinn_forum_again",
+    "quinn_forum_short"
+  ],
+  "forum": "2143",
+  "errors": [],
+  "minutes": 5.705933333333333,
+  "log": [
+    "12:04:41 AM autoplay 1 at Year 4, day 46",
+    "12:04:51 AM scene act2 at 2120",
+    "12:05:13 AM scene quinn_forum at 2143",
+    "12:06:16 AM fall 1: the arrival's battle took over at 2100",
+    "12:06:35 AM scene quinn_first_fall at 2100",
+    "12:06:38 AM fall 1: timeline summary shown",
+    "12:07:11 AM scene quinn_forum_again at 2140",
+    "12:08:12 AM fall 2: the arrival's battle took over at 2100",
+    "12:08:30 AM fall 2: timeline summary shown",
+    "12:09:02 AM scene quinn_forum_short at 2140",
+    "12:10:02 AM fall 3: the arrival's battle took over at 2100",
+    "12:10:23 AM fall 3: timeline summary shown"
+  ]
+}

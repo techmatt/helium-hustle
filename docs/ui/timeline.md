@@ -1,10 +1,17 @@
 # Timeline view (candidate spec)
 
 A **candidate spec**, copied from the design doc (UI and art tab) and revised by Matt after
-the first build (181). The engine has no calendar of this kind yet. What exists is the view
-itself, built as UI only on placeholder data behind cheats (`web/src/ui/TimelineView.tsx`, data
-interface `timelineData.ts`; ruling: [rulings/ui-views.md](../rulings/ui-views.md)).
-Placeholder numbers are marked as such.
+the first build (181). What exists is the view itself, built as UI only on placeholder data
+behind cheats (`web/src/ui/TimelineView.tsx`, data interface `timelineData.ts`; ruling:
+[rulings/ui-views.md](../rulings/ui-views.md)). Placeholder numbers are marked as such.
+
+**The engine's calendar (216).** The calendar below now exists in the engine
+([rules/timeline.md](../rules/timeline.md)): the view's `saga.year`, `arrival_year`,
+`start_year`, `act2_year`, `days_per_year` and `retire_years`, this timeline's
+`credits_earned` and `invested`, the timeline `records` and `last_end` (the timeline
+summary). The mock's source doesn't read them yet; the engine's own Timeline panel
+(`Saga.tsx`) shows the calendar strip and the **timeline records** as their own strip
+(Matt, 2026-12-02: named apart from run bests, [rulings/act2.md](../rulings/act2.md)).
 
 ## Timeline view (opens in Act 2)
 
@@ -13,7 +20,7 @@ view answers how much time is left and what retiring now costs.
 
 - **Calendar:** years only on screen. The first timeline's Act 1 always fills 2100–2120, and
   the Telescope completes in 2120. Later timelines begin in 2100 with nothing built. The
-  arrival is one absolute date, the same in every timeline (placeholder 2220). A retirement
+  arrival is one absolute date, the same in every timeline (about 2200, Matt). A retirement
   costs exact years (placeholder 5).
 - **Takeover head:** the title, the MOCK tag, Pause and Close only; no date, boredom or
   resources strip, since the bottom bar shows them (the Earth Tech takeover likewise).

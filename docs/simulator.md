@@ -15,7 +15,13 @@ $S scenarios                                            # the embedded scenarios
 $S gates                                                # what each quest opens, from the content
 $S golden                                               # the golden game's fingerprint and hashes
 $S battle play --industry 10.5 --days 10950 --seed 1    # the space battle mock (ui/battle.md); also fleet, sweep
+$S timelines --seed 11 --timelines 3                    # a career through N falls (--json)
 ```
+
+`timelines` plays a live player from a new game until N timelines have ended. Each fall
+prints its years, runs, credits earned and investment per axis, the battle at its arrival
+replayed natively from its seed, and the records after it. About 9 s for 3 timelines on one
+thread (seed 11).
 
 Each command refuses an option it doesn't read (`hh-sim help` lists each one's).
 

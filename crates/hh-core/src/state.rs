@@ -79,8 +79,6 @@ pub struct Saga {
     pub vault: BTreeMap<String, Fx>,
     /// Resources kept across a retirement inside a super timeline.
     pub carry: BTreeMap<String, Fx>,
-    /// Resources for the first run of the next timeline (compressed blocks).
-    pub pending_start: BTreeMap<String, Fx>,
     /// The meta-controller's reset plan: program tab -> loadout slot.
     pub reset_plan: BTreeMap<u32, u32>,
     /// The ending was reached.
@@ -100,11 +98,11 @@ impl Saga {
 pub struct Timeline {
     /// 1-based.
     pub number: u32,
-    /// Countdown days this timeline: from the swarm's discovery (1.6) in
-    /// timeline 1, from the first day in each later one; each retirement's
-    /// gap counts too.
+    /// The calendar day: days since the first day of `timeline.start_year`
+    /// (timeline 1 starts at `act2_year`'s, the discovery; each later one at
+    /// day 0); each retirement's gap counts too.
     pub day: u64,
-    /// The countdown day the swarm arrives.
+    /// The calendar day the swarm arrives.
     pub arrival: u64,
     /// The swarm's strength this timeline.
     pub strength: Fx,
@@ -118,11 +116,19 @@ pub struct Timeline {
 #[serde(deny_unknown_fields)]
 pub struct TimelineEnd {
     pub number: u32,
+    /// The calendar day it ended on, and its year.
     pub days: u64,
+    pub year: i64,
     pub science_made: Fx,
     pub strength: Fx,
     /// `fell` (the swarm won), `super` (spent the vault), `victory`.
     pub outcome: String,
+    /// Credits earned in all its runs (the timeline record's measure).
+    pub credits_earned: Fx,
+    /// Positive investment in each ideology axis over it (the record's measure).
+    pub invested: BTreeMap<String, Fx>,
+    /// A fall's battle at the arrival: its seed (the view replays it).
+    pub battle_seed: Option<u32>,
 }
 
 /// Buildings of one type: owned, of which `active` run, `bonus` were granted
@@ -519,6 +525,11 @@ pub struct Career {
     pub ideology: BTreeMap<String, Fx>,
     /// Days spent in retirement gaps over the career (unseen in Act 1).
     pub gap_days: u64,
+    /// Positive investment in each ideology axis this timeline (Fund pushes,
+    /// nudges; what funding another axis takes is ignored): the timeline
+    /// record's measure (timeline.md). Absent while empty.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub invested: BTreeMap<String, Fx>,
     /// The state knows career-flag research (Programming): true in every new
     /// state, absent (read false) in a save from before it, which loading
     /// brings up to date (`research::grant_past_flags`).
@@ -566,8 +577,9 @@ pub struct LastRun {
 
 /// Ids renamed since saves were made, old to new: a save holding an old one
 /// (a resource key, a completed quest) loads under the new. "Earth science"
-/// became Earth Tech (Matt, Nov 30).
-const RENAMED_IDS: &[(&str, &str)] = &[("earth_science", "earth_tech_points"), ("qearth_science", "qearth_tech")];
+/// became Earth Tech (Matt, Nov 30); its quest's rename went with the quest
+/// (216 removed it).
+const RENAMED_IDS: &[(&str, &str)] = &[("earth_science", "earth_tech_points")];
 
 /// Renames every object key and string value equal to an old id in `RENAMED_IDS`.
 fn rename_ids(v: &mut serde_json::Value) {

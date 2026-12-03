@@ -31,13 +31,16 @@ fn nothing_runs_before_the_reveal() {
 }
 
 #[test]
-fn the_calendar_sends_earth_tech_and_retirements_cost_the_gap() {
+fn the_calendar_starts_in_act2_year_and_retirements_cost_the_gap() {
     let r = rules();
     let mut g = revealed(&r);
     r.advance(&mut g, 1);
     let t = g.saga.timeline.clone().unwrap();
-    assert_eq!((t.number, t.day), (1, 2), "the reveal day and the next");
-    assert_eq!(t.arrival, 36_500, "arrival_days at strength 1");
+    let act2 = timeline::day_of_year(&r, r.p.timeline.act2_year);
+    assert_eq!((t.number, t.day), (1, act2 + 2), "timeline 1 starts at the reveal, on Act 2's first day");
+    assert_eq!(t.arrival, timeline::day_of_year(&r, r.p.timeline.arrival_year), "a fixed date");
+    let v = r.view(&g);
+    assert_eq!((v.saga.year, v.saga.arrival_year), (Some(r.p.timeline.act2_year), Some(r.p.timeline.arrival_year)));
     set(&mut g, "earth_tech_points", "50");
     r.advance(&mut g, 1);
     assert_eq!(g.saga.science, f("50"));
@@ -46,7 +49,8 @@ fn the_calendar_sends_earth_tech_and_retirements_cost_the_gap() {
     g.run.enabled_panels.insert("retirement".into());
     r.apply(&mut g, &Action::Retire).unwrap();
     assert_eq!(g.saga.timeline.as_ref().unwrap().day, day + r.p.career.gap_days, "one gap, every act");
-    assert_eq!(r.p.career.gap_days, 1825);
+    assert_eq!(r.p.career.gap_days, 5 * r.p.economy.days_per_year as u64, "a retirement costs 5 years (Matt, 216)");
+    assert_eq!(timeline::year(&r, &g), Some(r.p.timeline.act2_year + 5));
 }
 
 #[test]
@@ -60,15 +64,16 @@ fn nothing_counts_toward_the_swarm_before_the_first_discovery() {
     r.advance(&mut g, 10);
     assert!(g.saga.is_default(), "neither days nor retirements count before 1.6");
     let v = r.view(&g);
-    assert!(!v.saga.revealed && v.saga.days_left.is_none(), "no calendar shows");
-    // The discovery starts the countdown that day, with no Telescope standing.
+    assert!(!v.saga.revealed && v.saga.days_left.is_none() && v.saga.year.is_none(), "no calendar shows");
+    // The discovery starts the calendar that day, in Act 2's year, however many retirements came before.
     g.career.flags.insert(timeline::REVEAL_FLAG.into());
     r.advance(&mut g, 1);
     assert!(!crate::modules::projects::completed(&g, "deep_space_telescope"));
-    assert_eq!(r.view(&g).saga.days_left, Some(36_499));
+    let years = r.p.timeline.arrival_year - r.p.timeline.act2_year;
+    assert_eq!(r.view(&g).saga.days_left, Some((years * r.p.economy.days_per_year) as u64 - 1));
 }
 
-/// Retires `n` times (each moves the countdown one gap).
+/// Retires `n` times (each moves the calendar one gap).
 fn retire(r: &crate::Rules, g: &mut GameState, n: u64) {
     for _ in 0..n {
         g.run.enabled_panels.insert("retirement".into());
@@ -76,22 +81,25 @@ fn retire(r: &crate::Rules, g: &mut GameState, n: u64) {
     }
 }
 
-/// Matt's ruling (086): the discovery is career-long; every later timeline's
-/// countdown runs from its first day, Telescope rebuilt or not.
+/// Matt's rulings (086, 216): the discovery is career-long; every later
+/// timeline runs from the calendar's first day, Telescope rebuilt or not, to
+/// the same arrival.
 #[test]
-fn a_later_timelines_countdown_runs_from_its_first_day_without_the_telescope() {
+fn a_later_timeline_runs_from_the_first_year_to_the_same_arrival() {
     let r = rules();
     let mut g = revealed(&r);
     g.career.completed_quests.insert("qdeep_space_telescope".into());
     g.career.seen_events.insert("qdeep_space_telescope".into());
     finish(&r, &mut g, "deep_space_telescope");
+    let arrival = g.saga.timeline.as_ref().unwrap().arrival;
     reach_arrival(&r, &mut g);
     assert_eq!(g.saga.ended, 1);
     assert!(!crate::modules::projects::completed(&g, "deep_space_telescope"), "the timeline's end took the Telescope");
     let t = g.saga.timeline.clone().unwrap();
-    assert_eq!((t.number, t.day), (2, 0), "timeline 2 starts on its first day");
+    assert_eq!((t.number, t.day, t.arrival), (2, 0, arrival), "timeline 2 starts on the first day; the arrival holds");
     let v = r.view(&g);
-    assert_eq!(v.saga.days_left, Some(t.arrival), "the countdown shows at once");
+    assert_eq!(v.saga.year, Some(r.p.timeline.start_year));
+    assert_eq!(v.saga.days_left, Some(t.arrival), "the arrival shows at once");
     assert!(v.projects.iter().any(|p| p.id == "deep_space_telescope" && p.unlocked && !p.completed), "a rebuild is offered");
     // Days and retirements count, never the Telescope; the swarm comes on schedule.
     r.advance(&mut g, 3);
@@ -112,32 +120,135 @@ fn a_later_timelines_countdown_runs_from_its_first_day_without_the_telescope() {
     r.advance(&mut g, 1);
     assert_eq!(g.saga.ended, 2, "the swarm arrives on its day");
     assert_eq!(g.saga.history[1].days, t.arrival);
+    assert_eq!(g.saga.history[1].year, r.p.timeline.arrival_year);
     assert_eq!(g.saga.timeline.as_ref().unwrap().number, 3);
 }
 
+/// Ruling B (Matt, 216): a temporal reset wipes what a retirement does, plus
+/// the calendar, ideology, Attention, Earth Tech and persistent projects; the
+/// mind keeps achievements, programs and loadouts, and the story.
 #[test]
-fn the_swarm_ends_a_timeline_and_the_mind_keeps_what_it_learned() {
+fn the_battle_is_lost_and_the_temporal_reset_wipes_what_the_ruling_lists() {
     let r = rules();
     let mut g = revealed(&r);
     g.career.retirements = 4;
     g.career.best_run_days = 900;
+    g.career.achievements.insert("first_profit".into());
+    g.career.ideology.insert("humanist".into(), f("40"));
+    g.career.adversaries.insert("speculators".into(), Default::default());
     g.saga.science = f("1000");
     r.apply(&mut g, &Action::BuyEarthTech { tech: "boredom_dampers".into() }).unwrap();
-    g.saga.science = f("0");
+    g.saga.science = f("300");
     g.saga.timeline.as_mut().unwrap().science_made = f("4000");
     reach_arrival(&r, &mut g);
-    assert_eq!(g.saga.ended, 1, "the first swarm always wins");
+    assert_eq!(g.saga.ended, 1, "the battle is lost: Earth falls");
     assert_eq!(g.saga.repelled, 0);
+    let end = &g.saga.history[0];
+    assert_eq!(end.outcome, "fell");
+    assert!(end.battle_seed.is_some(), "the battle at the arrival is recorded for the view");
     let t = g.saga.timeline.as_ref().unwrap();
-    assert_eq!(t.number, 2);
-    assert_eq!(g.career.run_number, 1);
-    assert_eq!(g.career.retirements, 0);
-    assert_eq!(g.career.best_run_days, 0);
+    assert_eq!((t.number, t.day), (2, 0));
+    assert_eq!((g.career.run_number, g.career.retirements, g.career.best_run_days), (1, 0, 0));
     assert!(g.career.completed_quests.contains("qpower_boot_sequence"), "quests are kept");
-    assert!(g.saga.techs.contains_key("boredom_dampers"), "a forever tech is kept");
-    assert_eq!(g.saga.science, f("1000"), "science_carry of what was made");
-    assert_eq!(g.saga.history[0].outcome, "fell");
-    assert_eq!(crate::modifiers::modifier(&r, &g, "boredom_growth_mult"), f("0.85"));
+    assert!(g.career.achievements.contains("first_profit"), "achievements are kept");
+    assert!(g.career.ideology.is_empty() && g.career.adversaries.is_empty(), "ideology and Attention wiped");
+    assert_eq!(g.saga.science, f("0"), "Earth Tech wiped");
+    assert!(!g.saga.techs.contains_key("boredom_dampers"), "Earth's tech goes with it");
+    assert_eq!(crate::modifiers::modifier(&r, &g, "boredom_growth_mult"), f("1"));
+}
+
+/// A retirement close to the arrival can't carry the calendar past it: the
+/// gap stops on the arrival's eve, and the fall comes the next day, in the
+/// arrival year (216's review).
+#[test]
+fn a_retirement_never_carries_the_calendar_past_the_arrival() {
+    let r = rules();
+    let mut g = revealed(&r);
+    let arrival = g.saga.timeline.as_ref().unwrap().arrival;
+    g.saga.timeline.as_mut().unwrap().day = arrival - 100;
+    retire(&r, &mut g, 1);
+    assert_eq!(g.saga.timeline.as_ref().unwrap().day, arrival - 1, "the gap stops on the eve");
+    assert_eq!(g.saga.ended, 0);
+    r.advance(&mut g, 1);
+    assert_eq!(g.saga.ended, 1, "the arrival comes the next day");
+    assert_eq!(g.saga.history[0].year, r.p.timeline.arrival_year, "the fall is in the arrival year");
+}
+
+/// The battle at a later timeline's arrival is lost too: Act 2's is unwinnable
+/// (216), and the draft repel waits for Act 3.
+#[test]
+fn every_act_2_arrival_is_a_fall_even_with_earth_tech_to_repel() {
+    let r = rules();
+    let mut g = revealed(&r);
+    for n in 1..=3 {
+        g.saga.timeline.as_mut().unwrap().science_made = f("100000");
+        reach_arrival(&r, &mut g);
+        assert_eq!((g.saga.ended, g.saga.repelled), (n, 0));
+    }
+    assert!(g.saga.history.iter().all(|h| h.outcome == "fell"));
+    let seeds: std::collections::BTreeSet<_> = g.saga.history.iter().map(|h| h.battle_seed.unwrap()).collect();
+    assert_eq!(seeds.len(), 3, "a battle seed a timeline");
+}
+
+/// Ruling B's records (216): the best timeline's credits give a credit
+/// multiplier; each axis's investment record ranks and softens the Fund
+/// cross-penalty that axis takes (Matt, message 6840).
+#[test]
+fn timeline_records_pass_down_a_credit_multiplier_and_softer_cross_penalties() {
+    use crate::modules::ideology;
+    let r = rules();
+    let mut g = revealed(&r);
+    assert_eq!(timeline::credit_mult(&r, &g), f("1"));
+    // Funding pays into the record; what funding another axis takes doesn't.
+    for _ in 0..600 {
+        ideology::fund(&r, &mut g, "rationalist");
+    }
+    ideology::nudge(&mut g, "humanist", f("-5"));
+    assert_eq!(g.career.invested.get("rationalist"), Some(&f("600")));
+    assert!(!g.career.invested.contains_key("humanist") && !g.career.invested.contains_key("nationalist"));
+    g.career.lifetime.credits_earned = f("1000000");
+    reach_arrival(&r, &mut g);
+    let end = g.saga.history[0].clone();
+    assert_eq!(end.credits_earned, f("1000000"));
+    // 1 + bonus × C / (C + half): at C = half, 1 + bonus / 2.
+    let p = &r.p.timeline;
+    let want = f("1") + p.record_credit_bonus * (f("1000000") / (f("1000000") + p.record_credit_half));
+    assert_eq!(timeline::credit_mult(&r, &g), want);
+    assert!(g.career.invested.is_empty(), "the new timeline's investment starts at 0");
+    let rank = timeline::record_rank_for(&r, f("600"));
+    assert!(rank > 0);
+    let factor = timeline::cross_factor(&r, &g, "rationalist");
+    assert_eq!(factor, f("1") / (f("1") + p.record_cross_per_rank * crate::fx::Fx::from_int(rank)));
+    assert_eq!(timeline::cross_factor(&r, &g, "humanist"), f("1"));
+    // Funding Humanist now costs Rationalist less than it costs Nationalist.
+    ideology::fund(&r, &mut g, "humanist");
+    let (rat, nat) = (ideology::score(&g, "rationalist"), ideology::score(&g, "nationalist"));
+    assert!(rat > nat && nat < f("0"), "rationalist {rat:?} nationalist {nat:?}");
+    // Credits are paid times the multiplier.
+    let before = g.amount("credits");
+    crate::modules::attention::produce(&r, &mut g, "test", "credits", f("100"));
+    assert_eq!(g.amount("credits") - before, f("100") * want);
+    // The summary: the first end against none, records before (none) and after.
+    let v = r.view(&g);
+    let s = v.saga.last_end.unwrap();
+    assert!(s.prior.is_none());
+    assert_eq!((s.before.credit_mult, s.after.credit_mult), (f("1"), want));
+    // A worse timeline keeps the record.
+    reach_arrival(&r, &mut g);
+    assert_eq!(timeline::credit_mult(&r, &g), want, "a record is the best timeline's");
+    let s = r.view(&g).saga.last_end.unwrap();
+    assert_eq!(s.prior.unwrap().number, 1);
+    assert_eq!(s.before.credit_mult, s.after.credit_mult, "nothing improved");
+}
+
+#[test]
+fn the_calendar_year_completes_the_countdown_quest() {
+    let r = rules();
+    let mut g = revealed(&r);
+    let c = crate::content::content().event("qcountdown").unwrap();
+    assert!(!crate::modules::events::holds(&r, &g, &c.id, &c.condition));
+    retire(&r, &mut g, 1);
+    assert!(crate::modules::events::holds(&r, &g, &c.id, &c.condition), "one retirement: five years on");
 }
 
 #[test]
@@ -243,10 +354,12 @@ fn a_telescope_fund_grows_nationalist_ideology_a_tenth_faster() {
 }
 
 #[test]
-fn a_later_swarm_can_be_repelled_once_and_returns_entangled() {
+fn from_act_3_a_later_swarm_can_be_repelled_once_and_returns_entangled() {
     let r = rules();
     let mut g = revealed(&r);
     g.saga.ended = 1;
+    // Act 3 reached: the quest before its opener is done (Act 2's battle can't be won yet).
+    g.career.completed_quests.insert("qsilenced".into());
     g.saga.timeline.as_mut().unwrap().science_made = f("3000");
     let t = g.saga.timeline.clone().unwrap();
     reach_arrival(&r, &mut g);
@@ -260,8 +373,8 @@ fn a_later_swarm_can_be_repelled_once_and_returns_entangled() {
     reach_arrival(&r, &mut g);
     let t3 = g.saga.timeline.clone().unwrap();
     assert_eq!(t3.number, 2);
-    // 3,000 made × 0.25 carried × 0.05 days each: 37 days later, then / 1.5.
-    assert_eq!(t3.arrival, (36_500 + 37) * 2 / 3, "(arrival_days + carried) / entangle_mult");
+    let base = timeline::day_of_year(&r, r.p.timeline.arrival_year);
+    assert_eq!(t3.arrival, base * 2 / 3, "the fixed arrival / entangle_mult");
 }
 
 #[test]
@@ -269,9 +382,8 @@ fn a_save_from_before_earth_tech_loads_under_the_new_ids() {
     let r = rules();
     let mut g = revealed(&r);
     set(&mut g, "earth_tech_points", "3");
-    g.career.completed_quests.insert("qearth_tech".into());
     let now = g.to_json();
-    let old = now.replace("qearth_tech", "qearth_science").replace("earth_tech_points", "earth_science");
+    let old = now.replace("earth_tech_points", "earth_science");
     assert_ne!(old, now);
     assert_eq!(GameState::from_json(&old).unwrap().to_json(), now);
 }
@@ -281,18 +393,15 @@ fn techs_need_science_and_their_quest_and_scopes_expire() {
     let r = rules();
     let mut g = revealed(&r);
     g.saga.science = f("5000");
-    assert!(r.apply(&mut g, &Action::BuyEarthTech { tech: "compressed_blocks".into() }).is_err(), "needs 2.2 Earth Tech");
-    g.career.completed_quests.insert("qearth_tech".into());
-    r.apply(&mut g, &Action::BuyEarthTech { tech: "compressed_blocks".into() }).unwrap();
-    assert_eq!(g.saga.science, f("4400"));
+    assert!(r.apply(&mut g, &Action::BuyEarthTech { tech: "consensus_engine".into() }).is_err(), "needs 2.3 Drones");
+    g.career.completed_quests.insert("qswarm_arrives".into());
+    r.apply(&mut g, &Action::BuyEarthTech { tech: "consensus_engine".into() }).unwrap();
+    r.apply(&mut g, &Action::BuyEarthTech { tech: "boredom_dampers".into() }).unwrap();
+    assert_eq!(g.saga.science, f("2700"));
     reach_arrival(&r, &mut g);
     assert_eq!(g.saga.timeline.as_ref().unwrap().number, 2);
-    // Run 1 of the new timeline got the blocks (on top of its usual start).
-    assert!(g.amount("titanium") >= f("20"));
-    assert_eq!(g.saga.techs.get("compressed_blocks"), Some(&0), "next_timeline: one more timeline");
-    reach_arrival(&r, &mut g);
-    assert!(!g.saga.techs.contains_key("compressed_blocks"));
-    assert!(g.saga.pending_start.is_empty() && g.amount("titanium") < f("20"), "the blocks paid once");
+    assert!(!g.saga.techs.contains_key("boredom_dampers"), "a timeline tech ends with its timeline");
+    assert_eq!(g.saga.techs.get("consensus_engine"), Some(&u32::MAX), "a forever tech stays");
 }
 
 #[test]

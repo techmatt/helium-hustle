@@ -110,6 +110,8 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
         }
         Condition::EarthTech { tech } => g.saga.techs.contains_key(tech),
         Condition::TimelinesEnded { count } => g.saga.ended >= *count,
+        Condition::CalendarYear { year } => super::timeline::year(r, g).is_some_and(|y| y >= *year),
+        Condition::BattleWon => g.saga.history.iter().any(|h| h.outcome == "won"),
         Condition::SwarmRepelled => g.saga.repelled >= 1,
         Condition::VaultHolds { resource, amount } => {
             g.saga.vault.get(resource).is_some_and(|v| v >= amount)
@@ -155,6 +157,9 @@ pub fn progress(r: &Rules, g: &GameState, c: &Condition) -> Option<(Fx, Fx)> {
             Some((g.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.science_made), *amount))
         }
         Condition::TimelinesEnded { count } => Some((n(g.saga.ended.into()), n((*count).into()))),
+        Condition::CalendarYear { year } => {
+            super::timeline::year(r, g).map(|y| (Fx::from_int(y), Fx::from_int(*year)))
+        }
         Condition::VaultHolds { resource, amount } => {
             Some((g.saga.vault.get(resource).copied().unwrap_or(Fx::ZERO), *amount))
         }
@@ -193,6 +198,8 @@ pub fn kind(c: &Condition) -> &'static str {
         Condition::EarthTechPoints { .. } => "earth_tech_points",
         Condition::EarthTech { .. } => "earth_tech",
         Condition::TimelinesEnded { .. } => "timelines_ended",
+        Condition::CalendarYear { .. } => "calendar_year",
+        Condition::BattleWon => "battle_won",
         Condition::SwarmRepelled => "swarm_repelled",
         Condition::VaultHolds { .. } => "vault_holds",
         Condition::SuperTimeline => "super_timeline",

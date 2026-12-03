@@ -14,6 +14,7 @@ import {
   newGame,
   pilotStatus,
   setCheatsEnabled,
+  setFastCheat,
   setHideSeenPopups,
   setDevSkip,
   DEV_SKIPS,
@@ -183,6 +184,10 @@ function Debug({ s }: { s: Store }) {
       {s.cheatsEnabled && (
         <div class="cheats" data-testid="cheats">
           <SetQuest names={s.view.names} />
+          <label class="opt-row">
+            <input type="checkbox" id="fast-cheat" checked={s.fastCheat} onChange={(e) => setFastCheat((e.target as HTMLInputElement).checked)} /> All
+            speeds: 50x and 200x without Accelerated Scheduling (on by default; a display switch, nothing in the replay)
+          </label>
           <div class="mock-views-option">
             <p class="muted small">The Timeline and Earth Tech views (UI only, placeholder data): their tiles show while Cheats is on, except in Act 1.</p>
             <MockBar timeline />
