@@ -1,0 +1,9 @@
+skilled: generalist:commit=1
+  Telescope by run 5: 0/8 seeds; median Telescope run 8, career day 9395
+  quests done (seeds, median run): qpower_boot_sequence:8/8 r1, qfirst_shipment:8/8 r1, qfull_load:8/8 r1, qtrade:8/8 r1, qa_voice:4/8 r4, qdeep_space_telescope:4/8 r8
+medium: generalist:commit=1,min_gap=15
+  Telescope by run 5: 0/8 seeds; median Telescope run -, career day -
+  quests done (seeds, median run): qpower_boot_sequence:8/8 r1, qfirst_shipment:8/8 r1, qfull_load:8/8 r1, qtrade:8/8 r1, qa_voice:0/8 r-, qdeep_space_telescope:0/8 r-
+casual: generalist:commit=1,min_gap=110
+  Telescope by run 5: 0/8 seeds; median Telescope run -, career day -
+  quests done (seeds, median run): qpower_boot_sequence:8/8 r1, qfirst_shipment:8/8 r1, qfull_load:8/8 r2, qtrade:0/8 r-, qa_voice:0/8 r-, qdeep_space_telescope:0/8 r-

@@ -1,8 +1,9 @@
 # Strategies
 
-How the skilled sim player decides what a run is for (Matt, 2026-12-01; 197, 199; the
-rulings: [rulings/sim-players.md](rulings/sim-players.md)). It is the one way this repo
-plays skilled. Two parts: a **search** that runs
+How the expert sim player decides what a run is for (Matt, 2026-12-01; 197, 199; the
+rulings: [rulings/sim-players.md](rulings/sim-players.md)). Since 221 the expert runs only
+when Matt asks; the default player everywhere is the generalist ([agents.md](agents.md)),
+which needs no strategies. Two parts: a **search** that runs
 offline, for minutes, and a **player** that plays what the search found in well under a
 second a run, with no rollouts of its own. The player and its model:
 [planner.md](planner.md).
@@ -40,17 +41,17 @@ strategy of each of the ten best line combinations it tried, with its score: a b
 read as it stands. `hh-sim strategy
 show` prints it as play advice.
 
-The skilled player (`agents::skilled`) plays its axis's career entry (`strat=career`,
-`strat=career_humanist`, ...; the Nationalist's where its own is not stored). `hh-sim checkpoints vs ID`
-and `hh-sim strategy read ID` play the entry searched from that checkpoint when one is
-stored. A run with no strategy stored plays `Strategy::default()`: the model's own choices.
+The expert (`agents::expert`) plays its axis's career entry (`strat=career`,
+`strat=career_humanist`, ...; the Nationalist's where its own is not stored). `hh-sim
+strategy read ID` plays the entry searched from that checkpoint when one is stored. A run
+with no strategy stored plays `Strategy::default()`: the model's own choices.
 
-**Stale.** A rules change does not regenerate them. An entry searched on another rules
-revision is stale: it still plays (a strategy is only choices), `strategy show` and
-`strategy read` mark it, and `python scripts/warning_checks.py` reports it (kind
-`checkpoints`). Only the rules revision decides it: an entry's config and content hashes
-are a record (three entries record content `d7f6df47816c70bd`, searched before a content
-edit that left the revision put). One command regenerates every stored start (or the keys named), the career first, each on
+**Stale, and out of routine work (Matt, 2026-12-03; 221).** A rules change does not
+regenerate them, and nothing routine asks it to: reports carry no stale mark or warning.
+An entry searched on another rules revision still plays (a strategy is only choices);
+`strategy show`, `strategy read` and `strategy stale` mark it, for when Matt asks for the
+expert. Only the rules revision decides it: an entry's config and content hashes are a
+record. On request, one command regenerates every stored start (or the keys named), the career first, each on
 the seeds and the axis it was searched on, through the held-out guard (below); it takes
 only `--threads` and `--cold`:
 
@@ -67,10 +68,8 @@ strategy (none: the nearest earlier run's) and tries each choice, lines then tim
 leaves; no `learn` branch. The guard refusing the warm result, or the stored career not
 ending a run on every seed, falls back to the full search; `--cold` goes straight to it.
 
-A checkpoint start is searched from the saved checkpoint as it stands, and the
-checkpoints are made by the Nationalist career's player. When the checkpoints are stale
-too, the order that searches each start once is the career (`strategy search new --seeds
-6 --write`), `checkpoints make`, each checkpoint start, then the other axes. A career's
+A checkpoint start is searched from the saved checkpoint as it stands (made by the
+generalist since 221, so a stored checkpoint start predates today's checkpoints). A career's
 search runs its `learn` branch itself (below), and a warm one tries `learn` both ways in
 its timing pass: a stored `learn` is kept or dropped by the career score, never by omission.
 

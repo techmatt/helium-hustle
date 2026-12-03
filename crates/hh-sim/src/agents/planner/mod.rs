@@ -1,4 +1,4 @@
-//! The economy model the skilled player plans with (188, 189; docs/planner.md): [`model`]
+//! The economy model the expert plans with (188, 189; docs/planner.md): [`model`]
 //! is the flow model read from content and the config, [`under`] the planner that decides
 //! what the program author builds and researches from it (under every author since 200;
 //! `econ=0` is refused in `agents::build`). This file

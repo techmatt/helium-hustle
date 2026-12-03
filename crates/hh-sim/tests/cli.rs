@@ -130,10 +130,10 @@ const PINNED: &[(&str, u64, &str)] = &[
     ("random", 2, "dbdd53b275170444"),
     ("greedy", 1, "73c66147521a7f1d"),
     ("greedy", 2, "c36dbd0b5afc0cd2"),
-    ("author", 1, "23a01bed06a9cc7c"),
-    ("author", 2, "7c613c3acc208d06"),
-    ("casual", 1, "53078c1231756ec8"),
-    ("casual", 2, "7eacec55ee087235"),
+    ("author", 1, "1a0d0abae21ba4a1"),
+    ("author", 2, "6222191a78df4348"),
+    ("casual", 1, "73a10f8b3b60bed7"),
+    ("casual", 2, "4766738707ca7598"),
     ("handsoff", 1, "23a01bed06a9cc7c"),
     ("handsoff", 2, "7c613c3acc208d06"),
 ];
@@ -163,16 +163,21 @@ impl Drop for FullView {
     }
 }
 
-const LADDER_PLAYERS: &str = "random,greedy,author=author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career,min_gap=15,casual=author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career,min_gap=110,handsoff";
+const LADDER_PLAYERS: &str = "random,greedy,author=generalist:commit=1,min_gap=15,casual=generalist:commit=1,min_gap=110,handsoff";
 
 /// The experiment specs and [`LADDER_PLAYERS`] spell the tiers out by hand: each `author=`
 /// is medium's spec and each `casual=` casual's (`agents::medium`, `casual`), or a read
-/// plays a player no tier is.
+/// plays a player no tier is. The hands-off read's is the expert at medium's looks, as the
+/// hands-off player's own runs before `if` (221).
 #[test]
 fn the_experiment_specs_spell_the_tiers_as_the_code_does() {
-    let medium = format!("author={}", hh_sim::agents::medium(Some(1)));
     let casual = format!("casual={}", hh_sim::agents::casual(Some(1)));
     let check = |what: &str, players: Vec<String>| {
+        let medium = if what.ends_with("handsoff.json") {
+            format!("author={},min_gap={}", hh_sim::agents::expert(Some(1)), hh_sim::agents::MEDIUM_GAP)
+        } else {
+            format!("author={}", hh_sim::agents::medium(Some(1)))
+        };
         for p in players {
             if p.starts_with("author=") {
                 assert_eq!(p, medium, "{what}");
@@ -394,7 +399,7 @@ fn the_planners_model_holds_all_content() {
 /// opening's script plays and buys nothing off its list.
 #[test]
 fn the_planner_under_the_author_and_the_reference_opening_play() {
-    let econ = hh_sim::agents::skilled(Some(1));
+    let econ = hh_sim::agents::expert(Some(1));
     let out = run(&grid("trace", &econ, &["--seeds", "1", "--max-ticks", "150"])).unwrap();
     assert!(out.contains("replay ok"), "{out}");
     assert!(out.contains("goal qpower_boot_sequence") && out.contains("strategy {spare steps"), "the planner's note names its goal and its strategy: {out}");
@@ -422,7 +427,7 @@ const ECON_PIN: &str = "7b873c326dbca964";
 fn the_planner_under_the_author_is_pinned() {
     let _v = view_lock();
     let dir = root("out/hh-sim-tests/econ");
-    let econ = hh_sim::agents::skilled(Some(1));
+    let econ = hh_sim::agents::expert(Some(1));
     let mut a = grid("experiment", &econ, &["--out", &dir, "--max-ticks", "400"]);
     let i = a.iter().position(|x| x == "--seeds").unwrap();
     a[i + 1] = "1".into();
@@ -431,6 +436,26 @@ fn the_planner_under_the_author_is_pinned() {
     let v: serde_json::Value = serde_json::from_str(games.lines().next().unwrap()).unwrap();
     assert_eq!(v["replay_ok"], true);
     assert_eq!(v["fingerprint"], ECON_PIN, "the planner under the author played another game (ECON_PIN's doc)");
+}
+
+/// The generalist's own play, pinned (221): 1,000 days of run 1 on seed 1. A refactor of
+/// `agents/generalist.rs` or its cases table keeps it; a change to how it plays moves it:
+/// copy the new one from the failing assertion.
+const GENERALIST_PIN: &str = "7593e3eac2f8277d";
+
+#[test]
+fn the_generalist_is_pinned() {
+    let _v = view_lock();
+    let dir = root("out/hh-sim-tests/generalist");
+    let spec = hh_sim::agents::skilled(Some(1));
+    let mut a = grid("experiment", &spec, &["--out", &dir, "--max-ticks", "1000"]);
+    let i = a.iter().position(|x| x == "--seeds").unwrap();
+    a[i + 1] = "1".into();
+    run(&a).unwrap();
+    let games = std::fs::read_to_string(format!("{dir}/games.jsonl")).unwrap();
+    let v: serde_json::Value = serde_json::from_str(games.lines().next().unwrap()).unwrap();
+    assert_eq!(v["replay_ok"], true);
+    assert_eq!(v["fingerprint"], GENERALIST_PIN, "the generalist played another game (GENERALIST_PIN's doc)");
 }
 
 #[test]
@@ -935,4 +960,18 @@ fn vs_human_skilled_reads_an_older_record_and_today_replays_best_effort() {
     std::fs::write(&bad, format!("{}\n{buy}\n{}\n", lines[0], lines[1..].join("\n"))).unwrap();
     let out = run(&args(&["playlog", &bad, "--today"])).unwrap();
     assert!(out.contains("First stops working: run 1 day 1 (tick 1): Buy Data Center skipped,") && out.contains("short"), "{out}");
+}
+
+/// 221: the saved debug checkpoints are rebuilt automatically when the rules, the config
+/// or the player move (Matt, 2026-12-03): stale ones are written into the tree here, to be
+/// committed with the change; the stale-checkpoint warning is the backstop.
+#[test]
+#[ignore = "slow lane: rebuilds stale debug checkpoints (one generalist career, seconds)"]
+fn stale_checkpoints_are_rebuilt() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..");
+    if let Some(why) = hh_sim::checkpoints::stale(&root).unwrap() {
+        eprintln!("checkpoints stale ({why}): rebuilding into {}", hh_sim::checkpoints::DIR);
+        hh_sim::checkpoints::rebuild(&root).unwrap();
+        assert_eq!(hh_sim::checkpoints::stale(&root).unwrap(), None);
+    }
 }

@@ -44,12 +44,14 @@ impl Seat {
     }
 }
 
-/// The players the toolbar offers, weakest first: name, what it is (with an ideology, see
-/// [`ideology_says`]). All three are the one player (200), handicapped below skilled.
+/// The players the toolbar offers, weakest first, the expert last and never the default
+/// (221): name, what it is (with an ideology, see [`ideology_says`]). The first three are
+/// the generalist (Matt, 2026-12-03), handicapped below skilled.
 pub const PLAYERS: &[(&str, &str)] = &[
-    ("casual", "the skilled player looking at most once every 110 days (with an ideology: committed to it; with none: to the Nationalist)"),
-    ("medium", "the skilled player looking at most once every 15 days (with an ideology: committed to it; with none: to the Nationalist)"),
-    ("skilled", "the skilled player: the author with the economy planner under it, on its searched strategies (with an ideology: committed to it; with none: to the Nationalist)"),
+    ("casual", "the generalist looking at most once every 110 days (with an ideology: committed to it; with none: to the Nationalist)"),
+    ("medium", "the generalist looking at most once every 15 days (with an ideology: committed to it; with none: to the Nationalist)"),
+    ("skilled", "the generalist: a plain heuristic player, no search (with an ideology: committed to it; with none: to the Nationalist)"),
+    ("expert", "the expert: the author with the economy planner under it, on its searched strategies, run on request (with an ideology: committed to it; with none: to the Nationalist)"),
 ];
 
 /// The ideologies the toolbar offers: `none`, then the axes (`hh_core::content::AXES`).
@@ -66,15 +68,16 @@ pub fn ideology_says(id: &str) -> String {
 }
 
 /// The agent spec for a player and an ideology (player strategy, docs/rulings/sim.md):
-/// the one player's tier (`agents::{casual, medium, skilled}`) committed to the axis, as
-/// `hh-sim axes`. With none it commits to the default axis: uncommitted it funds no rank
+/// the player's tier (`agents::{casual, medium, skilled, expert}`) committed to the axis,
+/// as `hh-sim axes`. With none it commits to the default axis: uncommitted it funds no rank
 /// and stalls at 1.5.
 pub fn spec(player: &str, ideology: &str) -> Result<String, String> {
     let tier: fn(Option<usize>) -> String = match player {
         "casual" => crate::agents::casual,
         "medium" => crate::agents::medium,
         "skilled" => crate::agents::skilled,
-        _ => return Err(format!("autoplayer: unknown player {player:?} (casual, medium, skilled)")),
+        "expert" => crate::agents::expert,
+        _ => return Err(format!("autoplayer: unknown player {player:?} (casual, medium, skilled, expert)")),
     };
     let k = if ideology == "none" {
         crate::agents::SKILLED_AXIS
@@ -184,10 +187,10 @@ mod tests {
 
     #[test]
     fn specs_name_the_plans() {
-        assert_eq!(spec("skilled", "none").unwrap(), "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career,acts=9");
-        assert_eq!(spec("casual", "none").unwrap(), "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career,min_gap=110,acts=9");
-        assert_eq!(spec("medium", "humanist").unwrap(), "author:econ=1,cond=0,commit=2,fund_procs=3,plan=econ_arc,strat=career_humanist,min_gap=15,acts=9");
-        assert_eq!(spec("skilled", "rationalist").unwrap(), "author:econ=1,cond=0,commit=3,fund_procs=3,plan=econ_arc,strat=career_rationalist,acts=9");
+        assert_eq!(spec("skilled", "none").unwrap(), "generalist:commit=1,acts=9");
+        assert_eq!(spec("casual", "none").unwrap(), "generalist:commit=1,min_gap=110,acts=9");
+        assert_eq!(spec("medium", "humanist").unwrap(), "generalist:commit=2,min_gap=15,acts=9");
+        assert_eq!(spec("expert", "rationalist").unwrap(), "author:econ=1,cond=0,commit=3,fund_procs=3,plan=econ_arc,strat=career_rationalist,acts=9");
         assert!(spec("oracle", "none").is_err() && spec("medium", "x").is_err());
         for (p, _) in PLAYERS {
             for i in ideologies() {
@@ -196,9 +199,12 @@ mod tests {
         }
     }
 
-    /// 204: from 1.6's checkpoint, the live players play on past the reveal: 2.2 done and
-    /// Earth Tech earned within 3,000 days (2.1 passes on the calendar alone, 216). Without `acts` (200 to 203) the planner had no
-    /// goal past Act 1 and its later-act hand was off: it sat at 2.1 with none.
+    /// 204: from 1.6's checkpoint, the expert plays on past the reveal: more Act 2 quests
+    /// done than without `acts`, and Earth Tech earned, within 3,000 days. Without `acts`
+    /// (200 to 203) the planner had no goal past Act 1 and its later-act hand was off. (221:
+    /// the checkpoint is the generalist's now, run 4, and from it the expert does 2.1 alone in
+    /// that time, where from the expert's own run-3 checkpoint it did 2.2 too; the generalist
+    /// need only get through Act 1, Matt 2026-12-03.)
     #[test]
     #[ignore = "slow lane: two careers from 1.6's checkpoint past the reveal (~1 s release, ~15 s debug)"]
     fn the_live_players_play_past_act_1() {
@@ -207,7 +213,8 @@ mod tests {
         let cp = crate::checkpoints::load(&dir, "qdeep_space_telescope").unwrap();
         let g0 = GameState::from_json(&cp.state).unwrap();
         let mut reached = Vec::new();
-        for spec_of in [spec("medium", "none").unwrap(), spec("medium", "none").unwrap().replace(",acts=9", "")] {
+        let medium_expert = format!("{},min_gap={},acts=9", agents::expert(Some(agents::SKILLED_AXIS)), agents::MEDIUM_GAP);
+        for spec_of in [medium_expert.clone(), medium_expert.replace(",acts=9", "")] {
             let mut g = g0.clone();
             let mut live = Live::new(g.clone(), "medium", "none").unwrap();
             live.seat = Seat::new(agents::build(&spec_of, g.seed).unwrap());
@@ -221,21 +228,21 @@ mod tests {
             play(&r, &mut live, &mut g, 3000);
             reached.push((g.career.completed_quests.len() - at, g.saga.science));
         }
-        // 2.1 The Countdown is the calendar's alone (216: reach 2125), so both pass it;
-        // 2.2 is the first a player must act for.
-        assert!(reached[0].0 >= 2 && reached[0].1 > hh_core::Fx::ZERO, "with acts: past 2.2, Earth Tech earned: {reached:?}");
-        assert_eq!(reached[1].0, 1, "without acts it sits at 2.2 (the bug's control): {reached:?}");
+        assert!(reached[0].0 >= 1 && reached[0].1 > hh_core::Fx::ZERO, "with acts: an Act 2 quest done, Earth Tech earned: {reached:?}");
+        assert!(reached[0].0 > reached[1].0, "without acts it does less (the bug's control): {reached:?}");
     }
 
-    /// The skilled seat (191: the planner under the author; 197: on its stored
-    /// strategies, no rollouts) plays from the page's state too.
+    /// The skilled seat (the generalist, 221) and the expert's (191: the planner under the
+    /// author; 197: on its stored strategies, no rollouts) play from the page's state too.
     #[test]
-    fn the_skilled_seat_plays_live() {
-        let (r, mut g) = fresh(5);
-        let mut live = Live::new(g.clone(), "skilled", "none").unwrap();
-        let acted = play(&r, &mut live, &mut g, 200);
-        let built = g.career.lifetime.buildings_built + g.run.stats.buildings_built;
-        assert!(acted > 3 && built > 0, "{acted} actions, {built} built");
+    fn the_skilled_and_expert_seats_play_live() {
+        for player in ["skilled", "expert"] {
+            let (r, mut g) = fresh(5);
+            let mut live = Live::new(g.clone(), player, "none").unwrap();
+            let acted = play(&r, &mut live, &mut g, 200);
+            let built = g.career.lifetime.buildings_built + g.run.stats.buildings_built;
+            assert!(acted > 3 && built > 0, "{player}: {acted} actions, {built} built");
+        }
     }
 
     #[test]

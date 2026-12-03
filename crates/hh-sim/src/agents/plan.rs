@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 
 use super::author::Directives;
 
-/// The skilled player's plan (`plan=econ_arc`; 189, the skilled tier since 191): the
+/// The expert's plan (`plan=econ_arc`; 189, the skilled tier since 191): the
 /// three-run arc, hand-written, built in (native and wasm play the committed file).
 pub const ECON_ARC: &str = "econ_arc";
 const ECON_ARC_JSON: &str = include_str!("../../../../configs/sim/plans/econ_arc.json");

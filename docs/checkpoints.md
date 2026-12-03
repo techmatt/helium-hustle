@@ -6,19 +6,20 @@ tool: no rule or content reads one.
 
 ## What they are
 
-One career of the skilled player (`agents::skilled`, committed to the Nationalist, its tools
-on: `vs::skilled_player`) on one fixed seed, played natively, with a save written:
+One career of the skilled player, the generalist (`agents::skilled`, committed to the
+Nationalist: `vs::skilled_player`; Matt, 2026-12-03; 221), on one fixed seed, played
+natively, with a save written:
 
 - **as each Act 1 quest becomes current** (file `<quest id>.json`): Debug's *Set current
   quest* loads it. A quest with no checkpoint (the later acts) is still played live in the
   page (`gameAtQuest`, `web/src/autoplay.ts`).
 - **for each named checkpoint** in `configs/sim/checkpoints.json`: a moment in that same
-  career (`when`: the first moment of run `run`, or with `project_unfunded` the first at
-  which that project is open with nothing paid) and its **overrides**, a list of cheat
-  actions (`Action::Cheat`'s JSON) applied to the save. The debug menu lists it under
-  *Start from* (Cheats on). `run3_telescope` ("Run 3: Telescope") is run 3's start, holding
-  what runs 1 and 2 left, with the Telescope's four costs overridden. (What the career
-  researches and builds, and what run 3 does from here: docs/strategies.md, *Known weak*.)
+  career (`when`: the first moment of run `run` or a later one, or with `project_unfunded`
+  the first at which that project is open with nothing paid) and its **overrides**, a list
+  of cheat actions (`Action::Cheat`'s JSON) applied to the save. The debug menu lists it
+  under *Start from* (Cheats on). `run3_telescope` ("Telescope opens") is the moment the
+  Telescope opens (the first run from 3 on in which it does), holding what the runs
+  before left, with the Telescope's four costs overridden.
 
 An override changes that one game only: it is a cheat in the game's own state and action
 list (`project_costs` sets `GameState::cost_overrides`, docs/rules/README.md, *Cheats*), so
@@ -35,18 +36,22 @@ cargo run --release -p hh-sim -- checkpoints make
 ```
 
 About a second; it rewrites every file and the index, and checks each file's actions replay
-to its state. It fails (files still written) when the career no longer fits: run 2 must reach
-rank 5, the arc must complete (the main quest moves past Act 1) and every named checkpoint
-must come due. It names any file an earlier career left that the index no longer lists (delete
-it). Then `checkpoints make --find FIRST..LAST` plays seeds in turn and names the
-first that fits, to set as `seed` in `configs/sim/checkpoints.json`.
+to its state. It reports the career's first rank 5 (run and day). It fails (files still
+written) when the career no longer fits: the arc must complete (the main quest moves past
+Act 1) and every named checkpoint must come due. It names any file an earlier career left
+that the index no longer lists (delete it). Then `checkpoints make --find FIRST..LAST`
+plays seeds in turn and names the first that fits, to set as `seed` in
+`configs/sim/checkpoints.json`.
 
-**Stale checkpoints.** A rules change does not regenerate them. One made on another rules
-revision (or config) is *stale*: the debug menu marks it, and it still loads when the engine
-can read its state. It then plays on under today's rules but keeps the config in its state
-(the log's header gives that config beside this build's hash), and its log no longer replays
-from the seed. `python scripts/warning_checks.py` reports ones made on another rules
-revision (kind `checkpoints`); one stale by its config alone only the debug menu marks.
+**Rebuilt automatically (Matt, 2026-12-03; 221).** One made on another rules revision,
+config or player spec is *stale* (a change to how the generalist plays under the same spec
+is not seen: rebuild by hand, `checkpoints make`) (`checkpoints::stale`). The full lane (`cargo test-all`, the
+slow test `stale_checkpoints_are_rebuilt`) rebuilds stale ones into the tree, to commit with
+the change that moved them. As a backstop the debug menu marks one from another revision,
+and still loads it when the engine can read its state (it plays on under today's rules but
+keeps the config in its state, and its log no longer replays from the seed); `python
+scripts/warning_checks.py` reports ones made on another rules revision (kind
+`checkpoints`).
 
 **Adding one.** A row in `named` (id, name, `when`, `overrides`), then regenerate. A new
 kind of moment is a field on `When` in `crates/hh-sim/src/checkpoints.rs`; a new kind of
@@ -71,12 +76,13 @@ the last snapshot had paid into each project), so the log a prompt means is one 
 cargo run --release -p hh-sim -- checkpoints vs run3_telescope LOG.jsonl
 ```
 
-plays the skilled player on from the checkpoint file (the same state, so the same seed and
-override; on the strategies searched from that checkpoint when stored, else the career's:
-[strategies.md](strategies.md), whose `strategy read ID` plays it on many seeds) for as many days as the log has (`--days N`; with no log, the skilled side alone)
+plays the skilled player (the generalist) on from the checkpoint file (the same state, so
+the same seed and override; `--agent SPEC` for the expert on that checkpoint's stored
+strategies, [strategies.md](strategies.md)) for as many days as the log has (`--days N`;
+with no log, the skilled side alone)
 and prints, every `--every` days (default 10), what each side has paid of each of the
 project's costs and the credits each has earned since the checkpoint (`--project` for
-another project than the override's; `--agent SPEC` for another player). Both sides are read
+another project than the override's). Both sides are read
 from play record snapshots (the `funding` field, about every 10 run days), the human's
 straight from the log with no replay, so an old log still reads after a rules change. It
 warns when the log names another checkpoint or the revisions differ: the skilled side always
@@ -85,5 +91,4 @@ build, so one read of it serves every log on that revision. `vs` prints totals o
 `--dump FILE` also writes the sim side's play as JSON lines, in order: its record lines
 (snapshots, events), each action it applied (`kind: action`: purchases, research, program
 edits) and its note whenever that changed (`kind: note`, written ahead of that look's actions). Which
-run and day each checkpoint sits at: `index.json` (`hh-sim strategy show` names those of
-the checkpoints with strategies stored).
+run and day each checkpoint sits at: `index.json`.

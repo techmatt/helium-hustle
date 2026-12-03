@@ -12,10 +12,11 @@ Each player has one job (131): balance work reads the tiers, the fixtures guard 
 |---|---|---|
 | `random` | **Fixture**: uniform actions; replay, refusal and robustness floor | ladder, `PINNED` |
 | `greedy` | **Fixture**: the builder alone (no programs, projects or retirement) | ladder, `PINNED` |
-| `casual` (`agents::casual(k)`: skilled's spec plus `min_gap=110`) | **Casual tier** (200): the one player at sparse looks (`agents::CASUAL_GAP`) | ladder, the judge (`balance.json`), the live autoplayer |
-| `author` (`agents::medium(k)`: skilled's spec plus `min_gap=15`) | **Medium tier** (200): the one player at sparser looks than skilled (`agents::MEDIUM_GAP`), on the same stored strategies | ladder, the judge, `axes` medium, the live autoplayer |
-| `handsoff` | **Measure**: Act 1's exit, automation alone ([rulings/sim.md](rulings/sim.md)); medium (Nationalist) until `if` opens; its own read starts with `if` open (`experiments/handsoff.json`, 203) | `handsoff.json`'s *Hands-off* (the ladder's reads medium against itself), `HANDSOFF_PIN` |
-| skilled (`agents::skilled(k)`: `author:econ=1,cond=0,commit=k,fund_procs=3,plan=econ_arc,strat=<start>`) | **Skilled tier** (Matt, 191), the one player at full strength: the planner under the author ([planner.md](planner.md)) on its stored strategies ([strategies.md](strategies.md)); `tool=0,promote=0` plays it with no boredom tool and no Promote | `axes` skilled, `vs-human --skilled`, the live autoplayer's skilled and Set current quest (both Nationalist when no axis is named) |
+| `casual` (`agents::casual(k)`: skilled's spec plus `min_gap=110`) | **Casual tier** (200, 221): the generalist at sparse looks (`agents::CASUAL_GAP`) | ladder, the judge (`balance.json`), the live autoplayer, `hh-sim generalist` |
+| `medium` (`agents::medium(k)`: skilled's spec plus `min_gap=15`) | **Medium tier** (200, 221): the generalist at sparser looks than skilled (`agents::MEDIUM_GAP`) | ladder, the judge, `axes` medium, the live autoplayer, `hh-sim generalist` |
+| `handsoff` | **Measure**: Act 1's exit, automation alone ([rulings/sim.md](rulings/sim.md)); the expert at medium's looks (Nationalist) until `if` opens (221: its loadout needs the Blueprint Archive the expert finishes in run 1); its own read starts with `if` open (`experiments/handsoff.json`, 203) | `handsoff.json`'s *Hands-off* (the ladder's reads it against the generalist medium), `HANDSOFF_PIN` |
+| skilled (`agents::skilled(k)`: `generalist:commit=k`) | **Skilled tier** (Matt, 2026-12-03; 221), the generalist at full strength (below): the default player everywhere | `axes` skilled, `vs-human --skilled`, the live autoplayer's skilled, Set current quest and the checkpoints (Nationalist when no axis is named), `hh-sim generalist` |
+| expert (`agents::expert(k)`: `author:econ=1,cond=0,commit=k,fund_procs=3,plan=econ_arc,strat=<start>`) | **The expert** (Matt, 191; on request since 221): the planner under the author ([planner.md](planner.md)) on its stored strategies ([strategies.md](strategies.md)); `tool=0,promote=0` plays it with no boredom tool and no Promote | the live autoplayer's last choice, `ECON_PIN`, `strategy`, `--agent` |
 | reference opening (`axes::REFERENCE_SPEC`) | **Yardstick** (189): the author on a fixed script ([planner.md](planner.md)) | `axes --reference` |
 | human models (`configs/sim/humans.json`) | **Human model**: real minutes from looks; not a player | ladder `--humans`, `vs-human` |
 
@@ -66,19 +67,21 @@ at each look (`Author::follow_plan`).
   (`casual=author:min_gap=110`); an unknown knob is an error.
 - **Agent code is player code** ([rulings/sim.md](rulings/sim.md)).
 - **Pinned games.** An agent edit changes how a player plays, not the game: no
-  `RULES_REVISION` bump. Agent edits are guarded by the pinned games (`PINNED`, `HANDSOFF_PIN` and
-  the skilled player's `ECON_PIN`, in `crates/hh-sim/tests/cli.rs`): a refactor keeps them.
+  `RULES_REVISION` bump. Agent edits are guarded by the pinned games (`PINNED`, `HANDSOFF_PIN`,
+  the generalist's `GENERALIST_PIN` and the expert's `ECON_PIN`, in
+  `crates/hh-sim/tests/cli.rs`): a refactor keeps them.
 
 | Rung | What it does |
 |---|---|
 | `random` | Each look, `actions` times: one action uniform over what the view offers (`Random::act`); the pad hand below; retires with chance 1 in `retire_odds` a look; looks every `every` ticks. |
 | `greedy` | The **builder**: buys the best-scored building it can afford (land included), up to `buys` a look, never saving; the cheapest affordable research; one command on the first program with every processor, chosen afresh each look. No projects, no voluntary retirement. Looks again when its target comes within reach, at most `max_gap` ticks on. |
-| `author` | The **one player** ([author.md](author.md)): the planner under it picks what to build and research (no builder weights, no research lists; `econ=0`, the plain author, is refused, 200); condition programs kept in the library; projects, ideology, Dream, market; retires a stale run. |
-| `handsoff` | **Automation alone**: medium's until `if` opens, then from the next run the best known loadout (`configs/sim/handsoff_loadout.txt`, below) at each reset; its one hand is a stale-run retirement. |
+| `generalist` | The **default player** (221, below): plain heuristics, no search, no stored strategy. |
+| `author` | The **expert** ([author.md](author.md)): the planner under it picks what to build and research (no builder weights, no research lists; `econ=0`, the plain author, is refused, 200); condition programs kept in the library; projects, ideology, Dream, market; retires a stale run. |
+| `handsoff` | **Automation alone**: the expert at medium's looks until `if` opens, then from the next run the best known loadout (`configs/sim/handsoff_loadout.txt`, below) at each reset; its one hand is a stale-run retirement. |
 
 Knobs and defaults: each rung's `KNOBS` and `k.get(name, default)` calls (`hh-sim agents`).
 
-Research: the planner's pick (handsoff inherits it), never
+Research (the expert's): the planner's pick (handsoff inherits it), never
 `agents::NEVER_BUY`.
 
 ## The builder (`builder.rs`)
@@ -111,11 +114,45 @@ always needs a Refinery and a hand look), and a pad it empties takes
 its cargo pick in the same look (else the standing cycle reloads the old good). The hands-off loadout
 sets `set pads he3 up to 1`.
 
+## The generalist (`generalist.rs`)
+
+The default player (Matt, 2026-12-03; 221; the rulings:
+[rulings/sim-players.md](rulings/sim-players.md)): casual, medium and skilled are it at
+other looks. A boring, heuristic player: nothing searched or stored,
+so a rules change needs nothing regenerated. Its **objective** is the main quest's next
+step read from the quest's condition (a building, a cargo, trade credits, a rank, a
+project). At each look:
+
+- **Builds**, the first that applies (the full order: the module doc of
+  `generalist.rs`): the quest's building; the bottleneck's cheapest maker (a resource
+  consumed faster than made, the worst first: starve nothing); a building that raises
+  boredom's cap once boredom is past half of it; the objective's line (a pad and its good's
+  maker for a cargo; for a rank, processors and labs while its Fund research is locked);
+  the export line; pads and makers that keep goods moving; then *a bit of everything*,
+  the useful building of fastest payback (under a rank or project, only within `payback`
+  days). Each target is resolved to what it needs first (energy, storage, a maker over
+  buying an input).
+- **Research:** cheap research first, then the objective's (a rank's Fund research), then
+  the table's, then the cheapest. While a rank is funded, no science is bought with credits.
+- **Programs:** loads for the goods on hand, a launch; buys of what the target is short
+  (science last); the best credit command. For a rank, Fund takes `fund_share` percent of
+  the processors, paused while it saves for a processor.
+- **Projects:** the objective's project takes the excess, credits first.
+- **Retires** when nothing has moved (buildings, research, projects, scores, science) for
+  `stale_days`; labs and Fund move those most looks, so boredom ends most runs.
+
+**Special cases** (`generalist/cases.rs`; it names no building, command or research
+elsewhere; `hh-sim agents` prints the table), each row with its why: propellant made once
+shipping; an ice stock; two buildings skipped; one research early.
+
+**Readouts, not bars** (`hh-sim generalist`): per seed, the run and day of each Act 1 main
+quest; per tier, the Telescope by run 5 (the bar, Matt) on how many seeds.
+
 ## The program author (`author.rs`)
 
-The one player (200): casual, medium, hands-off (before `if`) and skilled are this author
-with the planner under it, at other looks and strategies (`agents::{casual, medium,
-skilled}`). Its target, programs, research and projects are in [author.md](author.md).
+The expert: the author with the planner under it, on its stored strategies
+(`agents::expert`). Its target, programs, research and projects are in
+[author.md](author.md).
 
 ## When it looks
 

@@ -2,7 +2,7 @@
   "name": "ladder",
   "note": "The agent ladder in game time: each player looks whenever a decision is useful and skips stretches that need none; careers of 20 retirements from a new game, run 1 scored against reference/scenarios/run1_fresh.json's objectives. Real time is projected by the human models in `humans`.",
   "configs": ["configs/baseline.json"],
-  "agents": ["random", "greedy", "author=author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career,min_gap=15", "casual=author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career,min_gap=110", "handsoff"],
+  "agents": ["random", "greedy", "author=generalist:commit=1,min_gap=15", "casual=generalist:commit=1,min_gap=110", "handsoff"],
   "humans": ["careful", "mixed", "brisk"],
   "seeds": 3,
   "first_seed": 1,

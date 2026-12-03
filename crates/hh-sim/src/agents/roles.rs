@@ -1,8 +1,10 @@
 //! Content rows found by the part they play (197): the command that loads pads, the one
 //! that buys a resource, an axis's boredom tool, the building that makes science. The
-//! skilled player's code asks here and names no building, command or research itself
-//! (a test holds it to that: `the_skilled_player_names_no_content`), so a renamed or new
-//! row is picked up from `content/`, and a content variant plays without a code change.
+//! expert's code asks here and names no building, command or research itself (a test
+//! holds it to that: `the_sim_players_name_no_content`), so a renamed or new row is picked
+//! up from `content/`, and a content variant plays without a code change. The rule binds
+//! the expert (Matt, 2026-12-03); the generalist asks here too and names content only in
+//! its special-case table (`generalist/cases.rs`), which the test leaves out.
 //!
 //! Each answer is read from the row's own fields (its effect, what it costs and makes,
 //! what it requires, its ideology tag): no ids here either, outside the test that pins
@@ -179,16 +181,17 @@ mod tests {
         assert!(only_a_flag("programming") && !only_a_flag("liquid_cooling"));
     }
 
-    /// Bar D (197): no source file the skilled player runs names a building, a command or
-    /// a research of content (a string literal equal to one's id), outside its tests.
+    /// Bar D (197): no source file the expert runs names a building, a command or a
+    /// research of content (a string literal equal to one's id), outside its tests; nor
+    /// does the generalist outside its special-case table (221).
     /// `builder.rs` holds the `greedy` fixture's weights and the Blueprints list
     /// (docs/planner.md, *Names*).
     #[test]
-    fn the_skilled_player_names_no_content() {
+    fn the_sim_players_name_no_content() {
         let c = content();
         let ids: Vec<&str> = c.buildings.iter().map(|b| b.id.as_str()).chain(c.commands.iter().map(|x| x.id.as_str())).chain(c.research.iter().map(|r| r.id.as_str())).collect();
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
-        let files = ["agents/mod.rs", "agents/roles.rs", "agents/strategy.rs", "agents/plan.rs", "agents/author.rs", "agents/author/directives.rs", "agents/author/plan_follow.rs", "agents/author/templates.rs", "agents/planner/mod.rs", "agents/planner/econ.rs", "agents/planner/model.rs", "agents/planner/under.rs", "agents/planner/under/chains.rs", "agents/planner/under/goal.rs", "agents/side.rs", "strategize.rs"];
+        let files = ["agents/mod.rs", "agents/roles.rs", "agents/strategy.rs", "agents/plan.rs", "agents/author.rs", "agents/author/directives.rs", "agents/author/plan_follow.rs", "agents/author/templates.rs", "agents/planner/mod.rs", "agents/planner/econ.rs", "agents/planner/model.rs", "agents/planner/under.rs", "agents/planner/under/chains.rs", "agents/planner/under/goal.rs", "agents/side.rs", "strategize.rs", "agents/generalist.rs"];
         let mut found = Vec::new();
         for f in files {
             let text = std::fs::read_to_string(root.join(f)).unwrap_or_else(|e| panic!("{f}: {e}"));
@@ -207,6 +210,6 @@ mod tests {
                 }
             }
         }
-        assert!(found.is_empty(), "content named in the skilled player's code:\n{}", found.join("\n"));
+        assert!(found.is_empty(), "content named in a sim player's code (the generalist's belongs in cases.rs):\n{}", found.join("\n"));
     }
 }

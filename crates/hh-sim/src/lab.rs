@@ -313,7 +313,10 @@ pub fn run(cmd: &str, args: &[String]) -> Result<String, Fail> {
             }
         }
         "agents" | "speed" if !args.is_empty() => usage(format!("{cmd} takes no options")),
-        "agents" => Ok(crate::agents::RUNGS.iter().map(|(k, w)| format!("{k:<8} {w}\n")).collect()),
+        "agents" => {
+            let rungs: String = crate::agents::RUNGS.iter().map(|(k, w)| format!("{k:<8} {w}\n")).collect();
+            Ok(format!("{rungs}\nthe generalist's special cases (agents/generalist/cases.rs):\n{}\n", crate::agents::generalist::cases::table()))
+        }
         "speed" => Ok(format!("{}\n", speed_line())),
         _ => usage(format!("unknown command {cmd:?}")),
     }

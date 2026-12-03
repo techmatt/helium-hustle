@@ -1,0 +1,60 @@
+skilled: generalist:commit=1
+  seed  power_bootfirst_ship full_load     trade   a_voicedeep_space
+  3663       r1:61    r1:210    r1:602    r1:915   r4:1223    r8:611  (runs 8, career day 9170, best rank by run [0, 4, 4, 5, 0, 0, 0, 0])
+  3664       r1:61    r1:210    r1:599    r1:924   r4:1201    r9:533  (runs 9, career day 10750, best rank by run [0, 4, 4, 5, 0, 0, 0, 0, 0])
+  3665       r1:61    r1:210    r1:599    r1:872         -         -  (runs 11, career day 12518, best rank by run [0, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0])
+  3666       r1:61    r1:210    r1:596    r1:976   r4:1223    r8:554  (runs 8, career day 9092, best rank by run [0, 4, 4, 5, 0, 0, 0, 0])
+  3667       r1:61    r1:210    r1:590    r1:900   r4:1201    r8:669  (runs 8, career day 9246, best rank by run [1, 4, 4, 5, 0, 0, 0, 0])
+  3668       r1:61    r1:210    r1:603    r1:924   r4:1223    r8:784  (runs 8, career day 9479, best rank by run [1, 4, 4, 5, 0, 0, 0, 0])
+  3669       r1:61    r1:210    r1:602    r1:904         -         -  (runs 11, career day 12448, best rank by run [0, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0])
+  3670       r1:61    r1:210    r1:601    r1:899   r4:1206    r8:689  (runs 8, career day 9260, best rank by run [1, 4, 4, 5, 0, 0, 0, 0])
+  3671       r1:61    r1:210    r1:600    r1:919   r4:1201   r8:1159  (runs 8, career day 9759, best rank by run [0, 4, 4, 5, 0, 0, 0, 0])
+  3672       r1:61    r1:210    r1:597    r1:861   r5:1201    r9:836  (runs 9, career day 10577, best rank by run [1, 4, 4, 4, 5, 0, 0, 0, 0])
+  3673       r1:61    r1:210    r1:600    r1:915   r4:1201    r9:534  (runs 9, career day 10750, best rank by run [0, 4, 4, 5, 0, 0, 0, 0, 0])
+  3674       r1:61    r1:210    r1:600    r1:900   r5:1201    r9:603  (runs 9, career day 10330, best rank by run [1, 4, 4, 4, 5, 0, 0, 0, 0])
+  3675       r1:61    r1:210    r1:598    r1:925   r4:1201    r8:643  (runs 8, career day 9219, best rank by run [1, 4, 4, 5, 0, 0, 0, 0])
+  3676       r1:61    r1:210    r1:601    r1:900         -         -  (runs 11, career day 12446, best rank by run [0, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0])
+  3677       r1:61    r1:210    r1:589    r1:988         -         -  (runs 11, career day 12519, best rank by run [0, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0])
+  3678       r1:61    r1:210    r1:595    r1:987   r4:1201    r8:626  (runs 8, career day 9202, best rank by run [0, 4, 4, 5, 0, 0, 0, 0])
+  Telescope by run 5: 0/16 seeds; median Telescope run 8, career day 9479
+  quests done (seeds, median run): qpower_boot_sequence:16/16 r1, qfirst_shipment:16/16 r1, qfull_load:16/16 r1, qtrade:16/16 r1, qa_voice:12/16 r4, qdeep_space_telescope:12/16 r8
+medium: generalist:commit=1,min_gap=15
+  seed  power_bootfirst_ship full_load     trade   a_voicedeep_space
+  3663       r1:61    r1:226    r1:586    r1:901         -         -  (runs 11, career day 11901, best rank by run [1, 3, 4, 4, 4, 4, 4, 4, 4, 4, 0])
+  3664       r1:61    r1:226    r1:586    r1:931         -         -  (runs 11, career day 11839, best rank by run [0, 3, 3, 4, 4, 4, 4, 4, 4, 4, 0])
+  3665       r1:61    r1:226    r1:586    r1:901         -         -  (runs 11, career day 11957, best rank by run [0, 3, 4, 4, 4, 4, 4, 4, 4, 4, 0])
+  3666       r1:61    r1:226    r1:601   r1:1004         -         -  (runs 11, career day 11925, best rank by run [0, 3, 4, 4, 4, 4, 4, 4, 4, 4, 0])
+  3667       r1:61    r1:226    r1:601    r1:915         -         -  (runs 11, career day 11928, best rank by run [1, 3, 4, 4, 4, 4, 4, 4, 4, 4, 0])
+  3668       r1:61    r1:226    r1:586    r1:913         -         -  (runs 11, career day 11852, best rank by run [1, 3, 3, 4, 4, 4, 4, 4, 4, 4, 0])
+  3669       r1:61    r1:226    r1:586    r1:931         -         -  (runs 11, career day 11350, best rank by run [0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0])
+  3670       r1:61    r1:226    r1:586    r1:931         -         -  (runs 11, career day 11920, best rank by run [1, 3, 4, 4, 4, 4, 4, 4, 4, 4, 0])
+  3671       r1:61    r1:226    r1:601    r1:916         -         -  (runs 11, career day 12039, best rank by run [0, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0])
+  3672       r1:61    r1:226    r1:601   r1:1066         -         -  (runs 11, career day 11359, best rank by run [0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0])
+  3673       r1:61    r1:226    r1:586    r1:900         -         -  (runs 11, career day 11928, best rank by run [1, 3, 4, 4, 4, 4, 4, 4, 4, 4, 0])
+  3674       r1:61    r1:226    r1:586    r1:913         -         -  (runs 11, career day 11909, best rank by run [1, 3, 4, 4, 4, 4, 4, 4, 4, 4, 0])
+  3675       r1:61    r1:226    r1:601    r1:961         -         -  (runs 11, career day 11921, best rank by run [0, 3, 4, 4, 4, 4, 4, 4, 4, 4, 0])
+  3676       r1:61    r1:226    r1:601   r1:1019         -         -  (runs 11, career day 12051, best rank by run [0, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0])
+  3677       r1:61    r1:226    r1:601   r1:1006         -         -  (runs 11, career day 11924, best rank by run [0, 3, 4, 4, 4, 4, 4, 4, 4, 4, 0])
+  3678       r1:61    r1:226    r1:601    r1:915         -         -  (runs 11, career day 11885, best rank by run [1, 3, 3, 4, 4, 4, 4, 4, 4, 4, 0])
+  Telescope by run 5: 0/16 seeds; median Telescope run -, career day -
+  quests done (seeds, median run): qpower_boot_sequence:16/16 r1, qfirst_shipment:16/16 r1, qfull_load:16/16 r1, qtrade:16/16 r1, qa_voice:0/16 r-, qdeep_space_telescope:0/16 r-
+casual: generalist:commit=1,min_gap=110
+  seed  power_bootfirst_ship full_load     trade   a_voicedeep_space
+  3663      r1:221    r1:771   r2:1101         -         -         -  (runs 11, career day 13459, best rank by run [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  3664      r1:221    r1:771   r2:1101         -         -         -  (runs 11, career day 13453, best rank by run [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  3665      r1:221    r1:771   r2:1101         -         -         -  (runs 11, career day 13466, best rank by run [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  3666      r1:221    r1:771   r2:1101         -         -         -  (runs 11, career day 13339, best rank by run [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  3667      r1:221    r1:771   r2:1101         -         -         -  (runs 11, career day 13464, best rank by run [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  3668      r1:221    r1:771   r2:1101         -         -         -  (runs 11, career day 13333, best rank by run [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  3669      r1:221    r1:771   r2:1101         -         -         -  (runs 11, career day 13334, best rank by run [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  3670      r1:221    r1:771   r2:1101         -         -         -  (runs 11, career day 13341, best rank by run [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  3671      r1:221    r1:771   r2:1101         -         -         -  (runs 11, career day 13459, best rank by run [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  3672      r1:221    r1:771   r2:1101         -         -         -  (runs 11, career day 13457, best rank by run [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  3673      r1:221    r1:771   r2:1101         -         -         -  (runs 11, career day 13313, best rank by run [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  3674      r1:221    r1:771   r2:1101         -         -         -  (runs 11, career day 13461, best rank by run [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  3675      r1:221    r1:771   r2:1101         -         -         -  (runs 11, career day 13458, best rank by run [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  3676      r1:221    r1:771   r2:1101         -         -         -  (runs 11, career day 13459, best rank by run [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  3677      r1:221    r1:771   r2:1101         -         -         -  (runs 11, career day 13461, best rank by run [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  3678      r1:221    r1:771   r2:1101         -         -         -  (runs 11, career day 13291, best rank by run [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  Telescope by run 5: 0/16 seeds; median Telescope run -, career day -
+  quests done (seeds, median run): qpower_boot_sequence:16/16 r1, qfirst_shipment:16/16 r1, qfull_load:16/16 r2, qtrade:0/16 r-, qa_voice:0/16 r-, qdeep_space_telescope:0/16 r-

@@ -33,12 +33,12 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   is read by the `handsoff` player: it loads the best known loadout at every reset; its only
   hand move is a stale-run retirement (`stale_days` with nothing bought), a backstop since 062's `retire` line.
   Its programs are data, a loadout file in the repo, updated when the rules or the best
-  loadout change; runs until `if` opens (and that one) are the author's, again after a
-  timeline's end closes `if` (084) until the author re-funds Conditional Logic. Its
+  loadout change; runs until `if` opens (and that one) are the expert's at medium's looks
+  (221), again after a timeline's end closes `if` (084) until it re-funds Conditional Logic. Its
   measure is its credits a run and milestones from run 2 on as a share of the author's on the
   same seeds (the ladder's *Hands-off* table, [experiments.md](../experiments.md#measures)).
   *Its start (Matt, 2026-12-01; 203, the default taken):* `if` already open, the golden
-  start (`experiments/handsoff.json`): the one player funds only its goal's projects, so
+  start (`experiments/handsoff.json`): its first player funds only its goal's projects, so
   from a new game it never funds Conditional Logic.
 - **View (009, default).** `per_day` and `next_run` keep playing a day or a retirement on a
   copy (exact; they show the next day, not the last). *Sim players get their own view (Matt,
@@ -47,7 +47,7 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   breakdown, story, event texts, nav and others); reading one panics. Play is identical to
   the full view, checked on the pinned careers.
 - **Oracle (013; removed, 199).** The rollout player and its ceiling spec are gone
-  ([sim-players.md](sim-players.md), *One way to play skilled*); `hh-sim ladder` and `vs-human` never played it.
+  ([sim-players.md](sim-players.md), *The expert*); `hh-sim ladder` and `vs-human` never played it.
 - **Play logs across rules changes (Matt, 2026-11-27; 135).** A log loads tolerantly (a
   missing config key takes its default, with a warning); every log carries a play record
   written as the game plays (snapshots about every 10 days; milestones, projects, first
@@ -56,16 +56,17 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   working; exact replay at the log's revision stays `scripts/baseline.py`'s.
 - **Ideology parity (Matt, 2026-11-27; 130, targets placeholders).** One committed player per
   axis at each skill (funds its axis, uses its boredom tool, buys its tagged buildings, a
-  sensible retirement), read by `hh-sim axes`. *Since 200* each is the one player committed
+  sensible retirement), read by `hh-sim axes`. *Since 221* each is the generalist committed
   to the axis (medium at its sparser looks); `axes` reports each axis's
-  result against the bars below, so a weak or broken axis shows as a number. Skilled (the planner under the author since 191): run 1 finishes Blueprint
+  result against the bars below, so a weak or broken axis shows as a number. The bars were
+  set on the expert (the planner under the author, 191): skilled run 1 finishes Blueprint
   Archive and Lunar Cartography but ends under ~80% of the rank-5 score; run 2 reaches rank 5
   on every axis, each axis's day within ±15% of the three-axis mean. Medium (from
   Blueprint Archive, Lunar Cartography and Foundation Grant done): rank 5 within one run.
   Levers: `rank_base_score` for when, per-axis tool strength and nudges for parity, Fund
   identical on every axis. 
-- **Players run plans (147), the planner (188), one player for every tier (200):**
-  [sim-players.md](sim-players.md).
+- **Two players (221: the generalist by default, the expert on request), players run plans
+  (147), the planner (188), the tiers (200):** [sim-players.md](sim-players.md).
 - **Human floor (Matt, 2026-11-28; 147).** `vs-human --skilled` reports per milestone
   whether the skilled player is at or ahead of each logged human career; behind on a run-1
   milestone is a warning (kind `human`, `warning_checks.py --human`), never gating.
@@ -74,13 +75,14 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   ahead, then fund both at the cap from the day they open (how long that takes is their
   costs over the funding cap). On rules 52
   (Matt, 2026-11-28) the agent and its plan meet it, never a rules change.
-- **Roster (131, default).** Fixtures `random`, `greedy`; tiers casual (`casual`), medium
-  (`author`) and skilled, all the one player (200; skilled: Matt, 191:
-  [sim-players.md](sim-players.md)); the measure `handsoff`; the human
-  models ([agents.md](../agents.md), *Roster*).
+- **Roster (131, default).** Fixtures `random`, `greedy`; tiers casual, medium and
+  skilled, all the generalist (Matt, 2026-12-03; 221: [sim-players.md](sim-players.md));
+  the expert (`author`, on request); the measure `handsoff`; the human models
+  ([agents.md](../agents.md), *Roster*).
 - **Set current quest (Matt, 2026-11-29; 173).** A debug dropdown (Cheats on) of every main
   quest in chain order. A pick starts a fresh career that the skilled player (`agents::skilled`,
-  whatever the toolbar's Player; *default, 191:* committed to the Nationalist) plays headless, no boost, until that quest is
+  the generalist since 221, whatever the toolbar's Player; *default, 191:* committed to the
+  Nationalist) plays headless, no boost, until that quest is
   current (autopilot target `current:<quest>`), with a progress line. Where it stalls short
   (`STALL` days with no main quest done), the game is taken from the day it last finished
   one (a scout run finds it; play is deterministic) and the complete-quest cheat finishes
@@ -90,27 +92,28 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   behaviour above.
 - **Debug checkpoints (Matt, 2026-12-01; 193;** [checkpoints.md](../checkpoints.md)**).** A
   checkpoint is a saved game at the moment a quest becomes current, made natively by the
-  skilled player (`agents::skilled`, committed to the Nationalist, its tools on) on one
-  fixed seed: one career, a save as each Act 1 quest starts; the seed's run 2 reaches rank 5
-  and its arc completes. Each records the rules revision it was made on; the debug menu
-  marks one from another revision stale and still loads it if the save loads. One command
-  regenerates them all. A checkpoint may also be named, not tied to a quest, and carry
+  skilled player (`agents::skilled`, the generalist since 221, committed to the Nationalist)
+  on one fixed seed: one career, a save as each Act 1 quest starts; the seed's arc
+  completes. Each records the rules revision, config and player it was made with; the full
+  lane rebuilds them when one moves (Matt, 2026-12-03; 221), and the debug menu marks one
+  from another revision stale and still loads it if the save loads. A checkpoint may also
+  be named, not tied to a quest, and carry
   debug overrides that apply only to games started from it (cheats on), with no rules or
-  content change for any override; the first, `run3_telescope`: run 3's first moment with
-  the Telescope open and nothing funded, its four costs at 20,000 each. A play log started
+  content change for any override; the first, `run3_telescope` ("Telescope opens"): the
+  first moment from run 3 on with the Telescope open and nothing funded,
+  its four costs at 20,000 each. A play log started
   from one names its checkpoint and rules revision, and the sim player can start from the
   same checkpoint, seed and override to be read beside it. *Defaults (193):* an override is
   a cheat action in the game's state; a stale one that loads plays as this build's save.
 - **The live autoplayer (Matt, 2026-11-28; 158).** A sim player Matt hands his live game to
   and takes back (web/README.md, *The autoplayer*): a debug toolbar in the bottom bar, cheats
-  on only: On/Off, Player (casual, medium, skilled: the one player, 200; skilled on its
-  stored strategies with no rollouts, 197; *default:* with no ideology, the Nationalist, every
-  tier since 200), Ideology (none or an axis, the axis it commits to); more
+  on only: On/Off, Player (casual, medium, skilled: the generalist, 221; then expert, last
+  and never the default, on its stored strategies with no rollouts, 197; *default:* with no
+  ideology, the Nationalist, every tier since 200), Ideology (none or an axis, the axis it commits to); more
   parameters may come. It plays live at the speed set, through the UI's action path, with
   no stop conditions, waiting while a modal is open. Off saves a named checkpoint that
   reloads. It writes its own programs into the loadouts (its tooltip says so). The
-  plan-runner runs in wasm through `hh-wasm`, on the committed arc plan, no agent logic in
-  TypeScript. One bot: the autopilot shares its seat. Its moves are tagged `by: autoplayer`;
+  player runs in wasm through `hh-wasm`, no agent logic in TypeScript. One bot: the autopilot shares its seat. Its moves are tagged `by: autoplayer`;
   `vs-human` reads a mixed career as human only from where Matt took over. *Defaults
   (158):* not marked `accelerated`; Off after a reload; the 10 newest checkpoints kept.
   Every tier with an ideology plays committed to it from the start. *Click through (Matt,

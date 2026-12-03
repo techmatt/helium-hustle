@@ -82,10 +82,9 @@ impl HandsOff {
     pub fn new(k: &Knobs, file: Option<(&str, &str)>) -> Result<Self, String> {
         let (path, text) = file.unwrap_or(("configs/sim/handsoff_loadout.txt", LOADOUT));
         let loadout = loadout::parse(text).map_err(|e| format!("{path}: {e}"))?;
-        // Its runs before `if` are the medium tier's (200: the one player on its arc plan
-        // and stored strategies at medium's looks, committed to the default axis:
-        // `agents::medium(Some(SKILLED_AXIS))`), the player the ladder's *Hands-off* share
-        // divides by. A knob given wins over the tier's.
+        // Its runs before `if` are the expert's at medium's looks, committed to the default
+        // axis (221: the medium tier is the generalist, but this loadout needs the Blueprint
+        // Archive the expert finishes in run 1). A knob given wins over these.
         let mut k = k.clone();
         let axis = super::SKILLED_AXIS;
         for (key, v) in [("cond", 0), ("commit", axis as i64), ("fund_procs", 3), ("min_gap", i64::from(super::MEDIUM_GAP))] {

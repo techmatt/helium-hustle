@@ -1,4 +1,4 @@
-//! Strategies (197; docs/strategies.md): what the skilled player plays, found offline by
+//! Strategies (197; docs/strategies.md): what the expert plays, found offline by
 //! `hh-sim strategy search` and stored in `configs/sim/strategies.json`. A strategy is a
 //! run's choices at the level of lines and timing; the planner's model
 //! (`planner/under.rs`) still works out every purchase. The player runs no rollouts.

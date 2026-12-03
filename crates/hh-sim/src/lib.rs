@@ -24,6 +24,7 @@ pub mod params;
 pub mod pool;
 pub mod playlog;
 pub mod playrecord;
+pub mod readout;
 pub mod strategize;
 pub mod summary;
 pub mod timelines;
@@ -63,21 +64,23 @@ pub const USAGE: &str = "usage:
   hh-sim playlog LOG.jsonl [--json] [--milestones F] [--human-models F] [--today]   replay and measure a human's play log (--today: best-effort on today's rules)
   hh-sim vs-human LOG.jsonl [--agents a,b] [--humans a,b] [--ticks N] [--json] [--threads T] [--milestones F] [--human-models F] [--include-accelerated] [--include-autoplayer] [--skilled [--agent SPEC]: the log's record beside the skilled player (or SPEC) alone, no replay]
                                                    the sim players on the log's game, beside the human
-  hh-sim checkpoints make [--seed S | --find FIRST..LAST] [--dir D]
-                                                   debug checkpoints (docs/checkpoints.md): the skilled player's career on one seed, a save as each Act 1 quest starts
-                                                   and each named one (run3_telescope), written to D (default web/public/checkpoints); --find: the first seed whose run 2 reaches rank 5 and whose arc completes
+  hh-sim checkpoints make [--seed S | --find FIRST..LAST] [--dir D] [--root R]
+                                                   debug checkpoints (docs/checkpoints.md): the skilled player's (the generalist's) career on one seed, a save as each Act 1 quest starts
+                                                   and each named one (run3_telescope), written to D (default web/public/checkpoints under R, default .); --find: the first seed whose arc completes with every named one due
   hh-sim checkpoints vs ID [LOG.jsonl] [--days N] [--every D] [--project P] [--dir D] [--agent SPEC] [--dump FILE]
                                                    the skilled player from checkpoint ID, beside a play log started from it: what each paid of the project's costs, and credits earned, by day
   hh-sim strategy search START [--seeds N] [--first-seed S] [--runs N] [--axis K] [--threads T] [--write] [--file F] [--key K] [--other F] [--shortlist N] [--run-only] [--try RUN=JSON] [--content DIR]
-                                                   the skilled player's strategies, searched offline (docs/strategies.md): START is `new` (a new game, run by run:
+                                                   the expert's strategies, searched offline, on request only (docs/strategies.md): START is `new` (a new game, run by run:
                                                    the run alone, the career stage, then the `learn` branch, progress on stderr) or a checkpoint id;
                                                    --write stores what it found in configs/sim/strategies.json when the held-out guard lets it; --other F the career the branch did not keep
   hh-sim strategy read START [--seeds N] [--first-seed S] [--runs N] [--axis K] [--threads T] [--reference] [--plain] [--trace] [--try RUN=JSON] [--dump DIR] [--file F] [--key K] [--content DIR]
-                                                   the skilled player on its stored strategies from START, on seeds the search did not see: each run's days,
+                                                   the expert on its stored strategies from START, on seeds the search did not see: each run's days,
                                                    credits earned and what the goal was paid, with medians (--reference: the reference opening beside it)
   hh-sim strategy show [FILE] | hh-sim strategy stale | hh-sim strategy regenerate [KEY ...] [--threads T]
                                                    the stored strategies as play advice with what the search tried; the starts searched on another rules revision;
-                                                   every stored start (or KEY) searched again and written where the held-out guard lets it (the one command after a rules change; each career with its learn branch about 17 minutes on 6 threads)
+                                                   every stored start (or KEY) searched again and written where the held-out guard lets it (the expert's, on request only; each career with its learn branch about 17 minutes on 6 threads)
+  hh-sim generalist [--seeds N] [--first-seed S] [--runs N] [--max-ticks N] [--threads T] [--tiers skilled,medium,casual,expert] [--agent SPEC]
+                                                   the generalist's readouts (221): per seed, the run and day of each Act 1 main quest; per tier, the seeds with the Telescope by run 5
   hh-sim accelerate [--seed S] [--config F] [--agent SPEC] [--boost P,R,B | --no-boost] [--target milestone|quest|end]
                     [--budget TICKS] [--save RECORD]   debug: a fresh career on the autopilot (docs/simulator.md, Accelerators)
 GRID: [SPEC.json] [--agents a,b] [--humans a,b] [--seeds N] [--first-seed S]
@@ -285,6 +288,9 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     }
     if cmd == "strategy" {
         return strategize::run(rest);
+    }
+    if cmd == "generalist" {
+        return readout::run(rest);
     }
     let o = parse(rest)?;
     if cmd != "replay" && cmd != "objectives" && !o.rest.is_empty() {

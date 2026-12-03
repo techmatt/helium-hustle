@@ -1,0 +1,20 @@
+expert: author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career
+  seed  power_bootfirst_ship full_load     trade   a_voicedeep_space
+  3663       r1:61    r1:243    r1:476    r1:648   r2:1141   r3:1535  (runs 3, career day 3772, best rank by run [0, 5, 0])
+  3664       r1:61    r1:243    r1:473    r1:637   r2:1141   r3:1535  (runs 3, career day 3767, best rank by run [0, 5, 0])
+  3665       r1:61    r1:243    r1:475    r1:647   r2:1139   r3:1533  (runs 3, career day 3768, best rank by run [0, 5, 0])
+  3666       r1:61    r1:243    r1:475    r1:639   r2:1139   r3:1531  (runs 3, career day 3776, best rank by run [0, 5, 0])
+  3667       r1:61    r1:243    r1:473    r1:638   r2:1140   r3:1533  (runs 3, career day 3764, best rank by run [0, 5, 0])
+  3668       r1:61    r1:243    r1:471    r1:751   r2:1140   r3:1533  (runs 3, career day 3768, best rank by run [0, 5, 0])
+  3669       r1:61    r1:243    r1:475    r1:640   r2:1140   r3:1533  (runs 3, career day 3766, best rank by run [0, 5, 0])
+  3670       r1:61    r1:243    r1:475    r1:742   r2:1142   r3:1534  (runs 3, career day 3773, best rank by run [0, 5, 0])
+  3671       r1:61    r1:243    r1:474    r1:639   r2:1141   r3:1535  (runs 3, career day 3778, best rank by run [0, 5, 0])
+  3672       r1:61    r1:243    r1:477    r1:650   r2:1142   r3:1578  (runs 3, career day 3812, best rank by run [0, 5, 0])
+  3673       r1:61    r1:243    r1:475    r1:747   r2:1140   r3:1533  (runs 3, career day 3774, best rank by run [0, 5, 0])
+  3674       r1:61    r1:243    r1:473    r1:654   r2:1140   r3:1533  (runs 3, career day 3779, best rank by run [0, 5, 0])
+  3675       r1:61    r1:243    r1:471    r1:643   r2:1139   r3:1533  (runs 3, career day 3765, best rank by run [0, 5, 0])
+  3676       r1:61    r1:243    r1:476    r1:741   r2:1139   r3:1531  (runs 3, career day 3766, best rank by run [0, 5, 0])
+  3677       r1:61    r1:243    r1:474    r1:646   r2:1141   r3:1535  (runs 3, career day 3770, best rank by run [0, 5, 0])
+  3678       r1:61    r1:243    r1:474    r1:739   r2:1140   r3:1533  (runs 3, career day 3768, best rank by run [0, 5, 0])
+  Telescope by run 5: 16/16 seeds; median Telescope run 3, career day 3770
+  quests done (seeds, median run): qpower_boot_sequence:16/16 r1, qfirst_shipment:16/16 r1, qfull_load:16/16 r1, qtrade:16/16 r1, qa_voice:16/16 r2, qdeep_space_telescope:16/16 r3

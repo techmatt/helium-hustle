@@ -16,6 +16,7 @@ use hh_core::{Action, Fx, Session, View};
 pub mod arc;
 pub mod author;
 pub mod builder;
+pub mod generalist;
 pub mod handsoff;
 pub mod loadout;
 pub mod plan;
@@ -149,8 +150,8 @@ impl Knobs {
     }
 }
 
-/// The rungs. (The tiers are no rungs of their own: the author, the one player, at
-/// [`casual`], [`medium`] and [`skilled`].)
+/// The rungs. (The tiers are no rungs of their own: the generalist at [`casual`],
+/// [`medium`] and [`skilled`]; the author is the expert, [`expert`].)
 ///
 /// Where each one acts, for a rule that needs every player to make a new move:
 /// - `random`: `random.rs` `Random::act`, then [`pick_cargo`] and [`hand_launch`].
@@ -160,7 +161,9 @@ impl Knobs {
 ///   `Author::pads` points extra pads; `Author::programs` writes the program
 ///   lines from `author/templates.rs` (`hand_plan`, `standing_cycle`,
 ///   `ship_cycle`, `build_order_program`, `market_program`).
-/// - `handsoff`: `handsoff.rs` `HandsOff::act`: medium's (the author) until `if` opens,
+/// - `generalist`: `generalist.rs` `Generalist::act`: [`pick_cargo`], [`hand_launch`],
+///   then its programs (`Generalist::programs`).
+/// - `handsoff`: `handsoff.rs` `HandsOff::act`: the expert at medium's looks until `if` opens,
 ///   then `HandsOff::load` at each reset puts in the loadout file's lines
 ///   (`configs/sim/handsoff_loadout.txt`, or its `loadout=<path>`): its pads
 ///   move only by those lines.
@@ -168,23 +171,30 @@ impl Knobs {
 pub const RUNGS: &[(&str, &str)] = &[
     ("random", "uniform over the actions the view offers"),
     ("greedy", "scored build order, one hand-picked command at a time"),
-    ("author", "the one player: the planner's picks plus programs written from templates, projects, Dream"),
-    ("handsoff", "medium until `if` opens, then the best known loadout (a file) loaded at each reset; one hand: a stale-run retirement"),
+    ("author", "the expert: the planner's picks on searched strategies plus programs written from templates, projects, Dream"),
+    ("handsoff", "the expert at medium's looks until `if` opens, then the best known loadout (a file) loaded at each reset; one hand: a stale-run retirement"),
+    ("generalist", "the default player: heuristic idle-game play (starve nothing, a bit of everything, excess to the objective), no search"),
 ];
 
-/// The skilled tier (Matt, 191): the planner under the author (docs/planner.md) on its
-/// three-run arc plan, committed to the axis of `commit` (1 Nationalist, 2 Humanist, 3
-/// Rationalist; none: it funds no rank). Every skilled read and the live autoplayer's
-/// skilled player are this spec. Fund gets three seats (191: with two, a run 2 without a
-/// boredom tool ended a few percent short of its rank on every dev seed).
-/// It plays the career strategies searched for its axis when those are stored
-/// (`strategy::career_key`), else the first axis's.
+/// The skilled tier (Matt, 2026-12-03; 221): the generalist (`generalist.rs`) committed to
+/// the axis of `commit` (1 Nationalist, 2 Humanist, 3 Rationalist; none: the first). Every
+/// skilled read, the live autoplayer's skilled player, Set current quest and the
+/// checkpoints are this spec.
 pub fn skilled(commit: Option<usize>) -> String {
-    let own = strategy::career_key(commit);
-    skilled_on(commit, if stored(&own) { &own } else { strategy::CAREER })
+    format!("generalist:commit={}", commit.unwrap_or(SKILLED_AXIS))
 }
 
-fn skilled_on(commit: Option<usize>, start: &str) -> String {
+/// The expert (Matt, 2026-12-03; 221): today's search-then-play player, the planner under
+/// the author (docs/planner.md) on its three-run arc plan and the career strategies
+/// searched for its axis when stored (`strategy::career_key`), else the first axis's.
+/// Run only when Matt asks (`hh-sim strategy`, the toolbar's expert, `--agents`).
+/// Fund gets three seats (191).
+pub fn expert(commit: Option<usize>) -> String {
+    let own = strategy::career_key(commit);
+    expert_on(commit, if stored(&own) { &own } else { strategy::CAREER })
+}
+
+fn expert_on(commit: Option<usize>, start: &str) -> String {
     let commit = commit.map_or(String::new(), |k| format!("commit={k},fund_procs=3,"));
     format!("author:econ=1,cond=0,{commit}plan={},strat={start}", plan::ECON_ARC)
 }
@@ -194,13 +204,13 @@ pub const MEDIUM_GAP: u32 = 15;
 /// Casual's looks (149, 170): at least this many ticks apart.
 pub const CASUAL_GAP: u32 = 110;
 
-/// The medium tier (200): the one player handicapped by sparser looks alone: [`skilled`]'s
-/// spec, on the same stored strategies, looking at most every [`MEDIUM_GAP`] ticks.
+/// The medium tier (200, 221): [`skilled`] handicapped by sparser looks alone, at most
+/// every [`MEDIUM_GAP`] ticks.
 pub fn medium(commit: Option<usize>) -> String {
     format!("{},min_gap={MEDIUM_GAP}", skilled(commit))
 }
 
-/// The casual tier (200): [`skilled`]'s spec at casual's sparse looks ([`CASUAL_GAP`]).
+/// The casual tier (200, 221): [`skilled`] at casual's sparse looks ([`CASUAL_GAP`]).
 pub fn casual(commit: Option<usize>) -> String {
     format!("{},min_gap={CASUAL_GAP}", skilled(commit))
 }
@@ -210,18 +220,18 @@ fn stored(start: &str) -> bool {
     strategy::File::read().is_ok_and(|f| f.starts.contains_key(start))
 }
 
-/// [`skilled`] on the strategies stored for `start` (a checkpoint's own, when a search
+/// [`expert`] on the strategies stored for `start` (a checkpoint's own, when a search
 /// was run from it), else its career's.
-pub fn skilled_from(commit: Option<usize>, start: &str) -> String {
+pub fn expert_from(commit: Option<usize>, start: &str) -> String {
     if stored(start) {
-        return skilled_on(commit, start);
+        return expert_on(commit, start);
     }
-    skilled(commit)
+    expert(commit)
 }
 
-/// The skilled player ([`skilled`]) on the strategies `runs` instead of a stored start's:
+/// The expert ([`expert`]) on the strategies `runs` instead of a stored start's:
 /// what `hh-sim strategy` searches with and reads.
-pub fn skilled_with(commit: Option<usize>, runs: BTreeMap<u32, strategy::Strategy>) -> Result<author::Author, String> {
+pub fn expert_with(commit: Option<usize>, runs: BTreeMap<u32, strategy::Strategy>) -> Result<author::Author, String> {
     let mut k: BTreeMap<String, i64> = [("econ", 1), ("cond", 0)].into_iter().map(|(a, b)| (a.to_string(), b)).collect();
     if let Some(c) = commit {
         k.insert("commit".to_string(), c as i64);
@@ -319,6 +329,10 @@ pub fn build(player: &str, seed: u64) -> Result<Box<dyn Agent>, String> {
                 Some(p) => a.with_plan(p),
                 None => a,
             }))
+        }
+        "generalist" => {
+            knobs.check(generalist::KNOBS, kind)?;
+            Ok(Box::new(generalist::Generalist::new(&knobs)))
         }
         "handsoff" => {
             knobs.check(&handsoff::knobs(), kind)?;
@@ -552,7 +566,7 @@ mod tiers {
         (r.projects.len(), r.best_ranks.values().copied().max().unwrap_or(0))
     }
 
-    /// The tiers keep their order (200, the one player handicapped by looks): over a
+    /// The tiers keep their order (200; the generalist handicapped by looks since 221): over a
     /// three-run career casual gets less far than medium, medium no farther than skilled
     /// (200, Matt's call: on 200's strategies medium reaches skilled's projects and rank on
     /// seed 1);

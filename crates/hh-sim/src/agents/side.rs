@@ -1,6 +1,6 @@
 //! The side-content driver (206): the debug autopilot's driver that goes after side
 //! quests and milestones (docs/simulator.md, *Accelerators*). Since 200 the one player
-//! plays its goal and nothing plays side content; this driver is the skilled player
+//! plays its goal and nothing plays side content; this driver is the expert
 //! (an inner author, every main-quest choice its own) with a layer on top that, at each
 //! look, takes the first open side step it knows how to pursue and acts toward it.
 //!

@@ -27,7 +27,7 @@ implemented: [docs/rules/](docs/rules/README.md).
 | `scenarios/` | Named starting states for the sim and the web debug menu, embedded in `hh-core`. |
 | `experiments/` | Experiment specs; `results/<item>/` holds an item's write-up and working papers ([docs/experiments.md](docs/experiments.md)). |
 | `scripts/` | Python and node helpers; each one's usage is its `--help` or docstring. Named where they are used: below, CLAUDE.md and `docs/`. |
-| `docs/` | The rules (`rules/`, `rules-history.md`), Matt's rulings (`rulings.md`), the pacing relations (the clocks, boredom and run length: [docs/scaffold.md](docs/scaffold.md)), the design doc's storyline for Acts 1-2 (the Swarm, scenes, persistence, time rules, the beats: [docs/storyline.md](docs/storyline.md)), the saved debug checkpoints and how to regenerate them ([docs/checkpoints.md](docs/checkpoints.md)), the skilled sim player's searched strategies ([docs/strategies.md](docs/strategies.md)), the design and the tools; start from [docs/rules/README.md](docs/rules/README.md) or [docs/rulings.md](docs/rulings.md). |
+| `docs/` | The rules (`rules/`, `rules-history.md`), Matt's rulings (`rulings.md`), the pacing relations (the clocks, boredom and run length: [docs/scaffold.md](docs/scaffold.md)), the design doc's storyline for Acts 1-2 (the Swarm, scenes, persistence, time rules, the beats: [docs/storyline.md](docs/storyline.md)), the saved debug checkpoints and how to regenerate them ([docs/checkpoints.md](docs/checkpoints.md)), the expert sim player's searched strategies ([docs/strategies.md](docs/strategies.md)), the design and the tools; start from [docs/rules/README.md](docs/rules/README.md) or [docs/rulings.md](docs/rulings.md). |
 | `reference/` | The Godot snapshot. Never edited. |
 | `art/` | Generated art and picker images, never committed: a link to the main checkout's `art/`, itself a junction into the project's Drive home, `C:\Code\gdrive-sync\helium-hustle\art\`. The scripts that draw it are in their item's `experiments/results/<item>/` (the painted-art recipe: [018's](experiments/results/018_building_art_round/README.md)); what ships is `web/src/assets/` ([web/README.md](web/README.md), *Theme*). Finished and rejected rounds move to `C:\Code\gdrive-sync\helium-hustle\archive\` at the same relative path. |
 | `out/` | Scratch and run output, git-ignored. |
@@ -104,10 +104,11 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   -p hh-sim` (failing pins write their games to `out/hh-sim-tests/`), then `python
   scripts/set_pins.py` copies them in. A red hands-off loadout test needs a new loadout, not a
   patch (a search: `experiments/results/113_handsoff_loadout_research/`): `hh-sim trace --agents handsoff --at T` shows the wall; report it.
-- **The sim players' strategies:** there is no plan search (200: casual, medium and skilled
-  are one player on the hand-written arc plan, `configs/sim/plans/econ_arc.json`, built in).
-  After a rules change, `hh-sim strategy regenerate` searches its stored strategies again
-  ([docs/strategies.md](docs/strategies.md)); every tier plays them.
+- **The sim players need nothing regenerated** (Matt, 2026-12-03; 221): casual, medium and
+  skilled are the generalist, plain heuristics with no stored strategy. The full lane
+  rebuilds stale debug checkpoints into the tree (commit them with the change). The
+  expert's stored strategies are re-searched only when Matt asks
+  ([docs/strategies.md](docs/strategies.md)).
 - **A param** added, removed or re-ranged: `cargo run -q --release -p hh-sim -- params
   --write` regenerates the `docs/rules/` param tables.
 - **Names outside `content/`:** content ids appear in `configs/sim/`, the sim agents, tests and

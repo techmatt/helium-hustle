@@ -8,7 +8,7 @@
 //! the main program depends on that gap. How it writes each program, by gap:
 //! docs/author.md (the table).
 //!
-//! With `cond` (default 1; the skilled player runs 0) and program logic open, the
+//! With `cond` (default 1; the expert runs 0) and program logic open, the
 //! table gives way to condition programs, one text each, saved by name
 //! ([`SHIP`], [`DREAM_WATCH`], [`FUND_NAME`], [`MARKET_NAME`], [`BUILD_ORDER`])
 //! and loaded back (side programs at each new run, where they keep their

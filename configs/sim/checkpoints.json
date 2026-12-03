@@ -4,7 +4,7 @@
   "named": [
     {
       "id": "run3_telescope",
-      "name": "Run 3: Telescope",
+      "name": "Telescope opens",
       "when": {"run": 3, "project_unfunded": "deep_space_telescope"},
       "overrides": [
         {"kind": "project_costs", "project": "deep_space_telescope", "costs": {"credits": "20000", "titanium": "20000", "circuits": "20000", "science": "20000"}}

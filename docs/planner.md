@@ -99,10 +99,10 @@ science; a run earning more a day (by the model) than it has averaged is not ret
 stale; a look ends at a retirement; the author's later-act hand (`agents/arc.rs`) stays out
 unless the `acts` knob names a later act (the autopilot's drivers: `acts=9`).
 
-**Names** (197). No source file the skilled player runs names a building, a command or a
-research: each is asked of content by the part it plays (`agents/roles.rs`: the command
-that loads pads, the one that buys a resource, an axis's boredom tool, what makes
-science), and a test holds the files to it (`the_skilled_player_names_no_content`). The
+**Names** (197; binds the expert, 221). No source file the expert runs names a building, a
+command or a research: each is asked of content by the part it plays (`agents/roles.rs`:
+the command that loads pads, the one that buys a resource, an axis's boredom tool, what
+makes science), and a test holds the files to it (`the_sim_players_name_no_content`). The
 plain author and its research lists are gone (200); the Blueprints list the author's
 Theorize check reads (`BLUEPRINTS`) and the `greedy` fixture's weights live in
 `builder.rs`. Still named, in the hand-written arc

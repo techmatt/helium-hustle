@@ -1,11 +1,11 @@
-//! `hh-sim strategy` (197; docs/strategies.md): the offline search for the skilled
-//! player's strategies, and the reads of what it found.
+//! `hh-sim strategy` (197; docs/strategies.md): the offline search for the expert's
+//! strategies (221: the expert, run only when Matt asks), and the reads of what it found.
 //!
 //! A **start** is where a search or a read begins: `new` (a fresh game, run by run: each
 //! run searched from the states the runs before it leave) or a checkpoint id
 //! (`web/public/checkpoints/<id>.json`, its saved RNG streams reseeded per seed so one
-//! saved game gives many futures). The search plays the skilled player
-//! (`agents::skilled_with`) to the end of the run on every search seed under each
+//! saved game gives many futures). The search plays the expert
+//! (`agents::expert_with`) to the end of the run on every search seed under each
 //! candidate strategy and keeps the best by Matt's objective (197, 199, 200;
 //! docs/strategies.md, *The objective*): the run alone first ([`Outcome::key`]), then
 //! its career score ([`career`]).
@@ -300,7 +300,7 @@ pub fn reseed(g: &mut GameState, seed: u64) {
 /// Returns the outcome and the state the next run starts from. `trace`: the player's
 /// note at each look that bought or researched something.
 pub fn play(state: &GameState, runs: &BTreeMap<u32, Strategy>, commit: Option<usize>, trace: Option<&mut String>) -> Result<(Outcome, GameState), String> {
-    let mut a = agents::skilled_with(commit, runs.clone())?;
+    let mut a = agents::expert_with(commit, runs.clone())?;
     play_agent(state, &mut a, trace)
 }
 
@@ -1305,7 +1305,7 @@ fn read_cmd(rest: &[String]) -> Result<String, Fail> {
     let (rows, notes) = career(&runs, a.trace)?;
     let wall = clock.elapsed();
     for (k, r) in rows.iter().enumerate() {
-        table(&format!("the skilled player, run {} of the read", k + 1), r, &mut t);
+        table(&format!("the expert, run {} of the read", k + 1), r, &mut t);
         let _ = writeln!(t, "{}\n{}", did(r), fills(r));
     }
     let careers = st.states.len() as u64;

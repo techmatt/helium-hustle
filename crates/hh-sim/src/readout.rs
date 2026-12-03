@@ -1,0 +1,162 @@
+//! `hh-sim generalist` (221): the generalist's readouts. Each tier (skilled, medium,
+//! casual: `agents::{skilled, medium, casual}`) plays a career from a new game on each
+//! seed until Act 1 ends (the main quest moves past it), `--runs` runs end, or
+//! `--max-ticks` pass. Per seed it prints the run and day each Act 1 main quest was done;
+//! per tier, the seeds with the Telescope by run 5 (the bar, Matt, 2026-12-03) and the
+//! medians. Readouts, not bars: nothing here fails on a slow player.
+
+use std::fmt::Write as _;
+
+use hh_core::content::{self, content};
+use hh_core::modules::{events, ideology};
+use hh_core::Session;
+
+use crate::agents;
+use crate::career::{drive, Watch};
+use crate::{load_config, usage, Fail, BASELINE, THREADS};
+
+/// The run by which the Telescope is the bar (Matt, 2026-12-03).
+pub const BAR_RUN: u32 = 5;
+
+/// The main quests of Act 1, in chain order.
+fn act1() -> Vec<&'static str> {
+    let c = content();
+    c.events.iter().filter(|e| e.category == "story" && c.act_of(&e.id) == Some(1)).map(|e| e.id.as_str()).collect()
+}
+
+/// One career's readout: each Act 1 quest's (run, run day, career tick) when done.
+#[derive(Debug, Clone)]
+pub struct Career {
+    pub seed: u64,
+    pub done: Vec<Option<(u32, u64, u64)>>,
+    pub runs: u32,
+    pub ticks: u64,
+    /// Each run's best rank on any axis.
+    pub ranks: Vec<i64>,
+}
+
+impl Career {
+    /// The run the last Act 1 quest (the Telescope's) was done in.
+    pub fn last_run(&self) -> Option<u32> {
+        self.done.last().copied().flatten().map(|x| x.0)
+    }
+}
+
+struct Seen {
+    quests: Vec<&'static str>,
+    done: Vec<Option<(u32, u64, u64)>>,
+    runs: u32,
+    ranks: Vec<i64>,
+}
+
+impl Seen {
+    fn see(&mut self, s: &Session) {
+        let g = &s.state;
+        let run = g.career.run_number as usize;
+        if self.ranks.len() < run {
+            self.ranks.resize(run, 0);
+        }
+        let best = content::AXES.iter().map(|a| ideology::rank(&s.rules, g, a)).max().unwrap_or(0);
+        if let Some(r) = self.ranks.get_mut(run.saturating_sub(1)) {
+            *r = (*r).max(best);
+        }
+        for (i, q) in self.quests.iter().enumerate() {
+            if self.done[i].is_none() && g.career.completed_quests.contains(*q) {
+                self.done[i] = Some((g.career.run_number, g.run.day, g.tick));
+            }
+        }
+    }
+}
+
+impl Watch for Seen {
+    fn tick(&mut self, s: &mut Session) -> Result<(), String> {
+        s.advance(1);
+        self.see(s);
+        Ok(())
+    }
+    fn done(&self, s: &Session) -> bool {
+        self.done.last().is_some_and(|d| d.is_some()) || s.state.career.run_number > self.runs || events::active_quest(&s.state).is_some_and(|q| content().act_of(&q.id).is_some_and(|a| a > 1))
+    }
+}
+
+/// Plays `agent` from a new game on `seed` (see the module doc).
+pub fn career(agent: &str, seed: u64, runs: u32, max_ticks: u64) -> Result<Career, String> {
+    let config = load_config(BASELINE).map_err(|e| format!("{e:?}"))?;
+    let mut s = Session::new(&config, seed, None)?;
+    let mut a = agents::build(agents::named(agent).1, seed)?;
+    let quests = act1();
+    let mut w = Seen { done: vec![None; quests.len()], quests, runs, ranks: Vec::new() };
+    w.see(&s);
+    drive(&mut s, a.as_mut(), max_ticks, &mut w)?;
+    Ok(Career { seed, done: w.done, runs: s.state.career.run_number, ticks: s.state.tick, ranks: w.ranks })
+}
+
+fn median(mut v: Vec<u64>) -> Option<u64> {
+    v.sort_unstable();
+    (!v.is_empty()).then(|| v[v.len() / 2])
+}
+
+pub fn run(args: &[String]) -> Result<String, Fail> {
+    let (mut seeds, mut first, mut runs, mut max_ticks, mut threads) = (8u64, 1u64, 8u32, 40_000u64, THREADS);
+    let mut tiers = vec!["skilled".to_string(), "medium".to_string(), "casual".to_string()];
+    let mut agent: Option<String> = None;
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{a} needs a value")));
+        let num = |s: String| s.parse::<u64>().map_err(|_| Fail::Usage(format!("{a}: not a number")));
+        match a.as_str() {
+            "--seeds" => seeds = num(val()?)?,
+            "--first-seed" => first = num(val()?)?,
+            "--runs" => runs = num(val()?)? as u32,
+            "--max-ticks" => max_ticks = num(val()?)?,
+            "--threads" => threads = num(val()?)? as usize,
+            "--tiers" => tiers = val()?.split(',').map(str::to_string).collect(),
+            "--agent" => agent = Some(val()?),
+            f => return usage(format!("generalist: unknown argument {f:?}")),
+        }
+    }
+    let quests = act1();
+    let mut t = String::new();
+    let cases: Vec<(String, String)> = match agent {
+        Some(a) => vec![("agent".to_string(), a)],
+        None => tiers
+            .iter()
+            .map(|x| {
+                let k = Some(agents::SKILLED_AXIS);
+                let spec = match x.as_str() {
+                    "skilled" => agents::skilled(k),
+                    "medium" => agents::medium(k),
+                    "casual" => agents::casual(k),
+                    "expert" => agents::expert(k),
+                    o => return Err(Fail::Usage(format!("generalist: unknown tier {o:?} (skilled, medium, casual, expert)"))),
+                };
+                Ok((x.clone(), spec))
+            })
+            .collect::<Result<_, _>>()?,
+    };
+    for (name, spec) in &cases {
+        let jobs: Vec<u64> = (first..first + seeds).collect();
+        let got = crate::pool::par_map(jobs.len(), threads, |i| career(spec, jobs[i], runs, max_ticks));
+        let _ = writeln!(t, "{name}: {spec}");
+        let _ = writeln!(t, "  seed  {}", quests.iter().map(|q| format!("{:>10}", q.trim_start_matches('q').chars().take(10).collect::<String>())).collect::<Vec<_>>().join(""));
+        let mut cs = Vec::new();
+        for g in got {
+            let c = g.map_err(Fail::Check)?;
+            let cells: String = c.done.iter().map(|d| format!("{:>10}", d.map_or("-".to_string(), |(r, day, _)| format!("r{r}:{day}")))).collect();
+            let _ = writeln!(t, "  {:>4}  {cells}  (runs {}, career day {}, best rank by run {:?})", c.seed, c.runs, c.ticks, c.ranks);
+            cs.push(c);
+        }
+        let bar = cs.iter().filter(|c| c.last_run().is_some_and(|r| r <= BAR_RUN)).count();
+        let med_run = median(cs.iter().filter_map(|c| c.last_run().map(u64::from)).collect());
+        let med_tick = median(cs.iter().filter_map(|c| c.done.last().copied().flatten().map(|x| x.2)).collect());
+        let per_quest: Vec<String> = (0..quests.len())
+            .map(|i| {
+                let runs: Vec<u64> = cs.iter().filter_map(|c| c.done[i].map(|x| u64::from(x.0))).collect();
+                format!("{}:{}/{} r{}", quests[i], runs.len(), cs.len(), median(runs).map_or("-".to_string(), |r| r.to_string()))
+            })
+            .collect();
+        let _ = writeln!(t, "  Telescope by run {BAR_RUN}: {bar}/{} seeds; median Telescope run {}, career day {}", cs.len(), med_run.map_or("-".into(), |x| x.to_string()), med_tick.map_or("-".into(), |x| x.to_string()));
+        let _ = writeln!(t, "  quests done (seeds, median run): {}", per_quest.join(", "));
+    }
+    Ok(t)
+}

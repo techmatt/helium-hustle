@@ -1,11 +1,14 @@
 //! `hh-sim checkpoints`: debug checkpoints (Matt, 2026-12-01; 193; docs/checkpoints.md).
 //! A checkpoint is a saved game the web debug menu loads instead of playing
-//! there: `make` plays one career of the skilled player ([`crate::vs::skilled_player`]) on
-//! one seed and writes a save at the moment each Act 1 quest becomes current, and one for
-//! each named checkpoint in `configs/sim/checkpoints.json` (a moment in the same career,
-//! with debug overrides: cheat actions applied to the save, so they hold only in games
-//! started from it). Each file carries the rules revision it was made on, the seed and
-//! the career's actions to that moment, so a play log begun from it replays from the seed.
+//! there: `make` plays one career of the skilled player, the generalist
+//! ([`crate::vs::skilled_player`], Matt 2026-12-03), on one seed and writes a save at the
+//! moment each Act 1 quest becomes current, and one for each named checkpoint in
+//! `configs/sim/checkpoints.json` (a moment in the same career, with debug overrides: cheat
+//! actions applied to the save, so they hold only in games started from it). Each file
+//! carries the rules revision, config hash and player it was made with, the seed and the
+//! career's actions to that moment, so a play log begun from it replays from the seed.
+//! [`stale`] says when those no longer match today's; the full lane rebuilds them then
+//! (`tests/cli.rs`).
 //!
 //! `vs` plays the skilled player on from a checkpoint (the same state, so the same seed
 //! and overrides) and sets it beside a play log begun from that checkpoint: what each has
@@ -15,6 +18,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
+use std::path::{Path, PathBuf};
 
 use hh_core::modules::{events, ideology, projects};
 use hh_core::{content, Action, Cheat, GameState, Record, Session, Stamped, RULES_REVISION};
@@ -53,8 +57,8 @@ struct Named {
     overrides: Vec<Cheat>,
 }
 
-/// The first moment in run `run`; with `project_unfunded`, the first at which that
-/// project is open with nothing paid.
+/// The first moment in run `run` or a later one; with `project_unfunded`, the first at
+/// which that project is open with nothing paid.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct When {
@@ -103,8 +107,8 @@ struct Maker<'a> {
     player: &'a str,
     taken: BTreeSet<String>,
     out: Vec<Checkpoint>,
-    /// Run 2's first rank 5, as (axis, day).
-    rank5: Option<(String, u64)>,
+    /// The career's first rank 5, as (axis, run, day).
+    rank5: Option<(String, u32, u64)>,
     failed: Option<String>,
 }
 
@@ -122,9 +126,9 @@ impl Maker<'_> {
     fn see(&mut self, s: &Session) {
         let g = &s.state;
         let quest = events::active_quest(g);
-        if g.career.run_number == 2 && self.rank5.is_none() {
+        if self.rank5.is_none() {
             if let Some(a) = content::AXES.iter().find(|a| ideology::rank(&s.rules, g, a) >= 5) {
-                self.rank5 = Some((a.to_string(), g.run.day));
+                self.rank5 = Some((a.to_string(), g.career.run_number, g.run.day));
             }
         }
         if let Some(q) = quest.filter(|q| content().act_of(&q.id) == Some(1)) {
@@ -138,7 +142,7 @@ impl Maker<'_> {
                     projects::unlocked(&s.rules, g, p) && projects::progress(g, p).is_none_or(|m| m.values().all(|v| *v == hh_core::Fx::ZERO))
                 })
             });
-            if g.career.run_number == n.when.run && open && self.taken.insert(n.id.clone()) {
+            if g.career.run_number >= n.when.run && open && self.taken.insert(n.id.clone()) {
                 self.take(s, &n.id, &n.name, true, &n.overrides);
             }
         }
@@ -206,8 +210,8 @@ impl Watch for Maker<'_> {
 /// A career played for its checkpoints.
 struct Played {
     checkpoints: Vec<Checkpoint>,
-    /// Run 2's first rank 5, as (axis, day).
-    rank5: Option<(String, u64)>,
+    /// The first rank 5, as (axis, run, day).
+    rank5: Option<(String, u32, u64)>,
     /// The arc completed: the main quest moved past Act 1.
     complete: bool,
     /// The career day it stopped.
@@ -215,8 +219,8 @@ struct Played {
 }
 
 /// One career of the skilled player on `seed`.
-fn career(spec: &Spec, seed: u64) -> Result<Played, String> {
-    let config = hh_core::Config::from_json(&crate::read_text(BASELINE)?)?;
+fn career(spec: &Spec, seed: u64, root: &Path) -> Result<Played, String> {
+    let config = hh_core::Config::from_json(&crate::read_text(&at(root, BASELINE))?)?;
     let player = crate::vs::skilled_player();
     let agent_spec = agents::named(&player).1;
     let mut s = Session::new(&config, seed, None)?;
@@ -231,8 +235,34 @@ fn career(spec: &Spec, seed: u64) -> Result<Played, String> {
     Ok(Played { checkpoints: w.out, rank5: w.rank5, complete, end: s.state.tick })
 }
 
+/// `rel` under `root`, as a string.
+fn at(root: &Path, rel: &str) -> String {
+    root.join(rel).to_string_lossy().into_owned()
+}
+
+/// Why the checkpoints under `root` are stale, if they are: an index entry made on another
+/// rules revision, config or player than today's (none: current).
+pub fn stale(root: &Path) -> Result<Option<String>, String> {
+    let index: Vec<serde_json::Value> = serde_json::from_str(&crate::read_text(&at(root, &format!("{DIR}/index.json")))?).map_err(|e| e.to_string())?;
+    let hash = hh_core::Config::from_json(&crate::read_text(&at(root, BASELINE))?)?.hash();
+    let player = crate::vs::skilled_player();
+    let player = agents::named(&player).1;
+    for c in &index {
+        let (rev, h, p) = (c["rules_revision"].as_u64(), c["config_hash"].as_str(), c["player"].as_str());
+        if rev != Some(u64::from(RULES_REVISION)) || h != Some(hash.as_str()) || p != Some(player) {
+            return Ok(Some(format!("{}: made on revision {rev:?}, config {h:?}, player {p:?}; today {RULES_REVISION}, {hash}, {player}", c["id"])));
+        }
+    }
+    Ok(None)
+}
+
+/// Rebuilds the checkpoints under `root` (`make` there); its report.
+pub fn rebuild(root: &Path) -> Result<String, Fail> {
+    make(&["--root".to_string(), root.to_string_lossy().into_owned()])
+}
+
 fn make(args: &[String]) -> Result<String, Fail> {
-    let (mut seed, mut find, mut dir) = (None::<u64>, None::<(u64, u64)>, DIR.to_string());
+    let (mut seed, mut find, mut dir, mut root) = (None::<u64>, None::<(u64, u64)>, None::<String>, PathBuf::from("."));
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{a} needs a value")));
@@ -243,18 +273,20 @@ fn make(args: &[String]) -> Result<String, Fail> {
                 let r = v.split_once("..").and_then(|(a, b)| Some((a.parse().ok()?, b.parse().ok()?)));
                 find = Some(r.ok_or_else(|| Fail::Usage("--find FIRST..LAST".into()))?);
             }
-            "--dir" => dir = val()?,
+            "--dir" => dir = Some(val()?),
+            "--root" => root = PathBuf::from(val()?),
             f => return usage(format!("checkpoints make: unknown argument {f:?}")),
         }
     }
-    let spec: Spec = serde_json::from_str(&read(SPEC)?).map_err(|e| Fail::Usage(format!("{SPEC}: {e}")))?;
+    let dir = dir.unwrap_or_else(|| at(&root, DIR));
+    let spec: Spec = serde_json::from_str(&read(&at(&root, SPEC))?).map_err(|e| Fail::Usage(format!("{SPEC}: {e}")))?;
     let mut t = String::new();
     if let Some((first, last)) = find {
         // A seed search writes nothing: the seed found goes in the spec file by hand.
         for seed in first..=last {
-            let Played { checkpoints: cps, rank5, complete, end } = career(&spec, seed).map_err(Fail::Check)?;
-            let ok = rank5.is_some() && complete && spec.named.iter().all(|n| cps.iter().any(|c| c.id == n.id));
-            eprintln!("seed {seed}: run 2 rank 5 {rank5:?}, arc complete {complete} (day {end}), {} checkpoints{}", cps.len(), if ok { ": fits" } else { "" });
+            let Played { checkpoints: cps, rank5, complete, end } = career(&spec, seed, &root).map_err(Fail::Check)?;
+            let ok = complete && spec.named.iter().all(|n| cps.iter().any(|c| c.id == n.id));
+            eprintln!("seed {seed}: first rank 5 {rank5:?}, arc complete {complete} (day {end}), {} checkpoints{}", cps.len(), if ok { ": fits" } else { "" });
             if ok {
                 let _ = writeln!(t, "seed {seed} fits: set it in {SPEC}, then `hh-sim checkpoints make`");
                 return Ok(t);
@@ -263,18 +295,18 @@ fn make(args: &[String]) -> Result<String, Fail> {
         return Err(Fail::Check(format!("no seed in {first}..{last} fits")));
     }
     let seed = seed.unwrap_or(spec.seed);
-    let Played { checkpoints: cps, rank5, complete, end } = career(&spec, seed).map_err(Fail::Check)?;
+    let Played { checkpoints: cps, rank5, complete, end } = career(&spec, seed, &root).map_err(Fail::Check)?;
     let _ = writeln!(
         t,
-        "seed {seed}, rules revision {RULES_REVISION}: run 2's first rank 5 {}, arc {} (career day {end})",
-        rank5.as_ref().map_or("never".to_string(), |(a, d)| format!("{a} on day {d}")),
+        "seed {seed}, rules revision {RULES_REVISION}: first rank 5 {}, arc {} (career day {end})",
+        rank5.as_ref().map_or("never".to_string(), |(a, r, d)| format!("{a} in run {r} on day {d}")),
         if complete { "complete" } else { "NOT complete" },
     );
     std::fs::create_dir_all(&dir).map_err(|e| Fail::Usage(format!("{dir}: {e}")))?;
     let mut index = Vec::new();
     for c in &cps {
         // The file must replay: the seed and its actions give its state.
-        let rec = Record { actions: c.actions.clone(), ticks: c.tick, ..Session::new(&hh_core::Config::from_json(&read(BASELINE)?).map_err(Fail::Usage)?, seed, None).map_err(Fail::Usage)?.record() };
+        let rec = Record { actions: c.actions.clone(), ticks: c.tick, ..Session::new(&hh_core::Config::from_json(&read(&at(&root, BASELINE))?).map_err(Fail::Usage)?, seed, None).map_err(Fail::Usage)?.record() };
         let (g, _) = rec.replay().map_err(|e| Fail::Check(format!("{}: replay failed: {e}", c.id)))?;
         if g.to_json() != c.state {
             return Err(Fail::Check(format!("{}: its actions do not replay to its state", c.id)));
@@ -305,8 +337,8 @@ fn make(args: &[String]) -> Result<String, Fail> {
         }
     }
     let missing: Vec<&str> = spec.named.iter().filter(|n| !cps.iter().any(|c| c.id == n.id)).map(|n| n.id.as_str()).collect();
-    if !missing.is_empty() || !complete || rank5.is_none() {
-        return Err(Fail::Check(format!("{t}the career does not fit: named checkpoints never due {missing:?}, arc complete {complete}, run 2 rank 5 {rank5:?} (try --find FIRST..LAST)")));
+    if !missing.is_empty() || !complete {
+        return Err(Fail::Check(format!("{t}the career does not fit: named checkpoints never due {missing:?}, arc complete {complete} (try --find FIRST..LAST)")));
     }
     Ok(t)
 }
@@ -479,15 +511,9 @@ fn vs(args: &[String]) -> Result<String, Fail> {
     let human = log.as_deref().map(human_log).transpose()?;
     let span = days.or(human.as_ref().map(|h| h.last_tick.saturating_sub(cp.tick))).unwrap_or(500).max(1);
 
-    // The skilled player on the strategies searched from this checkpoint, when stored
-    // (docs/strategies.md), else on the career's.
-    // A reseeded save `strategy read ID --dump` wrote (`ID_<seed>`) plays ID's (204: it
-    // played the career's, so the comparison docs/strategies.md offers was of another player).
-    let start = match id.rsplit_once('_') {
-        Some((p, s)) if !p.is_empty() && s.parse::<u64>().is_ok() && !agents::skilled_from(Some(agents::SKILLED_AXIS), &id).ends_with(&format!("strat={id}")) => p.to_string(),
-        _ => id.clone(),
-    };
-    let player = agent.unwrap_or_else(|| format!("skilled={}", agents::skilled_from(Some(agents::SKILLED_AXIS), &start)));
+    // The skilled player, the generalist (221); the expert on this checkpoint's searched
+    // strategies with `--agent` (`agents::expert_from`, docs/strategies.md).
+    let player = agent.unwrap_or_else(crate::vs::skilled_player);
     let mut s = Session::resume(state).map_err(Fail::Check)?;
     let mut a = agents::build(agents::named(&player).1, cp.seed).map_err(Fail::Usage)?;
     let (rec, lines) = Recorder::new(&ms, &s.rules, &s.state, true);

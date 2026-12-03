@@ -272,8 +272,8 @@ pub fn report(rows: &[Row], div: &Divergence, ms: &Milestones, humans: &Humans, 
     t
 }
 
-/// `--skilled`'s player: the skilled tier (`agents::skilled`, the planner under the
-/// author) committed to `agents::SKILLED_AXIS`.
+/// `--skilled`'s player: the skilled tier (`agents::skilled`, the generalist; 221)
+/// committed to `agents::SKILLED_AXIS`.
 pub fn skilled_player() -> String {
     format!("skilled={}", crate::agents::skilled(Some(crate::agents::SKILLED_AXIS)))
 }
