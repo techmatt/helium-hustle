@@ -110,8 +110,10 @@ main-quest step**, **everything** or a main quest made **current** (steps: `conf
 events not `never`); its drivers (`DEFAULT_AGENT`) switch after a long stall. The first is
 the **side driver** (`side:<author knobs>`, `agents/side.rs`, 206): the skilled player with a
 layer that, each look, pursues the first open side quest (the view's) or milestone it knows
-(a building owned, research, commands used, a research count, a rank on every axis),
-following each row's requirements, and after a timeline's end funds again the global
+(a building owned, research, commands used, a research count, a rank on every axis, one
+launch's credits), following each row's requirements; it pauses the pads that ship a wanted
+command's missing input, and fills the last pad with the good worth most a unit until its
+payout reaches a wanted launch (207). After a timeline's end funds again the global
 projects no main quest asks for; the autopilot's alone, never a tier or a read
 (`SIDE_DEBUG=1` prints its note). `accelerate` prints each step with its driver (`d2`) and
 `side` for a side step, to stdout when every step is reached and to stderr (a failed check)

@@ -18,6 +18,7 @@ tools-on paired), 201-208 and 301-308 (197: its held-out reads; its development 
 101-108), 3527-3542 (199: its held-out reads, 3535-3542 the confirm), 3543-3558 (200: its
 held-out reads), 3559-3582 (203: careers 3559-3574, `run3_telescope` 3575-3582; 3559-3574
 are also the held-out guard's fixed seeds since 206, docs/strategies.md), 3583-3606 (206:
-careers 3583-3598, `run3_telescope` 3599-3606).
+careers 3583-3598, `run3_telescope` 3599-3606), 3607-3622 (207: the three careers' final
+reads on the Telescope at 10,000 and 500).
 
-Next free: 3607
+Next free: 3623

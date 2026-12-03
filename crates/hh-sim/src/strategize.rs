@@ -52,6 +52,10 @@ pub struct Outcome {
     /// (what `strategy read` and `show` list: 200).
     pub research: Vec<String>,
     pub built: Vec<String>,
+    /// The run's goal project (the quest's at the run's start): the run day each cost was
+    /// first seen paid in full, at the player's looks (a cost full when the run began: its
+    /// first look's day).
+    pub filled: BTreeMap<String, u64>,
 }
 
 impl Outcome {
@@ -223,9 +227,42 @@ fn career_stage(states: &[GameState], ranked: &[Strategy], tail: &Tail, commit: 
     }
     eval(&short, &mut cache)?;
     let first = ranked.first().cloned().unwrap_or_default();
-    let mut at = short.iter().max_by(|a, b| cache[*a].cmp(&cache[*b]).then_with(|| b.cmp(a))).cloned().unwrap_or(first.clone());
+    let at = short.iter().max_by(|a, b| cache[*a].cmp(&cache[*b]).then_with(|| b.cmp(a))).cloned().unwrap_or(first.clone());
+    let (at, more) = career_timing(states, at, &mut cache, tail, commit, threads)?;
+    evals += more;
+    let run = states.first().map_or(1, |g| g.career.run_number);
+    say(log, format!("run {run}: the run's own best, career-scored [{}]", career_text(cache[&first], n)));
+    say(log, format!("run {run}: stage 2 (the career) done: {} [{}]", at.label(), career_text(cache[&at], n)));
+    Ok((at, evals))
+}
+
+/// The career stage's timing pass (200): from `at`, the timing choices and `learn` one at
+/// a time, the others held, under the career score ([`career`]), until a pass changes
+/// nothing (at most two passes). The line choices stay `at`'s. Returns the best and the
+/// rollouts played; `cache` keeps every candidate's score.
+fn career_timing(states: &[GameState], at: Strategy, cache: &mut BTreeMap<Strategy, CareerScore>, tail: &Tail, commit: Option<usize>, threads: usize) -> Result<(Strategy, u64), String> {
     let (_, mut timing) = dims();
     timing.push(vec![Box::new(|s| s.learn = false), Box::new(|s| s.learn = true)]);
+    career_ascent(states, at, timing, cache, tail, commit, threads)
+}
+
+/// The warm start's pass (207): from `at` (a stored strategy), the line choices (what the
+/// spare steps run, the export line, the boredom tool, hurrying, resting) and then the
+/// timing choices and `learn`, one at a time under the career score, at most two passes. A
+/// rules change that moves a run's best line is found from the line it had, without the
+/// full search's every combination.
+fn warm_pass(states: &[GameState], at: Strategy, cache: &mut BTreeMap<Strategy, CareerScore>, tail: &Tail, commit: Option<usize>, threads: usize) -> Result<(Strategy, u64), String> {
+    let (lines, timing) = dims();
+    // The line dimensions without the coarse pay-in days (the timing pass has every one).
+    let mut all: Vec<Vec<Set>> = lines.into_iter().take(5).collect();
+    all.extend(timing);
+    all.push(vec![Box::new(|s| s.learn = false), Box::new(|s| s.learn = true)]);
+    career_ascent(states, at, all, cache, tail, commit, threads)
+}
+
+fn career_ascent(states: &[GameState], mut at: Strategy, timing: Vec<Vec<Set>>, cache: &mut BTreeMap<Strategy, CareerScore>, tail: &Tail, commit: Option<usize>, threads: usize) -> Result<(Strategy, u64), String> {
+    let score = |c: &Strategy, j: usize| career(&states[j], c, tail, commit);
+    let mut evals = score_new(std::slice::from_ref(&at), cache, states.len(), threads, &score)?;
     for _pass in 0..2 {
         let before = at.clone();
         for dim in &timing {
@@ -237,7 +274,7 @@ fn career_stage(states: &[GameState], ranked: &[Strategy], tail: &Tail, commit: 
                     s
                 })
                 .collect();
-            eval(&cands, &mut cache)?;
+            evals += score_new(&cands, cache, states.len(), threads, &score)?;
             for c in cands {
                 if cache[&c] > cache[&at] {
                     at = c;
@@ -248,9 +285,6 @@ fn career_stage(states: &[GameState], ranked: &[Strategy], tail: &Tail, commit: 
             break;
         }
     }
-    let run = states.first().map_or(1, |g| g.career.run_number);
-    say(log, format!("run {run}: the run's own best, career-scored [{}]", career_text(cache[&first], n)));
-    say(log, format!("run {run}: stage 2 (the career) done: {} [{}]", at.label(), career_text(cache[&at], n)));
     Ok((at, evals))
 }
 
@@ -292,7 +326,22 @@ fn play_agent(state: &GameState, a: &mut dyn Agent, mut trace: Option<&mut Strin
     // quest on).
     let goal_at_start: Option<String> = hh_core::modules::events::active_quest(&s.state).and_then(|e| if let Condition::ProjectCompleted { project } = &e.condition { Some(project.clone()) } else { None });
     let (mut research, mut built) = (Vec::new(), Vec::new());
+    // The run day each of the goal project's costs was first seen paid in full, at the
+    // player's looks (207: which cost fills last).
+    let goal_costs = goal_at_start.as_deref().and_then(|id| content().project(id));
+    let mut filled: BTreeMap<String, u64> = BTreeMap::new();
+    let fill = |g: &GameState, filled: &mut BTreeMap<String, u64>| {
+        if let Some(p) = goal_costs {
+            let paid = hh_core::modules::projects::progress(g, p);
+            for (res, cost) in &p.costs {
+                if !filled.contains_key(res) && paid.and_then(|m| m.get(res)).is_some_and(|x| x >= cost) {
+                    filled.insert(res.clone(), g.run.day);
+                }
+            }
+        }
+    };
     while s.state.career.run_number == run && s.state.tick < end {
+        fill(&s.state, &mut filled);
         let gap = {
             let mut p = Player::new(&mut s);
             a.act(&mut p);
@@ -322,6 +371,12 @@ fn play_agent(state: &GameState, a: &mut dyn Agent, mut trace: Option<&mut Strin
             if goals(&s.state) > done_now {
                 done_now = goals(&s.state);
                 finished = Some(last.1);
+                // The goal project done: the costs not yet seen full filled today.
+                if let Some(p) = goal_costs.filter(|p| hh_core::modules::projects::completed(&s.state, &p.id)) {
+                    for res in p.costs.keys() {
+                        filled.entry(res.clone()).or_insert(last.1);
+                    }
+                }
             }
         }
     }
@@ -376,7 +431,7 @@ fn play_agent(state: &GameState, a: &mut dyn Agent, mut trace: Option<&mut Strin
             paid = map;
         }
     }
-    let out = Outcome { run, days, forced, done: done as i64, finished, progress, least, kept: kept as i64, credits: credits.floor_int(), paid, research, built };
+    let out = Outcome { run, days, forced, done: done as i64, finished, progress, least, kept: kept as i64, credits: credits.floor_int(), paid, research, built, filled };
     Ok((out, s.state))
 }
 
@@ -585,6 +640,13 @@ struct Args {
     /// `--shortlist N`: the career stage's line combinations (206; the run-alone stage's
     /// best of each, at most ten).
     shortlist: usize,
+    /// `--warm` (207): each run starts from the strategy stored under the key and steps its
+    /// line choices, then timing and `learn`, one at a time under the career score (no
+    /// run-alone stage, no `learn` branch).
+    warm: bool,
+    /// `--extend` (207): a new career whose last run leaves its goal undone on most search
+    /// seeds is searched for a run more.
+    extend: bool,
 }
 
 fn in_range(flag: &str, v: u64, lo: u64, hi: u64) -> Result<u64, Fail> {
@@ -598,7 +660,7 @@ fn in_range(flag: &str, v: u64, lo: u64, hi: u64) -> Result<u64, Fail> {
 }
 
 fn args(rest: &[String], seeds: u64, first: u64) -> Result<Args, Fail> {
-    let mut a = Args { start: String::new(), seeds, first, runs: 3, threads: THREADS, write: false, file: strategy::PATH.to_string(), key: None, reference: false, plain: false, run_only: false, trace: false, dump: None, axis: agents::SKILLED_AXIS, variant: false, tries: Vec::new(), other: None, shortlist: SHORTLIST };
+    let mut a = Args { start: String::new(), seeds, first, runs: 3, threads: THREADS, write: false, file: strategy::PATH.to_string(), key: None, reference: false, plain: false, run_only: false, trace: false, dump: None, axis: agents::SKILLED_AXIS, variant: false, tries: Vec::new(), other: None, shortlist: SHORTLIST, warm: false, extend: false };
     let mut it = rest.iter();
     while let Some(x) = it.next() {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{x} needs a value")));
@@ -631,6 +693,8 @@ fn args(rest: &[String], seeds: u64, first: u64) -> Result<Args, Fail> {
             "--reference" => a.reference = true,
             "--plain" => a.plain = true,
             "--run-only" => a.run_only = true,
+            "--warm" => a.warm = true,
+            "--extend" => a.extend = true,
             "--trace" => a.trace = true,
             f if f.starts_with("--") => return usage(format!("strategy: unknown option {f:?}")),
             f if a.start.is_empty() => a.start = f.to_string(),
@@ -693,7 +757,7 @@ fn search_guarded(rest: &[String]) -> Result<(String, Option<String>), Fail> {
     say(&mut t, format!("search from {} on seeds {}..{}", st.what, a.first, a.first + a.seeds - 1));
     let states: Vec<GameState> = st.states.iter().map(|x| x.1.clone()).collect();
     let mut found = Found { rules_revision: RULES_REVISION, config: format!("{} content {}", config_hash(&states[0]), hh_core::content_hash()), start: st.what.clone(), seeds: seeds.clone(), axis: a.axis, ..Found::default() };
-    let n_runs = if a.start == "new" { a.runs } else { 1 };
+    let mut n_runs = if a.start == "new" { a.runs } else { 1 };
     // The career score's later runs (200): a career's runs after the one searched play
     // the strategies stored for them (the last search's), a checkpoint's next run the
     // candidate's own; the tail ends at the last run searched, or one past it while the
@@ -705,8 +769,21 @@ fn search_guarded(rest: &[String]) -> Result<(String, Option<String>), Fail> {
     // The `learn` branch (203): a new career's run 1 kept without `learn` is also played
     // with it, the later runs searched again on what that leaves, and the career with the
     // better career score on the search's seeds kept.
-    let branch = a.start == "new" && n_runs > 1 && !a.run_only && !a.tries.iter().any(|x| x.0 == first_run);
+    // A warm search starts from the stored career and keeps its run 1 `learn` choice
+    // unless the timing pass changes it: no branch.
+    if a.warm && stored.is_empty() {
+        return usage(format!("strategy search --warm: nothing stored under [{key}] in {} to start from", a.file));
+    }
+    if a.warm && (a.run_only || a.other.is_some()) {
+        return usage("strategy search --warm: --run-only and --other are the full search's (a warm search runs the career stage alone, with no learn branch)");
+    }
+    let branch = !a.warm && a.start == "new" && n_runs > 1 && !a.run_only && !a.tries.iter().any(|x| x.0 == first_run);
     let after = search_runs(states.clone(), if branch { first_run } else { last_run }, last_run, &a, &seeds, &stored, &mut found, &mut t)?;
+    // A warm career that stops short (a run that does not end on every seed): the stored
+    // strategy no longer plays; refused, so `regenerate` searches cold.
+    if a.warm && after.is_empty() {
+        return Ok((t, Some(format!("the warm start did not play out to run {last_run} on every search seed"))));
+    }
     let mut other: Option<Found> = None;
     if branch && !after.is_empty() {
         let base_evals = found.evals;
@@ -751,6 +828,38 @@ fn search_guarded(rest: &[String]) -> Result<(String, Option<String>), Fail> {
             other = Some(lost);
         }
     }
+    // `--extend` (207): a career whose last run leaves its goal undone on more than half
+    // the search seeds is searched for one run more, from the states the career found
+    // leaves (warm: from its last run's strategy). Decided on what was found, so a run
+    // searched past a goal already done (another act's play) is never stored for it.
+    if a.extend && a.start == "new" && found.runs.keys().next_back() == Some(&last_run) {
+        let runs = found.runs.clone();
+        let ends = crate::pool::par_map(states.len(), a.threads, |i| {
+            let mut g = states[i].clone();
+            let mut done = false;
+            for _ in 0..n_runs {
+                // The run's goal: the quest's project at its start when it has one (done:
+                // completed by the run's end), else any goal done in the run.
+                let goal = hh_core::modules::events::active_quest(&g).and_then(|e| if let Condition::ProjectCompleted { project } = &e.condition { Some(project.clone()) } else { None });
+                let (o, next) = play(&g, &runs, Some(a.axis), None)?;
+                done = match &goal {
+                    Some(p) => hh_core::modules::projects::completed(&next, p),
+                    None => o.finished.is_some(),
+                };
+                g = next;
+            }
+            Ok::<_, String>((done, g))
+        });
+        let ends: Vec<(bool, GameState)> = ends.into_iter().collect::<Result<_, _>>().map_err(Fail::Check)?;
+        let done = ends.iter().filter(|x| x.0).count();
+        let ended = ends.iter().all(|x| x.1.career.run_number == last_run + 1);
+        if ended && done * 2 < seeds.len() {
+            say(&mut t, format!("run {last_run}'s goal done on {done} of {} search seeds: the career searched for a run more", seeds.len()));
+            let from = found.runs.clone();
+            search_runs(ends.into_iter().map(|x| x.1).collect(), last_run + 1, last_run + 1, &a, &seeds, &from, &mut found, &mut t)?;
+            n_runs += 1;
+        }
+    }
     found.seconds = clock.elapsed().as_secs();
     let _ = writeln!(t, "{} run-rollouts in {} s on {} threads", found.evals, found.seconds, a.threads);
     for (run, s) in &found.runs {
@@ -785,8 +894,9 @@ fn search_guarded(rest: &[String]) -> Result<(String, Option<String>), Fail> {
             Err(why) => {
                 say(&mut t, format!("refused ({why}): {} [{key}] keeps the stored entry", a.file));
                 // A stale entry the guard just read on this revision, and kept over a fresh
-                // search, is current: it is stamped so, or it would stay stale for good.
-                if let Some(mut old) = read_file(&a.file)?.starts.get(&key).cloned().filter(|o| o.rules_revision != RULES_REVISION) {
+                // search, is current: it is stamped so, or it would stay stale for good. (A
+                // warm search refused leaves it: `regenerate` searches cold next, which does.)
+                if let Some(mut old) = read_file(&a.file)?.starts.get(&key).cloned().filter(|o| !a.warm && o.rules_revision != RULES_REVISION) {
                     old.held_out = format!("kept over a search on revision {RULES_REVISION} (searched on {}): {}", old.rules_revision, text.lines().map(|l| l.trim_start_matches("held out ")).collect::<Vec<_>>().join("; "));
                     old.rules_revision = RULES_REVISION;
                     old.config.clone_from(&found.config);
@@ -821,6 +931,22 @@ fn search_runs(mut states: Vec<GameState>, stop: u32, last_run: u32, a: &Args, s
             Some((_, s)) => {
                 say(t, format!("run {run}: given, not searched: {}", s.label()));
                 (s.clone(), Vec::new(), 0)
+            }
+            None if a.warm => {
+                // The warm start (207): the stored strategy for this run (a run with none
+                // stored: the nearest earlier run's, as the player plays it), each choice
+                // tried one at a time from it under the career score ([`warm_pass`]).
+                let from = stored.range(..=run).next_back().map(|x| x.1.clone()).unwrap_or_default();
+                let mut cache = BTreeMap::new();
+                let (best, evals) = warm_pass(&states, from.clone(), &mut cache, &tail, Some(a.axis), a.threads).map_err(Fail::Check)?;
+                let n = states.len() as i64;
+                say(t, format!("run {run}: warm, from the stored {} [{}]", from.label(), career_text(cache[&from], n)));
+                say(t, format!("run {run}: warm timing pass done: {} [{}]", best.label(), career_text(cache[&best], n)));
+                let mut tried = vec![Tried { strategy: best.label(), score: format!("warm start, career-scored: {}", career_text(cache[&best], n)) }];
+                if best != from {
+                    tried.push(Tried { strategy: from.label(), score: format!("the stored strategy it started from: {}", career_text(cache[&from], n)) });
+                }
+                (best, tried, evals)
             }
             None => search_run(&states, Some(a.axis), a.threads, (!a.run_only).then_some(&tail), a.shortlist, t).map_err(Fail::Check)?,
         };
@@ -891,6 +1017,39 @@ fn did(rows: &[(u64, Outcome)]) -> String {
     format!("researched (seeds of {}): {}\nbuilt: {}", rows.len(), count(&|o| &o.research), count(&|o| &o.built))
 }
 
+/// The run's goal project's costs as they filled (207), outcomes only: per cost, the seeds
+/// on which it was paid in full in the run and their median run day; and, over the seeds
+/// on which every cost was, the cost that filled last (ties: each counted).
+fn fills(rows: &[(u64, Outcome)]) -> String {
+    let mut days: BTreeMap<&str, Vec<i64>> = BTreeMap::new();
+    let mut last: BTreeMap<&str, usize> = BTreeMap::new();
+    let mut done = Vec::new();
+    for (_, o) in rows {
+        for (res, d) in &o.filled {
+            days.entry(res.as_str()).or_default().push(*d as i64);
+        }
+        if o.filled.len() == o.paid.len() && !o.filled.is_empty() {
+            let end = o.filled.values().max().copied().unwrap_or(0);
+            done.push(end as i64);
+            for (res, d) in &o.filled {
+                if *d == end {
+                    *last.entry(res.as_str()).or_default() += 1;
+                }
+            }
+        }
+    }
+    if days.is_empty() {
+        return "goal costs filled: none".to_string();
+    }
+    let each: Vec<String> = days.iter().map(|(r, d)| format!("{r} on {} seeds (median day {})", d.len(), crate::axes::median(d.clone()).unwrap_or(0))).collect();
+    let lasts: Vec<String> = last.iter().map(|(r, n)| format!("{r} {n}")).collect();
+    let all = match crate::axes::median(done.clone()) {
+        Some(d) => format!("every cost on {} seeds (median day {d})", done.len()),
+        None => "every cost on no seed".to_string(),
+    };
+    format!("goal costs filled: {}; {all}; the last to fill (seeds): {}", each.join(", "), if lasts.is_empty() { "-".to_string() } else { lasts.join(", ") })
+}
+
 /// Each seed's career from its start, `n_runs` runs on `runs` (a run that does not end
 /// within [`RUN_CAP`] days ends the seed's career there): the outcomes by run, and the
 /// first seed's purchases with the planner's note when `trace` (one thread then).
@@ -938,46 +1097,110 @@ fn guard_seeds() -> Vec<u64> {
 /// only when it counted for every run before; and the median day of the last run on which
 /// its goal was done, over the seeds that counted (a new career's: run 1's goals, run 2's
 /// rank, run 3's Telescope).
+///
+/// 207: counted on the career's goals, not on a goal in each run, so a run that only pays
+/// into a project the next run finishes (a longer career) breaks no seed's arc: a run's
+/// **level** is the goals done in the career by its end on the read's median seed (the
+/// guard: the higher of the two reads'), a seed counts for the run when it has done at
+/// least that many, and the day is the median career day (from the read's start) the last
+/// run's level was reached, over the seeds that reached it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Arc {
-    steps: Vec<usize>,
+    /// Per run of the read, each seed's goals done in the career by the run's end and the
+    /// career day of the last of them (a seed whose career stopped short is absent).
+    by_run: Vec<BTreeMap<u64, (i64, Option<i64>)>>,
     seeds: usize,
-    day: Option<i64>,
 }
 
 impl Arc {
     fn of(rows: &[Rows], seeds: usize) -> Arc {
-        let mut alive: Option<std::collections::BTreeSet<u64>> = None;
-        let mut steps = Vec::new();
-        let mut days = Vec::new();
+        let mut before: BTreeMap<u64, i64> = BTreeMap::new();
+        let mut last: BTreeMap<u64, Option<i64>> = BTreeMap::new();
+        let mut by_run = Vec::new();
         for r in rows {
-            let did: std::collections::BTreeSet<u64> = r.iter().filter(|x| x.1.finished.is_some() && alive.as_ref().is_none_or(|a| a.contains(&x.0))).map(|x| x.0).collect();
-            days = r.iter().filter(|x| did.contains(&x.0)).filter_map(|x| x.1.finished.map(|d| d as i64)).collect();
-            steps.push(did.len());
-            alive = Some(did);
+            let mut m = BTreeMap::new();
+            for (seed, o) in r {
+                let b = before.entry(*seed).or_insert(0);
+                let l = last.entry(*seed).or_insert(None);
+                if let Some(f) = o.finished {
+                    *l = Some(*b + f as i64);
+                }
+                *b += o.days as i64;
+                m.insert(*seed, (o.done, *l));
+            }
+            by_run.push(m);
         }
-        Arc { steps, seeds, day: crate::axes::median(days) }
+        Arc { by_run, seeds }
+    }
+
+    /// Each run's level on this read alone: the median seed's goals done by its end.
+    fn levels(&self) -> Vec<i64> {
+        self.by_run.iter().map(|m| crate::axes::median(m.values().map(|x| x.0).collect()).unwrap_or(0)).collect()
+    }
+
+    /// Per run, the seeds that had done the run's level of goals by its end.
+    fn steps(&self, levels: &[i64]) -> Vec<usize> {
+        self.by_run.iter().zip(levels).map(|(m, l)| m.values().filter(|x| x.0 >= *l).count()).collect()
+    }
+
+    /// The median, over the seeds that reached the last run's level, of the career day of
+    /// the last goal done by the end of the first run in which they had reached it (a run
+    /// that does more than the level counts its later goals' day too).
+    fn day(&self, levels: &[i64]) -> Option<i64> {
+        let level = *levels.get(self.by_run.len().checked_sub(1)?)?;
+        let last = self.by_run.last()?;
+        let days = last.keys().filter_map(|s| self.by_run.iter().find_map(|m| m.get(s).filter(|x| x.0 >= level).map(|x| x.1)).flatten()).collect();
+        crate::axes::median(days)
+    }
+
+    fn text_at(&self, levels: &[i64]) -> String {
+        let steps: Vec<String> = self.steps(levels).iter().enumerate().map(|(k, n)| format!("run {} {n}/{} ({} goals)", k + 1, self.seeds, levels[k])).collect();
+        format!("{}; median career day of the last level {}", steps.join(", "), self.day(levels).map_or("-".to_string(), |d| d.to_string()))
     }
 
     fn text(&self) -> String {
-        let steps: Vec<String> = self.steps.iter().enumerate().map(|(k, n)| format!("run {} {n}/{}", k + 1, self.seeds)).collect();
-        format!("{}; median day of the last run's goal {}", steps.join(", "), self.day.map_or("-".to_string(), |d| d.to_string()))
+        self.text_at(&self.levels())
     }
 
-    /// Whether `self` (a search's find) may replace `stored`, and why: refused when any run's
-    /// goal is reached on fewer seeds, or on as many with a later median day (a tie stores).
+    /// The levels both reads are counted at: per run, the higher of the two.
+    fn shared(&self, other: &Arc) -> Vec<i64> {
+        let (a, b) = (self.levels(), other.levels());
+        (0..a.len().max(b.len())).map(|k| a.get(k).copied().unwrap_or(0).max(b.get(k).copied().unwrap_or(0))).collect()
+    }
+
+    /// Per run, the seeds that had done at least `level` goals by its end.
+    fn count(&self, run: usize, level: i64) -> usize {
+        self.by_run.get(run).map_or(0, |m| m.values().filter(|x| x.0 >= level).count())
+    }
+
+    /// The most goals any seed had done by the run's end.
+    fn top(&self, run: usize) -> i64 {
+        self.by_run.get(run).and_then(|m| m.values().map(|x| x.0).max()).unwrap_or(0)
+    }
+
+    /// Whether `self` (a search's find) may replace `stored`, and why: refused when, in any
+    /// run, any number of goals (not only the median seed's) is reached on fewer seeds, or
+    /// when every count is the same and the shared levels' last comes on a later median day
+    /// (a tie stores).
     fn against(&self, stored: &Arc) -> Result<String, String> {
-        let n = self.steps.len().max(stored.steps.len());
-        let at = |a: &Arc, k: usize| a.steps.get(k).copied().unwrap_or(0);
-        if let Some(k) = (0..n).find(|&k| at(self, k) < at(stored, k)) {
-            return Err(format!("run {}'s goal reached on {} of {} held-out seeds, the stored entry's on {}", k + 1, at(self, k), self.seeds, at(stored, k)));
+        let levels = self.shared(stored);
+        let n = self.by_run.len().max(stored.by_run.len());
+        let mut more = false;
+        for k in 0..n {
+            for level in 1..=self.top(k).max(stored.top(k)) {
+                let (m, t) = (self.count(k, level), stored.count(k, level));
+                if m < t {
+                    return Err(format!("run {}'s {level} goals reached on {m} of {} held-out seeds, the stored entry's on {t}", k + 1, self.seeds));
+                }
+                more |= m > t;
+            }
         }
-        if (0..n).any(|k| at(self, k) > at(stored, k)) {
+        if more {
             return Ok("its goals reached on more held-out seeds".to_string());
         }
-        match (self.day, stored.day) {
-            (Some(d), Some(s)) if d > s => Err(format!("its goals reached as often, but the last run's on median day {d}, the stored entry's on {s}")),
-            (Some(d), Some(s)) if d < s => Ok(format!("its goals reached as often, the last run's sooner (median day {d}, the stored {s})")),
+        match (self.day(&levels), stored.day(&levels)) {
+            (Some(d), Some(s)) if d > s => Err(format!("its goals reached as often, but the last level on median career day {d}, the stored entry's on {s}")),
+            (Some(d), Some(s)) if d < s => Ok(format!("its goals reached as often, the last level sooner (median career day {d}, the stored {s})")),
             _ => Ok("a tie with the stored entry".to_string()),
         }
     }
@@ -996,26 +1219,34 @@ fn guard(a: &Args, key: &str, found: &Found, n_runs: u32) -> Result<(Result<Stri
     // Both sides play as many runs as the longer of the two careers, so a find with fewer
     // runs is never judged on a shorter arc than the entry it would replace.
     let stored = read_file(&a.file)?.starts.get(key).cloned();
-    let last = |runs: &BTreeMap<u32, Strategy>| runs.keys().next_back().copied().unwrap_or(0);
+    // Runs counted from the start's own (a checkpoint's run 3 entry is one run, not three).
+    let first = st.states.first().map_or(1, |x| x.1.career.run_number);
+    let last = |runs: &BTreeMap<u32, Strategy>| runs.keys().next_back().map_or(0, |r| (r + 1).saturating_sub(first));
     let n_runs = n_runs.max(last(&found.runs)).max(stored.as_ref().map_or(0, |o| last(&o.runs)));
     let read = |runs: &BTreeMap<u32, Strategy>| -> Result<Arc, Fail> { Ok(Arc::of(&play_careers(&st.states, runs, n_runs, a.axis, a.threads, false)?.0, seeds.len())) };
     let new = read(&found.runs)?;
-    say(&mut t, format!("held out (seeds {}..{}), found:  {}", seeds[0], seeds[seeds.len() - 1], new.text()));
+    let span = format!("seeds {}..{}", seeds[0], seeds[seeds.len() - 1]);
     let verdict = match stored.as_ref() {
         Some(old) => {
+            // Both read at the shared levels, as the verdict counts them.
             let old_arc = read(&old.runs)?;
-            say(&mut t, format!("held out (seeds {}..{}), stored: {}", seeds[0], seeds[seeds.len() - 1], old_arc.text()));
+            let levels = new.shared(&old_arc);
+            say(&mut t, format!("held out ({span}), found:  {}", new.text_at(&levels)));
+            say(&mut t, format!("held out ({span}), stored: {}", old_arc.text_at(&levels)));
             new.against(&old_arc)
         }
-        None => Ok(format!("nothing stored under [{key}]")),
+        None => {
+            say(&mut t, format!("held out ({span}), found:  {}", new.text()));
+            Ok(format!("nothing stored under [{key}]"))
+        }
     };
     Ok((verdict, t))
 }
 
 fn read_cmd(rest: &[String]) -> Result<String, Fail> {
     let a = args(rest, 8, 101)?;
-    if a.write || a.run_only || a.other.is_some() || a.shortlist != SHORTLIST {
-        return usage("strategy read: --write, --run-only, --other and --shortlist are search's options");
+    if a.write || a.run_only || a.warm || a.extend || a.other.is_some() || a.shortlist != SHORTLIST {
+        return usage("strategy read: --write, --run-only, --warm, --extend, --other and --shortlist are search's options");
     }
     if a.dump.is_some() && a.start == "new" {
         return usage("strategy read --dump: a checkpoint start's saves (a new game has none to write)");
@@ -1074,7 +1305,7 @@ fn read_cmd(rest: &[String]) -> Result<String, Fail> {
     let wall = clock.elapsed();
     for (k, r) in rows.iter().enumerate() {
         table(&format!("the skilled player, run {} of the read", k + 1), r, &mut t);
-        let _ = writeln!(t, "{}", did(r));
+        let _ = writeln!(t, "{}\n{}", did(r), fills(r));
     }
     let careers = st.states.len() as u64;
     // The arc as the held-out guard reads it (206).
@@ -1140,12 +1371,13 @@ fn show(rest: &[String]) -> Result<String, Fail> {
 /// `--threads` (205: another would silently win over the stored seeds, runs or axis).
 fn regenerate(rest: &[String]) -> Result<String, Fail> {
     let f = read_file(strategy::PATH)?;
-    let (mut only, mut threads) = (Vec::new(), None);
+    let (mut only, mut threads, mut cold) = (Vec::new(), None, false);
     let mut it = rest.iter();
     while let Some(x) = it.next() {
         match x.as_str() {
             "--threads" => threads = Some(it.next().ok_or_else(|| Fail::Usage("--threads needs a value".into()))?.clone()),
-            o if o.starts_with("--") => return usage(format!("strategy regenerate: {o} is not taken (only --threads: a start is searched on its stored seeds, runs and axis)")),
+            "--cold" => cold = true,
+            o if o.starts_with("--") => return usage(format!("strategy regenerate: {o} is not taken (only --threads and --cold: a start is searched on its stored seeds, runs and axis)")),
             k if f.starts.contains_key(k) => only.push(k.to_string()),
             k => return usage(format!("strategy regenerate: no start [{k}] stored in {}", strategy::PATH)),
         }
@@ -1154,26 +1386,59 @@ fn regenerate(rest: &[String]) -> Result<String, Fail> {
     keys.sort_by_key(|k| (!strategy::is_career(k), *k != strategy::CAREER));
     let mut t = String::new();
     let mut refused = Vec::new();
+    let threads_n = threads.as_deref().and_then(|n| n.parse::<usize>().ok()).unwrap_or(THREADS).max(1);
     for key in keys {
         let found = &f.starts[key];
         let start = if strategy::is_career(key) { "new" } else { key.as_str() };
         let first = found.seeds.first().copied().unwrap_or(1);
-        // (A career is searched for its three runs again, even where an earlier search
-        // stopped short of them.)
-        let runs = if strategy::is_career(key) { found.runs.len().max(3) } else { 1 };
+        // A career is searched for the arc's three runs, and one more where the career
+        // found leaves its last run's goal undone on most search seeds (207: `--extend`).
+        let runs = if strategy::is_career(key) { 3 } else { 1 };
+        // The stored career played on these rules on its search seeds (207): one that no
+        // longer ends a run on every seed is searched cold.
+        let mut plays = true;
+        if strategy::is_career(key) {
+            let st = self::start(start, &found.seeds, found.axis)?.states;
+            let n = found.runs.keys().next_back().copied().unwrap_or(1).max(runs);
+            let (rows, _) = play_careers(&st, &found.runs, n, found.axis, threads_n, false)?;
+            // Every run on every seed, the last ending within the cap too.
+            plays = rows.iter().all(|r| r.len() == found.seeds.len()) && rows.last().is_some_and(|r| r.iter().all(|x| x.1.days < RUN_CAP));
+        }
         let mut args: Vec<String> = [start, "--seeds", &found.seeds.len().max(1).to_string(), "--first-seed", &first.to_string(), "--runs", &runs.to_string(), "--axis", &found.axis.to_string(), "--key", key, "--write"].iter().map(|s| s.to_string()).collect();
+        if strategy::is_career(key) {
+            args.push("--extend".to_string());
+        }
         if let Some(n) = &threads {
             args.extend(["--threads".to_string(), n.clone()]);
         }
-        match search_guarded(&args) {
-            Ok((out, r)) => {
-                t.push_str(&out);
-                if let Some(why) = r {
-                    refused.push(format!("[{key}]: {why}"));
-                }
+        // Warm first (207), from the stored entry; cold when the stored career no longer
+        // plays, when `--cold` is given, or when the guard refuses the warm result.
+        let mut tries: Vec<bool> = if cold || !plays { vec![false] } else { vec![true, false] };
+        if !plays {
+            let _ = writeln!(t, "[{key}]: the stored career does not end every run on its search seeds: searched cold");
+        }
+        while let Some(warm) = tries.first().copied() {
+            tries.remove(0);
+            let mut a = args.clone();
+            if warm {
+                a.push("--warm".to_string());
             }
-            // What was searched and written before the failure is still said.
-            Err(Fail::Usage(e) | Fail::Check(e)) => return Err(Fail::Check(format!("{t}[{key}]: {e}"))),
+            match search_guarded(&a) {
+                Ok((out, None)) => {
+                    t.push_str(&out);
+                    break;
+                }
+                Ok((out, Some(why))) => {
+                    t.push_str(&out);
+                    if tries.is_empty() {
+                        refused.push(format!("[{key}]: {why}"));
+                    } else {
+                        let _ = writeln!(t, "[{key}]: the warm start refused ({why}): the full search");
+                    }
+                }
+                // What was searched and written before the failure is still said.
+                Err(Fail::Usage(e) | Fail::Check(e)) => return Err(Fail::Check(format!("{t}[{key}]: {e}"))),
+            }
         }
     }
     if t.is_empty() {
@@ -1236,16 +1501,23 @@ mod tests {
 
     #[test]
     fn the_guard_refuses_fewer_steps_or_a_later_day_and_stores_a_tie() {
-        let o = |run, finished: Option<u64>| Outcome { run, finished, ..Outcome::default() };
-        // Seed 2 misses run 2, so its run 3 does not count, done or not.
-        let rows: Vec<Rows> = vec![vec![(1, o(1, Some(5))), (2, o(1, Some(6)))], vec![(1, o(2, Some(9))), (2, o(2, None))], vec![(1, o(3, Some(30))), (2, o(3, Some(20)))]];
-        let a = Arc::of(&rows, 2);
-        assert_eq!((a.steps.clone(), a.day), (vec![2, 1, 1], Some(30)));
-        let arc = |steps: Vec<usize>, day| Arc { steps, seeds: 2, day };
-        assert!(arc(vec![2, 2, 1], Some(10)).against(&arc(vec![2, 2, 2], Some(40))).is_err(), "a step on fewer seeds");
-        assert!(arc(vec![2, 2, 2], Some(41)).against(&arc(vec![2, 2, 2], Some(40))).is_err(), "as often, later");
-        assert!(arc(vec![2, 2, 2], Some(40)).against(&arc(vec![2, 2, 2], Some(40))).is_ok(), "a tie stores");
-        assert!(arc(vec![2, 2, 2], Some(90)).against(&arc(vec![2, 2, 1], Some(40))).is_ok(), "more often, any day");
+        // Runs of 100 days; `done` the career's goals by the run's end.
+        let o = |run, done, finished: Option<u64>| Outcome { run, days: 100, done, finished, ..Outcome::default() };
+        // Seed 3 misses run 2's goal: behind on run 2 and run 3, its run 3 goal its second.
+        let rows: Vec<Rows> = vec![vec![(1, o(1, 1, Some(5))), (2, o(1, 1, Some(6))), (3, o(1, 1, Some(7)))], vec![(1, o(2, 2, Some(9))), (2, o(2, 2, Some(8))), (3, o(2, 1, None))], vec![(1, o(3, 3, Some(30))), (2, o(3, 3, Some(20))), (3, o(3, 2, Some(50)))]];
+        let a = Arc::of(&rows, 3);
+        assert_eq!((a.levels(), a.steps(&a.levels()), a.day(&a.levels())), (vec![1, 2, 3], vec![3, 2, 2], Some(225)));
+        // A run that only pays (no goal on any seed) breaks no arc: the next run's goal counts.
+        let paying: Vec<Rows> = vec![vec![(1, o(1, 1, Some(5)))], vec![(1, o(2, 1, None))], vec![(1, o(3, 2, Some(40)))]];
+        let p = Arc::of(&paying, 1);
+        assert_eq!((p.steps(&p.levels()), p.day(&p.levels())), (vec![1, 1, 1], Some(240)));
+        // One seed, three runs: (goals done by each run's end, the run day of its last).
+        let arc = |r: [(i64, Option<u64>); 3]| Arc::of(&r.iter().enumerate().map(|(k, x)| vec![(1, o(k as u32 + 1, x.0, x.1))]).collect::<Vec<Rows>>(), 1);
+        let stored = arc([(1, Some(5)), (2, Some(9)), (3, Some(40))]);
+        assert!(arc([(1, Some(5)), (2, Some(9)), (2, None)]).against(&stored).is_err(), "a level on fewer seeds");
+        assert!(arc([(1, Some(5)), (2, Some(9)), (3, Some(41))]).against(&stored).is_err(), "as often, later");
+        assert!(arc([(1, Some(5)), (2, Some(9)), (3, Some(40))]).against(&stored).is_ok(), "a tie stores");
+        assert!(arc([(1, Some(5)), (3, Some(90)), (3, None)]).against(&stored).is_ok(), "sooner on a level, any day");
     }
 
     #[test]

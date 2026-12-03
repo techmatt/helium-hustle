@@ -1,0 +1,105 @@
+read from a new game, run by run, committed to the nationalist axis on seeds 3607..3622
+strategies [career] of configs/sim/strategies.json, searched on rules revision 64 (seeds [1, 2, 3, 4, 5, 6])
+  run 1: spare steps only on cloud_compute; buy research this run showed that no run has bought, for the runs after; hurry a goal that fits the run; no boredom tool; pay the goal from 0% of the run; buy what pays back within 85% of the days left and nets 0% over its cost; up to 0 extra processor(s) a line; against a goal out of reach, buy what raises its least-paid cost from 0% of the run
+  run 2: spare steps only on cloud_compute; hurry a goal that fits the run; boredom tool on; pay the goal from 30% of the run; buy what pays back within 70% of the days left and nets 0% over its cost; up to 1 extra processor(s) a line; against a goal out of reach, buy what raises its least-paid cost from 0% of the run
+  run 3: spare steps on the best credit command open, and on one that adds no boredom once credits have no use; buy nothing just to hurry the goal; boredom tool on; pay the goal from 50% of the run; buy what pays back within 85% of the days left and nets 0% over its cost; up to 1 extra processor(s) a line; against a goal out of reach, buy what raises its least-paid cost from 20% of the run
+
+the skilled player, run 1 of the read
+| seed | run | days | end | earned | paid, summed | least paid | shares summed | done |
+|---|---|---|---|---|---|---|---|---|
+| 3607 | 1 | 1092 | forced | 8956 | 0 | 0.0% | 0.0% | 6 (day 1000) |
+| 3608 | 1 | 1092 | forced | 9531 | 0 | 0.0% | 0.0% | 6 (day 991) |
+| 3609 | 1 | 1092 | forced | 9007 | 0 | 0.0% | 0.0% | 6 (day 1055) |
+| 3610 | 1 | 1091 | forced | 9123 | 0 | 0.0% | 0.0% | 6 (day 1014) |
+| 3611 | 1 | 1154 | forced | 9135 | 0 | 0.0% | 0.0% | 6 (day 1070) |
+| 3612 | 1 | 1096 | forced | 8766 | 0 | 0.0% | 0.0% | 6 (day 1018) |
+| 3613 | 1 | 1094 | forced | 9110 | 0 | 0.0% | 0.0% | 6 (day 1000) |
+| 3614 | 1 | 1093 | forced | 9144 | 0 | 0.0% | 0.0% | 6 (day 1018) |
+| 3615 | 1 | 1093 | forced | 9204 | 0 | 0.0% | 0.0% | 6 (day 1010) |
+| 3616 | 1 | 1090 | forced | 9188 | 0 | 0.0% | 0.0% | 6 (day 982) |
+| 3617 | 1 | 1108 | forced | 10010 | 0 | 0.0% | 0.0% | 6 (day 967) |
+| 3618 | 1 | 1095 | forced | 8895 | 0 | 0.0% | 0.0% | 6 (day 1055) |
+| 3619 | 1 | 1095 | forced | 9061 | 0 | 0.0% | 0.0% | 6 (day 994) |
+| 3620 | 1 | 1092 | forced | 8829 | 0 | 0.0% | 0.0% | 6 (day 1020) |
+| 3621 | 1 | 1106 | forced | 9262 | 0 | 0.0% | 0.0% | 6 (day 971) |
+| 3622 | 1 | 1093 | forced | 8796 | 0 | 0.0% | 0.0% | 6 (day 1011) |
+| median | | 1093 | | 9116 | 0 | 0.0% | 0.0% | 6 |
+researched (seeds of 16): advanced_blueprints 16, basic_blueprints 16, panel_efficiency 1, propellant_synthesis 16, regolith_processing 16
+built: data_center 16, electrolysis 1, excavator 16, fabricator 16, ice_extractor 1, launch_pad 16, refinery 16, research_lab 16, smelter 16, solar_panel 16, storage_depot 16
+goal costs filled: none
+
+the skilled player, run 2 of the read
+| seed | run | days | end | earned | circuits | credits | science | titanium | paid, summed | least paid | shares summed | done |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 3607 | 2 | 1143 | retired | 6145 | 0 | 0 | 0 | 0 | 0 | 0.0% | 0.0% | 7 (day 1141) |
+| 3608 | 2 | 1141 | retired | 6135 | 0 | 0 | 0 | 0 | 0 | 0.0% | 0.0% | 7 (day 1139) |
+| 3609 | 2 | 1143 | retired | 6145 | 0 | 0 | 0 | 0 | 0 | 0.0% | 0.0% | 7 (day 1141) |
+| 3610 | 2 | 1142 | retired | 6140 | 0 | 0 | 0 | 0 | 0 | 0.0% | 0.0% | 7 (day 1140) |
+| 3611 | 2 | 1142 | retired | 6140 | 0 | 0 | 0 | 0 | 0 | 0.0% | 0.0% | 7 (day 1140) |
+| 3612 | 2 | 1144 | retired | 6150 | 0 | 0 | 0 | 0 | 0 | 0.0% | 0.0% | 7 (day 1142) |
+| 3613 | 2 | 1142 | retired | 6140 | 0 | 0 | 0 | 0 | 0 | 0.0% | 0.0% | 7 (day 1140) |
+| 3614 | 2 | 1142 | retired | 6140 | 0 | 0 | 0 | 0 | 0 | 0.0% | 0.0% | 7 (day 1140) |
+| 3615 | 2 | 1142 | retired | 6140 | 0 | 0 | 0 | 0 | 0 | 0.0% | 0.0% | 7 (day 1140) |
+| 3616 | 2 | 1142 | retired | 6140 | 0 | 0 | 0 | 0 | 0 | 0.0% | 0.0% | 7 (day 1140) |
+| 3617 | 2 | 1134 | retired | 6105 | 0 | 0 | 0 | 0 | 0 | 0.0% | 0.0% | 7 (day 1132) |
+| 3618 | 2 | 1143 | retired | 6145 | 0 | 0 | 0 | 0 | 0 | 0.0% | 0.0% | 7 (day 1141) |
+| 3619 | 2 | 1142 | retired | 6140 | 0 | 0 | 0 | 0 | 0 | 0.0% | 0.0% | 7 (day 1140) |
+| 3620 | 2 | 1143 | retired | 6145 | 0 | 0 | 0 | 0 | 0 | 0.0% | 0.0% | 7 (day 1141) |
+| 3621 | 2 | 1142 | retired | 6140 | 0 | 0 | 0 | 0 | 0 | 0.0% | 0.0% | 7 (day 1140) |
+| 3622 | 2 | 1144 | retired | 6150 | 0 | 0 | 0 | 0 | 0 | 0.0% | 0.0% | 7 (day 1142) |
+| median | | 1142 | | 6140 | 0 | 0 | 0 | 0 | 0 | 0.0% | 0.0% | 7 |
+researched (seeds of 16): advanced_blueprints 16, basic_blueprints 16, geopolitical_intelligence 16, recreation_dome_blueprints 16
+built: data_center 16, excavator 16, fabricator 16, recreation_dome 16, research_lab 16, smelter 16, solar_panel 16, storage_depot 16
+goal costs filled: none
+
+the skilled player, run 3 of the read
+| seed | run | days | end | earned | circuits | credits | science | titanium | paid, summed | least paid | shares summed | done |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 3607 | 3 | 1592 | forced | 15136 | 500 | 10000 | 500 | 500 | 11500 | 100.0% | 400.0% | 9 (day 1534) |
+| 3608 | 3 | 1594 | forced | 15176 | 500 | 10000 | 500 | 500 | 11500 | 100.0% | 400.0% | 9 (day 1532) |
+| 3609 | 3 | 1593 | forced | 15150 | 500 | 10000 | 500 | 500 | 11500 | 100.0% | 400.0% | 9 (day 1534) |
+| 3610 | 3 | 1601 | forced | 15383 | 500 | 10000 | 500 | 500 | 11500 | 100.0% | 400.0% | 9 (day 1532) |
+| 3611 | 3 | 1601 | forced | 15383 | 500 | 10000 | 500 | 500 | 11500 | 100.0% | 400.0% | 9 (day 1532) |
+| 3612 | 3 | 1664 | forced | 15506 | 500 | 10000 | 500 | 500 | 11500 | 100.0% | 400.0% | 9 (day 1577) |
+| 3613 | 3 | 1601 | forced | 15383 | 500 | 10000 | 500 | 500 | 11500 | 100.0% | 400.0% | 9 (day 1532) |
+| 3614 | 3 | 1601 | forced | 15383 | 500 | 10000 | 500 | 500 | 11500 | 100.0% | 400.0% | 9 (day 1532) |
+| 3615 | 3 | 1674 | forced | 15881 | 500 | 10000 | 500 | 500 | 11500 | 100.0% | 400.0% | 9 (day 1544) |
+| 3616 | 3 | 1674 | forced | 15881 | 500 | 10000 | 500 | 500 | 11500 | 100.0% | 400.0% | 9 (day 1544) |
+| 3617 | 3 | 1605 | forced | 15492 | 500 | 10000 | 500 | 500 | 11500 | 100.0% | 400.0% | 9 (day 1524) |
+| 3618 | 3 | 1593 | forced | 15169 | 500 | 10000 | 500 | 500 | 11500 | 100.0% | 400.0% | 9 (day 1532) |
+| 3619 | 3 | 1594 | forced | 15188 | 500 | 10000 | 500 | 500 | 11500 | 100.0% | 400.0% | 9 (day 1532) |
+| 3620 | 3 | 1598 | forced | 15311 | 500 | 10000 | 500 | 500 | 11500 | 100.0% | 400.0% | 9 (day 1534) |
+| 3621 | 3 | 1601 | forced | 15383 | 500 | 10000 | 500 | 500 | 11500 | 100.0% | 400.0% | 9 (day 1532) |
+| 3622 | 3 | 1664 | forced | 15506 | 500 | 10000 | 500 | 500 | 11500 | 100.0% | 400.0% | 9 (day 1577) |
+| median | | 1601 | | 15383 | 500 | 10000 | 500 | 500 | 11500 | 100.0% | 400.0% | 9 |
+researched (seeds of 16): advanced_blueprints 16, basic_blueprints 16, liquid_cooling 16, market_awareness 16, propellant_synthesis 16, recreation_dome_blueprints 16, trade_promotion 16
+built: data_center 16, excavator 16, fabricator 16, ice_extractor 16, recreation_dome 16, research_lab 16, smelter 16, solar_panel 16, storage_depot 16
+goal costs filled: circuits on 16 seeds (median day 1150), credits on 16 seeds (median day 1479), science on 16 seeds (median day 905), titanium on 16 seeds (median day 1532); every cost on 16 seeds (median day 1532); the last to fill (seeds): titanium 16
+
+the skilled player, run 4 of the read
+| seed | run | days | end | earned | paid, summed | least paid | shares summed | done |
+|---|---|---|---|---|---|---|---|---|
+| 3607 | 4 | 1811 | forced | 32413 | 0 | 0.0% | 0.0% | 9 |
+| 3608 | 4 | 1913 | forced | 40447 | 0 | 0.0% | 0.0% | 9 |
+| 3609 | 4 | 1811 | forced | 32437 | 0 | 0.0% | 0.0% | 9 |
+| 3610 | 4 | 1756 | forced | 30955 | 0 | 0.0% | 0.0% | 9 |
+| 3611 | 4 | 1811 | forced | 32456 | 0 | 0.0% | 0.0% | 9 |
+| 3612 | 4 | 1801 | forced | 31631 | 0 | 0.0% | 0.0% | 9 |
+| 3613 | 4 | 1811 | forced | 32456 | 0 | 0.0% | 0.0% | 9 |
+| 3614 | 4 | 1756 | forced | 30955 | 0 | 0.0% | 0.0% | 9 |
+| 3615 | 4 | 1812 | forced | 32432 | 0 | 0.0% | 0.0% | 9 |
+| 3616 | 4 | 1812 | forced | 32432 | 0 | 0.0% | 0.0% | 9 |
+| 3617 | 4 | 1913 | forced | 40232 | 0 | 0.0% | 0.0% | 9 |
+| 3618 | 4 | 1913 | forced | 40447 | 0 | 0.0% | 0.0% | 9 |
+| 3619 | 4 | 1811 | forced | 32437 | 0 | 0.0% | 0.0% | 9 |
+| 3620 | 4 | 1822 | forced | 31866 | 0 | 0.0% | 0.0% | 9 |
+| 3621 | 4 | 1811 | forced | 32456 | 0 | 0.0% | 0.0% | 9 |
+| 3622 | 4 | 1801 | forced | 31631 | 0 | 0.0% | 0.0% | 9 |
+| median | | 1811 | | 32434 | 0 | 0.0% | 0.0% | 9 |
+researched (seeds of 16): advanced_blueprints 16, basic_blueprints 16, liquid_cooling 16, panel_efficiency 13, propellant_synthesis 16, recreation_dome_blueprints 16, trade_promotion 16
+built: data_center 16, excavator 16, fabricator 16, ice_extractor 16, recreation_dome 16, research_lab 16, smelter 16, solar_panel 16, storage_depot 16
+goal costs filled: none
+
+arc: run 1 16/16 (6 goals), run 2 16/16 (7 goals), run 3 16/16 (9 goals), run 4 16/16 (9 goals); median career day of the last level 3769
+
+16 careers of 4 run(s) in 8.75 s wall on 3 threads

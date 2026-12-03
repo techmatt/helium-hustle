@@ -84,6 +84,10 @@ medium the medium start (Blueprint Archive, Lunar Cartography, Foundation Grant 
 `--fresh`: a new game); `strategy read ID` and `checkpoints vs ID` the checkpoint
 (`strategy read new`: a new game).
 
+**A search's find is committed beside its read** (206's audit, 207): its `--file` entry,
+not only the read text, so a later item can replay it (`strategy read new --file F --key K`):
+`python experiments/results/207_telescope_10k_warm_start/keep_found.py SRC KEY DEST`.
+
 ## Costs
 
 This machine, idle (137's figures, upper bounds): the ladder (5 players × 3 seeds, careers of

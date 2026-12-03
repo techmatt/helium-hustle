@@ -129,15 +129,15 @@ completion completes 1.6; rebuilt each timeline, at the same cost, for its place
 passive, `science_output_mult` and `nationalist_growth_mult` ×1.1, and only that: the
 swarm's countdown runs without it, and what 1.6 opened stays: [timeline.md](timeline.md)).
 **The Telescope's costs** (Matt, 177; a capstone may take four or five resources, any other
-project at most three): 2,100 credits and 530 titanium for its structure, 750 circuits
-for its detectors, 1,600 science for observing programs and analysis; no minimum (Matt, 180:
-Act 1 is a three-run arc, run 2 retiring at rank 5 and run 3 funding the Telescope from its
-economy). Each is one cost shared by the three axes, sized to the skilled player with its
-boredom tool and Promote off (191): 90% of what run 3 funds of it on the least of the seeds
-whose run 2 reached rank 5, rounded
-([rulings/projects.md](../rulings/projects.md)). All four sit under the sanity floor (twice
-the largest cost of that resource among Act 1's other projects), which for the Telescope is
-a reported check, not a bound. Progress carries across runs within a timeline. Chemical Energy Initiative (2,000 credits, 2,000 propellant,
+project at most three): 10,000 credits and 500 titanium for its structure, 500 circuits
+for its detectors, 500 science for observing programs and analysis; no minimum. Matt's
+numbers (2026-12-02; 207), one cost shared by the three axes, picked with the sim's skilled
+player in mind as far better than a human, not cut to it: 500 each, not his first 1,000,
+because the skilled player did not finish the Telescope reasonably easily in run 3 at 1,000
+([rulings/projects.md](../rulings/projects.md)). Titanium, circuits and science sit under the
+sanity floor (twice the largest cost of that resource among Act 1's other projects), which
+for the Telescope is a reported check, not a bound. Progress carries across runs within a
+timeline. Chemical Energy Initiative (2,000 credits, 2,000 propellant,
 1,000 ice) is offered once the research Electrochemistry is bought (its career flag
 `electrochemistry`, [research.md](research.md)). Blueprint Archive (draft: 2,000 credits and 300 science):
 its `starting_research`

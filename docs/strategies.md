@@ -51,19 +51,28 @@ revision is stale: it still plays (a strategy is only choices), `strategy show` 
 `checkpoints`). Only the rules revision decides it: an entry's config and content hashes
 are a record (three entries record content `d7f6df47816c70bd`, searched before a content
 edit that left the revision put). One command regenerates every stored start (or the keys named), the career first, each on
-the seeds and the axis it was searched on, through the held-out guard (below); of the
-search's options it takes only `--threads`:
+the seeds and the axis it was searched on, through the held-out guard (below); it takes
+only `--threads` and `--cold`:
 
 ```
-cargo run --release -p hh-sim -- strategy regenerate [career_humanist ...]
+cargo run --release -p hh-sim -- strategy regenerate [career_humanist ...] [--cold]
 ```
+
+**Warm** (207). A career is searched for three runs with `--extend`: where the career found
+leaves its last run's goal project unfinished on over half the search seeds, a run more,
+searched (warm) from the found last run's strategy (decided on the find, not the stored
+career: a run searched past a done goal plays another act). `search --warm`: each run starts from its stored
+strategy (none: the nearest earlier run's) and tries each choice, lines then timing and
+`learn`, one at a time under the career score (at most two passes), on what the run before
+leaves; no `learn` branch. The guard refusing the warm result, or the stored career not
+ending a run on every seed, falls back to the full search; `--cold` goes straight to it.
 
 A checkpoint start is searched from the saved checkpoint as it stands, and the
 checkpoints are made by the Nationalist career's player. When the checkpoints are stale
 too, the order that searches each start once is the career (`strategy search new --seeds
 6 --write`), `checkpoints make`, each checkpoint start, then the other axes. A career's
-search runs its `learn` branch itself (below), so `strategy regenerate` re-runs the
-branch: a stored `learn` is kept or dropped by the career score, never by omission.
+search runs its `learn` branch itself (below), and a warm one tries `learn` both ways in
+its timing pass: a stored `learn` is kept or dropped by the career score, never by omission.
 
 ## The search
 
@@ -111,7 +120,8 @@ the fewest days to the last; for a goal still open, its least-paid cost (the low
 share among the costs of the quest's project; a rank: the run's best score over the
 rank's), then the shares summed; the side quests; the credits earned.
 
-**Cost** (203, six threads, a quiet box): a new game's three runs with the `learn` branch
+**Cost** (six threads, a quiet box). 207, the Nationalist's four runs on 6 seeds: warm about
+3 minutes (about 1,250 career rollouts), cold about 18 (about 17,000). 203: a new game's three runs with the `learn` branch
 about 17 minutes (about 20,000 run-rollouts; the branch's second search of runs 2 and 3
 about 40% of them, none when run 1 keeps `learn` itself); a checkpoint start about six
 minutes on four threads (200). With `--shortlist 10` (206): about 17 minutes on 6 seeds,
@@ -131,11 +141,13 @@ hand) and `--run-only` skip the branch.
 **The held-out guard** (206). Before `--write` stores what a search found (and so in every
 `regenerate`), it plays that and the entry stored under its key on the guard's 16 fixed
 seeds (`GUARD_FIRST`, `strategize.rs`; docs/seeds.md), each for as many runs as the
-longer of the two, and prints both reads: per run, the seeds on which a main quest or kept
-project was done in that run (for a career, run 1's goals, run 2's rank, run 3's Telescope;
-a seed counts for a run only when it counted for every run before) and the median day of
-the last run's. It refuses to store, saying why, when any run counts fewer seeds, or as
-many with a later median day; a tie stores. A refused `search` exits with a failed check;
+longer of the two, and prints both reads, counted on the career's goals (207; a run that
+only pays into a project breaks no arc): each run's level is the main quests and kept
+projects done by its end on the median seed, the higher of the two reads'; per run, the
+seeds that had done that many, and the median career day the last run's level was reached.
+It refuses to store, saying why, when in any run any number of goals (not
+only the level) is reached on fewer seeds, or on as many everywhere with a later median
+day; a tie stores. A refused `search` exits with a failed check;
 `regenerate` keeps the stored entry (restamped to the current revision when stale: the
 guard just played it on these rules) and goes on to the next. The entry
 stored records both reads (`held_out`, shown by `strategy show`). `strategy read` prints
@@ -147,11 +159,8 @@ searches nothing and only the guard runs (seconds): how a hand-made career is ch
 
 Accepted for now (Matt, 199 and 200); not to be chased without a new ruling.
 
-- **The Humanist's Telescope comes latest of the three** (run 3), though 206's searches
-  (regenerate, then `--shortlist 10` on 6, 10 and 16 seeds), each stored through the guard,
-  brought it sooner; the last round tied. The reads: 199's to 206's write-ups.
-- **The Nationalist and Rationalist careers predate 203's fix** to the career stage: 206's regenerate found
-  careers a day or a few later on the guard's seeds, and the guard kept the stored ones.
+- **The Nationalist's Telescope comes latest of the three** (run 3, titanium its last cost
+  to fill; 207's reads), more than a quarter later than before the Telescope's 207 costs.
 - **The Nationalist's career researches Propellant Synthesis but never builds the
   simulations line** (200): its run 3 finishes the Telescope without it. From
   `run3_telescope`, made by the Nationalist career, run 3 builds the line.
@@ -175,7 +184,8 @@ many runs of a `new` career. It ends with the wall time of the careers it played
 speed read is `strategy read new --threads 1` (one career at a time).
 
 **The arc per axis, held-out:** a `strategy read new` ends with the guard's `arc:` line
-(each run's goal as seeds done, the median day of the last). A search's stderr lines carry the seconds since it started, as each stage
+(each run's level as seeds done, the median career day of the last); under each run, its
+goal project's costs as they filled (the seeds and median day of each, and which filled last). A search's stderr lines carry the seconds since it started, as each stage
 and run finishes: its cost split per stage.
 
 **A content variant** (`--content DIR`, on `search` and `read`): the content files in

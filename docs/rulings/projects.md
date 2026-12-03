@@ -43,7 +43,16 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   tools-off player funds under a third of the anchor's credits in run 3), so each cost is
   90% of what run 3 funds of it on the least of the seeds whose run 2 reached rank 5, one
   cost for the three axes; he adjusts from play. Every cost may move up or down, and the sanity floor (below) is a
-  check reported beside it, not a bound.
+  check reported beside it, not a bound. *Matt (2026-12-02; 207), replacing 191-1's sized
+  numbers:* 10,000 credits and 1,000 each of titanium, circuits and science. The sim's
+  skilled player is assumed unreasonably good next to a human, and that is fine: sizes are
+  picked with it in mind, not cut to it. These are Matt's numbers: no item changes them, or
+  any other cost, to make a bar pass. One
+  branch (Matt, same day): if the skilled player can't finish it reasonably easily in run 3
+  at 1,000 (every axis in run 3 on 16 of 16 held-out seeds, its median day at most about a
+  quarter later than its stored career's before the change), it is 10,000 credits and 500
+  each, so players reach Act 2 without much grinding; those two sizes are the only ones. 207
+  found it missed at 1,000: the game takes 500.
   The sim player stands in for a strong player with a well-built base, so where it falls
   short it is fixed (*Sim players are proxies*, [sim.md](sim.md)). Progress carries across
   runs within a timeline. No `min_days` (*default, 177*).

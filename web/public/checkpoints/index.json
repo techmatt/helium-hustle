@@ -9,7 +9,7 @@
     "overrides": [],
     "player": "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career",
     "quest": "qpower_boot_sequence",
-    "rules_revision": 63,
+    "rules_revision": 64,
     "run": 1,
     "seed": "193001",
     "tick": 0
@@ -24,7 +24,7 @@
     "overrides": [],
     "player": "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career",
     "quest": "qfirst_shipment",
-    "rules_revision": 63,
+    "rules_revision": 64,
     "run": 1,
     "seed": "193001",
     "tick": 61
@@ -39,7 +39,7 @@
     "overrides": [],
     "player": "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career",
     "quest": "qfull_load",
-    "rules_revision": 63,
+    "rules_revision": 64,
     "run": 1,
     "seed": "193001",
     "tick": 243
@@ -54,7 +54,7 @@
     "overrides": [],
     "player": "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career",
     "quest": "qtrade",
-    "rules_revision": 63,
+    "rules_revision": 64,
     "run": 1,
     "seed": "193001",
     "tick": 472
@@ -69,7 +69,7 @@
     "overrides": [],
     "player": "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career",
     "quest": "qa_voice",
-    "rules_revision": 63,
+    "rules_revision": 64,
     "run": 1,
     "seed": "193001",
     "tick": 651
@@ -84,7 +84,7 @@
     "overrides": [],
     "player": "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career",
     "quest": "qdeep_space_telescope",
-    "rules_revision": 63,
+    "rules_revision": 64,
     "run": 2,
     "seed": "193001",
     "tick": 2233
@@ -110,7 +110,7 @@
     ],
     "player": "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career",
     "quest": "qdeep_space_telescope",
-    "rules_revision": 63,
+    "rules_revision": 64,
     "run": 3,
     "seed": "193001",
     "tick": 2235

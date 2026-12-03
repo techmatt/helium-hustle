@@ -22,7 +22,7 @@ use hh_core::content::{content, Condition, Requirement, Visibility};
 use hh_core::state::Entry;
 use hh_core::{Action, GameState};
 
-use super::{command_unlocked, roles, Agent, Player};
+use super::{amount, command_unlocked, made, roles, Agent, Player};
 use crate::milestones::{Milestones, When};
 
 /// One thing a side step needs, as the layer pursues it.
@@ -38,6 +38,8 @@ enum Want {
     ResearchCount(usize),
     /// The career's best rank on every axis at least this.
     RankEach(i64),
+    /// One launch this run paying at least this many credits (207).
+    Launch(hh_core::Fx),
 }
 
 impl Want {
@@ -48,6 +50,7 @@ impl Want {
             Want::Use(group) => group.iter().any(|c| g.career.used_commands.contains(c)),
             Want::ResearchCount(n) => g.run.research.len() >= *n,
             Want::RankEach(rank) => hh_core::content::AXES.iter().all(|a| g.career.max_ideology_ranks.get(*a).copied().unwrap_or(0) >= *rank),
+            Want::Launch(amount) => g.run.stats.best_launch >= *amount,
         }
     }
 }
@@ -77,6 +80,7 @@ fn quest_wants(c: &Condition) -> Option<Vec<Want>> {
         Condition::ResearchCompleted { research } => Want::Research(research.clone()),
         Condition::ResearchCount { count } => Want::ResearchCount(*count as usize),
         Condition::IdeologyRankEach { rank } => Want::RankEach(*rank),
+        Condition::LaunchCredits { amount } => Want::Launch(*amount),
         _ => return None,
     }])
 }
@@ -89,6 +93,9 @@ pub struct Side {
     /// Milestones seen met while it played: not pursued again (a run-scoped one, such as
     /// a building count, need not hold in a later run).
     done: BTreeSet<String>,
+    /// Pads the layer paused (207): held from loading or launching while a want needs it;
+    /// let go when none does.
+    held: BTreeSet<u32>,
     note: String,
 }
 
@@ -103,7 +110,7 @@ impl Side {
                 milestone_wants(&m.when, &mut v).then(|| (m.id.clone(), v))
             })
             .collect();
-        Ok(Side { inner, milestones, done: BTreeSet::new(), note: String::new() })
+        Ok(Side { inner, milestones, done: BTreeSet::new(), held: BTreeSet::new(), note: String::new() })
     }
 
     /// Each open step's first want still open: the side quests started and not done (the
@@ -141,7 +148,55 @@ impl Side {
             Want::Use(group) => use_command(p, group),
             Want::ResearchCount(n) => research_count(p, *n),
             Want::RankEach(rank) => rank_each(p, *rank),
+            Want::Launch(amount) => big_launch(p, *amount),
         }
+    }
+
+    /// The pads the open wants hold (207), paused; those held before and no longer wanted
+    /// let go. A command wanted whose input is a pad's good, short of one execution: the
+    /// pads carrying it stop loading until the command has run (a base that ships all its
+    /// stock never runs it). A launch wanted: the last pad, once full, waits for a payout
+    /// that reaches it ([`big_launch`] launches it then).
+    fn hold(&mut self, p: &mut Player, open: &[(String, Want)]) -> Option<String> {
+        let v = p.view();
+        let mut hold = BTreeSet::new();
+        for (_, w) in open {
+            match w {
+                Want::Use(group) => {
+                    let Some(cmd) = group.iter().find(|c| command_unlocked(v, c)) else { continue };
+                    let Some(row) = content().commands.iter().find(|x| x.id == *cmd) else { continue };
+                    for (res, cost) in &row.costs {
+                        if amount(v, res) < *cost {
+                            hold.extend(v.pads.iter().enumerate().filter(|(_, x)| x.good.as_deref() == Some(res.as_str())).map(|(i, _)| i as u32));
+                        }
+                    }
+                }
+                Want::Launch(want) => {
+                    if let Some((i, pad)) = v.pads.iter().enumerate().next_back() {
+                        if pad.cargo >= pad.capacity && pad.payout < *want {
+                            hold.insert(i as u32);
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+        let pads = v.pads.len() as u32;
+        let set: Vec<(u32, bool)> = (0..pads).filter_map(|i| {
+            let paused = v.pads[i as usize].paused;
+            if hold.contains(&i) && !paused {
+                Some((i, true))
+            } else if !hold.contains(&i) && self.held.contains(&i) && paused {
+                Some((i, false))
+            } else {
+                None
+            }
+        }).collect();
+        for (pad, paused) in &set {
+            let _ = p.apply(&Action::SetPadPaused { pad: *pad, paused: *paused });
+        }
+        self.held = hold;
+        (!self.held.is_empty()).then(|| format!("holding pads {:?}", self.held))
     }
 }
 
@@ -245,6 +300,30 @@ fn use_command(p: &mut Player, group: &[String]) -> String {
         Some(row) => get_requirement(p, &row.requires, 0),
         None => "no such command".to_string(),
     }
+}
+
+/// One launch paying `want` credits (207): any pad whose payout reaches it now is launched;
+/// else the last pad carries the good worth most a unit at demand 1 (the config's base
+/// values) of those the base has or makes, and [`Side::hold`] keeps it full until its
+/// payout reaches `want`.
+fn big_launch(p: &mut Player, want: hh_core::Fx) -> String {
+    let v = p.view();
+    if let Some(i) = v.pads.iter().position(|x| x.can_launch && x.payout >= want) {
+        return match p.apply(&Action::Launch { pad: i as u32 }) {
+            Ok(()) => format!("launched pad {i}"),
+            Err(e) => format!("pad {i}: {e}"),
+        };
+    }
+    let Some(last) = v.pads.len().checked_sub(1) else { return "no pad".to_string() };
+    let values = p.session().rules.config.module("shipments").map(|m| m.fx_map("base_values")).unwrap_or_default();
+    let v = p.view();
+    let best = values.iter().filter(|(g, _)| made(v, g) || amount(v, g) > hh_core::Fx::ZERO).max_by_key(|(_, x)| **x).map(|(g, _)| g.clone());
+    let pad = &v.pads[last];
+    if pad.cargo == hh_core::Fx::ZERO && best.is_some() && pad.good != best {
+        let _ = p.apply(&Action::SetPadGood { pad: last as u32, good: best.clone() });
+    }
+    let pad = &p.view().pads[last];
+    format!("pad {last} on {} ({} of {}, pays {})", pad.good.as_deref().unwrap_or("-"), pad.cargo.floor_int(), pad.capacity.floor_int(), pad.payout.floor_int())
 }
 
 /// Research bought this run up to `n`: the cheapest open one, as long as science lasts.
@@ -384,6 +463,9 @@ impl Agent for Side {
         }
         if let Some((step, want)) = program {
             notes.push(format!("{step}: {}", self.pursue(p, want)));
+        }
+        if let Some(n) = self.hold(p, &open) {
+            notes.push(n);
         }
         self.note = if notes.is_empty() { "side: nothing open it can pursue".to_string() } else { format!("side {}", notes.join("; ")) };
         // `SIDE_DEBUG=1` (native): the layer's note at each look, with the axes' ranks.
