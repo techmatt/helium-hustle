@@ -3688,7 +3688,7 @@ button.go:hover:not(:disabled) {
   box-shadow: inset 3px 0 0 var(--accent);
 }
 
-/* -- Earth Tech (220: the Cortex mock's language, CortexMock.tsx's --cx-* tokens copied as
+/* -- Earth Tech (220: the Cortex mock's language, Cortex.tsx's --cx-* tokens copied as
    --et-* ones, light here, dark under :root[data-theme='dark'] below) -- */
 .et-view {
   --et-ground: #efede8; --et-sock: #fbfaf7; --et-bezel-c: #8c867c; --et-locked-fill: #e7e4de; --et-locked-bezel: #b5afa4;
@@ -4427,4 +4427,24 @@ button.go:hover:not(:disabled) {
 .battle-reach-key {
   white-space: nowrap;
   font-size: 12px;
+}
+
+/* -- The Insight row's meter in Resources (223): Insight still to go to the next talent point. */
+.res-meter td {
+  padding-top: 0;
+}
+.res-meter-track {
+  display: inline-block;
+  width: 64px;
+  height: 6px;
+  margin-left: 6px;
+  vertical-align: middle;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+.res-meter-fill {
+  display: block;
+  height: 100%;
+  background: #f5a524;
 }

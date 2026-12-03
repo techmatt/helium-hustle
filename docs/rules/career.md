@@ -11,7 +11,8 @@ asked for that day (programs.md); the Retire action retires between days.
 **Persists and resets.** Game state is a `Career` (kept across retirements) and a `Run`
 (replaced whole at each retirement):
 
-- *Run (resets):* the run's day, every resource (boredom included), buildings, land bought,
+- *Run (resets):* the run's day, every resource (boredom included) but Insight, which a
+  retirement carries whole ([cortex.md](cortex.md)), buildings, land bought,
   programs, launch pads, loading priority, markets and speculators, bursts and rival
   schedules, overclocks, research bought, every project's funding rates (every
   scope's), `run` project progress and completions, events fired and the buildings, panels and projects they enabled, the
@@ -27,7 +28,7 @@ asked for that day (programs.md); the Retire action retires between days.
   (side quests too) and sub-objectives completed, chain quests started (`started_quests`:
   an `on_start` grant comes once a career; 1.1's 20 propellant is an `on_complete` grant,
   once as the quest completes), `timeline` (global) and `forever` project
-  progress and completions, achievements, the log, and the last finished run's summary
+  progress and completions, the Cortex's setup ([cortex.md](cortex.md)), achievements, the log, and the last finished run's summary
   (display: its number, length, whether forced, stats and final ranks, for the UI's run
   summary).
 

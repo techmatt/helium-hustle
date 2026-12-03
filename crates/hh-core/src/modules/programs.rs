@@ -495,6 +495,10 @@ pub fn flows(r: &Rules, g: &GameState, c: &Command) -> (BTreeMap<String, Fx>, BT
         costs.retain(|res, _| res == super::economy::ENERGY);
     }
     let mut produces = c.produces.clone();
+    // Insight yield (cortex.md): on what it makes only, not its costs.
+    if let Some(v) = produces.get_mut(super::cortex::INSIGHT) {
+        *v = *v * modifier(r, g, super::cortex::YIELD_KEY);
+    }
     if let Some(k) = &c.scale_modifier {
         let m = modifier(r, g, k);
         for v in costs.values_mut().chain(produces.values_mut()) {

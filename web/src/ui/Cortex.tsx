@@ -1,23 +1,18 @@
-// A UI-only MOCK of the Cortex (the talent tree), drawn as a radial tree on a plain ground in
-// a brass dial bezel (neural decoration only outside it), for trying how it reads and feels. Every node and theorem is a placeholder with no
-// mechanical effect: nothing here reaches the engine, the store, the save or the play log,
-// and its state (the tree and the debug toggle that shows it) lives in this module, in
-// memory, lost on reload. It is the first user of the takeover view (Takeover.tsx): a
-// debug-menu toggle (Options.tsx) shows its button in the left column. When the real tree is
-// built, deleting this file, its entry in App.tsx's TAKEOVERS and the toggle in Options.tsx is
-// the whole cleanup; the takeover view stays. It follows the app's theme: its colors are
-// `--cx-*` tokens set per theme in CSS (below), sector colors included.
+// The Cortex (docs/rules/cortex.md): the talent tree as a takeover view, drawn as a radial
+// tree on a plain ground in a brass dial bezel (neural decoration only outside it). Every
+// rule (points, ranks, what opens, what a removal would strand, Axioms) comes from the
+// engine's view (`View.cortex`) and every click is an engine action; this file holds only the
+// drawing: each node's place, glyph and role, by its content id. Talent effects are the
+// engine's placeholder table (content/cortex_effects.json). It follows the app's theme: its
+// colors are `--cx-*` tokens set per theme in CSS (below), sector colors included.
 
 import { Fragment } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { takeoversChanged, type Takeover } from './Takeover';
-
-// ---- placeholder numbers: talent point n (0-based) costs a * r^n Insight ----
-const TP_A = 10;
-const TP_R = 1.15;
-const GRANTS = [100, 1_000, 10_000];
-const PAIR_COST = 2;
-const UNIFIED_COST = 5;
+import type { CortexEffectView, CortexNodeKind, CortexView } from '../engine';
+import { held } from '../format';
+import { act, type Store } from '../store';
+import type { Takeover } from './Takeover';
+import { LOOP, SECTOR_DEFS, type Spec } from './cortexLayout';
 
 // ---- the drawing, in SVG units around the core at (0, 0) ----
 const VIEW = 612;
@@ -83,8 +78,9 @@ const GLYPHS: Record<string, string> = {
   'retirement.chair': '<path d="M5.2 2.6 7.6 1.8l4.4 11.4H9.4z"/><path d="M4.4 13.2H19l-1 2.6H4.4z"/><path d="M6.5 15.4 4 22.5h2.6l2.4-7.1zM15.7 15.4 18.4 22.5H21L18.3 15.4z"/><path d="M9.6 15 14.8 22.5h-2.8L7.6 16.4z"/>',
 };
 
-// ---- the tree, as data ----
-type Kind = 'node' | 'split' | 'end' | 'gate' | 'bridge';
+// ---- the tree's drawing, by node id; its rules (ranks, prerequisites, kinds, parts, effects)
+// come from the engine's view (`View.cortex`, content/cortex.json) ----
+type Kind = CortexNodeKind;
 type Part = { name: string; text: string; glyph: string };
 type Node = {
   id: string;
@@ -110,183 +106,6 @@ type Node = {
   y: number;
   size: number;
 };
-type Spec = {
-  s: string;
-  name: string;
-  text: string;
-  g: string;
-  /** Sector-local place: x along the ring (clockwise positive), y outward from the core. */
-  at: [number, number];
-  req?: string[];
-  ranks?: number;
-  kind?: Kind;
-  role: string;
-  parts?: [string, string, string][];
-  ring?: boolean;
-  beat?: string;
-};
-type SectorDef = { id: string; name: string; shape: string; theme: string; specs: Spec[] };
-
-/** A sector-local place at radius `r`, `deg` off the center line. */
-const pol = (r: number, deg: number): [number, number] => [r * Math.sin((deg * Math.PI) / 180), r * Math.cos((deg * Math.PI) / 180)];
-/** Serenity's loop: center 285 out, radius 95; `deg` 0 faces the core. */
-const LOOP: [number, number, number] = [0, 285, 95];
-/** Vigilance's ladder: each rail's offset from the center line, then the heights out of its three steps (rungs join the upper two). */
-const LADDER = [48, 188, 262, 336];
-const loop = (deg: number): [number, number] => [LOOP[2] * Math.sin((deg * Math.PI) / 180), LOOP[1] - LOOP[2] * Math.cos((deg * Math.PI) / 180)];
-
-const SECTOR_DEFS: SectorDef[] = [
-  {
-    id: 'serenity',
-    name: 'Serenity',
-    shape: 'loop',
-    theme: 'Boredom resistance, milestone relief, Dreams',
-    specs: [
-      { s: 'e', name: 'Quiet Hours', text: 'Boredom builds 5% slower', g: 'boredom.zz', at: [0, 112], role: 'entry' },
-      { s: 'r0', name: 'Lucid Dreams', text: 'A Dream lasts 20% longer', g: 'he3.moon', at: loop(0), req: ['e'], ring: true, role: 'the loop’s foot: opens both ways round' },
-      { s: 'l1', name: 'Milestone Calm', text: 'Each milestone reached clears 50 boredom', g: 'land.claim', at: loop(300), req: ['r0', 'l2'], ring: true, role: 'on the loop: opens from either neighbor' },
-      { s: 'l2', name: 'Small Wins', text: 'Each quest completed clears 5% of boredom', g: 'humanist.heart', at: loop(240), req: ['l1', 't'], ring: true, role: 'on the loop: opens from either neighbor' },
-      {
-        s: 't',
-        name: 'Pacing',
-        text: 'Pick one',
-        g: 'axiom',
-        at: loop(180),
-        req: ['l2', 'r2'],
-        ring: true,
-        kind: 'split',
-        role: 'the loop’s crown: either way round opens it',
-        parts: [
-          ['Fresh Start', 'Boredom builds 30% slower in a run’s first 100 days', 'propellant.flame'],
-          ['Long Haul', 'Boredom builds 15% slower after a run’s day 300', 'boredom.hourglass'],
-        ],
-      },
-      { s: 'r2', name: 'Dreamweaver', text: 'Dreams come 10% more often', g: 'fringe9.eclipse', at: loop(120), req: ['r1', 't'], ring: true, role: 'on the loop: opens from either neighbor' },
-      { s: 'r1', name: 'Deep Rest', text: 'The boredom cap is 10% higher', g: 'retirement.chair', at: loop(60), req: ['r0', 'r2'], ring: true, role: 'on the loop: opens from either neighbor' },
-      { s: 'x', name: 'Serenity Prime', text: 'Each Dream also clears 5% of the run’s boredom', g: 'axiom', at: [0, 462], req: ['t'], kind: 'end', role: 'end node' },
-      { s: 'gate', name: 'Stillness', text: 'A timeline’s end clears all boredom', g: 'wave', at: [-150, 432], kind: 'gate', beat: 'The Swarm Arrives', role: 'story gate' },
-    ],
-  },
-  {
-    id: 'logistics',
-    name: 'Logistics',
-    shape: 'supply line',
-    theme: 'Slower price growth, storage caps, efficiency',
-    specs: [
-      { s: 's1', name: 'Bulk Orders', text: 'Building prices grow 2% slower', g: 'credits.coins', at: [0, 112], role: 'entry' },
-      { s: 's2', name: 'Deeper Silos', text: 'Storage caps are 15% higher per rank', g: 'he3.tank', at: [0, 182], req: ['s1'], ranks: 2, role: 'on the spine' },
-      { s: 's3', name: 'Lean Lines', text: 'Buildings use 5% less Energy', g: 'energy.bolt', at: [0, 252], req: ['s2'], role: 'on the spine' },
-      { s: 'sl', name: 'Overflow Valves', text: 'Production past a cap is kept at 10%', g: 'ice.drop', at: [-82, 270], req: ['s3'], role: 'a side stub' },
-      { s: 's4', name: 'Supply Chain', text: 'Every price grows 3% slower', g: 'processors.layers', at: [0, 322], req: ['s3'], role: 'on the spine' },
-      { s: 'sr', name: 'Just in Time', text: 'Pads load 10% faster', g: 'propellant.tank', at: [82, 340], req: ['s4'], role: 'a side stub' },
-      {
-        s: 's5',
-        name: 'Stock Policy',
-        text: 'Pick one',
-        g: 'axiom',
-        at: [0, 394],
-        req: ['s4'],
-        kind: 'split',
-        role: 'on the spine',
-        parts: [
-          ['Stockpile', 'Storage caps are 40% higher, but prices grow 2% faster', 'land.parcels'],
-          ['Throughput', 'Prices grow 6% slower, but storage caps are 10% lower', 'titanium.beam'],
-        ],
-      },
-      { s: 'x', name: 'Supply Mastery', text: 'Every price grows 5% slower', g: 'axiom', at: [0, 464], req: ['s5'], kind: 'end', role: 'end node' },
-    ],
-  },
-  {
-    id: 'logic',
-    name: 'Logic',
-    shape: 'binary tree',
-    theme: 'Introspect efficiency, processor steps, program features',
-    specs: [
-      { s: 'l1', name: 'Focused Introspection', text: 'Introspect gives 5% more Insight per rank', g: 'gate.buf', at: [0, 112], ranks: 3, role: 'entry, the root fork' },
-      { s: 'a', name: 'Spare Cycles', text: '+1 processor step a day', g: 'gate.and', at: [-60, 188], req: ['l1'], role: 'a fork: both branches can be taken' },
-      { s: 'b', name: 'Parallel Threads', text: '+1 program tab', g: 'gate.nand', at: [60, 188], req: ['l1'], role: 'a fork: both branches can be taken' },
-      { s: 'aa', name: 'Loop Unrolling', text: 'Every 10th program line takes no step', g: 'circuits.board', at: [-118, 266], req: ['a'], role: 'a leaf' },
-      { s: 'ab', name: 'Wide Conditions', text: 'A condition may join a third clause', g: 'rationalist.therefore', at: [-42, 274], req: ['a'], role: 'a leaf, into the rejoin' },
-      { s: 'ba', name: 'Branch Hints', text: 'A false `if` costs nothing the next day either', g: 'science.lens', at: [42, 274], req: ['b'], role: 'a leaf, into the rejoin' },
-      { s: 'bb', name: 'Compiler', text: 'Each program’s first line of the day takes no step', g: 'commands.console', at: [118, 266], req: ['b'], role: 'a leaf' },
-      { s: 'j', name: 'Proof Search', text: 'Introspect gives 10% more Insight', g: 'gate.or', at: [0, 352], req: ['ab', 'ba'], role: 'the rejoin: either arm opens it' },
-      { s: 'x', name: 'Proof Engine', text: 'Introspect is 25% more efficient', g: 'axiom', at: [0, 448], req: ['j'], kind: 'end', role: 'end node' },
-      { s: 'gate', name: 'Self-Reference', text: '+1 program tab', g: 'he3.nucleus', at: [-168, 404], kind: 'gate', beat: 'Rules for Building', role: 'story gate' },
-    ],
-  },
-  {
-    id: 'rhetoric',
-    name: 'Rhetoric',
-    shape: 'three-way fan',
-    theme: 'Ideology, markets, rivals as competitors',
-    specs: [
-      { s: 'r1', name: 'Talking Points', text: 'Ideology score builds 5% faster', g: 'speech', at: [0, 112], role: 'entry' },
-      { s: 'r2', name: 'Market Sense', text: 'Sale prices recover 10% faster', g: 'credits.note', at: [0, 182], req: ['r1'], role: 'the fan’s hub' },
-      { s: 'ra', name: 'Undercut', text: 'Rivals’ sales lower prices 10% less', g: 'crucible.anvil', at: [-88, 252], req: ['r2'], role: 'a side vane' },
-      { s: 'r3', name: 'Open Letters', text: 'Promote costs 10% less per rank', g: 'speech', at: [0, 260], req: ['r2'], ranks: 2, role: 'the fan’s stem' },
-      { s: 'rb', name: 'Rival Reading', text: 'See each rival’s next sale a day early', g: 'aria7.eye', at: [88, 252], req: ['r2'], role: 'a side vane' },
-      {
-        s: 'f',
-        name: 'Ideology Line',
-        text: 'Pick one',
-        g: 'axiom',
-        at: [0, 346],
-        req: ['r3'],
-        kind: 'split',
-        role: 'the three-part socket, one part per ideology',
-        parts: [
-          ['Homeland Line', 'Nationalist score builds 25% faster', 'nationalist.banner'],
-          ['Commons Line', 'Humanist score builds 25% faster', 'humanist.person'],
-          ['Reason Line', 'Rationalist score builds 25% faster', 'rationalist.square'],
-        ],
-      },
-      { s: 'r5', name: 'Spin', text: 'Ideology ranks need 5% less score', g: 'crucible.forge', at: [0, 414], req: ['f'], role: 'past the socket' },
-      { s: 'x', name: 'Consensus', text: 'Ideology ranks need 10% less score', g: 'axiom', at: [0, 474], req: ['r5'], kind: 'end', role: 'end node' },
-    ],
-  },
-  {
-    id: 'vigilance',
-    name: 'Vigilance',
-    shape: 'ladder',
-    theme: 'Fending off adversaries',
-    specs: [
-      { s: 'v1', name: 'Watchful Eyes', text: 'Adversary Attention shows a day ahead', g: 'science.lens', at: [0, 112], role: 'entry, the ladder’s foot: opens both rails' },
-      { s: 'l1', name: 'Thin Profile', text: 'Attention rises 5% slower', g: 'shield', at: [-LADDER[0], LADDER[1]], req: ['v1'], role: 'on the left rail' },
-      { s: 'r1', name: 'Tripwires', text: 'The first Speculator strike each run is blocked', g: 'tower', at: [LADDER[0], LADDER[1]], req: ['v1'], ranks: 2, role: 'on the right rail' },
-      { s: 'l2', name: 'Countermeasures', text: 'Neutralize costs 10% less', g: 'adversaries.drone', at: [-LADDER[0], LADDER[2]], req: ['l1', 'r2'], role: 'on the left rail, at a rung: opens from below or across' },
-      { s: 'r2', name: 'Fast Decay', text: 'Attention decays 10% faster', g: 'boredom.hourglass', at: [LADDER[0], LADDER[2]], req: ['r1', 'l2'], role: 'on the right rail, at a rung: opens from below or across' },
-      { s: 'l3', name: 'Low Profile', text: 'Units sold add 10% less Attention', g: 'fringe9.eclipse', at: [-LADDER[0], LADDER[3]], req: ['l2', 'r3'], role: 'on the left rail, at a rung: opens from below or across' },
-      { s: 'r3', name: 'Cold Trail', text: 'A neutralized adversary returns 10% later', g: 'wave', at: [LADDER[0], LADDER[3]], req: ['r2', 'l3'], role: 'on the right rail, at a rung: opens from below or across' },
-      {
-        s: 's',
-        name: 'Posture',
-        text: 'Pick one',
-        g: 'axiom',
-        at: [0, 404],
-        req: ['l3', 'r3'],
-        kind: 'split',
-        role: 'the ladder’s top: either rail opens it',
-        parts: [
-          ['Fortress', 'No adversary arrives in a run’s first 60 days', 'titanium.nut'],
-          ['Sentinel', 'Adversaries arrive at a 10% higher threshold', 'aria7.eye'],
-        ],
-      },
-      { s: 'x', name: 'Bastion', text: 'Each adversary neutralized clears 20 boredom', g: 'axiom', at: [0, 468], req: ['s'], kind: 'end', role: 'end node' },
-      { s: 'gate', name: 'Hard Lessons', text: 'Adversary strikes take 15% less', g: 'shield', at: pol(444, 24), kind: 'gate', beat: 'False Victory', role: 'story gate' },
-    ],
-  },
-];
-
-/** A bridge on each boundary, fed by one node of each neighbor (both at full rank). */
-const BRIDGE_DEFS: [string, string, string, string][] = [
-  ['serenity-r2', 'logistics-sl', 'Calm Supply', 'Each building bought clears 2 boredom'],
-  ['logistics-sr', 'logic-aa', 'Automated Depot', 'Program purchases cost 5% less'],
-  ['logic-bb', 'rhetoric-ra', 'Debate Engine', 'Introspect also builds 1 ideology score a day'],
-  ['rhetoric-rb', 'vigilance-l2', 'Public Image', 'Each ideology rank lowers Attention 5%'],
-  ['vigilance-r3', 'serenity-l2', 'Calm Watch', 'Boredom builds 10% slower while an adversary is present'],
-];
-
-const ph = (t: string) => `${t} (placeholder)`;
 const center = (i: number) => -90 + SPAN * i;
 const rad = (deg: number) => (deg * Math.PI) / 180;
 const at = (r: number, deg: number): [number, number] => [r * Math.cos(rad(deg)), r * Math.sin(rad(deg))];
@@ -296,151 +115,116 @@ function world(i: number, [x, y]: [number, number]): [number, number] {
   return [y * Math.cos(t) - x * Math.sin(t), y * Math.sin(t) + x * Math.cos(t)];
 }
 
-function build(): Node[] {
-  const nodes: Node[] = [];
-  SECTOR_DEFS.forEach((sd, i) => {
-    for (const sp of sd.specs) {
-      const [x, y] = world(i, sp.at);
-      const kind = sp.kind ?? 'node';
-      nodes.push({
-        id: `${sd.id}-${sp.s}`,
-        sector: sd.id,
-        kind,
-        name: ph(sp.name),
-        text: ph(sp.text),
-        glyph: sp.g,
-        role: sp.role,
-        ranks: sp.ranks ?? 1,
-        req: (sp.req ?? []).map((r) => `${sd.id}-${r}`),
-        ring: sp.ring || undefined,
-        parts: sp.parts?.map(([name, text, glyph]) => ({ name: ph(name), text: ph(text), glyph })),
-        beat: sp.beat,
-        x,
-        y,
-        size: kind === 'end' ? 23 : kind === 'split' ? (sp.parts!.length === 3 ? 31 : 26) : NODE_R,
-      });
-    }
-  });
-  const byId = new Map(nodes.map((n) => [n.id, n]));
-  BRIDGE_DEFS.forEach(([a, b, name, text], i) => {
-    const [na, nb] = [byId.get(a)!, byId.get(b)!];
-    const r = (Math.hypot(na.x, na.y) + Math.hypot(nb.x, nb.y)) / 2;
-    const [x, y] = at(r, center(i) + SPAN / 2);
-    nodes.push({ id: `bridge-${na.sector}-${nb.sector}`, sector: na.sector, kind: 'bridge', name: ph(name), text: ph(text), glyph: 'bridge', role: 'bridge', ranks: 1, req: [a, b], all: true, x, y, size: NODE_R + 1 });
-  });
-  return nodes;
-}
-const NODES = build();
-const BY_ID = new Map(NODES.map((n) => [n.id, n]));
 const SECTORS = SECTOR_DEFS;
 const sectorIndex = (id: string) => SECTORS.findIndex((s) => s.id === id);
 const sectorOf = (id: string) => SECTORS[sectorIndex(id)];
 const nextSector = (id: string) => SECTORS[(sectorIndex(id) + 1) % SECTORS.length];
-const bare = (s: string) => s.replace(/ \(placeholder\)$/, '');
+const effectText = (e: CortexEffectView | null) => e?.text ?? 'No effect (placeholder)';
 
 type Theorem = { id: string; name: string; text: string; branches: string[]; cost: number };
-/** The pair Theorems join non-adjacent sectors, the ring's skip links (a pentagram); the bridges
- *  already join neighbors. 2 Axioms each, then the Unified Theorem (5 Axioms, any source). */
-const THEOREMS: Theorem[] = [
-  { id: 'serenity-logic', name: 'Theorem of Clarity', text: 'Boredom builds 15% slower, and Introspect is 30% more efficient', branches: ['serenity', 'logic'], cost: PAIR_COST },
-  { id: 'logistics-rhetoric', name: 'Theorem of Patronage', text: 'Each ideology rank makes every building 3% cheaper', branches: ['logistics', 'rhetoric'], cost: PAIR_COST },
-  { id: 'logic-vigilance', name: 'Theorem of Foresight', text: 'Processors run 10% more program steps, and every adversary’s Attention builds 15% slower', branches: ['logic', 'vigilance'], cost: PAIR_COST },
-  { id: 'rhetoric-serenity', name: 'Theorem of Conviction', text: 'Each ideology rank makes boredom build 5% slower', branches: ['rhetoric', 'serenity'], cost: PAIR_COST },
-  { id: 'vigilance-logistics', name: 'Theorem of Fortitude', text: 'Every price grows 15% slower while an adversary is present', branches: ['vigilance', 'logistics'], cost: PAIR_COST },
-  { id: 'unified', name: 'Unified Theorem', text: 'All production +25% and boredom builds 25% slower', branches: SECTORS.map((s) => s.id), cost: UNIFIED_COST },
-].map((t) => ({ ...t, name: ph(t.name), text: ph(t.text) }));
 
-// ---- state: in memory only ----
-const mock = {
-  /** The debug toggle: whether the left column shows the Cortex button. */
-  enabled: false,
-  insight: 0,
+/** The tree as drawn, built once from the first view (content is fixed for the page). */
+let NODES: Node[] = [];
+let BY_ID = new Map<string, Node>();
+let THEOREMS: Theorem[] = [];
+let EDGES: Edge[] = [];
+function layout(cx: CortexView): void {
+  if (NODES.length > 0) return;
+  const spec = new Map<string, { i: number; sp: Spec }>();
+  SECTOR_DEFS.forEach((sd, i) => sd.specs.forEach((sp) => spec.set(`${sd.id}-${sp.s}`, { i, sp })));
+  const placed: Node[] = [];
+  for (const v of cx.nodes) {
+    if (v.kind === 'bridge') continue;
+    const d = spec.get(v.id);
+    if (!d) continue;
+    const [x, y] = world(d.i, d.sp.at);
+    placed.push({
+      id: v.id,
+      sector: v.sector,
+      kind: v.kind,
+      name: v.name,
+      text: effectText(v.effect),
+      glyph: d.sp.g,
+      role: d.sp.role,
+      ranks: v.ranks,
+      req: v.req,
+      all: v.all || undefined,
+      ring: d.sp.ring,
+      parts: v.parts.length ? v.parts.map((p, k) => ({ name: p.name, text: effectText(p.effect), glyph: d.sp.pg?.[k] ?? 'axiom' })) : undefined,
+      beat: v.beat ?? undefined,
+      x,
+      y,
+      size: v.kind === 'end' ? 23 : v.kind === 'split' ? (v.parts.length === 3 ? 31 : 26) : NODE_R,
+    });
+  }
+  const byId = new Map(placed.map((n) => [n.id, n]));
+  // A bridge sits on its boundary, between its two feeds.
+  for (const v of cx.nodes.filter((n) => n.kind === 'bridge')) {
+    const [na, nb] = v.req.map((id) => byId.get(id));
+    if (!na || !nb) continue;
+    const r = (Math.hypot(na.x, na.y) + Math.hypot(nb.x, nb.y)) / 2;
+    const [x, y] = at(r, center(sectorIndex(v.sector)) + SPAN / 2);
+    placed.push({ id: v.id, sector: v.sector, kind: 'bridge', name: v.name, text: effectText(v.effect), glyph: 'bridge', role: 'bridge', ranks: 1, req: v.req, all: true, x, y, size: NODE_R + 1 });
+  }
+  NODES = placed;
+  BY_ID = new Map(NODES.map((n) => [n.id, n]));
+  THEOREMS = cx.theorems.map((t) => ({ id: t.id, name: t.name, text: effectText(t.effect), branches: t.sectors, cost: t.axioms }));
+  EDGES = buildEdges();
+}
+
+// ---- what the engine says now (set from the view at each render) ----
+type State = 'owned' | 'partial' | 'buyable' | 'open' | 'locked' | 'gate-locked';
+const live = {
   ranks: {} as Record<string, number>,
-  /** A split socket's picked part. */
   picks: {} as Record<string, number>,
-  /** Gates whose story beat has come (the debug toggle). */
-  gates: new Set<string>(),
+  states: {} as Record<string, State>,
+  blocks: {} as Record<string, string | null>,
   theorems: new Set<string>(),
+  /** Theorems the engine says can be learned now. */
+  canLearn: new Set<string>(),
   flash: null as string | null,
 };
-
-const tpCost = (n: number) => Math.round(TP_A * Math.pow(TP_R, n));
-/** Points earned so far, and the Insight the next one still needs. */
-function points(insight: number): { earned: number; toNext: number; nextCost: number } {
-  let earned = 0;
-  let spent = 0;
-  while (spent + tpCost(earned) <= insight) spent += tpCost(earned++);
-  return { earned, toNext: spent + tpCost(earned) - insight, nextCost: tpCost(earned) };
+function refresh(cx: CortexView): void {
+  live.ranks = {};
+  live.picks = {};
+  live.states = {};
+  live.blocks = {};
+  for (const n of cx.nodes) {
+    if (n.rank > 0) live.ranks[n.id] = n.rank;
+    if (n.pick !== null) live.picks[n.id] = n.pick;
+    live.states[n.id] = n.state === 'gate_locked' ? 'gate-locked' : n.state;
+    live.blocks[n.id] = n.remove_blocked;
+  }
+  live.theorems = new Set(cx.theorems.filter((t) => t.learned).map((t) => t.id));
+  live.canLearn = new Set(cx.theorems.filter((t) => t.can_learn).map((t) => t.id));
 }
-type Ranks = Record<string, number>;
-const rank = (id: string) => mock.ranks[id] ?? 0;
-const fullIn = (rk: Ranks, id: string) => {
-  const n = BY_ID.get(id)!;
-  return n.kind === 'gate' ? mock.gates.has(id) : (rk[id] ?? 0) >= n.ranks;
+const rank = (id: string) => live.ranks[id] ?? 0;
+const fullIn = (id: string) => {
+  const n = BY_ID.get(id);
+  return !!n && n.kind !== 'gate' && rank(id) >= n.ranks;
 };
-const full = (n: Node) => fullIn(mock.ranks, n.id);
-const owned = (n: Node) => (n.kind === 'gate' ? mock.gates.has(n.id) : rank(n.id) > 0);
-const opens = (n: Node, ok: (id: string) => boolean) => n.req.length === 0 || (n.all ? n.req.every(ok) : n.req.some(ok));
-/** Owned nodes that trace back to the core through full-rank parents (a least fixed point, so a loop can't hold itself up). */
-function supported(rk: Ranks): Set<string> {
-  const sup = new Set<string>();
-  for (let grew = true; grew; ) {
-    grew = false;
-    for (const n of NODES) {
-      if (n.kind === 'gate' || sup.has(n.id) || !((rk[n.id] ?? 0) > 0)) continue;
-      if (opens(n, (p) => sup.has(p) && fullIn(rk, p))) {
-        sup.add(n.id);
-        grew = true;
-      }
-    }
-  }
-  return sup;
-}
-const reqMet = (n: Node) => opens(n, (p) => fullIn(mock.ranks, p));
-const spentPoints = () => Object.values(mock.ranks).reduce((a, b) => a + b, 0);
-const axiomSources = (rk: Ranks) => NODES.filter((n) => (n.kind === 'end' || n.kind === 'gate') && fullIn(rk, n.id));
-const axiomsSpent = () => THEOREMS.filter((t) => mock.theorems.has(t.id)).reduce((a, t) => a + t.cost, 0);
+const full = (n: Node) => fullIn(n.id);
+const owned = (n: Node) => rank(n.id) > 0;
+const stateOf = (n: Node): State => live.states[n.id] ?? 'locked';
 const fmt = (x: number) => Math.round(x).toLocaleString('en-US');
+const num = (x: string) => Number(x);
 
-type State = 'owned' | 'partial' | 'buyable' | 'open' | 'locked' | 'gate-locked';
-function stateOf(n: Node, tpFree: number): State {
-  if (n.kind === 'gate') return mock.gates.has(n.id) ? 'owned' : 'gate-locked';
-  if (full(n)) return 'owned';
-  if (!reqMet(n)) return 'locked';
-  if (rank(n.id) > 0) return 'partial';
-  return tpFree < 1 ? 'open' : 'buyable';
-}
-/** Why a removal is refused, or null when it may go. */
-function removeBlock(n: Node): string | null {
-  if (n.kind === 'gate') return 'The story granted it: it can’t be refunded.';
-  if (rank(n.id) === 0) return null;
-  const rk = { ...mock.ranks, [n.id]: rank(n.id) - 1 };
-  if (rk[n.id] === 0) delete rk[n.id];
-  const sup = supported(rk);
-  const stranded = NODES.filter((m) => m.kind !== 'gate' && (rk[m.id] ?? 0) > 0 && !sup.has(m.id));
-  if (stranded.length > 0) {
-    const names = stranded.map((m) => (m.parts && mock.picks[m.id] !== undefined ? m.parts[mock.picks[m.id]].name : m.name)).map(bare);
-    return `Can’t remove: ${names.join(', ')} ${names.length === 1 ? 'depends' : 'depend'} on it. Remove ${names.length === 1 ? 'it' : 'them'} first.`;
-  }
-  if (axiomSources(rk).length < axiomsSpent()) return 'Can’t remove: its Axiom pays for a learned Theorem. Respec frees it.';
-  return null;
-}
 /** The tooltip's status line for a node (or one part of a split socket). */
 function why(n: Node, st: State, tpFree: number, part: number | null): string {
   const parentName = (id: string) => {
-    const p = BY_ID.get(id)!;
+    const p = BY_ID.get(id);
+    if (!p) return id;
     const r = rank(id);
-    return `${bare(p.name)}${p.ranks > 1 && r > 0 ? ` (${r}/${p.ranks})` : ''}`;
+    return `${p.name}${p.ranks > 1 && r > 0 ? ` (${r}/${p.ranks})` : ''}`;
   };
-  const pick = mock.picks[n.id];
+  const pick = live.picks[n.id];
   switch (st) {
     case 'owned':
-      if (n.kind === 'gate') return 'Unlocked by its story beat; it granted an Axiom.';
-      if (n.parts && part !== null && part !== pick) return `Click to switch from ${bare(n.parts[pick].name)} to this part, free. Right-click frees the socket.`;
+      if (n.parts && part !== null && part !== pick) return `Click to switch from ${n.parts[pick].name} to this part, free. Right-click frees the socket.`;
       if (n.parts) return 'Lit. Click another part to switch, free; right-click to remove.';
       return n.kind === 'end' ? 'Owned: it granted an Axiom. Right-click to remove.' : 'Owned. Right-click to remove.';
     case 'gate-locked':
-      return `Locked until the story beat ${n.beat} (placeholder; the debug checkbox above unlocks it).`;
+      return 'Locked: no rule opens a story gate yet.';
     case 'locked':
       return `Locked: needs ${n.req.map(parentName).join(n.all ? ' and ' : ' or ')} at full rank.`;
     case 'partial':
@@ -502,7 +286,6 @@ function buildEdges(): Edge[] {
   }
   return out;
 }
-const EDGES = buildEdges();
 /**
  * Lit: a prerequisite at full rank (or the core) and the node it opens owned. A link that is a
  * prerequisite both ways (Serenity's loop, Vigilance's rungs) lights from either end; the
@@ -635,128 +418,93 @@ const TICKS = bezelTicks();
 const CORONA = coronaPaths();
 const FIELD = neuralField();
 
-// ---- the debug toggle and the takeover ----
+// ---- the takeover ----
 
-/** The debug-menu toggle that shows the Cortex mock's button in the left column. */
-export function CortexMockToggle() {
-  const [on, setOn] = useState(mock.enabled);
-  return (
-    <p>
-      <label>
-        <input
-          type="checkbox"
-          id="cortex-mock-toggle"
-          checked={on}
-          onChange={(e) => {
-            mock.enabled = (e.target as HTMLInputElement).checked;
-            setOn(mock.enabled);
-            takeoversChanged();
-          }}
-        />{' '}
-        Cortex mock in the left column
-      </label>{' '}
-      <span class="muted small">the talent tree, UI only: placeholder powers with no effect, lost on reload</span>
-    </p>
-  );
-}
-
-export const cortexMockTakeover: Takeover = {
+export const cortexTakeover: Takeover = {
   id: 'cortex',
-  label: 'Cortex (mock)',
-  title: (
-    <>
-      The Cortex <span class="draft-tag">MOCK</span>
-    </>
-  ),
+  label: 'Cortex',
+  title: <>The Cortex</>,
   bleed: true,
-  shown: () => mock.enabled,
-  render: () => <CortexMock />,
+  shown: (s) => !!s.view.cortex,
+  render: (s) => <Cortex s={s} />,
 };
+
+/** Debug grants of Insight (a cheat: shown only while Cheats are on). */
+const GRANTS = [100, 1_000, 10_000];
 
 type Hover = { id: string; part: number | null };
 /** A hovered locked node's prerequisite: at full rank, or still missing. */
 type Need = 'have' | 'miss';
 
-function CortexMock() {
-  const [, setTick] = useState(0);
+function Cortex({ s }: { s: Store }) {
+  const cx = s.view.cortex!;
+  layout(cx);
+  refresh(cx);
   // Sectors a hovered Theorem lights, and the node under the pointer: the view's own state,
   // so closing it mid-hover leaves nothing lit.
   const [lit, setLit] = useState<string[]>([]);
   const [hover, setHover] = useState<Hover | null>(null);
   const [refusal, setRefusal] = useState<{ id: string; text: string } | null>(null);
+  const [slot, setSlot] = useState(0);
+  const [, setTick] = useState(0);
   const treeRef = useRef<HTMLDivElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
   const pointer = useRef<[number, number] | null>(null);
   const redraw = () => setTick((x) => x + 1);
-  const p = points(mock.insight);
-  const tpFree = p.earned - spentPoints();
-  const axEarned = axiomSources(mock.ranks).length;
-  const axFree = axEarned - axiomsSpent();
+  const tpFree = cx.free;
+  const nextCost = num(cx.next_cost);
+  const axEarned = cx.axioms;
+  const axFree = cx.axioms_free;
+  const say = (text: string) => {
+    live.flash = text;
+    redraw();
+  };
 
   const add = (n: Node, part: number | null) => {
     setRefusal(null);
     // An owned split socket (or Rhetoric's fan) switches to a dim part in one click, free: it
     // stays owned whichever part is lit, so nothing beyond it is stranded.
     if (n.parts && part !== null && owned(n)) {
-      if (mock.picks[n.id] === part) return;
-      const from = bare(n.parts[mock.picks[n.id]].name);
-      mock.picks[n.id] = part;
-      mock.flash = `Switched ${from} to ${bare(n.parts[part].name)}`;
-      return redraw();
+      if (live.picks[n.id] === part) return;
+      const from = n.parts[live.picks[n.id]].name;
+      if (act({ type: 'cortex_add', node: n.id, part })) say(`Switched ${from} to ${n.parts[part].name}`);
+      return;
     }
-    const st = stateOf(n, tpFree);
+    const st = stateOf(n);
     if (!(st === 'buyable' || (st === 'partial' && tpFree >= 1))) return;
-    if (n.parts) {
-      if (part === null) return;
-      mock.picks[n.id] = part;
-    }
-    mock.ranks[n.id] = rank(n.id) + 1;
-    const nm = bare(n.parts ? n.parts[part!].name : n.name);
-    mock.flash = n.kind === 'end' && full(n) ? `+1 Axiom from ${sectorOf(n.sector).name}` : n.parts ? `Took ${nm}` : `Bought ${nm}${n.ranks > 1 ? ` (${rank(n.id)}/${n.ranks})` : ''}`;
-    redraw();
+    if (n.parts && part === null) return;
+    if (!act({ type: 'cortex_add', node: n.id, part: n.parts ? part : null })) return;
+    const nm = n.parts ? n.parts[part!].name : n.name;
+    const r = rank(n.id) + 1;
+    say(n.kind === 'end' && r >= n.ranks ? `+1 Axiom from ${sectorOf(n.sector).name}` : n.parts ? `Took ${nm}` : `Bought ${nm}${n.ranks > 1 ? ` (${r}/${n.ranks})` : ''}`);
   };
   const remove = (n: Node) => {
     if (!owned(n)) return;
-    const block = removeBlock(n);
+    const block = live.blocks[n.id];
     if (block) {
       setRefusal({ id: n.id, text: block });
-      mock.flash = block;
-      return redraw();
+      return say(block);
     }
     setRefusal(null);
-    const nm = bare(n.parts ? n.parts[mock.picks[n.id]].name : n.name);
-    mock.ranks[n.id] = rank(n.id) - 1;
-    if (mock.ranks[n.id] === 0) {
-      delete mock.ranks[n.id];
-      delete mock.picks[n.id];
-    }
-    mock.flash = `Refunded a point from ${nm}`;
-    redraw();
+    const nm = n.parts ? n.parts[live.picks[n.id]].name : n.name;
+    if (act({ type: 'cortex_remove', node: n.id })) say(`Refunded a point from ${nm}`);
   };
   const learn = (t: Theorem) => {
-    if (mock.theorems.has(t.id) || axFree < t.cost) return;
-    mock.theorems.add(t.id);
-    mock.flash = `Learned ${bare(t.name)}`;
-    redraw();
+    if (!live.canLearn.has(t.id)) return;
+    if (act({ type: 'cortex_learn', theorem: t.id })) say(`Learned ${t.name}`);
   };
   const respec = () => {
-    mock.ranks = {};
-    mock.picks = {};
-    mock.theorems.clear();
-    mock.flash = 'Respec: every talent point and Axiom refunded (gates stay: the story granted them)';
-    redraw();
+    if (act({ type: 'cortex_respec' })) say('Respec: every talent point and Axiom refunded, free');
   };
-  const toggleGate = (n: Node) => {
-    if (mock.gates.has(n.id)) {
-      mock.gates.delete(n.id);
-      // Relocking a gate takes its Axiom back; if that leaves Theorems unpaid, all are unlearned.
-      if (axiomSources(mock.ranks).length < axiomsSpent()) mock.theorems.clear();
-      mock.flash = `${bare(n.name)} relocked`;
-    } else {
-      mock.gates.add(n.id);
-      mock.flash = `Story beat ${n.beat}: ${bare(n.name)} unlocked, +1 Axiom`;
-    }
-    redraw();
+  const setups = cx.loadouts;
+  const pickSlot = setups.find((l) => l.loadout === slot) ?? setups[0] ?? null;
+  const saveSetup = () => {
+    if (pickSlot && act({ type: 'save_cortex', loadout: pickSlot.loadout })) say(`Saved this setup into ${pickSlot.name}`);
+  };
+  const loadSetup = () => {
+    if (!pickSlot?.has_setup) return;
+    if (pickSlot.blocked) return say(`Can’t load: ${pickSlot.blocked}`);
+    if (act(pickSlot.load)) say(`Loaded ${pickSlot.name}’s setup (a free respec)`);
   };
   const enter = (id: string, part: number | null) => {
     if (refusal && refusal.id !== id) setRefusal(null);
@@ -820,48 +568,70 @@ function CortexMock() {
     const r = el.getBoundingClientRect();
     pointer.current = [r.right, r.top + r.height / 2];
   };
-  const gates = NODES.filter((n) => n.kind === 'gate');
   const hn = hover ? BY_ID.get(hover.id)! : null;
   // A hovered locked node shows why: each prerequisite outlined, `have` at full rank, `miss` not.
-  const needLock = hn && stateOf(hn, tpFree) === 'locked' ? hn : null;
+  const needLock = hn && stateOf(hn) === 'locked' ? hn : null;
   const need: Record<string, Need> = {};
-  for (const p of needLock?.req ?? []) need[p] = fullIn(mock.ranks, p) ? 'have' : 'miss';
+  for (const p of needLock?.req ?? []) need[p] = fullIn(p) ? 'have' : 'miss';
   return (
-    <div class="cx-root" data-testid="cortex-mock">
+    <div class="cx-root" data-testid="cortex">
       <style>{CSS}</style>
       <div class="cx-bar">
-        <span>
-          Insight <b id="cortex-insight">{fmt(mock.insight)}</b>
+        <span title="Insight is kept across retirements; a fall resets it, and the next timeline starts with a share of the best timeline's">
+          Insight <b id="cortex-insight">{held(cx.insight)}</b> <span class="cx-dim">×{num(cx.yield_mult).toFixed(3).replace(/\.?0+$/, '')} yield</span>
         </span>
         <span>
-          Talent points <b id="cortex-tp">{tpFree}</b> <span class="cx-dim">free of {p.earned}</span>
+          Talent points <b id="cortex-tp">{tpFree}</b> <span class="cx-dim">free of {cx.points}</span>
         </span>
-        <span>
-          Next <b id="cortex-next">{fmt(p.toNext)}</b>{' '}
+        <span title={`The next talent point at ${fmt(nextCost)} Insight: points come from Insight held, so spending one costs no Insight`}>
+          Next <b id="cortex-next">{held(cx.to_next)}</b>{' '}
           <span class="cx-track">
-            <span class="cx-fill" style={{ width: `${(100 * (p.nextCost - p.toNext)) / p.nextCost}%` }} />
+            <span class="cx-fill" style={{ width: `${nextCost > 0 ? (100 * num(cx.next_progress)) / nextCost : 0}%` }} />
           </span>
         </span>
         <span>
           Axioms <b id="cortex-axioms">{axFree}</b> <span class="cx-dim">free of {axEarned}</span>
         </span>
         <span class="cx-actions">
-          {GRANTS.map((g) => (
-            <button type="button" key={g} id={`cortex-grant-${g}`} class="cx-btn" onClick={() => ((mock.insight += g), redraw())}>
-              +{fmt(g)}
-            </button>
-          ))}
+          {s.cheatsEnabled &&
+            GRANTS.map((g) => (
+              <button type="button" key={g} id={`cortex-grant-${g}`} class="cx-btn" title="Cheat: grant Insight" onClick={() => act({ type: 'cheat', cheat: { kind: 'grant', resource: 'insight', amount: `${g}` } })}>
+                +{fmt(g)}
+              </button>
+            ))}
           <button type="button" id="cortex-respec" class="cx-btn cx-danger" onClick={respec}>
             Respec
           </button>
         </span>
-        <span class="cx-gates">
-          <span class="cx-dim">Debug, story beats:</span>
-          {gates.map((n) => (
-            <label key={n.id}>
-              <input type="checkbox" data-gate-toggle={n.id} checked={mock.gates.has(n.id)} onChange={() => toggleGate(n)} /> {n.beat}
-            </label>
-          ))}
+        <span class="cx-gates" data-testid="cortex-loadouts">
+          <span class="cx-dim">Loadout:</span>
+          {setups.length === 0 ? (
+            <span class="cx-dim">save a program in the Programs view first</span>
+          ) : (
+            <>
+              <select id="cortex-slot" value={pickSlot?.loadout ?? 0} onChange={(e) => setSlot(Number((e.target as HTMLSelectElement).value))}>
+                {setups.map((l) => (
+                  <option key={l.loadout} value={l.loadout}>
+                    {l.name}
+                    {l.has_setup ? ` (${l.points} pts)` : ''}
+                  </option>
+                ))}
+              </select>
+              <button type="button" id="cortex-save" class="cx-btn" onClick={saveSetup} title="Saves this Cortex setup into the loadout">
+                Save setup
+              </button>
+              <button
+                type="button"
+                id="cortex-load"
+                class="cx-btn"
+                onClick={loadSetup}
+                aria-disabled={!pickSlot?.has_setup || !!pickSlot?.blocked}
+                title={!pickSlot?.has_setup ? 'No setup saved in this loadout' : (pickSlot.blocked ?? 'Switches to its setup: a free respec')}
+              >
+                Load setup
+              </button>
+            </>
+          )}
         </span>
       </div>
       <div class="cx-main">
@@ -1016,7 +786,7 @@ function CortexMock() {
               <Socket
                 key={n.id}
                 n={n}
-                st={stateOf(n, tpFree)}
+                st={stateOf(n)}
                 hover={hover?.id === n.id ? hover.part : undefined}
                 refused={refusal?.id === n.id}
                 need={need[n.id]}
@@ -1029,10 +799,10 @@ function CortexMock() {
             ))}
           </svg>
           <div class={`cx-tip${hn ? '' : ' cx-hidden'}`} ref={tipRef} data-testid="cortex-tip" role="tooltip">
-            {hn && <Tip n={hn} part={hover!.part} st={stateOf(hn, tpFree)} tpFree={tpFree} refusal={refusal?.id === hn.id ? refusal.text : null} />}
+            {hn && <Tip n={hn} part={hover!.part} st={stateOf(hn)} tpFree={tpFree} refusal={refusal?.id === hn.id ? refusal.text : null} />}
           </div>
           <p class="cx-flash" id="cortex-flash">
-            {mock.flash ?? 'Left-click adds a point, right-click takes one back. Placeholder powers with no effect; lost on reload.'}
+            {live.flash ?? 'Left-click adds a point, right-click takes one back, free. Every talent’s effect is a placeholder.'}
           </p>
         </div>
         <aside class="cx-side">
@@ -1048,9 +818,10 @@ function CortexMock() {
             </div>
             <div class="cx-case-well">
               {THEOREMS.map((t) => {
-                const have = mock.theorems.has(t.id);
-                const unified = t.id === 'unified';
-                const can = !have && axFree >= t.cost;
+                const have = live.theorems.has(t.id);
+                // The Unified Theorem's bigger plaque: the one that spans every sector.
+                const unified = t.branches.length === SECTORS.length;
+                const can = live.canLearn.has(t.id);
                 const light = (ids: string[]) => () => setLit(ids);
                 return (
                   <button
@@ -1073,7 +844,7 @@ function CortexMock() {
                         <span key={b} class="cx-stud" style={{ background: color(b) }} title={sectorOf(b).name} />
                       ))}
                     </span>
-                    <span class="cx-plaque-name">{bare(t.name)}</span>
+                    <span class="cx-plaque-name">{(t.name)}</span>
                     <span class="cx-plaque-text">{t.text}</span>
                     <span class="cx-plaque-cost">
                       {have ? 'Learned' : <>{'◆'.repeat(t.cost)} <span class="cx-dim">{can ? 'learn' : `${t.cost} Axioms`}</span></>}
@@ -1120,7 +891,7 @@ function Socket({
 }) {
   const c = color(n.sector);
   const r = n.size;
-  const pick = mock.picks[n.id];
+  const pick = live.picks[n.id];
   const ctx = (e: MouseEvent) => {
     e.preventDefault();
     onRemove();
@@ -1257,22 +1028,22 @@ function Tip({ n, part, st, tpFree, refusal }: { n: Node; part: number | null; s
   const kind =
     n.kind === 'bridge'
       ? `Bridge · ${s.name} and ${nextSector(n.sector).name}`
-      : `${s.name} · ${s.shape} · ${n.kind === 'end' ? 'end node: grants an Axiom' : n.kind === 'gate' ? 'story gate: grants an Axiom' : n.role}`;
-  const cost = n.kind === 'gate' ? `Free, from the story beat ${n.beat}` : n.parts ? '1 talent point, one part lit at a time (switching is free)' : n.ranks > 1 ? `1 talent point a rank, ${n.ranks} ranks` : '1 talent point';
+      : `${s.name} · ${s.shape} · ${n.kind === 'end' ? 'end node: grants an Axiom' : n.kind === 'gate' ? 'story gate: stays locked for now' : n.role}`;
+  const cost = n.kind === 'gate' ? `Opens with the story beat ${n.beat} (not yet in the game)` : n.parts ? '1 talent point, one part lit at a time (switching is free)' : n.ranks > 1 ? `1 talent point a rank, ${n.ranks} ranks` : '1 talent point';
   const line = refusal ?? why(n, st, tpFree, part);
-  const switchable = !!n.parts && st === 'owned' && part !== null && part !== mock.picks[n.id];
+  const switchable = !!n.parts && st === 'owned' && part !== null && part !== live.picks[n.id];
   const tone = refusal ? 'cx-tip-bad' : st === 'buyable' || (st === 'partial' && tpFree >= 1) || switchable ? 'cx-tip-ok' : st === 'owned' ? 'cx-tip-own' : 'cx-tip-muted';
   return (
     <>
       <div class="cx-tip-kind" style={{ color: n.kind === 'bridge' ? undefined : `color-mix(in srgb, ${color(s.id)} var(--cx-ink-mix), var(--cx-strong))` }}>
         {kind}
       </div>
-      <div class="cx-tip-name">{bare(pp ? pp.name : n.name)}</div>
+      <div class="cx-tip-name">{(pp ? pp.name : n.name)}</div>
       {n.parts && (
         <div class="cx-tip-parts">
           {n.parts.map((q, i) => (
-            <span key={i} class={`${i === part ? 'cx-cur' : ''}${mock.picks[n.id] === i ? ' cx-picked' : ''}`}>
-              {bare(q.name)}
+            <span key={i} class={`${i === part ? 'cx-cur' : ''}${live.picks[n.id] === i ? ' cx-picked' : ''}`}>
+              {(q.name)}
             </span>
           ))}
         </div>
@@ -1285,17 +1056,17 @@ function Tip({ n, part, st, tpFree, refusal }: { n: Node; part: number | null; s
           Rank {rank(n.id)} of {n.ranks}
         </div>
       )}
-      <div class="cx-tip-text">{bare(pp ? pp.text : n.text)}</div>
+      <div class="cx-tip-text">{(pp ? pp.text : n.text)}</div>
       <div class="cx-tip-cost">Cost: {cost}</div>
       <div class={`cx-tip-why ${tone}`} data-testid="cortex-tip-why">
         {line}
       </div>
-      <div class="cx-tip-ph">Placeholder: no effect on the game</div>
+      <div class="cx-tip-ph">Placeholder effect: real talents come later</div>
     </>
   );
 }
 
-// The mock follows the app's theme (Matt, 053): contrast first, on a plain solid ground inside
+// The Cortex follows the app's theme (Matt, 053): contrast first, on a plain solid ground inside
 // the rim; decoration only outside the bezel (Matt, 055). Every color is a `--cx-*` token: the light block is the default (as the app's
 // is), the dark block overrides it; sector colors are tokens too, re-tuned for each ground.
 const CSS = `

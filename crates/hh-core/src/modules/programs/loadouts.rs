@@ -36,15 +36,19 @@ pub fn save_loadout(r: &Rules, g: &mut GameState, program: u32, slot: Option<u32
     if entries.is_empty() {
         return Err(format!("Program {}: nothing to save", slot_letter(program)));
     }
-    let l = Loadout { name, entries };
     match slot {
         None => {
             if g.career.library.len() >= r.p.programs.library_slots {
                 return Err(format!("The library is full ({} loadouts)", r.p.programs.library_slots));
             }
-            g.career.library.push(l);
+            g.career.library.push(Loadout { name, entries, cortex: None });
         }
-        Some(i) => *loadout_mut(g, i)? = l,
+        // Saving over a slot keeps its Cortex setup (`save_cortex` writes that).
+        Some(i) => {
+            let l = loadout_mut(g, i)?;
+            l.name = name;
+            l.entries = entries;
+        }
     }
     Ok(())
 }

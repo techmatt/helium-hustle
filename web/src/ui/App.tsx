@@ -41,14 +41,14 @@ import { Achievements, Story } from './Story';
 import { Dyson, EarthLab, EndSummaryBody, MetaController, Timeline, Vault } from './Saga';
 import { TakeoverView, useTakeoversChanged, type Takeover } from './Takeover';
 import { Scene } from './Scene';
-import { cortexMockTakeover } from './CortexMock';
+import { cortexTakeover } from './Cortex';
 import { programsTakeover } from './Programs';
 import { mockViewTakeovers } from './mockViews';
 import { ArrivalBattle, battleTakeover } from './BattleView';
 import { setViewOpener } from './viewsMock';
 
 /** The takeover views, in their left-column order. */
-const TAKEOVERS: Takeover[] = [cortexMockTakeover];
+const TAKEOVERS: Takeover[] = [cortexTakeover];
 
 /** Keys 1-5 pick the speeds after pause, in order. */
 const KEY_SPEEDS: Record<string, Speed> = Object.fromEntries(SPEEDS.slice(1).map((sp, i) => [String(i + 1), sp]));

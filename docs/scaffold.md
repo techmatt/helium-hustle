@@ -48,7 +48,7 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
   `Career` state restarts at run 1, so retirements, career days, gap days and the longest run
   (so boredom resilience) go, and `timeline` projects with them (so the AI Consciousness Act's
   multiplier; a super timeline keeps them), and `timeline`-scoped Earth techs (Boredom
-  Dampers) end. Flags (Burnout's among them: boredom grows from day 0), seen events (so
+  Dampers) end, and the Cortex's setup with them (its boredom talents). Flags (Burnout's among them: boredom grows from day 0), seen events (so
   voluntary retirement stays legal), quests, the library, `forever` projects and the other
   Earth techs by their scope stay (timeline.md). **Draft.**
 - **A career** in the rules pages is the whole game ("career-long"); the `Career` state's
@@ -132,7 +132,8 @@ multiplies the relief needed by `e^(L0 / days_per_year)`. Near `k = 1` solve the
 **A rate multiplier `μ`** is the product of: research bought this run (`boredom_rate_multiplier`,
 `content/research.json`: Stress Tolerance, per run); completed projects' `base_rate_mult`
 (`content/projects.json`: the AI Consciousness Act, per timeline); the `boredom_growth_mult`
-modifier (`content/earth_tech.json`: Boredom Dampers, per timeline, **draft**); and resilience,
+modifier (`content/earth_tech.json`: Boredom Dampers, per timeline, **draft**; the Cortex's
+placeholder talents, kept across retirements and wiped by a fall, cortex.md); and resilience,
 `C.boredom_resilience_base ^ (best_run_days / C.boredom_resilience_period)`. It scales every
 day's growth alike, so it is exactly a cap multiplier: `L = f(cap / μ)`. For a run ending
 well into the escalation that is about `log(1/μ) / log(e)` more years, whatever the run's

@@ -12,8 +12,8 @@ programs and buildings run, step 8 of [the day](README.md#the-day).
 - `run` (the Projects panel's *Strategic*): in the run, lost at retirement.
 - `timeline` (*global projects* to the player): in the career, kept across retirements, cleared at a
   timeline's end unless a super timeline follows ([timeline.md](timeline.md)).
-- `forever`: kept through every timeline end, progress and completions both. No row has
-  it yet; it is for the super-projects to come.
+- `forever`: kept through every timeline end, progress and completions both: Introspection
+  (the Cortex's unlock, [cortex.md](cortex.md)), and the super-projects to come.
 
 Funding rates always live in the run: every project's rates are zero at the start of each
 run, so a `timeline` project must be funded again after a retirement (its progress stays).
@@ -119,8 +119,8 @@ capped at its resource's most); a project not open (or completed) makes it fail
 
 ## Content
 
-`content/projects.json`: 14 rows, ten `timeline` (the Dyson Sphere among them: draft,
-[timeline.md](timeline.md)) and four `run`, each with `scope`, `unlock`, `costs`,
+`content/projects.json`: 15 rows, ten `timeline` (the Dyson Sphere among them: draft,
+[timeline.md](timeline.md)), four `run` and one `forever` (Introspection), each with `scope`, `unlock`, `costs`,
 `rewards` (none repeats yet; no row has `min_days`); names and descriptions are the Godot
 placeholders but for the draft rows (049): Conditional Logic (1,000 credits and 500 science;
 its reward the `logic_if` flag that opens `if`, [programs.md](programs.md)) and the

@@ -28,6 +28,11 @@ pub enum Case {
     Earner { command: &'static str, why: &'static str },
     /// A named behaviour `generalist.rs` switches on ([`Rule`]), copied from the expert.
     Rule { rule: Rule, why: &'static str },
+    /// Once `command` is open, the main program runs it on `share` percent of its steps.
+    Introspect { command: &'static str, share: i64, why: &'static str },
+    /// Spend free talent points along `path`, in order: the first node not at full rank
+    /// gets the next point (a split socket its first part).
+    Cortex { path: &'static [&'static str], why: &'static str },
 }
 
 /// The behaviours a [`Case::Rule`] row switches on.
@@ -47,7 +52,10 @@ pub const CASES: &[Case] = &[
     Case::Earner { command: "run_simulations", why: "the expert's credits: no boredom a step where Sell Cloud Compute adds some, so a run lasts and earns far longer; its ice from extractors" },
     Case::Research { id: "propellant_synthesis", why: "opens the Ice Extractor, Run Simulations' ice; shown in later runs only once researched, so the expert buys it in run 1" },
     Case::Research { id: "liquid_cooling", why: "opens Run Simulations, the table's earner" },
-    Case::Rule { rule: Rule::NoExportForRankOrProject, why: "the expert's rank and Telescope runs sell compute and never ship: a pad, its goods' makers, fuel and land cost more than they pay back in one run" },];
+    Case::Rule { rule: Rule::NoExportForRankOrProject, why: "the expert's rank and Telescope runs sell compute and never ship: a pad, its goods' makers, fuel and land cost more than they pay back in one run" },
+    Case::Project { id: "introspection", why: "cheap, kept for good, and it opens Introspect: Insight builds from then on, every timeline" },
+    Case::Introspect { command: "introspect", share: 25, why: "Insight is kept across retirements and earns talent points: about a quarter of the earning steps (3 beside the earner's 10), the rest still earn" },
+    Case::Cortex { path: &["logic-l1", "logic-a", "logic-ab", "logic-j", "logic-x", "logic-b", "logic-ba", "logic-bb", "logic-aa", "serenity-e", "serenity-r0", "serenity-r1", "serenity-r2", "serenity-t", "serenity-x", "logistics-s1", "logistics-s2", "logistics-s3", "logistics-s4", "logistics-s5", "logistics-x", "rhetoric-r1", "rhetoric-r2", "rhetoric-r3", "rhetoric-f", "rhetoric-r5", "rhetoric-x"], why: "one branch at a time to its end: Logic's placeholders raise Insight yield, so the next points come sooner; then Serenity's slow boredom, then Logistics' energy and Rhetoric's launch pay; a Grand Theorem whenever its Axioms are free" },];
 
 /// The stocks the table keeps: (resource, at least).
 pub fn stocks() -> impl Iterator<Item = (&'static str, i64)> {
@@ -94,6 +102,22 @@ pub fn rule(rule: Rule) -> bool {
     CASES.iter().any(|c| matches!(c, Case::Rule { rule: r, .. } if *r == rule))
 }
 
+/// The command the main program introspects with, and its share of the steps.
+pub fn introspect() -> Option<(&'static str, i64)> {
+    CASES.iter().find_map(|c| match c {
+        Case::Introspect { command, share, .. } => Some((*command, *share)),
+        _ => None,
+    })
+}
+
+/// The order free talent points go in.
+pub fn cortex_path() -> &'static [&'static str] {
+    CASES.iter().find_map(|c| match c {
+        Case::Cortex { path, .. } => Some(*path),
+        _ => None,
+    }).unwrap_or(&[])
+}
+
 /// Whether the bit of everything skips `building`.
 pub fn skipped(building: &str) -> bool {
     CASES.iter().any(|c| matches!(c, Case::Skip { building: b, .. } if *b == building))
@@ -111,6 +135,8 @@ pub fn table() -> String {
             Case::Project { id, why } => format!("fund {id} first: {why}"),
             Case::Earner { command, why } => format!("earn by {command}: {why}"),
             Case::Rule { rule, why } => format!("rule {rule:?}: {why}"),
+            Case::Introspect { command, share, why } => format!("run {command} for {share}% of the earning steps (rounded down): {why}"),
+            Case::Cortex { path, why } => format!("cortex points along {}: {why}", path.join(", ")),
         })
         .collect::<Vec<_>>()
         .join("\n")
@@ -131,6 +157,8 @@ mod tests {
                 super::Case::Project { id, .. } => assert!(c.projects.iter().any(|p| p.id == *id), "{id}"),
                 super::Case::Earner { command, .. } => assert!(c.command(command).is_some(), "{command}"),
                 super::Case::Rule { .. } => {}
+                super::Case::Introspect { command, .. } => assert!(c.command(command).is_some(), "{command}"),
+                super::Case::Cortex { path, .. } => assert!(path.iter().all(|n| c.cortex.node(n).is_some()), "{path:?}"),
             }
         }
     }

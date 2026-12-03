@@ -4,7 +4,8 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
 Views built as UI only, on placeholder data behind cheats, before the engine system they show
 exists. Split from [ui.md](ui.md) when that part filled (179).
 
-- **Cortex mock (2026-11-22).** Contrast first: inside the wheel's rim a plain solid ground per
+- **Cortex mock (2026-11-22).** Real since 223 ([cortex.md](cortex.md)): its look stands for
+  the real view, its mock data and debug toggles are gone. Contrast first: inside the wheel's rim a plain solid ground per
   theme; decoration (bezel, corona, neurons) only outside the rim. It follows the app's
   theme. The Grand Theorems sit left of the wheel in a framed brass case, clear of the nav,
   centered on the core. Pair Theorems join non-adjacent sectors (a pentagram); bridges join

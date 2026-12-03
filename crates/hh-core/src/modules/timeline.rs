@@ -248,6 +248,7 @@ fn timeline_end(r: &Rules, g: &GameState, outcome: &str, battle_seed: Option<u32
         credits_earned: credits,
         invested: g.career.invested.clone(),
         battle_seed,
+        insight: g.amount(super::cortex::INSIGHT),
     }
 }
 
@@ -296,15 +297,18 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str, battle_seed: Option
     super::research::timeline_reset(g);
     start_timeline(r, g, number + 1, super_timeline);
     super::career::new_run(r, g);
+    super::cortex::timeline_start(r, g);
 }
 
 /// The timeline records (216): automatic, permanent pass-downs from the
-/// timelines ended, each the best of any: the most credits earned in one, and
-/// per axis the most positive investment in one.
+/// timelines ended, each the best of any: the most credits earned in one, per
+/// axis the most positive investment in one, and the most Insight one ended with
+/// (223: a new timeline starts with a share of it, `cortex::timeline_start`).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Records {
     pub credits: Fx,
     pub invested: BTreeMap<String, Fx>,
+    pub insight: Fx,
 }
 
 /// The records of the first `n` ended timelines (all of them: `history.len()`).
@@ -312,6 +316,7 @@ pub fn records_of(g: &GameState, n: usize) -> Records {
     let mut rec = Records::default();
     for h in g.saga.history.iter().take(n) {
         rec.credits = rec.credits.max(h.credits_earned);
+        rec.insight = rec.insight.max(h.insight);
         for (a, v) in &h.invested {
             let best = rec.invested.entry(a.clone()).or_insert(Fx::ZERO);
             *best = (*best).max(*v);

@@ -107,7 +107,7 @@ which the timeline records pass down.
 | 2.1 The countdown | 2.1 `qcountdown` | the calendar reaches 2125 (one retirement, or five years) | (the calendar and arrival date show from Act 2's start) | draft |
 | 2.2 Pressure valve | | | | unbuilt |
 | 2.3 Experiments-as-a-service | 2.2 `qexperiments_service` | an Experiment Lab | the Earth Lab view (Earth Tech, Earth techs) | draft |
-| 2.4 Know thyself | | | | unbuilt |
+| 2.4 Know thyself | (no quest) | the Introspection project, open from Act 2's start | Introspect, Insight and the Cortex ([rules/cortex.md](rules/cortex.md)); talents placeholders | draft |
 | 2.5 Scouts | | | | unbuilt |
 | 2.6 Rules, not orders | | | | unbuilt |
 | 2.7 Drones | 2.3 `qswarm_arrives` "Drones" | meet the swarm at its arrival: the first fall (`timelines_ended` 1) | a new timeline from 2100 | draft |

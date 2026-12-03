@@ -26,7 +26,6 @@ import {
   type Store,
 } from '../store';
 import { Section } from './common';
-import { CortexMockToggle } from './CortexMock';
 import { MockBar } from './MockBar';
 import { openBattle } from './viewsMock';
 import { Checkpoints } from './Autoplay';
@@ -165,7 +164,6 @@ function Debug({ s }: { s: Store }) {
           Check replay
         </button>
       </p>
-      <CortexMockToggle />
       <p class="muted small" id="debug-info">
         engine {engine.version()} · rules revision {engine.rulesRevision()} · config {s.configHash} · seed {s.seed}
         {s.scenario ? ` · scenario ${s.scenario.name}` : ''} · {s.actionCount} actions · fingerprint {fingerprint()}

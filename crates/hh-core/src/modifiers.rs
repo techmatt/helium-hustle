@@ -74,6 +74,10 @@ pub enum Source {
     EarthTech(&'static str),
     /// Buy Power's career scaling from peak production.
     Career,
+    /// A Cortex talent (a node, a split's part `node#k`, a Grand Theorem): placeholder.
+    Cortex(&'static str),
+    /// Insight yield from positive Humanist ranks.
+    Humanist,
 }
 
 impl Source {
@@ -90,6 +94,8 @@ impl Source {
             Source::Research(id) => c.research_item(id).map_or(id, |x| &x.name).to_string(),
             Source::EarthTech(id) => c.earth_tech(id).map_or(id, |t| &t.name).to_string(),
             Source::Career => "Career peak power".to_string(),
+            Source::Cortex(id) => format!("{} (Cortex)", crate::modules::cortex::talent_name(id)),
+            Source::Humanist => "Humanist ranks".to_string(),
         }
     }
 }
@@ -128,6 +134,10 @@ fn each_source(r: &Rules, g: &GameState, key: &str, mut f: impl FnMut(Source, Fx
                 }
             }
         }
+    }
+    crate::modules::cortex::sources(g, key, |id, x| f(Source::Cortex(id), x));
+    if key == crate::modules::cortex::YIELD_KEY {
+        f(Source::Humanist, crate::modules::cortex::humanist_factor(r, g));
     }
     if key == "buy_power_mult" {
         f(Source::Career, crate::modules::career::buy_power_mult(r, g));

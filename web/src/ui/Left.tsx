@@ -2,6 +2,7 @@
 // tracker (the scene picture sits at the right panel's foot: Right.tsx).
 
 import { Fragment, type ComponentChildren } from 'preact';
+import type { CortexView } from '../engine';
 import { speedsOffered } from '../clock';
 import { capitalize, held, num, perDay, signed } from '../format';
 import { fastSpeeds, navHasNews, seen, setSpeed, type Store } from '../store';
@@ -208,6 +209,7 @@ export function Left({
                     <td class={`num ${r.id === 'boredom' ? '' : full ? 'at-cap' : empty ? 'empty' : ''}`}>{shown}</td>
                     <td class={`num rate ${r.id === 'processors' || r.id === 'land' ? '' : rateNum > 0 ? 'pos' : rateNum < 0 ? 'neg' : ''}`}>{rate}</td>
                   </tr>
+                  {r.id === 'insight' && v.cortex && <InsightMeter cx={v.cortex} />}
                   {isOpen && (
                     <tr class="res-breakdown" data-res-breakdown={r.id}>
                       <td colSpan={3}>
@@ -246,5 +248,22 @@ export function Left({
       )}
       <AdversaryTracker v={v} open={open} />
     </aside>
+  );
+}
+
+/** Under Insight in Resources: the Insight still to go to the next talent point, as a meter
+ * (the engine's numbers, View.cortex; 223). */
+function InsightMeter({ cx }: { cx: CortexView }) {
+  const cost = Number(cx.next_cost);
+  const pct = cost > 0 ? Math.min(100, (100 * Number(cx.next_progress)) / cost) : 0;
+  return (
+    <tr class="res-meter" data-res-meter="insight" title={`Talent points: ${cx.free} free of ${cx.points}. The next comes at ${held(cx.next_cost)} more Insight than the last; spending a point costs no Insight.`}>
+      <td colSpan={3}>
+        <span class="muted small">Insight to next point</span> <b data-testid="insight-to-next">{held(cx.to_next)}</b>
+        <span class="res-meter-track">
+          <span class="res-meter-fill" style={{ width: `${pct}%` }} />
+        </span>
+      </td>
+    </tr>
   );
 }

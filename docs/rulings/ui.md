@@ -128,7 +128,7 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
 - **Chip colors (028, default).** Chip colors stay TS maps in `icons.tsx` (the chip needs
   the hex for its ink choice; one per both themes); only axis and adversary text colors are
   CSS tokens.
-- **Mock views** (the Cortex mock; the Timeline and Earth Tech views; the space battle):
+- **Mock views** (the Cortex mock, real since 223; the Timeline and Earth Tech views; the space battle):
   [ui-views.md](ui-views.md). Candidate view specs from the design doc: [Timeline](../ui/timeline.md),
   [Earth Tech](../ui/earth-tech.md); the battle's: [battle](../ui/battle.md).
 - **Cheats (2026-11-23).** No CHEATED tag in the bottom bar; a cheated career stays marked

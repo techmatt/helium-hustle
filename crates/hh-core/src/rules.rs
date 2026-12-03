@@ -149,6 +149,12 @@ impl Rules {
             Action::SetResetPlan { program, loadout } => timeline::set_reset_plan(&mut h, *program, *loadout),
             Action::Deposit { resource } => timeline::deposit(&mut h, resource),
             Action::BeginSuperTimeline => timeline::begin_super(self, &mut h),
+            Action::CortexAdd { node, part } => cortex::add(self, &mut h, node, *part),
+            Action::CortexRemove { node } => cortex::remove(&mut h, node),
+            Action::CortexLearn { theorem } => cortex::learn(&mut h, theorem),
+            Action::CortexRespec => cortex::respec(&mut h),
+            Action::SaveCortex { loadout } => cortex::save_setup(&mut h, *loadout),
+            Action::LoadCortex { loadout } => cortex::load_setup(self, &mut h, *loadout),
         }?;
         if !matches!(a, Action::Cheat { .. }) {
             h.run.last_order = Some(h.run.day);

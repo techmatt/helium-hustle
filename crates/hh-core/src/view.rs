@@ -29,6 +29,7 @@ pub const FAST_SPEEDS_FLAG: &str = "fast_speeds";
 
 mod breakdown;
 mod commands;
+mod cortex;
 mod keep;
 mod lab;
 mod nav;
@@ -46,6 +47,7 @@ mod trade;
 
 pub use self::projects::{condition_text, ProjectDoneView, ProjectView};
 pub use saga::{SagaView, TechView};
+pub use self::cortex::{CortexView, NodeView, SetupSlot, TheoremView};
 pub use shown::Shown;
 
 pub use breakdown::{BreakdownView, FlowRow, ShortView};
@@ -509,6 +511,8 @@ pub struct View {
     pub cheat_building: CheatBuildingView,
     /// The later acts (draft): calendar, swarm, Earth techs, vault, ending.
     pub saga: SagaView,
+    /// The Cortex (cortex.md), once the unlock project is done.
+    pub cortex: Option<CortexView>,
     pub resources: Vec<ResourceView>,
     pub buildings: Vec<BuildingView>,
     pub land_price: Fx,
@@ -707,6 +711,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
             affordable: g.amount(economy::CREDITS) >= Fx::from_int(crate::cheat::CHEAT_BUILDING_COST),
         },
         saga: saga::build(r, g),
+        cortex: self::cortex::build(r, g),
         resources,
         buildings,
         land_price: economy::land_price(r, g),

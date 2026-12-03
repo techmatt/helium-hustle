@@ -28,6 +28,7 @@ const RESOURCE_COLORS: Record<string, string> = {
   tachyon: '#00c2c7',
   neodymium: '#5f7d8c',
   dyson_material: '#ff9f1c',
+  insight: '#f5a524',
 };
 
 /** True axis colors, behind white text or ink. As text, an axis takes its class

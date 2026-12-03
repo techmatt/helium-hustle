@@ -14,5 +14,6 @@
   {"id": "earth_tech_points", "name": "Earth Tech", "cap": null, "always_visible": false},
   {"id": "tachyon", "name": "Tachyon Crystals", "cap": null, "always_visible": false},
   {"id": "neodymium", "name": "Neodymium", "cap": null, "always_visible": false},
-  {"id": "dyson_material", "name": "Dyson Material", "cap": null, "always_visible": false}
+  {"id": "dyson_material", "name": "Dyson Material", "cap": null, "always_visible": false},
+  {"id": "insight", "name": "Insight", "cap": null, "always_visible": false}
 ]

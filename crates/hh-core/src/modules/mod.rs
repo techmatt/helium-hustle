@@ -14,6 +14,7 @@ pub mod achievements;
 pub mod attention;
 pub mod boredom;
 pub mod career;
+pub mod cortex;
 pub mod demand;
 pub mod dream;
 pub mod economy;
@@ -89,6 +90,7 @@ pub static REGISTRY: &[&ModuleDef] = &[
     &achievements::DEF,
     &career::DEF,
     &timeline::DEF,
+    &cortex::DEF,
 ];
 
 /// Every module's params, compiled from a config.
@@ -108,6 +110,7 @@ pub struct Params {
     pub achievements: achievements::Params,
     pub career: career::Params,
     pub timeline: timeline::Params,
+    pub cortex: cortex::Params,
 }
 
 impl Params {
@@ -136,6 +139,7 @@ impl Params {
             achievements: achievements::Params::new(&m("achievements"))?,
             career: career::Params::new(&m("career"))?,
             timeline: timeline::Params::new(&m("timeline"))?,
+            cortex: cortex::Params::new(&m("cortex"))?,
         })
     }
 }

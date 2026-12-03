@@ -75,8 +75,8 @@ Three columns and a status bar:
   on, the **autoplayer** toolbar (`ui/Autoplay.tsx`, below).
 - **Takeover views** (`Takeover.tsx`, listed in `ui/App.tsx`): a large view over the middle
   and right columns, the left staying, under a slim strip with the day, key resources and
-  pause; the game runs on behind it. Esc or a nav tile closes one. Users: the Cortex mock
-  (below), the Timeline and Earth Tech mocks (`mockViews.tsx`; nav tiles, cheats only), the
+  pause; the game runs on behind it. Esc or a nav tile closes one. Users: the Cortex
+  (`Cortex.tsx`, drawn from `cortexLayout.ts`; its button shows once Introspection is done), the Timeline and Earth Tech mocks (`mockViews.tsx`; nav tiles, cheats only), the
   space battle mock (`BattleView.tsx`, from Cheats; pauses the game) and
   **Programs** (`Programs.tsx`):
   Text (`TextEditor.tsx`) and Blocks, the gutter (`Gutter.tsx`) and All instructions
@@ -129,8 +129,7 @@ keep its box.
   sees the change (`storage` event), stops and says to reload.
 - **Debug menu** (Options → Debug): the theme, a scenario (`scenarios/`) or a new game from
   a seed; *Check replay* replays the record in wasm and compares fingerprints; the debug info line
-  (`#debug-info`); *Cortex mock in the left
-  column* (a UI-only talent-tree mock, `src/ui/CortexMock.tsx`). **Cheats** (off by
+  (`#debug-info`). **Cheats** (off by
   default, `hh.cheats`): **Set current quest** (docs/rulings/sim.md), the mock views,
   the space battle, the checkpoints, the **cheat building** (a *Cheat Fountain* card on
   Buildings; hh-core `cheat.rs`), the autoplayer's toolbar. Engine actions:

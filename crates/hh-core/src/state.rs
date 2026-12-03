@@ -129,6 +129,9 @@ pub struct TimelineEnd {
     pub invested: BTreeMap<String, Fx>,
     /// A fall's battle at the arrival: its seed (the view replays it).
     pub battle_seed: Option<u32>,
+    /// Insight held when it ended (the Insight record's measure, cortex.md).
+    #[serde(default)]
+    pub insight: Fx,
 }
 
 /// Buildings of one type: owned, of which `active` run, `bonus` were granted
@@ -535,6 +538,29 @@ pub struct Career {
     /// brings up to date (`research::grant_past_flags`).
     #[serde(default = "FlagResearch::before")]
     pub flag_research: FlagResearch,
+    /// The Cortex's setup (cortex.md): kept across retirements, wiped by a fall.
+    /// Absent while empty.
+    #[serde(default, skip_serializing_if = "CortexSetup::is_empty")]
+    pub cortex: CortexSetup,
+}
+
+/// A Cortex setup: each node's ranks, each owned split socket's picked part, the Grand
+/// Theorems learned. The career's, and a loadout's saved one.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CortexSetup {
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub ranks: BTreeMap<String, u32>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub picks: BTreeMap<String, u32>,
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub theorems: BTreeSet<String>,
+}
+
+impl CortexSetup {
+    pub fn is_empty(&self) -> bool {
+        *self == CortexSetup::default()
+    }
 }
 
 /// Whether a state was made with career-flag research in the game: `Default`
@@ -561,6 +587,9 @@ impl FlagResearch {
 pub struct Loadout {
     pub name: String,
     pub entries: Vec<Entry>,
+    /// A saved Cortex setup (`save_cortex`), absent until one is saved.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cortex: Option<CortexSetup>,
 }
 
 /// A finished run's summary.

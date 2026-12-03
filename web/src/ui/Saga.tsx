@@ -83,6 +83,13 @@ export function RecordsStrip({ v }: { v: View }) {
           <Chip id={a.axis} title={capitalize(a.axis)} /> {capitalize(a.axis)} rank {a.rank} → loss {factor(a.cross_factor)}
         </span>
       ))}
+      <span
+        class="records-item"
+        data-testid="record-insight"
+        title={`The most Insight one timeline ended with: each new timeline starts with ${Math.round(100 * Number(rec.insight_carry))}% of it`}
+      >
+        <Chip id="insight" title="Insight" /> {num(rec.insight)} Insight → starts with {num(rec.insight_start)}
+      </span>
     </div>
   );
 }
@@ -123,6 +130,13 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
             );
           })}
           <tr>
+            <td>
+              <Chip id="insight" title="Insight" /> Insight held at the end
+            </td>
+            <td class={`num${better(e.insight, prior?.insight) ? ' pos' : ''}`}>{num(e.insight)}</td>
+            <td class="num muted">{prior ? num(prior.insight) : '—'}</td>
+          </tr>
+          <tr>
             <td>Earth Tech made</td>
             <td class="num">{num(e.science_made)}</td>
             <td class="num muted">{prior ? num(prior.science_made) : '—'}</td>
@@ -151,9 +165,16 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
               </tr>
             );
           })}
+          <tr>
+            <td>Insight a new timeline starts with ({Math.round(100 * Number(sum.after.insight_carry))}% of the best timeline's)</td>
+            <td class="num">
+              {num(sum.after.insight_start)}
+              {sum.after.insight_start !== sum.before.insight_start && <span class="pos"> (was {num(sum.before.insight_start)})</span>}
+            </td>
+          </tr>
         </tbody>
       </table>
-      {sum.after.credit_mult === sum.before.credit_mult && sum.after.axes.every((a, i) => a.rank === sum.before.axes[i]?.rank) && (
+      {sum.after.credit_mult === sum.before.credit_mult && sum.after.insight_start === sum.before.insight_start && sum.after.axes.every((a, i) => a.rank === sum.before.axes[i]?.rank) && (
         <p class="muted" data-testid="timeline-summary-same">
           No record improved this timeline: what passes down is as it was.
         </p>

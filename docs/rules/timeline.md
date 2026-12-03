@@ -73,17 +73,18 @@ and a fall's battle seed. Then:
   Accelerated Scheduling: purchase and flag kept; Electrochemistry is not). The calendar
   starts over in a new timeline. Spendable Earth Tech goes to 0. Each tech's remaining
   timeline count falls: a `timeline` tech is dropped, a `next_timeline` one lasts one more,
-  a `forever` one stays. Funding never survives (it is the run's).
+  a `forever` one stays. Funding never survives (it is the run's). The Cortex's setup goes
+  with the career, and the run's Insight with the run ([cortex.md](cortex.md)).
 - *Kept:* flags (but a non-eternal research item's), owned and used
   ids, seen events, quests and sub-objectives, achievements, the log, the program library
   (programs and loadouts) and `forever` projects (progress and completions).
 
-A new run of the next timeline begins at once. What passes back in phase 1 is achievements,
-the library and the timeline records.
+A new run of the next timeline begins at once, its Insight the Insight record's share. What
+passes back in phase 1 is achievements, the library and the timeline records.
 
 **Timeline records** (automatic, permanent, named apart from a run's bests). From the
 history, each record is the best of any ended timeline; before the first end each is 0 and
-does nothing. Both formulas are placeholders, closed-form, their numbers params:
+does nothing. Each formula is a placeholder, closed-form, its numbers params:
 
 - *Credits:* the most credits earned in one timeline, `C`, multiplies every credit the rules
   pay by `1 + record_credit_bonus × C / (C + record_credit_half)`,
@@ -97,6 +98,9 @@ does nothing. Both formulas are placeholders, closed-form, their numbers params:
   axis takes when another axis is funded is multiplied by `1 / (1 + record_cross_per_rank ×
   rank)` (Matt, message 6840: fund an axis in one timeline and its losses hurt less in the
   next).
+- *Insight* (223): the most Insight one timeline ended with (`TimelineEnd.insight`, the
+  carried share included); each new timeline's first run starts with `cortex.timeline_carry`
+  of it ([cortex.md](cortex.md)).
 
 The view carries the year, the arrival year, the records and what each does, and the last
 end against the one before it with the records before and after it (the timeline summary).

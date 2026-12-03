@@ -1,0 +1,73 @@
+{
+  "name": "cortex",
+  "description": "The Cortex (223): everything's base in Act 2 (1.6 through 2.2 done), Introspection completed, 1,500 Insight (22 talent points free) and Introspect on the first program, so the Cortex view and Insight's meter show at once.",
+  "start": {
+    "tick": 0,
+    "flags": [
+      "fast_speeds"
+    ],
+    "resources": {
+      "credits": "100000",
+      "science": "10000",
+      "boredom": "200",
+      "energy": "500",
+      "regolith": "500",
+      "ice": "300",
+      "he3": "200",
+      "titanium": "200",
+      "circuits": "150",
+      "propellant": "300",
+      "land": "200",
+      "insight": "1500"
+    },
+    "buildings": {
+      "solar_panel": 30,
+      "battery": 10,
+      "storage_depot": 10,
+      "data_center": 6,
+      "excavator": 6,
+      "smelter": 3,
+      "refinery": 4,
+      "fabricator": 2,
+      "ice_extractor": 2,
+      "electrolysis": 2,
+      "launch_pad": 3,
+      "research_lab": 3,
+      "recreation_dome": 2
+    },
+    "panels": [],
+    "programs": [
+      [
+        {
+          "op": "command",
+          "command": "introspect",
+          "count": 1
+        }
+      ]
+    ],
+    "projects": [
+      "blueprint_archive",
+      "conditional_logic",
+      "deep_space_telescope",
+      "introspection"
+    ],
+    "events": [
+      "qpower_boot_sequence",
+      "qfirst_shipment",
+      "qfull_load",
+      "qtrade",
+      "qa_voice",
+      "qdeep_space_telescope",
+      "qcountdown",
+      "qexperiments_service",
+      "qbig_launch",
+      "qfull_cluster",
+      "qthree_voices",
+      "research_lab_built",
+      "first_retirement",
+      "speculators_arrive",
+      "ideology_unlock",
+      "propellant_discovery"
+    ]
+  }
+}

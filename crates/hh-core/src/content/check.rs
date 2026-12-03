@@ -62,7 +62,9 @@ impl Content {
             .chain(self.projects.iter().map(|b| &b.id))
             .chain(self.achievements.iter().map(|b| &b.id))
             .chain(self.rivals.iter().map(|b| &b.id))
-            .chain(self.earth_tech.iter().map(|b| &b.id));
+            .chain(self.earth_tech.iter().map(|b| &b.id))
+            .chain(self.cortex.nodes.iter().map(|b| &b.id))
+            .chain(self.cortex.theorems.iter().map(|b| &b.id));
         for id in all {
             if !ids.insert(id.as_str()) {
                 return Err(format!("content: duplicate id {id:?}"));
@@ -377,6 +379,7 @@ impl Content {
             }
         }
         self.check_scenes(&mut need);
+        self.check_cortex(&mut need);
         for r in [crate::modules::timeline::EARTH_TECH_POINTS, crate::modules::timeline::TACHYON] {
             need(res(r), format!("engine resource {r:?} missing from content"));
         }
@@ -385,5 +388,45 @@ impl Content {
         } else {
             Err(format!("content: {}", errors.join("; ")))
         }
+    }
+
+    /// The Cortex: every node's sector and prerequisites are real, a split has parts and
+    /// only a split does, a gate has a beat and no prerequisites, a bridge needs `all`; every
+    /// talent but a gate has exactly one effect, on a known key, and no effect names
+    /// nothing; every theorem names real sectors.
+    fn check_cortex(&self, need: &mut impl FnMut(bool, String)) {
+        let cx = &self.cortex;
+        let sector = |s: &str| cx.sectors.iter().any(|x| x.id == s);
+        let mut talents: Vec<String> = Vec::new();
+        for n in &cx.nodes {
+            let w = format!("cortex node {:?}", n.id);
+            need(sector(&n.sector), format!("{w}: unknown sector"));
+            need(n.ranks >= 1, format!("{w}: no ranks"));
+            need(n.req.iter().all(|r| cx.node(r).is_some_and(|p| p.kind != NodeKind::Gate)), format!("{w}: bad req"));
+            need((n.kind == NodeKind::Split) == (n.parts.len() >= 2), format!("{w}: a split, and only a split, has parts"));
+            need((n.kind == NodeKind::Gate) == n.beat.is_some(), format!("{w}: a gate, and only a gate, has a beat"));
+            need(n.kind != NodeKind::Gate || n.req.is_empty(), format!("{w}: a gate opens from its beat"));
+            need(n.kind != NodeKind::Bridge || n.all, format!("{w}: a bridge needs all its feeds"));
+            match n.kind {
+                NodeKind::Gate => {}
+                NodeKind::Split => talents.extend((0..n.parts.len()).map(|k| format!("{}#{k}", n.id))),
+                _ => talents.push(n.id.clone()),
+            }
+        }
+        for t in &cx.theorems {
+            need(t.sectors.iter().all(|s| sector(s)) && t.axioms >= 1, format!("cortex theorem {:?}: bad sectors or cost", t.id));
+            talents.push(t.id.clone());
+        }
+        for t in &talents {
+            let n = cx.effects.iter().filter(|e| &e.talent == t).count();
+            need(n == 1, format!("cortex talent {t:?}: {n} effects in cortex_effects.json, not 1"));
+        }
+        for e in &cx.effects {
+            need(talents.contains(&e.talent), format!("cortex effect {:?}: no such talent", e.talent));
+            need(MODIFIER_KEYS.contains(&e.key.as_str()), format!("cortex effect {:?}: unknown modifier", e.talent));
+            need(e.per_rank > -Fx::ONE, format!("cortex effect {:?}: per_rank at or below -1", e.talent));
+            need(e.placeholder, format!("cortex effect {:?}: every row is labeled placeholder", e.talent));
+        }
+        need(self.resource(crate::modules::cortex::INSIGHT).is_some(), "engine resource \"insight\" missing from content".into());
     }
 }

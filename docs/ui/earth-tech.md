@@ -6,7 +6,7 @@ draft Earth techs in [rules/timeline.md](../rules/timeline.md) are a different s
 exists is the view itself, built as UI only on placeholder data behind cheats
 (`web/src/ui/EarthTechView.tsx`, data and income rule `earthTechData.ts`; ruling:
 [rulings/ui-views.md](../rulings/ui-views.md)). It is drawn in the Cortex mock's visual
-language (`CortexMock.tsx`) so the two read as one family; the look is copied, not imported.
+language (`Cortex.tsx`) so the two read as one family; the look is copied, not imported.
 
 ## Categories
 

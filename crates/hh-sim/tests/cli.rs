@@ -126,16 +126,16 @@ fn grid(cmd: &str, agents: &str, extra: &[&str]) -> Vec<String> {
 /// all. Copy them from the failing assertion (or the test's `games.jsonl`).
 /// (The handsoff rows play only the author's runs: [`HANDSOFF_PIN`] pins its loadout.)
 const PINNED: &[(&str, u64, &str)] = &[
-    ("random", 1, "b57efac1134c0196"),
-    ("random", 2, "dbdd53b275170444"),
-    ("greedy", 1, "73c66147521a7f1d"),
-    ("greedy", 2, "c36dbd0b5afc0cd2"),
-    ("author", 1, "1d0ab565dbb16aee"),
-    ("author", 2, "2e27693570d0f540"),
-    ("casual", 1, "05e94f6ad4c6c04b"),
-    ("casual", 2, "16413ed926f2101e"),
-    ("handsoff", 1, "23a01bed06a9cc7c"),
-    ("handsoff", 2, "7c613c3acc208d06"),
+    ("random", 1, "f29d316e95da3746"),
+    ("random", 2, "71667112d745a89c"),
+    ("greedy", 1, "683422b370710bcb"),
+    ("greedy", 2, "d2638cfdc986143c"),
+    ("author", 1, "d9b8daae55c3c2b0"),
+    ("author", 2, "b801987a84734436"),
+    ("casual", 1, "9cbf8b723d6de8d3"),
+    ("casual", 2, "7c6716daa50d81f4"),
+    ("handsoff", 1, "df7cdac244f565ec"),
+    ("handsoff", 2, "fdbe8b08e3264e34"),
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run
@@ -235,7 +235,7 @@ fn the_ladder_writes_results_and_plays_the_same_games_on_both_views() {
     let games = std::fs::read_to_string(format!("{dir}/games.jsonl")).unwrap();
     assert_eq!(games.lines().count(), 10);
     let pinned: Vec<(String, u64, String)> = PINNED.iter().map(|&(a, s, f)| (a.into(), s, f.into())).collect();
-    assert_eq!(played(&dir), pinned, "the ladder's players played other games (PINNED's doc says what to do)");
+    assert_eq!(played(&dir), pinned, "the ladder's players played other games (PINNED's doc says what to do; `python scripts/set_pins.py` copies it)");
     for line in games.lines() {
         let v: serde_json::Value = serde_json::from_str(line).unwrap();
         assert_eq!(v["replay_ok"], true, "{line}");
@@ -272,7 +272,7 @@ fn the_ladder_writes_results_and_plays_the_same_games_on_both_views() {
 /// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
 /// run after the one `if` was open in, where the loadout file plays, ships and
 /// buys. A new loadout file moves the pin: copy it from the failing assertion.
-const HANDSOFF_PIN: &str = "53539ec24d437e9b";
+const HANDSOFF_PIN: &str = "451e5c9e649af4e9";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~4 s)"]
@@ -294,7 +294,7 @@ fn the_handsoff_loadout_ships_and_buys_after_if_opens() {
     let loaded = runs.get(1).expect("run 2 finished");
     assert!(loaded["shipments"].as_u64().unwrap() > 0 && loaded["buildings_built"].as_u64().unwrap() > 0, "{loaded}");
     assert_eq!(v["replay_ok"], true);
-    assert_eq!(v["fingerprint"], HANDSOFF_PIN, "the hands-off player played another game (HANDSOFF_PIN's doc)");
+    assert_eq!(v["fingerprint"], HANDSOFF_PIN, "the hands-off player played another game (HANDSOFF_PIN's doc; `python scripts/set_pins.py` copies it)");
 }
 
 #[test]
@@ -421,7 +421,7 @@ fn the_planner_under_the_author_and_the_reference_opening_play() {
 /// `planner/under.rs` or of the author's hooks keeps it; a change to how it plays, or a
 /// new search of the `career` strategies, moves it: copy the new one from the failing
 /// assertion.
-const ECON_PIN: &str = "7b873c326dbca964";
+const ECON_PIN: &str = "7606e9e7485f54b4";
 
 #[test]
 fn the_planner_under_the_author_is_pinned() {
@@ -441,7 +441,7 @@ fn the_planner_under_the_author_is_pinned() {
 /// The generalist's own play, pinned (221): 1,000 days of run 1 on seed 1. A refactor of
 /// `agents/generalist.rs` or its cases table keeps it; a change to how it plays moves it:
 /// copy the new one from the failing assertion.
-const GENERALIST_PIN: &str = "090cc2b78cdfe346";
+const GENERALIST_PIN: &str = "6fb428b51cb822de";
 
 #[test]
 fn the_generalist_is_pinned() {
@@ -455,7 +455,7 @@ fn the_generalist_is_pinned() {
     let games = std::fs::read_to_string(format!("{dir}/games.jsonl")).unwrap();
     let v: serde_json::Value = serde_json::from_str(games.lines().next().unwrap()).unwrap();
     assert_eq!(v["replay_ok"], true);
-    assert_eq!(v["fingerprint"], GENERALIST_PIN, "the generalist played another game (GENERALIST_PIN's doc)");
+    assert_eq!(v["fingerprint"], GENERALIST_PIN, "the generalist played another game (GENERALIST_PIN's doc; `python scripts/set_pins.py` copies it)");
 }
 
 #[test]

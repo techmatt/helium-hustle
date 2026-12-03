@@ -56,6 +56,19 @@ pub enum Action {
     Deposit { resource: String },
     /// Spend the vault on a super timeline.
     BeginSuperTimeline,
+    // The Cortex (docs/rules/cortex.md):
+    /// A rank in a node, or a split socket's part (picked, or switched free once owned).
+    CortexAdd { node: String, part: Option<u32> },
+    /// Takes a rank back from a node.
+    CortexRemove { node: String },
+    /// Learns a Grand Theorem with Axioms.
+    CortexLearn { theorem: String },
+    /// Every talent point and Axiom back, free.
+    CortexRespec,
+    /// Saves the Cortex setup into a library loadout.
+    SaveCortex { loadout: u32 },
+    /// Switches to a loadout's saved Cortex setup (a free respec into it).
+    LoadCortex { loadout: u32 },
 }
 
 /// The debug cheats (`cheat.rs`). JSON: `{"type": "cheat", "cheat": {"kind": "grant",

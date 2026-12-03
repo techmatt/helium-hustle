@@ -640,6 +640,8 @@ export interface TimelineEnd {
   invested: Record<string, Fx>;
   /** A fall's battle at the arrival: its seed (the battle view replays it). */
   battle_seed: number | null;
+  /** Insight held when it ended (the Insight record's measure, 223). */
+  insight: Fx;
 }
 
 /** The timeline records (hh-core `view::RecordsView`, 216) and what each does now. */
@@ -649,6 +651,11 @@ export interface RecordsView {
   credit_mult_max: Fx;
   axes: { axis: string; invested: Fx; rank: number; cross_factor: Fx }[];
   rank_max: number;
+  /** The Insight record (223): the most one timeline ended with, the share a new timeline
+   * starts with, and that start. */
+  insight: Fx;
+  insight_carry: Fx;
+  insight_start: Fx;
 }
 
 /** The timeline summary (hh-core `view::EndSummary`): the last end against the one before. */
@@ -673,6 +680,63 @@ export interface TechView {
   ends_left: number | null;
   /** Why it can't be bought now (null: buyable). */
   blocker: string | null;
+}
+
+/** A talent's placeholder effect (hh-core `view::cortex::EffectView`). */
+export interface CortexEffectView {
+  key: string;
+  per_rank: Fx;
+  text: string;
+}
+
+export type CortexNodeKind = 'node' | 'split' | 'end' | 'gate' | 'bridge';
+export type CortexNodeState = 'owned' | 'partial' | 'buyable' | 'open' | 'locked' | 'gate_locked';
+
+export interface CortexNodeView {
+  id: string;
+  sector: string;
+  kind: CortexNodeKind;
+  name: string;
+  ranks: number;
+  rank: number;
+  req: string[];
+  all: boolean;
+  parts: { name: string; effect: CortexEffectView | null }[];
+  pick: number | null;
+  beat: string | null;
+  state: CortexNodeState;
+  effect: CortexEffectView | null;
+  remove_blocked: string | null;
+}
+
+export interface CortexTheoremView {
+  id: string;
+  name: string;
+  sectors: string[];
+  axioms: number;
+  learned: boolean;
+  can_learn: boolean;
+  effect: CortexEffectView | null;
+}
+
+/** The Cortex (hh-core `view::cortex`, docs/rules/cortex.md): null until its unlock. */
+export interface CortexView {
+  insight: Fx;
+  points: number;
+  spent: number;
+  free: number;
+  next_cost: Fx;
+  next_progress: Fx;
+  to_next: Fx;
+  axioms: number;
+  axioms_free: number;
+  yield_mult: Fx;
+  timeline_carry: Fx;
+  record: Fx;
+  sectors: { id: string; name: string }[];
+  nodes: CortexNodeView[];
+  theorems: CortexTheoremView[];
+  loadouts: { loadout: number; name: string; has_setup: boolean; points: number; blocked: string | null; load: Action }[];
 }
 
 /** The later acts (hh-core `view::SagaView`, draft): calendar, swarm, Earth techs, vault, ending. */
@@ -731,6 +795,8 @@ export interface View {
   cheat_building: { owned: number; cost: Fx; rate: Fx; credits_rate: Fx; affordable: boolean };
   /** The later acts (draft). */
   saga: SagaView;
+  /** The Cortex, once its unlock project is done. */
+  cortex: CortexView | null;
   resources: ResourceView[];
   buildings: BuildingView[];
   land_price: Fx;

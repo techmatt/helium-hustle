@@ -39,6 +39,22 @@ pub struct Fall {
     /// The credit multiplier and each axis's record rank after the fall.
     pub credit_mult: Fx,
     pub ranks: BTreeMap<String, i64>,
+    /// The Cortex (223): the most talent points spent at once in the timeline, and its
+    /// retirements with a setup held: how many kept setup and Insight, and how many didn't.
+    pub cortex: CortexRead,
+}
+
+/// What a timeline did with the Cortex (`hh-sim timelines`, 223).
+#[derive(Debug, Clone, Default, Serialize)]
+pub struct CortexRead {
+    pub peak_spent: u32,
+    pub retirements_kept: u32,
+    pub retirements_lost: u32,
+    /// After the fall: whether the setup was empty, the next timeline's starting Insight,
+    /// and `timeline_carry` × the Insight record it should be.
+    pub wiped: bool,
+    pub start_insight: Fx,
+    pub carry_due: Fx,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -71,6 +87,33 @@ struct Falls<'a> {
     /// The career's retirements when this timeline started (timeline 1: at the reveal).
     retirements: u32,
     year_2140: Option<(u64, u32)>,
+    cortex: CortexRead,
+    /// The last tick's end: timelines ended, retirements, the Cortex setup and Insight (a
+    /// voluntary retirement is an action between ticks, so it shows at the next tick's start).
+    last: (u32, u32, hh_core::state::CortexSetup, Fx),
+}
+
+impl Falls<'_> {
+    /// Counts a retirement since `before` (same timeline) that held a setup: kept (every
+    /// rank still held, picks and theorems too, and no Insight lost: points the player
+    /// spent in the same look may add to it) or lost.
+    fn retired(&mut self, before: &(u32, u32, hh_core::state::CortexSetup, Fx), g: &hh_core::GameState) {
+        let (ended, retirements, setup, insight) = before;
+        if g.saga.ended == *ended && g.career.retirements > *retirements && !setup.is_empty() {
+            let now = &g.career.cortex;
+            let ranks = setup.ranks.iter().all(|(id, k)| now.ranks.get(id).is_some_and(|n| n >= k));
+            let picks = setup.picks.iter().all(|(id, p)| now.picks.get(id) == Some(p));
+            if ranks && picks && setup.theorems.is_subset(&now.theorems) && g.amount(hh_core::modules::cortex::INSIGHT) >= *insight {
+                self.cortex.retirements_kept += 1;
+            } else {
+                self.cortex.retirements_lost += 1;
+            }
+        }
+    }
+}
+
+fn snapshot(g: &hh_core::GameState) -> (u32, u32, hh_core::state::CortexSetup, Fx) {
+    (g.saga.ended, g.career.retirements, g.career.cortex.clone(), g.amount(hh_core::modules::cortex::INSIGHT))
 }
 
 impl Watch for Falls<'_> {
@@ -78,9 +121,16 @@ impl Watch for Falls<'_> {
         let ended = s.state.saga.ended;
         let retirements = s.state.career.retirements;
         let had = s.state.saga.timeline.is_some();
+        let last = std::mem::replace(&mut self.last, snapshot(&s.state));
+        self.retired(&last, &s.state);
+        let before = snapshot(&s.state);
         s.advance(1);
+        self.retired(&before, &s.state);
+        self.last = snapshot(&s.state);
         let r = &s.rules;
         let g = &s.state;
+        let cx = &mut self.cortex;
+        cx.peak_spent = cx.peak_spent.max(hh_core::modules::cortex::spent(&g.career.cortex));
         // Timeline 1 starts at the reveal (Act 2's year), not with Act 1.
         if !had && self.falls.is_empty() {
             if let Some(y) = hh_core::modules::timeline::year(r, g) {
@@ -128,6 +178,12 @@ impl Watch for Falls<'_> {
                 battle,
                 credit_mult: hh_core::modules::timeline::credit_mult(r, g),
                 ranks,
+                cortex: CortexRead {
+                    wiped: g.career.cortex.is_empty(),
+                    start_insight: g.amount(hh_core::modules::cortex::INSIGHT),
+                    carry_due: hh_core::modules::cortex::carry_due(r, g),
+                    ..std::mem::take(&mut self.cortex)
+                },
             });
             self.from_year = v.year.unwrap_or(v.start_year);
             self.started_tick = g.tick;
@@ -154,6 +210,8 @@ pub fn career(config: &hh_core::Config, battle: &BattleRules, seed: u64, spec: &
         started_tick: 0,
         retirements: 0,
         year_2140: None,
+        cortex: CortexRead::default(),
+        last: (0, 0, Default::default(), Fx::ZERO),
     };
     drive(&mut s, agent.as_mut(), max_ticks, &mut w)?;
     #[cfg(not(target_arch = "wasm32"))]
@@ -225,6 +283,18 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         }
         let ranks: Vec<String> = f.ranks.iter().map(|(a, r)| format!("{a} {r}")).collect();
         let _ = writeln!(t, "  records after: credits x{}, ranks [{}]", f.credit_mult, ranks.join(", "));
+        let x = &f.cortex;
+        let _ = writeln!(
+            t,
+            "  cortex: Insight {} at the fall, at most {} points spent; retirements with a setup: {} kept it and the Insight, {} didn't; after the fall: setup {}, Insight {} (due {})",
+            e.insight,
+            x.peak_spent,
+            x.retirements_kept,
+            x.retirements_lost,
+            if x.wiped { "wiped" } else { "kept" },
+            x.start_insight,
+            x.carry_due
+        );
     }
     if (c.falls.len() as u32) < want {
         let _ = writeln!(t, "stopped after {} of {want} timelines (max ticks {max_ticks})", c.falls.len());

@@ -1,0 +1,20 @@
+seed 5 player skilled (generalist:commit=1,acts=9): 18374 ticks, 2.6s
+the calendar reached 2140 (the forum's year) at tick 6808, timeline 1
+timeline 1: 2120-2200 (fell), 14 runs, 5474 ticks, 62961 credits earned, invested [nationalist 1427]
+  battle at the arrival: lost on wave 3, 0 of 10 ships left, 404 ticks, fingerprint 25771f19c4843141
+  records after: credits x1.059231, ranks [humanist 0, nationalist 6, rationalist 0]
+  cortex: Insight 2068.997514 at the fall, at most 24 points spent; retirements with a setup: 13 kept it and the Insight, 0 didn't; after the fall: setup wiped, Insight 103.449875 (due 103.449875)
+timeline 2: 2100-2200 (fell), 17 runs, 7556 ticks, 29298 credits earned, invested []
+  battle at the arrival: lost on wave 3, 0 of 10 ships left, 402 ticks, fingerprint 3a61ed5a9bb9b218
+  records after: credits x1.059231, ranks [humanist 0, nationalist 6, rationalist 0]
+  cortex: Insight 3095.044436 at the fall, at most 27 points spent; retirements with a setup: 16 kept it and the Insight, 0 didn't; after the fall: setup wiped, Insight 154.752221 (due 154.752221)
+seed 6 player skilled (generalist:commit=1,acts=9): 18376 ticks, 2.7s
+the calendar reached 2140 (the forum's year) at tick 6810, timeline 1
+timeline 1: 2120-2200 (fell), 14 runs, 5474 ticks, 63282 credits earned, invested [nationalist 1420]
+  battle at the arrival: lost on wave 3, 0 of 10 ships left, 389 ticks, fingerprint 37482c212a74ae20
+  records after: credits x1.059516, ranks [humanist 0, nationalist 6, rationalist 0]
+  cortex: Insight 2068.997514 at the fall, at most 24 points spent; retirements with a setup: 13 kept it and the Insight, 0 didn't; after the fall: setup wiped, Insight 103.449875 (due 103.449875)
+timeline 2: 2100-2200 (fell), 17 runs, 7556 ticks, 29306 credits earned, invested []
+  battle at the arrival: lost on wave 3, 0 of 10 ships left, 412 ticks, fingerprint 148307a8fa5a6aa7
+  records after: credits x1.059516, ranks [humanist 0, nationalist 6, rationalist 0]
+  cortex: Insight 3095.044436 at the fall, at most 27 points spent; retirements with a setup: 16 kept it and the Insight, 0 didn't; after the fall: setup wiped, Insight 154.752221 (due 154.752221)

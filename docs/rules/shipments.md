@@ -110,7 +110,7 @@ carrying 20 titanium) and 1.3 Full Load (a full pad of He-3) teach.
 
 Modifiers read ([README.md](README.md)): `cargo_capacity_mult` (Bulk Shipper achievement),
 `shipment_credit_mult` (First Profit achievement; side quest 1.a Big Launch's ×1.1, live
-while it is completed).
+while it is completed; the Cortex's placeholder talents, [cortex.md](cortex.md)).
 
 ## Content
 

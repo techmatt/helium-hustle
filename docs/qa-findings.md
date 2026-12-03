@@ -125,7 +125,7 @@ New fixed rows go in a table here (the next is 180): `| # | Finding | Fix | Guar
 | Finding | Why |
 |---|---|
 | Sell All's native `confirm()` lets game time run while it is open, then plays it before the sells | The clock catches up on wall time by design (as for a background tab); the sells land between the right ticks and a run that ended is refused with a notice |
-| Opening the Cortex mock takes one 300-400 ms frame (the whole wheel drawn at once), and closing it one of 570-630 ms under qa's load (122; 52 ms or less on a quiet box) | A UI-only mock: the real Cortex's build decides how it draws |
+| Opening the Cortex takes one 300-400 ms frame (the whole wheel drawn at once), and closing it one of 570-630 ms under qa's load (122, on the mock; 52 ms or less on a quiet box; the real view, 223, draws the same wheel, not re-measured) | Once an open; qa's `cortexProbe` (scenario `cortex`) reads it uncounted |
 | Starting a debug scenario takes a 0.3-1.3 s frame | Debug menu only: a new game built and its first view drawn |
 | The autopilot's Everything from scenario story_acts never reaches the ending | Debug only: a display scenario whose quests are marked done with no game behind them |
 | The first panel opened after Story takes a 100-160 ms frame (qa: "before panel-achievements"; later switches 20-30 ms): likely the act bands, CSS backgrounds, decoding on the main thread | Once a visit, under the 250 ms bar on a quiet box (300-520 ms under qa's load); `<img decoding="async">` bands if it grows |

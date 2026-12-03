@@ -1,0 +1,80 @@
+seed 3711 player skilled (generalist:commit=1,acts=9): 18353 ticks, 1.6s
+the calendar reached 2140 (the forum's year) at tick 6783, timeline 1
+timeline 1: 2120-2200 (fell), 14 runs, 5474 ticks, 63019 credits earned, invested [nationalist 1432]
+  battle at the arrival: lost on wave 3, 0 of 10 ships left, 410 ticks, fingerprint cf7b449ef74f3080
+  records after: credits x1.059283, ranks [humanist 0, nationalist 6, rationalist 0]
+  cortex: Insight 2065.573425 at the fall, at most 24 points spent; retirements with a setup: 13 kept it and the Insight, 0 didn't; after the fall: setup wiped, Insight 103.278671 (due 103.278671)
+timeline 2: 2100-2200 (fell), 17 runs, 7556 ticks, 29299 credits earned, invested []
+  battle at the arrival: lost on wave 3, 0 of 10 ships left, 404 ticks, fingerprint d8cff8e8bd9856fe
+  records after: credits x1.059283, ranks [humanist 0, nationalist 6, rationalist 0]
+  cortex: Insight 3094.873232 at the fall, at most 27 points spent; retirements with a setup: 16 kept it and the Insight, 0 didn't; after the fall: setup wiped, Insight 154.743661 (due 154.743661)
+seed 3712 player skilled (generalist:commit=1,acts=9): 18335 ticks, 1.5s
+the calendar reached 2140 (the forum's year) at tick 6769, timeline 1
+timeline 1: 2120-2200 (fell), 14 runs, 5474 ticks, 63341 credits earned, invested [nationalist 1426]
+  battle at the arrival: lost on wave 3, 0 of 10 ships left, 376 ticks, fingerprint 379bca17f545a2ac
+  records after: credits x1.059568, ranks [humanist 0, nationalist 6, rationalist 0]
+  cortex: Insight 2068.997514 at the fall, at most 24 points spent; retirements with a setup: 13 kept it and the Insight, 0 didn't; after the fall: setup wiped, Insight 103.449875 (due 103.449875)
+timeline 2: 2100-2200 (fell), 17 runs, 7556 ticks, 29307 credits earned, invested []
+  battle at the arrival: lost on wave 3, 0 of 10 ships left, 389 ticks, fingerprint 89a38a130784475e
+  records after: credits x1.059568, ranks [humanist 0, nationalist 6, rationalist 0]
+  cortex: Insight 3095.044436 at the fall, at most 27 points spent; retirements with a setup: 16 kept it and the Insight, 0 didn't; after the fall: setup wiped, Insight 154.752221 (due 154.752221)
+seed 3713 player skilled (generalist:commit=1,acts=9): 18440 ticks, 1.5s
+the calendar reached 2140 (the forum's year) at tick 6777, timeline 1
+timeline 1: 2120-2200 (fell), 14 runs, 5474 ticks, 62800 credits earned, invested [nationalist 1381]
+  battle at the arrival: lost on wave 3, 0 of 10 ships left, 420 ticks, fingerprint 45e4d42d77233425
+  records after: credits x1.059089, ranks [humanist 0, nationalist 6, rationalist 0]
+  cortex: Insight 1864.749042 at the fall, at most 24 points spent; retirements with a setup: 11 kept it and the Insight, 0 didn't; after the fall: setup wiped, Insight 93.237452 (due 93.237452)
+timeline 2: 2100-2200 (fell), 17 runs, 7556 ticks, 29294 credits earned, invested []
+  battle at the arrival: lost on wave 3, 0 of 10 ships left, 394 ticks, fingerprint 4d78aa3b289b360d
+  records after: credits x1.059089, ranks [humanist 0, nationalist 6, rationalist 0]
+  cortex: Insight 3079.191638 at the fall, at most 27 points spent; retirements with a setup: 16 kept it and the Insight, 0 didn't; after the fall: setup wiped, Insight 153.959581 (due 153.959581)
+seed 3714 player skilled (generalist:commit=1,acts=9): 19511 ticks, 1.7s
+the calendar reached 2140 (the forum's year) at tick 7909, timeline 1
+timeline 1: 2120-2200 (fell), 14 runs, 5474 ticks, 71132 credits earned, invested [nationalist 1823]
+  battle at the arrival: lost on wave 3, 0 of 10 ships left, 414 ticks, fingerprint 5f7b5847a3013d07
+  records after: credits x1.066408, ranks [humanist 0, nationalist 7, rationalist 0]
+  cortex: Insight 2068.997514 at the fall, at most 24 points spent; retirements with a setup: 13 kept it and the Insight, 0 didn't; after the fall: setup wiped, Insight 103.449875 (due 103.449875)
+timeline 2: 2100-2200 (fell), 17 runs, 7592 ticks, 29528 credits earned, invested []
+  battle at the arrival: lost on wave 3, 0 of 10 ships left, 438 ticks, fingerprint 3c942583fc16d74a
+  records after: credits x1.066408, ranks [humanist 0, nationalist 7, rationalist 0]
+  cortex: Insight 3091.484478 at the fall, at most 27 points spent; retirements with a setup: 16 kept it and the Insight, 0 didn't; after the fall: setup wiped, Insight 154.574223 (due 154.574223)
+seed 3715 player skilled (generalist:commit=1,acts=9): 18404 ticks, 1.5s
+the calendar reached 2140 (the forum's year) at tick 6748, timeline 1
+timeline 1: 2120-2200 (fell), 14 runs, 5474 ticks, 62434 credits earned, invested [nationalist 1398]
+  battle at the arrival: lost on wave 3, 0 of 10 ships left, 404 ticks, fingerprint 87795b5fd18e430b
+  records after: credits x1.058765, ranks [humanist 0, nationalist 6, rationalist 0]
+  cortex: Insight 2040.788892 at the fall, at most 24 points spent; retirements with a setup: 12 kept it and the Insight, 0 didn't; after the fall: setup wiped, Insight 102.039444 (due 102.039444)
+timeline 2: 2100-2200 (fell), 17 runs, 7556 ticks, 29285 credits earned, invested []
+  battle at the arrival: lost on wave 3, 0 of 10 ships left, 385 ticks, fingerprint 999f5d42769f1756
+  records after: credits x1.058765, ranks [humanist 0, nationalist 6, rationalist 0]
+  cortex: Insight 3092.591732 at the fall, at most 27 points spent; retirements with a setup: 16 kept it and the Insight, 0 didn't; after the fall: setup wiped, Insight 154.629586 (due 154.629586)
+seed 3716 player skilled (generalist:commit=1,acts=9): 18369 ticks, 1.6s
+the calendar reached 2140 (the forum's year) at tick 6713, timeline 1
+timeline 1: 2120-2200 (fell), 14 runs, 5474 ticks, 63181 credits earned, invested [nationalist 1388]
+  battle at the arrival: lost on wave 3, 0 of 10 ships left, 415 ticks, fingerprint c37f3962e3e90df4
+  records after: credits x1.059427, ranks [humanist 0, nationalist 6, rationalist 0]
+  cortex: Insight 2040.788892 at the fall, at most 24 points spent; retirements with a setup: 12 kept it and the Insight, 0 didn't; after the fall: setup wiped, Insight 102.039444 (due 102.039444)
+timeline 2: 2100-2200 (fell), 17 runs, 7556 ticks, 29303 credits earned, invested []
+  battle at the arrival: lost on wave 3, 0 of 10 ships left, 402 ticks, fingerprint 61a434dd0865cab4
+  records after: credits x1.059427, ranks [humanist 0, nationalist 6, rationalist 0]
+  cortex: Insight 3092.591732 at the fall, at most 27 points spent; retirements with a setup: 16 kept it and the Insight, 0 didn't; after the fall: setup wiped, Insight 154.629586 (due 154.629586)
+seed 3717 player skilled (generalist:commit=1,acts=9): 18434 ticks, 1.6s
+the calendar reached 2140 (the forum's year) at tick 6771, timeline 1
+timeline 1: 2120-2200 (fell), 14 runs, 5474 ticks, 62683 credits earned, invested [nationalist 1379]
+  battle at the arrival: lost on wave 3, 0 of 10 ships left, 414 ticks, fingerprint 75a5a691929027c1
+  records after: credits x1.058986, ranks [humanist 0, nationalist 6, rationalist 0]
+  cortex: Insight 1864.749042 at the fall, at most 24 points spent; retirements with a setup: 11 kept it and the Insight, 0 didn't; after the fall: setup wiped, Insight 93.237452 (due 93.237452)
+timeline 2: 2100-2200 (fell), 17 runs, 7556 ticks, 29291 credits earned, invested []
+  battle at the arrival: lost on wave 3, 0 of 10 ships left, 395 ticks, fingerprint 8b406a697e48b6ec
+  records after: credits x1.058986, ranks [humanist 0, nationalist 6, rationalist 0]
+  cortex: Insight 3079.191638 at the fall, at most 27 points spent; retirements with a setup: 16 kept it and the Insight, 0 didn't; after the fall: setup wiped, Insight 153.959581 (due 153.959581)
+seed 3718 player skilled (generalist:commit=1,acts=9): 19660 ticks, 1.7s
+the calendar reached 2140 (the forum's year) at tick 8054, timeline 1
+timeline 1: 2120-2200 (fell), 14 runs, 5474 ticks, 71254 credits earned, invested [nationalist 1976]
+  battle at the arrival: lost on wave 3, 0 of 10 ships left, 400 ticks, fingerprint 889d8a77542b22c6
+  records after: credits x1.066515, ranks [humanist 0, nationalist 7, rationalist 0]
+  cortex: Insight 2065.573425 at the fall, at most 24 points spent; retirements with a setup: 13 kept it and the Insight, 0 didn't; after the fall: setup wiped, Insight 103.278671 (due 103.278671)
+timeline 2: 2100-2200 (fell), 17 runs, 7592 ticks, 29531 credits earned, invested []
+  battle at the arrival: lost on wave 3, 0 of 10 ships left, 444 ticks, fingerprint 68bff05ba8f3918e
+  records after: credits x1.066515, ranks [humanist 0, nationalist 7, rationalist 0]
+  cortex: Insight 3091.313274 at the fall, at most 27 points spent; retirements with a setup: 16 kept it and the Insight, 0 didn't; after the fall: setup wiped, Insight 154.565663 (due 154.565663)

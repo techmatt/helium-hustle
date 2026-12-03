@@ -75,6 +75,21 @@
         "file": "crates/hh-core/src/view/saga.rs",
         "literal": "2",
         "why": "an index, not a tunable: the timeline before the last ended is history[n - 2] (216's summary)"
+      },
+      {
+        "file": "crates/hh-core/src/content/check.rs",
+        "literal": "2",
+        "why": "a definition, not a tunable: a Pick one socket has two parts or more"
+      },
+      {
+        "file": "crates/hh-core/src/modules/cortex.rs",
+        "literal": "1000",
+        "why": "a guard, not a tunable: the most talent points counted, far past the tree's ranks (docs/rules/cortex.md)"
+      },
+      {
+        "file": "crates/hh-core/src/view/cortex.rs",
+        "literal": "100",
+        "why": "display only: a placeholder effect's fraction shown as a percent"
       }
     ]
   }

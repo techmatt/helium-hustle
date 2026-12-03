@@ -117,8 +117,8 @@ sets `set pads he3 up to 1`.
 ## The generalist (`generalist.rs`)
 
 The default player (Matt, 2026-12-03; 221; [rulings/sim-players.md](rulings/sim-players.md)):
-casual, medium and skilled are it at other looks. Heuristic: nothing searched or stored,
-so a rules change needs nothing regenerated. Its **objective** is the main quest's next
+casual, medium and skilled are it at other looks. Heuristic: nothing searched or stored.
+Its **objective** is the main quest's next
 step read from the quest's condition (a building, a cargo, trade credits, a rank, a
 project). At each look:
 
@@ -130,16 +130,16 @@ project). At each look:
   for a project, a second processor); the export line (not under a rank or a project,
   a table rule); pads and makers that keep goods moving; then *a bit of everything*,
   the useful building of fastest payback (under a rank, only within `payback` days; none
-  under a project, nor the boredom-cap building: they held the project's credits and
-  circuits). Each target is resolved to what it needs first (energy, storage, a maker
+  under a project, nor the boredom-cap building). Each target is resolved to what it needs first (energy, storage, a maker
   over buying an input not made past what is eaten).
 - **Research:** cheap research first, then the objective's (a rank's Fund research), then
   the table's, then the cheapest. While a rank is funded, no science is bought with credits.
 - **Programs:** loads for the goods on hand, a launch; buys of what the target is short
-  (science last); the best credit command. For a rank, Fund takes `fund_share` percent of
+  (science last); the best credit command, then the table's Introspect. For a rank, Fund takes `fund_share` percent of
   the processors, paused while it saves for a processor.
 - **Projects:** the table's project while open (Fund waits) takes the excess, its credits
   ahead of every building's; else the objective's, past what its target needs.
+- **Cortex:** points along the table's path; a Theorem when Axioms allow.
 - **Retires** when nothing has moved (buildings, research, projects, scores, science) for
   `stale_days`; labs and Fund move those most looks, so boredom ends most runs.
 

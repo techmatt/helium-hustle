@@ -14,7 +14,8 @@ The module's params, `overclock_base_cap` among them, are in [programs.md](progr
 2. **Flows:** its `costs`, with any researched `command_cost_override` replacing that cost,
    and its `produces`; a `scale_modifier` multiplies both (Buy Power uses `buy_power_mult`,
    which includes the career's bonus; [career.md](career.md)). Dream at a Humanist major
-   rank keeps only its energy cost ([dream.md](dream.md)).
+   rank keeps only its energy cost ([dream.md](dream.md)). An `insight` product (Introspect)
+   is also × `insight_yield_mult`, its costs not ([cortex.md](cortex.md)).
 3. **Full cost or nothing** (no partial purchases): unless every cost is held in full, it
    fails: nothing paid, nothing made, no boredom; the line notes the scarcest input
    (programs.md). A repeat count is per execution, so `3x buy titanium` on 45 credits buys

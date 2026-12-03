@@ -1,10 +1,10 @@
 // The Earth Tech view (179, reworked to Matt's rulings of 2026-12-03 in 220; spec:
 // docs/ui/earth-tech.md): Earth's research points by category, each category's unlocks as a
-// chain of nodes, drawn in the Cortex mock's language (CortexMock.tsx: sector colors, round
+// chain of nodes, drawn in the Cortex mock's language (Cortex.tsx: sector colors, round
 // sockets with glyphs, split "Pick one" sockets, lit lines, hover cards) so the two views
 // read as one family. UI only, on placeholder data behind cheats: it reads an
 // `EarthTechSource` (earthTechData.ts), so wiring in the real system swaps the source. Its
-// look is copied, not imported, so deleting the Cortex mock stays its whole cleanup.
+// look is copied from the Cortex's (Cortex.tsx), not imported.
 
 import { useEffect, useState } from 'preact/hooks';
 import { num } from '../format';

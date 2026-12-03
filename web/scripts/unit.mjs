@@ -5,6 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { boredomText, commandTip, dateText, delta, fillRate, held, num, perDay, signed, slotLetter, small } from '../src/format.ts';
 import { inPanelOrder, panelEntries } from '../src/ui/resourceOrder.ts';
 import { navSlots } from '../src/ui/navSlots.ts';
+import { DRAWN_IDS } from '../src/ui/cortexLayout.ts';
 import { clusterPins, headerParts, placeholderTimeline, proportional, resourcesAt, sampleAt } from '../src/ui/timelineData.ts';
 import {
   LATER_PICKS,
@@ -619,6 +620,13 @@ edits += 4;
   assert.equal(f.n, nextNode(f.c));
   assert.ok(et({ fired: new Set([f.n.id]) }).categories.find((c) => c.id === f.c.id).nodes.find((x) => x.id === f.n.id).reached);
   edits += 31;
+}
+
+// The Cortex's drawing places exactly content's nodes (223): a node added to or renamed in
+// content/cortex.json needs its place in cortexLayout.ts.
+{
+  const tree = JSON.parse(readFileSync(new URL('../../content/cortex.json', import.meta.url), 'utf8'));
+  assert.deepEqual([...DRAWN_IDS].sort(), tree.filter((r) => r.type === 'node').map((n) => n.id).sort());
 }
 
 console.log(`unit ok (${cases.length + 4 + edits + pictures.length + act1.length} checks)`);

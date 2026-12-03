@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **66** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **67** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 The game is the Godot build's **Arc 1** ported into `hh-core` (revision 2), with the
@@ -37,6 +37,7 @@ table is generated from `REGISTRY` and the baseline (`hh-sim params --write`; a 
 | `achievements` | `arc1` | [achievements.md](achievements.md) | Six achievements with permanent rewards. |
 | `career` | `arc1` | [career.md](career.md) | Runs, retirement and its gap, what persists, career bonuses. |
 | `timeline` | `draft` | [timeline.md](timeline.md) | Act 2's calendar, fall at the arrival, temporal reset, timeline records; Earth techs; **draft** Acts 3 to 5 (vault, super timeline, ending). |
+| `cortex` | `placeholder` | [cortex.md](cortex.md) | Insight from Introspect, talent points, the Cortex tree (placeholder effects), setups in loadouts. |
 
 ## The day
 
@@ -78,9 +79,10 @@ the page of the module that takes them (`crates/hh-core/src/action.rs` has them 
 
 ## Content
 
-`content/*.json`, embedded in `hh-core`: resources (16), buildings (20), commands (25),
-research (23), events (34: nineteen the quest chain, three side quests), projects (14),
-achievements (6), rivals (4), Earth techs (4, `earth_tech.json`), and two display-only
+`content/*.json`, embedded in `hh-core`: resources (17), buildings (20), commands (26),
+research (23), events (34: nineteen the quest chain, three side quests), projects (15),
+achievements (6), rivals (4), Earth techs (4, `earth_tech.json`), the Cortex
+(`cortex*.json`), and two display-only
 files: the UI's nav tiles (`nav.json`, 18: when each panel's tile shows) and the acts
 (`acts.json`, 5: each act's name and the chain quest it opens with, [events.md](events.md)). Act 1's beats are draft from
 1.4 on (1.1 to 1.3 open one mechanic at a time from a base of Solar Panels and Data Centers), Act 2 draft as far as phase 1 builds it, Acts 3 to 5 unaligned ([../arc.md](../arc.md)). Ids are unique across all files but `nav.json`, whose ids are panel names.
@@ -104,10 +106,8 @@ panel ([career.md](career.md)), the `research` panel ([research.md](research.md)
 ([attention.md](attention.md)), the ideology axes ([ideology.md](ideology.md)) and the
 modifier keys (`content::MODIFIER_KEYS`, [Modifiers](#modifiers)).
 
-The port renamed the Godot data's short ids: `eng` energy, `reg` regolith, `ti` titanium,
-`cir` circuits, `prop` propellant, `cred` credits, `sci` science, `proc` processors, `panel`
-solar_panel; commands `promote_ti`/`_cir`/`_prop` to `promote_titanium`/`_circuits`/
-`_propellant`, `disrupt_spec` to `disrupt_speculators`. Requirements name quests by their
+The port spelled out the Godot data's short ids (`eng` energy, `ti` titanium, `disrupt_spec`
+to `disrupt_speculators` and the like). Requirements name quests by their
 event ids (`qpower_boot_sequence`, not `QPower`). Narrative text (names, descriptions,
 event bodies) is the Godot data's placeholders, but where a text was made to say what the
 game does (bug hunts, `docs/qa-findings.md`).
@@ -121,9 +121,8 @@ building's price to whole units, tagged or not, 136; rank thresholds to `rank_fi
 
 **Whole powers are exact.** `Fx::pow_int` builds `x^n` by repeated multiplication at 10^-18
 in `i128` and floors once to 10^-6, so 1.15^2 is 1.3225, not the float floor 1.322499. It
-serves every whole power in play: building cost curves (x1.5, x1.4), land prices, ideology
-rank scores, the ideology modifier (1.1^r), boredom's yearly escalation (1.25^years) and
-speculator burst growth. A negative power is `1 / x^|n|`, floored once. Only fractional
+serves every whole power in play (cost curves, land, ideology ranks and modifier, boredom's
+escalation, speculator bursts, talent points). A negative power is `1 / x^|n|`, floored once. Only fractional
 powers use floats, through `libm` (`crate::math`): boredom resilience (0.995^(days/400)) and
 the retirement gap's daily ideology decay (0.5^(1/365)).
 
@@ -137,21 +136,22 @@ A modifier key's value is the product of every live source naming it, 1 with non
 |---|---|---|
 | `extractor_output_mult` | Deep Core Survey (Strategic project; unreachable, [projects.md](projects.md#port-notes)) | Regolith Excavator and Ice Extractor output |
 | `excavator_output_mult` | Regolith Processing (research), Strip Mining (achievement) | Regolith Excavator output |
-| `solar_output_mult` | Grid Recalibration (Strategic) | Solar Panel output |
+| `solar_output_mult` | Grid Recalibration (Strategic), Cortex | Solar Panel output |
 | `building_upkeep_mult` | none now (Predictive Maintenance, its source, was cut in 129) | every building's upkeep |
 | `promote_effectiveness_mult` | Market Cornering (Strategic) | Promote's demand effect |
 | `speculator_burst_interval_mult` | Speculator Dossier (Strategic) | days between speculator bursts |
 | `land_cost_mult` | Lunar Cartography (global, from Friends in High Places) | land price |
 | `storage_cap_mult` | Silicon Valley (achievement) | every cap but energy's (and boredom's) |
-| `shipment_credit_mult` | First Profit (achievement), 1.a Big Launch (side quest) | shipment payouts |
+| `shipment_credit_mult` | First Profit (achievement), 1.a Big Launch (side quest), Cortex | shipment payouts |
 | `cargo_capacity_mult` | Bulk Shipper (achievement) | cargo loaded per Load |
 | `demand_ceiling` | Market Timer (achievement) | the demand ceiling |
 | `buy_power_mult` | career peak power ([career.md](career.md)) | Buy Power's cost and output |
-| `boredom_growth_mult` | Boredom Dampers (Earth tech) | boredom growth |
+| `boredom_growth_mult` | Boredom Dampers (Earth tech), Cortex | boredom growth |
 | `ideology_cross_mult` | Consensus Engine (Earth tech) | Fund's cross-penalty on the other axes |
-| `science_output_mult` | Deep Space Telescope (global) | Research Lab output |
+| `science_output_mult` | Deep Space Telescope (global), Cortex | Research Lab output |
 | `nationalist_growth_mult` | Deep Space Telescope (global) | a Fund Nationalist's push to its own axis |
 | `ideology_half_life_mult` | 1.d Friends Everywhere (side quest) | the retirement gap's ideology half-life ([ideology.md](ideology.md)) |
+| `insight_yield_mult` | Humanist ranks; Cortex talents | Insight made ([cortex.md](cortex.md)) |
 
 A building lists the keys that multiply its output (`output_modifiers`); a command its
 `scale_modifier`. Achievement and `forever` project rewards apply from the moment they are

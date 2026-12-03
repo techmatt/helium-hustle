@@ -39,7 +39,7 @@
 //              Esc closing a view behind it, or coming over a day after its quest completed
 //   frame      a frame gap over FRAME_MS while the page is visible (the won't-fix ones, a
 //              debug scenario's start, the ending, the first panel after Story and opening
-//              or closing the Cortex mock, print
+//              or closing the Cortex, print
 //              tagged `known` and don't count toward the exit code)
 //   memory     JS heap growth over a pass past HEAP_GROWTH_MB (before the autopilot's
 //              Everything; past HEAP_ENDED_MB with its finished career), a save over 2 MB
@@ -825,8 +825,7 @@ async function pass(seed, width, theme, others = []) {
   /** The takeover views (scenario everything): the Programs view's Text mode given a
    * program in every form the grammar writes (each line must read, or say why in its gutter
    * note), applied, the block view holding every line, the text reading back as written;
-   * then the Cortex mock opened by its debug toggle and closed with Esc. Each audited and
-   * captured. */
+   * each audited and captured. */
   const takeoverProbe = async (when) => {
     const AREA = '[data-testid="text-editor-area"]';
     await speed(0);
@@ -863,28 +862,28 @@ async function pass(seed, width, theme, others = []) {
     const differ = want.map((l, i) => [l, back[i] ?? '(none)']).filter(([a, b2]) => a !== b2);
     if (differ.length) note('text', `${when}: text doesn't read back as written: ${differ.slice(0, 3).map(([a, b2]) => `"${a}" -> "${b2}"`).join('; ')}`);
     await click('[data-takeover-close="programs"]', 'close the Programs view');
-    // The Cortex mock, by its debug toggle.
-    await panel('options');
-    if (!(await exists('#cortex-mock-toggle'))) await click('[data-testid="debug"] .fold-head', 'debug fold');
-    if (await exists('#cortex-mock-toggle')) {
-      if (!(await evaluate(`document.getElementById('cortex-mock-toggle').checked`))) await click('#cortex-mock-toggle', 'cortex mock toggle');
-      // Opening it takes one slow frame (a won't-fix row): read at once, not counted (090).
-      await evaluate(`window.__qaFrames && (window.__qaFrames.worst = 0)`);
-      await click('[data-takeover-button="cortex"]', 'open the Cortex mock');
-      await sleep(400);
-      await knownFrame('opening the Cortex mock');
-      await capture(`${when}-cortex`);
-      await evaluate(`window.__qaFrames && (window.__qaFrames.worst = 0)`);
-      await evaluate(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
-      await sleep(200);
-      if (await exists('[data-takeover="cortex"]')) note('input', `${when}: Esc doesn't close the Cortex mock`);
-      await click('#cortex-mock-toggle', 'cortex mock toggle off');
-      // Closing it takes one slow frame too (the whole page drawn back; 122 found it, earlier
-      // counted in rich's known start): read at once, not counted, as the open.
-      await sleep(300);
-      await knownFrame('closing the Cortex mock');
-      await capture(`${when}-cortex-closed`);
-    } else note('input', `${when}: no Cortex mock toggle in the debug menu`);
+  };
+  /** The Cortex (scenario cortex, its unlock done): opened by its left-column button and
+   * closed with Esc (223), audited and captured. */
+  const cortexProbe = async (when) => {
+    if (!(await exists('[data-takeover-button="cortex"]'))) {
+      note('input', `${when}: no Cortex button with Introspection done`);
+      return;
+    }
+    // Opening it takes one slow frame (a won't-fix row): read at once, not counted (090).
+    await evaluate(`window.__qaFrames && (window.__qaFrames.worst = 0)`);
+    await click('[data-takeover-button="cortex"]', 'open the Cortex');
+    await sleep(400);
+    await knownFrame('opening the Cortex');
+    await capture(`${when}-cortex`);
+    await evaluate(`window.__qaFrames && (window.__qaFrames.worst = 0)`);
+    await evaluate(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
+    // Closing it takes one slow frame too (the whole page drawn back; 122 found it, earlier
+    // counted in rich's known start): read at once, not counted, as the open.
+    await sleep(300);
+    if (await exists('[data-takeover="cortex"]')) note('input', `${when}: Esc doesn't close the Cortex`);
+    await knownFrame('closing the Cortex');
+    await capture(`${when}-cortex-closed`);
   };
   /** Projects' rate buttons: on every open project's rows, Max then − steps down to 0, each
    * click taken (a rate the engine refuses, like 0.6666669999999999, stays put). */
@@ -1758,6 +1757,7 @@ async function pass(seed, width, theme, others = []) {
         await takeoverProbe(sc);
         await projectProbe(sc);
       }
+      if (sc === 'cortex') await cortexProbe(sc);
       if (sc === 'speculator_crowd') await speculatorProbe(sc);
       if (sc === 'late_unlocks') {
         await padProbe(sc);

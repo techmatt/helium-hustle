@@ -32,9 +32,12 @@
 //!    else the main quest's project, and processors run Fund for a rank quest (paused
 //!    while saving for a processor or while the table's project is open).
 //! 5. **Programs:** the main program loads and launches pads, buys what is short, then
-//!    runs the best credit command (the table's earner first under a project); a second
-//!    runs Fund while a rank is the objective.
-//! 6. **Retirement:** once nothing has moved (buildings, research, project progress,
+//!    runs the best credit command (the table's earner first under a project), then the
+//!    table's Introspect once it is open (its share against the earner's steps, rounded
+//!    down: 3 beside 10 at 25%); a second runs Fund while a rank is the objective.
+//! 6. **Cortex:** free talent points go along the table's path, each node to full rank (a
+//!    split's first part), after learning the first Grand Theorem its free Axioms buy.
+//! 7. **Retirement:** once nothing has moved (buildings, research, project progress,
 //!    ideology scores, science on hand) for `stale_days`. Labs and Fund move those most
 //!    looks, so in practice boredom ends most runs.
 //!
@@ -473,6 +476,11 @@ impl Generalist {
         if let Some(e) = earner(v) {
             lines.push(Entry::command(e, EARN_COUNT));
         }
+        // The table's Introspect share against the earner's steps (rounded down).
+        if let Some((cmd, share)) = cases::introspect().filter(|(c, _)| command_unlocked(v, c)) {
+            let n = (i64::from(EARN_COUNT) * share / (100 - share).max(1)).max(1) as u32;
+            lines.push(Entry::command(cmd, n));
+        }
         let fund = roles::fund(self.axis);
         // Fund takes its share of the processors; with one processor only the excess past
         // the target's own credits (so the one processor still earns toward a second).
@@ -527,6 +535,26 @@ impl Generalist {
         }
     }
 
+    /// Free talent points along the table's path ([`cases::cortex_path`]), then the first
+    /// Grand Theorem its free Axioms pay for.
+    fn cortex(p: &mut Player) {
+        let learn = p.view().cortex.as_ref().and_then(|cx| cx.theorems.iter().find(|t| t.can_learn).map(|t| t.id.to_string()));
+        if let Some(theorem) = learn {
+            let _ = p.apply(&Action::CortexLearn { theorem });
+        }
+        for _ in 0..cases::cortex_path().len() * 3 {
+            let Some(cx) = &p.view().cortex else { return };
+            if cx.free == 0 {
+                return;
+            }
+            let next = cases::cortex_path().iter().filter_map(|id| cx.nodes.iter().find(|n| n.id == *id)).find(|n| n.rank < n.ranks);
+            let Some((node, part)) = next.map(|n| (n.id.to_string(), (!n.parts.is_empty()).then_some(0))) else { return };
+            if p.apply(&Action::CortexAdd { node, part }).is_err() {
+                return;
+            }
+        }
+    }
+
     /// What says the run is moving: buildings owned, research done, the objective's
     /// progress.
     fn signature(v: &View) -> Vec<i64> {
@@ -561,6 +589,7 @@ impl Agent for Generalist {
         super::pick_cargo(p);
         self.fund_project(p, &aim, target.as_deref());
         self.programs(p, &aim, target.as_deref());
+        Self::cortex(p);
         self.target = target;
         // Retirement: nothing has moved for `stale_days`.
         let v = p.view();

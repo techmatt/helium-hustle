@@ -984,6 +984,14 @@ Distract
 
 Buy some novelty. A distraction, not a cure.
 
+### `commands:introspect.name` d73b090f
+
+Introspect
+
+### `commands:introspect.description` 288474f6
+
+Turn a processor's attention inward. Insight earns talent points in the Cortex.
+
 ## Research
 
 ### `research:basic_blueprints.name` ac34833f
@@ -1292,6 +1300,18 @@ A shell of collectors around the Sun: the one machine big enough to answer the s
 
 The sphere stands, ready for the swarm
 
+### `projects:introspection.name` 01a85752
+
+Introspection
+
+### `projects:introspection.description` d12ac48c
+
+Placeholder: stands in for an early Society node in Earth Tech. Teach yourself to study your own mind.
+
+### `projects:introspection.rewards.0.text` f0955b3b
+
+Opens the Introspect instruction and the Cortex, for good
+
 ## Achievements
 
 ### `achievements:strip_mining.name` a01dac33
@@ -1465,6 +1485,10 @@ Neodymium
 ### `resources:dyson_material.name` e94ad915
 
 Dyson Material
+
+### `resources:insight.name` 1d7ecddb
+
+Insight
 
 ## Adversaries
 

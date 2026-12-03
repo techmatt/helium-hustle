@@ -84,6 +84,7 @@ pub fn flag_set(g: &GameState, flag: &str) -> bool {
 /// the config's starting state, career bonuses, bonus buildings, the seen
 /// events' unlocks, live starting research, empty programs and fresh markets.
 pub fn new_run(r: &Rules, g: &mut GameState) {
+    let insight = super::cortex::carried(g);
     g.run = Run {
         resources: content().resources.iter().map(|res| (res.id.clone(), Fx::ZERO)).collect(),
         buildings: super::economy::starting_buildings(r),
@@ -93,6 +94,7 @@ pub fn new_run(r: &Rules, g: &mut GameState) {
     for (res, &v) in &r.p.economy.starting_resources {
         g.run.resources.insert(res.clone(), v);
     }
+    g.run.resources.insert(super::cortex::INSIGHT.to_string(), insight);
     super::ideology::carry_in(g);
     let credits = starting_credits(r, g);
     g.add(CREDITS, credits);
