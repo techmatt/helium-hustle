@@ -254,9 +254,10 @@ fn timeline_end(r: &Rules, g: &GameState, outcome: &str, battle_seed: Option<u32
 /// The mind goes back to its first moment (the temporal reset): the career
 /// hard-resets to run 1 of a new timeline. What a retirement wipes goes, and
 /// with it the calendar, ideology, the adversaries' Attention, Earth Tech and
-/// `timeline` (persistent) projects. The mind keeps quests and flags, the
-/// library (programs and loadouts), achievements and what it has seen; the
-/// timeline records pass down from `history`.
+/// `timeline` (persistent) projects, and research back to its start (219:
+/// only an `eternal` career-flag item's purchase and flag stay). The mind keeps
+/// quests and flags, the library (programs and loadouts), achievements and what
+/// it has seen; the timeline records pass down from `history`.
 fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str, battle_seed: Option<u32>) {
     let end = timeline_end(r, g, outcome, battle_seed);
     let number = end.number;
@@ -292,6 +293,7 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str, battle_seed: Option
         forever_projects: c.forever_projects,
         ..Career::default()
     };
+    super::research::timeline_reset(g);
     start_timeline(r, g, number + 1, super_timeline);
     super::career::new_run(r, g);
 }

@@ -6,6 +6,7 @@ import { SPEEDS, type Speed } from '../clock';
 import { capitalize, dateText, delta, mult, num, perDay, signed } from '../format';
 import {
   arrivalBattleDone,
+  clickingThrough,
   continueAfterFall,
   continueAfterRetirement,
   justMoved,
@@ -178,6 +179,7 @@ export function App() {
             daysPerYear={s.view.saga.days_per_year}
             seed={s.fall.summary.end.battle_seed}
             onDone={arrivalBattleDone}
+            auto={clickingThrough()}
           />
         </div>
       )}
@@ -420,7 +422,7 @@ function TimelineSummary({ s }: { s: Store }) {
         <EndSummaryBody v={v} sum={sum} />
         <p class="muted small">
           What passes back: achievements, saved programs and loadouts, the story so far and the timeline records. Everything else, the calendar,
-          ideology, adversaries, Earth Tech and global projects included, starts again.
+          research, ideology, adversaries, Earth Tech and global projects included, starts again.
         </p>
         <button type="button" class="big" data-testid="continue-timeline" onClick={continueAfterFall}>
           Continue

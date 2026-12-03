@@ -313,8 +313,31 @@ function loadAutoplayParams(): AutoplayParams {
   }
 }
 
-/** The toolbar's state: on or off, its choices, the agent spec playing. */
-export const autoplay: { on: boolean; params: AutoplayParams; spec: string } = { on: false, params: loadAutoplayParams(), spec: '' };
+/** The toolbar's Click through (Matt, 219, message 6911): off by default, remembered per browser. */
+const CLICK_THROUGH_KEY = 'hh.autoplay.clickThrough';
+
+/** The toolbar's state: on or off, its choices, the agent spec playing, and Click through:
+ * while the autoplayer is on, the store presses on through every screen that holds the clock
+ * (a run summary, a popup, a fall's battle, scene and timeline summary), so timelines loop
+ * unattended (`store.ts` *click through*). */
+export const autoplay: { on: boolean; params: AutoplayParams; spec: string; clickThrough: boolean } = {
+  on: false,
+  params: loadAutoplayParams(),
+  spec: '',
+  clickThrough: storageGet(CLICK_THROUGH_KEY) === '1',
+};
+
+export function setAutoplayClickThrough(on: boolean): void {
+  autoplay.clickThrough = on;
+  storageSet(CLICK_THROUGH_KEY, on ? '1' : '0');
+  playlog.log('debug', { what: 'click_through', on });
+  h.emit();
+}
+
+/** The autoplayer is on with Click through. */
+export function clickingThrough(): boolean {
+  return live !== null && autoplay.clickThrough;
+}
 /** The autoplayer at the game, and the ticks to its next look (0 or less: due). */
 let live: { ap: Autoplayer; left: number } | null = null;
 

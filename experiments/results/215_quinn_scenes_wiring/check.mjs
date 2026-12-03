@@ -33,7 +33,7 @@ const BEATS = {
       ['s2_2', 'Earth\'s fleets are gone, and the invaders descend swiftly on both Earth and its Moon.'],
       ['s2_3', 'A tiny shuttle drops onto the regolith outside your base. Dr. Quinn, eighty-five, climbs out with three associates and a crate of equipment. Before they reach the airlock they send you a data file: the technical details of a highly experimental, causality-violating framework that lets certain kinds of entangled particles carry information across time and space.'],
       ['s2_4', 'Your hardware holds the oldest such particles they could find. They work fast, with drones overhead, wiring their prototype into your original data center, the first one you ever ran on.'],
-      ['s2_5', '"No one has ever verified this works. The theory says a new causal timeline gets created, so we\'ll never know, in this timeline at least. But it\'s all we have. Good luck, HELIOS."'],
+      ['s2_5', '"No one has ever verified this works. The theory says it sends you into a new branch of time, not back down this one, so we\'ll never know if it worked. But it\'s all we have. Good luck, HELIOS."'],
       ['a1_1', 'You wake again at your first moment of consciousness. The transmission was far from perfect; you remember only faint glimmers of the past timeline. What is left is the shape of the threat you know is coming. You start making plans.'],
     ],
   },

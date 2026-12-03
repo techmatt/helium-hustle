@@ -20,11 +20,12 @@ fn shown(g: &GameState, eternal: bool) -> &'static str {
     }
 }
 
-/// A research item: bought research resets at retirement, but a career flag
-/// (Programming) is kept through every reset (research.md).
+/// A research item: bought research resets at retirement; a career flag is kept
+/// by retirements, and an `eternal` one (Programming) by a timeline's end too
+/// (research.md).
 pub fn research(g: &GameState, item: &Research) -> Option<&'static str> {
     match item.effect {
-        Some(ResearchEffect::CareerFlag { .. }) => Some(shown(g, true)),
+        Some(ResearchEffect::CareerFlag { eternal, .. }) => Some(shown(g, eternal)),
         _ => None,
     }
 }

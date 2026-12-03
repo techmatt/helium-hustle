@@ -40,6 +40,8 @@ export interface Save {
    * page resumes: a reload mid-chain shows them again, the clock held. */
   storyPages?: StoryPage[];
   speedBeforeStory?: Speed;
+  /** The speed set before the screen holding the clock (the autoplayer's Click through resumes it, 219). */
+  speedBeforeHold?: Speed;
   /** The play record's recorder (`hh_sim::playrecord::Recorder`), so a reload keeps the
    * log's record whole. */
   record?: string | null;

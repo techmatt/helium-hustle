@@ -56,7 +56,27 @@ pub fn revealed_by<'a>(g: &GameState, item: &'a Research) -> Option<&'a str> {
 
 /// A career-flag item whose flag is set: bought for good, never shown again.
 pub fn flag_held(g: &GameState, item: &Research) -> bool {
-    matches!(&item.effect, Some(ResearchEffect::CareerFlag { flag }) if g.career.flags.contains(flag))
+    matches!(&item.effect, Some(ResearchEffect::CareerFlag { flag, .. }) if g.career.flags.contains(flag))
+}
+
+/// A timeline's end (the temporal reset, 219): research goes back to its starting
+/// state. The career forgets what it bought (`researched`: no item shows or is
+/// discounted as bought before) and the flags career-flag items set, but for an
+/// `eternal` item's (Programming, Accelerated Scheduling), kept with its purchase.
+pub fn timeline_reset(g: &mut GameState) {
+    let c = &mut g.career;
+    let mut kept = std::collections::BTreeSet::new();
+    for item in &content().research {
+        let Some(ResearchEffect::CareerFlag { flag, eternal }) = &item.effect else { continue };
+        if *eternal {
+            if c.researched.contains(&item.id) {
+                kept.insert(item.id.clone());
+            }
+        } else {
+            c.flags.remove(flag);
+        }
+    }
+    c.researched = kept;
 }
 
 /// A state saved before career-flag research existed (`Career::flag_research`
@@ -86,7 +106,7 @@ pub fn grant_flags_due(g: &mut GameState) {
         }
     }
     for item in &content().research {
-        if let Some(ResearchEffect::CareerFlag { flag }) = &item.effect {
+        if let Some(ResearchEffect::CareerFlag { flag, .. }) = &item.effect {
             if by_story(&item.visible_when) && shows(g, &item.visible_when) {
                 g.career.flags.insert(flag.clone());
             }
@@ -179,7 +199,7 @@ pub fn buy(r: &Rules, g: &mut GameState, id: &str) -> Result<(), String> {
     g.track("research", SCIENCE, Fx::ZERO, cost);
     g.run.research.insert(item.id.clone());
     g.career.researched.insert(item.id.clone());
-    if let Some(ResearchEffect::CareerFlag { flag }) = &item.effect {
+    if let Some(ResearchEffect::CareerFlag { flag, .. }) = &item.effect {
         g.career.flags.insert(flag.clone());
     }
     g.run.stats.research_completed += 1;

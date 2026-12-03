@@ -113,7 +113,10 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   TypeScript. One bot: the autopilot shares its seat. Its moves are tagged `by: autoplayer`;
   `vs-human` reads a mixed career as human only from where Matt took over. *Defaults
   (158):* not marked `accelerated`; Off after a reload; the 10 newest checkpoints kept.
-  Every tier with an ideology plays committed to it from the start.
+  Every tier with an ideology plays committed to it from the start. *Click through (Matt,
+  2026-12-03; 219, message 6911):* a checkbox, off by default, presses on through every
+  screen that holds the clock (run summaries, popups and scenes, a fall's battle and timeline
+  summary), then resumes the speed set before it, so timelines loop unattended.
 - **The autopilot's every-step test (Matt, 042_1; 203_1; 206).** A fresh career on the
   autopilot meets every main quest through the ending and prints the side steps it missed
   (203_1); while it meets every step, it requires them all (206: the side driver,

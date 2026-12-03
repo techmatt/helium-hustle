@@ -1,0 +1,33 @@
+# Rulings: art
+
+Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
+Split from [ui.md](ui.md) (219) at its size margin; the UI's own rulings stay there.
+
+- **Art direction (2026-11-15): B "Earthrise".** Warm gray regolith surfaces, an amber accent,
+  a lunar horizon with the habitat at the foot of the right panel (the left column's until
+  155). The layout is kept.
+  Earth lives in the paintings, with no globe over the middle column. Resource colors are
+  never hidden. A **light theme** for debugging stays, 1:1 with dark: same layout, markup and art, only color tokens swap. "Flash"/3D (a live
+  view of the base growing) comes later; plan a home for it, build later. Act 1's sky
+  shows no void or dark patch: at most a small, understated transit motif (story-ui.md,
+  *Act 1's faint transits*).
+- **Project and research art (2026-11-25, project_art_r1, research_glyphs_r1).** Project cards
+  carry a picture in the building cards' style and place (96 px, under the title beside the
+  text; the funding rows run full width below). Research cards lead their title with a 22 px
+  chip in the item's category color. An affordable research shows it as a building card
+  does, its name row tinted green, with no outline (Matt, 2026-11-27; 124).
+- **The Deep Space Telescope's look (Matt, 2026-11-30; 177).** `docs/art/deep_space_telescope.png`
+  (a vast hexagon mirror in a crater, seen from the rim) is canonical for now: every draw
+  that shows the Telescope uses it as its reference image.
+- **Dr. Maeve Quinn's look (Matt, 2026-12-02; 211, 213).** `docs/art/maeve_quinn_young.png`
+  (`quinn_young_r1` candidate 6) is canonical: every draw that shows Dr. Quinn uses it as
+  its reference image. She never has a cane, in any image (Matt, 2026-12-02).
+- **Building art (2026-11-16).** Cards use painterly cut-outs at each building's natural 3/4
+  view (019's `cut34`: no fixed camera, a small irregular regolith patch, transparent
+  background), as a 96 px thumbnail cropped tight on the building, under the title beside the
+  flows (and a line, when it has one). *Compact cards (Matt, 2026-11-27; 124):* the flows
+  and the status row ("Output at cap") sit right of the picture; the cost (chips and amounts,
+  in the Resources panel's order, 129) and the sell buttons share one row below, every number still shown; a card with
+  a description keeps its text. A later "base grows" view uses the crisp painterly isometric set
+  (019's `crisp`: fixed 2:1 camera and patch guide, one sun). The icon styles of icon_style_r1
+  were all rejected.

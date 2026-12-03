@@ -141,10 +141,10 @@ keep its box.
 - **The autoplayer** (docs/rulings/sim.md; `hh_sim::live`, the wasm `Autoplayer`): one
   select per parameter `autoplayer_info` lists. `runTicks` stops at each of its looks and
   applies its actions through `applyNow` (the path `act` takes); a modal holding the clock
-  holds it too. Off after a reload. **Off saves a named checkpoint** (the 10 newest in
+  holds it too, unless Click through presses on. **Off saves a named checkpoint** (the 10 newest in
   `hh.checkpoints`, under Cheats with Load and Delete): Load closes the career's log and
-  reloads the page to it under a new log, header `human_from_tick`. One of it and the
-  autopilot plays at a time.
+  reloads the page to it under a new log, header `human_from_tick`. It and the autopilot
+  never play at once.
 
 ## Play logs
 

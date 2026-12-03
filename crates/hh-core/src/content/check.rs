@@ -267,7 +267,7 @@ impl Content {
             }
         }
         for r in &self.research {
-            if let Some(ResearchEffect::CareerFlag { flag }) = &r.effect {
+            if let Some(ResearchEffect::CareerFlag { flag, .. }) = &r.effect {
                 set.insert(flag);
             }
         }

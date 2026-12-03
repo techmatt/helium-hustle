@@ -482,9 +482,9 @@ A tiny shuttle drops onto the regolith outside your base. Dr. Quinn, eighty-five
 
 Your hardware holds the oldest such particles they could find. They work fast, with drones overhead, wiring their prototype into your original data center, the first one you ever ran on.
 
-### `scenes:quinn_first_fall.slides.s2_5.text` 201a38f1
+### `scenes:quinn_first_fall.slides.s2_5.text` 11bfec2c
 
-"No one has ever verified this works. The theory says a new causal timeline gets created, so we'll never know, in this timeline at least. But it's all we have. Good luck, HELIOS."
+"No one has ever verified this works. The theory says it sends you into a new branch of time, not back down this one, so we'll never know if it worked. But it's all we have. Good luck, HELIOS."
 
 ### `scenes:quinn_first_fall.slides.s2_6.text` ad88329c
 

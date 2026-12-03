@@ -19,7 +19,13 @@ A new part (216), since [game.md](game.md) was near the size margin. The rules a
 - **Fall and temporal reset (Matt, 2026-12-02; 216).** When Earth falls the mind is sent back.
   The temporal reset wipes what the design doc's reset table says: everything a retirement
   wipes, plus the calendar, ideology, adversaries' Attention, Earth Tech and persistent
-  projects. Funding never survives. What passes back in phase 1: achievements, programs and
+  projects. Funding never survives. **Research goes back to its starting state** (Matt,
+  2026-12-03; 219): the career forgets every item bought, kept (career-flag) items and their
+  unlocks included, but for the permanent unlocks a ruling makes career-long: Programming
+  ([programs.md](programs.md)) and Accelerated Scheduling (above). Electrochemistry, which no
+  ruling keeps, is bought again in each timeline (message 6911); from the reveal its Kept
+  chip's hover says so. If later timelines play worse, the sim's timelines play or loadouts
+  may be re-tuned. What passes back in phase 1: achievements, programs and
   loadouts, and two **timeline records**:
   - automatic, permanent pass-downs, each gated by a maximum, named apart from a run's bests,
     and shown as their own strip on the Timeline view;
@@ -36,6 +42,10 @@ A new part (216), since [game.md](game.md) was near the size margin. The rules a
   (the 209 model, [ui/battle.md](../ui/battle.md)). It is unwinnable for now: it simulates
   quickly to the loss, and the loss is the fall. Its integration inputs stay at 209's
   placeholders ([ui-views.md](ui-views.md), *Space battle*).
+- **No Act 3+ draft in Act 2 (Matt, 2026-12-03; 219).** Acts 3 to 5's draft content stays out
+  of Act 2's reach. The Consensus Engine (a placeholder, likely to be deprecated) needs 2.4
+  Silenced, so Act 3; the Earth Lab lists a tech only once its quest is done (nothing
+  upcoming telegraphed, [ui.md](ui.md)).
 - **Act 2 alignment (Matt, 2026-12-02; 216).** Act 2's quests and [arc.md](../arc.md)'s rows
   match the design doc's beats (2.1 The countdown to 2.11 Silenced, listed in
   [storyline.md](../storyline.md)) as far as phase 1 builds them; a beat with no mechanic yet

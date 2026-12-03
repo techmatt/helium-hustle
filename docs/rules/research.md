@@ -11,7 +11,8 @@ elsewhere. Buying is a player action; research has no step of its own in
 **Visibility.** An item with a `career_flag` effect is never shown once its flag is set.
 Otherwise an item is shown, and so buyable, if its `reveal_when` holds now (its group's trigger
 this run, binding even for an item bought before, so every run's research unfolds in run 1's
-order) and it was bought in any run of the career (`career.researched`) or its `visible_when`
+order) and it was bought in any run of the timeline (`career.researched`; a timeline's end
+empties it, [timeline.md](timeline.md)) or its `visible_when`
 holds now. Both take the same conditions:
 
 | Condition | Holds when |
@@ -73,9 +74,11 @@ count as bought from day 0 of every run while the project counts as completed ([
   *Program Analysis*): programs' `energy per day` and `days since a purchase` readings
   open ([programs.md](programs.md)).
 
-- `career_flag` (Programming, 200 science, visible once quest 1.5 Friends in High Places starts, from then on, category
-  *Programs*): buying it sets the career flag `flag` for good (`programming`); retirements
-  and a timeline's end keep it, and the item never shows again. The `programming` flag shows
+- `career_flag` (`flag`, `eternal`): buying it sets the career flag `flag`, which retirements
+  keep, and a timeline's end too when `eternal` (else it clears it and the item shows again);
+  while the flag holds the item never shows. Programming (200 science, visible once quest 1.5
+  Friends in High Places starts, from then on, category *Programs*, eternal) sets
+  `programming`. The `programming` flag shows
   the Programs nav tile (`nav.json`, a `flag` condition) and with it the Programs view (the
   text and block editors, the all-instructions panel); no rule reads it, and the right
   column's program, Add to Program and loadouts are open without it. A state
@@ -88,7 +91,9 @@ count as bought from day 0 of every run while the project counts as completed ([
   8 Solar Panels are owned in the run, granted copies included; Matt, 130 and 140) sets
   `electrochemistry`, which unlocks the Chemical Energy Initiative project
   ([projects.md](projects.md)). Shown by this run's holdings, it is never granted by
-  `grant_flags_due`. The UI marks every career-flag item with the gold ∞ Kept chip.
+  `grant_flags_due`. Programming and Accelerated Scheduling are `eternal`; Electrochemistry
+  is not: a timeline's end clears its flag and it is bought again (219). The UI marks
+  every career-flag item with the gold ∞ Kept chip.
 
 A purchase of research (as of a building or land) sets the run's `last_purchase`.
 

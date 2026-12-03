@@ -630,10 +630,24 @@ function BattleControls({
 /** The battle at Act 2's arrival (216): it takes over the screen at a fall, joined at once
  * and played fast to the loss (Act 2's battle is unwinnable). The fleet is the battle
  * config's arrival placeholders built up to the arrival year, with the fall's seed (all
- * hh-core's, through wasm); Continue goes on to the fall's scene and the timeline summary. */
-export function ArrivalBattle({ year, daysPerYear, seed, onDone }: { year: number; daysPerYear: number; seed: number; onDone: () => void }) {
+ * hh-core's, through wasm); Continue goes on to the fall's scene and the timeline summary.
+ * `auto` (the autoplayer's Click through, 219): Continue presses itself once the battle is over. */
+export function ArrivalBattle({
+  year,
+  daysPerYear,
+  seed,
+  onDone,
+  auto = false,
+}: {
+  year: number;
+  daysPerYear: number;
+  seed: number;
+  onDone: () => void;
+  auto?: boolean;
+}) {
   const start = useMemo(() => engine.battleArrival(BATTLE_CONFIG, year, daysPerYear, seed), [year, daysPerYear, seed]);
-  const [speed, setBattleSpeed] = useState(2);
+  // Click through plays it at its fastest: an unattended loop waits on it.
+  const [speed, setBattleSpeed] = useState(auto ? SPEEDS[SPEEDS.length - 1] : 2);
   const [, setFrame] = useState(0);
   const [result, setResult] = useState<BattleResult | null>(null);
   const renderer = useRef(new FieldRenderer());
@@ -642,6 +656,10 @@ export function ArrivalBattle({ year, daysPerYear, seed, onDone }: { year: numbe
   const after = useRef(0);
   const taken = useRef(false);
   const [settled, setSettled] = useState(false);
+
+  useEffect(() => {
+    if (auto && settled) onDone();
+  }, [auto, settled, onDone]);
 
   useEffect(() => {
     const s = engine.battleSession(BATTLE_CONFIG, start);

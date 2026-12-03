@@ -21,7 +21,9 @@ export function Research({ s }: { s: Store }) {
       </div>
       <p class="muted">
         <ResChip v={v} id="science" /> {held(sci?.amount ?? '0')} Science ({perDay(sci?.per_day ?? '0')}). Research resets each
-        run; <KeptChip /> Kept research lasts the whole career.
+        run; <KeptChip />{' '}
+        {/* From the reveal a timeline's end takes all research but the eternal kept items (219). */}
+        {v.saga.revealed ? "Kept research outlasts retirements, and a timeline's end unless its chip says not." : 'Kept research lasts the whole career.'}
       </p>
       {shown.length === 0 && <p class="muted">Nothing to research yet.</p>}
       {cats.map((cat) => {
@@ -81,7 +83,7 @@ export function ResearchCard({ v, r, fresh }: { v: View; r: ResearchView; fresh:
         <ResearchChip id={r.id} category={r.category} title={r.category} />
         <h3>{r.name}</h3>
         {/* Kept research: the gold ∞ chip where ✓ Done sits, `✓ ∞ Kept` once bought (140). */}
-        {r.keep ? <KeptChip done={r.done} /> : r.done && <span class="ok">✓ Done</span>}
+        {r.keep ? <KeptChip done={r.done} timeline={v.saga.revealed && r.keep === 'legacy'} /> : r.done && <span class="ok">✓ Done</span>}
       </div>
       <p class="desc">{r.description}</p>
       {needs && !r.done && <p class="muted small">Needs {name(v, needs)} first.</p>}

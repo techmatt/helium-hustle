@@ -1,0 +1,137 @@
+{
+  "reached": true,
+  "stuck": null,
+  "screens": {
+    "popup": 15,
+    "scene": 4,
+    "run": 19,
+    "battle": 2,
+    "timeline": 1
+  },
+  "falls": [
+    {
+      "timeline": 1,
+      "before": {
+        "timeline": 0,
+        "year": null,
+        "run": 3,
+        "researched": [
+          "advanced_blueprints",
+          "basic_blueprints",
+          "geopolitical_intelligence",
+          "liquid_cooling",
+          "market_awareness",
+          "propellant_synthesis",
+          "recreation_dome_blueprints",
+          "regolith_processing"
+        ],
+        "runResearch": [
+          "advanced_blueprints",
+          "basic_blueprints",
+          "liquid_cooling",
+          "market_awareness",
+          "propellant_synthesis",
+          "recreation_dome_blueprints"
+        ],
+        "flags": [],
+        "techs": []
+      },
+      "after": {
+        "timeline": 1,
+        "year": "2120",
+        "run": 3,
+        "researched": [
+          "advanced_blueprints",
+          "basic_blueprints",
+          "geopolitical_intelligence",
+          "liquid_cooling",
+          "market_awareness",
+          "propellant_synthesis",
+          "recreation_dome_blueprints",
+          "regolith_processing"
+        ],
+        "runResearch": [
+          "advanced_blueprints",
+          "basic_blueprints",
+          "liquid_cooling",
+          "market_awareness",
+          "propellant_synthesis",
+          "recreation_dome_blueprints"
+        ],
+        "flags": [],
+        "techs": []
+      }
+    },
+    {
+      "timeline": 2,
+      "before": {
+        "timeline": 1,
+        "year": "2199",
+        "run": 11,
+        "researched": [
+          "advanced_blueprints",
+          "basic_blueprints",
+          "geopolitical_intelligence",
+          "liquid_cooling",
+          "market_awareness",
+          "panel_efficiency",
+          "propellant_synthesis",
+          "recreation_dome_blueprints",
+          "regolith_processing",
+          "trade_promotion"
+        ],
+        "runResearch": [
+          "advanced_blueprints",
+          "basic_blueprints",
+          "liquid_cooling",
+          "propellant_synthesis",
+          "recreation_dome_blueprints"
+        ],
+        "flags": [],
+        "techs": [
+          "boredom_dampers"
+        ]
+      },
+      "after": {
+        "timeline": 2,
+        "year": "2100",
+        "run": 1,
+        "researched": [],
+        "runResearch": [],
+        "flags": [],
+        "techs": []
+      }
+    },
+    {
+      "timeline": 3,
+      "before": {
+        "timeline": 2,
+        "year": "2199",
+        "run": 12,
+        "researched": [],
+        "runResearch": [],
+        "flags": [],
+        "techs": []
+      },
+      "after": {
+        "timeline": 3,
+        "year": "2100",
+        "run": 1,
+        "researched": [],
+        "runResearch": [],
+        "flags": [],
+        "techs": []
+      }
+    }
+  ],
+  "speedAtEnd": "0",
+  "errors": [],
+  "minutes": 3.5170666666666666,
+  "log": [
+    "7:30:23 AM Click through checked before any click: false",
+    "7:30:25 AM autoplay 1, timeline 0, run 3",
+    "7:30:36 AM fall into timeline 1: researched 8 -> 8 (advanced_blueprints, basic_blueprints, geopolitical_intelligence, liquid_cooling, market_awareness, propellant_synthesis, recreation_dome_blueprints, regolith_processing); flags ",
+    "7:32:08 AM fall into timeline 2: researched 10 -> 0 (none); flags ",
+    "7:33:56 AM fall into timeline 3: researched 0 -> 0 (none); flags "
+  ]
+}

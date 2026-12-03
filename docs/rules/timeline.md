@@ -67,11 +67,14 @@ and a fall's battle seed. Then:
   lifetime totals, bests, ideology (bests and carried scores), the adversaries' Attention
   (pressure and count), gap days, peak power, the investment count, and `timeline`
   (persistent, global) projects with every reward and building they give, `if` and the
-  Archive's Blueprints included (a super timeline keeps `timeline` projects). The calendar
+  Archive's Blueprints included (a super timeline keeps `timeline` projects). Research goes
+  back to its start (`research::timeline_reset`, 219): the career's `researched` empties
+  and each career-flag item's flag is cleared, but for an `eternal` item (Programming,
+  Accelerated Scheduling: purchase and flag kept; Electrochemistry is not). The calendar
   starts over in a new timeline. Spendable Earth Tech goes to 0. Each tech's remaining
   timeline count falls: a `timeline` tech is dropped, a `next_timeline` one lasts one more,
   a `forever` one stays. Funding never survives (it is the run's).
-- *Kept:* flags (career flags such as `fast_speeds` included), researched, owned and used
+- *Kept:* flags (but a non-eternal research item's), owned and used
   ids, seen events, quests and sub-objectives, achievements, the log, the program library
   (programs and loadouts) and `forever` projects (progress and completions).
 
@@ -99,9 +102,11 @@ The view carries the year, the arrival year, the records and what each does, and
 end against the one before it with the records before and after it (the timeline summary).
 
 **Earth techs** (`content/earth_tech.json`) are bought with spendable Earth Tech
-(`buy_earth_tech`), once each while held, after their `requires` quest. Effects: a modifier
+(`buy_earth_tech`), once each while held, after their `requires` quest (the Earth Lab
+lists a tech only then, or while held). Effects: a modifier
 (`boredom_growth_mult` in boredom's multiplier, Boredom Dampers, `timeline` scope;
-`ideology_cross_mult` on Fund's cross-penalty, the Consensus Engine) or a feature
+`ideology_cross_mult` on Fund's cross-penalty, the Consensus Engine: Act 3's draft, after
+2.4 Silenced, so never in Act 2) or a feature
 (`reset_plan`, `vault`; Acts 3 to 4, draft).
 
 **Reset plan** (draft; the Meta-Controller, `set_reset_plan`): program tab → library slot.

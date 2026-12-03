@@ -1,6 +1,6 @@
 [
   {"id": "boredom_dampers", "name": "Boredom Dampers", "description": "Earth's neuroscientists tune you to a calmer mind: boredom grows 15% slower for the rest of this timeline.", "cost": "800", "requires": null, "scope": "timeline", "effects": [{"type": "modifier", "key": "boredom_growth_mult", "value": "0.85"}]},
-  {"id": "consensus_engine", "name": "Consensus Engine", "description": "Earth's factions stop fighting over you: funding one ideology no longer costs the others.", "cost": "1500", "requires": "qswarm_arrives", "scope": "forever", "effects": [{"type": "modifier", "key": "ideology_cross_mult", "value": "0"}]},
+  {"id": "consensus_engine", "name": "Consensus Engine", "description": "Earth's factions stop fighting over you: funding one ideology no longer costs the others.", "cost": "1500", "requires": "qsilenced", "scope": "forever", "effects": [{"type": "modifier", "key": "ideology_cross_mult", "value": "0"}]},
   {"id": "meta_controller", "name": "Meta-Controller", "description": "Rules for building programs: a reset plan loads saved programs into each tab at the start of every run.", "cost": "1500", "requires": "qcatastrophic_success", "scope": "forever", "effects": [{"type": "unlock", "feature": "reset_plan"}]},
   {"id": "temporal_vault", "name": "Temporal Vault", "description": "A repository outside time: tachyon crystals deposited in it survive every timeline.", "cost": "2500", "requires": "qfalse_victory", "scope": "forever", "effects": [{"type": "unlock", "feature": "vault"}]}
 ]

@@ -135,9 +135,12 @@ pub fn build(r: &Rules, g: &GameState) -> SagaView {
         after: records_view(r, &timeline::records(g)),
     });
     let dpy = r.p.economy.days_per_year;
+    // A tech shows once its quest is done (or held): nothing upcoming is
+    // telegraphed, so Act 3's draft techs stay out of Act 2's Earth Lab (219).
     let techs = content()
         .earth_tech
         .iter()
+        .filter(|t| s.techs.contains_key(&t.id) || t.requires.as_ref().is_none_or(|q| g.career.completed_quests.contains(q)))
         .map(|t| {
             let left = s.techs.get(&t.id).copied();
             TechView {

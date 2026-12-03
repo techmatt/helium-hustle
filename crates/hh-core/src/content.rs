@@ -204,9 +204,11 @@ pub enum ResearchEffect {
     /// Programs' `energy per day` and `days since a purchase` readings open
     /// (docs/rules/programs.md, *Conditions*).
     ProgramReadings,
-    /// Buying it sets a career flag for good (Programming); once the flag holds
-    /// the item never shows again.
-    CareerFlag { flag: String },
+    /// Buying it sets a career flag that retirements keep; once the flag holds
+    /// the item never shows again. `eternal`: a timeline's end keeps it too
+    /// (Programming, Accelerated Scheduling: Matt's rulings); otherwise the
+    /// temporal reset clears the flag with the rest of research (219).
+    CareerFlag { flag: String, eternal: bool },
     /// Multiplies a modifier key while it is done this run (`crate::modifiers`).
     Modifier { key: String, value: Fx },
     /// Each copy of `building` makes `value` more `resource`, added to its `produces`

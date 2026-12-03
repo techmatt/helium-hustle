@@ -157,6 +157,34 @@ fn the_battle_is_lost_and_the_temporal_reset_wipes_what_the_ruling_lists() {
     assert_eq!(crate::modifiers::modifier(&r, &g, "boredom_growth_mult"), f("1"));
 }
 
+/// Matt (219): a fall wipes research back to its starting state, the career's
+/// memory of it included (no item shows or is discounted as bought before);
+/// only the eternal career-flag items (Programming, Accelerated Scheduling)
+/// stay, by their rulings. Electrochemistry, kept by retirements, goes.
+#[test]
+fn a_fall_wipes_research_but_the_eternal_unlocks() {
+    let r = rules();
+    let mut g = revealed(&r);
+    let fresh = r.new_game(7);
+    for id in ["basic_blueprints", "regolith_processing", "programming", "accelerated_scheduling", "electrochemistry"] {
+        g.run.research.insert(id.into());
+        g.career.researched.insert(id.into());
+    }
+    for flag in ["programming", "fast_speeds", "electrochemistry"] {
+        g.career.flags.insert(flag.into());
+    }
+    retire(&r, &mut g, 1);
+    assert!(g.career.researched.contains("regolith_processing") && g.career.flags.contains("electrochemistry"), "a retirement keeps them");
+    reach_arrival(&r, &mut g);
+    assert_eq!(g.saga.ended, 1);
+    assert_eq!(g.run.research, fresh.run.research, "the run's research is a new game's");
+    let kept: Vec<&str> = g.career.researched.iter().map(String::as_str).collect();
+    assert_eq!(kept, ["accelerated_scheduling", "programming"], "only the eternal purchases stay");
+    assert!(g.career.flags.contains("programming") && g.career.flags.contains("fast_speeds"), "Programming and the fast speeds stay");
+    assert!(!g.career.flags.contains("electrochemistry"), "Electrochemistry is bought again");
+    assert!(r.view(&g).fast_speeds);
+}
+
 /// A retirement close to the arrival can't carry the calendar past it: the
 /// gap stops on the arrival's eve, and the fall comes the next day, in the
 /// arrival year (216's review).
@@ -393,8 +421,13 @@ fn techs_need_science_and_their_quest_and_scopes_expire() {
     let r = rules();
     let mut g = revealed(&r);
     g.saga.science = f("5000");
-    assert!(r.apply(&mut g, &Action::BuyEarthTech { tech: "consensus_engine".into() }).is_err(), "needs 2.3 Drones");
+    // Act 3's draft (219): the first fall (2.3 Drones) doesn't open it; Act 3 (2.4 Silenced done) does.
     g.career.completed_quests.insert("qswarm_arrives".into());
+    assert!(r.apply(&mut g, &Action::BuyEarthTech { tech: "consensus_engine".into() }).is_err(), "not in Act 2");
+    let listed = |g: &GameState| r.view(g).saga.techs.iter().map(|t| t.id.to_string()).collect::<Vec<_>>();
+    assert_eq!(listed(&g), ["boredom_dampers"], "Act 2's Earth Lab shows no Act 3+ tech");
+    g.career.completed_quests.insert("qsilenced".into());
+    assert!(listed(&g).contains(&"consensus_engine".to_string()));
     r.apply(&mut g, &Action::BuyEarthTech { tech: "consensus_engine".into() }).unwrap();
     r.apply(&mut g, &Action::BuyEarthTech { tech: "boredom_dampers".into() }).unwrap();
     assert_eq!(g.saga.science, f("2700"));

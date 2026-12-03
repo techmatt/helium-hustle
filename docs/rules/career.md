@@ -23,7 +23,7 @@ asked for that day (programs.md); the Retire action retires between days.
   timeline (a timeline record's measure, [timeline.md](timeline.md)), each adversary's pressure and count
   ([attention.md](attention.md)), the days spent in retirement gaps, peak power, career
   flags (the program instructions' unlocks and Programming among them), the program loadout library
-  ([programs.md](programs.md)), ids ever researched, owned and used, events seen, quests
+  ([programs.md](programs.md)), ids researched (this timeline), owned and used, events seen, quests
   (side quests too) and sub-objectives completed, chain quests started (`started_quests`:
   an `on_start` grant comes once a career; 1.1's 20 propellant is an `on_complete` grant,
   once as the quest completes), `timeline` (global) and `forever` project

@@ -1,15 +1,21 @@
 // The live autoplayer's toolbar (debug, cheats on; Matt, 2026-11-28): in the bottom bar,
 // On/Off and one select per parameter the engine lists (`autoplayer_info`), so a new
-// parameter needs no code here. And the named checkpoints Off saves, in Options.
+// parameter needs no code here; Click through (219), off by default, presses on through the
+// screens that hold the clock. And the named checkpoints Off saves, in Options.
 
 import { useState } from 'preact/hooks';
 import { engine } from '../engine';
 import { listCheckpoints, removeCheckpoint } from '../save';
-import { autoplay, checkpointLoads, loadCheckpoint, setAutoplay, setAutoplayParam, type Store } from '../store';
+import { autoplay, checkpointLoads, loadCheckpoint, setAutoplay, setAutoplayClickThrough, setAutoplayParam, type Store } from '../store';
+
+const CLICK_TIP =
+  'Click through: while the autoplayer is on, press on through every screen that stops the clock ' +
+  '(a run summary, a popup or scene, a fall\'s battle and timeline summary) and play on at the speed set before it, ' +
+  'so timelines loop unattended.';
 
 const TIP =
   'Autoplayer: a sim player plays this game live, at the speed set, until switched off; ' +
-  'it waits while a popup or the run summary is open. It writes its own programs into the ' +
+  'it waits while a popup, the run summary or a fall is open, unless Click through is on. It writes its own programs into the ' +
   'loadouts, so yours there get overwritten. Off saves a named checkpoint (Options, Checkpoints).';
 
 let info: ReturnType<typeof engine.autoplayerInfo> | null = null;
@@ -38,6 +44,15 @@ export function AutoplayBar({ s }: { s: Store }) {
           </select>
         </label>
       ))}
+      <label title={CLICK_TIP}>
+        <input
+          type="checkbox"
+          id="autoplay-click-through"
+          checked={autoplay.clickThrough}
+          onChange={(e) => setAutoplayClickThrough((e.target as HTMLInputElement).checked)}
+        />{' '}
+        Click through
+      </label>
     </span>
   );
 }

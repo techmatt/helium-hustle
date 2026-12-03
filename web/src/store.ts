@@ -37,6 +37,7 @@ import {
   autoplayLive,
   autoplayLook,
   autoplayRan,
+  clickingThrough,
   gameAtQuest,
   initAutoplay,
   pilotBusy,
@@ -145,6 +146,11 @@ let saveFailed = false;
 let configHash = '';
 /** The speed the story modal's last page resumes. */
 let speedBeforeStory: Speed = 1;
+/** The speed last set while nothing held the clock, pause included (Click through resumes it). */
+let speedBeforeHold: Speed = 1;
+/** Click through's next press, pending, and the screens held when it was set. */
+let clickTimer: number | null = null;
+let clickKey = '';
 /** The last speed other than pause. */
 let resumeSpeed: Speed = 1;
 let baselineRun = -1;
@@ -160,7 +166,7 @@ const baseline = new Set<string>();
 const listeners = new Set<() => void>();
 export const clock = new Clock(runTicks);
 
-export { autoplay, pilotStatus, runAutopilot, setAutoplay, setAutoplayParam, stopAutopilot } from './autoplay';
+export { autoplay, clickingThrough, pilotStatus, runAutopilot, setAutoplay, setAutoplayClickThrough, setAutoplayParam, stopAutopilot } from './autoplay';
 initAutoplay({
   game: () => game,
   head,
@@ -216,6 +222,46 @@ export function useStore(): Store {
 function emit(): void {
   store.version++;
   for (const f of listeners) f();
+  scheduleClickThrough();
+}
+
+// ---- click through ---------------------------------------------------------------------
+// The autoplayer's Click through (Matt, 219, message 6911): while it is on, each screen that
+// holds the clock is pressed on after a moment, as its button would be, so timelines loop
+// unattended: a run summary's Continue, a popup's or scene's pages, and a fall's timeline
+// summary (its battle presses its own Continue once the battle is over: App's
+// `ArrivalBattle`). Once nothing holds the clock, play resumes at the speed set before the
+// screen, not the 1x a Continue by hand plays (Matt, 117).
+
+/** How long each screen stays up before it is pressed on. */
+const CLICK_MS = 700;
+
+/** What holds the clock now: a press by hand changes it, and the next press waits its
+ * full moment again. */
+function heldKey(): string {
+  return `${store.summary ? store.summary.run : ''}:${store.storyPages.length}:${store.fall?.phase ?? ''}`;
+}
+
+function scheduleClickThrough(): void {
+  const on = !stoodDown && clickingThrough() && held();
+  if (on && clickTimer !== null && heldKey() === clickKey) return;
+  if (clickTimer !== null) window.clearTimeout(clickTimer);
+  clickTimer = null;
+  if (!on) return;
+  clickKey = heldKey();
+  clickTimer = window.setTimeout(clickThrough, CLICK_MS);
+}
+
+function clickThrough(): void {
+  clickTimer = null;
+  if (stoodDown || !clickingThrough() || !held()) return;
+  // A Continue's own setSpeed(1) records 1: the speed to resume is read first.
+  const resume = speedBeforeHold;
+  if (store.summary) continueAfterRetirement();
+  else if (store.fall?.phase === 'battle') return;
+  else if (store.storyPages.length > 0) nextStoryPage();
+  else if (store.fall) continueAfterFall();
+  if (!held()) setSpeed(resume);
 }
 
 // ---- "new" markers -------------------------------------------------------------
@@ -710,6 +756,7 @@ function currentSave(): Save {
     seenPopups: [...told.seenPopups],
     seenScenes: [...told.scenes],
     speedBeforeStory,
+    speedBeforeHold,
     record: recorderJson(),
     page: playlog.pageId,
     ...(startedFrom ? { checkpoint: startedFrom } : {}),
@@ -962,6 +1009,7 @@ export function setSpeed(want: Speed): void {
   if (s !== store.speed) playlog.log('speed', { from: store.speed, speed: s });
   store.speed = s;
   if (s !== 0) resumeSpeed = s;
+  speedBeforeHold = s;
   save();
   emit();
 }
@@ -1288,6 +1336,7 @@ export function start(): void {
       clock.speed = speed;
       store.speed = speed;
       if (s.resumeSpeed && normal(s.resumeSpeed)) resumeSpeed = offered(s.resumeSpeed);
+      speedBeforeHold = s.speedBeforeHold !== undefined && normal(s.speedBeforeHold) ? offered(s.speedBeforeHold) : speed;
       // A story chain left mid-read shows its unread pages again, the clock held; its
       // last page resumes the speed saved with it.
       if (Array.isArray(s.storyPages) && s.storyPages.length > 0) {
