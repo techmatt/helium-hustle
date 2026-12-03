@@ -2,18 +2,15 @@
 // and the cheats, off by default). Cheats are engine actions, so replay stays exact.
 
 import { useEffect, useState } from 'preact/hooks';
-import { engine, type AutopilotTarget } from '../engine';
+import { engine } from '../engine';
 import { onTheme, setTheme, theme, type Theme } from '../theme';
 import * as playlog from '../playlog';
 import {
-  act,
   checkReplay,
   fingerprint,
-  jumpAhead,
   newCareer,
   newGame,
   pilotStatus,
-  runAutopilot,
   setCheatsEnabled,
   setHideSeenPopups,
   setDevSkip,
@@ -127,10 +124,6 @@ function Debug({ s }: { s: Store }) {
   const scenarios = engine.scenarios();
   const [scenario, setScenario] = useState(scenarios[0]?.name ?? '');
   const [seed, setSeed] = useState('0');
-  const [res, setRes] = useState('credits');
-  const [amount, setAmount] = useState('1000');
-  const [boredom, setBoredom] = useState('0');
-  const [days, setDays] = useState('100');
   const start = (name: string | null) => {
     try {
       const sc = scenarios.find((x) => x.name === name) ?? null;
@@ -174,6 +167,7 @@ function Debug({ s }: { s: Store }) {
         engine {engine.version()} · rules revision {engine.rulesRevision()} · config {s.configHash} · seed {s.seed}
         {s.scenario ? ` · scenario ${s.scenario.name}` : ''} · {s.actionCount} actions · fingerprint {fingerprint()}
         {v.cheated ? ' · CHEATED' : ''}
+        {v.accelerated ? ' · ACCELERATED' : ''}
       </p>
       <label>
         <input
@@ -186,40 +180,6 @@ function Debug({ s }: { s: Store }) {
       </label>
       {s.cheatsEnabled && (
         <div class="cheats" data-testid="cheats">
-          <p>
-            Grant{' '}
-            <input id="cheat-amount" size={8} value={amount} onInput={(e) => setAmount((e.target as HTMLInputElement).value)} />{' '}
-            <select id="cheat-resource" value={res} onChange={(e) => setRes((e.target as HTMLSelectElement).value)}>
-              {v.resources
-                .filter((r) => r.grantable)
-                .map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name}
-                  </option>
-                ))}
-            </select>{' '}
-            <button
-              type="button"
-              id="cheat-grant"
-              onClick={() => act({ type: 'cheat', cheat: { kind: 'grant', resource: res, amount: amount.trim() } })}
-            >
-              Grant
-            </button>
-          </p>
-          <p>
-            Set boredom to{' '}
-            <input id="cheat-boredom" size={8} value={boredom} onInput={(e) => setBoredom((e.target as HTMLInputElement).value)} />{' '}
-            <button type="button" id="cheat-set-boredom" onClick={() => act({ type: 'cheat', cheat: { kind: 'set_boredom', amount: boredom.trim() } })}>
-              Set
-            </button>
-          </p>
-          <p>
-            <button type="button" id="cheat-complete-research" onClick={() => act({ type: 'cheat', cheat: { kind: 'complete_research' } })}>
-              Complete all research
-            </button>{' '}
-            <span class="muted small">The cheat building is on the Buildings panel while Cheats is on.</span>
-          </p>
-          <Accelerators s={s} />
           <SetQuest names={s.view.names} />
           <div class="mock-views-option">
             <p class="muted small">The Timeline and Earth Tech views (UI only, placeholder data): their tiles show while Cheats is on, except in Act 1.</p>
@@ -233,21 +193,6 @@ function Debug({ s }: { s: Store }) {
             <span class="muted small">The Act 2 battle on a placeholder model, wired into nothing. The game pauses while it is open.</span>
           </p>
           <Checkpoints />
-          <p>
-            Jump ahead{' '}
-            <input id="cheat-days" size={6} value={days} onInput={(e) => setDays((e.target as HTMLInputElement).value)} /> days{' '}
-            <button
-              type="button"
-              id="cheat-jump"
-              onClick={() => {
-                const n = Math.floor(Number(days));
-                if (n > 0 && n <= 1_000_000) jumpAhead(n);
-                else setNotice('Jump: give a whole number of days from 1 to 1,000,000.');
-              }}
-            >
-              Jump
-            </button>
-          </p>
         </div>
       )}
     </Section>
@@ -316,41 +261,15 @@ function SetQuest({ names }: { names: Record<string, string> }) {
         it in the page, then any quest it can't reach is forced complete.
       </span>
     </p>
-    </>
-  );
-}
-
-/** The autopilot (docs/simulator.md, *Accelerators*): the default sim player, with its
- * default boost, playing the game on honestly toward the next milestone, main-quest step
- * or the end. It marks the career accelerated, so its play log is no human pace. */
-/** The autopilot's budget in days. */
-const PILOT_BUDGET = 500_000;
-
-function Accelerators({ s }: { s: Store }) {
-  const v = s.view;
-  const info = engine.autopilotInfo();
-  const go = (target: AutopilotTarget) => runAutopilot(target, info.agent, info.boost, PILOT_BUDGET);
-  return (
-    <div class="accelerators" data-testid="accelerators">
-      <p>
-        Autopilot{' '}
-        <button type="button" id="accel-milestone" disabled={pilotStatus.running} onClick={() => go('milestone')}>
-          Next milestone
-        </button>{' '}
-        <button type="button" id="accel-quest" disabled={pilotStatus.running} onClick={() => go('quest')}>
-          Next quest step
-        </button>{' '}
-        <button type="button" id="accel-end" disabled={pilotStatus.running} onClick={() => go('end')}>
-          Everything
-        </button>{' '}
-        <button type="button" id="accel-stop" disabled={!pilotStatus.running} onClick={stopAutopilot}>
+    {/* Its progress line, and Stop while it plays (the scout or the real run). */}
+    <p class="muted small" id="pilot-status" data-running={pilotStatus.running ? '1' : '0'} hidden={!pilotStatus.running && !pilotStatus.text}>
+      {pilotStatus.text}{' '}
+      {pilotStatus.running && (
+        <button type="button" id="pilot-stop" onClick={stopAutopilot}>
           Stop
         </button>
-      </p>
-      <p class="muted small" id="accel-status" data-running={pilotStatus.running ? '1' : '0'}>
-        {pilotStatus.text ?? `The autopilot plays with boost ${info.boost}; its days take no play time in the log.`}
-        {v.accelerated ? ' · ACCELERATED' : ''}
-      </p>
-    </div>
+      )}
+    </p>
+    </>
   );
 }

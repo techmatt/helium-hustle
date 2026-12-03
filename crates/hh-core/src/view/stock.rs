@@ -29,7 +29,6 @@ pub(super) fn resources(r: &Rules, g: &GameState, next: &GameState, same_run: bo
                 overflow: if same_run { next.run.today.overflow.get(&res.id).copied().unwrap_or(Fx::ZERO) } else { Fx::ZERO },
                 unmet: if same_run { next.run.today.unmet.get(&res.id).copied().unwrap_or(Fx::ZERO) } else { Fx::ZERO },
                 visible: economy::shown(g, res),
-                grantable: crate::cheat::grantable(&res.id),
             }
         })
         .collect()

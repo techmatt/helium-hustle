@@ -42,8 +42,6 @@ export interface ResourceView {
   /** Demand left unmet that day (`per_day` reads this far below the change, the cap aside). */
   unmet: Fx;
   visible: boolean;
-  /** The debug grant cheat may grant it. */
-  grantable: boolean;
 }
 
 /** One factor in a card value's math: `× value` (`÷` when `divide`, `+` when `add`: a flat

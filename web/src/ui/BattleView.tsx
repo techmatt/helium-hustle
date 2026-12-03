@@ -131,9 +131,8 @@ export function BattleView({ source }: { source: BattleSource }) {
     after.current = 0;
     resultTaken.current = false;
     const r = new FieldRenderer();
-    // The camera follows the action (FieldRenderer.follow): the formation close up, then out
-    // to the field's edge as a wave arrives.
-    r.zoom = renderer.current.zoom;
+    // One frame for the whole battle (213), held; its ships drawn bigger.
+    r.hold();
     r.push(JSON.parse(s.frame()) as BattleFrame, performance.now(), 1000 / TICKS_PER_SECOND);
     renderer.current = r;
     setResult(null);

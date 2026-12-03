@@ -58,3 +58,7 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
     par a tender-only fleet won). Mixes from sweeps: among mixes nearly as good as the best,
     the one with the most ability kinds firing at once. The arrival in 2200 (storyline).
     One typed source of the build-up (`BattleSource`), today the mock controls.
+  - **One frame a battle (Matt, 2026-12-02; 213).** The battle's frame holds one size from
+    start to end: the ships move, the frame doesn't (no follow camera, no grow on joining).
+    Ships draw slightly bigger in battle (Matt, 213). Default (213): the frame is the field
+    to just past the fleet's leash, waves entering from beyond its edge.

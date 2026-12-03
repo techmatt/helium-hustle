@@ -157,7 +157,7 @@ hand checks and `tests/attention.rs`'s play-through. An edit to a scenario, or t
 `Rules::view` (`view.rs` `build`, each panel's part in a `view/` file) gives everything a
 client shows and can do: resources (amount, cap, the next day's rate (before the cap's cut,
 unmet demand counted), the stock's actual change, whether
-the cap cuts or demand goes short that day, visible, grantable by the debug grant), the
+the cap cuts or demand goes short that day, visible), the
 loadout library, buildings (price, what's short, buyable, unlocked,
 visible, stall, description, ideology tag, content rates per copy, the action that buys
 one), land (price, per purchase, buyable), commands, programs (with each line's outcome

@@ -1072,26 +1072,23 @@ async function pass(seed, width, theme, others = []) {
     const quest = await pinnedQuest();
     return !!quest && !BEFORE_PROGRAMMING.includes(quest);
   };
-  /** Steps the debug autopilot's "Next quest step" until `done()` (at most 10 steps), each
+  /** Steps the debug autopilot's quest step (window.hhDebug) until `done()` (at most 10 steps), each
    * step timed and checked to finish and move the quest; a retirement on the way is
    * continued. Shots `autopilot-<when>-<n>`. */
   const autopilotTo = async (done, when) => {
     for (let step = 0; step < 10 && !(await done()); step++) {
-      // The autopilot's buttons are in the Cheats section.
-      await panel('options');
-      if (!(await exists('#cheats-toggle'))) await click('[data-testid="debug"] .fold-head', 'debug fold');
-      if (!(await exists('[data-testid="cheats"]'))) await click('#cheats-toggle', 'cheats');
+      // The autopilot has no buttons since 213: the page's debug hook (src/debugHook.ts).
       const quest = await pinnedQuest();
       const t0 = Date.now();
-      await click('#accel-quest', 'autopilot: next quest step');
+      await page.autopilot('quest');
       try {
-        await waitFor(`document.getElementById('accel-status')?.dataset.running === '0'`, 'the autopilot step', 90000);
+        await waitFor(`!window.hhDebug.pilot.running`, 'the autopilot step', 90000);
       } catch (e) {
         note('input', `the autopilot's next quest step from "${quest}" (${when}) never finished: ${String(e).slice(0, 100)}`);
-        await click('#accel-stop', 'autopilot stop').catch(() => {});
+        await evaluate(`window.hhDebug.stop()`);
         break;
       }
-      const status = await evaluate(`document.getElementById('accel-status')?.textContent ?? ''`);
+      const status = await page.pilotText();
       if ((await pinnedQuest()) === quest && !(await exists('[data-testid="summary"]'))) note('input', `the autopilot's next quest step (${when}) left the quest at "${quest}" (${status.slice(0, 100)})`);
       if (Date.now() - t0 > 30000) note('frame', `the autopilot's next quest step took ${Math.round((Date.now() - t0) / 1000)} s`);
       await capture(`autopilot-${when}-${step + 1}`);
@@ -1363,17 +1360,12 @@ async function pass(seed, width, theme, others = []) {
     await sleep(300);
     await capture('after-mashing');
     // Programming (on sale from 1.5 Friends in High Places' start) opens the Programs view, which the
-    // scenarios' probes use: if run 1 did not buy it, the debug autopilot's "Next quest step"
+    // scenarios' probes use: if run 1 did not buy it, the debug autopilot's quest step (window.hhDebug)
     // plays run 2 on to Friends in High Places (it never buys Programming), and the debug grant's science
     // buys it.
     if (!(await exists('.nav-tile[data-nav="programs"]'))) {
       await autopilotTo(pastProgramming, 'run2');
-      await panel('options');
-      if (!(await exists('#cheats-toggle'))) await click('[data-testid="debug"] .fold-head', 'debug fold');
-      if (!(await exists('[data-testid="cheats"]'))) await click('#cheats-toggle', 'cheats');
-      await setValue('#cheat-resource', 'science');
-      await setValue('#cheat-amount', '1000');
-      await click('#cheat-grant', 'grant science');
+      await page.grant('science', '1000');
       await panel('research');
       if (await exists('[data-testid="research-programming"]')) await click('[data-testid="research-programming"]', 'research programming');
       if (!(await exists('.nav-tile[data-nav="programs"]'))) note('input', 'run 2: Programming could not be bought (the autopilot never reached 1.5 Friends in High Places?)');
@@ -1423,15 +1415,8 @@ async function pass(seed, width, theme, others = []) {
     // to raise the caps a Data Center's price needs), up to a Research Lab: the late
     // panels (Research, and what research opens) get audited too.
     const grant = async () => {
-      await panel('options');
-      if (!(await exists('#cheat-resource'))) {
-        if (!(await exists('#cheats-toggle'))) await click('[data-testid="debug"] .fold-head', 'debug fold');
-        if (!(await exists('[data-testid="cheats"]'))) await click('#cheats-toggle', 'cheats');
-      }
       for (const [res, amt] of [['credits', '1000000'], ['science', '100000'], ['regolith', '500'], ['circuits', '200'], ['titanium', '200']]) {
-        await setValue('#cheat-resource', res);
-        await setValue('#cheat-amount', amt);
-        await click('#cheat-grant', `grant ${res}`);
+        await page.grant(res, amt);
       }
     };
     await grant();
@@ -1446,7 +1431,7 @@ async function pass(seed, width, theme, others = []) {
       await grant();
     }
     // A career short of 1.5 Friends in High Places (the autopilot's quest steps stop there): the debug
-    // autopilot's "Next quest step" plays it on, a step at a time; each step must finish and
+    // autopilot's quest step plays it on, a step at a time; each step must finish and
     // move the quest.
     await autopilotTo(pastProgramming, 'late');
     if (!(await exists('.nav-tile[data-nav="research"]'))) note('input', 'the late phase never opened Research: its panels went unaudited');
@@ -1484,8 +1469,7 @@ async function pass(seed, width, theme, others = []) {
     // At the cap the Resources row shows ("229 / 1,200"; a tunable), not just under it: a
     // career with Cheat Fountains loses boredom by the day and would never get there.
     const boredomCap = await evaluate(`Number((document.querySelector('[data-res="boredom"]')?.closest('tr')?.textContent.match(/\\/\\s*([\\d,]+)/)?.[1] ?? '1000').replace(/,/g, ''))`);
-    await setValue('#cheat-boredom', String(boredomCap));
-    await click('#cheat-set-boredom', 'set boredom');
+    await page.setBoredom(boredomCap);
     // The summary comes up over Buildings: a double-click on Continue must not let its
     // second click land on whatever the summary covered (a card buys on a click).
     await panel('buildings');
@@ -1575,9 +1559,7 @@ async function pass(seed, width, theme, others = []) {
         if (d1 === d0) note('input', `the autoplayer at ${FAST}x played no day in 3 s (day ${d0})`);
         // A jump ahead with it on plays every day asked, unless a retirement ends the run.
         const r0 = await run();
-        await page.cheats();
-        await setValue('#cheat-days', '60');
-        await click('#cheat-jump', 'jump 60 days');
+        await page.jump(60);
         await sleep(300);
         const d2 = await day();
         if ((await run()) === r0 && !(await exists('[data-testid="summary"]')) && d2 !== d1 + 60) note('input', `a 60-day jump with the autoplayer on went day ${d1} -> ${d2}`);
@@ -1626,9 +1608,7 @@ async function pass(seed, width, theme, others = []) {
         const goods = ['he3', 'titanium', 'circuits', 'propellant'];
         for (let i = 0; i < goods.length; i++) if (await exists(`.card.pad[data-pad="${i}"] select`)) await setValue(`.card.pad[data-pad="${i}"] select`, goods[i]);
         for (let i = 0; i < 45 && !(await evaluate(burst)); i++) {
-          await page.cheats();
-          await setValue('#cheat-days', '10');
-          await click('#cheat-jump', 'jump 10 days');
+          await page.jump(10);
           await sleep(150);
           await page.readStory();
           if (await exists('[data-testid="summary"]')) break;
@@ -1667,7 +1647,7 @@ async function pass(seed, width, theme, others = []) {
      * through Set current quest, and each named one through Start from, lands on its
      * index row's quest, run and day, paused, with no popup from an earlier quest and no
      * scene; then a quest with no checkpoint (the chain's last): while its scout plays,
-     * a speed, Next milestone and Autoplay On are refused, and Stop ends it, said so. */
+     * a speed and Autoplay On are refused, and Stop ends it, said so. */
     const savedCheckpointProbe = async () => {
       phase('the saved checkpoints');
       const where = () =>
@@ -1707,14 +1687,14 @@ async function pass(seed, width, theme, others = []) {
         if (last) {
           await setValue('#set-quest', last);
           await sleep(300);
-          if ((await evaluate(`document.getElementById('accel-status')?.dataset.running`)) === '1') {
-            await evaluate(`document.querySelector('#speeds button[data-speed="10"]').click(); document.getElementById('accel-milestone')?.click(); document.getElementById('autoplay-toggle')?.click()`);
+          if ((await evaluate(`document.getElementById('pilot-status')?.dataset.running`)) === '1') {
+            await evaluate(`document.querySelector('#speeds button[data-speed="10"]').click(); document.getElementById('autoplay-toggle')?.click()`);
             await sleep(300);
             const w = await where();
             const on = await evaluate(`document.getElementById('autoplay')?.dataset.on`);
             if (w.speed !== '0' || on !== '0') note('input', `Set current quest's scout (${last}) let a speed or Autoplay On through (speed ${w.speed}, autoplay ${on})`);
-            await click('#accel-stop', 'stop the scout');
-            await waitFor(`document.getElementById('accel-status')?.dataset.running === '0'`, 'the scout stopped', 10000);
+            await click('#pilot-stop', 'stop the scout');
+            await waitFor(`document.getElementById('pilot-status')?.dataset.running === '0'`, 'the scout stopped', 10000);
             if (!/stopped/.test(await noticeText())) note('input', `Stop during Set current quest's scout: "${(await noticeText()).slice(0, 120)}"`);
           } else note('input', `Set current quest (${last}): no scout showed running`);
         }
@@ -1790,16 +1770,14 @@ async function pass(seed, width, theme, others = []) {
     // to the ending, then every panel it opened is audited (16 tiles and the calendar in
     // the left column).
     try {
-      await panel('options');
-      if (!(await exists('#accel-end'))) await click('[data-testid="debug"] .fold-head', 'debug fold');
       heapBeforeEnd = heap.length;
       const t0 = Date.now();
-      await click('#accel-end', 'autopilot: everything');
-      await waitFor(`document.getElementById('accel-status')?.dataset.running === '0'`, 'the autopilot to the end', 180000);
+      await page.autopilot('end');
+      await waitFor(`!window.hhDebug.pilot.running`, 'the autopilot to the end', 180000);
       if (Date.now() - t0 > 60000) note('frame', `the autopilot's Everything took ${Math.round((Date.now() - t0) / 1000)} s`);
       // The outcome shows in the Dyson panel once won (no Ending modal since 170: Matt, 165).
       if ((await look()).nav.includes('dyson')) await panel('dyson');
-      if (!(await exists('[data-testid="ending"]'))) note('input', `the autopilot's Everything ended without the ending: ${(await evaluate(`document.getElementById('accel-status')?.textContent ?? ''`)).slice(0, 120)}`);
+      if (!(await exists('[data-testid="ending"]'))) note('input', `the autopilot's Everything ended without the ending: ${(await page.pilotText()).slice(0, 120)}`);
       else ended = true;
       await knownFrame("the debug autopilot's ending");
       // The outcome is the Epilogue's story, not Saga.tsx's stand-in (165: Overload's setup, then the stand-in).

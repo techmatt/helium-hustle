@@ -209,12 +209,30 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     await debugMenu();
     if (!(await exists('[data-testid="cheats"]'))) await click('#cheats-toggle', 'cheats');
   };
-  /** Grants `amount` of `res` through the cheats (they must be open). */
-  const grant = async (res, amount) => {
-    await setValue('#cheat-resource', res);
-    await setValue('#cheat-amount', String(amount));
-    await click('#cheat-grant', 'grant');
+  /** A cheat action through the page's debug hook (src/debugHook.ts: the Cheats menu has
+   * no controls for grant, set boredom, complete all research or jump ahead since 213),
+   * then a moment for the page to redraw. */
+  const cheat = async (c) => {
+    const ok = await evaluate(`window.hhDebug.cheat(${q(c)})`);
+    await sleep(settle / 5);
+    return ok;
   };
+  /** Grants `amount` of `res`. */
+  const grant = (res, amount) => cheat({ kind: 'grant', resource: res, amount: String(amount) });
+  /** Sets boredom to `amount`. */
+  const setBoredom = (amount) => cheat({ kind: 'set_boredom', amount: String(amount) });
+  /** Completes all research. */
+  const completeResearch = () => cheat({ kind: 'complete_research' });
+  /** Jumps ahead `days` days. */
+  const jump = async (days) => {
+    await evaluate(`window.hhDebug.jump(${Number(days)})`);
+    await sleep(settle / 5);
+  };
+  /** Starts the autopilot toward `target` (`milestone`, `quest`, `end`); `pilotRunning`
+   * reads whether it (or Set current quest) still plays. */
+  const autopilot = (target) => evaluate(`window.hhDebug.autopilot(${q(target)})`);
+  const pilotRunning = () => evaluate(`window.hhDebug.pilot.running`);
+  const pilotText = () => evaluate(`window.hhDebug.pilot.text ?? ''`);
   /** A per-target command (Buy, Promote, Fund, Overclock) shares its verb's card: pick it
    * in the card's target dropdown so its Add button shows. */
   const pickCommand = (cmd) =>
@@ -302,6 +320,13 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     panel,
     debugMenu,
     cheats,
+    cheat,
     grant,
+    setBoredom,
+    completeResearch,
+    jump,
+    autopilot,
+    pilotRunning,
+    pilotText,
   };
 }

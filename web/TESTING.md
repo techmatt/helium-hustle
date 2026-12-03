@@ -42,7 +42,8 @@ order 1, 2, 3, 6 to 11, 5, 4:
 11. Story and Achievements (`storyView`), played by the autopilot to 1.5 Friends in High Places.
 
 Any uncaught page error fails the run. Run it against `vite preview` (CLAUDE.md).
-`panel()` closes the debug menu: call `debugMenu()` again before a `grant()` after one.
+`panel()` closes the debug menu; `grant()` and the other cheats go through `window.hhDebug`
+and need no menu open.
 A story modal refuses every action and speed until read: `readStory()` reads one through
 (the driver's), `autoStory()` clicks every later one away until the page is left.
 
@@ -103,7 +104,7 @@ Per pass:
 - **Run 1:** a first visit, a new game on the seed (its story modal probed under real keys
   and mouse), run 1 at 3x then 10x played from the right column's program with every panel,
   retirement and the summary. Programming is bought in run 1 with Buy Science if run 1
-  reaches 1.5 Friends in High Places, else in run 2 once the debug autopilot's *Next quest step* reaches it;
+  reaches 1.5 Friends in High Places, else in run 2 once the debug autopilot's quest step (`window.hhDebug`) reaches it;
   then the Programs view and the right column's program edited.
 - **Run 2** at 10x, a reload, the replay check, the play log replayed by `hh-sim playlog` (a
   release build, or `HH_SIM`: a fresh worktree has none, so build it first; rebuild it after
@@ -120,7 +121,7 @@ Per pass:
   text-grammar form, project funding steps under a held +; `speculator_crowd`: one good a
   pad, 10-day jumps to the first burst, its line, the card, tracker and pools against
   Launch Pads' Markets, ~15 s). A career short of 1.5 is played
-  on by *Next quest step*; after the scenarios *Everything* plays to the ending (~15 s) and
+  on by the autopilot's quest step; after the scenarios its *end* (`window.hhDebug`) plays to the ending (~15 s) and
   every later-act panel is audited. The late panels again in the other theme; every
   building's card (`?all-cards`) in both. Cards with placeholder art are not findings.
 

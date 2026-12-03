@@ -20,6 +20,9 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
 - **The Deep Space Telescope's look (Matt, 2026-11-30; 177).** `docs/art/deep_space_telescope.png`
   (a vast hexagon mirror in a crater, seen from the rim) is canonical for now: every draw
   that shows the Telescope uses it as its reference image.
+- **Dr. Maeve Quinn's look (Matt, 2026-12-02; 211, 213).** `docs/art/maeve_quinn_young.png`
+  (`quinn_young_r1` candidate 6) is canonical: every draw that shows Dr. Quinn uses it as
+  its reference image.
 - **Building art (2026-11-16).** Cards use painterly cut-outs at each building's natural 3/4
   view (019's `cut34`: no fixed camera, a small irregular regolith patch, transparent
   background), as a 96 px thumbnail cropped tight on the building, under the title beside the
@@ -155,7 +158,10 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   [Earth Tech](../ui/earth-tech.md); the battle's: [battle](../ui/battle.md).
 - **Cheats (2026-11-23).** No CHEATED tag in the bottom bar; a cheated career stays marked
   in its save and files (and the debug info). The Cheat Fountain makes +1000 credits a day;
-  its other +10/day incomes and −10/day boredom are unchanged.
+  its other +10/day incomes and −10/day boredom are unchanged. **A lean Cheats menu (Matt,
+  2026-12-02; 213):** no grant, set boredom, complete all research, autopilot row or jump
+  ahead (the bottom bar's autoplay replaces the autopilot); code nothing else uses goes with
+  its control, no dead code kept (it can be added back). The space battle stays.
 - **The autoplayer toolbar (Matt, 2026-11-28; 158):** [sim.md](sim.md), *The live autoplayer*.
 - **Screenshots (2026-11-22).** An item that makes screenshots keeps them in its results
   folder and also copies them to `C:\Code\gdrive-sync\helium-hustle\screenshots\` as

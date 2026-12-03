@@ -105,8 +105,8 @@ rules, skipping what today's game refuses, and prints where they first stop work
 
 ### Accelerators
 
-Debug only, one bot (`live::Seat`) with its drivers. The **autopilot** (`autopilot.rs`, the debug menu's cheats, with its default
-boost, [rules](rules/README.md#cheats)) plays on toward the **next milestone**, the **next
+Debug only, one bot (`live::Seat`) with its drivers. The **autopilot** (`autopilot.rs`; in the page, Set current quest's player, and the browser scripts' with its
+default boost through `window.hhDebug`, [rules](rules/README.md#cheats)) plays on toward the **next milestone**, the **next
 main-quest step**, **everything** or a main quest made **current** (steps: `configs/sim/milestones.json` and the `story`
 events not `never`); its drivers (`DEFAULT_AGENT`) switch after a long stall. The first is
 the **side driver** (`side:<author knobs>`, `agents/side.rs`, 206): the skilled player with a

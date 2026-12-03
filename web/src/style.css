@@ -3958,7 +3958,8 @@ button.et-node {
   justify-content: center;
 }
 /* The build-up is a panel: the formation close up, the fleet as its storage beside it.
-   Joining the battle expands the field to the whole takeover. */
+   Joining the battle sets the field to the whole takeover at once, no transition: a battle
+   keeps one frame size from its first tick (213). */
 .battle-field {
   flex: 1;
   min-width: 0;
@@ -3968,7 +3969,6 @@ button.et-node {
   border: 1px solid var(--line);
   border-radius: 6px;
   overflow: hidden;
-  transition: max-width 0.7s ease, flex-basis 0.7s ease;
 }
 .battle-buildup .battle-field {
   max-width: min(62vh, 640px);

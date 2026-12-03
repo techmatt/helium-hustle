@@ -32,6 +32,14 @@ function unitsOf(f: BattleFrame): Map<number, U> {
   return m;
 }
 
+/** A battle's held frame (Matt, 213): the field radius it shows on the canvas's short side,
+ * a share of the field's (just past the fleet's leash; a wave enters from beyond the edge
+ * there, in view on a wide canvas's sides). View framing, not a rule. */
+const HOLD_FRAME = 0.8;
+/** The ships' least on-screen sizes in a battle, times `minSize`'s (Matt, 213: ships
+ * slightly bigger than the 21 to 35 px 214 measured for small ships at the old rest zoom). */
+const HOLD_FLOOR = 2.2;
+
 /** The field's renderer: feed it frames (`push`), draw it each animation frame (`draw`). */
 export class FieldRenderer {
   prev = new Map<number, U>();
@@ -44,10 +52,13 @@ export class FieldRenderer {
   /** The field radius the camera shows, easing toward `zoomTo`. */
   zoom = 420;
   zoomTo = 420;
-  /** Follow the units (zoom to fit them all), within these bounds. */
+  /** Follow the units (zoom to fit them all), within these bounds: the build-up's
+   * formation only. A battle holds one frame from start to end (`hold`). */
   follow = true;
   minZoom = 300;
   maxZoom = 1120;
+  /** The ships' least on-screen size (`minSize`) times this. */
+  floor = 1;
   lastDraw = 0;
   /** The unit under the pointer (its reach is drawn). */
   hover: number | null = null;
@@ -58,6 +69,14 @@ export class FieldRenderer {
   private scale = 1;
   private cx = 0;
   private cy = 0;
+
+  /** A battle's frame (Matt, 213): set at once and held, so the ships move and the frame
+   * doesn't; its ships drawn bigger. */
+  hold(): void {
+    this.follow = false;
+    this.zoom = this.zoomTo = FIELD.radius * HOLD_FRAME;
+    this.floor = HOLD_FLOOR;
+  }
 
   /** A new tick's frame: glide from the last, and turn its hits and deaths into effects. */
   push(f: BattleFrame, now: number, tickMs: number, spawnNew = false): void {
@@ -91,7 +110,7 @@ export class FieldRenderer {
     }
     for (const [id, def, x, y] of f.deaths) {
       const d = DEFS[def];
-      this.effects.push({ t: 'boom', at: { x: Number(x), y: Number(y) }, born: now, life: d.boss ? 2600 : d.big ? 1300 : 700, size: LOOK[d.id].size * (d.boss ? 4 : 2.6), human: d.human, seed: id });
+      this.effects.push({ t: 'boom', at: { x: Number(x), y: Number(y) }, born: now, life: d.boss ? 2600 : d.big ? 1300 : 700, size: Math.max(LOOK[d.id].size * (d.boss ? 4 : 2.6), this.drawn(d) * 1.6), human: d.human, seed: id });
     }
     if (f.outcome && !this.endedAt) this.endedAt = now;
     if (this.follow) {
@@ -111,6 +130,12 @@ export class FieldRenderer {
     return { x: p.x + (c.x - p.x) * k, y: p.y + (c.y - p.y) * k };
   }
 
+  /** A type's drawn size in field units: its own, or its least on-screen size if that is
+   * more (a zoomed-out field still reads; a battle's floor bigger). */
+  drawn(def: Def): number {
+    return Math.max(LOOK[def.id].size, (minSize(def) * this.floor) / this.scale);
+  }
+
   /** The unit nearest a point on the canvas (CSS pixels), if one is close. */
   pick(px: number, py: number, now: number): number | null {
     const w = { x: (px - this.cx) / this.scale, y: (py - this.cy) / this.scale };
@@ -118,7 +143,7 @@ export class FieldRenderer {
     let bestD = (14 / this.scale) ** 2;
     for (const u of this.cur.values()) {
       const p = this.pos(u.id, now)!;
-      const d = (p.x - w.x) ** 2 + (p.y - w.y) ** 2 - (DEFS[u.def].big ? (LOOK[DEFS[u.def].id].size * 0.8) ** 2 : 0);
+      const d = (p.x - w.x) ** 2 + (p.y - w.y) ** 2 - (DEFS[u.def].big ? (this.drawn(DEFS[u.def]) * 0.8) ** 2 : 0);
       if (d < bestD) {
         bestD = d;
         best = u.id;
@@ -195,9 +220,7 @@ export class FieldRenderer {
       const def = DEFS[u.def];
       ctx.save();
       ctx.translate(p.x, p.y);
-      const look = LOOK[def.id];
-      // A ship keeps a minimum on-screen size, so a zoomed-out fleet still reads.
-      const s = Math.max(look.size, minSize(def) * px);
+      const s = this.drawn(def);
       ctx.rotate(this.heading.get(u.id) ?? 0);
       if (!u.awake) ctx.globalAlpha = 0.55;
       if (def.id === 'drone') ctx.globalAlpha *= 0.55 + 0.45 * (u.hp / u.max);

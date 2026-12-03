@@ -131,14 +131,13 @@ keep its box.
   a seed; *Check replay* replays the record in wasm and compares fingerprints; the debug info line
   (`#debug-info`); *Cortex mock in the left
   column* (a UI-only talent-tree mock, `src/ui/CortexMock.tsx`). **Cheats** (off by
-  default, remembered in `hh.cheats`): grant a resource, set boredom, complete all
-  research, jump ahead N days, the **cheat building** (a *Cheat Fountain*
-  card at the foot of the Buildings panel while Cheats are on; its numbers:
-  `crates/hh-core/src/cheat.rs`); the **accelerators**: the autopilot with its default
-  player and boost ([simulator.md](../docs/simulator.md#accelerators)); **Set current
-  quest** (docs/rulings/sim.md). Engine actions, so
-  replay stays exact; any cheat marks the game cheated in its save (shown in the debug
-  info only), the autopilot ACCELERATED too.
+  default, `hh.cheats`): **Set current quest** (docs/rulings/sim.md), the mock views,
+  the space battle, the checkpoints, the **cheat building** (a *Cheat Fountain* card on
+  Buildings; hh-core `cheat.rs`), the autoplayer's toolbar. Engine actions:
+  replay stays exact; any cheat marks the save cheated (debug info only), the autopilot
+  ACCELERATED too. Grant, set boredom, complete research, jump ahead and the autopilot
+  ([simulator.md](../docs/simulator.md#accelerators)) have no controls (213): scripts use
+  `window.hhDebug` (`src/debugHook.ts`, wrapped by `cdp.mjs`'s `driver`).
 - **The autoplayer** (docs/rulings/sim.md; `hh_sim::live`, the wasm `Autoplayer`): one
   select per parameter `autoplayer_info` lists. `runTicks` stops at each of its looks and
   applies its actions through `applyNow` (the path `act` takes); a modal holding the clock

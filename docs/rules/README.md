@@ -170,8 +170,9 @@ disclosure (`visible` flags, nav tiles); the "new" markers are the UI's own, not
 
 ## Cheats
 
-The web debug menu's cheats are actions (`Action::Cheat`, `cheat.rs`), so a cheated game
-replays exactly: **grant** adds to a resource up to its cap (not processors or boredom),
+The cheats are actions (`Action::Cheat`, `cheat.rs`), so a cheated game replays exactly
+(the web debug menu offers the cheat building, Set current quest and the checkpoints; the
+rest are for tests and the browser scripts, web/README.md): **grant** adds to a resource up to its cap (not processors or boredom),
 **set boredom** sets it up to its cap (at the cap the run retires on the next tick), and
 **jump ahead** marks a jump whose days then pass as usual, **complete research** finishes
 every research item not done this run (free; known to the career as if bought, so later

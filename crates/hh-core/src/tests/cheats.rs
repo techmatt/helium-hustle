@@ -19,12 +19,6 @@ fn cheats_apply_through_actions_mark_the_game_and_replay() {
     assert_eq!(s.state.amount("titanium"), f("20"));
     assert!(s.apply(&cheat(crate::Cheat::Grant { resource: "processors".into(), amount: f("1") })).is_err());
     assert!(s.apply(&cheat(crate::Cheat::Grant { resource: "credits".into(), amount: f("-1") })).is_err());
-    // The view's `grantable` is the grant's legality.
-    for res in r.view(&s.state).resources {
-        let mut g = s.state.clone();
-        let ok = crate::cheat::apply(&r, &mut g, &crate::Cheat::Grant { resource: res.id.into(), amount: f("1") }).is_ok();
-        assert_eq!(res.grantable, ok, "{}", res.id);
-    }
     s.apply(&cheat(crate::Cheat::SetBoredom { amount: f("400") })).unwrap();
     assert_eq!(s.state.amount("boredom"), f("400"));
     s.apply(&cheat(crate::Cheat::JumpAhead { days: 30 })).unwrap();

@@ -79,7 +79,7 @@ const b = await launch({ width: 1600, height: 900, profileRoot: process.env.HH_P
 const { send, evaluate } = b;
 const pageErrors = b.errors;
 // settle: a dev server just after an edit may reload the page once more.
-const { waitFor, exists, click, setValue, load: loadPage, day, run, speed, panel, debugMenu, cheats, grant, runOnly, readStory, autoStory, buildings } = driver(b, { url, settle: 700 });
+const { waitFor, exists, click, setValue, load: loadPage, day, run, speed, panel, debugMenu, cheats, grant, setBoredom, completeResearch, jump, autopilot, runOnly, readStory, autoStory, buildings } = driver(b, { url, settle: 700 });
 /** Past section 1's opening, story modals are clicked through as they open, after every load too. */
 let storyAuto = false;
 const load = async (u = url) => {
@@ -502,8 +502,7 @@ async function programLogic(grant) {
   await sleep(100);
   const runBefore = await run();
   await debugMenu();
-  await setValue('#cheat-boredom', '100000');
-  await click('#cheat-set-boredom');
+  await setBoredom('100000');
   await speed(1);
   await waitFor(`!!document.querySelector('[data-testid="summary"]')`, 'the forced retirement', 8000);
   await click('[data-testid="continue"]');
@@ -969,7 +968,7 @@ async function numberBox(rows) {
 }
 
 /** Section 11: Story and Achievements. A new game played on by the debug autopilot's
- * "Next quest step" through 1.4, to 1.5 Friends in High Places; Story then shows the Act 1 band, every finished beat
+ * quest step (window.hhDebug) through 1.4, to 1.5 Friends in High Places; Story then shows the Act 1 band, every finished beat
  * lit with its picture's thumbnail, the active beat glowing with its task, one "???" below
  * it and no achievements or event texts; a finished beat's click expands it to its story
  * and its Reward line, and its Replay button replays its story modal.
@@ -988,8 +987,8 @@ async function storyView() {
   // (Geopolitical Intelligence opens with it).
   for (let step = 0; step < 8 && (await beat()) < 5; step++) {
     await cheats();
-    await click('#accel-quest', 'autopilot: next quest step');
-    await waitFor(`document.getElementById('accel-status')?.dataset.running === '0'`, 'the autopilot step', 90000);
+    await autopilot('quest');
+    await waitFor(`!window.hhDebug.pilot.running`, 'the autopilot step', 90000);
     if (await exists('[data-testid="continue"]')) await click('[data-testid="continue"]', 'continue');
   }
   const at = await beat();
@@ -1107,7 +1106,7 @@ async function storyView() {
   await debugMenu();
   // The popup is read here, not clicked away (autoStory, back on since the Replay).
   await evaluate(`window.__autoStory?.disconnect(); window.__autoStory = undefined`);
-  await click('#cheat-complete-research');
+  await completeResearch();
   await speed(1);
   // Any popup before it (events, other quests) is read on the way.
   await waitFor(
@@ -1238,7 +1237,7 @@ async function readability(grant) {
   await grant('land', '10');
   // at_cap builds only Solar Panels and Data Centers, past what its caps can pay: the
   // Blueprints (by the cheat) open the cheaper cards.
-  await click('#cheat-complete-research');
+  await completeResearch();
   await grant('titanium', '20');
   await grant('regolith', '50');
   await panel('buildings');
@@ -1288,8 +1287,7 @@ async function readability(grant) {
   await debugMenu();
   for (let i = 0; i < 5; i++) {
     await grant('he3', '20');
-    await setValue('#cheat-days', '4');
-    await click('#cheat-jump');
+    await jump(4);
     await sleep(100);
     // A boredom beat on the way pops up (it holds the clock: the next jump would play nothing).
     await readStory();
@@ -1350,8 +1348,7 @@ async function readability(grant) {
   await shot('read-story-read');
   // Past day 500 boredom phase 3 supersedes phase 2 in Events; Recent Activity keeps both.
   await debugMenu();
-  await setValue('#cheat-days', '320');
-  await click('#cheat-jump');
+  await jump(320);
   await sleep(300);
   await panel('launch_pads');
   const phases = await evaluate(`(() => ({
@@ -1578,9 +1575,14 @@ async function everyPanel() {
   check(!(await evaluate(`document.querySelector('.status').textContent`)).includes('CHEATED'), 'the bottom bar shows no CHEATED tag');
   await debugMenu();
   check((await evaluate(`document.getElementById('debug-info').textContent`)).includes('CHEATED'), 'a cheated game is still marked (debug info)');
-  await setValue('#cheat-days', '30');
+  // Matt, 213: Cheats has no grant, set boredom, complete research, autopilot or jump
+  // controls (the scripts reach those cheats through window.hhDebug).
+  const gone = await evaluate(
+    `['#cheat-grant', '#cheat-set-boredom', '#cheat-complete-research', '#accel-quest', '#cheat-jump'].filter((s) => document.querySelector(s))`,
+  );
+  check(gone.length === 0 && (await exists('#open-battle')), `the Cheats menu's removed controls are gone, the space battle stays (${gone.join(', ')})`);
   const d0 = await day();
-  await click('#cheat-jump');
+  await jump(30);
   await checkAct((await day()) === d0 + 30, `jump ahead 30 days (${d0} -> ${await day()})`);
   // The cheat building (a Buildings card only while Cheats are on) and Complete all research.
   await panel('buildings');
@@ -1592,7 +1594,7 @@ async function everyPanel() {
   await click('[data-testid="buy-cheat_building"]');
   await checkAct((await cheatOwned()) === 1 && c0 - (await credits()) === 1, `the cheat building buys for 1 credit (${c0} -> ${await credits()})`);
   await debugMenu();
-  await click('#cheat-complete-research');
+  await completeResearch();
   await panel('research');
   const undone = await evaluate(`document.querySelectorAll('.card.research:not(.done)').length`);
   check(undone === 0 && (await exists('.card.research.done')), `Complete all research leaves no item undone (${undone})`);

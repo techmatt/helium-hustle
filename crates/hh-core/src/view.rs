@@ -72,8 +72,6 @@ pub struct ResourceView {
     /// That day's demand left unmet (`per_day` reads this far below the change, the cap aside).
     pub unmet: Fx,
     pub visible: bool,
-    /// The debug grant cheat may grant it (`cheat::grantable`).
-    pub grantable: bool,
 }
 
 /// One factor in a card line's math: `× value` (`÷` when `divide`, `+` when `add`: a flat

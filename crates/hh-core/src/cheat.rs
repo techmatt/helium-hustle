@@ -1,4 +1,5 @@
-//! Debug cheats (the web debug menu's Cheats section). They are actions like
+//! Debug cheats (the web debug menu offers the cheat building and Set current quest; the
+//! rest serve tests and the browser scripts' `window.hhDebug`). They are actions like
 //! any other, so a cheated game replays exactly; any cheat marks the game
 //! (`GameState::cheated`) for good. No rule reads the mark. The accelerators
 //! (boost, autopilot, cheat building, complete research, complete quest) also mark it

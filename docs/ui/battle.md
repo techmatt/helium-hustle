@@ -121,7 +121,9 @@ wave 3; 30 ships of the full mix beat the mothership on most seeds.
   strength, the opening year, the seed, the unlocked types (by stage or one by one), the
   build-up's speed, hold, restart, To the arrival, and **Join battle**, which expands the
   panel to the takeover and freezes the game.
-- **Battle**: a camera that follows the fight (out as a wave arrives, in as it closes); each
+- **Battle**: one frame held from start to end, the field to just past the fleet's leash, a
+  wave entering from beyond its edge (Matt, 213: the ships move, the frame doesn't), the
+  ships drawn bigger than the build-up's least sizes (Matt, 213); each
   type its own silhouette and color, the enemy's in reds; each ability its effect. A damaged
   ship shows a hull bar; the dead burst. Pointing at a ship draws its reach circles.
   Readouts: wave N of 5, the share destroyed, the next wave's countdown, humanity's ships

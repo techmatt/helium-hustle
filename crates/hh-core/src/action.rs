@@ -58,7 +58,7 @@ pub enum Action {
     BeginSuperTimeline,
 }
 
-/// The debug menu's cheats. JSON: `{"type": "cheat", "cheat": {"kind": "grant",
+/// The debug cheats (`cheat.rs`). JSON: `{"type": "cheat", "cheat": {"kind": "grant",
 /// "resource": "credits", "amount": "500"}}`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
