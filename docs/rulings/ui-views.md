@@ -39,6 +39,16 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
     retirement plays out on the Timeline: Retire, anywhere (in the mock: its Retire button
     and the state strip's Mid-retirement), opens it, grows the gap over about 1.5 s, then
     pins the finished run's summary with Continue. Timeline comparison is paged: not built.
+  - **Earth Tech, round 2 (Matt, 2026-12-03; 220).** The design's four categories (Industry,
+    Space, Society; Fringe locked in Act 2). Three sources: Passive even across all (default: the open ones); Focus,
+    1% of passive per positive ideology rank summed (negatives nothing), to the checked;
+    Active even across the checked, times Rationalist. Checkboxes stay, drawn as each
+    category's emblem in the Cortex's language, lit when checked; nodes are Cortex nodes with
+    hover cards (what a node gave and when). An either/or node is a "Pick one" socket: until
+    picked the category banks points, its next node waits and the nav shows the green dot;
+    the pick holds for the timeline. Header: Passive, Focus, Active tiles; a collapsible
+    breakdown; no Unlocks log or NEXT callouts, a time-to-go under each next node.
+    Placeholders stay labeled. Spec and defaults: [ui/earth-tech.md](../ui/earth-tech.md).
 - **Space battle (Matt, 2026-12-02; 208).** A mock takeover to see whether a cheap model
   carries a picture worth watching; spec [ui/battle.md](../ui/battle.md). Waves, the
   mothership in about wave 5 (destroying it wins); one loss condition, humanity's forces at

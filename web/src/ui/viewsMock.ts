@@ -5,7 +5,7 @@
 // earthTechData.ts), and wiring a real system in swaps only that source. Nothing here is
 // saved: a reload resets it.
 
-import { placeholderEarthTech, type EarthTechSource } from './earthTechData';
+import { LATER_PICKS, placeholderEarthTech, waitingBranches, type EarthTechSource } from './earthTechData';
 import { RETIRE_YEARS, placeholderTimeline, type TimelineSource } from './timelineData';
 
 /** Which of the views' states the placeholder data shows. */
@@ -26,11 +26,27 @@ export const viewsMock = {
   retireStartedMs: 0,
   /** The timeline the mid-retirement state retires from (Retire clicked in a later one). */
   retireFromLater: false,
-  /** The Earth Tech categories active output goes to (none: spread across all). */
-  checked: new Set<string>(['materials', 'computing']),
+  /** The Earth Tech categories Focus and Active go to (none: Focus redirects nothing, Active
+   * spreads across all open ones). */
+  checked: new Set<string>(['industry', 'space']),
   /** Earth Tech nodes the debug button has fired, on top of the scenario's. */
   fired: new Set<string>(),
+  /** Earth Tech branches picked, with their part, one map per placeholder timeline (the
+   * data shown, `mockIsLater`): a pick holds for the timeline. */
+  picks: { first: new Map<string, 0 | 1>(), later: new Map<string, 0 | 1>(Object.entries(LATER_PICKS)) },
+  /** Earth Tech's debug toggle: every ideology rank at 20 (Focus at its 60%). */
+  maxIdeology: false,
 };
+
+/** Resets the Earth Tech placeholder's per-timeline state: nothing fired, no picks but the
+ * later timeline's earlier one. */
+function resetEarthTech(): void {
+  viewsMock.fired.clear();
+  viewsMock.picks = { first: new Map(), later: new Map(Object.entries(LATER_PICKS)) };
+}
+
+/** The picks of the timeline the placeholder shows. */
+const shownPicks = () => (mockIsLater() ? viewsMock.picks.later : viewsMock.picks.first);
 
 const listeners = new Set<() => void>();
 
@@ -63,7 +79,8 @@ export function openBattle(): void {
  * retirement plays out there, wherever Retire was clicked. */
 export function setScenario(sc: MockScenario, nowMs: number, fromLater = mockIsLater()): void {
   const prev = viewsMock.scenario;
-  if (sc !== prev) viewsMock.fired.clear();
+  // A retirement still shows the timeline it ends; Continue (a new state) resets it.
+  if (sc !== prev && sc !== 'retiring') resetEarthTech();
   viewsMock.scenario = sc;
   if (sc === 'retiring') {
     // A retirement restarted mid-way keeps the state it first retired from.
@@ -119,5 +136,21 @@ export const earthTechSource: EarthTechSource = {
       later: mockIsLater(),
       checked: viewsMock.checked,
       fired: viewsMock.fired,
+      picks: shownPicks(),
+      maxIdeology: viewsMock.maxIdeology,
     }),
 };
+
+/** Picks a branch's part; a pick holds for the timeline, so a picked branch ignores another. */
+export function pickBranch(id: string, part: 0 | 1): void {
+  const picks = shownPicks();
+  if (picks.has(id)) return;
+  picks.set(id, part);
+  mockChanged();
+}
+
+/** A branch waits for the player's pick: Earth Tech's nav tile shows the green dot. */
+export function earthTechWaiting(): boolean {
+  const d = earthTechSource.read();
+  return d !== null && waitingBranches(d).length > 0;
+}

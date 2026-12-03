@@ -57,11 +57,14 @@
   /* The art: the starry sky over the middle column. */
   --star: transparent;
   --sky: #e9e6df;
-  /* Earth Tech categories (179, placeholders): fills and swatches only, never text. */
-  --et-materials: #c0813d;
-  --et-energy: #d8ac1c;
-  --et-computing: #7a68d6;
-  --et-spaceflight: #3c9e8f;
+  /* Earth Tech categories (220: the Cortex mock's sector colors, Industry its Logistics,
+     Space its Serenity, Society its Logic, Fringe its Vigilance). */
+  --et-industry: #b86e00;
+  --et-space: #2f6bc9;
+  --et-society: #23864a;
+  --et-fringe: #7b4bc0;
+  /* The Timeline's energy series. */
+  --tl-energy: #d8ac1c;
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
@@ -111,10 +114,11 @@
   --shadow: rgb(0 0 0 / 50%);
   --star: rgb(255 255 255 / 55%);
   --sky: #111114;
-  --et-materials: #d79a58;
-  --et-energy: #e9c349;
-  --et-computing: #9a8bf2;
-  --et-spaceflight: #4fbfae;
+  --et-industry: #f5a524;
+  --et-space: #8ab4f8;
+  --et-society: #62d98b;
+  --et-fringe: #c39bf0;
+  --tl-energy: #e9c349;
 }
 :root {
   --font-head: 'Rajdhani', 'Bahnschrift', sans-serif;
@@ -3601,10 +3605,10 @@ button.go:hover:not(:disabled) {
   stroke-width: 1.6;
 }
 .tl-res.res-energy .tl-res-area {
-  fill: var(--et-energy);
+  fill: var(--tl-energy);
 }
 .tl-res.res-energy .tl-res-line {
-  stroke: var(--et-energy);
+  stroke: var(--tl-energy);
 }
 .tl-res.res-he3 .tl-res-area {
   fill: var(--accent);
@@ -3684,50 +3688,71 @@ button.go:hover:not(:disabled) {
   box-shadow: inset 3px 0 0 var(--accent);
 }
 
-/* -- Earth Tech -- */
-.et-head {
-  gap: 28px;
-  flex-wrap: wrap;
+/* -- Earth Tech (220: the Cortex mock's language, CortexMock.tsx's --cx-* tokens copied as
+   --et-* ones, light here, dark under :root[data-theme='dark'] below) -- */
+.et-view {
+  --et-ground: #efede8; --et-sock: #fbfaf7; --et-bezel-c: #8c867c; --et-locked-fill: #e7e4de; --et-locked-bezel: #b5afa4;
+  --et-locked-a: 0.55; --et-other-fill: #ebe8e2; --et-part-hov: #f6ead6; --et-edge: #a39d92; --et-glow-a: 0.4;
+  --et-hi-mix: 62%; --et-fill-edge-a: 0.85; --et-e-glow-a: 0.18; --et-pulse: #ffffff; --et-owned-glyph: #ffffff;
+  --et-owned-ring: #ffffff; --et-hover: #14120f; --et-tip-bg: #fdfcfa; --et-tip-line: #b9b3a8; --et-tip-shadow: rgb(0 0 0 / 22%);
+  --et-tip-sep: #e0dbd2; --et-pick-bg: #8f5600; --et-pick-text: #ffffff; --et-ink-mix: 70%; --et-ok: #1f7a42; --et-own: #8f5600;
+  --et-muted: #625d55; --et-ph: #7d776d;
 }
-.et-stat {
+:root[data-theme='dark'] .et-view {
+  --et-ground: #15181d; --et-sock: #0c0f13; --et-bezel-c: #64717e; --et-locked-fill: #111419; --et-locked-bezel: #343e48;
+  --et-locked-a: 0.45; --et-other-fill: #0e1115; --et-part-hov: #1f2a36; --et-edge: #4a5662; --et-glow-a: 0.55;
+  --et-hi-mix: 0%; --et-fill-edge-a: 0.7; --et-e-glow-a: 0.22; --et-pulse: #ffffff; --et-owned-glyph: #0a0f15;
+  --et-owned-ring: #ffffff; --et-hover: #ffffff; --et-tip-bg: #1a2028; --et-tip-line: #3f4c59; --et-tip-shadow: rgb(0 0 0 / 60%);
+  --et-tip-sep: #2c3742; --et-pick-bg: #ffd27a; --et-pick-text: #0a0f15; --et-ink-mix: 100%; --et-ok: #7ee2a0; --et-own: #ffd27a;
+  --et-muted: #9aa8b5; --et-ph: #75828e;
+}
+.et-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+/* The header: three tiles. */
+.et-head {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.et-tile {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
+  padding: 10px 14px;
+  background: var(--et-ground);
+  border: 1px solid var(--line);
+  border-radius: 6px;
 }
-.et-big {
+.et-tile-num {
   font-family: var(--font-head);
-  font-size: 30px;
+  font-size: 24px;
   font-weight: 700;
-  line-height: 1.05;
-  font-variant-numeric: tabular-nums;
 }
-.et-mid {
-  font-family: var(--font-mono);
-  font-size: 17px;
+.et-tile-sub {
+  font-size: 14px;
   font-weight: 600;
-  line-height: 1.5;
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  color: var(--muted);
 }
 .et-mult {
-  font-family: var(--font-body);
+  font-family: var(--font-body, inherit);
   font-size: 12px;
   font-weight: 600;
-  color: var(--axis-rationalist);
-  border: 1px solid var(--axis-rationalist);
-  border-radius: 10px;
-  padding: 0 8px;
-  white-space: nowrap;
+  color: var(--et-own);
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 0 5px;
+  vertical-align: middle;
 }
 .et-hint {
   margin: 0;
-  padding: 7px 12px;
-  background: var(--banner);
-  border-left: 3px solid var(--accent);
-  border-radius: 3px;
   font-size: 13px;
+  color: var(--muted);
 }
+/* One row a category, on the Cortex's plain ground, tinted with the category's color. */
 .et-rows {
   display: flex;
   flex-direction: column;
@@ -3735,247 +3760,429 @@ button.go:hover:not(:disabled) {
 }
 .et-row {
   display: grid;
-  grid-template-columns: 170px minmax(0, 1fr);
-  flex-direction: row;
+  grid-template-columns: 200px minmax(0, 1fr);
   align-items: center;
-  gap: 18px;
-  padding: 10px 18px 10px 12px;
-  border-left: 4px solid var(--cat);
+  min-height: 128px;
+  padding: 6px 12px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--cat) 10%, var(--et-ground)), var(--et-ground) 60%);
+  border: 1px solid color-mix(in srgb, var(--cat) 30%, var(--line));
+  border-left: 3px solid color-mix(in srgb, var(--cat) 45%, transparent);
+  border-radius: 6px;
 }
 .et-row.checked {
-  background: linear-gradient(90deg, var(--hover), var(--card) 190px);
+  border-left-color: var(--cat);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--cat) 18%, var(--et-ground)), var(--et-ground) 70%);
 }
 .et-label {
   display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.et-label-text {
+  display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
 }
 .et-name {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--font-head);
-  font-size: 17px;
   font-weight: 700;
-  cursor: pointer;
-  user-select: none;
-}
-.et-name input {
-  margin: 0;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--cat) var(--et-ink-mix), var(--text));
 }
 .et-rate {
   font-family: var(--font-mono);
   font-size: 13px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
 }
-.et-active-dot {
-  width: 7px;
-  height: 7px;
+.et-row.locked .et-rate {
+  font-family: inherit;
+  color: var(--muted);
+}
+/* The emblem: the category's checkbox, a Cortex socket lit when checked. */
+.et-emblem {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  line-height: 0;
   border-radius: 50%;
-  background: var(--pos);
 }
-.et-track-wrap {
+.et-emblem:disabled {
+  cursor: default;
+}
+.et-emblem .et-glyph {
+  fill: currentColor;
+  opacity: 0.6;
+}
+.et-emblem.lit .et-glyph {
+  fill: var(--et-owned-glyph);
+  opacity: 1;
+}
+.et-emblem .et-disc {
+  stroke-opacity: 0.6;
+  stroke-dasharray: 3 3;
+}
+.et-emblem.lit .et-disc {
+  stroke: var(--et-owned-ring);
+  stroke-dasharray: none;
+}
+.et-emblem.lit .et-bezel {
+  stroke: currentColor;
+  stroke-width: 2.4;
+}
+.et-emblem:disabled .et-disc {
+  fill: var(--et-locked-fill);
+  stroke-opacity: var(--et-locked-a);
+}
+.et-emblem:disabled .et-bezel {
+  fill: var(--et-locked-fill);
+  stroke: var(--et-locked-bezel);
+}
+.et-emblem:disabled .et-glyph {
+  fill: var(--muted);
+}
+.et-emblem:hover:not(:disabled) .et-bezel,
+.et-emblem:focus-visible .et-bezel {
+  stroke: var(--et-hover);
+}
+/* Sockets, lines, states: the Cortex's. */
+.et-bezel {
+  fill: var(--et-sock);
+  stroke: var(--et-bezel-c);
+  stroke-width: 2;
+}
+.et-disc {
+  fill: var(--et-sock);
+  stroke: currentColor;
+  stroke-width: 2.2;
+}
+.et-halo {
+  pointer-events: none;
+}
+.et-chain {
   position: relative;
-  height: 104px;
+  height: 118px;
 }
-.et-track {
+.et-lines {
   position: absolute;
   left: 0;
   right: 0;
-  top: 52px;
-  height: 8px;
-  border-radius: 4px;
-  background: var(--track);
-  overflow: hidden;
+  top: 23px;
+  width: 100%;
+  height: 10px;
+  overflow: visible;
 }
-.et-fill {
-  height: 100%;
-  background: var(--cat);
-  border-radius: 4px;
+.et-lines line {
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
 }
-.et-node {
+.et-line {
+  stroke: var(--et-edge);
+  stroke-width: 2;
+}
+.et-row.locked .et-line {
+  stroke-dasharray: 3 5;
+}
+.et-line-glow {
+  stroke: var(--cat);
+  stroke-opacity: var(--et-e-glow-a);
+  stroke-width: 9;
+}
+.et-line-lit {
+  stroke: var(--cat);
+  stroke-width: 3;
+}
+.et-line-pulse {
+  stroke: var(--et-pulse);
+  stroke-width: 2;
+  stroke-opacity: 0.7;
+  stroke-dasharray: 6 60;
+  animation: et-flow 2.6s linear infinite;
+}
+@keyframes et-flow {
+  from {
+    stroke-dashoffset: 66;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.et-n {
   position: absolute;
-  top: 56px;
-  width: 0;
-  height: 0;
+  top: 2px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 128px;
   outline: none;
-  /* The reset for the reached nodes' buttons. */
-  border: none;
-  padding: 0;
-  background: none;
-  font: inherit;
-  color: var(--text);
 }
-button.et-node:hover:not(:disabled) {
-  background: none;
+/* A hovered node's card over every other node's label. */
+.et-n:hover,
+.et-n:focus-within {
+  z-index: 7;
 }
-.et-dot {
-  position: absolute;
-  left: -12px;
-  top: -12px;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--card);
-  border: 1.5px solid var(--btn-line);
-  color: var(--muted);
-  transition: transform 120ms ease-out;
+.et-socket {
+  display: block;
+  overflow: visible;
+  outline: none;
 }
-.et-node.reached .et-dot {
-  background: var(--cat);
-  border-color: var(--cat);
-  color: var(--card);
+.et-socket .kind-icon,
+.et-socket path[pointer-events] {
+  stroke: currentColor;
 }
-.et-node.unknown .et-dot {
-  border-style: dashed;
-}
-.et-node.next .et-dot {
-  left: -16px;
-  top: -16px;
-  width: 32px;
-  height: 32px;
-  border: 2.5px solid var(--cat);
-  color: var(--text);
-  box-shadow: 0 0 0 4px var(--card), 0 0 0 6px var(--cat);
-}
-.et-node:hover .et-dot,
-.et-node:focus-visible .et-dot {
-  transform: scale(1.15);
-  border-color: var(--accent);
-}
-.et-nlabel {
-  position: absolute;
-  top: 15px;
-  left: 0;
-  transform: translateX(-50%);
-  max-width: 118px;
-  font-size: 11.5px;
-  line-height: 1.2;
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: flex;
-  flex-direction: column;
-  pointer-events: none;
-}
-.et-nlabel.low {
-  top: 30px;
-}
-.et-node.reached .et-nlabel {
-  font-weight: 600;
-}
-.et-node.seen .et-nlabel,
-.et-node.unknown .et-nlabel {
-  color: var(--muted);
-}
-.et-seen {
-  font-size: 10.5px;
-  color: var(--muted);
-  font-weight: 400;
-  font-style: italic;
-}
-.et-next {
-  position: absolute;
-  bottom: 22px;
-  left: 0;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  white-space: nowrap;
-  padding: 3px 9px;
-  background: var(--card);
-  border: 1px solid var(--cat);
-  border-radius: 4px;
-  box-shadow: 0 1px 4px var(--shadow);
-  pointer-events: none;
-  line-height: 1.25;
-}
-.et-next.far {
-  transform: translateX(calc(-100% + 18px));
-  align-items: flex-end;
-}
-.et-next.near {
-  transform: translateX(-18px);
-  align-items: flex-start;
-}
-.et-next-kicker {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--muted);
-}
-.et-next-name {
-  /* 600: Plex Sans ships no 700 (qa *assets*, 204). */
-  font-weight: 600;
+.et-q {
+  fill: currentColor;
   font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+  opacity: 0.8;
 }
-.et-next-line {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
+.et-reached .et-disc {
+  stroke: var(--et-owned-ring);
+  stroke-opacity: 0.6;
 }
-.et-tip {
-  display: none;
-  position: absolute;
-  bottom: 22px;
-  left: 0;
-  transform: translateX(-50%);
-  z-index: 6;
-  width: 230px;
-  flex-direction: column;
-  gap: 2px;
-  padding: 7px 10px;
-  background: var(--card);
-  border: 1px solid var(--accent);
-  border-radius: 4px;
-  box-shadow: 0 4px 14px var(--shadow);
-  font-size: 12.5px;
-  text-align: left;
-  white-space: normal;
+.et-reached .et-bezel,
+.et-waiting .et-bezel {
+  stroke: currentColor;
 }
-.et-tip.far {
-  transform: translateX(calc(-100% + 18px));
+.et-reached:not(.et-branch) .et-socket path[pointer-events] {
+  stroke: var(--et-owned-glyph);
 }
-.et-tip.near {
-  transform: translateX(-18px);
+.et-next .et-bezel,
+.et-held .et-bezel {
+  stroke: currentColor;
+  stroke-dasharray: 4 3;
 }
-.et-node:hover .et-tip,
-.et-node:focus-visible .et-tip {
-  display: flex;
+.et-seen .et-socket,
+.et-unknown .et-socket {
+  opacity: 0.75;
 }
-.et-node:hover .et-next,
-.et-node:focus-visible .et-next {
-  visibility: hidden;
+.et-locked .et-disc,
+.et-locked .et-slice {
+  fill: var(--et-locked-fill);
+  stroke-opacity: var(--et-locked-a);
+  stroke-width: 1.4;
 }
-button.et-node {
+.et-locked .et-bezel {
+  fill: var(--et-locked-fill);
+  stroke: var(--et-locked-bezel);
+}
+.et-locked .et-socket {
+  opacity: 0.7;
+}
+/* A branch: the Cortex's split socket, two slices. */
+.et-slice {
+  fill: var(--et-sock);
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.et-part.other .et-slice {
+  fill: var(--et-other-fill);
+  stroke-opacity: 0.45;
+}
+.et-part.other path[pointer-events] {
+  opacity: 0.45;
+}
+.et-part.taken path[pointer-events] {
+  stroke: var(--et-owned-glyph);
+}
+.et-waiting .et-part {
   cursor: pointer;
 }
-.et-feed {
-  padding: 10px 14px;
+.et-waiting .et-part.hov .et-slice,
+.et-waiting .et-part:hover .et-slice {
+  fill: var(--et-part-hov);
 }
-.et-feed h3 {
-  font-size: 16px;
+.et-waiting .et-part:focus-visible .et-slice {
+  stroke: var(--et-hover);
+  stroke-width: 2.6;
 }
-.et-feed ul {
-  list-style: none;
-  margin: 4px 0 0;
-  padding: 0;
-  font-size: 13px;
+.et-part {
+  outline: none;
+}
+.et-waiting .et-halo {
+  animation: et-pulse 2.4s ease-in-out infinite alternate;
+}
+@keyframes et-pulse {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.et-pick-one {
+  position: absolute;
+  top: -12px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--cat) var(--et-ink-mix), var(--text));
+  white-space: nowrap;
+}
+.et-click .et-socket {
+  cursor: pointer;
+}
+.et-n:hover .et-bezel,
+.et-socket:focus-visible .et-bezel {
+  stroke: var(--et-hover);
+  stroke-width: 2.4;
+}
+/* The label under a node: its name, threshold, and under the next node its time to go. */
+.et-nlabel {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  align-items: center;
+  text-align: center;
+  font-size: 11.5px;
+  line-height: 1.25;
+  gap: 1px;
 }
-.et-feed-year {
-  font-family: var(--font-mono);
+.et-nname {
+  font-weight: 600;
+}
+.et-seen .et-nname,
+.et-unknown .et-nname,
+.et-locked .et-nname,
+.et-held .et-nname {
   color: var(--muted);
-  margin-right: 6px;
+  font-weight: 500;
 }
+.et-nmeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.et-seen-in {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.et-togo {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--cat) var(--et-ink-mix), var(--text));
+}
+.et-togo.held {
+  color: var(--et-own);
+}
+/* The hover card: the Cortex's tooltip. */
+.et-card {
+  display: none;
+  position: absolute;
+  bottom: calc(100% - 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  width: 260px;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  background: var(--et-tip-bg);
+  border: 1px solid var(--et-tip-line);
+  border-radius: 5px;
+  box-shadow: 0 6px 22px var(--et-tip-shadow);
+  font-size: 12.5px;
+  text-align: left;
+  pointer-events: none;
+}
+.et-n.side-l:first-child .et-card,
+.et-lines + .et-n .et-card {
+  left: 0;
+  transform: none;
+}
+.et-n.side-r .et-card {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+/* The first row's cards open downward, clear of the view's top edge. */
+.et-row:first-child .et-card {
+  bottom: auto;
+  top: 54px;
+}
+.et-n:hover .et-card,
+.et-n:focus-within .et-card {
+  display: flex;
+}
+.et-card-kind {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+.et-card-name {
+  font-size: 15px;
+  font-weight: 700;
+}
+.et-card-parts {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.et-card-parts span {
+  font-size: 11px;
+  padding: 0 5px;
+  border: 1px solid var(--et-tip-line);
+  border-radius: 3px;
+  color: var(--et-muted);
+}
+.et-card-parts .cur {
+  color: var(--text);
+  border-color: var(--et-muted);
+}
+.et-card-parts .picked {
+  color: var(--et-pick-text);
+  background: var(--et-pick-bg);
+  border-color: var(--et-pick-bg);
+}
+.et-card-gave {
+  font-size: 12px;
+  color: var(--et-own);
+}
+.et-card-cost {
+  font-size: 11.5px;
+  color: var(--et-muted);
+}
+.et-card-why {
+  font-size: 12px;
+  border-top: 1px solid var(--et-tip-sep);
+  padding-top: 4px;
+  margin-top: 2px;
+  color: var(--et-muted);
+}
+.et-card-why.ok {
+  color: var(--et-ok);
+}
+.et-card-why.own {
+  color: var(--et-own);
+}
+.et-card-ph {
+  font-size: 10.5px;
+  font-style: italic;
+  color: var(--et-ph);
+}
+/* The income breakdown (folded, as Stats' sections). */
+.et-breakdown .et-sum td {
+  font-weight: 600;
+  border-top: 1px solid var(--line);
+}
+.et-breakdown td.et-sum {
+  font-weight: 600;
+}
+.et-bycat th {
+  text-align: right;
+}
+@media (prefers-reduced-motion: reduce) {
+  .et-line-pulse,
+  .et-waiting .et-halo {
+    animation: none;
+  }
+}
+/* An unlock's popup (the debug button fires one). */
 .et-popup {
   position: fixed;
   right: 24px;

@@ -6,7 +6,22 @@ import { boredomText, commandTip, dateText, delta, fillRate, held, num, perDay, 
 import { inPanelOrder, panelEntries } from '../src/ui/resourceOrder.ts';
 import { navSlots } from '../src/ui/navSlots.ts';
 import { clusterPins, headerParts, placeholderTimeline, proportional, resourcesAt, sampleAt } from '../src/ui/timelineData.ts';
-import { activeShare, categoryRate, etaDays, etaText, nextNode, nodeLabel, nodeToFire, placeholderEarthTech } from '../src/ui/earthTechData.ts';
+import {
+  LATER_PICKS,
+  etaDays,
+  etaText,
+  focusShare,
+  gaveText,
+  heldBy,
+  income,
+  isWaiting,
+  nextNode,
+  nodeLabel,
+  nodeToFire,
+  placeholderEarthTech,
+  toGoText,
+  waitingBranches,
+} from '../src/ui/earthTechData.ts';
 import { grownSizes, packSections } from '../src/ui/sectionPack.ts';
 import { padState, padsShortOfFuel, shortOfFuelText } from '../src/ui/padState.ts';
 import { offeredSpeed, speedsOffered } from '../src/speeds.ts';
@@ -550,32 +565,60 @@ edits += 4;
   edits += 25;
 }
 {
-  const d = placeholderEarthTech({ hidden: false, later: false, checked: new Set(['materials']), fired: new Set() });
-  assert.equal(placeholderEarthTech({ hidden: true, later: false, checked: new Set(), fired: new Set() }), null);
-  const [mat, en] = d.categories;
-  // Active output (×1.3 Rationalist) goes to the checked categories only...
-  assert.equal(activeShare(d, mat), 4 * 1.3);
-  assert.equal(activeShare(d, en), 0);
-  assert.equal(categoryRate(d, en), en.passive);
-  // ...or, none checked, evenly to all.
-  const none = placeholderEarthTech({ hidden: false, later: false, checked: new Set(), fired: new Set() });
-  assert.equal(activeShare(none, none.categories[1]), (4 * 1.3) / 4);
-  // The first timeline: every unreached node is ??; a later one names those seen before.
+  // Earth Tech (220): three sources, four categories, branches that wait for a pick.
+  const et = (o = {}) =>
+    placeholderEarthTech({ hidden: false, later: false, checked: new Set(['industry']), fired: new Set(), picks: new Map(), maxIdeology: false, ...o });
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
+  assert.equal(et({ hidden: true }), null);
+  const d = et();
+  assert.deepEqual(d.categories.map((c) => c.id), ['industry', 'space', 'society', 'fringe']);
+  // Focus: 1% per positive rank, negatives give nothing (8, −3, 12: 20%); all at 20: 60%.
+  near(focusShare(d), 0.2);
+  near(focusShare(et({ maxIdeology: true })), 0.6);
+  const inc = income(d);
+  const [ind, sp, , fr] = d.categories;
+  // Passive spreads evenly over the open three, less Focus's share; Focus goes to the checked.
+  near(inc.byCategory.space.passive, (2.4 * 0.8) / 3);
+  near(inc.byCategory.industry.focus, 2.4 * 0.2);
+  near(inc.byCategory.space.focus, 0);
+  // Active times Rationalist goes to the checked only; locked Fringe gets nothing.
+  near(inc.byCategory.industry.active, 4 * d.rationalist);
+  near(inc.byCategory.space.active, 0);
+  near(inc.byCategory.fringe.total, 0);
+  near(Object.values(inc.byCategory).reduce((a, b) => a + b.total, 0), 2.4 + 4 * d.rationalist);
+  // Nothing checked: Focus redirects nothing, Active spreads over the open categories.
+  const none = income(et({ checked: new Set() }));
+  near(none.focus, 0);
+  near(none.byCategory.society.active, (4 * d.rationalist) / 3);
+  // The first timeline: Industry's 1,300 branch is reached and waits; its next node waits too.
+  assert.ok(isWaiting(ind.nodes[3]));
+  assert.equal(heldBy(ind), ind.nodes[3]);
+  assert.equal(nextNode(ind).threshold, 1600);
+  assert.equal(toGoText(ind, 5, 365), 'waits for your pick');
+  assert.equal(waitingBranches(d).length, 1);
+  // A pick lets the category on; it gives its part's unlock.
+  const picked = et({ picks: new Map([['industry:3', 1]]) });
+  assert.equal(waitingBranches(picked).length, 0);
+  assert.equal(gaveText(picked.categories[0].nodes[3]), '+15% storage');
+  assert.ok(picked.categories[0].nodes[3].gaveYear > 2120);
+  // The first timeline: every unreached node is ??; a later one names those seen before and
+  // arrives with Industry's pick made and Space's 1,200 branch waiting.
   assert.ok(d.categories.every((c) => c.nodes.every((n) => n.reached || nodeLabel(n).unknown)));
-  const later = placeholderEarthTech({ hidden: false, later: true, checked: new Set(), fired: new Set() });
+  const later = et({ later: true, picks: new Map(Object.entries(LATER_PICKS)) });
   assert.ok(later.categories.some((c) => c.nodes.some((n) => !n.reached && nodeLabel(n).seen)));
-  // The next node, its ETA, and the debug button's pick (a blueprint or project first).
-  const n = nextNode(mat);
-  assert.equal(n.threshold, 800);
-  assert.equal(etaDays(mat, n, 2), Math.ceil((800 - mat.points) / 2));
-  assert.equal(etaDays(mat, n, 0), null);
-  assert.equal(etaText(100, 365), 'in 100 days');
-  assert.equal(etaText(730, 365), 'in 2.0 years');
+  assert.deepEqual(waitingBranches(later).map((w) => w.n.id), ['space:3']);
+  assert.equal(fr.locked !== null && fr.nodes.every((n) => !n.reached) && !fr.checked, true);
+  // ETA and the debug button: never past a waiting branch, never in a locked category.
+  const n = nextNode(sp);
+  assert.equal(etaDays(sp, n, 2), Math.ceil((n.threshold - sp.points) / 2));
+  assert.equal(etaDays(sp, n, 0), null);
+  assert.equal(etaText(100, 365), '100 days');
+  assert.equal(etaText(730, 365), '2.0 years');
   const f = nodeToFire(d);
-  assert.ok(f.n.kind === 'blueprint' || f.n.kind === 'project');
-  const fired = placeholderEarthTech({ hidden: false, later: false, checked: new Set(), fired: new Set([f.n.id]) });
-  assert.ok(fired.feed.some((l) => l.id === f.n.id));
-  edits += 14;
+  assert.ok(f.c.id !== 'industry' && f.c.id !== 'fringe');
+  assert.equal(f.n, nextNode(f.c));
+  assert.ok(et({ fired: new Set([f.n.id]) }).categories.find((c) => c.id === f.c.id).nodes.find((x) => x.id === f.n.id).reached);
+  edits += 31;
 }
 
 console.log(`unit ok (${cases.length + 4 + edits + pictures.length + act1.length} checks)`);

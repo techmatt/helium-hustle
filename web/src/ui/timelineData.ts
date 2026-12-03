@@ -234,11 +234,13 @@ export function proportional(days: number[], from: number, to: number): [number,
 
 // ---- the placeholder ----
 
+// Earth Tech's four categories (220, as earthTechData.ts); Fringe is locked in Act 2, so its
+// points stay 0 here.
 const CATEGORIES = [
-  { id: 'materials', name: 'Materials' },
-  { id: 'energy', name: 'Energy' },
-  { id: 'computing', name: 'Computing' },
-  { id: 'spaceflight', name: 'Spaceflight' },
+  { id: 'industry', name: 'Industry' },
+  { id: 'space', name: 'Space' },
+  { id: 'society', name: 'Society' },
+  { id: 'fringe', name: 'Fringe' },
 ];
 
 const ARRIVAL = 2220;
@@ -285,7 +287,7 @@ function gap(id: string, start: number, end: number, years: number | null, act1 
 /** Earth Tech from `from` to `to`, a sample a year, each category on its own curve. */
 function techSamples(from: number, to: number, seed: number): TechSample[] {
   const out: TechSample[] = [];
-  const rates = [9, 6, 11, 4].map((r, i) => r + ((seed * (i + 3)) % 5));
+  const rates = [9, 6, 11, 0].map((r, i) => (r ? r + ((seed * (i + 3)) % 5) : 0));
   for (let y = from; y <= to + 1e-9; y += 1) {
     const t = y - from;
     out.push({ year: y, values: rates.map((r, i) => Math.round(r * t + 0.35 * r * t * t * (i === 2 ? 1.3 : 1))) });
@@ -339,9 +341,9 @@ function firstTimeline(now: number, retiringFor: number | null, past = false): T
     { id: 'p2', kind: 'project', name: 'Lunar Cartography', year: at(1420), opened: 'Survey bonus (global)' },
     { id: 'tel', kind: 'project', name: 'Deep Space Telescope', year: ACT1_END, opened: 'The swarm sighted; the calendar starts' },
     { id: 'p3', kind: 'project', name: 'Blueprint Archive', year: 2129.4, opened: 'Blueprints kept across timelines' },
-    { id: 'e1', kind: 'earth', name: 'Regolith Sintering', year: 2124.2, opened: 'A Materials blueprint' },
-    { id: 'e2', kind: 'earth', name: 'Grid Coupling', year: 2131.7, opened: 'An Energy research' },
-    { id: 'e3', kind: 'earth', name: 'Neural Lattice', year: 2132.4, opened: 'A Computing building' },
+    { id: 'e1', kind: 'earth', name: 'Prefab Habitats', year: 2124.2, opened: 'An Industry blueprint' },
+    { id: 'e2', kind: 'earth', name: 'Staged Burns', year: 2131.7, opened: 'A Space research' },
+    { id: 'e3', kind: 'earth', name: 'Mass Media', year: 2132.4, opened: 'A Society research' },
   ];
   return {
     number: 1,
@@ -381,12 +383,12 @@ function laterTimeline(number: number, now: number, retiringFor: number | null, 
   const pins: Pin[] = [
     { id: `t${number}p1`, kind: 'project', name: 'Deep Space Telescope rebuilt', year: 2104 + o / 2, opened: 'Its bonus again' },
     { id: `t${number}r1`, kind: 'research', name: 'Programming', year: 2101.2, opened: 'The Programs view (kept knowledge: fast)' },
-    { id: `t${number}e1`, kind: 'earth', name: 'Regolith Sintering', year: 2106 + o, opened: 'A Materials blueprint' },
+    { id: `t${number}e1`, kind: 'earth', name: 'Prefab Habitats', year: 2106 + o, opened: 'An Industry blueprint' },
     { id: `t${number}r2`, kind: 'research', name: 'Speculator Analysis', year: 2115.3 + o, opened: 'The speculators read' },
     { id: `t${number}p2`, kind: 'project', name: 'Universal Research Archive', year: 2117 + o, opened: 'Research kept across timelines' },
-    { id: `t${number}e2`, kind: 'earth', name: 'Orbital Foundry', year: 2121.5 + o, opened: 'A Spaceflight project' },
-    { id: `t${number}e3`, kind: 'earth', name: 'Grid Coupling', year: 2122.1 + o, opened: 'An Energy research' },
-    { id: `t${number}e4`, kind: 'earth', name: 'Neural Lattice', year: 2122.6 + o, opened: 'A Computing building' },
+    { id: `t${number}e2`, kind: 'earth', name: 'Heavy Pad', year: 2121.5 + o, opened: 'A Space blueprint' },
+    { id: `t${number}e3`, kind: 'earth', name: 'Lunar Concrete', year: 2122.1 + o, opened: 'An Industry pick' },
+    { id: `t${number}e4`, kind: 'earth', name: 'Civic Forum', year: 2122.6 + o, opened: 'A Society building' },
     { id: `t${number}r3`, kind: 'research', name: 'Geopolitical Intelligence', year: 2131.8 + o, opened: 'Earth news in the feed' },
     { id: `t${number}p3`, kind: 'project', name: 'Microwave Power Initiative', year: 2136 + o, opened: 'Energy bonus (global)' },
   ];
