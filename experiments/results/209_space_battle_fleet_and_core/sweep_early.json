@@ -1,0 +1,183 @@
+{
+ "stage": "early",
+ "industry": "1.5",
+ "days": 10950,
+ "seeds": [
+  1,
+  16
+ ],
+ "rule": "best win rate, then enemies destroyed; within 0.15 of that win rate and 0.95 of those destroyed, the most ability kinds firing at once",
+ "pick": {
+  "killed": 110.8125,
+  "kinds_at_once": 1.4162213140521849,
+  "lost_on_wave": {
+   "3": 16
+  },
+  "mix": {
+   "cutter": 1,
+   "picket": 1
+  },
+  "ms_per_battle": 5.330275,
+  "name": "pic1 cut1",
+  "seeds": 16,
+  "ships": 10,
+  "ships_left": 0.0,
+  "win_seconds": null,
+  "wins": 0,
+  "win_rate": 0.0,
+  "se": 0.0625,
+  "mean_wave": 3.0
+ },
+ "rows": [
+  {
+   "killed": 116.4375,
+   "kinds_at_once": 1.3006389776357827,
+   "lost_on_wave": {
+    "3": 16
+   },
+   "mix": {
+    "cutter": 2,
+    "picket": 1
+   },
+   "ms_per_battle": 5.16818125,
+   "name": "pic1 cut2",
+   "seeds": 16,
+   "ships": 10,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 3.0
+  },
+  {
+   "killed": 111.4375,
+   "kinds_at_once": 1.2659709044908285,
+   "lost_on_wave": {
+    "3": 16
+   },
+   "mix": {
+    "cutter": 3,
+    "picket": 1
+   },
+   "ms_per_battle": 4.5828125,
+   "name": "pic1 cut3",
+   "seeds": 16,
+   "ships": 10,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 3.0
+  },
+  {
+   "killed": 111.375,
+   "kinds_at_once": 1.3104333868378812,
+   "lost_on_wave": {
+    "3": 16
+   },
+   "mix": {
+    "cutter": 3,
+    "picket": 2
+   },
+   "ms_per_battle": 4.88834375,
+   "name": "pic2 cut3",
+   "seeds": 16,
+   "ships": 10,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 3.0
+  },
+  {
+   "killed": 110.8125,
+   "kinds_at_once": 1.4162213140521849,
+   "lost_on_wave": {
+    "3": 16
+   },
+   "mix": {
+    "cutter": 1,
+    "picket": 1
+   },
+   "ms_per_battle": 5.330275,
+   "name": "pic1 cut1",
+   "seeds": 16,
+   "ships": 10,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 3.0
+  },
+  {
+   "killed": 108.875,
+   "kinds_at_once": 1.4576481538938877,
+   "lost_on_wave": {
+    "2": 1,
+    "3": 15
+   },
+   "mix": {
+    "cutter": 2,
+    "picket": 3
+   },
+   "ms_per_battle": 4.697850000000001,
+   "name": "pic3 cut2",
+   "seeds": 16,
+   "ships": 10,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 2.9375
+  },
+  {
+   "killed": 106.6875,
+   "kinds_at_once": 1.4612557427258805,
+   "lost_on_wave": {
+    "2": 1,
+    "3": 15
+   },
+   "mix": {
+    "cutter": 1,
+    "picket": 2
+   },
+   "ms_per_battle": 4.556775,
+   "name": "pic2 cut1",
+   "seeds": 16,
+   "ships": 10,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 2.9375
+  },
+  {
+   "killed": 104.9375,
+   "kinds_at_once": 1.5461764705882353,
+   "lost_on_wave": {
+    "2": 1,
+    "3": 15
+   },
+   "mix": {
+    "cutter": 1,
+    "picket": 3
+   },
+   "ms_per_battle": 4.157756249999999,
+   "name": "pic3 cut1",
+   "seeds": 16,
+   "ships": 10,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 2.9375
+  }
+ ]
+}

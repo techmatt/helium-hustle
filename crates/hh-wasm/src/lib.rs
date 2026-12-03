@@ -464,6 +464,68 @@ pub fn replay(record_json: &str) -> Result<String, JsValue> {
     })))
 }
 
+// ---- the space battle (209: hh-core's `battle`, a cheats-only mock in the page) ----
+
+fn battle_rules(config_json: &str) -> Result<hh_core::battle::Rules, JsValue> {
+    hh_core::battle::Rules::from_json(config_json).map_err(err)
+}
+
+fn parse<T: serde::de::DeserializeOwned>(json: &str, what: &str) -> Result<T, JsValue> {
+    serde_json::from_str(json).map_err(|e| err(format!("bad {what} JSON: {e}")))
+}
+
+/// The fleet the two factors build (`hh_core::battle::fleet::build_fleet`): `input_json`
+/// is a `FleetInput`; returns the `Fleet` (each ship with the day it joins).
+#[wasm_bindgen]
+pub fn battle_fleet(config_json: &str, input_json: &str) -> Result<String, JsValue> {
+    let r = battle_rules(config_json)?;
+    let input = parse(input_json, "fleet input")?;
+    hh_core::battle::fleet::build_fleet(&r.cfg, &input).map(|f| to_json(&f)).map_err(err)
+}
+
+/// A whole battle (`hh_core::battle::play`): `start_json` is a `BattleStart` (its seed a
+/// number); returns the `BattleResult`, the same as `hh-sim battle play --json`.
+#[wasm_bindgen]
+pub fn battle_play(config_json: &str, start_json: &str) -> Result<String, JsValue> {
+    let r = battle_rules(config_json)?;
+    let start = parse(start_json, "battle start")?;
+    hh_core::battle::play(&r, &start).map(|res| to_json(&res)).map_err(err)
+}
+
+/// A battle the page steps a tick at a time, reading a `Frame` after each.
+#[wasm_bindgen]
+pub struct BattleSession {
+    rules: hh_core::battle::Rules,
+    battle: hh_core::battle::Battle,
+}
+
+#[wasm_bindgen]
+impl BattleSession {
+    #[wasm_bindgen(constructor)]
+    pub fn new(config_json: &str, start_json: &str) -> Result<BattleSession, JsValue> {
+        let rules = battle_rules(config_json)?;
+        let start = parse(start_json, "battle start")?;
+        let battle = hh_core::battle::new_battle(&rules, &start).map_err(err)?;
+        Ok(BattleSession { rules, battle })
+    }
+
+    /// Plays one tick; returns its frame.
+    pub fn step(&mut self) -> String {
+        hh_core::battle::step(&self.rules, &mut self.battle);
+        self.frame()
+    }
+
+    /// The current tick's frame (positions, hits, deaths, the wave's progress).
+    pub fn frame(&self) -> String {
+        to_json(&self.battle.frame(&self.rules))
+    }
+
+    /// The result so far (`outcome` is `unfinished` until it ends).
+    pub fn result(&self) -> String {
+        to_json(&self.battle.result())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

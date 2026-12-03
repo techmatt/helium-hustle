@@ -10,6 +10,7 @@ use std::fmt::Write as _;
 pub mod agents;
 pub mod autopilot;
 pub mod axes;
+pub mod battle;
 pub mod career;
 pub mod checkpoints;
 pub mod experiment;
@@ -40,6 +41,7 @@ pub const USAGE: &str = "usage:
   hh-sim scenarios
   hh-sim gates                                     what each quest opens (unlocks, requires, research shown, projects, Earth techs)
   hh-sim golden
+  hh-sim battle play|fleet|sweep ...                the space battle (209, hh-core's `battle`): `hh-sim battle help` for its options
   hh-sim params [--config F] [--write]             each module's param table from the registry (--write: into docs/rules/)
   hh-sim objectives SCENARIO.json [--config F] [--seed S] [--ticks N]
   hh-sim ladder [SPEC.json] [GRID]                 the agent ladder in game time (default experiments/ladder.json)
@@ -263,6 +265,12 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     }
     if cmd == "summarize" {
         return summarize_cmd(rest);
+    }
+    if cmd == "battle" {
+        if rest.first().is_some_and(|a| a == "help" || a == "--help") {
+            return Ok(battle::USAGE.to_string());
+        }
+        return battle::run(rest);
     }
     if cmd == "axes" {
         return axes::run(rest);

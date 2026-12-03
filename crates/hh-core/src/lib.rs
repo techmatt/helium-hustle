@@ -7,6 +7,7 @@
 //! platform float functions, the clock and hash maps.
 
 pub mod action;
+pub mod battle;
 pub mod cheat;
 pub mod config;
 pub mod content;

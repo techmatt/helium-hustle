@@ -11,3 +11,18 @@ use crate::fx::Fx;
 pub fn pow_frac(base: Fx, exp: Fx) -> Option<Fx> {
     Fx::try_from_f64(libm::pow(base.to_f64(), exp.to_f64()))
 }
+
+/// The point `turns` of a full turn round a circle of `radius` (0 is the +x axis, a
+/// quarter turn +y): `libm::cos` and `libm::sin`, each floored to `Fx` at once.
+pub fn on_circle(radius: Fx, turns: Fx) -> (Fx, Fx) {
+    let a = std::f64::consts::TAU * turns.to_f64();
+    let r = radius.to_f64();
+    (Fx::from_f64(r * libm::cos(a)), Fx::from_f64(r * libm::sin(a)))
+}
+
+/// How many points fit round a circle of `radius` at least `spacing` apart along its
+/// arc: the circumference over the spacing, floored (at least one).
+pub fn fit_round(radius: Fx, spacing: Fx) -> u32 {
+    let n = Fx::from_f64(std::f64::consts::TAU * radius.to_f64() / spacing.to_f64()).floor_int();
+    u32::try_from(n.max(1)).unwrap_or(u32::MAX)
+}

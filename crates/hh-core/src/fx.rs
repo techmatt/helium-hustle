@@ -197,6 +197,17 @@ impl Fx {
         }
     }
 
+    /// The square root, floored (the rounding rule): exact integer arithmetic, no float.
+    pub fn root(self) -> Fx {
+        Sq(self.0 as Wide * SCALE as Wide).root()
+    }
+
+    /// `self²`, exact and unrounded, as an opaque [`Sq`]: for comparing distances
+    /// (`dx.sq() + dy.sq()` against `reach.sq()`) without a root.
+    pub fn sq(self) -> Sq {
+        Sq(self.0 as Wide * self.0 as Wide)
+    }
+
     /// `*` (same rounding), or `None` on overflow.
     pub fn checked_mul(self, o: Fx) -> Option<Fx> {
         Raw::try_from(div_floor(self.0 as Wide * o.0 as Wide, SCALE as Wide))
@@ -347,6 +358,26 @@ impl Div for Fx {
         // Scale the dividend up first, in i128 (`ratio`: an inline `*` here would trip
         // clippy's arithmetic-impl lint).
         self.ratio(SCALE, o.0, "/")
+    }
+}
+
+/// An exact square of an [`Fx`] (or a sum of squares), ordered: what [`Fx::sq`] makes,
+/// so a distance compares against a reach with no root and no rounding.
+#[derive(Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Debug)]
+pub struct Sq(Wide);
+
+impl Sq {
+    /// The root, floored (the rounding rule): exact integer arithmetic, no float.
+    pub fn root(self) -> Fx {
+        assert!(self.0 >= 0, "Sq::root of a negative");
+        narrow(self.0.isqrt(), "root")
+    }
+}
+
+impl Add for Sq {
+    type Output = Sq;
+    fn add(self, o: Sq) -> Sq {
+        Sq(self.0.checked_add(o.0).expect("Sq overflow in +"))
     }
 }
 

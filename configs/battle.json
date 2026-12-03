@@ -1,0 +1,81 @@
+{
+  "name": "battle_placeholder",
+  "ticks_per_second": 10,
+  "max_ticks": 6000,
+  "field": {
+    "radius": "1000",
+    "earth_radius": "62",
+    "entry_radius": "960",
+    "big_ring": "150",
+    "small_ring": "235",
+    "ring_gap": "38",
+    "spacing": "34",
+    "leash": "720",
+    "close_in": "0.8",
+    "swarm_spacing": "15",
+    "slot_turn": "0.381966"
+  },
+  "ships": [
+    { "id": "picket", "name": "Picket", "size": "small", "hull": "100", "speed": "125", "cost": "1500", "abilities": [
+      { "kind": "burst", "strength": "20", "targets": 4, "reach": "120", "period": 4 } ] },
+    { "id": "cutter", "name": "Cutter", "size": "small", "hull": "100", "speed": "100", "cost": "1500", "abilities": [
+      { "kind": "beam", "strength": "20", "targets": 1, "reach": "140", "period": 1 } ] },
+    { "id": "hornet", "name": "Hornet", "size": "small", "hull": "100", "speed": "75", "cost": "1500", "abilities": [
+      { "kind": "missiles", "strength": "20", "targets": 6, "reach": "330", "period": 20 } ] },
+    { "id": "tender", "name": "Tender", "size": "small", "hull": "100", "speed": "85", "cost": "1500", "abilities": [
+      { "kind": "repair", "strength": "6", "targets": 3, "reach": "150", "period": 10 },
+      { "kind": "burst", "strength": "8", "targets": 2, "reach": "85", "period": 5 } ] },
+    { "id": "ranger", "name": "Ranger", "size": "small", "hull": "100", "speed": "55", "cost": "1500", "abilities": [
+      { "kind": "rail", "strength": "20", "targets": 1, "reach": "440", "period": 25 } ] },
+    { "id": "carrier", "name": "Carrier", "size": "big", "hull": "500", "speed": "45", "cost": "6000", "abilities": [
+      { "kind": "missiles", "strength": "60", "targets": 10, "reach": "380", "period": 25 },
+      { "kind": "burst", "strength": "40", "targets": 6, "reach": "120", "period": 5 } ] },
+    { "id": "dreadnought", "name": "Dreadnought", "size": "big", "hull": "500", "speed": "35", "cost": "6000", "abilities": [
+      { "kind": "beam", "strength": "50", "targets": 1, "reach": "230", "period": 1 },
+      { "kind": "rail", "strength": "30", "targets": 1, "reach": "500", "period": 30 },
+      { "kind": "burst", "strength": "20", "targets": 4, "reach": "110", "period": 4 } ] },
+    { "id": "ark", "name": "Ark", "size": "big", "hull": "500", "speed": "40", "cost": "6000", "abilities": [
+      { "kind": "repair", "strength": "30", "targets": 6, "reach": "230", "period": 10 },
+      { "kind": "burst", "strength": "40", "targets": 5, "reach": "130", "period": 4 } ] }
+  ],
+  "enemies": [
+    { "id": "drone", "name": "Drone", "hull": "12", "speed": "130", "boss": false, "abilities": [
+      { "kind": "burst", "strength": "4", "targets": 1, "reach": "40", "period": 2 } ] },
+    { "id": "lancer", "name": "Lancer", "hull": "90", "speed": "75", "boss": false, "abilities": [
+      { "kind": "beam", "strength": "10", "targets": 1, "reach": "160", "period": 1 } ] },
+    { "id": "mothership", "name": "Mothership", "hull": "2000", "speed": "40", "boss": true, "abilities": [
+      { "kind": "beam", "strength": "60", "targets": 1, "reach": "280", "period": 1 },
+      { "kind": "burst", "strength": "40", "targets": 6, "reach": "170", "period": 4 },
+      { "kind": "missiles", "strength": "40", "targets": 8, "reach": "420", "period": 20 } ] }
+  ],
+  "waves": {
+    "lead_ticks": 20,
+    "gap_ticks": 50,
+    "max_wave_ticks": 200,
+    "stagger_ticks": 20,
+    "list": [
+      { "entries": 2, "units": [ { "unit": "drone", "count": 30 } ] },
+      { "entries": 3, "units": [ { "unit": "lancer", "count": 4 }, { "unit": "drone", "count": 60 } ] },
+      { "entries": 3, "units": [ { "unit": "lancer", "count": 8 }, { "unit": "drone", "count": 90 } ] },
+      { "entries": 4, "units": [ { "unit": "lancer", "count": 12 }, { "unit": "drone", "count": 120 } ] },
+      { "entries": 4, "units": [ { "unit": "mothership", "count": 1 }, { "unit": "lancer", "count": 16 }, { "unit": "drone", "count": 140 } ] }
+    ]
+  },
+  "fleet": {
+    "yard_days": { "small": 300, "big": 900 },
+    "yards": [
+      { "size": "small", "industry": "0", "cost": "0" },
+      { "size": "small", "industry": "4", "cost": "4500" },
+      { "size": "big", "industry": "5", "cost": "12000" },
+      { "size": "small", "industry": "10", "cost": "18000" },
+      { "size": "big", "industry": "15", "cost": "37500" },
+      { "size": "small", "industry": "20", "cost": "37500" },
+      { "size": "big", "industry": "35", "cost": "75000" }
+    ],
+    "stages": [
+      { "name": "early", "types": ["picket", "cutter"], "mix": { "picket": 1, "cutter": 1 } },
+      { "name": "middle", "types": ["picket", "cutter", "hornet", "tender", "carrier"], "mix": { "picket": 3, "cutter": 2, "hornet": 3, "tender": 3, "carrier": 1 } },
+      { "name": "full", "types": ["picket", "cutter", "hornet", "tender", "ranger", "carrier", "dreadnought", "ark"], "mix": { "picket": 2, "cutter": 1, "hornet": 2, "tender": 2, "ranger": 1, "carrier": 1, "dreadnought": 1, "ark": 2 } }
+    ]
+  }
+}

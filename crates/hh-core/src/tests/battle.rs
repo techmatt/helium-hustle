@@ -1,0 +1,170 @@
+//! The space battle (209): repeatable, the config's budget rule, the formation, the fleet's
+//! closed form, and the bars (an early fleet falls early, a full one beats the mothership).
+
+use crate::battle::config::{AbilityKind, Size};
+use crate::battle::fleet::{build_fleet, first_ships, FleetInput};
+use crate::battle::{formation, new_battle, play, step, BattleStart, Outcome, Rules};
+use crate::fx::Fx;
+
+const BATTLE: &str = include_str!("../../../../configs/battle.json");
+
+fn rules() -> Rules {
+    Rules::from_json(BATTLE).expect("configs/battle.json loads")
+}
+
+fn all_types(r: &Rules) -> Vec<String> {
+    r.cfg.ships.iter().map(|s| s.id.clone()).collect()
+}
+
+fn stage_types(r: &Rules, name: &str) -> Vec<String> {
+    r.cfg.fleet.stages.iter().find(|s| s.name == name).expect("stage").types.clone()
+}
+
+fn start(ships: Vec<String>, seed: u64) -> BattleStart {
+    BattleStart { ships, combat_strength: Fx::ONE, seed }
+}
+
+#[test]
+fn same_start_same_battle() {
+    let r = rules();
+    let s = start(first_ships(&r.cfg, &all_types(&r), 20), 7);
+    let mut a = new_battle(&r, &s).unwrap();
+    let mut b = new_battle(&r, &s).unwrap();
+    for _ in 0..400 {
+        step(&r, &mut a);
+        step(&r, &mut b);
+    }
+    assert_eq!(a, b);
+    // A saved battle resumes to the same future.
+    let mut c: crate::battle::Battle = serde_json::from_str(&serde_json::to_string(&a).unwrap()).unwrap();
+    for _ in 0..200 {
+        step(&r, &mut a);
+        step(&r, &mut c);
+    }
+    assert_eq!(a, c);
+    assert_ne!(play(&r, &s).unwrap(), play(&r, &start(s.ships.clone(), 8)).unwrap(), "the seed matters");
+}
+
+/// The default budget rule: within a size, every type's abilities sum to the same strength
+/// (and hull and cost match), so a fleet's strength stays close to ship count times combat
+/// strength and variety is in how a ship fights. Repair counts double (209's departure: at
+/// one for one, a fleet of tenders alone won the middle stage's sweep, a dull fight).
+const REPAIR_WEIGHT: i64 = 2;
+#[test]
+fn a_size_shares_one_budget() {
+    let r = rules();
+    for size in [Size::Small, Size::Big] {
+        let of: Vec<_> = r.cfg.ships.iter().filter(|s| s.size == size).collect();
+        let weight = |a: &crate::battle::config::Ability| if a.kind == AbilityKind::Repair { REPAIR_WEIGHT } else { 1 };
+        let sum = |s: &crate::battle::config::ShipType| s.abilities.iter().map(|a| a.strength.mul_int(weight(a))).sum::<Fx>();
+        for s in &of {
+            assert_eq!(sum(s), sum(of[0]), "{}'s budget", s.id);
+            assert_eq!((s.hull, s.cost), (of[0].hull, of[0].cost), "{}'s hull and cost", s.id);
+        }
+    }
+    let count = |size| r.cfg.ships.iter().filter(|s| s.size == size).count();
+    assert_eq!((count(Size::Small), count(Size::Big)), (5, 3), "five small types and three big");
+    let kinds: std::collections::BTreeSet<AbilityKind> =
+        r.cfg.ships.iter().flat_map(|s| s.abilities.iter().map(|a| a.kind)).collect();
+    assert_eq!(kinds.len(), 5, "every ability kind in use");
+}
+
+#[test]
+fn a_growing_fleet_never_moves_a_ship() {
+    let r = rules();
+    let ids = first_ships(&r.cfg, &all_types(&r), 120);
+    let defs: Vec<usize> = ids.iter().map(|id| r.def_index(id).unwrap()).collect();
+    let all = formation(&r, &defs);
+    for n in [1, 10, 30, 119] {
+        assert_eq!(formation(&r, &defs[..n]), all[..n].to_vec(), "the first {n} stay put");
+    }
+    // Spread round Earth: none on top of another.
+    for (i, a) in all.iter().enumerate() {
+        for b in &all[..i] {
+            assert!((a.0 - b.0).sq() + (a.1 - b.1).sq() > Fx::from_int(4).sq(), "two ships at one spot");
+        }
+    }
+}
+
+#[test]
+fn the_fleet_follows_its_closed_form() {
+    let r = rules();
+    let unlocked = stage_types(&r, "early");
+    let input = FleetInput { industry: Fx::from_int(2), combat_strength: Fx::ONE, days: 10_950, unlocked };
+    let f = build_fleet(&r.cfg, &input).unwrap();
+    assert_eq!(f.stage.as_deref(), Some("early"));
+    // Below every paid yard's threshold: one free small yard, so ship k joins on day
+    // ⌈k × cost / I⌉ + yard days while the yard keeps up.
+    assert_eq!(f.yards.len(), 1);
+    let small = r.cfg.fleet.yard_days.small;
+    let cost = r.cfg.ship("picket").unwrap().cost;
+    assert_eq!(cost, r.cfg.ship("cutter").unwrap().cost);
+    let cost = cost.floor_int() as u32;
+    for (k, s) in f.ships.iter().enumerate() {
+        let paid = ((k as u32 + 1) * cost).div_ceil(2);
+        assert_eq!(s.day, paid + small, "ship {k}");
+    }
+    assert_eq!(f.ships.len() as u32, (2 * (10_950 - small)) / cost, "N(D) = (I·(D − t) − Y) / cost");
+    // More industry buys yards first, from the points.
+    let rich = FleetInput { industry: Fx::from_int(100), ..input.clone() };
+    let g = build_fleet(&r.cfg, &rich).unwrap();
+    assert!(g.yards.len() > 1 && g.ships.len() > 50, "{} yards, {} ships", g.yards.len(), g.ships.len());
+    // Ships are listed as they join, so the fleet on any day is a prefix of the next day's:
+    // a big ship built slower than the small ones after it doesn't take an earlier place.
+    let middle = FleetInput { industry: Fx::from_int(5), unlocked: stage_types(&r, "middle"), ..input.clone() };
+    let m = build_fleet(&r.cfg, &middle).unwrap();
+    assert!(m.ships.iter().any(|s| r.cfg.ship(&s.ship).unwrap().size == Size::Big), "a big ship is built");
+    assert!(m.ships.windows(2).all(|w| w[0].day <= w[1].day), "in the order they join");
+    // Locked types are never built.
+    let full = FleetInput { unlocked: all_types(&r), ..rich };
+    let h = build_fleet(&r.cfg, &full).unwrap();
+    assert!(h.ships.iter().any(|s| r.cfg.ship(&s.ship).unwrap().size == Size::Big));
+    assert!(g.ships.iter().all(|s| input.unlocked.contains(&s.ship)));
+}
+
+#[test]
+fn no_fleet_loses_at_once() {
+    let r = rules();
+    let res = play(&r, &start(Vec::new(), 1)).unwrap();
+    assert_eq!((res.outcome.as_str(), res.wave, res.ticks), ("lost", 0, 1));
+}
+
+/// The bars (209): about 10 early ships fall on an early wave; about 30 of the full set
+/// beat the mothership on most seeds.
+#[test]
+fn the_bars_hold() {
+    let r = rules();
+    let early = first_ships(&r.cfg, &stage_types(&r, "early"), 10);
+    let full = first_ships(&r.cfg, &all_types(&r), 30);
+    let (mut fell_early, mut won) = (0, 0);
+    for seed in 1..=20 {
+        let a = play(&r, &start(early.clone(), seed)).unwrap();
+        fell_early += u32::from(a.outcome == "lost" && a.wave <= 3);
+        let b = play(&r, &start(full.clone(), seed)).unwrap();
+        won += u32::from(b.outcome == "won");
+    }
+    assert!(fell_early >= 18, "10 early ships fell by wave 3 on {fell_early} of 20");
+    assert!(won >= 14, "30 ships of the full set won on {won} of 20");
+}
+
+#[test]
+fn a_lost_battle_plays_out_the_fall() {
+    let r = rules();
+    let mut b = new_battle(&r, &start(first_ships(&r.cfg, &stage_types(&r, "early"), 4), 3)).unwrap();
+    while b.outcome.is_none() {
+        step(&r, &mut b);
+    }
+    assert_eq!(b.outcome, Some(Outcome::Lost));
+    let before = b.result();
+    let near = |b: &crate::battle::Battle| {
+        let e = r.cfg.field.earth_radius + r.cfg.field.swarm_spacing.mul_int(2);
+        b.units.iter().filter(|u| u.x.sq() + u.y.sq() <= e.sq()).count()
+    };
+    let at_loss = near(&b);
+    for _ in 0..300 {
+        step(&r, &mut b);
+    }
+    assert!(near(&b) > at_loss && near(&b) == b.units.len(), "the swarm reaches Earth");
+    assert_eq!(b.result().outcome, before.outcome, "the result stands");
+    assert!(b.shots.is_empty());
+}

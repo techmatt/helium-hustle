@@ -882,6 +882,12 @@ let frozen = false;
 
 export function setFrozen(on: boolean): void {
   frozen = on;
+  emit();
+}
+
+/** The clock is frozen (a takeover hides its Pause button then: nothing could resume). */
+export function isFrozen(): boolean {
+  return frozen;
 }
 
 export function setSpeed(want: Speed): void {

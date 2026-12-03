@@ -1,39 +1,37 @@
-// The Act 2 space battle as a mock takeover (208), opened from the cheats menu. It animates
-// the placeholder model's states (battleModel.ts) and holds no rules of its own: every unit
-// drawn is a model unit, so the losses shown are the losses computed. The base is frozen
-// while it is open (the game pauses, and resumes on close). Spec: docs/ui/battle.md.
+// The Act 2 space battle as a mock (208, rebuilt in 209), opened from the cheats menu. Two
+// phases in one view: the build-up (the fleet as its own storage, ships appearing where
+// they will fight as build-up time passes) and, once battle is joined, the full takeover.
+// Every fleet, tick and result is hh-core's (`battle`, through wasm): the view animates the
+// engine's frames and holds no rules. The base is frozen only while the battle plays.
+// Spec: docs/ui/battle.md.
 
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { store, setFrozen, setSpeed } from '../store';
 import type { Speed } from '../clock';
+import { engine, type BattleFleet, type BattleFrame, type BattleResult } from '../engine';
+import type { BattleSession } from '../wasm/hh_wasm.js';
 import {
-  BATTLE_PLACEHOLDER,
-  DEFAULT_START,
-  cellOf,
-  countOf,
-  reach,
-  newBattle,
-  stepBattle,
-  waveShare,
-  type Battle,
-  type BattleConfig,
-  type BattleStart,
-  type FireRule,
-  type Kind,
-  type Unit,
-} from './battleModel';
+  ARRIVAL_YEAR,
+  BATTLE_CONFIG,
+  DAYS_PER_YEAR,
+  DEFS,
+  PRESETS,
+  SHIP_IDS,
+  STAGES,
+  TICKS_PER_SECOND,
+  defIndex,
+  type BuildUp,
+} from './battleData';
+import { FieldRenderer, KIND_COLOR, drawIcon } from './battleDraw';
 import type { Takeover } from './Takeover';
 
-/** Where the battle's starting forces come from: today the mock controls; a real one would
- * read what humanity has from the engine's view. */
-export type BattleSource = { read(): BattleStart };
+/** Where the build-up's inputs come from: today the mock controls; a real one would read
+ * industry, combat strength, the opening year and the unlocked types from the engine's view. */
+export type BattleSource = { read(): BuildUp };
 
-/** The mock controls' forces (kept while the view closes and reopens). */
-const mockStart: { start: BattleStart; fire: FireRule | null } = { start: { ...DEFAULT_START }, fire: null };
-export const battleSource: BattleSource = { read: () => mockStart.start };
-
-/** Forces that beat the mothership on most seeds (a preset, for a quick win). */
-const STRONG: Partial<BattleStart> = { stations: 12, frigates: 18, moon: true, firepower: 1.5 };
+/** The mock controls' inputs (kept while the view closes and reopens). */
+const mock: { bu: BuildUp } = { bu: { ...PRESETS[0].start, seed: 1 } };
+export const battleSource: BattleSource = { read: () => mock.bu };
 
 export const battleTakeover: Takeover = {
   id: 'space_battle',
@@ -45,165 +43,56 @@ export const battleTakeover: Takeover = {
   ),
   noButton: true,
   noStrip: true,
-  noPause: true,
   shown: (s) => s.cheatsEnabled,
-  render: () => <BattleView cfg={BATTLE_PLACEHOLDER} source={battleSource} />,
+  render: () => <BattleView source={battleSource} />,
 };
 
-// ---- geometry (the SVG's user units: Earth at the origin) ----
-
-const EARTH_R = 46;
-/** Ring edges, inside out: ring i spans EDGES[i]..EDGES[i+1]. The inner rings are wider, so
- * an inner cell (short arcs) still has room for a swarm. */
-const EDGES = [70, 178, 262, 338, 410];
-/** A cell holding at least this many enemies shows their count. */
-const CROWD = 10;
-const VIEW = 440;
-
-/** A unit's fixed place inside its cell, from its id (so it keeps it as it moves). */
-function jitter(id: number): [number, number] {
-  let t = (id * 0x9e3779b1) | 0;
-  t = Math.imul(t ^ (t >>> 16), 0x85ebca6b);
-  t = Math.imul(t ^ (t >>> 13), 0xc2b2ae35);
-  t ^= t >>> 16;
-  const a = ((t >>> 0) & 0xffff) / 0xffff;
-  const b = ((t >>> 16) & 0xffff) / 0xffff;
-  return [a - 0.5, b - 0.5];
-}
-
-function position(cfg: BattleConfig, u: Pick<Unit, 'id' | 'kind' | 'ring' | 'sector'>): [number, number] {
-  const [ja, jr] = u.kind === 'moon' || u.kind === 'mothership' ? [0, 0] : jitter(u.id);
-  const inner = EDGES[u.ring];
-  const outer = EDGES[u.ring + 1];
-  // Spread over most of the cell, so a swarm fills its cells rather than balling up.
-  const r = (inner + outer) / 2 + jr * (outer - inner) * 0.82;
-  const a = ((u.sector + 0.5 + ja * 0.88) / cfg.sectors) * Math.PI * 2 - Math.PI / 2;
-  return [r * Math.cos(a), r * Math.sin(a)];
-}
-
-/** A cell's outline: an annular sector. */
-function cellPath(cfg: BattleConfig, cell: number): string {
-  const ring = Math.floor(cell / cfg.sectors);
-  const sector = cell % cfg.sectors;
-  const r0 = EDGES[ring];
-  const r1 = EDGES[ring + 1];
-  const a0 = (sector / cfg.sectors) * Math.PI * 2 - Math.PI / 2;
-  const a1 = ((sector + 1) / cfg.sectors) * Math.PI * 2 - Math.PI / 2;
-  const p = (r: number, a: number) => `${(r * Math.cos(a)).toFixed(1)},${(r * Math.sin(a)).toFixed(1)}`;
-  return `M${p(r0, a0)} L${p(r1, a0)} A${r1},${r1} 0 0 1 ${p(r1, a1)} L${p(r0, a1)} A${r0},${r0} 0 0 0 ${p(r0, a0)} Z`;
-}
-
-/** Cells with at least CROWD enemies, and how many. */
-function crowds(cfg: BattleConfig, b: Battle): [number, number][] {
-  const n = new Map<number, number>();
-  for (const u of b.units) if (SIDE_OF[u.kind] === 'enemy') n.set(cellOf(cfg, u.ring, u.sector), (n.get(cellOf(cfg, u.ring, u.sector)) ?? 0) + 1);
-  return [...n].filter(([, k]) => k >= CROWD);
-}
-
-const STARS = Array.from({ length: 140 }, (_, i) => {
-  const [a, b] = jitter(i + 7919);
-  const [c] = jitter(i + 104729);
-  return { x: a * 2 * VIEW, y: b * 2 * VIEW, r: 0.6 + (c + 0.5) * 1.1, o: 0.25 + (c + 0.5) * 0.5 };
-});
-
-const SIDE_OF: Record<Kind, 'human' | 'enemy'> = {
-  station: 'human',
-  moon: 'human',
-  frigate: 'human',
-  drone: 'enemy',
-  lancer: 'enemy',
-  mothership: 'enemy',
-};
-
-/** A unit's shape, drawn at the origin of its group. */
-function Shape({ u }: { u: Unit }) {
-  const hurt = u.hp / u.maxHp;
-  const bar = (w: number, y: number) =>
-    hurt < 0.999 && (
-      <g class="bt-hp">
-        <rect x={-w / 2} y={y} width={w} height={3} class="bt-hp-back" />
-        <rect x={-w / 2} y={y} width={w * hurt} height={3} class="bt-hp-fill" />
-      </g>
-    );
-  switch (u.kind) {
-    case 'station':
-      return (
-        <>
-          <rect x={-8} y={-8} width={16} height={16} rx={2} class="bt-station" />
-          <circle r={3} class="bt-core" />
-          {bar(20, 11)}
-        </>
-      );
-    case 'moon':
-      return (
-        <>
-          <circle r={22} class="bt-moon" />
-          <circle r={5} cx={-7} cy={-5} class="bt-crater" />
-          <circle r={3} cx={8} cy={7} class="bt-crater" />
-          <rect x={-4} y={-4} width={8} height={8} class="bt-moonbase" />
-          {bar(36, 26)}
-        </>
-      );
-    case 'frigate':
-      return (
-        <>
-          <path d="M0,-7 L6,6 L0,3 L-6,6 Z" class="bt-frigate" />
-          {bar(14, 9)}
-        </>
-      );
-    case 'drone':
-      return <circle r={3.8} class="bt-drone" opacity={0.55 + 0.45 * hurt} />;
-    case 'lancer':
-      return (
-        <>
-          <path d="M0,-9 L6,0 L0,9 L-6,0 Z" class="bt-lancer" />
-          {bar(14, 11)}
-        </>
-      );
-    case 'mothership': {
-      const pts = Array.from({ length: 6 }, (_, i) => {
-        const a = (i / 6) * Math.PI * 2;
-        return `${(30 * Math.cos(a)).toFixed(1)},${(30 * Math.sin(a)).toFixed(1)}`;
-      }).join(' ');
-      return (
-        <>
-          <circle r={44} class="bt-ms-aura" />
-          <polygon points={pts} class="bt-mothership" />
-          <circle r={9} class="bt-ms-core" />
-          <g class="bt-hp bt-ms-hp">
-            <rect x={-34} y={36} width={68} height={5} class="bt-hp-back" />
-            <rect x={-34} y={36} width={68 * hurt} height={5} class="bt-hp-fill" />
-          </g>
-        </>
-      );
-    }
-  }
-}
-
-type Boom = { key: number; x: number; y: number; size: number; side: 'human' | 'enemy'; born: number };
-
+/** Build-up speeds, days a second: a year a second, and five. */
+const BUILD_RATES = [DAYS_PER_YEAR, 5 * DAYS_PER_YEAR];
 const SPEEDS = [1, 2, 4];
+/** Ticks the view keeps playing after the end (the fall, or the scatter). */
+const AFTER_END_TICKS = 70;
 
-export function BattleView({ cfg: base, source }: { cfg: BattleConfig; source: BattleSource }) {
-  // The fire rule is a model variant; the mock controls switch it to compare the two.
-  const [fire, setFire] = useState<FireRule>(() => mockStart.fire ?? base.fire);
-  const withFire = (f: FireRule) => (f === base.fire ? base : { ...base, fire: f });
-  const cfg = useMemo(() => withFire(fire), [base, fire]);
-  const [start, setStart] = useState<BattleStart>(() => source.read());
-  const battle = useRef<Battle>(newBattle(cfg, start));
-  /** The config the battle steps under, swapped with the battle so no tick runs on the old. */
-  const stepCfg = useRef<BattleConfig>(cfg);
-  const [, setFrame] = useState(0);
+/** A plain number as an `Fx` decimal string (at most six places). */
+const fx = (n: number): string => String(Math.round(n * 1e6) / 1e6);
+
+export function BattleView({ source }: { source: BattleSource }) {
+  const [bu, setBu] = useState<BuildUp>(() => source.read());
+  const [phase, setPhase] = useState<'buildup' | 'battle'>('buildup');
+  /** Build-up days elapsed since the opening year. */
+  const [day, setDay] = useState(0);
+  const [rate, setRate] = useState(BUILD_RATES[0]);
+  const [building, setBuilding] = useState(true);
   const [paused, setPaused] = useState(false);
   const [speed, setBattleSpeed] = useState(1);
-  const booms = useRef<Boom[]>([]);
-  const boomKey = useRef(0);
-  /** The unit under the pointer: its reach is outlined. */
+  const [, setFrame] = useState(0);
   const [hover, setHover] = useState<number | null>(null);
+  const [result, setResult] = useState<BattleResult | null>(null);
+  /** Bumped to redraw the build-up's formation from scratch (back from a battle, a restart). */
+  const [epoch, setEpoch] = useState(0);
+  const totalDays = Math.max(0, (ARRIVAL_YEAR - bu.opening) * DAYS_PER_YEAR);
+  const fleet: BattleFleet = useMemo(
+    () => engine.battleFleet(BATTLE_CONFIG, { industry: fx(bu.industry), combat_strength: fx(bu.combatStrength), days: totalDays, unlocked: bu.unlocked }),
+    [bu.industry, bu.combatStrength, totalDays, bu.unlocked.join(',')],
+  );
+  const built = fleet.ships.filter((s) => s.day <= day);
+  const renderer = useRef(new FieldRenderer());
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const session = useRef<BattleSession | null>(null);
+  /** Ticks played since the end. */
+  const after = useRef(0);
+  /** The result is taken once, on the tick the battle ends (the frames after it play on). */
+  const resultTaken = useRef(false);
 
-  // The base is frozen while the battle plays: the game pauses, nothing resumes it while the
-  // view is open (the store refuses), and on close it resumes at the speed it had.
+  const update = (next: BuildUp) => {
+    mock.bu = next;
+    setBu(next);
+  };
+
+  // The base is frozen while the battle plays: the game pauses, nothing resumes it, and it
+  // resumes at the speed it had when the battle ends its view (or the view closes).
   useEffect(() => {
+    if (phase !== 'battle') return;
     const was: Speed = store.speed;
     if (was !== 0) setSpeed(0);
     setFrozen(true);
@@ -211,265 +100,335 @@ export function BattleView({ cfg: base, source }: { cfg: BattleConfig; source: B
       setFrozen(false);
       if (was !== 0 && store.speed === 0) setSpeed(was);
     };
-  }, []);
+  }, [phase]);
 
-  const restart = (next: BattleStart, nextFire: FireRule = fire) => {
-    mockStart.start = next;
-    mockStart.fire = nextFire;
-    setStart(next);
-    setFire(nextFire);
-    stepCfg.current = withFire(nextFire);
-    battle.current = newBattle(stepCfg.current, next);
-    booms.current = [];
-    setPaused(false);
+  // The build-up: the fleet in formation as it stands today (a session's first frame).
+  const shown = built.length;
+  useEffect(() => {
+    if (phase !== 'buildup') return;
+    const s = engine.battleSession(BATTLE_CONFIG, fleetStart(fleet, day, bu.seed));
+    renderer.current.push(JSON.parse(s.frame()) as BattleFrame, performance.now(), 400, true);
+    s.free();
     setFrame((n) => n + 1);
+  }, [phase, shown, fleet, epoch]);
+
+  // The build-up clock: `rate` days a second until the arrival, which joins the battle.
+  useEffect(() => {
+    if (phase !== 'buildup' || !building) return;
+    if (day >= totalDays) {
+      // The join as of the latest render: the controls may change while the banner shows.
+      const t = window.setTimeout(() => joinRef.current(), 1400);
+      return () => window.clearTimeout(t);
+    }
+    const id = window.setInterval(() => setDay((d) => Math.min(totalDays, d + rate / 20)), 50);
+    return () => window.clearInterval(id);
+  }, [phase, building, rate, day >= totalDays, totalDays]);
+
+  const join = (startDay = day) => {
+    session.current?.free();
+    const s = engine.battleSession(BATTLE_CONFIG, fleetStart(fleet, startDay, bu.seed));
+    session.current = s;
+    after.current = 0;
+    resultTaken.current = false;
+    const r = new FieldRenderer();
+    // The camera follows the action (FieldRenderer.follow): the formation close up, then out
+    // to the field's edge as a wave arrives.
+    r.zoom = renderer.current.zoom;
+    r.push(JSON.parse(s.frame()) as BattleFrame, performance.now(), 1000 / TICKS_PER_SECOND);
+    renderer.current = r;
+    setResult(null);
+    setPaused(false);
+    setPhase('battle');
+  };
+  const joinRef = useRef(join);
+  joinRef.current = join;
+
+  const backToBuildUp = (next: BuildUp = bu, nextDay = 0) => {
+    session.current?.free();
+    session.current = null;
+    update(next);
+    const r = new FieldRenderer();
+    r.zoom = renderer.current.zoom;
+    renderer.current = r;
+    setDay(nextDay);
+    setBuilding(true);
+    setResult(null);
+    setEpoch((n) => n + 1);
+    setPhase('buildup');
   };
 
-  // The battle's own clock: ticksPerSecond ticks a second (times the debug speed).
+  useEffect(() => () => session.current?.free(), []);
+
+  // The battle's own clock: ticks_per_second ticks a second (times the battle speed).
   useEffect(() => {
-    if (paused) return;
+    if (phase !== 'battle' || paused) return;
+    const tickMs = 1000 / TICKS_PER_SECOND / speed;
     const id = window.setInterval(() => {
-      const b = battle.current;
-      if (b.outcome) return;
-      stepBattle(stepCfg.current, b);
-      const now = performance.now();
-      for (const d of b.deaths) {
-        const [x, y] = position(cfg, d);
-        const size = d.kind === 'mothership' ? 90 : d.kind === 'moon' ? 60 : d.kind === 'drone' ? 9 : 22;
-        booms.current.push({ key: boomKey.current++, x, y, size, side: SIDE_OF[d.kind], born: now });
+      const s = session.current;
+      const r = renderer.current;
+      if (!s) return;
+      if (r.frame?.outcome && after.current++ >= AFTER_END_TICKS) return;
+      const f = JSON.parse(s.step()) as BattleFrame;
+      r.push(f, performance.now(), tickMs);
+      if (f.outcome && !resultTaken.current) {
+        resultTaken.current = true;
+        setResult(JSON.parse(s.result()) as BattleResult);
       }
-      booms.current = booms.current.filter((bm) => now - bm.born < 900);
       setFrame((n) => n + 1);
-    }, 1000 / cfg.ticksPerSecond / speed);
+    }, tickMs);
     return () => window.clearInterval(id);
-  }, [paused, speed, cfg, start]);
+  }, [phase, paused, speed]);
 
-  const b = battle.current;
-  const tickMs = 1000 / cfg.ticksPerSecond / speed;
-  const pos = new Map<number, [number, number]>();
-  for (const u of b.units) pos.set(u.id, position(cfg, u));
-  const kindOf = new Map<number, Kind>(b.units.map((u) => [u.id, u.kind]));
-  const hovered = hover === null ? undefined : b.units.find((u) => u.id === hover);
-  const hoverShot = hovered && b.shots.find((sh) => sh.from === hovered.id);
+  // Drawing, every animation frame.
+  useEffect(() => {
+    let raf = 0;
+    const loop = () => {
+      const c = canvas.current;
+      const ctx = c?.getContext('2d');
+      if (c && ctx) {
+        const d = window.devicePixelRatio || 1;
+        const w = c.clientWidth;
+        const h = c.clientHeight;
+        if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) {
+          c.width = Math.round(w * d);
+          c.height = Math.round(h * d);
+        }
+        ctx.setTransform(d, 0, 0, d, 0, 0);
+        const r = renderer.current;
+        const now = performance.now();
+        r.draw(ctx, w, h, now, { moonTurns: now / 150000, lost: r.frame?.outcome === 'lost', won: r.frame?.outcome === 'won' });
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, []);
 
+  const onMove = (e: MouseEvent) => {
+    const c = canvas.current;
+    if (!c) return;
+    const box = c.getBoundingClientRect();
+    const id = renderer.current.pick(e.clientX - box.left, e.clientY - box.top, performance.now());
+    renderer.current.hover = id;
+    if (id !== hover) setHover(id);
+  };
+
+  const r = renderer.current;
+  const f = r.frame;
+  const hovered = hover !== null ? r.cur.get(hover) : undefined;
   return (
-    <div class="battle" data-testid="battle">
-      <BattleControls start={start} fire={fire} restart={restart} paused={paused} setPaused={setPaused} speed={speed} setSpeed={setBattleSpeed} ended={!!b.outcome} />
+    <div class={`battle battle-${phase}`} data-testid="battle" data-phase={phase}>
+      {phase === 'buildup' ? (
+        <BuildUpControls
+          bu={bu}
+          update={(next) => backToBuildUp(next, Math.min(day, Math.max(0, (ARRIVAL_YEAR - next.opening) * DAYS_PER_YEAR)))}
+          rate={rate}
+          setRate={setRate}
+          building={building}
+          setBuilding={setBuilding}
+          restart={() => backToBuildUp(bu, 0)}
+          toArrival={() => setDay(totalDays)}
+          join={() => join()}
+        />
+      ) : (
+        <BattleControls
+          paused={paused}
+          setPaused={setPaused}
+          speed={speed}
+          setSpeed={setBattleSpeed}
+          ended={!!f?.outcome}
+          restart={() => join(Math.min(day, totalDays))}
+          back={() => backToBuildUp(bu, 0)}
+        />
+      )}
       <div class="battle-main">
-        <div class={`battle-field${b.outcome ? ` battle-${b.outcome}` : ''}`}>
-          <svg viewBox={`${-VIEW} ${-VIEW} ${2 * VIEW} ${2 * VIEW}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label="The battle around Earth">
-            <defs>
-              <radialGradient id="bt-earth" cx="35%" cy="35%" r="70%">
-                <stop offset="0%" stop-color="#8fd3ff" />
-                <stop offset="55%" stop-color="#2a6fb8" />
-                <stop offset="100%" stop-color="#0d2a52" />
-              </radialGradient>
-              <radialGradient id="bt-earth-fallen" cx="35%" cy="35%" r="70%">
-                <stop offset="0%" stop-color="#c46a4a" />
-                <stop offset="60%" stop-color="#5a2318" />
-                <stop offset="100%" stop-color="#1a0806" />
-              </radialGradient>
-              <filter id="bt-glow" x="-50%" y="-50%" width="200%" height="200%">
-                <feGaussianBlur stdDeviation="2.2" />
-              </filter>
-            </defs>
-            <rect x={-VIEW} y={-VIEW} width={2 * VIEW} height={2 * VIEW} class="bt-space" />
-            {STARS.map((st, i) => (
-              <circle key={i} cx={st.x} cy={st.y} r={st.r} class="bt-star" opacity={st.o} />
-            ))}
-            {/* The grid: ring edges and sector seams, faint. */}
-            {EDGES.slice(1).map((r) => (
-              <circle key={r} r={r} class="bt-ring" />
-            ))}
-            {Array.from({ length: cfg.sectors }, (_, s) => {
-              const a = (s / cfg.sectors) * Math.PI * 2 - Math.PI / 2;
-              return <line key={s} x1={EDGES[0] * Math.cos(a)} y1={EDGES[0] * Math.sin(a)} x2={EDGES[EDGES.length - 1] * Math.cos(a)} y2={EDGES[EDGES.length - 1] * Math.sin(a)} class="bt-seam" />;
-            })}
-            <circle r={(EDGES[cfg.moonRing] + EDGES[cfg.moonRing + 1]) / 2} class="bt-orbit" />
-            {hovered && (
-              <g class={`bt-reach bt-reach-of-${SIDE_OF[hovered.kind]}`} data-testid="battle-reach">
-                {reach(cfg, cfg.units[hovered.kind].range)[cellOf(cfg, hovered.ring, hovered.sector)].map((c) => (
-                  <path key={c} d={cellPath(cfg, c)} />
-                ))}
-              </g>
-            )}
-            <circle r={EARTH_R + 10} class="bt-atmo" />
-            <circle r={EARTH_R} fill={b.outcome === 'lost' ? 'url(#bt-earth-fallen)' : 'url(#bt-earth)'} class="bt-earth" />
-            {/* Beams under the units: long reach draws thick and glows. */}
-            <g class="bt-beams">
-              {b.shots.map((sh) => {
-                const p = pos.get(sh.from);
-                const q = pos.get(sh.to) ?? p;
-                const k = kindOf.get(sh.from);
-                if (!p || !q || !k) return null;
-                const range = cfg.units[k].range;
-                return (
-                  <line
-                    key={sh.from}
-                    x1={p[0]}
-                    y1={p[1]}
-                    x2={q[0]}
-                    y2={q[1]}
-                    class={`bt-beam bt-beam-${SIDE_OF[k]} bt-reach-${range}${k === 'mothership' ? ' bt-beam-ms' : ''}`}
-                  />
-                );
-              })}
-            </g>
-            <g class="bt-units">
-              {b.units.map((u) => {
-                const [x, y] = pos.get(u.id)!;
-                const move = u.kind === 'moon' ? cfg.moonStepTicks : cfg.units[u.kind].move;
-                return (
-                  <g
-                    key={u.id}
-                    class={`bt-unit bt-${SIDE_OF[u.kind]}${u.wave > 0 && u.wave === b.wave && b.tick - b.waveArrivedAt < 8 ? ' bt-arriving' : ''}`}
-                    data-kind={u.kind}
-                    onMouseEnter={() => setHover(u.id)}
-                    onMouseLeave={() => setHover((h) => (h === u.id ? null : h))}
-                    style={{ transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`, transition: `transform ${Math.max(1, move) * tickMs}ms linear` }}
-                  >
-                    <Shape u={u} />
-                  </g>
-                );
-              })}
-            </g>
-            {/* Crowded cells show their enemy count, so a swarm's size reads where it lands. */}
-            <g class="bt-crowds">
-              {crowds(cfg, b).map(([cell, n]) => {
-                const ring = Math.floor(cell / cfg.sectors);
-                const a = ((cell % cfg.sectors) + 0.5) / cfg.sectors * Math.PI * 2 - Math.PI / 2;
-                const r = EDGES[ring + 1] - 9;
-                return (
-                  <text key={cell} x={r * Math.cos(a)} y={r * Math.sin(a)} class="bt-crowd" data-testid="battle-crowd">
-                    {n}
-                  </text>
-                );
-              })}
-            </g>
-            <g class="bt-booms">
-              {booms.current.map((bm) => (
-                <circle key={bm.key} cx={bm.x} cy={bm.y} r={bm.size} class={`bt-boom bt-boom-${bm.side}`} />
-              ))}
-            </g>
-          </svg>
-          <Arrival b={b} cfg={cfg} />
-          <Ending b={b} cfg={cfg} />
+        <div class={`battle-field${f?.outcome ? ` battle-${f.outcome}` : ''}`}>
+          <canvas ref={canvas} onMouseMove={onMove} onMouseLeave={() => ((renderer.current.hover = null), setHover(null))} data-testid="battle-canvas" />
+          {phase === 'battle' && f && <Arrival f={f} />}
+          {phase === 'battle' && f && <Ending f={f} result={result} />}
+          {phase === 'buildup' && day >= totalDays && (
+            <div class="battle-arrival battle-arrival-ms" data-testid="battle-arriving">
+              <div class="battle-arrival-head">They are here</div>
+              <div>{ARRIVAL_YEAR}: the swarm arrives</div>
+            </div>
+          )}
         </div>
         <div class="battle-side">
-          <Readouts b={b} cfg={cfg} />
+          {phase === 'buildup' ? (
+            <BuildUpReadouts bu={bu} fleet={fleet} day={day} totalDays={totalDays} />
+          ) : (
+            f && <Readouts f={f} start={session.current ? fleetStart(fleet, Math.min(day, totalDays), bu.seed).ships : []} />
+          )}
           <div class="battle-hover muted small" data-testid="battle-hover">
             {hovered ? (
               <>
-                <b>{cfg.units[hovered.kind].name}</b> · hull {Math.round((hovered.hp / hovered.maxHp) * 100)}% · reach {cfg.units[hovered.kind].range} (
-                {reach(cfg, cfg.units[hovered.kind].range)[cellOf(cfg, hovered.ring, hovered.sector)].length} cells) · {hoverShot
-                  ? cfg.fire === 'split'
-                    ? `splitting its fire over ${hoverShot.targets}`
-                    : `firing on the weakest of ${hoverShot.targets}`
-                  : 'nothing in reach'}
+                <b>{DEFS[hovered.def].name}</b> · hull {Math.round((hovered.hp / hovered.max) * 100)}% · {DEFS[hovered.def].does}
+                <div>
+                  {DEFS[hovered.def].abilities.map((a, i) => (
+                    <span key={i} class="battle-reach-key" style={{ color: KIND_COLOR[a.kind] }}>
+                      ◯ {a.kind} reach {Number(a.reach)}{' '}
+                    </span>
+                  ))}
+                </div>
               </>
             ) : (
-              'Point at a unit to outline its reach.'
+              'Point at a ship to see its reach.'
             )}
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function fleetStart(fleet: BattleFleet, day: number, seed: number) {
+  return { ships: fleet.ships.filter((s) => s.day <= day).map((s) => s.ship), combat_strength: fleet.combat_strength, seed };
+}
+
+/** A ship type's silhouette, drawn on a small canvas. */
+export function TypeIcon({ def }: { def: number }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    if (ref.current) drawIcon(ref.current, def);
+  }, [def]);
+  return <canvas ref={ref} class="battle-icon" aria-hidden="true" />;
+}
+
+const dateOf = (opening: number, day: number) => {
+  const y = Math.floor(day / DAYS_PER_YEAR);
+  return `${opening + y} · day ${Math.floor(day - y * DAYS_PER_YEAR) + 1}`;
+};
+
+function BuildUpReadouts({ bu, fleet, day, totalDays }: { bu: BuildUp; fleet: BattleFleet; day: number; totalDays: number }) {
+  const ships = fleet.ships.filter((s) => s.day <= day);
+  const next = fleet.ships.find((s) => s.day > day);
+  const yards = fleet.yards.filter((y) => y.day <= day);
+  const count = (id: string) => ships.filter((s) => s.ship === id).length;
+  const types = SHIP_IDS.filter((id) => bu.unlocked.includes(id));
+  return (
+    <div class="battle-read" data-testid="battle-buildup">
+      <div class="battle-wave">{dateOf(bu.opening, day)}</div>
+      <div class="battle-next">
+        <div class="battle-label">The arrival</div>
+        {day >= totalDays ? (
+          <span class="battle-count neg">now</span>
+        ) : (
+          <>
+            <span class="battle-count">{Math.ceil(totalDays - day)} days</span> <span class="muted">({ARRIVAL_YEAR})</span>
+          </>
+        )}
+        <div class="battle-bar">
+          <div class="battle-bar-fill" style={{ width: `${totalDays > 0 ? (day / totalDays) * 100 : 100}%` }} />
+        </div>
+      </div>
+      <div class="battle-storage" data-testid="battle-fleet">
+        <div class="battle-label">Fleet</div>
+        <div class="battle-storage-total">
+          <span class="battle-count" data-testid="battle-fleet-count">
+            {ships.length}
+          </span>{' '}
+          ships <span class="muted">of {fleet.ships.length} by the arrival</span>
+        </div>
+        <table class="battle-forces">
+          <tbody>
+            {types.map((id) => (
+              <tr key={id} data-ship={id} class={count(id) === 0 ? 'battle-gone-soft' : ''}>
+                <td>
+                  <TypeIcon def={defIndex(id)} />
+                </td>
+                <td>{DEFS[defIndex(id)].name}</td>
+                <td class="num">{count(id)}</td>
+                <td class="muted small">{DEFS[defIndex(id)].does}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {next && (
+          <div class="muted small">
+            Next: {DEFS[defIndex(next.ship)].name} in {Math.ceil(next.day - day)} days
+          </div>
+        )}
+      </div>
+      <div class="muted small">
+        Industry {bu.industry}/day · combat strength ×{bu.combatStrength} · shipyards (off screen): {yards.filter((y) => y.size === 'small').length} small,{' '}
+        {yards.filter((y) => y.size === 'big').length} big · mix: {fleet.stage ?? 'none'}
       </div>
     </div>
   );
 }
 
 /** A wave's size, as a banner, for its first couple of seconds. */
-function Arrival({ b, cfg }: { b: Battle; cfg: BattleConfig }) {
-  if (b.outcome || b.wave === 0 || b.tick - b.waveArrivedAt > 2.5 * cfg.ticksPerSecond) return null;
-  const w = cfg.waves[b.wave - 1];
+function Arrival({ f }: { f: BattleFrame }) {
+  if (f.outcome || f.wave === 0 || f.tick - f.wave_arrived_at > 2.5 * TICKS_PER_SECOND) return null;
+  const ms = f.wave === f.waves;
   return (
-    <div class={`battle-arrival${w.mothership ? ' battle-arrival-ms' : ''}`} data-testid="battle-arrival">
-      <div class="battle-arrival-head">{w.mothership ? 'The mothership' : `Wave ${b.wave}`}</div>
-      <div>
-        {w.drones} drones{w.lancers > 0 ? ` · ${w.lancers} lancers` : ''}
-      </div>
+    <div class={`battle-arrival${ms ? ' battle-arrival-ms' : ''}`} data-testid="battle-arrival">
+      <div class="battle-arrival-head">{ms ? 'The mothership' : `Wave ${f.wave}`}</div>
+      <div>{f.wave_size} incoming</div>
     </div>
   );
 }
 
-function Ending({ b, cfg }: { b: Battle; cfg: BattleConfig }) {
-  if (!b.outcome) return null;
-  const pct = Math.round(waveShare(b) * 100);
-  // A wave not cleared in time stays when the next lands: the fall often comes from both.
-  const earlier = b.units.filter((u) => u.wave > 0 && u.wave < b.wave).length;
+function Ending({ f, result }: { f: BattleFrame; result: BattleResult | null }) {
+  if (!f.outcome) return null;
+  const pct = f.wave_size > 0 ? Math.round((f.wave_killed / f.wave_size) * 100) : 0;
+  const s = ((f.ended_at ?? f.tick) / TICKS_PER_SECOND).toFixed(0);
   return (
-    <div class={`battle-ending battle-ending-${b.outcome}`} data-testid="battle-ending">
-      {b.outcome === 'lost' && b.wave === 0 ? (
+    <div class={`battle-ending battle-ending-${f.outcome}`} data-testid="battle-ending">
+      {f.outcome === 'lost' ? (
         <>
           <div class="battle-ending-head">Earth falls</div>
-          <div>No forces: nothing met the first wave</div>
-        </>
-      ) : b.outcome === 'lost' ? (
-        <>
-          <div class="battle-ending-head">Earth falls</div>
-          <div>
-            Reached wave {b.wave} of {cfg.waves.length} · {pct}% of it destroyed
-          </div>
-          {earlier > 0 && <div class="battle-ending-note">{earlier} still up from earlier waves</div>}
+          <div>{f.wave === 0 ? 'No fleet: nothing met the first wave' : `Wave ${f.wave} of ${f.waves} · ${pct}% of it destroyed · ${s} s`}</div>
         </>
       ) : (
         <>
           <div class="battle-ending-head">Mothership destroyed</div>
-          <div>Earth holds · wave {b.wave} of {cfg.waves.length} · {(b.tick / cfg.ticksPerSecond).toFixed(0)} s</div>
+          <div>
+            Earth holds · {s} s · {f.units.filter((u) => DEFS[u[1]].human).length} of {f.ships_start} ships left
+          </div>
         </>
+      )}
+      {result && (
+        <div class="battle-ending-note" data-testid="battle-fingerprint">
+          result {result.fingerprint}
+        </div>
       )}
     </div>
   );
 }
 
-const HUMAN_KINDS: Kind[] = ['station', 'moon', 'frigate'];
-const ENEMY_KINDS: Kind[] = ['drone', 'lancer', 'mothership'];
-
-function Readouts({ b, cfg }: { b: Battle; cfg: BattleConfig }) {
-  const tps = cfg.ticksPerSecond;
-  const next = b.nextWaveAt !== null && b.wave < cfg.waves.length ? cfg.waves[b.wave] : null;
-  const share = waveShare(b);
-  const startCount: Record<Kind, number> = {
-    station: b.start.stations,
-    moon: b.start.moon ? 1 : 0,
-    frigate: b.start.frigates,
-    drone: 0,
-    lancer: 0,
-    mothership: 0,
-  };
-  // Humanity's damage this tick against all it could deal: the share of its firepower with
-  // an enemy in reach (the spec's relation: damage = firepower x that share).
-  const full = b.firepower.human * tps;
-  const dealtPerS = b.dealt.human * tps;
-  const ms = b.units.find((u) => u.kind === 'mothership');
+function Readouts({ f, start }: { f: BattleFrame; start: string[] }) {
+  const tps = TICKS_PER_SECOND;
+  const share = f.wave_size > 0 ? f.wave_killed / f.wave_size : 0;
+  const on = (def: number) => f.units.filter((u) => u[1] === def).length;
+  const human = SHIP_IDS.map(defIndex).filter((d) => start.includes(DEFS[d].id));
+  const enemy = DEFS.map((_, i) => i).filter((i) => !DEFS[i].human);
+  const boss = f.units.find((u) => DEFS[u[1]].boss);
   return (
     <div class="battle-read" data-testid="battle-read">
       <div class="battle-wave" data-testid="battle-wave">
-        {b.wave === 0 ? 'Incoming' : `Wave ${b.wave} of ${cfg.waves.length}`}
-        {b.wave === cfg.waves.length && <span class="battle-ms-tag">mothership</span>}
+        {f.wave === 0 ? 'Incoming' : `Wave ${f.wave} of ${f.waves}`}
+        {f.wave === f.waves && <span class="battle-ms-tag">mothership</span>}
       </div>
-      {b.wave > 0 && (
+      {f.wave > 0 && (
         <div class="battle-share">
           <div class="battle-label">Wave destroyed</div>
           <div class="battle-bar">
             <div class="battle-bar-fill" style={{ width: `${share * 100}%` }} />
           </div>
           <span class="battle-num" data-testid="battle-share">
-            {Math.round(share * 100)}% <span class="muted">({b.waveKilled} of {b.waveSize})</span>
+            {Math.round(share * 100)}% <span class="muted">({f.wave_killed} of {f.wave_size})</span>
           </span>
         </div>
       )}
       <div class="battle-next" data-testid="battle-next">
         <div class="battle-label">Next wave</div>
-        {b.outcome ? (
+        {f.outcome ? (
           <span class="muted">—</span>
-        ) : next && b.nextWaveAt !== null ? (
+        ) : f.next_wave_at !== null ? (
           <>
-            <span class="battle-count">{Math.max(0, (b.nextWaveAt - b.tick) / tps).toFixed(1)} s</span>{' '}
-            <span>
-              {next.drones} drones{next.lancers > 0 ? `, ${next.lancers} lancers` : ''}
-              {next.mothership ? ', the mothership' : ''}
-            </span>
-            {!b.cleared && b.wave > 0 && <div class="muted small">sooner if this wave is cleared</div>}
+            <span class="battle-count">{Math.max(0, (f.next_wave_at - f.tick) / tps).toFixed(1)} s</span>
+            {!f.cleared && f.wave > 0 && <span class="muted small"> sooner if this wave is cleared</span>}
           </>
         ) : (
           <span class="muted">none: this is the last</span>
@@ -478,90 +437,79 @@ function Readouts({ b, cfg }: { b: Battle; cfg: BattleConfig }) {
       <table class="battle-forces">
         <thead>
           <tr>
-            <th>Humanity</th>
+            <th colSpan={2}>Humanity</th>
             <th class="num">left</th>
-            <th class="num">reach</th>
+            <th>does</th>
           </tr>
         </thead>
         <tbody>
-          {HUMAN_KINDS.filter((k) => startCount[k] > 0).map((k) => (
-            <tr key={k} data-force={k} class={countOf(b, k) === 0 ? 'battle-gone' : ''}>
-              <td>
-                <KindMark k={k} /> {cfg.units[k].name}
-              </td>
-              <td class="num">
-                {countOf(b, k)} / {startCount[k]}
-              </td>
-              <td class="num">{cfg.units[k].range}</td>
-            </tr>
-          ))}
+          {human.map((d) => {
+            const n0 = start.filter((s) => s === DEFS[d].id).length;
+            return (
+              <tr key={d} data-force={DEFS[d].id} class={on(d) === 0 ? 'battle-gone' : ''}>
+                <td>
+                  <TypeIcon def={d} />
+                </td>
+                <td>{DEFS[d].name}</td>
+                <td class="num">
+                  {on(d)}/{n0}
+                </td>
+                <td class="muted small">{DEFS[d].does}</td>
+              </tr>
+            );
+          })}
         </tbody>
         <thead>
           <tr>
-            <th>Enemy on the field</th>
+            <th colSpan={2}>Enemy on the field</th>
             <th class="num">now</th>
-            <th class="num">reach</th>
+            <th>does</th>
           </tr>
         </thead>
         <tbody>
-          {ENEMY_KINDS.map((k) => (
-            <tr key={k} data-force={k}>
+          {enemy.map((d) => (
+            <tr key={d} data-force={DEFS[d].id}>
               <td>
-                <KindMark k={k} /> {cfg.units[k].name}
+                <TypeIcon def={d} />
               </td>
-              <td class="num">{k === 'mothership' && ms ? `${Math.round((ms.hp / ms.maxHp) * 100)}% hull` : countOf(b, k)}</td>
-              <td class="num">{cfg.units[k].range}</td>
+              <td>{DEFS[d].name}</td>
+              <td class="num">{DEFS[d].boss && boss ? `${Math.round((Number(boss[4]) / Number(boss[5])) * 100)}%` : on(d)}</td>
+              <td class="muted small">{DEFS[d].does}</td>
             </tr>
           ))}
         </tbody>
       </table>
-      {b.wave > 0 && b.cleared && !b.outcome && (
-        <div class="battle-cleared" data-testid="battle-cleared">
-          Wave cleared: survivors repaired {Math.round(b.start.repair * 100)}% of lost hull
-        </div>
-      )}
       <div class="battle-fire muted small" data-testid="battle-fire">
-        {b.outcome
-          ? `Battle over at ${(b.tick / tps).toFixed(1)} s`
-          : `Humanity dealing ${dealtPerS.toFixed(0)}/s of ${full.toFixed(0)}/s firepower (${full > 0 ? Math.round((dealtPerS / full) * 100) : 0}% has an enemy in reach) · ${(b.tick / tps).toFixed(1)} s`}
+        {f.outcome
+          ? `Battle over at ${((f.ended_at ?? f.tick) / tps).toFixed(1)} s`
+          : `Humanity dealing ${(Number(f.dealt_human) * tps).toFixed(0)}/s, repairing ${(Number(f.repaired) * tps).toFixed(0)}/s · taking ${(Number(f.dealt_enemy) * tps).toFixed(0)}/s · ${(f.tick / tps).toFixed(1)} s`}
       </div>
     </div>
   );
 }
 
-function KindMark({ k }: { k: Kind }) {
-  return (
-    <svg class="battle-mark" viewBox="-12 -12 24 24" width="14" height="14" aria-hidden="true">
-      {k === 'station' && <rect x={-8} y={-8} width={16} height={16} rx={2} class="bt-station" />}
-      {k === 'moon' && <circle r={10} class="bt-moon" />}
-      {k === 'frigate' && <path d="M0,-9 L8,8 L0,4 L-8,8 Z" class="bt-frigate" />}
-      {k === 'drone' && <circle r={5} class="bt-drone" />}
-      {k === 'lancer' && <path d="M0,-10 L7,0 L0,10 L-7,0 Z" class="bt-lancer" />}
-      {k === 'mothership' && <polygon points="10,0 5,8.7 -5,8.7 -10,0 -5,-8.7 5,-8.7" class="bt-mothership" />}
-    </svg>
-  );
-}
-
-function BattleControls({
-  start,
-  fire,
+function BuildUpControls({
+  bu,
+  update,
+  rate,
+  setRate,
+  building,
+  setBuilding,
   restart,
-  paused,
-  setPaused,
-  speed,
-  setSpeed,
-  ended,
+  toArrival,
+  join,
 }: {
-  start: BattleStart;
-  fire: FireRule;
-  restart: (s: BattleStart, fire?: FireRule) => void;
-  paused: boolean;
-  setPaused: (p: boolean) => void;
-  speed: number;
-  setSpeed: (n: number) => void;
-  ended: boolean;
+  bu: BuildUp;
+  update: (b: BuildUp) => void;
+  rate: number;
+  setRate: (n: number) => void;
+  building: boolean;
+  setBuilding: (b: boolean) => void;
+  restart: () => void;
+  toArrival: () => void;
+  join: () => void;
 }) {
-  const num = (key: keyof BattleStart, label: string, step: number, min: number, max: number, scale = 1) => (
+  const num = (key: 'industry' | 'combatStrength' | 'opening' | 'seed', label: string, step: number, min: number, max: number) => (
     <label class="battle-ctl">
       {label}{' '}
       <input
@@ -570,54 +518,100 @@ function BattleControls({
         step={step}
         min={min}
         max={max}
-        value={Number(start[key]) * scale}
+        value={bu[key]}
         onChange={(e) => {
           const v = Number((e.target as HTMLInputElement).value);
           if (!Number.isFinite(v)) return;
-          const clamped = Math.min(max, Math.max(min, v)) / scale;
-          restart({ ...start, [key]: key === 'stations' || key === 'frigates' || key === 'seed' ? Math.round(clamped) : clamped });
+          const c = Math.min(max, Math.max(min, v));
+          update({ ...bu, [key]: key === 'opening' || key === 'seed' ? Math.round(c) : c });
         }}
       />
     </label>
   );
+  const toggle = (id: string) => update({ ...bu, unlocked: bu.unlocked.includes(id) ? bu.unlocked.filter((t) => t !== id) : SHIP_IDS.filter((t) => t === id || bu.unlocked.includes(t)) });
   return (
     <div class="xv-mock battle-controls" data-testid="battle-controls">
-      <span class="draft-tag" title="Placeholder model and numbers: wired into nothing">
+      <span class="draft-tag" title="Placeholder numbers: wired into nothing in the game">
         MOCK
       </span>
-      {num('stations', 'Stations', 1, 0, 60)}
-      {num('frigates', 'Frigates', 1, 0, 80)}
-      <label class="battle-ctl xv-mock-check">
-        <input type="checkbox" data-ctl="moon" checked={start.moon} onChange={(e) => restart({ ...start, moon: (e.target as HTMLInputElement).checked })} /> Moon base
-      </label>
-      {num('firepower', 'Firepower ×', 0.25, 0.25, 10)}
-      {num('repair', 'Repair %', 10, 0, 100, 100)}
-      {num('seed', 'Seed', 1, 0, 999999)}
-      <span class="xv-mock-label">Fire</span>
-      <div class="xv-seg" role="group" aria-label="Fire rule">
-        {(['focus', 'split'] as FireRule[]).map((f) => (
-          <button
-            type="button"
-            key={f}
-            data-fire={f}
-            aria-pressed={fire === f}
-            title={f === 'focus' ? 'Each unit fires on its weakest target in reach' : 'Each unit splits its fire evenly over every target in reach'}
-            onClick={() => restart({ ...start }, f)}
-          >
-            {f === 'focus' ? 'Focus' : 'Split'}
+      <div class="xv-seg" role="group" aria-label="Presets">
+        {PRESETS.map((p) => (
+          <button type="button" key={p.id} data-preset={p.id} onClick={() => update({ ...p.start, seed: bu.seed })}>
+            {p.label}
           </button>
         ))}
       </div>
-      <div class="xv-seg" role="group" aria-label="Presets">
-        <button type="button" data-preset="default" onClick={() => restart({ ...DEFAULT_START, seed: start.seed })}>
-          Default forces
-        </button>
-        <button type="button" data-preset="strong" onClick={() => restart({ ...start, ...STRONG })}>
-          Strong forces
-        </button>
+      {num('industry', 'Industry/day', 0.5, 0, 200)}
+      {num('combatStrength', 'Combat ×', 0.25, 0.25, 10)}
+      {num('opening', 'Opens', 1, ARRIVAL_YEAR - 60, ARRIVAL_YEAR)}
+      {num('seed', 'Seed', 1, 0, 999999)}
+      <span class="xv-mock-label">Unlocked</span>
+      <div class="xv-seg" role="group" aria-label="Unlock stage">
+        {STAGES.map((s) => (
+          <button type="button" key={s.name} data-stage={s.name} aria-pressed={s.types.length === bu.unlocked.length && s.types.every((t) => bu.unlocked.includes(t))} onClick={() => update({ ...bu, unlocked: [...s.types] })}>
+            {s.name}
+          </button>
+        ))}
       </div>
-      <button type="button" data-testid="battle-restart" onClick={() => restart({ ...start })}>
+      <span class="battle-types">
+        {SHIP_IDS.map((id) => (
+          <label key={id} class="xv-mock-check" title={DEFS[defIndex(id)].does}>
+            <input type="checkbox" data-type={id} checked={bu.unlocked.includes(id)} onChange={() => toggle(id)} />
+            {DEFS[defIndex(id)].name}
+          </label>
+        ))}
+      </span>
+      <span class="xv-mock-label">Build-up</span>
+      <div class="xv-seg" role="group" aria-label="Build-up speed">
+        {BUILD_RATES.map((n) => (
+          <button type="button" key={n} data-rate={n} aria-pressed={rate === n} onClick={() => setRate(n)}>
+            {n / DAYS_PER_YEAR} yr/s
+          </button>
+        ))}
+      </div>
+      <button type="button" data-testid="buildup-pause" aria-pressed={!building} onClick={() => setBuilding(!building)}>
+        {building ? '❚❚ Hold' : '▶ Build'}
+      </button>
+      <button type="button" data-testid="buildup-restart" onClick={restart}>
         ↻ Restart
+      </button>
+      <button type="button" data-testid="buildup-arrival" onClick={toArrival}>
+        ⏭ To the arrival
+      </button>
+      <button type="button" class="battle-join" data-testid="battle-join" onClick={join}>
+        Join battle
+      </button>
+    </div>
+  );
+}
+
+function BattleControls({
+  paused,
+  setPaused,
+  speed,
+  setSpeed,
+  ended,
+  restart,
+  back,
+}: {
+  paused: boolean;
+  setPaused: (p: boolean) => void;
+  speed: number;
+  setSpeed: (n: number) => void;
+  ended: boolean;
+  restart: () => void;
+  back: () => void;
+}) {
+  return (
+    <div class="xv-mock battle-controls" data-testid="battle-controls">
+      <span class="draft-tag" title="Placeholder numbers: wired into nothing in the game">
+        MOCK
+      </span>
+      <button type="button" data-testid="battle-back" onClick={back}>
+        ← Build-up
+      </button>
+      <button type="button" data-testid="battle-restart" onClick={restart}>
+        ↻ Restart battle
       </button>
       <button type="button" data-testid="battle-pause" disabled={ended} aria-pressed={paused} onClick={() => setPaused(!paused)}>
         {paused ? '▶ Resume' : '❚❚ Pause'}
@@ -629,6 +623,7 @@ function BattleControls({
           </button>
         ))}
       </div>
+      <span class="muted small">Nothing to do once battle is joined: the fleet fights alone.</span>
     </div>
   );
 }

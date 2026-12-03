@@ -842,7 +842,74 @@ export const engine = {
    * its actions for the page to apply and the ticks to its next look. Free it when done. */
   autoplayer: (state: string, params: AutoplayParams): wasm.Autoplayer => new wasm.Autoplayer(state, params.player, params.ideology),
   autoplayerInfo: (): AutoplayerInfo => JSON.parse(wasm.autoplayer_info()),
+  /** The space battle (209, hh-core's `battle`): the fleet the two factors build. */
+  battleFleet: (config: string, input: BattleFleetInput): BattleFleet => JSON.parse(wasm.battle_fleet(config, JSON.stringify(input))),
+  /** A whole battle's result: the same as `hh-sim battle play --json`. */
+  battlePlay: (config: string, start: BattleStart): BattleResult => JSON.parse(wasm.battle_play(config, JSON.stringify(start))),
+  /** A battle the view steps a tick at a time. Free it when done. */
+  battleSession: (config: string, start: BattleStart): wasm.BattleSession => new wasm.BattleSession(config, JSON.stringify(start)),
 };
+
+/** `hh_core::battle::fleet::FleetInput`. */
+export interface BattleFleetInput {
+  industry: Fx;
+  combat_strength: Fx;
+  days: number;
+  unlocked: string[];
+}
+
+/** `hh_core::battle::fleet::Fleet`. */
+export interface BattleFleet {
+  stage: string | null;
+  combat_strength: Fx;
+  ships: { ship: string; day: number }[];
+  yards: { size: 'small' | 'big'; day: number; cost: Fx }[];
+  points: Fx;
+  spent: Fx;
+}
+
+/** `hh_core::battle::BattleStart`. */
+export interface BattleStart {
+  ships: string[];
+  combat_strength: Fx;
+  seed: number;
+}
+
+/** `hh_core::battle::BattleResult`. */
+export interface BattleResult {
+  outcome: 'won' | 'lost' | 'unfinished';
+  wave: number;
+  wave_size: number;
+  wave_killed: number;
+  ticks: number;
+  ships_start: number;
+  ships_left: number;
+  fingerprint: string;
+}
+
+/** `hh_core::battle::Frame`: a unit row is `[id, def, x, y, hp, max_hp, wave, awake]`. */
+export interface BattleFrame {
+  tick: number;
+  wave: number;
+  waves: number;
+  wave_arrived_at: number;
+  wave_size: number;
+  wave_killed: number;
+  next_wave_at: number | null;
+  cleared: boolean;
+  outcome: 'won' | 'lost' | null;
+  ended_at: number | null;
+  units: [number, number, Fx, Fx, Fx, Fx, number, boolean][];
+  /** `[from, to, ability]`. */
+  shots: [number, number, number][];
+  /** `[id, def, x, y]`. */
+  deaths: [number, number, Fx, Fx][];
+  dealt_human: Fx;
+  dealt_enemy: Fx;
+  repaired: Fx;
+  ships_start: number;
+  lost: number[];
+}
 
 /** The autoplayer's choices (`autoplayer_info`): more parameters join the list. */
 export interface AutoplayerInfo {

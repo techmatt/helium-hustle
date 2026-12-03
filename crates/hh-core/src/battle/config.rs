@@ -1,0 +1,309 @@
+//! The space battle's config (`configs/battle.json`): the field, the eight ship types and
+//! the enemy's, the waves and the fleet's build rules. Every key is required (a missing one
+//! is a load error, never a default) and unknown keys are refused. Spec: docs/ui/battle.md.
+
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+
+use crate::fx::Fx;
+
+/// How an ability picks its targets (all within its reach) and what it does to them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AbilityKind {
+    /// Up to `targets` of the nearest enemies: flak, point defense, a drone's sting.
+    Burst,
+    /// The nearest enemy: a laser held on one target.
+    Beam,
+    /// The toughest enemy (the most hull left): one long-reach, slow, heavy shot.
+    Rail,
+    /// Up to `targets` of the weakest enemies, each a different one: a missile volley.
+    /// The damage is instant; a missile is only drawn.
+    Missiles,
+    /// Up to `targets` of the most damaged other allies: hull back, not damage.
+    Repair,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Size {
+    Small,
+    Big,
+}
+
+/// One ability. `strength` is its throughput a second, all targets together (for a ship of
+/// humanity's, before combat strength): each shot, every `period` ticks, gives each of up
+/// to `targets` targets `strength × period / (ticks_per_second × targets)`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Ability {
+    pub kind: AbilityKind,
+    pub strength: Fx,
+    pub targets: u32,
+    pub reach: Fx,
+    pub period: u32,
+}
+
+/// One of humanity's ship types.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ShipType {
+    pub id: String,
+    pub name: String,
+    pub size: Size,
+    pub hull: Fx,
+    /// Distance a second.
+    pub speed: Fx,
+    /// Industry points to build one.
+    pub cost: Fx,
+    pub abilities: Vec<Ability>,
+}
+
+/// One of the enemy's unit types. The `boss` is the mothership: destroying it wins.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EnemyType {
+    pub id: String,
+    pub name: String,
+    pub hull: Fx,
+    pub speed: Fx,
+    pub boss: bool,
+    pub abilities: Vec<Ability>,
+}
+
+/// The field: Earth at the origin, distances in the field's units.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Field {
+    /// The drawn field's half-width.
+    pub radius: Fx,
+    pub earth_radius: Fx,
+    /// Waves arrive centered on this circle.
+    pub entry_radius: Fx,
+    /// The formation: big ships on rings from `big_ring` out, small ships from `small_ring`
+    /// out, each ring `ring_gap` beyond the last, ships at least `spacing` apart round it.
+    pub big_ring: Fx,
+    pub small_ring: Fx,
+    pub ring_gap: Fx,
+    pub spacing: Fx,
+    /// Humanity's ships never chase past this distance from Earth.
+    pub leash: Fx,
+    /// An enemy stops closing once its nearest target is within this share of its shortest
+    /// reach. Each aims at its own point within that distance of the target (a seeded draw),
+    /// so a swarm spreads round what it attacks instead of piling onto one spot.
+    pub close_in: Fx,
+    /// A wave's group at one entry spreads over a disc of radius `swarm_spacing × √count`.
+    pub swarm_spacing: Fx,
+    /// A formation ring's k-th ship sits `k × slot_turn` of a turn round it (the golden
+    /// angle, 0.381966, spreads any count evenly and never moves a ship as more arrive).
+    pub slot_turn: Fx,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WaveUnits {
+    pub unit: String,
+    pub count: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Wave {
+    /// Entry points round the field's edge, drawn from the seed.
+    pub entries: u32,
+    pub units: Vec<WaveUnits>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Waves {
+    /// Ticks before the first wave.
+    pub lead_ticks: u64,
+    /// Ticks from a wave cleared to the next.
+    pub gap_ticks: u64,
+    /// A wave not cleared by then: the next comes anyway, on top of it.
+    pub max_wave_ticks: u64,
+    /// Each enemy starts moving up to this many ticks after its wave arrives (drawn).
+    pub stagger_ticks: u32,
+    pub list: Vec<Wave>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct YardDays {
+    pub small: u32,
+    pub big: u32,
+}
+
+/// A shipyard, bought automatically once industry a day reaches `industry`, for `cost`
+/// points (if a type of its size is unlocked).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Yard {
+    pub size: Size,
+    pub industry: Fx,
+    pub cost: Fx,
+}
+
+/// An unlock stage: its types and the automatic build mix (ships of each type per round).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Stage {
+    pub name: String,
+    pub types: Vec<String>,
+    pub mix: BTreeMap<String, u32>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FleetRules {
+    /// Days a yard takes to build one ship of its size.
+    pub yard_days: YardDays,
+    pub yards: Vec<Yard>,
+    pub stages: Vec<Stage>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BattleConfig {
+    pub name: String,
+    pub ticks_per_second: u32,
+    /// `play` gives up (unfinished) after this many ticks.
+    pub max_ticks: u64,
+    pub field: Field,
+    pub ships: Vec<ShipType>,
+    pub enemies: Vec<EnemyType>,
+    pub waves: Waves,
+    pub fleet: FleetRules,
+}
+
+impl BattleConfig {
+    /// Parses and checks a battle config.
+    pub fn from_json(json: &str) -> Result<BattleConfig, String> {
+        let c: BattleConfig = serde_json::from_str(json).map_err(|e| format!("battle config: {e}"))?;
+        c.check()?;
+        Ok(c)
+    }
+
+    pub fn ship(&self, id: &str) -> Option<&ShipType> {
+        self.ships.iter().find(|s| s.id == id)
+    }
+
+    fn check(&self) -> Result<(), String> {
+        let mut errors = Vec::new();
+        let mut ids = std::collections::BTreeSet::new();
+        for id in self.ships.iter().map(|s| &s.id).chain(self.enemies.iter().map(|e| &e.id)) {
+            if !ids.insert(id.clone()) {
+                errors.push(format!("unit id {id:?} appears twice"));
+            }
+        }
+        if self.ticks_per_second == 0 {
+            errors.push("ticks_per_second: must be positive".into());
+        }
+        let f = &self.field;
+        let lengths = [
+            ("radius", f.radius),
+            ("earth_radius", f.earth_radius),
+            ("entry_radius", f.entry_radius),
+            ("big_ring", f.big_ring),
+            ("small_ring", f.small_ring),
+            ("ring_gap", f.ring_gap),
+            ("leash", f.leash),
+            ("close_in", f.close_in),
+            ("swarm_spacing", f.swarm_spacing),
+            ("slot_turn", f.slot_turn),
+        ];
+        for (name, v) in lengths {
+            if v.is_negative() {
+                errors.push(format!("field.{name}: can't be negative"));
+            }
+        }
+        if f.spacing <= Fx::ZERO || f.radius <= Fx::ZERO {
+            errors.push("field.spacing and field.radius: must be positive".into());
+        }
+        let bodies = self
+            .ships
+            .iter()
+            .map(|s| (&s.id, s.hull, s.speed))
+            .chain(self.enemies.iter().map(|e| (&e.id, e.hull, e.speed)));
+        for (id, hull, speed) in bodies {
+            if hull <= Fx::ZERO || speed.is_negative() {
+                errors.push(format!("{id}: hull must be positive and speed not negative"));
+            }
+        }
+        let abilities = self
+            .ships
+            .iter()
+            .map(|s| (&s.id, &s.abilities))
+            .chain(self.enemies.iter().map(|e| (&e.id, &e.abilities)));
+        for (id, list) in abilities {
+            if list.is_empty() {
+                errors.push(format!("{id}: no abilities"));
+            }
+            for a in list {
+                if a.targets == 0 || a.period == 0 {
+                    errors.push(format!("{id}: an ability's targets and period must be positive"));
+                }
+                if a.strength.is_negative() || a.reach.is_negative() {
+                    errors.push(format!("{id}: an ability's strength and reach can't be negative"));
+                }
+            }
+        }
+        for e in &self.enemies {
+            if e.abilities.iter().any(|a| a.kind == AbilityKind::Repair) {
+                errors.push(format!("{}: the enemy doesn't repair", e.id));
+            }
+        }
+        let bosses: Vec<_> = self.enemies.iter().filter(|e| e.boss).collect();
+        if bosses.len() != 1 {
+            errors.push("enemies: exactly one boss (the mothership)".into());
+        }
+        if self.waves.list.is_empty() {
+            errors.push("waves.list: empty".into());
+        }
+        for (i, w) in self.waves.list.iter().enumerate() {
+            if w.entries == 0 {
+                errors.push(format!("wave {}: entries must be positive", i + 1));
+            } else {
+                // A swarm spreads over a disc of radius swarm_spacing × √(its count at one
+                // entry); it must fit the field.
+                let total: u32 = w.units.iter().map(|u| u.count).sum();
+                let group = Fx::from_int(i64::from(total.div_ceil(w.entries)));
+                if f.swarm_spacing * group.root() > f.radius {
+                    errors.push(format!("wave {}: a swarm at one entry spreads wider than the field", i + 1));
+                }
+            }
+            for u in &w.units {
+                if !self.enemies.iter().any(|e| e.id == u.unit) {
+                    errors.push(format!("wave {}: unknown enemy {:?}", i + 1, u.unit));
+                }
+            }
+        }
+        let boss_in_last = self.waves.list.last().is_some_and(|w| {
+            w.units.iter().any(|u| u.count > 0 && bosses.iter().any(|b| b.id == u.unit))
+        });
+        if !boss_in_last {
+            errors.push("waves.list: the last wave must bring the boss".into());
+        }
+        for st in &self.fleet.stages {
+            for t in &st.types {
+                if self.ship(t).is_none() {
+                    errors.push(format!("stage {}: unknown ship {t:?}", st.name));
+                }
+            }
+            for t in st.mix.keys() {
+                if !st.types.contains(t) {
+                    errors.push(format!("stage {}: mix names {t:?}, not one of its types", st.name));
+                }
+            }
+        }
+        if self.fleet.yard_days.small == 0 || self.fleet.yard_days.big == 0 {
+            errors.push("fleet.yard_days: must be positive".into());
+        }
+        if errors.is_empty() {
+            Ok(())
+        } else {
+            Err(format!("battle config: {}", errors.join("; ")))
+        }
+    }
+}

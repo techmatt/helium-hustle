@@ -46,9 +46,15 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
   about 5 s between waves) with the base frozen; nothing the player does once it is joined
   matters; the model a graph (each unit attacks a subset of the other side, wider for longer
   range) that maps to a 2D picture round Earth.
-  - **Defaults (208).** Opened from the cheats menu (a button, no nav tile); the game pauses
-    while it is open and resumes on close. A ring-and-sector grid, reach in grid steps; the
-    enemy keeps closing until on top of a target. Focus fire (the weakest target in reach),
-    since split fire left a swarm unthinned until it died at once; split stays a variant. One typed source of starting forces
-    (`BattleSource`), today the mock controls. Client-side TS on plain numbers; a real one
-    goes in hh-core.
+  - **Design (Matt, 2026-12-02; 209).** The fleet comes from two factors, industry a day and
+    combat strength, over a build-up; humanity builds automatically to a default mix per
+    unlock stage. Eight ship types, 5 small and 3 big, each a fixed armament of abilities
+    (kind, strength, targets, reach); within a size they sum to one budget. The model in
+    hh-core, a pure seeded function in `Fx`, run by the view through wasm and by `hh-sim
+    battle`. The Moon stays as scenery.
+  - **Defaults (208, 209).** Opened from the cheats menu (a button, no nav tile); the game
+    runs on through the build-up and pauses once battle is joined. A continuous plane, reach
+    a distance; the enemy closes to inside its reach. Repair counts double in the budget (at
+    par a tender-only fleet won). Mixes from sweeps: among mixes nearly as good as the best,
+    the one with the most ability kinds firing at once. The arrival in 2200 (storyline).
+    One typed source of the build-up (`BattleSource`), today the mock controls.

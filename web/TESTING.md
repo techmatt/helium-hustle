@@ -11,6 +11,10 @@ the web fast lane (`npm run check` then `npm run unit`, ~1.5 s). e2e (~4 min) an
 they read still fixes it, unrun. One browser at a time on this machine: several exhaust
 its memory.
 
+**The engine in Node, no browser**: import `src/wasm/hh_wasm.js` and initialize it with the
+bytes, `await m.default({ module_or_path: readFileSync('src/wasm/hh_wasm_bg.wasm') })` (after
+`npm run wasm`); e.g. `experiments/results/209_space_battle_fleet_and_core/parity.mjs`.
+
 ## Browser check
 
 `npm run e2e` (`scripts/e2e.mjs`) drives headless Edge or Chrome over the DevTools

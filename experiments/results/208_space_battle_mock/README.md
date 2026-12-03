@@ -5,6 +5,10 @@ battle), on a placeholder model and shapes, wired into nothing. Spec:
 [docs/ui/battle.md](../../../docs/ui/battle.md); ruling:
 [docs/rulings/ui-views.md](../../../docs/rulings/ui-views.md).
 
+**Stale since 209**, which moved the model into hh-core and rebuilt the view: `time.mjs`
+imports the removed `web/src/ui/battleModel.ts` and `check.mjs` drives 208's controls. Both
+run only at 208's commit (37e932b); 209's own are in `../209_space_battle_fleet_and_core/`.
+
 ## Code
 
 | File | What |

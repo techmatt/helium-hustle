@@ -1,117 +1,141 @@
 # Space battle (mock)
 
-A **mock**, built to see whether a cheap battle model carries a picture worth watching. The
-engine has no battle system: this is a client-side takeover behind cheats, on a placeholder
-model and placeholder shapes (`web/src/ui/battleModel.ts`, view `BattleView.tsx`; ruling:
-[rulings/ui-views.md](../rulings/ui-views.md)). Nothing is wired into the game: no rules,
-content, save data or sim player. Options → Debug → Cheats → **Space battle** opens it.
+Act 2's space battle, built ahead of its place in the game. The model is in `hh-core`
+(`battle/`, config [configs/battle.json](../../configs/battle.json)); the view is a cheats-only
+takeover (`web/src/ui/BattleView.tsx`, drawing `battleDraw.ts`, names `battleData.ts`) that
+runs it through wasm; `hh-sim battle` plays and sweeps it natively. Nothing in the game calls
+it: no trigger, rules, content or save data, so no rules revision. Options → Debug → Cheats →
+**Space battle** opens it. Rulings: [rulings/ui-views.md](../rulings/ui-views.md).
 
 ## Matt's rulings (2026-12-02)
 
 - Enemies come in **waves**; the **mothership comes in about wave 5**, and destroying it wins.
 - **One loss condition: humanity's forces reach zero.** Earth falls as the consequence.
-- A **forced takeover on its own clock**: about 10 battle ticks a second, about 5 seconds
-  between waves; fast and deadly. The base is frozen while it plays.
-- **The player does nothing important once battle is joined.** What humanity has when it
-  starts decides it: forces, firepower, and repair between waves.
-- The model is **a graph**: each unit attacks some subset of the other side, longer-ranged
-  units covering a wider area. Cheap to simulate, mapping to a 2D picture: Earth at the
-  centre, the Moon orbiting, stationary defenses, ships with basic behaviors, swarm units
-  coming in.
+- A **forced takeover on its own clock**: about 10 ticks a second, about 5 s between waves;
+  fast and deadly. The base is frozen while it plays.
+- **The player does nothing once battle is joined.** What humanity built decides it.
+- **The fleet comes from two factors**, industry a day and combat strength, over the
+  build-up; humanity builds automatically, to a default mix per unlock stage.
+- **Eight ship types, 5 small and 3 big**, each with a fixed armament; abilities have a kind,
+  strength, target count and reach. Within a size the abilities sum to one budget.
 
-## The model (placeholder)
+## The model
 
-A pure, seeded function of the starting forces (`newBattle`, then `stepBattle` once a tick;
-`playBattle` plays a whole battle without the view). The view only animates its states: each
-unit drawn is a model unit, so the losses shown are the losses computed.
+A pure, seeded function of the starting fleet in `Fx` (`battle::new_battle`, `step` once a
+tick, `play` to the end). The view draws its frames, so every loss shown is one computed.
 
-- **The grid.** Space round Earth is a few rings, each cut into angular sectors; every unit
-  sits in one cell. A grid step is one ring in or out or one sector round.
-- **Reach.** A unit's reach is the cells within its range in grid steps: range 0 is its own
-  cell. This is the graph: a unit attacks every enemy in its reach.
-- **Fire.** Each tick every unit with an enemy in reach spends its tick of damage on them, by
-  one of two rules (a config variant, `fire`; the MOCK strip switches it):
-  - **Focus** (the default): all of it on one target, the weakest in reach not already
-    doomed by the fire aimed before it this tick (all doomed: the one with least hull left).
-    A swarm thins one by one.
-  - **Split** (the prompt's placeholder): evenly over every enemy in reach. It reads badly: a
-    crowd's hull falls together, so a swarm loses almost nobody until it all dies at once,
-    and the default fall read "0% of the wave destroyed".
-  Damage is simultaneous: all of a tick's fire lands, then the dead are removed. Humanity's
-  damage is multiplied by its firepower.
-- **Movement.** Humanity's ships hold while anything is in reach and otherwise step toward the
-  nearest enemy cell, going round before out (with no enemy left they go home). Enemies keep
-  closing, firing as they come, until they sit on top of a target: nothing outranges the
-  defense for good. Movers update cell counts as they go, so two never pass through each
-  other. The Moon steps one sector round its orbit on its own clock.
-- **Waves.** Each wave enters the outer ring at a few sectors drawn from the seed, more
-  sectors in later waves; each enemy's first move is staggered by a seeded draw, so a swarm
-  streams in. Those are the only random draws, all as a wave arrives. The next wave comes a short gap after the current
-  one is cleared, or after a longer cap if it is not (then it lands on top of the survivors).
-  The last wave brings the mothership.
-- **Repair.** When a wave is cleared, each survivor gets back the repair share of its lost
-  hull. The destroyed stay destroyed.
-- **The end.** Humanity's units all gone: lost, Earth falls (checked first, so a last stand
-  that takes the mothership with it is still a loss). Otherwise the mothership destroyed: won.
+- **The field** is a plane, Earth at the origin. The fleet starts in rings round Earth, big
+  ships inside, small ones outside, slots on the golden angle, so a growing fleet never moves
+  a ship already placed (`formation`).
+- **Waves** enter at a few points on the field's edge drawn from the seed, more in later
+  waves; a swarm spreads over a disc that grows with its count, each enemy's start staggered.
+  The next wave comes a short gap after the last is cleared, or after a cap (then it lands on
+  top of the survivors). The last brings the mothership. The seed draws nothing else.
+- **Abilities** fire on their period; each target takes `strength × period / (10 × targets)`
+  a shot (a ship's strength is damage a second, split over its targets), times combat
+  strength for humanity. Damage is instant and simultaneous; no ability fires on a target
+  already killed this tick. Targets in reach, by kind:
 
-### Unit types the model needed
+  | Kind | Picks | Drawn as |
+  |---|---|---|
+  | flak (burst) | the nearest K | tracers |
+  | laser (beam) | the nearest one | a steady beam |
+  | railgun | the toughest one | a slug and its trail |
+  | missiles | the K weakest | missiles in flight (the damage is instant) |
+  | repair | the K most damaged allies, never itself | a green thread |
 
-| Unit | Side | Reach | Moves | Role |
-|---|---|---|---|---|
-| Station | humanity | 1 | never | the fixed defense in low orbit, spread evenly round Earth |
-| Moon base | humanity | 2 | with the Moon | the one long-ranged defender; its reach sweeps round as the Moon orbits |
-| Frigate | humanity | 0 | to the nearest enemy | the only mobile defense: meets the swarm where it lands |
-| Drone | enemy | 0 | inward | the swarm: weak, many, the count that frightens |
-| Lancer | enemy | 1 | inward, slow | from wave 2: outranges a frigate, so the swarm isn't all point-blank |
-| Mothership | enemy | 2 | inward, slowest | one large long-ranged unit; destroying it wins |
+- **Movement.** Humanity's ships close until an enemy is in their longest attack's reach,
+  never past the leash, and go home when no enemy is left. The enemy closes on the nearest
+  ship to inside its own reach, each at its own offset so a swarm surrounds.
+- **The end.** Humanity's ships all gone: lost (checked first). Otherwise the mothership
+  destroyed: won. After it the frames play on: on a loss the swarm lands on Earth, on a win
+  it scatters.
+- **The result** (outcome, wave reached, its share destroyed, ticks, ships left, a
+  fingerprint of the battle) is the same natively and in wasm.
 
-Every number (hull, damage a second, range, ticks a move, wave sizes, gaps) is a placeholder
-in `BATTLE_PLACEHOLDER`, and the default forces in `DEFAULT_START`: picked so the default
-falls on an early wave and about four times its stations and frigates at 1.5 firepower (the
-Strong preset) beat the mothership on most seeds.
+## The eight types
 
-### The even-spread relation
+Small ships cost 1,500 and have hull 100; big ships 6,000 and 500. Strength is a second's
+damage over all its targets. Budget: 20 for a small ship, 100 for a big one, repair counted
+double (it only restores what the enemy took, so at par a tender-only fleet won).
 
-Humanity's damage a tick is `D = Σ fᵢ · [reach i holds an enemy] = F · e`: total firepower
-`F` times `e`, the share of that firepower with an enemy in reach. With units spread evenly
-and the enemy filling a share `s` of the cells, a point-blank force has `e = s`: total
-firepower times the share of the enemy's cells it covers. Reach widens the cover: a unit
-reaching `k` cells has `e = 1 − (1 − s)^k` for enemy cells scattered at random, close to
-`k · s` while the enemy is sparse and 1 once every reach holds an enemy. The fire rule only
-decides where `D` lands (split: `fᵢ / nᵢ` on each of the `nᵢ` enemies in reach; focus: `fᵢ`
-on one), not how much there is; focus wastes some on overkill. The same holds for the
-enemy's fire. `web/scripts/unit.mjs` checks `D = F · k/12` under both rules for twelve
-point-blank stations with the enemy in `k` of twelve sectors; the view's readout shows `D`,
-`F` and `e` live.
+| Type | Size | Armament (strength, targets, reach) | Shape |
+|---|---|---|---|
+| Picket | small | flak 20 at 4, reach 120 | a cyan dart |
+| Cutter | small | laser 20, reach 140 | a blue blade |
+| Hornet | small | missiles 20 at 6, reach 330 | a yellow pod |
+| Tender | small | repair 6 at 3 (150) + flak 8 at 2 (85) | a green cross |
+| Ranger | small | railgun 20, reach 440 | a violet spike |
+| Carrier | big | missiles 60 at 10 (380) + flak 40 at 6 (120) | a blue slab with lights |
+| Dreadnought | big | laser 50 (230) + railgun 30 (500) + flak 20 at 4 (110) | a gray spine |
+| Ark | big | repair 30 at 6 (230) + flak 40 at 5 (130) | a green ring and cross |
+
+The enemy: **drones** (hull 12, a sting at 40), **lancers** (hull 90, a laser at 160) and
+the **mothership** (hull 2,000, laser, flak at 6 and missiles at 8, reach to 420). Waves:
+30 drones; then 4/8/12 lancers with 60/90/120 drones; then the mothership, 16 lancers and
+140 drones. Flak and missiles spread their strength over K, so they are weak on the
+mothership: that is their role, thinning the swarm.
+
+## The fleet function
+
+`battle::fleet::build_fleet(cfg, {industry, combat_strength, days, unlocked})`.
+
+- **Points**: industry `I` a day gives `I × d` by day `d`.
+- **Yards**: each config yard whose industry threshold `I` meets (and whose size the mix
+  needs) is bought first, in order, from the points; the first small yard is free. More
+  yards, more ships building at once (a ship takes 300 days in a small yard, 900 in a big).
+- **Ships**: the stage's mix is dealt into one build order by smooth weighted round robin.
+  Ship `k` starts on day `max(⌈(Y + C_k)/I⌉, a yard of its size free, the ship of its size
+  ahead)`, `Y` all the yards' cost and `C_k` ships 1..k; it joins when finished. Ships are
+  listed as they join, so a day's fleet is a prefix of the next day's: no ship's place, id or
+  slot moves as the fleet grows.
+- **Closed form**: while yards keep up, a round of `n` ships costing `B` gives
+  **`N(D) ≈ n · (I · (D − t) − Y) / B`** ships by day `D`, `t` a ship's build time.
+- **The stage** is the last config stage whose types are all unlocked; its mix is the
+  default. Combat strength multiplies hull and ability strength.
+
+## The mixes (from `hh-sim battle sweep`)
+
+Chosen by `experiments/results/209_space_battle_fleet_and_core/sweep.py`: every mix with each
+unlocked type in it (weights 1 to 3 early and middle, 1 to 2 full; big ships 1 to 2), at
+equal points over the 30-year build-up (industry 1.5, 5 and 8 a day), on 16 seeds. Rank by wins, then enemies killed; among mixes within 15% of the best's wins and
+95% of its kills, take the one with the most ability kinds firing at once.
+
+| Stage | Types | Mix |
+|---|---|---|
+| early | picket, cutter | 1 : 1 |
+| middle | + hornet, tender, carrier | picket 3, cutter 2, hornet 3, tender 3, carrier 1 |
+| full | all eight | picket 2, cutter 1, hornet 2, tender 2, ranger 1, carrier 1, dreadnought 1, ark 2 |
+
+Bars (tuning seeds; the fresh read is in the item's report): about 10 early ships fall on
+wave 3; 30 ships of the full mix beat the mothership on most seeds.
 
 ## The view
 
-- **The field.** Earth at the centre, the rings and sector seams faint, the Moon's orbit
-  dotted. Stations are blue squares, the Moon a grey disc with a base, frigates pale
-  triangles, drones red dots, lancers orange diamonds, the mothership a red hexagon with a
-  pulsing core. Damaged units show a hull bar (drones fade instead); the mothership's bar
-  always shows. Units glide between
-  cells at their move speed; the dead burst. The inner rings are drawn wider so a swarm on
-  a short inner arc still spreads out, and a crowded cell shows its enemy count.
-- **Reach on screen.** Each firing unit draws one beam a tick: to its target under focus; under
-  split to a different one of its targets each tick, so it flickers over the crowd. Beam width is reach:
-  point-blank sparks, mid beams, long glowing lances (the Moon's; the mothership's thick and
-  amber). Pointing at a unit outlines its reach cells and says what it is hitting.
-- **Readouts** (right): wave N of 5 (tagged at the mothership's), the share of the current
-  wave destroyed, the next wave's size and countdown, humanity's forces left of those it
-  started with and the enemy on the field by type, each with its reach, and the damage dealt
-  against the firepower (the relation above). A wave arrives under a banner with its size.
-- **The fall.** Earth turns red, the field reddens at its edge, and a panel gives the wave
-  reached and the share of it destroyed, and how many of earlier waves are still up (a wave
-  not cleared in time is still there when the next lands). A win shows the mothership destroyed and the time.
-- **Mock controls** (a MOCK strip): stations, frigates, the Moon base, firepower, repair, a
-  seed, the fire rule, Default and Strong presets, restart, pause, and 1×/2×/4×. A change restarts the
-  battle. The game pauses while the view is open (the speed buttons and Space can't resume
-  it) and resumes at the speed it had on close. The autopilot is not held.
+- **Build-up** (the panel opens on it; the game runs on behind). The fleet grows in place
+  round Earth as the date runs from the opening year to the arrival (about 2200, [storyline.md](../storyline.md)), a year or five
+  a second; ships join with a flash, yards are listed but off screen. Readouts: the date,
+  the countdown, the fleet by type with what each does, the next ship, the yards. At the
+  arrival "They are here", and battle is joined.
+- **Mock controls**: presets (Early fleet, Act 2 fleet, End game), industry a day, combat
+  strength, the opening year, the seed, the unlocked types (by stage or one by one), the
+  build-up's speed, hold, restart, To the arrival, and **Join battle**, which expands the
+  panel to the takeover and freezes the game.
+- **Battle**: a camera that follows the fight (out as a wave arrives, in as it closes); each
+  type its own silhouette and color, the enemy's in reds; each ability its effect. A damaged
+  ship shows a hull bar; the dead burst. Pointing at a ship draws its reach circles.
+  Readouts: wave N of 5, the share destroyed, the next wave's countdown, humanity's ships
+  left by type, the enemy on the field, damage and repair a second. The Moon orbits as
+  scenery. A fall turns Earth red with the swarm on it; a win scatters the swarm. The end
+  panel gives the result's fingerprint (hh-sim's for the same inputs).
 
-## Not built
+## Integration (open, Matt's to decide)
 
-The battle's place in Act 2 (when it fires, what it reads from the base), a real source of
-starting forces (the view takes a `BattleSource`, today the mock controls), any player choice
-before battle, the model in `hh-core` (it would move to `Fx` and a config), and a sim
-player's call to `playBattle`.
+- **What feeds industry a day**: placeholder, the control. Candidates: a share of the
+  base's production, a resource stockpiled for the fleet.
+- **What feeds combat strength**: placeholder, the control. Candidates: research, Earth Tech.
+- **What opens the panel**: placeholder, cheats. Candidates: an Act 2 quest; the arrival
+  date on the Timeline.
+- **What unlocks types**: placeholder, the controls. Candidates: research or projects.
+- **What a timeline keeps**: placeholder, nothing. Candidates: yards, or the fleet itself.
+- **What a loss costs** and how the opening year relates to the run: open.

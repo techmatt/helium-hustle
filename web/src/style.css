@@ -3924,7 +3924,8 @@ button.et-node {
 .et-popup p {
   margin: 0;
 }
-/* ---- the space battle mock (208, BattleView.tsx): space is dark in both themes ---- */
+/* ---- the space battle mock (208, rebuilt 209; BattleView.tsx, the field a canvas): space is
+   dark in both themes ---- */
 .battle {
   display: flex;
   flex-direction: column;
@@ -3938,192 +3939,53 @@ button.et-node {
 .battle-ctl {
   white-space: nowrap;
 }
+.battle-types {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+.battle-join {
+  font-weight: 700;
+  background: #b3261e;
+  color: #ffffff;
+  border-color: #7a1712;
+}
 .battle-main {
   flex: 1;
   min-height: 0;
   display: flex;
   gap: 12px;
+  justify-content: center;
 }
+/* The build-up is a panel: the formation close up, the fleet as its storage beside it.
+   Joining the battle expands the field to the whole takeover. */
 .battle-field {
   flex: 1;
   min-width: 0;
+  max-width: 100%;
   position: relative;
-  background: #05070d;
+  background: #04060c;
   border: 1px solid var(--line);
   border-radius: 6px;
   overflow: hidden;
+  transition: max-width 0.7s ease, flex-basis 0.7s ease;
 }
-.battle-field svg {
+.battle-buildup .battle-field {
+  max-width: min(62vh, 640px);
+  aspect-ratio: 1;
+  align-self: flex-start;
+}
+.battle-field canvas {
   display: block;
   width: 100%;
   height: 100%;
 }
-.bt-space {
-  fill: #05070d;
-}
-.bt-star {
-  fill: #cfd8ff;
-}
-.bt-ring {
-  fill: none;
-  stroke: #2a3550;
-  stroke-width: 1;
-}
-.bt-seam {
-  stroke: #1c2438;
-  stroke-width: 1;
-  stroke-dasharray: 3 6;
-}
-.bt-orbit {
-  fill: none;
-  stroke: #4a5570;
-  stroke-width: 1;
-  stroke-dasharray: 2 4;
-}
-.bt-atmo {
-  fill: #3a8fe0;
-  opacity: 0.16;
-}
-.battle-lost .bt-atmo {
-  fill: #e0563a;
-}
-.bt-earth {
-  transition: fill 1s;
-}
-.bt-unit {
-  will-change: transform;
-}
-.bt-arriving {
-  animation: bt-arrive 0.8s ease-out;
-}
-@keyframes bt-arrive {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-.bt-station {
-  fill: #1d4f7a;
-  stroke: #7fd0ff;
-  stroke-width: 1.6;
-}
-.bt-core {
-  fill: #bfeaff;
-}
-.bt-moon {
-  fill: #9a9ca3;
-  stroke: #d8dae0;
-  stroke-width: 1.2;
-}
-.bt-crater {
-  fill: #7d7f86;
-}
-.bt-moonbase {
-  fill: #7fd0ff;
-}
-.bt-frigate {
-  fill: #9fe6ff;
-  stroke: #e8f9ff;
-  stroke-width: 0.8;
-}
-.bt-drone {
-  fill: #ff4d3d;
-}
-.bt-lancer {
-  fill: #ff8a3d;
-  stroke: #ffd2a8;
-  stroke-width: 1;
-}
-.bt-mothership {
-  fill: #5a0f14;
-  stroke: #ff4d3d;
-  stroke-width: 2.5;
-}
-.bt-ms-core {
-  fill: #ffb347;
-  animation: bt-pulse 1.2s ease-in-out infinite alternate;
-}
-.bt-ms-aura {
-  fill: #ff4d3d;
-  opacity: 0.12;
-}
-@keyframes bt-pulse {
-  from {
-    opacity: 0.5;
-  }
-  to {
-    opacity: 1;
-  }
-}
-.bt-hp-back {
-  fill: #00000099;
-}
-.bt-hp-fill {
-  fill: #6fe08a;
-}
-.bt-enemy .bt-hp-fill {
-  fill: #ffb347;
-}
-.bt-beam {
-  stroke-linecap: round;
-  opacity: 0.8;
-}
-.bt-beam-human {
-  stroke: #6fd3ff;
-}
-.bt-beam-enemy {
-  stroke: #ff5a4a;
-}
-/* Reach by width: a point-blank spark, a mid beam, a long lance that glows. */
-.bt-reach-0 {
-  stroke-width: 1;
-  opacity: 0.6;
-}
-.bt-reach-1 {
-  stroke-width: 1.8;
-}
-.bt-reach-2 {
-  stroke-width: 3.5;
-  filter: url(#bt-glow);
-}
-.bt-beam-ms {
-  stroke: #ffb347;
-  stroke-width: 5;
-}
-.bt-crowd {
-  fill: #ffd2a8;
-  font-family: var(--font-mono);
-  font-size: 15px;
-  font-weight: 600;
-  text-anchor: middle;
-  dominant-baseline: middle;
-  paint-order: stroke;
-  stroke: #05070d;
-  stroke-width: 4px;
-  pointer-events: none;
-}
-.bt-boom {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: bt-boom 0.9s ease-out forwards;
-}
-.bt-boom-enemy {
-  fill: #ffb347;
-}
-.bt-boom-human {
-  fill: #7fd0ff;
-}
-@keyframes bt-boom {
-  from {
-    transform: scale(0.2);
-    opacity: 0.9;
-  }
-  to {
-    transform: scale(1);
-    opacity: 0;
-  }
+.battle-icon {
+  width: 22px;
+  height: 16px;
+  display: block;
+  background: #04060c;
+  border-radius: 3px;
 }
 .battle-ending {
   position: absolute;
@@ -4138,49 +4000,10 @@ button.et-node {
   background: #0b0d14e6;
   border: 1px solid #4a5570;
   font-size: 15px;
+  animation: bt-arrive 0.6s ease-out;
 }
 .battle-ending-lost {
   border-color: #ff4d3d;
-}
-/* The fall: space reddens round a dead Earth. */
-.battle-lost::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(circle, #ff4d3d00 30%, #ff4d3d33 100%);
-  animation: bt-arrive 1.5s ease-out;
-}
-.battle-arrival {
-  position: absolute;
-  left: 50%;
-  top: 4%;
-  transform: translateX(-50%);
-  text-align: center;
-  color: #ffd2a8;
-  font-size: 15px;
-  pointer-events: none;
-  animation: bt-arrive 0.4s ease-out;
-}
-.battle-arrival-head {
-  font-family: var(--font-head);
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #ff7a6a;
-}
-.battle-arrival-ms .battle-arrival-head {
-  font-size: 34px;
-  color: #ffb347;
-}
-.battle-cleared {
-  font-size: 13px;
-  color: var(--pos-text);
-}
-.battle-ending-note {
-  font-size: 13px;
-  color: #c9c3b8;
 }
 .battle-ending-won {
   border-color: #6fe08a;
@@ -4198,8 +4021,45 @@ button.et-node {
 .battle-ending-won .battle-ending-head {
   color: #8fe8a4;
 }
+.battle-ending-note {
+  font-size: 12px;
+  color: #9a958c;
+  font-family: var(--font-mono);
+}
+@keyframes bt-arrive {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.battle-arrival {
+  position: absolute;
+  left: 50%;
+  top: 4%;
+  transform: translateX(-50%);
+  text-align: center;
+  color: #ffd2a8;
+  font-size: 15px;
+  pointer-events: none;
+  animation: bt-arrive 0.4s ease-out;
+  text-shadow: 0 0 6px #000;
+}
+.battle-arrival-head {
+  font-family: var(--font-head);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #ff7a6a;
+}
+.battle-arrival-ms .battle-arrival-head {
+  font-size: 34px;
+  color: #ffb347;
+}
 .battle-side {
-  width: 300px;
+  width: 330px;
   flex: none;
   display: flex;
   flex-direction: column;
@@ -4211,19 +4071,8 @@ button.et-node {
   flex-direction: column;
   gap: 12px;
 }
-.bt-reach path {
-  stroke-width: 1.5;
-}
-.bt-reach-of-human path {
-  fill: #6fd3ff22;
-  stroke: #6fd3ff88;
-}
-.bt-reach-of-enemy path {
-  fill: #ff4d3d22;
-  stroke: #ff4d3d88;
-}
 .battle-wave {
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 700;
 }
 .battle-ms-tag {
@@ -4256,6 +4105,9 @@ button.et-node {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+.battle-storage-total {
+  margin: 2px 0 4px;
+}
 .battle-forces {
   border-collapse: collapse;
   width: 100%;
@@ -4270,18 +4122,22 @@ button.et-node {
   padding: 8px 4px 2px 0;
 }
 .battle-forces td {
-  padding: 2px 4px 2px 0;
+  padding: 2px 6px 2px 0;
+  vertical-align: middle;
 }
 .battle-forces .num {
   text-align: right;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .battle-gone {
   opacity: 0.45;
   text-decoration: line-through;
 }
-.battle-mark {
-  vertical-align: -2px;
-  background: #05070d;
-  border-radius: 3px;
+.battle-gone-soft {
+  opacity: 0.5;
+}
+.battle-reach-key {
+  white-space: nowrap;
+  font-size: 12px;
 }

@@ -6,6 +6,7 @@
 //! renaming one.
 
 mod attention;
+mod battle;
 mod boredom;
 mod cheats;
 mod config;

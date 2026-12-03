@@ -9,7 +9,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { dateText, held } from '../format';
-import { store, togglePause, type Store } from '../store';
+import { isFrozen, store, togglePause, type Store } from '../store';
 import { BoredomBar, RateCell } from './common';
 import { Chip } from './icons';
 
@@ -27,9 +27,6 @@ export type Takeover = {
   /** No status strip: the head keeps only its title, Pause and Close (the Timeline and
    * Earth Tech mocks, 181: the bottom bar already shows the date, boredom and resources). */
   noStrip?: boolean;
-  /** With `noStrip`, no game Pause either: the view freezes the game itself while open
-   * (the space battle mock, 208). */
-  noPause?: boolean;
   shown: (s: Store) => boolean;
   render: (s: Store) => ComponentChildren;
 };
@@ -110,7 +107,7 @@ export function TakeoverView({ s, t, close, banners }: { s: Store; t: Takeover; 
     <section class="takeover" data-takeover={t.id} aria-label={t.label}>
       <div class="takeover-head">
         <h2>{t.title}</h2>
-        {t.noStrip ? !t.noPause && <PauseButton s={s} /> : <StatusStrip s={s} />}
+        {t.noStrip ? !isFrozen() && <PauseButton s={s} /> : <StatusStrip s={s} />}
         <button type="button" class="takeover-close" data-takeover-close={t.id} title="Close (Esc)" onClick={close}>
           ✕ Close
         </button>

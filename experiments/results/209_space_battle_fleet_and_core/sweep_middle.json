@@ -1,0 +1,4061 @@
+{
+ "stage": "middle",
+ "industry": "5",
+ "days": 10950,
+ "seeds": [
+  1,
+  16
+ ],
+ "rule": "best win rate, then enemies destroyed; within 0.15 of that win rate and 0.95 of those destroyed, the most ability kinds firing at once",
+ "pick": {
+  "killed": 331.25,
+  "kinds_at_once": 1.840666569215027,
+  "lost_on_wave": {
+   "4": 4,
+   "5": 12
+  },
+  "mix": {
+   "carrier": 1,
+   "cutter": 2,
+   "hornet": 3,
+   "picket": 3,
+   "tender": 3
+  },
+  "ms_per_battle": 14.85980625,
+  "name": "pic3 cut2 hor3 ten3 car1",
+  "seeds": 16,
+  "ships": 21,
+  "ships_left": 0.0,
+  "win_seconds": null,
+  "wins": 0,
+  "win_rate": 0.0,
+  "se": 0.0625,
+  "mean_wave": 4.75
+ },
+ "rows": [
+  {
+   "killed": 346.8125,
+   "kinds_at_once": 1.617151354923992,
+   "lost_on_wave": {
+    "4": 3,
+    "5": 13
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 3,
+    "hornet": 3,
+    "picket": 1,
+    "tender": 2
+   },
+   "ms_per_battle": 16.3465125,
+   "name": "pic1 cut3 hor3 ten2 car1",
+   "seeds": 16,
+   "ships": 21,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.8125
+  },
+  {
+   "killed": 345.375,
+   "kinds_at_once": 1.7618287373004353,
+   "lost_on_wave": {
+    "4": 5,
+    "5": 11
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 3,
+    "hornet": 2,
+    "picket": 1,
+    "tender": 3
+   },
+   "ms_per_battle": 17.62888125,
+   "name": "pic1 cut3 hor2 ten3 car1",
+   "seeds": 16,
+   "ships": 21,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.6875
+  },
+  {
+   "killed": 343.75,
+   "kinds_at_once": 1.8231139164412384,
+   "lost_on_wave": {
+    "4": 6,
+    "5": 10
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 2,
+    "hornet": 3,
+    "picket": 1,
+    "tender": 3
+   },
+   "ms_per_battle": 16.914281250000002,
+   "name": "pic1 cut2 hor3 ten3 car1",
+   "seeds": 16,
+   "ships": 21,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.625
+  },
+  {
+   "killed": 342.0,
+   "kinds_at_once": 1.6779776043434,
+   "lost_on_wave": {
+    "4": 3,
+    "5": 13
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 3,
+    "hornet": 2,
+    "picket": 3,
+    "tender": 1
+   },
+   "ms_per_battle": 17.910925,
+   "name": "pic3 cut3 hor2 ten1 car1",
+   "seeds": 16,
+   "ships": 21,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.8125
+  },
+  {
+   "killed": 341.9375,
+   "kinds_at_once": 1.8270794692538166,
+   "lost_on_wave": {
+    "4": 4,
+    "5": 12
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 3,
+    "hornet": 2,
+    "picket": 3,
+    "tender": 3
+   },
+   "ms_per_battle": 15.6115375,
+   "name": "pic3 cut3 hor2 ten3 car1",
+   "seeds": 16,
+   "ships": 21,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.75
+  },
+  {
+   "killed": 339.75,
+   "kinds_at_once": 1.790430214397274,
+   "lost_on_wave": {
+    "4": 4,
+    "5": 12
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 3,
+    "hornet": 1,
+    "picket": 2,
+    "tender": 3
+   },
+   "ms_per_battle": 17.3056125,
+   "name": "pic2 cut3 hor1 ten3 car1",
+   "seeds": 16,
+   "ships": 21,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.75
+  },
+  {
+   "killed": 339.125,
+   "kinds_at_once": 1.594913714804723,
+   "lost_on_wave": {
+    "4": 3,
+    "5": 13
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 3,
+    "hornet": 3,
+    "picket": 2,
+    "tender": 1
+   },
+   "ms_per_battle": 14.84706875,
+   "name": "pic2 cut3 hor3 ten1 car1",
+   "seeds": 16,
+   "ships": 21,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.8125
+  },
+  {
+   "killed": 337.9375,
+   "kinds_at_once": 1.7952147421607965,
+   "lost_on_wave": {
+    "4": 3,
+    "5": 13
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 3,
+    "hornet": 3,
+    "picket": 3,
+    "tender": 3
+   },
+   "ms_per_battle": 14.78691875,
+   "name": "pic3 cut3 hor3 ten3 car1",
+   "seeds": 16,
+   "ships": 21,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.8125
+  },
+  {
+   "killed": 336.125,
+   "kinds_at_once": 1.768649669499528,
+   "lost_on_wave": {
+    "4": 5,
+    "5": 11
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 3,
+    "hornet": 3,
+    "picket": 2,
+    "tender": 3
+   },
+   "ms_per_battle": 13.428668750000002,
+   "name": "pic2 cut3 hor3 ten3 car1",
+   "seeds": 16,
+   "ships": 21,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.6875
+  },
+  {
+   "killed": 335.9375,
+   "kinds_at_once": 1.7367375019110227,
+   "lost_on_wave": {
+    "4": 4,
+    "5": 12
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 3,
+    "hornet": 1,
+    "picket": 3,
+    "tender": 2
+   },
+   "ms_per_battle": 15.71345,
+   "name": "pic3 cut3 hor1 ten2 car1",
+   "seeds": 16,
+   "ships": 21,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.75
+  },
+  {
+   "killed": 335.0625,
+   "kinds_at_once": 1.7861178369652946,
+   "lost_on_wave": {
+    "4": 7,
+    "5": 9
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 3,
+    "hornet": 3,
+    "picket": 3,
+    "tender": 2
+   },
+   "ms_per_battle": 14.954875000000001,
+   "name": "pic3 cut3 hor3 ten2 car1",
+   "seeds": 16,
+   "ships": 21,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5625
+  },
+  {
+   "killed": 331.25,
+   "kinds_at_once": 1.840666569215027,
+   "lost_on_wave": {
+    "4": 4,
+    "5": 12
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 2,
+    "hornet": 3,
+    "picket": 3,
+    "tender": 3
+   },
+   "ms_per_battle": 14.85980625,
+   "name": "pic3 cut2 hor3 ten3 car1",
+   "seeds": 16,
+   "ships": 21,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.75
+  },
+  {
+   "killed": 331.0,
+   "kinds_at_once": 1.5007785130400935,
+   "lost_on_wave": {
+    "4": 5,
+    "5": 11
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 3,
+    "hornet": 3,
+    "picket": 1,
+    "tender": 1
+   },
+   "ms_per_battle": 13.96206875,
+   "name": "pic1 cut3 hor3 ten1 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.6875
+  },
+  {
+   "killed": 330.125,
+   "kinds_at_once": 1.7291602583820362,
+   "lost_on_wave": {
+    "4": 7,
+    "5": 9
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "picket": 3,
+    "tender": 2
+   },
+   "ms_per_battle": 12.5551375,
+   "name": "pic3 cut2 hor1 ten2 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5625
+  },
+  {
+   "killed": 330.0,
+   "kinds_at_once": 1.6130712365591398,
+   "lost_on_wave": {
+    "4": 5,
+    "5": 11
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 2,
+    "hornet": 3,
+    "picket": 1,
+    "tender": 2
+   },
+   "ms_per_battle": 13.438343750000001,
+   "name": "pic1 cut2 hor3 ten2 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.6875
+  },
+  {
+   "killed": 329.0,
+   "kinds_at_once": 1.6522496831432192,
+   "lost_on_wave": {
+    "4": 4,
+    "5": 12
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 3,
+    "hornet": 1,
+    "picket": 2,
+    "tender": 2
+   },
+   "ms_per_battle": 14.6113,
+   "name": "pic2 cut3 hor1 ten2 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.75
+  },
+  {
+   "killed": 327.375,
+   "kinds_at_once": 1.6981556455240665,
+   "lost_on_wave": {
+    "4": 5,
+    "5": 11
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 3,
+    "hornet": 1,
+    "picket": 1,
+    "tender": 3
+   },
+   "ms_per_battle": 15.99014375,
+   "name": "pic1 cut3 hor1 ten3 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.6875
+  },
+  {
+   "killed": 326.9375,
+   "kinds_at_once": 1.6175767918088737,
+   "lost_on_wave": {
+    "4": 5,
+    "5": 11
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 2,
+    "hornet": 3,
+    "picket": 1,
+    "tender": 2
+   },
+   "ms_per_battle": 12.394200000000001,
+   "name": "pic1 cut2 hor3 ten2 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.6875
+  },
+  {
+   "killed": 326.5625,
+   "kinds_at_once": 1.614373032042971,
+   "lost_on_wave": {
+    "4": 8,
+    "5": 8
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "picket": 1,
+    "tender": 2
+   },
+   "ms_per_battle": 14.457775000000002,
+   "name": "pic1 cut2 hor2 ten2 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5
+  },
+  {
+   "killed": 326.3125,
+   "kinds_at_once": 1.4371441086289969,
+   "lost_on_wave": {
+    "4": 6,
+    "5": 10
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 3,
+    "hornet": 3,
+    "picket": 1,
+    "tender": 1
+   },
+   "ms_per_battle": 13.327887500000001,
+   "name": "pic1 cut3 hor3 ten1 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.625
+  },
+  {
+   "killed": 325.8125,
+   "kinds_at_once": 1.923755787037037,
+   "lost_on_wave": {
+    "4": 7,
+    "5": 9
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "picket": 3,
+    "tender": 3
+   },
+   "ms_per_battle": 12.950712500000002,
+   "name": "pic3 cut2 hor1 ten3 car1",
+   "seeds": 16,
+   "ships": 21,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5625
+  },
+  {
+   "killed": 325.5,
+   "kinds_at_once": 1.5656124410274332,
+   "lost_on_wave": {
+    "4": 8,
+    "5": 8
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 3,
+    "hornet": 2,
+    "picket": 2,
+    "tender": 2
+   },
+   "ms_per_battle": 12.175131250000002,
+   "name": "pic2 cut3 hor2 ten2 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5
+  },
+  {
+   "killed": 325.0625,
+   "kinds_at_once": 1.75,
+   "lost_on_wave": {
+    "4": 5,
+    "5": 11
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 2,
+    "hornet": 3,
+    "picket": 3,
+    "tender": 1
+   },
+   "ms_per_battle": 13.39175,
+   "name": "pic3 cut2 hor3 ten1 car1",
+   "seeds": 16,
+   "ships": 21,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.6875
+  },
+  {
+   "killed": 324.4375,
+   "kinds_at_once": 1.4642010431484116,
+   "lost_on_wave": {
+    "4": 9,
+    "5": 7
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 1,
+    "hornet": 3,
+    "picket": 1,
+    "tender": 1
+   },
+   "ms_per_battle": 11.764675,
+   "name": "pic1 cut1 hor3 ten1 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.4375
+  },
+  {
+   "killed": 324.4375,
+   "kinds_at_once": 1.9092336683417086,
+   "lost_on_wave": {
+    "4": 9,
+    "5": 7
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 1,
+    "hornet": 3,
+    "picket": 2,
+    "tender": 3
+   },
+   "ms_per_battle": 15.08253125,
+   "name": "pic2 cut1 hor3 ten3 car1",
+   "seeds": 16,
+   "ships": 21,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.4375
+  },
+  {
+   "killed": 324.25,
+   "kinds_at_once": 1.6475254354199,
+   "lost_on_wave": {
+    "4": 8,
+    "5": 8
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 1,
+    "hornet": 3,
+    "picket": 1,
+    "tender": 3
+   },
+   "ms_per_battle": 11.984187499999999,
+   "name": "pic1 cut1 hor3 ten3 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5
+  },
+  {
+   "killed": 324.125,
+   "kinds_at_once": 1.6429857587166476,
+   "lost_on_wave": {
+    "4": 9,
+    "5": 7
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 3,
+    "hornet": 1,
+    "picket": 3,
+    "tender": 2
+   },
+   "ms_per_battle": 15.9486125,
+   "name": "pic3 cut3 hor1 ten2 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.4375
+  },
+  {
+   "killed": 324.0625,
+   "kinds_at_once": 1.5766773162939298,
+   "lost_on_wave": {
+    "4": 9,
+    "5": 7
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 3,
+    "hornet": 2,
+    "picket": 2,
+    "tender": 2
+   },
+   "ms_per_battle": 13.63074375,
+   "name": "pic2 cut3 hor2 ten2 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.4375
+  },
+  {
+   "killed": 324.0625,
+   "kinds_at_once": 1.8515131360159627,
+   "lost_on_wave": {
+    "4": 7,
+    "5": 9
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 1,
+    "hornet": 3,
+    "picket": 3,
+    "tender": 2
+   },
+   "ms_per_battle": 10.73018125,
+   "name": "pic3 cut1 hor3 ten2 car1",
+   "seeds": 16,
+   "ships": 21,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5625
+  },
+  {
+   "killed": 323.9375,
+   "kinds_at_once": 1.6293683347005743,
+   "lost_on_wave": {
+    "4": 8,
+    "5": 8
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 3,
+    "hornet": 2,
+    "picket": 1,
+    "tender": 3
+   },
+   "ms_per_battle": 14.367374999999997,
+   "name": "pic1 cut3 hor2 ten3 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5
+  },
+  {
+   "killed": 323.1875,
+   "kinds_at_once": 1.6622409977871655,
+   "lost_on_wave": {
+    "4": 4,
+    "5": 12
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 2,
+    "hornet": 3,
+    "picket": 2,
+    "tender": 1
+   },
+   "ms_per_battle": 11.7204125,
+   "name": "pic2 cut2 hor3 ten1 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.75
+  },
+  {
+   "killed": 322.875,
+   "kinds_at_once": 1.5955745630345854,
+   "lost_on_wave": {
+    "4": 8,
+    "5": 8
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 3,
+    "hornet": 2,
+    "picket": 2,
+    "tender": 1
+   },
+   "ms_per_battle": 12.89455625,
+   "name": "pic2 cut3 hor2 ten1 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5
+  },
+  {
+   "killed": 322.625,
+   "kinds_at_once": 1.531211244315833,
+   "lost_on_wave": {
+    "4": 6,
+    "5": 10
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 2,
+    "hornet": 3,
+    "picket": 1,
+    "tender": 1
+   },
+   "ms_per_battle": 11.47358125,
+   "name": "pic1 cut2 hor3 ten1 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.625
+  },
+  {
+   "killed": 322.5625,
+   "kinds_at_once": 1.480277082932461,
+   "lost_on_wave": {
+    "4": 6,
+    "5": 10
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 3,
+    "hornet": 2,
+    "picket": 1,
+    "tender": 1
+   },
+   "ms_per_battle": 14.94066875,
+   "name": "pic1 cut3 hor2 ten1 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.625
+  },
+  {
+   "killed": 322.5625,
+   "kinds_at_once": 1.5878366637706343,
+   "lost_on_wave": {
+    "4": 4,
+    "5": 12
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 3,
+    "hornet": 2,
+    "picket": 1,
+    "tender": 2
+   },
+   "ms_per_battle": 14.596931250000003,
+   "name": "pic1 cut3 hor2 ten2 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.75
+  },
+  {
+   "killed": 322.1875,
+   "kinds_at_once": 1.698639341508483,
+   "lost_on_wave": {
+    "4": 8,
+    "5": 8
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "picket": 1,
+    "tender": 2
+   },
+   "ms_per_battle": 11.061325,
+   "name": "pic1 cut2 hor1 ten2 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5
+  },
+  {
+   "killed": 322.125,
+   "kinds_at_once": 1.6991206030150754,
+   "lost_on_wave": {
+    "4": 8,
+    "5": 8
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 3,
+    "hornet": 1,
+    "picket": 2,
+    "tender": 3
+   },
+   "ms_per_battle": 15.3711625,
+   "name": "pic2 cut3 hor1 ten3 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5
+  },
+  {
+   "killed": 322.0,
+   "kinds_at_once": 1.507951533510034,
+   "lost_on_wave": {
+    "4": 6,
+    "5": 10
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 3,
+    "hornet": 1,
+    "picket": 1,
+    "tender": 1
+   },
+   "ms_per_battle": 14.35365625,
+   "name": "pic1 cut3 hor1 ten1 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.625
+  },
+  {
+   "killed": 321.9375,
+   "kinds_at_once": 1.591855368882396,
+   "lost_on_wave": {
+    "4": 8,
+    "5": 8
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 3,
+    "hornet": 3,
+    "picket": 1,
+    "tender": 2
+   },
+   "ms_per_battle": 14.08665,
+   "name": "pic1 cut3 hor3 ten2 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5
+  },
+  {
+   "killed": 321.9375,
+   "kinds_at_once": 1.7450415866922584,
+   "lost_on_wave": {
+    "4": 4,
+    "5": 12
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "picket": 2,
+    "tender": 3
+   },
+   "ms_per_battle": 15.097800000000003,
+   "name": "pic2 cut2 hor2 ten3 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.75
+  },
+  {
+   "killed": 321.75,
+   "kinds_at_once": 1.583376804034081,
+   "lost_on_wave": {
+    "4": 4,
+    "5": 12
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 3,
+    "hornet": 2,
+    "picket": 1,
+    "tender": 2
+   },
+   "ms_per_battle": 14.728518750000003,
+   "name": "pic1 cut3 hor2 ten2 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.75
+  },
+  {
+   "killed": 321.5625,
+   "kinds_at_once": 1.6621689155422288,
+   "lost_on_wave": {
+    "4": 7,
+    "5": 9
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 3,
+    "hornet": 1,
+    "picket": 2,
+    "tender": 2
+   },
+   "ms_per_battle": 12.679237500000003,
+   "name": "pic2 cut3 hor1 ten2 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5625
+  },
+  {
+   "killed": 321.3125,
+   "kinds_at_once": 1.5072316154002852,
+   "lost_on_wave": {
+    "4": 9,
+    "5": 7
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "picket": 1,
+    "tender": 1
+   },
+   "ms_per_battle": 10.4024625,
+   "name": "pic1 cut2 hor1 ten1 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.4375
+  },
+  {
+   "killed": 320.75,
+   "kinds_at_once": 1.6593008512950553,
+   "lost_on_wave": {
+    "4": 9,
+    "5": 7
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 1,
+    "hornet": 3,
+    "picket": 2,
+    "tender": 2
+   },
+   "ms_per_battle": 13.236250000000002,
+   "name": "pic2 cut1 hor3 ten2 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.4375
+  },
+  {
+   "killed": 320.5625,
+   "kinds_at_once": 1.715634315998675,
+   "lost_on_wave": {
+    "4": 11,
+    "5": 5
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "picket": 1,
+    "tender": 3
+   },
+   "ms_per_battle": 11.244449999999999,
+   "name": "pic1 cut2 hor2 ten3 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.3125
+  },
+  {
+   "killed": 320.5625,
+   "kinds_at_once": 1.6020903322135125,
+   "lost_on_wave": {
+    "4": 8,
+    "5": 8
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 3,
+    "hornet": 3,
+    "picket": 2,
+    "tender": 2
+   },
+   "ms_per_battle": 13.13899375,
+   "name": "pic2 cut3 hor3 ten2 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5
+  },
+  {
+   "killed": 320.5,
+   "kinds_at_once": 1.4116257088846882,
+   "lost_on_wave": {
+    "4": 10,
+    "5": 6
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "picket": 1,
+    "tender": 1
+   },
+   "ms_per_battle": 11.37415,
+   "name": "pic1 cut1 hor2 ten1 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.375
+  },
+  {
+   "killed": 320.0625,
+   "kinds_at_once": 1.7101542416452442,
+   "lost_on_wave": {
+    "4": 8,
+    "5": 8
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "picket": 3,
+    "tender": 2
+   },
+   "ms_per_battle": 13.425993750000004,
+   "name": "pic3 cut2 hor1 ten2 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5
+  },
+  {
+   "killed": 320.0,
+   "kinds_at_once": 1.7244612600756704,
+   "lost_on_wave": {
+    "4": 11,
+    "5": 5
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "picket": 1,
+    "tender": 3
+   },
+   "ms_per_battle": 11.285218749999999,
+   "name": "pic1 cut2 hor2 ten3 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.3125
+  },
+  {
+   "killed": 320.0,
+   "kinds_at_once": 1.471164805105995,
+   "lost_on_wave": {
+    "4": 11,
+    "5": 5
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 2,
+    "hornet": 3,
+    "picket": 1,
+    "tender": 1
+   },
+   "ms_per_battle": 10.6586375,
+   "name": "pic1 cut2 hor3 ten1 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.3125
+  },
+  {
+   "killed": 319.5625,
+   "kinds_at_once": 1.5658553426549284,
+   "lost_on_wave": {
+    "4": 6,
+    "5": 10
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "picket": 1,
+    "tender": 1
+   },
+   "ms_per_battle": 13.674025,
+   "name": "pic1 cut2 hor1 ten1 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.625
+  },
+  {
+   "killed": 319.5625,
+   "kinds_at_once": 1.7437366955952187,
+   "lost_on_wave": {
+    "4": 4,
+    "5": 12
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "picket": 2,
+    "tender": 3
+   },
+   "ms_per_battle": 11.76123125,
+   "name": "pic2 cut2 hor2 ten3 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.75
+  },
+  {
+   "killed": 318.8125,
+   "kinds_at_once": 1.497738579828132,
+   "lost_on_wave": {
+    "4": 11,
+    "5": 5
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 1,
+    "hornet": 3,
+    "picket": 1,
+    "tender": 3
+   },
+   "ms_per_battle": 10.119050000000001,
+   "name": "pic1 cut1 hor3 ten3 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.3125
+  },
+  {
+   "killed": 318.75,
+   "kinds_at_once": 1.4589701387256055,
+   "lost_on_wave": {
+    "4": 11,
+    "5": 5
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 1,
+    "hornet": 3,
+    "picket": 3,
+    "tender": 1
+   },
+   "ms_per_battle": 8.94245,
+   "name": "pic3 cut1 hor3 ten1 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.3125
+  },
+  {
+   "killed": 318.6875,
+   "kinds_at_once": 1.5993247045582442,
+   "lost_on_wave": {
+    "4": 8,
+    "5": 8
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 3,
+    "hornet": 3,
+    "picket": 2,
+    "tender": 2
+   },
+   "ms_per_battle": 11.203268750000001,
+   "name": "pic2 cut3 hor3 ten2 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5
+  },
+  {
+   "killed": 318.625,
+   "kinds_at_once": 1.6819277108433734,
+   "lost_on_wave": {
+    "4": 8,
+    "5": 8
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 3,
+    "hornet": 2,
+    "picket": 2,
+    "tender": 3
+   },
+   "ms_per_battle": 15.034768750000001,
+   "name": "pic2 cut3 hor2 ten3 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5
+  },
+  {
+   "killed": 318.3125,
+   "kinds_at_once": 1.6613901018922852,
+   "lost_on_wave": {
+    "4": 11,
+    "5": 5
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 3,
+    "hornet": 2,
+    "picket": 3,
+    "tender": 2
+   },
+   "ms_per_battle": 12.81175625,
+   "name": "pic3 cut3 hor2 ten2 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.3125
+  },
+  {
+   "killed": 318.1875,
+   "kinds_at_once": 1.5494483845547675,
+   "lost_on_wave": {
+    "4": 11,
+    "5": 5
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "picket": 1,
+    "tender": 2
+   },
+   "ms_per_battle": 11.3213875,
+   "name": "pic1 cut1 hor1 ten2 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.3125
+  },
+  {
+   "killed": 318.125,
+   "kinds_at_once": 1.6910599078341013,
+   "lost_on_wave": {
+    "4": 12,
+    "5": 4
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "picket": 2,
+    "tender": 1
+   },
+   "ms_per_battle": 13.076024999999998,
+   "name": "pic2 cut1 hor1 ten1 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.25
+  },
+  {
+   "killed": 318.0,
+   "kinds_at_once": 1.6144383948376688,
+   "lost_on_wave": {
+    "4": 6,
+    "5": 10
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 2,
+    "hornet": 3,
+    "picket": 2,
+    "tender": 1
+   },
+   "ms_per_battle": 13.562762500000002,
+   "name": "pic2 cut2 hor3 ten1 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.625
+  },
+  {
+   "killed": 318.0,
+   "kinds_at_once": 1.6586244148361542,
+   "lost_on_wave": {
+    "4": 11,
+    "5": 5
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 3,
+    "hornet": 2,
+    "picket": 3,
+    "tender": 2
+   },
+   "ms_per_battle": 13.082174999999998,
+   "name": "pic3 cut3 hor2 ten2 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.3125
+  },
+  {
+   "killed": 317.75,
+   "kinds_at_once": 1.6127825939146694,
+   "lost_on_wave": {
+    "4": 9,
+    "5": 7
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 3,
+    "hornet": 1,
+    "picket": 1,
+    "tender": 2
+   },
+   "ms_per_battle": 13.936006249999998,
+   "name": "pic1 cut3 hor1 ten2 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.4375
+  },
+  {
+   "killed": 317.75,
+   "kinds_at_once": 1.6455230740945026,
+   "lost_on_wave": {
+    "4": 9,
+    "5": 7
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 3,
+    "hornet": 3,
+    "picket": 3,
+    "tender": 2
+   },
+   "ms_per_battle": 12.375350000000001,
+   "name": "pic3 cut3 hor3 ten2 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.4375
+  },
+  {
+   "killed": 317.6875,
+   "kinds_at_once": 1.745533478043079,
+   "lost_on_wave": {
+    "4": 7,
+    "5": 9
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "picket": 2,
+    "tender": 3
+   },
+   "ms_per_battle": 13.7935125,
+   "name": "pic2 cut2 hor1 ten3 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5625
+  },
+  {
+   "killed": 317.625,
+   "kinds_at_once": 1.6831187410586552,
+   "lost_on_wave": {
+    "4": 8,
+    "5": 8
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "picket": 2,
+    "tender": 2
+   },
+   "ms_per_battle": 11.979906249999997,
+   "name": "pic2 cut2 hor2 ten2 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5
+  },
+  {
+   "killed": 317.375,
+   "kinds_at_once": 1.6859134787272076,
+   "lost_on_wave": {
+    "4": 8,
+    "5": 8
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "picket": 1,
+    "tender": 1
+   },
+   "ms_per_battle": 10.96785625,
+   "name": "pic1 cut1 hor1 ten1 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5
+  },
+  {
+   "killed": 317.375,
+   "kinds_at_once": 1.6859134787272076,
+   "lost_on_wave": {
+    "4": 8,
+    "5": 8
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 3,
+    "hornet": 3,
+    "picket": 3,
+    "tender": 3
+   },
+   "ms_per_battle": 10.95131875,
+   "name": "pic3 cut3 hor3 ten3 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5
+  },
+  {
+   "killed": 317.1875,
+   "kinds_at_once": 1.5792098962490024,
+   "lost_on_wave": {
+    "4": 8,
+    "5": 8
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 3,
+    "hornet": 2,
+    "picket": 2,
+    "tender": 1
+   },
+   "ms_per_battle": 13.25166875,
+   "name": "pic2 cut3 hor2 ten1 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5
+  },
+  {
+   "killed": 316.8125,
+   "kinds_at_once": 1.5485791090629801,
+   "lost_on_wave": {
+    "4": 12,
+    "5": 4
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "picket": 1,
+    "tender": 2
+   },
+   "ms_per_battle": 9.078868750000002,
+   "name": "pic1 cut2 hor1 ten2 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.25
+  },
+  {
+   "killed": 316.8125,
+   "kinds_at_once": 1.6539165446559296,
+   "lost_on_wave": {
+    "4": 8,
+    "5": 8
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 1,
+    "hornet": 3,
+    "picket": 2,
+    "tender": 2
+   },
+   "ms_per_battle": 12.11411875,
+   "name": "pic2 cut1 hor3 ten2 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5
+  },
+  {
+   "killed": 316.75,
+   "kinds_at_once": 1.7121383546145144,
+   "lost_on_wave": {
+    "4": 6,
+    "5": 10
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 3,
+    "hornet": 2,
+    "picket": 3,
+    "tender": 3
+   },
+   "ms_per_battle": 13.45799375,
+   "name": "pic3 cut3 hor2 ten3 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.625
+  },
+  {
+   "killed": 316.5625,
+   "kinds_at_once": 1.720007151796889,
+   "lost_on_wave": {
+    "4": 11,
+    "5": 5
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 2,
+    "hornet": 3,
+    "picket": 3,
+    "tender": 3
+   },
+   "ms_per_battle": 12.847875,
+   "name": "pic3 cut2 hor3 ten3 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.3125
+  },
+  {
+   "killed": 316.25,
+   "kinds_at_once": 1.7786871270247229,
+   "lost_on_wave": {
+    "4": 10,
+    "5": 6
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "picket": 3,
+    "tender": 3
+   },
+   "ms_per_battle": 10.714537499999999,
+   "name": "pic3 cut1 hor2 ten3 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.375
+  },
+  {
+   "killed": 316.1875,
+   "kinds_at_once": 1.6099893730074388,
+   "lost_on_wave": {
+    "4": 7,
+    "5": 9
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 3,
+    "hornet": 3,
+    "picket": 1,
+    "tender": 3
+   },
+   "ms_per_battle": 19.440075,
+   "name": "pic1 cut3 hor3 ten3 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5625
+  },
+  {
+   "killed": 316.1875,
+   "kinds_at_once": 1.6602916114372277,
+   "lost_on_wave": {
+    "4": 11,
+    "5": 5
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 3,
+    "hornet": 3,
+    "picket": 2,
+    "tender": 3
+   },
+   "ms_per_battle": 11.10998125,
+   "name": "pic2 cut3 hor3 ten3 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.3125
+  },
+  {
+   "killed": 316.125,
+   "kinds_at_once": 1.7570611970410221,
+   "lost_on_wave": {
+    "4": 7,
+    "5": 9
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "picket": 2,
+    "tender": 3
+   },
+   "ms_per_battle": 12.46626875,
+   "name": "pic2 cut2 hor1 ten3 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5625
+  },
+  {
+   "killed": 316.0625,
+   "kinds_at_once": 1.574949083503055,
+   "lost_on_wave": {
+    "4": 11,
+    "5": 5
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 3,
+    "hornet": 3,
+    "picket": 2,
+    "tender": 1
+   },
+   "ms_per_battle": 12.009137499999998,
+   "name": "pic2 cut3 hor3 ten1 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.3125
+  },
+  {
+   "killed": 315.875,
+   "kinds_at_once": 1.614688664183076,
+   "lost_on_wave": {
+    "4": 7,
+    "5": 9
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 3,
+    "hornet": 3,
+    "picket": 1,
+    "tender": 3
+   },
+   "ms_per_battle": 14.618625,
+   "name": "pic1 cut3 hor3 ten3 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5625
+  },
+  {
+   "killed": 315.75,
+   "kinds_at_once": 1.4977436823104693,
+   "lost_on_wave": {
+    "4": 8,
+    "5": 8
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 3,
+    "hornet": 1,
+    "picket": 3,
+    "tender": 1
+   },
+   "ms_per_battle": 12.290318749999997,
+   "name": "pic3 cut3 hor1 ten1 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5
+  },
+  {
+   "killed": 315.4375,
+   "kinds_at_once": 1.6902296991264962,
+   "lost_on_wave": {
+    "4": 8,
+    "5": 8
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 3,
+    "hornet": 2,
+    "picket": 2,
+    "tender": 3
+   },
+   "ms_per_battle": 12.8842125,
+   "name": "pic2 cut3 hor2 ten3 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5
+  },
+  {
+   "killed": 315.25,
+   "kinds_at_once": 1.5540414411050962,
+   "lost_on_wave": {
+    "4": 6,
+    "5": 10
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 3,
+    "hornet": 1,
+    "picket": 2,
+    "tender": 1
+   },
+   "ms_per_battle": 11.2509875,
+   "name": "pic2 cut3 hor1 ten1 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.625
+  },
+  {
+   "killed": 314.9375,
+   "kinds_at_once": 1.489616418275104,
+   "lost_on_wave": {
+    "4": 10,
+    "5": 6
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 1,
+    "hornet": 3,
+    "picket": 2,
+    "tender": 1
+   },
+   "ms_per_battle": 10.41095,
+   "name": "pic2 cut1 hor3 ten1 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.375
+  },
+  {
+   "killed": 314.875,
+   "kinds_at_once": 1.5862924780450554,
+   "lost_on_wave": {
+    "4": 7,
+    "5": 9
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "picket": 1,
+    "tender": 1
+   },
+   "ms_per_battle": 10.883387500000001,
+   "name": "pic1 cut2 hor2 ten1 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5625
+  },
+  {
+   "killed": 314.6875,
+   "kinds_at_once": 1.4745462594068173,
+   "lost_on_wave": {
+    "4": 12,
+    "5": 4
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "picket": 1,
+    "tender": 1
+   },
+   "ms_per_battle": 11.428912499999997,
+   "name": "pic1 cut2 hor2 ten1 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.25
+  },
+  {
+   "killed": 314.625,
+   "kinds_at_once": 1.4864197530864198,
+   "lost_on_wave": {
+    "4": 10,
+    "5": 6
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 3,
+    "hornet": 1,
+    "picket": 1,
+    "tender": 2
+   },
+   "ms_per_battle": 13.377862499999999,
+   "name": "pic1 cut3 hor1 ten2 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.375
+  },
+  {
+   "killed": 314.5,
+   "kinds_at_once": 1.7378658425740774,
+   "lost_on_wave": {
+    "4": 11,
+    "5": 5
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "picket": 1,
+    "tender": 2
+   },
+   "ms_per_battle": 13.1713625,
+   "name": "pic1 cut1 hor2 ten2 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.3125
+  },
+  {
+   "killed": 314.375,
+   "kinds_at_once": 1.7734470158343483,
+   "lost_on_wave": {
+    "4": 9,
+    "5": 7
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 1,
+    "hornet": 3,
+    "picket": 2,
+    "tender": 3
+   },
+   "ms_per_battle": 12.971506250000001,
+   "name": "pic2 cut1 hor3 ten3 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.4375
+  },
+  {
+   "killed": 314.3125,
+   "kinds_at_once": 1.5872182096738892,
+   "lost_on_wave": {
+    "4": 8,
+    "5": 8
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 1,
+    "hornet": 3,
+    "picket": 1,
+    "tender": 1
+   },
+   "ms_per_battle": 12.435593750000002,
+   "name": "pic1 cut1 hor3 ten1 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5
+  },
+  {
+   "killed": 314.125,
+   "kinds_at_once": 1.6722158438576349,
+   "lost_on_wave": {
+    "4": 10,
+    "5": 6
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "picket": 3,
+    "tender": 1
+   },
+   "ms_per_battle": 11.6154125,
+   "name": "pic3 cut2 hor2 ten1 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.375
+  },
+  {
+   "killed": 314.0625,
+   "kinds_at_once": 1.5418352139663616,
+   "lost_on_wave": {
+    "4": 10,
+    "5": 6
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "picket": 1,
+    "tender": 1
+   },
+   "ms_per_battle": 9.10833125,
+   "name": "pic1 cut1 hor1 ten1 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.375
+  },
+  {
+   "killed": 313.875,
+   "kinds_at_once": 1.509453140882293,
+   "lost_on_wave": {
+    "4": 11,
+    "5": 5
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "picket": 1,
+    "tender": 2
+   },
+   "ms_per_battle": 10.638443749999999,
+   "name": "pic1 cut2 hor2 ten2 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.3125
+  },
+  {
+   "killed": 313.6875,
+   "kinds_at_once": 1.6677593521018126,
+   "lost_on_wave": {
+    "4": 10,
+    "5": 6
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "picket": 3,
+    "tender": 1
+   },
+   "ms_per_battle": 11.030856250000003,
+   "name": "pic3 cut2 hor2 ten1 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.375
+  },
+  {
+   "killed": 313.375,
+   "kinds_at_once": 1.5170742962621135,
+   "lost_on_wave": {
+    "4": 11,
+    "5": 5
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 1,
+    "hornet": 3,
+    "picket": 1,
+    "tender": 2
+   },
+   "ms_per_battle": 11.278293749999998,
+   "name": "pic1 cut1 hor3 ten2 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.3125
+  },
+  {
+   "killed": 312.9375,
+   "kinds_at_once": 1.730587808417997,
+   "lost_on_wave": {
+    "4": 11,
+    "5": 5
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 2,
+    "hornet": 3,
+    "picket": 2,
+    "tender": 3
+   },
+   "ms_per_battle": 10.505018750000001,
+   "name": "pic2 cut2 hor3 ten3 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.3125
+  },
+  {
+   "killed": 312.9375,
+   "kinds_at_once": 1.6346191122310525,
+   "lost_on_wave": {
+    "4": 8,
+    "5": 8
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 3,
+    "hornet": 2,
+    "picket": 3,
+    "tender": 1
+   },
+   "ms_per_battle": 12.29173125,
+   "name": "pic3 cut3 hor2 ten1 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5
+  },
+  {
+   "killed": 312.9375,
+   "kinds_at_once": 1.6227682856594356,
+   "lost_on_wave": {
+    "4": 11,
+    "5": 5
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 3,
+    "hornet": 3,
+    "picket": 3,
+    "tender": 1
+   },
+   "ms_per_battle": 11.58531875,
+   "name": "pic3 cut3 hor3 ten1 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.3125
+  },
+  {
+   "killed": 312.875,
+   "kinds_at_once": 1.6834150326797386,
+   "lost_on_wave": {
+    "4": 12,
+    "5": 4
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 1,
+    "hornet": 3,
+    "picket": 1,
+    "tender": 2
+   },
+   "ms_per_battle": 12.892212499999998,
+   "name": "pic1 cut1 hor3 ten2 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.25
+  },
+  {
+   "killed": 312.75,
+   "kinds_at_once": 1.6954314720812182,
+   "lost_on_wave": {
+    "4": 11,
+    "5": 5
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 2,
+    "hornet": 3,
+    "picket": 3,
+    "tender": 2
+   },
+   "ms_per_battle": 11.658912499999998,
+   "name": "pic3 cut2 hor3 ten2 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.3125
+  },
+  {
+   "killed": 312.6875,
+   "kinds_at_once": 1.572264355362947,
+   "lost_on_wave": {
+    "4": 14,
+    "5": 2
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "picket": 2,
+    "tender": 1
+   },
+   "ms_per_battle": 17.454875,
+   "name": "pic2 cut1 hor1 ten1 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.125
+  },
+  {
+   "killed": 312.6875,
+   "kinds_at_once": 1.6899810964083175,
+   "lost_on_wave": {
+    "4": 11,
+    "5": 5
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 2,
+    "hornet": 3,
+    "picket": 3,
+    "tender": 2
+   },
+   "ms_per_battle": 12.37914375,
+   "name": "pic3 cut2 hor3 ten2 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.3125
+  },
+  {
+   "killed": 312.3125,
+   "kinds_at_once": 1.6914436736042286,
+   "lost_on_wave": {
+    "4": 12,
+    "5": 4
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 3,
+    "hornet": 1,
+    "picket": 3,
+    "tender": 3
+   },
+   "ms_per_battle": 13.480056249999999,
+   "name": "pic3 cut3 hor1 ten3 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.25
+  },
+  {
+   "killed": 312.1875,
+   "kinds_at_once": 1.6818602927552344,
+   "lost_on_wave": {
+    "4": 9,
+    "5": 7
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 2,
+    "hornet": 3,
+    "picket": 1,
+    "tender": 3
+   },
+   "ms_per_battle": 13.508956250000002,
+   "name": "pic1 cut2 hor3 ten3 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.4375
+  },
+  {
+   "killed": 312.1875,
+   "kinds_at_once": 1.6920283875226936,
+   "lost_on_wave": {
+    "4": 11,
+    "5": 5
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 3,
+    "hornet": 1,
+    "picket": 3,
+    "tender": 3
+   },
+   "ms_per_battle": 13.608325000000002,
+   "name": "pic3 cut3 hor1 ten3 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.3125
+  },
+  {
+   "killed": 312.1875,
+   "kinds_at_once": 1.6247355260627043,
+   "lost_on_wave": {
+    "4": 11,
+    "5": 5
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 3,
+    "hornet": 3,
+    "picket": 3,
+    "tender": 1
+   },
+   "ms_per_battle": 10.731143750000001,
+   "name": "pic3 cut3 hor3 ten1 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.3125
+  },
+  {
+   "killed": 311.8125,
+   "kinds_at_once": 1.4341463414634146,
+   "lost_on_wave": {
+    "4": 12,
+    "5": 4
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 3,
+    "hornet": 2,
+    "picket": 1,
+    "tender": 1
+   },
+   "ms_per_battle": 11.10701875,
+   "name": "pic1 cut3 hor2 ten1 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.25
+  },
+  {
+   "killed": 311.75,
+   "kinds_at_once": 1.677074774034511,
+   "lost_on_wave": {
+    "4": 9,
+    "5": 7
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 2,
+    "hornet": 3,
+    "picket": 2,
+    "tender": 2
+   },
+   "ms_per_battle": 11.384787499999998,
+   "name": "pic2 cut2 hor3 ten2 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.4375
+  },
+  {
+   "killed": 311.75,
+   "kinds_at_once": 1.680115273775216,
+   "lost_on_wave": {
+    "4": 8,
+    "5": 8
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 2,
+    "hornet": 3,
+    "picket": 2,
+    "tender": 2
+   },
+   "ms_per_battle": 11.3685625,
+   "name": "pic2 cut2 hor3 ten2 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5
+  },
+  {
+   "killed": 311.625,
+   "kinds_at_once": 1.6535688536409516,
+   "lost_on_wave": {
+    "4": 12,
+    "5": 4
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "picket": 3,
+    "tender": 2
+   },
+   "ms_per_battle": 11.320131250000001,
+   "name": "pic3 cut1 hor2 ten2 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.25
+  },
+  {
+   "killed": 311.5625,
+   "kinds_at_once": 1.4348186528497409,
+   "lost_on_wave": {
+    "4": 10,
+    "5": 6
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 3,
+    "hornet": 1,
+    "picket": 1,
+    "tender": 1
+   },
+   "ms_per_battle": 12.50153125,
+   "name": "pic1 cut3 hor1 ten1 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.375
+  },
+  {
+   "killed": 311.25,
+   "kinds_at_once": 1.6350680198661196,
+   "lost_on_wave": {
+    "4": 10,
+    "5": 6
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 1,
+    "hornet": 3,
+    "picket": 2,
+    "tender": 1
+   },
+   "ms_per_battle": 11.09909375,
+   "name": "pic2 cut1 hor3 ten1 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.375
+  },
+  {
+   "killed": 311.0,
+   "kinds_at_once": 1.7256781193490054,
+   "lost_on_wave": {
+    "4": 11,
+    "5": 5
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 2,
+    "hornet": 3,
+    "picket": 2,
+    "tender": 3
+   },
+   "ms_per_battle": 11.70455625,
+   "name": "pic2 cut2 hor3 ten3 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.3125
+  },
+  {
+   "killed": 310.75,
+   "kinds_at_once": 1.5299295774647887,
+   "lost_on_wave": {
+    "4": 10,
+    "5": 6
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 3,
+    "hornet": 1,
+    "picket": 1,
+    "tender": 3
+   },
+   "ms_per_battle": 12.86494375,
+   "name": "pic1 cut3 hor1 ten3 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.375
+  },
+  {
+   "killed": 310.6875,
+   "kinds_at_once": 1.7192180356298281,
+   "lost_on_wave": {
+    "4": 8,
+    "5": 8
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "picket": 1,
+    "tender": 3
+   },
+   "ms_per_battle": 11.400949999999998,
+   "name": "pic1 cut2 hor1 ten3 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5
+  },
+  {
+   "killed": 310.5,
+   "kinds_at_once": 1.6470491533782674,
+   "lost_on_wave": {
+    "4": 10,
+    "5": 6
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "picket": 2,
+    "tender": 2
+   },
+   "ms_per_battle": 13.0423625,
+   "name": "pic2 cut2 hor1 ten2 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.375
+  },
+  {
+   "killed": 310.1875,
+   "kinds_at_once": 1.5581982740475688,
+   "lost_on_wave": {
+    "4": 8,
+    "5": 8
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "picket": 1,
+    "tender": 1
+   },
+   "ms_per_battle": 10.966100000000003,
+   "name": "pic1 cut1 hor2 ten1 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5
+  },
+  {
+   "killed": 310.1875,
+   "kinds_at_once": 1.6165074788250136,
+   "lost_on_wave": {
+    "4": 8,
+    "5": 8
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 3,
+    "hornet": 1,
+    "picket": 3,
+    "tender": 1
+   },
+   "ms_per_battle": 12.206006250000002,
+   "name": "pic3 cut3 hor1 ten1 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5
+  },
+  {
+   "killed": 310.125,
+   "kinds_at_once": 1.6894934333958724,
+   "lost_on_wave": {
+    "4": 9,
+    "5": 7
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "picket": 3,
+    "tender": 2
+   },
+   "ms_per_battle": 10.845806249999997,
+   "name": "pic3 cut2 hor2 ten2 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.4375
+  },
+  {
+   "killed": 309.6875,
+   "kinds_at_once": 1.516316015457278,
+   "lost_on_wave": {
+    "4": 12,
+    "5": 4
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "picket": 2,
+    "tender": 1
+   },
+   "ms_per_battle": 10.66554375,
+   "name": "pic2 cut2 hor1 ten1 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.25
+  },
+  {
+   "killed": 309.6875,
+   "kinds_at_once": 1.467375442985199,
+   "lost_on_wave": {
+    "4": 11,
+    "5": 5
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 3,
+    "hornet": 1,
+    "picket": 2,
+    "tender": 1
+   },
+   "ms_per_battle": 10.447825,
+   "name": "pic2 cut3 hor1 ten1 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.3125
+  },
+  {
+   "killed": 309.6875,
+   "kinds_at_once": 1.566207047493981,
+   "lost_on_wave": {
+    "4": 10,
+    "5": 6
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 1,
+    "hornet": 3,
+    "picket": 3,
+    "tender": 1
+   },
+   "ms_per_battle": 10.071525,
+   "name": "pic3 cut1 hor3 ten1 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.375
+  },
+  {
+   "killed": 309.5,
+   "kinds_at_once": 1.5801601249755908,
+   "lost_on_wave": {
+    "4": 12,
+    "5": 4
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "picket": 2,
+    "tender": 1
+   },
+   "ms_per_battle": 10.40866875,
+   "name": "pic2 cut2 hor2 ten1 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.25
+  },
+  {
+   "killed": 309.5,
+   "kinds_at_once": 1.7722789409932513,
+   "lost_on_wave": {
+    "4": 12,
+    "5": 4
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "picket": 3,
+    "tender": 3
+   },
+   "ms_per_battle": 11.0997125,
+   "name": "pic3 cut2 hor1 ten3 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.25
+  },
+  {
+   "killed": 309.1875,
+   "kinds_at_once": 1.684985835694051,
+   "lost_on_wave": {
+    "4": 12,
+    "5": 4
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "picket": 3,
+    "tender": 2
+   },
+   "ms_per_battle": 9.53724375,
+   "name": "pic3 cut1 hor2 ten2 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.25
+  },
+  {
+   "killed": 309.0,
+   "kinds_at_once": 1.6901507185418858,
+   "lost_on_wave": {
+    "4": 11,
+    "5": 5
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "picket": 2,
+    "tender": 3
+   },
+   "ms_per_battle": 12.787206249999999,
+   "name": "pic2 cut1 hor2 ten3 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.3125
+  },
+  {
+   "killed": 308.6875,
+   "kinds_at_once": 1.5486725663716814,
+   "lost_on_wave": {
+    "4": 12,
+    "5": 4
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "picket": 1,
+    "tender": 2
+   },
+   "ms_per_battle": 11.3854625,
+   "name": "pic1 cut1 hor2 ten2 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.25
+  },
+  {
+   "killed": 308.625,
+   "kinds_at_once": 1.6966208689194207,
+   "lost_on_wave": {
+    "4": 10,
+    "5": 6
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "picket": 3,
+    "tender": 2
+   },
+   "ms_per_battle": 9.937618749999999,
+   "name": "pic3 cut2 hor2 ten2 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.375
+  },
+  {
+   "killed": 308.375,
+   "kinds_at_once": 1.5286722540802824,
+   "lost_on_wave": {
+    "4": 12,
+    "5": 4
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "picket": 2,
+    "tender": 1
+   },
+   "ms_per_battle": 11.92908125,
+   "name": "pic2 cut2 hor2 ten1 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.25
+  },
+  {
+   "killed": 308.3125,
+   "kinds_at_once": 1.6349346520664076,
+   "lost_on_wave": {
+    "4": 10,
+    "5": 6
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "picket": 3,
+    "tender": 1
+   },
+   "ms_per_battle": 11.850862499999996,
+   "name": "pic3 cut2 hor1 ten1 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.375
+  },
+  {
+   "killed": 308.125,
+   "kinds_at_once": 1.5452777177436785,
+   "lost_on_wave": {
+    "4": 14,
+    "5": 2
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "picket": 3,
+    "tender": 1
+   },
+   "ms_per_battle": 9.751699999999998,
+   "name": "pic3 cut2 hor1 ten1 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.125
+  },
+  {
+   "killed": 307.8125,
+   "kinds_at_once": 1.765174129353234,
+   "lost_on_wave": {
+    "4": 10,
+    "5": 6
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "picket": 3,
+    "tender": 3
+   },
+   "ms_per_battle": 12.13220625,
+   "name": "pic3 cut2 hor2 ten3 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.375
+  },
+  {
+   "killed": 307.75,
+   "kinds_at_once": 1.9617987667318393,
+   "lost_on_wave": {
+    "4": 11,
+    "5": 5
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "picket": 3,
+    "tender": 3
+   },
+   "ms_per_battle": 11.16830625,
+   "name": "pic3 cut1 hor2 ten3 car1",
+   "seeds": 16,
+   "ships": 21,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.3125
+  },
+  {
+   "killed": 307.375,
+   "kinds_at_once": 1.7300261951538964,
+   "lost_on_wave": {
+    "4": 8,
+    "5": 8
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "picket": 1,
+    "tender": 2
+   },
+   "ms_per_battle": 12.297925000000001,
+   "name": "pic1 cut1 hor1 ten2 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.5
+  },
+  {
+   "killed": 307.3125,
+   "kinds_at_once": 1.627676804030952,
+   "lost_on_wave": {
+    "4": 10,
+    "5": 6
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "picket": 2,
+    "tender": 1
+   },
+   "ms_per_battle": 13.798693749999998,
+   "name": "pic2 cut2 hor1 ten1 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.375
+  },
+  {
+   "killed": 307.1875,
+   "kinds_at_once": 1.5149713314928859,
+   "lost_on_wave": {
+    "4": 11,
+    "5": 5
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "picket": 3,
+    "tender": 3
+   },
+   "ms_per_battle": 9.2437875,
+   "name": "pic3 cut1 hor1 ten3 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.3125
+  },
+  {
+   "killed": 307.125,
+   "kinds_at_once": 1.5937621832358675,
+   "lost_on_wave": {
+    "4": 13,
+    "5": 3
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "picket": 1,
+    "tender": 3
+   },
+   "ms_per_battle": 9.7775125,
+   "name": "pic1 cut2 hor1 ten3 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.1875
+  },
+  {
+   "killed": 307.0,
+   "kinds_at_once": 1.714710252600297,
+   "lost_on_wave": {
+    "4": 12,
+    "5": 4
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "picket": 2,
+    "tender": 2
+   },
+   "ms_per_battle": 11.981550000000002,
+   "name": "pic2 cut1 hor2 ten2 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.25
+  },
+  {
+   "killed": 306.8125,
+   "kinds_at_once": 1.6285954230526978,
+   "lost_on_wave": {
+    "4": 10,
+    "5": 6
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 2,
+    "hornet": 3,
+    "picket": 3,
+    "tender": 1
+   },
+   "ms_per_battle": 12.345962500000002,
+   "name": "pic3 cut2 hor3 ten1 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.375
+  },
+  {
+   "killed": 306.625,
+   "kinds_at_once": 1.5098224852071005,
+   "lost_on_wave": {
+    "4": 12,
+    "5": 4
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "picket": 2,
+    "tender": 1
+   },
+   "ms_per_battle": 11.471750000000002,
+   "name": "pic2 cut1 hor2 ten1 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.25
+  },
+  {
+   "killed": 306.5625,
+   "kinds_at_once": 1.6852470546861262,
+   "lost_on_wave": {
+    "4": 11,
+    "5": 5
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "picket": 2,
+    "tender": 3
+   },
+   "ms_per_battle": 10.88875625,
+   "name": "pic2 cut1 hor2 ten3 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.3125
+  },
+  {
+   "killed": 306.0625,
+   "kinds_at_once": 1.5720181593066447,
+   "lost_on_wave": {
+    "4": 14,
+    "5": 2
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "picket": 2,
+    "tender": 2
+   },
+   "ms_per_battle": 12.062875,
+   "name": "pic2 cut1 hor2 ten2 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.125
+  },
+  {
+   "killed": 305.875,
+   "kinds_at_once": 1.7693591455273698,
+   "lost_on_wave": {
+    "4": 11,
+    "5": 5
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "picket": 3,
+    "tender": 3
+   },
+   "ms_per_battle": 12.64039375,
+   "name": "pic3 cut2 hor2 ten3 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.3125
+  },
+  {
+   "killed": 305.0625,
+   "kinds_at_once": 1.6695508100147276,
+   "lost_on_wave": {
+    "4": 13,
+    "5": 3
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 1,
+    "hornet": 3,
+    "picket": 3,
+    "tender": 3
+   },
+   "ms_per_battle": 9.709668750000002,
+   "name": "pic3 cut1 hor3 ten3 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.1875
+  },
+  {
+   "killed": 304.6875,
+   "kinds_at_once": 1.5582896329164986,
+   "lost_on_wave": {
+    "4": 12,
+    "5": 4
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "picket": 2,
+    "tender": 2
+   },
+   "ms_per_battle": 9.50183125,
+   "name": "pic2 cut2 hor1 ten2 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.25
+  },
+  {
+   "killed": 304.5,
+   "kinds_at_once": 1.6723344668933786,
+   "lost_on_wave": {
+    "4": 12,
+    "5": 4
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "picket": 3,
+    "tender": 1
+   },
+   "ms_per_battle": 8.843725000000001,
+   "name": "pic3 cut1 hor2 ten1 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.25
+  },
+  {
+   "killed": 304.4375,
+   "kinds_at_once": 1.7145536384096025,
+   "lost_on_wave": {
+    "4": 14,
+    "5": 2
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 1,
+    "hornet": 3,
+    "picket": 3,
+    "tender": 2
+   },
+   "ms_per_battle": 9.922981250000001,
+   "name": "pic3 cut1 hor3 ten2 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.125
+  },
+  {
+   "killed": 304.375,
+   "kinds_at_once": 1.7258759602773093,
+   "lost_on_wave": {
+    "4": 14,
+    "5": 2
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "picket": 3,
+    "tender": 1
+   },
+   "ms_per_battle": 10.864975000000001,
+   "name": "pic3 cut1 hor1 ten1 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.125
+  },
+  {
+   "killed": 303.9375,
+   "kinds_at_once": 1.5889265086636128,
+   "lost_on_wave": {
+    "4": 12,
+    "5": 4
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "picket": 1,
+    "tender": 3
+   },
+   "ms_per_battle": 9.959299999999999,
+   "name": "pic1 cut1 hor1 ten3 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.25
+  },
+  {
+   "killed": 303.9375,
+   "kinds_at_once": 1.6961259079903148,
+   "lost_on_wave": {
+    "4": 13,
+    "5": 3
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "picket": 2,
+    "tender": 1
+   },
+   "ms_per_battle": 15.414093750000001,
+   "name": "pic2 cut1 hor2 ten1 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.1875
+  },
+  {
+   "killed": 303.875,
+   "kinds_at_once": 1.7465876436781609,
+   "lost_on_wave": {
+    "4": 14,
+    "5": 2
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "picket": 1,
+    "tender": 3
+   },
+   "ms_per_battle": 13.603412500000001,
+   "name": "pic1 cut1 hor2 ten3 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.125
+  },
+  {
+   "killed": 303.625,
+   "kinds_at_once": 1.588614169956368,
+   "lost_on_wave": {
+    "4": 16
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "picket": 2,
+    "tender": 2
+   },
+   "ms_per_battle": 13.9115625,
+   "name": "pic2 cut1 hor1 ten2 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.0
+  },
+  {
+   "killed": 303.4375,
+   "kinds_at_once": 1.7755238893545684,
+   "lost_on_wave": {
+    "4": 13,
+    "5": 3
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "picket": 2,
+    "tender": 2
+   },
+   "ms_per_battle": 14.6704625,
+   "name": "pic2 cut1 hor1 ten2 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.1875
+  },
+  {
+   "killed": 303.125,
+   "kinds_at_once": 1.6690660760428202,
+   "lost_on_wave": {
+    "4": 13,
+    "5": 3
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 1,
+    "hornet": 3,
+    "picket": 3,
+    "tender": 3
+   },
+   "ms_per_battle": 10.352849999999998,
+   "name": "pic3 cut1 hor3 ten3 car2",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.1875
+  },
+  {
+   "killed": 302.6875,
+   "kinds_at_once": 1.5827645051194539,
+   "lost_on_wave": {
+    "4": 13,
+    "5": 3
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "picket": 1,
+    "tender": 3
+   },
+   "ms_per_battle": 13.35555625,
+   "name": "pic1 cut1 hor2 ten3 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.1875
+  },
+  {
+   "killed": 302.625,
+   "kinds_at_once": 1.6253002401921537,
+   "lost_on_wave": {
+    "4": 15,
+    "5": 1
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "picket": 2,
+    "tender": 3
+   },
+   "ms_per_battle": 17.564175000000002,
+   "name": "pic2 cut1 hor1 ten3 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.0625
+  },
+  {
+   "killed": 301.3125,
+   "kinds_at_once": 1.5805291005291005,
+   "lost_on_wave": {
+    "4": 12,
+    "5": 4
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "picket": 3,
+    "tender": 2
+   },
+   "ms_per_battle": 10.584143750000003,
+   "name": "pic3 cut1 hor1 ten2 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.25
+  },
+  {
+   "killed": 301.125,
+   "kinds_at_once": 1.710435257694409,
+   "lost_on_wave": {
+    "4": 14,
+    "5": 2
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "picket": 3,
+    "tender": 3
+   },
+   "ms_per_battle": 9.934725,
+   "name": "pic3 cut1 hor1 ten3 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.125
+  },
+  {
+   "killed": 300.375,
+   "kinds_at_once": 1.529331514324693,
+   "lost_on_wave": {
+    "4": 13,
+    "5": 3
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "picket": 3,
+    "tender": 1
+   },
+   "ms_per_battle": 7.9619875,
+   "name": "pic3 cut1 hor2 ten1 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.1875
+  },
+  {
+   "killed": 297.9375,
+   "kinds_at_once": 1.5722463934050837,
+   "lost_on_wave": {
+    "4": 15,
+    "5": 1
+   },
+   "mix": {
+    "carrier": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "picket": 3,
+    "tender": 1
+   },
+   "ms_per_battle": 10.57228125,
+   "name": "pic3 cut1 hor1 ten1 car2",
+   "seeds": 16,
+   "ships": 15,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.0625
+  },
+  {
+   "killed": 297.8125,
+   "kinds_at_once": 1.7918140474987367,
+   "lost_on_wave": {
+    "4": 14,
+    "5": 2
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "picket": 3,
+    "tender": 2
+   },
+   "ms_per_battle": 11.586625,
+   "name": "pic3 cut1 hor1 ten2 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.125
+  },
+  {
+   "killed": 296.5625,
+   "kinds_at_once": 1.8082917705735662,
+   "lost_on_wave": {
+    "4": 11,
+    "5": 5
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "picket": 1,
+    "tender": 3
+   },
+   "ms_per_battle": 11.613375000000001,
+   "name": "pic1 cut1 hor1 ten3 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.3125
+  },
+  {
+   "killed": 296.25,
+   "kinds_at_once": 1.830636292223095,
+   "lost_on_wave": {
+    "4": 13,
+    "5": 3
+   },
+   "mix": {
+    "carrier": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "picket": 2,
+    "tender": 3
+   },
+   "ms_per_battle": 13.826562499999998,
+   "name": "pic2 cut1 hor1 ten3 car1",
+   "seeds": 16,
+   "ships": 18,
+   "ships_left": 0.0,
+   "win_seconds": null,
+   "wins": 0,
+   "win_rate": 0.0,
+   "se": 0.0625,
+   "mean_wave": 4.1875
+  }
+ ]
+}
