@@ -76,7 +76,8 @@ impl Outcome {
 static SEARCH_START: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
 
 /// A search's log line, kept for its output and also printed at once to stderr with the
-/// seconds since the process started (203: progress as each stage and run finishes).
+/// seconds since the process's first search started (`regenerate` runs several: one clock;
+/// 203: progress as each stage and run finishes).
 fn say(log: &mut String, line: String) {
     let s = SEARCH_START.get_or_init(std::time::Instant::now).elapsed().as_secs();
     eprintln!("[{s:>5} s] {line}");
