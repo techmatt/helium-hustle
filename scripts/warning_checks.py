@@ -39,6 +39,9 @@ Checks:
   the full lane rebuilds them, so this is a backstop). The expert's stored strategies are
   not checked: they leave routine work (Matt, 2026-12-03; docs/strategies.md).
 - checks: one of the checks above crashed (its exception); the rest may not have run.
+
+Not checked yet, Matt's to pick (thresholds would go in a config): resources at cap, buildings
+or commands never used, idle stretches, simulation speed regression.
 """
 
 import json

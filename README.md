@@ -56,7 +56,7 @@ node web/scripts/build-wasm.mjs              # -> web/src/wasm; ~80 s cold, <1 s
 node scripts/wasm-smoke.mjs                  # native = wasm on that build; ~1 s
 python scripts/warning_checks.py             # warning checks: ~1 s, up to 2 min when parity or balance runs (--help)
 cd web && npm ci && npm run dev              # the browser UI (web/README.md)
-cd web && npm run wasm && npm test           # the web fast lane, ~1.5 s once web/src/wasm exists
+cd web && npm run wasm && npm test           # the web fast lane, ~1.5 s once web/src/wasm exists; a fresh worktree runs `npm ci` first
 ```
 
 Run `hh-sim` from the repo root: its default files (`configs/`, `experiments/`,
