@@ -31,10 +31,18 @@ pub struct SwarmView {
     pub intel_per_day: Fx,
     /// Years a scout has before it teleports away.
     pub escape_years: i64,
-    /// Earth's production: started (the first scout's day), ship points a year now, banked,
-    /// the next ship and its cost, and shipyards shown (display only).
+    /// Earth concern's bar (226): concern now, the bar when full, its fill, and what it
+    /// gains a day now (0 once full); none of it before the bar appears.
+    pub concern: Fx,
+    pub concern_max: Fx,
+    pub concern_fill: Fx,
+    pub concern_per_day: Fx,
+    /// Earth's production: started (the bar's first day), Earth industry's ship points a
+    /// year (full), the warship output a year (industry times the bar's fill), banked, the
+    /// next ship and its cost, and shipyards shown (display only).
     pub producing_since: Option<u64>,
     pub points_per_year: Fx,
+    pub output_per_year: Fx,
     pub points: Fx,
     pub next_ship: Option<String>,
     pub next_ship_cost: Fx,
@@ -143,8 +151,17 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         next_rank_at: p.intel_per_rank.mul_int(i64::from(rank) + 1),
         intel_per_day: p.intel_per_scout_day.mul_int(sw.scouts.len() as i64),
         escape_years: p.escape_years,
+        concern: sw.concern,
+        concern_max: p.concern_max,
+        concern_fill: scouts::fill(r, sw),
+        concern_per_day: if sw.producing_since.is_some() && sw.concern < p.concern_max {
+            scouts::concern_per_day(r, g, sw)
+        } else {
+            Fx::ZERO
+        },
         producing_since: sw.producing_since,
         points_per_year: if sw.producing_since.is_some() { scouts::points_per_year(r, g) } else { Fx::ZERO },
+        output_per_year: scouts::output_per_year(r, g),
         points: sw.points,
         next_ship_cost: next_ship.as_ref().and_then(|id| cfg.ship(id)).map(|s| s.cost).unwrap_or(Fx::ZERO),
         next_ship,

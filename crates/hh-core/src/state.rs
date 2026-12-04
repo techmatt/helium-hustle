@@ -134,8 +134,12 @@ pub struct Swarm {
     pub scouts: Vec<Scout>,
     /// Scouts gone, in the order they went.
     pub gone: Vec<ScoutGone>,
-    /// The calendar day Earth's warship production started (the first scout's).
+    /// The calendar day Earth concern's bar, and with it warship production, started
+    /// (timeline 1's first scout's; a later timeline's first day).
     pub producing_since: Option<u64>,
+    /// Earth concern (226): rises each day once its bar runs, up to `concern_max`, never
+    /// falls; its fill scales Earth's warship output.
+    pub concern: Fx,
     /// Ship points banked toward the next warship.
     pub points: Fx,
     /// Earth's warships, in the order they joined (the fleet is cumulative).

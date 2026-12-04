@@ -88,14 +88,11 @@ fn the_first_scout_comes_in_2160_and_starts_production() {
     calendar_to(&r, &mut g, first);
     let sw = &g.saga.timeline.as_ref().unwrap().swarm;
     assert_eq!((sw.waves, sw.producing_since), (1, Some(first)), "the first wave on 2160's first day; production starts");
-    assert!((1..=4).contains(&sw.scouts.len()), "a wave of 1 to 4");
-    let mut sites: Vec<u32> = sw.scouts.iter().map(|s| s.site).collect();
-    sites.dedup();
-    assert_eq!(sites.len(), sw.scouts.len(), "a wave's scouts take different sites");
+    assert_eq!(sw.scouts.len(), 1, "timeline 1's first wave is a single scout");
     let v = r.view(&g).swarm.expect("the battle screen opens at the first scout");
     assert_eq!((v.waves, v.rank), (1, 0));
-    // A year on, ship points have built warships.
-    calendar_to(&r, &mut g, first + 2 * r.p.economy.days_per_year as u64);
+    // Three years on, ship points (ramping with Earth concern) have built warships.
+    calendar_to(&r, &mut g, first + 3 * r.p.economy.days_per_year as u64);
     assert!(!g.saga.timeline.as_ref().unwrap().swarm.ships.is_empty(), "warships are built");
 }
 
@@ -150,6 +147,72 @@ fn a_retirement_gap_runs_the_scouts_day_by_day() {
     }
     assert_eq!(g.saga.timeline.as_ref().unwrap().swarm, h.saga.timeline.as_ref().unwrap().swarm);
     assert!(g.saga.timeline.as_ref().unwrap().swarm.intel > Fx::ZERO);
+}
+
+/// Done-when (226): in timeline 1 Earth concern's bar appears at 10% with the first (single)
+/// scout and fills over a few years; warship output tracks the fill; it never falls.
+#[test]
+fn timeline_one_concern_fills_from_the_first_scout() {
+    let r = rules();
+    let p = &r.p.scouts;
+    let mut g = revealed(&r, 3);
+    let first = timeline::day_of_year(&r, p.first_year);
+    calendar_to(&r, &mut g, first - 1);
+    assert_eq!(g.saga.timeline.as_ref().unwrap().swarm.concern, Fx::ZERO, "no bar before the first scout");
+    calendar_to(&r, &mut g, first);
+    let sw = &g.saga.timeline.as_ref().unwrap().swarm;
+    assert_eq!(sw.scouts.len(), 1);
+    // The bar starts at 10% that day and gains the day's growth with its one scout.
+    let day = p.concern_per_day + p.concern_per_scout_day;
+    assert_eq!(sw.concern, p.concern_max * p.concern_start + day);
+    let v = r.view(&g).swarm.unwrap();
+    assert_eq!(v.output_per_year, v.points_per_year * v.concern_fill, "output is industry times the fill");
+    assert!(v.output_per_year < v.points_per_year);
+    // Full in (max - start) / a day's growth days: about 2.5 years with one scout.
+    let full = ((p.concern_max - p.concern_max * p.concern_start) / day).floor_int() as u64 + 1;
+    assert!((800..1000).contains(&full), "about 2.5 years: {full} days");
+    calendar_to(&r, &mut g, first + full - 2);
+    let sw = &g.saga.timeline.as_ref().unwrap().swarm;
+    assert!(sw.concern < p.concern_max && sw.scouts.len() == 1, "{}", sw.concern);
+    calendar_to(&r, &mut g, first + full + 1);
+    let v = r.view(&g).swarm.unwrap();
+    assert_eq!((v.concern, v.output_per_year), (p.concern_max, v.points_per_year), "full: the whole industry");
+    // Never falls: full through the rest of the timeline (escapes and losses included).
+    let arrival = g.saga.timeline.as_ref().unwrap().arrival;
+    calendar_to(&r, &mut g, arrival - 1);
+    assert_eq!(g.saga.timeline.as_ref().unwrap().swarm.concern, p.concern_max);
+}
+
+/// Done-when (226): in a later timeline the bar runs from 2100 at 10%, Earth builds from the
+/// start, and a fall starts it over.
+#[test]
+fn a_later_timeline_builds_from_its_first_day() {
+    let r = rules();
+    let p = &r.p.scouts;
+    let (mut g, _) = timeline_one(&r, 3);
+    let t = g.saga.timeline.as_ref().unwrap();
+    assert_eq!((t.number, t.day, t.swarm.producing_since), (2, 0, Some(0)), "the bar runs from 2100");
+    assert_eq!(t.swarm.concern, p.concern_max * p.concern_start, "back to 10% after the fall");
+    let years = 20;
+    calendar_to(&r, &mut g, years * r.p.economy.days_per_year as u64);
+    let sw = &g.saga.timeline.as_ref().unwrap().swarm;
+    assert!(sw.concern >= p.concern_max * p.concern_start + p.concern_per_day.mul_int(years as i64 * r.p.economy.days_per_year));
+    assert!(sw.waves == 0 && !sw.ships.is_empty(), "warships before any scout");
+}
+
+#[test]
+fn nationalist_rank_adds_concern() {
+    let r = rules();
+    let p = &r.p.scouts;
+    let mut g = revealed(&r, 3);
+    calendar_to(&r, &mut g, timeline::day_of_year(&r, p.first_year));
+    let per_rank = p.concern_per_rank["nationalist"];
+    let base = scouts::concern_per_day(&r, &g, &g.saga.timeline.as_ref().unwrap().swarm);
+    g.run.ideology.insert("nationalist".into(), crate::modules::ideology::score_for_rank(&r, 3));
+    let ranked = scouts::concern_per_day(&r, &g, &g.saga.timeline.as_ref().unwrap().swarm);
+    assert_eq!(ranked, base + per_rank.mul_int(3));
+    g.run.ideology.insert("nationalist".into(), -crate::modules::ideology::score_for_rank(&r, 3));
+    assert_eq!(scouts::concern_per_day(&r, &g, &g.saga.timeline.as_ref().unwrap().swarm), base, "a negative rank adds none");
 }
 
 #[test]

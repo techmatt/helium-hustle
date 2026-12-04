@@ -211,6 +211,22 @@ export function SpaceView({ s }: { s: Store }) {
             This timeline: {sw.arrived} came in {sw.waves} {sw.waves === 1 ? 'wave' : 'waves'}, {sw.destroyed} destroyed, {sw.escaped} teleported away.
           </div>
         </div>
+        {sw.producing_since !== null && (
+          <div class="space-block" data-testid="space-concern">
+            <div class="battle-label">Earth concern</div>
+            <Bar
+              frac={Number(sw.concern_fill)}
+              tone="blue"
+              label={`${num(sw.concern, 0)} / ${num(sw.concern_max, 0)} (${num(Number(sw.concern_fill) * 100, 0)}%)`}
+            />
+            <div class="muted small">
+              {Number(sw.concern) >= Number(sw.concern_max)
+                ? 'Full'
+                : `+${small(sw.concern_per_day)} a day (each scout here and Nationalist rank add to it)`}
+              ; it never falls. Warships are built at Earth industry times this fill. A fall starts it over.
+            </div>
+          </div>
+        )}
         <div class="space-block" data-testid="space-fleet">
           <div class="battle-label">Earth's warships</div>
           <div>
@@ -233,8 +249,9 @@ export function SpaceView({ s }: { s: Store }) {
                 label={`next: ${DEFS[defIndex(sw.next_ship)]?.name ?? sw.next_ship} ${num(sw.points, 0)} / ${num(sw.next_ship_cost, 0)}`}
               />
               <div class="muted small">
-                {num(sw.points_per_year, 0)} ship points a year from Earth industry (its Earth Tech), since {year(sw, v, sw.producing_since)}. The ships pick their
-                targets themselves and fight only where they are.
+                Earth industry: <b data-testid="space-industry">{num(sw.points_per_year, 0)}</b> ship points a year (
+                <span data-testid="space-output">{num(sw.output_per_year, 0)}</span> at its concern), from its Earth Tech, since{' '}
+                {year(sw, v, sw.producing_since)}. The ships pick their targets themselves and fight only where they are.
               </div>
             </>
           )}

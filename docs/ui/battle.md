@@ -144,8 +144,9 @@ that the `space` nav tile (from the career's first scout) and the left column's 
 battle config's `sites` round Earth and the Moon, each scout (pulsing, a hull bar) and each
 warship at its site or tweened along its trip, turned toward its target. The side panel:
 intel, its rank and the swarm's strength; each scout's site, hull, damage a day and years
-until it teleports away; Earth's ship points, the next ship, the shipyards (display only)
-and the fleet by type; the scouts gone. Nothing on it is an action: targeting is automatic.
+until it teleports away; Earth concern's bar (226: concern, its fill, its gain a day);
+Earth industry's ship points a year with the concern-reduced output in parentheses, the
+next ship, the shipyards (display only) and the fleet by type; the scouts gone. Nothing on it is an action: targeting is automatic.
 The Adversaries panel's Swarm card shows intel and the scouts.
 
 ## Integration (Matt's to decide, but where 216 and 225 set it)
@@ -155,8 +156,9 @@ rank (`TimelineEnd.fleet`, `swarm_strength`; `battle::fleet::arrival_start`, was
 `battle_arrival`; `hh-sim timelines` plays it). Enemy hull and fire are multiplied by that
 strength; `configs/battle.json`'s `warships` block sets the stage and combat strength.
 
-- **What feeds the fleet**: ship points a year from the first scout, plus Earth Tech's
-  Industry ([rules/scouts.md](../rules/scouts.md)); ships built in the stage's mix.
+- **What feeds the fleet**: Earth industry's ship points a year (base plus Earth Tech's
+  Industry) times Earth concern's fill (226), from timeline 1's first scout or a later
+  timeline's first day ([rules/scouts.md](../rules/scouts.md)); ships built in the stage's mix.
 - **What feeds combat strength**: placeholder, the config. Candidates: research, Earth Tech.
 - **What opens the panel**: the arrival (216). At a fall the battle takes over, joined at once
   and played fast to the loss, with the fall's recorded seed; then the fall's scene and the

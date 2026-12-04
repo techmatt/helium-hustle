@@ -44,6 +44,10 @@ order 1, 2, 3, 6 to 11, 5, 4:
 Any uncaught page error fails the run. Run it against `vite preview` (CLAUDE.md).
 `panel()` closes the debug menu; `grant()` and the other cheats go through `window.hhDebug`
 and need no menu open.
+In Act 2, `#day`'s "Year N" is the run's year: the calendar year is
+`[data-testid="calendar-year"]`. A run that ends during a jump retires into a gap of
+calendar years the screen never shows; to see a calendar date (a scout wave) as it happens,
+retire by hand a few years before it and step a few days at a time (226's `check.mjs`).
 A story modal refuses every action and speed until read: `readStory()` reads one through
 (the driver's), `autoStory()` clicks every later one away until the page is left.
 

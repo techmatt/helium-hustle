@@ -1,0 +1,52 @@
+
+running 1 test
+seed 3759: rank 3 fleet 45 | w1#1 sc 7.0ye w2#2 sc 3.0yd w3#3 sc 4.2yd w3#4 sc 4.2yd w3#5 sc 4.4yd w4#6 sc 1.0yd w5#7 sc 3.8yd w5#8 su 3.3yd w5#9 su 4.6yd w5#10 sc 2.1yd w6#11 su 3.1yh w6#12 sc 1.7yd w6#13 sc 3.1yh w6#14 su 2.9yd
+seed 3760: rank 3 fleet 45 | w1#1 sc 7.0ye w2#2 sc 6.8yd w2#3 sc 6.5yd w2#4 sc 7.0ye w3#5 sc 1.4yd w4#6 su 2.9yd w4#7 sc 1.3yd w5#8 su 5.1yd w5#9 su 3.2yd w5#10 su 5.1yd w5#11 sc 1.9yd
+seed 3761: rank 3 fleet 45 | w1#1 sc 7.0ye w2#2 sc 6.5yd w2#3 sc 6.3yd w2#4 sc 6.8yd w3#5 sc 5.5yd w3#6 sc 3.4yd w3#7 sc 5.5yd w3#8 sc 3.7yd w4#9 sc 1.2yd w5#10 sc 2.4yd w5#11 su 2.0yd
+seed 3762: rank 4 fleet 45 | w1#1 sc 7.0ye w2#2 sc 6.9yd w2#3 sc 6.7yd w2#4 sc 7.0ye w3#5 sc 1.6yd w4#6 su 4.1yd w4#7 sc 3.0yd w4#8 sc 3.1yd w5#9 su 5.5yd w5#10 su 3.5yd w5#11 su 5.5yd w5#12 sc 2.2yd w6#13 sc 1.4yh w6#14 sc 1.4yh w6#15 sc 1.4yh w6#16 su 1.4yh
+seed 3763: rank 1 fleet 45 | w1#1 sc 7.0ye w2#2 sc 5.2yd w2#3 sc 3.7yd w3#4 sc 1.6yd w4#5 sc 1.0yd w5#6 su 2.8yd w5#7 su 1.8yd w6#8 sc 0.0yh w6#9 su 0.0yh
+seed 3764: rank 3 fleet 45 | w1#1 sc 7.0ye w2#2 sc 2.6yd w3#3 sc 3.8yd w3#4 sc 3.9yd w3#5 sc 4.1yd w4#6 su 6.4yd w4#7 su 4.0yd w4#8 su 6.2yd w4#9 sc 2.5yd w5#10 su 4.4yd w5#11 su 4.4yd w5#12 su 4.5yd w6#13 su 0.4yh w6#14 sc 0.4yh
+seed 3765: rank 4 fleet 45 | w1#1 sc 7.0ye w2#2 sc 7.0ye w2#3 sc 6.1yd w2#4 sc 7.0ye w2#5 sc 7.0ye w3#6 sc 4.7yd w3#7 sc 4.7yd w3#8 sc 4.9yd w4#9 su 5.5yd w4#10 sc 3.2yd w4#11 su 5.2yd w5#12 sc 1.0yd w6#13 sc 1.4yh w6#14 sc 1.4yh w6#15 su 1.4yh w6#16 sc 1.4yh
+seed 3766: rank 3 fleet 45 | w1#1 sc 7.0ye w2#2 sc 6.3yd w2#3 sc 6.0yd w2#4 sc 6.5yd w3#5 sc 4.1yd w3#6 sc 3.9yd w3#7 sc 4.3yd w4#8 sc 1.0yd w5#9 su 3.9yd w5#10 sc 2.2yd w5#11 su 3.7yd
+seed 3767: rank 3 fleet 45 | w1#1 sc 7.0ye w2#2 sc 5.2yd w2#3 sc 3.7yd w3#4 sc 5.5yd w3#5 sc 3.4yd w3#6 sc 5.6yd w3#7 sc 3.8yd w4#8 sc 3.0yd w4#9 sc 2.9yd w4#10 su 4.0yd w5#11 sc 2.4yd w5#12 su 3.9yd w5#13 su 3.6yd
+seed 3768: rank 3 fleet 45 | w1#1 sc 7.0ye w2#2 sc 2.6yd w3#3 sc 4.0yd w3#4 sc 3.9yd w3#5 sc 4.1yd w4#6 sc 2.8yd w4#7 su 2.3yd w5#8 sc 4.4yd w5#9 su 3.5yd w5#10 sc 4.4yd w5#11 su 3.7yd w6#12 sc 0.9yh w6#13 sc 0.9yh w6#14 su 0.9yh
+seed 3769: rank 1 fleet 45 | w1#1 sc 7.0ye w2#2 sc 4.3yd w2#3 sc 3.0yd w3#4 sc 1.3yd w4#5 su 1.7yd w5#6 sc 2.1yd w5#7 su 1.8yd
+seed 3770: rank 3 fleet 45 | w1#1 sc 7.0ye w2#2 sc 6.2yd w2#3 sc 5.9yd w2#4 sc 6.5yd w3#5 sc 2.7yd w3#6 sc 1.8yd w4#7 su 5.3yd w4#8 sc 2.2yd w4#9 su 5.2yd w4#10 sc 2.3yd w5#11 su 4.3yd w5#12 su 4.3yd w5#13 su 4.4yd
+seed 3771: rank 3 fleet 45 | w1#1 sc 7.0ye w2#2 sc 6.2yd w2#3 sc 5.8yd w2#4 sc 6.4yd w3#5 sc 4.1yd w3#6 sc 3.9yd w3#7 sc 4.3yd w4#8 sc 3.2yd w4#9 su 5.2yd w4#10 su 5.0yd w5#11 sc 1.0yd w6#12 sc 0.7yd
+seed 3772: rank 2 fleet 45 | w1#1 sc 7.0ye w2#2 sc 6.6yd w2#3 sc 6.1yd w2#4 sc 6.8yd w3#5 sc 3.0yd w3#6 sc 1.8yd w4#7 su 3.7yd w4#8 su 2.4yd w5#9 su 2.8yd w5#10 su 1.8yd
+seed 3773: rank 2 fleet 45 | w1#1 sc 7.0ye w2#2 sc 2.7yd w3#3 sc 2.7yd w3#4 sc 1.7yd w4#5 sc 3.7yd w4#6 sc 2.3yd w4#7 su 4.5yd w4#8 sc 2.5yd w5#9 sc 2.1yd w5#10 su 1.7yd
+seed 3774: rank 4 fleet 45 | w1#1 sc 7.0ye w2#2 sc 6.8yd w2#3 sc 6.6yd w2#4 sc 7.0ye w3#5 sc 1.6yd w4#6 sc 4.0yd w4#7 sc 2.5yd w4#8 sc 4.1yd w4#9 sc 2.8yd w5#10 su 5.7yd w5#11 su 4.0yd w5#12 sc 4.9yd w5#13 su 4.2yd w6#14 su 1.5yd
+seed 3775: rank 3 fleet 45 | w1#1 sc 7.0ye w2#2 sc 3.1yd w3#3 sc 1.6yd w4#4 sc 5.0yd w4#5 sc 2.4yd w4#6 su 5.8yd w4#7 su 4.5yd w5#8 su 4.0yd w5#9 sc 2.3yd w5#10 su 3.8yd w6#11 su 2.3yh w6#12 sc 1.5yd w6#13 sc 2.3yh w6#14 sc 1.7yd
+seed 3776: rank 3 fleet 45 | w1#1 sc 7.0ye w2#2 sc 7.0ye w2#3 sc 5.6yd w2#4 sc 7.0ye w2#5 sc 6.1yd w3#6 sc 5.7yd w3#7 sc 3.5yd w3#8 sc 5.6yd w3#9 sc 3.7yd w4#10 su 3.3yd w4#11 sc 1.3yd w5#12 sc 0.8yd
+seed 3777: rank 2 fleet 45 | w1#1 sc 7.0ye w2#2 sc 2.6yd w3#3 sc 3.7yd w3#4 sc 3.6yd w3#5 sc 3.9yd w4#6 su 3.8yd w4#7 su 2.5yd w5#8 sc 3.5yd w5#9 su 3.1yd w5#10 su 4.2yd w5#11 sc 1.8yd w6#12 su 0.4yh w6#13 sc 0.4yh w6#14 sc 0.4yh w6#15 su 0.4yh
+seed 3778: rank 3 fleet 45 | w1#1 sc 7.0ye w2#2 sc 6.5yd w2#3 sc 6.1yd w2#4 sc 6.7yd w3#5 sc 4.3yd w3#6 sc 4.2yd w3#7 sc 4.5yd w4#8 sc 4.2yd w4#9 sc 2.6yd w4#10 sc 4.2yd w4#11 sc 2.7yd w5#12 sc 0.8yd w6#13 su 0.1yh w6#14 su 0.1yh w6#15 sc 0.1yh w6#16 sc 0.1yh
+seed 3779: rank 4 fleet 45 | w1#1 sc 7.0ye w2#2 sc 6.4yd w2#3 sc 6.0yd w2#4 sc 6.7yd w3#5 sc 1.4yd w4#6 su 5.5yd w4#7 su 4.1yd w4#8 sc 4.6yd w4#9 sc 2.5yd w5#10 su 4.8yd w5#11 sc 2.1yd w5#12 sc 4.0yd w5#13 su 3.7yd w6#14 sc 0.4yh w6#15 su 0.4yh w6#16 su 0.4yh
+seed 3780: rank 3 fleet 45 | w1#1 sc 7.0ye w2#2 sc 7.0ye w2#3 sc 5.5yd w2#4 sc 7.0ye w2#5 sc 6.2yd w3#6 sc 1.5yd w4#7 sc 4.8yd w4#8 sc 2.4yd w4#9 sc 4.7yd w4#10 su 4.3yd w5#11 su 1.6yd
+seed 3781: rank 2 fleet 45 | w1#1 sc 7.0ye w2#2 sc 5.1yd w2#3 sc 3.6yd w3#4 sc 4.2yd w3#5 sc 4.1yd w3#6 sc 4.4yd w4#7 sc 1.1yd w5#8 su 1.6yd w6#9 su 0.5yh
+seed 3782: rank 2 fleet 45 | w1#1 sc 7.0ye w2#2 sc 5.1yd w2#3 sc 3.6yd w3#4 sc 4.1yd w3#5 sc 4.1yd w3#6 sc 4.3yd w4#7 su 3.1yd w4#8 sc 1.3yd w5#9 sc 2.3yd w5#10 sc 2.2yd w5#11 sc 2.3yd
+seed 3783: rank 2 fleet 45 | w1#1 sc 7.0ye w2#2 sc 4.5yd w2#3 sc 3.1yd w3#4 sc 4.0yd w3#5 sc 3.8yd w3#6 sc 4.1yd w4#7 su 3.0yd w4#8 sc 1.2yd w5#9 su 3.4yd w5#10 su 3.7yd w5#11 sc 2.3yd w6#12 su 1.0yh w6#13 sc 1.0yh w6#14 su 1.0yh w6#15 su 1.0yh
+seed 3784: rank 4 fleet 45 | w1#1 sc 7.0ye w2#2 sc 7.0ye w2#3 sc 6.0yd w2#4 sc 7.0ye w2#5 sc 6.8yd w3#6 sc 4.8yd w3#7 sc 4.7yd w3#8 sc 5.0yd w4#9 sc 3.5yd w4#10 su 4.6yd w4#11 sc 3.6yd w5#12 su 2.7yd w5#13 sc 1.1yd w6#14 sc 1.6yh w6#15 sc 1.6yh w6#16 sc 1.6yh
+seed 3785: rank 3 fleet 45 | w1#1 sc 7.0ye w2#2 sc 3.0yd w3#3 sc 4.0yd w3#4 sc 4.1yd w3#5 sc 4.2yd w4#6 su 5.5yd w4#7 su 5.5yd w4#8 su 5.7yd w5#9 sc 2.3yd w5#10 su 1.9yd w6#11 su 1.2yh w6#12 su 1.2yh w6#13 sc 1.2yh
+seed 3786: rank 3 fleet 45 | w1#1 sc 7.0ye w2#2 sc 7.0ye w2#3 sc 6.0yd w2#4 sc 7.0ye w2#5 sc 6.9yd w3#6 sc 1.8yd w4#7 sc 1.2yd w5#8 su 6.3yd w5#9 su 3.9yd w5#10 su 6.1yd w5#11 su 4.1yd w6#12 su 0.5yh w6#13 su 0.5yh w6#14 sc 0.5yh w6#15 sc 0.5yh
+seed 3787: rank 3 fleet 45 | w1#1 sc 7.0ye w2#2 sc 6.6yd w2#3 sc 6.3yd w2#4 sc 6.8yd w3#5 sc 5.6yd w3#6 sc 3.5yd w3#7 sc 5.6yd w3#8 sc 3.8yd w4#9 sc 3.2yd w4#10 su 2.7yd w5#11 su 1.7yd
+seed 3788: rank 2 fleet 45 | w1#1 sc 7.0ye w2#2 sc 2.6yd w3#3 sc 2.6yd w3#4 sc 1.7yd w4#5 su 5.1yd w4#6 su 3.8yd w4#7 sc 4.3yd w4#8 sc 2.3yd w5#9 su 3.7yd w5#10 sc 1.8yd w5#11 sc 3.0yd w5#12 sc 1.9yd w6#13 su 0.0yh w6#14 sc 0.0yh w6#15 su 0.0yh w6#16 su 0.0yh
+seed 3789: rank 2 fleet 45 | w1#1 sc 7.0ye w2#2 sc 5.2yd w2#3 sc 3.6yd w3#4 sc 1.6yd w4#5 su 4.5yd w4#6 sc 2.7yd w4#7 su 4.3yd w5#8 su 2.4yd w5#9 sc 1.0yd w6#10 su 0.2yh
+seed 3790: rank 3 fleet 45 | w1#1 sc 7.0ye w2#2 sc 7.0ye w2#3 sc 5.4yd w2#4 sc 7.0ye w2#5 sc 5.9yd w3#6 sc 1.5yd w4#7 sc 2.7yd w4#8 su 3.6yd w4#9 sc 2.8yd w5#10 su 2.9yd w5#11 sc 2.1yd w5#12 sc 2.2yd
+seed 3791: rank 4 fleet 45 | w1#1 sc 7.0ye w2#2 sc 7.0ye w2#3 sc 5.9yd w2#4 sc 7.0ye w2#5 sc 6.9yd w3#6 sc 4.5yd w3#7 sc 4.4yd w3#8 sc 4.6yd w4#9 su 5.5yd w4#10 sc 3.2yd w4#11 su 5.3yd w5#12 su 3.7yd w5#13 su 2.4yd w6#14 su 1.1yh w6#15 su 1.1yh w6#16 su 1.1yh
+seed 3792: rank 2 fleet 45 | w1#1 sc 7.0ye w2#2 sc 2.6yd w3#3 sc 2.8yd w3#4 sc 1.9yd w4#5 sc 3.6yd w4#6 sc 2.3yd w4#7 sc 3.7yd w4#8 sc 2.4yd w5#9 sc 2.1yd w5#10 su 1.7yd w6#11 sc 1.2yh w6#12 su 1.2yh
+seed 3793: rank 3 fleet 45 | w1#1 sc 7.0ye w2#2 sc 6.6yd w2#3 sc 6.2yd w2#4 sc 6.8yd w3#5 sc 4.2yd w3#6 sc 3.9yd w3#7 sc 4.2yd w4#8 su 2.0yd w5#9 su 4.5yd w5#10 sc 1.9yd w5#11 su 4.4yd w5#12 sc 2.0yd
+seed 3794: rank 3 fleet 45 | w1#1 sc 7.0ye w2#2 sc 6.6yd w2#3 sc 6.3yd w2#4 sc 6.9yd w3#5 sc 5.5yd w3#6 sc 3.5yd w3#7 sc 5.5yd w3#8 sc 3.8yd w4#9 sc 1.1yd w5#10 su 3.1yd w5#11 su 1.9yd
+seed 3795: rank 3 fleet 45 | w1#1 sc 7.0ye w2#2 sc 5.2yd w2#3 sc 3.6yd w3#4 sc 5.6yd w3#5 sc 3.5yd w3#6 sc 5.7yd w3#7 sc 3.9yd w4#8 sc 2.3yd w4#9 sc 1.4yd w5#10 sc 4.7yd w5#11 su 3.8yd w5#12 sc 4.7yd w5#13 su 4.0yd w6#14 sc 0.9yh w6#15 su 0.9yh w6#16 su 0.9yh w6#17 su 0.9yh
+seed 3796: rank 2 fleet 45 | w1#1 sc 7.0ye w2#2 sc 3.0yd w3#3 sc 4.2yd w3#4 sc 4.1yd w3#5 sc 4.4yd w4#6 sc 3.1yd w4#7 sc 3.0yd w4#8 su 4.0yd w5#9 su 1.6yd w6#10 su 1.9yd w6#11 sc 0.8yd
+seed 3797: rank 4 fleet 45 | w1#1 sc 7.0ye w2#2 sc 7.0ye w2#3 sc 6.1yd w2#4 sc 7.0ye w2#5 sc 7.0ye w3#6 sc 3.5yd w3#7 sc 2.3yd w4#8 su 7.0ye w4#9 su 5.0yd w4#10 su 7.0ye w4#11 sc 3.0yd w5#12 su 1.8yd
+seed 3798: rank 4 fleet 45 | w1#1 sc 7.0ye w2#2 sc 7.0ye w2#3 sc 5.8yd w2#4 sc 7.0ye w2#5 sc 6.4yd w3#6 sc 5.7yd w3#7 sc 3.6yd w3#8 sc 5.7yd w3#9 sc 3.8yd w4#10 su 4.3yd w4#11 su 2.7yd w5#12 sc 1.7yd w5#13 sc 1.1yd
+wave 1: 40 scouts, 0 destroyed (median NaN years), 40 escaped
+wave 2: 101 scouts, 78 destroyed (median 6.1 years), 23 escaped
+wave 3: 99 scouts, 99 destroyed (median 4.0 years), 0 escaped
+wave 4: 103 scouts, 101 destroyed (median 3.2 years), 2 escaped
+wave 5: 101 scouts, 101 destroyed (median 3.0 years), 0 escaped
+wave 6: 67 scouts, 8 destroyed (median 1.7 years), 0 escaped
+test tests::scouts::read ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 241 filtered out; finished in 1.98s
+

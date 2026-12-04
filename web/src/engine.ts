@@ -1116,8 +1116,15 @@ export interface SwarmView {
   next_rank_at: Fx;
   intel_per_day: Fx;
   escape_years: number;
+  /** Earth concern's bar (226): zero before it appears. */
+  concern: Fx;
+  concern_max: Fx;
+  concern_fill: Fx;
+  concern_per_day: Fx;
   producing_since: number | null;
+  /** Earth industry's ship points a year (full), and the output after concern. */
   points_per_year: Fx;
+  output_per_year: Fx;
   points: Fx;
   next_ship: string | null;
   next_ship_cost: Fx;

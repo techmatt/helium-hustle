@@ -57,13 +57,24 @@ A new part (216), since [game.md](game.md) was near the size margin. The rules a
   years teleports away. **First contact:** timeline 1's first scout gets story slides (it
   destroys a batch of Earth's cargo and trade ships, story only; humanity calls it hostile
   and starts building warships) and opens the battle screen; every later scout, any
-  timeline, a modal. **Production** starts at the first scout: K ship points a year from Earth
-  industry (an Earth Tech track); shipyards are display only, about one per ship every 3 to 5
+  timeline, a modal. **Production:** K ship points a year from Earth industry (an Earth Tech
+  track), scaled by Earth concern (below, 226, replacing 225's start at the first scout); shipyards are display only, about one per ship every 3 to 5
   years; the fleet is cumulative. **Calibration:** with production just started the first
   scout most likely escapes, the next falls in about 5 years, later ones faster, closed-form
   (scaffold). A retirement touches none of it: it runs on the calendar through the gap. The
   arrival stays unwinnable. *(defaults, 225)* The Space nav tile (from the first scout ever,
   kept) opens the screen; one modal a wave, not a scout; K from the Industry track's points.
+- **Earth concern (Matt, 2026-12-03; 226; design doc, Act 2 build plan row G;
+  [rules/scouts.md](../rules/scouts.md)).** A bar of 10,000 concern, starting 10% full; warship
+  output = Earth industry × the bar's fill. The battle screen shows the full industrial
+  output with the concern-reduced figure beside it. **Growth:** 0.1 a day; Nationalist rank
+  adds rank × a placeholder rate a day; each scout alive adds 10 a day; no other sources yet.
+  It never falls, ignores retirements, and starts over at 10% at a fall. **Timeline 1:** the
+  bar appears with the battle screen at the first scout, so production ramps from 10% as
+  that scout fills it; the first wave is always a single scout. **Later timelines:** the bar
+  runs from 2100, so Earth builds at 10% from the start. *(defaults, 226)* The single first
+  wave is timeline 1's only (later ones draw theirs); the Nationalist rate is 1 a day per
+  positive rank; the bar grows through a retirement's gap like the rest of the calendar.
 - **No Act 3+ draft in Act 2 (Matt, 2026-12-03; 219).** Acts 3 to 5's draft content stays out
   of Act 2's reach. Earth Tech's Fringe opens only once 2.4 Silenced is done (nothing
   upcoming telegraphed, [ui.md](ui.md)).
