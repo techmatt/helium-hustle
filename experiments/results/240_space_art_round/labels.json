@@ -1,0 +1,141 @@
+{
+ "rows": [
+  {
+   "id": "earth",
+   "label": "Earth (fills a big part of the fixed frame)",
+   "options": {
+    "1": "blue marble, Africa and Europe",
+    "2": "the Americas, amber city lights",
+    "3": "storm-swept, bold brushwork",
+    "4": "Atlantic, warm sun glint"
+   }
+  },
+  {
+   "id": "moon",
+   "label": "The Moon (off to one side of Earth)",
+   "options": {
+    "1": "gibbous gray, crisp craters",
+    "2": "warm regolith, game palette",
+    "3": "with HELIOS's base lights",
+    "4": "deep shadow, warm lit limb"
+   }
+  },
+  {
+   "id": "picket",
+   "label": "Picket (small): flak escort",
+   "options": {
+    "a": "A: white hull, orange trim",
+    "b": "B: gunmetal with a type-color stripe (pale cyan)",
+    "c": "C: warm titanium, amber lights"
+   }
+  },
+  {
+   "id": "cutter",
+   "label": "Cutter (small): laser",
+   "options": {
+    "a": "A: white hull, orange trim",
+    "b": "B: gunmetal with a type-color stripe (sky blue)",
+    "c": "C: warm titanium, amber lights"
+   }
+  },
+  {
+   "id": "hornet",
+   "label": "Hornet (small): missile boat",
+   "options": {
+    "a": "A: white hull, orange trim",
+    "b": "B: gunmetal, orange stripe (asked golden yellow)",
+    "c": "C: warm titanium, amber lights"
+   }
+  },
+  {
+   "id": "tender",
+   "label": "Tender (small): repair support, light flak",
+   "options": {
+    "a": "A: white hull, orange trim",
+    "b": "B: gunmetal with a type-color stripe (green)",
+    "c": "C: warm titanium, amber lights"
+   }
+  },
+  {
+   "id": "ranger",
+   "label": "Ranger (small): long-range railgun",
+   "options": {
+    "a": "A: white hull, orange trim",
+    "b": "B: gunmetal with a type-color stripe (lavender purple)",
+    "c": "C: warm titanium, amber lights"
+   }
+  },
+  {
+   "id": "carrier",
+   "label": "Carrier (big): missile carrier, flak",
+   "options": {
+    "a": "A: white hull, orange trim",
+    "b": "B: gunmetal with a type-color stripe (royal blue)",
+    "c": "C: warm titanium, amber lights"
+   }
+  },
+  {
+   "id": "dreadnought",
+   "label": "Dreadnought (big): laser, railgun, flak",
+   "options": {
+    "a": "A: white hull, orange trim",
+    "b": "B: gunmetal, orange trim, no silver stripe",
+    "c": "C: warm titanium, amber lights"
+   }
+  },
+  {
+   "id": "ark",
+   "label": "Ark (big): fleet repair yard, flak",
+   "options": {
+    "a": "A: white hull, orange trim",
+    "b": "B: gunmetal with a type-color stripe (emerald green)",
+    "c": "C: warm titanium, amber lights"
+   }
+  },
+  {
+   "id": "drone",
+   "label": "Drone: the swarm's small fighter",
+   "options": {
+    "a": "A: crimson glow, orange rim",
+    "b": "B: cyan glow (the swarm's adversary color), orange rim",
+    "c": "C: violet-magenta glow, orange rim"
+   }
+  },
+  {
+   "id": "lancer",
+   "label": "Lancer: the swarm's beam attacker",
+   "options": {
+    "a": "A: crimson glow, orange rim",
+    "b": "B: cyan glow (the swarm's adversary color), orange rim",
+    "c": "C: violet-magenta glow, orange rim"
+   }
+  },
+  {
+   "id": "mothership",
+   "label": "Mothership: the swarm's huge boss",
+   "options": {
+    "a": "A: crimson glow, orange rim",
+    "b": "B: cyan glow (the swarm's adversary color), orange rim",
+    "c": "C: violet-magenta glow, orange rim"
+   }
+  },
+  {
+   "id": "scout",
+   "label": "Scout: unarmed, fast, watches",
+   "options": {
+    "a": "A: crimson glow, orange rim",
+    "b": "B: cyan glow (the swarm's adversary color), orange rim",
+    "c": "C: violet-magenta glow, orange rim"
+   }
+  },
+  {
+   "id": "surveyor",
+   "label": "Surveyor: unarmed, fast, maps",
+   "options": {
+    "a": "A: crimson glow, orange rim",
+    "b": "B: cyan glow (the swarm's adversary color), orange rim",
+    "c": "C: violet-magenta glow, orange rim"
+   }
+  }
+ ]
+}

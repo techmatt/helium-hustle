@@ -13,7 +13,8 @@ One committed copy of the art pipeline: `gen.mjs` draws candidates with Codex CL
    Originals land in `art/<name>/raw/<id>.png` (`art/` is Matt's Drive, linked into every
    worktree, never committed); a redraw keeps the old one as `<id>.try<n>.png`; every attempt is
    a line in `log.jsonl`. With no ids it draws only what is missing, so a rerun after a usage
-   limit picks up where it stopped. `--dry` prints each prompt and its files, drawing nothing. Each draw costs Matt's Codex quota: run only what the item asks.
+   limit picks up where it stopped (or after a safety-filter refusal: the image tool refuses an
+   occasional prompt, e.g. a warship's weapon, and the same prompt usually draws on a rerun). `--dry` prints each prompt and its files, drawing nothing. Each draw costs Matt's Codex quota: run only what the item asks.
 3. **Picker:** `python scripts/art/picker.py --round <name> --captions <folder>/captions.json`
    writes `art/pickers/<name>/manifest.json` and one JPEG per option. Options come from
    `art/<name>/raw/<row>-<key>.png`, so **name draws `<row>-<key>`** (`s2_3-1`): the row is the

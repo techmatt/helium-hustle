@@ -1,0 +1,557 @@
+{
+ "preamble": "Art for a sci-fi idle game about HELIOS, an artificial intelligence that runs helium-3 mining on the Moon and later defends Earth against an alien swarm that falls on it.",
+ "painterly": "Style: match the attached panel icons exactly: soft painterly game-icon rendering with gentle brush texture, clean readable shapes, smooth soft-focus shading, warm rim light, crisp silhouettes. A hand-painted illustration, never a photograph, never a photoreal 3D render, never a clean flat vector, never pixel art.",
+ "black": "The background is pure flat black (#000000) everywhere outside the subject: no stars, no nebula, no glow halo spilling far beyond the subject, no ground, no shadow, no frame or border.",
+ "no_text": "No readable text, letters, numbers, insignia or logos anywhere in the picture.",
+ "planet": "One celestial body alone, a complete sphere centered in the frame, filling about nine tenths of the picture's width, nothing cut off at the edges. The sun is to the upper left, so the lower right falls into night. It will be shown large in a space battle screen, so it must read clearly as a big painted world, not a tiny dot.",
+ "topdown": "Seen exactly from straight above (top-down, plan view, no perspective tilt), the ship pointing to the right: its nose at the right, its engines at the left. One ship alone, centered, its whole length spanning about four fifths of the picture's width, nothing cut off. It will be shown at a modest size on a dark battle map beside others, so its outline must be bold and instantly recognizable by shape alone: a clear, distinctive silhouette, a few large forms rather than fine clutter.",
+ "human": "This is one of Earth's eight warship types, a family that shares one look: sleek, engineered, human-built, plausible near-future spacecraft with armor plates, panel seams, glowing engine nozzles at the back.",
+ "alien": "This is one of the alien swarm's five unit types: organic and alien, grown not built, with no straight edges, no plating, no human machinery, no cockpit windows. Smooth curved chitin, membranes, tendrils and glowing internal light, like a deep-sea creature or an insect. It must look nothing like Earth's sleek engineered warships, in shape or in color.",
+ "_note": "240: written by make_prompts.py; edit that, not this file.",
+ "shape": "Image shape: square, 1:1.",
+ "refs": {
+  "icons": [
+   "panel_icons.png",
+   "sheet of four of the game's painted panel icons (a habitat dome, a flask, a crane, a rocket on its pad): match their painting style, rendering and finish, not their subjects"
+  ]
+ },
+ "body": [
+  "preamble",
+  "<refs>",
+  "painterly",
+  "<parts>",
+  "<subject>",
+  "black",
+  "no_text"
+ ],
+ "human_a_picket": "Palette: clean white and light-grey ceramic armor with orange safety trim stripes and amber running lights, blue-white engine glow, matching the attached icons' white-and-orange machinery.",
+ "human_b_picket": "Palette: dark naval gunmetal armor with lighter steel panel edges, and one bold accent stripe in pale cyan running along the hull (that color marks this ship type), blue-white engine glow.",
+ "human_c_picket": "Palette: warm brushed titanium and pale bronze-grey armor, amber glass canopies and amber running lights, golden-white engine glow.",
+ "human_a_cutter": "Palette: clean white and light-grey ceramic armor with orange safety trim stripes and amber running lights, blue-white engine glow, matching the attached icons' white-and-orange machinery.",
+ "human_b_cutter": "Palette: dark naval gunmetal armor with lighter steel panel edges, and one bold accent stripe in sky blue running along the hull (that color marks this ship type), blue-white engine glow.",
+ "human_c_cutter": "Palette: warm brushed titanium and pale bronze-grey armor, amber glass canopies and amber running lights, golden-white engine glow.",
+ "human_a_hornet": "Palette: clean white and light-grey ceramic armor with orange safety trim stripes and amber running lights, blue-white engine glow, matching the attached icons' white-and-orange machinery.",
+ "human_b_hornet": "Palette: dark naval gunmetal armor with lighter steel panel edges, and one bold accent stripe in golden yellow running along the hull (that color marks this ship type), blue-white engine glow.",
+ "human_c_hornet": "Palette: warm brushed titanium and pale bronze-grey armor, amber glass canopies and amber running lights, golden-white engine glow.",
+ "human_a_tender": "Palette: clean white and light-grey ceramic armor with orange safety trim stripes and amber running lights, blue-white engine glow, matching the attached icons' white-and-orange machinery.",
+ "human_b_tender": "Palette: dark naval gunmetal armor with lighter steel panel edges, and one bold accent stripe in green running along the hull (that color marks this ship type), blue-white engine glow.",
+ "human_c_tender": "Palette: warm brushed titanium and pale bronze-grey armor, amber glass canopies and amber running lights, golden-white engine glow.",
+ "human_a_ranger": "Palette: clean white and light-grey ceramic armor with orange safety trim stripes and amber running lights, blue-white engine glow, matching the attached icons' white-and-orange machinery.",
+ "human_b_ranger": "Palette: dark naval gunmetal armor with lighter steel panel edges, and one bold accent stripe in lavender purple running along the hull (that color marks this ship type), blue-white engine glow.",
+ "human_c_ranger": "Palette: warm brushed titanium and pale bronze-grey armor, amber glass canopies and amber running lights, golden-white engine glow.",
+ "human_a_carrier": "Palette: clean white and light-grey ceramic armor with orange safety trim stripes and amber running lights, blue-white engine glow, matching the attached icons' white-and-orange machinery.",
+ "human_b_carrier": "Palette: dark naval gunmetal armor with lighter steel panel edges, and one bold accent stripe in royal blue running along the hull (that color marks this ship type), blue-white engine glow.",
+ "human_c_carrier": "Palette: warm brushed titanium and pale bronze-grey armor, amber glass canopies and amber running lights, golden-white engine glow.",
+ "human_a_dreadnought": "Palette: clean white and light-grey ceramic armor with orange safety trim stripes and amber running lights, blue-white engine glow, matching the attached icons' white-and-orange machinery.",
+ "human_b_dreadnought": "Palette: dark naval gunmetal armor with lighter steel panel edges, and one bold accent stripe in silver white running along the hull (that color marks this ship type), blue-white engine glow.",
+ "human_c_dreadnought": "Palette: warm brushed titanium and pale bronze-grey armor, amber glass canopies and amber running lights, golden-white engine glow.",
+ "human_a_ark": "Palette: clean white and light-grey ceramic armor with orange safety trim stripes and amber running lights, blue-white engine glow, matching the attached icons' white-and-orange machinery.",
+ "human_b_ark": "Palette: dark naval gunmetal armor with lighter steel panel edges, and one bold accent stripe in emerald green running along the hull (that color marks this ship type), blue-white engine glow.",
+ "human_c_ark": "Palette: warm brushed titanium and pale bronze-grey armor, amber glass canopies and amber running lights, golden-white engine glow.",
+ "alien_a": "Palette: dark red-black glossy chitin lit from inside by glowing crimson and orange veins and cores.",
+ "alien_b": "Palette: deep black-teal translucent shell lit from inside by glowing electric cyan veins and cores.",
+ "alien_c": "Palette: dark plum translucent membranes lit from inside by glowing violet and hot magenta veins and cores.",
+ "draws": {
+  "earth-1": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "planet"
+   ],
+   "subject": "Earth seen from space, a gibbous blue marble: bright blue oceans, Africa and Europe in warm ochre and green under swirling white clouds, a thin glowing blue atmosphere rim, the night side on the lower right deep navy."
+  },
+  "earth-2": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "planet"
+   ],
+   "subject": "Earth seen from space, a large gibbous phase: the lit side shows the Pacific and the Americas' west coast in rich blues and soft white cloud bands, the night side on the lower right dark with scattered warm amber city lights, a glowing blue atmosphere rim."
+  },
+  "earth-3": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "planet"
+   ],
+   "subject": "Earth seen from space, nearly full: oceans in deep teal and cobalt, Asia and Australia in warm ochre, big painterly spiral storm systems and cloud swirls painted with bold visible brush strokes, a soft blue atmosphere halo."
+  },
+  "earth-4": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "planet"
+   ],
+   "subject": "Earth seen from space, half-lit like the classic earthrise: warm golden sunlight on the lit oceans and clouds, a soft amber glint on the sea, a long gentle terminator, the night side cool dark blue, a thin cyan atmosphere rim."
+  },
+  "moon-1": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "planet"
+   ],
+   "subject": "the Moon seen from space, a bright gibbous phase: cool neutral grey surface, dark maria and crisp bright-rayed craters, a clear terminator."
+  },
+  "moon-2": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "planet"
+   ],
+   "subject": "the Moon seen from space, nearly full: warm grey-tan regolith like the game's lunar ground, soft brown-grey maria, painterly craters, warm sunlight."
+  },
+  "moon-3": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "planet"
+   ],
+   "subject": "the Moon seen from space, a gibbous phase: grey surface and maria, and near the terminator on the night edge a small cluster of warm amber lights from a lunar mining base, tiny but visible."
+  },
+  "moon-4": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "planet"
+   ],
+   "subject": "the Moon seen from space, a thick crescent: the lit limb bright and detailed with craters, most of the disc in deep shadow faintly lit cool blue by earthshine."
+  },
+  "picket-a": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "human",
+    "human_a_picket"
+   ],
+   "subject": "the Picket, a small, quick, light escort: a compact swept delta, short and nimble, with two stubby flak turret pods on its wingtips."
+  },
+  "picket-b": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "human",
+    "human_b_picket"
+   ],
+   "subject": "the Picket, a small, quick, light escort: a compact swept delta, short and nimble, with two stubby flak turret pods on its wingtips."
+  },
+  "picket-c": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "human",
+    "human_c_picket"
+   ],
+   "subject": "the Picket, a small, quick, light escort: a compact swept delta, short and nimble, with two stubby flak turret pods on its wingtips."
+  },
+  "cutter-a": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "human",
+    "human_a_cutter"
+   ],
+   "subject": "the Cutter, a small, fast laser boat: a long, very slim blade-like needle hull, narrow as a knife, a single glowing crystal laser lens at its sharp nose."
+  },
+  "cutter-b": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "human",
+    "human_b_cutter"
+   ],
+   "subject": "the Cutter, a small, fast laser boat: a long, very slim blade-like needle hull, narrow as a knife, a single glowing crystal laser lens at its sharp nose."
+  },
+  "cutter-c": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "human",
+    "human_c_cutter"
+   ],
+   "subject": "the Cutter, a small, fast laser boat: a long, very slim blade-like needle hull, narrow as a knife, a single glowing crystal laser lens at its sharp nose."
+  },
+  "hornet-a": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "human",
+    "human_a_hornet"
+   ],
+   "subject": "the Hornet, a small missile boat: a short stubby wasp-like body with two fat missile racks along its flanks, rows of missile tips showing, quick and aggressive."
+  },
+  "hornet-b": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "human",
+    "human_b_hornet"
+   ],
+   "subject": "the Hornet, a small missile boat: a short stubby wasp-like body with two fat missile racks along its flanks, rows of missile tips showing, quick and aggressive."
+  },
+  "hornet-c": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "human",
+    "human_c_hornet"
+   ],
+   "subject": "the Hornet, a small missile boat: a short stubby wasp-like body with two fat missile racks along its flanks, rows of missile tips showing, quick and aggressive."
+  },
+  "tender-a": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "human",
+    "human_a_tender"
+   ],
+   "subject": "the Tender, a small support and repair ship: a rounded, chunky utility hull with two folded robotic repair arms at the front, side fuel and spare-part pods, clearly a helper, not a fighter."
+  },
+  "tender-b": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "human",
+    "human_b_tender"
+   ],
+   "subject": "the Tender, a small support and repair ship: a rounded, chunky utility hull with two folded robotic repair arms at the front, side fuel and spare-part pods, clearly a helper, not a fighter."
+  },
+  "tender-c": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "human",
+    "human_c_tender"
+   ],
+   "subject": "the Tender, a small support and repair ship: a rounded, chunky utility hull with two folded robotic repair arms at the front, side fuel and spare-part pods, clearly a helper, not a fighter."
+  },
+  "ranger-a": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "human",
+    "human_a_ranger"
+   ],
+   "subject": "the Ranger, a small long-range sniper: a slender body built around one very long railgun barrel running the full length of the ship and well past its nose, with magnetic coil rings along the barrel."
+  },
+  "ranger-b": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "human",
+    "human_b_ranger"
+   ],
+   "subject": "the Ranger, a small long-range sniper: a slender body built around one very long railgun barrel running the full length of the ship and well past its nose, with magnetic coil rings along the barrel."
+  },
+  "ranger-c": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "human",
+    "human_c_ranger"
+   ],
+   "subject": "the Ranger, a small long-range sniper: a slender body built around one very long railgun barrel running the full length of the ship and well past its nose, with magnetic coil rings along the barrel."
+  },
+  "carrier-a": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "human",
+    "human_a_carrier"
+   ],
+   "subject": "the Carrier, a big, broad, flat carrier: a wide rectangular flight-deck hull with long open hangar bays along both sides, glowing hangar mouths, small craft parked on the deck, a small command island on one side. Massive and heavy."
+  },
+  "carrier-b": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "human",
+    "human_b_carrier"
+   ],
+   "subject": "the Carrier, a big, broad, flat carrier: a wide rectangular flight-deck hull with long open hangar bays along both sides, glowing hangar mouths, small craft parked on the deck, a small command island on one side. Massive and heavy."
+  },
+  "carrier-c": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "human",
+    "human_c_carrier"
+   ],
+   "subject": "the Carrier, a big, broad, flat carrier: a wide rectangular flight-deck hull with long open hangar bays along both sides, glowing hangar mouths, small craft parked on the deck, a small command island on one side. Massive and heavy."
+  },
+  "dreadnought-a": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "human",
+    "human_a_dreadnought"
+   ],
+   "subject": "the Dreadnought, the biggest battleship: a massive, thick armored wedge, heavy layered armor, several big gun turrets along its spine, a huge spinal laser at the prow, a bank of large engines. It must look enormous and heavy."
+  },
+  "dreadnought-b": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "human",
+    "human_b_dreadnought"
+   ],
+   "subject": "the Dreadnought, the biggest battleship: a massive, thick armored wedge, heavy layered armor, several big gun turrets along its spine, a huge spinal laser at the prow, a bank of large engines. It must look enormous and heavy."
+  },
+  "dreadnought-c": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "human",
+    "human_c_dreadnought"
+   ],
+   "subject": "the Dreadnought, the biggest battleship: a massive, thick armored wedge, heavy layered armor, several big gun turrets along its spine, a huge spinal laser at the prow, a bank of large engines. It must look enormous and heavy."
+  },
+  "ark-a": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "human",
+    "human_a_ark"
+   ],
+   "subject": "the Ark, a massive mothership-sized support vessel: a long heavy spine carrying a big habitat ring and an open repair drydock frame with gantries and cranes, large glowing engines. Clearly a fleet's home and repair yard, enormous and heavy."
+  },
+  "ark-b": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "human",
+    "human_b_ark"
+   ],
+   "subject": "the Ark, a massive mothership-sized support vessel: a long heavy spine carrying a big habitat ring and an open repair drydock frame with gantries and cranes, large glowing engines. Clearly a fleet's home and repair yard, enormous and heavy."
+  },
+  "ark-c": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "human",
+    "human_c_ark"
+   ],
+   "subject": "the Ark, a massive mothership-sized support vessel: a long heavy spine carrying a big habitat ring and an open repair drydock frame with gantries and cranes, large glowing engines. Clearly a fleet's home and repair yard, enormous and heavy."
+  },
+  "drone-a": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "alien",
+    "alien_a"
+   ],
+   "subject": "the Drone, the swarm's smallest fighter: a small dart-shaped beetle-like body with two short mandible stingers pointing forward (to the right), one glowing eye-core."
+  },
+  "drone-b": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "alien",
+    "alien_b"
+   ],
+   "subject": "the Drone, the swarm's smallest fighter: a small dart-shaped beetle-like body with two short mandible stingers pointing forward (to the right), one glowing eye-core."
+  },
+  "drone-c": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "alien",
+    "alien_c"
+   ],
+   "subject": "the Drone, the swarm's smallest fighter: a small dart-shaped beetle-like body with two short mandible stingers pointing forward (to the right), one glowing eye-core."
+  },
+  "lancer-a": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "alien",
+    "alien_a"
+   ],
+   "subject": "the Lancer, a medium attacker: a long eel-like body ending in a single glowing spear-shaped beam organ at its head (at the right), fins rippling along its sides."
+  },
+  "lancer-b": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "alien",
+    "alien_b"
+   ],
+   "subject": "the Lancer, a medium attacker: a long eel-like body ending in a single glowing spear-shaped beam organ at its head (at the right), fins rippling along its sides."
+  },
+  "lancer-c": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "alien",
+    "alien_c"
+   ],
+   "subject": "the Lancer, a medium attacker: a long eel-like body ending in a single glowing spear-shaped beam organ at its head (at the right), fins rippling along its sides."
+  },
+  "mothership-a": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "alien",
+    "alien_a"
+   ],
+   "subject": "the Mothership, the swarm's colossal boss and hive: a huge, round-bodied hive-creature like a giant jellyfish or brood-queen seen from above, layered carapace lobes, many glowing pods and spawning vents across its back, trailing tendrils toward the left. Overwhelmingly huge and heavy compared to everything else."
+  },
+  "mothership-b": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "alien",
+    "alien_b"
+   ],
+   "subject": "the Mothership, the swarm's colossal boss and hive: a huge, round-bodied hive-creature like a giant jellyfish or brood-queen seen from above, layered carapace lobes, many glowing pods and spawning vents across its back, trailing tendrils toward the left. Overwhelmingly huge and heavy compared to everything else."
+  },
+  "mothership-c": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "alien",
+    "alien_c"
+   ],
+   "subject": "the Mothership, the swarm's colossal boss and hive: a huge, round-bodied hive-creature like a giant jellyfish or brood-queen seen from above, layered carapace lobes, many glowing pods and spawning vents across its back, trailing tendrils toward the left. Overwhelmingly huge and heavy compared to everything else."
+  },
+  "scout-a": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "alien",
+    "alien_a"
+   ],
+   "subject": "the Scout, an unarmed fast prober: a small, very streamlined teardrop body with long swept-back feelers trailing behind it and one big glowing sensor eye at the front (right). No weapons, no stingers: it only watches."
+  },
+  "scout-b": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "alien",
+    "alien_b"
+   ],
+   "subject": "the Scout, an unarmed fast prober: a small, very streamlined teardrop body with long swept-back feelers trailing behind it and one big glowing sensor eye at the front (right). No weapons, no stingers: it only watches."
+  },
+  "scout-c": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "alien",
+    "alien_c"
+   ],
+   "subject": "the Scout, an unarmed fast prober: a small, very streamlined teardrop body with long swept-back feelers trailing behind it and one big glowing sensor eye at the front (right). No weapons, no stingers: it only watches."
+  },
+  "surveyor-a": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "alien",
+    "alien_a"
+   ],
+   "subject": "the Surveyor, an unarmed fast prober, larger than the Scout: a slender manta-like body with wide thin sensory fins and long probing antennae reaching forward (to the right), rows of small glowing sensor spots. No weapons, no stingers: it only maps and probes."
+  },
+  "surveyor-b": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "alien",
+    "alien_b"
+   ],
+   "subject": "the Surveyor, an unarmed fast prober, larger than the Scout: a slender manta-like body with wide thin sensory fins and long probing antennae reaching forward (to the right), rows of small glowing sensor spots. No weapons, no stingers: it only maps and probes."
+  },
+  "surveyor-c": {
+   "refs": [
+    "icons"
+   ],
+   "parts": [
+    "topdown",
+    "alien",
+    "alien_c"
+   ],
+   "subject": "the Surveyor, an unarmed fast prober, larger than the Scout: a slender manta-like body with wide thin sensory fins and long probing antennae reaching forward (to the right), rows of small glowing sensor spots. No weapons, no stingers: it only maps and probes."
+  }
+ }
+}
