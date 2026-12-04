@@ -13,7 +13,8 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /** A value quoted for an evaluated expression. */
 export const q = (s) => JSON.stringify(s);
 /** "Loading…" until the engine has rendered once. */
-export const READY = `/^Year \\d/.test(document.getElementById('day')?.textContent ?? '') && !!document.querySelector('.nav-tile')`;
+// The status bar's date: "Year N, day D" in Act 1, the calendar's "2134, day 40" from Act 2 (234).
+export const READY = `/^(Year \\d|\\d{4}, day \\d)/.test(document.getElementById('day')?.textContent ?? '') && !!document.querySelector('.nav-tile')`;
 
 /** The page under test: HH_URL, with no default (the dev server's watcher reloads the
  * page on any crates/ edit, so checks run against `vite preview`). */

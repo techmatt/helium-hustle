@@ -2,7 +2,7 @@
 //   node scripts/unit.mjs   (npm run unit)
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { boredomText, commandTip, dateText, delta, fillRate, held, num, perDay, signed, slotLetter, small, span } from '../src/format.ts';
+import { boredomText, calendarDateText, commandTip, dateText, delta, fillRate, held, num, perDay, signed, slotLetter, small, span } from '../src/format.ts';
 import { inPanelOrder, panelEntries } from '../src/ui/resourceOrder.ts';
 import { navSlots } from '../src/ui/navSlots.ts';
 import { DRAWN_IDS } from '../src/ui/cortexLayout.ts';
@@ -105,6 +105,9 @@ assert.equal(dateText(0, 365), 'Year 1, day 1');
 assert.equal(dateText(364, 365), 'Year 1, day 365');
 assert.equal(dateText(365, 365), 'Year 2, day 1');
 assert.equal(dateText(3 * 365 + 111, 365), 'Year 4, day 112');
+// Act 2's status bar: the calendar year (234).
+assert.equal(calendarDateText(0, 2100, 365), '2100, day 1');
+assert.equal(calendarDateText(34 * 365 + 39, 2100, 365), '2134, day 40');
 assert.equal(boredomText('0'), '');
 assert.equal(boredomText('-10'), '−10');
 // Ideology scores and ranks: a minus sign, none on a figure that shows as 0 (134).

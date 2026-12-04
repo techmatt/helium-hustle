@@ -596,6 +596,7 @@ export let gameEpoch = 0;
 function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load' : 'play'): void {
   const before = store.view?.run;
   const endedBefore = store.view?.saga.ended;
+  const lastRunBefore = store.view ? JSON.stringify(store.view.last_run ?? null) : undefined;
   const wavesBefore = store.view ? (store.view.swarm?.battle.fights.length ?? 0) : undefined;
   const v = engine.view(game.state);
   store.view = v;
@@ -607,7 +608,12 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
   store.scenario = game.scenario;
   store.actionCount = game.actions.length;
   let justEnded: View | null = null;
-  if (before !== undefined && v.run > before && v.last_run && !reset) {
+  // A run retired on the tick a fall came (a forced retirement whose gap stopped on the
+  // arrival's eve, 227): the new timeline starts at run 1, but the engine keeps the run's
+  // record through the fall, so its summary shows first, the fall after its Continue (234).
+  const fellRetired =
+    endedBefore !== undefined && v.saga.ended > endedBefore && lastRunBefore !== undefined && JSON.stringify(v.last_run ?? null) !== lastRunBefore;
+  if (before !== undefined && (v.run > before || fellRetired) && v.last_run && !reset) {
     // A run just ended: show its summary with the clock stopped; Continue plays the new
     // run at 1x, whatever speed was set before (Matt, 117).
     store.summary = v.last_run;
@@ -762,8 +768,11 @@ function runTicks(ticks: number, toQuest = true): void {
     ticks -= r.ran;
     // The run ended on this chunk's last tick (nothing changed before it, or the chunk
     // would have stopped there): its last day's state, again, for the summary's backdrop.
-    if (r.stopped && head().career.run_number !== run) endedState = r.ran > 1 ? engine.advanceRun(pre, r.ran - 1).state : pre;
-    if (r.stopped && (toQuest || head().career.run_number !== run || fell() || waved())) break;
+    // A fall restarts at run 1: run 1 retired into it changes no run number (234).
+    if (r.stopped && (head().career.run_number !== run || fell())) endedState = r.ran > 1 ? engine.advanceRun(pre, r.ran - 1).state : pre;
+    // A big beat's moment (a calendar year's, the scouts', 234) stops a jump too: its
+    // slides show on its day, the jump's other days not played.
+    if (r.stopped && (toQuest || head().career.run_number !== run || fell() || waved() || r.beat)) break;
   }
   if (performance.now() - lastSave > SAVE_EVERY_MS) save();
   ranLines = lines;

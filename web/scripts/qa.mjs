@@ -1165,8 +1165,7 @@ async function pass(seed, width, theme, others = []) {
     if (r !== null && now - r > 1) note('input', `story modal: it came ${now - r} days after its quest completed (day ${r} -> ${now})`);
   };
 
-  /** Act 2 (227): from 1.6's saved checkpoint, its quest completed (the calendar starts in
-   * 2120), the calendar jumped as a player's years go by (boredom held at 0, one hand
+  /** Act 2 (227): from 2.1's saved checkpoint (234; the calendar from 2120), the calendar jumped as a player's years go by (boredom held at 0, one hand
    * retirement), each screen audited on the way: every panel and takeover in Act 2, First
    * Contact's slides, Space (scouts, intel, Earth concern), Earth Tech (the funnel), the
    * arrival's battle, the timeline summary and timeline 2 from 2100. */
@@ -1242,16 +1241,13 @@ async function pass(seed, width, theme, others = []) {
     };
     try {
       await page.cheats();
-      await setValue('#set-quest', 'qdeep_space_telescope');
+      // 2.1's saved checkpoint (234): the skilled player's own Act 1, the calendar running.
+      await setValue('#set-quest', 'qcountdown');
       await sleep(3000);
-      await waitFor(READY, '1.6 checkpoint', 20000);
+      await waitFor(READY, '2.1 checkpoint', 20000);
       await evaluate(FRAMES);
       await sleep(500);
       await clear();
-      await evaluate(`window.hhDebug.cheat({ kind: 'complete_quest' })`);
-      await sleep(400);
-      await clear();
-      // The cheat completes 1.6 between days: the calendar starts with the next day.
       await jump(1);
       await clear();
       await speed(0);
@@ -1260,18 +1256,17 @@ async function pass(seed, width, theme, others = []) {
       await capture('act2-start');
       await looks('start');
       // Earth Tech's funnel: a step up shows a new rate, a step down restores it. Its rate is
-      // the last played day's (a step while paused shows once a day plays: qa-findings' deferred row).
-      // Science grows from 0 the first days, so the read is the next day's.
+      // projected (234): a step while paused shows at once.
       if ((await navs()).includes('earth_lab')) {
         await panel('earth_lab');
         const r0 = await text('[data-testid="et-funnel-rate"]');
         if (await exists('[data-testid="et-funnel-up"]')) {
           await click('[data-testid="et-funnel-up"]', 'the funnel up');
-          await jump(1);
+          await sleep(150);
           const r1 = await text('[data-testid="et-funnel-rate"]');
           await capture('act2-funnel-up');
           await click('[data-testid="et-funnel-down"]', 'the funnel down');
-          await jump(1);
+          await sleep(150);
           const r2 = await text('[data-testid="et-funnel-rate"]');
           if (r1 === r0 || r2 !== r0) note('input', `Earth Tech's funnel: ${r0} -> up ${r1} -> down ${r2}`);
         }

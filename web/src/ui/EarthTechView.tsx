@@ -537,8 +537,8 @@ function Card({ t, u, st, known, picked, part, cal }: { t: EarthTechTrackView; u
   );
 }
 
-/** The income breakdown, folded like Stats' sections: the day just played's Earth Tech by
- * source, then each track's. */
+/** The income breakdown, folded like Stats' sections: the next day's Earth Tech (projected,
+ * 234) by source, then each track's. */
 function Breakdown({ et, open }: { et: ETView; open: number }) {
   const row = (label: string, value: string, cls = '') => (
     <tr class={cls} key={label}>
@@ -549,7 +549,7 @@ function Breakdown({ et, open }: { et: ETView; open: number }) {
   const goesTo = targetNames(et).join(', ') || 'no open track';
   return (
     <Section title="Income breakdown" open={false} testid="et-breakdown" cls="card et-breakdown">
-      <p class="muted hint">Earth Tech a day (the day just played), by source, then each track's. {num(et.made)} sent this timeline (funnel and Proving Grounds; the goals count this, not passive).</p>
+      <p class="muted hint">Earth Tech a day (the next day, as things stand), by source, then each track's. {num(et.made)} sent this timeline (funnel and Proving Grounds; the goals count this, not passive).</p>
       <div class="breakdown-grid">
         <div class="breakdown-card" data-source="passive">
           <h4>Passive</h4>

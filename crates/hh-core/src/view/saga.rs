@@ -27,7 +27,8 @@ pub struct SagaView {
     pub days_per_year: i64,
     /// Calendar years a retirement costs (its gap).
     pub retire_years: Fx,
-    /// This timeline so far: credits earned and each axis's investment.
+    /// This timeline so far (from its start; timeline 1's, the reveal): credits earned
+    /// and each axis's investment.
     pub credits_earned: Fx,
     pub invested: BTreeMap<String, Fx>,
     /// The timeline records passed down (all zero, effects 1, before the first end).
@@ -131,8 +132,8 @@ pub fn build(r: &Rules, g: &GameState) -> SagaView {
         start_year: r.p.timeline.start_year,
         days_per_year: dpy,
         retire_years: Fx::from_int(r.p.career.gap_days as i64) / Fx::from_int(dpy),
-        credits_earned: g.career.lifetime.credits_earned.saturating_add(g.run.stats.credits_earned),
-        invested: g.career.invested.clone(),
+        credits_earned: s.timeline.as_ref().map_or(Fx::ZERO, |t| t.credits_earned),
+        invested: s.timeline.as_ref().map(|t| t.invested.clone()).unwrap_or_default(),
         records: records_view(r, &timeline::records(g)),
         last_end,
         ended: s.ended,

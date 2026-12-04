@@ -2,7 +2,8 @@
 //! A checkpoint is a saved game the web debug menu loads instead of playing
 //! there: `make` plays one career of the skilled player, the generalist
 //! ([`crate::vs::skilled_player`], Matt 2026-12-03), on one seed and writes a save at the
-//! moment each Act 1 quest becomes current, and one for each named checkpoint in
+//! moment each Act 1 quest becomes current and Act 2's first (2.1, the career's last
+//! moment: 234), and one for each named checkpoint in
 //! `configs/sim/checkpoints.json` (a moment in the same career, with debug overrides: cheat
 //! actions applied to the save, so they hold only in games started from it). Each file
 //! carries the rules revision, config hash and player it was made with, the seed and the
@@ -122,7 +123,8 @@ impl Maker<'_> {
                 self.rank5 = Some((a.to_string(), g.career.run_number, g.run.day));
             }
         }
-        if let Some(q) = quest.filter(|q| content().act_of(&q.id) == Some(1)) {
+        // Act 1's quests, and Act 2's first (2.1, 234): the career stops as it comes.
+        if let Some(q) = quest.filter(|q| content().act_of(&q.id).is_some_and(|a| a <= 2)) {
             if self.taken.insert(q.id.clone()) {
                 self.take(s, &q.id, &q.title, false, &[]);
             }

@@ -63,13 +63,14 @@ arrival day is divided by its strength, `entangle_mult`; a super timeline's is
 
 **A timeline ends** (the temporal reset; or a super timeline begins). The timeline goes to
 the history (`TimelineEnd`): number, calendar day and year, Earth Tech made, strength,
-outcome, credits earned in all its runs (the one in play included), each axis's investment,
+outcome, its credits earned and each axis's investment (both counted from its start in
+`Timeline`: timeline 1's from the reveal, so Act 1's runs are not in them; 234),
 the arrival's waves fought (`battles`), and its warships (those that met the arrival), intel
 rank, swarm strength and scouts. Then:
 
 - *Wiped:* everything a retirement wipes, and the career hard-resets to run 1: retirements,
   lifetime totals, bests, ideology (bests and carried scores), the adversaries' Attention
-  (pressure and count), gap days, peak power, the investment count, and `timeline`
+  (pressure and count), gap days, peak power, and `timeline`
   (persistent, global) projects with every reward and building they give, `if` and the
   Archive's Blueprints included (a super timeline keeps `timeline` projects). Research goes
   back to its start (`research::timeline_reset`, 219): the career's `researched` empties
@@ -80,7 +81,8 @@ rank, swarm strength and scouts. Then:
   with the career, and the run's Insight with the run ([cortex.md](cortex.md)).
 - *Kept:* flags (but a non-eternal research item's), owned and used
   ids, seen events, quests and sub-objectives, achievements, the log, the program library
-  (programs and loadouts) and `forever` projects (progress and completions).
+  (programs and loadouts), `forever` projects (progress and completions), and the last
+  run's record (display: a run retired on the fall's tick shows its summary first; 234).
 
 A new run of the next timeline begins at once, its Insight the Insight record's share. What
 passes back in phase 1 is achievements, the library and the timeline records.
@@ -95,7 +97,7 @@ does nothing. Each formula is a placeholder, closed-form, its numbers params:
   it); a launch's pay as its activity line and the trade view show it is before the
   multiplier.
 - *Investment, per axis:* the most positive investment in the axis in one timeline (each
-  Fund's push to it and each nudge, counted in `Career.invested`; what funding another axis
+  Fund's push to it and each nudge, counted in `Timeline.invested`; what funding another axis
   takes from it is ignored) is read as a rank on the ideology's own thresholds
   ([ideology.md](ideology.md)), capped at `record_rank_max`. The Fund cross-penalty that
   axis takes when another axis is funded is multiplied by `1 / (1 + record_cross_per_rank ×

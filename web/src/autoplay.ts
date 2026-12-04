@@ -64,7 +64,7 @@ export function runAutopilot(
   agent: string,
   boost: string,
   budget: number,
-  opts: { label?: string; done?: (st: AutopilotStatus | null) => void } = {},
+  opts: { label?: string; done?: (st: AutopilotStatus | null) => void; stall?: number } = {},
 ): boolean {
   if (pilot || h.stoodDown() || h.held()) return false;
   if (live) {
@@ -86,6 +86,9 @@ export function runAutopilot(
   pilotStatus.running = true;
   playlog.log('debug', { what: 'autopilot', target, agent, boost, budget });
   const startedAt = performance.now();
+  // `stall`: it stops after that many days with no step met (234: Everything played its whole
+  // budget, ~8 minutes, against a step no battle could meet).
+  const fromTick = h.head().tick;
   const take = () => {
     const acts = JSON.parse(ap.take_actions()) as Stamped[];
     const game = h.game();
@@ -121,12 +124,14 @@ export function runAutopilot(
     storageSet(PILOT_MET_KEY, JSON.stringify({ career, met }));
     const secs = ((performance.now() - startedAt) / 1000).toFixed(1);
     const last = st.hits.length ? st.hits[st.hits.length - 1].name : 'nothing yet';
+    const lastHit = st.hits.length ? st.hits[st.hits.length - 1].tick : fromTick;
+    const stalled = !st.reached && !st.gave_up && opts.stall !== undefined && st.tick - lastHit >= opts.stall;
     const text =
       `${opts.label ? `${opts.label}: ` : ''}` +
-      `${st.reached ? 'Reached' : st.gave_up ? 'Gave up' : mine.stop ? 'Stopped' : 'Playing'}: ` +
+      `${st.reached ? 'Reached' : st.gave_up ? 'Gave up' : stalled ? `Stalled (${opts.stall} days with no step met)` : mine.stop ? 'Stopped' : 'Playing'}: ` +
       `${st.ticks_played} days in ${secs} s, run ${st.run}; ${st.hits.length} steps met (last: ${last}); ` +
       `${st.left.length} left${st.left.length && st.left.length <= 4 ? ` (${st.left.join('; ')})` : ''}`;
-    if (st.reached || st.gave_up || mine.stop) return finish(text, st);
+    if (st.reached || st.gave_up || stalled || mine.stop) return finish(text, st);
     pilotStatus.text = text;
     // Each chunk saved: the save, the play log and `hh.pilotMet` stay in step if the
     // page dies or another tab takes the career mid-run.

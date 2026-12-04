@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { SPEEDS, type Speed } from '../clock';
-import { capitalize, dateText, delta, mult, num, perDay, signed } from '../format';
+import { calendarDateText, capitalize, dateText, delta, mult, num, perDay, signed } from '../format';
 import {
   arrivalBattleDone,
   clickingThrough,
@@ -262,7 +262,10 @@ function StatusBar({ s }: { s: Store }) {
   return (
     <footer class="status">
       <span id="day" class="status-day" data-day={v.day}>
-        {dateText(v.day, v.days_per_year)}
+        {/* Act 2 on: the calendar year, as the calendar strip says (Matt, Dec 3; 234). */}
+        {v.saga.timeline
+          ? calendarDateText(v.saga.timeline.day, v.saga.start_year, v.saga.days_per_year)
+          : dateText(v.day, v.days_per_year)}
       </span>
       <span id="run" class="status-run">
         Run {v.run}
@@ -497,6 +500,9 @@ function Summary({ s }: { s: Store }) {
             </tbody>
           </table>
         </Section>
+        {/* A run retired on the fall's tick (234): what comes next is a new timeline, which
+            the fall's screens after this tell; its wiped career is no next-run comparison. */}
+        {!s.fall && (
         <Section title={`Run ${v.run} starts with`}>
           <table class="grid-table kv">
             <tbody>
@@ -539,11 +545,14 @@ function Summary({ s }: { s: Store }) {
             </tbody>
           </table>
         </Section>
+        )}
+        {!s.fall && (
         <p class="muted small">
           What persists: quests, achievements, global projects, career bests, saved programs (Load, in
           each program tab), {navShown(v, 'programs') ? 'Programming, ' : ''}ideology (faded by the years
           away), adversaries and everything you have seen.
         </p>
+        )}
         <button type="button" class="big" data-testid="continue" onClick={(e) => (e.detail > 0 && justMoved() ? undefined : continueAfterRetirement())}>
           Continue
         </button>

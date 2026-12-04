@@ -77,6 +77,42 @@ fn a_50_percent_funnel_halves_science_income_and_grows_the_ticked_tracks() {
     assert_eq!((v.funnel, v.from_funnel, v.from_proving_grounds), (50, sent, Fx::ZERO));
 }
 
+/// The view projects the funnel (234): a step set while paused, before any day plays on
+/// it, shows the next day's rate at once (it read the last played day's: none).
+#[test]
+fn a_funnel_step_while_paused_shows_its_rate_at_once() {
+    let r = rules();
+    let mut g = act2(&r);
+    with_labs(&mut g);
+    assert_eq!(r.view(&g).earth_tech.unwrap().from_funnel, Fx::ZERO);
+    r.apply(&mut g, &Action::SetEarthTechFunnel { percent: 50 }).unwrap();
+    let shown = r.view(&g).earth_tech.unwrap().from_funnel;
+    assert!(shown > Fx::ZERO, "the step's rate shows before a day plays");
+    r.advance(&mut g, 1);
+    assert_eq!(science_made_today(&g), shown, "half went to Earth: what was shown");
+}
+
+/// On the arrival's eve the view's rates are the run's day, not 0 (234): the fall the next
+/// day brings is no retirement.
+#[test]
+fn the_arrivals_eve_shows_the_days_rates() {
+    let r = rules();
+    let mut g = act2(&r);
+    with_labs(&mut g);
+    let t = g.saga.timeline.as_mut().unwrap();
+    t.day = t.arrival - 2;
+    let before = r.view(&g);
+    g.saga.timeline.as_mut().unwrap().day += 1;
+    let eve = r.view(&g);
+    assert!(!eve.retires_next, "a fall is not a retirement");
+    let rate = |v: &crate::view::View, id: &str| v.resources.iter().find(|x| x.id == id).unwrap().per_day;
+    assert!(rate(&eve, "science") > Fx::ZERO);
+    assert_eq!(rate(&eve, "science"), rate(&before, "science"), "the eve's rate is a day's like any other");
+    let mut h = g.clone();
+    r.advance(&mut h, 1);
+    assert_eq!(h.saga.ended, 1, "and the next day falls");
+}
+
 #[test]
 fn with_nothing_ticked_the_funnel_spreads_over_every_open_track() {
     let r = rules();

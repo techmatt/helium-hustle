@@ -191,6 +191,24 @@ impl Rules {
         h
     }
 
+    /// [`peek`](Self::peek) with the swarm held off for the day: no arrival and no wave,
+    /// so no fall. The view's rates on a day a fall ends (the arrival's eve, a losing
+    /// wave's) are the run's own day, not a new timeline's first (234).
+    pub(crate) fn peek_held(&self, g: &GameState) -> GameState {
+        let mut h = g.clone();
+        if let Some(t) = h.saga.timeline.as_mut() {
+            if t.battle.begun {
+                t.battle.next = None;
+            } else {
+                // No scout wave either: the real day has none at the arrival (`d < arrival`).
+                t.swarm.next_wave = t.swarm.next_wave.max(t.arrival);
+                t.arrival = u64::MAX;
+            }
+        }
+        self.tick(&mut h);
+        h
+    }
+
     /// A state fits these rules: its config is this one and it holds every
     /// content resource and declared RNG stream.
     pub fn check_state(&self, g: &GameState) -> Result<(), String> {

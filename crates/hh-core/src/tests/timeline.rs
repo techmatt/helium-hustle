@@ -214,6 +214,39 @@ fn a_retirement_never_carries_the_calendar_past_the_arrival() {
     assert_eq!(g.saga.history[0].year, r.p.timeline.arrival_year, "the fall is in the arrival year");
 }
 
+/// A forced retirement within a gap of the arrival (234): its gap stops on the eve, the
+/// same tick's day brings the arrival and, with no fleet, the fall; the retired run's
+/// record survives the fall, so its summary can show first.
+#[test]
+fn a_forced_retirement_into_the_fall_keeps_its_run_record() {
+    let r = rules();
+    let mut g = revealed(&r);
+    let arrival = g.saga.timeline.as_ref().unwrap().arrival;
+    g.saga.timeline.as_mut().unwrap().day = arrival - 100;
+    let run = g.career.run_number;
+    let cap = crate::modules::boredom::cap(&r, &g);
+    g.run.resources.insert("boredom".into(), cap);
+    r.advance(&mut g, 1);
+    assert_eq!(g.saga.ended, 1, "the same tick falls");
+    let last = g.career.last_run.as_ref().expect("the run's record survives the fall");
+    assert_eq!((last.run, last.forced), (run, true));
+}
+
+/// Funding in Act 1, before the reveal, counts toward no timeline record (234).
+#[test]
+fn act_1_funding_counts_toward_no_record() {
+    use crate::modules::ideology;
+    let r = rules();
+    let mut g = r.new_game(7);
+    for _ in 0..50 {
+        ideology::fund(&r, &mut g, "rationalist");
+    }
+    g.career.flags.insert(timeline::REVEAL_FLAG.into());
+    g.career.completed_quests.insert("qpower_boot_sequence".into());
+    r.advance(&mut g, 1);
+    assert!(g.saga.timeline.as_ref().unwrap().invested.is_empty());
+}
+
 /// Every arrival is fought in Act 2 (232): with no fleet each is a fall, and the draft
 /// repel waits for Act 3.
 #[test]
@@ -244,9 +277,12 @@ fn timeline_records_pass_down_a_credit_multiplier_and_softer_cross_penalties() {
         ideology::fund(&r, &mut g, "rationalist");
     }
     ideology::nudge(&mut g, "humanist", f("-5"));
-    assert_eq!(g.career.invested.get("rationalist"), Some(&f("600")));
-    assert!(!g.career.invested.contains_key("humanist") && !g.career.invested.contains_key("nationalist"));
-    g.career.lifetime.credits_earned = f("1000000");
+    let inv = &g.saga.timeline.as_ref().unwrap().invested;
+    assert_eq!(inv.get("rationalist"), Some(&f("600")));
+    assert!(!inv.contains_key("humanist") && !inv.contains_key("nationalist"));
+    // Credits earned count from the reveal (234): Act 1's lifetime total is not in it.
+    g.career.lifetime.credits_earned = f("5000000");
+    g.produce("test", "credits", f("1000000"));
     reach_arrival(&r, &mut g);
     let end = g.saga.history[0].clone();
     assert_eq!(end.credits_earned, f("1000000"));
@@ -254,7 +290,8 @@ fn timeline_records_pass_down_a_credit_multiplier_and_softer_cross_penalties() {
     let p = &r.p.timeline;
     let want = f("1") + p.record_credit_bonus * (f("1000000") / (f("1000000") + p.record_credit_half));
     assert_eq!(timeline::credit_mult(&r, &g), want);
-    assert!(g.career.invested.is_empty(), "the new timeline's investment starts at 0");
+    let t = g.saga.timeline.as_ref().unwrap();
+    assert!(t.invested.is_empty() && t.credits_earned == f("0"), "the new timeline's records start at 0");
     let rank = timeline::record_rank_for(&r, f("600"));
     assert!(rank > 0);
     let factor = timeline::cross_factor(&r, &g, "rationalist");

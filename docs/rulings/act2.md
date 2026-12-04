@@ -29,6 +29,8 @@ A new part (216), since [game.md](game.md) was near the size margin. The rules a
   loadouts, and two **timeline records**:
   - automatic, permanent pass-downs, each gated by a maximum, named apart from a run's bests,
     and shown as their own strip on the Timeline view;
+  - both count from the timeline's start: timeline 1's from the Act 2 reveal, not Act 1's
+    runs (Matt, Dec 3; 234);
   - the best timeline's total credits give a credit multiplier;
   - each axis's summed positive investment gives a rank that lowers that axis's loss factor,
     which Matt reads as the Fund cross-penalty it takes (message 6840: "fund rationalists,

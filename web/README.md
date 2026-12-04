@@ -89,8 +89,8 @@ Three columns and a status bar:
   (a new game: the first quest's; the autopilot: none; a load: a saved chain's unread pages;
   after a summary, once closed).
 
-Rates are per day; dates read "Year 4, day 112" (`format.ts` `dateText`, the view's
-`days_per_year`; durations stay in days); resource lists on cards follow the Resources
+Rates are per day; dates read "Year 4, day 112" (`format.ts`; durations stay in days), Act
+2's status bar "2134, day 40"; resource lists on cards follow the Resources
 panel's order (`ui/resourceOrder.ts`); numbers past 10,000 use K/M/B/T. **"New" markers** are the UI's own, not
 state: what is visible when a run starts (or the page loads) is the baseline; anything
 revealed later in the run gets an accent edge (cards, rows) or dot (nav tiles) until
@@ -118,7 +118,7 @@ keep its box.
 - **Speed:** Pause, 1x to 10x, and 50x and 200x once Accelerated Scheduling is bought
   (or Cheats' All speeds; else a pick or save drops to 10x); at 1x a day a
   second. Each timer wake (100 ms) runs the ticks owed since the last, so a throttled tab
-  catches up (stopping at a forced retirement); a closed page is paused. Keys: space
+  catches up (stopping at a retirement, fall, wave or beat); a closed page is paused. Keys: space
   pauses or resumes, 1 to 5 pick 1x to 200x; a card reached with Tab buys on Enter.
 - **Actions** apply between ticks, stamped with the current tick; an illegal one shows the
   engine's reason in the notice line.

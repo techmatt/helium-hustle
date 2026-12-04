@@ -20,8 +20,7 @@ asked for that day (programs.md); the Retire action retires between days.
 - *Career (persists):* run number, retirements, lifetime totals (credits earned, shipments,
   days, buildings built, research completed, launch pay as `trade_credits`), personal bests (longest run in days, most
   credits earned in a run, most shipments in a run), each axis's best ideology rank and best
-  score, the ideology scores carried into the next run, each axis's investment this
-  timeline (a timeline record's measure, [timeline.md](timeline.md)), each adversary's pressure and count
+  score, the ideology scores carried into the next run, each adversary's pressure and count
   ([attention.md](attention.md)), the days spent in retirement gaps, peak power, career
   flags (the program instructions' unlocks and Programming among them), the program loadout library
   ([programs.md](programs.md)), ids researched (this timeline), owned and used, events seen, quests

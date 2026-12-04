@@ -44,10 +44,10 @@ order 1, 2, 3, 6 to 11, 5, 4:
 Any uncaught page error fails the run. Run it against `vite preview` (CLAUDE.md).
 `panel()` closes the debug menu; `grant()` and the other cheats go through `window.hhDebug`
 and need no menu open.
-In Act 2, `#day`'s "Year N" is the run's year: the calendar year is
-`[data-testid="calendar-year"]`. A run that ends during a jump retires into a gap of
-calendar years the screen never shows; to see a calendar date (a scout wave) as it happens,
-retire by hand a few years before it and step a few days at a time (226's `check.mjs`).
+In Act 2, `#day` shows the calendar date ("2134, day 40"; also
+`[data-testid="calendar-year"]`). A run that ends during a jump retires into a gap of
+calendar years the screen never shows. A jump stops at a big beat's moment (a scene's year,
+a scout wave: 234), so its slides show on their day.
 A story modal refuses every action and speed until read: `readStory()` reads one through
 (the driver's), `autoStory()` clicks every later one away until the page is left.
 
@@ -120,7 +120,7 @@ Per pass:
   `public/checkpoints/index.json` loaded (Set current quest, Start from) lands on its row's
   quest, run and day, paused, under no earlier popup or scene; Set current quest to the
   chain's last quest refuses a speed and Autoplay On while its scout plays, and Stop ends it.
-- **Act 2** (227, every pass, ~2 min): from 1.6's checkpoint, its quest completed (2120),
+- **Act 2** (227, every pass, ~2 min): from 2.1's checkpoint (2120; 234),
   the calendar jumped (boredom held at 0, one hand retirement) through First Contact, the
   arrival's battle and the fall to timeline 2 in 2100: every panel and takeover audited at
   the start, after First Contact and in timeline 2; each scene, story page, run summary, the

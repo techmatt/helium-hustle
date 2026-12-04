@@ -152,9 +152,10 @@ fn pay(g: &mut GameState, talent: &str, rank: u32) {
     if rank <= paid {
         return;
     }
-    let src = format!("cortex:{talent}");
+    // Granted as starting credits are (234): added, not produced, so it counts as no
+    // credits earned (best run, credit quests, the timeline record) nor as production.
     for (res, v) in &e.grant {
-        g.produce(&src, res, v.mul_int(i64::from(rank - paid)));
+        g.add(res, v.mul_int(i64::from(rank - paid)));
     }
     g.run.cortex_paid.insert(talent.to_string(), rank);
 }

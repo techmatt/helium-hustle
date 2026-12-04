@@ -221,10 +221,9 @@ fn arrive(r: &Rules, g: &mut GameState) -> bool {
 }
 
 /// The record of the timeline ending now: its calendar, Earth Tech, credits
-/// earned (every run's, the one in play included) and each axis's investment.
+/// earned and each axis's investment (both from its start: timeline 1's, the reveal).
 fn timeline_end(r: &Rules, g: &GameState, outcome: &str) -> TimelineEnd {
     let t = g.saga.timeline.clone().expect("a timeline");
-    let credits = g.career.lifetime.credits_earned.saturating_add(g.run.stats.credits_earned);
     TimelineEnd {
         number: t.number,
         days: t.day,
@@ -232,8 +231,8 @@ fn timeline_end(r: &Rules, g: &GameState, outcome: &str) -> TimelineEnd {
         earth_tech_made: t.earth_tech_made,
         strength: t.strength,
         outcome: outcome.into(),
-        credits_earned: credits,
-        invested: g.career.invested.clone(),
+        credits_earned: t.credits_earned,
+        invested: t.invested.clone(),
         battles: t.battle.fights.clone(),
         fleet: match t.battle.fights.first() {
             Some(f) => f.start.ships.clone(),
@@ -274,6 +273,9 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
         completed_sub_objectives: c.completed_sub_objectives,
         achievements: c.achievements,
         log: c.log,
+        // Display only: a run retired the same tick (a forced retirement whose gap stopped
+        // on the arrival's eve) keeps its record, so its summary shows before the fall (234).
+        last_run: c.last_run,
         library: c.library,
         // `timeline` projects survive into a super timeline; `forever` ones,
         // progress and completions, into every timeline.
@@ -355,9 +357,12 @@ pub fn cross_factor(r: &Rules, g: &GameState, axis: &str) -> Fx {
 
 /// Positive investment in an axis this timeline (a Fund's push, a nudge):
 /// the ideology record's measure; what other axes' funding takes is ignored.
+/// Before the reveal (Act 1) there is no timeline and nothing counts (234).
 pub fn invest(g: &mut GameState, axis: &str, v: Fx) {
     if v > Fx::ZERO && AXES.contains(&axis) {
-        *g.career.invested.entry(axis.to_string()).or_insert(Fx::ZERO) += v;
+        if let Some(t) = g.saga.timeline.as_mut() {
+            *t.invested.entry(axis.to_string()).or_insert(Fx::ZERO) += v;
+        }
     }
 }
 

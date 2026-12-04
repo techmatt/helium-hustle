@@ -117,6 +117,15 @@ pub struct Timeline {
     /// The battle at its arrival (232, arrival.md): its waves so far.
     #[serde(default)]
     pub battle: ArrivalBattle,
+    /// Credits earned this timeline, counted from its start (timeline 1's: the reveal, so
+    /// Act 1's runs are not in it; 234): the credit record's measure (timeline.md).
+    #[serde(default)]
+    pub credits_earned: Fx,
+    /// Positive investment in each ideology axis this timeline, from its start (Fund
+    /// pushes, nudges; what funding another axis takes is ignored): the investment
+    /// record's measure (timeline.md). Absent while empty.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub invested: BTreeMap<String, Fx>,
 }
 
 /// A timeline's battle at the arrival (232, the `arrival` module): one tick battle a wave,
@@ -689,11 +698,6 @@ pub struct Career {
     pub ideology: BTreeMap<String, Fx>,
     /// Days spent in retirement gaps over the career (unseen in Act 1).
     pub gap_days: u64,
-    /// Positive investment in each ideology axis this timeline (Fund pushes,
-    /// nudges; what funding another axis takes is ignored): the timeline
-    /// record's measure (timeline.md). Absent while empty.
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub invested: BTreeMap<String, Fx>,
     /// The state knows career-flag research (Programming): true in every new
     /// state, absent (read false) in a save from before it, which loading
     /// brings up to date (`research::grant_past_flags`).
@@ -904,6 +908,9 @@ impl GameState {
         *s = s.saturating_add(v);
         if resource == crate::modules::economy::CREDITS {
             self.run.stats.credits_earned = self.run.stats.credits_earned.saturating_add(v);
+            if let Some(t) = self.saga.timeline.as_mut() {
+                t.credits_earned = t.credits_earned.saturating_add(v);
+            }
         }
     }
 

@@ -16,7 +16,8 @@ completed, [projects.md](projects.md); the other axes have no such key yet) and 
 `fund_push × fund_cross_penalty × ideology_cross_mult` (the modifier has no source now: 1) from each of the other two (+1 / −0.5 / −0.5 at baseline),
 each times its own timeline-record factor, `1 / (1 + record_cross_per_rank × rank)` (1 before
 the first timeline's end; [timeline.md](timeline.md), *Timeline records*). A Fund's push and
-each nudge also count as that axis's investment this timeline, the record's measure.
+each nudge also count as that axis's investment this timeline (from the reveal: none in Act 1),
+the record's measure (`Timeline.invested`).
 Scores are unbounded either way and may go negative. A Fund command is an effect command: it
 runs only if its full cost can be paid ([commands.md](commands.md)).
 

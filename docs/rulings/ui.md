@@ -58,7 +58,9 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   [boredom.md](boredom.md)), and an output scaled by an axis shows that axis's icon beside it.
 - **Dates are years and days (Matt, 2026-11-27; 129).** Every player-facing date shows as
   years + days, 365-day years ("Year 4, day 112"); state stores days. *Default (129):* both
-  are 1-based: day count `d` is Year ⌊d/365⌋ + 1, day d mod 365 + 1.
+  are 1-based: day count `d` is Year ⌊d/365⌋ + 1, day d mod 365 + 1. **In Act 2 the status
+  bar shows the calendar year (Matt, Dec 3; 234):** "2134, day 40", the calendar's year and
+  day, as the calendar strip says.
 - **Program slots are letters (2026-11-27; 129).** Slots are A to E everywhere: tabs, hovers,
   loadouts and program text (`load X into program B`; the parser still takes the old
   number); a slot with no processor shows only its letter. Every card lists resources in the

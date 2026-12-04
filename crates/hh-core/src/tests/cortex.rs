@@ -221,8 +221,12 @@ fn start_of_run_talents_pay_once_a_run_and_a_readd_cancels_a_removal() {
     let mut g = open(&r);
     set(&mut g, cortex::INSIGHT, "10");
     let credits = g.amount("credits");
+    let earned = g.run.stats.credits_earned;
     add(&r, &mut g, "logistics-s1", None).unwrap();
     assert_eq!(g.amount("credits") - credits, f("50"), "Bulk Orders pays at once");
+    // Granted as starting credits are (234): no credits earned, no production counted.
+    assert_eq!(g.run.stats.credits_earned, earned, "the grant is not credits earned");
+    assert!(!g.run.stats.produced.contains_key("regolith"), "nor production");
     r.apply(&mut g, &Action::CortexRemove { node: "logistics-s1".into() }).unwrap();
     add(&r, &mut g, "logistics-s1", None).unwrap();
     assert_eq!(g.career.cortex_plan, None, "the re-add cancels the removal");

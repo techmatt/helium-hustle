@@ -93,7 +93,7 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
 - **Debug checkpoints (Matt, 2026-12-01; 193;** [checkpoints.md](../checkpoints.md)**).** A
   checkpoint is a saved game at the moment a quest becomes current, made natively by the
   skilled player (`agents::skilled`, the generalist since 221, committed to the Nationalist)
-  on one fixed seed: one career, a save as each Act 1 quest starts; the seed's arc
+  on one fixed seed: one career, a save as each Act 1 quest starts and at 2.1 (234); the seed's arc
   completes. Each records the rules revision, config and player it was made with; the full
   lane rebuilds them when one moves (Matt, 2026-12-03; 221), and the debug menu marks one
   from another revision stale and still loads it if the save loads. A checkpoint may also

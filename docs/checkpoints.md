@@ -10,9 +10,10 @@ One career of the skilled player, the generalist (`agents::skilled`, committed t
 Nationalist: `vs::skilled_player`; Matt, 2026-12-03; 221), on one fixed seed, played
 natively, with a save written:
 
-- **as each Act 1 quest becomes current** (file `<quest id>.json`): Debug's *Set current
-  quest* loads it. A quest with no checkpoint (the later acts) is still played live in the
-  page (`gameAtQuest`, `web/src/autoplay.ts`).
+- **as each Act 1 quest becomes current, and Act 2's first** (2.1 The Countdown, the
+  career's last moment: 234; file `<quest id>.json`): Debug's *Set current quest* loads it,
+  and qa's Act 2 phase starts from 2.1's. A quest with no checkpoint (the later ones) is
+  still played live in the page (`gameAtQuest`, `web/src/autoplay.ts`).
 - **for each named checkpoint** in `configs/sim/checkpoints.json`: a moment in that same
   career (`when`: the first moment of run `run` or a later one, or with `project_unfunded`
   the first at which that project is open with nothing paid) and its **overrides**, a list

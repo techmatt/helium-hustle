@@ -53,7 +53,8 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   removals and additions. *(defaults, 224)* A split's switch, a respec and a loaded setup
   wait for the retirement too; a Theorem is learned at once when the working setup has its
   Axioms; the placeholder start-of-run talent is Bulk Orders (+50 credits, regolith, ice and
-  titanium a rank, beside its +5% Solar Panel energy).
+  titanium a rank, beside its +5% Solar Panel energy). Its grant is granted as starting
+  credits are, not counted as credits earned (Matt, Dec 3; 234).
 - **The generalist (Matt: a plain rule with its reason).** *(default, 223)* Two rows in its
   table: Introspect (once Earth Tech's Introspection opens it) on about a quarter of the
   earning steps (3 beside the earner's 10), and points along Logic, Serenity, Logistics then Rhetoric, each to its end, with a

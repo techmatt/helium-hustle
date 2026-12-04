@@ -604,8 +604,9 @@ pub struct View {
     /// sets (display only; no rule reads it).
     pub fast_speeds: bool,
     pub can_retire: bool,
-    /// The next day ends this run (boredom reaches its cap): the per-day rates,
-    /// read from that day, are 0 and say nothing.
+    /// The next day ends this run by a retirement (boredom reaches its cap): the per-day
+    /// rates, read from that day, are 0 and say nothing. A fall next day is not one: the
+    /// rates are the run's day with the swarm held off (`Rules::peek_held`; 234).
     pub retires_next: bool,
     /// The run's activity feed, oldest first.
     pub activity: Shown<Vec<Activity>>,
@@ -691,7 +692,13 @@ pub fn build(r: &Rules, g: &GameState) -> View {
 /// [`Shown`] fields, the ones no sim player reads. Every other field is the same.
 pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
     let c = content();
-    let next = r.peek(g);
+    let mut next = r.peek(g);
+    // A fall tomorrow (the arrival's eve, a losing wave's) restarts the career at run 1:
+    // the day's rates are read from it with the swarm held off, not taken for a
+    // retirement's (234).
+    if next.saga.ended != g.saga.ended {
+        next = r.peek_held(g);
+    }
     let same_run = next.career.run_number == g.career.run_number;
     let resources = stock::resources(r, g, &next, same_run);
     let buildings = stock::buildings(r, g, skip);
@@ -720,7 +727,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
             affordable: g.amount(economy::CREDITS) >= Fx::from_int(crate::cheat::CHEAT_BUILDING_COST),
         },
         saga: saga::build(r, g),
-        earth_tech: self::earth_tech::build(r, g),
+        earth_tech: self::earth_tech::build(r, g, same_run.then_some(&next)),
         swarm: swarm::build(r, g),
         cortex: self::cortex::build(r, g),
         resources,

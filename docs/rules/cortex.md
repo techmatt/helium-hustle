@@ -40,7 +40,9 @@ The keys used: `insight_yield_mult`, `boredom_growth_mult`, `solar_output_mult`,
 `science_output_mult`, `shipment_credit_mult`. A gate has none. A row may add a `grant` a
 rank (a **start-of-run talent**; placeholder: Bulk Orders, +50 credits, regolith, ice and
 titanium): paid at each run's start and when bought, at most once a run per rank
-(`Run.cortex_paid`), so one bought on a timeline's first day works at once.
+(`Run.cortex_paid`), so one bought on a timeline's first day works at once. It is added as
+starting credits are (234): no credits earned (best run, credit quests, the timeline record)
+and no production.
 
 **Switching** (Matt, 2026-12-03; 224). The career holds the **active** setup (what works)
 and, when they differ, a **build** queued for the next retirement (`Career.cortex_plan`);

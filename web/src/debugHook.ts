@@ -20,7 +20,10 @@ export function installDebugHook(): void {
     autopilot: (target: AutopilotTarget): boolean => {
       if (pilotStatus.running) return false;
       const info = engine.autopilotInfo();
-      return runAutopilot(target, info.agent, info.boost, PILOT_BUDGET);
+      // Everything stops after a stall, as Set current quest does (234): once every driver
+      // has had its turn with no step met.
+      const stall = target === 'end' ? info.stall * info.agent.split('|').length : undefined;
+      return runAutopilot(target, info.agent, info.boost, PILOT_BUDGET, { stall });
     },
     /** Stops it (or Set current quest), as Stop does. */
     stop: (): void => stopAutopilot(),

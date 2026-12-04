@@ -152,8 +152,10 @@ fn advance_run_with(state_json: &str, ticks: u32, mut rec: Option<&mut Recorder>
     let ended = g.saga.ended;
     let waves = |g: &hh_core::GameState| g.saga.timeline.as_ref().map_or(0, |t| t.battle.fights.len());
     let fought = waves(&g);
+    let beats = beats_met(&r, &g);
     let mut lines = hh_core::view::LinesRun::default();
     let mut stopped = false;
+    let mut beat = false;
     let mut ran = 0u32;
     let mut record = Vec::new();
     for _ in 0..ticks {
@@ -166,7 +168,8 @@ fn advance_run_with(state_json: &str, ticks: u32, mut rec: Option<&mut Recorder>
         if let Some(rec) = rec.as_deref_mut() {
             record.extend(rec.rec.observe(&rec.ms, &r, &g, true));
         }
-        if g.career.run_number != run || active_quest_id(&g) != quest || g.saga.ended != ended || waves(&g) != fought {
+        beat = beats_met(&r, &g) != beats;
+        if beat || g.career.run_number != run || active_quest_id(&g) != quest || g.saga.ended != ended || waves(&g) != fought {
             stopped = true;
             break;
         }
@@ -176,11 +179,14 @@ fn advance_run_with(state_json: &str, ticks: u32, mut rec: Option<&mut Recorder>
         state: String,
         lines: hh_core::view::LinesRun,
         stopped: bool,
+        /// It stopped at a big beat's moment (a year's or the scouts'): a jump stops there too.
+        #[serde(skip_serializing_if = "std::ops::Not::not")]
+        beat: bool,
         ran: u32,
         #[serde(skip_serializing_if = "Vec::is_empty")]
         record: Vec<hh_sim::playrecord::Line>,
     }
-    Ok(to_json(&Advanced { state: hand_out(g), lines, stopped, ran, record }))
+    Ok(to_json(&Advanced { state: hand_out(g), lines, stopped, beat, ran, record }))
 }
 
 /// The play record a career's log keeps as it plays (`hh_sim::playrecord`; Matt,
@@ -231,6 +237,30 @@ impl Recorder {
     pub fn advance_run(&mut self, state_json: &str, ticks: u32) -> Result<String, JsValue> {
         advance_run_with(state_json, ticks, Some(self))
     }
+}
+
+/// How many of the big beats a calendar year or the swarm's scouts bring (content
+/// scenes' `year` and `scouts` triggers) have come in the timeline in play: a change is a
+/// beat due, whose slides the page shows on its day (234: a jump or a background tab's
+/// catch-up showed First Contact only after the whole chunk, years on). A fall's beats come
+/// with the fall, which stops a chunk already.
+fn beats_met(r: &Rules, g: &GameState) -> usize {
+    use hh_core::content::{SceneTrigger, Span};
+    let Some(t) = g.saga.timeline.as_ref() else { return 0 };
+    let within = |n: u32, s: &Span| n >= s.from && s.to.is_none_or(|to| n <= to);
+    let year = hh_core::modules::timeline::year_of(r, t.day);
+    hh_core::content()
+        .scenes
+        .iter()
+        .filter_map(|s| s.trigger.as_ref())
+        .map(|tr| match tr {
+            SceneTrigger::Year { year: y, timelines } => usize::from(within(t.number, timelines) && year >= i64::from(*y)),
+            SceneTrigger::Scouts { waves, timelines } if within(t.number, timelines) => {
+                (1..=t.swarm.waves).filter(|&n| within(n, waves)).count()
+            }
+            _ => 0,
+        })
+        .sum()
 }
 
 /// The active quest's id: a change is a main-story transition, whose modal pauses the
@@ -450,6 +480,7 @@ pub fn autopilot_info() -> Result<String, JsValue> {
     Ok(to_json(&serde_json::json!({
         "agent": hh_sim::autopilot::DEFAULT_AGENT,
         "boost": hh_sim::autopilot::DEFAULT_BOOST,
+        "stall": hh_sim::autopilot::STALL,
         "steps": hh_sim::autopilot::steps(&ms),
         "chain": chain,
         "skilled": hh_sim::live::spec("skilled", "none").map_err(err)?,

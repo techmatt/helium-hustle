@@ -738,7 +738,7 @@ export interface EarthTechTrackView {
   locked: string | null;
   points: Fx;
   ticked: boolean;
-  /** Its gain a day at the day just played's rates (the sum of the three parts after it):
+  /** Its gain a day at the next day's projected rates (the sum of the three parts after it):
    * passive, and its share of the funnel's and Proving Grounds' when it is a target. */
   rate: Fx;
   from_passive: Fx;
@@ -755,7 +755,7 @@ export interface EarthTechView {
   funnel_step: number;
   /** What each open track gains a day on its own. */
   passive_per_day: Fx;
-  /** The day just played, by source. */
+  /** The next day's, projected (234; the day just played's when it ends the run), by source. */
   passive: Fx;
   from_funnel: Fx;
   from_proving_grounds: Fx;
@@ -983,7 +983,8 @@ export interface View {
   /** The 50x and 200x speeds are open (Accelerated Scheduling, bought once a career). */
   fast_speeds: boolean;
   can_retire: boolean;
-  /** The next day ends this run (boredom at its cap): the per-day rates read 0. */
+  /** The next day ends this run by a retirement (boredom at its cap): the per-day rates read 0.
+   * A fall next day is not one (its rates are the day's with the swarm held off, 234). */
   retires_next: boolean;
   activity: Activity[];
   breakdown: BreakdownView[];
@@ -999,6 +1000,8 @@ export interface Advanced {
   state: string;
   lines: LinesRun;
   stopped: boolean;
+  /** It stopped at a big beat's moment (a calendar year's or the scouts', 234). */
+  beat?: boolean;
   ran: number;
   record?: RecordLine[];
 }
@@ -1023,8 +1026,8 @@ export const engine = {
   /** The act scenes and big beats (content, display only). */
   scenes: (): SceneView[] => JSON.parse(wasm.scenes()),
   newGame: (config: string, seed: string, scenario = ''): string => wasm.new_game(config, seed, scenario),
-  /** Plays up to `ticks` days, stopping after a tick that retired the run or changed the
-   * active quest; also returns the program lines run over those ticks. `stopped`: it
+  /** Plays up to `ticks` days, stopping after a tick that retired the run, changed the
+   * active quest, ended the timeline, fought a wave or brought a big beat (`beat`); also returns the program lines run over those ticks. `stopped`: it
    * stopped early; `ran`: the ticks it ran. */
   advanceRun: (state: string, ticks: number): Advanced => JSON.parse(wasm.advance_run(state, ticks)),
   /** The play record a career's log keeps as it plays (`hh_sim::playrecord`): feed it
@@ -1051,8 +1054,9 @@ export const engine = {
   autopilot: (state: string, target: AutopilotTarget, agent: string, boost: string, budget: number, met: string[]): wasm.Autopilot =>
     new wasm.Autopilot(state, target, agent, boost, budget, JSON.stringify(met)),
   /** Also the main chain in order (`chain`) and the skilled player's spec (`skilled`), for
-   * the debug "Set current quest". */
-  autopilotInfo: (): { agent: string; boost: string; steps: { id: string; name: string }[]; chain: { id: string; name: string }[]; skilled: string } =>
+   * the debug "Set current quest"; `stall`: the days a driver plays with no step met before
+   * the next takes over (hh-sim `autopilot::STALL`). */
+  autopilotInfo: (): { agent: string; boost: string; stall: number; steps: { id: string; name: string }[]; chain: { id: string; name: string }[]; skilled: string } =>
     JSON.parse(wasm.autopilot_info()),
   /** The live autoplayer (`hh_sim::live`): a sim player that looks when told, returning
    * its actions for the page to apply and the ticks to its next look. Free it when done. */

@@ -20,8 +20,8 @@ pub struct EarthTechView {
     pub funnel_step: u32,
     /// What each open track gains a day on its own.
     pub passive_per_day: Fx,
-    /// The day just played, by source: passive (every open track's), the funnel's and
-    /// Proving Grounds'.
+    /// The next day's, by source (projected; the day just played's when the next day
+    /// ends the run): passive (every open track's), the funnel's and Proving Grounds'.
     pub passive: Fx,
     pub from_funnel: Fx,
     pub from_proving_grounds: Fx,
@@ -44,7 +44,7 @@ pub struct TrackView {
     pub locked: Option<String>,
     pub points: Fx,
     pub ticked: bool,
-    /// Its gain a day at the day just played's rates: passive, plus its share of the
+    /// Its gain a day at the next day's rates (as `EarthTechView`'s): passive, plus its share of the
     /// funnel's and Proving Grounds' when it is a target; and those three parts.
     pub rate: Fx,
     pub from_passive: Fx,
@@ -91,15 +91,18 @@ pub struct TechPartView {
     pub seen_in: Option<u32>,
 }
 
-/// The view from Act 2's start (a timeline running); none before.
-pub fn build(r: &Rules, g: &GameState) -> Option<EarthTechView> {
+/// The view from Act 2's start (a timeline running); none before. `next`: the next day
+/// as it would play (the view's peek), when it is this run's: the rates are its,
+/// projected as the stock's are (234: the last played day's read 0 on a run's first day,
+/// and a funnel step while paused showed nothing); else the day just played's.
+pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>) -> Option<EarthTechView> {
     if !et::active(g) {
         return None;
     }
     let c = content();
     let s = &g.saga.earth_tech;
     let t = g.saga.timeline.as_ref().expect("active");
-    let flows = g.run.today.flows.get(EARTH_TECH_POINTS);
+    let flows = next.unwrap_or(g).run.today.flows.get(EARTH_TECH_POINTS);
     let from_proving_grounds = flows.and_then(|f| f.get(PROVING_GROUNDS)).map_or(Fx::ZERO, |f| f.produced);
     let all = flows.map_or(Fx::ZERO, |f| f.values().fold(Fx::ZERO, |a, x| a.saturating_add(x.produced)));
     let from_funnel = all - from_proving_grounds;

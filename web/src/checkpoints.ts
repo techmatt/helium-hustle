@@ -1,5 +1,6 @@
 // Saved debug checkpoints (Matt, 2026-12-01; 193): games the skilled sim player played
-// natively, one as each Act 1 quest starts and a few named ones with debug overrides,
+// natively, one as each Act 1 quest starts and Act 2's first (2.1, 234), and a few named
+// ones with debug overrides,
 // written by `hh-sim checkpoints make` into `public/checkpoints/` (docs/checkpoints.md).
 // The debug menu loads one instead of playing to it in the page. No rules here: a file is
 // a state the engine wrote, with the seed and actions that replay to it.

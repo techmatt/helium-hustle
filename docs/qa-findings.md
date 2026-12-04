@@ -81,6 +81,13 @@ New fixed rows go in a table here (the next is 192): `| # | Finding | Fix | Guar
 | 189 | Earth Tech card's "Placeholder: numbers" under 4.5:1 in both themes | Darker / lighter | qa *contrast* |
 | 190 | Cheats on at 1280: "Click through" past the window's edge, the boredom label cut (204's deferred row) | Under 1600 px: narrower rates, the selects' words dropped | qa *overflow* |
 | 191 | qa: no pass reached the ending since 216 (2.11 Silenced can't be met), no Act 2 coverage. e2e: Space as an Act 1 tile, the fast-speeds cheat as Accelerated Scheduling. Two "Timeline" tiles with cheats on | qa stops at that wall, plays Act 2; e2e fixed; "Timeline mock" | qa, e2e |
+| 192 | A forced retirement under five years before the arrival skipped its run summary (227's deferred row) | The run's record survives the fall: its summary first, the fall after its Continue | `a_forced_retirement_into_the_fall_keeps_its_run_record` |
+| 193 | Timeline 1's credit and investment records counted Act 1's runs (227's; Matt's call) | Counted from the reveal (`Timeline.credits_earned`, `invested`; rules 73) | `act_1_funding_counts_toward_no_record`, `timeline_records_pass_down_…` |
+| 194 | Bulk Orders' grant counted as credits earned (227's; Matt's call) | Added as starting credits are | `start_of_run_talents_pay_once_…` |
+| 195 | Per-day rates read 0 on the arrival's eve; Earth Tech's were the last played day's (0 on a run's first day, none after a paused funnel step) (227's) | A fall is read from `saga.ended` (rates from a day with the swarm held off); Earth Tech's projected | `the_arrivals_eve_shows_the_days_rates`, `a_funnel_step_while_paused_…`; qa *Act 2* |
+| 196 | A jump or a background catch-up past 2160 showed First Contact years on (227's) | A chunk, and a jump, stops at a big beat's moment | 234's `check.mjs`; qa *Act 2* |
+| 197 | The status bar counted years within the run in Act 2 (227's; Matt's call) | The calendar date, "2134, day 40" | `npm run unit` |
+| 198 | The debug autopilot's Everything played its whole budget against 2.11 Silenced (227's) | Stops after a stall (every driver's turn with no step met) | none |
 
 ## Deferred (Matt's decisions)
 
@@ -95,7 +102,6 @@ New fixed rows go in a table here (the next is 192): `| # | Finding | Fix | Guar
 | "Output at cap" beside its resource at 0: the stall is judged before production | A rules item for the balance work (Matt) |
 | After a timeline ends, Blueprint Archive (and Conditional Logic, the Telescope) is offered again; funding it gives nothing new | Hide a project whose effects are all spent, or say so on its card |
 | A Blocks number box being typed in keeps its draft on its row index: an instruction inserted above it (keyboard focus only) moves the draft to another line | Key the rows by a stable id |
-| The debug autopilot's Everything plays its whole budget (~8 minutes, 50+ timelines) against 2.11 Silenced, which no battle can meet yet (227; qa stops it there) | Stop it in the page after a stall, as Set current quest does |
 | A refusal notice stays up until the next accepted action or its ×, across days and a retirement (seen 160 days on, under 089's since-removed Run) | Clear it at a run's end, or fade it after ~5 s |
 | A program's tab light is red on a run's first day (and a scenario's start) before any day has run: "no steps ran", nothing wrong yet | No light (or a gray one) until the run's first day has played |
 | A Buildings section keeps its header after its last card is sold (bonus copies of a building not yet unlocked) | Size sections by unlocked buildings only, as the ruling says |
@@ -103,12 +109,6 @@ New fixed rows go in a table here (the next is 192): `| # | Finding | Fix | Guar
 | The autoplayer's On/Off mashed saves one identical checkpoint per Off, pushing older ones out of the 10 kept | Skip a checkpoint at the newest one's tick |
 | `playlog`/`vs-human` say the autoplayer "played to tick N+1" on a checkpoint's log | Print the logged handover tick |
 | None of Matt's play logs (rules 45 and older) replays on this build, and `vs-human --skilled` (131) runs on none of them: a 130 build (`baseline.py`) has no `--skilled` (134) | Fine for `playlog`; for `--skilled`, play a fresh career on the current build |
-| A forced retirement under five years before the arrival skips its run summary (the gap stops on the arrival's eve and the same tick falls); a hand one shows it (227's `odd_act2.mjs` E) | Keep the run's record through the fall and show its summary first (my pick); or stop the gap a day earlier (a rules change) |
-| Timeline 1's credit and investment records count Act 1's runs (the career's lifetime totals, never reset at the reveal), so a later timeline, starting from 0, can hardly beat them (227) (Matt's call) | Count from the reveal, if "one timeline" means Act 2's calendar |
-| Bulk Orders' start-of-run grant counts as credits earned (best run, credit quests, the timeline record); starting credits don't (227) (Matt's call) | Grant it as starting credits are, if the placeholder talent stays |
-| On the arrival's eve every per-day rate reads 0 (the view takes the fall for a retirement); Earth Tech's rates are the last played day's: 0 on a run's first day, and a funnel step while paused shows none (227) | Read the fall from `saga.ended`; project the funnel |
-| A jump or a background tab's catch-up past 2160 shows First Contact's slides only after the whole chunk, years on (`advance_run` doesn't stop at a wave or a year scene) (227) | Stop a chunk at a scene trigger, as at a fall |
-| The status bar counts years within the run ("Year 3, day 40") while the calendar strip says 2134 (227) (Matt's call) | The calendar year in Act 2 |
 | `run3_telescope`'s seeds all play one game (its run 3 draws no randomness: no pads), so its 6-seed search and held-out reads are one sample (204) | Search it on one seed, or perturb the start per seed |
 | A planner `fit=N` knob is ignored wherever stored strategies play (the run's strategy overwrites it) (204) | Refuse `fit` beside `strat`, or let the knob win |
 
