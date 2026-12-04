@@ -215,7 +215,7 @@ mod tests {
         let cp = crate::checkpoints::load(&dir, "qdeep_space_telescope").unwrap();
         let g0 = GameState::from_json(&cp.state).unwrap();
         let mut reached = Vec::new();
-        let medium_expert = format!("{},min_gap={},acts=9", agents::expert(Some(agents::SKILLED_AXIS)), agents::MEDIUM_GAP);
+        let medium_expert = format!("{},acts=9", agents::expert_medium(Some(agents::SKILLED_AXIS)));
         for spec_of in [medium_expert.clone(), medium_expert.replace(",acts=9", "")] {
             let mut g = g0.clone();
             let mut live = Live::new(g.clone(), "medium", "none").unwrap();

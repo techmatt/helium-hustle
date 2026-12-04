@@ -210,6 +210,12 @@ pub fn medium(commit: Option<usize>) -> String {
     format!("{},min_gap={MEDIUM_GAP}", skilled(commit))
 }
 
+/// [`expert`] at medium's looks ([`MEDIUM_GAP`]): the hands-off read's player before
+/// `if` (221).
+pub fn expert_medium(commit: Option<usize>) -> String {
+    format!("{},min_gap={MEDIUM_GAP}", expert(commit))
+}
+
 /// The casual tier (200, 221): [`skilled`] at casual's sparse looks ([`CASUAL_GAP`]).
 pub fn casual(commit: Option<usize>) -> String {
     format!("{},min_gap={CASUAL_GAP}", skilled(commit))

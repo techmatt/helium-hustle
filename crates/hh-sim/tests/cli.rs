@@ -174,7 +174,7 @@ fn the_experiment_specs_spell_the_tiers_as_the_code_does() {
     let casual = format!("casual={}", hh_sim::agents::casual(Some(1)));
     let check = |what: &str, players: Vec<String>| {
         let medium = if what.ends_with("handsoff.json") {
-            format!("author={},min_gap={}", hh_sim::agents::expert(Some(1)), hh_sim::agents::MEDIUM_GAP)
+            format!("author={}", hh_sim::agents::expert_medium(Some(1)))
         } else {
             format!("author={}", hh_sim::agents::medium(Some(1)))
         };

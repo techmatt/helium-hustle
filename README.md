@@ -67,7 +67,9 @@ Run `hh-sim` from the repo root: its default files (`configs/`, `experiments/`,
 runs it. Both aliases (`.cargo/config.toml`) run `crates/xtask`: it builds as `cargo test`
 does, then runs every test binary at once, each printed whole as it ends, then their times (a
 red binary's panics sit in its block above the times, so don't tail the log short). A bare word
-filters tests: `cargo test-all -p hh-sim golden`. To time single tests, run the test binary
+filters tests: `cargo test-all -p hh-sim golden`. Waiting on a backgrounded run, wait on its
+process or end the command `; echo EXIT $?` and wait for `^EXIT`: a guessed done-line
+(`Doc-tests ...`) may never print, and the wait then runs to its timeout. To time single tests, run the test binary
 itself (`<exe> --list`, `<exe> --exact <name>`), under `target/debug/build/<crate>/<hash>/out/`
 (per-test times: `RUSTC_BOOTSTRAP=1 <exe> -Z unstable-options --report-time`; set on `cargo`
 instead, it rebuilds everything). `cargo test` runs its binaries one after another, so the
