@@ -1,0 +1,40 @@
+mix             drop               B1      B2     B50    dB50
+game_mix                         106k    242k    480k        
+game_mix        picket           108k    246k    472k     -2%
+game_mix        cutter           107k    201k    465k     -3%
+game_mix        hornet           134k    234k    470k     -2%
+game_mix        tender           107k    247k    471k     -2%
+game_mix        ranger           112k    251k    464k     -3%
+game_mix        carrier          125k    251k    468k     -3%
+game_mix        dreadnought      111k    248k    476k     -1%
+game_mix        ark              131k    249k    472k     -2%
+small_all                        107k    202k    381k        
+small_all       picket           107k    201k    382k     +0%
+small_all       cutter           108k    201k    381k     +0%
+small_all       hornet           106k    202k    373k     -2%
+small_all       tender           107k    201k    382k     +0%
+small_all       ranger           107k    201k    381k     +0%
+big_all                          102k    195k    351k        
+big_all         carrier          123k    196k    380k     +8%
+big_all         dreadnought       99k    167k    356k     +1%
+big_all         ark              105k    178k    304k    -13%
+start                             86k    168k    311k        
+start           picket            93k    165k    312k     +1%
+start           cutter            85k    202k    381k    +23%
+cutter_tender                     89k    167k    307k        
+cutter_tender   cutter           104k    200k    310k     +1%
+cutter_tender   tender            93k    165k    312k     +2%
+carrier_ark                       99k    167k    356k        
+carrier_ark     carrier          105k    167k    307k    -14%
+carrier_ark     ark               96k    163k    384k     +8%
+range                            105k    202k    382k        
+range           hornet           103k    202k    381k     -0%
+range           ranger           104k    230k    383k     +0%
+range           dreadnought       89k    202k    318k    -17%
+no_heal                          114k    249k    472k        
+no_heal         picket           115k    246k    477k     +1%
+no_heal         cutter           125k    255k    478k     +1%
+no_heal         hornet           130k    249k    477k     +1%
+no_heal         ranger           129k    254k    477k     +1%
+no_heal         carrier          114k    249k    467k     -1%
+no_heal         dreadnought      107k    242k    446k     -6%

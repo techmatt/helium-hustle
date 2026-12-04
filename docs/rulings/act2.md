@@ -49,7 +49,12 @@ A new part (216), since [game.md](game.md) was near the size margin. The rules a
   Ranger, Industry Tender and Dreadnought, Society Carrier and Ark; Fringe none. No ship
   type is mandatory (the sims guide healing). Scouts and the arrival share one set of rules
   and rows. No retirement from 2200 (design 2.7: a retired AI is brought back online).
-  Pairings and costs later. **The win** (message 7409): after wave 3 is won the Act 2
+  **Costs** (Dec 3, 233): a ship's cost tracks its usefulness in battle (weak and
+  plentiful, strong and rare; a diverse fleet able to win; no type mandatory, healing
+  especially); wave sizes and spacing are not moved to tune outcomes. *(defaults, 233,
+  amendment 7404)* Picket anchored at 1500; costs only, no stat changes; usefulness is the
+  points to beat waves 1, 1-2 and 1-3 on half the seeds at the typical arrival's intel rank;
+  leave-one-out per mix reported. **The win** (message 7409): after wave 3 is won the Act 2
   ending forces a temporal reset (outcome `won`), the next timeline starting in Act 3; Acts
   3 to 5's draft quests stay as they are. **Repair** (message 7411): one calendar rate for
   every ship, the gap half of `repair_days`, no separate 10-20% layer. *(defaults, 232)*

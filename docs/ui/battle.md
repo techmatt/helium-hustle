@@ -61,7 +61,8 @@ tick, `play` to the end). The view draws its frames, so every loss shown is one 
 
 ## The eight types
 
-Small ships cost 1,500 and have hull 100; big ships 6,000 and 500. Strength is a second's
+Small ships have hull 100, big ships 500; costs differ by type, tracking each one's worth in
+the arrival battle ([rules/arrival.md](../rules/arrival.md), *Ship costs*). Strength is a second's
 damage over all its targets. Budget: 20 for a small ship, 100 for a big one, repair counted
 double (it only restores what the enemy took, so at par a tender-only fleet won).
 

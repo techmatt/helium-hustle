@@ -1,0 +1,215 @@
+"""233: ship cost calibration against the arrival's three waves (`hh-sim battle arrival`).
+
+    python experiments/results/233_ship_cost_calibration/calib.py singles [--rank R] [--seeds N] [--first-seed S] [--costs FILE] [--reuse]
+    python experiments/results/233_ship_cost_calibration/calib.py mixes   [--rank R] [--seeds N] [--first-seed S] [--costs FILE]
+        [--only a,b] [--mix NAME=SPEC] [--no-loo] [--tag T]
+
+Needs a release hh-sim (`cargo build --release -p hh-sim`). Costs default to
+configs/battle.json's; `--costs` a JSON {type: cost} overrides them (a trial). THREADS (env,
+default 3) threads.
+
+singles: for each type, fleets of n ships on a geometric grid. n1, n2, n50: the counts at
+which half the seeds beat wave 1, waves 1-2, all three (linear between grid points; None if
+no grid fleet gets there). Budget = n x cost; a flat value per cost means equal budgets.
+The counts don't depend on cost, so `--reuse` recomputes from the last run's saved rows.
+
+mixes: each named mix (SPEC: weights of budget share by type, or `COUNT:` weights of ship
+count) and, unless --no-loo, its leave-one-out variants (the type's budget share spread over
+the others in proportion), at a grid of budgets; B1, B2, B50 as above, and dB50, a
+leave-one-out variant's B50 against its mix's. Raw rows: out/233_ship_cost_calibration/.
+"""
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+EXE = os.path.join(ROOT, "target", "release", "hh-sim.exe")
+OUT = os.path.join(ROOT, "out", "233_ship_cost_calibration")
+TYPES = ["picket", "cutter", "hornet", "tender", "ranger", "carrier", "dreadnought", "ark"]
+BIG = {"carrier", "dreadnought", "ark"}
+THREADS = int(os.environ.get("THREADS", "3"))
+
+MIXES = {
+    # The game's production mix (warships.mix), by count.
+    "game_mix": "COUNT:picket=2,cutter=2,hornet=2,tender=2,ranger=1,carrier=1,dreadnought=1,ark=1",
+    "even_all": "picket=1,cutter=1,hornet=1,tender=1,ranger=1,carrier=1,dreadnought=1,ark=1",
+    "small_all": "picket=1,cutter=1,hornet=1,tender=1,ranger=1",
+    "big_all": "carrier=1,dreadnought=1,ark=1",
+    "start": "picket=1,cutter=1",
+    "no_heal": "picket=1,cutter=1,hornet=1,ranger=1,carrier=1,dreadnought=1",
+    "line_heal": "picket=2,cutter=2,tender=1",
+    "missiles": "hornet=1,carrier=1",
+    "brawl": "picket=1,cutter=1,dreadnought=1",
+    "range": "hornet=1,ranger=1,dreadnought=1",
+    "carrier_ark": "carrier=1,ark=1",
+    "cutter_tender": "cutter=2,tender=1",
+}
+
+
+def costs_from_config():
+    with open(os.path.join(ROOT, "configs", "battle.json"), encoding="utf-8") as f:
+        cfg = json.load(f)
+    return {s["id"]: float(s["cost"]) for s in cfg["ships"]}
+
+
+def run(fleets, a, tag):
+    os.makedirs(OUT, exist_ok=True)
+    rows_path = os.path.join(OUT, f"rows_{tag}.json")
+    if getattr(a, "reuse", False):
+        with open(rows_path, encoding="utf-8") as f:
+            return json.load(f)
+    path = os.path.join(OUT, f"fleets_{tag}.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(fleets, f)
+    cmd = [EXE, "battle", "arrival", "--fleets", path, "--rank", str(a.rank), "--seeds", str(a.seeds),
+           "--first-seed", str(a.first_seed), "--threads", str(THREADS), "--json"]
+    res = subprocess.run(cmd, capture_output=True, text=True, check=True)
+    rows = json.loads(res.stdout)
+    with open(rows_path, "w", encoding="utf-8") as f:
+        json.dump(rows, f, indent=1)
+    return rows
+
+
+def beat(row, k):
+    """The share of seeds on which the fleet beat waves 1..=k."""
+    lost = sum(c for w, c in row["lost_on_wave"].items() if int(w) <= k)
+    return (row["seeds"] - lost) / row["seeds"]
+
+
+def cross(xs, ys, level):
+    """The x where ys (rising with x, roughly) first reaches level, linear between grid points."""
+    for i, (x, y) in enumerate(zip(xs, ys)):
+        if y >= level:
+            if i == 0:
+                return x
+            x0, y0 = xs[i - 1], ys[i - 1]
+            return x0 + (x - x0) * (level - y0) / (y - y0)
+    return None
+
+
+def thresholds(xs, rows):
+    return [cross(xs, [beat(r, k) for r in rows], 0.5) for k in (1, 2, 3)]
+
+
+def grid(lo, hi, steps):
+    out = []
+    for i in range(steps):
+        v = round(lo * (hi / lo) ** (i / (steps - 1)))
+        if v not in out:
+            out.append(v)
+    return out
+
+
+def singles(a, costs):
+    fleets = []
+    for t in TYPES:
+        g = grid(2, 100, 22) if t in BIG else grid(6, 400, 26)
+        fleets += [{"name": f"{t}:{n}", "fleet": {t: n}} for n in g]
+    rows = run(fleets, a, f"singles_r{a.rank}_s{a.first_seed}")
+    table = []
+    for t in TYPES:
+        mine = [r for r in rows if r["name"].split(":")[0] == t]
+        n1, n2, n50 = thresholds([r["ships"] for r in mine], mine)
+        c = costs[t]
+        table.append({"type": t, "cost": c, "n1": n1, "n2": n2, "n50": n50,
+                      "B1": n1 and n1 * c, "B2": n2 and n2 * c, "B50": n50 and n50 * c})
+    return table
+
+
+def parse_mix(s, costs):
+    by_count = s.startswith("COUNT:")
+    w = {}
+    for part in s.replace("COUNT:", "").split(","):
+        k, v = part.split("=")
+        w[k] = float(v)
+    if by_count:  # a count mix's budget shares
+        w = {k: v * costs[k] for k, v in w.items()}
+    tot = sum(w.values())
+    return {k: v / tot for k, v in w.items()}
+
+
+def fleet_at(shares, budget, costs):
+    """Ships of each type for `budget` split by `shares`; at least one of each type with a share."""
+    return {t: max(1, round(budget * s / costs[t])) for t, s in shares.items() if s > 0}
+
+
+def fleet_cost(fleet, costs):
+    return sum(n * costs[t] for t, n in fleet.items())
+
+
+def mixes(a, costs):
+    variants = []
+    names = dict(MIXES) if a.only is None else {k: MIXES[k] for k in a.only.split(",") if k}
+    for m in a.mix:
+        k, spec = m.split("=", 1)
+        names[k] = spec
+    for name, spec in names.items():
+        shares = parse_mix(spec, costs)
+        variants.append((name, None, shares))
+        if len(shares) > 1 and not a.no_loo:
+            for t in shares:
+                rest = {k: v for k, v in shares.items() if k != t}
+                tot = sum(rest.values())
+                variants.append((name, t, {k: v / tot for k, v in rest.items()}))
+    budgets = [b * 1000 for b in grid(50, 800, 14)]
+    fleets = []
+    for vi, (name, drop, shares) in enumerate(variants):
+        for b in budgets:
+            fleets.append({"name": f"{vi}:{b}", "fleet": fleet_at(shares, b, costs)})
+    rows = run(fleets, a, f"mixes_r{a.rank}_s{a.first_seed}_{a.tag}")
+    table = []
+    for vi, (name, drop, shares) in enumerate(variants):
+        mine = [r for r in rows if r["name"].split(":")[0] == str(vi)]
+        b1, b2, b50 = thresholds([fleet_cost(r["fleet"], costs) for r in mine], mine)
+        table.append({"mix": name, "drop": drop, "B1": b1, "B2": b2, "B50": b50})
+    return table
+
+
+def fmt(x):
+    return "-" if x is None else f"{x / 1000:.0f}k" if x >= 1000 else f"{x:.1f}"
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("what", choices=["singles", "mixes"])
+    p.add_argument("--rank", type=int, default=5)
+    p.add_argument("--seeds", type=int, default=16)
+    p.add_argument("--first-seed", type=int, default=1)
+    p.add_argument("--costs")
+    p.add_argument("--only")
+    p.add_argument("--tag", default="all")
+    p.add_argument("--reuse", action="store_true", help="singles: recompute from the saved rows")
+    p.add_argument("--no-loo", action="store_true", help="no leave-one-out variants")
+    p.add_argument("--mix", action="append", default=[], help="NAME=SPEC: an extra mix")
+    a = p.parse_args()
+    costs = costs_from_config()
+    if a.costs:
+        with open(a.costs, encoding="utf-8") as f:
+            costs.update({k: float(v) for k, v in json.load(f).items()})
+    if a.what == "singles":
+        t = singles(a, costs)
+        print(f"{'type':<12}{'cost':>7}{'n1':>7}{'n2':>7}{'n50':>7}{'B1':>8}{'B2':>8}{'B50':>8}")
+        for r in t:
+            print(f"{r['type']:<12}{r['cost']:>7.0f}{fmt(r['n1']):>7}{fmt(r['n2']):>7}{fmt(r['n50']):>7}"
+                  f"{fmt(r['B1']):>8}{fmt(r['B2']):>8}{fmt(r['B50']):>8}")
+    else:
+        t = mixes(a, costs)
+        base = {}
+        print(f"{'mix':<16}{'drop':<13}{'B1':>8}{'B2':>8}{'B50':>8}{'dB50':>8}")
+        for r in t:
+            if r["drop"] is None:
+                base[r["mix"]] = r["B50"]
+            d = ""
+            if r["drop"] and r["B50"] and base.get(r["mix"]):
+                d = f"{100 * (r['B50'] / base[r['mix']] - 1):+.0f}%"
+            elif r["drop"]:
+                d = "beyond"
+            print(f"{r['mix']:<16}{(r['drop'] or ''):<13}{fmt(r['B1']):>8}{fmt(r['B2']):>8}{fmt(r['B50']):>8}{d:>8}")
+    print("JSON " + json.dumps(t))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

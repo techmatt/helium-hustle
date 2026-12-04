@@ -46,9 +46,10 @@ fn same_start_same_battle() {
 }
 
 /// The default budget rule: within a size, every type's abilities sum to the same strength
-/// (and hull and cost match), so a fleet's strength stays close to ship count times combat
-/// strength and variety is in how a ship fights. Repair counts double (209's departure: at
-/// one for one, a fleet of tenders alone won the middle stage's sweep, a dull fight).
+/// (and hull matches), so variety is in how a ship fights. Repair counts double (209's
+/// departure: at one for one, a fleet of tenders alone won the middle stage's sweep, a dull
+/// fight). Costs differ: they track each type's worth in the arrival battle (233,
+/// rules/arrival.md).
 const REPAIR_WEIGHT: i64 = 2;
 #[test]
 fn a_size_shares_one_budget() {
@@ -59,7 +60,7 @@ fn a_size_shares_one_budget() {
         let sum = |s: &crate::battle::config::ShipType| s.abilities.iter().map(|a| a.strength.mul_int(weight(a))).sum::<Fx>();
         for s in &of {
             assert_eq!(sum(s), sum(of[0]), "{}'s budget", s.id);
-            assert_eq!((s.hull, s.cost), (of[0].hull, of[0].cost), "{}'s hull and cost", s.id);
+            assert_eq!(s.hull, of[0].hull, "{}'s hull", s.id);
         }
     }
     let count = |size| r.cfg.ships.iter().filter(|s| s.size == size).count();
@@ -94,17 +95,19 @@ fn the_fleet_follows_its_closed_form() {
     let f = build_fleet(&r.cfg, &input).unwrap();
     assert_eq!(f.stage.as_deref(), Some("early"));
     // Below every paid yard's threshold: one free small yard, so ship k joins on day
-    // ⌈k × cost / I⌉ + yard days while the yard keeps up.
+    // ⌈C_k / I⌉ + yard days while the yard keeps up, C_k the cost of ships 1..=k.
     assert_eq!(f.yards.len(), 1);
     let small = r.cfg.fleet.yard_days.small;
-    let cost = r.cfg.ship("picket").unwrap().cost;
-    assert_eq!(cost, r.cfg.ship("cutter").unwrap().cost);
-    let cost = cost.floor_int() as u32;
+    let cost = |id: &str| r.cfg.ship(id).unwrap().cost.floor_int() as u32;
+    let mut paid = 0;
     for (k, s) in f.ships.iter().enumerate() {
-        let paid = ((k as u32 + 1) * cost).div_ceil(2);
-        assert_eq!(s.day, paid + small, "ship {k}");
+        paid += cost(&s.ship);
+        assert_eq!(s.day, paid.div_ceil(2) + small, "ship {k}");
     }
-    assert_eq!(f.ships.len() as u32, (2 * (10_950 - small)) / cost, "N(D) = (I·(D − t) − Y) / cost");
+    // N(D): every ship whose points are in by the last day, and not the next one (which costs
+    // at most the dearer of the two).
+    let budget = 2 * (10_950 - small);
+    assert!(paid <= budget && budget < paid + cost("picket").max(cost("cutter")), "N(D) = (I·(D − t) − Y) / cost");
     // More industry buys yards first, from the points.
     let rich = FleetInput { industry: Fx::from_int(100), ..input.clone() };
     let g = build_fleet(&r.cfg, &rich).unwrap();

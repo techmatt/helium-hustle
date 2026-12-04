@@ -97,6 +97,19 @@ pub fn full_hull(kind: &str) -> Fx {
     battle::full_hull(rules, kind, rules.cfg.warships.combat_strength)
 }
 
+/// A warship's hull after `days` calendar days of repair: each day it mends
+/// `1 / repair_days` of its full hull (the same share every day), up to full.
+pub fn mended(r: &Rules, kind: &str, hull: Fx, days: u64) -> Fx {
+    let full = full_hull(kind);
+    let day = full.mul_ratio(1, r.p.arrival.repair_days);
+    hull.saturating_add(day.mul_int(i64::try_from(days).unwrap_or(i64::MAX))).min(full)
+}
+
+/// The tick battle's seed for wave `wave` of timeline `timeline` in the game seeded `seed`.
+pub fn wave_seed(seed: u64, timeline: u32, wave: u32) -> u64 {
+    u64::from(crate::hash::fnv1a64(format!("{seed}:battle:{timeline}:{wave}").as_bytes()) as u32)
+}
+
 /// The swarm arrives today (`timeline::arrive`, when no draft victory or repel takes the
 /// day): its first wave is due at once, and the career learns it came.
 pub fn begin(g: &mut GameState) {
@@ -126,10 +139,8 @@ pub fn day(r: &Rules, g: &mut GameState) -> Day {
     if !t.battle.begun {
         return Day::Holds;
     }
-    let days = r.p.arrival.repair_days;
     for w in &mut t.swarm.ships {
-        let full = full_hull(&w.kind);
-        w.hull = (w.hull + full.mul_ratio(1, days)).min(full);
+        w.hull = mended(r, &w.kind, w.hull, 1);
     }
     if t.battle.next != Some(t.day) {
         return Day::Holds;
@@ -143,7 +154,7 @@ pub fn day(r: &Rules, g: &mut GameState) -> Day {
 /// `max_ticks` (`unfinished`) counts as lost: Earth falls.
 fn fight(r: &Rules, g: &mut GameState, wave: u32) -> Day {
     let rules = battle::shipped();
-    let seed = u64::from(crate::hash::fnv1a64(format!("{}:battle:{}:{}", g.seed, g.saga.timeline.as_ref().map_or(0, |t| t.number), wave).as_bytes()) as u32);
+    let seed = wave_seed(g.seed, g.saga.timeline.as_ref().map_or(0, |t| t.number), wave);
     let t = g.saga.timeline.as_mut().expect("arrived");
     let rank = super::scouts::rank(r, t.swarm.intel);
     let start = BattleStart {

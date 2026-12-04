@@ -21,6 +21,12 @@ pub const USAGE: &str = "\
                                                    each mix (FILE: a JSON list of {\"name\", \"mix\": {type: weight}}; default the
                                                    stage's own) over seeds: wins, the wave lost on, seconds to win, abilities firing at once, ms a battle
                                                    (wall time: a timing only with --threads 1 on a quiet box)
+  hh-sim battle arrival --fleets FILE.json --rank R [--seeds N] [--first-seed S] [--threads T] [--json]
+                                                   the arrival by its rules (arrival.md): each fleet (FILE: a JSON list of
+                                                   {\"name\", \"fleet\": {type: count}}) against the shipped waves in turn at intel rank R
+                                                   (its strength and extra units, fixed for all waves), survivors keep their hull and
+                                                   mend over the gap; no production between waves. Prints wins, the wave lost on, progress (waves
+                                                   beaten plus the share of the losing wave destroyed) and ships left
 FLEET: [--config F (default configs/battle.json)] [--cs X (combat strength, default 1)] and one of
        --fleet type=n,...: those ships, in that order, or
        --count N [--unlocked a,b | --stage NAME]: the first N ships of the stage's build order, or
@@ -42,6 +48,8 @@ struct Opts {
     first_seed: u64,
     threads: usize,
     mixes: Option<String>,
+    fleets: Option<String>,
+    rank: Option<u32>,
     json: bool,
     trace: bool,
     /// The options given, for refusing one a subcommand doesn't read.
@@ -63,6 +71,8 @@ fn parse(args: &[String]) -> Result<Opts, Fail> {
         first_seed: 1,
         threads: crate::THREADS,
         mixes: None,
+        fleets: None,
+        rank: None,
         json: false,
         trace: false,
         given: Vec::new(),
@@ -95,6 +105,8 @@ fn parse(args: &[String]) -> Result<Opts, Fail> {
             "--first-seed" => o.first_seed = num(val()?)?,
             "--threads" => o.threads = (num(val()?)? as usize).max(1),
             "--mixes" => o.mixes = Some(val()?),
+            "--fleets" => o.fleets = Some(val()?),
+            "--rank" => o.rank = Some(u32::try_from(num(val()?)?).map_err(|_| Fail::Usage("--rank too large".into()))?),
             "--json" => o.json = true,
             "--trace" => o.trace = true,
             s => return usage(format!("battle: unknown argument {s:?}")),
@@ -229,6 +241,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         "play" => refuse_unread(&o, sub, &[&FLEET[..], &["--stage", "--seed", "--json", "--trace"]].concat())?,
         "fleet" => refuse_unread(&o, sub, &["--config", "--cs", "--industry", "--days", "--unlocked", "--stage", "--json"])?,
         "sweep" => refuse_unread(&o, sub, &[&FLEET[..], &["--stage", "--seeds", "--first-seed", "--threads", "--mixes", "--json"]].concat())?,
+        "arrival" => refuse_unread(&o, sub, &["--fleets", "--rank", "--seeds", "--first-seed", "--threads", "--json"])?,
         _ => {}
     }
     match sub.as_str() {
@@ -285,6 +298,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             Ok(out)
         }
         "sweep" => sweep(&rules, &o),
+        "arrival" => arrival(&o),
         other => usage(format!("battle: unknown subcommand {other:?}")),
     }
 }
@@ -386,5 +400,142 @@ fn sweep(rules: &Rules, o: &Opts) -> Result<String, Fail> {
         return Ok(serde_json::to_string(&rows).expect("serializable") + "\n");
     }
     let _ = writeln!(out, "{} battles in {wall:.2} s on {threads} threads", results.len());
+    Ok(out)
+}
+
+/// One fleet for `battle arrival`: a name and its ships by type.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ArrivalFleet {
+    pub name: String,
+    pub fleet: BTreeMap<String, u32>,
+}
+
+/// How one fleet fared at the arrival on one seed.
+struct ArrivalRun {
+    /// The wave lost on, or None for all beaten.
+    lost_on: Option<u32>,
+    /// Waves beaten plus the share of the losing wave destroyed.
+    progress: f64,
+    /// Ships left at the end: a win's survivors, or an unfinished wave's.
+    ships_left: u32,
+    /// Lost because the wave was still on at the battle's `max_ticks`.
+    unfinished: bool,
+}
+
+/// The fleet's ships interleaved by `next_type` with the counts as the mix and every type
+/// open from the start (the game's own order also follows when each type opened).
+fn arrival_order(cfg: &hh_core::battle::config::BattleConfig, fleet: &BTreeMap<String, u32>) -> Vec<String> {
+    let mut cfg = cfg.clone();
+    cfg.warships.mix = fleet.clone();
+    let open: Vec<String> = fleet.keys().cloned().collect();
+    let mut built = BTreeMap::new();
+    let mut ships = Vec::new();
+    for _ in 0..fleet.values().sum::<u32>() {
+        let Some(t) = hh_core::battle::fleet::next_type(&cfg, &open, &built) else { break };
+        *built.entry(t.clone()).or_insert(0u32) += 1;
+        ships.push(t);
+    }
+    ships
+}
+
+/// The arrival's waves in turn against `ships`, by `modules::arrival`'s rules: the
+/// timeline-1 wave seeds of game seed `seed`, survivors' hull kept and mended over the gap.
+/// Unlike the game, intel stays at `rank` for every wave (scouts still here raise it) and
+/// nothing is built between waves.
+fn arrival_run(game: &hh_core::Rules, ships: &[String], rank: u32, seed: u64) -> ArrivalRun {
+    use hh_core::modules::{arrival, scouts};
+    let rules = hh_core::battle::shipped();
+    let waves = rules.cfg.waves.list.len() as u32;
+    let mut kinds: Vec<String> = ships.to_vec();
+    let mut hull: Vec<Fx> = kinds.iter().map(|k| arrival::full_hull(k)).collect();
+    for wave in 1..=waves {
+        let start = BattleStart {
+            ships: kinds.clone(),
+            hull: hull.clone(),
+            combat_strength: rules.cfg.warships.combat_strength,
+            swarm_strength: scouts::strength(game, rank),
+            seed: arrival::wave_seed(seed, 1, wave),
+            wave,
+            extra: arrival::extra(game, rank),
+        };
+        let b = hh_core::battle::play_out(rules, &start).expect("ships checked");
+        if b.outcome != Some(hh_core::battle::Outcome::Won) {
+            let r = b.result();
+            let share = if r.wave_size == 0 { 0.0 } else { f64::from(r.wave_killed) / f64::from(r.wave_size) };
+            let unfinished = r.outcome == "unfinished";
+            return ArrivalRun { lost_on: Some(wave), progress: f64::from(wave - 1) + share, ships_left: r.ships_left, unfinished };
+        }
+        let survivors = b.survivors();
+        kinds = survivors.iter().map(|&(i, _)| kinds[i].clone()).collect();
+        hull = survivors.iter().zip(&kinds).map(|(&(_, hp), k)| arrival::mended(game, k, hp, arrival::gap_days(game))).collect();
+    }
+    ArrivalRun { lost_on: None, progress: f64::from(waves), ships_left: kinds.len() as u32, unfinished: false }
+}
+
+fn arrival(o: &Opts) -> Result<String, Fail> {
+    let (Some(file), Some(rank)) = (&o.fleets, o.rank) else {
+        return usage("battle arrival: give --fleets FILE.json and --rank R");
+    };
+    let fleets: Vec<ArrivalFleet> = serde_json::from_str(&read(file)?).map_err(|e| Fail::Usage(format!("{file}: {e}")))?;
+    let config = hh_core::Config::from_json(&read(crate::BASELINE)?).map_err(Fail::Usage)?;
+    let game = hh_core::Rules::new(&config).map_err(Fail::Usage)?;
+    let cfg = &hh_core::battle::shipped().cfg;
+    let mut jobs: Vec<(usize, u64, Vec<String>)> = Vec::new();
+    for (f, fl) in fleets.iter().enumerate() {
+        if let Some(t) = fl.fleet.keys().find(|t| cfg.ship(t).is_none()) {
+            return usage(format!("fleet {}: unknown ship type {t:?}", fl.name));
+        }
+        let ships = arrival_order(cfg, &fl.fleet);
+        for s in 0..o.seeds {
+            jobs.push((f, o.first_seed + s, ships.clone()));
+        }
+    }
+    let threads = o.threads.min(jobs.len().max(1));
+    let started = std::time::Instant::now();
+    let chunks: Vec<Vec<(usize, u64, Vec<String>)>> = (0..threads).map(|t| jobs.iter().skip(t).step_by(threads).cloned().collect()).collect();
+    let game = &game;
+    let results: Vec<(usize, ArrivalRun)> = std::thread::scope(|sc| {
+        let hs: Vec<_> = chunks
+            .into_iter()
+            .map(|chunk| sc.spawn(move || chunk.into_iter().map(|(f, seed, ships)| (f, arrival_run(game, &ships, rank, seed))).collect::<Vec<_>>()))
+            .collect();
+        hs.into_iter().flat_map(|h| h.join().expect("an arrival thread")).collect()
+    });
+    let wall = started.elapsed().as_secs_f64();
+    let mut rows = Vec::new();
+    let mut out = String::new();
+    for (f, fl) in fleets.iter().enumerate() {
+        let mine: Vec<&ArrivalRun> = results.iter().filter(|r| r.0 == f).map(|r| &r.1).collect();
+        let n = mine.len().max(1) as f64;
+        let wins = mine.iter().filter(|r| r.lost_on.is_none()).count();
+        let mut lost_on: BTreeMap<u32, u32> = BTreeMap::new();
+        for w in mine.iter().filter_map(|r| r.lost_on) {
+            *lost_on.entry(w).or_default() += 1;
+        }
+        let progress = mine.iter().map(|r| r.progress).sum::<f64>() / n;
+        let left = mine.iter().map(|r| f64::from(r.ships_left)).sum::<f64>() / n;
+        let ships: u32 = fl.fleet.values().sum();
+        let unfinished = mine.iter().filter(|r| r.unfinished).count();
+        if o.json {
+            rows.push(serde_json::json!({
+                "name": fl.name, "fleet": fl.fleet, "ships": ships, "seeds": mine.len(), "wins": wins,
+                "lost_on_wave": lost_on, "unfinished": unfinished, "progress": progress, "ships_left": left,
+            }));
+            continue;
+        }
+        let lost: Vec<String> = lost_on.iter().map(|(w, c)| format!("w{w}:{c}")).collect();
+        let _ = writeln!(
+            out,
+            "{:<24} ships {ships:>3}  wins {wins:>3}/{:<3} lost {:<16} unfinished {unfinished:>2}  progress {progress:.2}  left {left:>5.1}",
+            fl.name,
+            mine.len(),
+            if lost.is_empty() { "-".to_string() } else { lost.join(" ") },
+        );
+    }
+    if o.json {
+        return Ok(serde_json::to_string(&rows).expect("serializable") + "\n");
+    }
+    let _ = writeln!(out, "{} arrivals in {wall:.2} s on {threads} threads", results.len());
     Ok(out)
 }

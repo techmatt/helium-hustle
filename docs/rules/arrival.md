@@ -53,6 +53,36 @@ history entry, `battles`): its number, day, start (fleet, hulls, strengths, extr
 seed), outcome, ships left, ticks and fingerprint. The view replays each from its start and
 ends as the rules did.
 
+## Ship costs (233)
+
+A ship's `cost` (production points, `configs/battle.json`) tracks its worth in the arrival
+battle: each single-type fleet needs about the same points to beat the waves. Calibrated with
+`hh-sim battle arrival` (these waves and repair; intel fixed, nothing built between waves) at
+intel rank 5, the median at a played timeline 1's arrival, on 16 seeds; Picket held at 1500.
+`n1`, `n2`, `n50`: the ships that beat wave 1, waves 1-2, all three on half the seeds. The cost
+is 1500 × the Picket's geometric mean of the three over the type's. Fresh seeds:
+
+| Type | Cost | n1 | n2 | n50 | Points to win (n50 × cost) |
+|---|---|---|---|---|---|
+| Picket | 1500 | 56 | 135 | 234 | 352k |
+| Cutter | 1900 | 49 | 96 | 186 | 354k |
+| Hornet | 2500 | 41 | 69 | 135 | 336k |
+| Tender | 1400 | 69 | 135 | 224 | 314k |
+| Ranger | 2150 | 44 | 82 | 151 | 326k |
+| Carrier | 9850 | 10 | 17.5 | 36 | 355k |
+| Dreadnought | 11200 | 9.9 | 15 | 28 | 316k |
+| Ark | 6200 | 17 | 29 | 52 | 322k |
+
+The counts sit on a grid about 18% a step, the seeds mostly agreeing, so a cost is good to
+about ±10%. At ranks 3 and 7 the points to win spread about ±12%.
+
+**Mixes** at equal points, each with one type left out (its points spread over the rest): in
+every mix of all eight types, leaving one out moves the points to win by 3% or less (healers
+included), so no type is mandatory. Mixes of one size win at about a single type's points
+(Cutter + Tender 307k, Picket + Cutter 311k); a mix of all eight needs about 50% more than
+the best single type (the game's `warships.mix` 480k), the outer ring of small ships taking the spread wave's
+losses before wave 3. Tables: `experiments/results/233_ship_cost_calibration/`.
+
 ## Actions
 
 None. The debug timeline's cheats ([README.md](README.md#cheats)): `warships {count}` and
