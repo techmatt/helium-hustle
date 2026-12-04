@@ -1,0 +1,10 @@
+mix             drop               B1      B2     B50    dB50
+refit_mix                        202k    202k    335k        
+refit_mix       picket           190k    190k    332k     -1%
+refit_mix       cutter           194k    194k    334k     -0%
+refit_mix       hornet           193k    197k    336k     +0%
+refit_mix       tender           191k    191k    329k     -2%
+refit_mix       ranger           196k    196k    339k     +1%
+refit_mix       carrier          203k    203k    325k     -3%
+refit_mix       dreadnought      196k    196k    306k     -9%
+refit_mix       ark              198k    208k    376k    +12%

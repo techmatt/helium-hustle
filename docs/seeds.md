@@ -25,6 +25,7 @@ generalist's rules from the expert, the Telescope-by-run-5 read, three tiers), 3
 the Cortex's two-timeline read), 3719-3758 (225: the scouts' fresh read, timeline 1's waves),
 3759-3798 (226: the scouts' calibration re-check with Earth concern, timeline 1's waves),
 3799-3806 (232: the arrival waves' fresh read, cheat fleets and timeline 1's own),
-3807-3822 (233: the ship costs' fresh read, single types and mixes at intel rank 5).
+3807-3822 (233: the ship costs' fresh read, single types and mixes at intel rank 5),
+3823-3838 (235: the screen and common pace's fresh read, singles and mixes before and after).
 
-Next free: 3823
+Next free: 3839

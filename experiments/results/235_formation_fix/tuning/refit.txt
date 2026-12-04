@@ -1,0 +1,21 @@
+255 mixes, budgets 290k-400k, rank 5, seeds 1-16
+    1. pic2 cut2 hor2 ten1 ran1 car1 dre1 ark2  B50   317k kinds 2.80
+    2. pic1 cut2 hor2 ten2 ran1 car1 dre1 ark2  B50   319k kinds 2.93
+    3. pic1 cut2 hor2 ten1 ran1 car1 dre1 ark2  B50   325k kinds 2.76
+    4. pic1 cut1 hor2 ten1 ran2 car1 dre1 ark2  B50   325k kinds 2.89
+    5. pic2 cut2 hor2 ten1 ran2 car1 dre1 ark2  B50   325k kinds 3.02
+    6. pic1 cut1 hor2 ten2 ran2 car1 dre1 ark2  B50   326k kinds 2.98
+    7. pic1 cut1 hor2 ten1 ran1 car1 dre1 ark2  B50   326k kinds 2.87
+    8. pic2 cut1 hor1 ten1 ran1 car1 dre1 ark2  B50   326k kinds 2.96
+    9. pic2 cut1 hor2 ten2 ran1 car1 dre1 ark2  B50   326k kinds 3.01
+   10. pic2 cut2 hor1 ten2 ran2 car1 dre1 ark2  B50   327k kinds 2.97
+   11. pic1 cut2 hor2 ten1 ran2 car1 dre1 ark2  B50   327k kinds 2.89
+   12. pic2 cut2 hor2 ten2 ran1 car1 dre1 ark2  B50   327k kinds 2.99
+   13. pic2 cut1 hor1 ten2 ran1 car1 dre1 ark2  B50   327k kinds 2.95
+   14. pic1 cut1 hor1 ten1 ran1 car1 dre1 ark2  B50   327k kinds 2.90
+   15. pic2 cut1 hor2 ten1 ran2 car1 dre1 ark2  B50   328k kinds 2.95
+   18. pic2 cut1 hor2 ten2 ran2 car1 dre1 ark2  B50   330k kinds 3.07 (pick)
+  149. pic2 cut2 hor2 ten2 ran1 car1 dre1 ark1  B50   346k kinds 2.80 (current)
+  within 1.05x of the best: 33
+pick: pic2 cut1 hor2 ten2 ran2 car1 dre1 ark2 (B50 330k, kinds 3.07)
+REFIT_EXIT 0

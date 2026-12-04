@@ -1,0 +1,7 @@
+mix             drop               B1      B2     B50    dB50
+game_mix                         213k    246k    469k        
+refit_mix                        202k    228k    421k        
+even_all                         203k    232k    453k        
+small_all                        202k    210k    367k        
+big_all                          204k    204k    337k        
+start                            201k    201k    334k        

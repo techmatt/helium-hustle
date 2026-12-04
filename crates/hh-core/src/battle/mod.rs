@@ -9,10 +9,11 @@
 //! The field is a plane with Earth at the origin. Humanity's ships start splayed in rings
 //! round Earth (`formation`); enemies arrive in waves at the field's edge. Each tick every
 //! unit's ready abilities fire on what is in their reach (damage is instant; a missile is
-//! only drawn), the dead are removed, then everyone moves: humanity's ships close until an
-//! enemy is in reach (never past the leash) and go home when none is left; the enemy closes
-//! on the nearest of humanity's ships. One loss: humanity's ships all gone. A win: the
-//! mothership destroyed, or (a one-wave battle) its wave wiped out.
+//! only drawn), the dead are removed, then everyone moves: humanity's ships close together,
+//! at the pace of the fleet's slowest, until an enemy is in reach (never past the leash) and
+//! go home when none is left; the enemy closes on the nearest of humanity's ships, a big one
+//! reckoned `screen` times nearer (235: big ships screen the small). One loss: humanity's
+//! ships all gone. A win: the mothership destroyed, or (a one-wave battle) its wave wiped out.
 
 pub mod config;
 pub mod fleet;
@@ -403,13 +404,23 @@ fn dist2(a: &Unit, b: &Unit) -> Sq {
     (a.x - b.x).sq() + (a.y - b.y).sq()
 }
 
+/// How far unit `me` reckons unit `v`, as an ordering key (235: big ships screen the small):
+/// an enemy sees a big ship of humanity's `screen` times nearer than it is; otherwise the
+/// distance. Exact, with no rounding: every other target's distance² is scaled up by
+/// `screen²` instead of a big ship's scaled down, so targets of one size keep their order.
+/// Only for choosing among targets; reach is always the true distance.
+fn seen2(rules: &Rules, me: &Unit, v: &Unit) -> i128 {
+    let screened = !me.human && v.human && rules.defs[v.def as usize].size == Size::Big;
+    dist2(me, v).scaled(if screened { Fx::ONE } else { rules.cfg.field.screen })
+}
+
 /// The targets ability `ab` of unit `i` hits this tick, best first (none: it holds its shot).
-fn pick(units: &[Unit], i: usize, ab: &Ability, dmg: &[Fx], heal: &[Fx]) -> Vec<usize> {
+fn pick(rules: &Rules, units: &[Unit], i: usize, ab: &Ability, dmg: &[Fx], heal: &[Fx]) -> Vec<usize> {
     let me = &units[i];
     let reach2 = ab.reach.sq();
     let repair = ab.kind == AbilityKind::Repair;
-    // (index, distance², hull left after this tick's fire so far, missing hull)
-    let mut c: Vec<(usize, Sq, Fx, Fx)> = Vec::new();
+    // (index, distance² as `me` reckons it, hull left after this tick's fire so far, missing hull)
+    let mut c: Vec<(usize, i128, Fx, Fx)> = Vec::new();
     for (j, v) in units.iter().enumerate() {
         if j == i || (v.human == me.human) != repair {
             continue;
@@ -424,7 +435,7 @@ fn pick(units: &[Unit], i: usize, ab: &Ability, dmg: &[Fx], heal: &[Fx]) -> Vec<
         if left <= Fx::ZERO || (repair && missing <= Fx::ZERO) {
             continue;
         }
-        c.push((j, d2, left, missing));
+        c.push((j, seen2(rules, me, v), left, missing));
     }
     let id = |j: usize| units[j].id;
     match ab.kind {
@@ -451,7 +462,7 @@ fn fire(rules: &Rules, b: &mut Battle) -> (Vec<Fx>, Vec<Fx>) {
             if b.tick < b.units[i].ready[a] {
                 continue;
             }
-            let targets = pick(&b.units, i, ab, &dmg, &heal);
+            let targets = pick(rules, &b.units, i, ab, &dmg, &heal);
             if targets.is_empty() {
                 continue;
             }
@@ -513,25 +524,30 @@ fn step_toward(u: &mut Unit, tx: Fx, ty: Fx, step: Fx) {
     }
 }
 
-/// The nearest unit of the other side to unit `i`: its index and distance².
-fn nearest_foe(units: &[Unit], i: usize) -> Option<(usize, Sq)> {
+/// The nearest unit of the other side to unit `i` as it reckons them (`seen2`): its index
+/// and true distance².
+fn nearest_foe(rules: &Rules, units: &[Unit], i: usize) -> Option<(usize, Sq)> {
     let me = &units[i];
     units
         .iter()
         .enumerate()
         .filter(|(_, v)| v.human != me.human)
-        .map(|(j, v)| (j, dist2(me, v)))
+        .map(|(j, v)| (j, seen2(rules, me, v)))
         .min_by(|a, b| a.1.cmp(&b.1).then(a.0.cmp(&b.0)))
+        .map(|(j, _)| (j, dist2(me, &units[j])))
 }
 
 fn movement(rules: &Rules, b: &mut Battle) {
     let leash2 = rules.cfg.field.leash.sq();
+    // Humanity's ships close together (235): at the pace of the fleet's slowest ship, so its
+    // fast ships don't meet the swarm alone.
+    let pace = b.units.iter().filter(|u| u.human).map(|u| rules.defs[u.def as usize].step).min().unwrap_or(Fx::ZERO);
     for i in 0..b.units.len() {
         let def = &rules.defs[b.units[i].def as usize];
         if !def.human && b.tick < b.units[i].wake {
             continue;
         }
-        let foe = nearest_foe(&b.units, i);
+        let foe = nearest_foe(rules, &b.units, i);
         let u = &b.units[i];
         let (tx, ty) = match foe {
             // Humanity's ships with nothing left to fight go home.
@@ -552,7 +568,8 @@ fn movement(rules: &Rules, b: &mut Battle) {
             }
         };
         let mut moved = b.units[i].clone();
-        step_toward(&mut moved, tx, ty, def.step);
+        let step = if def.human && foe.is_some() { pace } else { def.step };
+        step_toward(&mut moved, tx, ty, step);
         // Humanity's ships never chase past the leash.
         if def.human && foe.is_some() && moved.x.sq() + moved.y.sq() > leash2 {
             continue;

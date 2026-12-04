@@ -51,8 +51,13 @@ tick, `play` to the end). The view draws its frames, so every loss shown is one 
   | repair | the K most damaged allies, never itself | a green thread |
 
 - **Movement.** Humanity's ships close until an enemy is in their longest attack's reach,
-  never past the leash, and go home when no enemy is left. The enemy closes on the nearest
-  ship to inside its own reach, each at its own offset so a swarm surrounds.
+  never past the leash, and go home when no enemy is left. They close together, at the pace
+  of the fleet's slowest ship (235), so fast ships don't meet the swarm alone. The enemy
+  closes on the nearest ship to inside its own reach, each at its own offset so a swarm
+  surrounds.
+- **Big ships screen the small (235).** The enemy reckons a big ship `field.screen` times
+  nearer than it is, both in picking whom to close on and for its nearest-first fire (flak,
+  laser); reach is the true distance. A one-size fleet plays as without it.
 - **The end.** Humanity's ships all gone: lost (checked first). Otherwise the mothership
   destroyed: won. After it the frames play on: on a loss the swarm lands on Earth, on a win
   it scatters.

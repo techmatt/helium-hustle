@@ -192,6 +192,9 @@ struct Played {
     trace: Vec<String>,
     /// Enemy units destroyed, every wave.
     killed: u64,
+    /// Humanity's ships left, by place in the start's list, with their hull.
+    survivors: Vec<(usize, Fx)>,
+    won: bool,
 }
 
 fn play_one(rules: &Rules, start: &BattleStart) -> Result<Played, String> {
@@ -227,7 +230,8 @@ fn play_one(rules: &Rules, start: &BattleStart) -> Result<Played, String> {
         }
     }
     let killed = b.lost.iter().zip(&rules.defs).filter(|(_, d)| !d.human).map(|(n, _)| u64::from(*n)).sum();
-    Ok(Played { result: b.result(), firing_ticks, kinds_sum, trace, killed })
+    let (survivors, won) = (b.survivors(), b.outcome == Some(hh_core::battle::Outcome::Won));
+    Ok(Played { result: b.result(), firing_ticks, kinds_sum, trace, killed, survivors, won })
 }
 
 pub fn run(args: &[String]) -> Result<String, Fail> {
@@ -421,6 +425,9 @@ struct ArrivalRun {
     ships_left: u32,
     /// Lost because the wave was still on at the battle's `max_ticks`.
     unfinished: bool,
+    /// Ticks humanity fired in, and the distinct ability kinds firing summed over them (every wave).
+    firing_ticks: u64,
+    kinds_sum: u64,
 }
 
 /// The fleet's ships interleaved by `next_type` with the counts as the mix and every type
@@ -449,6 +456,7 @@ fn arrival_run(game: &hh_core::Rules, ships: &[String], rank: u32, seed: u64) ->
     let waves = rules.cfg.waves.list.len() as u32;
     let mut kinds: Vec<String> = ships.to_vec();
     let mut hull: Vec<Fx> = kinds.iter().map(|k| arrival::full_hull(k)).collect();
+    let (mut firing_ticks, mut kinds_sum) = (0u64, 0u64);
     for wave in 1..=waves {
         let start = BattleStart {
             ships: kinds.clone(),
@@ -459,18 +467,20 @@ fn arrival_run(game: &hh_core::Rules, ships: &[String], rank: u32, seed: u64) ->
             wave,
             extra: arrival::extra(game, rank),
         };
-        let b = hh_core::battle::play_out(rules, &start).expect("ships checked");
-        if b.outcome != Some(hh_core::battle::Outcome::Won) {
-            let r = b.result();
+        let p = play_one(rules, &start).expect("ships checked");
+        firing_ticks += p.firing_ticks;
+        kinds_sum += p.kinds_sum;
+        if !p.won {
+            let r = p.result;
             let share = if r.wave_size == 0 { 0.0 } else { f64::from(r.wave_killed) / f64::from(r.wave_size) };
             let unfinished = r.outcome == "unfinished";
-            return ArrivalRun { lost_on: Some(wave), progress: f64::from(wave - 1) + share, ships_left: r.ships_left, unfinished };
+            return ArrivalRun { lost_on: Some(wave), progress: f64::from(wave - 1) + share, ships_left: r.ships_left, unfinished, firing_ticks, kinds_sum };
         }
-        let survivors = b.survivors();
-        kinds = survivors.iter().map(|&(i, _)| kinds[i].clone()).collect();
+        let survivors = p.survivors;
+        kinds =survivors.iter().map(|&(i, _)| kinds[i].clone()).collect();
         hull = survivors.iter().zip(&kinds).map(|(&(_, hp), k)| arrival::mended(game, k, hp, arrival::gap_days(game))).collect();
     }
-    ArrivalRun { lost_on: None, progress: f64::from(waves), ships_left: kinds.len() as u32, unfinished: false }
+    ArrivalRun { lost_on: None, progress: f64::from(waves), ships_left: kinds.len() as u32, unfinished: false, firing_ticks, kinds_sum }
 }
 
 fn arrival(o: &Opts) -> Result<String, Fail> {
@@ -517,17 +527,20 @@ fn arrival(o: &Opts) -> Result<String, Fail> {
         let left = mine.iter().map(|r| f64::from(r.ships_left)).sum::<f64>() / n;
         let ships: u32 = fl.fleet.values().sum();
         let unfinished = mine.iter().filter(|r| r.unfinished).count();
+        let (ft, ks) = mine.iter().fold((0u64, 0u64), |a, r| (a.0 + r.firing_ticks, a.1 + r.kinds_sum));
+        let at_once = if ft == 0 { 0.0 } else { ks as f64 / ft as f64 };
         if o.json {
             rows.push(serde_json::json!({
                 "name": fl.name, "fleet": fl.fleet, "ships": ships, "seeds": mine.len(), "wins": wins,
                 "lost_on_wave": lost_on, "unfinished": unfinished, "progress": progress, "ships_left": left,
+                "kinds_at_once": at_once,
             }));
             continue;
         }
         let lost: Vec<String> = lost_on.iter().map(|(w, c)| format!("w{w}:{c}")).collect();
         let _ = writeln!(
             out,
-            "{:<24} ships {ships:>3}  wins {wins:>3}/{:<3} lost {:<16} unfinished {unfinished:>2}  progress {progress:.2}  left {left:>5.1}",
+            "{:<24} ships {ships:>3}  wins {wins:>3}/{:<3} lost {:<16} unfinished {unfinished:>2}  progress {progress:.2}  left {left:>5.1}  kinds {at_once:.2}",
             fl.name,
             mine.len(),
             if lost.is_empty() { "-".to_string() } else { lost.join(" ") },

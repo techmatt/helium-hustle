@@ -1,0 +1,141 @@
+== coh
+mix             drop               B1      B2     B50    dB50
+game_mix                         213k    213k    407k        
+even_all                         203k    227k    415k        
+small_all                        202k    210k    387k        
+big_all                          204k    204k    334k        
+type           cost     n1     n2    n50      B1      B2     B50
+picket         1500   57.7  134.5  229.3     86k    202k    344k
+cutter         1900   49.3   96.0  184.9     94k    182k    351k
+hornet         2500   41.0   69.0  134.5    102k    172k    336k
+tender         1400   69.0  134.5  229.3     97k    188k    321k
+ranger         2150   47.2   81.5  153.4    101k    175k    330k
+carrier        9850   10.0   17.5   36.0     98k    172k    355k
+dreadnought   11200   10.0   14.8   29.0    112k    166k    325k
+ark            6200   16.6   29.0   52.0    103k    180k    322k
+== sh
+mix             drop               B1      B2     B50    dB50
+game_mix                         213k    222k    455k        
+even_all                         203k    224k    429k        
+small_all                        202k    202k    378k        
+big_all                          204k    204k    342k        
+type           cost     n1     n2    n50      B1      B2     B50
+picket         1500   49.0  132.9  225.7     74k    199k    339k
+cutter         1900   45.0   84.5  164.0     86k    160k    312k
+hornet         2500   35.0   69.0  134.5     88k    172k    336k
+tender         1400   63.0  133.7  229.3     88k    187k    321k
+ranger         2150   43.1   81.5  153.4     93k    175k    330k
+carrier        9850   10.0   17.5   36.0     98k    172k    355k
+dreadnought   11200   10.0   14.8   29.0    112k    166k    325k
+ark            6200   16.6   29.0   52.0    103k    180k    322k
+== shcoh
+mix             drop               B1      B2     B50    dB50
+game_mix                         213k    213k    378k        
+even_all                         203k    203k    374k        
+small_all                        202k    206k    381k        
+big_all                          204k    204k    334k        
+type           cost     n1     n2    n50      B1      B2     B50
+picket         1500   49.0  132.9  225.7     74k    199k    339k
+cutter         1900   45.0   84.5  164.0     86k    160k    312k
+hornet         2500   35.0   69.0  134.5     88k    172k    336k
+tender         1400   63.0  133.7  229.3     88k    187k    321k
+ranger         2150   43.1   81.5  153.4     93k    175k    330k
+carrier        9850   10.0   17.5   36.0     98k    172k    355k
+dreadnought   11200   10.0   14.8   29.0    112k    166k    325k
+ark            6200   16.6   29.0   52.0    103k    180k    322k
+== bo
+mix             drop               B1      B2     B50    dB50
+game_mix                         213k    213k    428k        
+even_all                         203k    211k    429k        
+small_all                        202k    202k    378k        
+big_all                          204k    204k    357k        
+type           cost     n1     n2    n50      B1      B2     B50
+picket         1500   49.0  132.9  225.7     74k    199k    339k
+cutter         1900   45.0   84.5  164.0     86k    160k    312k
+hornet         2500   35.0   69.0  134.5     88k    172k    336k
+tender         1400   63.0  133.7  229.3     88k    187k    321k
+ranger         2150   43.1   81.5  153.4     93k    175k    330k
+carrier        9850   10.3   20.9   36.0    102k    206k    355k
+dreadnought   11200   10.3   17.5   30.0    116k    196k    336k
+ark            6200   21.0   30.0   52.0    130k    186k    322k
+== bocoh
+mix             drop               B1      B2     B50    dB50
+game_mix                         213k    213k    374k        
+even_all                         203k    203k    361k        
+small_all                        202k    206k    381k        
+big_all                          204k    204k    355k        
+type           cost     n1     n2    n50      B1      B2     B50
+picket         1500   49.0  132.9  225.7     74k    199k    339k
+cutter         1900   45.0   84.5  164.0     86k    160k    312k
+hornet         2500   35.0   69.0  134.5     88k    172k    336k
+tender         1400   63.0  133.7  229.3     88k    187k    321k
+ranger         2150   43.1   81.5  153.4     93k    175k    330k
+carrier        9850   10.3   20.9   36.0    102k    206k    355k
+dreadnought   11200   10.3   17.5   30.0    116k    196k    336k
+ark            6200   21.0   30.0   52.0    130k    186k    322k
+== s3
+mix             drop               B1      B2     B50    dB50
+game_mix                         213k    224k    455k        
+even_all                         203k    227k    438k        
+small_all                        202k    209k    383k        
+big_all                          204k    204k    342k        
+== s3c
+mix             drop               B1      B2     B50    dB50
+game_mix                         213k    213k    343k        
+even_all                         203k    203k    351k        
+small_all                        202k    210k    387k        
+big_all                          204k    204k    334k        
+== s3csh
+mix             drop               B1      B2     B50    dB50
+game_mix                         213k    213k    333k        
+even_all                         203k    203k    334k        
+small_all                        202k    206k    381k        
+big_all                          204k    204k    334k        
+== s3cbo
+mix             drop               B1      B2     B50    dB50
+game_mix                         213k    213k    331k        
+even_all                         203k    203k    327k        
+small_all                        202k    206k    381k        
+big_all                          204k    204k    355k        
+== s6cbo
+mix             drop               B1      B2     B50    dB50
+game_mix                         213k    213k    331k        
+even_all                         203k    203k    329k        
+small_all                        202k    206k    381k        
+big_all                          204k    204k    355k        
+== s2c
+mix             drop               B1      B2     B50    dB50
+game_mix                         213k    213k    368k        
+even_all                         203k    204k    361k        
+small_all                        202k    210k    387k        
+big_all                          204k    204k    334k        
+== s5c
+mix             drop               B1      B2     B50    dB50
+game_mix                         213k    213k    335k        
+even_all                         203k    203k    329k        
+small_all                        202k    210k    387k        
+big_all                          204k    204k    334k        
+== s8c
+mix             drop               B1      B2     B50    dB50
+game_mix                         213k    213k    337k        
+even_all                         203k    203k    331k        
+small_all                        202k    210k    387k        
+big_all                          204k    204k    334k        
+== s20c
+mix             drop               B1      B2     B50    dB50
+game_mix                         213k    213k    335k        
+even_all                         203k    203k    327k        
+small_all                        202k    210k    387k        
+big_all                          204k    204k    334k        
+== s5csh
+mix             drop               B1      B2     B50    dB50
+game_mix                         213k    213k    331k        
+even_all                         203k    203k    327k        
+small_all                        202k    206k    381k        
+big_all                          204k    204k    334k        
+== rule
+mix             drop               B1      B2     B50    dB50
+game_mix                         213k    213k    335k        
+even_all                         203k    203k    329k        
+small_all                        202k    210k    387k        
+big_all                          204k    204k    334k        

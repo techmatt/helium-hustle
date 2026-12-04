@@ -172,6 +172,68 @@ fn a_lost_battle_plays_out_the_fall() {
     assert!(b.shots.is_empty());
 }
 
+/// 235: big ships screen the small (the enemy reckons a big ship `field.screen` times nearer)
+/// and the fleet closes at its slowest ship's pace. A one-size fleet of one type plays exactly
+/// as without either; a mixed one doesn't.
+#[test]
+fn big_ships_screen_and_the_fleet_closes_together() {
+    let r = rules();
+    assert!(r.cfg.field.screen > Fx::ONE, "the shipped config screens");
+    let key = r#""screen": ""#;
+    let at = BATTLE.find(key).expect("field.screen") + key.len();
+    let end = at + BATTLE[at..].find('"').unwrap();
+    let unscreened = Rules::from_json(&format!("{}1{}", &BATTLE[..at], &BATTLE[end..])).unwrap();
+    assert_eq!(unscreened.cfg.field.screen, Fx::ONE);
+    let ships = |list: &[(&str, usize)]| list.iter().flat_map(|&(t, n)| std::iter::repeat_n(t.to_string(), n)).collect::<Vec<_>>();
+    for one in [ships(&[("picket", 40)]), ships(&[("dreadnought", 8)])] {
+        let s = start(one, 5);
+        assert_eq!(play(&r, &s).unwrap(), play(&unscreened, &s).unwrap(), "one size, one play");
+    }
+    let mixed = start(first_ships(&r.cfg, &all_types(&r), 60), 5);
+    assert_ne!(play(&r, &mixed).unwrap(), play(&unscreened, &mixed).unwrap(), "the screen bites");
+    // Closing together: with the swarm on the field, no ship outpaces the Dreadnought.
+    let mut b = new_battle(&r, &start(ships(&[("picket", 6), ("dreadnought", 1)]), 2)).unwrap();
+    let slowest = r.defs[r.def_index("dreadnought").unwrap()].step;
+    let mut fast_moves = 0;
+    for _ in 0..80 {
+        let before: Vec<(u32, Fx, Fx)> = b.units.iter().filter(|u| u.human).map(|u| (u.id, u.x, u.y)).collect();
+        step(&r, &mut b);
+        for u in b.units.iter().filter(|u| u.human) {
+            let &(_, x, y) = before.iter().find(|p| p.0 == u.id).unwrap();
+            let moved = (u.x - x).sq() + (u.y - y).sq();
+            assert!(moved <= (slowest + Fx::EPSILON.mul_int(4)).sq(), "ship {} outpaced the fleet", u.id);
+            fast_moves += u32::from(moved > Fx::ZERO.sq());
+        }
+    }
+    assert!(fast_moves > 0, "the fleet closed at all");
+    // The screen: a Drone with a Picket 50 off to one side and an Ark 100 off the other way
+    // (under `screen` times further) closes on the Ark; unscreened, on the Picket.
+    for (rules, toward_big) in [(&r, true), (&unscreened, false)] {
+        let mut b = new_battle(rules, &start(ships(&[("picket", 1), ("ark", 1)]), 2)).unwrap();
+        let at = |x: i64, y: i64| (Fx::from_int(x), Fx::from_int(y));
+        ((b.units[0].x, b.units[0].y), (b.units[1].x, b.units[1].y)) = (at(530, 50), at(430, 0));
+        let drone = rules.def_index("drone").unwrap();
+        let def = &rules.defs[drone];
+        b.units.push(crate::battle::Unit {
+            id: 99,
+            def: drone as u32,
+            human: false,
+            x: Fx::from_int(530),
+            y: Fx::ZERO,
+            hp: def.hull,
+            max_hp: def.hull,
+            wave: 1,
+            home_x: Fx::ZERO,
+            home_y: Fx::ZERO,
+            wake: 0,
+            ready: vec![0; def.abilities.len()],
+        });
+        step(rules, &mut b);
+        let d = b.units.iter().find(|u| u.id == 99).expect("the drone lives a tick");
+        assert_eq!((d.x < Fx::from_int(530), d.y > Fx::ZERO), (toward_big, !toward_big), "screened: {toward_big}");
+    }
+}
+
 /// A wave's entries must suit its pattern: one point, 2 to 3 vectors, a spread of 8 or more.
 #[test]
 fn a_wave_with_the_wrong_entries_for_its_pattern_is_refused() {

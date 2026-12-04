@@ -108,6 +108,10 @@ pub struct Field {
     pub close_in: Fx,
     /// A wave's group at one entry spreads over a disc of radius `swarm_spacing × √count`.
     pub swarm_spacing: Fx,
+    /// Big ships screen the small (235): the enemy reckons a big ship of humanity's this
+    /// many times nearer than it is, both in choosing what to close on and in its nearest-first
+    /// fire (flak, laser). At least 1 (1: no screen).
+    pub screen: Fx,
     /// A formation ring's k-th ship sits `k × slot_turn` of a turn round it (the golden
     /// angle, 0.381966, spreads any count evenly and never moves a ship as more arrive).
     pub slot_turn: Fx,
@@ -281,6 +285,14 @@ impl BattleConfig {
         }
         if f.spacing <= Fx::ZERO || f.radius <= Fx::ZERO {
             errors.push("field.spacing and field.radius: must be positive".into());
+        }
+        if f.screen < Fx::ONE {
+            errors.push("field.screen: must be at least 1".into());
+        }
+        // The fleet closes at its slowest ship's pace (235): a ship that can't move would hold
+        // every mixed fleet still.
+        for s in self.ships.iter().filter(|s| s.speed <= Fx::ZERO) {
+            errors.push(format!("{}: a ship's speed must be positive", s.id));
         }
         let bodies = self
             .ships

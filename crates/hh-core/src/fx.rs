@@ -372,6 +372,13 @@ impl Sq {
         assert!(self.0 >= 0, "Sq::root of a negative");
         narrow(self.0.isqrt(), "root")
     }
+
+    /// This square times `k²`, exactly (no rounding), as an ordering key: it compares only
+    /// with other keys from `scaled` (235: a distance weighed by a factor without dividing).
+    pub fn scaled(self, k: Fx) -> i128 {
+        let k2 = (k.0 as Wide).checked_mul(k.0 as Wide).expect("Sq::scaled overflow");
+        self.0.checked_mul(k2).expect("Sq::scaled overflow")
+    }
 }
 
 impl Add for Sq {

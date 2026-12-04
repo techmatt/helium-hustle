@@ -74,14 +74,23 @@ is 1500 × the Picket's geometric mean of the three over the type's. Fresh seeds
 | Ark | 6200 | 17 | 29 | 52 | 322k |
 
 The counts sit on a grid about 18% a step, the seeds mostly agreeing, so a cost is good to
-about ±10%. At ranks 3 and 7 the points to win spread about ±12%.
+about ±10%. At ranks 3 and 7 the points to win spread about ±12%. A fleet of one type plays
+the same under 235's screen and common pace ([../ui/battle.md](../ui/battle.md), *Movement*),
+so these hold.
 
-**Mixes** at equal points, each with one type left out (its points spread over the rest): in
-every mix of all eight types, leaving one out moves the points to win by 3% or less (healers
-included), so no type is mandatory. Mixes of one size win at about a single type's points
-(Cutter + Tender 307k, Picket + Cutter 311k); a mix of all eight needs about 50% more than
-the best single type (the game's `warships.mix` 480k), the outer ring of small ships taking the spread wave's
-losses before wave 3. Tables: `experiments/results/233_ship_cost_calibration/`.
+**Mixes (235).** Under 233's rules a mix of all eight types needed about 50% more points than
+the best single type: its fast, short-reached small ships met the swarm first and alone and
+took the losses. With big ships screening and the fleet closing at its slowest ship's pace,
+an all-type mix needs about what a single type does (the bar, Matt's: within about 10% of
+the best one). Leaving one type out of the default mix barely moves its points to win for
+most types; the Ark is worth more there than its cost, the Dreadnought less. A mix of the
+small types alone still needs clearly more. Figures:
+`experiments/results/235_formation_fix/`.
+
+**`warships.mix`** (the game's build order, Earth's production and the warships cheat) was
+refit by 209's rule on these waves: every count mix of the eight types, weights 1 or 2, by
+the points to win; of those within 5% of the best, the one firing the most ability kinds at
+once.
 
 ## Actions
 

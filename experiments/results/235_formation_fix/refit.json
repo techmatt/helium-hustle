@@ -1,0 +1,4629 @@
+{
+ "budgets": [
+  290000,
+  304000,
+  318000,
+  333000,
+  349000,
+  365000,
+  382000,
+  400000
+ ],
+ "rank": 5,
+ "seeds": [
+  1,
+  16
+ ],
+ "rule": "least B50; within 1.05 x the best, the most ability kinds firing at once",
+ "pick": {
+  "name": "pic2 cut1 hor2 ten2 ran2 car1 dre1 ark2",
+  "mix": {
+   "picket": 2,
+   "cutter": 1,
+   "hornet": 2,
+   "tender": 2,
+   "ranger": 2,
+   "carrier": 1,
+   "dreadnought": 1,
+   "ark": 2
+  },
+  "B1": 288950.0,
+  "B2": 288950.0,
+  "B50": 329564.28571428574,
+  "kinds_at_once": 3.071448985424407,
+  "current": false
+ },
+ "near": 33,
+ "rows": [
+  {
+   "name": "pic2 cut2 hor2 ten1 ran1 car1 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 292800.0,
+   "B2": 292800.0,
+   "B50": 317266.6666666667,
+   "kinds_at_once": 2.800256904303147,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor2 ten2 ran1 car1 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 292200.0,
+   "B2": 292200.0,
+   "B50": 318890.9090909091,
+   "kinds_at_once": 2.9348453067645517,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor2 ten1 ran1 car1 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 283800.0,
+   "B2": 283800.0,
+   "B50": 324740.0,
+   "kinds_at_once": 2.761554902484638,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten1 ran2 car1 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 285300.0,
+   "B2": 285300.0,
+   "B50": 325100.0,
+   "kinds_at_once": 2.8948421203029002,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor2 ten1 ran2 car1 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 291450.0,
+   "B2": 291450.0,
+   "B50": 325273.3333333333,
+   "kinds_at_once": 3.021307861866275,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten2 ran2 car1 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 293700.0,
+   "B2": 293700.0,
+   "B50": 325523.3333333333,
+   "kinds_at_once": 2.980863309352518,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten1 ran1 car1 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 281100.0,
+   "B2": 281100.0,
+   "B50": 325533.3333333333,
+   "kinds_at_once": 2.865116889939585,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten1 ran1 car1 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 303100.0,
+   "B2": 303100.0,
+   "B50": 325630.76923076925,
+   "kinds_at_once": 2.96480734455418,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten2 ran1 car1 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 289800.0,
+   "B2": 289800.0,
+   "B50": 326500.0,
+   "kinds_at_once": 3.0108973496569353,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten2 ran2 car1 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 299100.0,
+   "B2": 299100.0,
+   "B50": 326742.3076923077,
+   "kinds_at_once": 2.970833333333333,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor2 ten1 ran2 car1 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 296700.0,
+   "B2": 296700.0,
+   "B50": 326868.1818181818,
+   "kinds_at_once": 2.889112613260463,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor2 ten2 ran1 car1 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 301200.0,
+   "B2": 301200.0,
+   "B50": 327073.3333333333,
+   "kinds_at_once": 2.9870724481551307,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten2 ran1 car1 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 283900.0,
+   "B2": 283900.0,
+   "B50": 327218.1818181818,
+   "kinds_at_once": 2.9512162701050113,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten1 ran1 car1 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 300300.0,
+   "B2": 300300.0,
+   "B50": 327471.4285714286,
+   "kinds_at_once": 2.9011427784661987,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten1 ran2 car1 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 294300.0,
+   "B2": 294300.0,
+   "B50": 327621.4285714286,
+   "kinds_at_once": 2.945217518675846,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten1 ran2 car1 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 281700.0,
+   "B2": 281700.0,
+   "B50": 328650.0,
+   "kinds_at_once": 2.84289347273241,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten1 ran2 car1 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 290700.0,
+   "B2": 290700.0,
+   "B50": 329078.5714285714,
+   "kinds_at_once": 2.836868327402135,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten2 ran2 car1 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 288950.0,
+   "B2": 288950.0,
+   "B50": 329564.28571428574,
+   "kinds_at_once": 3.071448985424407,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor2 ten2 ran2 car1 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 290950.0,
+   "B2": 290950.0,
+   "B50": 329657.6923076923,
+   "kinds_at_once": 2.9555555555555557,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor2 ten2 ran2 car1 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 298450.0,
+   "B2": 298450.0,
+   "B50": 329750.0,
+   "kinds_at_once": 3.0180639823496964,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten2 ran2 car2 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 294000.0,
+   "B2": 294000.0,
+   "B50": 330700.0,
+   "kinds_at_once": 2.732031353793012,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten1 ran2 car1 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 279300.0,
+   "B2": 279300.0,
+   "B50": 330775.0,
+   "kinds_at_once": 2.8830376153300215,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten1 ran1 car1 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 281400.0,
+   "B2": 281400.0,
+   "B50": 330850.0,
+   "kinds_at_once": 2.8818242790073776,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten2 ran1 car1 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 280800.0,
+   "B2": 280800.0,
+   "B50": 330966.6666666667,
+   "kinds_at_once": 2.883151808524943,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten2 ran1 car2 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 280250.0,
+   "B2": 280250.0,
+   "B50": 331022.7272727273,
+   "kinds_at_once": 2.698696652185024,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten1 ran2 car2 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 292700.0,
+   "B2": 292700.0,
+   "B50": 331666.6666666667,
+   "kinds_at_once": 2.590660132603056,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten2 ran2 car1 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 287700.0,
+   "B2": 287700.0,
+   "B50": 331900.0,
+   "kinds_at_once": 2.9065011987025806,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten1 ran1 car1 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 283000.0,
+   "B2": 283000.0,
+   "B50": 331946.1538461539,
+   "kinds_at_once": 2.7592227541537593,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten1 ran2 car2 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 284000.0,
+   "B2": 284000.0,
+   "B50": 332185.71428571426,
+   "kinds_at_once": 2.7506472271426623,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten2 ran2 car1 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 290100.0,
+   "B2": 290100.0,
+   "B50": 332625.0,
+   "kinds_at_once": 2.87350936967632,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor2 ten1 ran1 car2 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 285750.0,
+   "B2": 285750.0,
+   "B50": 332675.0,
+   "kinds_at_once": 2.7052207720077757,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten2 ran1 car1 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 302500.0,
+   "B2": 302500.0,
+   "B50": 332684.6153846154,
+   "kinds_at_once": 2.9876680060967162,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten1 ran2 car2 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 282000.0,
+   "B2": 282000.0,
+   "B50": 333027.2727272727,
+   "kinds_at_once": 2.7776716254947456,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten1 ran2 car1 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 278650.0,
+   "B2": 278650.0,
+   "B50": 333150.0,
+   "kinds_at_once": 2.87438494934877,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten2 ran1 car2 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 283250.0,
+   "B2": 283250.0,
+   "B50": 333250.0,
+   "kinds_at_once": 2.757188498402556,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten1 ran2 car2 dre2 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 280400.0,
+   "B2": 280400.0,
+   "B50": 333800.0,
+   "kinds_at_once": 2.6860446697291303,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten1 ran1 car2 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 283750.0,
+   "B2": 283750.0,
+   "B50": 333816.6666666667,
+   "kinds_at_once": 2.760878138556593,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten1 ran1 car1 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 276900.0,
+   "B2": 276900.0,
+   "B50": 333933.3333333333,
+   "kinds_at_once": 2.842170499931139,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten1 ran2 car2 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 287000.0,
+   "B2": 287000.0,
+   "B50": 334050.0,
+   "kinds_at_once": 2.7229419139155873,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten1 ran1 car1 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 287400.0,
+   "B2": 287400.0,
+   "B50": 334109.0909090909,
+   "kinds_at_once": 2.8170218542147416,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten2 ran2 car1 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 299250.0,
+   "B2": 299250.0,
+   "B50": 334660.0,
+   "kinds_at_once": 2.8069844950007243,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten1 ran1 car2 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 280750.0,
+   "B2": 280750.0,
+   "B50": 334738.8888888889,
+   "kinds_at_once": 2.694711230631323,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten2 ran2 car2 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 289000.0,
+   "B2": 289000.0,
+   "B50": 334742.85714285716,
+   "kinds_at_once": 2.817358063145972,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor2 ten1 ran1 car2 dre2 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 279400.0,
+   "B2": 279400.0,
+   "B50": 335042.85714285716,
+   "kinds_at_once": 2.5849109131403116,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten2 ran1 car1 dre2 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 285000.0,
+   "B2": 285000.0,
+   "B50": 335233.3333333333,
+   "kinds_at_once": 2.812043795620438,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten2 ran1 car1 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 286200.0,
+   "B2": 286200.0,
+   "B50": 335275.0,
+   "kinds_at_once": 2.817727511835876,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor2 ten1 ran2 car2 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 304000.0,
+   "B2": 304000.0,
+   "B50": 335300.0,
+   "kinds_at_once": 2.7319476312592794,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor2 ten1 ran2 car2 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 282000.0,
+   "B2": 282000.0,
+   "B50": 335600.0,
+   "kinds_at_once": 2.6464822134387354,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten2 ran2 car2 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 281500.0,
+   "B2": 281500.0,
+   "B50": 335622.22222222225,
+   "kinds_at_once": 2.7955284552845527,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten1 ran1 car2 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 276250.0,
+   "B2": 276250.0,
+   "B50": 335622.22222222225,
+   "kinds_at_once": 2.6875641025641026,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor2 ten2 ran2 car1 dre2 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 290900.0,
+   "B2": 290900.0,
+   "B50": 335650.0,
+   "kinds_at_once": 2.922689317592859,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten1 ran1 car1 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 276900.0,
+   "B2": 276900.0,
+   "B50": 335673.3333333333,
+   "kinds_at_once": 2.7719650279489754,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten2 ran1 car2 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 278250.0,
+   "B2": 278250.0,
+   "B50": 336005.55555555556,
+   "kinds_at_once": 2.7285050348567004,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor2 ten2 ran1 car2 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 279000.0,
+   "B2": 279000.0,
+   "B50": 336038.46153846156,
+   "kinds_at_once": 2.709279778393352,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten2 ran1 car2 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 287750.0,
+   "B2": 287750.0,
+   "B50": 336364.28571428574,
+   "kinds_at_once": 2.765768089771701,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten1 ran2 car2 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 292700.0,
+   "B2": 292700.0,
+   "B50": 336400.0,
+   "kinds_at_once": 2.7090347923681257,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor2 ten2 ran2 car2 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 285500.0,
+   "B2": 285500.0,
+   "B50": 336500.0,
+   "kinds_at_once": 2.916102482410726,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten2 ran1 car2 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 288200.0,
+   "B2": 288200.0,
+   "B50": 336533.3333333333,
+   "kinds_at_once": 2.8317911015337813,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten1 ran2 car2 dre2 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 278000.0,
+   "B2": 278000.0,
+   "B50": 336566.6666666667,
+   "kinds_at_once": 2.597955952209587,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten1 ran2 car2 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 274400.0,
+   "B2": 274400.0,
+   "B50": 336620.0,
+   "kinds_at_once": 2.6674827188940093,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten2 ran2 car2 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 291000.0,
+   "B2": 291000.0,
+   "B50": 336658.3333333333,
+   "kinds_at_once": 2.7711456859971713,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor2 ten2 ran1 car2 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 300250.0,
+   "B2": 300250.0,
+   "B50": 336950.0,
+   "kinds_at_once": 2.7600527356624918,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten1 ran1 car1 dre2 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 287500.0,
+   "B2": 287500.0,
+   "B50": 337000.0,
+   "kinds_at_once": 2.7838964773544213,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten2 ran2 car2 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 280000.0,
+   "B2": 280000.0,
+   "B50": 337192.3076923077,
+   "kinds_at_once": 2.707949055775143,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten1 ran1 car2 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 288800.0,
+   "B2": 288800.0,
+   "B50": 337200.0,
+   "kinds_at_once": 2.8158132335869985,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten2 ran2 car1 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 300750.0,
+   "B2": 300750.0,
+   "B50": 337450.0,
+   "kinds_at_once": 2.74780391045622,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten2 ran1 car2 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 290750.0,
+   "B2": 290750.0,
+   "B50": 337460.0,
+   "kinds_at_once": 2.784915805858214,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten1 ran1 car2 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 291200.0,
+   "B2": 291200.0,
+   "B50": 337565.3846153846,
+   "kinds_at_once": 2.764565992865636,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor2 ten1 ran2 car1 dre2 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 285300.0,
+   "B2": 285300.0,
+   "B50": 337807.14285714284,
+   "kinds_at_once": 2.803980526918671,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten2 ran1 car2 dre2 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 277400.0,
+   "B2": 277400.0,
+   "B50": 337845.45454545453,
+   "kinds_at_once": 2.633893213164004,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten1 ran2 car1 dre2 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 301250.0,
+   "B2": 301250.0,
+   "B50": 337950.0,
+   "kinds_at_once": 2.74946190271201,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten2 ran1 car1 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 280100.0,
+   "B2": 280100.0,
+   "B50": 338050.0,
+   "kinds_at_once": 2.863534316869788,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten1 ran1 car1 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 306900.0,
+   "B2": 306900.0,
+   "B50": 338160.0,
+   "kinds_at_once": 2.6842919420615945,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten1 ran2 car2 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 291500.0,
+   "B2": 291500.0,
+   "B50": 338280.0,
+   "kinds_at_once": 2.6617959994325435,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten1 ran1 car1 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 304100.0,
+   "B2": 304100.0,
+   "B50": 338388.8888888889,
+   "kinds_at_once": 2.7447076966213375,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor2 ten1 ran1 car2 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 293250.0,
+   "B2": 293250.0,
+   "B50": 338392.3076923077,
+   "kinds_at_once": 2.6750636473268123,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten1 ran2 car1 dre2 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 288750.0,
+   "B2": 288750.0,
+   "B50": 338403.8461538461,
+   "kinds_at_once": 2.8021684241794147,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten2 ran2 car2 dre2 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 283600.0,
+   "B2": 283600.0,
+   "B50": 338540.0,
+   "kinds_at_once": 2.7975224893083617,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten1 ran2 car2 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 294500.0,
+   "B2": 294500.0,
+   "B50": 338600.0,
+   "kinds_at_once": 2.7377982646420826,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten1 ran1 car1 dre2 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 290500.0,
+   "B2": 290500.0,
+   "B50": 338613.3333333333,
+   "kinds_at_once": 2.8653120464441217,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten2 ran1 car1 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 287000.0,
+   "B2": 287000.0,
+   "B50": 338754.54545454547,
+   "kinds_at_once": 2.78249787595582,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor2 ten2 ran1 car2 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 292750.0,
+   "B2": 292750.0,
+   "B50": 338814.28571428574,
+   "kinds_at_once": 2.71600218459858,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor2 ten2 ran2 car1 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 275850.0,
+   "B2": 275850.0,
+   "B50": 338850.0,
+   "kinds_at_once": 2.887894565571103,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor2 ten2 ran1 car2 dre2 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 285000.0,
+   "B2": 285000.0,
+   "B50": 338975.0,
+   "kinds_at_once": 2.710235979160282,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten2 ran1 car1 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 286700.0,
+   "B2": 286700.0,
+   "B50": 339128.5714285714,
+   "kinds_at_once": 2.8405777166437414,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor2 ten1 ran2 car2 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 296500.0,
+   "B2": 296500.0,
+   "B50": 339363.63636363635,
+   "kinds_at_once": 2.707014192139738,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor2 ten2 ran2 car1 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 284900.0,
+   "B2": 284900.0,
+   "B50": 339383.3333333333,
+   "kinds_at_once": 2.7950301839112734,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten1 ran1 car2 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 279800.0,
+   "B2": 279800.0,
+   "B50": 339433.3333333333,
+   "kinds_at_once": 2.768712768712769,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten1 ran2 car1 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 289450.0,
+   "B2": 289450.0,
+   "B50": 339527.77777777775,
+   "kinds_at_once": 2.791285801340646,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten2 ran1 car1 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 290000.0,
+   "B2": 290000.0,
+   "B50": 339807.6923076923,
+   "kinds_at_once": 2.8294117647058825,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten2 ran1 car1 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 281400.0,
+   "B2": 281400.0,
+   "B50": 340000.0,
+   "kinds_at_once": 2.7905816310619054,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor2 ten2 ran2 car2 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 303500.0,
+   "B2": 303500.0,
+   "B50": 340200.0,
+   "kinds_at_once": 2.803873094355171,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten2 ran2 car2 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 277600.0,
+   "B2": 277600.0,
+   "B50": 340460.0,
+   "kinds_at_once": 2.6766197183098592,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten1 ran2 car1 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 290750.0,
+   "B2": 290750.0,
+   "B50": 340650.0,
+   "kinds_at_once": 2.7436582109479306,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten2 ran2 car2 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 301500.0,
+   "B2": 301500.0,
+   "B50": 340822.22222222225,
+   "kinds_at_once": 2.7992754595464913,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor2 ten1 ran1 car1 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 292500.0,
+   "B2": 292500.0,
+   "B50": 340826.6666666667,
+   "kinds_at_once": 2.8322363609770367,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten1 ran1 car1 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 280700.0,
+   "B2": 280700.0,
+   "B50": 340850.0,
+   "kinds_at_once": 2.72997078271567,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor2 ten1 ran2 car1 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 276550.0,
+   "B2": 276550.0,
+   "B50": 340873.3333333333,
+   "kinds_at_once": 2.871122086741781,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten2 ran2 car1 dre1 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 278700.0,
+   "B2": 278700.0,
+   "B50": 340878.5714285714,
+   "kinds_at_once": 2.910612065169529,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten2 ran1 car1 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 294700.0,
+   "B2": 294700.0,
+   "B50": 341120.0,
+   "kinds_at_once": 2.8867376573088093,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten2 ran2 car2 dre2 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 286000.0,
+   "B2": 286000.0,
+   "B50": 341260.0,
+   "kinds_at_once": 2.90342822161004,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor2 ten1 ran1 car1 dre2 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 300000.0,
+   "B2": 300000.0,
+   "B50": 341360.0,
+   "kinds_at_once": 2.7367556468172483,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten2 ran2 car1 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 288250.0,
+   "B2": 288250.0,
+   "B50": 341710.0,
+   "kinds_at_once": 2.825422723227529,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor2 ten1 ran1 car2 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 273400.0,
+   "B2": 273400.0,
+   "B50": 341750.0,
+   "kinds_at_once": 2.5948561946902653,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten1 ran2 car2 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 300200.0,
+   "B2": 300200.0,
+   "B50": 341860.0,
+   "kinds_at_once": 2.605814843152257,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor2 ten2 ran2 car2 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 287600.0,
+   "B2": 287600.0,
+   "B50": 341900.0,
+   "kinds_at_once": 2.7099473194917882,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor2 ten2 ran1 car1 dre2 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 282300.0,
+   "B2": 282300.0,
+   "B50": 341985.71428571426,
+   "kinds_at_once": 2.8261612995155314,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten1 ran1 car1 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 287900.0,
+   "B2": 287900.0,
+   "B50": 342000.0,
+   "kinds_at_once": 2.7521331058020477,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten1 ran1 car1 dre2 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 278000.0,
+   "B2": 278000.0,
+   "B50": 342190.9090909091,
+   "kinds_at_once": 2.723352435530086,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten1 ran2 car1 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 293750.0,
+   "B2": 293750.0,
+   "B50": 342210.0,
+   "kinds_at_once": 2.896792189679219,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor2 ten1 ran2 car2 dre2 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 288000.0,
+   "B2": 288000.0,
+   "B50": 342350.0,
+   "kinds_at_once": 2.674470959027465,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor2 ten1 ran1 car2 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 291450.0,
+   "B2": 291450.0,
+   "B50": 342400.0,
+   "kinds_at_once": 2.5067068163153574,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten2 ran1 car2 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 296450.0,
+   "B2": 296450.0,
+   "B50": 342550.0,
+   "kinds_at_once": 2.6491656491656492,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten1 ran1 car2 dre2 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 290550.0,
+   "B2": 290550.0,
+   "B50": 342583.3333333333,
+   "kinds_at_once": 2.6526466380543634,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor2 ten2 ran2 car1 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 286350.0,
+   "B2": 286350.0,
+   "B50": 342623.3333333333,
+   "kinds_at_once": 2.981038374717833,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten1 ran2 car1 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 299950.0,
+   "B2": 299950.0,
+   "B50": 342800.0,
+   "kinds_at_once": 2.7726105994262418,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten2 ran1 car1 dre2 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 294500.0,
+   "B2": 294500.0,
+   "B50": 343040.0,
+   "kinds_at_once": 2.862659060991663,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten2 ran1 car1 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 284200.0,
+   "B2": 284200.0,
+   "B50": 343150.0,
+   "kinds_at_once": 2.8588826305373725,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor2 ten2 ran1 car1 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 299500.0,
+   "B2": 299500.0,
+   "B50": 343160.0,
+   "kinds_at_once": 2.7202549575070822,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten1 ran1 car2 dre2 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 303050.0,
+   "B2": 303050.0,
+   "B50": 343222.22222222225,
+   "kinds_at_once": 2.6339796345375923,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten1 ran2 car1 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 274100.0,
+   "B2": 274100.0,
+   "B50": 343422.22222222225,
+   "kinds_at_once": 2.743442381373416,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten2 ran2 car2 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 284300.0,
+   "B2": 284300.0,
+   "B50": 343584.6153846154,
+   "kinds_at_once": 2.6720414627123525,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten2 ran1 car1 dre2 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 297500.0,
+   "B2": 297500.0,
+   "B50": 343700.0,
+   "kinds_at_once": 2.7866019140122837,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten2 ran1 car1 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 277500.0,
+   "B2": 277500.0,
+   "B50": 343742.85714285716,
+   "kinds_at_once": 2.8598790322580645,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten1 ran2 car1 dre2 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 298250.0,
+   "B2": 298250.0,
+   "B50": 343776.92307692306,
+   "kinds_at_once": 2.6825624820453893,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten1 ran1 car2 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 292550.0,
+   "B2": 292550.0,
+   "B50": 343825.0,
+   "kinds_at_once": 2.52982506452538,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten1 ran1 car1 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 284900.0,
+   "B2": 284900.0,
+   "B50": 343950.0,
+   "kinds_at_once": 2.8043748060812907,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten1 ran1 car2 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 292500.0,
+   "B2": 292500.0,
+   "B50": 343972.22222222225,
+   "kinds_at_once": 2.609660756666201,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten1 ran2 car1 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 281250.0,
+   "B2": 281250.0,
+   "B50": 344016.6666666667,
+   "kinds_at_once": 2.6922627737226277,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten1 ran2 car1 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 282450.0,
+   "B2": 282450.0,
+   "B50": 344076.6666666667,
+   "kinds_at_once": 2.903876457611094,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor2 ten1 ran2 car1 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 296200.0,
+   "B2": 296200.0,
+   "B50": 344128.5714285714,
+   "kinds_at_once": 2.767921146953405,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor2 ten1 ran1 car1 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 298200.0,
+   "B2": 298200.0,
+   "B50": 344170.0,
+   "kinds_at_once": 2.5329726568211726,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten1 ran2 car2 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 293800.0,
+   "B2": 293800.0,
+   "B50": 344220.0,
+   "kinds_at_once": 2.5911552346570397,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten2 ran2 car2 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 299700.0,
+   "B2": 299700.0,
+   "B50": 344300.0,
+   "kinds_at_once": 2.617721518987342,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor2 ten1 ran2 car1 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 303250.0,
+   "B2": 303250.0,
+   "B50": 344326.6666666667,
+   "kinds_at_once": 2.715905699791107,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten1 ran2 car1 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 285250.0,
+   "B2": 285250.0,
+   "B50": 344350.0,
+   "kinds_at_once": 2.7314651721377103,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten2 ran1 car2 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 290050.0,
+   "B2": 290050.0,
+   "B50": 344380.76923076925,
+   "kinds_at_once": 2.7306435573234835,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten1 ran2 car1 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 299450.0,
+   "B2": 299450.0,
+   "B50": 344418.1818181818,
+   "kinds_at_once": 2.6117271760595475,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten2 ran2 car1 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 281750.0,
+   "B2": 281750.0,
+   "B50": 344492.85714285716,
+   "kinds_at_once": 2.9353953984458325,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten1 ran2 car2 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 292200.0,
+   "B2": 292200.0,
+   "B50": 344500.0,
+   "kinds_at_once": 2.558025059665871,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten2 ran2 car1 dre2 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 295750.0,
+   "B2": 295750.0,
+   "B50": 344538.46153846156,
+   "kinds_at_once": 2.8799757832601784,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten2 ran2 car1 dre2 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 283300.0,
+   "B2": 283300.0,
+   "B50": 344950.0,
+   "kinds_at_once": 2.85617033603708,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten1 ran1 car2 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 295550.0,
+   "B2": 295550.0,
+   "B50": 345000.0,
+   "kinds_at_once": 2.5739611402637923,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten2 ran2 car2 dre1 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 2
+   },
+   "B1": 298500.0,
+   "B2": 298500.0,
+   "B50": 345057.14285714284,
+   "kinds_at_once": 2.7360584731997832,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten2 ran2 car2 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 294700.0,
+   "B2": 294700.0,
+   "B50": 345471.4285714286,
+   "kinds_at_once": 2.6190823015294975,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor2 ten1 ran1 car2 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 298950.0,
+   "B2": 298950.0,
+   "B50": 345686.36363636365,
+   "kinds_at_once": 2.5699489020853474,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten2 ran2 car1 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 297750.0,
+   "B2": 297750.0,
+   "B50": 345875.0,
+   "kinds_at_once": 2.7268798617113226,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten2 ran2 car2 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 300800.0,
+   "B2": 300800.0,
+   "B50": 345900.0,
+   "kinds_at_once": 2.695024077046549,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor2 ten2 ran1 car1 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 300700.0,
+   "B2": 300700.0,
+   "B50": 345916.6666666667,
+   "kinds_at_once": 2.7990443686006827,
+   "current": true
+  },
+  {
+   "name": "pic1 cut2 hor2 ten1 ran2 car2 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 281900.0,
+   "B2": 281900.0,
+   "B50": 345930.76923076925,
+   "kinds_at_once": 2.630975143403442,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten2 ran2 car1 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 298600.0,
+   "B2": 298600.0,
+   "B50": 346221.4285714286,
+   "kinds_at_once": 2.8709440610776684,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten2 ran2 car2 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 296700.0,
+   "B2": 296700.0,
+   "B50": 346322.22222222225,
+   "kinds_at_once": 2.6436781609195403,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten2 ran1 car1 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 283100.0,
+   "B2": 283100.0,
+   "B50": 346490.9090909091,
+   "kinds_at_once": 2.7273938138227023,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten1 ran1 car2 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 294300.0,
+   "B2": 294300.0,
+   "B50": 346878.5714285714,
+   "kinds_at_once": 2.5102436323366555,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten1 ran1 car2 dre2 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 300050.0,
+   "B2": 300050.0,
+   "B50": 346966.6666666667,
+   "kinds_at_once": 2.5735706278026904,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten1 ran2 car2 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 286300.0,
+   "B2": 286300.0,
+   "B50": 347128.5714285714,
+   "kinds_at_once": 2.4851208014142605,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten2 ran2 car2 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 287900.0,
+   "B2": 287900.0,
+   "B50": 347263.63636363635,
+   "kinds_at_once": 2.7098056537102475,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten2 ran2 car1 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 302200.0,
+   "B2": 302200.0,
+   "B50": 347393.75,
+   "kinds_at_once": 2.87877030162413,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten1 ran1 car1 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 293600.0,
+   "B2": 293600.0,
+   "B50": 347426.6666666667,
+   "kinds_at_once": 2.7220802645423117,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor2 ten1 ran2 car2 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 290900.0,
+   "B2": 290900.0,
+   "B50": 347588.8888888889,
+   "kinds_at_once": 2.605063653268488,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor2 ten1 ran1 car1 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 298200.0,
+   "B2": 298200.0,
+   "B50": 348140.0,
+   "kinds_at_once": 2.6292103424178896,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten2 ran1 car2 dre2 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 297550.0,
+   "B2": 297550.0,
+   "B50": 348320.0,
+   "kinds_at_once": 2.649678738317757,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor2 ten2 ran1 car2 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 298450.0,
+   "B2": 298450.0,
+   "B50": 348461.1111111111,
+   "kinds_at_once": 2.666620536949903,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten1 ran2 car2 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 303300.0,
+   "B2": 303300.0,
+   "B50": 348536.36363636365,
+   "kinds_at_once": 2.581158589045024,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten2 ran2 car2 dre2 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 276000.0,
+   "B2": 276000.0,
+   "B50": 348588.8888888889,
+   "kinds_at_once": 2.6555460507556314,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor2 ten1 ran1 car1 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 287700.0,
+   "B2": 287700.0,
+   "B50": 348928.5714285714,
+   "kinds_at_once": 2.670171948273412,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten1 ran2 car2 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 289700.0,
+   "B2": 289700.0,
+   "B50": 348987.5,
+   "kinds_at_once": 2.5713258556226632,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten1 ran1 car2 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 289450.0,
+   "B2": 289450.0,
+   "B50": 349233.3333333333,
+   "kinds_at_once": 2.5637409283855948,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten2 ran1 car2 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 299550.0,
+   "B2": 299550.0,
+   "B50": 349342.85714285716,
+   "kinds_at_once": 2.585248907065294,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten1 ran2 car2 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 299500.0,
+   "B2": 299500.0,
+   "B50": 349457.14285714284,
+   "kinds_at_once": 2.427662721893491,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten2 ran2 car1 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 283400.0,
+   "B2": 283400.0,
+   "B50": 349460.0,
+   "kinds_at_once": 2.6526901112113013,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten2 ran1 car2 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 302550.0,
+   "B2": 302550.0,
+   "B50": 349633.3333333333,
+   "kinds_at_once": 2.6239127433383955,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten2 ran1 car2 dre2 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 275000.0,
+   "B2": 275000.0,
+   "B50": 350160.0,
+   "kinds_at_once": 2.5757657173562603,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten2 ran1 car1 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 303400.0,
+   "B2": 303400.0,
+   "B50": 350240.0,
+   "kinds_at_once": 2.857893242475866,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten2 ran1 car2 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 296700.0,
+   "B2": 296700.0,
+   "B50": 350400.0,
+   "kinds_at_once": 2.6230130820087214,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten2 ran2 car2 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 300600.0,
+   "B2": 300600.0,
+   "B50": 350700.0,
+   "kinds_at_once": 2.637630662020906,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten1 ran2 car1 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 294450.0,
+   "B2": 294450.0,
+   "B50": 350840.9090909091,
+   "kinds_at_once": 2.5861338177414472,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten2 ran1 car1 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 290500.0,
+   "B2": 290500.0,
+   "B50": 350915.3846153846,
+   "kinds_at_once": 2.8301587301587303,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten1 ran1 car2 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 296250.0,
+   "B2": 296250.0,
+   "B50": 350990.0,
+   "kinds_at_once": 2.4485188380788037,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor2 ten2 ran2 car2 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 290300.0,
+   "B2": 290300.0,
+   "B50": 351100.0,
+   "kinds_at_once": 2.637620625090019,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten1 ran2 car2 dre2 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 301300.0,
+   "B2": 301300.0,
+   "B50": 351242.85714285716,
+   "kinds_at_once": 2.6410594088381623,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten2 ran2 car1 dre2 ark2",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 305250.0,
+   "B2": 305250.0,
+   "B50": 351315.3846153846,
+   "kinds_at_once": 2.7745269286754004,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten1 ran2 car2 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 301200.0,
+   "B2": 301200.0,
+   "B50": 351400.0,
+   "kinds_at_once": 2.5924211744286954,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten1 ran1 car2 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 301250.0,
+   "B2": 301250.0,
+   "B50": 351407.14285714284,
+   "kinds_at_once": 2.4628680240222645,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten2 ran2 car2 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 291900.0,
+   "B2": 291900.0,
+   "B50": 351585.71428571426,
+   "kinds_at_once": 2.557224391709222,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten2 ran1 car2 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 303250.0,
+   "B2": 303250.0,
+   "B50": 351666.6666666667,
+   "kinds_at_once": 2.5492363636363637,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten1 ran1 car1 dre2 ark2",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 2
+   },
+   "B1": 280000.0,
+   "B2": 280000.0,
+   "B50": 351728.5714285714,
+   "kinds_at_once": 2.6653846153846152,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten1 ran1 car1 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 296200.0,
+   "B2": 296200.0,
+   "B50": 351900.0,
+   "kinds_at_once": 2.5853018372703414,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten2 ran2 car2 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 289800.0,
+   "B2": 289800.0,
+   "B50": 351922.22222222225,
+   "kinds_at_once": 2.4941968763433158,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten2 ran1 car2 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 293450.0,
+   "B2": 293450.0,
+   "B50": 352110.0,
+   "kinds_at_once": 2.513744075829384,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten1 ran2 car2 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 292300.0,
+   "B2": 292300.0,
+   "B50": 352128.5714285714,
+   "kinds_at_once": 2.511678832116788,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor2 ten2 ran2 car2 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 299300.0,
+   "B2": 299300.0,
+   "B50": 352266.6666666667,
+   "kinds_at_once": 2.5856994202467667,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor2 ten1 ran2 car2 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 292300.0,
+   "B2": 292300.0,
+   "B50": 352280.0,
+   "kinds_at_once": 2.469824406079386,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten1 ran2 car2 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 297200.0,
+   "B2": 297200.0,
+   "B50": 352380.0,
+   "kinds_at_once": 2.5345145287030473,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten2 ran1 car1 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 295700.0,
+   "B2": 295700.0,
+   "B50": 352533.3333333333,
+   "kinds_at_once": 2.6498800959232613,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten1 ran1 car2 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 299700.0,
+   "B2": 299700.0,
+   "B50": 352594.44444444444,
+   "kinds_at_once": 2.502808603918345,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor2 ten1 ran2 car2 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 293900.0,
+   "B2": 293900.0,
+   "B50": 352740.0,
+   "kinds_at_once": 2.368282710280374,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten2 ran1 car2 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 288950.0,
+   "B2": 288950.0,
+   "B50": 353150.0,
+   "kinds_at_once": 2.6106901777104286,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten1 ran1 car2 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 298250.0,
+   "B2": 298250.0,
+   "B50": 353310.0,
+   "kinds_at_once": 2.3652609006433165,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten1 ran2 car1 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 284000.0,
+   "B2": 284000.0,
+   "B50": 353322.22222222225,
+   "kinds_at_once": 2.5637142420070367,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten2 ran1 car2 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 299100.0,
+   "B2": 299100.0,
+   "B50": 353333.3333333333,
+   "kinds_at_once": 2.5343640196767394,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor2 ten2 ran2 car1 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 279250.0,
+   "B2": 279250.0,
+   "B50": 353450.0,
+   "kinds_at_once": 2.645304048516637,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten1 ran1 car1 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 296400.0,
+   "B2": 296400.0,
+   "B50": 353737.5,
+   "kinds_at_once": 2.5628506444275967,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten2 ran2 car1 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 292250.0,
+   "B2": 292250.0,
+   "B50": 353820.0,
+   "kinds_at_once": 2.881363568103319,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten2 ran1 car1 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 290700.0,
+   "B2": 290700.0,
+   "B50": 354033.3333333333,
+   "kinds_at_once": 2.650769920765436,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten1 ran1 car2 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 279300.0,
+   "B2": 279300.0,
+   "B50": 354050.0,
+   "kinds_at_once": 2.466974329391405,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor2 ten2 ran1 car1 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 297500.0,
+   "B2": 297500.0,
+   "B50": 354115.3846153846,
+   "kinds_at_once": 2.7754153759504363,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten1 ran2 car1 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 296450.0,
+   "B2": 296450.0,
+   "B50": 354118.75,
+   "kinds_at_once": 2.524731182795699,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor2 ten2 ran2 car2 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 280000.0,
+   "B2": 280000.0,
+   "B50": 354350.0,
+   "kinds_at_once": 2.726155282402365,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten2 ran2 car1 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 295050.0,
+   "B2": 295050.0,
+   "B50": 354669.23076923075,
+   "kinds_at_once": 2.8545756569012384,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor2 ten1 ran2 car1 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 290000.0,
+   "B2": 290000.0,
+   "B50": 354786.36363636365,
+   "kinds_at_once": 2.6418096723868953,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten1 ran1 car2 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 290700.0,
+   "B2": 290700.0,
+   "B50": 354878.5714285714,
+   "kinds_at_once": 2.4715999421881776,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten1 ran1 car1 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 293200.0,
+   "B2": 293200.0,
+   "B50": 355022.22222222225,
+   "kinds_at_once": 2.5328150695171177,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten1 ran2 car1 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 300300.0,
+   "B2": 300300.0,
+   "B50": 355204.54545454547,
+   "kinds_at_once": 2.5071251548946716,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor2 ten1 ran2 car1 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 279750.0,
+   "B2": 279750.0,
+   "B50": 355273.3333333333,
+   "kinds_at_once": 2.7507637883904166,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten1 ran2 car2 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 283900.0,
+   "B2": 283900.0,
+   "B50": 355353.8461538461,
+   "kinds_at_once": 2.437538086532602,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten2 ran1 car2 dre1 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 287700.0,
+   "B2": 287700.0,
+   "B50": 355383.3333333333,
+   "kinds_at_once": 2.587623066104079,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten2 ran2 car2 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 281900.0,
+   "B2": 281900.0,
+   "B50": 355500.0,
+   "kinds_at_once": 2.51471721374634,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten1 ran2 car1 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 295750.0,
+   "B2": 295750.0,
+   "B50": 355530.76923076925,
+   "kinds_at_once": 2.660562751228227,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten2 ran1 car2 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 283300.0,
+   "B2": 283300.0,
+   "B50": 355642.85714285716,
+   "kinds_at_once": 2.4897838318033756,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten1 ran1 car1 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 287400.0,
+   "B2": 287400.0,
+   "B50": 355772.7272727273,
+   "kinds_at_once": 2.467764060356653,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor2 ten2 ran1 car2 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 286400.0,
+   "B2": 286400.0,
+   "B50": 355978.5714285714,
+   "kinds_at_once": 2.6732946298984035,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten1 ran2 car2 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 282300.0,
+   "B2": 282300.0,
+   "B50": 356050.0,
+   "kinds_at_once": 2.479700374531835,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten1 ran1 car2 dre1 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 1,
+    "ark": 1
+   },
+   "B1": 288300.0,
+   "B2": 288300.0,
+   "B50": 356150.0,
+   "kinds_at_once": 2.5032436162870946,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten1 ran1 car2 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 288750.0,
+   "B2": 288750.0,
+   "B50": 356215.3846153846,
+   "kinds_at_once": 2.356685177274669,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor2 ten2 ran1 car1 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 285500.0,
+   "B2": 285500.0,
+   "B50": 356326.6666666667,
+   "kinds_at_once": 2.584111410033233,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten2 ran2 car1 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 281000.0,
+   "B2": 281000.0,
+   "B50": 356431.25,
+   "kinds_at_once": 2.6573905109489053,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor2 ten1 ran1 car2 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 285300.0,
+   "B2": 285300.0,
+   "B50": 356704.54545454547,
+   "kinds_at_once": 2.4121894858463317,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten1 ran1 car2 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 281300.0,
+   "B2": 281300.0,
+   "B50": 356712.5,
+   "kinds_at_once": 2.501043841336117,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten1 ran1 car1 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 302400.0,
+   "B2": 302400.0,
+   "B50": 356877.77777777775,
+   "kinds_at_once": 2.5143572375202474,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten2 ran1 car2 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 305250.0,
+   "B2": 305250.0,
+   "B50": 356934.6153846154,
+   "kinds_at_once": 2.5325737657026,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten1 ran1 car2 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 283700.0,
+   "B2": 283700.0,
+   "B50": 357011.53846153844,
+   "kinds_at_once": 2.4923076923076923,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor2 ten1 ran1 car1 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 286100.0,
+   "B2": 286100.0,
+   "B50": 357026.6666666667,
+   "kinds_at_once": 2.5164938737040528,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten2 ran1 car2 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 295750.0,
+   "B2": 295750.0,
+   "B50": 357394.44444444444,
+   "kinds_at_once": 2.4766368618402077,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor2 ten2 ran2 car2 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 291800.0,
+   "B2": 291800.0,
+   "B50": 357500.0,
+   "kinds_at_once": 2.501606777680397,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor2 ten1 ran1 car2 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 291300.0,
+   "B2": 291300.0,
+   "B50": 357944.44444444444,
+   "kinds_at_once": 2.4542735042735044,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten1 ran1 car1 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 298800.0,
+   "B2": 298800.0,
+   "B50": 357957.14285714284,
+   "kinds_at_once": 2.4531273213489824,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten2 ran2 car1 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 277250.0,
+   "B2": 277250.0,
+   "B50": 357977.2727272727,
+   "kinds_at_once": 2.705734879348167,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor2 ten2 ran2 car1 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 287000.0,
+   "B2": 287000.0,
+   "B50": 358076.6666666667,
+   "kinds_at_once": 2.5971998712584488,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor2 ten2 ran1 car1 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 294500.0,
+   "B2": 294500.0,
+   "B50": 358100.0,
+   "kinds_at_once": 2.604235013420817,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten2 ran1 car1 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 300200.0,
+   "B2": 300200.0,
+   "B50": 358233.3333333333,
+   "kinds_at_once": 2.634455032757594,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten2 ran1 car1 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 292700.0,
+   "B2": 292700.0,
+   "B50": 358400.0,
+   "kinds_at_once": 2.5675795053003534,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten1 ran2 car1 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 287600.0,
+   "B2": 287600.0,
+   "B50": 358776.6666666667,
+   "kinds_at_once": 2.578049162361046,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor2 ten2 ran2 car1 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 286750.0,
+   "B2": 286750.0,
+   "B50": 359118.1818181818,
+   "kinds_at_once": 2.7036868456986802,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor1 ten2 ran2 car2 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 287900.0,
+   "B2": 287900.0,
+   "B50": 359400.0,
+   "kinds_at_once": 2.5720446096654275,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor1 ten2 ran2 car2 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 289500.0,
+   "B2": 289500.0,
+   "B50": 359927.2727272727,
+   "kinds_at_once": 2.457986263334795,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten2 ran1 car1 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 295800.0,
+   "B2": 295800.0,
+   "B50": 360377.77777777775,
+   "kinds_at_once": 2.5846084608460846,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten1 ran2 car2 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 1,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 289900.0,
+   "B2": 289900.0,
+   "B50": 360454.54545454547,
+   "kinds_at_once": 2.404445094312034,
+   "current": false
+  },
+  {
+   "name": "pic2 cut1 hor2 ten2 ran1 car2 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 1,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 289300.0,
+   "B2": 289300.0,
+   "B50": 361266.6666666667,
+   "kinds_at_once": 2.562902533276084,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten2 ran1 car2 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 286900.0,
+   "B2": 286900.0,
+   "B50": 361380.76923076925,
+   "kinds_at_once": 2.4630911188004614,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten2 ran2 car1 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 292400.0,
+   "B2": 292400.0,
+   "B50": 361677.77777777775,
+   "kinds_at_once": 2.7316664125628907,
+   "current": false
+  },
+  {
+   "name": "pic1 cut2 hor2 ten2 ran1 car2 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 290900.0,
+   "B2": 290900.0,
+   "B50": 361772.7272727273,
+   "kinds_at_once": 2.5090096583537553,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor2 ten2 ran1 car2 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 2,
+    "tender": 2,
+    "ranger": 1,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 288550.0,
+   "B2": 288550.0,
+   "B50": 361950.0,
+   "kinds_at_once": 2.537695590327169,
+   "current": false
+  },
+  {
+   "name": "pic1 cut1 hor1 ten2 ran2 car1 dre2 ark1",
+   "mix": {
+    "picket": 1,
+    "cutter": 1,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 1,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 293950.0,
+   "B2": 293950.0,
+   "B50": 361993.75,
+   "kinds_at_once": 2.625707727620505,
+   "current": false
+  },
+  {
+   "name": "pic2 cut2 hor1 ten2 ran2 car2 dre2 ark1",
+   "mix": {
+    "picket": 2,
+    "cutter": 2,
+    "hornet": 1,
+    "tender": 2,
+    "ranger": 2,
+    "carrier": 2,
+    "dreadnought": 2,
+    "ark": 1
+   },
+   "B1": 286800.0,
+   "B2": 286800.0,
+   "B50": 363311.1111111111,
+   "kinds_at_once": 2.5895842580263353,
+   "current": false
+  }
+ ]
+}

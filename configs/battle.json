@@ -13,6 +13,7 @@
     "leash": "720",
     "close_in": "0.8",
     "swarm_spacing": "15",
+    "screen": "5",
     "slot_turn": "0.381966"
   },
   "ships": [
@@ -90,6 +91,6 @@
   "warships": {
     "combat_strength": "1",
     "start": ["picket", "cutter"],
-    "mix": { "picket": 2, "cutter": 2, "hornet": 2, "tender": 2, "ranger": 1, "carrier": 1, "dreadnought": 1, "ark": 1 }
+    "mix": { "picket": 2, "cutter": 1, "hornet": 2, "tender": 2, "ranger": 2, "carrier": 1, "dreadnought": 1, "ark": 2 }
   }
 }

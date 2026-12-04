@@ -60,6 +60,14 @@ fn a_strong_fleet_beats_two_waves_repairs_partway_and_destroying_the_mothership_
     assert!(!r.is_legal(&g, &Action::Retire) && !r.view(&g).can_retire, "no retirement from the arrival");
     let gap = arrival::gap_days(&r);
     assert_eq!(t.battle.next, Some(t.day + gap), "wave 2 a gap of half a full repair later");
+    // Since 235's screen a strong fleet comes out of wave 1 barely scratched, so two ships
+    // are hurt by hand: one lightly, one badly.
+    let t = g.saga.timeline.as_mut().unwrap();
+    for (k, share) in [(0, 3), (1, 1)] {
+        let w = &mut t.swarm.ships[k];
+        w.hull = arrival::full_hull(&w.kind).mul_ratio(share, 4);
+    }
+    let t = g.saga.timeline.as_ref().unwrap();
     let after1: Vec<Fx> = t.swarm.ships.iter().map(|w| w.hull).collect();
     let full: Vec<Fx> = t.swarm.ships.iter().map(|w| arrival::full_hull(&w.kind)).collect();
     // A ship at half or better mends fully by wave 2; one worse doesn't.
