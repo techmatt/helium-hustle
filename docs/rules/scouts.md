@@ -72,7 +72,8 @@ left); the view's arrival battle plays those warships against the waves at that 
 Arrival waves 2 and 4 carry a Scout and a Surveyor.
 
 **What carries.** A retirement changes nothing here: the gap runs it day by day (Earth Tech
-doesn't grow in the gap, so `K` holds through it). A fall wipes it with the timeline: scouts,
+doesn't grow in the gap, so `K` holds through it); what the gap's days note (a wave, an
+escape, an upgrade reached) opens the new run's Recent Activity, dated its day 0. A fall wipes it with the timeline: scouts,
 intel, fleet, points, concern; the next timeline's first wave is due on `first_year` again, and
 its concern bar starts at `concern_start` on its first day. The first
 scout sets the career flag `scouts_seen` (kept): the **Space** tile and the Swarm card show

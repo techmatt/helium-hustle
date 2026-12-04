@@ -431,7 +431,9 @@ function TimelineSummary({ s }: { s: Store }) {
           What passes back: achievements, saved programs and loadouts, the story so far and the timeline records. Everything else, the calendar,
           research, ideology, adversaries, Earth Tech and global projects included, starts again.
         </p>
-        <button type="button" class="big" data-testid="continue-timeline" onClick={continueAfterFall}>
+        {/* Read before it goes: the second click of a double-click on the arrival's Continue
+            or the fall's last page lands here (227; pointer clicks only, as story-next). */}
+        <button type="button" class="big" data-testid="continue-timeline" onClick={(e) => (e.detail > 0 && justMoved() ? undefined : continueAfterFall())}>
           Continue
         </button>
       </div>
@@ -525,7 +527,7 @@ function Summary({ s }: { s: Store }) {
           each program tab), {navShown(v, 'programs') ? 'Programming, ' : ''}ideology (faded by the years
           away), adversaries and everything you have seen.
         </p>
-        <button type="button" class="big" data-testid="continue" onClick={continueAfterRetirement}>
+        <button type="button" class="big" data-testid="continue" onClick={(e) => (e.detail > 0 && justMoved() ? undefined : continueAfterRetirement())}>
           Continue
         </button>
       </div>

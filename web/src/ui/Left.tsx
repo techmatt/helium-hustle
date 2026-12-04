@@ -232,7 +232,7 @@ export function Left({
                   <td class={`axis-${a.axis}`}>
                     <Chip id={a.axis} title={capitalize(a.axis)} /> {capitalize(a.axis)}
                   </td>
-                  <td>
+                  <td class="ideo-rank">
                     Rank {signed(a.rank)} <span class="muted" data-testid={`left-axis-mod-${a.axis}`}>{modText(a.modifier)}</span>
                   </td>
                   <td class="num muted">

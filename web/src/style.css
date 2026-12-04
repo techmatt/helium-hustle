@@ -436,6 +436,18 @@ ul.plain {
   font-weight: 600;
   color: var(--accent-text);
 }
+/* Under 1600 px the toolbar didn't fit beside the bars (227: "Click through" past the
+   window's edge at 1280, the boredom bar's label cut): with it on, the rates narrow and its
+   selects lose their words (each select's title still names it). */
+@media (max-width: 1599px) {
+  /* Room for "−12.5/day (short)". */
+  .status:has(> .autoplay) .status-rate {
+    width: 132px;
+  }
+  .autoplay .ap-word {
+    display: none;
+  }
+}
 .status-rate {
   /* Room for "−1,234.5/day (short)". */
   width: 156px;
@@ -940,6 +952,11 @@ ul.plain {
 }
 .res-table .word {
   white-space: nowrap;
+}
+/* An ideology's rank and multiplier wrap before its score is cut at 1280 ("Rank 9 ×0.53"
+   beside "−1,360 / −1,800"; 227). */
+.res-table td.ideo-rank {
+  white-space: normal;
 }
 /* Amount and rate never touch ("43.6 / 50−0.2/day"), however tight the column. */
 .res-table td + td {
@@ -3696,7 +3713,7 @@ button.go:hover:not(:disabled) {
   --et-hi-mix: 62%; --et-fill-edge-a: 0.85; --et-e-glow-a: 0.18; --et-pulse: #ffffff; --et-owned-glyph: #ffffff;
   --et-owned-ring: #ffffff; --et-hover: #14120f; --et-tip-bg: #fdfcfa; --et-tip-line: #b9b3a8; --et-tip-shadow: rgb(0 0 0 / 22%);
   --et-tip-sep: #e0dbd2; --et-pick-bg: #8f5600; --et-pick-text: #ffffff; --et-ink-mix: 70%; --et-ok: #1f7a42; --et-own: #8f5600;
-  --et-muted: #625d55; --et-ph: #7d776d;
+  --et-muted: #625d55; --et-ph: #6b665d;
 }
 :root[data-theme='dark'] .et-view {
   --et-ground: #15181d; --et-sock: #0c0f13; --et-bezel-c: #64717e; --et-locked-fill: #111419; --et-locked-bezel: #343e48;
@@ -3704,7 +3721,7 @@ button.go:hover:not(:disabled) {
   --et-hi-mix: 0%; --et-fill-edge-a: 0.7; --et-e-glow-a: 0.22; --et-pulse: #ffffff; --et-owned-glyph: #0a0f15;
   --et-owned-ring: #ffffff; --et-hover: #ffffff; --et-tip-bg: #1a2028; --et-tip-line: #3f4c59; --et-tip-shadow: rgb(0 0 0 / 60%);
   --et-tip-sep: #2c3742; --et-pick-bg: #ffd27a; --et-pick-text: #0a0f15; --et-ink-mix: 100%; --et-ok: #7ee2a0; --et-own: #ffd27a;
-  --et-muted: #9aa8b5; --et-ph: #75828e;
+  --et-muted: #9aa8b5; --et-ph: #8693a0;
 }
 .et-defs {
   position: absolute;
@@ -3784,7 +3801,8 @@ button.go:hover:not(:disabled) {
   gap: 1px;
 }
 .et-name {
-  font-weight: 700;
+  /* Plex Sans ships 400 and 600 only (main.tsx): 700 was faked bold (227). */
+  font-weight: 600;
   font-size: 15px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -4019,7 +4037,7 @@ button.go:hover:not(:disabled) {
   position: absolute;
   top: -12px;
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: color-mix(in srgb, var(--cat) var(--et-ink-mix), var(--text));
@@ -4051,7 +4069,7 @@ button.go:hover:not(:disabled) {
 .et-locked .et-nname,
 .et-behind .et-nname {
   color: var(--muted);
-  font-weight: 500;
+  font-weight: 400;
 }
 .et-nmeta {
   display: inline-flex;
@@ -4119,7 +4137,7 @@ button.go:hover:not(:disabled) {
 }
 .et-card-name {
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .et-card-parts {
   display: flex;
@@ -4191,7 +4209,9 @@ button.go:hover:not(:disabled) {
   right: 24px;
   bottom: calc(var(--status) + 20px);
   width: 290px;
-  z-index: 20;
+  /* Under every modal and scene (.modal-back 10, .scene 20): the popup never covers a run
+     summary, story page or the arrival (227). */
+  z-index: 9;
   border: 1px solid var(--accent);
   box-shadow: 0 8px 24px var(--shadow);
   padding: 10px 12px;
@@ -4423,7 +4443,7 @@ button.go:hover:not(:disabled) {
 }
 .battle-wave {
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .battle-ms-tag {
   margin-left: 8px;

@@ -149,6 +149,22 @@ fn a_retirement_gap_runs_the_scouts_day_by_day() {
     assert!(g.saga.timeline.as_ref().unwrap().swarm.intel > Fx::ZERO);
 }
 
+/// A wave that comes in a retirement's gap is told: its line opens the new run's Recent
+/// Activity, dated day 0 (227: it went with the ended run's feed).
+#[test]
+fn a_wave_in_the_gap_opens_the_new_runs_feed() {
+    let r = rules();
+    let mut g = revealed(&r, 3);
+    let first = timeline::day_of_year(&r, r.p.scouts.first_year);
+    calendar_to(&r, &mut g, first - 30);
+    assert!(!g.run.activity.iter().any(|a| a.kind == "scouts"));
+    g.run.enabled_panels.insert("retirement".into());
+    r.apply(&mut g, &Action::Retire).unwrap();
+    let wave = g.run.activity.iter().find(|a| a.kind == "scouts").expect("the gap's wave in the new run's feed");
+    assert!(wave.id.starts_with("wave_1_"), "{}", wave.id);
+    assert_eq!(wave.day, 0);
+}
+
 /// Done-when (226): in timeline 1 Earth concern's bar appears at 10% with the first (single)
 /// scout and fills over a few years; warship output tracks the fill; it never falls.
 #[test]

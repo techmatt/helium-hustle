@@ -472,6 +472,13 @@ function Cortex({ s }: { s: Store }) {
   const treeRef = useRef<HTMLDivElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
   const pointer = useRef<[number, number] | null>(null);
+  // Each opening starts on the hint: a line said at the last opening (a queued respec) may
+  // be done or moot since (227).
+  const opened = useRef(false);
+  if (!opened.current) {
+    opened.current = true;
+    live.flash = null;
+  }
   const redraw = () => setTick((x) => x + 1);
   const tpFree = cx.free;
   const nextCost = num(cx.next_cost);
@@ -637,7 +644,7 @@ function Cortex({ s }: { s: Store }) {
             <span class="cx-dim">free</span>
           </span>
         )}
-        <span title={`The next talent point at ${fmt(nextCost)} Insight: points come from Insight held, so spending one costs no Insight`}>
+        <span title={`The next talent point comes at ${fmt(nextCost)} more Insight than the last: points come from Insight held, so spending one costs no Insight`}>
           Next <b id="cortex-next">{held(cx.to_next)}</b>{' '}
           <span class="cx-track">
             <span class="cx-fill" style={{ width: `${nextCost > 0 ? (100 * num(cx.next_progress)) / nextCost : 0}%` }} />

@@ -8,7 +8,7 @@
 
 import { useEffect, useRef } from 'preact/hooks';
 import type { ScoutView, SwarmView, View } from '../engine';
-import { mult, num, small } from '../format';
+import { mult, num, small, span } from '../format';
 import type { Store } from '../store';
 import { DEFS, LOOK, defIndex } from './battleData';
 import { drawBackdrop, drawEarth, drawMoon, drawUnit } from './battleDraw';
@@ -46,7 +46,6 @@ function at(sw: SwarmView, u: { from: number; site: number; depart: number; land
 }
 
 const year = (sw: SwarmView, v: View, day: number) => v.saga.start_year + Math.floor(day / sw.days_per_year);
-const years = (sw: SwarmView, days: number) => days / sw.days_per_year;
 
 function draw(ctx: CanvasRenderingContext2D, w: number, h: number, sw: SwarmView, now: number) {
   drawBackdrop(ctx, w, h);
@@ -154,7 +153,6 @@ function Field({ sw }: { sw: SwarmView }) {
 function ScoutRow({ sw, s }: { sw: SwarmView; s: ScoutView }) {
   const there = sw.sites[s.site]?.name ?? '?';
   const where = s.land <= sw.day ? `scanning ${there}` : `jumping to ${there}`;
-  const left = years(sw, s.escapes - sw.day);
   return (
     <div class="space-scout" data-testid={`space-scout-${s.number}`}>
       <div class="space-scout-head">
@@ -168,7 +166,7 @@ function ScoutRow({ sw, s }: { sw: SwarmView; s: ScoutView }) {
       <Bar frac={Number(s.hull) / Number(s.max_hull)} tone="adv" label={`hull ${num(s.hull, 0)} / ${num(s.max_hull, 0)}`} />
       <div class="muted small">
         {s.ships_here > 0 ? `${s.ships_here} warships here, ${small(s.damage_per_day, 2)} hull a day` : 'no warship here yet'} · teleports away in{' '}
-        {small(left)} years
+        {span(s.escapes - sw.day, sw.days_per_year)}
       </div>
     </div>
   );
@@ -191,7 +189,7 @@ export function SpaceView({ s }: { s: Store }) {
         <div class="space-block">
           <div class="battle-label">{year(sw, v, day)}</div>
           <div class="muted small">
-            {v.saga.days_left != null ? `${num(years(sw, v.saga.days_left), 1)} years to the arrival (${v.saga.arrival_year})` : ''}
+            {v.saga.days_left != null ? `${span(v.saga.days_left, sw.days_per_year)} to the arrival (${v.saga.arrival_year})` : ''}
           </div>
         </div>
         <div class="space-block" data-testid="space-intel">
@@ -265,7 +263,7 @@ export function SpaceView({ s }: { s: Store }) {
               .map((g) => (
                 <div key={g.number} class="small">
                   {DEFS[defIndex(g.kind)]?.name ?? g.kind} #{g.number}: {g.outcome === 'destroyed' ? 'destroyed' : 'teleported away'} in {year(sw, v, g.left)},
-                  after {small(years(sw, g.left - g.arrived))} years
+                  after {span(g.left - g.arrived, sw.days_per_year)}
                 </div>
               ))}
           </div>

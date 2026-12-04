@@ -1569,7 +1569,8 @@ async function everyPanel() {
       .slice(act2 - 1)
       .flatMap((e) => (e.unlocks ?? []).filter((u) => u.type === 'enable_nav_panel').map((u) => u.panel)),
   );
-  const act1 = content('nav.json').map((n) => n.id).filter((id) => !laterPanels.has(id));
+  // A tile shown by a later career flag (Space: `scouts_seen`, 225) is not Act 1's either (227).
+  const act1 = content('nav.json').filter((n) => n.visible?.flag !== 'scouts_seen').map((n) => n.id).filter((id) => !laterPanels.has(id));
   const missing = act1.filter((id) => !tiles.includes(id));
   check(!missing.length, `all ${act1.length} Act 1 nav tiles (content/nav.json) reachable: ${tiles.join(', ')}${missing.length ? `; missing ${missing.join(', ')}` : ''}`);
   check(!(await evaluate(`document.querySelector('.status').textContent`)).includes('CHEATED'), 'the bottom bar shows no CHEATED tag');
@@ -1627,10 +1628,15 @@ async function speedsAndSaves() {
   await setValue('#scenario', 'rich');
   await click('#start-scenario');
   check((await day()) === 0 && /Started scenario rich/.test(await noticeText()), 'debug menu starts scenario rich');
-  // Act 1's speeds (Matt, 2026-11-26): 50x and 200x wait for Accelerated Scheduling.
+  // Act 1's speeds (Matt, 2026-11-26): 50x and 200x wait for Accelerated Scheduling. The
+  // Cheats menu's fast-speeds switch (216, on by default with cheats) offers them too: off
+  // for this check, back on after (227: e2e read 0,1,3,10,50,200 since 216).
+  const fastCheat = await evaluate(`document.getElementById('fast-cheat')?.checked ?? false`);
+  if (fastCheat) await click('#fast-cheat');
   const offered = () => evaluate(`[...document.querySelectorAll('#speeds button')].map((b) => b.dataset.speed).join(',')`);
   const slow = await offered();
   check(slow === '0,1,3,10', `without Accelerated Scheduling the speeds are pause, 1x, 3x and 10x: ${slow}`);
+  if (fastCheat) await click('#fast-cheat');
   await programOrder(false);
   await speedRates([[1, 3], [3, 2], [10, 2]]);
   const paused = await day();

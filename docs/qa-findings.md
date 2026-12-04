@@ -8,9 +8,9 @@ The checker that finds most of these is `web/scripts/qa.mjs` ([web/TESTING.md](.
 
 ## Fixed
 
-Rows 1-170 (bug hunts 007 to 165) are fixed, summarized here by kind so a hunt doesn't
+Rows 1-179 (bug hunts 007 to 204) are fixed, summarized here by kind so a hunt doesn't
 re-report them; the full rows are in git history (rows 1-77: this file before 032; 78-93:
-before 090; 94-116: before 122; 117-125: before 134; 126-145: before 165; 146-170: before 204). A new fixed row continues the table below, and a later prune folds it here.
+before 090; 94-116: before 122; 117-125: before 134; 126-145: before 165; 146-170: before 204; 171-179: before 227). A new fixed row continues the table below, and a later prune folds it here.
 
 - **Numbers and text** (#3, 13, 20, 32, 44, 45, 47, 53, 54, 64, 70): `num()` rounding and
   separators; signed ideology scores and next-rank targets; one floored `ranPercent`; "had"
@@ -40,39 +40,23 @@ before 090; 94-116: before 122; 117-125: before 134; 126-145: before 165; 146-17
   assignments stay and a short day runs `min(assigned, working)`; "Boredom cap"; pad pause and
   1-based pad errors; Short of inputs only below a full run.
 - **Checker flakes** (#76): the e2e theme-layout check compares from the top.
-- **Rows 78-93:** a notice over a takeover; Projects' Max then − sends six places; Load and
-  Fund verbs not pickable with nothing to name; Three Voices' rank progress; flag rewards' `text`;
-  faked bold (h4, Plex Mono 600); eight speed buttons at 1280; the left column's scrollbar
-  room; Saga bars' own width; Esc behind the summary; 1.1 Online's pin names Sell Cloud Compute; the
-  20-day average a true mean; Story by day; overclock `{days}`; "the next day"; `{rate}` as
-  Stats rounds it.
-- **Rows 94-116:** e2e's "if held" reads the check mark only; Esc and Enter under a story
-  modal (no view closed, one page a click or key, the button focused on every page); a
-  beat or Add to Program ignores clicks 0.5 s after a modal; a modal on the day its quest
-  changed at any speed; Esc in a Programs number box keeps the number; a same-number edit
-  sends nothing; Text / Blocks toggle and medal star contrast; faked bold on act bands, a
-  Ready pad and "complete"; compact nav tiles at 1920; a cut program line's title; the boot
-  line removed; the Programs status strip's boredom bar; qa's false findings and run 1's
-  Full Load; Run by hand's rows (moot since 091).
-- **Rows 117-125:** a held project −/+ from 0 (pointer capture, the status line always
-  there); a popup's OK double-click reaching under it (0.5 s page-wide guard); scope icon
-  contrast; faked Rajdhani 400 and Plex 700; a Story card's cut first line; e2e's popup
-  picture wait; Jump ahead refused under a popup; the summary's backdrop over a reload; gray
-  skipped repeat dots.
-- **Rows 126-145:** the status bar's date slot; the summary's "ended on" date; the last
-  boredom phase's `{rate}`; popup keys per timeline (`runTag`); Sell's refund wording; Dome
-  relief, base growth and Foundation Grant wording; signed ideology figures; a Dome's
-  between-days rank becoming the career best; hh-sim `vs-human`/`axes` edges; `prose.py`'s
-  BOM and `#` lines; qa's program letters; a sell-out double-click buying back; the library's
-  save name per tab and run; e2e section 7; 1.5's reward and Electrochemistry wording;
-  building cards' effective values.
-- **Rows 146-170 (165):** "<0.1" for tiny speculator figures; tracker, "Show all" and
-  pressure-label contrast; a jump with the autoplayer on plays on past its popups; a failed
-  checkpoint Load keeps the log, another revision's not loadable; the summary's Continue
-  double-click; the victory Ending (no modal, "Keep the base running."); a fold keeps a new
-  Buildings section; debug scenario speed clamped; hh-sim `search`/`playlog`/`axes` edges;
-  Arbitrage, Cloud Compute and Sell all wording; medium and casual idle with an ideology;
-  Recent Activity's timeline and Earth tech ids.
+- **Rows 78-125:** notices over takeovers; Projects' Max then −; verbs with nothing to name;
+  rank progress; faked bold (h4, act bands, Plex Mono 600, Rajdhani 400, Plex 700); speed
+  buttons, nav tiles and scrollbar room at 1280 and 1920; Esc and Enter under a story modal
+  (one page a click, the button focused); clicks 0.5 s after a modal; a modal on its quest's
+  day at any speed; Programs number boxes and same-number edits; contrast of toggles, stars
+  and scope icons; a held project −/+ from 0; Jump ahead under a popup; `{rate}`, `{days}`
+  and 20-day means; qa's and e2e's false findings.
+- **Rows 126-170:** the status bar's date slot and the summary's date; popup keys per
+  timeline (`runTag`); Sell, Dome, Grant, Arbitrage and Cloud Compute wording; signed ideology
+  figures; a Dome's between-days rank; hh-sim `vs-human`/`axes`/`search`/`playlog` edges;
+  `prose.py`'s BOM; double-clicks on a sell-out and the summary's Continue; library save
+  names; card values; "<0.1" figures; tracker contrast; jumps with the autoplayer on;
+  checkpoint Loads; the victory Ending; debug speed clamps; Recent Activity's raw ids.
+- **Rows 171-179 (204):** the live autoplayer and Set current quest past Act 1; Set current
+  quest's scout locking the game, Stop; a hand retirement waking the autoplayer; hh-sim
+  `strategy` and `checkpoints vs` edges; two checkpoint picks in a row; qa and e2e stopped at
+  the Timeline tile; the autopilot's Everything meeting side content.
 
 Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_replays_…`,
 `a_partial_pass_building_that_ran_in_full_is_not_starved`, `unpaid_upkeep_withholds_…`,
@@ -81,19 +65,22 @@ Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_rep
 *breakdown*, *hidden*, *unread*, *storage blocked*, *autoplayer* and *ending* checks, contrast.mjs,
 `an_unreadable_prior_action_is_listed_not_fatal`, `an_ideology_from_a_fresh_game_still_builds`.
 
-New fixed rows go in a table here (the next is 180): `| # | Finding | Fix | Guard |`.
+New fixed rows go in a table here (the next is 192): `| # | Finding | Fix | Guard |`.
 
 | # | Finding | Fix | Guard |
 |---|---|---|---|
-| 171 | The live autoplayer and Set current quest past Act 1 (since 200): no goal, no later-act hand; it sat at 2.1 | `acts=9` in `live::spec` | `the_live_players_play_past_act_1` |
-| 172 | Set current quest's scout left the game unlocked (speeds, hand actions, accelerators, Autoplay On), so the real run started elsewhere or not at all; Stop did nothing | Counts as the autopilot; Stop ends it | qa *saved checkpoints* |
-| 173 | A hand retirement didn't wake the autoplayer (Casual idle up to 110 days) | Wakes as after a forced one | none (UI) |
-| 174 | hh-sim `strategy`: `--axis`, `--seeds`, `--runs` clamped silently (`--axis 4 --write` hit the Rationalist); `show` of a missing file silent; the other command's options ignored; a bad `--file` named as the game's | Usage errors | hh-sim `cli` |
-| 175 | `checkpoints vs ID_<seed>` (`read --dump`) played the career's strategies | ID's | none |
-| 176 | Wording: "stale: rules 63" on 63 (config); override tooltip ids; `strategy read`'s "goal paid" 400%; a faked 700; stale scaffold, commands, planner, agents, checkpoints docs | Reworded | none |
-| 177 | qa: audited under Act 1's scene (~90 false *hidden*), stopped at the Timeline tile (since 179, no pass reached the ending), a relative `HH_SIM`; Earth Tech's labels as overflow. e2e: waited for a Timeline panel, read the mock tiles and Cheats' later act bands as the game's, a font swap as a theme move | Fixed in qa, e2e | qa, e2e |
-| 178 | Two checkpoint picks in a row: whichever file came first loaded | The last wins | 204's `odd_input.mjs` |
-| 179 | The debug autopilot's Everything never ended: no driver met side content (M7, M10, M12, 1.b, 1.d) since 200 (204) | The side driver, first in its list (206) | `a_fresh_career_on_the_autopilot_reaches_every_step` (slow lane) |
+| 180 | Act 2: a scout wave, an escape or an Earth Tech upgrade in a retirement's gap never showed in Recent Activity (noted into the ended run's feed) | It opens the new run's feed, dated day 0 | `a_wave_in_the_gap_opens_the_new_runs_feed` |
+| 181 | A double-click's second click (the arrival's Continue, the fall's last page) or a click as a run summary came up could close the timeline or run summary unread | Both Continues ignore a click 0.5 s after the screen moved | 227's `odd_act2.mjs` |
+| 182 | Earth Tech's "Upgrade reached" popup drew over every modal | Under them | none |
+| 183 | The Cortex kept the last opening's line ("Respec queued…") after it was done or moot | Each opening starts on the hint | none |
+| 184 | The Cortex's Next tooltip named the step as the total ("at 1,000 Insight" with 1,500 held) | "…1,000 more than the last" | none |
+| 185 | Replaying First Contact from Story's Scenes jumped to the Space screen | A replay ends where it was played from | none |
+| 186 | Faked weights in Earth Tech (names, Pick one, cards) and the battle's wave title | Bundled ones | qa *assets* |
+| 187 | At 1280 the Ideology section's scores were cut ("−1,360 / −1,800") | Rank and multiplier wrap first | qa *overflow* |
+| 188 | "(0.0 years)" in the arrival's last 18 days, "teleports away in 1 years", "after 0 years" | Days under a year (`span`) | `npm run unit` |
+| 189 | Earth Tech card's "Placeholder: numbers" under 4.5:1 in both themes | Darker / lighter | qa *contrast* |
+| 190 | Cheats on at 1280: "Click through" past the window's edge, the boredom label cut (204's deferred row) | Under 1600 px: narrower rates, the selects' words dropped | qa *overflow* |
+| 191 | qa: no pass reached the ending since 216 (2.11 Silenced can't be met), no Act 2 coverage. e2e: Space as an Act 1 tile, the fast-speeds cheat as Accelerated Scheduling. Two "Timeline" tiles with cheats on | qa stops at that wall, plays Act 2; e2e fixed; "Timeline mock" | qa, e2e |
 
 ## Deferred (Matt's decisions)
 
@@ -108,7 +95,7 @@ New fixed rows go in a table here (the next is 180): `| # | Finding | Fix | Guar
 | "Output at cap" beside its resource at 0: the stall is judged before production | A rules item for the balance work (Matt) |
 | After a timeline ends, Blueprint Archive (and Conditional Logic, the Telescope) is offered again; funding it gives nothing new | Hide a project whose effects are all spent, or say so on its card |
 | A Blocks number box being typed in keeps its draft on its row index: an instruction inserted above it (keyboard focus only) moves the draft to another line | Key the rows by a stable id |
-| qa once (090, seed 45 at 1280): the debug autopilot's Everything reached super timeline 4 and the page answered nothing for 30 s, so the pass never reached the ending; the same seed passed on a rerun | Debug only; if it recurs, have the autopilot yield between chunks in late timelines |
+| The debug autopilot's Everything plays its whole budget (~8 minutes, 50+ timelines) against 2.11 Silenced, which no battle can meet yet (227; qa stops it there) | Stop it in the page after a stall, as Set current quest does |
 | A refusal notice stays up until the next accepted action or its ×, across days and a retirement (seen 160 days on, under 089's since-removed Run) | Clear it at a run's end, or fade it after ~5 s |
 | A program's tab light is red on a run's first day (and a scenario's start) before any day has run: "no steps ran", nothing wrong yet | No light (or a gray one) until the run's first day has played |
 | A Buildings section keeps its header after its last card is sold (bonus copies of a building not yet unlocked) | Size sections by unlocked buildings only, as the ruling says |
@@ -116,9 +103,14 @@ New fixed rows go in a table here (the next is 180): `| # | Finding | Fix | Guar
 | The autoplayer's On/Off mashed saves one identical checkpoint per Off, pushing older ones out of the 10 kept | Skip a checkpoint at the newest one's tick |
 | `playlog`/`vs-human` say the autoplayer "played to tick N+1" on a checkpoint's log | Print the logged handover tick |
 | None of Matt's play logs (rules 45 and older) replays on this build, and `vs-human --skilled` (131) runs on none of them: a 130 build (`baseline.py`) has no `--skilled` (134) | Fine for `playlog`; for `--skilled`, play a fresh career on the current build |
+| A forced retirement under five years before the arrival skips its run summary (the gap stops on the arrival's eve and the same tick falls); a hand one shows it (227's `odd_act2.mjs` E) | Keep the run's record through the fall and show its summary first (my pick); or stop the gap a day earlier (a rules change) |
+| Timeline 1's credit and investment records count Act 1's runs (the career's lifetime totals, never reset at the reveal), so a later timeline, starting from 0, can hardly beat them (227) (Matt's call) | Count from the reveal, if "one timeline" means Act 2's calendar |
+| Bulk Orders' start-of-run grant counts as credits earned (best run, credit quests, the timeline record); starting credits don't (227) (Matt's call) | Grant it as starting credits are, if the placeholder talent stays |
+| On the arrival's eve every per-day rate reads 0 (the view takes the fall for a retirement); Earth Tech's rates are the last played day's: 0 on a run's first day, and a funnel step while paused shows none (227) | Read the fall from `saga.ended`; project the funnel |
+| A jump or a background tab's catch-up past 2160 shows First Contact's slides only after the whole chunk, years on (`advance_run` doesn't stop at a wave or a year scene) (227) | Stop a chunk at a scene trigger, as at a fall |
+| The status bar counts years within the run ("Year 3, day 40") while the calendar strip says 2134 (227) (Matt's call) | The calendar year in Act 2 |
 | `run3_telescope`'s seeds all play one game (its run 3 draws no randomness: no pads), so its 6-seed search and held-out reads are one sample (204) | Search it on one seed, or perturb the start per seed |
 | A planner `fit=N` knob is ignored wherever stored strategies play (the run's strategy overwrites it) (204) | Refuse `fit` beside `strat`, or let the knob win |
-| Cheats on at 1280: the autoplayer's toolbar squeezes the status bar's bars, so a four-digit boredom cap cuts the label ("1,077 / 1,1") (204) | A min width on the bars; the toolbar's labels shorter |
 
 ## Won't fix
 

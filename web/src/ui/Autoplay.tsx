@@ -29,8 +29,8 @@ export function AutoplayBar({ s }: { s: Store }) {
         Autoplay {autoplay.on ? 'On' : 'Off'}
       </button>
       {info.params.map((p) => (
-        <label key={p.id}>
-          {p.label}{' '}
+        <label key={p.id} title={p.label}>
+          <span class="ap-word">{p.label} </span>
           <select
             id={`autoplay-${p.id}`}
             value={autoplay.params[p.id]}

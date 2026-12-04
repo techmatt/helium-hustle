@@ -40,6 +40,15 @@ export function num(x: Fx | number, digits = 1): string {
 /** `num`, but a positive figure too small to show reads "<0.1" (at 1 digit), never "0":
  * a speculator pool of 0.04 still draws Disrupt Speculators first, and an arrival odds of
  * 0.03% still says one may come (165). Under 10, `digits` places; from 10 up, whole. */
+/** A stretch of calendar days in words: "1 day", "140 days" under a year, then years to one
+ * decimal ("2.3 years"); never "0.0 years" or "1 years" (227). Display only: the engine's
+ * year length is passed in. */
+export function span(days: number, daysPerYear: number): string {
+  const d = Math.max(0, Math.round(days));
+  if (d < daysPerYear) return `${d} day${d === 1 ? '' : 's'}`;
+  return `${(d / daysPerYear).toFixed(1)} years`;
+}
+
 export function small(x: Fx | number, digits = 1): string {
   const n = typeof x === 'number' ? x : Number(x);
   const s = num(n, n < 10 ? digits : 0);

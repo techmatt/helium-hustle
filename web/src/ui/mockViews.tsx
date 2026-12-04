@@ -10,7 +10,9 @@ import { TimelineView } from './TimelineView';
 import { timelineSource, viewsMock } from './viewsMock';
 
 /** The tile: its id, name and nav icon. */
-export const MOCK_TILES: { id: string; name: string; icon: string }[] = [{ id: 'timeline_view', name: 'Timeline', icon: 'timeline' }];
+/** Named apart from the real Timeline panel's tile (216), which has the same icon (227: two
+ * tiles both read "Timeline" with cheats on). */
+export const MOCK_TILES: { id: string; name: string; icon: string }[] = [{ id: 'timeline_view', name: 'Timeline mock', icon: 'timeline' }];
 
 export function mockTilesShown(s: Store): boolean {
   return s.cheatsEnabled && viewsMock.scenario !== 'act1';

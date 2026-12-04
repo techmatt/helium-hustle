@@ -3,7 +3,7 @@
 // has; every number and rule comes from the engine. (Earth Tech: EarthTechView.tsx.)
 
 import type { EndSummary, View } from '../engine';
-import { capitalize, num, slotLetter } from '../format';
+import { capitalize, num, slotLetter, span } from '../format';
 import { panelEntries } from './resourceOrder';
 import { act, type Store } from '../store';
 import { Bar, ResChip, Section, name } from './common';
@@ -29,11 +29,6 @@ function Head({ title }: { title: string }) {
 
 // ---- Calendar strip ------------------------------------------------------------
 
-/** Years, one decimal (display only; the engine's year length). */
-function years(days: number, perYear: number): string {
-  return (days / perYear).toFixed(1);
-}
-
 /** "Timeline N · 2134 · the swarm arrives 2200 (66 years)", from Act 2 on (216: the arrival
  * date shows from Act 2's start in timeline 1 and from the first day of every later one). */
 export function CalendarStrip({ v }: { v: View }) {
@@ -49,7 +44,7 @@ export function CalendarStrip({ v }: { v: View }) {
         'the swarm is gone'
       ) : left > 0 ? (
         <span data-testid="calendar-arrival">
-          the swarm arrives {g.arrival_year} ({years(left, g.days_per_year)} years)
+          the swarm arrives {g.arrival_year} ({span(left, g.days_per_year)})
         </span>
       ) : (
         <span class="neg">the swarm is here</span>
@@ -213,7 +208,7 @@ export function Timeline({ s }: { s: Store }) {
             <tbody>
               <tr>
                 <td>The swarm arrives</td>
-                <td class="num">{`${g.arrival_year} (in ${years(g.days_left ?? 0, g.days_per_year)} years)`}</td>
+                <td class="num">{`${g.arrival_year} (in ${span(g.days_left ?? 0, g.days_per_year)})`}</td>
               </tr>
               <tr>
                 <td>Credits earned this timeline</td>

@@ -381,7 +381,20 @@ export function sceneForAct(act: number): SceneView | undefined {
  * a transition. */
 export function replayScene(id: string): void {
   const s = allScenes().find((x) => x.id === id);
-  if (s) showPages(anyScenePages(s));
+  if (!s) return;
+  showPages(anyScenePages(s));
+  // A replay ends where it was played from, not where the scene leads in play (227:
+  // First Contact's replay from Story opened Space).
+  if (store.storyPages.length > 0) replaying = true;
+}
+
+/** The pages showing are a replay from Story's Scenes: their end does nothing more. */
+let replaying = false;
+
+/** What a story chain's end leads to (`afterStory`), unless the chain was a replay. */
+function storyEnded(id: string): void {
+  if (replaying) replaying = false;
+  else afterStory(id);
 }
 
 /** The big beats this career has played (Story's Scenes, 215), in content order. */
@@ -411,7 +424,7 @@ export function skipScene(): void {
   playlog.log('scene_skipped', { id: first.quest });
   if (store.storyPages.length === 0) {
     storyDone();
-    afterStory(first.quest);
+    storyEnded(first.quest);
     return;
   }
   emit();
@@ -472,7 +485,7 @@ export function nextStoryPage(): void {
   if (p && store.storyPages.length === 0) {
     playlog.log('story_read', { id: p.quest });
     storyDone();
-    afterStory(p.quest);
+    storyEnded(p.quest);
     return;
   }
   emit();
@@ -590,6 +603,9 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
     // A run just ended: show its summary with the clock stopped; Continue plays the new
     // run at 1x, whatever speed was set before (Matt, 117).
     store.summary = v.last_run;
+    // It comes up under a pointer aiming at something else: its Continue ignores a click
+    // for a moment (227).
+    movedAt = performance.now();
     backdropState = endedState;
     store.backdrop = endedState ? engine.view(endedState) : null;
     justEnded = store.backdrop;
@@ -607,6 +623,7 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
     // A fall (216): the battle at the arrival takes over, then the fall's story, then the
     // timeline summary; the clock is held throughout and Continue plays on at 1x.
     store.fall = { phase: v.saga.last_end.end.battle_seed !== null ? 'battle' : 'summary', summary: v.saga.last_end };
+    movedAt = performance.now();
     holdClock();
     resumeSpeed = 1;
     playlog.log('fall', { timeline: v.saga.last_end.end.number, year: v.saga.last_end.end.year, outcome: v.saga.last_end.end.outcome });
@@ -865,6 +882,7 @@ export function newGame(seed: string, scenario: Scenario | null, why = 'new game
   if (sessionOpen) playlog.log('session_start', sessionFields('new'));
   clearSummary();
   store.storyPages = [];
+  replaying = false;
   // The old game's fall (its battle, story or summary) goes with it (216's review).
   store.fall = null;
   clearTold(told);

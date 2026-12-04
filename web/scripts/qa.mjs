@@ -44,7 +44,9 @@
 //   memory     JS heap growth over a pass past HEAP_GROWTH_MB (before the autopilot's
 //              Everything; past HEAP_ENDED_MB with its finished career), a save over 2 MB
 //   ending     the pass never reached the ending (it stopped, or the autopilot fell short):
-//              its summary line says NEVER REACHED THE ENDING, report.json `ended: false`
+//              its summary line says NEVER REACHED THE ENDING, report.json `ended: false`;
+//              while Act 2's arrival battle can't be won (216), the end is 2.11 Silenced,
+//              where the autopilot is stopped (`ended: "wall"`)
 // It writes `<out>/report.json`, one PNG per moment in `<out>/<seed>-<width>-<theme>/`, and
 // `<out>/contact-<seed>-<width>-<theme>.png` (a contact sheet of that pass). Exits 1 on any
 // counted finding.
@@ -94,7 +96,9 @@ const FAST = 10;
  * (HH_AUTOPLAY=skilled|medium|casual: cheats on, Off and On again every 3 minutes). */
 const AUTOPLAY = process.env.HH_AUTOPLAY ?? '';
 /** Nav tiles that open a takeover (`[data-takeover]`), not a `data-panel`. */
-const TAKEOVER_TILES = ['programs', 'timeline_view', 'earth_lab'];
+const TAKEOVER_TILES = ['programs', 'timeline_view', 'earth_lab', 'space'];
+/** HH_ACT2=only: each pass plays only the Act 2 phase (227). */
+const ACT2_ONLY = process.env.HH_ACT2 === 'only';
 /** Run 1's speed: 10x by default; 3 plays it as a person would (about 3 minutes to a shipment). */
 const RUN1_SPEED = Number(process.env.HH_SPEED ?? FAST);
 /** The quests while Programming is not yet on sale (it goes on sale as 1.5 Friends in High Places starts). */
@@ -627,6 +631,11 @@ async function pass(seed, width, theme, others = []) {
     // retirement after the late phase from ever coming.
     const card = (sel) => evaluate(`[...document.querySelectorAll(${q(sel)})].find((c) => c.dataset.id !== 'cheat_building')?.dataset.id ?? null`);
     let id = await card('.card.building.can-buy');
+    // Every card short of land only (late, rich in credits: 204, 227): buy land first, as a player would.
+    if (!id && (await evaluate(`!document.querySelector('[data-testid="buy-land"]')?.disabled`))) {
+      await click('[data-testid="buy-land"]', 'buy land');
+      id = await card('.card.building.can-buy');
+    }
     // Run 2 (research wiped) offers the Solar Panel and Data Center only, both short of
     // titanium or circuits a run doesn't start with (074): nothing to probe there.
     if (!id) return when === 'run2' ? undefined : note('input', `card probe (${when}): no affordable card`);
@@ -1155,7 +1164,197 @@ async function pass(seed, width, theme, others = []) {
     if (r !== null && now - r > 1) note('input', `story modal: it came ${now - r} days after its quest completed (day ${r} -> ${now})`);
   };
 
+  /** Act 2 (227): from 1.6's saved checkpoint, its quest completed (the calendar starts in
+   * 2120), the calendar jumped as a player's years go by (boredom held at 0, one hand
+   * retirement), each screen audited on the way: every panel and takeover in Act 2, First
+   * Contact's slides, Space (scouts, intel, Earth concern), Earth Tech (the funnel), the
+   * arrival's battle, the timeline summary and timeline 2 from 2100. */
+  const act2Probe = async () => {
+    phase('Act 2');
+    const year = () => evaluate(`Number(document.querySelector('[data-testid="calendar-year"]')?.textContent ?? -1)`);
+    const timeline = () => evaluate(`Number((document.querySelector('[data-testid="calendar-strip"]')?.textContent ?? '').match(/Timeline (\\d+)/)?.[1] ?? -1)`);
+    const text = (sel) => evaluate(`document.querySelector(${q(sel)})?.textContent ?? null`);
+    const navs = () => evaluate(`[...document.querySelectorAll('.nav-tile')].map((t) => t.dataset.nav)`);
+    const seen = new Set();
+    /** Every panel and takeover not yet looked at in Act 2, each audited. */
+    const looks = async (when) => {
+      for (const id of await navs()) {
+        if (seen.has(id)) continue;
+        seen.add(id);
+        try {
+          await panel(id);
+          await capture(`act2-${when}-${id}`);
+          if (TAKEOVER_TILES.includes(id)) await key('Escape', 'Escape');
+        } catch (e) {
+          note('input', `Act 2 ${when}: the ${id} tile: ${String(e).slice(0, 120)}`);
+        }
+      }
+    };
+    /** Clicks through what a player would: scenes (each captured once), story pages, a
+     * run summary, the arrival's battle (timed) and the timeline summary. */
+    const sceneSeen = new Set();
+    const clear = async (until = async () => false) => {
+      for (let i = 0; i < 80; i++) {
+        if (await until()) return;
+        if (await exists('[data-testid="arrival-continue"]')) {
+          await capture('act2-arrival');
+          const t0 = Date.now();
+          await waitFor(`!document.querySelector('[data-testid="arrival-continue"]').disabled`, 'the arrival battle ends', 90000);
+          if (Date.now() - t0 > 60000) note('input', `the arrival's battle took ${Math.round((Date.now() - t0) / 1000)} s to let Continue`);
+          await capture('act2-arrival-ended');
+          await click('[data-testid="arrival-continue"]', 'the arrival Continue');
+        } else if (await exists('[data-testid="timeline-summary"]')) {
+          await capture('act2-timeline-summary');
+          await click('[data-testid="continue-timeline"]', 'the timeline summary Continue');
+        } else if (await exists('[data-testid="scene"]')) {
+          const s = ((await text('[data-testid="scene"]')) ?? '').slice(0, 40);
+          if (!sceneSeen.has(s)) {
+            sceneSeen.add(s);
+            await capture(`act2-scene-${sceneSeen.size}`);
+          }
+          await click('[data-testid="scene"]', 'scene slide');
+        } else if (await exists('[data-testid="story-modal"]')) {
+          const id = await evaluate(`document.querySelector('[data-testid="story-modal"]').dataset.quest`);
+          if (!sceneSeen.has(id)) {
+            sceneSeen.add(id);
+            await capture(`act2-story-${id}`);
+          }
+          await click('[data-testid="story-next"]', 'story next');
+        } else if (await exists('[data-testid="summary"]')) {
+          await capture('act2-run-summary');
+          await click('[data-testid="continue"]', 'the run summary Continue');
+        } else break;
+        await sleep(250);
+      }
+    };
+    const jump = async (days) => {
+      await evaluate(`window.hhDebug.cheat({ kind: 'set_boredom', amount: '0' })`);
+      await evaluate(`window.hhDebug.jump(${days})`);
+      await sleep(300);
+      // A jump's own compute is no frame gap a player sees at speed (qa-findings, input and clock).
+      await evaluate('window.__qaFrames && (window.__qaFrames.worst = 0)');
+    };
+    const concern = async () => {
+      const t = (await text('[data-testid="space-concern"]')) ?? '';
+      const m = t.match(/\((\d+)%\)/);
+      return { pct: m ? Number(m[1]) : -1, text: t };
+    };
+    try {
+      await page.cheats();
+      await setValue('#set-quest', 'qdeep_space_telescope');
+      await sleep(3000);
+      await waitFor(READY, '1.6 checkpoint', 20000);
+      await evaluate(FRAMES);
+      await sleep(500);
+      await clear();
+      await evaluate(`window.hhDebug.cheat({ kind: 'complete_quest' })`);
+      await sleep(400);
+      await clear();
+      // The cheat completes 1.6 between days: the calendar starts with the next day.
+      await jump(1);
+      await clear();
+      await speed(0);
+      const y0 = await year();
+      if (y0 !== 2120 || (await timeline()) !== 1) note('text', `Act 2 begins in ${y0}, timeline ${await timeline()} (2120, timeline 1 expected)`);
+      await capture('act2-start');
+      await looks('start');
+      // Earth Tech's funnel: a step up shows a new rate, a step down restores it. Its rate is
+      // the last played day's (a step while paused shows once a day plays: qa-findings' deferred row).
+      // Science grows from 0 the first days, so the read is the next day's.
+      if ((await navs()).includes('earth_lab')) {
+        await panel('earth_lab');
+        const r0 = await text('[data-testid="et-funnel-rate"]');
+        if (await exists('[data-testid="et-funnel-up"]')) {
+          await click('[data-testid="et-funnel-up"]', 'the funnel up');
+          await jump(1);
+          const r1 = await text('[data-testid="et-funnel-rate"]');
+          await capture('act2-funnel-up');
+          await click('[data-testid="et-funnel-down"]', 'the funnel down');
+          await jump(1);
+          const r2 = await text('[data-testid="et-funnel-rate"]');
+          if (r1 === r0 || r2 !== r0) note('input', `Earth Tech's funnel: ${r0} -> up ${r1} -> down ${r2}`);
+        }
+        await key('Escape', 'Escape');
+      }
+      // The years to First Contact (2160), one hand retirement on the way.
+      const contact = async () => /nobody built/.test((await text('[data-testid="scene"]')) ?? '');
+      let retired = false;
+      let met = false;
+      for (let i = 0; i < 400 && !met; i++) {
+        const y = await year();
+        if (!retired && y >= 2153) {
+          retired = true;
+          await panel('retirement');
+          if (await evaluate(`!document.querySelector('[data-testid="retire"]')?.disabled`)) {
+            await click('[data-testid="retire"]', 'retire');
+            await sleep(250);
+            await click('[data-testid="retire-confirm"]', 'retire confirm');
+            await sleep(250);
+            await clear();
+            await looks('run-2');
+          }
+          continue;
+        }
+        await jump(y < 2159 ? 200 : 5);
+        met = await contact();
+        if (!met) await clear(contact);
+        met = await contact();
+      }
+      if (!met) note('input', `Act 2: no First Contact by ${await year()}`);
+      else {
+        await capture('act2-first-contact');
+        await clear(() => exists('[data-testid="space-view"]'));
+        if (!(await exists('[data-testid="space-view"]'))) await click('.nav-tile[data-nav="space"]', 'open Space');
+        await waitFor(`!!document.querySelector('[data-testid="space-view"]')`, 'Space', 3000);
+        const c = await concern();
+        if (c.pct < 10 || c.pct > 11) note('text', `Earth concern at the first scout reads "${c.text}" (10% expected)`);
+        await capture('act2-space-first-scout');
+        await key('Escape', 'Escape');
+      }
+      seen.clear();
+      await looks('contact');
+      // On to the arrival and the fall.
+      for (let i = 0; i < 80 && (await timeline()) < 2; i++) {
+        await jump(365);
+        await clear(async () => (await timeline()) >= 2);
+      }
+      await clear();
+      const t2 = await timeline();
+      const y2 = await year();
+      if (t2 !== 2 || y2 !== 2100) note('text', `after the fall: timeline ${t2}, ${y2} (timeline 2 in 2100 expected)`);
+      await capture('act2-timeline-2');
+      seen.clear();
+      await looks('t2');
+      if (await exists('[data-takeover-button="cortex"]')) {
+        await click('[data-takeover-button="cortex"]', 'open the Cortex');
+        await waitFor(`!!document.querySelector('[data-takeover="cortex"]')`, 'the Cortex', 5000);
+        await knownFrame('opening the Cortex');
+        await capture('act2-t2-cortex');
+        await key('Escape', 'Escape');
+        await knownFrame('closing the Cortex');
+      }
+      await click('.nav-tile[data-nav="space"]', 'open Space');
+      await waitFor(`!!document.querySelector('[data-testid="space-view"]')`, 'Space', 3000);
+      const c2 = await concern();
+      if (c2.pct !== 10) note('text', `timeline 2's Earth concern reads "${c2.text}" in 2100 (10% expected)`);
+      await key('Escape', 'Escape');
+    } catch (e) {
+      note('input', `the Act 2 probe: ${String(e).slice(0, 200)}`);
+      await capture('act2-failure').catch(() => {});
+    }
+    try {
+      await page.debugMenu();
+      if (await evaluate(`document.getElementById('cheats-toggle')?.checked`)) await click('#cheats-toggle', 'cheats off');
+    } catch {}
+  };
+
   try {
+    if (ACT2_ONLY) {
+      await load();
+      await page.readStory();
+      await act2Probe();
+      ended = true;
+    } else {
     // A fresh browser: first visit, then a new game on the pass's seed from the debug menu.
     await load();
     await capture('first-visit');
@@ -1707,6 +1906,7 @@ async function pass(seed, width, theme, others = []) {
     };
     await autoplayProbe();
     if (seed === seeds[0]) await savedCheckpointProbe();
+    await act2Probe();
     phase('the debug scenarios');
     // Every debug-menu scenario, every panel it shows, a few days played. The list is in
     // the Debug fold, closed again once Options remounts: open it before reading.
@@ -1773,17 +1973,38 @@ async function pass(seed, width, theme, others = []) {
       heapBeforeEnd = heap.length;
       const t0 = Date.now();
       await page.autopilot('end');
-      await waitFor(`!window.hhDebug.pilot.running`, 'the autopilot to the end', 180000);
+      // Act 2's arrival battle can't be won yet (216, Matt's ruling C): 2.11 Silenced is the
+      // wall the autopilot plays against until its budget (~8 minutes of falls in the page;
+      // 227). Reaching it is the game's end for now: the autopilot is stopped there.
+      const WALL = 'qsilenced';
+      const atWall = `document.querySelector('[data-testid="quest"]')?.dataset.quest === ${q(WALL)}`;
+      await waitFor(`!window.hhDebug.pilot.running || ${atWall}`, 'the autopilot to the end', 180000);
+      const walled = await evaluate(atWall);
+      if (walled) {
+        await evaluate('window.hhDebug.stop()');
+        await waitFor(`!window.hhDebug.pilot.running`, 'the autopilot stopped', 30000);
+        await sleep(500);
+        while (await exists('[data-testid="arrival-continue"], [data-testid="timeline-summary"], [data-testid="scene"], [data-testid="story-modal"], [data-testid="summary"]')) {
+          if (await exists('[data-testid="arrival-continue"]')) {
+            await waitFor(`!document.querySelector('[data-testid="arrival-continue"]').disabled`, 'the battle ends', 120000);
+            await click('[data-testid="arrival-continue"]', 'the arrival Continue');
+          } else if (await exists('[data-testid="timeline-summary"]')) await click('[data-testid="continue-timeline"]', 'the timeline summary Continue');
+          else if (await exists('[data-testid="summary"]')) await click('[data-testid="continue"]', 'the run summary Continue');
+          else await page.readStory();
+          await sleep(300);
+        }
+      }
       if (Date.now() - t0 > 60000) note('frame', `the autopilot's Everything took ${Math.round((Date.now() - t0) / 1000)} s`);
       // The outcome shows in the Dyson panel once won (no Ending modal since 170: Matt, 165).
       if ((await look()).nav.includes('dyson')) await panel('dyson');
-      if (!(await exists('[data-testid="ending"]'))) note('input', `the autopilot's Everything ended without the ending: ${(await page.pilotText()).slice(0, 120)}`);
+      if (walled) ended = 'wall';
+      else if (!(await exists('[data-testid="ending"]'))) note('input', `the autopilot's Everything ended without the ending: ${(await page.pilotText()).slice(0, 120)}`);
       else ended = true;
       await knownFrame("the debug autopilot's ending");
       // The outcome is the Epilogue's story, not Saga.tsx's stand-in (165: Overload's setup, then the stand-in).
       const endText = await evaluate(`document.querySelector('[data-testid="ending"]')?.textContent ?? ''`);
       const epilogue = JSON.parse(readFileSync(resolve(here, '../../content/events.json'), 'utf-8')).find((e) => e.id === 'qepilogue')?.story ?? '';
-      if (ended && !endText.startsWith(epilogue.split('\n')[0].trim())) note('text', `the Ending reads "${endText.slice(0, 80)}", not the Epilogue's outcome`);
+      if (ended === true && !endText.startsWith(epilogue.split('\n')[0].trim())) note('text', `the Ending reads "${endText.slice(0, 80)}", not the Epilogue's outcome`);
       await capture('ending');
       await sleep(300);
       await moments(await look());
@@ -1859,6 +2080,7 @@ async function pass(seed, width, theme, others = []) {
       if (missing.length) note('assets', `card pictures never shown loaded (${t}): ${missing.join(', ')}`);
     }
     await evaluate(`localStorage.setItem('hh.theme', ${q(theme)})`);
+    }
   } catch (e) {
     note('console', `the pass stopped: ${String(e).slice(0, 300)}`);
     await capture('failure').catch(() => {});
@@ -1894,7 +2116,7 @@ async function pass(seed, width, theme, others = []) {
   // Known won't-fix rows print but don't fail the run.
   const counted = findings.filter((f) => !f.known).length;
   failures += counted;
-  console.log(`${tag}${also.map((a) => ` (+${a.width} ${a.theme})`).join('')}: ${elapsed()} (captures ${Math.round(captureMs / 1000)} s${views.length ? `, at the other widths ${Math.round(otherMs / 1000)} s` : ''}), ${ended ? 'reached the ending' : 'NEVER REACHED THE ENDING'}, ${shots.length} moments, heap ${heapMb[0]}..${Math.max(...heapMb)} MB, card art ${art.length}/${artIds.length} seen, ${counted} findings${findings.length > counted ? ` (+${findings.length - counted} known)` : ''}`);
+  console.log(`${tag}${also.map((a) => ` (+${a.width} ${a.theme})`).join('')}: ${elapsed()} (captures ${Math.round(captureMs / 1000)} s${views.length ? `, at the other widths ${Math.round(otherMs / 1000)} s` : ''}), ${ended === 'wall' ? 'reached 2.11 Silenced (the unwinnable battle)' : ended ? 'reached the ending' : 'NEVER REACHED THE ENDING'}, ${shots.length} moments, heap ${heapMb[0]}..${Math.max(...heapMb)} MB, card art ${art.length}/${artIds.length} seen, ${counted} findings${findings.length > counted ? ` (+${findings.length - counted} known)` : ''}`);
   for (const f of findings) console.log(`  ${f.kind.padEnd(8)} m${f.moment} d${f.day} ${f.what}${f.known ? ` [known: ${f.known}]` : ''}`);
 }
 

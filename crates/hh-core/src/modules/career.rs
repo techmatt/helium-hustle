@@ -123,8 +123,17 @@ pub fn new_run(r: &Rules, g: &mut GameState) {
 /// bests), the retirement is logged, and the next run starts.
 pub fn retire(r: &Rules, g: &mut GameState, forced: bool) {
     close_run(r, g, forced);
+    // What the gap's days bring (a scout wave, an escape, an Earth Tech upgrade reached)
+    // is noted into the ended run's feed: it opens the new run's feed, dated its day 0
+    // (227: it was dropped with the ended run).
+    let from = g.run.activity.len();
     super::timeline::on_retire(r, g);
+    let mut gap_lines = g.run.activity.split_off(from);
     new_run(r, g);
+    for a in &mut gap_lines {
+        a.day = 0;
+    }
+    g.run.activity.splice(0..0, gap_lines);
 }
 
 /// What the next run would start with if this one retired now: the career as a

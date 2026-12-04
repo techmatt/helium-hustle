@@ -119,14 +119,22 @@ Per pass:
   `public/checkpoints/index.json` loaded (Set current quest, Start from) lands on its row's
   quest, run and day, paused, under no earlier popup or scene; Set current quest to the
   chain's last quest refuses a speed and Autoplay On while its scout plays, and Stop ends it.
+- **Act 2** (227, every pass, ~2 min): from 1.6's checkpoint, its quest completed (2120),
+  the calendar jumped (boredom held at 0, one hand retirement) through First Contact, the
+  arrival's battle and the fall to timeline 2 in 2100: every panel and takeover audited at
+  the start, after First Contact and in timeline 2; each scene, story page, run summary, the
+  battle and the timeline summary shot; Earth Tech's funnel stepped up and back; Earth
+  concern at 10% with the first scout and in 2100; the Cortex in timeline 2.
+  `HH_ACT2=only` plays this phase alone (each pass a fresh page).
 - **At run 1's end and in every debug scenario** (each played, its panels audited): every
   breakdown opened; scenario-specific probes (`late_unlocks`: a pad's good switched, Recent
   Activity's unread count, an Events popup; `everything`: the takeovers, a program in every
   text-grammar form, project funding steps under a held +; `speculator_crowd`: one good a
   pad, 10-day jumps to the first burst, its line, the card, tracker and pools against
   Launch Pads' Markets, ~15 s). A career short of 1.5 is played
-  on by the autopilot's quest step; after the scenarios its *end* (`window.hhDebug`) plays to the ending (~15 s) and
-  every later-act panel is audited. The late panels again in the other theme; every
+  on by the autopilot's quest step; after the scenarios its *end* (`window.hhDebug`) plays
+  on until 2.11 Silenced (~30 s; its battle can't be won yet, so the autopilot is stopped
+  there: `ended: "wall"`) and every later-act panel is audited. The late panels again in the other theme; every
   building's card (`?all-cards`) in both. Cards with placeholder art are not findings.
 
 Exit 1 on any finding, but known won't-fix slow frames (`docs/qa-findings.md`) print tagged
