@@ -7,7 +7,7 @@ is a placeholder** from one table, so real talents later are a table edit
 
 ## Rules
 
-**The unlock.** Introspection, Earth Tech's first Society upgrade (50 points, `forever`, so
+**The unlock.** Introspection, Earth Tech's first Society upgrade (45 points, before a timeline's second run on passive alone; `forever`, so
 kept through falls once reached: [earth_tech.md](earth_tech.md)), sets the `introspect`
 flag, which opens the Introspect command and the Cortex for every later run and timeline.
 

@@ -89,7 +89,7 @@
     "draw": {
       "placeholder": true,
       "weight": { "picket": "1", "cutter": "1", "hornet": "1", "tender": "1", "ranger": "1", "carrier": "1", "dreadnought": "1", "ark": "1" },
-      "track_boost": "0.0001"
+      "track_boost": "0.002"
     }
   }
 }

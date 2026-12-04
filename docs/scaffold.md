@@ -2,8 +2,8 @@
 
 The closed-form relations the game's pacing is held to, so balance is reasoned first and
 simulated second. **Any item that changes a clock or a boredom or pacing rule updates this page
-in the same commit.** It holds relations and where each number lives, never the values (those
-are in `configs/baseline.json` and `content/`, and the generated tables under `docs/rules/`);
+in the same commit.** It holds relations, never values (those live in `configs/`, `content/`
+and the generated tables);
 the rules themselves are [rules/boredom.md](rules/boredom.md), [rules/career.md](rules/career.md)
 and [rules/timeline.md](rules/timeline.md). Each part is marked **built** (a rule the engine
 plays in Act 1), **draft** (the engine plays it, but it is a placeholder: the `timeline`
@@ -33,7 +33,8 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
   (`career::gap`), and `G` is added to the timeline day (`timeline::on_retire`). So **the gap
   is only a decay interval in Act 1, and spends calendar time from the swarm's discovery on**.
   No boredom or run day passes in it; Earth Tech's tracks gain `G` days of passive growth
-  (232). From the arrival `G = 0` and only a forced retirement happens. **Draft** (the length
+  (232; no Focus). Passive alone gives a track `passive_per_day · 365 · Y` by the arrival,
+  `Y` the timeline's years: under half its rows (Matt, 237; earth_tech.md). From the arrival `G = 0` and only a forced retirement happens. **Draft** (the length
   a placeholder).
 - **The calendar.** `t` is the calendar day: days since the first day of `T.start_year`, so
   the year is `T.start_year + floor(t / days_per_year)`. `day_of(y) = (y − T.start_year) ×
@@ -171,8 +172,7 @@ Rules: [rules/scouts.md](rules/scouts.md). `S.` is `modules.scouts.params.`; the
   `S.concern_start + 365 · S.concern_per_day · (S.first_year − start_year) / S.concern_max`
   with no Nationalist rank.
 - **Fleet.** `K = S.ship_points_per_year + S.ship_points_per_track · P` ship points a year of
-  Earth industry, `P` the Industry track's points (it rises `passive_per_day × 365` a year on
-  its own, a gap too); the output is `K·f(t)`. With `c` the drawn ships' mean cost, at a
+  Earth industry, `P` the Industry track's points (passive alone: the gap's bullet); the output is `K·f(t)`. With `c` the drawn ships' mean cost, at a
   full bar `r = K / c` ships a year and `N(t) ≈ ⌊r·t⌋`; timeline 1's ramp costs about
   `r · (1 − S.concern_start) · t_full / 2` ships against a full bar from the first wave.
   Shipyards shown: `K · f · S.yard_years / c`.
@@ -215,5 +215,4 @@ falls in wave 1; a fleet of every type a few times its size wins.
 
 Read a target through the relations: `n` retirements a timeline is the `L` band under
 `R = n` above, as a multiple of `L0`; a tool that should reach `k × L0` needs the cap
-`Bor(k × L0)` or the relief `ρ(k)`. The values on a given day belong to the report of the
-item that read them, not to this page.
+`Bor(k × L0)` or the relief `ρ(k)`. Values belong to the reports reading them.

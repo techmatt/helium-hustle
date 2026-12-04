@@ -19,9 +19,12 @@ with no upgrades (Fringe, for now) says "No upgrades on this track yet."
 
 ## The view
 
-- **Header:** three tiles. **Passive** (a day, on each open track; not counted as sent);
+- **Header:** four tiles. **Passive** (a day, on each open track; not counted as sent; less
+  Focus's share while Focus runs); **Focus** (its share of passive and what it redirects a
+  day to the checked tracks, or "nothing checked: passive stays even"; 237);
   **Funnel** (its share with − and + buttons in the engine's step, sending
-  `set_earth_tech_funnel`, what it sends a day, and the Earth Tech sent this timeline with
+  `set_earth_tech_funnel`, what it sends a day, the Rationalist multiplier chip on Active
+  ("×m Rationalist", the engine's `active_mult`; 237), and the Earth Tech sent this timeline with
   Proving Grounds', what the goals count); **Proving Grounds** (a day, or "none built"). Under them, where the funnel's and Proving Grounds' Earth Tech goes: the ticked
   tracks, or every open one when none is ticked, with a hint.
 - **One row per track:** its emblem (the tick, a Cortex socket: lit when ticked, dim when
@@ -35,9 +38,11 @@ with no upgrades (Fringe, for now) says "No upgrades on this track yet."
   track's rate), or what holds it: "waits for the pick at <threshold>" (an earlier branch,
 the engine's `held_back`) or "waits for <quest>" (its `requires`, not done).
 - **Hover card** (the Cortex's tooltip): track and threshold; name (or "??"); its effect;
-  the quest it needs, if any, and whether it is done; for a reached node the calendar day it was reached; a state line; "Placeholder: numbers".
-- **Income breakdown:** collapsible, folded at first: by source (passive, funnel, Proving
-  Grounds) and each track's rate.
+  the quest it needs, if any, and whether it is done; a replacement node's "In place of
+  <row>, kept from an earlier timeline" (237); for a reached node the calendar day it was reached; a state line; "Placeholder: numbers".
+- **Income breakdown:** collapsible, folded at first: by source (passive less Focus; Focus
+  by ideology rank; funnel; Proving Grounds; Active times the Rationalist multiplier) and
+  each track's rate by source.
 - **Unlock popup:** an upgrade reached while the view is open pops up briefly.
 - **Nav dot:** the tile shows the green dot (`dot-ready`) while a branch waits for a pick.
 
@@ -55,8 +60,6 @@ choice holds for the timeline:** the other part dims. Placeholder content:
 
 ## Not carried over from the 220 mock
 
-The Focus source and the Rationalist multiplier on Active (224's income is passive, the
-funnel and the Proving Grounds; both are ruled again, Dec 4, and not built yet,
-[rulings/act2.md](../rulings/act2.md)); upgrade kinds and their glyphs (a node shows its track's
+Upgrade kinds and their glyphs (a node shows its track's
 emblem); a reached node's link to where it unlocked; the MOCK strip, its states and the
 cheats-only tile.

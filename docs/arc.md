@@ -110,7 +110,7 @@ third wave destroyed ends the timeline too, the next one in Act 3 (Matt, message
 | 2.1 The countdown | 2.1 `qcountdown` | the calendar reaches 2125 (one retirement, or five years) | (the calendar and arrival date show from Act 2's start) | draft |
 | 2.2 Pressure valve | | | (no dedicated sink: upgrades strengthen Dream and the other boredom tools) | unbuilt |
 | 2.3 Experiments-as-a-service | 2.2 `qexperiments_service` | a Proving Grounds (its research, about 250 science) | (Earth Tech runs from Act 2's start: tracks, the funnel, upgrades; [rules/earth_tech.md](rules/earth_tech.md)) | draft |
-| 2.4 Know thyself | (no quest) | Earth Tech's Introspection (Society at 50) | Introspect, Insight and the Cortex ([rules/cortex.md](rules/cortex.md)); talents placeholders | draft |
+| 2.4 Know thyself | (no quest) | Earth Tech's Introspection (Society at 45) | Introspect, Insight and the Cortex ([rules/cortex.md](rules/cortex.md)); talents placeholders | draft |
 | 2.5 Scouts | (no quest) | the calendar reaches 2160: the first wave of scouts ([rules/scouts.md](rules/scouts.md)); First Contact's slides in timeline 1, a modal at every later wave | Earth's warship production, the Space screen, the Swarm card, intel | draft |
 | 2.6 Rules, not orders | | | (the control program: ruled Act 3 or later) | unbuilt |
 | 2.7 Drones | 2.3 `qswarm_arrives` "Drones" | the swarm arrives (2200, the flag `swarm_arrived`): wave 1, one point of a Scout, Lancers and Drones; no retirement from then on (a forced one brings the AI back online, no gap) | the arrival's waves, production and repair between them | draft |

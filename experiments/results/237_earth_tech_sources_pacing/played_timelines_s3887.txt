@@ -1,0 +1,31 @@
+seed 3887 player skilled (generalist:commit=1,acts=9): 32614 ticks, 6.5s
+timeline 1: 2120-2201 (fell), 10 runs, 13139 ticks, 85496 credits earned, invested [nationalist 45]
+  arrival wave 1 (2200): won, 25 of 43 ships left, 207 ticks, fingerprint 2d6a6b8c9e4feeeb
+  arrival wave 2 (2201): lost, 0 of 25 ships left, 120 ticks, fingerprint 83872b1bb503c0a5
+  earth tech: industry 4/9 (1211 pts), space 6/8 (1211 pts), society 5/8 (1211 pts); the player intervened (funnel, a tick or Proving Grounds)
+timeline 2: 2100-2200 (fell), 14 runs, 14064 ticks, 74108 credits earned, invested [nationalist 5]
+  arrival wave 1 (2200): lost, 0 of 39 ships left, 251 ticks, fingerprint 5d1ba005e46ffafb
+  earth tech: industry 3/9 (912 pts), space 4/8 (912 pts), society 4/8 (912 pts); passive alone
+seed 3888 player skilled (generalist:commit=1,acts=9): 30841 ticks, 5.9s
+timeline 1: 2120-2200 (fell), 11 runs, 10949 ticks, 52730 credits earned, invested [nationalist 20]
+  arrival wave 1 (2200): lost, 0 of 24 ships left, 170 ticks, fingerprint a0cfa0b6bc52a1f2
+  earth tech: industry 3/9 (771 pts), space 3/8 (771 pts), society 4/8 (771 pts); the player intervened (funnel, a tick or Proving Grounds)
+timeline 2: 2100-2201 (fell), 14 runs, 14519 ticks, 92845 credits earned, invested [nationalist 12]
+  arrival wave 1 (2200): won, 24 of 39 ships left, 182 ticks, fingerprint 71903d2eee667a41
+  arrival wave 2 (2201): lost, 0 of 24 ships left, 144 ticks, fingerprint 9775828727e151ab
+  earth tech: industry 3/9 (912 pts), space 4/8 (912 pts), society 4/8 (912 pts); passive alone
+seed 3889 player skilled (generalist:commit=1,acts=9): 30124 ticks, 5.8s
+timeline 1: 2120-2200 (fell), 12 runs, 10152 ticks, 52377 credits earned, invested [nationalist 7]
+  arrival wave 1 (2200): lost, 0 of 34 ships left, 154 ticks, fingerprint 5fb9ee6f79db6aac
+  earth tech: industry 3/9 (729 pts), space 3/8 (729 pts), society 4/8 (729 pts); passive alone
+timeline 2: 2100-2200 (fell), 13 runs, 14600 ticks, 92300 credits earned, invested [nationalist 22]
+  arrival wave 1 (2200): lost, 0 of 48 ships left, 258 ticks, fingerprint 0ee7f0f6292f03fe
+  earth tech: industry 3/9 (972 pts), space 4/8 (972 pts), society 4/8 (972 pts); the player intervened (funnel, a tick or Proving Grounds)
+seed 3890 player skilled (generalist:commit=1,acts=9): 28345 ticks, 5.0s
+timeline 1: 2120-2200 (fell), 12 runs, 9824 ticks, 42681 credits earned, invested [nationalist 12]
+  arrival wave 1 (2200): lost, 0 of 31 ships left, 207 ticks, fingerprint 2f686f4f90f96923
+  earth tech: industry 3/9 (729 pts), space 3/8 (729 pts), society 4/8 (729 pts); passive alone
+timeline 2: 2100-2201 (fell), 14 runs, 13140 ticks, 60183 credits earned, invested [nationalist 5]
+  arrival wave 1 (2200): won, 22 of 36 ships left, 195 ticks, fingerprint 9d43cefde31f7217
+  arrival wave 2 (2201): lost, 0 of 22 ships left, 133 ticks, fingerprint 5143650c35d45828
+  earth tech: industry 3/9 (912 pts), space 4/8 (912 pts), society 4/8 (912 pts); passive alone

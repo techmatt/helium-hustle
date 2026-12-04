@@ -122,7 +122,7 @@ None: scouts, production and targeting run on their own.
 | `concern_per_rank` | nationalist 1 | 0 to 1000000 | Earth concern added a day per positive rank of each named ideology axis. |
 | `concern_per_scout_day` | 10 | 0 to 1000000 | Earth concern each scout alive adds a day. |
 | `ship_points_per_year` | 1200 | 0 to 1000000000 | Earth industry's ship points a year, before its Earth Tech (warship output is this times concern's fill). |
-| `ship_points_per_track` | industry 0.05 | 0 to 1000000 | Ship points a year added per point of each named Earth Tech track (Earth industry). |
+| `ship_points_per_track` | industry 1 | 0 to 1000000 | Ship points a year added per point of each named Earth Tech track (Earth industry). |
 | `yard_years` | 4 | 0.000001 to 1000 | Display: years a shipyard takes per ship; shipyards shown = warship output a year (after concern) x this / the next ship's cost. |
 | `fight_seconds_per_day` | 0.0045 | 0 to 86400 | A calendar day at a scout's site is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second). |
 | `travel_per_speed` | 0.35 | 0.000001 to 1000000 | Field units a calendar day per unit of a unit's battle speed. |

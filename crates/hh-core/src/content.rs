@@ -403,6 +403,10 @@ pub struct EarthTech {
     pub scope: String,
     pub effects: Vec<TechEffect>,
     pub parts: Option<Vec<TechPart>>,
+    /// A `forever` row's replacement node (237): in a later timeline than the one it was
+    /// first reached in (its reward already held for the career), the row's place on the
+    /// track gives this instead, reached at the same threshold for the timeline.
+    pub replacement: Option<TechPart>,
     /// Its numbers are placeholders (every row, for now).
     pub placeholder: bool,
 }
@@ -1012,7 +1016,7 @@ impl Content {
             if t.id == id {
                 return Some((t, None));
             }
-            t.parts.iter().flatten().find(|p| p.id == id).map(|p| (t, Some(p)))
+            t.parts.iter().flatten().chain(t.replacement.iter()).find(|p| p.id == id).map(|p| (t, Some(p)))
         })
     }
 

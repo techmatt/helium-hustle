@@ -261,6 +261,152 @@ fn introspection_on_society_opens_the_cortex_and_outlasts_a_fall() {
     assert!(crate::modules::cortex::unlocked(&g), "kept for good");
 }
 
+/// Sets `axis` to exactly rank `n` (negative for a negative rank).
+fn set_rank(r: &Rules, g: &mut GameState, axis: &str, n: i64) {
+    let s = crate::modules::ideology::score_for_rank(r, n.abs());
+    g.run.ideology.insert(axis.into(), if n < 0 { -s } else { s });
+    assert_eq!(crate::modules::ideology::rank(r, g, axis), n);
+}
+
+/// Focus (237): 1% of passive per positive rank, summed over the axes (negative ranks
+/// nothing), redirected to the checked tracks; with none checked it redirects nothing.
+#[test]
+fn focus_redirects_a_share_of_passive_to_the_checked_tracks() {
+    let r = rules();
+    let mut g = act2(&r);
+    set_rank(&r, &mut g, "nationalist", 3);
+    set_rank(&r, &mut g, "humanist", 2);
+    set_rank(&r, &mut g, "rationalist", -4);
+    assert_eq!(earth_tech::focus_share(&r, &g), r.p.earth_tech.focus_per_rank.mul_int(5), "3 + 2, the negative rank nothing");
+    let passive = r.p.earth_tech.passive_per_day;
+    // Nothing checked: passive stays even.
+    let before = pts(&g, "space");
+    r.advance(&mut g, 1);
+    assert_eq!(pts(&g, "space") - before, passive);
+    let v = r.view(&g).earth_tech.unwrap();
+    assert_eq!(v.focus, Fx::ZERO, "nothing checked, nothing redirected");
+    r.apply(&mut g, &Action::SetEarthTechTrack { track: "space".into(), on: true }).unwrap();
+    let share = earth_tech::focus_share(&r, &g);
+    let (s0, i0) = (pts(&g, "space"), pts(&g, "industry"));
+    let v = r.view(&g).earth_tech.unwrap();
+    let redirected = passive * share;
+    assert!(v.focus > Fx::ZERO && v.focus_share == share, "live, non-zero Focus on the view");
+    assert_eq!(v.focus, redirected.mul_int(3), "three open tracks each give their share");
+    let space = v.tracks.iter().find(|t| t.id == "space").unwrap();
+    assert_eq!((space.from_passive, space.from_focus), (passive - redirected, redirected.mul_int(3)));
+    r.advance(&mut g, 1);
+    assert_eq!(pts(&g, "industry") - i0, passive - redirected, "an unchecked track gives up its share");
+    assert_eq!(pts(&g, "space") - s0, passive - redirected + redirected.mul_int(3), "the checked one gets it all");
+}
+
+/// The Rationalist multiplier (237) multiplies Active (what the player sends) only.
+#[test]
+fn rationalist_standing_multiplies_active_only() {
+    let r = rules();
+    let mut g = act2(&r);
+    set_rank(&r, &mut g, "rationalist", 4);
+    let mult = Fx::ONE + r.p.earth_tech.rationalist_active_per_rank.mul_int(4);
+    assert_eq!(earth_tech::active_mult(&r, &g), mult);
+    assert!(mult > Fx::ONE);
+    r.apply(&mut g, &Action::SetEarthTechTrack { track: "society".into(), on: true }).unwrap();
+    let passive = r.p.earth_tech.passive_per_day;
+    let share = earth_tech::focus_share(&r, &g);
+    let (i0, s0) = (pts(&g, "industry"), pts(&g, "society"));
+    let made = g.saga.timeline.as_ref().unwrap().earth_tech_made;
+    set(&mut g, "earth_tech_points", "10");
+    // The day's last step sends the stock (no production today: a lone stock of 10).
+    earth_tech::day(&r, &mut g);
+    let redirected = passive * share;
+    assert_eq!(pts(&g, "industry") - i0, passive - redirected, "passive unmultiplied");
+    assert_eq!(pts(&g, "society") - s0, passive - redirected + redirected.mul_int(3) + f("10") * mult);
+    assert_eq!(g.saga.timeline.as_ref().unwrap().earth_tech_made - made, f("10") * mult, "made counts what reached Earth");
+    let v = r.view(&g).earth_tech.unwrap();
+    assert_eq!(v.active_mult, mult, "live on the view");
+}
+
+/// A `forever` row kept from an earlier timeline shows its replacement node (237):
+/// Introspection reached in timeline 1 is Quiet Mind in timeline 2, at the same threshold.
+#[test]
+fn a_kept_forever_row_shows_its_replacement_in_a_later_timeline() {
+    let r = rules();
+    let mut g = act2(&r);
+    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("society".into(), f("60"));
+    r.advance(&mut g, 1);
+    assert!(earth_tech::held(&g, "introspection"));
+    assert!(!earth_tech::held(&g, "quiet_mind"), "no replacement in the timeline it was reached in");
+    let t = g.saga.timeline.as_mut().unwrap();
+    t.day = t.arrival - 1;
+    r.advance(&mut g, 1);
+    assert_eq!(g.saga.timeline.as_ref().unwrap().number, 2);
+    let node = |g: &GameState| {
+        let v = r.view(g).earth_tech.unwrap();
+        let tr = v.tracks.into_iter().find(|t| t.id == "society").unwrap();
+        tr.upgrades.into_iter().next().unwrap()
+    };
+    let n = node(&g);
+    assert_eq!((n.id, n.replaces, n.reached), ("quiet_mind", Some("Introspection"), false));
+    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("society".into(), f("60"));
+    r.advance(&mut g, 1);
+    assert!(earth_tech::held(&g, "quiet_mind"), "reached at Introspection's threshold");
+    assert!(crate::modules::cortex::unlocked(&g), "Introspection still holds for the career");
+    assert!(node(&g).held);
+    assert!(earth_tech::held(&g, "public_outreach") == (pts(&g, "society") >= f("250")), "later rows go on");
+}
+
+/// Matt's ruling (237): without player intervention (funnel 0, no Proving Grounds, nothing
+/// checked: passive alone) at most about half of each track is reached by the arrival, in
+/// timeline 1 (from 2120) and in a later timeline (from 2100). Passive alone reaches
+/// `passive_per_day × days` by the arrival, the gap's days included.
+#[test]
+fn passive_alone_reaches_at_most_half_of_each_track_by_the_arrival() {
+    let r = rules();
+    for later in [false, true] {
+        let mut g = act2(&r);
+        if later {
+            let t = g.saga.timeline.as_mut().unwrap();
+            t.day = 0;
+            t.number = 2;
+            t.earth_tech = Default::default();
+        }
+        // Timeline 1's first day (the reveal's) has played: count from the day it began.
+        let start = g.saga.timeline.as_ref().unwrap().day - u64::from(!later);
+        loop {
+            let t = g.saga.timeline.as_ref().unwrap();
+            if t.day >= t.arrival {
+                break;
+            }
+            earth_tech::day(&r, &mut g);
+            g.saga.timeline.as_mut().unwrap().day += 1;
+        }
+        let days = g.saga.timeline.as_ref().unwrap().day - start;
+        for track in ["industry", "space", "society"] {
+            assert_eq!(pts(&g, track), r.p.earth_tech.passive_per_day.mul_int(days as i64), "the closed form");
+            let rows: Vec<_> = crate::content::content().earth_tech.iter().filter(|u| u.track == track).collect();
+            let reached = rows.iter().filter(|u| earth_tech::held(&g, &u.id) || earth_tech::waiting(&g, u)).count();
+            println!("{} {track}: {reached} of {} reached ({} days)", if later { "later" } else { "timeline 1" }, rows.len(), days);
+            assert!(reached * 2 <= rows.len(), "{track}: {reached} of {} reached by passive alone", rows.len());
+        }
+        // Some ship types stay locked without investment.
+        assert!(earth_tech::open_ships(&g).len() < crate::battle::shipped().cfg.ships.len());
+    }
+}
+
+/// Matt (237, message 7660): on passive alone Introspection comes before a timeline's 2nd
+/// run starts (the 1st run plus its retirement gap), however short the 1st run: one day of
+/// a run and the gap's passive reach its threshold.
+#[test]
+fn passive_alone_reaches_introspection_by_a_timelines_second_run() {
+    let r = rules();
+    let row = crate::content::content().earth_tech("introspection").unwrap();
+    let reach = r.p.earth_tech.passive_per_day.mul_int(1 + r.p.career.gap_days as i64);
+    assert!(reach >= row.threshold, "{reach} passive by the 2nd run, Introspection at {}", row.threshold);
+    // And in play: a day of timeline 1, then a retirement.
+    let mut g = act2(&r);
+    g.run.enabled_panels.insert("retirement".into());
+    r.apply(&mut g, &Action::Retire).unwrap();
+    assert!(earth_tech::held(&g, "introspection"), "{} Society points by the 2nd run", pts(&g, "society"));
+}
+
 /// Fringe opens with 2.4 Silenced; until then it gains nothing and can't be ticked.
 #[test]
 fn fringe_opens_with_silenced() {

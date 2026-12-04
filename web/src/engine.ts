@@ -727,6 +727,9 @@ export interface EarthTechUpgradeView {
   /** The first timeline it was reached in, if ever. */
   seen_in: number | null;
   parts: EarthTechPartView[];
+  /** A replacement node (237): the name of the `forever` row it stands in for, kept from an
+   * earlier timeline (the fields above are then the replacement's); else null. */
+  replaces: string | null;
 }
 
 /** An Earth Tech track (hh-core `view::TrackView`). */
@@ -738,10 +741,12 @@ export interface EarthTechTrackView {
   locked: string | null;
   points: Fx;
   ticked: boolean;
-  /** Its gain a day at the next day's projected rates (the sum of the three parts after it):
-   * passive, and its share of the funnel's and Proving Grounds' when it is a target. */
+  /** Its gain a day at the next day's projected rates (the sum of the four parts after it):
+   * passive (less Focus's share while Focus runs), its share of Focus when checked, and its
+   * share of the funnel's and Proving Grounds' (times the Rationalist multiplier) when it is a target. */
   rate: Fx;
   from_passive: Fx;
+  from_focus: Fx;
   from_funnel: Fx;
   from_proving_grounds: Fx;
   upgrades: EarthTechUpgradeView[];
@@ -759,6 +764,18 @@ export interface EarthTechView {
   passive: Fx;
   from_funnel: Fx;
   from_proving_grounds: Fx;
+  /** Focus (237): its share of passive (focus_per_rank per positive rank of `ranks`), and the
+   * passive it redirects a day to the `checked` tracks (0 with none checked). */
+  focus_per_rank: Fx;
+  focus_share: Fx;
+  focus: Fx;
+  ranks: { axis: string; rank: number }[];
+  checked: string[];
+  /** Active: the funnel's and Proving Grounds' times the Rationalist multiplier
+   * (1 + active_per_rank per positive Rationalist rank). */
+  active_per_rank: Fx;
+  active_mult: Fx;
+  active: Fx;
   /** Earth Tech made this timeline: what was sent (funnel, Proving Grounds), not passive. */
   made: Fx;
   /** The tracks the funnel's and Proving Grounds' output goes to now. */

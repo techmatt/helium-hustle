@@ -27,7 +27,9 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   - *(default, 223)* "The best timeline's Insight" is the Insight held when it ended, the
     carried share included.
 - **The unlock (Matt; 224).** Introspection, a very early Society upgrade in Earth Tech
-  (about 50), kept through falls; once reached, Introspect is permanently active.
+  (about 50), kept through falls; once reached, Introspect is permanently active. On passive
+  alone it must come before a timeline's second run (the first run plus its gap) (Matt,
+  2026-12-04; 237, message 7660): lowered to 45 for that.
 - **Shape (Matt).** The tree keeps the mock's shape and grammar (five sectors, forks, split
   "Pick one" sockets, bridges, end nodes granting Axioms, Grand Theorems bought with Axioms,
   story gates).

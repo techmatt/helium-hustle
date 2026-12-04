@@ -44,6 +44,45 @@ pub struct Fall {
     /// The Cortex (223): the most talent points spent at once in the timeline, and its
     /// retirements with a setup held: how many kept setup and Insight, and how many didn't.
     pub cortex: CortexRead,
+    /// Earth Tech at the arrival (237): each open track's rows reached and its points.
+    pub earth_tech: EarthTechRead,
+}
+
+/// Earth Tech at a timeline's end (237's pacing read): per track `(id, rows reached, rows,
+/// points)`, and whether the player intervened at any point in the timeline (a funnel
+/// above 0, a track ticked, or a Proving Grounds owned).
+#[derive(Debug, Clone, Default, Serialize)]
+pub struct EarthTechRead {
+    pub tracks: Vec<(String, u32, u32, Fx)>,
+    pub intervened: bool,
+}
+
+fn earth_tech_read(g: &hh_core::GameState) -> Vec<(String, u32, u32, Fx)> {
+    use hh_core::modules::earth_tech as et;
+    let c = hh_core::content::content();
+    c.earth_tech_tracks
+        .iter()
+        .filter(|t| et::track_open(g, t))
+        .map(|t| {
+            let rows: Vec<_> = c.earth_tech.iter().filter(|u| u.track == t.id).collect();
+            let reached = rows
+                .iter()
+                .filter(|u| {
+                    et::held(g, &u.id)
+                        || et::waiting(g, u)
+                        || et::picked(g, u).is_some()
+                        || et::replaced(g, u).is_some_and(|p| et::held(g, &p.id))
+                })
+                .count();
+            (t.id.clone(), reached as u32, rows.len() as u32, et::points(g, &t.id))
+        })
+        .collect()
+}
+
+fn intervening(g: &hh_core::GameState) -> bool {
+    g.saga.earth_tech.funnel > 0
+        || !hh_core::modules::earth_tech::checked(g).is_empty()
+        || g.run.buildings.get("proving_grounds").is_some_and(|h| h.owned > 0)
 }
 
 /// What a timeline did with the Cortex (`hh-sim timelines`, 223).
@@ -91,6 +130,8 @@ struct Falls {
     retirements: u32,
     year_2140: Option<(u64, u32)>,
     cortex: CortexRead,
+    /// Earth Tech at the last tick up to the arrival's day, and any intervention.
+    earth_tech: EarthTechRead,
     /// The last tick's end: timelines ended, retirements, the Cortex setup and Insight (a
     /// voluntary retirement is an action between ticks, so it shows at the next tick's start).
     last: (u32, u32, hh_core::state::CortexSetup, Fx),
@@ -127,6 +168,11 @@ impl Watch for Falls {
         let last = std::mem::replace(&mut self.last, snapshot(&s.state));
         self.retired(&last, &s.state);
         let before = snapshot(&s.state);
+        // Read up to the arrival's day (the waves after it fight on for a while).
+        if s.state.saga.timeline.as_ref().is_some_and(|t| t.day <= t.arrival) {
+            self.earth_tech.tracks = earth_tech_read(&s.state);
+            self.earth_tech.intervened |= intervening(&s.state);
+        }
         s.advance(1);
         self.retired(&before, &s.state);
         self.last = snapshot(&s.state);
@@ -187,6 +233,7 @@ impl Watch for Falls {
                     carry_due: hh_core::modules::cortex::carry_due(r, g),
                     ..std::mem::take(&mut self.cortex)
                 },
+                earth_tech: std::mem::take(&mut self.earth_tech),
             });
             self.from_year = v.year.unwrap_or(v.start_year);
             self.started_tick = g.tick;
@@ -213,6 +260,7 @@ pub fn career(config: &hh_core::Config, seed: u64, spec: &str, want: u32, max_ti
         retirements: 0,
         year_2140: None,
         cortex: CortexRead::default(),
+        earth_tech: EarthTechRead::default(),
         last: (0, 0, Default::default(), Fx::ZERO),
     };
     drive(&mut s, agent.as_mut(), max_ticks, &mut w)?;
@@ -300,6 +348,15 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             e.swarm_strength,
             // The fleet that met the arrival (wave 1's), or the end's when none was fought.
             e.fleet.len()
+        );
+        // Earth Tech at the arrival (237): rows reached of each open track.
+        let et: Vec<String> =
+            f.earth_tech.tracks.iter().map(|(id, n, of, p)| format!("{id} {n}/{of} ({} pts)", p.floor_int())).collect();
+        let _ = writeln!(
+            t,
+            "  earth tech: {}; {}",
+            et.join(", "),
+            if f.earth_tech.intervened { "the player intervened (funnel, a tick or Proving Grounds)" } else { "passive alone" }
         );
         let ranks: Vec<String> = f.ranks.iter().map(|(a, r)| format!("{a} {r}")).collect();
         let _ = writeln!(t, "  records after: credits x{}, ranks [{}]", f.credit_mult, ranks.join(", "));

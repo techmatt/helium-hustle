@@ -278,9 +278,9 @@ fn unlocks_mean_fewer_starter_ships_and_more_types() {
     // The same Earth industry in both (no ship points from the Industry track), and no
     // passive growth, so nothing opens but what each sets.
     let json = super::BASELINE
-        .replace(r#""ship_points_per_track": { "industry": "0.05" }"#, r#""ship_points_per_track": {}"#)
-        .replace(r#""passive_per_day": "0.5""#, r#""passive_per_day": "0""#);
-    assert!(!json.contains(r#""passive_per_day": "0.5""#) && json.contains(r#""ship_points_per_track": {}"#), "the baseline's keys");
+        .replace(r#""ship_points_per_track": { "industry": "1" }"#, r#""ship_points_per_track": {}"#)
+        .replace(r#""passive_per_day": "0.025""#, r#""passive_per_day": "0""#);
+    assert!(json.contains(r#""passive_per_day": "0""#) && json.contains(r#""ship_points_per_track": {}"#), "the baseline's keys");
     let r = Rules::new(&crate::config::Config::from_json(&json).unwrap()).unwrap();
     type Counts = std::collections::BTreeMap<String, u32>;
     let at_arrival = |tracks: &[&str], seed: u64| -> Counts {

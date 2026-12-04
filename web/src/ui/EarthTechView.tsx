@@ -35,7 +35,7 @@ export const earthTechTakeover: Takeover = {
 };
 
 /** A day rate, one decimal ("2.4/day"); two below 1 ("0.48/day"). */
-const rate = (r: number) => `${r < 1 && r > 0 ? r.toFixed(2) : r.toFixed(1)}/day`;
+const rate = (r: number) => `${r < 0.1 && r > 0 ? r.toFixed(3) : r < 1 && r > 0 ? r.toFixed(2) : r.toFixed(1)}/day`;
 const n = (x: string) => Number(x);
 
 // Emblems, on a 24-unit grid, copied from the Cortex's glyph set (placeholders there too).
@@ -154,10 +154,29 @@ function Defs({ tracks }: { tracks: EarthTechTrackView[] }) {
   );
 }
 
-/** Three tiles: Passive, the Funnel (its setting), Proving Grounds. */
+/** A percent of a 0-1 share ("3%", "2.5%"). */
+const pct = (x: number) => `${+(x * 100).toFixed(1)}%`;
+
+/** The Rationalist multiplier on Active (the funnel's and Proving Grounds'), as a chip. */
+function ActiveMult({ et }: { et: ETView }) {
+  const m = n(et.active_mult);
+  return (
+    <span
+      class="et-mult"
+      data-testid="et-active-mult"
+      title={`Active (funnel and Proving Grounds) reaches Earth times ${m.toFixed(3).replace(/\.?0+$/, '')}: +${pct(n(et.active_per_rank))} per positive Rationalist rank. Passive and Focus are not multiplied.`}
+    >
+      ×{m.toFixed(3).replace(/\.?0+$/, '')} Rationalist
+    </span>
+  );
+}
+
+/** Four tiles: Passive, Focus, the Funnel (its setting), Proving Grounds. */
 function Header({ v, et, open }: { v: View; et: ETView; open: number }) {
   const setFunnel = (percent: number) => act({ type: 'set_earth_tech_funnel', percent });
   const pg = v.buildings.find((b) => b.id === 'proving_grounds');
+  const share = n(et.focus_share);
+  const none = et.checked.length === 0;
   return (
     <div class="et-head" data-testid="et-head">
       <div class="et-tile" data-tile="passive">
@@ -167,6 +186,16 @@ function Header({ v, et, open }: { v: View; et: ETView; open: number }) {
         </span>
         <span class="muted small">
           {rate(n(et.passive_per_day))} on each of the {open} open tracks, on its own (not counted as sent)
+          {n(et.focus) > 0 && `, less Focus's ${pct(share)}`}
+        </span>
+      </div>
+      <div class="et-tile" data-tile="focus">
+        <span class="xv-kicker">Focus</span>
+        <span class="et-tile-num" data-testid="et-focus">
+          {pct(share)} <span class="et-tile-sub" data-testid="et-focus-rate">{rate(n(et.focus))}</span>
+        </span>
+        <span class="muted small">
+          {none ? 'nothing checked: passive stays even' : `of passive, to the ${et.checked.length} checked`} · {pct(n(et.focus_per_rank))} per positive ideology rank
         </span>
       </div>
       <div class="et-tile" data-tile="funnel">
@@ -195,7 +224,8 @@ function Header({ v, et, open }: { v: View; et: ETView; open: number }) {
           </button>{' '}
           <span class="et-tile-sub" data-testid="et-funnel-rate">
             {rate(n(et.from_funnel))}
-          </span>
+          </span>{' '}
+          <ActiveMult et={et} />
         </span>
         <span class="muted small">
           of your science income goes to Earth Tech instead, 1:1 (steps of {et.funnel_step}%) ·{' '}
@@ -240,7 +270,7 @@ function TrackRow({ t, slots, cal }: { t: EarthTechTrackView; slots: number; cal
           <span class="et-name" title={t.description}>
             {t.name}
           </span>
-          <span class="et-rate" data-testid={`et-rate-${t.id}`} title={`${rate(n(t.from_passive))} passive + ${rate(n(t.from_funnel))} funnel + ${rate(n(t.from_proving_grounds))} Proving Grounds`}>
+          <span class="et-rate" data-testid={`et-rate-${t.id}`} title={`${rate(n(t.from_passive))} passive + ${rate(n(t.from_focus))} focus + ${rate(n(t.from_funnel))} funnel + ${rate(n(t.from_proving_grounds))} Proving Grounds`}>
             {t.locked ?? rate(n(t.rate))}
           </span>
           <span class="muted small" data-testid={`et-points-${t.id}`}>
@@ -524,6 +554,11 @@ function Card({ t, u, st, known, picked, part, cal }: { t: EarthTechTrackView; u
         </span>
       )}
       {u.scope === 'forever' && <span class="et-card-cost">Kept for good</span>}
+      {u.replaces && (
+        <span class="et-card-cost" data-testid="et-replaces">
+          In place of {u.replaces}, kept from an earlier timeline
+        </span>
+      )}
       {u.reached && (
         <span class="et-card-gave" data-testid="et-gave">
           {u.reached_day !== null ? `Reached ${when(u.reached_day)}` : 'Reached in an earlier timeline'}
@@ -555,9 +590,23 @@ function Breakdown({ et, open }: { et: ETView; open: number }) {
           <h4>Passive</h4>
           <table class="breakdown-table">
             <tbody>
-              {row(`Each of ${open} open tracks`, rate(n(et.passive_per_day)))}
-              {row('Passive in all', rate(n(et.passive)), 'et-sum')}
+              {row('Passive in all', rate(n(et.passive)))}
+              {n(et.focus) > 0 && row(`Less Focus (${pct(n(et.focus_share))})`, `−${rate(n(et.focus))}`)}
+              {row(`Each of ${open} open tracks`, rate((n(et.passive) - n(et.focus)) / Math.max(1, open)), 'et-sum')}
               {et.tracks.filter((t) => t.locked).map((t) => row(`${t.name} (locked)`, rate(0)))}
+            </tbody>
+          </table>
+        </div>
+        <div class="breakdown-card" data-source="focus">
+          <h4>Focus</h4>
+          <table class="breakdown-table">
+            <tbody>
+              {et.ranks.map((r) =>
+                row(`${r.axis[0].toUpperCase()}${r.axis.slice(1)} rank ${r.rank < 0 ? `−${-r.rank} (negative gives nothing)` : r.rank}`, r.rank > 0 ? `+${pct(r.rank * n(et.focus_per_rank))}` : '0%'),
+              )}
+              {row('Focus share', pct(n(et.focus_share)), 'et-sum')}
+              {row(`Of passive ${rate(n(et.passive))}`, et.checked.length ? rate(n(et.focus)) : 'nothing checked: 0')}
+              {et.checked.length > 0 && row(`Each of ${et.checked.length} checked`, rate(n(et.focus) / et.checked.length), 'et-sum')}
             </tbody>
           </table>
         </div>
@@ -580,6 +629,16 @@ function Breakdown({ et, open }: { et: ETView; open: number }) {
             </tbody>
           </table>
         </div>
+        <div class="breakdown-card" data-source="active">
+          <h4>Active</h4>
+          <table class="breakdown-table">
+            <tbody>
+              {row('Funnel and Proving Grounds', rate(n(et.from_funnel) + n(et.from_proving_grounds)))}
+              {row(`Rationalist multiplier (+${pct(n(et.active_per_rank))} a positive rank)`, `×${+n(et.active_mult).toFixed(3)}`)}
+              {row('Active in all', rate(n(et.active)), 'et-sum')}
+            </tbody>
+          </table>
+        </div>
         <div class="breakdown-card et-bycat" data-source="tracks">
           <h4>By track</h4>
           <table class="breakdown-table">
@@ -587,6 +646,7 @@ function Breakdown({ et, open }: { et: ETView; open: number }) {
               <tr>
                 <th />
                 <th>Passive</th>
+                <th>Focus</th>
                 <th>Funnel</th>
                 <th>Proving Grounds</th>
                 <th>Total</th>
@@ -598,17 +658,20 @@ function Breakdown({ et, open }: { et: ETView; open: number }) {
                   <td>
                     <span class="xv-swatch" style={{ background: color(t.id) }} /> {t.name}
                   </td>
-                  <td class="num">{n(t.from_passive).toFixed(2)}</td>
+                  <td class="num">{n(t.from_passive).toFixed(3)}</td>
+                  <td class="num">{n(t.from_focus).toFixed(3)}</td>
                   <td class="num">{n(t.from_funnel).toFixed(2)}</td>
                   <td class="num">{n(t.from_proving_grounds).toFixed(2)}</td>
-                  <td class="num et-sum">{n(t.rate).toFixed(2)}</td>
+                  <td class="num et-sum">{n(t.rate).toFixed(3)}</td>
                 </tr>
               ))}
               <tr class="et-sum">
                 <td>All tracks</td>
-                <td class="num">{n(et.passive).toFixed(2)}</td>
-                <td class="num">{n(et.from_funnel).toFixed(2)}</td>
-                <td class="num">{n(et.from_proving_grounds).toFixed(2)}</td>
+                <td class="num">{(n(et.passive) - n(et.focus)).toFixed(3)}</td>
+                <td class="num">{n(et.focus).toFixed(3)}</td>
+                <td class="num" colSpan={2}>
+                  {n(et.active).toFixed(2)} (Active, ×{+n(et.active_mult).toFixed(3)})
+                </td>
                 <td class="num" />
               </tr>
             </tbody>

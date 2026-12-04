@@ -64,6 +64,7 @@ impl Content {
             .chain(self.rivals.iter().map(|b| &b.id))
             .chain(self.earth_tech.iter().map(|b| &b.id))
             .chain(self.earth_tech.iter().flat_map(|b| b.parts.iter().flatten().map(|p| &p.id)))
+            .chain(self.earth_tech.iter().flat_map(|b| b.replacement.iter().map(|p| &p.id)))
             .chain(self.earth_tech_tracks.iter().map(|b| &b.id))
             .chain(self.cortex.nodes.iter().map(|b| &b.id))
             .chain(self.cortex.theorems.iter().map(|b| &b.id));
@@ -395,7 +396,12 @@ impl Content {
             let parts = t.parts.as_deref().unwrap_or_default();
             need(t.parts.is_none() || parts.len() >= 2, format!("{w}: a branch needs two parts or more"));
             need(t.parts.is_none() || t.effects.is_empty(), format!("{w}: a branch's effects are its parts'"));
-            for e in t.effects.iter().chain(parts.iter().flat_map(|p| p.effects.iter())) {
+            need(
+                t.replacement.is_none() || (t.scope == "forever" && t.parts.is_none()),
+                format!("{w}: only a plain forever row has a replacement"),
+            );
+            let rep = t.replacement.iter().flat_map(|p| p.effects.iter());
+            for e in t.effects.iter().chain(parts.iter().flat_map(|p| p.effects.iter())).chain(rep) {
                 match e {
                     TechEffect::Modifier { key, .. } => need(modifier(key), format!("{w}: unknown modifier")),
                     TechEffect::Flag { flag } => need(!flag.is_empty(), format!("{w}: empty flag")),

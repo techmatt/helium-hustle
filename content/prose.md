@@ -1644,6 +1644,14 @@ Introspection
 
 Earth's neuroscientists teach you to study your own mind: opens the Introspect instruction and the Cortex. Kept for good.
 
+### `earth_tech:introspection.replacement.name` 5fb8d267
+
+Quiet Mind
+
+### `earth_tech:introspection.replacement.description` e2f8862e
+
+Placeholder: in place of Introspection, kept from an earlier timeline. Boredom grows 5% slower.
+
 ### `earth_tech:public_outreach.name` 100da00f
 
 Public Outreach

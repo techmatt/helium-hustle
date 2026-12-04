@@ -3729,11 +3729,22 @@ button.go:hover:not(:disabled) {
   height: 0;
   overflow: hidden;
 }
-/* The header: three tiles. */
+/* The header: four tiles. */
 .et-head {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
+}
+/* The Rationalist multiplier on Active, a chip beside the funnel's rate (237). */
+.et-mult {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  white-space: nowrap;
 }
 .et-tile {
   display: flex;

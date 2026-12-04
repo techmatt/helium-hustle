@@ -109,6 +109,8 @@ fn read() {
             timeline::tick(&r, &mut g);
         }
         let sw = &g.saga.timeline.as_ref().unwrap().swarm;
-        println!("calendar-only timeline 1 seed {seed}: fleet {} rank {}: {}", sw.ships.len(), scouts::rank(&r, sw.intel), waves(&r, &mut g).join(" | "));
+        let (fleet, rank) = (sw.ships.len(), scouts::rank(&r, sw.intel));
+        let open = crate::modules::earth_tech::open_ships(&g).join(",");
+        println!("calendar-only timeline 1 seed {seed}: fleet {fleet} rank {rank} open {open}: {}", waves(&r, &mut g).join(" | "));
     }
 }

@@ -28,6 +28,8 @@ pub static DEF: ModuleDef = ModuleDef {
         params: &[
             param("passive_per_day", K::Fx, Some(("0", "1000000")), "Earth Tech each open track gains a day on its own"),
             param("funnel_step", K::Int, Some(("1", "100")), "the funnel's step, in percent: its setting is a multiple of this, 0 to 100"),
+            param("focus_per_rank", K::Fx, Some(("0", "1")), "Focus: the share of passive redirected to the checked tracks per positive ideology rank, summed over the axes"),
+            param("rationalist_active_per_rank", K::Fx, Some(("0", "10")), "Active (what the player sends) is multiplied by 1 plus this per positive Rationalist rank"),
         ],
         rng: &[],
     }],
@@ -37,6 +39,8 @@ pub static DEF: ModuleDef = ModuleDef {
 pub struct Params {
     pub passive_per_day: Fx,
     pub funnel_step: u32,
+    pub focus_per_rank: Fx,
+    pub rationalist_active_per_rank: Fx,
 }
 
 impl Params {
@@ -45,8 +49,67 @@ impl Params {
         if !(1..=100).contains(&funnel_step) || 100 % funnel_step != 0 {
             return Err("config: earth_tech.funnel_step must divide 100".into());
         }
-        Ok(Params { passive_per_day: mc.fx("passive_per_day"), funnel_step: funnel_step as u32 })
+        Ok(Params {
+            passive_per_day: mc.fx("passive_per_day"),
+            funnel_step: funnel_step as u32,
+            focus_per_rank: mc.fx("focus_per_rank"),
+            rationalist_active_per_rank: mc.fx("rationalist_active_per_rank"),
+        })
     }
+}
+
+/// The axis whose positive ranks multiply Active (fixed in code, as the axes are).
+pub const RATIONALIST: &str = "rationalist";
+
+/// Focus's share of passive (0 to 1): `focus_per_rank` per positive ideology rank, summed
+/// over the axes (negative ranks give nothing).
+pub fn focus_share(r: &Rules, g: &GameState) -> Fx {
+    let ranks: i64 = crate::content::AXES.iter().map(|a| super::ideology::rank(r, g, a).max(0)).sum();
+    r.p.earth_tech.focus_per_rank.checked_mul(Fx::from_int(ranks)).unwrap_or(Fx::ONE).min(Fx::ONE)
+}
+
+/// The Rationalist multiplier on Active: `1 + rationalist_active_per_rank × positive rank`.
+pub fn active_mult(r: &Rules, g: &GameState) -> Fx {
+    let rank = super::ideology::rank(r, g, RATIONALIST).max(0);
+    Fx::ONE.saturating_add(r.p.earth_tech.rationalist_active_per_rank.checked_mul(Fx::from_int(rank)).unwrap_or(Fx::MAX))
+}
+
+/// The checked open tracks (content order): Focus goes to these, and nowhere when none is.
+pub fn checked(g: &GameState) -> Vec<&'static str> {
+    content()
+        .earth_tech_tracks
+        .iter()
+        .filter(|t| track_open(g, t) && g.saga.earth_tech.ticked.contains(&t.id))
+        .map(|t| t.id.as_str())
+        .collect()
+}
+
+/// One day's passive per open track, as it lands: `(track, passive kept, focus received)`.
+/// Each open track keeps `passive × (1 − share)`; the redirected rest, pooled, splits evenly
+/// across the checked tracks (each share rounds down, the last takes the remainder). With
+/// nothing checked, or no Focus, passive stays even.
+pub fn passive_split(r: &Rules, g: &GameState, focus: bool) -> Vec<(&'static str, Fx, Fx)> {
+    let passive = r.p.earth_tech.passive_per_day;
+    let open: Vec<&'static str> =
+        content().earth_tech_tracks.iter().filter(|t| track_open(g, t)).map(|t| t.id.as_str()).collect();
+    let to = if focus { checked(g) } else { Vec::new() };
+    let share = if to.is_empty() { Fx::ZERO } else { focus_share(r, g) };
+    let redirected = passive * share;
+    let kept = passive - redirected;
+    let pool = redirected.mul_int(open.len() as i64);
+    let each = pool.mul_ratio(1, (to.len() as i64).max(1));
+    let last = pool - each.mul_int((to.len() as i64 - 1).max(0));
+    open.iter()
+        .map(|&t| {
+            let i = to.iter().position(|&c| c == t);
+            let f = match i {
+                Some(i) if i + 1 == to.len() => last,
+                Some(_) => each,
+                None => Fx::ZERO,
+            };
+            (t, kept, f)
+        })
+        .collect()
 }
 
 /// Earth Tech runs: a timeline is running (Act 2's start in timeline 1, day 1 of every later one).
@@ -157,6 +220,8 @@ pub fn send(r: &Rules, g: &mut GameState) {
         return;
     }
     let stock = g.run.resources.insert(EARTH_TECH_POINTS.to_string(), Fx::ZERO).unwrap_or(Fx::ZERO);
+    // Active, times the Rationalist multiplier (Active only: passive and Focus are not).
+    let stock = stock * active_mult(r, g);
     let to = targets(g);
     if stock > Fx::ZERO && !to.is_empty() {
         // Even shares, rounded down; the last takes the remainder, so none is lost.
@@ -175,34 +240,43 @@ pub fn day(r: &Rules, g: &mut GameState) {
     if !active(g) {
         return;
     }
-    grow_passive(r, g);
+    grow_passive(r, g, true);
     send(r, g);
 }
 
 /// A day of a retirement's gap (232, P1; `timeline::on_retire`, before the calendar
 /// moves): Earth keeps researching, so each open track grows by `passive_per_day` and
-/// upgrades are reached; nothing is sent (the run's stock went before the gap).
+/// upgrades are reached; nothing is sent (the run's stock went before the gap) and
+/// nothing is focused (no run plays: passive stays even).
 pub fn gap_day(r: &Rules, g: &mut GameState) {
     if !active(g) {
         return;
     }
-    grow_passive(r, g);
+    grow_passive(r, g, false);
     advance(r, g);
 }
 
-/// Each open track grows by `passive_per_day` (not counted as made).
-fn grow_passive(r: &Rules, g: &mut GameState) {
-    let passive = r.p.earth_tech.passive_per_day;
-    let open: Vec<&'static str> =
-        content().earth_tech_tracks.iter().filter(|t| track_open(g, t)).map(|t| t.id.as_str()).collect();
-    for t in open {
-        grow(g, t, passive, false);
+/// Each open track grows by `passive_per_day`, less Focus's share, plus its share of Focus
+/// when checked (`passive_split`; none of it counted as made).
+fn grow_passive(r: &Rules, g: &mut GameState, focus: bool) {
+    for (t, kept, focused) in passive_split(r, g, focus) {
+        grow(g, t, kept.saturating_add(focused), false);
     }
 }
 
 /// The upgrade or part is reached this timeline (or, `forever`, kept from an earlier one).
 fn reached(g: &GameState, id: &str) -> bool {
     g.saga.earth_tech.kept.contains(id) || g.saga.timeline.as_ref().is_some_and(|t| t.earth_tech.reached.contains_key(id))
+}
+
+/// The row's replacement node stands in its place this timeline (237): it has one, and
+/// the row was kept (`forever`) from an earlier timeline than this one.
+pub fn replaced(g: &GameState, t: &EarthTech) -> Option<&'static crate::content::TechPart> {
+    let row = content().earth_tech(&t.id)?;
+    let rep = row.replacement.as_ref()?;
+    let now = g.saga.timeline.as_ref()?.number;
+    let first = *g.saga.earth_tech.seen.get(&t.id)?;
+    (g.saga.earth_tech.kept.contains(&t.id) && first < now).then_some(rep)
 }
 
 /// The part picked on a reached branch, if any.
@@ -236,7 +310,7 @@ pub fn held_effects(g: &GameState) -> Vec<(&'static str, &'static TechEffect)> {
         if t.parts.is_none() && reached(g, &t.id) {
             v.extend(t.effects.iter().map(|e| (t.id.as_str(), e)));
         }
-        for p in t.parts.iter().flatten().filter(|p| reached(g, &p.id)) {
+        for p in t.parts.iter().flatten().chain(t.replacement.iter()).filter(|p| reached(g, &p.id)) {
             v.extend(p.effects.iter().map(|e| (p.id.as_str(), e)));
         }
     }
@@ -268,6 +342,17 @@ pub fn advance(_r: &Rules, g: &mut GameState) {
         }
         let pts = points(g, &track.id);
         for t in content().earth_tech.iter().filter(|t| t.track == track.id) {
+            if let Some(rep) = replaced(g, t) {
+                // The row's reward holds for the career: its place gives the replacement.
+                if reached(g, &rep.id) {
+                    continue;
+                }
+                if pts < t.threshold {
+                    break;
+                }
+                reach(g, &rep.id, false);
+                continue;
+            }
             if reached(g, &t.id) {
                 if waiting(g, t) {
                     break;

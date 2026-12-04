@@ -72,6 +72,8 @@ A story modal refuses every action and speed until read: `readStory()` reads one
   `description` in `scenarios/<name>.json` (the debug menu's hover). Cheat grants clamp at
   the resource's cap (boredom at its cap), so a stock above cap needs a cap building first.
   A popup holds the clock, so a check reads it away (`autoStory`) before timing days.
+- **Act 2 with ideology ranks** (no cheat sets them): 237's `check.mjs` takes 1.6's checkpoint,
+  completes it, plays a day, then patches `run.ideology` scores in the save (below) and reloads.
 - Edge needs an **absolute** `--user-data-dir` (the script resolves it).
 - Leaving a page fires `pagehide`, then `visibilitychange`; the page saves on both, so a
   test editing the save does it after both, or edits `localStorage` then sets

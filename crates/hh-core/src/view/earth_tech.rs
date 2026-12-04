@@ -25,6 +25,19 @@ pub struct EarthTechView {
     pub passive: Fx,
     pub from_funnel: Fx,
     pub from_proving_grounds: Fx,
+    /// Focus (237): its share of passive (`focus_per_rank` per positive rank, the ranks
+    /// below), and the passive it redirects a day to the checked tracks (0 with none checked).
+    pub focus_per_rank: Fx,
+    pub focus_share: Fx,
+    pub focus: Fx,
+    pub ranks: Vec<AxisRank>,
+    /// The checked open tracks (Focus's targets; none, and Focus redirects nothing).
+    pub checked: Vec<Text>,
+    /// Active (the funnel's and Proving Grounds', as produced) times the Rationalist
+    /// multiplier (`1 + active_per_rank × positive Rationalist rank`): what goes to Earth.
+    pub active_per_rank: Fx,
+    pub active_mult: Fx,
+    pub active: Fx,
     /// Earth Tech made this timeline.
     pub made: Fx,
     /// The tracks the funnel's and Proving Grounds' Earth Tech goes to now (the ticked
@@ -33,6 +46,13 @@ pub struct EarthTechView {
     /// A "Pick one" upgrade waits for a pick (the nav's dot).
     pub waiting: bool,
     pub tracks: Vec<TrackView>,
+}
+
+/// One ideology axis's rank, as Focus reads it (a negative rank gives nothing).
+#[derive(Debug, Clone, Serialize)]
+pub struct AxisRank {
+    pub axis: Text,
+    pub rank: i64,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -44,10 +64,12 @@ pub struct TrackView {
     pub locked: Option<String>,
     pub points: Fx,
     pub ticked: bool,
-    /// Its gain a day at the next day's rates (as `EarthTechView`'s): passive, plus its share of the
-    /// funnel's and Proving Grounds' when it is a target; and those three parts.
+    /// Its gain a day at the next day's rates (as `EarthTechView`'s): passive (less Focus's
+    /// share when Focus runs), its share of Focus when checked, and its share of the funnel's
+    /// and Proving Grounds' (times the Rationalist multiplier) when it is a target; and those parts.
     pub rate: Fx,
     pub from_passive: Fx,
+    pub from_focus: Fx,
     pub from_funnel: Fx,
     pub from_proving_grounds: Fx,
     pub upgrades: Vec<UpgradeView>,
@@ -79,6 +101,10 @@ pub struct UpgradeView {
     /// The first timeline it was reached in, if ever.
     pub seen_in: Option<u32>,
     pub parts: Vec<TechPartView>,
+    /// Set when this node is a replacement (237): the name of the `forever` row it stands in
+    /// for, kept from an earlier timeline. The id, name, description, reached and held above
+    /// are then the replacement's, its scope `timeline`.
+    pub replaces: Option<Text>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -102,14 +128,22 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>) -> Option<Earth
     let c = content();
     let s = &g.saga.earth_tech;
     let t = g.saga.timeline.as_ref().expect("active");
-    let flows = next.unwrap_or(g).run.today.flows.get(EARTH_TECH_POINTS);
+    // The next day as it would play: its flows, and the ideology ranks its end reads (Focus,
+    // the Rationalist multiplier), so the rates shown are what lands.
+    let h = next.unwrap_or(g);
+    let flows = h.run.today.flows.get(EARTH_TECH_POINTS);
     let from_proving_grounds = flows.and_then(|f| f.get(PROVING_GROUNDS)).map_or(Fx::ZERO, |f| f.produced);
     let all = flows.map_or(Fx::ZERO, |f| f.values().fold(Fx::ZERO, |a, x| a.saturating_add(x.produced)));
     let from_funnel = all - from_proving_grounds;
     let passive_per_day = r.p.earth_tech.passive_per_day;
     let targets = et::targets(g);
     let n = (targets.len() as i64).max(1);
-    let (funnel_share, pg_share) = (from_funnel.mul_ratio(1, n), from_proving_grounds.mul_ratio(1, n));
+    let active_mult = et::active_mult(r, h);
+    let (funnel_share, pg_share) =
+        ((from_funnel * active_mult).mul_ratio(1, n), (from_proving_grounds * active_mult).mul_ratio(1, n));
+    let split = et::passive_split(r, h, true);
+    let checked = et::checked(g);
+    let focus = split.iter().fold(Fx::ZERO, |a, x| a.saturating_add(x.2));
     let day_of = |id: &str| t.earth_tech.reached.get(id).copied();
     let mut open = 0i64;
     let tracks = c
@@ -126,6 +160,27 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>) -> Option<Earth
                 .map(|u| {
                     let held_back = behind;
                     behind = behind || et::waiting(g, u);
+                    if let Some(rep) = et::replaced(g, u) {
+                        // The row's reward holds for the career: its replacement shows instead.
+                        return UpgradeView {
+                            id: &rep.id,
+                            threshold: u.threshold,
+                            name: &rep.name,
+                            description: &rep.description,
+                            requires: None,
+                            requires_met: true,
+                            scope: "timeline",
+                            placeholder: u.placeholder,
+                            reached: day_of(&rep.id).is_some(),
+                            reached_day: day_of(&rep.id),
+                            held: et::held(g, &rep.id),
+                            waiting: false,
+                            held_back,
+                            seen_in: s.seen.get(&rep.id).copied(),
+                            parts: Vec::new(),
+                            replaces: Some(&u.name),
+                        };
+                    }
                     let reached = day_of(&u.id).is_some() || s.kept.contains(&u.id);
                     let parts = u
                         .parts
@@ -156,11 +211,13 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>) -> Option<Earth
                         held_back,
                         seen_in: s.seen.get(&u.id).copied(),
                         parts,
+                        replaces: None,
                     }
                 })
                 .collect();
             let target = is_open && targets.contains(&tr.id.as_str());
-            let from_passive = if is_open { passive_per_day } else { Fx::ZERO };
+            let (from_passive, from_focus) =
+                split.iter().find(|x| x.0 == tr.id).map_or((Fx::ZERO, Fx::ZERO), |x| (x.1, x.2));
             let (from_funnel, from_proving_grounds) = if target { (funnel_share, pg_share) } else { (Fx::ZERO, Fx::ZERO) };
             TrackView {
                 id: &tr.id,
@@ -174,8 +231,9 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>) -> Option<Earth
                 },
                 points: et::points(g, &tr.id),
                 ticked: s.ticked.contains(&tr.id),
-                rate: from_passive + from_funnel + from_proving_grounds,
+                rate: from_passive + from_focus + from_funnel + from_proving_grounds,
                 from_passive,
+                from_focus,
                 from_funnel,
                 from_proving_grounds,
                 upgrades,
@@ -190,6 +248,17 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>) -> Option<Earth
         passive: passive_per_day.mul_int(open),
         from_funnel,
         from_proving_grounds,
+        focus_per_rank: r.p.earth_tech.focus_per_rank,
+        focus_share: et::focus_share(r, h),
+        focus,
+        ranks: crate::content::AXES
+            .iter()
+            .map(|&a| AxisRank { axis: a, rank: crate::modules::ideology::rank(r, h, a) })
+            .collect(),
+        checked,
+        active_per_rank: r.p.earth_tech.rationalist_active_per_rank,
+        active_mult,
+        active: (from_funnel + from_proving_grounds) * active_mult,
         made: t.earth_tech_made,
         targets,
         waiting,
