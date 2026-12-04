@@ -187,7 +187,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<EarthTechView> {
         passive: passive_per_day.mul_int(open),
         from_funnel,
         from_proving_grounds,
-        made: t.science_made,
+        made: t.earth_tech_made,
         targets,
         waiting,
         tracks,

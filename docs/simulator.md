@@ -30,9 +30,11 @@ Each command refuses an option it doesn't read (`hh-sim help` lists each one's).
 The simulator measures balance and pacing: sim players ([agents.md](agents.md)) play whole
 careers in game time, against the targets in [principles.md](principles.md).
 
-`$SK` below stands for a tier's spec (a bare `author` is no tier since 200: no plan, no
-strategies): skilled is `author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career`,
-medium and casual the same plus `min_gap=` (`agents::skilled`, `medium`, `casual`).
+`$SK` below stands for a player's spec. A bare tier name is one (`skilled`, `medium`,
+`casual`, `expert`: `agents::TIERS`, on the Nationalist): skilled is `generalist:commit=1`,
+medium and casual the same plus `min_gap=`, the expert the author's spec (agents.md,
+*Roster*). Generalist beside expert on seed S: `trace --agents skilled --first-seed S
+--retirements 3`, the same with `expert`; then `--economy --every 50` or `--at T` where they part.
 
 ```sh
 $S ladder                                     # the ladder: experiments/ladder.json (times: experiments.md, *Costs*)
@@ -42,7 +44,7 @@ $S summarize out/experiments/ladder/games.jsonl      # each game's runs, milesto
 $S compare --config-b configs/other.json      # two configs, paired on the same seeds
 $S compare --set boredom.base_cap=500         # a param (or module.variant=name) against the base
 $S balance                                    # the judge's missed targets, as balance: lines
-$S trace --agents $SK --retirements 2         # one career (the first agent at --first-seed; --retirements at least 1): actions, notes (#), the career log
+$S trace --agents $SK --retirements 2         # one career (the first agent at --first-seed; --retirements at least 1): actions, notes (#), the career log, a table by run
 $S trace --lines                              # ... and each day's program lines run, in queue order
 $S trace --agents $SK --first-seed 2 --at 1500   # the state at a tick: what walls a run in
 $S trace --economy --run 3 --every 50   # a run over time: stocks, rates, buys, why
@@ -97,7 +99,7 @@ credits a day by run. **Human floor** (Matt, 147; a warning, never gating): an `
 column (`yes`: met at or before the human by run then day, or the human never did) on the
 milestones, main quests and first project; a run-1 one the skilled player is behind on
 prints `warning: human floor: ...` (`--json`: `human_floor`), and `warning_checks.py --human` runs it over every recorded, unaccelerated
-log. The skilled side's play: `trace --agents author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career --first-seed <seed>` when
+log. The skilled side's play: `trace --agents skilled --first-seed <seed>` when
 the log's config is the baseline's (146). Alone: no `--agents` or `--humans` (`--agent SPEC`: that player instead). A log from
 before 135 has no record and says so; one from before 147 has no quest or research rows on
 its side. Logs land where web/README.md, *Play logs*, says (Matt's in
@@ -123,8 +125,7 @@ command's missing input, and fills the last pad with the good worth most a unit 
 payout reaches a wanted launch (207). After a timeline's end funds again the global
 projects no main quest asks for; the autopilot's alone, never a tier or a read
 (`SIDE_DEBUG=1` prints its note). `accelerate` prints each step with its driver (`d2`) and
-`side` for a side step, to stdout when every step is reached and to stderr (a failed check)
-when not. A boost or
+`side` for a side step, to stdout either way, exiting 1 when a step is missed. A boost or
 autopilot marks the career `accelerated`, a speed past 200x its log: `playlog` says so,
 `vs-human` refuses it (`--include-accelerated`), the autopilot's days count as jumped.
 `accelerate` plays a fresh career natively. The **live autoplayer** (`live.rs`; web:

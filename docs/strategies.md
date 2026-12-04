@@ -3,9 +3,8 @@
 How the expert sim player decides what a run is for (Matt, 2026-12-01; 197, 199; the
 rulings: [rulings/sim-players.md](rulings/sim-players.md)). Since 221 the expert runs only
 when Matt asks; the default player everywhere is the generalist ([agents.md](agents.md)),
-which needs no strategies. Two parts: a **search** that runs
-offline, for minutes, and a **player** that plays what the search found in well under a
-second a run, with no rollouts of its own. The player and its model:
+which needs no strategies. Two parts: an offline **search** and a **player** that plays
+what it found, with no rollouts of its own. The player and its model:
 [planner.md](planner.md).
 
 ## What a strategy is
@@ -37,8 +36,7 @@ strategy for each of runs 1 to 3; a later run plays the nearest earlier run's),
 `career_humanist` and `career_rationalist` (the same for the other two axes: `search new
 --axis 2`, `--axis 3`), or a checkpoint id ([checkpoints.md](checkpoints.md)). An entry records the rules revision and the config and
 content hashes it was searched on, its seeds, what the search cost, and per run the best
-strategy of each of the ten best line combinations it tried, with its score: a balance
-read as it stands. `hh-sim strategy
+strategy of each of the ten best line combinations it tried, with its score. `hh-sim strategy
 show` prints it as play advice.
 
 The expert (`agents::expert`) plays its axis's career entry (`strat=career`,
@@ -75,7 +73,7 @@ its timing pass: a stored `learn` is kept or dropped by the career score, never 
 
 ## The search
 
-`hh-sim strategy search START` plays the skilled player to the end of the run on every
+`hh-sim strategy search START` plays the expert to the end of the run on every
 search seed under each candidate, and keeps the best, in two stages; a new career's
 search then runs the `learn` branch (below) after run 1.
 
@@ -88,7 +86,9 @@ search then runs the `learn` branch (below) after run 1.
    combinations, each with and without `learn`, goal growth never, from the start or from
    30%, and pay-ins from its own day or from 60%; then the timing choices and `learn` one
    at a time from the best of them, at most two passes. Each candidate is scored by the
-   career it leaves (*The objective*); the best wins. `--run-only` skips this stage.
+   career it leaves (*The objective*); the best wins. `--run-only` skips this stage. Its
+   run-1 log line's `the last on day N of the career` is a day past run 1's end; a day
+   inside run 1 means the tail stopped at run 1 (203's bug): stop the search.
 
 The values come from content: every credit command, every good a Promote command names.
 For `new`, each run is searched from the states the runs before it leave on each seed.
@@ -139,7 +139,7 @@ hand) and `--run-only` skip the branch.
 
 **The held-out guard** (206). Before `--write` stores what a search found (and so in every
 `regenerate`), it plays that and the entry stored under its key on the guard's 16 fixed
-seeds (`GUARD_FIRST`, `strategize.rs`; docs/seeds.md), each for as many runs as the
+seeds (`GUARD_FIRST`, `strategize/guard.rs`; docs/seeds.md), each for as many runs as the
 longer of the two, and prints both reads, counted on the career's goals (207; a run that
 only pays into a project breaks no arc): each run's level is the main quests and kept
 projects done by its end on the median seed, the higher of the two reads'; per run, the
@@ -184,8 +184,9 @@ speed read is `strategy read new --threads 1` (one career at a time).
 
 **The arc per axis, held-out:** a `strategy read new` ends with the guard's `arc:` line
 (each run's level as seeds done, the median career day of the last); under each run, its
-goal project's costs as they filled (the seeds and median day of each, and which filled last). A search's stderr lines carry the seconds since it started, as each stage
-and run finishes: its cost split per stage.
+goal project's costs as they filled (the seeds and median day of each, and which filled
+last). A search a later item may replay: `--write --file experiments/results/<item>/found.json`,
+committed (the read text alone can't replay it, 206).
 
 **A content variant** (`--content DIR`, on `search` and `read`): the content files in
 `DIR` stand in for the game's for that process (`content::set_variant`; never the game's

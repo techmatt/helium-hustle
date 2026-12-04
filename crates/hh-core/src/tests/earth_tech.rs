@@ -21,7 +21,7 @@ fn pts(g: &GameState, track: &str) -> Fx {
     earth_tech::points(g, track)
 }
 
-fn science_made_today(g: &GameState) -> Fx {
+fn earth_tech_made_today(g: &GameState) -> Fx {
     g.run.today.produced.get("science").copied().unwrap_or(Fx::ZERO)
 }
 
@@ -64,9 +64,9 @@ fn a_50_percent_funnel_halves_science_income_and_grows_the_ticked_tracks() {
     let (gi, hi, hs, hp) = (pts(&g, "industry"), pts(&h, "industry"), pts(&h, "space"), pts(&h, "society"));
     r.advance(&mut g, 1);
     r.advance(&mut h, 1);
-    let full = science_made_today(&g);
+    let full = earth_tech_made_today(&g);
     assert!(full > Fx::ZERO, "the labs made science");
-    assert_eq!(science_made_today(&h), full - full * f("0.5"), "half the science income");
+    assert_eq!(earth_tech_made_today(&h), full - full * f("0.5"), "half the science income");
     let passive = r.p.earth_tech.passive_per_day;
     let sent = full * f("0.5");
     assert_eq!(pts(&g, "industry") - gi, passive, "no funnel: passive only");
@@ -85,7 +85,7 @@ fn with_nothing_ticked_the_funnel_spreads_over_every_open_track() {
     r.apply(&mut g, &Action::SetEarthTechFunnel { percent: 100 }).unwrap();
     let before = pts(&g, "space");
     r.advance(&mut g, 1);
-    assert_eq!(science_made_today(&g), Fx::ZERO, "all of it goes to Earth");
+    assert_eq!(earth_tech_made_today(&g), Fx::ZERO, "all of it goes to Earth");
     let sent = r.view(&g).earth_tech.unwrap().from_funnel;
     assert_eq!(pts(&g, "space") - before, r.p.earth_tech.passive_per_day + sent.mul_ratio(1, 3), "three open tracks");
 }
@@ -117,7 +117,7 @@ fn proving_grounds_after_their_research_add_earth_tech_and_credits() {
     r.apply(&mut g, &buy).unwrap();
     assert_eq!(land - g.amount("land"), Fx::from_int(8), "it takes 8 land");
     set(&mut g, "energy", "90");
-    let made = g.saga.timeline.as_ref().unwrap().science_made;
+    let made = g.saga.timeline.as_ref().unwrap().earth_tech_made;
     let credits = g.amount("credits");
     let science = g.amount("science");
     let sum = |g: &GameState| ["industry", "space", "society"].iter().map(|t| earth_tech::points(g, t)).fold(Fx::ZERO, |a, x| a + x);
@@ -126,7 +126,7 @@ fn proving_grounds_after_their_research_add_earth_tech_and_credits() {
     let v = r.view(&g).earth_tech.unwrap();
     assert_eq!(v.from_proving_grounds, f("4"), "its Earth Tech");
     // Split three ways with none lost; Earth Tech made counts what was sent, not passive.
-    let gained = g.saga.timeline.as_ref().unwrap().science_made - made;
+    let gained = g.saga.timeline.as_ref().unwrap().earth_tech_made - made;
     assert_eq!(gained, f("4"));
     assert_eq!(sum(&g) - before, r.p.earth_tech.passive_per_day.mul_int(3) + f("4"), "every share reaches a track");
     assert_eq!(g.amount("credits") - credits, f("0.5"), "its rent");
@@ -145,12 +145,12 @@ fn a_retirement_keeps_earth_tech_and_a_fall_wipes_it_but_not_the_settings() {
     r.advance(&mut g, 1);
     assert!(earth_tech::held(&g, "heavy_pad"), "Space 500 reached");
     let space = pts(&g, "space");
-    let made = g.saga.timeline.as_ref().unwrap().science_made;
+    let made = g.saga.timeline.as_ref().unwrap().earth_tech_made;
     g.run.enabled_panels.insert("retirement".into());
     set(&mut g, "earth_tech_points", "6");
     r.apply(&mut g, &Action::Retire).unwrap();
     assert_eq!(pts(&g, "space"), space + f("6"), "kept, and the run's stock sent before the gap");
-    assert_eq!(g.saga.timeline.as_ref().unwrap().science_made, made + f("6"));
+    assert_eq!(g.saga.timeline.as_ref().unwrap().earth_tech_made, made + f("6"));
     assert!(earth_tech::held(&g, "heavy_pad"), "upgrades kept through the retirement");
     let t = g.saga.timeline.as_mut().unwrap();
     t.day = t.arrival - 1;

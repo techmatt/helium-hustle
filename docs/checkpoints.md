@@ -47,7 +47,9 @@ plays seeds in turn and names the first that fits, to set as `seed` in
 config or player spec is *stale* (a change to how the generalist plays under the same spec
 is not seen: rebuild by hand, `checkpoints make`) (`checkpoints::stale`). The full lane (`cargo test-all`, the
 slow test `stale_checkpoints_are_rebuilt`) rebuilds stale ones into the tree, to commit with
-the change that moved them. As a backstop the debug menu marks one from another revision,
+the change that moved them, under a file lock (`checkpoints::current`) that a test reading
+them takes too, so one running beside the rebuild waits for it (229). `make` plays the
+player built into the binary: rebuild `hh-sim` after editing it. As a backstop the debug menu marks one from another revision,
 and still loads it when the engine can read its state (it plays on under today's rules but
 keeps the config in its state, and its log no longer replays from the seed); `python
 scripts/warning_checks.py` reports ones made on another rules revision (kind

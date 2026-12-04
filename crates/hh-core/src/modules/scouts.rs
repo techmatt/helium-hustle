@@ -165,7 +165,7 @@ pub fn timeline_start(r: &Rules, t: &mut Timeline) {
 /// Earth concern's bar appears on day `d` at `concern_start` of the bar, and production
 /// with it.
 fn start_concern(r: &Rules, sw: &mut Swarm, d: u64) {
-    sw.producing_since = Some(d);
+    sw.concern_since = Some(d);
     sw.concern = r.p.scouts.concern_max * r.p.scouts.concern_start;
 }
 
@@ -189,7 +189,7 @@ pub fn concern_per_day(r: &Rules, g: &GameState, sw: &Swarm) -> Fx {
 /// fill; nothing before the bar appears.
 pub fn output_per_year(r: &Rules, g: &GameState) -> Fx {
     let Some(t) = g.saga.timeline.as_ref() else { return Fx::ZERO };
-    if t.swarm.producing_since.is_none() {
+    if t.swarm.concern_since.is_none() {
         return Fx::ZERO;
     }
     points_per_year(r, g) * fill(r, &t.swarm)
@@ -240,7 +240,7 @@ pub fn next_ship(built: usize) -> Option<String> {
 /// ship's cost, rounded, at least one once production runs.
 pub fn shipyards(r: &Rules, g: &GameState) -> u32 {
     let Some(t) = g.saga.timeline.as_ref() else { return 0 };
-    if t.swarm.producing_since.is_none() {
+    if t.swarm.concern_since.is_none() {
         return 0;
     }
     let cfg = &battle::shipped().cfg;
@@ -315,7 +315,7 @@ fn wave(r: &Rules, g: &mut GameState, sw: &mut Swarm, d: u64, number: u32) {
         let leave = d + dwell(r, g);
         sw.scouts.push(Scout { number: sw.arrived, kind, wave: sw.waves, hull, max_hull: hull, arrived: d, from: site, site, depart: d, land: d, leave });
     }
-    if sw.producing_since.is_none() {
+    if sw.concern_since.is_none() {
         start_concern(r, sw, d);
     }
     let dpy = r.p.economy.days_per_year as u32;
@@ -354,7 +354,7 @@ pub fn day(r: &Rules, g: &mut GameState) {
     }
     // Production: the day's points (Earth industry times concern's fill), then every ship
     // they pay for, at the first site.
-    if sw.producing_since.is_some() {
+    if sw.concern_since.is_some() {
         sw.points = sw.points.saturating_add((k * fill(r, &sw)).mul_ratio(1, r.p.economy.days_per_year));
         while let Some(id) = next_ship(sw.ships.len()) {
             let cost = cfg.ship(&id).map(|s| s.cost).unwrap_or(Fx::MAX);
@@ -429,7 +429,7 @@ pub fn day(r: &Rules, g: &mut GameState) {
     sw.scouts = kept;
     sw.intel = sw.intel.saturating_add(p.intel_per_scout_day.mul_int(sw.scouts.len() as i64));
     // Earth concern rises once its bar runs, never past full, never down.
-    if sw.producing_since.is_some() {
+    if sw.concern_since.is_some() {
         sw.concern = sw.concern.saturating_add(concern_per_day(r, g, &sw)).min(p.concern_max);
     }
     g.saga.timeline.as_mut().expect("checked").swarm = sw;

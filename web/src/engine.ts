@@ -625,7 +625,7 @@ export interface TimelineView {
   arrival: number;
   strength: Fx;
   /** Earth Tech made this timeline: what was sent (funnel, Proving Grounds), not passive. */
-  science_made: Fx;
+  earth_tech_made: Fx;
   super_timeline: boolean;
   /** This timeline's Earth Tech: each track's points, and each upgrade reached with its calendar day. */
   earth_tech: { tracks: Record<string, Fx>; reached: Record<string, number> };
@@ -650,7 +650,7 @@ export interface TimelineEnd {
   /** The calendar day it ended on, and its year. */
   days: number;
   year: number;
-  science_made: Fx;
+  earth_tech_made: Fx;
   strength: Fx;
   /** `fell`, `super` or `victory`. */
   outcome: string;
@@ -1121,7 +1121,7 @@ export interface SwarmView {
   concern_max: Fx;
   concern_fill: Fx;
   concern_per_day: Fx;
-  producing_since: number | null;
+  concern_since: number | null;
   /** Earth industry's ship points a year (full), and the output after concern. */
   points_per_year: Fx;
   output_per_year: Fx;

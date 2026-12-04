@@ -144,7 +144,9 @@ pub fn tick(g: &mut GameState) {
 }
 
 /// `v` of `resource` made, times the debug boost (`research` for science,
-/// `production` for the rest); `v` itself with no boost set.
+/// `production` for the rest); `v` itself with no boost set. A rule that turns one
+/// resource into another (Earth Tech's funnel) boosts by the source's factor, or the boost
+/// counts twice or not at all (224).
 pub fn boosted(g: &GameState, resource: &str, v: Fx) -> Fx {
     match g.boost {
         None => v,

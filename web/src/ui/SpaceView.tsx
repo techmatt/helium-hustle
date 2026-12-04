@@ -209,7 +209,7 @@ export function SpaceView({ s }: { s: Store }) {
             This timeline: {sw.arrived} came in {sw.waves} {sw.waves === 1 ? 'wave' : 'waves'}, {sw.destroyed} destroyed, {sw.escaped} teleported away.
           </div>
         </div>
-        {sw.producing_since !== null && (
+        {sw.concern_since !== null && (
           <div class="space-block" data-testid="space-concern">
             <div class="battle-label">Earth concern</div>
             <Bar
@@ -239,7 +239,7 @@ export function SpaceView({ s }: { s: Store }) {
               ))}
             </div>
           )}
-          {sw.producing_since !== null && sw.next_ship && (
+          {sw.concern_since !== null && sw.next_ship && (
             <>
               <Bar
                 frac={Number(sw.points) / Number(sw.next_ship_cost)}
@@ -249,7 +249,7 @@ export function SpaceView({ s }: { s: Store }) {
               <div class="muted small">
                 Earth industry: <b data-testid="space-industry">{num(sw.points_per_year, 0)}</b> ship points a year (
                 <span data-testid="space-output">{num(sw.output_per_year, 0)}</span> at its concern), from its Earth Tech, since{' '}
-                {year(sw, v, sw.producing_since)}. The ships pick their targets themselves and fight only where they are.
+                {year(sw, v, sw.concern_since)}. The ships pick their targets themselves and fight only where they are.
               </div>
             </>
           )}

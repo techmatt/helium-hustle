@@ -30,6 +30,19 @@ fn nothing_runs_before_the_reveal() {
     assert!(!g.to_json().contains("saga"), "the saga stays out of an Act 1 game's JSON");
 }
 
+/// 229 renamed two saved fields (`science_made` to `earth_tech_made`, `producing_since` to
+/// `concern_since`): a save under the old names loads to the same state.
+#[test]
+fn a_save_with_the_old_field_names_loads() {
+    let r = rules();
+    let mut g = revealed(&r);
+    let t = g.saga.timeline.as_mut().unwrap();
+    (t.earth_tech_made, t.swarm.concern_since) = (f("12"), Some(5));
+    let old = g.to_json().replace("\"earth_tech_made\"", "\"science_made\"").replace("\"concern_since\"", "\"producing_since\"");
+    assert!(old.contains("science_made") && old.contains("producing_since"));
+    assert_eq!(GameState::from_json(&old).unwrap().fingerprint(), g.fingerprint());
+}
+
 #[test]
 fn the_calendar_starts_in_act2_year_and_retirements_cost_the_gap() {
     let r = rules();
@@ -135,7 +148,7 @@ fn the_battle_is_lost_and_the_temporal_reset_wipes_what_the_ruling_lists() {
     g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("society".into(), f("800"));
     r.advance(&mut g, 1);
     assert_ne!(crate::modifiers::modifier(&r, &g, "boredom_growth_mult"), f("1"), "Boredom Dampers reached");
-    g.saga.timeline.as_mut().unwrap().science_made = f("4000");
+    g.saga.timeline.as_mut().unwrap().earth_tech_made = f("4000");
     reach_arrival(&r, &mut g);
     assert_eq!(g.saga.ended, 1, "the battle is lost: Earth falls");
     assert_eq!(g.saga.repelled, 0);
@@ -205,7 +218,7 @@ fn every_act_2_arrival_is_a_fall_even_with_earth_tech_to_repel() {
     let r = rules();
     let mut g = revealed(&r);
     for n in 1..=3 {
-        g.saga.timeline.as_mut().unwrap().science_made = f("100000");
+        g.saga.timeline.as_mut().unwrap().earth_tech_made = f("100000");
         reach_arrival(&r, &mut g);
         assert_eq!((g.saga.ended, g.saga.repelled), (n, 0));
     }
@@ -384,7 +397,7 @@ fn from_act_3_a_later_swarm_can_be_repelled_once_and_returns_entangled() {
     g.saga.ended = 1;
     // Act 3 reached: the quest before its opener is done (Act 2's battle can't be won yet).
     g.career.completed_quests.insert("qsilenced".into());
-    g.saga.timeline.as_mut().unwrap().science_made = f("3000");
+    g.saga.timeline.as_mut().unwrap().earth_tech_made = f("3000");
     let t = g.saga.timeline.clone().unwrap();
     reach_arrival(&r, &mut g);
     assert_eq!(g.saga.repelled, 1);
@@ -437,10 +450,10 @@ fn the_vault_buys_a_super_timeline_and_a_finished_sphere_wins() {
     assert_eq!(g.amount("neodymium"), f("40"));
     // Earth Tech made on a retirement day still reaches Earth.
     set(&mut g, "earth_tech_points", "7");
-    let made = g.saga.timeline.as_ref().unwrap().science_made;
+    let made = g.saga.timeline.as_ref().unwrap().earth_tech_made;
     g.run.enabled_panels.insert("retirement".into());
     r.apply(&mut g, &Action::Retire).unwrap();
-    assert_eq!(g.saga.timeline.as_ref().unwrap().science_made, made + f("7"));
+    assert_eq!(g.saga.timeline.as_ref().unwrap().earth_tech_made, made + f("7"));
     g.career.projects.completions.insert(timeline::DYSON.into(), 1);
     reach_arrival(&r, &mut g);
     assert!(g.saga.victory);

@@ -95,6 +95,10 @@ policies: idle, greedy (buy whatever is affordable every tick), greedy:every=N, 
 pub enum Fail {
     Usage(String),
     Check(String),
+    /// A failed check whose text is the command's whole report (`accelerate`'s step list):
+    /// printed to stdout as a pass's would be, exit 1 (229: a script redirecting stdout
+    /// keeps it either way).
+    Report(String),
 }
 
 /// Default files, relative to the repo root (the CLI runs from there).

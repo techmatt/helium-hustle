@@ -8,7 +8,7 @@
 //! carries the rules revision, config hash and player it was made with, the seed and the
 //! career's actions to that moment, so a play log begun from it replays from the seed.
 //! [`stale`] says when those no longer match today's; the full lane rebuilds them then
-//! (`tests/cli.rs`).
+//! (`tests/cli.rs`), under the lock [`current`] takes, which a test reading them takes too.
 //!
 //! `vs` plays the skilled player on from a checkpoint (the same state, so the same seed
 //! and overrides) and sets it beside a play log begun from that checkpoint: what each has
@@ -254,6 +254,23 @@ pub fn stale(root: &Path) -> Result<Option<String>, String> {
         }
     }
     Ok(None)
+}
+
+/// Makes the checkpoints under `root` current: rebuilds them if [`stale`], under a file lock
+/// (`out/hh-sim-tests/checkpoints.lock`) so a test reading them waits for one rebuilding them
+/// instead of loading the old files (the full lane runs every test binary side by side). The
+/// reason it rebuilt, if it did.
+pub fn current(root: &Path) -> Result<Option<String>, String> {
+    let dir = root.join("out").join("hh-sim-tests");
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let lock = std::fs::File::create(dir.join("checkpoints.lock")).map_err(|e| e.to_string())?;
+    lock.lock().map_err(|e| e.to_string())?;
+    let why = stale(root)?;
+    if let Some(why) = &why {
+        eprintln!("checkpoints stale ({why}): rebuilding into {DIR}");
+        rebuild(root).map_err(|e| format!("{e:?}"))?;
+    }
+    Ok(why)
 }
 
 /// Rebuilds the checkpoints under `root` (`make` there); its report.

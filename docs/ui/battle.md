@@ -135,6 +135,9 @@ wave 3; 30 ships of the full mix beat the mothership on most seeds.
   left by type, the enemy on the field, damage and repair a second. The Moon orbits as
   scenery. A fall turns Earth red with the swarm on it; a win scatters the swarm. The end
   panel gives the result's fingerprint (hh-sim's for the same inputs).
+- **A ship's size on screen** (for art, 214): its `LOOK` size (`battleData.ts`) times the
+  scale, min(width, height) / 2 / zoom (`battleDraw.ts`), never under its `minSize` (times the
+  battle's floor); so a small ship's painted detail is mostly lost at rest zoom.
 
 ## The Space screen (225, placeholder)
 

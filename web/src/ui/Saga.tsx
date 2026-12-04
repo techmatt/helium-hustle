@@ -133,8 +133,8 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
           </tr>
           <tr>
             <td>Earth Tech made</td>
-            <td class="num">{num(e.science_made)}</td>
-            <td class="num muted">{prior ? num(prior.science_made) : '—'}</td>
+            <td class="num">{num(e.earth_tech_made)}</td>
+            <td class="num muted">{prior ? num(prior.earth_tech_made) : '—'}</td>
           </tr>
         </tbody>
       </table>
@@ -216,7 +216,7 @@ export function Timeline({ s }: { s: Store }) {
               </tr>
               <tr>
                 <td>Earth Tech made this timeline</td>
-                <td class="num">{num(t.science_made)}</td>
+                <td class="num">{num(t.earth_tech_made)}</td>
               </tr>
               <tr>
                 <td>Swarm strength</td>
@@ -255,7 +255,7 @@ export function Timeline({ s }: { s: Store }) {
                   <td>{h.number}</td>
                   <td class="num">{h.year}</td>
                   <td class="num">{num(h.credits_earned)}</td>
-                  <td class="num">{num(h.science_made)}</td>
+                  <td class="num">{num(h.earth_tech_made)}</td>
                   <td>{OUTCOMES[h.outcome] ?? capitalize(h.outcome)}</td>
                 </tr>
               ))}

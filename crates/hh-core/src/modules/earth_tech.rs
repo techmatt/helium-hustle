@@ -106,7 +106,7 @@ fn grow(g: &mut GameState, track: &str, v: Fx, made: bool) {
     let p = t.earth_tech.tracks.entry(track.to_string()).or_insert(Fx::ZERO);
     *p = p.saturating_add(v);
     if made {
-        t.science_made = t.science_made.saturating_add(v);
+        t.earth_tech_made = t.earth_tech_made.saturating_add(v);
     }
 }
 

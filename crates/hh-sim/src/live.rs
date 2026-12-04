@@ -72,12 +72,8 @@ pub fn ideology_says(id: &str) -> String {
 /// as `hh-sim axes`. With none it commits to the default axis: uncommitted it funds no rank
 /// and stalls at 1.5.
 pub fn spec(player: &str, ideology: &str) -> Result<String, String> {
-    let tier: fn(Option<usize>) -> String = match player {
-        "casual" => crate::agents::casual,
-        "medium" => crate::agents::medium,
-        "skilled" => crate::agents::skilled,
-        "expert" => crate::agents::expert,
-        _ => return Err(format!("autoplayer: unknown player {player:?} (casual, medium, skilled, expert)")),
+    let Some(tier) = crate::agents::tier(player) else {
+        return Err(format!("autoplayer: unknown player {player:?} (casual, medium, skilled, expert)"));
     };
     let k = if ideology == "none" {
         crate::agents::SKILLED_AXIS
@@ -211,7 +207,10 @@ mod tests {
     #[ignore = "slow lane: two careers from 1.6's checkpoint past the reveal (~1 s release, ~15 s debug)"]
     fn the_live_players_play_past_act_1() {
         let (r, _) = fresh(5);
-        let dir = format!("{}/../../web/public/checkpoints", env!("CARGO_MANIFEST_DIR"));
+        // Current first: the full lane may be rebuilding them beside this test (229).
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..");
+        crate::checkpoints::current(&root).unwrap();
+        let dir = format!("{}/{}", root.display(), crate::checkpoints::DIR);
         let cp = crate::checkpoints::load(&dir, "qdeep_space_telescope").unwrap();
         let g0 = GameState::from_json(&cp.state).unwrap();
         let mut reached = Vec::new();

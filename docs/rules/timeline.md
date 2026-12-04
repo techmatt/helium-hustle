@@ -35,7 +35,7 @@ eve, so the swarm still comes on its fixed date, the next day. The `calendar_yea
 
 **The day's last step** (after retirement, before the activity trim): Earth Tech's day
 (earth_tech.md: tracks grow, the run's stock goes to Earth, the stock adding to this
-timeline's `science_made`); the calendar day rises; the swarm's scouts' day (scouts.md:
+timeline's `earth_tech_made`); the calendar day rises; the swarm's scouts' day (scouts.md:
 waves, production, fire, intel); and on the arrival day the swarm arrives.
 
 **The arrival** is a fixed date: `arrival_year`'s (2200) first day, the same in every
@@ -48,7 +48,7 @@ arrival day is divided by its strength, `entangle_mult`; a super timeline's is
 1. In a super timeline with the Dyson Sphere project completed: **victory** (draft). The
    calendar stops for good.
 2. Otherwise, once per game, from the second timeline on and only once Act 3 is reached (the
-   quest before Act 3's opener completed, `REPEL_FROM_ACT`), if `science_made ≥
+   quest before Act 3's opener completed, `REPEL_FROM_ACT`), if `earth_tech_made ≥
    repel_science`: the swarm is **repelled** (draft, the false victory). It learns
    entanglement: its strength becomes `entangle_mult` for the rest of the game, and it
    returns `return_days` later.

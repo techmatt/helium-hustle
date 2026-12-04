@@ -106,7 +106,7 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
         Condition::IdeologyRankEach { rank } => each_axis_best(g) >= *rank,
         Condition::QuietDays { days } => g.run.day + 1 >= g.run.last_order.unwrap_or(0) + *days,
         Condition::EarthTechPoints { amount } => {
-            g.saga.timeline.as_ref().is_some_and(|t| t.science_made >= *amount)
+            g.saga.timeline.as_ref().is_some_and(|t| t.earth_tech_made >= *amount)
         }
         Condition::EarthTech { tech } => super::earth_tech::held(g, tech),
         Condition::TimelinesEnded { count } => g.saga.ended >= *count,
@@ -154,7 +154,7 @@ pub fn progress(r: &Rules, g: &GameState, c: &Condition) -> Option<(Fx, Fx)> {
         Condition::LaunchFull { resource } => Some((best_cargo(g, resource), r.p.shipments.pad_cargo_capacity)),
         Condition::QuietDays { days } => Some((n((g.run.day + 1).saturating_sub(g.run.last_order.unwrap_or(0))), n(*days))),
         Condition::EarthTechPoints { amount } => {
-            Some((g.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.science_made), *amount))
+            Some((g.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.earth_tech_made), *amount))
         }
         Condition::TimelinesEnded { count } => Some((n(g.saga.ended.into()), n((*count).into()))),
         Condition::CalendarYear { year } => {

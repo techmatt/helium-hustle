@@ -20,5 +20,9 @@ fn main() -> ExitCode {
             eprintln!("{e}");
             ExitCode::from(1)
         }
+        Err(hh_sim::Fail::Report(e)) => {
+            print!("{e}");
+            ExitCode::from(1)
+        }
     }
 }

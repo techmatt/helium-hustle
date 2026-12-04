@@ -729,7 +729,8 @@ fn flows(v: &View) -> BTreeMap<&str, (Fx, Fx)> {
     }
     let e = f.entry("energy").or_default();
     e.1 += step_energy(v).mul_int(i64::from(v.processors));
-    // The credit command's other inputs, a step a processor a day.
+    // The credit command's other inputs, a step a processor a day. (Every processor, Fund's
+    // too: an overcount once an earner has a non-energy input; none has today, 222.)
     for (r, x) in earner(v).and_then(|e| content().command(e)).map(|c| c.costs.iter().filter(|(r, _)| *r != "energy" && *r != "credits").collect::<Vec<_>>()).unwrap_or_default() {
         f.entry(r.as_str()).or_default().1 += x.mul_int(i64::from(v.processors));
     }

@@ -29,6 +29,11 @@ How it writes the main program depends on the gap to its next look ([agents.md](
 | 4 | `promote_<good>` per pad good, `disrupt_speculators` | 1 when 3 or more are left |
 | 5 (`construct`) | construction: `if Free land < its land and Credits > the land price` / `buy land` (while short of land); `if Credits > the target's price and <its scarcest other input> > its price` (a capped input as a percent of its cap now) / `build <target> up to owned + 1`; then the filler × 1 | 1 when 2 or more are left, once the game unlocks `if` and `build` (not under a plan's `main_last`: the main program takes the slot) |
 
+Each look decides every one of these slots afresh (`Author::programs`): its processors are
+set to the table's count, and a slot whose template changed is rewritten; one given nothing
+keeps its lines with no processors. So a program another layer (the side driver) puts in
+these slots lasts only to the author's next look.
+
 **Condition programs** (`cond` 1 once `if` is open; the skilled player runs the table's, `cond` 0)
 read the game, not this look's counts, so each is saved once by name; side programs load at
 each reset and keep their lines while unassigned (`author/templates.rs`). Every `if` costs a

@@ -137,7 +137,7 @@ fn start_timeline(r: &Rules, g: &mut GameState, number: u32, super_timeline: boo
         (base / strength).floor_int().max(0) as u64
     };
     let arrival = arrival.max(day + 1);
-    let mut t = Timeline { number, day, arrival, strength, science_made: Fx::ZERO, super_timeline, ..Default::default() };
+    let mut t = Timeline { number, day, arrival, strength, earth_tech_made: Fx::ZERO, super_timeline, ..Default::default() };
     super::scouts::timeline_start(r, &mut t);
     g.saga.timeline = Some(t);
     g.note("timeline", &format!("timeline_{number}"));
@@ -200,7 +200,7 @@ fn arrive(r: &Rules, g: &mut GameState) {
     // Act 2's battle is unwinnable (216); the draft repel waits for Act 3.
     let can_repel =
         !t.super_timeline && g.saga.ended >= 1 && g.saga.repelled == 0 && act_reached(g) >= REPEL_FROM_ACT;
-    if can_repel && t.science_made >= p.repel_science {
+    if can_repel && t.earth_tech_made >= p.repel_science {
         g.saga.repelled += 1;
         g.saga.entangled = true;
         let tl = g.saga.timeline.as_mut().expect("a timeline");
@@ -225,7 +225,7 @@ fn timeline_end(r: &Rules, g: &GameState, outcome: &str, battle_seed: Option<u32
         number: t.number,
         days: t.day,
         year: year_of(r, t.day),
-        science_made: t.science_made,
+        earth_tech_made: t.earth_tech_made,
         strength: t.strength,
         outcome: outcome.into(),
         credits_earned: credits,

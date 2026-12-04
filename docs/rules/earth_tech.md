@@ -21,7 +21,7 @@ track gains `passive_per_day`. Then the run's `earth_tech_points` stock goes to 
 evenly across the **targets**: the ticked open tracks, or every open track when none is
 ticked (each share rounds down; the last takes the remainder, so none is lost). A track's
 points never fall. What was sent (the stock, not the passive growth) is the timeline's
-Earth Tech made (`Timeline.science_made`, the `earth_tech_points` condition and the draft
+Earth Tech made (`Timeline.earth_tech_made`, the `earth_tech_points` condition and the draft
 repel's measure, [timeline.md](timeline.md)).
 
 **The funnel** is a setting, `set_earth_tech_funnel {percent}`: 0 to 100 in steps of

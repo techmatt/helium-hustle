@@ -191,9 +191,31 @@ mod tests {
         let c = content();
         let ids: Vec<&str> = c.buildings.iter().map(|b| b.id.as_str()).chain(c.commands.iter().map(|x| x.id.as_str())).chain(c.research.iter().map(|r| r.id.as_str())).collect();
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
-        let files = ["agents/mod.rs", "agents/roles.rs", "agents/strategy.rs", "agents/plan.rs", "agents/author.rs", "agents/author/directives.rs", "agents/author/plan_follow.rs", "agents/author/templates.rs", "agents/planner/mod.rs", "agents/planner/econ.rs", "agents/planner/model.rs", "agents/planner/under.rs", "agents/planner/under/chains.rs", "agents/planner/under/goal.rs", "agents/side.rs", "strategize.rs", "agents/generalist.rs"];
+        // Every file under `agents/` and `strategize/` (229: a new one is held to it without a list to edit),
+        // and the search, but these, each with its reason.
+        const EXEMPT: &[&str] = &[
+            "agents/generalist/cases.rs", // the generalist's special-case table: its one place for names
+            "agents/builder.rs",          // the `greedy` fixture's hand: a fixture, not a player the rule binds
+            "agents/arc.rs",              // the expert's draft later-act hand (042): names its buildings (open: 229's report)
+        ];
+        fn walk(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+            for e in std::fs::read_dir(dir).unwrap() {
+                let p = e.unwrap().path();
+                if p.is_dir() {
+                    walk(&p, out);
+                } else if p.extension().is_some_and(|x| x == "rs") {
+                    out.push(p);
+                }
+            }
+        }
+        let mut paths = Vec::new();
+        walk(&root.join("agents"), &mut paths);
+        walk(&root.join("strategize"), &mut paths);
+        let mut files: Vec<String> = paths.iter().map(|p| p.strip_prefix(&root).unwrap().to_string_lossy().replace('\\', "/")).collect();
+        files.retain(|f| !EXEMPT.contains(&f.as_str()));
+        files.sort();
         let mut found = Vec::new();
-        for f in files {
+        for f in &files {
             let text = std::fs::read_to_string(root.join(f)).unwrap_or_else(|e| panic!("{f}: {e}"));
             for (n, line) in text.lines().enumerate() {
                 let code = line.trim_start();

@@ -76,7 +76,7 @@ Three columns and a status bar:
 - **Takeover views** (`Takeover.tsx`, listed in `ui/App.tsx`): a large view over the middle
   and right columns, under a slim strip with the day, key resources and
   pause; the game runs on behind it. Esc or a nav tile closes one. Users: the Cortex
-  (`Cortex.tsx`, drawn from `cortexLayout.ts`; its button shows once Earth Tech's
+  (`Cortex.tsx`; layout, decoration, CSS: `cortex*.ts`; its button shows once Earth Tech's
   Introspection upgrade is reached), Earth Tech (`EarthTechView.tsx`, its nav tile), the
   Timeline mock (`mockViews.tsx`, cheats only), the battle mock (`BattleView.tsx`, from
   Cheats; pauses the game) and

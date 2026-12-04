@@ -1,0 +1,41 @@
+{
+ "_note": "218: 217's prompts.json with the cane taken out. 217's tiny_people called her 'slightly stooped' and draw 2 had her 'leaning on a walking stick'; here she walks upright, hands busy, and the prompt says once that she has no cane. Shared style parts kept word for word.",
+ "preamble": "Art for a sci-fi idle game about HELIOS, an artificial intelligence that runs helium-3 mining on the Moon and later fights a swarm of self-copying machines that falls on Earth. Near-future, clean and plausible engineering: white and light grey hulls with orange safety trim, warm grey lunar regolith, an amber accent (warm lit windows, lamps).",
+ "painterly": "Style: painterly space concept art for a game, matching a set of painted story slides: hard, crisp light, deep black-brown shadows, painted surfaces with thick visible brush strokes, large readable masses of light and shadow. A hand-painted illustration, never a photograph, never a photoreal 3D render, never anime, never a clean vector or cel-shaded sprite, never pixel art.",
+ "shape": "Image shape: wide landscape, 3:2. Fill the whole frame edge to edge: no border, no letterbox bars, no vignette frame.",
+ "slide": "A full-screen story slide, cinematic: one strong, simple composition with a clear focal point, readable at a glance. The picture will be shown full screen and cropped to 16:9, so keep everything important out of the top and bottom twelfth of the picture. The bottom fifth of the picture is calm, dark and low in detail, because a band of story text with a dark fade will sit over it.",
+ "no_text": "No readable text, letters, numbers or logos anywhere in the picture.",
+ "swarm": "The invaders' drones: countless small dark angular machines, each no bigger than a car, glinting metallic where light catches them, moving in vast glittering clouds like starling murmurations or sparks of metal dust.",
+ "tiny_people": "The people are small in the frame, but they must read at a glance as people climbing out of the shuttle: four small human figures in pale spacesuits, clear silhouettes, lit by the hard sunlight against the dark open hatch and the dust, one of them stepping down the ramp, another just emerging from the hatch. The first is an old woman who still moves under her own power: she walks upright and briskly, her back straight, even at this size a touch of curly red-and-white hair shows inside her clear helmet, and a moss-green and russet plaid wool shawl is knotted over her suit's shoulders, the only patch of green and russet in the picture. She has no cane, no walking stick and no staff, and nothing long in her hands. Two of the other three carry a heavy equipment crate between them.",
+ "refs": {
+  "pick": [
+   "pick.png",
+   "the current story slide for this exact moment, which the art director chose for its composition, style and mood. Repaint it closely: the same wide composition, base, shuttle, dust, drones, Earth and light; the change is that people are now visibly climbing out of the shuttle"
+  ],
+  "quinn": [
+   "quinn.png",
+   "character reference: Dr. Maeve Quinn as a young woman (her canonical look: curly red hair, freckles, green eyes, Aran sweater, plaid wool scarf). Here she is eighty-five and tiny in the frame; use it only for her hair and plaid colors; ignore the plain background and the standing pose"
+  ],
+  "base": [
+   "a1_2.png",
+   "a story slide already in the game: HELIOS's lunar mining base. Match its painting style and use it as the look of the base, but make a new composition"
+  ]
+ },
+ "draws": {
+  "s2_3-1": {
+   "refs": ["pick", "quinn"],
+   "parts": ["no_text", "swarm", "tiny_people"],
+   "subject": "The first attached picture, repainted with the same wide view: HELIOS's white and orange base on the left, Earth high in the black sky, drones streaking across it in thin bright lines, and the tiny white and orange shuttle on the regolith at right of center, its dust fan still glowing in the hard light. Now its side hatch is open, a short ramp down to the ground, a warm light inside, and four small spacesuited figures are climbing out and down the ramp toward the base, the old woman in the plaid shawl in front, one gloved arm raised and pointing at the base, two behind her carrying a crate between them. The shuttle may be a little larger in the frame than in the attached picture so the figures read clearly."
+  },
+  "s2_3-2": {
+   "refs": ["pick", "quinn"],
+   "parts": ["no_text", "swarm", "tiny_people"],
+   "subject": "A closer view of the same moment as the first attached picture, same style and light: the tiny white and orange shuttle has just settled on its short landing legs on the grey regolith, filling about a third of the frame's width, dust still billowing and glowing around it. Its side hatch is open, warm light spilling out, and four small spacesuited figures climb out: one still ducking through the hatch, two on the ramp carrying an equipment crate, the old woman in the plaid shawl already stepping off the ramp onto the regolith in front, upright, a small square instrument case held against her chest in both arms. Beyond them, HELIOS's white and orange base with amber windows waits a short walk away; Earth hangs in the black sky, and drones streak overhead in thin bright lines."
+  },
+  "s2_3-3": {
+   "refs": ["pick", "base", "quinn"],
+   "parts": ["no_text", "swarm", "tiny_people"],
+   "subject": "The same moment as the first attached picture, now seen from just outside the base, looking out across the regolith at the tiny white and orange shuttle that has just landed, side-on, a glowing wall of dust drifting behind it. Its hatch is open and four small spacesuited figures are coming out of it in a short line: the old woman in the plaid shawl first, striding upright with her hands empty and swinging at her sides, then two carrying an equipment crate, the last still in the hatchway. In the foreground at one side, the corner of the base's white and orange airlock with an amber lit window and landing lamps. Above, Earth in the black sky and drones streaking past in thin bright lines."
+  }
+ }
+}

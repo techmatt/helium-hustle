@@ -106,7 +106,8 @@ pub struct Timeline {
     pub strength: Fx,
     /// Earth Tech made this timeline: what was sent (funnel, Proving Grounds), not the
     /// tracks' passive growth.
-    pub science_made: Fx,
+    #[serde(alias = "science_made")]
+    pub earth_tech_made: Fx,
     /// A super timeline (Act 4): vault spent, resources and projects survive retirements.
     pub super_timeline: bool,
     /// This timeline's Earth Tech: kept through retirements, wiped by a fall.
@@ -136,7 +137,8 @@ pub struct Swarm {
     pub gone: Vec<ScoutGone>,
     /// The calendar day Earth concern's bar, and with it warship production, started
     /// (timeline 1's first scout's; a later timeline's first day).
-    pub producing_since: Option<u64>,
+    #[serde(alias = "producing_since")]
+    pub concern_since: Option<u64>,
     /// Earth concern (226): rises each day once its bar runs, up to `concern_max`, never
     /// falls; its fill scales Earth's warship output.
     pub concern: Fx,
@@ -220,7 +222,8 @@ pub struct TimelineEnd {
     /// The calendar day it ended on, and its year.
     pub days: u64,
     pub year: i64,
-    pub science_made: Fx,
+    #[serde(alias = "science_made")]
+    pub earth_tech_made: Fx,
     pub strength: Fx,
     /// `fell` (the swarm won), `super` (spent the vault), `victory`.
     pub outcome: String,

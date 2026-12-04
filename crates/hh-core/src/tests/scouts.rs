@@ -84,10 +84,10 @@ fn the_first_scout_comes_in_2160_and_starts_production() {
     let first = timeline::day_of_year(&r, r.p.scouts.first_year);
     calendar_to(&r, &mut g, first - 1);
     assert!(!g.career.flags.contains(scouts::SEEN_FLAG) && r.view(&g).swarm.is_none(), "no scout, no battle screen before 2160");
-    assert_eq!(g.saga.timeline.as_ref().unwrap().swarm.producing_since, None, "no production before the first scout");
+    assert_eq!(g.saga.timeline.as_ref().unwrap().swarm.concern_since, None, "no production before the first scout");
     calendar_to(&r, &mut g, first);
     let sw = &g.saga.timeline.as_ref().unwrap().swarm;
-    assert_eq!((sw.waves, sw.producing_since), (1, Some(first)), "the first wave on 2160's first day; production starts");
+    assert_eq!((sw.waves, sw.concern_since), (1, Some(first)), "the first wave on 2160's first day; production starts");
     assert_eq!(sw.scouts.len(), 1, "timeline 1's first wave is a single scout");
     let v = r.view(&g).swarm.expect("the battle screen opens at the first scout");
     assert_eq!((v.waves, v.rank), (1, 0));
@@ -207,7 +207,7 @@ fn a_later_timeline_builds_from_its_first_day() {
     let p = &r.p.scouts;
     let (mut g, _) = timeline_one(&r, 3);
     let t = g.saga.timeline.as_ref().unwrap();
-    assert_eq!((t.number, t.day, t.swarm.producing_since), (2, 0, Some(0)), "the bar runs from 2100");
+    assert_eq!((t.number, t.day, t.swarm.concern_since), (2, 0, Some(0)), "the bar runs from 2100");
     assert_eq!(t.swarm.concern, p.concern_max * p.concern_start, "back to 10% after the fall");
     let years = 20;
     calendar_to(&r, &mut g, years * r.p.economy.days_per_year as u64);

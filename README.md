@@ -29,7 +29,7 @@ implemented: [docs/rules/](docs/rules/README.md).
 | `scripts/` | Python and node helpers; each one's usage is its `--help` or docstring. Named where they are used: below, CLAUDE.md and `docs/`. |
 | `docs/` | The rules (`rules/`, `rules-history.md`), Matt's rulings (`rulings.md`), the pacing relations (the clocks, boredom and run length: [docs/scaffold.md](docs/scaffold.md)), the design doc's storyline for Acts 1-2 (the Swarm, scenes, persistence, time rules, the beats: [docs/storyline.md](docs/storyline.md)), the saved debug checkpoints and how to regenerate them ([docs/checkpoints.md](docs/checkpoints.md)), the expert sim player's searched strategies ([docs/strategies.md](docs/strategies.md)), the design and the tools; start from [docs/rules/README.md](docs/rules/README.md) or [docs/rulings.md](docs/rulings.md). |
 | `reference/` | The Godot snapshot. Never edited. |
-| `art/` | Generated art and picker images, never committed: a link to the main checkout's `art/`, itself a junction into the project's Drive home, `C:\Code\gdrive-sync\helium-hustle\art\`. The scripts that draw it are in their item's `experiments/results/<item>/` (the painted-art recipe: [018's](experiments/results/018_building_art_round/README.md)); what ships is `web/src/assets/` ([web/README.md](web/README.md), *Theme*). Finished and rejected rounds move to `C:\Code\gdrive-sync\helium-hustle\archive\` at the same relative path. |
+| `art/` | Generated art and picker images, never committed: a link to the main checkout's `art/`, itself a junction into the project's Drive home, `C:\Code\gdrive-sync\helium-hustle\art\`. The shared draw (Codex CLI) and picker scripts: [scripts/art/](scripts/art/README.md), each round's recipe in its item's `experiments/results/<item>/`; a picker is `art/pickers/<round>/manifest.json`. What ships is `web/src/assets/` ([web/README.md](web/README.md), *Theme*). Finished and rejected rounds move to `C:\Code\gdrive-sync\helium-hustle\archive\` at the same relative path. |
 | `out/` | Scratch and run output, git-ignored. |
 
 **One wasm build**, `web/src/wasm/` (git-ignored), by `node web/scripts/build-wasm.mjs`, which
@@ -142,7 +142,9 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
 - An agent's Bash `cd` persists into its later calls and into conductor's `start`: use absolute
   paths or `cd` inside one `&&` chain. Conductor's hooks also refuse a shell `sleep` (wait
   with `wait_for`) and a heredoc that writes a file outside `out/`.
-- Windows can't replace a running exe: copy a binary to `out/` to run it while rebuilding.
+- Windows can't replace a running exe: copy a binary to `out/` to run it while rebuilding,
+  and run it from the repo root (`out/<item>/hh-sim.exe ...`; it reads `configs/` relative to
+  the cwd). Python's `subprocess` on Windows needs that exe's absolute path.
   `warning_checks.py` rebuilds `target/release/hh-sim.exe`, so its parity and balance checks
   fail ("Access is denied") while that binary runs. Stopping a background shell does not
   stop a script it started: the script goes on to its next `hh-sim` and keeps the exe

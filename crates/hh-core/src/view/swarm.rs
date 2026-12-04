@@ -40,7 +40,7 @@ pub struct SwarmView {
     /// Earth's production: started (the bar's first day), Earth industry's ship points a
     /// year (full), the warship output a year (industry times the bar's fill), banked, the
     /// next ship and its cost, and shipyards shown (display only).
-    pub producing_since: Option<u64>,
+    pub concern_since: Option<u64>,
     pub points_per_year: Fx,
     pub output_per_year: Fx,
     pub points: Fx,
@@ -107,7 +107,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
     let rank = scouts::rank(r, sw.intel);
     let strength = scouts::strength(r, rank);
     let dpy = r.p.economy.days_per_year;
-    let next_ship = sw.producing_since.and_then(|_| scouts::next_ship(sw.ships.len()));
+    let next_ship = sw.concern_since.and_then(|_| scouts::next_ship(sw.ships.len()));
     let mut fleet: BTreeMap<String, u32> = BTreeMap::new();
     for w in &sw.ships {
         *fleet.entry(w.kind.clone()).or_insert(0) += 1;
@@ -154,13 +154,13 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         concern: sw.concern,
         concern_max: p.concern_max,
         concern_fill: scouts::fill(r, sw),
-        concern_per_day: if sw.producing_since.is_some() && sw.concern < p.concern_max {
+        concern_per_day: if sw.concern_since.is_some() && sw.concern < p.concern_max {
             scouts::concern_per_day(r, g, sw)
         } else {
             Fx::ZERO
         },
-        producing_since: sw.producing_since,
-        points_per_year: if sw.producing_since.is_some() { scouts::points_per_year(r, g) } else { Fx::ZERO },
+        concern_since: sw.concern_since,
+        points_per_year: if sw.concern_since.is_some() { scouts::points_per_year(r, g) } else { Fx::ZERO },
         output_per_year: scouts::output_per_year(r, g),
         points: sw.points,
         next_ship_cost: next_ship.as_ref().and_then(|id| cfg.ship(id)).map(|s| s.cost).unwrap_or(Fx::ZERO),

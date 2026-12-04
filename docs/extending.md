@@ -12,7 +12,8 @@ the day), `configs/baseline.json`, `docs/rules/README.md` (*Modules*, *The day*)
 them), `content.rs` (`Condition`), `content/check.rs` (`condition_ok`), `modules/events.rs` (`holds`, `progress`, `kind`),
 `view/projects.rs` (`condition_text`) and `hh-sim`'s `agents/planner/under/goal.rs`.
 
-**A new content file** touches `content.rs` (`FILES`, the `Content` field, `Content::load`,
+**A new content file** is a top-level array, one row per line (`parse`; no header row, so a
+file-wide label such as "placeholder" goes on each row). It touches `content.rs` (`FILES`, the `Content` field, `Content::load`,
 a lookup), `content/check.rs` (the id-uniqueness chain, its own checks, and the
 "nothing sets flag" list if its rows set flags), `scripts/prose.py` (`SCREENS`, if it holds
 text) and the `docs/rules/README.md` count.

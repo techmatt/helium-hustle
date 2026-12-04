@@ -1,0 +1,45 @@
+# Art rounds
+
+One committed copy of the art pipeline: `gen.mjs` draws candidates with Codex CLI's image tool,
+`picker.py` builds the picker Matt chooses from. Copy a recipe, not these scripts.
+
+## A round
+
+1. **A recipe folder** in the item's `experiments/results/<item>/` (committed, so the next round
+   can start from it): `prompts.json`, `refs/` with its reference pictures, and `captions.json`.
+   The schemas are in the scripts' header comments; `example/prompts.json` is round
+   `quinn_scenes_r3`'s (item 218).
+2. **Draw:** `node scripts/art/gen.mjs --recipe=<folder> --round=<name> [<id> …] [--pool=N]`.
+   Originals land in `art/<name>/raw/<id>.png` (`art/` is Matt's Drive, linked into every
+   worktree, never committed); a redraw keeps the old one as `<id>.try<n>.png`; every attempt is
+   a line in `log.jsonl`. With no ids it draws only what is missing, so a rerun after a usage
+   limit picks up where it stopped. `--dry` prints each prompt and its files, drawing nothing. Each draw costs Matt's Codex quota: run only what the item asks.
+3. **Picker:** `python scripts/art/picker.py --round <name> --captions <folder>/captions.json`
+   writes `art/pickers/<name>/manifest.json` and one JPEG per option. Options come from
+   `art/<name>/raw/<row>-<key>.png`, so **name draws `<row>-<key>`** (`s2_3-1`): the row is the
+   slot being picked, the key the candidate. `--crop none` keeps the whole picture (default: the
+   16:9 center crop a story slide shows); a row's `current` puts the image in use now first.
+4. **Picks:** Matt's choices are recorded in the item that wires the art, as a `picks.json` of
+   row id to key, e.g. `experiments/results/215_quinn_scenes_wiring/picks.json` (a pick from
+   another round is written `"<round>:<key>"`).
+
+## Reference images
+
+`codex exec -i <file>` attaches a picture; `gen.mjs` puts every `-i` before the other flags. The
+model only knows what a picture is for if told, so the prompt says it in order: "The first
+attached picture is a …", from the ref's description in `prompts.json` `refs`. A ref may also be
+another draw's id (repaint that draw); that draw is drawn first in the same run, and its file is
+only checked when the dependent draw starts.
+
+Dr. Quinn's references are her young look (`docs/art/README.md`); at 85 the image tool draws
+her too young unless the prompt says "clearly eighty-five, never middle-aged, deeply
+wrinkled" (212), and never with a cane (Matt).
+
+## The example's refs
+
+Not copied here (6 MB). For `example/prompts.json`, `refs/` holds:
+
+- `pick.png`: `art/quinn_scenes_r1/raw/s2_3-1.png` (Matt's round 1 pick),
+- `quinn.png`: `art/quinn_young_r1/raw/lab.png` (her character reference),
+- `a1_2.png`: item 212's `refs/a1_2.png` in its conductor kept folder (the Act 1 base slide;
+  `web/src/assets/scenes/a1_2.webp` is the game's copy).

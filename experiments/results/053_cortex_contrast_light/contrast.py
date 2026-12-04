@@ -8,7 +8,7 @@ against `--cx-bg` (or the bar, the tooltip, a socket, as named). Usage, from the
 import re
 from pathlib import Path
 
-SRC = Path(__file__).resolve().parents[3] / "web" / "src" / "ui" / "Cortex.tsx"
+SRC = Path(__file__).resolve().parents[3] / "web" / "src" / "ui" / "cortexCss.ts"  # 229: the CSS left Cortex.tsx
 text = SRC.read_text(encoding="utf-8")
 
 

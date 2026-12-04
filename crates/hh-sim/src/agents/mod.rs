@@ -221,6 +221,19 @@ pub fn casual(commit: Option<usize>) -> String {
     format!("{},min_gap={CASUAL_GAP}", skilled(commit))
 }
 
+/// The tiers by name, each a spec for an axis (`None`: the first): what `casual`, `medium`,
+/// `skilled` and `expert` mean wherever a player is named (the autoplayer, `hh-sim
+/// generalist --tiers`, and a bare tier name as an `--agents` spec, [`build`]).
+pub const TIERS: &[(&str, Tier)] = &[("casual", casual), ("medium", medium), ("skilled", skilled), ("expert", expert)];
+
+/// A tier: its spec for an axis (`None`: the first).
+pub type Tier = fn(Option<usize>) -> String;
+
+/// The tier named `name` ([`TIERS`]).
+pub fn tier(name: &str) -> Option<Tier> {
+    TIERS.iter().find(|t| t.0 == name).map(|t| t.1)
+}
+
 /// Whether strategies are stored for `start`.
 fn stored(start: &str) -> bool {
     strategy::File::read().is_ok_and(|f| f.starts.contains_key(start))
@@ -278,6 +291,10 @@ pub fn kind(player: &str) -> &str {
 /// `,`, the knob separator).
 pub fn build(player: &str, seed: u64) -> Result<Box<dyn Agent>, String> {
     let spec = named(player).1;
+    // A bare tier name (`expert`, `skilled`, ...) is that tier's spec on the first axis.
+    if let Some(t) = tier(spec) {
+        return build(&t(Some(SKILLED_AXIS)), seed);
+    }
     let (kind, rest) = spec.split_once(':').unwrap_or((spec, ""));
     // `side:<author knobs>`: the autopilot's side-content driver over that author (206).
     if kind == "side" {
@@ -583,5 +600,14 @@ mod tiers {
         let (c, m, s) = (career(&super::casual(Some(1))), career(&super::medium(Some(1))), career(&super::skilled(Some(1))));
         assert!(reach(&c) < reach(&m) && reach(&m) <= reach(&s), "casual {:?}, medium {:?}, skilled {:?}", reach(&c), reach(&m), reach(&s));
         assert!(c.runs.first().is_some_and(|r| r.research >= 2), "casual's run 1 research: {:?}", c.runs.first().map(|r| r.research));
+    }
+
+    /// A bare tier name is an agent spec (229: `trace --agents expert`).
+    #[test]
+    fn a_tier_name_builds_its_tier() {
+        for (name, _) in super::TIERS {
+            super::build(name, 1).unwrap_or_else(|e| panic!("{name}: {e}"));
+        }
+        assert!(super::build("expert:commit=2", 1).is_err(), "a tier name takes no knobs");
     }
 }

@@ -33,6 +33,9 @@ pub struct Career {
     pub ticks: u64,
     /// Each run's best rank on any axis.
     pub ranks: Vec<i64>,
+    /// Each run's best score on any axis, whole points (229: progress toward a rank the
+    /// rank alone hides).
+    pub scores: Vec<i64>,
 }
 
 impl Career {
@@ -47,6 +50,7 @@ struct Seen {
     done: Vec<Option<(u32, u64, u64)>>,
     runs: u32,
     ranks: Vec<i64>,
+    scores: Vec<i64>,
 }
 
 impl Seen {
@@ -55,10 +59,13 @@ impl Seen {
         let run = g.career.run_number as usize;
         if self.ranks.len() < run {
             self.ranks.resize(run, 0);
+            self.scores.resize(run, 0);
         }
         let best = content::AXES.iter().map(|a| ideology::rank(&s.rules, g, a)).max().unwrap_or(0);
-        if let Some(r) = self.ranks.get_mut(run.saturating_sub(1)) {
+        let score = content::AXES.iter().map(|a| ideology::score(g, a).floor_int()).max().unwrap_or(0);
+        if let (Some(r), Some(x)) = (self.ranks.get_mut(run.saturating_sub(1)), self.scores.get_mut(run.saturating_sub(1))) {
             *r = (*r).max(best);
+            *x = (*x).max(score);
         }
         for (i, q) in self.quests.iter().enumerate() {
             if self.done[i].is_none() && g.career.completed_quests.contains(*q) {
@@ -85,10 +92,10 @@ pub fn career(agent: &str, seed: u64, runs: u32, max_ticks: u64) -> Result<Caree
     let mut s = Session::new(&config, seed, None)?;
     let mut a = agents::build(agents::named(agent).1, seed)?;
     let quests = act1();
-    let mut w = Seen { done: vec![None; quests.len()], quests, runs, ranks: Vec::new() };
+    let mut w = Seen { done: vec![None; quests.len()], quests, runs, ranks: Vec::new(), scores: Vec::new() };
     w.see(&s);
     drive(&mut s, a.as_mut(), max_ticks, &mut w)?;
-    Ok(Career { seed, done: w.done, runs: s.state.career.run_number, ticks: s.state.tick, ranks: w.ranks })
+    Ok(Career { seed, done: w.done, runs: s.state.career.run_number, ticks: s.state.tick, ranks: w.ranks, scores: w.scores })
 }
 
 fn median(mut v: Vec<u64>) -> Option<u64> {
@@ -123,14 +130,10 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             .iter()
             .map(|x| {
                 let k = Some(agents::SKILLED_AXIS);
-                let spec = match x.as_str() {
-                    "skilled" => agents::skilled(k),
-                    "medium" => agents::medium(k),
-                    "casual" => agents::casual(k),
-                    "expert" => agents::expert(k),
-                    o => return Err(Fail::Usage(format!("generalist: unknown tier {o:?} (skilled, medium, casual, expert)"))),
+                let Some(tier) = agents::tier(x) else {
+                    return Err(Fail::Usage(format!("generalist: unknown tier {x:?} (skilled, medium, casual, expert)")));
                 };
-                Ok((x.clone(), spec))
+                Ok((x.clone(), tier(k)))
             })
             .collect::<Result<_, _>>()?,
     };
@@ -143,7 +146,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         for g in got {
             let c = g.map_err(Fail::Check)?;
             let cells: String = c.done.iter().map(|d| format!("{:>10}", d.map_or("-".to_string(), |(r, day, _)| format!("r{r}:{day}")))).collect();
-            let _ = writeln!(t, "  {:>4}  {cells}  (runs {}, career day {}, best rank by run {:?})", c.seed, c.runs, c.ticks, c.ranks);
+            let _ = writeln!(t, "  {:>4}  {cells}  (runs {}, career day {}, best rank by run {:?}, best score {:?})", c.seed, c.runs, c.ticks, c.ranks, c.scores);
             cs.push(c);
         }
         let bar = cs.iter().filter(|c| c.last_run().is_some_and(|r| r <= BAR_RUN)).count();

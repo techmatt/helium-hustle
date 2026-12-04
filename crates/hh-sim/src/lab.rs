@@ -2,7 +2,7 @@
 //! (with its state dump and line replay), `agents`, `speed` (docs/simulator.md).
 //! `lib.rs` dispatches these here, `vs-human` to `vs.rs`, `accelerate` to
 //! `autopilot.rs`, `params` to `params.rs`, `axes` to `axes.rs`, `checkpoints` to
-//! `checkpoints.rs`, `strategy` to `strategize.rs`, and runs `playlog`, `summarize`,
+//! `checkpoints.rs`, `strategy` to `strategize/`, and runs `playlog`, `summarize`,
 //! `gates` and the single-game commands itself.
 
 use std::fmt::Write as _;
@@ -303,6 +303,15 @@ pub fn run(cmd: &str, args: &[String]) -> Result<String, Fail> {
                 c.lifetime.credits_earned, c.lifetime.days, c.lifetime.shipments, c.best_run_credits, c.best_run_shipments
             );
             let _ = writeln!(t, "{}", serde_json::to_string(&r.runs).expect("json"));
+            // The same per run as a table, for comparing two traces by eye (229).
+            let _ = writeln!(t, "run   ticks    credits  ships  built  research  boredom growth/commands  projects");
+            for x in &r.runs {
+                let _ = writeln!(
+                    t,
+                    "{:>3}  {:>6}  {:>9.0}  {:>5}  {:>5}  {:>8}  {:>14.0} / {:<8.0}  {}{}",
+                    x.run, x.ticks, x.credits_earned, x.shipments, x.buildings_built, x.research, x.boredom_growth, x.boredom_commands, x.projects.join(" "), if x.forced { "  (forced)" } else { "" }
+                );
+            }
             let _ = writeln!(t, "{} looks, {} decisions, {} actions in {} ticks", r.looks, r.decisions, r.actions, r.ticks);
             let _ = writeln!(t, "{}", serde_json::to_string(&r.milestones).expect("json"));
             let _ = writeln!(t, "replay {}", if r.replay_ok { "ok" } else { "MISMATCH" });

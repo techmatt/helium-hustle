@@ -419,8 +419,8 @@ fn the_planner_under_the_author_and_the_reference_opening_play() {
 /// The planner under the author's own play, pinned (189): 400 days of run 1 on seed 1, on
 /// its stored strategies (197: `configs/sim/strategies.json`, no rollouts). A refactor of
 /// `planner/under.rs` or of the author's hooks keeps it; a change to how it plays, or a
-/// new search of the `career` strategies, moves it: copy the new one from the failing
-/// assertion.
+/// new search of the `career` strategies, moves it: `python scripts/set_pins.py` copies the
+/// new one in.
 const ECON_PIN: &str = "33fa690b2e74ebff";
 
 #[test]
@@ -435,7 +435,7 @@ fn the_planner_under_the_author_is_pinned() {
     let games = std::fs::read_to_string(format!("{dir}/games.jsonl")).unwrap();
     let v: serde_json::Value = serde_json::from_str(games.lines().next().unwrap()).unwrap();
     assert_eq!(v["replay_ok"], true);
-    assert_eq!(v["fingerprint"], ECON_PIN, "the planner under the author played another game (ECON_PIN's doc)");
+    assert_eq!(v["fingerprint"], ECON_PIN, "the planner under the author played another game (ECON_PIN's doc; `python scripts/set_pins.py` copies it)");
 }
 
 /// The generalist's own play, pinned (221): 1,000 days of run 1 on seed 1. A refactor of
@@ -969,9 +969,8 @@ fn vs_human_skilled_reads_an_older_record_and_today_replays_best_effort() {
 #[ignore = "slow lane: rebuilds stale debug checkpoints (one generalist career, seconds)"]
 fn stale_checkpoints_are_rebuilt() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..");
-    if let Some(why) = hh_sim::checkpoints::stale(&root).unwrap() {
-        eprintln!("checkpoints stale ({why}): rebuilding into {}", hh_sim::checkpoints::DIR);
-        hh_sim::checkpoints::rebuild(&root).unwrap();
+    // Under the lock a checkpoint-reading test takes too (`checkpoints::current`).
+    if hh_sim::checkpoints::current(&root).unwrap().is_some() {
         assert_eq!(hh_sim::checkpoints::stale(&root).unwrap(), None);
     }
 }

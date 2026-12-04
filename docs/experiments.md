@@ -115,9 +115,9 @@ no tier: no plan, no strategies). Hands-off loadout variants the same way, nativ
 "a=handsoff:loadout=out/x/a.txt,b=handsoff:loadout=out/x/b.txt"` plays each file in place of
 the built-in `configs/sim/handsoff_loadout.txt` (a path without commas).
 
-**Past run 1** (1.5, 1.6, the Telescope) read the skilled player on an axis
-(`trace --agents <the spec in planner.md>`: `strat=` names its stored strategies, and
-without it none is played; `commit` 1 Nationalist, 2 Humanist, 3 Rationalist). What a
+**Past run 1** (1.5, 1.6, the Telescope) read a player on an axis (`trace --agents
+skilled`, or a spec with `commit` 1 Nationalist, 2 Humanist, 3 Rationalist; the expert's
+`strat=` names its stored strategies, and without it none is played). What a
 run makes after 1.5: `axes --skills skilled --window DAYS` plays each case on from rank 5
 to its retirement (or DAYS) and tables what it made, a day and in all, and when the
 Telescope finished (178). The three-run arc
@@ -129,9 +129,11 @@ line). What a run made between two ticks: `trace --at T` twice, its `run produce
 `--at` also prints the research held, each axis's score, rank and modifier, and the run's
 boredom by source.
 
-**Tuning a committed player (`hh-sim axes`):** a skilled three-run career is about 0.6 s
-(release, one thread; 197: it plays stored strategies, no rollouts; what a search of them
-costs: [strategies.md](strategies.md)). A run-1 question needs only run 1:
+**Tuning a committed player (`hh-sim axes`):** a three-run career is about a second or
+less (release, one thread; no rollouts; what a search of the expert's strategies costs:
+[strategies.md](strategies.md)). **Act 2:** `hh-sim timelines --timelines 2` (the skilled
+player through a fall into timeline 2, the read an Act 2 item needs) about 7 s (release,
+idle, 229). A run-1 question needs only run 1:
 `--skills skilled --runs 1`; `--axes a,b` narrows further. Change one
 thing a read: 131 tested bank, cap-rate funding and gating together and three reads went to
 untangling them (one variant deadlocked every career). A paired before/after uses the same

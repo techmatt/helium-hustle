@@ -20,6 +20,7 @@ pub const USAGE: &str = "\
   hh-sim battle sweep [FLEET] [--mixes FILE.json] [--seeds N] [--first-seed S] [--threads T]
                                                    each mix (FILE: a JSON list of {\"name\", \"mix\": {type: weight}}; default the
                                                    stage's own) over seeds: wins, the wave lost on, seconds to win, abilities firing at once, ms a battle
+                                                   (wall time: a timing only with --threads 1 on a quiet box)
 FLEET: [--config F (default configs/battle.json)] [--cs X (combat strength, default 1)] and one of
        --fleet type=n,...: those ships, in that order, or
        --count N [--unlocked a,b | --stage NAME]: the first N ships of the stage's build order, or

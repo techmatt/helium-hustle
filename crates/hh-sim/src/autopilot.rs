@@ -447,7 +447,7 @@ pub fn cli(args: &[String]) -> Result<String, crate::Fail> {
     if st.reached {
         Ok(out)
     } else {
-        Err(Fail::Check(out))
+        Err(Fail::Report(out))
     }
 }
 
