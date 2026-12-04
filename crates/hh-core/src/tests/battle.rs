@@ -2,7 +2,7 @@
 //! closed form, and the bars (an early fleet falls early, a full one beats the mothership).
 
 use crate::battle::config::{AbilityKind, Size};
-use crate::battle::fleet::{build_fleet, first_ships, FleetInput};
+use crate::battle::fleet::{build_fleet, drawn_ships, FleetInput};
 use crate::battle::{formation, new_battle, play, step, BattleStart, Outcome, Rules};
 use crate::fx::Fx;
 
@@ -16,8 +16,16 @@ fn all_types(r: &Rules) -> Vec<String> {
     r.cfg.ships.iter().map(|s| s.id.clone()).collect()
 }
 
-fn stage_types(r: &Rules, name: &str) -> Vec<String> {
-    r.cfg.fleet.stages.iter().find(|s| s.name == name).expect("stage").types.clone()
+/// The start's types; with `more`, those too.
+fn start_types(r: &Rules, more: &[&str]) -> Vec<String> {
+    let mut v = r.cfg.warships.start.clone();
+    v.extend(more.iter().map(|s| s.to_string()));
+    v
+}
+
+/// The first `n` ships production draws from `types` (seed 1).
+fn first_ships(r: &Rules, types: &[String], n: usize) -> Vec<String> {
+    drawn_ships(&r.cfg, types, n, 1)
 }
 
 fn start(ships: Vec<String>, seed: u64) -> BattleStart {
@@ -27,7 +35,7 @@ fn start(ships: Vec<String>, seed: u64) -> BattleStart {
 #[test]
 fn same_start_same_battle() {
     let r = rules();
-    let s = start(first_ships(&r.cfg, &all_types(&r), 20), 7);
+    let s = start(first_ships(&r, &all_types(&r), 20), 7);
     let mut a = new_battle(&r, &s).unwrap();
     let mut b = new_battle(&r, &s).unwrap();
     for _ in 0..400 {
@@ -73,7 +81,7 @@ fn a_size_shares_one_budget() {
 #[test]
 fn a_growing_fleet_never_moves_a_ship() {
     let r = rules();
-    let ids = first_ships(&r.cfg, &all_types(&r), 120);
+    let ids = first_ships(&r, &all_types(&r), 120);
     let defs: Vec<usize> = ids.iter().map(|id| r.def_index(id).unwrap()).collect();
     let all = formation(&r, &defs);
     for n in [1, 10, 30, 119] {
@@ -90,10 +98,9 @@ fn a_growing_fleet_never_moves_a_ship() {
 #[test]
 fn the_fleet_follows_its_closed_form() {
     let r = rules();
-    let unlocked = stage_types(&r, "early");
-    let input = FleetInput { industry: Fx::from_int(2), combat_strength: Fx::ONE, days: 10_950, unlocked };
+    let unlocked = start_types(&r, &[]);
+    let input = FleetInput { industry: Fx::from_int(2), combat_strength: Fx::ONE, days: 10_950, unlocked, seed: 1 };
     let f = build_fleet(&r.cfg, &input).unwrap();
-    assert_eq!(f.stage.as_deref(), Some("early"));
     // Below every paid yard's threshold: one free small yard, so ship k joins on day
     // ⌈C_k / I⌉ + yard days while the yard keeps up, C_k the cost of ships 1..=k.
     assert_eq!(f.yards.len(), 1);
@@ -114,7 +121,7 @@ fn the_fleet_follows_its_closed_form() {
     assert!(g.yards.len() > 1 && g.ships.len() > 50, "{} yards, {} ships", g.yards.len(), g.ships.len());
     // Ships are listed as they join, so the fleet on any day is a prefix of the next day's:
     // a big ship built slower than the small ones after it doesn't take an earlier place.
-    let middle = FleetInput { industry: Fx::from_int(5), unlocked: stage_types(&r, "middle"), ..input.clone() };
+    let middle = FleetInput { industry: Fx::from_int(20), unlocked: start_types(&r, &["hornet", "tender", "carrier"]), ..input.clone() };
     let m = build_fleet(&r.cfg, &middle).unwrap();
     assert!(m.ships.iter().any(|s| r.cfg.ship(&s.ship).unwrap().size == Size::Big), "a big ship is built");
     assert!(m.ships.windows(2).all(|w| w[0].day <= w[1].day), "in the order they join");
@@ -137,8 +144,8 @@ fn no_fleet_loses_at_once() {
 #[test]
 fn the_bars_hold() {
     let r = rules();
-    let early = first_ships(&r.cfg, &stage_types(&r, "early"), 10);
-    let full = first_ships(&r.cfg, &all_types(&r), 160);
+    let early = first_ships(&r, &start_types(&r, &[]), 10);
+    let full = first_ships(&r, &all_types(&r), 160);
     let (mut fell_early, mut won) = (0, 0);
     for seed in 1..=20 {
         let a = play(&r, &start(early.clone(), seed)).unwrap();
@@ -153,7 +160,7 @@ fn the_bars_hold() {
 #[test]
 fn a_lost_battle_plays_out_the_fall() {
     let r = rules();
-    let mut b = new_battle(&r, &start(first_ships(&r.cfg, &stage_types(&r, "early"), 4), 3)).unwrap();
+    let mut b = new_battle(&r, &start(first_ships(&r, &start_types(&r, &[]), 4), 3)).unwrap();
     while b.outcome.is_none() {
         step(&r, &mut b);
     }
@@ -189,7 +196,7 @@ fn big_ships_screen_and_the_fleet_closes_together() {
         let s = start(one, 5);
         assert_eq!(play(&r, &s).unwrap(), play(&unscreened, &s).unwrap(), "one size, one play");
     }
-    let mixed = start(first_ships(&r.cfg, &all_types(&r), 60), 5);
+    let mixed = start(first_ships(&r, &all_types(&r), 60), 5);
     assert_ne!(play(&r, &mixed).unwrap(), play(&unscreened, &mixed).unwrap(), "the screen bites");
     // Closing together: with the swarm on the field, no ship outpaces the Dreadnought.
     let mut b = new_battle(&r, &start(ships(&[("picket", 6), ("dreadnought", 1)]), 2)).unwrap();

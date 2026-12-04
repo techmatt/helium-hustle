@@ -269,3 +269,56 @@ fn the_arrival_battle_is_the_timelines_fleet_and_intel() {
     let res = battle::play(battle::shipped(), &first.start).unwrap();
     assert_eq!((res.outcome.as_str(), res.fingerprint.as_str()), (first.outcome.as_str(), first.fingerprint.as_str()));
 }
+
+/// 236's bar: with the same seed and Earth industry, a timeline with Space's and Industry's
+/// ships unlocked arrives with fewer Pickets and Cutters, and more types, than one with
+/// nothing unlocked. Production draws each ship (seeded), so the same seed replays.
+#[test]
+fn unlocks_mean_fewer_starter_ships_and_more_types() {
+    // The same Earth industry in both (no ship points from the Industry track), and no
+    // passive growth, so nothing opens but what each sets.
+    let json = super::BASELINE
+        .replace(r#""ship_points_per_track": { "industry": "0.05" }"#, r#""ship_points_per_track": {}"#)
+        .replace(r#""passive_per_day": "0.5""#, r#""passive_per_day": "0""#);
+    assert!(!json.contains(r#""passive_per_day": "0.5""#) && json.contains(r#""ship_points_per_track": {}"#), "the baseline's keys");
+    let r = Rules::new(&crate::config::Config::from_json(&json).unwrap()).unwrap();
+    type Counts = std::collections::BTreeMap<String, u32>;
+    let at_arrival = |tracks: &[&str], seed: u64| -> Counts {
+        let mut g = revealed(&r, seed);
+        for t in tracks {
+            g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert(t.to_string(), Fx::from_int(2000));
+        }
+        r.advance(&mut g, 1);
+        let arrival = g.saga.timeline.as_ref().unwrap().arrival;
+        calendar_to(&r, &mut g, arrival - 1);
+        let mut by = Counts::new();
+        for w in &g.saga.timeline.as_ref().unwrap().swarm.ships {
+            *by.entry(w.kind.clone()).or_insert(0) += 1;
+        }
+        by
+    };
+    let starters = |by: &Counts| by.get("picket").copied().unwrap_or(0) + by.get("cutter").copied().unwrap_or(0);
+    for seed in [3, 4] {
+        let none = at_arrival(&[], seed);
+        let some = at_arrival(&["space", "industry"], seed);
+        println!("seed {seed}: nothing unlocked {none:?}; Space and Industry {some:?}");
+        assert!(none.keys().all(|k| k == "picket" || k == "cutter"), "nothing unlocked builds the start's two: {none:?}");
+        assert!(starters(&some) < starters(&none), "fewer Pickets and Cutters: {some:?} vs {none:?}");
+        assert!(some.len() > none.len(), "more types: {some:?} vs {none:?}");
+        assert_eq!(at_arrival(&["space", "industry"], seed), some, "the draw replays");
+    }
+}
+
+/// The draw (236): cheap ships come more often than dear ones, and a track's points raise
+/// its own ships' weight.
+#[test]
+fn the_draw_favors_cheap_ships_and_advancing_tracks() {
+    let cfg = &battle::shipped().cfg;
+    let all: Vec<String> = cfg.ships.iter().map(|s| s.id.clone()).collect();
+    let ships = battle::fleet::drawn_ships(cfg, &all, 4000, 1);
+    let count = |id: &str| ships.iter().filter(|s| *s == id).count();
+    assert!(count("picket") > 2 * count("dreadnought"), "small more often than big");
+    let w = |id: &str, m: Fx| battle::fleet::draw_weight(cfg, id, m);
+    let boosted = battle::fleet::track_mult(cfg, Fx::from_int(1000));
+    assert!(boosted > Fx::ONE && w("hornet", boosted) > w("hornet", Fx::ONE));
+}

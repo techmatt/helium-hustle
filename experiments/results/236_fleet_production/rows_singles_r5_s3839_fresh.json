@@ -1,0 +1,2976 @@
+[
+ {
+  "fleet": {
+   "picket": 6
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "picket:6",
+  "progress": 0.012404580152671759,
+  "seeds": 16,
+  "ships": 6,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "picket": 7
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "picket:7",
+  "progress": 0.023854961832061074,
+  "seeds": 16,
+  "ships": 7,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "picket": 8
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "picket:8",
+  "progress": 0.03387404580152672,
+  "seeds": 16,
+  "ships": 8,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "picket": 10
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "picket:10",
+  "progress": 0.0625,
+  "seeds": 16,
+  "ships": 10,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "picket": 12
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "picket:12",
+  "progress": 0.09112595419847329,
+  "seeds": 16,
+  "ships": 12,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "picket": 14
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "picket:14",
+  "progress": 0.11688931297709926,
+  "seeds": 16,
+  "ships": 14,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "picket": 16
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "picket:16",
+  "progress": 0.16125954198473283,
+  "seeds": 16,
+  "ships": 16,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "picket": 19
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "picket:19",
+  "progress": 0.22757633587786252,
+  "seeds": 16,
+  "ships": 19,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "picket": 23
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "picket:23",
+  "progress": 0.33492366412213737,
+  "seeds": 16,
+  "ships": 23,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "picket": 27
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "picket:27",
+  "progress": 0.49713740458015265,
+  "seeds": 16,
+  "ships": 27,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "picket": 32
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "picket:32",
+  "progress": 0.6860687022900764,
+  "seeds": 16,
+  "ships": 32,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "picket": 38
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "picket:38",
+  "progress": 0.6927480916030535,
+  "seeds": 16,
+  "ships": 38,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "picket": 45
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "picket:45",
+  "progress": 0.7170801526717557,
+  "seeds": 16,
+  "ships": 45,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "picket": 53
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "picket:53",
+  "progress": 0.7776717557251908,
+  "seeds": 16,
+  "ships": 53,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "picket": 63
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 8,
+   "2": 8
+  },
+  "name": "picket:63",
+  "progress": 1.007817964782093,
+  "seeds": 16,
+  "ships": 63,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "picket": 75
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "2": 16
+  },
+  "name": "picket:75",
+  "progress": 1.588894422310757,
+  "seeds": 16,
+  "ships": 75,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "picket": 88
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "2": 16
+  },
+  "name": "picket:88",
+  "progress": 1.724601593625498,
+  "seeds": 16,
+  "ships": 88,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "picket": 104
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "2": 16
+  },
+  "name": "picket:104",
+  "progress": 1.7739043824701197,
+  "seeds": 16,
+  "ships": 104,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "picket": 123
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "2": 16
+  },
+  "name": "picket:123",
+  "progress": 1.8687749003984067,
+  "seeds": 16,
+  "ships": 123,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "picket": 146
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "3": 16
+  },
+  "name": "picket:146",
+  "progress": 2.455379353233831,
+  "seeds": 16,
+  "ships": 146,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "picket": 173
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "3": 16
+  },
+  "name": "picket:173",
+  "progress": 2.6954291044776117,
+  "seeds": 16,
+  "ships": 173,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "picket": 204
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "3": 16
+  },
+  "name": "picket:204",
+  "progress": 2.812033582089552,
+  "seeds": 16,
+  "ships": 204,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "picket": 242
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "3": 6
+  },
+  "name": "picket:242",
+  "progress": 2.9976679104477615,
+  "seeds": 16,
+  "ships": 242,
+  "ships_left": 28.1875,
+  "unfinished": 0,
+  "wins": 10
+ },
+ {
+  "fleet": {
+   "picket": 286
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {},
+  "name": "picket:286",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 286,
+  "ships_left": 170.8125,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "picket": 338
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "2": 1
+  },
+  "name": "picket:338",
+  "progress": 2.937250996015936,
+  "seeds": 16,
+  "ships": 338,
+  "ships_left": 250.8125,
+  "unfinished": 1,
+  "wins": 15
+ },
+ {
+  "fleet": {
+   "picket": 400
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "2": 6
+  },
+  "name": "picket:400",
+  "progress": 2.6227589641434266,
+  "seeds": 16,
+  "ships": 400,
+  "ships_left": 269.125,
+  "unfinished": 6,
+  "wins": 10
+ },
+ {
+  "fleet": {
+   "cutter": 6
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "cutter:6",
+  "progress": 0.031488549618320615,
+  "seeds": 16,
+  "ships": 6,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "cutter": 7
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "cutter:7",
+  "progress": 0.040553435114503815,
+  "seeds": 16,
+  "ships": 7,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "cutter": 8
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "cutter:8",
+  "progress": 0.05438931297709924,
+  "seeds": 16,
+  "ships": 8,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "cutter": 10
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "cutter:10",
+  "progress": 0.07204198473282443,
+  "seeds": 16,
+  "ships": 10,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "cutter": 12
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "cutter:12",
+  "progress": 0.09875954198473283,
+  "seeds": 16,
+  "ships": 12,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "cutter": 14
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "cutter:14",
+  "progress": 0.12452290076335878,
+  "seeds": 16,
+  "ships": 14,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "cutter": 16
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "cutter:16",
+  "progress": 0.1698473282442748,
+  "seeds": 16,
+  "ships": 16,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "cutter": 19
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "cutter:19",
+  "progress": 0.21994274809160302,
+  "seeds": 16,
+  "ships": 19,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "cutter": 23
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "cutter:23",
+  "progress": 0.3291984732824428,
+  "seeds": 16,
+  "ships": 23,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "cutter": 27
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "cutter:27",
+  "progress": 0.49188931297709926,
+  "seeds": 16,
+  "ships": 27,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "cutter": 32
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "cutter:32",
+  "progress": 0.6875000000000001,
+  "seeds": 16,
+  "ships": 32,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "cutter": 38
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "cutter:38",
+  "progress": 0.7218511450381679,
+  "seeds": 16,
+  "ships": 38,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "cutter": 45
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "cutter:45",
+  "progress": 0.7876908396946567,
+  "seeds": 16,
+  "ships": 45,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "cutter": 53
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 9,
+   "2": 7
+  },
+  "name": "cutter:53",
+  "progress": 0.9925945074663179,
+  "seeds": 16,
+  "ships": 53,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "cutter": 63
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "2": 16
+  },
+  "name": "cutter:63",
+  "progress": 1.4755976095617531,
+  "seeds": 16,
+  "ships": 63,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "cutter": 75
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "2": 16
+  },
+  "name": "cutter:75",
+  "progress": 1.694223107569721,
+  "seeds": 16,
+  "ships": 75,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "cutter": 88
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "2": 15,
+   "3": 1
+  },
+  "name": "cutter:88",
+  "progress": 1.8580045489683057,
+  "seeds": 16,
+  "ships": 88,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "cutter": 104
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "3": 16
+  },
+  "name": "cutter:104",
+  "progress": 2.266946517412935,
+  "seeds": 16,
+  "ships": 104,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "cutter": 123
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "3": 16
+  },
+  "name": "cutter:123",
+  "progress": 2.6416355721393043,
+  "seeds": 16,
+  "ships": 123,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "cutter": 146
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "3": 16
+  },
+  "name": "cutter:146",
+  "progress": 2.7484452736318405,
+  "seeds": 16,
+  "ships": 146,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "cutter": 173
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "3": 13
+  },
+  "name": "cutter:173",
+  "progress": 2.9743470149253737,
+  "seeds": 16,
+  "ships": 173,
+  "ships_left": 3.0,
+  "unfinished": 0,
+  "wins": 3
+ },
+ {
+  "fleet": {
+   "cutter": 204
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {},
+  "name": "cutter:204",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 204,
+  "ships_left": 100.375,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "cutter": 242
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {},
+  "name": "cutter:242",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 242,
+  "ships_left": 178.375,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "cutter": 286
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {},
+  "name": "cutter:286",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 286,
+  "ships_left": 246.25,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "cutter": 338
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {},
+  "name": "cutter:338",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 338,
+  "ships_left": 308.5625,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "cutter": 400
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {},
+  "name": "cutter:400",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 400,
+  "ships_left": 375.0,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "hornet": 6
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "hornet:6",
+  "progress": 0.18845419847328249,
+  "seeds": 16,
+  "ships": 6,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "hornet": 7
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "hornet:7",
+  "progress": 0.22232824427480913,
+  "seeds": 16,
+  "ships": 7,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "hornet": 8
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "hornet:8",
+  "progress": 0.2671755725190839,
+  "seeds": 16,
+  "ships": 8,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "hornet": 10
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "hornet:10",
+  "progress": 0.35591603053435117,
+  "seeds": 16,
+  "ships": 10,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "hornet": 12
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "hornet:12",
+  "progress": 0.44608778625954193,
+  "seeds": 16,
+  "ships": 12,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "hornet": 14
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "hornet:14",
+  "progress": 0.545324427480916,
+  "seeds": 16,
+  "ships": 14,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "hornet": 16
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "hornet:16",
+  "progress": 0.6579198473282442,
+  "seeds": 16,
+  "ships": 16,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "hornet": 19
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "hornet:19",
+  "progress": 0.687022900763359,
+  "seeds": 16,
+  "ships": 19,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "hornet": 23
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "hornet:23",
+  "progress": 0.697996183206107,
+  "seeds": 16,
+  "ships": 23,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "hornet": 27
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "hornet:27",
+  "progress": 0.7232824427480916,
+  "seeds": 16,
+  "ships": 27,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "hornet": 32
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "hornet:32",
+  "progress": 0.7595419847328245,
+  "seeds": 16,
+  "ships": 32,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "hornet": 38
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "hornet:38",
+  "progress": 0.8086832061068703,
+  "seeds": 16,
+  "ships": 38,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "hornet": 45
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 15,
+   "2": 1
+  },
+  "name": "hornet:45",
+  "progress": 0.943976004379429,
+  "seeds": 16,
+  "ships": 45,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "hornet": 53
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "2": 16
+  },
+  "name": "hornet:53",
+  "progress": 1.4357569721115537,
+  "seeds": 16,
+  "ships": 53,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "hornet": 63
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "2": 16
+  },
+  "name": "hornet:63",
+  "progress": 1.7278386454183268,
+  "seeds": 16,
+  "ships": 63,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "hornet": 75
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "2": 15,
+   "3": 1
+  },
+  "name": "hornet:75",
+  "progress": 1.9111006223860778,
+  "seeds": 16,
+  "ships": 75,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "hornet": 88
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "3": 16
+  },
+  "name": "hornet:88",
+  "progress": 2.6543843283582094,
+  "seeds": 16,
+  "ships": 88,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "hornet": 104
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "3": 16
+  },
+  "name": "hornet:104",
+  "progress": 2.7842039800995027,
+  "seeds": 16,
+  "ships": 104,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "hornet": 123
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "3": 16
+  },
+  "name": "hornet:123",
+  "progress": 2.9870957711442787,
+  "seeds": 16,
+  "ships": 123,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "hornet": 146
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {},
+  "name": "hornet:146",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 146,
+  "ships_left": 60.5625,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "hornet": 173
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {},
+  "name": "hornet:173",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 173,
+  "ships_left": 123.0,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "hornet": 204
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {},
+  "name": "hornet:204",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 204,
+  "ships_left": 173.0,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "hornet": 242
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {},
+  "name": "hornet:242",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 242,
+  "ships_left": 221.1875,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "hornet": 286
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {},
+  "name": "hornet:286",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 286,
+  "ships_left": 272.5,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "hornet": 338
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {},
+  "name": "hornet:338",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 338,
+  "ships_left": 328.0,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "hornet": 400
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {},
+  "name": "hornet:400",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 400,
+  "ships_left": 392.0,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "tender": 6
+  },
+  "kinds_at_once": 1.154241645244216,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "tender:6",
+  "progress": 0.0,
+  "seeds": 16,
+  "ships": 6,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "tender": 7
+  },
+  "kinds_at_once": 1.2032710280373833,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "tender:7",
+  "progress": 0.0,
+  "seeds": 16,
+  "ships": 7,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "tender": 8
+  },
+  "kinds_at_once": 1.2375,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "tender:8",
+  "progress": 0.0,
+  "seeds": 16,
+  "ships": 8,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "tender": 10
+  },
+  "kinds_at_once": 1.3297297297297297,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "tender:10",
+  "progress": 0.0,
+  "seeds": 16,
+  "ships": 10,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "tender": 12
+  },
+  "kinds_at_once": 1.3728278041074249,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "tender:12",
+  "progress": 0.005248091603053435,
+  "seeds": 16,
+  "ships": 12,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "tender": 14
+  },
+  "kinds_at_once": 1.4287769784172661,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "tender:14",
+  "progress": 0.01001908396946565,
+  "seeds": 16,
+  "ships": 14,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "tender": 16
+  },
+  "kinds_at_once": 1.4952380952380953,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "tender:16",
+  "progress": 0.018129770992366418,
+  "seeds": 16,
+  "ships": 16,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "tender": 19
+  },
+  "kinds_at_once": 1.5525,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "tender:19",
+  "progress": 0.022423664122137407,
+  "seeds": 16,
+  "ships": 19,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "tender": 23
+  },
+  "kinds_at_once": 1.6329545454545455,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "tender:23",
+  "progress": 0.038645038167938926,
+  "seeds": 16,
+  "ships": 23,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "tender": 27
+  },
+  "kinds_at_once": 1.6992715920915713,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "tender:27",
+  "progress": 0.06536259541984733,
+  "seeds": 16,
+  "ships": 27,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "tender": 32
+  },
+  "kinds_at_once": 1.731939163498099,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "tender:32",
+  "progress": 0.11020992366412213,
+  "seeds": 16,
+  "ships": 32,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "tender": 38
+  },
+  "kinds_at_once": 1.7796024200518583,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "tender:38",
+  "progress": 0.1741412213740458,
+  "seeds": 16,
+  "ships": 38,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "tender": 45
+  },
+  "kinds_at_once": 1.8150113722517058,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "tender:45",
+  "progress": 0.29198473282442744,
+  "seeds": 16,
+  "ships": 45,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "tender": 53
+  },
+  "kinds_at_once": 1.8390879478827362,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "tender:53",
+  "progress": 0.407442748091603,
+  "seeds": 16,
+  "ships": 53,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "tender": 63
+  },
+  "kinds_at_once": 1.8400954653937946,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "tender:63",
+  "progress": 0.689408396946565,
+  "seeds": 16,
+  "ships": 63,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "tender": 75
+  },
+  "kinds_at_once": 1.87263910158244,
+  "lost_on_wave": {
+   "1": 13,
+   "2": 3
+  },
+  "name": "tender:75",
+  "progress": 0.8537624311912655,
+  "seeds": 16,
+  "ships": 75,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "tender": 88
+  },
+  "kinds_at_once": 1.895709299938411,
+  "lost_on_wave": {
+   "2": 16
+  },
+  "name": "tender:88",
+  "progress": 1.3759960159362554,
+  "seeds": 16,
+  "ships": 88,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "tender": 104
+  },
+  "kinds_at_once": 1.8983802545314308,
+  "lost_on_wave": {
+   "2": 16
+  },
+  "name": "tender:104",
+  "progress": 1.646165338645418,
+  "seeds": 16,
+  "ships": 104,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "tender": 123
+  },
+  "kinds_at_once": 1.882565634334224,
+  "lost_on_wave": {
+   "2": 16
+  },
+  "name": "tender:123",
+  "progress": 1.784362549800797,
+  "seeds": 16,
+  "ships": 123,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "tender": 146
+  },
+  "kinds_at_once": 1.8895453106867812,
+  "lost_on_wave": {
+   "3": 16
+  },
+  "name": "tender:146",
+  "progress": 2.1183146766169156,
+  "seeds": 16,
+  "ships": 146,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "tender": 173
+  },
+  "kinds_at_once": 1.931843998485422,
+  "lost_on_wave": {
+   "3": 16
+  },
+  "name": "tender:173",
+  "progress": 2.5303171641791047,
+  "seeds": 16,
+  "ships": 173,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "tender": 204
+  },
+  "kinds_at_once": 1.9350005898313083,
+  "lost_on_wave": {
+   "3": 16
+  },
+  "name": "tender:204",
+  "progress": 2.7425373134328357,
+  "seeds": 16,
+  "ships": 204,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "tender": 242
+  },
+  "kinds_at_once": 1.9225358545720288,
+  "lost_on_wave": {
+   "3": 1
+  },
+  "name": "tender:242",
+  "progress": 2.992692786069652,
+  "seeds": 16,
+  "ships": 242,
+  "ships_left": 106.0,
+  "unfinished": 0,
+  "wins": 15
+ },
+ {
+  "fleet": {
+   "tender": 286
+  },
+  "kinds_at_once": 1.9640296226636886,
+  "lost_on_wave": {},
+  "name": "tender:286",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 286,
+  "ships_left": 261.5,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "tender": 338
+  },
+  "kinds_at_once": 1.9526395554432938,
+  "lost_on_wave": {},
+  "name": "tender:338",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 338,
+  "ships_left": 329.25,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "tender": 400
+  },
+  "kinds_at_once": 1.079586266341043,
+  "lost_on_wave": {
+   "2": 12
+  },
+  "name": "tender:400",
+  "progress": 2.243774900398406,
+  "seeds": 16,
+  "ships": 400,
+  "ships_left": 397.25,
+  "unfinished": 12,
+  "wins": 4
+ },
+ {
+  "fleet": {
+   "ranger": 6
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "ranger:6",
+  "progress": 0.024332061068702292,
+  "seeds": 16,
+  "ships": 6,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ranger": 7
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "ranger:7",
+  "progress": 0.029580152671755722,
+  "seeds": 16,
+  "ships": 7,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ranger": 8
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "ranger:8",
+  "progress": 0.037690839694656496,
+  "seeds": 16,
+  "ships": 8,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ranger": 10
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "ranger:10",
+  "progress": 0.05009541984732824,
+  "seeds": 16,
+  "ships": 10,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ranger": 12
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "ranger:12",
+  "progress": 0.05963740458015266,
+  "seeds": 16,
+  "ships": 12,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ranger": 14
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "ranger:14",
+  "progress": 0.0715648854961832,
+  "seeds": 16,
+  "ships": 14,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ranger": 16
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "ranger:16",
+  "progress": 0.08492366412213741,
+  "seeds": 16,
+  "ships": 16,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ranger": 19
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "ranger:19",
+  "progress": 0.10687022900763359,
+  "seeds": 16,
+  "ships": 19,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ranger": 23
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "ranger:23",
+  "progress": 0.1383587786259542,
+  "seeds": 16,
+  "ships": 23,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ranger": 27
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "ranger:27",
+  "progress": 0.17318702290076335,
+  "seeds": 16,
+  "ships": 27,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ranger": 32
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "ranger:32",
+  "progress": 0.2180343511450382,
+  "seeds": 16,
+  "ships": 32,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ranger": 38
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "ranger:38",
+  "progress": 0.32061068702290074,
+  "seeds": 16,
+  "ships": 38,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ranger": 45
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "1": 15,
+   "2": 1
+  },
+  "name": "ranger:45",
+  "progress": 0.6999463976156443,
+  "seeds": 16,
+  "ships": 45,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ranger": 53
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "2": 16
+  },
+  "name": "ranger:53",
+  "progress": 1.1160358565737052,
+  "seeds": 16,
+  "ships": 53,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ranger": 63
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "2": 16
+  },
+  "name": "ranger:63",
+  "progress": 1.1875,
+  "seeds": 16,
+  "ships": 63,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ranger": 75
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "2": 16
+  },
+  "name": "ranger:75",
+  "progress": 1.409362549800797,
+  "seeds": 16,
+  "ships": 75,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ranger": 88
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "3": 16
+  },
+  "name": "ranger:88",
+  "progress": 2.103855721393035,
+  "seeds": 16,
+  "ships": 88,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ranger": 104
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "3": 16
+  },
+  "name": "ranger:104",
+  "progress": 2.1663557213930353,
+  "seeds": 16,
+  "ships": 104,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ranger": 123
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "3": 16
+  },
+  "name": "ranger:123",
+  "progress": 2.275342039800995,
+  "seeds": 16,
+  "ships": 123,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ranger": 146
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {
+   "3": 11
+  },
+  "name": "ranger:146",
+  "progress": 2.7905783582089554,
+  "seeds": 16,
+  "ships": 146,
+  "ships_left": 8.0625,
+  "unfinished": 0,
+  "wins": 5
+ },
+ {
+  "fleet": {
+   "ranger": 173
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {},
+  "name": "ranger:173",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 173,
+  "ships_left": 109.0,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "ranger": 204
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {},
+  "name": "ranger:204",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 204,
+  "ships_left": 179.4375,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "ranger": 242
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {},
+  "name": "ranger:242",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 242,
+  "ships_left": 233.5625,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "ranger": 286
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {},
+  "name": "ranger:286",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 286,
+  "ships_left": 285.0625,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "ranger": 338
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {},
+  "name": "ranger:338",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 338,
+  "ships_left": 337.6875,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "ranger": 400
+  },
+  "kinds_at_once": 1.0,
+  "lost_on_wave": {},
+  "name": "ranger:400",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 400,
+  "ships_left": 399.9375,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "carrier": 2
+  },
+  "kinds_at_once": 1.0609756097560976,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "carrier:2",
+  "progress": 0.23711832061068708,
+  "seeds": 16,
+  "ships": 2,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "carrier": 3
+  },
+  "kinds_at_once": 1.0595744680851065,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "carrier:3",
+  "progress": 0.3845419847328244,
+  "seeds": 16,
+  "ships": 3,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "carrier": 4
+  },
+  "kinds_at_once": 1.070754716981132,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "carrier:4",
+  "progress": 0.5729961832061068,
+  "seeds": 16,
+  "ships": 4,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "carrier": 5
+  },
+  "kinds_at_once": 1.1117936117936118,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "carrier:5",
+  "progress": 0.687022900763359,
+  "seeds": 16,
+  "ships": 5,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "carrier": 6
+  },
+  "kinds_at_once": 1.124095139607032,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "carrier:6",
+  "progress": 0.6875000000000002,
+  "seeds": 16,
+  "ships": 6,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "carrier": 7
+  },
+  "kinds_at_once": 1.1524701873935264,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "carrier:7",
+  "progress": 0.751908396946565,
+  "seeds": 16,
+  "ships": 7,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "carrier": 9
+  },
+  "kinds_at_once": 1.1707616707616708,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "carrier:9",
+  "progress": 0.8411259541984735,
+  "seeds": 16,
+  "ships": 9,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "carrier": 11
+  },
+  "kinds_at_once": 1.199922660479505,
+  "lost_on_wave": {
+   "2": 16
+  },
+  "name": "carrier:11",
+  "progress": 1.3254482071713147,
+  "seeds": 16,
+  "ships": 11,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "carrier": 13
+  },
+  "kinds_at_once": 1.2178146411828346,
+  "lost_on_wave": {
+   "2": 16
+  },
+  "name": "carrier:13",
+  "progress": 1.7004482071713145,
+  "seeds": 16,
+  "ships": 13,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "carrier": 16
+  },
+  "kinds_at_once": 1.2291814946619217,
+  "lost_on_wave": {
+   "2": 16
+  },
+  "name": "carrier:16",
+  "progress": 1.8224601593625498,
+  "seeds": 16,
+  "ships": 16,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "carrier": 19
+  },
+  "kinds_at_once": 1.2353479853479854,
+  "lost_on_wave": {
+   "3": 16
+  },
+  "name": "carrier:19",
+  "progress": 2.6100746268656723,
+  "seeds": 16,
+  "ships": 19,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "carrier": 23
+  },
+  "kinds_at_once": 1.2603075551593492,
+  "lost_on_wave": {
+   "3": 16
+  },
+  "name": "carrier:23",
+  "progress": 2.7663246268656723,
+  "seeds": 16,
+  "ships": 23,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "carrier": 27
+  },
+  "kinds_at_once": 1.2659245516388373,
+  "lost_on_wave": {
+   "3": 16
+  },
+  "name": "carrier:27",
+  "progress": 2.862717661691542,
+  "seeds": 16,
+  "ships": 27,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "carrier": 33
+  },
+  "kinds_at_once": 1.280849734457982,
+  "lost_on_wave": {
+   "3": 16
+  },
+  "name": "carrier:33",
+  "progress": 2.997512437810946,
+  "seeds": 16,
+  "ships": 33,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "carrier": 39
+  },
+  "kinds_at_once": 1.2393001735106999,
+  "lost_on_wave": {},
+  "name": "carrier:39",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 39,
+  "ships_left": 17.5625,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "carrier": 47
+  },
+  "kinds_at_once": 1.2598706603131382,
+  "lost_on_wave": {},
+  "name": "carrier:47",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 47,
+  "ships_left": 36.6875,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "carrier": 57
+  },
+  "kinds_at_once": 1.2500964134207482,
+  "lost_on_wave": {},
+  "name": "carrier:57",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 57,
+  "ships_left": 52.75,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "carrier": 69
+  },
+  "kinds_at_once": 1.2451041022469593,
+  "lost_on_wave": {},
+  "name": "carrier:69",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 69,
+  "ships_left": 66.375,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "carrier": 83
+  },
+  "kinds_at_once": 1.2200849921717736,
+  "lost_on_wave": {},
+  "name": "carrier:83",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 83,
+  "ships_left": 81.625,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "carrier": 100
+  },
+  "kinds_at_once": 1.185115402731983,
+  "lost_on_wave": {},
+  "name": "carrier:100",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 100,
+  "ships_left": 99.4375,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "dreadnought": 2
+  },
+  "kinds_at_once": 1.2879045996592844,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "dreadnought:2",
+  "progress": 0.061068702290076333,
+  "seeds": 16,
+  "ships": 2,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "dreadnought": 3
+  },
+  "kinds_at_once": 1.3129667345553293,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "dreadnought:3",
+  "progress": 0.2123091603053435,
+  "seeds": 16,
+  "ships": 3,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "dreadnought": 4
+  },
+  "kinds_at_once": 1.3483353884093712,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "dreadnought:4",
+  "progress": 0.32299618320610685,
+  "seeds": 16,
+  "ships": 4,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "dreadnought": 5
+  },
+  "kinds_at_once": 1.4029363784665578,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "dreadnought:5",
+  "progress": 0.5014312977099237,
+  "seeds": 16,
+  "ships": 5,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "dreadnought": 6
+  },
+  "kinds_at_once": 1.4246031746031746,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "dreadnought:6",
+  "progress": 0.6245229007633587,
+  "seeds": 16,
+  "ships": 6,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "dreadnought": 7
+  },
+  "kinds_at_once": 1.3767214571301645,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "dreadnought:7",
+  "progress": 0.7185114503816794,
+  "seeds": 16,
+  "ships": 7,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "dreadnought": 9
+  },
+  "kinds_at_once": 1.3242746970253396,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "dreadnought:9",
+  "progress": 0.8091603053435115,
+  "seeds": 16,
+  "ships": 9,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "dreadnought": 11
+  },
+  "kinds_at_once": 1.4693766937669377,
+  "lost_on_wave": {
+   "2": 16
+  },
+  "name": "dreadnought:11",
+  "progress": 1.3002988047808768,
+  "seeds": 16,
+  "ships": 11,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "dreadnought": 13
+  },
+  "kinds_at_once": 1.5660428532682398,
+  "lost_on_wave": {
+   "2": 16
+  },
+  "name": "dreadnought:13",
+  "progress": 1.661105577689243,
+  "seeds": 16,
+  "ships": 13,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "dreadnought": 16
+  },
+  "kinds_at_once": 1.510847730012053,
+  "lost_on_wave": {
+   "2": 6,
+   "3": 10
+  },
+  "name": "dreadnought:16",
+  "progress": 2.135188722721056,
+  "seeds": 16,
+  "ships": 16,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "dreadnought": 19
+  },
+  "kinds_at_once": 1.5777693474962065,
+  "lost_on_wave": {
+   "3": 16
+  },
+  "name": "dreadnought:19",
+  "progress": 2.690143034825871,
+  "seeds": 16,
+  "ships": 19,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "dreadnought": 23
+  },
+  "kinds_at_once": 1.5240107568190548,
+  "lost_on_wave": {
+   "3": 16
+  },
+  "name": "dreadnought:23",
+  "progress": 2.76103855721393,
+  "seeds": 16,
+  "ships": 23,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "dreadnought": 27
+  },
+  "kinds_at_once": 1.4339080459770115,
+  "lost_on_wave": {
+   "3": 11
+  },
+  "name": "dreadnought:27",
+  "progress": 2.9272388059701493,
+  "seeds": 16,
+  "ships": 27,
+  "ships_left": 1.4375,
+  "unfinished": 0,
+  "wins": 5
+ },
+ {
+  "fleet": {
+   "dreadnought": 33
+  },
+  "kinds_at_once": 1.4810416666666666,
+  "lost_on_wave": {},
+  "name": "dreadnought:33",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 33,
+  "ships_left": 24.1875,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "dreadnought": 39
+  },
+  "kinds_at_once": 1.4513920584208124,
+  "lost_on_wave": {},
+  "name": "dreadnought:39",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 39,
+  "ships_left": 35.6875,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "dreadnought": 47
+  },
+  "kinds_at_once": 1.4336351875808537,
+  "lost_on_wave": {},
+  "name": "dreadnought:47",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 47,
+  "ships_left": 46.625,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "dreadnought": 57
+  },
+  "kinds_at_once": 1.3935236004390779,
+  "lost_on_wave": {},
+  "name": "dreadnought:57",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 57,
+  "ships_left": 57.0,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "dreadnought": 69
+  },
+  "kinds_at_once": 1.4126984126984128,
+  "lost_on_wave": {},
+  "name": "dreadnought:69",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 69,
+  "ships_left": 69.0,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "dreadnought": 83
+  },
+  "kinds_at_once": 1.4103291713961408,
+  "lost_on_wave": {},
+  "name": "dreadnought:83",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 83,
+  "ships_left": 83.0,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "dreadnought": 100
+  },
+  "kinds_at_once": 1.3835900473933649,
+  "lost_on_wave": {},
+  "name": "dreadnought:100",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 100,
+  "ships_left": 100.0,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "ark": 2
+  },
+  "kinds_at_once": 1.0437710437710437,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "ark:2",
+  "progress": 0.0057251908396946565,
+  "seeds": 16,
+  "ships": 2,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ark": 3
+  },
+  "kinds_at_once": 1.116326530612245,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "ark:3",
+  "progress": 0.015267175572519087,
+  "seeds": 16,
+  "ships": 3,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ark": 4
+  },
+  "kinds_at_once": 1.1834061135371179,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "ark:4",
+  "progress": 0.05057251908396947,
+  "seeds": 16,
+  "ships": 4,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ark": 5
+  },
+  "kinds_at_once": 1.222754491017964,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "ark:5",
+  "progress": 0.09446564885496182,
+  "seeds": 16,
+  "ships": 5,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ark": 6
+  },
+  "kinds_at_once": 1.3157894736842106,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "ark:6",
+  "progress": 0.17080152671755727,
+  "seeds": 16,
+  "ships": 6,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ark": 7
+  },
+  "kinds_at_once": 1.3428571428571427,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "ark:7",
+  "progress": 0.24856870229007633,
+  "seeds": 16,
+  "ships": 7,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ark": 9
+  },
+  "kinds_at_once": 1.4562764456981665,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "ark:9",
+  "progress": 0.44322519083969464,
+  "seeds": 16,
+  "ships": 9,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ark": 11
+  },
+  "kinds_at_once": 1.5005605381165918,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "ark:11",
+  "progress": 0.6641221374045803,
+  "seeds": 16,
+  "ships": 11,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ark": 13
+  },
+  "kinds_at_once": 1.5979572887650881,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "ark:13",
+  "progress": 0.6903625954198476,
+  "seeds": 16,
+  "ships": 13,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ark": 16
+  },
+  "kinds_at_once": 1.6430834213305174,
+  "lost_on_wave": {
+   "1": 16
+  },
+  "name": "ark:16",
+  "progress": 0.722328244274809,
+  "seeds": 16,
+  "ships": 16,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ark": 19
+  },
+  "kinds_at_once": 1.6635667396061269,
+  "lost_on_wave": {
+   "1": 2,
+   "2": 14
+  },
+  "name": "ark:19",
+  "progress": 1.114982816824306,
+  "seeds": 16,
+  "ships": 19,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ark": 23
+  },
+  "kinds_at_once": 1.7774395702775292,
+  "lost_on_wave": {
+   "2": 16
+  },
+  "name": "ark:23",
+  "progress": 1.6840139442231072,
+  "seeds": 16,
+  "ships": 23,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ark": 27
+  },
+  "kinds_at_once": 1.7605064655172413,
+  "lost_on_wave": {
+   "2": 13,
+   "3": 3
+  },
+  "name": "ark:27",
+  "progress": 1.8511234911101861,
+  "seeds": 16,
+  "ships": 27,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ark": 33
+  },
+  "kinds_at_once": 1.7854436023183238,
+  "lost_on_wave": {
+   "3": 16
+  },
+  "name": "ark:33",
+  "progress": 2.2140858208955225,
+  "seeds": 16,
+  "ships": 33,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ark": 39
+  },
+  "kinds_at_once": 1.839977973568282,
+  "lost_on_wave": {
+   "3": 16
+  },
+  "name": "ark:39",
+  "progress": 2.6405472636815923,
+  "seeds": 16,
+  "ships": 39,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ark": 47
+  },
+  "kinds_at_once": 1.8468,
+  "lost_on_wave": {
+   "3": 16
+  },
+  "name": "ark:47",
+  "progress": 2.7787624378109452,
+  "seeds": 16,
+  "ships": 47,
+  "ships_left": 0.0,
+  "unfinished": 0,
+  "wins": 0
+ },
+ {
+  "fleet": {
+   "ark": 57
+  },
+  "kinds_at_once": 1.9012817248111367,
+  "lost_on_wave": {},
+  "name": "ark:57",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 57,
+  "ships_left": 40.125,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "ark": 69
+  },
+  "kinds_at_once": 1.90483202945237,
+  "lost_on_wave": {},
+  "name": "ark:69",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 69,
+  "ships_left": 57.1875,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "ark": 83
+  },
+  "kinds_at_once": 1.8947872340425531,
+  "lost_on_wave": {},
+  "name": "ark:83",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 83,
+  "ships_left": 79.8125,
+  "unfinished": 0,
+  "wins": 16
+ },
+ {
+  "fleet": {
+   "ark": 100
+  },
+  "kinds_at_once": 1.8759699176316103,
+  "lost_on_wave": {},
+  "name": "ark:100",
+  "progress": 3.0,
+  "seeds": 16,
+  "ships": 100,
+  "ships_left": 99.6875,
+  "unfinished": 0,
+  "wins": 16
+ }
+]

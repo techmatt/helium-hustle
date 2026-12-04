@@ -1,0 +1,7 @@
+    Finished `release` profile [optimized] target(s) in 1m 17s
+mix             drop               B1      B2     B50    dB50
+drawn_2200                       106k    200k    374k        
+td_half                          112k    201k    315k        
+td_half_r                        109k    198k    316k        
+d_half                           106k    201k    338k        
+RUN3-DONE

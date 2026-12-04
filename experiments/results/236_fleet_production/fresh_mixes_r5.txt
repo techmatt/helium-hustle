@@ -1,0 +1,23 @@
+mix             drop               B1      B2     B50    dB50
+drawn_flat                       128k    200k    368k        
+drawn_flat      picket           107k    202k    358k     -3%
+drawn_flat      cutter           106k    203k    335k     -9%
+drawn_flat      hornet           120k    202k    381k     +4%
+drawn_flat      tender           106k    200k    323k    -12%
+drawn_flat      ranger           109k    202k    343k     -7%
+drawn_flat      carrier          109k    201k    362k     -2%
+drawn_flat      dreadnought      108k    202k    313k    -15%
+drawn_flat      ark              114k    204k    380k     +3%
+drawn_2200                       104k    200k    368k        
+drawn_2200      picket           105k    198k    328k    -11%
+drawn_2200      cutter           104k    199k    320k    -13%
+drawn_2200      hornet           121k    202k    380k     +3%
+drawn_2200      tender           108k    198k    318k    -13%
+drawn_2200      ranger           114k    200k    334k     -9%
+drawn_2200      carrier          109k    199k    366k     -0%
+drawn_2200      dreadnought      110k    196k    317k    -14%
+drawn_2200      ark              110k    201k    380k     +3%
+start                            107k    202k    382k        
+start           picket           120k    201k    382k     -0%
+start           cutter           106k    240k    382k     -0%
+JSON [{"mix": "drawn_flat", "drop": null, "B1": 127607.14285714286, "B2": 199900.0, "B50": 368083.3333333333}, {"mix": "drawn_flat", "drop": "picket", "B1": 107457.69230769231, "B2": 201520.0, "B50": 358190.0}, {"mix": "drawn_flat", "drop": "cutter", "B1": 105950.0, "B2": 203175.0, "B50": 335200.0}, {"mix": "drawn_flat", "drop": "hornet", "B1": 119700.0, "B2": 202400.0, "B50": 381125.0}, {"mix": "drawn_flat", "drop": "tender", "B1": 106064.28571428571, "B2": 200185.7142857143, "B50": 323163.63636363635}, {"mix": "drawn_flat", "drop": "ranger", "B1": 108750.0, "B2": 201740.0, "B50": 343250.0}, {"mix": "drawn_flat", "drop": "carrier", "B1": 109313.63636363637, "B2": 201175.0, "B50": 362250.0}, {"mix": "drawn_flat", "drop": "dreadnought", "B1": 107700.0, "B2": 201703.33333333334, "B50": 312923.3333333333}, {"mix": "drawn_flat", "drop": "ark", "B1": 114338.88888888889, "B2": 203650.0, "B50": 380100.0}, {"mix": "drawn_2200", "drop": null, "B1": 104296.15384615384, "B2": 200075.0, "B50": 367634.6153846154}, {"mix": "drawn_2200", "drop": "picket", "B1": 104600.0, "B2": 197950.0, "B50": 328231.8181818182}, {"mix": "drawn_2200", "drop": "cutter", "B1": 103950.0, "B2": 198600.0, "B50": 320342.3076923077}, {"mix": "drawn_2200", "drop": "hornet", "B1": 121188.88888888889, "B2": 202213.33333333334, "B50": 380000.0}, {"mix": "drawn_2200", "drop": "tender", "B1": 108225.0, "B2": 198250.0, "B50": 318176.92307692306}, {"mix": "drawn_2200", "drop": "ranger", "B1": 114040.90909090909, "B2": 199796.66666666666, "B50": 334033.3333333333}, {"mix": "drawn_2200", "drop": "carrier", "B1": 109180.76923076923, "B2": 199400.0, "B50": 365983.3333333333}, {"mix": "drawn_2200", "drop": "dreadnought", "B1": 109707.69230769231, "B2": 195523.07692307694, "B50": 316728.5714285714}, {"mix": "drawn_2200", "drop": "ark", "B1": 109628.57142857143, "B2": 200725.0, "B50": 380175.0}, {"mix": "start", "drop": null, "B1": 106600.0, "B2": 202350.0, "B50": 381800.0}, {"mix": "start", "drop": "picket", "B1": 119777.77777777778, "B2": 201300.0, "B50": 381700.0}, {"mix": "start", "drop": "cutter", "B1": 105513.33333333333, "B2": 240266.66666666666, "B50": 381650.0}]

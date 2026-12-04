@@ -5,7 +5,7 @@
 //! industry (ship points a year from Earth Tech's tracks) times the fill of Earth
 //! concern's bar (226), which runs from timeline 1's first scout and from a later
 //! timeline's first day, starts part full, rises a day (more with scouts here) and never
-//! falls; the points are spent on ships in the warships' build order. Ships go after scouts automatically and
+//! falls; the points are spent on ships, each drawn from the open types (236). Ships go after scouts automatically and
 //! fire only at their own site. Every scout alive raises the swarm's intel each day; each
 //! intel rank makes the swarm stronger against human ships. The unit types and the sites
 //! are rows of the battle config (`battle::shipped`), converted to the calendar by
@@ -57,7 +57,7 @@ pub static DEF: ModuleDef = ModuleDef {
             param("fight_seconds_per_day", K::Fx, Some(("0", "86400")), "a calendar day at a scout's site is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second)"),
             param("travel_per_speed", K::Fx, Some(("0.000001", "1000000")), "field units a calendar day per unit of a unit's battle speed"),
         ],
-        rng: &[SCOUTS],
+        rng: &[SCOUTS, battle::fleet::WARSHIPS],
     }],
 };
 
@@ -230,25 +230,28 @@ pub fn points_per_year(r: &Rules, g: &GameState) -> Fx {
         .fold(p.ship_points_per_year, |k, (track, per)| k.saturating_add(super::earth_tech::points(g, track) * *per))
 }
 
-/// The ship production builds next (232): of the types open now (`earth_tech::open_ships`),
-/// the one furthest behind its share of `warships.mix` in the fleet `ships`.
-pub fn next_ship(g: &GameState, ships: &[Warship]) -> Option<String> {
-    let mut built: BTreeMap<String, u32> = BTreeMap::new();
-    for w in ships {
-        *built.entry(w.kind.clone()).or_insert(0) += 1;
+/// The ship production builds next (236): the one drawn and waiting for its points
+/// (`Swarm::next`), else a new draw (`battle::fleet::draw`) from the types open now, each
+/// at its track's multiplier (`earth_tech::ship_draw`), from the `warships` stream.
+fn next_ship(g: &mut GameState, sw: &mut Swarm) -> Option<String> {
+    if sw.next.is_none() {
+        let open = super::earth_tech::ship_draw(g);
+        sw.next = battle::fleet::draw(&battle::shipped().cfg, &open, g.stream(battle::fleet::WARSHIPS));
     }
-    battle::fleet::next_type(&battle::shipped().cfg, &super::earth_tech::open_ships(g), &built)
+    sw.next.clone()
 }
 
 /// Shipyards shown (display only): warship output a year × `yard_years` over the next
-/// ship's cost, rounded, at least one once production runs.
+/// ship's cost (the cheapest open type's before the first draw), rounded, at least one
+/// once production runs.
 pub fn shipyards(r: &Rules, g: &GameState) -> u32 {
     let Some(t) = g.saga.timeline.as_ref() else { return 0 };
     if t.swarm.concern_since.is_none() {
         return 0;
     }
     let cfg = &battle::shipped().cfg;
-    let cost = next_ship(g, &t.swarm.ships).and_then(|id| cfg.ship(&id).map(|s| s.cost)).unwrap_or(Fx::ONE);
+    let cheapest = || super::earth_tech::open_ships(g).iter().filter_map(|id| cfg.ship(id).map(|s| s.cost)).min();
+    let cost = t.swarm.next.as_ref().and_then(|id| cfg.ship(id).map(|s| s.cost)).or_else(cheapest).unwrap_or(Fx::ONE);
     let n = (output_per_year(r, g) * r.p.scouts.yard_years / cost.max(Fx::EPSILON)).round_whole().floor_int();
     u32::try_from(n.max(1)).unwrap_or(u32::MAX)
 }
@@ -359,12 +362,13 @@ pub fn day(r: &Rules, g: &mut GameState) {
     // they pay for, at the first site.
     if sw.concern_since.is_some() {
         sw.points = sw.points.saturating_add((k * fill(r, &sw)).mul_ratio(1, r.p.economy.days_per_year));
-        while let Some(id) = next_ship(g, &sw.ships) {
+        while let Some(id) = next_ship(g, &mut sw) {
             let cost = cfg.ship(&id).map(|s| s.cost).unwrap_or(Fx::MAX);
             if sw.points < cost {
                 break;
             }
             sw.points -= cost;
+            sw.next = None;
             let hull = super::arrival::full_hull(&id);
             sw.ships.push(Warship { kind: id, from: 0, site: 0, depart: d, land: d, target: None, hull });
         }

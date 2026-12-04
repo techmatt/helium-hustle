@@ -172,12 +172,12 @@ Rules: [rules/scouts.md](rules/scouts.md). `S.` is `modules.scouts.params.`; the
   with no Nationalist rank.
 - **Fleet.** `K = S.ship_points_per_year + S.ship_points_per_track · P` ship points a year of
   Earth industry, `P` the Industry track's points (it rises `passive_per_day × 365` a year on
-  its own, a gap too); the output is `K·f(t)`. With `c` the mix's mean ship cost, at a
+  its own, a gap too); the output is `K·f(t)`. With `c` the drawn ships' mean cost, at a
   full bar `r = K / c` ships a year and `N(t) ≈ ⌊r·t⌋`; timeline 1's ramp costs about
   `r · (1 − S.concern_start) · t_full / 2` ships against a full bar from the first wave.
   Shipyards shown: `K · f · S.yard_years / c`.
 - **Fire.** A ship's hull a year on a lone scout: `D = 365 · S.fight_seconds_per_day · cs ·
-  d̄`, `d̄` the mix's mean attack strength over targets, `cs` the warships' combat strength.
+  d̄`, `d̄` the drawn ships' mean attack strength over targets, `cs` the warships' combat strength.
 - **A wave** of `k` scouts coming at `a` splits the fleet `k` ways; by `a + T` each has taken
   `η · D · r · ((a+T)² − a²) / (2 · k · m)`, `η` the share of days ships sit at its site
   (trips and jumps take the rest), `m = S.intel_rank_mult^rank`. With `h = H / (D · r)` (`H`

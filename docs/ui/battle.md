@@ -17,7 +17,7 @@ the mock. Rulings: [rulings/ui-views.md](../rulings/ui-views.md),
   fast and deadly. The base is frozen while it plays.
 - **The player does nothing once battle is joined.** What humanity built decides it.
 - **The fleet comes from two factors**, industry a day and combat strength, over the
-  build-up; humanity builds automatically, to a default mix per unlock stage.
+  build-up; humanity builds automatically, each ship drawn from the unlocked types (236).
 - **Eight ship types, 5 small and 3 big**, each with a fixed armament; abilities have a kind,
   strength, target count and reach. Within a size the abilities sum to one budget.
 
@@ -88,42 +88,33 @@ placeholders): 30 lancers and 90 drones at one point; a scout, 60 lancers and 18
 spread over 12; a surveyor, the mothership, 120 lancers and 270 drones down 3 vectors. Flak and missiles spread their strength over K, so they are weak on the
 mothership: that is their role, thinning the swarm. **Scouts** (225) are enemy rows marked
 `scout`, with no abilities (a check): the **Scout** (hull 400, speed 260, an amber open ring round an eye) and
-the **Surveyor** (hull 800, speed 180, bigger, orange, a second ring). Wave 2 brings a scout, wave 3 a
-surveyor; on the calendar they come before the arrival ([rules/scouts.md](../rules/scouts.md)).
+the **Surveyor** (hull 800, speed 180, bigger, orange, a second ring). Waves 1 and 2 bring a scout (wave 1's
+since 236, for a third row), wave 3 a surveyor; on the calendar they come before the arrival ([rules/scouts.md](../rules/scouts.md)).
 
 ## The fleet function
 
-`battle::fleet::build_fleet(cfg, {industry, combat_strength, days, unlocked})`.
+`battle::fleet::build_fleet(cfg, {industry, combat_strength, days, unlocked, seed})`.
 
 - **Points**: industry `I` a day gives `I × d` by day `d`.
-- **Yards**: each config yard whose industry threshold `I` meets (and whose size the mix
-  needs) is bought first, in order, from the points; the first small yard is free. More
+- **Yards**: each config yard whose industry threshold `I` meets (and whose size an unlocked
+  type needs) is bought first, in order, from the points; the first small yard is free. More
   yards, more ships building at once (a ship takes 300 days in a small yard, 900 in a big).
-- **Ships**: the stage's mix is dealt into one build order by smooth weighted round robin.
+- **Ships**: each drawn by production's draw ([rules/scouts.md](../rules/scouts.md),
+  *Production*; every multiplier 1 here), from `seed`'s `warships` stream.
   Ship `k` starts on day `max(⌈(Y + C_k)/I⌉, a yard of its size free, the ship of its size
   ahead)`, `Y` all the yards' cost and `C_k` ships 1..k; it joins when finished. Ships are
   listed as they join, so a day's fleet is a prefix of the next day's: no ship's place, id or
   slot moves as the fleet grows.
-- **Closed form**: while yards keep up, a round of `n` ships costing `B` gives
-  **`N(D) ≈ n · (I · (D − t) − Y) / B`** ships by day `D`, `t` a ship's build time.
-- **The stage** is the last config stage whose types are all unlocked; its mix is the
-  default. Combat strength multiplies hull and ability strength.
+- **Closed form**: while yards keep up, `N(D) ≈ (I · (D − t) − Y) / c̄` ships by day `D`,
+  `t` a ship's build time and `c̄` the drawn ships' mean cost. Combat strength multiplies
+  hull and ability strength.
 
-## The mixes (from `hh-sim battle sweep`)
+The build mixes per unlock stage (209's `fleet.stages`, and 232's `warships.mix`) are gone
+(236): one draw builds the game's fleet, the mock's and the sweeps' (`hh-sim battle sweep
+--mixes` sets the draw's weights).
 
-Chosen by `experiments/results/209_space_battle_fleet_and_core/sweep.py`: every mix with each
-unlocked type in it (weights 1 to 3 early and middle, 1 to 2 full; big ships 1 to 2), at
-equal points over the 30-year build-up (industry 1.5, 5 and 8 a day), on 16 seeds. Rank by wins, then enemies killed; among mixes within 15% of the best's wins and
-95% of its kills, take the one with the most ability kinds firing at once.
-
-| Stage | Types | Mix |
-|---|---|---|
-| early | picket, cutter | 1 : 1 |
-| middle | + hornet, tender, carrier | picket 3, cutter 2, hornet 3, tender 3, carrier 1 |
-| full | all eight | picket 2, cutter 1, hornet 2, tender 2, ranger 1, carrier 1, dreadnought 1, ark 2 |
-
-Bars (232, `the_bars_hold`, the three waves straight through with no repair): 10 early ships
-fall in wave 1; 160 ships of the full mix beat the mothership on most seeds. The arrival's own
+Bars (232, `the_bars_hold`, the three waves straight through with no repair): 10 of the
+start's ships fall in wave 1; 160 drawn from every type beat the mothership on most seeds. The arrival's own
 read (repair and production between waves): [scaffold.md](../scaffold.md), *Arrival*.
 
 ## The view
@@ -134,7 +125,7 @@ read (repair and production between waves): [scaffold.md](../scaffold.md), *Arri
   the countdown, the fleet by type with what each does, the next ship, the yards. At the
   arrival "They are here", and battle is joined.
 - **Mock controls**: presets (Early fleet, Act 2 fleet, End game), industry a day, combat
-  strength, the opening year, the seed, the unlocked types (by stage or one by one), the
+  strength, the opening year, the seed (also the draw's), the unlocked types (the start's, all, or one by one), the
   build-up's speed, hold, restart, To the arrival, and **Join battle**, which expands the
   panel to the takeover and freezes the game.
 - **Battle**: one frame held from start to end, the field to just past the fleet's leash, a
@@ -170,19 +161,19 @@ timeline's own warships (each at its hull) against the swarm at its intel's stre
 intel's extra units, and keep its start and result (`WaveFight`, `TimelineEnd.battles`;
 `hh-sim timelines` reports them). Enemy hull and fire are multiplied by that strength;
 `configs/battle.json`'s `warships` block sets combat strength, the start's types and the
-build mix.
+production draw's placeholder weights.
 
 - **What feeds the fleet**: Earth industry's ship points a year (base plus Earth Tech's
   Industry) times Earth concern's fill (226), from timeline 1's first scout or a later
-  timeline's first day ([rules/scouts.md](../rules/scouts.md)); ships built to the mix, of the
-  open types.
+  timeline's first day ([rules/scouts.md](../rules/scouts.md)); each ship drawn from the
+  open types, a track's own ships likelier as it advances.
 - **What feeds combat strength**: placeholder, the config. Candidates: research, Earth Tech.
 - **What opens the panel**: each arrival wave (216, 232). The day a wave is fought its battle
   takes over, joined at once, replaying the wave's record: a wave beaten, Continue goes back
   to the calendar; the fleet wiped out, on to the fall's scene and the timeline summary; the
   mothership destroyed, to the timeline summary. The cheats button still opens the mock.
 - **What unlocks types**: Earth Tech's `ship` rows (232, [rules/earth_tech.md](../rules/earth_tech.md));
-  Picket and Cutter from the start. The mock still unlocks by the config's `fleet.stages`.
+  Picket and Cutter from the start. The mock unlocks by its own checkboxes.
 - **What a timeline keeps**: nothing; a fall wipes the fleet and intel.
 - **What a loss costs**: the fall, the temporal reset ([rules/timeline.md](../rules/timeline.md)).
   The win ends the timeline too, the next in Act 3. How the opening year relates to the run: open.

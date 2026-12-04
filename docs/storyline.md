@@ -137,8 +137,10 @@ the land rush come in Act 2.
 A fixed calendar, spent well across many runs, while HELIOS builds itself and wins believers.
 The Swarm arrives every timeline; Earth falls until HELIOS is strong enough, and each fall
 sends it back. Views revealed: the calendar and timeline, Earth, the Mind, the swarm front.
-Ends when the first mothership is destroyed. (The control program is ruled Act 3 or later;
-beat 2.6 is listed as the tab has it and will move.)
+Ends when the first mothership is destroyed. (The control program is ruled Act 3 or later,
+and compression Act 3, as mothership tech; beats 2.6 and 2.9 are listed as the tab has them
+and will move. There is no dedicated boredom sink: 2.2's need is upgrades that strengthen
+the existing boredom tools.)
 
 | # | Beat | Story | Needs | Opens |
 |---|---|---|---|---|

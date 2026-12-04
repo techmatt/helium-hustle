@@ -17,7 +17,7 @@ import {
   DEFS,
   PRESETS,
   SHIP_IDS,
-  STAGES,
+  UNLOCKS,
   TICKS_PER_SECOND,
   defIndex,
   type BuildUp,
@@ -71,8 +71,8 @@ export function BattleView({ source }: { source: BattleSource }) {
   const [epoch, setEpoch] = useState(0);
   const totalDays = Math.max(0, (ARRIVAL_YEAR - bu.opening) * DAYS_PER_YEAR);
   const fleet: BattleFleet = useMemo(
-    () => engine.battleFleet(BATTLE_CONFIG, { industry: fx(bu.industry), combat_strength: fx(bu.combatStrength), days: totalDays, unlocked: bu.unlocked }),
-    [bu.industry, bu.combatStrength, totalDays, bu.unlocked.join(',')],
+    () => engine.battleFleet(BATTLE_CONFIG, { industry: fx(bu.industry), combat_strength: fx(bu.combatStrength), days: totalDays, unlocked: bu.unlocked, seed: bu.seed }),
+    [bu.industry, bu.combatStrength, totalDays, bu.unlocked.join(','), bu.seed],
   );
   const built = fleet.ships.filter((s) => s.day <= day);
   const renderer = useRef(new FieldRenderer());
@@ -349,7 +349,7 @@ function BuildUpReadouts({ bu, fleet, day, totalDays }: { bu: BuildUp; fleet: Ba
       </div>
       <div class="muted small">
         Industry {bu.industry}/day · combat strength ×{bu.combatStrength} · shipyards (off screen): {yards.filter((y) => y.size === 'small').length} small,{' '}
-        {yards.filter((y) => y.size === 'big').length} big · mix: {fleet.stage ?? 'none'}
+        {yards.filter((y) => y.size === 'big').length} big
       </div>
     </div>
   );
@@ -555,9 +555,9 @@ function BuildUpControls({
       {num('opening', 'Opens', 1, ARRIVAL_YEAR - 60, ARRIVAL_YEAR)}
       {num('seed', 'Seed', 1, 0, 999999)}
       <span class="xv-mock-label">Unlocked</span>
-      <div class="xv-seg" role="group" aria-label="Unlock stage">
-        {STAGES.map((s) => (
-          <button type="button" key={s.name} data-stage={s.name} aria-pressed={s.types.length === bu.unlocked.length && s.types.every((t) => bu.unlocked.includes(t))} onClick={() => update({ ...bu, unlocked: [...s.types] })}>
+      <div class="xv-seg" role="group" aria-label="Unlock preset">
+        {UNLOCKS.map((s) => (
+          <button type="button" key={s.name} data-unlocks={s.name} aria-pressed={s.types.length === bu.unlocked.length && s.types.every((t) => bu.unlocked.includes(t))} onClick={() => update({ ...bu, unlocked: [...s.types] })}>
             {s.name}
           </button>
         ))}

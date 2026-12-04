@@ -1,0 +1,14 @@
+    Finished `release` profile [optimized] target(s) in 1m 13s
+mix             drop               B1      B2     B50    dB50
+drawn_flat                       131k    200k    379k        
+start                            106k    202k    382k        
+type           cost     n1     n2    n50      B1      B2     B50
+picket         1700   57.7  134.5  229.3     98k    229k    390k
+cutter         2200   49.3   96.0  184.9    108k    211k    407k
+hornet         2350   41.0   69.0  134.5     96k    162k    316k
+tender         1400   69.0  134.5  229.3     97k    188k    321k
+ranger         2200   47.2   81.5  153.4    104k    179k    337k
+carrier       10200   10.0   17.5   36.0    102k    178k    367k
+dreadnought   11550   10.0   14.8   29.0    116k    171k    335k
+ark            6250   16.6   29.0   52.0    104k    181k    325k
+RUN2-DONE

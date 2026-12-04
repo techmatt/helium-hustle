@@ -118,8 +118,8 @@ pub enum Cheat {
     /// row is untouched.
     ProjectCosts { project: String, costs: std::collections::BTreeMap<String, Fx> },
     /// Earth builds `count` warships at once, free, whole, at the first site (232, a debug
-    /// timeline's strong fleet): the build order of `warships.mix` over every ship type,
-    /// unlocks aside. Needs a timeline. Sets `scouts_seen`, so the Space screen shows them.
+    /// timeline's strong fleet): each drawn by production's draw over every ship type
+    /// (multiplier 1), unlocks aside. Needs a timeline. Sets `scouts_seen`, so the Space screen shows them.
     /// Marks the game accelerated.
     Warships { count: u32 },
     /// Moves the calendar to the arrival's eve (232, a debug timeline), nothing played in

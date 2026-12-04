@@ -5,7 +5,7 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
-use hh_core::battle::fleet::{build_fleet, first_ships, stage_for, FleetInput};
+use hh_core::battle::fleet::{build_fleet, drawn_ships, FleetInput};
 use hh_core::battle::{new_battle, step, AbilityKind, BattleStart, Rules};
 use hh_core::Fx;
 use serde::{Deserialize, Serialize};
@@ -18,8 +18,9 @@ pub const USAGE: &str = "\
   hh-sim battle play [FLEET] [--seed S] [--json] [--trace] one battle: its result (outcome, wave reached, ticks, ships left, fingerprint)
   hh-sim battle fleet [FLEET]                      the fleet the two factors build: yards, ships and the day each joins
   hh-sim battle sweep [FLEET] [--mixes FILE.json] [--seeds N] [--first-seed S] [--threads T]
-                                                   each mix (FILE: a JSON list of {\"name\", \"mix\": {type: weight}}; default the
-                                                   stage's own) over seeds: wins, the wave lost on, seconds to win, abilities firing at once, ms a battle
+                                                   each mix (FILE: a JSON list of {\"name\", \"mix\": {type: weight}}: production's
+                                                   draw weights, a type not named never drawn; default the config's) over seeds:
+                                                   wins, the wave lost on, seconds to win, abilities firing at once, ms a battle
                                                    (wall time: a timing only with --threads 1 on a quiet box)
   hh-sim battle arrival --fleets FILE.json --rank R [--seeds N] [--first-seed S] [--threads T] [--json]
                                                    the arrival by its rules (arrival.md): each fleet (FILE: a JSON list of
@@ -29,8 +30,8 @@ pub const USAGE: &str = "\
                                                    beaten plus the share of the losing wave destroyed) and ships left
 FLEET: [--config F (default configs/battle.json)] [--cs X (combat strength, default 1)] and one of
        --fleet type=n,...: those ships, in that order, or
-       --count N [--unlocked a,b | --stage NAME]: the first N ships of the stage's build order, or
-       --industry I --days D [--unlocked a,b | --stage NAME]: what I points a day build in D days (unlocked default: every type)
+       --count N [--unlocked a,b]: the first N ships production draws (with --seed's draw), or
+       --industry I --days D [--unlocked a,b]: what I points a day build in D days (unlocked default: every type)
 ";
 
 struct Opts {
@@ -42,7 +43,6 @@ struct Opts {
     industry: Option<Fx>,
     days: Option<u32>,
     unlocked: Option<Vec<String>>,
-    stage: Option<String>,
     seed: u64,
     seeds: u64,
     first_seed: u64,
@@ -65,7 +65,6 @@ fn parse(args: &[String]) -> Result<Opts, Fail> {
         industry: None,
         days: None,
         unlocked: None,
-        stage: None,
         seed: 1,
         seeds: 20,
         first_seed: 1,
@@ -99,7 +98,6 @@ fn parse(args: &[String]) -> Result<Opts, Fail> {
             "--industry" => o.industry = Some(fx(val()?)?),
             "--days" => o.days = Some(u32::try_from(num(val()?)?).map_err(|_| Fail::Usage("--days too large".into()))?),
             "--unlocked" => o.unlocked = Some(crate::list(&val()?)),
-            "--stage" => o.stage = Some(val()?),
             "--seed" => o.seed = num(val()?)?,
             "--seeds" => o.seeds = num(val()?)?,
             "--first-seed" => o.first_seed = num(val()?)?,
@@ -120,7 +118,7 @@ fn refuse_unread(o: &Opts, sub: &str, reads: &[&str]) -> Result<(), Fail> {
     if let Some(a) = o.given.iter().find(|a| !reads.contains(&a.as_str())) {
         return usage(format!("battle {sub}: {a} is not one of its options"));
     }
-    const BUILT: [&str; 6] = ["--count", "--industry", "--days", "--unlocked", "--stage", "--mixes"];
+    const BUILT: [&str; 5] = ["--count", "--industry", "--days", "--unlocked", "--mixes"];
     if o.fleet.is_some() {
         if let Some(a) = o.given.iter().find(|a| BUILT.contains(&a.as_str())) {
             return usage(format!("battle {sub}: --fleet gives the ships; {a} would be ignored"));
@@ -137,44 +135,34 @@ pub struct Mix {
     pub mix: BTreeMap<String, u32>,
 }
 
-/// The types unlocked: `--unlocked`, a stage's types, or every type.
-fn unlocked(rules: &Rules, o: &Opts) -> Result<Vec<String>, Fail> {
-    if let Some(u) = &o.unlocked {
-        return Ok(u.clone());
+/// The types unlocked: `--unlocked`, or every type.
+fn unlocked(rules: &Rules, o: &Opts) -> Vec<String> {
+    match &o.unlocked {
+        Some(u) => u.clone(),
+        None => rules.cfg.ships.iter().map(|s| s.id.clone()).collect(),
     }
-    if let Some(name) = &o.stage {
-        return match rules.cfg.fleet.stages.iter().find(|s| &s.name == name) {
-            Some(s) => Ok(s.types.clone()),
-            None => usage(format!("battle: no stage {name:?}")),
-        };
-    }
-    Ok(rules.cfg.ships.iter().map(|s| s.id.clone()).collect())
 }
 
-/// The fleet's ships for one mix (None: the stage's own).
+/// The fleet's ships for one mix (None: the config's draw weights).
 fn fleet_ships(rules: &Rules, o: &Opts, mix: Option<&Mix>) -> Result<Vec<String>, Fail> {
     if let Some(f) = &o.fleet {
         return Ok(f.clone());
     }
-    let unlocked = unlocked(rules, o)?;
+    let unlocked = unlocked(rules, o);
     let mut cfg = rules.cfg.clone();
     if let Some(m) = mix {
-        // The sweep's mix stands in for the stage's.
-        let Some(stage) = stage_for(&cfg, &unlocked).map(|s| s.name.clone()) else {
-            return usage("battle: no stage's types are all unlocked");
-        };
-        let st = cfg.fleet.stages.iter_mut().find(|s| s.name == stage).expect("found");
-        for t in m.mix.keys() {
-            if !st.types.contains(t) {
-                return usage(format!("mix {}: {t:?} is not in stage {stage}", m.name));
-            }
+        // The sweep's mix stands in for the draw's weights.
+        if let Some(t) = m.mix.keys().find(|t| cfg.ship(t).is_none()) {
+            return usage(format!("mix {}: {t:?} is not a ship type", m.name));
         }
-        st.mix = m.mix.clone();
+        for (t, w) in cfg.warships.draw.weight.iter_mut() {
+            *w = Fx::from_int(i64::from(m.mix.get(t).copied().unwrap_or(0)));
+        }
     }
     match (o.count, o.industry, o.days) {
-        (Some(n), None, None) => Ok(first_ships(&cfg, &unlocked, n)),
+        (Some(n), None, None) => Ok(drawn_ships(&cfg, &unlocked, n, o.seed)),
         (None, Some(industry), Some(days)) => {
-            let input = FleetInput { industry, combat_strength: o.cs, days, unlocked };
+            let input = FleetInput { industry, combat_strength: o.cs, days, unlocked, seed: o.seed };
             let f = build_fleet(&cfg, &input).map_err(Fail::Usage)?;
             Ok(f.ships.into_iter().map(|s| s.ship).collect())
         }
@@ -242,9 +230,9 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     let rules = Rules::from_json(&read(&o.config)?).map_err(|e| Fail::Usage(format!("{}: {e}", o.config)))?;
     const FLEET: [&str; 7] = ["--config", "--cs", "--count", "--fleet", "--industry", "--days", "--unlocked"];
     match sub.as_str() {
-        "play" => refuse_unread(&o, sub, &[&FLEET[..], &["--stage", "--seed", "--json", "--trace"]].concat())?,
-        "fleet" => refuse_unread(&o, sub, &["--config", "--cs", "--industry", "--days", "--unlocked", "--stage", "--json"])?,
-        "sweep" => refuse_unread(&o, sub, &[&FLEET[..], &["--stage", "--seeds", "--first-seed", "--threads", "--mixes", "--json"]].concat())?,
+        "play" => refuse_unread(&o, sub, &[&FLEET[..], &["--seed", "--json", "--trace"]].concat())?,
+        "fleet" => refuse_unread(&o, sub, &["--config", "--cs", "--industry", "--days", "--unlocked", "--seed", "--json"])?,
+        "sweep" => refuse_unread(&o, sub, &[&FLEET[..], &["--seed", "--seeds", "--first-seed", "--threads", "--mixes", "--json"]].concat())?,
         "arrival" => refuse_unread(&o, sub, &["--fleets", "--rank", "--seeds", "--first-seed", "--threads", "--json"])?,
         _ => {}
     }
@@ -275,14 +263,13 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             let (Some(industry), Some(days)) = (o.industry, o.days) else {
                 return usage("battle fleet: give --industry I and --days D");
             };
-            let input = FleetInput { industry, combat_strength: o.cs, days, unlocked: unlocked(&rules, &o)? };
+            let input = FleetInput { industry, combat_strength: o.cs, days, unlocked: unlocked(&rules, &o), seed: o.seed };
             let f = build_fleet(&rules.cfg, &input).map_err(Fail::Usage)?;
             if o.json {
                 return Ok(serde_json::to_string(&f).expect("serializable") + "\n");
             }
             let mut out = format!(
-                "stage {}: {} points, {} spent; {} yards, {} ships\n",
-                f.stage.as_deref().unwrap_or("none"),
+                "{} points, {} spent; {} yards, {} ships\n",
                 f.points,
                 f.spent,
                 f.yards.len(),
@@ -430,18 +417,24 @@ struct ArrivalRun {
     kinds_sum: u64,
 }
 
-/// The fleet's ships interleaved by `next_type` with the counts as the mix and every type
-/// open from the start (the game's own order also follows when each type opened).
+/// The fleet's ships interleaved, a fixed order for the read (233's, kept so its figures
+/// compare): each next ship of the type furthest behind its share of the counts (the least
+/// `(built + 1) / count`; a tie to the type first in the config).
 fn arrival_order(cfg: &hh_core::battle::config::BattleConfig, fleet: &BTreeMap<String, u32>) -> Vec<String> {
-    let mut cfg = cfg.clone();
-    cfg.warships.mix = fleet.clone();
-    let open: Vec<String> = fleet.keys().cloned().collect();
-    let mut built = BTreeMap::new();
+    let mut built: BTreeMap<&str, u64> = BTreeMap::new();
     let mut ships = Vec::new();
     for _ in 0..fleet.values().sum::<u32>() {
-        let Some(t) = hh_core::battle::fleet::next_type(&cfg, &open, &built) else { break };
-        *built.entry(t.clone()).or_insert(0u32) += 1;
-        ships.push(t);
+        let mut best: Option<(&str, u64, u64)> = None; // (type, built + 1, count)
+        for s in &cfg.ships {
+            let w = u64::from(fleet.get(&s.id).copied().unwrap_or(0));
+            let n = built.get(s.id.as_str()).copied().unwrap_or(0) + 1;
+            if w > 0 && n <= w && best.is_none_or(|(_, bn, bw)| n * bw < bn * w) {
+                best = Some((s.id.as_str(), n, w));
+            }
+        }
+        let Some((t, _, _)) = best else { break };
+        *built.entry(t).or_insert(0) += 1;
+        ships.push(t.to_string());
     }
     ships
 }

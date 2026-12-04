@@ -1074,11 +1074,12 @@ export interface BattleFleetInput {
   combat_strength: Fx;
   days: number;
   unlocked: string[];
+  /** The production draw's seed. */
+  seed: number;
 }
 
 /** `hh_core::battle::fleet::Fleet`. */
 export interface BattleFleet {
-  stage: string | null;
   combat_strength: Fx;
   ships: { ship: string; day: number }[];
   yards: { size: 'small' | 'big'; day: number; cost: Fx }[];

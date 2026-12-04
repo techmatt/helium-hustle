@@ -17,6 +17,21 @@
         "why": "a definition, not a tunable: the funnel is a percent of science income, 0 to 100"
       },
       {
+        "file": "crates/hh-core/src/battle/fleet.rs",
+        "literal": "1000000000",
+        "why": "a numeric guard, not a tunable: the production draw's weight times multiplier is capped far inside Fx's range"
+      },
+      {
+        "file": "crates/hh-core/src/battle/fleet.rs",
+        "literal": "1000",
+        "why": "a unit, not a tunable: draw weights are per thousand points of cost, so 1/cost keeps its precision in Fx"
+      },
+      {
+        "file": "crates/hh-core/src/battle/fleet.rs",
+        "literal": "40",
+        "why": "a width, not a tunable: each draw weight is clamped to 2^40 steps so any list's sum fits a u64"
+      },
+      {
         "file": "crates/hh-core/src/battle/config.rs",
         "literal": "2",
         "why": "a validation bound, not a tunable: a scout jumps from its site to another, so the config needs at least two sites"

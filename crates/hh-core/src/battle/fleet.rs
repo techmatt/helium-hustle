@@ -1,24 +1,34 @@
-//! The fleet from the two factors (209): a pure function of industry a day, combat
-//! strength, days of build-up and the unlocked ship types. Humanity builds automatically.
+//! Earth's production draw (236) and the battle mock's fleet from the two factors (209).
+//!
+//! - **The draw.** Each new ship is drawn from the types open, type `t` with weight
+//!   `warships.draw.weight[t] × m_t / cost[t]`: cheap ships come more often than dear ones,
+//!   and `m_t` (the game's `1 + track_boost × the points of the Earth Tech track that opens
+//!   t`; 1 for a start type and in the mock) favors an advancing track's own ships, so each
+//!   unlock means fewer of the start's ships. Draws come from the `warships` stream of the
+//!   game's seed. The player never chooses.
+//!
+//! The mock's fleet (`build_fleet`), a pure function of industry a day, combat strength,
+//! days of build-up, the unlocked ship types and a seed:
 //!
 //! - **Points.** Industry `I` a day accrues `I × d` points by day `d`.
 //! - **Yards.** Each config yard whose `industry` threshold `I` reaches (and whose size an
-//!   unlocked type in the mix needs) is bought first, in config order, its cost from the
+//!   unlocked type with a weight needs) is bought first, in config order, its cost from the
 //!   points; the shipped config's first small yard is free. Yard `j` is ready on day
 //!   `⌈Y_j / I⌉`, `Y_j` the yards' cost so far.
-//! - **Ships.** The stage's mix (ships of each type per round) is dealt out by smooth
-//!   weighted round robin into one interleaved build order. Ship `k`, with `C_k` the cost of
-//!   ships 1..=k and `Y` all the yards' cost, can start once its points are in, on day
+//! - **Ships.** Drawn one after another (above). Ship `k`, with `C_k` the cost of ships
+//!   1..=k and `Y` all the yards' cost, can start once its points are in, on day
 //!   `⌈(Y + C_k) / I⌉`, and when a yard of its size is free (each yard builds one ship at a
 //!   time, `yard_days` of its size), never before the ship of its size ahead of it (a big
-//!   ship waiting for its yard holds up no small one); it joins the fleet
-//!   when finished. While yards keep up, ship `k` joins on day `⌈(Y + C_k)/I⌉ + t`, so a
-//!   round of `n` ships costing `B` gives `N(D) ≈ n · (I · (D − t) − Y) / B` ships by day `D`.
+//!   ship waiting for its yard holds up no small one); it joins the fleet when finished.
 
 use serde::{Deserialize, Serialize};
 
-use super::config::{BattleConfig, Size, Stage};
+use super::config::{BattleConfig, Size};
 use crate::fx::Fx;
+use crate::rng::Stream;
+
+/// The stream every production draw comes from (the game's, the mock's and the sweeps').
+pub const WARSHIPS: &str = "warships";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -29,6 +39,8 @@ pub struct FleetInput {
     pub days: u32,
     /// The ship types unlocked so far.
     pub unlocked: Vec<String>,
+    /// The draw's seed.
+    pub seed: u64,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -47,8 +59,6 @@ pub struct BoughtYard {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Fleet {
-    /// The unlock stage whose mix built it (none: no stage's types are all unlocked).
-    pub stage: Option<String>,
     pub combat_strength: Fx,
     /// In the order they join the fleet.
     pub ships: Vec<BuiltShip>,
@@ -68,87 +78,55 @@ fn day_paid(cost: Fx, industry: Fx) -> i64 {
     }
 }
 
-/// The last stage whose types are all unlocked.
-pub fn stage_for<'a>(cfg: &'a BattleConfig, unlocked: &[String]) -> Option<&'a Stage> {
-    cfg.fleet.stages.iter().rev().find(|s| s.types.iter().all(|t| unlocked.contains(t)))
-}
-
-/// The build order: the mix's weights dealt out by smooth weighted round robin (each round,
-/// every type gains its weight, the type with the most goes and pays back the total; ties
-/// to the earlier type in the config), in config order of the ship types.
-struct BuildOrder<'a> {
-    weights: Vec<(&'a str, i64)>,
-    current: Vec<i64>,
-    total: i64,
-}
-
-impl<'a> BuildOrder<'a> {
-    fn new(weights: Vec<(&'a str, i64)>) -> Self {
-        let total = weights.iter().map(|w| w.1).sum();
-        let current = vec![0; weights.len()];
-        BuildOrder { weights, current, total }
-    }
-}
-
-impl<'a> Iterator for BuildOrder<'a> {
-    type Item = &'a str;
-    fn next(&mut self) -> Option<&'a str> {
-        if self.total <= 0 {
-            return None;
-        }
-        for (c, w) in self.current.iter_mut().zip(&self.weights) {
-            *c += w.1;
-        }
-        let mut best = 0;
-        for k in 1..self.weights.len() {
-            if self.current[k] > self.current[best] {
-                best = k;
-            }
-        }
-        self.current[best] -= self.total;
-        Some(self.weights[best].0)
-    }
-}
-
-/// The stage's mix as weights, in config order of the ship types (weight > 0 only).
-fn mix_weights<'a>(cfg: &'a BattleConfig, stage: &Stage) -> Vec<(&'a str, i64, Size)> {
-    cfg.ships
-        .iter()
-        .filter_map(|s| {
-            let w = stage.mix.get(&s.id).copied().unwrap_or(0);
-            (w > 0).then_some((s.id.as_str(), i64::from(w), s.size))
-        })
-        .collect()
-}
-
-/// The first `n` ships of the unlocked stage's build order, points and yards aside: a fleet
-/// of a given size in the automatic mix (for sweeps and the bars, which count ships).
-pub fn first_ships(cfg: &BattleConfig, unlocked: &[String], n: usize) -> Vec<String> {
-    let Some(stage) = stage_for(cfg, unlocked) else {
-        return Vec::new();
+/// Type `id`'s draw weight at multiplier `mult`: `weight × mult / cost`, per thousand
+/// points of cost (0 for an unknown type).
+pub fn draw_weight(cfg: &BattleConfig, id: &str, mult: Fx) -> Fx {
+    let (Some(ship), Some(w)) = (cfg.ship(id), cfg.warships.draw.weight.get(id)) else {
+        return Fx::ZERO;
     };
-    let weights = mix_weights(cfg, stage).into_iter().map(|w| (w.0, w.1)).collect();
-    BuildOrder::new(weights).take(n).map(String::from).collect()
+    // Capped well inside the range: a weight past a billion is drawn every time anyway.
+    let cap = Fx::from_int(1_000_000_000);
+    w.checked_mul(mult).unwrap_or(cap).min(cap).mul_int(1000) / ship.cost
 }
 
-/// The type Earth's production builds next in the game (232): of the `open` types, the one
-/// furthest behind its share of `warships.mix` (the least `(built + 1) / weight`, so the
-/// fleet keeps the mix's proportions as types open and ships are lost; ties to the earlier
-/// type in the config). `built` counts each type in the fleet now. None with no type open.
-pub fn next_type(cfg: &BattleConfig, open: &[String], built: &std::collections::BTreeMap<String, u32>) -> Option<String> {
-    let mut best: Option<(&str, u64, u64)> = None; // (type, built + 1, weight)
-    for s in cfg.ships.iter().filter(|s| open.contains(&s.id)) {
-        let w = u64::from(cfg.warships.mix.get(&s.id).copied().unwrap_or(0));
-        if w == 0 {
-            continue;
-        }
-        let n = u64::from(built.get(&s.id).copied().unwrap_or(0)) + 1;
-        // n / w < bn / bw, without division.
-        if best.is_none_or(|(_, bn, bw)| n * bw < bn * w) {
-            best = Some((s.id.as_str(), n, w));
-        }
+/// The multiplier of a type whose Earth Tech track has `points`: `1 + track_boost × points`.
+pub fn track_mult(cfg: &BattleConfig, points: Fx) -> Fx {
+    let boost = cfg.warships.draw.track_boost.checked_mul(points.max(Fx::ZERO)).unwrap_or(Fx::MAX);
+    Fx::ONE.saturating_add(boost)
+}
+
+/// Draws the next ship from `open` (each type with its multiplier) by their draw weights.
+/// None when no open type has a weight.
+pub fn draw(cfg: &BattleConfig, open: &[(String, Fx)], stream: &mut Stream) -> Option<String> {
+    // In steps of `Fx`, each at most 2^40, so the sum of any list fits a u64.
+    let weights: Vec<u64> =
+        open.iter().map(|(t, m)| u64::try_from(draw_weight(cfg, t, *m).steps().clamp(0, 1 << 40)).expect("clamped")).collect();
+    let total: u64 = weights.iter().sum();
+    if total == 0 {
+        return None;
     }
-    best.map(|b| b.0.to_string())
+    let mut roll = stream.below_u64(total);
+    for ((t, _), w) in open.iter().zip(&weights) {
+        if roll < *w {
+            return Some(t.clone());
+        }
+        roll -= w;
+    }
+    unreachable!("the roll is below the total")
+}
+
+/// `unlocked` at multiplier 1 each (the mock's and the sweeps' draw).
+fn flat(unlocked: &[String]) -> Vec<(String, Fx)> {
+    unlocked.iter().map(|t| (t.clone(), Fx::ONE)).collect()
+}
+
+/// The first `n` ships drawn from `unlocked` (multiplier 1 each) with seed `seed`, points
+/// and yards aside: a fleet of a given size as production builds it (for sweeps and the
+/// bars, which count ships).
+pub fn drawn_ships(cfg: &BattleConfig, unlocked: &[String], n: usize, seed: u64) -> Vec<String> {
+    let open = flat(unlocked);
+    let mut stream = Stream::new(seed, WARSHIPS);
+    (0..n).map_while(|_| draw(cfg, &open, &mut stream)).collect()
 }
 
 pub fn build_fleet(cfg: &BattleConfig, input: &FleetInput) -> Result<Fleet, String> {
@@ -160,27 +138,26 @@ pub fn build_fleet(cfg: &BattleConfig, input: &FleetInput) -> Result<Fleet, Stri
     let days = i64::from(input.days);
     let i = input.industry;
     let mut fleet = Fleet {
-        stage: None,
         combat_strength: input.combat_strength,
         ships: Vec::new(),
         yards: Vec::new(),
         points: i.mul_int(days),
         spent: Fx::ZERO,
     };
-    let Some(stage) = stage_for(cfg, &input.unlocked) else {
-        return Ok(fleet);
-    };
-    fleet.stage = Some(stage.name.clone());
     if i <= Fx::ZERO {
         return Ok(fleet);
     }
-    // The mix's types in config order, weight > 0.
-    let in_mix = mix_weights(cfg, stage);
-    // Yards: those industry reaches, for a size the mix builds, bought first in order.
+    // The unlocked types that can be drawn, in config order.
+    let drawn: Vec<&super::config::ShipType> = cfg
+        .ships
+        .iter()
+        .filter(|s| input.unlocked.contains(&s.id) && draw_weight(cfg, &s.id, Fx::ONE) > Fx::ZERO)
+        .collect();
+    // Yards: those industry reaches, for a size drawn, bought first in order.
     let mut free_at: Vec<(Size, i64)> = Vec::new(); // each yard's next free day
     let mut paid = Fx::ZERO;
     for y in &cfg.fleet.yards {
-        if i < y.industry || !in_mix.iter().any(|m| m.2 == y.size) {
+        if i < y.industry || !drawn.iter().any(|s| s.size == y.size) {
             continue;
         }
         let day = day_paid(paid + y.cost, i);
@@ -192,26 +169,16 @@ pub fn build_fleet(cfg: &BattleConfig, input: &FleetInput) -> Result<Fleet, Stri
         fleet.yards.push(BoughtYard { size: y.size, day: u32::try_from(day).expect("<= days"), cost: y.cost });
     }
     // Only sizes with a yard are built.
-    let weights: Vec<(&str, i64)> = in_mix
-        .iter()
-        .filter(|m| free_at.iter().any(|y| y.0 == m.2))
-        .map(|m| (m.0, m.1))
-        .collect();
+    let mut open: Vec<(String, Fx)> =
+        drawn.iter().filter(|s| free_at.iter().any(|y| y.0 == s.size)).map(|s| (s.id.clone(), Fx::ONE)).collect();
+    let mut stream = Stream::new(input.seed, WARSHIPS);
     let mut cost = paid;
     // The last start of each size: (small, big).
     let mut prev_start = (0i64, 0i64);
     // A size closes at its first ship not done by the last day (every ship takes at least
-    // a day in a yard); the build ends when every size in the mix has closed.
-    let sizes: Vec<Size> = in_mix.iter().filter(|m| free_at.iter().any(|y| y.0 == m.2)).map(|m| m.2).collect();
-    let mut closed: Vec<Size> = Vec::new();
-    for id in BuildOrder::new(weights) {
-        if sizes.iter().all(|s| closed.contains(s)) {
-            break;
-        }
-        let ship = cfg.ship(id).expect("in the config");
-        if closed.contains(&ship.size) {
-            continue;
-        }
+    // a day in a yard): its types leave the draw. The build ends when none is left.
+    while let Some(id) = draw(cfg, &open, &mut stream) {
+        let ship = cfg.ship(&id).expect("in the config");
         let yard_days = i64::from(match ship.size {
             Size::Small => cfg.fleet.yard_days.small,
             Size::Big => cfg.fleet.yard_days.big,
@@ -229,7 +196,7 @@ pub fn build_fleet(cfg: &BattleConfig, input: &FleetInput) -> Result<Fleet, Stri
         let start = points_in.max(yard_free).max(prev);
         let done = start + yard_days;
         if done > days {
-            closed.push(ship.size);
+            open.retain(|(t, _)| cfg.ship(t).is_some_and(|s| s.size != ship.size));
             continue;
         }
         cost += ship.cost;
@@ -239,7 +206,7 @@ pub fn build_fleet(cfg: &BattleConfig, input: &FleetInput) -> Result<Fleet, Stri
             prev_start.0 = start;
         }
         free_at[k].1 = done;
-        fleet.ships.push(BuiltShip { ship: id.to_string(), day: u32::try_from(done).expect("<= days") });
+        fleet.ships.push(BuiltShip { ship: id, day: u32::try_from(done).expect("<= days") });
     }
     // Listed in the order they join (a big ship takes longer than the small ones after it),
     // so the fleet on any day is a prefix: a ship's place, and so its id and slot in the

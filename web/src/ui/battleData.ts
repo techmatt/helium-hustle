@@ -11,14 +11,13 @@ export type AbilityKind = 'burst' | 'beam' | 'rail' | 'missiles' | 'repair';
 export type Ability = { kind: AbilityKind; strength: string; targets: number; reach: string; period: number };
 type ShipRow = { id: string; name: string; size: 'small' | 'big'; hull: string; speed: string; cost: string; abilities: Ability[] };
 type EnemyRow = { id: string; name: string; hull: string; speed: string; boss: boolean; scout: boolean; abilities: Ability[] };
-type Stage = { name: string; types: string[]; mix: Record<string, number> };
 type ConfigView = {
   ticks_per_second: number;
   field: Record<string, string>;
   ships: ShipRow[];
   enemies: EnemyRow[];
   waves: { list: { entries: number; units: { unit: string; count: number }[] }[] };
-  fleet: { stages: Stage[] };
+  warships: { start: string[] };
   sites: { id: string; name: string; x: string; y: string }[];
 };
 
@@ -72,7 +71,12 @@ export const DEFS: Def[] = [
 ];
 
 export const SHIP_IDS: string[] = battleConfig.ships.map((s) => s.id);
-export const STAGES: Stage[] = battleConfig.fleet.stages;
+/** The mock's unlock presets (236: production draws from whatever is unlocked): the start's
+ * types, or every type. */
+export const UNLOCKS: { name: string; types: string[] }[] = [
+  { name: 'start', types: battleConfig.warships.start },
+  { name: 'all', types: SHIP_IDS },
+];
 export const defIndex = (id: string): number => DEFS.findIndex((d) => d.id === id);
 export const TICKS_PER_SECOND = battleConfig.ticks_per_second;
 export const num = (fx: string): number => Number(fx);
@@ -103,9 +107,9 @@ export const DAYS_PER_YEAR = 365;
 
 /** The mock's presets: an early fleet that falls, an Act 2 fleet that wins, an end game. */
 export type BuildUp = { industry: number; combatStrength: number; opening: number; unlocked: string[]; seed: number };
-const stageTypes = (name: string): string[] => STAGES.find((s) => s.name === name)?.types ?? [];
+const unlockTypes = (name: string): string[] => UNLOCKS.find((s) => s.name === name)?.types ?? [];
 export const PRESETS: { id: string; label: string; start: Omit<BuildUp, 'seed'> }[] = [
-  { id: 'early', label: 'Early fleet', start: { industry: 1.5, combatStrength: 1, opening: 2170, unlocked: stageTypes('early') } },
-  { id: 'act2', label: 'Act 2 fleet', start: { industry: 10.5, combatStrength: 1, opening: 2170, unlocked: stageTypes('full') } },
-  { id: 'end', label: 'End game', start: { industry: 30, combatStrength: 1.5, opening: 2160, unlocked: stageTypes('full') } },
+  { id: 'early', label: 'Early fleet', start: { industry: 1.5, combatStrength: 1, opening: 2170, unlocked: unlockTypes('start') } },
+  { id: 'act2', label: 'Act 2 fleet', start: { industry: 10.5, combatStrength: 1, opening: 2170, unlocked: unlockTypes('all') } },
+  { id: 'end', label: 'End game', start: { industry: 30, combatStrength: 1.5, opening: 2160, unlocked: unlockTypes('all') } },
 ];

@@ -128,7 +128,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
     let rank = scouts::rank(r, sw.intel);
     let strength = scouts::strength(r, rank);
     let dpy = r.p.economy.days_per_year;
-    let next_ship = sw.concern_since.and_then(|_| scouts::next_ship(g, &sw.ships));
+    let next_ship = sw.concern_since.and_then(|_| sw.next.clone());
     let mut fleet: BTreeMap<String, u32> = BTreeMap::new();
     for w in &sw.ships {
         *fleet.entry(w.kind.clone()).or_insert(0) += 1;

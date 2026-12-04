@@ -140,6 +140,8 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
 - Write a multi-line edit script with the Write tool and run the file: a Git Bash heredoc
   loses a level of backslash escaping, and conductor's hooks refuse heredocs and `sed -i` that
   write files.
+- Never give a cargo build or test a shell `timeout`: killed mid-compile it exits 143 and the
+  next run starts over. `cargo test -p hh-core` compiles in about 2 minutes: run it detached.
 - An agent's Bash `cd` persists into its later calls and into conductor's `start`: use absolute
   paths or `cd` inside one `&&` chain. Conductor's hooks also refuse a shell `sleep` (wait
   with `wait_for`) and a heredoc that writes a file outside `out/`.

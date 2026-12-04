@@ -141,6 +141,12 @@ untangling them (one variant deadlocked every career). A paired before/after use
 `--first-seed`; the seed-to-seed spread of run-1 project completion is wide (fresh seed triples of one player
 differ by as much), so a 3-seed difference of one or two cases is noise.
 
+**Ship cost reads** (`experiments/results/236_fleet_production/calib.py`, `hh-sim battle
+arrival`, 6 threads): singles about 1 min, a few mixes about 1 min, with leave-one-out
+about 3. The default mixes grid steps about 23% a budget, so a mix difference under that
+is confirmed on a finer grid around its B50 (`--budgets 200,600,14`; 236's 16% "gain" was
+1% there).
+
 **Wasm has no clock:** `hh-sim` code that may run in the wasm build keeps `Instant`
 behind `cfg(not(target_arch = "wasm32"))` (183: it panicked there as `unreachable`).
 

@@ -49,10 +49,14 @@ its first day. Each day Earth banks `K × fill / days_per_year` ship points, `fi
 concern over `concern_max`; `K = ship_points_per_year + Σ track points ×
 ship_points_per_track` is Earth industry (the Industry track: Earth industry is Earth Tech's,
 [earth_tech.md](earth_tech.md)). The battle screen shows `K` with the output `K × fill` beside
-it. While the points cover the next ship's `cost` it is built: of the open types, the one
-furthest below its share of `warships.mix` in the fleet as it stands (least (count + 1) /
-weight; a tie to the type listed first: `battle::fleet::next_type`), each new ship at the
-first site (low orbit) at its row's full hull. The fleet is cumulative. **Shipyards** are display only:
+it. **The next ship is drawn** (236; the player never chooses), seeded from the game's
+`warships` stream, from the open types: type `t` with weight `warships.draw.weight[t] × m_t /
+cost[t]` (`configs/battle.json`, every weight a placeholder), `m_t = 1 + track_boost × the
+points of the Earth Tech track whose upgrade opens t` (1 for the start's Picket and Cutter;
+`battle::fleet::draw`). So cheap ships come more often than dear ones, and as tracks advance
+and open types, the start's pair is crowded out. The drawn ship waits (`Swarm::next`) until
+the points cover its `cost`, then is built at the first site (low orbit) at its row's full
+hull, and the next is drawn. The fleet is cumulative. **Shipyards** are display only:
 `max(1, round(K × fill × yard_years / the next ship's cost))`.
 
 **Targeting** is automatic; the player never directs a ship. A ship keeps its scout while it
@@ -128,6 +132,6 @@ None: scouts, production and targeting run on their own.
 
 `configs/battle.json`: the `scout` and `surveyor` enemy rows, the 7 `sites` (low orbit, high
 orbit, L1, the Moon, L2, L4, L5) and `warships` (combat strength, the start's types, the
-build mix); `content/scenes.json`:
+production draw's placeholder weights and track boost); `content/scenes.json`:
 `scouts_first`, `scouts_return`, `scouts_wave`; `content/nav.json`: the `space` tile. Fixed in
 code (`scouts.rs`): the `scouts_seen` flag and new ships at the first site.

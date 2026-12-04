@@ -191,6 +191,8 @@ pub struct Swarm {
     pub concern: Fx,
     /// Ship points banked toward the next warship.
     pub points: Fx,
+    /// The warship production drew next (236), built once `points` pay for it.
+    pub next: Option<String>,
     /// Earth's warships, in the order they joined (the fleet is cumulative).
     pub ships: Vec<Warship>,
 }

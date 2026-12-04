@@ -55,7 +55,8 @@ choice holds for the timeline:** the other part dims. Placeholder content:
 
 ## Not carried over from the 220 mock
 
-The Focus and Active sources and the Rationalist multiplier (224's income is passive, the
-funnel and the Proving Grounds); upgrade kinds and their glyphs (a node shows its track's
+The Focus source and the Rationalist multiplier on Active (224's income is passive, the
+funnel and the Proving Grounds; both are ruled again, Dec 4, and not built yet,
+[rulings/act2.md](../rulings/act2.md)); upgrade kinds and their glyphs (a node shows its track's
 emblem); a reached node's link to where it unlocked; the MOCK strip, its states and the
 cheats-only tile.

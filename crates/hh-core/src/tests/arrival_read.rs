@@ -72,11 +72,11 @@ fn read() {
     }
     let r = rules();
     let seeds = list("SEEDS", "1,2,3,4,5,6");
-    // Cheat fleets of each size in `warships.mix`'s order: every type (`all`), the start's
-    // two (`start`), or every type but the healers, Tender and Ark (`noheal`).
+    // Fleets of each size as production draws them (multiplier 1 each): every type (`all`),
+    // the start's two (`start`), or every type but the healers, Tender and Ark (`noheal`).
     let types = std::env::var("TYPES").unwrap_or_else(|_| "all".into());
     let cfg = &crate::battle::shipped().cfg;
-    let open: Vec<String> = cfg
+    let open: Vec<(String, Fx)> = cfg
         .ships
         .iter()
         .map(|s| s.id.clone())
@@ -85,17 +85,15 @@ fn read() {
             "noheal" => id != "tender" && id != "ark",
             _ => true,
         })
+        .map(|id| (id, Fx::ONE))
         .collect();
     for n in list("SIZES", "10,20,40,80,120,160") {
         for &seed in &seeds {
             let mut g = revealed(&r, seed);
             let t = g.saga.timeline.as_mut().unwrap();
+            let mut stream = crate::rng::Stream::new(seed, crate::battle::fleet::WARSHIPS);
             for _ in 0..n {
-                let mut built = std::collections::BTreeMap::new();
-                for w in &t.swarm.ships {
-                    *built.entry(w.kind.clone()).or_insert(0u32) += 1;
-                }
-                let kind = crate::battle::fleet::next_type(cfg, &open, &built).unwrap();
+                let kind = crate::battle::fleet::draw(cfg, &open, &mut stream).unwrap();
                 let hull = arrival::full_hull(&kind);
                 t.swarm.ships.push(crate::state::Warship { kind, from: 0, site: 0, depart: 0, land: 0, target: None, hull });
             }

@@ -112,6 +112,30 @@ pub fn open_ships(g: &GameState) -> Vec<String> {
         .collect()
 }
 
+/// The Earth Tech track whose upgrade opens ship type `ship` (a `ship` effect, on the row or
+/// one of its parts); None for a start type.
+pub fn ship_track(ship: &str) -> Option<&'static str> {
+    let opens = |e: &TechEffect| matches!(e, TechEffect::Ship { ship: s } if s == ship);
+    content()
+        .earth_tech
+        .iter()
+        .find(|t| t.effects.iter().any(opens) || t.parts.iter().flatten().any(|p| p.effects.iter().any(opens)))
+        .map(|t| t.track.as_str())
+}
+
+/// The types open now (`open_ships`), each with its production draw multiplier (236): its
+/// track's `battle::fleet::track_mult`, 1 for a start type.
+pub fn ship_draw(g: &GameState) -> Vec<(String, Fx)> {
+    let cfg = &crate::battle::shipped().cfg;
+    open_ships(g)
+        .into_iter()
+        .map(|s| {
+            let m = ship_track(&s).map_or(Fx::ONE, |t| crate::battle::fleet::track_mult(cfg, points(g, t)));
+            (s, m)
+        })
+        .collect()
+}
+
 /// Adds `v` to `track`; what was sent (`made`, not the passive growth) also counts
 /// toward the timeline's Earth Tech made.
 fn grow(g: &mut GameState, track: &str, v: Fx, made: bool) {

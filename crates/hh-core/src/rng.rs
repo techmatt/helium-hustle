@@ -5,7 +5,7 @@
 //! draw in one system never shifts the numbers another sees. Each variant
 //! declares its purposes (`VariantDef::rng`); none is shared.
 //!
-//! A [`Stream`]'s draws: `new(seed, purpose)`, `below(n)` (0..n), `int_in(lo, hi)`
+//! A [`Stream`]'s draws: `new(seed, purpose)`, `below(n)` (0..n), `below_u64(n)`, `int_in(lo, hi)`
 //! and `fx_in(lo, hi)` (inclusive ranges).
 
 use rand::{RngCore, SeedableRng};
@@ -36,6 +36,20 @@ impl Stream {
         let threshold = n.wrapping_neg() % n;
         loop {
             let x = self.0.next_u32();
+            if x >= threshold {
+                return x % n;
+            }
+        }
+    }
+
+    /// Uniform in `0..n`, `n >= 1`, over a `u64` range: two `u32` words (low, then high),
+    /// by rejection, as `below`.
+    pub fn below_u64(&mut self, n: u64) -> u64 {
+        assert!(n > 0, "below_u64(0)");
+        let threshold = n.wrapping_neg() % n;
+        loop {
+            let lo = u64::from(self.0.next_u32());
+            let x = lo | (u64::from(self.0.next_u32()) << 32);
             if x >= threshold {
                 return x % n;
             }

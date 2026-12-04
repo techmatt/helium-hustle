@@ -51,8 +51,9 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
     the pick holds for the timeline. Header: Passive, Focus, Active tiles; a collapsible
     breakdown; no Unlocks log or NEXT callouts, a time-to-go under each next node.
     Placeholders stay labeled. Spec and defaults: [ui/earth-tech.md](../ui/earth-tech.md).
-    224 replaced the three sources with the real ones (passive, the funnel, the Proving
-    Grounds: [rulings/act2.md](act2.md)); the view's shape stands.
+    224 built passive, the funnel and the Proving Grounds ([rulings/act2.md](act2.md));
+    Focus, Active's Experiment Lab runs and the Rationalist multiplier are ruled again (Dec
+    4) and not built yet; the view's shape stands.
 - **Space battle (Matt, 2026-12-02; 208).** A mock takeover to see whether a cheap model
   carries a picture worth watching; spec [ui/battle.md](../ui/battle.md). Waves, the
   mothership in the last (about wave 5; wave 3 since 232, [act2.md](act2.md)) (destroying it wins); one loss condition, humanity's forces at
@@ -61,8 +62,8 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
   matters; the model a graph (each unit attacks a subset of the other side, wider for longer
   range) that maps to a 2D picture round Earth.
   - **Design (Matt, 2026-12-02; 209).** The fleet comes from two factors, industry a day and
-    combat strength, over a build-up; humanity builds automatically to a default mix per
-    unlock stage. Eight ship types, 5 small and 3 big, each a fixed armament of abilities
+    combat strength, over a build-up; humanity builds automatically (each ship drawn from the
+    unlocked types since 236, [act2.md](act2.md)). Eight ship types, 5 small and 3 big, each a fixed armament of abilities
     (kind, strength, targets, reach); within a size they sum to one budget. The model in
     hh-core, a pure seeded function in `Fx`, run by the view through wasm and by `hh-sim
     battle`. The Moon stays as scenery.

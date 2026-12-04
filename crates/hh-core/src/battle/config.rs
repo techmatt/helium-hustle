@@ -188,22 +188,30 @@ pub struct Yard {
     pub cost: Fx,
 }
 
-/// An unlock stage: its types and the automatic build mix (ships of each type per round).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Stage {
-    pub name: String,
-    pub types: Vec<String>,
-    pub mix: BTreeMap<String, u32>,
-}
-
+/// The battle mock's yards (`fleet::build_fleet`): when each drawn ship can start and
+/// finish. The game's production has no yards (`modules::scouts`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct FleetRules {
     /// Days a yard takes to build one ship of its size.
     pub yard_days: YardDays,
     pub yards: Vec<Yard>,
-    pub stages: Vec<Stage>,
+}
+
+/// Earth's production draw (236): each new ship is drawn from the types open, type `t`
+/// with weight `weight[t] × (1 + track_boost × its track's Earth Tech points) / cost[t]`,
+/// so cheap ships come more often and a track's own ships more often as it advances.
+/// Every weight is a placeholder (`placeholder` must say so).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Draw {
+    /// Always `true`: the weights are placeholders, labelled so in the config.
+    pub placeholder: bool,
+    /// Each ship type's base weight (every type keyed; 0 never draws it).
+    pub weight: BTreeMap<String, Fx>,
+    /// Added to a type's multiplier per point of the Earth Tech track that opens it (the
+    /// start's types have no track, so each unlock's ships crowd them out).
+    pub track_boost: Fx,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -225,17 +233,15 @@ pub struct BattleConfig {
 
 /// Earth's warships in the game (225; 232): what its production builds from the first
 /// scout on (the `scouts` module) and fights the arrival's waves with (the `arrival`
-/// module). The fleet stages above are the mock's and the sweeps'; the game builds by
-/// unlocks: the `start` types, and each type an Earth Tech upgrade opens (a `ship` effect).
+/// module). Production builds by unlocks: the `start` types, and each type an Earth Tech
+/// upgrade opens (a `ship` effect), each new ship drawn by `draw`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Warships {
     pub combat_strength: Fx,
     /// The types open from the start.
     pub start: Vec<String>,
-    /// Ships of each type per round of production's build order, over the types open
-    /// (every ship type has a weight).
-    pub mix: BTreeMap<String, u32>,
+    pub draw: Draw,
 }
 
 impl BattleConfig {
@@ -378,26 +384,27 @@ impl BattleConfig {
         if !boss_in_last {
             errors.push("waves.list: the last wave must bring the boss".into());
         }
-        for st in &self.fleet.stages {
-            for t in &st.types {
-                if self.ship(t).is_none() {
-                    errors.push(format!("stage {}: unknown ship {t:?}", st.name));
-                }
-            }
-            for t in st.mix.keys() {
-                if !st.types.contains(t) {
-                    errors.push(format!("stage {}: mix names {t:?}, not one of its types", st.name));
-                }
-            }
-        }
         if self.warships.start.is_empty() || self.warships.start.iter().any(|t| self.ship(t).is_none()) {
             errors.push("warships.start: ship types, at least one".into());
         }
-        if self.warships.mix.keys().any(|t| self.ship(t).is_none()) {
-            errors.push("warships.mix: names an unknown ship type".into());
+        let draw = &self.warships.draw;
+        if !draw.placeholder {
+            errors.push("warships.draw.placeholder: the draw's weights are placeholders (true)".into());
         }
-        if self.ships.iter().any(|s| self.warships.mix.get(&s.id).copied().unwrap_or(0) == 0) {
-            errors.push("warships.mix: every ship type needs a weight above zero".into());
+        if draw.weight.keys().any(|t| self.ship(t).is_none()) {
+            errors.push("warships.draw.weight: names an unknown ship type".into());
+        }
+        if self.ships.iter().any(|s| !draw.weight.contains_key(&s.id)) || draw.weight.values().any(|w| *w < Fx::ZERO) {
+            errors.push("warships.draw.weight: every ship type, each at least zero".into());
+        }
+        if self.warships.start.iter().all(|t| draw.weight.get(t).is_none_or(|w| *w <= Fx::ZERO)) {
+            errors.push("warships.draw.weight: a start type needs a weight above zero".into());
+        }
+        if draw.track_boost < Fx::ZERO {
+            errors.push("warships.draw.track_boost: at least zero".into());
+        }
+        if self.ships.iter().any(|s| s.cost <= Fx::ZERO) {
+            errors.push("ships: every cost above zero".into());
         }
         if self.warships.combat_strength <= Fx::ZERO {
             errors.push("warships.combat_strength: must be positive".into());

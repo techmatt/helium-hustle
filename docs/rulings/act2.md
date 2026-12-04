@@ -64,8 +64,29 @@ A new part (216), since [game.md](game.md) was near the size margin. The rules a
   so timeline 1's own fleet falls in wave 1; intel adds 2 Lancers a rank, at most 12; a
   forced retirement after the arrival has no gap (overriding the one-gap ruling of
   2026-11-24 for this case, [projects.md](projects.md)); a wave unfinished at the battle's
-  tick limit counts as lost (none seen in reads); the build mix's weights; the unlock
-  thresholds.
+  tick limit counts as lost (none seen in reads); the unlock thresholds.
+- **Earth's ship production (Matt, 2026-12-04; 236; design doc, Act 2 build table row C;
+  [rules/scouts.md](../rules/scouts.md)).** The player doesn't choose what Earth builds; the
+  goals: unlocking a ship type is rewarded, and battles look diverse on both sides. Each new
+  ship is drawn, seeded, from the unlocked types; advancing a track raises its own ships'
+  weight, so every unlock means fewer starter ships, and small ships come more often than
+  large. Picket and Cutter are the exception to cost tracking usefulness: noticeably, not
+  dramatically, worse, including slightly less value per unit of industry. Swarm waves
+  fielding one or two rows mix in rows already defined (no new swarm types). *(defaults,
+  236)* A cost-weighted draw, not a yard model (shipyards stay display only); every weight a
+  placeholder; the start's pair costs 15% over its fair cost (the fair Picket still 1500);
+  wave 1 gains a Scout. One draw replaces 232's build mix and the mock's stages.
+- **Design doc cleanup (Matt, 2026-12-04; 236's audit, unbuilt parts marked).** Earth Tech
+  has three sources: **Passive**, Earth's own progress, even across all tracks; **Focus**, a
+  share of passive the player redirects, 1% per positive ideology rank summed over the
+  positive axes, negative ranks nothing (unbuilt); **Active**, all the player sends (the
+  funnel, the Proving Grounds, Experiment Lab runs (unbuilt)), even across the checked
+  tracks, one checkbox a track, and multiplied by Rationalist standing, Active only
+  (unbuilt). Branch points bank until picked; the pick holds for the timeline. A once-done
+  project node shows a replacement node in later timelines (unbuilt). **Boredom:** no
+  dedicated sink; the existing tools (Dream and the like) grow stronger with upgrades (no
+  such upgrade yet). **Moved out of Act 2:** compression (to Act 3, as mothership tech) and
+  the control program (to Act 3 or later).
 - **Scouts and intel (Matt, 2026-12-03; 225; design doc, Act 2 build plan row G;
   [rules/scouts.md](../rules/scouts.md)).** Scouts are swarm ships with no weapons, high hull
   and speed: just another enemy type, one row each in the battle's enemy table, the calendar

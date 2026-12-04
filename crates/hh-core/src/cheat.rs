@@ -124,19 +124,17 @@ pub fn apply(r: &Rules, g: &mut GameState, c: &Cheat) -> Result<(), String> {
             }
             let cfg = &crate::battle::shipped().cfg;
             let every: Vec<String> = cfg.ships.iter().map(|s| s.id.clone()).collect();
-            let Some(t) = g.saga.timeline.as_mut() else {
+            let Some(d) = g.saga.timeline.as_ref().map(|t| t.day) else {
                 return Err("cheat: warships need a timeline (Act 2)".into());
             };
-            let d = t.day;
+            let open: Vec<(String, Fx)> = every.into_iter().map(|s| (s, Fx::ONE)).collect();
+            let mut ships = Vec::new();
             for _ in 0..*count {
-                let mut built = std::collections::BTreeMap::new();
-                for w in &t.swarm.ships {
-                    *built.entry(w.kind.clone()).or_insert(0u32) += 1;
-                }
-                let kind = crate::battle::fleet::next_type(cfg, &every, &built).expect("ship types");
+                let kind = crate::battle::fleet::draw(cfg, &open, g.stream(crate::battle::fleet::WARSHIPS)).expect("a start type draws");
                 let hull = crate::modules::arrival::full_hull(&kind);
-                t.swarm.ships.push(crate::state::Warship { kind, from: 0, site: 0, depart: d, land: d, target: None, hull });
+                ships.push(crate::state::Warship { kind, from: 0, site: 0, depart: d, land: d, target: None, hull });
             }
+            g.saga.timeline.as_mut().expect("checked").swarm.ships.extend(ships);
             // The Space screen (and its tile) shows them, scouts or none yet.
             g.career.flags.insert(crate::modules::scouts::SEEN_FLAG.to_string());
             g.accelerated = true;

@@ -26,6 +26,9 @@ the Cortex's two-timeline read), 3719-3758 (225: the scouts' fresh read, timelin
 3759-3798 (226: the scouts' calibration re-check with Earth concern, timeline 1's waves),
 3799-3806 (232: the arrival waves' fresh read, cheat fleets and timeline 1's own),
 3807-3822 (233: the ship costs' fresh read, single types and mixes at intel rank 5),
-3823-3838 (235: the screen and common pace's fresh read, singles and mixes before and after).
+3823-3838 (235: the screen and common pace's fresh read, singles and mixes before and after),
+3839-3854 (236: the cost refit's fresh read, singles and the drawn mixes at intel rank 5, and
+timeline 1's own fleet at the arrival), 3855-3870 (236: the draw weights' confirm, drawn
+mixes on a finer budget grid).
 
-Next free: 3839
+Next free: 3871

@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **74** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **75** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -175,8 +175,8 @@ absent while empty; a debug checkpoint's override, [checkpoints.md](../checkpoin
 0, gone at retirement) adds per copy, unboosted, 1000 credits a day and 10 a day to every
 other resource the Resources panel shows (but land, processors and boredom) and takes 10
 a day off boredom, down to 0 (`cheat::tick`, after boredom grows). The **debug timeline**
-(232; each needs a timeline and sets `accelerated`): **warships** adds `count` ships of every type
-(the build mix) at full hull (and `scouts_seen`, for the Space screen), and **to arrival** moves the calendar to the arrival's eve.
+(232; each needs a timeline and sets `accelerated`): **warships** adds `count` ships drawn from every
+type (production's draw, every multiplier 1) at full hull (and `scouts_seen`, for the Space screen), and **to arrival** moves the calendar to the arrival's eve.
 Its numbers are debug constants in
 `cheat.rs`, not config; the UI offers it only while Cheats are on. Any cheat sets the
 state's `cheated` mark for good (absent from an honest game's JSON; the UI shows it only

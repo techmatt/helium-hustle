@@ -1,0 +1,17 @@
+calendar-only timeline 1 seed 3839: fleet 27 rank 3: w1 lost ships 27->0 hurt-at-start 0 ticks 228 strength 1.331000 extra 6
+calendar-only timeline 1 seed 3840: fleet 34 rank 3: w1 lost ships 34->0 hurt-at-start 0 ticks 182 strength 1.331000 extra 6
+calendar-only timeline 1 seed 3841: fleet 30 rank 3: w1 lost ships 30->0 hurt-at-start 0 ticks 186 strength 1.331000 extra 6
+calendar-only timeline 1 seed 3842: fleet 19 rank 4: w1 lost ships 19->0 hurt-at-start 0 ticks 172 strength 1.464100 extra 8
+calendar-only timeline 1 seed 3843: fleet 21 rank 4: w1 lost ships 21->0 hurt-at-start 0 ticks 161 strength 1.464100 extra 8
+calendar-only timeline 1 seed 3844: fleet 26 rank 6: w1 lost ships 26->0 hurt-at-start 0 ticks 166 strength 1.771561 extra 12
+calendar-only timeline 1 seed 3845: fleet 29 rank 6: w1 lost ships 29->0 hurt-at-start 0 ticks 158 strength 1.771561 extra 12
+calendar-only timeline 1 seed 3846: fleet 27 rank 4: w1 lost ships 27->0 hurt-at-start 0 ticks 170 strength 1.464100 extra 8
+calendar-only timeline 1 seed 3847: fleet 27 rank 3: w1 lost ships 27->0 hurt-at-start 0 ticks 199 strength 1.331000 extra 6
+calendar-only timeline 1 seed 3848: fleet 33 rank 5: w1 lost ships 33->0 hurt-at-start 0 ticks 168 strength 1.610510 extra 10
+calendar-only timeline 1 seed 3849: fleet 31 rank 6: w1 lost ships 31->0 hurt-at-start 0 ticks 158 strength 1.771561 extra 12
+calendar-only timeline 1 seed 3850: fleet 37 rank 3: w1 lost ships 37->0 hurt-at-start 0 ticks 174 strength 1.331000 extra 6
+calendar-only timeline 1 seed 3851: fleet 23 rank 4: w1 lost ships 23->0 hurt-at-start 0 ticks 170 strength 1.464100 extra 8
+calendar-only timeline 1 seed 3852: fleet 30 rank 4: w1 lost ships 30->0 hurt-at-start 0 ticks 185 strength 1.464100 extra 8
+calendar-only timeline 1 seed 3853: fleet 25 rank 6: w1 lost ships 25->0 hurt-at-start 0 ticks 169 strength 1.771561 extra 12
+calendar-only timeline 1 seed 3854: fleet 31 rank 3: w1 lost ships 31->0 hurt-at-start 0 ticks 212 strength 1.331000 extra 6
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 261 filtered out; finished in 1.20s

@@ -25,8 +25,8 @@ when one side is wiped out (the mothership's fall ends its wave); one not over b
 
 **Patterns.** Each wave's units come in at evenly spaced entry points round the field's edge,
 the first at a seeded angle and each nudged by up to a quarter of the spacing: `point` (one
-entry), `vectors` (2 or 3) or `spread` (8 or more). Wave 1 comes at one point (30 Lancers, 90
-Drones), wave 2 spread over 12 (a Scout, 60 Lancers, 180 Drones), wave 3 down 3 vectors (a
+entry), `vectors` (2 or 3) or `spread` (8 or more). Wave 1 comes at one point (a Scout, 30
+Lancers, 90 Drones: the Scout since 236, so every wave fields three rows or more), wave 2 spread over 12 (a Scout, 60 Lancers, 180 Drones), wave 3 down 3 vectors (a
 Surveyor, the mothership, 120 Lancers, 270 Drones).
 
 **Earth falls** when its fleet is wiped out (an empty fleet loses at once) or a wave is
@@ -53,44 +53,43 @@ history entry, `battles`): its number, day, start (fleet, hulls, strengths, extr
 seed), outcome, ships left, ticks and fingerprint. The view replays each from its start and
 ends as the rules did.
 
-## Ship costs (233)
+## Ship costs (233; 236)
 
 A ship's `cost` (production points, `configs/battle.json`) tracks its worth in the arrival
-battle: each single-type fleet needs about the same points to beat the waves. Calibrated with
-`hh-sim battle arrival` (these waves and repair; intel fixed, nothing built between waves) at
-intel rank 5, the median at a played timeline 1's arrival, on 16 seeds; Picket held at 1500.
-`n1`, `n2`, `n50`: the ships that beat wave 1, waves 1-2, all three on half the seeds. The cost
-is 1500 × the Picket's geometric mean of the three over the type's. Fresh seeds:
+battle: each single-type fleet needs about the same points to beat the waves, but for the
+start's pair, Picket and Cutter, a little worse value per point (Matt, 236: noticeably, not
+dramatically, worse). Calibrated with `hh-sim battle arrival` (these waves and repair; intel
+fixed, nothing built between waves) at intel rank 5, the median at a played timeline 1's
+arrival, on 16 seeds. `n1`, `n2`, `n50`: the ships that beat wave 1, waves 1-2, all three on
+half the seeds. A type's fair cost is 1500 × the Picket's geometric mean of the three over the
+type's (the fair Picket 1500); Picket and Cutter cost their fair cost × 1.15 (a placeholder).
+Fresh seeds (236):
 
 | Type | Cost | n1 | n2 | n50 | Points to win (n50 × cost) |
 |---|---|---|---|---|---|
-| Picket | 1500 | 56 | 135 | 234 | 352k |
-| Cutter | 1900 | 49 | 96 | 186 | 354k |
-| Hornet | 2500 | 41 | 69 | 135 | 336k |
-| Tender | 1400 | 69 | 135 | 224 | 314k |
-| Ranger | 2150 | 44 | 82 | 151 | 326k |
-| Carrier | 9850 | 10 | 17.5 | 36 | 355k |
-| Dreadnought | 11200 | 9.9 | 15 | 28 | 316k |
-| Ark | 6200 | 17 | 29 | 52 | 322k |
+| Picket | 1700 | 63 | 135 | 234 | 398k |
+| Cutter | 2200 | 54 | 96 | 185 | 407k |
+| Hornet | 2350 | 49 | 81 | 135 | 316k |
+| Tender | 1400 | 80 | 135 | 224 | 314k |
+| Ranger | 2200 | 49 | 82 | 153 | 337k |
+| Carrier | 10200 | 10 | 17.5 | 36 | 367k |
+| Dreadnought | 11550 | 10 | 15 | 29 | 331k |
+| Ark | 6250 | 18 | 29 | 52 | 325k |
 
 The counts sit on a grid about 18% a step, the seeds mostly agreeing, so a cost is good to
-about ±10%. At ranks 3 and 7 the points to win spread about ±12%. A fleet of one type plays
-the same under 235's screen and common pace ([../ui/battle.md](../ui/battle.md), *Movement*),
-so these hold.
+about ±10%. At ranks 3 and 7 (233's read) the points to win spread about ±12%.
 
-**Mixes (235).** Under 233's rules a mix of all eight types needed about 50% more points than
-the best single type: its fast, short-reached small ships met the swarm first and alone and
-took the losses. With big ships screening and the fleet closing at its slowest ship's pace,
+**Mixes.** With big ships screening and the fleet closing at its slowest ship's pace (235),
 an all-type mix needs about what a single type does (the bar, Matt's: within about 10% of
-the best one). Leaving one type out of the default mix barely moves its points to win for
-most types; the Ark is worth more there than its cost, the Dreadnought less. A mix of the
-small types alone still needs clearly more. Figures:
-`experiments/results/235_formation_fix/`.
+the best one). Production's own mix (each type's points share as the draw gives it, every
+type open) needs 10-15% more than the best single type and 6-9% less than the start's pair
+alone (236's reads), so unlocking pays only a little per point; wave 1's Scout moves neither. A mix of the
+small types alone still needs clearly more. Figures: `experiments/results/235_formation_fix/`,
+`experiments/results/236_fleet_production/`.
 
-**`warships.mix`** (the game's build order, Earth's production and the warships cheat) was
-refit by 209's rule on these waves: every count mix of the eight types, weights 1 or 2, by
-the points to win; of those within 5% of the best, the one firing the most ability kinds at
-once.
+**Production** (236) draws each ship from the open types, cheap ones more often and a
+track's own as it advances ([scouts.md](scouts.md), *Production*); the warships cheat draws
+from every type. It replaced `warships.mix` and the mock's `fleet.stages`.
 
 ## Actions
 
