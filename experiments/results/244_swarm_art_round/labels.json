@@ -1,0 +1,54 @@
+{
+ "rows": [
+  {
+   "id": "drone",
+   "label": "Drone: the swarm's small fighter (cyan)",
+   "options": {
+    "a": "triangle with a floating core",
+    "b": "three shards around a core",
+    "c": "crystal dart with one seam",
+    "d": "solid chevron, bright spine seam (asked split halves)"
+   }
+  },
+  {
+   "id": "lancer",
+   "label": "Lancer: the swarm's beam attacker (violet-magenta)",
+   "options": {
+    "a": "twin rails, spark held between",
+    "b": "needle threaded with floating rings",
+    "c": "forked prongs, lens between",
+    "d": "curved blade, detached counterweight"
+   }
+  },
+  {
+   "id": "mothership",
+   "label": "Mothership: the swarm's unique boss, Act 2 (cyan)",
+   "options": {
+    "a": "segmented ring around a blazing core",
+    "b": "hollow lattice with an orbiting halo",
+    "c": "concentric rings, core, drone forge",
+    "d": "split sphere, shell fragments in a spiral"
+   }
+  },
+  {
+   "id": "scout",
+   "label": "Scout: unarmed, fast, watches (violet-magenta)",
+   "options": {
+    "a": "orb with orbiting sensor shards",
+    "b": "lens disc with an iris",
+    "c": "capsule trailing floating beads",
+    "d": "core with four bulb-tipped spars"
+   }
+  },
+  {
+   "id": "surveyor",
+   "label": "Surveyor: unarmed, fast, maps (cyan)",
+   "options": {
+    "a": "core with detached sensor wings",
+    "b": "open ring with a suspended core",
+    "c": "telescope of nested floating dishes",
+    "d": "pentagon frame, nodes at each corner"
+   }
+  }
+ ]
+}
