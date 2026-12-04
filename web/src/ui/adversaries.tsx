@@ -4,7 +4,7 @@
 // words and lays out what the view sends.
 
 import type { View } from '../engine';
-import { num, small } from '../format';
+import { mult, num, small } from '../format';
 import { Bar, ResChip, Section, name } from './common';
 import { stems } from './assets';
 import { Chip, NavIcon } from './icons';
@@ -202,9 +202,49 @@ export function Adversaries({ v }: { v: View }) {
   return (
     <div class="panel" data-panel="adversaries">
       <h2>Adversaries</h2>
+      {v.swarm && <SwarmCard v={v} />}
       {seen.map((a) => (
         <Card key={a.id} v={v} a={a} />
       ))}
+    </div>
+  );
+}
+
+/** The swarm's card (225), from the career's first scout: its scouts here, its intel rank
+ * and what that does. The swarm is no Attention adversary (no pressure): its scouts come on
+ * the calendar (docs/rules/scouts.md). */
+function SwarmCard({ v }: { v: View }) {
+  const sw = v.swarm!;
+  const here = sw.scouts.length;
+  return (
+    <div class="adv-card adv-tone-swarm" data-testid="adversary-swarm" data-count={here}>
+      <Portrait id="swarm" />
+      <div class="adv-body">
+        <div class="adv-head">
+          <span class="adv-name">The swarm's scouts</span>
+          <span class={`adv-status adv-${here > 0 ? 'active' : 'away'}`}>{here > 0 ? 'Active' : 'Away'}</span>
+          <span class="draft-tag">PLACEHOLDER</span>
+          <span class="adv-count">
+            {here} {here === 1 ? 'scout' : 'scouts'}
+          </span>
+        </div>
+        <p class="adv-line">Unarmed ships of the swarm, watching Earth and learning how humanity fights.</p>
+        <div class="adv-pressure" data-testid="adversary-swarm-intel">
+          <span class="muted">Intel</span> rank <b>{sw.rank}</b>: swarm ships {mult(sw.strength)} against human ships
+        </div>
+        <dl class="adv-facts">
+          <dt>Comes</dt>
+          <dd>In waves on the calendar, from the first scout until the arrival.</dd>
+          <dt>What they do</dt>
+          <dd>
+            <div>Each scout here raises the swarm's intel every day; each intel rank makes swarm ships stronger against human ships, the arrival's included.</div>
+            <div>A scout Earth's warships don't destroy within {sw.escape_years} years teleports away.</div>
+            <div>A fall resets the intel.</div>
+          </dd>
+          <dt>Counters</dt>
+          <dd>Earth's warships hunt them on their own (the Space view).</dd>
+        </dl>
+      </div>
     </div>
   );
 }
@@ -214,9 +254,19 @@ export function Adversaries({ v }: { v: View }) {
  * when none qualifies. */
 export function AdversaryTracker({ v, open }: { v: View; open: (id: string) => void }) {
   const rows = v.adversaries.filter((a) => a.seen && a.building);
-  if (rows.length === 0) return null;
+  const scouts = v.swarm?.scouts.length ?? 0;
+  if (rows.length === 0 && scouts === 0) return null;
   return (
     <Section title="Adversaries" testid="adversary-tracker">
+      {scouts > 0 && (
+        <button type="button" class="adv-row adv-tone-swarm" data-adversary="swarm" title="Open Space" onClick={() => open('space')}>
+          <span class="adv-row-icon">
+            <NavIcon id="space" />
+          </span>
+          <span class="adv-row-name">Scouts</span>
+          <span class="adv-row-count num">{scouts}</span>
+        </button>
+      )}
       {rows.map((a) => (
         <button type="button" key={a.id} class={`adv-row adv-tone-${a.id}`}data-adversary={a.id} title="Open Adversaries" onClick={() => open('adversaries')}>
           <span class="adv-row-icon">{PORTRAITS[a.id] ? <img src={PORTRAITS[a.id]} alt="" width={18} height={18} /> : <NavIcon id="adversaries" />}</span>

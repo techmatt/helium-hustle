@@ -12,6 +12,7 @@ import {
   justMoved,
   nextStoryPage,
   noteOpened,
+  setAfterStory,
   setNotice,
   setSpeed,
   togglePause,
@@ -45,6 +46,7 @@ import { cortexTakeover } from './Cortex';
 import { programsTakeover } from './Programs';
 import { mockViewTakeovers } from './mockViews';
 import { earthTechTakeover } from './EarthTechView';
+import { spaceTakeover } from './SpaceView';
 import { ArrivalBattle, battleTakeover } from './BattleView';
 import { setViewOpener } from './viewsMock';
 
@@ -64,6 +66,14 @@ export function App() {
   useTakeoversChanged();
   // A mock retirement plays out on the Timeline wherever Retire was clicked (181).
   useEffect(() => setViewOpener(setTakeoverId), []);
+  // First Contact's slides (timeline 1's first scouts) end on the Space screen (225).
+  useEffect(
+    () =>
+      setAfterStory((id) => {
+        if (id === 'scouts_first') setTakeoverId(spaceTakeover.id);
+      }),
+    [],
+  );
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
@@ -113,11 +123,11 @@ export function App() {
   // The Timeline mock (179): a nav tile that opens a takeover, cheats only.
   const mocks = mockViewTakeovers();
   /** Takeovers a nav tile opens (its tile shows as active while open): Programs, Earth Tech
-   * (the engine's `earth_lab` tile, 224) and the mock. */
-  const tileTakeovers = [programs.id, earthTechTakeover.id, ...mocks.map((t) => t.id)];
+   * (the engine's `earth_lab` tile, 224), Space (its `space` tile, 225) and the mock. */
+  const tileTakeovers = [programs.id, earthTechTakeover.id, spaceTakeover.id, ...mocks.map((t) => t.id)];
   // A takeover whose button hides closes with it.
   // The space battle mock (208) opens from the cheats menu only.
-  const takeover = [...TAKEOVERS, programs, earthTechTakeover, ...mocks, battleTakeover].find((t) => t.id === takeoverId && t.shown(s)) ?? null;
+  const takeover = [...TAKEOVERS, programs, earthTechTakeover, spaceTakeover, ...mocks, battleTakeover].find((t) => t.id === takeoverId && t.shown(s)) ?? null;
   // ...for good: its button showing again later doesn't reopen it.
   useEffect(() => {
     if (takeoverId !== null && takeover === null) setTakeoverId(null);
@@ -174,7 +184,8 @@ export function App() {
         <div class="modal-back arrival-back">
           <ArrivalBattle
             year={s.fall.summary.end.year}
-            daysPerYear={s.view.saga.days_per_year}
+            fleet={s.fall.summary.end.fleet}
+            swarmStrength={s.fall.summary.end.swarm_strength}
             seed={s.fall.summary.end.battle_seed}
             onDone={arrivalBattleDone}
             auto={clickingThrough()}

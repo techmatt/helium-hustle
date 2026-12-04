@@ -98,7 +98,8 @@ from 2100. A day is a tick and each retirement's gap moves it five years (placeh
 swarm arrives on a fixed date, the first day of 2200, the same every timeline: nothing
 pushes it. Nothing counts before the Telescope, so a player who never finishes it never
 reaches a timeline's end; the discovery is career-long, so every later timeline runs its
-calendar whether or not the Telescope (which a timeline's end takes) is rebuilt. At the
+calendar whether or not the Telescope (which a timeline's end takes) is rebuilt. From 2160
+the swarm's scouts come in waves and Earth builds warships to hunt them (2.5). At the
 arrival the battle is lost (unwinnable for now) and Earth falls: the temporal reset, after
 which the timeline records pass down.
 
@@ -108,7 +109,7 @@ which the timeline records pass down.
 | 2.2 Pressure valve | | | | unbuilt |
 | 2.3 Experiments-as-a-service | 2.2 `qexperiments_service` | a Proving Grounds (its research, about 250 science) | (Earth Tech runs from Act 2's start: tracks, the funnel, upgrades; [rules/earth_tech.md](rules/earth_tech.md)) | draft |
 | 2.4 Know thyself | (no quest) | Earth Tech's Introspection (Society at 50) | Introspect, Insight and the Cortex ([rules/cortex.md](rules/cortex.md)); talents placeholders | draft |
-| 2.5 Scouts | | | | unbuilt |
+| 2.5 Scouts | (no quest) | the calendar reaches 2160: the first wave of scouts ([rules/scouts.md](rules/scouts.md)); First Contact's slides in timeline 1, a modal at every later wave | Earth's warship production, the Space screen, the Swarm card, intel | draft |
 | 2.6 Rules, not orders | | | | unbuilt |
 | 2.7 Drones | 2.3 `qswarm_arrives` "Drones" | meet the swarm at its arrival: the first fall (`timelines_ended` 1) | a new timeline from 2100 | draft |
 | 2.8 First fall | none | the arrival's battle, lost: the fall; Dr. Quinn's first-fall scene (a modal at later falls), then the timeline summary | the temporal reset, the timeline records | draft |

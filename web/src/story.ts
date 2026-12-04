@@ -210,12 +210,16 @@ function beatsDue(
   t.falls = falls;
   const year = calendar(v);
   const timeline = v.saga.timeline?.number;
+  const waves = v.swarm?.waves ?? 0;
   for (const s of scenes) {
     const tr = s.trigger;
     if (tr?.on === 'fall') {
       for (let n = before + 1; n <= falls; n++) if (inSpan(n, tr.falls)) come(s, `f${n}`);
     } else if (tr?.on === 'year' && year != null && timeline != null && year >= tr.year && inSpan(timeline, tr.timelines)) {
       come(s, `t${timeline}`);
+    } else if (tr?.on === 'scouts' && timeline != null && inSpan(timeline, tr.timelines)) {
+      // Each wave of scouts this timeline (225), once.
+      for (let n = 1; n <= waves; n++) if (inSpan(n, tr.waves)) come(s, `t${timeline}w${n}`);
     }
   }
   return due;

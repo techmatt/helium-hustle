@@ -24,6 +24,7 @@ pub mod ideology;
 pub mod programs;
 pub mod projects;
 pub mod research;
+pub mod scouts;
 pub mod shipments;
 pub mod timeline;
 
@@ -93,6 +94,7 @@ pub static REGISTRY: &[&ModuleDef] = &[
     &timeline::DEF,
     &cortex::DEF,
     &earth_tech::DEF,
+    &scouts::DEF,
 ];
 
 /// Every module's params, compiled from a config.
@@ -114,6 +116,7 @@ pub struct Params {
     pub timeline: timeline::Params,
     pub cortex: cortex::Params,
     pub earth_tech: earth_tech::Params,
+    pub scouts: scouts::Params,
 }
 
 impl Params {
@@ -144,6 +147,7 @@ impl Params {
             timeline: timeline::Params::new(&m("timeline"))?,
             cortex: cortex::Params::new(&m("cortex"))?,
             earth_tech: earth_tech::Params::new(&m("earth_tech"))?,
+            scouts: scouts::Params::new(&m("scouts"))?,
         })
     }
 }

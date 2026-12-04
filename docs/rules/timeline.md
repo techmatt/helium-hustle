@@ -28,13 +28,15 @@ Act 1 has no calendar: before the reveal no day and no retirement counts (the UI
 never reaches a timeline's end. Every later timeline runs its calendar whether or not the
 Telescope has been rebuilt. **Each retirement moves the calendar by the retirement gap**,
 `career.gap_days` (five years, Matt's placeholder; [career.md](career.md)), the one gap of every act, and
-sends the run's Earth Tech first. A gap never crosses the arrival: it stops on the arrival's
+sends the run's Earth Tech first. The gap is played day by day for the swarm's scouts
+([scouts.md](scouts.md)). A gap never crosses the arrival: it stops on the arrival's
 eve, so the swarm still comes on its fixed date, the next day. The `calendar_year` condition reads the year
 ([events.md](events.md)).
 
 **The day's last step** (after retirement, before the activity trim): Earth Tech's day
 (earth_tech.md: tracks grow, the run's stock goes to Earth, the stock adding to this
-timeline's `science_made`); the calendar day rises, and on the arrival day the swarm arrives.
+timeline's `science_made`); the calendar day rises; the swarm's scouts' day (scouts.md:
+waves, production, fire, intel); and on the arrival day the swarm arrives.
 
 **The arrival** is a fixed date: `arrival_year`'s (2200) first day, the same in every
 timeline. Nothing pushes it. Once the swarm has learned entanglement (draft, below) the
@@ -54,14 +56,15 @@ arrival day is divided by its strength, `entangle_mult`; a super timeline's is
    (`fell`), its history entry recording a battle seed (`battle_seed`, one per timeline,
    from the game's seed). The engine never plays the battle: the fall is the rule, and
    Act 2's battle is unwinnable for now. The web app replays it in the battle view
-   ([../ui/battle.md](../ui/battle.md)) from that seed and `configs/battle.json`'s `arrival`
-   block (209's Early-fleet placeholders), and `hh-sim timelines` plays it natively. No
-   battle can be won yet, so the `battle_won` condition never holds.
+   ([../ui/battle.md](../ui/battle.md)) from that seed, the timeline's own warships and the
+   swarm's strength from its intel (the record's `fleet`, `swarm_strength`;
+   [scouts.md](scouts.md)), and `hh-sim timelines` plays it natively. No battle can be won
+   yet, so the `battle_won` condition never holds.
 
 **A timeline ends** (the temporal reset; or a super timeline begins). The timeline goes to
 the history (`TimelineEnd`): number, calendar day and year, Earth Tech made, strength,
 outcome, credits earned in all its runs (the one in play included), each axis's investment,
-and a fall's battle seed. Then:
+a fall's battle seed, and its warships, intel rank, swarm strength and scouts. Then:
 
 - *Wiped:* everything a retirement wipes, and the career hard-resets to run 1: retirements,
   lifetime totals, bests, ideology (bests and carried scores), the adversaries' Attention
@@ -72,7 +75,7 @@ and a fall's battle seed. Then:
   and each career-flag item's flag is cleared, but for an `eternal` item (Programming,
   Accelerated Scheduling: purchase and flag kept; Electrochemistry is not). The calendar
   starts over in a new timeline, and with it its Earth Tech (but `forever` upgrades,
-  earth_tech.md). Funding never survives (it is the run's). The Cortex's setup goes
+  earth_tech.md) and its scouts, intel and warships ([scouts.md](scouts.md)). Funding never survives (it is the run's). The Cortex's setup goes
   with the career, and the run's Insight with the run ([cortex.md](cortex.md)).
 - *Kept:* flags (but a non-eternal research item's), owned and used
   ids, seen events, quests and sub-objectives, achievements, the log, the program library
@@ -154,7 +157,7 @@ Simulation research and Distract command; the Dyson Sphere project; Act 2's ques
 Countdown (reach 2125), 2.2 Experiments as a Service (a Proving Grounds), 2.3 Drones (the first fall), 2.4
 Silenced (`battle_won`, unreachable for now), then Acts 3 to 5's draft quests and the
 Epilogue ([../arc.md](../arc.md)); nav tiles `timeline`, `earth_lab`, `meta`, `vault`,
-`dyson`; `configs/battle.json`'s `arrival` block. Fixed in code (`timeline.rs`):
+`dyson`. Fixed in code (`timeline.rs`):
 `swarm_revealed`, `tachyon`, `dyson_sphere`, the `reset_plan` and `vault` flags and
 `REPEL_FROM_ACT`. A save from before the Earth Tech rename loads `earth_science` as
 `earth_tech_points` (`GameState::from_json`; the web

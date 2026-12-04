@@ -533,7 +533,10 @@ export interface Span {
 
 /** When a big beat plays (hh-core `content::SceneTrigger`): the calendar reaching `year` in
  * a timeline numbered within `timelines`, or Earth's fall counted within `falls`. */
-export type SceneTrigger = { on: 'year'; year: number; timelines: Span } | { on: 'fall'; falls: Span };
+export type SceneTrigger =
+  | { on: 'year'; year: number; timelines: Span }
+  | { on: 'fall'; falls: Span }
+  | { on: 'scouts'; waves: Span; timelines: Span };
 
 /** A scene (`content/scenes.json`, texts filled in). An act scene (`act`): its slides, then
  * its objective modal (`quest`'s numbered title, the summary's paragraphs, its goal and
@@ -626,6 +629,19 @@ export interface TimelineView {
   super_timeline: boolean;
   /** This timeline's Earth Tech: each track's points, and each upgrade reached with its calendar day. */
   earth_tech: { tracks: Record<string, Fx>; reached: Record<string, number> };
+  /** This timeline's scouts, intel and warships (raw state; the view's `swarm` reads it). */
+  swarm: unknown;
+}
+
+/** A scout gone (hh-core `state::ScoutGone`): `destroyed`, `escaped`, or (in a timeline's
+ * record) `here` at its end. Days are calendar days. */
+export interface ScoutGone {
+  number: number;
+  kind: string;
+  wave: number;
+  arrived: number;
+  left: number;
+  outcome: 'destroyed' | 'escaped' | 'here';
 }
 
 /** A past timeline (hh-core `state::TimelineEnd`). */
@@ -641,8 +657,14 @@ export interface TimelineEnd {
   /** Credits earned in all its runs, and each axis's positive investment (the records' measures). */
   credits_earned: Fx;
   invested: Record<string, Fx>;
-  /** A fall's battle at the arrival: its seed (the battle view replays it). */
+  /** A fall's battle at the arrival: its seed (the battle view replays it), Earth's
+   * warships then, the swarm's intel rank and the strength it gave (225). */
   battle_seed: number | null;
+  fleet: string[];
+  intel_rank: number;
+  swarm_strength: Fx;
+  /** Its scouts, in the order they came. */
+  scouts: ScoutGone[];
   /** Insight held when it ended (the Insight record's measure, 223). */
   insight: Fx;
 }
@@ -875,6 +897,8 @@ export interface View {
   saga: SagaView;
   /** Earth Tech, from Act 2's start (null before). */
   earth_tech: EarthTechView | null;
+  /** The swarm's scouts, intel and Earth's warships (225), from the career's first scout. */
+  swarm: SwarmView | null;
   /** The Cortex, once its unlock project is done. */
   cortex: CortexView | null;
   resources: ResourceView[];
@@ -1043,9 +1067,9 @@ export const engine = {
   battleFleet: (config: string, input: BattleFleetInput): BattleFleet => JSON.parse(wasm.battle_fleet(config, JSON.stringify(input))),
   /** A whole battle's result: the same as `hh-sim battle play --json`. */
   battlePlay: (config: string, start: BattleStart): BattleResult => JSON.parse(wasm.battle_play(config, JSON.stringify(start))),
-  /** The battle at Act 2's arrival (216): the config's arrival fleet built up to the year, with a fall's seed. */
-  battleArrival: (config: string, arrivalYear: number, daysPerYear: number, seed: number): BattleStart =>
-    JSON.parse(wasm.battle_arrival(config, arrivalYear, daysPerYear, seed)),
+  /** The battle at Act 2's arrival (216, 225): a fall's record, its warships, the swarm's strength and its seed. */
+  battleArrival: (config: string, fleet: string[], swarmStrength: Fx, seed: number): BattleStart =>
+    JSON.parse(wasm.battle_arrival(config, JSON.stringify(fleet), swarmStrength, seed)),
   /** A battle the view steps a tick at a time. Free it when done. */
   battleSession: (config: string, start: BattleStart): wasm.BattleSession => new wasm.BattleSession(config, JSON.stringify(start)),
 };
@@ -1072,7 +1096,55 @@ export interface BattleFleet {
 export interface BattleStart {
   ships: string[];
   combat_strength: Fx;
+  /** The swarm's strength from its intel (225; 1 in the mock). */
+  swarm_strength: Fx;
   seed: number;
+}
+
+/** `hh_core::view::SwarmView` (225, docs/rules/scouts.md): site numbers index `sites`;
+ * days are calendar days (a unit under way is between `from` and `site`). */
+export interface SwarmView {
+  day: number;
+  days_per_year: number;
+  waves: number;
+  arrived: number;
+  destroyed: number;
+  escaped: number;
+  intel: Fx;
+  rank: number;
+  strength: Fx;
+  next_rank_at: Fx;
+  intel_per_day: Fx;
+  escape_years: number;
+  producing_since: number | null;
+  points_per_year: Fx;
+  points: Fx;
+  next_ship: string | null;
+  next_ship_cost: Fx;
+  shipyards: number;
+  fleet: Record<string, number>;
+  sites: { id: string; name: string; x: Fx; y: Fx }[];
+  scouts: ScoutView[];
+  ships: { kind: string; from: number; site: number; depart: number; land: number; target: number | null }[];
+  gone: ScoutGone[];
+}
+
+export interface ScoutView {
+  number: number;
+  kind: string;
+  name: string;
+  wave: number;
+  hull: Fx;
+  max_hull: Fx;
+  arrived: number;
+  escapes: number;
+  from: number;
+  site: number;
+  depart: number;
+  land: number;
+  leave: number;
+  ships_here: number;
+  damage_per_day: Fx;
 }
 
 /** `hh_core::battle::BattleResult`. */

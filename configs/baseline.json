@@ -172,6 +172,28 @@
         "passive_per_day": "0.5",
         "funnel_step": 10
       }
+    },
+    "scouts": {
+      "variant": "draft",
+      "params": {
+        "first_year": 2160,
+        "wave_gap_min_years": 7,
+        "wave_gap_max_years": 9,
+        "wave_min": 1,
+        "wave_max": 4,
+        "scout_from": { "scout": 2160, "surveyor": 2180 },
+        "dwell_min_days": 60,
+        "dwell_max_days": 150,
+        "escape_years": 7,
+        "intel_per_scout_day": "1",
+        "intel_per_rank": "5475",
+        "intel_rank_mult": "1.1",
+        "ship_points_per_year": "1200",
+        "ship_points_per_track": { "industry": "0.05" },
+        "yard_years": "4",
+        "fight_seconds_per_day": "0.0045",
+        "travel_per_speed": "0.35"
+      }
     }
   }
 }

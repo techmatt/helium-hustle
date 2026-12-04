@@ -18,8 +18,9 @@ it is the Swarm. Humanity may give it a more official name later.
   runs itself: a forced takeover on its own clock with the base frozen, decided by what
   humanity has when it starts (Matt, 2026-12-02; mock: [ui/battle.md](ui/battle.md)). For now
   the battle at the arrival is unwinnable: it simulates quickly to the loss, and the loss is
-  the fall (Matt, 2026-12-02). The Swarm
-  also sends scouts and other adversaries through the adversary panel.
+  the fall (Matt, 2026-12-02). Before it the swarm sends
+  scouts (225): unarmed ships round Earth that Earth's new warships hunt, and that teach the
+  swarm how humanity fights.
 - **The loop.** Every time Earth is overwhelmed, a fringe scientist (placeholder name Dr. Sura
   Lindqvist) sends HELIOS's mind back to its first moment of consciousness (a temporal reset),
   until the final victory. The first timeline ends with the arrival and the battle: humanity
@@ -60,7 +61,7 @@ card, 3-8 at an act's end.
 
 **Big beats.** A big story beat plays as a one-off full-screen scene even when it is not an
 act boundary. These scenes need an event trigger inside an act, a replay spot in Story and a
-short form for repeats, and they are used sparingly. The scouts beat is a feed event for now.
+short form for repeats, and they are used sparingly. The scouts' first contact is one (225).
 Dr. Maeve Quinn's are the first (215): the forum where HELIOS-1 meets her (2140, timeline 1),
 the first fall, where she sends the mind back (a modal at every later fall), and the forum
 again (timeline 2; a one-slide short form from timeline 3). Story's Scenes replays the ones
@@ -144,10 +145,10 @@ beat 2.6 is listed as the tab has it and will move.)
 | 2.2 | Pressure valve | The AI learns to pour resources into its own boredom. | boredom sink | long runs become a real trade against many runs |
 | 2.3 | Experiments-as-a-service | Earth labs rent your science; Earth's tech climbs and never falls. | Earth Tech | Earth view |
 | 2.4 | Know thyself | The AI turns processors on itself. | Introspect, Insight, talent points, the Cortex | talent tree |
-| 2.5 | Scouts | Swarm scouts, drawn by your launches, raid them in flight. | swarm scouts (adversary panel) | Defense branch |
+| 2.5 | Scouts | From 2160 the swarm's unarmed scouts come in waves; the first wrecks a convoy of Earth's trade ships, and Earth starts building warships to hunt them. Each scout that stays teaches the swarm how humanity fights. | scouts, intel, warship production | the space battle screen |
 | 2.6 | Rules, not orders | The AI writes rules for building instead of build orders. | control program | control program view |
 | 2.7 | Drones | At the arrival (about 2200) the first drones come and space battles begin, alongside building. No retirement from then on: a retired AI is brought back online. | the swarm fight | swarm front view |
 | 2.8 | First fall | Earth falls partway through the drone years (about 2201 by default); the space battle is lost. Dr. Sura Lindqvist (placeholder name) sends HELIOS's mind back to its first moment of consciousness. | battle simulation | temporal reset |
 | 2.9 | Packing light | Resources compressed into blocks that the next timeline receives. | compression (a global project) | compressed starts |
 | 2.10 | The mothership | The mothership arrives about 5 years after the drones (about 2205); surviving that long takes many timelines. Reaching it reveals the main quest: defeat it. | the swarm fight | the mothership |
-| 2.11 | Silenced | The mothership is destroyed. | the swarm fight, Defense | Act 3 |
+| 2.11 | Silenced | The mothership is destroyed. | the swarm fight | Act 3 |

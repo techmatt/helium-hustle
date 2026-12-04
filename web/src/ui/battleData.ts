@@ -10,7 +10,7 @@ export const BATTLE_CONFIG: string = battleConfigText;
 export type AbilityKind = 'burst' | 'beam' | 'rail' | 'missiles' | 'repair';
 export type Ability = { kind: AbilityKind; strength: string; targets: number; reach: string; period: number };
 type ShipRow = { id: string; name: string; size: 'small' | 'big'; hull: string; speed: string; cost: string; abilities: Ability[] };
-type EnemyRow = { id: string; name: string; hull: string; speed: string; boss: boolean; abilities: Ability[] };
+type EnemyRow = { id: string; name: string; hull: string; speed: string; boss: boolean; scout: boolean; abilities: Ability[] };
 type Stage = { name: string; types: string[]; mix: Record<string, number> };
 type ConfigView = {
   ticks_per_second: number;
@@ -19,6 +19,7 @@ type ConfigView = {
   enemies: EnemyRow[];
   waves: { list: { entries: number; units: { unit: string; count: number }[] }[] };
   fleet: { stages: Stage[] };
+  sites: { id: string; name: string; x: string; y: string }[];
 };
 
 export const battleConfig: ConfigView = JSON.parse(battleConfigText);
@@ -30,6 +31,8 @@ export type Def = {
   human: boolean;
   big: boolean;
   boss: boolean;
+  /** A swarm scout (225): no weapons. */
+  scout: boolean;
   abilities: Ability[];
   /** What it does, in a few words (the legend and the hover line). */
   does: string;
@@ -52,6 +55,7 @@ export const DEFS: Def[] = [
     human: true,
     big: s.size === 'big',
     boss: false,
+    scout: false,
     abilities: s.abilities,
     does: s.abilities.map(abilityWords).join(' + '),
   })),
@@ -61,8 +65,9 @@ export const DEFS: Def[] = [
     human: false,
     big: e.boss,
     boss: e.boss,
+    scout: e.scout,
     abilities: e.abilities,
-    does: e.abilities.map(abilityWords).join(' + '),
+    does: e.scout ? 'no weapons: it watches' : e.abilities.map(abilityWords).join(' + '),
   })),
 ];
 
@@ -87,6 +92,8 @@ export const LOOK: Record<string, { color: string; trim: string; size: number }>
   drone: { color: '#ff4d3d', trim: '#ff9a8a', size: 5.5 },
   lancer: { color: '#ff8a3d', trim: '#ffd2a8', size: 11 },
   mothership: { color: '#5a0f14', trim: '#ff4d3d', size: 48 },
+  scout: { color: '#ffb03d', trim: '#fff0c8', size: 10 },
+  surveyor: { color: '#e06a3a', trim: '#ffd8b8', size: 16 },
 };
 
 /** The build-up's placeholders (Integration, docs/ui/battle.md): the arrival's year (about

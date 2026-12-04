@@ -1,0 +1,162 @@
+//! The swarm's scouts, its intel and Earth's warships (docs/rules/scouts.md): what the
+//! space battle screen and the adversary panel's Swarm card draw. Positions are the
+//! battle config's sites; a unit under way is drawn between `from` and `site` by the
+//! calendar day (the client's tween, no rule).
+
+use serde::Serialize;
+use std::collections::BTreeMap;
+
+use crate::battle;
+use crate::fx::Fx;
+use crate::modules::scouts;
+use crate::rules::Rules;
+use crate::state::{GameState, ScoutGone};
+
+#[derive(Debug, Clone, Serialize)]
+pub struct SwarmView {
+    /// The calendar day now (units under way are drawn by it).
+    pub day: u64,
+    pub days_per_year: i64,
+    /// Waves come this timeline, and scouts come, destroyed and escaped.
+    pub waves: u32,
+    pub arrived: u32,
+    pub destroyed: u32,
+    pub escaped: u32,
+    /// The swarm's intel, its rank, the strength the rank gives against human ships,
+    /// the intel the next rank needs, and what the scouts here add a day.
+    pub intel: Fx,
+    pub rank: u32,
+    pub strength: Fx,
+    pub next_rank_at: Fx,
+    pub intel_per_day: Fx,
+    /// Years a scout has before it teleports away.
+    pub escape_years: i64,
+    /// Earth's production: started (the first scout's day), ship points a year now, banked,
+    /// the next ship and its cost, and shipyards shown (display only).
+    pub producing_since: Option<u64>,
+    pub points_per_year: Fx,
+    pub points: Fx,
+    pub next_ship: Option<String>,
+    pub next_ship_cost: Fx,
+    pub shipyards: u32,
+    /// Warships by type id (alphabetical).
+    pub fleet: BTreeMap<String, u32>,
+    pub sites: Vec<SiteView>,
+    pub scouts: Vec<ScoutView>,
+    pub ships: Vec<WarshipView>,
+    pub gone: Vec<ScoutGone>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct SiteView {
+    pub id: String,
+    pub name: String,
+    pub x: Fx,
+    pub y: Fx,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct ScoutView {
+    pub number: u32,
+    pub kind: String,
+    pub name: String,
+    pub wave: u32,
+    pub hull: Fx,
+    pub max_hull: Fx,
+    pub arrived: u64,
+    /// The calendar day it teleports away unless destroyed first.
+    pub escapes: u64,
+    pub from: u32,
+    pub site: u32,
+    pub depart: u64,
+    pub land: u64,
+    pub leave: u64,
+    /// Warships at rest at its site now, and the hull they take off it a day (after intel).
+    pub ships_here: u32,
+    pub damage_per_day: Fx,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct WarshipView {
+    pub kind: String,
+    pub from: u32,
+    pub site: u32,
+    pub depart: u64,
+    pub land: u64,
+    pub target: Option<u32>,
+}
+
+/// From a scout's first coming in the career (`scouts::SEEN_FLAG`) while a timeline runs.
+pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
+    let t = g.saga.timeline.as_ref()?;
+    if !g.career.flags.contains(scouts::SEEN_FLAG) {
+        return None;
+    }
+    let sw = &t.swarm;
+    let cfg = &battle::shipped().cfg;
+    let p = &r.p.scouts;
+    let d = t.day;
+    let rank = scouts::rank(r, sw.intel);
+    let strength = scouts::strength(r, rank);
+    let dpy = r.p.economy.days_per_year;
+    let next_ship = sw.producing_since.and_then(|_| scouts::next_ship(sw.ships.len()));
+    let mut fleet: BTreeMap<String, u32> = BTreeMap::new();
+    for w in &sw.ships {
+        *fleet.entry(w.kind.clone()).or_insert(0) += 1;
+    }
+    let scouts_view = sw
+        .scouts
+        .iter()
+        .map(|s| {
+            let here: Vec<&crate::state::Warship> =
+                sw.ships.iter().filter(|w| s.land <= d && w.land <= d && w.site == s.site).collect();
+            let hit = here.iter().fold(Fx::ZERO, |h, w| h + scouts::ship_damage(r, &w.kind));
+            ScoutView {
+                number: s.number,
+                kind: s.kind.clone(),
+                name: cfg.enemy(&s.kind).map(|e| e.name.clone()).unwrap_or_default(),
+                wave: s.wave,
+                hull: s.hull,
+                max_hull: s.max_hull,
+                arrived: s.arrived,
+                escapes: s.arrived + (p.escape_years * dpy) as u64,
+                from: s.from,
+                site: s.site,
+                depart: s.depart,
+                land: s.land,
+                leave: s.leave,
+                ships_here: here.len() as u32,
+                damage_per_day: hit / strength,
+            }
+        })
+        .collect();
+    Some(SwarmView {
+        day: d,
+        days_per_year: dpy,
+        waves: sw.waves,
+        arrived: sw.arrived,
+        destroyed: sw.destroyed,
+        escaped: sw.escaped,
+        intel: sw.intel,
+        rank,
+        strength,
+        next_rank_at: p.intel_per_rank.mul_int(i64::from(rank) + 1),
+        intel_per_day: p.intel_per_scout_day.mul_int(sw.scouts.len() as i64),
+        escape_years: p.escape_years,
+        producing_since: sw.producing_since,
+        points_per_year: if sw.producing_since.is_some() { scouts::points_per_year(r, g) } else { Fx::ZERO },
+        points: sw.points,
+        next_ship_cost: next_ship.as_ref().and_then(|id| cfg.ship(id)).map(|s| s.cost).unwrap_or(Fx::ZERO),
+        next_ship,
+        shipyards: scouts::shipyards(r, g),
+        fleet,
+        sites: cfg.sites.iter().map(|s| SiteView { id: s.id.clone(), name: s.name.clone(), x: s.x, y: s.y }).collect(),
+        scouts: scouts_view,
+        ships: sw
+            .ships
+            .iter()
+            .map(|w| WarshipView { kind: w.kind.clone(), from: w.from, site: w.site, depart: w.depart, land: w.land, target: w.target })
+            .collect(),
+        gone: sw.gone.clone(),
+    })
+}

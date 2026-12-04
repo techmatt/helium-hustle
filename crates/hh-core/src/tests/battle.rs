@@ -21,7 +21,7 @@ fn stage_types(r: &Rules, name: &str) -> Vec<String> {
 }
 
 fn start(ships: Vec<String>, seed: u64) -> BattleStart {
-    BattleStart { ships, combat_strength: Fx::ONE, seed }
+    BattleStart { ships, combat_strength: Fx::ONE, swarm_strength: Fx::ONE, seed }
 }
 
 #[test]

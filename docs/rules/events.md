@@ -133,11 +133,10 @@ What each popup shows and when: rulings/story-ui.md, *Popups*. A
 quest (chain or side) may name a `picture`, the stem of a web asset (`[a-z0-9_]`; the view
 carries it on `quest`, `story` and `side_quests`; where it shows: rulings/story-ui.md,
 *Quest pictures*). **Act scenes** (`content/scenes.json`, UI only): slides with an image
-stem and their own text or a quest story's paragraph, then an objective from a chain quest;
-wasm `scenes()` fills the texts in. A big beat in the same file has a `trigger` (a calendar
-year within a span of timelines, or Earth's falls within a span) instead of an act and an
-objective, and may be one normal modal (`modal`). When they play: rulings/story-ui.md,
-*Act scenes* and *Big beats*.
+stem and their own text or a quest story's paragraph, then an objective from a chain quest.
+A big beat in the same file has a `trigger` (a calendar year, or a wave of scouts
+([scouts.md](scouts.md)), within a span of timelines, or Earth's falls within a span) instead of an act and an
+objective, and may be one normal modal (`modal`). When they play: rulings/story-ui.md.
 
 **Story's timeline** (display only). Each chain quest belongs to an act: `content/acts.json`
 names the acts (placeholder names) and the chain quest each opens with; a quest is in the

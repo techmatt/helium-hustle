@@ -10,6 +10,7 @@
   {"id": "retirement", "name": "Retirement", "visible": {"type": "panel", "panel": "retirement"}},
   {"id": "timeline", "name": "Timeline", "visible": {"type": "panel", "panel": "timeline"}},
   {"id": "earth_lab", "name": "Earth Tech", "visible": {"type": "panel", "panel": "earth_lab"}},
+  {"id": "space", "name": "Space", "visible": {"type": "flag", "flag": "scouts_seen"}},
   {"id": "meta", "name": "Meta", "visible": {"type": "panel", "panel": "meta"}},
   {"id": "vault", "name": "Vault", "visible": {"type": "panel", "panel": "vault"}},
   {"id": "dyson", "name": "Dyson", "visible": {"type": "panel", "panel": "dyson"}},

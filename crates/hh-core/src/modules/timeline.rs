@@ -137,15 +137,9 @@ fn start_timeline(r: &Rules, g: &mut GameState, number: u32, super_timeline: boo
         (base / strength).floor_int().max(0) as u64
     };
     let arrival = arrival.max(day + 1);
-    g.saga.timeline = Some(Timeline {
-        number,
-        day,
-        arrival,
-        strength,
-        science_made: Fx::ZERO,
-        super_timeline,
-        earth_tech: Default::default(),
-    });
+    let mut t = Timeline { number, day, arrival, strength, science_made: Fx::ZERO, super_timeline, ..Default::default() };
+    super::scouts::timeline_start(r, &mut t);
+    g.saga.timeline = Some(t);
     g.note("timeline", &format!("timeline_{number}"));
 }
 
@@ -163,8 +157,9 @@ pub fn tick(r: &Rules, g: &mut GameState) {
         start_timeline(r, g, 1, false);
     }
     super::earth_tech::day(r, g);
-    let t = g.saga.timeline.as_mut().expect("started above");
-    t.day += 1;
+    g.saga.timeline.as_mut().expect("started above").day += 1;
+    super::scouts::day(r, g);
+    let t = g.saga.timeline.as_ref().expect("started above");
     if t.day < t.arrival {
         return;
     }
@@ -236,6 +231,10 @@ fn timeline_end(r: &Rules, g: &GameState, outcome: &str, battle_seed: Option<u32
         credits_earned: credits,
         invested: g.career.invested.clone(),
         battle_seed,
+        fleet: t.swarm.ships.iter().map(|w| w.kind.clone()).collect(),
+        intel_rank: super::scouts::rank(r, t.swarm.intel),
+        swarm_strength: super::scouts::strength(r, super::scouts::rank(r, t.swarm.intel)),
+        scouts: super::scouts::record(&t.swarm, t.day),
         insight: g.amount(super::cortex::INSIGHT),
     }
 }
@@ -367,8 +366,14 @@ pub fn on_retire(r: &Rules, g: &mut GameState) {
     }
     // The run's Earth Tech reaches Earth before the gap (its upgrades date from the retirement).
     super::earth_tech::send(r, g);
-    let t = g.saga.timeline.as_mut().expect("checked above");
-    t.day = (t.day + r.p.career.gap_days).min(t.arrival.saturating_sub(1)).max(t.day);
+    // The gap moves the calendar day by day: the scouts and Earth's warships run on
+    // through it (225).
+    let t = g.saga.timeline.as_ref().expect("checked above");
+    let to = (t.day + r.p.career.gap_days).min(t.arrival.saturating_sub(1)).max(t.day);
+    while g.saga.timeline.as_ref().expect("checked above").day < to {
+        g.saga.timeline.as_mut().expect("checked above").day += 1;
+        super::scouts::day(r, g);
+    }
     let t = g.saga.timeline.as_ref().expect("checked above");
     let super_timeline = t.super_timeline;
     if super_timeline {

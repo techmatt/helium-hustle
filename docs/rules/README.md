@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **68** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **69** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -35,6 +35,7 @@ table is generated from `REGISTRY` and the baseline (`hh-sim params --write`; a 
 | `timeline` | `draft` | [timeline.md](timeline.md) | Act 2's calendar, fall at the arrival, temporal reset, timeline records; **draft** Acts 3 to 5 (vault, super timeline, ending). |
 | `cortex` | `placeholder` | [cortex.md](cortex.md) | Insight from Introspect, talent points, the Cortex tree (placeholder effects), setups in loadouts. |
 | `earth_tech` | `placeholder` | [earth_tech.md](earth_tech.md) | Act 2's Earth Tech: tracks, the funnel, Proving Grounds, upgrades. |
+| `scouts` | `draft` | [scouts.md](scouts.md) | The swarm's scouts before the arrival, its intel, Earth's warships. |
 
 ## The day
 
@@ -67,8 +68,8 @@ One tick is one in-game day. Each tick, in this order (`Rules::tick`, `rules.rs`
 15. The run's **day** count rises.
 16. Boredom at its cap **forces retirement**; otherwise a program's `retire` line that ran today
     retires the run voluntarily. The next run starts at once (career).
-17. **Timeline** (after the reveal): Earth Tech's day (tracks grow, the stock goes to Earth,
-    upgrades are reached: earth_tech), the calendar moves a day, and on the arrival date the battle is lost and Earth falls (timeline).
+17. **Timeline** (after the reveal): Earth Tech's day (earth_tech), the calendar moves a day,
+    the swarm's scouts and Earth's warships have it (scouts), and on the arrival date the battle is lost and Earth falls (timeline).
 18. The **activity feed** is cut to its newest `activity_kept` lines (events; display only).
     The same trim ends every applied action.
 
@@ -81,9 +82,8 @@ the page of the module that takes them (`crates/hh-core/src/action.rs` has them 
 research (24), events (34: nineteen the quest chain, three side quests), projects (14),
 achievements (6), rivals (4), Earth Tech upgrades (19, `earth_tech*.json`), the Cortex
 (`cortex*.json`), and two display-only
-files: the UI's nav tiles (`nav.json`, 18: when each panel's tile shows) and the acts
-(`acts.json`, 5: each act's name and the chain quest it opens with, [events.md](events.md)). Act 1's beats are draft from
-1.4 on (1.1 to 1.3 open one mechanic at a time from a base of Solar Panels and Data Centers), Act 2 draft as far as phase 1 builds it, Acts 3 to 5 unaligned ([../arc.md](../arc.md)). Ids are unique across all files but `nav.json`, whose ids are panel names.
+files: the UI's nav tiles (`nav.json`, 19: when each panel's tile shows) and the acts
+(`acts.json`, 5: each act's name and the chain quest it opens with, [events.md](events.md)). Each beat's status: [../arc.md](../arc.md). Ids are unique across all files but `nav.json`, whose ids are panel names.
 `messages.json` holds UI prose the view carries (display only; its ids are fixed in code,
 `content::MESSAGES`): the run summary's line, `forced_retirement` or `retired`, and the
 boredom phases' shared effect line, `boredom_growth` (events.md), and the Sell buttons' hover

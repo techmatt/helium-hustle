@@ -434,6 +434,13 @@ function describe(v: View, a: Activity): ComponentChildren {
       return 'The swarm was driven back';
     case 'earth_tech':
       return `Earth Tech: ${name(v, a.id)}`;
+    // The swarm's scouts (225): `wave_<n>_<count>`, `destroyed_<number>`, `escaped_<number>`.
+    case 'scouts': {
+      const [what, x, y] = a.id.split('_');
+      if (what === 'wave') return `Scouts: wave ${x} came (${y} ${y === '1' ? 'scout' : 'scouts'})`;
+      if (what === 'destroyed') return `Scout #${x} destroyed by Earth's warships`;
+      return `Scout #${x} teleported away`;
+    }
     default:
       return name(v, a.id);
   }

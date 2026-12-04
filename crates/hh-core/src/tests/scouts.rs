@@ -1,0 +1,179 @@
+//! The swarm's scouts, intel and Earth's warships (docs/rules/scouts.md). The calendar
+//! is played by its own step (`timeline::tick`, the day's last), the rest of the day
+//! aside: the scouts read nothing of the run but Earth Tech's tracks.
+
+use super::rules;
+use crate::action::Action;
+use crate::battle;
+use crate::modules::{scouts, timeline};
+use crate::state::ScoutGone;
+use crate::{Fx, GameState, Rules};
+
+fn revealed(r: &Rules, seed: u64) -> GameState {
+    let mut g = r.new_game(seed);
+    g.career.flags.insert(timeline::REVEAL_FLAG.into());
+    g.career.completed_quests.insert("qpower_boot_sequence".into());
+    r.advance(&mut g, 1);
+    g
+}
+
+/// Plays the calendar's step until calendar day `day` (or a fall).
+fn calendar_to(r: &Rules, g: &mut GameState, day: u64) {
+    let ended = g.saga.ended;
+    while g.saga.ended == ended && g.saga.timeline.as_ref().unwrap().day < day {
+        timeline::tick(r, g);
+    }
+}
+
+fn years(r: &Rules, s: &ScoutGone) -> f64 {
+    (s.left - s.arrived) as f64 / r.p.economy.days_per_year as f64
+}
+
+/// A timeline-1 calendar to its fall: its scouts' record.
+fn timeline_one(r: &Rules, seed: u64) -> (GameState, Vec<ScoutGone>) {
+    let mut g = revealed(r, seed);
+    let arrival = g.saga.timeline.as_ref().unwrap().arrival;
+    calendar_to(r, &mut g, arrival);
+    let scouts = g.saga.history[0].scouts.clone();
+    (g, scouts)
+}
+
+/// The calibration read (225): every scout of timeline 1 on seeds 1 to 40.
+/// `cargo test -p hh-core --release scouts::read -- --ignored --nocapture`
+#[test]
+#[ignore]
+fn read() {
+    let r = rules();
+    let seeds: Vec<u64> = std::env::var("SEEDS")
+        .map(|s| s.split(',').map(|x| x.trim().parse().unwrap()).collect())
+        .unwrap_or_else(|_| (1..=40).collect());
+    // Per wave: (scouts, destroyed, escaped, years each destroyed one lasted).
+    let mut waves: std::collections::BTreeMap<u32, (u32, u32, u32, Vec<f64>)> = Default::default();
+    for &seed in &seeds {
+        let (g, scouts) = timeline_one(&r, seed);
+        let end = &g.saga.history[0];
+        let line: Vec<String> = scouts
+            .iter()
+            .map(|s| format!("w{}#{} {} {:.1}y{}", s.wave, s.number, &s.kind[..2], years(&r, s), &s.outcome[..1]))
+            .collect();
+        println!("seed {seed}: rank {} fleet {} | {}", end.intel_rank, end.fleet.len(), line.join(" "));
+        for s in &scouts {
+            let w = waves.entry(s.wave).or_default();
+            w.0 += 1;
+            match s.outcome.as_str() {
+                "destroyed" => {
+                    w.1 += 1;
+                    w.3.push(years(&r, s));
+                }
+                "escaped" => w.2 += 1,
+                _ => {}
+            }
+        }
+    }
+    for (wave, (n, d, e, mut ys)) in waves {
+        ys.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        let median = ys.get(ys.len() / 2).copied().unwrap_or(f64::NAN);
+        println!("wave {wave}: {n} scouts, {d} destroyed (median {median:.1} years), {e} escaped");
+    }
+}
+
+#[test]
+fn the_first_scout_comes_in_2160_and_starts_production() {
+    let r = rules();
+    let mut g = revealed(&r, 3);
+    let first = timeline::day_of_year(&r, r.p.scouts.first_year);
+    calendar_to(&r, &mut g, first - 1);
+    assert!(!g.career.flags.contains(scouts::SEEN_FLAG) && r.view(&g).swarm.is_none(), "no scout, no battle screen before 2160");
+    assert_eq!(g.saga.timeline.as_ref().unwrap().swarm.producing_since, None, "no production before the first scout");
+    calendar_to(&r, &mut g, first);
+    let sw = &g.saga.timeline.as_ref().unwrap().swarm;
+    assert_eq!((sw.waves, sw.producing_since), (1, Some(first)), "the first wave on 2160's first day; production starts");
+    assert!((1..=4).contains(&sw.scouts.len()), "a wave of 1 to 4");
+    let mut sites: Vec<u32> = sw.scouts.iter().map(|s| s.site).collect();
+    sites.dedup();
+    assert_eq!(sites.len(), sw.scouts.len(), "a wave's scouts take different sites");
+    let v = r.view(&g).swarm.expect("the battle screen opens at the first scout");
+    assert_eq!((v.waves, v.rank), (1, 0));
+    // A year on, ship points have built warships.
+    calendar_to(&r, &mut g, first + 2 * r.p.economy.days_per_year as u64);
+    assert!(!g.saga.timeline.as_ref().unwrap().swarm.ships.is_empty(), "warships are built");
+}
+
+/// Done-when (225): the first scout escapes after 7 years with intel risen; a later one is
+/// destroyed in about 5 years.
+#[test]
+fn the_first_scouts_escape_and_a_later_one_falls() {
+    let r = rules();
+    let (g, scouts) = timeline_one(&r, 3);
+    let first = &scouts[0];
+    assert_eq!((first.wave, first.outcome.as_str()), (1, "escaped"), "{scouts:?}");
+    assert!((years(&r, first) - r.p.scouts.escape_years as f64).abs() < 0.01, "teleports away after 7 years");
+    let later = scouts.iter().find(|s| s.wave > 1 && s.outcome == "destroyed").expect("a later scout falls");
+    assert!((3.0..=7.0).contains(&years(&r, later)), "about 5 years: {later:?}");
+    assert!(g.saga.history[0].intel_rank > 0, "intel rose");
+}
+
+#[test]
+fn intel_rises_with_each_scout_and_a_fall_resets_it() {
+    let r = rules();
+    let mut g = revealed(&r, 3);
+    let first = timeline::day_of_year(&r, r.p.scouts.first_year);
+    calendar_to(&r, &mut g, first + 10);
+    let sw = &g.saga.timeline.as_ref().unwrap().swarm;
+    assert_eq!(sw.intel, r.p.scouts.intel_per_scout_day.mul_int(10 * sw.scouts.len() as i64 + sw.scouts.len() as i64));
+    let arrival = g.saga.timeline.as_ref().unwrap().arrival;
+    calendar_to(&r, &mut g, arrival);
+    assert_eq!(g.saga.ended, 1, "the fall");
+    let t = g.saga.timeline.as_ref().unwrap();
+    assert_eq!((t.number, t.swarm.intel, t.swarm.ships.len(), t.swarm.waves), (2, Fx::ZERO, 0, 0), "a fall wipes intel, scouts and fleet");
+    assert_eq!(t.swarm.next_wave, timeline::day_of_year(&r, r.p.scouts.first_year), "the next timeline's first wave is due in 2160");
+    assert!(g.career.flags.contains(scouts::SEEN_FLAG) && r.view(&g).swarm.is_some(), "the battle screen stays open");
+    let end = &g.saga.history[0];
+    assert!(!end.fleet.is_empty() && end.swarm_strength == scouts::strength(&r, end.intel_rank));
+}
+
+#[test]
+fn a_retirement_gap_runs_the_scouts_day_by_day() {
+    let r = rules();
+    let mut g = revealed(&r, 3);
+    let first = timeline::day_of_year(&r, r.p.scouts.first_year);
+    calendar_to(&r, &mut g, first + 30);
+    let mut h = g.clone();
+    g.run.enabled_panels.insert("retirement".into());
+    r.apply(&mut g, &Action::Retire).unwrap();
+    // The same days played one by one, with no Earth Tech growth (a gap has none).
+    let to = h.saga.timeline.as_ref().unwrap().day + r.p.career.gap_days;
+    crate::modules::earth_tech::send(&r, &mut h);
+    while h.saga.timeline.as_ref().unwrap().day < to {
+        h.saga.timeline.as_mut().unwrap().day += 1;
+        scouts::day(&r, &mut h);
+    }
+    assert_eq!(g.saga.timeline.as_ref().unwrap().swarm, h.saga.timeline.as_ref().unwrap().swarm);
+    assert!(g.saga.timeline.as_ref().unwrap().swarm.intel > Fx::ZERO);
+}
+
+#[test]
+fn scouts_are_weaponless_enemy_rows() {
+    let cfg = &battle::shipped().cfg;
+    let scouts: Vec<&str> = cfg.enemies.iter().filter(|e| e.scout).map(|e| e.id.as_str()).collect();
+    assert_eq!(scouts, ["scout", "surveyor"], "two types");
+    assert!(cfg.enemies.iter().filter(|e| e.scout).all(|e| e.abilities.is_empty() && !e.boss));
+    let mut bad = cfg.clone();
+    bad.enemies.iter_mut().find(|e| e.scout).unwrap().abilities = cfg.enemies[0].abilities.clone();
+    let json = serde_json::to_string(&bad).unwrap();
+    assert!(battle::BattleConfig::from_json(&json).unwrap_err().contains("a scout has no abilities"));
+}
+
+/// The arrival battle plays the timeline's own warships against a swarm made stronger by
+/// its intel.
+#[test]
+fn the_arrival_battle_is_the_timelines_fleet_and_intel() {
+    let r = rules();
+    let (g, _) = timeline_one(&r, 3);
+    let end = &g.saga.history[0];
+    let b = battle::shipped();
+    let start = battle::fleet::arrival_start(&b.cfg, &end.fleet, end.swarm_strength, end.battle_seed.unwrap().into());
+    assert_eq!(start.ships, end.fleet);
+    let res = battle::play(b, &start).unwrap();
+    assert_eq!(res.outcome, "lost", "Act 2's battle stays unwinnable");
+}

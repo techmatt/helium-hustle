@@ -44,10 +44,12 @@ mod shown;
 mod saga;
 mod stats;
 mod stock;
+mod swarm;
 mod trade;
 
 pub use self::projects::{condition_text, ProjectDoneView, ProjectView};
 pub use saga::SagaView;
+pub use swarm::{ScoutView, SiteView, SwarmView, WarshipView};
 pub use self::earth_tech::{EarthTechView, TechPartView, TrackView, UpgradeView};
 pub use self::cortex::{CortexView, NodeView, Pending, SetupSlot, TheoremView};
 pub use shown::Shown;
@@ -515,6 +517,9 @@ pub struct View {
     pub saga: SagaView,
     /// Earth Tech (earth_tech.md), from Act 2's start.
     pub earth_tech: Option<EarthTechView>,
+    /// The swarm's scouts, intel and Earth's warships (scouts.md), from the career's
+    /// first scout while a timeline runs.
+    pub swarm: Option<SwarmView>,
     /// The Cortex (cortex.md), once the unlock project is done.
     pub cortex: Option<CortexView>,
     pub resources: Vec<ResourceView>,
@@ -717,6 +722,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
         },
         saga: saga::build(r, g),
         earth_tech: self::earth_tech::build(r, g),
+        swarm: swarm::build(r, g),
         cortex: self::cortex::build(r, g),
         resources,
         buildings,

@@ -1,7 +1,9 @@
-//! The Act 2 space battle (209): a pure, seeded function of the starting fleet, ready for
-//! the game to adopt. Nothing in the game calls it yet: the web view's cheats-only mock
-//! (through hh-wasm) and `hh-sim battle` do. It touches no game state, so it moves no
-//! golden game and no rules revision. Spec: docs/ui/battle.md.
+//! The Act 2 space battle (209): a pure, seeded function of the starting fleet. The game's
+//! rules never play it: at the arrival the fall is the rule, and the view replays the
+//! battle from the timeline's record (its warships, the swarm's intel, a seed); the
+//! cheats-only mock (through hh-wasm) and `hh-sim battle` play it too. The game's rules do
+//! read its config's rows ([`shipped`]): the scouts, Earth's warships and the sites of the
+//! calendar's scout fight (225, the `scouts` module). Spec: docs/ui/battle.md.
 //!
 //! The field is a plane with Earth at the origin. Humanity's ships start splayed in rings
 //! round Earth (`formation`); enemies arrive in waves at the field's edge. Each tick every
@@ -92,6 +94,19 @@ impl Rules {
     }
 }
 
+/// The battle config the game plays (225): `configs/battle.json`, built in. The game's
+/// rules read its rows (the scouts, Earth's warships, the sites) through this, so a unit
+/// type has one home whether it fights on the calendar or in the battle. The mock and
+/// `hh-sim battle` may still load another file for their own experiments.
+pub fn shipped() -> &'static Rules {
+    static R: std::sync::OnceLock<Rules> = std::sync::OnceLock::new();
+    R.get_or_init(|| Rules::from_json(SHIPPED_JSON).expect("configs/battle.json loads"))
+}
+
+/// `configs/battle.json`'s bytes, built in: the game plays them, so the content hash covers
+/// them (`content_hash`).
+pub const SHIPPED_JSON: &str = include_str!("../../../../configs/battle.json");
+
 /// What humanity has when the battle starts: everything that decides it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -100,6 +115,9 @@ pub struct BattleStart {
     pub ships: Vec<String>,
     /// Multiplies humanity's hull and every ability's strength (offense and defense).
     pub combat_strength: Fx,
+    /// Multiplies the enemy's hull and every ability's strength: the swarm's intel
+    /// against human ships (225, the `scouts` module; 1 in the mock unless set).
+    pub swarm_strength: Fx,
     pub seed: u64,
 }
 
@@ -309,7 +327,7 @@ fn spawn_wave(rules: &Rules, b: &mut Battle) {
             };
             let aim = in_disc(&mut b.rng, Fx::ONE);
             let wake = b.tick + u64::from(b.rng.below(cfg.waves.stagger_ticks + 1));
-            let hull = rules.defs[def].hull;
+            let hull = rules.defs[def].hull * b.start.swarm_strength;
             add_unit(rules, b, def, (cx + dx, cy + dy), hull, b.wave, aim, wake);
         }
     }
@@ -380,7 +398,7 @@ fn fire(rules: &Rules, b: &mut Battle) -> (Vec<Fx>, Vec<Fx>) {
             if targets.is_empty() {
                 continue;
             }
-            let amount = if def.human { def.per_target[a] * b.start.combat_strength } else { def.per_target[a] };
+            let amount = def.per_target[a] * if def.human { b.start.combat_strength } else { b.start.swarm_strength };
             for &j in &targets {
                 if ab.kind == AbilityKind::Repair {
                     heal[j] += amount;

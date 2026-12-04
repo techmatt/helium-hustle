@@ -40,8 +40,30 @@ A new part (216), since [game.md](game.md) was near the size margin. The rules a
   later-falls modal. Timeline 2 then starts at 2100.
 - **Battle at the arrival (Matt, 2026-12-02; 216).** At the arrival the battle view takes over
   (the 209 model, [ui/battle.md](../ui/battle.md)). It is unwinnable for now: it simulates
-  quickly to the loss, and the loss is the fall. Its integration inputs stay at 209's
-  placeholders ([ui-views.md](ui-views.md), *Space battle*).
+  quickly to the loss, and the loss is the fall. *(default, 225)* Its fleet is the timeline's
+  own warships, against a swarm its intel made stronger.
+- **Scouts and intel (Matt, 2026-12-03; 225; design doc, Act 2 build plan row G;
+  [rules/scouts.md](../rules/scouts.md)).** Scouts are swarm ships with no weapons, high hull
+  and speed: just another enemy type, one row each in the battle's enemy table, the calendar
+  fight's numbers derived from those rows by a stated conversion; two types, Scout (from
+  2160) and the heavier Surveyor (from about the 2180s). They come in **waves of 1 to 4 every
+  7 to 9 years** from 2160 until the arrival, count and gap seeded; a wave's scouts take
+  different sites, so they split the fleet; arrival waves may carry a scout or two. **Intel:**
+  each scout alive raises it a day (no arrival lump); each rank makes swarm ships about 1.1x
+  stronger against human ships; a fall resets it; shown on the battle screen and adversary
+  panel. **Movement:** a handful of named sites round Earth; a scout dwells a few months at
+  one, then jumps; Earth ships fight only at their site and travel by ship speed; targeting
+  is automatic, the player never directs ships. **Escape:** a scout not destroyed within 7
+  years teleports away. **First contact:** timeline 1's first scout gets story slides (it
+  destroys a batch of Earth's cargo and trade ships, story only; humanity calls it hostile
+  and starts building warships) and opens the battle screen; every later scout, any
+  timeline, a modal. **Production** starts at the first scout: K ship points a year from Earth
+  industry (an Earth Tech track); shipyards are display only, about one per ship every 3 to 5
+  years; the fleet is cumulative. **Calibration:** with production just started the first
+  scout most likely escapes, the next falls in about 5 years, later ones faster, closed-form
+  (scaffold). A retirement touches none of it: it runs on the calendar through the gap. The
+  arrival stays unwinnable. *(defaults, 225)* The Space nav tile (from the first scout ever,
+  kept) opens the screen; one modal a wave, not a scout; K from the Industry track's points.
 - **No Act 3+ draft in Act 2 (Matt, 2026-12-03; 219).** Acts 3 to 5's draft content stays out
   of Act 2's reach. Earth Tech's Fringe opens only once 2.4 Silenced is done (nothing
   upcoming telegraphed, [ui.md](ui.md)).

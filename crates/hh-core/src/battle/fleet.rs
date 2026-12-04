@@ -65,6 +65,7 @@ impl Fleet {
         BattleStart {
             ships: self.ships.iter().filter(|s| s.day <= day).map(|s| s.ship.clone()).collect(),
             combat_strength: self.combat_strength,
+            swarm_strength: Fx::ONE,
             seed,
         }
     }
@@ -143,20 +144,16 @@ pub fn first_ships(cfg: &BattleConfig, unlocked: &[String], n: usize) -> Vec<Str
     BuildOrder::new(weights).take(n).map(String::from).collect()
 }
 
-/// The fleet input of the battle at Act 2's arrival (216): the config's `arrival`
-/// placeholders, built up from its opening year to `arrival_year` at `days_per_year`.
-pub fn arrival_input(cfg: &BattleConfig, arrival_year: i64, days_per_year: i64) -> Result<FleetInput, String> {
-    let a = &cfg.arrival;
-    let stage = cfg.fleet.stages.iter().find(|s| s.name == a.stage).ok_or("battle: no arrival stage")?;
-    let days = ((arrival_year - a.opening_year).max(0) * days_per_year) as u32;
-    Ok(FleetInput { industry: a.industry, combat_strength: a.combat_strength, days, unlocked: stage.types.clone() })
+/// The ship types Earth's production may build in the game (`warships.stage`'s).
+pub fn warship_types(cfg: &BattleConfig) -> Vec<String> {
+    cfg.fleet.stages.iter().find(|s| s.name == cfg.warships.stage).map(|s| s.types.clone()).unwrap_or_default()
 }
 
-/// The battle at Act 2's arrival: the arrival fleet on its last day, with the
-/// timeline's battle seed (`TimelineEnd::battle_seed`).
-pub fn arrival_start(cfg: &BattleConfig, arrival_year: i64, days_per_year: i64, seed: u64) -> Result<BattleStart, String> {
-    let input = arrival_input(cfg, arrival_year, days_per_year)?;
-    Ok(build_fleet(cfg, &input)?.start_on(input.days, seed))
+/// The battle at Act 2's arrival (216; 225): the timeline's own warships, in the order
+/// they joined, at the config's combat strength; the swarm at the strength its intel
+/// gives; the timeline's battle seed (`TimelineEnd::battle_seed`).
+pub fn arrival_start(cfg: &BattleConfig, ships: &[String], swarm_strength: Fx, seed: u64) -> BattleStart {
+    BattleStart { ships: ships.to_vec(), combat_strength: cfg.warships.combat_strength, swarm_strength, seed }
 }
 
 pub fn build_fleet(cfg: &BattleConfig, input: &FleetInput) -> Result<Fleet, String> {

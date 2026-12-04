@@ -1,0 +1,105 @@
+# Scouts (module `scouts`, variant `draft`)
+
+The swarm's scouts before the arrival, its intel, and Earth's warships (225; Matt's rulings of
+2026-12-03, [../rulings/act2.md](../rulings/act2.md)). **Every number is a placeholder**; the
+scaffold is the point. Its pacing relations: [../scaffold.md](../scaffold.md), *Scouts*. The
+screen: [../ui/battle.md](../ui/battle.md), *The Space screen*.
+
+## Rules
+
+**When.** On the calendar, while a timeline runs: the day's last step (`timeline::tick`, right
+after the calendar moves a day, before the arrival check) and each day of a retirement's gap,
+one by one (`timeline::on_retire`). Nothing of it runs before the first wave. The day's
+order: escapes, a wave, production, scouts' jumps, warships' targets and trips, fire, intel.
+
+**Units are battle rows.** A scout type is an enemy row of `configs/battle.json` with `"scout":
+true` and no abilities: **Scout** (small and fast) and **Surveyor** (bigger, slower). A scout
+has no weapons: it never harms Earth or its ships. Earth's warships are the battle's ship rows
+of `warships.stage`. The calendar reads these rows (`battle::shipped`, the file built in) by
+two conversions, below.
+
+**Waves.** The first comes on `first_year`'s first day, every timeline. Each next one comes a
+drawn number of days later, `wave_gap_min_years` to `wave_gap_max_years` years; none comes on
+or after the arrival's day. A wave's size is drawn, `wave_min` to `wave_max`. Each scout's type
+is drawn evenly from the `scout_from` types whose year has come (Surveyors from 2180), and each
+takes its own site: drawn from the battle config's `sites` that no scout here holds or heads
+for, or with none free, from those no scout of its wave holds (`wave_max` is at most the
+sites). A scout's hull is its row's.
+
+**Movement.** A scout stays at its site for a drawn `dwell_min_days` to `dwell_max_days`, then
+jumps to another free site. A trip takes the distance over `speed × travel_per_speed` days
+(its row's battle speed), rounded up, at least one; under way, a scout can't be hit. A scout
+still here `escape_years` after it came **teleports away** (first thing in the day, so a
+wave that day finds its site free).
+
+**Production** starts the day the timeline's first wave comes, never before. Each day Earth
+banks `K / days_per_year` ship points, `K = ship_points_per_year + Σ track points ×
+ship_points_per_track` (the Industry track: Earth industry is Earth Tech's, [earth_tech.md](earth_tech.md)).
+While the points cover the next ship's `cost` it is built: the warships' stage mix in its build
+order (209's smooth weighted round robin, [../ui/battle.md](../ui/battle.md)), each new ship at
+the first site (low orbit). The fleet is cumulative. **Shipyards** are display only:
+`max(1, round(K × yard_years / the next ship's cost))`.
+
+**Targeting** is automatic; the player never directs a ship. A ship keeps its scout while it
+lives; a free ship takes the scout here with the fewest ships (the earliest on a tie), so a
+wave splits the fleet. A ship at rest away from its scout's site (where it is, or heads) sets
+off, by its own speed as above; a ship under way finishes its leg first.
+
+**Fire.** Each warship at rest at a landed scout's site takes off its hull a day: its attacks'
+strength over their targets (a second's fire on one target), times `warships.combat_strength`
+and `fight_seconds_per_day`, all divided by the swarm's strength. A scout at 0 is destroyed.
+
+**Intel.** After the fire, intel rises by `intel_per_scout_day` for each scout here. Its rank is
+`floor(intel / intel_per_rank)`; the swarm's strength against human ships is
+`intel_rank_mult ^ rank` (exact in `Fx`). It divides the calendar's fire, and at the arrival it
+multiplies the swarm's hull and every ability's strength.
+
+**The arrival.** The fall stays the rule ([timeline.md](timeline.md)). The timeline's record
+keeps its warships, intel rank, swarm strength and scouts (each one's outcome, `here` for those
+left); the view's arrival battle plays those warships against the waves at that strength.
+Arrival waves 2 and 4 carry a Scout and a Surveyor.
+
+**What carries.** A retirement changes nothing here: the gap runs it day by day (Earth Tech
+doesn't grow in the gap, so `K` holds through it). A fall wipes it with the timeline: scouts,
+intel, fleet, points; the next timeline's first wave is due on `first_year` again. The first
+scout sets the career flag `scouts_seen` (kept): the **Space** tile and the Swarm card show
+from then on.
+
+**Story.** A `scouts` scene trigger (`content/scenes.json`, as 215's year and fall beats) fires
+once a wave: timeline 1's first wave plays the First Contact slides, which end on the Space
+screen; every later wave, in any timeline, a modal. Their text is draft (`"draft": true`), awaiting Matt's prose.
+
+## Actions
+
+None: scouts, production and targeting run on their own.
+
+## Params
+
+<!-- params:scouts -->
+| Param | Baseline | Range | Meaning |
+|---|---|---|---|
+| `first_year` | 2160 | 0 to 100000 | The first wave of scouts comes on this year's first day, every timeline. |
+| `wave_gap_min_years` | 7 | 1 to 1000 | The least years from one wave of scouts to the next (drawn, in days). |
+| `wave_gap_max_years` | 9 | 1 to 1000 | The most years from one wave of scouts to the next. |
+| `wave_min` | 1 | 1 to 20 | The fewest scouts in a wave (drawn). |
+| `wave_max` | 4 | 1 to 20 | The most scouts in a wave. |
+| `scout_from` | scout 2160, surveyor 2180 | 0 to 100000 | Each scout type (a scout row of the battle config) and the year it can first come; a wave's scouts each take one of the types come by then, evenly. |
+| `dwell_min_days` | 60 | 1 to 100000 | The fewest days a scout stays at a site before it jumps (drawn). |
+| `dwell_max_days` | 150 | 1 to 100000 | The most days a scout stays at a site. |
+| `escape_years` | 7 | 1 to 1000 | A scout not destroyed this many years after it came teleports away. |
+| `intel_per_scout_day` | 1 | 0 to 1000000 | Intel each scout alive adds a day. |
+| `intel_per_rank` | 5475 | 0.000001 to 1000000000 | Intel per rank: the rank is intel over this, rounded down. |
+| `intel_rank_mult` | 1.1 | 1 to 10 | Each intel rank multiplies the swarm's strength against human ships by this. |
+| `ship_points_per_year` | 1200 | 0 to 1000000000 | Earth's ship points a year from the first scout, before its Earth Tech. |
+| `ship_points_per_track` | industry 0.05 | 0 to 1000000 | Ship points a year added per point of each named Earth Tech track (Earth industry). |
+| `yard_years` | 4 | 0.000001 to 1000 | Display: years a shipyard takes per ship; shipyards shown = points a year x this / the next ship's cost. |
+| `fight_seconds_per_day` | 0.0045 | 0 to 86400 | A calendar day at a scout's site is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second). |
+| `travel_per_speed` | 0.35 | 0.000001 to 1000000 | Field units a calendar day per unit of a unit's battle speed. |
+<!-- /params -->
+
+## Content
+
+`configs/battle.json`: the `scout` and `surveyor` enemy rows, the 7 `sites` (low orbit, high
+orbit, L1, the Moon, L2, L4, L5) and `warships` (stage, combat strength); `content/scenes.json`:
+`scouts_first`, `scouts_return`, `scouts_wave`; `content/nav.json`: the `space` tile. Fixed in
+code (`scouts.rs`): the `scouts_seen` flag and new ships at the first site.

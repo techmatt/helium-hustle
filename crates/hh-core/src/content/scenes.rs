@@ -45,6 +45,9 @@ pub enum SceneTrigger {
     /// Earth falls (a timeline ends with the swarm's win), the fall counted within `falls`
     /// (1: the first).
     Fall { falls: Span },
+    /// A wave of the swarm's scouts comes (225), the wave counted within `waves` (1: the
+    /// timeline's first) in a timeline numbered within `timelines`.
+    Scouts { waves: Span, timelines: Span },
 }
 
 /// A range of counts from 1: `from` to `to` inclusive, open-ended without `to`.
@@ -255,6 +258,9 @@ impl Content {
                     need(*year > 0 && span_ok(timelines), format!("{w}: a year trigger needs a year and timelines from 1, `to` not before `from`"));
                 }
                 Some(SceneTrigger::Fall { falls }) => need(span_ok(falls), format!("{w}: a fall trigger's falls run from 1, `to` not before `from`")),
+                Some(SceneTrigger::Scouts { waves, timelines }) => {
+                    need(span_ok(waves) && span_ok(timelines), format!("{w}: a scouts trigger's waves and timelines run from 1, `to` not before `from`"));
+                }
                 None => {}
             }
             need(!s.modal || (s.trigger.is_some() && s.slides.len() == 1), format!("{w}: a modal is a beat of one slide"));

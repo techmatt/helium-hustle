@@ -1044,13 +1044,15 @@ pub fn content() -> &'static Content {
     })
 }
 
-/// FNV-1a over the embedded files' names and raw bytes.
+/// FNV-1a over the embedded files' names and raw bytes, and the built-in battle config's
+/// (its rows are game rules too: the scouts, Earth's warships, the sites; 225).
 pub fn content_hash() -> String {
     let mut bytes = Vec::new();
-    for (name, _) in FILES {
+    let battle = [("configs/battle.json", crate::battle::SHIPPED_JSON)];
+    for (name, text) in FILES.iter().map(|(n, _)| (*n, file_text(n))).chain(battle) {
         bytes.extend_from_slice(name.as_bytes());
         bytes.push(0);
-        bytes.extend_from_slice(file_text(name).as_bytes());
+        bytes.extend_from_slice(text.as_bytes());
         bytes.push(0);
     }
     hex(fnv1a64(&bytes))

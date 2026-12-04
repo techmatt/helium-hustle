@@ -22,6 +22,6 @@ careers 3583-3598, `run3_telescope` 3599-3606), 3607-3622 (207: the three career
 reads on the Telescope at 10,000 and 500), 3623-3662 (209: the space battle's bars on fresh
 seeds), 3663-3678 (221: the generalist's Telescope-by-run-5 read, three tiers), 3679-3710 (222: the
 generalist's rules from the expert, the Telescope-by-run-5 read, three tiers), 3711-3718 (223:
-the Cortex's two-timeline read).
+the Cortex's two-timeline read), 3719-3758 (225: the scouts' fresh read, timeline 1's waves).
 
-Next free: 3719
+Next free: 3759

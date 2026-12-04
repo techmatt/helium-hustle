@@ -111,6 +111,80 @@ pub struct Timeline {
     pub super_timeline: bool,
     /// This timeline's Earth Tech: kept through retirements, wiped by a fall.
     pub earth_tech: EarthTechProgress,
+    /// This timeline's scouts, intel and Earth's warships (225): wiped by a fall.
+    pub swarm: Swarm,
+}
+
+/// One timeline's swarm scouts, its intel and Earth's warships (225, scouts.md). Site
+/// numbers index the battle config's `sites`; days are calendar days.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Swarm {
+    /// Rises with every scout alive each day; its rank strengthens the swarm against
+    /// human ships.
+    pub intel: Fx,
+    /// Waves come so far, and the calendar day the next is due.
+    pub waves: u32,
+    pub next_wave: u64,
+    /// Scouts come so far (the last one's number), destroyed and escaped.
+    pub arrived: u32,
+    pub destroyed: u32,
+    pub escaped: u32,
+    /// The scouts here now, in the order they came.
+    pub scouts: Vec<Scout>,
+    /// Scouts gone, in the order they went.
+    pub gone: Vec<ScoutGone>,
+    /// The calendar day Earth's warship production started (the first scout's).
+    pub producing_since: Option<u64>,
+    /// Ship points banked toward the next warship.
+    pub points: Fx,
+    /// Earth's warships, in the order they joined (the fleet is cumulative).
+    pub ships: Vec<Warship>,
+}
+
+/// A scout here now. It is at `site` from day `land` (on its way from `from` since
+/// `depart` before that) and jumps on day `leave`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Scout {
+    pub number: u32,
+    /// Its row in the battle config's enemies.
+    pub kind: String,
+    pub wave: u32,
+    pub hull: Fx,
+    pub max_hull: Fx,
+    pub arrived: u64,
+    pub from: u32,
+    pub site: u32,
+    pub depart: u64,
+    pub land: u64,
+    pub leave: u64,
+}
+
+/// A scout gone: `destroyed` or `escaped` (teleported away), on calendar day `left`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ScoutGone {
+    pub number: u32,
+    pub kind: String,
+    pub wave: u32,
+    pub arrived: u64,
+    pub left: u64,
+    pub outcome: String,
+}
+
+/// One of Earth's warships: at `site` from day `land` (on its way from `from` since
+/// `depart` before that), after scout `target`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Warship {
+    /// Its row in the battle config's ships.
+    pub kind: String,
+    pub from: u32,
+    pub site: u32,
+    pub depart: u64,
+    pub land: u64,
+    pub target: Option<u32>,
 }
 
 /// One timeline's Earth Tech (earth_tech.md): each track's points (they never
@@ -150,8 +224,16 @@ pub struct TimelineEnd {
     pub credits_earned: Fx,
     /// Positive investment in each ideology axis over it (the record's measure).
     pub invested: BTreeMap<String, Fx>,
-    /// A fall's battle at the arrival: its seed (the view replays it).
+    /// A fall's battle at the arrival: its seed (the view replays it), Earth's warships
+    /// then (in the order they joined), the swarm's intel rank and the strength it gives
+    /// against human ships (225).
     pub battle_seed: Option<u32>,
+    pub fleet: Vec<String>,
+    pub intel_rank: u32,
+    pub swarm_strength: Fx,
+    /// Its scouts, in the order they came: each gone one's outcome, `here` for those
+    /// still here at its end.
+    pub scouts: Vec<ScoutGone>,
     /// Insight held when it ended (the Insight record's measure, cortex.md).
     #[serde(default)]
     pub insight: Fx,

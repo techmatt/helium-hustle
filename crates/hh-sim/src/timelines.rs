@@ -1,26 +1,27 @@
 //! `hh-sim timelines`: a career through Act 2's timelines (216). A live player (the
 //! debug autoplayer's, `live::spec`) plays from a new game until N timelines have
 //! ended; each fall prints its calendar, its runs, its records' measures, the
-//! battle at its arrival (played natively from `configs/battle.json`'s arrival
-//! placeholders and the fall's seed) and the timeline records passed down.
+//! battle at its arrival (played natively from the fall's warships, swarm strength and
+//! seed, with the built-in battle config the calendar's scouts used, `battle::shipped`)
+//! and the timeline records passed down.
 //! Every rule is hh-core's; this reads files, plays and prints.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
 use hh_core::battle::fleet::arrival_start;
-use hh_core::battle::{play, Rules as BattleRules};
+use hh_core::battle::{play, shipped};
 use hh_core::record::Session;
 use hh_core::state::TimelineEnd;
 use hh_core::Fx;
 use serde::Serialize;
 
 use crate::career::{drive, Watch};
-use crate::{agents, live, load_config, read, usage, Fail, BASELINE};
+use crate::{agents, live, load_config, usage, Fail, BASELINE};
 
 pub const USAGE: &str = "\
   hh-sim timelines [--seed S] [--timelines N] [--player casual|medium|skilled] [--ideology AXIS|none]
-                   [--max-ticks T] [--config F] [--battle F] [--json]
+                   [--max-ticks T] [--config F] [--json]
                                                    a career from a new game through N timelines (default 3): each fall's
                                                    calendar, runs, credits, investment, arrival battle and the records after
 ";
@@ -31,6 +32,9 @@ pub struct Fall {
     pub end: TimelineEnd,
     /// The year the timeline's calendar started.
     pub from_year: i64,
+    /// The calendar's first year (calendar day 0) and its days a year.
+    pub start_year: i64,
+    pub days_per_year: i64,
     /// Runs played in the timeline (retirements + the run the fall ended).
     pub runs: u32,
     /// Career ticks the timeline took (gaps aren't ticks).
@@ -78,9 +82,8 @@ pub struct Career {
     pub wall_s: f64,
 }
 
-struct Falls<'a> {
+struct Falls {
     want: u32,
-    battle: &'a BattleRules,
     falls: Vec<Fall>,
     from_year: i64,
     started_tick: u64,
@@ -93,7 +96,7 @@ struct Falls<'a> {
     last: (u32, u32, hh_core::state::CortexSetup, Fx),
 }
 
-impl Falls<'_> {
+impl Falls {
     /// Counts a retirement since `before` (same timeline) that held a setup: kept (every
     /// rank still held, picks and theorems too, and no Insight lost: points the player
     /// spent in the same look may add to it) or lost.
@@ -116,7 +119,7 @@ fn snapshot(g: &hh_core::GameState) -> (u32, u32, hh_core::state::CortexSetup, F
     (g.saga.ended, g.career.retirements, g.career.cortex.clone(), g.amount(hh_core::modules::cortex::INSIGHT))
 }
 
-impl Watch for Falls<'_> {
+impl Watch for Falls {
     fn tick(&mut self, s: &mut Session) -> Result<(), String> {
         let ended = s.state.saga.ended;
         let retirements = s.state.career.retirements;
@@ -149,8 +152,8 @@ impl Watch for Falls<'_> {
             let v = r.view(g).saga;
             let battle = match end.battle_seed {
                 Some(seed) => {
-                    let start = arrival_start(&self.battle.cfg, end.year, v.days_per_year, seed.into())?;
-                    let res = play(self.battle, &start)?;
+                    let start = arrival_start(&shipped().cfg, &end.fleet, end.swarm_strength, seed.into());
+                    let res = play(shipped(), &start)?;
                     Some(BattleSummary {
                         outcome: res.outcome.clone(),
                         wave: res.wave,
@@ -173,6 +176,8 @@ impl Watch for Falls<'_> {
             self.falls.push(Fall {
                 end,
                 from_year: self.from_year,
+                start_year: v.start_year,
+                days_per_year: v.days_per_year,
                 runs: retirements - self.retirements + 1,
                 ticks: g.tick - self.started_tick,
                 battle,
@@ -197,14 +202,13 @@ impl Watch for Falls<'_> {
 }
 
 /// Plays one career through `want` timelines.
-pub fn career(config: &hh_core::Config, battle: &BattleRules, seed: u64, spec: &str, want: u32, max_ticks: u64) -> Result<Career, String> {
+pub fn career(config: &hh_core::Config, seed: u64, spec: &str, want: u32, max_ticks: u64) -> Result<Career, String> {
     #[cfg(not(target_arch = "wasm32"))]
     let start = std::time::Instant::now();
     let mut s = Session::new(config, seed, None)?;
     let mut agent = agents::build(spec, seed)?;
     let mut w = Falls {
         want,
-        battle,
         falls: Vec::new(),
         from_year: s.rules.view(&s.state).saga.start_year,
         started_tick: 0,
@@ -224,7 +228,7 @@ pub fn career(config: &hh_core::Config, battle: &BattleRules, seed: u64, spec: &
 pub fn run(args: &[String]) -> Result<String, Fail> {
     let (mut seed, mut want, mut max_ticks) = (1u64, 3u32, 2_000_000u64);
     let (mut player, mut ideology) = ("skilled".to_string(), "none".to_string());
-    let (mut config, mut battle_path, mut json) = (BASELINE.to_string(), crate::battle::BATTLE_CONFIG.to_string(), false);
+    let (mut config, mut json) = (BASELINE.to_string(), false);
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{a} needs a value")));
@@ -236,16 +240,14 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             "--player" => player = val()?,
             "--ideology" => ideology = val()?,
             "--config" => config = val()?,
-            "--battle" => battle_path = val()?,
             "--json" => json = true,
             "help" | "--help" => return Ok(USAGE.into()),
             s => return usage(format!("timelines: unknown argument {s}")),
         }
     }
     let config = load_config(&config)?;
-    let battle = BattleRules::from_json(&read(&battle_path)?).map_err(Fail::Check)?;
     let spec = live::spec(&player, &ideology).map_err(Fail::Usage)?;
-    let c = career(&config, &battle, seed, &spec, want, max_ticks).map_err(Fail::Check)?;
+    let c = career(&config, seed, &spec, want, max_ticks).map_err(Fail::Check)?;
     if json {
         return Ok(serde_json::to_string_pretty(&c).expect("serializes"));
     }
@@ -281,6 +283,25 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
                 b.outcome, b.wave, b.ships_left, b.ships_start, b.ticks, b.fingerprint
             );
         }
+        // The scouts (225): each one's wave, type, year come, outcome and years it lasted.
+        let scouts: Vec<String> = e
+            .scouts
+            .iter()
+            .map(|s| {
+                let years = Fx::from_int((s.left - s.arrived) as i64) / Fx::from_int(f.days_per_year);
+                let came = f.start_year + (s.arrived as i64) / f.days_per_year;
+                format!("#{} w{} {} {came} {} {}y", s.number, s.wave, s.kind, s.outcome, years.round_to(Fx::from_f64(0.1)))
+            })
+            .collect();
+        let _ = writeln!(
+            t,
+            "  scouts: {} ({}); intel rank {} (x{}); fleet {} ships at the arrival",
+            e.scouts.len(),
+            scouts.join(", "),
+            e.intel_rank,
+            e.swarm_strength,
+            e.fleet.len()
+        );
         let ranks: Vec<String> = f.ranks.iter().map(|(a, r)| format!("{a} {r}")).collect();
         let _ = writeln!(t, "  records after: credits x{}, ranks [{}]", f.credit_mult, ranks.join(", "));
         let x = &f.cortex;

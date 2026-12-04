@@ -281,7 +281,7 @@ export function BattleView({ source }: { source: BattleSource }) {
 }
 
 function fleetStart(fleet: BattleFleet, day: number, seed: number) {
-  return { ships: fleet.ships.filter((s) => s.day <= day).map((s) => s.ship), combat_strength: fleet.combat_strength, seed };
+  return { ships: fleet.ships.filter((s) => s.day <= day).map((s) => s.ship), combat_strength: fleet.combat_strength, swarm_strength: '1', seed };
 }
 
 /** A ship type's silhouette, drawn on a small canvas. */
@@ -628,24 +628,27 @@ function BattleControls({
 }
 
 /** The battle at Act 2's arrival (216): it takes over the screen at a fall, joined at once
- * and played fast to the loss (Act 2's battle is unwinnable). The fleet is the battle
- * config's arrival placeholders built up to the arrival year, with the fall's seed (all
- * hh-core's, through wasm); Continue goes on to the fall's scene and the timeline summary.
- * `auto` (the autoplayer's Click through, 219): Continue presses itself once the battle is over. */
+ * and played fast to the loss (Act 2's battle is unwinnable). The fleet is the timeline's
+ * own warships, against a swarm its intel made stronger, with the fall's seed (225: all
+ * from the fall's record, through wasm); Continue goes on to the fall's scene and the
+ * timeline summary. `auto` (the autoplayer's Click through, 219): Continue presses itself
+ * once the battle is over. */
 export function ArrivalBattle({
   year,
-  daysPerYear,
+  fleet,
+  swarmStrength,
   seed,
   onDone,
   auto = false,
 }: {
   year: number;
-  daysPerYear: number;
+  fleet: string[];
+  swarmStrength: string;
   seed: number;
   onDone: () => void;
   auto?: boolean;
 }) {
-  const start = useMemo(() => engine.battleArrival(BATTLE_CONFIG, year, daysPerYear, seed), [year, daysPerYear, seed]);
+  const start = useMemo(() => engine.battleArrival(BATTLE_CONFIG, fleet, swarmStrength, seed), [fleet.join(','), swarmStrength, seed]);
   // Click through plays it at its fastest: an unattended loop waits on it.
   const [speed, setBattleSpeed] = useState(auto ? SPEEDS[SPEEDS.length - 1] : 2);
   const [, setFrame] = useState(0);

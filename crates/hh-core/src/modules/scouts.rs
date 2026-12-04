@@ -1,0 +1,366 @@
+//! **scouts** (variant `draft`): the swarm's scouts before the arrival, its intel, and
+//! Earth's warships (225; docs/rules/scouts.md). From `first_year` on, scouts come in
+//! waves on the calendar; each dwells at a named site round Earth, jumps to another, and
+//! teleports away if not destroyed within `escape_years`. Earth's warship production
+//! starts at the timeline's first scout: ship points a year from Earth Tech's tracks,
+//! spent on ships in the warships' build order. Ships go after scouts automatically and
+//! fire only at their own site. Every scout alive raises the swarm's intel each day; each
+//! intel rank makes the swarm stronger against human ships. The unit types and the sites
+//! are rows of the battle config (`battle::shipped`), converted to the calendar by
+//! `fight_seconds_per_day` and `travel_per_speed`. The timeline holds it all: a
+//! retirement's gap runs it day by day, a fall wipes it. Every number is a placeholder.
+
+use std::collections::BTreeMap;
+
+use super::{param, ModuleDef, ParamKind as K, VariantDef};
+use crate::battle::{self, AbilityKind};
+use crate::config::ModuleConfig;
+use crate::content::content;
+use crate::fx::Fx;
+use crate::rules::Rules;
+use crate::state::{GameState, Scout, ScoutGone, Swarm, Timeline, Warship};
+
+/// The stream every scout draw comes from (wave sizes and gaps, types, sites, dwells).
+pub const SCOUTS: &str = "scouts";
+/// The career flag the first scout sets (a fall keeps it): the Space tile and the battle
+/// screen show from then on.
+pub const SEEN_FLAG: &str = "scouts_seen";
+
+pub static DEF: ModuleDef = ModuleDef {
+    id: "scouts",
+    variants: &[VariantDef {
+        name: "draft",
+        params: &[
+            param("first_year", K::Int, Some(("0", "100000")), "the first wave of scouts comes on this year's first day, every timeline"),
+            param("wave_gap_min_years", K::Int, Some(("1", "1000")), "the least years from one wave of scouts to the next (drawn, in days)"),
+            param("wave_gap_max_years", K::Int, Some(("1", "1000")), "the most years from one wave of scouts to the next"),
+            param("wave_min", K::Int, Some(("1", "20")), "the fewest scouts in a wave (drawn)"),
+            param("wave_max", K::Int, Some(("1", "20")), "the most scouts in a wave"),
+            param("scout_from", K::IntMap, Some(("0", "100000")), "each scout type (a scout row of the battle config) and the year it can first come; a wave's scouts each take one of the types come by then, evenly"),
+            param("dwell_min_days", K::Int, Some(("1", "100000")), "the fewest days a scout stays at a site before it jumps (drawn)"),
+            param("dwell_max_days", K::Int, Some(("1", "100000")), "the most days a scout stays at a site"),
+            param("escape_years", K::Int, Some(("1", "1000")), "a scout not destroyed this many years after it came teleports away"),
+            param("intel_per_scout_day", K::Fx, Some(("0", "1000000")), "intel each scout alive adds a day"),
+            param("intel_per_rank", K::Fx, Some(("0.000001", "1000000000")), "intel per rank: the rank is intel over this, rounded down"),
+            param("intel_rank_mult", K::Fx, Some(("1", "10")), "each intel rank multiplies the swarm's strength against human ships by this"),
+            param("ship_points_per_year", K::Fx, Some(("0", "1000000000")), "Earth's ship points a year from the first scout, before its Earth Tech"),
+            param("ship_points_per_track", K::FxMap, Some(("0", "1000000")), "ship points a year added per point of each named Earth Tech track (Earth industry)"),
+            param("yard_years", K::Fx, Some(("0.000001", "1000")), "display: years a shipyard takes per ship; shipyards shown = points a year x this / the next ship's cost"),
+            param("fight_seconds_per_day", K::Fx, Some(("0", "86400")), "a calendar day at a scout's site is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second)"),
+            param("travel_per_speed", K::Fx, Some(("0.000001", "1000000")), "field units a calendar day per unit of a unit's battle speed"),
+        ],
+        rng: &[SCOUTS],
+    }],
+};
+
+#[derive(Clone)]
+pub struct Params {
+    pub first_year: i64,
+    pub wave_gap_min_years: i64,
+    pub wave_gap_max_years: i64,
+    pub wave_min: u32,
+    pub wave_max: u32,
+    pub scout_from: BTreeMap<String, i64>,
+    pub dwell_min_days: u32,
+    pub dwell_max_days: u32,
+    pub escape_years: i64,
+    pub intel_per_scout_day: Fx,
+    pub intel_per_rank: Fx,
+    pub intel_rank_mult: Fx,
+    pub ship_points_per_year: Fx,
+    pub ship_points_per_track: BTreeMap<String, Fx>,
+    pub yard_years: Fx,
+    pub fight_seconds_per_day: Fx,
+    pub travel_per_speed: Fx,
+}
+
+impl Params {
+    pub fn new(mc: &ModuleConfig) -> Result<Params, String> {
+        let p = Params {
+            first_year: mc.int("first_year"),
+            wave_gap_min_years: mc.int("wave_gap_min_years"),
+            wave_gap_max_years: mc.int("wave_gap_max_years"),
+            wave_min: mc.int("wave_min") as u32,
+            wave_max: mc.int("wave_max") as u32,
+            scout_from: mc.int_map("scout_from"),
+            dwell_min_days: mc.int("dwell_min_days") as u32,
+            dwell_max_days: mc.int("dwell_max_days") as u32,
+            escape_years: mc.int("escape_years"),
+            intel_per_scout_day: mc.fx("intel_per_scout_day"),
+            intel_per_rank: mc.fx("intel_per_rank"),
+            intel_rank_mult: mc.fx("intel_rank_mult"),
+            ship_points_per_year: mc.fx("ship_points_per_year"),
+            ship_points_per_track: mc.fx_map("ship_points_per_track"),
+            yard_years: mc.fx("yard_years"),
+            fight_seconds_per_day: mc.fx("fight_seconds_per_day"),
+            travel_per_speed: mc.fx("travel_per_speed"),
+        };
+        let mut errors = Vec::new();
+        if p.wave_gap_min_years > p.wave_gap_max_years {
+            errors.push("wave_gap_min_years over wave_gap_max_years");
+        }
+        if p.wave_min > p.wave_max {
+            errors.push("wave_min over wave_max");
+        }
+        if p.dwell_min_days > p.dwell_max_days {
+            errors.push("dwell_min_days over dwell_max_days");
+        }
+        let cfg = &battle::shipped().cfg;
+        if p.scout_from.is_empty() || p.scout_from.keys().any(|k| !cfg.enemy(k).is_some_and(|e| e.scout)) {
+            errors.push("scout_from must name scout rows of configs/battle.json, at least one");
+        }
+        if p.scout_from.values().all(|&y| y > p.first_year) {
+            errors.push("scout_from: no scout type comes by first_year");
+        }
+        if p.wave_max as usize > cfg.sites.len() {
+            errors.push("wave_max over the battle config's sites (a wave's scouts take different sites)");
+        }
+        if p.ship_points_per_track.keys().any(|k| content().earth_tech_tracks.iter().all(|t| &t.id != k)) {
+            errors.push("ship_points_per_track names an unknown Earth Tech track");
+        }
+        if errors.is_empty() {
+            Ok(p)
+        } else {
+            Err(format!("config: scouts: {}", errors.join("; ")))
+        }
+    }
+}
+
+/// A new timeline's swarm: nothing yet, the first wave due on `first_year`'s first day.
+pub fn timeline_start(r: &Rules, t: &mut Timeline) {
+    t.swarm = Swarm { next_wave: super::timeline::day_of_year(r, r.p.scouts.first_year), ..Swarm::default() };
+}
+
+/// A timeline's scouts for its record: those gone, then those still here (`here`, on
+/// `day`), by the order they came.
+pub fn record(sw: &Swarm, day: u64) -> Vec<ScoutGone> {
+    let mut all = sw.gone.clone();
+    all.extend(sw.scouts.iter().map(|s| ScoutGone {
+        number: s.number,
+        kind: s.kind.clone(),
+        wave: s.wave,
+        arrived: s.arrived,
+        left: day,
+        outcome: "here".into(),
+    }));
+    all.sort_by_key(|s| s.number);
+    all
+}
+
+/// The intel rank: intel over `intel_per_rank`, rounded down.
+pub fn rank(r: &Rules, intel: Fx) -> u32 {
+    u32::try_from((intel / r.p.scouts.intel_per_rank).floor_int().max(0)).unwrap_or(u32::MAX)
+}
+
+/// The swarm's strength against human ships at `rank`: `intel_rank_mult ^ rank`.
+pub fn strength(r: &Rules, rank: u32) -> Fx {
+    r.p.scouts.intel_rank_mult.pow_int(i64::from(rank)).unwrap_or(Fx::MAX)
+}
+
+/// Earth's ship points a year now: `ship_points_per_year` plus, per named Earth Tech
+/// track, its points this timeline times `ship_points_per_track`.
+pub fn points_per_year(r: &Rules, g: &GameState) -> Fx {
+    let p = &r.p.scouts;
+    p.ship_points_per_track
+        .iter()
+        .fold(p.ship_points_per_year, |k, (track, per)| k.saturating_add(super::earth_tech::points(g, track) * *per))
+}
+
+/// The ship production builds after `built` ships: the warships' stage mix, in order.
+pub fn next_ship(built: usize) -> Option<String> {
+    let cfg = &battle::shipped().cfg;
+    battle::fleet::first_ships(cfg, &battle::fleet::warship_types(cfg), built + 1).pop()
+}
+
+/// Shipyards shown (display only): points a year × `yard_years` over the next ship's
+/// cost, rounded, at least one once production runs.
+pub fn shipyards(r: &Rules, g: &GameState) -> u32 {
+    let Some(t) = g.saga.timeline.as_ref() else { return 0 };
+    if t.swarm.producing_since.is_none() {
+        return 0;
+    }
+    let cfg = &battle::shipped().cfg;
+    let cost = next_ship(t.swarm.ships.len()).and_then(|id| cfg.ship(&id).map(|s| s.cost)).unwrap_or(Fx::ONE);
+    let n = (points_per_year(r, g) * r.p.scouts.yard_years / cost.max(Fx::EPSILON)).round_whole().floor_int();
+    u32::try_from(n.max(1)).unwrap_or(u32::MAX)
+}
+
+/// A warship's damage a calendar day to a scout at its site, before intel: its attacks'
+/// strength over their targets (a second's fire on one target), times the warships'
+/// combat strength and `fight_seconds_per_day`.
+pub fn ship_damage(r: &Rules, kind: &str) -> Fx {
+    let cfg = &battle::shipped().cfg;
+    let Some(s) = cfg.ship(kind) else { return Fx::ZERO };
+    let per_second = s
+        .abilities
+        .iter()
+        .filter(|a| a.kind != AbilityKind::Repair)
+        .fold(Fx::ZERO, |sum, a| sum + a.strength.mul_ratio(1, i64::from(a.targets.max(1))));
+    per_second * cfg.warships.combat_strength * r.p.scouts.fight_seconds_per_day
+}
+
+/// Calendar days from site `a` to site `b` at battle speed `speed`: the distance over
+/// `speed × travel_per_speed`, rounded up, at least one.
+pub fn travel_days(r: &Rules, a: u32, b: u32, speed: Fx) -> u64 {
+    let sites = &battle::shipped().cfg.sites;
+    let (sa, sb) = (&sites[a as usize], &sites[b as usize]);
+    let dist = ((sa.x - sb.x).sq() + (sa.y - sb.y).sq()).root();
+    let per_day = (speed * r.p.scouts.travel_per_speed).max(Fx::EPSILON);
+    let q = dist / per_day;
+    let days = q.floor_int() + i64::from(Fx::from_int(q.floor_int()) < q);
+    days.max(1) as u64
+}
+
+/// The sites no live scout holds or heads for, but `except`'s (site indices, in order).
+fn free_sites(scouts: &[Scout], except: Option<u32>) -> Vec<u32> {
+    let n = battle::shipped().cfg.sites.len() as u32;
+    (0..n).filter(|s| !scouts.iter().any(|c| Some(c.number) != except && c.site == *s)).collect()
+}
+
+/// One of `choices` (or of every site but `not`, when none is free), drawn.
+fn draw_site(g: &mut GameState, choices: Vec<u32>, not: Option<u32>) -> u32 {
+    let n = battle::shipped().cfg.sites.len() as u32;
+    let pool = if choices.is_empty() { (0..n).filter(|s| Some(*s) != not).collect() } else { choices };
+    pool[g.stream(SCOUTS).below(pool.len() as u32) as usize]
+}
+
+fn dwell(r: &Rules, g: &mut GameState) -> u64 {
+    u64::from(g.stream(SCOUTS).int_in(r.p.scouts.dwell_min_days, r.p.scouts.dwell_max_days))
+}
+
+/// A wave of scouts comes on day `d`: its size drawn, each scout's type drawn from those
+/// come by the year, each at its own site (a free one; with none free, one no scout of
+/// this wave holds); production starts with the first.
+fn wave(r: &Rules, g: &mut GameState, sw: &mut Swarm, d: u64) {
+    let p = &r.p.scouts;
+    let year = super::timeline::year_of(r, d);
+    let types: Vec<&String> = p.scout_from.iter().filter(|(_, &y)| y <= year).map(|(k, _)| k).collect();
+    let count = g.stream(SCOUTS).int_in(p.wave_min, p.wave_max);
+    let n = battle::shipped().cfg.sites.len() as u32;
+    sw.waves += 1;
+    for _ in 0..count {
+        let kind = types[g.stream(SCOUTS).below(types.len() as u32) as usize].clone();
+        let mut choices = free_sites(&sw.scouts, None);
+        if choices.is_empty() {
+            choices = (0..n).filter(|x| !sw.scouts.iter().any(|c| c.wave == sw.waves && c.site == *x)).collect();
+        }
+        let site = draw_site(g, choices, None);
+        let hull = battle::shipped().cfg.enemy(&kind).map(|e| e.hull).unwrap_or(Fx::ONE);
+        sw.arrived += 1;
+        let leave = d + dwell(r, g);
+        sw.scouts.push(Scout { number: sw.arrived, kind, wave: sw.waves, hull, max_hull: hull, arrived: d, from: site, site, depart: d, land: d, leave });
+    }
+    if sw.producing_since.is_none() {
+        sw.producing_since = Some(d);
+    }
+    let dpy = r.p.economy.days_per_year as u32;
+    let gap = g.stream(SCOUTS).int_in(p.wave_gap_min_years as u32 * dpy, p.wave_gap_max_years as u32 * dpy);
+    sw.next_wave = d + u64::from(gap);
+    g.note("scouts", &format!("wave_{}_{}", sw.waves, count));
+}
+
+/// The calendar's day `d` for the swarm (`timeline::tick` after the calendar moves, and
+/// each day of a retirement's gap): scouts past `escape_years` teleport away (freeing
+/// their sites first); a wave if one is due before the arrival; production; scouts move;
+/// warships pick targets and move; warships fire on the scout at their site; then intel
+/// rises by each scout alive.
+pub fn day(r: &Rules, g: &mut GameState) {
+    let Some(t) = g.saga.timeline.as_ref() else { return };
+    let (d, arrival) = (t.day, t.arrival);
+    let k = points_per_year(r, g);
+    let mut sw = std::mem::take(&mut g.saga.timeline.as_mut().expect("checked").swarm);
+    let p = &r.p.scouts;
+    let cfg = &battle::shipped().cfg;
+    let escape_days = (p.escape_years * r.p.economy.days_per_year) as u64;
+    let mut kept = Vec::with_capacity(sw.scouts.len());
+    for s in std::mem::take(&mut sw.scouts) {
+        if d >= s.arrived + escape_days {
+            sw.escaped += 1;
+            g.note("scouts", &format!("escaped_{}", s.number));
+            sw.gone.push(ScoutGone { number: s.number, kind: s.kind, wave: s.wave, arrived: s.arrived, left: d, outcome: "escaped".into() });
+        } else {
+            kept.push(s);
+        }
+    }
+    sw.scouts = kept;
+    if d >= sw.next_wave && d < arrival {
+        wave(r, g, &mut sw, d);
+        g.career.flags.insert(SEEN_FLAG.to_string());
+    }
+    // Production: the day's points, then every ship they pay for, at the first site.
+    if sw.producing_since.is_some() {
+        sw.points = sw.points.saturating_add(k.mul_ratio(1, r.p.economy.days_per_year));
+        while let Some(id) = next_ship(sw.ships.len()) {
+            let cost = cfg.ship(&id).map(|s| s.cost).unwrap_or(Fx::MAX);
+            if sw.points < cost {
+                break;
+            }
+            sw.points -= cost;
+            sw.ships.push(Warship { kind: id, from: 0, site: 0, depart: d, land: d, target: None });
+        }
+    }
+    // Scouts: one whose dwell is up jumps.
+    for i in 0..sw.scouts.len() {
+        let s = &sw.scouts[i];
+        if s.land > d || d < s.leave {
+            continue;
+        }
+        let (from, number) = (s.site, s.number);
+        let to = draw_site(g, free_sites(&sw.scouts, Some(number)).into_iter().filter(|x| *x != from).collect(), Some(from));
+        let speed = cfg.enemy(&sw.scouts[i].kind).map(|e| e.speed).unwrap_or(Fx::ONE);
+        let land = d + travel_days(r, from, to, speed);
+        let leave = land + dwell(r, g);
+        let s = &mut sw.scouts[i];
+        (s.from, s.site, s.depart, s.land, s.leave) = (from, to, d, land, leave);
+    }
+    // Warships: a ship keeps its scout while it lives; a free one takes the live scout
+    // with the fewest ships (the earliest on a tie). A ship at rest away from its scout's
+    // site (where it is, or is headed) sets off; one under way finishes its leg first.
+    let alive: Vec<u32> = sw.scouts.iter().map(|s| s.number).collect();
+    let mut count: BTreeMap<u32, u32> = alive.iter().map(|n| (*n, 0)).collect();
+    for w in &mut sw.ships {
+        if w.target.is_some_and(|n| !alive.contains(&n)) {
+            w.target = None;
+        }
+        if let Some(n) = w.target {
+            *count.get_mut(&n).expect("alive") += 1;
+        }
+    }
+    for i in 0..sw.ships.len() {
+        if sw.ships[i].target.is_none() {
+            if let Some((&n, _)) = count.iter().min_by(|a, b| a.1.cmp(b.1).then(a.0.cmp(b.0))) {
+                sw.ships[i].target = Some(n);
+                *count.get_mut(&n).expect("alive") += 1;
+            }
+        }
+        let w = &sw.ships[i];
+        let Some(goal) = w.target.and_then(|n| sw.scouts.iter().find(|s| s.number == n)).map(|s| s.site) else { continue };
+        if w.land > d || w.site == goal {
+            continue;
+        }
+        let speed = cfg.ship(&w.kind).map(|s| s.speed).unwrap_or(Fx::ONE);
+        let land = d + travel_days(r, w.site, goal, speed);
+        let w = &mut sw.ships[i];
+        (w.from, w.site, w.depart, w.land) = (w.site, goal, d, land);
+    }
+    // Fire: every warship at rest at a landed scout's site hits it, divided by the swarm's
+    // strength at its intel rank.
+    let swarm = strength(r, rank(r, sw.intel));
+    let mut kept = Vec::with_capacity(sw.scouts.len());
+    for mut s in std::mem::take(&mut sw.scouts) {
+        if s.land <= d {
+            let hit = sw.ships.iter().filter(|w| w.land <= d && w.site == s.site).fold(Fx::ZERO, |h, w| h + ship_damage(r, &w.kind));
+            s.hull -= hit / swarm;
+        }
+        if s.hull > Fx::ZERO {
+            kept.push(s);
+            continue;
+        }
+        sw.destroyed += 1;
+        g.note("scouts", &format!("destroyed_{}", s.number));
+        sw.gone.push(ScoutGone { number: s.number, kind: s.kind, wave: s.wave, arrived: s.arrived, left: d, outcome: "destroyed".into() });
+    }
+    sw.scouts = kept;
+    sw.intel = sw.intel.saturating_add(p.intel_per_scout_day.mul_int(sw.scouts.len() as i64));
+    g.saga.timeline.as_mut().expect("checked").swarm = sw;
+}

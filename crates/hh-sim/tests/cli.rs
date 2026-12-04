@@ -126,16 +126,16 @@ fn grid(cmd: &str, agents: &str, extra: &[&str]) -> Vec<String> {
 /// all. Copy them from the failing assertion (or the test's `games.jsonl`).
 /// (The handsoff rows play only the author's runs: [`HANDSOFF_PIN`] pins its loadout.)
 const PINNED: &[(&str, u64, &str)] = &[
-    ("random", 1, "f29d316e95da3746"),
-    ("random", 2, "71667112d745a89c"),
-    ("greedy", 1, "683422b370710bcb"),
-    ("greedy", 2, "d2638cfdc986143c"),
-    ("author", 1, "d9b8daae55c3c2b0"),
-    ("author", 2, "b801987a84734436"),
-    ("casual", 1, "9cbf8b723d6de8d3"),
-    ("casual", 2, "7c6716daa50d81f4"),
-    ("handsoff", 1, "df7cdac244f565ec"),
-    ("handsoff", 2, "fdbe8b08e3264e34"),
+    ("random", 1, "e0e1d30d09177f41"),
+    ("random", 2, "9bdeba019eb4035a"),
+    ("greedy", 1, "b8adf9bed0d0c292"),
+    ("greedy", 2, "525e498fed1f877a"),
+    ("author", 1, "febf62d05c8b18d9"),
+    ("author", 2, "0f4ebbc9bb435658"),
+    ("casual", 1, "8d1d3f03a3ad22e0"),
+    ("casual", 2, "ecdccc38f90cd07a"),
+    ("handsoff", 1, "60646d47dd9cbe77"),
+    ("handsoff", 2, "0b846bc4acb5a4f6"),
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run
@@ -272,7 +272,7 @@ fn the_ladder_writes_results_and_plays_the_same_games_on_both_views() {
 /// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
 /// run after the one `if` was open in, where the loadout file plays, ships and
 /// buys. A new loadout file moves the pin: copy it from the failing assertion.
-const HANDSOFF_PIN: &str = "451e5c9e649af4e9";
+const HANDSOFF_PIN: &str = "7b733d0028c84006";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~4 s)"]
@@ -421,7 +421,7 @@ fn the_planner_under_the_author_and_the_reference_opening_play() {
 /// `planner/under.rs` or of the author's hooks keeps it; a change to how it plays, or a
 /// new search of the `career` strategies, moves it: copy the new one from the failing
 /// assertion.
-const ECON_PIN: &str = "7606e9e7485f54b4";
+const ECON_PIN: &str = "33fa690b2e74ebff";
 
 #[test]
 fn the_planner_under_the_author_is_pinned() {
@@ -441,7 +441,7 @@ fn the_planner_under_the_author_is_pinned() {
 /// The generalist's own play, pinned (221): 1,000 days of run 1 on seed 1. A refactor of
 /// `agents/generalist.rs` or its cases table keeps it; a change to how it plays moves it:
 /// copy the new one from the failing assertion.
-const GENERALIST_PIN: &str = "6fb428b51cb822de";
+const GENERALIST_PIN: &str = "14e84ffacc62ab1d";
 
 #[test]
 fn the_generalist_is_pinned() {

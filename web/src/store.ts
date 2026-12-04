@@ -411,6 +411,7 @@ export function skipScene(): void {
   playlog.log('scene_skipped', { id: first.quest });
   if (store.storyPages.length === 0) {
     storyDone();
+    afterStory(first.quest);
     return;
   }
   emit();
@@ -471,9 +472,18 @@ export function nextStoryPage(): void {
   if (p && store.storyPages.length === 0) {
     playlog.log('story_read', { id: p.quest });
     storyDone();
+    afterStory(p.quest);
     return;
   }
   emit();
+}
+
+/** What App does when a story chain ends on a quest's or scene's page (its id): First
+ * Contact's slides open the Space screen (225). App registers it. */
+let afterStory: (id: string) => void = () => {};
+
+export function setAfterStory(f: (id: string) => void): void {
+  afterStory = f;
 }
 
 /** When the screen last moved under the pointer by the player's own click (a story text

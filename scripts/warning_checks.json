@@ -17,6 +17,11 @@
         "why": "a definition, not a tunable: the funnel is a percent of science income, 0 to 100"
       },
       {
+        "file": "crates/hh-core/src/battle/config.rs",
+        "literal": "2",
+        "why": "a validation bound, not a tunable: a scout jumps from its site to another, so the config needs at least two sites"
+      },
+      {
         "file": "crates/hh-core/src/modules/ideology.rs",
         "literal": "2",
         "why": "a definition, not a tunable: a half-life halves, so the gap's daily factor is (1/2)^(1 / half_life_days)"

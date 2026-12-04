@@ -59,7 +59,9 @@ pub struct ShipType {
     pub abilities: Vec<Ability>,
 }
 
-/// One of the enemy's unit types. The `boss` is the mothership: destroying it wins.
+/// One of the enemy's unit types. The `boss` is the mothership: destroying it wins. A
+/// `scout` (225) has no weapons: it comes before the arrival on the calendar (the
+/// `scouts` module, docs/rules/scouts.md), and an arrival wave may carry one.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EnemyType {
@@ -68,7 +70,19 @@ pub struct EnemyType {
     pub hull: Fx,
     pub speed: Fx,
     pub boss: bool,
+    pub scout: bool,
     pub abilities: Vec<Ability>,
+}
+
+/// A named place round Earth (225): scouts dwell at one, Earth's warships fight only
+/// at theirs. Field units, Earth at the origin.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Site {
+    pub id: String,
+    pub name: String,
+    pub x: Fx,
+    pub y: Fx,
 }
 
 /// The field: Earth at the origin, distances in the field's units.
@@ -175,21 +189,19 @@ pub struct BattleConfig {
     pub enemies: Vec<EnemyType>,
     pub waves: Waves,
     pub fleet: FleetRules,
-    pub arrival: Arrival,
+    /// The named places round Earth; the first is where a new warship starts.
+    pub sites: Vec<Site>,
+    pub warships: Warships,
 }
 
-/// The battle at Act 2's arrival (216): the fleet's two factors and unlocks,
-/// 209's placeholders (the mock's Early fleet) until their integration is
-/// decided (docs/ui/battle.md, *Integration*).
+/// Earth's warships in the game (225): what its production builds from the first
+/// scout on (the `scouts` module) and fights the arrival with. Placeholders until
+/// their integration is decided (docs/ui/battle.md, *Integration*).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct Arrival {
-    /// Industry points a day over the build-up.
-    pub industry: Fx,
+pub struct Warships {
     pub combat_strength: Fx,
-    /// The build-up runs from this year's first day to the arrival.
-    pub opening_year: i64,
-    /// The stage whose types are unlocked.
+    /// The stage whose types are unlocked: production builds its mix.
     pub stage: String,
 }
 
@@ -203,6 +215,10 @@ impl BattleConfig {
 
     pub fn ship(&self, id: &str) -> Option<&ShipType> {
         self.ships.iter().find(|s| s.id == id)
+    }
+
+    pub fn enemy(&self, id: &str) -> Option<&EnemyType> {
+        self.enemies.iter().find(|e| e.id == id)
     }
 
     fn check(&self) -> Result<(), String> {
@@ -247,14 +263,19 @@ impl BattleConfig {
                 errors.push(format!("{id}: hull must be positive and speed not negative"));
             }
         }
+        // The calendar's production buys ships until its points run short (225).
+        for s in self.ships.iter().filter(|s| s.cost <= Fx::ZERO) {
+            errors.push(format!("{}: cost must be positive", s.id));
+        }
         let abilities = self
             .ships
             .iter()
             .map(|s| (&s.id, &s.abilities))
             .chain(self.enemies.iter().map(|e| (&e.id, &e.abilities)));
         for (id, list) in abilities {
-            if list.is_empty() {
-                errors.push(format!("{id}: no abilities"));
+            let scout = self.enemies.iter().any(|e| &e.id == id && e.scout);
+            if list.is_empty() != scout {
+                errors.push(format!("{id}: a scout has no abilities, every other unit some"));
             }
             for a in list {
                 if a.targets == 0 || a.period == 0 {
@@ -273,6 +294,21 @@ impl BattleConfig {
         let bosses: Vec<_> = self.enemies.iter().filter(|e| e.boss).collect();
         if bosses.len() != 1 {
             errors.push("enemies: exactly one boss (the mothership)".into());
+        }
+        if self.enemies.iter().any(|e| e.boss && e.scout) {
+            errors.push("enemies: the boss is no scout".into());
+        }
+        if self.sites.len() < 2 {
+            errors.push("sites: at least two".into());
+        }
+        let mut site_ids = std::collections::BTreeSet::new();
+        for s in &self.sites {
+            if !site_ids.insert(&s.id) {
+                errors.push(format!("site {:?} appears twice", s.id));
+            }
+            if s.x.sq() + s.y.sq() > f.radius.sq() {
+                errors.push(format!("site {:?}: off the field", s.id));
+            }
         }
         if self.waves.list.is_empty() {
             errors.push("waves.list: empty".into());
@@ -313,8 +349,11 @@ impl BattleConfig {
                 }
             }
         }
-        if !self.fleet.stages.iter().any(|s| s.name == self.arrival.stage) {
-            errors.push(format!("arrival.stage: no stage {:?}", self.arrival.stage));
+        if !self.fleet.stages.iter().any(|s| s.name == self.warships.stage) {
+            errors.push(format!("warships.stage: no stage {:?}", self.warships.stage));
+        }
+        if self.warships.combat_strength <= Fx::ZERO {
+            errors.push("warships.combat_strength: must be positive".into());
         }
         if self.fleet.yard_days.small == 0 || self.fleet.yard_days.big == 0 {
             errors.push("fleet.yard_days: must be positive".into());

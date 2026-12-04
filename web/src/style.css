@@ -4356,6 +4356,66 @@ button.go:hover:not(:disabled) {
   gap: 12px;
   overflow-y: auto;
 }
+/* The space battle screen (225, SpaceView.tsx): the field round Earth, readouts beside it. */
+.space {
+  display: flex;
+  gap: 12px;
+  height: 100%;
+  min-height: 520px;
+}
+.space-main {
+  flex: 1;
+  min-width: 0;
+  background: #04060c;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.space-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.space-side {
+  width: 340px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+.space-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.space-scout {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 0;
+  border-top: 1px solid var(--line);
+}
+.space-scout-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.space-where {
+  margin-left: auto;
+  color: var(--adv-swarm);
+  font-size: 12px;
+}
+.space-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.space-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
 .battle-read {
   display: flex;
   flex-direction: column;

@@ -508,6 +508,42 @@ The Forum, Once More
 
 You find Dr. Quinn on the forums again. She remains skeptical about your temporal claims, but you are soon planning Earth's defense together again.
 
+### `scenes:scouts_first.name` 3d1ce840
+
+First Contact
+
+### `scenes:scouts_first.slides.sc_1.text` 22a8fccc draft
+
+A ship nobody built drops out of empty space above Earth. It answers no hail, and it turns toward the cargo lanes.
+
+### `scenes:scouts_first.slides.sc_2.text` 697b7890 draft
+
+It tears through a convoy of Earth's freighters and trade ships, then drifts on, unhurried. None of your launches were among them.
+
+### `scenes:scouts_first.slides.sc_3.text` 73549592 draft
+
+Earth's governments call it what it is: hostile. Within the month the first shipyards are laying down warships.
+
+### `scenes:scouts_first.slides.sc_4.text` 1ec2fc55 draft
+
+It carries no weapons now. It watches where Earth's ships go and how they fight, and every day it stays, the swarm learns more.
+
+### `scenes:scouts_return.name` 4b2ac0e4
+
+The Scouts Return
+
+### `scenes:scouts_return.slides.sc_return.text` a949d894 draft
+
+The swarm's scouts are back, as you knew they would be. Earth calls them hostile and starts building warships again.
+
+### `scenes:scouts_wave.name` a11cd8af
+
+More Scouts
+
+### `scenes:scouts_wave.slides.sc_wave.text` edcddda9 draft
+
+More of the swarm's scouts drop in round Earth. Every day one stays, the swarm learns more about how humanity fights.
+
 ## Events (the activity feed and event modals)
 
 ### `events:boredom_bites.title` efbc3e50
@@ -1741,6 +1777,10 @@ Timeline
 ### `nav:earth_lab.name` b6fe9af2
 
 Earth Tech
+
+### `nav:space.name` 20eac5aa
+
+Space
 
 ### `nav:meta.name` 4f749de7
 

@@ -536,6 +536,22 @@ function drawShape(ctx: CanvasRenderingContext2D, def: Def, s: number, px: numbe
       ctx.fill();
       ctx.stroke();
       break;
+    case 'scout': // a thin open ring round an eye: it watches, it has no weapons
+    case 'surveyor': {
+      ctx.lineWidth = Math.max(1.2 * px, s * 0.16);
+      ctx.beginPath();
+      ctx.arc(0, 0, s, 0.35, Math.PI * 2 - 0.35);
+      ctx.stroke();
+      if (def.id === 'surveyor') {
+        ctx.beginPath();
+        ctx.arc(0, 0, 0.7 * s, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.arc(0.15 * s, 0, 0.38 * s, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
     case 'mothership': {
       ctx.globalAlpha = 0.14;
       ctx.fillStyle = '#ff4d3d';
@@ -615,6 +631,25 @@ function drawSpawn(ctx: CanvasRenderingContext2D, e: Extract<Effect, { t: 'spawn
   ctx.arc(e.at.x, e.at.y, e.size * (1 + 2.5 * k), 0, Math.PI * 2);
   ctx.stroke();
   ctx.globalAlpha = 1;
+}
+
+/** The field's backdrop, Earth and the Moon, and a unit type's silhouette, for the space
+ * battle screen (225, `SpaceView`), which draws the calendar's scouts and warships. */
+export function drawBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+  ctx.fillStyle = '#04060c';
+  ctx.fillRect(0, 0, w, h);
+  for (const s of STARS) {
+    ctx.globalAlpha = s.o;
+    ctx.fillStyle = '#cfd8ff';
+    ctx.beginPath();
+    ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+export { drawEarth, drawMoon };
+export function drawUnit(ctx: CanvasRenderingContext2D, defIdx: number, s: number, px: number, now: number, id: number): void {
+  drawShape(ctx, DEFS[defIdx], s, px, now, id);
 }
 
 /** A type's silhouette for the legend (a small canvas, facing +x). */

@@ -155,6 +155,29 @@ on the same days; a stretch moves the days. The full stretch is the multiplier `
 schedule stretch together; the schedule-only stretch and the multiplier are not ordered (which
 is larger depends on where the cap falls on the curve).
 
+## Scouts (draft: the `scouts` module, 225)
+
+Rules: [rules/scouts.md](rules/scouts.md). `S.` is `modules.scouts.params.`; the rows are
+`configs/battle.json`'s. Years `t` count from the timeline's first wave (`S.first_year`).
+
+- **Fleet.** `K = S.ship_points_per_year + S.ship_points_per_track · P` ship points a year,
+  `P` the Industry track's points (it rises `passive_per_day × 365` a year on its own, frozen
+  in a gap). With `c` the mix's mean ship cost, `r = K / c` ships a year and `N(t) ≈ ⌊r·t⌋`
+  (the first ship after `1/r` years). Shipyards shown: `K · S.yard_years / c`.
+- **Fire.** A ship's hull a year on a lone scout: `D = 365 · S.fight_seconds_per_day · cs ·
+  d̄`, `d̄` the mix's mean attack strength over targets, `cs` the warships' combat strength.
+- **A wave** of `k` scouts coming at `a` splits the fleet `k` ways; by `a + T` each has taken
+  `η · D · r · ((a+T)² − a²) / (2 · k · m)`, `η` the share of days ships sit at its site
+  (trips and jumps take the rest), `m = S.intel_rank_mult^rank`. With `h = H / (D · r)` (`H`
+  the row's hull, ship-years²), a scout escapes iff it lives `E = S.escape_years`.
+- **The targets** (Matt, 225): wave 1 (`a = 0`, production just started) most likely escapes:
+  `η·(E − 1/r)² / (2·k·m) < h` even at `k = 1`; wave 2 (`a` = 7 to 9 years) falls in about 5:
+  `(a+T)² = a² + 2·k·m·h/η` gives `T ≈ 5` at the mean `k`; later waves faster, as `N` grows
+  linearly in `a` while `m` gains a rank only per `S.intel_per_rank / (365 · S.intel_per_scout_day · k)`
+  years of a wave's life.
+- **Intel** after a wave of `k` living `T` years: `k · T · 365 · S.intel_per_scout_day`;
+  its rank `⌊intel / S.intel_per_rank⌋`. A fall zeroes it.
+
 ## Matt's targets (2026-12-01): targets, not built rules
 
 - A default lifetime (`L0`) is the baseline. Each faction's boredom trick reaches about

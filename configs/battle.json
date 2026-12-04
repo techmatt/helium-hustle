@@ -39,14 +39,16 @@
       { "kind": "burst", "strength": "40", "targets": 5, "reach": "130", "period": 4 } ] }
   ],
   "enemies": [
-    { "id": "drone", "name": "Drone", "hull": "12", "speed": "130", "boss": false, "abilities": [
+    { "id": "drone", "name": "Drone", "hull": "12", "speed": "130", "boss": false, "scout": false, "abilities": [
       { "kind": "burst", "strength": "4", "targets": 1, "reach": "40", "period": 2 } ] },
-    { "id": "lancer", "name": "Lancer", "hull": "90", "speed": "75", "boss": false, "abilities": [
+    { "id": "lancer", "name": "Lancer", "hull": "90", "speed": "75", "boss": false, "scout": false, "abilities": [
       { "kind": "beam", "strength": "10", "targets": 1, "reach": "160", "period": 1 } ] },
-    { "id": "mothership", "name": "Mothership", "hull": "2000", "speed": "40", "boss": true, "abilities": [
+    { "id": "mothership", "name": "Mothership", "hull": "2000", "speed": "40", "boss": true, "scout": false, "abilities": [
       { "kind": "beam", "strength": "60", "targets": 1, "reach": "280", "period": 1 },
       { "kind": "burst", "strength": "40", "targets": 6, "reach": "170", "period": 4 },
-      { "kind": "missiles", "strength": "40", "targets": 8, "reach": "420", "period": 20 } ] }
+      { "kind": "missiles", "strength": "40", "targets": 8, "reach": "420", "period": 20 } ] },
+    { "id": "scout", "name": "Scout", "hull": "400", "speed": "260", "boss": false, "scout": true, "abilities": [] },
+    { "id": "surveyor", "name": "Surveyor", "hull": "800", "speed": "180", "boss": false, "scout": true, "abilities": [] }
   ],
   "waves": {
     "lead_ticks": 20,
@@ -55,9 +57,9 @@
     "stagger_ticks": 20,
     "list": [
       { "entries": 2, "units": [ { "unit": "drone", "count": 30 } ] },
-      { "entries": 3, "units": [ { "unit": "lancer", "count": 4 }, { "unit": "drone", "count": 60 } ] },
+      { "entries": 3, "units": [ { "unit": "scout", "count": 1 }, { "unit": "lancer", "count": 4 }, { "unit": "drone", "count": 60 } ] },
       { "entries": 3, "units": [ { "unit": "lancer", "count": 8 }, { "unit": "drone", "count": 90 } ] },
-      { "entries": 4, "units": [ { "unit": "lancer", "count": 12 }, { "unit": "drone", "count": 120 } ] },
+      { "entries": 4, "units": [ { "unit": "surveyor", "count": 1 }, { "unit": "lancer", "count": 12 }, { "unit": "drone", "count": 120 } ] },
       { "entries": 4, "units": [ { "unit": "mothership", "count": 1 }, { "unit": "lancer", "count": 16 }, { "unit": "drone", "count": 140 } ] }
     ]
   },
@@ -78,5 +80,14 @@
       { "name": "full", "types": ["picket", "cutter", "hornet", "tender", "ranger", "carrier", "dreadnought", "ark"], "mix": { "picket": 2, "cutter": 1, "hornet": 2, "tender": 2, "ranger": 1, "carrier": 1, "dreadnought": 1, "ark": 2 } }
     ]
   },
-  "arrival": { "industry": "1.5", "combat_strength": "1", "opening_year": 2170, "stage": "early" }
+  "sites": [
+    { "id": "low_orbit", "name": "Low orbit", "x": "100", "y": "30" },
+    { "id": "high_orbit", "name": "High orbit", "x": "-150", "y": "-200" },
+    { "id": "l1", "name": "L1", "x": "290", "y": "-290" },
+    { "id": "moon", "name": "The Moon", "x": "366", "y": "-366" },
+    { "id": "l2", "name": "L2", "x": "440", "y": "-440" },
+    { "id": "l4", "name": "L4", "x": "-134", "y": "-500" },
+    { "id": "l5", "name": "L5", "x": "500", "y": "134" }
+  ],
+  "warships": { "combat_strength": "1", "stage": "early" }
 }

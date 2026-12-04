@@ -97,7 +97,8 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   run `python scripts/set_golden.py` (a release build first: background it), which writes the
   golden constants into `crates/hh-core/src/tests/mod.rs` and `scripts/wasm-smoke.mjs` (never
   type them); then the sim players' pins (below).
-- **What moves which constant:** the content and config hashes move with any `content/` byte or
+- **What moves which constant:** the content hash moves with any `content/` or
+  `configs/battle.json` byte (the game plays its rows), the config hash with any
   `configs/baseline.json` value; the fingerprint only with play the golden game reaches. So an
   edit that plays the same (a description) runs `set_golden.py` alone: no bump, no row.
 - **The sim players' pinned games** live in `crates/hh-sim/tests/cli.rs`. Run `cargo test-all

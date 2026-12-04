@@ -76,7 +76,10 @@ The enemy: **drones** (hull 12, a sting at 40), **lancers** (hull 90, a laser at
 the **mothership** (hull 2,000, laser, flak at 6 and missiles at 8, reach to 420). Waves:
 30 drones; then 4/8/12 lancers with 60/90/120 drones; then the mothership, 16 lancers and
 140 drones. Flak and missiles spread their strength over K, so they are weak on the
-mothership: that is their role, thinning the swarm.
+mothership: that is their role, thinning the swarm. **Scouts** (225) are enemy rows marked
+`scout`, with no abilities (a check): the **Scout** (hull 400, speed 260, an amber open ring round an eye) and
+the **Surveyor** (hull 800, speed 180, bigger, orange, a second ring). Wave 2 brings a scout, wave 4 a
+surveyor; on the calendar they come before the arrival ([rules/scouts.md](../rules/scouts.md)).
 
 ## The fleet function
 
@@ -133,19 +136,32 @@ wave 3; 30 ships of the full mix beat the mothership on most seeds.
   scenery. A fall turns Earth red with the swarm on it; a win scatters the swarm. The end
   panel gives the result's fingerprint (hh-sim's for the same inputs).
 
-## Integration (Matt's to decide, but where 216 set it)
+## The Space screen (225, placeholder)
 
-The arrival's inputs are `configs/battle.json`'s `arrival` block (industry, combat strength,
-opening year, unlocked stage: 209's Early fleet placeholders), built up to the arrival year
-(`battle::fleet::arrival_start`, wasm `battle_arrival`; `hh-sim timelines` plays it).
+`SpaceView.tsx`, a takeover; the game runs on behind. First Contact's slides end on it; after
+that the `space` nav tile (from the career's first scout) and the left column's swarm row
+(while scouts are here) open it. It draws the engine's `swarm` view on the calendar: the
+battle config's `sites` round Earth and the Moon, each scout (pulsing, a hull bar) and each
+warship at its site or tweened along its trip, turned toward its target. The side panel:
+intel, its rank and the swarm's strength; each scout's site, hull, damage a day and years
+until it teleports away; Earth's ship points, the next ship, the shipyards (display only)
+and the fleet by type; the scouts gone. Nothing on it is an action: targeting is automatic.
+The Adversaries panel's Swarm card shows intel and the scouts.
 
-- **What feeds industry a day**: placeholder, the config. Candidates: a share of the
-  base's production, a resource stockpiled for the fleet.
+## Integration (Matt's to decide, but where 216 and 225 set it)
+
+The arrival's inputs are the timeline's own warships and the swarm's strength from its intel
+rank (`TimelineEnd.fleet`, `swarm_strength`; `battle::fleet::arrival_start`, wasm
+`battle_arrival`; `hh-sim timelines` plays it). Enemy hull and fire are multiplied by that
+strength; `configs/battle.json`'s `warships` block sets the stage and combat strength.
+
+- **What feeds the fleet**: ship points a year from the first scout, plus Earth Tech's
+  Industry ([rules/scouts.md](../rules/scouts.md)); ships built in the stage's mix.
 - **What feeds combat strength**: placeholder, the config. Candidates: research, Earth Tech.
 - **What opens the panel**: the arrival (216). At a fall the battle takes over, joined at once
   and played fast to the loss, with the fall's recorded seed; then the fall's scene and the
   timeline summary. The cheats button still opens the mock.
 - **What unlocks types**: placeholder, the config's stage. Candidates: research or projects.
-- **What a timeline keeps**: placeholder, nothing. Candidates: yards, or the fleet itself.
+- **What a timeline keeps**: nothing; a fall wipes the fleet and intel.
 - **What a loss costs**: the fall, the temporal reset ([rules/timeline.md](../rules/timeline.md)).
   Act 2's battle is unwinnable for now. How the opening year relates to the run: open.

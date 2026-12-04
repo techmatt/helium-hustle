@@ -485,15 +485,15 @@ pub fn battle_fleet(config_json: &str, input_json: &str) -> Result<String, JsVal
     hh_core::battle::fleet::build_fleet(&r.cfg, &input).map(|f| to_json(&f)).map_err(err)
 }
 
-/// The battle at Act 2's arrival (216, `hh_core::battle::fleet::arrival_start`): the
-/// `BattleStart` of the config's arrival placeholders, built up to `arrival_year`, with a
-/// fall's `battle_seed`.
+/// The battle at Act 2's arrival (216; 225, `hh_core::battle::fleet::arrival_start`): the
+/// `BattleStart` of a fall's record: `fleet_json` its warships (a list of type ids, in the
+/// order they joined), `swarm_strength` the swarm's (an `Fx` string), its `battle_seed`.
 #[wasm_bindgen]
-pub fn battle_arrival(config_json: &str, arrival_year: i32, days_per_year: i32, seed: u32) -> Result<String, JsValue> {
+pub fn battle_arrival(config_json: &str, fleet_json: &str, swarm_strength: &str, seed: u32) -> Result<String, JsValue> {
     let r = battle_rules(config_json)?;
-    hh_core::battle::fleet::arrival_start(&r.cfg, arrival_year.into(), days_per_year.into(), seed.into())
-        .map(|s| to_json(&s))
-        .map_err(err)
+    let fleet: Vec<String> = parse(fleet_json, "fleet")?;
+    let strength = hh_core::Fx::parse(swarm_strength).map_err(err)?;
+    Ok(to_json(&hh_core::battle::fleet::arrival_start(&r.cfg, &fleet, strength, seed.into())))
 }
 
 /// A whole battle (`hh_core::battle::play`): `start_json` is a `BattleStart` (its seed a
