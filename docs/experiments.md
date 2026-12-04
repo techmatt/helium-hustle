@@ -141,9 +141,9 @@ untangling them (one variant deadlocked every career). A paired before/after use
 `--first-seed`; the seed-to-seed spread of run-1 project completion is wide (fresh seed triples of one player
 differ by as much), so a 3-seed difference of one or two cases is noise.
 
-**Ship cost reads** (`experiments/results/238_mixed_fleets/calib.py`, `hh-sim battle
-arrival`, 6 threads; 238's `pipeline.py` runs a trial config end to end; a 900-ship grid
-costs ~6×): singles about 1 min, a few mixes about 1 min, with leave-one-out
+**Ship cost reads** (`experiments/results/239_fewer_stronger_ships/calib.py` at 239's ×3
+scale, `ANCHOR` the fair Picket; `hh-sim battle arrival`, 6 threads; a played check:
+`hh-sim timelines --timelines 3`, run from the repo root): singles about 1 min, a few mixes about 1 min, with leave-one-out
 about 3. The default mixes grid steps about 23% a budget, so a mix difference under that
 is confirmed on a finer grid around its B50 (`--budgets 200,600,14`; 236's 16% "gain" was
 1% there).

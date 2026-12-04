@@ -33,6 +33,7 @@ mixes on a finer budget grid), 3871-3886 (237: timeline 1's own fleet at the arr
 the slower Earth Tech), 3887-3890 (237: Earth Tech reached at the arrival in played
 timelines 1 and 2, `hh-sim timelines`), 3891-3906 (238: counters and pairs, the cost
 refit's fresh singles and drawn mixes at intel rank 5, and timeline 1's own fleet at the arrival; *sup.*),
-3907-3922 (238: the same on the four-role counter table, Matt's message 7719).
+3907-3922 (238: the same on the four-role counter table, Matt's message 7719),
+3923-3938 (239: fewer, stronger units: singles, drawn mixes at rank 5, played timelines 1-3).
 
-Next free: 3923
+Next free: 3939

@@ -1,0 +1,11 @@
+type           cost     n1     n2    n50      B1      B2     B50
+picket         5100   32.0   70.5  123.0    163k    360k    627k
+cutter         8850   20.0   33.3   59.7    177k    295k    528k
+hornet        10500   14.7   27.5   48.8    155k    289k    512k
+tender         5100   30.0   59.7   96.4    153k    304k    492k
+ranger         7500   21.4   36.5   44.0    160k    274k    330k
+carrier       32550    5.5    9.5   17.5    179k    308k    570k
+dreadnought   54150    3.2    5.1    8.4    173k    277k    456k
+ark           21600    8.4   14.5   22.9    181k    314k    495k
+FIT {"picket": 5200, "cutter": 9900, "hornet": 10850, "tender": 5250, "ranger": 9050, "carrier": 30300, "dreadnought": 56850, "ark": 20850}
+EXIT 0

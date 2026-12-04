@@ -208,8 +208,8 @@
       "params": {
         "repair_days": 730,
         "wave_gap_repairs": "0.5",
-        "intel_extra": { "lancer": 2 },
-        "intel_extra_cap": 12
+        "intel_extra": { "lancer": 1 },
+        "intel_extra_cap": 4
       }
     }
   }

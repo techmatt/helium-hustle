@@ -1,0 +1,9 @@
+  arrival wave 1 (2200): won, 15 of 25 ships left, 240 ticks, fingerprint 31cfd5787e69cdd8
+  arrival wave 2 (2201): lost, 0 of 15 ships left, 111 ticks, fingerprint b946a8c389342e8c
+  scouts: 11 (#1 w1 scout 2160 escaped 7.000000y, #2 w2 scout 2167 escaped 7.000000y, #3 w3 scout 2175 escaped 7.000000y, #4 w3 scout 2175 escaped 7.000000y, #5 w3 scout 2175 escaped 7.000000y, #6 w4 scout 2184 destroyed 2.600000y, #7 w5 scout 2191 destroyed 2.000000y, #8 w6 surveyor 2199 here 1.900000y, #9 w6 scout 2199 here 1.900000y, #10 w6 scout 2199 here 1.900000y, #11 w6 surveyor 2199 here 1.900000y); intel rank 3 (x1.331000); fleet 25 ships at the arrival
+  arrival wave 1 (2200): won, 25 of 35 ships left, 142 ticks, fingerprint ad1bb53e0360c761
+  arrival wave 2 (2201): lost, 0 of 26 ships left, 130 ticks, fingerprint e49cd2636dc590ef
+  scouts: 10 (#1 w1 scout 2160 destroyed 3.100000y, #2 w2 scout 2168 destroyed 3.500000y, #3 w2 scout 2168 destroyed 4.100000y, #4 w3 scout 2176 destroyed 4.200000y, #5 w3 scout 2176 destroyed 5.600000y, #6 w3 scout 2176 destroyed 5.700000y, #7 w3 scout 2176 destroyed 6.300000y, #8 w4 scout 2184 destroyed 1.400000y, #9 w5 scout 2193 destroyed 1.500000y, #10 w5 surveyor 2193 destroyed 2.800000y); intel rank 2 (x1.210000); fleet 35 ships at the arrival
+  arrival wave 1 (2200): won, 23 of 37 ships left, 178 ticks, fingerprint 232daaf6b0fef7f4
+  arrival wave 2 (2201): lost, 0 of 24 ships left, 121 ticks, fingerprint 03ac102594e695c5
+  scouts: 11 (#1 w1 scout 2160 escaped 7.000000y, #2 w1 scout 2160 escaped 7.000000y, #3 w1 scout 2160 escaped 7.000000y, #4 w1 scout 2160 escaped 7.000000y, #5 w2 scout 2168 destroyed 2.500000y, #6 w3 scout 2176 destroyed 1.700000y, #7 w4 scout 2184 destroyed 5.300000y, #8 w4 scout 2184 destroyed 4.000000y, #9 w4 scout 2184 destroyed 5.600000y, #10 w4 scout 2184 destroyed 4.400000y, #11 w5 scout 2193 destroyed 1.000000y); intel rank 3 (x1.331000); fleet 37 ships at the arrival

@@ -337,7 +337,7 @@ export class FieldRenderer {
 }
 
 /** A unit's least size on screen (pixels), so a zoomed-out field still reads. */
-const minSize = (def: Def): number => (def.boss ? 24 : def.big ? 12 : def.human ? 7 : def.id === 'drone' ? 3.6 : 6);
+const minSize = (def: Def): number => (def.boss ? 24 : def.big ? 14 : def.human ? 8.5 : def.id === 'drone' ? 4.6 : 7.5);
 
 export const KIND_COLOR: Record<AbilityKind, string> = {
   burst: '#ffe08a',

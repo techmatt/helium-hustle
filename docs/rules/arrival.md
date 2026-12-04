@@ -25,9 +25,17 @@ when one side is wiped out (the mothership's fall ends its wave); one not over b
 
 **Patterns.** Each wave's units come in at evenly spaced entry points round the field's edge,
 the first at a seeded angle and each nudged by up to a quarter of the spacing: `point` (one
-entry), `vectors` (2 or 3) or `spread` (8 or more). Wave 1 comes at one point (a Scout, 30
-Lancers, 90 Drones: the Scout since 236, so every wave fields three rows or more), wave 2 spread over 12 (a Scout, 60 Lancers, 180 Drones), wave 3 down 3 vectors (a
-Surveyor, the mothership, 120 Lancers, 270 Drones).
+entry), `vectors` (2 or 3) or `spread` (8 or more). Wave 1 comes at one point (a Scout,
+Lancers and Drones: the Scout since 236, so every wave fields three rows or more), wave 2
+spread over 12 (a Scout and twice wave 1's Lancers and Drones), wave 3 down 3 vectors (a
+Surveyor, the mothership, four times wave 1's Lancers and three times its Drones).
+
+**Scale (239).** Matt's budget ([../rulings/battle.md](../rulings/battle.md), *Scale*): about
+40 Earth ships and 150 swarm units a battle at most. Each ship and each Drone and Lancer stands
+for three of 238's: three times the hull and fire, a third as many (the one-off mothership,
+Scout and Surveyor as they were), and each pair's reach × √3 so a ship covers as many partners.
+Intel's extra Lancers are whole units: 1 a rank, at most 4 (a third of 238's 2 and 12, rounded
+up, so ranks 1 to 5 add a little more than 238's did).
 
 **Earth falls** when its fleet is wiped out (an empty fleet loses at once) or a wave is
 unfinished: the timeline ends
@@ -80,40 +88,40 @@ too, so every single type meets a role it is low on in every wave.
 beside them), a Ranger the Hornets near it, and a Tender mends big ships near it faster. Big
 ships still screen the small (235).
 
-## Ship costs (233; 236; 238)
+## Ship costs (233; 236; 238; 239)
 
 A ship's `cost` (production points, `configs/battle.json`) tracks its worth in the arrival
 battle: each single-type fleet needs about the same points to beat the waves, but for the
 start's pair, Picket and Cutter, worse value per point (Matt, 236 and 238: noticeably worse,
 a dramatic change fine). Calibrated with `hh-sim battle arrival` (these waves and repair; intel
-fixed, nothing built between waves) at intel rank 5, the median at a played timeline 1's
-arrival, on 16 seeds. `n1`, `n2`, `n50`: the ships that beat wave 1, waves 1-2, all three on
-half the seeds. A type's fair cost is 1500 × the Picket's geometric mean of the three over the
-type's (the fair Picket 1500); Picket and Cutter cost their fair cost × 1.15 (a placeholder).
-Counters make the waves weigh differently per type, so a type's points to beat all three
-waves now spread more round the mean than the fit's three-wave average does.
-The fit is on tuning seeds 1-16; fresh seeds 3907-3922 (238):
+fixed, nothing built between waves) at intel rank 5 on 16 seeds. `n1`, `n2`, `n50`: the ships
+that beat wave 1, waves 1-2, all three on half the seeds. A type's fair cost is the anchor ×
+the Picket's geometric mean of the three over the type's; Picket and Cutter cost their fair
+cost × 1.15 (a placeholder). The anchor (the fair Picket) is 3600 since 239: 1500 × 2.4, not
+× 3, since the ×3 rescale isn't exact (fewer, stronger swarm units hit the start's pair
+hardest) and 2.4 holds Earth's strength per point (the drawn mix's points to win, and later
+timelines' wave 1 wins, as in 238). Single-type fleets here are a measuring tool, not held to
+the 40-ship budget (message 7750). The fit is on tuning seeds 1-16; fresh seeds 3923-3938:
 
 | Type | Cost | n1 | n2 | n50 | Points to win (n50 × cost) |
 |---|---|---|---|---|---|
-| Picket | 1700 | 81 | 179 | 338 | 575k |
-| Cutter | 2950 | 57 | 96.5 | 186 | 550k |
-| Hornet | 3500 | 41 | 76 | 134.5 | 471k |
-| Tender | 1700 | 81 | 153 | 264 | 449k |
-| Ranger | 2500 | 68 | 113.5 | 140 | 349k |
-| Carrier | 10850 | 14 | 22 | 44 | 481k |
-| Dreadnought | 18050 | 9 | 14.5 | 25 | 451k |
-| Ark | 7200 | 21 | 36 | 63 | 451k |
+| Picket | 4150 | 32.8 | 71 | 123 | 510k |
+| Cutter | 7900 | 20.9 | 35 | 60.1 | 475k |
+| Hornet | 8700 | 14.8 | 27.7 | 48.8 | 425k |
+| Tender | 4200 | 31.5 | 60.4 | 91.3 | 384k |
+| Ranger | 7200 | 21.5 | 36.5 | 46.2 | 333k |
+| Carrier | 24250 | 5.5 | 9.5 | 17.5 | 424k |
+| Dreadnought | 45500 | 2.9 | 5 | 8.5 | 385k |
+| Ark | 16700 | 8.3 | 14.9 | 23.2 | 387k |
 
-Picket and Cutter need about 26% and 20% more points than the unlocked types' mean (457k).
+Picket and Cutter need about 31% and 22% more points than the unlocked types' mean (390k).
 The Ranger is the fit's outlier: dear on wave 1, cheap on wave 3.
 
 **Mixes.** Production's own mix (each type's points share as the draw gives it, every type
-open) needs 270k with every multiplier 1 and 264k at timeline 1's arrival multipliers (track
-types at 2.5): 23-24% fewer points than the best single type (Ranger) and about 40% fewer than
-the mean one; the start's pair alone needs 416k. Before 238 the same mix needed 10-15% more
-than the best single type. Figures and the counters' and pairs' trials:
-`experiments/results/238_mixed_fleets/` (earlier: `235_formation_fix/`, `236_fleet_production/`).
+open) needs 265k with every multiplier 1 and 264k at timeline 1's arrival multipliers (track
+types at 2.5): 20-21% fewer points than the best single type (Ranger), about 30 ships; the
+start's pair alone needs 364k. Figures: `experiments/results/239_fewer_stronger_ships/`
+(earlier: `238_mixed_fleets/`, `236_fleet_production/`).
 
 **Production** (236) draws each ship from the open types, cheap ones more often and a
 track's own as it advances ([scouts.md](scouts.md), *Production*); the warships cheat draws
@@ -131,8 +139,8 @@ None. The debug timeline's cheats ([README.md](README.md#cheats)): `warships {co
 |---|---|---|---|
 | `repair_days` | 730 | 1 to 100000 | Calendar days a warship takes to mend from no hull to full after an arrival wave (every ship at once). |
 | `wave_gap_repairs` | 0.5 | 0 to 100 | The gap from one arrival wave to the next, in full repairs (repair_days): 0.5 is half a full repair, at least a day. |
-| `intel_extra` | lancer 2 | 0 to 1000 | Units of each named enemy type each intel rank adds to every arrival wave. |
-| `intel_extra_cap` | 12 | 0 to 100000 | The most units intel adds to one arrival wave. |
+| `intel_extra` | lancer 1 | 0 to 1000 | Units of each named enemy type each intel rank adds to every arrival wave. |
+| `intel_extra_cap` | 4 | 0 to 100000 | The most units intel adds to one arrival wave. |
 <!-- /params -->
 
 ## Content

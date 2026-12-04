@@ -101,9 +101,15 @@ fn the_first_scout_comes_in_2160_and_starts_production() {
     assert_eq!(sw.scouts.len(), 1, "timeline 1's first wave is a single scout");
     let v = r.view(&g).swarm.expect("the battle screen opens at the first scout");
     assert_eq!((v.waves, v.rank), (1, 0));
-    // Three years on, ship points (ramping with Earth concern) have built warships.
-    calendar_to(&r, &mut g, first + 3 * r.p.economy.days_per_year as u64);
-    assert!(!g.saga.timeline.as_ref().unwrap().swarm.ships.is_empty(), "warships are built");
+    // Ship points (ramping with Earth concern) build warships within a few years (239: a ship
+    // costs three times 238's, so the first comes later than 238's three years).
+    let mut years = 0;
+    while g.saga.timeline.as_ref().unwrap().swarm.ships.is_empty() && years < 20 {
+        years += 1;
+        calendar_to(&r, &mut g, first + years * r.p.economy.days_per_year as u64);
+    }
+    println!("the first warship within {years} years");
+    assert!(years <= 10, "warships are built: none in {years} years");
 }
 
 /// Done-when (225): the first scout escapes after 7 years with intel risen; a later one is
@@ -221,7 +227,8 @@ fn a_later_timeline_builds_from_its_first_day() {
     let t = g.saga.timeline.as_ref().unwrap();
     assert_eq!((t.number, t.day, t.swarm.concern_since), (2, 0, Some(0)), "the bar runs from 2100");
     assert_eq!(t.swarm.concern, p.concern_max * p.concern_start, "back to 10% after the fall");
-    let years = 20;
+    // 239: a ship costs three times 238's, so the first comes later than 238's 20 years.
+    let years = 40;
     calendar_to(&r, &mut g, years * r.p.economy.days_per_year as u64);
     let sw = &g.saga.timeline.as_ref().unwrap().swarm;
     assert!(sw.concern >= p.concern_max * p.concern_start + p.concern_per_day.mul_int(years as i64 * r.p.economy.days_per_year));
@@ -298,7 +305,7 @@ fn unlocks_mean_fewer_starter_ships_and_more_types() {
         by
     };
     let starters = |by: &Counts| by.get("picket").copied().unwrap_or(0) + by.get("cutter").copied().unwrap_or(0);
-    for seed in [3, 4] {
+    for seed in [3, 4, 5] {
         let none = at_arrival(&[], seed);
         let some = at_arrival(&["space", "industry"], seed);
         println!("seed {seed}: nothing unlocked {none:?}; Space and Industry {some:?}");

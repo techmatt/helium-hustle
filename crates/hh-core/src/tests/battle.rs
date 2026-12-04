@@ -121,9 +121,14 @@ fn the_fleet_follows_its_closed_form() {
     assert!(g.yards.len() > 1 && g.ships.len() > 50, "{} yards, {} ships", g.yards.len(), g.ships.len());
     // Ships are listed as they join, so the fleet on any day is a prefix of the next day's:
     // a big ship built slower than the small ones after it doesn't take an earlier place.
-    let middle = FleetInput { industry: Fx::from_int(20), unlocked: start_types(&r, &["hornet", "tender", "carrier"]), ..input.clone() };
-    let m = build_fleet(&r.cfg, &middle).unwrap();
-    assert!(m.ships.iter().any(|s| r.cfg.ship(&s.ship).unwrap().size == Size::Big), "a big ship is built");
+    // 239: fleets a third the size, so the first seed whose draw builds a big ship.
+    let m = (1..=10)
+        .map(|seed| {
+            let middle = FleetInput { industry: Fx::from_int(20), unlocked: start_types(&r, &["hornet", "tender", "carrier"]), seed, ..input.clone() };
+            build_fleet(&r.cfg, &middle).unwrap()
+        })
+        .find(|m| m.ships.iter().any(|s| r.cfg.ship(&s.ship).unwrap().size == Size::Big))
+        .expect("a big ship is built");
     assert!(m.ships.windows(2).all(|w| w[0].day <= w[1].day), "in the order they join");
     // Locked types are never built.
     let full = FleetInput { unlocked: all_types(&r), ..rich };
@@ -139,13 +144,14 @@ fn no_fleet_loses_at_once() {
     assert_eq!((res.outcome.as_str(), res.wave, res.ticks), ("lost", 0, 1));
 }
 
-/// The bars (209, 232's three waves played straight through, no repair between): 10 early
-/// ships fall in wave 1; 160 of the full set beat the mothership on most seeds.
+/// The bars (209, 232's three waves played straight through, no repair between): 3 early
+/// ships fall in wave 1; 54 of the full set beat the mothership on most seeds (239: a third
+/// of 232's 10 and 160, every unit three times as strong).
 #[test]
 fn the_bars_hold() {
     let r = rules();
-    let early = first_ships(&r, &start_types(&r, &[]), 10);
-    let full = first_ships(&r, &all_types(&r), 160);
+    let early = first_ships(&r, &start_types(&r, &[]), 3);
+    let full = first_ships(&r, &all_types(&r), 54);
     let (mut fell_early, mut won) = (0, 0);
     for seed in 1..=20 {
         let a = play(&r, &start(early.clone(), seed)).unwrap();
@@ -153,8 +159,8 @@ fn the_bars_hold() {
         let b = play(&r, &start(full.clone(), seed)).unwrap();
         won += u32::from(b.outcome == "won");
     }
-    assert!(fell_early == 20, "10 early ships fell in wave 1 on {fell_early} of 20");
-    assert!(won >= 14, "160 ships of the full set won on {won} of 20");
+    assert!(fell_early == 20, "3 early ships fell in wave 1 on {fell_early} of 20");
+    assert!(won >= 14, "54 ships of the full set won on {won} of 20");
 }
 
 #[test]

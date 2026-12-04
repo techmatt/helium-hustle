@@ -19,14 +19,16 @@ battle model: [ui/battle.md](../ui/battle.md).
   **Costs** (Dec 3, 233): a ship's cost tracks its usefulness in battle (weak and
   plentiful, strong and rare; a diverse fleet able to win; no type mandatory, healing
   especially); wave sizes and spacing are not moved to tune outcomes. *(defaults, 233,
-  amendment 7404)* Picket anchored at 1500; costs only, no stat changes; usefulness is the
+  amendment 7404)* Picket anchored at 1500 (3600 since 239's rescale, which holds Earth's
+  strength per point); costs only, no stat changes; usefulness is the
   points to beat waves 1, 1-2 and 1-3 on half the seeds at the typical arrival's intel rank;
   leave-one-out per mix reported. **The win** (message 7409): after wave 3 is won the Act 2
   ending forces a temporal reset (outcome `won`), the next timeline starting in Act 3; Acts
   3 to 5's draft quests stay as they are. **Repair** (message 7411): one calendar rate for
   every ship, the gap half of `repair_days`, no separate 10-20% layer. *(defaults, 232)*
-  `repair_days` 730 (gap a year); wave sizes 30/90, 60/180, 120/270 Lancers/Drones, sized
-  so timeline 1's own fleet falls in wave 1; intel adds 2 Lancers a rank, at most 12; a
+  `repair_days` 730 (gap a year); wave sizes sized so timeline 1's own fleet falls in wave 1
+  (since 239 a third of 232's, each unit three times as strong); intel adds Lancers a rank, up
+  to a cap; a
   forced retirement after the arrival has no gap (overriding the one-gap ruling of
   2026-11-24 for this case, [projects.md](projects.md)); a wave unfinished at the battle's
   tick limit counts as lost (none seen in reads); the unlock thresholds.
@@ -39,7 +41,7 @@ battle model: [ui/battle.md](../ui/battle.md).
   dramatically, worse, including slightly less value per unit of industry. Swarm waves
   fielding one or two rows mix in rows already defined (no new swarm types). *(defaults,
   236)* A cost-weighted draw, not a yard model (shipyards stay display only); every weight a
-  placeholder; the start's pair costs 15% over its fair cost (the fair Picket still 1500);
+  placeholder; the start's pair costs 15% over its fair cost (the fair Picket still the anchor);
   wave 1 gains a Scout. One draw replaces 232's build mix and the mock's stages.
 - **Mixed fleets (Matt, 2026-12-04; 238; design doc, Storyline tab, Act 2 build table row C;
   [rules/arrival.md](../rules/arrival.md)).** Mixed fleets beat single types in two ways.
@@ -60,3 +62,13 @@ battle model: [ui/battle.md](../ui/battle.md).
   the best single type. **Roles** (message 7719): "one or two" counts roles, not rows: swarm
   (Drone), line (Lancer), heavy (mothership) and fast (the weaponless Scout and Surveyor), the
   fast role on light, quick types, never a big hull such as the Dreadnought.
+- **Scale (Matt, 2026-12-04; 239; design doc, Storyline tab, Act 2 build table row C;
+  [rules/arrival.md](../rules/arrival.md)).** Swarms can be big, while Earth's ships are
+  fewer, with more power per unit; the goal is a battle that looks beautiful and feels epic.
+  **Placeholder budget:** Earth fields at most about 40 ships in any battle, a swarm wave at
+  most about 150 units: a budget for counts, not a target. The budget binds played arrivals
+  and the winning mixes, not offline calibration grids (single-type fleets are a measuring
+  tool, reported; message 7750). No spatial index. *(defaults, 239)* One factor, 3, on both
+  sides: every ship's hull and fire, and the Drone's and Lancer's with a third as many a
+  wave; the one-off mothership, Scout and Surveyor unchanged; pair reaches × √3 (each ship
+  stands for three); ships and swarm units drawn about 1.2 times the size.

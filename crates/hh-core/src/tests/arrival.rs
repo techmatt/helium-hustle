@@ -159,7 +159,7 @@ fn ships_built_between_waves_join_the_next_at_full_hull() {
     t.swarm.concern_since = Some(t.day);
     t.swarm.concern = r.p.scouts.concern_max;
     // A head start: a year of the base industry pays for less than one ship.
-    t.swarm.points = Fx::from_int(3000);
+    t.swarm.points = Fx::from_int(9000);
     r.advance(&mut g, arrival::gap_days(&r));
     let t = g.saga.timeline.as_ref().unwrap();
     assert_eq!(t.battle.fights.len(), 2);

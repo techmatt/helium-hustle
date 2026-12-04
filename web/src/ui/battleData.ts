@@ -83,19 +83,22 @@ export const num = (fx: string): number => Number(fx);
 export const FIELD = Object.fromEntries(Object.entries(battleConfig.field).map(([k, v]) => [k, Number(v)])) as Record<string, number>;
 
 /** How each type is drawn: its color (humanity's in cool and green families, the enemy's in
- * reds and ambers) and its silhouette's size in field units. */
+ * reds and ambers) and its silhouette's size in field units. Since 239 every ship and every
+ * Drone and Lancer is three times 238's (fewer, stronger units), drawn about 1.2 times the
+ * size (Picket 11 → 13.5; larger crowds the formation's slots); the Scout and Surveyor are
+ * unchanged, and the mothership grew (48 → 60) to stay well above the Dreadnought. */
 export const LOOK: Record<string, { color: string; trim: string; size: number }> = {
-  picket: { color: '#7fe3ff', trim: '#e8fbff', size: 11 },
-  cutter: { color: '#5fb0ff', trim: '#d8ecff', size: 12 },
-  hornet: { color: '#ffd35f', trim: '#fff2c4', size: 12 },
-  tender: { color: '#6fe08a', trim: '#e0ffe8', size: 12 },
-  ranger: { color: '#c39bff', trim: '#f0e6ff', size: 14 },
-  carrier: { color: '#4f8ff0', trim: '#cfe2ff', size: 28 },
-  dreadnought: { color: '#b8c6dc', trim: '#ffffff', size: 32 },
-  ark: { color: '#47c46a', trim: '#d4ffe0', size: 28 },
-  drone: { color: '#ff4d3d', trim: '#ff9a8a', size: 5.5 },
-  lancer: { color: '#ff8a3d', trim: '#ffd2a8', size: 11 },
-  mothership: { color: '#5a0f14', trim: '#ff4d3d', size: 48 },
+  picket: { color: '#7fe3ff', trim: '#e8fbff', size: 13.5 },
+  cutter: { color: '#5fb0ff', trim: '#d8ecff', size: 14.5 },
+  hornet: { color: '#ffd35f', trim: '#fff2c4', size: 14.5 },
+  tender: { color: '#6fe08a', trim: '#e0ffe8', size: 14.5 },
+  ranger: { color: '#c39bff', trim: '#f0e6ff', size: 17 },
+  carrier: { color: '#4f8ff0', trim: '#cfe2ff', size: 33 },
+  dreadnought: { color: '#b8c6dc', trim: '#ffffff', size: 38 },
+  ark: { color: '#47c46a', trim: '#d4ffe0', size: 32 },
+  drone: { color: '#ff4d3d', trim: '#ff9a8a', size: 7 },
+  lancer: { color: '#ff8a3d', trim: '#ffd2a8', size: 13.5 },
+  mothership: { color: '#5a0f14', trim: '#ff4d3d', size: 60 },
   scout: { color: '#ffb03d', trim: '#fff0c8', size: 10 },
   surveyor: { color: '#e06a3a', trim: '#ffd8b8', size: 16 },
 };

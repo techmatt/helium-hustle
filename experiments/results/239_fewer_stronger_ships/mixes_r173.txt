@@ -1,0 +1,4 @@
+mix             drop               B1      B2     B50    dB50
+drawn_flat                       209k    209k    338k        
+drawn_2200                       189k    210k    328k        
+EXIT 0

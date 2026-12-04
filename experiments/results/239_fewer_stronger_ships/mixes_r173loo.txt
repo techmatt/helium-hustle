@@ -1,0 +1,11 @@
+mix             drop               B1      B2     B50    dB50
+drawn_flat                       209k    209k    338k        
+drawn_flat      picket           189k    213k    337k     -0%
+drawn_flat      cutter           190k    205k    330k     -2%
+drawn_flat      hornet           188k    247k    381k    +13%
+drawn_flat      tender           188k    210k    338k     -0%
+drawn_flat      ranger           191k    220k    361k     +7%
+drawn_flat      carrier          179k    225k    357k     +6%
+drawn_flat      dreadnought      153k    195k    327k     -3%
+drawn_flat      ark              189k    226k    345k     +2%
+EXIT 0

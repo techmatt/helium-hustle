@@ -75,26 +75,27 @@ tick, `play` to the end). The view draws its frames, so every loss shown is one 
 
 ## The eight types
 
-Small ships have hull 100, big ships 500; costs differ by type, tracking each one's worth in
+Small ships have hull 300, big ships 1,500 (239: every unit three times 238's, fewer of them); costs differ by type, tracking each one's worth in
 the arrival battle ([rules/arrival.md](../rules/arrival.md), *Ship costs*). Strength is a second's
-damage over all its targets. Budget: 20 for a small ship, 100 for a big one, repair counted
+damage over all its targets. Budget: 60 for a small ship, 300 for a big one, repair counted
 double (it only restores what the enemy took, so at par a tender-only fleet won).
 
 | Type | Size | Armament (strength, targets, reach) | Shape |
 |---|---|---|---|
-| Picket | small | flak 20 at 4, reach 120 | a cyan dart |
-| Cutter | small | laser 20, reach 140 | a blue blade |
-| Hornet | small | missiles 20 at 6, reach 330 | a yellow pod |
-| Tender | small | repair 6 at 3 (150) + flak 8 at 2 (85) | a green cross |
-| Ranger | small | railgun 20, reach 440 | a violet spike |
-| Carrier | big | missiles 60 at 10 (380) + flak 40 at 6 (120) | a blue slab with lights |
-| Dreadnought | big | laser 50 (230) + railgun 30 (500) + flak 20 at 4 (110) | a gray spine |
-| Ark | big | repair 30 at 6 (230) + flak 40 at 5 (130) | a green ring and cross |
+| Picket | small | flak 60 at 4, reach 120 | a cyan dart |
+| Cutter | small | laser 60, reach 140 | a blue blade |
+| Hornet | small | missiles 60 at 6, reach 330 | a yellow pod |
+| Tender | small | repair 18 at 3 (150) + flak 24 at 2 (85) | a green cross |
+| Ranger | small | railgun 60, reach 440 | a violet spike |
+| Carrier | big | missiles 180 at 10 (380) + flak 120 at 6 (120) | a blue slab with lights |
+| Dreadnought | big | laser 150 (230) + railgun 90 (500) + flak 60 at 4 (110) | a gray spine |
+| Ark | big | repair 90 at 6 (230) + flak 120 at 5 (130) | a green ring and cross |
 
-The enemy: **drones** (hull 12, a sting at 40), **lancers** (hull 90, a laser at 160) and
+The enemy: **drones** (hull 36, a sting at 40), **lancers** (hull 270, a laser at 160) and
 the **mothership** (hull 2,000, laser, flak at 6 and missiles at 8, reach to 420). Waves (232,
-placeholders): 30 lancers and 90 drones at one point; a scout, 60 lancers and 180 drones
-spread over 12; a surveyor, the mothership, 120 lancers and 270 drones down 3 vectors. Flak and missiles spread their strength over K, so they are weak on the
+placeholders; a third of 232's counts since 239): a scout, 10 lancers and 30 drones at one
+point; a scout, 20 lancers and 60 drones spread over 12; a surveyor, the mothership, 40
+lancers and 90 drones down 3 vectors. Flak and missiles spread their strength over K, so they are weak on the
 mothership: that is their role, thinning the swarm. **Scouts** (225) are enemy rows marked
 `scout`, with no abilities (a check): the **Scout** (hull 400, speed 260, an amber open ring round an eye) and
 the **Surveyor** (hull 800, speed 180, bigger, orange, a second ring). Waves 1 and 2 bring a scout (wave 1's
@@ -122,8 +123,9 @@ The build mixes per unlock stage (209's `fleet.stages`, and 232's `warships.mix`
 (236): one draw builds the game's fleet, the mock's and the sweeps' (`hh-sim battle sweep
 --mixes` sets the draw's weights).
 
-Bars (232, `the_bars_hold`, the three waves straight through with no repair): 10 of the
-start's ships fall in wave 1; 160 drawn from every type beat the mothership on most seeds. The arrival's own
+Bars (232, `the_bars_hold`, the three waves straight through with no repair; a third of
+232's counts since 239): 3 of the start's ships fall in wave 1; 54 drawn from every type beat
+the mothership on most seeds. The arrival's own
 read (repair and production between waves): [scaffold.md](../scaffold.md), *Arrival*.
 
 ## The view
