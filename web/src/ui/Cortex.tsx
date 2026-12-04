@@ -10,7 +10,7 @@ import { Fragment } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { CortexEffectView, CortexNodeKind, CortexView } from '../engine';
 import { held } from '../format';
-import { act, type Store } from '../store';
+import { act, store, type Store } from '../store';
 import type { Takeover } from './Takeover';
 import { LOOP, SECTOR_DEFS, type Spec } from './cortexLayout';
 
@@ -174,12 +174,21 @@ function layout(cx: CortexView): void {
 
 // ---- what the engine says now (set from the view at each render) ----
 type State = 'owned' | 'partial' | 'buyable' | 'open' | 'locked' | 'gate-locked';
+/** What the next retirement does to a node (224): the build differs from the active setup. */
+type Pending = 'adding' | 'removing' | 'switching';
 const live = {
+  /** The build's ranks and picks (the queued plan, or the active setup with none queued). */
   ranks: {} as Record<string, number>,
   picks: {} as Record<string, number>,
+  /** The active setup's (what works now). */
+  activeRanks: {} as Record<string, number>,
+  activePicks: {} as Record<string, number>,
+  pending: {} as Record<string, Pending>,
   states: {} as Record<string, State>,
   blocks: {} as Record<string, string | null>,
   theorems: new Set<string>(),
+  /** Theorems learned in the active setup. */
+  activeTheorems: new Set<string>(),
   /** Theorems the engine says can be learned now. */
   canLearn: new Set<string>(),
   flash: null as string | null,
@@ -187,15 +196,22 @@ const live = {
 function refresh(cx: CortexView): void {
   live.ranks = {};
   live.picks = {};
+  live.activeRanks = {};
+  live.activePicks = {};
+  live.pending = {};
   live.states = {};
   live.blocks = {};
   for (const n of cx.nodes) {
     if (n.rank > 0) live.ranks[n.id] = n.rank;
     if (n.pick !== null) live.picks[n.id] = n.pick;
+    if (n.active_rank > 0) live.activeRanks[n.id] = n.active_rank;
+    if (n.active_pick !== null) live.activePicks[n.id] = n.active_pick;
+    if (n.pending) live.pending[n.id] = n.pending;
     live.states[n.id] = n.state === 'gate_locked' ? 'gate-locked' : n.state;
     live.blocks[n.id] = n.remove_blocked;
   }
   live.theorems = new Set(cx.theorems.filter((t) => t.learned).map((t) => t.id));
+  live.activeTheorems = new Set(cx.theorems.filter((t) => t.active).map((t) => t.id));
   live.canLearn = new Set(cx.theorems.filter((t) => t.can_learn).map((t) => t.id));
 }
 const rank = (id: string) => live.ranks[id] ?? 0;
@@ -203,8 +219,11 @@ const fullIn = (id: string) => {
   const n = BY_ID.get(id);
   return !!n && n.kind !== 'gate' && rank(id) >= n.ranks;
 };
-const full = (n: Node) => fullIn(n.id);
 const owned = (n: Node) => rank(n.id) > 0;
+/** The rank drawn: the build's, or the active one while a removal is pending (it still works). */
+const drawRank = (id: string) => Math.max(rank(id), live.activeRanks[id] ?? 0);
+/** The part drawn lit: the build's pick, or the active one while a removal is pending. */
+const drawPick = (id: string): number | undefined => live.picks[id] ?? live.activePicks[id];
 const stateOf = (n: Node): State => live.states[n.id] ?? 'locked';
 const fmt = (x: number) => Math.round(x).toLocaleString('en-US');
 const num = (x: string) => Number(x);
@@ -292,8 +311,11 @@ function buildEdges(): Edge[] {
  * path to draw runs the way it lit, so its pulse flows into the node it opened.
  */
 function edgeLit(e: Edge): string | null {
-  if (!e.from) return owned(e.to) ? e.d : null;
-  const way = (a: Node, b: Node) => b.req.includes(a.id) && full(a) && owned(b);
+  // Drawn ranks: a node pending removal still works, so its lines stay lit (224).
+  const lit = (x: Node) => drawRank(x.id) > 0;
+  const fullDrawn = (x: Node) => x.kind !== 'gate' && drawRank(x.id) >= x.ranks;
+  if (!e.from) return lit(e.to) ? e.d : null;
+  const way = (a: Node, b: Node) => b.req.includes(a.id) && fullDrawn(a) && lit(b);
   return way(e.from, e.to) ? e.d : way(e.to, e.from) ? e.back : null;
 }
 /** Whether an edge joins `n` and its prerequisite `p` (either way round: a loop or rung link may be stored from `n`). */
@@ -460,6 +482,8 @@ function Cortex({ s }: { s: Store }) {
     redraw();
   };
 
+  // What the next retirement does to a node now, read from the view the action left (224).
+  const pendingAfter = (id: string) => store.view.cortex?.nodes.find((x) => x.id === id)?.pending ?? null;
   const add = (n: Node, part: number | null) => {
     setRefusal(null);
     // An owned split socket (or Rhetoric's fan) switches to a dim part in one click, free: it
@@ -467,15 +491,31 @@ function Cortex({ s }: { s: Store }) {
     if (n.parts && part !== null && owned(n)) {
       if (live.picks[n.id] === part) return;
       const from = n.parts[live.picks[n.id]].name;
-      if (act({ type: 'cortex_add', node: n.id, part })) say(`Switched ${from} to ${n.parts[part].name}`);
+      if (act({ type: 'cortex_add', node: n.id, part }))
+        say(pendingAfter(n.id) === 'switching' ? `Switching ${from} to ${n.parts[part].name} at your next retirement` : `Switched to ${n.parts[part].name}`);
       return;
     }
     const st = stateOf(n);
     if (!(st === 'buyable' || (st === 'partial' && tpFree >= 1))) return;
     if (n.parts && part === null) return;
+    const wasRemoving = live.pending[n.id] === 'removing';
     if (!act({ type: 'cortex_add', node: n.id, part: n.parts ? part : null })) return;
     const nm = n.parts ? n.parts[part!].name : n.name;
     const r = rank(n.id) + 1;
+    const after = pendingAfter(n.id);
+    if (wasRemoving) {
+      // Re-adding a rank of a talent being removed: a rank may still go, or a split re-added
+      // on another part switches at the retirement.
+      if (after === 'removing') return say(`Kept a rank of ${n.name}: a rank still goes at your next retirement`);
+      if (after === 'switching' && n.parts) {
+        const v = store.view.cortex?.nodes.find((x) => x.id === n.id);
+        const from = v?.active_pick != null ? n.parts[v.active_pick].name : '?';
+        const to = v?.pick != null ? n.parts[v.pick].name : nm;
+        return say(`Kept ${n.name}: ${from} works now and it switches to ${to} at your next retirement`);
+      }
+      return say(`Kept ${nm}: its removal is cancelled`);
+    }
+    if (after === 'adding') return say(`Queued ${nm}: it waits for a free point or your next retirement`);
     say(n.kind === 'end' && r >= n.ranks ? `+1 Axiom from ${sectorOf(n.sector).name}` : n.parts ? `Took ${nm}` : `Bought ${nm}${n.ranks > 1 ? ` (${r}/${n.ranks})` : ''}`);
   };
   const remove = (n: Node) => {
@@ -487,14 +527,17 @@ function Cortex({ s }: { s: Store }) {
     }
     setRefusal(null);
     const nm = n.parts ? n.parts[live.picks[n.id]].name : n.name;
-    if (act({ type: 'cortex_remove', node: n.id })) say(`Refunded a point from ${nm}`);
+    if (!act({ type: 'cortex_remove', node: n.id })) return;
+    say(pendingAfter(n.id) === 'removing' ? `Removing ${nm} at your next retirement: it works until then` : `Took back the queued ${nm}`);
   };
   const learn = (t: Theorem) => {
     if (!live.canLearn.has(t.id)) return;
-    if (act({ type: 'cortex_learn', theorem: t.id })) say(`Learned ${t.name}`);
+    if (!act({ type: 'cortex_learn', theorem: t.id })) return;
+    const now = store.view.cortex?.theorems.find((x) => x.id === t.id)?.active;
+    say(now ? `Learned ${t.name}` : `Learning ${t.name} at your next retirement`);
   };
   const respec = () => {
-    if (act({ type: 'cortex_respec' })) say('Respec: every talent point and Axiom refunded, free');
+    if (act({ type: 'cortex_respec' })) say('Respec queued: every talent point and Axiom comes back at your next retirement, free');
   };
   const setups = cx.loadouts;
   const pickSlot = setups.find((l) => l.loadout === slot) ?? setups[0] ?? null;
@@ -504,7 +547,7 @@ function Cortex({ s }: { s: Store }) {
   const loadSetup = () => {
     if (!pickSlot?.has_setup) return;
     if (pickSlot.blocked) return say(`Can’t load: ${pickSlot.blocked}`);
-    if (act(pickSlot.load)) say(`Loaded ${pickSlot.name}’s setup (a free respec)`);
+    if (act(pickSlot.load)) say(`Queued ${pickSlot.name}’s setup for your next retirement (a free respec)`);
   };
   const enter = (id: string, part: number | null) => {
     if (refusal && refusal.id !== id) setRefusal(null);
@@ -583,6 +626,17 @@ function Cortex({ s }: { s: Store }) {
         <span>
           Talent points <b id="cortex-tp">{tpFree}</b> <span class="cx-dim">free of {cx.points}</span>
         </span>
+        {cx.pending && (
+          <span
+            class="cx-queued"
+            data-testid="cortex-queued"
+            title="Removals keep working until your next retirement and their points return only then; an addition waits for a free point or your next retirement, and starts the first day it can. Re-adding a talent being removed cancels its removal."
+          >
+            Queued for your next retirement · <span class="cx-dim">working now</span> <b>{cx.active_spent}</b> <span class="cx-dim">spent,</span>{' '}
+            <b>{cx.free_now}</b> <span class="cx-dim">free · in the build</span> <b>{cx.spent}</b> <span class="cx-dim">spent,</span> <b>{cx.free}</b>{' '}
+            <span class="cx-dim">free</span>
+          </span>
+        )}
         <span title={`The next talent point at ${fmt(nextCost)} Insight: points come from Insight held, so spending one costs no Insight`}>
           Next <b id="cortex-next">{held(cx.to_next)}</b>{' '}
           <span class="cx-track">
@@ -626,7 +680,7 @@ function Cortex({ s }: { s: Store }) {
                 class="cx-btn"
                 onClick={loadSetup}
                 aria-disabled={!pickSlot?.has_setup || !!pickSlot?.blocked}
-                title={!pickSlot?.has_setup ? 'No setup saved in this loadout' : (pickSlot.blocked ?? 'Switches to its setup: a free respec')}
+                title={!pickSlot?.has_setup ? 'No setup saved in this loadout' : (pickSlot.blocked ?? 'Queues its setup for your next retirement: a free respec')}
               >
                 Load setup
               </button>
@@ -802,7 +856,8 @@ function Cortex({ s }: { s: Store }) {
             {hn && <Tip n={hn} part={hover!.part} st={stateOf(hn)} tpFree={tpFree} refusal={refusal?.id === hn.id ? refusal.text : null} />}
           </div>
           <p class="cx-flash" id="cortex-flash">
-            {live.flash ?? 'Left-click adds a point, right-click takes one back, free. Every talent’s effect is a placeholder.'}
+            {live.flash ??
+              'Left-click adds a point (at once while one is free now), right-click takes one back, free: a removal works until your next retirement. Every talent’s effect is a placeholder.'}
           </p>
         </div>
         <aside class="cx-side">
@@ -819,6 +874,8 @@ function Cortex({ s }: { s: Store }) {
             <div class="cx-case-well">
               {THEOREMS.map((t) => {
                 const have = live.theorems.has(t.id);
+                // Learned in the build, not yet working (or the other way round): at the next retirement (224).
+                const works = live.activeTheorems.has(t.id);
                 // The Unified Theorem's bigger plaque: the one that spans every sector.
                 const unified = t.branches.length === SECTORS.length;
                 const can = live.canLearn.has(t.id);
@@ -827,9 +884,10 @@ function Cortex({ s }: { s: Store }) {
                   <button
                     type="button"
                     key={t.id}
-                    class={`cx-plaque${have ? ' cx-have' : ''}${can ? ' cx-can' : ''}${unified ? ' cx-unified' : ''}`}
+                    class={`cx-plaque${have ? ' cx-have' : ''}${have !== works ? ' cx-plaque-pending' : ''}${can ? ' cx-can' : ''}${unified ? ' cx-unified' : ''}`}
                     data-theorem={t.id}
                     data-learned={have ? '1' : '0'}
+                    data-active={works ? '1' : '0'}
                     aria-disabled={!can}
                     onMouseEnter={light(t.branches)}
                     onMouseLeave={light([])}
@@ -847,7 +905,17 @@ function Cortex({ s }: { s: Store }) {
                     <span class="cx-plaque-name">{(t.name)}</span>
                     <span class="cx-plaque-text">{t.text}</span>
                     <span class="cx-plaque-cost">
-                      {have ? 'Learned' : <>{'◆'.repeat(t.cost)} <span class="cx-dim">{can ? 'learn' : `${t.cost} Axioms`}</span></>}
+                      {have && !works ? (
+                        'Learned: works at your next retirement'
+                      ) : have ? (
+                        'Learned'
+                      ) : works ? (
+                        'Unlearned at your next retirement: works until then'
+                      ) : (
+                        <>
+                          {'◆'.repeat(t.cost)} <span class="cx-dim">{can ? 'learn' : `${t.cost} Axioms`}</span>
+                        </>
+                      )}
                     </span>
                   </button>
                 );
@@ -891,7 +959,14 @@ function Socket({
 }) {
   const c = color(n.sector);
   const r = n.size;
-  const pick = live.picks[n.id];
+  // Drawn from the build, except that a talent pending removal still works: it stays lit,
+  // marked (224). `st` (the build's) still decides clicks and the tooltip.
+  const pick = drawPick(n.id);
+  const pend: Pending | undefined = live.pending[n.id];
+  const activePick = live.activePicks[n.id];
+  const activeRank = live.activeRanks[n.id] ?? 0;
+  const dr = drawRank(n.id);
+  const drawSt: State = pend === 'removing' && st !== 'owned' ? (n.kind !== 'gate' && dr >= n.ranks ? 'owned' : 'partial') : st;
   const ctx = (e: MouseEvent) => {
     e.preventDefault();
     onRemove();
@@ -910,17 +985,19 @@ function Socket({
         <circle class="cx-bezel" r={r + 3} />
         {n.parts.map((pp, i) => {
           const taken = pick === i;
+          // A pending switch: the part working now until the next retirement.
+          const working = pend === 'switching' && activePick === i && !taken;
           const [gx, gy] = partMid(n, i, r * (n.parts!.length === 3 ? 0.5 : 0.48));
           const [ox, oy] = partMid(n, i, 1.6);
           return (
             <g
               key={i}
-              class={`cx-part${taken ? ' cx-taken' : pick !== undefined ? ' cx-other' : ''}${hover === i ? ' cx-hov' : ''}`}
+              class={`cx-part${taken ? ' cx-taken' : working ? ' cx-working' : pick !== undefined ? ' cx-other' : ''}${hover === i ? ' cx-hov' : ''}`}
               data-part={i}
               transform={`translate(${f1(ox)} ${f1(oy)})`}
               {...handlers(i)}
             >
-              <path class="cx-slice" d={slice(n, i, r)} style={taken ? { fill: `url(#cx-fill-${n.sector})` } : undefined} />
+              <path class="cx-slice" d={slice(n, i, r)} style={taken || working ? { fill: `url(#cx-fill-${n.sector})` } : undefined} />
               {glyph(pp.glyph, n.parts!.length === 3 ? 15 : 14, gx, gy)}
             </g>
           );
@@ -938,7 +1015,7 @@ function Socket({
     body = (
       <g {...handlers(null)}>
         <circle class="cx-disc" r={r} />
-        {st === 'owned' && (
+        {drawSt === 'owned' && (
           <>
             <path class="cx-bridge-fill" data-half={n.sector} d={half(a + 180, a + 360)} style={{ fill: `url(#cx-fill-${n.sector})` }} />
             <path class="cx-bridge-fill" data-half={next} d={half(a, a + 180)} style={{ fill: `url(#cx-fill-${next})` }} />
@@ -954,9 +1031,9 @@ function Socket({
       <g {...handlers(null)}>
         {n.kind === 'end' && <circle class="cx-end-ring" r={r + 6} />}
         <circle class="cx-bezel" r={r + 2.5} />
-        <circle class="cx-disc" r={r} style={st === 'owned' ? { fill: `url(#cx-fill-${n.sector})` } : undefined} />
-        {st === 'partial' && <circle class="cx-partial-fill" r={r * (0.35 + (0.55 * rank(n.id)) / n.ranks)} />}
-        {glyph(n.kind === 'gate' && st !== 'owned' ? 'lock' : n.glyph, r * (n.kind === 'end' ? 1.1 : 1.15))}
+        <circle class="cx-disc" r={r} style={drawSt === 'owned' ? { fill: `url(#cx-fill-${n.sector})` } : undefined} />
+        {drawSt === 'partial' && <circle class="cx-partial-fill" r={r * (0.35 + (0.55 * dr) / n.ranks)} />}
+        {glyph(n.kind === 'gate' && drawSt !== 'owned' ? 'lock' : n.glyph, r * (n.kind === 'end' ? 1.1 : 1.15))}
       </g>
     );
   }
@@ -966,17 +1043,21 @@ function Socket({
       ? Array.from({ length: n.ranks }, (_, k) => {
           const a = -90 + (k - (n.ranks - 1) / 2) * 24;
           const [x, y] = at(r + 9, a);
-          return <circle key={k} class={`cx-pip${k < rank(n.id) ? ' cx-pip-on' : ''}`} cx={f1(x)} cy={f1(y)} r="3.6" />;
+          // A rank being removed still works (lit, marked); one being added waits (queued).
+          const mark = k < rank(n.id) ? (k >= activeRank ? ' cx-pip-on cx-pip-adding' : ' cx-pip-on') : k < dr ? ' cx-pip-on cx-pip-removing' : '';
+          return <circle key={k} class={`cx-pip${mark}`} cx={f1(x)} cy={f1(y)} r="3.6" />;
         })
       : null;
   return (
     <g
-      class={`cx-node cx-${n.kind} cx-${st}${hover !== undefined ? ' cx-hover' : ''}${refused ? ' cx-refused' : ''}`}
+      class={`cx-node cx-${n.kind} cx-${drawSt}${pend ? ` cx-pend-${pend}` : ''}${hover !== undefined ? ' cx-hover' : ''}${refused ? ' cx-refused' : ''}`}
       transform={`translate(${f1(n.x)} ${f1(n.y)})`}
       style={{ color: c }}
       data-node={n.id}
       data-state={st}
+      data-pending={pend ?? ''}
       data-rank={rank(n.id)}
+      data-active-rank={activeRank}
       data-pick={pick ?? ''}
       data-req={n.req.join(' ')}
       data-r={r}
@@ -1003,7 +1084,7 @@ function Socket({
         e.stopPropagation();
       }}
     >
-      {(st === 'buyable' || st === 'owned' || st === 'partial') && <circle class="cx-halo" r={r + 16} style={{ fill: `url(#cx-glow-${n.sector})` }} />}
+      {(drawSt === 'buyable' || drawSt === 'owned' || drawSt === 'partial') && <circle class="cx-halo" r={r + 16} style={{ fill: `url(#cx-glow-${n.sector})` }} />}
       {need && (
         <g class={`cx-prereq cx-need-${need}`}>
           <circle class="cx-e-case" r={r + (n.kind === 'end' ? 11 : n.kind === 'split' ? 8 : 7)} />
@@ -1012,9 +1093,16 @@ function Socket({
       )}
       {body}
       {pips}
-      {(n.kind === 'end' || n.kind === 'gate') && st === 'owned' && (
+      {(n.kind === 'end' || n.kind === 'gate') && drawSt === 'owned' && (
         <g class="cx-axiom-badge" transform={`translate(${f1(r * 0.75)} ${f1(-r * 0.75)})`}>
           <path d="M 0 -6 L 6 0 L 0 6 L -6 0 Z" />
+        </g>
+      )}
+      {/* What the next retirement does here: − removing, + adding, ⇄ switching (224). */}
+      {pend && (
+        <g class={`cx-pend-badge cx-pend-badge-${pend}`} data-pend-badge={pend} transform={`translate(${f1(-r * 0.78)} ${f1(-r * 0.78)})`}>
+          <circle r="7.5" />
+          <text y="3.6">{pend === 'removing' ? '−' : pend === 'adding' ? '+' : '⇄'}</text>
         </g>
       )}
     </g>
@@ -1030,9 +1118,23 @@ function Tip({ n, part, st, tpFree, refusal }: { n: Node; part: number | null; s
       ? `Bridge · ${s.name} and ${nextSector(n.sector).name}`
       : `${s.name} · ${s.shape} · ${n.kind === 'end' ? 'end node: grants an Axiom' : n.kind === 'gate' ? 'story gate: stays locked for now' : n.role}`;
   const cost = n.kind === 'gate' ? `Opens with the story beat ${n.beat} (not yet in the game)` : n.parts ? '1 talent point, one part lit at a time (switching is free)' : n.ranks > 1 ? `1 talent point a rank, ${n.ranks} ranks` : '1 talent point';
-  const line = refusal ?? why(n, st, tpFree, part);
+  const pend = live.pending[n.id];
+  const removing = pend === 'removing';
+  // A talent pending removal: a click on it keeps it (re-adding cancels the removal).
+  const keep = removing && (st === 'buyable' || (st === 'partial' && tpFree >= 1));
+  const line = refusal ?? (keep ? 'Click to keep it: that cancels the removal.' : why(n, st, tpFree, part));
+  const activePick = live.activePicks[n.id];
+  // What the next retirement does here (224), above the status line.
+  const pendLine =
+    pend === 'removing'
+      ? 'Removing at your next retirement: works until then.'
+      : pend === 'adding'
+        ? 'Adding: waits for a free point or your next retirement.'
+        : pend === 'switching'
+          ? `Switching at your next retirement${n.parts && activePick !== undefined ? `: ${n.parts[activePick].name} works until then` : ''}.`
+          : null;
   const switchable = !!n.parts && st === 'owned' && part !== null && part !== live.picks[n.id];
-  const tone = refusal ? 'cx-tip-bad' : st === 'buyable' || (st === 'partial' && tpFree >= 1) || switchable ? 'cx-tip-ok' : st === 'owned' ? 'cx-tip-own' : 'cx-tip-muted';
+  const tone = refusal ? 'cx-tip-bad' : keep || st === 'buyable' || (st === 'partial' && tpFree >= 1) || switchable ? 'cx-tip-ok' : st === 'owned' ? 'cx-tip-own' : 'cx-tip-muted';
   return (
     <>
       <div class="cx-tip-kind" style={{ color: n.kind === 'bridge' ? undefined : `color-mix(in srgb, ${color(s.id)} var(--cx-ink-mix), var(--cx-strong))` }}>
@@ -1058,6 +1160,11 @@ function Tip({ n, part, st, tpFree, refusal }: { n: Node; part: number | null; s
       )}
       <div class="cx-tip-text">{(pp ? pp.text : n.text)}</div>
       <div class="cx-tip-cost">Cost: {cost}</div>
+      {pendLine && (
+        <div class={`cx-tip-pend cx-tip-pend-${pend}`} data-testid="cortex-tip-pending">
+          {pendLine}
+        </div>
+      )}
       <div class={`cx-tip-why ${tone}`} data-testid="cortex-tip-why">
         {line}
       </div>
@@ -1242,6 +1349,35 @@ const CSS = `
 .cx-part.cx-other .cx-glyph { opacity: 0.4; }
 .cx-owned .cx-part.cx-other:hover .cx-slice, .cx-owned .cx-part.cx-other.cx-hov .cx-slice { fill: var(--cx-part-hov); stroke-opacity: 1; }
 .cx-owned .cx-part.cx-other:hover .cx-glyph, .cx-owned .cx-part.cx-other.cx-hov .cx-glyph { opacity: 0.9; }
+/* Queued for the next retirement (224): a removal stays lit under a red dashed rim; an addition
+   or a switched-to part is drawn queued (dim fill, dashed rim); a corner badge says which. */
+.cx-node.cx-pend-removing .cx-bezel { stroke: var(--cx-danger); stroke-width: 2.6; stroke-dasharray: 3 2.5; }
+.cx-pend-removing .cx-disc, .cx-pend-removing .cx-slice { stroke-dasharray: 3 2.5; }
+.cx-pend-adding .cx-disc, .cx-pend-adding .cx-part.cx-taken .cx-slice,
+.cx-pend-switching .cx-part.cx-taken .cx-slice { fill-opacity: 0.38; stroke-dasharray: 4 3; }
+.cx-node.cx-pend-adding .cx-bezel { stroke: currentColor; stroke-dasharray: 4 3; }
+.cx-node.cx-pend-adding:not(.cx-split) .cx-glyph,
+.cx-pend-adding .cx-part.cx-taken .cx-glyph, .cx-pend-switching .cx-part.cx-taken .cx-glyph { fill: currentColor; }
+.cx-pend-adding .cx-halo { opacity: 0.2; }
+.cx-part.cx-working .cx-glyph { fill: var(--cx-owned-glyph); opacity: 1; }
+.cx-pip-adding { fill-opacity: 0.35; stroke-dasharray: 2 1.5; }
+.cx-pip.cx-pip-removing { stroke: var(--cx-danger); stroke-dasharray: 2 1.5; }
+.cx-pend-badge { pointer-events: none; }
+.cx-pend-badge circle { fill: var(--cx-sock); stroke-width: 1.8; }
+.cx-pend-badge text { font-size: 12px; font-weight: 800; text-anchor: middle; }
+.cx-pend-badge-removing circle { stroke: var(--cx-danger); }
+.cx-pend-badge-removing text { fill: var(--cx-danger); }
+.cx-pend-badge-adding circle { stroke: var(--cx-ok); }
+.cx-pend-badge-adding text { fill: var(--cx-ok); }
+.cx-pend-badge-switching circle { stroke: var(--cx-own); }
+.cx-pend-badge-switching text { fill: var(--cx-own); font-size: 10px; }
+.cx-queued { color: var(--cx-own); font-weight: 600; }
+.cx-queued .cx-dim { font-weight: 400; }
+.cx-tip-pend { font-size: 12px; font-weight: 600; }
+.cx-tip-pend-removing { color: var(--cx-bad); }
+.cx-tip-pend-adding { color: var(--cx-ok); }
+.cx-tip-pend-switching { color: var(--cx-own); }
+.cx-plaque.cx-plaque-pending { border-style: dashed; }
 .cx-hover .cx-bezel { stroke: var(--cx-hover); stroke-width: 2.4; }
 .cx-refused .cx-bezel { stroke: var(--cx-refused); stroke-width: 3; }
 .cx-node:focus-visible .cx-bezel { stroke: var(--cx-hover); }

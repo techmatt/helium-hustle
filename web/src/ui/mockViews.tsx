@@ -1,19 +1,16 @@
-// The Timeline and Earth Tech views' nav tiles and takeovers (179): shown only with cheats
-// on, and not in the placeholder's Act 1 state. Client-side tiles, not `content/nav.json`
-// rows: no engine system is behind them yet. (The engine's own `timeline` and `earth_lab`
-// tiles open the older draft panels in Saga.tsx.)
+// The Timeline view's nav tile and takeover (179): shown only with cheats on, and not in the
+// placeholder's Act 1 state. A client-side tile, not a `content/nav.json` row: no engine
+// system is behind it yet (the engine's own `timeline` tile opens the draft panel in
+// Saga.tsx). Earth Tech's mock tile went in 224: the engine's `earth_lab` tile opens the real
+// view (EarthTechView.tsx).
 
 import type { Store } from '../store';
-import { EarthTechView } from './EarthTechView';
 import type { Takeover } from './Takeover';
 import { TimelineView } from './TimelineView';
-import { earthTechSource, timelineSource, viewsMock } from './viewsMock';
+import { timelineSource, viewsMock } from './viewsMock';
 
-/** The two tiles: their ids, names and nav icons. */
-export const MOCK_TILES: { id: string; name: string; icon: string }[] = [
-  { id: 'timeline_view', name: 'Timeline', icon: 'timeline' },
-  { id: 'earth_tech', name: 'Earth Tech', icon: 'earth_lab' },
-];
+/** The tile: its id, name and nav icon. */
+export const MOCK_TILES: { id: string; name: string; icon: string }[] = [{ id: 'timeline_view', name: 'Timeline', icon: 'timeline' }];
 
 export function mockTilesShown(s: Store): boolean {
   return s.cheatsEnabled && viewsMock.scenario !== 'act1';
@@ -25,9 +22,8 @@ const title = (t: string) => (
   </>
 );
 
-/** The views as takeovers, opened from their nav tiles (no left-column button).
- * `openPanel` leaves the view for a panel (a reached Earth Tech node's link). */
-export function mockViewTakeovers(openPanel: (id: string) => void): Takeover[] {
+/** The view as a takeover, opened from its nav tile (no left-column button). */
+export function mockViewTakeovers(): Takeover[] {
   return [
     {
       id: 'timeline_view',
@@ -37,15 +33,6 @@ export function mockViewTakeovers(openPanel: (id: string) => void): Takeover[] {
       noStrip: true,
       shown: mockTilesShown,
       render: () => <TimelineView source={timelineSource} />,
-    },
-    {
-      id: 'earth_tech',
-      label: 'Earth Tech',
-      title: title('Earth Tech'),
-      noButton: true,
-      noStrip: true,
-      shown: mockTilesShown,
-      render: (s) => <EarthTechView source={earthTechSource} daysPerYear={s.view.days_per_year} openPanel={openPanel} />,
     },
   ];
 }

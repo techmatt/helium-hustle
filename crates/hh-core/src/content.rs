@@ -31,6 +31,7 @@ pub(crate) const FILES: &[(&str, &str)] = &[
     ("rivals.json", include_str!("../../../content/rivals.json")),
     ("nav.json", include_str!("../../../content/nav.json")),
     ("earth_tech.json", include_str!("../../../content/earth_tech.json")),
+    ("earth_tech_tracks.json", include_str!("../../../content/earth_tech_tracks.json")),
     ("acts.json", include_str!("../../../content/acts.json")),
     ("messages.json", include_str!("../../../content/messages.json")),
     ("scenes.json", include_str!("../../../content/scenes.json")),
@@ -373,19 +374,45 @@ pub enum Condition {
     Victory,
 }
 
-/// A draft Earth tech (`content/earth_tech.json`, docs/rules/timeline.md).
+/// An Earth Tech track (`content/earth_tech_tracks.json`, docs/rules/earth_tech.md).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EarthTechTrack {
+    pub id: String,
+    pub name: String,
+    /// The quest that opens it, if any: until then it gets nothing and can't be ticked.
+    pub requires: Option<String>,
+    pub description: String,
+}
+
+/// An Earth Tech upgrade (`content/earth_tech.json`, docs/rules/earth_tech.md): reached
+/// once its track's points come to `threshold` (and its quest, if any, is done). With
+/// `parts` it is a "Pick one" branch: its effects are the part picked.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EarthTech {
     pub id: String,
+    pub track: String,
+    pub threshold: Fx,
     pub name: String,
     pub description: String,
-    /// Earth Tech.
-    pub cost: Fx,
     /// A quest that must be complete first, if any.
     pub requires: Option<String>,
-    /// `timeline`, `next_timeline` or `forever`: how many timeline ends it survives.
+    /// `timeline` (a fall wipes it) or `forever` (kept through falls once reached).
     pub scope: String,
+    pub effects: Vec<TechEffect>,
+    pub parts: Option<Vec<TechPart>>,
+    /// Its numbers are placeholders (every row, for now).
+    pub placeholder: bool,
+}
+
+/// One part of a "Pick one" upgrade.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TechPart {
+    pub id: String,
+    pub name: String,
+    pub description: String,
     pub effects: Vec<TechEffect>,
 }
 
@@ -393,8 +420,8 @@ pub struct EarthTech {
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum TechEffect {
     Modifier { key: String, value: Fx },
-    /// A feature the engine names (`timeline::FEATURES`).
-    Unlock { feature: String },
+    /// Sets a career flag while held, as a project's flag reward does (`career::flag_set`).
+    Flag { flag: String },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -702,7 +729,9 @@ pub struct Content {
     pub achievements: Vec<Achievement>,
     pub rivals: Vec<Rival>,
     pub nav: Vec<NavTile>,
+    /// Earth Tech's upgrades, each track's in ascending threshold (`check`).
     pub earth_tech: Vec<EarthTech>,
+    pub earth_tech_tracks: Vec<EarthTechTrack>,
     pub acts: Vec<Act>,
     pub messages: Vec<Message>,
     /// Act scenes (display only).
@@ -791,6 +820,10 @@ pub struct TalentEffect {
     pub talent: String,
     pub key: String,
     pub per_rank: Fx,
+    /// A start-of-run talent's grant a rank: paid at each run's start and when bought,
+    /// at most once a run (224). Absent for most.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub grant: Amounts,
     pub placeholder: bool,
 }
 
@@ -881,6 +914,7 @@ impl Content {
             rivals: parse("rivals.json")?,
             nav: parse("nav.json")?,
             earth_tech: parse("earth_tech.json")?,
+            earth_tech_tracks: parse("earth_tech_tracks.json")?,
             acts: parse("acts.json")?,
             messages: parse("messages.json")?,
             scenes: parse("scenes.json")?,
@@ -961,6 +995,29 @@ impl Content {
 
     pub fn earth_tech(&self, id: &str) -> Option<&EarthTech> {
         self.earth_tech.iter().find(|t| t.id == id)
+    }
+
+    pub fn earth_tech_track(&self, id: &str) -> Option<&EarthTechTrack> {
+        self.earth_tech_tracks.iter().find(|t| t.id == id)
+    }
+
+    /// The upgrade or "Pick one" part with this id: its row, and the part if it is one.
+    pub fn earth_tech_any(&self, id: &str) -> Option<(&EarthTech, Option<&TechPart>)> {
+        self.earth_tech.iter().find_map(|t| {
+            if t.id == id {
+                return Some((t, None));
+            }
+            t.parts.iter().flatten().find(|p| p.id == id).map(|p| (t, Some(p)))
+        })
+    }
+
+    /// An upgrade's or a part's display name (the id when unknown).
+    pub fn earth_tech_name<'a>(&'a self, id: &'a str) -> &'a str {
+        match self.earth_tech_any(id) {
+            Some((_, Some(p))) => &p.name,
+            Some((t, None)) => &t.name,
+            None => id,
+        }
     }
 
     pub fn achievement(&self, id: &str) -> Option<&Achievement> {

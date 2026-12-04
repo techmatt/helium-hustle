@@ -1,14 +1,14 @@
 //! **timeline** (variant `draft`): Act 2's loop spine (216) and the later acts'
 //! draft (042) (docs/rules/timeline.md). The calendar (a date from Act 2 on),
 //! the swarm's fixed arrival and its battle, the fall and the temporal reset
-//! (the mind sent back), the timeline records passed down; Earth Tech and Earth
-//! techs, the meta-controller's reset plan, the vault, the super timeline and
-//! the Dyson-sphere ending. Everything here waits on the swarm's reveal (the
-//! flag 1.6 Deep Space Telescope sets), so Act 1 never meets it.
+//! (the mind sent back), the timeline records passed down; the Meta panel's
+//! reset plan, the vault, the super timeline and the Dyson-sphere ending (Earth
+//! Tech, which the timeline holds, is `earth_tech`). Everything here waits on the
+//! swarm's reveal (the flag 1.6 Deep Space Telescope sets), so Act 1 never meets it.
 
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
 use crate::config::ModuleConfig;
-use crate::content::{content, EarthTech, TechEffect, AXES};
+use crate::content::{content, AXES};
 use crate::fx::Fx;
 use crate::rules::Rules;
 use crate::state::{Career, GameState, Timeline, TimelineEnd};
@@ -18,14 +18,10 @@ use std::collections::BTreeMap;
 /// the calendar starts. A career flag: every later timeline runs its calendar
 /// from its first day, Telescope rebuilt or not (the rebuild gives only its passive).
 pub const REVEAL_FLAG: &str = "swarm_revealed";
-/// The resource the Experiment Lab makes; each day's stock goes to Earth.
-pub const EARTH_TECH_POINTS: &str = "earth_tech_points";
 /// The vault's resource.
 pub const TACHYON: &str = "tachyon";
 /// The project whose completion turns the super timeline's arrival into victory.
 pub const DYSON: &str = "dyson_sphere";
-/// Features an Earth tech's `unlock` may name.
-pub const FEATURES: &[&str] = &["reset_plan", "vault"];
 /// The act whose reaching lets a later swarm be repelled (the draft false
 /// victory, Act 3): until Act 2 ends every arrival's battle is lost (216).
 pub const REPEL_FROM_ACT: u32 = 3;
@@ -98,17 +94,10 @@ impl Params {
     }
 }
 
-fn tech(id: &str) -> Option<&'static EarthTech> {
-    content().earth_tech(id)
-}
-
-/// Every effect of the Earth techs held now.
-pub fn live_effects(g: &GameState) -> impl Iterator<Item = &'static TechEffect> + '_ {
-    content().earth_tech.iter().filter(|t| g.saga.techs.contains_key(&t.id)).flat_map(|t| t.effects.iter())
-}
-
+/// The later acts' draft feature is open: its career flag (`reset_plan`, `vault`), set by
+/// its quest (3.2 Rules for Building, 4.1 The Vault), holds.
 pub fn has_feature(g: &GameState, feature: &str) -> bool {
-    live_effects(g).any(|e| matches!(e, TechEffect::Unlock { feature: f } if f == feature))
+    super::career::flag_set(g, feature)
 }
 
 /// The swarm's strength: 1, or `entangle_mult` once it learned entanglement
@@ -148,13 +137,21 @@ fn start_timeline(r: &Rules, g: &mut GameState, number: u32, super_timeline: boo
         (base / strength).floor_int().max(0) as u64
     };
     let arrival = arrival.max(day + 1);
-    g.saga.timeline = Some(Timeline { number, day, arrival, strength, science_made: Fx::ZERO, super_timeline });
+    g.saga.timeline = Some(Timeline {
+        number,
+        day,
+        arrival,
+        strength,
+        science_made: Fx::ZERO,
+        super_timeline,
+        earth_tech: Default::default(),
+    });
     g.note("timeline", &format!("timeline_{number}"));
 }
 
 /// The last step of the day: the calendar starts at the discovery (1.6),
-/// moves the day's Earth Tech to Earth, advances and meets the swarm on
-/// its day.
+/// Earth Tech has its day (`earth_tech::day`), the calendar advances and
+/// meets the swarm on its day.
 pub fn tick(r: &Rules, g: &mut GameState) {
     if g.saga.victory {
         return;
@@ -165,22 +162,13 @@ pub fn tick(r: &Rules, g: &mut GameState) {
         }
         start_timeline(r, g, 1, false);
     }
-    send_science(g);
+    super::earth_tech::day(r, g);
     let t = g.saga.timeline.as_mut().expect("started above");
     t.day += 1;
     if t.day < t.arrival {
         return;
     }
     arrive(r, g);
-}
-
-/// The run's whole stock of Earth Tech goes to Earth (each day, and before
-/// a retirement resets the run).
-fn send_science(g: &mut GameState) {
-    let Some(t) = g.saga.timeline.as_mut() else { return };
-    let sent = g.run.resources.insert(EARTH_TECH_POINTS.to_string(), Fx::ZERO).unwrap_or(Fx::ZERO);
-    g.saga.science += sent;
-    t.science_made += sent;
 }
 
 /// The act the main quest line has reached: the act of the last act opener
@@ -264,13 +252,6 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str, battle_seed: Option
     let number = end.number;
     g.saga.history.push(end);
     g.saga.ended += 1;
-    g.saga.techs.retain(|_, left| *left > 0);
-    for left in g.saga.techs.values_mut() {
-        if *left != u32::MAX {
-            *left -= 1;
-        }
-    }
-    g.saga.science = Fx::ZERO;
     g.saga.carry.clear();
     g.note("timeline_end", outcome);
     let c = std::mem::take(&mut g.career);
@@ -384,9 +365,10 @@ pub fn on_retire(r: &Rules, g: &mut GameState) {
     if g.saga.victory || g.saga.timeline.is_none() {
         return;
     }
+    // The run's Earth Tech reaches Earth before the gap (its upgrades date from the retirement).
+    super::earth_tech::send(r, g);
     let t = g.saga.timeline.as_mut().expect("checked above");
     t.day = (t.day + r.p.career.gap_days).min(t.arrival.saturating_sub(1)).max(t.day);
-    send_science(g);
     let t = g.saga.timeline.as_ref().expect("checked above");
     let super_timeline = t.super_timeline;
     if super_timeline {
@@ -424,46 +406,10 @@ fn revealed(g: &GameState) -> Result<(), String> {
     Ok(())
 }
 
-/// Why tech `id` can't be bought now, if it can't (the view and the action).
-pub fn tech_blocker(g: &GameState, id: &str) -> Option<String> {
-    let Some(t) = tech(id) else { return Some(format!("earth tech: unknown {id:?}")) };
-    if g.saga.timeline.is_none() {
-        return Some("earth tech: the swarm is not revealed yet".into());
-    }
-    if g.saga.techs.contains_key(id) {
-        return Some("earth tech: already held".into());
-    }
-    if let Some(q) = &t.requires {
-        if !g.career.completed_quests.contains(q) {
-            return Some(format!("earth tech: needs quest {q}"));
-        }
-    }
-    if g.saga.science < t.cost {
-        return Some("earth tech: not enough Earth Tech".into());
-    }
-    None
-}
-
-pub fn buy_tech(_r: &Rules, g: &mut GameState, id: &str) -> Result<(), String> {
-    if let Some(e) = tech_blocker(g, id) {
-        return Err(e);
-    }
-    let t = tech(id).expect("checked");
-    g.saga.science -= t.cost;
-    let left = match t.scope.as_str() {
-        "timeline" => 0,
-        "next_timeline" => 1,
-        _ => u32::MAX,
-    };
-    g.saga.techs.insert(id.to_string(), left);
-    g.note("earth_tech", id);
-    Ok(())
-}
-
 pub fn set_reset_plan(g: &mut GameState, program: u32, loadout: Option<u32>) -> Result<(), String> {
     revealed(g)?;
     if !has_feature(g, "reset_plan") {
-        return Err("reset plan: needs the Meta-Controller".into());
+        return Err("reset plan: needs 3.2 Rules for Building".into());
     }
     if program as usize >= g.run.programs.len() {
         return Err("reset plan: no such program".into());
@@ -487,7 +433,7 @@ pub fn deposit_blocker(g: &GameState, resource: &str) -> Option<String> {
         return Some("deposit: the swarm is not revealed yet".into());
     }
     if !has_feature(g, "vault") {
-        return Some("deposit: needs the Temporal Vault".into());
+        return Some("deposit: needs 4.1 The Vault".into());
     }
     if resource != TACHYON {
         return Some(format!("deposit: the vault holds only {TACHYON}"));
@@ -524,7 +470,7 @@ pub fn super_blocker(r: &Rules, g: &GameState) -> Option<String> {
         return Some("super timeline: already in one".into());
     }
     if !has_feature(g, "vault") {
-        return Some("super timeline: needs the Temporal Vault".into());
+        return Some("super timeline: needs 4.1 The Vault".into());
     }
     // A quest waiting on the vault's stock completes first (spending it at
     // once would strand that quest).

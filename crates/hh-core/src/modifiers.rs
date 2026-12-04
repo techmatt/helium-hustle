@@ -1,7 +1,7 @@
 //! The shared modifier framework (docs/rules/README.md, *Modifiers*): a
 //! modifier key's value is the product of every live source naming it
 //! (earned achievements, completed quests' `modifier` unlocks, completed
-//! projects, research done this run, held Earth techs, career bonuses), 1 with none.
+//! projects, research done this run, held Earth Tech upgrades, career bonuses), 1 with none.
 //! Derived on demand, never stored, so it can't go stale.
 
 use std::collections::BTreeMap;
@@ -70,7 +70,7 @@ pub enum Source {
     /// A completed project, with its completion count (its value is the stacked one).
     Project(&'static str, u32),
     Research(&'static str),
-    /// A held Earth tech.
+    /// A held Earth Tech upgrade, or a picked part of one.
     EarthTech(&'static str),
     /// Buy Power's career scaling from peak production.
     Career,
@@ -92,7 +92,7 @@ impl Source {
                 if n > 1 { format!("{name} ×{n}") } else { name.to_string() }
             }
             Source::Research(id) => c.research_item(id).map_or(id, |x| &x.name).to_string(),
-            Source::EarthTech(id) => c.earth_tech(id).map_or(id, |t| &t.name).to_string(),
+            Source::EarthTech(id) => c.earth_tech_name(id).to_string(),
             Source::Career => "Career peak power".to_string(),
             Source::Cortex(id) => format!("{} (Cortex)", crate::modules::cortex::talent_name(id)),
             Source::Humanist => "Humanist ranks".to_string(),
@@ -126,12 +126,10 @@ fn each_source(r: &Rules, g: &GameState, key: &str, mut f: impl FnMut(Source, Fx
             }
         }
     }
-    for t in content().earth_tech.iter().filter(|t| g.saga.techs.contains_key(&t.id)) {
-        for e in &t.effects {
-            if let crate::content::TechEffect::Modifier { key: k, value } = e {
-                if k == key {
-                    f(Source::EarthTech(&t.id), *value);
-                }
+    for (id, e) in crate::modules::earth_tech::held_effects(g) {
+        if let crate::content::TechEffect::Modifier { key: k, value } = e {
+            if k == key {
+                f(Source::EarthTech(id), *value);
             }
         }
     }

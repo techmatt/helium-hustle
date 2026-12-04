@@ -17,6 +17,7 @@ pub mod career;
 pub mod cortex;
 pub mod demand;
 pub mod dream;
+pub mod earth_tech;
 pub mod economy;
 pub mod events;
 pub mod ideology;
@@ -91,6 +92,7 @@ pub static REGISTRY: &[&ModuleDef] = &[
     &career::DEF,
     &timeline::DEF,
     &cortex::DEF,
+    &earth_tech::DEF,
 ];
 
 /// Every module's params, compiled from a config.
@@ -111,6 +113,7 @@ pub struct Params {
     pub career: career::Params,
     pub timeline: timeline::Params,
     pub cortex: cortex::Params,
+    pub earth_tech: earth_tech::Params,
 }
 
 impl Params {
@@ -140,6 +143,7 @@ impl Params {
             career: career::Params::new(&m("career"))?,
             timeline: timeline::Params::new(&m("timeline"))?,
             cortex: cortex::Params::new(&m("cortex"))?,
+            earth_tech: earth_tech::Params::new(&m("earth_tech"))?,
         })
     }
 }

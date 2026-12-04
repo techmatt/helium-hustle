@@ -18,7 +18,9 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
 - **Timeline and Earth Tech views (Matt, 2026-11-30; 179).** Both built to finished quality
   as UI only, on placeholder data, ahead of the calendar and Earth Tech systems. Their specs
   are candidates from the design doc: [ui/timeline.md](../ui/timeline.md) and
-  [ui/earth-tech.md](../ui/earth-tech.md).
+  [ui/earth-tech.md](../ui/earth-tech.md). **Earth Tech is real since 224:** its view reads
+  `view.earth_tech` through the engine's `earth_lab` tile; its mock source, cheats tile and
+  states below are gone, and the Timeline's stay.
   - **One data interface each.** The Timeline reads a `TimelineSource` (`read(): TimelineData
     | null`, in `web/src/ui/timelineData.ts`) and Earth Tech an `EarthTechSource`
     (`read(): EarthTechData | null`, `earthTechData.ts`); null means hidden (Act 1). Today
@@ -50,6 +52,8 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
     the pick holds for the timeline. Header: Passive, Focus, Active tiles; a collapsible
     breakdown; no Unlocks log or NEXT callouts, a time-to-go under each next node.
     Placeholders stay labeled. Spec and defaults: [ui/earth-tech.md](../ui/earth-tech.md).
+    224 replaced the three sources with the real ones (passive, the funnel, the Proving
+    Grounds: [rulings/act2.md](act2.md)); the view's shape stands.
 - **Space battle (Matt, 2026-12-02; 208).** A mock takeover to see whether a cheap model
   carries a picture worth watching; spec [ui/battle.md](../ui/battle.md). Waves, the
   mothership in about wave 5 (destroying it wins); one loss condition, humanity's forces at

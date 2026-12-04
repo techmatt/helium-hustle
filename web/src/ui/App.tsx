@@ -38,12 +38,13 @@ import { Stats } from './Stats';
 import { Projects } from './Projects';
 import { Right } from './Right';
 import { Achievements, Story } from './Story';
-import { Dyson, EarthLab, EndSummaryBody, MetaController, Timeline, Vault } from './Saga';
+import { Dyson, EndSummaryBody, MetaController, Timeline, Vault } from './Saga';
 import { TakeoverView, useTakeoversChanged, type Takeover } from './Takeover';
 import { Scene } from './Scene';
 import { cortexTakeover } from './Cortex';
 import { programsTakeover } from './Programs';
 import { mockViewTakeovers } from './mockViews';
+import { earthTechTakeover } from './EarthTechView';
 import { ArrivalBattle, battleTakeover } from './BattleView';
 import { setViewOpener } from './viewsMock';
 
@@ -109,17 +110,14 @@ export function App() {
   }, []);
   // The Programs view works on the program tab the right column shows; its nav tile opens it.
   const programs = programsTakeover(program, pickProgram);
-  // The Timeline and Earth Tech mocks (179): nav tiles that open takeovers, cheats only.
-  const mocks = mockViewTakeovers((id) => {
-    noteOpened('panel', id);
-    setPanel(id);
-    setTakeoverId(null);
-  });
-  /** Takeovers a nav tile opens (its tile shows as active while open). */
-  const tileTakeovers = [programs.id, ...mocks.map((t) => t.id)];
+  // The Timeline mock (179): a nav tile that opens a takeover, cheats only.
+  const mocks = mockViewTakeovers();
+  /** Takeovers a nav tile opens (its tile shows as active while open): Programs, Earth Tech
+   * (the engine's `earth_lab` tile, 224) and the mock. */
+  const tileTakeovers = [programs.id, earthTechTakeover.id, ...mocks.map((t) => t.id)];
   // A takeover whose button hides closes with it.
   // The space battle mock (208) opens from the cheats menu only.
-  const takeover = [...TAKEOVERS, programs, ...mocks, battleTakeover].find((t) => t.id === takeoverId && t.shown(s)) ?? null;
+  const takeover = [...TAKEOVERS, programs, earthTechTakeover, ...mocks, battleTakeover].find((t) => t.id === takeoverId && t.shown(s)) ?? null;
   // ...for good: its button showing again later doesn't reopen it.
   useEffect(() => {
     if (takeoverId !== null && takeover === null) setTakeoverId(null);
@@ -147,8 +145,8 @@ export function App() {
         open={(id) => {
           // The mock views' tiles aren't the engine's panels: nothing for the play log.
           if (!mocks.some((t) => t.id === id)) noteOpened('panel', id);
-          // The Programs tile (and a mock view's) opens its takeover (again: closes it); the
-          // middle panel stays.
+          // The Programs tile (and Earth Tech's, and a mock view's) opens its takeover (again:
+          // closes it); the middle panel stays.
           if (tileTakeovers.includes(id)) {
             setTakeoverId((cur) => (cur === id ? null : id));
             return;
@@ -220,8 +218,6 @@ function Panel({ id, s, program }: { id: string; s: Store; program: number }) {
       return <Achievements s={s} />;
     case 'timeline':
       return <Timeline s={s} />;
-    case 'earth_lab':
-      return <EarthLab s={s} />;
     case 'meta':
       return <MetaController s={s} />;
     case 'vault':

@@ -9,7 +9,7 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   show; rising cost is never one. *Default (093):* only the Arbitrage Engine and the Microwave
   Receiver have one. An empty `description` shows no line.
 - **Building card values (Matt, 2026-11-28; 145).** Effect lines show what one copy gives
-  this run, every lasting modifier in (research, achievements, projects, quests, Earth techs,
+  this run, every lasting modifier in (research, achievements, projects, quests, Earth Tech,
   its axis's rank): an Excavator's regolith line includes Regolith Processing's bonus once
   bought. A modified
   line carries a small ▲, raised or lowered (no ▼; Matt, 165), and its hover gives the base, one line per modifier naming its
@@ -128,7 +128,7 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
 - **Chip colors (028, default).** Chip colors stay TS maps in `icons.tsx` (the chip needs
   the hex for its ink choice; one per both themes); only axis and adversary text colors are
   CSS tokens.
-- **Mock views** (the Cortex mock, real since 223; the Timeline and Earth Tech views; the space battle):
+- **Mock views** (the Cortex mock, real since 223; Earth Tech, real since 224; the Timeline view; the space battle):
   [ui-views.md](ui-views.md). Candidate view specs from the design doc: [Timeline](../ui/timeline.md),
   [Earth Tech](../ui/earth-tech.md); the battle's: [battle](../ui/battle.md).
 - **Cheats (2026-11-23).** No CHEATED tag in the bottom bar; a cheated career stays marked

@@ -3688,7 +3688,7 @@ button.go:hover:not(:disabled) {
   box-shadow: inset 3px 0 0 var(--accent);
 }
 
-/* -- Earth Tech (220: the Cortex mock's language, Cortex.tsx's --cx-* tokens copied as
+/* -- Earth Tech (220, wired in 224: the Cortex's language, Cortex.tsx's --cx-* tokens copied as
    --et-* ones, light here, dark under :root[data-theme='dark'] below) -- */
 .et-view {
   --et-ground: #efede8; --et-sock: #fbfaf7; --et-bezel-c: #8c867c; --et-locked-fill: #e7e4de; --et-locked-bezel: #b5afa4;
@@ -3737,15 +3737,15 @@ button.go:hover:not(:disabled) {
   font-weight: 600;
   color: var(--muted);
 }
-.et-mult {
-  font-family: var(--font-body, inherit);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--et-own);
-  border: 1px solid currentColor;
-  border-radius: 3px;
-  padding: 0 5px;
-  vertical-align: middle;
+/* The funnel's setting between its − and + buttons. */
+.et-funnel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.et-funnel button {
+  min-width: 26px;
+  font-size: 15px;
 }
 .et-hint {
   margin: 0;
@@ -3927,9 +3927,14 @@ button.go:hover:not(:disabled) {
   overflow: visible;
   outline: none;
 }
-.et-socket .kind-icon,
-.et-socket path[pointer-events] {
-  stroke: currentColor;
+/* A known node's glyph: its track's emblem, white once reached (as an owned Cortex node's). */
+.et-socket .et-glyph {
+  fill: currentColor;
+  opacity: 0.85;
+}
+.et-reached:not(.et-branch) .et-socket .et-glyph {
+  fill: var(--et-owned-glyph);
+  opacity: 1;
 }
 .et-q {
   fill: currentColor;
@@ -3946,11 +3951,8 @@ button.go:hover:not(:disabled) {
 .et-waiting .et-bezel {
   stroke: currentColor;
 }
-.et-reached:not(.et-branch) .et-socket path[pointer-events] {
-  stroke: var(--et-owned-glyph);
-}
 .et-next .et-bezel,
-.et-held .et-bezel {
+.et-behind .et-bezel {
   stroke: currentColor;
   stroke-dasharray: 4 3;
 }
@@ -3981,11 +3983,12 @@ button.go:hover:not(:disabled) {
   fill: var(--et-other-fill);
   stroke-opacity: 0.45;
 }
-.et-part.other path[pointer-events] {
+.et-part.other .et-q {
   opacity: 0.45;
 }
-.et-part.taken path[pointer-events] {
-  stroke: var(--et-owned-glyph);
+.et-part.taken .et-q {
+  fill: var(--et-owned-glyph);
+  opacity: 1;
 }
 .et-waiting .et-part {
   cursor: pointer;
@@ -4046,7 +4049,7 @@ button.go:hover:not(:disabled) {
 .et-seen .et-nname,
 .et-unknown .et-nname,
 .et-locked .et-nname,
-.et-held .et-nname {
+.et-behind .et-nname {
   color: var(--muted);
   font-weight: 500;
 }
@@ -4067,7 +4070,7 @@ button.go:hover:not(:disabled) {
   font-weight: 600;
   color: color-mix(in srgb, var(--cat) var(--et-ink-mix), var(--text));
 }
-.et-togo.held {
+.et-togo.behind {
   color: var(--et-own);
 }
 /* The hover card: the Cortex's tooltip. */
@@ -4182,7 +4185,7 @@ button.go:hover:not(:disabled) {
     animation: none;
   }
 }
-/* An unlock's popup (the debug button fires one). */
+/* An upgrade's popup, when one is reached while the view is open. */
 .et-popup {
   position: fixed;
   right: 24px;

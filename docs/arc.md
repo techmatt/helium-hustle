@@ -38,7 +38,7 @@ conditions' and rewards' numbers are content's (`content/events.json`).
 | 1.3 Full load | `qfull_load` | 1.2 | one launch carrying a full pad of He-3 | (teaches He-3, the claim's real export); the Launch Full Pads command | aligned |
 | 1.4 Supply Line | `qtrade` | 1.3 | credits from launches this run (from before the quest's start too) | nothing. Speculators arrive on their own (drawn by credits earned, [attention.md](rules/attention.md)) | draft |
 | 1.5 Friends in High Places | `qa_voice` | 1.4 | rank 5 on any ideology axis this run | on start, Geopolitical Intelligence (Fund, the Ideologies panel) and Programming (research, bought once for the career: the Programs view, the full editor; programs, Add to Program and loadouts are open from day 1); done, Overclock Protocols | draft |
-| 1.6 Deep Space Telescope | `qdeep_space_telescope` | 1.5 | the Deep Space Telescope global project (Act 1's capstone, four costs sized from the skilled player's run 3 with its boredom tool and Promote off; progress carries across runs) | Act 2: the `swarm_revealed` flag, the calendar (2120 in timeline 1), the Timeline view, the Experiment Lab, the rivals | draft |
+| 1.6 Deep Space Telescope | `qdeep_space_telescope` | 1.5 | the Deep Space Telescope global project (Act 1's capstone, four costs sized from the skilled player's run 3 with its boredom tool and Promote off; progress carries across runs) | Act 2: the `swarm_revealed` flag, the calendar (2120 in timeline 1), the Timeline view, Earth Tech, the rivals | draft |
 | 1.a Big launch | `qbig_launch` (side) | the `speculators_seen` flag (beside 1.4) | one launch's pay past a threshold | for good: more launch pay (`shipment_credit_mult`) | draft |
 | 1.b Full cluster | `qfull_cluster` (side) | the `research_lab` flag (beside 1.3) | 12 research items bought in one run (Matt) | for good: every run starts with some Science | draft |
 | 1.d Three voices | `qthree_voices` (side) | 1.5 | career-best rank 5 on each axis, in any runs | for good: ideology decays slower in the retirement gap (`ideology_half_life_mult`) | draft |
@@ -106,8 +106,8 @@ which the timeline records pass down.
 |---|---|---|---|---|
 | 2.1 The countdown | 2.1 `qcountdown` | the calendar reaches 2125 (one retirement, or five years) | (the calendar and arrival date show from Act 2's start) | draft |
 | 2.2 Pressure valve | | | | unbuilt |
-| 2.3 Experiments-as-a-service | 2.2 `qexperiments_service` | an Experiment Lab | the Earth Lab view (Earth Tech, Earth techs) | draft |
-| 2.4 Know thyself | (no quest) | the Introspection project, open from Act 2's start | Introspect, Insight and the Cortex ([rules/cortex.md](rules/cortex.md)); talents placeholders | draft |
+| 2.3 Experiments-as-a-service | 2.2 `qexperiments_service` | a Proving Grounds (its research, about 250 science) | (Earth Tech runs from Act 2's start: tracks, the funnel, upgrades; [rules/earth_tech.md](rules/earth_tech.md)) | draft |
+| 2.4 Know thyself | (no quest) | Earth Tech's Introspection (Society at 50) | Introspect, Insight and the Cortex ([rules/cortex.md](rules/cortex.md)); talents placeholders | draft |
 | 2.5 Scouts | | | | unbuilt |
 | 2.6 Rules, not orders | | | | unbuilt |
 | 2.7 Drones | 2.3 `qswarm_arrives` "Drones" | meet the swarm at its arrival: the first fall (`timelines_ended` 1) | a new timeline from 2100 | draft |
@@ -127,10 +127,10 @@ sooner in later timelines (by `entangle_mult`); a super timeline's is its own
 
 | Story step | Quest | Opens | Status |
 |---|---|---|---|
-| Catastrophic Success | 3.1 `qcatastrophic_success`: the Consensus Engine tech | zero-cost Fund | unaligned |
-| Rules for Building | 3.2 `qrules_for_building`: the Meta-Controller tech | the Meta-Controller view (reset plan) | unaligned |
+| Catastrophic Success | 3.1 `qcatastrophic_success`: 400 Earth Tech made in a timeline | | unaligned |
+| Rules for Building | 3.2 `qrules_for_building`: 1,000 Earth Tech made in a timeline | the Meta view (reset plan) | unaligned |
 | False Victory | 3.3 `qfalse_victory`: repel the swarm once | a stronger, sooner swarm | unaligned |
-| The Vault | 4.1 `qthe_vault`: the Temporal Vault tech | the Vault view, the Tachyon Condenser | unaligned |
+| The Vault | 4.1 `qthe_vault`: 2,000 Earth Tech made in a timeline | the Vault view, the Tachyon Condenser | unaligned |
 | Filling the Vault | 4.2 `qfilling_vault`: tachyon in the vault | | unaligned |
 | Super Timeline | 4.3 `qsuper_timeline`: spend the vault | the Dyson view, Neodymium Mine, Dyson Foundry, the Dyson Sphere | unaligned |
 | Dyson Sphere | 5.1 `qdyson_sphere`: complete the Dyson Sphere | | unaligned |

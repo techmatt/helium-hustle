@@ -46,10 +46,16 @@ pub enum Action {
     Retire,
     /// A debug cheat (`cheat.rs`): marks the game as cheated for good.
     Cheat { cheat: Cheat },
+    // Earth Tech (docs/rules/earth_tech.md):
+    /// The funnel's share of science income, in percent (a multiple of `funnel_step`).
+    SetEarthTechFunnel { percent: u32 },
+    /// Ticks or unticks a track: the funnel's and Proving Grounds' Earth Tech goes to
+    /// the ticked ones.
+    SetEarthTechTrack { track: String, on: bool },
+    /// Picks one part of a "Pick one" upgrade waiting on its track.
+    EarthTechPick { upgrade: String, part: String },
     // Draft (042), the later acts (docs/rules/timeline.md):
-    /// Buy an Earth tech with Earth Tech.
-    BuyEarthTech { tech: String },
-    /// The meta-controller's reset plan: load `loadout` into `program` at each
+    /// The Meta panel's reset plan: load `loadout` into `program` at each
     /// new run (`null` clears the tab's entry).
     SetResetPlan { program: u32, loadout: Option<u32> },
     /// Move the run's whole stock of a resource into the vault.

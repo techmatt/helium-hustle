@@ -26,10 +26,8 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   starting at 5% (placeholder, in config; later Earth Tech upgrades raise it).
   - *(default, 223)* "The best timeline's Insight" is the Insight held when it ended, the
     carried share included.
-- **The unlock (Matt).** A cheap placeholder project that opens at Act 2's start, standing in
-  for the ruled unlock, a very early Society node in Earth Tech, until Earth Tech is real. Once
-  done, Introspect is permanently active. *(default, 223)* Introspection, a `forever` project,
-  1,000 credits and 200 science.
+- **The unlock (Matt; 224).** Introspection, a very early Society upgrade in Earth Tech
+  (about 50), kept through falls; once reached, Introspect is permanently active.
 - **Shape (Matt).** The tree keeps the mock's shape and grammar (five sectors, forks, split
   "Pick one" sockets, bridges, end nodes granting Axioms, Grand Theorems bought with Axioms,
   story gates).
@@ -46,7 +44,17 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   *(default, 223)* Its left-column button shows once the unlock is done; the debug grants of
   Insight show only with Cheats on; the old debug toggles (the mock's button, story beats) are
   gone.
-- **The generalist (Matt: a plain rule with its reason).** *(default, 223)* Three rows in its
-  table: fund Introspection first while open, Introspect on about a quarter of the
+- **Switching (Matt, 2026-12-03; 224).** A newly spent point works at once; removing a
+  talent marks it pending: it stays active until the next retirement and its point returns
+  only then. The player can queue a whole new build any time in a run (removals plus
+  additions funded by the points they will free); it applies at the retirement, no pausing.
+  Re-adding a pending talent cancels its removal (no new payout). A fall wipes the setup as
+  before. Start-of-run talents pay when bought, at most once a run. The view shows pending
+  removals and additions. *(defaults, 224)* A split's switch, a respec and a loaded setup
+  wait for the retirement too; a Theorem is learned at once when the working setup has its
+  Axioms; the placeholder start-of-run talent is Bulk Orders (+50 credits, regolith, ice and
+  titanium a rank, beside its +5% Solar Panel energy).
+- **The generalist (Matt: a plain rule with its reason).** *(default, 223)* Two rows in its
+  table: Introspect (once Earth Tech's Introspection opens it) on about a quarter of the
   earning steps (3 beside the earner's 10), and points along Logic, Serenity, Logistics then Rhetoric, each to its end, with a
   Grand Theorem whenever its Axioms are free.

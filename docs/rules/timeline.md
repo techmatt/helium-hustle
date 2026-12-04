@@ -11,14 +11,15 @@ so Act 1 doesn't see it.
 
 **The reveal.** Act 1's last beat, quest 1.6 Deep Space Telescope, completes when the Deep
 Space Telescope global project first does ([events.md](events.md)). It sets the career flag
-`swarm_revealed`, opens the Timeline panel and the Experiment Lab, and Act 2 begins; all of
+`swarm_revealed`, opens the Timeline and Earth Tech panels, and Act 2 begins; all of
 that stays for the career. The Telescope itself is a `timeline` project: a timeline's end
 takes it, and re-funding it brings back only its passive ([projects.md](projects.md)). The
 draft `quiet_days` condition (days this run since the player's last order, `Run.last_order`:
 the run's day of the last applied action other than a cheat; programs don't count) stays in
 the engine; no row uses it.
 
-**The calendar.** From the reveal a **timeline** runs: its number, its Earth Tech and its
+**The calendar.** From the reveal a **timeline** runs: its number, its Earth Tech
+([earth_tech.md](earth_tech.md)) and its
 calendar day, `Timeline.day`, counted from the first day of `start_year` (2100). The year is
 `start_year + day / days_per_year` (economy's 365): a day is still a tick. Timeline 1 starts
 at the reveal on `act2_year`'s (2120) first day; every later timeline starts on day 0, 2100.
@@ -27,14 +28,13 @@ Act 1 has no calendar: before the reveal no day and no retirement counts (the UI
 never reaches a timeline's end. Every later timeline runs its calendar whether or not the
 Telescope has been rebuilt. **Each retirement moves the calendar by the retirement gap**,
 `career.gap_days` (five years, Matt's placeholder; [career.md](career.md)), the one gap of every act, and
-sends that day's Earth Tech first. A gap never crosses the arrival: it stops on the arrival's
+sends the run's Earth Tech first. A gap never crosses the arrival: it stops on the arrival's
 eve, so the swarm still comes on its fixed date, the next day. The `calendar_year` condition reads the year
 ([events.md](events.md)).
 
-**The day's last step** (after retirement, before the activity trim): the run's whole stock
-of `earth_tech_points` (Earth Tech, made by the Experiment Lab from science) goes to Earth,
-adding to the spendable Earth Tech and to this timeline's `science_made`; the calendar day
-rises, and on the arrival day the swarm arrives.
+**The day's last step** (after retirement, before the activity trim): Earth Tech's day
+(earth_tech.md: tracks grow, the run's stock goes to Earth, the stock adding to this
+timeline's `science_made`); the calendar day rises, and on the arrival day the swarm arrives.
 
 **The arrival** is a fixed date: `arrival_year`'s (2200) first day, the same in every
 timeline. Nothing pushes it. Once the swarm has learned entanglement (draft, below) the
@@ -71,9 +71,8 @@ and a fall's battle seed. Then:
   back to its start (`research::timeline_reset`, 219): the career's `researched` empties
   and each career-flag item's flag is cleared, but for an `eternal` item (Programming,
   Accelerated Scheduling: purchase and flag kept; Electrochemistry is not). The calendar
-  starts over in a new timeline. Spendable Earth Tech goes to 0. Each tech's remaining
-  timeline count falls: a `timeline` tech is dropped, a `next_timeline` one lasts one more,
-  a `forever` one stays. Funding never survives (it is the run's). The Cortex's setup goes
+  starts over in a new timeline, and with it its Earth Tech (but `forever` upgrades,
+  earth_tech.md). Funding never survives (it is the run's). The Cortex's setup goes
   with the career, and the run's Insight with the run ([cortex.md](cortex.md)).
 - *Kept:* flags (but a non-eternal research item's), owned and used
   ids, seen events, quests and sub-objectives, achievements, the log, the program library
@@ -105,15 +104,11 @@ does nothing. Each formula is a placeholder, closed-form, its numbers params:
 The view carries the year, the arrival year, the records and what each does, and the last
 end against the one before it with the records before and after it (the timeline summary).
 
-**Earth techs** (`content/earth_tech.json`) are bought with spendable Earth Tech
-(`buy_earth_tech`), once each while held, after their `requires` quest (the Earth Lab
-lists a tech only then, or while held). Effects: a modifier
-(`boredom_growth_mult` in boredom's multiplier, Boredom Dampers, `timeline` scope;
-`ideology_cross_mult` on Fund's cross-penalty, the Consensus Engine: Act 3's draft, after
-2.4 Silenced, so never in Act 2) or a feature
-(`reset_plan`, `vault`; Acts 3 to 4, draft).
+**The draft features** are career flags their quests set: `reset_plan` (3.2 Rules for
+Building) and `vault` (4.1 The Vault), each quest's goal an amount of Earth Tech made in one
+timeline ([../arc.md](../arc.md)).
 
-**Reset plan** (draft; the Meta-Controller, `set_reset_plan`): program tab → library slot.
+**Reset plan** (draft; the `reset_plan` flag, `set_reset_plan`): program tab → library slot.
 At each new run the planned loadouts load (a load that fails is skipped). Deleting a loadout
 drops the entries naming it and moves later slots up with the library.
 
@@ -130,8 +125,7 @@ cost.
 
 ## Actions
 
-`buy_earth_tech {tech}`, `set_reset_plan {program, loadout | null}`, `deposit {resource}`,
-`begin_super_timeline`. Any non-cheat action also stamps `Run.last_order`.
+`set_reset_plan {program, loadout | null}`, `deposit {resource}`, `begin_super_timeline`. Any non-cheat action also stamps `Run.last_order`.
 
 ## Params
 
@@ -155,15 +149,13 @@ cost.
 
 ## Content
 
-`content/earth_tech.json` (4 techs: Boredom Dampers, Consensus Engine, Meta-Controller,
-Temporal Vault); resources `earth_tech_points`, `tachyon`, `neodymium`, `dyson_material`;
-buildings Experiment Lab, Tachyon Condenser, Neodymium Mine, Dyson Foundry; the Novelty
+Resources `tachyon`, `neodymium`, `dyson_material`; buildings Tachyon Condenser, Neodymium Mine, Dyson Foundry; the Novelty
 Simulation research and Distract command; the Dyson Sphere project; Act 2's quests 2.1 The
-Countdown (reach 2125), 2.2 Experiments as a Service, 2.3 Drones (the first fall), 2.4
+Countdown (reach 2125), 2.2 Experiments as a Service (a Proving Grounds), 2.3 Drones (the first fall), 2.4
 Silenced (`battle_won`, unreachable for now), then Acts 3 to 5's draft quests and the
 Epilogue ([../arc.md](../arc.md)); nav tiles `timeline`, `earth_lab`, `meta`, `vault`,
 `dyson`; `configs/battle.json`'s `arrival` block. Fixed in code (`timeline.rs`):
-`swarm_revealed`, `earth_tech_points`, `tachyon`, `dyson_sphere`, the feature names and
+`swarm_revealed`, `tachyon`, `dyson_sphere`, the `reset_plan` and `vault` flags and
 `REPEL_FROM_ACT`. A save from before the Earth Tech rename loads `earth_science` as
 `earth_tech_points` (`GameState::from_json`; the web
 app drops a save from another rules revision before that, so only hh-sim and test callers

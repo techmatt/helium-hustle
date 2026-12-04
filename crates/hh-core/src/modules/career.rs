@@ -74,10 +74,11 @@ pub fn starting_credits(r: &Rules, g: &GameState) -> Fx {
 }
 
 /// A flag holds: a career flag (an event's or a command's, kept for the
-/// career), or a live project reward's (held while its project counts as
-/// completed: docs/rules/projects.md).
+/// career), a live project reward's (held while its project counts as
+/// completed: docs/rules/projects.md), or a held Earth Tech upgrade's
+/// (docs/rules/earth_tech.md).
 pub fn flag_set(g: &GameState, flag: &str) -> bool {
-    g.career.flags.contains(flag) || super::projects::flag_live(g, flag)
+    g.career.flags.contains(flag) || super::projects::flag_live(g, flag) || super::earth_tech::flag_held(g, flag)
 }
 
 /// Starts a run on the current career (a new game, or after a retirement):
@@ -113,6 +114,9 @@ pub fn new_run(r: &Rules, g: &mut GameState) {
     super::demand::init(r, g);
     g.run.boredom_phase = super::boredom::phase(r, 0);
     super::timeline::run_start(r, g);
+    // The Cortex's queued build takes over at the retirement; its start-of-run talents pay.
+    super::cortex::apply_plan(g);
+    super::cortex::run_start(g);
 }
 
 /// Ends the run: its stats fold into the career (lifetime totals, personal

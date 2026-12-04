@@ -621,8 +621,11 @@ export interface TimelineView {
   /** The calendar day the swarm arrives. */
   arrival: number;
   strength: Fx;
+  /** Earth Tech made this timeline: what was sent (funnel, Proving Grounds), not passive. */
   science_made: Fx;
   super_timeline: boolean;
+  /** This timeline's Earth Tech: each track's points, and each upgrade reached with its calendar day. */
+  earth_tech: { tracks: Record<string, Fx>; reached: Record<string, number> };
 }
 
 /** A past timeline (hh-core `state::TimelineEnd`). */
@@ -666,20 +669,81 @@ export interface EndSummary {
   after: RecordsView;
 }
 
-/** An Earth tech (hh-core `view::TechView`). */
-export interface TechView {
+/** One part of a "Pick one" Earth Tech upgrade (hh-core `view::TechPartView`). */
+export interface EarthTechPartView {
   id: string;
   name: string;
   description: string;
-  cost: Fx;
-  /** `timeline`, `next_timeline` or `forever`. */
-  scope: string;
+  picked: boolean;
+  /** The calendar day it was picked this timeline. */
+  picked_day: number | null;
+  seen_in: number | null;
+}
+
+/** An Earth Tech upgrade (hh-core `view::UpgradeView`). */
+export interface EarthTechUpgradeView {
+  id: string;
+  threshold: Fx;
+  name: string;
+  description: string;
+  /** Its quest's title, if it needs one, and whether that is done. */
   requires: string | null;
+  requires_met: boolean;
+  /** `timeline` or `forever` (kept through falls). */
+  scope: string;
+  placeholder: boolean;
+  /** Its points came (a branch: it then waits for a pick), and the calendar day they did
+   * this timeline (null for a `forever` one kept from an earlier timeline). */
+  reached: boolean;
+  reached_day: number | null;
+  /** Gives its effects now (a plain upgrade reached, a branch picked). */
   held: boolean;
-  /** Timeline ends it still survives (null: not held, or kept for good). */
-  ends_left: number | null;
-  /** Why it can't be bought now (null: buyable). */
-  blocker: string | null;
+  /** A branch reached and not picked: it holds the track's later upgrades. */
+  waiting: boolean;
+  /** An earlier branch on its track waits for a pick: this one waits too, whatever its points. */
+  held_back: boolean;
+  /** The first timeline it was reached in, if ever. */
+  seen_in: number | null;
+  parts: EarthTechPartView[];
+}
+
+/** An Earth Tech track (hh-core `view::TrackView`). */
+export interface EarthTechTrackView {
+  id: string;
+  name: string;
+  description: string;
+  /** Why it is locked ("Opens with ..."), or null. */
+  locked: string | null;
+  points: Fx;
+  ticked: boolean;
+  /** Its gain a day at the day just played's rates (the sum of the three parts after it):
+   * passive, and its share of the funnel's and Proving Grounds' when it is a target. */
+  rate: Fx;
+  from_passive: Fx;
+  from_funnel: Fx;
+  from_proving_grounds: Fx;
+  upgrades: EarthTechUpgradeView[];
+}
+
+/** Earth Tech (hh-core `view::EarthTechView`, docs/rules/earth_tech.md): null before Act 2
+ * and after the victory. */
+export interface EarthTechView {
+  /** The funnel's percent of science income, and the step it moves in. */
+  funnel: number;
+  funnel_step: number;
+  /** What each open track gains a day on its own. */
+  passive_per_day: Fx;
+  /** The day just played, by source. */
+  passive: Fx;
+  from_funnel: Fx;
+  from_proving_grounds: Fx;
+  /** Earth Tech made this timeline: what was sent (funnel, Proving Grounds), not passive. */
+  made: Fx;
+  /** The tracks the funnel's and Proving Grounds' output goes to now. */
+  targets: string[];
+  /** A "Pick one" upgrade waits for a pick. */
+  waiting: boolean;
+  tracks: EarthTechTrackView[];
 }
 
 /** A talent's placeholder effect (hh-core `view::cortex::EffectView`). */
@@ -698,7 +762,15 @@ export interface CortexNodeView {
   kind: CortexNodeKind;
   name: string;
   ranks: number;
+  /** Its rank in the build (the queued plan, or the active setup with none queued). */
   rank: number;
+  /** What works now: the active setup's rank and pick. */
+  active_rank: number;
+  active_pick: number | null;
+  /** How the build differs from what works now (224): an addition starts the first day it
+   * can (a point frees up, a prerequisite becomes active) or at the next retirement; a
+   * removal or switch waits for the next retirement. */
+  pending: 'adding' | 'removing' | 'switching' | null;
   req: string[];
   all: boolean;
   parts: { name: string; effect: CortexEffectView | null }[];
@@ -714,7 +786,9 @@ export interface CortexTheoremView {
   name: string;
   sectors: string[];
   axioms: number;
+  /** Learned in the build, and in the active setup (working now). */
   learned: boolean;
+  active: boolean;
   can_learn: boolean;
   effect: CortexEffectView | null;
 }
@@ -722,9 +796,16 @@ export interface CortexTheoremView {
 /** The Cortex (hh-core `view::cortex`, docs/rules/cortex.md): null until its unlock. */
 export interface CortexView {
   insight: Fx;
+  /** Talent points earned, spent and free in the build (the queued plan, or the active
+   * setup with none queued). */
   points: number;
   spent: number;
   free: number;
+  /** Points the active setup holds, and those free now (an addition takes one at once). */
+  active_spent: number;
+  free_now: number;
+  /** A build is queued for the next retirement (224). */
+  pending: boolean;
   next_cost: Fx;
   next_progress: Fx;
   to_next: Fx;
@@ -739,7 +820,7 @@ export interface CortexView {
   loadouts: { loadout: number; name: string; has_setup: boolean; points: number; blocked: string | null; load: Action }[];
 }
 
-/** The later acts (hh-core `view::SagaView`, draft): calendar, swarm, Earth techs, vault, ending. */
+/** The later acts (hh-core `view::SagaView`, draft): calendar, swarm, vault, ending. */
 export interface SagaView {
   revealed: boolean;
   timeline: TimelineView | null;
@@ -760,13 +841,10 @@ export interface SagaView {
   records: RecordsView;
   /** The last timeline's end (null before the first). */
   last_end: EndSummary | null;
-  /** Earth Tech to spend. */
-  science: Fx;
   ended: number;
   repelled: number;
   entangled: boolean;
   victory: boolean;
-  techs: TechView[];
   history: TimelineEnd[];
   reset_plan_open: boolean;
   /** Program tab -> loadout slot. */
@@ -795,6 +873,8 @@ export interface View {
   cheat_building: { owned: number; cost: Fx; rate: Fx; credits_rate: Fx; affordable: boolean };
   /** The later acts (draft). */
   saga: SagaView;
+  /** Earth Tech, from Act 2's start (null before). */
+  earth_tech: EarthTechView | null;
   /** The Cortex, once its unlock project is done. */
   cortex: CortexView | null;
   resources: ResourceView[];

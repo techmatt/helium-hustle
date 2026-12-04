@@ -53,7 +53,6 @@ pub const CASES: &[Case] = &[
     Case::Research { id: "propellant_synthesis", why: "opens the Ice Extractor, Run Simulations' ice; shown in later runs only once researched, so the expert buys it in run 1" },
     Case::Research { id: "liquid_cooling", why: "opens Run Simulations, the table's earner" },
     Case::Rule { rule: Rule::NoExportForRankOrProject, why: "the expert's rank and Telescope runs sell compute and never ship: a pad, its goods' makers, fuel and land cost more than they pay back in one run" },
-    Case::Project { id: "introspection", why: "cheap, kept for good, and it opens Introspect: Insight builds from then on, every timeline" },
     Case::Introspect { command: "introspect", share: 25, why: "Insight is kept across retirements and earns talent points: about a quarter of the earning steps (3 beside the earner's 10), the rest still earn" },
     Case::Cortex { path: &["logic-l1", "logic-a", "logic-ab", "logic-j", "logic-x", "logic-b", "logic-ba", "logic-bb", "logic-aa", "serenity-e", "serenity-r0", "serenity-r1", "serenity-r2", "serenity-t", "serenity-x", "logistics-s1", "logistics-s2", "logistics-s3", "logistics-s4", "logistics-s5", "logistics-x", "rhetoric-r1", "rhetoric-r2", "rhetoric-r3", "rhetoric-f", "rhetoric-r5", "rhetoric-x"], why: "one branch at a time to its end: Logic's placeholders raise Insight yield, so the next points come sooner; then Serenity's slow boredom, then Logistics' energy and Rhetoric's launch pay; a Grand Theorem whenever its Axioms are free" },];
 

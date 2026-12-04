@@ -143,7 +143,7 @@ fn growth_key(axis: &str) -> Option<&'static str> {
 /// timeline-record factor (timeline.md: a record rank softens it).
 pub fn fund(r: &Rules, g: &mut GameState, axis: &str) {
     let p = &r.p.ideology;
-    // The Consensus Engine (draft Earth tech) sets this to 0.
+    // No source sets this now (1); a modifier key kept for one.
     let cross = p.fund_push * p.fund_cross_penalty * crate::modifiers::modifier(r, g, "ideology_cross_mult");
     let push = growth_key(axis).map_or(p.fund_push, |k| p.fund_push * crate::modifiers::modifier(r, g, k));
     for &a in AXES {

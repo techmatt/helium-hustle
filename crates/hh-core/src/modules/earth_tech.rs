@@ -1,0 +1,285 @@
+//! **earth_tech** (variant `placeholder`): Earth Tech, Act 2's research on Earth
+//! (docs/rules/earth_tech.md). From Act 2's start (a timeline running) each open track
+//! grows a little a day on its own; the funnel sends a share of science income to Earth
+//! 1:1 instead of to the player's science, and Proving Grounds make it; both go to the
+//! `earth_tech_points` stock, which the day's last step splits evenly across the ticked
+//! open tracks (every open one when none is ticked). A track's points reach its
+//! upgrades (one table, `content/earth_tech.json`, every effect a placeholder); a "Pick
+//! one" branch waits for the player's pick and holds the track's later upgrades until
+//! then. The timeline holds it all: a retirement keeps it, a fall wipes it; the settings
+//! (funnel, ticks), what was seen and the `forever` upgrades (Introspection, the Cortex's
+//! unlock) are the mind's and survive falls.
+
+use super::{param, ModuleDef, ParamKind as K, VariantDef};
+use crate::config::ModuleConfig;
+use crate::content::{content, EarthTech, EarthTechTrack, TechEffect};
+use crate::fx::Fx;
+use crate::rules::Rules;
+use crate::state::GameState;
+
+/// The stock the funnel and Proving Grounds fill; the day's last step empties it into
+/// the tracks (fixed in code).
+pub const EARTH_TECH_POINTS: &str = "earth_tech_points";
+
+pub static DEF: ModuleDef = ModuleDef {
+    id: "earth_tech",
+    variants: &[VariantDef {
+        name: "placeholder",
+        params: &[
+            param("passive_per_day", K::Fx, Some(("0", "1000000")), "Earth Tech each open track gains a day on its own"),
+            param("funnel_step", K::Int, Some(("1", "100")), "the funnel's step, in percent: its setting is a multiple of this, 0 to 100"),
+        ],
+        rng: &[],
+    }],
+};
+
+#[derive(Clone)]
+pub struct Params {
+    pub passive_per_day: Fx,
+    pub funnel_step: u32,
+}
+
+impl Params {
+    pub fn new(mc: &ModuleConfig) -> Result<Params, String> {
+        let funnel_step = mc.int("funnel_step");
+        if !(1..=100).contains(&funnel_step) || 100 % funnel_step != 0 {
+            return Err("config: earth_tech.funnel_step must divide 100".into());
+        }
+        Ok(Params { passive_per_day: mc.fx("passive_per_day"), funnel_step: funnel_step as u32 })
+    }
+}
+
+/// Earth Tech runs: a timeline is running (Act 2's start in timeline 1, day 1 of every later one).
+pub fn active(g: &GameState) -> bool {
+    g.saga.timeline.is_some() && !g.saga.victory
+}
+
+/// The track is open: its quest (if any) is done.
+pub fn track_open(g: &GameState, t: &EarthTechTrack) -> bool {
+    t.requires.as_ref().is_none_or(|q| g.career.completed_quests.contains(q))
+}
+
+/// The tracks the funnel's and Proving Grounds' Earth Tech goes to: the ticked open
+/// ones, or every open one when none is ticked (content order).
+pub fn targets(g: &GameState) -> Vec<&'static str> {
+    let open: Vec<&'static EarthTechTrack> = content().earth_tech_tracks.iter().filter(|t| track_open(g, t)).collect();
+    let ticked: Vec<&'static str> =
+        open.iter().filter(|t| g.saga.earth_tech.ticked.contains(&t.id)).map(|t| t.id.as_str()).collect();
+    if ticked.is_empty() { open.iter().map(|t| t.id.as_str()).collect() } else { ticked }
+}
+
+/// A track's points this timeline.
+pub fn points(g: &GameState, track: &str) -> Fx {
+    g.saga.timeline.as_ref().and_then(|t| t.earth_tech.tracks.get(track).copied()).unwrap_or(Fx::ZERO)
+}
+
+/// The funnel's share of science income (0 to 1).
+pub fn funnel_share(g: &GameState) -> Fx {
+    Fx::ONE.mul_ratio(i64::from(g.saga.earth_tech.funnel), 100)
+}
+
+/// Science income `v` from `source` passes here (`attention::produce`): while Earth
+/// Tech runs, the funnel's share of it goes to Earth Tech instead, 1:1; the rest, returned,
+/// is the player's. The share takes science's debug boost, as the science it replaces would.
+pub fn funnel(g: &mut GameState, source: &str, v: Fx) -> Fx {
+    if !active(g) || g.saga.earth_tech.funnel == 0 || v <= Fx::ZERO {
+        return v;
+    }
+    let sent = v * funnel_share(g);
+    let pts = crate::cheat::boosted(g, super::economy::SCIENCE, sent);
+    g.produce_unboosted(source, EARTH_TECH_POINTS, pts);
+    v - sent
+}
+
+/// A held upgrade (or picked part) sets `flag` (`career::flag_set`).
+pub fn flag_held(g: &GameState, flag: &str) -> bool {
+    held_effects(g).into_iter().any(|(_, e)| matches!(e, TechEffect::Flag { flag: f } if f == flag))
+}
+
+/// Adds `v` to `track`; what was sent (`made`, not the passive growth) also counts
+/// toward the timeline's Earth Tech made.
+fn grow(g: &mut GameState, track: &str, v: Fx, made: bool) {
+    let Some(t) = g.saga.timeline.as_mut() else { return };
+    if v <= Fx::ZERO {
+        return;
+    }
+    let p = t.earth_tech.tracks.entry(track.to_string()).or_insert(Fx::ZERO);
+    *p = p.saturating_add(v);
+    if made {
+        t.science_made = t.science_made.saturating_add(v);
+    }
+}
+
+/// The run's stock of Earth Tech goes to Earth, split evenly across the targets (each
+/// day's last step, and before a retirement resets the run).
+pub fn send(r: &Rules, g: &mut GameState) {
+    if !active(g) {
+        return;
+    }
+    let stock = g.run.resources.insert(EARTH_TECH_POINTS.to_string(), Fx::ZERO).unwrap_or(Fx::ZERO);
+    let to = targets(g);
+    if stock > Fx::ZERO && !to.is_empty() {
+        // Even shares, rounded down; the last takes the remainder, so none is lost.
+        let each = stock.mul_ratio(1, to.len() as i64);
+        let last = stock - each.mul_int(to.len() as i64 - 1);
+        for (i, t) in to.iter().enumerate() {
+            grow(g, t, if i + 1 == to.len() { last } else { each }, true);
+        }
+    }
+    advance(r, g);
+}
+
+/// The day's last step (before the calendar moves): each open track grows by
+/// `passive_per_day`, then the stock goes to Earth and upgrades are reached.
+pub fn day(r: &Rules, g: &mut GameState) {
+    if !active(g) {
+        return;
+    }
+    let passive = r.p.earth_tech.passive_per_day;
+    let open: Vec<&'static str> =
+        content().earth_tech_tracks.iter().filter(|t| track_open(g, t)).map(|t| t.id.as_str()).collect();
+    for t in open {
+        grow(g, t, passive, false);
+    }
+    send(r, g);
+}
+
+/// The upgrade or part is reached this timeline (or, `forever`, kept from an earlier one).
+fn reached(g: &GameState, id: &str) -> bool {
+    g.saga.earth_tech.kept.contains(id) || g.saga.timeline.as_ref().is_some_and(|t| t.earth_tech.reached.contains_key(id))
+}
+
+/// The part picked on a reached branch, if any.
+pub fn picked(g: &GameState, t: &EarthTech) -> Option<&'static str> {
+    let row = content().earth_tech(&t.id)?;
+    row.parts.iter().flatten().find(|p| reached(g, &p.id)).map(|p| p.id.as_str())
+}
+
+/// A branch reached and not yet picked: it holds its track's later upgrades.
+pub fn waiting(g: &GameState, t: &EarthTech) -> bool {
+    t.parts.is_some() && reached(g, &t.id) && picked(g, t).is_none()
+}
+
+/// The upgrade (a plain row) or part (a picked one) gives its effects now. A branch row
+/// itself gives none.
+pub fn held(g: &GameState, id: &str) -> bool {
+    match content().earth_tech_any(id) {
+        Some((t, None)) => t.parts.is_none() && reached(g, id),
+        Some((_, Some(_))) => reached(g, id),
+        None => false,
+    }
+}
+
+/// Every effect held now, with the upgrade or part giving it (content order).
+pub fn held_effects(g: &GameState) -> Vec<(&'static str, &'static TechEffect)> {
+    let mut v = Vec::new();
+    if g.saga.timeline.is_none() && g.saga.earth_tech.kept.is_empty() {
+        return v;
+    }
+    for t in &content().earth_tech {
+        if t.parts.is_none() && reached(g, &t.id) {
+            v.extend(t.effects.iter().map(|e| (t.id.as_str(), e)));
+        }
+        for p in t.parts.iter().flatten().filter(|p| reached(g, &p.id)) {
+            v.extend(p.effects.iter().map(|e| (p.id.as_str(), e)));
+        }
+    }
+    v
+}
+
+/// Marks `id` reached on the calendar's day, and seen (and kept, for a `forever` row).
+fn reach(g: &mut GameState, id: &str, forever: bool) {
+    let Some(t) = g.saga.timeline.as_mut() else { return };
+    t.earth_tech.reached.insert(id.to_string(), t.day);
+    let number = t.number;
+    g.saga.earth_tech.seen.entry(id.to_string()).or_insert(number);
+    if forever {
+        g.saga.earth_tech.kept.insert(id.to_string());
+    }
+    g.note("earth_tech", id);
+}
+
+/// Reaches every upgrade whose track's points have come to it, in threshold order per
+/// track: one whose quest isn't done waits (later ones go on); a branch reached waits
+/// for its pick and holds the track's later upgrades until then.
+pub fn advance(_r: &Rules, g: &mut GameState) {
+    if !active(g) {
+        return;
+    }
+    for track in &content().earth_tech_tracks {
+        if !track_open(g, track) {
+            continue;
+        }
+        let pts = points(g, &track.id);
+        for t in content().earth_tech.iter().filter(|t| t.track == track.id) {
+            if reached(g, &t.id) {
+                if waiting(g, t) {
+                    break;
+                }
+                continue;
+            }
+            if pts < t.threshold {
+                break;
+            }
+            if !t.requires.as_ref().is_none_or(|q| g.career.completed_quests.contains(q)) {
+                continue;
+            }
+            reach(g, &t.id, t.scope == "forever");
+            if t.parts.is_some() {
+                break;
+            }
+        }
+    }
+}
+
+fn running(g: &GameState) -> Result<(), String> {
+    if !active(g) {
+        return Err("earth tech: no timeline running (before Act 2, or after the victory)".into());
+    }
+    Ok(())
+}
+
+/// Sets the funnel to `percent` of science income: a multiple of `funnel_step`, 0 to 100.
+pub fn set_funnel(r: &Rules, g: &mut GameState, percent: u32) -> Result<(), String> {
+    running(g)?;
+    if percent > 100 || !percent.is_multiple_of(r.p.earth_tech.funnel_step) {
+        return Err(format!("earth tech: the funnel takes steps of {}%, 0 to 100", r.p.earth_tech.funnel_step));
+    }
+    g.saga.earth_tech.funnel = percent;
+    Ok(())
+}
+
+/// Ticks a track (its share of the funnel's and Proving Grounds' Earth Tech) or unticks it.
+pub fn set_track(g: &mut GameState, track: &str, on: bool) -> Result<(), String> {
+    running(g)?;
+    let Some(t) = content().earth_tech_track(track) else { return Err(format!("earth tech: no track {track:?}")) };
+    if !track_open(g, t) {
+        return Err(format!("earth tech: {} is locked", t.name));
+    }
+    if on {
+        g.saga.earth_tech.ticked.insert(track.to_string());
+    } else {
+        g.saga.earth_tech.ticked.remove(track);
+    }
+    Ok(())
+}
+
+/// Picks `part` on a waiting branch: it holds for the timeline, and the track's later
+/// upgrades its points have come to are reached at once.
+pub fn pick(r: &Rules, g: &mut GameState, upgrade: &str, part: &str) -> Result<(), String> {
+    running(g)?;
+    let Some(t) = content().earth_tech(upgrade) else { return Err(format!("earth tech: no upgrade {upgrade:?}")) };
+    let Some(parts) = &t.parts else { return Err(format!("earth tech: {} has no parts to pick", t.name)) };
+    if !reached(g, upgrade) {
+        return Err(format!("earth tech: {} isn't reached yet", t.name));
+    }
+    if picked(g, t).is_some() {
+        return Err(format!("earth tech: {} is already picked", t.name));
+    }
+    if !parts.iter().any(|p| p.id == part) {
+        return Err(format!("earth tech: {} has no part {part:?}", t.name));
+    }
+    reach(g, part, t.scope == "forever");
+    advance(r, g);
+    Ok(())
+}

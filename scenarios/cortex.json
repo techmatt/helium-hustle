@@ -1,10 +1,11 @@
 {
   "name": "cortex",
-  "description": "The Cortex (223): everything's base in Act 2 (1.6 through 2.2 done), Introspection completed, 1,500 Insight (22 talent points free) and Introspect on the first program, so the Cortex view and Insight's meter show at once.",
+  "description": "The Cortex (223): everything's base in Act 2 (1.6 through 2.2 done), the Cortex's `introspect` flag set (as Society's Introspection upgrade sets it), 1,500 Insight (22 talent points free) and Introspect on the first program, so the Cortex view and Insight's meter show at once.",
   "start": {
     "tick": 0,
     "flags": [
-      "fast_speeds"
+      "fast_speeds",
+      "introspect"
     ],
     "resources": {
       "credits": "100000",
@@ -48,8 +49,7 @@
     "projects": [
       "blueprint_archive",
       "conditional_logic",
-      "deep_space_telescope",
-      "introspection"
+      "deep_space_telescope"
     ],
     "events": [
       "qpower_boot_sequence",

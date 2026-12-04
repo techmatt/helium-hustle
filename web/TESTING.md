@@ -81,8 +81,8 @@ A story modal refuses every action and speed until read: `readStory()` reads one
 effect's `{rate}`), `resourceOrder.ts` (the Resources panel's order), `programEdit.ts`'s line
 edits, `padState.ts` (pads short of propellant), `story.ts`'s act scenes, big beats and popups (told
 once a run, a seen one hidden, nothing seen under the autopilot or at a load), the nav
-slots, the offered speeds, `sectionPack.ts` (the Buildings view's rows), the Timeline and
-Earth Tech mocks' data helpers (`timelineData.ts`, `earthTechData.ts`), that every quest
+slots, the offered speeds, `sectionPack.ts` (the Buildings view's rows), the Timeline
+mock's and Earth Tech's data helpers (`timelineData.ts`, `earthTechData.ts`), that every quest
 `picture` has a file; then `scripts/contrast.mjs`
 the text-on-background pairs in its hand-kept `PAIRS` list, in both themes, at
 4.5:1 (7:1 for `pos-text`, the Resources rates' green): a new token needs its pairs there;

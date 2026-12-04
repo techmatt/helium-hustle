@@ -174,7 +174,7 @@ fn the_rules_readme_counts_the_content() {
         format!("projects ({})", c.projects.len()),
         format!("achievements ({})", c.achievements.len()),
         format!("rivals ({})", c.rivals.len()),
-        format!("Earth techs ({},", c.earth_tech.len()),
+        format!("Earth Tech upgrades ({},", c.earth_tech.len()),
         format!("(`nav.json`, {}:", c.nav.len()),
         format!("(`acts.json`, {}:", c.acts.len()),
     ];

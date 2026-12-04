@@ -243,8 +243,7 @@ pub fn condition_text(c: &Condition) -> String {
         Condition::QuietDays { days } => format!("{days} days without an order"),
         Condition::EarthTechPoints { amount } => format!("{} Earth Tech this timeline", n(*amount)),
         Condition::EarthTech { tech } => {
-            let t = content().earth_tech(tech).map_or(tech.as_str(), |t| t.name.as_str());
-            format!("Hold {t}")
+            format!("Hold {}", content().earth_tech_name(tech))
         }
         Condition::TimelinesEnded { count } => format!("End {count} timelines"),
         Condition::CalendarYear { year } => format!("Reach {year}"),

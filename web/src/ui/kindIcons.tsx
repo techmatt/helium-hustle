@@ -4,7 +4,9 @@
 // each takes its color from where it sits.
 
 import type { PinKind } from './timelineData';
-import type { NodeKind } from './earthTechData';
+
+/** The kinds of unlock the Earth Tech mock (220) drew; the Timeline mock still names them. */
+export type NodeKind = 'blueprint' | 'research' | 'building' | 'project' | 'passive';
 
 export type IconKind = PinKind | NodeKind;
 

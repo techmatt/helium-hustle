@@ -94,7 +94,7 @@ const FAST = 10;
  * (HH_AUTOPLAY=skilled|medium|casual: cheats on, Off and On again every 3 minutes). */
 const AUTOPLAY = process.env.HH_AUTOPLAY ?? '';
 /** Nav tiles that open a takeover (`[data-takeover]`), not a `data-panel`. */
-const TAKEOVER_TILES = ['programs', 'timeline_view', 'earth_tech'];
+const TAKEOVER_TILES = ['programs', 'timeline_view', 'earth_lab'];
 /** Run 1's speed: 10x by default; 3 plays it as a person would (about 3 minutes to a shipment). */
 const RUN1_SPEED = Number(process.env.HH_SPEED ?? FAST);
 /** The quests while Programming is not yet on sale (it goes on sale as 1.5 Friends in High Places starts). */
@@ -521,8 +521,8 @@ async function pass(seed, width, theme, others = []) {
       return knownFrame('the first panel after Story');
     }
     if (id === 'story' && !storySeen) storySeen = 'pending';
-    // A tile that opens a takeover, not a panel: Programs, and with cheats on the Timeline
-    // and Earth Tech mock views (179; 204: qa waited for a `timeline_view` panel and its
+    // A tile that opens a takeover, not a panel: Programs, Earth Tech (224), and with cheats
+    // on the Timeline mock view (179; 204: qa waited for a `timeline_view` panel and its
     // pass stopped there).
     if (!TAKEOVER_TILES.includes(id)) return page.panel(id);
     if (!(await exists(`[data-takeover="${id}"]`))) await click(`.nav-tile[data-nav="${id}"]`, `open ${id}`);
@@ -867,7 +867,7 @@ async function pass(seed, width, theme, others = []) {
    * closed with Esc (223), audited and captured. */
   const cortexProbe = async (when) => {
     if (!(await exists('[data-takeover-button="cortex"]'))) {
-      note('input', `${when}: no Cortex button with Introspection done`);
+      note('input', `${when}: no Cortex button with the Cortex open`);
       return;
     }
     // Opening it takes one slow frame (a won't-fix row): read at once, not counted (090).

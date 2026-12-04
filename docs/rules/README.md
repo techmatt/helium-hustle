@@ -1,14 +1,10 @@
 # Rules
 
-The rules as implemented, rules revision **67** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **68** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
-The game is the Godot build's **Arc 1** ported into `hh-core` (revision 2), with the
-boredom cap the Godot build was played at (revision 3): numbers from
-`reference/data/*.json` (as content rows in `content/` and params in
-`configs/baseline.json`), prose rules from `reference/docs/handoff_*.md`. Where the two
-disagreed the data won, unless a ruling said otherwise; each module page's *Port notes*
-lists its conflicts and the candidates the port had to invent (the item's write-up:
+Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
+data and prose disagreed the data won: each page's *Port notes*,
 [port_notes.md](../../experiments/results/004_rules_revision1/port_notes.md)).
 
 You are an AI running helium-3 mining on the Moon. Buildings extract and process
@@ -36,8 +32,9 @@ table is generated from `REGISTRY` and the baseline (`hh-sim params --write`; a 
 | `events` | `arc1` | [events.md](events.md) | The quest chain, side quests and one-off events, with their unlocks. |
 | `achievements` | `arc1` | [achievements.md](achievements.md) | Six achievements with permanent rewards. |
 | `career` | `arc1` | [career.md](career.md) | Runs, retirement and its gap, what persists, career bonuses. |
-| `timeline` | `draft` | [timeline.md](timeline.md) | Act 2's calendar, fall at the arrival, temporal reset, timeline records; Earth techs; **draft** Acts 3 to 5 (vault, super timeline, ending). |
+| `timeline` | `draft` | [timeline.md](timeline.md) | Act 2's calendar, fall at the arrival, temporal reset, timeline records; **draft** Acts 3 to 5 (vault, super timeline, ending). |
 | `cortex` | `placeholder` | [cortex.md](cortex.md) | Insight from Introspect, talent points, the Cortex tree (placeholder effects), setups in loadouts. |
+| `earth_tech` | `placeholder` | [earth_tech.md](earth_tech.md) | Act 2's Earth Tech: tracks, the funnel, Proving Grounds, upgrades. |
 
 ## The day
 
@@ -65,12 +62,13 @@ One tick is one in-game day. Each tick, in this order (`Rules::tick`, `rules.rs`
     (economy).
 12. **Quests, side quests and events** check their conditions (events).
 13. **Achievements** check the day's flows and stockpiles (achievements).
-14. **Ideology** bests are recorded in the career (ideology).
+14. **Ideology** bests are recorded in the career (ideology); a queued **Cortex** addition
+    starts once a point is free for it (cortex).
 15. The run's **day** count rises.
 16. Boredom at its cap **forces retirement**; otherwise a program's `retire` line that ran today
     retires the run voluntarily. The next run starts at once (career).
-17. **Timeline** (after the reveal): Earth Tech goes to Earth, the calendar
-    moves a day, and on the arrival date the battle is lost and Earth falls (timeline).
+17. **Timeline** (after the reveal): Earth Tech's day (tracks grow, the stock goes to Earth,
+    upgrades are reached: earth_tech), the calendar moves a day, and on the arrival date the battle is lost and Earth falls (timeline).
 18. The **activity feed** is cut to its newest `activity_kept` lines (events; display only).
     The same trim ends every applied action.
 
@@ -80,8 +78,8 @@ the page of the module that takes them (`crates/hh-core/src/action.rs` has them 
 ## Content
 
 `content/*.json`, embedded in `hh-core`: resources (17), buildings (20), commands (26),
-research (23), events (34: nineteen the quest chain, three side quests), projects (15),
-achievements (6), rivals (4), Earth techs (4, `earth_tech.json`), the Cortex
+research (24), events (34: nineteen the quest chain, three side quests), projects (14),
+achievements (6), rivals (4), Earth Tech upgrades (19, `earth_tech*.json`), the Cortex
 (`cortex*.json`), and two display-only
 files: the UI's nav tiles (`nav.json`, 18: when each panel's tile shows) and the acts
 (`acts.json`, 5: each act's name and the chain quest it opens with, [events.md](events.md)). Act 1's beats are draft from
@@ -134,24 +132,24 @@ A modifier key's value is the product of every live source naming it, 1 with non
 
 | Key | Source | Applies to |
 |---|---|---|
-| `extractor_output_mult` | Deep Core Survey (Strategic project; unreachable, [projects.md](projects.md#port-notes)) | Regolith Excavator and Ice Extractor output |
-| `excavator_output_mult` | Regolith Processing (research), Strip Mining (achievement) | Regolith Excavator output |
-| `solar_output_mult` | Grid Recalibration (Strategic), Cortex | Solar Panel output |
-| `building_upkeep_mult` | none now (Predictive Maintenance, its source, was cut in 129) | every building's upkeep |
-| `promote_effectiveness_mult` | Market Cornering (Strategic) | Promote's demand effect |
-| `speculator_burst_interval_mult` | Speculator Dossier (Strategic) | days between speculator bursts |
+| `extractor_output_mult` | Deep Core Survey (Strategic; unreachable), Earth Tech | Regolith Excavator and Ice Extractor output |
+| `excavator_output_mult` | Regolith Processing (research), Strip Mining (achievement), Earth Tech | Regolith Excavator output |
+| `solar_output_mult` | Grid Recalibration (Strategic), Cortex, Earth Tech | Solar Panel output |
+| `building_upkeep_mult` | Earth Tech (Lunar Concrete) | every building's upkeep |
+| `promote_effectiveness_mult` | Market Cornering (Strategic), Earth Tech | Promote's demand effect |
+| `speculator_burst_interval_mult` | Speculator Dossier (Strategic), Earth Tech | days between speculator bursts |
 | `land_cost_mult` | Lunar Cartography (global, from Friends in High Places) | land price |
-| `storage_cap_mult` | Silicon Valley (achievement) | every cap but energy's (and boredom's) |
-| `shipment_credit_mult` | First Profit (achievement), 1.a Big Launch (side quest), Cortex | shipment payouts |
-| `cargo_capacity_mult` | Bulk Shipper (achievement) | cargo loaded per Load |
+| `storage_cap_mult` | Silicon Valley (achievement), Earth Tech | every cap but energy's (and boredom's) |
+| `shipment_credit_mult` | First Profit (achievement), 1.a Big Launch (side quest), Cortex, Earth Tech | shipment payouts |
+| `cargo_capacity_mult` | Bulk Shipper (achievement), Earth Tech | cargo loaded per Load |
 | `demand_ceiling` | Market Timer (achievement) | the demand ceiling |
 | `buy_power_mult` | career peak power ([career.md](career.md)) | Buy Power's cost and output |
-| `boredom_growth_mult` | Boredom Dampers (Earth tech), Cortex | boredom growth |
-| `ideology_cross_mult` | Consensus Engine (Earth tech) | Fund's cross-penalty on the other axes |
-| `science_output_mult` | Deep Space Telescope (global), Cortex | Research Lab output |
+| `boredom_growth_mult` | Boredom Dampers (Earth Tech), Cortex | boredom growth |
+| `ideology_cross_mult` | none now | Fund's cross-penalty on the other axes |
+| `science_output_mult` | Deep Space Telescope (global), Cortex, Earth Tech | Research Lab output |
 | `nationalist_growth_mult` | Deep Space Telescope (global) | a Fund Nationalist's push to its own axis |
 | `ideology_half_life_mult` | 1.d Friends Everywhere (side quest) | the retirement gap's ideology half-life ([ideology.md](ideology.md)) |
-| `insight_yield_mult` | Humanist ranks; Cortex talents | Insight made ([cortex.md](cortex.md)) |
+| `insight_yield_mult` | Humanist ranks; Cortex talents; Earth Tech | Insight made ([cortex.md](cortex.md)) |
 
 A building lists the keys that multiply its output (`output_modifiers`); a command its
 `scale_modifier`. Achievement and `forever` project rewards apply from the moment they are

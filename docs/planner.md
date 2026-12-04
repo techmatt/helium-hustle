@@ -151,7 +151,7 @@ Not built. What the player would need for Act 2 and later:
 - **Timing.** Demand is one expected number. The calendar, the swarm's clock and a hard
   reset's date need the run's days left to come from the timeline, not from boredom alone.
 - **Cross-run value.** The search's career stage (200) scores a run by the career it leaves
-  over Act 1's runs (strategies.md); Earth techs, the vault and anything kept across a reset
+  over Act 1's runs (strategies.md); Earth Tech, the vault and anything kept across a reset
   are not in that score yet.
-- **Later-act goals.** The goal walk stops at Act 1's quests (`acts`); Experiment Labs,
-  Earth tech points and the Dyson Sphere are conditions it doesn't read yet.
+- **Later-act goals.** The goal walk stops at Act 1's quests (`acts`); Proving Grounds,
+  Earth Tech points and the Dyson Sphere are conditions it doesn't read yet.

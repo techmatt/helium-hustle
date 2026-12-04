@@ -1,0 +1,195 @@
+//! Earth Tech's part of the view (docs/rules/earth_tech.md): the funnel, the day's Earth
+//! Tech by source, each track's points, tick and rate, and every upgrade's state.
+
+use serde::Serialize;
+
+use super::Text;
+use crate::content::content;
+use crate::fx::Fx;
+use crate::modules::earth_tech::{self as et, EARTH_TECH_POINTS};
+use crate::rules::Rules;
+use crate::state::GameState;
+
+/// The flow source Proving Grounds' Earth Tech comes from (the rest of the stock's is the funnel's).
+const PROVING_GROUNDS: &str = "building:proving_grounds";
+
+#[derive(Debug, Clone, Serialize)]
+pub struct EarthTechView {
+    /// The funnel's percent of science income, and the step it moves in.
+    pub funnel: u32,
+    pub funnel_step: u32,
+    /// What each open track gains a day on its own.
+    pub passive_per_day: Fx,
+    /// The day just played, by source: passive (every open track's), the funnel's and
+    /// Proving Grounds'.
+    pub passive: Fx,
+    pub from_funnel: Fx,
+    pub from_proving_grounds: Fx,
+    /// Earth Tech made this timeline.
+    pub made: Fx,
+    /// The tracks the funnel's and Proving Grounds' Earth Tech goes to now (the ticked
+    /// open ones, or every open one when none is).
+    pub targets: Vec<Text>,
+    /// A "Pick one" upgrade waits for a pick (the nav's dot).
+    pub waiting: bool,
+    pub tracks: Vec<TrackView>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct TrackView {
+    pub id: Text,
+    pub name: Text,
+    pub description: Text,
+    /// Why it is locked (the quest that opens it), or none.
+    pub locked: Option<String>,
+    pub points: Fx,
+    pub ticked: bool,
+    /// Its gain a day at the day just played's rates: passive, plus its share of the
+    /// funnel's and Proving Grounds' when it is a target; and those three parts.
+    pub rate: Fx,
+    pub from_passive: Fx,
+    pub from_funnel: Fx,
+    pub from_proving_grounds: Fx,
+    pub upgrades: Vec<UpgradeView>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct UpgradeView {
+    pub id: Text,
+    pub threshold: Fx,
+    pub name: Text,
+    pub description: Text,
+    /// Its quest's title, if it needs one, and whether that is done.
+    pub requires: Option<Text>,
+    pub requires_met: bool,
+    /// `timeline` or `forever` (kept through falls).
+    pub scope: Text,
+    pub placeholder: bool,
+    /// Reached (a branch: its points came), and the calendar day it was this timeline
+    /// (none for a `forever` one kept from an earlier timeline).
+    pub reached: bool,
+    pub reached_day: Option<u64>,
+    /// Gives its effects now (a plain upgrade reached, a branch picked).
+    pub held: bool,
+    /// A branch reached and not picked: it holds the track's later upgrades.
+    pub waiting: bool,
+    /// An earlier branch on its track waits for a pick, so this one waits too, whatever
+    /// the points.
+    pub held_back: bool,
+    /// The first timeline it was reached in, if ever.
+    pub seen_in: Option<u32>,
+    pub parts: Vec<TechPartView>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct TechPartView {
+    pub id: Text,
+    pub name: Text,
+    pub description: Text,
+    pub picked: bool,
+    pub picked_day: Option<u64>,
+    pub seen_in: Option<u32>,
+}
+
+/// The view from Act 2's start (a timeline running); none before.
+pub fn build(r: &Rules, g: &GameState) -> Option<EarthTechView> {
+    if !et::active(g) {
+        return None;
+    }
+    let c = content();
+    let s = &g.saga.earth_tech;
+    let t = g.saga.timeline.as_ref().expect("active");
+    let flows = g.run.today.flows.get(EARTH_TECH_POINTS);
+    let from_proving_grounds = flows.and_then(|f| f.get(PROVING_GROUNDS)).map_or(Fx::ZERO, |f| f.produced);
+    let all = flows.map_or(Fx::ZERO, |f| f.values().fold(Fx::ZERO, |a, x| a.saturating_add(x.produced)));
+    let from_funnel = all - from_proving_grounds;
+    let passive_per_day = r.p.earth_tech.passive_per_day;
+    let targets = et::targets(g);
+    let n = (targets.len() as i64).max(1);
+    let (funnel_share, pg_share) = (from_funnel.mul_ratio(1, n), from_proving_grounds.mul_ratio(1, n));
+    let day_of = |id: &str| t.earth_tech.reached.get(id).copied();
+    let mut open = 0i64;
+    let tracks = c
+        .earth_tech_tracks
+        .iter()
+        .map(|tr| {
+            let is_open = et::track_open(g, tr);
+            open += i64::from(is_open);
+            let mut behind = false;
+            let upgrades = c
+                .earth_tech
+                .iter()
+                .filter(|u| u.track == tr.id)
+                .map(|u| {
+                    let held_back = behind;
+                    behind = behind || et::waiting(g, u);
+                    let reached = day_of(&u.id).is_some() || s.kept.contains(&u.id);
+                    let parts = u
+                        .parts
+                        .iter()
+                        .flatten()
+                        .map(|p| TechPartView {
+                            id: &p.id,
+                            name: &p.name,
+                            description: &p.description,
+                            picked: et::held(g, &p.id),
+                            picked_day: day_of(&p.id),
+                            seen_in: s.seen.get(&p.id).copied(),
+                        })
+                        .collect();
+                    UpgradeView {
+                        id: &u.id,
+                        threshold: u.threshold,
+                        name: &u.name,
+                        description: &u.description,
+                        requires: u.requires.as_ref().map(|q| c.event(q).map_or(q.as_str(), |e| e.title.as_str())),
+                        requires_met: u.requires.as_ref().is_none_or(|q| g.career.completed_quests.contains(q)),
+                        scope: &u.scope,
+                        placeholder: u.placeholder,
+                        reached,
+                        reached_day: day_of(&u.id),
+                        held: et::held(g, &u.id) || et::picked(g, u).is_some(),
+                        waiting: et::waiting(g, u),
+                        held_back,
+                        seen_in: s.seen.get(&u.id).copied(),
+                        parts,
+                    }
+                })
+                .collect();
+            let target = is_open && targets.contains(&tr.id.as_str());
+            let from_passive = if is_open { passive_per_day } else { Fx::ZERO };
+            let (from_funnel, from_proving_grounds) = if target { (funnel_share, pg_share) } else { (Fx::ZERO, Fx::ZERO) };
+            TrackView {
+                id: &tr.id,
+                name: &tr.name,
+                description: &tr.description,
+                locked: if is_open {
+                    None
+                } else {
+                    let q = tr.requires.as_deref().unwrap_or_default();
+                    Some(format!("Opens with {}", c.event(q).map_or(q, |e| e.title.as_str())))
+                },
+                points: et::points(g, &tr.id),
+                ticked: s.ticked.contains(&tr.id),
+                rate: from_passive + from_funnel + from_proving_grounds,
+                from_passive,
+                from_funnel,
+                from_proving_grounds,
+                upgrades,
+            }
+        })
+        .collect::<Vec<_>>();
+    let waiting = tracks.iter().any(|tr| tr.locked.is_none() && tr.upgrades.iter().any(|u| u.waiting));
+    Some(EarthTechView {
+        funnel: s.funnel,
+        funnel_step: r.p.earth_tech.funnel_step,
+        passive_per_day,
+        passive: passive_per_day.mul_int(open),
+        from_funnel,
+        from_proving_grounds,
+        made: t.science_made,
+        targets,
+        waiting,
+        tracks,
+    })
+}

@@ -65,11 +65,9 @@ pub struct GameState {
 pub struct Saga {
     /// The current timeline; `None` until the reveal (no calendar).
     pub timeline: Option<Timeline>,
-    /// Earth techs held, by id: how many more timeline ends each survives
-    /// (`u32::MAX` for good).
-    pub techs: BTreeMap<String, u32>,
-    /// Earth Tech to spend on techs.
-    pub science: Fx,
+    /// Earth Tech's settings and what the mind remembers of it (earth_tech.md): a
+    /// fall keeps them; the timeline's own Earth Tech is `Timeline::earth_tech`.
+    pub earth_tech: EarthTechCareer,
     /// Timelines ended so far, and the swarm repelled (false victories).
     pub ended: u32,
     pub repelled: u32,
@@ -79,7 +77,7 @@ pub struct Saga {
     pub vault: BTreeMap<String, Fx>,
     /// Resources kept across a retirement inside a super timeline.
     pub carry: BTreeMap<String, Fx>,
-    /// The meta-controller's reset plan: program tab -> loadout slot.
+    /// The Meta panel's reset plan: program tab -> loadout slot.
     pub reset_plan: BTreeMap<u32, u32>,
     /// The ending was reached.
     pub victory: bool,
@@ -106,10 +104,35 @@ pub struct Timeline {
     pub arrival: u64,
     /// The swarm's strength this timeline.
     pub strength: Fx,
-    /// Earth Tech made this timeline.
+    /// Earth Tech made this timeline: what was sent (funnel, Proving Grounds), not the
+    /// tracks' passive growth.
     pub science_made: Fx,
     /// A super timeline (Act 4): vault spent, resources and projects survive retirements.
     pub super_timeline: bool,
+    /// This timeline's Earth Tech: kept through retirements, wiped by a fall.
+    pub earth_tech: EarthTechProgress,
+}
+
+/// One timeline's Earth Tech (earth_tech.md): each track's points (they never
+/// decay), and the upgrades reached with the calendar day each was (a "Pick one"
+/// branch when its points came, each part picked when it was).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EarthTechProgress {
+    pub tracks: BTreeMap<String, Fx>,
+    pub reached: BTreeMap<String, u64>,
+}
+
+/// Earth Tech's settings and memory, kept through falls (earth_tech.md): the
+/// funnel's percent of science income, the tracks ticked, each upgrade or part
+/// first reached (the timeline's number), and the `forever` upgrades held.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EarthTechCareer {
+    pub funnel: u32,
+    pub ticked: BTreeSet<String>,
+    pub seen: BTreeMap<String, u32>,
+    pub kept: BTreeSet<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -426,6 +449,10 @@ pub struct Run {
     /// absent from the JSON while none.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub cheat_buildings: u32,
+    /// Start-of-run Cortex talents paid this run: talent -> ranks paid (cortex.md: at
+    /// most once a run). Absent while empty.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub cortex_paid: BTreeMap<String, u32>,
 }
 
 fn is_zero<T: Default + PartialEq>(n: &T) -> bool {
@@ -538,10 +565,19 @@ pub struct Career {
     /// brings up to date (`research::grant_past_flags`).
     #[serde(default = "FlagResearch::before")]
     pub flag_research: FlagResearch,
-    /// The Cortex's setup (cortex.md): kept across retirements, wiped by a fall.
-    /// Absent while empty.
+    /// The Cortex's active setup (cortex.md): the talents working now. Kept across
+    /// retirements, wiped by a fall. Absent while empty.
     #[serde(default, skip_serializing_if = "CortexSetup::is_empty")]
     pub cortex: CortexSetup,
+    /// The build queued for the next retirement (Matt, Dec 3; 224): removals stay active
+    /// until then, additions with no point free now wait for it. Absent while none is
+    /// queued (it equals the active setup).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cortex_plan: Option<CortexSetup>,
+    /// The queued build came from a respec or a loaded setup: it waits whole for the
+    /// retirement (nothing in it starts early: `cortex::promote`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub cortex_plan_waits: bool,
 }
 
 /// A Cortex setup: each node's ranks, each owned split socket's picked part, the Grand

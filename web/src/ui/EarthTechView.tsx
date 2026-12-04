@@ -1,41 +1,45 @@
-// The Earth Tech view (179, reworked to Matt's rulings of 2026-12-03 in 220; spec:
-// docs/ui/earth-tech.md): Earth's research points by category, each category's unlocks as a
-// chain of nodes, drawn in the Cortex mock's language (Cortex.tsx: sector colors, round
-// sockets with glyphs, split "Pick one" sockets, lit lines, hover cards) so the two views
-// read as one family. UI only, on placeholder data behind cheats: it reads an
-// `EarthTechSource` (earthTechData.ts), so wiring in the real system swaps the source. Its
-// look is copied from the Cortex's (Cortex.tsx), not imported.
+// The Earth Tech view (179, reworked to Matt's rulings of 2026-12-03 in 220, wired to the
+// engine in 224; spec: docs/ui/earth-tech.md, rules: docs/rules/earth_tech.md): Earth's
+// research by track, each track's upgrades as a chain of nodes, drawn in the Cortex's
+// language (Cortex.tsx: track colors, round sockets with glyphs, split "Pick one" sockets,
+// lit lines, hover cards) so the two views read as one family; its look is copied from the
+// Cortex's, not imported. Every number is the engine's (`View.earth_tech`); the funnel, a
+// track's tick and a pick are engine actions. The `earth_lab` nav tile opens it as a takeover.
 
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import type { EarthTechTrackView, EarthTechUpgradeView, EarthTechView as ETView, View } from '../engine';
 import { num } from '../format';
-import { Section } from './common';
+import { act, type Store } from '../store';
+import { Section, navShown } from './common';
 import {
-  bare,
-  gaveText,
-  heldBy,
-  income,
-  isWaiting,
-  nextNode,
-  nodeLabel,
-  nodeToFire,
+  calendarText,
+  funnelStep,
+  newlyReached,
+  nextUpgrade,
+  reachedIds,
+  targetNames,
   toGoText,
-  type BranchPart,
-  type EarthTechData,
-  type EarthTechSource,
-  type Income,
-  type TechCategory,
-  type TechNode,
+  upgradeLabel,
+  waitsOn,
 } from './earthTechData';
-import { KIND_NAMES, KindGlyph, KindIcon } from './kindIcons';
-import { MockBar, useMock } from './MockBar';
-import { Hidden } from './TimelineView';
-import { mockChanged, pickBranch, viewsMock } from './viewsMock';
+import type { Takeover } from './Takeover';
+
+/** The takeover the `earth_lab` nav tile opens (its tile shows from quest 1.6, the reveal). */
+export const earthTechTakeover: Takeover = {
+  id: 'earth_lab',
+  label: 'Earth Tech',
+  title: <>Earth Tech</>,
+  noButton: true,
+  noStrip: true,
+  shown: (s) => navShown(s.view, 'earth_lab'),
+  render: (s) => <EarthTechView s={s} />,
+};
 
 /** A day rate, one decimal ("2.4/day"); two below 1 ("0.48/day"). */
 const rate = (r: number) => `${r < 1 && r > 0 ? r.toFixed(2) : r.toFixed(1)}/day`;
-const pct = (x: number) => `${Math.round(x * 100)}%`;
+const n = (x: string) => Number(x);
 
-// Emblems, on a 24-unit grid, copied from the Cortex mock's glyph set (placeholders there too).
+// Emblems, on a 24-unit grid, copied from the Cortex's glyph set (placeholders there too).
 const EMBLEMS: Record<string, string> = {
   industry: '<path d="M1.5 5h15.6c0 3 2 4.6 5.4 4.6v1.6h-6.3v3l3.1 3.8v2.6H5.7V18l3.1-3.8v-3H5.8C3.4 11.2 1.5 8.5 1.5 5z"/>',
   space: '<path d="M14.6 2.3A10 10 0 1 0 21.7 16.7 8 8 0 0 1 14.6 2.3z"/><circle cx="18.6" cy="6.8" r="2.7"/>',
@@ -50,106 +54,99 @@ const emblem = (key: string, size: number) => (
 
 const color = (id: string) => `var(--et-${id})`;
 
-/** A calendar point as "year 2127, day 140". */
-function when(year: number, daysPerYear: number): string {
-  const y = Math.floor(year);
-  return `year ${y}, day ${Math.min(daysPerYear, Math.floor((year - y) * daysPerYear) + 1)}`;
-}
+type Popup = { key: number; name: string; text: string; track: string };
 
-type Popup = { key: number; kind: string; name: string; unlocks: string; category: string };
-
-/** How long an unlock's popup stays, in ms. */
+/** How long an upgrade's popup stays, in ms. */
 const POPUP_MS = 6000;
 
-export function EarthTechView({ source, daysPerYear, openPanel }: { source: EarthTechSource; daysPerYear: number; openPanel: (id: string) => void }) {
-  useMock();
-  const d = source.read();
+/** The calendar the view dates things on. */
+type Cal = { start: number; perYear: number };
+
+function EarthTechView({ s }: { s: Store }) {
+  const v = s.view;
+  const et = v.earth_tech;
   const [popup, setPopup] = useState<Popup | null>(null);
+  // Upgrades reached at the last render: one reached since pops up (a new view starts afresh).
+  const reached = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    if (!et) {
+      reached.current = null;
+      return;
+    }
+    const fresh = newlyReached(reached.current, et);
+    reached.current = reachedIds(et);
+    const last = fresh[fresh.length - 1];
+    if (last) setPopup({ key: Date.now(), name: last.u.name, text: last.u.parts.length ? 'Pick one: ' + last.u.parts.map((p) => p.name).join(' or ') : last.u.description, track: last.t.name });
+  }, [et]);
   useEffect(() => {
     if (!popup) return;
     const id = window.setTimeout(() => setPopup(null), POPUP_MS);
     return () => window.clearTimeout(id);
   }, [popup]);
-  if (!d) return <Hidden view="Earth Tech" />;
-  const inc = income(d);
-  const fire = () => {
-    const f = nodeToFire(d);
-    if (!f) return;
-    viewsMock.fired.add(f.n.id);
-    mockChanged();
-    // A blueprint or project pops up.
-    if (f.n.kind === 'blueprint' || f.n.kind === 'project')
-      setPopup({ key: Date.now(), kind: KIND_NAMES[f.n.kind], name: bare(f.n.name), unlocks: f.n.unlocks, category: f.c.name });
-  };
-  const slots = Math.max(...d.categories.map((c) => c.nodes.length));
+  if (!et) {
+    return (
+      <div class="xv et-view" data-view="earth-tech">
+        <p class="muted">{v.saga.victory ? 'Earth Tech ended with the victory.' : 'Earth Tech starts with the calendar: no timeline is running yet.'}</p>
+      </div>
+    );
+  }
+  const cal: Cal = { start: v.saga.start_year, perYear: v.saga.days_per_year };
+  const open = et.tracks.filter((t) => !t.locked);
+  const anyTicked = open.some((t) => t.ticked);
+  const goesTo = targetNames(et).join(', ');
+  const slots = Math.max(1, ...et.tracks.map((t) => t.upgrades.length));
   return (
     <div class="xv et-view" data-view="earth-tech">
-      <MockBar>
-        <button type="button" class="tiny" data-testid="mock-fire" disabled={!nodeToFire(d)} onClick={fire}>
-          Fire an unlock
-        </button>
-        <label class="xv-mock-check">
-          <input
-            type="checkbox"
-            data-testid="mock-max-ideology"
-            checked={viewsMock.maxIdeology}
-            onChange={(e) => {
-              viewsMock.maxIdeology = (e.target as HTMLInputElement).checked;
-              mockChanged();
-            }}
-          />{' '}
-          Ideology 20/20/20
-        </label>
-        <span class="muted small">Earth Tech · timeline {d.timeline}</span>
-      </MockBar>
-      <Defs d={d} />
-      <Header d={d} inc={inc} />
-      {inc.checked.length === 0 && (
+      <Defs tracks={et.tracks} />
+      <Header v={v} et={et} open={open.length} />
+      {!anyTicked ? (
         <p class="et-hint" data-testid="et-hint">
-          Nothing checked: Focus redirects nothing and Active spreads evenly across all {inc.open.length} open categories ({rate(inc.active / inc.open.length)}{' '}
-          each). Check a category's emblem to focus it.
+          Nothing ticked: the funnel's and Proving Grounds' Earth Tech spreads evenly over every open track ({goesTo}). Tick a track's emblem to send it
+          there.
+        </p>
+      ) : (
+        <p class="et-hint" data-testid="et-targets">
+          The funnel's and Proving Grounds' Earth Tech goes evenly to {goesTo}.
         </p>
       )}
       <div class="et-rows">
-        {d.categories.map((c) => (
-          <CategoryRow key={c.id} c={c} inc={inc} slots={slots} daysPerYear={daysPerYear} openPanel={openPanel} />
+        {et.tracks.map((t) => (
+          <TrackRow key={t.id} t={t} slots={slots} cal={cal} />
         ))}
       </div>
-      <Breakdown d={d} inc={inc} />
+      <Breakdown et={et} open={open.length} />
       {popup && (
         <div class="et-popup card" role="status" data-testid="et-popup" key={popup.key}>
           <div class="et-popup-head">
-            <span class="xv-kicker">
-              {popup.kind} unlocked · {popup.category}
-            </span>
+            <span class="xv-kicker">Upgrade reached · {popup.track}</span>
             <button type="button" class="tiny" onClick={() => setPopup(null)} aria-label="Close">
               ×
             </button>
           </div>
           <h3>{popup.name}</h3>
-          <p class="muted small">{popup.unlocks}</p>
+          <p class="muted small">{popup.text}</p>
         </div>
       )}
     </div>
   );
 }
 
-/** Each category's fill and glow, as the Cortex draws an owned node's: referenced by id from
+/** Each track's fill and glow, as the Cortex draws an owned node's: referenced by id from
  * every socket's SVG. */
-function Defs({ d }: { d: EarthTechData }) {
+function Defs({ tracks }: { tracks: EarthTechTrackView[] }) {
   return (
     <svg class="et-defs" width="0" height="0" aria-hidden="true">
       <defs>
-        {d.categories.map((c) => (
-          <g key={c.id}>
-            <radialGradient id={`et-glow-${c.id}`}>
-              <stop offset="40%" style={{ stopColor: color(c.id), stopOpacity: 'var(--et-glow-a)' }} />
-              <stop offset="100%" style={{ stopColor: color(c.id), stopOpacity: 0 }} />
+        {tracks.map((t) => (
+          <g key={t.id}>
+            <radialGradient id={`et-glow-${t.id}`}>
+              <stop offset="40%" style={{ stopColor: color(t.id), stopOpacity: 'var(--et-glow-a)' }} />
+              <stop offset="100%" style={{ stopColor: color(t.id), stopOpacity: 0 }} />
             </radialGradient>
-            <radialGradient id={`et-fill-${c.id}`} cx="40%" cy="35%" r="70%">
-              <stop offset="0%" style={{ stopColor: `color-mix(in srgb, ${color(c.id)} var(--et-hi-mix), #ffffff)` }} />
-              <stop offset="55%" style={{ stopColor: color(c.id) }} />
-              <stop offset="100%" style={{ stopColor: color(c.id), stopOpacity: 'var(--et-fill-edge-a)' }} />
+            <radialGradient id={`et-fill-${t.id}`} cx="40%" cy="35%" r="70%">
+              <stop offset="0%" style={{ stopColor: `color-mix(in srgb, ${color(t.id)} var(--et-hi-mix), #ffffff)` }} />
+              <stop offset="55%" style={{ stopColor: color(t.id) }} />
+              <stop offset="100%" style={{ stopColor: color(t.id), stopOpacity: 'var(--et-fill-edge-a)' }} />
             </radialGradient>
           </g>
         ))}
@@ -158,74 +155,103 @@ function Defs({ d }: { d: EarthTechData }) {
   );
 }
 
-/** Three tiles: Passive, Focus, Active. */
-function Header({ d, inc }: { d: EarthTechData; inc: Income }) {
-  const none = inc.checked.length === 0;
+/** Three tiles: Passive, the Funnel (its setting), Proving Grounds. */
+function Header({ v, et, open }: { v: View; et: ETView; open: number }) {
+  const setFunnel = (percent: number) => act({ type: 'set_earth_tech_funnel', percent });
+  const pg = v.buildings.find((b) => b.id === 'proving_grounds');
   return (
     <div class="et-head" data-testid="et-head">
       <div class="et-tile" data-tile="passive">
         <span class="xv-kicker">Passive</span>
-        <span class="et-tile-num">{rate(d.passive)}</span>
+        <span class="et-tile-num" data-testid="et-passive">
+          {rate(n(et.passive))}
+        </span>
         <span class="muted small">
-          spread evenly over the {inc.open.length} open categories
-          {inc.focus > 0 && `, less Focus's ${pct(inc.share)}`}
+          {rate(n(et.passive_per_day))} on each of the {open} open tracks, on its own (not counted as sent)
         </span>
       </div>
-      <div class="et-tile" data-tile="focus">
-        <span class="xv-kicker">Focus</span>
-        <span class="et-tile-num" data-testid="et-focus">
-          {pct(inc.share)} <span class="et-tile-sub">{rate(inc.focus)}</span>
+      <div class="et-tile" data-tile="funnel">
+        <span class="xv-kicker">Funnel</span>
+        <span class="et-tile-num et-funnel">
+          <button
+            type="button"
+            class="tiny"
+            data-testid="et-funnel-down"
+            aria-label="Funnel less science"
+            disabled={et.funnel <= 0}
+            onClick={() => setFunnel(funnelStep(et, -1))}
+          >
+            −
+          </button>
+          <span data-testid="et-funnel">{et.funnel}%</span>
+          <button
+            type="button"
+            class="tiny"
+            data-testid="et-funnel-up"
+            aria-label="Funnel more science"
+            disabled={et.funnel >= 100}
+            onClick={() => setFunnel(funnelStep(et, 1))}
+          >
+            +
+          </button>{' '}
+          <span class="et-tile-sub" data-testid="et-funnel-rate">
+            {rate(n(et.from_funnel))}
+          </span>
         </span>
-        <span class="muted small">{none ? 'nothing checked: passive stays even' : `of passive, to the ${inc.checked.length} checked`} · 1% per positive ideology rank</span>
+        <span class="muted small">
+          of your science income goes to Earth Tech instead, 1:1 (steps of {et.funnel_step}%) ·{' '}
+          <span data-testid="et-made">{num(et.made)}</span> sent this timeline, with Proving Grounds'
+        </span>
       </div>
-      <div class="et-tile" data-tile="active">
-        <span class="xv-kicker">Active</span>
-        <span class="et-tile-num" data-testid="et-active">
-          {rate(inc.active)}{' '}
-          {d.rationalist !== 1 && (
-            <span class="et-mult" title={`${rate(inc.activeRaw)} produced, times the Rationalist multiplier`}>
-              ×{d.rationalist.toFixed(2).replace(/0$/, '')} Rationalist
-            </span>
-          )}
+      <div class="et-tile" data-tile="proving-grounds">
+        <span class="xv-kicker">Proving Grounds</span>
+        <span class="et-tile-num" data-testid="et-pg">
+          {rate(n(et.from_proving_grounds))}
         </span>
-        <span class="muted small">{none ? 'spread across all open categories' : `split evenly over the ${inc.checked.length} checked`}</span>
+        <span class="muted small">{pg && pg.owned > 0 ? `from ${pg.owned} Proving Grounds` : 'none built'}</span>
       </div>
     </div>
   );
 }
 
-function CategoryRow({ c, inc, slots, daysPerYear, openPanel }: { c: TechCategory; inc: Income; slots: number; daysPerYear: number; openPanel: (id: string) => void }) {
-  const r = inc.byCategory[c.id];
-  const next = nextNode(c);
-  const held = heldBy(c);
-  const toGo = toGoText(c, r.total, daysPerYear);
+function TrackRow({ t, slots, cal }: { t: EarthTechTrackView; slots: number; cal: Cal }) {
+  const next = nextUpgrade(t);
+  const toGo = toGoText(t, cal.perYear);
+  const pts = n(t.points);
   const x = (i: number) => ((i + 0.5) * 100) / slots;
   // The lit line runs to the last reached node, then on toward the next by the points'
-  // share of the way (not past a waiting branch); from the row's start before the first.
-  const lastReached = c.nodes.reduce((a, n, i) => (n.reached ? i : a), -1);
+  // share of the way (not toward one that waits on a pick or a quest); from the row's start
+  // before the first.
+  const lastReached = t.upgrades.reduce((a, u, i) => (u.reached ? i : a), -1);
   let lit = 0;
-  if (!c.locked) {
-    const from = lastReached >= 0 ? c.nodes[lastReached].threshold : 0;
+  if (!t.locked) {
+    const from = lastReached >= 0 ? n(t.upgrades[lastReached].threshold) : 0;
     const x0 = lastReached >= 0 ? x(lastReached) : 0;
-    const nx = c.nodes[lastReached + 1];
-    const frac = nx && !held ? Math.max(0, Math.min(1, (c.points - from) / (nx.threshold - from))) : 0;
+    const nx = t.upgrades[lastReached + 1];
+    const frac = nx && !waitsOn(t, nx) ? Math.max(0, Math.min(1, (pts - from) / (n(nx.threshold) - from))) : 0;
     lit = nx ? x0 + frac * (x(lastReached + 1) - x0) : x0;
   }
-  const end = x(c.nodes.length - 1);
+  // A track with no upgrades yet (Fringe) draws no chain.
+  const end = t.upgrades.length ? x(t.upgrades.length - 1) : 0;
   return (
-    <div class={`et-row${c.checked ? ' checked' : ''}${c.locked ? ' locked' : ''}`} data-category={c.id} style={{ '--cat': color(c.id) }}>
+    <div class={`et-row${t.ticked ? ' checked' : ''}${t.locked ? ' locked' : ''}`} data-category={t.id} style={{ '--cat': color(t.id) }}>
       <div class="et-label">
-        <Emblem c={c} />
+        <Emblem t={t} />
         <div class="et-label-text">
-          <span class="et-name">{c.name}</span>
-          <span class="et-rate" title={`${rate(r.passive)} passive + ${rate(r.focus)} focus + ${rate(r.active)} active`}>
-            {c.locked ? bare(c.locked) : rate(r.total)}
+          <span class="et-name" title={t.description}>
+            {t.name}
           </span>
-          <span class="muted small">{num(c.points)} pts</span>
+          <span class="et-rate" data-testid={`et-rate-${t.id}`} title={`${rate(n(t.from_passive))} passive + ${rate(n(t.from_funnel))} funnel + ${rate(n(t.from_proving_grounds))} Proving Grounds`}>
+            {t.locked ?? rate(n(t.rate))}
+          </span>
+          <span class="muted small" data-testid={`et-points-${t.id}`}>
+            {num(t.points)} pts
+          </span>
         </div>
       </div>
       <div class="et-chain">
-        <svg class="et-lines" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+        {t.upgrades.length === 0 && <p class="muted small et-empty">No upgrades on this track yet.</p>}
+        <svg class="et-lines" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" hidden={t.upgrades.length === 0}>
           <line class="et-line" x1="0" y1="5" x2={end} y2="5" />
           {lit > 0 && (
             <>
@@ -235,18 +261,17 @@ function CategoryRow({ c, inc, slots, daysPerYear, openPanel }: { c: TechCategor
             </>
           )}
         </svg>
-        {c.nodes.map((n, i) => (
+        {t.upgrades.map((u, i) => (
           <Node
-            key={n.id}
-            c={c}
-            n={n}
+            key={u.id}
+            t={t}
+            u={u}
             left={`${x(i)}%`}
             side={i < slots / 2 ? 'l' : 'r'}
-            isNext={n === next}
-            isHeld={!!held && !n.reached && n === next}
-            toGo={n === next ? toGo : null}
-            daysPerYear={daysPerYear}
-            openPanel={openPanel}
+            isNext={u === next}
+            behind={u === next && waitsOn(t, u) !== null}
+            toGo={u === next ? toGo : null}
+            cal={cal}
           />
         ))}
       </div>
@@ -254,174 +279,154 @@ function CategoryRow({ c, inc, slots, daysPerYear, openPanel }: { c: TechCategor
   );
 }
 
-/** The category's checkbox, drawn as its emblem: lit (filled and glowing) when checked. */
-function Emblem({ c }: { c: TechCategory }) {
+/** The track's checkbox, drawn as its emblem: lit (filled and glowing) when ticked. */
+function Emblem({ t }: { t: EarthTechTrackView }) {
   const toggle = () => {
-    if (c.locked) return;
-    if (viewsMock.checked.has(c.id)) viewsMock.checked.delete(c.id);
-    else viewsMock.checked.add(c.id);
-    mockChanged();
+    if (!t.locked) act({ type: 'set_earth_tech_track', track: t.id, on: !t.ticked });
   };
+  const tip = t.locked ?? (t.ticked ? 'Ticked: gets the funnel’s and Proving Grounds’ Earth Tech. Click to untick.' : 'Click to tick: the funnel’s and Proving Grounds’ Earth Tech goes to the ticked tracks.');
   return (
     <button
       type="button"
       role="checkbox"
-      class={`et-emblem${c.checked ? ' lit' : ''}`}
-      aria-checked={c.checked}
-      aria-label={`${c.name}: ${c.locked ? bare(c.locked) : c.checked ? 'checked, gets Focus and Active' : 'unchecked'}`}
-      title={c.locked ? bare(c.locked) : c.checked ? 'Checked: gets Focus and Active. Click to uncheck.' : 'Click to check: Focus and Active go to the checked categories.'}
-      disabled={!!c.locked}
-      data-testid={`et-emblem-${c.id}`}
-      data-checked={c.checked ? '1' : '0'}
+      class={`et-emblem${t.ticked ? ' lit' : ''}`}
+      aria-checked={t.ticked}
+      aria-label={`${t.name}: ${t.locked ?? (t.ticked ? 'ticked' : 'not ticked')}`}
+      title={tip}
+      disabled={!!t.locked}
+      data-testid={`et-emblem-${t.id}`}
+      data-checked={t.ticked ? '1' : '0'}
       onClick={toggle}
     >
-      <svg viewBox="-32 -32 64 64" width="56" height="56" style={{ color: color(c.id) }}>
-        {c.checked && <circle class="et-halo" r="31" style={{ fill: `url(#et-glow-${c.id})` }} />}
+      <svg viewBox="-32 -32 64 64" width="56" height="56" style={{ color: color(t.id) }}>
+        {t.ticked && <circle class="et-halo" r="31" style={{ fill: `url(#et-glow-${t.id})` }} />}
         <circle class="et-bezel" r="22" />
-        <circle class="et-disc" r="19.5" style={c.checked ? { fill: `url(#et-fill-${c.id})` } : undefined} />
-        {emblem(c.locked ? 'lock' : c.id, 22)}
+        <circle class="et-disc" r="19.5" style={t.ticked ? { fill: `url(#et-fill-${t.id})` } : undefined} />
+        {emblem(t.locked ? 'lock' : t.id, 22)}
       </svg>
     </button>
   );
 }
 
-type NodeState = 'reached' | 'waiting' | 'next' | 'held' | 'seen' | 'unknown' | 'locked';
+/** `behind`: the next upgrade, held behind a waiting pick or its quest. */
+type NodeState = 'reached' | 'waiting' | 'next' | 'behind' | 'seen' | 'unknown' | 'locked';
 
 function Node({
-  c,
-  n,
+  t,
+  u,
   left,
   side,
   isNext,
-  isHeld,
+  behind,
   toGo,
-  daysPerYear,
-  openPanel,
+  cal,
 }: {
-  c: TechCategory;
-  n: TechNode;
+  t: EarthTechTrackView;
+  u: EarthTechUpgradeView;
   left: string;
   side: 'l' | 'r';
   isNext: boolean;
-  isHeld: boolean;
+  behind: boolean;
   toGo: string | null;
-  daysPerYear: number;
-  openPanel: (id: string) => void;
+  cal: Cal;
 }) {
-  const [part, setPart] = useState<0 | 1 | null>(null);
-  const lab = nodeLabel(n);
-  const waiting = isWaiting(n);
-  const st: NodeState = c.locked
-    ? 'locked'
-    : waiting
-      ? 'waiting'
-      : n.reached
-        ? 'reached'
-        : isHeld
-          ? 'held'
-          : isNext
-            ? 'next'
-            : lab.unknown
-              ? 'unknown'
-              : 'seen';
+  const [part, setPart] = useState<number | null>(null);
+  const lab = upgradeLabel(u);
+  const branch = u.parts.length > 0;
+  const st: NodeState = t.locked ? 'locked' : u.waiting ? 'waiting' : u.reached ? 'reached' : behind ? 'behind' : isNext ? 'next' : lab.unknown ? 'unknown' : 'seen';
   const known = !lab.unknown;
-  const shownName = n.parts ? (n.picked !== null ? bare(n.parts[n.picked].name) : known ? n.parts.map((p) => bare(p.name)).join(' / ') : '??') : lab.text === '??' ? '??' : bare(lab.text);
-  const clickable = (n.reached && !n.parts && n.link) || waiting;
-  const onClick = (p: 0 | 1 | null) => {
-    if (waiting && p !== null) pickBranch(n.id, p);
-    else if (n.reached && !n.parts && n.link) openPanel(n.link.panel);
+  const picked = u.parts.findIndex((p) => p.picked);
+  const shownName = branch ? (picked >= 0 ? u.parts[picked].name : known ? u.parts.map((p) => p.name).join(' / ') : '??') : lab.text;
+  const pick = (i: number) => {
+    if (u.waiting) act({ type: 'earth_tech_pick', upgrade: u.id, part: u.parts[i].id });
   };
   return (
     <div
-      class={`et-n et-${st}${n.parts ? ' et-branch' : ''}${clickable ? ' et-click' : ''} side-${side}`}
+      class={`et-n et-${st}${branch ? ' et-branch' : ''}${u.waiting ? ' et-click' : ''} side-${side}`}
       style={{ left }}
-      data-node={n.id}
+      data-node={u.id}
       data-state={st}
-      data-pick={n.picked ?? ''}
+      data-pick={picked >= 0 ? u.parts[picked].id : ''}
       onMouseLeave={() => setPart(null)}
     >
-      {n.parts && <span class="et-pick-one">Pick one</span>}
-      <Socket c={c} n={n} st={st} known={known} hover={part} onPart={setPart} onClick={onClick} />
+      {branch && <span class="et-pick-one">Pick one</span>}
+      <Socket t={t} u={u} st={st} known={known} picked={picked} hover={part} onPart={setPart} onPick={pick} />
       <span class="et-nlabel">
         <span class="et-nname">{shownName}</span>
-        <span class="et-nmeta">
-          {lab.unknown && !n.parts && <KindIcon kind={n.kind} size={11} />} {num(n.threshold)}
-        </span>
-        {lab.seen && <span class="et-seen-in">seen in timeline {n.seenIn}</span>}
+        <span class="et-nmeta">{num(u.threshold)}</span>
+        {lab.seen && <span class="et-seen-in">seen in timeline {u.seen_in}</span>}
         {toGo && (
-          <span class={`et-togo${isHeld ? ' held' : ''}`} data-testid="et-togo">
+          <span class={`et-togo${behind ? ' behind' : ''}`} data-testid="et-togo">
             {toGo}
           </span>
         )}
       </span>
-      <Card c={c} n={n} st={st} known={known} part={part} daysPerYear={daysPerYear} />
+      <Card t={t} u={u} st={st} known={known} picked={picked} part={part} cal={cal} />
     </div>
   );
 }
 
-/** A node's socket, as the Cortex draws one: bezel, disc, glyph; a branch as two slices. */
+/** A node's socket, as the Cortex draws one: bezel, disc, glyph; a branch as two slices, each
+ * marked with its part's initial. */
 function Socket({
-  c,
-  n,
+  t,
+  u,
   st,
   known,
+  picked,
   hover,
   onPart,
-  onClick,
+  onPick,
 }: {
-  c: TechCategory;
-  n: TechNode;
+  t: EarthTechTrackView;
+  u: EarthTechUpgradeView;
   st: NodeState;
   known: boolean;
-  hover: 0 | 1 | null;
-  onPart: (p: 0 | 1 | null) => void;
-  onClick: (p: 0 | 1 | null) => void;
+  picked: number;
+  hover: number | null;
+  onPart: (p: number | null) => void;
+  onPick: (p: number) => void;
 }) {
   const R = 17;
-  const fill = `url(#et-fill-${c.id})`;
+  const fill = `url(#et-fill-${t.id})`;
   const glow = st === 'reached' || st === 'waiting';
-  const keys = (p: 0 | 1 | null) => (e: KeyboardEvent) => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    e.preventDefault();
-    e.stopPropagation();
-    onClick(p);
-  };
   let body;
-  if (n.parts) {
-    // Two quarter arcs through the side, not one half arc, whose side is ambiguous.
-    const half = (p: 0 | 1) => {
+  if (u.parts.length > 0) {
+    // Two quarter arcs through the side, not one half arc, whose side is ambiguous. Every
+    // "Pick one" in content has two parts.
+    const half = (p: number) => {
       const [s, x] = p === 0 ? [0, -R] : [1, R];
       return `M 0 ${-R} A ${R} ${R} 0 0 ${s} ${x} 0 A ${R} ${R} 0 0 ${s} 0 ${R} Z`;
     };
     body = (
       <>
         <circle class="et-bezel" r={R + 3} />
-        {n.parts.map((pp: BranchPart, i) => {
-          const p = i as 0 | 1;
-          const taken = n.picked === p;
+        {u.parts.slice(0, 2).map((pp, p) => {
+          const taken = picked === p;
           return (
             <g
-              key={p}
-              class={`et-part${taken ? ' taken' : n.picked !== null ? ' other' : ''}${hover === p ? ' hov' : ''}`}
-              data-part={p}
+              key={pp.id}
+              class={`et-part${taken ? ' taken' : picked >= 0 ? ' other' : ''}${hover === p ? ' hov' : ''}`}
+              data-part={pp.id}
               transform={`translate(${p === 0 ? -1.6 : 1.6} 0)`}
               role={st === 'waiting' ? 'button' : undefined}
               tabIndex={st === 'waiting' ? 0 : undefined}
-              aria-label={st === 'waiting' ? `Pick ${bare(pp.name)}: ${pp.unlocks}` : undefined}
+              aria-label={st === 'waiting' ? `Pick ${pp.name}: ${pp.description}` : undefined}
               onMouseEnter={() => onPart(p)}
               onFocus={() => onPart(p)}
-              onClick={() => onClick(p)}
-              onKeyDown={keys(p)}
+              onClick={() => onPick(p)}
+              onKeyDown={(e: KeyboardEvent) => {
+                if (e.key !== 'Enter' && e.key !== ' ') return;
+                e.preventDefault();
+                e.stopPropagation();
+                onPick(p);
+              }}
             >
               <path class="et-slice" d={half(p)} style={taken ? { fill } : undefined} />
-              {known ? (
-                <KindGlyph kind={pp.kind} x={p === 0 ? -R * 0.45 : R * 0.45} y={0} size={11} />
-              ) : (
-                <text class="et-q" x={p === 0 ? -R * 0.45 : R * 0.45} y={4}>
-                  ?
-                </text>
-              )}
-              {/* On top: the slice's half of the socket takes the pointer, glyph included. A
+              <text class="et-q" x={p === 0 ? -R * 0.45 : R * 0.45} y={4.5}>
+                {known ? pp.name.charAt(0) : '?'}
+              </text>
+              {/* On top: the slice's half of the socket takes the pointer, letter included. A
                   rect, since Chrome misses a path's fill on the row through its vertex. */}
               <rect class="et-hit" x={p === 0 ? -R : 0} y={-R} width={R} height={2 * R} fill="transparent" />
             </g>
@@ -435,7 +440,7 @@ function Socket({
         <circle class="et-bezel" r={R + 2.5} />
         <circle class="et-disc" r={R} style={st === 'reached' ? { fill } : undefined} />
         {known ? (
-          <KindGlyph kind={n.kind} x={0} y={0} size={16} />
+          emblem(t.id, 17)
         ) : (
           <text class="et-q" y={4.5}>
             ??
@@ -444,163 +449,169 @@ function Socket({
       </>
     );
   }
-  const plainClick = !n.parts && st === 'reached' && n.link;
   return (
     <svg
       class="et-socket"
       viewBox="-30 -30 60 60"
       width="52"
       height="52"
-      style={{ color: color(c.id) }}
-      role={plainClick ? 'button' : 'img'}
+      style={{ color: color(t.id) }}
+      role="img"
       // A waiting branch's parts take the focus; every other socket takes it whole (its card).
-      tabIndex={n.parts && st === 'waiting' ? undefined : 0}
-      aria-label={`${n.parts ? 'Pick one' : KIND_NAMES[n.kind]} at ${num(n.threshold)}: ${known ? bare(n.name) : '??'}`}
-      onMouseEnter={() => !n.parts && onPart(null)}
-      onClick={() => !n.parts && onClick(null)}
-      onKeyDown={n.parts ? undefined : keys(null)}
+      tabIndex={u.waiting ? undefined : 0}
+      aria-label={`${u.parts.length ? 'Pick one' : 'Upgrade'} at ${num(u.threshold)}: ${known ? u.name : '??'}`}
+      onMouseEnter={() => !u.parts.length && onPart(null)}
     >
-      {glow && <circle class="et-halo" r="29" style={{ fill: `url(#et-glow-${c.id})` }} />}
+      {glow && <circle class="et-halo" r="29" style={{ fill: `url(#et-glow-${t.id})` }} />}
       {body}
     </svg>
   );
 }
 
-/** The hover card, in the Cortex's: kind line, name, what it unlocks, what it gave and when,
- * the state line, and the placeholder mark. */
-function Card({ c, n, st, known, part, daysPerYear }: { c: TechCategory; n: TechNode; st: NodeState; known: boolean; part: 0 | 1 | null; daysPerYear: number }) {
-  const pp = n.parts && part !== null ? n.parts[part] : n.parts && n.picked !== null ? n.parts[n.picked] : null;
-  const kind = n.parts ? 'Pick one' : KIND_NAMES[n.kind];
-  const name = !known ? `?? (${n.parts ? 'a pick of two' : `a ${KIND_NAMES[n.kind].toLowerCase()}`})` : pp ? bare(pp.name) : bare(n.name);
-  const text = !known ? null : pp ? pp.unlocks : n.parts ? n.parts.map((q) => `${bare(q.name)}: ${q.unlocks}`).join(' · ') : n.unlocks;
+/** The hover card, in the Cortex's: track and threshold, name, the effect, what it needs,
+ * when it was reached, the state line, and the placeholder mark. */
+function Card({ t, u, st, known, picked, part, cal }: { t: EarthTechTrackView; u: EarthTechUpgradeView; st: NodeState; known: boolean; picked: number; part: number | null; cal: Cal }) {
+  const pp = part !== null ? u.parts[part] : picked >= 0 ? u.parts[picked] : null;
+  const branch = u.parts.length > 0;
+  const name = !known ? `?? (${branch ? 'a pick of two' : 'an upgrade'})` : pp ? pp.name : u.name;
+  const text = !known ? null : pp ? pp.description : branch ? u.parts.map((q) => `${q.name}: ${q.description}`).join(' · ') : u.description;
+  const when = (day: number) => calendarText(day, cal.start, cal.perYear);
   let line: string;
   let tone = 'muted';
   switch (st) {
     case 'locked':
-      line = `${bare(c.locked ?? '')}: its points start when it opens.`;
+      line = `${t.locked}: its points start when it opens.`;
       break;
     case 'waiting':
       line =
         part === null
-          ? `Reached: pick one. The choice holds for this timeline; until you pick, ${c.name} banks points and its next node waits.`
-          : `Click to pick ${bare(n.parts![part].name)}. It holds for this timeline.`;
+          ? `Reached: pick one. The choice holds for this timeline; until you pick, ${t.name} banks points and its later upgrades wait.`
+          : `Click to pick ${u.parts[part].name}. It holds for this timeline.`;
       tone = 'ok';
       break;
     case 'reached':
-      if (n.parts && part !== null && part !== n.picked) line = 'Not picked: the choice holds for this timeline.';
-      else line = n.link ? `Reached: click to open ${n.link.label}.` : 'Reached: always on.';
+      line = branch && part !== null && part !== picked ? 'Not picked: the choice holds for this timeline.' : 'Reached: always on.';
       tone = 'own';
       break;
-    case 'held':
-      line = `Waits for the pick at ${num(heldBy(c)?.threshold ?? 0)}: ${c.name} banks points meanwhile (${num(c.points)} now).`;
-      break;
-    default:
-      line = `${num(Math.max(0, n.threshold - c.points))} points to go.`;
+    default: {
+      // An upgrade held back by an earlier pick, or by its quest, waits whatever its points.
+      const w = waitsOn(t, u);
+      line = w
+        ? `${w.charAt(0).toUpperCase()}${w.slice(1)}: ${t.name} banks points meanwhile (${num(t.points)} now).`
+        : `${num(Math.max(0, n(u.threshold) - n(t.points)))} points to go.`;
+    }
   }
+  const pickedPart = picked >= 0 ? u.parts[picked] : null;
   return (
     <span class="et-card" role="tooltip">
-      <span class="et-card-kind" style={{ color: `color-mix(in srgb, ${color(c.id)} var(--et-ink-mix), var(--text))` }}>
-        {c.name} · {kind} · {num(n.threshold)} pts
+      <span class="et-card-kind" style={{ color: `color-mix(in srgb, ${color(t.id)} var(--et-ink-mix), var(--text))` }}>
+        {t.name} · {branch ? 'Pick one' : 'Upgrade'} · {num(u.threshold)} pts
       </span>
       <span class="et-card-name">{name}</span>
-      {n.parts && known && (
+      {branch && known && (
         <span class="et-card-parts">
-          {n.parts.map((q, i) => (
-            <span key={i} class={`${i === part ? 'cur' : ''}${n.picked === i ? ' picked' : ''}`}>
-              {bare(q.name)}
+          {u.parts.map((q, i) => (
+            <span key={q.id} class={`${i === part ? 'cur' : ''}${q.picked ? ' picked' : ''}`}>
+              {q.name}
             </span>
           ))}
         </span>
       )}
       {text && <span class="et-card-text">{text}</span>}
-      {n.gaveYear !== null && (
-        <span class="et-card-gave" data-testid="et-gave">
-          Gave {gaveText(n)} · {when(n.gaveYear, daysPerYear)}
+      {u.requires && (
+        <span class="et-card-cost">
+          Needs the quest {u.requires}
+          {u.requires_met ? ' (done)' : ''}
         </span>
       )}
-      {n.seenIn !== null && !n.reached && <span class="et-card-cost">Seen in timeline {n.seenIn}</span>}
+      {u.scope === 'forever' && <span class="et-card-cost">Kept for good</span>}
+      {u.reached && (
+        <span class="et-card-gave" data-testid="et-gave">
+          {u.reached_day !== null ? `Reached ${when(u.reached_day)}` : 'Reached in an earlier timeline'}
+          {pickedPart && pickedPart.picked_day !== null && ` · picked ${pickedPart.name} ${when(pickedPart.picked_day)}`}
+        </span>
+      )}
+      {u.seen_in !== null && !u.reached && <span class="et-card-cost">Seen in timeline {u.seen_in}</span>}
       <span class={`et-card-why ${tone}`}>{line}</span>
-      <span class="et-card-ph">Placeholder: names and numbers</span>
+      {u.placeholder && <span class="et-card-ph">Placeholder: numbers</span>}
     </span>
   );
 }
 
-/** The income breakdown, folded like Stats' sections: each source's parts, then each
- * category's total. */
-function Breakdown({ d, inc }: { d: EarthTechData; inc: Income }) {
+/** The income breakdown, folded like Stats' sections: the day just played's Earth Tech by
+ * source, then each track's. */
+function Breakdown({ et, open }: { et: ETView; open: number }) {
   const row = (label: string, value: string, cls = '') => (
     <tr class={cls} key={label}>
       <td>{label}</td>
       <td class="num">{value}</td>
     </tr>
   );
-  const nOpen = inc.open.length;
-  const nChecked = inc.checked.length;
+  const goesTo = targetNames(et).join(', ') || 'no open track';
   return (
     <Section title="Income breakdown" open={false} testid="et-breakdown" cls="card et-breakdown">
-      <p class="muted hint">Points a day, by source (placeholder numbers), then each category's total.</p>
+      <p class="muted hint">Earth Tech a day (the day just played), by source, then each track's. {num(et.made)} sent this timeline (funnel and Proving Grounds; the goals count this, not passive).</p>
       <div class="breakdown-grid">
         <div class="breakdown-card" data-source="passive">
           <h4>Passive</h4>
           <table class="breakdown-table">
             <tbody>
-              {row('Passive in all', rate(d.passive))}
-              {inc.focus > 0 && row(`Less Focus (${pct(inc.share)})`, `−${rate(inc.focus)}`)}
-              {row(`Each of ${nOpen} open categories`, rate((d.passive - inc.focus) / nOpen), 'et-sum')}
-              {d.categories.filter((c) => c.locked).map((c) => row(`${c.name} (locked)`, rate(0)))}
+              {row(`Each of ${open} open tracks`, rate(n(et.passive_per_day)))}
+              {row('Passive in all', rate(n(et.passive)), 'et-sum')}
+              {et.tracks.filter((t) => t.locked).map((t) => row(`${t.name} (locked)`, rate(0)))}
             </tbody>
           </table>
         </div>
-        <div class="breakdown-card" data-source="focus">
-          <h4>Focus</h4>
+        <div class="breakdown-card" data-source="funnel">
+          <h4>Funnel</h4>
           <table class="breakdown-table">
             <tbody>
-              {d.ranks.map((r) => row(`${r.axis} rank ${r.rank < 0 ? `−${-r.rank} (negative gives nothing)` : r.rank}`, r.rank > 0 ? `+${r.rank}%` : '0%'))}
-              {row('Focus share', pct(inc.share), 'et-sum')}
-              {row(`Of passive ${rate(d.passive)}`, nChecked ? rate(inc.focus) : 'nothing checked: 0')}
-              {nChecked > 0 && row(`Each of ${nChecked} checked`, rate(inc.focus / nChecked), 'et-sum')}
+              {row('Share of science income', `${et.funnel}%`)}
+              {row('Funnel in all', rate(n(et.from_funnel)), 'et-sum')}
+              {row('Goes evenly to', goesTo)}
             </tbody>
           </table>
         </div>
-        <div class="breakdown-card" data-source="active">
-          <h4>Active</h4>
+        <div class="breakdown-card" data-source="proving-grounds">
+          <h4>Proving Grounds</h4>
           <table class="breakdown-table">
             <tbody>
-              {d.active.map((s) => row(bare(s.source), rate(s.perDay)))}
-              {row('Produced', rate(inc.activeRaw), 'et-sum')}
-              {row('× Rationalist multiplier', `×${d.rationalist.toFixed(3).replace(/0+$/, '').replace(/\.$/, '')}`)}
-              {row('Active', rate(inc.active), 'et-sum')}
-              {row(`Each of ${inc.activeOver.length} ${nChecked ? 'checked' : 'open (nothing checked)'}`, rate(inc.active / inc.activeOver.length))}
+              {row('Proving Grounds in all', rate(n(et.from_proving_grounds)), 'et-sum')}
+              {row('Goes evenly to', goesTo)}
             </tbody>
           </table>
         </div>
-        <div class="breakdown-card et-bycat" data-source="categories">
-          <h4>By category</h4>
+        <div class="breakdown-card et-bycat" data-source="tracks">
+          <h4>By track</h4>
           <table class="breakdown-table">
             <thead>
               <tr>
                 <th />
                 <th>Passive</th>
-                <th>Focus</th>
-                <th>Active</th>
+                <th>Funnel</th>
+                <th>Proving Grounds</th>
                 <th>Total</th>
               </tr>
             </thead>
             <tbody>
-              {d.categories.map((c) => {
-                const b = inc.byCategory[c.id];
-                return (
-                  <tr key={c.id} data-category={c.id}>
-                    <td>
-                      <span class="xv-swatch" style={{ background: color(c.id) }} /> {c.name}
-                    </td>
-                    <td class="num">{b.passive.toFixed(2)}</td>
-                    <td class="num">{b.focus.toFixed(2)}</td>
-                    <td class="num">{b.active.toFixed(2)}</td>
-                    <td class="num et-sum">{b.total.toFixed(2)}</td>
-                  </tr>
-                );
-              })}
+              {et.tracks.map((t) => (
+                <tr key={t.id} data-category={t.id}>
+                  <td>
+                    <span class="xv-swatch" style={{ background: color(t.id) }} /> {t.name}
+                  </td>
+                  <td class="num">{n(t.from_passive).toFixed(2)}</td>
+                  <td class="num">{n(t.from_funnel).toFixed(2)}</td>
+                  <td class="num">{n(t.from_proving_grounds).toFixed(2)}</td>
+                  <td class="num et-sum">{n(t.rate).toFixed(2)}</td>
+                </tr>
+              ))}
+              <tr class="et-sum">
+                <td>All tracks</td>
+                <td class="num">{n(et.passive).toFixed(2)}</td>
+                <td class="num">{n(et.from_funnel).toFixed(2)}</td>
+                <td class="num">{n(et.from_proving_grounds).toFixed(2)}</td>
+                <td class="num" />
+              </tr>
             </tbody>
           </table>
         </div>

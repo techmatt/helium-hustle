@@ -17,7 +17,8 @@ use crate::state::{CortexSetup, GameState};
 
 /// The resource Introspect makes (fixed in code).
 pub const INSIGHT: &str = "insight";
-/// The flag the unlock project's reward holds: Introspect and the Cortex open.
+/// The flag Society's Introspection upgrade sets (`content/earth_tech.json`): Introspect
+/// and the Cortex open.
 pub const UNLOCK_FLAG: &str = "introspect";
 /// The modifier key every source of Insight yield names.
 pub const YIELD_KEY: &str = "insight_yield_mult";
@@ -100,12 +101,88 @@ pub fn spent(setup: &CortexSetup) -> u32 {
     setup.ranks.values().sum()
 }
 
-/// Points earned and not spent (0 if a setup somehow holds more).
+/// The build the player sees and edits: the queued plan, or the active setup when none
+/// is queued (224: removals wait for the next retirement).
+pub fn target(g: &GameState) -> &CortexSetup {
+    g.career.cortex_plan.as_ref().unwrap_or(&g.career.cortex)
+}
+
+fn target_mut(g: &mut GameState) -> &mut CortexSetup {
+    let active = g.career.cortex.clone();
+    g.career.cortex_plan.get_or_insert(active)
+}
+
+/// A plan equal to the active setup is no plan.
+fn settle(g: &mut GameState) {
+    if g.career.cortex_plan.as_ref() == Some(&g.career.cortex) {
+        g.career.cortex_plan = None;
+    }
+    if g.career.cortex_plan.is_none() {
+        g.career.cortex_plan_waits = false;
+    }
+}
+
+/// Points earned and not spent in the build (0 if it somehow holds more): what an
+/// addition may spend, now or at the next retirement.
 pub fn free_points(r: &Rules, g: &GameState) -> u32 {
+    points(r, g).earned.saturating_sub(spent(target(g)))
+}
+
+/// Points earned and not held by the active setup: an addition takes one at once.
+pub fn free_now(r: &Rules, g: &GameState) -> u32 {
     points(r, g).earned.saturating_sub(spent(&g.career.cortex))
 }
 
-/// Introspect and the Cortex are open: the unlock project's flag holds.
+/// The retirement applies the queued plan: removals end and their points return,
+/// waiting additions start (run start, before the run's grants).
+pub fn apply_plan(g: &mut GameState) {
+    if let Some(p) = g.career.cortex_plan.take() {
+        g.career.cortex = p;
+    }
+    g.career.cortex_plan_waits = false;
+}
+
+/// Pays a start-of-run talent's grant for its active ranks not yet paid this run.
+fn pay(g: &mut GameState, talent: &str, rank: u32) {
+    let Some(e) = content().cortex.effect(talent) else { return };
+    if e.grant.is_empty() {
+        return;
+    }
+    let paid = g.run.cortex_paid.get(talent).copied().unwrap_or(0);
+    if rank <= paid {
+        return;
+    }
+    let src = format!("cortex:{talent}");
+    for (res, v) in &e.grant {
+        g.produce(&src, res, v.mul_int(i64::from(rank - paid)));
+    }
+    g.run.cortex_paid.insert(talent.to_string(), rank);
+}
+
+/// The talent id a node's effect row goes by: the node's, or its picked part's (`node#k`).
+fn talent_of(setup: &CortexSetup, n: &CortexNode) -> Option<String> {
+    match n.kind {
+        NodeKind::Split => setup.picks.get(&n.id).map(|k| format!("{}#{k}", n.id)),
+        NodeKind::Gate => None,
+        _ => Some(n.id.clone()),
+    }
+}
+
+/// Run start (end of `career::new_run`): every active start-of-run talent pays.
+pub fn run_start(g: &mut GameState) {
+    let setup = g.career.cortex.clone();
+    for n in &content().cortex.nodes {
+        let rank = setup.ranks.get(&n.id).copied().unwrap_or(0);
+        if let (true, Some(t)) = (rank > 0, talent_of(&setup, n)) {
+            pay(g, &t, rank);
+        }
+    }
+    for t in &setup.theorems {
+        pay(g, t, 1);
+    }
+}
+
+/// Introspect and the Cortex are open: the Introspection upgrade's flag holds.
 pub fn unlocked(g: &GameState) -> bool {
     super::career::flag_set(g, UNLOCK_FLAG)
 }
@@ -257,7 +334,7 @@ pub fn add_blocker(r: &Rules, g: &GameState, id: &str, part: Option<u32>) -> Opt
     } else if part.is_some() {
         return Some(format!("{}: no parts to pick", n.name));
     }
-    let setup = &g.career.cortex;
+    let setup = target(g);
     match state_of(setup, n, free_points(r, g)) {
         NodeState::Owned if n.kind == NodeKind::Split => None,
         NodeState::Owned => Some(format!("{}: at full rank", n.name)),
@@ -269,21 +346,75 @@ pub fn add_blocker(r: &Rules, g: &GameState, id: &str, part: Option<u32>) -> Opt
     }
 }
 
-/// Adds a rank to a node, or picks or switches a split socket's part (free once owned).
+/// Adds a rank to a node in the build, or picks or switches a split socket's part (free
+/// once owned). A rank beyond the active one works as soon as it can ([`promote`]: now, or
+/// the first day a point frees); else it waits for the next retirement, funded by the
+/// points pending removals free. Re-adding a pending removal cancels it. A switch of an
+/// owned split's part waits for the retirement.
 pub fn add(r: &Rules, g: &mut GameState, id: &str, part: Option<u32>) -> Result<(), String> {
     if let Some(e) = add_blocker(r, g, id, part) {
         return Err(e);
     }
     let n = node(id)?;
-    let setup = &mut g.career.cortex;
-    let owned = full_in(setup, n);
+    let t = target_mut(g);
+    let owned = full_in(t, n);
     if let Some(p) = part {
-        setup.picks.insert(n.id.clone(), p);
+        t.picks.insert(n.id.clone(), p);
     }
     if !owned {
-        *setup.ranks.entry(n.id.clone()).or_insert(0) += 1;
+        *t.ranks.entry(n.id.clone()).or_insert(0) += 1;
     }
+    promote(r, g);
     Ok(())
+}
+
+/// Every queued addition that can work now does: a rank (in content order, repeated
+/// until none moves) when a point is free now, the node opens in the active setup and,
+/// for a split, its part is the active one or none is active; a Theorem when the active
+/// setup has its Axioms free. A start-of-run talent pays then, once a run. After an
+/// addition, and each day (Insight may have freed a point: README, *The day*). A build
+/// from a respec or a loaded setup waits whole for the retirement (`cortex_plan_waits`).
+pub fn promote(r: &Rules, g: &mut GameState) {
+    if g.career.cortex_plan_waits {
+        return;
+    }
+    let Some(plan) = g.career.cortex_plan.clone() else { return };
+    loop {
+        let mut moved = false;
+        for n in &content().cortex.nodes {
+            let want = plan.ranks.get(&n.id).copied().unwrap_or(0);
+            let active = &g.career.cortex;
+            let was = active.ranks.get(&n.id).copied().unwrap_or(0);
+            let pick = plan.picks.get(&n.id).copied();
+            let same_part = was == 0 || active.picks.get(&n.id).copied() == pick;
+            if want <= was || !same_part || free_now(r, g) < 1 || !opens(active, n) {
+                continue;
+            }
+            let active = &mut g.career.cortex;
+            active.ranks.insert(n.id.clone(), was + 1);
+            if let Some(p) = pick {
+                active.picks.insert(n.id.clone(), p);
+            }
+            if let Some(talent) = talent_of(active, n) {
+                pay(g, &talent, was + 1);
+            }
+            moved = true;
+        }
+        for id in &plan.theorems {
+            let active = &g.career.cortex;
+            let cost = content().cortex.theorem(id).map_or(u32::MAX, |t| t.axioms);
+            let free = axioms_earned(active).saturating_sub(axioms_spent(active));
+            if !active.theorems.contains(id) && free >= cost {
+                g.career.cortex.theorems.insert(id.clone());
+                pay(g, id, 1);
+                moved = true;
+            }
+        }
+        if !moved {
+            break;
+        }
+    }
+    settle(g);
 }
 
 /// Why taking a rank back from a node is refused, if it is: none held, a node beyond it
@@ -296,7 +427,7 @@ pub fn remove_blocker(g: &GameState, id: &str) -> Option<String> {
         Ok(n) => n,
         Err(e) => return Some(e),
     };
-    let mut setup = g.career.cortex.clone();
+    let mut setup = target(g).clone();
     let Some(k) = setup.ranks.get_mut(&n.id) else { return Some(format!("{}: no rank to take back", n.name)) };
     *k -= 1;
     if *k == 0 {
@@ -322,18 +453,21 @@ pub fn remove_blocker(g: &GameState, id: &str) -> Option<String> {
     None
 }
 
-/// Takes one rank back (the point is free again).
+/// Takes one rank back from the build. A rank the active setup holds is pending: it
+/// works until the next retirement, and its point returns only then. A rank only the
+/// build held (a waiting addition) simply goes.
 pub fn remove(g: &mut GameState, id: &str) -> Result<(), String> {
     if let Some(e) = remove_blocker(g, id) {
         return Err(e);
     }
-    let setup = &mut g.career.cortex;
+    let setup = target_mut(g);
     let k = setup.ranks.get_mut(id).expect("checked");
     *k -= 1;
     if *k == 0 {
         setup.ranks.remove(id);
         setup.picks.remove(id);
     }
+    settle(g);
     Ok(())
 }
 
@@ -343,7 +477,7 @@ pub fn learn_blocker(g: &GameState, id: &str) -> Option<String> {
         return Some(e);
     }
     let Some(t) = content().cortex.theorem(id) else { return Some(format!("cortex: no theorem {id:?}")) };
-    let setup = &g.career.cortex;
+    let setup = target(g);
     if setup.theorems.contains(id) {
         return Some(format!("{}: learned already", t.name));
     }
@@ -351,25 +485,30 @@ pub fn learn_blocker(g: &GameState, id: &str) -> Option<String> {
     (free < t.axioms).then(|| format!("{}: needs {} Axioms, {free} free", t.name, t.axioms))
 }
 
-pub fn learn(g: &mut GameState, id: &str) -> Result<(), String> {
+/// Learns a Theorem in the build: at once when the active setup has the Axioms free,
+/// else at the next retirement.
+pub fn learn(r: &Rules, g: &mut GameState, id: &str) -> Result<(), String> {
     if let Some(e) = learn_blocker(g, id) {
         return Err(e);
     }
-    g.career.cortex.theorems.insert(id.to_string());
+    target_mut(g).theorems.insert(id.to_string());
+    promote(r, g);
     Ok(())
 }
 
-/// Every point and Axiom back, free.
+/// Queues an empty build: every point and Axiom back at the next retirement, free.
 pub fn respec(g: &mut GameState) -> Result<(), String> {
     open_check(g)?;
-    g.career.cortex = CortexSetup::default();
+    *target_mut(g) = CortexSetup::default();
+    g.career.cortex_plan_waits = true;
+    settle(g);
     Ok(())
 }
 
-/// Saves the current setup into a loadout (the library's slot `loadout`).
+/// Saves the build (the plan, or the active setup) into a loadout (the library's slot `loadout`).
 pub fn save_setup(g: &mut GameState, loadout: u32) -> Result<(), String> {
     open_check(g)?;
-    let setup = g.career.cortex.clone();
+    let setup = target(g).clone();
     let n = g.career.library.len();
     let l = g.career.library.get_mut(loadout as usize).ok_or_else(|| format!("Loadout {}: there are {n}", loadout + 1))?;
     l.cortex = Some(setup);
@@ -386,12 +525,14 @@ pub fn load_blocker(r: &Rules, g: &GameState, loadout: u32) -> Option<String> {
     setup_blocker(setup, points(r, g).earned).map(|e| format!("{}: {e}", l.name))
 }
 
-/// Switches to a loadout's saved setup: a free respec into it.
+/// Queues a loadout's saved setup as the build: a free respec into it at the next retirement.
 pub fn load_setup(r: &Rules, g: &mut GameState, loadout: u32) -> Result<(), String> {
     if let Some(e) = load_blocker(r, g, loadout) {
         return Err(e);
     }
-    g.career.cortex = g.career.library[loadout as usize].cortex.clone().expect("checked");
+    *target_mut(g) = g.career.library[loadout as usize].cortex.clone().expect("checked");
+    g.career.cortex_plan_waits = true;
+    settle(g);
     Ok(())
 }
 

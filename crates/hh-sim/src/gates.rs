@@ -96,7 +96,7 @@ fn quest(c: &Content, q: &str) -> Vec<String> {
             .map(|p| p.id.clone())
             .collect(),
     );
-    row("Earth techs once done", c.earth_tech.iter().filter(|t| t.requires.as_deref() == Some(q)).map(|t| t.id.clone()).collect());
+    row("Earth Tech upgrades once done",c.earth_tech.iter().filter(|t| t.requires.as_deref() == Some(q)).map(|t| t.id.clone()).collect());
     out
 }
 

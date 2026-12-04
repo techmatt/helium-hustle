@@ -433,7 +433,7 @@ function describe(v: View, a: Activity): ComponentChildren {
     case 'swarm_repelled':
       return 'The swarm was driven back';
     case 'earth_tech':
-      return `Earth tech: ${name(v, a.id)}`;
+      return `Earth Tech: ${name(v, a.id)}`;
     default:
       return name(v, a.id);
   }

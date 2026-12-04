@@ -108,7 +108,7 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
         Condition::EarthTechPoints { amount } => {
             g.saga.timeline.as_ref().is_some_and(|t| t.science_made >= *amount)
         }
-        Condition::EarthTech { tech } => g.saga.techs.contains_key(tech),
+        Condition::EarthTech { tech } => super::earth_tech::held(g, tech),
         Condition::TimelinesEnded { count } => g.saga.ended >= *count,
         Condition::CalendarYear { year } => super::timeline::year(r, g).is_some_and(|y| y >= *year),
         Condition::BattleWon => g.saga.history.iter().any(|h| h.outcome == "won"),

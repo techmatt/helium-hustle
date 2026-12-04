@@ -1,5 +1,5 @@
 //! The draft later acts (docs/rules/timeline.md): the calendar, a timeline's
-//! end, Earth techs, the vault and the ending.
+//! end, the vault and the ending (Earth Tech: `tests/earth_tech.rs`).
 
 use super::{f, rules, set};
 use crate::action::Action;
@@ -41,10 +41,6 @@ fn the_calendar_starts_in_act2_year_and_retirements_cost_the_gap() {
     assert_eq!(t.arrival, timeline::day_of_year(&r, r.p.timeline.arrival_year), "a fixed date");
     let v = r.view(&g);
     assert_eq!((v.saga.year, v.saga.arrival_year), (Some(r.p.timeline.act2_year), Some(r.p.timeline.arrival_year)));
-    set(&mut g, "earth_tech_points", "50");
-    r.advance(&mut g, 1);
-    assert_eq!(g.saga.science, f("50"));
-    assert_eq!(g.amount("earth_tech_points"), f("0"));
     let day = g.saga.timeline.as_ref().unwrap().day;
     g.run.enabled_panels.insert("retirement".into());
     r.apply(&mut g, &Action::Retire).unwrap();
@@ -136,9 +132,9 @@ fn the_battle_is_lost_and_the_temporal_reset_wipes_what_the_ruling_lists() {
     g.career.achievements.insert("first_profit".into());
     g.career.ideology.insert("humanist".into(), f("40"));
     g.career.adversaries.insert("speculators".into(), Default::default());
-    g.saga.science = f("1000");
-    r.apply(&mut g, &Action::BuyEarthTech { tech: "boredom_dampers".into() }).unwrap();
-    g.saga.science = f("300");
+    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("society".into(), f("800"));
+    r.advance(&mut g, 1);
+    assert_ne!(crate::modifiers::modifier(&r, &g, "boredom_growth_mult"), f("1"), "Boredom Dampers reached");
     g.saga.timeline.as_mut().unwrap().science_made = f("4000");
     reach_arrival(&r, &mut g);
     assert_eq!(g.saga.ended, 1, "the battle is lost: Earth falls");
@@ -152,8 +148,8 @@ fn the_battle_is_lost_and_the_temporal_reset_wipes_what_the_ruling_lists() {
     assert!(g.career.completed_quests.contains("qpower_boot_sequence"), "quests are kept");
     assert!(g.career.achievements.contains("first_profit"), "achievements are kept");
     assert!(g.career.ideology.is_empty() && g.career.adversaries.is_empty(), "ideology and Attention wiped");
-    assert_eq!(g.saga.science, f("0"), "Earth Tech wiped");
-    assert!(!g.saga.techs.contains_key("boredom_dampers"), "Earth's tech goes with it");
+    assert!(t.earth_tech.tracks.is_empty() && t.earth_tech.reached.is_empty(), "Earth Tech wiped");
+    assert!(!crate::modules::earth_tech::held(&g, "boredom_dampers"), "its upgrades go with it");
     assert_eq!(crate::modifiers::modifier(&r, &g, "boredom_growth_mult"), f("1"));
 }
 
@@ -417,41 +413,11 @@ fn a_save_from_before_earth_tech_loads_under_the_new_ids() {
 }
 
 #[test]
-fn techs_need_science_and_their_quest_and_scopes_expire() {
-    let r = rules();
-    let mut g = revealed(&r);
-    g.saga.science = f("5000");
-    // Act 3's draft (219): the first fall (2.3 Drones) doesn't open it; Act 3 (2.4 Silenced done) does.
-    g.career.completed_quests.insert("qswarm_arrives".into());
-    assert!(r.apply(&mut g, &Action::BuyEarthTech { tech: "consensus_engine".into() }).is_err(), "not in Act 2");
-    let listed = |g: &GameState| r.view(g).saga.techs.iter().map(|t| t.id.to_string()).collect::<Vec<_>>();
-    assert_eq!(listed(&g), ["boredom_dampers"], "Act 2's Earth Lab shows no Act 3+ tech");
-    g.career.completed_quests.insert("qsilenced".into());
-    assert!(listed(&g).contains(&"consensus_engine".to_string()));
-    r.apply(&mut g, &Action::BuyEarthTech { tech: "consensus_engine".into() }).unwrap();
-    r.apply(&mut g, &Action::BuyEarthTech { tech: "boredom_dampers".into() }).unwrap();
-    assert_eq!(g.saga.science, f("2700"));
-    reach_arrival(&r, &mut g);
-    assert_eq!(g.saga.timeline.as_ref().unwrap().number, 2);
-    assert!(!g.saga.techs.contains_key("boredom_dampers"), "a timeline tech ends with its timeline");
-    assert_eq!(g.saga.techs.get("consensus_engine"), Some(&u32::MAX), "a forever tech stays");
-}
-
-#[test]
-fn the_consensus_engine_ends_zero_sum_funding() {
-    let r = rules();
-    let mut g = revealed(&r);
-    g.saga.techs.insert("consensus_engine".into(), u32::MAX);
-    crate::modules::ideology::fund(&r, &mut g, "humanist");
-    assert_eq!(g.run.ideology["nationalist"], f("0"));
-}
-
-#[test]
 fn the_vault_buys_a_super_timeline_and_a_finished_sphere_wins() {
     let r = rules();
     let mut g = revealed(&r);
     assert!(r.apply(&mut g, &Action::Deposit { resource: "tachyon".into() }).is_err(), "needs the vault");
-    g.saga.techs.insert("temporal_vault".into(), u32::MAX);
+    g.career.flags.insert("vault".into());
     set(&mut g, "tachyon", "3000");
     r.apply(&mut g, &Action::Deposit { resource: "tachyon".into() }).unwrap();
     assert!(r.apply(&mut g, &Action::BeginSuperTimeline).is_err(), "4.2 Filling the Vault first");

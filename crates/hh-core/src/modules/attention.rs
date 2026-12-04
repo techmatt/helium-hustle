@@ -158,14 +158,17 @@ fn add(g: &mut GameState, who: &str, v: Fx) {
     a.pressure = a.pressure.saturating_add(v).max(Fx::ZERO);
 }
 
-/// Adds production through [`GameState::produce`]; credits earned (a launch's pay,
-/// a command's or a building's credits) also raise the speculator pressure. Every
-/// credit the rules pay out passes here; the debug boost on it counts, the debug
+/// The production path for buildings, commands and launches, into
+/// [`GameState::produce`] (one-off grants such as a Cortex talent's go there directly). Credits earned also raise the
+/// speculator pressure; science first passes Earth Tech's funnel
+/// ([`super::earth_tech::funnel`]). Every credit the rules pay out passes here; the debug boost on it counts, the debug
 /// cheat building's flat credits (`produce_unboosted`) don't.
 pub fn produce(r: &Rules, g: &mut GameState, source: &str, resource: &str, v: Fx) {
     let before = g.amount(resource);
     // The timeline credit record multiplies every credit paid (timeline.md).
     let v = if resource == super::economy::CREDITS { v * super::timeline::credit_mult(r, g) } else { v };
+    // The Earth Tech funnel takes its share of science income first (earth_tech.md).
+    let v = if resource == super::economy::SCIENCE { super::earth_tech::funnel(g, source, v) } else { v };
     g.produce(source, resource, v);
     if resource == super::economy::CREDITS {
         // What was actually added (the debug boost included), never below 0.

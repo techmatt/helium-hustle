@@ -107,6 +107,7 @@ impl Rules {
         events::check(self, g);
         achievements::check(g);
         ideology::track(self, g);
+        cortex::promote(self, g);
         g.run.day += 1;
         if boredom::at_cap(self, g) {
             career::retire(self, g, true);
@@ -145,13 +146,15 @@ impl Rules {
             }
             Action::Retire => career::retire_action(self, &mut h),
             Action::Cheat { cheat } => crate::cheat::apply(self, &mut h, cheat),
-            Action::BuyEarthTech { tech } => timeline::buy_tech(self, &mut h, tech),
+            Action::SetEarthTechFunnel { percent } => earth_tech::set_funnel(self, &mut h, *percent),
+            Action::SetEarthTechTrack { track, on } => earth_tech::set_track(&mut h, track, *on),
+            Action::EarthTechPick { upgrade, part } => earth_tech::pick(self, &mut h, upgrade, part),
             Action::SetResetPlan { program, loadout } => timeline::set_reset_plan(&mut h, *program, *loadout),
             Action::Deposit { resource } => timeline::deposit(&mut h, resource),
             Action::BeginSuperTimeline => timeline::begin_super(self, &mut h),
             Action::CortexAdd { node, part } => cortex::add(self, &mut h, node, *part),
             Action::CortexRemove { node } => cortex::remove(&mut h, node),
-            Action::CortexLearn { theorem } => cortex::learn(&mut h, theorem),
+            Action::CortexLearn { theorem } => cortex::learn(self, &mut h, theorem),
             Action::CortexRespec => cortex::respec(&mut h),
             Action::SaveCortex { loadout } => cortex::save_setup(&mut h, *loadout),
             Action::LoadCortex { loadout } => cortex::load_setup(self, &mut h, *loadout),

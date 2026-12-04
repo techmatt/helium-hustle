@@ -1,0 +1,223 @@
+//! Earth Tech (docs/rules/earth_tech.md; Matt's rulings of 2026-12-03, 224): always on in
+//! Act 2, the funnel, Proving Grounds, tracks and their upgrades, and what carries.
+
+use super::{f, rules, set};
+use crate::action::Action;
+use crate::modules::{earth_tech, timeline};
+use crate::state::Holding;
+use crate::{Fx, GameState, Rules};
+
+/// An Act 2 game: the reveal's flag set and one day played, so timeline 1 runs.
+fn act2(r: &Rules) -> GameState {
+    let mut g = r.new_game(7);
+    g.career.flags.insert(timeline::REVEAL_FLAG.into());
+    g.career.completed_quests.insert("qpower_boot_sequence".into());
+    r.advance(&mut g, 1);
+    assert!(g.saga.timeline.is_some());
+    g
+}
+
+fn pts(g: &GameState, track: &str) -> Fx {
+    earth_tech::points(g, track)
+}
+
+fn science_made_today(g: &GameState) -> Fx {
+    g.run.today.produced.get("science").copied().unwrap_or(Fx::ZERO)
+}
+
+/// Research Labs running, fed: a steady science income.
+fn with_labs(g: &mut GameState) {
+    g.run.buildings.insert("research_lab".into(), Holding::starting(4));
+    set(g, "energy", "90");
+    set(g, "circuits", "9");
+}
+
+#[test]
+fn earth_tech_runs_from_act_2s_start_and_each_open_track_grows_on_its_own() {
+    let r = rules();
+    let mut g = r.new_game(7);
+    r.advance(&mut g, 3);
+    assert!(r.view(&g).earth_tech.is_none(), "nothing in Act 1");
+    assert!(r.apply(&mut g, &Action::SetEarthTechFunnel { percent: 50 }).is_err(), "no funnel before Act 2");
+    let mut g = act2(&r);
+    let passive = r.p.earth_tech.passive_per_day;
+    let before = pts(&g, "industry");
+    r.advance(&mut g, 10);
+    assert_eq!(pts(&g, "industry") - before, passive.mul_int(10));
+    assert_eq!(pts(&g, "space"), pts(&g, "industry"));
+    assert_eq!(pts(&g, "fringe"), Fx::ZERO, "Fringe is locked in Act 2");
+    let v = r.view(&g).earth_tech.unwrap();
+    assert!(v.tracks.iter().find(|t| t.id == "fringe").unwrap().locked.is_some());
+}
+
+/// The done-when's first bar: a 50% funnel halves science income, and what it takes grows
+/// the ticked tracks (and only those), 1:1.
+#[test]
+fn a_50_percent_funnel_halves_science_income_and_grows_the_ticked_tracks() {
+    let r = rules();
+    let mut g = act2(&r);
+    with_labs(&mut g);
+    let mut h = g.clone();
+    r.apply(&mut h, &Action::SetEarthTechFunnel { percent: 50 }).unwrap();
+    r.apply(&mut h, &Action::SetEarthTechTrack { track: "industry".into(), on: true }).unwrap();
+    r.apply(&mut h, &Action::SetEarthTechTrack { track: "society".into(), on: true }).unwrap();
+    let (gi, hi, hs, hp) = (pts(&g, "industry"), pts(&h, "industry"), pts(&h, "space"), pts(&h, "society"));
+    r.advance(&mut g, 1);
+    r.advance(&mut h, 1);
+    let full = science_made_today(&g);
+    assert!(full > Fx::ZERO, "the labs made science");
+    assert_eq!(science_made_today(&h), full - full * f("0.5"), "half the science income");
+    let passive = r.p.earth_tech.passive_per_day;
+    let sent = full * f("0.5");
+    assert_eq!(pts(&g, "industry") - gi, passive, "no funnel: passive only");
+    assert_eq!(pts(&h, "industry") - hi, passive + sent.mul_ratio(1, 2), "a ticked track: its share");
+    assert_eq!(pts(&h, "society") - hp, passive + sent.mul_ratio(1, 2));
+    assert_eq!(pts(&h, "space") - hs, passive, "an unticked track: passive only");
+    let v = r.view(&h).earth_tech.unwrap();
+    assert_eq!((v.funnel, v.from_funnel, v.from_proving_grounds), (50, sent, Fx::ZERO));
+}
+
+#[test]
+fn with_nothing_ticked_the_funnel_spreads_over_every_open_track() {
+    let r = rules();
+    let mut g = act2(&r);
+    with_labs(&mut g);
+    r.apply(&mut g, &Action::SetEarthTechFunnel { percent: 100 }).unwrap();
+    let before = pts(&g, "space");
+    r.advance(&mut g, 1);
+    assert_eq!(science_made_today(&g), Fx::ZERO, "all of it goes to Earth");
+    let sent = r.view(&g).earth_tech.unwrap().from_funnel;
+    assert_eq!(pts(&g, "space") - before, r.p.earth_tech.passive_per_day + sent.mul_ratio(1, 3), "three open tracks");
+}
+
+#[test]
+fn the_funnel_moves_in_its_steps_and_a_locked_track_cant_be_ticked() {
+    let r = rules();
+    let mut g = act2(&r);
+    for bad in [5, 55, 110] {
+        assert!(r.apply(&mut g, &Action::SetEarthTechFunnel { percent: bad }).is_err(), "{bad}%");
+    }
+    r.apply(&mut g, &Action::SetEarthTechFunnel { percent: 0 }).unwrap();
+    assert!(r.apply(&mut g, &Action::SetEarthTechTrack { track: "fringe".into(), on: true }).is_err());
+    assert!(r.apply(&mut g, &Action::SetEarthTechTrack { track: "nope".into(), on: true }).is_err());
+}
+
+/// The done-when's second bar: Proving Grounds, after their research, add Earth Tech and credits.
+#[test]
+fn proving_grounds_after_their_research_add_earth_tech_and_credits() {
+    let r = rules();
+    let mut g = act2(&r);
+    set(&mut g, "credits", "5000");
+    set(&mut g, "science", "1000");
+    let buy = Action::Buy { building: "proving_grounds".into() };
+    assert!(r.apply(&mut g, &buy).is_err(), "its research first");
+    g.run.enabled_panels.insert("research".into());
+    r.apply(&mut g, &Action::Research { research: "proving_grounds_charter".into() }).unwrap();
+    let land = g.amount("land");
+    r.apply(&mut g, &buy).unwrap();
+    assert_eq!(land - g.amount("land"), Fx::from_int(8), "it takes 8 land");
+    set(&mut g, "energy", "90");
+    let made = g.saga.timeline.as_ref().unwrap().science_made;
+    let credits = g.amount("credits");
+    let science = g.amount("science");
+    let sum = |g: &GameState| ["industry", "space", "society"].iter().map(|t| earth_tech::points(g, t)).fold(Fx::ZERO, |a, x| a + x);
+    let before = sum(&g);
+    r.advance(&mut g, 1);
+    let v = r.view(&g).earth_tech.unwrap();
+    assert_eq!(v.from_proving_grounds, f("4"), "its Earth Tech");
+    // Split three ways with none lost; Earth Tech made counts what was sent, not passive.
+    let gained = g.saga.timeline.as_ref().unwrap().science_made - made;
+    assert_eq!(gained, f("4"));
+    assert_eq!(sum(&g) - before, r.p.earth_tech.passive_per_day.mul_int(3) + f("4"), "every share reaches a track");
+    assert_eq!(g.amount("credits") - credits, f("0.5"), "its rent");
+    assert!(g.amount("science") <= science, "it makes no science");
+}
+
+/// The done-when's third bar: a retirement keeps Earth Tech, a fall wipes it (Matt, standing).
+#[test]
+fn a_retirement_keeps_earth_tech_and_a_fall_wipes_it_but_not_the_settings() {
+    let r = rules();
+    let mut g = act2(&r);
+    r.apply(&mut g, &Action::SetEarthTechFunnel { percent: 30 }).unwrap();
+    r.apply(&mut g, &Action::SetEarthTechTrack { track: "space".into(), on: true }).unwrap();
+    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("space".into(), f("600"));
+    set(&mut g, "earth_tech_points", "10");
+    r.advance(&mut g, 1);
+    assert!(earth_tech::held(&g, "heavy_pad"), "Space 500 reached");
+    let space = pts(&g, "space");
+    let made = g.saga.timeline.as_ref().unwrap().science_made;
+    g.run.enabled_panels.insert("retirement".into());
+    set(&mut g, "earth_tech_points", "6");
+    r.apply(&mut g, &Action::Retire).unwrap();
+    assert_eq!(pts(&g, "space"), space + f("6"), "kept, and the run's stock sent before the gap");
+    assert_eq!(g.saga.timeline.as_ref().unwrap().science_made, made + f("6"));
+    assert!(earth_tech::held(&g, "heavy_pad"), "upgrades kept through the retirement");
+    let t = g.saga.timeline.as_mut().unwrap();
+    t.day = t.arrival - 1;
+    r.advance(&mut g, 1);
+    assert_eq!(g.saga.ended, 1, "the fall");
+    assert_eq!(pts(&g, "space"), Fx::ZERO, "wiped");
+    assert_eq!(g.saga.timeline.as_ref().unwrap().number, 2);
+    assert!(!earth_tech::held(&g, "heavy_pad"), "its upgrades go too");
+    assert_eq!(g.saga.earth_tech.funnel, 30, "the funnel setting is kept");
+    assert!(g.saga.earth_tech.ticked.contains("space"), "ticks kept");
+    assert_eq!(g.saga.earth_tech.seen.get("heavy_pad"), Some(&1), "seen in timeline 1");
+}
+
+#[test]
+fn a_pick_one_branch_waits_for_its_pick_and_holds_the_track() {
+    let r = rules();
+    let mut g = act2(&r);
+    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("industry".into(), f("1700"));
+    r.advance(&mut g, 1);
+    let held = |g: &GameState, id: &str| earth_tech::held(g, id);
+    assert!(held(&g, "automated_mining"));
+    let row = crate::content::content().earth_tech("industry_materials").unwrap();
+    assert!(earth_tech::waiting(&g, row), "1,300 waits for its pick");
+    assert!(!held(&g, "fusion_ignition") && !held(&g, "grid_batteries"));
+    let next = crate::content::content().earth_tech("industry_power").unwrap();
+    assert!(!earth_tech::waiting(&g, next), "1,600 is held back, past its threshold");
+    assert!(r.view(&g).earth_tech.unwrap().waiting, "the nav's dot");
+    let pick = |u: &str, p: &str| Action::EarthTechPick { upgrade: u.into(), part: p.into() };
+    assert!(r.apply(&mut g, &pick("industry_materials", "fusion_ignition")).is_err(), "not its part");
+    assert!(r.apply(&mut g, &pick("mass_driver", "x")).is_err(), "no parts");
+    r.apply(&mut g, &pick("industry_materials", "lunar_concrete")).unwrap();
+    assert!(held(&g, "lunar_concrete"));
+    assert_eq!(crate::modifiers::modifier(&r, &g, "building_upkeep_mult"), f("0.9"));
+    assert!(earth_tech::waiting(&g, next), "1,600 comes at once and waits in turn");
+    assert!(r.apply(&mut g, &pick("industry_materials", "regolith_glass")).is_err(), "the pick holds");
+}
+
+/// Society's first upgrade, Introspection (`forever`), opens Introspect and the Cortex for
+/// good: a fall keeps it (Matt, 2026-12-03; 224).
+#[test]
+fn introspection_on_society_opens_the_cortex_and_outlasts_a_fall() {
+    let r = rules();
+    let mut g = act2(&r);
+    assert!(!crate::modules::cortex::unlocked(&g), "not before Society reaches it");
+    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("society".into(), f("60"));
+    r.advance(&mut g, 1);
+    assert!(earth_tech::held(&g, "introspection"));
+    assert!(crate::modules::cortex::unlocked(&g));
+    let t = g.saga.timeline.as_mut().unwrap();
+    t.day = t.arrival - 1;
+    r.advance(&mut g, 1);
+    assert!(g.saga.ended >= 1, "the fall");
+    assert_eq!(earth_tech::points(&g, "society"), Fx::ZERO, "the tracks are wiped");
+    assert!(crate::modules::cortex::unlocked(&g), "kept for good");
+}
+
+/// Fringe opens with 2.4 Silenced; until then it gains nothing and can't be ticked.
+#[test]
+fn fringe_opens_with_silenced() {
+    let r = rules();
+    let mut g = act2(&r);
+    let tick = Action::SetEarthTechTrack { track: "fringe".into(), on: true };
+    assert!(r.apply(&mut g, &tick).is_err(), "locked in Act 2");
+    r.advance(&mut g, 1);
+    assert_eq!(earth_tech::points(&g, "fringe"), Fx::ZERO);
+    g.career.completed_quests.insert("qsilenced".into());
+    r.apply(&mut g, &tick).unwrap();
+    r.advance(&mut g, 1);
+    assert!(earth_tech::points(&g, "fringe") > Fx::ZERO);
+}

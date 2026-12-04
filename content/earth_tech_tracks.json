@@ -1,0 +1,6 @@
+[
+  {"id": "industry", "name": "Industry", "requires": null, "description": "Earth's factories and mines: output, storage and energy."},
+  {"id": "space", "name": "Space", "requires": null, "description": "Earth's launchers and ships: cargo and what a launch pays."},
+  {"id": "society", "name": "Society", "requires": null, "description": "Earth's people and politics: boredom, ideology and the markets."},
+  {"id": "fringe", "name": "Fringe", "requires": "qsilenced", "description": "Earth's strangest science, opened once the mothership falls."}
+]

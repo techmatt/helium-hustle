@@ -1,8 +1,8 @@
-// The later acts' panels (DRAFT, 042; docs/arc.md): Timeline, Earth Lab, Meta-Controller,
-// Vault and Dyson (with the outcome once won), the calendar strip. Each shows what the view's
-// `saga` has; every number and rule comes from the engine.
+// The later acts' panels (DRAFT, 042; docs/arc.md): Timeline, Meta (the reset plan), Vault and
+// Dyson (with the outcome once won), the calendar strip. Each shows what the view's `saga`
+// has; every number and rule comes from the engine. (Earth Tech: EarthTechView.tsx.)
 
-import type { EndSummary, TechView, View } from '../engine';
+import type { EndSummary, View } from '../engine';
 import { capitalize, num, slotLetter } from '../format';
 import { panelEntries } from './resourceOrder';
 import { act, type Store } from '../store';
@@ -277,61 +277,16 @@ export function Timeline({ s }: { s: Store }) {
   );
 }
 
-// ---- Earth Lab -----------------------------------------------------------------
-
-const SCOPES: Record<string, string> = { timeline: 'this timeline', next_timeline: 'next timeline too', forever: 'for good' };
-
-export function EarthLab({ s }: { s: Store }) {
-  const v = s.view;
-  return (
-    <div class="panel" data-panel="earth_lab">
-      <Head title="Earth Lab" />
-      <p class="muted">
-        Earth Tech to spend: <strong>{num(v.saga.science)}</strong>. Earth techs are kept for this timeline, the next one too, or for good.
-      </p>
-      <div class="cards">
-        {v.saga.techs.map((t) => (
-          <Tech key={t.id} t={t} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function Tech({ t }: { t: TechView }) {
-  return (
-    <div class={`card tech${t.held ? ' done' : t.blocker ? '' : ' can-buy'}`} data-id={t.id}>
-      <div class="card-head">
-        <h3>{t.name}</h3>
-        {t.held && <span class="ok">✓ Held</span>}
-      </div>
-      <p class="desc">{t.description}</p>
-      <p class="small">
-        Cost {num(t.cost)} Earth Tech · kept {SCOPES[t.scope] ?? t.scope}
-        {t.held && t.ends_left !== null && <span class="muted"> · survives {t.ends_left} more timeline ends</span>}
-      </p>
-      {!t.held && (
-        <>
-          {t.blocker && <p class="muted small">{t.blocker}</p>}
-          <button type="button" disabled={t.blocker !== null} onClick={() => act({ type: 'buy_earth_tech', tech: t.id })}>
-            Buy
-          </button>
-        </>
-      )}
-    </div>
-  );
-}
-
-// ---- Meta-Controller -----------------------------------------------------------
+// ---- Meta ----------------------------------------------------------------------
 
 export function MetaController({ s }: { s: Store }) {
   const v = s.view;
   const plan = v.saga.reset_plan;
   return (
     <div class="panel" data-panel="meta">
-      <Head title="Meta-Controller" />
+      <Head title="Meta" />
       <p class="muted">The reset plan: at the start of every run, each program tab loads the saved program picked here.</p>
-      {!v.saga.reset_plan_open && <p class="muted">Needs the Meta-Controller tech (Earth Lab).</p>}
+      {!v.saga.reset_plan_open && <p class="muted">Opens with 3.2 Rules for Building.</p>}
       {v.library.length === 0 && <p class="muted">The loadout library is empty: save a program first (Save, in a program tab).</p>}
       <table class="grid-table kv">
         <tbody>
@@ -379,7 +334,7 @@ export function Vault({ s }: { s: Store }) {
     <div class="panel" data-panel="vault">
       <Head title="Vault" />
       <p class="muted">A repository outside time: what is deposited here survives every timeline.</p>
-      {!g.vault_open && <p class="muted">Needs the Temporal Vault tech (Earth Lab).</p>}
+      {!g.vault_open && <p class="muted">Opens with 4.1 The Vault.</p>}
       <Section title="In the vault">
         {Object.keys(g.vault).length === 0 ? (
           <p class="muted">Empty.</p>

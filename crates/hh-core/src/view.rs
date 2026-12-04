@@ -30,6 +30,7 @@ pub const FAST_SPEEDS_FLAG: &str = "fast_speeds";
 mod breakdown;
 mod commands;
 mod cortex;
+mod earth_tech;
 mod keep;
 mod lab;
 mod nav;
@@ -46,8 +47,9 @@ mod stock;
 mod trade;
 
 pub use self::projects::{condition_text, ProjectDoneView, ProjectView};
-pub use saga::{SagaView, TechView};
-pub use self::cortex::{CortexView, NodeView, SetupSlot, TheoremView};
+pub use saga::SagaView;
+pub use self::earth_tech::{EarthTechView, TechPartView, TrackView, UpgradeView};
+pub use self::cortex::{CortexView, NodeView, Pending, SetupSlot, TheoremView};
 pub use shown::Shown;
 
 pub use breakdown::{BreakdownView, FlowRow, ShortView};
@@ -509,8 +511,10 @@ pub struct View {
     /// The debug cheat building (`Cheat::CheatBuilding`); the client shows it
     /// only while its Cheats are on.
     pub cheat_building: CheatBuildingView,
-    /// The later acts (draft): calendar, swarm, Earth techs, vault, ending.
+    /// The later acts (draft): calendar, swarm, vault, ending.
     pub saga: SagaView,
+    /// Earth Tech (earth_tech.md), from Act 2's start.
+    pub earth_tech: Option<EarthTechView>,
     /// The Cortex (cortex.md), once the unlock project is done.
     pub cortex: Option<CortexView>,
     pub resources: Vec<ResourceView>,
@@ -630,8 +634,9 @@ fn names() -> &'static BTreeMap<Text, Text> {
         c.projects.iter().for_each(|x| name(&x.id, &x.name));
         c.achievements.iter().for_each(|x| name(&x.id, &x.name));
         c.rivals.iter().for_each(|x| name(&x.id, &x.name));
-        // An Earth tech's Recent Activity line names it (165: its id showed).
+        // An Earth Tech upgrade's Recent Activity line names it (165: its id showed).
         c.earth_tech.iter().for_each(|x| name(&x.id, &x.name));
+        c.earth_tech.iter().flat_map(|x| x.parts.iter().flatten()).for_each(|x| name(&x.id, &x.name));
         c.events.iter().filter(|e| !e.title.is_empty()).for_each(|x| name(&x.id, &x.title));
         names
     })
@@ -711,6 +716,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
             affordable: g.amount(economy::CREDITS) >= Fx::from_int(crate::cheat::CHEAT_BUILDING_COST),
         },
         saga: saga::build(r, g),
+        earth_tech: self::earth_tech::build(r, g),
         cortex: self::cortex::build(r, g),
         resources,
         buildings,

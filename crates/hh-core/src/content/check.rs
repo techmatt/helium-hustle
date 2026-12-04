@@ -32,7 +32,7 @@ impl Content {
             | Condition::SwarmRepelled
             | Condition::SuperTimeline
             | Condition::Victory => true,
-            Condition::EarthTech { tech } => self.earth_tech.iter().any(|t| &t.id == tech),
+            Condition::EarthTech { tech } => self.earth_tech_any(tech).is_some(),
             Condition::VaultHolds { resource, .. }
             | Condition::LaunchCargo { resource, .. }
             | Condition::LaunchFull { resource } => self.resource(resource).is_some(),
@@ -63,6 +63,8 @@ impl Content {
             .chain(self.achievements.iter().map(|b| &b.id))
             .chain(self.rivals.iter().map(|b| &b.id))
             .chain(self.earth_tech.iter().map(|b| &b.id))
+            .chain(self.earth_tech.iter().flat_map(|b| b.parts.iter().flatten().map(|p| &p.id)))
+            .chain(self.earth_tech_tracks.iter().map(|b| &b.id))
             .chain(self.cortex.nodes.iter().map(|b| &b.id))
             .chain(self.cortex.theorems.iter().map(|b| &b.id));
         for id in all {
@@ -273,6 +275,13 @@ impl Content {
                 set.insert(flag);
             }
         }
+        for t in &self.earth_tech {
+            for e in t.effects.iter().chain(t.parts.iter().flatten().flat_map(|p| p.effects.iter())) {
+                if let TechEffect::Flag { flag } = e {
+                    set.insert(flag);
+                }
+            }
+        }
         // `if` opens on a flag content must set (programs.md, *Unlock*).
         let flag = crate::modules::programs::IF_FLAG;
         need(set.contains(flag), format!("programs: nothing sets flag {flag:?}"));
@@ -364,23 +373,32 @@ impl Content {
                 .any(|t| matches!(&t.visible, NavCondition::Panel { panel } if panel == career::RETIREMENT_PANEL));
             need(retire, format!("no nav tile shows the engine's panel {:?}", career::RETIREMENT_PANEL));
         }
+        for t in &self.earth_tech_tracks {
+            need(t.requires.as_deref().is_none_or(quest), format!("earth tech track {:?}: unknown quest", t.id));
+        }
+        need(!self.earth_tech_tracks.is_empty(), "earth tech: no tracks".into());
+        let mut last: BTreeMap<&str, Fx> = BTreeMap::new();
         for t in &self.earth_tech {
             let w = format!("earth tech {:?}", t.id);
-            need(["timeline", "next_timeline", "forever"].contains(&t.scope.as_str()), format!("{w}: bad scope"));
+            need(self.earth_tech_track(&t.track).is_some(), format!("{w}: unknown track"));
+            let prev = last.insert(t.track.as_str(), t.threshold);
+            need(prev.is_none_or(|p| p < t.threshold), format!("{w}: thresholds must rise within a track"));
+            need(t.threshold > Fx::ZERO, format!("{w}: threshold must be positive"));
+            need(["timeline", "forever"].contains(&t.scope.as_str()), format!("{w}: bad scope"));
             need(t.requires.as_deref().is_none_or(quest), format!("{w}: unknown quest"));
-            for e in &t.effects {
+            let parts = t.parts.as_deref().unwrap_or_default();
+            need(t.parts.is_none() || parts.len() >= 2, format!("{w}: a branch needs two parts or more"));
+            need(t.parts.is_none() || t.effects.is_empty(), format!("{w}: a branch's effects are its parts'"));
+            for e in t.effects.iter().chain(parts.iter().flat_map(|p| p.effects.iter())) {
                 match e {
                     TechEffect::Modifier { key, .. } => need(modifier(key), format!("{w}: unknown modifier")),
-                    TechEffect::Unlock { feature } => need(
-                        crate::modules::timeline::FEATURES.contains(&feature.as_str()),
-                        format!("{w}: unknown feature"),
-                    ),
+                    TechEffect::Flag { flag } => need(!flag.is_empty(), format!("{w}: empty flag")),
                 }
             }
         }
         self.check_scenes(&mut need);
         self.check_cortex(&mut need);
-        for r in [crate::modules::timeline::EARTH_TECH_POINTS, crate::modules::timeline::TACHYON] {
+        for r in [crate::modules::earth_tech::EARTH_TECH_POINTS, crate::modules::timeline::TACHYON] {
             need(res(r), format!("engine resource {r:?} missing from content"));
         }
         if errors.is_empty() {
@@ -426,6 +444,10 @@ impl Content {
             need(MODIFIER_KEYS.contains(&e.key.as_str()), format!("cortex effect {:?}: unknown modifier", e.talent));
             need(e.per_rank > -Fx::ONE, format!("cortex effect {:?}: per_rank at or below -1", e.talent));
             need(e.placeholder, format!("cortex effect {:?}: every row is labeled placeholder", e.talent));
+            need(
+                e.grant.iter().all(|(r, v)| self.resource(r).is_some() && *v > Fx::ZERO),
+                format!("cortex effect {:?}: a grant names an unknown resource or no amount", e.talent),
+            );
         }
         need(self.resource(crate::modules::cortex::INSIGHT).is_some(), "engine resource \"insight\" missing from content".into());
     }

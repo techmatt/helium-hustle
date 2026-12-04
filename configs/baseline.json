@@ -165,6 +165,13 @@
         "humanist_yield_per_rank": "0.025",
         "timeline_carry": "0.05"
       }
+    },
+    "earth_tech": {
+      "variant": "placeholder",
+      "params": {
+        "passive_per_day": "0.5",
+        "funnel_step": 10
+      }
     }
   }
 }

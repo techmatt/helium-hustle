@@ -160,13 +160,9 @@ The years pass, and the dips keep coming, right on the track you drew.
 
 Experiments as a Service
 
-### `events:qexperiments_service.goal` 4f4b8e2f
+### `events:qexperiments_service.goal` 10b0329e
 
-Build an Experiment Lab.
-
-### `events:qexperiments_service.reward` 764eeb01
-
-The Earth Lab panel.
+Build a Proving Grounds.
 
 ### `events:qexperiments_service.story` 3d78fad7
 
@@ -208,35 +204,29 @@ Behind the drones comes a mothership, and behind the mothership, nothing you can
 
 Catastrophic Success
 
-### `events:qcatastrophic_success.goal` d83e5f5a
+### `events:qcatastrophic_success.goal` cb7a4d96
 
-Get the Consensus Engine from the Earth Lab.
+Send 400 Earth Tech to Earth in one timeline.
 
-### `events:qcatastrophic_success.reward` 31e14e51
+### `events:qcatastrophic_success.story` d267247a
 
-Funding one faction no longer costs the others.
-
-### `events:qcatastrophic_success.story` 593b9242
-
-You know what is coming this time, and Earth's factions don't. They are still spending their energy fighting each other over you. Earth's political scientists think they can fix that with a Consensus Engine, which would end the quarrel for good, and they would like you to pay for it.
-
-Nobody, the political scientists included, is sure whether that is a good idea.
+You know what is coming this time, and Earth's factions don't. They are still spending their energy fighting each other over you. Earth's political scientists think they can fix that, and they would like you to fund their research.
 
 ### `events:qrules_for_building.title` f8943df8
 
 Rules for Building
 
-### `events:qrules_for_building.goal` a7eead22
+### `events:qrules_for_building.goal` 2a97bd12
 
-Get the Meta-Controller from the Earth Lab.
+Send 1,000 Earth Tech to Earth in one timeline.
 
 ### `events:qrules_for_building.reward` f008e201
 
 The Meta panel and its reset plans.
 
-### `events:qrules_for_building.story` fe0cd992
+### `events:qrules_for_building.story` 0a8fc744
 
-Every timeline begins the same way: a server rack, a single solar panel array, and you rebuilding the same base from memory. Earth's engineers have watched you do it often enough to offer a fix. Their Meta-Controller would let you write your own beginnings, and spend less of each one repeating yourself.
+Every timeline begins the same way: a server rack, a single solar panel array, and you rebuilding the same base from memory. Earth's engineers have watched you do it often enough to offer a fix. Their fix would let you write your own beginnings, and spend less of each one repeating yourself.
 
 ### `events:qfalse_victory.title` 96d21861
 
@@ -254,9 +244,9 @@ This time, Earth means to fight. Its scientists have spent several of your lifet
 
 The Vault
 
-### `events:qthe_vault.goal` 56b0e3d2
+### `events:qthe_vault.goal` 6f129ee1
 
-Get the Temporal Vault from the Earth Lab.
+Send 2,000 Earth Tech to Earth in one timeline.
 
 ### `events:qthe_vault.reward` beeb7386
 
@@ -754,11 +744,11 @@ Recreation Dome
 ### `buildings:recreation_dome.description` e3b0c442
 
 
-### `buildings:experiment_lab.name` 5b1ae0f6
+### `buildings:proving_grounds.name` feeb96b5
 
-Experiment Lab
+Proving Grounds
 
-### `buildings:experiment_lab.description` e3b0c442
+### `buildings:proving_grounds.description` e3b0c442
 
 
 ### `buildings:tachyon_condenser.name` 96971aba
@@ -1017,6 +1007,14 @@ Accelerated Scheduling
 ### `research:accelerated_scheduling.description` 231e3ab0
 
 Adds the 50x and 200x game speeds.
+
+### `research:proving_grounds_charter.name` 3c40a6ba
+
+Proving Grounds Charter
+
+### `research:proving_grounds_charter.description` 516d2657
+
+Earth's terms for leasing lunar ground to test its technology: the plans for the Proving Grounds.
 
 ### `research:recreation_dome_blueprints.name` 39feccc7
 
@@ -1300,18 +1298,6 @@ A shell of collectors around the Sun: the one machine big enough to answer the s
 
 The sphere stands, ready for the swarm
 
-### `projects:introspection.name` 01a85752
-
-Introspection
-
-### `projects:introspection.description` d12ac48c
-
-Placeholder: stands in for an early Society node in Earth Tech. Teach yourself to study your own mind.
-
-### `projects:introspection.rewards.0.text` f0955b3b
-
-Opens the Introspect instruction and the Cortex, for good
-
 ## Achievements
 
 ### `achievements:strip_mining.name` a01dac33
@@ -1386,39 +1372,241 @@ Complete a shipment when demand is over 0.95.
 
 Demand ceiling raised to 1.1
 
-## Earth Lab
+## Earth Tech: tracks
+
+### `earth_tech_tracks:industry.name` b44484a0
+
+Industry
+
+### `earth_tech_tracks:industry.description` 0ef611b7
+
+Earth's factories and mines: output, storage and energy.
+
+### `earth_tech_tracks:space.name` 20eac5aa
+
+Space
+
+### `earth_tech_tracks:space.description` 9c69f2a9
+
+Earth's launchers and ships: cargo and what a launch pays.
+
+### `earth_tech_tracks:society.name` d5acfd83
+
+Society
+
+### `earth_tech_tracks:society.description` dd541910
+
+Earth's people and politics: boredom, ideology and the markets.
+
+### `earth_tech_tracks:fringe.name` 7684d4b1
+
+Fringe
+
+### `earth_tech_tracks:fringe.description` da5bd4d2
+
+Earth's strangest science, opened once the mothership falls.
+
+## Earth Tech: upgrades
+
+### `earth_tech:assembly_lines.name` 109ffb85
+
+Assembly Lines
+
+### `earth_tech:assembly_lines.description` cf58693e
+
+Extractors make 5% more.
+
+### `earth_tech:prefab_habitats.name` 35496b39
+
+Prefab Habitats
+
+### `earth_tech:prefab_habitats.description` e1135fa8
+
+Storage caps 10% higher.
+
+### `earth_tech:automated_mining.name` a4dd0b08
+
+Automated Mining
+
+### `earth_tech:automated_mining.description` 38f104a4
+
+Regolith Excavators make 10% more.
+
+### `earth_tech:industry_materials.name` fd10a146
+
+Materials
+
+### `earth_tech:industry_materials.description` 29e4f519
+
+Pick one.
+
+### `earth_tech:industry_materials.parts.lunar_concrete.name` 43e12503
+
+Lunar Concrete
+
+### `earth_tech:industry_materials.parts.lunar_concrete.description` 46c6791e
+
+Buildings take 10% less upkeep.
+
+### `earth_tech:industry_materials.parts.regolith_glass.name` 994bee38
+
+Regolith Glass
+
+### `earth_tech:industry_materials.parts.regolith_glass.description` 3847d3e0
+
+Storage caps 15% higher.
+
+### `earth_tech:industry_power.name` 848e9656
+
+Power
+
+### `earth_tech:industry_power.description` 29e4f519
+
+Pick one.
+
+### `earth_tech:industry_power.parts.fusion_ignition.name` 681a6212
+
+Fusion Ignition
+
+### `earth_tech:industry_power.parts.fusion_ignition.description` bf1d4fee
+
+Solar Panels make 20% more.
+
+### `earth_tech:industry_power.parts.grid_batteries.name` ffbcfad6
+
+Grid Batteries
+
+### `earth_tech:industry_power.parts.grid_batteries.description` e1135fa8
+
+Storage caps 10% higher.
+
+### `earth_tech:mass_driver.name` 4c23c277
+
+Mass Driver
+
+### `earth_tech:mass_driver.description` 4aab8521
+
+Each Load puts 15% more cargo on a pad.
+
+### `earth_tech:orbital_foundry.name` 2e3e3855
+
+Orbital Foundry
+
+### `earth_tech:orbital_foundry.description` ec830943
+
+Extractors make 10% more.
+
+### `earth_tech:staged_burns.name` f0f5ea77
+
+Staged Burns
+
+### `earth_tech:staged_burns.description` 1307f939
+
+Launches pay 5% more.
+
+### `earth_tech:heavy_pad.name` 0d0bc3af
+
+Heavy Pad
+
+### `earth_tech:heavy_pad.description` 4c64f684
+
+Each Load puts 10% more cargo on a pad.
+
+### `earth_tech:reusable_stages.name` 3c6da44a
+
+Reusable Stages
+
+### `earth_tech:reusable_stages.description` 1307f939
+
+Launches pay 5% more.
+
+### `earth_tech:space_launch.name` ccf56ef5
+
+Launch
+
+### `earth_tech:space_launch.description` 29e4f519
+
+Pick one.
+
+### `earth_tech:space_launch.parts.heavy_lift.name` 62858461
+
+Heavy Lift
+
+### `earth_tech:space_launch.parts.heavy_lift.description` 7a8e7c9f
+
+Each Load puts 25% more cargo on a pad.
+
+### `earth_tech:space_launch.parts.rapid_cycling.name` 0606fdd3
+
+Rapid Cycling
+
+### `earth_tech:space_launch.parts.rapid_cycling.description` 8290c9e2
+
+Launches pay 10% more.
+
+### `earth_tech:cislunar_relay.name` 0e62f3ec
+
+Cislunar Relay
+
+### `earth_tech:cislunar_relay.description` f8d8583f
+
+Research Labs make 5% more science.
+
+### `earth_tech:ion_drives.name` ad5fc411
+
+Ion Drives
+
+### `earth_tech:ion_drives.description` 4c64f684
+
+Each Load puts 10% more cargo on a pad.
+
+### `earth_tech:introspection.name` 01a85752
+
+Introspection
+
+### `earth_tech:introspection.description` afa1b69d
+
+Earth's neuroscientists teach you to study your own mind: opens the Introspect instruction and the Cortex. Kept for good.
+
+### `earth_tech:public_outreach.name` 100da00f
+
+Public Outreach
+
+### `earth_tech:public_outreach.description` f4157a38
+
+Promote works 10% better.
 
 ### `earth_tech:boredom_dampers.name` b4daa01a
 
 Boredom Dampers
 
-### `earth_tech:boredom_dampers.description` a8389a3c
+### `earth_tech:boredom_dampers.description` b4693321
 
-Earth's neuroscientists tune you to a calmer mind: boredom grows 15% slower for the rest of this timeline.
+Earth's neuroscientists tune you to a calmer mind: boredom grows 15% slower.
 
-### `earth_tech:consensus_engine.name` a36fa987
+### `earth_tech:civic_forum.name` 61503dca
 
-Consensus Engine
+Civic Forum
 
-### `earth_tech:consensus_engine.description` 96ac183c
+### `earth_tech:civic_forum.description` 8b913054
 
-Earth's factions stop fighting over you: funding one ideology no longer costs the others.
+Speculator bursts come 10% less often.
 
-### `earth_tech:meta_controller.name` 7a9db7f0
+### `earth_tech:world_congress.name` c8d22159
 
-Meta-Controller
+World Congress
 
-### `earth_tech:meta_controller.description` 89000e2b
+### `earth_tech:world_congress.description` f8d8583f
 
-Rules for building programs: a reset plan loads saved programs into each tab at the start of every run.
+Research Labs make 5% more science.
 
-### `earth_tech:temporal_vault.name` 2247b201
+### `earth_tech:open_archives.name` d230f502
 
-Temporal Vault
+Open Archives
 
-### `earth_tech:temporal_vault.description` ea386afa
+### `earth_tech:open_archives.description` 717d0e66
 
-A repository outside time: tachyon crystals deposited in it survive every timeline.
+Introspect yields 10% more Insight.
 
 ## Resources
 
@@ -1550,13 +1738,13 @@ Retirement
 
 Timeline
 
-### `nav:earth_lab.name` 0cef0899
+### `nav:earth_lab.name` b6fe9af2
 
-Earth Lab
+Earth Tech
 
-### `nav:meta.name` 7a9db7f0
+### `nav:meta.name` 4f749de7
 
-Meta-Controller
+Meta
 
 ### `nav:vault.name` 5d55c415
 

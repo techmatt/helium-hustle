@@ -7,10 +7,9 @@ is a placeholder** from one table, so real talents later are a table edit
 
 ## Rules
 
-**The unlock.** The Introspection project (`forever` scope, so done once for good; it opens
-at the reveal, `swarm_revealed`) stands in for an early Society node in Earth Tech. Its flag
-reward, `introspect`, opens the Introspect command and the Cortex for every later run and
-timeline.
+**The unlock.** Introspection, Earth Tech's first Society upgrade (50 points, `forever`, so
+kept through falls once reached: [earth_tech.md](earth_tech.md)), sets the `introspect`
+flag, which opens the Introspect command and the Cortex for every later run and timeline.
 
 **Introspect** is a command, so it runs only as a program line: one processor step, an
 energy cost, a small Insight yield (its content row). Its rate is how many processors' steps
@@ -22,7 +21,7 @@ point at it, so it competes with every other line. What it makes is × `insight_
 function of the Insight held: point *n* (0-based) costs `point_base` × `point_growth`ⁿ
 (`Fx::pow_int`, exact), and the points earned are the most whose costs sum to at most the
 Insight held (at most 1,000, fixed in code: far past the tree's ranks). Spending a point
-consumes nothing, so any respec is free.
+consumes nothing, so any respec is free (it waits for the retirement: *Switching*).
 
 **The tree** (`content/cortex.json`, rows of `type` sector, node or theorem): five sectors; nodes of kind `node`, `split` (a "Pick
 one" socket: one part lit, switching parts free once owned), `end` (an Axiom at full
@@ -38,15 +37,30 @@ yet, so they grant no Axiom.
 node, a split's part as `node#k`, a Theorem): a modifier key and a signed `per_rank`; a held
 talent is a modifier source × (1 + `per_rank` × its rank) ([README](README.md#modifiers)).
 The keys used: `insight_yield_mult`, `boredom_growth_mult`, `solar_output_mult`,
-`science_output_mult`, `shipment_credit_mult`. A gate has none.
+`science_output_mult`, `shipment_credit_mult`. A gate has none. A row may add a `grant` a
+rank (a **start-of-run talent**; placeholder: Bulk Orders, +50 credits, regolith, ice and
+titanium): paid at each run's start and when bought, at most once a run per rank
+(`Run.cortex_paid`), so one bought on a timeline's first day works at once.
+
+**Switching** (Matt, 2026-12-03; 224). The career holds the **active** setup (what works)
+and, when they differ, a **build** queued for the next retirement (`Career.cortex_plan`);
+every action edits the build, checked against the points earned. A rank added past the
+active one works at once when a point is free now (earned less the active setup's) and
+the node opens in the active setup; otherwise it waits, funded by the points pending
+removals will free, and starts the first day both hold (`cortex::promote`, day step 14;
+a waiting Theorem likewise once its Axioms are free). A removal is pending: the talent works until the retirement and its
+point returns only then. Re-adding a pending removal cancels it, with no new payout. A
+split's switch, a respec and a loaded setup wait too; a Theorem is learned at once when the
+active setup has the Axioms free. At the retirement (`career::new_run`) the build becomes
+the active setup, then start-of-run talents pay.
 
 **Loadouts.** A library loadout may hold a Cortex setup (ranks, picks, Theorems): `save_cortex`
-writes the current one into it; saving a program over the slot keeps it. `load_cortex`
-switches to it (a free respec) when it stands with the points held: every node joined to the
+writes the build into it; saving a program over the slot keeps it. `load_cortex`
+queues it as the build (a free respec at the retirement) when it stands with the points held: every node joined to the
 core, ranks and picks real, points and Axioms within what is earned; else it is refused.
 
 **What carries.** A retirement keeps all Insight (`career::new_run` carries the stock) and
-never touches the setup (`Career.cortex`). A fall wipes both with the career; the history
+applies the queued build (above). A fall wipes Insight, the setup and the build with the career; the history
 entry records the timeline's Insight (`TimelineEnd.insight`), and the next timeline's first
 run starts with `timeline_carry` × the most Insight any ended timeline held (the third
 timeline record, [timeline.md](timeline.md)).
@@ -75,7 +89,7 @@ timeline record, [timeline.md](timeline.md)).
 ## Content
 
 `content/cortex.json` (5 sectors, 50 nodes, 6 Theorems), `content/cortex_effects.json`; the
-`insight` resource, the Introspect command, the Introspection project. Fixed in code
+`insight` resource, the Introspect command, Earth Tech's Introspection row. Fixed in code
 (`cortex.rs`): `insight`, the `introspect` flag, `insight_yield_mult` and the Humanist axis.
 The web view draws each node from `web/src/ui/cortexLayout.ts` by id (a unit check holds the
 ids to content's).

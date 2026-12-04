@@ -17,7 +17,6 @@ import { CalendarStrip } from './Saga';
 import { TakeoverButtons, type Takeover } from './Takeover';
 import { MOCK_TILES, mockTilesShown } from './mockViews';
 import { useMock } from './MockBar';
-import { earthTechWaiting } from './viewsMock';
 
 /** The Resources panel's two groups: `FIRST_GROUP` (resourceOrder.ts, the order every card's
  * resource list follows), then every other resource in the engine's order. */
@@ -51,12 +50,13 @@ export function Left({
   // One layout all game (109): two columns, the open tiles packed in content order, no blank
   // cells; a panel that opens takes its place and the utility tiles after it move down.
   const slots = navSlots(v.nav);
-  // The Timeline and Earth Tech mocks' tiles (179, cheats only) go after the play tiles,
-  // before the utility tiles (Achievements onward).
+  // The Timeline mock's tile (179, cheats only) goes after the play tiles, before the utility
+  // tiles (Achievements onward).
   const mockTiles = mockTilesShown(s);
-  // The mocks' state changes while paused: their tiles' dots follow it (220).
+  // The mock's state changes while paused (its Act 1 state hides the tile).
   useMock();
-  const etWaiting = mockTiles && earthTechWaiting();
+  // A "Pick one" Earth Tech upgrade waits for the player (224): green, as a ready pad.
+  const etWaiting = !!v.earth_tech?.waiting;
   const firstUtility = slots.findIndex((t) => t.id === 'achievements');
   const mockAt = firstUtility < 0 ? slots.length : firstUtility;
   // A tile that turns visible while the column is up (an unlock, a later run reopening a
@@ -106,9 +106,10 @@ export function Left({
             {t.id === 'launch_pads' && padReady && <span class="dot dot-ready" data-testid="pads-ready" title="A pad is ready to launch" />}
             {t.id === 'launch_pads' && padNoCargo && <span class="dot dot-cargo" data-testid="pads-no-cargo" title="A pad has No cargo: pick one" />}
             {t.id === 'launch_pads' && padsNoFuel > 0 && <span class="dot dot-fuel" data-testid="pads-no-fuel" title={shortOfFuelText(padsNoFuel)} />}
+            {t.id === 'earth_lab' && etWaiting && <span class="dot dot-ready" data-testid="et-waiting-dot" title="An Earth Tech upgrade waits for your pick" />}
           </button>
         ))}
-        {/* The Timeline and Earth Tech mocks (179), cheats only: after the play tiles. */}
+        {/* The Timeline mock (179), cheats only: after the play tiles. */}
         {mockTiles &&
           MOCK_TILES.map((t) => (
             <button
@@ -122,8 +123,6 @@ export function Left({
             >
               <NavIcon id={t.icon} />
               <span>{t.name}</span>
-              {/* A branch waits for the player's pick (220): green, as a ready pad. */}
-              {t.id === 'earth_tech' && etWaiting && <span class="dot dot-ready" data-testid="et-waiting-dot" title="An Earth Tech branch waits for your pick" />}
             </button>
           ))}
       </nav>

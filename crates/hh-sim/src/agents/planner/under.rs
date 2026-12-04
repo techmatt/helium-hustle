@@ -391,7 +391,7 @@ impl Brain {
     }
 
     /// Whether it plays past Act 1 (`acts`): if not, the author's later-act hand
-    /// (`agents/arc.rs`: Experiment Labs and the rest) stays out of its run.
+    /// (`agents/arc.rs`: Proving Grounds and the rest) stays out of its run.
     pub fn later_acts(&self) -> bool {
         self.acts > 1
     }

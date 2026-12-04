@@ -43,9 +43,30 @@ A new part (216), since [game.md](game.md) was near the size margin. The rules a
   quickly to the loss, and the loss is the fall. Its integration inputs stay at 209's
   placeholders ([ui-views.md](ui-views.md), *Space battle*).
 - **No Act 3+ draft in Act 2 (Matt, 2026-12-03; 219).** Acts 3 to 5's draft content stays out
-  of Act 2's reach. The Consensus Engine (a placeholder, likely to be deprecated) needs 2.4
-  Silenced, so Act 3; the Earth Lab lists a tech only once its quest is done (nothing
+  of Act 2's reach. Earth Tech's Fringe opens only once 2.4 Silenced is done (nothing
   upcoming telegraphed, [ui.md](ui.md)).
+- **Earth Tech (Matt, 2026-12-03; 224; design doc, Act 2 build plan row E).** Always active
+  in Act 2: no unlock project; the view, the funnel and growth run from Act 2's start in
+  timeline 1 and from day 1 in every later timeline. **Funnel:** a 0-100% share of science
+  income goes to Earth Tech 1:1 instead of to science, a plain setting on the view (steps of
+  10%), not a program command. **Proving Grounds:** a building Earth leases to test in lunar
+  conditions, unlocked by a research of about 250 science; Earth Tech at an amplified rate
+  against the funnel, a little rent in credits, no science, several times an ordinary
+  building's land; its cost curve is land's own price, no discount. **Tracks:** the 220
+  categories; each grows a little on its own; funnel and Proving Grounds output split evenly
+  across the ticked ones. **Upgrades:** minor, from one table, as tracks rise. **Persistence**
+  (standing): never decays, holds through retirements and the gap, wiped by a fall.
+  *(defaults, 224)* Upgrades are reached on their own at a track threshold, nothing spent;
+  220's "Pick one" branches stay, a free pick; nothing ticked spreads output over every open
+  track; the funnel and ticks are the mind's (a fall keeps them); the tracks don't grow in
+  the gap; the Proving Grounds replace the Experiment Lab (2.2's goal); Boredom Dampers is a
+  Society row; Fringe opens at 2.4, with no upgrades yet.
+- **Earth Tech, follow-up (Matt, 2026-12-03; 224).** The Cortex's unlock is Introspection,
+  an early Society upgrade (about 50), permanent once reached, kept through falls; the
+  Introspection project is gone. The Consensus Engine, Meta-Controller and Temporal Vault
+  are deleted (never approved). *(defaults, 224)* Their quests (3.1, 3.2, 4.1) ask for
+  400, 1,000 and 2,000 Earth Tech made in a timeline; 3.2 and 4.1 set the `reset_plan` and
+  `vault` flags; zero-cost Fund is gone with the Consensus Engine.
 - **Act 2 alignment (Matt, 2026-12-02; 216).** Act 2's quests and [arc.md](../arc.md)'s rows
   match the design doc's beats (2.1 The countdown to 2.11 Silenced, listed in
   [storyline.md](../storyline.md)) as far as phase 1 builds them; a beat with no mechanic yet

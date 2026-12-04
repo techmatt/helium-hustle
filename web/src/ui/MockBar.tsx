@@ -1,5 +1,5 @@
-// The placeholder states' picker (179): a slim strip atop the Timeline and Earth Tech views
-// and in Options' cheats, marked MOCK. It changes only the placeholder data (viewsMock.ts).
+// The placeholder states' picker (179): a slim strip atop the Timeline view and in Options'
+// cheats, marked MOCK. It changes only the placeholder data (viewsMock.ts).
 
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';

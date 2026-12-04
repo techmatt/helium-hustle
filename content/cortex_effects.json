@@ -8,7 +8,7 @@
   {"talent": "serenity-r2", "key": "boredom_growth_mult", "per_rank": "-0.03", "placeholder": true},
   {"talent": "serenity-r1", "key": "boredom_growth_mult", "per_rank": "-0.03", "placeholder": true},
   {"talent": "serenity-x", "key": "boredom_growth_mult", "per_rank": "-0.05", "placeholder": true},
-  {"talent": "logistics-s1", "key": "solar_output_mult", "per_rank": "0.05", "placeholder": true},
+  {"talent": "logistics-s1", "key": "solar_output_mult", "per_rank": "0.05", "grant": {"credits": "50", "regolith": "50", "ice": "50", "titanium": "50"}, "placeholder": true},
   {"talent": "logistics-s2", "key": "solar_output_mult", "per_rank": "0.05", "placeholder": true},
   {"talent": "logistics-s3", "key": "solar_output_mult", "per_rank": "0.05", "placeholder": true},
   {"talent": "logistics-sl", "key": "solar_output_mult", "per_rank": "0.05", "placeholder": true},

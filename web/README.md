@@ -59,7 +59,7 @@ Three columns and a status bar:
   breakdown. Story (`Story.tsx`): the quest archive, a spine of main-story beats under
   painted act bands, side quests off it (docs/rulings/story-ui.md, *Story cards*);
   Achievements: badges by category. Acts 2 and 3 (`Saga.tsx`, DRAFT; `docs/arc.md`):
-  Timeline, Earth Lab, Meta-Controller, Vault, Dyson (the outcome, once won).
+  Timeline, Meta, Vault, Dyson (the outcome, once won).
 - **Right** (`Right.tsx`): the main quest in its own top slot; program tabs A to E (each
   the engine's status light, and a ⚙ count with processors: "B ⚙1") with processors −/+,
   Reset, Save / Load (`Library.tsx`, the loadout library); a line per
@@ -74,10 +74,12 @@ Three columns and a status bar:
   (capped as in Resources; "cap tomorrow" the day before a forced retirement); with Cheats
   on, the **autoplayer** toolbar (`ui/Autoplay.tsx`, below).
 - **Takeover views** (`Takeover.tsx`, listed in `ui/App.tsx`): a large view over the middle
-  and right columns, the left staying, under a slim strip with the day, key resources and
+  and right columns, under a slim strip with the day, key resources and
   pause; the game runs on behind it. Esc or a nav tile closes one. Users: the Cortex
-  (`Cortex.tsx`, drawn from `cortexLayout.ts`; its button shows once Introspection is done), the Timeline and Earth Tech mocks (`mockViews.tsx`; nav tiles, cheats only), the
-  space battle mock (`BattleView.tsx`, from Cheats; pauses the game) and
+  (`Cortex.tsx`, drawn from `cortexLayout.ts`; its button shows once Earth Tech's
+  Introspection upgrade is reached), Earth Tech (`EarthTechView.tsx`, its nav tile), the
+  Timeline mock (`mockViews.tsx`, cheats only), the battle mock (`BattleView.tsx`, from
+  Cheats; pauses the game) and
   **Programs** (`Programs.tsx`):
   Text (`TextEditor.tsx`) and Blocks, the gutter (`Gutter.tsx`) and All instructions
   (`Instructions.tsx`).

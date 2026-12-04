@@ -8,20 +8,19 @@ import { navSlots } from '../src/ui/navSlots.ts';
 import { DRAWN_IDS } from '../src/ui/cortexLayout.ts';
 import { clusterPins, headerParts, placeholderTimeline, proportional, resourcesAt, sampleAt } from '../src/ui/timelineData.ts';
 import {
-  LATER_PICKS,
+  calendarText,
   etaDays,
   etaText,
-  focusShare,
-  gaveText,
-  heldBy,
-  income,
-  isWaiting,
-  nextNode,
-  nodeLabel,
-  nodeToFire,
-  placeholderEarthTech,
+  funnelStep,
+  newlyReached,
+  nextUpgrade,
+  reachedIds,
+  targetNames,
   toGoText,
-  waitingBranches,
+  upgradeLabel,
+  waitingOn,
+  waitingUpgrades,
+  waitsOn,
 } from '../src/ui/earthTechData.ts';
 import { grownSizes, packSections } from '../src/ui/sectionPack.ts';
 import { padState, padsShortOfFuel, shortOfFuelText } from '../src/ui/padState.ts';
@@ -514,7 +513,7 @@ edits += 4;
   edits += 6;
 }
 
-// The Timeline and Earth Tech views' placeholder data and helpers (179).
+// The Timeline view's placeholder data and helpers (179).
 {
   const first = placeholderTimeline({ hidden: false, later: false, retiringFor: null, threeTimelines: false });
   assert.equal(placeholderTimeline({ hidden: true, later: false, retiringFor: null, threeTimelines: false }), null);
@@ -566,60 +565,66 @@ edits += 4;
   edits += 25;
 }
 {
-  // Earth Tech (220): three sources, four categories, branches that wait for a pick.
-  const et = (o = {}) =>
-    placeholderEarthTech({ hidden: false, later: false, checked: new Set(['industry']), fired: new Set(), picks: new Map(), maxIdeology: false, ...o });
-  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
-  assert.equal(et({ hidden: true }), null);
-  const d = et();
-  assert.deepEqual(d.categories.map((c) => c.id), ['industry', 'space', 'society', 'fringe']);
-  // Focus: 1% per positive rank, negatives give nothing (8, −3, 12: 20%); all at 20: 60%.
-  near(focusShare(d), 0.2);
-  near(focusShare(et({ maxIdeology: true })), 0.6);
-  const inc = income(d);
-  const [ind, sp, , fr] = d.categories;
-  // Passive spreads evenly over the open three, less Focus's share; Focus goes to the checked.
-  near(inc.byCategory.space.passive, (2.4 * 0.8) / 3);
-  near(inc.byCategory.industry.focus, 2.4 * 0.2);
-  near(inc.byCategory.space.focus, 0);
-  // Active times Rationalist goes to the checked only; locked Fringe gets nothing.
-  near(inc.byCategory.industry.active, 4 * d.rationalist);
-  near(inc.byCategory.space.active, 0);
-  near(inc.byCategory.fringe.total, 0);
-  near(Object.values(inc.byCategory).reduce((a, b) => a + b.total, 0), 2.4 + 4 * d.rationalist);
-  // Nothing checked: Focus redirects nothing, Active spreads over the open categories.
-  const none = income(et({ checked: new Set() }));
-  near(none.focus, 0);
-  near(none.byCategory.society.active, (4 * d.rationalist) / 3);
-  // The first timeline: Industry's 1,300 branch is reached and waits; its next node waits too.
-  assert.ok(isWaiting(ind.nodes[3]));
-  assert.equal(heldBy(ind), ind.nodes[3]);
-  assert.equal(nextNode(ind).threshold, 1600);
-  assert.equal(toGoText(ind, 5, 365), 'waits for your pick');
-  assert.equal(waitingBranches(d).length, 1);
-  // A pick lets the category on; it gives its part's unlock.
-  const picked = et({ picks: new Map([['industry:3', 1]]) });
-  assert.equal(waitingBranches(picked).length, 0);
-  assert.equal(gaveText(picked.categories[0].nodes[3]), '+15% storage');
-  assert.ok(picked.categories[0].nodes[3].gaveYear > 2120);
-  // The first timeline: every unreached node is ??; a later one names those seen before and
-  // arrives with Industry's pick made and Space's 1,200 branch waiting.
-  assert.ok(d.categories.every((c) => c.nodes.every((n) => n.reached || nodeLabel(n).unknown)));
-  const later = et({ later: true, picks: new Map(Object.entries(LATER_PICKS)) });
-  assert.ok(later.categories.some((c) => c.nodes.some((n) => !n.reached && nodeLabel(n).seen)));
-  assert.deepEqual(waitingBranches(later).map((w) => w.n.id), ['space:3']);
-  assert.equal(fr.locked !== null && fr.nodes.every((n) => !n.reached) && !fr.checked, true);
-  // ETA and the debug button: never past a waiting branch, never in a locked category.
-  const n = nextNode(sp);
-  assert.equal(etaDays(sp, n, 2), Math.ceil((n.threshold - sp.points) / 2));
-  assert.equal(etaDays(sp, n, 0), null);
+  // Earth Tech's data shaping over the engine's view (224): a hand-built `View.earth_tech`.
+  const up = (id, threshold, o = {}) => ({
+    id, threshold, name: id, description: `${id} does a thing.`, requires: null, requires_met: true, scope: 'timeline', placeholder: true,
+    reached: false, reached_day: null, held: false, waiting: false, held_back: false, seen_in: null, parts: [], ...o,
+  });
+  const part = (id, picked = false) => ({ id, name: id, description: '', picked, picked_day: null, seen_in: null });
+  const track = (id, points, rate, upgrades, o = {}) => ({
+    id, name: id[0].toUpperCase() + id.slice(1), description: '', locked: null, points, ticked: false, rate,
+    from_passive: '0.5', from_funnel: '0', from_proving_grounds: '0', upgrades, ...o,
+  });
+  // Industry's 1,300 pick waits, so its 1,600 waits too (held back), its points in or not.
+  const ind = track('industry', '1700', '5', [
+    up('a', '200', { reached: true, held: true, reached_day: 400 }),
+    up('pick', '1300', { reached: true, waiting: true, parts: [part('x'), part('y')] }),
+    up('c', '1600', { held_back: true }),
+  ], { ticked: true });
+  const sp = track('space', '100', '2', [up('d', '150', { seen_in: 1 }), up('e', '500')]);
+  const fr = track('fringe', '0', '0', [up('f', '400', { scope: 'forever' })], { locked: 'Opens with Silenced' });
+  const v = {
+    funnel: 50, funnel_step: 10, passive_per_day: '0.5', passive: '1', from_funnel: '6', from_proving_grounds: '2', made: '100',
+    targets: ['industry'], waiting: true, tracks: [ind, sp, fr],
+  };
+  // Next, the waiting pick and its hold on the track's later upgrades; ETA at the track's rate.
+  assert.equal(nextUpgrade(ind).id, 'c');
+  assert.equal(waitingOn(ind).id, 'pick');
+  assert.equal(toGoText(ind, 365), 'waits for the pick at 1,300');
+  assert.equal(waitsOn(ind, ind.upgrades[2]), 'waits for the pick at 1,300');
+  assert.equal(waitsOn(ind, ind.upgrades[0]), null);
+  // An upgrade whose quest isn't done waits for it, whatever its points: never "now to go".
+  const soc = track('society', '80', '1', [up('introspection', '50', { requires: '2.2 Signal', requires_met: false })]);
+  assert.equal(toGoText(soc, 365), 'waits for 2.2 Signal');
+  assert.equal(nextUpgrade(sp).id, 'd');
+  assert.equal(etaDays(sp, nextUpgrade(sp), 2), 25);
+  assert.equal(etaDays(sp, nextUpgrade(sp), 0), null);
+  assert.equal(toGoText(sp, 365), '25 days to go');
+  assert.equal(toGoText(fr, 365), null);
   assert.equal(etaText(100, 365), '100 days');
   assert.equal(etaText(730, 365), '2.0 years');
-  const f = nodeToFire(d);
-  assert.ok(f.c.id !== 'industry' && f.c.id !== 'fringe');
-  assert.equal(f.n, nextNode(f.c));
-  assert.ok(et({ fired: new Set([f.n.id]) }).categories.find((c) => c.id === f.c.id).nodes.find((x) => x.id === f.n.id).reached);
-  edits += 31;
+  // Waiting picks count only on open tracks.
+  assert.deepEqual(waitingUpgrades(v).map((w) => w.u.id), ['pick']);
+  // Labels: reached by name, seen before muted, else ??.
+  assert.deepEqual(upgradeLabel(ind.upgrades[0]), { text: 'a', seen: false, unknown: false });
+  assert.equal(upgradeLabel(sp.upgrades[0]).seen, true);
+  assert.equal(upgradeLabel(sp.upgrades[1]).text, '??');
+  // A calendar day: the start year plus whole years.
+  assert.equal(calendarText(400, 2100, 365), '2101, day 36');
+  // The funnel steps within 0 to 100.
+  assert.equal(funnelStep(v, 1), 60);
+  assert.equal(funnelStep({ funnel: 100, funnel_step: 10 }, 1), 100);
+  assert.equal(funnelStep({ funnel: 0, funnel_step: 10 }, -1), 0);
+  // Where the funnel's and Proving Grounds' go: the engine's targets, by name.
+  assert.deepEqual(targetNames(v), ['Industry']);
+  assert.deepEqual(targetNames({ ...v, targets: ['industry', 'space'] }), ['Industry', 'Space']);
+  // The popup's news: nothing on the first look, then what was reached since.
+  assert.deepEqual(newlyReached(null, v), []);
+  const before = reachedIds(v);
+  assert.deepEqual([...before].sort(), ['a', 'pick']);
+  const after = { ...v, tracks: [ind, { ...sp, upgrades: [up('d', '150', { reached: true }), sp.upgrades[1]] }, fr] };
+  assert.deepEqual(newlyReached(before, after).map((x) => x.u.id), ['d']);
+  edits += 27;
 }
 
 // The Cortex's drawing places exactly content's nodes (223): a node added to or renamed in

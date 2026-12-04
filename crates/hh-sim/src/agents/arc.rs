@@ -9,7 +9,8 @@ use hh_core::{Action, Fx};
 use super::Player;
 
 /// Later-act buildings and how many of each it keeps (strategy).
-const BUILD: &[(&str, u32)] = &[("experiment_lab", 4), ("tachyon_condenser", 3), ("neodymium_mine", 3), ("dyson_foundry", 4)];
+const PROVING_GROUNDS: &str = "proving_grounds";
+const BUILD: &[(&str, u32)] = &[(PROVING_GROUNDS, 4), ("tachyon_condenser", 3), ("neodymium_mine", 3), ("dyson_foundry", 4)];
 
 /// One look's later-act moves; nothing before the reveal.
 pub fn act(p: &mut Player) {
@@ -31,12 +32,27 @@ pub fn act(p: &mut Player) {
         }
         return;
     }
-    let techs: Vec<String> =
-        p.view().saga.techs.iter().filter(|t| t.blocker.is_none()).map(|t| t.id.to_string()).collect();
-    for t in techs {
-        let _ = p.apply(&Action::BuyEarthTech { tech: t });
+    // Earth Tech: Act 2 leaves it alone (funnel 0, no Proving Grounds: 224); once Fringe
+    // opens (Act 3: 3.1, 3.2 and 4.1 ask for Earth Tech made) it ticks Fringe alone, sends
+    // half its science and builds Proving Grounds.
+    let fringe_open = p
+        .view()
+        .earth_tech
+        .as_ref()
+        .is_some_and(|e| e.tracks.iter().any(|t| t.id == "fringe" && t.locked.is_none()));
+    if fringe_open {
+        let ticked =
+            p.view().earth_tech.as_ref().is_some_and(|e| e.tracks.iter().any(|t| t.id == "fringe" && t.ticked));
+        if !ticked {
+            let _ = p.apply(&Action::SetEarthTechTrack { track: "fringe".into(), on: true });
+            let _ = p.apply(&Action::SetEarthTechFunnel { percent: 50 });
+        }
+        let _ = p.apply(&Action::Research { research: "proving_grounds_charter".into() });
     }
     for &(id, keep) in BUILD {
+        if id == PROVING_GROUNDS && !fringe_open {
+            continue;
+        }
         for _ in 0..2 {
             let v = p.view();
             let Some(b) = v.building(id) else { break };
