@@ -16,9 +16,10 @@ it is the Swarm. Humanity may give it a more official name later.
 - **The fight is its own mechanic**, separate from the adversary panel. Most of what the
   player fights are drones, which come at the arrival date (about 2200). The space battle
   runs itself: a forced takeover on its own clock with the base frozen, decided by what
-  humanity has when it starts (Matt, 2026-12-02; mock: [ui/battle.md](ui/battle.md)). For now
-  the battle at the arrival is unwinnable: it simulates quickly to the loss, and the loss is
-  the fall (Matt, 2026-12-02). Before it the swarm sends
+  humanity has when it starts (Matt, 2026-12-02; mock: [ui/battle.md](ui/battle.md)). The
+  battle at the arrival comes in three waves; Earth falls when its fleet is wiped out, and the
+  mothership destroyed in the third ends Act 2 (232, [rules/arrival.md](rules/arrival.md)).
+  Before it the swarm sends
   scouts (225): unarmed ships round Earth that Earth's new warships hunt, and that teach the
   swarm how humanity fights.
 - **The loop.** Every time Earth is overwhelmed, a fringe scientist (Dr. Maeve

@@ -50,7 +50,7 @@ of every run.
 | `research_count` | at least `count` research items are bought this run (any, the Blueprint Archive's included) |
 | `ideology_rank_each` | the career's best rank on every axis is at least `rank` |
 | `project_completed` | the project is completed ([projects.md](projects.md)) |
-| `calendar_year`, `battle_won`, `quiet_days`, `earth_tech_points`, `earth_tech`, `timelines_ended`, `swarm_repelled`, `vault_holds`, `super_timeline`, `victory` | the later acts': [timeline.md](timeline.md), [earth_tech.md](earth_tech.md). `quiet_days` is unused; `battle_won` can't hold yet |
+| `calendar_year`, `battle_won`, `quiet_days`, `earth_tech_points`, `earth_tech`, `timelines_ended`, `swarm_repelled`, `vault_holds`, `super_timeline`, `victory` | the later acts': [timeline.md](timeline.md), [earth_tech.md](earth_tech.md). `quiet_days` is unused; `battle_won`: a timeline ended `won` ([arrival.md](arrival.md)) |
 
 **The quest chain.** The active quest is the first `story` row in file order that is not
 completed and whose trigger has happened; the last quest's condition is `never`, so once

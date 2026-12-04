@@ -23,6 +23,7 @@ reads on the Telescope at 10,000 and 500), 3623-3662 (209: the space battle's ba
 seeds), 3663-3678 (221: the generalist's Telescope-by-run-5 read, three tiers), 3679-3710 (222: the
 generalist's rules from the expert, the Telescope-by-run-5 read, three tiers), 3711-3718 (223:
 the Cortex's two-timeline read), 3719-3758 (225: the scouts' fresh read, timeline 1's waves),
-3759-3798 (226: the scouts' calibration re-check with Earth concern, timeline 1's waves).
+3759-3798 (226: the scouts' calibration re-check with Earth concern, timeline 1's waves),
+3799-3806 (232: the arrival waves' fresh read, cheat fleets and timeline 1's own).
 
-Next free: 3799
+Next free: 3807

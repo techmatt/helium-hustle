@@ -113,17 +113,42 @@ pub struct Field {
     pub slot_turn: Fx,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct WaveUnits {
     pub unit: String,
     pub count: u32,
 }
 
+/// How a wave comes in (232): its entries sit evenly round the field's edge at a seeded
+/// turn, each nudged a little, so the patterns differ visibly.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Pattern {
+    /// From one point (one entry).
+    Point,
+    /// Along 2 to 3 distinct vectors (Matt, 232).
+    Vectors,
+    /// Spread roughly evenly round the whole edge (8 entries or more).
+    Spread,
+}
+
+impl Pattern {
+    /// The entries the pattern allows.
+    pub fn entries(self) -> std::ops::RangeInclusive<u32> {
+        match self {
+            Pattern::Point => 1..=1,
+            Pattern::Vectors => 2..=3,
+            Pattern::Spread => 8..=u32::MAX,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Wave {
-    /// Entry points round the field's edge, drawn from the seed.
+    pub pattern: Pattern,
+    /// Entry points round the field's edge (the pattern bounds how many).
     pub entries: u32,
     pub units: Vec<WaveUnits>,
 }
@@ -194,15 +219,19 @@ pub struct BattleConfig {
     pub warships: Warships,
 }
 
-/// Earth's warships in the game (225): what its production builds from the first
-/// scout on (the `scouts` module) and fights the arrival with. Placeholders until
-/// their integration is decided (docs/ui/battle.md, *Integration*).
+/// Earth's warships in the game (225; 232): what its production builds from the first
+/// scout on (the `scouts` module) and fights the arrival's waves with (the `arrival`
+/// module). The fleet stages above are the mock's and the sweeps'; the game builds by
+/// unlocks: the `start` types, and each type an Earth Tech upgrade opens (a `ship` effect).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Warships {
     pub combat_strength: Fx,
-    /// The stage whose types are unlocked: production builds its mix.
-    pub stage: String,
+    /// The types open from the start.
+    pub start: Vec<String>,
+    /// Ships of each type per round of production's build order, over the types open
+    /// (every ship type has a weight).
+    pub mix: BTreeMap<String, u32>,
 }
 
 impl BattleConfig {
@@ -314,8 +343,8 @@ impl BattleConfig {
             errors.push("waves.list: empty".into());
         }
         for (i, w) in self.waves.list.iter().enumerate() {
-            if w.entries == 0 {
-                errors.push(format!("wave {}: entries must be positive", i + 1));
+            if !w.pattern.entries().contains(&w.entries) {
+                errors.push(format!("wave {}: {:?} takes {:?} entries", i + 1, w.pattern, w.pattern.entries()));
             } else {
                 // A swarm spreads over a disc of radius swarm_spacing × √(its count at one
                 // entry); it must fit the field.
@@ -349,8 +378,14 @@ impl BattleConfig {
                 }
             }
         }
-        if !self.fleet.stages.iter().any(|s| s.name == self.warships.stage) {
-            errors.push(format!("warships.stage: no stage {:?}", self.warships.stage));
+        if self.warships.start.is_empty() || self.warships.start.iter().any(|t| self.ship(t).is_none()) {
+            errors.push("warships.start: ship types, at least one".into());
+        }
+        if self.warships.mix.keys().any(|t| self.ship(t).is_none()) {
+            errors.push("warships.mix: names an unknown ship type".into());
+        }
+        if self.ships.iter().any(|s| self.warships.mix.get(&s.id).copied().unwrap_or(0) == 0) {
+            errors.push("warships.mix: every ship type needs a weight above zero".into());
         }
         if self.warships.combat_strength <= Fx::ZERO {
             errors.push("warships.combat_strength: must be positive".into());

@@ -38,8 +38,9 @@ the land it takes is its cost curve, at land's own price ([economy.md](economy.m
 
 **Upgrades** (`content/earth_tech.json`, one table, every row `"placeholder": true`): each row
 names a track, a `threshold` (rising within a track), an optional `requires` quest, a `scope`
-and its effects: modifiers on existing keys ([README](README.md#modifiers)) or a career
-flag held while the row is (`career::flag_set`). After each day's growth (and a retirement's send, and a pick) each
+and its effects: modifiers on existing keys ([README](README.md#modifiers)), a career
+flag held while the row is (`career::flag_set`), or a warship type Earth's yards may build
+(`ship`, 232: [scouts.md](scouts.md), *Production*). After each day's growth (and a retirement's send, and a pick) each
 open track's rows are reached in threshold order once its points come to them: a row whose
 quest isn't done waits while later rows go on. A **"Pick one" branch** (a row with `parts`)
 reached waits for `earth_tech_pick {upgrade, part}`: until then it gives nothing and holds the
@@ -49,8 +50,10 @@ modifier source is the upgrade (`Source::EarthTech`). The calendar day each was 
 for the view, and the timeline it was first reached in (`seen`).
 
 **What carries.** A retirement keeps the timeline's Earth Tech: the run's stock goes to Earth
-first (`timeline::on_retire`), before the gap moves the calendar. The tracks do not grow
-during the gap. A fall wipes it: points, reached rows and picks go with the timeline. The
+first (`timeline::on_retire`), before the gap moves the calendar. **The gap grows the
+tracks** (232, parked P1): each of its days, before the calendar moves, every open track
+gains `passive_per_day` and rows its points reach are reached as usual; nothing is sent (no
+funnel, no Proving Grounds: no run plays). A fall wipes it: points, reached rows and picks go with the timeline. The
 funnel setting, the ticks and what was seen are the mind's and stay. `forever` rows are kept
 through falls once reached: **Introspection** (Society at 50), whose `introspect` flag opens
 the Introspect command and the Cortex for good ([cortex.md](cortex.md)).
@@ -74,7 +77,9 @@ the Introspect command and the Cortex for good ([cortex.md](cortex.md)).
 
 ## Content
 
-`content/earth_tech_tracks.json` (4 tracks), `content/earth_tech.json` (19 upgrades: Industry
-7, Space 6, Society 6 including Introspection and Boredom Dampers, Fringe none yet); the resource `earth_tech_points`
+`content/earth_tech_tracks.json` (4 tracks), `content/earth_tech.json` (25 upgrades: Industry
+9, Space 8, Society 8 including Introspection and Boredom Dampers, Fringe none yet; the six
+`*_yards` rows unlock warship types: Space Hornet at 300 and Ranger at 1,000, Industry Tender
+at 400 and Dreadnought at 2,000, Society Carrier at 400 and Ark at 1,400); the resource `earth_tech_points`
 (Earth Tech's stock, emptied each day), the Proving Grounds building and its Charter research.
 Fixed in code (`earth_tech.rs`): `earth_tech_points`; the view's Proving Grounds flow source.

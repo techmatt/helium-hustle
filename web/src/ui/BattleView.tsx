@@ -8,7 +8,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { store, setFrozen, setSpeed } from '../store';
 import type { Speed } from '../clock';
-import { engine, type BattleFleet, type BattleFrame, type BattleResult } from '../engine';
+import { engine, type BattleFleet, type BattleFrame, type BattleResult, type WaveFight } from '../engine';
 import type { BattleSession } from '../wasm/hh_wasm.js';
 import {
   ARRIVAL_YEAR,
@@ -378,6 +378,14 @@ function Ending({ f, result }: { f: BattleFrame; result: BattleResult | null }) 
           <div class="battle-ending-head">Earth falls</div>
           <div>{f.wave === 0 ? 'No fleet: nothing met the first wave' : `Wave ${f.wave} of ${f.waves} · ${pct}% of it destroyed · ${s} s`}</div>
         </>
+      ) : f.wave < f.waves ? (
+        // 232: one arrival wave beaten; the calendar plays on to the next.
+        <>
+          <div class="battle-ending-head">Wave {f.wave} beaten</div>
+          <div>
+            Earth holds · {s} s · {f.units.filter((u) => DEFS[u[1]].human).length} of {f.ships_start} ships left
+          </div>
+        </>
       ) : (
         <>
           <div class="battle-ending-head">Mothership destroyed</div>
@@ -428,6 +436,9 @@ function Readouts({ f, start }: { f: BattleFrame; start: string[] }) {
             <span class="battle-count">{Math.max(0, (f.next_wave_at - f.tick) / tps).toFixed(1)} s</span>
             {!f.cleared && f.wave > 0 && <span class="muted small"> sooner if this wave is cleared</span>}
           </>
+        ) : f.wave < f.waves ? (
+          // An arrival wave (232) is a battle of its own: the next comes on the calendar.
+          <span class="muted">wave {f.wave + 1}, on the calendar once this one is beaten</span>
         ) : (
           <span class="muted">none: this is the last</span>
         )}
@@ -626,28 +637,24 @@ function BattleControls({
   );
 }
 
-/** The battle at Act 2's arrival (216): it takes over the screen at a fall, joined at once
- * and played fast to the loss (Act 2's battle is unwinnable). The fleet is the timeline's
- * own warships, against a swarm its intel made stronger, with the fall's seed (225: all
- * from the fall's record, through wasm); Continue goes on to the fall's scene and the
- * timeline summary. `auto` (the autoplayer's Click through, 219): Continue presses itself
- * once the battle is over. */
+/** One wave of the battle at Act 2's arrival (216, 232): it takes over the screen the day
+ * the wave was fought, joined at once. It replays the rules' own record of that wave (its
+ * start: the fleet with its hulls, the swarm's strength, intel's extra units and the seed,
+ * through wasm), so it ends as the rules' did. Continue goes on: after a wave beaten, back
+ * to the calendar; after a fall or the mothership destroyed, to the timeline's end.
+ * `auto` (the autoplayer's Click through, 219): Continue presses itself once it's over. */
 export function ArrivalBattle({
   year,
-  fleet,
-  swarmStrength,
-  seed,
+  fight,
   onDone,
   auto = false,
 }: {
   year: number;
-  fleet: string[];
-  swarmStrength: string;
-  seed: number;
+  fight: WaveFight;
   onDone: () => void;
   auto?: boolean;
 }) {
-  const start = useMemo(() => engine.battleArrival(BATTLE_CONFIG, fleet, swarmStrength, seed), [fleet.join(','), swarmStrength, seed]);
+  const start = fight.start;
   // Click through plays it at its fastest: an unattended loop waits on it.
   const [speed, setBattleSpeed] = useState(auto ? SPEEDS[SPEEDS.length - 1] : 2);
   const [, setFrame] = useState(0);
@@ -726,7 +733,9 @@ export function ArrivalBattle({
   return (
     <div class="takeover arrival-battle" role="dialog" aria-label="The battle at the arrival" data-testid="arrival-battle">
       <div class="takeover-head">
-        <h2>{year}: the swarm arrives</h2>
+        <h2>
+          {year}: {fight.wave === 1 ? 'the swarm arrives' : `wave ${fight.wave}`}
+        </h2>
         <div class="xv-seg" role="group" aria-label="Battle speed">
           {SPEEDS.map((n) => (
             <button type="button" key={n} data-battle-speed={n} aria-pressed={speed === n} onClick={() => setBattleSpeed(n)}>

@@ -24,6 +24,8 @@ export interface Save {
   summary?: LastRun | null;
   /** A fall left open (216): its battle, story or timeline summary. */
   fall?: import('./store').Fall | null;
+  /** An arrival wave's replay left open (232). */
+  wave?: import('./engine').WaveFight | null;
   /** What the summarized run started with (the summary's deltas). */
   summaryBase?: SummaryBase | null;
   /** With a summary open, the ended run's last state (its backdrop), so a reload keeps

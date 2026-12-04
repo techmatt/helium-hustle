@@ -399,6 +399,13 @@ impl Content {
                 match e {
                     TechEffect::Modifier { key, .. } => need(modifier(key), format!("{w}: unknown modifier")),
                     TechEffect::Flag { flag } => need(!flag.is_empty(), format!("{w}: empty flag")),
+                    TechEffect::Ship { ship } => {
+                        let cfg = &crate::battle::shipped().cfg;
+                        need(
+                            cfg.ship(ship).is_some() && !cfg.warships.start.contains(ship),
+                            format!("{w}: ship {ship:?} must be a battle config ship type not open from the start"),
+                        )
+                    }
                 }
             }
         }

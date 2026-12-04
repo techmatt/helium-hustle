@@ -613,8 +613,9 @@ mod tests {
         println!("clock: {unbuilt_days} later-timeline ticks counted with no Telescope standing");
         assert!(unbuilt_days > 0, "a later timeline counts before its Telescope is rebuilt");
         // Every main-quest step before 2.11 Silenced is met; Silenced and all after it are
-        // not: the arrival's battle is unwinnable in Act 2 (216, Matt's ruling C), so the
-        // budget ends the career in a later timeline. Side steps missed are printed.
+        // not: the autopilot's fleets don't beat the arrival's three waves (232's
+        // placeholder sizes), so the budget ends the career in a later timeline. Side steps
+        // missed are printed.
         let main: Vec<Step> = steps(&ms).into_iter().filter(|x| is_main(&x.id)).collect();
         let wall = main.iter().position(|x| x.id.starts_with("quest:qsilenced")).expect("Silenced is a main step");
         let main_left: Vec<&str> = main.iter().filter(|x| st.left.contains(&x.name)).map(|x| x.name.as_str()).collect();
@@ -623,7 +624,7 @@ mod tests {
         println!("side steps not reached: {}", if side_left.is_empty() { "none".to_string() } else { side_left.join("; ") });
         assert!(early.is_empty(), "main-quest steps before Silenced left: {early:?}");
         assert!(!ap.state().saga.victory && !st.reached, "no ending: the battle is lost");
-        assert!(ap.state().career.completed_quests.contains("qswarm_arrives"), "2.10 Drones: met at the first fall");
+        assert!(ap.state().career.completed_quests.contains("qswarm_arrives"), "2.3 Drones: met at the first arrival");
         // Each fall is a temporal reset that takes the global projects' effects; the
         // drivers fund them again (084) in some later timeline.
         assert!(ap.state().saga.ended >= 2, "falls: {}", ap.state().saga.ended);

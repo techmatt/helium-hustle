@@ -48,7 +48,8 @@ Everywhere lengthens the half-life), and each adversary's pressure decays day by
 its count then dropping to what the pressure still holds ([attention.md](attention.md)). The career counts the gap's days. It is
 the one gap of every act: unseen in Act 1 (no calendar), and from Act 2 on the same days
 move the calendar (a retirement costs five years: Matt's placeholder until talents shorten
-it).
+it). From the swarm's arrival (232, [arrival.md](arrival.md)) the gap is 0 days: a forced
+retirement brings the AI back online at once, nothing decays and the calendar holds.
 
 **A new run** (a new game is run 1 of a fresh career), in this order:
 
@@ -78,7 +79,7 @@ it).
 14. The Cortex: its queued plan applies (`cortex::apply_plan`), then every active
     start-of-run talent pays (`cortex::run_start`, [cortex.md](cortex.md)).
 
-A timeline's end (the fall at the arrival: the temporal reset) hard-resets the career itself
+A timeline's end (at the arrival: the fall, or the win after wave 3; the temporal reset) hard-resets the career itself
 to run 1, keeping less than a retirement does: [timeline.md](timeline.md).
 
 **Career bonuses.** Derived from the career on demand, never stored:
@@ -98,7 +99,8 @@ to run 1, keeping less than a retirement does: [timeline.md](timeline.md).
 - **Retire** (`{"type": "retire"}`): voluntary retirement, exactly as a forced one but logged
   `retired`. Illegal until the `retirement` panel is enabled this run, which the silent
   `first_retirement` event does at the first retirement (forced by boredom); seen events
-  reapply it at every later run start.
+  reapply it at every later run start. Refused from the swarm's arrival (232, design 2.7:
+  no retirement from then on).
 
 ## Params
 

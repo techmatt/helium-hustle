@@ -3,15 +3,15 @@
 Act 2's space battle. The model is in `hh-core` (`battle/`, config
 [configs/battle.json](../../configs/battle.json)); the view (`web/src/ui/BattleView.tsx`,
 drawing `battleDraw.ts`, names `battleData.ts`) runs it through wasm; `hh-sim battle` plays
-and sweeps it natively. The rules never play it: at Act 2's arrival the battle is lost by rule
-and Earth falls, recording a seed the view replays (*Integration*, below;
-[rules/timeline.md](../rules/timeline.md)). Options → Debug → Cheats → **Space battle** opens
+and sweeps it natively. The rules play it at Act 2's arrival, one wave a battle, and the view
+replays each wave's record (*Integration*, below; [rules/arrival.md](../rules/arrival.md)). Options → Debug → Cheats → **Space battle** opens
 the mock. Rulings: [rulings/ui-views.md](../rulings/ui-views.md),
 [rulings/act2.md](../rulings/act2.md).
 
 ## Matt's rulings (2026-12-02)
 
-- Enemies come in **waves**; the **mothership comes in about wave 5**, and destroying it wins.
+- Enemies come in **waves**; the **mothership comes in the last** (wave 3 since 232: was about
+  wave 5; [rulings/act2.md](../rulings/act2.md)), and destroying it wins.
 - **One loss condition: humanity's forces reach zero.** Earth falls as the consequence.
 - A **forced takeover on its own clock**: about 10 ticks a second, about 5 s between waves;
   fast and deadly. The base is frozen while it plays.
@@ -29,10 +29,14 @@ tick, `play` to the end). The view draws its frames, so every loss shown is one 
 - **The field** is a plane, Earth at the origin. The fleet starts in rings round Earth, big
   ships inside, small ones outside, slots on the golden angle, so a growing fleet never moves
   a ship already placed (`formation`).
-- **Waves** enter at a few points on the field's edge drawn from the seed, more in later
-  waves; a swarm spreads over a disc that grows with its count, each enemy's start staggered.
-  The next wave comes a short gap after the last is cleared, or after a cap (then it lands on
-  top of the survivors). The last brings the mothership. The seed draws nothing else.
+- **Waves** enter at their pattern's entry points (232): `point` one, `vectors` 2 or 3,
+  `spread` 8 or more, evenly round the edge from a seeded turn, each nudged by up to a quarter
+  of the spacing, the units dealt round them in turn; round each, a disc that grows with its
+  count, each enemy's start staggered. The next wave comes a short gap after the last is
+  cleared, or after a cap (then it lands on top of the survivors). The last brings the
+  mothership. An arrival battle (`BattleStart.wave`) is that one wave, won once it is
+  cleared, its ships starting at their recorded hulls (`hull`) and intel's units added
+  (`extra`).
 - **Abilities** fire on their period; each target takes `strength × period / (10 × targets)`
   a shot (a ship's strength is damage a second, split over its targets), times combat
   strength for humanity. Damage is instant and simultaneous; no ability fires on a target
@@ -73,12 +77,12 @@ double (it only restores what the enemy took, so at par a tender-only fleet won)
 | Ark | big | repair 30 at 6 (230) + flak 40 at 5 (130) | a green ring and cross |
 
 The enemy: **drones** (hull 12, a sting at 40), **lancers** (hull 90, a laser at 160) and
-the **mothership** (hull 2,000, laser, flak at 6 and missiles at 8, reach to 420). Waves:
-30 drones; then 4/8/12 lancers with 60/90/120 drones; then the mothership, 16 lancers and
-140 drones. Flak and missiles spread their strength over K, so they are weak on the
+the **mothership** (hull 2,000, laser, flak at 6 and missiles at 8, reach to 420). Waves (232,
+placeholders): 30 lancers and 90 drones at one point; a scout, 60 lancers and 180 drones
+spread over 12; a surveyor, the mothership, 120 lancers and 270 drones down 3 vectors. Flak and missiles spread their strength over K, so they are weak on the
 mothership: that is their role, thinning the swarm. **Scouts** (225) are enemy rows marked
 `scout`, with no abilities (a check): the **Scout** (hull 400, speed 260, an amber open ring round an eye) and
-the **Surveyor** (hull 800, speed 180, bigger, orange, a second ring). Wave 2 brings a scout, wave 4 a
+the **Surveyor** (hull 800, speed 180, bigger, orange, a second ring). Wave 2 brings a scout, wave 3 a
 surveyor; on the calendar they come before the arrival ([rules/scouts.md](../rules/scouts.md)).
 
 ## The fleet function
@@ -112,8 +116,9 @@ equal points over the 30-year build-up (industry 1.5, 5 and 8 a day), on 16 seed
 | middle | + hornet, tender, carrier | picket 3, cutter 2, hornet 3, tender 3, carrier 1 |
 | full | all eight | picket 2, cutter 1, hornet 2, tender 2, ranger 1, carrier 1, dreadnought 1, ark 2 |
 
-Bars (tuning seeds; the fresh read is in the item's report): about 10 early ships fall on
-wave 3; 30 ships of the full mix beat the mothership on most seeds.
+Bars (232, `the_bars_hold`, the three waves straight through with no repair): 10 early ships
+fall in wave 1; 160 ships of the full mix beat the mothership on most seeds. The arrival's own
+read (repair and production between waves): [scaffold.md](../scaffold.md), *Arrival*.
 
 ## The view
 
@@ -131,7 +136,7 @@ wave 3; 30 ships of the full mix beat the mothership on most seeds.
   ships drawn bigger than the build-up's least sizes (Matt, 213); each
   type its own silhouette and color, the enemy's in reds; each ability its effect. A damaged
   ship shows a hull bar; the dead burst. Pointing at a ship draws its reach circles.
-  Readouts: wave N of 5, the share destroyed, the next wave's countdown, humanity's ships
+  Readouts: wave N of M, the share destroyed, the next wave's countdown, humanity's ships
   left by type, the enemy on the field, damage and repair a second. The Moon orbits as
   scenery. A fall turns Earth red with the swarm on it; a win scatters the swarm. The end
   panel gives the result's fingerprint (hh-sim's for the same inputs).
@@ -154,19 +159,24 @@ The Adversaries panel's Swarm card shows intel and the scouts.
 
 ## Integration (Matt's to decide, but where 216 and 225 set it)
 
-The arrival's inputs are the timeline's own warships and the swarm's strength from its intel
-rank (`TimelineEnd.fleet`, `swarm_strength`; `battle::fleet::arrival_start`, wasm
-`battle_arrival`; `hh-sim timelines` plays it). Enemy hull and fire are multiplied by that
-strength; `configs/battle.json`'s `warships` block sets the stage and combat strength.
+The rules fight each arrival wave ([rules/arrival.md](../rules/arrival.md)) with the
+timeline's own warships (each at its hull) against the swarm at its intel's strength, plus
+intel's extra units, and keep its start and result (`WaveFight`, `TimelineEnd.battles`;
+`hh-sim timelines` reports them). Enemy hull and fire are multiplied by that strength;
+`configs/battle.json`'s `warships` block sets combat strength, the start's types and the
+build mix.
 
 - **What feeds the fleet**: Earth industry's ship points a year (base plus Earth Tech's
   Industry) times Earth concern's fill (226), from timeline 1's first scout or a later
-  timeline's first day ([rules/scouts.md](../rules/scouts.md)); ships built in the stage's mix.
+  timeline's first day ([rules/scouts.md](../rules/scouts.md)); ships built to the mix, of the
+  open types.
 - **What feeds combat strength**: placeholder, the config. Candidates: research, Earth Tech.
-- **What opens the panel**: the arrival (216). At a fall the battle takes over, joined at once
-  and played fast to the loss, with the fall's recorded seed; then the fall's scene and the
-  timeline summary. The cheats button still opens the mock.
-- **What unlocks types**: placeholder, the config's stage. Candidates: research or projects.
+- **What opens the panel**: each arrival wave (216, 232). The day a wave is fought its battle
+  takes over, joined at once, replaying the wave's record: a wave beaten, Continue goes back
+  to the calendar; the fleet wiped out, on to the fall's scene and the timeline summary; the
+  mothership destroyed, to the timeline summary. The cheats button still opens the mock.
+- **What unlocks types**: Earth Tech's `ship` rows (232, [rules/earth_tech.md](../rules/earth_tech.md));
+  Picket and Cutter from the start. The mock still unlocks by the config's `fleet.stages`.
 - **What a timeline keeps**: nothing; a fall wipes the fleet and intel.
 - **What a loss costs**: the fall, the temporal reset ([rules/timeline.md](../rules/timeline.md)).
-  Act 2's battle is unwinnable for now. How the opening year relates to the run: open.
+  The win ends the timeline too, the next in Act 3. How the opening year relates to the run: open.

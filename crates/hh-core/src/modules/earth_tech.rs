@@ -96,6 +96,22 @@ pub fn flag_held(g: &GameState, flag: &str) -> bool {
     held_effects(g).into_iter().any(|(_, e)| matches!(e, TechEffect::Flag { flag: f } if f == flag))
 }
 
+/// The warship types Earth's production may build now (232): the battle config's
+/// `warships.start`, and each type a held upgrade opens (a `ship` effect), in the config's
+/// order of ship types.
+pub fn open_ships(g: &GameState) -> Vec<String> {
+    let cfg = &crate::battle::shipped().cfg;
+    let held = held_effects(g);
+    cfg.ships
+        .iter()
+        .filter(|s| {
+            cfg.warships.start.contains(&s.id)
+                || held.iter().any(|(_, e)| matches!(e, TechEffect::Ship { ship } if ship == &s.id))
+        })
+        .map(|s| s.id.clone())
+        .collect()
+}
+
 /// Adds `v` to `track`; what was sent (`made`, not the passive growth) also counts
 /// toward the timeline's Earth Tech made.
 fn grow(g: &mut GameState, track: &str, v: Fx, made: bool) {
@@ -135,13 +151,29 @@ pub fn day(r: &Rules, g: &mut GameState) {
     if !active(g) {
         return;
     }
+    grow_passive(r, g);
+    send(r, g);
+}
+
+/// A day of a retirement's gap (232, P1; `timeline::on_retire`, before the calendar
+/// moves): Earth keeps researching, so each open track grows by `passive_per_day` and
+/// upgrades are reached; nothing is sent (the run's stock went before the gap).
+pub fn gap_day(r: &Rules, g: &mut GameState) {
+    if !active(g) {
+        return;
+    }
+    grow_passive(r, g);
+    advance(r, g);
+}
+
+/// Each open track grows by `passive_per_day` (not counted as made).
+fn grow_passive(r: &Rules, g: &mut GameState) {
     let passive = r.p.earth_tech.passive_per_day;
     let open: Vec<&'static str> =
         content().earth_tech_tracks.iter().filter(|t| track_open(g, t)).map(|t| t.id.as_str()).collect();
     for t in open {
         grow(g, t, passive, false);
     }
-    send(r, g);
 }
 
 /// The upgrade or part is reached this timeline (or, `forever`, kept from an earlier one).

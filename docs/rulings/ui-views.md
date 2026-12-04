@@ -55,7 +55,7 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
     Grounds: [rulings/act2.md](act2.md)); the view's shape stands.
 - **Space battle (Matt, 2026-12-02; 208).** A mock takeover to see whether a cheap model
   carries a picture worth watching; spec [ui/battle.md](../ui/battle.md). Waves, the
-  mothership in about wave 5 (destroying it wins); one loss condition, humanity's forces at
+  mothership in the last (about wave 5; wave 3 since 232, [act2.md](act2.md)) (destroying it wins); one loss condition, humanity's forces at
   zero (Earth falls with them); a forced takeover on its own clock (about 10 ticks a second,
   about 5 s between waves) with the base frozen; nothing the player does once it is joined
   matters; the model a graph (each unit attacks a subset of the other side, wider for longer
@@ -66,8 +66,9 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
     (kind, strength, targets, reach); within a size they sum to one budget. The model in
     hh-core, a pure seeded function in `Fx`, run by the view through wasm and by `hh-sim
     battle`. The Moon stays as scenery.
-  - **At the arrival (Matt, 2026-12-02; 216).** The battle view takes over at Act 2's arrival,
-    unwinnable for now, and its loss is the fall ([act2.md](act2.md), *Battle*).
+  - **At the arrival (Matt, 2026-12-02; 216; 232).** The battle view takes over at Act 2's
+    arrival, a wave at a time since 232; the fleet wiped out is the fall ([act2.md](act2.md),
+    *Battle*).
   - **Defaults (208, 209).** Also opened from the cheats menu (a button, no nav tile); the game
     runs on through the build-up and pauses once battle is joined. A continuous plane, reach
     a distance; the enemy closes to inside its reach. Repair counts double in the budget (at

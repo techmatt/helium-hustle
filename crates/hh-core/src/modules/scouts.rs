@@ -15,7 +15,7 @@
 use std::collections::BTreeMap;
 
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
-use crate::battle::{self, AbilityKind};
+use crate::battle;
 use crate::config::ModuleConfig;
 use crate::content::content;
 use crate::fx::Fx;
@@ -230,10 +230,14 @@ pub fn points_per_year(r: &Rules, g: &GameState) -> Fx {
         .fold(p.ship_points_per_year, |k, (track, per)| k.saturating_add(super::earth_tech::points(g, track) * *per))
 }
 
-/// The ship production builds after `built` ships: the warships' stage mix, in order.
-pub fn next_ship(built: usize) -> Option<String> {
-    let cfg = &battle::shipped().cfg;
-    battle::fleet::first_ships(cfg, &battle::fleet::warship_types(cfg), built + 1).pop()
+/// The ship production builds next (232): of the types open now (`earth_tech::open_ships`),
+/// the one furthest behind its share of `warships.mix` in the fleet `ships`.
+pub fn next_ship(g: &GameState, ships: &[Warship]) -> Option<String> {
+    let mut built: BTreeMap<String, u32> = BTreeMap::new();
+    for w in ships {
+        *built.entry(w.kind.clone()).or_insert(0) += 1;
+    }
+    battle::fleet::next_type(&battle::shipped().cfg, &super::earth_tech::open_ships(g), &built)
 }
 
 /// Shipyards shown (display only): warship output a year × `yard_years` over the next
@@ -244,23 +248,17 @@ pub fn shipyards(r: &Rules, g: &GameState) -> u32 {
         return 0;
     }
     let cfg = &battle::shipped().cfg;
-    let cost = next_ship(t.swarm.ships.len()).and_then(|id| cfg.ship(&id).map(|s| s.cost)).unwrap_or(Fx::ONE);
+    let cost = next_ship(g, &t.swarm.ships).and_then(|id| cfg.ship(&id).map(|s| s.cost)).unwrap_or(Fx::ONE);
     let n = (output_per_year(r, g) * r.p.scouts.yard_years / cost.max(Fx::EPSILON)).round_whole().floor_int();
     u32::try_from(n.max(1)).unwrap_or(u32::MAX)
 }
 
-/// A warship's damage a calendar day to a scout at its site, before intel: its attacks'
-/// strength over their targets (a second's fire on one target), times the warships'
-/// combat strength and `fight_seconds_per_day`.
+/// A warship's damage a calendar day to a scout at its site, before intel: the battle's
+/// fire at a coarse step (232, `battle::coarse_hit`): `fight_seconds_per_day` of its
+/// attacks on one target in reach, at the warships' combat strength.
 pub fn ship_damage(r: &Rules, kind: &str) -> Fx {
-    let cfg = &battle::shipped().cfg;
-    let Some(s) = cfg.ship(kind) else { return Fx::ZERO };
-    let per_second = s
-        .abilities
-        .iter()
-        .filter(|a| a.kind != AbilityKind::Repair)
-        .fold(Fx::ZERO, |sum, a| sum + a.strength.mul_ratio(1, i64::from(a.targets.max(1))));
-    per_second * cfg.warships.combat_strength * r.p.scouts.fight_seconds_per_day
+    let rules = battle::shipped();
+    battle::coarse_hit(rules, kind, rules.cfg.warships.combat_strength, r.p.scouts.fight_seconds_per_day)
 }
 
 /// Calendar days from site `a` to site `b` at battle speed `speed`: the distance over
@@ -361,13 +359,14 @@ pub fn day(r: &Rules, g: &mut GameState) {
     // they pay for, at the first site.
     if sw.concern_since.is_some() {
         sw.points = sw.points.saturating_add((k * fill(r, &sw)).mul_ratio(1, r.p.economy.days_per_year));
-        while let Some(id) = next_ship(sw.ships.len()) {
+        while let Some(id) = next_ship(g, &sw.ships) {
             let cost = cfg.ship(&id).map(|s| s.cost).unwrap_or(Fx::MAX);
             if sw.points < cost {
                 break;
             }
             sw.points -= cost;
-            sw.ships.push(Warship { kind: id, from: 0, site: 0, depart: d, land: d, target: None });
+            let hull = super::arrival::full_hull(&id);
+            sw.ships.push(Warship { kind: id, from: 0, site: 0, depart: d, land: d, target: None, hull });
         }
     }
     // Scouts: one whose dwell is up jumps.

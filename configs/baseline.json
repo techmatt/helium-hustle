@@ -200,6 +200,15 @@
         "fight_seconds_per_day": "0.0045",
         "travel_per_speed": "0.35"
       }
+    },
+    "arrival": {
+      "variant": "waves",
+      "params": {
+        "repair_days": 730,
+        "wave_gap_repairs": "0.5",
+        "intel_extra": { "lancer": 2 },
+        "intel_extra_cap": 12
+      }
     }
   }
 }

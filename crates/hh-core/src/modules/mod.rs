@@ -11,6 +11,7 @@
 use crate::config::ModuleConfig;
 
 pub mod achievements;
+pub mod arrival;
 pub mod attention;
 pub mod boredom;
 pub mod career;
@@ -95,6 +96,7 @@ pub static REGISTRY: &[&ModuleDef] = &[
     &cortex::DEF,
     &earth_tech::DEF,
     &scouts::DEF,
+    &arrival::DEF,
 ];
 
 /// Every module's params, compiled from a config.
@@ -117,6 +119,7 @@ pub struct Params {
     pub cortex: cortex::Params,
     pub earth_tech: earth_tech::Params,
     pub scouts: scouts::Params,
+    pub arrival: arrival::Params,
 }
 
 impl Params {
@@ -148,6 +151,7 @@ impl Params {
             cortex: cortex::Params::new(&m("cortex"))?,
             earth_tech: earth_tech::Params::new(&m("earth_tech"))?,
             scouts: scouts::Params::new(&m("scouts"))?,
+            arrival: arrival::Params::new(&m("arrival"))?,
         })
     }
 }

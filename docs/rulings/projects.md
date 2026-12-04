@@ -83,7 +83,8 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   and firsts, achievements, storyline progress, global projects, ideology and adversaries.
   Every retirement, in any act, simulates this same gap (2026-11-24): one parameter
   (`career.gap_days`), which from Act 2 on also moves the calendar; no year counter or
-  calendar in Act 1.
+  calendar in Act 1. *(default, 232, overriding this for one case)* From the swarm's arrival
+  a (forced) retirement has no gap ([act2.md](act2.md), *Battle at the arrival*).
 - **The swarm's clock (2026-11-24; the calendar since 2026-12-02, [act2.md](act2.md)).** The
   calendar starts when 1.6's Deep Space Telescope completes; before that nothing counts toward
   the swarm, so a player who hasn't finished it never reaches a timeline's end. The discovery

@@ -127,10 +127,12 @@ fn a_later_timeline_runs_from_the_first_year_to_the_same_arrival() {
     assert_eq!(g.career.retirements, retired);
     assert_eq!((g.saga.ended, g.saga.timeline.as_ref().unwrap().day), (1, t.arrival - 1), "not a day early");
     r.advance(&mut g, 1);
-    assert_eq!(g.saga.ended, 2, "the swarm arrives on its day");
-    assert_eq!(g.saga.history[1].days, t.arrival);
-    assert_eq!(g.saga.history[1].year, r.p.timeline.arrival_year);
-    assert_eq!(g.saga.timeline.as_ref().unwrap().number, 3);
+    // Its first wave is fought that day (232): the timeline's fleet may hold or fall.
+    let fought = match g.saga.history.get(1) {
+        Some(end) => end.battles[0].day,
+        None => g.saga.timeline.as_ref().unwrap().battle.fights[0].day,
+    };
+    assert_eq!(fought, t.arrival, "the swarm arrives on its day");
 }
 
 /// Ruling B (Matt, 216): a temporal reset wipes what a retirement does, plus
@@ -150,11 +152,12 @@ fn the_battle_is_lost_and_the_temporal_reset_wipes_what_the_ruling_lists() {
     assert_ne!(crate::modifiers::modifier(&r, &g, "boredom_growth_mult"), f("1"), "Boredom Dampers reached");
     g.saga.timeline.as_mut().unwrap().earth_tech_made = f("4000");
     reach_arrival(&r, &mut g);
-    assert_eq!(g.saga.ended, 1, "the battle is lost: Earth falls");
+    assert_eq!(g.saga.ended, 1, "no fleet: wave 1 wipes it out and Earth falls that day");
     assert_eq!(g.saga.repelled, 0);
     let end = &g.saga.history[0];
     assert_eq!(end.outcome, "fell");
-    assert!(end.battle_seed.is_some(), "the battle at the arrival is recorded for the view");
+    assert_eq!(end.battles.len(), 1, "the wave fought is recorded for the view");
+    assert_eq!((end.battles[0].wave, end.battles[0].outcome.as_str()), (1, "lost"));
     let t = g.saga.timeline.as_ref().unwrap();
     assert_eq!((t.number, t.day), (2, 0));
     assert_eq!((g.career.run_number, g.career.retirements, g.career.best_run_days), (1, 0, 0));
@@ -211,10 +214,10 @@ fn a_retirement_never_carries_the_calendar_past_the_arrival() {
     assert_eq!(g.saga.history[0].year, r.p.timeline.arrival_year, "the fall is in the arrival year");
 }
 
-/// The battle at a later timeline's arrival is lost too: Act 2's is unwinnable
-/// (216), and the draft repel waits for Act 3.
+/// Every arrival is fought in Act 2 (232): with no fleet each is a fall, and the draft
+/// repel waits for Act 3.
 #[test]
-fn every_act_2_arrival_is_a_fall_even_with_earth_tech_to_repel() {
+fn every_act_2_arrival_is_fought_even_with_earth_tech_to_repel() {
     let r = rules();
     let mut g = revealed(&r);
     for n in 1..=3 {
@@ -223,7 +226,7 @@ fn every_act_2_arrival_is_a_fall_even_with_earth_tech_to_repel() {
         assert_eq!((g.saga.ended, g.saga.repelled), (n, 0));
     }
     assert!(g.saga.history.iter().all(|h| h.outcome == "fell"));
-    let seeds: std::collections::BTreeSet<_> = g.saga.history.iter().map(|h| h.battle_seed.unwrap()).collect();
+    let seeds: std::collections::BTreeSet<_> = g.saga.history.iter().map(|h| h.battles[0].start.seed).collect();
     assert_eq!(seeds.len(), 3, "a battle seed a timeline");
 }
 
@@ -395,7 +398,7 @@ fn from_act_3_a_later_swarm_can_be_repelled_once_and_returns_entangled() {
     let r = rules();
     let mut g = revealed(&r);
     g.saga.ended = 1;
-    // Act 3 reached: the quest before its opener is done (Act 2's battle can't be won yet).
+    // Act 3 reached: the quest before its opener is done (as after the mothership's fall).
     g.career.completed_quests.insert("qsilenced".into());
     g.saga.timeline.as_mut().unwrap().earth_tech_made = f("3000");
     let t = g.saga.timeline.clone().unwrap();

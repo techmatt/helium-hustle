@@ -18,6 +18,7 @@ import {
   setHideSeenPopups,
   setDevSkip,
   DEV_SKIPS,
+  act,
   setCurrentQuest,
   checkpointStale,
   loadSavedCheckpoint,
@@ -196,6 +197,18 @@ function Debug({ s }: { s: Store }) {
             </button>{' '}
             <span class="draft-tag">MOCK</span>{' '}
             <span class="muted small">The Act 2 battle on a placeholder model, wired into nothing. The game pauses while it is open.</span>
+          </p>
+          <p data-testid="debug-timeline">
+            Debug timeline:{' '}
+            <button type="button" id="cheat-warships" onClick={() => act({ type: 'cheat', cheat: { kind: 'warships', count: 40 } })}>
+              +40 warships
+            </button>{' '}
+            <button type="button" id="cheat-to-arrival" onClick={() => act({ type: 'cheat', cheat: { kind: 'to_arrival' } })}>
+              To the arrival
+            </button>{' '}
+            <span class="muted small">
+              Warships of every type at full hull; the calendar to the arrival's eve (232). Needs a timeline.
+            </span>
           </p>
           <PlayScene />
           <Checkpoints />

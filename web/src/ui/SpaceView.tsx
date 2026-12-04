@@ -89,8 +89,18 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, sw: SwarmView
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.rotate(Math.atan2(aim.y - p.y, aim.x - p.x));
-    drawUnit(ctx, def, (LOOK[DEFS[def].id]?.size ?? 10) * 0.8, px, now, i);
+    const size = (LOOK[DEFS[def].id]?.size ?? 10) * 0.8;
+    drawUnit(ctx, def, size, px, now, i);
     ctx.restore();
+    // A hurt ship (232: arrival waves hurt them; the calendar mends them) shows its hull.
+    const share = Number(u.hull) / Number(u.max_hull);
+    if (share < 1) {
+      const bw = size * 2.2;
+      ctx.fillStyle = '#14202a';
+      ctx.fillRect(p.x - bw / 2, p.y - size - 6 * px, bw, 2 * px);
+      ctx.fillStyle = share > 0.5 ? '#5fd38a' : '#ffb03d';
+      ctx.fillRect(p.x - bw / 2, p.y - size - 6 * px, bw * share, 2 * px);
+    }
   });
   // Scouts: a scanning pulse while at a site, a hull bar, the number.
   for (const s of sw.scouts) {
@@ -179,6 +189,9 @@ export function SpaceView({ s }: { s: Store }) {
   const intelFrac = Number(sw.next_rank_at) > 0 ? (Number(sw.intel) - (Number(sw.next_rank_at) * sw.rank) / (sw.rank + 1)) / (Number(sw.next_rank_at) / (sw.rank + 1)) : 0;
   const fleet = Object.entries(sw.fleet);
   const shipsTotal = sw.ships.length;
+  const hurt = sw.ships.filter((u) => Number(u.hull) < Number(u.max_hull)).length;
+  const b = sw.battle;
+  const last = b.fights[b.fights.length - 1];
   return (
     <div class="space" data-testid="space-view">
       <div class="space-main">
@@ -188,9 +201,31 @@ export function SpaceView({ s }: { s: Store }) {
         <div class="space-block">
           <div class="battle-label">{year(sw, v, day)}</div>
           <div class="muted small">
-            {v.saga.days_left != null ? `${span(v.saga.days_left, sw.days_per_year)} to the arrival (${v.saga.arrival_year})` : ''}
+            {sw.battle.begun
+              ? `The swarm is here (${v.saga.arrival_year})`
+              : v.saga.days_left != null
+                ? `${span(v.saga.days_left, sw.days_per_year)} to the arrival (${v.saga.arrival_year})`
+                : ''}
           </div>
         </div>
+        {b.begun && (
+          <div class="space-block" data-testid="space-arrival">
+            <div class="battle-label">The arrival</div>
+            <div>
+              {last ? `Wave ${last.wave} of ${b.waves} ${last.outcome === 'won' ? 'beaten' : 'lost'} in ${year(sw, v, last.day)}` : 'The swarm is here'}
+              {b.next !== null && (
+                <>
+                  {' '}
+                  · wave {b.fights.length + 1} in <b data-testid="space-next-wave">{span(b.next - day, sw.days_per_year)}</b>
+                </>
+              )}
+            </div>
+            <div class="muted small">
+              No retirement now. Between waves every ship mends its whole hull in {span(b.repair_days, sw.days_per_year)}; the waves come{' '}
+              {span(b.gap_days, sw.days_per_year)} apart. Earth falls if its fleet is wiped out; the mothership comes in wave {b.waves}.
+            </div>
+          </div>
+        )}
         <div class="space-block" data-testid="space-intel">
           <div class="battle-label">Swarm intel</div>
           <div>
@@ -228,6 +263,10 @@ export function SpaceView({ s }: { s: Store }) {
           <div class="battle-label">Earth's warships</div>
           <div>
             <b data-testid="space-fleet-count">{shipsTotal}</b> {shipsTotal === 1 ? 'ship' : 'ships'} · {sw.shipyards} shipyards
+            {hurt > 0 && <> · {hurt} mending</>}
+          </div>
+          <div class="muted small" data-testid="space-open-types">
+            Earth builds: {sw.open.map((id) => DEFS[defIndex(id)]?.name ?? id).join(', ')} (Earth Tech opens more types).
           </div>
           {fleet.length > 0 && (
             <div class="space-types">

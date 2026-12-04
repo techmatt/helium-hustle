@@ -364,7 +364,7 @@ pub enum Condition {
     TimelinesEnded { count: u32 },
     /// The calendar (Act 2 on) has reached the year.
     CalendarYear { year: i64 },
-    /// A battle at the arrival was won (none can be yet: Act 2's is lost, 216).
+    /// An arrival's last wave was won: the mothership destroyed (232: a timeline ended `won`).
     BattleWon,
     SwarmRepelled,
     /// The vault holds at least `amount` of the resource.
@@ -423,6 +423,9 @@ pub enum TechEffect {
     Modifier { key: String, value: Fx },
     /// Sets a career flag while held, as a project's flag reward does (`career::flag_set`).
     Flag { flag: String },
+    /// Opens a warship type (a ship row of `configs/battle.json`) to Earth's production
+    /// while held (232, `earth_tech::open_ships`).
+    Ship { ship: String },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

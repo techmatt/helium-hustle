@@ -134,8 +134,8 @@ Per pass:
   pad, 10-day jumps to the first burst, its line, the card, tracker and pools against
   Launch Pads' Markets, ~15 s). A career short of 1.5 is played
   on by the autopilot's quest step; after the scenarios its *end* (`window.hhDebug`) plays
-  on until 2.11 Silenced (~30 s; its battle can't be won yet, so the autopilot is stopped
-  there: `ended: "wall"`) and every later-act panel is audited. The late panels again in the other theme; every
+  on until 2.11 Silenced (~30 s; the autopilot's fleets don't beat the arrival's waves, so it
+  is stopped there: `ended: "wall"`) and every later-act panel is audited. The late panels again in the other theme; every
   building's card (`?all-cards`) in both. Cards with placeholder art are not findings.
 
 Exit 1 on any finding, but known won't-fix slow frames (`docs/qa-findings.md`) print tagged

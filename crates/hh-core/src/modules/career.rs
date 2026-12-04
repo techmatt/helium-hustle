@@ -195,7 +195,10 @@ fn close_run(r: &Rules, g: &mut GameState, forced: bool) {
 /// as it was, so would every later one: the loop stops there. The same numbers as
 /// day by day, much faster: the view previews a retirement on every look.
 fn gap(r: &Rules, g: &mut GameState) {
-    let (f, days) = (super::ideology::gap_decay_factor(r, g), r.p.career.gap_days);
+    // From the swarm's arrival a retirement (only a forced one) brings the AI back online
+    // at once: no gap (232, design 2.7).
+    let days = if super::arrival::arrived(g) { 0 } else { r.p.career.gap_days };
+    let f = super::ideology::gap_decay_factor(r, g);
     for v in g.career.ideology.values_mut() {
         for _ in 0..days {
             let next = *v * f;
@@ -210,9 +213,13 @@ fn gap(r: &Rules, g: &mut GameState) {
 }
 
 /// Why the player can't retire now, if they can't: retiring needs the retirement panel
-/// unlocked. The view's `can_retire` and the Retire action both ask this.
+/// unlocked, and none is possible from the swarm's arrival on (232, design 2.7). The
+/// view's `can_retire`, the Retire action and a program's `retire` line all ask this.
 pub fn retire_blocker(g: &GameState) -> Option<&'static str> {
-    (!g.run.enabled_panels.contains(RETIREMENT_PANEL)).then_some("retire: not unlocked yet")
+    if !g.run.enabled_panels.contains(RETIREMENT_PANEL) {
+        return Some("retire: not unlocked yet");
+    }
+    super::arrival::arrived(g).then_some("retire: the swarm has arrived: no retirement from now on")
 }
 
 /// Voluntary retirement (the Retire action).

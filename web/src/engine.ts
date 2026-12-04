@@ -652,14 +652,14 @@ export interface TimelineEnd {
   year: number;
   earth_tech_made: Fx;
   strength: Fx;
-  /** `fell`, `super` or `victory`. */
+  /** `fell`, `won` (232: the arrival's last wave beaten), `super` or `victory`. */
   outcome: string;
   /** Credits earned in all its runs, and each axis's positive investment (the records' measures). */
   credits_earned: Fx;
   invested: Record<string, Fx>;
-  /** A fall's battle at the arrival: its seed (the battle view replays it), Earth's
-   * warships then, the swarm's intel rank and the strength it gave (225). */
-  battle_seed: number | null;
+  /** The arrival's waves fought (232; the battle view replays the last), Earth's warships
+   * at the end, the swarm's intel rank and the strength it gave (225). */
+  battles: WaveFight[];
   fleet: string[];
   intel_rank: number;
   swarm_strength: Fx;
@@ -1060,9 +1060,6 @@ export const engine = {
   autoplayerInfo: (): AutoplayerInfo => JSON.parse(wasm.autoplayer_info()),
   /** The space battle (209, hh-core's `battle`): the fleet the two factors build. */
   battleFleet: (config: string, input: BattleFleetInput): BattleFleet => JSON.parse(wasm.battle_fleet(config, JSON.stringify(input))),
-  /** The battle at Act 2's arrival (216, 225): a fall's record, its warships, the swarm's strength and its seed. */
-  battleArrival: (config: string, fleet: string[], swarmStrength: Fx, seed: number): BattleStart =>
-    JSON.parse(wasm.battle_arrival(config, JSON.stringify(fleet), swarmStrength, seed)),
   /** A battle the view steps a tick at a time. Free it when done. */
   battleSession: (config: string, start: BattleStart): wasm.BattleSession => new wasm.BattleSession(config, JSON.stringify(start)),
 };
@@ -1088,10 +1085,28 @@ export interface BattleFleet {
 /** `hh_core::battle::BattleStart`. */
 export interface BattleStart {
   ships: string[];
+  /** Each ship's hull at the start (232: a hurt ship); absent or empty: all whole. */
+  hull?: Fx[];
   combat_strength: Fx;
   /** The swarm's strength from its intel (225; 1 in the mock). */
   swarm_strength: Fx;
   seed: number;
+  /** The one wave it plays (232, an arrival wave), 1-based; absent or 0: every wave in turn (the mock). */
+  wave?: number;
+  /** Units the swarm's intel adds to the wave (232). */
+  extra?: { unit: string; count: number }[];
+}
+
+/** `hh_core::state::WaveFight` (232): one arrival wave fought, its start (the view replays it). */
+export interface WaveFight {
+  wave: number;
+  day: number;
+  start: BattleStart;
+  /** `unfinished`: not over at the battle's tick limit, a loss all the same. */
+  outcome: 'won' | 'lost' | 'unfinished';
+  ships_left: number;
+  ticks: number;
+  fingerprint: string;
 }
 
 /** `hh_core::view::SwarmView` (225, docs/rules/scouts.md): site numbers index `sites`;
@@ -1123,10 +1138,15 @@ export interface SwarmView {
   next_ship_cost: Fx;
   shipyards: number;
   fleet: Record<string, number>;
+  /** The types production may build now (232: the start's and those Earth Tech opened). */
+  open: string[];
   sites: { id: string; name: string; x: Fx; y: Fx }[];
   scouts: ScoutView[];
-  ships: { kind: string; from: number; site: number; depart: number; land: number; target: number | null }[];
+  ships: { kind: string; from: number; site: number; depart: number; land: number; target: number | null; hull: Fx; max_hull: Fx }[];
   gone: ScoutGone[];
+  /** The battle at the arrival (232): begun, the next wave's day, the waves in all, the
+   * calendar's repair and the gap, each wave fought. */
+  battle: { begun: boolean; next: number | null; waves: number; repair_days: number; gap_days: number; fights: WaveFight[] };
 }
 
 export interface ScoutView {

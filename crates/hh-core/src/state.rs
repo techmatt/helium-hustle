@@ -114,6 +114,44 @@ pub struct Timeline {
     pub earth_tech: EarthTechProgress,
     /// This timeline's scouts, intel and Earth's warships (225): wiped by a fall.
     pub swarm: Swarm,
+    /// The battle at its arrival (232, arrival.md): its waves so far.
+    #[serde(default)]
+    pub battle: ArrivalBattle,
+}
+
+/// A timeline's battle at the arrival (232, the `arrival` module): one tick battle a wave,
+/// the calendar running between them.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ArrivalBattle {
+    /// The swarm has arrived: its waves are due or fought.
+    pub begun: bool,
+    /// The calendar day the next wave comes (none before the arrival, and once it's over).
+    pub next: Option<u64>,
+    /// Its last wave was won: the mothership destroyed (the timeline ends `won`).
+    pub won: bool,
+    /// Each wave fought, in order: what it started with and how it went (the view replays
+    /// each from its start).
+    pub fights: Vec<WaveFight>,
+}
+
+/// One arrival wave fought: a battle of that one wave, on calendar day `day`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WaveFight {
+    /// 1-based, of the battle config's waves.
+    pub wave: u32,
+    pub day: u64,
+    /// Everything that decides it: the fleet (each ship's hull), both sides' strengths,
+    /// the intel's extra units, the seed.
+    pub start: crate::battle::BattleStart,
+    /// `won` (wiped out, or the mothership destroyed), `lost` (Earth's fleet wiped out) or
+    /// `unfinished` (undecided at the battle's tick limit: Earth falls all the same).
+    pub outcome: String,
+    pub ships_left: u32,
+    /// Battle ticks it took, and its result's fingerprint (the view's replay must agree).
+    pub ticks: u64,
+    pub fingerprint: String,
 }
 
 /// One timeline's swarm scouts, its intel and Earth's warships (225, scouts.md). Site
@@ -191,6 +229,9 @@ pub struct Warship {
     pub depart: u64,
     pub land: u64,
     pub target: Option<u32>,
+    /// Hull left (232): full when built; an arrival wave takes from it and the calendar
+    /// mends it (arrival.md).
+    pub hull: Fx,
 }
 
 /// One timeline's Earth Tech (earth_tech.md): each track's points (they never
@@ -225,16 +266,18 @@ pub struct TimelineEnd {
     #[serde(alias = "science_made")]
     pub earth_tech_made: Fx,
     pub strength: Fx,
-    /// `fell` (the swarm won), `super` (spent the vault), `victory`.
+    /// `fell` (the swarm won), `won` (232: the arrival's last wave beaten, the mothership
+    /// destroyed), `super` (spent the vault), `victory`.
     pub outcome: String,
     /// Credits earned in all its runs (the timeline record's measure).
     pub credits_earned: Fx,
     /// Positive investment in each ideology axis over it (the record's measure).
     pub invested: BTreeMap<String, Fx>,
-    /// A fall's battle at the arrival: its seed (the view replays it), Earth's warships
-    /// then (in the order they joined), the swarm's intel rank and the strength it gives
-    /// against human ships (225).
-    pub battle_seed: Option<u32>,
+    /// The arrival's waves fought (232; a fall's last one lost, the view replays it),
+    /// Earth's warships as they met the arrival (in the order they joined; at the end if no
+    /// wave was fought), the swarm's intel rank and the strength it gives against human
+    /// ships (225).
+    pub battles: Vec<WaveFight>,
     pub fleet: Vec<String>,
     pub intel_rank: u32,
     pub swarm_strength: Fx,
@@ -584,7 +627,8 @@ pub struct LogEntry {
     /// `forced_retirement`, and the timeline's: `timeline` (id `timeline_N`),
     /// `victory` (`swarm_overloaded`), `swarm_repelled` (`false_victory`),
     /// `timeline_end` (the outcome) and `earth_tech` (the tech's id); the swarm's
-    /// `scouts` (`wave_W_N`, `escaped_N`, `destroyed_N`) and `battle` (`lost`).
+    /// `scouts` (`wave_W_N`, `escaped_N`, `destroyed_N`) and the arrival's `battle`
+    /// (`arrived`, `won_W`, `lost_W`).
     pub kind: String,
     pub id: String,
 }

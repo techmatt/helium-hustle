@@ -38,10 +38,27 @@ A new part (216), since [game.md](game.md) was near the size margin. The rules a
   After each fall a **timeline summary**, like the retirement summary, shows what improved
   against the prior timeline and what that does; it follows the first-fall scene or the
   later-falls modal. Timeline 2 then starts at 2100.
-- **Battle at the arrival (Matt, 2026-12-02; 216).** At the arrival the battle view takes over
-  (the 209 model, [ui/battle.md](../ui/battle.md)). It is unwinnable for now: it simulates
-  quickly to the loss, and the loss is the fall. *(default, 225)* Its fleet is the timeline's
-  own warships, against a swarm its intel made stronger.
+- **Battle at the arrival (Matt, 2026-12-03; 232, replacing 216's unwinnable battle;
+  [rules/arrival.md](../rules/arrival.md)).** Three waves from 2200, each about twice the
+  last (placeholder sizes); the mothership comes in wave 3, and destroying it is
+  `battle_won` (2.11). Earth falls only when its fleet is wiped out; no forced loss. Waves 2
+  and 3 come after a gap of half a full repair; between waves the calendar runs production
+  and repair. Patterns: one point, spread evenly round the field, or 2 to 3 vectors. Intel
+  scales the swarm's hull and damage per rank and may add a few ships per wave, up to a cap.
+  Ship types open on Earth Tech tracks: Picket and Cutter from the start; Space Hornet and
+  Ranger, Industry Tender and Dreadnought, Society Carrier and Ark; Fringe none. No ship
+  type is mandatory (the sims guide healing). Scouts and the arrival share one set of rules
+  and rows. No retirement from 2200 (design 2.7: a retired AI is brought back online).
+  Pairings and costs later. **The win** (message 7409): after wave 3 is won the Act 2
+  ending forces a temporal reset (outcome `won`), the next timeline starting in Act 3; Acts
+  3 to 5's draft quests stay as they are. **Repair** (message 7411): one calendar rate for
+  every ship, the gap half of `repair_days`, no separate 10-20% layer. *(defaults, 232)*
+  `repair_days` 730 (gap a year); wave sizes 30/90, 60/180, 120/270 Lancers/Drones, sized
+  so timeline 1's own fleet falls in wave 1; intel adds 2 Lancers a rank, at most 12; a
+  forced retirement after the arrival has no gap (overriding the one-gap ruling of
+  2026-11-24 for this case, [projects.md](projects.md)); a wave unfinished at the battle's
+  tick limit counts as lost (none seen in reads); the build mix's weights; the unlock
+  thresholds.
 - **Scouts and intel (Matt, 2026-12-03; 225; design doc, Act 2 build plan row G;
   [rules/scouts.md](../rules/scouts.md)).** Scouts are swarm ships with no weapons, high hull
   and speed: just another enemy type, one row each in the battle's enemy table, the calendar
@@ -61,8 +78,8 @@ A new part (216), since [game.md](game.md) was near the size margin. The rules a
   track), scaled by Earth concern (below, 226, replacing 225's start at the first scout); shipyards are display only, about one per ship every 3 to 5
   years; the fleet is cumulative. **Calibration:** with production just started the first
   scout most likely escapes, the next falls in about 5 years, later ones faster, closed-form
-  (scaffold). A retirement touches none of it: it runs on the calendar through the gap. The
-  arrival stays unwinnable. *(defaults, 225)* The Space nav tile (from the first scout ever,
+  (scaffold). A retirement touches none of it: it runs on the calendar through the gap.
+  *(defaults, 225)* The Space nav tile (from the first scout ever,
   kept) opens the screen; one modal a wave, not a scout; K from the Industry track's points.
 - **Earth concern (Matt, 2026-12-03; 226; design doc, Act 2 build plan row G;
   [rules/scouts.md](../rules/scouts.md)).** A bar of 10,000 concern, starting 10% full; warship
@@ -91,8 +108,7 @@ A new part (216), since [game.md](game.md) was near the size margin. The rules a
   (standing): never decays, holds through retirements and the gap, wiped by a fall.
   *(defaults, 224)* Upgrades are reached on their own at a track threshold, nothing spent;
   220's "Pick one" branches stay, a free pick; nothing ticked spreads output over every open
-  track; the funnel and ticks are the mind's (a fall keeps them); the tracks don't grow in
-  the gap; the Proving Grounds replace the Experiment Lab (2.2's goal); Boredom Dampers is a
+  track; the funnel and ticks are the mind's (a fall keeps them); the Proving Grounds replace the Experiment Lab (2.2's goal); Boredom Dampers is a
   Society row; Fringe opens at 2.4, with no upgrades yet.
 - **Earth Tech, follow-up (Matt, 2026-12-03; 224).** The Cortex's unlock is Introspection,
   an early Society upgrade (about 50), permanent once reached, kept through falls; the
@@ -100,6 +116,10 @@ A new part (216), since [game.md](game.md) was near the size margin. The rules a
   are deleted (never approved). *(defaults, 224)* Their quests (3.1, 3.2, 4.1) ask for
   400, 1,000 and 2,000 Earth Tech made in a timeline; 3.2 and 4.1 set the `reset_plan` and
   `vault` flags; zero-cost Fund is gone with the Consensus Engine.
+- **Earth Tech in the retirement gap (Matt, 2026-12-03; 232, parked P1, replacing 224's
+  default).** At each retirement every track gets its passive growth for the gap's days
+  (passive only: no funnel, no Proving Grounds); thresholds crossed reach upgrades as
+  usual.
 - **Act 2 alignment (Matt, 2026-12-02; 216).** Act 2's quests and [arc.md](../arc.md)'s rows
   match the design doc's beats (2.1 The countdown to 2.11 Silenced, listed in
   [storyline.md](../storyline.md)) as far as phase 1 builds them; a beat with no mechanic yet

@@ -3,7 +3,8 @@
 //! `window.hhDebug`). They are actions like
 //! any other, so a cheated game replays exactly; any cheat marks the game
 //! (`GameState::cheated`) for good. No rule reads the mark. The accelerators
-//! (boost, autopilot, cheat building, complete research, complete quest) also mark it
+//! (boost, autopilot, cheat building, complete research, complete quest, and 232's debug
+//! timeline: warships and the jump to the arrival's eve) also mark it
 //! `accelerated`; the boost is read through
 //! [`boosted`] and the boredom multiplier, the cheat building through [`tick`].
 
@@ -115,6 +116,39 @@ pub fn apply(r: &Rules, g: &mut GameState, c: &Cheat) -> Result<(), String> {
         }
         Cheat::CompleteQuest => {
             crate::modules::events::force_complete(r, g)?;
+            g.accelerated = true;
+        }
+        Cheat::Warships { count } => {
+            if *count == 0 {
+                return Err("cheat: build at least one warship".into());
+            }
+            let cfg = &crate::battle::shipped().cfg;
+            let every: Vec<String> = cfg.ships.iter().map(|s| s.id.clone()).collect();
+            let Some(t) = g.saga.timeline.as_mut() else {
+                return Err("cheat: warships need a timeline (Act 2)".into());
+            };
+            let d = t.day;
+            for _ in 0..*count {
+                let mut built = std::collections::BTreeMap::new();
+                for w in &t.swarm.ships {
+                    *built.entry(w.kind.clone()).or_insert(0u32) += 1;
+                }
+                let kind = crate::battle::fleet::next_type(cfg, &every, &built).expect("ship types");
+                let hull = crate::modules::arrival::full_hull(&kind);
+                t.swarm.ships.push(crate::state::Warship { kind, from: 0, site: 0, depart: d, land: d, target: None, hull });
+            }
+            // The Space screen (and its tile) shows them, scouts or none yet.
+            g.career.flags.insert(crate::modules::scouts::SEEN_FLAG.to_string());
+            g.accelerated = true;
+        }
+        Cheat::ToArrival => {
+            let Some(t) = g.saga.timeline.as_mut() else {
+                return Err("cheat: no calendar before Act 2".into());
+            };
+            if t.battle.begun || t.day + 1 >= t.arrival {
+                return Err("cheat: the arrival is here already".into());
+            }
+            t.day = t.arrival - 1;
             g.accelerated = true;
         }
     }

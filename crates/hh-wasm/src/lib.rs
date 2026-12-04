@@ -129,8 +129,9 @@ pub fn advance(state_json: &str, ticks: u32) -> Result<String, JsValue> {
 }
 
 /// Runs up to `ticks` ticks, stopping after a tick that retired the run
-/// (forced) or changed the active quest, so the client can show the retirement
-/// or the story modal before playing on. Returns `{"state": <the new state's
+/// (forced), changed the active quest, ended the timeline or fought an arrival wave
+/// (232), so the client can show the retirement, the story modal or the battle before
+/// playing on. Returns `{"state": <the new state's
 /// JSON, as a string>, "lines": <the program lines run over the ticks,
 /// hh_core::view::LinesRun>, "stopped": <it stopped early>, "ran": <the ticks
 /// run>}`: a client
@@ -149,6 +150,8 @@ fn advance_run_with(state_json: &str, ticks: u32, mut rec: Option<&mut Recorder>
     let quest = active_quest_id(&g);
     // A fall starts a new timeline at run 1: a fall in run 1 changes neither above.
     let ended = g.saga.ended;
+    let waves = |g: &hh_core::GameState| g.saga.timeline.as_ref().map_or(0, |t| t.battle.fights.len());
+    let fought = waves(&g);
     let mut lines = hh_core::view::LinesRun::default();
     let mut stopped = false;
     let mut ran = 0u32;
@@ -163,7 +166,7 @@ fn advance_run_with(state_json: &str, ticks: u32, mut rec: Option<&mut Recorder>
         if let Some(rec) = rec.as_deref_mut() {
             record.extend(rec.rec.observe(&rec.ms, &r, &g, true));
         }
-        if g.career.run_number != run || active_quest_id(&g) != quest || g.saga.ended != ended {
+        if g.career.run_number != run || active_quest_id(&g) != quest || g.saga.ended != ended || waves(&g) != fought {
             stopped = true;
             break;
         }
@@ -483,17 +486,6 @@ pub fn battle_fleet(config_json: &str, input_json: &str) -> Result<String, JsVal
     let r = battle_rules(config_json)?;
     let input = parse(input_json, "fleet input")?;
     hh_core::battle::fleet::build_fleet(&r.cfg, &input).map(|f| to_json(&f)).map_err(err)
-}
-
-/// The battle at Act 2's arrival (216; 225, `hh_core::battle::fleet::arrival_start`): the
-/// `BattleStart` of a fall's record: `fleet_json` its warships (a list of type ids, in the
-/// order they joined), `swarm_strength` the swarm's (an `Fx` string), its `battle_seed`.
-#[wasm_bindgen]
-pub fn battle_arrival(config_json: &str, fleet_json: &str, swarm_strength: &str, seed: u32) -> Result<String, JsValue> {
-    let r = battle_rules(config_json)?;
-    let fleet: Vec<String> = parse(fleet_json, "fleet")?;
-    let strength = hh_core::Fx::parse(swarm_strength).map_err(err)?;
-    Ok(to_json(&hh_core::battle::fleet::arrival_start(&r.cfg, &fleet, strength, seed.into())))
 }
 
 /// A whole battle (`hh_core::battle::play`): `start_json` is a `BattleStart` (its seed a

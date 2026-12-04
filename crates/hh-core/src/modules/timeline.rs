@@ -23,7 +23,7 @@ pub const TACHYON: &str = "tachyon";
 /// The project whose completion turns the super timeline's arrival into victory.
 pub const DYSON: &str = "dyson_sphere";
 /// The act whose reaching lets a later swarm be repelled (the draft false
-/// victory, Act 3): until Act 2 ends every arrival's battle is lost (216).
+/// victory, Act 3): before it, every arrival is fought (232, the `arrival` module).
 pub const REPEL_FROM_ACT: u32 = 3;
 
 pub static DEF: ModuleDef = ModuleDef {
@@ -160,10 +160,16 @@ pub fn tick(r: &Rules, g: &mut GameState) {
     g.saga.timeline.as_mut().expect("started above").day += 1;
     super::scouts::day(r, g);
     let t = g.saga.timeline.as_ref().expect("started above");
-    if t.day < t.arrival {
+    if !t.battle.begun && (t.day < t.arrival || !arrive(r, g)) {
         return;
     }
-    arrive(r, g);
+    // From the arrival: the calendar's repair, and the wave due today (232). The last
+    // wave beaten ends the timeline too (Matt, message 7409: a temporal reset, `won`).
+    match super::arrival::day(r, g) {
+        super::arrival::Day::Holds => {}
+        super::arrival::Day::Fell => end_timeline(r, g, "fell"),
+        super::arrival::Day::Won => end_timeline(r, g, "won"),
+    }
 }
 
 /// The act the main quest line has reached: the act of the last act opener
@@ -185,19 +191,20 @@ fn act_reached(g: &GameState) -> u32 {
 
 /// The swarm arrives: victory at a finished sphere in a super timeline; from
 /// Act 3 on, once, a repelling (the draft false victory: the swarm learns
-/// entanglement); else its battle (the 209 model) is lost and Earth falls.
-fn arrive(r: &Rules, g: &mut GameState) {
+/// entanglement); else its battle begins (232, the `arrival` module: its first
+/// wave today). True when the battle begins.
+fn arrive(r: &Rules, g: &mut GameState) -> bool {
     let p = &r.p.timeline;
     let t = g.saga.timeline.clone().expect("a timeline");
     let dyson = super::projects::completed(g, DYSON);
     if t.super_timeline && dyson {
         g.saga.victory = true;
-        let end = timeline_end(r, g, "victory", None);
+        let end = timeline_end(r, g, "victory");
         g.saga.history.push(end);
         g.note("victory", "swarm_overloaded");
-        return;
+        return false;
     }
-    // Act 2's battle is unwinnable (216); the draft repel waits for Act 3.
+    // The draft repel waits for Act 3.
     let can_repel =
         !t.super_timeline && g.saga.ended >= 1 && g.saga.repelled == 0 && act_reached(g) >= REPEL_FROM_ACT;
     if can_repel && t.earth_tech_made >= p.repel_science {
@@ -207,18 +214,15 @@ fn arrive(r: &Rules, g: &mut GameState) {
         tl.arrival = tl.day + p.return_days;
         tl.strength = p.entangle_mult;
         g.note("swarm_repelled", "false_victory");
-        return;
+        return false;
     }
-    // The battle at the arrival: its seed, one per timeline, from the game's
-    // (the view replays it; the fall is the rule, whatever a fleet would do).
-    let seed = crate::hash::fnv1a64(format!("{}:battle:{}", g.seed, t.number).as_bytes()) as u32;
-    g.note("battle", "lost");
-    end_timeline(r, g, "fell", Some(seed));
+    super::arrival::begin(g);
+    true
 }
 
 /// The record of the timeline ending now: its calendar, Earth Tech, credits
 /// earned (every run's, the one in play included) and each axis's investment.
-fn timeline_end(r: &Rules, g: &GameState, outcome: &str, battle_seed: Option<u32>) -> TimelineEnd {
+fn timeline_end(r: &Rules, g: &GameState, outcome: &str) -> TimelineEnd {
     let t = g.saga.timeline.clone().expect("a timeline");
     let credits = g.career.lifetime.credits_earned.saturating_add(g.run.stats.credits_earned);
     TimelineEnd {
@@ -230,8 +234,11 @@ fn timeline_end(r: &Rules, g: &GameState, outcome: &str, battle_seed: Option<u32
         outcome: outcome.into(),
         credits_earned: credits,
         invested: g.career.invested.clone(),
-        battle_seed,
-        fleet: t.swarm.ships.iter().map(|w| w.kind.clone()).collect(),
+        battles: t.battle.fights.clone(),
+        fleet: match t.battle.fights.first() {
+            Some(f) => f.start.ships.clone(),
+            None => t.swarm.ships.iter().map(|w| w.kind.clone()).collect(),
+        },
         intel_rank: super::scouts::rank(r, t.swarm.intel),
         swarm_strength: super::scouts::strength(r, super::scouts::rank(r, t.swarm.intel)),
         scouts: super::scouts::record(&t.swarm, t.day),
@@ -246,8 +253,8 @@ fn timeline_end(r: &Rules, g: &GameState, outcome: &str, battle_seed: Option<u32
 /// only an `eternal` career-flag item's purchase and flag stay). The mind keeps
 /// quests and flags, the library (programs and loadouts), achievements and what
 /// it has seen; the timeline records pass down from `history`.
-fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str, battle_seed: Option<u32>) {
-    let end = timeline_end(r, g, outcome, battle_seed);
+fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
+    let end = timeline_end(r, g, outcome);
     let number = end.number;
     g.saga.history.push(end);
     g.saga.ended += 1;
@@ -356,9 +363,9 @@ pub fn invest(g: &mut GameState, axis: &str, v: Fx) {
 
 /// A retirement's gap (`career.gap_days`, the one gap of every act) moves the
 /// calendar, at most to the eve of the arrival: the arrival is a fixed date,
-/// so a gap that would cross it ends the next day, at the arrival (216); in a
-/// super timeline the run's resources in `super_carry` are kept (by fraction)
-/// for the next run.
+/// so a gap that would cross it ends the next day, at the arrival (216); from the
+/// arrival on (a forced retirement: 232) it moves nothing. In a super timeline the
+/// run's resources in `super_carry` are kept (by fraction) for the next run.
 pub fn on_retire(r: &Rules, g: &mut GameState) {
     let p = &r.p.timeline;
     if g.saga.victory || g.saga.timeline.is_none() {
@@ -366,11 +373,13 @@ pub fn on_retire(r: &Rules, g: &mut GameState) {
     }
     // The run's Earth Tech reaches Earth before the gap (its upgrades date from the retirement).
     super::earth_tech::send(r, g);
-    // The gap moves the calendar day by day: the scouts and Earth's warships run on
-    // through it (225).
+    // The gap moves the calendar day by day: Earth Tech's tracks grow on their own (232,
+    // P1: passive only, the run's stock went above), and the scouts and Earth's warships
+    // run on through it (225).
     let t = g.saga.timeline.as_ref().expect("checked above");
     let to = (t.day + r.p.career.gap_days).min(t.arrival.saturating_sub(1)).max(t.day);
     while g.saga.timeline.as_ref().expect("checked above").day < to {
+        super::earth_tech::gap_day(r, g);
         g.saga.timeline.as_mut().expect("checked above").day += 1;
         super::scouts::day(r, g);
     }
@@ -501,6 +510,6 @@ pub fn begin_super(r: &Rules, g: &mut GameState) -> Result<(), String> {
         return Err(e);
     }
     *g.saga.vault.entry(TACHYON.to_string()).or_insert(Fx::ZERO) -= r.p.timeline.super_tachyon;
-    end_timeline(r, g, "super", None);
+    end_timeline(r, g, "super");
     Ok(())
 }

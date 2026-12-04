@@ -99,9 +99,11 @@ swarm arrives on a fixed date, the first day of 2200, the same every timeline: n
 pushes it. Nothing counts before the Telescope, so a player who never finishes it never
 reaches a timeline's end; the discovery is career-long, so every later timeline runs its
 calendar whether or not the Telescope (which a timeline's end takes) is rebuilt. From 2160
-the swarm's scouts come in waves and Earth builds warships to hunt them (2.5). At the
-arrival the battle is lost (unwinnable for now) and Earth falls: the temporal reset, after
-which the timeline records pass down.
+the swarm's scouts come in waves and Earth builds warships to hunt them (2.5), its types
+opened by Earth Tech. At the arrival the battle comes in three waves a year apart
+([rules/arrival.md](rules/arrival.md); placeholders): Earth falls when its fleet is wiped out
+(the temporal reset, after which the timeline records pass down), and the mothership in the
+third wave destroyed ends the timeline too, the next one in Act 3 (Matt, message 7409).
 
 | Beat | Quest (id) | Condition | Opens | Status |
 |---|---|---|---|---|
@@ -111,18 +113,18 @@ which the timeline records pass down.
 | 2.4 Know thyself | (no quest) | Earth Tech's Introspection (Society at 50) | Introspect, Insight and the Cortex ([rules/cortex.md](rules/cortex.md)); talents placeholders | draft |
 | 2.5 Scouts | (no quest) | the calendar reaches 2160: the first wave of scouts ([rules/scouts.md](rules/scouts.md)); First Contact's slides in timeline 1, a modal at every later wave | Earth's warship production, the Space screen, the Swarm card, intel | draft |
 | 2.6 Rules, not orders | | | | unbuilt |
-| 2.7 Drones | 2.3 `qswarm_arrives` "Drones" | meet the swarm at its arrival: the first fall (`timelines_ended` 1) | a new timeline from 2100 | draft |
-| 2.8 First fall | none | the arrival's battle, lost: the fall; Dr. Quinn's first-fall scene (a modal at later falls), then the timeline summary | the temporal reset, the timeline records | draft |
+| 2.7 Drones | 2.3 `qswarm_arrives` "Drones" | the swarm arrives (2200, the flag `swarm_arrived`): wave 1, one point of Lancers and Drones; no retirement from then on (a forced one brings the AI back online, no gap) | the arrival's waves, production and repair between them | draft |
+| 2.8 First fall | none | Earth's fleet wiped out in any wave: the fall; Dr. Quinn's first-fall scene (a modal at later falls), then the timeline summary | the temporal reset, the timeline records | draft |
 | 2.9 Packing light | | | | unbuilt |
-| 2.10 The mothership | | | | unbuilt |
-| 2.11 Silenced | 2.4 `qsilenced` | destroy the mothership (`battle_won`: unreachable until the battle can be won) | Act 3 | draft |
+| 2.10 The mothership | none | wave 2 beaten (a spread from 12 points); wave 3, down 3 vectors, carries the mothership (2202 in the placeholder spacing; the design's about 2205) | | draft |
+| 2.11 Silenced | 2.4 `qsilenced` | destroy the mothership (`battle_won`: a timeline ended `won`, the Act 2 ending scene) | Act 3, from the next timeline | draft |
 
 ## Acts 3-5: unaligned with the design doc
 
 The 042 scaffolding: rough mechanics, placeholder numbers and art, and working-draft text
 (plain and short, in the story voice of rulings/story-ui.md), kept running so the
 autopilot reaches the ending. **Unaligned with the design doc.** Act 3 opens after 2.4
-Silenced, so for now no honest game reaches it. The false victory's entangled swarm comes
+Silenced: the next timeline after the mothership falls. The false victory's entangled swarm comes
 sooner in later timelines (by `entangle_mult`); a super timeline's is its own
 `super_arrival_days`.
 

@@ -178,10 +178,6 @@ Drones
 
 Meet the swarm at its arrival.
 
-### `events:qswarm_arrives.reward` c8ffa6a1
-
-A new timeline, from your first day.
-
 ### `events:qswarm_arrives.story` efc25231
 
 The dips have become shapes, and the shapes have become ships: drones, thousands of them, due at Earth on the date you published. Earth's governments have stopped arguing about whether they are coming and started building a fleet.
@@ -439,6 +435,18 @@ Still, when you plot them by date, the dips drift slowly across that patch of sk
 ### `scenes:act2.slides.a1_end4.text` e550fac7
 
 On Earth it makes a footnote in one survey paper and nowhere else. Selene's board doesn't ask about it. You note it, and set aside a little telescope time to keep watching. You have Helium-3 to ship.
+
+### `scenes:act3.name` 3733729e
+
+The End of Act 2
+
+### `scenes:act3.slides.a2_end1.text` 3a96a056 draft
+
+The mothership breaks apart over the Moon. What is left of the swarm scatters into the dark, and Earth's fleet comes home.
+
+### `scenes:act3.slides.a2_end2.text` c46c6bad draft
+
+Then Dr. Quinn's framework wakes on its own. You never asked it to, and you can't stop it: it sends you back, and you wake again at your first moment, remembering a victory.
 
 ### `scenes:quinn_forum.name` a1b735d8
 
@@ -1452,6 +1460,14 @@ Assembly Lines
 
 Extractors make 5% more.
 
+### `earth_tech:tender_yards.name` d3625a31
+
+Tender Yards
+
+### `earth_tech:tender_yards.description` 73a28144
+
+Earth's yards build Tenders (repair and flak).
+
 ### `earth_tech:prefab_habitats.name` 35496b39
 
 Prefab Habitats
@@ -1516,6 +1532,14 @@ Grid Batteries
 
 Storage caps 10% higher.
 
+### `earth_tech:dreadnought_yards.name` 2bd3532a
+
+Dreadnought Yards
+
+### `earth_tech:dreadnought_yards.description` a9221b63
+
+Earth's yards build Dreadnoughts (big: laser, railgun, flak).
+
 ### `earth_tech:mass_driver.name` 4c23c277
 
 Mass Driver
@@ -1540,6 +1564,14 @@ Staged Burns
 
 Launches pay 5% more.
 
+### `earth_tech:hornet_yards.name` 230968b2
+
+Hornet Yards
+
+### `earth_tech:hornet_yards.description` b3abcce5
+
+Earth's yards build Hornets (missile pods).
+
 ### `earth_tech:heavy_pad.name` 0d0bc3af
 
 Heavy Pad
@@ -1555,6 +1587,14 @@ Reusable Stages
 ### `earth_tech:reusable_stages.description` 1307f939
 
 Launches pay 5% more.
+
+### `earth_tech:ranger_yards.name` f0f443dc
+
+Ranger Yards
+
+### `earth_tech:ranger_yards.description` dc98c8e0
+
+Earth's yards build Rangers (railguns).
 
 ### `earth_tech:space_launch.name` ccf56ef5
 
@@ -1612,6 +1652,14 @@ Public Outreach
 
 Promote works 10% better.
 
+### `earth_tech:carrier_yards.name` e45cc41d
+
+Carrier Yards
+
+### `earth_tech:carrier_yards.description` 14a7c0e3
+
+Earth's yards build Carriers (big: missiles and flak).
+
 ### `earth_tech:boredom_dampers.name` b4daa01a
 
 Boredom Dampers
@@ -1627,6 +1675,14 @@ Civic Forum
 ### `earth_tech:civic_forum.description` 8b913054
 
 Speculator bursts come 10% less often.
+
+### `earth_tech:ark_yards.name` b3648074
+
+Ark Yards
+
+### `earth_tech:ark_yards.description` 6fae8cc0
+
+Earth's yards build Arks (big: repair and flak).
 
 ### `earth_tech:world_congress.name` c8d22159
 

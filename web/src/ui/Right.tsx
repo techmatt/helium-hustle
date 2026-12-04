@@ -441,6 +441,13 @@ function describe(v: View, a: Activity): ComponentChildren {
       if (what === 'destroyed') return `Scout #${x} destroyed by Earth's warships`;
       return `Scout #${x} teleported away`;
     }
+    // The arrival's battle (232): `arrived`, `won_<wave>`, `lost_<wave>` (a wave unfinished
+    // at the battle's tick limit is a loss too).
+    case 'battle': {
+      if (a.id === 'arrived') return 'The swarm has arrived: the battle begins';
+      const [what, w] = a.id.split('_');
+      return what === 'won' ? `Wave ${w} beaten` : `Wave ${w} lost: Earth falls`;
+    }
     default:
       return name(v, a.id);
   }

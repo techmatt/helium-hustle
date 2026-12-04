@@ -56,11 +56,9 @@
     "max_wave_ticks": 200,
     "stagger_ticks": 20,
     "list": [
-      { "entries": 2, "units": [ { "unit": "drone", "count": 30 } ] },
-      { "entries": 3, "units": [ { "unit": "scout", "count": 1 }, { "unit": "lancer", "count": 4 }, { "unit": "drone", "count": 60 } ] },
-      { "entries": 3, "units": [ { "unit": "lancer", "count": 8 }, { "unit": "drone", "count": 90 } ] },
-      { "entries": 4, "units": [ { "unit": "surveyor", "count": 1 }, { "unit": "lancer", "count": 12 }, { "unit": "drone", "count": 120 } ] },
-      { "entries": 4, "units": [ { "unit": "mothership", "count": 1 }, { "unit": "lancer", "count": 16 }, { "unit": "drone", "count": 140 } ] }
+      { "pattern": "point", "entries": 1, "units": [ { "unit": "lancer", "count": 30 }, { "unit": "drone", "count": 90 } ] },
+      { "pattern": "spread", "entries": 12, "units": [ { "unit": "scout", "count": 1 }, { "unit": "lancer", "count": 60 }, { "unit": "drone", "count": 180 } ] },
+      { "pattern": "vectors", "entries": 3, "units": [ { "unit": "surveyor", "count": 1 }, { "unit": "mothership", "count": 1 }, { "unit": "lancer", "count": 120 }, { "unit": "drone", "count": 270 } ] }
     ]
   },
   "fleet": {
@@ -89,5 +87,9 @@
     { "id": "l4", "name": "L4", "x": "-134", "y": "-500" },
     { "id": "l5", "name": "L5", "x": "500", "y": "134" }
   ],
-  "warships": { "combat_strength": "1", "stage": "early" }
+  "warships": {
+    "combat_strength": "1",
+    "start": ["picket", "cutter"],
+    "mix": { "picket": 2, "cutter": 2, "hornet": 2, "tender": 2, "ranger": 1, "carrier": 1, "dreadnought": 1, "ark": 1 }
+  }
 }

@@ -117,6 +117,14 @@ pub enum Cheat {
     /// above zero. A debug checkpoint's override (a very large Telescope); the content
     /// row is untouched.
     ProjectCosts { project: String, costs: std::collections::BTreeMap<String, Fx> },
+    /// Earth builds `count` warships at once, free, whole, at the first site (232, a debug
+    /// timeline's strong fleet): the build order of `warships.mix` over every ship type,
+    /// unlocks aside. Needs a timeline. Sets `scouts_seen`, so the Space screen shows them.
+    /// Marks the game accelerated.
+    Warships { count: u32 },
+    /// Moves the calendar to the arrival's eve (232, a debug timeline), nothing played in
+    /// between; the swarm comes the next day. Needs a timeline before its arrival.
+    ToArrival,
 }
 
 /// The career's debug boost (`Cheat::Boost`): factors, 1 = off.

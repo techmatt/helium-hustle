@@ -21,7 +21,7 @@ fn stage_types(r: &Rules, name: &str) -> Vec<String> {
 }
 
 fn start(ships: Vec<String>, seed: u64) -> BattleStart {
-    BattleStart { ships, combat_strength: Fx::ONE, swarm_strength: Fx::ONE, seed }
+    BattleStart { ships, hull: Vec::new(), combat_strength: Fx::ONE, swarm_strength: Fx::ONE, seed, wave: 0, extra: Vec::new() }
 }
 
 #[test]
@@ -129,22 +129,22 @@ fn no_fleet_loses_at_once() {
     assert_eq!((res.outcome.as_str(), res.wave, res.ticks), ("lost", 0, 1));
 }
 
-/// The bars (209): about 10 early ships fall on an early wave; about 30 of the full set
-/// beat the mothership on most seeds.
+/// The bars (209, 232's three waves played straight through, no repair between): 10 early
+/// ships fall in wave 1; 160 of the full set beat the mothership on most seeds.
 #[test]
 fn the_bars_hold() {
     let r = rules();
     let early = first_ships(&r.cfg, &stage_types(&r, "early"), 10);
-    let full = first_ships(&r.cfg, &all_types(&r), 30);
+    let full = first_ships(&r.cfg, &all_types(&r), 160);
     let (mut fell_early, mut won) = (0, 0);
     for seed in 1..=20 {
         let a = play(&r, &start(early.clone(), seed)).unwrap();
-        fell_early += u32::from(a.outcome == "lost" && a.wave <= 3);
+        fell_early += u32::from(a.outcome == "lost" && a.wave <= 1);
         let b = play(&r, &start(full.clone(), seed)).unwrap();
         won += u32::from(b.outcome == "won");
     }
-    assert!(fell_early >= 18, "10 early ships fell by wave 3 on {fell_early} of 20");
-    assert!(won >= 14, "30 ships of the full set won on {won} of 20");
+    assert!(fell_early == 20, "10 early ships fell in wave 1 on {fell_early} of 20");
+    assert!(won >= 14, "160 ships of the full set won on {won} of 20");
 }
 
 #[test]
@@ -167,4 +167,20 @@ fn a_lost_battle_plays_out_the_fall() {
     assert!(near(&b) > at_loss && near(&b) == b.units.len(), "the swarm reaches Earth");
     assert_eq!(b.result().outcome, before.outcome, "the result stands");
     assert!(b.shots.is_empty());
+}
+
+/// A wave's entries must suit its pattern: one point, 2 to 3 vectors, a spread of 8 or more.
+#[test]
+fn a_wave_with_the_wrong_entries_for_its_pattern_is_refused() {
+    for (from, to) in [
+        (r#""pattern": "point", "entries": 1"#, r#""pattern": "point", "entries": 2"#),
+        (r#""pattern": "vectors", "entries": 3"#, r#""pattern": "vectors", "entries": 4"#),
+        (r#""pattern": "spread", "entries": 12"#, r#""pattern": "spread", "entries": 3"#),
+    ] {
+        assert_eq!(BATTLE.matches(from).count(), 1, "{from}");
+        let Err(e) = Rules::from_json(&BATTLE.replace(from, to)) else { panic!("{to}: loaded") };
+        assert!(e.contains("takes"), "{to}: {e}");
+    }
+    let two = BATTLE.replace(r#""pattern": "vectors", "entries": 3"#, r#""pattern": "vectors", "entries": 2"#);
+    assert!(Rules::from_json(&two).is_ok(), "two vectors are fine");
 }

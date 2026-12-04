@@ -18,7 +18,6 @@
 use serde::{Deserialize, Serialize};
 
 use super::config::{BattleConfig, Size, Stage};
-use super::BattleStart;
 use crate::fx::Fx;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -132,16 +131,24 @@ pub fn first_ships(cfg: &BattleConfig, unlocked: &[String], n: usize) -> Vec<Str
     BuildOrder::new(weights).take(n).map(String::from).collect()
 }
 
-/// The ship types Earth's production may build in the game (`warships.stage`'s).
-pub fn warship_types(cfg: &BattleConfig) -> Vec<String> {
-    cfg.fleet.stages.iter().find(|s| s.name == cfg.warships.stage).map(|s| s.types.clone()).unwrap_or_default()
-}
-
-/// The battle at Act 2's arrival (216; 225): the timeline's own warships, in the order
-/// they joined, at the config's combat strength; the swarm at the strength its intel
-/// gives; the timeline's battle seed (`TimelineEnd::battle_seed`).
-pub fn arrival_start(cfg: &BattleConfig, ships: &[String], swarm_strength: Fx, seed: u64) -> BattleStart {
-    BattleStart { ships: ships.to_vec(), combat_strength: cfg.warships.combat_strength, swarm_strength, seed }
+/// The type Earth's production builds next in the game (232): of the `open` types, the one
+/// furthest behind its share of `warships.mix` (the least `(built + 1) / weight`, so the
+/// fleet keeps the mix's proportions as types open and ships are lost; ties to the earlier
+/// type in the config). `built` counts each type in the fleet now. None with no type open.
+pub fn next_type(cfg: &BattleConfig, open: &[String], built: &std::collections::BTreeMap<String, u32>) -> Option<String> {
+    let mut best: Option<(&str, u64, u64)> = None; // (type, built + 1, weight)
+    for s in cfg.ships.iter().filter(|s| open.contains(&s.id)) {
+        let w = u64::from(cfg.warships.mix.get(&s.id).copied().unwrap_or(0));
+        if w == 0 {
+            continue;
+        }
+        let n = u64::from(built.get(&s.id).copied().unwrap_or(0)) + 1;
+        // n / w < bn / bw, without division.
+        if best.is_none_or(|(_, bn, bw)| n * bw < bn * w) {
+            best = Some((s.id.as_str(), n, w));
+        }
+    }
+    best.map(|b| b.0.to_string())
 }
 
 pub fn build_fleet(cfg: &BattleConfig, input: &FleetInput) -> Result<Fleet, String> {

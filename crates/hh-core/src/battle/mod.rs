@@ -1,17 +1,18 @@
 //! The Act 2 space battle (209): a pure, seeded function of the starting fleet. The game's
-//! rules never play it: at the arrival the fall is the rule, and the view replays the
-//! battle from the timeline's record (its warships, the swarm's intel, a seed); the
-//! cheats-only mock (through hh-wasm) and `hh-sim battle` play it too. The game's rules do
-//! read its config's rows ([`shipped`]): the scouts, Earth's warships and the sites of the
-//! calendar's scout fight (225, the `scouts` module). Spec: docs/ui/battle.md.
+//! rules play it (232): each of the arrival's waves is one battle of one wave (the
+//! `arrival` module), whose start the timeline records and the view replays; the
+//! cheats-only mock (through hh-wasm) and `hh-sim battle` play every wave in turn. The
+//! game's rules also read its config's rows ([`shipped`]): the scouts, Earth's warships and
+//! the sites of the calendar's scout fight (225, the `scouts` module, at a day's coarse
+//! step: [`coarse_hit`]). Spec: docs/ui/battle.md.
 //!
 //! The field is a plane with Earth at the origin. Humanity's ships start splayed in rings
 //! round Earth (`formation`); enemies arrive in waves at the field's edge. Each tick every
 //! unit's ready abilities fire on what is in their reach (damage is instant; a missile is
 //! only drawn), the dead are removed, then everyone moves: humanity's ships close until an
 //! enemy is in reach (never past the leash) and go home when none is left; the enemy closes
-//! on the nearest of humanity's ships. One loss: humanity's ships all gone. One win: the
-//! mothership destroyed.
+//! on the nearest of humanity's ships. One loss: humanity's ships all gone. A win: the
+//! mothership destroyed, or (a one-wave battle) its wave wiped out.
 
 pub mod config;
 pub mod fleet;
@@ -108,17 +109,28 @@ pub fn shipped() -> &'static Rules {
 pub const SHIPPED_JSON: &str = include_str!("../../../../configs/battle.json");
 
 /// What humanity has when the battle starts: everything that decides it.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BattleStart {
     /// Ship type ids, in the order they joined (the formation fills in this order).
     pub ships: Vec<String>,
+    /// Each ship's hull as the battle starts (232: a ship the last wave hurt and the
+    /// calendar hasn't fully mended), at most its full hull; empty: every ship whole.
+    #[serde(default)]
+    pub hull: Vec<Fx>,
     /// Multiplies humanity's hull and every ability's strength (offense and defense).
     pub combat_strength: Fx,
     /// Multiplies the enemy's hull and every ability's strength: the swarm's intel
     /// against human ships (225, the `scouts` module; 1 in the mock unless set).
     pub swarm_strength: Fx,
     pub seed: u64,
+    /// The one wave this battle plays (232: each arrival wave is its own battle, the
+    /// `arrival` module), 1-based; 0 (the mock, the sweeps): every wave in turn.
+    #[serde(default)]
+    pub wave: u32,
+    /// Units the swarm's intel adds to each wave it plays (232).
+    #[serde(default)]
+    pub extra: Vec<config::WaveUnits>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -241,11 +253,22 @@ pub fn new_battle(rules: &Rules, start: &BattleStart) -> Result<Battle, String> 
             _ => Err(format!("battle: unknown ship type {id:?}")),
         })
         .collect::<Result<_, _>>()?;
+    let waves = len_u32(rules.cfg.waves.list.len());
+    if start.wave > waves {
+        return Err(format!("battle: no wave {} (the config has {waves})", start.wave));
+    }
+    if !start.hull.is_empty() && start.hull.len() != defs.len() {
+        return Err("battle: hull needs one value a ship, or none".into());
+    }
+    if start.extra.iter().any(|u| rules.def_index(&u.unit).is_none_or(|d| rules.defs[d].human)) {
+        return Err("battle: extra names an unknown enemy".into());
+    }
     let mut b = Battle {
         start: start.clone(),
         tick: 0,
         units: Vec::new(),
-        wave: 0,
+        // A one-wave battle's next wave is that one.
+        wave: start.wave.saturating_sub(1),
         wave_arrived_at: 0,
         wave_size: 0,
         wave_killed: 0,
@@ -263,11 +286,36 @@ pub fn new_battle(rules: &Rules, start: &BattleStart) -> Result<Battle, String> 
         next_id: 1,
         rng: Stream::new(start.seed, "battle_waves"),
     };
-    for (&d, (x, y)) in defs.iter().zip(formation(rules, &defs)) {
-        let hull = rules.defs[d].hull * start.combat_strength;
-        add_unit(rules, &mut b, d, (x, y), hull, 0, (x, y), 0);
+    for (k, (&d, (x, y))) in defs.iter().zip(formation(rules, &defs)).enumerate() {
+        let full = rules.defs[d].hull * start.combat_strength;
+        add_unit(rules, &mut b, d, (x, y), full, 0, (x, y), 0);
+        // A hurt ship starts with what it has left (never above full, never at 0).
+        if let Some(&h) = start.hull.get(k) {
+            b.units[k].hp = h.min(full).max(Fx::EPSILON);
+        }
     }
     Ok(b)
+}
+
+/// The battle's fire at a coarse step (232, the calendar's scout fight): what a ship of type
+/// `ship` deals over `seconds` to a lone target in reach, at `combat_strength`. With one
+/// target, each attack's shot gives it `per_target` every `period` ticks, so over the step
+/// it deals `strength × seconds / targets` (its strength is spread over `targets`, and only
+/// one is there); repair deals nothing. The swarm's strength is the caller's (it makes the
+/// target that much tougher).
+pub fn coarse_hit(rules: &Rules, ship: &str, combat_strength: Fx, seconds: Fx) -> Fx {
+    let Some(d) = rules.def_index(ship).map(|d| &rules.defs[d]) else { return Fx::ZERO };
+    let per_second = d
+        .abilities
+        .iter()
+        .filter(|a| a.kind != AbilityKind::Repair)
+        .fold(Fx::ZERO, |sum, a| sum + a.strength.mul_ratio(1, i64::from(a.targets.max(1))));
+    per_second * combat_strength * seconds
+}
+
+/// A ship's full hull in a battle at `combat_strength`: its row's hull times it.
+pub fn full_hull(rules: &Rules, ship: &str, combat_strength: Fx) -> Fx {
+    rules.def_index(ship).map_or(Fx::ZERO, |d| rules.defs[d].hull * combat_strength)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -305,15 +353,23 @@ fn spawn_wave(rules: &Rules, b: &mut Battle) {
     let cfg = &rules.cfg;
     b.wave += 1;
     let w = &cfg.waves.list[b.wave as usize - 1];
+    // The pattern (232): the entries evenly round the edge from a seeded turn, each nudged
+    // by up to a quarter of the spacing, so one point, a few vectors and a spread ring
+    // read apart.
+    let spacing = Fx::ONE.mul_ratio(1, i64::from(w.entries));
+    let nudge = spacing.mul_ratio(1, 4);
+    let first = b.rng.fx_in(Fx::ZERO, Fx::ONE);
     let entries: Vec<(Fx, Fx)> = (0..w.entries)
-        .map(|_| {
-            let turn = b.rng.fx_in(Fx::ZERO, Fx::ONE);
+        .map(|e| {
+            let turn = first + spacing.mul_int(i64::from(e)) + b.rng.fx_in(-nudge, nudge);
+            let turn = turn - Fx::from_int(turn.floor_int());
             math::on_circle(cfg.field.entry_radius, turn)
         })
         .collect();
-    let total: u32 = w.units.iter().map(|u| u.count).sum();
+    let units: Vec<config::WaveUnits> = w.units.iter().chain(&b.start.extra).cloned().collect();
+    let total: u32 = units.iter().map(|u| u.count).sum();
     let mut k = 0u32;
-    for wu in &w.units {
+    for wu in &units {
         let def = rules.def_index(&wu.unit).expect("checked at load");
         for _ in 0..wu.count {
             let e = k % w.entries;
@@ -335,7 +391,8 @@ fn spawn_wave(rules: &Rules, b: &mut Battle) {
     b.wave_size = total;
     b.wave_killed = 0;
     b.cleared = false;
-    b.next_wave_at = (b.wave < len_u32(cfg.waves.list.len())).then(|| b.tick + cfg.waves.max_wave_ticks);
+    let more = b.start.wave == 0 && b.wave < len_u32(cfg.waves.list.len());
+    b.next_wave_at = more.then(|| b.tick + cfg.waves.max_wave_ticks);
 }
 
 fn len_u32(n: usize) -> u32 {
@@ -557,6 +614,11 @@ pub fn step(rules: &Rules, b: &mut Battle) {
     } else if !b.cleared && !b.units.iter().any(|u| !u.human) {
         b.cleared = true;
         b.next_wave_at = b.next_wave_at.map(|t| t.min(b.tick + rules.cfg.waves.gap_ticks));
+        // A one-wave battle (232) is won once its wave is wiped out.
+        if b.start.wave > 0 {
+            b.outcome = Some(Outcome::Won);
+            b.ended_at = Some(b.tick);
+        }
     }
 }
 
@@ -597,13 +659,26 @@ impl Battle {
     }
 }
 
-/// A whole battle without the view, to its end or `max_ticks`.
-pub fn play(rules: &Rules, start: &BattleStart) -> Result<BattleResult, String> {
+/// A whole battle without the view, to its end or `max_ticks`: its last state.
+pub fn play_out(rules: &Rules, start: &BattleStart) -> Result<Battle, String> {
     let mut b = new_battle(rules, start)?;
     while b.outcome.is_none() && b.tick < rules.cfg.max_ticks {
         step(rules, &mut b);
     }
-    Ok(b.result())
+    Ok(b)
+}
+
+/// A whole battle without the view, to its end or `max_ticks`.
+pub fn play(rules: &Rules, start: &BattleStart) -> Result<BattleResult, String> {
+    play_out(rules, start).map(|b| b.result())
+}
+
+impl Battle {
+    /// Each of humanity's ships left, by its place in `start.ships`, with its hull.
+    pub fn survivors(&self) -> Vec<(usize, Fx)> {
+        // Ships take ids 1..=n in the start's order, before any enemy.
+        self.units.iter().filter(|u| u.human).map(|u| (u.id as usize - 1, u.hp)).collect()
+    }
 }
 
 /// A unit as the view draws it: `[id, def, x, y, hp, max_hp, wave, awake]`.

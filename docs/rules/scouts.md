@@ -15,9 +15,11 @@ a wave, production, scouts' jumps, warships' targets and trips, fire, intel, Ear
 
 **Units are battle rows.** A scout type is an enemy row of `configs/battle.json` with `"scout":
 true` and no abilities: **Scout** (small and fast) and **Surveyor** (bigger, slower). A scout
-has no weapons: it never harms Earth or its ships. Earth's warships are the battle's ship rows
-of `warships.stage`. The calendar reads these rows (`battle::shipped`, the file built in) by
-two conversions, below.
+has no weapons: it never harms Earth or its ships. Earth's warships are the battle's ship rows:
+`warships.start` (Picket, Cutter) from the start, the others once an Earth Tech `ship` row
+opens them (232, [earth_tech.md](earth_tech.md)). The calendar reads these rows
+(`battle::shipped`, the file built in) by two conversions, below, so a scout fight and the
+arrival's battle play the same rows.
 
 **Waves.** The first comes on `first_year`'s first day, every timeline. Each next one comes a
 drawn number of days later, `wave_gap_min_years` to `wave_gap_max_years` years; none comes on
@@ -47,9 +49,10 @@ its first day. Each day Earth banks `K × fill / days_per_year` ship points, `fi
 concern over `concern_max`; `K = ship_points_per_year + Σ track points ×
 ship_points_per_track` is Earth industry (the Industry track: Earth industry is Earth Tech's,
 [earth_tech.md](earth_tech.md)). The battle screen shows `K` with the output `K × fill` beside
-it. While the points cover the next ship's `cost` it is built: the warships' stage mix in its build
-order (209's smooth weighted round robin, [../ui/battle.md](../ui/battle.md)), each new ship at
-the first site (low orbit). The fleet is cumulative. **Shipyards** are display only:
+it. While the points cover the next ship's `cost` it is built: of the open types, the one
+furthest below its share of `warships.mix` in the fleet as it stands (least (count + 1) /
+weight; a tie to the type listed first: `battle::fleet::next_type`), each new ship at the
+first site (low orbit) at its row's full hull. The fleet is cumulative. **Shipyards** are display only:
 `max(1, round(K × fill × yard_years / the next ship's cost))`.
 
 **Targeting** is automatic; the player never directs a ship. A ship keeps its scout while it
@@ -59,20 +62,24 @@ off, by its own speed as above; a ship under way finishes its leg first.
 
 **Fire.** Each warship at rest at a landed scout's site takes off its hull a day: its attacks'
 strength over their targets (a second's fire on one target), times `warships.combat_strength`
-and `fight_seconds_per_day`, all divided by the swarm's strength. A scout at 0 is destroyed.
+and `fight_seconds_per_day`, all divided by the swarm's strength (`battle::coarse_hit`, the
+battle's own numbers at a coarse step). A scout at 0 is destroyed. Scouts never fire back, so a
+warship's hull only falls at the arrival.
 
 **Intel.** After the fire, intel rises by `intel_per_scout_day` for each scout here. Its rank is
 `floor(intel / intel_per_rank)`; the swarm's strength against human ships is
 `intel_rank_mult ^ rank` (exact in `Fx`). It divides the calendar's fire, and at the arrival it
 multiplies the swarm's hull and every ability's strength.
 
-**The arrival.** The fall stays the rule ([timeline.md](timeline.md)). The timeline's record
-keeps its warships, intel rank, swarm strength and scouts (each one's outcome, `here` for those
-left); the view's arrival battle plays those warships against the waves at that strength.
-Arrival wave 2 carries a Scout and wave 4 a Surveyor (`configs/battle.json`).
+**The arrival** (232): the fleet fights the swarm's three waves, each a tick battle of the
+battle rows, and production and the calendar's repair go on between them
+([arrival.md](arrival.md)). Intel's strength scales the waves' hull and fire, and its rank adds
+units. The timeline's record keeps its waves, the warships that met the arrival, intel rank,
+swarm strength and scouts (each one's outcome, `here` for those left). Arrival wave 2 carries a
+Scout and wave 3 a Surveyor (`configs/battle.json`).
 
-**What carries.** A retirement changes nothing here: the gap runs it day by day (Earth Tech
-doesn't grow in the gap, so `K` holds through it); what the gap's days note (a wave, an
+**What carries.** A retirement changes nothing here: the gap runs it day by day (Earth Tech's
+tracks grow in the gap, so `K` rises through it, and a `ship` row may open a type); what the gap's days note (a wave, an
 escape, an upgrade reached) opens the new run's Recent Activity, dated its day 0. A fall wipes it with the timeline: scouts,
 intel, fleet, points, concern; the next timeline's first wave is due on `first_year` again, and
 its concern bar starts at `concern_start` on its first day. The first
@@ -120,6 +127,7 @@ None: scouts, production and targeting run on their own.
 ## Content
 
 `configs/battle.json`: the `scout` and `surveyor` enemy rows, the 7 `sites` (low orbit, high
-orbit, L1, the Moon, L2, L4, L5) and `warships` (stage, combat strength); `content/scenes.json`:
+orbit, L1, the Moon, L2, L4, L5) and `warships` (combat strength, the start's types, the
+build mix); `content/scenes.json`:
 `scouts_first`, `scouts_return`, `scouts_wave`; `content/nav.json`: the `space` tile. Fixed in
 code (`scouts.rs`): the `scouts_seen` flag and new ships at the first site.

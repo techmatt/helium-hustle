@@ -8,9 +8,9 @@ use std::collections::BTreeMap;
 
 use crate::battle;
 use crate::fx::Fx;
-use crate::modules::scouts;
+use crate::modules::{arrival, earth_tech, scouts};
 use crate::rules::Rules;
-use crate::state::{GameState, ScoutGone};
+use crate::state::{GameState, ScoutGone, WaveFight};
 
 #[derive(Debug, Clone, Serialize)]
 pub struct SwarmView {
@@ -49,10 +49,28 @@ pub struct SwarmView {
     pub shipyards: u32,
     /// Warships by type id (alphabetical).
     pub fleet: BTreeMap<String, u32>,
+    /// The warship types production may build now (232: the start's and those Earth Tech
+    /// opened), in the battle config's order.
+    pub open: Vec<String>,
     pub sites: Vec<SiteView>,
     pub scouts: Vec<ScoutView>,
     pub ships: Vec<WarshipView>,
     pub gone: Vec<ScoutGone>,
+    /// The battle at the arrival (232, arrival.md).
+    pub battle: ArrivalView,
+}
+
+/// The arrival's battle: begun, the day the next wave comes, the waves in all, the
+/// calendar's repair (days to mend a ship from no hull to full) and the gap between waves,
+/// and each wave fought (the view replays the newest).
+#[derive(Debug, Clone, Serialize)]
+pub struct ArrivalView {
+    pub begun: bool,
+    pub next: Option<u64>,
+    pub waves: u32,
+    pub repair_days: i64,
+    pub gap_days: u64,
+    pub fights: Vec<WaveFight>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -92,6 +110,9 @@ pub struct WarshipView {
     pub depart: u64,
     pub land: u64,
     pub target: Option<u32>,
+    /// Hull left and full (232: an arrival wave hurts it, the calendar mends it).
+    pub hull: Fx,
+    pub max_hull: Fx,
 }
 
 /// From a scout's first coming in the career (`scouts::SEEN_FLAG`) while a timeline runs.
@@ -107,7 +128,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
     let rank = scouts::rank(r, sw.intel);
     let strength = scouts::strength(r, rank);
     let dpy = r.p.economy.days_per_year;
-    let next_ship = sw.concern_since.and_then(|_| scouts::next_ship(sw.ships.len()));
+    let next_ship = sw.concern_since.and_then(|_| scouts::next_ship(g, &sw.ships));
     let mut fleet: BTreeMap<String, u32> = BTreeMap::new();
     for w in &sw.ships {
         *fleet.entry(w.kind.clone()).or_insert(0) += 1;
@@ -167,13 +188,31 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         next_ship,
         shipyards: scouts::shipyards(r, g),
         fleet,
+        open: earth_tech::open_ships(g),
         sites: cfg.sites.iter().map(|s| SiteView { id: s.id.clone(), name: s.name.clone(), x: s.x, y: s.y }).collect(),
         scouts: scouts_view,
         ships: sw
             .ships
             .iter()
-            .map(|w| WarshipView { kind: w.kind.clone(), from: w.from, site: w.site, depart: w.depart, land: w.land, target: w.target })
+            .map(|w| WarshipView {
+                kind: w.kind.clone(),
+                from: w.from,
+                site: w.site,
+                depart: w.depart,
+                land: w.land,
+                target: w.target,
+                hull: w.hull,
+                max_hull: arrival::full_hull(&w.kind),
+            })
             .collect(),
         gone: sw.gone.clone(),
+        battle: ArrivalView {
+            begun: t.battle.begun,
+            next: t.battle.next,
+            waves: cfg.waves.list.len() as u32,
+            repair_days: r.p.arrival.repair_days,
+            gap_days: arrival::gap_days(r),
+            fights: t.battle.fights.clone(),
+        },
     })
 }

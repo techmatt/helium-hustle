@@ -32,19 +32,22 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
   **gap**, `G = C.gap_days`: ideology scores and adversary pressure decay through `G` days
   (`career::gap`), and `G` is added to the timeline day (`timeline::on_retire`). So **the gap
   is only a decay interval in Act 1, and spends calendar time from the swarm's discovery on**.
-  No boredom, production or run day passes in it. **Draft** (the length a placeholder).
+  No boredom or run day passes in it; Earth Tech's tracks gain `G` days of passive growth
+  (232). From the arrival `G = 0` and only a forced retirement happens. **Draft** (the length
+  a placeholder).
 - **The calendar.** `t` is the calendar day: days since the first day of `T.start_year`, so
   the year is `T.start_year + floor(t / days_per_year)`. `day_of(y) = (y − T.start_year) ×
   days_per_year`. **Draft.**
 - **A timeline** starts the day quest 1.6's Deep Space Telescope first completes (timeline 1,
   mid-run, at `t0 = day_of(T.act2_year)`), and afterward on the tick the one before ends (at
-  `t0 = 0`). It ends on the first tick with `t ≥ A` (`timeline::tick`, the day's last step,
-  after retirement), unless that arrival is repelled (once a game, from Act 3: `A` becomes
-  `t + T.return_days`) or is a super timeline's victory; the player's `begin_super_timeline`
-  also ends it, between ticks. At a timeline's start `A = day_of(T.arrival_year) / strength`,
+  `t0 = 0`). On the first tick with `t ≥ A` (`timeline::tick`, the day's last step, after
+  retirement) the swarm arrives, unless that arrival is repelled (once a game, from Act 3: `A`
+  becomes `t + T.return_days`) or is a super timeline's victory; the timeline then ends at the
+  arrival (below): fallen, or won by `A + 2W`. The player's `begin_super_timeline` also ends
+  it, between ticks. At a timeline's start `A = day_of(T.arrival_year) / strength`,
   strength 1, or `T.entangle_mult` in timelines after the repel; a super timeline's is
   `T.super_arrival_days`; never below `t0 + 1`. Nothing else moves `A`. **Draft.**
-- **A temporal reset** (a timeline's end: the fall) sets the clocks as the table says: the
+- **A temporal reset** (a timeline's end: a fall or a win) sets the clocks as the table says: the
   `Career` state restarts at run 1, so retirements, career days, gap days and the longest run
   (so boredom resilience) go, and `timeline` projects with them (so the AI Consciousness Act's
   multiplier; a super timeline keeps them), and the timeline's Earth Tech (Boredom
@@ -169,7 +172,7 @@ Rules: [rules/scouts.md](rules/scouts.md). `S.` is `modules.scouts.params.`; the
   with no Nationalist rank.
 - **Fleet.** `K = S.ship_points_per_year + S.ship_points_per_track · P` ship points a year of
   Earth industry, `P` the Industry track's points (it rises `passive_per_day × 365` a year on
-  its own, frozen in a gap); the output is `K·f(t)`. With `c` the mix's mean ship cost, at a
+  its own, a gap too); the output is `K·f(t)`. With `c` the mix's mean ship cost, at a
   full bar `r = K / c` ships a year and `N(t) ≈ ⌊r·t⌋`; timeline 1's ramp costs about
   `r · (1 − S.concern_start) · t_full / 2` ships against a full bar from the first wave.
   Shipyards shown: `K · f · S.yard_years / c`.
@@ -187,6 +190,17 @@ Rules: [rules/scouts.md](rules/scouts.md). `S.` is `modules.scouts.params.`; the
   years of a wave's life.
 - **Intel** after a wave of `k` living `T` years: `k · T · 365 · S.intel_per_scout_day`;
   its rank `⌊intel / S.intel_per_rank⌋`. A fall zeroes it.
+
+## Arrival (draft: the `arrival` module, 232)
+
+Rules: [rules/arrival.md](rules/arrival.md); `R.` is `modules.arrival.params.`. Wave `i` (1
+to 3) comes on day `A + (i − 1)·W`, `W = max(1, round(R.wave_gap_repairs · R.repair_days))`.
+A ship mends `H / R.repair_days` a day, `H` its full hull, so between waves it gains
+`R.wave_gap_repairs · H`: whole again from half its hull or better. The fleet a wave meets is
+the last one's survivors plus `K·f·W / 365 / c` new ships. Intel at rank `n` makes the swarm
+`S.intel_rank_mult^n` strong and adds `min(R.intel_extra_cap, n · Σ R.intel_extra)` units a
+wave. Targets (232's defaults; the read is `tests/arrival_read.rs`): timeline 1's own fleet
+falls in wave 1; a fleet of every type a few times its size wins.
 
 ## Matt's targets (2026-12-01): targets, not built rules
 

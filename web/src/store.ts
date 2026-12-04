@@ -29,6 +29,7 @@ import {
   type Stamped,
   type StoryView,
   type View,
+  type WaveFight,
 } from './engine';
 import { fillRate } from './format';
 import {
@@ -107,6 +108,9 @@ export interface Store {
   summary: LastRun | null;
   /** A fall being shown (216): its battle, its story, then its timeline summary. */
   fall: Fall | null;
+  /** An arrival wave Earth's fleet beat (232) being replayed; the clock is held until its
+   * Continue, then plays on at the speed before it. */
+  wave: WaveFight | null;
   /** The ended run's view, shown behind its summary until Continue (kept over a reload:
    * its state is saved with the summary). */
   backdrop: View | null;
@@ -153,6 +157,8 @@ let clickTimer: number | null = null;
 let clickKey = '';
 /** The last speed other than pause. */
 let resumeSpeed: Speed = 1;
+/** The speed an arrival wave's replay resumes (232): the one it held, 1 after a reload. */
+let waveResume: Speed = 1;
 let baselineRun = -1;
 /** The ended run's last state, when the ticks or action just played retired it, for the
  * next refresh (the summary's backdrop). */
@@ -190,6 +196,7 @@ export const store: Store = {
   notice: null,
   summary: null,
   fall: null,
+  wave: null,
   backdrop: null,
   summaryBase: null,
   fresh: new Set(),
@@ -239,7 +246,7 @@ const CLICK_MS = 700;
 /** What holds the clock now: a press by hand changes it, and the next press waits its
  * full moment again. */
 function heldKey(): string {
-  return `${store.summary ? store.summary.run : ''}:${store.storyPages.length}:${store.fall?.phase ?? ''}`;
+  return `${store.summary ? store.summary.run : ''}:${store.storyPages.length}:${store.fall?.phase ?? ''}:${store.wave?.wave ?? ''}`;
 }
 
 function scheduleClickThrough(): void {
@@ -258,7 +265,7 @@ function clickThrough(): void {
   // A Continue's own setSpeed(1) records 1: the speed to resume is read first.
   const resume = speedBeforeHold;
   if (store.summary) continueAfterRetirement();
-  else if (store.fall?.phase === 'battle') return;
+  else if (store.fall?.phase === 'battle' || store.wave) return;
   else if (store.storyPages.length > 0) nextStoryPage();
   else if (store.fall) continueAfterFall();
   if (!held()) setSpeed(resume);
@@ -345,7 +352,7 @@ function tell(v: View, mode: 'load' | 'intro' | 'play'): void {
 
 /** Queues modal pages, pausing the clock (the run summary, if open, already holds it). */
 function openStory(pages: StoryPage[]): void {
-  const first = store.storyPages.length === 0 && !store.summary && !store.fall;
+  const first = store.storyPages.length === 0 && !store.summary && !store.fall && !store.wave;
   // The modal comes up under a pointer that was aiming at something else: a click just
   // after (a card's double-click, a quick next click) must not read its first page away.
   if (first) movedAt = performance.now();
@@ -589,6 +596,7 @@ export let gameEpoch = 0;
 function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load' : 'play'): void {
   const before = store.view?.run;
   const endedBefore = store.view?.saga.ended;
+  const wavesBefore = store.view ? (store.view.swarm?.battle.fights.length ?? 0) : undefined;
   const v = engine.view(game.state);
   store.view = v;
   // Only the redraw after ticks has lines run; after an action or a load the queues may differ.
@@ -622,11 +630,22 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
   if (endedBefore !== undefined && v.saga.ended > endedBefore && v.saga.last_end && !reset && !pilotRunning()) {
     // A fall (216): the battle at the arrival takes over, then the fall's story, then the
     // timeline summary; the clock is held throughout and Continue plays on at 1x.
-    store.fall = { phase: v.saga.last_end.end.battle_seed !== null ? 'battle' : 'summary', summary: v.saga.last_end };
+    store.fall = { phase: v.saga.last_end.end.battles.length > 0 ? 'battle' : 'summary', summary: v.saga.last_end };
+    store.wave = null;
     movedAt = performance.now();
     holdClock();
     resumeSpeed = 1;
     playlog.log('fall', { timeline: v.saga.last_end.end.number, year: v.saga.last_end.end.year, outcome: v.saga.last_end.end.outcome });
+    save();
+  }
+  const fights = v.swarm?.battle.fights ?? [];
+  if (wavesBefore !== undefined && v.saga.ended === endedBefore && fights.length > wavesBefore && !reset && !pilotRunning()) {
+    // An arrival wave beaten (232): its battle takes over; Continue plays on as before.
+    store.wave = fights[fights.length - 1];
+    movedAt = performance.now();
+    const was = holdClock();
+    if (was !== 0) waveResume = was;
+    playlog.log('arrival_wave', { wave: store.wave.wave, outcome: store.wave.outcome });
     save();
   }
   // The ended run's last day first: an event that fired in the wake that retired the run
@@ -709,6 +728,10 @@ function runTicks(ticks: number, toQuest = true): void {
   // A fall (216) starts a new timeline at run 1: it stops a jump as a retirement does.
   const ended = store.view.saga.ended;
   const fell = () => (head().saga?.ended ?? 0) !== ended;
+  // An arrival wave fought (232) stops it too: its battle takes over on its day.
+  const fights = () => head().saga?.timeline?.battle?.fights?.length ?? 0;
+  const fought = fights();
+  const waved = () => fights() !== fought;
   let lines: LinesRun | null = null;
   while (ticks > 0) {
     // The autoplayer's look falls due before the next tick: it acts, then the days go on
@@ -740,7 +763,7 @@ function runTicks(ticks: number, toQuest = true): void {
     // The run ended on this chunk's last tick (nothing changed before it, or the chunk
     // would have stopped there): its last day's state, again, for the summary's backdrop.
     if (r.stopped && head().career.run_number !== run) endedState = r.ran > 1 ? engine.advanceRun(pre, r.ran - 1).state : pre;
-    if (r.stopped && (toQuest || head().career.run_number !== run || fell())) break;
+    if (r.stopped && (toQuest || head().career.run_number !== run || fell() || waved())) break;
   }
   if (performance.now() - lastSave > SAVE_EVERY_MS) save();
   ranLines = lines;
@@ -776,6 +799,7 @@ function currentSave(): Save {
     speed: clock.speed,
     summary: store.summary,
     fall: store.fall,
+    wave: store.wave,
     summaryBase: store.summaryBase,
     backdrop: (store.summary && backdropState) || null,
     resumeSpeed,
@@ -805,7 +829,7 @@ interface StateHead {
   career: { run_number: number };
   run: { day: number };
   /** Absent before the swarm's reveal. */
-  saga?: { ended?: number };
+  saga?: { ended?: number; timeline?: { battle?: { fights?: unknown[] } } | null };
 }
 
 function head(): StateHead {
@@ -883,8 +907,10 @@ export function newGame(seed: string, scenario: Scenario | null, why = 'new game
   clearSummary();
   store.storyPages = [];
   replaying = false;
-  // The old game's fall (its battle, story or summary) goes with it (216's review).
+  // The old game's fall (its battle, story or summary) goes with it (216's review), and a
+  // wave's replay.
   store.fall = null;
+  store.wave = null;
   clearTold(told);
   save();
   refresh(true, 'intro');
@@ -959,7 +985,8 @@ export function act(action: Action): boolean {
   // play into the new run unseen. So does the story modal.
   if (held() || pilotBusy()) {
     // A debug button pressed under one used to do nothing, silently (124): say why.
-    if (action.type === 'cheat' && !pilotRunning()) setNotice(`Cheat refused: close the ${store.summary ? 'run summary' : store.fall ? 'fall' : 'popup'} first.`);
+    if (action.type === 'cheat' && !pilotRunning())
+      setNotice(`Cheat refused: close the ${store.summary ? 'run summary' : store.fall ? 'fall' : store.wave ? 'battle' : 'popup'} first.`);
     return false;
   }
   const run = store.view.run;
@@ -1057,7 +1084,7 @@ function clearSummary(): void {
 
 /** Something holds the clock: a run summary, story page or fall open. */
 function held(): boolean {
-  return !!store.summary || store.storyPages.length > 0 || !!store.fall;
+  return !!store.summary || store.storyPages.length > 0 || !!store.fall || !!store.wave;
 }
 
 /** The last story page was read: a fall goes on to its timeline summary; otherwise play on
@@ -1081,6 +1108,21 @@ export function arrivalBattleDone(): void {
   playlog.log('arrival_battle_done');
   save();
   emit();
+}
+
+/** An arrival wave's battle is over (its Continue, 232): the calendar plays on at the speed
+ * before it, after any story pages the same day queued behind it (they resume at it). */
+export function waveBattleDone(): void {
+  if (stoodDown || !store.wave) return;
+  movedAt = performance.now();
+  store.wave = null;
+  playlog.log('arrival_wave_done');
+  if (store.storyPages.length > 0) {
+    speedBeforeStory = waveResume;
+    emit();
+    return;
+  }
+  setSpeed(waveResume);
 }
 
 /** Closes the timeline summary: the new timeline plays on at 1x. */
@@ -1383,7 +1425,8 @@ export function start(): void {
       // A run summary left open is still open, and so is a fall.
       store.summary = s.summary ?? null;
       store.fall = s.fall ?? null;
-      if (store.fall) {
+      store.wave = s.wave ?? null;
+      if (store.fall || store.wave) {
         clock.speed = 0;
         store.speed = 0;
       }

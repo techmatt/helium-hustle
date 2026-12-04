@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **70** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **71** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -32,10 +32,11 @@ table is generated from `REGISTRY` and the baseline (`hh-sim params --write`; a 
 | `events` | `arc1` | [events.md](events.md) | The quest chain, side quests and one-off events, with their unlocks. |
 | `achievements` | `arc1` | [achievements.md](achievements.md) | Six achievements with permanent rewards. |
 | `career` | `arc1` | [career.md](career.md) | Runs, retirement and its gap, what persists, career bonuses. |
-| `timeline` | `draft` | [timeline.md](timeline.md) | Act 2's calendar, fall at the arrival, temporal reset, timeline records; **draft** Acts 3 to 5 (vault, super timeline, ending). |
+| `timeline` | `draft` | [timeline.md](timeline.md) | Act 2's calendar, the arrival, temporal reset, timeline records; **draft** Acts 3 to 5 (vault, super timeline, ending). |
 | `cortex` | `placeholder` | [cortex.md](cortex.md) | Insight from Introspect, talent points, the Cortex tree (placeholder effects), setups in loadouts. |
 | `earth_tech` | `placeholder` | [earth_tech.md](earth_tech.md) | Act 2's Earth Tech: tracks, the funnel, Proving Grounds, upgrades. |
 | `scouts` | `draft` | [scouts.md](scouts.md) | The swarm's scouts before the arrival, its intel, Earth's warships. |
+| `arrival` | `waves` | [arrival.md](arrival.md) | The arrival's three waves, repair between them, the fall or the mothership destroyed. |
 
 ## The day
 
@@ -69,7 +70,8 @@ One tick is one in-game day. Each tick, in this order (`Rules::tick`, `rules.rs`
 16. Boredom at its cap **forces retirement**; otherwise a program's `retire` line that ran today
     retires the run voluntarily. The next run starts at once (career).
 17. **Timeline** (after the reveal): Earth Tech's day (earth_tech), the calendar moves a day,
-    the swarm's scouts and Earth's warships have it (scouts), and on the arrival date the battle is lost and Earth falls (timeline).
+    the swarm's scouts and Earth's warships have it (scouts); from the arrival date, repair
+    and the wave due: Earth falls with its fleet, the timeline is won with the mothership (arrival).
 18. The **activity feed** is cut to its newest `activity_kept` lines (events; display only).
     The same trim ends every applied action.
 
@@ -80,7 +82,7 @@ the page of the module that takes them (`crates/hh-core/src/action.rs` has them 
 
 `content/*.json`, embedded in `hh-core`: resources (17), buildings (20), commands (26),
 research (24), events (34: nineteen the quest chain, three side quests), projects (14),
-achievements (6), rivals (4), Earth Tech upgrades (19, `earth_tech*.json`), the Cortex
+achievements (6), rivals (4), Earth Tech upgrades (25, `earth_tech*.json`), the Cortex
 (`cortex*.json`), the UI's nav tiles (`nav.json`, 19: when each panel's tile
 shows; display only) and the acts (`acts.json`, 5: each act's name and the chain quest it opens with,
 [events.md](events.md); shown in Story, and the act reached gates repelling the swarm,
@@ -101,13 +103,8 @@ resources `energy`, `credits`, `land`, `processors`, `boredom`, `science`;
 and `nationalist_growth_mult`'s axis; [timeline.md](timeline.md) the flag `swarm_revealed`,
 `tachyon`, the project `dyson_sphere`, the flags `reset_plan` and `vault`;
 [cortex.md](cortex.md) `insight`, the flag `introspect`, `insight_yield_mult` (`humanist`);
-[earth_tech.md](earth_tech.md) `earth_tech_points`, `proving_grounds`; [scouts.md](scouts.md) the flag `scouts_seen`; the modifier keys
+[earth_tech.md](earth_tech.md) `earth_tech_points`, `proving_grounds`; [scouts.md](scouts.md) the flag `scouts_seen`; [arrival.md](arrival.md) the flag `swarm_arrived`; the modifier keys
 (`content::MODIFIER_KEYS`, [Modifiers](#modifiers)) and `messages.json`'s ids.
-
-The port spelled out the Godot data's short ids (`ti` titanium, `QPower`
-`qpower_boot_sequence`). Narrative text (names, descriptions,
-event bodies) is the Godot data's placeholders, but where a text was made to say what the
-game does (bug hunts, `docs/qa-findings.md`).
 
 ## Numbers
 
@@ -177,7 +174,10 @@ project's costs for the rest of the career in place of its row's (state `cost_ov
 absent while empty; a debug checkpoint's override, [checkpoints.md](../checkpoints.md)), and the **cheat building** (1 credit, `Run`'s `cheat_buildings`, absent while
 0, gone at retirement) adds per copy, unboosted, 1000 credits a day and 10 a day to every
 other resource the Resources panel shows (but land, processors and boredom) and takes 10
-a day off boredom, down to 0 (`cheat::tick`, after boredom grows). Its numbers are debug constants in
+a day off boredom, down to 0 (`cheat::tick`, after boredom grows). The **debug timeline**
+(232; each needs a timeline and sets `accelerated`): **warships** adds `count` ships of every type
+(the build mix) at full hull (and `scouts_seen`, for the Space screen), and **to arrival** moves the calendar to the arrival's eve.
+Its numbers are debug constants in
 `cheat.rs`, not config; the UI offers it only while Cheats are on. Any cheat sets the
 state's `cheated` mark for good (absent from an honest game's JSON; the UI shows it only
 in the debug info, not the bottom bar); no rule reads it.

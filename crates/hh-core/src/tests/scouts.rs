@@ -29,11 +29,16 @@ fn years(r: &Rules, s: &ScoutGone) -> f64 {
     (s.left - s.arrived) as f64 / r.p.economy.days_per_year as f64
 }
 
-/// A timeline-1 calendar to its fall: its scouts' record.
+/// A timeline-1 calendar to its end (a fall in a wave, or a win): its scouts' record.
 fn timeline_one(r: &Rules, seed: u64) -> (GameState, Vec<ScoutGone>) {
     let mut g = revealed(r, seed);
     let arrival = g.saga.timeline.as_ref().unwrap().arrival;
+    let ended = g.saga.ended;
     calendar_to(r, &mut g, arrival);
+    // The arrival begins the waves; the timeline ends when one is lost or the last is won.
+    while g.saga.ended == ended {
+        timeline::tick(r, &mut g);
+    }
     let scouts = g.saga.history[0].scouts.clone();
     (g, scouts)
 }
@@ -143,10 +148,12 @@ fn a_retirement_gap_runs_the_scouts_day_by_day() {
     let mut h = g.clone();
     g.run.enabled_panels.insert("retirement".into());
     r.apply(&mut g, &Action::Retire).unwrap();
-    // The same days played one by one, with no Earth Tech growth (a gap has none).
+    // The same days played one by one, with Earth Tech's passive growth (232: a gap grows
+    // every track, nothing sent).
     let to = h.saga.timeline.as_ref().unwrap().day + r.p.career.gap_days;
     crate::modules::earth_tech::send(&r, &mut h);
     while h.saga.timeline.as_ref().unwrap().day < to {
+        crate::modules::earth_tech::gap_day(&r, &mut h);
         h.saga.timeline.as_mut().unwrap().day += 1;
         scouts::day(&r, &mut h);
     }
@@ -248,16 +255,17 @@ fn scouts_are_weaponless_enemy_rows() {
     assert!(battle::BattleConfig::from_json(&json).unwrap_err().contains("a scout has no abilities"));
 }
 
-/// The arrival battle plays the timeline's own warships against a swarm made stronger by
-/// its intel.
+/// The arrival's first wave plays the timeline's own warships against a swarm made
+/// stronger by its intel (232), and the record replays to the result the rules got.
 #[test]
 fn the_arrival_battle_is_the_timelines_fleet_and_intel() {
     let r = rules();
     let (g, _) = timeline_one(&r, 3);
     let end = &g.saga.history[0];
-    let b = battle::shipped();
-    let start = battle::fleet::arrival_start(&b.cfg, &end.fleet, end.swarm_strength, end.battle_seed.unwrap().into());
-    assert_eq!(start.ships, end.fleet);
-    let res = battle::play(b, &start).unwrap();
-    assert_eq!(res.outcome, "lost", "Act 2's battle stays unwinnable");
+    let first = &end.battles[0];
+    assert_eq!((first.wave, first.start.wave), (1, 1));
+    assert!(!first.start.ships.is_empty(), "the timeline built warships");
+    assert_eq!(first.start.swarm_strength, end.swarm_strength);
+    let res = battle::play(battle::shipped(), &first.start).unwrap();
+    assert_eq!((res.outcome.as_str(), res.fingerprint.as_str()), (first.outcome.as_str(), first.fingerprint.as_str()));
 }

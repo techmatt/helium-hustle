@@ -149,7 +149,8 @@ fn a_retirement_keeps_earth_tech_and_a_fall_wipes_it_but_not_the_settings() {
     g.run.enabled_panels.insert("retirement".into());
     set(&mut g, "earth_tech_points", "6");
     r.apply(&mut g, &Action::Retire).unwrap();
-    assert_eq!(pts(&g, "space"), space + f("6"), "kept, and the run's stock sent before the gap");
+    let grown = r.p.earth_tech.passive_per_day.mul_int(r.p.career.gap_days as i64);
+    assert_eq!(pts(&g, "space"), space + f("6") + grown, "kept, the run's stock sent before the gap, and the gap's passive growth (232)");
     assert_eq!(g.saga.timeline.as_ref().unwrap().earth_tech_made, made + f("6"));
     assert!(earth_tech::held(&g, "heavy_pad"), "upgrades kept through the retirement");
     let t = g.saga.timeline.as_mut().unwrap();
@@ -162,6 +163,23 @@ fn a_retirement_keeps_earth_tech_and_a_fall_wipes_it_but_not_the_settings() {
     assert_eq!(g.saga.earth_tech.funnel, 30, "the funnel setting is kept");
     assert!(g.saga.earth_tech.ticked.contains("space"), "ticks kept");
     assert_eq!(g.saga.earth_tech.seen.get("heavy_pad"), Some(&1), "seen in timeline 1");
+}
+
+/// A track crossing a threshold in a retirement's gap reaches its upgrade there (232, P1):
+/// Space just short of Hornet Yards before the gap holds them after it.
+#[test]
+fn a_threshold_crossed_in_the_gap_reaches_its_upgrade() {
+    let r = rules();
+    let mut g = act2(&r);
+    let passive = r.p.earth_tech.passive_per_day;
+    assert!(passive > Fx::ZERO && r.p.career.gap_days > 0);
+    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("space".into(), f("300") - passive);
+    set(&mut g, "earth_tech_points", "0");
+    assert!(!earth_tech::held(&g, "hornet_yards"));
+    g.run.enabled_panels.insert("retirement".into());
+    r.apply(&mut g, &Action::Retire).unwrap();
+    assert!(pts(&g, "space") >= f("300"));
+    assert!(earth_tech::held(&g, "hornet_yards"), "reached in the gap");
 }
 
 #[test]

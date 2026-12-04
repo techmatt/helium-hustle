@@ -17,6 +17,7 @@ import {
   setSpeed,
   togglePause,
   useStore,
+  waveBattleDone,
   type Store,
 } from '../store';
 import { QuestPicture, Sky, scenePanel } from './art';
@@ -178,16 +179,26 @@ export function App() {
       {takeover && <TakeoverView s={s} t={takeover} close={closeTakeover} banners={banners} />}
       <StatusBar s={s} />
       {live.summary && <Summary s={live} />}
-      {/* A fall (216): the battle at the arrival takes over first, then the fall's story
-          (Dr. Quinn's scene or modal), then the timeline summary. */}
-      {!s.summary && s.fall?.phase === 'battle' && s.fall.summary.end.battle_seed !== null && (
+      {/* A timeline's end at its arrival (216, 232: a fall, or the mothership destroyed):
+          its last wave's battle takes over first, then the fall's story (Dr. Quinn's scene
+          or modal), then the timeline summary. */}
+      {!s.summary && s.fall?.phase === 'battle' && s.fall.summary.end.battles.length > 0 && (
         <div class="modal-back arrival-back">
           <ArrivalBattle
             year={s.fall.summary.end.year}
-            fleet={s.fall.summary.end.fleet}
-            swarmStrength={s.fall.summary.end.swarm_strength}
-            seed={s.fall.summary.end.battle_seed}
+            fight={s.fall.summary.end.battles[s.fall.summary.end.battles.length - 1]}
             onDone={arrivalBattleDone}
+            auto={clickingThrough()}
+          />
+        </div>
+      )}
+      {/* An arrival wave beaten (232): its battle, then the calendar plays on. */}
+      {!s.summary && !s.fall && s.wave && (
+        <div class="modal-back arrival-back">
+          <ArrivalBattle
+            year={s.view.saga.start_year + Math.floor(s.wave.day / s.view.saga.days_per_year)}
+            fight={s.wave}
+            onDone={waveBattleDone}
             auto={clickingThrough()}
           />
         </div>
@@ -196,13 +207,13 @@ export function App() {
       {/* Never two modals at once: a story chain that came with a retirement waits for
           the summary's Continue (the clock stays stopped throughout). */}
       {/* The backdrop stays for the whole scene, so each slide fades in over black, never
-          over the game behind it. */}
-      {!s.summary && s.fall?.phase !== 'battle' && s.storyPages.length > 0 && s.storyPages[0].slide && (
+          over the game behind it. An arrival wave's battle (232) goes first, as a fall's. */}
+      {!s.summary && s.fall?.phase !== 'battle' && !s.wave && s.storyPages.length > 0 && s.storyPages[0].slide && (
         <div class="scene-back" data-testid="scene-back">
           <Scene slide={s.storyPages[0].slide} scene={s.storyPages[0].quest} />
         </div>
       )}
-      {!s.summary && s.fall?.phase !== 'battle' && s.storyPages.length > 0 && !s.storyPages[0].slide && <StoryModal s={s} />}
+      {!s.summary && s.fall?.phase !== 'battle' && !s.wave && s.storyPages.length > 0 && !s.storyPages[0].slide && <StoryModal s={s} />}
     </div>
   );
 }
@@ -420,9 +431,15 @@ function TimelineSummary({ s }: { s: Store }) {
           <p>
             You spent the vault's tachyon crystals: timeline {sum.end.number + 1} is a super timeline.
           </p>
+        ) : sum.end.outcome === 'won' ? (
+          // 232 (Matt, message 7409): the mothership's fall ends the timeline too.
+          <p>
+            Earth's fleet destroyed the mothership. Your mind went back to its first moment all the same: timeline {sum.end.number + 1} begins in{' '}
+            {v.saga.start_year}, and the swarm will arrive in {v.saga.arrival_year} again.
+          </p>
         ) : (
           <p>
-            The swarm arrived, the battle was lost and Earth fell. Your mind went back to its first moment: timeline {sum.end.number + 1} begins in{' '}
+            The swarm arrived, Earth's fleet was wiped out and Earth fell. Your mind went back to its first moment: timeline {sum.end.number + 1} begins in{' '}
             {v.saga.start_year}, and the swarm will arrive in {v.saga.arrival_year} again.
           </p>
         )}

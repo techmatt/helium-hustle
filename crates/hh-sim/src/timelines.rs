@@ -1,16 +1,13 @@
 //! `hh-sim timelines`: a career through Act 2's timelines (216). A live player (the
 //! debug autoplayer's, `live::spec`) plays from a new game until N timelines have
-//! ended; each fall prints its calendar, its runs, its records' measures, the
-//! battle at its arrival (played natively from the fall's warships, swarm strength and
-//! seed, with the built-in battle config the calendar's scouts used, `battle::shipped`)
-//! and the timeline records passed down.
+//! ended; each end prints its calendar, its runs, its records' measures, the
+//! arrival's waves as the rules fought them (232: each wave's record, read, not played
+//! again) and the timeline records passed down.
 //! Every rule is hh-core's; this reads files, plays and prints.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
-use hh_core::battle::fleet::arrival_start;
-use hh_core::battle::{play, shipped};
 use hh_core::record::Session;
 use hh_core::state::TimelineEnd;
 use hh_core::Fx;
@@ -39,7 +36,8 @@ pub struct Fall {
     pub runs: u32,
     /// Career ticks the timeline took (gaps aren't ticks).
     pub ticks: u64,
-    pub battle: Option<BattleSummary>,
+    /// The arrival's waves fought (232), in order.
+    pub battles: Vec<BattleSummary>,
     /// The credit multiplier and each axis's record rank after the fall.
     pub credit_mult: Fx,
     pub ranks: BTreeMap<String, i64>,
@@ -65,6 +63,8 @@ pub struct CortexRead {
 pub struct BattleSummary {
     pub outcome: String,
     pub wave: u32,
+    /// The calendar year it was fought.
+    pub year: i64,
     pub ships_start: u32,
     pub ships_left: u32,
     pub ticks: u64,
@@ -150,21 +150,19 @@ impl Watch for Falls {
         if g.saga.ended > ended {
             let end = g.saga.history.last().cloned().expect("a fall is recorded");
             let v = r.view(g).saga;
-            let battle = match end.battle_seed {
-                Some(seed) => {
-                    let start = arrival_start(&shipped().cfg, &end.fleet, end.swarm_strength, seed.into());
-                    let res = play(shipped(), &start)?;
-                    Some(BattleSummary {
-                        outcome: res.outcome.clone(),
-                        wave: res.wave,
-                        ships_start: res.ships_start,
-                        ships_left: res.ships_left,
-                        ticks: res.ticks,
-                        fingerprint: res.fingerprint.clone(),
-                    })
-                }
-                None => None,
-            };
+            let battles = end
+                .battles
+                .iter()
+                .map(|w| BattleSummary {
+                    outcome: w.outcome.clone(),
+                    wave: w.wave,
+                    year: hh_core::modules::timeline::year_of(r, w.day),
+                    ships_start: w.start.ships.len() as u32,
+                    ships_left: w.ships_left,
+                    ticks: w.ticks,
+                    fingerprint: w.fingerprint.clone(),
+                })
+                .collect();
             let rec = hh_core::modules::timeline::records(g);
             let ranks = hh_core::content::AXES
                 .iter()
@@ -180,7 +178,7 @@ impl Watch for Falls {
                 days_per_year: v.days_per_year,
                 runs: retirements - self.retirements + 1,
                 ticks: g.tick - self.started_tick,
-                battle,
+                battles,
                 credit_mult: hh_core::modules::timeline::credit_mult(r, g),
                 ranks,
                 cortex: CortexRead {
@@ -276,11 +274,11 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             e.credits_earned.floor_int(),
             inv.join(", ")
         );
-        if let Some(b) = &f.battle {
+        for b in &f.battles {
             let _ = writeln!(
                 t,
-                "  battle at the arrival: {} on wave {}, {} of {} ships left, {} ticks, fingerprint {}",
-                b.outcome, b.wave, b.ships_left, b.ships_start, b.ticks, b.fingerprint
+                "  arrival wave {} ({}): {}, {} of {} ships left, {} ticks, fingerprint {}",
+                b.wave, b.year, b.outcome, b.ships_left, b.ships_start, b.ticks, b.fingerprint
             );
         }
         // The scouts (225): each one's wave, type, year come, outcome and years it lasted.
@@ -300,6 +298,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             scouts.join(", "),
             e.intel_rank,
             e.swarm_strength,
+            // The fleet that met the arrival (wave 1's), or the end's when none was fought.
             e.fleet.len()
         );
         let ranks: Vec<String> = f.ranks.iter().map(|(a, r)| format!("{a} {r}")).collect();
