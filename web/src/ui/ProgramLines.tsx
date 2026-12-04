@@ -67,7 +67,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
               setDrag(i);
               ev.dataTransfer?.setData('text/plain', String(i));
             },
-            // A drag let go off the list (or cancelled) is over: a later drop of anything
+            // A drag let go off the list (or canceled) is over: a later drop of anything
             // else on a line must not move the line it started from.
             onDragEnd: () => setDrag(null),
             onDragOver: (ev: DragEvent) => ev.preventDefault(),

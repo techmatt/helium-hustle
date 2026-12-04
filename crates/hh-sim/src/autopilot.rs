@@ -51,8 +51,8 @@ pub struct Step {
     pub name: String,
 }
 
-/// Every step there is, milestones first (file order), then the main quests
-/// in chain order, each quest's sub-objectives before it. A quest that can
+/// Every step there is, milestones first (file order), then every quest, main and
+/// side, in content order, each quest's sub-objectives before it. A quest that can
 /// never complete (condition `never`: the next act's hook) is left out.
 pub fn steps(ms: &Milestones) -> Vec<Step> {
     let mut v: Vec<Step> = ms
@@ -309,7 +309,7 @@ impl Autopilot {
         self.step_watched(ticks, |_, _| {})
     }
 
-    /// [`Autopilot::step`], with `watch` told of each look that acted (`Watched::Look`),
+    /// [`Autopilot::step`], with `watch` told of each look (`Watched::Look`),
     /// and before and after each tick: the web's play record ([`crate::playrecord`])
     /// follows an autopilot's days as it follows the page's own.
     pub fn step_watched(&mut self, ticks: u64, mut watch: impl FnMut(Watched, &Session)) -> Status {

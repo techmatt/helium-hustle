@@ -139,14 +139,8 @@ impl HandsOff {
             want[t] += k;
             left -= k;
         }
-        // Lowered first, then raised, so the free pool covers each raise.
         let cur: Vec<u32> = v.programs.iter().map(|p| p.processors).collect();
-        for i in (0..n).filter(|&i| want[i] < cur[i]) {
-            let _ = p.apply(&Action::SetProcessors { program: i as u32, processors: want[i] });
-        }
-        for i in (0..n).filter(|&i| want[i] > cur[i]) {
-            let _ = p.apply(&Action::SetProcessors { program: i as u32, processors: want[i] });
-        }
+        p.set_seats(&cur, &want[..n]);
     }
 }
 

@@ -1,7 +1,8 @@
 //! The shared modifier framework (docs/rules/README.md, *Modifiers*): a
 //! modifier key's value is the product of every live source naming it
 //! (earned achievements, completed quests' `modifier` unlocks, completed
-//! projects, research done this run, held Earth Tech upgrades, career bonuses), 1 with none.
+//! projects, research done this run, held Earth Tech upgrades, career bonuses, Cortex
+//! talents, Humanist ranks), 1 with none.
 //! Derived on demand, never stored, so it can't go stale.
 
 use std::collections::BTreeMap;

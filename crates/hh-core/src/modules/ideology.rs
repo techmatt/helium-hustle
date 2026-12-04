@@ -59,8 +59,8 @@ impl Params {
 }
 
 /// Score for rank `n`: `base × (growth^n − 1) / (growth − 1)` (rank 1 costs
-/// `base`, each next one `growth` times more), rounded to two significant
-/// figures, `rank_figures` (Matt, 131: at 2, 55 / 140 / 260 / 450 / 730 at base 55).
+/// `base`, each next one `growth` times more), rounded to `rank_figures`
+/// significant figures (Matt, 131: at 2, 55 / 140 / 260 / 450 / 730 at base 55).
 pub fn score_for_rank(r: &Rules, n: i64) -> Fx {
     let p = &r.p.ideology;
     match p.rank_growth.pow_int(n) {

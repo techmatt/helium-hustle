@@ -536,7 +536,6 @@ pub struct View {
     pub program_logic: bool,
     /// `if` may be queued (program logic and the Conditional Logic project).
     pub if_open: bool,
-    pub logic_unlock_processors: u32,
     /// Most lines in one program (`max_entries`).
     pub max_program_lines: usize,
     /// The loadout library (career): saved programs, in slot order.
@@ -733,7 +732,6 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
         programs: programs::programs(r, g, &running),
         program_logic: program_rules::logic_unlocked(g),
         if_open: program_rules::if_unlocked(g),
-        logic_unlock_processors: r.p.programs.logic_unlock_processors,
         max_program_lines: r.p.programs.max_entries,
         library: g.career.library.clone(),
         library_slots: r.p.programs.library_slots,

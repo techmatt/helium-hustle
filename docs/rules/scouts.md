@@ -69,7 +69,7 @@ multiplies the swarm's hull and every ability's strength.
 **The arrival.** The fall stays the rule ([timeline.md](timeline.md)). The timeline's record
 keeps its warships, intel rank, swarm strength and scouts (each one's outcome, `here` for those
 left); the view's arrival battle plays those warships against the waves at that strength.
-Arrival waves 2 and 4 carry a Scout and a Surveyor.
+Arrival wave 2 carries a Scout and wave 4 a Surveyor (`configs/battle.json`).
 
 **What carries.** A retirement changes nothing here: the gap runs it day by day (Earth Tech
 doesn't grow in the gap, so `K` holds through it); what the gap's days note (a wave, an

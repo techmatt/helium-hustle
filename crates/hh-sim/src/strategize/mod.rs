@@ -302,14 +302,19 @@ fn show(rest: &[String]) -> Result<String, Fail> {
 /// refusal keeps the stored entry and the next start goes on. The one command after a rules
 /// change (the checkpoint starts search from the saved checkpoints as they stand:
 /// `checkpoints make` first when those are stale too). Of the search's options only
-/// `--threads` (205: another would silently win over the stored seeds, runs or axis).
+/// `--threads` (205: another would silently win over the stored seeds, runs or axis), and
+/// its own `--cold` (no `--warm` start from the stored strategy).
 fn regenerate(rest: &[String]) -> Result<String, Fail> {
     let f = read_file(strategy::PATH)?;
     let (mut only, mut threads, mut cold) = (Vec::new(), None, false);
     let mut it = rest.iter();
     while let Some(x) = it.next() {
         match x.as_str() {
-            "--threads" => threads = Some(it.next().ok_or_else(|| Fail::Usage("--threads needs a value".into()))?.clone()),
+            "--threads" => {
+                let n = it.next().ok_or_else(|| Fail::Usage("--threads needs a value".into()))?;
+                n.parse::<usize>().map_err(|_| Fail::Usage(format!("--threads takes a number, not {n:?}")))?;
+                threads = Some(n.clone());
+            }
             "--cold" => cold = true,
             o if o.starts_with("--") => return usage(format!("strategy regenerate: {o} is not taken (only --threads and --cold: a start is searched on its stored seeds, runs and axis)")),
             k if f.starts.contains_key(k) => only.push(k.to_string()),
@@ -384,8 +389,7 @@ fn regenerate(rest: &[String]) -> Result<String, Fail> {
     Ok(t)
 }
 
-/// Starts whose stored strategies were searched on another rules revision
-/// (`scripts/warning_checks.py`, kind `checkpoints`, checks the same in Python).
+/// Starts whose stored strategies were searched on another rules revision.
 fn stale(rest: &[String]) -> Result<String, Fail> {
     if let Some(x) = rest.first() {
         return usage(format!("strategy stale takes no options: {x}"));

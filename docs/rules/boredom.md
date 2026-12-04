@@ -40,7 +40,8 @@ in [README.md](README.md)):
    ([career.md](career.md)).
 
 **Other sources.** Each command execution adds its flat `boredom` (or the replacement a
-completed AI Consciousness Act gives it), and Dream and Theorize take boredom away, never
+completed AI Consciousness Act gives it), and Dream, Theorize and Distract (its flat −10)
+take boredom away, never
 below zero; see [commands.md](commands.md) and [dream.md](dream.md). Boredom is never a
 command product, so it never causes the output-cap skip.
 
@@ -98,9 +99,8 @@ boredom brings either sooner.
 - Conflict: cap. The handoffs say 500 + 100 per Recreation Dome; the data's `boredom_max` is
   1000. By ruling the base is 1000 in config (`base_cap`, as in the Godot build Matt played;
   rules revision 3), and the dome's 100 is its content `store` effect.
-- Conflict: the phase 3 to 5 event texts say Dream effectiveness falls to 20/15/10%; the
-  handoffs' Dream is flat. By ruling Dream is flat ([dream.md](dream.md)) and the event text
-  is left as the Godot placeholder: the phases change only the growth rate.
+- Conflict: the phase 3 to 5 event texts' Dream figures: [dream.md](dream.md), *Port notes*;
+  the phases change only the growth rate.
 - Candidate: the day. A tick grows boredom at the run's current day, the day count rises at
   the end (Godot's "advance day" last), forced retirement is checked after it, and the next
   run starts at once.

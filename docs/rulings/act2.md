@@ -10,7 +10,7 @@ A new part (216), since [game.md](game.md) was near the size margin. The rules a
   to 2120 in timeline 1, which runs to the arrival; every later timeline runs from 2100. The
   arrival is a fixed date, about 2200, replacing the draft's countdown from the Telescope and
   the push from Earth Tech and research; it does not move between timelines in Act 2. The
-  player sees the arrival date clearly from Act 2's start in timeline 1 and from day 1 in
+  player sees the arrival date clearly from Act 2's start in timeline 1 and from the first day (day 0) of
   every later timeline, Telescope or not. Story's `calendarYear` gives the real year, so Dr.
   Quinn's forum scene fires at 2140 on its own ([story-ui.md](story-ui.md), *Big beats*).
 - **Fast speeds (Matt, 2026-12-02; 216).** 50x and 200x are a permanent research unlock
@@ -80,7 +80,7 @@ A new part (216), since [game.md](game.md) was near the size margin. The rules a
   upcoming telegraphed, [ui.md](ui.md)).
 - **Earth Tech (Matt, 2026-12-03; 224; design doc, Act 2 build plan row E).** Always active
   in Act 2: no unlock project; the view, the funnel and growth run from Act 2's start in
-  timeline 1 and from day 1 in every later timeline. **Funnel:** a 0-100% share of science
+  timeline 1 and from the first day (day 0) of every later timeline. **Funnel:** a 0-100% share of science
   income goes to Earth Tech 1:1 instead of to science, a plain setting on the view (steps of
   10%), not a program command. **Proving Grounds:** a building Earth leases to test in lunar
   conditions, unlocked by a research of about 250 science; Earth Tech at an amplified rate

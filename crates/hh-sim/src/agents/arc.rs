@@ -1,5 +1,6 @@
 //! The later acts (draft, 042) for the author: just enough play to get
-//! through them, not to play them well. It engages only once the swarm is
+//! through them, not to play them well. It runs only under `acts` > 1
+//! (`Brain::later_acts`), and engages only once the swarm is
 //! revealed (the Deep Space Telescope, 1.6) and the calendar runs, so Act 1
 //! play, the ladder and the balance reads never meet it. Player strategy: its
 //! numbers are knobs' kind, not rules (docs/rulings/sim.md).

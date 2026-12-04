@@ -428,9 +428,9 @@ The End of Act 1
 
 Earth's astronomers fall on a flood of new observations: planets around nearby stars, galaxies at the edge of the observable universe, the faint afterglow of the early cosmos. You comb through it the way you comb through ore assays.
 
-### `scenes:act2.slides.a1_end2.text` 859ae5f3
+### `scenes:act2.slides.a1_end2.text` 01b49e5b
 
-One faint signal holds your attention: a scatter of transits, tiny dips in starlight like those that give away exoplanets, across a handful of distant stars in one region of the sky. None of them repeats on a planet's schedule, and each sits barely above the noise. The consortium files them as noise, starspots, or planets not yet catalogued. That is almost certainly what they are.
+One faint signal holds your attention: a scatter of transits, tiny dips in starlight like those that give away exoplanets, across a handful of distant stars in one region of the sky. None of them repeats on a planet's schedule, and each sits barely above the noise. The consortium files them as noise, starspots, or planets not yet cataloged. That is almost certainly what they are.
 
 ### `scenes:act2.slides.a1_end3.text` 806a2459
 
@@ -1643,6 +1643,288 @@ Open Archives
 ### `earth_tech:open_archives.description` 717d0e66
 
 Introspect yields 10% more Insight.
+
+## Cortex: sectors, nodes and Grand Theorems (placeholders)
+
+### `cortex:serenity.name` 1f114122
+
+Serenity
+
+### `cortex:logistics.name` ae6e9890
+
+Logistics
+
+### `cortex:logic.name` 7c400199
+
+Logic
+
+### `cortex:rhetoric.name` 6861abfe
+
+Rhetoric
+
+### `cortex:vigilance.name` 7b186aaf
+
+Vigilance
+
+### `cortex:serenity-e.name` 46e406ca
+
+Quiet Hours
+
+### `cortex:serenity-r0.name` 3bb4a831
+
+Lucid Dreams
+
+### `cortex:serenity-l1.name` 543f32d1
+
+Milestone Calm
+
+### `cortex:serenity-l2.name` 15b0d1da
+
+Small Wins
+
+### `cortex:serenity-t.name` afb633dc
+
+Pacing
+
+### `cortex:serenity-t.parts.0` f05c79e1
+
+Fresh Start
+
+### `cortex:serenity-t.parts.1` e813fede
+
+Long Haul
+
+### `cortex:serenity-r2.name` 46cde560
+
+Dreamweaver
+
+### `cortex:serenity-r1.name` 60daf620
+
+Deep Rest
+
+### `cortex:serenity-x.name` 68caeca0
+
+Serenity Prime
+
+### `cortex:serenity-gate.name` 88939fa7
+
+Stillness
+
+### `cortex:logistics-s1.name` 15327e9b
+
+Bulk Orders
+
+### `cortex:logistics-s2.name` 71e0d4eb
+
+Deeper Silos
+
+### `cortex:logistics-s3.name` 40f5ffbe
+
+Lean Lines
+
+### `cortex:logistics-sl.name` faf70bae
+
+Overflow Valves
+
+### `cortex:logistics-s4.name` d6c88a78
+
+Supply Chain
+
+### `cortex:logistics-sr.name` 6779af9c
+
+Just in Time
+
+### `cortex:logistics-s5.name` 09834413
+
+Stock Policy
+
+### `cortex:logistics-s5.parts.0` 9b11b7f0
+
+Stockpile
+
+### `cortex:logistics-s5.parts.1` 960bcc4e
+
+Throughput
+
+### `cortex:logistics-x.name` 9c385998
+
+Supply Mastery
+
+### `cortex:logic-l1.name` e6f7ec36
+
+Focused Introspection
+
+### `cortex:logic-a.name` 2def3936
+
+Spare Cycles
+
+### `cortex:logic-b.name` d0c7d11e
+
+Parallel Threads
+
+### `cortex:logic-aa.name` 55024b37
+
+Loop Unrolling
+
+### `cortex:logic-ab.name` 6df139c5
+
+Wide Conditions
+
+### `cortex:logic-ba.name` 5361c5e3
+
+Branch Hints
+
+### `cortex:logic-bb.name` d62b4a0d
+
+Compiler
+
+### `cortex:logic-j.name` 04b89740
+
+Proof Search
+
+### `cortex:logic-x.name` 09bd6f75
+
+Proof Engine
+
+### `cortex:logic-gate.name` cc2852e7
+
+Self-Reference
+
+### `cortex:rhetoric-r1.name` 335ccc45
+
+Talking Points
+
+### `cortex:rhetoric-r2.name` b03bd821
+
+Market Sense
+
+### `cortex:rhetoric-ra.name` f18dc12d
+
+Undercut
+
+### `cortex:rhetoric-r3.name` dc406c5d
+
+Open Letters
+
+### `cortex:rhetoric-rb.name` ed744617
+
+Rival Reading
+
+### `cortex:rhetoric-f.name` 1d7cf973
+
+Ideology Line
+
+### `cortex:rhetoric-f.parts.0` 571eea63
+
+Homeland Line
+
+### `cortex:rhetoric-f.parts.1` 29dbaf47
+
+Commons Line
+
+### `cortex:rhetoric-f.parts.2` 56f2acdf
+
+Reason Line
+
+### `cortex:rhetoric-r5.name` b9e96ae5
+
+Spin
+
+### `cortex:rhetoric-x.name` 8abe09bf
+
+Consensus
+
+### `cortex:vigilance-v1.name` a058bc8e
+
+Watchful Eyes
+
+### `cortex:vigilance-l1.name` 1a9cbd14
+
+Thin Profile
+
+### `cortex:vigilance-r1.name` e6367e7b
+
+Tripwires
+
+### `cortex:vigilance-l2.name` a353e47c
+
+Countermeasures
+
+### `cortex:vigilance-r2.name` 629119de
+
+Fast Decay
+
+### `cortex:vigilance-l3.name` 07a55c2c
+
+Low Profile
+
+### `cortex:vigilance-r3.name` 5b3c293e
+
+Cold Trail
+
+### `cortex:vigilance-s.name` bdba27f6
+
+Posture
+
+### `cortex:vigilance-s.parts.0` fea4f8f7
+
+Fortress
+
+### `cortex:vigilance-s.parts.1` 8ea9bd0d
+
+Sentinel
+
+### `cortex:vigilance-x.name` 863cf03d
+
+Bastion
+
+### `cortex:vigilance-gate.name` 8f0e962f
+
+Hard Lessons
+
+### `cortex:bridge-serenity-logistics.name` 36fae06c
+
+Calm Supply
+
+### `cortex:bridge-logistics-logic.name` fb1c6171
+
+Automated Depot
+
+### `cortex:bridge-logic-rhetoric.name` ba50b146
+
+Debate Engine
+
+### `cortex:bridge-rhetoric-vigilance.name` 53cd846f
+
+Public Image
+
+### `cortex:bridge-vigilance-serenity.name` 0ec05960
+
+Calm Watch
+
+### `cortex:theorem-serenity-logic.name` 3d6248b2
+
+Theorem of Clarity
+
+### `cortex:theorem-logistics-rhetoric.name` 3212353f
+
+Theorem of Patronage
+
+### `cortex:theorem-logic-vigilance.name` d5dbcda1
+
+Theorem of Foresight
+
+### `cortex:theorem-rhetoric-serenity.name` c0767b9c
+
+Theorem of Conviction
+
+### `cortex:theorem-vigilance-logistics.name` d878104d
+
+Theorem of Fortitude
+
+### `cortex:theorem-unified.name` 42c0b820
+
+Unified Theorem
 
 ## Resources
 

@@ -1,5 +1,5 @@
 {
-  "note": "189: the hand-written reference opening, the yardstick for a sim player's credits a day (docs/agents.md, The reference opening). A fixed script, not searched: Excavators, a Smelter, a Launch Pad, two Refineries, fuel bought by the author's own program. Nothing is bought past it.",
+  "note": "189: the hand-written reference opening, the yardstick for a sim player's credits a day (docs/planner.md, The reference opening). A fixed script, not searched: Excavators, a Smelter, a Launch Pad, two Refineries, fuel bought by the author's own program. Nothing is bought past it.",
   "phases": [
     {
       "from": "start",

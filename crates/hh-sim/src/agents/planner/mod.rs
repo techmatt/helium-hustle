@@ -47,8 +47,9 @@ pub(super) struct Sim<'a> {
 }
 
 impl<'a> Sim<'a> {
-    pub(super) fn new(s: &'a Session, v: &'a View, m: &Model, st: &[Fx]) -> Sim<'a> {
-        Sim { s, v, m: m.clone(), n: m.owned(v), st: st.to_vec(), caps: m.cap.clone(), free_land: amount(v, "land").floor_int(), land_bought: 0, added: BTreeMap::new() }
+    /// A simulation from counts `n` (each building's owned copies) and stocks `st`.
+    pub(super) fn new(s: &'a Session, v: &'a View, m: &Model, n: &Counts, st: &[Fx]) -> Sim<'a> {
+        Sim { s, v, m: m.clone(), n: n.clone(), st: st.to_vec(), caps: m.cap.clone(), free_land: amount(v, "land").floor_int(), land_bought: 0, added: BTreeMap::new() }
     }
 
     /// The item's price now: the view's next price scaled by the copies the chain already

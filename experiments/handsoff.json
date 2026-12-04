@@ -1,6 +1,6 @@
 {
   "name": "handsoff",
-  "note": "The hands-off measure from a start with `if` already open (Matt, 203): the golden start (a fresh game with Conditional Logic completed), so the one player, which funds only its goal's projects, need not fund Conditional Logic. Run 1 is medium's (`if` opens there); from run 2 the loadout file plays. Against medium on the same seeds.",
+  "note": "The hands-off measure from a start with `if` already open (Matt, 203): the golden start (a fresh game with Conditional Logic completed), so the one player, which funds only its goal's projects, need not fund Conditional Logic. Run 1 is the expert's at medium's looks (`if` opens there); from run 2 the loadout file plays. Against that player (the `author=` row) on the same seeds.",
   "configs": ["configs/baseline.json"],
   "agents": ["handsoff", "author=author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career,min_gap=15"],
   "humans": ["mixed"],

@@ -1,8 +1,8 @@
 # The program author (`author.rs`)
 
-The `author` rung: the frame the planner runs under, for every tier (casual, medium,
-skilled and hands-off before `if`: [agents.md](agents.md), the roster, the rules every
-player follows, when it looks). Split from agents.md (133) at the docs size margin.
+The `author` rung: the frame the planner runs under, for the expert and the hands-off
+player before `if` (casual, medium and skilled are the generalist: [agents.md](agents.md),
+the roster, the rules every player follows, when it looks). Split from agents.md (133) at the docs size margin.
 
 
 What it builds and researches is the planner's ([planner.md](planner.md)); the author buys
@@ -22,10 +22,10 @@ How it writes the main program depends on the gap to its next look ([agents.md](
 
 | Program | Template | Processors |
 |---|---|---|
-| 1, gap ≤ `hand_gap` | a plan to the next look: `launch_pads` if a pad is full and fueled (with `wait_demand=1`, only into HIGH demand or better, MEDIUM once the good piles at its cap); `buy_propellant` × the fuel short when a pad is within 25 of full; `load_pads` × the loads that would move cargo, at most `loads`; `buy_*` × the target's missing titanium, regolith or ice as far as spare credits go; then `cloud_compute` × 2 × `max_gap` × processors | the rest |
-| 1, longer gaps | a standing cycle that earns before it spends: `load_pads × loads`, `launch_pads`, `cloud_compute × loads`, `buy_propellant × fuel`, `buy_*` × the target's missing inputs past what their makers make before the next look, at most `loads` | the rest |
+| 1, gap ≤ `hand_gap` | a plan to the next look: `launch_pads` if a pad is full and fueled (with `wait_demand=1`, only into HIGH demand or better, MEDIUM once the good piles at its cap); `buy_propellant` × the fuel short when a pad is within 25 of full; `load_pads` × the loads that would move cargo, at most `loads`; `buy_*` × the target's missing titanium, regolith or ice as far as spare credits go; then the filler (`Author::filler`) × 2 × `max_gap` × processors | the rest |
+| 1, longer gaps | a standing cycle that earns before it spends: `load_pads × loads`, `launch_pads`, the filler × `loads`, `buy_propellant × fuel`, `buy_*` × the target's missing inputs past what their makers make before the next look, at most `loads` | the rest |
 | 2 | `dream` | 1 while boredom is past `dream_at`% of its cap and the run still builds |
-| 3 | `fund_<axis>`: the first of humanist, rationalist, nationalist whose persistent project isn't done | 1 when 3 or more are left |
+| 3 | `fund_<axis>`, none while a capstone is open. Committed (`commit`, `fund_procs` > 0): its own axis from the strategy's `pay_from` day, seats at most `fund_procs`, the processors left less one, what the credits past the planner's held price pay for to the next look, and `Brain::fund_seats`. Else (`fund` on): the first of humanist, rationalist, nationalist whose persistent project isn't done | committed: that count; else 1 when 3 or more are left |
 | 4 | `promote_<good>` per pad good, `disrupt_speculators` | 1 when 3 or more are left |
 | 5 (`construct`) | construction: `if Free land < its land and Credits > the land price` / `buy land` (while short of land); `if Credits > the target's price and <its scarcest other input> > its price` (a capped input as a percent of its cap now) / `build <target> up to owned + 1`; then the filler × 1 | 1 when 2 or more are left, once the game unlocks `if` and `build` (not under a plan's `main_last`: the main program takes the slot) |
 
@@ -34,7 +34,7 @@ set to the table's count, and a slot whose template changed is rewritten; one gi
 keeps its lines with no processors. So a program another layer (the side driver) puts in
 these slots lasts only to the author's next look.
 
-**Condition programs** (`cond` 1 once `if` is open; the skilled player runs the table's, `cond` 0)
+**Condition programs** (`cond` 1 once `if` is open; the expert runs the table's, `cond` 0)
 read the game, not this look's counts, so each is saved once by name; side programs load at
 each reset and keep their lines while unassigned (`author/templates.rs`). Every `if` costs a
 step (rev 19) and a bare line that can't act costs the same one step, so they guard only what

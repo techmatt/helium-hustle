@@ -343,7 +343,7 @@ pub struct Summary {
     pub run_decisions: f64,
     /// Career ticks a decision.
     pub ticks_per_decision: f64,
-    /// Credits earned and shipments a finished run (means).
+    /// Credits earned a finished run (mean; shipments below).
     pub run_credits: f64,
     /// Credits earned a finished run from run 2 on (mean; the hands-off measure).
     pub later_credits: f64,

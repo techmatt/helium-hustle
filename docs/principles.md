@@ -125,9 +125,10 @@ a balance item starts here:
   or a rank-5 project, and Solar Panel's titanium price soon passes the titanium cap. With
   energy at 0, income topped out short of M6's rate. Programs, Dream and Promote all draw on
   it.
-- **Demand stops binding under Promote.** One processor promoting what ships holds He-3 and
+- **Demand stopped binding under Promote.** One processor promoting what ships held He-3 and
   circuits at the demand ceiling; the oracle researched Trade Promotion first in most
-  runs.
+  runs. Since 191 promote's term is limited to what is taken plus `promote_lift` of the
+  background ([rules/demand.md](rules/demand.md)).
 - **Dream stretches a run but no longer holds it:** flat relief is strong in the early
   phases and is outgrown by the escalation ([scaffold.md](scaffold.md), *Flat relief*), so
   even a strong run ends by force.

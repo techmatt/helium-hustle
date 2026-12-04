@@ -24,14 +24,15 @@ An optional one is an `Option` with `#[serde(default, skip_serializing_if = "Opt
 default (CLAUDE.md: a missing key is a load error).
 
 **A new program reading** touches `state::Reading` (`describe`, and `researched` for a
-research-gated one), `modules/programs.rs` (`check_line`, `reading`; `locked` for a gated
-one), `program_text.rs` (its text both ways), `view/programs.rs` (`readings`, the editor's
+research-gated one), `modules/programs.rs` (`check_line`; `locked` for a gated one) and
+`programs/interpreter.rs` (`reading`), `program_text.rs` (its text both ways), `view/programs.rs` (`readings`, the editor's
 list), the web
 `Reading` type (`engine.ts`) and `readingLabel` (`ui/ProgramLogic.tsx`), and
 `docs/rules/programs.md`; `npm run check` is the only check on the web two.
 
 **A new program line kind** (as `else`) touches `state::Op` (`describe`),
-`modules/programs.rs` (`check_line`, `Block` if it opens or joins a block, `locked`, `step`),
+`modules/programs.rs` (`check_line`, `Block` if it opens or joins a block, `locked`),
+`programs/interpreter.rs` (`step`),
 `program_text.rs` (`op_text`, `parse_op`), the web `Op` (`engine.ts`), `ui/ProgramLogic.tsx`
 (`lineText`, `LogicBody`, `AddLogic`), `ui/ProgramLines.tsx`'s row (both the right column and
 the Programs view's Blocks mode), `ui/programEdit.ts` (the block shape, with its
@@ -39,6 +40,6 @@ checks in `web/scripts/unit.mjs`), the run gutter (`ui/Gutter.tsx` `entryStatus`
 `docs/rules/programs.md`.
 
 **A new comparison** touches `state::Cmp` (`symbol`), `program_text.rs` (`clause`'s
-`cmp_of`), `modules/programs.rs` (`clause_holds`), the comparison loop in `crates/hh-core/src/tests/logic.rs`,
+`cmp_of`), `programs/interpreter.rs` (`clause_holds`), the comparison loop in `crates/hh-core/src/tests/logic.rs`,
 the web `Cmp` (`engine.ts`) and `CMPS` (`ui/ProgramLogic.tsx`), the form line in
 `agents/loadout.rs`'s doc, and `docs/rules/programs.md` *Conditions*.

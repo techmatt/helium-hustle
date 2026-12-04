@@ -1,6 +1,5 @@
 //! The loadout library (the career's saved programs): save, load, rename, delete.
 
-use super::{check_entries, put_entries};
 use crate::rules::Rules;
 use crate::state::{slot_letter, GameState, Loadout};
 
@@ -53,13 +52,11 @@ pub fn save_loadout(r: &Rules, g: &mut GameState, program: u32, slot: Option<u32
     Ok(())
 }
 
-/// Replaces a program's lines with a loadout's, as `set_program` would, but
-/// without refusing what this run hasn't unlocked yet: those lines fail, or
-/// read nothing, when run.
+/// Replaces a program's lines with a loadout's ([`super::set_program`]: what this run
+/// hasn't unlocked yet loads, and is passed over free when run).
 pub fn load_loadout(r: &Rules, g: &mut GameState, loadout: u32, program: u32) -> Result<(), String> {
     let entries = loadout_mut(g, loadout)?.entries.clone();
-    check_entries(r, g, program, &entries)?;
-    put_entries(g, program, &entries)
+    super::set_program(r, g, program, &entries)
 }
 
 pub fn rename_loadout(r: &Rules, g: &mut GameState, loadout: u32, name: &str) -> Result<(), String> {

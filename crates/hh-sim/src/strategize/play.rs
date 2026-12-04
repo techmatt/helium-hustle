@@ -79,7 +79,7 @@ pub fn reseed(g: &mut GameState, seed: u64) {
     }
 }
 
-/// Plays the run under way in `state` to its end with the skilled player on `runs`.
+/// Plays the run under way in `state` to its end with the expert on `runs`.
 /// Returns the outcome and the state the next run starts from. `trace`: the player's
 /// note at each look that bought or researched something.
 pub fn play(state: &GameState, runs: &BTreeMap<u32, Strategy>, commit: Option<usize>, trace: Option<&mut String>) -> Result<(Outcome, GameState), String> {

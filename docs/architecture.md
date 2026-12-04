@@ -119,7 +119,8 @@ Named starting states (`scenarios/*.json`, listed in `scenario.rs` `FILES`), lai
 new game: `{"name", "description", "start": {"tick", "resources", "buildings", "panels",
 "programs"}}`, every key required, and optional `flags` (career flags set), `projects`
 (counted completed once in their scope, rewards live: `conditional_logic` opens `if`) and `events`
-(taken as fired: unlocks applied, seen, a quest among them completed); a listed resource or
+(taken as fired: unlocks applied, seen, a quest among them completed) and `adversaries` (each
+one's pressure and count, kept in the career); a listed resource or
 building (owned and active) replaces
 the new game's value, panels add to the run's enabled panels, programs replace queues from the
 first (command lines only), the tick sets the run's day too and shifts the run's burst and rival schedules by
@@ -130,7 +131,8 @@ can't change an old record. `everything` (first, the menu's default) is Matt's t
 start: Act 1's beats 1.1-1.5 and 1.a, 1.b and 1.d done, every Act 1 view open, a rich working base;
 the rest serve tests and e2e (`golden_start` the golden; `story_acts`, every chain quest
 before Act 5's done, shows Story's five act bands; `cortex`, Act 2 with the `introspect` flag and
-1,500 Insight, the Cortex view). Their contents are asserted on: hh-core's
+1,500 Insight, the Cortex view; these two copy `everything`'s resources (`cortex` adds Insight)
+and buildings, with no link between the files: edit the three together). Their contents are asserted on: hh-core's
 `tests/economy.rs` reads `late_unlocks`' one-energy shortage and its programs,
 `tests/replay.rs` `everything`'s nav tiles, flags, active quest and processors, and replays
 `rich` (as hh-sim's `tests/cli.rs` does); e2e plays `late_unlocks` (sections 2, 6, 11), `everything` (7-10), `rich` and `at_cap`
@@ -169,7 +171,7 @@ this rank and the next), projects, the active quest (with countable progress and
 event texts (of the boredom phases, only the latest; a chain quest's with its story and payoff
 for the UI's story modals), achievements, rivals, adversaries (count, pressure, next mark, arrival and drift odds, present, building, seen), whether `if` is open, live overclocks and modifiers, boredom (cap, rate,
 phase), the nav tiles (`content/nav.json`), the career's bests, the next run's bonuses if
-the run retired now (`career::retire` on a copy), the last finished run's summary, the
+the run retired now (`career::next_run_preview`: the run closed on a copy, without the new run's setup), the last finished run's summary, the
 run's activity feed, each resource's flow breakdown, display names by id and the cheat
 mark. Clients
 compute no rule. Sim players read `Rules::agent_view`: the same builder with a skip flag,

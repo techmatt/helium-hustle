@@ -26,7 +26,7 @@ pub enum Case {
     /// dearer-looking one, once it is open and its inputs are made (their makers bought for
     /// every processor, by the bottleneck rule).
     Earner { command: &'static str, why: &'static str },
-    /// A named behaviour `generalist.rs` switches on ([`Rule`]), copied from the expert.
+    /// A named behavior `generalist.rs` switches on ([`Rule`]), copied from the expert.
     Rule { rule: Rule, why: &'static str },
     /// Once `command` is open, the main program runs it on `share` percent of its steps.
     Introspect { command: &'static str, share: i64, why: &'static str },
@@ -35,7 +35,7 @@ pub enum Case {
     Cortex { path: &'static [&'static str], why: &'static str },
 }
 
-/// The behaviours a [`Case::Rule`] row switches on.
+/// The behaviors a [`Case::Rule`] row switches on.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Rule {
     /// While the objective is a rank or a project, no export line: the processors earn.

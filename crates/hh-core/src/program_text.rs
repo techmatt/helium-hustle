@@ -187,7 +187,7 @@ fn tab_words(words: &[&str]) -> Result<(u32, usize), String> {
     let (n, used) = match words {
         ["program" | "tab", n, ..] => (*n, 2),
         [n, ..] => (*n, 1),
-        [] => return Err("which program? (program A to E)".to_string()),
+        [] => return Err("which program? (program A, B, ...)".to_string()),
     };
     let mut chars = n.chars();
     if let (Some(c), None) = (chars.next(), chars.next()) {

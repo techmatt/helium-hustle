@@ -84,7 +84,7 @@ def main(argv):
                 sys.exit(f"{a} needs a value")
         else:
             args.append(a)
-    if len(args) > 1 or not opts["--last"].isdigit():
+    if len(args) > 1 or not opts["--last"].isdigit() or int(opts["--last"]) < 1:
         sys.exit(__doc__)
     folder = args[0] if args else default_dir()
     if not os.path.isdir(folder):

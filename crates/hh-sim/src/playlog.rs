@@ -126,11 +126,12 @@ fn merge(logged: &Value, today: &Value, path: &str, depth: u32, w: &mut Vec<Stri
     Value::Object(out)
 }
 
-/// The page's fastest speed but a debug one (`web/src/clock.ts`, `SPEEDS`): a log
+/// The page's fastest speed but a debug one (`web/src/speeds.ts`, `SPEEDS`): a log
 /// that played faster used a debug speed, an accelerator.
 pub const MAX_SPEED: u32 = 200;
 
-/// An accelerator's action (`Cheat::Boost`, `Cheat::Autopilot`).
+/// An accelerator's action: a boost, the autopilot, the cheat building, or a research or
+/// quest completed by cheat ([`ACCELERATOR_KINDS`] by name).
 pub fn is_accelerator(a: &Action) -> bool {
     matches!(
         a,
@@ -138,6 +139,14 @@ pub fn is_accelerator(a: &Action) -> bool {
             cheat: Cheat::Boost { .. } | Cheat::Autopilot { .. } | Cheat::CheatBuilding | Cheat::CompleteResearch | Cheat::CompleteQuest
         }
     )
+}
+
+/// The accelerators' cheat kinds as logged (`/action/cheat/kind`), for an action this
+/// build can't read: it still counts by its kind. Matches [`is_accelerator`].
+const ACCELERATOR_KINDS: &[&str] = &["boost", "autopilot", "cheat_building", "complete_research", "complete_quest"];
+
+fn accelerator_kind(v: &Value) -> bool {
+    v.pointer("/action/cheat/kind").and_then(Value::as_str).is_some_and(|k| ACCELERATOR_KINDS.contains(&k))
 }
 
 fn field<'a>(v: &'a Value, k: &str, line: usize) -> Result<&'a Value, String> {
@@ -193,8 +202,7 @@ impl Log {
                         Err(e) => {
                             let tick = a.get("tick").and_then(Value::as_u64).unwrap_or(0);
                             prior_unreadable.push((tick, format!("header prior_actions[{i}]: {e}")));
-                            let k = a.pointer("/action/cheat/kind").and_then(Value::as_str);
-                            prior_accelerated |= matches!(k, Some("boost" | "autopilot" | "cheat_building" | "complete_research"));
+                            prior_accelerated |= accelerator_kind(a);
                         }
                     }
                 }
@@ -281,10 +289,7 @@ impl Log {
                         Err(e) => {
                             log.unreadable.push((tick, format!("line {n}: {e}")));
                             // An accelerator still counts, by its kind, when its shape changed.
-                            let k = v.pointer("/action/cheat/kind").and_then(Value::as_str);
-                            if matches!(k, Some("boost" | "autopilot" | "cheat_building" | "complete_research")) {
-                                log.accelerated = true;
-                            }
+                            log.accelerated |= accelerator_kind(&v);
                             continue;
                         }
                     };

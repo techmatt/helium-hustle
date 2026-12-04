@@ -81,8 +81,8 @@ count as bought from day 0 of every run while the project counts as completed ([
   `programming`. The `programming` flag shows
   the Programs nav tile (`nav.json`, a `flag` condition) and with it the Programs view (the
   text and block editors, the all-instructions panel); no rule reads it, and the right
-  column's program, Add to Program and loadouts are open without it. A state
-  saved before revision 29 that loads with Programming visible gets the flag (`Career.flag_research`).
+  column's program, Add to Program and loadouts are open without it (an older save's migration:
+  [architecture.md](../architecture.md#records-and-saves)).
   Accelerated Scheduling (2,000 science, Matt: about 2,000; category *Self-Maintenance*,
   visible once `swarm_revealed` is set, so from Act 2) sets `fast_speeds`, a career flag a
   timeline's end keeps: the view's `fast_speeds` opens the 50x and 200x game speeds in the UI
@@ -120,7 +120,7 @@ Every number is on the content rows: costs, visibility thresholds and effect val
 
 ## Content
 
-`content/research.json`: 23 rows, each with `cost`, optional `requires`, optional `effect`,
+`content/research.json`: 24 rows, each with `cost`, optional `requires`, optional `effect`,
 `visible_when`, `reveal_when`, a `category` and a placeholder `description`. A group (a
 category) is revealed by its rows' `reveal_when`, a trigger of this run (the same on each row,
 but for Recreation Dome Blueprints and Electrochemistry, in Extraction but revealed always:
@@ -148,6 +148,7 @@ Research Lab is built) the Recreation Dome, through those buildings' `requires`
 | Quest 1.5 Friends in High Places starts | Geopolitical Intelligence, Programming |
 | 1.5 completes | Overclock Protocols; Overclock Boost once it is bought |
 | 1.6 Deep Space Telescope completes | Novelty Simulation (draft, [timeline.md](timeline.md)) |
+| Flag `swarm_revealed` (Act 2) | Accelerated Scheduling (above); Proving Grounds Charter (250, *Blueprints*, no effect: the Proving Grounds' `requires`, [earth_tech.md](earth_tech.md)) |
 
 Propellant Synthesis shows with the propellant discovery event (its shipment count: `content/events.json`), once its group is. Side quest 1.b
 Full Cluster's `research_count` counts the items bought this run (Archive-granted Blueprints

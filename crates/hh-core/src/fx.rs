@@ -12,7 +12,7 @@
 //!
 //! **The methods, by rounding:** exact: `from_int`, `mul_int`, `plus_steps`,
 //! `steps`, `+`, `-`, `parse`; floored: `*`, `/`, `mul_ratio`, `floor_int`,
-//! `checked_mul`, `pow_int`, `try_from_f64`/`from_f64`; display-grade (halves
+//! `checked_mul`, `pow_int`, `try_from_f64`/`from_f64`, `root`; display-grade (halves
 //! away from zero, asked for by a rule): `round_to`, `round_whole`, `round_sig`;
 //! total: `saturating_add`. There is no `checked_div`: `/` panics on zero or
 //! overflow.

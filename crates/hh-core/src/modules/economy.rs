@@ -425,9 +425,6 @@ pub fn buy_land(r: &Rules, g: &mut GameState) -> Result<(), String> {
     Ok(())
 }
 
-/// After any change to buildings (or to how many the day's pass paid):
-/// derived resources (processors) from working buildings' `grant` effects, launch pads matched to Launch Pads owned, and processor
-/// assignments trimmed to the processors there are (last program first).
 /// The sum of every building's `grant` of `resource`, times `count(building)`
 /// copies: working copies for the amount held, active ones for processor
 /// assignment limits.
@@ -445,6 +442,9 @@ pub fn grants(resource: &str, count: impl Fn(&str) -> u32) -> Fx {
     total
 }
 
+/// After any change to buildings (or to how many the day's pass paid):
+/// derived resources (processors) from working buildings' `grant` effects, launch pads matched to Launch Pads owned, and processor
+/// assignments trimmed to the processors there are (last program first).
 pub fn refresh(g: &mut GameState) {
     let mut granted: BTreeMap<String, Fx> = BTreeMap::new();
     for b in &content().buildings {

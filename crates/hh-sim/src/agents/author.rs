@@ -1,5 +1,5 @@
-//! `author`: the one sim player (200: casual, medium and skilled are this player at
-//! different looks and strategies, `agents::{casual, medium, skilled}`). The planner
+//! `author`: the expert's player (`agents::expert`), and hands-off's before its `if`
+//! (casual, medium and skilled are the generalist since 221). The planner
 //! under it (`planner/under/`) picks what to build and research; the author buys its
 //! pick and nothing else, and writes programs from templates. After acting it picks
 //! the ticks to its next look, `gap` (`plan_gap`: the soonest its
@@ -43,6 +43,7 @@ use hh_core::view::PadView;
 use hh_core::{Action, Fx, View};
 
 use super::builder::Builder;
+use super::buy::{buy_land_for, try_buy};
 use super::roles;
 use super::planner::under::{Advice, Brain};
 
@@ -143,7 +144,7 @@ pub struct Author {
     /// The plan phase's and the axis's goals.
     dir: Directives,
     /// Only its `horizon` is read (sparse looks; the author buys through
-    /// [`Builder::try_buy`] and [`Builder::buy_land_for`], never its scores).
+    /// [`try_buy`] and [`buy_land_for`], never its scores).
     b: Builder,
     buys: u32,
     dream_at: i64,
@@ -224,7 +225,6 @@ impl Author {
                 diversify: k.get("diversify", 0) != 0,
                 // `commit` (130): one axis (1 Nationalist, 2 Humanist, 3
                 // Rationalist), funded on `fund_procs` processors (default 2).
-                axis: super::axis_knob(k.get("commit", 0)).map(String::from),
                 fund_procs: k.get("fund_procs", 2).clamp(1, 64) as u32,
                 commit: super::axis_knob(k.get("commit", 0)).map(String::from),
                 // `tool` and `promote` (191, default 1): 0 plays without any boredom
@@ -455,8 +455,8 @@ impl Author {
         }
     }
 
-    /// Builds toward the target; buys something else only from credits
-    /// beyond the target's price. Returns the target.
+    /// Builds toward the target, and nothing else (the planner's pick is the only one).
+    /// Returns the target.
     fn build(&mut self, p: &mut Player) -> Option<String> {
         let mut target = None;
         if self.dir.only && !self.dir.building_out(p.view()) {
@@ -470,7 +470,7 @@ impl Author {
             let fuel: Option<String> = v.commands.iter().find(|c| c.id == roles::dream()).and_then(|c| c.costs.keys().find(|r| *r != "energy").cloned());
             if let Some(fuel) = fuel {
                 if !v.buildings.iter().any(|b| b.owned > 0 && b.produces.contains_key(&fuel)) && amount(v, &fuel) < Fx::from_int(DREAM_FUEL_LOW) {
-                    Builder::try_buy(p, roles::maker(&fuel));
+                    try_buy(p, roles::maker(&fuel));
                 }
             }
         }
@@ -499,14 +499,14 @@ impl Author {
             if !may_buy(v, &t) {
                 break;
             }
-            if Builder::try_buy(p, &t) {
+            if try_buy(p, &t) {
                 // The planner's next pick stands on what was just bought.
                 self.consult(p);
                 continue;
             }
             // At sparse looks land is a step of the chain (171): bought once credits cover
             // the land alone, then the step tried again.
-            if sparse && Builder::buy_land_for(p, &t) && Builder::try_buy(p, &t) {
+            if sparse && buy_land_for(p, &t) && try_buy(p, &t) {
                 continue;
             }
             // The planner's pick is the only one: nothing else from spare credits.
@@ -591,7 +591,7 @@ impl Author {
         // Every cost must be able to move: on hand, or made by a building.
         let can_move = |p: &hh_core::view::ProjectView| {
             p.costs.keys().all(|res| {
-                amount(v, res) > Fx::ZERO || v.buildings.iter().any(|b| b.active > 0 && b.produces.contains_key(res))
+                amount(v, res) > Fx::ZERO || made(v, res)
             })
         };
         let total = |p: &hh_core::view::ProjectView| p.costs.values().fold(Fx::ZERO, |s, x| s + *x);
@@ -965,12 +965,7 @@ impl Author {
             let keep = if (hand && i == main) || one_target(i) { None } else { Some(role(i)) };
             p.put_program(i as u32, entries, keep);
         }
-        for i in (0..procs.len()).filter(|&i| procs[i] < cur[i]) {
-            let _ = p.apply(&Action::SetProcessors { program: i as u32, processors: procs[i] });
-        }
-        for i in (0..procs.len()).filter(|&i| procs[i] > cur[i]) {
-            let _ = p.apply(&Action::SetProcessors { program: i as u32, processors: procs[i] });
-        }
+        p.set_seats(&cur, &procs);
     }
 
     /// At a new run (its side programs still empty), loads each saved side

@@ -38,11 +38,16 @@ fn timeline_one(r: &Rules, seed: u64) -> (GameState, Vec<ScoutGone>) {
     (g, scouts)
 }
 
-/// The calibration read (225): every scout of timeline 1 on seeds 1 to 40.
-/// `cargo test -p hh-core --release scouts::read -- --ignored --nocapture`
+/// The calibration read (225): every scout of timeline 1 on seeds 1 to 40 (`SEEDS=1,2`
+/// for others). A read, on request only: it plays nothing unless `HH_SCOUTS_READ` is set,
+/// so the full lane's `--include-ignored` passes over it.
+/// `HH_SCOUTS_READ=1 cargo test -p hh-core --release scouts::read -- --ignored --nocapture`
 #[test]
-#[ignore]
+#[ignore = "a read, on request: HH_SCOUTS_READ=1 (its doc)"]
 fn read() {
+    if std::env::var_os("HH_SCOUTS_READ").is_none() {
+        return;
+    }
     let r = rules();
     let seeds: Vec<u64> = std::env::var("SEEDS")
         .map(|s| s.split(',').map(|x| x.trim().parse().unwrap()).collect())

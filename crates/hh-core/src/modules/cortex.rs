@@ -203,8 +203,29 @@ fn full_id(setup: &CortexSetup, id: &str) -> bool {
 
 /// Its prerequisites let it open: none (the core), any one at full rank, or all with `all`.
 pub fn opens(setup: &CortexSetup, n: &CortexNode) -> bool {
-    let ok = |p: &String| full_id(setup, p);
-    n.req.is_empty() || if n.all { n.req.iter().all(ok) } else { n.req.iter().any(ok) }
+    reqs_met(n, |p| full_id(setup, p))
+}
+
+/// The prerequisite rule: none, any one `ok`, or all with `all`.
+fn reqs_met(n: &CortexNode, ok: impl Fn(&String) -> bool) -> bool {
+    n.req.is_empty() || if n.all { n.req.iter().all(&ok) } else { n.req.iter().any(&ok) }
+}
+
+/// Takes one rank back from `id` in `setup` (its pick goes with its last rank); false when
+/// it holds none.
+fn take_rank(setup: &mut CortexSetup, id: &str) -> bool {
+    let Some(k) = setup.ranks.get_mut(id) else { return false };
+    *k -= 1;
+    if *k == 0 {
+        setup.ranks.remove(id);
+        setup.picks.remove(id);
+    }
+    true
+}
+
+/// Axioms earned and not spent on Theorems.
+fn free_axioms(setup: &CortexSetup) -> u32 {
+    axioms_earned(setup).saturating_sub(axioms_spent(setup))
 }
 
 /// The nodes with a rank that trace back to the core through full-rank parents: a least
@@ -219,8 +240,7 @@ fn supported(setup: &CortexSetup) -> BTreeSet<&'static str> {
             if n.kind == NodeKind::Gate || sup.contains(n.id.as_str()) || setup.ranks.get(&n.id).copied().unwrap_or(0) == 0 {
                 continue;
             }
-            let ok = |p: &String| sup.contains(p.as_str()) && full_id(setup, p);
-            if n.req.is_empty() || if n.all { n.req.iter().all(ok) } else { n.req.iter().any(ok) } {
+            if reqs_met(n, |p| sup.contains(p.as_str()) && full_id(setup, p)) {
                 sup.insert(&n.id);
                 grew = true;
             }
@@ -372,7 +392,7 @@ pub fn add(r: &Rules, g: &mut GameState, id: &str, part: Option<u32>) -> Result<
 /// until none moves) when a point is free now, the node opens in the active setup and,
 /// for a split, its part is the active one or none is active; a Theorem when the active
 /// setup has its Axioms free. A start-of-run talent pays then, once a run. After an
-/// addition, and each day (Insight may have freed a point: README, *The day*). A build
+/// addition, and each day (Insight may have freed a point: docs/rules/README.md, *The day*). A build
 /// from a respec or a loaded setup waits whole for the retirement (`cortex_plan_waits`).
 pub fn promote(r: &Rules, g: &mut GameState) {
     if g.career.cortex_plan_waits {
@@ -403,8 +423,7 @@ pub fn promote(r: &Rules, g: &mut GameState) {
         for id in &plan.theorems {
             let active = &g.career.cortex;
             let cost = content().cortex.theorem(id).map_or(u32::MAX, |t| t.axioms);
-            let free = axioms_earned(active).saturating_sub(axioms_spent(active));
-            if !active.theorems.contains(id) && free >= cost {
+            if !active.theorems.contains(id) && free_axioms(active) >= cost {
                 g.career.cortex.theorems.insert(id.clone());
                 pay(g, id, 1);
                 moved = true;
@@ -428,11 +447,8 @@ pub fn remove_blocker(g: &GameState, id: &str) -> Option<String> {
         Err(e) => return Some(e),
     };
     let mut setup = target(g).clone();
-    let Some(k) = setup.ranks.get_mut(&n.id) else { return Some(format!("{}: no rank to take back", n.name)) };
-    *k -= 1;
-    if *k == 0 {
-        setup.ranks.remove(&n.id);
-        setup.picks.remove(&n.id);
+    if !take_rank(&mut setup, &n.id) {
+        return Some(format!("{}: no rank to take back", n.name));
     }
     let sup = supported(&setup);
     let c = &content().cortex;
@@ -460,13 +476,8 @@ pub fn remove(g: &mut GameState, id: &str) -> Result<(), String> {
     if let Some(e) = remove_blocker(g, id) {
         return Err(e);
     }
-    let setup = target_mut(g);
-    let k = setup.ranks.get_mut(id).expect("checked");
-    *k -= 1;
-    if *k == 0 {
-        setup.ranks.remove(id);
-        setup.picks.remove(id);
-    }
+    let took = take_rank(target_mut(g), id);
+    assert!(took, "checked");
     settle(g);
     Ok(())
 }
@@ -481,7 +492,7 @@ pub fn learn_blocker(g: &GameState, id: &str) -> Option<String> {
     if setup.theorems.contains(id) {
         return Some(format!("{}: learned already", t.name));
     }
-    let free = axioms_earned(setup).saturating_sub(axioms_spent(setup));
+    let free = free_axioms(setup);
     (free < t.axioms).then(|| format!("{}: needs {} Axioms, {free} free", t.name, t.axioms))
 }
 

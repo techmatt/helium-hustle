@@ -14,9 +14,8 @@ Space Telescope global project first does ([events.md](events.md)). It sets the 
 `swarm_revealed`, opens the Timeline and Earth Tech panels, and Act 2 begins; all of
 that stays for the career. The Telescope itself is a `timeline` project: a timeline's end
 takes it, and re-funding it brings back only its passive ([projects.md](projects.md)). The
-draft `quiet_days` condition (days this run since the player's last order, `Run.last_order`:
-the run's day of the last applied action other than a cheat; programs don't count) stays in
-the engine; no row uses it.
+draft `quiet_days` condition counts days this run since the player's last order (`Run.last_order`:
+the run's day of the last applied action other than a cheat; programs don't count).
 
 **The calendar.** From the reveal a **timeline** runs: its number, its Earth Tech
 ([earth_tech.md](earth_tech.md)) and its

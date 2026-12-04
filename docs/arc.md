@@ -51,7 +51,7 @@ research they reveal waits for each run's own firing):
 | the first Research Lab | `research_lab_built` (flag `research_lab`) | each run: the Self-Maintenance and Extraction research (Regolith Processing, Panel Efficiency, Liquid Cooling: opens Run Simulations) |
 | Friends in High Places' start (1.5) | `a_voice_projects` (flag `a_voice`) | the Projects panel and the first global projects: Blueprint Archive, Conditional Logic (opens `if`), Lunar Cartography, Foundation Grant |
 | the first retirement | `first_retirement` (flag `retired`) | the Projects panel with Blueprint Archive, Conditional Logic and Foundation Grant if Friends in High Places hasn't opened them, Daydreaming and the boredom research and Recreation Dome Blueprints (the Dome needs them) once each run's Lab is built, the Retirement panel (voluntary retirement) |
-| speculators' arrival | `speculators_arrive` (flag `speculators_seen`) | the Adversaries panel; each run: the Market Analysis research (Speculator Analysis opens Disrupt Speculators) |
+| speculators' arrival | `speculators_arrive` (flag `speculators_seen`) | the Adversaries panel; each run: the Market Analysis research group (Speculator Analysis opens Disrupt Speculators) |
 | rivals' arrival (Act 2) | `rivals_arrive` (flag `contest_claims`) | Contest Claims |
 
 **Burnout** is no quest: the first time boredom bites (its phase 2, once a career) the story
@@ -82,8 +82,8 @@ aren't built yet):
 
 - *Open Horizons*: rank 5 on any axis, a global project, ten years in one run and 100,000
   credits in one run.
-- *Signal Detected*: a run of 300 days with no order from the player, only programs. The
-  `quiet_days` condition it used stays in the engine.
+- *Signal Detected*: a run of 300 days with no order from the player, only programs (its
+  condition, `quiet_days`: [rules/events.md](rules/events.md)).
 
 ## Act 2: the arrival (phase 1 built, draft)
 

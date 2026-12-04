@@ -120,7 +120,7 @@ fn one() -> u32 {
 
 impl Default for Strategy {
     fn default() -> Self {
-        Strategy { earn: None, export: None, export_first: false, shortcuts: true, rest: false, learn: false, tool: true, pay_from: 0, fit: 70, margin: 0, procs: 1, goal_from: 100 }
+        Strategy { earn: None, export: None, export_first: false, shortcuts: yes(), rest: false, learn: false, tool: yes(), pay_from: 0, fit: fit(), margin: 0, procs: one(), goal_from: never() }
     }
 }
 

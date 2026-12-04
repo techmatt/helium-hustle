@@ -1,4 +1,6 @@
 //! Helpers the topical play tests share: owning buildings, setting a program, a buy action.
+//! The setup helpers (`baseline`, `rules`, `logic_open`, `open_if`, `f`, `set`, `outcomes`)
+//! live in `tests/mod.rs`.
 
 use crate::modules::economy;
 use crate::state::{Entry, Holding};

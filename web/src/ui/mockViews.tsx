@@ -9,9 +9,8 @@ import type { Takeover } from './Takeover';
 import { TimelineView } from './TimelineView';
 import { timelineSource, viewsMock } from './viewsMock';
 
-/** The tile: its id, name and nav icon. */
-/** Named apart from the real Timeline panel's tile (216), which has the same icon (227: two
- * tiles both read "Timeline" with cheats on). */
+/** The tile: its id, name and nav icon. Named apart from the real Timeline panel's tile
+ * (216), which has the same icon (227: two tiles both read "Timeline" with cheats on). */
 export const MOCK_TILES: { id: string; name: string; icon: string }[] = [{ id: 'timeline_view', name: 'Timeline mock', icon: 'timeline' }];
 
 export function mockTilesShown(s: Store): boolean {
@@ -31,7 +30,6 @@ export function mockViewTakeovers(): Takeover[] {
       id: 'timeline_view',
       label: 'Timeline',
       title: title('Timeline'),
-      noButton: true,
       noStrip: true,
       shown: mockTilesShown,
       render: () => <TimelineView source={timelineSource} />,

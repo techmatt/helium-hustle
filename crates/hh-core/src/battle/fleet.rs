@@ -59,18 +59,6 @@ pub struct Fleet {
     pub spent: Fx,
 }
 
-impl Fleet {
-    /// The fleet as it stands on `day`, ready for battle.
-    pub fn start_on(&self, day: u32, seed: u64) -> BattleStart {
-        BattleStart {
-            ships: self.ships.iter().filter(|s| s.day <= day).map(|s| s.ship.clone()).collect(),
-            combat_strength: self.combat_strength,
-            swarm_strength: Fx::ONE,
-            seed,
-        }
-    }
-}
-
 /// The day `cost` points are in at `industry` a day: `⌈cost / industry⌉`.
 fn day_paid(cost: Fx, industry: Fx) -> i64 {
     let q = (cost / industry).floor_int();

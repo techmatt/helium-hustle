@@ -41,7 +41,6 @@ export const battleTakeover: Takeover = {
       Space battle <span class="draft-tag">MOCK</span>
     </>
   ),
-  noButton: true,
   noStrip: true,
   shown: (s) => s.cheatsEnabled,
   render: () => <BattleView source={battleSource} />,

@@ -89,7 +89,7 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   each quest left; the notice says so. Every scene up to the quest's act counts as seen.
   *Checkpoints (Matt, 2026-12-01; 193):* a quest with a saved checkpoint loads it instead
   (live play in the page took minutes from 191 until 197's rollout-free player); a quest with none (later acts) keeps the
-  behaviour above.
+  behavior above.
 - **Debug checkpoints (Matt, 2026-12-01; 193;** [checkpoints.md](../checkpoints.md)**).** A
   checkpoint is a saved game at the moment a quest becomes current, made natively by the
   skilled player (`agents::skilled`, the generalist since 221, committed to the Nationalist)

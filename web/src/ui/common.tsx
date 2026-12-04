@@ -460,9 +460,6 @@ export function Breakdown({ v, id, avg = false }: { v: View; id: string; avg?: b
   );
 }
 
-/** A cost on one wrapping line: each resource's chip (its name on hover) and amount, red
- * where short, in the Resources panel's order; `land`, when given (a building's land), in
- * Land's place there. */
 /** A card value's breakdown for its hover (the engine's math, display only): the base, one
  * line per factor naming its source, then the result, each shown by `show`. None for a value
  * nothing modifies. */
@@ -485,6 +482,9 @@ function rounded(m: LineMath): boolean {
   return Math.abs(exact - Number(m.value)) > 1e-6;
 }
 
+/** A cost on one wrapping line: each resource's chip (its name on hover) and amount, red
+ * where short, in the Resources panel's order; `land`, when given (a building's land), in
+ * Land's place there. */
 export function CostLine({
   v,
   cost,

@@ -1,4 +1,4 @@
-//! Arc 1 milestones as measurable objectives (`configs/sim/milestones.json`,
+//! Act 1 milestones as measurable objectives (`configs/sim/milestones.json`,
 //! docs/principles.md). The tracker reads the state after each tick: that is
 //! observation for scoring, never an agent's input.
 
@@ -258,11 +258,6 @@ impl Tracker {
     /// window so far, and starts the next run's at zero.
     pub fn take_best_rate(&mut self) -> Fx {
         std::mem::replace(&mut self.best_rate, Fx::ZERO)
-    }
-
-    /// Goods seen shipped this run.
-    pub fn shipped(&self) -> usize {
-        self.shipped.len()
     }
 
     pub fn met(&self, w: &When, s: &Session) -> bool {

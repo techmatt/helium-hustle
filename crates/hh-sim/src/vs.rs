@@ -552,7 +552,7 @@ fn refuse_accelerated(path: &str, log: &playlog::Log, include: bool) -> Result<(
 
 /// `hh-sim vs-human LOG [--agents a,b] [--humans a,b] [--ticks N] [--json]
 /// [--threads T] [--milestones F] [--human-models F] [--include-accelerated]
-/// [--skilled] [--include-autoplayer]`.
+/// [--skilled] [--agent SPEC] [--include-autoplayer]`.
 pub fn run(args: &[String]) -> Result<String, Fail> {
     let mut path = None;
     let (mut json, mut threads, mut ticks) = (false, THREADS, None::<u64>);

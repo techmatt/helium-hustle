@@ -1,9 +1,7 @@
 # Programs (module `programs`, variant `arc1`)
 
 Program tabs, the processors that run them and the instruction set; what a command does when
-run, and overclocks, are in [commands.md](commands.md). In [the day](README.md#the-day), expired overclocks drop before the building
-pass, and programs run after the demand update and the upkeep-free buildings' production,
-before every building that takes upkeep (programs are paid first), projects and shipments.
+run, and overclocks, are in [commands.md](commands.md); when programs run: [the day](README.md#the-day).
 
 ## Rules
 
@@ -130,8 +128,7 @@ when a command is visible: [commands.md](commands.md).
 | `rename_loadout {loadout, name}` / `delete_loadout {loadout}` | no such loadout; a blank or overlong name (deleting moves later slots up) |
 
 `set_program` (the UI's Reset) and a load restart the pointer at the top. `edit_program`
-(`from[j]`: new line `j`'s old line, null if new) keeps it on its instruction, as
-docs/rulings/programs.md (*Editing never moves the pointer*) has it; a deleted line's
+(`from[j]`: new line `j`'s old line, null if new) keeps it on its instruction; a deleted line's
 pointer goes to the line after the last kept one above (wrapping). Repeat records and
 today's outcomes move with their lines. A body line carries `"indented": true`.
 
@@ -148,7 +145,7 @@ argument (a verb's), so `sell cloud compute 10` is red:
 if propellant < 20%
   10x buy propellant
 else
-  sell propellant
+  sell cloud compute
 launch pads all
 ```
 
@@ -182,6 +179,5 @@ Content fields for commands: [commands.md](commands.md#content).
 
 ## Port notes
 
-- Candidates (Godot port): the processor rules above. Commands' port notes are in
-  [commands.md](commands.md#port-notes).
-- Everything past commands is new (picks: docs/rulings/programs.md).
+- The processor rules are Godot port candidates; everything past commands is new (picks:
+  docs/rulings/programs.md). Commands': [commands.md](commands.md#port-notes).

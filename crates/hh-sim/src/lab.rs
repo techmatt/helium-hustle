@@ -2,7 +2,8 @@
 //! (with its state dump and line replay), `agents`, `speed` (docs/simulator.md).
 //! `lib.rs` dispatches these here, `vs-human` to `vs.rs`, `accelerate` to
 //! `autopilot.rs`, `params` to `params.rs`, `axes` to `axes.rs`, `checkpoints` to
-//! `checkpoints.rs`, `strategy` to `strategize/`, and runs `playlog`, `summarize`,
+//! `checkpoints.rs`, `strategy` to `strategize/`, `battle` to `battle.rs`, `timelines`
+//! to `timelines.rs`, `generalist` to `readout.rs`, and runs `playlog`, `summarize`,
 //! `gates` and the single-game commands itself.
 
 use std::fmt::Write as _;
@@ -45,7 +46,7 @@ struct Grid {
 
 /// Players, comma-separated; a piece with `=` after a spec with knobs is
 /// another knob of it unless it names a player (`name=kind[:...]`, a rung's
-/// kind): `author:a=1,b=2,greedy` is two players, `casual=author:min_gap=110`
+/// kind): `author:a=1,b=2,greedy` is two players, `slow=author:min_gap=110`
 /// one, named, and `handsoff:every=5,loadout=C:/x.txt` one.
 pub fn agent_list(s: &str) -> Vec<String> {
     let names_a_player = |piece: &str| {
@@ -154,6 +155,12 @@ impl Grid {
         }
         if (self.run.is_some() || self.every.is_some()) && !self.economy {
             return usage("--run and --every are trace --economy's");
+        }
+        if self.economy && (self.at.is_some() || self.lines) {
+            return usage("trace --economy takes neither --at nor --lines");
+        }
+        if self.at.is_some() && self.lines {
+            return usage("trace --at dumps the state: --lines not taken");
         }
         Ok(())
     }

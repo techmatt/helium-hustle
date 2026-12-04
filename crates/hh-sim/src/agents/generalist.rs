@@ -52,6 +52,7 @@ use hh_core::state::Entry;
 use hh_core::view::BuildingView;
 use hh_core::{Action, Fx, View};
 
+use super::buy::try_buy;
 use super::{amount, at_cap, axis_knob, cap, command_unlocked, credits_price, roles, Agent, Income, Knobs, Player};
 
 pub mod cases;
@@ -104,7 +105,7 @@ pub struct Generalist {
     run: u32,
     /// The run day the progress signature last changed, and the signature.
     moved: (u64, Vec<i64>),
-    /// The target saved for, its costs, and the gap last asked for.
+    /// The building saved for.
     target: Option<String>,
     /// The main quest's ask at this look.
     aim: Aim,
@@ -327,23 +328,21 @@ impl Generalist {
     }
 
     /// Buys toward its target while it can; returns the target it is left saving for.
-    fn build(&mut self, p: &mut Player, aim: &Aim) -> (bool, Option<String>) {
-        let mut bought = false;
+    fn build(&mut self, p: &mut Player, aim: &Aim) -> Option<String> {
         for _ in 0..8 {
             let v = p.view();
-            let Some((id, why)) = self.pick(v, aim) else { return (bought, None) };
+            let (id, why) = self.pick(v, aim)?;
             // Resolved a few steps (an energy maker may itself need storage).
             let mut id = id;
             for _ in 0..3 {
                 id = resolve(v, &id).to_string();
             }
             self.note = format!("{why}: {id}");
-            if !buy(p, &id) {
-                return (bought, Some(id));
+            if !try_buy(p, &id) {
+                return Some(id);
             }
-            bought = true;
         }
-        (bought, None)
+        None
     }
 
     /// Funds the objective's project from what is past the target's needs: a share of the
@@ -582,7 +581,7 @@ impl Agent for Generalist {
         self.aim = aim(p.view());
         let aim = self.aim.clone();
         Self::research(p, self.focus());
-        let (_, target) = self.build(p, &aim);
+        let target = self.build(p, &aim);
         if target.is_none() && !matches!(aim, Aim::Build(_)) {
             self.note = format!("{aim:?}: funding");
         }
@@ -866,21 +865,4 @@ fn earner_input(v: &View) -> Option<String> {
         .flat_map(|c| c.costs.keys())
         .filter(|r| *r != "energy" && !owns_maker(v, r))
         .find_map(|r| cheapest_maker(v, r))
-}
-
-/// Buys `id` (land first when short and credits cover both). Whether it bought.
-fn buy(p: &mut Player, id: &str) -> bool {
-    let v = p.view();
-    let Some(b) = v.building(id) else { return false };
-    if amount(v, "land") < Fx::from_int(i64::from(b.land)) && amount(v, "credits") >= v.land_price + credits_price(b) {
-        let _ = p.apply(&Action::BuyLand);
-    }
-    let v = p.view();
-    match v.building(id) {
-        Some(b) if b.affordable => {
-            let a = b.buy.clone();
-            p.apply(&a).is_ok()
-        }
-        _ => false,
-    }
 }

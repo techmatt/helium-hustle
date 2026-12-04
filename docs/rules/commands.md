@@ -65,8 +65,8 @@ tool: 1 science for −0.4 boredom × m, a small effect over many steps; a basel
 its relief is step 6 above, its modifier and nudge [ideology.md](ideology.md), its place among
 boredom's sources [boredom.md](boredom.md), *Other sources*. The Buy commands for goods cost 1 energy and credits: Ice 5,
 Regolith and Propellant 10, Science 10, Titanium 20. Disrupt Speculators needs research
-Speculator Analysis; Contest Claims, Act 2's, the career flag `contest_claims` (set by the
-silent `rivals_arrive`, [attention.md](attention.md)).
+Speculator Analysis; Contest Claims, Act 2's, the career flag `contest_claims` (set by
+`rivals_arrive`, [attention.md](attention.md)).
 
 ## Content
 

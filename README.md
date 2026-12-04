@@ -67,7 +67,7 @@ Run `hh-sim` from the repo root: its default files (`configs/`, `experiments/`,
 runs it. Both aliases (`.cargo/config.toml`) run `crates/xtask`: it builds as `cargo test`
 does, then runs every test binary at once, each printed whole as it ends, then their times (a
 red binary's panics sit in its block above the times, so don't tail the log short). A bare word
-filters tests: `cargo test-all -p hh-sim golden`. Waiting on a backgrounded run, wait on its
+filters tests: `cargo test-all -p hh-core golden`. Waiting on a backgrounded run, wait on its
 process or end the command `; echo EXIT $?` and wait for `^EXIT`: a guessed done-line
 (`Doc-tests ...`) may never print, and the wait then runs to its timeout. To time single tests, run the test binary
 itself (`<exe> --list`, `<exe> --exact <name>`), under `target/debug/build/<crate>/<hash>/out/`
@@ -99,8 +99,9 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   run `python scripts/set_golden.py` (a release build first: background it), which writes the
   golden constants into `crates/hh-core/src/tests/mod.rs` and `scripts/wasm-smoke.mjs` (never
   type them); then the sim players' pins (below).
-- **What moves which constant:** the content hash moves with any `content/` or
-  `configs/battle.json` byte (the game plays its rows), the config hash with any
+- **What moves which constant:** the content hash moves with any byte of a `content/*.json`
+  file or `configs/battle.json` (the game plays their rows; `prose*.md` is not hashed), the
+  config hash with any
   `configs/baseline.json` value; the fingerprint only with play the golden game reaches. So an
   edit that plays the same (a description) runs `set_golden.py` alone: no bump, no row.
 - **The sim players' pinned games** live in `crates/hh-sim/tests/cli.rs`. Run `cargo test-all
@@ -131,8 +132,8 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
 - Python writes cp1252 and CRLF by default (`Path.write_text` too): scripts open files with
   `encoding='utf-8', newline='\n'` or write bytes (`write_bytes(t.encode('utf-8'))`), and
   one whose stdout is redirected to a file calls
-  `sys.stdout.reconfigure(encoding='utf-8', newline='\n')` first. A CRLF file under
-  `content/` moves the content hash (178: the build embeds its bytes).
+  `sys.stdout.reconfigure(encoding='utf-8', newline='\n')` first. A CRLF `content/*.json`
+  file moves the content hash (178: the build embeds its bytes).
 - No sampling profiler without an elevated shell (samply, the Windows Performance Toolkit),
   which conductor refuses: profile with temporary timers, 137's recipe
   (`experiments/results/137_profiling_sim_speed/README.md`).

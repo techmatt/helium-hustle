@@ -62,6 +62,7 @@
 //   HH_SPEED   run 1's speed (default 10, Act 1's fastest; 3 for a real-speed pass)
 //   HH_SIM     the hh-sim that replays the play log (default target/release/hh-sim)
 //   HH_BROWSER a browser off the usual paths
+//   HH_ACT2    only: each pass plays only the Act 2 phase (TESTING.md)
 //   HH_PACE    <seconds>: instead, a first visit left at 1x that long (story pages turned every 10 s), a shot every 15 s
 //              (`<out>/pace/`)
 //   HH_AUTOPLAY with HH_LONG, skilled|medium|casual: the live autoplayer plays that career (cheats
@@ -1063,7 +1064,7 @@ async function pass(seed, width, theme, others = []) {
     await sleep(100);
     await evaluate(`document.querySelectorAll('.lines li')[0].dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: new DataTransfer() }))`);
     await sleep(150);
-    if ((await order()) !== after) note('input', `program 2: a drop after a cancelled drag moved a line (${after} -> ${await order()})`);
+    if ((await order()) !== after) note('input', `program 2: a drop after a canceled drag moved a line (${after} -> ${await order()})`);
     await click('.lines li[data-line="0"] button[title="Remove"]', 'line × (the dragged one)');
     await speed(10);
     await sleep(600);

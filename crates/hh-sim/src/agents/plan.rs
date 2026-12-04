@@ -3,8 +3,8 @@
 //! research bought, a project finished), never a fixed day, so a later act adds phases
 //! and fields, not agent code. The author plays whatever phase is current
 //! ([`Plan::apply`] sets its [`Directives`] at each look): the plan-runner. One plan
-//! is committed, the hand-written arc ([`ECON_ARC`]), played by every tier (200: the
-//! searched tier plans and their search went with the plain author).
+//! is committed, the hand-written arc ([`ECON_ARC`]), played by the expert (hands-off
+//! and the generalist tiers play none).
 
 use std::collections::BTreeMap;
 
@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 
 use super::author::Directives;
 
-/// The expert's plan (`plan=econ_arc`; 189, the skilled tier since 191): the
+/// The expert's plan (`plan=econ_arc`; 189): the
 /// three-run arc, hand-written, built in (native and wasm play the committed file).
 pub const ECON_ARC: &str = "econ_arc";
 const ECON_ARC_JSON: &str = include_str!("../../../../configs/sim/plans/econ_arc.json");
@@ -54,12 +54,13 @@ pub struct Phase {
     /// `[id, count]` in order (the first short one is the target), after the labs.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub build: Vec<(String, u32)>,
-    /// Research priority: bought in this order before the author's own list.
+    /// Research priority, in order: played under `only` (the planner picks otherwise).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub research: Vec<String>,
     /// Buying science (148): Buy Science for the next research wanted (the plan's
     /// list, then the Blueprints) from every credit on hand, ahead of the target's
-    /// price; unset, only the Blueprints' science, from credits past that price.
+    /// price; unset, none. Played under `only`: otherwise the planner's advice sets it
+    /// at every look (`Author::consult`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub science: Option<bool>,
     /// Banking targets: these projects' unpaid credits and regolith are kept on hand
@@ -141,7 +142,6 @@ impl Plan {
     pub fn apply(&self, v: &View, dir: &mut Directives) -> Option<u64> {
         if let Some(axis) = &self.axis {
             dir.commit = Some(axis.clone());
-            dir.axis = Some(axis.clone());
             if dir.fund_procs == 0 {
                 dir.fund_procs = 2;
             }
@@ -155,9 +155,8 @@ impl Plan {
         dir.first_research = ph.research.clone();
         dir.bank_for = ph.bank.clone();
         dir.side_by_side = ph.fund.clone();
-        // `hold` keeps run 1 alone (the run-1 tiers' searches score run 1; the skilled
-        // player's arc retires run 2 by a phase's `retire`); later runs retire by the
-        // author's own rule.
+        // `hold` keeps run 1 alone (the expert's arc retires run 2 by a phase's
+        // `retire`); later runs retire by the author's own rule.
         dir.hold = (ph.hold && v.run == 1) || ph.only;
         dir.only = ph.only;
         dir.diversify = ph.diversify.unwrap_or(dir.diversify);
@@ -182,11 +181,6 @@ impl Plan {
             !froms[i..].contains(&p.from)
         });
         self
-    }
-
-    /// A one-line label, for notes.
-    pub fn label(&self, v: &View) -> String {
-        self.phase(v).map_or("-".into(), |i| format!("phase {i} ({})", self.phases[i].from))
     }
 }
 

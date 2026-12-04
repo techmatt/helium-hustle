@@ -1055,7 +1055,7 @@ function clearSummary(): void {
   store.summaryBase = null;
 }
 
-/** Nothing holds the clock: no run summary, story page or fall open. */
+/** Something holds the clock: a run summary, story page or fall open. */
 function held(): boolean {
   return !!store.summary || store.storyPages.length > 0 || !!store.fall;
 }

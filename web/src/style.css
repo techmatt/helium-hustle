@@ -4280,11 +4280,6 @@ button.go:hover:not(:disabled) {
   border-radius: 6px;
   overflow: hidden;
 }
-.battle-buildup .battle-field {
-  max-width: min(62vh, 640px);
-  aspect-ratio: 1;
-  align-self: flex-start;
-}
 .battle-field canvas {
   display: block;
   width: 100%;

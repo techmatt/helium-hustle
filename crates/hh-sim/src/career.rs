@@ -1,7 +1,8 @@
 //! Plays one career: an agent for N retirements, in game time, measured tick
 //! by tick (docs/experiments.md, *Measures*).
 //!
-//! The loop ([`drive`], shared with `hh-sim axes` through a [`Watch`]): at
+//! The loop ([`drive`], shared through a [`Watch`] with `axes`, `checkpoints`,
+//! `trace`, `timelines` and the `generalist` readout): at
 //! each look the agent reads the view and acts, then says how
 //! many ticks to skip to its next look ([`crate::agents::Agent::next_look`]);
 //! a forced retirement wakes it early. Results are ticks and decisions (looks
@@ -41,8 +42,7 @@ pub struct Game<'a> {
 #[derive(Debug, Clone, Serialize)]
 pub struct RunResult {
     pub run: u32,
-    /// Its length in ticks (games.jsonl before 032 called it `days`).
-    #[serde(alias = "days")]
+    /// Its length in ticks.
     pub ticks: u64,
     pub forced: bool,
     /// Career ticks at its start and its end.
@@ -64,8 +64,7 @@ pub struct RunResult {
     /// Its best credits earned a day over the milestones' longest window.
     pub best_credit_rate: f64,
     /// Projects completed in it, every scope (Strategic included), in order
-    /// (the career log's `project` lines of this run; absent before 048).
-    #[serde(default)]
+    /// (the career log's `project` lines of this run).
     pub projects: Vec<String>,
 }
 
@@ -157,9 +156,15 @@ pub struct GameResult {
     pub landmarks: BTreeMap<String, Hit>,
 }
 
-/// The this-run rank `vs-human --skilled` times (mirrors content/events.json
-/// 1.5 Friends in High Places' `ideology_rank_any` 5).
+/// The this-run rank the reads race to: `vs-human --skilled`'s landmark, `axes`' bar,
+/// the checkpoints' first rank 5 (mirrors content/events.json 1.5 Friends in High
+/// Places' `ideology_rank_any` 5).
 pub const LANDMARK_RANK: i64 = 5;
+
+/// A main quest of a later act than Act 1 is current (none current is not past it).
+pub fn past_act_1(g: &hh_core::GameState) -> bool {
+    hh_core::modules::events::active_quest(g).and_then(|q| content().act_of(&q.id)).is_some_and(|a| a > 1)
+}
 
 impl GameResult {
     /// Real seconds by career tick: a human's own clock, else `model`'s

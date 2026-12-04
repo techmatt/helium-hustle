@@ -242,7 +242,7 @@ fn timeline_end(r: &Rules, g: &GameState, outcome: &str, battle_seed: Option<u32
 /// The mind goes back to its first moment (the temporal reset): the career
 /// hard-resets to run 1 of a new timeline. What a retirement wipes goes, and
 /// with it the calendar, ideology, the adversaries' Attention, Earth Tech and
-/// `timeline` (persistent) projects, and research back to its start (219:
+/// `timeline`-scope projects, and research back to its start (219:
 /// only an `eternal` career-flag item's purchase and flag stay). The mind keeps
 /// quests and flags, the library (programs and loadouts), achievements and what
 /// it has seen; the timeline records pass down from `history`.
@@ -395,7 +395,8 @@ pub fn run_start(r: &Rules, g: &mut GameState) {
     if has_feature(g, "reset_plan") {
         let plan: Vec<(u32, u32)> = g.saga.reset_plan.iter().map(|(&p, &l)| (p, l)).collect();
         for (program, loadout) in plan {
-            // A line not unlocked yet fails the load: the tab stays empty.
+            // A loadout the program can't take (a malformed line) fails the load: the tab
+            // stays empty. Lines not unlocked yet load, and are passed over free when run.
             let mut h = g.clone();
             if super::programs::load_loadout(r, &mut h, loadout, program).is_ok() {
                 *g = h;

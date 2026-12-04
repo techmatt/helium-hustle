@@ -69,16 +69,17 @@ The rules as implemented: [rules/programs.md](../rules/programs.md).
   task. Buying it is permanent: a career flag (`programming`) that survives retirement and
   a timeline's end, like `swarm_revealed`; once bought it never shows again. It hides only
   the Programs nav tile and its view (Text | Blocks, the all-instructions panel); the
-  program rules are unchanged. Saves already past it get the flag on load (a state saved
-  before revision 29). Sim players and the golden script never buy it (nothing they use is
-  gated). The price takes the Rationalist and Archive discounts like any research.
+  program rules are unchanged. Saves already past it get the flag on load
+  ([architecture.md](../architecture.md#records-and-saves)). Sim players and the golden script never buy it (nothing they use is
+  gated). The price takes the Archives' discounts like any research (ideology ranks no longer
+  touch research prices, [rules/research.md](../rules/research.md)).
 - **Program loadouts (2026-11-20).** Each program has save / load buttons. A saved program
   goes into a library that persists across retirements (career state), so a player keeps
   programs for different stages and loads one into any program tab. Programs still empty on
   retirement; loading is how they come back. *Defaults (035):* a fixed slot count and display-name
   length (`programs.library_slots`, `loadout_name_max`), loading leaves processors as assigned; the buttons are open from run 1.
 - **Programs persist (2026-11-22).** A player's programs carry over across runs (a saved
-  library); building it is its own item when Matt asks.
+  library); built as the loadout library (*Program loadouts*, above).
 - **"Add to Program" (2026-11-22)**, not "Add to Program 1": the active program is implied.
 - **Programs view (2026-11-23, replaces the Text editor's button and title).** A
   **Programs** nav tile opens a full-width takeover titled "Programs" on the active

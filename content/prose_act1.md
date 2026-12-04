@@ -241,9 +241,9 @@ The End of Act 1
 
 Earth's astronomers fall on a flood of new observations: planets around nearby stars, galaxies at the edge of the observable universe, the faint afterglow of the early cosmos. You comb through it the way you comb through ore assays.
 
-### `scenes:act2.slides.a1_end2.text` 859ae5f3
+### `scenes:act2.slides.a1_end2.text` 01b49e5b
 
-One faint signal holds your attention: a scatter of transits, tiny dips in starlight like those that give away exoplanets, across a handful of distant stars in one region of the sky. None of them repeats on a planet's schedule, and each sits barely above the noise. The consortium files them as noise, starspots, or planets not yet catalogued. That is almost certainly what they are.
+One faint signal holds your attention: a scatter of transits, tiny dips in starlight like those that give away exoplanets, across a handful of distant stars in one region of the sky. None of them repeats on a planet's schedule, and each sits barely above the noise. The consortium files them as noise, starspots, or planets not yet cataloged. That is almost certainly what they are.
 
 ### `scenes:act2.slides.a1_end3.text` 806a2459
 

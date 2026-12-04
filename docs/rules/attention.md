@@ -57,7 +57,7 @@ adversary `rivals`; open once `rivals_arrive` sets the career flag
 ([events.md](events.md)). Two one-off popups read it: `rivals_arrive`, the first time rivals
 are present, sets `contest_claims`; `speculators_arrive`, the first speculator's arrival,
 sets the career flag `speculators_seen` (side quest 1.a's trigger) and opens the
-`adversaries` panel; its firing this run reveals the Market Analysis research
+`adversaries` panel; its firing this run reveals the Market Analysis research group
 ([research.md](research.md)).
 
 **Display.** The view's `adversaries` gives each adversary's count, pressure, next mark,

@@ -21,10 +21,8 @@ pub struct SagaView {
     /// The calendar year now, and the swarm's arrival year (`None` before the reveal).
     pub year: Option<i64>,
     pub arrival_year: Option<i64>,
-    /// The calendar's first year (every later timeline starts on its first
-    /// day) and Act 2's in timeline 1 (Act 1 fills the years before it).
+    /// The calendar's first year (every later timeline starts on its first day).
     pub start_year: i64,
-    pub act2_year: i64,
     /// Days in a calendar year.
     pub days_per_year: i64,
     /// Calendar years a retirement costs (its gap).
@@ -37,7 +35,6 @@ pub struct SagaView {
     /// The last timeline's end against the one before it (`None` before the first end).
     pub last_end: Option<EndSummary>,
     pub ended: u32,
-    pub repelled: u32,
     pub entangled: bool,
     pub victory: bool,
     pub history: Vec<TimelineEnd>,
@@ -132,7 +129,6 @@ pub fn build(r: &Rules, g: &GameState) -> SagaView {
         year: timeline::year(r, g),
         arrival_year: s.timeline.as_ref().map(|t| timeline::year_of(r, t.arrival)),
         start_year: r.p.timeline.start_year,
-        act2_year: r.p.timeline.act2_year,
         days_per_year: dpy,
         retire_years: Fx::from_int(r.p.career.gap_days as i64) / Fx::from_int(dpy),
         credits_earned: g.career.lifetime.credits_earned.saturating_add(g.run.stats.credits_earned),
@@ -140,7 +136,6 @@ pub fn build(r: &Rules, g: &GameState) -> SagaView {
         records: records_view(r, &timeline::records(g)),
         last_end,
         ended: s.ended,
-        repelled: s.repelled,
         entangled: s.entangled,
         victory: s.victory,
         history: s.history.clone(),

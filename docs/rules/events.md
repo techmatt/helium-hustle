@@ -119,16 +119,13 @@ phase's boredom per day (the last phase's with today's yearly escalation,
 `boredom_growth` line (`messages.json`); the UI fills its `{rate}` as Stats shows boredom growth. The run records the day
 each one-off fired (`Run.events`, display only); the view lists them by that day, content
 order within a day (side quests aside), marking all but the latest of Burnout and the
-boredom phases `superseded`; the right column's Events list leaves those out and shows the
-rest newest first (rulings/story-ui.md, *Right panel*).
+boredom phases `superseded` (the Events list: rulings/story-ui.md, *Right panel*).
 
 **Story modals** (UI only: no rule reads them, sims never see them). Every quest, chain or
 side, has a `story` (no `body`: that is a one-off's) and may have a `payoff`. Each
 is one text: panels split by a line holding only `--`, paragraphs inside a panel by a blank
 line; the view carries the panels (`content::panels`), one modal page each, and Story's
 cards show one at a time; a one-off's popup is its `story` pages (Burnout's) or its `body`.
-The view carries them (`quest.story`; each completed quest's `chain`, `story` and `payoff`;
-`side_quests[].story`, and `payoff` once done); the web UI's `story.ts` orders the pages.
 What each popup shows and when: rulings/story-ui.md, *Popups*. A
 quest (chain or side) may name a `picture`, the stem of a web asset (`[a-z0-9_]`; the view
 carries it on `quest`, `story` and `side_quests`; where it shows: rulings/story-ui.md,
@@ -138,15 +135,15 @@ A big beat in the same file has a `trigger` (a calendar year, or a wave of scout
 ([scouts.md](scouts.md)), within a span of timelines, or Earth's falls within a span) instead of an act and an
 objective, and may be one normal modal (`modal`). When they play: rulings/story-ui.md.
 
-**Story's timeline** (display only). Each chain quest belongs to an act: `content/acts.json`
+**Story's timeline** (display only; the act reached also gates repelling the swarm,
+[timeline.md](timeline.md)). Each chain quest belongs to an act: `content/acts.json`
 names the acts (placeholder names) and the chain quest each opens with; a quest is in the
 last act opened at or before it. The view carries each quest's `beat` and `act`, the acts
 reached (`acts`: an act whose first quest is active or completed), whether a later chain
 quest exists (`quest.more`), and `side_quests`: each side quest started (its trigger
 happened) or completed, with the chain quest it branches off (`parent`, its trigger's quest, or a `flag` trigger's
 `beside`) and its progress (a side quest's trigger must be a chain quest's completion or a
-`flag` beside one: a load error otherwise). The Story panel draws the finished beats, the
-active one and a "???" from these (cards: rulings/story-ui.md, *Story cards*).
+`flag` beside one: a load error otherwise). Story's cards: rulings/story-ui.md, *Story cards*.
 
 **Activity feed** (display: no rule reads it). The run keeps a feed of what happened, by
 day: each completed quest, earned achievement, completed project and bought research (the
@@ -193,8 +190,7 @@ Triggers, conditions and unlocks are content (`content/events.json`).
 
 ## Port notes
 
-- Conflict: boredom phases 3 to 5 say Dream drops to 20/15/10%; Dream is flat
-  ([dream.md](dream.md)), so they unlock nothing (placeholder text).
+- Conflict: boredom phases 3 to 5's Dream text: [dream.md](dream.md), *Port notes*.
 - Conflict: Godot's milestones (`game_config.milestones`) were removed per the handoffs;
   not ported.
 - Candidate: quests ignore a `game_start` run filter, so the chain picks up where the

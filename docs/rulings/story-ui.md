@@ -86,7 +86,7 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
   the way exoplanets are found, across a handful of distant stars in one region of the sky.
   They're barely above the noise and don't repeat on a planet's schedule. Plotted by date,
   they drift slowly from star to star. The error bars are wide, and the likeliest
-  explanations are noise, starspots or uncatalogued planets. HELIOS-1 only notes it and keeps
+  explanations are noise, starspots or uncataloged planets. HELIOS-1 only notes it and keeps
   watching, and Earth doesn't care. Art and prose never show a dark patch, a starless void or
   anything dramatic (a light-curve or transit motif only small and understated; no visible
   ships). First-timeline framing stays in once-per-career content (scenes); text that repeats

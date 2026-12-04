@@ -771,7 +771,6 @@ export interface EarthTechView {
 /** A talent's placeholder effect (hh-core `view::cortex::EffectView`). */
 export interface CortexEffectView {
   key: string;
-  per_rank: Fx;
   text: string;
 }
 
@@ -834,7 +833,6 @@ export interface CortexView {
   axioms: number;
   axioms_free: number;
   yield_mult: Fx;
-  timeline_carry: Fx;
   record: Fx;
   sectors: { id: string; name: string }[];
   nodes: CortexNodeView[];
@@ -851,9 +849,8 @@ export interface SagaView {
   /** The calendar year now and the swarm's arrival year (null before the reveal: Act 1 has no calendar). */
   year: number | null;
   arrival_year: number | null;
-  /** The calendar's first year (every later timeline starts on it) and Act 2's in timeline 1. */
+  /** The calendar's first year (every later timeline starts on it). */
   start_year: number;
-  act2_year: number;
   days_per_year: number;
   /** Years a retirement costs. */
   retire_years: Fx;
@@ -864,7 +861,6 @@ export interface SagaView {
   /** The last timeline's end (null before the first). */
   last_end: EndSummary | null;
   ended: number;
-  repelled: number;
   entangled: boolean;
   victory: boolean;
   history: TimelineEnd[];
@@ -899,7 +895,7 @@ export interface View {
   earth_tech: EarthTechView | null;
   /** The swarm's scouts, intel and Earth's warships (225), from the career's first scout. */
   swarm: SwarmView | null;
-  /** The Cortex, once its unlock project is done. */
+  /** The Cortex, once the `introspect` flag is set (Earth Tech's Introspection upgrade). */
   cortex: CortexView | null;
   resources: ResourceView[];
   buildings: BuildingView[];
@@ -912,7 +908,6 @@ export interface View {
   program_logic: boolean;
   /** `if` may be queued (program logic and the Conditional Logic project). */
   if_open: boolean;
-  logic_unlock_processors: number;
   /** Most lines in one program (`max_entries`). */
   max_program_lines: number;
   /** The loadout library (career): saved programs, in slot order. */
@@ -1025,7 +1020,7 @@ export const engine = {
   rulesRevision: (): number => wasm.rules_revision(),
   resolveConfig: (config: string): { hash: string; config: unknown } => JSON.parse(wasm.resolve_config(config)),
   scenarios: (): Scenario[] => JSON.parse(wasm.scenarios()),
-  /** The act scenes (content, display only). */
+  /** The act scenes and big beats (content, display only). */
   scenes: (): SceneView[] => JSON.parse(wasm.scenes()),
   newGame: (config: string, seed: string, scenario = ''): string => wasm.new_game(config, seed, scenario),
   /** Plays up to `ticks` days, stopping after a tick that retired the run or changed the
@@ -1065,8 +1060,6 @@ export const engine = {
   autoplayerInfo: (): AutoplayerInfo => JSON.parse(wasm.autoplayer_info()),
   /** The space battle (209, hh-core's `battle`): the fleet the two factors build. */
   battleFleet: (config: string, input: BattleFleetInput): BattleFleet => JSON.parse(wasm.battle_fleet(config, JSON.stringify(input))),
-  /** A whole battle's result: the same as `hh-sim battle play --json`. */
-  battlePlay: (config: string, start: BattleStart): BattleResult => JSON.parse(wasm.battle_play(config, JSON.stringify(start))),
   /** The battle at Act 2's arrival (216, 225): a fall's record, its warships, the swarm's strength and its seed. */
   battleArrival: (config: string, fleet: string[], swarmStrength: Fx, seed: number): BattleStart =>
     JSON.parse(wasm.battle_arrival(config, JSON.stringify(fleet), swarmStrength, seed)),

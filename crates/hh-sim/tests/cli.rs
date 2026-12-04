@@ -123,7 +123,7 @@ fn grid(cmd: &str, agents: &str, extra: &[&str]) -> Vec<String> {
 /// retirements), pinned: an agent edit that should play the same moves
 /// (a refactor) keeps these, as the core's `golden_game` does for the rules.
 /// One that changes play updates them and says so; a rules change moves them
-/// all. Copy them from the failing assertion (or the test's `games.jsonl`).
+/// all. `python scripts/set_pins.py` copies them from the test's `games.jsonl`.
 /// (The handsoff rows play only the author's runs: [`HANDSOFF_PIN`] pins its loadout.)
 const PINNED: &[(&str, u64, &str)] = &[
     ("random", 1, "e0e1d30d09177f41"),
@@ -271,7 +271,7 @@ fn the_ladder_writes_results_and_plays_the_same_games_on_both_views() {
 /// games are medium's. This one plays `experiments/handsoff.json`'s start, `if`
 /// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
 /// run after the one `if` was open in, where the loadout file plays, ships and
-/// buys. A new loadout file moves the pin: copy it from the failing assertion.
+/// buys. A new loadout file moves the pin: `python scripts/set_pins.py` copies it.
 const HANDSOFF_PIN: &str = "7b733d0028c84006";
 
 #[test]
@@ -440,7 +440,7 @@ fn the_planner_under_the_author_is_pinned() {
 
 /// The generalist's own play, pinned (221): 1,000 days of run 1 on seed 1. A refactor of
 /// `agents/generalist.rs` or its cases table keeps it; a change to how it plays moves it:
-/// copy the new one from the failing assertion.
+/// `python scripts/set_pins.py` copies the new one.
 const GENERALIST_PIN: &str = "14e84ffacc62ab1d";
 
 #[test]

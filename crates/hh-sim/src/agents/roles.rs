@@ -86,16 +86,6 @@ pub fn input_bridges() -> Vec<(&'static str, &'static str)> {
     out
 }
 
-/// [`input_bridges`], then the pads' fuel (the config names the fuel; its buy command).
-pub fn bridges(fuel: &str) -> Vec<(&'static str, &'static str)> {
-    let mut out = input_bridges();
-    let c = content();
-    if let Some(r) = c.resources.iter().find(|r| r.id == fuel).filter(|r| !buy(&r.id).is_empty() && !out.iter().any(|x| x.0 == r.id)) {
-        out.push((r.id.as_str(), buy(&r.id)));
-    }
-    out
-}
-
 /// The command a step rests on: it spends nothing and has no effect of its own.
 pub fn rest() -> &'static str {
     command(|c| c.costs.is_empty() && c.effect.is_none()).unwrap_or("")
@@ -171,7 +161,6 @@ mod tests {
         assert_eq!((fund("humanist"), promote("he3")), ("fund_humanist", "promote_he3"));
         assert_eq!((buy("science"), buy("propellant"), buy("circuits")), ("buy_science", "buy_propellant", ""));
         assert_eq!(input_bridges(), vec![("titanium", "buy_titanium"), ("regolith", "buy_regolith"), ("ice", "buy_ice")]);
-        assert_eq!(bridges("propellant").last(), Some(&("propellant", "buy_propellant")));
         assert_eq!((maker("science"), maker("he3")), ("research_lab", "refinery"));
         assert_eq!((tool_command("humanist"), tool_command("rationalist"), tool_command("nationalist")), (Some("dream"), Some("theorize"), None));
         assert_eq!(tool_building("nationalist"), Some("recreation_dome"));

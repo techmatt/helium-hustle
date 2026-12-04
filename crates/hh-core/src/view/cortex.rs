@@ -34,8 +34,8 @@ pub struct CortexView {
     pub axioms_free: u32,
     /// Insight yield now (every source of `insight_yield_mult`, Humanist ranks included).
     pub yield_mult: Fx,
-    /// Fraction of the best timeline's Insight a new timeline starts with, and that record.
-    pub timeline_carry: Fx,
+    /// The best timeline's Insight (a new timeline starts with a share of it:
+    /// `RecordsView.insight_carry`).
     pub record: Fx,
     pub sectors: Vec<SectorView>,
     pub nodes: Vec<NodeView>,
@@ -53,8 +53,6 @@ pub struct SectorView {
 #[derive(Debug, Clone, Serialize)]
 pub struct EffectView {
     pub key: Text,
-    /// Per rank, signed (0.05: +5%).
-    pub per_rank: Fx,
     /// "+5% Insight per rank (placeholder)".
     pub text: String,
 }
@@ -160,7 +158,6 @@ fn effect_view(e: Option<&'static TalentEffect>, ranks: u32) -> Option<EffectVie
     };
     Some(EffectView {
         key: &e.key,
-        per_rank: e.per_rank,
         text: format!("{sign}{num}% {}{per}{grant} (placeholder)", stat(&e.key)),
     })
 }
@@ -264,7 +261,6 @@ pub fn build(r: &Rules, g: &GameState) -> Option<CortexView> {
         axioms,
         axioms_free: axioms.saturating_sub(cortex::axioms_spent(setup)),
         yield_mult: crate::modifiers::modifier(r, g, cortex::YIELD_KEY),
-        timeline_carry: r.p.cortex.timeline_carry,
         record: cortex::record(g),
         sectors: c.sectors.iter().map(|s| SectorView { id: &s.id, name: &s.name }).collect(),
         nodes,

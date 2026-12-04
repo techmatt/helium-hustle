@@ -14,7 +14,7 @@ that folder; a script a later item must rerun belongs under `experiments/results
 
 Grid options (`ladder`, `experiment`, `compare`, `balance`, `trace`) override the spec:
 `--agents a,b` (players; knobs stay with their agent: `author:a=1,b=2,greedy` is two;
-`casual=author:min_gap=110` names one), `--humans a,b` (human models for the real-time
+`slow=generalist:min_gap=200` names one), `--humans a,b` (human models for the real-time
 table), `--seeds N`, `--first-seed S`, `--retirements N`, `--max-ticks N`, `--config F`,
 `--set module.key=value` (repeatable; added to every variant), `--threads T` (default 6),
 `--human-models F`, `--milestones F`; `--out DIR` for `ladder`, `experiment` (default
@@ -50,7 +50,8 @@ sides' tables; `--out` writes `compare.md`.
 
 **`trace`** prints the agent's actions and notes (`#`), then the **career log**, one line an
 entry: `<tick>  run <n> day <d>  <kind> <id>`, `kind` one of `quest`, `achievement`,
-`project`, `research`, `unlock`, `retired`, `forced_retirement` (`state::LogEntry`). `--at T`
+`project`, `research`, `unlock`, `retired`, `forced_retirement`, `timeline`, `victory`,
+`swarm_repelled`, `timeline_end`, `earth_tech`, `scouts`, `battle` (`GameState::note` calls). `--at T`
 prints the state at tick T instead: resources, buildings with their next price, each
 non-empty program (`program <n> procs <p>:`, then its lines one to a row, numbered as the
 editor shows them, `>` marking a body line), markets, the agent's last note and the career's

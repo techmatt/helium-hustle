@@ -391,7 +391,7 @@ function Cortex({ s }: { s: Store }) {
         const to = v?.pick != null ? n.parts[v.pick].name : nm;
         return say(`Kept ${n.name}: ${from} works now and it switches to ${to} at your next retirement`);
       }
-      return say(`Kept ${nm}: its removal is cancelled`);
+      return say(`Kept ${nm}: its removal is canceled`);
     }
     if (after === 'adding') return say(`Queued ${nm}: it waits for a free point or your next retirement`);
     say(n.kind === 'end' && r >= n.ranks ? `+1 Axiom from ${sectorOf(n.sector).name}` : n.parts ? `Took ${nm}` : `Bought ${nm}${n.ranks > 1 ? ` (${r}/${n.ranks})` : ''}`);

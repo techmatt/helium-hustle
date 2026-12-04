@@ -298,7 +298,8 @@ pub struct Program {
     pub entry: u32,
     pub step: u32,
     /// Display only: per repeated command line (count over 1), its current or
-    /// last pass, so the gutter shows each run. Cleared when the lines change.
+    /// last pass, so the gutter shows each run. Cleared when the lines are set or
+    /// loaded; an edit keeps the pass of a line the pointer stays on.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub repeats: BTreeMap<u32, Repeat>,
 }

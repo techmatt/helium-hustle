@@ -1,6 +1,6 @@
 # The planner
 
-The skilled sim player models the economy from content instead of running a searched build
+The expert sim player models the economy from content instead of running a searched build
 order (Matt's rulings: [rulings/sim-players.md](rulings/sim-players.md)). It reads the
 content tables, the config and the state; its numbers are player strategy (knobs), not
 rules. It runs **no rollouts**: what the engine used to decide on forks is a strategy
@@ -8,20 +8,22 @@ found offline ([strategies.md](strategies.md)). The other players: [agents.md](a
 
 ## The planner under the author (`agents/planner/under.rs`, `under/`, `econ.rs`; 189)
 
-Every tier (200; the skilled tier since Matt, 191). It is the program author
-([author.md](author.md)), always: the planner decides **what to build and what to
+The expert's (221; casual, medium and skilled are the generalist, [agents.md](agents.md)).
+It is the program author ([author.md](author.md)), always: the planner decides **what to build and what to
 research**, in place of a plan's build order, labs and research. Programs, pads, Dream,
 the projects funded, Fund's command and retirement stay the author's.
 
-`hh-sim axes --skills skilled` plays it on the three-run arc (`agents::skilled`:
-`author:econ=1,cond=0,commit=<axis>,fund_procs=3,plan=econ_arc,strat=career`), as do
-`vs-human --skilled`, `checkpoints make` and the live autoplayer's skilled player. The plan
+The expert plays it on the three-run arc (`agents::expert`:
+`author:econ=1,cond=0,commit=<axis>,fund_procs=3,plan=econ_arc,strat=<the axis's stored
+start, else career>`), run only when Matt asks (`hh-sim strategy`, the toolbar's expert,
+`--agents expert`); the hands-off player plays it at medium's looks until `if` opens
+(`agents::expert_medium`). The plan
 (`configs/sim/plans/econ_arc.json`, built in) is hand-written and holds only what stays the
 author's: the projects each run funds, the credits they leave for fuel, run 2's retirement
 at rank 5, the Telescope's shares, the market program. `strat=<start>` names the stored
 strategies it plays (`career` with none stored: `Strategy::default()`; another start must be stored). **Tools off** (191): `tool=0`
-plays with no boredom tool, `promote=0` with no Promote; `axes --knobs tool=0,promote=0` is
-the player the Telescope is sized against.
+plays with no boredom tool, `promote=0` with no Promote (the author's knobs, so an
+`--agents` spec, e.g. `expert=author:...,tool=0,promote=0`).
 
 **The goal** is read from content at every look (`Brain::needs`): the active quest's
 condition, the plan phase's projects, the author's boredom tool. Each is walked back to what is
@@ -138,8 +140,9 @@ with 189's bars (the launch share and the arc need `--window DAYS --follow --las
 hh-sim axes --skills skilled --axes nationalist --seeds 8 --first-seed S --window 100000 --follow --last-run 3 --reference
 ```
 
-`--knobs k=v,...` passes planner knobs. `hh-sim strategy read START --reference` plays it
-from any start beside the skilled player.
+There the skilled player is the generalist; `--knobs k=v,...` passes its knobs
+(`generalist::KNOBS`). `hh-sim strategy read START --reference` plays it from any start
+beside the expert.
 
 ## Beyond Act 1
 

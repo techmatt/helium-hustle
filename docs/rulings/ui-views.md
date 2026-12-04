@@ -21,21 +21,20 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
   [ui/earth-tech.md](../ui/earth-tech.md). **Earth Tech is real since 224:** its view reads
   `view.earth_tech` through the engine's `earth_lab` tile; its mock source, cheats tile and
   states below are gone, and the Timeline's stay.
-  - **One data interface each.** The Timeline reads a `TimelineSource` (`read(): TimelineData
-    | null`, in `web/src/ui/timelineData.ts`) and Earth Tech an `EarthTechSource`
-    (`read(): EarthTechData | null`, `earthTechData.ts`); null means hidden (Act 1). Today
-    each source is a placeholder (`viewsMock.ts`). Wiring in a real system swaps only the
-    source; the real one comes from the engine's view, as every number does (CLAUDE.md:
-    clients hold no rules).
-  - **Placement (default).** Two nav tiles, Timeline and Earth Tech, after the play tiles
-    and before the utility tiles, shown only with cheats on. Each opens a takeover, as
-    Programs does, since the Timeline's lanes and detail pane need the middle and right
-    columns. The tiles are client-side, not `content/nav.json` rows. The engine's own
-    `timeline` and `earth_lab` tiles still open the older draft panels (`Saga.tsx`).
-  - **States (default).** A MOCK strip atop each view, and in Options' cheats, picks the
-    placeholder state: Act 1 (both tiles hidden, an open view closes), first timeline,
-    later timeline, or mid-retirement. The Timeline also has a three-timelines toggle (Act
-    4's rows); Earth Tech has a button that fires an unlock. The mock retires nothing.
+  - **One data interface.** The Timeline reads a `TimelineSource` (`read(): TimelineData
+    | null`, in `web/src/ui/timelineData.ts`); null means hidden (Act 1). Today the source
+    is a placeholder (`viewsMock.ts`). Wiring in a real system swaps only the source; the
+    real one comes from the engine's view, as every number does (CLAUDE.md: clients hold
+    no rules).
+  - **Placement (default).** A nav tile, Timeline mock, after the play tiles and before the
+    utility tiles, shown only with cheats on, opens a takeover, as Programs does, since the
+    lanes and detail pane need the middle and right columns. The tile is client-side, not a
+    `content/nav.json` row. The engine's own `timeline` tile still opens the older draft
+    panel (`Saga.tsx`); its `earth_lab` tile opens `EarthTechView.tsx`.
+  - **States (default).** A MOCK strip atop the view, and in Options' cheats, picks the
+    placeholder state: Act 1 (the tile hidden, an open view closes), first timeline, later
+    timeline, or mid-retirement, with a three-timelines toggle (Act 4's rows). The mock
+    retires nothing.
   - **Pass 2 (Matt, 2026-11-30; 181).** Milestones in three lanes by type (Earth Tech
     unlocks, Research, Projects), no quest or act pins; a resources lane under Earth Tech;
     a runs table; neither takeover has the stats strip (the bottom bar has it). A

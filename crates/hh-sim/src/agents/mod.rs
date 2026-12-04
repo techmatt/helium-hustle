@@ -16,6 +16,7 @@ use hh_core::{Action, Fx, Session, View};
 pub mod arc;
 pub mod author;
 pub mod builder;
+pub mod buy;
 pub mod generalist;
 pub mod handsoff;
 pub mod loadout;
@@ -35,7 +36,8 @@ pub fn set_full_view(full: bool) {
     FULL_VIEW.store(full, Ordering::Relaxed);
 }
 
-/// The seat an agent plays from: the view, and actions. Nothing else.
+/// The seat an agent plays from: the view, and actions. (The generalist and `side` also
+/// read the session's config, and `side` the state: [`Player::state`].)
 pub struct Player<'a> {
     s: &'a mut Session,
     view: Option<View>,
@@ -60,7 +62,7 @@ impl<'a> Player<'a> {
     }
 
     /// The whole state, for the watches that measure a game (`axes`, the searches,
-    /// `checkpoints`, `trace`). Agents read the view alone.
+    /// `checkpoints`, `trace`), and `side`'s reveal and quest checks.
     pub fn state(&self) -> &hh_core::GameState {
         &self.s.state
     }
@@ -105,6 +107,17 @@ impl<'a> Player<'a> {
             }
         }
         false
+    }
+
+    /// Sets each program's processors from `cur` to `want`: lowered first, then raised,
+    /// so the free pool covers each raise.
+    pub fn set_seats(&mut self, cur: &[u32], want: &[u32]) {
+        for i in (0..want.len()).filter(|&i| want[i] < cur[i]) {
+            let _ = self.apply(&Action::SetProcessors { program: i as u32, processors: want[i] });
+        }
+        for i in (0..want.len()).filter(|&i| want[i] > cur[i]) {
+            let _ = self.apply(&Action::SetProcessors { program: i as u32, processors: want[i] });
+        }
     }
 }
 
@@ -239,15 +252,6 @@ fn stored(start: &str) -> bool {
     strategy::File::read().is_ok_and(|f| f.starts.contains_key(start))
 }
 
-/// [`expert`] on the strategies stored for `start` (a checkpoint's own, when a search
-/// was run from it), else its career's.
-pub fn expert_from(commit: Option<usize>, start: &str) -> String {
-    if stored(start) {
-        return expert_on(commit, start);
-    }
-    expert(commit)
-}
-
 /// The expert ([`expert`]) on the strategies `runs` instead of a stored start's:
 /// what `hh-sim strategy` searches with and reads.
 pub fn expert_with(commit: Option<usize>, runs: BTreeMap<u32, strategy::Strategy>) -> Result<author::Author, String> {
@@ -267,7 +271,7 @@ pub fn expert_with(commit: Option<usize>, runs: BTreeMap<u32, strategy::Strategy
 pub const SKILLED_AXIS: usize = 1;
 
 /// A player's name and its agent spec: `name=kind[:key=value,...]` names a
-/// player (`casual=author:min_gap=110`); a bare spec is its own name.
+/// player (`slow=author:min_gap=110`); a bare spec is its own name.
 pub fn named(player: &str) -> (&str, &str) {
     let head = player.split(':').next().unwrap_or(player);
     match head.split_once('=') {
@@ -276,7 +280,7 @@ pub fn named(player: &str) -> (&str, &str) {
     }
 }
 
-/// A player's agent kind: `author` for `casual=author:min_gap=110`.
+/// A player's agent kind: `author` for `slow=author:min_gap=110`.
 pub fn kind(player: &str) -> &str {
     let spec = named(player).1;
     spec.split_once(':').map_or(spec, |x| x.0)
@@ -591,8 +595,7 @@ mod tiers {
 
     /// The tiers keep their order (200; the generalist handicapped by looks since 221): over a
     /// three-run career casual gets less far than medium, medium no farther than skilled
-    /// (200, Matt's call: on 200's strategies medium reaches skilled's projects and rank on
-    /// seed 1);
+    /// (200, Matt's call);
     /// casual still buys research in run 1 (its bar since the plain author went, Matt's
     /// call: the old "past the Blueprints" went with casual's plan).
     #[test]

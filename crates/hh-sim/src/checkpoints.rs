@@ -25,7 +25,7 @@ use hh_core::{content, Action, Cheat, GameState, Record, Session, Stamped, RULES
 use serde::{Deserialize, Serialize};
 
 use crate::agents::{self, Player};
-use crate::career::{drive, Watch};
+use crate::career::{drive, past_act_1, Watch};
 use crate::milestones::Milestones;
 use crate::playrecord::{Line, Recorder};
 use crate::{read, usage, Fail, BASELINE, MILESTONES};
@@ -112,22 +112,13 @@ struct Maker<'a> {
     failed: Option<String>,
 }
 
-/// The act of the main quest current now (`None`: no quest is).
-fn act_now(g: &GameState) -> Option<u32> {
-    events::active_quest(g).and_then(|q| content().act_of(&q.id))
-}
-
-/// A main quest of a later act is current (none current is not past it).
-fn past_act_1(g: &GameState) -> bool {
-    act_now(g).is_some_and(|a| a > 1)
-}
 
 impl Maker<'_> {
     fn see(&mut self, s: &Session) {
         let g = &s.state;
         let quest = events::active_quest(g);
         if self.rank5.is_none() {
-            if let Some(a) = content::AXES.iter().find(|a| ideology::rank(&s.rules, g, a) >= 5) {
+            if let Some(a) = content::AXES.iter().find(|a| ideology::rank(&s.rules, g, a) >= crate::career::LANDMARK_RANK) {
                 self.rank5 = Some((a.to_string(), g.career.run_number, g.run.day));
             }
         }
@@ -522,14 +513,13 @@ fn vs(args: &[String]) -> Result<String, Fail> {
     })?;
     let project = project
         .or_else(|| cp.overrides.iter().find_map(|c| if let Cheat::ProjectCosts { project, .. } = c { Some(project.clone()) } else { None }))
-        .unwrap_or_else(|| "deep_space_telescope".to_string());
+        .unwrap_or_else(|| crate::agents::author::CAPSTONES[0].0.to_string());
     let Some(p) = content().project(&project) else { return usage(format!("checkpoints vs: unknown project {project:?}")) };
     let costs: BTreeMap<String, i64> = projects::costs(&state, p).iter().map(|(k, v)| (k.clone(), v.floor_int())).collect();
     let human = log.as_deref().map(human_log).transpose()?;
     let span = days.or(human.as_ref().map(|h| h.last_tick.saturating_sub(cp.tick))).unwrap_or(500).max(1);
 
-    // The skilled player, the generalist (221); the expert on this checkpoint's searched
-    // strategies with `--agent` (`agents::expert_from`, docs/strategies.md).
+    // The skilled player, the generalist (221), unless `--agent` names another.
     let player = agent.unwrap_or_else(crate::vs::skilled_player);
     let mut s = Session::resume(state).map_err(Fail::Check)?;
     let mut a = agents::build(agents::named(&player).1, cp.seed).map_err(Fail::Usage)?;
@@ -558,7 +548,7 @@ fn vs(args: &[String]) -> Result<String, Fail> {
     }
     let cost_line: Vec<String> = costs.iter().map(|(k, v)| format!("{k} {v}")).collect();
     let _ = writeln!(t, "{}: costs {}", p.name, cost_line.join(", "));
-    let _ = writeln!(t, "skilled: {player}, {span} days on from the checkpoint");
+    let _ = writeln!(t, "player: {player}, {span} days on from the checkpoint");
     let mut human_series = None;
     if let (Some(h), Some(path)) = (&human, &log) {
         let named = h.checkpoint.as_ref().and_then(|c| c.get("id")).and_then(|x| x.as_str());

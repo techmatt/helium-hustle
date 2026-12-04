@@ -5,8 +5,8 @@
 //! **What lives where.** *What* the author buys at a look is the planner's
 //! (`planner/under/`, through `Author::build`); the scores are the `greedy` fixture's.
 //! This file is *how*: the scores ([`Builder::ranked`]), what a
-//! target gives way to ([`Builder::resolve`]) and the purchase itself
-//! ([`Builder::try_buy`], [`Builder::buy_land_for`]). It also holds the fixtures'
+//! target gives way to ([`Builder::resolve`]); the purchase itself is `buy.rs`'s
+//! ([`try_buy`], [`buy_land_for`](super::buy::buy_land_for)). It also holds the fixtures'
 //! research lists ([`NEVER_BUY`], [`BLUEPRINTS`], [`science_short`]), kept here so
 //! `agents/mod.rs` names no content id (197).
 //!
@@ -25,7 +25,7 @@
 //!
 //! A target priced past a cap gives way to a Storage Depot (a Battery for
 //! energy); one short of land buys land first when credits allow (at sparse
-//! looks, 171: once they cover the land alone, [`Builder::buy_land_for`]).
+//! looks, 171: once they cover the land alone, [`buy_land_for`](super::buy::buy_land_for)).
 //!
 //! **`greedy`** buys the best-scored affordable building, up to `buys` a look,
 //! never saving for a dearer one, buys the cheapest affordable research, and
@@ -35,6 +35,7 @@
 use hh_core::state::Entry;
 use hh_core::{Action, Fx, View};
 
+use super::buy::try_buy;
 use super::{amount, command_cost, command_unlocked, credits_price, Agent, Knobs, Player};
 
 pub const KNOBS: &[&str] = &["decay", "starved", "reserve", "buys", "min_gap", "max_gap"];
@@ -93,17 +94,9 @@ pub fn science_short(v: &View) -> Option<u32> {
     (short > 0 && command_unlocked(v, "buy_science")).then_some(short as u32)
 }
 
-/// Commands that bridge a missing resource, by resource: [`INPUT_BRIDGES`], then
-/// propellant (pads' fuel). Mirrors content/commands.json's `buy_*` commands.
-pub const BRIDGES: &[(&str, &str)] = &[
-    ("titanium", "buy_titanium"),
-    ("regolith", "buy_regolith"),
-    ("ice", "buy_ice"),
-    ("propellant", "buy_propellant"),
-];
-
-/// The bridges for a building's missing inputs (not propellant: pads burn it).
-pub const INPUT_BRIDGES: &[(&str, &str)] = BRIDGES.split_at(3).0;
+/// Commands that bridge a building's missing input, by resource (not propellant: pads burn
+/// it). Mirrors content/commands.json's `buy_*` commands.
+const INPUT_BRIDGES: &[(&str, &str)] = &[("titanium", "buy_titanium"), ("regolith", "buy_regolith"), ("ice", "buy_ice")];
 
 #[derive(Debug, Clone)]
 pub struct Builder {
@@ -217,37 +210,6 @@ impl Builder {
     pub fn target(&self, v: &View) -> Option<String> {
         let best = self.ranked(v).into_iter().next()?;
         Some(self.resolve(v, &best.0).to_string())
-    }
-
-    /// Buys `id` if it can (land first when short and credits allow).
-    /// Returns whether a building was bought.
-    pub fn try_buy(p: &mut Player, id: &str) -> bool {
-        let v = p.view();
-        let Some(b) = v.building(id) else { return false };
-        if amount(v, "land") < Fx::from_int(b.land as i64) {
-            let price_credits = credits_price(b);
-            if amount(v, "credits") >= v.land_price + price_credits {
-                let _ = p.apply(&Action::BuyLand);
-            }
-        }
-        let v = p.view();
-        let Some(b) = v.building(id) else { return false };
-        if b.affordable {
-            let a = b.buy.clone();
-            return p.apply(&a).is_ok();
-        }
-        false
-    }
-
-    /// Land as a step of the purchase chain, for sparse looks (Matt, 2026-11-29; 171:
-    /// casual's sparse-look purchases include land, as a human glancing in would): buys
-    /// land when `id` is short of it and credits cover the land alone, not only the land
-    /// and the price ([`Builder::try_buy`]), so the next look's buy doesn't wait on it.
-    /// Returns whether it bought.
-    pub fn buy_land_for(p: &mut Player, id: &str) -> bool {
-        let v = p.view();
-        let Some(b) = v.building(id) else { return false };
-        amount(v, "land") < Fx::from_int(i64::from(b.land)) && amount(v, "credits") >= v.land_price && p.apply(&Action::BuyLand).is_ok()
     }
 }
 
@@ -369,7 +331,7 @@ impl Agent for Greedy {
                 .map(|(id, _)| self.b.resolve(v, &id).to_string())
                 .find(|id| v.buildings.iter().any(|b| b.id == *id && buyable_with_land(v, b)));
             match pick {
-                Some(id) if Builder::try_buy(p, &id) => {}
+                Some(id) if try_buy(p, &id) => {}
                 _ => break,
             }
         }

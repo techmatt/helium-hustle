@@ -1,7 +1,7 @@
-// The takeover view: a large view (the Cortex now; story mode, the achievements grid, the
-// Vault later) that covers the middle and right columns while the left column stays. A
-// button in the left column (for the text editor, the program panel's) opens it; that
-// button again, Esc or ✕ closes it. The game keeps
+// The takeover view: a large view (the Cortex, Programs, Earth Tech, Space, the Timeline
+// mock, the battle) that covers the middle and right columns while the left column stays.
+// The Cortex opens from a left-column button (`TakeoverButtons`), the others from their nav
+// tiles or Cheats (App.tsx); the opener again, Esc or ✕ closes it. The game keeps
 // running behind it: the columns it covers stay mounted, only hidden, and a slim status
 // strip on top shows the day, boredom, a few key resources and pause (a `noStrip` view
 // keeps only pause).
@@ -22,10 +22,8 @@ export type Takeover = {
   title: ComponentChildren;
   /** The view draws edge to edge: no padding, and it fits itself to the body (no scrolling). */
   bleed?: boolean;
-  /** Opened from elsewhere (the program panel's Text editor), with no left-column button. */
-  noButton?: boolean;
-  /** No status strip: the head keeps only its title, Pause and Close (the Timeline and
-   * Earth Tech mocks, 181: the bottom bar already shows the date, boredom and resources). */
+  /** No status strip: the head keeps only its title, Pause and Close (181: the bottom bar
+   * already shows the date, boredom and resources). */
   noStrip?: boolean;
   shown: (s: Store) => boolean;
   render: (s: Store) => ComponentChildren;
@@ -53,7 +51,8 @@ export function useTakeoversChanged(): void {
 /** The resources the status strip shows, when visible, in this order. */
 const STRIP_RESOURCES = ['energy', 'credits', 'he3', 'science'];
 
-/** The left column's buttons, one per takeover shown; a second click closes it. */
+/** The left column's buttons, one per takeover shown (App passes the Cortex's alone); a
+ * second click closes it. */
 export function TakeoverButtons({
   s,
   list,
@@ -65,7 +64,7 @@ export function TakeoverButtons({
   open: string | null;
   toggle: (id: string) => void;
 }) {
-  const shown = list.filter((t) => !t.noButton && t.shown(s));
+  const shown = list.filter((t) => t.shown(s));
   if (shown.length === 0) return null;
   return (
     <div class="takeover-buttons">

@@ -20,7 +20,7 @@ use crate::career::{drive, Watch};
 use crate::{agents, live, load_config, usage, Fail, BASELINE};
 
 pub const USAGE: &str = "\
-  hh-sim timelines [--seed S] [--timelines N] [--player casual|medium|skilled] [--ideology AXIS|none]
+  hh-sim timelines [--seed S] [--timelines N] [--player casual|medium|skilled|expert] [--ideology AXIS|none]
                    [--max-ticks T] [--config F] [--json]
                                                    a career from a new game through N timelines (default 3): each fall's
                                                    calendar, runs, credits, investment, arrival battle and the records after

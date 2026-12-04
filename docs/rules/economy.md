@@ -33,7 +33,7 @@ ones' grants, paid or not (programs.md). Launch Pads owned and pads are matched
 (shipments.md).
 
 **Price.** The next building of a type costs, per resource in its `cost`:
-`cost × cost_scaling ^ (owned − bonus) ÷ m`, the last factor only for a building tagged
+`cost × cost_scaling ^ (owned − bonus) × (1 ÷ m)` (`1 ÷ m` floored first), the last factor only for a building tagged
 with an `ideology` axis (`m`, that axis's modifier, ideology.md: Recreation Dome, Launch Pad
 and Arbitrage Engine Nationalist; Data Center and Battery Humanist; Research Lab and
 Fabricator Rationalist), then rounded to whole units, halves up, tagged or not (Matt, 131 and
@@ -191,7 +191,6 @@ Six resource ids are fixed in code (`economy.rs` constants), named by content ro
   moment speculators arrive.
 - Candidate: starting buildings take no land and selling one refunds none; they still count
   toward the price (the second Solar Panel costs 30 credits, as in Godot's opening).
-- Candidate: peak power is gross energy buildings made in a day.
 - Candidate: a new Data Center's processor starts unassigned; losing processors unassigns
   from the last program first.
 - Candidate: cost curves use exact whole powers (`Fx::pow_int`), not `libm::pow` then floor

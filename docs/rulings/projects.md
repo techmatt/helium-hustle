@@ -8,7 +8,8 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   Strategic). A `forever` project's progress survives a timeline's end as well as its
   completions. A building gated on a project's reward follows that project's scope: it
   requires the project's completion, not a career flag that outlives it. Every repeatable
-  project carries `max_completions`, and its rewards stack per completion
+  project carries `max_completions` (not built: a repeatable row carries `repeat: {cost_growth}`
+  and no completion cap), and its rewards stack per completion
   (2026-11-21, by *Bonus stacking*; replaces 046's apply-once default). A global project's
   effects live on its completion, never on a career flag or quest reward (2026-11-24): a
   timeline's end takes them, the project is offered again and re-funding brings them back.

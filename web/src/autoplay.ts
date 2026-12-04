@@ -27,7 +27,7 @@ export interface AutoplayHooks {
   currentSave(): Save;
   emit(): void;
   stoodDown(): boolean;
-  /** A run summary or a popup holds the clock. */
+  /** A run summary, a popup or a fall holds the clock. */
   held(): boolean;
   setNotice(text: string | null): void;
   setSpeed(want: Speed): void;

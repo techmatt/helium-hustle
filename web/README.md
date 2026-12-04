@@ -13,7 +13,7 @@ Needs the root README's *Toolchain*.
 cd web
 npm ci                                       # once per worktree (~10 s)
 npm run dev                                  # builds the wasm, then serves http://localhost:5173/
-npm run game -- --port 5320 --strictPort     # conductor's Run game: npm install, wasm, vite, each skipped if unchanged (~1 s)
+npm run game -- --port 5320 --strictPort     # conductor's Run game: npm install and wasm skipped if unchanged (~1 s)
 npm run wasm                                 # only rebuild web/src/wasm/ (~80 s cold, ~5 s warm, <1 s unchanged)
 npm run check                                # typecheck (needs web/src/wasm/: npm run wasm first)
 npm run build                                # wasm + typecheck + static site in web/dist/

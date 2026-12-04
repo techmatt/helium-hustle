@@ -25,7 +25,6 @@ export const spaceTakeover: Takeover = {
       Space <span class="draft-tag">PLACEHOLDER</span>
     </>
   ),
-  noButton: true,
   noStrip: true,
   shown: (s) => navShown(s.view, 'space'),
   render: (s) => <SpaceView s={s} />,

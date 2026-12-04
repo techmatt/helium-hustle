@@ -257,7 +257,6 @@ function EffectLines({ v, b }: { v: View; b: BuildingView }) {
   );
 }
 
-/** Why a gray card buys nothing, in a few words. */
 /** When a building type's last copy was last sold (performance.now()): no building card buys
  * for `SOLD_OUT_MS` after. Its Sell buttons go with it, and a card no longer shown takes its
  * row's place, so the rest of a double-click on Sell 1 lands on a card (134: it bought that
@@ -271,6 +270,7 @@ function sell1(id: string) {
   if (act({ type: 'sell', building: id }) && owned <= 1) soldOutAt = performance.now();
 }
 
+/** Why a gray card buys nothing, in a few words. */
 function whyNot(v: View, b: BuildingView): string {
   if (b.at_limit) return 'At its limit.';
   if (!b.unlocked) return 'Locked.';

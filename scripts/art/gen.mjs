@@ -1,6 +1,7 @@
 // Draws an art round's candidates with Codex CLI's built-in image tool on Matt's ChatGPT login.
 //
 //   node scripts/art/gen.mjs --round=<name> [--recipe=<dir>] [<id> …] [--pool=N] [--dry]
+// (a valued flag also takes its value as the next argument: --round <name>)
 //
 // --dry prints each draw's attached files and prompt and stops: no Codex call.
 // --recipe: the folder holding prompts.json and refs/ (default: the current directory).
@@ -42,7 +43,18 @@ const DEFAULT_BODY = ['preamble', '<refs>', 'painterly', 'slide', '<parts>', '<s
 const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'];
 
 const argv = process.argv.slice(2);
-const flag = (name) => argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
+// `--name=value` or `--name value` for the valued flags (picker.py takes the second form).
+const VALUED = ['round', 'recipe', 'pool'];
+const flags = {};
+const ids = [];
+for (let i = 0; i < argv.length; i++) {
+  const m = argv[i].match(/^--([^=]+)(?:=(.*))?$/s);
+  if (!m) ids.push(argv[i]);
+  else if (m[2] !== undefined) flags[m[1]] = m[2];
+  else if (VALUED.includes(m[1])) flags[m[1]] = argv[++i];
+  else flags[m[1]] = true;
+}
+const flag = (name) => flags[name];
 const round = flag('round');
 if (!round) {
   console.error('gen: --round=<name> is required (raw output goes to art/<name>/raw/)');
@@ -52,11 +64,14 @@ const RECIPE = path.resolve(flag('recipe') ?? process.cwd());
 const RAW = path.join(REPO, 'art', round, 'raw');
 const WORKDIR = path.join(REPO, 'out', 'art-codex', round);
 const pool = Number(flag('pool') ?? 3);
+if (!Number.isInteger(pool) || pool < 1) {
+  console.error(`gen: --pool takes a whole number of draws at once, at least 1 (got ${flag('pool')})`);
+  process.exit(2);
+}
 const p = JSON.parse(await readFile(path.join(RECIPE, 'prompts.json'), 'utf8'));
 p.refs ??= {};
 const body = p.body ?? DEFAULT_BODY;
 const all = Object.keys(p.draws);
-const ids = argv.filter((a) => !a.startsWith('--'));
 const rawPng = (id) => path.join(RAW, `${id}.png`);
 
 /** Up-front checks: ids, style keys and fixed refs only. */
@@ -116,7 +131,7 @@ try {
   process.exit(2);
 }
 console.log(`gen: ${todo.length} to draw into ${RAW}`);
-if (argv.includes('--dry')) {
+if (flags.dry) {
   for (const i of todo) {
     try {
       const { text, files } = job(i);

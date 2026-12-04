@@ -1,6 +1,7 @@
 //! The author's program templates (docs/author.md):
 //! the main program's hand plan and standing cycle, the side programs, the
-//! condition programs it saves by name (`ship`, `dream watch`, `build order`)
+//! condition programs it saves by name (`ship`, `dream watch`, `build order`,
+//! `fund`, `market`)
 //! and the line builders they share. Free functions of the view: the
 //! author's state and choices stay in `author.rs`.
 

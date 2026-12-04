@@ -21,7 +21,7 @@ fn pts(g: &GameState, track: &str) -> Fx {
     earth_tech::points(g, track)
 }
 
-fn earth_tech_made_today(g: &GameState) -> Fx {
+fn science_made_today(g: &GameState) -> Fx {
     g.run.today.produced.get("science").copied().unwrap_or(Fx::ZERO)
 }
 
@@ -64,9 +64,9 @@ fn a_50_percent_funnel_halves_science_income_and_grows_the_ticked_tracks() {
     let (gi, hi, hs, hp) = (pts(&g, "industry"), pts(&h, "industry"), pts(&h, "space"), pts(&h, "society"));
     r.advance(&mut g, 1);
     r.advance(&mut h, 1);
-    let full = earth_tech_made_today(&g);
+    let full = science_made_today(&g);
     assert!(full > Fx::ZERO, "the labs made science");
-    assert_eq!(earth_tech_made_today(&h), full - full * f("0.5"), "half the science income");
+    assert_eq!(science_made_today(&h), full - full * f("0.5"), "half the science income");
     let passive = r.p.earth_tech.passive_per_day;
     let sent = full * f("0.5");
     assert_eq!(pts(&g, "industry") - gi, passive, "no funnel: passive only");
@@ -85,7 +85,7 @@ fn with_nothing_ticked_the_funnel_spreads_over_every_open_track() {
     r.apply(&mut g, &Action::SetEarthTechFunnel { percent: 100 }).unwrap();
     let before = pts(&g, "space");
     r.advance(&mut g, 1);
-    assert_eq!(earth_tech_made_today(&g), Fx::ZERO, "all of it goes to Earth");
+    assert_eq!(science_made_today(&g), Fx::ZERO, "all of it goes to Earth");
     let sent = r.view(&g).earth_tech.unwrap().from_funnel;
     assert_eq!(pts(&g, "space") - before, r.p.earth_tech.passive_per_day + sent.mul_ratio(1, 3), "three open tracks");
 }

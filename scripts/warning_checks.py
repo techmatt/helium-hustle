@@ -309,11 +309,10 @@ def check_balance():
 
 
 def playlog_dir():
-    """Where the web's play logs go (web/vite.config.ts's `playlogDir`)."""
-    if os.environ.get("HH_PLAYLOG_DIR"):
-        return Path(os.environ["HH_PLAYLOG_DIR"]).resolve()
-    synced = Path(r"C:\Code\gdrive-sync\helium-hustle")
-    return synced / "playlogs" if synced.exists() else ROOT / "out" / "playlogs"
+    """Where the web's play logs go: `scripts/playlogs.py`'s `default_dir` (the order
+    web/vite.config.ts's `playlogDir` uses)."""
+    import playlogs
+    return Path(playlogs.default_dir()).resolve()
 
 
 def check_human():
@@ -357,7 +356,7 @@ def check_qa():
 # What each heavy check measures: it runs only when the branch (commits since it left
 # main, and the work tree) touched one of these, or with --all. An item that changed
 # none of them would read main's numbers, at the cost of a release and a wasm build.
-PARITY_PATHS = ("crates/hh-core/", "crates/hh-wasm/", "content/", "scenarios/", "configs/baseline.json",
+PARITY_PATHS = ("crates/hh-core/", "crates/hh-wasm/", "content/", "scenarios/", "configs/baseline.json", "configs/battle.json",
                 "scripts/wasm-smoke.mjs", "web/scripts/build-wasm.mjs", "Cargo.")
 BALANCE_PATHS = ("crates/hh-core/", "crates/hh-sim/", "content/", "scenarios/", "configs/",
                  "experiments/balance.json", "Cargo.")

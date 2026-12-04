@@ -127,7 +127,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
                 hull: s.hull,
                 max_hull: s.max_hull,
                 arrived: s.arrived,
-                escapes: s.arrived + (p.escape_years * dpy) as u64,
+                escapes: s.arrived + scouts::escape_days(r),
                 from: s.from,
                 site: s.site,
                 depart: s.depart,

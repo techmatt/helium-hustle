@@ -18,7 +18,7 @@ impl Brain {
         if v.run < self.rank_run {
             return None;
         }
-        let axis = dir.axis.as_deref().or(dir.commit.as_deref())?;
+        let axis = dir.commit.as_deref()?;
         let cmd = c.commands.iter().find(|x| matches!(&x.effect, Some(CommandEffect::Fund { axis: a }) if a == axis))?;
         let need = (hh_core::modules::ideology::score_for_rank(&s.rules, rank) - hh_core::modules::ideology::score(&s.state, axis)).max(Fx::ZERO);
         let cost = |r: &str| cmd.costs.get(r).copied().unwrap_or(Fx::ZERO);
@@ -55,7 +55,7 @@ impl Brain {
                 // and the processors and credits its steps take.
                 Condition::IdeologyRankAny { .. } | Condition::IdeologyRank { .. } => {
                     if let Some(f) = &cx.e.fund {
-                        let axis = dir.axis.as_deref().or(dir.commit.as_deref());
+                        let axis = dir.commit.as_deref();
                         let fund = c.commands.iter().find(|x| matches!(&x.effect, Some(CommandEffect::Fund { axis: a }) if Some(a.as_str()) == axis));
                         if let Some(Requirement::Research { research }) = fund.map(|f| &f.requires) {
                             needs.push(Need::Research(research.clone()));

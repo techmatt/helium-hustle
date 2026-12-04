@@ -20,7 +20,7 @@ export interface Save {
   scenario: Scenario | null;
   actions: Stamped[];
   speed: Speed;
-  /** A run summary still open (Continue plays the new run at 1x), and the last speed played. */
+  /** A run summary still open (Continue plays the new run at 1x). */
   summary?: LastRun | null;
   /** A fall left open (216): its battle, story or timeline summary. */
   fall?: import('./store').Fall | null;
@@ -29,6 +29,7 @@ export interface Save {
   /** With a summary open, the ended run's last state (its backdrop), so a reload keeps
    * that day behind the summary. */
   backdrop?: string | null;
+  /** The last speed played, for Continue. */
   resumeSpeed?: Speed;
   /** The one-off events whose popup this career has shown (Events' "Hide popups for
    * events you've already seen"). */

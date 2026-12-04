@@ -74,7 +74,7 @@ pub struct Resource {
     /// Base storage cap; `None` is uncapped (boredom's cap is the boredom module's).
     pub cap: Option<Fx>,
     /// Shown from the start; otherwise once a building making it is or was owned, a
-    /// command making it was ever used, or some is held (`view.rs`).
+    /// command making it was ever used, or some is held (`economy::shown`).
     pub always_visible: bool,
 }
 
@@ -114,11 +114,12 @@ impl Requirement {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum BuildingEffect {
-    /// Each active one adds `amount` of a derived resource (processors).
+    /// Each working one (active, upkeep paid) adds `amount` of a derived resource
+    /// (processors); active ones set the processor assignment limit (`economy::grants`).
     Grant { resource: String, amount: Fx },
-    /// Each active one raises `resource`'s cap by `amount`.
+    /// Each working one raises `resource`'s cap by `amount`.
     Store { resource: String, amount: Fx },
-    /// Each active one speeds speculator decay (demand config).
+    /// Each working one speeds speculator decay (demand config).
     SpeculatorDecay,
 }
 
@@ -127,7 +128,7 @@ pub enum BuildingEffect {
 pub struct Building {
     pub id: String,
     pub name: String,
-    /// `core`, `storage`, `extraction`, `processing`, `trade`, `science`;
+    /// `core`, `capacity`, `extraction`, `processing`, `trade`, `science`;
     /// overclocks target `extraction` and `processing`.
     pub category: String,
     /// The ideology axis it is tagged to, if any: its price is ÷ that axis's
@@ -369,7 +370,7 @@ pub enum Condition {
     /// The vault holds at least `amount` of the resource.
     VaultHolds { resource: String, amount: Fx },
     SuperTimeline,
-    /// The project (any tier) is completed (career or run).
+    /// The project (any scope) is completed (its completion still counts in its scope).
     ProjectCompleted { project: String },
     Victory,
 }
@@ -694,7 +695,8 @@ pub struct NavTile {
     pub visible: NavCondition,
 }
 
-/// An act of the story, in order (display only: no rule reads it). It opens
+/// An act of the story, in order (display, and `timeline::act_reached` for the act
+/// rival repelling starts from). It opens
 /// with the chain quest `opens_with`; each chain quest belongs to the last act
 /// opened at or before it in file order.
 #[derive(Debug, Clone, Serialize, Deserialize)]

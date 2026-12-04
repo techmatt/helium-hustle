@@ -6,6 +6,7 @@
 // unit checks import it.
 
 import type { EarthTechTrackView, EarthTechUpgradeView, EarthTechView } from '../engine';
+import { span } from '../format.ts';
 
 /** The track's next upgrade: the first not reached, or null when all are. */
 export function nextUpgrade(t: EarthTechTrackView): EarthTechUpgradeView | null {
@@ -34,8 +35,7 @@ export function etaDays(t: EarthTechTrackView, u: EarthTechUpgradeView, rate: nu
 export function etaText(days: number | null, daysPerYear: number): string {
   if (days === null) return 'never at this rate';
   if (days === 0) return 'now';
-  if (days < daysPerYear) return `${days} day${days === 1 ? '' : 's'}`;
-  return `${(days / daysPerYear).toFixed(1)} years`;
+  return span(days, daysPerYear);
 }
 
 /** What an unreached upgrade waits on besides its points, or null: an earlier pick on its

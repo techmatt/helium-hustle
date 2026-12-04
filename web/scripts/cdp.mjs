@@ -228,10 +228,9 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     await evaluate(`window.hhDebug.jump(${Number(days)})`);
     await sleep(settle / 5);
   };
-  /** Starts the autopilot toward `target` (`milestone`, `quest`, `end`); `pilotRunning`
-   * reads whether it (or Set current quest) still plays. */
+  /** Starts the autopilot toward `target` (`milestone`, `quest`, `end`);
+   * `window.hhDebug.pilot.running` reads whether it (or Set current quest) still plays. */
   const autopilot = (target) => evaluate(`window.hhDebug.autopilot(${q(target)})`);
-  const pilotRunning = () => evaluate(`window.hhDebug.pilot.running`);
   const pilotText = () => evaluate(`window.hhDebug.pilot.text ?? ''`);
   /** A per-target command (Buy, Promote, Fund, Overclock) shares its verb's card: pick it
    * in the card's target dropdown so its Add button shows. */
@@ -326,7 +325,6 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     completeResearch,
     jump,
     autopilot,
-    pilotRunning,
     pilotText,
   };
 }

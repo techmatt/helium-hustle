@@ -18,8 +18,7 @@ use crate::agents::{amount, cap, roles, BLUEPRINTS};
 /// docs/agents.md). Unset, the author plays as itself.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Directives {
-    /// The axis to fund, and processors on it (0: the author's own rule).
-    pub axis: Option<String>,
+    /// Processors funding the committed axis (`commit`).
     pub fund_procs: u32,
     /// Hold boredom down with Dream (enough processors to outpace growth,
     /// from a third of the cap), and never retire for a stale run.
@@ -41,10 +40,10 @@ pub struct Directives {
     /// half the boredom cap; a plan's `sustain` makes it Dream on any axis, 180), its tool's research comes first, its tagged
     /// buildings score ×3/2, and while 1.5 Friends in High Places is under way no run
     /// retires for being stale (boredom ends it: `retires_stale`).
-    /// Funding itself is `axis` (the committed players set both).
+    /// It is also the axis funded, on `fund_procs` processors.
     pub commit: Option<String>,
     /// A plan's phase (`agents/plan.rs`, 147): Research Labs owned before
-    /// anything else is bought (0: the builder's own order).
+    /// anything else is bought (0: none first).
     pub labs: u32,
     /// A plan's opening build order: `(building, count)` owned first, in order.
     pub build: Vec<(String, u32)>,
@@ -224,7 +223,7 @@ impl Directives {
     /// The axis to fund and its processors, when directed (else the
     /// author's own rule).
     pub(super) fn funded_axis(&self) -> Option<(&str, u32)> {
-        self.axis.as_deref().filter(|_| self.fund_procs > 0).map(|a| (a, self.fund_procs))
+        self.commit.as_deref().filter(|_| self.fund_procs > 0).map(|a| (a, self.fund_procs))
     }
 
     /// Whether the market program runs with `left` processors free: the

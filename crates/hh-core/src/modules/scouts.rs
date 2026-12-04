@@ -324,6 +324,11 @@ fn wave(r: &Rules, g: &mut GameState, sw: &mut Swarm, d: u64, number: u32) {
     g.note("scouts", &format!("wave_{}_{}", sw.waves, count));
 }
 
+/// Days a scout stays before it teleports away (`escape_years`).
+pub fn escape_days(r: &Rules) -> u64 {
+    (r.p.scouts.escape_years * r.p.economy.days_per_year) as u64
+}
+
 /// The calendar's day `d` for the swarm (`timeline::tick` after the calendar moves, and
 /// each day of a retirement's gap): scouts past `escape_years` teleport away (freeing
 /// their sites first); a wave if one is due before the arrival; production; scouts move;
@@ -336,7 +341,7 @@ pub fn day(r: &Rules, g: &mut GameState) {
     let mut sw = std::mem::take(&mut g.saga.timeline.as_mut().expect("checked").swarm);
     let p = &r.p.scouts;
     let cfg = &battle::shipped().cfg;
-    let escape_days = (p.escape_years * r.p.economy.days_per_year) as u64;
+    let escape_days = escape_days(r);
     let mut kept = Vec::with_capacity(sw.scouts.len());
     for s in std::mem::take(&mut sw.scouts) {
         if d >= s.arrived + escape_days {

@@ -350,9 +350,9 @@ pub struct RunStats {
 #[serde(deny_unknown_fields)]
 pub struct Today {
     /// What passed through [`GameState::produce`] / [`GameState::consume`]
-    /// today, and nothing else: writers that call `add` directly (boredom
-    /// growth and command boredom, Dream, land, pad switch returns, timeline
-    /// grants) are not here. Everything the tick did to a stock is the
+    /// today, and nothing else: writers that call `add` directly (e.g. boredom
+    /// growth and command boredom, Dream, land and sell refunds, pad switch returns,
+    /// starting credits, event and timeline grants) are not here. Everything the tick did to a stock is the
     /// rate's snapshot (`programs::note_day_net`, `Run.day_net`).
     pub produced: BTreeMap<String, Fx>,
     pub consumed: BTreeMap<String, Fx>,
@@ -583,7 +583,8 @@ pub struct LogEntry {
     /// `quest`, `achievement`, `project`, `research`, `unlock`, `retired`,
     /// `forced_retirement`, and the timeline's: `timeline` (id `timeline_N`),
     /// `victory` (`swarm_overloaded`), `swarm_repelled` (`false_victory`),
-    /// `timeline_end` (the outcome) and `earth_tech` (the tech's id).
+    /// `timeline_end` (the outcome) and `earth_tech` (the tech's id); the swarm's
+    /// `scouts` (`wave_W_N`, `escaped_N`, `destroyed_N`) and `battle` (`lost`).
     pub kind: String,
     pub id: String,
 }

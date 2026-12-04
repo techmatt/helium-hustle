@@ -102,6 +102,7 @@ SCREENS = [
     ('achievements', 'Achievements'),
     ('earth_tech_tracks', 'Earth Tech: tracks'),
     ('earth_tech', 'Earth Tech: upgrades'),
+    ('cortex', 'Cortex: sectors, nodes and Grand Theorems (placeholders)'),
     ('resources', 'Resources'),
     ('rivals', 'Adversaries'),
     ('nav', 'Navigation'),
@@ -111,6 +112,8 @@ SCREENS = [
 FILES = list(dict.fromkeys(stem.split(':')[0] for stem, _ in SCREENS))
 TEXT = {'name', 'title', 'summary', 'goal', 'reward', 'effect', 'body', 'story', 'payoff',
         'description', 'reward_description', 'label', 'text'}
+# Keys holding a list of player-facing strings (a Cortex split node's `parts`).
+TEXT_LISTS = {'parts'}
 
 
 class Scanner:
@@ -198,7 +201,8 @@ def scan(stem, text):
         if stem == 'events' and row.get('silent'):
             continue
         last = path[-1]
-        if not (isinstance(last, str) and last in TEXT):
+        listed = isinstance(last, int) and len(path) > 1 and path[-2] in TEXT_LISTS
+        if not (isinstance(last, str) and last in TEXT) and not listed:
             continue
         # A row's id, then each step: an array element with an id is named by it.
         parts = []
@@ -214,7 +218,9 @@ def scan(stem, text):
         rid = row.get('id', row.get('act'))
         key = f'{stem}:{rid}.' + '.'.join(parts)
         screen = f'events:{row["category"]}' if stem == 'events' else stem
-        out.append((key, screen, start, end, value, row, holder.get('draft') is True))
+        # A listed string's holder is its list: the draft mark sits on the row.
+        draft = (holder if isinstance(holder, dict) else row).get('draft') is True
+        out.append((key, screen, start, end, value, row, draft))
     return out
 
 

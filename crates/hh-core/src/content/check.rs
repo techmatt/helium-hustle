@@ -285,6 +285,10 @@ impl Content {
         // `if` opens on a flag content must set (programs.md, *Unlock*).
         let flag = crate::modules::programs::IF_FLAG;
         need(set.contains(flag), format!("programs: nothing sets flag {flag:?}"));
+        // The other flags hh-core reads by name: content must set each.
+        for flag in [crate::modules::timeline::REVEAL_FLAG, crate::modules::boredom::BURNOUT_FLAG, crate::modules::cortex::UNLOCK_FLAG] {
+            need(set.contains(flag), format!("engine flag {flag:?}: nothing in content sets it"));
+        }
         // The engine sets this one itself (programs.md, *Unlock*).
         set.insert(crate::modules::programs::LOGIC_FLAG);
         for b in &self.buildings {
@@ -372,6 +376,8 @@ impl Content {
                 .iter()
                 .any(|t| matches!(&t.visible, NavCondition::Panel { panel } if panel == career::RETIREMENT_PANEL));
             need(retire, format!("no nav tile shows the engine's panel {:?}", career::RETIREMENT_PANEL));
+            let dyson = crate::modules::timeline::DYSON;
+            need(self.project(dyson).is_some(), format!("engine project {dyson:?} missing from content"));
         }
         for t in &self.earth_tech_tracks {
             need(t.requires.as_deref().is_none_or(quest), format!("earth tech track {:?}: unknown quest", t.id));

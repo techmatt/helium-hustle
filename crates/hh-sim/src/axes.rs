@@ -30,9 +30,8 @@ use crate::agents::{self, Player};
 use crate::career;
 use crate::{load_config, usage, Fail, BASELINE, THREADS};
 
-/// The rank the players race to (mirrors content/events.json 1.5 Friends in High Places'
-/// `ideology_rank_any` 5).
-const RANK: i64 = 5;
+/// The rank the players race to.
+const RANK: i64 = career::LANDMARK_RANK;
 
 /// Quest 1.4 Supply Line, whose completion starts 1.5 Friends in High Places.
 const TRADE: &str = "qtrade";
@@ -374,8 +373,7 @@ impl career::Watch for Race {
     }
 }
 
-/// How a case is played and read: [`play_agent`]'s options, shared by `hh-sim axes` and
-/// the plan searches.
+/// How a case is played and read: [`play_agent`]'s options.
 #[derive(Debug, Clone, Copy, Default)]
 pub(crate) struct Read {
     /// A case short of rank 5 stops after this many runs.
@@ -398,8 +396,7 @@ pub(crate) struct Read {
 /// Who plays a case (`hh-sim axes`'s `--knobs`) and how it is read.
 #[derive(Debug, Clone, Default)]
 struct Way {
-    /// `--knobs` (189): more knobs for the player (`tool=0,promote=0`: 191's
-    /// tools-off player).
+    /// `--knobs` (189): more knobs for the player (the generalist's, `generalist::KNOBS`).
     knobs: Option<String>,
     read: Read,
 }

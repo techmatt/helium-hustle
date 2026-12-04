@@ -8,7 +8,7 @@
 use std::fmt::Write as _;
 
 use hh_core::content::{self, content};
-use hh_core::modules::{events, ideology};
+use hh_core::modules::ideology;
 use hh_core::Session;
 
 use crate::agents;
@@ -21,7 +21,7 @@ pub const BAR_RUN: u32 = 5;
 /// The main quests of Act 1, in chain order.
 fn act1() -> Vec<&'static str> {
     let c = content();
-    c.events.iter().filter(|e| e.category == "story" && c.act_of(&e.id) == Some(1)).map(|e| e.id.as_str()).collect()
+    c.events.iter().filter(|e| e.is_chain() && c.act_of(&e.id) == Some(1)).map(|e| e.id.as_str()).collect()
 }
 
 /// One career's readout: each Act 1 quest's (run, run day, career tick) when done.
@@ -82,7 +82,7 @@ impl Watch for Seen {
         Ok(())
     }
     fn done(&self, s: &Session) -> bool {
-        self.done.last().is_some_and(|d| d.is_some()) || s.state.career.run_number > self.runs || events::active_quest(&s.state).is_some_and(|q| content().act_of(&q.id).is_some_and(|a| a > 1))
+        self.done.last().is_some_and(|d| d.is_some()) || s.state.career.run_number > self.runs || crate::career::past_act_1(&s.state)
     }
 }
 
@@ -98,9 +98,9 @@ pub fn career(agent: &str, seed: u64, runs: u32, max_ticks: u64) -> Result<Caree
     Ok(Career { seed, done: w.done, runs: s.state.career.run_number, ticks: s.state.tick, ranks: w.ranks, scores: w.scores })
 }
 
-fn median(mut v: Vec<u64>) -> Option<u64> {
-    v.sort_unstable();
-    (!v.is_empty()).then(|| v[v.len() / 2])
+/// [`crate::axes::median`] of counts (the mean of the middle two of an even count).
+fn median(v: Vec<u64>) -> Option<u64> {
+    crate::axes::median(v.into_iter().map(|x| x as i64).collect()).map(|x| x as u64)
 }
 
 pub fn run(args: &[String]) -> Result<String, Fail> {

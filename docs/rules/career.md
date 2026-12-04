@@ -54,8 +54,8 @@ it).
 
 1. A fresh run: every content resource at 0, the config's `starting_buildings`
    (economy) owned and active, the tradeable goods in content order as loading priority.
-2. The config's `starting_resources` (economy: 20 energy, 30 land). Starting buildings take
-   no land.
+2. The config's `starting_resources` (economy: 20 energy, 30 land), then the Insight the
+   career carries ([cortex.md](cortex.md)). Starting buildings take no land.
 3. Ideology: each axis's score is the career's carried score, decayed through the gap (0 in
    run 1 and after a timeline's end, [ideology.md](ideology.md)).
 4. Starting credits added: `floor(best_run_credits × credits_bonus_fraction)`, whole credits.
@@ -66,13 +66,17 @@ it).
 6. Every building now held is recorded as owned in the career.
 7. Each seen event's unlocks are reapplied (panels, buildings, projects, side quest 1.b's 50
    science; [events.md](events.md)).
-8. Derived resources and pads refreshed (processors from Data Centers, a pad per Launch Pad).
-9. Empty programs, every processor on Program A ([programs.md](programs.md)).
-10. Fresh markets: new noise, empty speculator pools, the first burst and rival dumps
+8. Live `starting_research` project rewards' items counted as bought
+   (`projects::grant_starting_research`, [research.md](research.md)).
+9. Derived resources and pads refreshed (processors from Data Centers, a pad per Launch Pad).
+10. Empty programs, every processor on Program A ([programs.md](programs.md)).
+11. Fresh markets: new noise, empty speculator pools, the first burst and rival dumps
     scheduled ([demand.md](demand.md)).
-11. Boredom phase 1.
-12. The later acts' run start (draft, [timeline.md](timeline.md)): a super timeline's
+12. Boredom phase 1.
+13. The later acts' run start (draft, [timeline.md](timeline.md)): a super timeline's
     carried resources, the reset plan's loads.
+14. The Cortex: its queued plan applies (`cortex::apply_plan`), then every active
+    start-of-run talent pays (`cortex::run_start`, [cortex.md](cortex.md)).
 
 A timeline's end (the fall at the arrival: the temporal reset) hard-resets the career itself
 to run 1, keeping less than a retirement does: [timeline.md](timeline.md).
@@ -123,13 +127,9 @@ enabled), and so is the modifier key `buy_power_mult` (`modifiers.rs` adds the c
 
 - Conflict: starting credits. The handoffs say best run credits / 100; the data's
   `career_credits_bonus_fraction` is 0.02 (/50). The engine takes the data.
-- Conflict: starting land. The data starts a run with 30 land, a Solar Panel and a Data
-  Center; the 30 is free land, and the starting buildings take none.
-- Conflict: milestones. The data has `game_config.milestones`; the handoffs removed them. Not
-  ported.
+- Starting land, milestones and quests' run filter: [economy.md](economy.md#port-notes),
+  [events.md](events.md#port-notes).
 - Candidate: peak power is the gross energy buildings made in a day.
 - Candidate: a new run puts every processor on Program A.
 - Candidate: the day. Forced retirement is checked after the day count rises, and the next
   run starts at once, in the same tick.
-- Candidate: quests ignore an event's `game_start` run filter, so the quest chain picks up
-  where the career left off ([events.md](events.md)).

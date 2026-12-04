@@ -36,7 +36,6 @@ export function programsTakeover(program: number, setProgram: (i: number) => voi
     label: 'Programs',
     title: 'Programs',
     bleed: true,
-    noButton: true,
     // Open once Programming is bought (the engine's nav tile says so).
     shown: (s) => navShown(s.view, 'programs'),
     render: (s) => <ProgramsView s={s} program={program} setProgram={setProgram} />,

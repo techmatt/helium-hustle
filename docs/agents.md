@@ -29,20 +29,20 @@ careers (`vs-human --skilled` sets one beside it).
 
 Matt's ruling (2026-11-28): players run plans. One plan is committed, the hand-written
 three-run arc `econ_arc` (`configs/sim/plans/econ_arc.json`, built in; planner.md), and
-every tier plays it (200: the plain author's searched tier plans, their plan file and
-`hh-sim search` are removed; a `plan=<path>.json` still plays any plan file). A **plan** is data
+the expert plays it (the generalist tiers play none; a `plan=<path>.json` still plays any
+plan file). A **plan** is data
 (serde JSON): phases in order, each starting at a landmark (`start`, `quest:<id>` done,
 `research:<id>` bought this run, `project:<id>` done, `building:<id>:<n>` owned this run,
 `run:<n>` run n or later),
 never a day; the current phase is the last whose landmark is met, so a phase with a later
-one's landmark never plays (`Plan::normalized` drops it); `quest:` and
+one's landmark never plays (a test asserts `econ_arc` has none); `quest:` and
 `project:` are career-wide, so the last such phase met opens every later run until a
 this-run or `run:<n>` landmark is met (quest, research and project
 ids, and what each quest opens: `hh-sim gates`). A plan may name an `axis` (148): the player
 then funds it, uses its boredom tool and scores its tagged buildings up, as the `commit` knob
 does. A phase's fields (`plan::Phase`'s doc comments say each), all optional (unset: the
-author's own rule): `labs`, `build` and `research` (all three set aside each look: the
-planner picks what to build and research), `science`, `bank`, `fund`,
+author's own rule): `labs`, `build`, `research` and `science` (set aside each look but
+under `only`: the planner picks what to build, research and buy science for), `bank`, `fund`,
 `reserve`, `diversify`/`market`/`main_last`, `sustain`, `pause`, `hold` and `stale_days`
 (these two run 1 only), `retire` (180), `share` (183), `only` (189). The author plays the phase
 at each look (`Author::follow_plan`).
@@ -53,8 +53,8 @@ at each look (`Author::follow_plan`).
   less the fields no sim player reads: `Rules::agent_view`) and `apply(action)`. Sim players
   may read the content tables and the config directly (Matt, 2026-11-30; rulings/sim-players.md).
   The planner under the author also reads the session (`Player::session()`: rules,
-  config, state). The other rungs read the view alone. Every player acts only through
-  `apply`.
+  config, state); the generalist and the side driver read the config's shipment values
+  there, the side driver the state too. Every player acts only through `apply`.
 - **Game time only.** A player acts at a look, then says how many ticks to skip to its next
   (`Agent::next_look`, below): no speed or attention setting touches a game. Real time is a
   human model's projection afterwards ([principles.md](principles.md#players-and-human-models)).
@@ -63,8 +63,11 @@ at each look (`Author::follow_plan`).
   seed and `agent:<kind>`); agents use integers and `Fx`, never floats, so a decision can't
   differ between native and wasm. Every game's record is replayed and must reach its state.
 - **Spec syntax:** `[name=]kind[:knob=value,...]`, integer knobs (but `handsoff`'s native
-  `loadout=<path>`, docs/experiments.md); a name labels a player
-  (`casual=author:min_gap=110`); an unknown knob is an error.
+  `loadout=<path>`, docs/experiments.md, and the author's `plan=` and `strat=`); a name
+  labels a player (`slow=generalist:min_gap=200`); an unknown knob is an error.
+- **Program slots:** the author's five (main, Dream, Fund, market, construction; main and
+  Dream swap by `Directives::program_slots`); the generalist's 0 main, 1 Fund; the side
+  driver's the last; the hands-off player's its loadout's.
 - **Agent code is player code** ([rulings/sim.md](rulings/sim.md)).
 - **Pinned games.** An agent edit changes how a player plays, not the game: no
   `RULES_REVISION` bump. Agent edits are guarded by the pinned games (`PINNED`, `HANDSOFF_PIN`,
@@ -81,30 +84,17 @@ at each look (`Author::follow_plan`).
 
 Knobs and defaults: each rung's `KNOBS` and `k.get(name, default)` calls (`hh-sim agents`).
 
-Research (the expert's): the planner's pick (handsoff inherits it), never
-`agents::NEVER_BUY`.
+Research (the expert's): the planner's pick (handsoff inherits it), never an item that
+only sets a career flag (`roles::only_a_flag`).
 
 ## The builder (`builder.rs`)
 
-The `greedy` fixture's play (the author uses only its purchase helpers). A scored build order. Each unlocked
-building scores its base weight (`WEIGHTS`: Data Center first; Storage Depot and Battery
-none, bought only when a price needs them, below) times its keep percent per copy owned (per
-building in `WEIGHTS`; `decay` sets one for all; only a signal below lifts a Refinery over
-the Data Center chain), then:
-
-- 0 if every product sits at its cap (no more of a capped pile);
-- +`starved`% for the maker of an input some building is starved of (Solar Panel for energy);
-- +`starved`% for the first Launch Pad while a tradeable good sits at its cap.
-
-The best is then **resolved** to what it needs first, a few steps deep: an energy user that
-would leave less than `reserve` spare energy a day (content rates of owned buildings, paused
-ones counted as running) gives way to a Solar Panel; a price past a cap gives way to a Storage
-Depot (a Battery for energy). Land is bought first when short and credits cover it and the
-price. The author reads none of this: it buys the planner's pick through `try_buy`, and at
-sparse looks (`horizon`, its gap past `hand_gap`) buys land once credits cover the land alone
+The `greedy` fixture's scored build order (scoring and resolving: the module doc). The
+author reads none of it: it buys the planner's pick through `buy.rs`'s `try_buy`, and at sparse looks
+(`horizon`, its gap past `hand_gap`) buys land once credits cover the land alone
 (`buy_land_for`, 171).
 
-Every player (random, greedy, the author and those built on it) has one fixed hand on pads:
+Every player (random, greedy, the generalist, the author and those built on it) has one fixed hand on pads:
 a pad with No cargo, or a first pad on another good (empty, or its cargo fits back in the
 stockpile), carries the first good a pad may carry now (`pad_goods`: Titanium during 1.2,
 then He-3; `agents::pick_cargo`, each look; the golden script re-points every empty pad
@@ -145,7 +135,7 @@ project). At each look:
 
 **Special cases** (`generalist/cases.rs`; it names no building, command or research
 elsewhere; `hh-sim agents` prints the table, each row with its why). Rows copied from the
-expert (222) are behaviours, never its counts or days, and frozen: nothing regenerated per
+expert (222) are behaviors, never its counts or days, and frozen: nothing regenerated per
 rules revision (the players as a pair, [rulings/sim-players.md](rulings/sim-players.md)).
 
 **Readouts, not bars** (`hh-sim generalist`): per seed, the run and day of each Act 1 main
@@ -166,7 +156,7 @@ research it wants is affordable; boredom reaches `dream_at`; the pad's cooldown 
 run would retire. The soonest not already true is its gap, clamped to
 `min_gap`..`max_gap`; `max_gap` covers what it can't foresee (events, demand, stalls). Greedy
 waits for its target or `max_gap`; random looks every `every` ticks; a forced retirement wakes
-any player. Looks are sparse past `hand_gap`; the casual player (its long `min_gap`) writes the standing cycle.
+any player. Looks are sparse past `hand_gap`, where the author writes the standing cycle.
 
 **The hands-off player** (`handsoff.rs`): its programs are data,
 `configs/sim/handsoff_loadout.txt` (the form: `agents/loadout.rs`; its tabs: the file's

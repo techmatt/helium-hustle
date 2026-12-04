@@ -6,7 +6,7 @@ import type { EndSummary, View } from '../engine';
 import { capitalize, num, slotLetter, span } from '../format';
 import { panelEntries } from './resourceOrder';
 import { act, type Store } from '../store';
-import { Bar, ResChip, Section, name } from './common';
+import { Bar, ResChip, Section, modText, name } from './common';
 import { Project } from './Projects';
 import { Chip } from './icons';
 
@@ -55,7 +55,7 @@ export function CalendarStrip({ v }: { v: View }) {
 
 // ---- Timeline records (216) ------------------------------------------------------
 
-const factor = (x: string) => `×${Number(x).toFixed(2)}`;
+const factor = modText;
 
 /** The timeline records' strip: what passes down from the best timelines, and what it does. */
 export function RecordsStrip({ v }: { v: View }) {

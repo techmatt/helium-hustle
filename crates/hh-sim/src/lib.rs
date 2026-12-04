@@ -69,19 +69,19 @@ pub const USAGE: &str = "usage:
                                                    and each named one (run3_telescope), written to D (default web/public/checkpoints under R, default .); --find: the first seed whose arc completes with every named one due
   hh-sim checkpoints vs ID [LOG.jsonl] [--days N] [--every D] [--project P] [--dir D] [--agent SPEC] [--dump FILE]
                                                    the skilled player from checkpoint ID, beside a play log started from it: what each paid of the project's costs, and credits earned, by day
-  hh-sim strategy search START [--seeds N] [--first-seed S] [--runs N] [--axis K] [--threads T] [--write] [--file F] [--key K] [--other F] [--shortlist N] [--run-only] [--try RUN=JSON] [--content DIR]
+  hh-sim strategy search START [--seeds N] [--first-seed S] [--runs N] [--axis K] [--threads T] [--write] [--file F] [--key K] [--other F] [--shortlist N] [--run-only] [--warm] [--extend] [--try RUN=JSON] [--content DIR]
                                                    the expert's strategies, searched offline, on request only (docs/strategies.md): START is `new` (a new game, run by run:
                                                    the run alone, the career stage, then the `learn` branch, progress on stderr) or a checkpoint id;
                                                    --write stores what it found in configs/sim/strategies.json when the held-out guard lets it; --other F the career the branch did not keep
   hh-sim strategy read START [--seeds N] [--first-seed S] [--runs N] [--axis K] [--threads T] [--reference] [--plain] [--trace] [--try RUN=JSON] [--dump DIR] [--file F] [--key K] [--content DIR]
                                                    the expert on its stored strategies from START, on seeds the search did not see: each run's days,
                                                    credits earned and what the goal was paid, with medians (--reference: the reference opening beside it)
-  hh-sim strategy show [FILE] | hh-sim strategy stale | hh-sim strategy regenerate [KEY ...] [--threads T]
+  hh-sim strategy show [FILE] | hh-sim strategy stale | hh-sim strategy regenerate [KEY ...] [--threads T] [--cold]
                                                    the stored strategies as play advice with what the search tried; the starts searched on another rules revision;
                                                    every stored start (or KEY) searched again and written where the held-out guard lets it (the expert's, on request only; each career with its learn branch about 17 minutes on 6 threads)
   hh-sim generalist [--seeds N] [--first-seed S] [--runs N] [--max-ticks N] [--threads T] [--tiers skilled,medium,casual,expert] [--agent SPEC]
                                                    the generalist's readouts (221): per seed, the run and day of each Act 1 main quest; per tier, the seeds with the Telescope by run 5
-  hh-sim accelerate [--seed S] [--config F] [--agent SPEC] [--boost P,R,B | --no-boost] [--target milestone|quest|end]
+  hh-sim accelerate [--seed S] [--config F] [--agent SPEC] [--boost P,R,B | --no-boost] [--target milestone|quest|end|current:QUEST]
                     [--budget TICKS] [--save RECORD]   debug: a fresh career on the autopilot (docs/simulator.md, Accelerators)
 GRID: [SPEC.json] [--agents a,b] [--humans a,b] [--seeds N] [--first-seed S]
       [--retirements N] [--max-ticks N] [--config F] [--set module.key=value]... [--threads T]
@@ -260,41 +260,20 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     if lab::COMMANDS.contains(&cmd.as_str()) {
         return lab::run(cmd, rest);
     }
-    if cmd == "playlog" {
-        return playlog_cmd(rest);
-    }
-    if cmd == "vs-human" {
-        return vs::run(rest);
-    }
-    if cmd == "accelerate" {
-        return autopilot::cli(rest);
-    }
-    if cmd == "params" {
-        return params::run(rest);
-    }
-    if cmd == "summarize" {
-        return summarize_cmd(rest);
-    }
-    if cmd == "battle" {
-        if rest.first().is_some_and(|a| a == "help" || a == "--help") {
-            return Ok(battle::USAGE.to_string());
-        }
-        return battle::run(rest);
-    }
-    if cmd == "axes" {
-        return axes::run(rest);
-    }
-    if cmd == "timelines" {
-        return timelines::run(rest);
-    }
-    if cmd == "checkpoints" {
-        return checkpoints::run(rest);
-    }
-    if cmd == "strategy" {
-        return strategize::run(rest);
-    }
-    if cmd == "generalist" {
-        return readout::run(rest);
+    match cmd.as_str() {
+        "playlog" => return playlog_cmd(rest),
+        "vs-human" => return vs::run(rest),
+        "accelerate" => return autopilot::cli(rest),
+        "params" => return params::run(rest),
+        "summarize" => return summarize_cmd(rest),
+        "battle" if rest.first().is_some_and(|a| a == "help" || a == "--help") => return Ok(battle::USAGE.to_string()),
+        "battle" => return battle::run(rest),
+        "axes" => return axes::run(rest),
+        "timelines" => return timelines::run(rest),
+        "checkpoints" => return checkpoints::run(rest),
+        "strategy" => return strategize::run(rest),
+        "generalist" => return readout::run(rest),
+        _ => {}
     }
     let o = parse(rest)?;
     if cmd != "replay" && cmd != "objectives" && !o.rest.is_empty() {

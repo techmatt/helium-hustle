@@ -179,7 +179,7 @@ pub fn produce(r: &Rules, g: &mut GameState, source: &str, resource: &str, v: Fx
 
 /// The career flag that opens Act 2, where the rivals come in: before it,
 /// land claimed draws no rival pressure (attention.md).
-pub const RIVALS_FROM_FLAG: &str = "swarm_revealed";
+pub const RIVALS_FROM_FLAG: &str = super::timeline::REVEAL_FLAG;
 
 /// `land` units of land were claimed.
 pub fn on_land(r: &Rules, g: &mut GameState, land: Fx) {

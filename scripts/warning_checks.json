@@ -27,14 +27,14 @@
         "why": "a definition, not a tunable: a half-life halves, so the gap's daily factor is (1/2)^(1 / half_life_days)"
       },
       {
-        "file": "crates/hh-core/src/modules/programs.rs",
+        "file": "crates/hh-core/src/modules/programs/interpreter.rs",
         "literal": "100",
         "why": "a unit, not a tunable: the percent reading of a program condition is amount / cap x 100"
       },
       {
         "file": "crates/hh-core/src/view/projects.rs",
         "literal": "2",
-        "why": "display only: `short` shows a number to two decimal places (event texts' {rate}, project texts)"
+        "why": "display only: `two_places` shows a number to two decimal places (event texts' {rate}, project texts)"
       },
       {
         "file": "crates/hh-core/src/modules/boredom.rs",

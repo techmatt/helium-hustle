@@ -1,4 +1,4 @@
-//! The planner's flow model (docs/agents.md, *The planner*): every content building and
+//! The planner's flow model (docs/planner.md, *The model*): every content building and
 //! command as a recipe (inputs and outputs a day per copy, or per processor step), launch
 //! pads as a converter, built from `content/` and the config with no per-building code.
 //! A steady-state solve gives each resource's net rate for a set of buildings and a split
@@ -31,8 +31,6 @@ pub struct Recipe {
     pub kind: Kind,
     /// The command a step of it runs (a `Ship`'s is the load command).
     pub command: String,
-    /// A `Ship`'s good.
-    pub good: Option<String>,
     pub ins: Vec<(usize, Fx)>,
     pub outs: Vec<(usize, Fx)>,
     /// Processors each copy grants.
@@ -118,7 +116,6 @@ impl Model {
                 id: b.id.clone(),
                 kind: Kind::Building,
                 command: String::new(),
-                good: None,
                 ins: amounts(&b.upkeep, Fx::ONE),
                 outs: amounts(&b.produces.iter().map(|(k, x)| (k.clone(), hh_core::modules::economy::base_output(&adds, b, k, *x))).collect(), factor),
                 grant,
@@ -161,7 +158,6 @@ impl Model {
                             id: format!("ship:{good}"),
                             kind: Kind::Ship,
                             command: cmd.id.clone(),
-                            good: Some(good.to_string()),
                             ins: i,
                             outs: vec![(ix("credits"), credits), (ix(TRADE), credits), (ix(CARGO), load)],
                             grant: Fx::ZERO,
@@ -179,7 +175,6 @@ impl Model {
                     id: cmd.id.clone(),
                     kind: Kind::Command,
                     command: cmd.id.clone(),
-                    good: None,
                     ins,
                     outs: vec![(ix(SCORE), Fx::ONE)],
                     grant: Fx::ZERO,
@@ -199,7 +194,6 @@ impl Model {
                         id: cmd.id.clone(),
                         kind: Kind::Command,
                         command: cmd.id.clone(),
-                        good: None,
                         ins,
                         outs: amounts(&cmd.produces, scale),
                         grant: Fx::ZERO,
@@ -252,17 +246,6 @@ impl Model {
             }
         }
         m
-    }
-
-    /// Counts of what the view owns and runs (commands at zero steps).
-    pub fn owned(&self, v: &View) -> Counts {
-        self.recipes
-            .iter()
-            .map(|r| match r.kind {
-                Kind::Building => v.buildings.iter().find(|b| b.id == r.id.as_str()).map_or(Fx::ZERO, |b| Fx::from_int(i64::from(b.active))),
-                _ => Fx::ZERO,
-            })
-            .collect()
     }
 
     /// Whether a command recipe can run with these buildings: open now, or gated on

@@ -117,7 +117,7 @@ Debug only, one bot (`live::Seat`) with its drivers. The **autopilot** (`autopil
 default boost through `window.hhDebug`, [rules](rules/README.md#cheats)) plays on toward the **next milestone**, the **next
 main-quest step**, **everything** or a main quest made **current** (steps: `configs/sim/milestones.json` and the `story`
 events not `never`); its drivers (`DEFAULT_AGENT`) switch after a long stall. The first is
-the **side driver** (`side:<author knobs>`, `agents/side.rs`, 206): the skilled player with a
+the **side driver** (`side:<author knobs>`, `agents/side.rs`, 206): the expert with a
 layer that, each look, pursues the first open side quest (the view's) or milestone it knows
 (a building owned, research, commands used, a research count, a rank on every axis, one
 launch's credits), following each row's requirements; it pauses the pads that ship a wanted
@@ -138,8 +138,8 @@ goals before go unjudged. Plain `vs-human` refuses such a log (`--include-autopl
 ### Ideology parity
 
 **`axes`** (130) plays one committed player per axis at each skill:
-*skilled*, the planner under the author committed to the axis (191; `--knobs k=v,...`
-adds knobs, `tool=0,promote=0` the tools-off player) from a new game; *medium*, the same
+*skilled*, the generalist committed to the axis (`agents::skilled`, 221; `--knobs k=v,...`
+adds its knobs, `generalist::KNOBS`) from a new game; *medium*, the same
 player at medium's sparser looks (`agents::medium`, 200) from a new game with
 Blueprint Archive, Lunar Cartography and Foundation Grant completed (`--fresh`: a new
 game). Each career
@@ -186,7 +186,7 @@ view and act only through actions.
 - **`idle`** (the default) does nothing.
 - **`greedy`** buys every affordable building in content order (from a new game, nothing:
   no program runs, so nothing is earned); `greedy:every=N` tries every N ticks.
-- **`script`** is a fixed Arc 1 opening, one decision a day (`driver.rs`): its build order,
+- **`script`** is a fixed Act 1 opening, one decision a day (`driver.rs`): its build order,
   the Blueprints and Regolith Processing research, pad cargo, Program A's command and, once
   program logic opens, a condition program. It never funds projects or retires voluntarily.
 

@@ -87,7 +87,8 @@ edits, `padState.ts` (pads short of propellant), `story.ts`'s act scenes, big be
 once a run, a seen one hidden, nothing seen under the autopilot or at a load), the nav
 slots, the offered speeds, `sectionPack.ts` (the Buildings view's rows), the Timeline
 mock's and Earth Tech's data helpers (`timelineData.ts`, `earthTechData.ts`), that every quest
-`picture` has a file; then `scripts/contrast.mjs`
+`picture` has a file and Act 1's nine quests each carry one, that the Cortex's drawing
+(`cortexLayout.ts`) places exactly content's nodes; then `scripts/contrast.mjs`
 the text-on-background pairs in its hand-kept `PAIRS` list, in both themes, at
 4.5:1 (7:1 for `pos-text`, the Resources rates' green): a new token needs its pairs there;
 then `scripts/css.mjs`: no two top-level rules for one lone selector set the same property
@@ -154,8 +155,8 @@ line, the time spent in captures (at the played width and at the others). Where 
 time goes: run 1 ~2:55, run 2 and the late panels ~0:50, the debug scenarios ~1:30,
 *Everything* with the second tab and blocked storage ~1:00, every card ~0:20; inside
 those, captures take ~30 s at the played width and ~45 s at the other.
-A theme switched by setting `<html>`'s `data-theme` alone is not the theme: the page sets
-some colors from its theme listeners (`theme.ts`), so the contrast audit reads a mix.
+Switch the theme with the page's `setTheme` (`theme.ts`): setting `<html>`'s `data-theme`
+alone recolors the page but leaves the saved choice and the Options toggle behind.
 
 Output (`HH_QA_OUT`, default `out/qa`, wiped): a PNG per moment in
 `<out>/<seed>-<width>-<theme>/`, a contact sheet per seed and width, and `report.json`

@@ -18,7 +18,7 @@ split from [sim.md](sim.md) (188).
   test (221).
 - **The players work as a pair (Matt, 2026-12-03; 222).** The expert does the specialized,
   very clever techniques, with as much learning and search time as it needs. The generalist
-  copies those ideas and directions as heuristic rules (behaviours, "X before Y", not counts
+  copies those ideas and directions as heuristic rules (behaviors, "X before Y", not counts
   or day timings), using the expert as its guide; copied rules are frozen, never regenerated
   per rules revision.
 - **The generalist's play (Matt, 2026-12-03; 221;** [agents.md](../agents.md)**).** A boring,
