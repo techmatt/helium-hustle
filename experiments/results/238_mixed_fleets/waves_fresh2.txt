@@ -1,0 +1,9 @@
+type          B1/mean  B2/mean B50/mean  worst      low counters on
+picket           0.90     1.13     1.22  all three  lancer, mothership, scout, surveyor
+cutter           1.11     1.05     1.16  all three  drone, mothership, scout, surveyor
+hornet           0.94     0.99     1.00  all three  drone, mothership
+tender           0.90     0.97     0.95  waves 1-2  lancer, mothership, scout, surveyor
+ranger           1.11     1.05     0.74  wave 1     drone, lancer
+carrier          0.98     0.88     1.02  all three  lancer, mothership, scout, surveyor
+dreadnought      1.07     0.97     0.96  wave 1     drone, scout, surveyor
+ark              0.99     0.96     0.95  wave 1     lancer, mothership, scout, surveyor

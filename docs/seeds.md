@@ -31,6 +31,8 @@ the Cortex's two-timeline read), 3719-3758 (225: the scouts' fresh read, timelin
 timeline 1's own fleet at the arrival), 3855-3870 (236: the draw weights' confirm, drawn
 mixes on a finer budget grid), 3871-3886 (237: timeline 1's own fleet at the arrival on
 the slower Earth Tech), 3887-3890 (237: Earth Tech reached at the arrival in played
-timelines 1 and 2, `hh-sim timelines`).
+timelines 1 and 2, `hh-sim timelines`), 3891-3906 (238: counters and pairs, the cost
+refit's fresh singles and drawn mixes at intel rank 5, and timeline 1's own fleet at the arrival; *sup.*),
+3907-3922 (238: the same on the four-role counter table, Matt's message 7719).
 
-Next free: 3891
+Next free: 3923

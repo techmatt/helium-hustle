@@ -199,7 +199,7 @@
         "ship_points_per_year": "1200",
         "ship_points_per_track": { "industry": "1" },
         "yard_years": "4",
-        "fight_seconds_per_day": "0.0045",
+        "fight_seconds_per_day": "0.0075",
         "travel_per_speed": "0.35"
       }
     },

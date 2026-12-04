@@ -1,7 +1,7 @@
 # Arrival (module `arrival`, variant `waves`)
 
 The battle at the swarm's arrival (232; Matt's rulings of 2026-12-03,
-[../rulings/act2.md](../rulings/act2.md)): three waves, Earth's fleet against each, the
+[../rulings/battle.md](../rulings/battle.md)): three waves, Earth's fleet against each, the
 calendar's production and repair between them, the fall when the fleet is wiped out and the
 timeline won with the mothership. **Every number is a placeholder**; the scaffold is the point.
 The battle model and its screen: [../ui/battle.md](../ui/battle.md). Its pacing relations:
@@ -53,39 +53,67 @@ history entry, `battles`): its number, day, start (fleet, hulls, strengths, extr
 seed), outcome, ships left, ticks and fingerprint. The view replays each from its start and
 ends as the rules did.
 
-## Ship costs (233; 236)
+## Mixed fleets: counters and pairs (238)
+
+Matt's ruling ([../rulings/battle.md](../rulings/battle.md), *Mixed fleets*): a mix beats
+single types. The battle's rules: [../ui/battle.md](../ui/battle.md), *Counters* and
+*Signature pairs*; both tables are placeholders in `configs/battle.json`.
+
+**Counters.** Each ship type does `counters.table[ship][enemy]` times its damage to each swarm
+type, and its attacks take the types it counters most first. The swarm's types fall in four
+roles (Matt, 238): swarm (Drone), line (Lancer), heavy (the mothership) and fast (the
+weaponless Scout and Surveyor). Each ship type is high on one or two roles and low on the rest;
+the fast role goes to light, quick types, not a big hull:
+
+| High on | Ship types |
+|---|---|
+| swarm | Picket, Tender, Carrier, Ark |
+| line | Cutter |
+| line and fast | Hornet |
+| line and heavy | Dreadnought |
+| heavy and fast | Ranger |
+
+Every wave fields swarm, line and fast (a Scout or Surveyor in each since 236), wave 3 heavy
+too, so every single type meets a role it is low on in every wave.
+
+**Signature pairs** (`pairs`): a Carrier boosts the fire of small ships near it (its craft fight
+beside them), a Ranger the Hornets near it, and a Tender mends big ships near it faster. Big
+ships still screen the small (235).
+
+## Ship costs (233; 236; 238)
 
 A ship's `cost` (production points, `configs/battle.json`) tracks its worth in the arrival
 battle: each single-type fleet needs about the same points to beat the waves, but for the
-start's pair, Picket and Cutter, a little worse value per point (Matt, 236: noticeably, not
-dramatically, worse). Calibrated with `hh-sim battle arrival` (these waves and repair; intel
+start's pair, Picket and Cutter, worse value per point (Matt, 236 and 238: noticeably worse,
+a dramatic change fine). Calibrated with `hh-sim battle arrival` (these waves and repair; intel
 fixed, nothing built between waves) at intel rank 5, the median at a played timeline 1's
 arrival, on 16 seeds. `n1`, `n2`, `n50`: the ships that beat wave 1, waves 1-2, all three on
 half the seeds. A type's fair cost is 1500 × the Picket's geometric mean of the three over the
 type's (the fair Picket 1500); Picket and Cutter cost their fair cost × 1.15 (a placeholder).
-Fresh seeds (236):
+Counters make the waves weigh differently per type, so a type's points to beat all three
+waves now spread more round the mean than the fit's three-wave average does.
+The fit is on tuning seeds 1-16; fresh seeds 3907-3922 (238):
 
 | Type | Cost | n1 | n2 | n50 | Points to win (n50 × cost) |
 |---|---|---|---|---|---|
-| Picket | 1700 | 63 | 135 | 234 | 398k |
-| Cutter | 2200 | 54 | 96 | 185 | 407k |
-| Hornet | 2350 | 49 | 81 | 135 | 316k |
-| Tender | 1400 | 80 | 135 | 224 | 314k |
-| Ranger | 2200 | 49 | 82 | 153 | 337k |
-| Carrier | 10200 | 10 | 17.5 | 36 | 367k |
-| Dreadnought | 11550 | 10 | 15 | 29 | 331k |
-| Ark | 6250 | 18 | 29 | 52 | 325k |
+| Picket | 1700 | 81 | 179 | 338 | 575k |
+| Cutter | 2950 | 57 | 96.5 | 186 | 550k |
+| Hornet | 3500 | 41 | 76 | 134.5 | 471k |
+| Tender | 1700 | 81 | 153 | 264 | 449k |
+| Ranger | 2500 | 68 | 113.5 | 140 | 349k |
+| Carrier | 10850 | 14 | 22 | 44 | 481k |
+| Dreadnought | 18050 | 9 | 14.5 | 25 | 451k |
+| Ark | 7200 | 21 | 36 | 63 | 451k |
 
-The counts sit on a grid about 18% a step, the seeds mostly agreeing, so a cost is good to
-about ±10%. At ranks 3 and 7 (233's read) the points to win spread about ±12%.
+Picket and Cutter need about 26% and 20% more points than the unlocked types' mean (457k).
+The Ranger is the fit's outlier: dear on wave 1, cheap on wave 3.
 
-**Mixes.** With big ships screening and the fleet closing at its slowest ship's pace (235),
-an all-type mix needs about what a single type does (the bar, Matt's: within about 10% of
-the best one). Production's own mix (each type's points share as the draw gives it, every
-type open) needs 10-15% more than the best single type and 6-9% less than the start's pair
-alone (236's reads), so unlocking pays only a little per point; wave 1's Scout moves neither. A mix of the
-small types alone still needs clearly more. Figures: `experiments/results/235_formation_fix/`,
-`experiments/results/236_fleet_production/`.
+**Mixes.** Production's own mix (each type's points share as the draw gives it, every type
+open) needs 270k with every multiplier 1 and 264k at timeline 1's arrival multipliers (track
+types at 2.5): 23-24% fewer points than the best single type (Ranger) and about 40% fewer than
+the mean one; the start's pair alone needs 416k. Before 238 the same mix needed 10-15% more
+than the best single type. Figures and the counters' and pairs' trials:
+`experiments/results/238_mixed_fleets/` (earlier: `235_formation_fix/`, `236_fleet_production/`).
 
 **Production** (236) draws each ship from the open types, cheap ones more often and a
 track's own as it advances ([scouts.md](scouts.md), *Production*); the warships cheat draws

@@ -241,6 +241,115 @@ fn big_ships_screen_and_the_fleet_closes_together() {
     }
 }
 
+/// A battle of `ships` with the swarm held off, each ship placed at its `at` with its `hp`
+/// (none: whole), and `foes` (type, x, y) asleep for the test's ticks (they neither move nor
+/// fire).
+fn staged(r: &Rules, ships: &[(&str, i64, i64, Option<i64>)], foes: &[(&str, i64, i64)]) -> crate::battle::Battle {
+    let mut b = new_battle(r, &start(ships.iter().map(|s| s.0.to_string()).collect(), 2)).unwrap();
+    for (u, &(_, x, y, hp)) in b.units.iter_mut().zip(ships) {
+        (u.x, u.y) = (Fx::from_int(x), Fx::from_int(y));
+        if let Some(hp) = hp {
+            u.hp = Fx::from_int(hp);
+        }
+    }
+    for (k, &(kind, x, y)) in foes.iter().enumerate() {
+        let d = r.def_index(kind).unwrap();
+        let def = &r.defs[d];
+        b.units.push(crate::battle::Unit {
+            id: 100 + k as u32,
+            def: d as u32,
+            human: false,
+            x: Fx::from_int(x),
+            y: Fx::from_int(y),
+            hp: def.hull,
+            max_hp: def.hull,
+            wave: 1,
+            home_x: Fx::ZERO,
+            home_y: Fx::ZERO,
+            wake: 1_000_000,
+            ready: vec![0; def.abilities.len()],
+        });
+    }
+    b
+}
+
+fn hull_of(b: &crate::battle::Battle, id: u32) -> Fx {
+    b.units.iter().find(|u| u.id == id).map_or(Fx::ZERO, |u| u.hp)
+}
+
+/// The first attack's damage a shot to one of its targets, before counters and pairs.
+fn shot(r: &Rules, ship: &str) -> Fx {
+    r.defs[r.def_index(ship).unwrap()].per_target[0]
+}
+
+/// 238: each ship type does its counter's multiple of its damage to each enemy type, and an
+/// attack takes the types it counters most first: a Cutter's beam passes over a nearer Drone
+/// for a Lancer. The calendar's coarse hit takes the counter too.
+#[test]
+fn counters_set_damage_and_target_order() {
+    let r = rules();
+    let vs = |s: &str, e: &str| r.cfg.counters.factor(s, e);
+    assert!(vs("cutter", "lancer") > vs("cutter", "drone"), "the shipped Cutter counters Lancers");
+    let mut b = staged(&r, &[("cutter", 500, 0, None)], &[("drone", 560, 0), ("lancer", 620, 0)]);
+    let (drone, lancer) = (r.defs[r.def_index("drone").unwrap()].hull, r.defs[r.def_index("lancer").unwrap()].hull);
+    step(&r, &mut b);
+    assert_eq!(hull_of(&b, 100), drone, "the nearer Drone is passed over");
+    assert_eq!(hull_of(&b, 101), lancer - shot(&r, "cutter") * vs("cutter", "lancer"));
+    let hit = |s: &str, e: &str| crate::battle::coarse_hit(&r, s, e, &[], Fx::ONE, Fx::ONE);
+    for (s, e) in [("picket", "drone"), ("picket", "scout"), ("ranger", "surveyor")] {
+        assert_eq!(hit(s, e), hit(s, "nothing") * vs(s, e), "{s} on {e}");
+    }
+}
+
+/// 238: a damage pair (a Ranger near a Hornet) multiplies the Hornet's fire, also in the
+/// calendar's coarse hit when both are at the site; a repair pair (a Tender mending a big
+/// ship) multiplies its repair of that ship only.
+#[test]
+fn signature_pairs_bite() {
+    let r = rules();
+    let pair = |id: &str| r.cfg.pairs.list.iter().find(|p| p.id == id).expect("shipped pair").factor;
+    let vs = r.cfg.counters.factor("hornet", "lancer");
+    let lancer = r.defs[r.def_index("lancer").unwrap()].hull;
+    // The Ranger 360 from the Hornet (within the pair's reach), 500 from the Lancer (out of its rail's).
+    for (with, f) in [(false, Fx::ONE), (true, pair("ranger_spots_hornets"))] {
+        let ships: Vec<(&str, i64, i64, Option<i64>)> =
+            if with { vec![("hornet", 500, 0, None), ("ranger", 300, -300, None)] } else { vec![("hornet", 500, 0, None)] };
+        let mut b = staged(&r, &ships, &[("lancer", 700, 0)]);
+        step(&r, &mut b);
+        assert_eq!(hull_of(&b, 100), lancer - shot(&r, "hornet") * f * vs, "with a Ranger: {with}");
+    }
+    let hit = |beside: &[&str]| crate::battle::coarse_hit(&r, "hornet", "scout", beside, Fx::ONE, Fx::ONE);
+    assert_eq!(hit(&["hornet", "ranger"]), hit(&["hornet"]) * pair("ranger_spots_hornets"));
+    // A Tender's repair: the Dreadnought beside it at the pair's factor, the Picket at once.
+    let mut b = staged(&r, &[("tender", 500, 0, None), ("dreadnought", 520, 0, Some(100)), ("picket", 540, 0, Some(50))], &[]);
+    let mend = r.defs[r.def_index("tender").unwrap()].per_target[0];
+    step(&r, &mut b);
+    assert_eq!(hull_of(&b, 2), Fx::from_int(100) + mend * pair("tender_mends_big"));
+    assert_eq!(hull_of(&b, 3), Fx::from_int(50) + mend);
+}
+
+/// 238: the counter table keys every ship and enemy type and says it is a placeholder; a
+/// pair names real types.
+#[test]
+fn counters_and_pairs_are_checked() {
+    let picket_row = r#""picket": { "drone": "#;
+    assert_eq!(BATTLE.matches(picket_row).count(), 1);
+    let at = BATTLE.find(picket_row).unwrap();
+    let end = at + BATTLE[at..].find('}').unwrap();
+    let short = format!("{}{}", &BATTLE[..at], BATTLE[at..end].replace(r#", "surveyor": "#, r#", "zz": "#)) + &BATTLE[end..];
+    let Err(e) = Rules::from_json(&short) else { panic!("a row without the Surveyor loaded") };
+    assert!(e.contains("counters.table"), "{e}");
+    let labelled = r#""counters": {
+    "placeholder": true"#;
+    assert_eq!(BATTLE.matches(labelled).count(), 1);
+    let Err(e) = Rules::from_json(&BATTLE.replace(labelled, &labelled.replace("true", "false"))) else { panic!("unlabelled") };
+    assert!(e.contains("counters.placeholder"), "{e}");
+    let from = r#""from": "carrier", "to": "small""#;
+    assert_eq!(BATTLE.matches(from).count(), 1);
+    let Err(e) = Rules::from_json(&BATTLE.replace(from, r#""from": "carrier", "to": "nobody""#)) else { panic!("a pair to nobody") };
+    assert!(e.contains("pair"), "{e}");
+}
+
 /// A wave's entries must suit its pattern: one point, 2 to 3 vectors, a spread of 8 or more.
 #[test]
 fn a_wave_with_the_wrong_entries_for_its_pattern_is_refused() {

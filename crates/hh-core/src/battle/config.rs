@@ -214,6 +214,68 @@ pub struct Draw {
     pub track_boost: Fx,
 }
 
+/// Counters (238): each of humanity's ship types does `table[ship][enemy]` times its damage
+/// to each enemy type (every pair keyed). A placeholder table (`placeholder` must say so).
+/// The enemy's fire has no counters.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Counters {
+    /// Always `true`: the table is a placeholder, labelled so in the config.
+    pub placeholder: bool,
+    pub table: BTreeMap<String, BTreeMap<String, Fx>>,
+}
+
+impl Counters {
+    /// Ship type `ship`'s damage multiplier on enemy type `enemy` (1 for a pair not keyed,
+    /// which a checked config never has).
+    pub fn factor(&self, ship: &str, enemy: &str) -> Fx {
+        self.table.get(ship).and_then(|m| m.get(enemy)).copied().unwrap_or(Fx::ONE)
+    }
+}
+
+/// What a signature pair does (238).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PairEffect {
+    /// A `to` ship with a `from` ship within `reach` deals `factor` times its damage.
+    Damage,
+    /// A `from` ship's repair of a `to` ship within `reach` is `factor` times.
+    Repair,
+}
+
+/// One signature pair (238): two of humanity's ship types that help each other. `from` is
+/// a ship type; `to` a ship type, or `small` or `big` (every ship of that size).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Pair {
+    pub id: String,
+    pub from: String,
+    pub to: String,
+    pub effect: PairEffect,
+    pub reach: Fx,
+    pub factor: Fx,
+}
+
+impl Pair {
+    /// Whether ship type `ship` (of size `size`) is this pair's `to`.
+    pub fn takes(&self, ship: &str, size: Size) -> bool {
+        match self.to.as_str() {
+            "small" => size == Size::Small,
+            "big" => size == Size::Big,
+            t => t == ship,
+        }
+    }
+}
+
+/// The signature pairs (238). Which pairs, their reach and factor: placeholders.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Pairs {
+    /// Always `true`: the pairs are placeholders, labelled so in the config.
+    pub placeholder: bool,
+    pub list: Vec<Pair>,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BattleConfig {
@@ -229,6 +291,8 @@ pub struct BattleConfig {
     /// The named places round Earth; the first is where a new warship starts.
     pub sites: Vec<Site>,
     pub warships: Warships,
+    pub counters: Counters,
+    pub pairs: Pairs,
 }
 
 /// Earth's warships in the game (225; 232): what its production builds from the first
@@ -411,6 +475,39 @@ impl BattleConfig {
         }
         if self.fleet.yard_days.small == 0 || self.fleet.yard_days.big == 0 {
             errors.push("fleet.yard_days: must be positive".into());
+        }
+        let co = &self.counters;
+        if !co.placeholder {
+            errors.push("counters.placeholder: the counter table is a placeholder (true)".into());
+        }
+        let keyed = co.table.len() == self.ships.len()
+            && self.ships.iter().all(|s| {
+                co.table.get(&s.id).is_some_and(|m| {
+                    m.len() == self.enemies.len() && self.enemies.iter().all(|e| m.get(&e.id).is_some_and(|f| *f >= Fx::ZERO))
+                })
+            });
+        if !keyed {
+            errors.push("counters.table: every ship type, each keying every enemy type once, each at least zero".into());
+        }
+        if !self.pairs.placeholder {
+            errors.push("pairs.placeholder: the pairs are placeholders (true)".into());
+        }
+        let mut pair_ids = std::collections::BTreeSet::new();
+        for p in &self.pairs.list {
+            if !pair_ids.insert(&p.id) {
+                errors.push(format!("pair {:?} appears twice", p.id));
+            }
+            if self.ship(&p.from).is_none() || (self.ship(&p.to).is_none() && p.to != "small" && p.to != "big") {
+                errors.push(format!("pair {:?}: from a ship type, to a ship type, small or big", p.id));
+            }
+            if p.effect == PairEffect::Repair
+                && self.ship(&p.from).is_some_and(|s| !s.abilities.iter().any(|a| a.kind == AbilityKind::Repair))
+            {
+                errors.push(format!("pair {:?}: a repair pair's from ship repairs", p.id));
+            }
+            if p.reach < Fx::ZERO || p.factor < Fx::ZERO {
+                errors.push(format!("pair {:?}: reach and factor at least zero", p.id));
+            }
         }
         if errors.is_empty() {
             Ok(())

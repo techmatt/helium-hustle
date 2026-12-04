@@ -258,10 +258,17 @@ pub fn shipyards(r: &Rules, g: &GameState) -> u32 {
 
 /// A warship's damage a calendar day to a scout at its site, before intel: the battle's
 /// fire at a coarse step (232, `battle::coarse_hit`): `fight_seconds_per_day` of its
-/// attacks on one target in reach, at the warships' combat strength.
-pub fn ship_damage(r: &Rules, kind: &str) -> Fx {
+/// attacks on one target in reach, at the warships' combat strength, with the battle's
+/// counter on the scout's type and the damage pairs of the types at the site (238).
+pub fn ship_damage(r: &Rules, kind: &str, scout: &str, beside: &[&str]) -> Fx {
     let rules = battle::shipped();
-    battle::coarse_hit(rules, kind, rules.cfg.warships.combat_strength, r.p.scouts.fight_seconds_per_day)
+    battle::coarse_hit(rules, kind, scout, beside, rules.cfg.warships.combat_strength, r.p.scouts.fight_seconds_per_day)
+}
+
+/// The warships `here`'s damage a calendar day to a scout of type `scout`, before intel.
+pub fn site_hit(r: &Rules, here: &[&crate::state::Warship], scout: &str) -> Fx {
+    let beside: Vec<&str> = here.iter().map(|w| w.kind.as_str()).collect();
+    here.iter().fold(Fx::ZERO, |h, w| h + ship_damage(r, &w.kind, scout, &beside))
 }
 
 /// Calendar days from site `a` to site `b` at battle speed `speed`: the distance over
@@ -423,7 +430,8 @@ pub fn day(r: &Rules, g: &mut GameState) {
     let mut kept = Vec::with_capacity(sw.scouts.len());
     for mut s in std::mem::take(&mut sw.scouts) {
         if s.land <= d {
-            let hit = sw.ships.iter().filter(|w| w.land <= d && w.site == s.site).fold(Fx::ZERO, |h, w| h + ship_damage(r, &w.kind));
+            let here: Vec<&crate::state::Warship> = sw.ships.iter().filter(|w| w.land <= d && w.site == s.site).collect();
+            let hit = site_hit(r, &here, &s.kind);
             s.hull -= hit / swarm;
         }
         if s.hull > Fx::ZERO {

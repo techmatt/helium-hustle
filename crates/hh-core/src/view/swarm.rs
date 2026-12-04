@@ -139,7 +139,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         .map(|s| {
             let here: Vec<&crate::state::Warship> =
                 sw.ships.iter().filter(|w| s.land <= d && w.land <= d && w.site == s.site).collect();
-            let hit = here.iter().fold(Fx::ZERO, |h, w| h + scouts::ship_damage(r, &w.kind));
+            let hit = scouts::site_hit(r, &here, &s.kind);
             ScoutView {
                 number: s.number,
                 kind: s.kind.clone(),

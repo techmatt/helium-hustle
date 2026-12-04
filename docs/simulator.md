@@ -25,7 +25,8 @@ ticks, fingerprint), and the records after it. About 9 s for 3 timelines on one
 thread (seed 11).
 
 `battle arrival`: fleets through the arrival's waves by its rules (rank fixed, nothing built
-between); 16 seeds of 200 ships ~1 s a thread, of 1,000 minutes. Drivers: 235's `calib.py`, `refit.py`.
+between; `--config`: a trial config). 16 seeds of 200 ships ~1 s a thread, of
+1,000 minutes. Drivers: 238's `calib.py`, `trial.py`, `pipeline.py`.
 
 Each command refuses an option it doesn't read (`hh-sim help` lists each one's).
 

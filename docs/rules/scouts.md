@@ -66,8 +66,10 @@ off, by its own speed as above; a ship under way finishes its leg first.
 
 **Fire.** Each warship at rest at a landed scout's site takes off its hull a day: its attacks'
 strength over their targets (a second's fire on one target), times `warships.combat_strength`
-and `fight_seconds_per_day`, all divided by the swarm's strength (`battle::coarse_hit`, the
-battle's own numbers at a coarse step). A scout at 0 is destroyed. Scouts never fire back, so a
+and `fight_seconds_per_day` and its counter on the scout's type, and by each damage pair it
+takes whose other type is also at the site (238; positions aside), all divided by the swarm's
+strength (`battle::coarse_hit`, the battle's own numbers at a coarse step). A scout at 0 is
+destroyed. Scouts never fire back, so a
 warship's hull only falls at the arrival.
 
 **Intel.** After the fire, intel rises by `intel_per_scout_day` for each scout here. Its rank is
@@ -124,7 +126,7 @@ None: scouts, production and targeting run on their own.
 | `ship_points_per_year` | 1200 | 0 to 1000000000 | Earth industry's ship points a year, before its Earth Tech (warship output is this times concern's fill). |
 | `ship_points_per_track` | industry 1 | 0 to 1000000 | Ship points a year added per point of each named Earth Tech track (Earth industry). |
 | `yard_years` | 4 | 0.000001 to 1000 | Display: years a shipyard takes per ship; shipyards shown = warship output a year (after concern) x this / the next ship's cost. |
-| `fight_seconds_per_day` | 0.0045 | 0 to 86400 | A calendar day at a scout's site is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second). |
+| `fight_seconds_per_day` | 0.0075 | 0 to 86400 | A calendar day at a scout's site is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second). |
 | `travel_per_speed` | 0.35 | 0.000001 to 1000000 | Field units a calendar day per unit of a unit's battle speed. |
 <!-- /params -->
 

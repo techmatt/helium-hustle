@@ -33,6 +33,21 @@
       },
       {
         "file": "crates/hh-core/src/battle/config.rs",
+        "literal": "3",
+        "why": "a ruling, not a tunable: a `vectors` wave comes down 2 to 3 entries (Matt, 232; Pattern::entries)"
+      },
+      {
+        "file": "crates/hh-core/src/battle/config.rs",
+        "literal": "8",
+        "why": "a ruling, not a tunable: a `spread` wave comes in at 8 entries or more (Matt, 232; Pattern::entries)"
+      },
+      {
+        "file": "crates/hh-core/src/battle/mod.rs",
+        "literal": "4",
+        "why": "a definition, not a tunable: each wave entry is nudged by up to a quarter of the spacing (232), so patterns read apart"
+      },
+      {
+        "file": "crates/hh-core/src/battle/config.rs",
         "literal": "2",
         "why": "a validation bound, not a tunable: a scout jumps from its site to another, so the config needs at least two sites"
       },

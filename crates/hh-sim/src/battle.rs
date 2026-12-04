@@ -22,7 +22,7 @@ pub const USAGE: &str = "\
                                                    draw weights, a type not named never drawn; default the config's) over seeds:
                                                    wins, the wave lost on, seconds to win, abilities firing at once, ms a battle
                                                    (wall time: a timing only with --threads 1 on a quiet box)
-  hh-sim battle arrival --fleets FILE.json --rank R [--seeds N] [--first-seed S] [--threads T] [--json]
+  hh-sim battle arrival --fleets FILE.json --rank R [--config F] [--seeds N] [--first-seed S] [--threads T] [--json]
                                                    the arrival by its rules (arrival.md): each fleet (FILE: a JSON list of
                                                    {\"name\", \"fleet\": {type: count}}) against the shipped waves in turn at intel rank R
                                                    (its strength and extra units, fixed for all waves), survivors keep their hull and
@@ -233,7 +233,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         "play" => refuse_unread(&o, sub, &[&FLEET[..], &["--seed", "--json", "--trace"]].concat())?,
         "fleet" => refuse_unread(&o, sub, &["--config", "--cs", "--industry", "--days", "--unlocked", "--seed", "--json"])?,
         "sweep" => refuse_unread(&o, sub, &[&FLEET[..], &["--seed", "--seeds", "--first-seed", "--threads", "--mixes", "--json"]].concat())?,
-        "arrival" => refuse_unread(&o, sub, &["--fleets", "--rank", "--seeds", "--first-seed", "--threads", "--json"])?,
+        "arrival" => refuse_unread(&o, sub, &["--config", "--fleets", "--rank", "--seeds", "--first-seed", "--threads", "--json"])?,
         _ => {}
     }
     match sub.as_str() {
@@ -289,7 +289,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             Ok(out)
         }
         "sweep" => sweep(&rules, &o),
-        "arrival" => arrival(&o),
+        "arrival" => arrival(&o, &rules),
         other => usage(format!("battle: unknown subcommand {other:?}")),
     }
 }
@@ -442,10 +442,11 @@ fn arrival_order(cfg: &hh_core::battle::config::BattleConfig, fleet: &BTreeMap<S
 /// The arrival's waves in turn against `ships`, by `modules::arrival`'s rules: the
 /// timeline-1 wave seeds of game seed `seed`, survivors' hull kept and mended over the gap.
 /// Unlike the game, intel stays at `rank` for every wave (scouts still here raise it) and
-/// nothing is built between waves.
-fn arrival_run(game: &hh_core::Rules, ships: &[String], rank: u32, seed: u64) -> ArrivalRun {
+/// nothing is built between waves. `rules` (238: `--config`) play the battles; the hulls,
+/// mending and intel's extra units still come from the shipped config, so a trial config
+/// changes counters, pairs, abilities and costs, not hulls or waves.
+fn arrival_run(rules: &Rules, game: &hh_core::Rules, ships: &[String], rank: u32, seed: u64) -> ArrivalRun {
     use hh_core::modules::{arrival, scouts};
-    let rules = hh_core::battle::shipped();
     let waves = rules.cfg.waves.list.len() as u32;
     let mut kinds: Vec<String> = ships.to_vec();
     let mut hull: Vec<Fx> = kinds.iter().map(|k| arrival::full_hull(k)).collect();
@@ -476,14 +477,14 @@ fn arrival_run(game: &hh_core::Rules, ships: &[String], rank: u32, seed: u64) ->
     ArrivalRun { lost_on: None, progress: f64::from(waves), ships_left: kinds.len() as u32, unfinished: false, firing_ticks, kinds_sum }
 }
 
-fn arrival(o: &Opts) -> Result<String, Fail> {
+fn arrival(o: &Opts, rules: &Rules) -> Result<String, Fail> {
     let (Some(file), Some(rank)) = (&o.fleets, o.rank) else {
         return usage("battle arrival: give --fleets FILE.json and --rank R");
     };
     let fleets: Vec<ArrivalFleet> = serde_json::from_str(&read(file)?).map_err(|e| Fail::Usage(format!("{file}: {e}")))?;
     let config = hh_core::Config::from_json(&read(crate::BASELINE)?).map_err(Fail::Usage)?;
     let game = hh_core::Rules::new(&config).map_err(Fail::Usage)?;
-    let cfg = &hh_core::battle::shipped().cfg;
+    let cfg = &rules.cfg;
     let mut jobs: Vec<(usize, u64, Vec<String>)> = Vec::new();
     for (f, fl) in fleets.iter().enumerate() {
         if let Some(t) = fl.fleet.keys().find(|t| cfg.ship(t).is_none()) {
@@ -501,7 +502,7 @@ fn arrival(o: &Opts) -> Result<String, Fail> {
     let results: Vec<(usize, ArrivalRun)> = std::thread::scope(|sc| {
         let hs: Vec<_> = chunks
             .into_iter()
-            .map(|chunk| sc.spawn(move || chunk.into_iter().map(|(f, seed, ships)| (f, arrival_run(game, &ships, rank, seed))).collect::<Vec<_>>()))
+            .map(|chunk| sc.spawn(move || chunk.into_iter().map(|(f, seed, ships)| (f, arrival_run(rules, game, &ships, rank, seed))).collect::<Vec<_>>()))
             .collect();
         hs.into_iter().flat_map(|h| h.join().expect("an arrival thread")).collect()
     });

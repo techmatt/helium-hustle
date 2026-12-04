@@ -44,6 +44,13 @@ pub struct Def {
     pub engage: Fx,
     /// The enemy stops closing inside this: its shortest attack reach times `close_in`.
     pub close: Fx,
+    /// Its damage multiplier on each def (238, `counters`; 1 on humanity's own and for
+    /// the enemy's fire).
+    pub vs: Vec<Fx>,
+    /// The damage pairs it takes (238): `(from def, reach, factor)`.
+    pub boosts: Vec<(usize, Fx, Fx)>,
+    /// The repair pairs it gives (238): `(pair, factor)`, the pair's `to` and reach in `cfg`.
+    pub mends: Vec<(usize, Fx)>,
 }
 
 /// A config made ready to play: its unit types indexed.
@@ -72,6 +79,9 @@ impl Rules {
                 engage: attacks().map(|a| a.reach).max().unwrap_or(Fx::ZERO),
                 close: attacks().map(|a| a.reach).min().unwrap_or(Fx::ZERO) * cfg.field.close_in,
                 abilities: abilities.to_vec(),
+                vs: Vec::new(),
+                boosts: Vec::new(),
+                mends: Vec::new(),
             }
         };
         let mut defs: Vec<Def> = cfg
@@ -84,6 +94,30 @@ impl Rules {
             let size = if e.boss { Size::Big } else { Size::Small };
             def(&e.id, false, e.boss, size, e.hull, e.speed, &e.abilities)
         }));
+        // 238: counters and signature pairs, indexed by def.
+        let ids: Vec<String> = defs.iter().map(|d| d.id.clone()).collect();
+        let index = |id: &str| ids.iter().position(|i| i == id);
+        for d in defs.iter_mut() {
+            d.vs = ids
+                .iter()
+                .enumerate()
+                .map(|(j, e)| if d.human && j >= cfg.ships.len() { cfg.counters.factor(&d.id, e) } else { Fx::ONE })
+                .collect();
+            if !d.human {
+                continue;
+            }
+            for (k, p) in cfg.pairs.list.iter().enumerate() {
+                match p.effect {
+                    config::PairEffect::Damage if p.takes(&d.id, d.size) => {
+                        if let Some(f) = index(&p.from) {
+                            d.boosts.push((f, p.reach, p.factor));
+                        }
+                    }
+                    config::PairEffect::Repair if p.from == d.id => d.mends.push((k, p.factor)),
+                    _ => {}
+                }
+            }
+        }
         Rules { cfg, defs }
     }
 
@@ -302,16 +336,28 @@ pub fn new_battle(rules: &Rules, start: &BattleStart) -> Result<Battle, String> 
 /// `ship` deals over `seconds` to a lone target in reach, at `combat_strength`. With one
 /// target, each attack's shot gives it `per_target` every `period` ticks, so over the step
 /// it deals `strength × seconds / targets` (its strength is spread over `targets`, and only
-/// one is there); repair deals nothing. The swarm's strength is the caller's (it makes the
-/// target that much tougher).
-pub fn coarse_hit(rules: &Rules, ship: &str, combat_strength: Fx, seconds: Fx) -> Fx {
+/// one is there); repair deals nothing. The target is enemy type `target`: the ship's
+/// counter on it applies (238), and each damage pair it takes whose `from` type is in
+/// `beside` (the types at its site, this ship's among them; positions aside) multiplies it. The swarm's strength is
+/// the caller's (it makes the target that much tougher).
+pub fn coarse_hit(rules: &Rules, ship: &str, target: &str, beside: &[&str], combat_strength: Fx, seconds: Fx) -> Fx {
     let Some(d) = rules.def_index(ship).map(|d| &rules.defs[d]) else { return Fx::ZERO };
     let per_second = d
         .abilities
         .iter()
         .filter(|a| a.kind != AbilityKind::Repair)
         .fold(Fx::ZERO, |sum, a| sum + a.strength.mul_ratio(1, i64::from(a.targets.max(1))));
-    per_second * combat_strength * seconds
+    let vs = rules.def_index(target).map_or(Fx::ONE, |t| d.vs[t]);
+    let pairs = d
+        .boosts
+        .iter()
+        // `beside` holds this ship too: a pair from its own type needs another one there.
+        .filter(|(from, _, _)| {
+            let id = rules.defs[*from].id.as_str();
+            beside.iter().filter(|b| **b == id).count() > usize::from(id == ship)
+        })
+        .fold(Fx::ONE, |f, (_, _, factor)| f * *factor);
+    per_second * combat_strength * seconds * vs * pairs
 }
 
 /// A ship's full hull in a battle at `combat_strength`: its row's hull times it.
@@ -438,14 +484,42 @@ fn pick(rules: &Rules, units: &[Unit], i: usize, ab: &Ability, dmg: &[Fx], heal:
         c.push((j, seen2(rules, me, v), left, missing));
     }
     let id = |j: usize| units[j].id;
+    // 238: a ship's attack takes the enemy types it counters most first, then its kind's
+    // own order.
+    let vs = &rules.defs[me.def as usize].vs;
+    let first = |a: &(usize, i128, Fx, Fx), b: &(usize, i128, Fx, Fx)| {
+        if repair || !me.human { std::cmp::Ordering::Equal } else { vs[units[b.0].def as usize].cmp(&vs[units[a.0].def as usize]) }
+    };
     match ab.kind {
-        AbilityKind::Burst | AbilityKind::Beam => c.sort_by(|a, b| a.1.cmp(&b.1).then(id(a.0).cmp(&id(b.0)))),
-        AbilityKind::Rail => c.sort_by(|a, b| b.2.cmp(&a.2).then(id(a.0).cmp(&id(b.0)))),
-        AbilityKind::Missiles => c.sort_by(|a, b| a.2.cmp(&b.2).then(id(a.0).cmp(&id(b.0)))),
+        AbilityKind::Burst | AbilityKind::Beam => c.sort_by(|a, b| first(a, b).then(a.1.cmp(&b.1)).then(id(a.0).cmp(&id(b.0)))),
+        AbilityKind::Rail => c.sort_by(|a, b| first(a, b).then(b.2.cmp(&a.2)).then(id(a.0).cmp(&id(b.0)))),
+        AbilityKind::Missiles => c.sort_by(|a, b| first(a, b).then(a.2.cmp(&b.2)).then(id(a.0).cmp(&id(b.0)))),
         AbilityKind::Repair => c.sort_by(|a, b| b.3.cmp(&a.3).then(id(a.0).cmp(&id(b.0)))),
     }
     c.truncate(ab.targets as usize);
     c.into_iter().map(|t| t.0).collect()
+}
+
+/// The damage pairs' multiplier on ship `i`'s fire this tick (238): each pair it takes
+/// whose `from` type has a ship (not `i`) within the pair's reach multiplies it once.
+fn pair_boost(rules: &Rules, units: &[Unit], i: usize) -> Fx {
+    let me = &units[i];
+    rules.defs[me.def as usize].boosts.iter().fold(Fx::ONE, |f, &(from, reach, factor)| {
+        let r2 = reach.sq();
+        let near = units.iter().enumerate().any(|(j, v)| j != i && v.human && v.def as usize == from && dist2(me, v) <= r2);
+        if near { f * factor } else { f }
+    })
+}
+
+/// The repair pairs' multiplier on ship `i` mending ship `j` (238): each of `i`'s repair
+/// pairs that takes `j`'s type, `j` within its reach.
+fn mend_factor(rules: &Rules, units: &[Unit], i: usize, j: usize) -> Fx {
+    let d = &rules.defs[units[i].def as usize];
+    let t = &rules.defs[units[j].def as usize];
+    d.mends.iter().fold(Fx::ONE, |f, &(k, factor)| {
+        let p = &rules.cfg.pairs.list[k];
+        if p.takes(&t.id, t.size) && dist2(&units[i], &units[j]) <= p.reach.sq() { f * factor } else { f }
+    })
 }
 
 /// Every ready ability fires; returns each unit's damage and repair this tick.
@@ -466,12 +540,16 @@ fn fire(rules: &Rules, b: &mut Battle) -> (Vec<Fx>, Vec<Fx>) {
             if targets.is_empty() {
                 continue;
             }
-            let amount = def.per_target[a] * if def.human { b.start.combat_strength } else { b.start.swarm_strength };
+            let mut amount = def.per_target[a] * if def.human { b.start.combat_strength } else { b.start.swarm_strength };
+            if ab.kind != AbilityKind::Repair && !def.boosts.is_empty() {
+                amount = amount * pair_boost(rules, &b.units, i);
+            }
             for &j in &targets {
+                let tdef = b.units[j].def as usize;
                 if ab.kind == AbilityKind::Repair {
-                    heal[j] += amount;
+                    heal[j] += amount * mend_factor(rules, &b.units, i, j);
                 } else {
-                    dmg[j] += amount;
+                    dmg[j] += amount * def.vs[tdef];
                 }
                 b.shots.push(Shot { from: b.units[i].id, to: b.units[j].id, ability: len_u32(a) });
             }

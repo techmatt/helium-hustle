@@ -19,23 +19,23 @@
   "ships": [
     { "id": "picket", "name": "Picket", "size": "small", "hull": "100", "speed": "125", "cost": "1700", "abilities": [
       { "kind": "burst", "strength": "20", "targets": 4, "reach": "120", "period": 4 } ] },
-    { "id": "cutter", "name": "Cutter", "size": "small", "hull": "100", "speed": "100", "cost": "2200", "abilities": [
+    { "id": "cutter", "name": "Cutter", "size": "small", "hull": "100", "speed": "100", "cost": "2950", "abilities": [
       { "kind": "beam", "strength": "20", "targets": 1, "reach": "140", "period": 1 } ] },
-    { "id": "hornet", "name": "Hornet", "size": "small", "hull": "100", "speed": "75", "cost": "2350", "abilities": [
+    { "id": "hornet", "name": "Hornet", "size": "small", "hull": "100", "speed": "75", "cost": "3500", "abilities": [
       { "kind": "missiles", "strength": "20", "targets": 6, "reach": "330", "period": 20 } ] },
-    { "id": "tender", "name": "Tender", "size": "small", "hull": "100", "speed": "85", "cost": "1400", "abilities": [
+    { "id": "tender", "name": "Tender", "size": "small", "hull": "100", "speed": "85", "cost": "1700", "abilities": [
       { "kind": "repair", "strength": "6", "targets": 3, "reach": "150", "period": 10 },
       { "kind": "burst", "strength": "8", "targets": 2, "reach": "85", "period": 5 } ] },
-    { "id": "ranger", "name": "Ranger", "size": "small", "hull": "100", "speed": "55", "cost": "2200", "abilities": [
+    { "id": "ranger", "name": "Ranger", "size": "small", "hull": "100", "speed": "55", "cost": "2500", "abilities": [
       { "kind": "rail", "strength": "20", "targets": 1, "reach": "440", "period": 25 } ] },
-    { "id": "carrier", "name": "Carrier", "size": "big", "hull": "500", "speed": "45", "cost": "10200", "abilities": [
+    { "id": "carrier", "name": "Carrier", "size": "big", "hull": "500", "speed": "45", "cost": "10850", "abilities": [
       { "kind": "missiles", "strength": "60", "targets": 10, "reach": "380", "period": 25 },
       { "kind": "burst", "strength": "40", "targets": 6, "reach": "120", "period": 5 } ] },
-    { "id": "dreadnought", "name": "Dreadnought", "size": "big", "hull": "500", "speed": "35", "cost": "11550", "abilities": [
+    { "id": "dreadnought", "name": "Dreadnought", "size": "big", "hull": "500", "speed": "35", "cost": "18050", "abilities": [
       { "kind": "beam", "strength": "50", "targets": 1, "reach": "230", "period": 1 },
       { "kind": "rail", "strength": "30", "targets": 1, "reach": "500", "period": 30 },
       { "kind": "burst", "strength": "20", "targets": 4, "reach": "110", "period": 4 } ] },
-    { "id": "ark", "name": "Ark", "size": "big", "hull": "500", "speed": "40", "cost": "6250", "abilities": [
+    { "id": "ark", "name": "Ark", "size": "big", "hull": "500", "speed": "40", "cost": "7200", "abilities": [
       { "kind": "repair", "strength": "30", "targets": 6, "reach": "230", "period": 10 },
       { "kind": "burst", "strength": "40", "targets": 5, "reach": "130", "period": 4 } ] }
   ],
@@ -91,5 +91,26 @@
       "weight": { "picket": "1", "cutter": "1", "hornet": "1", "tender": "1", "ranger": "1", "carrier": "1", "dreadnought": "1", "ark": "1" },
       "track_boost": "0.002"
     }
+  },
+  "counters": {
+    "placeholder": true,
+    "table": {
+      "picket": { "drone": "1.6", "lancer": "0.6", "mothership": "0.6", "scout": "0.6", "surveyor": "0.6" },
+      "cutter": { "drone": "0.6", "lancer": "1.6", "mothership": "0.6", "scout": "0.6", "surveyor": "0.6" },
+      "hornet": { "drone": "0.6", "lancer": "1.6", "mothership": "0.6", "scout": "1.6", "surveyor": "1.6" },
+      "tender": { "drone": "1.6", "lancer": "0.6", "mothership": "0.6", "scout": "0.6", "surveyor": "0.6" },
+      "ranger": { "drone": "0.6", "lancer": "0.6", "mothership": "1.6", "scout": "1.6", "surveyor": "1.6" },
+      "carrier": { "drone": "1.6", "lancer": "0.6", "mothership": "0.6", "scout": "0.6", "surveyor": "0.6" },
+      "dreadnought": { "drone": "0.6", "lancer": "1.6", "mothership": "1.6", "scout": "0.6", "surveyor": "0.6" },
+      "ark": { "drone": "1.6", "lancer": "0.6", "mothership": "0.6", "scout": "0.6", "surveyor": "0.6" }
+    }
+  },
+  "pairs": {
+    "placeholder": true,
+    "list": [
+      { "id": "carrier_escorts", "from": "carrier", "to": "small", "effect": "damage", "reach": "250", "factor": "1.6" },
+      { "id": "ranger_spots_hornets", "from": "ranger", "to": "hornet", "effect": "damage", "reach": "400", "factor": "2" },
+      { "id": "tender_mends_big", "from": "tender", "to": "big", "effect": "repair", "reach": "150", "factor": "3" }
+    ]
   }
 }

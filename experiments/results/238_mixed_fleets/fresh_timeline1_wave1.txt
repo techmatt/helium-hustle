@@ -1,0 +1,16 @@
+calendar-only timeline 1 seed 3891: fleet 28 rank 5 open picket,cutter,hornet,tender,carrier: w1 lost ships 28->0 hurt-at-start 0 ticks 158 strength 1.610510 extra 10
+calendar-only timeline 1 seed 3892: fleet 23 rank 6 open picket,cutter,hornet,tender,carrier: w1 lost ships 23->0 hurt-at-start 0 ticks 148 strength 1.771561 extra 12
+calendar-only timeline 1 seed 3893: fleet 23 rank 4 open picket,cutter,hornet,tender,carrier: w1 lost ships 23->0 hurt-at-start 0 ticks 171 strength 1.464100 extra 8
+calendar-only timeline 1 seed 3894: fleet 22 rank 2 open picket,cutter,hornet,tender,carrier: w1 lost ships 22->0 hurt-at-start 0 ticks 198 strength 1.210000 extra 4
+calendar-only timeline 1 seed 3895: fleet 28 rank 6 open picket,cutter,hornet,tender,carrier: w1 lost ships 28->0 hurt-at-start 0 ticks 136 strength 1.771561 extra 12
+calendar-only timeline 1 seed 3896: fleet 30 rank 4 open picket,cutter,hornet,tender,carrier: w1 lost ships 30->0 hurt-at-start 0 ticks 145 strength 1.464100 extra 8
+calendar-only timeline 1 seed 3897: fleet 24 rank 5 open picket,cutter,hornet,tender,carrier: w1 lost ships 24->0 hurt-at-start 0 ticks 152 strength 1.610510 extra 10
+calendar-only timeline 1 seed 3898: fleet 21 rank 3 open picket,cutter,hornet,tender,carrier: w1 lost ships 21->0 hurt-at-start 0 ticks 163 strength 1.331000 extra 6
+calendar-only timeline 1 seed 3899: fleet 24 rank 6 open picket,cutter,hornet,tender,carrier: w1 lost ships 24->0 hurt-at-start 0 ticks 148 strength 1.771561 extra 12
+calendar-only timeline 1 seed 3900: fleet 29 rank 4 open picket,cutter,hornet,tender,carrier: w1 lost ships 29->0 hurt-at-start 0 ticks 168 strength 1.464100 extra 8
+calendar-only timeline 1 seed 3901: fleet 29 rank 5 open picket,cutter,hornet,tender,carrier: w1 lost ships 29->0 hurt-at-start 0 ticks 154 strength 1.610510 extra 10
+calendar-only timeline 1 seed 3902: fleet 21 rank 5 open picket,cutter,hornet,tender,carrier: w1 lost ships 21->0 hurt-at-start 0 ticks 142 strength 1.610510 extra 10
+calendar-only timeline 1 seed 3903: fleet 27 rank 4 open picket,cutter,hornet,tender,carrier: w1 lost ships 27->0 hurt-at-start 0 ticks 159 strength 1.464100 extra 8
+calendar-only timeline 1 seed 3904: fleet 23 rank 4 open picket,cutter,hornet,tender,carrier: w1 lost ships 23->0 hurt-at-start 0 ticks 172 strength 1.464100 extra 8
+calendar-only timeline 1 seed 3905: fleet 26 rank 4 open picket,cutter,hornet,tender,carrier: w1 lost ships 26->0 hurt-at-start 0 ticks 167 strength 1.464100 extra 8
+calendar-only timeline 1 seed 3906: fleet 27 rank 2 open picket,cutter,hornet,tender,carrier: w1 lost ships 27->0 hurt-at-start 0 ticks 187 strength 1.210000 extra 4

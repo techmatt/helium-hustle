@@ -6,12 +6,12 @@ drawing `battleDraw.ts`, names `battleData.ts`) runs it through wasm; `hh-sim ba
 and sweeps it natively. The rules play it at Act 2's arrival, one wave a battle, and the view
 replays each wave's record (*Integration*, below; [rules/arrival.md](../rules/arrival.md)). Options → Debug → Cheats → **Space battle** opens
 the mock. Rulings: [rulings/ui-views.md](../rulings/ui-views.md),
-[rulings/act2.md](../rulings/act2.md).
+[rulings/battle.md](../rulings/battle.md).
 
 ## Matt's rulings (2026-12-02)
 
 - Enemies come in **waves**; the **mothership comes in the last** (wave 3 since 232: was about
-  wave 5; [rulings/act2.md](../rulings/act2.md)), and destroying it wins.
+  wave 5; [rulings/battle.md](../rulings/battle.md)), and destroying it wins.
 - **One loss condition: humanity's forces reach zero.** Earth falls as the consequence.
 - A **forced takeover on its own clock**: about 10 ticks a second, about 5 s between waves;
   fast and deadly. The base is frozen while it plays.
@@ -58,6 +58,15 @@ tick, `play` to the end). The view draws its frames, so every loss shown is one 
 - **Big ships screen the small (235).** The enemy reckons a big ship `field.screen` times
   nearer than it is, both in picking whom to close on and for its nearest-first fire (flak,
   laser); reach is the true distance. A one-size fleet plays as without it.
+- **Counters (238).** Each ship type deals `counters.table[ship][enemy]` times its damage to
+  each enemy type (a placeholder table: one or two roles high, the rest low; roles: [rules/arrival.md](../rules/arrival.md)), and every
+  attack takes the enemy types it counters most first, then its kind's own order. The
+  swarm's fire has none.
+- **Signature pairs (238; `pairs`, placeholders).** A `damage` pair multiplies a `to` ship's
+  fire while a `from` ship is within the pair's reach (Carrier and small escorts: its craft
+  fight beside them; a Ranger spotting for Hornets); a `repair` pair multiplies a `from`
+  ship's repair of a `to` ship (a Tender mending big ships). Each pair counts once, however
+  many `from` ships are near. With the screen, three ways a mix beats one type.
 - **The end.** Humanity's ships all gone: lost (checked first). Otherwise the mothership
   destroyed: won. After it the frames play on: on a loss the swarm lands on Earth, on a win
   it scatters.

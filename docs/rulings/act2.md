@@ -2,7 +2,8 @@
 
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
 A new part (216), since [game.md](game.md) was near the size margin. The rules as built:
-[rules/timeline.md](../rules/timeline.md); the story: [storyline.md](../storyline.md).
+[rules/timeline.md](../rules/timeline.md); the story: [storyline.md](../storyline.md). The
+battle at the arrival and Earth's fleet: [battle.md](battle.md) (238).
 
 - **Calendar (Matt, 2026-12-02; 216).** 365 days a year; a day is still a tick. A retirement
   costs 5 years (placeholder, until talents shorten it). Act 1 always spans 2100 to 2120,
@@ -40,42 +41,6 @@ A new part (216), since [game.md](game.md) was near the size margin. The rules a
   After each fall a **timeline summary**, like the retirement summary, shows what improved
   against the prior timeline and what that does; it follows the first-fall scene or the
   later-falls modal. Timeline 2 then starts at 2100.
-- **Battle at the arrival (Matt, 2026-12-03; 232, replacing 216's unwinnable battle;
-  [rules/arrival.md](../rules/arrival.md)).** Three waves from 2200, each about twice the
-  last (placeholder sizes); the mothership comes in wave 3, and destroying it is
-  `battle_won` (2.11). Earth falls only when its fleet is wiped out; no forced loss. Waves 2
-  and 3 come after a gap of half a full repair; between waves the calendar runs production
-  and repair. Patterns: one point, spread evenly round the field, or 2 to 3 vectors. Intel
-  scales the swarm's hull and damage per rank and may add a few ships per wave, up to a cap.
-  Ship types open on Earth Tech tracks: Picket and Cutter from the start; Space Hornet and
-  Ranger, Industry Tender and Dreadnought, Society Carrier and Ark; Fringe none. No ship
-  type is mandatory (the sims guide healing). Scouts and the arrival share one set of rules
-  and rows. No retirement from 2200 (design 2.7: a retired AI is brought back online).
-  **Costs** (Dec 3, 233): a ship's cost tracks its usefulness in battle (weak and
-  plentiful, strong and rare; a diverse fleet able to win; no type mandatory, healing
-  especially); wave sizes and spacing are not moved to tune outcomes. *(defaults, 233,
-  amendment 7404)* Picket anchored at 1500; costs only, no stat changes; usefulness is the
-  points to beat waves 1, 1-2 and 1-3 on half the seeds at the typical arrival's intel rank;
-  leave-one-out per mix reported. **The win** (message 7409): after wave 3 is won the Act 2
-  ending forces a temporal reset (outcome `won`), the next timeline starting in Act 3; Acts
-  3 to 5's draft quests stay as they are. **Repair** (message 7411): one calendar rate for
-  every ship, the gap half of `repair_days`, no separate 10-20% layer. *(defaults, 232)*
-  `repair_days` 730 (gap a year); wave sizes 30/90, 60/180, 120/270 Lancers/Drones, sized
-  so timeline 1's own fleet falls in wave 1; intel adds 2 Lancers a rank, at most 12; a
-  forced retirement after the arrival has no gap (overriding the one-gap ruling of
-  2026-11-24 for this case, [projects.md](projects.md)); a wave unfinished at the battle's
-  tick limit counts as lost (none seen in reads); the unlock thresholds.
-- **Earth's ship production (Matt, 2026-12-04; 236; design doc, Act 2 build table row C;
-  [rules/scouts.md](../rules/scouts.md)).** The player doesn't choose what Earth builds; the
-  goals: unlocking a ship type is rewarded, and battles look diverse on both sides. Each new
-  ship is drawn, seeded, from the unlocked types; advancing a track raises its own ships'
-  weight, so every unlock means fewer starter ships, and small ships come more often than
-  large. Picket and Cutter are the exception to cost tracking usefulness: noticeably, not
-  dramatically, worse, including slightly less value per unit of industry. Swarm waves
-  fielding one or two rows mix in rows already defined (no new swarm types). *(defaults,
-  236)* A cost-weighted draw, not a yard model (shipyards stay display only); every weight a
-  placeholder; the start's pair costs 15% over its fair cost (the fair Picket still 1500);
-  wave 1 gains a Scout. One draw replaces 232's build mix and the mock's stages.
 - **Design doc cleanup (Matt, 2026-12-04; 236's audit, unbuilt parts marked).** Earth Tech
   has three sources: **Passive**, Earth's own progress, even across all tracks; **Focus**, a
   share of passive the player redirects, 1% per positive ideology rank summed over the
