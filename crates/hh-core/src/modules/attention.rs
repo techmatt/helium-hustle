@@ -165,8 +165,13 @@ fn add(g: &mut GameState, who: &str, v: Fx) {
 /// cheat building's flat credits (`produce_unboosted`) don't.
 pub fn produce(r: &Rules, g: &mut GameState, source: &str, resource: &str, v: Fx) {
     let before = g.amount(resource);
-    // The timeline credit record multiplies every credit paid (timeline.md).
-    let v = if resource == super::economy::CREDITS { v * super::timeline::credit_mult(r, g) } else { v };
+    // The timeline credit record multiplies every credit paid (timeline.md), and so does
+    // `credit_income_mult` (248: Fringe's income branch).
+    let v = if resource == super::economy::CREDITS {
+        v * super::timeline::credit_mult(r, g) * crate::modifiers::modifier(r, g, "credit_income_mult")
+    } else {
+        v
+    };
     // The Earth Tech funnel takes its share of science income first (earth_tech.md).
     let v = if resource == super::economy::SCIENCE { super::earth_tech::funnel(g, source, v) } else { v };
     g.produce(source, resource, v);

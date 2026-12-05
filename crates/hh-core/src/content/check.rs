@@ -240,6 +240,14 @@ impl Content {
                             && category.as_ref().is_none_or(|c| self.research.iter().any(|x| x.category == *c)),
                         format!("{w}: research_discount mult outside (0, 1] or unknown category"),
                     ),
+                    ProjectReward::EarthTechPerDay { track, amount } => need(
+                        self.earth_tech_track(track).is_some() && *amount > Fx::ZERO,
+                        format!("{w}: earth_tech_per_day needs a known track and a positive amount"),
+                    ),
+                    ProjectReward::Ship { ship } => need(
+                        crate::battle::shipped().cfg.ship(ship).is_some(),
+                        format!("{w}: ship {ship:?} is not a battle config ship type"),
+                    ),
                     _ => {}
                 }
             }
@@ -276,8 +284,10 @@ impl Content {
             }
         }
         for r in &self.research {
-            if let Some(ResearchEffect::CareerFlag { flag, .. }) = &r.effect {
+            if let Some(ResearchEffect::CareerFlag { flag, eternal }) = &r.effect {
                 set.insert(flag);
+                // Research lasts a run or forever, never a timeline (Matt, Dec 4; 248).
+                need(*eternal, format!("research {:?}: kept research is eternal (no timeline-scoped research)", r.id));
             }
         }
         for t in &self.earth_tech {
@@ -386,6 +396,11 @@ impl Content {
         }
         for t in &self.earth_tech_tracks {
             need(t.requires.as_deref().is_none_or(quest), format!("earth tech track {:?}: unknown quest", t.id));
+            // 248: a track opened by a scene names a big beat with a `year` trigger.
+            need(
+                t.opens_with.as_deref().is_none_or(|s| crate::modules::earth_tech::opening_trigger(self, s).is_some()),
+                format!("earth tech track {:?}: opens_with must name a scene with a year trigger", t.id),
+            );
         }
         need(!self.earth_tech_tracks.is_empty(), "earth tech: no tracks".into());
         let mut last: BTreeMap<&str, Fx> = BTreeMap::new();

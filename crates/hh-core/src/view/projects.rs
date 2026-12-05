@@ -175,6 +175,15 @@ fn reward_text(p: &Project) -> Vec<String> {
             }
             ProjectReward::Modifier { key, value } => format!("{} ×{}", modifier_name(key), two_places(*value)),
             ProjectReward::Flag { text, .. } => text.clone(),
+            ProjectReward::EarthTechPerDay { track, amount } => format!(
+                "+{} {} Earth Tech a day",
+                two_places(*amount),
+                crate::content::content().earth_tech_track(track).map_or(track.as_str(), |t| t.name.as_str())
+            ),
+            ProjectReward::Ship { ship } => format!(
+                "One {} joins Earth's fleet",
+                crate::battle::shipped().cfg.ship(ship).map_or(ship.as_str(), |s| s.name.as_str())
+            ),
             ProjectReward::StartingResearch { research } => {
                 let list: Vec<String> = research.iter().map(|x| name(x)).collect();
                 format!("Every run starts with {} researched", list.join(" and "))

@@ -51,9 +51,10 @@ over with the timeline.
 
 **Production** runs while the bar does: in timeline 1 from the first wave, in a later one from
 its first day. Each day Earth banks `K × fill / days_per_year` ship points, `fill` the bar's
-concern over `concern_max`; `K = ship_points_per_year + Σ track points ×
-ship_points_per_track` is Earth industry (the Industry track: Earth industry is Earth Tech's,
-[earth_tech.md](earth_tech.md)). The battle screen shows `K` with the output `K × fill` beside
+concern over `concern_max`; `K = (ship_points_per_year + Σ track points ×
+ship_points_per_track) × earth_industry_mult` is Earth industry (the Industry track: Earth
+industry is Earth Tech's, [earth_tech.md](earth_tech.md); the modifier is Industry's capstone,
+×1.5, 248). The battle screen shows `K` with the output `K × fill` beside
 it. **The next ship is drawn** (236; the player never chooses), seeded from the game's
 `warships` stream, from the open types: type `t` with weight `warships.draw.weight[t] × m_t /
 cost[t]` (`configs/battle.json`, every weight a placeholder), `m_t = 1 + track_boost × the
@@ -61,7 +62,8 @@ points of the Earth Tech track whose upgrade opens t` (1 for the start's Picket 
 `battle::fleet::draw`). So cheap ships come more often than dear ones, and as tracks advance
 and open types, the start's pair is crowded out. The drawn ship waits (`Swarm::next`) until
 the points cover its `cost`, then is built at home (Earth, the origin) at its row's full
-hull, and the next is drawn. The fleet is cumulative. **Shipyards** are display only:
+hull, and the next is drawn. The fleet is cumulative. AEGIS (248), never drawn (weight 0),
+joins only from its global project ([earth_tech.md](earth_tech.md), *Capstones*). **Shipyards** are display only:
 `max(1, round(K × fill × yard_years / the next ship's cost))`.
 
 **Targeting** is automatic; the player never directs a ship. A ship keeps its scout while it
@@ -78,7 +80,9 @@ strength (`battle::coarse_hit`, the battle's own numbers at a coarse step). A sc
 destroyed. Scouts never fire back, so a
 warship's hull only falls at the arrival.
 
-**Intel.** After the fire, intel rises by `intel_per_scout_day` for each scout here. Its rank is
+**Intel.** After the fire, intel rises by `intel_per_scout_day` for each scout here; while the
+Swarm Jammer is complete (248, Fringe's capstone project) it then falls by
+`jammer_intel_per_day`, never below 0. Its rank is
 `floor(intel / intel_per_rank)`; the swarm's strength against human ships is
 `intel_rank_mult ^ rank` (exact in `Fx`). It divides the calendar's fire, and at the arrival it
 multiplies the swarm's hull and every ability's strength.
@@ -129,13 +133,14 @@ None: scouts, production and targeting run on their own.
 | `intel_per_scout_day` | 1 | 0 to 1000000 | Intel each scout alive adds a day. |
 | `intel_per_rank` | 5475 | 0.000001 to 1000000000 | Intel per rank: the rank is intel over this, rounded down. |
 | `intel_rank_mult` | 1.1 | 1 to 10 | Each intel rank multiplies the swarm's strength against human ships by this. |
+| `jammer_intel_per_day` | 6 | 0 to 1000000 | Intel the Swarm Jammer (Fringe's capstone project, once complete) removes a day, never below 0. |
 | `concern_max` | 10000 | 0.000001 to 1000000000 | Earth concern's bar when full: warship output is Earth industry times concern over this. |
 | `concern_start` | 0.1 | 0 to 1 | The fraction of the bar Earth concern starts at (timeline 1's first scout; a later timeline's first day). |
 | `concern_per_day` | 0.1 | 0 to 1000000 | Earth concern added each day once the bar runs. |
 | `concern_per_rank` | nationalist 1 | 0 to 1000000 | Earth concern added a day per positive rank of each named ideology axis. |
 | `concern_per_scout_day` | 10 | 0 to 1000000 | Earth concern each scout alive adds a day. |
 | `ship_points_per_year` | 1200 | 0 to 1000000000 | Earth industry's ship points a year, before its Earth Tech (warship output is this times concern's fill). |
-| `ship_points_per_track` | industry 1 | 0 to 1000000 | Ship points a year added per point of each named Earth Tech track (Earth industry). |
+| `ship_points_per_track` | industry 0.0325 | 0 to 1000000 | Ship points a year added per point of each named Earth Tech track (Earth industry). |
 | `yard_years` | 4 | 0.000001 to 1000 | Display: years a shipyard takes per ship; shipyards shown = warship output a year (after concern) x this / the next ship's cost. |
 | `fight_seconds_per_day` | 0.0075 | 0 to 86400 | A calendar day at a scout's point is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second). |
 | `travel_per_speed` | 0.35 | 0.000001 to 1000000 | Field units a calendar day per unit of a unit's battle speed. |

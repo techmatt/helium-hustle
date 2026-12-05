@@ -96,8 +96,7 @@ pub fn grant_past_flags(g: &mut GameState) {
 /// Sets the flag of each career-flag item whose `visible_when` holds now: a
 /// state brought up to date, or a scenario that starts past its quest. Only
 /// an item shown by the story's progress (quests, flags): one shown by this
-/// run's holdings or panels (Electrochemistry at 8 Solar Panels with Projects
-/// open) is bought, not given.
+/// run's holdings or panels is bought, not given.
 pub fn grant_flags_due(g: &mut GameState) {
     fn by_story(v: &Visibility) -> bool {
         match v {

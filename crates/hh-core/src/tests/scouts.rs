@@ -285,15 +285,16 @@ fn unlocks_mean_fewer_starter_ships_and_more_types() {
     // The same Earth industry in both (no ship points from the Industry track), and no
     // passive growth, so nothing opens but what each sets.
     let json = super::BASELINE
-        .replace(r#""ship_points_per_track": { "industry": "1" }"#, r#""ship_points_per_track": {}"#)
-        .replace(r#""passive_per_day": "0.025""#, r#""passive_per_day": "0""#);
+        .replace(r#""ship_points_per_track": { "industry": "0.0325" }"#, r#""ship_points_per_track": {}"#)
+        .replace(r#""passive_per_day": "0.77""#, r#""passive_per_day": "0""#);
     assert!(json.contains(r#""passive_per_day": "0""#) && json.contains(r#""ship_points_per_track": {}"#), "the baseline's keys");
     let r = Rules::new(&crate::config::Config::from_json(&json).unwrap()).unwrap();
     type Counts = std::collections::BTreeMap<String, u32>;
     let at_arrival = |tracks: &[&str], seed: u64| -> Counts {
         let mut g = revealed(&r, seed);
         for t in tracks {
-            g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert(t.to_string(), Fx::from_int(2000));
+            // 236's bar at the same draw boost, ×(1 + 4): track_boost × points = 4.
+            g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert(t.to_string(), Fx::from_int(61538));
         }
         r.advance(&mut g, 1);
         let arrival = g.saga.timeline.as_ref().unwrap().arrival;
@@ -305,15 +306,21 @@ fn unlocks_mean_fewer_starter_ships_and_more_types() {
         by
     };
     let starters = |by: &Counts| by.get("picket").copied().unwrap_or(0) + by.get("cutter").copied().unwrap_or(0);
+    // More types over the three seeds together (248: one seed's 7-9 ships can draw only two
+    // of the unlocked four, as many types as the start's two).
+    let (mut types_none, mut types_some) = (std::collections::BTreeSet::new(), std::collections::BTreeSet::new());
     for seed in [3, 4, 5] {
         let none = at_arrival(&[], seed);
         let some = at_arrival(&["space", "industry"], seed);
         println!("seed {seed}: nothing unlocked {none:?}; Space and Industry {some:?}");
         assert!(none.keys().all(|k| k == "picket" || k == "cutter"), "nothing unlocked builds the start's two: {none:?}");
         assert!(starters(&some) < starters(&none), "fewer Pickets and Cutters: {some:?} vs {none:?}");
-        assert!(some.len() > none.len(), "more types: {some:?} vs {none:?}");
+        assert!(some.keys().any(|k| k != "picket" && k != "cutter"), "an unlocked type: {some:?}");
         assert_eq!(at_arrival(&["space", "industry"], seed), some, "the draw replays");
+        types_none.extend(none.into_keys());
+        types_some.extend(some.into_keys());
     }
+    assert!(types_some.len() > types_none.len(), "more types: {types_some:?} vs {types_none:?}");
 }
 
 /// The draw (236): cheap ships come more often than dear ones, and a track's points raise

@@ -3,8 +3,11 @@
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
 A new part (216), since [game.md](game.md) was near the size margin. The rules as built:
 [rules/timeline.md](../rules/timeline.md); the story: [storyline.md](../storyline.md). The
-battle at the arrival and Earth's fleet: [battle.md](battle.md) (238).
+battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tech:
+[earth-tech.md](earth-tech.md) (248).
 
+- **Act 2's projects (Matt, Dec 4; message 8082).** Every Act 2 project is timeline-scoped
+  (global): a fall takes it; eternal projects come in Act 3+.
 - **Calendar (Matt, 2026-12-02; 216).** 365 days a year; a day is still a tick. A retirement
   costs 5 years (placeholder, until talents shorten it). Act 1 always spans 2100 to 2120,
   however many retirements, and the calendar is hidden in Act 1. Act 2's start sets the date
@@ -23,9 +26,9 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238).
   projects. Funding never survives. **Research goes back to its starting state** (Matt,
   2026-12-03; 219): the career forgets every item bought, kept (career-flag) items and their
   unlocks included, but for the permanent unlocks a ruling makes career-long: Programming
-  ([programs.md](programs.md)) and Accelerated Scheduling (above). Electrochemistry, which no
-  ruling keeps, is bought again in each timeline (message 6911); from the reveal its Kept
-  chip's hover says so. If later timelines play worse, the sim's timelines play or loadouts
+  ([programs.md](programs.md)) and Accelerated Scheduling (above): research lasts a run or
+  forever, never a timeline ([game.md](game.md), *Research*; Electrochemistry is an Earth Tech
+  row since 248). If later timelines play worse, the sim's timelines play or loadouts
   may be re-tuned. What passes back in phase 1: achievements, programs and
   loadouts, and two **timeline records**:
   - automatic, permanent pass-downs, each gated by a maximum, named apart from a run's bests,
@@ -41,33 +44,6 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238).
   After each fall a **timeline summary**, like the retirement summary, shows what improved
   against the prior timeline and what that does; it follows the first-fall scene or the
   later-falls modal. Timeline 2 then starts at 2100.
-- **Design doc cleanup (Matt, 2026-12-04; 236's audit, unbuilt parts marked).** Earth Tech
-  has three sources: **Passive**, Earth's own progress, even across all tracks; **Focus**, a
-  share of passive the player redirects (Earth Tech control; since 246 from the Earth Tech
-  record and 0.25% per positive rank, below), to the checked tracks (nothing checked: nothing
-  redirected, 220's default); **Active**, all the player sends (the
-  funnel, the Proving Grounds, Experiment Lab runs (unbuilt)), even across the checked
-  tracks, one checkbox a track, and multiplied by Rationalist standing, Active only (220's
-  mock value, 1 + 2.5% per positive rank, a placeholder). Branch points bank until picked;
-  the pick holds for the timeline. A once-done project node (a reward held for the career;
-  Introspection first) shows a replacement node in later timelines, usually a nice passive,
-  its contents placeholders. *(237 built Focus, the multiplier and replacement nodes.)*
-  *(default, 237)* Focus stays out of the retirement gap, as the funnel does. **Boredom:** no
-  dedicated sink; the existing tools (Dream and the like) grow stronger with upgrades (no
-  such upgrade yet). **Moved out of Act 2:** compression (to Act 3, as mothership tech) and
-  the control program (to Act 3 or later).
-- **Earth Tech pacing (Matt, 2026-12-04; 237; 246).** Without player intervention (funnel 0,
-  no Proving Grounds, nothing checked: passive alone) Earth gets through about a third of each
-  track by the arrival (246, replacing 237's at most half; a placeholder); finishing every
-  track needs about three times Earth's own science, not trivially. Ship unlocks spread along
-  the tracks so some types stay locked without investment. *(default, 246)* Met by moving the
-  later thresholds, passive kept ([rules/earth_tech.md](../rules/earth_tech.md), *Pacing*).
-- **Earth Tech control (Matt, 2026-12-04; 246; Long arc tab, Planning timelines).** Each
-  timeline is a plan to push one record. Focus's share has two sources: a timeline record
-  (the best Earth Tech made in a timeline sets a base, a closed form, growing timeline to
-  timeline) and ideology, 0.25% per positive rank summed over the axes (placeholder). An
-  ordinary timeline 1 ends near 1-2% control; above 10% is late Act 2 at the earliest. Shown
-  on the Timeline records and the Focus tile.
 - **Scouts and intel (Matt, 2026-12-03; 225; design doc, Act 2 build plan row G;
   [rules/scouts.md](../rules/scouts.md)).** Scouts are swarm ships with no weapons, high hull
   and speed: just another enemy type, one row each in the battle's enemy table, the calendar
@@ -116,33 +92,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238).
   *(defaults, 241)* A ship with no scout to hunt goes home to Earth and parks in an orbit
   round it (drawn); new ships are built at Earth; the drift is drawn, not a rule.
 - **No Act 3+ draft in Act 2 (Matt, 2026-12-03; 219).** Acts 3 to 5's draft content stays out
-  of Act 2's reach. Earth Tech's Fringe opens only once 2.4 Silenced is done (nothing
-  upcoming telegraphed, [ui.md](ui.md)).
-- **Earth Tech (Matt, 2026-12-03; 224; design doc, Act 2 build plan row E).** Always active
-  in Act 2: no unlock project; the view, the funnel and growth run from Act 2's start in
-  timeline 1 and from the first day (day 0) of every later timeline. **Funnel:** a 0-100% share of science
-  income goes to Earth Tech 1:1 instead of to science, a plain setting on the view (steps of
-  10%), not a program command. **Proving Grounds:** a building Earth leases to test in lunar
-  conditions, unlocked by a research of about 250 science; Earth Tech at an amplified rate
-  against the funnel, a little rent in credits, no science, several times an ordinary
-  building's land; its cost curve is land's own price, no discount. **Tracks:** the 220
-  categories; each grows a little on its own; funnel and Proving Grounds output split evenly
-  across the ticked ones. **Upgrades:** minor, from one table, as tracks rise. **Persistence**
-  (standing): never decays, holds through retirements and the gap, wiped by a fall.
-  *(defaults, 224)* Upgrades are reached on their own at a track threshold, nothing spent;
-  220's "Pick one" branches stay, a free pick; nothing ticked spreads output over every open
-  track; the funnel and ticks are the mind's (a fall keeps them); the Proving Grounds replace the Experiment Lab (2.2's goal); Boredom Dampers is a
-  Society row; Fringe opens at 2.4, with no upgrades yet.
-- **Earth Tech, follow-up (Matt, 2026-12-03; 224).** The Cortex's unlock is Introspection,
-  an early Society upgrade (about 50), permanent once reached, kept through falls; the
-  Introspection project is gone. The Consensus Engine, Meta-Controller and Temporal Vault
-  are deleted (never approved). *(defaults, 224)* Their quests (3.1, 3.2, 4.1) ask for
-  400, 1,000 and 2,000 Earth Tech made in a timeline; 3.2 and 4.1 set the `reset_plan` and
-  `vault` flags; zero-cost Fund is gone with the Consensus Engine.
-- **Earth Tech in the retirement gap (Matt, 2026-12-03; 232, parked P1, replacing 224's
-  default).** At each retirement every track gets its passive growth for the gap's days
-  (passive only: no funnel, no Proving Grounds); thresholds crossed reach upgrades as
-  usual.
+  of Act 2's reach (the Chorus, a fifth Earth Tech track, is Act 3+: [earth-tech.md](earth-tech.md)).
 - **Act 2 alignment (Matt, 2026-12-02; 216).** Act 2's quests and [arc.md](../arc.md)'s rows
   match the design doc's beats (2.1 The countdown to 2.11 Silenced, listed in
   [storyline.md](../storyline.md)) as far as phase 1 builds them; a beat with no mechanic yet

@@ -72,3 +72,8 @@ battle model: [ui/battle.md](../ui/battle.md).
   sides: every ship's hull and fire, and the Drone's and Lancer's with a third as many a
   wave; the one-off mothership, Scout and Surveyor unchanged; pair reaches × √3 (each ship
   stands for three); ships and swarm units drawn about 1.2 times the size.
+- **Arrival-wave difficulty (Matt, Dec 4; 248, parked P2).** Beating timeline 1's first
+  arrival wave takes a significant, deliberate investment and never happens by accident; the
+  second and third waves take more. No tuning in 248. Its first fresh read (seeds 3983-3988)
+  had timeline 1's own fleet win wave 1 on one run in twelve (seed 3984, passive alone: 7
+  ships against intel rank 2), the case this ruling forbids; its final read (3989-3994) none.

@@ -83,7 +83,6 @@ pub(crate) const PROJECTS: &[&str] = &[
     "ai_consciousness",
     "research_archive",
     "microwave_power",
-    "chemical_energy",
     "speculator_dossier",
     "market_cornering",
 ];

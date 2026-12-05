@@ -6,6 +6,13 @@ design doc (quoted below); the rest is this repo's: the milestones and human mod
 `experiments/*.json`, and the judge's cells are `experiments/balance.json`'s. The simulator that
 reads them: [simulator.md](simulator.md); its players: [agents.md](agents.md).
 
+## Design principles
+
+- **No benefit tied to the last timeline alone (Matt, Dec 4; 248).** No node, talent, project
+  or action gives a benefit that depends only on the immediately preceding timeline without
+  carrying into later ones as well; any exception is deliberate. (The timeline records pass
+  the best of any timeline, not the last one's.)
+
 ## Targets (design doc)
 
 > The first run should take about 30 minutes of real time at mixed speeds: about 800–1,100 ticks

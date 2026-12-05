@@ -775,6 +775,8 @@ export interface EarthTechPartView {
   /** The calendar day it was picked this timeline. */
   picked_day: number | null;
   seen_in: number | null;
+  /** The project it opens while picked (248: Fringe Institute), by name, or null. */
+  unlocks: string | null;
 }
 
 /** An Earth Tech upgrade (hh-core `view::UpgradeView`). */
@@ -801,6 +803,10 @@ export interface EarthTechUpgradeView {
   held_back: boolean;
   /** The first timeline it was reached in, if ever. */
   seen_in: number | null;
+  /** The track's last row (248): its capstone. */
+  capstone: boolean;
+  /** The project it opens while held (248: AEGIS, the Swarm Jammer), by name, or null. */
+  unlocks: string | null;
   parts: EarthTechPartView[];
   /** A replacement node (237): the name of the `forever` row it stands in for, kept from an
    * earlier timeline (the fields above are then the replacement's); else null. */
@@ -812,8 +818,10 @@ export interface EarthTechTrackView {
   id: string;
   name: string;
   description: string;
-  /** Why it is locked ("Opens with ..."), or null. */
+  /** Why it is locked ("Opens with ...", or "Not open yet" for one a scene opens), or null. */
   locked: string | null;
+  /** It grows on its own and takes Focus (248: Fringe doesn't). */
+  passive: boolean;
   points: Fx;
   ticked: boolean;
   /** Its gain a day at the next day's projected rates (the sum of the four parts after it):
@@ -824,6 +832,8 @@ export interface EarthTechTrackView {
   from_focus: Fx;
   from_funnel: Fx;
   from_proving_grounds: Fx;
+  /** What completed projects grant it a day (248: Fringe's branch project). */
+  from_project: Fx;
   upgrades: EarthTechUpgradeView[];
 }
 
@@ -833,8 +843,10 @@ export interface EarthTechView {
   /** The funnel's percent of science income, and the step it moves in. */
   funnel: number;
   funnel_step: number;
-  /** What each open track gains a day on its own. */
+  /** What each open track with passive growth gains a day on its own. */
   passive_per_day: Fx;
+  /** How many open tracks grow on their own (248: Fringe never does). */
+  passive_tracks: number;
   /** The next day's, projected (234; the day just played's when it ends the run), by source. */
   passive: Fx;
   from_funnel: Fx;

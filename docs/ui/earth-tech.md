@@ -13,15 +13,18 @@ after the victory it says Earth Tech ended with the victory. It is drawn in the 
 
 The design's four: **Industry, Space, Society, Fringe** (`content/earth_tech_tracks.json`).
 Each takes a Cortex sector's color (Industry Logistics' amber, Space Serenity's blue, Society
-Logic's green, Fringe Vigilance's violet), `--et-<id>` in `style.css`. A locked track (Fringe
-until 2.4 Silenced) shows "Opens with <quest>", gets nothing and can't be ticked; a track
-with no upgrades (Fringe, for now) says "No upgrades on this track yet."
+Logic's green, Fringe Vigilance's violet), `--et-<id>` in `style.css`. A locked track shows
+"Opens with <quest>", or "Not open yet" for one a scene opens (Fringe in timeline 1 before Dr.
+Quinn's forum scene: nothing upcoming telegraphed), gets nothing and can't be ticked. Fringe,
+open, says "no growth of its own, no Focus" under its points (248). Every track ends in its
+**capstone** (248): a larger node with a gold glow and a "Capstone" tag; its card's kind line
+reads Capstone.
 
 ## The view
 
-- **Header:** four tiles. **Passive** (a day, on each open track; not counted as sent; less
+- **Header:** four tiles. **Passive** (a day, on each open track that grows on its own; not counted as sent; less
   Focus's share while Focus runs); **Focus** (its share of passive, Earth Tech control: the record's base plus the ranks'
-  (246), and what it redirects a day to the checked tracks, or "nothing checked"; 237);
+  (246), and what it redirects a day to the checked tracks, or "nothing checked"; 237; "no checked track takes Focus" with only Fringe checked, 248);
   **Funnel** (its share with − and + buttons in the engine's step, sending
   `set_earth_tech_funnel`, what it sends a day, the Rationalist multiplier chip on Active
   ("×m Rationalist", the engine's `active_mult`; 237), and the Earth Tech sent this timeline with
@@ -38,11 +41,12 @@ with no upgrades (Fringe, for now) says "No upgrades on this track yet."
   track's rate), or what holds it: "waits for the pick at <threshold>" (an earlier branch,
 the engine's `held_back`) or "waits for <quest>" (its `requires`, not done).
 - **Hover card** (the Cortex's tooltip): track and threshold; name (or "??"); its effect;
-  the quest it needs, if any, and whether it is done; a replacement node's "In place of
+  the global project it (or the part hovered or picked) opens, if any ("Opens the global
+  project ...", 248); the quest it needs, if any, and whether it is done; a replacement node's "In place of
   <row>, kept from an earlier timeline" (237); for a reached node the calendar day it was reached; a state line; "Placeholder: numbers".
 - **Income breakdown:** collapsible, folded at first: by source (passive less Focus; Focus
   by ideology rank; funnel; Proving Grounds; Active times the Rationalist multiplier) and
-  each track's rate by source.
+  each track's rate by source, a project's daily grant (the Fringe Institute's) its own column.
 - **Unlock popup:** an upgrade reached while the view is open pops up briefly.
 - **Nav dot:** the tile shows the green dot (`dot-ready`) while a branch waits for a pick.
 
@@ -52,11 +56,10 @@ A "Pick one" upgrade (a row with `parts`) is the Cortex's **"Pick one" socket wi
 parts**, each shown by its initial letter. Reached, it waits: the track keeps its points
 and its later upgrades wait, even past their thresholds. A click on a part sends
 `earth_tech_pick` (one click, no confirm; the hover card says first that it holds). **The
-choice holds for the timeline:** the other part dims. Placeholder content:
-
-- Industry at 1,300: Lunar Concrete (cheaper upkeep) or Regolith Glass (more storage).
-- Industry at 1,600: Fusion Ignition (more Solar Panel energy) or Grid Batteries (storage).
-- Space at 1,200: Heavy Lift or Rapid Cycling.
+choice holds for the timeline:** the other part dims. Placeholder content (thresholds:
+`content/earth_tech.json`): Industry's Materials (Lunar Concrete or Regolith Glass) and Power
+(Fusion Ignition or Grid Batteries), Space's Launch (Heavy Lift or Rapid Cycling), Fringe's
+First Results (the Fringe Institute project or Fringe Dividends, 248).
 
 ## Not carried over from the 220 mock
 

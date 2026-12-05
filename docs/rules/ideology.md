@@ -13,7 +13,7 @@ happens when a program runs a Fund command; the career's bests are tracked at th
 **Fund.** One execution of Fund *axis* adds `fund_push` to that axis (times
 `nationalist_growth_mult` for Nationalist: ×1.1 while the Deep Space Telescope counts as
 completed, [projects.md](projects.md); the other axes have no such key yet) and takes
-`fund_push × fund_cross_penalty × ideology_cross_mult` (the modifier has no source now: 1) from each of the other two (+1 / −0.5 / −0.5 at baseline),
+`fund_push × fund_cross_penalty × ideology_cross_mult` (its one source: Unity, Society's Earth Tech capstone, ×0 while held, 248) from each of the other two (+1 / −0.5 / −0.5 at baseline),
 each times its own timeline-record factor, `1 / (1 + record_cross_per_rank × rank)` (1 before
 the first timeline's end; [timeline.md](timeline.md), *Timeline records*). A Fund's push also
 counts as that axis's investment this timeline (from the reveal: none in Act 1),

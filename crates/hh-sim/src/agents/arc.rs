@@ -33,14 +33,16 @@ pub fn act(p: &mut Player) {
         }
         return;
     }
-    // Earth Tech: Act 2 leaves it alone (funnel 0, no Proving Grounds: 224); once Fringe
-    // opens (Act 3: 3.1, 3.2 and 4.1 ask for Earth Tech made) it ticks Fringe alone, sends
-    // half its science and builds Proving Grounds.
-    let fringe_open = p
-        .view()
-        .earth_tech
-        .as_ref()
-        .is_some_and(|e| e.tracks.iter().any(|t| t.id == "fringe" && t.locked.is_none()));
+    // Earth Tech: Act 2 leaves it alone (funnel 0, no Proving Grounds: 224); from Act 3 (2.4
+    // Silenced done: 3.1, 3.2 and 4.1 ask for Earth Tech made) it ticks Fringe alone, sends
+    // half its science and builds Proving Grounds. (Fringe itself opens in Act 2 since 248.)
+    let act3 = p.view().completed_quests.contains(&"qsilenced");
+    let fringe_open = act3
+        && p
+            .view()
+            .earth_tech
+            .as_ref()
+            .is_some_and(|e| e.tracks.iter().any(|t| t.id == "fringe" && t.locked.is_none()));
     if fringe_open {
         let ticked =
             p.view().earth_tech.as_ref().is_some_and(|e| e.tracks.iter().any(|t| t.id == "fringe" && t.ticked));

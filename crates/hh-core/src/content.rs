@@ -62,6 +62,10 @@ pub const MODIFIER_KEYS: &[&str] = &[
     "nationalist_growth_mult",
     "ideology_half_life_mult",
     "insight_yield_mult",
+    // 248: every credit the rules pay (Fringe's income branch), and Earth's industry, the
+    // warship points a year (Industry's capstone).
+    "credit_income_mult",
+    "earth_industry_mult",
 ];
 
 /// The ideology axes buildings, commands and projects may name.
@@ -384,6 +388,13 @@ pub struct EarthTechTrack {
     pub name: String,
     /// The quest that opens it, if any: until then it gets nothing and can't be ticked.
     pub requires: Option<String>,
+    /// The big beat that opens it (248, Fringe: Dr. Quinn's forum scene): in a timeline
+    /// within the scene's `year` trigger's span it opens when the calendar reaches that
+    /// year; in every later timeline it is open from day 0. The year lives on the scene.
+    pub opens_with: Option<String>,
+    /// It grows on its own (`passive_per_day`) and takes Focus (248: Fringe doesn't; only
+    /// what the player sends and its branch project grow it).
+    pub passive: bool,
     pub description: String,
 }
 
@@ -613,6 +624,13 @@ pub enum ProjectReward {
     /// Research bought in an earlier run costs this much of its price: only
     /// research of `category` (a research row's), or every item when null.
     ResearchDiscount { mult: Fx, category: Option<String> },
+    /// Earth Tech `amount` a day to `track` while the project counts as completed (248,
+    /// Fringe's branch project): Earth's own research, like passive (run days and the
+    /// gap's), not counted as made.
+    EarthTechPerDay { track: String, amount: Fx },
+    /// One warship of type `ship` (a `configs/battle.json` row) joins the timeline's fleet
+    /// at completion (248, AEGIS): once, not rebuilt if lost.
+    Ship { ship: String },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -744,7 +762,8 @@ pub struct Content {
     pub earth_tech_tracks: Vec<EarthTechTrack>,
     pub acts: Vec<Act>,
     pub messages: Vec<Message>,
-    /// Act scenes (display only).
+    /// Act scenes and big beats (display only, but for the `year` trigger of a scene that
+    /// opens an Earth Tech track, `EarthTechTrack::opens_with`).
     pub scenes: Vec<Scene>,
     /// The Cortex's tree (`cortex.json`) and its placeholder effects (`cortex_effects.json`).
     pub cortex: Cortex,

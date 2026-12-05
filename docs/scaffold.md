@@ -34,7 +34,7 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
   is only a decay interval in Act 1, and spends calendar time from the swarm's discovery on**.
   No boredom or run day passes in it; Earth Tech's tracks gain `G` days of passive growth
   (232; no Focus). Passive alone gives a track `passive_per_day · 365 · Y` by the arrival,
-  `Y` the timeline's years: about a third of each track (Matt, 246; earth_tech.md). From the arrival `G = 0` and only a forced retirement happens. **Draft** (the length
+  `Y` the timeline's years: about a third of each passive track (248; earth_tech.md). From the arrival `G = 0` and only a forced retirement happens. **Draft** (the length
   a placeholder).
 - **The calendar.** `t` is the calendar day: days since the first day of `T.start_year`, so
   the year is `T.start_year + floor(t / days_per_year)`. `day_of(y) = (y − T.start_year) ×

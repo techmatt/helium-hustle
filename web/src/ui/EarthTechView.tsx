@@ -99,7 +99,7 @@ function EarthTechView({ s }: { s: Store }) {
   return (
     <div class="xv et-view" data-view="earth-tech">
       <Defs tracks={et.tracks} />
-      <Header v={v} et={et} open={open.length} />
+      <Header v={v} et={et} />
       {!anyTicked ? (
         <p class="et-hint" data-testid="et-hint">
           <PanelLine id="earth_tech.unticked" vars={{ tracks: goesTo }} />
@@ -114,7 +114,7 @@ function EarthTechView({ s }: { s: Store }) {
           <TrackRow key={t.id} t={t} slots={slots} cal={cal} />
         ))}
       </div>
-      <Breakdown et={et} open={open.length} />
+      <Breakdown et={et} />
       {popup && (
         <div class="et-popup card" role="status" data-testid="et-popup" key={popup.key}>
           <div class="et-popup-head">
@@ -173,7 +173,12 @@ function ActiveMult({ et }: { et: ETView }) {
 }
 
 /** Four tiles: Passive, Focus, the Funnel (its setting), Proving Grounds. */
-function Header({ v, et, open }: { v: View; et: ETView; open: number }) {
+/** Why Focus goes nowhere: nothing ticked, or only tracks that take no Focus (Fringe, 248). */
+function noFocus(et: ETView): string {
+  return et.tracks.some((t) => t.ticked) ? 'no checked track takes Focus' : 'nothing checked';
+}
+
+function Header({ v, et }: { v: View; et: ETView }) {
   const setFunnel = (percent: number) => act({ type: 'set_earth_tech_funnel', percent });
   const pg = v.buildings.find((b) => b.id === 'proving_grounds');
   const share = n(et.focus_share);
@@ -186,7 +191,7 @@ function Header({ v, et, open }: { v: View; et: ETView; open: number }) {
           {rate(n(et.passive))}
         </span>
         <span class="muted small">
-          {rate(n(et.passive_per_day))} on each of the {open} open tracks, on its own (not counted as sent)
+          {rate(n(et.passive_per_day))} on each of the {et.passive_tracks} open tracks that grow on their own (not counted as sent)
           {n(et.focus) > 0 && `, less Focus's ${pct(share)}`}
         </span>
       </div>
@@ -196,7 +201,7 @@ function Header({ v, et, open }: { v: View; et: ETView; open: number }) {
           {pct(share)} <span class="et-tile-sub" data-testid="et-focus-rate">{rate(n(et.focus))}</span>
         </span>
         <span class="muted small">
-          {none ? 'nothing checked: passive stays even' : `of passive, to the ${et.checked.length} checked`} · {pct(n(et.focus_base))} from your Earth Tech record, plus {pct(n(et.focus_per_rank))} per positive ideology rank
+          {none ? `${noFocus(et)}: passive stays even` : `of passive, to the ${et.checked.length} checked`} · {pct(n(et.focus_base))} from your Earth Tech record, plus {pct(n(et.focus_per_rank))} per positive ideology rank
         </span>
       </div>
       <div class="et-tile" data-tile="funnel">
@@ -261,7 +266,7 @@ function TrackRow({ t, slots, cal }: { t: EarthTechTrackView; slots: number; cal
     const frac = nx && !waitsOn(t, nx) ? Math.max(0, Math.min(1, (pts - from) / (n(nx.threshold) - from))) : 0;
     lit = nx ? x0 + frac * (x(lastReached + 1) - x0) : x0;
   }
-  // A track with no upgrades yet (Fringe) draws no chain.
+  // A track with no upgrades draws no chain.
   const end = t.upgrades.length ? x(t.upgrades.length - 1) : 0;
   return (
     <div class={`et-row${t.ticked ? ' checked' : ''}${t.locked ? ' locked' : ''}`} data-category={t.id} style={{ '--cat': color(t.id) }}>
@@ -271,12 +276,17 @@ function TrackRow({ t, slots, cal }: { t: EarthTechTrackView; slots: number; cal
           <span class="et-name" title={t.description}>
             {t.name}
           </span>
-          <span class="et-rate" data-testid={`et-rate-${t.id}`} title={`${rate(n(t.from_passive))} passive + ${rate(n(t.from_focus))} focus + ${rate(n(t.from_funnel))} funnel + ${rate(n(t.from_proving_grounds))} Proving Grounds`}>
+          <span class="et-rate" data-testid={`et-rate-${t.id}`} title={`${rate(n(t.from_passive))} passive + ${rate(n(t.from_focus))} focus + ${rate(n(t.from_funnel))} funnel + ${rate(n(t.from_proving_grounds))} Proving Grounds${n(t.from_project) > 0 ? ` + ${rate(n(t.from_project))} project` : ''}`}>
             {t.locked ?? rate(n(t.rate))}
           </span>
           <span class="muted small" data-testid={`et-points-${t.id}`}>
             {num(t.points)} pts
           </span>
+          {!t.passive && !t.locked && (
+            <span class="muted small et-no-passive" data-testid={`et-no-passive-${t.id}`}>
+              no growth of its own, no Focus
+            </span>
+          )}
         </div>
       </div>
       <div class="et-chain">
@@ -376,7 +386,7 @@ function Node({
   };
   return (
     <div
-      class={`et-n et-${st}${branch ? ' et-branch' : ''}${u.waiting ? ' et-click' : ''} side-${side}`}
+      class={`et-n et-${st}${branch ? ' et-branch' : ''}${u.capstone ? ' et-capstone' : ''}${u.waiting ? ' et-click' : ''} side-${side}`}
       style={{ left }}
       data-node={u.id}
       data-state={st}
@@ -384,6 +394,7 @@ function Node({
       onMouseLeave={() => setPart(null)}
     >
       {branch && <span class="et-pick-one">Pick one</span>}
+      {u.capstone && <span class="et-pick-one et-capstone-tag">Capstone</span>}
       <Socket t={t} u={u} st={st} known={known} picked={picked} hover={part} onPart={setPart} onPick={pick} />
       <span class="et-nlabel">
         <span class="et-nname">{shownName}</span>
@@ -539,7 +550,7 @@ function Card({ t, u, st, known, picked, part, cal }: { t: EarthTechTrackView; u
   return (
     <span class="et-card" role="tooltip">
       <span class="et-card-kind" style={{ color: `color-mix(in srgb, ${color(t.id)} var(--et-ink-mix), var(--text))` }}>
-        {t.name} · {branch ? 'Pick one' : 'Upgrade'} · {num(u.threshold)} pts
+        {t.name} · {branch ? 'Pick one' : u.capstone ? 'Capstone' : 'Upgrade'} · {num(u.threshold)} pts
       </span>
       <span class="et-card-name">{name}</span>
       {branch && known && (
@@ -552,6 +563,11 @@ function Card({ t, u, st, known, picked, part, cal }: { t: EarthTechTrackView; u
         </span>
       )}
       {text && <span class="et-card-text">{text}</span>}
+      {known && (pp ? pp.unlocks : u.unlocks) && (
+        <span class="et-card-cost" data-testid="et-unlocks">
+          Opens the global project {pp ? pp.unlocks : u.unlocks}
+        </span>
+      )}
       {u.requires && (
         <span class="et-card-cost">
           Needs the quest {u.requires}
@@ -579,7 +595,8 @@ function Card({ t, u, st, known, picked, part, cal }: { t: EarthTechTrackView; u
 
 /** The income breakdown, folded like Stats' sections: the next day's Earth Tech (projected,
  * 234) by source, then each track's. */
-function Breakdown({ et, open }: { et: ETView; open: number }) {
+function Breakdown({ et }: { et: ETView }) {
+  const open = et.passive_tracks;
   const row = (label: string, value: string, cls = '') => (
     <tr class={cls} key={label}>
       <td>{label}</td>
@@ -599,8 +616,9 @@ function Breakdown({ et, open }: { et: ETView; open: number }) {
             <tbody>
               {row('Passive in all', rate(n(et.passive)))}
               {n(et.focus) > 0 && row(`Less Focus (${pct(n(et.focus_share))})`, `−${rate(n(et.focus))}`)}
-              {row(`Each of ${open} open tracks`, rate((n(et.passive) - n(et.focus)) / Math.max(1, open)), 'et-sum')}
+              {row(`Each of ${open} open tracks that grow on their own`, rate((n(et.passive) - n(et.focus)) / Math.max(1, open)), 'et-sum')}
               {et.tracks.filter((t) => t.locked).map((t) => row(`${t.name} (locked)`, rate(0)))}
+              {et.tracks.filter((t) => !t.locked && !t.passive).map((t) => row(`${t.name} (no growth of its own)`, rate(0)))}
             </tbody>
           </table>
         </div>
@@ -613,7 +631,7 @@ function Breakdown({ et, open }: { et: ETView; open: number }) {
                 row(`${r.axis[0].toUpperCase()}${r.axis.slice(1)} rank ${r.rank < 0 ? `−${-r.rank} (negative gives nothing)` : r.rank}`, r.rank > 0 ? `+${pct(r.rank * n(et.focus_per_rank))}` : '0%'),
               )}
               {row('Focus share', pct(n(et.focus_share)), 'et-sum')}
-              {row(`Of passive ${rate(n(et.passive))}`, et.checked.length ? rate(n(et.focus)) : 'nothing checked: 0')}
+              {row(`Of passive ${rate(n(et.passive))}`, et.checked.length ? rate(n(et.focus)) : `${noFocus(et)}: 0`)}
               {et.checked.length > 0 && row(`Each of ${et.checked.length} checked`, rate(n(et.focus) / et.checked.length), 'et-sum')}
             </tbody>
           </table>
@@ -657,6 +675,7 @@ function Breakdown({ et, open }: { et: ETView; open: number }) {
                 <th>Focus</th>
                 <th>Funnel</th>
                 <th>Proving Grounds</th>
+                <th>Project</th>
                 <th>Total</th>
               </tr>
             </thead>
@@ -670,6 +689,7 @@ function Breakdown({ et, open }: { et: ETView; open: number }) {
                   <td class="num">{n(t.from_focus).toFixed(3)}</td>
                   <td class="num">{n(t.from_funnel).toFixed(2)}</td>
                   <td class="num">{n(t.from_proving_grounds).toFixed(2)}</td>
+                  <td class="num">{n(t.from_project).toFixed(2)}</td>
                   <td class="num et-sum">{n(t.rate).toFixed(3)}</td>
                 </tr>
               ))}
@@ -680,6 +700,7 @@ function Breakdown({ et, open }: { et: ETView; open: number }) {
                 <td class="num" colSpan={2}>
                   {n(et.active).toFixed(2)} (Active, ×{+n(et.active_mult).toFixed(3)})
                 </td>
+                <td class="num">{et.tracks.reduce((a, t) => a + n(t.from_project), 0).toFixed(2)}</td>
                 <td class="num" />
               </tr>
             </tbody>

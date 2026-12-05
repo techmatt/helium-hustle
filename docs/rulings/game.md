@@ -92,3 +92,14 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)).
   Places, [act1.md](act1.md)). The boredom cap
   grows per Recreation Dome. Invented numbers (demand base, noise, coupling, cooldowns)
   are config candidates.
+- **No benefit tied to the last timeline alone (Matt, Dec 4; 248; game-wide).** No node, talent,
+  project or action gives a benefit that depends only on the immediately preceding timeline
+  without carrying into later ones as well; any exception is deliberate
+  ([principles.md](../principles.md), *Design principles*).
+- **Research costs (Matt, Dec 4; 248, parked P1).** Research rarely costs energy; when it does
+  it is a large amount (about 400) that needs batteries to reach, and often isn't needed.
+  Otherwise research costs science and the standard physical resources, within base storage
+  caps; a research costing under about 100 energy is wrong.
+- **Research lasts a run or forever (Matt, Dec 4; message 8082).** No timeline-scoped research:
+  kept research is eternal (the content check refuses a kept item that isn't). The Research
+  header reads "Research resets each run; ∞ Kept research lasts forever." ([ui.md](ui.md)).

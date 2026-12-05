@@ -97,7 +97,7 @@ pub(super) fn effects(r: &Rules, g: &GameState) -> Vec<IdeologyEffect> {
         }
     }
     // Focus moves passive only to ticked tracks (earth_tech.rs: none ticked, nothing moves).
-    if earth_tech::active(g) && !earth_tech::checked(g).is_empty() {
+    if earth_tech::active(g) && !earth_tech::checked(r, g).is_empty() {
         let ranks: i64 = AXES.iter().map(|a| ideology::rank(r, g, a).max(0)).sum();
         if ranks > 0 {
             v.push(row(None, "focus", None, earth_tech::focus_rank_share(r, g), ranks, r.p.earth_tech.focus_per_rank));

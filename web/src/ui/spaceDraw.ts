@@ -42,6 +42,7 @@ const SHOWN: Record<string, number> = {
   ranger: 80,
   carrier: 150,
   dreadnought: 170,
+  aegis: 230,
   ark: 160,
   drone: 36,
   lancer: 64,

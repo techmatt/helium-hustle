@@ -12,7 +12,7 @@
 
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
 use crate::config::ModuleConfig;
-use crate::content::{content, EarthTech, EarthTechTrack, TechEffect};
+use crate::content::{content, Content, EarthTech, EarthTechTrack, ProjectReward, SceneTrigger, Span, TechEffect};
 use crate::fx::Fx;
 use crate::rules::Rules;
 use crate::state::GameState;
@@ -85,12 +85,13 @@ pub fn active_mult(r: &Rules, g: &GameState) -> Fx {
     Fx::ONE.saturating_add(r.p.earth_tech.rationalist_active_per_rank.checked_mul(Fx::from_int(rank)).unwrap_or(Fx::MAX))
 }
 
-/// The checked open tracks (content order): Focus goes to these, and nowhere when none is.
-pub fn checked(g: &GameState) -> Vec<&'static str> {
+/// The checked open tracks that take Focus (content order; a track without passive, Fringe,
+/// takes none): Focus goes to these, and nowhere when none is.
+pub fn checked(r: &Rules, g: &GameState) -> Vec<&'static str> {
     content()
         .earth_tech_tracks
         .iter()
-        .filter(|t| track_open(g, t) && g.saga.earth_tech.ticked.contains(&t.id))
+        .filter(|t| t.passive && track_open(r, g, t) && g.saga.earth_tech.ticked.contains(&t.id))
         .map(|t| t.id.as_str())
         .collect()
 }
@@ -101,9 +102,10 @@ pub fn checked(g: &GameState) -> Vec<&'static str> {
 /// nothing checked, or no Focus, passive stays even.
 pub fn passive_split(r: &Rules, g: &GameState, focus: bool) -> Vec<(&'static str, Fx, Fx)> {
     let passive = r.p.earth_tech.passive_per_day;
+    // Only the open tracks with passive growth (248: not Fringe) grow on their own.
     let open: Vec<&'static str> =
-        content().earth_tech_tracks.iter().filter(|t| track_open(g, t)).map(|t| t.id.as_str()).collect();
-    let to = if focus { checked(g) } else { Vec::new() };
+        content().earth_tech_tracks.iter().filter(|t| t.passive && track_open(r, g, t)).map(|t| t.id.as_str()).collect();
+    let to = if focus { checked(r, g) } else { Vec::new() };
     let share = if to.is_empty() { Fx::ZERO } else { focus_share(r, g) };
     let redirected = passive * share;
     let kept = passive - redirected;
@@ -128,15 +130,33 @@ pub fn active(g: &GameState) -> bool {
     g.saga.timeline.is_some() && !g.saga.victory
 }
 
-/// The track is open: its quest (if any) is done.
-pub fn track_open(g: &GameState, t: &EarthTechTrack) -> bool {
-    t.requires.as_ref().is_none_or(|q| g.career.completed_quests.contains(q))
+/// The `year` trigger of scene `scene` (a track's `opens_with`): its year and timelines.
+pub fn opening_trigger(c: &Content, scene: &str) -> Option<(i64, Span)> {
+    c.scenes.iter().find(|s| s.id == scene).and_then(|s| match &s.trigger {
+        Some(SceneTrigger::Year { year, timelines }) => Some((i64::from(*year), *timelines)),
+        _ => None,
+    })
+}
+
+/// The track is open: its quest (if any) is done, and its scene (if any, 248) has come: in
+/// a timeline within the scene's span once the calendar reaches the scene's year, in every
+/// later timeline from day 0.
+pub fn track_open(r: &Rules, g: &GameState, t: &EarthTechTrack) -> bool {
+    let quest = t.requires.as_ref().is_none_or(|q| g.career.completed_quests.contains(q));
+    let scene = t.opens_with.as_deref().is_none_or(|s| {
+        let (Some((year, span)), Some(tl)) = (opening_trigger(content(), s), g.saga.timeline.as_ref()) else {
+            return false;
+        };
+        span.to.is_some_and(|to| tl.number > to)
+            || (tl.number >= span.from && super::timeline::year_of(r, tl.day) >= year)
+    });
+    quest && scene
 }
 
 /// The tracks the funnel's and Proving Grounds' Earth Tech goes to: the ticked open
 /// ones, or every open one when none is ticked (content order).
-pub fn targets(g: &GameState) -> Vec<&'static str> {
-    let open: Vec<&'static EarthTechTrack> = content().earth_tech_tracks.iter().filter(|t| track_open(g, t)).collect();
+pub fn targets(r: &Rules, g: &GameState) -> Vec<&'static str> {
+    let open: Vec<&'static EarthTechTrack> = content().earth_tech_tracks.iter().filter(|t| track_open(r, g, t)).collect();
     let ticked: Vec<&'static str> =
         open.iter().filter(|t| g.saga.earth_tech.ticked.contains(&t.id)).map(|t| t.id.as_str()).collect();
     if ticked.is_empty() { open.iter().map(|t| t.id.as_str()).collect() } else { ticked }
@@ -233,7 +253,7 @@ pub fn send(r: &Rules, g: &mut GameState) {
     let stock = g.run.resources.insert(EARTH_TECH_POINTS.to_string(), Fx::ZERO).unwrap_or(Fx::ZERO);
     // Active, times the Rationalist multiplier (Active only: passive and Focus are not).
     let stock = stock * active_mult(r, g);
-    let to = targets(g);
+    let to = targets(r, g);
     if stock > Fx::ZERO && !to.is_empty() {
         // Even shares, rounded down; the last takes the remainder, so none is lost.
         let each = stock.mul_ratio(1, to.len() as i64);
@@ -252,6 +272,7 @@ pub fn day(r: &Rules, g: &mut GameState) {
         return;
     }
     grow_passive(r, g, true);
+    grow_projects(r, g);
     send(r, g);
 }
 
@@ -264,7 +285,31 @@ pub fn gap_day(r: &Rules, g: &mut GameState) {
         return;
     }
     grow_passive(r, g, false);
+    grow_projects(r, g);
     advance(r, g);
+}
+
+/// What completed projects grant `track` a day (248: Fringe's branch project), each
+/// project's `earth_tech_per_day` times its completions; 0 while the track is closed.
+pub fn project_per_day(r: &Rules, g: &GameState, track: &str) -> Fx {
+    if !content().earth_tech_track(track).is_some_and(|t| track_open(r, g, t)) {
+        return Fx::ZERO;
+    }
+    super::projects::live_rewards_counted(g)
+        .filter_map(|(rw, n)| match rw {
+            ProjectReward::EarthTechPerDay { track: t, amount } if t == track => Some(amount.mul_int(i64::from(n))),
+            _ => None,
+        })
+        .fold(Fx::ZERO, Fx::saturating_add)
+}
+
+/// Each open track gains what completed projects grant it a day (Earth's own research,
+/// like passive: not counted as made, no Focus).
+fn grow_projects(r: &Rules, g: &mut GameState) {
+    for t in &content().earth_tech_tracks {
+        let v = project_per_day(r, g, &t.id);
+        grow(g, &t.id, v, false);
+    }
 }
 
 /// Each open track grows by `passive_per_day`, less Focus's share, plus its share of Focus
@@ -343,12 +388,12 @@ fn reach(g: &mut GameState, id: &str, forever: bool) {
 /// Reaches every upgrade whose track's points have come to it, in threshold order per
 /// track: one whose quest isn't done waits (later ones go on); a branch reached waits
 /// for its pick and holds the track's later upgrades until then.
-pub fn advance(_r: &Rules, g: &mut GameState) {
+pub fn advance(r: &Rules, g: &mut GameState) {
     if !active(g) {
         return;
     }
     for track in &content().earth_tech_tracks {
-        if !track_open(g, track) {
+        if !track_open(r, g, track) {
             continue;
         }
         let pts = points(g, &track.id);
@@ -402,10 +447,10 @@ pub fn set_funnel(r: &Rules, g: &mut GameState, percent: u32) -> Result<(), Stri
 }
 
 /// Ticks a track (its share of the funnel's and Proving Grounds' Earth Tech) or unticks it.
-pub fn set_track(g: &mut GameState, track: &str, on: bool) -> Result<(), String> {
+pub fn set_track(r: &Rules, g: &mut GameState, track: &str, on: bool) -> Result<(), String> {
     running(g)?;
     let Some(t) = content().earth_tech_track(track) else { return Err(format!("earth tech: no track {track:?}")) };
-    if !track_open(g, t) {
+    if !track_open(r, g, t) {
         return Err(format!("earth tech: {} is locked", t.name));
     }
     if on {

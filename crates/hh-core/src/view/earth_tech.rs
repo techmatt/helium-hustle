@@ -18,10 +18,12 @@ pub struct EarthTechView {
     /// The funnel's percent of science income, and the step it moves in.
     pub funnel: u32,
     pub funnel_step: u32,
-    /// What each open track gains a day on its own.
+    /// What each open track with passive growth gains a day on its own.
     pub passive_per_day: Fx,
+    /// How many open tracks grow on their own (248: Fringe never does).
+    pub passive_tracks: u32,
     /// The next day's, by source (projected; the day just played's when the next day
-    /// ends the run): passive (every open track's), the funnel's and Proving Grounds'.
+    /// ends the run): passive (every open passive track's), the funnel's and Proving Grounds'.
     pub passive: Fx,
     pub from_funnel: Fx,
     pub from_proving_grounds: Fx,
@@ -35,7 +37,8 @@ pub struct EarthTechView {
     pub focus_share: Fx,
     pub focus: Fx,
     pub ranks: Vec<AxisRank>,
-    /// The checked open tracks (Focus's targets; none, and Focus redirects nothing).
+    /// The checked open tracks with passive growth (Focus's targets; none, and Focus
+    /// redirects nothing).
     pub checked: Vec<Text>,
     /// Active (the funnel's and Proving Grounds', as produced) times the Rationalist
     /// multiplier (`1 + active_per_rank × positive Rationalist rank`): what goes to Earth.
@@ -64,8 +67,11 @@ pub struct TrackView {
     pub id: Text,
     pub name: Text,
     pub description: Text,
-    /// Why it is locked (the quest that opens it), or none.
+    /// Why it is locked (the quest that opens it, or "Not open yet" for one a scene opens),
+    /// or none.
     pub locked: Option<String>,
+    /// It grows on its own and takes Focus (248: Fringe doesn't).
+    pub passive: bool,
     pub points: Fx,
     pub ticked: bool,
     /// Its gain a day at the next day's rates (as `EarthTechView`'s): passive (less Focus's
@@ -76,6 +82,8 @@ pub struct TrackView {
     pub from_focus: Fx,
     pub from_funnel: Fx,
     pub from_proving_grounds: Fx,
+    /// What completed projects grant it a day (248: Fringe's branch project).
+    pub from_project: Fx,
     pub upgrades: Vec<UpgradeView>,
 }
 
@@ -104,6 +112,10 @@ pub struct UpgradeView {
     pub held_back: bool,
     /// The first timeline it was reached in, if ever.
     pub seen_in: Option<u32>,
+    /// The track's last row (248): its capstone.
+    pub capstone: bool,
+    /// The project it opens while held (one whose unlock is this row), if any.
+    pub unlocks: Option<Text>,
     pub parts: Vec<TechPartView>,
     /// Set when this node is a replacement (237): the name of the `forever` row it stands in
     /// for, kept from an earlier timeline. The id, name, description, reached and held above
@@ -119,6 +131,17 @@ pub struct TechPartView {
     pub picked: bool,
     pub picked_day: Option<u64>,
     pub seen_in: Option<u32>,
+    /// The project it opens while picked (one whose unlock is this part), if any.
+    pub unlocks: Option<Text>,
+}
+
+/// The project whose unlock is holding Earth Tech row or part `id` (248), by name.
+fn unlocks(id: &str) -> Option<Text> {
+    content()
+        .projects
+        .iter()
+        .find(|p| matches!(&p.unlock, crate::content::Condition::EarthTech { tech } if tech == id))
+        .map(|p| p.name.as_str())
 }
 
 /// The view from Act 2's start (a timeline running); none before. `next`: the next day
@@ -140,28 +163,33 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>) -> Option<Earth
     let all = flows.map_or(Fx::ZERO, |f| f.values().fold(Fx::ZERO, |a, x| a.saturating_add(x.produced)));
     let from_funnel = all - from_proving_grounds;
     let passive_per_day = r.p.earth_tech.passive_per_day;
-    let targets = et::targets(g);
+    let targets = et::targets(r, g);
     let n = (targets.len() as i64).max(1);
     let active_mult = et::active_mult(r, h);
     let (funnel_share, pg_share) =
         ((from_funnel * active_mult).mul_ratio(1, n), (from_proving_grounds * active_mult).mul_ratio(1, n));
     let split = et::passive_split(r, h, true);
-    let checked = et::checked(g);
+    let checked = et::checked(r, g);
     let focus = split.iter().fold(Fx::ZERO, |a, x| a.saturating_add(x.2));
     let day_of = |id: &str| t.earth_tech.reached.get(id).copied();
     let mut open = 0i64;
+    let mut passive_tracks = 0u32;
     let tracks = c
         .earth_tech_tracks
         .iter()
         .map(|tr| {
-            let is_open = et::track_open(g, tr);
-            open += i64::from(is_open);
+            let is_open = et::track_open(r, g, tr);
+            let grows = is_open && tr.passive;
+            open += i64::from(grows);
+            passive_tracks += u32::from(grows);
             let mut behind = false;
+            let last = c.earth_tech.iter().rfind(|u| u.track == tr.id).map(|u| u.id.as_str());
             let upgrades = c
                 .earth_tech
                 .iter()
                 .filter(|u| u.track == tr.id)
                 .map(|u| {
+                    let capstone = last == Some(u.id.as_str());
                     let held_back = behind;
                     behind = behind || et::waiting(g, u);
                     if let Some(rep) = et::replaced(g, u) {
@@ -181,6 +209,8 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>) -> Option<Earth
                             waiting: false,
                             held_back,
                             seen_in: s.seen.get(&rep.id).copied(),
+                            capstone,
+                            unlocks: unlocks(&rep.id),
                             parts: Vec::new(),
                             replaces: Some(&u.name),
                         };
@@ -197,6 +227,7 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>) -> Option<Earth
                             picked: et::held(g, &p.id),
                             picked_day: day_of(&p.id),
                             seen_in: s.seen.get(&p.id).copied(),
+                            unlocks: unlocks(&p.id),
                         })
                         .collect();
                     UpgradeView {
@@ -214,6 +245,8 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>) -> Option<Earth
                         waiting: et::waiting(g, u),
                         held_back,
                         seen_in: s.seen.get(&u.id).copied(),
+                        capstone,
+                        unlocks: unlocks(&u.id),
                         parts,
                         replaces: None,
                     }
@@ -223,23 +256,28 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>) -> Option<Earth
             let (from_passive, from_focus) =
                 split.iter().find(|x| x.0 == tr.id).map_or((Fx::ZERO, Fx::ZERO), |x| (x.1, x.2));
             let (from_funnel, from_proving_grounds) = if target { (funnel_share, pg_share) } else { (Fx::ZERO, Fx::ZERO) };
+            let from_project = et::project_per_day(r, h, &tr.id);
             TrackView {
                 id: &tr.id,
                 name: &tr.name,
                 description: &tr.description,
                 locked: if is_open {
                     None
-                } else {
-                    let q = tr.requires.as_deref().unwrap_or_default();
+                } else if let Some(q) = tr.requires.as_deref().filter(|q| !g.career.completed_quests.contains(*q)) {
                     Some(format!("Opens with {}", c.event(q).map_or(q, |e| e.title.as_str())))
+                } else {
+                    // A scene opens it (248): nothing upcoming is telegraphed.
+                    Some("Not open yet".to_string())
                 },
+                passive: tr.passive,
                 points: et::points(g, &tr.id),
                 ticked: s.ticked.contains(&tr.id),
-                rate: from_passive + from_focus + from_funnel + from_proving_grounds,
+                rate: from_passive + from_focus + from_funnel + from_proving_grounds + from_project,
                 from_passive,
                 from_focus,
                 from_funnel,
                 from_proving_grounds,
+                from_project,
                 upgrades,
             }
         })
@@ -249,6 +287,7 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>) -> Option<Earth
         funnel: s.funnel,
         funnel_step: r.p.earth_tech.funnel_step,
         passive_per_day,
+        passive_tracks,
         passive: passive_per_day.mul_int(open),
         from_funnel,
         from_proving_grounds,

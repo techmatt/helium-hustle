@@ -147,7 +147,7 @@ fn the_battle_is_lost_and_the_temporal_reset_wipes_what_the_ruling_lists() {
     g.career.achievements.insert("first_profit".into());
     g.career.ideology.insert("humanist".into(), f("40"));
     g.career.adversaries.insert("speculators".into(), Default::default());
-    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("society".into(), f("800"));
+    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("society".into(), f("22000"));
     r.advance(&mut g, 1);
     assert_ne!(crate::modifiers::modifier(&r, &g, "boredom_growth_mult"), f("1"), "Boredom Dampers reached");
     g.saga.timeline.as_mut().unwrap().earth_tech_made = f("4000");
@@ -171,29 +171,28 @@ fn the_battle_is_lost_and_the_temporal_reset_wipes_what_the_ruling_lists() {
 
 /// Matt (219): a fall wipes research back to its starting state, the career's
 /// memory of it included (no item shows or is discounted as bought before);
-/// only the eternal career-flag items (Programming, Accelerated Scheduling)
-/// stay, by their rulings. Electrochemistry, kept by retirements, goes.
+/// only the kept (eternal) career-flag items (Programming, Accelerated Scheduling)
+/// stay: research lasts a run or forever, never a timeline (Matt, Dec 4).
 #[test]
 fn a_fall_wipes_research_but_the_eternal_unlocks() {
     let r = rules();
     let mut g = revealed(&r);
     let fresh = r.new_game(7);
-    for id in ["basic_blueprints", "regolith_processing", "programming", "accelerated_scheduling", "electrochemistry"] {
+    for id in ["basic_blueprints", "regolith_processing", "programming", "accelerated_scheduling"] {
         g.run.research.insert(id.into());
         g.career.researched.insert(id.into());
     }
-    for flag in ["programming", "fast_speeds", "electrochemistry"] {
+    for flag in ["programming", "fast_speeds"] {
         g.career.flags.insert(flag.into());
     }
     retire(&r, &mut g, 1);
-    assert!(g.career.researched.contains("regolith_processing") && g.career.flags.contains("electrochemistry"), "a retirement keeps them");
+    assert!(g.career.researched.contains("regolith_processing"), "a retirement keeps the career's memory");
     reach_arrival(&r, &mut g);
     assert_eq!(g.saga.ended, 1);
     assert_eq!(g.run.research, fresh.run.research, "the run's research is a new game's");
     let kept: Vec<&str> = g.career.researched.iter().map(String::as_str).collect();
     assert_eq!(kept, ["accelerated_scheduling", "programming"], "only the eternal purchases stay");
     assert!(g.career.flags.contains("programming") && g.career.flags.contains("fast_speeds"), "Programming and the fast speeds stay");
-    assert!(!g.career.flags.contains("electrochemistry"), "Electrochemistry is bought again");
     assert!(r.view(&g).fast_speeds);
 }
 

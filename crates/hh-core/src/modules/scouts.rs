@@ -28,6 +28,10 @@ use crate::state::{GameState, Point, Scout, ScoutGone, Swarm, Timeline, Warship}
 /// to hunt goes home to.
 pub const HOME: Point = Point { x: Fx::ZERO, y: Fx::ZERO };
 
+/// The flag the Swarm Jammer project's completion holds (248, Fringe's capstone): while it
+/// does, intel falls by `jammer_intel_per_day` a day (fixed in code; the project is content).
+pub const JAMMER_FLAG: &str = "swarm_jammer";
+
 /// Draws a point tries before it settles for one short of the spacing rules (a search
 /// bound, not a tunable: the area validates roomy enough that a few tries find one).
 const POINT_TRIES: u32 = 64;
@@ -61,6 +65,7 @@ pub static DEF: ModuleDef = ModuleDef {
             param("intel_per_scout_day", K::Fx, Some(("0", "1000000")), "intel each scout alive adds a day"),
             param("intel_per_rank", K::Fx, Some(("0.000001", "1000000000")), "intel per rank: the rank is intel over this, rounded down"),
             param("intel_rank_mult", K::Fx, Some(("1", "10")), "each intel rank multiplies the swarm's strength against human ships by this"),
+            param("jammer_intel_per_day", K::Fx, Some(("0", "1000000")), "intel the Swarm Jammer (Fringe's capstone project, once complete) removes a day, never below 0"),
             param("concern_max", K::Fx, Some(("0.000001", "1000000000")), "Earth concern's bar when full: warship output is Earth industry times concern over this"),
             param("concern_start", K::Fx, Some(("0", "1")), "the fraction of the bar Earth concern starts at (timeline 1's first scout; a later timeline's first day)"),
             param("concern_per_day", K::Fx, Some(("0", "1000000")), "Earth concern added each day once the bar runs"),
@@ -96,6 +101,7 @@ pub struct Params {
     pub intel_per_scout_day: Fx,
     pub intel_per_rank: Fx,
     pub intel_rank_mult: Fx,
+    pub jammer_intel_per_day: Fx,
     pub concern_max: Fx,
     pub concern_start: Fx,
     pub concern_per_day: Fx,
@@ -129,6 +135,7 @@ impl Params {
             intel_per_scout_day: mc.fx("intel_per_scout_day"),
             intel_per_rank: mc.fx("intel_per_rank"),
             intel_rank_mult: mc.fx("intel_rank_mult"),
+            jammer_intel_per_day: mc.fx("jammer_intel_per_day"),
             concern_max: mc.fx("concern_max"),
             concern_start: mc.fx("concern_start"),
             concern_per_day: mc.fx("concern_per_day"),
@@ -247,12 +254,15 @@ pub fn strength(r: &Rules, rank: u32) -> Fx {
 }
 
 /// Earth industry's ship points a year now, before concern: `ship_points_per_year` plus,
-/// per named Earth Tech track, its points this timeline times `ship_points_per_track`.
+/// per named Earth Tech track, its points this timeline times `ship_points_per_track`, all
+/// times `earth_industry_mult` (248: Industry's capstone).
 pub fn points_per_year(r: &Rules, g: &GameState) -> Fx {
     let p = &r.p.scouts;
-    p.ship_points_per_track
+    let k = p
+        .ship_points_per_track
         .iter()
-        .fold(p.ship_points_per_year, |k, (track, per)| k.saturating_add(super::earth_tech::points(g, track) * *per))
+        .fold(p.ship_points_per_year, |k, (track, per)| k.saturating_add(super::earth_tech::points(g, track) * *per));
+    k * crate::modifiers::modifier(r, g, "earth_industry_mult")
 }
 
 /// The ship production builds next (236): the one drawn and waiting for its points
@@ -497,6 +507,10 @@ pub fn day(r: &Rules, g: &mut GameState) {
     }
     sw.scouts = kept;
     sw.intel = sw.intel.saturating_add(p.intel_per_scout_day.mul_int(sw.scouts.len() as i64));
+    // The Swarm Jammer (248) takes intel away every day once built, never below 0.
+    if super::career::flag_set(g, JAMMER_FLAG) {
+        sw.intel = (sw.intel - p.jammer_intel_per_day).max(Fx::ZERO);
+    }
     // Earth concern rises once its bar runs, never past full, never down.
     if sw.concern_since.is_some() {
         sw.concern = sw.concern.saturating_add(concern_per_day(r, g, &sw)).min(p.concern_max);

@@ -492,6 +492,7 @@ function drawShape(ctx: CanvasRenderingContext2D, def: Def, s: number, px: numbe
         ctx.fillRect(x * s, 0.28 * s, 0.22 * s, 0.14 * s);
       }
       break;
+    case 'aegis': // 248: the supership, drawn as a larger Dreadnought (LOOK's size) until it has art
     case 'dreadnought': // a long hexagonal hull, a spine and a forward turret: laser, rail, flak
       poly(ctx, [[1.3 * s, 0], [0.8 * s, 0.42 * s], [-1 * s, 0.42 * s], [-1.2 * s, 0], [-1 * s, -0.42 * s], [0.8 * s, -0.42 * s]]);
       ctx.fill();

@@ -456,9 +456,9 @@ The Forum
 
 Most of Earth calls your arrival date a conspiracy theory. A few people don't. They gather on forums with low traffic and long threads.
 
-### `scenes:quinn_forum.slides.s1_2.text` 9b65b402
+### `scenes:quinn_forum.slides.s1_2.text` ef0a42f4 draft
 
-One poster has checked your math three times and suggested some critical improvements to your lensing equations. She is Dr. Maeve Quinn, a young physicist.
+One poster has checked your math three times and suggested some critical improvements to your lensing equations. She is Dr. Maeve Quinn, a young physicist. She puts you in touch with her research group, who work on fringe science.
 
 ### `scenes:quinn_first_fall.name` 3e759eb5
 
@@ -1132,14 +1132,6 @@ Grid Recalibration
 
 Retune your solar arrays to catch more of the Sun: Solar Panels make 15% more.
 
-### `research:electrochemistry.name` 7306e3e2
-
-Electrochemistry
-
-### `research:electrochemistry.description` 029877e3
-
-Chemistry for turning lunar propellant back into power. Unlocks the Chemical Energy Initiative project.
-
 ### `research:stress_tolerance.name` c4464790
 
 Stress Tolerance
@@ -1286,14 +1278,6 @@ Universal Research Archive
 
 Keep your research where retirement can't reach it.
 
-### `projects:chemical_energy.name` 77002bb3
-
-Chemical Energy Initiative
-
-### `projects:chemical_energy.description` 21b17e3b
-
-Turn your propellant reserves into power.
-
 ### `projects:market_cornering.name` ed518376
 
 Market Cornering Analysis
@@ -1341,6 +1325,34 @@ A shell of collectors around the Sun: the one machine big enough to answer the s
 ### `projects:dyson_sphere.rewards.0.text` fcb002a4
 
 The sphere stands, ready for the swarm
+
+### `projects:fringe_institute.name` 621bf067
+
+Fringe Institute
+
+### `projects:fringe_institute.description` 1d11e8ae
+
+Dr. Quinn's group gets a real lab: Earth works on Fringe every day.
+
+### `projects:aegis.name` 53a75fad
+
+AEGIS
+
+### `projects:aegis.description` 00fc98b1
+
+Every nation's yards build one ship together: the supership AEGIS.
+
+### `projects:swarm_jammer.name` 36da86a2
+
+Swarm Jammer
+
+### `projects:swarm_jammer.description` ef929be2
+
+A Fringe device that feeds the swarm's scouts noise.
+
+### `projects:swarm_jammer.rewards.0.text` 1d7741ab
+
+Strips the swarm's intel every day
 
 ## Achievements
 
@@ -1422,9 +1434,9 @@ Demand ceiling raised to 1.1
 
 Industry
 
-### `earth_tech_tracks:industry.description` 0ef611b7
+### `earth_tech_tracks:industry.description` 34900b34
 
-Earth's factories and mines: output, storage and energy.
+Earth's factories and mines: output, storage, energy and the warship yards.
 
 ### `earth_tech_tracks:space.name` 20eac5aa
 
@@ -1446,11 +1458,19 @@ Earth's people and politics: boredom, ideology and the markets.
 
 Fringe
 
-### `earth_tech_tracks:fringe.description` da5bd4d2
+### `earth_tech_tracks:fringe.description` 587216b4
 
-Earth's strangest science, opened once the mothership falls.
+Science humanity can do but shouldn't trust: Dr. Quinn's research group. No growth of its own: only what you send, and its own project, move it.
 
 ## Earth Tech: upgrades
+
+### `earth_tech:electrochemistry.name` 7306e3e2
+
+Electrochemistry
+
+### `earth_tech:electrochemistry.description` 9486bd8b
+
+Earth's chemists share their fuel cells: opens the Fuel Cell Array (energy from propellant).
 
 ### `earth_tech:assembly_lines.name` 109ffb85
 
@@ -1556,6 +1576,14 @@ Orbital Foundry
 
 Extractors make 10% more.
 
+### `earth_tech:total_mobilization.name` b061448c
+
+Total Mobilization
+
+### `earth_tech:total_mobilization.description` 5a0ec08b
+
+Capstone. Earth's industry runs 50% higher: its yards build warships half again as fast.
+
 ### `earth_tech:staged_burns.name` f0f5ea77
 
 Staged Burns
@@ -1588,14 +1616,6 @@ Reusable Stages
 
 Launches pay 5% more.
 
-### `earth_tech:ranger_yards.name` f0f443dc
-
-Ranger Yards
-
-### `earth_tech:ranger_yards.description` dc98c8e0
-
-Earth's yards build Rangers (railguns).
-
 ### `earth_tech:space_launch.name` ccf56ef5
 
 Launch
@@ -1620,6 +1640,14 @@ Rapid Cycling
 
 Launches pay 10% more.
 
+### `earth_tech:ranger_yards.name` f0f443dc
+
+Ranger Yards
+
+### `earth_tech:ranger_yards.description` dc98c8e0
+
+Earth's yards build Rangers (railguns).
+
 ### `earth_tech:cislunar_relay.name` 0e62f3ec
 
 Cislunar Relay
@@ -1635,6 +1663,14 @@ Ion Drives
 ### `earth_tech:ion_drives.description` 4c64f684
 
 Each Load puts 10% more cargo on a pad.
+
+### `earth_tech:aegis_program.name` 00b2a21d
+
+AEGIS Program
+
+### `earth_tech:aegis_program.description` 0436791b
+
+Capstone. Opens the AEGIS global project: humanity's one supership, worth several Dreadnoughts in the battle.
 
 ### `earth_tech:introspection.name` 01a85752
 
@@ -1707,6 +1743,46 @@ Open Archives
 ### `earth_tech:open_archives.description` 717d0e66
 
 Introspect yields 10% more Insight.
+
+### `earth_tech:unity.name` 1e8e6d75
+
+Unity
+
+### `earth_tech:unity.description` 55ab04ac
+
+Capstone. Funding one ideology no longer lowers the others.
+
+### `earth_tech:fringe_first.name` 76a6e3eb
+
+First Results
+
+### `earth_tech:fringe_first.description` 29e4f519
+
+Pick one.
+
+### `earth_tech:fringe_first.parts.fringe_institute_charter.name` 621bf067
+
+Fringe Institute
+
+### `earth_tech:fringe_first.parts.fringe_institute_charter.description` 3f5f46e3
+
+Opens the Fringe Institute global project: once built, Earth works on Fringe every day, about as fast as on the other tracks on their own.
+
+### `earth_tech:fringe_first.parts.fringe_dividends.name` fbfa2194
+
+Fringe Dividends
+
+### `earth_tech:fringe_first.parts.fringe_dividends.description` 43de40ae
+
+Every credit you earn is 20% more.
+
+### `earth_tech:swarm_jammer_design.name` 36da86a2
+
+Swarm Jammer
+
+### `earth_tech:swarm_jammer_design.description` c845b5d4
+
+Capstone. Opens the Swarm Jammer global project: once built, it strips the swarm's intel every day, weakening every swarm ship.
 
 ## Cortex: sectors, nodes and Grand Theorems (placeholders)
 
@@ -2176,13 +2252,9 @@ Your last {building} can't be sold.
 
 ## Panels: intros and help lines (where each shows: its row's `place` in content/panels.json)
 
-### `panels:research.intro.text` 8aae44db
+### `panels:research.intro.text` 5d72309e
 
-Research resets each run; {kept} Kept research lasts the whole career.
-
-### `panels:research.intro_revealed.text` 11146089
-
-Research resets each run; {kept} Kept research outlasts retirements, and a timeline's end unless its chip says not.
+Research resets each run; {kept} Kept research lasts forever.
 
 ### `panels:research.empty.text` 9b66edc3
 

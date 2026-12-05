@@ -18,8 +18,8 @@ the mock. Rulings: [rulings/ui-views.md](../rulings/ui-views.md),
 - **The player does nothing once battle is joined.** What humanity built decides it.
 - **The fleet comes from two factors**, industry a day and combat strength, over the
   build-up; humanity builds automatically, each ship drawn from the unlocked types (236).
-- **Eight ship types, 5 small and 3 big**, each with a fixed armament; abilities have a kind,
-  strength, target count and reach. Within a size the abilities sum to one budget.
+- **Eight drawn ship types, 5 small and 3 big** (big AEGIS, 248: undrawn), each with a fixed
+  armament; abilities have a kind, strength, target count and reach. Within a size the abilities sum to one budget.
 
 ## The model
 

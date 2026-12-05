@@ -65,12 +65,12 @@ pub struct EarthTechRead {
     pub control_peak: Fx,
 }
 
-fn earth_tech_read(g: &hh_core::GameState) -> Vec<(String, u32, u32, Fx)> {
+fn earth_tech_read(r: &hh_core::Rules, g: &hh_core::GameState) -> Vec<(String, u32, u32, Fx)> {
     use hh_core::modules::earth_tech as et;
     let c = hh_core::content::content();
     c.earth_tech_tracks
         .iter()
-        .filter(|t| et::track_open(g, t))
+        .filter(|t| et::track_open(r, g, t))
         .map(|t| {
             let rows: Vec<_> = c.earth_tech.iter().filter(|u| u.track == t.id).collect();
             let reached = rows
@@ -89,7 +89,7 @@ fn earth_tech_read(g: &hh_core::GameState) -> Vec<(String, u32, u32, Fx)> {
 
 fn intervening(g: &hh_core::GameState) -> bool {
     g.saga.earth_tech.funnel > 0
-        || !hh_core::modules::earth_tech::checked(g).is_empty()
+        || !g.saga.earth_tech.ticked.is_empty()
         || g.run.buildings.get("proving_grounds").is_some_and(|h| h.owned > 0)
 }
 
@@ -174,13 +174,17 @@ fn send_earth_tech(s: &mut Session, percent: u32, pg: u32) {
         return;
     }
     if s.state.saga.earth_tech.funnel != percent {
-        let _ = s.apply(&Action::SetEarthTechFunnel { percent });
+        // A percent off the funnel's step is refused at parse time (248).
+        s.apply(&Action::SetEarthTechFunnel { percent }).expect("a percent in the funnel's steps");
     }
     let _ = s.apply(&Action::Research { research: "proving_grounds_charter".into() });
+    // Short of land, it buys all the land one needs at once (248: one land a tick lost the race
+    // with the player's own building, so the Proving Grounds rarely came).
     if s.state.run.buildings.get("proving_grounds").map_or(0, |h| h.owned) < pg
         && s.apply(&Action::Buy { building: "proving_grounds".into() }).is_err()
-        && s.apply(&Action::BuyLand).is_ok()
     {
+        let need = hh_core::content::content().building("proving_grounds").map_or(0, |b| b.land as i64);
+        while s.state.amount("land") < Fx::from_int(need) && s.apply(&Action::BuyLand).is_ok() {}
         let _ = s.apply(&Action::Buy { building: "proving_grounds".into() });
     }
 }
@@ -199,7 +203,7 @@ impl Watch for Falls {
         let before = snapshot(&s.state);
         // Read up to the arrival's day (the waves after it fight on for a while).
         if s.state.saga.timeline.as_ref().is_some_and(|t| t.day <= t.arrival) {
-            self.earth_tech.tracks = earth_tech_read(&s.state);
+            self.earth_tech.tracks = earth_tech_read(&s.rules, &s.state);
             self.earth_tech.intervened |= intervening(&s.state);
             self.earth_tech.made = s.state.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.earth_tech_made);
             self.earth_tech.control = hh_core::modules::earth_tech::focus_share(&s.rules, &s.state);
@@ -347,7 +351,18 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         }
     }
     let config = load_config(&config)?;
-    let spec = live::spec(&player, &ideology).map_err(Fail::Usage)?;
+    if let Some((p, _)) = send {
+        // The funnel moves in its steps: 25 with steps of 10 would be refused and read as 0%.
+        let step = config.module("earth_tech").map_or(1, |m| m.int("funnel_step").max(1)) as u32;
+        if p > 100 || p % step != 0 {
+            return usage(format!("--earth-tech: PERCENT must be a multiple of {step}, 0 to 100, not {p}"));
+        }
+    }
+    let mut spec = live::spec(&player, &ideology).map_err(Fail::Usage)?;
+    if send.is_some() && spec.starts_with("generalist") {
+        // The sending player saves for the Proving Grounds Charter first (248).
+        spec.push_str(if spec.contains(':') { ",charter=1" } else { ":charter=1" });
+    }
     let c = career_sending(&config, seed, &spec, want, max_ticks, send).map_err(Fail::Check)?;
     if json {
         return Ok(serde_json::to_string_pretty(&c).expect("serializes"));

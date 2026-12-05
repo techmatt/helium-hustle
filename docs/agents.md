@@ -137,7 +137,8 @@ project). At each look:
   `stale_days`; labs and Fund move those most looks, so boredom ends most runs.
 
 **Special cases** (`generalist/cases.rs`; it names no building, command or research
-elsewhere; `hh-sim agents` prints the table, each row with its why). Rows copied from the
+elsewhere; `hh-sim agents` prints the table, each row with its why; a `Never` row, 248's
+Fuel Cells, is not bought even as a maker). Rows copied from the
 expert (222) are behaviors, never its counts or days, and frozen: nothing regenerated per
 rules revision (the players as a pair, [rulings/sim-players.md](rulings/sim-players.md)).
 

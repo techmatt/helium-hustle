@@ -171,7 +171,7 @@
     "earth_tech": {
       "variant": "placeholder",
       "params": {
-        "passive_per_day": "0.025",
+        "passive_per_day": "0.77",
         "funnel_step": 10,
         "focus_per_rank": "0.0025",
         "rationalist_active_per_rank": "0.025"
@@ -198,13 +198,14 @@
         "intel_per_scout_day": "1",
         "intel_per_rank": "5475",
         "intel_rank_mult": "1.1",
+        "jammer_intel_per_day": "6",
         "concern_max": "10000",
         "concern_start": "0.1",
         "concern_per_day": "0.1",
         "concern_per_rank": { "nationalist": "1" },
         "concern_per_scout_day": "10",
         "ship_points_per_year": "1200",
-        "ship_points_per_track": { "industry": "1" },
+        "ship_points_per_track": { "industry": "0.0325" },
         "yard_years": "4",
         "fight_seconds_per_day": "0.0075",
         "travel_per_speed": "0.35"

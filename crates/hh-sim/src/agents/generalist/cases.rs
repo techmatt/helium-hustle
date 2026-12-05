@@ -15,6 +15,8 @@ pub enum Case {
     /// Never buy `building` for the bit of everything (it may still fix a bottleneck or
     /// be a quest's ask).
     Skip { building: &'static str, why: &'static str },
+    /// Never buy `building`, not even as a bottleneck's or an energy maker (248).
+    Never { building: &'static str, why: &'static str },
     /// Research `id` next once the objective's own research is done (or there is none),
     /// ahead of cheaper ones: from science made, bought only when it is cheap. The open rows
     /// are taken in content order, not this table's (222: table order played worse).
@@ -47,6 +49,7 @@ pub const CASES: &[Case] = &[
     Case::Stock { res: "ice", at_least: 16, why: "a Fabricator or an Electrolysis asks for ice before anything makes it: buy 16 early" },
     Case::Skip { building: "microwave_receiver", why: "dear and only useful with its Buy Power command, which the generalist never runs" },
     Case::Skip { building: "arbitrage_engine", why: "a market tool the generalist never plays" },
+    Case::Never { building: "fuel_cell", why: "eats propellant, every launch's fuel: bought for its energy it starved shipping (248: Act 2 credits about halved, Proving Grounds never afforded)" },
     Case::Research { id: "recreation_dome_blueprints", why: "the Recreation Dome raises the boredom cap, so a run lasts long enough for a rank" },
     Case::Project { id: "blueprint_archive", why: "the expert's run 1: blueprints kept across retirements, so a rank run opens on labs and Fund at once" },
     Case::Earner { command: "run_simulations", why: "the expert's credits: no boredom a step where Sell Cloud Compute adds some, so a run lasts and earns far longer; its ice from extractors" },
@@ -119,7 +122,12 @@ pub fn cortex_path() -> &'static [&'static str] {
 
 /// Whether the bit of everything skips `building`.
 pub fn skipped(building: &str) -> bool {
-    CASES.iter().any(|c| matches!(c, Case::Skip { building: b, .. } if *b == building))
+    never(building) || CASES.iter().any(|c| matches!(c, Case::Skip { building: b, .. } if *b == building))
+}
+
+/// Whether the generalist never buys `building` (a [`Case::Never`] row).
+pub fn never(building: &str) -> bool {
+    CASES.iter().any(|c| matches!(c, Case::Never { building: b, .. } if *b == building))
 }
 
 /// The table as text, a row a line (`hh-sim agents`, docs/agents.md).
@@ -130,6 +138,7 @@ pub fn table() -> String {
             Case::Stock { res, at_least, why } => format!("stock {res} >= {at_least}: {why}"),
             Case::MakeOnceShipping { res, why } => format!("make {res} once shipping: {why}"),
             Case::Skip { building, why } => format!("skip {building}: {why}"),
+            Case::Never { building, why } => format!("never buy {building}: {why}"),
             Case::Research { id, why } => format!("research {id} early: {why}"),
             Case::Project { id, why } => format!("fund {id} first: {why}"),
             Case::Earner { command, why } => format!("earn by {command}: {why}"),
@@ -151,7 +160,7 @@ mod tests {
         for case in super::CASES {
             match case {
                 super::Case::Stock { res, .. } | super::Case::MakeOnceShipping { res, .. } => assert!(c.resources.iter().any(|r| r.id == *res), "{res}"),
-                super::Case::Skip { building, .. } => assert!(c.building(building).is_some(), "{building}"),
+                super::Case::Skip { building, .. } | super::Case::Never { building, .. } => assert!(c.building(building).is_some(), "{building}"),
                 super::Case::Research { id, .. } => assert!(c.research.iter().any(|r| r.id == *id), "{id}"),
                 super::Case::Project { id, .. } => assert!(c.projects.iter().any(|p| p.id == *id), "{id}"),
                 super::Case::Earner { command, .. } => assert!(c.command(command).is_some(), "{command}"),

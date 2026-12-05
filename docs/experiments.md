@@ -134,7 +134,7 @@ boredom by source.
 less (release, one thread; no rollouts; what a search of the expert's strategies costs:
 [strategies.md](strategies.md)). **Act 2:** `hh-sim timelines --timelines 2` (the skilled
 player through a fall into timeline 2, the read an Act 2 item needs; with Earth Tech's rows
-reached at each arrival, 237; `--earth-tech P,N` sends P% and keeps N Proving Grounds, 246) about 7 s. A run-1 question needs only run 1:
+reached at each arrival, 237; `--earth-tech P,N` sends P% and keeps N Proving Grounds, 246; P a `funnel_step` multiple, 248) about 7 s. A run-1 question needs only run 1:
 `--skills skilled --runs 1`; `--axes a,b` narrows further. Change one
 thing a read: 131 tested bank, cap-rate funding and gating together and three reads went to
 untangling them (one variant deadlocked every career). A paired before/after uses the same

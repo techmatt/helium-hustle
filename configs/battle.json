@@ -37,7 +37,12 @@
       { "kind": "burst", "strength": "60", "targets": 4, "reach": "110", "period": 4 } ] },
     { "id": "ark", "name": "Ark", "size": "big", "hull": "1500", "speed": "40", "cost": "16700", "abilities": [
       { "kind": "repair", "strength": "90", "targets": 6, "reach": "230", "period": 10 },
-      { "kind": "burst", "strength": "120", "targets": 5, "reach": "130", "period": 4 } ] }
+      { "kind": "burst", "strength": "120", "targets": 5, "reach": "130", "period": 4 } ] },
+    { "id": "aegis", "name": "AEGIS", "size": "big", "hull": "9000", "speed": "35", "cost": "250000", "abilities": [
+      { "kind": "beam", "strength": "450", "targets": 1, "reach": "280", "period": 1 },
+      { "kind": "rail", "strength": "270", "targets": 2, "reach": "560", "period": 30 },
+      { "kind": "burst", "strength": "180", "targets": 8, "reach": "140", "period": 4 },
+      { "kind": "repair", "strength": "60", "targets": 4, "reach": "230", "period": 10 } ] }
   ],
   "enemies": [
     { "id": "drone", "name": "Drone", "hull": "36", "speed": "130", "boss": false, "scout": false, "abilities": [
@@ -79,8 +84,8 @@
     "start": ["picket", "cutter"],
     "draw": {
       "placeholder": true,
-      "weight": { "picket": "1", "cutter": "1", "hornet": "1", "tender": "1", "ranger": "1", "carrier": "1", "dreadnought": "1", "ark": "1" },
-      "track_boost": "0.002"
+      "weight": { "picket": "1", "cutter": "1", "hornet": "1", "tender": "1", "ranger": "1", "carrier": "1", "dreadnought": "1", "ark": "1", "aegis": "0" },
+      "track_boost": "0.000065"
     }
   },
   "counters": {
@@ -93,7 +98,8 @@
       "ranger": { "drone": "0.6", "lancer": "0.6", "mothership": "1.6", "scout": "1.6", "surveyor": "1.6" },
       "carrier": { "drone": "1.6", "lancer": "0.6", "mothership": "0.6", "scout": "0.6", "surveyor": "0.6" },
       "dreadnought": { "drone": "0.6", "lancer": "1.6", "mothership": "1.6", "scout": "0.6", "surveyor": "0.6" },
-      "ark": { "drone": "1.6", "lancer": "0.6", "mothership": "0.6", "scout": "0.6", "surveyor": "0.6" }
+      "ark": { "drone": "1.6", "lancer": "0.6", "mothership": "0.6", "scout": "0.6", "surveyor": "0.6" },
+      "aegis": { "drone": "1", "lancer": "1.6", "mothership": "1.6", "scout": "1", "surveyor": "1" }
     }
   },
   "pairs": {

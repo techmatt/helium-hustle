@@ -115,14 +115,11 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   on the amber accent; the icon shows done or not; a side quest with no reward of its own would have none (none does today).
 - **Kept research (Matt, 2026-11-28; 140).** Kept (legacy) research stands out: a gold left
   edge, a faint gold tint, and a small gold **∞** chip where ✓ Done sits, reading "✓ ∞ Kept"
-  once bought; hovering it: "Kept across retirements: bought once for the whole career." The
-  Research header reads "Research resets each run; ∞ Kept research lasts the whole career."
-  with the chip inline. It replaces the ◆ scope icon on research cards (projects and Story
-  keep theirs: default, 140). Retirement and timeline legacy look alike for now. No kept
-  item's description repeats it ("Bought once for the whole career" dropped). *From the
-  reveal (default, 219):* a fall wipes non-eternal kept research ([act2.md](act2.md)), so the
-  header reads "... outlasts retirements, and a timeline's end unless its chip says not." and
-  such an item's hover (Electrochemistry) "Kept across retirements, but not a timeline's end."
+  once bought; hovering it: "Kept forever: bought once for the whole career." The Research
+  header reads "Research resets each run; ∞ Kept research lasts forever." (Matt, Dec 4;
+  message 8082: research lasts a run or forever) with the chip inline. It replaces the ◆
+  scope icon on research cards (projects and Story keep theirs: default, 140). No kept
+  item's description repeats it ("Bought once for the whole career" dropped).
 - **Buildings sections (Matt, 2026-11-28; 140).** Core, then **Capacity** (Battery, Storage
   Depot, Recreation Dome with its Nationalist tag; the former Storage), then the rest in
   content order. The order is the UI's; the rows keep their content order. *Packed by fit

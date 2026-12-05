@@ -128,26 +128,6 @@ fn unlocks_are_staggered() {
     assert!(!shown(&r, &g).contains(&"process_telemetry") && !shown(&r, &g).contains(&"accelerated_scheduling"));
 }
 
-/// Electrochemistry shows once Projects is open and 8 Solar Panels are owned (Matt, 140: 8
-/// Solar Panels alone no longer do), and is bought, never granted.
-#[test]
-fn electrochemistry_waits_for_projects_and_8_solar_panels() {
-    let r = rules();
-    let mut g = r.new_game(1);
-    g.run.enabled_panels.insert(crate::modules::research::RESEARCH_PANEL.into());
-    let shown = |g: &GameState| r.view(g).research.iter().any(|x| x.id == "electrochemistry" && x.visible);
-    own(&mut g, "solar_panel", 8);
-    assert!(!g.run.enabled_panels.contains("projects"));
-    assert!(!shown(&g), "8 Solar Panels without Projects");
-    g.run.enabled_panels.insert("projects".into());
-    assert!(shown(&g), "Projects open and 8 Solar Panels");
-    // Shown by holdings, never granted by the story's progress.
-    crate::modules::research::grant_flags_due(&mut g);
-    assert!(!g.career.flags.contains("electrochemistry"));
-    own(&mut g, "solar_panel", 7);
-    assert!(!shown(&g), "Projects open, 7 Solar Panels");
-}
-
 /// Research groups reveal by this run's triggers, items bought before included: run 2's
 /// day 0 shows Blueprints and (Friends in High Places active) Political Influence and Programming only;
 /// the Lab's groups follow its Research Lab, Market Analysis its speculators.
@@ -427,8 +407,7 @@ fn playtest_batch_1_reads_as_ruled() {
     assert!(g.career.flags.contains("research_lab"));
     let sides: Vec<_> = r.view(&g).side_quests.iter().map(|s| (s.id, s.parent)).collect();
     assert_eq!(sides, [("qfull_cluster", Some("qfull_load"))]);
-    // A retirement: in run 2 the four stay open from day 0 (Chemical Energy waits on
-    // Electrochemistry, 130).
+    // A retirement: in run 2 the four stay open from day 0.
     g.run.enabled_panels.insert("retirement".into());
     r.apply(&mut g, &Action::Retire).unwrap();
     assert_eq!(g.career.run_number, 2);
@@ -437,8 +416,6 @@ fn playtest_batch_1_reads_as_ruled() {
     assert!(g.run.enabled_panels.contains("projects"));
     r.advance(&mut g, 1);
     assert_eq!(open(&g), ["blueprint_archive", "foundation_grant", "lunar_cartography", "conditional_logic"]);
-    g.career.flags.insert("electrochemistry".into());
-    assert_eq!(open(&g), ["blueprint_archive", "foundation_grant", "lunar_cartography", "chemical_energy", "conditional_logic"]);
     // A retirement before Friends in High Places still opens Projects with three of them.
     let mut g = r.new_game(2);
     g.career.retirements = 1;

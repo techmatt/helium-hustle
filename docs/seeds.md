@@ -38,6 +38,9 @@ refit's fresh singles and drawn mixes at intel rank 5, and timeline 1's own flee
 3939-3950 (242: `axes` and its three-run follow, before and after only Fund moves ideology),
 3951-3974 (245: `axes` skilled and medium per axis, old and new rank thresholds),
 3975-3982 (246: `timelines` passive alone 3975-3978 and one Proving Grounds 3979-3982; the
-calendar-only timeline 1 fleet on all eight).
+calendar-only timeline 1 fleet on all eight), 3983-3988 (248: `timelines --timelines 2`,
+passive alone and `--earth-tech 20,2`, and timeline 1's fleet at the arrival; then the
+generalist's Fuel Cell A/B), 3989-3994 (248: the same read on the generalist that never buys
+Fuel Cells).
 
-Next free: 3983
+Next free: 3995

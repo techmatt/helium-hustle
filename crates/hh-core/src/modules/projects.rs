@@ -253,7 +253,22 @@ fn complete(g: &mut GameState, p: &Project) {
         g.run.project_rates.remove(&p.id);
     }
     grant_starting_research(g);
+    grant_ships(g, p);
     g.note("project", &p.id);
+}
+
+/// A completed project's `ship` rewards join the timeline's fleet, once, at Earth (248:
+/// AEGIS). Not rebuilt if lost; a fall takes it with the fleet.
+fn grant_ships(g: &mut GameState, p: &Project) {
+    let Some(t) = g.saga.timeline.as_mut() else { return };
+    let d = t.day;
+    for rw in &p.rewards {
+        if let ProjectReward::Ship { ship } = rw {
+            let hull = super::arrival::full_hull(ship);
+            let home = super::scouts::HOME;
+            t.swarm.ships.push(crate::state::Warship { kind: ship.clone(), from: home, at: home, depart: d, land: d, target: None, hull });
+        }
+    }
 }
 
 /// A scenario's start: the project counts as completed (once) in its scope,

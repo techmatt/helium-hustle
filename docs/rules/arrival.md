@@ -78,7 +78,7 @@ the fast role goes to light, quick types, not a big hull:
 | swarm | Picket, Tender, Carrier, Ark |
 | line | Cutter |
 | line and fast | Hornet |
-| line and heavy | Dreadnought |
+| line and heavy | Dreadnought, AEGIS (248) |
 | heavy and fast | Ranger |
 
 Every wave fields swarm, line and fast (a Scout or Surveyor in each since 236), wave 3 heavy

@@ -63,7 +63,7 @@ use super::{amount, at_cap, axis_knob, cap, command_unlocked, credits_price, rol
 
 pub mod cases;
 
-pub const KNOBS: &[&str] = &["commit", "min_gap", "max_gap", "stale_days", "patience", "payback", "fund_share", "tool_at", "tool_procs", "acts"];
+pub const KNOBS: &[&str] = &["commit", "min_gap", "max_gap", "stale_days", "patience", "payback", "fund_share", "tool_at", "tool_procs", "acts", "charter"];
 
 /// The main program's slot, the Fund program's and the boredom tool's.
 const MAIN: u32 = 0;
@@ -112,6 +112,8 @@ pub struct Generalist {
     tool_at: i64,
     /// The most processors the tool command takes.
     tool_procs: u32,
+    /// Saves science for the Proving Grounds Charter first (`charter=1`, 248).
+    charter: bool,
     income: Income,
     run: u32,
     /// The run day the progress signature last changed, and the signature.
@@ -139,6 +141,7 @@ impl Generalist {
             fund_share: k.get("fund_share", 50).clamp(0, 100),
             tool_at: k.get("tool_at", 33).clamp(0, 100),
             tool_procs: k.get("tool_procs", 1).clamp(0, 64) as u32,
+            charter: k.get("charter", 0) > 0,
             income: Income::default(),
             run: 0,
             moved: (0, Vec::new()),
@@ -188,12 +191,18 @@ impl Generalist {
         want.min(spare)
     }
 
-    /// Buys the next research ([`next_research`]) while it can.
-    fn research(p: &mut Player, focus: Option<&str>) -> bool {
+    /// Buys the next research ([`next_research`]) while it can; with `charter` (248: `hh-sim
+    /// timelines --earth-tech`'s player, who keeps Proving Grounds; strategy, not a rule),
+    /// the Earth Tech maker's charter first while it shows and a science maker is owned,
+    /// saving for it (before one, saving starves the science that pays for it).
+    fn research(p: &mut Player, focus: Option<&str>, charter: bool) -> bool {
         let mut any = false;
+        let (lab, wanted) = (roles::maker("science"), roles::earth_tech_charter());
         loop {
             let v = p.view();
-            let pick = next_research(v, focus).filter(|(_, c)| amount(v, "science") >= *c).map(|(id, _)| id.to_string());
+            let labs = v.building(lab).is_some_and(|b| b.owned > 0);
+            let first = if charter && labs { v.research.iter().find(|r| r.id == wanted && r.visible && !r.done).map(|r| (r.id, r.cost)) } else { None };
+            let pick = first.or_else(|| next_research(v, focus)).filter(|(_, c)| amount(v, "science") >= *c).map(|(id, _)| id.to_string());
             let Some(research) = pick else { return any };
             if p.apply(&Action::Research { research }).is_err() {
                 return any;
@@ -652,7 +661,7 @@ impl Agent for Generalist {
         self.aim = aim(p.view());
         let aim = self.aim.clone();
         let focus = self.focus(p.view());
-        Self::research(p, focus);
+        Self::research(p, focus, self.charter);
         let target = self.build(p, &aim);
         if target.is_none() && !matches!(aim, Aim::Build(_)) {
             self.note = format!("{aim:?}: funding");
@@ -784,7 +793,7 @@ fn reachable(v: &View, b: &BuildingView) -> bool {
 fn cheapest_maker(v: &View, res: &str) -> Option<String> {
     v.buildings
         .iter()
-        .filter(|b| b.unlocked && !b.at_limit && reachable(v, b) && b.produces.get(res).is_some_and(|x| *x > Fx::ZERO))
+        .filter(|b| b.unlocked && !b.at_limit && !cases::never(b.id) && reachable(v, b) && b.produces.get(res).is_some_and(|x| *x > Fx::ZERO))
         .min_by_key(|b| Generalist::worth(v, b))
         .map(|b| b.id.to_string())
 }
@@ -859,7 +868,7 @@ fn resolve<'a>(v: &'a View, id: &'a str) -> &'a str {
     let uses = b.upkeep.get("energy").copied().unwrap_or(Fx::ZERO);
     // (Energy sitting at its cap is spare enough, whatever the content rates say.)
     if uses > Fx::ZERO && spare_energy(v) < uses && !at_cap(v, "energy") {
-        if let Some(m) = v.buildings.iter().filter(|x| x.unlocked && !x.at_limit && x.produces.get("energy").is_some_and(|e| *e > Fx::ZERO) && x.upkeep.keys().all(|r| r == "energy" || owns_maker(v, r))).min_by_key(|x| Generalist::worth(v, x)) {
+        if let Some(m) = v.buildings.iter().filter(|x| x.unlocked && !x.at_limit && !cases::never(x.id) && x.produces.get("energy").is_some_and(|e| *e > Fx::ZERO) && x.upkeep.keys().all(|r| r == "energy" || owns_maker(v, r))).min_by_key(|x| Generalist::worth(v, x)) {
             if m.id != id {
                 return m.id;
             }
@@ -923,7 +932,7 @@ fn chain_maker(v: &View, res: &str) -> Option<String> {
     if let Some(m) = cheapest_maker(v, res) {
         return Some(m);
     }
-    let m = v.buildings.iter().filter(|b| b.unlocked && !b.at_limit && b.produces.get(res).is_some_and(|x| *x > Fx::ZERO)).min_by_key(|b| Generalist::worth(v, b))?;
+    let m = v.buildings.iter().filter(|b| b.unlocked && !b.at_limit && !cases::never(b.id) && b.produces.get(res).is_some_and(|x| *x > Fx::ZERO)).min_by_key(|b| Generalist::worth(v, b))?;
     m.cost.keys().filter(|r| *r != "credits").find_map(|r| cheapest_maker(v, r).filter(|_| !owns_maker(v, r)))
 }
 

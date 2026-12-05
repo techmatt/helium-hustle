@@ -128,15 +128,14 @@ export function ScopeIcon({ keep }: { keep: Keep }) {
   );
 }
 
-/** What hovering a kept research item's chip says (Matt, 140). From the swarm's reveal an item
- * a timeline's end takes (`keep` legacy then: Electrochemistry, 219) says so instead. */
-export const KEPT_LINE = 'Kept across retirements: bought once for the whole career.';
-export const KEPT_TIMELINE_LINE = "Kept across retirements, but not a timeline's end.";
+/** What hovering a kept research item's chip says (Matt, 140; Dec 4: research lasts a run or
+ * forever, never a timeline). */
+export const KEPT_LINE = 'Kept forever: bought once for the whole career.';
 
-/** Kept (legacy) research's gold ∞ chip: alone on a card not bought yet and in the Research
- * header line, `✓ ∞ Kept` once bought. Retirement and timeline legacy read alike for now. */
-export function KeptChip({ done = false, timeline = false }: { done?: boolean; timeline?: boolean }) {
-  const line = timeline ? KEPT_TIMELINE_LINE : KEPT_LINE;
+/** Kept research's gold ∞ chip: alone on a card not bought yet and in the Research header
+ * line, `✓ ∞ Kept` once bought. */
+export function KeptChip({ done = false }: { done?: boolean }) {
+  const line = KEPT_LINE;
   return (
     <span class={`kept-chip${done ? ' done' : ''}`} data-testid="kept-chip" title={line} aria-label={done ? `Done. ${line}` : line}>
       {done ? '✓ ∞ Kept' : '∞'}

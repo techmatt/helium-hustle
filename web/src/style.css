@@ -4596,3 +4596,9 @@ button.go:hover:not(:disabled) {
   height: 100%;
   background: #f5a524;
 }
+
+/* Earth Tech capstones (248): each track's last node, larger, with a gold ring and a tag. */
+.et-n.et-capstone .et-socket { transform: scale(1.25); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--cat) 60%, #ffd35f)); }
+.et-n.et-capstone .et-nname { font-weight: 700; }
+.et-capstone-tag { color: #ffd35f; }
+.et-no-passive { font-style: italic; }

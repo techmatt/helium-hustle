@@ -30,6 +30,7 @@ is refused), so one set of conditions serves quests and projects. Today's rows u
 | `quest_active` | the quest is active now or completed in any run |
 | `research_completed` | the item is bought this run ([research.md](research.md)) |
 | `flag_set` | the flag holds: a career flag, or a live `flag` reward's (below) |
+| `earth_tech` | the timeline holds the Earth Tech upgrade or picked part `tech` (248: Fringe Institute, AEGIS, Swarm Jammer) |
 
 **Cost and the most a day.** The first completion costs `costs`. A repeatable row
 (`repeat: {cost_growth}`) multiplies every cost by `cost_growth` once per completion so
@@ -74,6 +75,10 @@ at 0), and `n` times each starting building; the others live once (no row repeat
   what the card says it gives.
 - `starting_research`: research items counted as bought at completion and from day 0 of
   every run while live ([research.md](research.md)).
+- `earth_tech_per_day`: `amount` × completions a day to Earth Tech `track` while it is
+  open, gap days too, not counted as made ([earth_tech.md](earth_tech.md); 248).
+- `ship`: one warship of type `ship` joins the timeline's fleet at Earth at completion,
+  once, not rebuilt if lost ([scouts.md](scouts.md); 248, AEGIS).
 - `boredom_modifiers`: `base_rate_mult` multiplies boredom growth (stacking as a
   multiplier, [boredom.md](boredom.md)); `command_boredom` replaces the named commands' flat
   boredom per execution ([commands.md](commands.md)).
@@ -83,8 +88,9 @@ at 0), and `n` times each starting building; the others live once (no row repeat
 
 A building gated on a project (`requires: {"type": "project"}`, [economy.md](economy.md))
 follows the project's scope: it is buildable while the project counts as completed, so a
-timeline's end takes it away with the completion. Microwave Receiver and Fuel Cell Array
-are gated so; their projects' rewards lists are empty.
+timeline's end takes it away with the completion. Microwave Receiver is gated so; its
+project's rewards list is empty. (Fuel Cell Array is gated on the `electrochemistry` flag,
+an Industry Earth Tech row's since 248.) Every Act 2 project is timeline-scoped (Matt, Dec 4).
 
 **What the player sees.** Each project's view carries its unlock and its rewards as text,
 written by the engine from the row (a gated building shows as "Opens ..."); the Projects
@@ -120,7 +126,7 @@ capped at its resource's most); a project not open (or completed) makes it fail
 
 ## Content
 
-`content/projects.json`: 12 rows, all `timeline` (the Dyson Sphere among them: draft,
+`content/projects.json`: 14 rows, all `timeline` (the Dyson Sphere among them: draft,
 [timeline.md](timeline.md)), each with `scope`, `unlock`, `costs`,
 `rewards` (none repeats yet; no row has `min_days`); names and descriptions are the Godot
 placeholders but for the draft rows (049): Conditional Logic (1,000 credits and 500 science;
@@ -138,9 +144,7 @@ because the skilled player did not finish the Telescope reasonably easily in run
 ([rulings/projects.md](../rulings/projects.md)). Titanium, circuits and science sit under the
 sanity floor (twice the largest cost of that resource among Act 1's other projects), which
 for the Telescope is a reported check, not a bound. Progress carries across runs within a
-timeline. Chemical Energy Initiative (2,000 credits, 2,000 propellant,
-1,000 ice) is offered once the research Electrochemistry is bought (its career flag
-`electrochemistry`, [research.md](research.md)). Blueprint Archive (draft: 2,000 credits and 300 science):
+timeline. Blueprint Archive (draft: 2,000 credits and 300 science):
 its `starting_research`
 reward has Basic and Advanced Blueprints bought from the start of every run of the timeline,
 and its `research_discount` (0.8, category Blueprints) makes every Blueprints item bought in

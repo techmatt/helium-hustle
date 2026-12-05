@@ -1,6 +1,5 @@
 [
-  {"id": "research.intro", "place": "Research panel, under the title after the science held, before the swarm's reveal", "text": "Research resets each run; {kept} Kept research lasts the whole career.", "vars": ["kept"]},
-  {"id": "research.intro_revealed", "place": "Research panel, under the title after the science held, from the swarm's reveal", "text": "Research resets each run; {kept} Kept research outlasts retirements, and a timeline's end unless its chip says not.", "vars": ["kept"]},
+  {"id": "research.intro", "place": "Research panel, under the title after the science held", "text": "Research resets each run; {kept} Kept research lasts forever.", "vars": ["kept"]},
   {"id": "research.empty", "place": "Research panel, with nothing shown", "text": "Nothing to research yet."},
   {"id": "commands.intro", "place": "Commands panel, under the title", "text": "Commands run only from programs (right): each assigned processor runs one step a day. Adding goes to Program {program}.", "vars": ["program"]},
   {"id": "programs.empty", "place": "Program tab (right column), a program with no lines", "text": "Empty. Add commands from the Commands panel; each processor runs one step a day."},

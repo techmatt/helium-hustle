@@ -95,6 +95,7 @@ export const LOOK: Record<string, { color: string; trim: string; size: number }>
   carrier: { color: '#4f8ff0', trim: '#cfe2ff', size: 33 },
   dreadnought: { color: '#b8c6dc', trim: '#ffffff', size: 38 },
   ark: { color: '#47c46a', trim: '#d4ffe0', size: 32 },
+  aegis: { color: '#e8d27a', trim: '#ffffff', size: 52 },
   drone: { color: '#ff4d3d', trim: '#ff9a8a', size: 7 },
   lancer: { color: '#ff8a3d', trim: '#ffd2a8', size: 13.5 },
   mothership: { color: '#5a0f14', trim: '#ff4d3d', size: 60 },

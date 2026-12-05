@@ -22,7 +22,7 @@ export function Research({ s }: { s: Store }) {
       <p class="muted">
         <ResChip v={v} id="science" /> {held(sci?.amount ?? '0')} Science ({perDay(sci?.per_day ?? '0')}).{' '}
         {/* From the reveal a timeline's end takes all research but the eternal kept items (219). */}
-        <PanelLine id={v.saga.revealed ? 'research.intro_revealed' : 'research.intro'} vars={{ kept: <KeptChip /> }} />
+        <PanelLine id="research.intro" vars={{ kept: <KeptChip /> }} />
       </p>
       {shown.length === 0 && (
         <p class="muted">
@@ -90,7 +90,7 @@ export function ResearchCard({ v, r, fresh }: { v: View; r: ResearchView; fresh:
         <ResearchChip id={r.id} category={r.category} title={r.category} />
         <h3>{r.name}</h3>
         {/* Kept research: the gold ∞ chip where ✓ Done sits, `✓ ∞ Kept` once bought (140). */}
-        {r.keep ? <KeptChip done={r.done} timeline={v.saga.revealed && r.keep === 'legacy'} /> : r.done && <span class="ok">✓ Done</span>}
+        {r.keep ? <KeptChip done={r.done} /> : r.done && <span class="ok">✓ Done</span>}
       </div>
       <p class="desc">{r.description}</p>
       {needs && !r.done && <p class="muted small">Needs {name(v, needs)} first.</p>}

@@ -57,13 +57,15 @@ fn same_start_same_battle() {
 /// (and hull matches), so variety is in how a ship fights. Repair counts double (209's
 /// departure: at one for one, a fleet of tenders alone won the middle stage's sweep, a dull
 /// fight). Costs differ: they track each type's worth in the arrival battle (233,
-/// rules/arrival.md).
+/// rules/arrival.md). The types production draws only: AEGIS (248), the one supership a
+/// project builds (draw weight 0), is deliberately far above any budget.
 const REPAIR_WEIGHT: i64 = 2;
 #[test]
 fn a_size_shares_one_budget() {
     let r = rules();
+    let drawn = |s: &&crate::battle::config::ShipType| r.cfg.warships.draw.weight.get(&s.id).is_some_and(|w| *w > Fx::ZERO);
     for size in [Size::Small, Size::Big] {
-        let of: Vec<_> = r.cfg.ships.iter().filter(|s| s.size == size).collect();
+        let of: Vec<_> = r.cfg.ships.iter().filter(|s| s.size == size).filter(drawn).collect();
         let weight = |a: &crate::battle::config::Ability| if a.kind == AbilityKind::Repair { REPAIR_WEIGHT } else { 1 };
         let sum = |s: &crate::battle::config::ShipType| s.abilities.iter().map(|a| a.strength.mul_int(weight(a))).sum::<Fx>();
         for s in &of {
@@ -71,8 +73,10 @@ fn a_size_shares_one_budget() {
             assert_eq!(s.hull, of[0].hull, "{}'s hull", s.id);
         }
     }
-    let count = |size| r.cfg.ships.iter().filter(|s| s.size == size).count();
-    assert_eq!((count(Size::Small), count(Size::Big)), (5, 3), "five small types and three big");
+    let count = |size| r.cfg.ships.iter().filter(|s| s.size == size).filter(drawn).count();
+    assert_eq!((count(Size::Small), count(Size::Big)), (5, 3), "five small types and three big drawn");
+    let aegis = r.cfg.ships.iter().find(|s| s.id == "aegis").expect("AEGIS");
+    assert!(!drawn(&aegis), "AEGIS is never drawn");
     let kinds: std::collections::BTreeSet<AbilityKind> =
         r.cfg.ships.iter().flat_map(|s| s.abilities.iter().map(|a| a.kind)).collect();
     assert_eq!(kinds.len(), 5, "every ability kind in use");

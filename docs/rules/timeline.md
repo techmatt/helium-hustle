@@ -74,8 +74,8 @@ rank, swarm strength and scouts. Then:
   (persistent, global) projects with every reward and building they give, `if` and the
   Archive's Blueprints included (a super timeline keeps `timeline` projects). Research goes
   back to its start (`research::timeline_reset`, 219): the career's `researched` empties
-  and each career-flag item's flag is cleared, but for an `eternal` item (Programming,
-  Accelerated Scheduling: purchase and flag kept; Electrochemistry is not). The calendar
+  but for the `eternal` career-flag items (Programming, Accelerated Scheduling: purchase and
+  flag kept; every kept item is eternal since message 8082). The calendar
   starts over in a new timeline, and with it its Earth Tech (but `forever` upgrades,
   earth_tech.md) and its scouts, intel and warships ([scouts.md](scouts.md)). Funding never survives (it is the run's). The Cortex's setup goes
   with the career, and the run's Insight with the run ([cortex.md](cortex.md)).

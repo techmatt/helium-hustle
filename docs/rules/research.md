@@ -36,7 +36,7 @@ falls back) can't be bought until it holds again.
 
 **Price** in science: `cost` (ideology ranks don't touch it), and the row's `also`, other
 resources it costs beside science (at most two, checked at load; 246: Deep Core Survey's 40
-regolith, Grid Recalibration's 80 energy: under the base caps, as the price is paid at once), paid at purchase and short of any, not buyable.
+regolith, Grid Recalibration's 15 titanium: under the base caps, as the price is paid at once), paid at purchase and short of any, not buyable.
 Only the science price is discounted. If the item was bought
 in an earlier run, each live `research_discount` project reward whose
 `category` is null or the item's multiplies the price by its `mult`, in content order
@@ -90,13 +90,11 @@ count as bought from day 0 of every run while the project counts as completed ([
   visible once `swarm_revealed` is set, so from Act 2) sets `fast_speeds`, a career flag a
   timeline's end keeps: the view's `fast_speeds` opens the 50x and 200x game speeds in the UI
   (display only; no rule reads it; the web Cheats menu's toggle, on by default, offers them too).
-  Electrochemistry (1,000 science, category *Extraction*, visible once Projects is open and
-  8 Solar Panels are owned in the run, granted copies included; Matt, 130 and 140) sets
-  `electrochemistry`, which unlocks the Chemical Energy Initiative project
-  ([projects.md](projects.md)). Shown by this run's holdings, it is never granted by
-  `grant_flags_due`. Programming and Accelerated Scheduling are `eternal`; Electrochemistry
-  is not: a timeline's end clears its flag and it is bought again (219). The UI marks
-  every career-flag item with the gold ∞ Kept chip.
+  Research lasts a run or forever, never a timeline (Matt, Dec 4; message 8082): every
+  career-flag item is `eternal` (the content check refuses one that isn't), so Programming and
+  Accelerated Scheduling keep purchase and flag through a timeline's end. Electrochemistry is
+  an Industry Earth Tech row since 248 ([earth_tech.md](earth_tech.md)). The UI marks every
+  career-flag item with the gold ∞ Kept chip.
 
 A purchase of research (as of a building or land) sets the run's `last_purchase`.
 
@@ -123,11 +121,10 @@ Every number is on the content rows: costs, visibility thresholds and effect val
 
 ## Content
 
-`content/research.json`: 26 rows, each with `cost`, optional `also`, optional `requires`, optional `effect`,
+`content/research.json`: 25 rows, each with `cost`, optional `also`, optional `requires`, optional `effect`,
 `visible_when`, `reveal_when`, a `category` and a placeholder `description`. A group (a
 category) is revealed by its rows' `reveal_when`, a trigger of this run (the same on each row,
-but for Recreation Dome Blueprints and Electrochemistry, in Extraction but revealed always:
-Projects open and its 8 Solar Panels gate it, before any Lab):
+but for Recreation Dome Blueprints):
 
 | Group | Revealed |
 |---|---|
@@ -149,7 +146,7 @@ Research Lab is built) the Recreation Dome, through those buildings' `requires`
 | First retirement (flag `retired`) | Daydreaming (Dream Protocols) and Thought Experiments (300 science, *Self-Maintenance*: Theorize, [commands.md](commands.md)); Stress Tolerance and Efficient Dreaming once it is bought |
 | Market Awareness bought | Speculator Analysis and Trade Promotion; Shipping Efficiency at 10 shipments |
 | Quest 1.5 Friends in High Places starts | Geopolitical Intelligence, Programming |
-| 1.5 completes | Overclock Protocols; Overclock Boost and Grid Recalibration (100 science and 80 energy: Solar Panels ×1.15) once it is bought |
+| 1.5 completes | Overclock Protocols; Overclock Boost and Grid Recalibration (100 science and 15 titanium: Solar Panels ×1.15) once it is bought |
 | The Projects panel open, its group revealed | Deep Core Survey (150 science and 40 regolith, *Extraction*: extractors ×1.25) |
 | 1.6 Deep Space Telescope completes | Novelty Simulation (draft, [timeline.md](timeline.md)) |
 | Flag `swarm_revealed` (Act 2) | Accelerated Scheduling (above); Proving Grounds Charter (250, *Blueprints*, no effect: the Proving Grounds' `requires`, [earth_tech.md](earth_tech.md)) |

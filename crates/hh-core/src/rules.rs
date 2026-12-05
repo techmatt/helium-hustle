@@ -147,7 +147,7 @@ impl Rules {
             Action::Retire => career::retire_action(self, &mut h),
             Action::Cheat { cheat } => crate::cheat::apply(self, &mut h, cheat),
             Action::SetEarthTechFunnel { percent } => earth_tech::set_funnel(self, &mut h, *percent),
-            Action::SetEarthTechTrack { track, on } => earth_tech::set_track(&mut h, track, *on),
+            Action::SetEarthTechTrack { track, on } => earth_tech::set_track(self, &mut h, track, *on),
             Action::EarthTechPick { upgrade, part } => earth_tech::pick(self, &mut h, upgrade, part),
             Action::SetResetPlan { program, loadout } => timeline::set_reset_plan(&mut h, *program, *loadout),
             Action::Deposit { resource } => timeline::deposit(&mut h, resource),
