@@ -38,10 +38,10 @@ Split from [act2.md](act2.md) in 248, that page near the size margin. The rules 
   timeline 2, add only about half of one track; filling a track in Act 2 needs many talent
   points and other boosts. Rough heuristics, not exact targets. Kept bar: ship unlocks spread
   along the tracks, each track's second ship row past its first half (passive reaching
-  Introspection went with the row, 258). *(default, 248)* Met by
-  moving thresholds and passive, the Proving Grounds kept; the measure is `hh-sim timelines
-  --earth-tech 20,2` (skilled, a 20% funnel and two Proving Grounds, the Charter bought
-  first) in timeline 2.
+  Introspection went with the row, 258). *(default, 248)* The
+  measure is `hh-sim timelines --earth-tech 20,2` (skilled, a 20% funnel and two Proving
+  Grounds, the Charter bought first) in timeline 2; 248's read fell short (8-22% of a track),
+  258's track scale (below) lands it near half.
 - **Track scale (Matt, Dec 5; 255, then 258).** Tracks end at **100,000** (258; 255 had
   50,000, from 84,000). Every in-track relation scales with them: row thresholds (ship yards,
   ship tech, Electrochemistry, capstones, each ×2 in 258), passive (0.92 a day, so Earth alone

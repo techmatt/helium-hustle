@@ -153,6 +153,9 @@ first; it finds the fork in one step (248 spent ~45 min of A/B builds before try
 Every read of another tree runs from that tree's root (*Paths*, above): a base binary run in
 the branch's worktree reads the branch's `configs/` and may fail to load them.
 
+**Judge an A/B on the bar's own number**, not a proxy (248's Fuel Cells barely moved
+credits but cut the sends 20×).
+
 **A sim-player change is read for every tier, not just its target.** The builder and the
 author are shared, and a loss can show only on a fresh seed (154: one plan-run player lost
 Lunar Cartography on 3172 alone). The quick read is the three tiers' careers side by side:
