@@ -137,5 +137,6 @@ battle model: [ui/battle.md](../ui/battle.md).
   mock keeps its own panel.
 - **The Resonator (Matt, Dec 5; 256, parked P1).** The swarm's mothership is named the
   Resonator everywhere the game names it (its ship name, the quest, the scenes, the Space and
-  battle screens); The First Kill scene (timeline 1's first scout destroyed) names it. Code
+  battle screens); The First Kill scene names it, played once a career at the first scout
+  destroyed in play in any timeline (Matt, Dec 5; 261). Code
   ids stay `mothership`.

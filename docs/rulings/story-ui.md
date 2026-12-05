@@ -58,7 +58,8 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
   the whole scene, so fades go through black, never the game UI. A scene plays alone, after any quest pair or one-off due on the same tick (172). At a
   boundary the ending quest's completion modal still plays first; the objective modal takes
   the act's first quest's story as its summary and its goal, replacing that quest's intro
-  (Matt, 2026-11-29, 172). Drafted scene text carries `"draft": true` on its slide, never a
+  (Matt, 2026-11-29, 172); an objective's `image` (a scene panel) shows over its text in place
+  of the quest's picture (261: Act 2's Countdown). Drafted scene text carries `"draft": true` on its slide, never a
   DRAFT in the text. Act 1 is named "First Light" (Matt, 172); a card shows "Act N: <its
   act's name>" from acts.json, which names the design doc's five acts (174); a row's own
   title only where it differs. A slide with no painting is a

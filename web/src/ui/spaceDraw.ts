@@ -1,7 +1,9 @@
 // The Space screen's field (241): one fixed, close framing of Earth, the Moon off to one
 // side, the swarm's scouts and Earth's warships, drawn with Matt's picked art
-// (`src/assets/space/<id>.webp`: `space_art` for Earth, the Moon and Earth's ships,
-// `swarm_art` for the swarm; cut by experiments/results/241_space_view_rework/cut_sprites.py).
+// (`src/assets/space/<id>.webp`: `space_art` for Earth, the Moon and Earth's ships, cut by
+// experiments/results/241_space_view_rework/cut_sprites.py with `swarm_art`'s Resonator;
+// the crystal Scout, Surveyor, Drone and Lancer and AEGIS from `first_contact_art_r1`/`_r2`,
+// cut by experiments/results/261_wire_first_contact_art/cut.py).
 // Display only: where each unit is, where it heads and when come from the engine's `swarm`
 // view (points round Earth, the days a trip departs and lands). What is drawn on top is
 // the client's: the tween along a trip, a scout's slow drift round its point while it
@@ -42,7 +44,7 @@ const SHOWN: Record<string, number> = {
   ranger: 80,
   carrier: 150,
   dreadnought: 170,
-  aegis: 230,
+  aegis: 340, // 261: twice the Dreadnought (Matt: humanity's one supership)
   ark: 160,
   drone: 36,
   lancer: 64,

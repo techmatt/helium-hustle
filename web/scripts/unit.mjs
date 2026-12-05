@@ -333,6 +333,10 @@ edits += 4;
   const both = tellPages({ ...inAct, story: [done1, done2] }, 'play', jump, opts);
   assert.deepEqual(both.map((p) => [p.quest, p.kind]), [['q1', 'payoff'], ['act2', 'slide'], ['act2', 'slide'], ['q2', 'story'], ['q2', 'payoff'], ['q3', 'story']], 'a jump across: completion, scene, then the rest');
   assert.deepEqual(scenePages(scenes[0]).at(-1).picture, null);
+  // 261: an objective's own painting (a scene panel) replaces its quest's picture.
+  const painted = scenePages({ ...scenes[1], picture: 'quest_pic', panel: 'countdown' }).at(-1);
+  assert.deepEqual([painted.picture, painted.panel], [null, 'countdown'], "an objective's panel replaces its quest's picture");
+  assert.deepEqual(scenePages({ ...scenes[1], picture: 'quest_pic', panel: null }).at(-1).picture, 'quest_pic');
   edits += 1;
 }
 
@@ -392,6 +396,22 @@ edits += 4;
   assert.deepEqual(tellPages(view(1, 2), 'play', l, cal(2150)), []);
   assert.deepEqual(beatPages(scenes[1]).map((p) => p.slide.id), ['a', 'b']);
   assert.deepEqual(anyScenePages(scenes[2]).map((p) => p.kind), ['story']);
+  // A kill beat (261, Matt): the first scout destroyed in any timeline, once a career; a
+  // timeline whose kill passed unplayed (the autopilot) leaves it to the next.
+  const fk = [beat('first_kill', { on: 'scout_kills', kills: { from: 1, to: 1 }, timelines: { from: 1 } }, ['k1', 'k2'])];
+  const kv = (timeline, destroyed) => ({ ...view(timeline - 1, timeline), swarm: { waves: 1, destroyed } });
+  const k = newTold();
+  tellPages(kv(1, 0), 'load', k, opts({ scenes: fk }));
+  assert.deepEqual(tellPages(kv(1, 1), 'play', k, opts({ scenes: fk, pilot: true })), [], 'timeline 1: the autopilot kill');
+  assert.deepEqual(tellPages(kv(2, 0), 'play', k, opts({ scenes: fk })), []);
+  assert.deepEqual(tellPages(kv(2, 1), 'play', k, opts({ scenes: fk })).map((p) => p.quest), ['first_kill', 'first_kill'], "timeline 2's first kill: the beat");
+  assert.deepEqual(tellPages(kv(3, 0), 'play', k, opts({ scenes: fk })), []);
+  assert.deepEqual(tellPages(kv(3, 1), 'play', k, opts({ scenes: fk })), [], 'once a career');
+  // Cheats' Play scene (the id alone) doesn't use it up.
+  const c = newTold();
+  tellPages(kv(1, 0), 'load', c, opts({ scenes: fk }));
+  c.scenes.add('first_kill');
+  assert.deepEqual(tellPages(kv(1, 1), 'play', c, opts({ scenes: fk })).map((p) => p.quest), ['first_kill', 'first_kill'], 'after a cheat preview: the real kill still plays it');
   edits += 1;
 }
 

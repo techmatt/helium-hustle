@@ -81,7 +81,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   build table row G; replaces 225's named sites).** One fixed, close framing: no camera moves,
   no big empty starfield; Earth fills a large part of the frame, the Moon off to one side, every
   place a scout can go inside the frame. Ships big and real, the picked sprites (`space_art`;
-  the swarm's from `swarm_art`), each type readable at a glance. Nothing extra unless useful:
+  the swarm's from `swarm_art`, since 261 crystal: [art.md](art.md)), each type readable at a glance. Nothing extra unless useful:
   no labeled places (L1-L5, high and low orbit) or rings. **Scouts move to random points:** a
   scout drifts slowly round a random point near Earth for a few months, visibly not still, then
   darts swiftly to a new point away from it; Earth's ships hunt it wherever it goes, still

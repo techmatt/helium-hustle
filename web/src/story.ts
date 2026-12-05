@@ -38,7 +38,8 @@ export interface StoryPage {
   project?: { id: string; rewards: string[]; costs: Amounts };
   /** An act scene's slide (`kind: 'slide'`; `quest` is the scene's id). */
   slide?: SlideView;
-  /** A modal beat's painting (a scene panel's stem, art.tsx `scenePanel`), over its text. */
+  /** A modal beat's or an objective modal's painting (a scene panel's stem, art.tsx
+   * `scenePanel`), over its text. */
   panel?: string;
 }
 
@@ -137,7 +138,17 @@ export function projectPages(p: ProjectDoneView): StoryPage[] {
  * replaces that quest's intro. */
 export function scenePages(s: SceneView): StoryPage[] {
   const slides: StoryPage[] = s.slides.map((l) => ({ quest: s.id, title: l.title, kind: 'slide', text: l.text, picture: null, slide: l }));
-  const objective: StoryPage = { quest: s.quest, title: s.title, kind: 'story', text: s.summary.join('\n\n'), task: s.goal || undefined, picture: s.picture ?? null, arrival: s.arrival || undefined };
+  // 261: an objective's own painting (a scene panel) replaces its quest's picture.
+  const objective: StoryPage = {
+    quest: s.quest,
+    title: s.title,
+    kind: 'story',
+    text: s.summary.join('\n\n'),
+    task: s.goal || undefined,
+    picture: s.panel ? null : (s.picture ?? null),
+    panel: s.panel ?? undefined,
+    arrival: s.arrival || undefined,
+  };
   return [...slides, objective];
 }
 
@@ -179,13 +190,25 @@ export function beatKey(id: string, occasion: string): string {
   return `${id}@${occasion}`;
 }
 
+/** A kill beat already played at a kill this career (261): played (its id) and one of its
+ * kill occasions come. Cheats' Play scene alone (the id, no occasion) doesn't count, nor an
+ * occasion passed unplayed (the autopilot, a load: no id). */
+function killBeatPlayed(id: string, t: Told): boolean {
+  if (!t.scenes.has(id)) return false;
+  const at = beatKey(id, 't');
+  for (const k of t.scenes) if (k.startsWith(at)) return true;
+  return false;
+}
+
 function inSpan(n: number, s: Span): boolean {
   return n >= s.from && (s.to == null || n <= s.to);
 }
 
 /** The big beats due now (215), each once an occasion: a year beat once a timeline, when
  * the calendar (`calendarYear`) reaches its year in a timeline in its span; a fall beat at
- * each fall in its span (counted from the last redraw's `falls`). Only in play: a load, a
+ * each fall in its span (counted from the last redraw's `falls`); a scouts beat at each wave
+ * in its span, once a timeline; a scout-kills beat at a kill in its span, once a career
+ * (261: until played, each timeline in its span gets its own chance). Only in play: a load, a
  * scenario's start or a new game marks what has come as come, playing nothing. Under the
  * autopilot nothing plays and nothing counts as seen, but the occasion passes. A played
  * beat's id joins `t.scenes` (Story's Scenes lists it). */
@@ -223,8 +246,9 @@ function beatsDue(
     } else if (tr?.on === 'scouts' && timeline != null && inSpan(timeline, tr.timelines)) {
       // Each wave of scouts this timeline (225), once.
       for (let n = 1; n <= waves; n++) if (inSpan(n, tr.waves)) come(s, `t${timeline}w${n}`);
-    } else if (tr?.on === 'scout_kills' && timeline != null && inSpan(timeline, tr.timelines)) {
-      // Each scout Earth destroys this timeline, once.
+    } else if (tr?.on === 'scout_kills' && timeline != null && inSpan(timeline, tr.timelines) && !killBeatPlayed(s.id, t)) {
+      // Each scout Earth destroys this timeline, once; and a kill beat plays once a career
+      // (261, Matt: the First Kill comes in whichever timeline first destroys a scout).
       for (let n = 1; n <= kills; n++) if (inSpan(n, tr.kills)) come(s, `t${timeline}k${n}`);
     }
   }

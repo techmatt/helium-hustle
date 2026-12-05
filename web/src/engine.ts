@@ -580,6 +580,8 @@ export interface SceneView {
   picture: string | null;
   /** The objective modal shows the arrival's date as a UI line (258). */
   arrival: boolean;
+  /** The objective modal's painting, a scene panel's stem, in place of `picture` (261). */
+  panel: string | null;
 }
 
 export interface AchievementView {

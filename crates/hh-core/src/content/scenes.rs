@@ -130,6 +130,10 @@ pub struct Objective {
     /// amendment 8409: narrative carries no digits).
     #[serde(default)]
     pub arrival: bool,
+    /// A painting over the modal's text in place of the quest's picture: a scene panel's
+    /// stem, as a slide's `image` (261: Act 2's Countdown). Empty for none.
+    #[serde(default)]
+    pub image: String,
 }
 
 /// A scene as the UI shows it: every text filled in.
@@ -153,6 +157,9 @@ pub struct SceneView {
     pub picture: Option<String>,
     /// The objective modal shows the arrival's date (`Objective::arrival`, 258).
     pub arrival: bool,
+    /// The objective modal's painting, a scene panel's stem (`Objective::image`, 261), shown
+    /// in place of `picture`.
+    pub panel: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -251,6 +258,7 @@ impl Content {
                     goal: q.map_or(String::new(), |e| e.goal.clone()),
                     picture: q.and_then(|e| e.picture.clone()),
                     arrival: s.objective.as_ref().is_some_and(|o| o.arrival),
+                    panel: s.objective.as_ref().map(|o| o.image.clone()).filter(|i| !i.is_empty()),
                 }
             })
             .collect()
@@ -318,6 +326,7 @@ impl Content {
             need(q.is_some_and(|e| e.is_chain() && !e.goal.is_empty()), format!("{w}: objective {:?} is not a chain quest with a goal", o.quest));
             need(self.act_of(&o.quest) == Some(act), format!("{w}: objective {:?} is not in act {act}", o.quest));
             need(o.paragraphs.is_empty() != o.text.is_empty(), format!("{w}: an objective's summary is its quest's paragraphs or its own text, one of them"));
+            need(o.image.is_empty() || stem(&o.image), format!("{w}: objective image is not a plain stem"));
             for &n in &o.paragraphs {
                 need(self.passage(&o.quest, n).is_some(), format!("{w}: no paragraph {n} in {:?}'s story", o.quest));
             }

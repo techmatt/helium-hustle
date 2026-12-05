@@ -9,6 +9,9 @@ bounds), is scaled so its longest side is twice 240's display size (crisp on a 2
 and is written as `web/src/assets/space/<id>.webp` (alpha kept). Also writes
 `out/241_space_view_rework/sprites_sheet.png`, every sprite at 240's display size on the
 battle's dark space, to check the cut. Needs Pillow, numpy, scipy.
+
+Since 261 the Scout, Surveyor, Drone and Lancer (and AEGIS) are the crystal picks cut by
+experiments/results/261_wire_first_contact_art/cut.py: rerun that after this one.
 """
 import importlib.util
 from pathlib import Path
