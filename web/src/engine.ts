@@ -586,6 +586,9 @@ export interface RunStats {
   buildings_built: number;
   research_completed: number;
   peak_energy: Fx;
+  best_launch: Fx;
+  /** Cargo every launch carried this run, by good (absent while none). */
+  shipped?: Amounts;
   produced: Amounts;
 }
 
@@ -644,6 +647,8 @@ export interface TimelineView {
   earth_tech: { tracks: Record<string, Fx>; reached: Record<string, number> };
   /** This timeline's scouts, intel and warships (raw state; the view's `swarm` reads it). */
   swarm: unknown;
+  /** Its runs, chart samples and milestones so far (243). */
+  chronicle: Chronicle;
 }
 
 /** A scout gone (hh-core `state::ScoutGone`): `destroyed`, `escaped`, or (in a timeline's
@@ -680,6 +685,55 @@ export interface TimelineEnd {
   scouts: ScoutGone[];
   /** Insight held when it ended (the Insight record's measure, 223). */
   insight: Fx;
+  /** Its runs, chart samples and milestones (243). */
+  chronicle: Chronicle;
+}
+
+/** A moment on a timeline's run bar (hh-core `state::When`, 243): a calendar day, or in
+ * timeline 1's Act 1 a day of Act 1's own (runs and gaps; `Chronicle.act1_days` long). */
+export interface When {
+  day: number;
+  act1?: boolean;
+}
+
+/** One run on the bar (hh-core `state::RunMark`); `end` null while it plays. */
+export interface RunMark {
+  run: number;
+  start: When;
+  end: When | null;
+  days: number;
+  credits: Fx;
+  he3: Fx;
+  shipments: number;
+  best_launch: Fx;
+  peak_energy: Fx;
+  buildings: number;
+  /** `retired`, `forced_retirement`, or the timeline's outcome; null while it plays. */
+  ended: string | null;
+}
+
+/** A chart sample (hh-core `state::Sample`): ideology empty (absent) inside a gap. */
+export interface ChartSample {
+  day: number;
+  earth_tech: Fx;
+  fleet: Fx;
+  credits: Fx;
+  ideology?: Record<string, Fx>;
+}
+
+/** A milestone (hh-core `state::PinMark`): its log kind and id. */
+export interface PinMarkView {
+  at: When;
+  kind: string;
+  id: string;
+}
+
+/** What the Timeline view draws of one timeline (hh-core `state::Chronicle`, 243). */
+export interface Chronicle {
+  act1_days?: number;
+  runs: RunMark[];
+  samples: ChartSample[];
+  pins: PinMarkView[];
 }
 
 /** The timeline records (hh-core `view::RecordsView`, 216) and what each does now. */
@@ -881,6 +935,8 @@ export interface SagaView {
   arrival_year: number | null;
   /** The calendar's first year (every later timeline starts on it). */
   start_year: number;
+  /** The year timeline 1's calendar starts in (Act 1 spans the years before). */
+  act2_year: number;
   days_per_year: number;
   /** Years a retirement costs. */
   retire_years: Fx;
@@ -905,6 +961,12 @@ export interface SagaView {
   super_tachyon: Fx;
   /** Why Begin Super Timeline can't apply now (null: it can). */
   super_blocker: string | null;
+  /** The year a retirement now comes back online in (null: no retirement possible). */
+  back_online_year: number | null;
+  /** Each chronicle pin's name and what it opened, keyed `kind:id` (243). */
+  pins: Record<string, { name: string; opened: string }>;
+  /** The chart's figures now: the Timeline view's live point. */
+  chart_now: ChartSample | null;
 }
 
 /** hh-core's `View` (crates/hh-core/src/view.rs). */

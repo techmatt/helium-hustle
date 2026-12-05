@@ -1541,8 +1541,7 @@ async function everyPanel() {
   const shownProjects = await evaluate(`[...document.querySelectorAll('[data-panel="projects"] .card.project')].map((c) => (c.classList.contains('locked') || /Locked:/.test(c.textContent) ? '!' : '') + c.dataset.id)`);
   check(shownProjects.every((id) => !id.startsWith('!')), `Projects shows no locked card: ${shownProjects.join(', ')}`);
   // Before the swarm's reveal no player-facing text names a timeline (096).
-  // The cheats-only mock tile (179: Timeline) aside: a debug view, not the game's (204).
-  const said = await evaluate(`(() => { const b = document.body.cloneNode(true); b.querySelectorAll('.nav-tile[data-nav="timeline_view"]').forEach((t) => t.remove()); document.body.after(b); const t = b.innerText; b.remove(); return t; })()`);
+  const said = await evaluate(`document.body.innerText`);
   check(!/timeline/i.test(said), 'nothing on the page names a timeline before the reveal');
   await evaluate(`[...document.querySelectorAll('.card.project[data-id="market_cornering"] button[title^="Fund at the most"]')].forEach((b) => b.click())`);
   await waitFor(`/Done in \\d+ days/.test(document.querySelector('.card.project[data-id="market_cornering"]')?.textContent ?? '')`, 'days to done', 5000);
@@ -1550,9 +1549,9 @@ async function everyPanel() {
   check(/Done in 17 days/.test(fundedText), `a funded project shows its days to done: ${(fundedText.match(/Done in \d+ days?/) ?? ['none'])[0]}`);
   await shot('projects-funded');
   const tiles = await evaluate(`[...document.querySelectorAll('.nav-tile')].map((t) => t.dataset.nav)`);
-  // The Programs tile opens a takeover (section 10), not a panel; so do Earth Tech's (224)
-  // and the cheats-only Timeline mock tile (179; 204: e2e waited for a timeline_view panel).
-  for (const id of tiles.filter((t) => !['programs', 'timeline_view', 'earth_lab'].includes(t))) {
+  // The Programs tile opens a takeover (section 10), not a panel; so do Earth Tech's (224),
+  // Space's (225) and the Timeline's (243).
+  for (const id of tiles.filter((t) => !['programs', 'timeline', 'earth_lab', 'space'].includes(t))) {
     await panel(id);
     const text = await evaluate(`document.querySelector('[data-panel="${id}"]').textContent.length`);
     check(text > 20, `panel ${id} opens (${text} chars)`);

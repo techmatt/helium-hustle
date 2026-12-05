@@ -2252,18 +2252,6 @@ Retiring ends this run: buildings, resources, research (but for items marked as 
 
 What persists: quests, achievements, global projects, career bests, saved programs (Load, in each program tab), {programming}ideology (faded by the years away), adversaries and everything you have seen.
 
-### `panels:timeline.intro.text` 68832668
-
-A swarm is coming, on a date the Deep Space Telescope's data gave. Each retirement costs {years} years. When the swarm arrives its battle is lost, Earth falls and the mind goes back to its first moment: a new timeline begins in {start_year}, toward the same date. The best timelines' records pass down.
-
-### `panels:timeline.none.text` 7861bfb9
-
-No timeline yet.
-
-### `panels:timeline.no_past.text` bd3ce633
-
-None yet.
-
 ### `panels:timeline.summary_same.text` 215c48fc
 
 No record improved this timeline: what passes down is as it was.

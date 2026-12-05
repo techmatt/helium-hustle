@@ -139,7 +139,11 @@ fn start_timeline(r: &Rules, g: &mut GameState, number: u32, super_timeline: boo
     let arrival = arrival.max(day + 1);
     let mut t = Timeline { number, day, arrival, strength, earth_tech_made: Fx::ZERO, super_timeline, ..Default::default() };
     super::scouts::timeline_start(r, &mut t);
+    if number == 1 {
+        t.chronicle = crate::chronicle::act1_handover(g);
+    }
     g.saga.timeline = Some(t);
+    crate::chronicle::timeline_start(g);
     g.note("timeline", &format!("timeline_{number}"));
 }
 
@@ -158,6 +162,7 @@ pub fn tick(r: &Rules, g: &mut GameState) {
     }
     super::earth_tech::day(r, g);
     g.saga.timeline.as_mut().expect("started above").day += 1;
+    crate::chronicle::day(r, g, false);
     super::scouts::day(r, g);
     let t = g.saga.timeline.as_ref().expect("started above");
     if !t.battle.begun && (t.day < t.arrival || !arrive(r, g)) {
@@ -242,6 +247,7 @@ fn timeline_end(r: &Rules, g: &GameState, outcome: &str) -> TimelineEnd {
         swarm_strength: super::scouts::strength(r, super::scouts::rank(r, t.swarm.intel)),
         scouts: super::scouts::record(&t.swarm, t.day),
         insight: g.amount(super::cortex::INSIGHT),
+        chronicle: t.chronicle.clone(),
     }
 }
 
@@ -253,6 +259,7 @@ fn timeline_end(r: &Rules, g: &GameState, outcome: &str) -> TimelineEnd {
 /// quests and flags, the library (programs and loadouts), achievements and what
 /// it has seen; the timeline records pass down from `history`.
 fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
+    crate::chronicle::run_end(g, outcome);
     let end = timeline_end(r, g, outcome);
     let number = end.number;
     g.saga.history.push(end);
@@ -386,6 +393,7 @@ pub fn on_retire(r: &Rules, g: &mut GameState) {
     while g.saga.timeline.as_ref().expect("checked above").day < to {
         super::earth_tech::gap_day(r, g);
         g.saga.timeline.as_mut().expect("checked above").day += 1;
+        crate::chronicle::day(r, g, true);
         super::scouts::day(r, g);
     }
     let t = g.saga.timeline.as_ref().expect("checked above");

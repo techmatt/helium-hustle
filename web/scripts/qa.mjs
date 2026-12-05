@@ -97,7 +97,7 @@ const FAST = 10;
  * (HH_AUTOPLAY=skilled|medium|casual: cheats on, Off and On again every 3 minutes). */
 const AUTOPLAY = process.env.HH_AUTOPLAY ?? '';
 /** Nav tiles that open a takeover (`[data-takeover]`), not a `data-panel`. */
-const TAKEOVER_TILES = ['programs', 'timeline_view', 'earth_lab', 'space'];
+const TAKEOVER_TILES = ['programs', 'timeline', 'earth_lab', 'space'];
 /** HH_ACT2=only: each pass plays only the Act 2 phase (227). */
 const ACT2_ONLY = process.env.HH_ACT2 === 'only';
 /** Run 1's speed: 10x by default; 3 plays it as a person would (about 3 minutes to a shipment). */
@@ -526,9 +526,8 @@ async function pass(seed, width, theme, others = []) {
       return knownFrame('the first panel after Story');
     }
     if (id === 'story' && !storySeen) storySeen = 'pending';
-    // A tile that opens a takeover, not a panel: Programs, Earth Tech (224), and with cheats
-    // on the Timeline mock view (179; 204: qa waited for a `timeline_view` panel and its
-    // pass stopped there).
+    // A tile that opens a takeover, not a panel: Programs, Earth Tech (224), Space (225) and
+    // the Timeline (243).
     if (!TAKEOVER_TILES.includes(id)) return page.panel(id);
     if (!(await exists(`[data-takeover="${id}"]`))) await click(`.nav-tile[data-nav="${id}"]`, `open ${id}`);
     await waitFor(`!!document.querySelector('[data-takeover="${id}"]')`, `the ${id} view`, 3000);

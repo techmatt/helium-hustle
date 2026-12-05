@@ -7,7 +7,7 @@ import { inPanelOrder, panelEntries } from '../src/ui/resourceOrder.ts';
 import { navSlots } from '../src/ui/navSlots.ts';
 import { fillParts, fillText, rowById } from '../src/panelText.ts';
 import { DRAWN_IDS } from '../src/ui/cortexLayout.ts';
-import { clusterPins, headerParts, placeholderTimeline, proportional, resourcesAt, sampleAt } from '../src/ui/timelineData.ts';
+import { clusterPins, headerParts, outcomeText, passesDown, pointAt, timelineFromView, valuesOf } from '../src/ui/timelineData.ts';
 import {
   calendarText,
   etaDays,
@@ -519,56 +519,91 @@ edits += 4;
   edits += 6;
 }
 
-// The Timeline view's placeholder data and helpers (179).
+// The Timeline view's data from the engine's view (243): a hand-built `View.saga` with a
+// chronicle in timeline 1 (an Act 1 run, a gap, a calendar run) and one past timeline.
 {
-  const first = placeholderTimeline({ hidden: false, later: false, retiringFor: null, threeTimelines: false });
-  assert.equal(placeholderTimeline({ hidden: true, later: false, retiringFor: null, threeTimelines: false }), null);
-  // The spec's header, from the first timeline's placeholder.
-  assert.equal(headerParts(first, false).join(' · '), '2134 · 86 years to arrival (extrapolated) · 3 retirements · retire now: back online 2139');
-  assert.equal(headerParts(first, true).join(' · '), '2134 → 2139 · 81 years to arrival (extrapolated) · 4 retirements · back online 2139');
-  // Act 1 fills 2100-2120 in proportion to its days; later timelines have no band.
-  assert.deepEqual(first.rows[0].act1, { from: 2100, to: 2120 });
-  assert.deepEqual(proportional([1, 3], 2100, 2120), [[2100, 2105], [2105, 2120]]);
-  const later = placeholderTimeline({ hidden: false, later: true, retiringFor: null, threeTimelines: false });
+  const dpy = 365;
+  const records = { credits: '33700', credit_mult: '1.02', credit_mult_max: '1.5', rank_max: 5, insight: '0', insight_carry: '0.1', insight_start: '0', axes: [{ axis: 'humanist', invested: '0', rank: 0, cross_factor: '1' }] };
+  const run = (r, start, end, o = {}) => ({ run: r, start, end, days: 100, credits: '500', he3: '20', shipments: 4, best_launch: '90', peak_energy: '3', buildings: 10, ended: end ? 'retired' : null, ...o });
+  const t1 = {
+    act1_days: 200,
+    runs: [run(1, { day: 0, act1: true }, { day: 100, act1: true }), run(2, { day: 150, act1: true }, { day: 7300 + 365 }), run(3, { day: 7300 + 365 * 6 }, null)],
+    samples: [
+      { day: 7300, earth_tech: '0', fleet: '0', credits: '0', ideology: { humanist: '10' } },
+      { day: 7665, earth_tech: '40', fleet: '0', credits: '900', ideology: { humanist: '50' } },
+      { day: 7665 + 730, earth_tech: '60', fleet: '0', credits: '900' },
+      { day: 7300 + 365 * 6, earth_tech: '80', fleet: '0', credits: '900', ideology: { humanist: '20' } },
+    ],
+    pins: [
+      { at: { day: 50, act1: true }, kind: 'quest', id: 'q1' },
+      { at: { day: 7400 }, kind: 'earth_tech', id: 'e1' },
+      { at: { day: 7500 }, kind: 'research', id: 'r1' },
+      { at: { day: 7600 }, kind: 'achievement', id: 'a1' },
+    ],
+  };
+  const pastEnd = { number: 1, days: 36500, year: 2200, outcome: 'fell', credits_earned: '33700', battles: [{ wave: 1 }], chronicle: { runs: [run(1, { day: 0 }, { day: 36500 }, { ended: 'fell' })], samples: [], pins: [] } };
+  const view = (number, chronicle, history = []) => ({
+    day: 12,
+    career: { retirements: 2 },
+    ideology: [{ axis: 'humanist' }],
+    run_stats: { credits_earned: '77', shipments: 1, best_launch: '5', shipped: { he3: '3' } },
+    saga: {
+      timeline: { number, day: 7300 + 365 * 7, chronicle },
+      year: 2127, arrival_year: 2200, start_year: 2100, act2_year: 2120, days_per_year: dpy, retire_years: '5',
+      back_online_year: 2132, credits_earned: '950', records, ended: history.length, history,
+      pins: { 'quest:q1': { name: 'Quest One', opened: 'a goal' }, 'earth_tech:e1': { name: 'Prefab', opened: 'a thing' } },
+      chart_now: { day: 0, earth_tech: '90', fleet: '4', credits: '950', ideology: { humanist: '25' } },
+    },
+  });
+  const d = timelineFromView(view(1, t1));
+  assert.equal(timelineFromView({ saga: { timeline: null, year: null } }), null, 'hidden before the reveal');
+  assert.equal(headerParts(d, false).join(' · '), '2127 · 73 years to arrival (extrapolated) · 2 retirements · retire now: back online 2132');
+  assert.equal(headerParts(d, true).join(' · '), '2127 → 2132 · 68 years to arrival (extrapolated) · 3 retirements · back online 2132');
+  assert.equal(headerParts({ ...d, backOnline: null }, false)[3], 'no retirement now');
+  // The axis ends at the arrival; past it, playing through the waves, the header says so.
+  assert.equal(d.end, 2200);
+  assert.equal(headerParts({ ...d, now: 2201.3, backOnline: null }, false).slice(0, 2).join(' · '), '2201 · the swarm arrived in 2200');
+  // Act 1's band is 2100-2120, its days spread over it; the calendar runs from 2120.
+  assert.deepEqual(d.current.act1, { from: 2100, to: 2120 });
+  const segs = d.current.segments;
+  assert.deepEqual(segs.map((s) => s.kind), ['run', 'gap', 'run', 'gap', 'run']);
+  assert.equal(segs[0].end, 2110, "Act 1's run 1 ends at its day 100 of 200");
+  assert.equal(segs[1].years, null, "Act 1's gap: before the calendar");
+  assert.equal(segs[3].years, 5);
+  assert.equal(segs[2].ended, 'Retired');
+  // The current run: open, its figures live, ending now.
+  const cur = segs[4];
+  assert.ok(cur.current && cur.ended === null);
+  assert.deepEqual([cur.end, cur.credits, cur.he3, cur.days], [2127, 77, 3, 12]);
+  // A gap's card: Earth Tech and each axis's score at its two ends (the fade).
+  assert.deepEqual(segs[3].held.map((h) => [h.label, h.from, h.to]), [['Earth Tech', 40, 80], ['Humanist', 50, 20]]);
+  // Pins: milestone kinds only, named from the engine; achievements don't pin.
+  assert.deepEqual(d.current.pins.map((p) => [p.kind, p.name, p.act1]), [['quest', 'Quest One', true], ['earth', 'Prefab', false], ['research', 'r1', false]]);
+  // The chart: samples, then the live point; ideology null inside a gap.
+  assert.equal(d.current.points.length, 5);
+  assert.equal(d.current.points[2].ideology, null);
+  assert.deepEqual(valuesOf(d.current.points[2], 'ideology', d.axes), [null]);
+  assert.deepEqual(valuesOf(d.current.points[4], 'tech', d.axes), [90]);
+  assert.equal(pointAt(d.current.points, 2121.2).year, 2121);
+  // Before any end nothing passes down; after, the records in plain words.
+  assert.deepEqual(d.passesDown, []);
+  assert.deepEqual(passesDown(records, 1), ['Your best timeline earned 33.7K credits: every new timeline gets ×1.02 credits.']);
+  // A later timeline: no band, the arrival observed, the past one faded with its outcome
+  // and the best for Compare.
+  const later = timelineFromView(view(2, { runs: [run(1, { day: 0 }, null)], samples: [], pins: [] }, [pastEnd]));
+  assert.equal(later.current.act1, null);
   assert.equal(later.arrivalBasis, 'observed');
-  assert.equal(later.rows[0].act1, null);
-  assert.equal(later.arrival, first.arrival);
-  // Three timelines: one current, last.
-  const three = placeholderTimeline({ hidden: false, later: false, retiringFor: null, threeTimelines: true });
-  assert.deepEqual(three.rows.map((r) => r.current), [false, false, true]);
-  // Mid-retirement: the live gap grows with the time retired, and stops at the cost.
-  const gapAt = (t) => placeholderTimeline({ hidden: false, later: false, retiringFor: t, threeTimelines: false }).rows[0].segments.find((s) => s.id === 't1g4');
-  assert.ok(gapAt(1).end - gapAt(1).start < gapAt(3).end - gapAt(3).start);
-  assert.equal(gapAt(99).end - gapAt(99).start, 5);
-  // A finished retirement (181): the gap stops growing, names the run it ended, and the
-  // header ticks to the year the next run starts in.
-  const done = placeholderTimeline({ hidden: false, later: false, retiringFor: 5, threeTimelines: false });
-  assert.equal(done.retired, 't1r4');
-  assert.equal(gapAt(5).live, false);
-  assert.equal(placeholderTimeline({ hidden: false, later: false, retiringFor: 2, threeTimelines: false }).retired, null);
-  assert.equal(headerParts(done, false).join(' · '), '2139 · 81 years to arrival (extrapolated) · 4 retirements · back online 2139');
-  // Pins sit in their three lanes only (181).
-  assert.ok(first.rows[0].pins.every((p) => ['earth', 'research', 'project'].includes(p.kind)));
-  // The resources lane: cumulative credits and He-3 reach each run's totals; energy steps
-  // up through a run and is 0 in a gap.
-  const segs = first.rows[0].segments;
-  const runs = segs.filter((s) => s.kind === 'run');
-  const [cr, he] = resourcesAt(segs, 2200);
-  assert.equal(cr, runs.reduce((a, r) => a + r.credits, 0));
-  assert.equal(he, runs.reduce((a, r) => a + r.he3, 0));
-  const g3 = segs.find((s) => s.id === 't1g3');
-  assert.equal(resourcesAt(segs, (g3.start + g3.end) / 2)[2], 0);
-  const r4 = segs.find((s) => s.id === 't1r4');
-  assert.ok(resourcesAt(segs, r4.start + 0.1)[2] < resourcesAt(segs, r4.end - 0.1)[2]);
-  assert.equal(resourcesAt(segs, r4.end - 0.1)[2], r4.energy);
+  assert.equal(later.past[0].outcome, 'fell to wave 1, 2200');
+  assert.equal(later.best.number, 1);
+  assert.equal(later.past[0].segments[0].ended, 'Earth fell');
+  assert.equal(outcomeText({ ...pastEnd, outcome: 'won', battles: [{ wave: 3 }], year: 2201 }), 'won at wave 3, 2201');
   // Pins: crowded ones merge; a cluster's width merges marks that would still overlap.
-  const pin = (id, year) => ({ id, kind: 'research', name: id, year, opened: '' });
+  const pin = (id, year) => ({ id, kind: 'research', name: id, opened: '', year, act1: false });
   const x = (y) => (y - 2100) * 10;
   const m = clusterPins([pin('a', 2100), pin('b', 2101), pin('c', 2110), pin('d', 2111.5), pin('e', 2114)], x, 20);
   assert.deepEqual(m.map((k) => k.pins.length), [2, 2, 1]);
   assert.deepEqual(clusterPins([pin('a', 2100), pin('b', 2101), pin('c', 2103.2)], x, 20, 40).map((k) => k.pins.length), [3]);
-  assert.deepEqual(sampleAt([{ year: 2120, values: [1] }, { year: 2121, values: [2] }], 2121.5).values, [2]);
-  edits += 25;
+  edits += 30;
 }
 {
   // Earth Tech's data shaping over the engine's view (224): a hand-built `View.earth_tech`.

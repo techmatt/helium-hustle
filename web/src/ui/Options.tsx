@@ -27,8 +27,7 @@ import {
   type Store,
 } from '../store';
 import { PanelLine, Section } from './common';
-import { MockBar } from './MockBar';
-import { openBattle } from './viewsMock';
+import { openBattle } from './views';
 import { Checkpoints } from './Autoplay';
 import { overrideText, savedCheckpoints, type SavedCheckpoint } from '../checkpoints';
 
@@ -190,10 +189,6 @@ function Debug({ s }: { s: Store }) {
             <input type="checkbox" id="fast-cheat" checked={s.fastCheat} onChange={(e) => setFastCheat((e.target as HTMLInputElement).checked)} /> All
             speeds: 50x and 200x without Accelerated Scheduling (on by default; a display switch, nothing in the replay)
           </label>
-          <div class="mock-views-option">
-            <p class="muted small">The Timeline view (UI only, placeholder data): its tile shows while Cheats is on, except in Act 1.</p>
-            <MockBar timeline />
-          </div>
           <p class="mock-views-option">
             <button type="button" id="open-battle" onClick={openBattle}>
               Space battle

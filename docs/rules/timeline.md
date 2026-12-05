@@ -110,6 +110,19 @@ does nothing. Each formula is a placeholder, closed-form, its numbers params:
 The view carries the year, the arrival year, the records and what each does, and the last
 end against the one before it with the records before and after it (the timeline summary).
 
+**The chronicle** (243, display only: no rule reads it; `crate::chronicle`). Each timeline
+records what the Timeline view draws ([../ui/timeline.md](../ui/timeline.md)), kept through
+retirements and archived in its `TimelineEnd`: every run (its start and end, days, credits
+earned, Helium-3 shipped, best launch, and why it ended: `retired`, `forced_retirement` or
+the timeline's outcome), a chart sample on each calendar year's first day and at each run's
+start and end (Earth Tech's tracks summed, Earth's fleet as its ships' costs summed, credits
+earned this timeline, and each axis's score, none inside a gap), and a pin for each log entry
+of kind `earth_tech`, `quest`, `research`, `project` and each scout wave. Act 1 has no
+calendar: its runs and pins are dated in Act 1's own days (runs and gaps) in
+`Career::act1`, and timeline 1 takes them at the reveal with Act 1's length. The view adds
+when a retirement now comes back online (the gap stopped on the arrival's eve), each pin's
+name and what it opened, and the chart's figures now.
+
 **The draft features** are career flags their quests set: `reset_plan` (3.2 Rules for
 Building) and `vault` (4.1 The Vault), each quest's goal an amount of Earth Tech made in one
 timeline ([../arc.md](../arc.md)).

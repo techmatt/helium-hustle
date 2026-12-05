@@ -58,8 +58,8 @@ Three columns and a status bar:
   short of fuel. Stats: a Boredom section (by source, then per day), then every other resource's
   breakdown. Story (`Story.tsx`): the quest archive, a spine of main-story beats under
   painted act bands, side quests off it (docs/rulings/story-ui.md, *Story cards*);
-  Achievements: badges by category. Acts 2 and 3 (`Saga.tsx`, DRAFT; `docs/arc.md`):
-  Timeline, Meta, Vault, Dyson (the outcome, once won).
+  Achievements: badges by category. Acts 3 and 4 (`Saga.tsx`, DRAFT; `docs/arc.md`):
+  Meta, Vault, Dyson (the outcome, once won).
 - **Right** (`Right.tsx`): the main quest in its own top slot; program tabs A to E (each
   the engine's status light, and a ⚙ count with processors: "B ⚙1") with processors −/+,
   Reset, Save / Load (`Library.tsx`, the loadout library); a line per
@@ -78,7 +78,7 @@ Three columns and a status bar:
   pause; the game runs on behind it. Esc or a nav tile closes one. Users: the Cortex
   (`Cortex.tsx`; layout, decoration, CSS: `cortex*.ts`; its button shows once Earth Tech's
   Introspection upgrade is reached), Earth Tech (`EarthTechView.tsx`, its nav tile), the
-  Timeline mock (`mockViews.tsx`, cheats only), the battle mock (`BattleView.tsx`, from
+  Timeline (`TimelineView.tsx`, its nav tile), the battle mock (`BattleView.tsx`, from
   Cheats; pauses the game) and
   **Programs** (`Programs.tsx`):
   Text (`TextEditor.tsx`) and Blocks, the gutter (`Gutter.tsx`) and All instructions

@@ -237,6 +237,8 @@ pub fn launch(r: &Rules, g: &mut GameState, i: usize) {
     g.run.stats.trade_credits = g.run.stats.trade_credits.saturating_add(pay);
     let best = g.run.stats.best_cargo.entry(good.clone()).or_insert(Fx::ZERO);
     *best = (*best).max(cargo);
+    let sent = g.run.stats.shipped.entry(good.clone()).or_insert(Fx::ZERO);
+    *sent = sent.saturating_add(cargo);
     g.activity("shipment", &good, Some(pay), Some(cargo));
     let p = &mut g.run.pads[i];
     p.cargo = Fx::ZERO;

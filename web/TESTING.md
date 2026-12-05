@@ -47,7 +47,10 @@ and need no menu open.
 In Act 2, `#day` shows the calendar date ("2134, day 40"; also
 `[data-testid="calendar-year"]`). A run that ends during a jump retires into a gap of
 calendar years the screen never shows. A jump stops at a big beat's moment (a scene's year,
-a scout wave: 234), so its slides show on their day.
+a scout wave: 234), so its slides show on their day. A jump plays no actions, so its runs
+earn nothing: screenshots that need real figures play on with the live autoplayer at 200x
+(`#autoplay-toggle`, `#autoplay-click-through`; 243's `check.mjs`). Hovers go through
+`launch()`'s `send` (`Input.dispatchMouseEvent`).
 A story modal refuses every action and speed until read: `readStory()` reads one through
 (the driver's), `autoStory()` clicks every later one away until the page is left.
 
@@ -87,8 +90,8 @@ A story modal refuses every action and speed until read: `readStory()` reads one
 effect's `{rate}`), `resourceOrder.ts` (the Resources panel's order), `programEdit.ts`'s line
 edits, `padState.ts` (pads short of propellant), `story.ts`'s act scenes, big beats and popups (told
 once a run, a seen one hidden, nothing seen under the autopilot or at a load), the nav
-slots, the offered speeds, `sectionPack.ts` (the Buildings view's rows), the Timeline
-mock's and Earth Tech's data helpers (`timelineData.ts`, `earthTechData.ts`), that every quest
+slots, the offered speeds, `sectionPack.ts` (the Buildings view's rows), the Timeline's
+and Earth Tech's data shaping (`timelineData.ts`, `earthTechData.ts`), that every quest
 `picture` has a file and Act 1's nine quests each carry one, that the Cortex's drawing
 (`cortexLayout.ts`) places exactly content's nodes; then `scripts/contrast.mjs`
 the text-on-background pairs in its hand-kept `PAIRS` list, in both themes, at

@@ -115,12 +115,12 @@ try {
       }
       await esc();
     }
-    const views = [['earth_lab', '[data-takeover="earth_lab"]'], ['space', '[data-takeover="space"]'], ['timeline', '[data-panel="timeline"]']];
+    const views = [['earth_lab', '[data-takeover="earth_lab"]'], ['space', '[data-takeover="space"]'], ['timeline', '[data-takeover="timeline"]']];
     const [tile, sel] = views[k++ % views.length];
     if (await open(tile, sel)) {
       const w = await where();
       await shot(`${tile}-${w.timeline}-${w.year}`);
-      if (tile !== 'timeline') await esc();
+      await esc();
     }
     if (k % 4 === 0 && (await exists('[data-takeover-button="cortex"]'))) {
       await click('[data-takeover-button="cortex"]');

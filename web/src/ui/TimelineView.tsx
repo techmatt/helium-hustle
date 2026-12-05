@@ -1,139 +1,168 @@
-// The Timeline view (179, pass 2 in 181; spec: docs/ui/timeline.md): calendar time at a
-// glance, how much is left and what retiring now costs. UI only, on placeholder data behind
-// cheats: it reads a `TimelineSource` (timelineData.ts), so wiring in the real calendar swaps
-// the source.
+// The Timeline view (243; spec: docs/ui/timeline.md): calendar time at a glance, how much
+// is left and what retiring now costs. A takeover the engine's `timeline` nav tile opens;
+// it draws the engine's chronicles (timelineData.ts shapes them) and holds no rules.
 
+import type { ComponentChildren } from 'preact';
 import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { num } from '../format';
+import { act, type Store } from '../store';
+import { navShown } from './common';
 import { KIND_NAMES, KindGlyph, KindIcon } from './kindIcons';
+import { retireHoverProps, setRetireHover, useRetireHover } from './retireHover';
+import type { Takeover } from './Takeover';
 import {
-  PIN_LANES,
+  CHART_MODES,
+  DETAIL_PINS,
+  MAIN_PINS,
   clusterPins,
   headerParts,
-  resourcesAt,
-  sampleAt,
+  pointAt,
+  timelineFromView,
+  valuesOf,
   yearX,
+  type ChartMode,
+  type ChartPoint,
   type GapSeg,
   type Pin,
   type PinMark,
-  type ResourceSeries,
   type RunSeg,
   type TimelineData,
   type TimelineRow,
-  type TimelineSource,
 } from './timelineData';
-import { MockBar, useMock } from './MockBar';
-import { continueAfterRetirement, setScenario, mockIsLater, viewsMock } from './viewsMock';
 
-/** What the detail pane shows: hovered (a preview) or clicked (pinned). */
-type Sel =
-  | { kind: 'run'; row: number; id: string }
-  | { kind: 'gap'; row: number; id: string }
-  | { kind: 'pin'; id: string }
-  | { kind: 'deposit'; row: number; index: number }
-  | { kind: 'tech'; year: number }
-  | { kind: 'res'; year: number };
+export const timelineTakeover: Takeover = {
+  id: 'timeline',
+  label: 'Timeline',
+  title: <>Timeline</>,
+  noStrip: true,
+  shown: (s) => navShown(s.view, 'timeline'),
+  render: (s) => <TimelineView s={s} />,
+};
 
-const same = (a: Sel | null, b: Sel | null) => JSON.stringify(a) === JSON.stringify(b);
+/** What a hover card shows. */
+type Card =
+  | { kind: 'run'; seg: RunSeg; row: TimelineRow }
+  | { kind: 'gap'; seg: GapSeg; row: TimelineRow }
+  | { kind: 'pin'; pin: Pin }
+  | { kind: 'point'; p: ChartPoint; best: ChartPoint | null };
+type Hover = { card: Card; x: number; y: number };
 
 // Geometry, in px.
-const GUTTER = 140; // row and lane labels ("EARTH TECH UNLOCKS" the widest)
-const PAD_R = 16;
-const TOP = 40; // marker labels, then the year labels, then the axis
-const ROW_CUR = 40;
-const ROW_PAST = 30;
-const ROW_GAP = 8;
-const TECH_H = 90;
-const RES_H = 72;
-/** One milestone lane's height. */
-const PIN_LANE_H = 26;
-const LANE_GAP = 12;
+const GUTTER = 96; // row labels
+const PAD_R = 18;
+const TOP = 34; // marker labels, then the year labels, then the axis
+const BAR_Y = TOP + 18; // gap year labels sit above the bar
+const BAR_H = 26;
+const CMP_H = 12; // Compare's bar, under the current one
+const CHART_H = 150;
+const PIN_H = 30;
 const PIN_R = 8;
-/** Pins closer than this merge into a cluster. */
 const PIN_MIN_GAP = 2 * PIN_R + 2;
-/** A "+N" cluster's width. */
 const CLUSTER_W = 28;
+const PAST_H = 16;
 
-export function TimelineView({ source }: { source: TimelineSource }) {
-  useMock();
-  const d = source.read();
-  // The live gap grows: redraw while retiring, until the gap has run its length.
-  const [, setFrame] = useState(0);
-  const growing = d?.backOnline != null && d.retired === null;
-  useEffect(() => {
-    if (!growing) return;
-    const id = window.setInterval(() => setFrame((n) => n + 1), 40);
-    return () => window.clearInterval(id);
-  }, [growing]);
-  const retiring = d?.backOnline != null;
-  const [preview, setPreview] = useState(false);
-  const [hover, setHover] = useState<Sel | null>(null);
-  const [pinned, setPinned] = useState<Sel | null>(null);
-  const [series, setSeries] = useState<ResourceSeries['id']>('credits');
-  // Another placeholder state is other data: a pin or hover into the old one goes.
-  const stateKey = `${viewsMock.scenario}|${viewsMock.threeTimelines}|${viewsMock.retireFromLater}|${viewsMock.retireStartedMs}`;
-  useEffect(() => {
-    setPinned(null);
-    setHover(null);
-  }, [stateKey]);
-  if (!d) return <Hidden view="Timeline" />;
-  const sel = hover ?? pinned;
-  const toggle = (s: Sel) => setPinned((cur) => (same(cur, s) ? null : s));
-  const parts = headerParts(d, preview && !retiring);
-  const cur = d.rows.find((r) => r.current) ?? d.rows[d.rows.length - 1];
-  const curIndex = d.rows.indexOf(cur);
-  // The run lit on the axis: a pinned one (a click, or a runs-table row), else the one a
-  // finished retirement ended.
-  const litRun = pinned?.kind === 'run' && pinned.row === curIndex ? pinned.id : pinned === null ? d.retired : null;
+const AXIS_VAR = (a: string) => `var(--axis-${a})`;
+const modeName = (m: ChartMode) => CHART_MODES.find((c) => c.id === m)?.name ?? m;
+
+export function TimelineView({ s }: { s: Store }) {
+  const d = timelineFromView(s.view);
+  const previewing = useRetireHover();
+  const [mode, setMode] = useState<ChartMode>('tech');
+  const [details, setDetails] = useState(false);
+  const [compare, setCompare] = useState(false);
+  const [lit, setLit] = useState<number | null>(null);
+  const [hover, setHover] = useState<Hover | null>(null);
+  // A lit run belongs to its timeline: a new timeline starts with none.
+  const tl = d?.current.number ?? 0;
+  useEffect(() => setLit(null), [tl]);
+  if (!d) return null;
+  const preview = previewing && d.backOnline !== null;
+  const showCompare = compare && d.best !== null;
   return (
     <div class="xv tl-view" data-view="timeline">
-      <MockBar timeline />
-      <div class={`card xv-head tl-head${preview ? ' previewing' : ''}${d.retired ? ' retired' : ''}`}>
-        <p class="tl-header" data-testid="tl-header">
-          {parts.map((p, i) => (
-            <Fragment key={i}>
-              {i > 0 && <span class="tl-sep"> · </span>}
-              <span class={i === 0 ? 'tl-year' : i === 3 && (!retiring || d.retired) ? 'tl-cost' : undefined}>{p}</span>
-            </Fragment>
-          ))}
-        </p>
-        <button
-          type="button"
-          class="tl-retire"
-          data-testid="tl-retire"
-          disabled={retiring}
-          title={retiring ? 'Retiring: the gap runs its full length' : `Costs ${d.retireYears} years: back online ${Math.floor(d.now) + d.retireYears}`}
-          onMouseEnter={() => setPreview(true)}
-          onMouseLeave={() => setPreview(false)}
-          onFocus={() => setPreview(true)}
-          onBlur={() => setPreview(false)}
-          onClick={() => {
-            setPreview(false);
-            setScenario('retiring', performance.now(), mockIsLater());
-          }}
-        >
-          {d.retired ? 'Retired' : retiring ? 'Retiring…' : 'Retire'}
-        </button>
+      <Header d={d} preview={preview} canRetire={s.view.can_retire} />
+      <div class="card tl-chart" data-testid="tl-chart">
+        <div class="tl-controls">
+          <div class="xv-seg" role="group" aria-label="Chart">
+            {CHART_MODES.map((m) => (
+              <button type="button" key={m.id} data-mode={m.id} aria-pressed={mode === m.id} onClick={() => setMode(m.id)}>
+                {m.name}
+              </button>
+            ))}
+          </div>
+          <label class="tl-check">
+            <input type="checkbox" data-testid="tl-details" checked={details} onChange={(e) => setDetails((e.target as HTMLInputElement).checked)} /> Details
+          </label>
+          {d.best && (
+            <label class="tl-check" title={`Timeline ${d.best.number}, the most credits earned`}>
+              <input type="checkbox" data-testid="tl-compare" checked={compare} onChange={(e) => setCompare((e.target as HTMLInputElement).checked)} /> Compare
+            </label>
+          )}
+        </div>
+        <Chart d={d} mode={mode} details={details} compare={showCompare} preview={preview} lit={lit} hover={hover} setHover={setHover} />
+        {hover && <HoverCard h={hover} d={d} mode={mode} />}
       </div>
-      <div class="tl-main">
-        <Chart d={d} cur={cur} curIndex={curIndex} preview={preview && !retiring} sel={sel} pinned={pinned} litRun={litRun} series={series} setSeries={setSeries} setHover={setHover} toggle={toggle} />
-        <Detail d={d} sel={sel} pinned={pinned !== null && hover === null} preview={preview && !retiring} unpin={() => setPinned(null)} />
-      </div>
-      <RunsTable row={cur} ri={curIndex} pinned={pinned} litRun={litRun} toggle={toggle} />
+      <RunTable row={d.current} lit={lit} setLit={setLit} />
+      {d.passesDown.length > 0 && (
+        <div class="card tl-passes" data-testid="tl-passes">
+          <h3>What passes down</h3>
+          <ul>
+            {d.passesDown.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {d.past.length > 0 && <PastTimelines d={d} />}
     </div>
   );
 }
 
-/** Act 1: the view does not open; with cheats, the mock bar still offers the other states. */
-export function Hidden({ view }: { view: string }) {
+function Header({ d, preview, canRetire }: { d: TimelineData; preview: boolean; canRetire: boolean }) {
+  const [confirming, setConfirming] = useState(false);
+  // The button under the pointer is replaced, and no mouseleave fires: clear the preview.
+  const confirm = (on: boolean) => {
+    setConfirming(on);
+    setRetireHover(false);
+  };
+  const parts = headerParts(d, preview);
+  const able = canRetire && d.backOnline !== null;
   return (
-    <div class="xv" data-view-hidden={view}>
-      <MockBar timeline={view === 'Timeline'} />
-      <div class="card xv-empty">
-        <h3>{view} opens in Act 2</h3>
-        <p class="muted">Hidden in Act 1: the tile shows only once the calendar starts. Pick another state above.</p>
-      </div>
+    <div class={`card xv-head tl-head${preview ? ' previewing' : ''}`}>
+      <p class="tl-header" data-testid="tl-header">
+        {parts.map((p, i) => (
+          <Fragment key={i}>
+            {i > 0 && <span class="tl-sep"> · </span>}
+            <span class={i === 0 ? 'tl-year' : i === 3 ? 'tl-cost' : undefined}>{p}</span>
+          </Fragment>
+        ))}
+      </p>
+      {!confirming ? (
+        <button type="button" class="tl-retire" data-testid="tl-retire" disabled={!able} {...retireHoverProps} onClick={() => confirm(true)}>
+          Retire
+        </button>
+      ) : (
+        <span class="tl-confirm">
+          <button
+            type="button"
+            class="tl-retire danger"
+            data-testid="tl-retire-confirm"
+            disabled={!able}
+            {...retireHoverProps}
+            onClick={() => {
+              setConfirming(false);
+              setRetireHover(false);
+              act({ type: 'retire' });
+            }}
+          >
+            Yes, retire
+          </button>
+          <button type="button" onClick={() => confirm(false)}>
+            Cancel
+          </button>
+        </span>
+      )}
     </div>
   );
 }
@@ -153,33 +182,33 @@ function useWidth<T extends HTMLElement>(): [preact.RefObject<T | null>, number]
   return [ref, w];
 }
 
+/** The pointer's place in the chart card, for a hover card. */
+function at(e: MouseEvent): { x: number; y: number } {
+  const card = (e.currentTarget as Element).closest('.tl-chart');
+  const r = card?.getBoundingClientRect();
+  return { x: e.clientX - (r?.left ?? 0), y: e.clientY - (r?.top ?? 0) };
+}
+
 function Chart({
   d,
-  cur,
-  curIndex,
+  mode,
+  details,
+  compare,
   preview,
-  sel,
-  pinned,
-  litRun,
-  series,
-  setSeries,
+  lit,
+  hover,
   setHover,
-  toggle,
 }: {
   d: TimelineData;
-  cur: TimelineRow;
-  curIndex: number;
+  mode: ChartMode;
+  details: boolean;
+  compare: boolean;
   preview: boolean;
-  sel: Sel | null;
-  pinned: Sel | null;
-  litRun: string | null;
-  series: ResourceSeries['id'];
-  setSeries: (id: ResourceSeries['id']) => void;
-  setHover: (s: Sel | null) => void;
-  toggle: (s: Sel) => void;
+  lit: number | null;
+  hover: Hover | null;
+  setHover: (h: Hover | null) => void;
 }) {
   const [ref, width] = useWidth<HTMLDivElement>();
-  // The open cluster, by its first pin's id (marks are rebuilt on every draw).
   const [clusterId, setCluster] = useState<string | null>(null);
   const closeTimer = useRef<number | null>(null);
   const keepCluster = () => {
@@ -190,66 +219,58 @@ function Chart({
     keepCluster();
     closeTimer.current = window.setTimeout(() => setCluster(null), 220);
   };
-  // The card's 4 px side padding is inside clientWidth.
-  const W = Math.max(width - 8, 360);
+  const W = Math.max(width, 400);
   const x0 = GUTTER;
   const x1 = W - PAD_R;
-  const X = (y: number) => yearX(y, d.start, d.arrival, x0, x1);
-  // Rows, then the Earth Tech lane, the resources lane and the milestone lanes.
-  let y = TOP + 8;
-  const rowY = d.rows.map((r) => {
-    const at = y;
-    y += (r === cur ? ROW_CUR : ROW_PAST) + ROW_GAP;
-    return at;
-  });
-  const techY = y + LANE_GAP - ROW_GAP;
-  const resY = techY + TECH_H + LANE_GAP;
-  const pinsY = resY + RES_H + LANE_GAP;
-  const lanesBottom = pinsY + PIN_LANES.length * PIN_LANE_H;
-  const H = lanesBottom + 6;
-  const now = d.now;
-  const nowX = X(now);
-  const step = W < 640 ? 20 : 10;
+  const X = (y: number) => yearX(y, d.start, d.end, x0, x1);
+  const cur = d.current;
+  const best = compare ? d.best : null;
+  const cmpY = BAR_Y + BAR_H + 4;
+  const chartY = cmpY + (best ? CMP_H + 10 : 4) + 8;
+  const pinY = chartY + CHART_H + 14 + PIN_H / 2;
+  const bottom = pinY + PIN_H / 2;
+  const H = bottom + 4;
+  const nowX = X(d.now);
+  const step = W < 700 ? 20 : 10;
   const ticks: number[] = [];
   for (let t = d.start; t <= d.arrival; t += step) ticks.push(t);
-  const lanes = PIN_LANES.map((l, i) => ({
-    ...l,
-    y: pinsY + i * PIN_LANE_H + PIN_LANE_H / 2,
-    marks: clusterPins(
-      cur.pins.filter((p) => p.kind === l.kind),
-      X,
-      PIN_MIN_GAP,
-      CLUSTER_W + 4,
-    ),
-  }));
-  let open: { m: PinMark; y: number } | null = null;
-  for (const l of lanes) for (const m of l.marks) if (m.pins.length > 1 && m.pins[0].id === clusterId) open = { m, y: l.y };
-  const isSel = (s: Sel) => same(sel, s);
-  const isPinned = (s: Sel) => same(pinned, s);
-  const act = (s: Sel) => ({
-    tabIndex: 0,
-    role: 'button',
-    onMouseEnter: () => setHover(s),
-    onMouseLeave: () => setHover(null),
-    onFocus: () => setHover(s),
-    onBlur: () => setHover(null),
-    onClick: () => toggle(s),
-    onKeyDown: (e: KeyboardEvent) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        // Space here picks the mark; it must not reach the pause key too.
-        e.stopPropagation();
-        toggle(s);
-      }
-    },
-  });
-  const band = cur.act1;
-  const ghostEnd = now + d.retireYears;
-  const lit = litRun ? (cur.segments.find((s) => s.id === litRun && s.kind === 'run') ?? null) : null;
+  // The chart: the mode's lines over the current timeline (and the best past one, dashed).
+  const series = (r: TimelineRow) => {
+    const k = mode === 'ideology' ? d.axes.length : 1;
+    return Array.from({ length: k }, (_, i) => r.points.map((p) => ({ year: p.year, v: valuesOf(p, mode, d.axes)[i] })).filter((q): q is { year: number; v: number } => q.v !== null));
+  };
+  const lines = series(cur);
+  const cmpLines = best ? series(best) : [];
+  const all = [...lines, ...cmpLines].flat().map((q) => q.v);
+  const hi = Math.max(1, ...all);
+  const lo = Math.min(0, ...all);
+  const Y = (v: number) => chartY + CHART_H - ((v - lo) / (hi - lo)) * (CHART_H - 8);
+  const path = (pts: { year: number; v: number }[]) => (pts.length ? `M${pts.map((q) => `${X(q.year).toFixed(1)},${Y(q.v).toFixed(1)}`).join('L')}` : '');
+  const color = (i: number) => (mode === 'ideology' ? AXIS_VAR(d.axes[i]) : 'var(--tl-line)');
+  // Pins: the main kinds, and research and projects with Details.
+  const kinds = details ? [...MAIN_PINS, ...DETAIL_PINS] : MAIN_PINS;
+  const marks = clusterPins(
+    cur.pins.filter((p) => kinds.includes(p.kind)),
+    X,
+    PIN_MIN_GAP,
+    CLUSTER_W + 4,
+  );
+  const open = marks.find((m) => m.pins.length > 1 && m.pins[0].id === clusterId) ?? null;
+  const hoverPoint = hover?.card.kind === 'point' ? hover.card.p : null;
+  const litSeg = lit !== null ? (cur.segments.find((g): g is RunSeg => g.kind === 'run' && g.number === lit) ?? null) : null;
+  const pointHover = (e: MouseEvent) => {
+    const svg = (e.currentTarget as SVGElement).ownerSVGElement;
+    if (!svg) return;
+    const px = e.clientX - svg.getBoundingClientRect().left;
+    const year = d.start + ((px - x0) / (x1 - x0)) * (d.end - d.start);
+    const p = pointAt(cur.points, year);
+    if (!p || Math.abs(X(p.year) - px) > 30) return setHover(null);
+    setHover({ card: { kind: 'point', p, best: best ? pointAt(best.points, p.year) : null }, ...at(e) });
+  };
   return (
-    <div class="card tl-chart" ref={ref} data-testid="tl-chart">
+    <div ref={ref} class="tl-chart-body">
       {width > 0 && (
-        <svg width={W} height={H} class="tl-svg" role="img" aria-label="The timeline: runs, retirement gaps, Earth Tech, resources and milestones from 2100 to the arrival">
+        <svg width={W} height={H} class="tl-svg" role="img" aria-label="The timeline: runs, retirement gaps, a chart and milestones from the calendar's start to the arrival">
           <defs>
             <pattern id="tl-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
               <rect width="6" height="6" class="tl-hatch-bg" />
@@ -259,369 +280,161 @@ function Chart({
               <line x1="0" y1="0" x2="0" y2="6" class="tl-hatch-ghost" />
             </pattern>
           </defs>
-          {/* Act 1, before the calendar: a shaded band down every lane of the current row. */}
-          {band && (
+          {/* Timeline 1's Act 1, before the calendar: a shaded band down the bar and chart. */}
+          {cur.act1 && (
             <g class="tl-band" data-testid="tl-act1">
-              <rect x={X(band.from)} y={TOP - 6} width={X(band.to) - X(band.from)} height={lanesBottom - TOP + 6} />
-              <text x={(X(band.from) + X(band.to)) / 2} y={techY + TECH_H / 2 - 4} class="tl-band-title">
+              <rect x={X(cur.act1.from)} y={TOP} width={X(cur.act1.to) - X(cur.act1.from)} height={bottom - TOP} />
+              <text x={(X(cur.act1.from) + X(cur.act1.to)) / 2} y={chartY + CHART_H / 2 - 4} class="tl-band-title">
                 Act 1
               </text>
-              <text x={(X(band.from) + X(band.to)) / 2} y={techY + TECH_H / 2 + 10} class="tl-band-sub">
+              <text x={(X(cur.act1.from) + X(cur.act1.to)) / 2} y={chartY + CHART_H / 2 + 10} class="tl-band-sub">
                 before the calendar
               </text>
             </g>
           )}
-          {/* A run picked (on the axis or in the runs table): its years down every lane. */}
-          {lit && <rect x={X(lit.start)} y={TOP} width={Math.max(2, X(lit.end) - X(lit.start))} height={lanesBottom - TOP} class="tl-run-hl" data-testid="tl-run-hl" />}
-          {/* The axis: years only. */}
+          {litSeg && <rect x={X(litSeg.start)} y={TOP} width={Math.max(2, X(litSeg.end) - X(litSeg.start))} height={bottom - TOP} class="tl-run-hl" data-testid="tl-run-hl" />}
           <line x1={x0} x2={x1} y1={TOP} y2={TOP} class="tl-axis" />
           {ticks.map((t) => (
             <g key={t}>
-              <line x1={X(t)} x2={X(t)} y1={TOP} y2={lanesBottom} class="tl-grid" />
-              {/* The arrival's own label names its year. */}
+              <line x1={X(t)} x2={X(t)} y1={TOP} y2={bottom} class="tl-grid" />
               {t !== d.arrival && (
-                <text x={X(t)} y={TOP - 6} class="tl-tick">
+                <text x={X(t)} y={TOP - 5} class="tl-tick">
                   {t}
                 </text>
               )}
             </g>
           ))}
-          {/* Rows: one per timeline; the current one taller and highlighted. */}
-          {d.rows.map((r, i) => (
-            <Row
-              key={r.number}
-              r={r}
-              ri={i}
-              y={rowY[i]}
-              h={r === cur ? ROW_CUR : ROW_PAST}
-              X={X}
-              W={W}
-              many={d.rows.length > 1}
-              act={act}
-              isSel={isSel}
-              isPinned={isPinned}
-            />
-          ))}
-          {/* Retire preview: a ghost gap from now, its years, and where the run restarts. */}
-          {preview && (
-            <g class="tl-ghost" data-testid="tl-ghost">
-              <rect x={nowX} y={rowY[curIndex] + 12} width={X(ghostEnd) - nowX} height={ROW_CUR - 14} fill="url(#tl-hatch-ghost)" />
-              <rect x={nowX} y={rowY[curIndex] + 12} width={X(ghostEnd) - nowX} height={ROW_CUR - 14} class="tl-ghost-edge" />
-              <text x={(nowX + X(ghostEnd)) / 2} y={rowY[curIndex] + 9} class="tl-gap-label tl-ghost-label">
-                {d.retireYears} yrs
+          <text x={8} y={BAR_Y + BAR_H / 2 + 4} class="tl-row-label current">
+            Timeline {cur.number}
+          </text>
+          <Bar row={cur} X={X} y={BAR_Y} h={BAR_H} setHover={setHover} labels />
+          {best && (
+            <g class="tl-compare" data-testid="tl-compare-bar">
+              <text x={8} y={cmpY + CMP_H - 2} class="tl-row-label">
+                Timeline {best.number}
               </text>
-              <line x1={X(ghostEnd)} x2={X(ghostEnd)} y1={TOP} y2={lanesBottom} class="tl-ghost-line" />
-              <text x={X(ghostEnd) + 5} y={techY + 14} class="tl-marker-label tl-ghost-text" text-anchor="start">
-                back online {Math.floor(ghostEnd)}
+              <Bar row={best} X={X} y={cmpY} h={CMP_H} setHover={setHover} dashed />
+            </g>
+          )}
+          {/* Retire preview: a ghost gap from now, and where the run comes back. */}
+          {preview && d.backOnline !== null && (
+            <g class="tl-ghost" data-testid="tl-ghost">
+              <rect x={nowX} y={BAR_Y} width={Math.max(2, X(d.backOnline) - nowX)} height={BAR_H} fill="url(#tl-hatch-ghost)" />
+              <rect x={nowX} y={BAR_Y} width={Math.max(2, X(d.backOnline) - nowX)} height={BAR_H} class="tl-ghost-edge" />
+              <text x={(nowX + X(d.backOnline)) / 2} y={BAR_Y - 4} class="tl-gap-label tl-ghost-label">
+                {d.backOnline - Math.floor(d.now)} yrs
+              </text>
+              <line x1={X(d.backOnline)} x2={X(d.backOnline)} y1={TOP} y2={bottom} class="tl-ghost-line" />
+              <text x={X(d.backOnline) + 5} y={chartY + 14} class="tl-marker-label tl-ghost-text" text-anchor="start">
+                back online {d.backOnline}
               </text>
             </g>
           )}
-          {/* Lane labels. */}
-          <text x={8} y={techY + 14} class="tl-lane-label">
-            Earth Tech
-          </text>
-          <text x={8} y={resY + 14} class="tl-lane-label">
-            Resources
-          </text>
-          <TechLane row={cur} d={d} X={X} y={techY} x0={x0} x1={x1} now={now} sel={sel} setHover={setHover} toggle={toggle} />
-          <ResourceLane row={cur} d={d} X={X} y={resY} x0={x0} x1={x1} series={series} sel={sel} setHover={setHover} toggle={toggle} />
-          {lanes.map((l) => (
-            <g key={l.kind} class={`tl-pin-lane tl-kind-${l.kind}`} data-lane={l.kind}>
-              <text x={8} y={l.y + 4} class="tl-lane-label">
-                {l.name}
-              </text>
-              <line x1={x0} x2={x1} y1={l.y} y2={l.y} class="tl-pin-rail" />
-              {l.marks.map((m) => (
-                <PinMarkG
-                  key={m.pins[0].id}
-                  m={m}
-                  y={l.y}
-                  act={act}
-                  isSel={isSel}
-                  open={open?.m === m}
-                  openCluster={() => {
-                    keepCluster();
-                    setCluster(m.pins[0].id);
-                  }}
-                  dropCluster={dropCluster}
-                />
-              ))}
-            </g>
-          ))}
+          {/* The chart. */}
+          <g class="tl-plot" data-testid="tl-plot" data-mode={mode}>
+            <rect x={x0} y={chartY} width={x1 - x0} height={CHART_H} class="tl-lane-bg" />
+            <text x={8} y={chartY + 14} class="tl-lane-label">
+              {modeName(mode)}
+            </text>
+            <text x={x0 + 4} y={chartY + 12} class="tl-res-top">
+              {num(hi)}
+            </text>
+            {lo < 0 && <line x1={x0} x2={x1} y1={Y(0)} y2={Y(0)} class="tl-zero" />}
+            {cmpLines.map((pts, i) => (
+              <path key={`c${i}`} d={path(pts)} class="tl-line tl-line-cmp" style={{ stroke: color(i) }} />
+            ))}
+            {lines.map((pts, i) => (
+              <path key={i} d={path(pts)} class="tl-line" style={{ stroke: color(i) }} data-line={mode === 'ideology' ? d.axes[i] : mode} />
+            ))}
+            {hoverPoint && (
+              <g class="tl-tech-guide">
+                <line x1={X(hoverPoint.year)} x2={X(hoverPoint.year)} y1={chartY} y2={chartY + CHART_H} />
+                {valuesOf(hoverPoint, mode, d.axes).map((v, i) => v !== null && <circle key={i} cx={X(hoverPoint.year)} cy={Y(v)} r={3.5} style={{ stroke: color(i) }} />)}
+              </g>
+            )}
+            <rect x={x0} y={chartY} width={x1 - x0} height={CHART_H} class="tl-hit tl-plot-hit" onMouseMove={(e) => pointHover(e as unknown as MouseEvent)} onMouseLeave={() => setHover(null)} />
+          </g>
+          {/* The milestone row. */}
+          <g class="tl-pin-lane" data-testid="tl-pins">
+            <text x={8} y={pinY + 4} class="tl-lane-label">
+              Milestones
+            </text>
+            <line x1={x0} x2={x1} y1={pinY} y2={pinY} class="tl-pin-rail" />
+            {marks.map((m) => (
+              <PinMarkG
+                key={m.pins[0].id}
+                m={m}
+                y={pinY}
+                setHover={setHover}
+                open={open === m}
+                openCluster={() => {
+                  keepCluster();
+                  setCluster(m.pins[0].id);
+                }}
+                dropCluster={dropCluster}
+              />
+            ))}
+          </g>
           {/* Now and the arrival, over everything. */}
-          <line x1={nowX} x2={nowX} y1={TOP - 14} y2={lanesBottom} class="tl-now" />
-          <text x={nowX} y={12} class="tl-marker-label tl-now-label" text-anchor="middle" data-testid="tl-now">
-            Now {Math.floor(now)}
+          <line x1={nowX} x2={nowX} y1={TOP - 12} y2={bottom} class="tl-now" />
+          <text x={nowX} y={11} class="tl-marker-label tl-now-label" text-anchor="middle" data-testid="tl-now">
+            Now {Math.floor(d.now)}
           </text>
-          <line x1={X(d.arrival)} x2={X(d.arrival)} y1={TOP - 14} y2={lanesBottom} class="tl-arrival" />
-          <text x={X(d.arrival)} y={12} class="tl-marker-label tl-arrival-label" text-anchor="end" data-testid="tl-arrival">
+          <line x1={X(d.arrival)} x2={X(d.arrival)} y1={TOP - 12} y2={bottom} class="tl-arrival" />
+          <text x={X(d.arrival)} y={11} class="tl-marker-label tl-arrival-label" text-anchor="end" data-testid="tl-arrival">
             Arrival {d.arrival} · {d.arrivalBasis}
           </text>
         </svg>
       )}
-      {/* The resources lane's series selector, over the lane's left end. */}
-      {width > 0 && (
-        <div class="xv-seg tl-res-pick" role="group" aria-label="Resource series" style={{ left: `${x0 + 10}px`, top: `${resY + 12}px` }}>
-          {d.resourceSeries.map((s) => (
-            <button type="button" key={s.id} data-series={s.id} aria-pressed={series === s.id} onClick={() => setSeries(s.id)}>
-              {s.name}
-            </button>
-          ))}
-        </div>
-      )}
-      {open && (
-        <ClusterList
-          m={open.m}
-          left={open.m.x}
-          top={open.y - PIN_R - 6}
-          width={W}
-          act={act}
-          isSel={isSel}
-          keep={keepCluster}
-          drop={dropCluster}
-        />
-      )}
+      {open && <ClusterList m={open} left={open.x} top={pinY - PIN_R - 6} width={W} setHover={setHover} keep={keepCluster} drop={dropCluster} />}
     </div>
   );
 }
 
-type Act = (s: Sel) => Record<string, unknown>;
-
-function Row({
-  r,
-  ri,
+/** One timeline's runs and gaps as a bar. `labels`: gap years over the gaps; `dashed`:
+ * Compare's overlay; `faded`: a past timeline's. */
+function Bar({
+  row,
+  X,
   y,
   h,
-  X,
-  W,
-  many,
-  act,
-  isSel,
-  isPinned,
+  setHover,
+  labels = false,
+  dashed = false,
 }: {
-  r: TimelineRow;
-  ri: number;
+  row: TimelineRow;
+  X: (y: number) => number;
   y: number;
   h: number;
-  X: (y: number) => number;
-  W: number;
-  many: boolean;
-  act: Act;
-  isSel: (s: Sel) => boolean;
-  isPinned: (s: Sel) => boolean;
+  setHover: (h: Hover | null) => void;
+  labels?: boolean;
+  dashed?: boolean;
 }) {
-  // Every row keeps room above its bar for its gaps' year labels.
-  const barY = y + 12;
-  const barH = h - 14;
   return (
-    <g class={`tl-row${r.current ? ' current' : ' past'}`} data-row={r.number}>
-      {many && r.current && <rect x={2} y={y - 2} width={W - 4} height={h + 2} rx={4} class="tl-row-hl" />}
-      {/* A past row's own Act 1 band. */}
-      {!r.current && r.act1 && <rect x={X(r.act1.from)} y={barY - 2} width={X(r.act1.to) - X(r.act1.from)} height={barH + 4} class="tl-band-row" />}
-      <text x={8} y={barY + barH / 2 + 4} class={`tl-row-label${r.current ? ' current' : ''}`}>
-        Timeline {r.number}
-      </text>
-      {r.segments.map((s) => {
-        const sx = X(s.start);
-        const w = Math.max(1.5, X(s.end) - sx);
-        const key: Sel = { kind: s.kind, row: ri, id: s.id };
-        const cls = `tl-seg tl-${s.kind}${s.kind === 'run' && s.current ? ' current' : ''}${s.kind === 'gap' && s.live ? ' live' : ''}${s.act1 ? ' act1' : ''}${isSel(key) ? ' sel' : ''}${isPinned(key) ? ' pinned' : ''}`;
+    <g class={`tl-row${row.current ? ' current' : ' past'}${dashed ? ' dashed' : ''}`} data-row={row.number}>
+      {!row.current && row.act1 && <rect x={X(row.act1.from)} y={y - 2} width={X(row.act1.to) - X(row.act1.from)} height={h + 4} class="tl-band-row" />}
+      {row.segments.map((g) => {
+        const sx = X(g.start);
+        const w = Math.max(1.5, X(g.end) - sx);
+        const card: Card = g.kind === 'run' ? { kind: 'run', seg: g, row } : { kind: 'gap', seg: g, row };
         return (
-          <g key={s.id} {...act(key)} class={cls} data-seg={s.id}>
-            {s.kind === 'gap' ? (
-              <rect x={sx} y={barY} width={w} height={barH} fill="url(#tl-hatch)" class="tl-gap-rect" />
-            ) : (
-              <rect x={sx} y={barY} width={w} height={barH} rx={2} class="tl-run-rect" />
-            )}
-            {/* A wider invisible target for thin segments. */}
-            <rect x={sx - 2} y={barY - 2} width={w + 4} height={barH + 4} class="tl-hit" />
-            {s.kind === 'gap' && s.years !== null && (
-              <text x={sx + w / 2} y={barY - 3} class="tl-gap-label">
-                {s.live ? `${(s.end - s.start).toFixed(1)} yrs` : `${s.years} yrs`}
+          <g
+            key={g.id}
+            class={`tl-seg tl-${g.kind}${g.kind === 'run' && g.current ? ' current' : ''}${g.act1 ? ' act1' : ''}`}
+            data-seg={g.id}
+            onMouseMove={(e) => setHover({ card, ...at(e as unknown as MouseEvent) })}
+            onMouseLeave={() => setHover(null)}
+          >
+            {g.kind === 'gap' ? <rect x={sx} y={y} width={w} height={h} fill="url(#tl-hatch)" class="tl-gap-rect" /> : <rect x={sx} y={y} width={w} height={h} rx={2} class="tl-run-rect" />}
+            <rect x={sx - 2} y={y - 2} width={w + 4} height={h + 4} class="tl-hit" />
+            {labels && g.kind === 'gap' && g.years !== null && (
+              <text x={sx + w / 2} y={y - 4} class="tl-gap-label">
+                {g.years} yrs
               </text>
             )}
           </g>
         );
       })}
-      {r.deposits.map((dep, i) => {
-        const dx = X(dep.year);
-        const cy = barY + barH / 2;
-        const key: Sel = { kind: 'deposit', row: ri, index: i };
-        return (
-          <g key={i} {...act(key)} class={`tl-deposit${isSel(key) ? ' sel' : ''}`}>
-            <path d={`M${dx} ${cy - 6}L${dx + 6} ${cy}L${dx} ${cy + 6}L${dx - 6} ${cy}Z`} />
-          </g>
-        );
-      })}
-      {!r.current && r.outcome && (
-        <title>
-          Timeline {r.number}: {r.outcome}
-        </title>
-      )}
-    </g>
-  );
-}
-
-/** The year under the pointer, from an event on a lane's hit rect. */
-function yearUnder(e: MouseEvent, d: TimelineData, x0: number, x1: number): number | null {
-  const svg = (e.currentTarget as SVGElement).ownerSVGElement;
-  if (!svg) return null;
-  const px = e.clientX - svg.getBoundingClientRect().left;
-  return Math.round(d.start + ((px - x0) / (x1 - x0)) * (d.arrival - d.start));
-}
-
-function TechLane({
-  row,
-  d,
-  X,
-  y,
-  x0,
-  x1,
-  now,
-  sel,
-  setHover,
-  toggle,
-}: {
-  row: TimelineRow;
-  d: TimelineData;
-  X: (y: number) => number;
-  y: number;
-  x0: number;
-  x1: number;
-  now: number;
-  sel: Sel | null;
-  setHover: (s: Sel | null) => void;
-  toggle: (s: Sel) => void;
-}) {
-  const tech = row.tech;
-  const top = Math.max(1, ...tech.map((t) => t.values.reduce((a, b) => a + b, 0)));
-  const Y = (v: number) => y + TECH_H - (v / top) * (TECH_H - 6);
-  const areas = d.categories.map((c, k) => {
-    const lo = (t: { values: number[] }) => t.values.slice(0, k).reduce((a, b) => a + b, 0);
-    const hi = (t: { values: number[] }) => lo(t) + t.values[k];
-    const fwd = tech.map((t) => `${X(t.year).toFixed(1)},${Y(hi(t)).toFixed(1)}`);
-    const back = [...tech].reverse().map((t) => `${X(t.year).toFixed(1)},${Y(lo(t)).toFixed(1)}`);
-    return { c, d: tech.length ? `M${fwd.join('L')}L${back.join('L')}Z` : '' };
-  });
-  const s = sel?.kind === 'tech' ? sampleAt(tech, sel.year) : null;
-  const from = tech[0]?.year ?? now;
-  const pick = (e: MouseEvent): Sel | null => {
-    const yr = yearUnder(e, d, x0, x1);
-    if (yr === null || yr < from || yr > now) return null;
-    return { kind: 'tech', year: yr };
-  };
-  return (
-    <g class="tl-tech" data-testid="tl-tech">
-      <rect x={x0} y={y} width={x1 - x0} height={TECH_H} class="tl-lane-bg" />
-      {areas.map((a) => (
-        <path key={a.c.id} d={a.d} class="tl-area" style={{ fill: `var(--et-${a.c.id})` }} />
-      ))}
-      {s && (
-        <g class="tl-tech-guide">
-          <line x1={X(s.year)} x2={X(s.year)} y1={y} y2={y + TECH_H} />
-          <circle cx={X(s.year)} cy={Y(s.values.reduce((a, b) => a + b, 0))} r={3.5} />
-        </g>
-      )}
-      <rect
-        x={X(from)}
-        y={y}
-        width={Math.max(0, X(now) - X(from))}
-        height={TECH_H}
-        class="tl-hit tl-tech-hit"
-        onMouseMove={(e) => setHover(pick(e as unknown as MouseEvent))}
-        onMouseLeave={() => setHover(null)}
-        onClick={(e) => {
-          const p = pick(e as unknown as MouseEvent);
-          if (p) toggle(p);
-        }}
-      />
-    </g>
-  );
-}
-
-/** The resources lane: the picked series over the current timeline, cumulative (an area)
- * or a step line; hovering a year shows every series' value then in the detail pane. */
-function ResourceLane({
-  row,
-  d,
-  X,
-  y,
-  x0,
-  x1,
-  series,
-  sel,
-  setHover,
-  toggle,
-}: {
-  row: TimelineRow;
-  d: TimelineData;
-  X: (y: number) => number;
-  y: number;
-  x0: number;
-  x1: number;
-  series: ResourceSeries['id'];
-  sel: Sel | null;
-  setHover: (s: Sel | null) => void;
-  toggle: (s: Sel) => void;
-}) {
-  const k = d.resourceSeries.findIndex((s) => s.id === series);
-  const shape = d.resourceSeries[k].shape;
-  const segs = row.segments;
-  const from = segs[0]?.start ?? d.start;
-  const to = segs.length ? Math.max(...segs.map((s) => s.end)) : d.now;
-  // Samples: evenly across the timeline, plus every segment's ends (where a step falls).
-  const years = new Set<number>();
-  const n = 360;
-  for (let i = 0; i <= n; i++) years.add(from + ((to - from) * i) / n);
-  for (const s of segs) {
-    years.add(s.start);
-    years.add(s.end);
-  }
-  const pts = [...years].sort((a, b) => a - b).map((yr) => ({ yr, v: resourcesAt(segs, yr)[k] }));
-  const top = Math.max(1, ...pts.map((p) => p.v));
-  const Y = (v: number) => y + RES_H - (v / top) * (RES_H - 30);
-  const xy = (yr: number, v: number) => `${X(yr).toFixed(1)},${Y(v).toFixed(1)}`;
-  let line = '';
-  if (pts.length) {
-    if (shape === 'step') {
-      line = `M${xy(pts[0].yr, pts[0].v)}`;
-      for (let i = 1; i < pts.length; i++) line += `L${xy(pts[i].yr, pts[i - 1].v)}L${xy(pts[i].yr, pts[i].v)}`;
-    } else line = `M${pts.map((p) => xy(p.yr, p.v)).join('L')}`;
-  }
-  const area = pts.length ? `${line}L${xy(pts[pts.length - 1].yr, 0)}L${xy(pts[0].yr, 0)}Z` : '';
-  const at = sel?.kind === 'res' ? sel.year : null;
-  const pick = (e: MouseEvent): Sel | null => {
-    const yr = yearUnder(e, d, x0, x1);
-    if (yr === null || yr < Math.floor(from) || yr > to) return null;
-    return { kind: 'res', year: yr };
-  };
-  return (
-    <g class={`tl-res res-${series}`} data-testid="tl-res">
-      <rect x={x0} y={y} width={x1 - x0} height={RES_H} class="tl-lane-bg" />
-      <path d={area} class="tl-res-area" />
-      <path d={line} class="tl-res-line" />
-      {at !== null && (
-        <g class="tl-tech-guide">
-          <line x1={X(at)} x2={X(at)} y1={y} y2={y + RES_H} />
-          <circle cx={X(at)} cy={Y(resourcesAt(segs, at)[k])} r={3.5} />
-        </g>
-      )}
-      <text x={x1 - 4} y={y + 12} class="tl-res-top" text-anchor="end">
-        {num(top)} {d.resourceSeries[k].unit}
-      </text>
-      <rect
-        x={X(from)}
-        y={y + 26}
-        width={Math.max(0, X(to) - X(from))}
-        height={RES_H - 26}
-        class="tl-hit tl-res-hit"
-        onMouseMove={(e) => setHover(pick(e as unknown as MouseEvent))}
-        onMouseLeave={() => setHover(null)}
-        onClick={(e) => {
-          const p = pick(e as unknown as MouseEvent);
-          if (p) toggle(p);
-        }}
-      />
     </g>
   );
 }
@@ -629,31 +442,27 @@ function ResourceLane({
 function PinMarkG({
   m,
   y,
-  act,
-  isSel,
+  setHover,
   open,
   openCluster,
   dropCluster,
 }: {
   m: PinMark;
   y: number;
-  act: Act;
-  isSel: (s: Sel) => boolean;
+  setHover: (h: Hover | null) => void;
   open: boolean;
   openCluster: () => void;
   dropCluster: () => void;
 }) {
   if (m.pins.length === 1) {
     const p = m.pins[0];
-    const key: Sel = { kind: 'pin', id: p.id };
     return (
-      <g {...act(key)} class={`tl-pin${isSel(key) ? ' sel' : ''}`} data-pin={p.id}>
+      <g class={`tl-pin tl-kind-${p.kind}`} data-pin={p.kind} onMouseMove={(e) => setHover({ card: { kind: 'pin', pin: p }, ...at(e as unknown as MouseEvent) })} onMouseLeave={() => setHover(null)}>
         <circle cx={m.x} cy={y} r={PIN_R} />
         <KindGlyph kind={p.kind} x={m.x} y={y} size={11} />
       </g>
     );
   }
-  const w = CLUSTER_W;
   return (
     <g
       class={`tl-cluster${open ? ' open' : ''}`}
@@ -667,7 +476,7 @@ function PinMarkG({
       onBlur={dropCluster}
       onClick={openCluster}
     >
-      <rect x={m.x - w / 2} y={y - PIN_R - 1} width={w} height={2 * PIN_R + 2} rx={PIN_R + 1} />
+      <rect x={m.x - CLUSTER_W / 2} y={y - PIN_R - 1} width={CLUSTER_W} height={2 * PIN_R + 2} rx={PIN_R + 1} />
       <text x={m.x} y={y + 4}>
         +{m.pins.length}
       </text>
@@ -675,14 +484,13 @@ function PinMarkG({
   );
 }
 
-/** A cluster expanded: its pins as a list over the lane. */
+/** A cluster expanded on hover: its pins as a list over the row. */
 function ClusterList({
   m,
   left,
   top,
   width,
-  act,
-  isSel,
+  setHover,
   keep,
   drop,
 }: {
@@ -690,284 +498,137 @@ function ClusterList({
   left: number;
   top: number;
   width: number;
-  act: Act;
-  isSel: (s: Sel) => boolean;
+  setHover: (h: Hover | null) => void;
   keep: () => void;
   drop: () => void;
 }) {
-  // Kept inside the chart: anchored by its left edge, clamped at the right.
-  const W = 230;
+  const W = 250;
   const x = Math.min(Math.max(8, left - W / 2), width - W - 8);
   return (
-    <div class="tl-cluster-list" style={{ left: `${x}px`, bottom: `calc(100% - ${top}px)`, width: `${W}px` }} onMouseEnter={keep} onMouseLeave={drop} onFocusIn={keep} onFocusOut={drop} data-testid="tl-cluster-list">
-      {m.pins.map((p) => {
-        const key: Sel = { kind: 'pin', id: p.id };
-        return (
-          <div key={p.id} {...act(key)} class={`tl-cluster-item tl-kind-${p.kind}${isSel(key) ? ' sel' : ''}`}>
-            <KindIcon kind={p.kind} />
-            <span class="tl-ci-name">{p.name}</span>
-            <span class="tl-ci-year">{Math.floor(p.year)}</span>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-// ---- the runs table ----
-
-const runYears = (s: RunSeg) => (s.act1 ? 'Act 1' : `${Math.floor(s.start)}–${s.current ? 'now' : Math.floor(s.end)}`);
-const runLength = (s: RunSeg) => (s.act1 ? `${num(s.days)} days` : yrs(s.start, s.end));
-
-/** One row per run in the current timeline; a click lights that run on the axis. */
-function RunsTable({ row, ri, pinned, litRun, toggle }: { row: TimelineRow; ri: number; pinned: Sel | null; litRun: string | null; toggle: (s: Sel) => void }) {
-  const runs = row.segments.filter((s): s is RunSeg => s.kind === 'run');
-  return (
-    <div class="card tl-runs" data-testid="tl-runs">
-      <table class="tl-runs-table">
-        <thead>
-          <tr>
-            <th>Run</th>
-            <th>Years</th>
-            <th>Length</th>
-            <th class="num">Credits</th>
-            <th class="num">Helium-3 shipped</th>
-            <th>Best</th>
-            <th>Why it ended</th>
-          </tr>
-        </thead>
-        <tbody>
-          {runs.map((s) => {
-            const key: Sel = { kind: 'run', row: ri, id: s.id };
-            return (
-              <tr
-                key={s.id}
-                data-run={s.id}
-                class={`${same(pinned, key) || litRun === s.id ? 'sel' : ''}${s.current ? ' current' : ''}`}
-                tabIndex={0}
-                aria-selected={same(pinned, key)}
-                onClick={() => toggle(key)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    // Space here picks the row; it must not reach the pause key too.
-                    e.stopPropagation();
-                    toggle(key);
-                  }
-                }}
-              >
-                <td>{s.number}</td>
-                <td>{runYears(s)}</td>
-                <td>{runLength(s)}</td>
-                <td class="num">{num(s.credits)}</td>
-                <td class="num">{num(s.he3)}</td>
-                <td class="tl-runs-best">{s.best.map((b) => `${b.label} ${b.value}`).join(' · ')}</td>
-                <td>{s.ended ?? <span class="pos">still running</span>}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-// ---- the detail pane ----
-
-function findSeg(d: TimelineData, row: number, id: string): RunSeg | GapSeg | null {
-  return d.rows[row]?.segments.find((s) => s.id === id) ?? null;
-}
-
-function findPin(d: TimelineData, id: string): Pin | null {
-  for (const r of d.rows) for (const p of r.pins) if (p.id === id) return p;
-  return null;
-}
-
-/** A pin inside its own timeline's Act 1 band (placed by its day, not a calendar date). */
-function pinInAct1(d: TimelineData, p: Pin): boolean {
-  const band = d.rows.find((r) => r.pins.includes(p))?.act1;
-  return !!band && p.year < band.to;
-}
-
-const yrs = (a: number, b: number) => `${(b - a).toFixed(1)} yrs`;
-
-/** A run's figures (the detail pane: a hovered or pinned run, the finished run's summary). */
-function RunFigures({ s }: { s: RunSeg }) {
-  return (
-    <dl class="xv-dl">
-      <dt>Years</dt>
-      <dd>{s.act1 ? 'Act 1, before the calendar' : runYears(s)}</dd>
-      <dt>Length</dt>
-      <dd>{runLength(s)}</dd>
-      <dt>Credits</dt>
-      <dd>{num(s.credits)}</dd>
-      <dt>He-3 shipped</dt>
-      <dd>{num(s.he3)}</dd>
-      {s.best.map((b) => (
-        <Fragment key={b.label}>
-          <dt>{b.label}</dt>
-          <dd>{b.value}</dd>
-        </Fragment>
+    <div class="tl-cluster-list" style={{ left: `${x}px`, bottom: `calc(100% - ${top}px)`, width: `${W}px` }} onMouseEnter={keep} onMouseLeave={drop} data-testid="tl-cluster-list">
+      {m.pins.map((p) => (
+        <div
+          key={p.id}
+          class={`tl-cluster-item tl-kind-${p.kind}`}
+          onMouseMove={(e) => setHover({ card: { kind: 'pin', pin: p }, ...at(e as unknown as MouseEvent) })}
+          onMouseLeave={() => setHover(null)}
+        >
+          <KindIcon kind={p.kind} />
+          <span class="tl-ci-name">{p.name}</span>
+          <span class="tl-ci-year">{p.act1 ? 'Act 1' : Math.floor(p.year)}</span>
+        </div>
       ))}
-      <dt>Ended</dt>
-      <dd>{s.ended ?? <span class="pos">still running</span>}</dd>
-    </dl>
+    </div>
   );
 }
 
-function Detail({ d, sel, pinned, preview, unpin }: { d: TimelineData; sel: Sel | null; pinned: boolean; preview: boolean; unpin: () => void }) {
-  let body;
-  const cur = d.rows.find((r) => r.current) ?? d.rows[d.rows.length - 1];
-  if (preview) {
-    const now = Math.floor(d.now);
-    const back = now + d.retireYears;
+// ---- hover cards ----
+
+/** A run's years: Act 1's runs before the calendar are "Act 1"; the one the calendar
+ * started in, "Act 1–2124". */
+const runYears = (g: RunSeg) => {
+  const end = g.current ? 'now' : g.endAct1 ? null : `${Math.floor(g.end)}`;
+  if (g.act1) return end === null ? 'Act 1' : `Act 1–${end}`;
+  return `${Math.floor(g.start)}–${end}`;
+};
+const daysText = (k: number) => `${num(k)} day${k === 1 ? '' : 's'}`;
+const best = (g: RunSeg) => (g.shipments === 0 ? 'no launches' : `best launch ${num(g.bestLaunch)} · ${g.shipments} launch${g.shipments === 1 ? '' : 'es'}`);
+/** A figure for a card: whole below 100 to one decimal, never "-0". */
+const fig = (x: number) => num(Math.abs(x) < 0.05 ? 0 : x);
+
+function HoverCard({ h, d, mode }: { h: Hover; d: TimelineData; mode: ChartMode }) {
+  const c = h.card;
+  let body: ComponentChildren = null;
+  if (c.kind === 'run') {
+    const g = c.seg;
     body = (
       <>
-        <DetailHead kicker="Retire now" title={`Back online ${back}`} />
+        <CardHead kicker={`Timeline ${c.row.number}`} title={g.current ? `Run ${g.number}: this run` : `Run ${g.number}`} />
         <dl class="xv-dl">
-          <dt>Gap</dt>
-          <dd>
-            {d.retireYears} years, {now}–{back}
-          </dd>
-          <dt>Then</dt>
-          <dd>
-            {d.arrival - back} years to arrival ({d.arrivalBasis})
-          </dd>
-          <dt>Retirements</dt>
-          <dd>{d.retirements + 1} this timeline</dd>
+          <dt>Years</dt>
+          <dd>{runYears(g)}</dd>
+          <dt>Length</dt>
+          <dd>{daysText(g.days)}</dd>
+          <dt>Credits</dt>
+          <dd>{num(g.credits)}</dd>
+          <dt>He-3 shipped</dt>
+          <dd>{num(g.he3)}</dd>
+          <dt>Bests</dt>
+          <dd>{best(g)}</dd>
+          <dt>Ended</dt>
+          <dd>{g.ended ?? 'still running'}</dd>
         </dl>
-        <p class="muted small">Every retirement costs calendar years: the swarm keeps coming while the mind sleeps.</p>
       </>
     );
-  } else if (sel?.kind === 'run' || sel?.kind === 'gap') {
-    const s = findSeg(d, sel.row, sel.id);
-    const row = d.rows[sel.row];
-    if (s?.kind === 'run') {
-      body = (
-        <>
-          <DetailHead kicker={`Timeline ${row.number} · run ${s.number}`} title={s.current ? 'This run' : `Run ${s.number}`} />
-          <RunFigures s={s} />
-        </>
-      );
-    } else if (s?.kind === 'gap') {
-      body = (
-        <>
-          <DetailHead kicker={`Timeline ${row.number} · retirement`} title={s.live ? 'Retiring' : s.years !== null ? `${s.years}-year gap` : 'Retirement gap'} />
-          <dl class="xv-dl">
-            <dt>Years</dt>
-            <dd>{s.act1 ? 'Act 1, before the calendar' : `${Math.floor(s.start)}–${Math.floor(s.start + (s.years ?? 0))}`}</dd>
-            {s.live && (
-              <>
-                <dt>So far</dt>
-                <dd>{yrs(s.start, s.end)}</dd>
-              </>
-            )}
-          </dl>
-          <p class="xv-sub">What held through it</p>
-          <ul class="xv-list">
-            {s.held.map((h) => (
-              <li key={h}>{h}</li>
-            ))}
-          </ul>
-        </>
-      );
-    }
-  } else if (sel?.kind === 'pin') {
-    const p = findPin(d, sel.id);
-    if (p)
-      body = (
-        <>
-          <DetailHead kicker={KIND_NAMES[p.kind]} title={p.name} icon={<KindIcon kind={p.kind} size={18} />} />
-          <dl class="xv-dl">
-            <dt>Year</dt>
-            <dd>{pinInAct1(d, p) ? `${Math.floor(p.year)} (Act 1, by its day)` : Math.floor(p.year)}</dd>
-            <dt>Opened</dt>
-            <dd>{p.opened}</dd>
-          </dl>
-        </>
-      );
-  } else if (sel?.kind === 'deposit') {
-    const dep = d.rows[sel.row]?.deposits[sel.index];
-    if (dep)
-      body = (
-        <>
-          <DetailHead kicker={`Timeline ${d.rows[sel.row].number} · vault`} title="Vault deposit" />
-          <dl class="xv-dl">
-            <dt>Year</dt>
-            <dd>{Math.floor(dep.year)}</dd>
-            <dt>Kept</dt>
-            <dd>{dep.what}</dd>
-          </dl>
-        </>
-      );
-  } else if (sel?.kind === 'tech') {
-    const s = sampleAt(cur.tech, sel.year);
-    if (s)
-      body = (
-        <>
-          <DetailHead kicker="Earth Tech" title={`${s.year}`} />
-          <dl class="xv-dl">
-            {d.categories.map((c, i) => (
-              <Fragment key={c.id}>
-                <dt>
-                  <span class="xv-swatch" style={{ background: `var(--et-${c.id})` }} />
-                  {c.name}
-                </dt>
-                <dd class="num">{num(s.values[i])}</dd>
-              </Fragment>
-            ))}
-            <dt>Total</dt>
-            <dd class="num">{num(s.values.reduce((a, b) => a + b, 0))}</dd>
-          </dl>
-        </>
-      );
-  } else if (sel?.kind === 'res') {
-    const v = resourcesAt(cur.segments, sel.year);
+  } else if (c.kind === 'gap') {
+    const g = c.seg;
     body = (
       <>
-        <DetailHead kicker="Resources" title={`${sel.year}`} />
+        <CardHead kicker={`Timeline ${c.row.number}`} title={g.years !== null ? `Retired ${Math.floor(g.start)}–${Math.floor(g.end)}` : 'Retired, before the calendar'} />
+        {g.held.length > 0 && (
+          <dl class="xv-dl">
+            {g.held.map((k) => (
+              <Fragment key={k.label}>
+                <dt>{k.label}</dt>
+                <dd>{fig(k.from) === fig(k.to) ? fig(k.to) : `${fig(k.from)} → ${fig(k.to)}`}</dd>
+              </Fragment>
+            ))}
+          </dl>
+        )}
+      </>
+    );
+  } else if (c.kind === 'pin') {
+    const p = c.pin;
+    body = (
+      <>
+        <CardHead kicker={KIND_NAMES[p.kind]} title={p.name} icon={<KindIcon kind={p.kind} size={16} />} />
         <dl class="xv-dl">
-          {d.resourceSeries.map((s, i) => (
-            <Fragment key={s.id}>
-              <dt>{s.shape === 'cumulative' ? `${s.name}, so far` : s.name}</dt>
-              <dd class="num">{num(v[i])}</dd>
+          <dt>Year</dt>
+          <dd>{p.act1 ? 'Act 1' : Math.floor(p.year)}</dd>
+          {p.opened && (
+            <>
+              <dt>Opened</dt>
+              <dd>{p.opened}</dd>
+            </>
+          )}
+        </dl>
+      </>
+    );
+  } else {
+    const vals = valuesOf(c.p, mode, d.axes);
+    const was = c.best ? valuesOf(c.best, mode, d.axes) : null;
+    const names = mode === 'ideology' ? d.axes.map((a) => a.charAt(0).toUpperCase() + a.slice(1)) : [modeName(mode)];
+    body = (
+      <>
+        <CardHead kicker={modeName(mode)} title={`${Math.floor(c.p.year)}`} />
+        <dl class="xv-dl">
+          {names.map((n, i) => (
+            <Fragment key={n}>
+              <dt>
+                {mode === 'ideology' && <span class="xv-swatch" style={{ background: AXIS_VAR(d.axes[i]) }} />}
+                {n}
+              </dt>
+              <dd>
+                {vals[i] === null ? 'retired' : fig(vals[i] ?? 0)}
+                {was && was[i] !== null && <span class="muted"> (timeline {d.best?.number}: {fig(was[i] ?? 0)})</span>}
+              </dd>
             </Fragment>
           ))}
         </dl>
-        <p class="muted small">Totals count from this timeline's start; energy capacity is 0 while retired.</p>
       </>
     );
   }
-  // A finished retirement: the run it ended, pinned until Continue (a hover still previews).
-  const finished = d.retired ? findSeg(d, d.rows.indexOf(cur), d.retired) : null;
-  if (!body && finished?.kind === 'run')
-    body = (
-      <div data-testid="tl-summary">
-        <DetailHead kicker={`Timeline ${cur.number} · run ${finished.number} complete`} title={`Back online ${Math.floor(d.backOnline ?? d.now)}`} />
-        <RunFigures s={finished} />
-        <p class="muted small">
-          Run {finished.number + 1} starts in {Math.floor(d.backOnline ?? d.now)}, {d.arrival - Math.floor(d.backOnline ?? d.now)} years before the arrival.
-        </p>
-      </div>
-    );
+  // Beside the pointer, flipped to its left past the middle.
+  const left = h.x > 520 ? undefined : h.x + 14;
+  const right = h.x > 520 ? `calc(100% - ${h.x - 14}px)` : undefined;
   return (
-    <aside class={`card tl-detail${pinned || finished ? ' pinned' : ''}`} data-testid="tl-detail">
-      {body ?? <Legend d={d} />}
-      {pinned && body && (
-        <button type="button" class="tiny tl-unpin" onClick={unpin}>
-          Unpin
-        </button>
-      )}
-      {finished && (
-        <button type="button" class="big tl-continue" data-testid="tl-continue" onClick={() => continueAfterRetirement(performance.now())}>
-          Continue
-        </button>
-      )}
-    </aside>
+    <div class="tl-card" data-testid="tl-card" style={{ left: left !== undefined ? `${left}px` : undefined, right, top: `${h.y + 14}px` }}>
+      {body}
+    </div>
   );
 }
 
-function DetailHead({ kicker, title, icon }: { kicker: string; title: string; icon?: preact.ComponentChildren }) {
+function CardHead({ kicker, title, icon }: { kicker: string; title: string; icon?: ComponentChildren }) {
   return (
     <div class="xv-dhead">
       <span class="xv-kicker">{kicker}</span>
@@ -979,40 +640,82 @@ function DetailHead({ kicker, title, icon }: { kicker: string; title: string; ic
   );
 }
 
-function Legend({ d }: { d: TimelineData }) {
+// ---- the run table ----
+
+/** One row per run in this timeline; a click lights the run on the bar. */
+function RunTable({ row, lit, setLit }: { row: TimelineRow; lit: number | null; setLit: (n: number | null) => void }) {
+  const runs = row.segments.filter((g): g is RunSeg => g.kind === 'run');
   return (
-    <>
-      <DetailHead kicker="Details" title="Hover for a closer look" />
-      <p class="muted small">Hover a run, a gap, a pin or a lane; click to keep it here. Click a run in the table below to light it on the axis.</p>
-      <ul class="xv-legend">
-        <li>
-          <span class="lg-run" /> Run
-        </li>
-        <li>
-          <span class="lg-gap" /> Retirement gap
-        </li>
-        <li>
-          <span class="lg-now" /> Now
-        </li>
-        <li>
-          <span class="lg-arrival" /> Arrival
-        </li>
-      </ul>
-      <ul class="xv-legend">
-        {d.categories.map((c) => (
-          <li key={c.id}>
-            <span class="xv-swatch" style={{ background: `var(--et-${c.id})` }} /> {c.name}
-          </li>
+    <div class="card tl-runs" data-testid="tl-runs">
+      <table class="tl-runs-table">
+        <thead>
+          <tr>
+            <th>Run</th>
+            <th>Years</th>
+            <th>Length</th>
+            <th class="num">Credits</th>
+            <th class="num">He-3 shipped</th>
+            <th>Bests</th>
+            <th>Ended</th>
+          </tr>
+        </thead>
+        <tbody>
+          {runs.map((g) => (
+            <tr
+              key={g.id}
+              data-run={g.number}
+              class={`${lit === g.number ? 'sel' : ''}${g.current ? ' current' : ''}`}
+              tabIndex={0}
+              aria-selected={lit === g.number}
+              onClick={() => setLit(lit === g.number ? null : g.number)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  // Space here picks the row; it must not reach the pause key too.
+                  e.stopPropagation();
+                  setLit(lit === g.number ? null : g.number);
+                }
+              }}
+            >
+              <td>{g.number}</td>
+              <td>{runYears(g)}</td>
+              <td>{daysText(g.days)}</td>
+              <td class="num">{num(g.credits)}</td>
+              <td class="num">{num(g.he3)}</td>
+              <td class="tl-runs-best">{best(g)}</td>
+              <td>{g.ended ?? <span class="pos">still running</span>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+// ---- past timelines ----
+
+function PastTimelines({ d }: { d: TimelineData }) {
+  const [ref, width] = useWidth<HTMLDivElement>();
+  // A faded bar each, no hover cards: its outcome beside it says how it went.
+  const setHover = () => {};
+  const W = Math.max(width, 400);
+  const X = (y: number) => yearX(y, d.start, d.end, GUTTER, W - PAD_R);
+  return (
+    <div class="card tl-past" data-testid="tl-past" ref={ref}>
+      <h3>Past timelines</h3>
+      {width > 0 &&
+        d.past.map((r) => (
+          <div key={r.number} class="tl-past-row" data-past={r.number}>
+            {/* Its gaps use the chart's hatch pattern (one id in the page). */}
+            <svg width={W} height={PAST_H + 4} class="tl-svg">
+              <text x={8} y={PAST_H - 2} class="tl-row-label">
+                Timeline {r.number}
+              </text>
+              <Bar row={r} X={X} y={2} h={PAST_H - 2} setHover={setHover} />
+            </svg>
+            <span class="tl-outcome">{r.outcome}</span>
+          </div>
         ))}
-      </ul>
-      <ul class="xv-legend">
-        {PIN_LANES.map((l) => (
-          <li key={l.kind} class={`tl-kind-${l.kind}`}>
-            <KindIcon kind={l.kind} /> {l.name}
-          </li>
-        ))}
-      </ul>
-      {viewsMock.threeTimelines && <p class="muted small">Diamonds on a timeline's row: vault deposits.</p>}
-    </>
+    </div>
   );
 }

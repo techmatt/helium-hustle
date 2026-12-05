@@ -23,6 +23,8 @@ pub struct SagaView {
     pub arrival_year: Option<i64>,
     /// The calendar's first year (every later timeline starts on its first day).
     pub start_year: i64,
+    /// The year timeline 1's calendar starts in (Act 1, uncounted, spans the years before).
+    pub act2_year: i64,
     /// Days in a calendar year.
     pub days_per_year: i64,
     /// Calendar years a retirement costs (its gap).
@@ -51,6 +53,45 @@ pub struct SagaView {
     pub super_tachyon: Fx,
     /// Why Begin Super Timeline can't apply now (`None`: it can).
     pub super_blocker: Option<String>,
+    /// The calendar year a retirement now would come back online in (its gap stops on the
+    /// arrival's eve; `None` when no retirement is possible or before the reveal).
+    pub back_online_year: Option<i64>,
+    /// Each chronicle pin's name and what it opened (243), keyed `kind:id`, for this
+    /// timeline's and every past one's.
+    pub pins: BTreeMap<String, PinInfo>,
+    /// The chart's figures now (243): the Timeline view's live point.
+    pub chart_now: Option<crate::state::Sample>,
+}
+
+/// A milestone pin's display (243): its name and what it opened.
+#[derive(Debug, Clone, Serialize)]
+pub struct PinInfo {
+    pub name: String,
+    pub opened: String,
+}
+
+/// A pin's name and what it opened, from its log kind and id.
+fn pin_info(kind: &str, id: &str) -> PinInfo {
+    let c = crate::content::content();
+    let (name, opened) = match kind {
+        "earth_tech" => match c.earth_tech_any(id) {
+            Some((_, Some(part))) => (part.name.clone(), part.description.clone()),
+            Some((t, None)) => (t.name.clone(), t.description.clone()),
+            None => (id.to_string(), String::new()),
+        },
+        "quest" => c.event(id).map_or((id.to_string(), String::new()), |e| (e.title.clone(), e.goal.clone())),
+        "research" => c.research_item(id).map_or((id.to_string(), String::new()), |x| (x.name.clone(), x.description.clone())),
+        "project" => c.project(id).map_or((id.to_string(), String::new()), |x| (x.name.clone(), x.description.clone())),
+        "scouts" => {
+            // `wave_W_N`: wave W brought N scouts.
+            let mut it = id.trim_start_matches("wave_").split('_');
+            let w = it.next().unwrap_or("?");
+            let n = it.next().unwrap_or("?");
+            (format!("Scout wave {w}"), format!("{n} scout{}", if n == "1" { "" } else { "s" }))
+        }
+        _ => (id.to_string(), String::new()),
+    };
+    PinInfo { name, opened }
 }
 
 /// The timeline records and what each does now.
@@ -130,6 +171,7 @@ pub fn build(r: &Rules, g: &GameState) -> SagaView {
         year: timeline::year(r, g),
         arrival_year: s.timeline.as_ref().map(|t| timeline::year_of(r, t.arrival)),
         start_year: r.p.timeline.start_year,
+        act2_year: r.p.timeline.act2_year,
         days_per_year: dpy,
         retire_years: Fx::from_int(r.p.career.gap_days as i64) / Fx::from_int(dpy),
         credits_earned: s.timeline.as_ref().map_or(Fx::ZERO, |t| t.credits_earned),
@@ -152,5 +194,17 @@ pub fn build(r: &Rules, g: &GameState) -> SagaView {
         } else {
             Some("super timeline: the swarm is not revealed yet".into())
         },
+        back_online_year: s.timeline.as_ref().filter(|_| crate::modules::career::retire_blocker(g).is_none()).map(|t| {
+            timeline::year_of(r, (t.day + r.p.career.gap_days).min(t.arrival.saturating_sub(1)).max(t.day))
+        }),
+        pins: s
+            .timeline
+            .iter()
+            .map(|t| &t.chronicle)
+            .chain(s.history.iter().map(|h| &h.chronicle))
+            .flat_map(|c| c.pins.iter())
+            .map(|p| (format!("{}:{}", p.kind, p.id), pin_info(&p.kind, &p.id)))
+            .collect(),
+        chart_now: crate::chronicle::sample_now(g, true),
     }
 }

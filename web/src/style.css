@@ -63,8 +63,6 @@
   --et-space: #2f6bc9;
   --et-society: #23864a;
   --et-fringe: #7b4bc0;
-  /* The Timeline's energy series. */
-  --tl-energy: #d8ac1c;
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
@@ -118,7 +116,6 @@
   --et-space: #8ab4f8;
   --et-society: #62d98b;
   --et-fringe: #c39bf0;
-  --tl-energy: #e9c349;
 }
 :root {
   --font-head: 'Rajdhani', 'Bahnschrift', sans-serif;
@@ -3132,9 +3129,8 @@ button.go:hover:not(:disabled) {
   color: var(--tone);
 }
 
-/* ---- the Timeline and Earth Tech views (179: TimelineView.tsx, EarthTechView.tsx; UI
-   only, placeholder data behind cheats). `xv-` is shared by both, `tl-` the Timeline's,
-   `et-` Earth Tech's. ---- */
+/* ---- the Timeline and Earth Tech views (TimelineView.tsx, EarthTechView.tsx). `xv-` is
+   shared (the battle mock's strip too), `tl-` the Timeline's, `et-` Earth Tech's. ---- */
 .xv {
   display: flex;
   flex-direction: column;
@@ -3278,9 +3274,15 @@ button.go:hover:not(:disabled) {
   flex: none;
   vertical-align: -2px;
 }
-/* The Timeline's milestone lanes (181). */
+/* The Timeline's milestone kinds (243). */
 .tl-kind-earth {
   color: var(--info);
+}
+.tl-kind-quest {
+  color: var(--pos);
+}
+.tl-kind-scout {
+  color: var(--adv-swarm);
 }
 .tl-kind-research {
   color: var(--accent-text);
@@ -3289,7 +3291,10 @@ button.go:hover:not(:disabled) {
   color: var(--gold-text);
 }
 
-/* -- Timeline -- */
+/* -- Timeline (243: the real view, TimelineView.tsx) -- */
+.tl-view {
+  --tl-line: var(--info);
+}
 .tl-head {
   justify-content: space-between;
 }
@@ -3323,16 +3328,35 @@ button.go:hover:not(:disabled) {
   border-color: var(--accent);
   white-space: nowrap;
 }
-.tl-main {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 260px;
-  gap: 10px;
-  align-items: stretch;
+.tl-confirm {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
 }
 .tl-chart {
   padding: 8px 4px 4px;
   position: relative;
   min-height: 220px;
+}
+.tl-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 0 6px 6px;
+  font-size: 12.5px;
+}
+.tl-check {
+  cursor: pointer;
+  user-select: none;
+  color: var(--muted);
+}
+.tl-check input {
+  vertical-align: middle;
+  margin: 0 3px 0 0;
+}
+.tl-chart-body {
+  position: relative;
 }
 .tl-svg {
   display: block;
@@ -3382,13 +3406,8 @@ button.go:hover:not(:disabled) {
   fill: var(--text);
   font-weight: 600;
 }
-.tl-row-hl {
-  fill: var(--sel-bg);
-  opacity: 0.55;
-}
 .tl-seg {
-  cursor: pointer;
-  outline: none;
+  cursor: default;
 }
 .tl-run-rect {
   fill: var(--fill-blue);
@@ -3412,26 +3431,31 @@ button.go:hover:not(:disabled) {
   stroke: var(--muted);
   stroke-width: 1.6;
 }
-.tl-gap.live .tl-gap-rect {
-  stroke: var(--accent);
-  stroke-width: 1.5;
-}
 .tl-seg:hover .tl-run-rect,
-.tl-seg:focus-visible .tl-run-rect,
-.tl-seg.sel .tl-run-rect {
+.tl-seg:hover .tl-gap-rect {
   stroke: var(--text);
   stroke-width: 1.5;
 }
-.tl-seg:hover .tl-gap-rect,
-.tl-seg:focus-visible .tl-gap-rect,
-.tl-seg.sel .tl-gap-rect {
+/* Compare's overlay (243): the best past timeline's bar, dashed. */
+.tl-row.dashed .tl-run-rect {
+  fill: var(--fill-gray);
   stroke: var(--text);
-  stroke-width: 1.5;
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
 }
-.tl-seg.pinned .tl-run-rect,
-.tl-seg.pinned .tl-gap-rect {
-  stroke: var(--accent);
-  stroke-width: 2;
+.tl-row.dashed .tl-gap-rect {
+  stroke-dasharray: 2 3;
+}
+/* Markers and the grid never take a hover meant for what is under them. */
+.tl-now,
+.tl-arrival,
+.tl-grid,
+.tl-axis,
+.tl-band,
+.tl-band-row,
+.tl-marker-label,
+.tl-tick {
+  pointer-events: none;
 }
 .tl-hit {
   fill: transparent;
@@ -3501,41 +3525,50 @@ button.go:hover:not(:disabled) {
   fill: var(--page);
   opacity: 0.5;
 }
-.tl-area {
-  opacity: 0.85;
-  stroke: var(--card);
-  stroke-width: 0.5;
+/* The chart (243): one series, or ideology's three; Compare's curve dashed. */
+.tl-line {
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
   pointer-events: none;
 }
-.tl-tech-hit {
+.tl-line-cmp {
+  stroke-width: 1.4;
+  stroke-dasharray: 5 4;
+  opacity: 0.75;
+}
+.tl-zero {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+.tl-res-top {
+  fill: var(--muted);
+  font-size: 10.5px;
+}
+.tl-plot-hit {
   cursor: crosshair;
 }
 .tl-tech-guide line {
   stroke: var(--text);
   stroke-width: 1;
   stroke-dasharray: 3 2;
+  pointer-events: none;
 }
 .tl-tech-guide circle {
   fill: var(--card);
-  stroke: var(--text);
   stroke-width: 1.5;
+  pointer-events: none;
 }
 .tl-pin-rail {
   stroke: var(--line);
   stroke-width: 2;
-}
-.tl-pin {
-  cursor: pointer;
-  outline: none;
 }
 .tl-pin circle {
   fill: var(--card);
   stroke: currentColor;
   stroke-width: 1.5;
 }
-.tl-pin:hover circle,
-.tl-pin:focus-visible circle,
-.tl-pin.sel circle {
+.tl-pin:hover circle {
   fill: var(--sel-bg);
   stroke-width: 2.5;
 }
@@ -3559,20 +3592,6 @@ button.go:hover:not(:disabled) {
   fill: var(--sel-bg);
   stroke: var(--accent);
 }
-.tl-deposit {
-  cursor: pointer;
-  outline: none;
-}
-.tl-deposit path {
-  fill: var(--gold);
-  stroke: var(--card);
-  stroke-width: 1;
-}
-.tl-deposit:hover path,
-.tl-deposit.sel path {
-  stroke: var(--text);
-  stroke-width: 1.5;
-}
 .tl-cluster-list {
   position: absolute;
   background: var(--card);
@@ -3593,12 +3612,8 @@ button.go:hover:not(:disabled) {
   padding: 3px 6px;
   border-radius: 3px;
   font-size: 12.5px;
-  cursor: pointer;
-  outline: none;
 }
-.tl-cluster-item:hover,
-.tl-cluster-item:focus-visible,
-.tl-cluster-item.sel {
+.tl-cluster-item:hover {
   background: var(--hover);
 }
 .tl-ci-name {
@@ -3613,69 +3628,29 @@ button.go:hover:not(:disabled) {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
-.tl-detail {
-  padding: 10px 12px;
+/* Hover cards (243): no permanent details pane. */
+.tl-card {
+  position: absolute;
+  z-index: 6;
+  width: 250px;
+  background: var(--card);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  box-shadow: 0 4px 14px var(--shadow);
+  padding: 8px 10px;
+  pointer-events: none;
+  animation: tl-ghost-in 100ms ease-out;
 }
-.tl-detail.pinned {
-  border-color: var(--accent);
+.tl-card .xv-dhead h3 {
+  font-size: 16px;
 }
-.tl-unpin {
-  align-self: flex-start;
-  margin-top: 6px;
-}
-/* A picked run's years down every lane (181). */
+/* A picked run's years down the bar and chart. */
 .tl-run-hl {
   fill: var(--accent);
   opacity: 0.12;
   pointer-events: none;
 }
-/* The resources lane (181): one series, an area under its line. */
-.tl-res-area {
-  fill: var(--info);
-  opacity: 0.18;
-}
-.tl-res-line {
-  fill: none;
-  stroke: var(--info);
-  stroke-width: 1.6;
-}
-.tl-res.res-energy .tl-res-area {
-  fill: var(--tl-energy);
-}
-.tl-res.res-energy .tl-res-line {
-  stroke: var(--tl-energy);
-}
-.tl-res.res-he3 .tl-res-area {
-  fill: var(--accent);
-}
-.tl-res.res-he3 .tl-res-line {
-  stroke: var(--accent);
-}
-.tl-res-top {
-  fill: var(--muted);
-  font-size: 10.5px;
-}
-.tl-res-hit {
-  cursor: crosshair;
-}
-.tl-res-pick {
-  position: absolute;
-  z-index: 2;
-}
-.tl-res-pick button {
-  font-size: 11px;
-  padding: 0 7px;
-  background: var(--card);
-}
-/* The finished retirement's Continue (181). */
-.tl-continue {
-  margin-top: 10px;
-  width: 100%;
-}
-.tl-head.retired {
-  border-color: var(--accent);
-}
-/* The runs table (181): one row per run; a click lights the run on the axis. */
+/* The run table: one row per run; a click lights the run on the bar. */
 .tl-runs {
   padding: 4px 8px 6px;
   overflow-x: auto;
@@ -3721,6 +3696,37 @@ button.go:hover:not(:disabled) {
 }
 .tl-runs-table tbody tr.sel td:first-child {
   box-shadow: inset 3px 0 0 var(--accent);
+}
+/* What passes down, and past timelines. */
+.tl-passes,
+.tl-past {
+  padding: 8px 12px;
+}
+.tl-passes h3,
+.tl-past h3 {
+  font-size: 15px;
+  margin: 0 0 4px;
+}
+.tl-passes ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+}
+.tl-past-row {
+  position: relative;
+  opacity: 0.6;
+}
+/* Under its bar's right end, clear of the bar. */
+.tl-outcome {
+  display: block;
+  text-align: right;
+  padding-right: 18px;
+  font-size: 12px;
+  color: var(--text);
+}
+.calendar-retire {
+  color: var(--accent-text);
+  font-weight: 600;
 }
 
 /* -- Earth Tech (220, wired in 224: the Cortex's language, Cortex.tsx's --cx-* tokens copied as

@@ -85,6 +85,12 @@ pub struct Saga {
     pub history: Vec<TimelineEnd>,
 }
 
+impl Chronicle {
+    pub fn is_empty(&self) -> bool {
+        *self == Chronicle::default()
+    }
+}
+
 impl Saga {
     pub fn is_default(&self) -> bool {
         *self == Saga::default()
@@ -126,6 +132,9 @@ pub struct Timeline {
     /// record's measure (timeline.md). Absent while empty.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub invested: BTreeMap<String, Fx>,
+    /// What the Timeline view draws (243, display only).
+    #[serde(default)]
+    pub chronicle: Chronicle,
 }
 
 /// A timeline's battle at the arrival (232, the `arrival` module): one tick battle a wave,
@@ -307,6 +316,82 @@ pub struct TimelineEnd {
     /// Insight held when it ended (the Insight record's measure, cortex.md).
     #[serde(default)]
     pub insight: Fx,
+    /// Its runs, gaps, chart samples and milestones (243, display only).
+    #[serde(default)]
+    pub chronicle: Chronicle,
+}
+
+/// A moment on a timeline's run bar (243): a calendar day, or in timeline 1's Act 1 (no
+/// calendar) a day of the career counted over its runs and gaps (`Chronicle::act1_days`).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct When {
+    pub day: u64,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub act1: bool,
+}
+
+/// What the Timeline view draws of one timeline (243): display only, no rule reads it.
+/// Kept through retirements; a timeline's end archives it in its `TimelineEnd`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Chronicle {
+    /// Timeline 1: Act 1's length in its own days (runs and gaps), set at the reveal.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub act1_days: u64,
+    /// Every run, oldest first; the last is open (no `end`) while it plays.
+    pub runs: Vec<RunMark>,
+    /// The chart's samples, oldest first: one a calendar year, and one at each retirement
+    /// and each run's start (so a gap's ends show).
+    pub samples: Vec<Sample>,
+    /// Milestones: an Earth Tech upgrade reached, a quest, a scout wave, a research, a
+    /// project completed.
+    pub pins: Vec<PinMark>,
+}
+
+/// One run on the bar (243).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RunMark {
+    /// The career's run number (from 1 in each timeline).
+    pub run: u32,
+    pub start: When,
+    /// None while it plays.
+    pub end: Option<When>,
+    /// Its own days, credits earned, Helium-3 shipped and bests (filled when it ends).
+    pub days: u64,
+    pub credits: Fx,
+    pub he3: Fx,
+    pub shipments: u32,
+    pub best_launch: Fx,
+    pub peak_energy: Fx,
+    pub buildings: u32,
+    /// Why it ended: `retired`, `forced_retirement`, or the timeline's outcome (`fell`, ...).
+    pub ended: Option<String>,
+}
+
+/// One point of the Timeline view's chart (243): calendar day, Earth Tech (every track's
+/// points summed), Earth's fleet's worth (its ships' costs summed), credits earned this
+/// timeline, and each ideology axis's score (empty inside a gap: no run).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Sample {
+    pub day: u64,
+    pub earth_tech: Fx,
+    pub fleet: Fx,
+    pub credits: Fx,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub ideology: BTreeMap<String, Fx>,
+}
+
+/// A milestone pin (243): its log kind (`earth_tech`, `quest`, `scouts`, `research`,
+/// `project`) and id, and when.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PinMark {
+    pub at: When,
+    pub kind: String,
+    pub id: String,
 }
 
 /// Buildings of one type: owned, of which `active` run, `bonus` were granted
@@ -404,6 +489,9 @@ pub struct RunStats {
     /// The most cargo one launch carried this run, by good.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub best_cargo: BTreeMap<String, Fx>,
+    /// Cargo every launch carried this run, in all, by good (243: the run table's He-3).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub shipped: BTreeMap<String, Fx>,
     /// Everything produced this run, by resource (before caps).
     pub produced: BTreeMap<String, Fx>,
 }
@@ -718,6 +806,10 @@ pub struct Career {
     /// retirements, wiped by a fall. Absent while empty.
     #[serde(default, skip_serializing_if = "CortexSetup::is_empty")]
     pub cortex: CortexSetup,
+    /// Act 1's runs and milestones before the calendar (243, display only): timeline 1's
+    /// chronicle takes them at the reveal. Absent while empty.
+    #[serde(default, skip_serializing_if = "Chronicle::is_empty")]
+    pub act1: Chronicle,
     /// The build queued for the next retirement (Matt, Dec 3; 224): removals stay active
     /// until then, additions with no point free now wait for it. Absent while none is
     /// queued (it equals the active setup).
@@ -949,6 +1041,7 @@ impl GameState {
             id: id.to_string(),
         };
         self.career.log.push(e);
+        crate::chronicle::note(self, kind, id);
         if !matches!(kind, "retired" | "forced_retirement") {
             self.activity(kind, id, None, None);
         }

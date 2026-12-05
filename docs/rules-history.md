@@ -7,6 +7,7 @@ is in git and each item's write-up.
 
 | Revision | Item | What changed | Why |
 |---|---|---|---|
+| 81 | 243_timeline_view | Play unchanged: the state records each timeline's runs, yearly chart samples and milestones (the Timeline view's chronicle) and each run's cargo shipped. 80 → 81. | Matt (Dec 4): the real Timeline view. |
 | 80 | 241_space_view_rework | Scouts dart between random points round Earth, no named sites; idle warships go home to Earth; a ship fights only its own scout. 79 → 80. | Matt (2026-12-04): row G. |
 | 79 | 242_ideology_panel_and_ui_text | Only Fund moves ideology: a boredom tool's use (Dream, Theorize, a Recreation Dome purchase) no longer nudges its axis, and the content `nudge` field is gone. | Matt (2026-12-04): a nudge back would be a talent. |
 | 78 | 239_fewer_stronger_ships | Battle rescaled to fewer, stronger units: every ship's hull and fire × 3, Drones' and Lancers' × 3 with a third as many in each wave (10/30, 20/60, 40/90); intel adds 1 Lancer a rank, at most 4; pair reaches × √3. Costs refit with the fair Picket at 3600: Picket 4150 … Dreadnought 45500. 77 → 78. | Matt (Dec 4, row C): swarms big, Earth's ships fewer and stronger; about 40 ships and 150 units a battle. |
@@ -16,7 +17,7 @@ is in git and each item's write-up.
 | 74 | 235_formation_fix | Battle: the swarm reckons a big ship `field.screen` times nearer (closing, flak, laser); the fleet closes at its slowest ship's pace; one-type fleets play as before. `warships.mix` refit. 73 → 74. | Matt (Dec 3): a diverse fleet can win; mixes needed ~50% more points. |
 | 73 | 234_act2_fixes | Timeline records count from the reveal: a timeline's credits earned and axis investment are its own (`Timeline.credits_earned`, `invested`), so Act 1's runs are out of timeline 1's. Bulk Orders' grant is added as starting credits are, not earned. A run retired on a fall's tick keeps its record (display). 72 → 73. | Matt (Dec 3): 227's deferred rows. |
 | 72 | 233_ship_cost_calibration | Warship costs track worth in the arrival battle: Picket 1500, Cutter 1900, Hornet 2500, Tender 1400, Ranger 2150, Carrier 9850, Dreadnought 11200, Ark 6200 (were 1500 small, 6000 big). 71 → 72. | Matt (2026-12-03), amendment 7404: cost tracks usefulness; about equal points to win per type. |
-| 71 | 232_battle_waves | Arrival battle fought (module `arrival`): three waves from 2200, a year apart; Earth falls only with its fleet wiped out; wave 3's mothership destroyed ends the timeline `won`. Intel scales and adds units; ships mend between waves; Earth Tech opens ship types; no retirement from 2200; the gap grows Earth Tech. 70 → 71. | Matt (2026-12-03): rows 2.7-2.11; P1; 7409, 7411. |
+| 71 | 232_battle_waves | Arrival battle fought: three waves from 2200; Earth falls with its fleet wiped out. | Act 2 rows 2.7-2.11. |
 | 70 | 226_earth_concern | Earth concern scales warship output. | Act 2 row G. |
 | 69 | 225_scouts_and_intel | Swarm scouts (module `scouts`): weaponless enemy rows come in waves from 2160; production, intel. | Matt (2026-12-03): Act 2 row G. |
 | 68 | 224_earth_tech_real | Earth Tech is real (module `earth_tech`): tracks, funnel, upgrades. | Matt (2026-12-03): Act 2 row E. |

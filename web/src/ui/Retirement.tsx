@@ -8,6 +8,7 @@ import { capitalize, dateText, mult, num, perDay, signed } from '../format';
 import { act, type Store } from '../store';
 import { PanelLine, Rows, Section, navShown } from './common';
 import { Chip } from './icons';
+import { retireHoverProps, setRetireHover } from './retireHover';
 
 function changeText(now: Fx, next: Fx, fmt: (x: Fx) => string): string {
   return Number(now) === Number(next) ? fmt(next) : `${fmt(now)} → ${fmt(next)}`;
@@ -40,7 +41,11 @@ export function Retirement({ s }: { s: Store }) {
   // a stale "Yes, retire" can't end the next run on its first day.
   const [confirmRun, setConfirmRun] = useState<number | null>(null);
   const confirming = confirmRun === v.run;
-  const setConfirming = (on: boolean) => setConfirmRun(on ? v.run : null);
+  // The button under the pointer is replaced, and no mouseleave fires: clear the preview.
+  const setConfirming = (on: boolean) => {
+    setConfirmRun(on ? v.run : null);
+    setRetireHover(false);
+  };
   return (
     <div class="panel" data-panel="retirement">
       <h2>Retirement</h2>
@@ -63,7 +68,7 @@ export function Retirement({ s }: { s: Store }) {
         <NextRunRows v={v} />
       </Section>
       {!confirming ? (
-        <button type="button" class="big" data-testid="retire" disabled={!v.can_retire} onClick={() => setConfirming(true)}>
+        <button type="button" class="big" data-testid="retire" disabled={!v.can_retire} onClick={() => setConfirming(true)} {...retireHoverProps}>
           Retire Now
         </button>
       ) : (
@@ -74,8 +79,10 @@ export function Retirement({ s }: { s: Store }) {
             class="big danger"
             data-testid="retire-confirm"
             disabled={!v.can_retire}
+            {...retireHoverProps}
             onClick={() => {
               setConfirming(false);
+              setRetireHover(false);
               act({ type: 'retire' });
             }}
           >

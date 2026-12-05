@@ -15,8 +15,6 @@ import { padState, padsShortOfFuel, shortOfFuelText } from './padState';
 import { FIRST_GROUP } from './resourceOrder';
 import { CalendarStrip } from './Saga';
 import { TakeoverButtons, type Takeover } from './Takeover';
-import { MOCK_TILES, mockTilesShown } from './mockViews';
-import { useMock } from './MockBar';
 
 /** The Resources panel's two groups: `FIRST_GROUP` (resourceOrder.ts, the order every card's
  * resource list follows), then every other resource in the engine's order. */
@@ -50,15 +48,8 @@ export function Left({
   // One layout all game (109): two columns, the open tiles packed in content order, no blank
   // cells; a panel that opens takes its place and the utility tiles after it move down.
   const slots = navSlots(v.nav);
-  // The Timeline mock's tile (179, cheats only) goes after the play tiles, before the utility
-  // tiles (Achievements onward).
-  const mockTiles = mockTilesShown(s);
-  // The mock's state changes while paused (its Act 1 state hides the tile).
-  useMock();
   // A "Pick one" Earth Tech upgrade waits for the player (224): green, as a ready pad.
   const etWaiting = !!v.earth_tech?.waiting;
-  const firstUtility = slots.findIndex((t) => t.id === 'achievements');
-  const mockAt = firstUtility < 0 ? slots.length : firstUtility;
   // A tile that turns visible while the column is up (an unlock, a later run reopening a
   // per-run panel) fades in; the tiles shown when it first draws don't. `fading` keeps the
   // class until the tile hides again, so a later render never cuts the fade short.
@@ -88,11 +79,10 @@ export function Left({
       </h1>
       <CalendarStrip v={v} />
       <nav class="nav-grid" aria-label="Panels">
-        {slots.map((t, i) => (
+        {slots.map((t) => (
           <button
             type="button"
             key={t.id}
-            style={mockTiles ? { order: i < mockAt ? 0 : 2 } : undefined}
             class={`nav-tile${panel === t.id ? ' active' : ''}${fading.current.has(t.id) ? ' fresh' : ''}`}
             data-nav={t.id}
             onClick={() => {
@@ -109,22 +99,6 @@ export function Left({
             {t.id === 'earth_lab' && etWaiting && <span class="dot dot-ready" data-testid="et-waiting-dot" title="An Earth Tech upgrade waits for your pick" />}
           </button>
         ))}
-        {/* The Timeline mock (179), cheats only: after the play tiles. */}
-        {mockTiles &&
-          MOCK_TILES.map((t) => (
-            <button
-              type="button"
-              key={t.id}
-              class={`nav-tile nav-mock${panel === t.id ? ' active' : ''}`}
-              data-nav={t.id}
-              title={`${t.name}: placeholder data (cheats only)`}
-              style={{ order: 1 }}
-              onClick={() => open(t.id)}
-            >
-              <NavIcon id={t.icon} />
-              <span>{t.name}</span>
-            </button>
-          ))}
       </nav>
       <TakeoverButtons s={s} list={takeovers} open={takeover} toggle={toggleTakeover} />
       <div class="speed">

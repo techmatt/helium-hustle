@@ -16,31 +16,29 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
   in, owned and missing apart.
   Not built: an Act 4 upgrade lets a fan hold several parts at once.
 - **Timeline and Earth Tech views (Matt, 2026-11-30; 179).** Both built to finished quality
-  as UI only, on placeholder data, ahead of the calendar and Earth Tech systems. Their specs
-  are candidates from the design doc: [ui/timeline.md](../ui/timeline.md) and
-  [ui/earth-tech.md](../ui/earth-tech.md). **Earth Tech is real since 224:** its view reads
-  `view.earth_tech` through the engine's `earth_lab` tile; its mock source, cheats tile and
-  states below are gone, and the Timeline's stay.
-  - **One data interface.** The Timeline reads a `TimelineSource` (`read(): TimelineData
-    | null`, in `web/src/ui/timelineData.ts`); null means hidden (Act 1). Today the source
-    is a placeholder (`viewsMock.ts`). Wiring in a real system swaps only the source; the
-    real one comes from the engine's view, as every number does (CLAUDE.md: clients hold
-    no rules).
-  - **Placement (default).** A nav tile, Timeline mock, after the play tiles and before the
-    utility tiles, shown only with cheats on, opens a takeover, as Programs does, since the
-    lanes and detail pane need the middle and right columns. The tile is client-side, not a
-    `content/nav.json` row. The engine's own `timeline` tile still opens the older draft
-    panel (`Saga.tsx`); its `earth_lab` tile opens `EarthTechView.tsx`.
-  - **States (default).** A MOCK strip atop the view, and in Options' cheats, picks the
-    placeholder state: Act 1 (the tile hidden, an open view closes), first timeline, later
-    timeline, or mid-retirement, with a three-timelines toggle (Act 4's rows). The mock
-    retires nothing.
-  - **Pass 2 (Matt, 2026-11-30; 181).** Milestones in three lanes by type (Earth Tech
-    unlocks, Research, Projects), no quest or act pins; a resources lane under Earth Tech;
-    a runs table; neither takeover has the stats strip (the bottom bar has it). A
-    retirement plays out on the Timeline: Retire, anywhere (in the mock: its Retire button
-    and the state strip's Mid-retirement), opens it, grows the gap over about 1.5 s, then
-    pins the finished run's summary with Continue. Timeline comparison is paged: not built.
+  as UI only, on placeholder data, ahead of the calendar and Earth Tech systems. **Both are
+  real now:** Earth Tech since 224 (`view.earth_tech`, the engine's `earth_lab` tile), the
+  Timeline since 243 (below). Specs: [ui/timeline.md](../ui/timeline.md),
+  [ui/earth-tech.md](../ui/earth-tech.md). The mock sources, cheats tiles and MOCK states
+  are gone.
+  - **Pass 2 (Matt, 2026-11-30; 181)**, superseded by 243 where they differ: milestones by
+    type, a runs table, no stats strip (the bottom bar has it).
+  - **The real Timeline (Matt, 2026-12-04; 243).** One Timeline view, from the old panel and
+    the mock: a takeover the engine's `timeline` tile opens; no intro paragraph or stats
+    table. Header (year, years to arrival, retirements, "retire now: back online <year>",
+    Retire); hovering Retire anywhere draws a ghost gap and updates the header; the run bar
+    (runs solid, gaps hatched with their years, Now and arrival, timeline 1's Act 1 band
+    "before the calendar"); one chart under it, Earth Tech by default, toggled to fleet
+    strength, ideology (three lines, scores fading across each gap) or credits; one
+    milestone row (Earth Tech, quests, scouts; research and projects only with Details, off
+    by default; "+N" clusters expand on hover); a run table (a click lights the run); what
+    passes down in plain words; past timelines as faded bars with their outcome; Compare, off
+    by default, overlays the best past timeline's bar and curve, dashed; hover cards, no
+    details pane. The engine records each timeline's chronicle for it ([rules/timeline.md](../rules/timeline.md)).
+    *Defaults (243):* the calendar strip shows "retire now: back online" while any Retire is
+    hovered; no played-out retirement (181's 1.5 s gap and Continue); fleet strength is the
+    warships' costs summed; Compare's best is the most credits earned; an Act 1 gap is as
+    wide as its days.
   - **Earth Tech, round 2 (Matt, 2026-12-03; 220).** The design's four categories (Industry,
     Space, Society; Fringe locked in Act 2). Three sources: Passive even across all (default: the open ones); Focus,
     1% of passive per positive ideology rank summed (negatives nothing), to the checked;
