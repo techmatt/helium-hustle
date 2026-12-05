@@ -2,7 +2,8 @@
 // experiments/results/027_art_in_game/shots.mjs: headless Edge or Chrome, no packages.
 //   pageUrl(script)  HH_URL, required (a `vite preview` of a static build; exits if unset)
 //   launch(opts)     a browser with one page: { send, evaluate, errors, close }
-//   driver(b, opts)  page helpers on it: waitFor, load, click, panel, debugMenu, grant...
+//   driver(b, opts)  page helpers on it: waitFor, load, click, panel, debugMenu, grant...,
+//                    and the Act 2 routes: clearModals, checkpoint, toAct2, toFirstContact
 //   shortCommand     the buy for a building's short resource (both first-shipment loops)
 //   HH_BROWSER       a browser off the usual paths
 import { spawn, spawnSync } from 'node:child_process';
@@ -302,9 +303,124 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
       window.__autoStory.observe(document.body, { childList: true, subtree: true });
       go();
     })()`);
+  const text = (sel) => evaluate(`document.querySelector(${q(sel)})?.textContent ?? null`);
+  /** Act 2's calendar year (-1 before the calendar shows). */
+  const year = () => evaluate(`Number(document.querySelector('[data-testid="calendar-year"]')?.textContent ?? -1)`);
+  /** A jump with boredom held at 0 first (no forced retirement on the way). */
+  const heldJump = async (days) => {
+    await setBoredom(0);
+    await jump(days);
+  };
+  /** Clicks away, as a player would, what stands over the game: the arrival's battle (once
+   * its Continue enables), the timeline summary, scene slides, story pages, the run summary;
+   * until `until()` holds or none is left. `on(kind, detail)` runs before each click (a
+   * script's captures): kind `arrival` (as it shows), `arrival-ended` ({ ms } waited),
+   * `timeline-summary`, `scene` ({ text }), `story` ({ quest }), `summary`. */
+  const clearModals = async ({ until = async () => false, on = async () => {}, max = 80, pause = 250, arrivalMs = 90000 } = {}) => {
+    for (let i = 0; i < max; i++) {
+      if (await until()) return;
+      if (await exists('[data-testid="arrival-continue"]')) {
+        await on('arrival', {});
+        const t0 = Date.now();
+        await waitFor(`!document.querySelector('[data-testid="arrival-continue"]').disabled`, 'the arrival battle ends', arrivalMs);
+        await on('arrival-ended', { ms: Date.now() - t0 });
+        await click('[data-testid="arrival-continue"]', 'the arrival Continue');
+      } else if (await exists('[data-testid="timeline-summary"]')) {
+        await on('timeline-summary', {});
+        await click('[data-testid="continue-timeline"]', 'the timeline summary Continue');
+      } else if (await exists('[data-testid="scene"]')) {
+        await on('scene', { text: (await text('[data-testid="scene"]')) ?? '' });
+        await click('[data-testid="scene"]', 'scene slide');
+      } else if (await exists('[data-testid="story-modal"]')) {
+        await on('story', { quest: await evaluate(`document.querySelector('[data-testid="story-modal"]').dataset.quest`) });
+        await click('[data-testid="story-next"]', 'story next');
+      } else if (await exists('[data-testid="summary"]')) {
+        await on('summary', {});
+        await click('[data-testid="continue"]', 'the run summary Continue');
+      } else break;
+      await sleep(pause);
+    }
+  };
+  /** What `#notice` says when a saved checkpoint can't load (src/store.ts
+   * `loadSavedCheckpoint`: a stale one the engine can't read, "Regenerate: hh-sim
+   * checkpoints make"). */
+  const CHECKPOINT_FAILED = /does not load|can't load|could not be read|Checkpoint load failed/;
+  /** Loads `quest`'s saved debug checkpoint through Set current quest (cheats on; the page
+   * reloads to it) and waits for the page there. Throws when the quest has none (its pick
+   * would start a skilled player's scout instead) and on a failed load's `#notice`. */
+  const checkpoint = async (quest, { ms = 30000 } = {}) => {
+    await cheats();
+    const label = await evaluate(`[...document.querySelectorAll('#set-quest option')].find((o) => o.value === ${q(quest)})?.textContent ?? ''`);
+    if (!/checkpoint/.test(label)) throw new Error(`Set current quest's ${quest} has no saved checkpoint ("${label}")`);
+    await evaluate('window.__stale = true');
+    await setValue('#set-quest', quest);
+    for (const end = Date.now() + ms; ; await sleep(poll)) {
+      if (Date.now() > end) throw new Error(`timed out waiting for ${quest}'s checkpoint`);
+      // Mid-reload an evaluate can fail: try again.
+      const s = await evaluate(`({ stale: !!window.__stale, notice: document.getElementById('notice')?.textContent ?? '', ready: ${READY} })`).catch(() => null);
+      if (!s) continue;
+      if (s.stale && CHECKPOINT_FAILED.test(s.notice)) throw new Error(`${quest}'s checkpoint: ${s.notice}`);
+      if (!s.stale && s.ready) break;
+    }
+    await sleep(settle);
+    await waitFor(READY, `the page at ${quest}'s checkpoint`, readyMs);
+  };
+  /** Into Act 2 with the calendar running, paused: `quest`'s saved checkpoint (default 2.1
+   * Countdown, 2120; an Act 1 one, such as 1.6 `qdeep_space_telescope`, has its quest
+   * completed), everything over it cleared, a day jumped. `onLoad` runs once the checkpoint
+   * is up; `on` and `jump` (default `heldJump`) as for `clearModals` and `toFirstContact`. */
+  const toAct2 = async ({ quest = 'qcountdown', onLoad = async () => {}, on, jump: jumpBy = heldJump } = {}) => {
+    await checkpoint(quest);
+    await onLoad();
+    await sleep(500);
+    await clearModals({ on });
+    // Act 1's status bar reads "Year N, day D"; Act 2's the calendar's "2120, day 3".
+    if (/^Year \d/.test((await text('#day')) ?? '')) {
+      await cheat({ kind: 'complete_quest' });
+      await clearModals({ on });
+    }
+    await jumpBy(1);
+    await clearModals({ on });
+    await speed(0);
+    await waitFor(`!!document.querySelector('[data-testid="calendar-year"]')`, 'the calendar', 10000);
+  };
+  /** First Contact's scene ("nobody built") on screen. */
+  const atFirstContact = async () => /nobody built/.test((await text('[data-testid="scene"]')) ?? '');
+  /** From Act 2, the calendar jumped to First Contact (2160) and left on its scene: 200-day
+   * jumps, then 5 from 2159, with one hand retirement from `retireAt` (2153: a run ending on
+   * its own near 2160 would put the first wave in a retirement's gap, shown only after it).
+   * `onRetire()` runs after the retirement's popups are cleared; `on` as for `clearModals`;
+   * `jump` (default `heldJump`) is each jump. Returns whether First Contact came. */
+  const toFirstContact = async ({ retireAt = 2153, onRetire = async () => {}, on, jump: jumpBy = heldJump, max = 400 } = {}) => {
+    let retired = false;
+    let met = false;
+    for (let i = 0; i < max && !met; i++) {
+      const y = await year();
+      if (!retired && y >= retireAt) {
+        retired = true;
+        await panel('retirement');
+        if (await evaluate(`!document.querySelector('[data-testid="retire"]')?.disabled`)) {
+          await click('[data-testid="retire"]', 'retire');
+          await sleep(250);
+          await click('[data-testid="retire-confirm"]', 'retire confirm');
+          await sleep(250);
+          await clearModals({ on });
+          await onRetire();
+        }
+        continue;
+      }
+      await jumpBy(y < 2159 ? 200 : 5);
+      met = await atFirstContact();
+      if (!met) await clearModals({ until: atFirstContact, on });
+      met = await atFirstContact();
+    }
+    return met;
+  };
   return {
     waitFor,
     exists,
+    text,
+    year,
     click,
     setValue,
     load,
@@ -327,5 +443,11 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     jump,
     autopilot,
     pilotText,
+    heldJump,
+    clearModals,
+    checkpoint,
+    toAct2,
+    atFirstContact,
+    toFirstContact,
   };
 }

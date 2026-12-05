@@ -63,6 +63,9 @@ pub struct EarthTechRead {
     pub control: Fx,
     /// The most control (Focus's share) any tick of the timeline up to the arrival had.
     pub control_peak: Fx,
+    /// The most Proving Grounds owned at once up to the arrival (248: the `--earth-tech`
+    /// knob's buys can be refused all timeline; the report says so).
+    pub proving_grounds_peak: u32,
 }
 
 fn earth_tech_read(r: &hh_core::Rules, g: &hh_core::GameState) -> Vec<(String, u32, u32, Fx)> {
@@ -208,6 +211,8 @@ impl Watch for Falls {
             self.earth_tech.made = s.state.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.earth_tech_made);
             self.earth_tech.control = hh_core::modules::earth_tech::focus_share(&s.rules, &s.state);
             self.earth_tech.control_peak = self.earth_tech.control_peak.max(self.earth_tech.control);
+            let pg = s.state.run.buildings.get("proving_grounds").map_or(0, |h| h.owned);
+            self.earth_tech.proving_grounds_peak = self.earth_tech.proving_grounds_peak.max(pg);
             if let Some((percent, pg)) = self.send {
                 send_earth_tech(s, percent, pg);
             }
@@ -428,6 +433,14 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             et.join(", "),
             if f.earth_tech.intervened { "the player intervened (funnel, a tick or Proving Grounds)" } else { "passive alone" }
         );
+        if let Some((_, want)) = send.filter(|&(_, n)| f.earth_tech.proving_grounds_peak < n) {
+            // 248: the knob drops refused buys; a shortfall all timeline is a read's caveat.
+            let _ = writeln!(
+                t,
+                "  --earth-tech: at most {} of {want} Proving Grounds this timeline (its Charter or the build refused)",
+                f.earth_tech.proving_grounds_peak
+            );
+        }
         // Earth's own science is the tracks' points less what the player sent (246: does
         // the player triple it?), and control (Focus's share) at the same tick.
         let total = f.earth_tech.tracks.iter().fold(Fx::ZERO, |a, (_, _, _, p)| a.saturating_add(*p));

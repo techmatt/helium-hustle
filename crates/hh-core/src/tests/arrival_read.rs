@@ -4,18 +4,10 @@
 //! over it. `HH_ARRIVAL_READ=1 cargo test -p hh-core --release arrival_read -- --ignored --nocapture`
 //! (`SEEDS=1,2`, `SIZES=10,40`, `TYPES=start|all`).
 
-use super::rules;
+use super::{revealed, rules};
 use crate::action::{Action, Cheat};
 use crate::modules::{arrival, scouts, timeline};
 use crate::{Fx, GameState, Rules};
-
-fn revealed(r: &Rules, seed: u64) -> GameState {
-    let mut g = r.new_game(seed);
-    g.career.flags.insert(timeline::REVEAL_FLAG.into());
-    g.career.completed_quests.insert("qpower_boot_sequence".into());
-    r.advance(&mut g, 1);
-    g
-}
 
 fn list(key: &str, default: &str) -> Vec<u64> {
     std::env::var(key).unwrap_or_else(|_| default.into()).split(',').map(|x| x.trim().parse().unwrap()).collect()

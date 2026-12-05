@@ -2,20 +2,12 @@
 //! is played by its own step (`timeline::tick`, the day's last), the rest of the day
 //! aside: the scouts read nothing of the run but Earth Tech's tracks.
 
-use super::rules;
+use super::{revealed, rules};
 use crate::action::Action;
 use crate::battle;
 use crate::modules::{scouts, timeline};
 use crate::state::ScoutGone;
 use crate::{Fx, GameState, Rules};
-
-fn revealed(r: &Rules, seed: u64) -> GameState {
-    let mut g = r.new_game(seed);
-    g.career.flags.insert(timeline::REVEAL_FLAG.into());
-    g.career.completed_quests.insert("qpower_boot_sequence".into());
-    r.advance(&mut g, 1);
-    g
-}
 
 /// Plays the calendar's step until calendar day `day` (or a fall).
 fn calendar_to(r: &Rules, g: &mut GameState, day: u64) {
@@ -285,11 +277,11 @@ fn the_arrival_battle_is_the_timelines_fleet_and_intel() {
 fn unlocks_mean_fewer_starter_ships_and_more_types() {
     // The same Earth industry in both (no ship points from the Industry track), and no
     // passive growth, so nothing opens but what each sets.
-    let json = super::BASELINE
-        .replace(r#""ship_points_per_track": { "industry": "0.0325" }"#, r#""ship_points_per_track": {}"#)
-        .replace(r#""passive_per_day": "0.77""#, r#""passive_per_day": "0""#);
-    assert!(json.contains(r#""passive_per_day": "0""#) && json.contains(r#""ship_points_per_track": {}"#), "the baseline's keys");
-    let r = Rules::new(&crate::config::Config::from_json(&json).unwrap()).unwrap();
+    let config = super::baseline_with(&[
+        ("scouts", "ship_points_per_track", serde_json::json!({})),
+        ("earth_tech", "passive_per_day", serde_json::json!("0")),
+    ]);
+    let r = Rules::new(&config).unwrap();
     type Counts = std::collections::BTreeMap<String, u32>;
     let at_arrival = |tracks: &[&str], seed: u64| -> Counts {
         let mut g = revealed(&r, seed);

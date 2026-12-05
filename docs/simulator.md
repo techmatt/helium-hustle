@@ -20,13 +20,12 @@ $S timelines --seed 11 --timelines 3                    # a career through N fal
 
 `timelines` plays a live player from a new game until N timelines have ended. Each end (a
 fall, or a win after the arrival's third wave) prints its years, runs, credits earned and
-investment per axis, one line per arrival wave read from its record (outcome, ships left,
-ticks, fingerprint), and the records after it. About 9 s for 3 timelines on one
-thread (seed 11).
+investment per axis, a line per arrival wave (outcome, ships left, ticks, fingerprint), and
+the records after it. About 9 s for 3 timelines on one thread.
 
 `battle arrival`: fleets through the arrival's waves by its rules (rank fixed, nothing built
-between; `--config`: a trial config). 16 seeds of 200 ships ~1 s a thread, of
-1,000 minutes. Drivers: 238's `calib.py`, `trial.py`, `pipeline.py`.
+between; `--config` a trial config; `--per-wave` each type's ships left after each wave). 16
+seeds of 200 ships ~1 s a thread, of 1,000 minutes. Drivers: `scripts/shipcal/`.
 
 Each command refuses an option it doesn't read (`hh-sim help` lists each one's).
 

@@ -1,7 +1,7 @@
 # Space battle (mock)
 
 Act 2's space battle. The model is in `hh-core` (`battle/`, config
-[configs/battle.json](../../configs/battle.json)); the view (`web/src/ui/BattleView.tsx`,
+[configs/battle.json](../../configs/battle.json)); the views (`web/src/ui/BattleView.tsx`, `ArrivalBattle.tsx`,
 drawing `battleDraw.ts`, names `battleData.ts`) runs it through wasm; `hh-sim battle` plays
 and sweeps it natively. The rules play it at Act 2's arrival, one wave a battle, and the view
 replays each wave's record (*Integration*, below; [rules/arrival.md](../rules/arrival.md)). Options → Debug → Cheats → **Space battle** opens

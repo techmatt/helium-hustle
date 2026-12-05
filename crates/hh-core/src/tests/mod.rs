@@ -57,6 +57,42 @@ pub(crate) fn rules() -> crate::Rules {
     crate::Rules::new(&baseline()).unwrap()
 }
 
+/// A new game past the reveal (its flag and the boot quest set, one day played): timeline 1
+/// runs from its first day.
+pub(crate) fn revealed(r: &crate::Rules, seed: u64) -> crate::GameState {
+    let mut g = r.new_game(seed);
+    g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
+    g.career.completed_quests.insert("qpower_boot_sequence".into());
+    r.advance(&mut g, 1);
+    g
+}
+
+/// Ends the timeline the way play does: jumps its countdown to the day before the swarm,
+/// then plays that day (the arrival; with no fleet, the fall).
+pub(crate) fn reach_arrival(r: &crate::Rules, g: &mut crate::GameState) {
+    let t = g.saga.timeline.as_mut().unwrap();
+    t.day = t.arrival - 1;
+    r.advance(g, 1);
+}
+
+/// Sets ideology `axis` to exactly rank `n` this run (negative for a negative rank).
+pub(crate) fn set_rank(r: &crate::Rules, g: &mut crate::GameState, axis: &str, n: i64) {
+    let s = crate::modules::ideology::score_for_rank(r, n.abs());
+    g.run.ideology.insert(axis.into(), if n < 0 { -s } else { s });
+    assert_eq!(crate::modules::ideology::rank(r, g, axis), n);
+}
+
+/// The baseline config with params replaced (`(module, param, value)`), parsed and checked:
+/// a test that needs another value names the key, not the baseline's current number (248).
+pub(crate) fn baseline_with(edits: &[(&str, &str, serde_json::Value)]) -> Config {
+    let mut v: serde_json::Value = serde_json::from_str(BASELINE).unwrap();
+    for (m, p, val) in edits {
+        let slot = v["modules"][*m]["params"].get_mut(*p).unwrap_or_else(|| panic!("the baseline has no {m}.{p}"));
+        *slot = val.clone();
+    }
+    Config::from_value(&v).expect("the edited baseline loads")
+}
+
 /// A new game with program logic open and `if` too: Conditional Logic counted
 /// completed, as the `golden_start` scenario opens it (never a career flag).
 pub(crate) fn logic_open(r: &crate::Rules) -> crate::GameState {
@@ -94,9 +130,9 @@ pub(crate) fn outcomes(g: &crate::GameState) -> Vec<Option<crate::state::LineOut
 // The golden constants: update all four together on a `RULES_REVISION` bump
 // with `python scripts/set_golden.py` (it also sets `GOLDEN_*` in
 // scripts/wasm-smoke.mjs); never type them (README, *Rules changes*).
-const GOLDEN_REVISION: u32 = 85;
-const GOLDEN_FINGERPRINT: &str = "36ae0bde523e9646";
-const GOLDEN_CONTENT_HASH: &str = "5edc39c3b5382a31";
+const GOLDEN_REVISION: u32 = 86;
+const GOLDEN_FINGERPRINT: &str = "a7363477e32387f2";
+const GOLDEN_CONTENT_HASH: &str = "8432d3c0b867a9ef";
 const GOLDEN_CONFIG_HASH: &str = "a387ca5288675b56";
 
 pub(crate) fn golden_session() -> Session {

@@ -904,40 +904,27 @@ async function pass(seed, width, theme, others = []) {
     /** Clicks through what a player would: scenes (each captured once), story pages, a
      * run summary, the arrival's battle (timed) and the timeline summary. */
     const sceneSeen = new Set();
-    const clear = async (until = async () => false) => {
-      for (let i = 0; i < 80; i++) {
-        if (await until()) return;
-        if (await exists('[data-testid="arrival-continue"]')) {
-          await capture('act2-arrival');
-          const t0 = Date.now();
-          await waitFor(`!document.querySelector('[data-testid="arrival-continue"]').disabled`, 'the arrival battle ends', 90000);
-          if (Date.now() - t0 > 60000) note('input', `the arrival's battle took ${Math.round((Date.now() - t0) / 1000)} s to let Continue`);
-          await capture('act2-arrival-ended');
-          await click('[data-testid="arrival-continue"]', 'the arrival Continue');
-        } else if (await exists('[data-testid="timeline-summary"]')) {
-          await capture('act2-timeline-summary');
-          await click('[data-testid="continue-timeline"]', 'the timeline summary Continue');
-        } else if (await exists('[data-testid="scene"]')) {
-          const s = ((await text('[data-testid="scene"]')) ?? '').slice(0, 40);
-          if (!sceneSeen.has(s)) {
-            sceneSeen.add(s);
-            await capture(`act2-scene-${sceneSeen.size}`);
-          }
-          await click('[data-testid="scene"]', 'scene slide');
-        } else if (await exists('[data-testid="story-modal"]')) {
-          const id = await evaluate(`document.querySelector('[data-testid="story-modal"]').dataset.quest`);
-          if (!sceneSeen.has(id)) {
-            sceneSeen.add(id);
-            await capture(`act2-story-${id}`);
-          }
-          await click('[data-testid="story-next"]', 'story next');
-        } else if (await exists('[data-testid="summary"]')) {
-          await capture('act2-run-summary');
-          await click('[data-testid="continue"]', 'the run summary Continue');
-        } else break;
-        await sleep(250);
-      }
+    /** The driver's clearModals' hook: each screen captured (a scene or story once). */
+    const onModal = async (kind, d) => {
+      if (kind === 'arrival') await capture('act2-arrival');
+      else if (kind === 'arrival-ended') {
+        if (d.ms > 60000) note('input', `the arrival's battle took ${Math.round(d.ms / 1000)} s to let Continue`);
+        await capture('act2-arrival-ended');
+      } else if (kind === 'timeline-summary') await capture('act2-timeline-summary');
+      else if (kind === 'scene') {
+        const s = d.text.slice(0, 40);
+        if (!sceneSeen.has(s)) {
+          sceneSeen.add(s);
+          await capture(`act2-scene-${sceneSeen.size}`);
+        }
+      } else if (kind === 'story') {
+        if (!sceneSeen.has(d.quest)) {
+          sceneSeen.add(d.quest);
+          await capture(`act2-story-${d.quest}`);
+        }
+      } else if (kind === 'summary') await capture('act2-run-summary');
     };
+    const clear = (until) => page.clearModals({ until, on: onModal });
     const jump = async (days) => {
       await evaluate(`window.hhDebug.cheat({ kind: 'set_boredom', amount: '0' })`);
       await evaluate(`window.hhDebug.jump(${days})`);
@@ -952,17 +939,9 @@ async function pass(seed, width, theme, others = []) {
       return { pct: m ? Number(m[1]) : -1, text: t };
     };
     try {
-      await page.cheats();
-      // 2.1's saved checkpoint (234): the skilled player's own Act 1, the calendar running.
-      await setValue('#set-quest', 'qcountdown');
-      await sleep(3000);
-      await waitFor(READY, '2.1 checkpoint', 20000);
-      await evaluate(FRAMES);
-      await sleep(500);
-      await clear();
-      await jump(1);
-      await clear();
-      await speed(0);
+      // 2.1's saved checkpoint (234): the skilled player's own Act 1, the calendar running;
+      // a day jumped, paused.
+      await page.toAct2({ quest: 'qcountdown', onLoad: () => evaluate(FRAMES), on: onModal, jump });
       const y0 = await year();
       if (y0 !== 2120 || (await timeline()) !== 1) note('text', `Act 2 begins in ${y0}, timeline ${await timeline()} (2120, timeline 1 expected)`);
       await capture('act2-start');
@@ -985,29 +964,7 @@ async function pass(seed, width, theme, others = []) {
         await key('Escape', 'Escape');
       }
       // The years to First Contact (2160), one hand retirement on the way.
-      const contact = async () => /nobody built/.test((await text('[data-testid="scene"]')) ?? '');
-      let retired = false;
-      let met = false;
-      for (let i = 0; i < 400 && !met; i++) {
-        const y = await year();
-        if (!retired && y >= 2153) {
-          retired = true;
-          await panel('retirement');
-          if (await evaluate(`!document.querySelector('[data-testid="retire"]')?.disabled`)) {
-            await click('[data-testid="retire"]', 'retire');
-            await sleep(250);
-            await click('[data-testid="retire-confirm"]', 'retire confirm');
-            await sleep(250);
-            await clear();
-            await looks('run-2');
-          }
-          continue;
-        }
-        await jump(y < 2159 ? 200 : 5);
-        met = await contact();
-        if (!met) await clear(contact);
-        met = await contact();
-      }
+      const met = await page.toFirstContact({ onRetire: () => looks('run-2'), on: onModal, jump });
       if (!met) note('input', `Act 2: no First Contact by ${await year()}`);
       else {
         await capture('act2-first-contact');
@@ -1584,7 +1541,10 @@ async function pass(seed, width, theme, others = []) {
           else {
             const label = await evaluate(`[...document.querySelectorAll('#set-quest option')].find((o) => o.value === ${q(c.quest)})?.textContent ?? ''`);
             if (!/checkpoint/.test(label) || /stale/.test(label)) note('input', `Set current quest's ${c.quest} reads "${label}" (a checkpoint, not stale, expected)`);
-            await reloaded(() => setValue('#set-quest', c.quest), c.id);
+            // The driver's checkpoint: the reload, or a failed load's notice thrown.
+            await page.checkpoint(c.quest, { ms: 15000 });
+            await sleep(100);
+            await evaluate(FRAMES);
           }
           const w = await where();
           await capture(`checkpoint-${c.id}`);

@@ -9,7 +9,6 @@
   {"id": "launch_pads.no_pads", "place": "Launch Pads panel, Pads section, with none owned", "text": "No Launch Pads owned this run."},
   {"id": "projects.intro", "place": "Projects panel, under the title", "text": "A project's progress and completions carry across retirements; its funding rates reset each run."},
   {"id": "projects.empty", "place": "Projects panel, with no project to fund", "text": "No project to fund right now."},
-  {"id": "projects.scope_run", "place": "Projects panel, under the Strategic (this run) heading", "text": "This run only: progress resets on retirement."},
   {"id": "projects.scope_timeline", "place": "Projects panel, under the Global heading, before the swarm's reveal", "text": "Progress and completion carry across retirements; funding rates reset, so set them again each run."},
   {"id": "projects.scope_timeline_revealed", "place": "Projects panel, under the Global (this timeline) heading, from the swarm's reveal", "text": "Progress and completion carry across retirements until the timeline ends; funding rates reset, so set them again each run."},
   {"id": "projects.scope_forever", "place": "Projects panel, under the Forever heading", "text": "Progress and completion are kept for good."},

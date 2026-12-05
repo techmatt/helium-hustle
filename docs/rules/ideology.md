@@ -69,6 +69,7 @@ Only the first major rank is built; the ranks between raise `m` as above.
 
 **Career bests.** At the end of each tick, and as a run closes (134: a score moved between days, then
 Retire), each axis's best rank and best score in the career are raised to the current ones (they start at 0, so a negative axis leaves them at 0).
+Despite the name they are a timeline's: a timeline's end clears them (`timeline::end_timeline`).
 Three `timeline` (global) projects open on the best rank (rank 5 on an axis opens its
 project for the timeline, funded at rank 2 or more: [projects.md](projects.md)), and side quest 1.d Friends Everywhere needs a best rank of 5
 on each axis, so separate runs can reach it ([events.md](events.md)). Quest 1.5 Friends in High Places reads

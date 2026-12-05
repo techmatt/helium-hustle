@@ -13,7 +13,7 @@ import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cd
 const url = pageUrl('check');
 const OUT = 'out/158_live_autoplayer_toolbar';
 const SHOTS = resolve(process.env.SHOTS ?? 'experiments/results/158_live_autoplayer_toolbar');
-const DRIVE = 'C:/Code/gdrive-sync/helium-hustle/screenshots';
+const DRIVE = process.env.HH_SHARED_SHOTS; // 253: opt-in; shots stay in this folder (CLAUDE.md, Screenshots)
 const PLAY_S = Number(process.env.PLAY_S ?? 60);
 mkdirSync(SHOTS, { recursive: true });
 const b = await launch({ width: 1440, height: 900, profileRoot: resolve(`${OUT}/profile`) });
@@ -29,7 +29,7 @@ const shot = async (name) => {
   const file = resolve(SHOTS, `158_${name}.png`);
   await capture(b, file, {});
   try {
-    copyFileSync(file, `${DRIVE}/158_${name}.png`);
+    if (DRIVE) copyFileSync(file, `${DRIVE}/158_${name}.png`);
   } catch (e) {
     console.log(`no Drive copy: ${e.message}`);
   }

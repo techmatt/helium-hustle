@@ -2292,10 +2292,6 @@ A project's progress and completions carry across retirements; its funding rates
 
 No project to fund right now.
 
-### `panels:projects.scope_run.text` 6503482f
-
-This run only: progress resets on retirement.
-
 ### `panels:projects.scope_timeline.text` 8a5fa806
 
 Progress and completion carry across retirements; funding rates reset, so set them again each run.

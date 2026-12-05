@@ -212,11 +212,10 @@ pub enum ResearchEffect {
     /// Programs' `energy per day` and `days since a purchase` readings open
     /// (docs/rules/programs.md, *Conditions*).
     ProgramReadings,
-    /// Buying it sets a career flag that retirements keep; once the flag holds
-    /// the item never shows again. `eternal`: a timeline's end keeps it too
-    /// (Programming, Accelerated Scheduling: Matt's rulings); otherwise the
-    /// temporal reset clears the flag with the rest of research (219).
-    CareerFlag { flag: String, eternal: bool },
+    /// Buying it sets a career flag that retirements and a timeline's end keep
+    /// (Programming, Accelerated Scheduling: research lasts a run or forever, never a
+    /// timeline, Matt, 248); once the flag holds the item never shows again.
+    CareerFlag { flag: String },
     /// Multiplies a modifier key while it is done this run (`crate::modifiers`).
     Modifier { key: String, value: Fx },
     /// Each copy of `building` makes `value` more `resource`, added to its `produces`
@@ -582,8 +581,6 @@ pub fn panels(text: &str) -> Vec<&str> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Scope {
-    /// Reset at every retirement.
-    Run,
     /// Kept across retirements, reset at a timeline's end (kept into a super timeline).
     Timeline,
     /// Kept for good, timeline ends included.
@@ -593,7 +590,6 @@ pub enum Scope {
 impl Scope {
     pub fn name(self) -> &'static str {
         match self {
-            Scope::Run => "run",
             Scope::Timeline => "timeline",
             Scope::Forever => "forever",
         }

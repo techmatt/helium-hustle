@@ -61,7 +61,8 @@ fleet is the same size. The second ship row of each track (Ranger, Dreadnought, 
 past half the track. Introspection's threshold stays at or below `passive_per_day × (1 +
 gap_days)`, so passive alone reaches it before a timeline's second run (Matt, 237). Tests:
 `passive_alone_reaches_about_a_third_of_each_track_by_the_arrival`,
-`passive_alone_reaches_introspection_by_a_timelines_second_run`.
+`passive_alone_reaches_introspection_by_a_timelines_second_run`; timeline 1's own fleet at
+its arrival: `tests/arrival_read.rs` (on request, `HH_ARRIVAL_READ`).
 
 **The funnel** is a setting, `set_earth_tech_funnel {percent}`: 0 to 100 in steps of
 `funnel_step`. While Earth Tech runs, that share of every science gain (buildings, commands:

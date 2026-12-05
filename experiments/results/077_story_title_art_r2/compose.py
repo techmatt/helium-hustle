@@ -6,6 +6,7 @@ Run from the repo root after mock.mjs.
 """
 
 import collections
+import os
 import pathlib
 
 from PIL import Image
@@ -15,7 +16,7 @@ SHOTS = REPO / "out" / "077_story_title_art_r2" / "shots"
 PICK = REPO / "art" / "pickers" / "story_title_art_r2"
 PICK.mkdir(parents=True, exist_ok=True)
 SHOTS_OUT = pathlib.Path(__file__).resolve().parent / "shots"
-DRIVE = pathlib.Path(r"C:\Code\gdrive-sync\helium-hustle\screenshots")
+DRIVE = pathlib.Path(os.environ["HH_SHARED_SHOTS"]) if os.environ.get("HH_SHARED_SHOTS") else None  # 253: opt-in
 GAP = 16
 GROUND = (138, 133, 124)
 STORY = ["1280-light", "1920-dark"]
@@ -45,5 +46,5 @@ for name, tags in sorted(shots.items()):
     if name.startswith("page_"):
         SHOTS_OUT.mkdir(exist_ok=True)
         sheet.save(SHOTS_OUT / f"{name}.jpg", quality=84)
-        if DRIVE.exists():
+        if DRIVE and DRIVE.exists():
             sheet.save(DRIVE / f"077_{name}.png", optimize=True)

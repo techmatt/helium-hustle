@@ -63,22 +63,16 @@ pub fn flag_held(g: &GameState, item: &Research) -> bool {
 
 /// A timeline's end (the temporal reset, 219): research goes back to its starting
 /// state. The career forgets what it bought (`researched`: no item shows or is
-/// discounted as bought before) and the flags career-flag items set, but for an
-/// `eternal` item's (Programming, Accelerated Scheduling), kept with its purchase.
+/// discounted as bought before), but for a career-flag item's purchase (Programming,
+/// Accelerated Scheduling), kept with its flag.
 pub fn timeline_reset(g: &mut GameState) {
     let c = &mut g.career;
-    let mut kept = std::collections::BTreeSet::new();
-    for item in &content().research {
-        let Some(ResearchEffect::CareerFlag { flag, eternal }) = &item.effect else { continue };
-        if *eternal {
-            if c.researched.contains(&item.id) {
-                kept.insert(item.id.clone());
-            }
-        } else {
-            c.flags.remove(flag);
-        }
-    }
-    c.researched = kept;
+    c.researched = content()
+        .research
+        .iter()
+        .filter(|item| matches!(item.effect, Some(ResearchEffect::CareerFlag { .. })) && c.researched.contains(&item.id))
+        .map(|item| item.id.clone())
+        .collect();
 }
 
 /// A state saved before career-flag research existed (`Career::flag_research`

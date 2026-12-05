@@ -212,8 +212,6 @@ impl Content {
         for p in &self.projects {
             let w = format!("project {:?}", p.id);
             need(p.costs.keys().all(|r| res(r)), format!("{w}: unknown cost resource"));
-            // Every project lasts the timeline (Matt, 246): no run-only projects.
-            need(p.scope != Scope::Run, format!("{w}: run scope (projects last at least the timeline)"));
             need(p.min_days.is_none_or(|d| d >= 1), format!("{w}: min_days below 1"));
             need(p.repeat.as_ref().is_none_or(|x| x.cost_growth >= Fx::ONE), format!("{w}: cost_growth below 1"));
             need(
@@ -284,10 +282,8 @@ impl Content {
             }
         }
         for r in &self.research {
-            if let Some(ResearchEffect::CareerFlag { flag, eternal }) = &r.effect {
+            if let Some(ResearchEffect::CareerFlag { flag }) = &r.effect {
                 set.insert(flag);
-                // Research lasts a run or forever, never a timeline (Matt, Dec 4; 248).
-                need(*eternal, format!("research {:?}: kept research is eternal (no timeline-scoped research)", r.id));
             }
         }
         for t in &self.earth_tech {

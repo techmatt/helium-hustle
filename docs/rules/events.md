@@ -48,7 +48,7 @@ of every run.
 | `launch_cargo` | one launch this run carried at least `amount` of `resource` |
 | `launch_full` | one launch this run carried a full pad (`pad_cargo_capacity`) of `resource` |
 | `research_count` | at least `count` research items are bought this run (any, the Blueprint Archive's included) |
-| `ideology_rank_each` | the career's best rank on every axis is at least `rank` |
+| `ideology_rank_each` | this timeline's best rank on every axis is at least `rank` (a timeline's end clears the bests) |
 | `project_completed` | the project is completed ([projects.md](projects.md)) |
 | `calendar_year`, `battle_won`, `quiet_days`, `earth_tech_points`, `earth_tech`, `timelines_ended`, `swarm_repelled`, `vault_holds`, `super_timeline`, `victory` | the later acts': [timeline.md](timeline.md), [earth_tech.md](earth_tech.md). `quiet_days` is unused; `battle_won`: a timeline ended `won` ([arrival.md](arrival.md)) |
 

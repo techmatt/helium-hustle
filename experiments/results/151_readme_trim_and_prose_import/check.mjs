@@ -12,7 +12,7 @@ const url = pageUrl('check');
 const tag = process.argv[2] ?? 'after';
 const here = dirname(fileURLToPath(import.meta.url));
 const OUT = 'out/151_readme_trim_and_prose_import/browser';
-const DRIVE = 'C:/Code/gdrive-sync/helium-hustle/screenshots';
+const DRIVE = process.env.HH_SHARED_SHOTS; // 253: opt-in; shots stay in this folder (CLAUDE.md, Screenshots)
 mkdirSync(OUT, { recursive: true });
 // HH_W: another window width (the card minimum's columns at a wider screen).
 const b = await launch({ width: Number(process.env.HH_W ?? 1440), height: 900, profileRoot: resolve(`${OUT}/profile`) });
@@ -25,7 +25,7 @@ const shot = async (name, keep = true) => {
   await capture(b, file);
   if (!keep) return;
   try {
-    copyFileSync(file, `${DRIVE}/151_${name}.png`);
+    if (DRIVE) copyFileSync(file, `${DRIVE}/151_${name}.png`);
   } catch (e) {
     console.log(`no Drive copy: ${e.message}`);
   }

@@ -294,7 +294,24 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
         // progress and completions, into every timeline.
         projects: if super_timeline { c.projects } else { Default::default() },
         forever_projects: c.forever_projects,
-        ..Career::default()
+        // Reset with the timeline, named so a new career field must pick a side (246: the
+        // best ideology ranks are a timeline's, not the career's).
+        retirements: 0,
+        lifetime: Default::default(),
+        best_run_days: 0,
+        best_run_credits: Fx::ZERO,
+        best_run_shipments: 0,
+        max_ideology_ranks: Default::default(),
+        max_ideology_scores: Default::default(),
+        peak_power: Fx::ZERO,
+        adversaries: Default::default(),
+        ideology: Default::default(),
+        gap_days: 0,
+        flag_research: Default::default(),
+        cortex: Default::default(),
+        act1: Default::default(),
+        cortex_plan: None,
+        cortex_plan_waits: false,
     };
     super::research::timeline_reset(g);
     start_timeline(r, g, number + 1, super_timeline);

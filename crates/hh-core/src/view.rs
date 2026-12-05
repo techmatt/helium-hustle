@@ -16,7 +16,9 @@ use crate::action::Action;
 use crate::content::{content, Amounts, Requirement, AXES, MODIFIER_KEYS};
 use crate::fx::Fx;
 use crate::modifiers::modifier;
-use crate::modules::*;
+// Named, not a glob: a view submodule named like a rules module (`cortex`, `projects`)
+// shadows it here, so a glob let `cortex::` mean either (242's `ideology` collision).
+use crate::modules::{boredom, career, economy, ideology};
 use crate::rules::Rules;
 use crate::state::{Activity, GameState, LastRun, Loadout, Overclock, RunStats, Stall};
 

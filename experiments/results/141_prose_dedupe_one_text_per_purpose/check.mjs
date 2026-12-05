@@ -10,7 +10,7 @@ import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cd
 const url = pageUrl('check');
 const here = dirname(fileURLToPath(import.meta.url));
 const OUT = 'out/141_prose_dedupe_one_text_per_purpose/browser';
-const DRIVE = 'C:/Code/gdrive-sync/helium-hustle/screenshots';
+const DRIVE = process.env.HH_SHARED_SHOTS; // 253: opt-in; shots stay in this folder (CLAUDE.md, Screenshots)
 mkdirSync(OUT, { recursive: true });
 const events = JSON.parse(readFileSync(resolve(here, '../../../content/events.json'), 'utf8'));
 const bites = events.find((e) => e.id === 'boredom_bites');
@@ -37,7 +37,7 @@ const shot = async (name) => {
   const file = resolve(here, `141_${name}.png`);
   await capture(b, file);
   try {
-    copyFileSync(file, `${DRIVE}/141_${name}.png`);
+    if (DRIVE) copyFileSync(file, `${DRIVE}/141_${name}.png`);
   } catch (e) {
     console.log(`no Drive copy: ${e.message}`);
   }

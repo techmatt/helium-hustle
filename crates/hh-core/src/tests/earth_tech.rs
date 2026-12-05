@@ -9,10 +9,7 @@ use crate::{Fx, GameState, Rules};
 
 /// An Act 2 game: the reveal's flag set and one day played, so timeline 1 runs.
 fn act2(r: &Rules) -> GameState {
-    let mut g = r.new_game(7);
-    g.career.flags.insert(timeline::REVEAL_FLAG.into());
-    g.career.completed_quests.insert("qpower_boot_sequence".into());
-    r.advance(&mut g, 1);
+    let g = super::revealed(r, 7);
     assert!(g.saga.timeline.is_some());
     g
 }
@@ -189,9 +186,7 @@ fn a_retirement_keeps_earth_tech_and_a_fall_wipes_it_but_not_the_settings() {
     assert_eq!(pts(&g, "space"), space + f("6") + grown, "kept, the run's stock sent before the gap, and the gap's passive growth (232)");
     assert_eq!(g.saga.timeline.as_ref().unwrap().earth_tech_made, made + f("6"));
     assert!(earth_tech::held(&g, "heavy_pad"), "upgrades kept through the retirement");
-    let t = g.saga.timeline.as_mut().unwrap();
-    t.day = t.arrival - 1;
-    r.advance(&mut g, 1);
+    super::reach_arrival(&r, &mut g);
     assert_eq!(g.saga.ended, 1, "the fall");
     assert_eq!(pts(&g, "space"), Fx::ZERO, "wiped");
     assert_eq!(g.saga.timeline.as_ref().unwrap().number, 2);
@@ -253,19 +248,10 @@ fn introspection_on_society_opens_the_cortex_and_outlasts_a_fall() {
     r.advance(&mut g, 1);
     assert!(earth_tech::held(&g, "introspection"));
     assert!(crate::modules::cortex::unlocked(&g));
-    let t = g.saga.timeline.as_mut().unwrap();
-    t.day = t.arrival - 1;
-    r.advance(&mut g, 1);
+    super::reach_arrival(&r, &mut g);
     assert!(g.saga.ended >= 1, "the fall");
     assert_eq!(earth_tech::points(&g, "society"), Fx::ZERO, "the tracks are wiped");
     assert!(crate::modules::cortex::unlocked(&g), "kept for good");
-}
-
-/// Sets `axis` to exactly rank `n` (negative for a negative rank).
-fn set_rank(r: &Rules, g: &mut GameState, axis: &str, n: i64) {
-    let s = crate::modules::ideology::score_for_rank(r, n.abs());
-    g.run.ideology.insert(axis.into(), if n < 0 { -s } else { s });
-    assert_eq!(crate::modules::ideology::rank(r, g, axis), n);
 }
 
 /// Focus (237): `focus_per_rank` of passive per positive rank, summed over the axes (negative
@@ -274,9 +260,9 @@ fn set_rank(r: &Rules, g: &mut GameState, axis: &str, n: i64) {
 fn focus_redirects_a_share_of_passive_to_the_checked_tracks() {
     let r = rules();
     let mut g = act2(&r);
-    set_rank(&r, &mut g, "nationalist", 3);
-    set_rank(&r, &mut g, "humanist", 2);
-    set_rank(&r, &mut g, "rationalist", -4);
+    super::set_rank(&r, &mut g, "nationalist", 3);
+    super::set_rank(&r, &mut g, "humanist", 2);
+    super::set_rank(&r, &mut g, "rationalist", -4);
     assert_eq!(earth_tech::focus_share(&r, &g), r.p.earth_tech.focus_per_rank.mul_int(5), "3 + 2, the negative rank nothing");
     let passive = r.p.earth_tech.passive_per_day;
     // Nothing checked: passive stays even.
@@ -304,7 +290,7 @@ fn focus_redirects_a_share_of_passive_to_the_checked_tracks() {
 fn rationalist_standing_multiplies_active_only() {
     let r = rules();
     let mut g = act2(&r);
-    set_rank(&r, &mut g, "rationalist", 4);
+    super::set_rank(&r, &mut g, "rationalist", 4);
     let mult = Fx::ONE + r.p.earth_tech.rationalist_active_per_rank.mul_int(4);
     assert_eq!(earth_tech::active_mult(&r, &g), mult);
     assert!(mult > Fx::ONE);
@@ -334,9 +320,7 @@ fn a_kept_forever_row_shows_its_replacement_in_a_later_timeline() {
     r.advance(&mut g, 1);
     assert!(earth_tech::held(&g, "introspection"));
     assert!(!earth_tech::held(&g, "quiet_mind"), "no replacement in the timeline it was reached in");
-    let t = g.saga.timeline.as_mut().unwrap();
-    t.day = t.arrival - 1;
-    r.advance(&mut g, 1);
+    super::reach_arrival(&r, &mut g);
     assert_eq!(g.saga.timeline.as_ref().unwrap().number, 2);
     let node = |g: &GameState| {
         let v = r.view(g).earth_tech.unwrap();
@@ -445,7 +429,7 @@ fn fringe_opens_with_dr_quinns_scene_and_grows_only_from_what_is_sent() {
     assert_eq!(timeline::year(&r, &g), Some(year));
     // Open: ticked, it takes no passive and no Focus, even with Focus running.
     r.apply(&mut g, &tick).unwrap();
-    set_rank(&r, &mut g, "humanist", 4);
+    super::set_rank(&r, &mut g, "humanist", 4);
     let f0 = pts(&g, "fringe");
     r.advance(&mut g, 1);
     assert_eq!(pts(&g, "fringe"), f0, "nothing of its own, no Focus");
@@ -464,9 +448,7 @@ fn fringe_opens_with_dr_quinns_scene_and_grows_only_from_what_is_sent() {
 fn fringe_is_open_from_day_0_of_a_later_timeline() {
     let r = rules();
     let mut g = act2(&r);
-    let t = g.saga.timeline.as_mut().unwrap();
-    t.day = t.arrival - 1;
-    r.advance(&mut g, 1);
+    super::reach_arrival(&r, &mut g);
     assert_eq!(g.saga.timeline.as_ref().unwrap().number, 2);
     assert_eq!(timeline::year(&r, &g), Some(r.p.timeline.start_year));
     r.apply(&mut g, &Action::SetEarthTechTrack { track: "fringe".into(), on: true }).unwrap();
@@ -623,7 +605,7 @@ fn the_earth_tech_record_sets_a_base_control_the_ranks_add_to() {
     assert!(base > Fx::ZERO);
     assert_eq!(timeline::focus_base(&r, &g), base);
     assert_eq!(earth_tech::focus_share(&r, &g), base, "the base alone at rank 0");
-    set_rank(&r, &mut g, "humanist", 4);
+    super::set_rank(&r, &mut g, "humanist", 4);
     assert_eq!(earth_tech::focus_share(&r, &g), base + r.p.earth_tech.focus_per_rank.mul_int(4));
     let v = r.view(&g);
     let et = v.earth_tech.unwrap();

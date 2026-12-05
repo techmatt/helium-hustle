@@ -112,8 +112,9 @@ across all content) and references. `content_hash()` is FNV-1a over the content 
 Shared derived values: `modifiers.rs` (the modifier framework). Every milestone (quest,
 research, project, Earth Tech part, scout wave) goes through `GameState::note`: the one
 place to observe them (the chronicle's pins hook there).
-
-The modules are Arc 1's ([rules/README.md](rules/README.md)).
+**Who plays the tick battle** (`battle/`): the game, one battle per arrival wave
+(`modules::arrival`); the page replays it, and the mock plays its own (hh-wasm
+`battle_*`); `hh-sim battle` (`arrival` the game's rules, `play`/`sweep` the mock's).
 
 ## Scenarios
 

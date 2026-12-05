@@ -392,8 +392,8 @@ export interface ProjectView {
   id: string;
   name: string;
   description: string;
-  /** Where its progress and completions live: this run, this timeline, or forever. */
-  scope: 'run' | 'timeline' | 'forever';
+  /** Where its progress and completions live: this timeline, or forever. */
+  scope: 'timeline' | 'forever';
   keep: Keep;
   /** Fundable now (its unlock holds and it is not done; a repeatable one is never done). */
   unlocked: boolean;

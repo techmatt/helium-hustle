@@ -9,8 +9,8 @@ programs and buildings run, step 8 of [the day](README.md#the-day).
 
 **Scope** (`scope` on the row), where progress and completions live:
 
-- `run`: refused at load (Matt, 246: every project lasts the timeline; run-long upgrades
-  are research). The engine and the panel's *Strategic* section still carry it.
+- No `run` scope (Matt, 246: every project lasts the timeline; run-long upgrades are
+  research): a row naming it fails to load.
 - `timeline` (*global projects* to the player): in the career, kept across retirements, cleared at a
   timeline's end unless a super timeline follows ([timeline.md](timeline.md)).
 - `forever`: kept through every timeline end, progress and completions both: for the

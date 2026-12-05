@@ -63,7 +63,7 @@ pub struct RunResult {
     pub research: u32,
     /// Its best credits earned a day over the milestones' longest window.
     pub best_credit_rate: f64,
-    /// Projects completed in it, every scope (Strategic included), in order
+    /// Projects completed in it, every scope, in order
     /// (the career log's `project` lines of this run).
     pub projects: Vec<String>,
 }

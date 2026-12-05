@@ -66,7 +66,9 @@ short form for repeats, and they are used sparingly. The scouts' first contact i
 Dr. Maeve Quinn's are the first (215): the forum where HELIOS-1 meets her (2140, timeline 1),
 the first fall, where she sends the mind back (a modal at every later fall), and the forum
 again (timeline 2; a one-slide short form from timeline 3). Story's Scenes replays the ones
-played ([rulings/story-ui.md](rulings/story-ui.md), *Big beats*).
+played ([rulings/story-ui.md](rulings/story-ui.md), *Big beats*). When each plays is its row's
+`trigger` in `content/scenes.json` (`year` with `timelines`, `fall` with `falls`, `scouts`
+with `waves`): the forum comes in 2140, not at the reveal.
 
 ## Persistence
 

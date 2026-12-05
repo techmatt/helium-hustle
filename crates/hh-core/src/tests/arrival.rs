@@ -6,14 +6,12 @@
 use super::rules;
 use crate::action::{Action, Cheat};
 use crate::content::Condition;
-use crate::modules::{arrival, events, timeline};
+use crate::modules::{arrival, events};
 use crate::{Fx, GameState, Rules};
 
+/// Timeline 1 running, with the Retirement panel open.
 fn revealed(r: &Rules, seed: u64) -> GameState {
-    let mut g = r.new_game(seed);
-    g.career.flags.insert(timeline::REVEAL_FLAG.into());
-    g.career.completed_quests.insert("qpower_boot_sequence".into());
-    r.advance(&mut g, 1);
+    let mut g = super::revealed(r, seed);
     g.run.enabled_panels.insert("retirement".into());
     g
 }

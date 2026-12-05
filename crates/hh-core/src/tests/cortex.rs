@@ -136,9 +136,7 @@ fn a_retirement_keeps_the_cortex_and_a_fall_wipes_it_carrying_a_share_of_the_bes
     r.apply(&mut g, &Action::Retire).unwrap();
     assert_eq!(g.amount(cortex::INSIGHT), f("500"), "all Insight kept");
     assert_eq!(g.career.cortex.ranks["logic-l1"], 1, "a retirement never touches the Cortex");
-    let t = g.saga.timeline.as_mut().unwrap();
-    t.day = t.arrival - 1;
-    r.advance(&mut g, 1);
+    super::reach_arrival(&r, &mut g);
     assert_eq!(g.saga.ended, 1, "the fall");
     assert_eq!(g.saga.history[0].insight, f("500"));
     assert!(g.career.cortex.is_empty(), "a fall resets the Cortex");

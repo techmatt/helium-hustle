@@ -151,3 +151,9 @@ None. The debug timeline's cheats ([README.md](README.md#cheats)): `warships {co
 `configs/battle.json`: the waves (`waves.list`, each a `pattern`, `entries` and units) and the
 `warships` block. `content/events.json`: 2.3 Drones' `flag_set swarm_arrived`, 2.4 Silenced's
 `battle_won`. Fixed in code (`arrival.rs`): the `swarm_arrived` flag.
+
+**Tests pinned to battle numbers** (a rescale or cost refit checks these first, 233 and 239
+found them only in the full lane): `tests/battle.rs` (equal ability budget and hull within a
+size, five small and three big types drawn, the fleet's closed form and build time),
+`tests/arrival.rs` (`STRONG` warships beat all three waves, 4 fall in wave 1) and
+`tests/scouts.rs` (unlocks draw fewer starter ships; the scout-fight timing).

@@ -20,7 +20,7 @@ import type { Part, ScoutView, SwarmView, View } from '../engine';
 import { mult, num, small, span } from '../format';
 import { arrivalBattleDone, clickingThrough, waveBattleDone, type Store } from '../store';
 import { Bar, PanelLine, navShown } from './common';
-import { ArrivalBattle } from './BattleView';
+import { ArrivalBattle } from './ArrivalBattle';
 import { artUrl, drawSpace, typeDoes, typeName } from './spaceDraw';
 import type { Takeover } from './Takeover';
 

@@ -15,6 +15,8 @@ use crate::{read, usage, Fail};
 pub const BATTLE_CONFIG: &str = "configs/battle.json";
 
 pub const USAGE: &str = "\
+  play and sweep fight the battle mock's model (209): every wave in one battle at swarm strength 1, no intel
+  extras, no repair; the game's arrival (one battle a wave, repair between) is `battle arrival`.
   hh-sim battle play [FLEET] [--seed S] [--json] [--trace] one battle: its result (outcome, wave reached, ticks, ships left, fingerprint)
   hh-sim battle fleet [FLEET]                      the fleet the two factors build: ships, the day each joins, those under construction
   hh-sim battle sweep [FLEET] [--mixes FILE.json] [--seeds N] [--first-seed S] [--threads T]
@@ -22,12 +24,13 @@ pub const USAGE: &str = "\
                                                    draw weights, a type not named never drawn; default the config's) over seeds:
                                                    wins, the wave lost on, seconds to win, abilities firing at once, ms a battle
                                                    (wall time: a timing only with --threads 1 on a quiet box)
-  hh-sim battle arrival --fleets FILE.json --rank R [--config F] [--seeds N] [--first-seed S] [--threads T] [--json]
+  hh-sim battle arrival --fleets FILE.json --rank R [--config F] [--seeds N] [--first-seed S] [--threads T] [--json] [--per-wave]
                                                    the arrival by its rules (arrival.md): each fleet (FILE: a JSON list of
                                                    {\"name\", \"fleet\": {type: count}}) against the shipped waves in turn at intel rank R
                                                    (its strength and extra units, fixed for all waves), survivors keep their hull and
                                                    mend over the gap; no production between waves. Prints wins, the wave lost on, progress (waves
-                                                   beaten plus the share of the losing wave destroyed) and ships left
+                                                   beaten plus the share of the losing wave destroyed) and ships left; --per-wave adds
+                                                   each type's mean ships left after each wave (0 on a seed that lost it)
 FLEET: [--config F (default configs/battle.json)] [--cs X (combat strength, default 1)] and one of
        --fleet type=n,...: those ships, in that order, or
        --count N [--unlocked a,b]: the first N ships production draws (with --seed's draw), or
@@ -52,6 +55,8 @@ struct Opts {
     rank: Option<u32>,
     json: bool,
     trace: bool,
+    /// `battle arrival --per-wave`: each type's ships left after each wave.
+    per_wave: bool,
     /// The options given, for refusing one a subcommand doesn't read.
     given: Vec<String>,
 }
@@ -74,6 +79,7 @@ fn parse(args: &[String]) -> Result<Opts, Fail> {
         rank: None,
         json: false,
         trace: false,
+        per_wave: false,
         given: Vec::new(),
     };
     let mut it = args.iter();
@@ -107,6 +113,7 @@ fn parse(args: &[String]) -> Result<Opts, Fail> {
             "--rank" => o.rank = Some(u32::try_from(num(val()?)?).map_err(|_| Fail::Usage("--rank too large".into()))?),
             "--json" => o.json = true,
             "--trace" => o.trace = true,
+            "--per-wave" => o.per_wave = true,
             s => return usage(format!("battle: unknown argument {s:?}")),
         }
     }
@@ -233,7 +240,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         "play" => refuse_unread(&o, sub, &[&FLEET[..], &["--seed", "--json", "--trace"]].concat())?,
         "fleet" => refuse_unread(&o, sub, &["--config", "--cs", "--industry", "--days", "--unlocked", "--seed", "--json"])?,
         "sweep" => refuse_unread(&o, sub, &[&FLEET[..], &["--seed", "--seeds", "--first-seed", "--threads", "--mixes", "--json"]].concat())?,
-        "arrival" => refuse_unread(&o, sub, &["--config", "--fleets", "--rank", "--seeds", "--first-seed", "--threads", "--json"])?,
+        "arrival" => refuse_unread(&o, sub, &["--config", "--fleets", "--rank", "--seeds", "--first-seed", "--threads", "--json", "--per-wave"])?,
         _ => {}
     }
     match sub.as_str() {
@@ -413,6 +420,8 @@ struct ArrivalRun {
     /// Ticks humanity fired in, and the distinct ability kinds firing summed over them (every wave).
     firing_ticks: u64,
     kinds_sum: u64,
+    /// Ships left of each type after each wave won (235's per-type survivors, `--per-wave`).
+    left_by_wave: Vec<BTreeMap<String, u32>>,
 }
 
 /// The fleet's ships interleaved, a fixed order for the read (233's, kept so its figures
@@ -440,15 +449,17 @@ fn arrival_order(cfg: &hh_core::battle::config::BattleConfig, fleet: &BTreeMap<S
 /// The arrival's waves in turn against `ships`, by `modules::arrival`'s rules: the
 /// timeline-1 wave seeds of game seed `seed`, survivors' hull kept and mended over the gap.
 /// Unlike the game, intel stays at `rank` for every wave (scouts still here raise it),
-/// nothing is built between waves, and Earth ship tech stays 1 (250: no Space-track rows). `rules` (238: `--config`) play the battles; the hulls,
-/// mending and intel's extra units still come from the shipped config, so a trial config
-/// changes counters, pairs, abilities and costs, not hulls or waves.
+/// nothing is built between waves, and Earth ship tech stays 1 (250: no Space-track rows).
+/// `rules` (238: `--config`) play the battles and give the full hulls mended to (253);
+/// repair days and intel's extra units are the game config's (`configs/baseline.json`).
 fn arrival_run(rules: &Rules, game: &hh_core::Rules, ships: &[String], rank: u32, seed: u64) -> ArrivalRun {
     use hh_core::modules::{arrival, scouts};
     let waves = rules.cfg.waves.list.len() as u32;
+    let full = |k: &str| hh_core::battle::full_hull(rules, k, rules.cfg.warships.combat_strength);
     let mut kinds: Vec<String> = ships.to_vec();
-    let mut hull: Vec<Fx> = kinds.iter().map(|k| arrival::full_hull(k)).collect();
+    let mut hull: Vec<Fx> = kinds.iter().map(|k| full(k)).collect();
     let (mut firing_ticks, mut kinds_sum) = (0u64, 0u64);
+    let mut left_by_wave = Vec::new();
     for wave in 1..=waves {
         let start = BattleStart {
             ships: kinds.clone(),
@@ -466,13 +477,18 @@ fn arrival_run(rules: &Rules, game: &hh_core::Rules, ships: &[String], rank: u32
             let r = p.result;
             let share = if r.wave_size == 0 { 0.0 } else { f64::from(r.wave_killed) / f64::from(r.wave_size) };
             let unfinished = r.outcome == "unfinished";
-            return ArrivalRun { lost_on: Some(wave), progress: f64::from(wave - 1) + share, ships_left: r.ships_left, unfinished, firing_ticks, kinds_sum };
+            return ArrivalRun { lost_on: Some(wave), progress: f64::from(wave - 1) + share, ships_left: r.ships_left, unfinished, firing_ticks, kinds_sum, left_by_wave };
         }
         let survivors = p.survivors;
-        kinds =survivors.iter().map(|&(i, _)| kinds[i].clone()).collect();
-        hull = survivors.iter().zip(&kinds).map(|(&(_, hp), k)| arrival::mended(game, k, hp, arrival::gap_days(game))).collect();
+        kinds = survivors.iter().map(|&(i, _)| kinds[i].clone()).collect();
+        let mut by: BTreeMap<String, u32> = BTreeMap::new();
+        for k in &kinds {
+            *by.entry(k.clone()).or_default() += 1;
+        }
+        left_by_wave.push(by);
+        hull = survivors.iter().zip(&kinds).map(|(&(_, hp), k)| arrival::mend(game, full(k), hp, arrival::gap_days(game))).collect();
     }
-    ArrivalRun { lost_on: None, progress: f64::from(waves), ships_left: kinds.len() as u32, unfinished: false, firing_ticks, kinds_sum }
+    ArrivalRun { lost_on: None, progress: f64::from(waves), ships_left: kinds.len() as u32, unfinished: false, firing_ticks, kinds_sum, left_by_wave }
 }
 
 fn arrival(o: &Opts, rules: &Rules) -> Result<String, Fail> {
@@ -521,12 +537,25 @@ fn arrival(o: &Opts, rules: &Rules) -> Result<String, Fail> {
         let unfinished = mine.iter().filter(|r| r.unfinished).count();
         let (ft, ks) = mine.iter().fold((0u64, 0u64), |a, r| (a.0 + r.firing_ticks, a.1 + r.kinds_sum));
         let at_once = if ft == 0 { 0.0 } else { ks as f64 / ft as f64 };
+        // Each wave's mean ships left by type, over every seed (0 where the wave was lost).
+        let per_wave: Vec<BTreeMap<&str, f64>> = (0..cfg.waves.list.len())
+            .map(|w| {
+                fl.fleet
+                    .keys()
+                    .map(|t| (t.as_str(), mine.iter().map(|r| f64::from(r.left_by_wave.get(w).and_then(|b| b.get(t)).copied().unwrap_or(0))).sum::<f64>() / n))
+                    .collect()
+            })
+            .collect();
         if o.json {
-            rows.push(serde_json::json!({
+            let mut row = serde_json::json!({
                 "name": fl.name, "fleet": fl.fleet, "ships": ships, "seeds": mine.len(), "wins": wins,
                 "lost_on_wave": lost_on, "unfinished": unfinished, "progress": progress, "ships_left": left,
                 "kinds_at_once": at_once,
-            }));
+            });
+            if o.per_wave {
+                row["left_by_wave"] = serde_json::json!(per_wave);
+            }
+            rows.push(row);
             continue;
         }
         let lost: Vec<String> = lost_on.iter().map(|(w, c)| format!("w{w}:{c}")).collect();
@@ -537,6 +566,12 @@ fn arrival(o: &Opts, rules: &Rules) -> Result<String, Fail> {
             mine.len(),
             if lost.is_empty() { "-".to_string() } else { lost.join(" ") },
         );
+        if o.per_wave {
+            for (w, by) in per_wave.iter().enumerate() {
+                let cells: Vec<String> = by.iter().map(|(t, m)| format!("{t} {:.1}/{}", m, fl.fleet[*t])).collect();
+                let _ = writeln!(out, "  after wave {}: {}", w + 1, cells.join(", "));
+            }
+        }
     }
     if o.json {
         return Ok(serde_json::to_string(&rows).expect("serializable") + "\n");

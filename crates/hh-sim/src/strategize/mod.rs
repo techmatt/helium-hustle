@@ -19,7 +19,7 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
-use hh_core::content::{content, CommandEffect, Condition, Scope};
+use hh_core::content::{content, CommandEffect, Condition};
 use hh_core::rng::Stream;
 use hh_core::{Fx, GameState, Session, RULES_REVISION};
 

@@ -6,19 +6,14 @@ use crate::action::Action;
 use crate::modules::timeline;
 use crate::GameState;
 
+use super::reach_arrival;
+
 fn revealed(r: &crate::Rules) -> GameState {
     let mut g = r.new_game(7);
     g.career.flags.insert(timeline::REVEAL_FLAG.into());
     g.career.completed_quests.insert("qpower_boot_sequence".into());
     r.advance(&mut g, 1);
     g
-}
-
-/// Jumps the countdown to the day before the swarm, then plays that day.
-fn reach_arrival(r: &crate::Rules, g: &mut GameState) {
-    let t = g.saga.timeline.as_mut().unwrap();
-    t.day = t.arrival - 1;
-    r.advance(g, 1);
 }
 
 #[test]
@@ -533,7 +528,6 @@ fn scope_icons_show_legacy_until_the_reveal_then_eternal() {
     assert_eq!(research(&v, "programming"), Some("legacy"), "before the reveal, Legacy");
     assert_eq!(research(&v, "regolith_processing"), None, "run-only research shows nothing");
     assert_eq!(project(&v, "conditional_logic"), Some("legacy"), "a global project");
-    assert!(v.projects.iter().filter(|p| p.scope == "run").all(|p| p.keep.is_none()), "Strategic projects");
     assert_eq!(side(&v, "qbig_launch"), Some("legacy"));
     g.career.flags.insert(timeline::REVEAL_FLAG.into());
     let v = r.view(&g);

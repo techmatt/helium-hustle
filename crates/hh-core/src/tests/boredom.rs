@@ -148,6 +148,52 @@ fn the_view_lists_each_ideology_effect_in_force_and_only_what_was_seen() {
     assert_eq!((last.kind, last.value), ("fade", f("365")));
 }
 
+/// The Ideologies panel's Details list (`view/ideology_effects.rs`) is written by hand, so
+/// a new rule reading a rank would be missing from it (242: the scouts' concern was, until
+/// the review). Every rules file reading a rank or a modifier is listed here with where its
+/// effect shows; a new reader fails this until it gets a Details row (or a reason here).
+#[test]
+fn every_rule_reading_an_ideology_rank_is_accounted_for_in_details() {
+    const READERS: &[(&str, &str)] = &[
+        ("boredom.rs", "cap: the Dome's boredom cap"),
+        ("career.rs", "none: records the best ranks"),
+        ("cortex.rs", "insight"),
+        ("dream.rs", "relief: Dream"),
+        ("earth_tech.rs", "focus, active"),
+        ("economy.rs", "price: tagged buildings"),
+        ("events.rs", "none: quest and project conditions (their cards say the rank)"),
+        ("ideology.rs", "the rules themselves"),
+        ("programs/interpreter.rs", "relief: Theorize; dream_energy_only"),
+        ("scouts.rs", "concern"),
+        ("timeline.rs", "none: the records' cross penalty, on the Timeline view's records strip (242)"),
+    ];
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src").join("modules");
+    fn walk(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+        for e in std::fs::read_dir(dir).unwrap() {
+            let p = e.unwrap().path();
+            if p.is_dir() {
+                walk(&p, out);
+            } else if p.extension().is_some_and(|x| x == "rs") {
+                out.push(p);
+            }
+        }
+    }
+    let mut paths = Vec::new();
+    walk(&root, &mut paths);
+    let mut readers: Vec<String> = paths
+        .iter()
+        .filter(|p| {
+            let s = std::fs::read_to_string(p).unwrap();
+            let own = p.file_name().is_some_and(|n| n == "ideology.rs");
+            own || ["ideology::rank(", "ideology::major(", "ideology::modifier(", "ideology::rank_for_score("].iter().any(|f| s.contains(f))
+        })
+        .map(|p| p.strip_prefix(&root).unwrap().to_string_lossy().replace('\\', "/"))
+        .collect();
+    readers.sort();
+    let listed: Vec<String> = READERS.iter().map(|(f, _)| f.to_string()).collect();
+    assert_eq!(readers, listed, "a rules file reads an ideology rank: add its Details row (view/ideology_effects.rs) and list it here");
+}
+
 #[test]
 fn dream_and_theorize_relieve_by_their_axis() {
     let r = rules();

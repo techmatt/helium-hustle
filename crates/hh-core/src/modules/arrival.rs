@@ -100,7 +100,12 @@ pub fn full_hull(kind: &str) -> Fx {
 /// A warship's hull after `days` calendar days of repair: each day it mends
 /// `1 / repair_days` of its full hull (the same share every day), up to full.
 pub fn mended(r: &Rules, kind: &str, hull: Fx, days: u64) -> Fx {
-    let full = full_hull(kind);
+    mend(r, full_hull(kind), hull, days)
+}
+
+/// [`mended`] for a ship whose full hull is `full` (`hh-sim battle arrival` under a trial
+/// battle config).
+pub fn mend(r: &Rules, full: Fx, hull: Fx, days: u64) -> Fx {
     let day = full.mul_ratio(1, r.p.arrival.repair_days);
     hull.saturating_add(day.mul_int(i64::try_from(days).unwrap_or(i64::MAX))).min(full)
 }

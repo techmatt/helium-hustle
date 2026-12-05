@@ -77,10 +77,10 @@ count as bought from day 0 of every run while the project counts as completed ([
   *Program Analysis*): programs' `energy per day` and `days since a purchase` readings
   open ([programs.md](programs.md)).
 
-- `career_flag` (`flag`, `eternal`): buying it sets the career flag `flag`, which retirements
-  keep, and a timeline's end too when `eternal` (else it clears it and the item shows again);
-  while the flag holds the item never shows. Programming (200 science, visible once quest 1.5
-  Friends in High Places starts, from then on, category *Programs*, eternal) sets
+- `career_flag` (`flag`): buying it sets the career flag `flag`, which retirements and a
+  timeline's end keep (research lasts a run or forever, never a timeline: Matt, Dec 4;
+  message 8082); while the flag holds the item never shows. Programming (200 science, visible once quest 1.5
+  Friends in High Places starts, from then on, category *Programs*) sets
   `programming`. The `programming` flag shows
   the Programs nav tile (`nav.json`, a `flag` condition) and with it the Programs view (the
   text and block editors, the all-instructions panel); no rule reads it, and the right
@@ -90,9 +90,7 @@ count as bought from day 0 of every run while the project counts as completed ([
   visible once `swarm_revealed` is set, so from Act 2) sets `fast_speeds`, a career flag a
   timeline's end keeps: the view's `fast_speeds` opens the 50x and 200x game speeds in the UI
   (display only; no rule reads it; the web Cheats menu's toggle, on by default, offers them too).
-  Research lasts a run or forever, never a timeline (Matt, Dec 4; message 8082): every
-  career-flag item is `eternal` (the content check refuses one that isn't), so Programming and
-  Accelerated Scheduling keep purchase and flag through a timeline's end. Electrochemistry is
+  Electrochemistry is
   an Industry Earth Tech row since 248 ([earth_tech.md](earth_tech.md)). The UI marks every
   career-flag item with the gold ∞ Kept chip.
 

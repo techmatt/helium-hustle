@@ -65,9 +65,7 @@ fn programming_survives_a_timeline_end() {
     r.apply(&mut g, &Action::Research { research: FLAG.into() }).unwrap();
     g.career.flags.insert(timeline::REVEAL_FLAG.into());
     r.advance(&mut g, 1);
-    let t = g.saga.timeline.as_mut().unwrap();
-    t.day = t.arrival - 1;
-    r.advance(&mut g, 1);
+    super::reach_arrival(&r, &mut g);
     assert_eq!(g.saga.ended, 1, "the timeline ended");
     assert!(nav_shown(&r, &g, "programs"), "kept through a timeline's end");
     assert!(!research_shown(&r, &g, FLAG));

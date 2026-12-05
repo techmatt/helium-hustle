@@ -58,9 +58,7 @@ fn act_1_runs_pass_to_timeline_1_and_a_fall_archives_the_chronicle() {
     assert!(c.samples.windows(2).all(|w| w[0].day < w[1].day), "one a day at most, in order");
 
     // The fall: the open run ends with the outcome, and the history keeps the chronicle.
-    let t = g.saga.timeline.as_mut().unwrap();
-    t.day = t.arrival - 1;
-    r.advance(&mut g, 1);
+    super::reach_arrival(&r, &mut g);
     assert_eq!(g.saga.ended, 1);
     let end = &g.saga.history[0];
     assert_eq!(end.chronicle.runs.last().unwrap().ended.as_deref(), Some("fell"));

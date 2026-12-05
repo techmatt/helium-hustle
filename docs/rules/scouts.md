@@ -64,7 +64,10 @@ while the bank covers the next ship's day's share, its keel is laid and draws th
 once. A ship paid in full joins the fleet at home (Earth, the origin) at its row's full hull,
 that day. So output is never left idle past a day's share, more output builds more ships at
 once, and only the newest keel can fall short of its share (the screen gives each keel's ETA
-at today's output, a finished keel's draw passing to the younger). **The next ship is drawn** (236; the player never chooses), seeded from the game's
+at today's output, a finished keel's draw passing to the younger). The day's share rounds
+down (`keel_rate`, the one `Fx` floor), so a ship fed at that share takes `build_days + 1`
+days, its last day drawing the remainder (252's deferred row: round up, or keep).
+**The next ship is drawn** (236; the player never chooses), seeded from the game's
 `warships` stream, from the open types: type `t` with weight `warships.draw.weight[t] × m_t /
 cost[t]` (`configs/battle.json`, every weight a placeholder), `m_t = 1 + track_boost × the
 points of the Earth Tech track whose upgrade opens t` (1 for the start's Picket and Cutter;

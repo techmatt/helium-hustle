@@ -273,8 +273,7 @@ fn fund_sets_every_cost_rate_as_the_panel_does() {
 
 #[test]
 fn the_fund_verb_switches_off_in_config() {
-    let json = super::BASELINE.replace("\"fund_verb\": 1", "\"fund_verb\": 0");
-    let r = Rules::new(&crate::Config::from_json(&json).unwrap()).unwrap();
+    let r = Rules::new(&super::baseline_with(&[("programs", "fund_verb", serde_json::json!(0))])).unwrap();
     let mut g = game(&r);
     let fund = act(Verb::Fund, Some("foundation_grant"), None, Some(Amount::All));
     put(&r, &mut g, vec![fund.clone()]).unwrap();

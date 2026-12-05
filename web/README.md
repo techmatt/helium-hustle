@@ -14,11 +14,13 @@ npm ci                                       # once per worktree (~10 s)
 npm run dev                                  # builds the wasm, then serves http://localhost:5173/
 npm run game -- --port 5320 --strictPort     # conductor's Run game: npm install and wasm skipped if unchanged (~1 s)
 npm run wasm                                 # only rebuild web/src/wasm/ (~80 s cold, ~5 s warm, <1 s unchanged)
-npm run check                                # typecheck (needs web/src/wasm/: npm run wasm first)
+npm run check                                # typecheck
 npm run build                                # wasm + typecheck + static site in web/dist/
 npm run preview                              # serve web/dist/
 ```
 
+- **A fresh worktree fails `tsc`** (`npm run check`, so `npm test`) until `npm run wasm` has
+  built `web/src/wasm/`.
 - **On the LAN:** the dev server and preview listen on every interface (`host: true` in
   `vite.config.ts`) and print a Network URL, so another PC on the local network can play.
 - **Under a launcher that kills by pid** (conductor's `start`): `npm`/`npx` leave the server
@@ -30,7 +32,7 @@ npm run preview                              # serve web/dist/
   relative `CARGO_TARGET_DIR` from the repo root.
 - **While the dev server runs**, editing `crates/hh-core`, `hh-sim` or `hh-wasm`, `content/`,
   `scenarios/` or `configs/sim/` rebuilds the wasm and reloads the page; a
-  `configs/baseline.json` edit reloads it. A failed rebuild keeps the last good engine; the error is in the dev server's terminal.
+  `configs/baseline.json` edit reloads it. A failed rebuild keeps the last good engine.
 
 ## Checks
 
@@ -102,7 +104,8 @@ remembered in `localStorage` `hh.theme` (`index.html` applies it before the firs
 The two share markup, layout and art; only the color tokens atop `src/style.css` differ,
 so switching moves nothing (e2e-checked). Chips (resources, axes, rivals) keep their true
 colors in both; an ideology axis drawn as text uses its `axis-<id>` class, which has a
-readable variant per theme. Fonts are bundled (`@fontsource`, named in `src/style.css`).
+readable variant per theme. `src/style.css` is one global namespace, so a view's classes
+carry its prefix (`space-`, `bt-`, `et-`, `kbeat-`): 250's `.beat-*` hit the Story view's.
 
 **Art** (each loader's header names the files and the write-up that made them): card
 pictures for buildings, projects and ideology, `src/ui/cardArt.ts` over
@@ -171,12 +174,10 @@ be replayed exactly and set against the sim players (`hh-sim playlog`, `hh-sim v
 
 - **The play record** (Matt, 2026-11-27; `hh_sim::playrecord`, the wasm `Recorder`): lines
   written as the game plays, so a log stays readable after the rules change (nothing is
-  recomputed later): `record_start`, a `snapshot` about every 10 run days (resources,
-  buildings, ranks, boredom, credits earned), a `landmark` the first time each milestone,
-  project completion and this-run rank 5 is met, an `event` per happening (147: the
-  kinds are `Seen` in `playrecord.rs`), and a `run_end` (credits a day, `reason` forced or chosen, a `summary`).
-  The store feeds the recorder every state it reaches: `runTicks` (`recorder.advance_run`),
-  `act` and the autopilot (`step_recorded`). A recorder that throws is turned off, never
+  recomputed later): `record_start`, a `snapshot` about every 10 run days, a `landmark` the first time each milestone,
+  project completion and this-run rank 5 is met, an `event` per happening (kinds: `Seen`
+  in `playrecord.rs`), and a `run_end` (credits a day, `reason` forced or chosen, a `summary`).
+  The store feeds the recorder every state it reaches. A recorder that throws is turned off, never
   the game. It is saved with the game; a save from before records starts one `resumed`.
 
 `hh-sim playlog <file>` replays the logged actions on the header's config, seed and

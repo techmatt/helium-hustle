@@ -46,7 +46,6 @@ impl Params {
 /// The book a scope's progress and completions live in.
 pub fn book(g: &GameState, scope: Scope) -> &ProjectBook {
     match scope {
-        Scope::Run => &g.run.projects,
         Scope::Timeline => &g.career.projects,
         Scope::Forever => &g.career.forever_projects,
     }
@@ -54,7 +53,6 @@ pub fn book(g: &GameState, scope: Scope) -> &ProjectBook {
 
 fn book_mut(g: &mut GameState, scope: Scope) -> &mut ProjectBook {
     match scope {
-        Scope::Run => &mut g.run.projects,
         Scope::Timeline => &mut g.career.projects,
         Scope::Forever => &mut g.career.forever_projects,
     }

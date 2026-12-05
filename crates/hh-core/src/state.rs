@@ -18,6 +18,14 @@ use crate::rng::Stream;
 mod program;
 pub use program::*;
 
+// Serde skip helpers live here, together (243 added a second `is_zero` 600 lines below the
+// first). Most fields use the type's own (`BTreeMap::is_empty`, `Option::is_none`, `Not::not`).
+
+/// A value at its type's default (a zero count): skipped when serializing.
+fn is_zero<T: Default + PartialEq>(n: &T) -> bool {
+    *n == T::default()
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct GameState {
@@ -658,8 +666,6 @@ pub struct Run {
     /// cover (project -> resource -> take): the actual rate the Projects view
     /// and `days_to_done` show. A resource met in full has no entry.
     pub project_short: BTreeMap<String, BTreeMap<String, Fx>>,
-    /// `run`-scoped projects' progress and completions.
-    pub projects: ProjectBook,
     /// Events fired this run, each with the run day it fired on (display only:
     /// Story's order; rules read only which fired).
     pub events: BTreeMap<String, u64>,
@@ -708,10 +714,6 @@ pub struct Run {
     /// most once a run). Absent while empty.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub cortex_paid: BTreeMap<String, u32>,
-}
-
-fn is_zero<T: Default + PartialEq>(n: &T) -> bool {
-    *n == T::default()
 }
 
 /// One scope's projects: progress toward the next completion, and how many

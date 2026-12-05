@@ -246,9 +246,7 @@ fn a_rank_5_project_is_fundable_at_rank_2_in_a_later_run_not_in_a_new_timeline()
     // A new timeline: rank 2 is not enough until rank 5 is reached in it.
     g.career.flags.insert(timeline::REVEAL_FLAG.into());
     r.advance(&mut g, 1);
-    let t = g.saga.timeline.as_mut().unwrap();
-    t.day = t.arrival - 1;
-    r.advance(&mut g, 1);
+    super::reach_arrival(&r, &mut g);
     assert_eq!(g.saga.ended, 1, "the timeline ended");
     rank_at(&mut g, "96");
     r.advance(&mut g, 1);

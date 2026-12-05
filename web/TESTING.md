@@ -75,8 +75,14 @@ A story modal refuses every action and speed until read: `readStory()` reads one
   `description` in `scenarios/<name>.json` (the debug menu's hover). Cheat grants clamp at
   the resource's cap (boredom at its cap), so a stock above cap needs a cap building first.
   A popup holds the clock, so a check reads it away (`autoStory`) before timing days.
-- **Act 2 with ideology ranks** (no cheat sets them): 237's `check.mjs` takes 1.6's checkpoint,
-  completes it, plays a day, then patches `run.ideology` scores in the save (below) and reloads.
+- **Act 2 and First Contact:** the driver's routes. `checkpoint(quest)` loads a quest's saved
+  checkpoint (Set current quest), throwing on a stale one's `#notice`; `toAct2({ quest })`
+  reaches Act 2 paused, a day in (default 2.1's checkpoint, 2120; 1.6's has its quest
+  completed); `toFirstContact({ onRetire })` jumps to 2160 with one hand retirement from
+  2153; `clearModals({ until, on })` clicks away popups, scenes, summaries and the
+  arrival's battle (`on`: a hook per screen, qa's captures). qa's Act 2 phase uses all four.
+- **Act 2 with ideology ranks** (no cheat sets them): `toAct2`, then patch `run.ideology`
+  scores in the save (below) and reload (237's `check.mjs`).
 - Edge needs an **absolute** `--user-data-dir` (the script resolves it).
 - Leaving a page fires `pagehide`, then `visibilitychange`; the page saves on both, so a
   test editing the save does it after both, or edits `localStorage` then sets
@@ -97,7 +103,9 @@ and Earth Tech's data shaping (`timelineData.ts`, `earthTechData.ts`), that ever
 the text-on-background pairs in its hand-kept `PAIRS` list, in both themes, at
 4.5:1 (7:1 for `pos-text`, the Resources rates' green): a new token needs its pairs there;
 then `scripts/css.mjs`: no two top-level rules for one lone selector set the same property
-(124's second global `.card-body` restyled every card; a selector list or `@media` passes).
+(124's second global `.card-body` restyled every card; a selector list or `@media` passes);
+then `scripts/testids.mjs`: every `data-testid` that qa.mjs, e2e.mjs and cdp.mjs query is
+in `web/src` (literal or template; 250's `space-concern` went stale unseen).
 
 ## QA checker
 

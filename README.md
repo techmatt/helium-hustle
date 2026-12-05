@@ -118,9 +118,10 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   rebuilds stale debug checkpoints into the tree (commit them with the change); a change to
   a player's play under the same spec isn't seen as stale, so rebuild by hand
   (`cargo run --release -p hh-sim -- checkpoints make`, docs/checkpoints.md). A
-  `configs/baseline.json` change leaves them stale until then, and the page's Set current
-  quest stays on a new game: a browser check before the full lane runs `checkpoints make`
-  first. The expert's stored strategies are re-searched only when Matt asks
+  `configs/baseline.json` change leaves them stale until then: the page's Set current quest
+  says so in `#notice` and stays on a new game (a driver loads one with `checkpoint()` in
+  `web/scripts/cdp.mjs`, which throws on that notice), so a browser check before the full
+  lane runs `checkpoints make` first. The expert's stored strategies are re-searched only when Matt asks
   ([docs/strategies.md](docs/strategies.md)).
 - **A param** added, removed or re-ranged: `cargo run -q --release -p hh-sim -- params
   --write` regenerates the `docs/rules/` param tables.

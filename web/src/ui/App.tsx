@@ -49,7 +49,8 @@ import { timelineTakeover } from './TimelineView';
 import { earthTechTakeover } from './EarthTechView';
 import { battleNow, spaceTakeover } from './SpaceView';
 import { Beats } from './Beats';
-import { ArrivalBattle, battleTakeover } from './BattleView';
+import { battleTakeover } from './BattleView';
+import { ArrivalBattle } from './ArrivalBattle';
 import { setViewOpener } from './views';
 
 /** The takeover views, in their left-column order. */

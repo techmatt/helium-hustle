@@ -17,7 +17,6 @@ export function Projects({ s }: { s: Store }) {
   // upcoming is telegraphed (ui.md).
   const revealed = v.saga.timeline !== null;
   const scopes: [ProjectView['scope'], string, string][] = [
-    ['run', 'Strategic (this run)', panelText('projects.scope_run')],
     revealed
       ? ['timeline', 'Global (this timeline)', panelText('projects.scope_timeline_revealed')]
       : ['timeline', 'Global', panelText('projects.scope_timeline')],

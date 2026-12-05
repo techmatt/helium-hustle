@@ -23,7 +23,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const url = pageUrl('check');
 const out = resolve(here, '../../../out/224_earth_tech_real');
 const shots = process.env.HH_SHOTS ?? resolve(here, 'shots');
-const shared = 'C:/Code/gdrive-sync/helium-hustle/screenshots';
+const shared = process.env.HH_SHARED_SHOTS; // 253: opt-in; shots stay in this folder (CLAUDE.md, Screenshots)
 mkdirSync(shots, { recursive: true });
 const b = await launch({ width: 1920, height: 1080, profileRoot: resolve(out, 'profile') });
 const { evaluate, send } = b;
@@ -36,7 +36,7 @@ const check = (ok, what) => {
 const shot = async (name) => {
   const file = resolve(shots, `${name}.png`);
   await capture(b, file);
-  if (existsSync(dirname(shared))) copyFileSync(file, `${shared}/224_${name}.png`);
+  if (shared && existsSync(dirname(shared))) copyFileSync(file, `${shared}/224_${name}.png`);
 };
 const settle = () => sleep(400);
 const key = (k) => evaluate(`window.dispatchEvent(new KeyboardEvent('keydown', { key: ${JSON.stringify(k)}, bubbles: true }))`);

@@ -12,7 +12,7 @@ import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cd
 const url = pageUrl('check');
 const here = dirname(fileURLToPath(import.meta.url));
 const OUT = 'out/139_quest_completion_and_intro_modals/helper';
-const DRIVE = 'C:/Code/gdrive-sync/helium-hustle/screenshots';
+const DRIVE = process.env.HH_SHARED_SHOTS; // 253: opt-in; shots stay in this folder (CLAUDE.md, Screenshots)
 mkdirSync(OUT, { recursive: true });
 const b = await launch({ width: 1600, height: 900, profileRoot: resolve(`${OUT}/profile`) });
 const { evaluate } = b;
@@ -37,7 +37,7 @@ const shot = async (name) => {
   const file = resolve(here, `139_${name}.png`);
   await capture(b, file);
   try {
-    copyFileSync(file, `${DRIVE}/139_${name}.png`);
+    if (DRIVE) copyFileSync(file, `${DRIVE}/139_${name}.png`);
   } catch (e) {
     console.log(`no Drive copy: ${e.message}`);
   }

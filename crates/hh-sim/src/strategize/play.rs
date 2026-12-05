@@ -102,7 +102,7 @@ pub(super) fn play_agent(state: &GameState, a: &mut dyn Agent, mut trace: Option
     let mut best_score = score_now(&s.state);
     let goals = |g: &GameState| {
         let c = content();
-        c.events.iter().filter(|e| e.is_chain() && g.career.completed_quests.contains(&e.id)).count() + c.projects.iter().filter(|x| x.scope != Scope::Run && hh_core::modules::projects::completed(g, &x.id)).count()
+        c.events.iter().filter(|e| e.is_chain() && g.career.completed_quests.contains(&e.id)).count() + c.projects.iter().filter(|x| hh_core::modules::projects::completed(g, &x.id)).count()
     };
     let mut done_now = goals(&s.state);
     let mut finished = None;

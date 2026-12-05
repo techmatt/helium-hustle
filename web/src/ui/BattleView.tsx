@@ -3,15 +3,14 @@
 // they will fight as build-up time passes) and, once battle is joined, the full takeover.
 // Every fleet, tick and result is hh-core's (`battle`, through wasm): the view animates the
 // engine's frames and holds no rules. The base is frozen only while the battle plays.
+// The real arrival's replay (`ArrivalBattle`) is ArrivalBattle.tsx, on this file's readouts.
 // Spec: docs/ui/battle.md.
 
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { store, setFrozen, setSpeed } from '../store';
 import type { Speed } from '../clock';
-import { engine, type BattleFleet, type BattleFrame, type BattleResult, type WaveFight } from '../engine';
-import { asRecorded } from './battleReplay';
+import { engine, type BattleFleet, type BattleFrame, type BattleResult } from '../engine';
 import type { BattleSession } from '../wasm/hh_wasm.js';
-import { mult } from '../format';
 import {
   ARRIVAL_YEAR,
   BATTLE_CONFIG,
@@ -26,7 +25,6 @@ import {
   type BuildUp,
 } from './battleData';
 import { FieldRenderer, KIND_COLOR, drawIcon } from './battleDraw';
-import { Bar, PanelLine } from './common';
 import type { Takeover } from './Takeover';
 
 /** Where the build-up's inputs come from: today the mock controls; a real one would read
@@ -52,9 +50,10 @@ export const battleTakeover: Takeover = {
 
 /** Build-up speeds, days a second: a year a second, and five. */
 const BUILD_RATES = [DAYS_PER_YEAR, 5 * DAYS_PER_YEAR];
-const SPEEDS = [1, 2, 4];
+/** Battle speeds (the mock's and the arrival's). */
+export const SPEEDS = [1, 2, 4];
 /** Ticks the view keeps playing after the end (the fall, or the scatter). */
-const AFTER_END_TICKS = 70;
+export const AFTER_END_TICKS = 70;
 
 /** A plain number as an `Fx` decimal string (at most six places). */
 const fx = (n: number): string => String(Math.round(n * 1e6) / 1e6);
@@ -359,7 +358,7 @@ function BuildUpReadouts({ bu, fleet, day, totalDays }: { bu: BuildUp; fleet: Ba
 }
 
 /** A wave's size, as a banner, for its first couple of seconds. */
-function Arrival({ f }: { f: BattleFrame }) {
+export function Arrival({ f }: { f: BattleFrame }) {
   if (f.outcome || f.wave === 0 || f.tick - f.wave_arrived_at > 2.5 * TICKS_PER_SECOND) return null;
   const ms = f.wave === f.waves;
   return (
@@ -370,7 +369,7 @@ function Arrival({ f }: { f: BattleFrame }) {
   );
 }
 
-function Ending({ f, result }: { f: BattleFrame; result: BattleResult | null }) {
+export function Ending({ f, result }: { f: BattleFrame; result: BattleResult | null }) {
   if (!f.outcome) return null;
   const pct = f.wave_size > 0 ? Math.round((f.wave_killed / f.wave_size) * 100) : 0;
   const s = ((f.ended_at ?? f.tick) / TICKS_PER_SECOND).toFixed(0);
@@ -406,7 +405,7 @@ function Ending({ f, result }: { f: BattleFrame; result: BattleResult | null }) 
   );
 }
 
-function Readouts({ f, start }: { f: BattleFrame; start: string[] }) {
+export function Readouts({ f, start }: { f: BattleFrame; start: string[] }) {
   const tps = TICKS_PER_SECOND;
   const share = f.wave_size > 0 ? f.wave_killed / f.wave_size : 0;
   const on = (def: number) => f.units.filter((u) => u[1] === def).length;
@@ -636,266 +635,6 @@ function BattleControls({
         ))}
       </div>
       <span class="muted small">Nothing to do once battle is joined: the fleet fights alone.</span>
-    </div>
-  );
-}
-
-/** One wave of the battle at Act 2's arrival (216, 232): it takes over the screen the day
- * the wave was fought, joined at once. It replays the rules' own record of that wave (its
- * start: the fleet with its hulls, the swarm's strength, intel's extra units and the seed,
- * through wasm), so it ends as the rules' did. Continue goes on: after a wave beaten, back
- * to the calendar; after a fall or the mothership destroyed, to the timeline's end.
- * `auto` (the autoplayer's Click through, 219): Continue presses itself once it's over. */
-export function ArrivalBattle({
-  year,
-  fight,
-  onDone,
-  auto = false,
-  embedded = false,
-}: {
-  year: number;
-  fight: WaveFight;
-  onDone: () => void;
-  auto?: boolean;
-  /** Drawn on the Space screen (250): a battle strip and the field, no takeover frame. */
-  embedded?: boolean;
-}) {
-  const start = fight.start;
-  // Click through plays it at its fastest: an unattended loop waits on it.
-  const [speed, setBattleSpeed] = useState(auto ? SPEEDS[SPEEDS.length - 1] : 2);
-  const [, setFrame] = useState(0);
-  const [result, setResult] = useState<BattleResult | null>(null);
-  const renderer = useRef(new FieldRenderer());
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const session = useRef<BattleSession | null>(null);
-  const after = useRef(0);
-  const taken = useRef(false);
-  const [settled, setSettled] = useState(false);
-  const record = useRef(fight);
-  record.current = fight;
-
-  useEffect(() => {
-    if (auto && settled) onDone();
-  }, [auto, settled, onDone]);
-
-  useEffect(() => {
-    const s = engine.battleSession(BATTLE_CONFIG, start);
-    session.current = s;
-    const r = new FieldRenderer();
-    r.hold();
-    r.push(JSON.parse(s.frame()) as BattleFrame, performance.now(), 1000 / TICKS_PER_SECOND);
-    renderer.current = r;
-    return () => {
-      s.free();
-      session.current = null;
-    };
-  }, [start]);
-
-  useEffect(() => {
-    if (settled) return;
-    const tickMs = 1000 / TICKS_PER_SECOND / speed;
-    const id = window.setInterval(() => {
-      const s = session.current;
-      const r = renderer.current;
-      if (!s) return;
-      if (r.frame?.outcome && after.current++ >= AFTER_END_TICKS) {
-        setSettled(true);
-        return;
-      }
-      // A wave the engine's fight left unfinished at its tick limit ends there (252).
-      const f = asRecorded(JSON.parse(s.step()) as BattleFrame, record.current);
-      r.push(f, performance.now(), tickMs);
-      if (f.outcome && !taken.current) {
-        taken.current = true;
-        setResult(JSON.parse(s.result()) as BattleResult);
-      }
-      setFrame((n) => n + 1);
-    }, tickMs);
-    return () => window.clearInterval(id);
-  }, [speed, settled, start]);
-
-  useEffect(() => {
-    let raf = 0;
-    const loop = () => {
-      const c = canvas.current;
-      const ctx = c?.getContext('2d');
-      if (c && ctx) {
-        const d = window.devicePixelRatio || 1;
-        const w = c.clientWidth;
-        const h = c.clientHeight;
-        if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) {
-          c.width = Math.round(w * d);
-          c.height = Math.round(h * d);
-        }
-        ctx.setTransform(d, 0, 0, d, 0, 0);
-        const r = renderer.current;
-        const now = performance.now();
-        r.draw(ctx, w, h, now, { moonTurns: now / 150000, lost: r.frame?.outcome === 'lost', won: r.frame?.outcome === 'won' });
-      }
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, []);
-
-  const f = renderer.current.frame;
-  if (embedded) {
-    // 250: fought on the Space screen. The card column is a slim strip of battle cards
-    // (our ships, theirs, the strength matchup, the waves to come); the fight takes the rest;
-    // at the end a result banner with Continue.
-    const alive = (human: boolean) => {
-      const m = new Map<number, number>();
-      for (const u of f?.units ?? []) if (DEFS[u[1]].human === human) m.set(u[1], (m.get(u[1]) ?? 0) + 1);
-      return [...m.entries()].sort((a, b) => a[0] - b[0]);
-    };
-    const ours = alive(true);
-    const theirs = alive(false);
-    const total = (xs: [number, number][]) => xs.reduce((n, x) => n + x[1], 0);
-    const waves = f?.waves ?? 0;
-    const lost = f?.outcome === 'lost';
-    const last = fight.wave >= waves && waves > 0;
-    const shipsLeft = total(ours);
-    // The wave's whole size from its first tick (its units enter staggered), less those destroyed.
-    const swarmLeft = f ? Math.max(0, f.wave_size - f.wave_killed) : 0;
-    return (
-      <div class="space space-battle" data-testid="arrival-battle">
-        <div class="space-strip" data-testid="battle-strip">
-          <div class="space-card space-card-earth space-card-slim" data-testid="battle-ours">
-            <div class="space-card-title">Our ships</div>
-            <div class="space-card-big">
-              {shipsLeft}
-              <span class="space-card-unit"> of {start.ships.length} left</span>
-            </div>
-            <Bar frac={start.ships.length > 0 ? shipsLeft / start.ships.length : 0} tone="blue" />
-            <div class="space-strip-types">
-              {ours.map(([d, n]) => (
-                <span key={d} class="space-strip-type" title={DEFS[d].does}>
-                  <TypeIcon def={d} />
-                  {n}
-                </span>
-              ))}
-            </div>
-          </div>
-          <div class="space-card space-card-swarm space-card-slim" data-testid="battle-theirs">
-            <div class="space-card-title">The swarm</div>
-            <div class="space-card-big">
-              {f && f.wave_size > 0 ? (
-                <>
-                  {swarmLeft}
-                  <span class="space-card-unit"> of {f.wave_size} left</span>
-                </>
-              ) : (
-                '…'
-              )}
-            </div>
-            <Bar frac={f && f.wave_size > 0 ? swarmLeft / f.wave_size : 0} tone="red" />
-            <div class="space-strip-types">
-              {theirs.map(([d, n]) => (
-                <span key={d} class="space-strip-type" title={DEFS[d].name}>
-                  <TypeIcon def={d} />
-                  {n}
-                </span>
-              ))}
-            </div>
-          </div>
-          <div class="space-card space-card-slim" data-testid="battle-matchup">
-            <div class="space-card-title">Strength</div>
-            <div class="space-card-big space-matchup-slim">
-              <span class="space-earth-text">{mult(start.combat_strength)}</span>
-              <span class="space-vs"> vs </span>
-              <span class="space-swarm-text">{mult(start.swarm_strength)}</span>
-            </div>
-            <div class="space-card-sentence">Our ships' hull and fire against the swarm's, from ship tech and intel.</div>
-          </div>
-          <div class="space-card space-card-swarm space-card-slim" data-testid="battle-waves">
-            <div class="space-card-title">Waves to come</div>
-            {/* Before the first frame the wave count isn't known yet. */}
-            <div class="space-card-big">{waves > 0 ? Math.max(0, waves - fight.wave) : '…'}</div>
-            <div class="space-card-sentence">
-              {waves > 0 ? (
-                <>
-                  This is wave {fight.wave} of {waves}
-                  {fight.wave === waves ? ': the mothership' : ''}.
-                </>
-              ) : (
-                <>This is wave {fight.wave}.</>
-              )}
-            </div>
-          </div>
-          <div class="xv-seg" role="group" aria-label="Battle speed">
-            {SPEEDS.map((n) => (
-              <button type="button" key={n} data-battle-speed={n} aria-pressed={speed === n} onClick={() => setBattleSpeed(n)}>
-                {n}×
-              </button>
-            ))}
-          </div>
-          <span class="muted small">
-            <PanelLine id="arrival.fights_alone" />
-          </span>
-          {!f?.outcome && (
-            <button type="button" class="primary" data-testid="arrival-continue" disabled>
-              Fighting…
-            </button>
-          )}
-        </div>
-        <div class={`space-main battle-field${f?.outcome ? ` battle-${f.outcome}` : ''}`}>
-          <canvas ref={canvas} data-testid="battle-canvas" />
-          {f && <Arrival f={f} />}
-          {f?.outcome && (
-            <div class={`space-result space-result-${f.outcome}`} data-testid="battle-ending">
-              <div class="space-result-head">{lost ? 'Earth falls' : last ? 'Mothership destroyed' : `Wave ${fight.wave} beaten`}</div>
-              <div>
-                {year} ·{' '}
-                {lost
-                  ? fight.outcome === 'unfinished'
-                    ? `wave ${fight.wave} of ${waves}: still undecided at the battle's time limit, and Earth falls`
-                    : `wave ${fight.wave} of ${waves}: the fleet is gone`
-                  : `${shipsLeft} of ${start.ships.length} ships left${last ? '' : ` · wave ${fight.wave + 1} comes on the calendar`}`}
-              </div>
-              {result && (
-                <div class="battle-ending-note" data-testid="battle-fingerprint">
-                  result {result.fingerprint}
-                </div>
-              )}
-              <button type="button" class="primary" data-testid="arrival-continue" onClick={onDone}>
-                {lost ? 'Continue: the fall' : 'Continue'}
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  }
-  return (
-    <div class="takeover arrival-battle" role="dialog" aria-label="The battle at the arrival" data-testid="arrival-battle">
-      <div class="takeover-head">
-        <h2>
-          {year}: {fight.wave === 1 ? 'the swarm arrives' : `wave ${fight.wave}`}
-        </h2>
-        <div class="xv-seg" role="group" aria-label="Battle speed">
-          {SPEEDS.map((n) => (
-            <button type="button" key={n} data-battle-speed={n} aria-pressed={speed === n} onClick={() => setBattleSpeed(n)}>
-              {n}×
-            </button>
-          ))}
-        </div>
-        <span class="muted small">
-          <PanelLine id="arrival.fights_alone" />
-        </span>
-        <button type="button" class="primary" data-testid="arrival-continue" disabled={!f?.outcome} onClick={onDone}>
-          Continue
-        </button>
-      </div>
-      <div class="battle battle-battle" data-phase="battle">
-        <div class="battle-main">
-          <div class={`battle-field${f?.outcome ? ` battle-${f.outcome}` : ''}`}>
-            <canvas ref={canvas} data-testid="battle-canvas" />
-            {f && <Arrival f={f} />}
-            {f && <Ending f={f} result={result} />}
-          </div>
-          <div class="battle-side">{f && <Readouts f={f} start={start.ships} />}</div>
-        </div>
-      </div>
     </div>
   );
 }

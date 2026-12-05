@@ -383,7 +383,7 @@ fn refund(p: &mut Player) -> Option<String> {
     let c = content();
     let goal = |id: &str| c.events.iter().any(|e| e.is_chain() && matches!(&e.condition, Condition::ProjectCompleted { project } if project == id));
     let total = |x: &hh_core::view::ProjectView| x.costs.values().fold(hh_core::Fx::ZERO, |s, a| s + *a);
-    let proj = v.projects.iter().filter(|x| x.scope != "run" && x.unlocked && !x.completed && !x.repeatable && !goal(x.id)).min_by_key(|x| total(x))?;
+    let proj = v.projects.iter().filter(|x| x.unlocked && !x.completed && !x.repeatable && !goal(x.id)).min_by_key(|x| total(x))?;
     let id = proj.id.to_string();
     let sets: Vec<Action> = proj
         .costs

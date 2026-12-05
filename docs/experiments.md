@@ -39,7 +39,7 @@ the tree whose files it should read.
 spec, revision, content hash and each cell's summary); `games.jsonl` (a line a game: every
 measure, each run's ticks, decisions and projects completed (`runs[].projects`, every scope),
 every building bought, the career's best ranks, the career's `timeline` and `forever` projects
-(`projects`; Strategic ones are only in `runs[].projects`), quests,
+(`projects`), quests,
 sub-objectives and achievements at the end, its cell, the fingerprint and `replay_ok`),
 appended as each game finishes and rewritten in game order at the end: `summarize` reads it,
 a read still running included. Every command exits 1 if a game's record doesn't
@@ -92,10 +92,8 @@ not only the read text, so a later item can replay it (`strategy read new --file
 ## Costs
 
 This machine, idle (137's figures, upper bounds): the ladder (5 players × 3 seeds, careers of
-20 retirements) about 19 s on 6 threads; `balance` (4 careers) about 9 s (on mimalloc: half the Windows
-allocator's time); `playlog --today` on a 158-action log 0.3 s (`vs-human` not re-timed: no
-log on disk is on today's rules). The
-engine natively: ~79,000 ticks a second bare, ~3,200 with a view a tick (the ladder's
+20 retirements) about 19 s on 6 threads; `balance` (4 careers) about 9 s (mimalloc);
+`playlog --today` on a 158-action log 0.3 s. The engine natively: ~79,000 ticks a second bare, ~3,200 with a view a tick (the ladder's
 footer). Other careers play 4,000-20,000 ticks a second, slower the more often their player
 looks (random often, medium and casual at most every `min_gap`): a view
 (~190-280 µs over the golden game's ticks 100-1500, more for a committed player) costs ten state copies, so a search that plays an agent is view-bound.
@@ -112,23 +110,18 @@ names the functions); `wake_wasm.mjs` there splits a wake's wasm calls.
 **Tuning a sim player:** one ladder with named knob variants, each a tier's spec
 (`agents::{skilled, medium, casual}`, as in `experiments/ladder.json`) plus the knob tried:
 `--agents "a=<spec>,fill=4,b=<spec>,fill=8" --seeds 6` needs no rebuild (a bare `author` is
-no tier: no plan, no strategies). Hands-off loadout variants the same way, natively: `--agents
-"a=handsoff:loadout=out/x/a.txt,b=handsoff:loadout=out/x/b.txt"` plays each file in place of
-the built-in `configs/sim/handsoff_loadout.txt` (a path without commas).
+no tier). Hands-off loadouts the same way: `--agents "a=handsoff:loadout=out/x/a.txt,..."`
+plays each file for the built-in `configs/sim/handsoff_loadout.txt` (no commas in a path).
 
 **Past run 1** (1.5, 1.6, the Telescope) read a player on an axis (`trace --agents
 skilled`, or a spec with `commit` 1 Nationalist, 2 Humanist, 3 Rationalist; the expert's
-`strat=` names its stored strategies, and without it none is played). What a
-run makes after 1.5: `axes --skills skilled --window DAYS` plays each case on from rank 5
-to its retirement (or DAYS) and tables what it made, a day and in all, and when the
-Telescope finished (178). The three-run arc
-(180): `axes --skills skilled --window 100000 --follow --last-run 3` stops at run 3's end and
-tables what the Telescope was paid by then, in all: run 3's net is that less the *After rank
-5* row. Find
-a funding wall with `trace --agents <spec> --at T` at run 3's last tick (its `progress:`
-line). What a run made between two ticks: `trace --at T` twice, its `run produced:` line;
-`--at` also prints the research held, each axis's score, rank and modifier, and the run's
-boredom by source.
+`strat=` names its stored strategies). After 1.5: `axes --skills skilled --window DAYS`
+plays each case on from rank 5 to its retirement (or DAYS) and tables what it made and when
+the Telescope finished (178); the three-run arc (180): `--window 100000 --follow --last-run
+3` tables what the Telescope was paid by run 3's end (run 3's net: that less *After rank
+5*). A funding wall: `trace --agents <spec> --at T` at run 3's last tick (`progress:`).
+Between two ticks: `trace --at T` twice (`run produced:`); `--at` also prints research,
+each axis's score, rank and modifier, and boredom by source.
 
 **Tuning a committed player (`hh-sim axes`):** a three-run career is about a second or
 less (release, one thread; no rollouts; what a search of the expert's strategies costs:
@@ -141,15 +134,20 @@ untangling them (one variant deadlocked every career). A paired before/after use
 `--first-seed`; the seed-to-seed spread of run-1 project completion is wide (fresh seed triples of one player
 differ by as much), so a 3-seed difference of one or two cases is noise.
 
-**Ship cost reads** (`experiments/results/239_fewer_stronger_ships/calib.py` at 239's ×3
-scale, `ANCHOR` the fair Picket; `hh-sim battle arrival`, 6 threads; a played check:
-`hh-sim timelines --timelines 3`, run from the repo root): singles about 1 min, a few mixes about 1 min, with leave-one-out
-about 3. The default mixes grid steps about 23% a budget, so a mix difference under that
-is confirmed on a finer grid around its B50 (`--budgets 200,600,14`; 236's 16% "gain" was
-1% there).
+**Ship cost reads:** `scripts/shipcal/` (`calib.py` singles, mixes and the fit; `trial.py`
+a trial battle config; `pipeline.py` both end to end; `waves.py` the per-wave table; `--out`
+for each item's rows), on `hh-sim battle arrival`, 6 threads; a played check: `hh-sim
+timelines --timelines 3`. Singles about 1 min, a few mixes about 1 min, with leave-one-out
+about 3. The mixes grid steps about 23% a budget: confirm a smaller difference on a finer
+grid around its B50 (`--budgets 200,600,14`; 236's 16% "gain" was 1% there).
 
-**Wasm has no clock:** `hh-sim` code that may run in the wasm build keeps `Instant`
-behind `cfg(not(target_arch = "wasm32"))` (183: it panicked there as `unreachable`).
+**Which build reads configs when:** `configs/baseline.json` is read at run time (an edit
+needs no rebuild); `content/` and `configs/battle.json` are compiled in (rebuild first).
+**Two builds play apart:** diff their `hh-sim timelines --json` chronicles run by run
+first; it finds the fork in one step (248 spent ~45 min of A/B builds before trying it).
+
+**Wasm has no clock:** `hh-sim` code the wasm build may run keeps `Instant` behind
+`cfg(not(target_arch = "wasm32"))` (183: it panicked there).
 
 ## Reads against another revision
 

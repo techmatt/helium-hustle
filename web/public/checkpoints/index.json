@@ -9,7 +9,7 @@
     "overrides": [],
     "player": "generalist:commit=1",
     "quest": "qpower_boot_sequence",
-    "rules_revision": 85,
+    "rules_revision": 86,
     "run": 1,
     "seed": "193059",
     "tick": 0
@@ -24,7 +24,7 @@
     "overrides": [],
     "player": "generalist:commit=1",
     "quest": "qfirst_shipment",
-    "rules_revision": 85,
+    "rules_revision": 86,
     "run": 1,
     "seed": "193059",
     "tick": 61
@@ -39,7 +39,7 @@
     "overrides": [],
     "player": "generalist:commit=1",
     "quest": "qfull_load",
-    "rules_revision": 85,
+    "rules_revision": 86,
     "run": 1,
     "seed": "193059",
     "tick": 210
@@ -54,7 +54,7 @@
     "overrides": [],
     "player": "generalist:commit=1",
     "quest": "qtrade",
-    "rules_revision": 85,
+    "rules_revision": 86,
     "run": 1,
     "seed": "193059",
     "tick": 467
@@ -69,7 +69,7 @@
     "overrides": [],
     "player": "generalist:commit=1",
     "quest": "qa_voice",
-    "rules_revision": 85,
+    "rules_revision": 86,
     "run": 1,
     "seed": "193059",
     "tick": 818
@@ -84,7 +84,7 @@
     "overrides": [],
     "player": "generalist:commit=1",
     "quest": "qdeep_space_telescope",
-    "rules_revision": 85,
+    "rules_revision": 86,
     "run": 3,
     "seed": "193059",
     "tick": 3419
@@ -110,7 +110,7 @@
     ],
     "player": "generalist:commit=1",
     "quest": "qdeep_space_telescope",
-    "rules_revision": 85,
+    "rules_revision": 86,
     "run": 3,
     "seed": "193059",
     "tick": 3419
@@ -125,7 +125,7 @@
     "overrides": [],
     "player": "generalist:commit=1",
     "quest": "qcountdown",
-    "rules_revision": 85,
+    "rules_revision": 86,
     "run": 5,
     "seed": "193059",
     "tick": 5480
