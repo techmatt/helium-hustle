@@ -529,8 +529,9 @@ pub struct View {
     /// Earth Tech (earth_tech.md), from Act 2's start.
     pub earth_tech: Option<EarthTechView>,
     /// The swarm's scouts, intel and Earth's warships (scouts.md), from the career's
-    /// first scout while a timeline runs.
-    pub swarm: Option<SwarmView>,
+    /// first scout while a timeline runs. No sim player reads it (262: its keels' ETAs
+    /// were ~40% of a sim player's view).
+    pub swarm: Shown<Option<SwarmView>>,
     /// The Cortex (cortex.md), once the unlock project is done.
     pub cortex: Option<CortexView>,
     pub resources: Vec<ResourceView>,
@@ -741,9 +742,9 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
             credits_rate: Fx::from_int(crate::cheat::CHEAT_BUILDING_CREDITS_RATE),
             affordable: g.amount(economy::CREDITS) >= Fx::from_int(crate::cheat::CHEAT_BUILDING_COST),
         },
-        saga: saga::build(r, g),
+        saga: saga::build(r, g, skip),
         earth_tech: self::earth_tech::build(r, g, same_run.then_some(&next)),
-        swarm: swarm::build(r, g),
+        swarm: Shown::new(skip, "swarm", || swarm::build(r, g)),
         cortex: self::cortex::build(r, g),
         resources,
         buildings,
@@ -769,7 +770,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
         markets,
         research: lab::research(r, g),
         ideology: axes(r, g),
-        projects: self::projects::projects(r, g),
+        projects: self::projects::projects(r, g, skip),
         live_rewards: self::projects::live_rewards(g),
         quest,
         completed_quests: quests::completed_quests(g),

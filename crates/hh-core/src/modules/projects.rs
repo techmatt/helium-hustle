@@ -280,7 +280,22 @@ pub(crate) fn mark_completed(g: &mut GameState, id: &str) {
 /// A live project reward holds the flag (a `flag` reward lives only while
 /// its project counts as completed).
 pub fn flag_live(g: &GameState, flag: &str) -> bool {
-    live_rewards(g).any(|r| matches!(r, ProjectReward::Flag { flag: f, .. } if f == flag))
+    // The projects rewarding each flag, found once (content is fixed for the process):
+    // `career::flag_set` asks many times a day, each ask a scan of every project's rewards
+    // before (262).
+    static INDEX: std::sync::OnceLock<BTreeMap<&'static str, Vec<&'static Project>>> = std::sync::OnceLock::new();
+    let index = INDEX.get_or_init(|| {
+        let mut ix: BTreeMap<&'static str, Vec<&'static Project>> = BTreeMap::new();
+        for p in &content().projects {
+            for r in &p.rewards {
+                if let ProjectReward::Flag { flag, .. } = r {
+                    ix.entry(flag.as_str()).or_default().push(p);
+                }
+            }
+        }
+        ix
+    });
+    index.get(flag).is_some_and(|ps| ps.iter().any(|p| completions(g, p) > 0))
 }
 
 /// Every live `starting_research` reward's items count as bought this run

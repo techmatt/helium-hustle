@@ -245,16 +245,28 @@ fn the_sim_players_view_is_the_full_view_without_what_they_never_read() {
     v.activity = Shown::Skipped("activity");
     v.breakdown = Shown::Skipped("breakdown");
     v.names = Shown::Skipped("names");
+    v.swarm = Shown::Skipped("swarm");
+    v.saga.timeline = Shown::Skipped("saga.timeline");
+    v.saga.records = Shown::Skipped("saga.records");
+    v.saga.last_end = Shown::Skipped("saga.last_end");
+    v.saga.history = Shown::Skipped("saga.history");
+    v.saga.pins = Shown::Skipped("saga.pins");
+    v.saga.chart_now = Shown::Skipped("saga.chart_now");
     for b in &mut v.buildings {
         b.cost_math = Shown::Skipped("cost_math");
         b.lines = Shown::Skipped("lines");
+    }
+    for p in &mut v.projects {
+        p.unlock_text = Shown::Skipped("unlock_text");
+        p.fund_text = Shown::Skipped("fund_text");
+        p.reward_text = Shown::Skipped("reward_text");
     }
     assert_eq!(format!("{a:?}"), format!("{v:?}"));
     let read = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| a.next_run.starting_credits));
     assert!(read.is_err(), "reading a left-out field panics");
     let e = serde_json::to_string(&a).unwrap_err().to_string();
     // The first left out in field order.
-    assert!(e.contains("view.cost_math: left out"), "{e}");
+    assert!(e.contains("view.saga.timeline: left out"), "{e}");
     assert!(serde_json::to_string(&r.view(g)).is_ok());
 }
 

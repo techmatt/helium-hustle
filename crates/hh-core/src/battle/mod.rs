@@ -17,7 +17,10 @@
 
 pub mod config;
 pub mod fleet;
+mod grid;
 mod result;
+
+use grid::{Grid, Near};
 
 use serde::{Deserialize, Serialize};
 
@@ -476,27 +479,34 @@ fn seen2(rules: &Rules, me: &Unit, v: &Unit) -> i128 {
 }
 
 /// The targets ability `ab` of unit `i` hits this tick, best first (none: it holds its shot).
-fn pick(rules: &Rules, units: &[Unit], i: usize, ab: &Ability, dmg: &[Fx], heal: &[Fx]) -> Vec<usize> {
+#[allow(clippy::too_many_arguments)]
+fn pick(rules: &Rules, units: &[Unit], i: usize, ab: &Ability, dmg: &[Fx], heal: &[Fx], near: Near) -> Vec<usize> {
     let me = &units[i];
     let reach2 = ab.reach.sq();
     let repair = ab.kind == AbilityKind::Repair;
     // (index, distance² as `me` reckons it, hull left after this tick's fire so far, missing hull)
     let mut c: Vec<(usize, i128, Fx, Fx)> = Vec::new();
-    for (j, v) in units.iter().enumerate() {
+    let consider = |j: usize| {
+        let v = &units[j];
         if j == i || (v.human == me.human) != repair {
-            continue;
+            return;
         }
         let d2 = dist2(me, v);
         if d2 > reach2 {
-            continue;
+            return;
         }
         let left = v.hp - dmg[j];
         let missing = v.max_hp - left - heal[j];
         // Never fire on the doomed (overkill) or mend the whole.
         if left <= Fx::ZERO || (repair && missing <= Fx::ZERO) {
-            continue;
+            return;
         }
         c.push((j, seen2(rules, me, v), left, missing));
+    };
+    // The order candidates come in doesn't matter: the sort below ends on the unit id.
+    match near {
+        Near::All => (0..units.len()).for_each(consider),
+        Near::Grid(grid) => grid.near(me.human == repair, me.x, me.y, ab.reach, consider),
     }
     let id = |j: usize| units[j].id;
     // 238: a ship's attack takes the enemy types it counters most first, then its kind's
@@ -517,12 +527,23 @@ fn pick(rules: &Rules, units: &[Unit], i: usize, ab: &Ability, dmg: &[Fx], heal:
 
 /// The damage pairs' multiplier on ship `i`'s fire this tick (238): each pair it takes
 /// whose `from` type has a ship (not `i`) within the pair's reach multiplies it once.
-fn pair_boost(rules: &Rules, units: &[Unit], i: usize) -> Fx {
+fn pair_boost(rules: &Rules, units: &[Unit], i: usize, near: Near) -> Fx {
     let me = &units[i];
     rules.defs[me.def as usize].boosts.iter().fold(Fx::ONE, |f, &(from, reach, factor)| {
         let r2 = reach.sq();
-        let near = units.iter().enumerate().any(|(j, v)| j != i && v.human && v.def as usize == from && dist2(me, v) <= r2);
-        if near { f * factor } else { f }
+        let partner = |j: usize| {
+            let v = &units[j];
+            j != i && v.human && v.def as usize == from && dist2(me, v) <= r2
+        };
+        let found = match near {
+            Near::All => (0..units.len()).any(partner),
+            Near::Grid(grid) => {
+                let mut any = false;
+                grid.near(true, me.x, me.y, reach, |j| any |= !any && partner(j));
+                any
+            }
+        };
+        if found { f * factor } else { f }
     })
 }
 
@@ -538,10 +559,13 @@ fn mend_factor(rules: &Rules, units: &[Unit], i: usize, j: usize) -> Fx {
 }
 
 /// Every ready ability fires; returns each unit's damage and repair this tick.
-fn fire(rules: &Rules, b: &mut Battle) -> (Vec<Fx>, Vec<Fx>) {
+fn fire(rules: &Rules, b: &mut Battle, look: Look) -> (Vec<Fx>, Vec<Fx>) {
     let n = b.units.len();
     let mut dmg = vec![Fx::ZERO; n];
     let mut heal = vec![Fx::ZERO; n];
+    // Nobody moves while they fire: the grid holds them where they are.
+    let grid = look.grid(b.units.len()).then(|| Grid::build(rules, &b.units, Fx::ZERO));
+    let near = grid.as_ref().map_or(Near::All, Near::Grid);
     for i in 0..n {
         if b.tick < b.units[i].wake {
             continue;
@@ -551,13 +575,13 @@ fn fire(rules: &Rules, b: &mut Battle) -> (Vec<Fx>, Vec<Fx>) {
             if b.tick < b.units[i].ready[a] {
                 continue;
             }
-            let targets = pick(rules, &b.units, i, ab, &dmg, &heal);
+            let targets = pick(rules, &b.units, i, ab, &dmg, &heal, near);
             if targets.is_empty() {
                 continue;
             }
             let mut amount = def.per_target[a] * if def.human { b.start.combat_strength } else { b.start.swarm_strength };
             if ab.kind != AbilityKind::Repair && !def.boosts.is_empty() {
-                amount = amount * pair_boost(rules, &b.units, i);
+                amount = amount * pair_boost(rules, &b.units, i, near);
             }
             for &j in &targets {
                 let tdef = b.units[j].def as usize;
@@ -619,18 +643,33 @@ fn step_toward(u: &mut Unit, tx: Fx, ty: Fx, step: Fx) {
 
 /// The nearest unit of the other side to unit `i` as it reckons them (`seen2`): its index
 /// and true distance².
-fn nearest_foe(rules: &Rules, units: &[Unit], i: usize) -> Option<(usize, Sq)> {
+fn nearest_foe(rules: &Rules, units: &[Unit], i: usize, near: Near) -> Option<(usize, Sq)> {
     let me = &units[i];
-    units
-        .iter()
-        .enumerate()
-        .filter(|(_, v)| v.human != me.human)
-        .map(|(j, v)| (j, seen2(rules, me, v)))
-        .min_by(|a, b| a.1.cmp(&b.1).then(a.0.cmp(&b.0)))
-        .map(|(j, _)| (j, dist2(me, &units[j])))
+    let found = match near {
+        Near::All => units
+            .iter()
+            .enumerate()
+            .filter(|(_, v)| v.human != me.human)
+            .map(|(j, v)| (seen2(rules, me, v), j))
+            .min(),
+        // `seen2`'s factor on a group: 1 on humanity's big ships as the enemy sees them.
+        Near::Grid(grid) => grid.nearest(
+            !me.human,
+            me.x,
+            me.y,
+            |big| if big && !me.human { Fx::ONE } else { rules.cfg.field.screen },
+            |j| seen2(rules, me, &units[j]),
+        ),
+    };
+    found.map(|(_, j)| (j, dist2(me, &units[j])))
 }
 
-fn movement(rules: &Rules, b: &mut Battle) {
+fn movement(rules: &Rules, b: &mut Battle, look: Look) {
+    // Each unit moves at most a step (its own, or the fleet's pace, never more) and moves
+    // once, so the grid of where they stood stays within that of where they are.
+    let slack = rules.defs.iter().map(|d| d.step).max().unwrap_or(Fx::ZERO) + Fx::EPSILON.mul_int(4);
+    let grid = look.grid(b.units.len()).then(|| Grid::build(rules, &b.units, slack));
+    let near = grid.as_ref().map_or(Near::All, Near::Grid);
     let leash2 = rules.cfg.field.leash.sq();
     // Humanity's ships close together (235): at the pace of the fleet's slowest ship, so its
     // fast ships don't meet the swarm alone.
@@ -640,7 +679,7 @@ fn movement(rules: &Rules, b: &mut Battle) {
         if !def.human && b.tick < b.units[i].wake {
             continue;
         }
-        let foe = nearest_foe(rules, &b.units, i);
+        let foe = nearest_foe(rules, &b.units, i, near);
         let u = &b.units[i];
         let (tx, ty) = match foe {
             // Humanity's ships with nothing left to fight go home.
@@ -697,6 +736,35 @@ fn after_end(rules: &Rules, b: &mut Battle) {
 /// Plays one battle tick, in place. A finished battle only plays out its ending (the fall
 /// or the scatter): nothing fires and the result stands.
 pub fn step(rules: &Rules, b: &mut Battle) {
+    step_by(rules, b, Look::Auto);
+}
+
+/// How units find each other this tick (262): the grid's nearby cells or a scan of every
+/// unit. Both play the same battle; the test that checks so forces each.
+#[derive(Clone, Copy)]
+pub(crate) enum Look {
+    /// The grid from [`grid::SCAN_BELOW`] units up, the scan below.
+    Auto,
+    #[cfg(test)]
+    Grid,
+    #[cfg(test)]
+    Scan,
+}
+
+impl Look {
+    fn grid(self, units: usize) -> bool {
+        match self {
+            Look::Auto => units >= grid::SCAN_BELOW,
+            #[cfg(test)]
+            Look::Grid => true,
+            #[cfg(test)]
+            Look::Scan => false,
+        }
+    }
+}
+
+/// [`step`], finding units as `look` says: for the test that the grid plays as the scan.
+pub(crate) fn step_by(rules: &Rules, b: &mut Battle, look: Look) {
     b.tick += 1;
     b.shots.clear();
     b.deaths.clear();
@@ -710,9 +778,9 @@ pub fn step(rules: &Rules, b: &mut Battle) {
     if b.next_wave_at.is_some_and(|t| b.tick >= t) {
         spawn_wave(rules, b);
     }
-    let (dmg, heal) = fire(rules, b);
+    let (dmg, heal) = fire(rules, b, look);
     let boss_down = resolve(rules, b, &dmg, &heal);
-    movement(rules, b);
+    movement(rules, b, look);
     // One loss condition, checked first: humanity gone is a loss even on the tick the
     // mothership falls.
     if !b.units.iter().any(|u| u.human) {

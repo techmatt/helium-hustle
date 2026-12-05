@@ -10,12 +10,13 @@ use crate::fx::Fx;
 use crate::modules::timeline;
 use crate::rules::Rules;
 use crate::state::{GameState, Timeline, TimelineEnd};
+use crate::view::Shown;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct SagaView {
     /// The swarm is revealed: the calendar shows.
     pub revealed: bool,
-    pub timeline: Option<Timeline>,
+    pub timeline: Shown<Option<Timeline>>,
     /// Calendar days left to the swarm (`None` before the discovery, 1.6).
     pub days_left: Option<u64>,
     /// The calendar year now, and the swarm's arrival year (`None` before the reveal).
@@ -36,13 +37,13 @@ pub struct SagaView {
     pub credits_earned: Fx,
     pub invested: BTreeMap<String, Fx>,
     /// The timeline records passed down (all zero, effects 1, before the first end).
-    pub records: RecordsView,
+    pub records: Shown<RecordsView>,
     /// The last timeline's end against the one before it (`None` before the first end).
-    pub last_end: Option<EndSummary>,
+    pub last_end: Shown<Option<EndSummary>>,
     pub ended: u32,
     pub entangled: bool,
     pub victory: bool,
-    pub history: Vec<TimelineEnd>,
+    pub history: Shown<Vec<TimelineEnd>>,
     pub reset_plan_open: bool,
     /// Program tab -> loadout slot.
     pub reset_plan: BTreeMap<u32, u32>,
@@ -60,9 +61,9 @@ pub struct SagaView {
     pub back_online_year: Option<i64>,
     /// Each chronicle pin's name and what it opened (243), keyed `kind:id`, for this
     /// timeline's and every past one's.
-    pub pins: BTreeMap<String, PinInfo>,
+    pub pins: Shown<BTreeMap<String, PinInfo>>,
     /// The chart's figures now (243): the Timeline view's live point.
-    pub chart_now: Option<crate::state::Sample>,
+    pub chart_now: Shown<Option<crate::state::Sample>>,
 }
 
 /// A milestone pin's display (243): its name and what it opened.
@@ -162,19 +163,22 @@ fn records_view(r: &Rules, rec: &timeline::Records) -> RecordsView {
     }
 }
 
-pub fn build(r: &Rules, g: &GameState) -> SagaView {
+/// `skip`: the sim players' view (`view::Shown`), without the copies no sim player reads.
+pub fn build(r: &Rules, g: &GameState, skip: bool) -> SagaView {
     let s = &g.saga;
     let n = s.history.len();
-    let last_end = s.history.last().map(|end| EndSummary {
-        end: end.clone(),
-        prior: n.checked_sub(2).map(|i| s.history[i].clone()),
-        before: records_view(r, &timeline::records_of(g, n - 1)),
-        after: records_view(r, &timeline::records(g)),
+    let last_end = Shown::new(skip, "saga.last_end", || {
+        s.history.last().map(|end| EndSummary {
+            end: end.clone(),
+            prior: n.checked_sub(2).map(|i| s.history[i].clone()),
+            before: records_view(r, &timeline::records_of(g, n - 1)),
+            after: records_view(r, &timeline::records(g)),
+        })
     });
     let dpy = r.p.economy.days_per_year;
     SagaView {
         revealed: s.timeline.is_some(),
-        timeline: s.timeline.clone(),
+        timeline: Shown::new(skip, "saga.timeline", || s.timeline.clone()),
         days_left: s.timeline.as_ref().map(|t| t.arrival.saturating_sub(t.day)),
         year: timeline::year(r, g),
         arrival_year: s.timeline.as_ref().map(|t| timeline::year_of(r, t.arrival)),
@@ -188,12 +192,12 @@ pub fn build(r: &Rules, g: &GameState) -> SagaView {
         retire_years: Fx::from_int(r.p.career.gap_days as i64) / Fx::from_int(dpy),
         credits_earned: s.timeline.as_ref().map_or(Fx::ZERO, |t| t.credits_earned),
         invested: s.timeline.as_ref().map(|t| t.invested.clone()).unwrap_or_default(),
-        records: records_view(r, &timeline::records(g)),
+        records: Shown::new(skip, "saga.records", || records_view(r, &timeline::records(g))),
         last_end,
         ended: s.ended,
         entangled: s.entangled,
         victory: s.victory,
-        history: s.history.clone(),
+        history: Shown::new(skip, "saga.history", || s.history.clone()),
         reset_plan_open: timeline::has_feature(g, timeline::RESET_PLAN_FLAG),
         reset_plan: s.reset_plan.clone(),
         vault_open: timeline::has_feature(g, timeline::VAULT_FLAG),
@@ -209,14 +213,15 @@ pub fn build(r: &Rules, g: &GameState) -> SagaView {
         back_online_year: s.timeline.as_ref().filter(|_| crate::modules::career::retire_blocker(g).is_none()).map(|t| {
             timeline::year_of(r, (t.day + r.p.career.gap_days).min(t.arrival.saturating_sub(1)).max(t.day))
         }),
-        pins: s
-            .timeline
-            .iter()
-            .map(|t| &t.chronicle)
-            .chain(s.history.iter().map(|h| &h.chronicle))
-            .flat_map(|c| c.pins.iter())
-            .map(|p| (format!("{}:{}", p.kind, p.id), pin_info(&p.kind, &p.id)))
-            .collect(),
-        chart_now: crate::chronicle::sample_now(g, true),
+        pins: Shown::new(skip, "saga.pins", || {
+            s.timeline
+                .iter()
+                .map(|t| &t.chronicle)
+                .chain(s.history.iter().map(|h| &h.chronicle))
+                .flat_map(|c| c.pins.iter())
+                .map(|p| (format!("{}:{}", p.kind, p.id), pin_info(&p.kind, &p.id)))
+                .collect()
+        }),
+        chart_now: Shown::new(skip, "saga.chart_now", || crate::chronicle::sample_now(g, true)),
     }
 }

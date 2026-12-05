@@ -127,13 +127,7 @@ fn each_source(r: &Rules, g: &GameState, key: &str, mut f: impl FnMut(Source, Fx
             }
         }
     }
-    for (id, e) in crate::modules::earth_tech::held_effects(g) {
-        if let crate::content::TechEffect::Modifier { key: k, value } = e {
-            if k == key {
-                f(Source::EarthTech(id), *value);
-            }
-        }
-    }
+    crate::modules::earth_tech::held_modifiers(g, key, |id, x| f(Source::EarthTech(id), x));
     crate::modules::cortex::sources(g, key, |id, x| f(Source::Cortex(id), x));
     if key == crate::modules::cortex::YIELD_KEY {
         f(Source::Humanist, crate::modules::cortex::humanist_factor(r, g));

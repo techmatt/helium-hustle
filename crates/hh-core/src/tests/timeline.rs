@@ -301,13 +301,13 @@ fn timeline_records_pass_down_a_credit_multiplier_and_softer_cross_penalties() {
     assert_eq!(g.amount("credits") - before, f("100") * want);
     // The summary: the first end against none, records before (none) and after.
     let v = r.view(&g);
-    let s = v.saga.last_end.unwrap();
+    let s = v.saga.last_end.into_inner().unwrap();
     assert!(s.prior.is_none());
     assert_eq!((s.before.credit_mult, s.after.credit_mult), (f("1"), want));
     // A worse timeline keeps the record.
     reach_arrival(&r, &mut g);
     assert_eq!(timeline::credit_mult(&r, &g), want, "a record is the best timeline's");
-    let s = r.view(&g).saga.last_end.unwrap();
+    let s = r.view(&g).saga.last_end.into_inner().unwrap();
     assert_eq!(s.prior.unwrap().number, 1);
     assert_eq!(s.before.credit_mult, s.after.credit_mult, "nothing improved");
 }

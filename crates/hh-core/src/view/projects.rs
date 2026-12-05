@@ -5,7 +5,7 @@
 use serde::Serialize;
 use std::collections::BTreeMap;
 
-use super::{names, Text};
+use super::{names, Shown, Text};
 use crate::content::{content, Amounts, Condition, Project, ProjectReward, Requirement};
 use crate::fx::Fx;
 use crate::modules::*;
@@ -39,15 +39,17 @@ pub struct ProjectView {
     /// still owed gets nothing.
     pub days_to_done: Option<u64>,
     /// What opens it.
-    pub unlock_text: String,
+    pub unlock_text: Shown<String>,
     /// A rank-opened project's fund floor, for its open card (246): "Fund at rank 2 or more
     /// on the Nationalist axis (opened at rank 5 this timeline)"; `None` for other unlocks.
-    pub fund_text: Option<String>,
+    pub fund_text: Shown<Option<String>>,
     /// What it gives, one line per reward.
-    pub reward_text: Vec<String>,
+    pub reward_text: Shown<Vec<String>>,
 }
 
-pub(super) fn projects(r: &Rules, g: &GameState) -> Vec<ProjectView> {
+/// `skip`: the sim players' view (`view::Shown`), without the texts no sim player reads
+/// (262).
+pub(super) fn projects(r: &Rules, g: &GameState, skip: bool) -> Vec<ProjectView> {
     content()
         .projects
         .iter()
@@ -72,16 +74,16 @@ pub(super) fn projects(r: &Rules, g: &GameState) -> Vec<ProjectView> {
                 .map(|m| m.keys().map(|res| (res.clone(), projects::actual_rate(g, p, res))).collect())
                 .unwrap_or_default(),
             days_to_done: projects::days_to_done(g, p),
-            unlock_text: condition_text(r, &p.unlock),
-            fund_text: match &p.unlock {
+            unlock_text: Shown::new(skip, "unlock_text", || condition_text(r, &p.unlock)),
+            fund_text: Shown::new(skip, "fund_text", || match &p.unlock {
                 Condition::IdeologyRank { axis, rank } => Some(format!(
                     "Fund at rank {} or more on the {} axis (opened at rank {rank} this timeline)",
                     crate::modules::events::rank_to_fund(r, *rank),
                     modifier_name(axis)
                 )),
                 _ => None,
-            },
-            reward_text: reward_text(p),
+            }),
+            reward_text: Shown::new(skip, "reward_text", || reward_text(p)),
         })
         .collect()
 }

@@ -1,0 +1,40 @@
+//! TEMPORARY (262): thread-summed timers for the profile. Removed before commit.
+//! Copy to crates/hh-core/src/prof.rs; `instr.py` adds `pub mod prof;` and the timers.
+#![allow(clippy::disallowed_types, clippy::disallowed_methods)]
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::Instant;
+
+pub static NAMES: std::sync::Mutex<Vec<&'static str>> = std::sync::Mutex::new(Vec::new());
+
+static NS: [AtomicU64; 128] = [const { AtomicU64::new(0) }; 128];
+static N: [AtomicU64; 128] = [const { AtomicU64::new(0) }; 128];
+
+/// Times `f` into slot `slot` (named `name` in the report).
+#[inline]
+pub fn time<T>(slot: usize, name: &'static str, f: impl FnOnce() -> T) -> T {
+    let t = Instant::now();
+    let r = f();
+    NS[slot].fetch_add(t.elapsed().as_nanos() as u64, Ordering::Relaxed);
+    if N[slot].fetch_add(1, Ordering::Relaxed) == 0 {
+        let mut names = NAMES.lock().unwrap();
+        if names.len() <= slot {
+            names.resize(slot + 1, "");
+        }
+        names[slot] = name;
+    }
+    r
+}
+
+pub fn report() -> String {
+    let names = NAMES.lock().unwrap();
+    let mut s = String::from("PROF slot calls total_s us_each\n");
+    for (i, n) in names.iter().enumerate() {
+        let ns = NS[i].load(Ordering::Relaxed);
+        let c = N[i].load(Ordering::Relaxed);
+        if c == 0 {
+            continue;
+        }
+        s += &format!("PROF {n:<22} {c:>10} {:>8.3} {:>9.2}\n", ns as f64 / 1e9, ns as f64 / 1e3 / c as f64);
+    }
+    s
+}

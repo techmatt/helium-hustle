@@ -45,6 +45,7 @@ Fuel Cells), 3995-4006 (249: timeline 1's Act 2 runs, skilled and medium, each i
 fixed generalist and main's), 4007-4012 (250: passive alone and 20,2, timelines 1-2, after the
 shipyards and ship tech), 4013-4024 (255: passive alone, 20,2 and 20,2 ticking Industry and
 Space, timelines 1-2, the arrival-wave bar after Earth industry's curve), 4025-4030 (258: 20,2
-ticking Industry and Space, timelines 1-2, after the tracks' scale doubled).
+ticking Industry and Space, timelines 1-2, after the tracks' scale doubled), 4031-4050 (262: timing reads, before and after; a
+`timelines` career, a skilled career, battle arrivals).
 
-Next free: 4031
+Next free: 4051

@@ -146,8 +146,9 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   `sys.stdout.reconfigure(encoding='utf-8', newline='\n')` first. A CRLF `content/*.json`
   file moves the content hash (178: the build embeds its bytes).
 - No sampling profiler without an elevated shell (samply, the Windows Performance Toolkit),
-  which conductor refuses: profile with temporary timers, 137's recipe
-  (`experiments/results/137_profiling_sim_speed/README.md`).
+  which conductor refuses: profile with temporary timers, 262's recipe (`instr.py` there
+  wraps any statement you list, and the view's parts, then `git checkout -- crates`:
+  `experiments/results/262_profiling_performance/README.md`).
 - Write a multi-line edit script with the Write tool and run the file: a Git Bash heredoc
   loses a level of backslash escaping, and conductor's hooks refuse heredocs and `sed -i` that
   write files.

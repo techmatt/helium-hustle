@@ -10,6 +10,8 @@
 //! (funnel, ticks), what was seen and any `forever` upgrade (none in content since 258) are
 //! the mind's and survive falls.
 
+use std::collections::BTreeMap;
+
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
 use crate::config::ModuleConfig;
 use crate::content::{content, Content, EarthTech, EarthTechTrack, ProjectReward, SceneTrigger, Span, TechEffect};
@@ -192,7 +194,7 @@ pub fn funnel(g: &mut GameState, source: &str, v: Fx) -> Fx {
 
 /// A held upgrade (or picked part) sets `flag` (`career::flag_set`).
 pub fn flag_held(g: &GameState, flag: &str) -> bool {
-    held_effects(g).into_iter().any(|(_, e)| matches!(e, TechEffect::Flag { flag: f } if f == flag))
+    !none_held(g) && effects().flags.get(flag).is_some_and(|ids| ids.iter().any(|id| reached(g, id)))
 }
 
 /// The warship types Earth's production may build now (232): the battle config's
@@ -200,13 +202,10 @@ pub fn flag_held(g: &GameState, flag: &str) -> bool {
 /// order of ship types.
 pub fn open_ships(g: &GameState) -> Vec<String> {
     let cfg = &crate::battle::shipped().cfg;
-    let held = held_effects(g);
+    let held = |ship: &str| !none_held(g) && effects().ships.get(ship).is_some_and(|ids| ids.iter().any(|id| reached(g, id)));
     cfg.ships
         .iter()
-        .filter(|s| {
-            cfg.warships.start.contains(&s.id)
-                || held.iter().any(|(_, e)| matches!(e, TechEffect::Ship { ship } if ship == &s.id))
-        })
+        .filter(|s| cfg.warships.start.contains(&s.id) || held(&s.id))
         .map(|s| s.id.clone())
         .collect()
 }
@@ -351,21 +350,59 @@ pub fn held(g: &GameState, id: &str) -> bool {
     }
 }
 
-/// Every effect held now, with the upgrade or part giving it (content order).
-pub fn held_effects(g: &GameState) -> Vec<(&'static str, &'static TechEffect)> {
-    let mut v = Vec::new();
-    if g.saga.timeline.is_none() && g.saga.earth_tech.kept.is_empty() {
-        return v;
-    }
-    for t in &content().earth_tech {
-        if t.parts.is_none() && reached(g, &t.id) {
-            v.extend(t.effects.iter().map(|e| (t.id.as_str(), e)));
+/// Where each kind of effect sits, found once (content is fixed for the process): for each
+/// modifier key, flag and ship type, the upgrades (a row without parts) and parts (a
+/// replacement too) giving it, in content order. Held effects are those whose upgrade or
+/// part is reached. 262: `modifier` and `flag_set` ask for a key many times a day, and
+/// listing every held effect for each ask was most of a late tick's caps and rates.
+#[derive(Default)]
+struct Effects {
+    modifiers: BTreeMap<&'static str, Vec<(&'static str, Fx)>>,
+    flags: BTreeMap<&'static str, Vec<&'static str>>,
+    ships: BTreeMap<&'static str, Vec<&'static str>>,
+}
+
+fn effects() -> &'static Effects {
+    static INDEX: std::sync::OnceLock<Effects> = std::sync::OnceLock::new();
+    INDEX.get_or_init(|| {
+        let mut ix = Effects::default();
+        let mut add = |id: &'static str, effects: &'static [TechEffect]| {
+            for e in effects {
+                match e {
+                    TechEffect::Modifier { key, value } => ix.modifiers.entry(key.as_str()).or_default().push((id, *value)),
+                    TechEffect::Flag { flag } => ix.flags.entry(flag.as_str()).or_default().push(id),
+                    TechEffect::Ship { ship } => ix.ships.entry(ship.as_str()).or_default().push(id),
+                }
+            }
+        };
+        for t in &content().earth_tech {
+            if t.parts.is_none() {
+                add(&t.id, &t.effects);
+            }
+            for p in t.parts.iter().flatten().chain(t.replacement.iter()) {
+                add(&p.id, &p.effects);
+            }
         }
-        for p in t.parts.iter().flatten().chain(t.replacement.iter()).filter(|p| reached(g, &p.id)) {
-            v.extend(p.effects.iter().map(|e| (p.id.as_str(), e)));
+        ix
+    })
+}
+
+/// Nothing is held before the reveal unless kept from a past timeline.
+fn none_held(g: &GameState) -> bool {
+    g.saga.timeline.is_none() && g.saga.earth_tech.kept.is_empty()
+}
+
+/// The held `modifier` effects on `key`, each with its upgrade's (or part's) id, in
+/// content order (the order their product is taken in).
+pub fn held_modifiers(g: &GameState, key: &str, mut f: impl FnMut(&'static str, Fx)) {
+    if none_held(g) {
+        return;
+    }
+    for &(id, value) in effects().modifiers.get(key).map_or(&[][..], Vec::as_slice) {
+        if reached(g, id) {
+            f(id, value);
         }
     }
-    v
 }
 
 /// Marks `id` reached on the calendar's day, and seen (and kept, for a `forever` row).

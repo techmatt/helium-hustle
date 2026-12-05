@@ -203,12 +203,12 @@ fn locked_projects_show_their_condition_and_rewards() {
     let sd = find("speculator_dossier");
     assert!(!sd.unlocked);
     assert_eq!(sd.days_to_done, None, "no rate set");
-    assert_eq!(find("microwave_power").reward_text, vec!["Opens Microwave Receiver".to_string()]);
+    assert_eq!(*find("microwave_power").reward_text, vec!["Opens Microwave Receiver".to_string()]);
     assert_eq!(
-        find("microwave_power").unlock_text,
+        *find("microwave_power").unlock_text,
         "Reach rank 5 on the Nationalist axis this timeline; then fund it at rank 2 or more"
     );
-    assert_eq!(find("speculator_dossier").unlock_text, "Use Disrupt Speculators once");
+    assert_eq!(*find("speculator_dossier").unlock_text, "Use Disrupt Speculators once");
 }
 
 #[test]

@@ -122,7 +122,91 @@ pub fn yard_day(
 /// `per_day` points a day: `yard_day`'s funding played forward with no new keel laid, so a
 /// keel finishing passes its draw on to the younger ones. `None` for a keel not finished
 /// within ten build times (production can't reach it now).
+///
+/// Played a day at a time, except that a stretch of days that repeat (262: each keel drawing
+/// the same, none finishing) is passed over at once, to the same end: the view reads this
+/// every frame, and played day by day it was ~40% of a late view.
 pub fn keel_etas(cfg: &BattleConfig, building: &[Keel], bank: Fx, per_day: Fx) -> Vec<(Fx, Option<u64>)> {
+    let per_day = per_day.max(Fx::ZERO);
+    let mut bank = bank.max(Fx::ZERO);
+    let cost: Vec<Fx> = building.iter().map(|k| cost_of(cfg, &k.kind)).collect();
+    let rate: Vec<Fx> = building.iter().map(|k| keel_rate(cfg, &k.kind)).collect();
+    let mut done: Vec<Fx> = building.iter().map(|k| k.done).collect();
+    let mut out: Vec<(Fx, Option<u64>)> = vec![(Fx::ZERO, None); building.len()];
+    let mut took: Vec<Fx> = vec![Fx::ZERO; building.len()];
+    let limit = 10 * u64::from(cfg.warships.build_days.values().copied().max().unwrap_or(1));
+    let mut day = 0;
+    while day < limit {
+        day += 1;
+        let before = bank;
+        bank = bank.saturating_add(per_day);
+        let mut open = false;
+        let mut finished = false;
+        let mut all_funded = true;
+        for i in 0..building.len() {
+            took[i] = Fx::ZERO;
+            if out[i].1.is_some() || done[i] >= cost[i] {
+                continue;
+            }
+            let take = rate[i].min(cost[i] - done[i]).min(bank).max(Fx::ZERO);
+            all_funded &= take == rate[i];
+            took[i] = take;
+            done[i] += take;
+            bank -= take;
+            if day == 1 {
+                out[i].0 = take;
+            }
+            if done[i] >= cost[i] {
+                out[i].1 = Some(day);
+                finished = true;
+            } else {
+                open = true;
+            }
+        }
+        if !open || (per_day <= Fx::ZERO && bank <= Fx::ZERO) {
+            break;
+        }
+        // Today repeats while each open keel draws what it drew today without finishing,
+        // which holds while (a) every keel drew its full rate and the bank still covers
+        // them all, or (b) the day's points were all drawn from an empty bank (they split
+        // the same way again). Pass over the days that surely repeat, all but the last.
+        if finished || per_day <= Fx::ZERO {
+            continue;
+        }
+        let drawn: Fx = took.iter().copied().sum();
+        let mut repeat = limit - day;
+        if all_funded && per_day < drawn {
+            // The bank falls by `drawn - per_day` a day and must still cover `drawn`.
+            repeat = repeat.min(u64::try_from((bank.steps() - drawn.steps() + per_day.steps()) / (drawn.steps() - per_day.steps())).unwrap_or(0));
+        } else if !(all_funded || (before == Fx::ZERO && bank == Fx::ZERO)) {
+            continue;
+        }
+        for i in 0..building.len() {
+            if took[i] > Fx::ZERO {
+                // Days it can draw `took` again before the one it would finish on.
+                repeat = repeat.min(u64::try_from((cost[i] - done[i] - Fx::EPSILON).steps() / took[i].steps()).unwrap_or(0));
+            }
+        }
+        // Skip one short of the bound, so its last day is played (and checked) for real.
+        let skip = repeat.saturating_sub(1);
+        let days = Fx::from_int(skip as i64);
+        let (Some(points), Some(spent)) = (per_day.checked_mul(days), drawn.checked_mul(days)) else { continue };
+        let Some(after) = bank.steps().checked_add(points.steps()).and_then(|b| b.checked_sub(spent.steps())) else { continue };
+        if skip == 0 {
+            continue;
+        }
+        for i in 0..building.len() {
+            done[i] += took[i].mul_int(skip as i64);
+        }
+        bank = Fx::EPSILON.mul_int(after);
+        day += skip;
+    }
+    out
+}
+
+/// [`keel_etas`] played a day at a time, as it was before 262: the test's reference.
+#[cfg(test)]
+pub(crate) fn keel_etas_daily(cfg: &BattleConfig, building: &[Keel], bank: Fx, per_day: Fx) -> Vec<(Fx, Option<u64>)> {
     let per_day = per_day.max(Fx::ZERO);
     let mut bank = bank.max(Fx::ZERO);
     let mut done: Vec<Fx> = building.iter().map(|k| k.done).collect();

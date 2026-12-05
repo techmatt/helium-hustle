@@ -91,14 +91,13 @@ not only the read text, so a later item can replay it (`strategy read new --file
 
 ## Costs
 
-This machine, idle (137's figures, upper bounds): the ladder (5 players × 3 seeds, careers of
-20 retirements) about 19 s on 6 threads; `balance` (4 careers) about 9 s (mimalloc);
-`playlog --today` on a 158-action log 0.3 s. The engine natively: ~79,000 ticks a second bare, ~3,200 with a view a tick (the ladder's
-footer). Other careers play 4,000-20,000 ticks a second, slower the more often their player
-looks (random often, medium and casual at most every `min_gap`): a view
-(~190-280 µs over the golden game's ticks 100-1500, more for a committed player) costs ten state copies, so a search that plays an agent is view-bound.
-Where a skilled career's time goes, and what is left to gain:
-[137](../experiments/results/137_profiling_sim_speed/README.md).
+This machine, upper bounds: the ladder (5 players × 3 seeds, 20 retirements) about 19 s on
+6 threads; `balance` (4 careers) about 9 s; `playlog --today` (158 actions) 0.3 s (137). The
+engine natively (`hh-sim speed`): ~95,000 ticks a second bare, ~3,100 with a view a tick. One
+thread (262): a skilled career to 60,000 ticks ~11 s, `timelines --timelines 3` ~7 s, an
+arrival of 1,000 ships ~0.2 s. Late (Act 2) a tick is ~47 µs; about half a sim player's view
+is the day played on a copy (`peek`, ~150 µs). Where the time goes and what is left to gain:
+[262](../experiments/results/262_profiling_performance/README.md) (and 137 before it).
 
 **The page's own cost**: headless Edge's main thread while the game runs, busy
 milliseconds a wall second, early (a new game) and late (`everything`): under 10 at 1x,

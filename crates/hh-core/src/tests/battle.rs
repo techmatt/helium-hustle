@@ -202,6 +202,50 @@ fn keels_share_production_and_take_the_build_time() {
     assert!((build..=build + 2).contains(&late), "eta {late}");
 }
 
+/// 262: `keel_etas` passes over the days that repeat and lands where playing every day
+/// lands: random yards (any kinds, an unknown one too, part built), banks and production,
+/// from none to many keels' draw, against the day-by-day reference.
+#[test]
+fn keel_etas_skip_to_the_same_days() {
+    use crate::battle::fleet::{keel_etas, keel_etas_daily, keel_rate};
+    let r = rules();
+    let mut kinds = all_types(&r);
+    kinds.push("bogus".into());
+    let mut rng = crate::rng::Stream::new(262, "keel_etas_test");
+    let picket = keel_rate(&r.cfg, "picket");
+    // Up to `most` (fx_in's span is narrow): whole units, then a fraction.
+    let upto = |rng: &mut crate::rng::Stream, most: Fx| {
+        (Fx::from_int(i64::from(rng.below(most.floor_int().max(1) as u32))) + rng.fx_in(Fx::ZERO, Fx::ONE)).min(most)
+    };
+    for case in 0..3000 {
+        let n = rng.below(7) as usize;
+        let keels: Vec<crate::state::Keel> = (0..n)
+            .map(|k| {
+                let kind = kinds[rng.below(kinds.len() as u32) as usize].clone();
+                let cost = r.cfg.ship(&kind).map_or(Fx::from_int(1000), |s| s.cost);
+                let done = if rng.below(3) == 0 { Fx::ZERO } else { upto(&mut rng, cost) };
+                crate::state::Keel { kind, laid: k as u64, done }
+            })
+            .collect();
+        let per_day = match rng.below(5) {
+            0 => Fx::ZERO,
+            1 => picket.mul_ratio(1, 1000),
+            2 => picket.mul_int(i64::from(rng.below(8))),
+            _ => upto(&mut rng, picket.mul_int(6)),
+        };
+        let bank = match rng.below(3) {
+            0 => Fx::ZERO,
+            1 => upto(&mut rng, picket),
+            _ => upto(&mut rng, picket.mul_int(5000)),
+        };
+        assert_eq!(
+            keel_etas(&r.cfg, &keels, bank, per_day),
+            keel_etas_daily(&r.cfg, &keels, bank, per_day),
+            "case {case}: {keels:?} bank {bank} a day {per_day}"
+        );
+    }
+}
+
 #[test]
 fn no_fleet_loses_at_once() {
     let r = rules();
@@ -435,4 +479,68 @@ fn a_wave_with_the_wrong_entries_for_its_pattern_is_refused() {
     }
     let two = BATTLE.replace(r#""pattern": "vectors", "entries": 3"#, r#""pattern": "vectors", "entries": 2"#);
     assert!(Rules::from_json(&two).is_ok(), "two vectors are fine");
+}
+
+/// Plays `b` with the grid at any size and a copy scanning every unit (the rule as it was
+/// before 262's grid), asserting the same state after every tick; returns the ticks.
+fn same_with_and_without_grid(r: &Rules, b: crate::battle::Battle, what: &str) -> u64 {
+    let mut a = b.clone();
+    let mut s = b;
+    while a.outcome.is_none() && a.tick < r.cfg.max_ticks {
+        crate::battle::step_by(r, &mut a, crate::battle::Look::Grid);
+        crate::battle::step_by(r, &mut s, crate::battle::Look::Scan);
+        assert!(a == s, "{what}: the grid's battle parts from the scan's at tick {}", a.tick);
+    }
+    a.tick
+}
+
+/// The grid (262) narrows where a unit looks and nothing else: battles of every size and
+/// mix, hurt or whole, at several strengths, every wave and single waves with intel's
+/// extras, play tick for tick as the scan over every unit plays them.
+#[test]
+fn the_grid_plays_as_the_scan() {
+    let r = rules();
+    let mut types = all_types(&r);
+    types.retain(|t| t != "aegis");
+    let cases: [(usize, u64, i64, i64, u32); 9] = [
+        (3, 1, 1, 1, 0),
+        (12, 2, 1, 1, 0),
+        (40, 3, 1, 2, 0),
+        (40, 4, 3, 1, 0),
+        (90, 5, 1, 3, 2),
+        (150, 6, 2, 3, 3),
+        (250, 7, 1, 2, 1),
+        (400, 8, 2, 5, 3),
+        (600, 9, 3, 6, 2),
+    ];
+    let mut ticks = 0;
+    for (n, seed, cs, ss, wave) in cases {
+        let mut ships = drawn_ships(&r.cfg, &types, n, seed);
+        if n >= 90 {
+            ships.push("aegis".into());
+        }
+        // Every third ship hurt, to a share of its hull that varies with it.
+        let hull = ships
+            .iter()
+            .enumerate()
+            .map(|(k, t)| crate::battle::full_hull(&r, t, Fx::from_int(cs)).mul_ratio(1 + (k as i64 % 3) * 3, 10))
+            .map(|h| if seed % 2 == 0 { h } else { Fx::from_int(1_000_000) })
+            .collect();
+        let extra = if wave > 0 { vec![crate::battle::config::WaveUnits { unit: "lancer".into(), count: 4 }] } else { Vec::new() };
+        let s = BattleStart { ships, hull, combat_strength: Fx::from_int(cs), swarm_strength: Fx::from_int(ss), seed, wave, extra };
+        ticks += same_with_and_without_grid(&r, new_battle(&r, &s).unwrap(), &format!("{n} ships, seed {seed}"));
+    }
+    assert!(ticks > 1500, "the battles were played: {ticks} ticks");
+    // Ties: ships at equal distances round foes, and foes at equal distances from ships,
+    // awake, so each side's picks and nearest foes tie on distance and fall to their order.
+    let mut ring = Vec::new();
+    for k in 0..8i64 {
+        let (x, y) = [(1, 0), (0, 1), (-1, 0), (0, -1), (1, 1), (-1, 1), (-1, -1), (1, -1)][k as usize];
+        ring.push((["picket", "cutter", "hornet", "tender", "ranger", "carrier", "dreadnought", "ark"][k as usize], 90 * x, 90 * y, None));
+    }
+    let mut b = staged(&r, &ring, &[("drone", 0, 0), ("lancer", 0, 0), ("drone", 300, 0), ("drone", -300, 0), ("lancer", 0, 300)]);
+    for u in b.units.iter_mut().filter(|u| !u.human) {
+        u.wake = 0;
+    }
+    same_with_and_without_grid(&r, b, "ties");
 }

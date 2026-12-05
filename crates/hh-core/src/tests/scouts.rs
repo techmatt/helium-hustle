@@ -91,7 +91,7 @@ fn the_first_scout_comes_in_2160_and_starts_production() {
     let sw = &g.saga.timeline.as_ref().unwrap().swarm;
     assert_eq!((sw.waves, sw.concern_since), (1, Some(first)), "the first wave on 2160's first day; production starts");
     assert_eq!(sw.scouts.len(), 1, "timeline 1's first wave is a single scout");
-    let v = r.view(&g).swarm.expect("the battle screen opens at the first scout");
+    let v = r.view(&g).swarm.into_inner().expect("the battle screen opens at the first scout");
     assert_eq!((v.waves, v.rank), (1, 0));
     // Ship points (ramping with Earth concern) build warships within a few years (239: a ship
     // costs three times 238's, so the first comes later than 238's three years).
@@ -192,7 +192,7 @@ fn timeline_one_concern_fills_from_the_first_scout() {
     // The bar starts at 10% that day and gains the day's growth with its one scout.
     let day = p.concern_per_day + p.concern_per_scout_day;
     assert_eq!(sw.concern, p.concern_max * p.concern_start + day);
-    let v = r.view(&g).swarm.unwrap();
+    let v = r.view(&g).swarm.into_inner().unwrap();
     assert_eq!(v.output_per_year, v.points_per_year * v.concern_fill, "output is industry times the fill");
     assert!(v.output_per_year < v.points_per_year);
     // Full in (max - start) / a day's growth days: about 2.5 years with one scout.
@@ -202,7 +202,7 @@ fn timeline_one_concern_fills_from_the_first_scout() {
     let sw = &g.saga.timeline.as_ref().unwrap().swarm;
     assert!(sw.concern < p.concern_max && sw.scouts.len() == 1, "{}", sw.concern);
     calendar_to(&r, &mut g, first + full + 1);
-    let v = r.view(&g).swarm.unwrap();
+    let v = r.view(&g).swarm.into_inner().unwrap();
     assert_eq!((v.concern, v.output_per_year), (p.concern_max, v.points_per_year), "full: the whole industry");
     // Never falls: full through the rest of the timeline (escapes and losses included).
     let arrival = g.saga.timeline.as_ref().unwrap().arrival;
@@ -376,7 +376,7 @@ fn earth_industry_is_a_calendar_curve_with_growth_rows() {
     let grown = at(&two) - day_after;
     let want = (p.industry_growth * m).mul_int(10);
     assert!((grown - want).max(want - grown) < Fx::ONE, "ten years at {m} × growth: {grown}, want {want}");
-    let v = r.view(&two).swarm.unwrap();
+    let v = r.view(&two).swarm.into_inner().unwrap();
     assert_eq!(v.industry_growth_mult, m);
     assert_eq!(v.industry_parts.iter().fold(Fx::ZERO, |s, x| s + x.amount), at(&two), "the dropdown's parts sum to the industry");
 }

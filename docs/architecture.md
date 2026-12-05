@@ -114,7 +114,10 @@ research, project, Earth Tech part, scout wave) goes through `GameState::note`: 
 place to observe them (the chronicle's pins hook there).
 **Who plays the tick battle** (`battle/`): the game, one battle per arrival wave
 (`modules::arrival`); the page replays it, and the mock plays its own (hh-wasm
-`battle_*`); `hh-sim battle` (`arrival` the game's rules, `play`/`sweep` the mock's).
+`battle_*`); `hh-sim battle` (`arrival` the game's rules, `play`/`sweep` the mock's). From
+64 units a tick's targets, pair partners and nearest foes come from a grid of nearby cells
+(`battle/grid.rs`, 262), not a scan of every unit; the test `the_grid_plays_as_the_scan`
+holds the two tick for tick.
 
 ## Scenarios
 
@@ -158,7 +161,8 @@ run's activity feed, each resource's flow breakdown, display names by id and the
 mark. Clients
 compute no rule. Sim players read `Rules::agent_view`: the same builder with a skip flag,
 leaving out the `view::Shown` fields no sim player reads (the next-run preview, breakdown,
-story and event texts, nav, activity, names and others); a left-out field panics when read
+story and event texts, nav, activity, names, the swarm, the saga's copies of timelines and
+records, project texts and others); a left-out field panics when read
 and fails to serialize, and play on it is the full view's (`hh-sim`'s
 `the_ladder_writes_results_and_plays_the_same_games_on_both_views`). The change per day comes from playing one
 day on a copy. The view is never read by the rules and isn't in the state, fingerprint or

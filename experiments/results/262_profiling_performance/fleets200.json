@@ -1,0 +1,5 @@
+[
+  {"name": "mix200", "fleet": {"picket": 30, "cutter": 30, "hornet": 30, "tender": 25, "ranger": 30, "carrier": 20, "dreadnought": 15, "ark": 20}},
+  {"name": "picket200", "fleet": {"picket": 200}},
+  {"name": "big120", "fleet": {"carrier": 40, "dreadnought": 40, "ark": 40}}
+]
