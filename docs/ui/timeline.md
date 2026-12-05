@@ -18,9 +18,11 @@ view answers how much time is left and what retiring now costs. Years only on sc
   Retirement panel's, draws a ghost hatched gap from now to the year it comes back online and
   switches the header to the figures after retiring ("2134 → 2139 · … · back online 2139").
   The bottom bar's calendar shows "retire now: back online <year>" in place of the arrival meanwhile, so
-  the preview shows with the view closed too (243's default).
+  the preview shows with the view closed too (243's default). Closing the view or the panel
+  under the pointer (Esc) clears it (252).
 - **The run bar,** full width, from 2100 to the arrival: runs solid (the current one in the
-  accent), retirement gaps hatched and labeled with their years, Now and arrival markers. In
+  accent), retirement gaps hatched and labeled with their years, Now and arrival markers (near
+  the arrival, the Now label sits to the arrival label's left, 252). In
   timeline 1, Act 1 is a shaded band, 2100–2120, marked "before the calendar", its runs and
   gaps placed in proportion to their days (a gap's width is the gap's days: 243's default).
 - **One chart** under the bar: Earth Tech (default; every track summed, one line), Fleet

@@ -75,7 +75,7 @@ tick, `play` to the end). The view draws its frames, so every loss shown is one 
 
 ## The eight types
 
-Small ships have hull 300, big ships 1,500 (239: every unit three times 238's, fewer of them); costs differ by type, tracking each one's worth in
+Small ships have hull 300, big ships 1,500 (239); costs differ by type, tracking each one's worth in
 the arrival battle ([rules/arrival.md](../rules/arrival.md), *Ship costs*). Strength is a second's
 damage over all its targets. Budget: 60 for a small ship, 300 for a big one, repair counted
 double (it only restores what the enemy took, so at par a tender-only fleet won).
@@ -92,13 +92,12 @@ double (it only restores what the enemy took, so at par a tender-only fleet won)
 | Ark | big | repair 90 at 6 (230) + flak 120 at 5 (130) | a green ring and cross |
 
 The enemy: **drones** (hull 36, a sting at 40), **lancers** (hull 270, a laser at 160) and
-the **mothership** (hull 2,000, laser, flak at 6 and missiles at 8, reach to 420). Waves (232,
-placeholders; a third of 232's counts since 239): a scout, 10 lancers and 30 drones at one
+the **mothership** (hull 2,000, laser, flak at 6 and missiles at 8, reach to 420). Waves
+(placeholders, 239): a scout, 10 lancers and 30 drones at one
 point; a scout, 20 lancers and 60 drones spread over 12; a surveyor, the mothership, 40
 lancers and 90 drones down 3 vectors. **Scouts** (225) are enemy rows marked
 `scout`, with no abilities (a check): the **Scout** (hull 400, speed 260, an amber open ring round an eye) and
-the **Surveyor** (hull 800, speed 180, bigger, orange, a second ring). Waves 1 and 2 bring a scout (wave 1's
-since 236, for a third row), wave 3 a surveyor; on the calendar they come before the arrival ([rules/scouts.md](../rules/scouts.md)).
+the **Surveyor** (hull 800, speed 180, bigger, orange, a second ring). Waves 1 and 2 bring a scout, wave 3 a surveyor; on the calendar they come before the arrival ([rules/scouts.md](../rules/scouts.md)).
 
 ## The fleet function
 
@@ -117,8 +116,7 @@ since 236, for a third row), wave 3 a surveyor; on the calendar they come before
 One draw builds the game's fleet, the mock's and the sweeps' (236; `hh-sim battle sweep
 --mixes` sets the draw's weights).
 
-Bars (232, `the_bars_hold`, the three waves straight through with no repair; a third of
-232's counts since 239): 3 of the start's ships fall in wave 1; 54 drawn from every type beat
+Bars (`the_bars_hold`, the three waves straight through with no repair): 3 of the start's ships fall in wave 1; 54 drawn from every type beat
 the mothership on most seeds. The arrival's own
 read (repair and production between waves): [scaffold.md](../scaffold.md), *Arrival*.
 
@@ -169,13 +167,16 @@ from K scouts"; dropdown: ship tech's rows and intel's sources) and **Scouts her
 status, time until each teleports away; dropdown: the scouts gone). Nothing on it is an
 action. **Key beats** (`Beats.tsx`): a scout wave's coming, a wave closing, a launch and a
 battle starting show a banner across the top of every view (about 6 s or a click, three at
-most), from the engine's activity notes; the Space tile pulses while scouts are here.
+most), from the engine's activity notes, dropped while a scene, story page or summary tells
+the moment (252); the Space tile pulses while scouts are here.
 
 **The arrival on this screen** (250): on a wave's day the app opens Space and the clock holds;
 `ArrivalBattle` (embedded) replaces the cards with a slim strip (our ships by type, the
 swarm's, the strength matchup, waves to come, the speed) and the fight takes the rest; at
 the end a result banner with Continue (after a fall, on to its scene). Without the Space
-tile (a cheat's arrival before any scout) it keeps the old panel.
+tile (a cheat's arrival before any scout) it keeps the old panel. A wave the rules left
+`unfinished` ends at its recorded tick, lost; behind a fall's fight and story the fallen
+timeline's last day stays on screen (252).
 
 ## Integration (Matt's to decide, but where 216 and 225 set it)
 
@@ -195,7 +196,7 @@ production draw's placeholder weights.
 - **What opens the battle**: each arrival wave (216, 232), on the Space screen (250), joined
   at once, replaying the wave's record: a wave beaten, Continue goes back
   to the calendar; the fleet wiped out, on to the fall's scene and the timeline summary; the
-  mothership destroyed, to the timeline summary. The cheats button still opens the mock.
+  mothership destroyed, to the timeline summary.
 - **What unlocks types**: Earth Tech's `ship` rows (232, [rules/earth_tech.md](../rules/earth_tech.md));
   Picket and Cutter from the start. The mock unlocks by its own checkboxes.
 - **What a timeline keeps**: nothing; a fall wipes the fleet and intel.

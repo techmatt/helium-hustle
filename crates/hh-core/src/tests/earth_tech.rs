@@ -507,6 +507,32 @@ fn fringes_branch_project_grows_fringe_every_day() {
     assert_eq!(pts(&g, "fringe") - f1, per, "and in a retirement's gap");
 }
 
+/// 252: a pad's "would pay" is what the launch pays, Fringe Dividends' ×1.2 included; the
+/// launch's worth before it (`payout`) is what a best launch counts.
+#[test]
+fn a_pads_pays_is_what_its_launch_pays_with_fringe_dividends() {
+    use super::support::own;
+    let r = rules();
+    let mut g = act2(&r);
+    let t = g.saga.timeline.as_mut().unwrap();
+    t.number = 2;
+    t.earth_tech.tracks.insert("fringe".into(), f("2000"));
+    r.advance(&mut g, 1);
+    r.apply(&mut g, &Action::EarthTechPick { upgrade: "fringe_first".into(), part: "fringe_dividends".into() }).unwrap();
+    own(&mut g, "launch_pad", 1);
+    // Set directly: this game's quest holds the pads' goods.
+    g.run.pads[0].good = Some("he3".into());
+    g.run.pads[0].cargo = f("100");
+    set(&mut g, "propellant", "25");
+    let pad = &r.view(&g).pads[0];
+    let (payout, pays) = (pad.payout, pad.pays);
+    assert!(pays > payout, "{pays} > {payout}");
+    let before = g.amount("credits");
+    r.apply(&mut g, &Action::Launch { pad: 0 }).unwrap();
+    assert_eq!(g.amount("credits") - before, pays);
+    assert_eq!(g.run.stats.best_launch, payout);
+}
+
 /// The capstones (248): each track's last row. Industry's raises Earth's industry; Society's,
 /// Unity, makes Fund leave the other axes alone; Space's and Fringe's open global projects:
 /// AEGIS joins the fleet, the Swarm Jammer strips intel every day.

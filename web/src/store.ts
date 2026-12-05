@@ -638,6 +638,13 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
     // timeline summary; the clock is held throughout and Continue plays on at 1x.
     store.fall = { phase: v.saga.last_end.end.battles.length > 0 ? 'battle' : 'summary', summary: v.saga.last_end };
     store.wave = null;
+    // Behind its battle and story the screen keeps the fallen timeline's last day, as a run
+    // summary keeps its run's (252: the new timeline's 2100, day 1 showed under the fight).
+    // A run retired on the fall's tick has set it already.
+    if (!store.backdrop && endedState) {
+      backdropState = endedState;
+      store.backdrop = engine.view(endedState);
+    }
     movedAt = performance.now();
     holdClock();
     resumeSpeed = 1;
@@ -810,7 +817,7 @@ function currentSave(): Save {
     fall: store.fall,
     wave: store.wave,
     summaryBase: store.summaryBase,
-    backdrop: (store.summary && backdropState) || null,
+    backdrop: ((store.summary || store.fall) && backdropState) || null,
     resumeSpeed,
     storyPages: store.storyPages,
     seenPopups: [...told.seenPopups],
@@ -1139,6 +1146,8 @@ export function continueAfterFall(): void {
   if (stoodDown || !store.fall) return;
   movedAt = performance.now();
   store.fall = null;
+  store.backdrop = null;
+  backdropState = null;
   playlog.log('continue_after_fall');
   setSpeed(1);
 }
@@ -1148,7 +1157,10 @@ export function continueAfterFall(): void {
 export function continueAfterRetirement(): void {
   if (stoodDown) return;
   movedAt = performance.now();
+  // A run retired on the fall's tick: the fall comes next, over the same last day (252).
+  const backdrop = store.fall ? [store.backdrop, backdropState] as const : null;
   clearSummary();
+  if (backdrop) [store.backdrop, backdropState] = backdrop;
   playlog.log('continue');
   // A story chain that came with the retirement shows next, the clock still stopped; its
   // last page plays on at 1x.
@@ -1441,7 +1453,7 @@ export function start(): void {
       }
       store.summaryBase = (store.summary && s.summaryBase) || null;
       // Behind it, the ended run's last day, as before the reload (120).
-      backdropState = (store.summary && s.backdrop) || null;
+      backdropState = ((store.summary || store.fall) && s.backdrop) || null;
       try {
         store.backdrop = backdropState ? engine.view(backdropState) : null;
         // What it lists was read before the reload, as the new run's is (`baselineRead`).

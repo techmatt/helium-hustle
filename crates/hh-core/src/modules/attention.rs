@@ -158,6 +158,12 @@ fn add(g: &mut GameState, who: &str, v: Fx) {
     a.pressure = a.pressure.saturating_add(v).max(Fx::ZERO);
 }
 
+/// What [`produce`] multiplies every credit by: the timeline credit record's multiplier
+/// times `credit_income_mult`. Also what a view's credit preview (a pad's payout) multiplies by.
+pub fn credit_factor(r: &Rules, g: &GameState) -> Fx {
+    super::timeline::credit_mult(r, g) * crate::modifiers::modifier(r, g, "credit_income_mult")
+}
+
 /// The production path for buildings, commands and launches, into
 /// [`GameState::produce`] (one-off grants such as a Cortex talent's go there directly). Credits earned also raise the
 /// speculator pressure; science first passes Earth Tech's funnel
@@ -167,11 +173,7 @@ pub fn produce(r: &Rules, g: &mut GameState, source: &str, resource: &str, v: Fx
     let before = g.amount(resource);
     // The timeline credit record multiplies every credit paid (timeline.md), and so does
     // `credit_income_mult` (248: Fringe's income branch).
-    let v = if resource == super::economy::CREDITS {
-        v * super::timeline::credit_mult(r, g) * crate::modifiers::modifier(r, g, "credit_income_mult")
-    } else {
-        v
-    };
+    let v = if resource == super::economy::CREDITS { v * credit_factor(r, g) } else { v };
     // The Earth Tech funnel takes its share of science income first (earth_tech.md).
     let v = if resource == super::economy::SCIENCE { super::earth_tech::funnel(g, source, v) } else { v };
     g.produce(source, resource, v);

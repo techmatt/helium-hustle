@@ -69,6 +69,9 @@ pub struct SwarmView {
     /// Intel by source (250): what the scouts here add a day and what the Swarm Jammer
     /// takes (0 unless complete).
     pub jammer_per_day: Fx,
+    /// What intel will change by in a day as things stand (252): the scouts' gain less the
+    /// Jammer's take, which stops at 0 (`scouts::intel_after_day`).
+    pub intel_change_per_day: Fx,
     /// Warships by type id (alphabetical).
     pub fleet: BTreeMap<String, u32>,
     /// The warship types production may build now (232: the start's and those Earth Tech
@@ -274,6 +277,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         ship_tech_parts: parts("warship_strength_mult"),
         combat_strength: ours,
         jammer_per_day: if crate::modules::career::flag_set(g, scouts::JAMMER_FLAG) { p.jammer_intel_per_day } else { Fx::ZERO },
+        intel_change_per_day: scouts::intel_after_day(r, g, sw.intel, sw.scouts.len()) - sw.intel,
         fleet,
         open: earth_tech::open_ships(g),
         area: AreaView { half_width: p.area_half_width, half_height: p.area_half_height, clear: p.area_clear },

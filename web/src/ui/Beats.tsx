@@ -32,7 +32,8 @@ export function Beats({ s }: { s: Store }) {
   const fought = useRef<string | null>(null);
   const [beats, setBeats] = useState<Beat[]>([]);
   const activity = s.view.activity;
-  const run = s.view.career.retirements;
+  // The timeline too: a fall starts the retirements and the run's days over (252).
+  const run = `${s.view.saga.timeline?.number ?? 0}.${s.view.career.retirements}`;
   const battle = battleNow(s);
   const fight = s.wave ?? (s.fall?.summary.end.battles.length ? s.fall.summary.end.battles[s.fall.summary.end.battles.length - 1] : null);
   useEffect(() => {
@@ -41,7 +42,7 @@ export function Beats({ s }: { s: Store }) {
     const first = seen.current === null;
     const set = seen.current ?? new Set<string>();
     seen.current = set;
-    // Keyed by the run (retirements), the entry and its count among same-day twins (two
+    // Keyed by the run (timeline and retirements), the entry and its count among same-day twins (two
     // ships of a type launched on one day are two beats).
     const twins = new Map<string, number>();
     for (const a of activity) {
@@ -58,15 +59,21 @@ export function Beats({ s }: { s: Store }) {
   }, [activity, run]);
   useEffect(() => {
     if (!battle || !fight) return;
-    const key = `battle|${fight.wave}|${fight.day}`;
+    const key = `battle|${s.view.saga.timeline?.number ?? 0}|${fight.wave}|${fight.day}`;
     if (fought.current === key) return;
     fought.current = key;
     setBeats((bs) =>
       [...bs, { key, side: 'swarm' as const, head: 'Battle', text: fight.wave === 1 ? 'The swarm arrives: wave 1 attacks' : `Wave ${fight.wave} attacks` }].slice(-MAX_SHOWN),
     );
   }, [battle, fight]);
+  // A scene, story page, run summary or the fall's story and summary tells the moment itself:
+  // banners give way to it, dropped (252: "Scouts sighted" lay over First Contact's slides).
+  const told = s.storyPages.length > 0 || !!s.summary || (!!s.fall && s.fall.phase !== 'battle');
+  useEffect(() => {
+    if (told) setBeats([]);
+  }, [told, beats.length]);
   const drop = useCallback((key: string) => setBeats((bs) => bs.filter((b) => b.key !== key)), []);
-  if (beats.length === 0) return null;
+  if (told || beats.length === 0) return null;
   return (
     <div class="kbeats" data-testid="beats">
       {beats.map((b) => (

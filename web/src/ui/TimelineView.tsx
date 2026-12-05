@@ -9,7 +9,7 @@ import { num } from '../format';
 import { act, type Store } from '../store';
 import { navShown } from './common';
 import { KIND_NAMES, KindGlyph, KindIcon } from './kindIcons';
-import { retireHoverProps, setRetireHover, useRetireHover } from './retireHover';
+import { retireHoverProps, setRetireHover, useRetireHover, useRetireHoverCleared } from './retireHover';
 import type { Takeover } from './Takeover';
 import {
   CHART_MODES,
@@ -121,6 +121,7 @@ export function TimelineView({ s }: { s: Store }) {
 
 function Header({ d, preview, canRetire }: { d: TimelineData; preview: boolean; canRetire: boolean }) {
   const [confirming, setConfirming] = useState(false);
+  useRetireHoverCleared();
   // The button under the pointer is replaced, and no mouseleave fires: clear the preview.
   const confirm = (on: boolean) => {
     setConfirming(on);
@@ -231,6 +232,13 @@ function Chart({
   const bottom = pinY + PIN_H / 2;
   const H = bottom + 4;
   const nowX = X(d.now);
+  // The Now label beside the arrival's (end-anchored at the arrival) where centered it would
+  // run into it (252: "NowA2186200 · observed" in a timeline's last years). Widths estimated
+  // at the labels' 11.5 px semibold.
+  const CHAR_W = 6.7;
+  const nowText = `Now ${Math.floor(d.now)}`;
+  const arrivalLeft = X(d.arrival) - `Arrival ${d.arrival} · ${d.arrivalBasis}`.length * CHAR_W;
+  const nowBeside = nowX + (nowText.length * CHAR_W) / 2 + 6 > arrivalLeft;
   const step = W < 700 ? 20 : 10;
   const ticks: number[] = [];
   for (let t = d.start; t <= d.arrival; t += step) ticks.push(t);
@@ -377,8 +385,14 @@ function Chart({
           </g>
           {/* Now and the arrival, over everything. */}
           <line x1={nowX} x2={nowX} y1={TOP - 12} y2={bottom} class="tl-now" />
-          <text x={nowX} y={11} class="tl-marker-label tl-now-label" text-anchor="middle" data-testid="tl-now">
-            Now {Math.floor(d.now)}
+          <text
+            x={nowBeside ? arrivalLeft - 8 : nowX}
+            y={11}
+            class="tl-marker-label tl-now-label"
+            text-anchor={nowBeside ? 'end' : 'middle'}
+            data-testid="tl-now"
+          >
+            {nowText}
           </text>
           <line x1={X(d.arrival)} x2={X(d.arrival)} y1={TOP - 12} y2={bottom} class="tl-arrival" />
           <text x={X(d.arrival)} y={11} class="tl-marker-label tl-arrival-label" text-anchor="end" data-testid="tl-arrival">

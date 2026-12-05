@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { store, setFrozen, setSpeed } from '../store';
 import type { Speed } from '../clock';
 import { engine, type BattleFleet, type BattleFrame, type BattleResult, type WaveFight } from '../engine';
+import { asRecorded } from './battleReplay';
 import type { BattleSession } from '../wasm/hh_wasm.js';
 import { mult } from '../format';
 import {
@@ -670,6 +671,8 @@ export function ArrivalBattle({
   const after = useRef(0);
   const taken = useRef(false);
   const [settled, setSettled] = useState(false);
+  const record = useRef(fight);
+  record.current = fight;
 
   useEffect(() => {
     if (auto && settled) onDone();
@@ -699,7 +702,8 @@ export function ArrivalBattle({
         setSettled(true);
         return;
       }
-      const f = JSON.parse(s.step()) as BattleFrame;
+      // A wave the engine's fight left unfinished at its tick limit ends there (252).
+      const f = asRecorded(JSON.parse(s.step()) as BattleFrame, record.current);
       r.push(f, performance.now(), tickMs);
       if (f.outcome && !taken.current) {
         taken.current = true;
@@ -843,7 +847,9 @@ export function ArrivalBattle({
               <div>
                 {year} ·{' '}
                 {lost
-                  ? `wave ${fight.wave} of ${waves}: the fleet is gone`
+                  ? fight.outcome === 'unfinished'
+                    ? `wave ${fight.wave} of ${waves}: still undecided at the battle's time limit, and Earth falls`
+                    : `wave ${fight.wave} of ${waves}: the fleet is gone`
                   : `${shipsLeft} of ${start.ships.length} ships left${last ? '' : ` · wave ${fight.wave + 1} comes on the calendar`}`}
               </div>
               {result && (

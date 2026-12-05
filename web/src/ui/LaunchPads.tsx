@@ -139,7 +139,7 @@ export function LaunchPads({ s }: { s: Store }) {
                 {p.cooldown > 0 ? ` · cooling down ${p.cooldown} day${p.cooldown === 1 ? '' : 's'}` : ''}
               </div>
               <div>
-                Would pay <ResChip v={v} id="credits" /> {num(p.payout)} credits now
+                Would pay <ResChip v={v} id="credits" /> {num(p.pays)} credits now
               </div>
               <div class="card-actions">
                 <button

@@ -345,7 +345,8 @@ function Matchup({ sw }: { sw: SwarmView }) {
   const rankStart = Number(sw.next_rank_at) * (sw.rank / (sw.rank + 1));
   const intelFrac = Number(sw.next_rank_at) > rankStart ? (Number(sw.intel) - rankStart) / (Number(sw.next_rank_at) - rankStart) : 0;
   const n = sw.scouts.length;
-  const net = Number(sw.intel_per_day) - Number(sw.jammer_per_day);
+  // The engine's: the Jammer's take stops at 0 (252: "-6 a day" showed with intel at 0).
+  const net = Number(sw.intel_change_per_day);
   return (
     <Card
       id="matchup"
@@ -363,7 +364,8 @@ function Matchup({ sw }: { sw: SwarmView }) {
       sentence={
         <>
           Swarm intel rank <b data-testid="space-intel-rank">{sw.rank}</b>: {net >= 0 ? '+' : ''}
-          {small(net, 1)} a day from {n} {n === 1 ? 'scout' : 'scouts'}.
+          {small(net, 1)} a day from {n} {n === 1 ? 'scout' : 'scouts'}
+          {Number(sw.jammer_per_day) > 0 ? ' and the Swarm Jammer' : ''}.
         </>
       }
       more={

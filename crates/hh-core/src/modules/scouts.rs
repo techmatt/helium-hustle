@@ -406,6 +406,19 @@ fn wave(r: &Rules, g: &mut GameState, sw: &mut Swarm, d: u64, number: u32) {
     g.note("scouts", &format!("wave_{}_{}", sw.waves, count));
 }
 
+/// The swarm's intel after a day's gain with `scouts` alive: each adds
+/// `intel_per_scout_day`, then the Swarm Jammer (248), once built, takes
+/// `jammer_intel_per_day`, never below 0. [`day`]'s rule; the view's daily change too.
+pub fn intel_after_day(r: &Rules, g: &GameState, intel: Fx, scouts: usize) -> Fx {
+    let p = &r.p.scouts;
+    let gained = intel.saturating_add(p.intel_per_scout_day.mul_int(scouts as i64));
+    if super::career::flag_set(g, JAMMER_FLAG) {
+        (gained - p.jammer_intel_per_day).max(Fx::ZERO)
+    } else {
+        gained
+    }
+}
+
 /// Days a scout stays before it teleports away (`escape_years`).
 pub fn escape_days(r: &Rules) -> u64 {
     (r.p.scouts.escape_years * r.p.economy.days_per_year) as u64
@@ -530,11 +543,8 @@ pub fn day(r: &Rules, g: &mut GameState) {
     for w in closed {
         g.note("scouts", &format!("cleared_{w}"));
     }
-    sw.intel = sw.intel.saturating_add(p.intel_per_scout_day.mul_int(sw.scouts.len() as i64));
-    // The Swarm Jammer (248) takes intel away every day once built, never below 0.
-    if super::career::flag_set(g, JAMMER_FLAG) {
-        sw.intel = (sw.intel - p.jammer_intel_per_day).max(Fx::ZERO);
-    }
+    // The scouts' intel, less the Swarm Jammer's (248) once built, never below 0.
+    sw.intel = intel_after_day(r, g, sw.intel, sw.scouts.len());
     // Earth concern rises once its bar runs, never past full, never down.
     if sw.concern_since.is_some() {
         sw.concern = sw.concern.saturating_add(concern_per_day(r, g, &sw)).min(p.concern_max);

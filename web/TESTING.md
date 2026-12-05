@@ -104,7 +104,10 @@ then `scripts/css.mjs`: no two top-level rules for one lone selector set the sam
 `npm run qa` (`scripts/qa.mjs`) plays the game as a player would, over seeds, widths and
 both themes, and audits the screen at each meaningful moment (a panel, a story text, a new
 quest, a launch, the summary, a reload). Hunts' findings: `docs/qa-findings.md`. **Its
-checks and `HH_*` settings are the script's header.** A pass is one seed's career, in a
+checks and `HH_*` settings are the script's header**; the in-page checks themselves (overflow,
+overlap, hidden, text, contrast, assets) are `scripts/audit.mjs`'s `AUDIT`, which
+an item's own browser script imports too (`evaluate(AUDIT)` returns `[{ kind, what }]`; 252's
+`drive.mjs`, `odd.mjs`, `paths.mjs`). A pass is one seed's career, in a
 fresh headless browser, played at one width; every moment is also audited and shot at the
 other widths, in the theme on screen (a resize, then back: findings there say `at <width>`).
 The played width and the theme cycle over seeds: 11 at 1280 light, 12 at 1920 light, 13 at
@@ -131,7 +134,12 @@ Per pass:
   the start, after First Contact and in timeline 2; each scene, story page, run summary, the
   battle and the timeline summary shot; Earth Tech's funnel stepped up and back; Earth
   concern at 10% with the first scout and in 2100; the Cortex in timeline 2.
-  `HH_ACT2=only` plays this phase alone (each pass a fresh page).
+  `HH_ACT2=only` plays this phase alone (each pass a fresh page, in its theme), ~1:45 a pass.
+  What it doesn't reach (no play, only jumps): Earth Tech past its first rows, keels and
+  launches, a won wave, picks and capstones. 252's scripts in
+  `experiments/results/252_bug_hunt/` drive those: `drive.mjs` (the live autoplayer at 200x
+  through three timelines, ~12 min), `odd.mjs` (reloads mid-fight and mid-fall, ~1 min),
+  `paths.mjs` (Earth Tech maxed by a grant, ~1 min a width).
 - **At run 1's end and in every debug scenario** (each played, its panels audited): every
   breakdown opened; scenario-specific probes (`late_unlocks`: a pad's good switched, Recent
   Activity's unread count, an Events popup; `everything`: the takeovers, a program in every

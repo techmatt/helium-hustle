@@ -120,7 +120,9 @@ export function TakeoverView({
     <section class="takeover" data-takeover={t.id} aria-label={t.label}>
       <div class="takeover-head">
         <h2>{t.title}</h2>
-        {t.noStrip ? !isFrozen() && <PauseButton s={s} /> : <StatusStrip s={s} />}
+        {/* No Pause while the clock is frozen or an arrival wave is fought here (250's Space
+            screen): nothing could resume then (252). */}
+        {t.noStrip ? !isFrozen() && !s.wave && <PauseButton s={s} /> : <StatusStrip s={s} />}
         {!locked && (
           <button type="button" class="takeover-close" data-takeover-close={t.id} title="Close (Esc)" onClick={close}>
             ✕ Close

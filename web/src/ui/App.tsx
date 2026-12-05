@@ -60,8 +60,11 @@ const KEY_SPEEDS: Record<string, Speed> = Object.fromEntries(SPEEDS.slice(1).map
 
 export function App() {
   const live = useStore();
-  // Behind the run summary the screen keeps the ended run (its last day) until Continue.
-  const s: Store = live.summary && live.backdrop ? { ...live, view: live.backdrop } : live;
+  // Behind the run summary the screen keeps the ended run (its last day) until Continue, and
+  // behind a fall's battle and story the fallen timeline's (252); the timeline summary reads
+  // the new timeline's view.
+  const behind = live.summary || (live.fall && live.fall.phase !== 'summary');
+  const s: Store = behind && live.backdrop ? { ...live, view: live.backdrop } : live;
   const [panel, setPanel] = useState('buildings');
   const [program, setProgram] = useState(0);
   const [takeoverId, setTakeoverRaw] = useState<string | null>(null);

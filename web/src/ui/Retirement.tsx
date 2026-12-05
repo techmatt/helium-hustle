@@ -8,7 +8,7 @@ import { capitalize, dateText, mult, num, perDay, signed } from '../format';
 import { act, type Store } from '../store';
 import { PanelLine, Rows, Section, navShown } from './common';
 import { Chip } from './icons';
-import { retireHoverProps, setRetireHover } from './retireHover';
+import { retireHoverProps, setRetireHover, useRetireHoverCleared } from './retireHover';
 
 function changeText(now: Fx, next: Fx, fmt: (x: Fx) => string): string {
   return Number(now) === Number(next) ? fmt(next) : `${fmt(now)} → ${fmt(next)}`;
@@ -41,6 +41,7 @@ export function Retirement({ s }: { s: Store }) {
   // a stale "Yes, retire" can't end the next run on its first day.
   const [confirmRun, setConfirmRun] = useState<number | null>(null);
   const confirming = confirmRun === v.run;
+  useRetireHoverCleared();
   // The button under the pointer is replaced, and no mouseleave fires: clear the preview.
   const setConfirming = (on: boolean) => {
     setConfirmRun(on ? v.run : null);

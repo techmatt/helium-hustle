@@ -289,7 +289,7 @@ function TrackRow({ t, slots, cal }: { t: EarthTechTrackView; slots: number; cal
           )}
         </div>
       </div>
-      <div class="et-chain">
+      <div class="et-chain" style={{ '--slots': slots }}>
         {t.upgrades.length === 0 && (
           <p class="muted small et-empty">
             <PanelLine id="earth_tech.no_upgrades" />
@@ -397,9 +397,11 @@ function Node({
       {u.capstone && <span class="et-pick-one et-capstone-tag">Capstone</span>}
       <Socket t={t} u={u} st={st} known={known} picked={picked} hover={part} onPart={setPart} onPick={pick} />
       <span class="et-nlabel">
-        <span class="et-nname">{shownName}</span>
+        <span class="et-nname" title={shownName}>
+          {shownName}
+        </span>
         <span class="et-nmeta">{num(u.threshold)}</span>
-        {lab.seen && <span class="et-seen-in">seen in timeline {u.seen_in}</span>}
+        {lab.seen && <span class="et-seen-in" title={`seen in timeline ${u.seen_in}`}>seen in timeline {u.seen_in}</span>}
         {toGo && (
           <span class={`et-togo${behind ? ' behind' : ''}`} data-testid="et-togo">
             {toGo}
@@ -535,7 +537,13 @@ function Card({ t, u, st, known, picked, part, cal }: { t: EarthTechTrackView; u
       tone = 'ok';
       break;
     case 'reached':
-      line = branch && part !== null && part !== picked ? 'Not picked: the choice holds for this timeline.' : 'Reached: always on.';
+      // Not "always on" (252): a timeline row goes with a fall; a forever row is kept.
+      line =
+        branch && part !== null && part !== picked
+          ? 'Not picked: the choice holds for this timeline.'
+          : u.scope === 'forever'
+            ? 'Reached: on for good, through every fall.'
+            : 'Reached: on for the rest of this timeline.';
       tone = 'own';
       break;
     default: {

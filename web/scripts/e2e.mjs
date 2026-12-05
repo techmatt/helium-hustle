@@ -1009,7 +1009,8 @@ async function storyView() {
     return {
       // The reached acts' bands (Cheats on also shows every later act with a scene, 173).
       bands: [...p.querySelectorAll('[data-reached="1"] > [data-testid="act-band"]')].map((b) => b.textContent),
-      bandArt: [...p.querySelectorAll('[data-testid="act-band"]')].map((b) => /url\\(/.test(getComputedStyle(b).backgroundImage)),
+      // Reached acts only: a later act shown by Cheats may have no art yet (Act 3's scene, 232: the plain band).
+      bandArt: [...p.querySelectorAll('[data-reached="1"] > [data-testid="act-band"]')].map((b) => /url\\(/.test(getComputedStyle(b).backgroundImage)),
       thumbs: [...p.querySelectorAll('[data-testid="story-beat-done"]')].map((b) => b.querySelector('[data-testid="quest-pic-thumb"]')?.dataset.picture ?? ''),
       leftPic: document.querySelector('.col-right > .quest-scene [data-testid="quest-pic-scene"]')?.dataset.picture ?? null,
       activeThumb: a?.querySelector('[data-testid="quest-pic-thumb"]')?.dataset.picture ?? null,

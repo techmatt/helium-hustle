@@ -205,8 +205,12 @@ pub struct PadView {
     pub fuel: Fx,
     /// Cargo one Load Launch Pads moves onto it, at most.
     pub load: Fx,
-    /// Credits it would fetch launched now.
+    /// The launch's worth now, before the credit multipliers: what a best launch and the
+    /// one-launch quests count (`run.stats.best_launch`).
     pub payout: Fx,
+    /// The credits it would pay launched now: `payout` times the credit record's multiplier
+    /// and `credit_income_mult` (252: the screen showed `payout`, short of what is paid).
+    pub pays: Fx,
     pub can_launch: bool,
     /// The shared Propellant pool holds a launch's `fuel`.
     pub fueled: bool,

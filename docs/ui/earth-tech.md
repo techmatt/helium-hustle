@@ -34,16 +34,19 @@ reads Capstone.
   not, a lock when locked; a click sends `set_earth_tech_track`), name, rate and points;
   then its upgrades in a chain, evenly spaced, thresholds under them, the line lit in the
   track's color up to the last reached node and on toward the next by the points' share.
+  A node's labels keep to its slot (at 1280 about 64 px), a long name or "seen in timeline
+  N" cut with an ellipsis, whole in its title and the hover card (252).
 - **Nodes are Cortex nodes,** a round socket with the track's emblem. States: reached
   (filled, glowing), next and waiting on a pick (dashed rim), seen in an earlier timeline
   (name muted, "seen in timeline N"), unseen ("??" and its threshold), locked.
 - **Time-to-go:** a line under each open track's next node ("279 days to go", from the
-  track's rate), or what holds it: "waits for the pick at <threshold>" (an earlier branch,
+  track's rate; "not growing now" at a rate of 0), or what holds it: "waits for the pick at <threshold>" (an earlier branch,
 the engine's `held_back`) or "waits for <quest>" (its `requires`, not done).
 - **Hover card** (the Cortex's tooltip): track and threshold; name (or "??"); its effect;
   the global project it (or the part hovered or picked) opens, if any ("Opens the global
   project ...", 248); the quest it needs, if any, and whether it is done; a replacement node's "In place of
-  <row>, kept from an earlier timeline" (237); for a reached node the calendar day it was reached; a state line; "Placeholder: numbers".
+  <row>, kept from an earlier timeline" (237); for a reached node the calendar day it was reached; a state line (a reached
+  node: on for the rest of the timeline, or for good for a `forever` row); "Placeholder: numbers".
 - **Income breakdown:** collapsible, folded at first: by source (passive less Focus; Focus
   by ideology rank; funnel; Proving Grounds; Active times the Rationalist multiplier) and
   each track's rate by source, a project's daily grant (the Fringe Institute's) its own column.

@@ -24,6 +24,7 @@ import {
   waitsOn,
 } from '../src/ui/earthTechData.ts';
 import { grownSizes, packSections } from '../src/ui/sectionPack.ts';
+import { asRecorded } from '../src/ui/battleReplay.ts';
 import { padState, padsShortOfFuel, shortOfFuelText } from '../src/ui/padState.ts';
 import { offeredSpeed, speedsOffered } from '../src/speeds.ts';
 import { anyScenePages, beatPages, calendarYear, clearTold, completionPages, eventPages, newTold, paragraphsOf, replayPages, scenePages, sideQuestPages, tellPages } from '../src/story.ts';
@@ -642,6 +643,8 @@ edits += 4;
   assert.equal(etaDays(sp, nextUpgrade(sp), 0), null);
   assert.equal(toGoText(sp, 365), '25 days to go');
   assert.equal(toGoText(fr, 365), null);
+  // An open track gaining nothing (Fringe unticked, 252): not "never at this rate to go".
+  assert.equal(toGoText({ ...sp, rate: '0' }, 365), 'not growing now');
   assert.equal(etaText(100, 365), '100 days');
   assert.equal(etaText(730, 365), '2.0 years');
   // Waiting picks count only on open tracks.
@@ -702,6 +705,19 @@ edits += 4;
   const ids = new Set(rows.map((r) => r.id));
   for (const id of named) assert.ok(ids.has(id), `${id}: not a row of content/panels.json`);
   edits += 5 + rows.length;
+}
+
+// 252: an arrival wave the engine's fight left unfinished at its tick limit ends in the replay
+// at the record's last tick, lost; a finished one plays as stepped.
+{
+  const unfinished = { outcome: 'unfinished', ticks: 6000 };
+  const frame = (tick, outcome = null) => ({ tick, outcome, ended_at: null });
+  assert.equal(asRecorded(frame(5999), unfinished).outcome, null);
+  assert.deepEqual(asRecorded(frame(6000), unfinished), { tick: 6000, outcome: 'lost', ended_at: 6000 });
+  assert.equal(asRecorded(frame(6400), unfinished).outcome, 'lost');
+  assert.equal(asRecorded(frame(9000), { outcome: 'won', ticks: 900 }).outcome, null);
+  assert.equal(asRecorded(frame(900, 'won'), { outcome: 'won', ticks: 900 }).outcome, 'won');
+  edits += 5;
 }
 
 console.log(`unit ok (${cases.length + 4 + edits + pictures.length + act1.length} checks)`);

@@ -1580,9 +1580,9 @@ Extractors make 10% more.
 
 Total Mobilization
 
-### `earth_tech:total_mobilization.description` 5a0ec08b
+### `earth_tech:total_mobilization.description` ac5d2c6e
 
-Capstone. Earth's industry runs 50% higher: its yards build warships half again as fast.
+Capstone. Earth's industry runs 50% higher: its yards lay down half again as many warships (each still takes its build time).
 
 ### `earth_tech:fire_control.name` 1f5dce27
 

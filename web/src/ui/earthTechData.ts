@@ -54,7 +54,9 @@ export function waitsOn(t: EarthTechTrackView, u: EarthTechUpgradeView): string 
 export function toGoText(t: EarthTechTrackView, daysPerYear: number): string | null {
   const n = nextUpgrade(t);
   if (!n || t.locked) return null;
-  return waitsOn(t, n) ?? `${etaText(etaDays(t, n, Number(t.rate)), daysPerYear)} to go`;
+  const days = etaDays(t, n, Number(t.rate));
+  // Not "never at this rate to go" (252): a track gaining nothing (Fringe unticked) says so.
+  return waitsOn(t, n) ?? (days === null ? 'not growing now' : `${etaText(days, daysPerYear)} to go`);
 }
 
 /** How an upgrade shows: by name once reached, muted with "seen in timeline N" when seen

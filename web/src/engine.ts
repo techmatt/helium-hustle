@@ -326,7 +326,10 @@ export interface PadView {
   cooldown: number;
   fuel: Fx;
   load: Fx;
+  /** The launch's worth before the credit multipliers (what a best launch counts). */
   payout: Fx;
+  /** The credits a launch now pays (252). */
+  pays: Fx;
   can_launch: boolean;
   /** The shared Propellant pool holds a launch's `fuel`. */
   fueled: boolean;
@@ -1306,6 +1309,8 @@ export interface SwarmView {
   combat_strength: Fx;
   /** Intel the Swarm Jammer takes a day (0 unless complete). */
   jammer_per_day: Fx;
+  /** What intel changes by in a day as things stand (252; the Jammer's take stops at 0). */
+  intel_change_per_day: Fx;
   fleet: Record<string, number>;
   /** The types production may build now (232: the start's and those Earth Tech opened). */
   open: string[];

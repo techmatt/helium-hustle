@@ -26,6 +26,13 @@ export function useRetireHover(): boolean {
   return hovered;
 }
 
+/** Clears the preview when the caller (a view holding a Retire button) goes: a button
+ * removed under the pointer gets no mouseleave (252: Esc closing the Timeline view over its
+ * hovered Retire left "retire now: back online …" in the bottom bar). */
+export function useRetireHoverCleared(): void {
+  useEffect(() => () => setRetireHover(false), []);
+}
+
 /** A Retire button's hover handlers. */
 export const retireHoverProps = {
   onMouseEnter: () => setRetireHover(true),

@@ -8,9 +8,9 @@ The checker that finds most of these is `web/scripts/qa.mjs` ([web/TESTING.md](.
 
 ## Fixed
 
-Rows 1-179 (bug hunts 007 to 204) are fixed, summarized here by kind so a hunt doesn't
+Rows 1-198 (bug hunts 007 to 227) are fixed, summarized here by kind so a hunt doesn't
 re-report them; the full rows are in git history (rows 1-77: this file before 032; 78-93:
-before 090; 94-116: before 122; 117-125: before 134; 126-145: before 165; 146-170: before 204; 171-179: before 227). A new fixed row continues the table below, and a later prune folds it here.
+before 090; 94-116: before 122; 117-125: before 134; 126-145: before 165; 146-170: before 204; 171-179: before 227; 180-198: before 252). A new fixed row continues the table below, and a later prune folds it here.
 
 - **Numbers and text** (#3, 13, 20, 32, 44, 45, 47, 53, 54, 64, 70): `num()` rounding and
   separators; signed ideology scores and next-rank targets; one floored `ranPercent`; "had"
@@ -57,37 +57,37 @@ before 090; 94-116: before 122; 117-125: before 134; 126-145: before 165; 146-17
   quest's scout locking the game, Stop; a hand retirement waking the autoplayer; hh-sim
   `strategy` and `checkpoints vs` edges; two checkpoint picks in a row; qa and e2e stopped at
   the Timeline tile; the autopilot's Everything meeting side content.
+- **Rows 180-198 (227):** Act 2's gap events in the new run's feed; Continues ignore a click
+  0.5 s after the screen moved; Earth Tech's popup under modals; Cortex hints and Next step;
+  a scene replay ends where it began; Earth Tech weights, cuts at 1280, card contrast; "0.0
+  years" (`span`); qa plays Act 2; a forced retirement into the fall keeps its summary;
+  timeline records counted from the reveal; Bulk Orders not earned; eve rates; jumps stop at
+  a big beat; the status bar's calendar date; Everything stops after a stall.
 
 Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_replays_…`,
 `a_partial_pass_building_that_ran_in_full_is_not_starved`, `unpaid_upkeep_withholds_…`,
 `forced_retirement_…`, `npm run unit`, e2e, and qa's *text*, *overflow*, *program frame*,
 *input*, *card probe*, *story modal*, *contrast*, *second tab*, *assets*, *play log*,
-*breakdown*, *hidden*, *unread*, *storage blocked*, *autoplayer* and *ending* checks, contrast.mjs,
+*breakdown*, *hidden*, *unread*, *storage blocked*, *autoplayer*, *ending*, *Act 2* and *overlap* checks, contrast.mjs,
 `an_unreadable_prior_action_is_listed_not_fatal`, `an_ideology_from_a_fresh_game_still_builds`.
 
-New fixed rows go in a table here (the next is 192): `| # | Finding | Fix | Guard |`.
+New fixed rows go in a table here (the next is 212): `| # | Finding | Fix | Guard |`.
 
 | # | Finding | Fix | Guard |
 |---|---|---|---|
-| 180 | Act 2: a scout wave, an escape or an Earth Tech upgrade in a retirement's gap never showed in Recent Activity (noted into the ended run's feed) | It opens the new run's feed, dated day 0 | `a_wave_in_the_gap_opens_the_new_runs_feed` |
-| 181 | A double-click's second click (the arrival's Continue, the fall's last page) or a click as a run summary came up could close the timeline or run summary unread | Both Continues ignore a click 0.5 s after the screen moved | 227's `odd_act2.mjs` |
-| 182 | Earth Tech's "Upgrade reached" popup drew over every modal | Under them | none |
-| 183 | The Cortex kept the last opening's line ("Respec queued…") after it was done or moot | Each opening starts on the hint | none |
-| 184 | The Cortex's Next tooltip named the step as the total ("at 1,000 Insight" with 1,500 held) | "…1,000 more than the last" | none |
-| 185 | Replaying First Contact from Story's Scenes jumped to the Space screen | A replay ends where it was played from | none |
-| 186 | Faked weights in Earth Tech (names, Pick one, cards) and the battle's wave title | Bundled ones | qa *assets* |
-| 187 | At 1280 the Ideology section's scores were cut ("−1,360 / −1,800") | Rank and multiplier wrap first | qa *overflow* |
-| 188 | "(0.0 years)" in the arrival's last 18 days, "teleports away in 1 years", "after 0 years" | Days under a year (`span`) | `npm run unit` |
-| 189 | Earth Tech card's "Placeholder: numbers" under 4.5:1 in both themes | Darker / lighter | qa *contrast* |
-| 190 | Cheats on at 1280: "Click through" past the window's edge, the boredom label cut (204's deferred row) | Under 1600 px: narrower rates, the selects' words dropped | qa *overflow* |
-| 191 | qa: no pass reached the ending since 216 (2.11 Silenced can't be met), no Act 2 coverage. e2e: Space as an Act 1 tile, the fast-speeds cheat as Accelerated Scheduling. Two "Timeline" tiles with cheats on | qa stops at that wall, plays Act 2; e2e fixed; "Timeline mock" | qa, e2e |
-| 192 | A forced retirement under five years before the arrival skipped its run summary (227's deferred row) | The run's record survives the fall: its summary first, the fall after its Continue | `a_forced_retirement_into_the_fall_keeps_its_run_record` |
-| 193 | Timeline 1's credit and investment records counted Act 1's runs (227's; Matt's call) | Counted from the reveal (`Timeline.credits_earned`, `invested`; rules 73) | `act_1_funding_counts_toward_no_record`, `timeline_records_pass_down_…` |
-| 194 | Bulk Orders' grant counted as credits earned (227's; Matt's call) | Added as starting credits are | `start_of_run_talents_pay_once_…` |
-| 195 | Per-day rates read 0 on the arrival's eve; Earth Tech's were the last played day's (0 on a run's first day, none after a paused funnel step) (227's) | A fall is read from `saga.ended` (rates from a day with the swarm held off); Earth Tech's projected | `the_arrivals_eve_shows_the_days_rates`, `a_funnel_step_while_paused_…`; qa *Act 2* |
-| 196 | A jump or a background catch-up past 2160 showed First Contact years on (227's) | A chunk, and a jump, stops at a big beat's moment | 234's `check.mjs`; qa *Act 2* |
-| 197 | The status bar counted years within the run in Act 2 (227's; Matt's call) | The calendar date, "2134, day 40" | `npm run unit` |
-| 198 | The debug autopilot's Everything played its whole budget against 2.11 Silenced (227's) | Stops after a stall (every driver's turn with no step met) | none |
+| 199 | An `unfinished` wave's replay never ended (stepped past the record's tick limit) | Lost at the recorded tick | `npm run unit` |
+| 200 | The fall's fight and story drew the next timeline's opening state | The fallen timeline's last day behind them, kept on reload | 252's `odd.mjs` |
+| 201 | Earth Tech at 1280: labels over their neighbors, a sideways scroll, the funnel chip and capstone tag cut | Labels in their slot (ellipsis, title) | qa *overlap*, *overflow* |
+| 202 | Faked bold: Earth Tech names, Space card titles; capstone tag low contrast | Bundled weights; track color | qa *assets*, *contrast* |
+| 203 | A launch pad's pay left out the credit multipliers (Fringe Dividends) | `pays` from the engine | `a_pads_pays_is_what_its_launch_pays_…` |
+| 204 | Intel's daily change worked out in the UI, negative at 0 | `intel_change_per_day` | none |
+| 205 | A dead Resume mid-battle | Hidden while a wave fights | none |
+| 206 | Key-beat banners keyed by run only: timeline 2's never showed; one over First Contact's scene, a story page or a summary | Keyed by timeline; dropped while a scene tells it | 252's `drive.mjs` |
+| 207 | Timeline view: Now and arrival labels overlapped near the arrival | Now to its left | qa *overlap* |
+| 208 | The retire preview stayed after its view closed under the pointer (Esc) | Cleared on close | 252's `odd.mjs` |
+| 209 | Wording: Total Mobilization, "never at this rate to go", a reached node "always on" | Rewritten | `npm run unit` |
+| 210 | qa had no text-over-text check; its Act 2 pass ignored the pass's theme | `audit.mjs` *overlap*; theme applied | qa |
+| 211 | e2e failed since 232: it wanted art on Act 3's band, shown by Cheats with none drawn yet | Reached acts' bands only | e2e |
 
 ## Deferred (Matt's decisions)
 
@@ -111,6 +111,12 @@ New fixed rows go in a table here (the next is 192): `| # | Finding | Fix | Guar
 | None of Matt's play logs (rules 45 and older) replays on this build, and `vs-human --skilled` (131) runs on none of them: a 130 build (`baseline.py`) has no `--skilled` (134) | Fine for `playlog`; for `--skilled`, play a fresh career on the current build |
 | `run3_telescope`'s seeds all play one game (its run 3 draws no randomness: no pads), so its 6-seed search and held-out reads are one sample (204) | Search it on one seed, or perturb the start per seed |
 | A planner `fit=N` knob is ignored wherever stored strategies play (the run's strategy overwrites it) (204) | Refuse `fit` beside `strat`, or let the knob win |
+| Key-beat banners cover controls (fold heads, program tabs, chart tabs, Space's Pause at 1280: qa's 20 *hidden* a pass); at 200x launches keep them up, a click dismisses (252) | Clicks pass through, no click-to-dismiss |
+| Act 2 dates: Recent Activity, Retirement, Stats and the run summary say "Year 1, day 4", the status bar "2141, day 232" (252) | The calendar in Recent Activity first |
+| Ideologies' intro says funding costs standing with the other two, Unity held too (252) | A line for Unity |
+| Fringe Dividends and the credit record count in no best launch, trade credits, achievement or demand (252) | A rules item: count paid credits |
+| Every ship takes build days + 1 (913 for 912): `keel_rate` floors (252) | Round up, or say so |
+| The super timeline has no AEGIS (draft, 252) | Matt's design |
 
 ## Won't fix
 
