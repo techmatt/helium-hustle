@@ -1721,7 +1721,7 @@ async function pass(seed, width, theme, others = []) {
     /** The notice line's text ('' when none). */
     const noticeText = () => evaluate(`document.getElementById('notice')?.textContent ?? ''`);
     /** The live autoplayer (158; cheats on): its toolbar in the bottom bar, every option of
-     * every select taken without a refusal, On at 10x playing days, a jump ahead with it on
+     * every select in Options' Autoplayer section (249) taken without a refusal, On at 10x playing days, a jump ahead with it on
      * playing every day asked (165: it stopped at the first popup), Off saving a checkpoint
      * that lists with Load on, and Load reloading the page to that checkpoint's day. */
     const autoplayProbe = async () => {
@@ -1730,8 +1730,10 @@ async function pass(seed, width, theme, others = []) {
         await page.cheats();
         await waitFor(`!!document.getElementById('autoplay-toggle')`, 'the autoplayer toolbar', 3000);
         await capture('autoplay-toolbar');
-        const selects = await evaluate(`[...document.querySelectorAll('#autoplay select')].map((s) => ({ id: s.id, value: s.value, options: [...s.options].map((o) => o.value) }))`);
-        if (!selects.length) note('input', 'the autoplayer toolbar has no parameter selects');
+        await evaluate(`document.querySelector('.nav-tile[data-nav="options"]')?.click()`);
+        await waitFor(`!!document.querySelector('[data-testid="autoplayer"] select')`, "Options' Autoplayer section", 3000).catch(() => {});
+        const selects = await evaluate(`[...document.querySelectorAll('[data-testid="autoplayer"] select')].map((s) => ({ id: s.id, value: s.value, options: [...s.options].map((o) => o.value) }))`);
+        if (!selects.length) note('input', "Options' Autoplayer section has no parameter selects");
         for (const s of selects) {
           for (const o of s.options) {
             await setValue(`#${s.id}`, o);

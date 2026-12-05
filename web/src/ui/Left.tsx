@@ -13,7 +13,6 @@ import { Chip, NavIcon } from './icons';
 import { navSlots } from './navSlots';
 import { padState, padsShortOfFuel, shortOfFuelText } from './padState';
 import { FIRST_GROUP } from './resourceOrder';
-import { CalendarStrip } from './Saga';
 import { TakeoverButtons, type Takeover } from './Takeover';
 
 /** The Resources panel's two groups: `FIRST_GROUP` (resourceOrder.ts, the order every card's
@@ -77,7 +76,6 @@ export function Left({
       <h1 class="title split-glow">
         <span class="lt-a">Helium</span> <span class="lt-b">Hustle</span>
       </h1>
-      <CalendarStrip v={v} />
       <nav class="nav-grid" aria-label="Panels">
         {slots.map((t) => (
           <button

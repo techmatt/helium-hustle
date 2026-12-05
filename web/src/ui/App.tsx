@@ -40,7 +40,7 @@ import { Stats } from './Stats';
 import { Projects } from './Projects';
 import { Right } from './Right';
 import { Achievements, Story } from './Story';
-import { Dyson, EndSummaryBody, MetaController, Vault } from './Saga';
+import { CalendarArrival, CalendarHead, calendarShown, Dyson, EndSummaryBody, MetaController, Vault } from './Saga';
 import { TakeoverView, useTakeoversChanged, type Takeover } from './Takeover';
 import { Scene } from './Scene';
 import { cortexTakeover } from './Cortex';
@@ -255,16 +255,41 @@ function StatusBar({ s }: { s: Store }) {
   const v = s.view;
   const energy = v.resources.find((r) => r.id === 'energy');
   const bored = v.resources.find((r) => r.id === 'boredom');
+  // "2125, day 354" as [whole, year, ", day 354"].
+  const shown = calendarShown(v);
+  const date = v.saga.timeline ? /^(\d+)(.*)$/.exec(calendarDateText(v.saga.timeline.day, v.saga.start_year, v.saga.days_per_year)) : null;
   return (
     <footer class="status">
-      <span id="day" class="status-day" data-day={v.day}>
-        {/* Act 2 on: the calendar year, as the calendar strip says (Matt, Dec 3; 234). */}
-        {v.saga.timeline
-          ? calendarDateText(v.saga.timeline.day, v.saga.start_year, v.saga.days_per_year)
-          : dateText(v.day, v.days_per_year)}
-      </span>
-      <span id="run" class="status-run">
-        Run {v.run}
+      {/* One line (249): "Timeline 1 · 2125, day 354 · Run 5 · 74.0 years until arrival"; the
+          timeline and arrival from Act 2 on (Saga.tsx), the date and run always. */}
+      <span class={`status-when${shown ? ' revealed' : ''}`}>
+        {shown && (
+          <>
+            <CalendarHead v={v} />
+            <span class="status-sep"> · </span>
+          </>
+        )}
+        <span id="day" class="status-day" data-day={v.day}>
+          {/* Act 2 on: the calendar year (Matt, Dec 3; 234). The year alone is `calendar-year`. */}
+          {date ? (
+            <>
+              <span data-testid="calendar-year">{date[1]}</span>
+              {date[2]}
+            </>
+          ) : (
+            dateText(v.day, v.days_per_year)
+          )}
+        </span>
+        <span class="status-sep"> · </span>
+        <span id="run" class="status-run">
+          Run {v.run}
+        </span>
+        {shown && (
+          <>
+            <span class="status-sep"> · </span>
+            <CalendarArrival v={v} />
+          </>
+        )}
       </span>
       <span class="status-label">Boredom</span>
       <BoredomBar v={v} />

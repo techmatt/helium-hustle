@@ -41,6 +41,7 @@ refit's fresh singles and drawn mixes at intel rank 5, and timeline 1's own flee
 calendar-only timeline 1 fleet on all eight), 3983-3988 (248: `timelines --timelines 2`,
 passive alone and `--earth-tech 20,2`, and timeline 1's fleet at the arrival; then the
 generalist's Fuel Cell A/B), 3989-3994 (248: the same read on the generalist that never buys
-Fuel Cells).
+Fuel Cells), 3995-4006 (249: timeline 1's Act 2 runs, skilled and medium, each ideology, the
+fixed generalist and main's).
 
-Next free: 3995
+Next free: 4007

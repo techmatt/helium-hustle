@@ -2284,9 +2284,9 @@ Exact demand shows once Market Awareness is researched.
 
 No Launch Pads owned this run.
 
-### `panels:projects.intro.text` 35adb326
+### `panels:projects.intro.text` e72c7077
 
-Some projects pay off for the rest of the run, some for the whole timeline, and some forever.
+A project's progress and completions carry across retirements; its funding rates reset each run.
 
 ### `panels:projects.empty.text` ae257618
 
@@ -2328,9 +2328,9 @@ What persists: quests, achievements, global projects, career bests, saved progra
 
 No record improved this timeline: what passes down is as it was.
 
-### `panels:timeline.fall_passes_back.text` 709bfedf
+### `panels:timeline.fall_passes_back.text` 8fed3900
 
-What passes back: achievements, saved programs and loadouts, the story so far and the timeline records. Everything else, the calendar, research, ideology, adversaries, Earth Tech and global projects included, starts again.
+What passes back: achievements, saved programs and loadouts, the story so far and the timeline records. So do kept research and Earth Tech's kept rows. Everything else, the calendar, the rest of research and Earth Tech, ideology, adversaries and global projects included, starts again.
 
 ### `panels:meta.intro.text` a4cdd9f9
 

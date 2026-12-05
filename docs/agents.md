@@ -126,8 +126,10 @@ project). At each look:
 - **Research:** cheap research first, then the objective's (a rank's Fund research, then
   its axis's tool's), then
   the table's, then the cheapest. While a rank is funded, no science is bought with credits.
+- **Idles a glutted maker** (249): one eating a material into goods all at their cap, with
+  no pad room and no building eating them; it eats nothing in the starve-nothing count.
 - **Programs:** loads for the goods on hand, a launch; buys of what the target is short
-  (science last); the best credit command, then the table's Introspect. For a rank, Fund takes `fund_share` percent of
+  (a waiting pad's fuel first, 249; science last); the best credit command, then the table's Introspect. For a rank, Fund takes `fund_share` percent of
   the processors, paused while it saves for a processor. The axis's tool command (Dream,
   Theorize; 245) runs from `tool_at`% of boredom's cap on a seat past main's and Fund's.
 - **Projects:** the table's project while open (Fund waits) takes the excess, its credits

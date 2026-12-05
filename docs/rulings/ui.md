@@ -72,7 +72,9 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   years + days, 365-day years ("Year 4, day 112"); state stores days. *Default (129):* both
   are 1-based: day count `d` is Year ⌊d/365⌋ + 1, day d mod 365 + 1. **In Act 2 the status
   bar shows the calendar year (Matt, Dec 3; 234):** "2134, day 40", the calendar's year and
-  day, as the calendar strip says.
+  day. **The calendar is one bottom-bar line (Matt, Dec 4; 249):** "Timeline 1 · 2125, day
+  354 · Run 5 · 74.0 years until arrival" (no left-column strip, no repeated arrival year);
+  *default:* before the reveal, date and run only.
 - **Program slots are letters (2026-11-27; 129).** Slots are A to E everywhere: tabs, hovers,
   loadouts and program text (`load X into program B`; the parser still takes the old
   number); a slot with no processor shows only its letter. Every card lists resources in the

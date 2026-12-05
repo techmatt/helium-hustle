@@ -1,8 +1,7 @@
 # web: the Helium Hustle client
 
 The playable browser game on `hh-wasm`: Vite + TypeScript + Preact. It renders the
-engine's view and sends actions; every price, rate, cap, unlock and "affordable" comes from
-the engine ([../docs/architecture.md](../docs/architecture.md), *The view*). Desktop, 1280
+engine's view and sends actions; every price, rate, cap and unlock comes from the engine ([../docs/architecture.md](../docs/architecture.md), *The view*). Desktop, 1280
 to 2560 px wide, in the Earthrise theme (light or dark, *Theme* below).
 
 ## Build and run
@@ -40,10 +39,9 @@ npm run preview                              # serve web/dist/
 
 ## The screen
 
-Three columns and a status bar:
+Three columns, a status bar:
 
-- **Left** (`Left.tsx`): the title, the calendar strip once the swarm is revealed, the nav
-  grid (`content/nav.json`, laid out by `navSlots.ts`; a dot marks a tile new this run or
+- **Left** (`Left.tsx`): the title, the nav grid (`content/nav.json`, by `navSlots.ts`; a dot marks a tile new this run or
   its panel holding something new; Launch Pads' green while a pad is ready, red while one
   has No cargo, yellow while one is full but short of propellant), the speed buttons, Resources (amount / cap and the rate a day; "+9 CAP"
   muted, "−7 SHORT" red; a click opens the last day's sources and sinks), the ideology
@@ -70,9 +68,10 @@ Three columns and a status bar:
   reopening its popup), Side Quests and Recent Activity, each fold with an unread count or
   progress (docs/rulings/story-ui.md, *Right panel*); at the foot the quest picture (else
   the horizon), Recent Activity filling the height above it (Show all).
-- **Bottom:** day and run, Boredom and Energy bars with their rates
-  (capped as in Resources; "cap tomorrow" the day before a forced retirement); with Cheats
-  on, the **autoplayer** toolbar (`ui/Autoplay.tsx`, below).
+- **Bottom:** the calendar line ("Timeline 1 · 2125, day 354 · Run 5 · 74.0 years until
+  arrival"; before the reveal date and run), Boredom and Energy bars with their rates
+  ("cap tomorrow" the day before a forced retirement); with Cheats on, the autoplayer's
+  On/Off and Click through (`ui/Autoplay.tsx`, below).
 - **Takeover views** (`Takeover.tsx`, listed in `ui/App.tsx`): a large view over the middle
   and right columns, under a slim strip with the day, key resources and
   pause; the game runs on behind it. Esc or a nav tile closes one. Users: the Cortex
@@ -134,15 +133,15 @@ keep its box.
   (`#debug-info`). **Cheats** (off by
   default, `hh.cheats`): **Set current quest** (docs/rulings/sim.md), the mock views,
   the space battle, the checkpoints, the **cheat building** (a *Cheat Fountain* card on
-  Buildings; hh-core `cheat.rs`), the autoplayer's toolbar. Engine actions:
+  Buildings; hh-core `cheat.rs`), the autoplayer. Engine actions:
   replay stays exact; any cheat marks the save cheated (debug info only), the autopilot
   ACCELERATED too. Grant, set boredom, complete research, jump ahead and the autopilot
   ([simulator.md](../docs/simulator.md#accelerators)) have no controls (213): scripts use
   `window.hhDebug` (`src/debugHook.ts`, wrapped by `cdp.mjs`'s `driver`).
-- **The autoplayer** (docs/rulings/sim.md; `hh_sim::live`, the wasm `Autoplayer`): one
-  select per parameter `autoplayer_info` lists. `runTicks` stops at each of its looks and
-  applies its actions through `applyNow` (the path `act` takes); a modal holding the clock
-  holds it too, unless Click through presses on. **Off saves a named checkpoint** (the 10 newest in
+- **The autoplayer** (docs/rulings/sim.md; `hh_sim::live`, wasm `Autoplayer`): Options'
+  Autoplayer section has a select per `autoplayer_info` parameter. `runTicks` stops at its
+  looks, applying its actions by `applyNow` (`act`'s path); a modal holding the clock holds
+  it too, unless Click through. **Off saves a named checkpoint** (the 10 newest in
   `hh.checkpoints`, under Cheats with Load and Delete): Load closes the career's log and
   reloads the page to it under a new log, header `human_from_tick`. It and the autopilot
   never play at once.

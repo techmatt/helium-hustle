@@ -28,7 +28,7 @@ import {
 } from '../store';
 import { PanelLine, Section } from './common';
 import { openBattle } from './views';
-import { Checkpoints } from './Autoplay';
+import { AutoplaySettings, Checkpoints } from './Autoplay';
 import { overrideText, savedCheckpoints, type SavedCheckpoint } from '../checkpoints';
 
 export function Options({ s }: { s: Store }) {
@@ -104,6 +104,12 @@ export function Options({ s }: { s: Store }) {
         ))}
       </Section>
       <Debug s={s} />
+      {/* The autoplayer's settings (249), with cheats on as its bottom-bar toggle. */}
+      {s.cheatsEnabled && (
+        <Section title="Autoplayer" testid="autoplayer">
+          <AutoplaySettings s={s} />
+        </Section>
+      )}
     </div>
   );
 }

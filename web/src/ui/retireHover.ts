@@ -1,6 +1,6 @@
 // The retire preview (243): every Retire button in the game says while it is hovered (or
 // focused), and the Timeline view draws a ghost gap and the header as they would be after
-// retiring now; the calendar strip says when it would come back online.
+// retiring now; the bottom bar's calendar says when it would come back online.
 
 import { useEffect, useState } from 'preact/hooks';
 

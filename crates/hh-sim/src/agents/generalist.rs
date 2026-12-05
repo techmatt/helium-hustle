@@ -31,7 +31,11 @@
 //!    fund the table's project while it is open (its credits ahead of every building's),
 //!    else the main quest's project, and processors run Fund for a rank quest (paused
 //!    while saving for a processor or while the table's project is open).
-//! 5. **Programs:** the main program loads and launches pads, buys what is short, then
+//!    **Glutted makers idle** ([`glutted`], 249): one eating a material into goods all at
+//!    their cap, with no pad room and no owned building eating them, is set inactive (and
+//!    eats nothing in the starve-nothing count) until one of its goods has somewhere to go.
+//! 5. **Programs:** the main program loads and launches pads, buys what is short (a pad
+//!    half full or more waiting on fuel: its fuel first, 249), then
 //!    runs the best credit command (the table's earner first under a project), then the
 //!    table's Introspect once it is open (its share against the earner's steps, rounded
 //!    down: 3 beside 10 at 25%); a second runs Fund while a rank is the objective; a third
@@ -500,7 +504,8 @@ impl Generalist {
         }
         // The pads' fuel, when a pad half full or more waits on it.
         let fuel = super::planner::model::FUEL;
-        if let Some(x) = v.pads.iter().find(|x| x.active && x.cargo.mul_int(2) >= x.capacity) {
+        let waiting = v.pads.iter().find(|x| x.active && x.cargo.mul_int(2) >= x.capacity);
+        if let Some(x) = waiting {
             want(fuel, x.fuel);
         }
         // Science for the cheapest research waiting on it.
@@ -519,10 +524,13 @@ impl Generalist {
         // (From what is past the target's own credits.)
         let held = held_credits(v, target);
         let mut credits = amount(v, "credits");
-        // The target's own materials first, science last.
+        // A waiting pad's fuel first (249: it pays a launch, many times its price; behind a
+        // Storage Depot's regolith, which the refineries ate as fast as it was bought, run 6
+        // of seed 0 never launched again and went stale with no research), then the target's
+        // own materials, science last.
         let first = |r: &str| target.and_then(|t| v.building(t)).is_some_and(|b| b.cost.contains_key(r));
         let mut short: Vec<(&str, Fx)> = short.into_iter().collect();
-        short.sort_by_key(|(r, _)| (!first(r), *r == "science"));
+        short.sort_by_key(|(r, _)| (!(waiting.is_some() && *r == fuel), !first(r), *r == "science"));
         for (res, gap) in short {
             let cmd = roles::buy(res);
             if cmd.is_empty() || !command_unlocked(v, cmd) {
@@ -614,6 +622,25 @@ impl Generalist {
         }
     }
 
+    /// Idles a [`glutted`] maker, and runs it again once it isn't. (249: in seed 0's Act 2
+    /// runs refineries and the smelter ate the regolith a Storage Depot needed as fast as it
+    /// came, into capped He-3 and titanium, until the run went stale.)
+    fn idle_makers(p: &mut Player) {
+        let v = p.view();
+        let sets: Vec<Action> = v
+            .buildings
+            .iter()
+            .filter(|b| b.owned > 0)
+            .filter_map(|b| {
+                let want = if glutted(v, b) { 0 } else { b.owned };
+                (b.active != want).then(|| Action::SetActive { building: b.id.to_string(), active: want })
+            })
+            .collect();
+        for a in sets {
+            let _ = p.apply(&a);
+        }
+    }
+
     /// Free talent points along the table's path ([`cases::cortex_path`]), then the first
     /// Grand Theorem its free Axioms pay for.
     fn cortex(p: &mut Player) {
@@ -667,6 +694,7 @@ impl Agent for Generalist {
             self.note = format!("{aim:?}: funding");
         }
         super::pick_cargo(p);
+        Self::idle_makers(p);
         self.fund_project(p, &aim, target.as_deref());
         self.programs(p, &aim, target.as_deref());
         Self::cortex(p);
@@ -807,7 +835,9 @@ fn step_energy(v: &View) -> Fx {
 /// the processors' steps).
 fn flows(v: &View) -> BTreeMap<&str, (Fx, Fx)> {
     let mut f: BTreeMap<&str, (Fx, Fx)> = BTreeMap::new();
-    for b in v.buildings.iter().filter(|b| b.owned > 0) {
+    // (A glutted maker, idle, eats nothing: 249, else its input reads as a bottleneck and
+    // the run buys makers of it for goods with nowhere to go.)
+    for b in v.buildings.iter().filter(|b| b.owned > 0 && !glutted(v, b)) {
         let n = i64::from(b.owned);
         for (r, x) in b.upkeep {
             f.entry(r.as_str()).or_default().1 += x.mul_int(n);
@@ -843,6 +873,25 @@ fn flows(v: &View) -> BTreeMap<&str, (Fx, Fx)> {
         }
     }
     f
+}
+
+/// Whether `b` would only burn a material into goods with nowhere to go (249): it eats
+/// something other than energy, and every product is at its cap with nothing to take it:
+/// no pad with room for it, and nothing eating it ([`eaten`]). [`Generalist::idle_makers`]
+/// idles it.
+fn glutted(v: &View, b: &BuildingView) -> bool {
+    !b.produces.is_empty() && b.upkeep.keys().any(|r| r != "energy") && b.produces.keys().all(|r| at_cap(v, r) && !super::pad_takes(v, r) && !eaten(v, r))
+}
+
+/// Whether something draws on `res` as it runs: an owned building's upkeep, a command a
+/// seated program runs (Dream's He-3, Theorize's science), an open project's funding rate,
+/// the pads' fuel while a pad runs, or science (research).
+fn eaten(v: &View, res: &str) -> bool {
+    res == "science"
+        || (res == super::planner::model::FUEL && v.pads.iter().any(|x| x.active))
+        || v.buildings.iter().any(|x| x.owned > 0 && x.upkeep.contains_key(res))
+        || v.projects.iter().any(|x| x.unlocked && !x.completed && x.rates.get(res).is_some_and(|q| *q > Fx::ZERO))
+        || v.programs.iter().filter(|x| x.processors > 0).flat_map(|x| x.entries.iter().filter_map(|e| e.command_id())).any(|id| v.commands.iter().any(|c| c.id == id && c.costs.contains_key(res)))
 }
 
 /// The input whose makers cover the least of its use, under [`COVER`] percent, that an

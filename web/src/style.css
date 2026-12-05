@@ -404,16 +404,27 @@ ul.plain {
   text-overflow: ellipsis;
   font-variant-numeric: tabular-nums;
 }
+/* The calendar, one line (249): "Timeline 1 · 2125, day 354 · Run 5 · 74.0 years until
+   arrival" (before the reveal "Year 2, day 40 · Run 3"). A fixed width, as every slot: room
+   for "Timeline 12 · 2199, day 365 · Run 99 · retire now: back online 2199" (the retire
+   hover's text in place of the arrival), "Year 100, day 365 · Run 99" before the reveal. */
+.status > .status-when {
+  width: 190px;
+  padding-right: 10px;
+  border-right: 1px solid var(--line);
+}
+.status > .status-when.revealed {
+  width: 440px;
+}
+.status-sep {
+  color: var(--muted);
+  white-space: pre;
+}
 .status-day {
   font-weight: 600;
-  /* "Year 100, day 365" whole (a late career's year passes 9; 134). */
-  width: 136px;
 }
 .status-run {
-  width: 72px;
   color: var(--muted);
-  border-right: 1px solid var(--line);
-  padding-right: 10px;
 }
 .status > .status-label {
   width: 60px;
@@ -434,15 +445,17 @@ ul.plain {
   color: var(--accent-text);
 }
 /* Under 1600 px the toolbar didn't fit beside the bars (227: "Click through" past the
-   window's edge at 1280, the boredom bar's label cut): with it on, the rates narrow and its
-   selects lose their words (each select's title still names it). */
+   window's edge at 1280, the boredom bar's label cut): with it on, the rates narrow. */
 @media (max-width: 1599px) {
   /* Room for "−12.5/day (short)". */
   .status:has(> .autoplay) .status-rate {
     width: 132px;
   }
-  .autoplay .ap-word {
-    display: none;
+  /* "Timeline 1 · 2125, day 354 · Run 12 · 74.0 years until arrival" whole (249: at 440 px
+     the bars' labels were cut at 1280); a longer line (the retire hover, a super timeline)
+     ends in an ellipsis. */
+  .status > .status-when.revealed {
+    width: 380px;
   }
 }
 .status-rate {
@@ -2743,16 +2756,6 @@ button.go:hover:not(:disabled) {
   display: block;
   max-width: 360px;
   margin: 4px 0 8px;
-}
-.calendar-strip {
-  background: var(--banner);
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--accent);
-  border-radius: 4px;
-  padding: 3px 8px;
-  margin: 0 0 8px;
-  font-size: 13px;
-  text-align: center;
 }
 /* The timeline records' strip (216, Saga.tsx): one row of what passes down. */
 .records-strip {

@@ -17,7 +17,7 @@ view answers how much time is left and what retiring now costs. Years only on sc
 - **Retire preview:** hovering (or focusing) any Retire button in the game, the view's or the
   Retirement panel's, draws a ghost hatched gap from now to the year it comes back online and
   switches the header to the figures after retiring ("2134 → 2139 · … · back online 2139").
-  The calendar strip in the left column adds "retire now: back online <year>" meanwhile, so
+  The bottom bar's calendar shows "retire now: back online <year>" in place of the arrival meanwhile, so
   the preview shows with the view closed too (243's default).
 - **The run bar,** full width, from 2100 to the arrival: runs solid (the current one in the
   accent), retirement gaps hatched and labeled with their years, Now and arrival markers. In

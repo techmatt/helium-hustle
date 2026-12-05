@@ -1,5 +1,5 @@
 // The later acts' panels (DRAFT, 042; docs/arc.md): Meta (the reset plan), Vault and Dyson
-// (with the outcome once won), the calendar strip and the timeline summary's body. Each shows
+// (with the outcome once won), the bottom bar's calendar and the timeline summary's body. Each shows
 // what the view's `saga` has; every number and rule comes from the engine. (The Timeline
 // view: TimelineView.tsx; Earth Tech: EarthTechView.tsx.)
 
@@ -29,37 +29,49 @@ function Head({ title }: { title: string }) {
   );
 }
 
-// ---- Calendar strip ------------------------------------------------------------
+// ---- The bottom bar's calendar (249) ------------------------------------------------
 
-/** "Timeline N · 2134 · the swarm arrives 2200 (66 years)", from Act 2 on (216: the arrival
- * date shows from Act 2's start in timeline 1 and from the first day of every later one).
- * While a Retire button is hovered (243), when a retirement now comes back online. */
-export function CalendarStrip({ v }: { v: View }) {
+const CALENDAR_TIP = 'The calendar: a day is a day; a retirement costs years';
+
+/** Whether the bottom bar's calendar shows (216: from Act 2's start in timeline 1 and from
+ * the first day of every later one). */
+export function calendarShown(v: View): boolean {
+  return v.saga.revealed && v.saga.timeline !== null;
+}
+
+/** The bottom bar's "Timeline N", before the date (249: the calendar strip folded into the
+ * bar, "Timeline 1 · 2125, day 354 · Run 5 · 74.0 years until arrival"). */
+export function CalendarHead({ v }: { v: View }) {
+  const t = v.saga.timeline;
+  if (!calendarShown(v) || !t) return null;
+  return (
+    <span class="status-timeline" data-testid="calendar-strip" title={CALENDAR_TIP}>
+      {t.super_timeline ? 'Super timeline' : 'Timeline'} <b data-testid="calendar-timeline">{t.number}</b>
+    </span>
+  );
+}
+
+/** The bottom bar's "74.0 years until arrival", after the run. While a Retire button is
+ * hovered (243), when a retirement now comes back online instead. */
+export function CalendarArrival({ v }: { v: View }) {
   const g = v.saga;
-  const t = g.timeline;
   const retiring = useRetireHover();
-  if (!g.revealed || !t) return null;
-  const head = `${t.super_timeline ? 'Super timeline' : 'Timeline'} ${t.number}`;
+  if (!calendarShown(v)) return null;
   const left = g.days_left ?? 0;
   return (
-    <div class="calendar-strip" data-testid="calendar-strip" title="The calendar: a day is a day; a retirement costs years">
-      {head} · <b data-testid="calendar-year">{g.year}</b> ·{' '}
-      {g.victory ? (
+    <span class="status-arrival" title={CALENDAR_TIP}>
+      {retiring && g.back_online_year !== null ? (
+        <span class="calendar-retire" data-testid="calendar-retire">
+          retire now: back online {g.back_online_year}
+        </span>
+      ) : g.victory ? (
         'the swarm is gone'
       ) : left > 0 ? (
-        <span data-testid="calendar-arrival">
-          the swarm arrives {g.arrival_year} ({span(left, g.days_per_year)})
-        </span>
+        <span data-testid="calendar-arrival">{span(left, g.days_per_year)} until arrival</span>
       ) : (
         <span class="neg">the swarm is here</span>
       )}
-      {retiring && g.back_online_year !== null && (
-        <span class="calendar-retire" data-testid="calendar-retire">
-          {' '}
-          · retire now: back online {g.back_online_year}
-        </span>
-      )}
-    </div>
+    </span>
   );
 }
 

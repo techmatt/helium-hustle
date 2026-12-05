@@ -11,7 +11,7 @@ split from [sim.md](sim.md) (188).
   work: no stale marks or warnings in reports, no regenerating after rules changes.
   The debug autopilot's drivers (Accelerate) stay the expert's: they chase side content and
   later acts the generalist does not play. *Defaults (221, open):* "expert" is the live
-  autoplay's fourth toolbar choice, last and
+  the autoplayer's fourth Player choice, last and
   never the default; the judge's tiers are the generalist too. The hands-off measure's
   pre-`if` player stays the expert at medium's looks: on the generalist its loadout's run 2
   never researches (it needs the Blueprint Archive the expert finishes in run 1), a red

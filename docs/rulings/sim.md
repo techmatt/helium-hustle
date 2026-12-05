@@ -82,7 +82,7 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   ([agents.md](../agents.md), *Roster*).
 - **Set current quest (Matt, 2026-11-29; 173).** A debug dropdown (Cheats on) of every main
   quest in chain order. A pick starts a fresh career that the skilled player (`agents::skilled`,
-  the generalist since 221, whatever the toolbar's Player; *default, 191:* committed to the
+  the generalist since 221, whatever the autoplayer's Player; *default, 191:* committed to the
   Nationalist) plays headless, no boost, until that quest is
   current (autopilot target `current:<quest>`), with a progress line. Where it stalls short
   (`STALL` days with no main quest done), the game is taken from the day it last finished
@@ -107,13 +107,14 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   same checkpoint, seed and override to be read beside it. *Defaults (193):* an override is
   a cheat action in the game's state; a stale one that loads plays as this build's save.
 - **The live autoplayer (Matt, 2026-11-28; 158).** A sim player Matt hands his live game to
-  and takes back (web/README.md, *The autoplayer*): a debug toolbar in the bottom bar, cheats
-  on only: On/Off, Player (casual, medium, skilled: the generalist, 221; then expert, last
+  and takes back (web/README.md, *The autoplayer*), cheats on only: On/Off and Click through
+  on the bottom bar, its settings in Options' Autoplayer section (Matt, Dec 4; 249): Player (casual, medium, skilled: the generalist, 221; then expert, last
   and never the default, on its stored strategies with no rollouts, 197; *default:* with no
   ideology, the Nationalist, every tier since 200), Ideology (none or an axis, the axis it commits to); more
   parameters may come. It plays live at the speed set, through the UI's action path, with
   no stop conditions, waiting while a modal is open. Off saves a named checkpoint that
-  reloads. It writes its own programs into the loadouts (its tooltip says so). The
+  reloads. It writes its own programs into the loadouts and sets how many of each building run
+  (249: the generalist idles a glutted maker; its tooltip says so). The
   player runs in wasm through `hh-wasm`, no agent logic in TypeScript. One bot: the autopilot shares its seat. Its moves are tagged `by: autoplayer`;
   `vs-human` reads a mixed career as human only from where Matt took over. *Defaults
   (158):* not marked `accelerated`; Off after a reload; the 10 newest checkpoints kept.

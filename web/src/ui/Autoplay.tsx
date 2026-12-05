@@ -1,7 +1,8 @@
 // The live autoplayer's toolbar (debug, cheats on; Matt, 2026-11-28): in the bottom bar,
-// On/Off and one select per parameter the engine lists (`autoplayer_info`), so a new
-// parameter needs no code here; Click through (219), off by default, presses on through the
-// screens that hold the clock. And the named checkpoints Off saves, in Options.
+// On/Off and Click through (219, off by default: presses on through the screens that hold the
+// clock). In Options (249), its settings: one select per parameter the engine lists
+// (`autoplayer_info`), so a new parameter needs no code here; and the named checkpoints Off
+// saves.
 
 import { useState } from 'preact/hooks';
 import { engine } from '../engine';
@@ -16,7 +17,7 @@ const CLICK_TIP =
 const TIP =
   'Autoplayer: a sim player plays this game live, at the speed set, until switched off; ' +
   'it waits while a popup, the run summary or a fall is open, unless Click through is on. It writes its own programs into the ' +
-  'loadouts, so yours there get overwritten. Off saves a named checkpoint (Options, Checkpoints).';
+  'loadouts, so yours there get overwritten, and sets how many of each building run. Off saves a named checkpoint (Options, Checkpoints).';
 
 let info: ReturnType<typeof engine.autoplayerInfo> | null = null;
 
@@ -28,22 +29,6 @@ export function AutoplayBar({ s }: { s: Store }) {
       <button type="button" id="autoplay-toggle" class={autoplay.on ? 'on' : ''} onClick={() => setAutoplay(!autoplay.on)}>
         Autoplay {autoplay.on ? 'On' : 'Off'}
       </button>
-      {info.params.map((p) => (
-        <label key={p.id} title={p.label}>
-          <span class="ap-word">{p.label} </span>
-          <select
-            id={`autoplay-${p.id}`}
-            value={autoplay.params[p.id]}
-            onChange={(e) => setAutoplayParam(p.id, (e.target as HTMLSelectElement).value)}
-          >
-            {p.options.map((o) => (
-              <option key={o.id} value={o.id} title={o.says}>
-                {o.id.charAt(0).toUpperCase() + o.id.slice(1)}
-              </option>
-            ))}
-          </select>
-        </label>
-      ))}
       <label title={CLICK_TIP}>
         <input
           type="checkbox"
@@ -54,6 +39,36 @@ export function AutoplayBar({ s }: { s: Store }) {
         Click through
       </label>
     </span>
+  );
+}
+
+/** Options' Autoplayer settings (249: moved off the bottom bar, which keeps On/Off and Click
+ * through): one select per parameter the engine lists (Player, Ideology). */
+export function AutoplaySettings({ s }: { s: Store }) {
+  info ??= engine.autoplayerInfo();
+  void s.version;
+  return (
+    <div class="autoplay-settings" data-testid="autoplay-settings">
+      <p class="muted small">On/Off and Click through are on the bottom bar. A change here applies at once while it plays.</p>
+      <p>
+        {info.params.map((p) => (
+          <label key={p.id} title={p.label} class="opt-row">
+            {p.label}{' '}
+            <select
+              id={`autoplay-${p.id}`}
+              value={autoplay.params[p.id]}
+              onChange={(e) => setAutoplayParam(p.id, (e.target as HTMLSelectElement).value)}
+            >
+              {p.options.map((o) => (
+                <option key={o.id} value={o.id} title={o.says}>
+                  {o.id.charAt(0).toUpperCase() + o.id.slice(1)}
+                </option>
+              ))}
+            </select>{' '}
+          </label>
+        ))}
+      </p>
+    </div>
   );
 }
 
