@@ -163,8 +163,17 @@ pub struct WaveFight {
     pub fingerprint: String,
 }
 
-/// One timeline's swarm scouts, its intel and Earth's warships (225, scouts.md). Site
-/// numbers index the battle config's `sites`; days are calendar days.
+/// A place round Earth in the battle field's units, Earth at the origin (241: scouts and
+/// warships move between points, no named sites).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Point {
+    pub x: Fx,
+    pub y: Fx,
+}
+
+/// One timeline's swarm scouts, its intel and Earth's warships (225, scouts.md). Places
+/// are points round Earth (241); days are calendar days.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Swarm {
@@ -197,8 +206,8 @@ pub struct Swarm {
     pub ships: Vec<Warship>,
 }
 
-/// A scout here now. It is at `site` from day `land` (on its way from `from` since
-/// `depart` before that) and jumps on day `leave`.
+/// A scout here now. It is at point `at` from day `land` (on its way from `from` since
+/// `depart` before that) and darts to a new point on day `leave`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Scout {
@@ -209,8 +218,8 @@ pub struct Scout {
     pub hull: Fx,
     pub max_hull: Fx,
     pub arrived: u64,
-    pub from: u32,
-    pub site: u32,
+    pub from: Point,
+    pub at: Point,
     pub depart: u64,
     pub land: u64,
     pub leave: u64,
@@ -228,15 +237,15 @@ pub struct ScoutGone {
     pub outcome: String,
 }
 
-/// One of Earth's warships: at `site` from day `land` (on its way from `from` since
-/// `depart` before that), after scout `target`.
+/// One of Earth's warships: at point `at` from day `land` (on its way from `from` since
+/// `depart` before that), after scout `target`; with none, home at Earth (the origin).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Warship {
     /// Its row in the battle config's ships.
     pub kind: String,
-    pub from: u32,
-    pub site: u32,
+    pub from: Point,
+    pub at: Point,
     pub depart: u64,
     pub land: u64,
     pub target: Option<u32>,

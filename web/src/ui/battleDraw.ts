@@ -633,8 +633,9 @@ function drawSpawn(ctx: CanvasRenderingContext2D, e: Extract<Effect, { t: 'spawn
   ctx.globalAlpha = 1;
 }
 
-/** The field's backdrop, Earth and the Moon, and a unit type's silhouette, for the space
- * battle screen (225, `SpaceView`), which draws the calendar's scouts and warships. */
+/** The field's backdrop and a unit type's silhouette (a sprite's stand-in until its art
+ * loads), for the Space screen (`spaceDraw.ts`), which draws the calendar's scouts and
+ * warships. */
 export function drawBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number): void {
   ctx.fillStyle = '#04060c';
   ctx.fillRect(0, 0, w, h);
@@ -647,7 +648,6 @@ export function drawBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number
   }
   ctx.globalAlpha = 1;
 }
-export { drawEarth, drawMoon };
 export function drawUnit(ctx: CanvasRenderingContext2D, defIdx: number, s: number, px: number, now: number, id: number): void {
   drawShape(ctx, DEFS[defIdx], s, px, now, id);
 }

@@ -115,8 +115,10 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   skilled are the generalist, plain heuristics with no stored strategy. The full lane
   rebuilds stale debug checkpoints into the tree (commit them with the change); a change to
   a player's play under the same spec isn't seen as stale, so rebuild by hand
-  (`cargo run --release -p hh-sim -- checkpoints make`, docs/checkpoints.md). The
-  expert's stored strategies are re-searched only when Matt asks
+  (`cargo run --release -p hh-sim -- checkpoints make`, docs/checkpoints.md). A
+  `configs/baseline.json` change leaves them stale until then, and the page's Set current
+  quest stays on a new game: a browser check before the full lane runs `checkpoints make`
+  first. The expert's stored strategies are re-searched only when Matt asks
   ([docs/strategies.md](docs/strategies.md)).
 - **A param** added, removed or re-ranged: `cargo run -q --release -p hh-sim -- params
   --write` regenerates the `docs/rules/` param tables.

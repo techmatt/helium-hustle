@@ -50,7 +50,7 @@ mod trade;
 
 pub use self::projects::{condition_text, ProjectDoneView, ProjectView};
 pub use saga::SagaView;
-pub use swarm::{ScoutView, SiteView, SwarmView, WarshipView};
+pub use swarm::{AreaView, ScoutView, SwarmView, WarshipView};
 pub use self::earth_tech::{EarthTechView, TechPartView, TrackView, UpgradeView};
 pub use self::cortex::{CortexView, NodeView, Pending, SetupSlot, TheoremView};
 pub use shown::Shown;

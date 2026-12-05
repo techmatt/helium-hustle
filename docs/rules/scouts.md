@@ -26,15 +26,20 @@ drawn number of days later, `wave_gap_min_years` to `wave_gap_max_years` years; 
 or after the arrival's day. A wave's size is drawn, `wave_min` to `wave_max`, but timeline 1's
 first wave, which is always `first_wave_size` (a single scout). Each scout's type
 is drawn evenly from the `scout_from` types whose year has come (Surveyors from 2180), and each
-takes its own site: drawn from the battle config's `sites` that no scout here holds or heads
-for, or with none free, from those no scout of its wave holds (`wave_max` is at most the
-sites). A scout's hull is its row's.
+takes its own point. A scout's hull is its row's.
 
-**Movement.** A scout stays at its site for a drawn `dwell_min_days` to `dwell_max_days`, then
-jumps to another free site. A trip takes the distance over `speed × travel_per_speed` days
-(its row's battle speed), rounded up, at least one; under way, a scout can't be hit. A scout
-still here `escape_years` after it came **teleports away** (first thing in the day, so a
-wave that day finds its site free).
+**Points** (241: no named places). Places are points in the battle field's units, Earth at the
+origin. A scout's point is drawn in whole units from the box `area_half_width` either side of
+Earth and `area_half_height` above and below it, at least `area_clear` from Earth's center, at
+least `dart_min` from the scout's last point and at least `scout_spacing` from every other
+scout's; after 64 draws it settles for the first that kept clear of Earth and of its last
+point, else the first clear of Earth.
+
+**Movement.** A scout stays at its point for a drawn `dwell_min_days` to `dwell_max_days`,
+then darts to a new one. A trip takes the distance over `speed × travel_per_speed` days (its
+row's battle speed), rounded up, at least one; under way, a scout can't be hit. A scout still
+here `escape_years` after it came **teleports away** (first thing in the day). The screen
+draws a dwelling scout drifting slowly round its point (display only).
 
 **Earth concern** (226) is a bar of `concern_max`. It appears in timeline 1 the day the first
 wave comes (with the battle screen), and in every later timeline on its first day (2100); it
@@ -55,19 +60,20 @@ cost[t]` (`configs/battle.json`, every weight a placeholder), `m_t = 1 + track_b
 points of the Earth Tech track whose upgrade opens t` (1 for the start's Picket and Cutter;
 `battle::fleet::draw`). So cheap ships come more often than dear ones, and as tracks advance
 and open types, the start's pair is crowded out. The drawn ship waits (`Swarm::next`) until
-the points cover its `cost`, then is built at the first site (low orbit) at its row's full
+the points cover its `cost`, then is built at home (Earth, the origin) at its row's full
 hull, and the next is drawn. The fleet is cumulative. **Shipyards** are display only:
 `max(1, round(K × fill × yard_years / the next ship's cost))`.
 
 **Targeting** is automatic; the player never directs a ship. A ship keeps its scout while it
 lives; a free ship takes the scout here with the fewest ships (the earliest on a tie), so a
-wave splits the fleet. A ship at rest away from its scout's site (where it is, or heads) sets
-off, by its own speed as above; a ship under way finishes its leg first.
+wave splits the fleet. A ship at rest away from its scout's point (where it is, or heads)
+sets off, by its own speed as above; one with no scout here goes home; a ship under way
+finishes its leg first.
 
-**Fire.** Each warship at rest at a landed scout's site takes off its hull a day: its attacks'
+**Fire.** Each warship at rest at its landed scout's point takes off its hull a day: its attacks'
 strength over their targets (a second's fire on one target), times `warships.combat_strength`
 and `fight_seconds_per_day` and its counter on the scout's type, and by each damage pair it
-takes whose other type is also at the site (238; positions aside), all divided by the swarm's
+takes whose other type is also fighting that scout (238; positions aside), all divided by the swarm's
 strength (`battle::coarse_hit`, the battle's own numbers at a coarse step). A scout at 0 is
 destroyed. Scouts never fire back, so a
 warship's hull only falls at the arrival.
@@ -112,8 +118,13 @@ None: scouts, production and targeting run on their own.
 | `wave_max` | 4 | 1 to 20 | The most scouts in a wave. |
 | `first_wave_size` | 1 | 1 to 20 | Timeline 1's first wave is this many scouts, never drawn. |
 | `scout_from` | scout 2160, surveyor 2180 | 0 to 100000 | Each scout type (a scout row of the battle config) and the year it can first come; a wave's scouts each take one of the types come by then, evenly. |
-| `dwell_min_days` | 60 | 1 to 100000 | The fewest days a scout stays at a site before it jumps (drawn). |
-| `dwell_max_days` | 150 | 1 to 100000 | The most days a scout stays at a site. |
+| `dwell_min_days` | 60 | 1 to 100000 | The fewest days a scout stays at its point before it darts to another (drawn). |
+| `dwell_max_days` | 150 | 1 to 100000 | The most days a scout stays at its point. |
+| `area_half_width` | 720 | 1 to 100000 | A scout's points are drawn from a box round Earth this many field units either side of it. |
+| `area_half_height` | 500 | 1 to 100000 | The box's field units above and below Earth. |
+| `area_clear` | 340 | 0 to 100000 | A scout's point is at least this many field units from Earth's center (clear of its disc as drawn). |
+| `dart_min` | 420 | 0 to 100000 | A scout darts to a point at least this many field units from its last. |
+| `scout_spacing` | 220 | 0 to 100000 | A new point is at least this many field units from every other scout's, where the box has room. |
 | `escape_years` | 7 | 1 to 1000 | A scout not destroyed this many years after it came teleports away. |
 | `intel_per_scout_day` | 1 | 0 to 1000000 | Intel each scout alive adds a day. |
 | `intel_per_rank` | 5475 | 0.000001 to 1000000000 | Intel per rank: the rank is intel over this, rounded down. |
@@ -126,14 +137,14 @@ None: scouts, production and targeting run on their own.
 | `ship_points_per_year` | 1200 | 0 to 1000000000 | Earth industry's ship points a year, before its Earth Tech (warship output is this times concern's fill). |
 | `ship_points_per_track` | industry 1 | 0 to 1000000 | Ship points a year added per point of each named Earth Tech track (Earth industry). |
 | `yard_years` | 4 | 0.000001 to 1000 | Display: years a shipyard takes per ship; shipyards shown = warship output a year (after concern) x this / the next ship's cost. |
-| `fight_seconds_per_day` | 0.0075 | 0 to 86400 | A calendar day at a scout's site is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second). |
+| `fight_seconds_per_day` | 0.0075 | 0 to 86400 | A calendar day at a scout's point is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second). |
 | `travel_per_speed` | 0.35 | 0.000001 to 1000000 | Field units a calendar day per unit of a unit's battle speed. |
 <!-- /params -->
 
 ## Content
 
-`configs/battle.json`: the `scout` and `surveyor` enemy rows, the 7 `sites` (low orbit, high
-orbit, L1, the Moon, L2, L4, L5) and `warships` (combat strength, the start's types, the
-production draw's placeholder weights and track boost); `content/scenes.json`:
-`scouts_first`, `scouts_return`, `scouts_wave`; `content/nav.json`: the `space` tile. Fixed in
-code (`scouts.rs`): the `scouts_seen` flag and new ships at the first site.
+`configs/battle.json`: the `scout` and `surveyor` enemy rows and `warships` (combat
+strength, the start's types, the production draw's placeholder weights and track boost);
+`content/scenes.json`: `scouts_first`, `scouts_return`, `scouts_wave`; `content/nav.json`: the
+`space` tile. Fixed in code (`scouts.rs`): the `scouts_seen` flag, home at the origin, and a
+point's 64 draws (a search bound).

@@ -95,7 +95,7 @@ fn read() {
             for _ in 0..n {
                 let kind = crate::battle::fleet::draw(cfg, &open, &mut stream).unwrap();
                 let hull = arrival::full_hull(&kind);
-                t.swarm.ships.push(crate::state::Warship { kind, from: 0, site: 0, depart: 0, land: 0, target: None, hull });
+                t.swarm.ships.push(crate::state::Warship { kind, from: scouts::HOME, at: scouts::HOME, depart: 0, land: 0, target: None, hull });
             }
             r.apply(&mut g, &Action::Cheat { cheat: Cheat::ToArrival }).unwrap();
             println!("{n:>4} ships seed {seed}: {}", waves(&r, &mut g).join(" | "));

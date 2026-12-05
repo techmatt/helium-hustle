@@ -1,7 +1,7 @@
 //! The swarm's scouts, its intel and Earth's warships (docs/rules/scouts.md): what the
-//! space battle screen and the adversary panel's Swarm card draw. Positions are the
-//! battle config's sites; a unit under way is drawn between `from` and `site` by the
-//! calendar day (the client's tween, no rule).
+//! space battle screen and the adversary panel's Swarm card draw. Positions are points
+//! round Earth (241), in the battle field's units with Earth at the origin; a unit under
+//! way is drawn between `from` and `at` by the calendar day (the client's tween, no rule).
 
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -10,7 +10,7 @@ use crate::battle;
 use crate::fx::Fx;
 use crate::modules::{arrival, earth_tech, scouts};
 use crate::rules::Rules;
-use crate::state::{GameState, ScoutGone, WaveFight};
+use crate::state::{GameState, Point, ScoutGone, WaveFight};
 
 #[derive(Debug, Clone, Serialize)]
 pub struct SwarmView {
@@ -52,7 +52,9 @@ pub struct SwarmView {
     /// The warship types production may build now (232: the start's and those Earth Tech
     /// opened), in the battle config's order.
     pub open: Vec<String>,
-    pub sites: Vec<SiteView>,
+    /// The box scouts' points are drawn from (the screen frames it whole) and Earth's
+    /// clear disc in it, in field units.
+    pub area: AreaView,
     pub scouts: Vec<ScoutView>,
     pub ships: Vec<WarshipView>,
     pub gone: Vec<ScoutGone>,
@@ -74,11 +76,10 @@ pub struct ArrivalView {
 }
 
 #[derive(Debug, Clone, Serialize)]
-pub struct SiteView {
-    pub id: String,
-    pub name: String,
-    pub x: Fx,
-    pub y: Fx,
+pub struct AreaView {
+    pub half_width: i64,
+    pub half_height: i64,
+    pub clear: i64,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -92,12 +93,14 @@ pub struct ScoutView {
     pub arrived: u64,
     /// The calendar day it teleports away unless destroyed first.
     pub escapes: u64,
-    pub from: u32,
-    pub site: u32,
+    pub from: Point,
+    pub at: Point,
     pub depart: u64,
     pub land: u64,
     pub leave: u64,
-    /// Warships at rest at its site now, and the hull they take off it a day (after intel).
+    /// Warships after it now, those fighting it (at rest at its point, it landed), and
+    /// the hull they take off it a day (after intel).
+    pub hunters: u32,
     pub ships_here: u32,
     pub damage_per_day: Fx,
 }
@@ -105,8 +108,8 @@ pub struct ScoutView {
 #[derive(Debug, Clone, Serialize)]
 pub struct WarshipView {
     pub kind: String,
-    pub from: u32,
-    pub site: u32,
+    pub from: Point,
+    pub at: Point,
     pub depart: u64,
     pub land: u64,
     pub target: Option<u32>,
@@ -137,9 +140,8 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         .scouts
         .iter()
         .map(|s| {
-            let here: Vec<&crate::state::Warship> =
-                sw.ships.iter().filter(|w| s.land <= d && w.land <= d && w.site == s.site).collect();
-            let hit = scouts::site_hit(r, &here, &s.kind);
+            let here = scouts::hunters_here(&sw.ships, s, d);
+            let hit = scouts::hunters_hit(r, &here, &s.kind);
             ScoutView {
                 number: s.number,
                 kind: s.kind.clone(),
@@ -150,10 +152,11 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
                 arrived: s.arrived,
                 escapes: s.arrived + scouts::escape_days(r),
                 from: s.from,
-                site: s.site,
+                at: s.at,
                 depart: s.depart,
                 land: s.land,
                 leave: s.leave,
+                hunters: sw.ships.iter().filter(|w| w.target == Some(s.number)).count() as u32,
                 ships_here: here.len() as u32,
                 damage_per_day: hit / strength,
             }
@@ -189,7 +192,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         shipyards: scouts::shipyards(r, g),
         fleet,
         open: earth_tech::open_ships(g),
-        sites: cfg.sites.iter().map(|s| SiteView { id: s.id.clone(), name: s.name.clone(), x: s.x, y: s.y }).collect(),
+        area: AreaView { half_width: p.area_half_width, half_height: p.area_half_height, clear: p.area_clear },
         scouts: scouts_view,
         ships: sw
             .ships
@@ -197,7 +200,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
             .map(|w| WarshipView {
                 kind: w.kind.clone(),
                 from: w.from,
-                site: w.site,
+                at: w.at,
                 depart: w.depart,
                 land: w.land,
                 target: w.target,

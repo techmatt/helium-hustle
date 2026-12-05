@@ -164,7 +164,7 @@ Lunar Cartography on 3172 alone). The quick read is the three tiers' careers sid
 a career in release.
 
 - **Main, or any commit:** `python scripts/baseline.py <rev>` extracts it (`git archive`, no
-  worktree registered) to `out/baseline/<sha>/`, builds its release `hh-sim` in its own
+  worktree registered) to `out/baseline/<sha>/` (the 7-character short sha), builds its release `hh-sim` in its own
   target dir and prints the copy's root and binary: run the binary from that root. It sees
   committed files only.
 - **New rules, old agents:** `python scripts/baseline.py HEAD --agents-from main` lays main's

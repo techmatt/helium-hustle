@@ -152,17 +152,28 @@ read (repair and production between waves): [scaffold.md](../scaffold.md), *Arri
   scale, min(width, height) / 2 / zoom (`battleDraw.ts`), never under its `minSize` (times the
   battle's floor); so a small ship's painted detail is mostly lost at rest zoom.
 
-## The Space screen (225, placeholder)
+## The Space screen (225; reworked in 241)
 
-`SpaceView.tsx`, a takeover; the game runs on behind. First Contact's slides end on it; after
-that the `space` nav tile (from the career's first scout) and the left column's swarm row
-(while scouts are here) open it. It draws the engine's `swarm` view on the calendar: the
-battle config's `sites` round Earth and the Moon, each scout (pulsing, a hull bar) and each
-warship at its site or tweened along its trip, turned toward its target. The side panel:
-intel, its rank and the swarm's strength; each scout's site, hull, damage a day and years
-until it teleports away; Earth concern's bar (226: concern, its fill, its gain a day);
-Earth industry's ship points a year with the concern-reduced output in parentheses, the
-next ship, the shipyards (display only) and the fleet by type; the scouts gone. Nothing on it is an action: targeting is automatic.
+`SpaceView.tsx` (the panel) and `spaceDraw.ts` (the field), a takeover; the game runs on
+behind. First Contact's slides end on it; after that the `space` nav tile (from the career's
+first scout) and the left column's swarm row (while scouts are here) open it. **One fixed,
+close framing** (Matt, 241): the scouts' whole area (`area_half_width` by `area_half_height`
+round Earth, a small margin past it) fills the canvas; Earth in the middle at most of the
+area's clear disc, the Moon to its upper right; no camera moves, no labelled places. **The
+picked art** (`src/assets/space/<id>.webp`: `space_art` for Earth, the Moon and Earth's 8 ships,
+`swarm_art` for the swarm's 5 types; cut by `experiments/results/241_space_view_rework/
+cut_sprites.py`), units drawn 1.15 times 240's display ratio to Earth; the vector silhouette stands in
+until a sprite loads. It draws the engine's `swarm` view on the calendar, tweened by a
+fractional day (the time since the day last moved, display only): a dwelling scout drifting
+slowly round its point, a darting one with a trail (trips bow round Earth), its hull bar; ships parked in turning
+rings round Earth at home, flying out along their trips facing their way, ringed round the
+scout they fight with flickering fire in their type's color, a hull bar when hurt. The side
+panel's essentials: years to the arrival (the year beside it), the arrival's wave once begun,
+Earth concern's bar (its math on hover), Earth's fleet as each type's art with its count (the
+type and what it does on hover), and the scouts here (art, hull, fighting or on the way;
+damage a day and time to teleport on hover). A **Details** checkbox (kept per browser) adds
+intel, concern's growth, production (industry, output, next ship, shipyards, open types), the
+timeline's counts and the scouts gone. Nothing on it is an action: targeting is automatic.
 The Adversaries panel's Swarm card shows intel and the scouts.
 
 ## Integration (Matt's to decide, but where 216 and 225 set it)

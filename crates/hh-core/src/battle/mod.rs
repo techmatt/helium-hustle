@@ -2,9 +2,9 @@
 //! rules play it (232): each of the arrival's waves is one battle of one wave (the
 //! `arrival` module), whose start the timeline records and the view replays; the
 //! cheats-only mock (through hh-wasm) and `hh-sim battle` play every wave in turn. The
-//! game's rules also read its config's rows ([`shipped`]): the scouts, Earth's warships and
-//! the sites of the calendar's scout fight (225, the `scouts` module, at a day's coarse
-//! step: [`coarse_hit`]). Spec: docs/ui/battle.md.
+//! game's rules also read its config's rows ([`shipped`]): the scouts and Earth's warships
+//! of the calendar's scout fight (225, the `scouts` module, at a day's coarse step:
+//! [`coarse_hit`]). Spec: docs/ui/battle.md.
 //!
 //! The field is a plane with Earth at the origin. Humanity's ships start splayed in rings
 //! round Earth (`formation`); enemies arrive in waves at the field's edge. Each tick every
@@ -131,7 +131,7 @@ impl Rules {
 }
 
 /// The battle config the game plays (225): `configs/battle.json`, built in. The game's
-/// rules read its rows (the scouts, Earth's warships, the sites) through this, so a unit
+/// rules read its rows (the scouts, Earth's warships) through this, so a unit
 /// type has one home whether it fights on the calendar or in the battle. The mock and
 /// `hh-sim battle` may still load another file for their own experiments.
 pub fn shipped() -> &'static Rules {
@@ -338,7 +338,7 @@ pub fn new_battle(rules: &Rules, start: &BattleStart) -> Result<Battle, String> 
 /// it deals `strength × seconds / targets` (its strength is spread over `targets`, and only
 /// one is there); repair deals nothing. The target is enemy type `target`: the ship's
 /// counter on it applies (238), and each damage pair it takes whose `from` type is in
-/// `beside` (the types at its site, this ship's among them; positions aside) multiplies it. The swarm's strength is
+/// `beside` (the types fighting the same scout, this ship's among them; positions aside) multiplies it. The swarm's strength is
 /// the caller's (it makes the target that much tougher).
 pub fn coarse_hit(rules: &Rules, ship: &str, target: &str, beside: &[&str], combat_strength: Fx, seconds: Fx) -> Fx {
     let Some(d) = rules.def_index(ship).map(|d| &rules.defs[d]) else { return Fx::ZERO };

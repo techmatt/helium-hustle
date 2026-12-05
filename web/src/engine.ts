@@ -1148,8 +1148,14 @@ export interface WaveFight {
   fingerprint: string;
 }
 
-/** `hh_core::view::SwarmView` (225, docs/rules/scouts.md): site numbers index `sites`;
- * days are calendar days (a unit under way is between `from` and `site`). */
+/** A point round Earth in the battle field's units, Earth at the origin (241). */
+export interface Point {
+  x: Fx;
+  y: Fx;
+}
+
+/** `hh_core::view::SwarmView` (225, docs/rules/scouts.md): places are points round Earth
+ * (241); days are calendar days (a unit under way is between `from` and `at`). */
 export interface SwarmView {
   day: number;
   days_per_year: number;
@@ -1179,9 +1185,11 @@ export interface SwarmView {
   fleet: Record<string, number>;
   /** The types production may build now (232: the start's and those Earth Tech opened). */
   open: string[];
-  sites: { id: string; name: string; x: Fx; y: Fx }[];
+  /** The box scouts' points are drawn from (the screen frames it whole) and Earth's clear
+   * disc in it, in field units. */
+  area: { half_width: number; half_height: number; clear: number };
   scouts: ScoutView[];
-  ships: { kind: string; from: number; site: number; depart: number; land: number; target: number | null; hull: Fx; max_hull: Fx }[];
+  ships: WarshipView[];
   gone: ScoutGone[];
   /** The battle at the arrival (232): begun, the next wave's day, the waves in all, the
    * calendar's repair and the gap, each wave fought. */
@@ -1197,13 +1205,26 @@ export interface ScoutView {
   max_hull: Fx;
   arrived: number;
   escapes: number;
-  from: number;
-  site: number;
+  from: Point;
+  at: Point;
   depart: number;
   land: number;
   leave: number;
+  /** Warships after it, and those fighting it now (at rest at its point, it landed). */
+  hunters: number;
   ships_here: number;
   damage_per_day: Fx;
+}
+
+export interface WarshipView {
+  kind: string;
+  from: Point;
+  at: Point;
+  depart: number;
+  land: number;
+  target: number | null;
+  hull: Fx;
+  max_hull: Fx;
 }
 
 /** `hh_core::battle::BattleResult`. */

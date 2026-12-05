@@ -74,17 +74,6 @@ pub struct EnemyType {
     pub abilities: Vec<Ability>,
 }
 
-/// A named place round Earth (225): scouts dwell at one, Earth's warships fight only
-/// at theirs. Field units, Earth at the origin.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Site {
-    pub id: String,
-    pub name: String,
-    pub x: Fx,
-    pub y: Fx,
-}
-
 /// The field: Earth at the origin, distances in the field's units.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -288,8 +277,6 @@ pub struct BattleConfig {
     pub enemies: Vec<EnemyType>,
     pub waves: Waves,
     pub fleet: FleetRules,
-    /// The named places round Earth; the first is where a new warship starts.
-    pub sites: Vec<Site>,
     pub warships: Warships,
     pub counters: Counters,
     pub pairs: Pairs,
@@ -408,18 +395,6 @@ impl BattleConfig {
         }
         if self.enemies.iter().any(|e| e.boss && e.scout) {
             errors.push("enemies: the boss is no scout".into());
-        }
-        if self.sites.len() < 2 {
-            errors.push("sites: at least two".into());
-        }
-        let mut site_ids = std::collections::BTreeSet::new();
-        for s in &self.sites {
-            if !site_ids.insert(&s.id) {
-                errors.push(format!("site {:?} appears twice", s.id));
-            }
-            if s.x.sq() + s.y.sq() > f.radius.sq() {
-                errors.push(format!("site {:?}: off the field", s.id));
-            }
         }
         if self.waves.list.is_empty() {
             errors.push("waves.list: empty".into());

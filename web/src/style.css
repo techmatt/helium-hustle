@@ -4433,12 +4433,25 @@ button.go:hover:not(:disabled) {
   flex-direction: column;
   gap: 4px;
 }
+.space-years {
+  font-size: 20px;
+}
+.space-years b {
+  font-size: 26px;
+}
 .space-scout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border-top: 1px solid var(--line);
+}
+.space-scout-body {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 4px 0;
-  border-top: 1px solid var(--line);
 }
 .space-scout-head {
   display: flex;
@@ -4453,12 +4466,34 @@ button.go:hover:not(:disabled) {
 .space-types {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 12px;
+  gap: 6px 10px;
 }
 .space-type {
   display: inline-flex;
   align-items: center;
+  gap: 2px;
+  font-weight: 600;
+}
+/* A type's picked art (241), fitted in a box so every type lines up. */
+.space-art {
+  display: inline-block;
+  object-fit: contain;
+  flex: none;
+}
+.space-art-small {
+  width: 36px;
+  height: 36px;
+}
+.space-art-big {
+  width: 48px;
+  height: 36px;
+}
+.space-details-toggle {
+  display: inline-flex;
+  align-items: center;
   gap: 4px;
+  cursor: pointer;
+  font-size: 13px;
 }
 .battle-read {
   display: flex;

@@ -4,7 +4,7 @@
 // control did (`act`, `jumpAhead`, `runAutopilot`), so the record and replay are as before.
 
 import { engine, type Action, type AutopilotTarget } from './engine';
-import { act, jumpAhead, pilotStatus, runAutopilot, stopAutopilot } from './store';
+import { act, jumpAhead, pilotStatus, runAutopilot, stopAutopilot, store } from './store';
 
 /** The autopilot's budget in days. */
 const PILOT_BUDGET = 500_000;
@@ -29,5 +29,7 @@ export function installDebugHook(): void {
     stop: (): void => stopAutopilot(),
     /** Its progress line: `{ text, running }`. */
     pilot: pilotStatus,
+    /** The engine's `swarm` view now (read only; 241's screenshot script waits on it). */
+    swarm: () => store.view?.swarm ?? null,
   };
 }

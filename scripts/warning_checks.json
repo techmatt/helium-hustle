@@ -38,6 +38,21 @@
       },
       {
         "file": "crates/hh-core/src/battle/config.rs",
+        "literal": "2",
+        "why": "a ruling, not a tunable: a `vectors` wave comes down 2 to 3 entries (Matt, 232; Pattern::entries)"
+      },
+      {
+        "file": "crates/hh-core/src/modules/scouts.rs",
+        "literal": "64",
+        "why": "a search bound, not a tunable: a scout's point takes up to 64 draws before a relaxed pick (241; the area validates roomy)"
+      },
+      {
+        "file": "crates/hh-core/src/modules/scouts.rs",
+        "literal": "2",
+        "why": "a definition, not a tunable: a box `half` either side of Earth spans 2 x half + 1 whole field units (241, draw_point)"
+      },
+      {
+        "file": "crates/hh-core/src/battle/config.rs",
         "literal": "8",
         "why": "a ruling, not a tunable: a `spread` wave comes in at 8 entries or more (Matt, 232; Pattern::entries)"
       },
@@ -45,11 +60,6 @@
         "file": "crates/hh-core/src/battle/mod.rs",
         "literal": "4",
         "why": "a definition, not a tunable: each wave entry is nudged by up to a quarter of the spacing (232), so patterns read apart"
-      },
-      {
-        "file": "crates/hh-core/src/battle/config.rs",
-        "literal": "2",
-        "why": "a validation bound, not a tunable: a scout jumps from its site to another, so the config needs at least two sites"
       },
       {
         "file": "crates/hh-core/src/modules/ideology.rs",

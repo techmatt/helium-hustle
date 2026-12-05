@@ -132,7 +132,8 @@ pub fn apply(r: &Rules, g: &mut GameState, c: &Cheat) -> Result<(), String> {
             for _ in 0..*count {
                 let kind = crate::battle::fleet::draw(cfg, &open, g.stream(crate::battle::fleet::WARSHIPS)).expect("a start type draws");
                 let hull = crate::modules::arrival::full_hull(&kind);
-                ships.push(crate::state::Warship { kind, from: 0, site: 0, depart: d, land: d, target: None, hull });
+                let home = crate::modules::scouts::HOME;
+                ships.push(crate::state::Warship { kind, from: home, at: home, depart: d, land: d, target: None, hull });
             }
             g.saga.timeline.as_mut().expect("checked").swarm.ships.extend(ships);
             // The Space screen (and its tile) shows them, scouts or none yet.
