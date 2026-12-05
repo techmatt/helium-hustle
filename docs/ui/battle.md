@@ -95,8 +95,7 @@ The enemy: **drones** (hull 36, a sting at 40), **lancers** (hull 270, a laser a
 the **mothership** (hull 2,000, laser, flak at 6 and missiles at 8, reach to 420). Waves (232,
 placeholders; a third of 232's counts since 239): a scout, 10 lancers and 30 drones at one
 point; a scout, 20 lancers and 60 drones spread over 12; a surveyor, the mothership, 40
-lancers and 90 drones down 3 vectors. Flak and missiles spread their strength over K, so they are weak on the
-mothership: that is their role, thinning the swarm. **Scouts** (225) are enemy rows marked
+lancers and 90 drones down 3 vectors. **Scouts** (225) are enemy rows marked
 `scout`, with no abilities (a check): the **Scout** (hull 400, speed 260, an amber open ring round an eye) and
 the **Surveyor** (hull 800, speed 180, bigger, orange, a second ring). Waves 1 and 2 bring a scout (wave 1's
 since 236, for a third row), wave 3 a surveyor; on the calendar they come before the arrival ([rules/scouts.md](../rules/scouts.md)).
@@ -105,22 +104,17 @@ since 236, for a third row), wave 3 a surveyor; on the calendar they come before
 
 `battle::fleet::build_fleet(cfg, {industry, combat_strength, days, unlocked, seed})`.
 
-- **Points**: industry `I` a day gives `I × d` by day `d`.
-- **Yards**: each config yard whose industry threshold `I` meets (and whose size an unlocked
-  type needs) is bought first, in order, from the points; the first small yard is free. More
-  yards, more ships building at once (a ship takes 300 days in a small yard, 900 in a big).
-- **Ships**: each drawn by production's draw ([rules/scouts.md](../rules/scouts.md),
-  *Production*; every multiplier 1 here), from `seed`'s `warships` stream.
-  Ship `k` starts on day `max(⌈(Y + C_k)/I⌉, a yard of its size free, the ship of its size
-  ahead)`, `Y` all the yards' cost and `C_k` ships 1..k; it joins when finished. Ships are
-  listed as they join, so a day's fleet is a prefix of the next day's: no ship's place, id or
-  slot moves as the fleet grows.
-- **Closed form**: while yards keep up, `N(D) ≈ (I · (D − t) − Y) / c̄` ships by day `D`,
-  `t` a ship's build time and `c̄` the drawn ships' mean cost. Combat strength multiplies
-  hull and ability strength.
+- **Points and yards** (250): industry `I` a day goes to the game's yards
+  (`fleet::yard_day`, [rules/scouts.md](../rules/scouts.md), *Production*): every ship takes
+  `warships.build_days`, drawing its cost over that a day; a keel is laid while the unspent
+  points cover the next ship's day's draw. More industry, more ships at once; no yard count.
+- **Ships**: each drawn by production's draw (every multiplier 1 here), from `seed`'s
+  `warships` stream; each joins the day it is paid in full. Ships are listed as they join, so
+  a day's fleet is a prefix of the next day's: no ship's place, id or slot moves.
+- **Closed form**: `N(D) ≈ I · (D − t) / c̄` ships by day `D`, `t` the build time and `c̄`
+  the drawn ships' mean cost. Combat strength multiplies hull and ability strength.
 
-The build mixes per unlock stage (209's `fleet.stages`, and 232's `warships.mix`) are gone
-(236): one draw builds the game's fleet, the mock's and the sweeps' (`hh-sim battle sweep
+One draw builds the game's fleet, the mock's and the sweeps' (236; `hh-sim battle sweep
 --mixes` sets the draw's weights).
 
 Bars (232, `the_bars_hold`, the three waves straight through with no repair; a third of
@@ -132,8 +126,8 @@ read (repair and production between waves): [scaffold.md](../scaffold.md), *Arri
 
 - **Build-up** (the panel opens on it; the game runs on behind). The fleet grows in place
   round Earth as the date runs from the opening year to the arrival (about 2200, [storyline.md](../storyline.md)), a year or five
-  a second; ships join with a flash, yards are listed but off screen. Readouts: the date,
-  the countdown, the fleet by type with what each does, the next ship, the yards. At the
+  a second; ships join with a flash. Readouts: the date,
+  the countdown, the fleet by type with what each does, the next ship. At the
   arrival "They are here", and battle is joined.
 - **Mock controls**: presets (Early fleet, Act 2 fleet, End game), industry a day, combat
   strength, the opening year, the seed (also the draw's), the unlocked types (the start's, all, or one by one), the
@@ -152,29 +146,36 @@ read (repair and production between waves): [scaffold.md](../scaffold.md), *Arri
   scale, min(width, height) / 2 / zoom (`battleDraw.ts`), never under its `minSize` (times the
   battle's floor); so a small ship's painted detail is mostly lost at rest zoom.
 
-## The Space screen (225; reworked in 241)
+## The Space screen (225; reworked in 241 and 250)
 
-`SpaceView.tsx` (the panel) and `spaceDraw.ts` (the field), a takeover; the game runs on
-behind. First Contact's slides end on it; after that the `space` nav tile (from the career's
-first scout) and the left column's swarm row (while scouts are here) open it. **One fixed,
-close framing** (Matt, 241): the scouts' whole area (`area_half_width` by `area_half_height`
-round Earth, a small margin past it) fills the canvas; Earth in the middle at most of the
-area's clear disc, the Moon to its upper right; no camera moves, no labelled places. **The
-picked art** (`src/assets/space/<id>.webp`: `space_art` for Earth, the Moon and Earth's 8 ships,
-`swarm_art` for the swarm's 5 types; cut by `experiments/results/241_space_view_rework/
-cut_sprites.py`), units drawn 1.15 times 240's display ratio to Earth; the vector silhouette stands in
-until a sprite loads. It draws the engine's `swarm` view on the calendar, tweened by a
-fractional day (the time since the day last moved, display only): a dwelling scout drifting
-slowly round its point, a darting one with a trail (trips bow round Earth), its hull bar; ships parked in turning
-rings round Earth at home, flying out along their trips facing their way, ringed round the
-scout they fight with flickering fire in their type's color, a hull bar when hurt. The side
-panel's essentials: years to the arrival (the year beside it), the arrival's wave once begun,
-Earth concern's bar (its math on hover), Earth's fleet as each type's art with its count (the
-type and what it does on hover), and the scouts here (art, hull, fighting or on the way;
-damage a day and time to teleport on hover). A **Details** checkbox (kept per browser) adds
-intel, concern's growth, production (industry, output, next ship, shipyards, open types), the
-timeline's counts and the scouts gone. Nothing on it is an action: targeting is automatic.
-The Adversaries panel's Swarm card shows intel and the scouts.
+`SpaceView.tsx` (cards), `spaceDraw.ts` (the field), a takeover; the game runs on behind.
+First Contact's slides end on it; the `space` nav tile (from the career's first scout) and the
+left column's swarm row open it. **The field** (241): one fixed, close framing of the scouts'
+whole area round Earth, the Moon to its upper right, the picked art (`src/assets/space/`,
+cut by `experiments/results/241_space_view_rework/cut_sprites.py`); it draws the engine's
+`swarm` view tweened by a fractional day (display only): scouts drifting round their points
+and darting with a trail, ships parked in rings at home, flying out, ringed round the scout
+they fight with fire in their type's color, hull bars when hurt.
+
+**The cards** (250, Matt's gravitas ruling, [rulings/battle.md](../rulings/battle.md)): a
+column left of the field, each a big headline, one sentence and a **Breakdown** dropdown;
+Earth's blue, the Swarm's red. Top down: **Countdown** (years to the arrival, the date; once
+begun, the time to the next wave), **Earth concern** (its fill: "Earth builds warships with
+N% of its industry"; dropdown: each source a day), **Earth industrial production** (output a
+year; dropdown: industry by source and its multiplier), **Shipyards** (each keel: type,
+progress, ETA at today's output; the fleet as art by type; dropdown: the open types, the next
+keel), **Strength matchup** ("Our ships ×A · Swarm ×B", intel's rank, its bar and "+N a day
+from K scouts"; dropdown: ship tech's rows and intel's sources) and **Scouts here** (hull,
+status, time until each teleports away; dropdown: the scouts gone). Nothing on it is an
+action. **Key beats** (`Beats.tsx`): a scout wave's coming, a wave closing, a launch and a
+battle starting show a banner across the top of every view (about 6 s or a click, three at
+most), from the engine's activity notes; the Space tile pulses while scouts are here.
+
+**The arrival on this screen** (250): on a wave's day the app opens Space and the clock holds;
+`ArrivalBattle` (embedded) replaces the cards with a slim strip (our ships by type, the
+swarm's, the strength matchup, waves to come, the speed) and the fight takes the rest; at
+the end a result banner with Continue (after a fall, on to its scene). Without the Space
+tile (a cheat's arrival before any scout) it keeps the old panel.
 
 ## Integration (Matt's to decide, but where 216 and 225 set it)
 
@@ -189,9 +190,10 @@ production draw's placeholder weights.
   Industry) times Earth concern's fill (226), from timeline 1's first scout or a later
   timeline's first day ([rules/scouts.md](../rules/scouts.md)); each ship drawn from the
   open types, a track's own ships likelier as it advances.
-- **What feeds combat strength**: placeholder, the config. Candidates: research, Earth Tech.
-- **What opens the panel**: each arrival wave (216, 232). The day a wave is fought its battle
-  takes over, joined at once, replaying the wave's record: a wave beaten, Continue goes back
+- **What feeds combat strength**: the config's times Earth ship tech (250: Space-track rows,
+  ×1.1 each, hull and fire; [rules/scouts.md](../rules/scouts.md)).
+- **What opens the battle**: each arrival wave (216, 232), on the Space screen (250), joined
+  at once, replaying the wave's record: a wave beaten, Continue goes back
   to the calendar; the fleet wiped out, on to the fall's scene and the timeline summary; the
   mothership destroyed, to the timeline summary. The cheats button still opens the mock.
 - **What unlocks types**: Earth Tech's `ship` rows (232, [rules/earth_tech.md](../rules/earth_tech.md));

@@ -1234,8 +1234,9 @@ async function pass(seed, width, theme, others = []) {
       await evaluate('window.__qaFrames && (window.__qaFrames.worst = 0)');
     };
     const concern = async () => {
-      const t = (await text('[data-testid="space-concern"]')) ?? '';
-      const m = t.match(/\((\d+)%\)/);
+      // 250: the Earth Concern card, its headline "N%".
+      const t = (await text('[data-testid="space-card-concern"]')) ?? '';
+      const m = t.match(/(\d+)%/);
       return { pct: m ? Number(m[1]) : -1, text: t };
     };
     try {

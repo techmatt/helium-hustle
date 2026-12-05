@@ -47,7 +47,8 @@ import { cortexTakeover } from './Cortex';
 import { programsTakeover } from './Programs';
 import { timelineTakeover } from './TimelineView';
 import { earthTechTakeover } from './EarthTechView';
-import { spaceTakeover } from './SpaceView';
+import { battleNow, spaceTakeover } from './SpaceView';
+import { Beats } from './Beats';
 import { ArrivalBattle, battleTakeover } from './BattleView';
 import { setViewOpener } from './views';
 
@@ -63,7 +64,13 @@ export function App() {
   const s: Store = live.summary && live.backdrop ? { ...live, view: live.backdrop } : live;
   const [panel, setPanel] = useState('buildings');
   const [program, setProgram] = useState(0);
-  const [takeoverId, setTakeoverId] = useState<string | null>(null);
+  const [takeoverId, setTakeoverRaw] = useState<string | null>(null);
+  // 250: while an arrival wave is fought on the Space screen nothing switches away from it
+  // (Esc, ✕, a nav tile, the cheats menu): closing would unmount the fight and restart it.
+  const spaceLocked = useRef(false);
+  const setTakeoverId = useCallback((next: string | null | ((cur: string | null) => string | null)) => {
+    setTakeoverRaw((cur) => (spaceLocked.current ? spaceTakeover.id : typeof next === 'function' ? next(cur) : next));
+  }, []);
   useTakeoversChanged();
   // The cheats menu opens the space battle mock (208).
   useEffect(() => setViewOpener(setTakeoverId), []);
@@ -133,6 +140,14 @@ export function App() {
     if (takeoverId !== null && takeover === null) setTakeoverId(null);
   }, [takeoverId, takeover]);
   const closeTakeover = useCallback(() => setTakeoverId(null), []);
+  // 250: an arrival wave is fought on the Space screen: on its day the game switches there
+  // (and back there if it's closed mid-fight). Without the Space tile (a cheat's arrival
+  // before any scout) it keeps its own panel, below.
+  const spaceBattle = battleNow(s) && spaceTakeover.shown(s);
+  spaceLocked.current = spaceBattle;
+  useEffect(() => {
+    if (spaceBattle && takeoverId !== spaceTakeover.id) setTakeoverRaw(spaceTakeover.id);
+  }, [spaceBattle, takeoverId]);
   // The notice: over the middle column, or over a takeover while one hides that column
   // (a failed save mustn't wait for it to close).
   const banners = (
@@ -174,13 +189,14 @@ export function App() {
         <Panel id={shown} s={s} program={program} />
       </main>
       <Right s={s} program={program} setProgram={pickProgram} />
-      {takeover && <TakeoverView s={s} t={takeover} close={closeTakeover} banners={banners} />}
+      {takeover && <TakeoverView s={s} t={takeover} close={closeTakeover} banners={banners} locked={spaceBattle} />}
       <StatusBar s={s} />
+      <Beats s={s} />
       {live.summary && <Summary s={live} />}
       {/* A timeline's end at its arrival (216, 232: a fall, or the mothership destroyed):
           its last wave's battle takes over first, then the fall's story (Dr. Quinn's scene
           or modal), then the timeline summary. */}
-      {!s.summary && s.fall?.phase === 'battle' && s.fall.summary.end.battles.length > 0 && (
+      {!spaceBattle && !s.summary && s.fall?.phase === 'battle' && s.fall.summary.end.battles.length > 0 && (
         <div class="modal-back arrival-back">
           <ArrivalBattle
             year={s.fall.summary.end.year}
@@ -191,7 +207,7 @@ export function App() {
         </div>
       )}
       {/* An arrival wave beaten (232): its battle, then the calendar plays on. */}
-      {!s.summary && !s.fall && s.wave && (
+      {!spaceBattle && !s.summary && !s.fall && s.wave && (
         <div class="modal-back arrival-back">
           <ArrivalBattle
             year={s.view.saga.start_year + Math.floor(s.wave.day / s.view.saga.days_per_year)}

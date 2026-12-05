@@ -99,6 +99,11 @@ off swarm intel every day while completed, never below 0 ([scouts.md](scouts.md)
 Society's **Unity**: `ideology_cross_mult` ×0, so Fund lowers no other axis while held
 ([ideology.md](ideology.md)).
 
+**Ship tech** (250): Space is the combat track. Besides its two ship rows (Hornet, Ranger)
+and AEGIS, three rows (Fire Control, Ablative Armor, Targeting Grid) each give
+`warship_strength_mult` ×1.1, human ships' hull and fire ([scouts.md](scouts.md), *Earth ship
+tech*); its cargo and launch rows stay.
+
 **Fringe's first branch** (248): First Results, "Pick one" at Fringe's first row. **Fringe
 Institute** opens the Fringe Institute global project (its grant above); **Fringe Dividends**
 gives `credit_income_mult` ×1.2 on every credit the rules pay (`attention::produce`, with the

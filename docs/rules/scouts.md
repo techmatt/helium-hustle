@@ -54,17 +54,33 @@ its first day. Each day Earth banks `K × fill / days_per_year` ship points, `fi
 concern over `concern_max`; `K = (ship_points_per_year + Σ track points ×
 ship_points_per_track) × earth_industry_mult` is Earth industry (the Industry track: Earth
 industry is Earth Tech's, [earth_tech.md](earth_tech.md); the modifier is Industry's capstone,
-×1.5, 248). The battle screen shows `K` with the output `K × fill` beside
-it. **The next ship is drawn** (236; the player never chooses), seeded from the game's
+×1.5, 248). The Space screen shows the output `K × fill` with `K` under it.
+**The shipyards** (250, `battle::fleet::yard_day`): every ship takes `warships.build_days`
+(`configs/battle.json`, a placeholder) to build, whatever its type, drawing `cost /
+build_days` a day. The day's points join the bank of points no ship has drawn
+(`Swarm::points`); each ship under construction (`Swarm::building`), oldest keel first,
+draws its day's share from it (never past its cost, never more than the bank holds); then,
+while the bank covers the next ship's day's share, its keel is laid and draws that share at
+once. A ship paid in full joins the fleet at home (Earth, the origin) at its row's full hull,
+that day. So output is never left idle past a day's share, more output builds more ships at
+once, and only the newest keel can fall short of its share (the screen gives each keel's ETA
+at today's output, a finished keel's draw passing to the younger). **The next ship is drawn** (236; the player never chooses), seeded from the game's
 `warships` stream, from the open types: type `t` with weight `warships.draw.weight[t] × m_t /
 cost[t]` (`configs/battle.json`, every weight a placeholder), `m_t = 1 + track_boost × the
 points of the Earth Tech track whose upgrade opens t` (1 for the start's Picket and Cutter;
 `battle::fleet::draw`). So cheap ships come more often than dear ones, and as tracks advance
-and open types, the start's pair is crowded out. The drawn ship waits (`Swarm::next`) until
-the points cover its `cost`, then is built at home (Earth, the origin) at its row's full
-hull, and the next is drawn. The fleet is cumulative. AEGIS (248), never drawn (weight 0),
-joins only from its global project ([earth_tech.md](earth_tech.md), *Capstones*). **Shipyards** are display only:
-`max(1, round(K × fill × yard_years / the next ship's cost))`.
+and open types, the start's pair is crowded out. The drawn ship waits (`Swarm::next`) for its
+keel, and the next is drawn once it is laid. The fleet is cumulative. AEGIS (248), never drawn (weight 0),
+joins only from its global project ([earth_tech.md](earth_tech.md), *Capstones*). A launch and
+a wave's close (its last scout gone, destroyed or teleported away) are noted (`warships
+launched_<type>`, `scouts cleared_<wave>`): the screen's banners (250).
+
+**Earth ship tech** (250): human ships' combat strength is `warships.combat_strength` times
+`warship_strength_mult`, the product of the Space track's ship tech rows held (×1.1 each,
+placeholders; [earth_tech.md](earth_tech.md)), mirroring intel's strength on the swarm. It
+multiplies the calendar's fire (below) and, at the arrival, every ship's hull and fire
+([arrival.md](arrival.md)). A ship's hull is kept before it, so an upgrade lifts ships
+already built.
 
 **Targeting** is automatic; the player never directs a ship. A ship keeps its scout while it
 lives; a free ship takes the scout here with the fewest ships (the earliest on a tie), so a
@@ -73,7 +89,7 @@ sets off, by its own speed as above; one with no scout here goes home; a ship un
 finishes its leg first.
 
 **Fire.** Each warship at rest at its landed scout's point takes off its hull a day: its attacks'
-strength over their targets (a second's fire on one target), times `warships.combat_strength`
+strength over their targets (a second's fire on one target), times Earth's combat strength (ship tech's, above)
 and `fight_seconds_per_day` and its counter on the scout's type, and by each damage pair it
 takes whose other type is also fighting that scout (238; positions aside), all divided by the swarm's
 strength (`battle::coarse_hit`, the battle's own numbers at a coarse step). A scout at 0 is
@@ -141,7 +157,6 @@ None: scouts, production and targeting run on their own.
 | `concern_per_scout_day` | 10 | 0 to 1000000 | Earth concern each scout alive adds a day. |
 | `ship_points_per_year` | 1200 | 0 to 1000000000 | Earth industry's ship points a year, before its Earth Tech (warship output is this times concern's fill). |
 | `ship_points_per_track` | industry 0.0325 | 0 to 1000000 | Ship points a year added per point of each named Earth Tech track (Earth industry). |
-| `yard_years` | 4 | 0.000001 to 1000 | Display: years a shipyard takes per ship; shipyards shown = warship output a year (after concern) x this / the next ship's cost. |
 | `fight_seconds_per_day` | 0.0075 | 0 to 86400 | A calendar day at a scout's point is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second). |
 | `travel_per_speed` | 0.35 | 0.000001 to 1000000 | Field units a calendar day per unit of a unit's battle speed. |
 <!-- /params -->

@@ -1201,7 +1201,8 @@ export interface BattleFleetInput {
 export interface BattleFleet {
   combat_strength: Fx;
   ships: { ship: string; day: number }[];
-  yards: { size: 'small' | 'big'; day: number; cost: Fx }[];
+  /** Ships still under construction on the last day (250). */
+  building: Keel[];
   points: Fx;
   spent: Fx;
 }
@@ -1231,6 +1232,27 @@ export interface WaveFight {
   ships_left: number;
   ticks: number;
   fingerprint: string;
+}
+
+/** One line of a breakdown (250). */
+export interface Part {
+  label: string;
+  amount: Fx;
+}
+
+/** `hh_core::state::Keel`: a ship under construction (250). */
+export interface Keel {
+  kind: string;
+  laid: number;
+  done: Fx;
+}
+
+/** `hh_core::view::KeelView`: a keel with its cost, its draw a day at today's output and
+ * its days to finish at that (null while output can't reach it). */
+export interface KeelView extends Keel {
+  cost: Fx;
+  per_day: Fx;
+  eta_days: number | null;
 }
 
 /** A point round Earth in the battle field's units, Earth at the origin (241). */
@@ -1266,7 +1288,24 @@ export interface SwarmView {
   points: Fx;
   next_ship: string | null;
   next_ship_cost: Fx;
-  shipyards: number;
+  /** The next ship's draw a day: its keel is laid once the unspent points cover it. */
+  next_ship_per_day: Fx;
+  /** What concern gains a day, by source (250). */
+  concern_parts: Part[];
+  /** Earth industry by source (before its multiplier), the multiplier and its sources. */
+  industry_parts: Part[];
+  industry_mult: Fx;
+  industry_mult_parts: Part[];
+  /** Ships under construction (250), oldest keel first, and the days every ship takes. */
+  building: KeelView[];
+  build_days: number;
+  /** Earth ship tech (250): human ships' hull and fire multiplier, and its sources. */
+  ship_tech: Fx;
+  ship_tech_parts: Part[];
+  /** Human ships' combat strength: the battle config's times ship tech. */
+  combat_strength: Fx;
+  /** Intel the Swarm Jammer takes a day (0 unless complete). */
+  jammer_per_day: Fx;
   fleet: Record<string, number>;
   /** The types production may build now (232: the start's and those Earth Tech opened). */
   open: string[];

@@ -42,6 +42,7 @@ calendar-only timeline 1 fleet on all eight), 3983-3988 (248: `timelines --timel
 passive alone and `--earth-tech 20,2`, and timeline 1's fleet at the arrival; then the
 generalist's Fuel Cell A/B), 3989-3994 (248: the same read on the generalist that never buys
 Fuel Cells), 3995-4006 (249: timeline 1's Act 2 runs, skilled and medium, each ideology, the
-fixed generalist and main's).
+fixed generalist and main's), 4007-4012 (250: passive alone and 20,2, timelines 1-2, after the
+shipyards and ship tech).
 
-Next free: 4007
+Next free: 4013

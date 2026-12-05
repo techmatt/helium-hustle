@@ -86,10 +86,24 @@ export function TakeoverButtons({
 }
 
 /** The view itself, over the middle and right columns. Esc closes it. */
-export function TakeoverView({ s, t, close, banners }: { s: Store; t: Takeover; close: () => void; banners?: ComponentChildren }) {
+export function TakeoverView({
+  s,
+  t,
+  close,
+  banners,
+  locked,
+}: {
+  s: Store;
+  t: Takeover;
+  close: () => void;
+  banners?: ComponentChildren;
+  /** No close (250: an arrival wave fought on the Space screen). */
+  locked?: boolean;
+}) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.ctrlKey || e.altKey || e.metaKey) return;
+      if (locked) return;
       // Nothing behind the run summary or a story modal acts: closing would try to save a
       // draft to a run that has ended, or that the modal holds (refused).
       if (store.summary || store.storyPages.length > 0 || store.fall) return;
@@ -101,15 +115,17 @@ export function TakeoverView({ s, t, close, banners }: { s: Store; t: Takeover; 
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [close]);
+  }, [close, locked]);
   return (
     <section class="takeover" data-takeover={t.id} aria-label={t.label}>
       <div class="takeover-head">
         <h2>{t.title}</h2>
         {t.noStrip ? !isFrozen() && <PauseButton s={s} /> : <StatusStrip s={s} />}
-        <button type="button" class="takeover-close" data-takeover-close={t.id} title="Close (Esc)" onClick={close}>
-          ✕ Close
-        </button>
+        {!locked && (
+          <button type="button" class="takeover-close" data-takeover-close={t.id} title="Close (Esc)" onClick={close}>
+            ✕ Close
+          </button>
+        )}
       </div>
       {/* The notice, which the hidden middle column would hold. */}
       <div class="takeover-banners">{banners}</div>

@@ -16,7 +16,9 @@ day from then on, after the scouts' day (`timeline::tick`): repair, then the wav
 
 **A wave** is one tick battle (`battle::play_out`, the rows of `configs/battle.json`) of the
 battle config's next wave, joined at once, against Earth's warships as they stand: each ship's
-type and hull ([scouts.md](scouts.md)), at `warships.combat_strength`. The swarm's strength
+type and hull ([scouts.md](scouts.md)), at Earth's combat strength: `warships.combat_strength`
+times ship tech ([scouts.md](scouts.md), *Earth ship tech*; each hull goes in times it and
+comes back divided by it). The swarm's strength
 from intel ([scouts.md](scouts.md), *Intel*) multiplies its hull and fire, and each intel rank
 adds `intel_extra` units of each named type to the wave, at most `intel_extra_cap` in all.
 Its seed is drawn from the game's seed, the timeline's number and the wave's. The battle ends
@@ -41,7 +43,8 @@ up, so ranks 1 to 5 add a little more than 238's did).
 unfinished: the timeline ends
 `fell` (the temporal reset, [timeline.md](timeline.md)).
 
-**A wave beaten**: the calendar runs on. Production goes on as before the arrival, and every
+**A wave beaten**: the calendar runs on. Production goes on as before the arrival (ships
+under construction keep building; 250's build time is longer than the gap), and every
 day each warship mends `1 / repair_days` of its full hull (its row's), up to full, all at once
 and at one rate. The next wave comes `wave_gap_repairs × repair_days` days later (rounded, at
 least one): half a full repair, so a ship at half its hull or better is about whole again (the

@@ -10,6 +10,7 @@ import { store, setFrozen, setSpeed } from '../store';
 import type { Speed } from '../clock';
 import { engine, type BattleFleet, type BattleFrame, type BattleResult, type WaveFight } from '../engine';
 import type { BattleSession } from '../wasm/hh_wasm.js';
+import { mult } from '../format';
 import {
   ARRIVAL_YEAR,
   BATTLE_CONFIG,
@@ -19,11 +20,12 @@ import {
   SHIP_IDS,
   UNLOCKS,
   TICKS_PER_SECOND,
+  battleConfig,
   defIndex,
   type BuildUp,
 } from './battleData';
 import { FieldRenderer, KIND_COLOR, drawIcon } from './battleDraw';
-import { PanelLine } from './common';
+import { Bar, PanelLine } from './common';
 import type { Takeover } from './Takeover';
 
 /** Where the build-up's inputs come from: today the mock controls; a real one would read
@@ -301,7 +303,6 @@ const dateOf = (opening: number, day: number) => {
 function BuildUpReadouts({ bu, fleet, day, totalDays }: { bu: BuildUp; fleet: BattleFleet; day: number; totalDays: number }) {
   const ships = fleet.ships.filter((s) => s.day <= day);
   const next = fleet.ships.find((s) => s.day > day);
-  const yards = fleet.yards.filter((y) => y.day <= day);
   const count = (id: string) => ships.filter((s) => s.ship === id).length;
   const types = SHIP_IDS.filter((id) => bu.unlocked.includes(id));
   return (
@@ -349,8 +350,8 @@ function BuildUpReadouts({ bu, fleet, day, totalDays }: { bu: BuildUp; fleet: Ba
         )}
       </div>
       <div class="muted small">
-        Industry {bu.industry}/day · combat strength ×{bu.combatStrength} · shipyards (off screen): {yards.filter((y) => y.size === 'small').length} small,{' '}
-        {yards.filter((y) => y.size === 'big').length} big
+        Industry {bu.industry}/day · combat strength ×{bu.combatStrength} · every ship takes {battleConfig.warships.build_days} days to build,
+        as many at once as industry funds
       </div>
     </div>
   );
@@ -649,11 +650,14 @@ export function ArrivalBattle({
   fight,
   onDone,
   auto = false,
+  embedded = false,
 }: {
   year: number;
   fight: WaveFight;
   onDone: () => void;
   auto?: boolean;
+  /** Drawn on the Space screen (250): a battle strip and the field, no takeover frame. */
+  embedded?: boolean;
 }) {
   const start = fight.start;
   // Click through plays it at its fastest: an unattended loop waits on it.
@@ -731,6 +735,131 @@ export function ArrivalBattle({
   }, []);
 
   const f = renderer.current.frame;
+  if (embedded) {
+    // 250: fought on the Space screen. The card column is a slim strip of battle cards
+    // (our ships, theirs, the strength matchup, the waves to come); the fight takes the rest;
+    // at the end a result banner with Continue.
+    const alive = (human: boolean) => {
+      const m = new Map<number, number>();
+      for (const u of f?.units ?? []) if (DEFS[u[1]].human === human) m.set(u[1], (m.get(u[1]) ?? 0) + 1);
+      return [...m.entries()].sort((a, b) => a[0] - b[0]);
+    };
+    const ours = alive(true);
+    const theirs = alive(false);
+    const total = (xs: [number, number][]) => xs.reduce((n, x) => n + x[1], 0);
+    const waves = f?.waves ?? 0;
+    const lost = f?.outcome === 'lost';
+    const last = fight.wave >= waves && waves > 0;
+    const shipsLeft = total(ours);
+    // The wave's whole size from its first tick (its units enter staggered), less those destroyed.
+    const swarmLeft = f ? Math.max(0, f.wave_size - f.wave_killed) : 0;
+    return (
+      <div class="space space-battle" data-testid="arrival-battle">
+        <div class="space-strip" data-testid="battle-strip">
+          <div class="space-card space-card-earth space-card-slim" data-testid="battle-ours">
+            <div class="space-card-title">Our ships</div>
+            <div class="space-card-big">
+              {shipsLeft}
+              <span class="space-card-unit"> of {start.ships.length} left</span>
+            </div>
+            <Bar frac={start.ships.length > 0 ? shipsLeft / start.ships.length : 0} tone="blue" />
+            <div class="space-strip-types">
+              {ours.map(([d, n]) => (
+                <span key={d} class="space-strip-type" title={DEFS[d].does}>
+                  <TypeIcon def={d} />
+                  {n}
+                </span>
+              ))}
+            </div>
+          </div>
+          <div class="space-card space-card-swarm space-card-slim" data-testid="battle-theirs">
+            <div class="space-card-title">The swarm</div>
+            <div class="space-card-big">
+              {f && f.wave_size > 0 ? (
+                <>
+                  {swarmLeft}
+                  <span class="space-card-unit"> of {f.wave_size} left</span>
+                </>
+              ) : (
+                '…'
+              )}
+            </div>
+            <Bar frac={f && f.wave_size > 0 ? swarmLeft / f.wave_size : 0} tone="red" />
+            <div class="space-strip-types">
+              {theirs.map(([d, n]) => (
+                <span key={d} class="space-strip-type" title={DEFS[d].name}>
+                  <TypeIcon def={d} />
+                  {n}
+                </span>
+              ))}
+            </div>
+          </div>
+          <div class="space-card space-card-slim" data-testid="battle-matchup">
+            <div class="space-card-title">Strength</div>
+            <div class="space-card-big space-matchup-slim">
+              <span class="space-earth-text">{mult(start.combat_strength)}</span>
+              <span class="space-vs"> vs </span>
+              <span class="space-swarm-text">{mult(start.swarm_strength)}</span>
+            </div>
+            <div class="space-card-sentence">Our ships' hull and fire against the swarm's, from ship tech and intel.</div>
+          </div>
+          <div class="space-card space-card-swarm space-card-slim" data-testid="battle-waves">
+            <div class="space-card-title">Waves to come</div>
+            {/* Before the first frame the wave count isn't known yet. */}
+            <div class="space-card-big">{waves > 0 ? Math.max(0, waves - fight.wave) : '…'}</div>
+            <div class="space-card-sentence">
+              {waves > 0 ? (
+                <>
+                  This is wave {fight.wave} of {waves}
+                  {fight.wave === waves ? ': the mothership' : ''}.
+                </>
+              ) : (
+                <>This is wave {fight.wave}.</>
+              )}
+            </div>
+          </div>
+          <div class="xv-seg" role="group" aria-label="Battle speed">
+            {SPEEDS.map((n) => (
+              <button type="button" key={n} data-battle-speed={n} aria-pressed={speed === n} onClick={() => setBattleSpeed(n)}>
+                {n}×
+              </button>
+            ))}
+          </div>
+          <span class="muted small">
+            <PanelLine id="arrival.fights_alone" />
+          </span>
+          {!f?.outcome && (
+            <button type="button" class="primary" data-testid="arrival-continue" disabled>
+              Fighting…
+            </button>
+          )}
+        </div>
+        <div class={`space-main battle-field${f?.outcome ? ` battle-${f.outcome}` : ''}`}>
+          <canvas ref={canvas} data-testid="battle-canvas" />
+          {f && <Arrival f={f} />}
+          {f?.outcome && (
+            <div class={`space-result space-result-${f.outcome}`} data-testid="battle-ending">
+              <div class="space-result-head">{lost ? 'Earth falls' : last ? 'Mothership destroyed' : `Wave ${fight.wave} beaten`}</div>
+              <div>
+                {year} ·{' '}
+                {lost
+                  ? `wave ${fight.wave} of ${waves}: the fleet is gone`
+                  : `${shipsLeft} of ${start.ships.length} ships left${last ? '' : ` · wave ${fight.wave + 1} comes on the calendar`}`}
+              </div>
+              {result && (
+                <div class="battle-ending-note" data-testid="battle-fingerprint">
+                  result {result.fingerprint}
+                </div>
+              )}
+              <button type="button" class="primary" data-testid="arrival-continue" onClick={onDone}>
+                {lost ? 'Continue: the fall' : 'Continue'}
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
   return (
     <div class="takeover arrival-battle" role="dialog" aria-label="The battle at the arrival" data-testid="arrival-battle">
       <div class="takeover-head">

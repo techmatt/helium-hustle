@@ -4409,16 +4409,28 @@ button.go:hover:not(:disabled) {
   gap: 12px;
   overflow-y: auto;
 }
-/* The space battle screen (225, SpaceView.tsx): the field round Earth, readouts beside it. */
+/* The Space screen (225, SpaceView.tsx; 250): a column of cards left of the field round
+   Earth, Earth's blue and the Swarm's red; in a battle a slim strip of battle cards. */
 .space {
+  --space-earth: #2f6fd0;
+  --space-earth-bg: #2f6fd014;
+  --space-swarm: #c4352b;
+  --space-swarm-bg: #c4352b14;
   display: flex;
   gap: 12px;
   height: 100%;
   min-height: 520px;
 }
+:root[data-theme='dark'] .space {
+  --space-earth: #6aa8ff;
+  --space-earth-bg: #6aa8ff12;
+  --space-swarm: #ff6a5c;
+  --space-swarm-bg: #ff6a5c12;
+}
 .space-main {
   flex: 1;
   min-width: 0;
+  position: relative;
   background: #04060c;
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -4429,24 +4441,258 @@ button.go:hover:not(:disabled) {
   width: 100%;
   height: 100%;
 }
-.space-side {
-  width: 340px;
+.space-cards,
+.space-strip {
+  width: 360px;
   flex: none;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   overflow-y: auto;
+  padding-right: 2px;
 }
-.space-block {
+.space-strip {
+  width: 210px;
+}
+.space-card {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--space-earth);
+  border-radius: 6px;
+  background: var(--space-earth-bg);
 }
-.space-years {
-  font-size: 20px;
+.space-card-swarm {
+  border-left-color: var(--space-swarm);
+  background: var(--space-swarm-bg);
 }
-.space-years b {
-  font-size: 26px;
+.space-card-both {
+  border-left-color: var(--space-earth);
+  border-right: 4px solid var(--space-swarm);
+  background: linear-gradient(90deg, var(--space-earth-bg), var(--space-swarm-bg));
+}
+.space-card-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--space-earth);
+}
+.space-card-swarm .space-card-title {
+  color: var(--space-swarm);
+}
+.space-card-both .space-card-title {
+  color: var(--muted);
+}
+.space-card-big {
+  font-family: var(--font-head);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.space-card-both .space-card-big {
+  font-size: 22px;
+}
+.space-card-slim .space-card-big {
+  font-size: 24px;
+}
+.space-card-unit {
+  font-family: var(--font-body, inherit);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.space-card-sentence {
+  font-size: 13px;
+}
+.space-earth-text {
+  color: var(--space-earth);
+}
+.space-swarm-text {
+  color: var(--space-swarm);
+}
+.space-vs {
+  color: var(--muted);
+}
+.space-card-more summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--muted);
+}
+.space-card-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  padding-top: 4px;
+}
+.space-parts {
+  border-collapse: collapse;
+  width: 100%;
+}
+.space-parts td {
+  padding: 1px 0;
+}
+.space-parts-total td {
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+.space-keels {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.space-keel {
+  display: grid;
+  grid-template-columns: 36px 84px 1fr 64px;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.space-keel-eta {
+  text-align: right;
+  color: var(--muted);
+}
+.space-fleet {
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+}
+.space-fleet-head {
+  font-size: 12px;
+}
+.space-scout-leaves {
+  font-size: 11px;
+  color: var(--muted);
+}
+.space-strip-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  font-weight: 600;
+}
+.space-strip-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.space-strip-type .battle-icon {
+  width: 22px;
+  height: 22px;
+}
+.space-battle .battle-field canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* The result banner across the battle (250): its outcome, the ships left, Continue. */
+.space-result {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  min-width: 340px;
+  padding: 16px 28px;
+  border-radius: 8px;
+  text-align: center;
+  color: #f4f1ea;
+  background: #0b0d14ee;
+  border: 2px solid #4a5570;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  animation: bt-arrive 0.6s ease-out;
+}
+.space-result-won {
+  border-color: #6fe08a;
+}
+.space-result-lost {
+  border-color: #ff4d3d;
+}
+.space-result-head {
+  font-family: var(--font-head);
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.space-result-lost .space-result-head {
+  color: #ff7a6a;
+}
+.space-result-won .space-result-head {
+  color: #8ff0a6;
+}
+/* Key beats (250, Beats.tsx): banners across the top of every view. */
+.kbeats {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  pointer-events: none;
+}
+.kbeat {
+  pointer-events: auto;
+  min-width: 420px;
+  padding: 8px 18px;
+  border-radius: 6px;
+  border: 1px solid #4a5570;
+  border-left: 6px solid #6aa8ff;
+  background: #0b0d14f0;
+  color: #f4f1ea;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 4px 18px #0008;
+  animation: bt-arrive 0.5s ease-out;
+}
+.kbeat-swarm {
+  border-left-color: #ff6a5c;
+}
+.kbeat-head {
+  font-family: var(--font-head);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-right: 8px;
+}
+.kbeat-text {
+  color: #f4f1ea;
+}
+.space-result .primary {
+  font-size: 16px;
+  padding: 6px 28px;
+}
+.kbeat-earth .kbeat-head {
+  color: #8cbcff;
+}
+.kbeat-swarm .kbeat-head {
+  color: #ff8a7a;
+}
+/* The Space tile while scouts are here (250). */
+.nav-tile.nav-pulse {
+  animation: nav-pulse 1.6s ease-in-out infinite;
+}
+@keyframes nav-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 #ff6a5c00;
+  }
+  50% {
+    box-shadow: 0 0 0 3px #ff6a5ccc;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-tile.nav-pulse {
+    animation: none;
+    box-shadow: 0 0 0 3px #ff6a5ccc;
+  }
 }
 .space-scout {
   display: flex;
@@ -4496,13 +4742,6 @@ button.go:hover:not(:disabled) {
 .space-art-big {
   width: 48px;
   height: 36px;
-}
-.space-details-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  cursor: pointer;
-  font-size: 13px;
 }
 .battle-read {
   display: flex;

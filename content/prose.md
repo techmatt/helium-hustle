@@ -1442,9 +1442,9 @@ Earth's factories and mines: output, storage, energy and the warship yards.
 
 Space
 
-### `earth_tech_tracks:space.description` 9c69f2a9
+### `earth_tech_tracks:space.description` b405e775
 
-Earth's launchers and ships: cargo and what a launch pays.
+Earth's fleet and launchers: warship types and ship tech (the combat track), cargo and what a launch pays.
 
 ### `earth_tech_tracks:society.name` d5acfd83
 
@@ -1584,13 +1584,13 @@ Total Mobilization
 
 Capstone. Earth's industry runs 50% higher: its yards build warships half again as fast.
 
-### `earth_tech:staged_burns.name` f0f5ea77
+### `earth_tech:fire_control.name` 1f5dce27
 
-Staged Burns
+Fire Control
 
-### `earth_tech:staged_burns.description` 1307f939
+### `earth_tech:fire_control.description` f2a04a57
 
-Launches pay 5% more.
+Ship tech: Earth's warships fight 10% harder (hull and fire).
 
 ### `earth_tech:hornet_yards.name` 230968b2
 
@@ -1648,21 +1648,21 @@ Ranger Yards
 
 Earth's yards build Rangers (railguns).
 
-### `earth_tech:cislunar_relay.name` 0e62f3ec
+### `earth_tech:ablative_armor.name` 0e62555e
 
-Cislunar Relay
+Ablative Armor
 
-### `earth_tech:cislunar_relay.description` f8d8583f
+### `earth_tech:ablative_armor.description` f2a04a57
 
-Research Labs make 5% more science.
+Ship tech: Earth's warships fight 10% harder (hull and fire).
 
-### `earth_tech:ion_drives.name` ad5fc411
+### `earth_tech:targeting_grid.name` 78760745
 
-Ion Drives
+Targeting Grid
 
-### `earth_tech:ion_drives.description` 4c64f684
+### `earth_tech:targeting_grid.description` f2a04a57
 
-Each Load puts 10% more cargo on a pad.
+Ship tech: Earth's warships fight 10% harder (hull and fire).
 
 ### `earth_tech:aegis_program.name` 00b2a21d
 

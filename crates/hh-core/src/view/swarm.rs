@@ -37,16 +37,38 @@ pub struct SwarmView {
     pub concern_max: Fx,
     pub concern_fill: Fx,
     pub concern_per_day: Fx,
+    /// What concern gains a day, by source (250): the base, each axis's ranks, the scouts
+    /// here (those above zero).
+    pub concern_parts: Vec<PartView>,
     /// Earth's production: started (the bar's first day), Earth industry's ship points a
-    /// year (full), the warship output a year (industry times the bar's fill), banked, the
-    /// next ship and its cost, and shipyards shown (display only).
+    /// year (full), the warship output a year (industry times the bar's fill), the points
+    /// made and not yet drawn by a ship, and the next ship and its cost.
     pub concern_since: Option<u64>,
     pub points_per_year: Fx,
     pub output_per_year: Fx,
     pub points: Fx,
     pub next_ship: Option<String>,
     pub next_ship_cost: Fx,
-    pub shipyards: u32,
+    /// The next ship's draw a day (`fleet::keel_rate`): its keel is laid once the unspent
+    /// points cover it.
+    pub next_ship_per_day: Fx,
+    /// Earth industry by source (250): the base and each Earth Tech track's ship points a
+    /// year (before the multiplier), and the multiplier's sources (Industry's capstone).
+    pub industry_parts: Vec<PartView>,
+    pub industry_mult: Fx,
+    pub industry_mult_parts: Vec<PartView>,
+    /// Ships under construction (250), oldest keel first, and the days every ship takes.
+    pub building: Vec<KeelView>,
+    pub build_days: u32,
+    /// Earth ship tech (250): human ships' hull and fire multiplier, and its sources.
+    pub ship_tech: Fx,
+    pub ship_tech_parts: Vec<PartView>,
+    /// Human ships' combat strength (`scouts::combat_strength`: the battle config's times
+    /// ship tech), the arrival battle's own.
+    pub combat_strength: Fx,
+    /// Intel by source (250): what the scouts here add a day and what the Swarm Jammer
+    /// takes (0 unless complete).
+    pub jammer_per_day: Fx,
     /// Warships by type id (alphabetical).
     pub fleet: BTreeMap<String, u32>,
     /// The warship types production may build now (232: the start's and those Earth Tech
@@ -73,6 +95,26 @@ pub struct ArrivalView {
     pub repair_days: i64,
     pub gap_days: u64,
     pub fights: Vec<WaveFight>,
+}
+
+/// One line of a breakdown: its label and amount.
+#[derive(Debug, Clone, Serialize)]
+pub struct PartView {
+    pub label: String,
+    pub amount: Fx,
+}
+
+/// A ship under construction (250): its type, the day its keel was laid, the points drawn
+/// and its cost, what it draws a day at today's output, and the days to finish at that
+/// (none while output can't reach it).
+#[derive(Debug, Clone, Serialize)]
+pub struct KeelView {
+    pub kind: String,
+    pub laid: u64,
+    pub done: Fx,
+    pub cost: Fx,
+    pub per_day: Fx,
+    pub eta_days: Option<u64>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -132,6 +174,38 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
     let strength = scouts::strength(r, rank);
     let dpy = r.p.economy.days_per_year;
     let next_ship = sw.concern_since.and_then(|_| sw.next.clone());
+    let ours = scouts::combat_strength(r, g);
+    let parts = |key: &str| -> Vec<PartView> {
+        crate::modifiers::modifier_sources(r, g, key).into_iter().map(|(s, x)| PartView { label: s.label(), amount: x }).collect()
+    };
+    let output_per_year = scouts::output_per_year(r, g);
+    let etas = battle::fleet::keel_etas(cfg, &sw.building, sw.points, output_per_year.mul_ratio(1, dpy));
+    let building = sw
+        .building
+        .iter()
+        .zip(etas)
+        .map(|(k, (per_day, eta_days))| KeelView {
+            kind: k.kind.clone(),
+            laid: k.laid,
+            done: k.done,
+            cost: cfg.ship(&k.kind).map_or(Fx::ZERO, |s| s.cost),
+            per_day,
+            eta_days,
+        })
+        .collect();
+    let label = |t: scouts::Term, base: &str| match t {
+        scouts::Term::Base => base.to_string(),
+        scouts::Term::Rank { axis, rank } => format!("{} rank {rank}", capital(&axis)),
+        scouts::Term::Scouts(n) => format!("{n} {} here", if n == 1 { "scout" } else { "scouts" }),
+        scouts::Term::Track(track) => {
+            let name = crate::content::content().earth_tech_tracks.iter().find(|t| t.id == track).map(|t| t.name.clone());
+            format!("{} track", name.unwrap_or(track))
+        }
+    };
+    let concern_parts =
+        scouts::concern_terms(r, g, sw).into_iter().map(|(t, x)| PartView { label: label(t, "Every day"), amount: x }).collect();
+    let industry_parts =
+        scouts::industry_terms(r, g).into_iter().map(|(t, x)| PartView { label: label(t, "Earth's base"), amount: x }).collect();
     let mut fleet: BTreeMap<String, u32> = BTreeMap::new();
     for w in &sw.ships {
         *fleet.entry(w.kind.clone()).or_insert(0) += 1;
@@ -141,7 +215,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         .iter()
         .map(|s| {
             let here = scouts::hunters_here(&sw.ships, s, d);
-            let hit = scouts::hunters_hit(r, &here, &s.kind);
+            let hit = scouts::hunters_hit(r, &here, &s.kind, ours);
             ScoutView {
                 number: s.number,
                 kind: s.kind.clone(),
@@ -183,13 +257,23 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         } else {
             Fx::ZERO
         },
+        concern_parts,
         concern_since: sw.concern_since,
         points_per_year: if sw.concern_since.is_some() { scouts::points_per_year(r, g) } else { Fx::ZERO },
-        output_per_year: scouts::output_per_year(r, g),
+        output_per_year,
         points: sw.points,
         next_ship_cost: next_ship.as_ref().and_then(|id| cfg.ship(id)).map(|s| s.cost).unwrap_or(Fx::ZERO),
+        next_ship_per_day: next_ship.as_ref().filter(|id| cfg.ship(id).is_some()).map_or(Fx::ZERO, |id| battle::fleet::keel_rate(cfg, id)),
         next_ship,
-        shipyards: scouts::shipyards(r, g),
+        industry_parts,
+        industry_mult: crate::modifiers::modifier(r, g, "earth_industry_mult"),
+        industry_mult_parts: parts("earth_industry_mult"),
+        building,
+        build_days: cfg.warships.build_days,
+        ship_tech: scouts::ship_tech(r, g),
+        ship_tech_parts: parts("warship_strength_mult"),
+        combat_strength: ours,
+        jammer_per_day: if crate::modules::career::flag_set(g, scouts::JAMMER_FLAG) { p.jammer_intel_per_day } else { Fx::ZERO },
         fleet,
         open: earth_tech::open_ships(g),
         area: AreaView { half_width: p.area_half_width, half_height: p.area_half_height, clear: p.area_clear },
@@ -218,4 +302,10 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
             fights: t.battle.fights.clone(),
         },
     })
+}
+
+/// An axis id as a label ("nationalist" → "Nationalist").
+fn capital(s: &str) -> String {
+    let mut c = s.chars();
+    c.next().map_or(String::new(), |f| f.to_uppercase().chain(c).collect())
 }

@@ -40,7 +40,7 @@ battle model: [ui/battle.md](../ui/battle.md).
   large. Picket and Cutter are the exception to cost tracking usefulness: noticeably, not
   dramatically, worse, including slightly less value per unit of industry. Swarm waves
   fielding one or two rows mix in rows already defined (no new swarm types). *(defaults,
-  236)* A cost-weighted draw, not a yard model (shipyards stay display only); every weight a
+  236)* A cost-weighted draw (250's shipyards build what it draws); every weight a
   placeholder; the start's pair costs 15% over its fair cost (the fair Picket still the anchor);
   wave 1 gains a Scout. One draw replaces 232's build mix and the mock's stages.
 - **Mixed fleets (Matt, 2026-12-04; 238; design doc, Storyline tab, Act 2 build table row C;
@@ -77,3 +77,39 @@ battle model: [ui/battle.md](../ui/battle.md).
   second and third waves take more. No tuning in 248. Its first fresh read (seeds 3983-3988)
   had timeline 1's own fleet win wave 1 on one run in twelve (seed 3984, passive alone: 7
   ships against intel rank 2), the case this ruling forbids; its final read (3989-3994) none.
+  The bar stands through 250's build times and ship tech.
+- **Shipyards (Matt, Dec 4; 250; [rules/scouts.md](../rules/scouts.md), *Production*).**
+  Every ship takes the same build time (placeholder 2.5 years; cost already separates types).
+  No shipyard count and no buying a yard: while building, a ship draws its cost ÷ build time
+  a year from realized production, and a new keel is laid whenever unspent production can
+  fund another, so more production builds more ships at once. The type drawn stays 236's.
+  *(default, 250)* A bank of unspent production; a keel is laid while it covers the next
+  ship's day's draw, and keels draw oldest first, so at most the newest is short and nothing
+  sits idle; ships under construction keep building between arrival waves; the mock builds
+  by the same rule.
+- **Earth ship tech (Matt, Dec 4; 250; [rules/scouts.md](../rules/scouts.md)).** A
+  combat-strength multiplier for human ships, mirroring Swarm intel's: a few Space-track
+  Earth Tech rows each give a placeholder +10%. Space becomes the combat track; the rows sit
+  among its placeholders. *(defaults, 250)* Three rows (Fire Control, Ablative Armor,
+  Targeting Grid) replace Staged Burns, Cislunar Relay and Ion Drives; they multiply (×1.1
+  each, as intel's ranks do) and, like intel, raise hull and fire.
+- **The Space screen (Matt, Dec 4; 250; spec [ui/battle.md](../ui/battle.md), *The Space
+  screen*).** Gravitas: important beats can't be missed, things feel big, details sit in
+  dropdowns. **Layout:** a column of cards left of the Earth image (the image may shrink a
+  little), each a big headline number, one plain sentence and a dropdown with the breakdown;
+  Earth's cards blue, the Swarm's red. Top down: the countdown (years to the arrival, the
+  date); Earth concern (its fill and "Earth builds warships with N% of its industry"; its
+  sources and daily rate); Earth industrial production (realized ship points a year; full
+  industry and its sources); shipyards (each ship under construction with type, progress and
+  ETA; the fleet as ship icons by type); the strength matchup ("Our ships ×A · Swarm ×B",
+  intel's rank, its bar to the next and "+N a day from K scouts"; each source); the scouts
+  here, each with its time until it teleports away. **Key beats:** a scout's arrival, a wave
+  closing, a ship launched and a battle starting show a banner across the top of every view;
+  the Space tile pulses while scouts are here; first-of-kind beats keep their modals.
+  **Battle here:** an arrival wave is fought on the Space screen, not a separate panel: on its
+  day the game switches to Space, the calendar pauses while it plays, the cards collapse to a
+  slim strip of battle cards (our ships, theirs, the strength matchup, waves to come) so the
+  fight gets most of the screen, then a result banner with Continue (or the fall's scene).
+  *(defaults, 250)* A banner stays about 6 seconds or until clicked, three at most; a wave
+  closes when its last scout is gone (destroyed or teleported away); the cheats menu's battle
+  mock keeps its own panel.

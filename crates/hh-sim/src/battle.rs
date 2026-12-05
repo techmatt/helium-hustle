@@ -16,7 +16,7 @@ pub const BATTLE_CONFIG: &str = "configs/battle.json";
 
 pub const USAGE: &str = "\
   hh-sim battle play [FLEET] [--seed S] [--json] [--trace] one battle: its result (outcome, wave reached, ticks, ships left, fingerprint)
-  hh-sim battle fleet [FLEET]                      the fleet the two factors build: yards, ships and the day each joins
+  hh-sim battle fleet [FLEET]                      the fleet the two factors build: ships, the day each joins, those under construction
   hh-sim battle sweep [FLEET] [--mixes FILE.json] [--seeds N] [--first-seed S] [--threads T]
                                                    each mix (FILE: a JSON list of {\"name\", \"mix\": {type: weight}}: production's
                                                    draw weights, a type not named never drawn; default the config's) over seeds:
@@ -269,15 +269,13 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
                 return Ok(serde_json::to_string(&f).expect("serializable") + "\n");
             }
             let mut out = format!(
-                "{} points, {} spent; {} yards, {} ships\n",
+                "{} points, {} drawn; {} ships, {} under construction ({} days each)\n",
                 f.points,
                 f.spent,
-                f.yards.len(),
-                f.ships.len()
+                f.ships.len(),
+                f.building.len(),
+                rules.cfg.warships.build_days
             );
-            for y in &f.yards {
-                let _ = writeln!(out, "  yard {:?} day {} cost {}", y.size, y.day, y.cost);
-            }
             let mut counts: BTreeMap<&str, (u32, u32)> = BTreeMap::new();
             for s in &f.ships {
                 let e = counts.entry(&s.ship).or_insert((0, s.day));
@@ -441,8 +439,8 @@ fn arrival_order(cfg: &hh_core::battle::config::BattleConfig, fleet: &BTreeMap<S
 
 /// The arrival's waves in turn against `ships`, by `modules::arrival`'s rules: the
 /// timeline-1 wave seeds of game seed `seed`, survivors' hull kept and mended over the gap.
-/// Unlike the game, intel stays at `rank` for every wave (scouts still here raise it) and
-/// nothing is built between waves. `rules` (238: `--config`) play the battles; the hulls,
+/// Unlike the game, intel stays at `rank` for every wave (scouts still here raise it),
+/// nothing is built between waves, and Earth ship tech stays 1 (250: no Space-track rows). `rules` (238: `--config`) play the battles; the hulls,
 /// mending and intel's extra units still come from the shipped config, so a trial config
 /// changes counters, pairs, abilities and costs, not hulls or waves.
 fn arrival_run(rules: &Rules, game: &hh_core::Rules, ships: &[String], rank: u32, seed: u64) -> ArrivalRun {

@@ -1,20 +1,26 @@
-// The space battle screen (225; reworked in 241): the swarm's scouts round Earth and
-// Earth's warships hunting them, on the calendar, before the arrival. One fixed, close
-// framing (`spaceDraw.ts`): Earth large in the middle, the Moon to one side, every point a
+// The Space screen (225; reworked in 241 and 250): the swarm's scouts round Earth and
+// Earth's warships hunting them, on the calendar, and the arrival's waves fought here. One
+// fixed, close framing (`spaceDraw.ts`): Earth large, the Moon to one side, every point a
 // scout can reach in view. The engine's `swarm` view says where each unit is (a point, or
 // under way between two by the calendar day), each scout's hull, the swarm's intel and
 // Earth's production; this view only draws and words it. Targeting is automatic: nothing
-// here is a player's action. The side panel shows the essentials (years to the arrival,
-// Earth concern, the fleet, the scouts here); a Details checkbox adds the breakdowns. The
-// `space` nav tile (the first scout's career flag) opens it as a takeover; the game runs on
-// behind. Rules: docs/rules/scouts.md; spec: docs/ui/battle.md.
+// here is a player's action.
+//
+// 250 (Matt's gravitas ruling, docs/ui/battle.md): a column of cards left of Earth, each a
+// big headline number, one plain sentence and a dropdown with the breakdown, Earth's blue
+// and the Swarm's red: the countdown, Earth concern, Earth's industrial production, the
+// shipyards (ships under construction, the fleet), the strength matchup and the scouts here.
+// On an arrival wave's day the battle is fought here (`ArrivalBattle`, embedded): the cards
+// give way to a slim strip of battle cards and the fight takes the rest. The `space` nav
+// tile (the first scout's career flag) opens it as a takeover. Rules: docs/rules/scouts.md.
 
-import { useEffect, useRef, useState } from 'preact/hooks';
-import type { ScoutView, SwarmView, View } from '../engine';
+import { useEffect, useRef } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
+import type { Part, ScoutView, SwarmView, View } from '../engine';
 import { mult, num, small, span } from '../format';
-import { storageGet, storageSet } from '../save';
-import type { Store } from '../store';
+import { arrivalBattleDone, clickingThrough, waveBattleDone, type Store } from '../store';
 import { Bar, PanelLine, navShown } from './common';
+import { ArrivalBattle } from './BattleView';
 import { artUrl, drawSpace, typeDoes, typeName } from './spaceDraw';
 import type { Takeover } from './Takeover';
 
@@ -31,6 +37,12 @@ export const spaceTakeover: Takeover = {
   shown: (s) => navShown(s.view, 'space'),
   render: (s) => <SpaceView s={s} />,
 };
+
+/** An arrival wave being fought now (232; 250: on this screen): the wave beaten and
+ * replayed, or a timeline's last wave before its fall or win. */
+export function battleNow(s: Store): boolean {
+  return !s.summary && (!!s.wave || (s.fall?.phase === 'battle' && s.fall.summary.end.battles.length > 0));
+}
 
 const year = (sw: SwarmView, v: View, day: number) => v.saga.start_year + Math.floor(day / sw.days_per_year);
 
@@ -84,13 +96,312 @@ function Art({ id, size = 'small' }: { id: string; size?: 'small' | 'big' }) {
   return url ? <img class={`space-art space-art-${size}`} src={url} alt={typeName(id)} title={tip} /> : <span class="space-art" title={tip} />;
 }
 
+/** A card: a title, a big headline, one plain sentence, what else it shows, and a dropdown
+ * with the breakdown. `side`: Earth's read blue, the Swarm's red. */
+function Card({
+  id,
+  side,
+  title,
+  big,
+  unit,
+  sentence,
+  children,
+  more,
+}: {
+  id: string;
+  side: 'earth' | 'swarm' | 'both';
+  title: string;
+  big: ComponentChildren;
+  unit?: string;
+  sentence: ComponentChildren;
+  children?: ComponentChildren;
+  more?: ComponentChildren;
+}) {
+  return (
+    <section class={`space-card space-card-${side}`} data-testid={`space-card-${id}`}>
+      <div class="space-card-title">{title}</div>
+      <div class="space-card-big">
+        {big}
+        {unit && <span class="space-card-unit"> {unit}</span>}
+      </div>
+      <div class="space-card-sentence">{sentence}</div>
+      {children}
+      {more && (
+        <details class="space-card-more" data-testid={`space-more-${id}`}>
+          <summary>Breakdown</summary>
+          <div class="space-card-detail">{more}</div>
+        </details>
+      )}
+    </section>
+  );
+}
+
+/** A breakdown's lines: each label with its amount (`fmt`), and an optional total. */
+function Parts({ parts, fmt, total }: { parts: Part[]; fmt: (x: string) => string; total?: [string, string] }) {
+  return (
+    <table class="space-parts">
+      <tbody>
+        {parts.map((p) => (
+          <tr key={p.label}>
+            <td>{p.label}</td>
+            <td class="num">{fmt(p.amount)}</td>
+          </tr>
+        ))}
+        {total && (
+          <tr class="space-parts-total">
+            <td>{total[0]}</td>
+            <td class="num">{total[1]}</td>
+          </tr>
+        )}
+      </tbody>
+    </table>
+  );
+}
+
+function Countdown({ sw, v }: { sw: SwarmView; v: View }) {
+  const b = sw.battle;
+  const last = b.fights[b.fights.length - 1];
+  const more = (
+    <>
+      <div>
+        The swarm arrives in {v.saga.arrival_year} in {b.waves} waves; the mothership comes in the last. Earth falls if its fleet is wiped out.
+      </div>
+      <div class="muted">
+        This timeline: {sw.arrived} scouts came in {sw.waves} {sw.waves === 1 ? 'wave' : 'waves'}, {sw.destroyed} destroyed, {sw.escaped}{' '}
+        teleported away.
+      </div>
+      {b.begun && (
+        <div class="muted">
+          <PanelLine
+            id="space.between_waves"
+            vars={{ repair: span(b.repair_days, sw.days_per_year), gap: span(b.gap_days, sw.days_per_year), waves: String(b.waves) }}
+          />
+        </div>
+      )}
+    </>
+  );
+  if (b.begun)
+    return (
+      <Card
+        id="countdown"
+        side="swarm"
+        title="The arrival"
+        big={b.next !== null ? span(b.next - sw.day, sw.days_per_year) : 'Now'}
+        unit={b.next !== null ? `to wave ${b.fights.length + 1}` : undefined}
+        sentence={
+          <>
+            {last ? `Wave ${last.wave} of ${b.waves} ${last.outcome === 'won' ? 'beaten' : 'lost'} in ${year(sw, v, last.day)}.` : 'The swarm is here.'}{' '}
+            <span class="muted">{year(sw, v, sw.day)}</span>
+          </>
+        }
+        more={more}
+      />
+    );
+  return (
+    <Card
+      id="countdown"
+      side="swarm"
+      title="Countdown"
+      big={v.saga.days_left != null ? num(v.saga.days_left / sw.days_per_year, 1) : '—'}
+      unit="years until arrival"
+      sentence={
+        <span data-testid="space-arrival-clock">
+          {year(sw, v, sw.day)}; the swarm arrives in {v.saga.arrival_year}.
+        </span>
+      }
+      more={more}
+    />
+  );
+}
+
+function Concern({ sw }: { sw: SwarmView }) {
+  const pct = Math.round(Number(sw.concern_fill) * 100);
+  if (sw.concern_since === null)
+    return (
+      <Card id="concern" side="earth" title="Earth concern" big="—" sentence="Earth isn't worried yet: concern starts with the first scout." />
+    );
+  const full = Number(sw.concern) >= Number(sw.concern_max);
+  return (
+    <Card
+      id="concern"
+      side="earth"
+      title="Earth concern"
+      big={`${pct}%`}
+      sentence={
+        <>
+          Earth builds warships with <b>{pct}%</b> of its industry.
+        </>
+      }
+      more={
+        <>
+          <Parts
+            parts={sw.concern_parts}
+            fmt={(x) => `+${small(x, 1)}`}
+            total={['A day', full ? 'full' : `+${small(sw.concern_per_day, 1)}`]}
+          />
+          <div class="muted">
+            {num(sw.concern, 0)} of {num(sw.concern_max, 0)}. It never falls; a fall starts it over.
+          </div>
+        </>
+      }
+    >
+      <Bar frac={Number(sw.concern_fill)} tone="blue" />
+    </Card>
+  );
+}
+
+function Production({ sw }: { sw: SwarmView }) {
+  if (sw.concern_since === null) return null;
+  return (
+    <Card
+      id="production"
+      side="earth"
+      title="Earth industrial production"
+      big={<span data-testid="space-output">{num(sw.output_per_year, 0)}</span>}
+      unit="ship points a year"
+      sentence={
+        <>
+          Earth's industry of <b data-testid="space-industry">{num(sw.points_per_year, 0)}</b> a year, times its concern.
+        </>
+      }
+      more={
+        <>
+          <Parts parts={sw.industry_parts} fmt={(x) => num(x, 0)} />
+          {sw.industry_mult_parts.length > 0 && <Parts parts={sw.industry_mult_parts} fmt={mult} />}
+          <Parts parts={[]} fmt={mult} total={['Industry a year', num(sw.points_per_year, 0)]} />
+          <div class="muted">
+            Times concern ({Math.round(Number(sw.concern_fill) * 100)}%): {num(sw.output_per_year, 0)} a year go to the shipyards. Earth Tech's
+            Industry track raises the industry.
+          </div>
+        </>
+      }
+    />
+  );
+}
+
+function Shipyards({ sw }: { sw: SwarmView }) {
+  const fleet = Object.entries(sw.fleet);
+  const years = num(sw.build_days / sw.days_per_year, 1);
+  const hurt = sw.ships.filter((u) => Number(u.hull) < Number(u.max_hull)).length;
+  return (
+    <Card
+      id="shipyards"
+      side="earth"
+      title="Shipyards"
+      big={<span data-testid="space-building-count">{sw.building.length}</span>}
+      unit={sw.building.length === 1 ? 'ship building' : 'ships building'}
+      sentence={`Every ship takes ${years} years; a new keel is laid whenever production can fund another.`}
+      more={
+        <>
+          <div data-testid="space-open-types">
+            Earth builds: {sw.open.map(typeName).join(', ')} (Earth Tech opens more types); each new ship is drawn from them, cheap ones more
+            often.
+          </div>
+          {sw.next_ship && (
+            <div class="muted">
+              Next keel: {typeName(sw.next_ship)}, laid once the unspent points (now {num(sw.points, 0)}) cover its first day's draw of{' '}
+              {num(sw.next_ship_per_day, 1)}, after the ships already building take theirs.
+            </div>
+          )}
+          {hurt > 0 && <div class="muted">{hurt} ships mending after the last wave.</div>}
+          <div class="muted">The ships pick their targets themselves and fight only where they are.</div>
+        </>
+      }
+    >
+      {sw.building.length > 0 && (
+        <div class="space-keels" data-testid="space-keels">
+          {sw.building.map((k, i) => (
+            <div key={`${k.laid}-${i}`} class="space-keel" data-testid="space-keel" title={`${typeName(k.kind)}: ${typeDoes(k.kind)}`}>
+              <Art id={k.kind} />
+              <span class="space-keel-name">{typeName(k.kind)}</span>
+              <Bar frac={Number(k.done) / Number(k.cost)} tone="blue" />
+              <span class="space-keel-eta">{k.eta_days === null ? 'waiting' : span(k.eta_days, sw.days_per_year)}</span>
+            </div>
+          ))}
+        </div>
+      )}
+      <div class="space-fleet" data-testid="space-fleet">
+        <div class="space-fleet-head">
+          Fleet: <b data-testid="space-fleet-count">{sw.ships.length}</b> {sw.ships.length === 1 ? 'ship' : 'ships'}
+        </div>
+        {fleet.length > 0 ? (
+          <div class="space-types">
+            {fleet.map(([id, n]) => (
+              <span key={id} class="space-type" data-testid={`space-type-${id}`}>
+                <Art id={id} size="big" />
+                <span class="space-type-count">{n}</span>
+              </span>
+            ))}
+          </div>
+        ) : (
+          <div class="muted small">None launched yet.</div>
+        )}
+      </div>
+    </Card>
+  );
+}
+
+function Matchup({ sw }: { sw: SwarmView }) {
+  const rankStart = Number(sw.next_rank_at) * (sw.rank / (sw.rank + 1));
+  const intelFrac = Number(sw.next_rank_at) > rankStart ? (Number(sw.intel) - rankStart) / (Number(sw.next_rank_at) - rankStart) : 0;
+  const n = sw.scouts.length;
+  const net = Number(sw.intel_per_day) - Number(sw.jammer_per_day);
+  return (
+    <Card
+      id="matchup"
+      side="both"
+      title="Strength matchup"
+      big={
+        <>
+          <span class="space-earth-text" data-testid="space-ship-tech">
+            Our ships {mult(sw.combat_strength)}
+          </span>
+          <span class="space-vs"> · </span>
+          <span class="space-swarm-text">Swarm {mult(sw.strength)}</span>
+        </>
+      }
+      sentence={
+        <>
+          Swarm intel rank <b data-testid="space-intel-rank">{sw.rank}</b>: {net >= 0 ? '+' : ''}
+          {small(net, 1)} a day from {n} {n === 1 ? 'scout' : 'scouts'}.
+        </>
+      }
+      more={
+        <>
+          <div class="space-earth-text">
+            Our ships: combat strength {mult(sw.combat_strength)}, Earth's base times ship tech (Space track) {mult(sw.ship_tech)}
+          </div>
+          {sw.ship_tech_parts.length > 0 ? (
+            <Parts parts={sw.ship_tech_parts} fmt={mult} total={['Ship tech, on hull and fire', mult(sw.ship_tech)]} />
+          ) : (
+            <div class="muted">No ship tech yet: the Space track's ship tech rows each add 10%.</div>
+          )}
+          <div class="space-swarm-text">Swarm: intel</div>
+          <Parts
+            parts={[
+              { label: `${n} ${n === 1 ? 'scout' : 'scouts'} here`, amount: sw.intel_per_day },
+              ...(Number(sw.jammer_per_day) > 0 ? [{ label: 'Swarm Jammer', amount: `-${sw.jammer_per_day}` }] : []),
+            ]}
+            fmt={(x) => `${Number(x) >= 0 ? '+' : ''}${small(x, 1)} a day`}
+          />
+          <div class="muted">
+            <PanelLine id="space.intel" vars={{ per_day: small(sw.intel_per_day) }} /> Each intel rank multiplies the swarm's hull and fire
+            against our ships; ship tech multiplies ours.
+          </div>
+        </>
+      }
+    >
+      <Bar frac={intelFrac} tone="red" label={`intel ${num(sw.intel, 0)} / ${num(sw.next_rank_at, 0)} to rank ${sw.rank + 1}`} />
+    </Card>
+  );
+}
+
 function ScoutRow({ sw, s }: { sw: SwarmView; s: ScoutView }) {
   const darting = s.land > sw.day;
   const status = darting ? 'darting' : s.ships_here > 0 ? `${s.ships_here} fighting` : s.hunters > 0 ? `${s.hunters} on the way` : 'unopposed';
   const tip = [
     `Wave ${s.wave}.`,
     s.ships_here > 0 ? `${s.ships_here} warships fighting it: ${small(s.damage_per_day, 2)} hull a day.` : 'No warship fighting it now.',
-    `Teleports away in ${span(s.escapes - sw.day, sw.days_per_year)} unless destroyed.`,
   ].join(' ');
   return (
     <div class="space-scout" data-testid={`space-scout-${s.number}`} title={tip}>
@@ -102,87 +413,67 @@ function ScoutRow({ sw, s }: { sw: SwarmView; s: ScoutView }) {
           </b>
           <span class="space-where">{status}</span>
         </div>
-        <Bar frac={Number(s.hull) / Number(s.max_hull)} tone="adv" label={`hull ${num(s.hull, 0)} / ${num(s.max_hull, 0)}`} />
+        <Bar frac={Number(s.hull) / Number(s.max_hull)} tone="red" label={`hull ${num(s.hull, 0)} / ${num(s.max_hull, 0)}`} />
+        <div class="space-scout-leaves">teleports away in {span(Math.max(0, s.escapes - sw.day), sw.days_per_year)}</div>
       </div>
     </div>
   );
 }
 
-/** The Details checkbox: kept per browser (off by default), as the Ideologies view's. */
-const DETAILS_KEY = 'hh.spaceDetails';
-
-function Details({ sw, v }: { sw: SwarmView; v: View }) {
-  const rankStart = (Number(sw.next_rank_at) * sw.rank) / (sw.rank + 1);
-  const intelFrac = Number(sw.next_rank_at) > 0 ? (Number(sw.intel) - rankStart) / (Number(sw.next_rank_at) - rankStart) : 0;
-  const hurt = sw.ships.filter((u) => Number(u.hull) < Number(u.max_hull)).length;
+function Scouts({ sw, v }: { sw: SwarmView; v: View }) {
+  const n = sw.scouts.length;
   return (
-    <>
-      <div class="space-block" data-testid="space-intel">
-        <div class="battle-label">Swarm intel</div>
-        <div>
-          Rank <b data-testid="space-intel-rank">{sw.rank}</b> · swarm ships {mult(sw.strength)} against human ships
-        </div>
-        <Bar frac={intelFrac} tone="adv" label={`${num(sw.intel, 0)} / ${num(sw.next_rank_at, 0)}`} />
-        <div class="muted small">
-          <PanelLine id="space.intel" vars={{ per_day: small(sw.intel_per_day) }} />
-        </div>
-      </div>
-      {sw.concern_since !== null && (
-        <div class="space-block">
-          <div class="battle-label">Earth concern</div>
-          <div class="muted small">
-            {Number(sw.concern) >= Number(sw.concern_max)
-              ? 'Full'
-              : `+${small(sw.concern_per_day)} a day (each scout here and Nationalist rank add to it)`}
-            ; it never falls. Warships are built at Earth industry times this fill. A fall starts it over.
+    <Card
+      id="scouts"
+      side="swarm"
+      title="Scouts here"
+      big={n}
+      sentence={n === 0 ? 'None now. Each scout here feeds the swarm intel every day.' : 'Each one feeds the swarm intel every day until destroyed or gone.'}
+      more={
+        sw.gone.length > 0 && (
+          <div data-testid="space-gone">
+            {sw.gone
+              .slice()
+              .reverse()
+              .map((g) => (
+                <div key={g.number}>
+                  {typeName(g.kind)} #{g.number}: {g.outcome === 'destroyed' ? 'destroyed' : 'teleported away'} in {year(sw, v, g.left)}, after{' '}
+                  {span(g.left - g.arrived, sw.days_per_year)}
+                </div>
+              ))}
           </div>
-        </div>
-      )}
-      <div class="space-block" data-testid="space-production">
-        <div class="battle-label">Production</div>
-        {sw.concern_since !== null && sw.next_ship && (
-          <>
-            <Bar
-              frac={Number(sw.points) / Number(sw.next_ship_cost)}
-              tone="green"
-              label={`next: ${typeName(sw.next_ship)} ${num(sw.points, 0)} / ${num(sw.next_ship_cost, 0)}`}
-            />
-            <div class="muted small">
-              Earth industry: <b data-testid="space-industry">{num(sw.points_per_year, 0)}</b> ship points a year (
-              <span data-testid="space-output">{num(sw.output_per_year, 0)}</span> at its concern), from its Earth Tech, since{' '}
-              {year(sw, v, sw.concern_since)}; {sw.shipyards} shipyards{hurt > 0 && <>; {hurt} ships mending</>}.
-            </div>
-          </>
-        )}
-        <div class="muted small" data-testid="space-open-types">
-          Earth builds: {sw.open.map(typeName).join(', ')} (Earth Tech opens more types). The ships pick their targets
-          themselves and fight only where they are.
-        </div>
+        )
+      }
+    >
+      <div data-testid="space-scouts">
+        {sw.scouts.map((x) => (
+          <ScoutRow key={x.number} sw={sw} s={x} />
+        ))}
       </div>
-      <div class="space-block muted small">
-        This timeline: {sw.arrived} scouts came in {sw.waves} {sw.waves === 1 ? 'wave' : 'waves'}, {sw.destroyed} destroyed,{' '}
-        {sw.escaped} teleported away.
-      </div>
-      {sw.gone.length > 0 && (
-        <div class="space-block" data-testid="space-gone">
-          <div class="battle-label">Gone</div>
-          {sw.gone
-            .slice()
-            .reverse()
-            .map((g) => (
-              <div key={g.number} class="small">
-                {typeName(g.kind)} #{g.number}: {g.outcome === 'destroyed' ? 'destroyed' : 'teleported away'} in {year(sw, v, g.left)},
-                after {span(g.left - g.arrived, sw.days_per_year)}
-              </div>
-            ))}
-        </div>
-      )}
-    </>
+    </Card>
   );
 }
 
+/** The arrival wave being fought now, on this screen (250). */
+function Battle({ s }: { s: Store }) {
+  if (s.wave)
+    return (
+      <ArrivalBattle
+        key={`wave-${s.wave.wave}-${s.wave.day}`}
+        year={s.view.saga.start_year + Math.floor(s.wave.day / s.view.saga.days_per_year)}
+        fight={s.wave}
+        onDone={waveBattleDone}
+        auto={clickingThrough()}
+        embedded
+      />
+    );
+  const end = s.fall?.summary.end;
+  if (!end || end.battles.length === 0) return null;
+  return <ArrivalBattle key="fall" year={end.year} fight={end.battles[end.battles.length - 1]} onDone={arrivalBattleDone} auto={clickingThrough()} embedded />;
+}
+
 export function SpaceView({ s }: { s: Store }) {
-  const [details, setDetails] = useState(() => storageGet(DETAILS_KEY) === '1');
+  if (battleNow(s)) return <Battle s={s} />;
   const v = s.view;
   const sw = v.swarm;
   if (!sw)
@@ -191,98 +482,19 @@ export function SpaceView({ s }: { s: Store }) {
         <PanelLine id="space.no_scout" />
       </p>
     );
-  const day = sw.day;
-  const fleet = Object.entries(sw.fleet);
-  const shipsTotal = sw.ships.length;
-  const b = sw.battle;
-  const last = b.fights[b.fights.length - 1];
-  const toggle = (on: boolean) => {
-    setDetails(on);
-    storageSet(DETAILS_KEY, on ? '1' : '0');
-  };
   return (
     <div class="space" data-testid="space-view">
+      <div class="space-cards">
+        <Countdown sw={sw} v={v} />
+        <Concern sw={sw} />
+        <Production sw={sw} />
+        <Shipyards sw={sw} />
+        <Matchup sw={sw} />
+        <Scouts sw={sw} v={v} />
+        <div class="muted small">Placeholder: names and numbers.</div>
+      </div>
       <div class="space-main">
         <Field sw={sw} />
-      </div>
-      <div class="space-side">
-        <div class="space-block" data-testid="space-arrival-clock">
-          {b.begun ? (
-            <div class="space-years">The swarm is here</div>
-          ) : (
-            v.saga.days_left != null && (
-              <div class="space-years">
-                <b>{num(v.saga.days_left / sw.days_per_year, 1)}</b> years to the arrival
-              </div>
-            )
-          )}
-          <div class="muted small">
-            {year(sw, v, day)}; the arrival in {v.saga.arrival_year}
-          </div>
-        </div>
-        {b.begun && (
-          <div class="space-block" data-testid="space-arrival">
-            <div class="battle-label">The arrival</div>
-            <div>
-              {last ? `Wave ${last.wave} of ${b.waves} ${last.outcome === 'won' ? 'beaten' : 'lost'} in ${year(sw, v, last.day)}` : 'The swarm is here'}
-              {b.next !== null && (
-                <>
-                  {' '}
-                  · wave {b.fights.length + 1} in <b data-testid="space-next-wave">{span(b.next - day, sw.days_per_year)}</b>
-                </>
-              )}
-            </div>
-            {details && (
-              <div class="muted small">
-                <PanelLine
-                  id="space.between_waves"
-                  vars={{ repair: span(b.repair_days, sw.days_per_year), gap: span(b.gap_days, sw.days_per_year), waves: String(b.waves) }}
-                />
-              </div>
-            )}
-          </div>
-        )}
-        {sw.concern_since !== null && (
-          <div
-            class="space-block"
-            data-testid="space-concern"
-            title="Earth's warships are built at Earth industry times this bar's fill. Each scout here and Nationalist rank raise it; it never falls."
-          >
-            <div class="battle-label">Earth concern</div>
-            <Bar
-              frac={Number(sw.concern_fill)}
-              tone="blue"
-              label={`${num(sw.concern, 0)} / ${num(sw.concern_max, 0)} (${num(Number(sw.concern_fill) * 100, 0)}%)`}
-            />
-          </div>
-        )}
-        <div class="space-block" data-testid="space-fleet">
-          <div class="battle-label">
-            Earth's fleet: <b data-testid="space-fleet-count">{shipsTotal}</b> {shipsTotal === 1 ? 'ship' : 'ships'}
-          </div>
-          {fleet.length > 0 ? (
-            <div class="space-types">
-              {fleet.map(([id, n]) => (
-                <span key={id} class="space-type" data-testid={`space-type-${id}`}>
-                  <Art id={id} size="big" />
-                  <span class="space-type-count">{n}</span>
-                </span>
-              ))}
-            </div>
-          ) : (
-            <div class="muted small">None yet: Earth's shipyards are at work.</div>
-          )}
-        </div>
-        <div class="space-block" data-testid="space-scouts">
-          <div class="battle-label">Scouts here</div>
-          {sw.scouts.length === 0 ? <div class="muted small">None now.</div> : sw.scouts.map((x) => <ScoutRow key={x.number} sw={sw} s={x} />)}
-        </div>
-        <label class="space-details-toggle">
-          <input type="checkbox" checked={details} onChange={(e) => toggle((e.target as HTMLInputElement).checked)} data-testid="space-details" />{' '}
-          Details
-        </label>
-        {details && <Details sw={sw} v={v} />}
-        <div class="muted small">Placeholder: names and numbers.</div>
       </div>
     </div>
   );

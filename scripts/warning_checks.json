@@ -23,6 +23,11 @@
       },
       {
         "file": "crates/hh-core/src/battle/fleet.rs",
+        "literal": "10",
+        "why": "display only, no rule: keel_etas plays the yards forward at most ten build times for the Space screen's ETAs (past that it shows no ETA), bounding the view's work"
+      },
+      {
+        "file": "crates/hh-core/src/battle/fleet.rs",
         "literal": "1000",
         "why": "a unit, not a tunable: draw weights are per thousand points of cost, so 1/cost keeps its precision in Fx"
       },

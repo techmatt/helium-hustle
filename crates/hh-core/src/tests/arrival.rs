@@ -158,8 +158,12 @@ fn ships_built_between_waves_join_the_next_at_full_hull() {
     let after1 = t.swarm.ships.len();
     t.swarm.concern_since = Some(t.day);
     t.swarm.concern = r.p.scouts.concern_max;
-    // A head start: a year of the base industry pays for less than one ship.
-    t.swarm.points = Fx::from_int(9000);
+    // A head start (250: a ship takes its build time, longer than the gap): a keel all but
+    // finished.
+    let cfg = &crate::battle::shipped().cfg;
+    let cost = cfg.ship("picket").unwrap().cost;
+    let near = cost - crate::battle::fleet::keel_rate(cfg, "picket").mul_int(10);
+    t.swarm.building.push(crate::state::Keel { kind: "picket".into(), laid: t.day - 900, done: near });
     r.advance(&mut g, arrival::gap_days(&r));
     let t = g.saga.timeline.as_ref().unwrap();
     assert_eq!(t.battle.fights.len(), 2);

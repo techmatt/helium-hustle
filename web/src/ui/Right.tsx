@@ -30,6 +30,7 @@ import { Library, type LibraryMode } from './Library';
 import { canAddElse } from './programEdit';
 import { editProgram } from './programStore';
 import { ProgramLines } from './ProgramLines';
+import { typeName } from './spaceDraw';
 
 export function Right({
   s,
@@ -445,8 +446,12 @@ function describe(v: View, a: Activity): ComponentChildren {
       const [what, x, y] = a.id.split('_');
       if (what === 'wave') return `Scouts: wave ${x} came (${y} ${y === '1' ? 'scout' : 'scouts'})`;
       if (what === 'destroyed') return `Scout #${x} destroyed by Earth's warships`;
+      if (what === 'cleared') return `Scouts: wave ${x} closed, its last scout gone`;
       return `Scout #${x} teleported away`;
     }
+    // Earth's yards (250): `launched_<type>`.
+    case 'warships':
+      return `Warship launched: ${typeName(a.id.replace(/^launched_/, ''))}`;
     // The arrival's battle (232): `arrived`, `won_<wave>`, `lost_<wave>` (a wave unfinished
     // at the battle's tick limit is a loss too).
     case 'battle': {

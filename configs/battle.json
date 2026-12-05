@@ -67,20 +67,9 @@
       { "pattern": "vectors", "entries": 3, "units": [ { "unit": "surveyor", "count": 1 }, { "unit": "mothership", "count": 1 }, { "unit": "lancer", "count": 40 }, { "unit": "drone", "count": 90 } ] }
     ]
   },
-  "fleet": {
-    "yard_days": { "small": 300, "big": 900 },
-    "yards": [
-      { "size": "small", "industry": "0", "cost": "0" },
-      { "size": "small", "industry": "4", "cost": "4500" },
-      { "size": "big", "industry": "5", "cost": "12000" },
-      { "size": "small", "industry": "10", "cost": "18000" },
-      { "size": "big", "industry": "15", "cost": "37500" },
-      { "size": "small", "industry": "20", "cost": "37500" },
-      { "size": "big", "industry": "35", "cost": "75000" }
-    ]
-  },
   "warships": {
     "combat_strength": "1",
+    "build_days": 912,
     "start": ["picket", "cutter"],
     "draw": {
       "placeholder": true,

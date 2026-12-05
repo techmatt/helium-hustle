@@ -207,12 +207,26 @@ pub struct Swarm {
     /// Earth concern (226): rises each day once its bar runs, up to `concern_max`, never
     /// falls; its fill scales Earth's warship output.
     pub concern: Fx,
-    /// Ship points banked toward the next warship.
+    /// Ship points made and not yet drawn by a ship under construction (250: the bank a new
+    /// keel is laid from).
     pub points: Fx,
-    /// The warship production drew next (236), built once `points` pay for it.
+    /// The warship production drew next (236), laid down once `points` cover its day's draw.
     pub next: Option<String>,
+    /// Ships under construction (250), oldest keel first.
+    #[serde(default)]
+    pub building: Vec<Keel>,
     /// Earth's warships, in the order they joined (the fleet is cumulative).
     pub ships: Vec<Warship>,
+}
+
+/// A warship under construction (250, scouts.md *Production*): its type, the day its keel
+/// was laid and the ship points it has drawn so far (it joins the fleet at its cost).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Keel {
+    pub kind: String,
+    pub laid: u64,
+    pub done: Fx,
 }
 
 /// A scout here now. It is at point `at` from day `land` (on its way from `from` since
@@ -259,7 +273,8 @@ pub struct Warship {
     pub land: u64,
     pub target: Option<u32>,
     /// Hull left (232): full when built; an arrival wave takes from it and the calendar
-    /// mends it (arrival.md).
+    /// mends it (arrival.md). Kept before Earth ship tech (250): a battle multiplies it by
+    /// the tech's strength, so a later upgrade lifts ships already built.
     pub hull: Fx,
 }
 

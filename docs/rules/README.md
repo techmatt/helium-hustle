@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **84** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **85** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -120,9 +120,8 @@ the retirement gap's daily ideology decay (0.5^(1/365)).
 
 ## Modifiers
 
-A modifier key's value is the product of every live source naming it, 1 with none
-(`modifiers.rs`). It is derived on demand from the career and the run, never stored.
-`modifier_sources` lists the live sources by name, for a building card's breakdown.
+A modifier key's value is the product of every live source naming it, 1 with none, derived
+on demand, never stored (`modifiers.rs`; `modifier_sources` names them).
 
 | Key | Source | Applies to |
 |---|---|---|
@@ -142,6 +141,7 @@ A modifier key's value is the product of every live source naming it, 1 with non
 | `ideology_cross_mult` | Earth Tech (Unity: ×0) | Fund's cross-penalty on the other axes |
 | `credit_income_mult` | Fringe Dividends | Every credit the rules pay |
 | `earth_industry_mult` | Earth Tech (Total Mobilization) | Earth's warship points a year |
+| `warship_strength_mult` | Earth Tech (ship tech) | human ships' hull and fire |
 | `science_output_mult` | Deep Space Telescope (global), Cortex, Earth Tech | Research Lab output |
 | `nationalist_growth_mult` | Deep Space Telescope (global) | a Fund Nationalist's push to its own axis |
 | `ideology_half_life_mult` | 1.d Friends Everywhere (side quest) | the retirement gap's ideology half-life ([ideology.md](ideology.md)) |

@@ -60,8 +60,8 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   destroys a batch of Earth's cargo and trade ships, story only; humanity calls it hostile
   and starts building warships) and opens the battle screen; every later scout, any
   timeline, a modal. **Production:** K ship points a year from Earth industry (an Earth Tech
-  track), scaled by Earth concern (below, 226, replacing 225's start at the first scout); shipyards are display only, about one per ship every 3 to 5
-  years; the fleet is cumulative. **Calibration:** with production just started the first
+  track), scaled by Earth concern (below, 226, replacing 225's start at the first scout); every ship takes one build time, keels laid as production funds them
+  (250, battle.md); the fleet is cumulative. **Calibration:** with production just started the first
   scout most likely escapes, the next falls in about 5 years, later ones faster, closed-form
   (scaffold). A retirement touches none of it: it runs on the calendar through the gap.
   *(defaults, 225)* The Space nav tile (from the first scout ever,
@@ -86,9 +86,8 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   scout drifts slowly round a random point near Earth for a few months, visibly not still, then
   darts swiftly to a new point away from it; Earth's ships hunt it wherever it goes, still
   travel and fight only where they are, so several scouts still split the fleet. What looks
-  good beats exact parameters. The side panel shows the essentials (years to the arrival, the
-  fleet with ship icons, the concern bar, the scouts here); explanations and breakdowns go
-  behind a Details toggle or hovers. Bars: 225's scout timing and 239's counts still hold.
+  good beats exact parameters. The side panel became 250's column of cards with dropdowns
+  ([battle.md](battle.md), *The Space screen*). Bars: 225's scout timing and 239's counts still hold.
   *(defaults, 241)* A ship with no scout to hunt goes home to Earth and parks in an orbit
   round it (drawn); new ships are built at Earth; the drift is drawn, not a rule.
 - **No Act 3+ draft in Act 2 (Matt, 2026-12-03; 219).** Acts 3 to 5's draft content stays out

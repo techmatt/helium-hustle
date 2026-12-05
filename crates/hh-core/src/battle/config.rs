@@ -160,33 +160,6 @@ pub struct Waves {
     pub list: Vec<Wave>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct YardDays {
-    pub small: u32,
-    pub big: u32,
-}
-
-/// A shipyard, bought automatically once industry a day reaches `industry`, for `cost`
-/// points (if a type of its size is unlocked).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Yard {
-    pub size: Size,
-    pub industry: Fx,
-    pub cost: Fx,
-}
-
-/// The battle mock's yards (`fleet::build_fleet`): when each drawn ship can start and
-/// finish. The game's production has no yards (`modules::scouts`).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct FleetRules {
-    /// Days a yard takes to build one ship of its size.
-    pub yard_days: YardDays,
-    pub yards: Vec<Yard>,
-}
-
 /// Earth's production draw (236): each new ship is drawn from the types open, type `t`
 /// with weight `weight[t] × (1 + track_boost × its track's Earth Tech points) / cost[t]`,
 /// so cheap ships come more often and a track's own ships more often as it advances.
@@ -276,7 +249,6 @@ pub struct BattleConfig {
     pub ships: Vec<ShipType>,
     pub enemies: Vec<EnemyType>,
     pub waves: Waves,
-    pub fleet: FleetRules,
     pub warships: Warships,
     pub counters: Counters,
     pub pairs: Pairs,
@@ -290,6 +262,9 @@ pub struct BattleConfig {
 #[serde(deny_unknown_fields)]
 pub struct Warships {
     pub combat_strength: Fx,
+    /// Calendar days every ship takes to build (250: one build time for every type, the
+    /// cost separating them; `fleet::yard_day`). A placeholder.
+    pub build_days: u32,
     /// The types open from the start.
     pub start: Vec<String>,
     pub draw: Draw,
@@ -448,8 +423,8 @@ impl BattleConfig {
         if self.warships.combat_strength <= Fx::ZERO {
             errors.push("warships.combat_strength: must be positive".into());
         }
-        if self.fleet.yard_days.small == 0 || self.fleet.yard_days.big == 0 {
-            errors.push("fleet.yard_days: must be positive".into());
+        if self.warships.build_days == 0 {
+            errors.push("warships.build_days: must be positive".into());
         }
         let co = &self.counters;
         if !co.placeholder {

@@ -155,12 +155,16 @@ pub fn day(r: &Rules, g: &mut GameState) -> Day {
 fn fight(r: &Rules, g: &mut GameState, wave: u32) -> Day {
     let rules = battle::shipped();
     let seed = wave_seed(g.seed, g.saga.timeline.as_ref().map_or(0, |t| t.number), wave);
+    // Earth ship tech (250) multiplies hull and fire for the battle; hulls are kept before
+    // it, so they go in times it and come back divided by it.
+    let tech = super::scouts::ship_tech(r, g);
+    let combat_strength = super::scouts::combat_strength(r, g);
     let t = g.saga.timeline.as_mut().expect("arrived");
     let rank = super::scouts::rank(r, t.swarm.intel);
     let start = BattleStart {
         ships: t.swarm.ships.iter().map(|w| w.kind.clone()).collect(),
-        hull: t.swarm.ships.iter().map(|w| w.hull).collect(),
-        combat_strength: rules.cfg.warships.combat_strength,
+        hull: t.swarm.ships.iter().map(|w| w.hull * tech).collect(),
+        combat_strength,
         swarm_strength: super::scouts::strength(r, rank),
         seed,
         wave,
@@ -174,7 +178,7 @@ fn fight(r: &Rules, g: &mut GameState, wave: u32) -> Day {
         .iter()
         .map(|&(i, hp)| {
             let mut w = ships[i].clone();
-            w.hull = hp;
+            w.hull = (hp / tech).min(full_hull(&w.kind));
             w
         })
         .collect();

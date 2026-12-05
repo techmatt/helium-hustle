@@ -17,7 +17,7 @@ type ConfigView = {
   ships: ShipRow[];
   enemies: EnemyRow[];
   waves: { list: { entries: number; units: { unit: string; count: number }[] }[] };
-  warships: { start: string[] };
+  warships: { start: string[]; build_days: number };
 };
 
 export const battleConfig: ConfigView = JSON.parse(battleConfigText);
@@ -109,7 +109,7 @@ export const ARRIVAL_YEAR = 2200;
 export const DAYS_PER_YEAR = 365;
 
 /** The mock's presets: an early fleet that falls, an Act 2 fleet that wins, an end game. Their
- * industry is 239's ×2.4 over the earlier presets (shipyard costs scaled with 239's ships). */
+ * industry is 239's ×2.4 over the earlier presets (ship costs scaled with 239's ships). */
 export type BuildUp = { industry: number; combatStrength: number; opening: number; unlocked: string[]; seed: number };
 const unlockTypes = (name: string): string[] => UNLOCKS.find((s) => s.name === name)?.types ?? [];
 export const PRESETS: { id: string; label: string; start: Omit<BuildUp, 'seed'> }[] = [

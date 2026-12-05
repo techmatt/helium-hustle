@@ -1,0 +1,89 @@
+// Key beats (250, Matt's gravitas ruling, docs/ui/battle.md): a scout's arrival, a wave of
+// scouts closing, a warship launched and an arrival battle starting show a banner across the
+// top of every view, for about 6 seconds or until clicked. They come from the engine's own
+// activity lines (`scouts` `wave_*` and `cleared_*`, `warships` `launched_*`) and the store's
+// arrival wave; nothing here decides a rule. First-of-kind beats keep their modals.
+
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import type { Activity } from '../engine';
+import type { Store } from '../store';
+import { battleNow } from './SpaceView';
+import { typeName } from './spaceDraw';
+
+type Beat = { key: string; side: 'earth' | 'swarm'; head: string; text: string };
+
+/** How long a banner stays (display only). */
+const STAY_MS = 6000;
+/** The most banners shown at once; older ones give way. */
+const MAX_SHOWN = 3;
+
+function beatOf(a: Activity): Omit<Beat, 'key'> | null {
+  const [what, x, y] = a.id.split('_');
+  if (a.kind === 'scouts' && what === 'wave')
+    return { side: 'swarm', head: 'Scouts sighted', text: `Wave ${x} of the swarm's scouts: ${y} ${y === '1' ? 'scout' : 'scouts'} near Earth` };
+  if (a.kind === 'scouts' && what === 'cleared') return { side: 'earth', head: 'Scout wave closed', text: `Wave ${x}'s last scout is gone` };
+  if (a.kind === 'warships' && what === 'launched')
+    return { side: 'earth', head: 'Warship launched', text: `A ${typeName(a.id.slice('launched_'.length))} joins Earth's fleet` };
+  return null;
+}
+
+export function Beats({ s }: { s: Store }) {
+  const seen = useRef<Set<string> | null>(null);
+  const fought = useRef<string | null>(null);
+  const [beats, setBeats] = useState<Beat[]>([]);
+  const activity = s.view.activity;
+  const run = s.view.career.retirements;
+  const battle = battleNow(s);
+  const fight = s.wave ?? (s.fall?.summary.end.battles.length ? s.fall.summary.end.battles[s.fall.summary.end.battles.length - 1] : null);
+  useEffect(() => {
+    const fresh: Beat[] = [];
+    // The first view seen counts as old news: no banners for what was there on load.
+    const first = seen.current === null;
+    const set = seen.current ?? new Set<string>();
+    seen.current = set;
+    // Keyed by the run (retirements), the entry and its count among same-day twins (two
+    // ships of a type launched on one day are two beats).
+    const twins = new Map<string, number>();
+    for (const a of activity) {
+      const base = `${run}|${a.day}|${a.kind}|${a.id}`;
+      const n = (twins.get(base) ?? 0) + 1;
+      twins.set(base, n);
+      const key = `${base}|${n}`;
+      if (set.has(key)) continue;
+      set.add(key);
+      const b = first ? null : beatOf(a);
+      if (b) fresh.push({ key, ...b });
+    }
+    if (fresh.length > 0) setBeats((bs) => [...bs, ...fresh].slice(-MAX_SHOWN));
+  }, [activity, run]);
+  useEffect(() => {
+    if (!battle || !fight) return;
+    const key = `battle|${fight.wave}|${fight.day}`;
+    if (fought.current === key) return;
+    fought.current = key;
+    setBeats((bs) =>
+      [...bs, { key, side: 'swarm' as const, head: 'Battle', text: fight.wave === 1 ? 'The swarm arrives: wave 1 attacks' : `Wave ${fight.wave} attacks` }].slice(-MAX_SHOWN),
+    );
+  }, [battle, fight]);
+  const drop = useCallback((key: string) => setBeats((bs) => bs.filter((b) => b.key !== key)), []);
+  if (beats.length === 0) return null;
+  return (
+    <div class="kbeats" data-testid="beats">
+      {beats.map((b) => (
+        <BeatBanner key={b.key} b={b} drop={drop} />
+      ))}
+    </div>
+  );
+}
+
+function BeatBanner({ b, drop }: { b: Beat; drop: (key: string) => void }) {
+  useEffect(() => {
+    const id = window.setTimeout(() => drop(b.key), STAY_MS);
+    return () => window.clearTimeout(id);
+  }, [b.key, drop]);
+  return (
+    <button type="button" class={`kbeat kbeat-${b.side}`} data-testid="beat" onClick={() => drop(b.key)} title="Dismiss">
+      <span class="kbeat-head">{b.head}</span> <span class="kbeat-text">{b.text}</span>
+    </button>
+  );
+}

@@ -105,24 +105,20 @@ fn the_fleet_follows_its_closed_form() {
     let unlocked = start_types(&r, &[]);
     let input = FleetInput { industry: Fx::from_int(2), combat_strength: Fx::ONE, days: 10_950, unlocked, seed: 1 };
     let f = build_fleet(&r.cfg, &input).unwrap();
-    // Below every paid yard's threshold: one free small yard, so ship k joins on day
-    // ⌈C_k / I⌉ + yard days while the yard keeps up, C_k the cost of ships 1..=k.
-    assert_eq!(f.yards.len(), 1);
-    let small = r.cfg.fleet.yard_days.small;
-    let cost = |id: &str| r.cfg.ship(id).unwrap().cost.floor_int() as u32;
-    let mut paid = 0;
-    for (k, s) in f.ships.iter().enumerate() {
-        paid += cost(&s.ship);
-        assert_eq!(s.day, paid.div_ceil(2) + small, "ship {k}");
-    }
-    // N(D): every ship whose points are in by the last day, and not the next one (which costs
-    // at most the dearer of the two).
-    let budget = 2 * (10_950 - small);
-    assert!(paid <= budget && budget < paid + cost("picket").max(cost("cutter")), "N(D) = (I·(D − t) − Y) / cost");
-    // More industry buys yards first, from the points.
+    // 250: below a ship's day's draw, one keel at a time takes every point, so the ships
+    // finished cost the points made less those in the keel still building (and the few
+    // banked before a keel is laid), and none took under the build time.
+    let build = r.cfg.warships.build_days;
+    let cost = |id: &str| r.cfg.ship(id).unwrap().cost;
+    let paid: Fx = f.ships.iter().map(|s| cost(&s.ship)).sum();
+    assert!(f.building.len() <= 1, "one keel at a time");
+    let open: Fx = f.building.iter().map(|k| k.done).sum();
+    assert!(paid + open <= f.points && f.points - paid - open < cost("picket").max(cost("cutter")), "every point drawn");
+    assert!(f.ships.first().is_some_and(|s| s.day >= build), "a ship takes the build time at least");
+    // More industry builds more ships at once, each in the build time exactly.
     let rich = FleetInput { industry: Fx::from_int(100), ..input.clone() };
     let g = build_fleet(&r.cfg, &rich).unwrap();
-    assert!(g.yards.len() > 1 && g.ships.len() > 50, "{} yards, {} ships", g.yards.len(), g.ships.len());
+    assert!(g.building.len() > 5 && g.ships.len() > 50, "{} building, {} ships", g.building.len(), g.ships.len());
     // Ships are listed as they join, so the fleet on any day is a prefix of the next day's:
     // a big ship built slower than the small ones after it doesn't take an earlier place.
     // 239: fleets a third the size, so the first seed whose draw builds a big ship.
@@ -139,6 +135,52 @@ fn the_fleet_follows_its_closed_form() {
     let h = build_fleet(&r.cfg, &full).unwrap();
     assert!(h.ships.iter().any(|s| r.cfg.ship(&s.ship).unwrap().size == Size::Big));
     assert!(g.ships.iter().all(|s| input.unlocked.contains(&s.ship)));
+}
+
+/// 250: every ship takes the build time; production three Pickets' day's draw a day keeps
+/// three keels building at once, each finishing `build_days` after it was laid; production
+/// short of one keel's draw builds one ship slower, taking every point.
+#[test]
+fn keels_share_production_and_take_the_build_time() {
+    use crate::battle::fleet::{keel_etas, keel_rate, yard_day};
+    let r = rules();
+    let build = u64::from(r.cfg.warships.build_days);
+    let rate = keel_rate(&r.cfg, "picket");
+    let (mut bank, mut building, mut next) = (Fx::ZERO, Vec::new(), None);
+    let mut finished = Vec::new();
+    for day in 1..=3 * build {
+        bank += rate.mul_int(3);
+        for _ in yard_day(&r.cfg, &mut bank, &mut building, &mut next, day, || Some("picket".to_string())) {
+            finished.push(day);
+        }
+        assert!(building.len() <= 3, "day {day}: {} keels", building.len());
+    }
+    // Laid on day 1, each done in the build time (a day more for the draw's rounding).
+    assert!(finished[..3].iter().all(|&d| d == finished[0] && (build..=build + 1).contains(&d)), "{finished:?}");
+    assert!(finished.len() >= 6, "{} finished", finished.len());
+    // Short of one keel's draw: one keel, every point drawn, its ETA past the build time.
+    let (mut bank, mut building, mut next) = (Fx::ZERO, Vec::new(), None);
+    let half = rate.mul_ratio(1, 2);
+    for day in 1..=10 {
+        bank += half;
+        yard_day(&r.cfg, &mut bank, &mut building, &mut next, day, || Some("picket".to_string()));
+    }
+    assert_eq!(building.len(), 1);
+    assert!(bank < half, "every point drawn but today's leftover");
+    let eta = keel_etas(&r.cfg, &building, bank, half)[0].1.unwrap();
+    assert!(eta > build, "eta {eta}");
+    // An older keel finishing passes its draw on: one keel's draw a day, the old keel a day
+    // from done, the new one gets nothing today and finishes about a build time later.
+    let cost = r.cfg.ship("picket").unwrap().cost;
+    let two = vec![
+        crate::state::Keel { kind: "picket".into(), laid: 1, done: cost - rate },
+        crate::state::Keel { kind: "picket".into(), laid: 2, done: Fx::ZERO },
+    ];
+    let etas = keel_etas(&r.cfg, &two, Fx::ZERO, rate);
+    assert_eq!(etas[0], (rate, Some(1)));
+    assert_eq!(etas[1].0, Fx::ZERO);
+    let late = etas[1].1.expect("reached once the old keel is done");
+    assert!((build..=build + 2).contains(&late), "eta {late}");
 }
 
 #[test]

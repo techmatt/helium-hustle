@@ -66,6 +66,8 @@ pub const MODIFIER_KEYS: &[&str] = &[
     // warship points a year (Industry's capstone).
     "credit_income_mult",
     "earth_industry_mult",
+    // 250: Earth ship tech, human ships' hull and fire (Space track rows).
+    "warship_strength_mult",
 ];
 
 /// The ideology axes buildings, commands and projects may name.

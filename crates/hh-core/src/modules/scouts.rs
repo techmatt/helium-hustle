@@ -73,7 +73,6 @@ pub static DEF: ModuleDef = ModuleDef {
             param("concern_per_scout_day", K::Fx, Some(("0", "1000000")), "Earth concern each scout alive adds a day"),
             param("ship_points_per_year", K::Fx, Some(("0", "1000000000")), "Earth industry's ship points a year, before its Earth Tech (warship output is this times concern's fill)"),
             param("ship_points_per_track", K::FxMap, Some(("0", "1000000")), "ship points a year added per point of each named Earth Tech track (Earth industry)"),
-            param("yard_years", K::Fx, Some(("0.000001", "1000")), "display: years a shipyard takes per ship; shipyards shown = warship output a year (after concern) x this / the next ship's cost"),
             param("fight_seconds_per_day", K::Fx, Some(("0", "86400")), "a calendar day at a scout's point is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second)"),
             param("travel_per_speed", K::Fx, Some(("0.000001", "1000000")), "field units a calendar day per unit of a unit's battle speed"),
         ],
@@ -109,7 +108,6 @@ pub struct Params {
     pub concern_per_scout_day: Fx,
     pub ship_points_per_year: Fx,
     pub ship_points_per_track: BTreeMap<String, Fx>,
-    pub yard_years: Fx,
     pub fight_seconds_per_day: Fx,
     pub travel_per_speed: Fx,
 }
@@ -143,7 +141,6 @@ impl Params {
             concern_per_scout_day: mc.fx("concern_per_scout_day"),
             ship_points_per_year: mc.fx("ship_points_per_year"),
             ship_points_per_track: mc.fx_map("ship_points_per_track"),
-            yard_years: mc.fx("yard_years"),
             fight_seconds_per_day: mc.fx("fight_seconds_per_day"),
             travel_per_speed: mc.fx("travel_per_speed"),
         };
@@ -209,12 +206,49 @@ pub fn fill(r: &Rules, sw: &Swarm) -> Fx {
 /// Earth concern added a day now: `concern_per_day`, each named axis's positive rank
 /// times its `concern_per_rank`, and `concern_per_scout_day` per scout alive.
 pub fn concern_per_day(r: &Rules, g: &GameState, sw: &Swarm) -> Fx {
+    concern_terms(r, g, sw).iter().fold(Fx::ZERO, |sum, (_, x)| sum.saturating_add(*x))
+}
+
+/// A term of Earth's concern a day or of its industry a year, for the Space screen's
+/// breakdowns (250): the rule's one home is here; `concern_per_day` and `points_per_year` sum
+/// these.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Term {
+    Base,
+    /// An ideology axis at a rank above 0.
+    Rank { axis: String, rank: i64 },
+    /// The scouts here (some).
+    Scouts(usize),
+    /// An Earth Tech track's points.
+    Track(String),
+}
+
+/// The terms of `concern_per_day`: the base, each axis at a rank above 0, and the scouts
+/// here (when some are).
+pub fn concern_terms(r: &Rules, g: &GameState, sw: &Swarm) -> Vec<(Term, Fx)> {
     let p = &r.p.scouts;
-    let ranks = p
-        .concern_per_rank
-        .iter()
-        .fold(Fx::ZERO, |sum, (axis, per)| sum.saturating_add(per.mul_int(super::ideology::rank(r, g, axis).max(0))));
-    p.concern_per_day.saturating_add(ranks).saturating_add(p.concern_per_scout_day.mul_int(sw.scouts.len() as i64))
+    let mut out = vec![(Term::Base, p.concern_per_day)];
+    for (axis, per) in &p.concern_per_rank {
+        let rank = super::ideology::rank(r, g, axis).max(0);
+        if rank > 0 {
+            out.push((Term::Rank { axis: axis.clone(), rank }, per.mul_int(rank)));
+        }
+    }
+    if !sw.scouts.is_empty() {
+        out.push((Term::Scouts(sw.scouts.len()), p.concern_per_scout_day.mul_int(sw.scouts.len() as i64)));
+    }
+    out
+}
+
+/// The terms of Earth industry a year before `earth_industry_mult`: the base and each
+/// track's points.
+pub fn industry_terms(r: &Rules, g: &GameState) -> Vec<(Term, Fx)> {
+    let p = &r.p.scouts;
+    let mut out = vec![(Term::Base, p.ship_points_per_year)];
+    for (track, per) in &p.ship_points_per_track {
+        out.push((Term::Track(track.clone()), super::earth_tech::points(g, track) * *per));
+    }
+    out
 }
 
 /// Earth's warship output a year now: Earth industry (`points_per_year`) times the bar's
@@ -257,47 +291,28 @@ pub fn strength(r: &Rules, rank: u32) -> Fx {
 /// per named Earth Tech track, its points this timeline times `ship_points_per_track`, all
 /// times `earth_industry_mult` (248: Industry's capstone).
 pub fn points_per_year(r: &Rules, g: &GameState) -> Fx {
-    let p = &r.p.scouts;
-    let k = p
-        .ship_points_per_track
-        .iter()
-        .fold(p.ship_points_per_year, |k, (track, per)| k.saturating_add(super::earth_tech::points(g, track) * *per));
+    let k = industry_terms(r, g).iter().fold(Fx::ZERO, |k, (_, x)| k.saturating_add(*x));
     k * crate::modifiers::modifier(r, g, "earth_industry_mult")
 }
 
-/// The ship production builds next (236): the one drawn and waiting for its points
-/// (`Swarm::next`), else a new draw (`battle::fleet::draw`) from the types open now, each
-/// at its track's multiplier (`earth_tech::ship_draw`), from the `warships` stream.
-fn next_ship(g: &mut GameState, sw: &mut Swarm) -> Option<String> {
-    if sw.next.is_none() {
-        let open = super::earth_tech::ship_draw(g);
-        sw.next = battle::fleet::draw(&battle::shipped().cfg, &open, g.stream(battle::fleet::WARSHIPS));
-    }
-    sw.next.clone()
+/// Earth ship tech (250): the multiplier on human ships' hull and fire, the product of the
+/// held `warship_strength_mult` sources (Space track rows), mirroring intel's on the swarm.
+pub fn ship_tech(r: &Rules, g: &GameState) -> Fx {
+    crate::modifiers::modifier(r, g, "warship_strength_mult")
 }
 
-/// Shipyards shown (display only): warship output a year × `yard_years` over the next
-/// ship's cost (the cheapest open type's before the first draw), rounded, at least one
-/// once production runs.
-pub fn shipyards(r: &Rules, g: &GameState) -> u32 {
-    let Some(t) = g.saga.timeline.as_ref() else { return 0 };
-    if t.swarm.concern_since.is_none() {
-        return 0;
-    }
-    let cfg = &battle::shipped().cfg;
-    let cheapest = || super::earth_tech::open_ships(g).iter().filter_map(|id| cfg.ship(id).map(|s| s.cost)).min();
-    let cost = t.swarm.next.as_ref().and_then(|id| cfg.ship(id).map(|s| s.cost)).or_else(cheapest).unwrap_or(Fx::ONE);
-    let n = (output_per_year(r, g) * r.p.scouts.yard_years / cost.max(Fx::EPSILON)).round_whole().floor_int();
-    u32::try_from(n.max(1)).unwrap_or(u32::MAX)
+/// Human ships' combat strength now: the battle config's `combat_strength` times ship tech.
+pub fn combat_strength(r: &Rules, g: &GameState) -> Fx {
+    battle::shipped().cfg.warships.combat_strength * ship_tech(r, g)
 }
 
 /// A warship's damage a calendar day to a scout where they meet, before intel: the
 /// battle's fire at a coarse step (232, `battle::coarse_hit`): `fight_seconds_per_day` of
-/// its attacks on one target in reach, at the warships' combat strength, with the battle's
-/// counter on the scout's type and the damage pairs of the types `beside` it there (238).
-pub fn ship_damage(r: &Rules, kind: &str, scout: &str, beside: &[&str]) -> Fx {
-    let rules = battle::shipped();
-    battle::coarse_hit(rules, kind, scout, beside, rules.cfg.warships.combat_strength, r.p.scouts.fight_seconds_per_day)
+/// its attacks on one target in reach, at combat strength `strength` (`combat_strength`:
+/// the config's times ship tech), with the battle's counter on the scout's type and the
+/// damage pairs of the types `beside` it there (238).
+pub fn ship_damage(r: &Rules, kind: &str, scout: &str, beside: &[&str], strength: Fx) -> Fx {
+    battle::coarse_hit(battle::shipped(), kind, scout, beside, strength, r.p.scouts.fight_seconds_per_day)
 }
 
 /// The warships fighting scout `s` on day `d`: those after it, at rest at its point, with
@@ -310,9 +325,9 @@ pub fn hunters_here<'a>(ships: &'a [Warship], s: &Scout, d: u64) -> Vec<&'a Wars
 }
 
 /// The warships `here`'s damage a calendar day to a scout of type `scout`, before intel.
-pub fn hunters_hit(r: &Rules, here: &[&crate::state::Warship], scout: &str) -> Fx {
+pub fn hunters_hit(r: &Rules, here: &[&crate::state::Warship], scout: &str, strength: Fx) -> Fx {
     let beside: Vec<&str> = here.iter().map(|w| w.kind.as_str()).collect();
-    here.iter().fold(Fx::ZERO, |h, w| h + ship_damage(r, &w.kind, scout, &beside))
+    here.iter().fold(Fx::ZERO, |h, w| h + ship_damage(r, &w.kind, scout, &beside, strength))
 }
 
 /// Calendar days from point `a` to point `b` at battle speed `speed`: the distance over
@@ -410,6 +425,7 @@ pub fn day(r: &Rules, g: &mut GameState) {
     let p = &r.p.scouts;
     let cfg = &battle::shipped().cfg;
     let escape_days = escape_days(r);
+    let waves_before: Vec<u32> = sw.scouts.iter().map(|s| s.wave).collect();
     let mut kept = Vec::with_capacity(sw.scouts.len());
     for s in std::mem::take(&mut sw.scouts) {
         if d >= s.arrived + escape_days {
@@ -425,17 +441,17 @@ pub fn day(r: &Rules, g: &mut GameState) {
         wave(r, g, &mut sw, d, number);
         g.career.flags.insert(SEEN_FLAG.to_string());
     }
-    // Production: the day's points (Earth industry times concern's fill), then every ship
-    // they pay for, at Earth.
+    // Production (250): the day's points (Earth industry times concern's fill) go to the
+    // yards; each ship finished joins the fleet at Earth.
     if sw.concern_since.is_some() {
         sw.points = sw.points.saturating_add((k * fill(r, &sw)).mul_ratio(1, r.p.economy.days_per_year));
-        while let Some(id) = next_ship(g, &mut sw) {
-            let cost = cfg.ship(&id).map(|s| s.cost).unwrap_or(Fx::MAX);
-            if sw.points < cost {
-                break;
-            }
-            sw.points -= cost;
-            sw.next = None;
+        let open = super::earth_tech::ship_draw(g);
+        let Swarm { points, building, next, .. } = &mut sw;
+        let done = battle::fleet::yard_day(cfg, points, building, next, d, || {
+            battle::fleet::draw(cfg, &open, g.stream(battle::fleet::WARSHIPS))
+        });
+        for id in done {
+            g.note("warships", &format!("launched_{id}"));
             let hull = super::arrival::full_hull(&id);
             sw.ships.push(Warship { kind: id, from: HOME, at: HOME, depart: d, land: d, target: None, hull });
         }
@@ -487,14 +503,15 @@ pub fn day(r: &Rules, g: &mut GameState) {
         let w = &mut sw.ships[i];
         (w.from, w.at, w.depart, w.land) = (w.at, goal, d, land);
     }
-    // Fire: every warship at rest at its landed scout's point hits it, divided by the
-    // swarm's strength at its intel rank.
+    // Fire: every warship at rest at its landed scout's point hits it, at Earth's combat
+    // strength (ship tech, 250), divided by the swarm's strength at its intel rank.
     let swarm = strength(r, rank(r, sw.intel));
+    let ours = combat_strength(r, g);
     let mut kept = Vec::with_capacity(sw.scouts.len());
     for mut s in std::mem::take(&mut sw.scouts) {
         if s.land <= d {
             let here = hunters_here(&sw.ships, &s, d);
-            let hit = hunters_hit(r, &here, &s.kind);
+            let hit = hunters_hit(r, &here, &s.kind, ours);
             s.hull -= hit / swarm;
         }
         if s.hull > Fx::ZERO {
@@ -506,6 +523,13 @@ pub fn day(r: &Rules, g: &mut GameState) {
         sw.gone.push(ScoutGone { number: s.number, kind: s.kind, wave: s.wave, arrived: s.arrived, left: d, outcome: "destroyed".into() });
     }
     sw.scouts = kept;
+    // A wave whose last scout went today (destroyed or teleported away) closes (250: a beat
+    // the screen announces).
+    let mut closed: Vec<u32> = waves_before.into_iter().filter(|w| !sw.scouts.iter().any(|s| s.wave == *w)).collect();
+    closed.dedup();
+    for w in closed {
+        g.note("scouts", &format!("cleared_{w}"));
+    }
     sw.intel = sw.intel.saturating_add(p.intel_per_scout_day.mul_int(sw.scouts.len() as i64));
     // The Swarm Jammer (248) takes intel away every day once built, never below 0.
     if super::career::flag_set(g, JAMMER_FLAG) {

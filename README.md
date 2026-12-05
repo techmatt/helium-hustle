@@ -62,7 +62,9 @@ cd web && npm run wasm && npm test           # the web fast lane, ~1.5 s once we
 Run `hh-sim` from the repo root: its default files (`configs/`, `experiments/`,
 `reference/scenarios/`) resolve from the working directory (docs/experiments.md, *Paths*);
 run elsewhere it prints a load error into its output and stops. `configs/battle.json` is
-compiled into hh-core (`battle::SHIPPED_JSON`): rebuild after editing it, before a read.
+compiled into hh-core (`battle::SHIPPED_JSON`): rebuild after editing it, before a read. Its
+blocks map one to one onto `battle/config.rs` structs with `deny_unknown_fields`: removing a
+block means removing its struct and field too.
 
 **Test lanes.** When to run which: CLAUDE.md, *Working rules*. A test over ~3 s is marked
 `#[ignore = "slow lane: ..."]` and only `cargo test-all` (or `cargo test-slow`, those alone)

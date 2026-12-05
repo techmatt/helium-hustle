@@ -59,6 +59,8 @@ export function Left({
   for (const id of fading.current) if (!shown.has(id)) fading.current.delete(id);
   lastShown.current = shown;
   const padReady = v.pads.some((p) => padState(p) === 'ready');
+  // 250: the Space tile pulses while scouts are here.
+  const scoutsHere = (v.swarm?.scouts.length ?? 0) > 0;
   // A working pad with No cargo loads nothing until the player picks one.
   const padNoCargo = v.pads.some((p) => p.active && p.good === null);
   // Full pads short of propellant: yellow (140).
@@ -81,7 +83,7 @@ export function Left({
           <button
             type="button"
             key={t.id}
-            class={`nav-tile${panel === t.id ? ' active' : ''}${fading.current.has(t.id) ? ' fresh' : ''}`}
+            class={`nav-tile${panel === t.id ? ' active' : ''}${fading.current.has(t.id) ? ' fresh' : ''}${t.id === 'space' && scoutsHere ? ' nav-pulse' : ''}`}
             data-nav={t.id}
             onClick={() => {
               seen(`nav:${t.id}`);
