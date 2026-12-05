@@ -123,7 +123,11 @@ pub(super) fn project_done(g: &GameState) -> Vec<ProjectDoneView> {
                 name: &p.name,
                 day: e.day,
                 completion,
-                costs: p.costs.keys().map(|res| (res.clone(), projects::cost_after(g, p, res, completion - 1))).collect(),
+                costs: p
+                    .costs
+                    .keys()
+                    .map(|res| (res.clone(), projects::cost_after(g, p, res, completion - 1)))
+                    .collect(),
                 reward_text: reward_text(p),
             })
         })
@@ -146,7 +150,11 @@ pub(super) fn two_places(x: Fx) -> String {
     match full.split_once('.') {
         Some((whole, frac)) => {
             let frac = frac[..frac.len().min(2)].trim_end_matches('0');
-            if frac.is_empty() { whole.to_string() } else { format!("{whole}.{frac}") }
+            if frac.is_empty() {
+                whole.to_string()
+            } else {
+                format!("{whole}.{frac}")
+            }
         }
         None => full,
     }
@@ -171,8 +179,10 @@ fn reward_text(p: &Project) -> Vec<String> {
         .map(|reward| match reward {
             ProjectReward::StartingBuildings { buildings } => {
                 // "Name ×n" (×1 left out): content names are singular (134: "2 Solar Panel").
-                let list: Vec<String> =
-                    buildings.iter().map(|(b, n)| if *n == 1 { name(b) } else { format!("{} ×{n}", name(b)) }).collect();
+                let list: Vec<String> = buildings
+                    .iter()
+                    .map(|(b, n)| if *n == 1 { name(b) } else { format!("{} ×{n}", name(b)) })
+                    .collect();
                 format!("Every run starts with these free: {}", list.join(", "))
             }
             ProjectReward::Modifier { key, value } => format!("{} ×{}", modifier_name(key), two_places(*value)),
@@ -221,7 +231,9 @@ pub fn condition_text(r: &Rules, c: &Condition) -> String {
     let n = two_places;
     match c {
         Condition::BuildingOwned { building, count } => format!("Own {count} {}", name(building)),
-        Condition::ResourceCumulative { resource, amount } => format!("Make {} {} this run", n(*amount), name(resource)),
+        Condition::ResourceCumulative { resource, amount } => {
+            format!("Make {} {} this run", n(*amount), name(resource))
+        }
         Condition::ShipmentCompleted { count } => format!("Ship {count} times this run"),
         Condition::ResearchCompleted { research } => format!("Research {}", name(research)),
         Condition::Immediate => "Open from the start".to_string(),
@@ -240,7 +252,9 @@ pub fn condition_text(r: &Rules, c: &Condition) -> String {
         Condition::ProjectCompletedAny { scope } => format!("Complete any {} project", scope.name()),
         Condition::ProjectEnabled { project } => {
             let by = content().events.iter().find(|e| {
-                e.unlocks.iter().any(|u| matches!(u, crate::content::Unlock::EnableProject { project: x } if x == project))
+                e.unlocks
+                    .iter()
+                    .any(|u| matches!(u, crate::content::Unlock::EnableProject { project: x } if x == project))
             });
             match by {
                 Some(e) if !e.title.is_empty() => format!("Opened by {}", e.title),

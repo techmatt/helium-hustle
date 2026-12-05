@@ -73,7 +73,10 @@ fn switching_a_loaded_pads_cargo_returns_it_up_to_the_cap() {
     r.apply(&mut g, &Action::SetPadGood { pad: 0, good: Some(good.into()) }).unwrap();
     assert_eq!(g.amount(other), cap);
     let a = g.run.activity.last().unwrap();
-    assert_eq!((a.kind.as_str(), a.id.as_str(), a.amount, a.quantity), ("cargo_lost", other, Some(f("1")), Some(f("10"))));
+    assert_eq!(
+        (a.kind.as_str(), a.id.as_str(), a.amount, a.quantity),
+        ("cargo_lost", other, Some(f("1")), Some(f("10")))
+    );
     assert_eq!(g.run.pads[0].cargo, Fx::ZERO);
     // Back to No cargo: the cargo returns the same way.
     g.run.pads[0].cargo = f("3");
@@ -103,7 +106,8 @@ fn a_new_pad_has_no_cargo_and_loads_nothing_until_one_is_picked() {
 #[test]
 fn a_save_from_before_no_cargo_keeps_its_pads_goods() {
     // An old save's pad: its good a bare string, as before No cargo.
-    let mut old = serde_json::to_value(crate::state::Pad { good: None, paused: false, cargo: f("5"), cooldown: 2 }).unwrap();
+    let mut old =
+        serde_json::to_value(crate::state::Pad { good: None, paused: false, cargo: f("5"), cooldown: 2 }).unwrap();
     old["good"] = serde_json::json!("titanium");
     let pad: crate::state::Pad = serde_json::from_value(old).unwrap();
     assert_eq!(pad.good.as_deref(), Some("titanium"));
@@ -172,7 +176,8 @@ fn promote_counters_speculators_and_rivals_and_lifts_a_fifth_of_the_background()
     let (d, bg, _, _) = day(&mut g, &|m| m.promote = f("0.031"));
     assert_eq!(d, clamp(bg + f("0.03")));
     // Speculators and a rival's dump are countered in full, then the same lift.
-    let (d, bg, taken, _) = day(&mut g, &|m| (m.speculators, m.rival_pressure, m.promote) = (f("50"), f("0.1"), f("5")));
+    let (d, bg, taken, _) =
+        day(&mut g, &|m| (m.speculators, m.rival_pressure, m.promote) = (f("50"), f("0.1"), f("5")));
     assert!(taken > f("0.3"));
     assert_eq!(d, clamp(bg + bg * p.promote_lift));
     // The player's own launch saturation is never offset: it comes off after the limit.

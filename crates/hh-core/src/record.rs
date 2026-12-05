@@ -73,9 +73,7 @@ impl Record {
             }
             let n = s.tick - g.tick;
             rules.advance(&mut g, n);
-            rules
-                .apply(&mut g, &s.action)
-                .map_err(|e| format!("action {i} at tick {}: {e}", s.tick))?;
+            rules.apply(&mut g, &s.action).map_err(|e| format!("action {i} at tick {}: {e}", s.tick))?;
         }
         if self.ticks < g.tick {
             return Err(format!("ticks {} is before the last action's tick {}", self.ticks, g.tick));
@@ -111,24 +109,14 @@ impl Session {
     pub fn new(config: &Config, seed: u64, scenario: Option<&Scenario>) -> Result<Session, String> {
         let rules = Rules::new(config)?;
         let state = rules.start(seed, scenario);
-        Ok(Session {
-            rules,
-            state,
-            actions: Vec::new(),
-            scenario: scenario.cloned(),
-        })
+        Ok(Session { rules, state, actions: Vec::new(), scenario: scenario.cloned() })
     }
 
     /// A copy of the game from here on, with an empty record: a sandbox to
     /// try moves in (a sim read's reference play). Its actions never reach this
     /// session's record.
     pub fn fork(&self) -> Session {
-        Session {
-            rules: self.rules.clone(),
-            state: self.state.clone(),
-            actions: Vec::new(),
-            scenario: None,
-        }
+        Session { rules: self.rules.clone(), state: self.state.clone(), actions: Vec::new(), scenario: None }
     }
 
     /// A session going on from a state (checked against its rules), with an
@@ -152,10 +140,7 @@ impl Session {
     /// Applies and records an action; an illegal one is neither.
     pub fn apply(&mut self, a: &Action) -> Result<(), String> {
         self.rules.apply(&mut self.state, a)?;
-        self.actions.push(Stamped {
-            tick: self.state.tick,
-            action: a.clone(),
-        });
+        self.actions.push(Stamped { tick: self.state.tick, action: a.clone() });
         Ok(())
     }
 

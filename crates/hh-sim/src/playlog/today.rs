@@ -41,10 +41,16 @@ fn describe(a: &Action) -> String {
     let arg = v.as_object().and_then(|o| o.iter().find(|(k, _)| *k != "type").map(|(_, x)| x.clone()));
     match (a, arg) {
         (Action::Buy { building }, _) => {
-            format!("Buy {}", c.buildings.iter().find(|b| b.id == *building).map_or(building.as_str(), |b| b.name.as_str()))
+            format!(
+                "Buy {}",
+                c.buildings.iter().find(|b| b.id == *building).map_or(building.as_str(), |b| b.name.as_str())
+            )
         }
         (Action::Research { research }, _) => {
-            format!("Research {}", c.research.iter().find(|r| r.id == *research).map_or(research.as_str(), |r| r.name.as_str()))
+            format!(
+                "Research {}",
+                c.research.iter().find(|r| r.id == *research).map_or(research.as_str(), |r| r.name.as_str())
+            )
         }
         (_, Some(Value::String(s))) => format!("{ty} {s}"),
         _ => ty,
@@ -131,7 +137,11 @@ pub fn today_report(path: &str, log: &Log, r: &Today) -> String {
             let _ = writeln!(t, "Every action applied: the log still plays on today's rules.");
         }
         Some(k) => {
-            let _ = writeln!(t, "First stops working: run {} day {} (tick {}): {} skipped, {}", k.run, k.day, k.tick, k.action, k.why);
+            let _ = writeln!(
+                t,
+                "First stops working: run {} day {} (tick {}): {} skipped, {}",
+                k.run, k.day, k.tick, k.action, k.why
+            );
             let mut by: BTreeMap<&str, u64> = BTreeMap::new();
             for k in &r.skips {
                 *by.entry(k.action.as_str()).or_default() += 1;

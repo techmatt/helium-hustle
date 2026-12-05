@@ -20,7 +20,10 @@ fn unlock(u: &Unlock) -> String {
         Unlock::SetFlag { flag } => format!("flag {flag}"),
         Unlock::Grant { resource, amount } => {
             let a = amount.to_string();
-            format!("grant {} {resource}", if a.contains('.') { a.trim_end_matches('0').trim_end_matches('.') } else { &a })
+            format!(
+                "grant {} {resource}",
+                if a.contains('.') { a.trim_end_matches('0').trim_end_matches('.') } else { &a }
+            )
         }
         Unlock::Modifier { key, value } => format!("modifier {key} x{value}"),
     }
@@ -60,12 +63,19 @@ fn flag(c: &Content, f: &str) -> Vec<String> {
         }
     };
     let needs = |r: &Requirement| matches!(r, Requirement::Flag { flag } if flag == f);
-    row("research shown", c.research.iter().filter(|r| visible_with(&r.visible_when, f)).map(|r| r.id.clone()).collect());
+    row(
+        "research shown",
+        c.research.iter().filter(|r| visible_with(&r.visible_when, f)).map(|r| r.id.clone()).collect(),
+    );
     row("buildings", c.buildings.iter().filter(|b| needs(&b.requires)).map(|b| b.id.clone()).collect());
     row("commands", c.commands.iter().filter(|x| needs(&x.requires)).map(|x| x.id.clone()).collect());
     row(
         "side quests started",
-        c.events.iter().filter(|e| matches!(&e.trigger, Trigger::Flag { flag, .. } if flag == f)).map(|e| e.id.clone()).collect(),
+        c.events
+            .iter()
+            .filter(|e| matches!(&e.trigger, Trigger::Flag { flag, .. } if flag == f))
+            .map(|e| e.id.clone())
+            .collect(),
     );
     out
 }
@@ -87,7 +97,10 @@ fn quest(c: &Content, q: &str) -> Vec<String> {
     row("buildings once done", c.buildings.iter().filter(|b| done(&b.requires)).map(|b| b.id.clone()).collect());
     row("commands once reached", c.commands.iter().filter(|x| reached(&x.requires)).map(|x| x.id.clone()).collect());
     row("commands once done", c.commands.iter().filter(|x| done(&x.requires)).map(|x| x.id.clone()).collect());
-    row("research shown once done", c.research.iter().filter(|r| visible_on(&r.visible_when, q)).map(|r| r.id.clone()).collect());
+    row(
+        "research shown once done",
+        c.research.iter().filter(|r| visible_on(&r.visible_when, q)).map(|r| r.id.clone()).collect(),
+    );
     row(
         "projects open while active",
         c.projects
@@ -96,7 +109,10 @@ fn quest(c: &Content, q: &str) -> Vec<String> {
             .map(|p| p.id.clone())
             .collect(),
     );
-    row("Earth Tech upgrades once done",c.earth_tech.iter().filter(|t| t.requires.as_deref() == Some(q)).map(|t| t.id.clone()).collect());
+    row(
+        "Earth Tech upgrades once done",
+        c.earth_tech.iter().filter(|t| t.requires.as_deref() == Some(q)).map(|t| t.id.clone()).collect(),
+    );
     out
 }
 
@@ -115,7 +131,8 @@ pub fn run() -> String {
     for e in c.events.iter().filter(|e| e.is_one_off() && !e.unlocks.is_empty()) {
         let _ = writeln!(t, "{} (event{})", e.id, if e.silent { ", silent" } else { "" });
         let _ = writeln!(t, "  on firing: {}", e.unlocks.iter().map(unlock).collect::<Vec<_>>().join(", "));
-        let revealed: Vec<&str> = c.research.iter().filter(|r| revealed_by(&r.reveal_when, &e.id)).map(|r| r.id.as_str()).collect();
+        let revealed: Vec<&str> =
+            c.research.iter().filter(|r| revealed_by(&r.reveal_when, &e.id)).map(|r| r.id.as_str()).collect();
         if !revealed.is_empty() {
             let _ = writeln!(t, "  research revealed this run: {}", revealed.join(", "));
         }

@@ -131,7 +131,9 @@ impl Directives {
     /// Friends in High Places starts) or the Blueprints before it that open the base's
     /// science (before them it waited all run 2 on science it couldn't make).
     pub(super) fn fund_research(&self, id: &str) -> bool {
-        self.commit.as_deref().is_some_and(|axis| BLUEPRINTS.contains(&id) || roles::research_of(roles::fund(axis)) == Some(id))
+        self.commit
+            .as_deref()
+            .is_some_and(|axis| BLUEPRINTS.contains(&id) || roles::research_of(roles::fund(axis)) == Some(id))
     }
 
     /// The builder's ranking with the target, while unlocked, first; for a
@@ -173,7 +175,10 @@ impl Directives {
         let first = if labs.is_some_and(|n| n < self.labs) {
             Some(lab.to_string())
         } else {
-            self.build.iter().find(|(id, n)| v.buildings.iter().any(|b| b.id == id && b.unlocked && b.owned < *n)).map(|x| x.0.clone())
+            self.build
+                .iter()
+                .find(|(id, n)| v.buildings.iter().any(|b| b.id == id && b.unlocked && b.owned < *n))
+                .map(|x| x.0.clone())
         };
         if let Some(id) = first {
             ranked.retain(|(x, _)| *x != id);
@@ -251,7 +256,13 @@ impl Directives {
             return Vec::new();
         }
         let mut bank: BTreeMap<String, Fx> = BTreeMap::new();
-        let banked = |id: &str| if self.bank_for.is_empty() { PARALLEL.contains(&id) } else { self.bank_for.iter().any(|b| b == id) };
+        let banked = |id: &str| {
+            if self.bank_for.is_empty() {
+                PARALLEL.contains(&id)
+            } else {
+                self.bank_for.iter().any(|b| b == id)
+            }
+        };
         for p in v.projects.iter().filter(|p| banked(p.id) && !p.completed) {
             for (res, &c) in p.costs.iter().filter(|(r, _)| *r == "credits" || *r == "regolith") {
                 let paid = p.progress.get(res).copied().unwrap_or(Fx::ZERO);

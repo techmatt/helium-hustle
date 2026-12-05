@@ -85,7 +85,11 @@ fn pad_verbs_with_nothing_to_do_cost_the_step_only() {
     let mut g = game(&r);
     let mut early = g.clone();
     early.career.completed_quests.remove("qfull_load");
-    assert_eq!(run_line(&r, &mut early, act(Verb::LaunchPads, None, None, None)), None, "locked (before 1.3 is done): skipped free");
+    assert_eq!(
+        run_line(&r, &mut early, act(Verb::LaunchPads, None, None, None)),
+        None,
+        "locked (before 1.3 is done): skipped free"
+    );
     own(&r, &mut g, "launch_pad", 1);
     own(&r, &mut g, "solar_panel", 10);
     set(&mut g, "he3", "0");
@@ -135,7 +139,11 @@ fn folded_readings_guard_assign_and_set_pads_exactly() {
     // `set pads titanium` switches the empty He-3 pad, never the loaded one.
     let set_ti = act(Verb::SetPads, Some("titanium"), None, Some(Amount::N(2)));
     assert_eq!(run_one(&r, &mut g, set_ti.clone()), O::Ran);
-    assert_eq!((g.run.pads[0].good.as_deref(), g.run.pads[1].good.as_deref()), (Some("he3"), Some("titanium")), "the loaded pad stays");
+    assert_eq!(
+        (g.run.pads[0].good.as_deref(), g.run.pads[1].good.as_deref()),
+        (Some("he3"), Some("titanium")),
+        "the loaded pad stays"
+    );
     assert_eq!(run_one(&r, &mut g, set_ti), O::Failed, "only the loaded pad could switch");
     let v = r.view(&g);
     assert!(v.readings.iter().any(|x| x.reading == Reading::FreeProcessors));
@@ -158,7 +166,9 @@ fn pad_verbs_and_readings_address_pads_by_good() {
     set(&mut g, "he3", "0");
     assert_eq!(run_one(&r, &mut g, act(Verb::LoadPads, Some("titanium"), None, None)), O::Ran);
     let per = crate::modules::shipments::load_amount(&r, &g);
-    let cargo = |g: &GameState, good: &str| g.run.pads.iter().filter(|p| p.good.as_deref() == Some(good)).fold(Fx::ZERO, |s, p| s + p.cargo);
+    let cargo = |g: &GameState, good: &str| {
+        g.run.pads.iter().filter(|p| p.good.as_deref() == Some(good)).fold(Fx::ZERO, |s, p| s + p.cargo)
+    };
     assert_eq!((cargo(&g, "titanium"), cargo(&g, "he3")), (per, Fx::ZERO));
     // A full titanium pad, fuel aboard: `launch pads titanium` ships it alone.
     let ti = g.run.pads.iter().position(|p| p.good.as_deref() == Some("titanium")).unwrap();
@@ -293,6 +303,7 @@ fn an_act_line_is_flat_json() {
     let e = act(Verb::SetPads, Some("he3"), None, Some(Amount::N(2)));
     let json = serde_json::to_string(&e).unwrap();
     assert_eq!(json, r#"{"op":"act","verb":"set_pads","target":"he3","amount":{"n":2}}"#);
-    let back: Entry = serde_json::from_str(r#"{"op":"act","verb":"assign_processors","tab":1,"amount":"all"}"#).unwrap();
+    let back: Entry =
+        serde_json::from_str(r#"{"op":"act","verb":"assign_processors","tab":1,"amount":"all"}"#).unwrap();
     assert_eq!(back, act(Verb::AssignProcessors, None, Some(1), Some(Amount::All)));
 }

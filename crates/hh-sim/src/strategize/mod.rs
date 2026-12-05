@@ -50,10 +50,19 @@ fn start(arg: &str, seeds: &[u64], axis: usize) -> Result<Start, Fail> {
             states.push((seed, Session::new(&config, seed, None).map_err(Fail::Usage)?.state));
         }
         let name = hh_core::content::AXES.get(axis.wrapping_sub(1)).copied().unwrap_or("no axis");
-        return Ok(Start { key: strategy::career_key(Some(axis)), what: format!("a new game, run by run, committed to the {name} axis"), states });
+        return Ok(Start {
+            key: strategy::career_key(Some(axis)),
+            what: format!("a new game, run by run, committed to the {name} axis"),
+            states,
+        });
     }
     let cp = crate::checkpoints::load(crate::checkpoints::DIR, arg)?;
-    let base = GameState::from_json(&cp.state).map_err(|e| Fail::Check(format!("{arg}: made on rules revision {}, and this build ({RULES_REVISION}) can't load it: {e}", cp.rules_revision)))?;
+    let base = GameState::from_json(&cp.state).map_err(|e| {
+        Fail::Check(format!(
+            "{arg}: made on rules revision {}, and this build ({RULES_REVISION}) can't load it: {e}",
+            cp.rules_revision
+        ))
+    })?;
     let states = seeds
         .iter()
         .map(|&seed| {
@@ -62,7 +71,14 @@ fn start(arg: &str, seeds: &[u64], axis: usize) -> Result<Start, Fail> {
             (seed, g)
         })
         .collect();
-    Ok(Start { key: arg.to_string(), what: format!("checkpoint {} ({}), run {} day {}, its future reseeded per seed", cp.id, cp.name, cp.run, cp.day), states })
+    Ok(Start {
+        key: arg.to_string(),
+        what: format!(
+            "checkpoint {} ({}), run {} day {}, its future reseeded per seed",
+            cp.id, cp.name, cp.run, cp.day
+        ),
+        states,
+    })
 }
 
 struct Args {
@@ -110,7 +126,28 @@ fn in_range(flag: &str, v: u64, lo: u64, hi: u64) -> Result<u64, Fail> {
 }
 
 fn args(rest: &[String], seeds: u64, first: u64) -> Result<Args, Fail> {
-    let mut a = Args { start: String::new(), seeds, first, runs: 3, threads: THREADS, write: false, file: strategy::PATH.to_string(), key: None, reference: false, plain: false, run_only: false, trace: false, dump: None, axis: agents::SKILLED_AXIS, variant: false, tries: Vec::new(), other: None, shortlist: SHORTLIST, warm: false, extend: false };
+    let mut a = Args {
+        start: String::new(),
+        seeds,
+        first,
+        runs: 3,
+        threads: THREADS,
+        write: false,
+        file: strategy::PATH.to_string(),
+        key: None,
+        reference: false,
+        plain: false,
+        run_only: false,
+        trace: false,
+        dump: None,
+        axis: agents::SKILLED_AXIS,
+        variant: false,
+        tries: Vec::new(),
+        other: None,
+        shortlist: SHORTLIST,
+        warm: false,
+        extend: false,
+    };
     let mut it = rest.iter();
     while let Some(x) = it.next() {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{x} needs a value")));
@@ -180,7 +217,9 @@ fn same_file(a: &str, b: &str) -> bool {
 fn read_cmd(rest: &[String]) -> Result<String, Fail> {
     let a = args(rest, 8, 101)?;
     if a.write || a.run_only || a.warm || a.extend || a.other.is_some() || a.shortlist != SHORTLIST {
-        return usage("strategy read: --write, --run-only, --warm, --extend, --other and --shortlist are search's options");
+        return usage(
+            "strategy read: --write, --run-only, --warm, --extend, --other and --shortlist are search's options",
+        );
     }
     if a.dump.is_some() && a.start == "new" {
         return usage("strategy read --dump: a checkpoint start's saves (a new game has none to write)");
@@ -201,7 +240,14 @@ fn read_cmd(rest: &[String]) -> Result<String, Fail> {
     match found {
         Some(f) => {
             let stale = f.rules_revision != RULES_REVISION;
-            let _ = writeln!(t, "strategies [{key}] of {}, searched on rules revision {}{} (seeds {:?})", a.file, f.rules_revision, if stale { format!(" (STALE: this engine plays {RULES_REVISION})") } else { String::new() }, f.seeds);
+            let _ = writeln!(
+                t,
+                "strategies [{key}] of {}, searched on rules revision {}{} (seeds {:?})",
+                a.file,
+                f.rules_revision,
+                if stale { format!(" (STALE: this engine plays {RULES_REVISION})") } else { String::new() },
+                f.seeds
+            );
             if seeds.iter().any(|s| f.seeds.contains(s)) {
                 let _ = writeln!(t, "warning: some of these seeds are the search's own: not a held-out read");
             }
@@ -231,7 +277,8 @@ fn read_cmd(rest: &[String]) -> Result<String, Fail> {
     }
     let n_runs = if a.start == "new" { a.runs } else { 1 };
     let clock = std::time::Instant::now();
-    let career = |runs: &BTreeMap<u32, Strategy>, trace: bool| play_careers(&st.states, runs, n_runs, a.axis, a.threads, trace);
+    let career =
+        |runs: &BTreeMap<u32, Strategy>, trace: bool| play_careers(&st.states, runs, n_runs, a.axis, a.threads, trace);
     for (run, s) in &a.tries {
         let _ = writeln!(t, "  tried by hand, run {run}: {}", s.label());
     }
@@ -244,7 +291,12 @@ fn read_cmd(rest: &[String]) -> Result<String, Fail> {
     let careers = st.states.len() as u64;
     // The arc as the held-out guard reads it (206).
     let _ = writeln!(t, "\narc: {}", Arc::of(&rows, st.states.len()).text());
-    let _ = writeln!(t, "\n{careers} careers of {n_runs} run(s) in {:.2} s wall on {} threads", wall.as_secs_f64(), a.threads);
+    let _ = writeln!(
+        t,
+        "\n{careers} careers of {n_runs} run(s) in {:.2} s wall on {} threads",
+        wall.as_secs_f64(),
+        a.threads
+    );
     if a.plain {
         let (rows, _) = career(&BTreeMap::new(), false)?;
         for (k, r) in rows.iter().enumerate() {
@@ -257,7 +309,12 @@ fn read_cmd(rest: &[String]) -> Result<String, Fail> {
             let mut agent = agents::build(crate::axes::REFERENCE_SPEC, st.states[i].0)?;
             play_agent(&st.states[i].1, agent.as_mut(), None).map(|x| x.0)
         });
-        let rows: Vec<(u64, Outcome)> = res.into_iter().enumerate().map(|(i, r)| r.map(|o| (st.states[i].0, o))).collect::<Result<_, _>>().map_err(Fail::Check)?;
+        let rows: Vec<(u64, Outcome)> = res
+            .into_iter()
+            .enumerate()
+            .map(|(i, r)| r.map(|o| (st.states[i].0, o)))
+            .collect::<Result<_, _>>()
+            .map_err(Fail::Check)?;
         table("the reference opening, from the same start, that run", &rows, &mut t);
     }
     if a.trace {
@@ -278,8 +335,16 @@ fn show(rest: &[String]) -> Result<String, Fail> {
     let f = read_file(file)?;
     let mut t = format!("{file}\n");
     for (key, found) in &f.starts {
-        let stale = if found.rules_revision != RULES_REVISION { format!(" STALE (this engine plays {RULES_REVISION}): hh-sim strategy regenerate") } else { String::new() };
-        let _ = writeln!(t, "\n[{key}] {}; rules revision {}{stale}; {} run-rollouts, {} s, seeds {:?}", found.start, found.rules_revision, found.evals, found.seconds, found.seeds);
+        let stale = if found.rules_revision != RULES_REVISION {
+            format!(" STALE (this engine plays {RULES_REVISION}): hh-sim strategy regenerate")
+        } else {
+            String::new()
+        };
+        let _ = writeln!(
+            t,
+            "\n[{key}] {}; rules revision {}{stale}; {} run-rollouts, {} s, seeds {:?}",
+            found.start, found.rules_revision, found.evals, found.seconds, found.seeds
+        );
         for (run, s) in &found.runs {
             let _ = writeln!(t, "  run {run}: {}", s.label());
             for x in found.tried.get(run).into_iter().flatten().take(5) {
@@ -341,9 +406,26 @@ fn regenerate(rest: &[String]) -> Result<String, Fail> {
             let n = found.runs.keys().next_back().copied().unwrap_or(1).max(runs);
             let (rows, _) = play_careers(&st, &found.runs, n, found.axis, threads_n, false)?;
             // Every run on every seed, the last ending within the cap too.
-            plays = rows.iter().all(|r| r.len() == found.seeds.len()) && rows.last().is_some_and(|r| r.iter().all(|x| x.1.days < RUN_CAP));
+            plays = rows.iter().all(|r| r.len() == found.seeds.len())
+                && rows.last().is_some_and(|r| r.iter().all(|x| x.1.days < RUN_CAP));
         }
-        let mut args: Vec<String> = [start, "--seeds", &found.seeds.len().max(1).to_string(), "--first-seed", &first.to_string(), "--runs", &runs.to_string(), "--axis", &found.axis.to_string(), "--key", key, "--write"].iter().map(|s| s.to_string()).collect();
+        let mut args: Vec<String> = [
+            start,
+            "--seeds",
+            &found.seeds.len().max(1).to_string(),
+            "--first-seed",
+            &first.to_string(),
+            "--runs",
+            &runs.to_string(),
+            "--axis",
+            &found.axis.to_string(),
+            "--key",
+            key,
+            "--write",
+        ]
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
         if strategy::is_career(key) {
             args.push("--extend".to_string());
         }
@@ -376,7 +458,9 @@ fn regenerate(rest: &[String]) -> Result<String, Fail> {
                     }
                 }
                 // What was searched and written before the failure is still said.
-                Err(Fail::Usage(e) | Fail::Check(e) | Fail::Report(e)) => return Err(Fail::Check(format!("{t}[{key}]: {e}"))),
+                Err(Fail::Usage(e) | Fail::Check(e) | Fail::Report(e)) => {
+                    return Err(Fail::Check(format!("{t}[{key}]: {e}")))
+                }
             }
         }
     }
@@ -397,7 +481,11 @@ fn stale(rest: &[String]) -> Result<String, Fail> {
     let f = read_file(strategy::PATH)?;
     let mut t = String::new();
     for (key, found) in f.starts.iter().filter(|x| x.1.rules_revision != RULES_REVISION) {
-        let _ = writeln!(t, "{key}: searched on rules revision {}, this engine plays {RULES_REVISION}", found.rules_revision);
+        let _ = writeln!(
+            t,
+            "{key}: searched on rules revision {}, this engine plays {RULES_REVISION}",
+            found.rules_revision
+        );
     }
     Ok(t)
 }
@@ -442,15 +530,22 @@ mod tests {
         // Runs of 100 days; `done` the career's goals by the run's end.
         let o = |run, done, finished: Option<u64>| Outcome { run, days: 100, done, finished, ..Outcome::default() };
         // Seed 3 misses run 2's goal: behind on run 2 and run 3, its run 3 goal its second.
-        let rows: Vec<Rows> = vec![vec![(1, o(1, 1, Some(5))), (2, o(1, 1, Some(6))), (3, o(1, 1, Some(7)))], vec![(1, o(2, 2, Some(9))), (2, o(2, 2, Some(8))), (3, o(2, 1, None))], vec![(1, o(3, 3, Some(30))), (2, o(3, 3, Some(20))), (3, o(3, 2, Some(50)))]];
+        let rows: Vec<Rows> = vec![
+            vec![(1, o(1, 1, Some(5))), (2, o(1, 1, Some(6))), (3, o(1, 1, Some(7)))],
+            vec![(1, o(2, 2, Some(9))), (2, o(2, 2, Some(8))), (3, o(2, 1, None))],
+            vec![(1, o(3, 3, Some(30))), (2, o(3, 3, Some(20))), (3, o(3, 2, Some(50)))],
+        ];
         let a = Arc::of(&rows, 3);
         assert_eq!((a.levels(), a.steps(&a.levels()), a.day(&a.levels())), (vec![1, 2, 3], vec![3, 2, 2], Some(225)));
         // A run that only pays (no goal on any seed) breaks no arc: the next run's goal counts.
-        let paying: Vec<Rows> = vec![vec![(1, o(1, 1, Some(5)))], vec![(1, o(2, 1, None))], vec![(1, o(3, 2, Some(40)))]];
+        let paying: Vec<Rows> =
+            vec![vec![(1, o(1, 1, Some(5)))], vec![(1, o(2, 1, None))], vec![(1, o(3, 2, Some(40)))]];
         let p = Arc::of(&paying, 1);
         assert_eq!((p.steps(&p.levels()), p.day(&p.levels())), (vec![1, 1, 1], Some(240)));
         // One seed, three runs: (goals done by each run's end, the run day of its last).
-        let arc = |r: [(i64, Option<u64>); 3]| Arc::of(&r.iter().enumerate().map(|(k, x)| vec![(1, o(k as u32 + 1, x.0, x.1))]).collect::<Vec<Rows>>(), 1);
+        let arc = |r: [(i64, Option<u64>); 3]| {
+            Arc::of(&r.iter().enumerate().map(|(k, x)| vec![(1, o(k as u32 + 1, x.0, x.1))]).collect::<Vec<Rows>>(), 1)
+        };
         let stored = arc([(1, Some(5)), (2, Some(9)), (3, Some(40))]);
         assert!(arc([(1, Some(5)), (2, Some(9)), (2, None)]).against(&stored).is_err(), "a level on fewer seeds");
         assert!(arc([(1, Some(5)), (2, Some(9)), (3, Some(41))]).against(&stored).is_err(), "as often, later");

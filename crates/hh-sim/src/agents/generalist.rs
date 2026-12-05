@@ -69,7 +69,19 @@ pub mod cases;
 mod view;
 use view::*;
 
-pub const KNOBS: &[&str] = &["commit", "min_gap", "max_gap", "stale_days", "patience", "payback", "fund_share", "tool_at", "tool_procs", "acts", "charter"];
+pub const KNOBS: &[&str] = &[
+    "commit",
+    "min_gap",
+    "max_gap",
+    "stale_days",
+    "patience",
+    "payback",
+    "fund_share",
+    "tool_at",
+    "tool_procs",
+    "acts",
+    "charter",
+];
 
 /// The main program's slot, the Fund program's and the boredom tool's.
 const MAIN: u32 = 0;
@@ -207,8 +219,15 @@ impl Generalist {
         loop {
             let v = p.view();
             let labs = v.building(lab).is_some_and(|b| b.owned > 0);
-            let first = if charter && labs { v.research.iter().find(|r| r.id == wanted && r.visible && !r.done).map(|r| (r.id, r.cost)) } else { None };
-            let pick = first.or_else(|| next_research(v, focus)).filter(|(_, c)| amount(v, "science") >= *c).map(|(id, _)| id.to_string());
+            let first = if charter && labs {
+                v.research.iter().find(|r| r.id == wanted && r.visible && !r.done).map(|r| (r.id, r.cost))
+            } else {
+                None
+            };
+            let pick = first
+                .or_else(|| next_research(v, focus))
+                .filter(|(_, c)| amount(v, "science") >= *c)
+                .map(|(id, _)| id.to_string());
             let Some(research) = pick else { return any };
             if p.apply(&Action::Research { research }).is_err() {
                 return any;
@@ -245,7 +264,10 @@ impl Generalist {
             g += *x * unit;
         }
         if grants(b.id) {
-            g += earner(v).and_then(|e| content().command(e)).and_then(|c| c.produces.get("credits").copied()).unwrap_or(Fx::ZERO);
+            g += earner(v)
+                .and_then(|e| content().command(e))
+                .and_then(|c| c.produces.get("credits").copied())
+                .unwrap_or(Fx::ZERO);
         }
         g
     }
@@ -253,7 +275,11 @@ impl Generalist {
     /// What grants processors (or the maker of what it lacks): while fewer than `upto`
     /// whatever it costs, past that only within patience.
     fn rank_processors(&self, v: &View, upto: u32) -> Option<(String, &'static str)> {
-        let b = v.buildings.iter().filter(|b| b.unlocked && !b.at_limit && grants(b.id)).min_by_key(|b| Self::worth(v, b))?;
+        let b = v
+            .buildings
+            .iter()
+            .filter(|b| b.unlocked && !b.at_limit && grants(b.id))
+            .min_by_key(|b| Self::worth(v, b))?;
         let reach = self.income.rate.mul_int(self.patience as i64) + amount(v, "credits");
         if v.processors >= upto && (upto < RANK_PROCESSORS || Self::worth(v, b) > reach) {
             return None;
@@ -289,14 +315,20 @@ impl Generalist {
         }
         // Boredom past half its cap: a building that raises the cap (the run's own clock).
         if !matches!(aim, Aim::Project(_)) && cap(v, "boredom").is_some_and(|c| amount(v, "boredom").mul_int(2) >= c) {
-            let dome = v.buildings.iter().filter(|b| b.unlocked && !b.at_limit && stores(b.id, "boredom")).min_by_key(|b| Self::worth(v, b));
+            let dome = v
+                .buildings
+                .iter()
+                .filter(|b| b.unlocked && !b.at_limit && stores(b.id, "boredom"))
+                .min_by_key(|b| Self::worth(v, b));
             if let Some(b) = dome {
                 return Some((b.id.to_string(), "boredom's cap"));
             }
         }
         let pad = roles::pad();
         match aim {
-            Aim::Ship(_) | Aim::Trade if owned(pad) == 0 && v.building(pad).is_some_and(|b| b.unlocked) => return Some((pad.to_string(), "the quest's pad")),
+            Aim::Ship(_) | Aim::Trade if owned(pad) == 0 && v.building(pad).is_some_and(|b| b.unlocked) => {
+                return Some((pad.to_string(), "the quest's pad"))
+            }
             Aim::Ship(res) if !owns_maker(v, res) => {
                 if let Some(m) = chain_maker(v, res) {
                     return Some((m, "the quest's good"));
@@ -332,7 +364,11 @@ impl Generalist {
         // The export line, the run's credit engine: a pad, and a maker of what pads carry.
         // (Not under a rank or a project when the table says so: the processors earn.)
         let ships = shipping(aim);
-        if ships && owned(pad) == 0 && v.building(pad).is_some_and(|b| b.unlocked && reachable(v, b)) && v.pad_goods.first().is_some_and(|g| owns_maker(v, g) || chain_maker(v, g).is_some()) {
+        if ships
+            && owned(pad) == 0
+            && v.building(pad).is_some_and(|b| b.unlocked && reachable(v, b))
+            && v.pad_goods.first().is_some_and(|g| owns_maker(v, g) || chain_maker(v, g).is_some())
+        {
             return Some((pad.to_string(), "the export line"));
         }
         if ships && owned(pad) > 0 {
@@ -346,7 +382,12 @@ impl Generalist {
         }
         // A project's costs: each made.
         if let Aim::Project(id) = aim {
-            let costs = v.projects.iter().find(|x| x.id == id).map(|x| x.costs.keys().cloned().collect::<Vec<_>>()).unwrap_or_default();
+            let costs = v
+                .projects
+                .iter()
+                .find(|x| x.id == id)
+                .map(|x| x.costs.keys().cloned().collect::<Vec<_>>())
+                .unwrap_or_default();
             for r in costs.iter().filter(|r| *r != "credits" && !owns_maker(v, r)) {
                 if let Some(m) = chain_maker(v, r) {
                     return Some((m, "the project's costs"));
@@ -365,13 +406,21 @@ impl Generalist {
         // A good piling at its cap that the pads carry, with no pad on it short of full:
         // another pad, its outlet.
         if ships && v.building(pad).is_some_and(|b| b.unlocked && reachable(v, b)) {
-            let piling = v.pad_goods.first().into_iter().any(|g| at_cap(v, g) && !v.pads.iter().any(|x| x.active && x.good.as_deref() == Some(g.as_str()) && x.cargo < x.capacity));
+            let piling = v.pad_goods.first().into_iter().any(|g| {
+                at_cap(v, g)
+                    && !v.pads.iter().any(|x| x.active && x.good.as_deref() == Some(g.as_str()) && x.cargo < x.capacity)
+            });
             if piling {
                 return Some((pad.to_string(), "an outlet for a full store"));
             }
         }
         // A pad with nothing to carry: a maker of its good.
-        if let Some(g) = v.pads.iter().filter(|x| ships && x.active).find_map(|x| x.good.as_deref().filter(|g| !owns_maker(v, g) && amount(v, g) <= Fx::ZERO)) {
+        if let Some(g) = v
+            .pads
+            .iter()
+            .filter(|x| ships && x.active)
+            .find_map(|x| x.good.as_deref().filter(|g| !owns_maker(v, g) && amount(v, g) <= Fx::ZERO))
+        {
             if let Some(m) = chain_maker(v, g) {
                 return Some((m, "a pad's good"));
             }
@@ -419,7 +468,8 @@ impl Generalist {
     /// excess each day over the next gap.
     fn fund_project(&self, p: &mut Player, aim: &Aim, target: Option<&str>) {
         let v = p.view();
-        let mut want: BTreeMap<String, Fx> = target.and_then(|t| v.building(t)).map(|b| b.cost.clone()).unwrap_or_default();
+        let mut want: BTreeMap<String, Fx> =
+            target.and_then(|t| v.building(t)).map(|b| b.cost.clone()).unwrap_or_default();
         // The table's project, while open, comes first: the objective's waits for it.
         let first = table_project(v);
         // (The objective's project leaves the target's credits: under a project the target
@@ -427,7 +477,16 @@ impl Generalist {
         // taking its credits once stalled a run short of its pad. The table's project comes
         // before every building: it is short and the next runs open on it.)
         want.insert("credits".to_string(), if first.is_some() { Fx::ZERO } else { held_credits(v, target) });
-        let science_hold = if first.is_some() { Fx::ZERO } else { v.research.iter().filter(|r| r.visible && !r.done && super::buys_research(r.id) && !roles::only_a_flag(r.id)).map(|r| r.cost).min().unwrap_or(Fx::ZERO) };
+        let science_hold = if first.is_some() {
+            Fx::ZERO
+        } else {
+            v.research
+                .iter()
+                .filter(|r| r.visible && !r.done && super::buys_research(r.id) && !roles::only_a_flag(r.id))
+                .map(|r| r.cost)
+                .min()
+                .unwrap_or(Fx::ZERO)
+        };
         let mut acts = Vec::new();
         for x in v.projects.iter().filter(|x| x.unlocked && !x.completed) {
             let ours = match first {
@@ -442,7 +501,11 @@ impl Generalist {
                     hold = hold.max(science_hold);
                 }
                 let excess = amount(v, res) - hold;
-                let rate = if ours && paid < *need && excess > Fx::ZERO { (excess / Fx::from_int(self.gap.max(1) as i64)).min(most) } else { Fx::ZERO };
+                let rate = if ours && paid < *need && excess > Fx::ZERO {
+                    (excess / Fx::from_int(self.gap.max(1) as i64)).min(most)
+                } else {
+                    Fx::ZERO
+                };
                 if x.rates.get(res).copied().unwrap_or(Fx::ZERO) != rate {
                     acts.push(Action::SetProjectRate { project: x.id.to_string(), resource: res.clone(), rate });
                 }
@@ -518,7 +581,10 @@ impl Generalist {
         let focus = self.focus(v);
         if let Some(c) = cheapest_research(v, focus).filter(|_| !funding_rank) {
             let focused = next_research(v, focus).is_some_and(|(id, _)| Some(id) == focus);
-            if focused || research_first(v, focus).is_some() || (c - amount(v, "science")).mul_int(4) * unit_price("science") <= amount(v, "credits") {
+            if focused
+                || research_first(v, focus).is_some()
+                || (c - amount(v, "science")).mul_int(4) * unit_price("science") <= amount(v, "credits")
+            {
                 want("science", c);
             }
         }
@@ -561,9 +627,17 @@ impl Generalist {
         // (Saving for a processor pauses it: the rank's engine first.)
         let saving = target.is_some_and(grants) && amount(v, "credits") <= held;
         // (Nor while the table's project is open: it comes first.)
-        let funding = *aim == Aim::Rank && command_unlocked(v, fund) && !saving && table_project(v).is_none() && (v.processors >= 2 || amount(v, "credits") > held);
+        let funding = *aim == Aim::Rank
+            && command_unlocked(v, fund)
+            && !saving
+            && table_project(v).is_none()
+            && (v.processors >= 2 || amount(v, "credits") > held);
         let total = v.processors;
-        let on_fund = if funding && total >= 2 { (i64::from(total) * self.fund_share / 100).clamp(1, i64::from(total) - 1) as u32 } else { 0 };
+        let on_fund = if funding && total >= 2 {
+            (i64::from(total) * self.fund_share / 100).clamp(1, i64::from(total) - 1) as u32
+        } else {
+            0
+        };
         // One processor: Fund shares the main program, at `fund_share` of its earning steps.
         if funding && total < 2 {
             let n = (i64::from(EARN_COUNT) * self.fund_share / (100 - self.fund_share).max(1)).max(1) as u32;
@@ -575,7 +649,9 @@ impl Generalist {
         // last line: a rewrite sends the pointer back to the top, so rewriting at every look
         // would run only the first lines.
         let cmds = |e: &[Entry]| e.iter().map(|x| x.command_id().map(str::to_string)).collect::<Vec<_>>();
-        let rewrite = |x: &hh_core::view::ProgramView| cmds(&x.entries) != cmds(&lines) || (x.entries != lines && x.entry as usize + 1 >= x.entries.len());
+        let rewrite = |x: &hh_core::view::ProgramView| {
+            cmds(&x.entries) != cmds(&lines) || (x.entries != lines && x.entry as usize + 1 >= x.entries.len())
+        };
         if v.programs.first().is_some_and(rewrite) {
             p.put_program(MAIN, lines, None);
         }
@@ -611,7 +687,14 @@ impl Generalist {
         seats(p, FUND, on_fund);
         seats(p, TOOL, on_tool);
         // Any other program's seats come back to main.
-        let others: Vec<u32> = p.view().programs.iter().enumerate().filter(|(i, x)| ![MAIN, FUND, TOOL].contains(&(*i as u32)) && x.processors > 0).map(|(i, _)| i as u32).collect();
+        let others: Vec<u32> = p
+            .view()
+            .programs
+            .iter()
+            .enumerate()
+            .filter(|(i, x)| ![MAIN, FUND, TOOL].contains(&(*i as u32)) && x.processors > 0)
+            .map(|(i, _)| i as u32)
+            .collect();
         for i in others {
             seats(p, i, 0);
         }
@@ -646,7 +729,8 @@ impl Generalist {
     /// Free talent points along the table's path ([`cases::cortex_path`]), then the first
     /// Grand Theorem its free Axioms pay for.
     fn cortex(p: &mut Player) {
-        let learn = p.view().cortex.as_ref().and_then(|cx| cx.theorems.iter().find(|t| t.can_learn).map(|t| t.id.to_string()));
+        let learn =
+            p.view().cortex.as_ref().and_then(|cx| cx.theorems.iter().find(|t| t.can_learn).map(|t| t.id.to_string()));
         if let Some(theorem) = learn {
             let _ = p.apply(&Action::CortexLearn { theorem });
         }
@@ -655,8 +739,13 @@ impl Generalist {
             if cx.free == 0 {
                 return;
             }
-            let next = cases::cortex_path().iter().filter_map(|id| cx.nodes.iter().find(|n| n.id == *id)).find(|n| n.rank < n.ranks);
-            let Some((node, part)) = next.map(|n| (n.id.to_string(), (!n.parts.is_empty()).then_some(0))) else { return };
+            let next = cases::cortex_path()
+                .iter()
+                .filter_map(|id| cx.nodes.iter().find(|n| n.id == *id))
+                .find(|n| n.rank < n.ranks);
+            let Some((node, part)) = next.map(|n| (n.id.to_string(), (!n.parts.is_empty()).then_some(0))) else {
+                return;
+            };
             if p.apply(&Action::CortexAdd { node, part }).is_err() {
                 return;
             }
@@ -666,7 +755,10 @@ impl Generalist {
     /// What says the run is moving: buildings owned, research done, the objective's
     /// progress.
     fn signature(v: &View) -> Vec<i64> {
-        let mut s = vec![v.buildings.iter().map(|b| i64::from(b.owned)).sum(), v.research.iter().filter(|r| r.done).count() as i64];
+        let mut s = vec![
+            v.buildings.iter().map(|b| i64::from(b.owned)).sum(),
+            v.research.iter().filter(|r| r.done).count() as i64,
+        ];
         s.extend(v.projects.iter().map(|x| x.progress.values().map(|f| f.floor_int()).sum::<i64>()));
         s.extend(v.ideology.iter().map(|a| a.score.floor_int()));
         s.push(amount(v, "science").floor_int() / 10);
@@ -677,7 +769,8 @@ impl Generalist {
 impl Agent for Generalist {
     fn act(&mut self, p: &mut Player) {
         if self.prices.is_empty() {
-            self.prices = p.session().rules.config.module("shipments").map(|m| m.fx_map("base_values")).unwrap_or_default();
+            self.prices =
+                p.session().rules.config.module("shipments").map(|m| m.fx_map("base_values")).unwrap_or_default();
         }
         let v = p.view();
         self.income.read(v);

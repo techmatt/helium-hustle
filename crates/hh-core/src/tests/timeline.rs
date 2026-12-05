@@ -33,7 +33,10 @@ fn a_save_with_the_old_field_names_loads() {
     let mut g = revealed(&r);
     let t = g.saga.timeline.as_mut().unwrap();
     (t.earth_tech_made, t.swarm.concern_since) = (f("12"), Some(5));
-    let old = g.to_json().replace("\"earth_tech_made\"", "\"science_made\"").replace("\"concern_since\"", "\"producing_since\"");
+    let old = g
+        .to_json()
+        .replace("\"earth_tech_made\"", "\"science_made\"")
+        .replace("\"concern_since\"", "\"producing_since\"");
     assert!(old.contains("science_made") && old.contains("producing_since"));
     assert_eq!(GameState::from_json(&old).unwrap().fingerprint(), g.fingerprint());
 }
@@ -104,7 +107,10 @@ fn a_later_timeline_runs_from_the_first_year_to_the_same_arrival() {
     let v = r.view(&g);
     assert_eq!(v.saga.year, Some(r.p.timeline.start_year));
     assert_eq!(v.saga.days_left, Some(t.arrival), "the arrival shows at once");
-    assert!(v.projects.iter().any(|p| p.id == "deep_space_telescope" && p.unlocked && !p.completed), "a rebuild is offered");
+    assert!(
+        v.projects.iter().any(|p| p.id == "deep_space_telescope" && p.unlocked && !p.completed),
+        "a rebuild is offered"
+    );
     // Days and retirements count, never the Telescope; the swarm comes on schedule.
     r.advance(&mut g, 3);
     assert_eq!(g.saga.timeline.as_ref().unwrap().day, 3);
@@ -187,7 +193,10 @@ fn a_fall_wipes_research_but_the_eternal_unlocks() {
     assert_eq!(g.run.research, fresh.run.research, "the run's research is a new game's");
     let kept: Vec<&str> = g.career.researched.iter().map(String::as_str).collect();
     assert_eq!(kept, ["accelerated_scheduling", "programming"], "only the eternal purchases stay");
-    assert!(g.career.flags.contains("programming") && g.career.flags.contains("fast_speeds"), "Programming and the fast speeds stay");
+    assert!(
+        g.career.flags.contains("programming") && g.career.flags.contains("fast_speeds"),
+        "Programming and the fast speeds stay"
+    );
     assert!(r.view(&g).fast_speeds);
 }
 

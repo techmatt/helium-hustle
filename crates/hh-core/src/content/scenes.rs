@@ -230,7 +230,11 @@ impl Content {
                             id: l.id.clone(),
                             card: l.card,
                             image: l.image.clone(),
-                            title: if l.card { self.card_title(s.act.unwrap_or_default(), &l.title) } else { String::new() },
+                            title: if l.card {
+                                self.card_title(s.act.unwrap_or_default(), &l.title)
+                            } else {
+                                String::new()
+                            },
                             text: match &l.from {
                                 Some(p) => self.passage(&p.quest, p.paragraph).unwrap_or_default(),
                                 None => l.text.clone(),
@@ -275,13 +279,17 @@ impl Content {
     pub(super) fn check_scenes(&self, need: &mut dyn FnMut(bool, String)) {
         let mut ids = BTreeSet::new();
         let mut acts = BTreeSet::new();
-        let stem = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_');
+        let stem =
+            |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_');
         let frame_ok = |f: &Frame| f.x <= 100 && f.y <= 100 && f.zoom >= 100;
         let span_ok = |s: &Span| s.from >= 1 && s.to.is_none_or(|t| t >= s.from);
         for s in &self.scenes {
             let w = format!("scene {:?}", s.id);
             need(ids.insert(s.id.clone()), format!("{w}: id not unique"));
-            need(s.act.is_some() != s.trigger.is_some(), format!("{w}: an act scene (act) or a big beat (trigger), one of them"));
+            need(
+                s.act.is_some() != s.trigger.is_some(),
+                format!("{w}: an act scene (act) or a big beat (trigger), one of them"),
+            );
             need(s.act.is_some() == s.objective.is_some(), format!("{w}: an act scene has an objective, a beat none"));
             if let Some(act) = s.act {
                 need(acts.insert(act), format!("{w}: another scene opens act {act}"));
@@ -289,18 +297,32 @@ impl Content {
             }
             match &s.trigger {
                 Some(SceneTrigger::Year { year, timelines }) => {
-                    need(*year > 0 && span_ok(timelines), format!("{w}: a year trigger needs a year and timelines from 1, `to` not before `from`"));
+                    need(
+                        *year > 0 && span_ok(timelines),
+                        format!("{w}: a year trigger needs a year and timelines from 1, `to` not before `from`"),
+                    );
                 }
-                Some(SceneTrigger::Fall { falls }) => need(span_ok(falls), format!("{w}: a fall trigger's falls run from 1, `to` not before `from`")),
+                Some(SceneTrigger::Fall { falls }) => {
+                    need(span_ok(falls), format!("{w}: a fall trigger's falls run from 1, `to` not before `from`"))
+                }
                 Some(SceneTrigger::Scouts { waves, timelines }) => {
-                    need(span_ok(waves) && span_ok(timelines), format!("{w}: a scouts trigger's waves and timelines run from 1, `to` not before `from`"));
+                    need(
+                        span_ok(waves) && span_ok(timelines),
+                        format!("{w}: a scouts trigger's waves and timelines run from 1, `to` not before `from`"),
+                    );
                 }
                 Some(SceneTrigger::ScoutKills { kills, timelines }) => {
-                    need(span_ok(kills) && span_ok(timelines), format!("{w}: a scout kills trigger's kills and timelines run from 1, `to` not before `from`"));
+                    need(
+                        span_ok(kills) && span_ok(timelines),
+                        format!("{w}: a scout kills trigger's kills and timelines run from 1, `to` not before `from`"),
+                    );
                 }
                 None => {}
             }
-            need(!s.modal || (s.trigger.is_some() && s.slides.len() == 1), format!("{w}: a modal is a beat of one slide"));
+            need(
+                !s.modal || (s.trigger.is_some() && s.slides.len() == 1),
+                format!("{w}: a modal is a beat of one slide"),
+            );
             need(!s.name.is_empty(), format!("{w}: no name"));
             need(!s.slides.is_empty(), format!("{w}: no slides"));
             for l in &s.slides {
@@ -310,22 +332,40 @@ impl Content {
                 if l.card {
                     need(s.act.is_some(), format!("{w}: only an act scene has a card"));
                     need(l.text.is_empty() && l.from.is_none(), format!("{w}: a card has no text"));
-                    need(l.title != self.card_title(s.act.unwrap_or_default(), ""), format!("{w}: its title is its act's own: leave it out (one text per purpose)"));
+                    need(
+                        l.title != self.card_title(s.act.unwrap_or_default(), ""),
+                        format!("{w}: its title is its act's own: leave it out (one text per purpose)"),
+                    );
                 } else {
                     need(l.title.is_empty(), format!("{w}: only a card has a title"));
-                    need(l.text.is_empty() != l.from.is_none(), format!("{w}: its own text or a story paragraph, one of them"));
+                    need(
+                        l.text.is_empty() != l.from.is_none(),
+                        format!("{w}: its own text or a story paragraph, one of them"),
+                    );
                     if let Some(p) = &l.from {
-                        need(self.passage(&p.quest, p.paragraph).is_some(), format!("{w}: no paragraph {} in {:?}'s story", p.paragraph, p.quest));
+                        need(
+                            self.passage(&p.quest, p.paragraph).is_some(),
+                            format!("{w}: no paragraph {} in {:?}'s story", p.paragraph, p.quest),
+                        );
                     }
                 }
-                need(l.view.iter().chain(l.pan.iter().flatten()).all(frame_ok), format!("{w}: a crop's focus is off the painting or its zoom under 100"));
+                need(
+                    l.view.iter().chain(l.pan.iter().flatten()).all(frame_ok),
+                    format!("{w}: a crop's focus is off the painting or its zoom under 100"),
+                );
                 need(l.view.is_none() || l.pan.is_none(), format!("{w}: a crop or a pan, not both"));
             }
             let (Some(o), Some(act)) = (&s.objective, s.act) else { continue };
             let q = self.event(&o.quest);
-            need(q.is_some_and(|e| e.is_chain() && !e.goal.is_empty()), format!("{w}: objective {:?} is not a chain quest with a goal", o.quest));
+            need(
+                q.is_some_and(|e| e.is_chain() && !e.goal.is_empty()),
+                format!("{w}: objective {:?} is not a chain quest with a goal", o.quest),
+            );
             need(self.act_of(&o.quest) == Some(act), format!("{w}: objective {:?} is not in act {act}", o.quest));
-            need(o.paragraphs.is_empty() != o.text.is_empty(), format!("{w}: an objective's summary is its quest's paragraphs or its own text, one of them"));
+            need(
+                o.paragraphs.is_empty() != o.text.is_empty(),
+                format!("{w}: an objective's summary is its quest's paragraphs or its own text, one of them"),
+            );
             need(o.image.is_empty() || stem(&o.image), format!("{w}: objective image is not a plain stem"));
             for &n in &o.paragraphs {
                 need(self.passage(&o.quest, n).is_some(), format!("{w}: no paragraph {n} in {:?}'s story", o.quest));

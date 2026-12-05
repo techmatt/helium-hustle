@@ -19,8 +19,11 @@ impl Brain {
             return None;
         }
         let axis = dir.commit.as_deref()?;
-        let cmd = c.commands.iter().find(|x| matches!(&x.effect, Some(CommandEffect::Fund { axis: a }) if a == axis))?;
-        let need = (hh_core::modules::ideology::score_for_rank(&s.rules, rank) - hh_core::modules::ideology::score(&s.state, axis)).max(Fx::ZERO);
+        let cmd =
+            c.commands.iter().find(|x| matches!(&x.effect, Some(CommandEffect::Fund { axis: a }) if a == axis))?;
+        let need = (hh_core::modules::ideology::score_for_rank(&s.rules, rank)
+            - hh_core::modules::ideology::score(&s.state, axis))
+        .max(Fx::ZERO);
         let cost = |r: &str| cmd.costs.get(r).copied().unwrap_or(Fx::ZERO);
         Some(Fund { seats: i64::from(dir.fund_procs), credits: cost("credits"), energy: cost("energy"), need })
     }
@@ -37,7 +40,13 @@ impl Brain {
             let left: Basket = p
                 .costs
                 .iter()
-                .map(|(res, cost)| (res.clone(), *cost - p.progress.get(res).copied().unwrap_or(Fx::ZERO), p.max_rates.get(res).copied()))
+                .map(|(res, cost)| {
+                    (
+                        res.clone(),
+                        *cost - p.progress.get(res).copied().unwrap_or(Fx::ZERO),
+                        p.max_rates.get(res).copied(),
+                    )
+                })
                 .filter(|x| x.1 > Fx::ZERO)
                 .collect();
             (!left.is_empty()).then_some(Need::Basket(left))
@@ -49,14 +58,20 @@ impl Brain {
             match &e.condition {
                 Condition::BuildingOwned { building, count } => needs.push(Need::Build(building.clone(), *count)),
                 Condition::ResearchCompleted { research } => needs.push(Need::Research(research.clone())),
-                Condition::LaunchCargo { resource, .. } | Condition::LaunchFull { resource } => needs.push(Need::Export(Some(resource.clone()))),
-                Condition::TradeCredits { .. } | Condition::LaunchCredits { .. } | Condition::ShipmentCompleted { .. } => needs.push(Need::Export(None)),
+                Condition::LaunchCargo { resource, .. } | Condition::LaunchFull { resource } => {
+                    needs.push(Need::Export(Some(resource.clone())))
+                }
+                Condition::TradeCredits { .. }
+                | Condition::LaunchCredits { .. }
+                | Condition::ShipmentCompleted { .. } => needs.push(Need::Export(None)),
                 // The rank is the author's to fund; the planner's part is what opens Fund,
                 // and the processors and credits its steps take.
                 Condition::IdeologyRankAny { .. } | Condition::IdeologyRank { .. } => {
                     if let Some(f) = &cx.e.fund {
                         let axis = dir.commit.as_deref();
-                        let fund = c.commands.iter().find(|x| matches!(&x.effect, Some(CommandEffect::Fund { axis: a }) if Some(a.as_str()) == axis));
+                        let fund = c.commands.iter().find(
+                            |x| matches!(&x.effect, Some(CommandEffect::Fund { axis: a }) if Some(a.as_str()) == axis),
+                        );
                         if let Some(Requirement::Research { research }) = fund.map(|f| &f.requires) {
                             needs.push(Need::Research(research.clone()));
                         }
@@ -149,7 +164,8 @@ impl Brain {
         let owned = |id: &str| v.buildings.iter().find(|b| b.id == id).map_or(0, |b| b.owned);
         // The side-by-side projects are one basket (their credits come from one income),
         // the last in the plan's order dropped while the rest is out of the run's reach.
-        let mut projects: Vec<(&String, &Basket)> = needs.iter().filter_map(|n| if let Need::Project(id, b) = n { Some((id, b)) } else { None }).collect();
+        let mut projects: Vec<(&String, &Basket)> =
+            needs.iter().filter_map(|n| if let Need::Project(id, b) = n { Some((id, b)) } else { None }).collect();
         let merged = |ps: &[(&String, &Basket)]| -> Basket {
             let mut all: BTreeMap<String, (Fx, Option<Fx>)> = BTreeMap::new();
             for (_, b) in ps {
@@ -165,7 +181,10 @@ impl Brain {
         // The quest's own basket comes first: while its days plus `margin` don't fit the
         // run, the plan's projects are dropped too (a run 2 that paid Lunar Cartography
         // beside Fund ended at 30% of its rank).
-        let quest_days = needs.iter().filter_map(|n| if let Need::Basket(b) = n { Some(Self::basket_days(cx, b, &cx.goal0)) } else { None }).fold(Fx::ZERO, Fx::max);
+        let quest_days = needs
+            .iter()
+            .filter_map(|n| if let Need::Basket(b) = n { Some(Self::basket_days(cx, b, &cx.goal0)) } else { None })
+            .fold(Fx::ZERO, Fx::max);
         // Far out of the run's reach: what it asks of the things already coming in takes
         // over twice the run's days left (Matt's ruling, 197: such a run plays for the
         // most paid in by its end). No chain is bought for it, to open a part nothing
@@ -174,11 +193,22 @@ impl Brain {
         let coming = |b: &Basket| -> Basket {
             let rate = |res: &str| {
                 let i = cx.m.idx(res);
-                if i == cx.e.credits { cx.goal0.credits } else if res == SCORE { cx.goal0.score } else { cx.goal0.made[i] }
+                if i == cx.e.credits {
+                    cx.goal0.credits
+                } else if res == SCORE {
+                    cx.goal0.score
+                } else {
+                    cx.goal0.made[i]
+                }
             };
             b.iter().filter(|x| rate(&x.0) > Fx::ZERO).cloned().collect()
         };
-        let reach = needs.iter().filter_map(|n| if let Need::Basket(b) = n { Some(Self::basket_days(cx, &coming(b), &cx.goal0)) } else { None }).fold(Fx::ZERO, Fx::max);
+        let reach = needs
+            .iter()
+            .filter_map(
+                |n| if let Need::Basket(b) = n { Some(Self::basket_days(cx, &coming(b), &cx.goal0)) } else { None },
+            )
+            .fold(Fx::ZERO, Fx::max);
         self.hopeless = reach > cx.left.mul_int(2) || !self.paying(cx.v);
         if quest_days > Fx::ZERO && quest_days + Fx::from_int(self.margin) >= cx.left {
             self.dropped.extend(projects.drain(..).map(|(id, _)| id.clone()));
@@ -210,7 +240,8 @@ impl Brain {
                         // is made on the way.
                         let mk = good.as_ref().and_then(|g| Self::maker(cx, cx.m.idx(g))).filter(|mk| owned(mk) == 0);
                         if must.is_none() {
-                            must = Some(Self::chain(cx, std::iter::once(roles::pad().to_string()).chain(mk).collect(), 1));
+                            must =
+                                Some(Self::chain(cx, std::iter::once(roles::pad().to_string()).chain(mk).collect(), 1));
                         }
                     } else if let Some(g) = good {
                         let i = cx.m.idx(g);
@@ -221,12 +252,18 @@ impl Brain {
                 }
                 Need::Make(res) => {
                     let i = cx.m.idx(res);
-                    if cx.flow0.made[i] <= Fx::ZERO && !v.buildings.iter().any(|b| b.owned > 0 && b.produces.contains_key(res.as_str())) && must.is_none() && better.is_none() {
+                    if cx.flow0.made[i] <= Fx::ZERO
+                        && !v.buildings.iter().any(|b| b.owned > 0 && b.produces.contains_key(res.as_str()))
+                        && must.is_none()
+                        && better.is_none()
+                    {
                         must = Self::maker(cx, i).and_then(|mk| Self::toward(cx, &mk));
                     }
                 }
                 Need::Research(id) => {
-                    let Some(r) = v.research.iter().find(|r| r.id == id.as_str() && r.visible && !r.done) else { continue };
+                    let Some(r) = v.research.iter().find(|r| r.id == id.as_str() && r.visible && !r.done) else {
+                        continue;
+                    };
                     if waiting.is_none() {
                         waiting = Some(id.clone());
                     }
@@ -259,12 +296,18 @@ impl Brain {
                 let after = Self::basket_days(cx, &basket, &ev.goal);
                 let total = after + ev.days;
                 if days >= never {
-                    if total < never && opens.as_ref().is_none_or(|o| total < o.0 || (total == o.0 && chain.len() < o.1.len())) {
+                    if total < never
+                        && opens.as_ref().is_none_or(|o| total < o.0 || (total == o.0 && chain.len() < o.1.len()))
+                    {
                         opens = Some((total, chain));
                     }
                 } else if total + Fx::ONE < days && better.as_ref().is_none_or(|b| days - total > b.1) {
                     let left_then = (Self::days_left(cx.s, cx.v, ev.goal.bored) - ev.days).max(Fx::ZERO);
-                    let helps = if days <= left_now { after <= left_then } else { after <= left_then || left_then * days > left_now * after };
+                    let helps = if days <= left_now {
+                        after <= left_then
+                    } else {
+                        after <= left_then || left_then * days > left_now * after
+                    };
                     if helps {
                         better = Some((chain.clone(), days - total));
                     }

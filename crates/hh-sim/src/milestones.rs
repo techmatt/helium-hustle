@@ -12,27 +12,54 @@ use serde::Deserialize;
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum When {
     /// Capability: at least `count` of a building owned in the current run.
-    Building { building: String, count: u32 },
+    Building {
+        building: String,
+        count: u32,
+    },
     /// Pipeline output: shipments launched in the career.
-    Shipments { count: u32 },
-    Retirements { count: u32 },
+    Shipments {
+        count: u32,
+    },
+    Retirements {
+        count: u32,
+    },
     /// Scaling: credits earned in the run over the trailing `days`, at least
     /// `per_day` a day on average.
-    CreditRate { per_day: Fx, days: u64 },
+    CreditRate {
+        per_day: Fx,
+        days: u64,
+    },
     /// Stockpile, uncapped resources only.
-    Stockpile { resource: String, at_least: Fx },
+    Stockpile {
+        resource: String,
+        at_least: Fx,
+    },
     /// Distinct goods launched in one run.
-    GoodsShipped { count: u32 },
+    GoodsShipped {
+        count: u32,
+    },
     /// Each group has a command used at least once in the career.
-    CommandsUsed { groups: Vec<Vec<String>> },
+    CommandsUsed {
+        groups: Vec<Vec<String>>,
+    },
     /// Bought in the current run.
-    Research { research: String },
+    Research {
+        research: String,
+    },
     /// Any project of the scope completed.
-    ProjectCompleted { scope: content::Scope },
+    ProjectCompleted {
+        scope: content::Scope,
+    },
     /// The career's best rank on any axis.
-    IdeologyRank { rank: i64 },
-    Quest { quest: String },
-    AllOf { of: Vec<When> },
+    IdeologyRank {
+        rank: i64,
+    },
+    Quest {
+        quest: String,
+    },
+    AllOf {
+        of: Vec<When>,
+    },
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -130,7 +157,9 @@ impl Milestones {
 fn check(w: &When) -> Result<(), String> {
     let c = content();
     match w {
-        When::Building { building, .. } if c.building(building).is_none() => Err(format!("unknown building {building}")),
+        When::Building { building, .. } if c.building(building).is_none() => {
+            Err(format!("unknown building {building}"))
+        }
         When::Stockpile { resource, .. } => match c.resources.iter().find(|r| r.id == *resource) {
             None => Err(format!("unknown resource {resource}")),
             Some(r) if r.cap.is_some() => {

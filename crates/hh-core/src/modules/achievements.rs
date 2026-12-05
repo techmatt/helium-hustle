@@ -7,10 +7,8 @@ use crate::content::{content, Achievement, AchievementCondition, AchievementRewa
 use crate::fx::Fx;
 use crate::state::GameState;
 
-pub static DEF: ModuleDef = ModuleDef {
-    id: "achievements",
-    variants: &[VariantDef { name: "arc1", params: &[], rng: &[] }],
-};
+pub static DEF: ModuleDef =
+    ModuleDef { id: "achievements", variants: &[VariantDef { name: "arc1", params: &[], rng: &[] }] };
 
 #[derive(Clone)]
 pub struct Params;

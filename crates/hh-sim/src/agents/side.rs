@@ -49,7 +49,9 @@ impl Want {
             Want::Research(r) => g.run.research.contains(r),
             Want::Use(group) => group.iter().any(|c| g.career.used_commands.contains(c)),
             Want::ResearchCount(n) => g.run.research.len() >= *n,
-            Want::RankEach(rank) => hh_core::content::AXES.iter().all(|a| g.career.max_ideology_ranks.get(*a).copied().unwrap_or(0) >= *rank),
+            Want::RankEach(rank) => hh_core::content::AXES
+                .iter()
+                .all(|a| g.career.max_ideology_ranks.get(*a).copied().unwrap_or(0) >= *rank),
             Want::Launch(amount) => g.run.stats.best_launch >= *amount,
         }
     }
@@ -167,7 +169,13 @@ impl Side {
                     let Some(row) = content().commands.iter().find(|x| x.id == *cmd) else { continue };
                     for (res, cost) in &row.costs {
                         if amount(v, res) < *cost {
-                            hold.extend(v.pads.iter().enumerate().filter(|(_, x)| x.good.as_deref() == Some(res.as_str())).map(|(i, _)| i as u32));
+                            hold.extend(
+                                v.pads
+                                    .iter()
+                                    .enumerate()
+                                    .filter(|(_, x)| x.good.as_deref() == Some(res.as_str()))
+                                    .map(|(i, _)| i as u32),
+                            );
                         }
                     }
                 }
@@ -182,16 +190,18 @@ impl Side {
             }
         }
         let pads = v.pads.len() as u32;
-        let set: Vec<(u32, bool)> = (0..pads).filter_map(|i| {
-            let paused = v.pads[i as usize].paused;
-            if hold.contains(&i) && !paused {
-                Some((i, true))
-            } else if !hold.contains(&i) && self.held.contains(&i) && paused {
-                Some((i, false))
-            } else {
-                None
-            }
-        }).collect();
+        let set: Vec<(u32, bool)> = (0..pads)
+            .filter_map(|i| {
+                let paused = v.pads[i as usize].paused;
+                if hold.contains(&i) && !paused {
+                    Some((i, true))
+                } else if !hold.contains(&i) && self.held.contains(&i) && paused {
+                    Some((i, false))
+                } else {
+                    None
+                }
+            })
+            .collect();
         for (pad, paused) in &set {
             let _ = p.apply(&Action::SetPadPaused { pad: *pad, paused: *paused });
         }
@@ -253,8 +263,12 @@ enum Reveal {
 /// The first research or building a visibility names that does not hold yet.
 fn reveal(vis: &Visibility, g: &GameState) -> Option<Reveal> {
     match vis {
-        Visibility::ResearchPurchased { research } if !g.run.research.contains(research) => Some(Reveal::Research(research.clone())),
-        Visibility::BuildingCount { building, count } if g.owned(building) < *count => Some(Reveal::Building(building.clone(), *count)),
+        Visibility::ResearchPurchased { research } if !g.run.research.contains(research) => {
+            Some(Reveal::Research(research.clone()))
+        }
+        Visibility::BuildingCount { building, count } if g.owned(building) < *count => {
+            Some(Reveal::Building(building.clone(), *count))
+        }
         Visibility::AllOf { all: xs } | Visibility::AnyOf { any: xs } => xs.iter().find_map(|x| reveal(x, g)),
         _ => None,
     }
@@ -317,13 +331,23 @@ fn big_launch(p: &mut Player, want: hh_core::Fx) -> String {
     let Some(last) = v.pads.len().checked_sub(1) else { return "no pad".to_string() };
     let values = p.session().rules.config.module("shipments").map(|m| m.fx_map("base_values")).unwrap_or_default();
     let v = p.view();
-    let best = values.iter().filter(|(g, _)| made(v, g) || amount(v, g) > hh_core::Fx::ZERO).max_by_key(|(_, x)| **x).map(|(g, _)| g.clone());
+    let best = values
+        .iter()
+        .filter(|(g, _)| made(v, g) || amount(v, g) > hh_core::Fx::ZERO)
+        .max_by_key(|(_, x)| **x)
+        .map(|(g, _)| g.clone());
     let pad = &v.pads[last];
     if pad.cargo == hh_core::Fx::ZERO && best.is_some() && pad.good != best {
         let _ = p.apply(&Action::SetPadGood { pad: last as u32, good: best.clone() });
     }
     let pad = &p.view().pads[last];
-    format!("pad {last} on {} ({} of {}, pays {})", pad.good.as_deref().unwrap_or("-"), pad.cargo.floor_int(), pad.capacity.floor_int(), pad.payout.floor_int())
+    format!(
+        "pad {last} on {} ({} of {}, pays {})",
+        pad.good.as_deref().unwrap_or("-"),
+        pad.cargo.floor_int(),
+        pad.capacity.floor_int(),
+        pad.payout.floor_int()
+    )
 }
 
 /// Research bought this run up to `n`: the cheapest open one, as long as science lasts.
@@ -331,7 +355,17 @@ fn research_count(p: &mut Player, n: usize) -> String {
     let mut bought = 0;
     while p.state().run.research.len() < n {
         let v = p.view();
-        let next = v.research.iter().filter(|r| r.visible && !r.done && r.affordable && r.requires.is_none_or(|q| v.research.iter().any(|x| x.id == q && x.done))).min_by_key(|r| r.cost).map(|r| r.id.to_string());
+        let next = v
+            .research
+            .iter()
+            .filter(|r| {
+                r.visible
+                    && !r.done
+                    && r.affordable
+                    && r.requires.is_none_or(|q| v.research.iter().any(|x| x.id == q && x.done))
+            })
+            .min_by_key(|r| r.cost)
+            .map(|r| r.id.to_string());
         let Some(id) = next else { break };
         if p.apply(&Action::Research { research: id }).is_err() {
             break;
@@ -351,8 +385,13 @@ fn rank_each(p: &mut Player, rank: i64) -> String {
     }
     // Of the axes short of it, the one scored highest this run: one at a time (by the
     // lowest career best, two axes took turns and neither got there).
-    let score = |v: &hh_core::View, a: &str| v.ideology.iter().find(|x| x.axis == a).map_or(hh_core::Fx::ZERO, |x| x.score);
-    let short: Vec<&'static str> = hh_core::content::AXES.iter().copied().filter(|a| p.state().career.max_ideology_ranks.get(*a).copied().unwrap_or(0) < rank).collect();
+    let score =
+        |v: &hh_core::View, a: &str| v.ideology.iter().find(|x| x.axis == a).map_or(hh_core::Fx::ZERO, |x| x.score);
+    let short: Vec<&'static str> = hh_core::content::AXES
+        .iter()
+        .copied()
+        .filter(|a| p.state().career.max_ideology_ranks.get(*a).copied().unwrap_or(0) < rank)
+        .collect();
     let v = p.view();
     let Some(axis) = short.iter().copied().max_by_key(|a| score(v, a)) else { return "every axis ranked".to_string() };
     let cmd = roles::fund(axis).to_string();
@@ -363,7 +402,16 @@ fn rank_each(p: &mut Player, rank: i64) -> String {
         };
     }
     let others: Vec<&str> = hh_core::content::AXES.iter().copied().filter(|a| *a != axis).map(roles::fund).collect();
-    let stop: Vec<u32> = p.view().programs.iter().enumerate().filter(|(_, x)| x.processors > 0 && x.entries.iter().any(|e| e.command_id().is_some_and(|c| others.contains(&c)))).map(|(i, _)| i as u32).collect();
+    let stop: Vec<u32> = p
+        .view()
+        .programs
+        .iter()
+        .enumerate()
+        .filter(|(_, x)| {
+            x.processors > 0 && x.entries.iter().any(|e| e.command_id().is_some_and(|c| others.contains(&c)))
+        })
+        .map(|(i, _)| i as u32)
+        .collect();
     for i in stop {
         let _ = p.apply(&Action::SetProcessors { program: i, processors: 0 });
     }
@@ -381,16 +429,28 @@ fn refund(p: &mut Player) -> Option<String> {
         return None;
     }
     let c = content();
-    let goal = |id: &str| c.events.iter().any(|e| e.is_chain() && matches!(&e.condition, Condition::ProjectCompleted { project } if project == id));
+    let goal = |id: &str| {
+        c.events
+            .iter()
+            .any(|e| e.is_chain() && matches!(&e.condition, Condition::ProjectCompleted { project } if project == id))
+    };
     let total = |x: &hh_core::view::ProjectView| x.costs.values().fold(hh_core::Fx::ZERO, |s, a| s + *a);
-    let proj = v.projects.iter().filter(|x| x.unlocked && !x.completed && !x.repeatable && !goal(x.id)).min_by_key(|x| total(x))?;
+    let proj = v
+        .projects
+        .iter()
+        .filter(|x| x.unlocked && !x.completed && !x.repeatable && !goal(x.id))
+        .min_by_key(|x| total(x))?;
     let id = proj.id.to_string();
     let sets: Vec<Action> = proj
         .costs
         .keys()
         .filter_map(|res| {
             let max = proj.max_rates.get(res).copied().unwrap_or(hh_core::Fx::ZERO);
-            (proj.rates.get(res).copied().unwrap_or(hh_core::Fx::ZERO) != max).then(|| Action::SetProjectRate { project: id.clone(), resource: res.clone(), rate: max })
+            (proj.rates.get(res).copied().unwrap_or(hh_core::Fx::ZERO) != max).then(|| Action::SetProjectRate {
+                project: id.clone(),
+                resource: res.clone(),
+                rate: max,
+            })
         })
         .collect();
     for a in &sets {
@@ -416,7 +476,13 @@ fn run_on_side(p: &mut Player, cmd: &str, n: u32, last: bool) -> String {
         let free = v.processors_free.min(need);
         need -= free;
         if need > 0 {
-            let most = v.programs.iter().enumerate().filter(|(i, _)| *i != slot).max_by_key(|(_, x)| x.processors).map(|(i, x)| (i, x.processors));
+            let most = v
+                .programs
+                .iter()
+                .enumerate()
+                .filter(|(i, _)| *i != slot)
+                .max_by_key(|(_, x)| x.processors)
+                .map(|(i, x)| (i, x.processors));
             if let Some((i, procs)) = most {
                 let take = need.min(if last { procs } else { procs.saturating_sub(1) });
                 let _ = p.apply(&Action::SetProcessors { program: i as u32, processors: procs - take });
@@ -429,7 +495,10 @@ fn run_on_side(p: &mut Player, cmd: &str, n: u32, last: bool) -> String {
     }
     let v = p.view();
     let procs: Vec<u32> = v.programs.iter().map(|x| x.processors).collect();
-    format!("running {cmd} on {} processor(s) of program {slot} (wanted {n}; programs {procs:?}, free {})", v.programs[slot].processors, v.processors_free)
+    format!(
+        "running {cmd} on {} processor(s) of program {slot} (wanted {n}; programs {procs:?}, free {})",
+        v.programs[slot].processors, v.processors_free
+    )
 }
 
 impl Agent for Side {
@@ -467,12 +536,20 @@ impl Agent for Side {
         if let Some(n) = self.hold(p, &open) {
             notes.push(n);
         }
-        self.note = if notes.is_empty() { "side: nothing open it can pursue".to_string() } else { format!("side {}", notes.join("; ")) };
+        self.note = if notes.is_empty() {
+            "side: nothing open it can pursue".to_string()
+        } else {
+            format!("side {}", notes.join("; "))
+        };
         // `SIDE_DEBUG=1` (native): the layer's note at each look, with the axes' ranks.
         #[cfg(not(target_arch = "wasm32"))]
         if std::env::var_os("SIDE_DEBUG").is_some() {
             let v = p.view();
-            let axes: Vec<String> = v.ideology.iter().map(|a| format!("{} r{} {}/{}", a.axis, a.rank, a.score, a.next_rank_score)).collect();
+            let axes: Vec<String> = v
+                .ideology
+                .iter()
+                .map(|a| format!("{} r{} {}/{}", a.axis, a.rank, a.score, a.next_rank_score))
+                .collect();
             eprintln!("t{} r{} d{}: {} [{}] procs {}", v.tick, v.run, v.day, self.note, axes.join(", "), v.processors);
         }
     }
@@ -496,6 +573,9 @@ mod tests {
         let s = Side::new(Box::new(super::super::random::Random::new(1, &super::super::Knobs::default()))).unwrap();
         assert!(!s.milestones.is_empty() && s.milestones.len() <= ms.milestones.len());
         let c = content();
-        assert!(c.events.iter().filter(|e| e.is_side()).any(|e| quest_wants(&e.condition).is_some()), "a side quest the layer can pursue");
+        assert!(
+            c.events.iter().filter(|e| e.is_side()).any(|e| quest_wants(&e.condition).is_some()),
+            "a side quest the layer can pursue"
+        );
     }
 }

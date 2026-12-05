@@ -111,7 +111,12 @@ fn a_wave_record_replays_exactly() {
     cheat(&r, &mut g, Cheat::Warships { count: 30 });
     cheat(&r, &mut g, Cheat::ToArrival);
     r.advance(&mut g, 1);
-    let w = g.saga.history.last().map(|h| h.battles[0].clone()).unwrap_or_else(|| g.saga.timeline.as_ref().unwrap().battle.fights[0].clone());
+    let w = g
+        .saga
+        .history
+        .last()
+        .map(|h| h.battles[0].clone())
+        .unwrap_or_else(|| g.saga.timeline.as_ref().unwrap().battle.fights[0].clone());
     let res = crate::battle::play(crate::battle::shipped(), &w.start).unwrap();
     assert_eq!((res.outcome, res.fingerprint, res.ticks), (w.outcome, w.fingerprint, w.ticks));
 }
@@ -215,7 +220,8 @@ fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
     assert_eq!(unit_strength(b, "scout"), Fx::ZERO);
     assert_eq!(scouts::fleet_strength(&r, &g), Fx::ZERO, "no warships yet");
     let w1 = scouts::wave_strength(&r, &g, 1);
-    let units: Fx = b.cfg.waves.list[0].units.iter().fold(Fx::ZERO, |s, u| s + unit_strength(b, &u.unit).mul_int(u.count.into()));
+    let units: Fx =
+        b.cfg.waves.list[0].units.iter().fold(Fx::ZERO, |s, u| s + unit_strength(b, &u.unit).mul_int(u.count.into()));
     assert_eq!(w1, units.round_whole(), "rank 0: the wave's own units");
     cheat(&r, &mut g, Cheat::Warships { count: 6 });
     let t = g.saga.timeline.as_ref().unwrap();

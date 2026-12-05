@@ -227,7 +227,8 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>) -> Option<Earth
             let target = is_open && targets.contains(&tr.id.as_str());
             let (from_passive, from_focus) =
                 split.iter().find(|x| x.0 == tr.id).map_or((Fx::ZERO, Fx::ZERO), |x| (x.1, x.2));
-            let (from_funnel, from_proving_grounds) = if target { (funnel_share, pg_share) } else { (Fx::ZERO, Fx::ZERO) };
+            let (from_funnel, from_proving_grounds) =
+                if target { (funnel_share, pg_share) } else { (Fx::ZERO, Fx::ZERO) };
             let from_project = if paused { Fx::ZERO } else { et::project_per_day(r, h, &tr.id) };
             TrackView {
                 id: &tr.id,

@@ -177,21 +177,27 @@ pub fn keel_etas(cfg: &BattleConfig, building: &[Keel], bank: Fx, per_day: Fx) -
         let mut repeat = limit - day;
         if all_funded && per_day < drawn {
             // The bank falls by `drawn - per_day` a day and must still cover `drawn`.
-            repeat = repeat.min(u64::try_from((bank.steps() - drawn.steps() + per_day.steps()) / (drawn.steps() - per_day.steps())).unwrap_or(0));
+            repeat = repeat.min(
+                u64::try_from((bank.steps() - drawn.steps() + per_day.steps()) / (drawn.steps() - per_day.steps()))
+                    .unwrap_or(0),
+            );
         } else if !(all_funded || (before == Fx::ZERO && bank == Fx::ZERO)) {
             continue;
         }
         for i in 0..building.len() {
             if took[i] > Fx::ZERO {
                 // Days it can draw `took` again before the one it would finish on.
-                repeat = repeat.min(u64::try_from((cost[i] - done[i] - Fx::EPSILON).steps() / took[i].steps()).unwrap_or(0));
+                repeat =
+                    repeat.min(u64::try_from((cost[i] - done[i] - Fx::EPSILON).steps() / took[i].steps()).unwrap_or(0));
             }
         }
         // Skip one short of the bound, so its last day is played (and checked) for real.
         let skip = repeat.saturating_sub(1);
         let days = Fx::from_int(skip as i64);
         let (Some(points), Some(spent)) = (per_day.checked_mul(days), drawn.checked_mul(days)) else { continue };
-        let Some(after) = bank.steps().checked_add(points.steps()).and_then(|b| b.checked_sub(spent.steps())) else { continue };
+        let Some(after) = bank.steps().checked_add(points.steps()).and_then(|b| b.checked_sub(spent.steps())) else {
+            continue;
+        };
         if skip == 0 {
             continue;
         }
@@ -302,7 +308,9 @@ pub fn build_fleet(cfg: &BattleConfig, input: &FleetInput) -> Result<Fleet, Stri
     // younger one), so the fleet on any day is a prefix of the next day's.
     for day in 1..=input.days {
         bank += i;
-        for ship in yard_day(cfg, &mut bank, &mut fleet.building, &mut next, u64::from(day), || draw(cfg, open, &mut stream)) {
+        for ship in
+            yard_day(cfg, &mut bank, &mut fleet.building, &mut next, u64::from(day), || draw(cfg, open, &mut stream))
+        {
             fleet.ships.push(BuiltShip { ship, day });
         }
     }

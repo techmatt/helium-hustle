@@ -63,7 +63,9 @@ impl Seen {
         }
         let best = content::AXES.iter().map(|a| ideology::rank(&s.rules, g, a)).max().unwrap_or(0);
         let score = content::AXES.iter().map(|a| ideology::score(g, a).floor_int()).max().unwrap_or(0);
-        if let (Some(r), Some(x)) = (self.ranks.get_mut(run.saturating_sub(1)), self.scores.get_mut(run.saturating_sub(1))) {
+        if let (Some(r), Some(x)) =
+            (self.ranks.get_mut(run.saturating_sub(1)), self.scores.get_mut(run.saturating_sub(1)))
+        {
             *r = (*r).max(best);
             *x = (*x).max(score);
         }
@@ -82,7 +84,9 @@ impl Watch for Seen {
         Ok(())
     }
     fn done(&self, s: &Session) -> bool {
-        self.done.last().is_some_and(|d| d.is_some()) || s.state.career.run_number > self.runs || crate::career::past_act_1(&s.state)
+        self.done.last().is_some_and(|d| d.is_some())
+            || s.state.career.run_number > self.runs
+            || crate::career::past_act_1(&s.state)
     }
 }
 
@@ -95,7 +99,14 @@ pub fn career(agent: &str, seed: u64, runs: u32, max_ticks: u64) -> Result<Caree
     let mut w = Seen { done: vec![None; quests.len()], quests, runs, ranks: Vec::new(), scores: Vec::new() };
     w.see(&s);
     drive(&mut s, a.as_mut(), max_ticks, &mut w)?;
-    Ok(Career { seed, done: w.done, runs: s.state.career.run_number, ticks: s.state.tick, ranks: w.ranks, scores: w.scores })
+    Ok(Career {
+        seed,
+        done: w.done,
+        runs: s.state.career.run_number,
+        ticks: s.state.tick,
+        ranks: w.ranks,
+        scores: w.scores,
+    })
 }
 
 /// [`crate::median`] of counts (the mean of the middle two of an even count).
@@ -131,7 +142,9 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             .map(|x| {
                 let k = Some(agents::SKILLED_AXIS);
                 let Some(tier) = agents::tier(x) else {
-                    return Err(Fail::Usage(format!("generalist: unknown tier {x:?} (skilled, medium, casual, expert)")));
+                    return Err(Fail::Usage(format!(
+                        "generalist: unknown tier {x:?} (skilled, medium, casual, expert)"
+                    )));
                 };
                 Ok((x.clone(), tier(k)))
             })
@@ -141,12 +154,28 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         let jobs: Vec<u64> = (first..first + seeds).collect();
         let got = crate::pool::par_map(jobs.len(), threads, |i| career(spec, jobs[i], runs, max_ticks));
         let _ = writeln!(t, "{name}: {spec}");
-        let _ = writeln!(t, "  seed  {}", quests.iter().map(|q| format!("{:>10}", q.trim_start_matches('q').chars().take(10).collect::<String>())).collect::<Vec<_>>().join(""));
+        let _ = writeln!(
+            t,
+            "  seed  {}",
+            quests
+                .iter()
+                .map(|q| format!("{:>10}", q.trim_start_matches('q').chars().take(10).collect::<String>()))
+                .collect::<Vec<_>>()
+                .join("")
+        );
         let mut cs = Vec::new();
         for g in got {
             let c = g.map_err(Fail::Check)?;
-            let cells: String = c.done.iter().map(|d| format!("{:>10}", d.map_or("-".to_string(), |(r, day, _)| format!("r{r}:{day}")))).collect();
-            let _ = writeln!(t, "  {:>4}  {cells}  (runs {}, career day {}, best rank by run {:?}, best score {:?})", c.seed, c.runs, c.ticks, c.ranks, c.scores);
+            let cells: String = c
+                .done
+                .iter()
+                .map(|d| format!("{:>10}", d.map_or("-".to_string(), |(r, day, _)| format!("r{r}:{day}"))))
+                .collect();
+            let _ = writeln!(
+                t,
+                "  {:>4}  {cells}  (runs {}, career day {}, best rank by run {:?}, best score {:?})",
+                c.seed, c.runs, c.ticks, c.ranks, c.scores
+            );
             cs.push(c);
         }
         let bar = cs.iter().filter(|c| c.last_run().is_some_and(|r| r <= BAR_RUN)).count();
@@ -155,10 +184,22 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         let per_quest: Vec<String> = (0..quests.len())
             .map(|i| {
                 let runs: Vec<u64> = cs.iter().filter_map(|c| c.done[i].map(|x| u64::from(x.0))).collect();
-                format!("{}:{}/{} r{}", quests[i], runs.len(), cs.len(), median(runs).map_or("-".to_string(), |r| r.to_string()))
+                format!(
+                    "{}:{}/{} r{}",
+                    quests[i],
+                    runs.len(),
+                    cs.len(),
+                    median(runs).map_or("-".to_string(), |r| r.to_string())
+                )
             })
             .collect();
-        let _ = writeln!(t, "  Telescope by run {BAR_RUN}: {bar}/{} seeds; median Telescope run {}, career day {}", cs.len(), med_run.map_or("-".into(), |x| x.to_string()), med_tick.map_or("-".into(), |x| x.to_string()));
+        let _ = writeln!(
+            t,
+            "  Telescope by run {BAR_RUN}: {bar}/{} seeds; median Telescope run {}, career day {}",
+            cs.len(),
+            med_run.map_or("-".into(), |x| x.to_string()),
+            med_tick.map_or("-".into(), |x| x.to_string())
+        );
         let _ = writeln!(t, "  quests done (seeds, median run): {}", per_quest.join(", "));
     }
     Ok(t)

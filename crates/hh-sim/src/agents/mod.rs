@@ -255,7 +255,8 @@ fn stored(start: &str) -> bool {
 /// The expert ([`expert`]) on the strategies `runs` instead of a stored start's:
 /// what `hh-sim strategy` searches with and reads.
 pub fn expert_with(commit: Option<usize>, runs: BTreeMap<u32, strategy::Strategy>) -> Result<author::Author, String> {
-    let mut k: BTreeMap<String, i64> = [("econ", 1), ("cond", 0)].into_iter().map(|(a, b)| (a.to_string(), b)).collect();
+    let mut k: BTreeMap<String, i64> =
+        [("econ", 1), ("cond", 0)].into_iter().map(|(a, b)| (a.to_string(), b)).collect();
     if let Some(c) = commit {
         k.insert("commit".to_string(), c as i64);
         k.insert("fund_procs".to_string(), 3);
@@ -327,7 +328,9 @@ pub fn build(player: &str, seed: u64) -> Result<Box<dyn Agent>, String> {
             strat = Some(match file.starts.get(v) {
                 Some(f) => f.runs.clone(),
                 None if strategy::is_career(v) => BTreeMap::new(),
-                None => return Err(format!("agent {spec:?}: no strategies stored for start {v:?} ({})", strategy::PATH)),
+                None => {
+                    return Err(format!("agent {spec:?}: no strategies stored for start {v:?} ({})", strategy::PATH))
+                }
             });
             continue;
         }
@@ -348,7 +351,9 @@ pub fn build(player: &str, seed: u64) -> Result<Box<dyn Agent>, String> {
             let known: Vec<&str> = author::KNOBS.iter().chain(planner::under::KNOBS).copied().collect();
             knobs.check(&known, kind)?;
             if knobs.get("econ", 1) == 0 {
-                return Err(format!("agent {spec:?}: econ=0 was the plain author, removed (200): every author plays the planner"));
+                return Err(format!(
+                    "agent {spec:?}: econ=0 was the plain author, removed (200): every author plays the planner"
+                ));
             }
             let mut a = author::Author::new(&knobs);
             a.strategies = strat.unwrap_or_default();
@@ -367,10 +372,9 @@ pub fn build(player: &str, seed: u64) -> Result<Box<dyn Agent>, String> {
             let file = loadout_path.zip(text.as_deref());
             Ok(Box::new(handsoff::HandsOff::new(&knobs, file)?))
         }
-        _ => Err(format!(
-            "unknown agent {kind:?} (rungs: {})",
-            RUNGS.iter().map(|r| r.0).collect::<Vec<_>>().join(", ")
-        )),
+        _ => {
+            Err(format!("unknown agent {kind:?} (rungs: {})", RUNGS.iter().map(|r| r.0).collect::<Vec<_>>().join(", ")))
+        }
     }
 }
 
@@ -381,7 +385,10 @@ fn read_plan(name: &str) -> Result<plan::Plan, String> {
         return plan::econ_arc();
     }
     if !name.ends_with(".json") {
-        return Err(format!("plan={name}: not {} nor a .json path (the tier plans went with the plain author, 200)", plan::ECON_ARC));
+        return Err(format!(
+            "plan={name}: not {} nor a .json path (the tier plans went with the plain author, 200)",
+            plan::ECON_ARC
+        ));
     }
     // From the working directory (the repo root), else from this crate's checkout:
     // tests run in the crate.
@@ -433,7 +440,13 @@ pub fn pick_branches(p: &mut Player) {
         .earth_tech
         .iter()
         .filter(|t| hh_core::modules::earth_tech::waiting(&p.session().state, t))
-        .filter_map(|t| t.parts.iter().flatten().next().map(|part| Action::EarthTechPick { upgrade: t.id.clone(), part: part.id.clone() }))
+        .filter_map(|t| {
+            t.parts
+                .iter()
+                .flatten()
+                .next()
+                .map(|part| Action::EarthTechPick { upgrade: t.id.clone(), part: part.id.clone() })
+        })
         .collect();
     for a in picks {
         let _ = p.apply(&a);
@@ -558,11 +571,7 @@ pub fn ticks_to(have: Fx, need: Fx, rate: Fx) -> Option<u64> {
 pub fn ticks_to_afford(v: &View, cost: &BTreeMap<String, Fx>, credit_rate: Fx) -> Option<u64> {
     let mut most = 0u64;
     for (res, &need) in cost {
-        let rate = if res == "credits" {
-            credit_rate
-        } else {
-            rate(v, res)
-        };
+        let rate = if res == "credits" { credit_rate } else { rate(v, res) };
         most = most.max(ticks_to(amount(v, res), need, rate)?);
     }
     Some(most)
@@ -598,7 +607,17 @@ mod tiers {
     fn career(agent: &str) -> GameResult {
         let config = hh_core::Config::from_json(include_str!("../../../../configs/baseline.json")).unwrap();
         let ms = Milestones::from_json(include_str!("../../../../configs/sim/milestones.json")).unwrap();
-        let g = Game { config: &config, seed: 1, scenario: None, agent, retirements: 3, max_ticks: 6000, milestones: &ms, objectives: &[], trace: false };
+        let g = Game {
+            config: &config,
+            seed: 1,
+            scenario: None,
+            agent,
+            retirements: 3,
+            max_ticks: 6000,
+            milestones: &ms,
+            objectives: &[],
+            trace: false,
+        };
         play(&g).unwrap()
     }
 
@@ -614,9 +633,20 @@ mod tiers {
     /// call: the old "past the Blueprints" went with casual's plan).
     #[test]
     fn casual_trails_medium_trails_skilled() {
-        let (c, m, s) = (career(&super::casual(Some(1))), career(&super::medium(Some(1))), career(&super::skilled(Some(1))));
-        assert!(reach(&c) < reach(&m) && reach(&m) <= reach(&s), "casual {:?}, medium {:?}, skilled {:?}", reach(&c), reach(&m), reach(&s));
-        assert!(c.runs.first().is_some_and(|r| r.research >= 2), "casual's run 1 research: {:?}", c.runs.first().map(|r| r.research));
+        let (c, m, s) =
+            (career(&super::casual(Some(1))), career(&super::medium(Some(1))), career(&super::skilled(Some(1))));
+        assert!(
+            reach(&c) < reach(&m) && reach(&m) <= reach(&s),
+            "casual {:?}, medium {:?}, skilled {:?}",
+            reach(&c),
+            reach(&m),
+            reach(&s)
+        );
+        assert!(
+            c.runs.first().is_some_and(|r| r.research >= 2),
+            "casual's run 1 research: {:?}",
+            c.runs.first().map(|r| r.research)
+        );
     }
 
     /// A bare tier name is an agent spec (229: `trace --agents expert`).

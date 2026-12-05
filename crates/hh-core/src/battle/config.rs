@@ -337,11 +337,8 @@ impl BattleConfig {
         for s in self.ships.iter().filter(|s| s.cost <= Fx::ZERO) {
             errors.push(format!("{}: cost must be positive", s.id));
         }
-        let abilities = self
-            .ships
-            .iter()
-            .map(|s| (&s.id, &s.abilities))
-            .chain(self.enemies.iter().map(|e| (&e.id, &e.abilities)));
+        let abilities =
+            self.ships.iter().map(|s| (&s.id, &s.abilities)).chain(self.enemies.iter().map(|e| (&e.id, &e.abilities)));
         for (id, list) in abilities {
             let scout = self.enemies.iter().any(|e| &e.id == id && e.scout);
             if list.is_empty() != scout {
@@ -389,9 +386,11 @@ impl BattleConfig {
                 }
             }
         }
-        let boss_in_last = self.waves.list.last().is_some_and(|w| {
-            w.units.iter().any(|u| u.count > 0 && bosses.iter().any(|b| b.id == u.unit))
-        });
+        let boss_in_last = self
+            .waves
+            .list
+            .last()
+            .is_some_and(|w| w.units.iter().any(|u| u.count > 0 && bosses.iter().any(|b| b.id == u.unit)));
         if !boss_in_last {
             errors.push("waves.list: the last wave must bring the boss".into());
         }
@@ -428,11 +427,13 @@ impl BattleConfig {
         let keyed = co.table.len() == self.ships.len()
             && self.ships.iter().all(|s| {
                 co.table.get(&s.id).is_some_and(|m| {
-                    m.len() == self.enemies.len() && self.enemies.iter().all(|e| m.get(&e.id).is_some_and(|f| *f >= Fx::ZERO))
+                    m.len() == self.enemies.len()
+                        && self.enemies.iter().all(|e| m.get(&e.id).is_some_and(|f| *f >= Fx::ZERO))
                 })
             });
         if !keyed {
-            errors.push("counters.table: every ship type, each keying every enemy type once, each at least zero".into());
+            errors
+                .push("counters.table: every ship type, each keying every enemy type once, each at least zero".into());
         }
         if !self.pairs.placeholder {
             errors.push("pairs.placeholder: the pairs are placeholders (true)".into());

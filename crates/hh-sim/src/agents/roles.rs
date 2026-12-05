@@ -34,7 +34,14 @@ pub fn launch() -> &'static str {
 
 /// The building a pad is: the one the load command asks for.
 pub fn pad() -> &'static str {
-    content().commands.iter().find(|c| matches!(c.effect, Some(CommandEffect::LoadPads))).and_then(|c| if let Requirement::Building { building, .. } = &c.requires { Some(building.as_str()) } else { None }).unwrap_or("")
+    content()
+        .commands
+        .iter()
+        .find(|c| matches!(c.effect, Some(CommandEffect::LoadPads)))
+        .and_then(
+            |c| if let Requirement::Building { building, .. } = &c.requires { Some(building.as_str()) } else { None },
+        )
+        .unwrap_or("")
 }
 
 /// The Dream command (the effect of that name).
@@ -60,12 +67,17 @@ pub fn promote(good: &str) -> &'static str {
 /// The command that buys `res` with credits (it costs credits, at most energy beside
 /// them, and makes only that resource); the cheapest a unit when there are several.
 pub fn buy(res: &str) -> &'static str {
-    let per_unit = |c: &Command| c.costs.get("credits").copied().unwrap_or(Fx::ZERO) / c.produces.get(res).copied().unwrap_or(Fx::ONE);
+    let per_unit = |c: &Command| {
+        c.costs.get("credits").copied().unwrap_or(Fx::ZERO) / c.produces.get(res).copied().unwrap_or(Fx::ONE)
+    };
     content()
         .commands
         .iter()
         .filter(|c| c.effect.is_none() && c.produces.len() == 1 && c.produces.get(res).is_some_and(|x| *x > Fx::ZERO))
-        .filter(|c| c.costs.get("credits").is_some_and(|x| *x > Fx::ZERO) && c.costs.keys().all(|k| k == "credits" || k == "energy"))
+        .filter(|c| {
+            c.costs.get("credits").is_some_and(|x| *x > Fx::ZERO)
+                && c.costs.keys().all(|k| k == "credits" || k == "energy")
+        })
         .min_by_key(|c| per_unit(c))
         .map_or("", |c| c.id.as_str())
 }
@@ -97,7 +109,12 @@ pub fn earner() -> &'static str {
     content()
         .commands
         .iter()
-        .filter(|c| c.effect.is_none() && matches!(c.requires, Requirement::None) && !c.costs.is_empty() && c.costs.keys().all(|k| k == "energy"))
+        .filter(|c| {
+            c.effect.is_none()
+                && matches!(c.requires, Requirement::None)
+                && !c.costs.is_empty()
+                && c.costs.keys().all(|k| k == "energy")
+        })
         .filter(|c| c.produces.len() == 1)
         .max_by_key(|c| c.produces.get("credits").copied().unwrap_or(Fx::ZERO))
         .map_or("", |c| c.id.as_str())
@@ -112,34 +129,57 @@ pub fn maker(res: &str) -> &'static str {
 /// Proving Grounds) requires: its charter (248); "" when it needs none.
 pub fn earth_tech_charter() -> &'static str {
     let maker = maker(hh_core::modules::earth_tech::EARTH_TECH_POINTS);
-    content().building(maker).and_then(|b| match &b.requires {
-        Requirement::Research { research } => Some(research.as_str()),
-        _ => None,
-    })
-    .unwrap_or("")
+    content()
+        .building(maker)
+        .and_then(|b| match &b.requires {
+            Requirement::Research { research } => Some(research.as_str()),
+            _ => None,
+        })
+        .unwrap_or("")
 }
 
 /// The command that is an axis's boredom tool: tagged with the axis, and it dreams or
 /// relieves boredom.
 pub fn tool_command(axis: &str) -> Option<&'static str> {
-    command(|c| c.ideology.as_deref() == Some(axis) && (matches!(c.effect, Some(CommandEffect::Dream)) || c.boredom < Fx::ZERO))
+    command(|c| {
+        c.ideology.as_deref() == Some(axis) && (matches!(c.effect, Some(CommandEffect::Dream)) || c.boredom < Fx::ZERO)
+    })
 }
 
 /// The building that is an axis's boredom tool: tagged with the axis, and it raises
 /// boredom's cap.
 pub fn tool_building(axis: &str) -> Option<&'static str> {
-    building(|b| b.ideology.as_deref() == Some(axis) && b.effects.iter().any(|e| matches!(e, BuildingEffect::Store { resource, .. } if resource == "boredom")))
+    building(|b| {
+        b.ideology.as_deref() == Some(axis)
+            && b.effects.iter().any(|e| matches!(e, BuildingEffect::Store { resource, .. } if resource == "boredom"))
+    })
 }
 
 /// Every axis's boredom-tool building.
 pub fn tool_buildings() -> Vec<&'static str> {
-    content().buildings.iter().filter(|b| b.ideology.is_some() && b.effects.iter().any(|e| matches!(e, BuildingEffect::Store { resource, .. } if resource == "boredom"))).map(|b| b.id.as_str()).collect()
+    content()
+        .buildings
+        .iter()
+        .filter(|b| {
+            b.ideology.is_some()
+                && b.effects
+                    .iter()
+                    .any(|e| matches!(e, BuildingEffect::Store { resource, .. } if resource == "boredom"))
+        })
+        .map(|b| b.id.as_str())
+        .collect()
 }
 
 /// The research that opens an axis's boredom tool (its command's, else its building's).
 pub fn tool_research(axis: &str) -> Option<&'static str> {
     let c = content();
-    let of = |r: &'static Requirement| if let Requirement::Research { research } = r { Some(research.as_str()) } else { None };
+    let of = |r: &'static Requirement| {
+        if let Requirement::Research { research } = r {
+            Some(research.as_str())
+        } else {
+            None
+        }
+    };
     match tool_command(axis).and_then(|id| c.command(id)) {
         Some(cmd) => of(&cmd.requires),
         None => tool_building(axis).and_then(|id| c.building(id)).and_then(|b| of(&b.requires)),
@@ -171,13 +211,22 @@ mod tests {
         assert_eq!((dream(), disrupt(), rest(), earner()), ("dream", "disrupt_speculators", "idle", "cloud_compute"));
         assert_eq!((fund("humanist"), promote("he3")), ("fund_humanist", "promote_he3"));
         assert_eq!((buy("science"), buy("propellant"), buy("circuits")), ("buy_science", "buy_propellant", ""));
-        assert_eq!(input_bridges(), vec![("titanium", "buy_titanium"), ("regolith", "buy_regolith"), ("ice", "buy_ice")]);
+        assert_eq!(
+            input_bridges(),
+            vec![("titanium", "buy_titanium"), ("regolith", "buy_regolith"), ("ice", "buy_ice")]
+        );
         assert_eq!((maker("science"), maker("he3")), ("research_lab", "refinery"));
         assert_eq!(earth_tech_charter(), "proving_grounds_charter");
-        assert_eq!((tool_command("humanist"), tool_command("rationalist"), tool_command("nationalist")), (Some("dream"), Some("theorize"), None));
+        assert_eq!(
+            (tool_command("humanist"), tool_command("rationalist"), tool_command("nationalist")),
+            (Some("dream"), Some("theorize"), None)
+        );
         assert_eq!(tool_building("nationalist"), Some("recreation_dome"));
         assert_eq!(tool_buildings(), vec!["recreation_dome"]);
-        assert_eq!((tool_research("humanist"), tool_research("rationalist"), tool_research("nationalist")), (Some("dream_protocols"), Some("thought_experiments"), Some("recreation_dome_blueprints")));
+        assert_eq!(
+            (tool_research("humanist"), tool_research("rationalist"), tool_research("nationalist")),
+            (Some("dream_protocols"), Some("thought_experiments"), Some("recreation_dome_blueprints"))
+        );
         assert_eq!(research_of(fund("nationalist")), Some("geopolitical_intelligence"));
         assert!(only_a_flag("programming") && !only_a_flag("liquid_cooling"));
     }
@@ -190,14 +239,20 @@ mod tests {
     #[test]
     fn the_sim_players_name_no_content() {
         let c = content();
-        let ids: Vec<&str> = c.buildings.iter().map(|b| b.id.as_str()).chain(c.commands.iter().map(|x| x.id.as_str())).chain(c.research.iter().map(|r| r.id.as_str())).collect();
+        let ids: Vec<&str> = c
+            .buildings
+            .iter()
+            .map(|b| b.id.as_str())
+            .chain(c.commands.iter().map(|x| x.id.as_str()))
+            .chain(c.research.iter().map(|r| r.id.as_str()))
+            .collect();
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
         // Every file under `agents/` and `strategize/` (229: a new one is held to it without a list to edit),
         // and the search, but these, each with its reason.
         const EXEMPT: &[&str] = &[
             "agents/generalist/cases.rs", // the generalist's special-case table: its one place for names
             "agents/builder.rs",          // the `greedy` fixture's hand: a fixture, not a player the rule binds
-            "agents/arc.rs",              // the expert's draft later-act hand (042): names its buildings (open: 229's report)
+            "agents/arc.rs", // the expert's draft later-act hand (042): names its buildings (open: 229's report)
         ];
         fn walk(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
             for e in std::fs::read_dir(dir).unwrap() {
@@ -212,7 +267,8 @@ mod tests {
         let mut paths = Vec::new();
         walk(&root.join("agents"), &mut paths);
         walk(&root.join("strategize"), &mut paths);
-        let mut files: Vec<String> = paths.iter().map(|p| p.strip_prefix(&root).unwrap().to_string_lossy().replace('\\', "/")).collect();
+        let mut files: Vec<String> =
+            paths.iter().map(|p| p.strip_prefix(&root).unwrap().to_string_lossy().replace('\\', "/")).collect();
         files.retain(|f| !EXEMPT.contains(&f.as_str()));
         files.sort();
         let mut found = Vec::new();
@@ -227,12 +283,20 @@ mod tests {
                     continue;
                 }
                 for part in code.split('"').skip(1).step_by(2) {
-                    if ids.contains(&part) || part.starts_with("fund_{") || part.starts_with("buy_{") || part.starts_with("promote_{") {
+                    if ids.contains(&part)
+                        || part.starts_with("fund_{")
+                        || part.starts_with("buy_{")
+                        || part.starts_with("promote_{")
+                    {
                         found.push(format!("{f}:{}: {part:?}", n + 1));
                     }
                 }
             }
         }
-        assert!(found.is_empty(), "content named in a sim player's code (the generalist's belongs in cases.rs):\n{}", found.join("\n"));
+        assert!(
+            found.is_empty(),
+            "content named in a sim player's code (the generalist's belongs in cases.rs):\n{}",
+            found.join("\n")
+        );
     }
 }

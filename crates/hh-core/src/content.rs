@@ -23,7 +23,7 @@ pub use cortex::*;
 
 pub use panels::{panel_texts, PanelText, PANELS_JSON};
 
-pub use scenes::{paragraphs, Frame, Objective, Passage, Scene, SceneView, Slide, SlideView, SceneTrigger, Span};
+pub use scenes::{paragraphs, Frame, Objective, Passage, Scene, SceneTrigger, SceneView, Slide, SlideView, Span};
 
 /// The embedded files, in hash order: `(name, text)`.
 pub(crate) const FILES: &[(&str, &str)] = &[
@@ -102,18 +102,31 @@ pub struct Resource {
 pub enum Requirement {
     None,
     /// At least `count` of `building` owned.
-    Building { building: String, count: u32 },
+    Building {
+        building: String,
+        count: u32,
+    },
     /// The quest is active or completed (`"type": "quest"` in content).
     #[serde(rename = "quest")]
-    QuestReached { quest: String },
+    QuestReached {
+        quest: String,
+    },
     /// The quest is completed (in any run).
-    QuestCompleted { quest: String },
+    QuestCompleted {
+        quest: String,
+    },
     /// Researched this run.
-    Research { research: String },
+    Research {
+        research: String,
+    },
     /// A career flag is set.
-    Flag { flag: String },
+    Flag {
+        flag: String,
+    },
     /// The project is completed (in its scope: a building it gates follows it).
-    Project { project: String },
+    Project {
+        project: String,
+    },
 }
 
 impl Requirement {
@@ -123,7 +136,9 @@ impl Requirement {
             Requirement::None | Requirement::Flag { .. } => true,
             Requirement::Project { project } => c.project(project).is_some(),
             Requirement::Building { building, .. } => c.building(building).is_some(),
-            Requirement::QuestReached { quest: q } | Requirement::QuestCompleted { quest: q } => c.event(q).is_some_and(|e| e.is_chain()),
+            Requirement::QuestReached { quest: q } | Requirement::QuestCompleted { quest: q } => {
+                c.event(q).is_some_and(|e| e.is_chain())
+            }
             Requirement::Research { research: x } => c.research_item(x).is_some(),
         }
     }
@@ -177,12 +192,22 @@ pub enum CommandEffect {
     LaunchFullPads,
     Dream,
     /// Multiplies `target` category output by `1 + bonus` for `duration` days.
-    Overclock { target: String, bonus: Fx, duration: u32 },
-    Promote { good: String },
+    Overclock {
+        target: String,
+        bonus: Fx,
+        duration: u32,
+    },
+    Promote {
+        good: String,
+    },
     DisruptSpeculators,
-    Fund { axis: String },
+    Fund {
+        axis: String,
+    },
     /// The neutralize stub: the adversary's Attention goes to zero.
-    Neutralize { adversary: String },
+    Neutralize {
+        adversary: String,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -212,10 +237,20 @@ pub struct Command {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum ResearchEffect {
-    BoredomRateMultiplier { value: Fx },
-    CommandCostOverride { command: String, resource: String, value: Fx },
-    OverclockCap { value: Fx },
-    LoadPerExecution { value: Fx },
+    BoredomRateMultiplier {
+        value: Fx,
+    },
+    CommandCostOverride {
+        command: String,
+        resource: String,
+        value: Fx,
+    },
+    OverclockCap {
+        value: Fx,
+    },
+    LoadPerExecution {
+        value: Fx,
+    },
     /// Markets show exact demand (not a tier).
     RevealDemand,
     /// Programs' `energy per day` and `days since a purchase` readings open
@@ -224,12 +259,21 @@ pub enum ResearchEffect {
     /// Buying it sets a career flag that retirements and a timeline's end keep
     /// (Programming, Accelerated Scheduling: research lasts a run or forever, never a
     /// timeline, Matt, 248); once the flag holds the item never shows again.
-    CareerFlag { flag: String },
+    CareerFlag {
+        flag: String,
+    },
     /// Multiplies a modifier key while it is done this run (`crate::modifiers`).
-    Modifier { key: String, value: Fx },
+    Modifier {
+        key: String,
+        value: Fx,
+    },
     /// Each copy of `building` makes `value` more `resource`, added to its `produces`
     /// before the output factor, while it is done this run (`economy::output_adds`).
-    BuildingOutputAdd { building: String, resource: String, value: Fx },
+    BuildingOutputAdd {
+        building: String,
+        resource: String,
+        value: Fx,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -239,23 +283,46 @@ pub enum Visibility {
     /// Never: a row kept in the engine but not placed in the game yet.
     Never,
     /// The event fired this run.
-    EventCompleted { event: String },
-    BoredomAbove { threshold: Fx },
-    ResearchPurchased { research: String },
-    BuildingCount { building: String, count: u32 },
+    EventCompleted {
+        event: String,
+    },
+    BoredomAbove {
+        threshold: Fx,
+    },
+    ResearchPurchased {
+        research: String,
+    },
+    BuildingCount {
+        building: String,
+        count: u32,
+    },
     /// Shipments over the career, this run included.
-    ShipmentsCompleted { count: u32 },
-    QuestCompleted { quest: String },
+    ShipmentsCompleted {
+        count: u32,
+    },
+    QuestCompleted {
+        quest: String,
+    },
     /// The chain quest is active now or completed (events.md, `quest_active`).
-    QuestActive { quest: String },
+    QuestActive {
+        quest: String,
+    },
     /// The career flag is set.
-    Flag { flag: String },
+    Flag {
+        flag: String,
+    },
     /// The panel is open this run (an event's `enable_nav_panel`, as the nav's `panel`).
-    PanelOpen { panel: String },
+    PanelOpen {
+        panel: String,
+    },
     /// Every one holds.
-    AllOf { all: Vec<Visibility> },
+    AllOf {
+        all: Vec<Visibility>,
+    },
     /// Any one holds.
-    AnyOf { any: Vec<Visibility> },
+    AnyOf {
+        any: Vec<Visibility>,
+    },
 }
 
 impl Visibility {
@@ -306,15 +373,26 @@ pub struct Research {
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Trigger {
     /// From the start of a run (only run `run_number`, if given; a quest ignores it).
-    GameStart { run_number: Option<u32> },
-    QuestComplete { quest: String },
-    BoredomPhase { phase: u32 },
+    GameStart {
+        run_number: Option<u32>,
+    },
+    QuestComplete {
+        quest: String,
+    },
+    BoredomPhase {
+        phase: u32,
+    },
     /// Once the career flag is set and the chain quest `beside` is active or
     /// done (a side quest hangs beside it in the Story view).
-    Flag { flag: String, beside: String },
+    Flag {
+        flag: String,
+        beside: String,
+    },
     /// Once the quest `after` is completed and a timeline has ended (Earth fell, or the
     /// arrival was won outright) in the career (258: First Encounter, timeline 2's goal).
-    Fell { after: String },
+    Fell {
+        after: String,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -328,73 +406,140 @@ pub struct SubObjective {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Condition {
-    BuildingOwned { building: String, count: u32 },
+    BuildingOwned {
+        building: String,
+        count: u32,
+    },
     /// Produced this run (before caps).
-    ResourceCumulative { resource: String, amount: Fx },
+    ResourceCumulative {
+        resource: String,
+        amount: Fx,
+    },
     /// Shipments this run.
-    ShipmentCompleted { count: u32 },
-    ResearchCompleted { research: String },
+    ShipmentCompleted {
+        count: u32,
+    },
+    ResearchCompleted {
+        research: String,
+    },
     Immediate,
     Never,
     /// Every sub-objective, each latched in the career once met.
-    AllOf { sub_objectives: Vec<SubObjective> },
-    IdeologyRankAny { rank: i64 },
+    AllOf {
+        sub_objectives: Vec<SubObjective>,
+    },
+    IdeologyRankAny {
+        rank: i64,
+    },
     /// Opened and held (246): this timeline's best rank on `axis` (the career's best, which
     /// a timeline's end clears; recorded at the day's end, so from the next day) reached
     /// `rank`, and the run's rank on it now is at least `rank / 2`, rounded down.
-    IdeologyRank { axis: String, rank: i64 },
+    IdeologyRank {
+        axis: String,
+        rank: i64,
+    },
     /// Any project of the scope is completed.
-    ProjectCompletedAny { scope: Scope },
+    ProjectCompletedAny {
+        scope: Scope,
+    },
     /// An event's `enable_project` enabled the project this run.
-    ProjectEnabled { project: String },
+    ProjectEnabled {
+        project: String,
+    },
     /// The quest is active now or completed in any run.
-    QuestActive { quest: String },
+    QuestActive {
+        quest: String,
+    },
     /// The career flag is set.
-    FlagSet { flag: String },
+    FlagSet {
+        flag: String,
+    },
     /// The one-off event has not fired this run (one earlier in file order
     /// firing the same day counts: it fires first).
-    EventNotFired { event: String },
-    DaysSurvived { days: u64 },
-    CreditsEarned { amount: Fx },
+    EventNotFired {
+        event: String,
+    },
+    DaysSurvived {
+        days: u64,
+    },
+    CreditsEarned {
+        amount: Fx,
+    },
     /// The career's retirements (forced or chosen) reach `count`.
-    Retirements { count: u32 },
+    Retirements {
+        count: u32,
+    },
     /// The adversary is present now (at least one of its entities here, attention.md).
-    AdversaryPresent { adversary: String },
+    AdversaryPresent {
+        adversary: String,
+    },
     /// Launches paid at least `amount` credits in all this run.
-    TradeCredits { amount: Fx },
+    TradeCredits {
+        amount: Fx,
+    },
     /// One launch this run paid at least `amount` credits.
-    LaunchCredits { amount: Fx },
+    LaunchCredits {
+        amount: Fx,
+    },
     /// One launch this run carried at least `amount` of the good.
-    LaunchCargo { resource: String, amount: Fx },
+    LaunchCargo {
+        resource: String,
+        amount: Fx,
+    },
     /// One launch this run carried a full pad (`pad_cargo_capacity`) of the good.
-    LaunchFull { resource: String },
+    LaunchFull {
+        resource: String,
+    },
     /// At least `count` research items are bought this run.
-    ResearchCount { count: u32 },
+    ResearchCount {
+        count: u32,
+    },
     /// The career's best rank on every axis reached `rank`.
-    IdeologyRankEach { rank: i64 },
+    IdeologyRankEach {
+        rank: i64,
+    },
     // Draft (042), the later acts (docs/rules/timeline.md):
     /// Days this run since the player's last order (programs don't count).
-    QuietDays { days: u64 },
+    QuietDays {
+        days: u64,
+    },
     /// Earth Tech made this timeline.
-    EarthTechPoints { amount: Fx },
+    EarthTechPoints {
+        amount: Fx,
+    },
     /// The Earth tech is held now.
-    EarthTech { tech: String },
-    TimelinesEnded { count: u32 },
+    EarthTech {
+        tech: String,
+    },
+    TimelinesEnded {
+        count: u32,
+    },
     /// The calendar (Act 2 on) has reached the year.
-    CalendarYear { year: i64 },
+    CalendarYear {
+        year: i64,
+    },
     /// An arrival's last wave was won: the mothership destroyed (232: a timeline ended `won`).
     BattleWon,
     /// Earth's fleet strength estimate is at least `share` of the first arrival wave's
     /// (258, docs/rules/arrival.md, *Fleet strength*).
-    FleetShare { share: Fx },
+    FleetShare {
+        share: Fx,
+    },
     /// The arrival's wave `wave` was beaten, in this timeline or an earlier one.
-    WaveWon { wave: u32 },
+    WaveWon {
+        wave: u32,
+    },
     SwarmRepelled,
     /// The vault holds at least `amount` of the resource.
-    VaultHolds { resource: String, amount: Fx },
+    VaultHolds {
+        resource: String,
+        amount: Fx,
+    },
     SuperTimeline,
     /// The project (any scope) is completed (its completion still counts in its scope).
-    ProjectCompleted { project: String },
+    ProjectCompleted {
+        project: String,
+    },
     Victory,
 }
 
@@ -448,27 +593,48 @@ pub struct TechPart {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum TechEffect {
-    Modifier { key: String, value: Fx },
+    Modifier {
+        key: String,
+        value: Fx,
+    },
     /// Sets a career flag while held, as a project's flag reward does (`career::flag_set`).
-    Flag { flag: String },
+    Flag {
+        flag: String,
+    },
     /// Opens a warship type (a ship row of `configs/battle.json`) to Earth's production
     /// while held (232, `earth_tech::open_ships`).
-    Ship { ship: String },
+    Ship {
+        ship: String,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Unlock {
-    EnableBuilding { building: String },
-    EnableNavPanel { panel: String },
-    EnableProject { project: String },
-    SetFlag { flag: String },
+    EnableBuilding {
+        building: String,
+    },
+    EnableNavPanel {
+        panel: String,
+    },
+    EnableProject {
+        project: String,
+    },
+    SetFlag {
+        flag: String,
+    },
     /// Adds `amount` of `resource` to this run's stock (re-applied at each
     /// later run's start, like every unlock: docs/rules/events.md).
-    Grant { resource: String, amount: Fx },
+    Grant {
+        resource: String,
+        amount: Fx,
+    },
     /// A permanent modifier while the quest counts as completed (a side
     /// quest's reward: completions outlive every reset; modifiers.rs).
-    Modifier { key: String, value: Fx },
+    Modifier {
+        key: String,
+        value: Fx,
+    },
 }
 
 impl Unlock {
@@ -619,27 +785,48 @@ pub struct Repeat {
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum ProjectReward {
     /// Free (bonus) buildings at the start of every run.
-    StartingBuildings { buildings: BTreeMap<String, u32> },
-    Modifier { key: String, value: Fx },
+    StartingBuildings {
+        buildings: BTreeMap<String, u32>,
+    },
+    Modifier {
+        key: String,
+        value: Fx,
+    },
     /// A flag held while the project counts as completed (never a career
     /// flag: a timeline's end takes it with the completion); `text` is what
     /// the card says it gives (never the flag's id).
-    Flag { flag: String, text: String },
+    Flag {
+        flag: String,
+        text: String,
+    },
     /// Research items counted as bought at completion and at the start of
     /// every run while the project counts as completed.
-    StartingResearch { research: Vec<String> },
+    StartingResearch {
+        research: Vec<String>,
+    },
     /// Multiplies the boredom growth rate; replaces commands' flat boredom.
-    BoredomModifiers { base_rate_mult: Fx, command_boredom: Amounts },
+    BoredomModifiers {
+        base_rate_mult: Fx,
+        command_boredom: Amounts,
+    },
     /// Research bought in an earlier run costs this much of its price: only
     /// research of `category` (a research row's), or every item when null.
-    ResearchDiscount { mult: Fx, category: Option<String> },
+    ResearchDiscount {
+        mult: Fx,
+        category: Option<String>,
+    },
     /// Earth Tech `amount` a day to `track` while the project counts as completed (248,
     /// Fringe's branch project): Earth's own research, like passive (run days and the
     /// gap's), not counted as made.
-    EarthTechPerDay { track: String, amount: Fx },
+    EarthTechPerDay {
+        track: String,
+        amount: Fx,
+    },
     /// One warship of type `ship` (a `configs/battle.json` row) joins the timeline's fleet
     /// at completion (248, AEGIS): once, not rebuilt if lost.
-    Ship { ship: String },
+    Ship {
+        ship: String,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -713,11 +900,17 @@ pub enum NavCondition {
     Always,
     /// An event's `enable_nav_panel` enabled the panel this run (seen events
     /// re-enable theirs at each run start).
-    Panel { panel: String },
+    Panel {
+        panel: String,
+    },
     /// The building is owned now or was in any run.
-    BuildingKnown { building: String },
+    BuildingKnown {
+        building: String,
+    },
     /// The career flag holds (`career::flag_set`).
-    Flag { flag: String },
+    Flag {
+        flag: String,
+    },
 }
 
 /// A tile of the UI's nav grid, in display order. Nav ids are panel names, a
@@ -938,11 +1131,9 @@ impl Content {
 
     /// Buildings an event's `enable_building` gates: buyable only once enabled this run.
     pub fn event_gated(&self, building: &str) -> bool {
-        self.events.iter().any(|e| {
-            e.unlocks
-                .iter()
-                .any(|u| matches!(u, Unlock::EnableBuilding { building: b } if b == building))
-        })
+        self.events
+            .iter()
+            .any(|e| e.unlocks.iter().any(|u| matches!(u, Unlock::EnableBuilding { building: b } if b == building)))
     }
 }
 

@@ -21,11 +21,26 @@ pub static DEF: ModuleDef = ModuleDef {
     variants: &[VariantDef {
         name: "arc1",
         params: &[
-            param("base_values", K::FxMap, Some(("0", "1000000")), "the tradeable goods and each one's credits per unit at demand 1"),
+            param(
+                "base_values",
+                K::FxMap,
+                Some(("0", "1000000")),
+                "the tradeable goods and each one's credits per unit at demand 1",
+            ),
             param("pad_cargo_capacity", K::Fx, Some(("1", "1000000")), "cargo a pad holds when full"),
             param("fuel_per_pad", K::Fx, Some(("0", "1000000")), "propellant burned per launch"),
-            param("load_per_execution", K::Fx, Some(("0", "1000000")), "units Load Launch Pads puts on each pad, before research"),
-            param("launch_cooldown", K::Int, Some(("0", "100000")), "days after a launch before the pad can launch again"),
+            param(
+                "load_per_execution",
+                K::Fx,
+                Some(("0", "1000000")),
+                "units Load Launch Pads puts on each pad, before research",
+            ),
+            param(
+                "launch_cooldown",
+                K::Int,
+                Some(("0", "100000")),
+                "days after a launch before the pad can launch again",
+            ),
         ],
         rng: &[],
     }],
@@ -117,7 +132,8 @@ pub fn load_amount(r: &Rules, g: &GameState) -> Fx {
 pub fn load(r: &Rules, g: &mut GameState, only: Option<&str>) {
     let per = load_amount(r, g);
     let cap = r.p.shipments.pad_cargo_capacity;
-    let rank = |good: Option<&str>| g.run.loading_priority.iter().position(|x| Some(x.as_str()) == good).unwrap_or(usize::MAX);
+    let rank =
+        |good: Option<&str>| g.run.loading_priority.iter().position(|x| Some(x.as_str()) == good).unwrap_or(usize::MAX);
     let mut order: Vec<usize> = (0..g.run.pads.len()).filter(|&i| on(g, i, only)).collect();
     order.sort_by_key(|&i| (rank(pad_good(g, i)), i));
     for i in order {
@@ -164,7 +180,11 @@ pub fn launches(r: &Rules, g: &GameState, i: usize, only: Option<&str>) -> bool 
 /// (only a pad with a good holds cargo).
 pub fn can_launch(r: &Rules, g: &GameState, i: usize) -> bool {
     let p = &g.run.pads[i];
-    pad_active(g, i) && p.good.is_some() && p.cooldown == 0 && p.cargo > Fx::ZERO && g.amount(PROPELLANT) >= r.p.shipments.fuel_per_pad
+    pad_active(g, i)
+        && p.good.is_some()
+        && p.cooldown == 0
+        && p.cargo > Fx::ZERO
+        && g.amount(PROPELLANT) >= r.p.shipments.fuel_per_pad
 }
 
 /// A pad is ready: full and able to launch now. The one rule behind Launch Full

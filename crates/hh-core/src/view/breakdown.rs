@@ -54,7 +54,9 @@ pub(super) fn source_label(g: &GameState, source: &str) -> String {
             match line.and_then(|l| l.parse::<usize>().ok()) {
                 Some(l) => {
                     let what = match g.run.programs.get(n).and_then(|p| p.entries.get(l)).map(|e| &e.op) {
-                        Some(Op::Command { command, .. }) => names.get(command.as_str()).copied().unwrap_or(command).to_string(),
+                        Some(Op::Command { command, .. }) => {
+                            names.get(command.as_str()).copied().unwrap_or(command).to_string()
+                        }
                         Some(Op::Build { building, .. }) => {
                             format!("Build {}", names.get(building.as_str()).copied().unwrap_or(building))
                         }

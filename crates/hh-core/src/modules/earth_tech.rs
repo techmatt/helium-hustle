@@ -89,7 +89,8 @@ pub fn rank_focus_share(r: &Rules, ranks: i64) -> Fx {
 /// The Rationalist multiplier on Active: `1 + rationalist_active_per_rank × positive rank`.
 pub fn active_mult(r: &Rules, g: &GameState) -> Fx {
     let rank = super::ideology::rank(r, g, RATIONALIST).max(0);
-    Fx::ONE.saturating_add(r.p.earth_tech.rationalist_active_per_rank.checked_mul(Fx::from_int(rank)).unwrap_or(Fx::MAX))
+    Fx::ONE
+        .saturating_add(r.p.earth_tech.rationalist_active_per_rank.checked_mul(Fx::from_int(rank)).unwrap_or(Fx::MAX))
 }
 
 /// The checked open tracks that take Focus (content order; a track without passive, Fringe,
@@ -110,8 +111,12 @@ pub fn checked(r: &Rules, g: &GameState) -> Vec<&'static str> {
 pub fn passive_split(r: &Rules, g: &GameState, focus: bool) -> Vec<(&'static str, Fx, Fx)> {
     let passive = r.p.earth_tech.passive_per_day;
     // Only the open tracks with passive growth (248: not Fringe) grow on their own.
-    let open: Vec<&'static str> =
-        content().earth_tech_tracks.iter().filter(|t| t.passive && track_open(r, g, t)).map(|t| t.id.as_str()).collect();
+    let open: Vec<&'static str> = content()
+        .earth_tech_tracks
+        .iter()
+        .filter(|t| t.passive && track_open(r, g, t))
+        .map(|t| t.id.as_str())
+        .collect();
     let to = if focus { checked(r, g) } else { Vec::new() };
     let share = if to.is_empty() { Fx::ZERO } else { focus_share(r, g) };
     let redirected = passive * share;
@@ -163,10 +168,15 @@ pub fn track_open(r: &Rules, g: &GameState, t: &EarthTechTrack) -> bool {
 /// The tracks the funnel's and Proving Grounds' Earth Tech goes to: the ticked open
 /// ones, or every open one when none is ticked (content order).
 pub fn targets(r: &Rules, g: &GameState) -> Vec<&'static str> {
-    let open: Vec<&'static EarthTechTrack> = content().earth_tech_tracks.iter().filter(|t| track_open(r, g, t)).collect();
+    let open: Vec<&'static EarthTechTrack> =
+        content().earth_tech_tracks.iter().filter(|t| track_open(r, g, t)).collect();
     let ticked: Vec<&'static str> =
         open.iter().filter(|t| g.saga.earth_tech.ticked.contains(&t.id)).map(|t| t.id.as_str()).collect();
-    if ticked.is_empty() { open.iter().map(|t| t.id.as_str()).collect() } else { ticked }
+    if ticked.is_empty() {
+        open.iter().map(|t| t.id.as_str()).collect()
+    } else {
+        ticked
+    }
 }
 
 /// A track's points this timeline.
@@ -202,12 +212,9 @@ pub fn flag_held(g: &GameState, flag: &str) -> bool {
 /// order of ship types.
 pub fn open_ships(g: &GameState) -> Vec<String> {
     let cfg = &crate::battle::shipped().cfg;
-    let held = |ship: &str| !none_held(g) && effects().ships.get(ship).is_some_and(|ids| ids.iter().any(|id| reached(g, id)));
-    cfg.ships
-        .iter()
-        .filter(|s| cfg.warships.start.contains(&s.id) || held(&s.id))
-        .map(|s| s.id.clone())
-        .collect()
+    let held =
+        |ship: &str| !none_held(g) && effects().ships.get(ship).is_some_and(|ids| ids.iter().any(|id| reached(g, id)));
+    cfg.ships.iter().filter(|s| cfg.warships.start.contains(&s.id) || held(&s.id)).map(|s| s.id.clone()).collect()
 }
 
 /// The Earth Tech track whose upgrade opens ship type `ship` (a `ship` effect, on the row or
@@ -358,7 +365,9 @@ fn effects() -> &'static Effects {
         let mut add = |id: &'static str, effects: &'static [TechEffect]| {
             for e in effects {
                 match e {
-                    TechEffect::Modifier { key, value } => ix.modifiers.entry(key.as_str()).or_default().push((id, *value)),
+                    TechEffect::Modifier { key, value } => {
+                        ix.modifiers.entry(key.as_str()).or_default().push((id, *value))
+                    }
                     TechEffect::Flag { flag } => ix.flags.entry(flag.as_str()).or_default().push(id),
                     TechEffect::Ship { ship } => ix.ships.entry(ship.as_str()).or_default().push(id),
                 }

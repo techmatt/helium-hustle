@@ -18,9 +18,26 @@ use std::time::Instant;
 
 /// `cargo test` options that take a value as the next argument (`--opt=v` needs none).
 const TAKES_VALUE: &[&str] = &[
-    "-p", "--package", "--exclude", "-j", "--jobs", "--test", "--bin", "--example", "--bench",
-    "-F", "--features", "--target", "--target-dir", "--profile", "--manifest-path",
-    "--color", "--message-format", "--config", "-Z", "--lockfile-path",
+    "-p",
+    "--package",
+    "--exclude",
+    "-j",
+    "--jobs",
+    "--test",
+    "--bin",
+    "--example",
+    "--bench",
+    "-F",
+    "--features",
+    "--target",
+    "--target-dir",
+    "--profile",
+    "--manifest-path",
+    "--color",
+    "--message-format",
+    "--config",
+    "-Z",
+    "--lockfile-path",
 ];
 
 fn main() {
@@ -101,11 +118,7 @@ fn main() {
         let (tx, test_args) = (tx.clone(), test_args.clone());
         std::thread::spawn(move || {
             let t = Instant::now();
-            let out = Command::new(&exe)
-                .args(&test_args)
-                .current_dir(&dir)
-                .env("CARGO_MANIFEST_DIR", &dir)
-                .output();
+            let out = Command::new(&exe).args(&test_args).current_dir(&dir).env("CARGO_MANIFEST_DIR", &dir).output();
             tx.send((name, out, t.elapsed().as_secs_f64())).unwrap();
         });
     }

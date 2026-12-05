@@ -54,7 +54,9 @@ pub use self::breakdown::{BreakdownView, FlowRow, ShortView};
 pub use self::cortex::{CortexView, NodeView, Pending, SetupSlot, TheoremView};
 pub use self::earth_tech::{EarthTechView, TechPartView, TrackView, UpgradeView};
 pub use self::ideology_effects::IdeologyEffect;
-pub use self::programs::{Choice, ClauseView, ConditionView, Light, LinesRun, ProgramStatus, ProgramView, ReadingView, VerbView};
+pub use self::programs::{
+    Choice, ClauseView, ConditionView, Light, LinesRun, ProgramStatus, ProgramView, ReadingView, VerbView,
+};
 pub use self::projects::{condition_text, ProjectDoneView, ProjectView};
 pub use self::saga::SagaView;
 pub use self::shown::Shown;
@@ -790,7 +792,11 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
         career: stats::career(r, g),
         next_run,
         last_run: g.career.last_run.clone(),
-        last_run_why: g.career.last_run.as_ref().map(|l| c.message(if l.forced { "forced_retirement" } else { "retired" })),
+        last_run_why: g
+            .career
+            .last_run
+            .as_ref()
+            .map(|l| c.message(if l.forced { "forced_retirement" } else { "retired" })),
         run_stats: g.run.stats.clone(),
         boredom: BoredomView {
             amount: g.amount(economy::BOREDOM),

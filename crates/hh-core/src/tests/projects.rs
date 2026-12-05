@@ -101,8 +101,7 @@ fn the_dome_needs_its_blueprints_which_the_archive_discounts_once_bought() {
     for (rs, cost) in &p.costs {
         g.career.projects.progress.entry(p.id.clone()).or_default().insert(rs.clone(), *cost - f("1"));
         set(&mut g, rs, "10");
-        r.apply(&mut g, &Action::SetProjectRate { project: p.id.clone(), resource: rs.clone(), rate: f("1") })
-            .unwrap();
+        r.apply(&mut g, &Action::SetProjectRate { project: p.id.clone(), resource: rs.clone(), rate: f("1") }).unwrap();
     }
     r.advance(&mut g, 1);
     assert!(projects::completed(&g, "blueprint_archive"));

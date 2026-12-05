@@ -49,6 +49,7 @@ Times are on this machine, otherwise idle.
 cargo test --workspace                       # the fast lane: ~8 s once built, ~11 s after an hh-core edit; first build ~2 min
 cargo test-all                               # the full run, slow lane too: ~17 s built (the autopilot's every-step test), ~5 min cold
 cargo clippy --workspace --all-targets       # must stay clean; ~7 s
+cargo fmt --all                              # rustfmt.toml: 120 wide, "Max" heuristics; `-- --check` to verify; ~1 s
 cargo run -q -p hh-sim -- run --seed 1 --ticks 365 --policy script
 cargo run -q --release -p hh-sim -- ladder   # the agent ladder: ~20 s
 cargo build --profile fast -p hh-sim         # a sim player's edit loop: target/fast/hh-sim.exe, ~20 s an edit (release: 50-100 s); never for a committed read

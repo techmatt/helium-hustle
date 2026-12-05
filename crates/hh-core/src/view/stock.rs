@@ -18,18 +18,20 @@ pub(super) fn resources(r: &Rules, g: &GameState, next: &GameState, same_run: bo
     content()
         .resources
         .iter()
-        .map(|res| {
-            ResourceView {
-                id: &res.id,
-                name: &res.name,
-                amount: g.amount(&res.id),
-                cap: economy::cap(r, g, &res.id),
-                per_day: if same_run { next.run.day_net.get(&res.id).copied().unwrap_or(Fx::ZERO) } else { Fx::ZERO },
-                change_per_day: if same_run { next.amount(&res.id) - g.amount(&res.id) } else { Fx::ZERO },
-                overflow: if same_run { next.run.today.overflow.get(&res.id).copied().unwrap_or(Fx::ZERO) } else { Fx::ZERO },
-                unmet: if same_run { next.run.today.unmet.get(&res.id).copied().unwrap_or(Fx::ZERO) } else { Fx::ZERO },
-                visible: economy::shown(g, res),
-            }
+        .map(|res| ResourceView {
+            id: &res.id,
+            name: &res.name,
+            amount: g.amount(&res.id),
+            cap: economy::cap(r, g, &res.id),
+            per_day: if same_run { next.run.day_net.get(&res.id).copied().unwrap_or(Fx::ZERO) } else { Fx::ZERO },
+            change_per_day: if same_run { next.amount(&res.id) - g.amount(&res.id) } else { Fx::ZERO },
+            overflow: if same_run {
+                next.run.today.overflow.get(&res.id).copied().unwrap_or(Fx::ZERO)
+            } else {
+                Fx::ZERO
+            },
+            unmet: if same_run { next.run.today.unmet.get(&res.id).copied().unwrap_or(Fx::ZERO) } else { Fx::ZERO },
+            visible: economy::shown(g, res),
         })
         .collect()
 }
@@ -136,7 +138,12 @@ fn cost_math(r: &Rules, g: &GameState, b: &Building, cost: &BTreeMap<String, Fx>
         } else {
             format!("×{} per copy, {counted} counted", trimmed(b.cost_scaling))
         };
-        factors.push(Factor { label, value: b.cost_scaling.pow_int(counted).unwrap_or(Fx::MAX), divide: false, add: false });
+        factors.push(Factor {
+            label,
+            value: b.cost_scaling.pow_int(counted).unwrap_or(Fx::MAX),
+            divide: false,
+            add: false,
+        });
     }
     factors.extend(axis_factor(r, g, b, true));
     b.cost

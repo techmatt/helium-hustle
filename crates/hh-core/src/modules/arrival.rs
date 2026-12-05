@@ -57,7 +57,9 @@ impl Params {
         };
         let cfg = &battle::shipped().cfg;
         if p.intel_extra.keys().any(|k| !cfg.enemy(k).is_some_and(|e| !e.boss)) {
-            return Err("config: arrival: intel_extra must name enemy rows of configs/battle.json, not the mothership".into());
+            return Err(
+                "config: arrival: intel_extra must name enemy rows of configs/battle.json, not the mothership".into()
+            );
         }
         Ok(p)
     }

@@ -121,13 +121,14 @@ struct Maker<'a> {
     failed: Option<String>,
 }
 
-
 impl Maker<'_> {
     fn see(&mut self, s: &Session) {
         let g = &s.state;
         let quest = events::active_quest(g);
         if self.rank5.is_none() {
-            if let Some(a) = content::AXES.iter().find(|a| ideology::rank(&s.rules, g, a) >= crate::career::LANDMARK_RANK) {
+            if let Some(a) =
+                content::AXES.iter().find(|a| ideology::rank(&s.rules, g, a) >= crate::career::LANDMARK_RANK)
+            {
                 self.rank5 = Some((a.to_string(), g.career.run_number, g.run.day));
             }
         }
@@ -162,7 +163,8 @@ impl Maker<'_> {
             }
             let open = n.when.project_unfunded.as_ref().is_none_or(|id| {
                 content().project(id).is_some_and(|p| {
-                    projects::unlocked(&s.rules, g, p) && projects::progress(g, p).is_none_or(|m| m.values().all(|v| *v == hh_core::Fx::ZERO))
+                    projects::unlocked(&s.rules, g, p)
+                        && projects::progress(g, p).is_none_or(|m| m.values().all(|v| *v == hh_core::Fx::ZERO))
                 })
             });
             if open && self.taken.insert(n.id.clone()) {
@@ -251,7 +253,15 @@ fn career(spec: &Spec, seed: u64, root: &Path) -> Result<Played, String> {
     let agent_spec = agents::named(&player).1;
     let mut s = Session::new(&config, seed, None)?;
     let mut agent = agents::build(agent_spec, seed)?;
-    let mut w = Maker { spec, player: agent_spec, taken: BTreeSet::new(), out: Vec::new(), pending: BTreeMap::new(), rank5: None, failed: None };
+    let mut w = Maker {
+        spec,
+        player: agent_spec,
+        taken: BTreeSet::new(),
+        out: Vec::new(),
+        pending: BTreeMap::new(),
+        rank5: None,
+        failed: None,
+    };
     w.see(&s);
     drive(&mut s, agent.as_mut(), spec.max_ticks, &mut w)?;
     if let Some(e) = w.failed {
@@ -269,14 +279,18 @@ fn at(root: &Path, rel: &str) -> String {
 /// Why the checkpoints under `root` are stale, if they are: an index entry made on another
 /// rules revision, config or player than today's (none: current).
 pub fn stale(root: &Path) -> Result<Option<String>, String> {
-    let index: Vec<serde_json::Value> = serde_json::from_str(&crate::read_text(&at(root, &format!("{DIR}/index.json")))?).map_err(|e| e.to_string())?;
+    let index: Vec<serde_json::Value> =
+        serde_json::from_str(&crate::read_text(&at(root, &format!("{DIR}/index.json")))?).map_err(|e| e.to_string())?;
     let hash = hh_core::Config::from_json(&crate::read_text(&at(root, BASELINE))?)?.hash();
     let player = crate::vs::skilled_player();
     let player = agents::named(&player).1;
     for c in &index {
         let (rev, h, p) = (c["rules_revision"].as_u64(), c["config_hash"].as_str(), c["player"].as_str());
         if rev != Some(u64::from(RULES_REVISION)) || h != Some(hash.as_str()) || p != Some(player) {
-            return Ok(Some(format!("{}: made on revision {rev:?}, config {h:?}, player {p:?}; today {RULES_REVISION}, {hash}, {player}", c["id"])));
+            return Ok(Some(format!(
+                "{}: made on revision {rev:?}, config {h:?}, player {p:?}; today {RULES_REVISION}, {hash}, {player}",
+                c["id"]
+            )));
         }
     }
     Ok(None)
@@ -329,7 +343,11 @@ fn make(args: &[String]) -> Result<String, Fail> {
         for seed in first..=last {
             let Played { checkpoints: cps, rank5, complete, end } = career(&spec, seed, &root).map_err(Fail::Check)?;
             let ok = complete && spec.named.iter().all(|n| cps.iter().any(|c| c.id == n.id));
-            eprintln!("seed {seed}: first rank 5 {rank5:?}, arc complete {complete} (day {end}), {} checkpoints{}", cps.len(), if ok { ": fits" } else { "" });
+            eprintln!(
+                "seed {seed}: first rank 5 {rank5:?}, arc complete {complete} (day {end}), {} checkpoints{}",
+                cps.len(),
+                if ok { ": fits" } else { "" }
+            );
             if ok {
                 let _ = writeln!(t, "seed {seed} fits: set it in {SPEC}, then `hh-sim checkpoints make`");
                 return Ok(t);
@@ -349,7 +367,13 @@ fn make(args: &[String]) -> Result<String, Fail> {
     let mut index = Vec::new();
     for c in &cps {
         // The file must replay: the seed and its actions give its state.
-        let rec = Record { actions: c.actions.clone(), ticks: c.tick, ..Session::new(&hh_core::Config::from_json(&read(&at(&root, BASELINE))?).map_err(Fail::Usage)?, seed, None).map_err(Fail::Usage)?.record() };
+        let rec = Record {
+            actions: c.actions.clone(),
+            ticks: c.tick,
+            ..Session::new(&hh_core::Config::from_json(&read(&at(&root, BASELINE))?).map_err(Fail::Usage)?, seed, None)
+                .map_err(Fail::Usage)?
+                .record()
+        };
         let (g, _) = rec.replay().map_err(|e| Fail::Check(format!("{}: replay failed: {e}", c.id)))?;
         if g.to_json() != c.state {
             return Err(Fail::Check(format!("{}: its actions do not replay to its state", c.id)));
@@ -357,7 +381,15 @@ fn make(args: &[String]) -> Result<String, Fail> {
         let path = format!("{dir}/{}.json", c.id);
         let body = serde_json::to_string(c).expect("a checkpoint serializes") + "\n";
         std::fs::write(&path, &body).map_err(|e| Fail::Usage(format!("{path}: {e}")))?;
-        let _ = writeln!(t, "{path}: {} (run {} day {}, {} actions, {} KB)", c.name, c.run, c.day, c.actions.len(), body.len() / 1024);
+        let _ = writeln!(
+            t,
+            "{path}: {} (run {} day {}, {} actions, {} KB)",
+            c.name,
+            c.run,
+            c.day,
+            c.actions.len(),
+            body.len() / 1024
+        );
         // The index: each file's facts, less its game.
         let mut entry = serde_json::to_value(c).expect("a checkpoint serializes");
         if let Some(m) = entry.as_object_mut() {
@@ -379,7 +411,8 @@ fn make(args: &[String]) -> Result<String, Fail> {
             }
         }
     }
-    let missing: Vec<&str> = spec.named.iter().filter(|n| !cps.iter().any(|c| c.id == n.id)).map(|n| n.id.as_str()).collect();
+    let missing: Vec<&str> =
+        spec.named.iter().filter(|n| !cps.iter().any(|c| c.id == n.id)).map(|n| n.id.as_str()).collect();
     if !missing.is_empty() || !complete {
         return Err(Fail::Check(format!("{t}the career does not fit: named checkpoints never due {missing:?}, arc complete {complete} (try --find FIRST..LAST)")));
     }
@@ -404,7 +437,11 @@ fn series(lines: &[Line], from: u64, project: &str, costs: &BTreeMap<String, i64
     for l in lines {
         match l {
             Line::RunEnd { tick, earned, .. } if *tick >= from && base.is_some() => banked += earned,
-            Line::Event { tick, event, .. } if *tick >= from && event.strip_prefix("project_done:") == Some(project) => done = true,
+            Line::Event { tick, event, .. }
+                if *tick >= from && event.strip_prefix("project_done:") == Some(project) =>
+            {
+                done = true
+            }
             Line::Snapshot { tick, run, day, earned, funding, .. } if *tick >= from => {
                 let b = *base.get_or_insert(*earned);
                 let paid = if done { costs.clone() } else { funding.get(project).cloned().unwrap_or_default() };
@@ -484,10 +521,18 @@ struct HumanLog {
 
 fn human_log(path: &str) -> Result<HumanLog, Fail> {
     let text = read(path)?;
-    let mut h = HumanLog { career: String::new(), rules_revision: 0, checkpoint: None, human_from: None, lines: Vec::new(), last_tick: 0 };
+    let mut h = HumanLog {
+        career: String::new(),
+        rules_revision: 0,
+        checkpoint: None,
+        human_from: None,
+        lines: Vec::new(),
+        last_tick: 0,
+    };
     let mut ids = BTreeSet::new();
     for (n, raw) in text.lines().enumerate().filter(|x| !x.1.trim().is_empty()) {
-        let v: serde_json::Value = serde_json::from_str(raw).map_err(|e| Fail::Usage(format!("{path}:{}: {e}", n + 1)))?;
+        let v: serde_json::Value =
+            serde_json::from_str(raw).map_err(|e| Fail::Usage(format!("{path}:{}: {e}", n + 1)))?;
         // A line sent twice (the page's retry) counts once.
         if let Some(id) = v.get("id").and_then(|x| x.as_str()) {
             if !ids.insert(id.to_string()) {
@@ -522,14 +567,24 @@ pub fn load(dir: &str, id: &str) -> Result<Checkpoint, Fail> {
 }
 
 fn vs(args: &[String]) -> Result<String, Fail> {
-    let (mut id, mut log, mut days, mut every, mut project, mut dir, mut agent, mut dump) =
-        (None::<String>, None::<String>, None::<u64>, 10u64, None::<String>, DIR.to_string(), None::<String>, None::<String>);
+    let (mut id, mut log, mut days, mut every, mut project, mut dir, mut agent, mut dump) = (
+        None::<String>,
+        None::<String>,
+        None::<u64>,
+        10u64,
+        None::<String>,
+        DIR.to_string(),
+        None::<String>,
+        None::<String>,
+    );
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{a} needs a value")));
         match a.as_str() {
             "--days" => days = Some(val()?.parse().map_err(|_| Fail::Usage("bad --days".into()))?),
-            "--every" => every = val()?.parse().ok().filter(|d| *d > 0).ok_or_else(|| Fail::Usage("bad --every".into()))?,
+            "--every" => {
+                every = val()?.parse().ok().filter(|d| *d > 0).ok_or_else(|| Fail::Usage("bad --every".into()))?
+            }
             "--project" => project = Some(val()?),
             "--dir" => dir = val()?,
             "--agent" => agent = Some(val()?),
@@ -547,10 +602,21 @@ fn vs(args: &[String]) -> Result<String, Fail> {
         Fail::Check(format!("{id}: made on rules revision {}, and this build ({RULES_REVISION}) can't load it: {e}\nregenerate: hh-sim checkpoints make", cp.rules_revision))
     })?;
     let project = project
-        .or_else(|| cp.overrides.iter().find_map(|c| if let Cheat::ProjectCosts { project, .. } = c { Some(project.clone()) } else { None }))
+        .or_else(|| {
+            cp.overrides.iter().find_map(|c| {
+                if let Cheat::ProjectCosts { project, .. } = c {
+                    Some(project.clone())
+                } else {
+                    None
+                }
+            })
+        })
         .unwrap_or_else(|| crate::agents::author::CAPSTONES[0].0.to_string());
-    let Some(p) = content().project(&project) else { return usage(format!("checkpoints vs: unknown project {project:?}")) };
-    let costs: BTreeMap<String, i64> = projects::costs(&state, p).iter().map(|(k, v)| (k.clone(), v.floor_int())).collect();
+    let Some(p) = content().project(&project) else {
+        return usage(format!("checkpoints vs: unknown project {project:?}"));
+    };
+    let costs: BTreeMap<String, i64> =
+        projects::costs(&state, p).iter().map(|(k, v)| (k.clone(), v.floor_int())).collect();
     let human = log.as_deref().map(human_log).transpose()?;
     let span = days.or(human.as_ref().map(|h| h.last_tick.saturating_sub(cp.tick))).unwrap_or(500).max(1);
 
@@ -559,7 +625,8 @@ fn vs(args: &[String]) -> Result<String, Fail> {
     let mut s = Session::resume(state).map_err(Fail::Check)?;
     let mut a = agents::build(agents::named(&player).1, cp.seed).map_err(Fail::Usage)?;
     let (rec, lines) = Recorder::new(&ms, &s.rules, &s.state, true);
-    let mut w = Sampler { ms: &ms, rec, lines: Vec::new(), dump: dump.as_ref().map(|_| Vec::new()), note: String::new() };
+    let mut w =
+        Sampler { ms: &ms, rec, lines: Vec::new(), dump: dump.as_ref().map(|_| Vec::new()), note: String::new() };
     w.keep(lines);
     let first = w.rec.observe(&ms, &s.rules, &s.state, false);
     w.keep(first);
@@ -576,7 +643,11 @@ fn vs(args: &[String]) -> Result<String, Fail> {
         cp.run,
         cp.day,
         cp.rules_revision,
-        if cp.rules_revision != RULES_REVISION { format!(" (STALE: this engine plays {RULES_REVISION})") } else { String::new() },
+        if cp.rules_revision != RULES_REVISION {
+            format!(" (STALE: this engine plays {RULES_REVISION})")
+        } else {
+            String::new()
+        },
     );
     for c in &cp.overrides {
         let _ = writeln!(t, "override: {}", serde_json::to_string(c).expect("a cheat serializes"));
@@ -648,8 +719,12 @@ fn vs(args: &[String]) -> Result<String, Fail> {
     let _ = writeln!(t, "\nPaid: toward the project's next completion, whole units. Earned: credits earned since the checkpoint. Each row is a side's last record snapshot at or before that day (snapshots come about every {} run days).", crate::playrecord::SNAPSHOT_DAYS);
     let filled = |name: &str, sr: &[Sample], t: &mut String| {
         if let Some(x) = sr.last() {
-            let parts: Vec<String> =
-                costs.iter().map(|(k, c)| format!("{k} {:.0}%", 100.0 * x.paid.get(k).copied().unwrap_or(0) as f64 / (*c).max(1) as f64)).collect();
+            let parts: Vec<String> = costs
+                .iter()
+                .map(|(k, c)| {
+                    format!("{k} {:.0}%", 100.0 * x.paid.get(k).copied().unwrap_or(0) as f64 / (*c).max(1) as f64)
+                })
+                .collect();
             let _ = writeln!(t, "{name} after {} days: {}; {} credits earned", x.days, parts.join(", "), x.earned);
         }
     };
@@ -703,7 +778,11 @@ mod tests {
             ranks: BTreeMap::new(),
             boredom: 0,
             earned,
-            funding: if paid > 0 { BTreeMap::from([("p".to_string(), BTreeMap::from([("credits".to_string(), paid)]))]) } else { BTreeMap::new() },
+            funding: if paid > 0 {
+                BTreeMap::from([("p".to_string(), BTreeMap::from([("credits".to_string(), paid)]))])
+            } else {
+                BTreeMap::new()
+            },
         };
         let hit = |tick: u64, event: &str| Line::Event { tick, run: 3, day: 0, event: event.into() };
         let lines = vec![
@@ -718,7 +797,8 @@ mod tests {
         ];
         let costs = BTreeMap::from([("credits".to_string(), 100)]);
         let s = series(&lines, 100, "p", &costs);
-        let got: Vec<(u64, i64, i64)> = s.iter().map(|x| (x.days, x.paid.get("credits").copied().unwrap_or(0), x.earned)).collect();
+        let got: Vec<(u64, i64, i64)> =
+            s.iter().map(|x| (x.days, x.paid.get("credits").copied().unwrap_or(0), x.earned)).collect();
         assert_eq!(got, vec![(0, 0, 0), (10, 12, 30), (16, 12, 40), (26, 30, 65), (36, 100, 90)]);
         assert!(s.last().unwrap().done);
     }

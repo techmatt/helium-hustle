@@ -1,0 +1,6 @@
+# Close to the hand style this code was written in before its first `cargo fmt` (265): long
+# one-line expressions and short single-line blocks. 120 wide with the "Max" heuristics changed
+# the fewest lines without joining lines written apart (wider settings began to); the default
+# (100, "Default") would have rewritten about four times as many.
+max_width = 120
+use_small_heuristics = "Max"

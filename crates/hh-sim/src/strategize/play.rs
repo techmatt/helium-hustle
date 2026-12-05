@@ -44,7 +44,14 @@ impl Outcome {
     /// goal's least-paid cost (the one a project completes on), the shares paid summed,
     /// the side quests kept, and the credits earned.
     pub(super) fn key(&self) -> RunScore {
-        RunScore { done: self.done, days: self.finished.map_or(0, |d| 1_000_000 - d as i64), least: self.least, progress: self.progress, kept: self.kept, credits: self.credits }
+        RunScore {
+            done: self.done,
+            days: self.finished.map_or(0, |d| 1_000_000 - d as i64),
+            least: self.least,
+            progress: self.progress,
+            kept: self.kept,
+            credits: self.credits,
+        }
     }
 
     pub fn paid_sum(&self) -> i64 {
@@ -68,7 +75,14 @@ pub(super) struct RunScore {
 impl std::ops::Add for RunScore {
     type Output = RunScore;
     fn add(self, b: RunScore) -> RunScore {
-        RunScore { done: self.done + b.done, days: self.days + b.days, least: self.least + b.least, progress: self.progress + b.progress, kept: self.kept + b.kept, credits: self.credits + b.credits }
+        RunScore {
+            done: self.done + b.done,
+            days: self.days + b.days,
+            least: self.least + b.least,
+            progress: self.progress + b.progress,
+            kept: self.kept + b.kept,
+            credits: self.credits + b.credits,
+        }
     }
 }
 
@@ -82,12 +96,21 @@ pub fn reseed(g: &mut GameState, seed: u64) {
 /// Plays the run under way in `state` to its end with the expert on `runs`.
 /// Returns the outcome and the state the next run starts from. `trace`: the player's
 /// note at each look that bought or researched something.
-pub fn play(state: &GameState, runs: &BTreeMap<u32, Strategy>, commit: Option<usize>, trace: Option<&mut String>) -> Result<(Outcome, GameState), String> {
+pub fn play(
+    state: &GameState,
+    runs: &BTreeMap<u32, Strategy>,
+    commit: Option<usize>,
+    trace: Option<&mut String>,
+) -> Result<(Outcome, GameState), String> {
     let mut a = agents::expert_with(commit, runs.clone())?;
     play_agent(state, &mut a, trace)
 }
 
-pub(super) fn play_agent(state: &GameState, a: &mut dyn Agent, mut trace: Option<&mut String>) -> Result<(Outcome, GameState), String> {
+pub(super) fn play_agent(
+    state: &GameState,
+    a: &mut dyn Agent,
+    mut trace: Option<&mut String>,
+) -> Result<(Outcome, GameState), String> {
     let mut s = Session::resume(state.clone())?;
     let run = s.state.career.run_number;
     let end = s.state.tick.saturating_add(RUN_CAP);
@@ -97,18 +120,30 @@ pub(super) fn play_agent(state: &GameState, a: &mut dyn Agent, mut trace: Option
     let mut seen = (0u32, 0u32);
     // The run's best ideology score on any axis a Fund command names (a retirement
     // sheds it, so it is read as the run plays).
-    let axes: Vec<&str> = content().commands.iter().filter_map(|x| if let Some(CommandEffect::Fund { axis }) = &x.effect { Some(axis.as_str()) } else { None }).collect();
-    let score_now = |g: &GameState| axes.iter().map(|a| hh_core::modules::ideology::score(g, a)).max().unwrap_or(Fx::ZERO);
+    let axes: Vec<&str> = content()
+        .commands
+        .iter()
+        .filter_map(|x| if let Some(CommandEffect::Fund { axis }) = &x.effect { Some(axis.as_str()) } else { None })
+        .collect();
+    let score_now =
+        |g: &GameState| axes.iter().map(|a| hh_core::modules::ideology::score(g, a)).max().unwrap_or(Fx::ZERO);
     let mut best_score = score_now(&s.state);
     let goals = |g: &GameState| {
         let c = content();
-        c.events.iter().filter(|e| e.is_chain() && g.career.completed_quests.contains(&e.id)).count() + c.projects.iter().filter(|x| hh_core::modules::projects::completed(g, &x.id)).count()
+        c.events.iter().filter(|e| e.is_chain() && g.career.completed_quests.contains(&e.id)).count()
+            + c.projects.iter().filter(|x| hh_core::modules::projects::completed(g, &x.id)).count()
     };
     let mut done_now = goals(&s.state);
     let mut finished = None;
     // The run's goal project: the quest's at the start (a goal done in the run moves the
     // quest on).
-    let goal_at_start: Option<String> = hh_core::modules::events::active_quest(&s.state).and_then(|e| if let Condition::ProjectCompleted { project } = &e.condition { Some(project.clone()) } else { None });
+    let goal_at_start: Option<String> = hh_core::modules::events::active_quest(&s.state).and_then(|e| {
+        if let Condition::ProjectCompleted { project } = &e.condition {
+            Some(project.clone())
+        } else {
+            None
+        }
+    });
     let (mut research, mut built) = (Vec::new(), Vec::new());
     // The run day each of the goal project's costs was first seen paid in full, at the
     // player's looks (207: which cost fills last).
@@ -176,8 +211,22 @@ pub(super) fn play_agent(state: &GameState, a: &mut dyn Agent, mut trace: Option
     let v = Player::new(&mut s).view().clone();
     let quest = v.quest.as_ref().and_then(|q| c.events.iter().find(|e| e.id.as_str() == &*q.id));
     let share = |p: &hh_core::view::ProjectView| -> (i64, i64, BTreeMap<String, i64>) {
-        let parts: Vec<i64> = p.costs.iter().map(|(res, cost)| if *cost > Fx::ZERO { (p.progress.get(res).copied().unwrap_or(Fx::ZERO).mul_int(1000) / *cost).floor_int().clamp(0, 1000) } else { 1000 }).collect();
-        let paid = p.costs.keys().map(|res| (res.clone(), p.progress.get(res).copied().unwrap_or(Fx::ZERO).floor_int())).collect();
+        let parts: Vec<i64> = p
+            .costs
+            .iter()
+            .map(|(res, cost)| {
+                if *cost > Fx::ZERO {
+                    (p.progress.get(res).copied().unwrap_or(Fx::ZERO).mul_int(1000) / *cost).floor_int().clamp(0, 1000)
+                } else {
+                    1000
+                }
+            })
+            .collect();
+        let paid = p
+            .costs
+            .keys()
+            .map(|res| (res.clone(), p.progress.get(res).copied().unwrap_or(Fx::ZERO).floor_int()))
+            .collect();
         (parts.iter().sum(), parts.iter().copied().min().unwrap_or(0), paid)
     };
     let (mut progress, mut least, mut paid) = (0i64, 0i64, BTreeMap::new());
@@ -215,6 +264,20 @@ pub(super) fn play_agent(state: &GameState, a: &mut dyn Agent, mut trace: Option
             paid = map;
         }
     }
-    let out = Outcome { run, days, forced, done: done as i64, finished, progress, least, kept: kept as i64, credits: credits.floor_int(), paid, research, built, filled };
+    let out = Outcome {
+        run,
+        days,
+        forced,
+        done: done as i64,
+        finished,
+        progress,
+        least,
+        kept: kept as i64,
+        credits: credits.floor_int(),
+        paid,
+        research,
+        built,
+        filled,
+    };
     Ok((out, s.state))
 }

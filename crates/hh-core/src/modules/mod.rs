@@ -127,10 +127,7 @@ impl Params {
     pub fn new(get: impl Fn(&str) -> Option<ModuleConfig>) -> Result<Params, String> {
         let missing: Vec<_> = REGISTRY.iter().filter(|d| get(d.id).is_none()).map(|d| d.id).collect();
         if !missing.is_empty() {
-            return Err(format!(
-                "config: missing module(s) {} (every module plays)",
-                missing.join(", ")
-            ));
+            return Err(format!("config: missing module(s) {} (every module plays)", missing.join(", ")));
         }
         let m = |id: &str| get(id).expect("checked above");
         Ok(Params {

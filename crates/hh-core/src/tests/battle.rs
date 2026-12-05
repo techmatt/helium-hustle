@@ -29,7 +29,15 @@ fn first_ships(r: &Rules, types: &[String], n: usize) -> Vec<String> {
 }
 
 fn start(ships: Vec<String>, seed: u64) -> BattleStart {
-    BattleStart { ships, hull: Vec::new(), combat_strength: Fx::ONE, swarm_strength: Fx::ONE, seed, wave: 0, extra: Vec::new() }
+    BattleStart {
+        ships,
+        hull: Vec::new(),
+        combat_strength: Fx::ONE,
+        swarm_strength: Fx::ONE,
+        seed,
+        wave: 0,
+        extra: Vec::new(),
+    }
 }
 
 #[test]
@@ -63,11 +71,13 @@ const REPAIR_WEIGHT: i64 = 2;
 #[test]
 fn a_size_shares_one_budget() {
     let r = rules();
-    let drawn = |s: &&crate::battle::config::ShipType| r.cfg.warships.draw.weight.get(&s.id).is_some_and(|w| *w > Fx::ZERO);
+    let drawn =
+        |s: &&crate::battle::config::ShipType| r.cfg.warships.draw.weight.get(&s.id).is_some_and(|w| *w > Fx::ZERO);
     for size in [Size::Small, Size::Big] {
         let of: Vec<_> = r.cfg.ships.iter().filter(|s| s.size == size).filter(drawn).collect();
         let weight = |a: &crate::battle::config::Ability| if a.kind == AbilityKind::Repair { REPAIR_WEIGHT } else { 1 };
-        let sum = |s: &crate::battle::config::ShipType| s.abilities.iter().map(|a| a.strength.mul_int(weight(a))).sum::<Fx>();
+        let sum =
+            |s: &crate::battle::config::ShipType| s.abilities.iter().map(|a| a.strength.mul_int(weight(a))).sum::<Fx>();
         for s in &of {
             assert_eq!(sum(s), sum(of[0]), "{}'s budget", s.id);
             assert_eq!(s.hull, of[0].hull, "{}'s hull", s.id);
@@ -108,12 +118,16 @@ fn the_fleet_follows_its_closed_form() {
     // 250: below a ship's day's draw, one keel at a time takes every point, so the ships
     // finished cost the points made less those in the keel still building (and the few
     // banked before a keel is laid), and none took under the build time.
-    let build = crate::battle::fleet::build_days(&r.cfg, "picket").min(crate::battle::fleet::build_days(&r.cfg, "cutter"));
+    let build =
+        crate::battle::fleet::build_days(&r.cfg, "picket").min(crate::battle::fleet::build_days(&r.cfg, "cutter"));
     let cost = |id: &str| r.cfg.ship(id).unwrap().cost;
     let paid: Fx = f.ships.iter().map(|s| cost(&s.ship)).sum();
     assert!(f.building.len() <= 1, "one keel at a time");
     let open: Fx = f.building.iter().map(|k| k.done).sum();
-    assert!(paid + open <= f.points && f.points - paid - open < cost("picket").max(cost("cutter")), "every point drawn");
+    assert!(
+        paid + open <= f.points && f.points - paid - open < cost("picket").max(cost("cutter")),
+        "every point drawn"
+    );
     assert!(f.ships.first().is_some_and(|s| s.day >= build), "a ship takes the build time at least");
     // More industry builds more ships at once, each in the build time exactly.
     let rich = FleetInput { industry: Fx::from_int(100), ..input.clone() };
@@ -124,7 +138,12 @@ fn the_fleet_follows_its_closed_form() {
     // 239: fleets a third the size, so the first seed whose draw builds a big ship.
     let m = (1..=10)
         .map(|seed| {
-            let middle = FleetInput { industry: Fx::from_int(20), unlocked: start_types(&r, &["hornet", "tender", "carrier"]), seed, ..input.clone() };
+            let middle = FleetInput {
+                industry: Fx::from_int(20),
+                unlocked: start_types(&r, &["hornet", "tender", "carrier"]),
+                seed,
+                ..input.clone()
+            };
             build_fleet(&r.cfg, &middle).unwrap()
         })
         .find(|m| m.ships.iter().any(|s| r.cfg.ship(&s.ship).unwrap().size == Size::Big))
@@ -143,7 +162,9 @@ fn the_fleet_follows_its_closed_form() {
 fn small_ships_build_quicker_than_big() {
     use crate::battle::fleet::{build_days, keel_etas, keel_rate};
     let r = rules();
-    let days = |size: Size| r.cfg.ships.iter().filter(move |s| s.size == size && s.id != "aegis").map(|s| build_days(&r.cfg, &s.id));
+    let days = |size: Size| {
+        r.cfg.ships.iter().filter(move |s| s.size == size && s.id != "aegis").map(|s| build_days(&r.cfg, &s.id))
+    };
     let (small_max, big_min) = (days(Size::Small).max().unwrap(), days(Size::Big).min().unwrap());
     assert!(small_max < big_min, "small at most {small_max} days, big at least {big_min}");
     let keels = vec![
@@ -306,7 +327,9 @@ fn big_ships_screen_and_the_fleet_closes_together() {
     let end = at + BATTLE[at..].find('"').unwrap();
     let unscreened = Rules::from_json(&format!("{}1{}", &BATTLE[..at], &BATTLE[end..])).unwrap();
     assert_eq!(unscreened.cfg.field.screen, Fx::ONE);
-    let ships = |list: &[(&str, usize)]| list.iter().flat_map(|&(t, n)| std::iter::repeat_n(t.to_string(), n)).collect::<Vec<_>>();
+    let ships = |list: &[(&str, usize)]| {
+        list.iter().flat_map(|&(t, n)| std::iter::repeat_n(t.to_string(), n)).collect::<Vec<_>>()
+    };
     for one in [ships(&[("picket", 40)]), ships(&[("dreadnought", 8)])] {
         let s = start(one, 5);
         assert_eq!(play(&r, &s).unwrap(), play(&unscreened, &s).unwrap(), "one size, one play");
@@ -427,8 +450,11 @@ fn signature_pairs_bite() {
     let lancer = r.defs[r.def_index("lancer").unwrap()].hull;
     // The Ranger 360 from the Hornet (within the pair's reach), 500 from the Lancer (out of its rail's).
     for (with, f) in [(false, Fx::ONE), (true, pair("ranger_spots_hornets"))] {
-        let ships: Vec<(&str, i64, i64, Option<i64>)> =
-            if with { vec![("hornet", 500, 0, None), ("ranger", 300, -300, None)] } else { vec![("hornet", 500, 0, None)] };
+        let ships: Vec<(&str, i64, i64, Option<i64>)> = if with {
+            vec![("hornet", 500, 0, None), ("ranger", 300, -300, None)]
+        } else {
+            vec![("hornet", 500, 0, None)]
+        };
         let mut b = staged(&r, &ships, &[("lancer", 700, 0)]);
         step(&r, &mut b);
         assert_eq!(hull_of(&b, 100), lancer - shot(&r, "hornet") * f * vs, "with a Ranger: {with}");
@@ -436,7 +462,8 @@ fn signature_pairs_bite() {
     let hit = |beside: &[&str]| crate::battle::coarse_hit(&r, "hornet", "scout", beside, Fx::ONE, Fx::ONE);
     assert_eq!(hit(&["hornet", "ranger"]), hit(&["hornet"]) * pair("ranger_spots_hornets"));
     // A Tender's repair: the Dreadnought beside it at the pair's factor, the Picket at once.
-    let mut b = staged(&r, &[("tender", 500, 0, None), ("dreadnought", 520, 0, Some(100)), ("picket", 540, 0, Some(50))], &[]);
+    let mut b =
+        staged(&r, &[("tender", 500, 0, None), ("dreadnought", 520, 0, Some(100)), ("picket", 540, 0, Some(50))], &[]);
     let mend = r.defs[r.def_index("tender").unwrap()].per_target[0];
     step(&r, &mut b);
     assert_eq!(hull_of(&b, 2), Fx::from_int(100) + mend * pair("tender_mends_big"));
@@ -451,17 +478,22 @@ fn counters_and_pairs_are_checked() {
     assert_eq!(BATTLE.matches(picket_row).count(), 1);
     let at = BATTLE.find(picket_row).unwrap();
     let end = at + BATTLE[at..].find('}').unwrap();
-    let short = format!("{}{}", &BATTLE[..at], BATTLE[at..end].replace(r#", "surveyor": "#, r#", "zz": "#)) + &BATTLE[end..];
+    let short =
+        format!("{}{}", &BATTLE[..at], BATTLE[at..end].replace(r#", "surveyor": "#, r#", "zz": "#)) + &BATTLE[end..];
     let Err(e) = Rules::from_json(&short) else { panic!("a row without the Surveyor loaded") };
     assert!(e.contains("counters.table"), "{e}");
     let labeled = r#""counters": {
     "placeholder": true"#;
     assert_eq!(BATTLE.matches(labeled).count(), 1);
-    let Err(e) = Rules::from_json(&BATTLE.replace(labeled, &labeled.replace("true", "false"))) else { panic!("unlabeled") };
+    let Err(e) = Rules::from_json(&BATTLE.replace(labeled, &labeled.replace("true", "false"))) else {
+        panic!("unlabeled")
+    };
     assert!(e.contains("counters.placeholder"), "{e}");
     let from = r#""from": "carrier", "to": "small""#;
     assert_eq!(BATTLE.matches(from).count(), 1);
-    let Err(e) = Rules::from_json(&BATTLE.replace(from, r#""from": "carrier", "to": "nobody""#)) else { panic!("a pair to nobody") };
+    let Err(e) = Rules::from_json(&BATTLE.replace(from, r#""from": "carrier", "to": "nobody""#)) else {
+        panic!("a pair to nobody")
+    };
     assert!(e.contains("pair"), "{e}");
 }
 
@@ -526,8 +558,20 @@ fn the_grid_plays_as_the_scan() {
             .map(|(k, t)| crate::battle::full_hull(&r, t, Fx::from_int(cs)).mul_ratio(1 + (k as i64 % 3) * 3, 10))
             .map(|h| if seed % 2 == 0 { h } else { Fx::from_int(1_000_000) })
             .collect();
-        let extra = if wave > 0 { vec![crate::battle::config::WaveUnits { unit: "lancer".into(), count: 4 }] } else { Vec::new() };
-        let s = BattleStart { ships, hull, combat_strength: Fx::from_int(cs), swarm_strength: Fx::from_int(ss), seed, wave, extra };
+        let extra = if wave > 0 {
+            vec![crate::battle::config::WaveUnits { unit: "lancer".into(), count: 4 }]
+        } else {
+            Vec::new()
+        };
+        let s = BattleStart {
+            ships,
+            hull,
+            combat_strength: Fx::from_int(cs),
+            swarm_strength: Fx::from_int(ss),
+            seed,
+            wave,
+            extra,
+        };
         ticks += same_with_and_without_grid(&r, new_battle(&r, &s).unwrap(), &format!("{n} ships, seed {seed}"));
     }
     assert!(ticks > 1500, "the battles were played: {ticks} ticks");
@@ -536,9 +580,18 @@ fn the_grid_plays_as_the_scan() {
     let mut ring = Vec::new();
     for k in 0..8i64 {
         let (x, y) = [(1, 0), (0, 1), (-1, 0), (0, -1), (1, 1), (-1, 1), (-1, -1), (1, -1)][k as usize];
-        ring.push((["picket", "cutter", "hornet", "tender", "ranger", "carrier", "dreadnought", "ark"][k as usize], 90 * x, 90 * y, None));
+        ring.push((
+            ["picket", "cutter", "hornet", "tender", "ranger", "carrier", "dreadnought", "ark"][k as usize],
+            90 * x,
+            90 * y,
+            None,
+        ));
     }
-    let mut b = staged(&r, &ring, &[("drone", 0, 0), ("lancer", 0, 0), ("drone", 300, 0), ("drone", -300, 0), ("lancer", 0, 300)]);
+    let mut b = staged(
+        &r,
+        &ring,
+        &[("drone", 0, 0), ("lancer", 0, 0), ("drone", 300, 0), ("drone", -300, 0), ("lancer", 0, 300)],
+    );
     for u in b.units.iter_mut().filter(|u| !u.human) {
         u.wake = 0;
     }

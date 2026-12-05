@@ -59,7 +59,8 @@ pub fn check(rows: &[PanelText]) -> Result<(), String> {
 pub fn panel_texts() -> &'static [PanelText] {
     static ROWS: OnceLock<Vec<PanelText>> = OnceLock::new();
     ROWS.get_or_init(|| {
-        let rows: Vec<PanelText> = serde_json::from_str(PANELS_JSON).unwrap_or_else(|e| panic!("content/panels.json: {e}"));
+        let rows: Vec<PanelText> =
+            serde_json::from_str(PANELS_JSON).unwrap_or_else(|e| panic!("content/panels.json: {e}"));
         check(&rows).unwrap_or_else(|e| panic!("{e}"));
         rows
     })

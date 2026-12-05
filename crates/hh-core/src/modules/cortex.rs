@@ -30,10 +30,30 @@ pub static DEF: ModuleDef = ModuleDef {
     variants: &[VariantDef {
         name: "placeholder",
         params: &[
-            param("point_base", K::Fx, Some(("0.000001", "1000000000")), "Insight the first talent point costs (a in a × r^n)"),
-            param("point_growth", K::Fx, Some(("1", "10")), "each talent point costs this times the one before (r in a × r^n)"),
-            param("humanist_yield_per_rank", K::Fx, Some(("0", "10")), "Insight yield added per positive Humanist rank (0.025 is +2.5%)"),
-            param("timeline_carry", K::Fx, Some(("0", "1")), "fraction of the best timeline's Insight a new timeline starts with"),
+            param(
+                "point_base",
+                K::Fx,
+                Some(("0.000001", "1000000000")),
+                "Insight the first talent point costs (a in a × r^n)",
+            ),
+            param(
+                "point_growth",
+                K::Fx,
+                Some(("1", "10")),
+                "each talent point costs this times the one before (r in a × r^n)",
+            ),
+            param(
+                "humanist_yield_per_rank",
+                K::Fx,
+                Some(("0", "10")),
+                "Insight yield added per positive Humanist rank (0.025 is +2.5%)",
+            ),
+            param(
+                "timeline_carry",
+                K::Fx,
+                Some(("0", "1")),
+                "fraction of the best timeline's Insight a new timeline starts with",
+            ),
         ],
         rng: &[],
     }],
@@ -238,7 +258,10 @@ fn supported(setup: &CortexSetup) -> BTreeSet<&'static str> {
     while grew {
         grew = false;
         for n in nodes {
-            if n.kind == NodeKind::Gate || sup.contains(n.id.as_str()) || setup.ranks.get(&n.id).copied().unwrap_or(0) == 0 {
+            if n.kind == NodeKind::Gate
+                || sup.contains(n.id.as_str())
+                || setup.ranks.get(&n.id).copied().unwrap_or(0) == 0
+            {
                 continue;
             }
             if reqs_met(n, |p| sup.contains(p.as_str()) && full_id(setup, p)) {
@@ -359,7 +382,9 @@ pub fn add_blocker(r: &Rules, g: &GameState, id: &str, part: Option<u32>) -> Opt
     match state_of(setup, n, free_points(r, g)) {
         NodeState::Owned if n.kind == NodeKind::Split => None,
         NodeState::Owned => Some(format!("{}: at full rank", n.name)),
-        NodeState::GateLocked => Some(format!("{}: opens with the story beat {}", n.name, n.beat.as_deref().unwrap_or(""))),
+        NodeState::GateLocked => {
+            Some(format!("{}: opens with the story beat {}", n.name, n.beat.as_deref().unwrap_or("")))
+        }
         NodeState::Locked => Some(format!("{}: a prerequisite isn't at full rank", n.name)),
         NodeState::Open => Some("no free talent point".into()),
         NodeState::Partial if free_points(r, g) == 0 => Some("no free talent point".into()),
@@ -453,8 +478,13 @@ pub fn remove_blocker(g: &GameState, id: &str) -> Option<String> {
     }
     let sup = supported(&setup);
     let c = &content().cortex;
-    let stranded: Vec<&str> =
-        setup.ranks.keys().filter(|x| !sup.contains(x.as_str())).filter_map(|x| c.node(x)).map(|m| m.name.as_str()).collect();
+    let stranded: Vec<&str> = setup
+        .ranks
+        .keys()
+        .filter(|x| !sup.contains(x.as_str()))
+        .filter_map(|x| c.node(x))
+        .map(|m| m.name.as_str())
+        .collect();
     if !stranded.is_empty() {
         let one = stranded.len() == 1;
         return Some(format!(
@@ -522,7 +552,8 @@ pub fn save_setup(g: &mut GameState, loadout: u32) -> Result<(), String> {
     open_check(g)?;
     let setup = target(g).clone();
     let n = g.career.library.len();
-    let l = g.career.library.get_mut(loadout as usize).ok_or_else(|| format!("Loadout {}: there are {n}", loadout + 1))?;
+    let l =
+        g.career.library.get_mut(loadout as usize).ok_or_else(|| format!("Loadout {}: there are {n}", loadout + 1))?;
     l.cortex = Some(setup);
     Ok(())
 }
@@ -532,7 +563,9 @@ pub fn load_blocker(r: &Rules, g: &GameState, loadout: u32) -> Option<String> {
     if let Err(e) = open_check(g) {
         return Some(e);
     }
-    let Some(l) = g.career.library.get(loadout as usize) else { return Some(format!("Loadout {}: no such loadout", loadout + 1)) };
+    let Some(l) = g.career.library.get(loadout as usize) else {
+        return Some(format!("Loadout {}: no such loadout", loadout + 1));
+    };
     let Some(setup) = &l.cortex else { return Some(format!("{}: no Cortex setup saved", l.name)) };
     setup_blocker(setup, points(r, g).earned).map(|e| format!("{}: {e}", l.name))
 }

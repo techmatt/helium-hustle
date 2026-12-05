@@ -59,10 +59,16 @@ pub(super) fn effects(r: &Rules, g: &GameState) -> Vec<IdeologyEffect> {
         if rank != 0 {
             for b in c.buildings.iter().filter(|b| b.ideology.as_deref() == Some(a) && economy::visible(g, b)) {
                 // The factor `economy::price` takes (then rounds the price to whole units).
-                v.push(IdeologyEffect { factor: m, ..row(Some(a), "price", Some(&b.name), Fx::ONE / m, rank, p.rank_multiplier) });
+                v.push(IdeologyEffect {
+                    factor: m,
+                    ..row(Some(a), "price", Some(&b.name), Fx::ONE / m, rank, p.rank_multiplier)
+                });
             }
             for b in c.buildings.iter().filter(|b| b.ideology.as_deref() == Some(a) && economy::visible(g, b)) {
-                let tool = b.effects.iter().any(|e| matches!(e, BuildingEffect::Store { resource, .. } if resource == economy::BOREDOM));
+                let tool = b
+                    .effects
+                    .iter()
+                    .any(|e| matches!(e, BuildingEffect::Store { resource, .. } if resource == economy::BOREDOM));
                 if tool {
                     v.push(row(Some(a), "cap", Some(&b.name), m, rank, p.rank_multiplier));
                 }
@@ -78,15 +84,31 @@ pub(super) fn effects(r: &Rules, g: &GameState) -> Vec<IdeologyEffect> {
         }
         // The one major effect built (interpreter.rs, `flows`): Humanist's.
         if a == crate::content::HUMANIST && ideology::major(r, g, a) {
-            for cmd in c.commands.iter().filter(|x| matches!(x.effect, Some(CommandEffect::Dream)) && programs::visible(g, x)) {
+            for cmd in
+                c.commands.iter().filter(|x| matches!(x.effect, Some(CommandEffect::Dream)) && programs::visible(g, x))
+            {
                 v.push(row(Some(a), "dream_energy_only", Some(&cmd.name), Fx::ONE, p.major_rank, Fx::ZERO));
             }
         }
         if a == cortex::YIELD_AXIS && rank > 0 && cortex::unlocked(g) {
-            v.push(row(Some(a), "insight", None, cortex::humanist_factor(r, g), rank, r.p.cortex.humanist_yield_per_rank));
+            v.push(row(
+                Some(a),
+                "insight",
+                None,
+                cortex::humanist_factor(r, g),
+                rank,
+                r.p.cortex.humanist_yield_per_rank,
+            ));
         }
         if a == earth_tech::RATIONALIST && rank > 0 && earth_tech::active(g) {
-            v.push(row(Some(a), "active", None, earth_tech::active_mult(r, g), rank, r.p.earth_tech.rationalist_active_per_rank));
+            v.push(row(
+                Some(a),
+                "active",
+                None,
+                earth_tech::active_mult(r, g),
+                rank,
+                r.p.earth_tech.rationalist_active_per_rank,
+            ));
         }
         // Earth concern a day from the axis's positive ranks (scouts.rs `concern_per_day`),
         // once the concern bar has appeared.

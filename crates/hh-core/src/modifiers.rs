@@ -90,7 +90,11 @@ impl Source {
             Source::Quest(id) => c.event(id).map_or(id, |e| &e.title).to_string(),
             Source::Project(id, n) => {
                 let name = c.project(id).map_or(id, |p| &p.name);
-                if n > 1 { format!("{name} ×{n}") } else { name.to_string() }
+                if n > 1 {
+                    format!("{name} ×{n}")
+                } else {
+                    name.to_string()
+                }
             }
             Source::Research(id) => c.research_item(id).map_or(id, |x| &x.name).to_string(),
             Source::EarthTech(id) => c.earth_tech_name(id).to_string(),

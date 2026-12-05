@@ -98,7 +98,14 @@ pub(super) struct Earner {
 }
 
 impl Econ {
-    pub(super) fn new(s: &Session, v: &View, m: &Model, demand: i64, promoted: Option<i64>, allow: Option<&[String]>) -> Econ {
+    pub(super) fn new(
+        s: &Session,
+        v: &View,
+        m: &Model,
+        demand: i64,
+        promoted: Option<i64>,
+        allow: Option<&[String]>,
+    ) -> Econ {
         let sp = s.rules.config.module("shipments").expect("shipments module");
         let dm = s.rules.config.module("demand").expect("demand module");
         let modifier = |k: &str| hh_core::modifiers::modifier(&s.rules, &s.state, k);
@@ -108,11 +115,15 @@ impl Econ {
         // A promoted good's expected demand, percent: the config's background with its
         // whole lift (`base_demand × (1 + promote_lift)`: what Promote reaches with the
         // speculators and rivals countered), unless the `promoted` knob names one.
-        let promoted = promoted.unwrap_or_else(|| (dm.fx("base_demand") * (Fx::ONE + dm.fx("promote_lift"))).mul_int(100).floor_int()).max(demand);
+        let promoted = promoted
+            .unwrap_or_else(|| (dm.fx("base_demand") * (Fx::ONE + dm.fx("promote_lift"))).mul_int(100).floor_int())
+            .max(demand);
         let values = sp.fx_map("base_values");
-        let goods = v.pad_goods.iter().filter_map(|g| values.get(g.as_str()).map(|x| (m.idx(g), *x * d * pay))).collect();
+        let goods =
+            v.pad_goods.iter().filter_map(|g| values.get(g.as_str()).map(|x| (m.idx(g), *x * d * pay))).collect();
         let sat_mid = (dm.fx("saturation_min") + dm.fx("saturation_max")).mul_ratio(1, 2);
-        let sat_rate = if sat_mid > Fx::ZERO { pad_cap * dm.fx("saturation_decay") / sat_mid } else { Fx::from_int(NEVER) };
+        let sat_rate =
+            if sat_mid > Fx::ZERO { pad_cap * dm.fx("saturation_decay") / sat_mid } else { Fx::from_int(NEVER) };
         let credits = m.idx("credits");
         let energy = m.idx("energy");
         let mut buy = BTreeMap::new();
@@ -127,8 +138,18 @@ impl Econ {
                     let price = of(&r.ins, credits);
                     let earns = of(&r.outs, credits);
                     if earns > price && (r.open || r.needs.is_some() || r.gate.is_some()) {
-                        let bored = content().commands.iter().find(|c| c.id == r.id).map_or(Fx::ZERO, |c| hh_core::modules::programs::flat_boredom(&s.rules, &s.state, c)).max(Fx::ZERO);
-                        let ins: Vec<(usize, Fx)> = r.ins.iter().filter(|x| x.0 != energy && x.0 != credits && x.1 > Fx::ZERO).copied().collect();
+                        let bored = content()
+                            .commands
+                            .iter()
+                            .find(|c| c.id == r.id)
+                            .map_or(Fx::ZERO, |c| hh_core::modules::programs::flat_boredom(&s.rules, &s.state, c))
+                            .max(Fx::ZERO);
+                        let ins: Vec<(usize, Fx)> = r
+                            .ins
+                            .iter()
+                            .filter(|x| x.0 != energy && x.0 != credits && x.1 > Fx::ZERO)
+                            .copied()
+                            .collect();
                         // A command that spends nothing is always allowed: the steps'
                         // rest when nothing else may run.
                         let free = r.ins.is_empty();
@@ -164,7 +185,9 @@ impl Econ {
             } else if let Requirement::Research { research } = &cmd.requires {
                 if shown(research) {
                     promote.insert(g, vec![research.clone()]);
-                } else if let Some(hh_core::content::Visibility::ResearchPurchased { research: first }) = content().research.iter().find(|r| &r.id == research).map(|r| &r.visible_when) {
+                } else if let Some(hh_core::content::Visibility::ResearchPurchased { research: first }) =
+                    content().research.iter().find(|r| &r.id == research).map(|r| &r.visible_when)
+                {
                     if shown(first) {
                         promote.insert(g, vec![first.clone(), research.clone()]);
                     }

@@ -20,9 +20,7 @@ fn err(e: String) -> JsValue {
 }
 
 fn parse_seed(seed: &str) -> Result<u64, JsValue> {
-    seed.trim()
-        .parse()
-        .map_err(|_| err(format!("bad seed {seed:?}: expected a decimal u64 string")))
+    seed.trim().parse().map_err(|_| err(format!("bad seed {seed:?}: expected a decimal u64 string")))
 }
 
 fn config(json: &str) -> Result<Config, JsValue> {
@@ -119,11 +117,7 @@ pub fn scenarios() -> String {
 #[wasm_bindgen]
 pub fn new_game(config_json: &str, seed: &str, scenario: &str) -> Result<String, JsValue> {
     let r = Rules::new(&config(config_json)?).map_err(err)?;
-    let s: Option<&Scenario> = if scenario.is_empty() {
-        None
-    } else {
-        Some(hh_core::scenario(scenario).map_err(err)?)
-    };
+    let s: Option<&Scenario> = if scenario.is_empty() { None } else { Some(hh_core::scenario(scenario).map_err(err)?) };
     Ok(hand_out(r.start(parse_seed(seed)?, s)))
 }
 
@@ -176,7 +170,12 @@ fn advance_run_with(state_json: &str, ticks: u32, mut rec: Option<&mut Recorder>
             record.extend(rec.rec.observe(&rec.ms, &r, &g, true));
         }
         beat = beats_met(&r, &g) != beats;
-        if beat || g.career.run_number != run || active_quest_id(&g) != quest || g.saga.ended != ended || waves(&g) != fought {
+        if beat
+            || g.career.run_number != run
+            || active_quest_id(&g) != quest
+            || g.saga.ended != ended
+            || waves(&g) != fought
+        {
             stopped = true;
             break;
         }
@@ -261,7 +260,9 @@ fn beats_met(r: &Rules, g: &GameState) -> usize {
         .iter()
         .filter_map(|s| s.trigger.as_ref())
         .map(|tr| match tr {
-            SceneTrigger::Year { year: y, timelines } => usize::from(within(t.number, timelines) && year >= i64::from(*y)),
+            SceneTrigger::Year { year: y, timelines } => {
+                usize::from(within(t.number, timelines) && year >= i64::from(*y))
+            }
             SceneTrigger::Scouts { waves, timelines } if within(t.number, timelines) => {
                 (1..=t.swarm.waves).filter(|&n| within(n, waves)).count()
             }
@@ -281,8 +282,7 @@ fn active_quest_id(g: &GameState) -> Option<&'static str> {
 #[wasm_bindgen]
 pub fn apply(state_json: &str, action_json: &str) -> Result<String, JsValue> {
     let (r, mut g) = load(state_json)?;
-    let a: Action =
-        serde_json::from_str(action_json).map_err(|e| err(format!("bad action JSON: {e}")))?;
+    let a: Action = serde_json::from_str(action_json).map_err(|e| err(format!("bad action JSON: {e}")))?;
     r.apply(&mut g, &a).map_err(err)?;
     Ok(hand_out(g))
 }
@@ -458,8 +458,12 @@ impl Autoplayer {
 /// (more parameters join the list).
 #[wasm_bindgen]
 pub fn autoplayer_info() -> String {
-    let players: Vec<_> = hh_sim::live::PLAYERS.iter().map(|(id, says)| serde_json::json!({ "id": id, "says": says })).collect();
-    let ideologies: Vec<_> = hh_sim::live::ideologies().into_iter().map(|id| serde_json::json!({ "id": id, "says": hh_sim::live::ideology_says(id) })).collect();
+    let players: Vec<_> =
+        hh_sim::live::PLAYERS.iter().map(|(id, says)| serde_json::json!({ "id": id, "says": says })).collect();
+    let ideologies: Vec<_> = hh_sim::live::ideologies()
+        .into_iter()
+        .map(|id| serde_json::json!({ "id": id, "says": hh_sim::live::ideology_says(id) }))
+        .collect();
     to_json(&serde_json::json!({ "params": [
         { "id": "player", "label": "Player", "options": players },
         { "id": "ideology", "label": "Ideology", "options": ideologies },

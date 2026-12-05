@@ -35,7 +35,13 @@ pub const SNAPSHOT_DAYS: u64 = 10;
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Line {
-    RecordStart { format: String, tick: u64, run: u32, day: u64, resumed: bool },
+    RecordStart {
+        format: String,
+        tick: u64,
+        run: u32,
+        day: u64,
+        resumed: bool,
+    },
     Snapshot {
         tick: u64,
         run: u32,
@@ -51,8 +57,18 @@ pub enum Line {
         #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
         funding: BTreeMap<String, BTreeMap<String, i64>>,
     },
-    Landmark { tick: u64, run: u32, day: u64, landmark: String },
-    Event { tick: u64, run: u32, day: u64, event: String },
+    Landmark {
+        tick: u64,
+        run: u32,
+        day: u64,
+        landmark: String,
+    },
+    Event {
+        tick: u64,
+        run: u32,
+        day: u64,
+        event: String,
+    },
     RunEnd {
         tick: u64,
         run: u32,
@@ -123,7 +139,11 @@ impl Seen {
             built: g.run.buildings.iter().filter(|(_, h)| h.owned > 0).map(|(k, _)| k.clone()).collect(),
             funded: funded(g),
             done: c.projects.iter().map(|p| (p.id.clone(), projects::completions(g, p))).collect(),
-            present: attention::ADVERSARIES.iter().filter(|a| attention::present(r, g, a)).map(|a| a.to_string()).collect(),
+            present: attention::ADVERSARIES
+                .iter()
+                .filter(|a| attention::present(r, g, a))
+                .map(|a| a.to_string())
+                .collect(),
             fired: g.run.events.keys().filter(|id| c.event(id).is_none_or(|e| e.is_one_off())).cloned().collect(),
             ranks: content::AXES.iter().map(|a| (a.to_string(), ideology::rank(r, g, a))).collect(),
             log: g.career.log.len(),
@@ -177,7 +197,12 @@ impl Seen {
 }
 
 fn funded(g: &GameState) -> std::collections::BTreeSet<String> {
-    g.run.project_rates.iter().filter(|(_, rates)| rates.values().any(|v| *v != Fx::ZERO)).map(|(k, _)| k.clone()).collect()
+    g.run
+        .project_rates
+        .iter()
+        .filter(|(_, rates)| rates.values().any(|v| *v != Fx::ZERO))
+        .map(|(k, _)| k.clone())
+        .collect()
 }
 
 /// Keeps the record as a career plays: [`Recorder::before`] before each tick,
@@ -207,7 +232,13 @@ impl Recorder {
             snapshot: None,
             seen: Some(Seen::now(r, g)),
         };
-        let start = Line::RecordStart { format: FORMAT.into(), tick: g.tick, run: g.career.run_number, day: g.run.day, resumed };
+        let start = Line::RecordStart {
+            format: FORMAT.into(),
+            tick: g.tick,
+            run: g.career.run_number,
+            day: g.run.day,
+            resumed,
+        };
         (rec, vec![start])
     }
 
@@ -232,7 +263,15 @@ impl Recorder {
                     projects_done: self.seen.as_ref().map_or(0, |s| s.run_projects),
                     shipments: l.stats.shipments,
                 });
-                out.push(Line::RunEnd { tick: g.tick, run: e.run, day: e.day, earned: whole(self.earned), per_day, reason, summary });
+                out.push(Line::RunEnd {
+                    tick: g.tick,
+                    run: e.run,
+                    day: e.day,
+                    earned: whole(self.earned),
+                    per_day,
+                    reason,
+                    summary,
+                });
                 ended = Some((e.run, e.day));
             }
             self.run = g.career.run_number;
@@ -284,7 +323,8 @@ fn snapshot(r: &Rules, g: &GameState) -> Line {
         .projects
         .iter()
         .filter_map(|p| {
-            let paid: BTreeMap<String, i64> = projects::progress(g, p)?.iter().map(|(k, v)| (k.clone(), whole(*v))).filter(|x| x.1 != 0).collect();
+            let paid: BTreeMap<String, i64> =
+                projects::progress(g, p)?.iter().map(|(k, v)| (k.clone(), whole(*v))).filter(|x| x.1 != 0).collect();
             (!paid.is_empty()).then(|| (p.id.clone(), paid))
         })
         .collect();

@@ -37,7 +37,11 @@ fn waves(r: &Rules, g: &mut GameState) -> Vec<String> {
     if !after.is_empty() {
         out.push(after.join(", "));
     }
-    let fights = if g.saga.ended != ended { g.saga.history.last().unwrap().battles.clone() } else { g.saga.timeline.as_ref().unwrap().battle.fights.clone() };
+    let fights = if g.saga.ended != ended {
+        g.saga.history.last().unwrap().battles.clone()
+    } else {
+        g.saga.timeline.as_ref().unwrap().battle.fights.clone()
+    };
     for w in &fights {
         let full: Vec<Fx> = w.start.ships.iter().map(|k| arrival::full_hull(k)).collect();
         let hurt = w.start.hull.iter().zip(&full).filter(|(h, f)| h < f).count();
@@ -86,7 +90,15 @@ fn read() {
             for _ in 0..n {
                 let kind = crate::battle::fleet::draw(cfg, &open, &mut stream).unwrap();
                 let hull = arrival::full_hull(&kind);
-                t.swarm.ships.push(crate::state::Warship { kind, from: scouts::HOME, at: scouts::HOME, depart: 0, land: 0, target: None, hull });
+                t.swarm.ships.push(crate::state::Warship {
+                    kind,
+                    from: scouts::HOME,
+                    at: scouts::HOME,
+                    depart: 0,
+                    land: 0,
+                    target: None,
+                    hull,
+                });
             }
             r.apply(&mut g, &Action::Cheat { cheat: Cheat::ToArrival }).unwrap();
             println!("{n:>4} ships seed {seed}: {}", waves(&r, &mut g).join(" | "));
@@ -102,6 +114,9 @@ fn read() {
         let sw = &g.saga.timeline.as_ref().unwrap().swarm;
         let (fleet, rank) = (sw.ships.len(), scouts::rank(&r, sw.intel));
         let open = crate::modules::earth_tech::open_ships(&g).join(",");
-        println!("calendar-only timeline 1 seed {seed}: fleet {fleet} rank {rank} open {open}: {}", waves(&r, &mut g).join(" | "));
+        println!(
+            "calendar-only timeline 1 seed {seed}: fleet {fleet} rank {rank} open {open}: {}",
+            waves(&r, &mut g).join(" | ")
+        );
     }
 }

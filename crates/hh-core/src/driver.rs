@@ -127,11 +127,7 @@ const RESEARCH: &[&str] = &["basic_blueprints", "advanced_blueprints", "regolith
 
 /// (resource, the command that buys it): bridges for a building's missing input; the
 /// price comes from the view.
-const BRIDGES: &[(&str, &str)] = &[
-    ("titanium", "buy_titanium"),
-    ("regolith", "buy_regolith"),
-    ("ice", "buy_ice"),
-];
+const BRIDGES: &[(&str, &str)] = &[("titanium", "buy_titanium"), ("regolith", "buy_regolith"), ("ice", "buy_ice")];
 
 /// Energy active buildings make per day minus what they use (content rates,
 /// before modifiers).
@@ -164,9 +160,7 @@ pub fn script_step(s: &mut Session, allowed: &Allowed) {
         stale |= s.apply(&Action::SetProcessors { program: 0, processors: n }).is_ok();
     }
     let mut goal = BUILD_ORDER.iter().find(|(id, n)| {
-        allowed.building(id)
-            && v.owned(id) < *n
-            && v.buildings.iter().any(|b| b.id == *id && b.unlocked)
+        allowed.building(id) && v.owned(id) < *n && v.buildings.iter().any(|b| b.id == *id && b.unlocked)
     });
     // Energy first: a building whose upkeep would leave less than a cloud
     // compute's energy spare waits for another Solar Panel.
@@ -180,9 +174,8 @@ pub fn script_step(s: &mut Session, allowed: &Allowed) {
     // A price past a cap needs more storage first.
     if let Some((id, _)) = goal {
         let b = v.building(id).expect("a content building");
-        let over_cap = b.cost.iter().any(|(res, &c)| {
-            v.resources.iter().any(|r| r.id == *res && r.cap.is_some_and(|cap| c > cap))
-        });
+        let over_cap =
+            b.cost.iter().any(|(res, &c)| v.resources.iter().any(|r| r.id == *res && r.cap.is_some_and(|cap| c > cap)));
         if over_cap && allowed.building("storage_depot") {
             goal = Some(&("storage_depot", u32::MAX));
         }
@@ -291,7 +284,8 @@ fn guard_lines(allowed: &Allowed) -> Vec<Entry> {
     let clause = |reading: Reading, cmp: Cmp, value: i64| Clause { reading, cmp, value: Fx::from_int(value) };
     let mut lines = vec![
         Entry::new(Op::If { when: Condition { first: clause(Reading::FreeProcessors, Cmp::Gt, 0), rest: None } }),
-        Entry::new(Op::Act { verb: Verb::AssignProcessors, target: None, tab: Some(0), amount: Some(Amount::All) }).indent(),
+        Entry::new(Op::Act { verb: Verb::AssignProcessors, target: None, tab: Some(0), amount: Some(Amount::All) })
+            .indent(),
     ];
     if allowed.building("launch_pad") {
         let credits = Reading::Amount { resource: "credits".to_string() };
@@ -325,7 +319,8 @@ fn choose_command(v: &View, goal: Option<&str>, allowed: &Allowed) -> &'static s
         }
     }
     // Science for the next Blueprints while one is on sale and short of it.
-    let short = |id: &str| v.research.iter().any(|x| x.id == id && x.visible && !x.done && v.amount("science") < x.cost);
+    let short =
+        |id: &str| v.research.iter().any(|x| x.id == id && x.visible && !x.done && v.amount("science") < x.cost);
     if RESEARCH.iter().any(|id| short(id))
         && v.amount("energy") >= v.command_cost("buy_science", "energy")
         && credits >= v.command_cost("buy_science", "credits")

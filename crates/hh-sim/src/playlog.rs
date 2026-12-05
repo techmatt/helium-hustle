@@ -139,7 +139,11 @@ pub fn is_accelerator(a: &Action) -> bool {
     matches!(
         a,
         Action::Cheat {
-            cheat: Cheat::Boost { .. } | Cheat::Autopilot { .. } | Cheat::CheatBuilding | Cheat::CompleteResearch | Cheat::CompleteQuest
+            cheat: Cheat::Boost { .. }
+                | Cheat::Autopilot { .. }
+                | Cheat::CheatBuilding
+                | Cheat::CompleteResearch
+                | Cheat::CompleteQuest
         }
     )
 }
@@ -177,11 +181,14 @@ impl Log {
         let mut lines = text.lines().enumerate().filter(|(_, l)| !l.trim().is_empty());
         let (_, first) = lines.next().ok_or("empty log")?;
         let h: Value = serde_json::from_str(first).map_err(|e| format!("line 1: {e}"))?;
-        if h.get("kind").and_then(Value::as_str) != Some("header") || h.get("format").and_then(Value::as_str) != Some(FORMAT) {
+        if h.get("kind").and_then(Value::as_str) != Some("header")
+            || h.get("format").and_then(Value::as_str) != Some(FORMAT)
+        {
             return Err(format!("line 1: not a {FORMAT} header"));
         }
         let mut warnings = Vec::new();
-        let config = tolerant_config(field(&h, "config", 1)?, defaults, &mut warnings).map_err(|e| format!("header config: {e}"))?;
+        let config = tolerant_config(field(&h, "config", 1)?, defaults, &mut warnings)
+            .map_err(|e| format!("header config: {e}"))?;
         let seed = field(&h, "seed", 1)?
             .as_str()
             .and_then(|s| s.parse().ok())
@@ -547,7 +554,8 @@ pub fn record_line(log: &Log) -> String {
             r.events.len(),
             r.runs.len(),
             match r.start {
-                Some((_, run, day, true)) => format!("; begun mid-career at run {run} day {day} (a save from before records)"),
+                Some((_, run, day, true)) =>
+                    format!("; begun mid-career at run {run} day {day} (a save from before records)"),
                 _ => String::new(),
             }
         ),
@@ -568,7 +576,11 @@ pub fn report(path: &str, log: &Log, r: &Replayed, milestones: Milestones, human
         log.career,
         log.seed,
         log.rules_revision,
-        if log.rules_revision != RULES_REVISION { format!(" (this engine plays {RULES_REVISION})") } else { String::new() },
+        if log.rules_revision != RULES_REVISION {
+            format!(" (this engine plays {RULES_REVISION})")
+        } else {
+            String::new()
+        },
         log.config_hash,
         if log.commit.is_empty() { "unknown" } else { &log.commit }
     );
@@ -587,7 +599,8 @@ pub fn report(path: &str, log: &Log, r: &Replayed, milestones: Milestones, human
         }
     );
     if log.accelerated {
-        let _ = writeln!(t, "ACCELERATED: an accelerator (boost, autopilot or debug speed) was used: not a human's pace");
+        let _ =
+            writeln!(t, "ACCELERATED: an accelerator (boost, autopilot or debug speed) was used: not a human's pace");
     }
     if let Some(to) = log.autoplayed_to {
         let _ = writeln!(t, "AUTOPLAYER: the live autoplayer played to tick {to}; the human's play is from there");
@@ -676,7 +689,8 @@ mod tests {
     }
 
     fn line(kind: &str, tick: u64, extra: Value) -> Value {
-        let mut l = serde_json::json!({"t": tick as f64, "kind": kind, "tick": tick, "run": 1, "day": tick, "speed": 1});
+        let mut l =
+            serde_json::json!({"t": tick as f64, "kind": kind, "tick": tick, "run": 1, "day": tick, "speed": 1});
         for (k, v) in extra.as_object().unwrap() {
             l[k] = v.clone();
         }

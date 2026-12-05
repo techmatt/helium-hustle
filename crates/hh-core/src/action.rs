@@ -10,71 +10,142 @@ use crate::state::Entry;
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Action {
     /// Buy one building (a content id) at its current price.
-    Buy { building: String },
+    Buy {
+        building: String,
+    },
     /// Sell one: a bought copy refunds its land and half its average price paid, a free copy
     /// nothing (`economy::sell`).
-    Sell { building: String },
+    Sell {
+        building: String,
+    },
     /// Set how many of a building type run.
-    SetActive { building: String, active: u32 },
+    SetActive {
+        building: String,
+        active: u32,
+    },
     BuyLand,
     /// Replace a program's lines; its pointer restarts at the top.
-    SetProgram { program: u32, entries: Vec<Entry> },
+    SetProgram {
+        program: u32,
+        entries: Vec<Entry>,
+    },
     /// Edit a program's lines, its pointer kept on its instruction
     /// (`programs::edit_program`): `from[j]` is the old line new line `j`
     /// came from, null for a new line.
-    EditProgram { program: u32, entries: Vec<Entry>, from: Vec<Option<u32>> },
+    EditProgram {
+        program: u32,
+        entries: Vec<Entry>,
+        from: Vec<Option<u32>>,
+    },
     /// Set how many processors run a program.
-    SetProcessors { program: u32, processors: u32 },
+    SetProcessors {
+        program: u32,
+        processors: u32,
+    },
     /// Save a program's lines to the loadout library: a new slot (`slot`
     /// null) or over slot `slot`.
-    SaveLoadout { program: u32, slot: Option<u32>, name: String },
+    SaveLoadout {
+        program: u32,
+        slot: Option<u32>,
+        name: String,
+    },
     /// Replace a program's lines with a saved loadout's.
-    LoadLoadout { loadout: u32, program: u32 },
-    RenameLoadout { loadout: u32, name: String },
-    DeleteLoadout { loadout: u32 },
+    LoadLoadout {
+        loadout: u32,
+        program: u32,
+    },
+    RenameLoadout {
+        loadout: u32,
+        name: String,
+    },
+    DeleteLoadout {
+        loadout: u32,
+    },
     /// The good a pad carries; `good` null returns it to No cargo.
-    SetPadGood { pad: u32, good: Option<String> },
-    SetPadPaused { pad: u32, paused: bool },
+    SetPadGood {
+        pad: u32,
+        good: Option<String>,
+    },
+    SetPadPaused {
+        pad: u32,
+        paused: bool,
+    },
     /// Launch a pad now (works on a paused pad; needs cargo and fuel).
-    Launch { pad: u32 },
+    Launch {
+        pad: u32,
+    },
     /// Every tradeable good once, first loaded first.
-    SetLoadingPriority { goods: Vec<String> },
-    Research { research: String },
+    SetLoadingPriority {
+        goods: Vec<String>,
+    },
+    Research {
+        research: String,
+    },
     /// A project's funding rate for one resource, per day (0 stops it).
-    SetProjectRate { project: String, resource: String, rate: Fx },
+    SetProjectRate {
+        project: String,
+        resource: String,
+        rate: Fx,
+    },
     /// Voluntary retirement (once unlocked).
     Retire,
     /// A debug cheat (`cheat.rs`): marks the game as cheated for good.
-    Cheat { cheat: Cheat },
+    Cheat {
+        cheat: Cheat,
+    },
     // Earth Tech (docs/rules/earth_tech.md):
     /// The funnel's share of science income, in percent (a multiple of `funnel_step`).
-    SetEarthTechFunnel { percent: u32 },
+    SetEarthTechFunnel {
+        percent: u32,
+    },
     /// Ticks or unticks a track: the funnel's and Proving Grounds' Earth Tech goes to
     /// the ticked ones.
-    SetEarthTechTrack { track: String, on: bool },
+    SetEarthTechTrack {
+        track: String,
+        on: bool,
+    },
     /// Picks one part of a "Pick one" upgrade waiting on its track.
-    EarthTechPick { upgrade: String, part: String },
+    EarthTechPick {
+        upgrade: String,
+        part: String,
+    },
     // Draft (042), the later acts (docs/rules/timeline.md):
     /// The Meta panel's reset plan: load `loadout` into `program` at each
     /// new run (`null` clears the tab's entry).
-    SetResetPlan { program: u32, loadout: Option<u32> },
+    SetResetPlan {
+        program: u32,
+        loadout: Option<u32>,
+    },
     /// Move the run's whole stock of a resource into the vault.
-    Deposit { resource: String },
+    Deposit {
+        resource: String,
+    },
     /// Spend the vault on a super timeline.
     BeginSuperTimeline,
     // The Cortex (docs/rules/cortex.md):
     /// A rank in a node, or a split socket's part (picked, or switched free once owned).
-    CortexAdd { node: String, part: Option<u32> },
+    CortexAdd {
+        node: String,
+        part: Option<u32>,
+    },
     /// Takes a rank back from a node.
-    CortexRemove { node: String },
+    CortexRemove {
+        node: String,
+    },
     /// Learns a Grand Theorem with Axioms.
-    CortexLearn { theorem: String },
+    CortexLearn {
+        theorem: String,
+    },
     /// Every talent point and Axiom back, free.
     CortexRespec,
     /// Saves the Cortex setup into a library loadout.
-    SaveCortex { loadout: u32 },
+    SaveCortex {
+        loadout: u32,
+    },
     /// Switches to a loadout's saved Cortex setup (a free respec into it).
-    LoadCortex { loadout: u32 },
+    LoadCortex {
+        loadout: u32,
+    },
 }
 
 /// The debug cheats (`cheat.rs`). JSON: `{"type": "cheat", "cheat": {"kind": "grant",

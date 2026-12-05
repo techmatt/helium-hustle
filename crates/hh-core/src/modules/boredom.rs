@@ -20,7 +20,12 @@ pub static DEF: ModuleDef = ModuleDef {
             param("phase_days", K::IntList, Some(("0", "1000000")), "the run day each phase starts (first 0, rising)"),
             param("phase_rates", K::FxList, Some(("0", "1000")), "boredom per day in each phase, before modifiers"),
             param("base_cap", K::Fx, Some(("1", "1000000")), "the boredom cap before Recreation Domes"),
-            param("escalation_per_year", K::Fx, Some(("1", "100")), "after the last phase starts, the rate is multiplied by this each full year"),
+            param(
+                "escalation_per_year",
+                K::Fx,
+                Some(("1", "100")),
+                "after the last phase starts, the rate is multiplied by this each full year",
+            ),
         ],
         rng: &[],
     }],

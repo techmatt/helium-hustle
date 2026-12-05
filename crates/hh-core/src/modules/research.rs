@@ -18,10 +18,8 @@ use super::economy::{BOREDOM, SCIENCE};
 /// completion).
 pub const RESEARCH_PANEL: &str = "research";
 
-pub static DEF: ModuleDef = ModuleDef {
-    id: "research",
-    variants: &[VariantDef { name: "arc1", params: &[], rng: &[] }],
-};
+pub static DEF: ModuleDef =
+    ModuleDef { id: "research", variants: &[VariantDef { name: "arc1", params: &[], rng: &[] }] };
 
 #[derive(Clone)]
 pub struct Params;
@@ -46,7 +44,10 @@ pub fn visible(g: &GameState, item: &Research) -> bool {
 /// and that is an event whose condition is owning one of a building. None when it is
 /// shown already, or hidden for another reason.
 pub fn revealed_by<'a>(g: &GameState, item: &'a Research) -> Option<&'a str> {
-    if flag_held(g, item) || shows(g, &item.reveal_when) || !(g.career.researched.contains(&item.id) || shows(g, &item.visible_when)) {
+    if flag_held(g, item)
+        || shows(g, &item.reveal_when)
+        || !(g.career.researched.contains(&item.id) || shows(g, &item.visible_when))
+    {
         return None;
     }
     let Visibility::EventCompleted { event } = &item.reveal_when else { return None };
@@ -70,7 +71,9 @@ pub fn timeline_reset(g: &mut GameState) {
     c.researched = content()
         .research
         .iter()
-        .filter(|item| matches!(item.effect, Some(ResearchEffect::CareerFlag { .. })) && c.researched.contains(&item.id))
+        .filter(|item| {
+            matches!(item.effect, Some(ResearchEffect::CareerFlag { .. })) && c.researched.contains(&item.id)
+        })
         .map(|item| item.id.clone())
         .collect();
 }
@@ -117,9 +120,7 @@ fn shows(g: &GameState, v: &Visibility) -> bool {
         Visibility::BoredomAbove { threshold } => g.amount(BOREDOM) > *threshold,
         Visibility::ResearchPurchased { research } => g.run.research.contains(research),
         Visibility::BuildingCount { building, count } => g.owned(building) >= *count,
-        Visibility::ShipmentsCompleted { count } => {
-            g.career.lifetime.shipments + g.run.stats.shipments >= *count
-        }
+        Visibility::ShipmentsCompleted { count } => g.career.lifetime.shipments + g.run.stats.shipments >= *count,
         Visibility::QuestCompleted { quest } => g.career.completed_quests.contains(quest),
         Visibility::QuestActive { quest } => super::events::quest_open_or_done(g, quest),
         Visibility::Flag { flag } => g.career.flags.contains(flag),

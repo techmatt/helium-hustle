@@ -35,5 +35,7 @@ pub fn try_buy(p: &mut Player, id: &str) -> bool {
 pub fn buy_land_for(p: &mut Player, id: &str) -> bool {
     let v = p.view();
     let Some(b) = v.building(id) else { return false };
-    amount(v, "land") < Fx::from_int(i64::from(b.land)) && amount(v, "credits") >= v.land_price && p.apply(&Action::BuyLand).is_ok()
+    amount(v, "land") < Fx::from_int(i64::from(b.land))
+        && amount(v, "credits") >= v.land_price
+        && p.apply(&Action::BuyLand).is_ok()
 }

@@ -190,7 +190,10 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
     let next_ship = sw.concern_since.and_then(|_| sw.next.clone());
     let ours = scouts::combat_strength(r, g);
     let parts = |key: &str| -> Vec<PartView> {
-        crate::modifiers::modifier_sources(r, g, key).into_iter().map(|(s, x)| PartView { label: s.label(), amount: x }).collect()
+        crate::modifiers::modifier_sources(r, g, key)
+            .into_iter()
+            .map(|(s, x)| PartView { label: s.label(), amount: x })
+            .collect()
     };
     let output_per_year = scouts::output_per_year(r, g);
     let etas = battle::fleet::keel_etas(cfg, &sw.building, sw.points, output_per_year.mul_ratio(1, dpy));
@@ -213,10 +216,14 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         scouts::Term::Scouts(n) => format!("{n} {} here", if n == 1 { "scout" } else { "scouts" }),
         scouts::Term::Growth(years) => format!("{} years' growth since 2100", years.floor_int()),
     };
-    let concern_parts =
-        scouts::concern_terms(r, g, sw).into_iter().map(|(t, x)| PartView { label: label(t, "Every day"), amount: x }).collect();
-    let industry_parts =
-        scouts::industry_terms(r, sw, d).into_iter().map(|(t, x)| PartView { label: label(t, "Earth's base"), amount: x }).collect();
+    let concern_parts = scouts::concern_terms(r, g, sw)
+        .into_iter()
+        .map(|(t, x)| PartView { label: label(t, "Every day"), amount: x })
+        .collect();
+    let industry_parts = scouts::industry_terms(r, sw, d)
+        .into_iter()
+        .map(|(t, x)| PartView { label: label(t, "Earth's base"), amount: x })
+        .collect();
     let mut fleet: BTreeMap<String, u32> = BTreeMap::new();
     for w in &sw.ships {
         *fleet.entry(w.kind.clone()).or_insert(0) += 1;
@@ -274,22 +281,35 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         output_per_year,
         points: sw.points,
         next_ship_cost: next_ship.as_ref().and_then(|id| cfg.ship(id)).map(|s| s.cost).unwrap_or(Fx::ZERO),
-        next_ship_per_day: next_ship.as_ref().filter(|id| cfg.ship(id).is_some()).map_or(Fx::ZERO, |id| battle::fleet::keel_rate(cfg, id)),
+        next_ship_per_day: next_ship
+            .as_ref()
+            .filter(|id| cfg.ship(id).is_some())
+            .map_or(Fx::ZERO, |id| battle::fleet::keel_rate(cfg, id)),
         next_ship,
         industry_parts,
-        industry_growth_per_year: p.industry_growth * sw.industry_growth * crate::modifiers::modifier(r, g, "earth_industry_mult"),
+        industry_growth_per_year: p.industry_growth
+            * sw.industry_growth
+            * crate::modifiers::modifier(r, g, "earth_industry_mult"),
         industry_growth_mult: sw.industry_growth,
         industry_growth_parts: parts("earth_industry_growth_mult"),
         industry_mult: crate::modifiers::modifier(r, g, "earth_industry_mult"),
         industry_mult_parts: parts("earth_industry_mult"),
         building,
-        build_days: earth_tech::open_ships(g).into_iter().map(|s| (battle::fleet::build_days(cfg, &s), s)).map(|(d, s)| (s, d)).collect(),
+        build_days: earth_tech::open_ships(g)
+            .into_iter()
+            .map(|s| (battle::fleet::build_days(cfg, &s), s))
+            .map(|(d, s)| (s, d))
+            .collect(),
         ship_tech: scouts::ship_tech(r, g),
         ship_tech_parts: parts("warship_strength_mult"),
         combat_strength: ours,
         fleet_strength: scouts::fleet_strength(r, g),
         wave1_strength: scouts::wave_strength(r, g, 1),
-        jammer_per_day: if crate::modules::career::flag_set(g, scouts::JAMMER_FLAG) { p.jammer_intel_per_day } else { Fx::ZERO },
+        jammer_per_day: if crate::modules::career::flag_set(g, scouts::JAMMER_FLAG) {
+            p.jammer_intel_per_day
+        } else {
+            Fx::ZERO
+        },
         intel_change_per_day: scouts::intel_after_day(r, g, sw.intel, sw.scouts.len()) - sw.intel,
         fleet,
         open: earth_tech::open_ships(g),

@@ -90,37 +90,76 @@ impl Model {
             res.push(p.to_string());
         }
         let ix = |id: &str| res.iter().position(|r| r == id).expect("content resource");
-        let cap: Vec<Option<Fx>> = res.iter().map(|id| v.resources.iter().find(|r| r.id == id.as_str()).and_then(|r| r.cap)).collect();
-        let stock_only: Vec<bool> = res.iter().zip(&cap).map(|(id, c)| c.is_none() && !id.starts_with('~') && id != "land" && id != "processors").collect();
+        let cap: Vec<Option<Fx>> =
+            res.iter().map(|id| v.resources.iter().find(|r| r.id == id.as_str()).and_then(|r| r.cap)).collect();
+        let stock_only: Vec<bool> = res
+            .iter()
+            .zip(&cap)
+            .map(|(id, c)| c.is_none() && !id.starts_with('~') && id != "land" && id != "processors")
+            .collect();
         let mut reveal = std::collections::BTreeMap::new();
-        for item in c.research.iter().filter(|x| !crate::agents::roles::only_a_flag(&x.id) && !s.state.run.research.contains(&x.id)) {
+        for item in c
+            .research
+            .iter()
+            .filter(|x| !crate::agents::roles::only_a_flag(&x.id) && !s.state.run.research.contains(&x.id))
+        {
             if let Some(b) = hh_core::modules::research::revealed_by(&s.state, item) {
                 reveal.insert(item.id.clone(), b.to_string());
             }
         }
         let research_open = |r: &Requirement| match r {
-            Requirement::Research { research } => {
-                v.research.iter().find(|x| x.id == research.as_str() && (x.visible || reveal.contains_key(research)) && !x.done && !crate::agents::roles::only_a_flag(x.id)).map(|x| x.id.to_string())
-            }
+            Requirement::Research { research } => v
+                .research
+                .iter()
+                .find(|x| {
+                    x.id == research.as_str()
+                        && (x.visible || reveal.contains_key(research))
+                        && !x.done
+                        && !crate::agents::roles::only_a_flag(x.id)
+                })
+                .map(|x| x.id.to_string()),
             _ => None,
         };
-        let amounts = |m: &hh_core::content::Amounts, f: Fx| -> Vec<(usize, Fx)> { m.iter().filter(|(k, _)| k.as_str() != "boredom").map(|(k, x)| (ix(k), *x * f)).collect() };
+        let amounts = |m: &hh_core::content::Amounts, f: Fx| -> Vec<(usize, Fx)> {
+            m.iter().filter(|(k, _)| k.as_str() != "boredom").map(|(k, x)| (ix(k), *x * f)).collect()
+        };
         let adds = hh_core::modules::economy::output_adds(&s.state);
         let mut recipes = Vec::new();
         for b in &c.buildings {
             let bv = v.buildings.iter().find(|x| x.id == b.id.as_str());
             let open = bv.is_some_and(|x| x.unlocked && !x.at_limit);
-            let factor = b.output_modifiers.iter().fold(Fx::ONE, |f, k| f * hh_core::modifiers::modifier(&s.rules, &s.state, k));
-            let grant = b.effects.iter().map(|e| if let BuildingEffect::Grant { amount, .. } = e { *amount } else { Fx::ZERO }).sum();
+            let factor =
+                b.output_modifiers.iter().fold(Fx::ONE, |f, k| f * hh_core::modifiers::modifier(&s.rules, &s.state, k));
+            let grant = b
+                .effects
+                .iter()
+                .map(|e| if let BuildingEffect::Grant { amount, .. } = e { *amount } else { Fx::ZERO })
+                .sum();
             recipes.push(Recipe {
                 id: b.id.clone(),
                 kind: Kind::Building,
                 command: String::new(),
                 ins: amounts(&b.upkeep, Fx::ONE),
-                outs: amounts(&b.produces.iter().map(|(k, x)| (k.clone(), hh_core::modules::economy::base_output(&adds, b, k, *x))).collect(), factor),
+                outs: amounts(
+                    &b.produces
+                        .iter()
+                        .map(|(k, x)| (k.clone(), hh_core::modules::economy::base_output(&adds, b, k, *x)))
+                        .collect(),
+                    factor,
+                ),
                 grant,
                 land: b.land,
-                stores: b.effects.iter().filter_map(|e| if let BuildingEffect::Store { resource, amount } = e { res.iter().position(|r| r == resource).map(|i| (i, *amount)) } else { None }).collect(),
+                stores: b
+                    .effects
+                    .iter()
+                    .filter_map(|e| {
+                        if let BuildingEffect::Store { resource, amount } = e {
+                            res.iter().position(|r| r == resource).map(|i| (i, *amount))
+                        } else {
+                            None
+                        }
+                    })
+                    .collect(),
                 open,
                 gate: None,
                 needs: if open { None } else { research_open(&b.requires) },
@@ -130,7 +169,8 @@ impl Model {
         }
         // The pad converter's numbers, from the config's shipments module.
         let sp = s.rules.config.module("shipments").expect("shipments module");
-        let (base_values, pad_cap, fuel, cooldown) = (sp.fx_map("base_values"), sp.fx("pad_cargo_capacity"), sp.fx("fuel_per_pad"), sp.int("launch_cooldown"));
+        let (base_values, pad_cap, fuel, cooldown) =
+            (sp.fx_map("base_values"), sp.fx("pad_cargo_capacity"), sp.fx("fuel_per_pad"), sp.int("launch_cooldown"));
         let load = hh_core::modules::shipments::load_amount(&s.rules, &s.state);
         let pay = hh_core::modifiers::modifier(&s.rules, &s.state, "shipment_credit_mult");
         for cmd in &c.commands {
@@ -142,14 +182,19 @@ impl Model {
                 _ => None,
             };
             // The view's costs carry a research override (Efficient Dreaming).
-            let ins: Vec<(usize, Fx)> = cmd.costs.iter().map(|(r, x)| (ix(r), cv.and_then(|c| c.costs.get(r).copied()).unwrap_or(*x))).collect();
+            let ins: Vec<(usize, Fx)> = cmd
+                .costs
+                .iter()
+                .map(|(r, x)| (ix(r), cv.and_then(|c| c.costs.get(r).copied()).unwrap_or(*x)))
+                .collect();
             match &cmd.effect {
                 Some(CommandEffect::LoadPads) => {
                     for (good, value) in &base_values {
                         if !v.pad_goods.iter().any(|g| g == good) || cargo_good.is_some_and(|g| g != good) {
                             continue;
                         }
-                        let demand = v.markets.iter().find(|m| &m.good == good).and_then(|m| m.demand).unwrap_or(Fx::ONE);
+                        let demand =
+                            v.markets.iter().find(|m| &m.good == good).and_then(|m| m.demand).unwrap_or(Fx::ONE);
                         let mut i = ins.clone();
                         i.push((ix(good), load));
                         i.push((ix(FUEL), load * fuel / pad_cap));
@@ -162,7 +207,7 @@ impl Model {
                             outs: vec![(ix("credits"), credits), (ix(TRADE), credits), (ix(CARGO), load)],
                             grant: Fx::ZERO,
                             land: 0,
-                    stores: Vec::new(),
+                            stores: Vec::new(),
                             open,
                             gate: gate.clone(),
                             needs: needs.clone(),
@@ -189,7 +234,10 @@ impl Model {
                 // A plain converter: what it costs to what it makes (other effect commands
                 // move nothing the model counts).
                 None if !cmd.produces.is_empty() => {
-                    let scale = cmd.scale_modifier.as_deref().map_or(Fx::ONE, |k| hh_core::modifiers::modifier(&s.rules, &s.state, k));
+                    let scale = cmd
+                        .scale_modifier
+                        .as_deref()
+                        .map_or(Fx::ONE, |k| hh_core::modifiers::modifier(&s.rules, &s.state, k));
                     recipes.push(Recipe {
                         id: cmd.id.clone(),
                         kind: Kind::Command,
@@ -198,7 +246,7 @@ impl Model {
                         outs: amounts(&cmd.produces, scale),
                         grant: Fx::ZERO,
                         land: 0,
-                    stores: Vec::new(),
+                        stores: Vec::new(),
                         open,
                         gate,
                         needs,
@@ -252,7 +300,11 @@ impl Model {
     /// buildings the counts hold.
     pub fn runs(&self, j: usize, n: &Counts) -> bool {
         let r = &self.recipes[j];
-        r.open || (r.needs.is_none() && r.gate.as_ref().is_some_and(|(b, c)| self.recipe(b).is_some_and(|i| n[i] >= Fx::from_int(i64::from(*c)))))
+        r.open
+            || (r.needs.is_none()
+                && r.gate
+                    .as_ref()
+                    .is_some_and(|(b, c)| self.recipe(b).is_some_and(|i| n[i] >= Fx::from_int(i64::from(*c)))))
     }
 
     pub fn processors(&self, n: &Counts) -> i64 {
@@ -282,7 +334,13 @@ impl Model {
         let mut frac = vec![Fx::ONE; self.recipes.len()];
         let mut supply = vec![Fx::ZERO; k];
         let mut demand = vec![Fx::ZERO; k];
-        let held: Vec<Fx> = (0..k).map(|i| stock.filter(|_| !self.stock_only[i] && self.cap[i].is_some()).map_or(Fx::ZERO, |s| s[i].max(Fx::ZERO).mul_ratio(1, STOCK_DAYS))).collect();
+        let held: Vec<Fx> = (0..k)
+            .map(|i| {
+                stock
+                    .filter(|_| !self.stock_only[i] && self.cap[i].is_some())
+                    .map_or(Fx::ZERO, |s| s[i].max(Fx::ZERO).mul_ratio(1, STOCK_DAYS))
+            })
+            .collect();
         for _ in 0..8 {
             supply.copy_from_slice(&held);
             demand.iter_mut().for_each(|x| *x = Fx::ZERO);
@@ -327,7 +385,15 @@ impl Model {
     /// on hand counted as in [`Model::solve`]: what a chain's next maker should make.
     pub fn shortest(&self, n: &Counts, stock: &[Fx]) -> Option<usize> {
         let k = self.res.len();
-        let mut supply: Vec<Fx> = (0..k).map(|i| if !self.stock_only[i] && self.cap[i].is_some() { stock[i].max(Fx::ZERO).mul_ratio(1, STOCK_DAYS) } else { Fx::ZERO }).collect();
+        let mut supply: Vec<Fx> = (0..k)
+            .map(|i| {
+                if !self.stock_only[i] && self.cap[i].is_some() {
+                    stock[i].max(Fx::ZERO).mul_ratio(1, STOCK_DAYS)
+                } else {
+                    Fx::ZERO
+                }
+            })
+            .collect();
         let mut demand = vec![Fx::ZERO; k];
         for (j, r) in self.recipes.iter().enumerate() {
             if n[j] > Fx::ZERO {
@@ -340,6 +406,8 @@ impl Model {
                 }
             }
         }
-        (0..k).filter(|&i| !self.stock_only[i] && demand[i] > supply[i] + Fx::EPSILON.mul_int(100)).min_by_key(|&i| supply[i] * Fx::from_int(1000) / demand[i])
+        (0..k)
+            .filter(|&i| !self.stock_only[i] && demand[i] > supply[i] + Fx::EPSILON.mul_int(100))
+            .min_by_key(|&i| supply[i] * Fx::from_int(1000) / demand[i])
     }
 }

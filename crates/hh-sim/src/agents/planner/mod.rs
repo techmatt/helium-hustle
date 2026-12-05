@@ -49,7 +49,17 @@ pub(super) struct Sim<'a> {
 impl<'a> Sim<'a> {
     /// A simulation from counts `n` (each building's owned copies) and stocks `st`.
     pub(super) fn new(s: &'a Session, v: &'a View, m: &Model, n: &Counts, st: &[Fx]) -> Sim<'a> {
-        Sim { s, v, m: m.clone(), n: n.clone(), st: st.to_vec(), caps: m.cap.clone(), free_land: amount(v, "land").floor_int(), land_bought: 0, added: BTreeMap::new() }
+        Sim {
+            s,
+            v,
+            m: m.clone(),
+            n: n.clone(),
+            st: st.to_vec(),
+            caps: m.cap.clone(),
+            free_land: amount(v, "land").floor_int(),
+            land_bought: 0,
+            added: BTreeMap::new(),
+        }
     }
 
     /// The item's price now: the view's next price scaled by the copies the chain already
@@ -63,7 +73,11 @@ impl<'a> Sim<'a> {
                 }
             }
             Item::Build(id) => {
-                let (Some(bv), Some(b)) = (self.v.buildings.iter().find(|b| b.id == id.as_str()), content().building(id)) else { return Vec::new() };
+                let (Some(bv), Some(b)) =
+                    (self.v.buildings.iter().find(|b| b.id == id.as_str()), content().building(id))
+                else {
+                    return Vec::new();
+                };
                 let k = self.added.get(id).copied().unwrap_or(0);
                 let scale = b.cost_scaling.pow_int(k).unwrap_or(Fx::MAX);
                 for (res, x) in &bv.cost {

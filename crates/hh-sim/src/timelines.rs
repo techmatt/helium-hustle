@@ -80,10 +80,8 @@ fn earth_tech_read(r: &hh_core::Rules, g: &hh_core::GameState) -> Vec<(String, u
         .filter(|t| et::track_open(r, g, t))
         .map(|t| {
             let rows: Vec<_> = c.earth_tech.iter().filter(|u| u.track == t.id).collect();
-            let reached = rows
-                .iter()
-                .filter(|u| et::held(g, &u.id) || et::waiting(g, u) || et::picked(g, u).is_some())
-                .count();
+            let reached =
+                rows.iter().filter(|u| et::held(g, &u.id) || et::waiting(g, u) || et::picked(g, u).is_some()).count();
             (t.id.clone(), reached as u32, rows.len() as u32, et::points(g, &t.id))
         })
         .collect()
@@ -175,7 +173,11 @@ impl Falls {
             let now = &g.career.cortex;
             let ranks = setup.ranks.iter().all(|(id, k)| now.ranks.get(id).is_some_and(|n| n >= k));
             let picks = setup.picks.iter().all(|(id, p)| now.picks.get(id) == Some(p));
-            if ranks && picks && setup.theorems.is_subset(&now.theorems) && g.amount(hh_core::modules::cortex::INSIGHT) >= *insight {
+            if ranks
+                && picks
+                && setup.theorems.is_subset(&now.theorems)
+                && g.amount(hh_core::modules::cortex::INSIGHT) >= *insight
+            {
                 self.cortex.retirements_kept += 1;
             } else {
                 self.cortex.retirements_lost += 1;
@@ -400,7 +402,9 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
                 let mut parts = v.split(',');
                 let (Some(p), Some(n)) = (parts.next(), parts.next()) else { return Err(bad()) };
                 let ticks = parts.next().map_or(Vec::new(), |t| t.split('+').map(str::to_string).collect());
-                if parts.next().is_some() || ticks.iter().any(|t| hh_core::content::content().earth_tech_tracks.iter().all(|x| &x.id != t)) {
+                if parts.next().is_some()
+                    || ticks.iter().any(|t| hh_core::content::content().earth_tech_tracks.iter().all(|x| &x.id != t))
+                {
                     return Err(bad());
                 }
                 send = Some(Send { percent: p.parse().map_err(|_| bad())?, pg: n.parse().map_err(|_| bad())?, ticks });
@@ -465,7 +469,14 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             .map(|s| {
                 let years = Fx::from_int((s.left - s.arrived) as i64) / Fx::from_int(f.days_per_year);
                 let came = f.start_year + (s.arrived as i64) / f.days_per_year;
-                format!("#{} w{} {} {came} {} {}y", s.number, s.wave, s.kind, s.outcome, years.round_to(Fx::from_f64(0.1)))
+                format!(
+                    "#{} w{} {} {came} {} {}y",
+                    s.number,
+                    s.wave,
+                    s.kind,
+                    s.outcome,
+                    years.round_to(Fx::from_f64(0.1))
+                )
             })
             .collect();
         let _ = writeln!(
@@ -486,7 +497,11 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             t,
             "  earth tech: {}; {}",
             et.join(", "),
-            if f.earth_tech.intervened { "the player intervened (funnel, a tick or Proving Grounds)" } else { "passive alone" }
+            if f.earth_tech.intervened {
+                "the player intervened (funnel, a tick or Proving Grounds)"
+            } else {
+                "passive alone"
+            }
         );
         if let Some(want) = send.as_ref().map(|s| s.pg).filter(|&n| f.earth_tech.proving_grounds_peak < n) {
             // 248: the knob drops refused buys; a shortfall all timeline is a read's caveat.
@@ -524,8 +539,14 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             x.carry_due
         );
         // Act 2's chain and the Artificial Cognition project, by year (258).
-        const ACT2: &[&str] =
-            &["qexperiments_service", "qartificial_cognition", "qearths_armada", "qfirst_encounter", "qsilenced", "project:artificial_cognition"];
+        const ACT2: &[&str] = &[
+            "qexperiments_service",
+            "qartificial_cognition",
+            "qearths_armada",
+            "qfirst_encounter",
+            "qsilenced",
+            "project:artificial_cognition",
+        ];
         let done: Vec<String> =
             f.done.iter().filter(|(id, _)| ACT2.contains(&id.as_str())).map(|(id, y)| format!("{id} {y}")).collect();
         let _ = writeln!(t, "  done: {}", if done.is_empty() { "none".to_string() } else { done.join(", ") });

@@ -278,7 +278,14 @@ impl<'a> Meter<'a> {
             buildings_built: t.buildings,
             research: t.research,
             best_credit_rate: best,
-            projects: s.state.career.log.iter().filter(|e| e.kind == "project" && e.run == run).map(|e| e.id.clone()).collect(),
+            projects: s
+                .state
+                .career
+                .log
+                .iter()
+                .filter(|e| e.kind == "project" && e.run == run)
+                .map(|e| e.id.clone())
+                .collect(),
         }
     }
 
@@ -415,7 +422,15 @@ impl<'a> Meter<'a> {
             never_used: c.commands.iter().filter(|x| !used.contains(&x.id)).map(|x| x.id.clone()).collect(),
             builds,
             best_ranks: s.state.career.max_ideology_ranks.clone(),
-            projects: s.state.career.projects.completions.keys().chain(s.state.career.forever_projects.completions.keys()).cloned().collect(),
+            projects: s
+                .state
+                .career
+                .projects
+                .completions
+                .keys()
+                .chain(s.state.career.forever_projects.completions.keys())
+                .cloned()
+                .collect(),
             quests: s.state.career.completed_quests.iter().cloned().collect(),
             sub_objectives: s.state.career.completed_sub_objectives.iter().cloned().collect(),
             achievements: s.state.career.achievements.iter().cloned().collect(),
@@ -459,7 +474,12 @@ pub trait Watch {
 /// The loop the careers share (`play`, `hh-sim trace`, `hh-sim axes`, `checkpoints`);
 /// `strategy`'s single-run plays and `axes --reference` have their own
 /// (`strategize::play_agent`, `axes::reference_run`).
-pub fn drive(s: &mut Session, agent: &mut dyn agents::Agent, max_ticks: u64, watch: &mut impl Watch) -> Result<(), String> {
+pub fn drive(
+    s: &mut Session,
+    agent: &mut dyn agents::Agent,
+    max_ticks: u64,
+    watch: &mut impl Watch,
+) -> Result<(), String> {
     let max_tick = s.state.tick.saturating_add(max_ticks);
     'career: while !watch.done(s) && s.state.tick < max_tick {
         let (applied, gap) = {

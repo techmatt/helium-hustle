@@ -100,9 +100,7 @@ pub fn apply_set(config: &Config, set: &[String]) -> Result<Config, String> {
     for kv in set {
         let (path, val) = kv.split_once('=').ok_or_else(|| format!("set {kv:?}: expected module.key=value"))?;
         let (module, key) = path.split_once('.').ok_or_else(|| format!("set {kv:?}: expected module.key"))?;
-        let m = v["modules"]
-            .get_mut(module)
-            .ok_or_else(|| format!("set {kv:?}: no module {module:?}"))?;
+        let m = v["modules"].get_mut(module).ok_or_else(|| format!("set {kv:?}: no module {module:?}"))?;
         let parsed: Value = serde_json::from_str(val).unwrap_or(Value::String(val.to_string()));
         if key == "variant" {
             m["variant"] = parsed;
@@ -197,7 +195,10 @@ fn scenario_of(spec: &Spec) -> Result<Option<Scenario>, String> {
 
 /// The first cell's config (its first variant applied) and scenario: what
 /// `trace` plays.
-pub fn first_cell(spec: &Spec, read: &dyn Fn(&str) -> Result<String, String>) -> Result<(Config, Option<Scenario>), String> {
+pub fn first_cell(
+    spec: &Spec,
+    read: &dyn Fn(&str) -> Result<String, String>,
+) -> Result<(Config, Option<Scenario>), String> {
     let path = &spec.configs[0];
     let base = base_config(path, read)?;
     Ok((apply_set(&base, &spec.variants[0].set)?, scenario_of(spec)?))
@@ -268,7 +269,8 @@ pub fn run(
         *done += 1;
         match r {
             Ok(g) => {
-                if let Err(e) = game_line(cell, g).and_then(|line| writeln!(file, "{line}").map_err(|e| e.to_string())) {
+                if let Err(e) = game_line(cell, g).and_then(|line| writeln!(file, "{line}").map_err(|e| e.to_string()))
+                {
                     eprintln!("games.jsonl: {e}");
                 }
                 eprintln!(
@@ -426,7 +428,8 @@ pub fn summarize(cell: &Cell, games: &[GameResult], ms: &Milestones, models: &[(
         let Some(first) = games.first() else { return Vec::new() };
         f(first).iter().filter(|id| games.iter().all(|g| f(g).contains(id))).cloned().collect()
     };
-    let (growth, cmd): (f64, f64) = runs.iter().fold((0.0, 0.0), |a, r| (a.0 + r.boredom_growth, a.1 + r.boredom_commands));
+    let (growth, cmd): (f64, f64) =
+        runs.iter().fold((0.0, 0.0), |a, r| (a.0 + r.boredom_growth, a.1 + r.boredom_commands));
     let mut milestones = BTreeMap::new();
     for m in &ms.milestones {
         let hits: Vec<_> = games.iter().filter_map(|g| g.milestones.get(&m.id)).collect();
@@ -469,10 +472,8 @@ pub fn summarize(cell: &Cell, games: &[GameResult], ms: &Milestones, models: &[(
         later_credits: mean(&runs.iter().filter(|r| r.run >= 2).map(|r| r.credits_earned).collect::<Vec<_>>()),
         later_milestones: games.iter().map(|g| g.milestones.values().filter(|h| h.run >= 2).count()).sum(),
         run_shipments: mean(&runs.iter().map(|r| r.shipments as f64).collect::<Vec<_>>()),
-        peak_rate: median(
-            games.iter().map(|g| g.all_runs().map(|r| r.best_credit_rate).fold(0.0, f64::max)).collect(),
-        )
-        .unwrap_or(0.0),
+        peak_rate: median(games.iter().map(|g| g.all_runs().map(|r| r.best_credit_rate).fold(0.0, f64::max)).collect())
+            .unwrap_or(0.0),
         forced: mean(&runs.iter().map(|r| if r.forced { 1.0 } else { 0.0 }).collect::<Vec<_>>()),
         boredom_cmd_share: if growth + cmd.max(0.0) > 0.0 { cmd / (growth + cmd.max(0.0)) } else { 0.0 },
         idle_share: games.iter().map(|g| g.idle_ticks).sum::<u64>() as f64 / ticks.max(1) as f64,
@@ -565,9 +566,7 @@ fn hands_off(t: &mut String, sums: &[Summary], multi: bool) {
         .filter(|s| crate::agents::kind(&s.cell.spec) == "handsoff")
         .filter_map(|h| {
             let a = sums.iter().find(|a| {
-                a.cell.agent == "author"
-                    && a.cell.config == h.cell.config
-                    && a.cell.variant == h.cell.variant
+                a.cell.agent == "author" && a.cell.config == h.cell.config && a.cell.variant == h.cell.variant
             })?;
             Some((h, a))
         })
@@ -575,7 +574,10 @@ fn hands_off(t: &mut String, sums: &[Summary], multi: bool) {
     if pairs.is_empty() {
         return;
     }
-    let _ = writeln!(t, "\n## Hands-off (its loadout file once `if` opens; from run 2, against the author on the same seeds)\n");
+    let _ = writeln!(
+        t,
+        "\n## Hands-off (its loadout file once `if` opens; from run 2, against the author on the same seeds)\n"
+    );
     let _ = writeln!(
         t,
         "| Player | Credits a run from run 2 | Author's | Share | Milestones first met from run 2 | Author's | Share |"
@@ -605,7 +607,10 @@ pub fn tables(sums: &[Summary], l: &Loaded) -> String {
         (&l.milestones, l.spec.seeds, &l.objectives, l.spec.objectives.as_deref());
     let multi = sums.iter().any(|s| s.cell.variant != sums[0].cell.variant || s.cell.config != sums[0].cell.config);
     let mut t = String::new();
-    let _ = writeln!(t, "## Pace in game time ({games_per_cell} seeds a row; medians for run 1, means over finished runs)\n");
+    let _ = writeln!(
+        t,
+        "## Pace in game time ({games_per_cell} seeds a row; medians for run 1, means over finished runs)\n"
+    );
     let _ = writeln!(
         t,
         "| Player | Ret | Run 1 ticks | Run ticks | Run 1 dec | Dec/run | Ticks/dec | Run credits | Peak cr/day | Ships/run | Forced | Cmd boredom | Idle | Piles at cap | Overflow lost | Ticks/s |"
@@ -657,7 +662,10 @@ pub fn tables(sums: &[Summary], l: &Loaded) -> String {
         // A play log's rows are its own clock (`playlog`'s "log"), no model's projection (165).
         let own = sums.iter().flat_map(|s| &s.real).all(|r| r.human == "log");
         let source = if own { "the log's own clock" } else { "projected by a human model, configs/sim/humans.json" };
-        let _ = writeln!(t, "\n## Real time ({source}: real minutes; medians for run 1 and milestones, means over finished runs)\n");
+        let _ = writeln!(
+            t,
+            "\n## Real time ({source}: real minutes; medians for run 1 and milestones, means over finished runs)\n"
+        );
         let _ = writeln!(t, "{}", milestone_head(ms, "| Player | Human | Run 1 min | Run min | Min/dec |"));
         for s in sums {
             for r in &s.real {
@@ -686,13 +694,8 @@ pub fn tables(sums: &[Summary], l: &Loaded) -> String {
     let _ = writeln!(t, "| Player | Buildings never built | Commands never used |");
     let _ = writeln!(t, "|---|---|---|");
     for s in sums {
-        let _ = writeln!(
-            t,
-            "| {} | {} | {} |",
-            row_label(&s.cell, multi),
-            joined(&s.never_built),
-            joined(&s.never_used)
-        );
+        let _ =
+            writeln!(t, "| {} | {} | {} |", row_label(&s.cell, multi), joined(&s.never_built), joined(&s.never_used));
     }
     if !objectives.is_empty() {
         let _ = writeln!(
@@ -713,7 +716,13 @@ pub fn tables(sums: &[Summary], l: &Loaded) -> String {
                 match s.objectives.get(&o.id) {
                     Some(&(n, d)) => {
                         let [lo, hi] = o.target;
-                        let mark = if d < lo as f64 { "early" } else if d > hi as f64 { "late" } else { "in" };
+                        let mark = if d < lo as f64 {
+                            "early"
+                        } else if d > hi as f64 {
+                            "late"
+                        } else {
+                            "in"
+                        };
                         let part = if n < s.games { format!(" {n}/{}", s.games) } else { String::new() };
                         let _ = write!(line, " {d:.0} {mark}{part} |");
                     }

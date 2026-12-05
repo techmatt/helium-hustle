@@ -13,7 +13,12 @@ pub static DEF: ModuleDef = ModuleDef {
     id: "dream",
     variants: &[VariantDef {
         name: "flat",
-        params: &[param("relief", K::Fx, Some(("0", "1000000")), "boredom removed per Dream, before the Humanist modifier")],
+        params: &[param(
+            "relief",
+            K::Fx,
+            Some(("0", "1000000")),
+            "boredom removed per Dream, before the Humanist modifier",
+        )],
         rng: &[],
     }],
 };

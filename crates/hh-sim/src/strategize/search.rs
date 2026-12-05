@@ -34,7 +34,14 @@ pub(super) struct CareerScore {
 impl std::ops::Add for CareerScore {
     type Output = CareerScore;
     fn add(self, b: CareerScore) -> CareerScore {
-        CareerScore { done: self.done + b.done, days: self.days + b.days, progress: self.progress + b.progress, least: self.least + b.least, kept: self.kept + b.kept, credits: self.credits + b.credits }
+        CareerScore {
+            done: self.done + b.done,
+            days: self.days + b.days,
+            progress: self.progress + b.progress,
+            least: self.least + b.least,
+            kept: self.kept + b.kept,
+            credits: self.credits + b.credits,
+        }
     }
 }
 
@@ -78,7 +85,12 @@ pub struct Tail {
 /// the others), then its least-paid cost; side quests; the searched run's own credits. A run is judged by what the runs after it do
 /// with what it leaves: research that only pays later, and an engine grown before paying
 /// a goal the run can't finish, score by when the goal then finishes.
-pub(super) fn career(state: &GameState, cand: &Strategy, tail: &Tail, commit: Option<usize>) -> Result<CareerScore, String> {
+pub(super) fn career(
+    state: &GameState,
+    cand: &Strategy,
+    tail: &Tail,
+    commit: Option<usize>,
+) -> Result<CareerScore, String> {
     let run = state.career.run_number;
     let mut runs: BTreeMap<u32, Strategy> = tail.later.range(run + 1..).map(|(k, v)| (*k, v.clone())).collect();
     runs.insert(run, cand.clone());
@@ -96,7 +108,14 @@ pub(super) fn career(state: &GameState, cand: &Strategy, tail: &Tail, commit: Op
         // then is the next goal's).
         let open = o.finished.is_none() && o.least < 1000;
         if stuck || o.run > tail.last || (o.run == tail.last && !open) {
-            return Ok(CareerScore { done: o.done, days: last_day.map_or(0, |d| 1_000_000 - d), progress: o.progress, least: o.least, kept: o.kept, credits });
+            return Ok(CareerScore {
+                done: o.done,
+                days: last_day.map_or(0, |d| 1_000_000 - d),
+                progress: o.progress,
+                least: o.least,
+                kept: o.kept,
+                credits,
+            });
         }
         g = next;
     }
@@ -104,7 +123,11 @@ pub(super) fn career(state: &GameState, cand: &Strategy, tail: &Tail, commit: Op
 
 pub(super) fn career_text(key: CareerScore, n: i64) -> String {
     let n = n.max(1);
-    let when = if key.days > 1_000_000 * (n - 1) { format!("the last on day {} of the career from this run (mean); ", (1_000_000 * n - key.days) / n) } else { String::new() };
+    let when = if key.days > 1_000_000 * (n - 1) {
+        format!("the last on day {} of the career from this run (mean); ", (1_000_000 * n - key.days) / n)
+    } else {
+        String::new()
+    };
     format!("career: {} main quests and kept projects done (sum over {n} seeds); {when}the last run's open goal {}.{}% paid, its costs summed, {}.{}% least paid; this run {} credits earned (mean)", key.done, key.progress / n / 10, key.progress / n % 10, key.least / n / 10, key.least / n % 10, key.credits / n)
 }
 
@@ -118,7 +141,15 @@ pub(super) const SHORTLIST: usize = 6;
 /// its own day or from 60%), scored by [`career`];
 /// then the timing choices and `learn` from the best of them, one at a time, under the
 /// career score, until a pass changes nothing (at most two passes).
-pub(super) fn career_stage(states: &[GameState], ranked: &[Strategy], tail: &Tail, commit: Option<usize>, threads: usize, shortlist: usize, log: &mut String) -> Result<(Strategy, u64), String> {
+pub(super) fn career_stage(
+    states: &[GameState],
+    ranked: &[Strategy],
+    tail: &Tail,
+    commit: Option<usize>,
+    threads: usize,
+    shortlist: usize,
+    log: &mut String,
+) -> Result<(Strategy, u64), String> {
     let mut cache: BTreeMap<Strategy, CareerScore> = BTreeMap::new();
     let mut evals = 0u64;
     let score = |c: &Strategy, j: usize| career(&states[j], c, tail, commit);
@@ -139,7 +170,8 @@ pub(super) fn career_stage(states: &[GameState], ranked: &[Strategy], tail: &Tai
     }
     eval(&short, &mut cache)?;
     let first = ranked.first().cloned().unwrap_or_default();
-    let at = short.iter().max_by(|a, b| cache[*a].cmp(&cache[*b]).then_with(|| b.cmp(a))).cloned().unwrap_or(first.clone());
+    let at =
+        short.iter().max_by(|a, b| cache[*a].cmp(&cache[*b]).then_with(|| b.cmp(a))).cloned().unwrap_or(first.clone());
     let (at, more) = career_timing(states, at, &mut cache, tail, commit, threads)?;
     evals += more;
     let run = states.first().map_or(1, |g| g.career.run_number);
@@ -152,7 +184,14 @@ pub(super) fn career_stage(states: &[GameState], ranked: &[Strategy], tail: &Tai
 /// a time, the others held, under the career score ([`career`]), until a pass changes
 /// nothing (at most two passes). The line choices stay `at`'s. Returns the best and the
 /// rollouts played; `cache` keeps every candidate's score.
-pub(super) fn career_timing(states: &[GameState], at: Strategy, cache: &mut BTreeMap<Strategy, CareerScore>, tail: &Tail, commit: Option<usize>, threads: usize) -> Result<(Strategy, u64), String> {
+pub(super) fn career_timing(
+    states: &[GameState],
+    at: Strategy,
+    cache: &mut BTreeMap<Strategy, CareerScore>,
+    tail: &Tail,
+    commit: Option<usize>,
+    threads: usize,
+) -> Result<(Strategy, u64), String> {
     let (_, mut timing) = dims();
     timing.push(vec![Box::new(|s| s.learn = false), Box::new(|s| s.learn = true)]);
     career_ascent(states, at, timing, cache, tail, commit, threads)
@@ -163,7 +202,14 @@ pub(super) fn career_timing(states: &[GameState], at: Strategy, cache: &mut BTre
 /// timing choices and `learn`, one at a time under the career score, at most two passes. A
 /// rules change that moves a run's best line is found from the line it had, without the
 /// full search's every combination.
-pub(super) fn warm_pass(states: &[GameState], at: Strategy, cache: &mut BTreeMap<Strategy, CareerScore>, tail: &Tail, commit: Option<usize>, threads: usize) -> Result<(Strategy, u64), String> {
+pub(super) fn warm_pass(
+    states: &[GameState],
+    at: Strategy,
+    cache: &mut BTreeMap<Strategy, CareerScore>,
+    tail: &Tail,
+    commit: Option<usize>,
+    threads: usize,
+) -> Result<(Strategy, u64), String> {
     let (lines, timing) = dims();
     // The line dimensions without the coarse pay-in days (the timing pass has every one).
     let mut all: Vec<Vec<Set>> = lines.into_iter().take(5).collect();
@@ -172,7 +218,15 @@ pub(super) fn warm_pass(states: &[GameState], at: Strategy, cache: &mut BTreeMap
     career_ascent(states, at, all, cache, tail, commit, threads)
 }
 
-pub(super) fn career_ascent(states: &[GameState], mut at: Strategy, timing: Vec<Vec<Set>>, cache: &mut BTreeMap<Strategy, CareerScore>, tail: &Tail, commit: Option<usize>, threads: usize) -> Result<(Strategy, u64), String> {
+pub(super) fn career_ascent(
+    states: &[GameState],
+    mut at: Strategy,
+    timing: Vec<Vec<Set>>,
+    cache: &mut BTreeMap<Strategy, CareerScore>,
+    tail: &Tail,
+    commit: Option<usize>,
+    threads: usize,
+) -> Result<(Strategy, u64), String> {
     let score = |c: &Strategy, j: usize| career(&states[j], c, tail, commit);
     let mut evals = score_new(std::slice::from_ref(&at), cache, states.len(), threads, &score)?;
     for _pass in 0..2 {
@@ -210,7 +264,9 @@ pub(super) fn dims() -> (Vec<Vec<Set>>, Vec<Vec<Set>>) {
         .commands
         .iter()
         .filter(|x| x.effect.is_none() && !x.costs.is_empty())
-        .filter(|x| x.produces.get("credits").copied().unwrap_or(Fx::ZERO) > x.costs.get("credits").copied().unwrap_or(Fx::ZERO))
+        .filter(|x| {
+            x.produces.get("credits").copied().unwrap_or(Fx::ZERO) > x.costs.get("credits").copied().unwrap_or(Fx::ZERO)
+        })
         .map(|x| x.id.clone())
         .collect();
     let mut earn: Vec<Set> = vec![Box::new(|s| s.earn = None), Box::new(|s| s.earn = Some(Vec::new()))];
@@ -234,22 +290,36 @@ pub(super) fn dims() -> (Vec<Vec<Set>>, Vec<Vec<Set>>) {
     let first: Vec<Set> = vec![Box::new(|s| s.export_first = false), Box::new(|s| s.export_first = s.export.is_some())];
     // Three pay-in days in the first stage: when the goal is paid decides which lines
     // are worth having (a run 2's best lines at a day-0 pay-in were not its best).
-    let pay_coarse: Vec<Set> = [0u32, 30, 60].into_iter().map(|x| Box::new(move |s: &mut Strategy| s.pay_from = x) as Set).collect();
+    let pay_coarse: Vec<Set> =
+        [0u32, 30, 60].into_iter().map(|x| Box::new(move |s: &mut Strategy| s.pay_from = x) as Set).collect();
     let tool: Vec<Set> = vec![Box::new(|s| s.tool = true), Box::new(|s| s.tool = false)];
     let shortcuts: Vec<Set> = vec![Box::new(|s| s.shortcuts = true), Box::new(|s| s.shortcuts = false)];
     let rest: Vec<Set> = vec![Box::new(|s| s.rest = false), Box::new(|s| s.rest = true)];
-    let pay: Vec<Set> = [0u32, 10, 20, 30, 40, 50, 60, 75].into_iter().map(|x| Box::new(move |s: &mut Strategy| s.pay_from = x) as Set).collect();
-    let fit: Vec<Set> = [40u32, 55, 70, 85, 100].into_iter().map(|x| Box::new(move |s: &mut Strategy| s.fit = x) as Set).collect();
-    let margin: Vec<Set> = [0u32, 25, 50, 100, 200].into_iter().map(|x| Box::new(move |s: &mut Strategy| s.margin = x) as Set).collect();
-    let goal: Vec<Set> = [100u32, 0, 10, 20, 30, 40, 60].into_iter().map(|x| Box::new(move |s: &mut Strategy| s.goal_from = x) as Set).collect();
-    let procs: Vec<Set> = [0u32, 1, 2, 3].into_iter().map(|x| Box::new(move |s: &mut Strategy| s.procs = x) as Set).collect();
+    let pay: Vec<Set> = [0u32, 10, 20, 30, 40, 50, 60, 75]
+        .into_iter()
+        .map(|x| Box::new(move |s: &mut Strategy| s.pay_from = x) as Set)
+        .collect();
+    let fit: Vec<Set> =
+        [40u32, 55, 70, 85, 100].into_iter().map(|x| Box::new(move |s: &mut Strategy| s.fit = x) as Set).collect();
+    let margin: Vec<Set> =
+        [0u32, 25, 50, 100, 200].into_iter().map(|x| Box::new(move |s: &mut Strategy| s.margin = x) as Set).collect();
+    let goal: Vec<Set> = [100u32, 0, 10, 20, 30, 40, 60]
+        .into_iter()
+        .map(|x| Box::new(move |s: &mut Strategy| s.goal_from = x) as Set)
+        .collect();
+    let procs: Vec<Set> =
+        [0u32, 1, 2, 3].into_iter().map(|x| Box::new(move |s: &mut Strategy| s.procs = x) as Set).collect();
     (vec![earn, export, tool, shortcuts, rest, pay_coarse], vec![goal, procs, pay, fit, margin, first])
 }
 
 pub(super) fn score_text(key: RunScore, n: i64) -> String {
     let n = n.max(1);
     // The mean day holds only where every seed did a goal this run.
-    let when = if key.days > 1_000_000 * (n - 1) { format!("the last on day {} (mean); ", (1_000_000 * n - key.days) / n) } else { String::new() };
+    let when = if key.days > 1_000_000 * (n - 1) {
+        format!("the last on day {} (mean); ", (1_000_000 * n - key.days) / n)
+    } else {
+        String::new()
+    };
     format!("{} main quests and kept projects done (sum over {n} seeds); {when}the open goal's least-paid cost (a rank: its score) {}.{}% paid, its costs summed {}.{}% (mean); {} credits earned (mean)", key.done, key.least / n / 10, key.least / n % 10, key.progress / n / 10, key.progress / n % 10, key.credits / n)
 }
 
@@ -261,7 +331,14 @@ pub(super) fn score_text(key: RunScore, n: i64) -> String {
 /// ascent: each choice's values tried in turn with the others held, the best kept, until a
 /// whole pass changes nothing (at most three passes). Lines first: with one pass over all
 /// seven choices a run 2 settled on a slow export line it could not leave.
-pub(super) fn search_run(states: &[GameState], commit: Option<usize>, threads: usize, tail: Option<&Tail>, shortlist: usize, log: &mut String) -> Result<(Strategy, Vec<Tried>, u64), String> {
+pub(super) fn search_run(
+    states: &[GameState],
+    commit: Option<usize>,
+    threads: usize,
+    tail: Option<&Tail>,
+    shortlist: usize,
+    log: &mut String,
+) -> Result<(Strategy, Vec<Tried>, u64), String> {
     const KEEP: usize = 4;
     let run = states.first().map_or(1, |g| g.career.run_number);
     let mut cache: BTreeMap<Strategy, RunScore> = BTreeMap::new();
@@ -291,7 +368,15 @@ pub(super) fn search_run(states: &[GameState], commit: Option<usize>, threads: u
     eval(&combos, &mut cache)?;
     combos.sort_by(|a, b| cache[b].cmp(&cache[a]));
     combos.dedup();
-    say(log, format!("run {run}: stage 1 (the run alone): {} line combinations; best: {} [{}]", combos.len(), combos[0].label(), score_text(cache[&combos[0]], states.len() as i64)));
+    say(
+        log,
+        format!(
+            "run {run}: stage 1 (the run alone): {} line combinations; best: {} [{}]",
+            combos.len(),
+            combos[0].label(),
+            score_text(cache[&combos[0]], states.len() as i64)
+        ),
+    );
     let mut best = combos[0].clone();
     for start in combos.into_iter().take(KEEP) {
         let mut at = start;
@@ -321,10 +406,24 @@ pub(super) fn search_run(states: &[GameState], commit: Option<usize>, threads: u
             best = at;
         }
     }
-    say(log, format!("run {run}: stage 1 (the run alone) done: {} [{}]", best.label(), score_text(cache[&best], states.len() as i64)));
+    say(
+        log,
+        format!(
+            "run {run}: stage 1 (the run alone) done: {} [{}]",
+            best.label(),
+            score_text(cache[&best], states.len() as i64)
+        ),
+    );
     // What the search tried, as a balance read: the best strategy of each line
     // combination (its timing choices set aside), the ten best combinations.
-    let lines_of = |s: &Strategy| Strategy { earn: s.earn.clone(), export: s.export.clone(), tool: s.tool, shortcuts: s.shortcuts, rest: s.rest, ..Strategy::default() };
+    let lines_of = |s: &Strategy| Strategy {
+        earn: s.earn.clone(),
+        export: s.export.clone(),
+        tool: s.tool,
+        shortcuts: s.shortcuts,
+        rest: s.rest,
+        ..Strategy::default()
+    };
     let mut all: Vec<(&Strategy, &RunScore)> = cache.iter().collect();
     all.sort_by(|a, b| b.1.cmp(a.1));
     let mut seen: Vec<Strategy> = vec![lines_of(&best)];
@@ -343,7 +442,13 @@ pub(super) fn search_run(states: &[GameState], commit: Option<usize>, threads: u
         let (career_best, more) = career_stage(states, &ranked, tail, commit, threads, shortlist, log)?;
         evals += more;
         if career_best != best {
-            tried.insert(0, Tried { strategy: career_best.label(), score: "chosen by the career score (the search log has it)".to_string() });
+            tried.insert(
+                0,
+                Tried {
+                    strategy: career_best.label(),
+                    score: "chosen by the career score (the search log has it)".to_string(),
+                },
+            );
         }
         return Ok((career_best, tried, evals));
     }
@@ -367,7 +472,10 @@ pub(super) fn search_guarded(rest: &[String]) -> Result<(String, Option<String>)
         return usage("strategy search: --reference, --plain, --trace and --dump are read's options");
     }
     if a.write && a.variant && same_file(&a.file, strategy::PATH) {
-        return usage(format!("strategy search --content: a content variant's strategies are not the game's; give --file F (not {})", strategy::PATH));
+        return usage(format!(
+            "strategy search --content: a content variant's strategies are not the game's; give --file F (not {})",
+            strategy::PATH
+        ));
     }
     if a.other.as_deref().is_some_and(|o| same_file(o, strategy::PATH) || same_file(o, &a.file)) {
         return usage("strategy search --other: not the game's strategies file nor --file");
@@ -379,7 +487,14 @@ pub(super) fn search_guarded(rest: &[String]) -> Result<(String, Option<String>)
     let mut t = String::new();
     say(&mut t, format!("search from {} on seeds {}..{}", st.what, a.first, a.first + a.seeds - 1));
     let states: Vec<GameState> = st.states.iter().map(|x| x.1.clone()).collect();
-    let mut found = Found { rules_revision: RULES_REVISION, config: format!("{} content {}", config_hash(&states[0]), hh_core::content_hash()), start: st.what.clone(), seeds: seeds.clone(), axis: a.axis, ..Found::default() };
+    let mut found = Found {
+        rules_revision: RULES_REVISION,
+        config: format!("{} content {}", config_hash(&states[0]), hh_core::content_hash()),
+        start: st.what.clone(),
+        seeds: seeds.clone(),
+        axis: a.axis,
+        ..Found::default()
+    };
     let mut n_runs = if a.start == "new" { a.runs } else { 1 };
     // The career score's later runs (200): a career's runs after the one searched play
     // the strategies stored for them (the last search's), a checkpoint's next run the
@@ -401,7 +516,15 @@ pub(super) fn search_guarded(rest: &[String]) -> Result<(String, Option<String>)
         return usage("strategy search --warm: --run-only and --other are the full search's (a warm search runs the career stage alone, with no learn branch)");
     }
     let branch = !a.warm && a.start == "new" && n_runs > 1 && !a.run_only && !a.tries.iter().any(|x| x.0 == first_run);
-    let after = search_runs(states.clone(), Span { stop: if branch { first_run } else { last_run }, tail_last: last_run }, &a, &seeds, &stored, &mut found, &mut t)?;
+    let after = search_runs(
+        states.clone(),
+        Span { stop: if branch { first_run } else { last_run }, tail_last: last_run },
+        &a,
+        &seeds,
+        &stored,
+        &mut found,
+        &mut t,
+    )?;
     // A warm career that stops short (a run that does not end on every seed): the stored
     // strategy no longer plays; refused, so `regenerate` searches cold.
     if a.warm && after.is_empty() {
@@ -412,7 +535,11 @@ pub(super) fn search_guarded(rest: &[String]) -> Result<(String, Option<String>)
         let (kept, not_kept) = learn_branch(&states, after, found, &a, &seeds, &stored, (first_run, last_run), &mut t)?;
         (found, other) = (kept, not_kept);
     }
-    if a.extend && a.start == "new" && found.runs.keys().next_back() == Some(&last_run) && extend(&states, &mut found, &a, &seeds, last_run, n_runs, &mut t)? {
+    if a.extend
+        && a.start == "new"
+        && found.runs.keys().next_back() == Some(&last_run)
+        && extend(&states, &mut found, &a, &seeds, last_run, n_runs, &mut t)?
+    {
         n_runs += 1;
     }
     found.seconds = clock.elapsed().as_secs();
@@ -451,8 +578,17 @@ pub(super) fn search_guarded(rest: &[String]) -> Result<(String, Option<String>)
                 // A stale entry the guard just read on this revision, and kept over a fresh
                 // search, is current: it is stamped so, or it would stay stale for good. (A
                 // warm search refused leaves it: `regenerate` searches cold next, which does.)
-                if let Some(mut old) = read_file(&a.file)?.starts.get(&key).cloned().filter(|o| !a.warm && o.rules_revision != RULES_REVISION) {
-                    old.held_out = format!("kept over a search on revision {RULES_REVISION} (searched on {}): {}", old.rules_revision, text.lines().map(|l| l.trim_start_matches("held out ")).collect::<Vec<_>>().join("; "));
+                if let Some(mut old) = read_file(&a.file)?
+                    .starts
+                    .get(&key)
+                    .cloned()
+                    .filter(|o| !a.warm && o.rules_revision != RULES_REVISION)
+                {
+                    old.held_out = format!(
+                        "kept over a search on revision {RULES_REVISION} (searched on {}): {}",
+                        old.rules_revision,
+                        text.lines().map(|l| l.trim_start_matches("held out ")).collect::<Vec<_>>().join("; ")
+                    );
                     old.rules_revision = RULES_REVISION;
                     old.config.clone_from(&found.config);
                     write_found(&a.file, &key, old)?;
@@ -470,17 +606,39 @@ pub(super) fn search_guarded(rest: &[String]) -> Result<(String, Option<String>)
 /// leaves), and the career with the better career score on the search's seeds kept. The
 /// career kept, and the one not (none when run 1 kept `learn` itself).
 #[allow(clippy::too_many_arguments)]
-fn learn_branch(states: &[GameState], after: Vec<GameState>, found: Found, a: &Args, seeds: &[u64], stored: &BTreeMap<u32, Strategy>, (first_run, last_run): (u32, u32), t: &mut String) -> Result<(Found, Option<Found>), Fail> {
+fn learn_branch(
+    states: &[GameState],
+    after: Vec<GameState>,
+    found: Found,
+    a: &Args,
+    seeds: &[u64],
+    stored: &BTreeMap<u32, Strategy>,
+    (first_run, last_run): (u32, u32),
+    t: &mut String,
+) -> Result<(Found, Option<Found>), Fail> {
     let base_evals = found.evals;
     let r1 = found.runs[&first_run].clone();
     let mut main = found.clone();
-    say(t, format!("runs {}-{last_run}: searched on run 1 as kept ({})", first_run + 1, if r1.learn { "with learn: it is the learn branch" } else { "without learn" }));
+    say(
+        t,
+        format!(
+            "runs {}-{last_run}: searched on run 1 as kept ({})",
+            first_run + 1,
+            if r1.learn { "with learn: it is the learn branch" } else { "without learn" }
+        ),
+    );
     search_runs(after, Span { stop: last_run, tail_last: last_run }, a, seeds, stored, &mut main, t)?;
     if r1.learn {
         return Ok((main, None));
     }
     {
-        say(t, format!("the learn branch: run {first_run} with learn, runs {}-{last_run} searched again on what it leaves", first_run + 1));
+        say(
+            t,
+            format!(
+                "the learn branch: run {first_run} with learn, runs {}-{last_run} searched again on what it leaves",
+                first_run + 1
+            ),
+        );
         let mut br = found.clone();
         br.runs.insert(first_run, Strategy { learn: true, ..r1 });
         let runs = br.runs.clone();
@@ -498,7 +656,9 @@ fn learn_branch(states: &[GameState], after: Vec<GameState>, found: Found, a: &A
         // Each whole career scored from the start, as the career stage scores a run.
         let score = |f: &Found| -> Result<CareerScore, Fail> {
             let tail = Tail { later: f.runs.clone(), last: last_run };
-            let r = crate::pool::par_map(states.len(), a.threads, |i| career(&states[i], &f.runs[&first_run], &tail, Some(a.axis)));
+            let r = crate::pool::par_map(states.len(), a.threads, |i| {
+                career(&states[i], &f.runs[&first_run], &tail, Some(a.axis))
+            });
             r.into_iter().try_fold(CareerScore::default(), |acc, k| k.map(|k| acc + k)).map_err(Fail::Check)
         };
         let (sm, sb) = (score(&main)?, score(&br)?);
@@ -508,7 +668,17 @@ fn learn_branch(states: &[GameState], after: Vec<GameState>, found: Found, a: &A
         let evals = main.evals + br.evals - base_evals + 2 * states.len() as u64;
         let (mut won, lost, name) = if sb > sm { (br, main, "the learn branch") } else { (main, br, "without learn") };
         won.evals = evals;
-        won.tried.entry(first_run).or_default().insert(0, Tried { strategy: format!("kept: {name}"), score: format!("career scores: without learn [{}]; the learn branch [{}]", career_text(sm, n), career_text(sb, n)) });
+        won.tried.entry(first_run).or_default().insert(
+            0,
+            Tried {
+                strategy: format!("kept: {name}"),
+                score: format!(
+                    "career scores: without learn [{}]; the learn branch [{}]",
+                    career_text(sm, n),
+                    career_text(sb, n)
+                ),
+            },
+        );
         say(t, format!("kept {name}"));
         Ok((won, Some(lost)))
     }
@@ -519,7 +689,15 @@ fn learn_branch(states: &[GameState], after: Vec<GameState>, found: Found, a: &A
 /// leaves (warm: from its last run's strategy). Decided on what was found, so a run
 /// searched past a goal already done (another act's play) is never stored for it.
 /// Whether it did.
-fn extend(states: &[GameState], found: &mut Found, a: &Args, seeds: &[u64], last_run: u32, n_runs: u32, t: &mut String) -> Result<bool, Fail> {
+fn extend(
+    states: &[GameState],
+    found: &mut Found,
+    a: &Args,
+    seeds: &[u64],
+    last_run: u32,
+    n_runs: u32,
+    t: &mut String,
+) -> Result<bool, Fail> {
     let runs = found.runs.clone();
     let ends = crate::pool::par_map(states.len(), a.threads, |i| {
         let mut g = states[i].clone();
@@ -527,7 +705,13 @@ fn extend(states: &[GameState], found: &mut Found, a: &Args, seeds: &[u64], last
         for _ in 0..n_runs {
             // The run's goal: the quest's project at its start when it has one (done:
             // completed by the run's end), else any goal done in the run.
-            let goal = hh_core::modules::events::active_quest(&g).and_then(|e| if let Condition::ProjectCompleted { project } = &e.condition { Some(project.clone()) } else { None });
+            let goal = hh_core::modules::events::active_quest(&g).and_then(|e| {
+                if let Condition::ProjectCompleted { project } = &e.condition {
+                    Some(project.clone())
+                } else {
+                    None
+                }
+            });
             let (o, next) = play(&g, &runs, Some(a.axis), None)?;
             done = match &goal {
                 Some(p) => hh_core::modules::projects::completed(&next, p),
@@ -541,9 +725,23 @@ fn extend(states: &[GameState], found: &mut Found, a: &Args, seeds: &[u64], last
     let done = ends.iter().filter(|x| x.0).count();
     let ended = ends.iter().all(|x| x.1.career.run_number == last_run + 1);
     if ended && done * 2 < seeds.len() {
-        say(t, format!("run {last_run}'s goal done on {done} of {} search seeds: the career searched for a run more", seeds.len()));
+        say(
+            t,
+            format!(
+                "run {last_run}'s goal done on {done} of {} search seeds: the career searched for a run more",
+                seeds.len()
+            ),
+        );
         let from = found.runs.clone();
-        search_runs(ends.into_iter().map(|x| x.1).collect(), Span { stop: last_run + 1, tail_last: last_run + 1 }, a, seeds, &from, found, t)?;
+        search_runs(
+            ends.into_iter().map(|x| x.1).collect(),
+            Span { stop: last_run + 1, tail_last: last_run + 1 },
+            a,
+            seeds,
+            &from,
+            found,
+            t,
+        )?;
         return Ok(true);
     }
     Ok(false)
@@ -553,7 +751,9 @@ pub(super) fn write_found(path: &str, key: &str, found: Found) -> Result<(), Fai
     let mut f = read_file(path)?;
     f.starts.insert(key.to_string(), found);
     let tmp = format!("{path}.tmp");
-    std::fs::write(&tmp, f.to_text()).and_then(|()| std::fs::rename(&tmp, path)).map_err(|e| Fail::Check(format!("{path}: {e}")))
+    std::fs::write(&tmp, f.to_text())
+        .and_then(|()| std::fs::rename(&tmp, path))
+        .map_err(|e| Fail::Check(format!("{path}: {e}")))
 }
 
 /// Which runs [`search_runs`] searches and how far each is scored: two run numbers that
@@ -571,10 +771,19 @@ pub(super) struct Span {
 /// from the states the kept strategy of the run before leaves on each seed; each run's
 /// career stage scores it to `span.tail_last`. Returns the states after the last run
 /// searched (empty where a run did not end on every seed).
-pub(super) fn search_runs(mut states: Vec<GameState>, span: Span, a: &Args, seeds: &[u64], stored: &BTreeMap<u32, Strategy>, found: &mut Found, t: &mut String) -> Result<Vec<GameState>, Fail> {
+pub(super) fn search_runs(
+    mut states: Vec<GameState>,
+    span: Span,
+    a: &Args,
+    seeds: &[u64],
+    stored: &BTreeMap<u32, Strategy>,
+    found: &mut Found,
+    t: &mut String,
+) -> Result<Vec<GameState>, Fail> {
     loop {
         let run = states[0].career.run_number;
-        let tail = Tail { later: stored.range(run + 1..).map(|(r, s)| (*r, s.clone())).collect(), last: span.tail_last };
+        let tail =
+            Tail { later: stored.range(run + 1..).map(|(r, s)| (*r, s.clone())).collect(), last: span.tail_last };
         // `--try RUN=JSON` fixes that run's strategy (a what-if).
         let (best, tried, evals) = match a.tries.iter().find(|x| x.0 == run) {
             Some((_, s)) => {
@@ -587,17 +796,28 @@ pub(super) fn search_runs(mut states: Vec<GameState>, span: Span, a: &Args, seed
                 // tried one at a time from it under the career score ([`warm_pass`]).
                 let from = stored.range(..=run).next_back().map(|x| x.1.clone()).unwrap_or_default();
                 let mut cache = BTreeMap::new();
-                let (best, evals) = warm_pass(&states, from.clone(), &mut cache, &tail, Some(a.axis), a.threads).map_err(Fail::Check)?;
+                let (best, evals) = warm_pass(&states, from.clone(), &mut cache, &tail, Some(a.axis), a.threads)
+                    .map_err(Fail::Check)?;
                 let n = states.len() as i64;
                 say(t, format!("run {run}: warm, from the stored {} [{}]", from.label(), career_text(cache[&from], n)));
-                say(t, format!("run {run}: warm timing pass done: {} [{}]", best.label(), career_text(cache[&best], n)));
-                let mut tried = vec![Tried { strategy: best.label(), score: format!("warm start, career-scored: {}", career_text(cache[&best], n)) }];
+                say(
+                    t,
+                    format!("run {run}: warm timing pass done: {} [{}]", best.label(), career_text(cache[&best], n)),
+                );
+                let mut tried = vec![Tried {
+                    strategy: best.label(),
+                    score: format!("warm start, career-scored: {}", career_text(cache[&best], n)),
+                }];
                 if best != from {
-                    tried.push(Tried { strategy: from.label(), score: format!("the stored strategy it started from: {}", career_text(cache[&from], n)) });
+                    tried.push(Tried {
+                        strategy: from.label(),
+                        score: format!("the stored strategy it started from: {}", career_text(cache[&from], n)),
+                    });
                 }
                 (best, tried, evals)
             }
-            None => search_run(&states, Some(a.axis), a.threads, (!a.run_only).then_some(&tail), a.shortlist, t).map_err(Fail::Check)?,
+            None => search_run(&states, Some(a.axis), a.threads, (!a.run_only).then_some(&tail), a.shortlist, t)
+                .map_err(Fail::Check)?,
         };
         found.evals += evals;
         found.tried.insert(run, tried);

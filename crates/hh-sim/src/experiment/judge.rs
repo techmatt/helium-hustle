@@ -16,13 +16,16 @@ type Measure<'m> = Box<dyn Fn(&GameResult) -> Option<f64> + 'm>;
 
 /// Paired differences, side B minus side A, per player, over the seeds both
 /// sides played; real minutes under `model` too, when given.
-pub fn compare_table(a: &Results, b: &Results, ms: &Milestones, names: (&str, &str), model: Option<(&str, &Human)>) -> String {
+pub fn compare_table(
+    a: &Results,
+    b: &Results,
+    ms: &Milestones,
+    names: (&str, &str),
+    model: Option<(&str, &Human)>,
+) -> String {
     let mut t = String::new();
-    let _ = writeln!(
-        t,
-        "## Paired: {} minus {} (same seeds; mean difference ± its standard error)\n",
-        names.1, names.0
-    );
+    let _ =
+        writeln!(t, "## Paired: {} minus {} (same seeds; mean difference ± its standard error)\n", names.1, names.0);
     let _ = writeln!(t, "| Player | Measure | {} | {} | Diff | SE |", names.0, names.1);
     let _ = writeln!(t, "|---|---|---|---|---|---|");
     for ((ca, ga), (_, gb)) in a.cells.iter().zip(&b.cells) {
@@ -32,11 +35,15 @@ pub fn compare_table(a: &Results, b: &Results, ms: &Milestones, names: (&str, &s
             (
                 "mean run ticks".into(),
                 Box::new(|g: &GameResult| {
-                    (!g.runs.is_empty()).then(|| g.runs.iter().map(|r| r.ticks as f64).sum::<f64>() / g.runs.len() as f64)
+                    (!g.runs.is_empty())
+                        .then(|| g.runs.iter().map(|r| r.ticks as f64).sum::<f64>() / g.runs.len() as f64)
                 }),
             ),
             ("run 1 decisions".into(), Box::new(|g: &GameResult| g.runs.first().map(|r| r.decisions as f64))),
-            ("idle share".into(), Box::new(|g: &GameResult| (g.ticks > 0).then(|| g.idle_ticks as f64 / g.ticks as f64))),
+            (
+                "idle share".into(),
+                Box::new(|g: &GameResult| (g.ticks > 0).then(|| g.idle_ticks as f64 / g.ticks as f64)),
+            ),
             ("milestones reached".into(), Box::new(|g: &GameResult| Some(g.milestones.len() as f64))),
         ];
         if let Some((name, h)) = model {
@@ -62,11 +69,7 @@ pub fn compare_table(a: &Results, b: &Results, ms: &Milestones, names: (&str, &s
             ));
         }
         for (name, f) in &measures {
-            let pairs: Vec<(f64, f64)> = ga
-                .iter()
-                .zip(gb)
-                .filter_map(|(x, y)| Some((f(x)?, f(y)?)))
-                .collect();
+            let pairs: Vec<(f64, f64)> = ga.iter().zip(gb).filter_map(|(x, y)| Some((f(x)?, f(y)?))).collect();
             if pairs.is_empty() {
                 continue;
             }
@@ -108,9 +111,7 @@ pub fn balance(sums: &[Summary], ms: &Milestones) -> Vec<String> {
                 None if lo <= retirements => {
                     out.push(format!(
                         "balance: {} {} not reached in {} runs (target runs {lo}-{hi}), {who}, {n} seeds",
-                        m.id,
-                        m.name,
-                        retirements
+                        m.id, m.name, retirements
                     ));
                 }
                 None => {}
@@ -118,7 +119,8 @@ pub fn balance(sums: &[Summary], ms: &Milestones) -> Vec<String> {
                     let run = h.run.round() as u32;
                     let late = h.reached as u64 * 100 <= n as u64 * ms.judge.late_percent && lo <= retirements;
                     if run < lo || run > hi || late {
-                        let part = if h.reached < n { format!(", reached by {}/{n} seeds", h.reached) } else { String::new() };
+                        let part =
+                            if h.reached < n { format!(", reached by {}/{n} seeds", h.reached) } else { String::new() };
                         out.push(format!(
                             "balance: {} {} in run {:.0} (target runs {lo}-{hi}){part}, {who}, {n} seeds",
                             m.id, m.name, h.run

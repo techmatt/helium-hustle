@@ -44,7 +44,10 @@ use crate::{content_hash, Config, Session, RULES_REVISION};
 fn the_golden_starts_with_if_open() {
     let s = crate::driver::golden_start(&baseline()).unwrap();
     assert!(crate::modules::career::flag_set(&s.state, crate::modules::programs::IF_FLAG));
-    assert!(!s.state.career.flags.contains(crate::modules::programs::IF_FLAG), "Conditional Logic's, not a career flag");
+    assert!(
+        !s.state.career.flags.contains(crate::modules::programs::IF_FLAG),
+        "Conditional Logic's, not a career flag"
+    );
     assert_eq!(s.state.tick, 0);
 }
 
@@ -147,10 +150,7 @@ fn golden_game() {
     let c = &s.state.career;
     assert!(c.completed_quests.contains("qfirst_shipment"), "the golden game ships");
     assert!(c.retirements >= 1, "the golden game retires");
-    assert_eq!(
-        (RULES_REVISION, s.state.fingerprint().as_str()),
-        (GOLDEN_REVISION, GOLDEN_FINGERPRINT)
-    );
+    assert_eq!((RULES_REVISION, s.state.fingerprint().as_str()), (GOLDEN_REVISION, GOLDEN_FINGERPRINT));
     assert_eq!(content_hash(), GOLDEN_CONTENT_HASH);
     assert_eq!(baseline().hash(), GOLDEN_CONFIG_HASH);
 }
@@ -190,7 +190,9 @@ fn golden_game_runs_its_condition_program() {
     let why = "the golden script never ran its guard program: read it with hh-sim run --policy script --scenario golden_start";
     assert!(readings.contains(&Reading::FreeProcessors.describe()), "{readings:?}: {why}");
     assert!(readings.contains(&Reading::IdlePads.describe()), "{readings:?}: {why}");
-    for (line, outcomes) in [(0, &[O::True, O::False][..]), (1, &[O::Ran]), (2, &[O::True, O::False]), (3, &[O::Ran, O::Done])] {
+    for (line, outcomes) in
+        [(0, &[O::True, O::False][..]), (1, &[O::Ran]), (2, &[O::True, O::False]), (3, &[O::Ran, O::Done])]
+    {
         for &o in outcomes {
             assert!(has(line, o), "line {line} never {o:?}: {seen:?}");
         }
@@ -213,14 +215,8 @@ fn wasm_smoke_expects_the_golden_constants() {
         smoke.contains(&format!("'{GOLDEN_FINGERPRINT}'")),
         "scripts/wasm-smoke.mjs holds another golden fingerprint"
     );
-    assert!(
-        smoke.contains(&format!("'{GOLDEN_CONTENT_HASH}'")),
-        "scripts/wasm-smoke.mjs holds another content hash"
-    );
-    assert!(
-        smoke.contains(&format!("'{GOLDEN_CONFIG_HASH}'")),
-        "scripts/wasm-smoke.mjs holds another config hash"
-    );
+    assert!(smoke.contains(&format!("'{GOLDEN_CONTENT_HASH}'")), "scripts/wasm-smoke.mjs holds another content hash");
+    assert!(smoke.contains(&format!("'{GOLDEN_CONFIG_HASH}'")), "scripts/wasm-smoke.mjs holds another config hash");
     assert!(
         smoke.contains(&format!("GOLDEN_REVISION = {GOLDEN_REVISION};")),
         "scripts/wasm-smoke.mjs holds another golden revision"

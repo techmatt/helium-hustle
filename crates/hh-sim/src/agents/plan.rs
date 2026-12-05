@@ -23,7 +23,6 @@ pub fn econ_arc() -> Result<Plan, String> {
     serde_json::from_str(ECON_ARC_JSON).map_err(|e| format!("plan={ECON_ARC}: {e}"))
 }
 
-
 /// A plan: phases in order; the current phase is the last whose landmark is met.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -194,7 +193,8 @@ mod tests {
         let p = econ_arc().unwrap();
         assert_eq!(p, p.clone().normalized(), "a shadowed phase in {:?}", p.note);
         for ph in &p.phases {
-            let ok = ph.from == "start" || ["quest:", "research:", "project:", "building:", "run:"].iter().any(|k| ph.from.starts_with(k));
+            let ok = ph.from == "start"
+                || ["quest:", "research:", "project:", "building:", "run:"].iter().any(|k| ph.from.starts_with(k));
             assert!(ok, "landmark {:?}", ph.from);
         }
     }

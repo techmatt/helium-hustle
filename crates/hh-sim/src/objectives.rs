@@ -101,7 +101,12 @@ pub fn run(path: &str, text: &str, config: &Config, seed: u64, max_ticks: u64) -
     let allowed = Allowed {
         buildings: Some(sc.available_actions.buildings.iter().map(|b| port_id(b)).collect()),
         commands: Some(
-            sc.available_actions.commands.iter().map(|c| port_id(c)).chain(ADDED.iter().map(|c| c.to_string())).collect(),
+            sc.available_actions
+                .commands
+                .iter()
+                .map(|c| port_id(c))
+                .chain(ADDED.iter().map(|c| c.to_string()))
+                .collect(),
         ),
     };
     let mut s = Session::new(config, seed, None)?;
@@ -129,7 +134,13 @@ pub fn run(path: &str, text: &str, config: &Config, seed: u64, max_ticks: u64) -
         let [lo, hi] = o.target;
         let line = match hit.get(&o.id) {
             Some(&k) => {
-                let mark = if (lo..=hi).contains(&k) { "in" } else if k < lo { "early" } else { "late" };
+                let mark = if (lo..=hi).contains(&k) {
+                    "in"
+                } else if k < lo {
+                    "early"
+                } else {
+                    "late"
+                };
                 format!("{k:>6}  [{lo}, {hi}] {mark}")
             }
             None => format!("{:>6}  [{lo}, {hi}] not hit", "-"),

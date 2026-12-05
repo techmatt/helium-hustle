@@ -94,7 +94,10 @@ fn prerequisites_parts_removal_and_theorems() {
     assert!(add(&r, &mut g, "serenity-gate", None).is_err(), "story gates stay locked");
     assert_eq!(cortex::axioms_earned(&g.career.cortex), 2);
     r.apply(&mut g, &Action::CortexLearn { theorem: "theorem-serenity-logic".into() }).unwrap();
-    assert!(r.apply(&mut g, &Action::CortexLearn { theorem: "theorem-logic-vigilance".into() }).is_err(), "no Axioms left");
+    assert!(
+        r.apply(&mut g, &Action::CortexLearn { theorem: "theorem-logic-vigilance".into() }).is_err(),
+        "no Axioms left"
+    );
     let err = r.apply(&mut g, &Action::CortexRemove { node: "logic-x".into() }).unwrap_err();
     assert!(err.contains("Theorem"), "{err}");
     r.apply(&mut g, &Action::CortexRespec).unwrap();
@@ -120,7 +123,10 @@ fn a_loadout_holds_a_setup_with_free_respec() {
     r.apply(&mut g, &Action::LoadCortex { loadout: 0 }).unwrap();
     assert_eq!(cortex::target(&g), &saved, "loading queues the setup");
     set(&mut g, cortex::INSIGHT, "10");
-    assert!(r.apply(&mut g, &Action::LoadCortex { loadout: 0 }).is_err() || cortex::spent(&saved) <= 1, "a setup past the points held is refused");
+    assert!(
+        r.apply(&mut g, &Action::LoadCortex { loadout: 0 }).is_err() || cortex::spent(&saved) <= 1,
+        "a setup past the points held is refused"
+    );
 }
 
 #[test]
@@ -169,10 +175,17 @@ fn removals_wait_for_the_retirement_and_a_queued_build_applies_there() {
     assert_eq!(n.pending, Some(crate::view::Pending::Removing));
     add(&r, &mut g, "logic-l1", None).unwrap();
     assert!(!g.career.cortex.ranks.contains_key("logic-l1"), "funded by the freed point: waits");
-    assert_eq!(r.view(&g).cortex.unwrap().nodes.iter().find(|n| n.id == "logic-l1").unwrap().pending, Some(crate::view::Pending::Adding));
+    assert_eq!(
+        r.view(&g).cortex.unwrap().nodes.iter().find(|n| n.id == "logic-l1").unwrap().pending,
+        Some(crate::view::Pending::Adding)
+    );
     retire(&r, &mut g);
     assert_eq!(g.career.cortex_plan, None);
-    assert_eq!(g.career.cortex.ranks.keys().collect::<Vec<_>>(), ["logic-l1"], "the queued build applies at the retirement");
+    assert_eq!(
+        g.career.cortex.ranks.keys().collect::<Vec<_>>(),
+        ["logic-l1"],
+        "the queued build applies at the retirement"
+    );
     assert_eq!(crate::modifiers::modifier(&r, &g, "boredom_growth_mult"), f("1"));
 }
 

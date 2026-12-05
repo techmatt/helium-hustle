@@ -289,8 +289,15 @@ fn editing_a_program_keeps_its_pointer_on_its_instruction() {
     assert_eq!(at(&g), (1, 0));
     // Origins must match the lines, each old line at most once.
     assert!(r.apply(&mut g, &Action::EditProgram { program: 0, entries: vec![a.clone()], from: vec![] }).is_err());
-    assert!(r.apply(&mut g, &Action::EditProgram { program: 0, entries: vec![a.clone(), a.clone()], from: vec![Some(0), Some(0)] }).is_err());
-    assert!(r.apply(&mut g, &Action::EditProgram { program: 0, entries: vec![a.clone()], from: vec![Some(5)] }).is_err());
+    assert!(r
+        .apply(
+            &mut g,
+            &Action::EditProgram { program: 0, entries: vec![a.clone(), a.clone()], from: vec![Some(0), Some(0)] }
+        )
+        .is_err());
+    assert!(r
+        .apply(&mut g, &Action::EditProgram { program: 0, entries: vec![a.clone()], from: vec![Some(5)] })
+        .is_err());
     // set_program still restarts it.
     put(&r, &mut g, three).unwrap();
     assert_eq!(at(&g), (0, 0));
@@ -513,7 +520,9 @@ fn a_project_funded_past_the_stock_counts_its_rate_as_demand() {
     let p = crate::content::content()
         .projects
         .iter()
-        .find(|p| p.costs.contains_key("credits") && matches!(p.unlock, crate::content::Condition::ProjectEnabled { .. }))
+        .find(|p| {
+            p.costs.contains_key("credits") && matches!(p.unlock, crate::content::Condition::ProjectEnabled { .. })
+        })
         .expect("an event-unlocked project costs credits");
     g.run.enabled_projects.insert(p.id.clone());
     set(&mut g, "credits", "0");
@@ -552,7 +561,8 @@ fn set_program_refuses_what_the_language_does_not_allow() {
     let boredom = one(clause(Reading::Percent { resource: "boredom".into() }, Cmp::Gt, "1"));
     put(&r, &mut g, vec![when(cond), Entry::new(Op::BuyLand {}).indent(), when(boredom)]).unwrap();
     // The unit toggle: a capped stock, boredom too, may read its amount.
-    put(&r, &mut g, vec![when(one(amount("energy", Cmp::Gt, "1"))), when(one(amount("boredom", Cmp::Gt, "1")))]).unwrap();
+    put(&r, &mut g, vec![when(one(amount("energy", Cmp::Gt, "1"))), when(one(amount("boredom", Cmp::Gt, "1")))])
+        .unwrap();
 }
 
 #[test]
@@ -572,7 +582,10 @@ fn a_capped_amount_reads_the_stock_up_to_its_cap() {
     for (cmp, holds) in [(Cmp::Gt, false), (Cmp::Lt, false), (Cmp::Ge, true), (Cmp::Le, true)] {
         assert_eq!(programs::clause_holds(&r, &g, &amount("energy", cmp, "40")), holds, "{cmp:?}");
     }
-    assert_eq!(programs::reading(&r, &g, &Reading::Percent { resource: "energy".into() }), Some(f("40") / cap * f("100")));
+    assert_eq!(
+        programs::reading(&r, &g, &Reading::Percent { resource: "energy".into() }),
+        Some(f("40") / cap * f("100"))
+    );
 }
 
 #[test]
@@ -663,7 +676,10 @@ fn a_line_is_json_with_an_op_tag() {
     ] {
         assert!(serde_json::from_str::<Entry>(bad).is_err(), "{bad}");
     }
-    assert_eq!(serde_json::from_str::<Entry>(r#"{"op":"build","building":"solar_panel"}"#).unwrap(), build("solar_panel", None));
+    assert_eq!(
+        serde_json::from_str::<Entry>(r#"{"op":"build","building":"solar_panel"}"#).unwrap(),
+        build("solar_panel", None)
+    );
     let a: Action = serde_json::from_str(
         r#"{"type":"set_program","program":0,"entries":[{"op":"if","when":{"first":{"reading":{"kind":"amount","resource":"credits"},"cmp":"gt","value":"5"},"rest":null}},{"op":"buy_land","indented":true}]}"#,
     )
@@ -671,13 +687,18 @@ fn a_line_is_json_with_an_op_tag() {
     let Action::SetProgram { entries, .. } = a else { panic!() };
     assert_eq!(entries[1], Entry::new(Op::BuyLand {}).indent());
     // Gone: `wait until`, a reading on the right side, comparators but the four.
-    let clause = |rest: &str| format!(r#"{{"op":"if","when":{{"first":{{"reading":{{"kind":"amount","resource":"credits"}},{rest}}},"rest":null}}}}"#);
+    let clause = |rest: &str| {
+        format!(
+            r#"{{"op":"if","when":{{"first":{{"reading":{{"kind":"amount","resource":"credits"}},{rest}}},"rest":null}}}}"#
+        )
+    };
     assert!(serde_json::from_str::<Entry>(&clause(r#""cmp":"gt","value":"5""#)).is_ok());
     for bad in [
         clause(r#""cmp":"eq","value":"5""#),
         clause(r#""cmp":"above","value":"5""#),
         clause(r#""cmp":"gt","value":"5","against":{"kind":"land_price"}"#),
-        r#"{"op":"wait_until","when":{"first":{"reading":{"kind":"free_land"},"cmp":"lt","value":"1"},"rest":null}}"#.to_string(),
+        r#"{"op":"wait_until","when":{"first":{"reading":{"kind":"free_land"},"cmp":"lt","value":"1"},"rest":null}}"#
+            .to_string(),
     ] {
         assert!(serde_json::from_str::<Entry>(&bad).is_err(), "{bad}");
     }

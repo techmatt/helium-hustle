@@ -41,7 +41,8 @@ pub enum Case {
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Rule {
     /// While the objective is a rank or a project, no export line: the processors earn.
-    NoExportForRankOrProject,}
+    NoExportForRankOrProject,
+}
 
 /// The table.
 pub const CASES: &[Case] = &[
@@ -114,10 +115,13 @@ pub fn introspect() -> Option<(&'static str, i64)> {
 
 /// The order free talent points go in.
 pub fn cortex_path() -> &'static [&'static str] {
-    CASES.iter().find_map(|c| match c {
-        Case::Cortex { path, .. } => Some(*path),
-        _ => None,
-    }).unwrap_or(&[])
+    CASES
+        .iter()
+        .find_map(|c| match c {
+            Case::Cortex { path, .. } => Some(*path),
+            _ => None,
+        })
+        .unwrap_or(&[])
 }
 
 /// Whether the bit of everything skips `building`.
@@ -143,7 +147,9 @@ pub fn table() -> String {
             Case::Project { id, why } => format!("fund {id} first: {why}"),
             Case::Earner { command, why } => format!("earn by {command}: {why}"),
             Case::Rule { rule, why } => format!("rule {rule:?}: {why}"),
-            Case::Introspect { command, share, why } => format!("run {command} for {share}% of the earning steps (rounded down): {why}"),
+            Case::Introspect { command, share, why } => {
+                format!("run {command} for {share}% of the earning steps (rounded down): {why}")
+            }
             Case::Cortex { path, why } => format!("cortex points along {}: {why}", path.join(", ")),
         })
         .collect::<Vec<_>>()
@@ -159,14 +165,20 @@ mod tests {
         let c = hh_core::content::content();
         for case in super::CASES {
             match case {
-                super::Case::Stock { res, .. } | super::Case::MakeOnceShipping { res, .. } => assert!(c.resources.iter().any(|r| r.id == *res), "{res}"),
-                super::Case::Skip { building, .. } | super::Case::Never { building, .. } => assert!(c.building(building).is_some(), "{building}"),
+                super::Case::Stock { res, .. } | super::Case::MakeOnceShipping { res, .. } => {
+                    assert!(c.resources.iter().any(|r| r.id == *res), "{res}")
+                }
+                super::Case::Skip { building, .. } | super::Case::Never { building, .. } => {
+                    assert!(c.building(building).is_some(), "{building}")
+                }
                 super::Case::Research { id, .. } => assert!(c.research.iter().any(|r| r.id == *id), "{id}"),
                 super::Case::Project { id, .. } => assert!(c.projects.iter().any(|p| p.id == *id), "{id}"),
                 super::Case::Earner { command, .. } => assert!(c.command(command).is_some(), "{command}"),
                 super::Case::Rule { .. } => {}
                 super::Case::Introspect { command, .. } => assert!(c.command(command).is_some(), "{command}"),
-                super::Case::Cortex { path, .. } => assert!(path.iter().all(|n| c.cortex.node(n).is_some()), "{path:?}"),
+                super::Case::Cortex { path, .. } => {
+                    assert!(path.iter().all(|n| c.cortex.node(n).is_some()), "{path:?}")
+                }
             }
         }
     }

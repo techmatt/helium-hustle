@@ -88,12 +88,7 @@ struct StreamJson {
 impl Serialize for Stream {
     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
         let seed: String = self.0.get_seed().iter().map(|b| format!("{b:02x}")).collect();
-        StreamJson {
-            seed,
-            stream: self.0.get_stream(),
-            word_pos: self.0.get_word_pos(),
-        }
-        .serialize(s)
+        StreamJson { seed, stream: self.0.get_stream(), word_pos: self.0.get_word_pos() }.serialize(s)
     }
 }
 
@@ -105,8 +100,8 @@ impl<'de> Deserialize<'de> for Stream {
         }
         let mut seed = [0u8; 32];
         for (i, b) in seed.iter_mut().enumerate() {
-            *b = u8::from_str_radix(&j.seed[2 * i..2 * i + 2], 16)
-                .map_err(|_| D::Error::custom("rng seed: bad hex"))?;
+            *b =
+                u8::from_str_radix(&j.seed[2 * i..2 * i + 2], 16).map_err(|_| D::Error::custom("rng seed: bad hex"))?;
         }
         let mut rng = ChaCha8Rng::from_seed(seed);
         rng.set_stream(j.stream);

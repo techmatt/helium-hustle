@@ -79,7 +79,8 @@ pub fn tables(games: &[Value], ms: &Milestones) -> String {
         let _ = writeln!(t, "| {} | {} | {} |", who(g), g["seed"], cells.join(" | "));
     }
     let _ = writeln!(t, "\n## Career at the end\n");
-    let _ = writeln!(t, "| Player | Seed | Ret | Ticks | Best ranks | Projects | Quests | Sub-objectives | Achievements |");
+    let _ =
+        writeln!(t, "| Player | Seed | Ret | Ticks | Best ranks | Projects | Quests | Sub-objectives | Achievements |");
     let _ = writeln!(t, "|---|---|---|---|---|---|---|---|---|");
     let list = |v: &Value| {
         let xs: Vec<&str> = v.as_array().into_iter().flatten().filter_map(Value::as_str).collect();
@@ -87,12 +88,8 @@ pub fn tables(games: &[Value], ms: &Milestones) -> String {
     };
     let count = |v: &Value| v.as_array().map_or(0, Vec::len);
     for g in games {
-        let ranks: Vec<String> = g["best_ranks"]
-            .as_object()
-            .into_iter()
-            .flatten()
-            .map(|(axis, r)| format!("{axis} {r}"))
-            .collect();
+        let ranks: Vec<String> =
+            g["best_ranks"].as_object().into_iter().flatten().map(|(axis, r)| format!("{axis} {r}")).collect();
         let _ = writeln!(
             t,
             "| {} | {} | {} | {} | {} | {} | {} | {} | {} |",

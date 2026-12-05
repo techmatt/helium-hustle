@@ -195,16 +195,10 @@ pub fn scenarios() -> &'static [Scenario] {
     S.get_or_init(|| {
         let list: Vec<Scenario> = FILES
             .iter()
-            .map(|(f, text)| {
-                Scenario::from_json(text).unwrap_or_else(|e| panic!("scenarios/{f}: {e}"))
-            })
+            .map(|(f, text)| Scenario::from_json(text).unwrap_or_else(|e| panic!("scenarios/{f}: {e}")))
             .collect();
         for (i, s) in list.iter().enumerate() {
-            assert!(
-                !list[..i].iter().any(|t| t.name == s.name),
-                "scenarios: duplicate name {:?}",
-                s.name
-            );
+            assert!(!list[..i].iter().any(|t| t.name == s.name), "scenarios: duplicate name {:?}", s.name);
         }
         list
     })

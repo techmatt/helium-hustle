@@ -2,8 +2,7 @@
 //! prints; every rule is `hh-core`'s.
 
 use hh_core::{
-    content_hash, play, scenario, scenarios, Config, Policy, Record, Scenario, Session,
-    RULES_REVISION, VERSION,
+    content_hash, play, scenario, scenarios, Config, Policy, Record, Scenario, Session, RULES_REVISION, VERSION,
 };
 use std::fmt::Write as _;
 
@@ -21,9 +20,9 @@ pub mod live;
 pub mod milestones;
 pub mod objectives;
 pub mod params;
-pub mod pool;
 pub mod playlog;
 pub mod playrecord;
+pub mod pool;
 pub mod readout;
 pub mod strategize;
 pub mod summary;
@@ -217,11 +216,7 @@ fn parse(args: &[String]) -> Result<Opts, Fail> {
     };
     let mut it = args.iter();
     while let Some(a) = it.next() {
-        let mut val = |name: &str| {
-            it.next()
-                .cloned()
-                .ok_or_else(|| Fail::Usage(format!("{name} needs a value")))
-        };
+        let mut val = |name: &str| it.next().cloned().ok_or_else(|| Fail::Usage(format!("{name} needs a value")));
         if a.starts_with("--") {
             o.given.push(a.clone());
         }
@@ -237,14 +232,10 @@ fn parse(args: &[String]) -> Result<Opts, Fail> {
                 o.ticks_given = true;
             }
             "--policy" => o.policy = Policy::parse(&val("--policy")?).map_err(Fail::Usage)?,
-            "--scenario" => {
-                o.scenario = Some(scenario(&val("--scenario")?).map_err(Fail::Usage)?.clone())
-            }
+            "--scenario" => o.scenario = Some(scenario(&val("--scenario")?).map_err(Fail::Usage)?.clone()),
             "--scenario-file" => {
                 let f = val("--scenario-file")?;
-                o.scenario = Some(
-                    Scenario::from_json(&read(&f)?).map_err(|e| Fail::Usage(format!("{f}: {e}")))?,
-                );
+                o.scenario = Some(Scenario::from_json(&read(&f)?).map_err(|e| Fail::Usage(format!("{f}: {e}")))?);
             }
             "--save" => o.save = Some(val("--save")?),
             "--json" => o.json = true,
@@ -302,10 +293,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             ))
         }
         "gates" => Ok(gates::run()),
-        "scenarios" => Ok(scenarios()
-            .iter()
-            .map(|s| format!("{}: {}\n", s.name, s.description))
-            .collect()),
+        "scenarios" => Ok(scenarios().iter().map(|s| format!("{}: {}\n", s.name, s.description)).collect()),
         "objectives" => {
             let [path] = o.rest.as_slice() else {
                 return usage("objectives: give one scenario file");

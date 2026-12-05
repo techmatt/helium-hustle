@@ -19,12 +19,42 @@ pub static DEF: ModuleDef = ModuleDef {
     variants: &[VariantDef {
         name: "arc1",
         params: &[
-            param("credits_bonus_fraction", K::Fx, Some(("0", "10")), "starting credits: this fraction of the best run's credits earned (whole credits)"),
-            param("boredom_resilience_base", K::Fx, Some(("0.000001", "1")), "boredom growth multiplier per resilience period of the longest run"),
-            param("boredom_resilience_period", K::Fx, Some(("1", "1000000")), "days of the longest run per resilience step"),
-            param("gap_days", K::Int, Some(("0", "100000")), "days of the retirement gap, simulated day by day (slow systems only)"),
-            param("buy_power_peak_threshold", K::Fx, Some(("0", "1000000")), "peak energy production per day above which Buy Power scales"),
-            param("buy_power_per_energy", K::Fx, Some(("0", "10")), "Buy Power scaling per unit of peak production over the threshold"),
+            param(
+                "credits_bonus_fraction",
+                K::Fx,
+                Some(("0", "10")),
+                "starting credits: this fraction of the best run's credits earned (whole credits)",
+            ),
+            param(
+                "boredom_resilience_base",
+                K::Fx,
+                Some(("0.000001", "1")),
+                "boredom growth multiplier per resilience period of the longest run",
+            ),
+            param(
+                "boredom_resilience_period",
+                K::Fx,
+                Some(("1", "1000000")),
+                "days of the longest run per resilience step",
+            ),
+            param(
+                "gap_days",
+                K::Int,
+                Some(("0", "100000")),
+                "days of the retirement gap, simulated day by day (slow systems only)",
+            ),
+            param(
+                "buy_power_peak_threshold",
+                K::Fx,
+                Some(("0", "1000000")),
+                "peak energy production per day above which Buy Power scales",
+            ),
+            param(
+                "buy_power_per_energy",
+                K::Fx,
+                Some(("0", "10")),
+                "Buy Power scaling per unit of peak production over the threshold",
+            ),
         ],
         rng: &[],
     }],
@@ -161,17 +191,10 @@ fn close_run(r: &Rules, g: &mut GameState, forced: bool) {
     let s = g.run.stats.clone();
     let day = g.run.day;
     g.note(if forced { "forced_retirement" } else { "retired" }, "");
-    let ideology_ranks = crate::content::AXES
-        .iter()
-        .map(|&a| (a.to_string(), super::ideology::rank(r, g, a)))
-        .collect();
-    g.career.last_run = Some(crate::state::LastRun {
-        run: g.career.run_number,
-        days: day,
-        forced,
-        stats: s.clone(),
-        ideology_ranks,
-    });
+    let ideology_ranks =
+        crate::content::AXES.iter().map(|&a| (a.to_string(), super::ideology::rank(r, g, a))).collect();
+    g.career.last_run =
+        Some(crate::state::LastRun { run: g.career.run_number, days: day, forced, stats: s.clone(), ideology_ranks });
     let c = &mut g.career;
     c.lifetime.credits_earned = c.lifetime.credits_earned.saturating_add(s.credits_earned);
     c.lifetime.shipments += s.shipments;

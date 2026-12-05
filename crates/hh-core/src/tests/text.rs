@@ -62,7 +62,10 @@ fn text_reads_every_form_and_round_trips() {
     assert!(red.is_empty(), "{red:?}");
     assert_eq!(p.lines.len(), L5.split('\n').count());
     assert_eq!(p.entries[0].op, Op::Note { text: "Program 1: build and seat processors".into() });
-    assert_eq!(p.entries[3].op, Op::Act { verb: Verb::AssignProcessors, target: None, tab: Some(2), amount: Some(Amount::N(1)) });
+    assert_eq!(
+        p.entries[3].op,
+        Op::Act { verb: Verb::AssignProcessors, target: None, tab: Some(2), amount: Some(Amount::N(1)) }
+    );
     assert_eq!(p.entries[8].op, Op::Command { command: "cloud_compute".into(), count: 10 });
     assert!(p.entries[8].indented && !p.entries[9].indented);
     // Written and read again: the same lines, and the text is a fixed point.
@@ -79,7 +82,8 @@ fn text_reads_every_form_and_round_trips() {
 
 #[test]
 fn every_verb_round_trips() {
-    let act = |verb, target: Option<&str>, tab, amount| Op::Act { verb, target: target.map(str::to_string), tab, amount };
+    let act =
+        |verb, target: Option<&str>, tab, amount| Op::Act { verb, target: target.map(str::to_string), tab, amount };
     let ops = [
         act(Verb::LaunchPads, Some("he3"), None, None),
         act(Verb::LoadPads, None, None, None),
@@ -157,14 +161,21 @@ fn a_repeat_count_leads_and_a_trailing_number_is_an_argument() {
     assert!(parse_op("0x idle").is_err());
     assert!(parse_op("4x castle").is_err());
     // Verbs keep their trailing argument.
-    assert_eq!(parse_op("pause data center 1").unwrap(), Op::Act { verb: Verb::Pause, target: Some("data_center".into()), tab: None, amount: Some(Amount::N(1)) });
+    assert_eq!(
+        parse_op("pause data center 1").unwrap(),
+        Op::Act { verb: Verb::Pause, target: Some("data_center".into()), tab: None, amount: Some(Amount::N(1)) }
+    );
 }
 
 #[test]
 fn red_lines_say_why_and_stay_as_unparsed_lines() {
     let r = rules();
     let g = open(&r);
-    let p = parse(&r, &g, "if energy\nbuild castle\n  idle\nlaunch pads all # go\nif free land > 5%\nfrobnicate 3\n\n  # a note\n");
+    let p = parse(
+        &r,
+        &g,
+        "if energy\nbuild castle\n  idle\nlaunch pads all # go\nif free land > 5%\nfrobnicate 3\n\n  # a note\n",
+    );
     let st: Vec<_> = p.lines.iter().map(|l| l.status).collect();
     assert_eq!(st, ["red", "red", "red", "red", "red", "red", "blank", "note", "blank"]);
     for l in &p.lines[..6] {
@@ -217,7 +228,10 @@ fn else_reads_writes_and_says_why_where_it_cant_stand() {
     assert_eq!(red("else\n").as_deref(), Some("an else needs an if before it"));
     assert_eq!(red("if free land > 0\nelse\nelse\n").as_deref(), Some("an if has one else"));
     assert_eq!(red("if free land > 0\n  idle\n  else\n").as_deref(), Some("an else can't sit inside an if"));
-    assert_eq!(red("if free land > 0\nelse if credits > 1\n").as_deref(), Some("no else if: an else's body holds no if"));
+    assert_eq!(
+        red("if free land > 0\nelse if credits > 1\n").as_deref(),
+        Some("no else if: an else's body holds no if")
+    );
     assert_eq!(red("if free land > 0\nelse\n  if credits > 1\n").as_deref(), Some("an if can't sit inside another if"));
     assert!(red("if free land > 0\nelse idle\n").is_some());
     // A red else's body lines are red too: nothing above them opens a block.

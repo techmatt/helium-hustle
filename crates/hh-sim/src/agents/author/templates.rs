@@ -79,7 +79,14 @@ pub(super) fn hand_plan(
 /// The main program for longer gaps: a standing cycle that ships and earns
 /// unattended. It earns before it spends, so a cycle started broke still pays
 /// its way.
-pub(super) fn standing_cycle(v: &View, pads: &[&PadView], target: Option<&str>, filler: &str, loads: u32, gap: u64) -> Vec<Entry> {
+pub(super) fn standing_cycle(
+    v: &View,
+    pads: &[&PadView],
+    target: Option<&str>,
+    filler: &str,
+    loads: u32,
+    gap: u64,
+) -> Vec<Entry> {
     let e = Entry::command;
     let mut lines = Vec::new();
     let shipping = pads.first().filter(|_| command_unlocked(v, roles::load()));
@@ -120,7 +127,8 @@ pub(super) fn sustain_dreamers(v: &View, total: u32, tool: &str) -> u32 {
     let cmds = Fx::from_int(i64::from(total)).mul_ratio(1, 5);
     // Over the tool's relief a step as the view gives it (191: Theorize's 0.4 takes
     // many processors where Dream's 2 takes one).
-    let relief = v.commands.iter().find(|c| c.id == tool).map_or(Fx::ZERO, |c| -c.boredom).max(Fx::ONE.mul_ratio(1, 10));
+    let relief =
+        v.commands.iter().find(|c| c.id == tool).map_or(Fx::ZERO, |c| -c.boredom).max(Fx::ONE.mul_ratio(1, 10));
     ((v.boredom.rate + cmds) / relief).floor_int() as u32 + 1 + u32::from(two)
 }
 
@@ -161,11 +169,13 @@ pub(super) fn construction(v: &View, b: &hh_core::view::BuildingView, filler: &s
     }
     let credits = credits_price(b);
     // The other input furthest from its price (as a share of it).
-    let other = b
-        .cost
-        .iter()
-        .filter(|(res, _)| res.as_str() != "credits")
-        .min_by_key(|(res, &need)| if need > Fx::ZERO { (amount(v, res) / need).steps() } else { i64::MAX });
+    let other = b.cost.iter().filter(|(res, _)| res.as_str() != "credits").min_by_key(|(res, &need)| {
+        if need > Fx::ZERO {
+            (amount(v, res) / need).steps()
+        } else {
+            i64::MAX
+        }
+    });
     let rest = other.map(|(res, &need)| stock_at_least(v, res, need));
     lines.push(when(stock_at_least(v, "credits", credits), rest));
     lines.push(Entry::new(Op::Build { building: b.id.to_string(), up_to: Some(b.owned + 1) }).indent());
@@ -290,7 +300,11 @@ pub(super) fn ship_cycle(v: &View, filler: &str, ship_loads: i64, fill: u32) -> 
 /// The Dream watch: dream at `dream_at`% of boredom's cap or more, else the
 /// filler × `fill`.
 pub(super) fn dream_watch(dream_at: i64, filler: &str, fill: u32) -> Vec<Entry> {
-    let at = Clause { reading: Reading::Percent { resource: "boredom".to_string() }, cmp: Cmp::Gt, value: Fx::from_int(dream_at) - Fx::EPSILON };
+    let at = Clause {
+        reading: Reading::Percent { resource: "boredom".to_string() },
+        cmp: Cmp::Gt,
+        value: Fx::from_int(dream_at) - Fx::EPSILON,
+    };
     vec![when(at, None), Entry::command(roles::dream(), 1).indent(), Entry::command(filler, fill)]
 }
 
@@ -312,11 +326,7 @@ pub(super) fn build_order_program(v: &View, order: &[(String, u32, Vec<Bridge>)]
     // The config's `max_entries`.
     let max_lines = v.max_program_lines;
     let mut lines = Vec::new();
-    let land = order
-        .iter()
-        .filter_map(|(id, _, _)| v.building(id).map(|b| b.land))
-        .max()
-        .unwrap_or(0);
+    let land = order.iter().filter_map(|(id, _, _)| v.building(id).map(|b| b.land)).max().unwrap_or(0);
     if land > 0 {
         // A short `buy land` fails, a step: no credits clause, as the land
         // price moves with every purchase.

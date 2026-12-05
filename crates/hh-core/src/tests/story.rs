@@ -72,7 +72,8 @@ fn act_1_reads_1_1_to_1_6() {
     );
     // Each act numbers from 1. Act 2's chain holds only what the player must achieve (258):
     // no "reach a year" quest, no quest met by the arrival itself.
-    let act2: Vec<&str> = c.events.iter().filter(|e| e.is_chain() && c.act_of(&e.id) == Some(2)).map(|e| e.title.as_str()).collect();
+    let act2: Vec<&str> =
+        c.events.iter().filter(|e| e.is_chain() && c.act_of(&e.id) == Some(2)).map(|e| e.title.as_str()).collect();
     assert_eq!(
         act2,
         [
@@ -84,7 +85,11 @@ fn act_1_reads_1_1_to_1_6() {
         ]
     );
     for e in c.events.iter().filter(|e| e.is_chain() && c.act_of(&e.id) == Some(2)) {
-        assert!(!matches!(e.condition, crate::content::Condition::CalendarYear { .. }), "{}: a year is a scene, not a quest", e.id);
+        assert!(
+            !matches!(e.condition, crate::content::Condition::CalendarYear { .. }),
+            "{}: a year is a scene, not a quest",
+            e.id
+        );
     }
     // A reward line lists only real grants: none for a quest that grants nothing, and
     // panels aren't rewards (1.6 opens the Timeline and Earth Tech unlisted; 136).
@@ -151,7 +156,8 @@ fn research_groups_reveal_by_this_runs_triggers() {
     for q in ["qpower_boot_sequence", "qfirst_shipment", "qfull_load", "qtrade"] {
         g.career.completed_quests.insert(q.into());
     }
-    for id in ["regolith_processing", "liquid_cooling", "market_awareness", "propellant_synthesis", "basic_blueprints"] {
+    for id in ["regolith_processing", "liquid_cooling", "market_awareness", "propellant_synthesis", "basic_blueprints"]
+    {
         g.career.researched.insert(id.into());
     }
     g.career.flags.insert("speculators_seen".into());
@@ -390,7 +396,11 @@ fn playtest_batch_1_reads_as_ruled() {
     let v = r.view(&g);
     let q = v.quest.as_ref().unwrap();
     assert_eq!((q.id, q.kind, q.beat), ("qtrade", "trade_credits", Some("1.4")));
-    assert!(!q.title.contains("peculator") && !q.goal.contains("peculator") && q.story.iter().all(|s| !s.contains("peculator")));
+    assert!(
+        !q.title.contains("peculator")
+            && !q.goal.contains("peculator")
+            && q.story.iter().all(|s| !s.contains("peculator"))
+    );
     assert!(v.markets.iter().all(|m| m.speculators.is_none()));
     assert!(!g.run.enabled_panels.contains("adversaries"));
     // 1.4 counts this run's launch pay only (trade_counts_the_whole_run).
@@ -402,7 +412,8 @@ fn playtest_batch_1_reads_as_ruled() {
     // 2026-11-27, 130), and 1.c hangs beside Friends in High Places.
     assert!(g.run.enabled_panels.contains("projects"));
     let v = r.view(&g);
-    let open: Vec<_> = v.projects.iter().filter(|p| p.unlocked).map(|p| (p.id, p.costs["credits"], p.costs["science"])).collect();
+    let open: Vec<_> =
+        v.projects.iter().filter(|p| p.unlocked).map(|p| (p.id, p.costs["credits"], p.costs["science"])).collect();
     assert_eq!(
         open,
         [
@@ -425,7 +436,11 @@ fn playtest_batch_1_reads_as_ruled() {
     r.apply(&mut g, &Action::Retire).unwrap();
     assert_eq!(g.career.run_number, 2);
     let open = |g: &GameState| r.view(g).projects.into_iter().filter(|p| p.unlocked).map(|p| p.id).collect::<Vec<_>>();
-    assert_eq!(open(&g), ["blueprint_archive", "foundation_grant", "lunar_cartography", "conditional_logic"], "from day 0");
+    assert_eq!(
+        open(&g),
+        ["blueprint_archive", "foundation_grant", "lunar_cartography", "conditional_logic"],
+        "from day 0"
+    );
     assert!(g.run.enabled_panels.contains("projects"));
     r.advance(&mut g, 1);
     assert_eq!(open(&g), ["blueprint_archive", "foundation_grant", "lunar_cartography", "conditional_logic"]);
@@ -585,7 +600,11 @@ fn scene_text_carries_no_mechanics() {
     for s in c.scenes_view() {
         for l in &s.slides {
             let t = l.text.replace("Helium-3", "").replace("He-3", "").replace("HELIOS-1", "");
-            assert!(!t.contains("{rate}") && !t.bytes().any(|b| b.is_ascii_digit()), "{}: a number in its text: {t}", l.id);
+            assert!(
+                !t.contains("{rate}") && !t.bytes().any(|b| b.is_ascii_digit()),
+                "{}: a number in its text: {t}",
+                l.id
+            );
             for word in ["press ", "Press ", "click", "Click", "Reward:", "Goal:"] {
                 assert!(!t.contains(word), "{}: an instruction ({word:?}) in its text: {t}", l.id);
             }

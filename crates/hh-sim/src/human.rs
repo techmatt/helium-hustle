@@ -144,7 +144,10 @@ impl Humans {
 
     pub fn get(&self, name: &str) -> Result<&Human, String> {
         self.humans.get(name).ok_or_else(|| {
-            format!("unknown human model {name:?} (known: {})", self.humans.keys().cloned().collect::<Vec<_>>().join(", "))
+            format!(
+                "unknown human model {name:?} (known: {})",
+                self.humans.keys().cloned().collect::<Vec<_>>().join(", ")
+            )
         })
     }
 }

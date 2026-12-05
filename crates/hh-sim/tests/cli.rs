@@ -15,7 +15,8 @@ fn args(a: &[&str]) -> Vec<String> {
 #[test]
 fn run_prints_the_state_and_checks_replay() {
     let c = baseline();
-    let out = run(&args(&["run", "--config", &c, "--seed", "1", "--ticks", "365", "--policy", "greedy:every=7"])).unwrap();
+    let out =
+        run(&args(&["run", "--config", &c, "--seed", "1", "--ticks", "365", "--policy", "greedy:every=7"])).unwrap();
     assert!(out.contains("day 365") && out.contains("Solar Panel") && out.contains("replay ok"), "{out}");
 }
 
@@ -25,7 +26,8 @@ fn a_saved_record_replays() {
     let dir = format!("{}/../../out/hh-sim-tests", env!("CARGO_MANIFEST_DIR"));
     std::fs::create_dir_all(&dir).unwrap();
     let rec = format!("{dir}/scenario-record.json");
-    run(&args(&["run", "--config", &c, "--scenario", "rich", "--ticks", "50", "--policy", "greedy", "--save", &rec])).unwrap();
+    run(&args(&["run", "--config", &c, "--scenario", "rich", "--ticks", "50", "--policy", "greedy", "--save", &rec]))
+        .unwrap();
     let out = run(&args(&["replay", &rec])).unwrap();
     assert!(out.contains("tick 50"), "{out}");
     // --summary: the end state as `run` prints it.
@@ -49,12 +51,7 @@ fn objectives_play_the_reference_scenario_to_a_forced_retirement() {
     let c = baseline();
     let sc = format!("{}/../../reference/scenarios/run1_fresh.json", env!("CARGO_MANIFEST_DIR"));
     let out = run(&args(&["objectives", &sc, "--config", &c, "--seed", "1"])).unwrap();
-    for want in [
-        "first_ship",
-        "quest qpower_boot_sequence",
-        "quest qfirst_shipment",
-        "forced_retirement",
-    ] {
+    for want in ["first_ship", "quest qpower_boot_sequence", "quest qfirst_shipment", "forced_retirement"] {
         assert!(out.contains(want), "{want}: {out}");
     }
 }
@@ -163,7 +160,8 @@ impl Drop for FullView {
     }
 }
 
-const LADDER_PLAYERS: &str = "random,greedy,author=generalist:commit=1,min_gap=15,casual=generalist:commit=1,min_gap=110,handsoff";
+const LADDER_PLAYERS: &str =
+    "random,greedy,author=generalist:commit=1,min_gap=15,casual=generalist:commit=1,min_gap=110,handsoff";
 
 /// The experiment specs and [`LADDER_PLAYERS`] spell the tiers out by hand: each `author=`
 /// is medium's spec and each `casual=` casual's (`agents::medium`, `casual`), or a read
@@ -201,7 +199,11 @@ fn played(dir: &str) -> Vec<(String, u64, String)> {
         .lines()
         .map(|l| {
             let v: serde_json::Value = serde_json::from_str(l).unwrap();
-            (v["cell"]["agent"].as_str().unwrap().into(), v["seed"].as_u64().unwrap(), v["fingerprint"].as_str().unwrap().into())
+            (
+                v["cell"]["agent"].as_str().unwrap().into(),
+                v["seed"].as_u64().unwrap(),
+                v["fingerprint"].as_str().unwrap().into(),
+            )
         })
         .collect()
 }
@@ -254,7 +256,14 @@ fn the_ladder_writes_results_and_plays_the_same_games_on_both_views() {
     // `summarize` reads it back: each game's runs, milestones and career.
     let ms = root("configs/sim/milestones.json");
     let s = run(&args(&["summarize", &format!("{dir}/games.jsonl"), "--milestones", &ms])).unwrap();
-    for want in ["## Runs (10 games", "| author | 1 | 1 |", "| casual | 2 | 2 |","## Milestones", "| M1 |", "## Career at the end"] {
+    for want in [
+        "## Runs (10 games",
+        "| author | 1 | 1 |",
+        "| casual | 2 | 2 |",
+        "## Milestones",
+        "| M1 |",
+        "## Career at the end",
+    ] {
         assert!(s.contains(want), "{want}: {s}");
     }
     let full = {
@@ -294,7 +303,10 @@ fn the_handsoff_loadout_ships_and_buys_after_if_opens() {
     let loaded = runs.get(1).expect("run 2 finished");
     assert!(loaded["shipments"].as_u64().unwrap() > 0 && loaded["buildings_built"].as_u64().unwrap() > 0, "{loaded}");
     assert_eq!(v["replay_ok"], true);
-    assert_eq!(v["fingerprint"], HANDSOFF_PIN, "the hands-off player played another game (HANDSOFF_PIN's doc; `python scripts/set_pins.py` copies it)");
+    assert_eq!(
+        v["fingerprint"], HANDSOFF_PIN,
+        "the hands-off player played another game (HANDSOFF_PIN's doc; `python scripts/set_pins.py` copies it)"
+    );
 }
 
 #[test]
@@ -391,7 +403,10 @@ fn the_planners_model_holds_all_content() {
     for cmd in c.commands.iter().filter(|x| x.effect.is_none() && !x.produces.is_empty()) {
         assert!(m.recipe(&cmd.id).is_some(), "no recipe for command {}", cmd.id);
     }
-    assert!(m.recipe("fund_humanist").is_some() && m.recipe("fund_nationalist").is_none(), "only its axis's Fund counts as score");
+    assert!(
+        m.recipe("fund_humanist").is_some() && m.recipe("fund_nationalist").is_none(),
+        "only its axis's Fund counts as score"
+    );
 }
 
 /// The planner under the author (189) plays an opening on its arc plan and its record
@@ -402,12 +417,17 @@ fn the_planner_under_the_author_and_the_reference_opening_play() {
     let econ = hh_sim::agents::expert(Some(1));
     let out = run(&grid("trace", &econ, &["--seeds", "1", "--max-ticks", "150"])).unwrap();
     assert!(out.contains("replay ok"), "{out}");
-    assert!(out.contains("goal qpower_boot_sequence") && out.contains("strategy {spare steps"), "the planner's note names its goal and its strategy: {out}");
+    assert!(
+        out.contains("goal qpower_boot_sequence") && out.contains("strategy {spare steps"),
+        "the planner's note names its goal and its strategy: {out}"
+    );
     assert!(out.contains("solar_panel"), "it buys the quest's Solar Panel: {out}");
     // The tools-off player (191): the same spec with its boredom tool and Promote off.
-    let out = run(&grid("trace", &format!("{econ},tool=0,promote=0"), &["--seeds", "1", "--max-ticks", "150"])).unwrap();
+    let out =
+        run(&grid("trace", &format!("{econ},tool=0,promote=0"), &["--seeds", "1", "--max-ticks", "150"])).unwrap();
     assert!(out.contains("replay ok") && out.contains("goal qpower_boot_sequence"), "{out}");
-    let reference = hh_sim::axes::REFERENCE_SPEC.replace("configs/sim/reference_opening.json", &root("configs/sim/reference_opening.json"));
+    let reference = hh_sim::axes::REFERENCE_SPEC
+        .replace("configs/sim/reference_opening.json", &root("configs/sim/reference_opening.json"));
     let out = run(&grid("trace", &reference, &["--seeds", "1", "--max-ticks", "700"])).unwrap();
     assert!(out.contains("replay ok"), "{out}");
     for off in ["data_center x", "research_lab x", "fabricator x", "storage_depot x"] {
@@ -435,7 +455,10 @@ fn the_planner_under_the_author_is_pinned() {
     let games = std::fs::read_to_string(format!("{dir}/games.jsonl")).unwrap();
     let v: serde_json::Value = serde_json::from_str(games.lines().next().unwrap()).unwrap();
     assert_eq!(v["replay_ok"], true);
-    assert_eq!(v["fingerprint"], ECON_PIN, "the planner under the author played another game (ECON_PIN's doc; `python scripts/set_pins.py` copies it)");
+    assert_eq!(
+        v["fingerprint"], ECON_PIN,
+        "the planner under the author played another game (ECON_PIN's doc; `python scripts/set_pins.py` copies it)"
+    );
 }
 
 /// The generalist's own play, pinned (221): 1,000 days of run 1 on seed 1. A refactor of
@@ -455,7 +478,10 @@ fn the_generalist_is_pinned() {
     let games = std::fs::read_to_string(format!("{dir}/games.jsonl")).unwrap();
     let v: serde_json::Value = serde_json::from_str(games.lines().next().unwrap()).unwrap();
     assert_eq!(v["replay_ok"], true);
-    assert_eq!(v["fingerprint"], GENERALIST_PIN, "the generalist played another game (GENERALIST_PIN's doc; `python scripts/set_pins.py` copies it)");
+    assert_eq!(
+        v["fingerprint"], GENERALIST_PIN,
+        "the generalist played another game (GENERALIST_PIN's doc; `python scripts/set_pins.py` copies it)"
+    );
 }
 
 /// The committed generalists play their own axes (245: the Humanist and the Rationalist
@@ -466,9 +492,29 @@ fn the_generalist_is_pinned() {
 fn the_committed_generalists_play_their_own_axes() {
     let _v = view_lock();
     let c = baseline();
-    let out = run(&args(&["axes", "--config", &c, "--seeds", "1", "--first-seed", "3940", "--skills", "medium", "--axes", "humanist,rationalist", "--threads", "2"])).unwrap();
+    let out = run(&args(&[
+        "axes",
+        "--config",
+        &c,
+        "--seeds",
+        "1",
+        "--first-seed",
+        "3940",
+        "--skills",
+        "medium",
+        "--axes",
+        "humanist,rationalist",
+        "--threads",
+        "2",
+    ]))
+    .unwrap();
     // The case table's rows (a seed in the third column; the parity bars have none).
-    let rows: Vec<Vec<String>> = out.lines().filter(|l| l.starts_with("| medium |")).map(|l| l.trim_matches('|').split('|').map(|c| c.trim().to_string()).collect::<Vec<_>>()).filter(|c| c.len() == 7 && c[2] == "3940").collect();
+    let rows: Vec<Vec<String>> = out
+        .lines()
+        .filter(|l| l.starts_with("| medium |"))
+        .map(|l| l.trim_matches('|').split('|').map(|c| c.trim().to_string()).collect::<Vec<_>>())
+        .filter(|c| c.len() == 7 && c[2] == "3940")
+        .collect();
     assert_eq!(rows.len(), 2, "{out}");
     assert_ne!(rows[0][4], rows[1][4], "the Humanist and the Rationalist played the same runs: {out}");
     for r in &rows {
@@ -550,7 +596,10 @@ fn gates_lists_what_each_quest_opens() {
     let out = run(&["gates".to_string()]).unwrap();
     assert!(out.contains("on completion: "), "{out}");
     assert!(out.contains("research shown once done: "), "{out}");
-    assert!(out.lines().any(|l| l.contains("research revealed this run: ") && l.contains("regolith_processing")), "{out}");
+    assert!(
+        out.lines().any(|l| l.contains("research revealed this run: ") && l.contains("regolith_processing")),
+        "{out}"
+    );
     assert!(matches!(run(&["gates".to_string(), "x".to_string()]), Err(Fail::Usage(_))));
 }
 
@@ -565,7 +614,18 @@ fn help_prints_the_usage() {
 #[test]
 fn trace_at_prints_the_state_at_a_tick() {
     let out = run(&grid("trace", "author", &["--at", "300"])).unwrap();
-    for want in ["tick 300 run 1 day ","solar_panel", "  program 1 procs ", "      1. ", "  pad 1 good ", "  # target ", "research held: ", "ideology: ", "boredom by source: ", "career: retirements 0"] {
+    for want in [
+        "tick 300 run 1 day ",
+        "solar_panel",
+        "  program 1 procs ",
+        "      1. ",
+        "  pad 1 good ",
+        "  # target ",
+        "research held: ",
+        "ideology: ",
+        "boredom by source: ",
+        "career: retirements 0",
+    ] {
         assert!(out.contains(want), "{want}: {out}");
     }
     assert!(matches!(run(&grid("experiment", "author", &["--at", "300"])), Err(Fail::Usage(_))));
@@ -582,7 +642,8 @@ fn every_standing_spec_loads() {
         let path = entry.unwrap().path();
         if path.extension().is_some_and(|x| x == "json") {
             let spec = hh_sim::experiment::Spec::from_json(&std::fs::read_to_string(&path).unwrap()).unwrap();
-            let l = hh_sim::experiment::load(spec, &humans, &ms, &read).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+            let l = hh_sim::experiment::load(spec, &humans, &ms, &read)
+                .unwrap_or_else(|e| panic!("{}: {e}", path.display()));
             names.push(l.spec.name);
         }
     }
@@ -592,11 +653,7 @@ fn every_standing_spec_loads() {
 
 #[test]
 fn empty_lists_and_stray_options_are_usage_errors() {
-    for extra in [
-        vec!["--humans", "warp,mixed"],
-        vec!["--agents", ""],
-        vec!["--first-seed", "18446744073709551615"],
-    ] {
+    for extra in [vec!["--humans", "warp,mixed"], vec!["--agents", ""], vec!["--first-seed", "18446744073709551615"]] {
         let mut a = grid("balance", "author", &[]);
         a.extend(extra.iter().map(|s| s.to_string()));
         assert!(matches!(run(&a), Err(Fail::Usage(_))), "{a:?}");
@@ -702,9 +759,7 @@ fn write_log_of(path: &str, c: &hh_core::Config, s: &hh_core::Session, tamper: b
         "config_hash": c.hash(), "engine": "test", "config": c, "seed": "7", "scenario": null,
         "prior_actions": [], "t": 0.0, "commit": "test",
     })];
-    let at = |kind: &str, tick: u64, ms: f64, speed: u32| {
-        serde_json::json!({"t": ms, "kind": kind, "tick": tick, "run": 1, "day": tick, "speed": speed})
-    };
+    let at = |kind: &str, tick: u64, ms: f64, speed: u32| serde_json::json!({"t": ms, "kind": kind, "tick": tick, "run": 1, "day": tick, "speed": speed});
     lines.push(at("session_start", 0, 0.0, 10));
     let mut paused = false;
     for a in &rec.actions {
@@ -733,7 +788,10 @@ fn a_play_log_replays_to_its_final_state_and_measures_real_time() {
     write_playlog(&path, false);
     let (ms, pf) = (root("configs/sim/milestones.json"), root("configs/sim/humans.json"));
     let out = run(&args(&["playlog", &path, "--milestones", &ms, "--human-models", &pf])).unwrap();
-    assert!(out.contains("final state reproduced") && out.contains("## Milestones") && out.contains("| paused |"), "{out}");
+    assert!(
+        out.contains("final state reproduced") && out.contains("## Milestones") && out.contains("| paused |"),
+        "{out}"
+    );
     let j = run(&args(&["playlog", &path, "--json", "--milestones", &ms, "--human-models", &pf])).unwrap();
     let v: serde_json::Value = serde_json::from_str(j.trim()).unwrap();
     assert_eq!(v["reproduced"], true);
@@ -815,7 +873,15 @@ fn vs_human_sets_the_players_beside_the_human_and_finds_where_they_part() {
     let mut a = vec!["vs-human", mine.as_str()];
     a.extend(opts);
     let out = run(&args(&a)).unwrap();
-    for want in ["## Side by side", "| human | 600 |", "| author | 600 |", "| greedy | 600 |", "## Real time", "| human | log |", "| author | mixed |"] {
+    for want in [
+        "## Side by side",
+        "| human | 600 |",
+        "| author | 600 |",
+        "| greedy | 600 |",
+        "## Real time",
+        "| human | log |",
+        "| author | mixed |",
+    ] {
         assert!(out.contains(want), "{want}: {out}");
     }
     assert!(out.contains("best player, author") && out.contains("First apart in what: never"), "{out}");
@@ -867,7 +933,10 @@ fn vs_human_sets_the_players_beside_the_human_and_finds_where_they_part() {
 /// does), for the career of `s`'s record.
 fn record_lines(s: &hh_core::Session) -> Vec<serde_json::Value> {
     use hh_sim::playrecord::Recorder;
-    let ms = hh_sim::milestones::Milestones::from_json(&std::fs::read_to_string(root("configs/sim/milestones.json")).unwrap()).unwrap();
+    let ms = hh_sim::milestones::Milestones::from_json(
+        &std::fs::read_to_string(root("configs/sim/milestones.json")).unwrap(),
+    )
+    .unwrap();
     let rec = s.record();
     let mut g = hh_core::Session::new(&rec.config, rec.seed, None).unwrap();
     let (mut r, mut lines) = Recorder::new(&ms, &g.rules, &g.state, false);
@@ -882,12 +951,15 @@ fn record_lines(s: &hh_core::Session) -> Vec<serde_json::Value> {
         g.advance(1);
         lines.extend(r.observe(&ms, &g.rules, &g.state, true));
     }
-    lines.iter().map(|l| {
-        let mut v = serde_json::to_value(l).unwrap();
-        v["t"] = serde_json::json!(v["tick"].as_u64().unwrap() as f64 * 100.0);
-        v["speed"] = serde_json::json!(10);
-        v
-    }).collect()
+    lines
+        .iter()
+        .map(|l| {
+            let mut v = serde_json::to_value(l).unwrap();
+            v["t"] = serde_json::json!(v["tick"].as_u64().unwrap() as f64 * 100.0);
+            v["speed"] = serde_json::json!(10);
+            v
+        })
+        .collect()
 }
 
 /// A 600-tick scripted log, written bare (`<dir>/<tag>-none.jsonl`, no play record) and with
@@ -978,7 +1050,10 @@ fn vs_human_skilled_reads_an_older_record_and_today_replays_best_effort() {
         "action": {"type": "buy", "building": "data_center"}});
     std::fs::write(&bad, format!("{}\n{buy}\n{}\n", lines[0], lines[1..].join("\n"))).unwrap();
     let out = run(&args(&["playlog", &bad, "--today"])).unwrap();
-    assert!(out.contains("First stops working: run 1 day 1 (tick 1): Buy Data Center skipped,") && out.contains("short"), "{out}");
+    assert!(
+        out.contains("First stops working: run 1 day 1 (tick 1): Buy Data Center skipped,") && out.contains("short"),
+        "{out}"
+    );
 }
 
 /// 221: the saved debug checkpoints are rebuilt automatically when the rules, the config

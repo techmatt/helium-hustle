@@ -152,14 +152,17 @@ fn effect_view(e: Option<&'static TalentEffect>, ranks: u32) -> Option<EffectVie
         let items: Vec<String> = e
             .grant
             .iter()
-            .map(|(res, v)| format!("+{} {}", super::projects::two_places(*v), c.resource(res).map_or(res.as_str(), |x| x.name.as_str())))
+            .map(|(res, v)| {
+                format!(
+                    "+{} {}",
+                    super::projects::two_places(*v),
+                    c.resource(res).map_or(res.as_str(), |x| x.name.as_str())
+                )
+            })
             .collect();
         format!("; {}{per}, now and at every run's start", items.join(", "))
     };
-    Some(EffectView {
-        key: &e.key,
-        text: format!("{sign}{num}% {}{per}{grant} (placeholder)", stat(&e.key)),
-    })
+    Some(EffectView { key: &e.key, text: format!("{sign}{num}% {}{per}{grant} (placeholder)", stat(&e.key)) })
 }
 
 pub fn build(r: &Rules, g: &GameState) -> Option<CortexView> {

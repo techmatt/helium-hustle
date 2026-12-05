@@ -88,11 +88,8 @@ impl Rules {
                 mends: Vec::new(),
             }
         };
-        let mut defs: Vec<Def> = cfg
-            .ships
-            .iter()
-            .map(|s| def(&s.id, true, false, s.size, s.hull, s.speed, &s.abilities))
-            .collect();
+        let mut defs: Vec<Def> =
+            cfg.ships.iter().map(|s| def(&s.id, true, false, s.size, s.hull, s.speed, &s.abilities)).collect();
         // The enemy's sizes are for drawing only: the boss is big.
         defs.extend(cfg.enemies.iter().map(|e| {
             let size = if e.boss { Size::Big } else { Size::Small };
@@ -513,10 +510,16 @@ fn pick(rules: &Rules, units: &[Unit], i: usize, ab: &Ability, dmg: &[Fx], heal:
     // own order.
     let vs = &rules.defs[me.def as usize].vs;
     let first = |a: &(usize, i128, Fx, Fx), b: &(usize, i128, Fx, Fx)| {
-        if repair || !me.human { std::cmp::Ordering::Equal } else { vs[units[b.0].def as usize].cmp(&vs[units[a.0].def as usize]) }
+        if repair || !me.human {
+            std::cmp::Ordering::Equal
+        } else {
+            vs[units[b.0].def as usize].cmp(&vs[units[a.0].def as usize])
+        }
     };
     match ab.kind {
-        AbilityKind::Burst | AbilityKind::Beam => c.sort_by(|a, b| first(a, b).then(a.1.cmp(&b.1)).then(id(a.0).cmp(&id(b.0)))),
+        AbilityKind::Burst | AbilityKind::Beam => {
+            c.sort_by(|a, b| first(a, b).then(a.1.cmp(&b.1)).then(id(a.0).cmp(&id(b.0))))
+        }
         AbilityKind::Rail => c.sort_by(|a, b| first(a, b).then(b.2.cmp(&a.2)).then(id(a.0).cmp(&id(b.0)))),
         AbilityKind::Missiles => c.sort_by(|a, b| first(a, b).then(a.2.cmp(&b.2)).then(id(a.0).cmp(&id(b.0)))),
         AbilityKind::Repair => c.sort_by(|a, b| b.3.cmp(&a.3).then(id(a.0).cmp(&id(b.0)))),
@@ -543,7 +546,11 @@ fn pair_boost(rules: &Rules, units: &[Unit], i: usize, near: Near) -> Fx {
                 any
             }
         };
-        if found { f * factor } else { f }
+        if found {
+            f * factor
+        } else {
+            f
+        }
     })
 }
 
@@ -554,7 +561,11 @@ fn mend_factor(rules: &Rules, units: &[Unit], i: usize, j: usize) -> Fx {
     let t = &rules.defs[units[j].def as usize];
     d.mends.iter().fold(Fx::ONE, |f, &(k, factor)| {
         let p = &rules.cfg.pairs.list[k];
-        if p.takes(&t.id, t.size) && dist2(&units[i], &units[j]) <= p.reach.sq() { f * factor } else { f }
+        if p.takes(&t.id, t.size) && dist2(&units[i], &units[j]) <= p.reach.sq() {
+            f * factor
+        } else {
+            f
+        }
     })
 }
 
@@ -579,7 +590,8 @@ fn fire(rules: &Rules, b: &mut Battle, look: Look) -> (Vec<Fx>, Vec<Fx>) {
             if targets.is_empty() {
                 continue;
             }
-            let mut amount = def.per_target[a] * if def.human { b.start.combat_strength } else { b.start.swarm_strength };
+            let mut amount =
+                def.per_target[a] * if def.human { b.start.combat_strength } else { b.start.swarm_strength };
             if ab.kind != AbilityKind::Repair && !def.boosts.is_empty() {
                 amount = amount * pair_boost(rules, &b.units, i, near);
             }
@@ -646,12 +658,9 @@ fn step_toward(u: &mut Unit, tx: Fx, ty: Fx, step: Fx) {
 fn nearest_foe(rules: &Rules, units: &[Unit], i: usize, near: Near) -> Option<(usize, Sq)> {
     let me = &units[i];
     let found = match near {
-        Near::All => units
-            .iter()
-            .enumerate()
-            .filter(|(_, v)| v.human != me.human)
-            .map(|(j, v)| (seen2(rules, me, v), j))
-            .min(),
+        Near::All => {
+            units.iter().enumerate().filter(|(_, v)| v.human != me.human).map(|(j, v)| (seen2(rules, me, v), j)).min()
+        }
         // `seen2`'s factor on a group: 1 on humanity's big ships as the enemy sees them.
         Near::Grid(grid) => grid.nearest(
             !me.human,

@@ -210,9 +210,7 @@ impl Fx {
 
     /// `*` (same rounding), or `None` on overflow.
     pub fn checked_mul(self, o: Fx) -> Option<Fx> {
-        Raw::try_from(div_floor(self.0 as Wide * o.0 as Wide, SCALE as Wide))
-            .ok()
-            .map(Fx)
+        Raw::try_from(div_floor(self.0 as Wide * o.0 as Wide, SCALE as Wide)).ok().map(Fx)
     }
 
     /// `+`, clamped to [`Fx::MAX`]/[`Fx::MIN`] instead of panicking: for an
@@ -270,9 +268,7 @@ impl Fx {
             .and_then(|v| v.checked_add(f))
             .ok_or_else(|| format!("{s:?} is out of range"))?;
         let v = if neg { -v } else { v };
-        Raw::try_from(v)
-            .map(Fx)
-            .map_err(|_| format!("{s:?} is out of range"))
+        Raw::try_from(v).map(Fx).map_err(|_| format!("{s:?} is out of range"))
     }
 }
 
@@ -281,13 +277,7 @@ impl fmt::Display for Fx {
         let v = self.0 as Wide;
         let sign = if v < 0 { "-" } else { "" };
         let a = v.abs();
-        write!(
-            f,
-            "{sign}{}.{:0width$}",
-            a / SCALE as Wide,
-            a % SCALE as Wide,
-            width = PLACES as usize
-        )
+        write!(f, "{sign}{}.{:0width$}", a / SCALE as Wide, a % SCALE as Wide, width = PLACES as usize)
     }
 }
 

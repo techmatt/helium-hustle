@@ -41,7 +41,9 @@ pub fn apply(r: &Rules, g: &mut GameState, c: &Cheat) -> Result<(), String> {
                 return Err(format!("cheat: unknown resource {resource:?}"));
             }
             if !grantable(resource) {
-                return Err(format!("cheat: can't grant {resource} (processors come from Data Centers; set boredom instead)"));
+                return Err(format!(
+                    "cheat: can't grant {resource} (processors come from Data Centers; set boredom instead)"
+                ));
             }
             if *amount < Fx::ZERO {
                 return Err("cheat: grant a positive amount".into());
@@ -108,7 +110,11 @@ pub fn apply(r: &Rules, g: &mut GameState, c: &Cheat) -> Result<(), String> {
                 return Err(format!("cheat: unknown project {project:?}"));
             };
             if !costs.keys().eq(p.costs.keys()) {
-                return Err(format!("cheat: {} costs exactly {}", p.name, p.costs.keys().cloned().collect::<Vec<_>>().join(", ")));
+                return Err(format!(
+                    "cheat: {} costs exactly {}",
+                    p.name,
+                    p.costs.keys().cloned().collect::<Vec<_>>().join(", ")
+                ));
             }
             if costs.values().any(|v| *v <= Fx::ZERO) {
                 return Err("cheat: each cost must be above zero".into());
@@ -130,10 +136,19 @@ pub fn apply(r: &Rules, g: &mut GameState, c: &Cheat) -> Result<(), String> {
             };
             let mut ships = Vec::new();
             for _ in 0..*count {
-                let kind = crate::battle::fleet::draw(cfg, &every, g.stream(crate::battle::fleet::WARSHIPS)).expect("a start type draws");
+                let kind = crate::battle::fleet::draw(cfg, &every, g.stream(crate::battle::fleet::WARSHIPS))
+                    .expect("a start type draws");
                 let hull = crate::modules::arrival::full_hull(&kind);
                 let home = crate::modules::scouts::HOME;
-                ships.push(crate::state::Warship { kind, from: home, at: home, depart: d, land: d, target: None, hull });
+                ships.push(crate::state::Warship {
+                    kind,
+                    from: home,
+                    at: home,
+                    depart: d,
+                    land: d,
+                    target: None,
+                    hull,
+                });
             }
             g.saga.timeline.as_mut().expect("checked").swarm.ships.extend(ships);
             // The Space screen (and its tile) shows them, scouts or none yet.

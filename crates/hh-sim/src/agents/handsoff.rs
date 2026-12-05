@@ -87,12 +87,19 @@ impl HandsOff {
         // Archive the expert finishes in run 1). A knob given wins over these.
         let mut k = k.clone();
         let axis = super::SKILLED_AXIS;
-        for (key, v) in [("cond", 0), ("commit", axis as i64), ("fund_procs", 3), ("min_gap", i64::from(super::MEDIUM_GAP))] {
+        for (key, v) in
+            [("cond", 0), ("commit", axis as i64), ("fund_procs", 3), ("min_gap", i64::from(super::MEDIUM_GAP))]
+        {
             k.0.entry(key.to_string()).or_insert(v);
         }
         let mut author = Author::new(&k).with_plan(super::plan::econ_arc()?);
         let file = super::strategy::File::read()?;
-        author.strategies = file.starts.get(&super::strategy::career_key(Some(axis))).or_else(|| file.starts.get(super::strategy::CAREER)).map(|f| f.runs.clone()).unwrap_or_default();
+        author.strategies = file
+            .starts
+            .get(&super::strategy::career_key(Some(axis)))
+            .or_else(|| file.starts.get(super::strategy::CAREER))
+            .map(|f| f.runs.clone())
+            .unwrap_or_default();
         Ok(HandsOff {
             author,
             loadout,
@@ -168,7 +175,13 @@ impl Agent for HandsOff {
             // Between resets: a pending tab rewritten once its research is done.
             if !self.pending.is_empty() && v.readings.iter().any(|r| r.reading.researched()) {
                 for tab in std::mem::take(&mut self.pending) {
-                    let entries = self.loadout.programs.iter().find(|(t, _)| *t == tab).map(|(_, e)| e.clone()).unwrap_or_default();
+                    let entries = self
+                        .loadout
+                        .programs
+                        .iter()
+                        .find(|(t, _)| *t == tab)
+                        .map(|(_, e)| e.clone())
+                        .unwrap_or_default();
                     let _ = p.put_program(tab as u32, entries.clone(), Some(&slot_name(tab)));
                     let held = p.view().programs.get(tab).is_some_and(|x| x.entries == entries);
                     assert!(held, "{}: Program {} refused once researched", self.path, tab + 1);
@@ -176,7 +189,8 @@ impl Agent for HandsOff {
                 return;
             }
             // The stale-run retirement.
-            let owned = v.buildings.iter().map(|b| b.owned).sum::<u32>() + v.research.iter().filter(|r| r.done).count() as u32;
+            let owned =
+                v.buildings.iter().map(|b| b.owned).sum::<u32>() + v.research.iter().filter(|r| r.done).count() as u32;
             let have = (owned, v.land_price);
             if have != self.bought.0 {
                 self.bought = (have, v.day);
@@ -200,7 +214,8 @@ impl Agent for HandsOff {
 
     fn note(&self) -> String {
         if self.loaded_run != 0 {
-            let tabs: Vec<String> = self.loadout.programs.iter().map(|(t, e)| format!("{}: {} lines", t + 1, e.len())).collect();
+            let tabs: Vec<String> =
+                self.loadout.programs.iter().map(|(t, e)| format!("{}: {} lines", t + 1, e.len())).collect();
             format!("hands off: loadout tabs {}", tabs.join(", "))
         } else {
             self.author.note()
@@ -230,7 +245,9 @@ mod tests {
     #[test]
     fn the_loadout_knob_reads_a_file() {
         let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
-        let good = format!("handsoff:loadout={root}/experiments/results/060_loadout_exploration/loadouts/L3_one_tab.txt,every=5");
+        let good = format!(
+            "handsoff:loadout={root}/experiments/results/060_loadout_exploration/loadouts/L3_one_tab.txt,every=5"
+        );
         assert!(super::super::build(&good, 1).is_ok());
         let missing = format!("handsoff:loadout={root}/no_such_loadout.txt");
         assert!(super::super::build(&missing, 1).err().unwrap().contains("no_such_loadout.txt"));

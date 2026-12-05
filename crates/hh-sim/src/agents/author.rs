@@ -44,23 +44,42 @@ use hh_core::{Action, Fx, View};
 
 use super::builder::Builder;
 use super::buy::{buy_land_for, try_buy};
-use super::roles;
 use super::planner::under::{Advice, Brain};
+use super::roles;
 
 mod directives;
 mod plan_follow;
 mod templates;
+use super::{
+    amount, at_cap, cap, ceil_int, command_cost, command_unlocked, credits_price, made, pad_takes, rate,
+    starved_inputs, Agent, Knobs, Player,
+};
 pub use directives::Directives;
 use directives::BANK_LABS;
 use templates::*;
-use super::{
-    amount, at_cap, cap, ceil_int, command_cost, command_unlocked, credits_price, made, pad_takes, rate, starved_inputs, Agent, Knobs, Player,
-};
 
 pub const KNOBS: &[&str] = &[
-    "buys", "dream_at", "stale_days", "fund", "market", "hand_gap", "loads", "pause", "wait_demand",
-    "min_gap", "max_gap", "construct", "cond", "diversify", "ship_loads", "fill", "dream_fill", "commit",
-    "fund_procs", "tool", "promote",
+    "buys",
+    "dream_at",
+    "stale_days",
+    "fund",
+    "market",
+    "hand_gap",
+    "loads",
+    "pause",
+    "wait_demand",
+    "min_gap",
+    "max_gap",
+    "construct",
+    "cond",
+    "diversify",
+    "ship_loads",
+    "fill",
+    "dream_fill",
+    "commit",
+    "fund_procs",
+    "tool",
+    "promote",
 ];
 
 /// Library names of the condition programs (`cond`): one saved copy each,
@@ -70,7 +89,6 @@ pub(crate) const DREAM_WATCH: &str = "dream watch";
 pub(crate) const BUILD_ORDER: &str = "build order";
 pub(crate) const FUND_NAME: &str = "fund";
 pub(crate) const MARKET_NAME: &str = "market";
-
 
 /// The projects the author may fund, in order (order only breaks ties); of them it
 /// funds only the goal's (`Author::projects`).
@@ -120,11 +138,8 @@ const BUILD_STALL_DAYS: u64 = 300;
 /// (mirrors content/projects.json; the order is strategy). Not the `commit` knob's
 /// numbering: that is `hh_core::content::AXES`'s order (`agents::axis_knob`: 1
 /// Nationalist, 2 Humanist, 3 Rationalist).
-pub(crate) const AXES: &[(&str, &str)] = &[
-    ("humanist", "ai_consciousness"),
-    ("rationalist", "research_archive"),
-    ("nationalist", "microwave_power"),
-];
+pub(crate) const AXES: &[(&str, &str)] =
+    &[("humanist", "ai_consciousness"), ("rationalist", "research_archive"), ("nationalist", "microwave_power")];
 
 /// Tradeable goods by base value, dearest first (mirrors configs/baseline.json
 /// `base_values`: circuits 15, He-3 10, titanium 6, propellant 4; the view
@@ -316,7 +331,14 @@ impl Author {
             // Processors off the main program: Fund's, and the other side programs' (the
             // market's is the model's to count).
             let (main, _) = self.dir.program_slots(v.programs.len());
-            let seated = |keep: &dyn Fn(usize) -> bool| -> i64 { v.programs.iter().enumerate().filter(|(i, _)| *i != main && keep(*i)).map(|(_, x)| i64::from(x.processors)).sum() };
+            let seated = |keep: &dyn Fn(usize) -> bool| -> i64 {
+                v.programs
+                    .iter()
+                    .enumerate()
+                    .filter(|(i, _)| *i != main && keep(*i))
+                    .map(|(_, x)| i64::from(x.processors))
+                    .sum()
+            };
             let (side, funding) = (seated(&|i| i != FUND && i != MARKET), seated(&|i| i == FUND));
             let offer = brain.propose(p.session(), &v, &self.dir, side, funding);
             brain.settle(&v, &offer);
@@ -387,7 +409,12 @@ impl Author {
     fn capstone_owes_credits(&self, v: &View) -> bool {
         self.dir.capstone_funded(v)
             && v.projects.iter().any(|x| {
-                x.unlocked && !x.completed && is_capstone(v, x.id) && x.costs.get("credits").is_some_and(|c| x.progress.get("credits").copied().unwrap_or(Fx::ZERO) < *c)
+                x.unlocked
+                    && !x.completed
+                    && is_capstone(v, x.id)
+                    && x.costs
+                        .get("credits")
+                        .is_some_and(|c| x.progress.get("credits").copied().unwrap_or(Fx::ZERO) < *c)
             })
     }
 
@@ -430,12 +457,19 @@ impl Author {
             .projects
             .iter()
             .filter(|x| self.dir.capstone_funded(v) && x.unlocked && !x.completed && is_capstone(v, x.id))
-            .flat_map(|x| x.costs.iter().filter(|(r, c)| x.progress.get(*r).copied().unwrap_or(Fx::ZERO) < **c).map(|(r, _)| r.as_str()))
+            .flat_map(|x| {
+                x.costs
+                    .iter()
+                    .filter(|(r, c)| x.progress.get(*r).copied().unwrap_or(Fx::ZERO) < **c)
+                    .map(|(r, _)| r.as_str())
+            })
             .collect();
         let feeds_capstone = |b: &hh_core::view::BuildingView| {
             !unpaid.is_empty()
                 && !b.produces.is_empty()
-                && b.upkeep.keys().any(|r| unpaid.contains(&r.as_str()) && (!building_out || BUILD_OUT_TAKES.contains(&r.as_str())))
+                && b.upkeep
+                    .keys()
+                    .any(|r| unpaid.contains(&r.as_str()) && (!building_out || BUILD_OUT_TAKES.contains(&r.as_str())))
                 && b.produces.keys().all(|r| !unpaid.contains(&r.as_str()))
         };
         let sets: Vec<Action> = v
@@ -445,7 +479,10 @@ impl Author {
             .filter_map(|b| {
                 // The planner's idle makers (189): every product unwanted now.
                 let idle = self.advice().pause.iter().any(|id| id == b.id);
-                let pause = (self.pause && b.upkeep.keys().any(|res| short.contains(res))) || wasted(b) || feeds_capstone(b) || idle;
+                let pause = (self.pause && b.upkeep.keys().any(|res| short.contains(res)))
+                    || wasted(b)
+                    || feeds_capstone(b)
+                    || idle;
                 let want = if pause { 0 } else { b.owned };
                 (b.active != want).then(|| Action::SetActive { building: b.id.to_string(), active: want })
             })
@@ -465,11 +502,21 @@ impl Author {
         // Dream's fuel (180): a committed plan-runner holding boredom with Dream buys a
         // Refinery first when nothing makes He-3 (a Nationalist at rank 5 had Dream and no
         // He-3, the builder's target a panel, then depots, until boredom ended the run).
-        if self.dir.commit.is_some() && self.dir.sustain && self.dir.planned && command_unlocked(p.view(), roles::dream()) {
+        if self.dir.commit.is_some()
+            && self.dir.sustain
+            && self.dir.planned
+            && command_unlocked(p.view(), roles::dream())
+        {
             let v = p.view();
-            let fuel: Option<String> = v.commands.iter().find(|c| c.id == roles::dream()).and_then(|c| c.costs.keys().find(|r| *r != "energy").cloned());
+            let fuel: Option<String> = v
+                .commands
+                .iter()
+                .find(|c| c.id == roles::dream())
+                .and_then(|c| c.costs.keys().find(|r| *r != "energy").cloned());
             if let Some(fuel) = fuel {
-                if !v.buildings.iter().any(|b| b.owned > 0 && b.produces.contains_key(&fuel)) && amount(v, &fuel) < Fx::from_int(DREAM_FUEL_LOW) {
+                if !v.buildings.iter().any(|b| b.owned > 0 && b.produces.contains_key(&fuel))
+                    && amount(v, &fuel) < Fx::from_int(DREAM_FUEL_LOW)
+                {
                     try_buy(p, roles::maker(&fuel));
                 }
             }
@@ -524,7 +571,10 @@ impl Author {
         let picks = if self.dir.only { None } else { self.advice().target.clone() };
         let mut ranked: Vec<(String, i64)> = picks.into_iter().map(|t| (t, 1)).collect();
         self.dir.rank_target(v, &mut ranked);
-        ranked.into_iter().find(|(id, s)| *s > 0 && v.building(id).is_some_and(|b| b.unlocked && !over_cap(v, b))).map(|(id, _)| id)
+        ranked
+            .into_iter()
+            .find(|(id, s)| *s > 0 && v.building(id).is_some_and(|b| b.unlocked && !over_cap(v, b)))
+            .map(|(id, _)| id)
     }
 
     /// The research it wants next: the planner's pick (189), or a fixed script's next.
@@ -571,7 +621,11 @@ impl Author {
                 .projects
                 .iter()
                 .flat_map(|o| o.rates.iter().filter(|(_, r)| **r > Fx::ZERO).map(move |(res, _)| (o.id, res)))
-                .map(|(id, res)| Action::SetProjectRate { project: id.to_string(), resource: res.clone(), rate: Fx::ZERO })
+                .map(|(id, res)| Action::SetProjectRate {
+                    project: id.to_string(),
+                    resource: res.clone(),
+                    rate: Fx::ZERO,
+                })
                 .collect();
             for a in stops {
                 let _ = p.apply(&a);
@@ -591,8 +645,7 @@ impl Author {
         // Every cost must be able to move: on hand, or made by a building.
         // Committed: Blueprint Archive and Lunar Cartography side by side, at
         // the cap, while either is open (131: about 70 days from the bank).
-        let parallel: Vec<&hh_core::view::ProjectView> =
-            open.iter().filter(|p| self.dir.side(p.id)).copied().collect();
+        let parallel: Vec<&hh_core::view::ProjectView> = open.iter().filter(|p| self.dir.side(p.id)).copied().collect();
         // An act's capstone (177: the Telescope, the quest's own goal) once open
         // comes before the order's other projects (none has run scope since 246).
         let capstone = open.iter().find(|p| is_capstone(v, p.id)).copied();
@@ -631,7 +684,8 @@ impl Author {
                     // first): credits at the most a day, so each day's drain takes the
                     // day's income before the next look's purchases.
                     let spare = amount(v, res).max(Fx::ZERO).mul_ratio(1, CAPSTONE_DAYS);
-                    let share = (!self.dir.capstone_share.is_empty()).then(|| i64::from(self.dir.capstone_share.get(res).copied().unwrap_or(0)));
+                    let share = (!self.dir.capstone_share.is_empty())
+                        .then(|| i64::from(self.dir.capstone_share.get(res).copied().unwrap_or(0)));
                     match res.as_str() {
                         // A `share` phase's wanted research waiting, Fund's
                         // and the tool's included, keeps the science (186: at a full science
@@ -677,7 +731,11 @@ impl Author {
                 let rate = if waiting {
                     let full = cap(v, res).is_some_and(|c| amount(v, res).mul_int(10) >= c.mul_int(9));
                     let made = self.brain.made(res);
-                    if full && !held(res) { made.max(Fx::ZERO).min(max) } else { Fx::ZERO }
+                    if full && !held(res) {
+                        made.max(Fx::ZERO).min(max)
+                    } else {
+                        Fx::ZERO
+                    }
                 } else {
                     rate
                 };
@@ -690,7 +748,11 @@ impl Author {
         for other in v.projects.iter().filter(|o| !chosen.iter().any(|c| c.id == o.id)) {
             for (res, r) in &other.rates {
                 if *r > Fx::ZERO {
-                    want.push(Action::SetProjectRate { project: other.id.to_string(), resource: res.clone(), rate: Fx::ZERO });
+                    want.push(Action::SetProjectRate {
+                        project: other.id.to_string(),
+                        resource: res.clone(),
+                        rate: Fx::ZERO,
+                    });
                 }
             }
         }
@@ -801,8 +863,10 @@ impl Author {
             let third = v.boredom.amount.mul_int(3) >= v.boredom.cap;
             // Theorize spends science: not while Fund's research (or the
             // Blueprints before it) waits on it.
-            let spends_science = v.commands.iter().find(|c| c.id == tool).is_some_and(|c| c.costs.contains_key("science"));
-            let science_free = !spends_science || self.next_research(v).is_none_or(|r| r.affordable || !self.dir.fund_research(r.id));
+            let spends_science =
+                v.commands.iter().find(|c| c.id == tool).is_some_and(|c| c.costs.contains_key("science"));
+            let science_free =
+                !spends_science || self.next_research(v).is_none_or(|r| r.affordable || !self.dir.fund_research(r.id));
             // Fund's processors come first: late in a long run the tool's
             // count grows with boredom and took them all (131).
             let fund_seat = self
@@ -849,7 +913,9 @@ impl Author {
             let hold = Some(self.advice()).filter(|a| a.growing).and_then(|a| a.hold.get("credits").copied());
             let a_step = command_cost(v, &cmd, "credits").mul_int(gap.max(1) as i64);
             let paid_for = match hold {
-                Some(c) if a_step > Fx::ZERO => ((amount(v, "credits") - c) / a_step).floor_int().clamp(0, i64::from(u32::MAX)) as u32,
+                Some(c) if a_step > Fx::ZERO => {
+                    ((amount(v, "credits") - c) / a_step).floor_int().clamp(0, i64::from(u32::MAX)) as u32
+                }
                 _ => u32::MAX,
             };
             // Nor before the strategy's `pay_from` day (197).
@@ -1032,7 +1098,6 @@ fn over_cap(v: &View, b: &hh_core::view::BuildingView) -> bool {
     b.cost.iter().any(|(res, &need)| cap(v, res).is_some_and(|c| need > c))
 }
 
-
 impl Agent for Author {
     fn next_look(&mut self, _p: &mut Player) -> u64 {
         self.gap
@@ -1073,7 +1138,10 @@ impl Agent for Author {
         // A plan phase's `retire` (180: run 2 retires at rank 5, Act 1's three-run arc).
         // Under the planner (189) a run earning above its own average is not stale.
         let earning = self.brain.above_average(v);
-        if v.can_retire && (self.dir.retire_now || (self.dir.retires_stale(v) && !earning && day.saturating_sub(self.built_day) >= self.stale_days)) {
+        if v.can_retire
+            && (self.dir.retire_now
+                || (self.dir.retires_stale(v) && !earning && day.saturating_sub(self.built_day) >= self.stale_days))
+        {
             let _ = p.apply(&Action::Retire);
             let v = p.view();
             self.run = v.run;
@@ -1101,7 +1169,8 @@ impl Agent for Author {
         // How long until it looks again decides how it writes programs.
         let gap = self.plan_gap(p.view(), target.as_deref());
         // Pausing pays only while it looks often enough to undo it.
-        let paused = if gap <= self.hand_gap && self.dir.pause.unwrap_or(self.pause) { target.as_deref() } else { None };
+        let paused =
+            if gap <= self.hand_gap && self.dir.pause.unwrap_or(self.pause) { target.as_deref() } else { None };
         self.pause_for(p, paused, gap > self.hand_gap);
         self.projects(p);
         super::pick_cargo(p);
@@ -1127,7 +1196,8 @@ impl Agent for Author {
             self.last_note = format!("{}; {}", self.last_note, a.note);
             // The run's strategy, at the look that takes it.
             if !self.strategy_note.is_empty() {
-                self.last_note = format!("{}; strategy {{{}}}", self.last_note, std::mem::take(&mut self.strategy_note));
+                self.last_note =
+                    format!("{}; strategy {{{}}}", self.last_note, std::mem::take(&mut self.strategy_note));
             }
         }
     }

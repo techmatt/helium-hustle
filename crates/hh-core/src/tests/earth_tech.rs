@@ -153,7 +153,9 @@ fn proving_grounds_after_their_research_add_earth_tech_and_credits() {
     let made = g.saga.timeline.as_ref().unwrap().earth_tech_made;
     let credits = g.amount("credits");
     let science = g.amount("science");
-    let sum = |g: &GameState| ["industry", "space", "society"].iter().map(|t| earth_tech::points(g, t)).fold(Fx::ZERO, |a, x| a + x);
+    let sum = |g: &GameState| {
+        ["industry", "space", "society"].iter().map(|t| earth_tech::points(g, t)).fold(Fx::ZERO, |a, x| a + x)
+    };
     let before = sum(&g);
     r.advance(&mut g, 1);
     let v = r.view(&g).earth_tech.unwrap();
@@ -183,7 +185,11 @@ fn a_retirement_keeps_earth_tech_and_a_fall_wipes_it_but_not_the_settings() {
     set(&mut g, "earth_tech_points", "6");
     r.apply(&mut g, &Action::Retire).unwrap();
     let grown = r.p.earth_tech.passive_per_day.mul_int(r.p.career.gap_days as i64);
-    assert_eq!(pts(&g, "space"), space + f("6") + grown, "kept, the run's stock sent before the gap, and the gap's passive growth (232)");
+    assert_eq!(
+        pts(&g, "space"),
+        space + f("6") + grown,
+        "kept, the run's stock sent before the gap, and the gap's passive growth (232)"
+    );
     assert_eq!(g.saga.timeline.as_ref().unwrap().earth_tech_made, made + f("6"));
     assert!(earth_tech::held(&g, "heavy_pad"), "upgrades kept through the retirement");
     super::reach_arrival(&r, &mut g);
@@ -246,7 +252,11 @@ fn focus_redirects_a_share_of_passive_to_the_checked_tracks() {
     super::set_rank(&r, &mut g, "nationalist", 3);
     super::set_rank(&r, &mut g, "humanist", 2);
     super::set_rank(&r, &mut g, "rationalist", -4);
-    assert_eq!(earth_tech::focus_share(&r, &g), r.p.earth_tech.focus_per_rank.mul_int(5), "3 + 2, the negative rank nothing");
+    assert_eq!(
+        earth_tech::focus_share(&r, &g),
+        r.p.earth_tech.focus_per_rank.mul_int(5),
+        "3 + 2, the negative rank nothing"
+    );
     let passive = r.p.earth_tech.passive_per_day;
     // Nothing checked: passive stays even.
     let before = pts(&g, "space");
@@ -288,7 +298,11 @@ fn rationalist_standing_multiplies_active_only() {
     let redirected = passive * share;
     assert_eq!(pts(&g, "industry") - i0, passive - redirected, "passive unmultiplied");
     assert_eq!(pts(&g, "society") - s0, passive - redirected + redirected.mul_int(3) + f("10") * mult);
-    assert_eq!(g.saga.timeline.as_ref().unwrap().earth_tech_made - made, f("10") * mult, "made counts what reached Earth");
+    assert_eq!(
+        g.saga.timeline.as_ref().unwrap().earth_tech_made - made,
+        f("10") * mult,
+        "made counts what reached Earth"
+    );
     let v = r.view(&g).earth_tech.unwrap();
     assert_eq!(v.active_mult, mult, "live on the view");
 }
@@ -340,8 +354,14 @@ fn passive_alone_reaches_about_a_third_of_each_track_by_the_arrival() {
                 let need = end / pts(&g, track);
                 assert!(need >= f("2.8") && need <= f("3.2"), "{track}: the whole track is {need}x Earth's own");
                 // The second ship row of each track (Ranger, Dreadnought, Ark) lies past it.
-                let ships: Vec<_> = rows.iter().filter(|u| u.effects.iter().any(|e| matches!(e, crate::content::TechEffect::Ship { .. }))).collect();
-                assert!(ships.len() == 2 && ships[1].threshold > pts(&g, track), "{track}: its second ship row past passive");
+                let ships: Vec<_> = rows
+                    .iter()
+                    .filter(|u| u.effects.iter().any(|e| matches!(e, crate::content::TechEffect::Ship { .. })))
+                    .collect();
+                assert!(
+                    ships.len() == 2 && ships[1].threshold > pts(&g, track),
+                    "{track}: its second ship row past passive"
+                );
                 // And past the track's first half (248).
                 assert!(ships[1].threshold > end.mul_ratio(1, 2), "{track}: its second ship row past half the track");
             }
@@ -410,9 +430,11 @@ fn fringes_branch_project_grows_fringe_every_day() {
     let p = crate::content::content().project("fringe_institute").unwrap();
     assert!(!crate::modules::projects::unlocked(&r, &g, p), "not before the pick");
     let mut h = g.clone();
-    r.apply(&mut h, &Action::EarthTechPick { upgrade: "fringe_first".into(), part: "fringe_dividends".into() }).unwrap();
+    r.apply(&mut h, &Action::EarthTechPick { upgrade: "fringe_first".into(), part: "fringe_dividends".into() })
+        .unwrap();
     assert_eq!(crate::modifiers::modifier(&r, &h, "credit_income_mult"), f("1.2"));
-    r.apply(&mut g, &Action::EarthTechPick { upgrade: "fringe_first".into(), part: "fringe_institute_charter".into() }).unwrap();
+    r.apply(&mut g, &Action::EarthTechPick { upgrade: "fringe_first".into(), part: "fringe_institute_charter".into() })
+        .unwrap();
     assert!(crate::modules::projects::unlocked(&r, &g, p), "the pick opens it");
     let v = r.view(&g).earth_tech.unwrap();
     let up = &v.tracks.iter().find(|t| t.id == "fringe").unwrap().upgrades[0];
@@ -440,7 +462,8 @@ fn a_pads_pays_is_what_its_launch_pays_with_fringe_dividends() {
     t.number = 2;
     t.earth_tech.tracks.insert("fringe".into(), f("4000"));
     r.advance(&mut g, 1);
-    r.apply(&mut g, &Action::EarthTechPick { upgrade: "fringe_first".into(), part: "fringe_dividends".into() }).unwrap();
+    r.apply(&mut g, &Action::EarthTechPick { upgrade: "fringe_first".into(), part: "fringe_dividends".into() })
+        .unwrap();
     own(&mut g, "launch_pad", 1);
     // Set directly: this game's quest holds the pads' goods.
     g.run.pads[0].good = Some("he3".into());
@@ -478,7 +501,11 @@ fn the_capstones_end_each_track_and_do_what_they_say() {
     let k0 = crate::modules::scouts::points_per_year(&r, &g);
     // Clear the branches on the way so the rows past them are reached.
     r.advance(&mut g, 1);
-    for (u, p) in [("industry_materials", "lunar_concrete"), ("industry_power", "fusion_ignition"), ("space_launch", "heavy_lift")] {
+    for (u, p) in [
+        ("industry_materials", "lunar_concrete"),
+        ("industry_power", "fusion_ignition"),
+        ("space_launch", "heavy_lift"),
+    ] {
         r.apply(&mut g, &Action::EarthTechPick { upgrade: u.into(), part: p.into() }).unwrap();
     }
     for id in caps {
@@ -524,7 +551,10 @@ fn the_capstones_end_each_track_and_do_what_they_say() {
     r.advance(&mut g, 1);
     let intel = g.saga.timeline.as_ref().unwrap().swarm.intel;
     let alive = g.saga.timeline.as_ref().unwrap().swarm.scouts.len() as i64;
-    assert_eq!(intel, (f("100") + r.p.scouts.intel_per_scout_day.mul_int(alive) - r.p.scouts.jammer_intel_per_day).max(Fx::ZERO));
+    assert_eq!(
+        intel,
+        (f("100") + r.p.scouts.intel_per_scout_day.mul_int(alive) - r.p.scouts.jammer_intel_per_day).max(Fx::ZERO)
+    );
 }
 
 /// Earth Tech control (Matt, 246): the best Earth Tech made in an ended timeline sets a base,

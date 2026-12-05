@@ -12,7 +12,10 @@ use crate::content::{content, Command, CommandEffect, ProjectReward, ResearchEff
 use crate::fx::Fx;
 use crate::modifiers::modifier;
 use crate::rules::Rules;
-use crate::state::{slot_letter, Amount, Clause, Cmp, Condition, Entry, GameState, Join, Joined, LineOutcome, Op, Overclock, Program, Reading, Repeat, Verb};
+use crate::state::{
+    slot_letter, Amount, Clause, Cmp, Condition, Entry, GameState, Join, Joined, LineOutcome, Op, Overclock, Program,
+    Reading, Repeat, Verb,
+};
 
 use super::economy::{BOREDOM, PROCESSORS};
 
@@ -28,11 +31,31 @@ pub static DEF: ModuleDef = ModuleDef {
         params: &[
             param("program_count", K::Int, Some(("1", "100")), "program tabs"),
             param("max_entries", K::Int, Some(("1", "10000")), "most lines in one program"),
-            param("overclock_base_cap", K::Fx, Some(("1", "100")), "the most an overclock multiplies output, before research"),
-            param("logic_unlock_processors", K::Int, Some(("0", "1000")), "working processors that first open every line but plain commands (a career first)"),
-            param("library_slots", K::Int, Some(("0", "1000")), "saved programs the loadout library holds (career state)"),
+            param(
+                "overclock_base_cap",
+                K::Fx,
+                Some(("1", "100")),
+                "the most an overclock multiplies output, before research",
+            ),
+            param(
+                "logic_unlock_processors",
+                K::Int,
+                Some(("0", "1000")),
+                "working processors that first open every line but plain commands (a career first)",
+            ),
+            param(
+                "library_slots",
+                K::Int,
+                Some(("0", "1000")),
+                "saved programs the loadout library holds (career state)",
+            ),
             param("loadout_name_max", K::Int, Some(("1", "1000")), "most characters in a loadout's name"),
-            param("fund_verb", K::Int, Some(("0", "1")), "1: the `fund <project>` verb is on; 0: off (a line with it is locked: skipped free)"),
+            param(
+                "fund_verb",
+                K::Int,
+                Some(("0", "1")),
+                "1: the `fund <project>` verb is on; 0: off (a line with it is locked: skipped free)",
+            ),
             param("line_text_max", K::Int, Some(("1", "10000")), "most characters in a note or unparsed line's text"),
         ],
         rng: &[],
@@ -125,10 +148,7 @@ pub fn trim_processors(g: &mut GameState) {
 
 fn program_mut(g: &mut GameState, program: u32) -> Result<&mut Program, String> {
     let n = g.run.programs.len();
-    g.run
-        .programs
-        .get_mut(program as usize)
-        .ok_or_else(|| format!("Program {}: there are {n}", slot_letter(program)))
+    g.run.programs.get_mut(program as usize).ok_or_else(|| format!("Program {}: there are {n}", slot_letter(program)))
 }
 
 /// Replaces a program's queue; its pointer restarts at the top. What this run
@@ -179,7 +199,11 @@ pub fn edit_program(
             let (old, new) = (&p.entries[entry as usize].op, &entries[j as usize].op);
             match (old, new) {
                 (Op::Command { command: a, .. }, Op::Command { command: b, count }) if a == b => {
-                    if step >= *count { (wrap(j + 1), 0) } else { (j, step) }
+                    if step >= *count {
+                        (wrap(j + 1), 0)
+                    } else {
+                        (j, step)
+                    }
                 }
                 _ if old == new => (j, step),
                 _ => (j, 0),
@@ -199,7 +223,8 @@ pub fn edit_program(
     p.entry = entry;
     p.step = step;
     if let Some(lines) = g.run.today.lines.remove(&program) {
-        let moved: BTreeMap<u32, LineOutcome> = lines.into_iter().filter_map(|(k, o)| to.get(&k).map(|&j| (j, o))).collect();
+        let moved: BTreeMap<u32, LineOutcome> =
+            lines.into_iter().filter_map(|(k, o)| to.get(&k).map(|&j| (j, o))).collect();
         if !moved.is_empty() {
             g.run.today.lines.insert(program, moved);
         }
@@ -282,9 +307,11 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: Block) -> Result<(
         let (resource, percent) = match reading {
             Reading::Amount { resource } => (resource, false),
             Reading::Percent { resource } => (resource, true),
-            Reading::FreeProcessors | Reading::FreeLand | Reading::IdlePads | Reading::EnergyPerDay | Reading::DaysSincePurchase => {
-                return Ok(())
-            }
+            Reading::FreeProcessors
+            | Reading::FreeLand
+            | Reading::IdlePads
+            | Reading::EnergyPerDay
+            | Reading::DaysSincePurchase => return Ok(()),
         };
         let Some(res) = c.resource(resource) else {
             return Err(format!("unknown resource {resource:?}"));
@@ -360,7 +387,10 @@ pub fn locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
     match &e.op {
         Op::Note { .. } | Op::Unparsed { .. } => return None,
         Op::Command { command, .. } => {
-            return c.command(command).filter(|x| !unlocked(g, x)).map(|x| format!("{} isn't unlocked this run", x.name));
+            return c
+                .command(command)
+                .filter(|x| !unlocked(g, x))
+                .map(|x| format!("{} isn't unlocked this run", x.name));
         }
         _ if !logic_unlocked(g) => {
             return Some(format!("program logic opens at {} working processors", r.p.programs.logic_unlock_processors));
@@ -372,7 +402,8 @@ pub fn locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
             if !if_unlocked(g) {
                 return Some("if isn't open yet (Conditional Logic)".to_string());
             }
-            let researched = when.first.reading.researched() || when.rest.as_ref().is_some_and(|j| j.clause.reading.researched());
+            let researched =
+                when.first.reading.researched() || when.rest.as_ref().is_some_and(|j| j.clause.reading.researched());
             if researched && !super::research::opens_program_readings(g) {
                 return Some("its reading needs research first".to_string());
             }
@@ -404,7 +435,14 @@ pub fn locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
 
 /// What each verb's slots take (docs/rules/programs.md, *Verbs*): a slot the
 /// verb has no use for must be empty, and an amount is never 0.
-fn check_act(r: &Rules, g: &GameState, verb: Verb, target: Option<&str>, tab: Option<u32>, amount: Option<Amount>) -> Result<(), String> {
+fn check_act(
+    r: &Rules,
+    g: &GameState,
+    verb: Verb,
+    target: Option<&str>,
+    tab: Option<u32>,
+    amount: Option<Amount>,
+) -> Result<(), String> {
     let c = content();
     let traded = |good: &str| r.p.shipments.base_values.contains_key(good);
     #[derive(PartialEq)]
@@ -425,7 +463,8 @@ fn check_act(r: &Rules, g: &GameState, verb: Verb, target: Option<&str>, tab: Op
         Verb::Fund => (target.is_some_and(|p| c.project(p).is_some()), false, Takes::Optional),
     };
     // The verb as the player writes it (`assign processors`), not its Rust name.
-    let what = serde_json::to_value(verb).ok().and_then(|v| v.as_str().map(|s| s.replace('_', " "))).unwrap_or_default();
+    let what =
+        serde_json::to_value(verb).ok().and_then(|v| v.as_str().map(|s| s.replace('_', " "))).unwrap_or_default();
     if !target_ok {
         return Err(format!("{what}: no such target {target:?}"));
     }
@@ -440,7 +479,9 @@ fn check_act(r: &Rules, g: &GameState, verb: Verb, target: Option<&str>, tab: Op
     match (amount_rule, amount) {
         (Takes::No, Some(_)) => Err(format!("{what} takes no amount")),
         (Takes::Required, None) => Err(format!("{what} needs an amount")),
-        (_, Some(Amount::N(0))) if verb != Verb::AssignProcessors && verb != Verb::Fund => Err(format!("{what}: an amount of 0")),
+        (_, Some(Amount::N(0))) if verb != Verb::AssignProcessors && verb != Verb::Fund => {
+            Err(format!("{what}: an amount of 0"))
+        }
         (_, Some(Amount::All)) if verb == Verb::SetPads => Err(format!("{what}: up to N, not all")),
         _ => Ok(()),
     }

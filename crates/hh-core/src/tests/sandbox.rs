@@ -44,7 +44,8 @@ fn sandbox_plays_past_boredoms_retirement_with_the_date_held_then_resumes() {
 
     cheat(&r, &mut g, Cheat::Sandbox { on: true });
     assert!(r.view(&g).sandbox, "the view carries the bottom bar's tag");
-    let (run, day, on, bored, phase) = (g.career.run_number, g.run.day, date(&g), g.amount(BOREDOM), g.run.boredom_phase);
+    let (run, day, on, bored, phase) =
+        (g.career.run_number, g.run.day, date(&g), g.amount(BOREDOM), g.run.boredom_phase);
     let played = retires * 3 + 400;
     r.advance(&mut g, played);
     assert_eq!(g.career.run_number, run, "no forced retirement");
@@ -123,5 +124,8 @@ fn sandbox_holds_insight_and_shows_no_earth_tech_growth() {
     let v = r.view(&g);
     let et = v.earth_tech.as_ref().expect("Earth Tech runs in Act 2");
     assert_eq!(et.passive, Fx::ZERO, "no passive growth shown while it is paused");
-    assert!(et.tracks.iter().all(|t| t.from_passive == Fx::ZERO && t.from_focus == Fx::ZERO && t.from_project == Fx::ZERO));
+    assert!(et
+        .tracks
+        .iter()
+        .all(|t| t.from_passive == Fx::ZERO && t.from_focus == Fx::ZERO && t.from_project == Fx::ZERO));
 }

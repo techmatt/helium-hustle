@@ -19,8 +19,18 @@ pub static DEF: ModuleDef = ModuleDef {
         name: "drain",
         params: &[
             param("credits_per_day", K::Fx, Some(("0.000001", "1000000")), "the most credits a project takes a day"),
-            param("other_per_day", K::Fx, Some(("0.000001", "1000000")), "the most of each other resource a project takes a day"),
-            param("rank_fund_divisor", K::Int, Some(("1", "100")), "a project opened at ideology rank N funds at rank N over this, rounded down"),
+            param(
+                "other_per_day",
+                K::Fx,
+                Some(("0.000001", "1000000")),
+                "the most of each other resource a project takes a day",
+            ),
+            param(
+                "rank_fund_divisor",
+                K::Int,
+                Some(("1", "100")),
+                "a project opened at ideology rank N funds at rank N over this, rounded down",
+            ),
         ],
         rng: &[],
     }],
@@ -264,7 +274,15 @@ fn grant_ships(g: &mut GameState, p: &Project) {
         if let ProjectReward::Ship { ship } = rw {
             let hull = super::arrival::full_hull(ship);
             let home = super::scouts::HOME;
-            t.swarm.ships.push(crate::state::Warship { kind: ship.clone(), from: home, at: home, depart: d, land: d, target: None, hull });
+            t.swarm.ships.push(crate::state::Warship {
+                kind: ship.clone(),
+                from: home,
+                at: home,
+                depart: d,
+                land: d,
+                target: None,
+                hull,
+            });
         }
     }
 }

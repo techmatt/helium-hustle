@@ -67,12 +67,8 @@ pub fn agent_list(s: &str) -> Vec<String> {
 }
 
 fn parse(args: &[String]) -> Result<Grid, Fail> {
-    let mut g = Grid {
-        threads: THREADS,
-        human_models: HUMANS.into(),
-        milestones: MILESTONES.into(),
-        ..Default::default()
-    };
+    let mut g =
+        Grid { threads: THREADS, human_models: HUMANS.into(), milestones: MILESTONES.into(), ..Default::default() };
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut val = |name: &str| it.next().cloned().ok_or_else(|| Fail::Usage(format!("{name} needs a value")));
@@ -166,13 +162,7 @@ impl Grid {
     }
 
     fn load(&self, spec: Spec) -> Result<experiment::Loaded, Fail> {
-        experiment::load(
-            spec,
-            &read(&self.human_models)?,
-            &read(&self.milestones)?,
-            &read_text,
-        )
-            .map_err(Fail::Usage)
+        experiment::load(spec, &read(&self.human_models)?, &read(&self.milestones)?, &read_text).map_err(Fail::Usage)
     }
 }
 
@@ -251,7 +241,16 @@ pub fn run(cmd: &str, args: &[String]) -> Result<String, Fail> {
             let s = &l.spec;
             let (config, scenario) = experiment::first_cell(s, &read_text).map_err(Fail::Usage)?;
             if g.economy {
-                return economy_trace(&config, scenario.as_ref(), s.first_seed, &s.agents[0], s.retirements, s.max_ticks, g.run, g.every.unwrap_or(50));
+                return economy_trace(
+                    &config,
+                    scenario.as_ref(),
+                    s.first_seed,
+                    &s.agents[0],
+                    s.retirements,
+                    s.max_ticks,
+                    g.run,
+                    g.every.unwrap_or(50),
+                );
             }
             // With --at, the career runs to that tick whatever its retirements.
             let game = crate::career::Game {
@@ -316,10 +315,20 @@ pub fn run(cmd: &str, args: &[String]) -> Result<String, Fail> {
                 let _ = writeln!(
                     t,
                     "{:>3}  {:>6}  {:>9.0}  {:>5}  {:>5}  {:>8}  {:>14.0} / {:<8.0}  {}{}",
-                    x.run, x.ticks, x.credits_earned, x.shipments, x.buildings_built, x.research, x.boredom_growth, x.boredom_commands, x.projects.join(" "), if x.forced { "  (forced)" } else { "" }
+                    x.run,
+                    x.ticks,
+                    x.credits_earned,
+                    x.shipments,
+                    x.buildings_built,
+                    x.research,
+                    x.boredom_growth,
+                    x.boredom_commands,
+                    x.projects.join(" "),
+                    if x.forced { "  (forced)" } else { "" }
                 );
             }
-            let _ = writeln!(t, "{} looks, {} decisions, {} actions in {} ticks", r.looks, r.decisions, r.actions, r.ticks);
+            let _ =
+                writeln!(t, "{} looks, {} decisions, {} actions in {} ticks", r.looks, r.decisions, r.actions, r.ticks);
             let _ = writeln!(t, "{}", serde_json::to_string(&r.milestones).expect("json"));
             let _ = writeln!(t, "replay {}", if r.replay_ok { "ok" } else { "MISMATCH" });
             if r.replay_ok {
@@ -331,7 +340,10 @@ pub fn run(cmd: &str, args: &[String]) -> Result<String, Fail> {
         "agents" | "speed" if !args.is_empty() => usage(format!("{cmd} takes no options")),
         "agents" => {
             let rungs: String = crate::agents::RUNGS.iter().map(|(k, w)| format!("{k:<8} {w}\n")).collect();
-            Ok(format!("{rungs}\nthe generalist's special cases (agents/generalist/cases.rs):\n{}\n", crate::agents::generalist::cases::table()))
+            Ok(format!(
+                "{rungs}\nthe generalist's special cases (agents/generalist/cases.rs):\n{}\n",
+                crate::agents::generalist::cases::table()
+            ))
         }
         "speed" => Ok(format!("{}\n", speed_line())),
         _ => usage(format!("unknown command {cmd:?}")),
@@ -345,10 +357,18 @@ fn state_at(s: &Session, note: &str) -> String {
     let mut t = String::new();
     let v = s.rules.view(&s.state);
     let amount = |id: &str| v.resources.iter().find(|r| r.id == id).map_or(hh_core::Fx::ZERO, |r| r.amount);
-    let _ = writeln!(t, "tick {} run {} day {} processors {} land {}", v.tick, v.run, v.day, v.processors, amount("land"));
+    let _ =
+        writeln!(t, "tick {} run {} day {} processors {} land {}", v.tick, v.run, v.day, v.processors, amount("land"));
     for r in &v.resources {
         let cap = r.cap.map_or("-".into(), |c| c.to_string());
-        let _ = writeln!(t, "  {:12} {:>10} cap {:>10} per_day {:>8}", r.id, r.amount.to_string(), cap, r.per_day.to_string());
+        let _ = writeln!(
+            t,
+            "  {:12} {:>10} cap {:>10} per_day {:>8}",
+            r.id,
+            r.amount.to_string(),
+            cap,
+            r.per_day.to_string()
+        );
     }
     for b in v.buildings.iter().filter(|b| b.unlocked || b.owned > 0) {
         let cost: Vec<String> = b.cost.iter().map(|(k, x)| format!("{k} {}", x.floor_int())).collect();
@@ -387,7 +407,14 @@ fn state_at(s: &Session, note: &str) -> String {
     }
     for m in &v.markets {
         let pool = s.state.run.markets.get(&m.good).map_or(Fx::ZERO, |x| x.speculators);
-        let _ = writeln!(t, "  market {:10} demand {:?} tier {} speculators {}", m.good, m.demand.map(|d| d.to_string()), m.tier, pool);
+        let _ = writeln!(
+            t,
+            "  market {:10} demand {:?} tier {} speculators {}",
+            m.good,
+            m.demand.map(|d| d.to_string()),
+            m.tier,
+            pool
+        );
     }
     let _ = writeln!(t, "  # {note}");
     // The run's output so far (before caps) and credits earned: what a run makes (177).
@@ -398,12 +425,17 @@ fn state_at(s: &Session, note: &str) -> String {
     // run's boredom by source (growth and each command's, relief negative).
     let held: Vec<&str> = v.research.iter().filter(|r| r.done).map(|r| r.id).collect();
     let _ = writeln!(t, "research held: {}", held.join(", "));
-    let axes: Vec<String> = v.ideology.iter().map(|a| format!("{} score {} rank {} x{}", a.axis, a.score, a.rank, a.modifier)).collect();
+    let axes: Vec<String> =
+        v.ideology.iter().map(|a| format!("{} score {} rank {} x{}", a.axis, a.score, a.rank, a.modifier)).collect();
     let _ = writeln!(t, "ideology: {}", axes.join("; "));
     let _ = writeln!(t, "boredom by source: {:?}", s.state.run.boredom_sources);
     let c = &s.state.career;
     for (who, a) in &c.adversaries {
-        let _ = writeln!(t, "adversary {who}: count {} Attention {} (bursts this run {})", a.count, a.attention, s.state.run.bursts);
+        let _ = writeln!(
+            t,
+            "adversary {who}: count {} Attention {} (bursts this run {})",
+            a.count, a.attention, s.state.run.bursts
+        );
     }
     let _ = writeln!(
         t,
@@ -414,7 +446,11 @@ fn state_at(s: &Session, note: &str) -> String {
     let _ = writeln!(t, "  sub-objectives: {:?}", c.completed_sub_objectives);
     let _ = writeln!(t, "  best ranks: {:?} best scores: {:?}", c.max_ideology_ranks, c.max_ideology_scores);
     let _ = writeln!(t, "  projects done: {:?} progress: {:?}", c.projects.completions, c.projects.progress);
-    let _ = writeln!(t, "  forever projects done: {:?} progress: {:?}", c.forever_projects.completions, c.forever_projects.progress);
+    let _ = writeln!(
+        t,
+        "  forever projects done: {:?} progress: {:?}",
+        c.forever_projects.completions, c.forever_projects.progress
+    );
     let _ = writeln!(t, "  achievements: {:?}", c.achievements);
     let _ = writeln!(t, "  events this run (day fired): {:?}", s.state.run.events);
     t
@@ -510,7 +546,16 @@ pub fn wasm_speed_line() -> String {
 /// stocks with their change a day, buildings owned, launches and launch pay so far this
 /// run, the inputs buildings are starved of. `run`: only that run.
 #[allow(clippy::too_many_arguments)]
-fn economy_trace(config: &Config, scenario: Option<&hh_core::Scenario>, seed: u64, agent: &str, retirements: u32, max_ticks: u64, run: Option<u32>, every: u64) -> Result<String, Fail> {
+fn economy_trace(
+    config: &Config,
+    scenario: Option<&hh_core::Scenario>,
+    seed: u64,
+    agent: &str,
+    retirements: u32,
+    max_ticks: u64,
+    run: Option<u32>,
+    every: u64,
+) -> Result<String, Fail> {
     use crate::agents::{self, Player};
     use std::collections::BTreeMap;
     struct Econ {
@@ -560,10 +605,13 @@ fn economy_trace(config: &Config, scenario: Option<&hh_core::Scenario>, seed: u6
                 let stocks: Vec<String> = v
                     .resources
                     .iter()
-                    .filter(|r| (r.amount != Fx::ZERO || r.change_per_day != Fx::ZERO) && r.id != "land" && r.id != "processors")
+                    .filter(|r| {
+                        (r.amount != Fx::ZERO || r.change_per_day != Fx::ZERO) && r.id != "land" && r.id != "processors"
+                    })
                     .map(|r| format!("{} {} ({:+.1}/d)", r.id, r.amount.floor_int(), r.change_per_day.to_f64()))
                     .collect();
-                let owned: Vec<String> = v.buildings.iter().filter(|b| b.owned > 0).map(|b| format!("{} {}", b.id, b.owned)).collect();
+                let owned: Vec<String> =
+                    v.buildings.iter().filter(|b| b.owned > 0).map(|b| format!("{} {}", b.id, b.owned)).collect();
                 let starved: Vec<&str> = agents::starved_inputs(v).into_iter().collect();
                 let _ = writeln!(
                     self.out,
@@ -589,7 +637,18 @@ fn economy_trace(config: &Config, scenario: Option<&hh_core::Scenario>, seed: u6
     }
     let mut s = Session::new(config, seed, scenario).map_err(Fail::Usage)?;
     let mut a = agents::build(agents::named(agent).1, seed).map_err(Fail::Usage)?;
-    let mut w = Econ { out: format!("{agent}, seed {seed}: bought lines carry the player's note at that look; samples every {every} days\n"), only: run, every, retirements, run: 0, next: 0, owned: BTreeMap::new(), done: 0 };
+    let mut w = Econ {
+        out: format!(
+            "{agent}, seed {seed}: bought lines carry the player's note at that look; samples every {every} days\n"
+        ),
+        only: run,
+        every,
+        retirements,
+        run: 0,
+        next: 0,
+        owned: BTreeMap::new(),
+        done: 0,
+    };
     crate::career::drive(&mut s, a.as_mut(), max_ticks, &mut w).map_err(Fail::Usage)?;
     Ok(w.out)
 }

@@ -110,7 +110,10 @@ fn status(r: &Rules, g: &GameState, i: usize, running: u32) -> Option<ProgramSta
         for (l, e) in p.entries.iter().enumerate() {
             let short = g.run.today.shorts.get(&format!("program:{i}:{l}"));
             let why = match (today.and_then(|t| t.get(&(l as u32))), short) {
-                (_, Some(s)) => format!("short on {}", names.get(s.resource.as_str()).copied().unwrap_or(&s.resource).to_lowercase()),
+                (_, Some(s)) => format!(
+                    "short on {}",
+                    names.get(s.resource.as_str()).copied().unwrap_or(&s.resource).to_lowercase()
+                ),
                 (Some(LineOutcome::Failed), None) => "couldn't run".to_string(),
                 (Some(LineOutcome::Skipped), None) => "output would pass its cap".to_string(),
                 (Some(LineOutcome::Done), None) if programs::pads_verb(&e.op) => "no pad ready".to_string(),
@@ -121,7 +124,8 @@ fn status(r: &Rules, g: &GameState, i: usize, running: u32) -> Option<ProgramSta
         }
     }
     // A line this run hasn't unlocked is skipped (programs.md, *Locked lines*).
-    let locked = p.entries.iter().find_map(|e| programs::locked(r, g, e).map(|why| format!("{}: locked ({why})", line_name(e))));
+    let locked =
+        p.entries.iter().find_map(|e| programs::locked(r, g, e).map(|why| format!("{}: locked ({why})", line_name(e))));
     let skipped = locked.is_some() || running < p.processors;
     if problem.is_none() {
         problem = locked;
@@ -296,8 +300,11 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         .keys()
         .map(|id| Choice { value: id.clone(), label: names.get(id.as_str()).copied().unwrap_or(id).to_string() })
         .collect();
-    let blds: Vec<Choice> =
-        buildings.iter().filter(|b| b.visible).map(|b| Choice { value: b.id.to_string(), label: b.name.to_string() }).collect();
+    let blds: Vec<Choice> = buildings
+        .iter()
+        .filter(|b| b.visible)
+        .map(|b| Choice { value: b.id.to_string(), label: b.name.to_string() })
+        .collect();
     let research: Vec<Choice> = crate::content::content()
         .research
         .iter()
@@ -317,7 +324,14 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         .filter(|p| projects::unlocked(r, g, p))
         .map(|p| Choice { value: p.id.clone(), label: p.name.clone() })
         .collect();
-    let v = |verb, label, targets: Option<Vec<Choice>>, target_all, tab, amount| VerbView { verb, label, targets, target_all, tab, amount };
+    let v = |verb, label, targets: Option<Vec<Choice>>, target_all, tab, amount| VerbView {
+        verb,
+        label,
+        targets,
+        target_all,
+        tab,
+        amount,
+    };
     let mut out = vec![
         v(Verb::LaunchPads, "Launch pads", Some(goods.clone()), true, false, "none"),
         v(Verb::LoadPads, "Load pads", Some(goods.clone()), true, false, "none"),

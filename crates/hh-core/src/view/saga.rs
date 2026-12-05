@@ -83,7 +83,9 @@ fn pin_info(kind: &str, id: &str) -> PinInfo {
             None => (id.to_string(), String::new()),
         },
         "quest" => c.event(id).map_or((id.to_string(), String::new()), |e| (e.title.clone(), e.goal.clone())),
-        "research" => c.research_item(id).map_or((id.to_string(), String::new()), |x| (x.name.clone(), x.description.clone())),
+        "research" => {
+            c.research_item(id).map_or((id.to_string(), String::new()), |x| (x.name.clone(), x.description.clone()))
+        }
         "project" => c.project(id).map_or((id.to_string(), String::new()), |x| (x.name.clone(), x.description.clone())),
         "scouts" => {
             // `wave_W_N`: wave W brought N scouts.
@@ -210,9 +212,11 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> SagaView {
         } else {
             Some("super timeline: the swarm is not revealed yet".into())
         },
-        back_online_year: s.timeline.as_ref().filter(|_| crate::modules::career::retire_blocker(g).is_none()).map(|t| {
-            timeline::year_of(r, (t.day + r.p.career.gap_days).min(t.arrival.saturating_sub(1)).max(t.day))
-        }),
+        back_online_year: s
+            .timeline
+            .as_ref()
+            .filter(|_| crate::modules::career::retire_blocker(g).is_none())
+            .map(|t| timeline::year_of(r, (t.day + r.p.career.gap_days).min(t.arrival.saturating_sub(1)).max(t.day))),
         pins: Shown::new(skip, "saga.pins", || {
             s.timeline
                 .iter()

@@ -200,7 +200,12 @@ fn play_one(rules: &Rules, start: &BattleStart) -> Result<Played, String> {
         let (wave, cleared) = (b.wave, b.cleared);
         step(rules, &mut b);
         if b.wave != wave {
-            trace.push(format!("t{} wave {} arrives ({} ships left)", b.tick, b.wave, b.units.iter().filter(|u| u.human).count()));
+            trace.push(format!(
+                "t{} wave {} arrives ({} ships left)",
+                b.tick,
+                b.wave,
+                b.units.iter().filter(|u| u.human).count()
+            ));
         }
         if b.cleared && !cleared && b.wave == wave {
             trace.push(format!("t{} wave {} cleared", b.tick, b.wave));
@@ -238,39 +243,70 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     const FLEET: [&str; 7] = ["--config", "--cs", "--count", "--fleet", "--industry", "--days", "--unlocked"];
     match sub.as_str() {
         "play" => refuse_unread(&o, sub, &[&FLEET[..], &["--seed", "--json", "--trace"]].concat())?,
-        "fleet" => refuse_unread(&o, sub, &["--config", "--cs", "--industry", "--days", "--unlocked", "--seed", "--json"])?,
-        "sweep" => refuse_unread(&o, sub, &[&FLEET[..], &["--seed", "--seeds", "--first-seed", "--threads", "--mixes", "--json"]].concat())?,
-        "arrival" => refuse_unread(&o, sub, &["--config", "--fleets", "--rank", "--seeds", "--first-seed", "--threads", "--json", "--per-wave"])?,
+        "fleet" => {
+            refuse_unread(&o, sub, &["--config", "--cs", "--industry", "--days", "--unlocked", "--seed", "--json"])?
+        }
+        "sweep" => refuse_unread(
+            &o,
+            sub,
+            &[&FLEET[..], &["--seed", "--seeds", "--first-seed", "--threads", "--mixes", "--json"]].concat(),
+        )?,
+        "arrival" => refuse_unread(
+            &o,
+            sub,
+            &["--config", "--fleets", "--rank", "--seeds", "--first-seed", "--threads", "--json", "--per-wave"],
+        )?,
         _ => {}
     }
     match sub.as_str() {
         "play" => {
             let ships = fleet_ships(&rules, &o, None)?;
-            let start = BattleStart { ships, combat_strength: o.cs, swarm_strength: Fx::ONE, seed: o.seed, hull: Vec::new(), wave: 0, extra: Vec::new() };
+            let start = BattleStart {
+                ships,
+                combat_strength: o.cs,
+                swarm_strength: Fx::ONE,
+                seed: o.seed,
+                hull: Vec::new(),
+                wave: 0,
+                extra: Vec::new(),
+            };
             let p = play_one(&rules, &start).map_err(Fail::Usage)?;
             if o.json {
                 return Ok(serde_json::to_string(&p.result).expect("serializable") + "\n");
             }
             let r = &p.result;
-            let trace: String = if o.trace { p.trace.iter().map(|l| format!("  {l}
-")).collect() } else { String::new() };
-            Ok(trace + &format!(
-                "{} on wave {} ({} of {} destroyed) at {:.1} s; ships {} of {}; fingerprint {}\n",
-                r.outcome,
-                r.wave,
-                r.wave_killed,
-                r.wave_size,
-                r.ticks as f64 / f64::from(rules.cfg.ticks_per_second),
-                r.ships_left,
-                r.ships_start,
-                r.fingerprint
-            ))
+            let trace: String = if o.trace {
+                p.trace
+                    .iter()
+                    .map(|l| {
+                        format!(
+                            "  {l}
+"
+                        )
+                    })
+                    .collect()
+            } else {
+                String::new()
+            };
+            Ok(trace
+                + &format!(
+                    "{} on wave {} ({} of {} destroyed) at {:.1} s; ships {} of {}; fingerprint {}\n",
+                    r.outcome,
+                    r.wave,
+                    r.wave_killed,
+                    r.wave_size,
+                    r.ticks as f64 / f64::from(rules.cfg.ticks_per_second),
+                    r.ships_left,
+                    r.ships_start,
+                    r.fingerprint
+                ))
         }
         "fleet" => {
             let (Some(industry), Some(days)) = (o.industry, o.days) else {
                 return usage("battle fleet: give --industry I and --days D");
             };
-            let input = FleetInput { industry, combat_strength: o.cs, days, unlocked: unlocked(&rules, &o), seed: o.seed };
+            let input =
+                FleetInput { industry, combat_strength: o.cs, days, unlocked: unlocked(&rules, &o), seed: o.seed };
             let f = build_fleet(&rules.cfg, &input).map_err(Fail::Usage)?;
             if o.json {
                 return Ok(serde_json::to_string(&f).expect("serializable") + "\n");
@@ -312,16 +348,27 @@ fn sweep(rules: &Rules, o: &Opts) -> Result<String, Fail> {
     for (m, mix) in mixes.iter().enumerate() {
         let ships = fleet_ships(rules, o, mix.as_ref())?;
         // Unknown ship types are a usage error here, not a panic in a worker.
-        new_battle(rules, &BattleStart { ships: ships.clone(), combat_strength: o.cs, swarm_strength: Fx::ONE, seed: o.first_seed, hull: Vec::new(), wave: 0, extra: Vec::new() }).map_err(Fail::Usage)?;
+        new_battle(
+            rules,
+            &BattleStart {
+                ships: ships.clone(),
+                combat_strength: o.cs,
+                swarm_strength: Fx::ONE,
+                seed: o.first_seed,
+                hull: Vec::new(),
+                wave: 0,
+                extra: Vec::new(),
+            },
+        )
+        .map_err(Fail::Usage)?;
         for s in 0..o.seeds {
             jobs.push((m, o.first_seed + s, ships.clone()));
         }
     }
     let threads = o.threads.min(jobs.len().max(1));
     let started = std::time::Instant::now();
-    let chunks: Vec<Vec<(usize, u64, Vec<String>)>> = (0..threads)
-        .map(|t| jobs.iter().skip(t).step_by(threads).cloned().collect())
-        .collect();
+    let chunks: Vec<Vec<(usize, u64, Vec<String>)>> =
+        (0..threads).map(|t| jobs.iter().skip(t).step_by(threads).cloned().collect()).collect();
     let results: Vec<(usize, u64, Played, f64)> = std::thread::scope(|sc| {
         let hs: Vec<_> = chunks
             .into_iter()
@@ -331,7 +378,15 @@ fn sweep(rules: &Rules, o: &Opts) -> Result<String, Fail> {
                         .into_iter()
                         .map(|(m, seed, ships)| {
                             let t0 = std::time::Instant::now();
-                            let start = BattleStart { ships, combat_strength: o.cs, swarm_strength: Fx::ONE, seed, hull: Vec::new(), wave: 0, extra: Vec::new() };
+                            let start = BattleStart {
+                                ships,
+                                combat_strength: o.cs,
+                                swarm_strength: Fx::ONE,
+                                seed,
+                                hull: Vec::new(),
+                                wave: 0,
+                                extra: Vec::new(),
+                            };
                             let p = play_one(rules, &start).expect("ships checked");
                             (m, seed, p, t0.elapsed().as_secs_f64() * 1e3)
                         })
@@ -477,7 +532,15 @@ fn arrival_run(rules: &Rules, game: &hh_core::Rules, ships: &[String], rank: u32
             let r = p.result;
             let share = if r.wave_size == 0 { 0.0 } else { f64::from(r.wave_killed) / f64::from(r.wave_size) };
             let unfinished = r.outcome == "unfinished";
-            return ArrivalRun { lost_on: Some(wave), progress: f64::from(wave - 1) + share, ships_left: r.ships_left, unfinished, firing_ticks, kinds_sum, left_by_wave };
+            return ArrivalRun {
+                lost_on: Some(wave),
+                progress: f64::from(wave - 1) + share,
+                ships_left: r.ships_left,
+                unfinished,
+                firing_ticks,
+                kinds_sum,
+                left_by_wave,
+            };
         }
         let survivors = p.survivors;
         kinds = survivors.iter().map(|&(i, _)| kinds[i].clone()).collect();
@@ -486,16 +549,29 @@ fn arrival_run(rules: &Rules, game: &hh_core::Rules, ships: &[String], rank: u32
             *by.entry(k.clone()).or_default() += 1;
         }
         left_by_wave.push(by);
-        hull = survivors.iter().zip(&kinds).map(|(&(_, hp), k)| arrival::mend(game, full(k), hp, arrival::gap_days(game))).collect();
+        hull = survivors
+            .iter()
+            .zip(&kinds)
+            .map(|(&(_, hp), k)| arrival::mend(game, full(k), hp, arrival::gap_days(game)))
+            .collect();
     }
-    ArrivalRun { lost_on: None, progress: f64::from(waves), ships_left: kinds.len() as u32, unfinished: false, firing_ticks, kinds_sum, left_by_wave }
+    ArrivalRun {
+        lost_on: None,
+        progress: f64::from(waves),
+        ships_left: kinds.len() as u32,
+        unfinished: false,
+        firing_ticks,
+        kinds_sum,
+        left_by_wave,
+    }
 }
 
 fn arrival(o: &Opts, rules: &Rules) -> Result<String, Fail> {
     let (Some(file), Some(rank)) = (&o.fleets, o.rank) else {
         return usage("battle arrival: give --fleets FILE.json and --rank R");
     };
-    let fleets: Vec<ArrivalFleet> = serde_json::from_str(&read(file)?).map_err(|e| Fail::Usage(format!("{file}: {e}")))?;
+    let fleets: Vec<ArrivalFleet> =
+        serde_json::from_str(&read(file)?).map_err(|e| Fail::Usage(format!("{file}: {e}")))?;
     let config = hh_core::Config::from_json(&read(crate::BASELINE)?).map_err(Fail::Usage)?;
     let game = hh_core::Rules::new(&config).map_err(Fail::Usage)?;
     let cfg = &rules.cfg;
@@ -511,12 +587,20 @@ fn arrival(o: &Opts, rules: &Rules) -> Result<String, Fail> {
     }
     let threads = o.threads.min(jobs.len().max(1));
     let started = std::time::Instant::now();
-    let chunks: Vec<Vec<(usize, u64, Vec<String>)>> = (0..threads).map(|t| jobs.iter().skip(t).step_by(threads).cloned().collect()).collect();
+    let chunks: Vec<Vec<(usize, u64, Vec<String>)>> =
+        (0..threads).map(|t| jobs.iter().skip(t).step_by(threads).cloned().collect()).collect();
     let game = &game;
     let results: Vec<(usize, ArrivalRun)> = std::thread::scope(|sc| {
         let hs: Vec<_> = chunks
             .into_iter()
-            .map(|chunk| sc.spawn(move || chunk.into_iter().map(|(f, seed, ships)| (f, arrival_run(rules, game, &ships, rank, seed))).collect::<Vec<_>>()))
+            .map(|chunk| {
+                sc.spawn(move || {
+                    chunk
+                        .into_iter()
+                        .map(|(f, seed, ships)| (f, arrival_run(rules, game, &ships, rank, seed)))
+                        .collect::<Vec<_>>()
+                })
+            })
             .collect();
         hs.into_iter().flat_map(|h| h.join().expect("an arrival thread")).collect()
     });
@@ -542,7 +626,15 @@ fn arrival(o: &Opts, rules: &Rules) -> Result<String, Fail> {
             .map(|w| {
                 fl.fleet
                     .keys()
-                    .map(|t| (t.as_str(), mine.iter().map(|r| f64::from(r.left_by_wave.get(w).and_then(|b| b.get(t)).copied().unwrap_or(0))).sum::<f64>() / n))
+                    .map(|t| {
+                        (
+                            t.as_str(),
+                            mine.iter()
+                                .map(|r| f64::from(r.left_by_wave.get(w).and_then(|b| b.get(t)).copied().unwrap_or(0)))
+                                .sum::<f64>()
+                                / n,
+                        )
+                    })
                     .collect()
             })
             .collect();

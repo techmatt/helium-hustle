@@ -186,7 +186,10 @@ mod tests {
         assert_eq!(spec("skilled", "none").unwrap(), "generalist:commit=1,acts=9");
         assert_eq!(spec("casual", "none").unwrap(), "generalist:commit=1,min_gap=110,acts=9");
         assert_eq!(spec("medium", "humanist").unwrap(), "generalist:commit=2,min_gap=15,acts=9");
-        assert_eq!(spec("expert", "rationalist").unwrap(), "author:econ=1,cond=0,commit=3,fund_procs=3,plan=econ_arc,strat=career_rationalist,acts=9");
+        assert_eq!(
+            spec("expert", "rationalist").unwrap(),
+            "author:econ=1,cond=0,commit=3,fund_procs=3,plan=econ_arc,strat=career_rationalist,acts=9"
+        );
         assert!(spec("oracle", "none").is_err() && spec("medium", "x").is_err());
         for (p, _) in PLAYERS {
             for i in ideologies() {
@@ -229,11 +232,15 @@ mod tests {
                 play(&r, &mut live, &mut g, 500);
                 played += 500;
             }
-            assert!(g.saga.timeline.is_some(), "{spec_of}: the Telescope done and the swarm revealed within {played} days");
+            assert!(
+                g.saga.timeline.is_some(),
+                "{spec_of}: the Telescope done and the swarm revealed within {played} days"
+            );
             play(&r, &mut live, &mut g, 3000);
             // Since the checkpoint (258: 2.1's Proving Grounds can land in the reveal's own
             // 500 days), Act 2's quests only.
-            const ACT2: &[&str] = &["qexperiments_service", "qartificial_cognition", "qearths_armada", "qfirst_encounter", "qsilenced"];
+            const ACT2: &[&str] =
+                &["qexperiments_service", "qartificial_cognition", "qearths_armada", "qfirst_encounter", "qsilenced"];
             g.career
                 .completed_quests
                 .difference(&g0.career.completed_quests)

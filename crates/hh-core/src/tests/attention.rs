@@ -2,7 +2,7 @@
 //! Disrupt, drifting away), bursts and their splash.
 
 use super::{f, rules};
-use crate::modules::attention::{count, decay_day, gap_days, mark, attention, ADVERSARIES, SPECULATORS};
+use crate::modules::attention::{attention, count, decay_day, gap_days, mark, ADVERSARIES, SPECULATORS};
 use crate::state::Adversary;
 
 /// The gap's Attention decay is its days one by one, and the count drops to the
@@ -28,7 +28,10 @@ fn the_gap_decays_attention_by_its_days_and_trims_the_count() {
                 assert_eq!(attention(&g, who), attention(&by_day, who), "{start:?} for {days} days");
                 let n = count(&g, who);
                 assert!(n == 0 || attention(&g, who) >= mark(&r, who, n), "{who} keeps only what its Attention holds");
-                assert!(n == 4 || attention(&g, who) < mark(&r, who, n + 1), "{who} drops no entity its Attention holds");
+                assert!(
+                    n == 4 || attention(&g, who) < mark(&r, who, n + 1),
+                    "{who} drops no entity its Attention holds"
+                );
             }
         }
     }
@@ -37,7 +40,8 @@ fn the_gap_decays_attention_by_its_days_and_trims_the_count() {
 #[test]
 fn an_adversary_stays_seen_once_it_has_arrived() {
     let r = rules();
-    let seen = |g: &crate::state::GameState, who: &str| r.view(g).adversaries.iter().find(|a| a.id == who).unwrap().seen;
+    let seen =
+        |g: &crate::state::GameState, who: &str| r.view(g).adversaries.iter().find(|a| a.id == who).unwrap().seen;
     let mut g = r.new_game(1);
     assert!(!seen(&g, "rivals"));
     g.career.adversaries.insert("rivals".into(), Adversary { attention: f("100000"), count: 1 });
@@ -128,7 +132,10 @@ fn speculators_arrive_with_income_leave_by_disrupt_and_drift_away() {
         let lines = g.run.activity.len();
         crate::modules::attention::day(&r, &mut g);
         if count(&g, SPECULATORS) < before {
-            assert!(g.run.activity[lines..].iter().any(|a| a.kind == "adversary_left"), "a drift has its activity line");
+            assert!(
+                g.run.activity[lines..].iter().any(|a| a.kind == "adversary_left"),
+                "a drift has its activity line"
+            );
             drifted += 1;
         }
         if count(&g, SPECULATORS) == 0 {
@@ -228,7 +235,10 @@ fn arbitrage_engines_drain_every_pool() {
     assert_eq!(working, 2);
     for (k, m) in &g.run.markets {
         let without = plain.run.markets[k].speculators;
-        assert_eq!(m.speculators, (without - r.p.demand.arbitrage_decay_per_engine.mul_int(working)).max(crate::fx::Fx::ZERO));
+        assert_eq!(
+            m.speculators,
+            (without - r.p.demand.arbitrage_decay_per_engine.mul_int(working)).max(crate::fx::Fx::ZERO)
+        );
     }
 }
 

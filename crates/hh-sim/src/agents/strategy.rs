@@ -120,7 +120,20 @@ fn one() -> u32 {
 
 impl Default for Strategy {
     fn default() -> Self {
-        Strategy { earn: None, export: None, export_first: false, shortcuts: yes(), rest: false, learn: false, tool: yes(), pay_from: 0, fit: fit(), margin: 0, procs: one(), goal_from: never() }
+        Strategy {
+            earn: None,
+            export: None,
+            export_first: false,
+            shortcuts: yes(),
+            rest: false,
+            learn: false,
+            tool: yes(),
+            pay_from: 0,
+            fit: fit(),
+            margin: 0,
+            procs: one(),
+            goal_from: never(),
+        }
     }
 }
 
@@ -133,7 +146,9 @@ impl Strategy {
             Some(e) => format!("spare steps only on {}", e.join(" or ")),
         };
         let export = match &self.export {
-            Some(g) => format!("; sell {g} promoted{}", if self.export_first { ", before paying the goal" } else { "" }),
+            Some(g) => {
+                format!("; sell {g} promoted{}", if self.export_first { ", before paying the goal" } else { "" })
+            }
             None => String::new(),
         };
         format!(

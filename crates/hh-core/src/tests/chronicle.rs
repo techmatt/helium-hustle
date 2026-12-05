@@ -27,7 +27,11 @@ fn act_1_runs_pass_to_timeline_1_and_a_fall_archives_the_chronicle() {
     assert_eq!((first.run, first.start, first.days), (1, When { day: 0, act1: true }, 20));
     assert_eq!(first.end, Some(When { day: 20, act1: true }));
     assert_eq!(first.ended.as_deref(), Some("retired"));
-    assert_eq!(act1.runs[1].start, When { day: 20 + r.p.career.gap_days, act1: true }, "the gap's days count in Act 1's band");
+    assert_eq!(
+        act1.runs[1].start,
+        When { day: 20 + r.p.career.gap_days, act1: true },
+        "the gap's days count in Act 1's band"
+    );
     assert!(act1.samples.is_empty(), "no chart before the calendar");
 
     // The reveal: timeline 1 takes them; the open run carries on into the calendar.

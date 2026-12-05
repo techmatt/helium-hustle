@@ -631,9 +631,7 @@ impl GameState {
     }
 
     pub fn stream(&mut self, purpose: &str) -> &mut Stream {
-        self.rng
-            .get_mut(purpose)
-            .unwrap_or_else(|| panic!("rng purpose {purpose:?} not declared by any module"))
+        self.rng.get_mut(purpose).unwrap_or_else(|| panic!("rng purpose {purpose:?} not declared by any module"))
     }
 
     /// Adds to a resource (`Fx` saturates rather than overflow in a very long game).

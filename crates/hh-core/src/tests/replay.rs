@@ -24,7 +24,19 @@ fn the_everything_scenario_opens_every_act_1_view() {
     r.advance(&mut g, 1);
     let v = r.view(&g);
     let shown: Vec<&str> = v.nav.iter().filter(|t| t.visible).map(|t| t.id).collect();
-    for id in ["buildings", "commands", "launch_pads", "research", "projects", "ideologies", "adversaries", "stats", "story", "retirement", "options"] {
+    for id in [
+        "buildings",
+        "commands",
+        "launch_pads",
+        "research",
+        "projects",
+        "ideologies",
+        "adversaries",
+        "stats",
+        "story",
+        "retirement",
+        "options",
+    ] {
         assert!(shown.contains(&id), "{id} hidden: {shown:?}");
     }
     assert!(!shown.contains(&"timeline"), "Act 2 stays shut");
@@ -136,9 +148,11 @@ fn scenarios_load_and_bad_ones_are_named() {
         r#"{"name":"x","description":"","start":{"tick":0,"resources":{"helium":"1"},"buildings":{"mine":1},"panels":["shop"],"programs":[]}}"#,
     )
     .unwrap_err();
-    assert!(e.contains("start.resources.helium") && e.contains("start.buildings.mine") && e.contains("\"shop\""), "{e}");
-    let e = Scenario::from_json(r#"{"name":"x","description":"","start":{"tick":0,"resources":{}}}"#)
-        .unwrap_err();
+    assert!(
+        e.contains("start.resources.helium") && e.contains("start.buildings.mine") && e.contains("\"shop\""),
+        "{e}"
+    );
+    let e = Scenario::from_json(r#"{"name":"x","description":"","start":{"tick":0,"resources":{}}}"#).unwrap_err();
     assert!(e.contains("buildings"), "{e}");
     assert!(scenario("nope").is_err());
 }

@@ -162,7 +162,9 @@ impl Params {
             errors.push("scout_from: no scout type comes by first_year");
         }
         if p.area_clear >= p.area_half_width.min(p.area_half_height) {
-            errors.push("area_clear must be under area_half_width and area_half_height (the box has room outside Earth's disc)");
+            errors.push(
+                "area_clear must be under area_half_width and area_half_height (the box has room outside Earth's disc)",
+            );
         }
         if p.dart_min > p.area_half_width {
             errors.push("dart_min over area_half_width (a dart could find no point)");
@@ -218,7 +220,10 @@ pub fn concern_per_day(r: &Rules, g: &GameState, sw: &Swarm) -> Fx {
 pub enum Term {
     Base,
     /// An ideology axis at a rank above 0.
-    Rank { axis: String, rank: i64 },
+    Rank {
+        axis: String,
+        rank: i64,
+    },
     /// The scouts here (some).
     Scouts(usize),
     /// Earth industry's growth since 2100 (255) over these calendar years (the growth rows'
@@ -436,7 +441,8 @@ fn wave(r: &Rules, g: &mut GameState, sw: &mut Swarm, d: u64, number: u32) {
     let p = &r.p.scouts;
     let year = super::timeline::year_of(r, d);
     let types: Vec<&String> = p.scout_from.iter().filter(|(_, &y)| y <= year).map(|(k, _)| k).collect();
-    let count = if number == 1 && sw.waves == 0 { p.first_wave_size } else { g.stream(SCOUTS).int_in(p.wave_min, p.wave_max) };
+    let count =
+        if number == 1 && sw.waves == 0 { p.first_wave_size } else { g.stream(SCOUTS).int_in(p.wave_min, p.wave_max) };
     sw.waves += 1;
     for _ in 0..count {
         let kind = types[g.stream(SCOUTS).below(types.len() as u32) as usize].clone();
@@ -445,7 +451,19 @@ fn wave(r: &Rules, g: &mut GameState, sw: &mut Swarm, d: u64, number: u32) {
         let hull = battle::shipped().cfg.enemy(&kind).map(|e| e.hull).unwrap_or(Fx::ONE);
         sw.arrived += 1;
         let leave = d + dwell(r, g);
-        sw.scouts.push(Scout { number: sw.arrived, kind, wave: sw.waves, hull, max_hull: hull, arrived: d, from: at, at, depart: d, land: d, leave });
+        sw.scouts.push(Scout {
+            number: sw.arrived,
+            kind,
+            wave: sw.waves,
+            hull,
+            max_hull: hull,
+            arrived: d,
+            from: at,
+            at,
+            depart: d,
+            land: d,
+            leave,
+        });
     }
     if sw.concern_since.is_none() {
         start_concern(r, sw, d);
@@ -496,7 +514,14 @@ pub fn day(r: &Rules, g: &mut GameState) {
         if d >= s.arrived + escape_days {
             sw.escaped += 1;
             g.note("scouts", &format!("escaped_{}", s.number));
-            sw.gone.push(ScoutGone { number: s.number, kind: s.kind, wave: s.wave, arrived: s.arrived, left: d, outcome: "escaped".into() });
+            sw.gone.push(ScoutGone {
+                number: s.number,
+                kind: s.kind,
+                wave: s.wave,
+                arrived: s.arrived,
+                left: d,
+                outcome: "escaped".into(),
+            });
         } else {
             kept.push(s);
         }
@@ -585,7 +610,14 @@ pub fn day(r: &Rules, g: &mut GameState) {
         }
         sw.destroyed += 1;
         g.note("scouts", &format!("destroyed_{}", s.number));
-        sw.gone.push(ScoutGone { number: s.number, kind: s.kind, wave: s.wave, arrived: s.arrived, left: d, outcome: "destroyed".into() });
+        sw.gone.push(ScoutGone {
+            number: s.number,
+            kind: s.kind,
+            wave: s.wave,
+            arrived: s.arrived,
+            left: d,
+            outcome: "destroyed".into(),
+        });
     }
     sw.scouts = kept;
     // A wave whose last scout went today (destroyed or teleported away) closes (250: a beat

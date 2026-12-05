@@ -115,10 +115,7 @@ fn story_timeline_view_has_acts_beats_and_started_side_quests() {
     let v = r.view(&g);
     // The design doc's five acts (placeholder quests past Act 1), each a band in Story.
     let names: Vec<_> = v.acts.iter().map(|a| (a.act, a.name)).collect();
-    assert_eq!(
-        names,
-        [(1, "First Light"), (2, "The Arrival"), (3, "Convergence"), (4, "The Vault"), (5, "Daybreak")]
-    );
+    assert_eq!(names, [(1, "First Light"), (2, "The Arrival"), (3, "Convergence"), (4, "The Vault"), (5, "Daybreak")]);
     let q = v.quest.as_ref().unwrap();
     assert_eq!((q.act, q.more), (Some(5), false));
     assert_eq!(crate::content::content().act_of("qfalse_victory"), Some(3));
@@ -139,13 +136,28 @@ fn the_view_fills_every_text_placeholder() {
         }
     }
     let v = r.view(&g);
-    let placeholder = |t: &str| t.split('{').skip(1).any(|rest| rest.split('}').next().is_some_and(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_lowercase() || c == '_')));
+    let placeholder = |t: &str| {
+        t.split('{').skip(1).any(|rest| {
+            rest.split('}')
+                .next()
+                .is_some_and(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_lowercase() || c == '_'))
+        })
+    };
     // `{rate}` is the UI's to fill (with Stats' formatting), from the view's `rate`.
     let unfilled = |s: &crate::view::StoryView| {
         placeholder(s.body) || placeholder(&s.effect.replace("{rate}", if s.rate.is_some() { "" } else { "{rate}" }))
     };
     for s in v.event_texts.iter().chain(&v.story) {
-        assert!(!unfilled(s) && !placeholder(s.title) && !placeholder(s.summary) && !placeholder(s.goal) && !placeholder(s.reward), "{}: {}", s.id, s.body);
+        assert!(
+            !unfilled(s)
+                && !placeholder(s.title)
+                && !placeholder(s.summary)
+                && !placeholder(s.goal)
+                && !placeholder(s.reward),
+            "{}: {}",
+            s.id,
+            s.body
+        );
     }
     for c in &v.commands {
         assert!(!placeholder(&c.description), "{}: {}", c.id, c.description);
@@ -174,7 +186,11 @@ fn the_last_boredom_phase_rate_counts_the_yearly_escalation() {
     g.career.flags.insert(crate::modules::boredom::BURNOUT_FLAG.into());
     g.run.events.insert("boredom_phase_5".to_string(), 2000);
     let last = *r.p.boredom.phase_days.last().unwrap();
-    for (day, years) in [(last + 10, 0), (last + r.p.economy.days_per_year as u64, 1), (last + 2 * r.p.economy.days_per_year as u64 + 5, 2)] {
+    for (day, years) in [
+        (last + 10, 0),
+        (last + r.p.economy.days_per_year as u64, 1),
+        (last + 2 * r.p.economy.days_per_year as u64 + 5, 2),
+    ] {
         g.run.day = day;
         let v = r.view(&g);
         let p5 = v.event_texts.iter().find(|s| s.id == "boredom_phase_5").unwrap();
@@ -191,7 +207,8 @@ fn story_lists_only_the_latest_boredom_phase() {
         g.run.events.insert(id.to_string(), 0);
     }
     let v = r.view(&g);
-    let shown = |v: &crate::view::View| v.event_texts.iter().filter(|s| !s.superseded).map(|s| s.id).collect::<Vec<_>>();
+    let shown =
+        |v: &crate::view::View| v.event_texts.iter().filter(|s| !s.superseded).map(|s| s.id).collect::<Vec<_>>();
     // Every fired one-off is in the view (the UI's popups see each fire); the list shows
     // the one-off beat and phase 3, which supersedes phase 2.
     assert_eq!(v.event_texts.len(), 3);
@@ -241,7 +258,7 @@ fn the_sim_players_view_is_the_full_view_without_what_they_never_read() {
     v.adversaries = Shown::Skipped("adversaries");
     v.modifiers = Shown::Skipped("modifiers");
     v.ideology_effects = Shown::Skipped("ideology_effects");
-    v.nav =Shown::Skipped("nav");
+    v.nav = Shown::Skipped("nav");
     v.activity = Shown::Skipped("activity");
     v.breakdown = Shown::Skipped("breakdown");
     v.names = Shown::Skipped("names");

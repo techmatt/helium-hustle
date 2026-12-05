@@ -31,7 +31,12 @@ impl Brain {
             }
             let rate = fl.made[i];
             match e.buy.get(&i) {
-                Some((price, _)) if rate > Fx::ZERO && (fl.credits <= Fx::ZERO || missing / rate <= missing * *price / fl.credits) => wait = wait.max(missing / rate),
+                Some((price, _))
+                    if rate > Fx::ZERO
+                        && (fl.credits <= Fx::ZERO || missing / rate <= missing * *price / fl.credits) =>
+                {
+                    wait = wait.max(missing / rate)
+                }
                 Some((price, _)) => {
                     cr += missing * *price;
                     bought.push(i);
@@ -100,8 +105,26 @@ impl Brain {
         let mut done: Vec<String> = Vec::new();
         for it in chain {
             let (d, c) = Self::pay(cx, &mut sim, it, &fl).ok_or_else(|| {
-                let parts: Vec<String> = sim.cost(it).iter().map(|&(i, x)| format!("{} {} (held {}, cap {:?}, made {}/100 a day)", cx.m.res[i], x.floor_int(), sim.st[i].floor_int(), sim.caps[i].map(Fx::floor_int), fl.made[i].mul_int(100).floor_int())).collect();
-                format!("no way to pay for {}: {}; credits {}/100 a day", it.id(), parts.join(", "), fl.credits.mul_int(100).floor_int())
+                let parts: Vec<String> = sim
+                    .cost(it)
+                    .iter()
+                    .map(|&(i, x)| {
+                        format!(
+                            "{} {} (held {}, cap {:?}, made {}/100 a day)",
+                            cx.m.res[i],
+                            x.floor_int(),
+                            sim.st[i].floor_int(),
+                            sim.caps[i].map(Fx::floor_int),
+                            fl.made[i].mul_int(100).floor_int()
+                        )
+                    })
+                    .collect();
+                format!(
+                    "no way to pay for {}: {}; credits {}/100 a day",
+                    it.id(),
+                    parts.join(", "),
+                    fl.credits.mul_int(100).floor_int()
+                )
             })?;
             days += d;
             cost += c;
@@ -111,7 +134,11 @@ impl Brain {
             fl = cx.e.flow(&sim.m, &sim.n, cx.side, false, &done);
         }
         if cx.feasible && Self::energy_spare(cx, &sim.n) < Self::energy_spare(cx, &cx.n0).min(Fx::ZERO) {
-            return Err(format!("energy spare {} after it, {} now", Self::energy_spare(cx, &sim.n).floor_int(), Self::energy_spare(cx, &cx.n0).floor_int()));
+            return Err(format!(
+                "energy spare {} after it, {} now",
+                Self::energy_spare(cx, &sim.n).floor_int(),
+                Self::energy_spare(cx, &cx.n0).floor_int()
+            ));
         }
         let goal = cx.e.flow(&sim.m, &sim.n, cx.side, true, &done);
         // The gain a day, over the run's days left as they stand: a chain whose steps add
@@ -119,12 +146,24 @@ impl Brain {
         // run then earns in all is what counts.
         // So does a chain that raises boredom's cap (197): it lengthens the run.
         let cap_add: Fx = match cx.m.res.iter().position(|r| r == "boredom") {
-            Some(b) => cx.m.recipes.iter().enumerate().map(|(j, r)| r.stores.iter().filter(|x| x.0 == b).map(|x| x.1).sum::<Fx>() * (sim.n[j] - cx.n0[j]).max(Fx::ZERO)).sum(),
+            Some(b) => cx
+                .m
+                .recipes
+                .iter()
+                .enumerate()
+                .map(|(j, r)| {
+                    r.stores.iter().filter(|x| x.0 == b).map(|x| x.1).sum::<Fx>() * (sim.n[j] - cx.n0[j]).max(Fx::ZERO)
+                })
+                .sum(),
             None => Fx::ZERO,
         };
         let same = (fl.bored == cx.flow0.bored && cap_add <= Fx::ZERO) || cx.left <= Fx::ZERO;
         let left = if same { cx.left } else { Self::days_left_capped(cx.s, cx.v, fl.bored, cap_add) };
-        let gain = if same { fl.credits - cx.flow0.credits } else { (fl.credits * left - cx.flow0.credits * cx.left) / cx.left };
+        let gain = if same {
+            fl.credits - cx.flow0.credits
+        } else {
+            (fl.credits * left - cx.flow0.credits * cx.left) / cx.left
+        };
         Ok(Eval { days, cost, goal, gain, left, st: sim.st })
     }
 
@@ -135,7 +174,11 @@ impl Brain {
             .filter(|r| r.kind == Kind::Building && (r.open || r.needs.is_some()))
             .filter_map(|r| r.outs.iter().find(|o| o.0 == i && o.1 > Fx::ZERO).map(|o| (o.1, r)))
             .max_by_key(|(out, r)| {
-                let price = cx.v.buildings.iter().find(|b| b.id == r.id.as_str()).map_or(Fx::ONE, |b| b.cost.values().copied().sum::<Fx>().max(Fx::ONE));
+                let price =
+                    cx.v.buildings
+                        .iter()
+                        .find(|b| b.id == r.id.as_str())
+                        .map_or(Fx::ONE, |b| b.cost.values().copied().sum::<Fx>().max(Fx::ONE));
                 *out * Fx::from_int(1000) / price
             })
             .map(|(_, r)| r.id.clone())
@@ -165,7 +208,12 @@ impl Brain {
             }
             // Fuel for what the pads would launch: made, not bought.
             if make > 0 && short.is_none() && cx.m.recipe(roles::pad()).is_some_and(|j| n[j] > Fx::ZERO) {
-                let sold: Fx = cx.e.goods.iter().filter(|g| g.0 != cx.e.fuel).map(|g| rates[g.0].max(Fx::ZERO).min(cx.e.sat_rate)).sum();
+                let sold: Fx =
+                    cx.e.goods
+                        .iter()
+                        .filter(|g| g.0 != cx.e.fuel)
+                        .map(|g| rates[g.0].max(Fx::ZERO).min(cx.e.sat_rate))
+                        .sum();
                 if rates[cx.e.fuel] < sold * cx.e.fuel_per_pad / cx.e.pad_cap {
                     short = Some(cx.e.fuel);
                 }
@@ -218,9 +266,17 @@ impl Brain {
         let emit = |id: &String, sim: &mut Sim, out: &mut Vec<Item>| {
             if let Some(r) = cx.m.recipe(id).and_then(|j| cx.m.recipes[j].needs.clone()) {
                 // The building that shows the research comes before it.
-                if let Some(j) = cx.m.reveal.get(&r).filter(|b| !picks.contains(b)).and_then(|b| cx.m.recipe(b)).filter(|&j| sim.n[j] <= Fx::ZERO) {
+                if let Some(j) =
+                    cx.m.reveal
+                        .get(&r)
+                        .filter(|b| !picks.contains(b))
+                        .and_then(|b| cx.m.recipe(b))
+                        .filter(|&j| sim.n[j] <= Fx::ZERO)
+                {
                     // (With its own research first, where it is still locked.)
-                    if let Some(first) = cx.m.recipes[j].needs.clone().map(Item::Research).filter(|it| !out.contains(it)) {
+                    if let Some(first) =
+                        cx.m.recipes[j].needs.clone().map(Item::Research).filter(|it| !out.contains(it))
+                    {
                         sim.take(&first);
                         out.push(first);
                     }
@@ -237,7 +293,13 @@ impl Brain {
             for _ in 0..3 {
                 let cost = sim.cost(&Item::Build(id.clone()));
                 let Some(i) = sim.over_cap(&cost) else { break };
-                let Some(store) = cx.m.recipes.iter().find(|r| r.kind == Kind::Building && r.open && r.stores.iter().any(|x| x.0 == i)) else { break };
+                let Some(store) =
+                    cx.m.recipes
+                        .iter()
+                        .find(|r| r.kind == Kind::Building && r.open && r.stores.iter().any(|x| x.0 == i))
+                else {
+                    break;
+                };
                 let it = Item::Build(store.id.clone());
                 sim.take(&it);
                 out.push(it);
@@ -249,7 +311,9 @@ impl Brain {
         // Power comes just before the piece that would take the energy spare below zero,
         // not at the chain's head: a third Solar Panel bought (its titanium too) before
         // the Blueprints that open the Smelter cost a first run a hundred days.
-        let makes_energy = |id: &String| cx.m.recipe(id).is_some_and(|j| cx.m.recipes[j].outs.iter().any(|o| o.0 == cx.e.energy && o.1 > Fx::ZERO));
+        let makes_energy = |id: &String| {
+            cx.m.recipe(id).is_some_and(|j| cx.m.recipes[j].outs.iter().any(|o| o.0 == cx.e.energy && o.1 > Fx::ZERO))
+        };
         let makes_energy = |id: &String| cx.late_power && makes_energy(id);
         let mut power: Vec<&String> = picks.iter().filter(|id| makes_energy(id)).collect();
         for id in picks.iter().rev().filter(|id| !makes_energy(id)) {
@@ -304,7 +368,11 @@ impl Brain {
         // one would hold the run's credits for a purchase that never comes. 197: a
         // tools-off run paid 3% of its goal that way.)
         let off: Vec<&str> = if cx.no_tool { roles::tool_buildings() } else { Vec::new() };
-        let buildable: Vec<&crate::agents::planner::model::Recipe> = cx.m.recipes.iter().filter(|r| r.kind == Kind::Building && (r.open || r.needs.is_some()) && !off.contains(&r.id.as_str())).collect();
+        let buildable: Vec<&crate::agents::planner::model::Recipe> =
+            cx.m.recipes
+                .iter()
+                .filter(|r| r.kind == Kind::Building && (r.open || r.needs.is_some()) && !off.contains(&r.id.as_str()))
+                .collect();
         let pad = buildable.iter().any(|r| r.id == roles::pad());
         for r in &buildable {
             let id = r.id.clone();
@@ -319,7 +387,16 @@ impl Brain {
         }
         for r in cx.v.research.iter().filter(|r| r.visible && !r.done && !roles::only_a_flag(r.id)) {
             let opens = cx.m.recipes.iter().any(|x| x.needs.as_deref() == Some(&*r.id));
-            let scales = content().research.iter().any(|x| x.id.as_str() == &*r.id && matches!(x.effect, Some(hh_core::content::ResearchEffect::Modifier { .. } | hh_core::content::ResearchEffect::BuildingOutputAdd { .. })));
+            let scales = content().research.iter().any(|x| {
+                x.id.as_str() == &*r.id
+                    && matches!(
+                        x.effect,
+                        Some(
+                            hh_core::content::ResearchEffect::Modifier { .. }
+                                | hh_core::content::ResearchEffect::BuildingOutputAdd { .. }
+                        )
+                    )
+            });
             if opens || scales {
                 chains.push(vec![Item::Research(r.id.to_string())]);
             }
@@ -335,9 +412,12 @@ impl Brain {
                 continue;
             }
             // Each with one more lab too, where its research is short of science (the
-        // science comes sooner: the model weighs the lab's price against the days).
-        let short = r.needs.as_ref().is_some_and(|id| cx.v.research.iter().any(|x| x.id == id.as_str() && x.cost > cx.st[cx.e.science]));
-        for (extra, more_science) in (0..=cx.procs).flat_map(|x| [(x, false), (x, true)]) {
+            // science comes sooner: the model weighs the lab's price against the days).
+            let short = r
+                .needs
+                .as_ref()
+                .is_some_and(|id| cx.v.research.iter().any(|x| x.id == id.as_str() && x.cost > cx.st[cx.e.science]));
+            for (extra, more_science) in (0..=cx.procs).flat_map(|x| [(x, false), (x, true)]) {
                 if (extra > 0 && processor.is_none()) || (more_science && !short) {
                     continue;
                 }
@@ -346,7 +426,10 @@ impl Brain {
                 for &(i, a) in &e.ins {
                     let need = a * steps - cx.flow0.made[i].max(Fx::ZERO);
                     let Some(mk) = Self::maker(cx, i) else { continue };
-                    let out = cx.m.recipe(&mk).and_then(|j| cx.m.recipes[j].outs.iter().find(|o| o.0 == i)).map_or(Fx::ONE, |o| o.1);
+                    let out =
+                        cx.m.recipe(&mk)
+                            .and_then(|j| cx.m.recipes[j].outs.iter().find(|o| o.0 == i))
+                            .map_or(Fx::ONE, |o| o.1);
                     if need > Fx::ZERO && out > Fx::ZERO {
                         let k = crate::agents::ceil_int(need / out).clamp(1, 8);
                         picks.extend(std::iter::repeat_n(mk, k as usize));
@@ -359,7 +442,9 @@ impl Brain {
                 // science is neither on hand nor coming.
                 let mut first: Vec<String> = Vec::new();
                 if let Some(id) = &r.needs {
-                    first.extend(cx.m.reveal.get(id).filter(|b| cx.m.recipe(b).is_some_and(|j| cx.n0[j] <= Fx::ZERO)).cloned());
+                    first.extend(
+                        cx.m.reveal.get(id).filter(|b| cx.m.recipe(b).is_some_and(|j| cx.n0[j] <= Fx::ZERO)).cloned(),
+                    );
                     if short && cx.flow0.made[cx.e.science] <= Fx::ZERO {
                         first.extend(Self::maker(cx, cx.e.science).filter(|mk| !first.contains(mk)));
                     }
@@ -375,7 +460,10 @@ impl Brain {
                 if let Some(id) = &r.needs {
                     let it = Item::Research(id.clone());
                     // After what shows it and makes its science, ahead of the rest.
-                    let at = chain.iter().rposition(|x| matches!(x, Item::Build(b) if first.contains(b))).map_or(0, |p| p + 1);
+                    let at = chain
+                        .iter()
+                        .rposition(|x| matches!(x, Item::Build(b) if first.contains(b)))
+                        .map_or(0, |p| p + 1);
                     if !chain.contains(&it) {
                         chain.insert(at, it);
                     }
@@ -404,7 +492,16 @@ impl Brain {
         if debug {
             for e in &cx.e.earners {
                 let r = &cx.m.recipes[e.j];
-                eprintln!("  earner {} {} credits a step, energy {}, boredom {}, open {}, needs {:?}, reveal {:?}", r.id, e.credits.floor_int(), e.energy.floor_int(), e.bored.mul_int(100).floor_int(), r.open, r.needs, r.needs.as_ref().and_then(|n| cx.m.reveal.get(n)));
+                eprintln!(
+                    "  earner {} {} credits a step, energy {}, boredom {}, open {}, needs {:?}, reveal {:?}",
+                    r.id,
+                    e.credits.floor_int(),
+                    e.energy.floor_int(),
+                    e.bored.mul_int(100).floor_int(),
+                    r.open,
+                    r.needs,
+                    r.needs.as_ref().and_then(|n| cx.m.reveal.get(n))
+                );
             }
         }
         for chain in chains {
@@ -419,7 +516,15 @@ impl Brain {
             };
             if debug {
                 let gain = ev.gain;
-                eprintln!("  cand wait {:>5} cost {:>6} gain {:>4}.{:02} score {} {:?}", ev.days.floor_int(), ev.cost.floor_int(), gain.floor_int(), (gain.mul_int(100).floor_int()).rem_euclid(100), ev.goal.score.mul_int(100).floor_int(), chain.iter().map(Item::id).collect::<Vec<_>>());
+                eprintln!(
+                    "  cand wait {:>5} cost {:>6} gain {:>4}.{:02} score {} {:?}",
+                    ev.days.floor_int(),
+                    ev.cost.floor_int(),
+                    gain.floor_int(),
+                    (gain.mul_int(100).floor_int()).rem_euclid(100),
+                    ev.goal.score.mul_int(100).floor_int(),
+                    chain.iter().map(Item::id).collect::<Vec<_>>()
+                );
             }
             out.push((chain, ev));
         }

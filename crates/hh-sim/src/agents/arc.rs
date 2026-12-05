@@ -11,7 +11,8 @@ use super::Player;
 
 /// Later-act buildings and how many of each it keeps (strategy).
 const PROVING_GROUNDS: &str = "proving_grounds";
-const BUILD: &[(&str, u32)] = &[(PROVING_GROUNDS, 4), ("tachyon_condenser", 3), ("neodymium_mine", 3), ("dyson_foundry", 4)];
+const BUILD: &[(&str, u32)] =
+    &[(PROVING_GROUNDS, 4), ("tachyon_condenser", 3), ("neodymium_mine", 3), ("dyson_foundry", 4)];
 
 /// One look's later-act moves; nothing before the reveal.
 pub fn act(p: &mut Player) {
@@ -38,8 +39,7 @@ pub fn act(p: &mut Player) {
     // half its science and builds Proving Grounds. (Fringe itself opens in Act 2 since 248.)
     let act3 = p.view().completed_quests.contains(&"qsilenced");
     let fringe_open = act3
-        && p
-            .view()
+        && p.view()
             .earth_tech
             .as_ref()
             .is_some_and(|e| e.tracks.iter().any(|t| t.id == "fringe" && t.locked.is_none()));

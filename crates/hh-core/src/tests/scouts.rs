@@ -85,7 +85,10 @@ fn the_first_scout_comes_in_2160_and_starts_production() {
     let mut g = revealed(&r, 3);
     let first = timeline::day_of_year(&r, r.p.scouts.first_year);
     calendar_to(&r, &mut g, first - 1);
-    assert!(!g.career.flags.contains(scouts::SEEN_FLAG) && r.view(&g).swarm.is_none(), "no scout, no battle screen before 2160");
+    assert!(
+        !g.career.flags.contains(scouts::SEEN_FLAG) && r.view(&g).swarm.is_none(),
+        "no scout, no battle screen before 2160"
+    );
     assert_eq!(g.saga.timeline.as_ref().unwrap().swarm.concern_since, None, "no production before the first scout");
     calendar_to(&r, &mut g, first);
     let sw = &g.saga.timeline.as_ref().unwrap().swarm;
@@ -131,8 +134,16 @@ fn intel_rises_with_each_scout_and_a_fall_resets_it() {
     calendar_to(&r, &mut g, arrival);
     assert_eq!(g.saga.ended, 1, "the fall");
     let t = g.saga.timeline.as_ref().unwrap();
-    assert_eq!((t.number, t.swarm.intel, t.swarm.ships.len(), t.swarm.waves), (2, Fx::ZERO, 0, 0), "a fall wipes intel, scouts and fleet");
-    assert_eq!(t.swarm.next_wave, timeline::day_of_year(&r, r.p.scouts.first_year), "the next timeline's first wave is due in 2160");
+    assert_eq!(
+        (t.number, t.swarm.intel, t.swarm.ships.len(), t.swarm.waves),
+        (2, Fx::ZERO, 0, 0),
+        "a fall wipes intel, scouts and fleet"
+    );
+    assert_eq!(
+        t.swarm.next_wave,
+        timeline::day_of_year(&r, r.p.scouts.first_year),
+        "the next timeline's first wave is due in 2160"
+    );
     assert!(g.career.flags.contains(scouts::SEEN_FLAG) && r.view(&g).swarm.is_some(), "the battle screen stays open");
     let end = &g.saga.history[0];
     assert!(!end.fleet.is_empty() && end.swarm_strength == scouts::strength(&r, end.intel_rank));
@@ -226,7 +237,10 @@ fn a_later_timeline_builds_from_its_first_day() {
     let years = 59;
     calendar_to(&r, &mut g, years * r.p.economy.days_per_year as u64);
     let sw = &g.saga.timeline.as_ref().unwrap().swarm;
-    assert!(sw.concern >= p.concern_max * p.concern_start + p.concern_per_day.mul_int(years as i64 * r.p.economy.days_per_year));
+    assert!(
+        sw.concern
+            >= p.concern_max * p.concern_start + p.concern_per_day.mul_int(years as i64 * r.p.economy.days_per_year)
+    );
     assert!(sw.waves == 0 && !sw.ships.is_empty(), "warships before any scout");
 }
 
@@ -242,7 +256,11 @@ fn nationalist_rank_adds_concern() {
     let ranked = scouts::concern_per_day(&r, &g, &g.saga.timeline.as_ref().unwrap().swarm);
     assert_eq!(ranked, base + per_rank.mul_int(3));
     g.run.ideology.insert("nationalist".into(), -crate::modules::ideology::score_for_rank(&r, 3));
-    assert_eq!(scouts::concern_per_day(&r, &g, &g.saga.timeline.as_ref().unwrap().swarm), base, "a negative rank adds none");
+    assert_eq!(
+        scouts::concern_per_day(&r, &g, &g.saga.timeline.as_ref().unwrap().swarm),
+        base,
+        "a negative rank adds none"
+    );
 }
 
 #[test]
@@ -306,7 +324,10 @@ fn unlocks_mean_fewer_starter_ships_and_more_types() {
         let none = at_arrival(&[], seed);
         let some = at_arrival(&["space", "industry"], seed);
         println!("seed {seed}: nothing unlocked {none:?}; Space and Industry {some:?}");
-        assert!(none.keys().all(|k| k == "picket" || k == "cutter"), "nothing unlocked builds the start's two: {none:?}");
+        assert!(
+            none.keys().all(|k| k == "picket" || k == "cutter"),
+            "nothing unlocked builds the start's two: {none:?}"
+        );
         assert!(starters(&some) < starters(&none), "fewer Pickets and Cutters: {some:?} vs {none:?}");
         assert!(some.keys().any(|k| k != "picket" && k != "cutter"), "an unlocked type: {some:?}");
         assert_eq!(at_arrival(&["space", "industry"], seed), some, "the draw replays");
@@ -370,7 +391,10 @@ fn earth_industry_is_a_calendar_curve_with_growth_rows() {
     timeline::tick(&r, &mut two);
     assert!(crate::modules::earth_tech::held(&two, "industrial_policy"));
     let day_after = at(&two);
-    assert!(day_after > before && day_after - before < p.industry_growth.mul_ratio(2, dpy), "no jump: {before} to {day_after}");
+    assert!(
+        day_after > before && day_after - before < p.industry_growth.mul_ratio(2, dpy),
+        "no jump: {before} to {day_after}"
+    );
     let from = two.saga.timeline.as_ref().unwrap().day;
     calendar_to(&r, &mut two, from + 10 * dpy as u64);
     let grown = at(&two) - day_after;
@@ -378,5 +402,9 @@ fn earth_industry_is_a_calendar_curve_with_growth_rows() {
     assert!((grown - want).max(want - grown) < Fx::ONE, "ten years at {m} × growth: {grown}, want {want}");
     let v = r.view(&two).swarm.into_inner().unwrap();
     assert_eq!(v.industry_growth_mult, m);
-    assert_eq!(v.industry_parts.iter().fold(Fx::ZERO, |s, x| s + x.amount), at(&two), "the dropdown's parts sum to the industry");
+    assert_eq!(
+        v.industry_parts.iter().fold(Fx::ZERO, |s, x| s + x.amount),
+        at(&two),
+        "the dropdown's parts sum to the industry"
+    );
 }

@@ -27,7 +27,11 @@ pub(super) fn reference_bars(cases: &[Case], last_run: Option<u32>) -> String {
         "\n## Against the reference opening ({REFERENCE_SPEC})\n\n| Skill | Axis | Seed | Run 1 days | credits a day | reference days | reference a day | Run {n} days | credits a day | launch share | reference days | reference a day | reference launch share | Rank 5 | Capstone |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n"
     );
     let share = |c: &Credits| if c.0 > Fx::ZERO { (c.1.mul_int(100) / c.0).floor_int() } else { 0 };
-    let cell = |c: Option<&Credits>| c.map_or(("-".to_string(), "-".to_string(), "-".to_string()), |c| (c.2.to_string(), tenths(a_day(c)), format!("{}%", share(c))));
+    let cell = |c: Option<&Credits>| {
+        c.map_or(("-".to_string(), "-".to_string(), "-".to_string()), |c| {
+            (c.2.to_string(), tenths(a_day(c)), format!("{}%", share(c)))
+        })
+    };
     for c in cases {
         let (d1, a1, _) = cell(c.run_credits.get(&1));
         let (rd1, ra1, _) = cell(c.reference.get(&1));
@@ -54,8 +58,16 @@ pub(super) fn reference_bars(cases: &[Case], last_run: Option<u32>) -> String {
         for run in if n == 1 { vec![1] } else { vec![1, n] } {
             let mine: Vec<i64> = of.iter().filter_map(|c| c.run_credits.get(&run).map(a_day)).collect();
             let theirs: Vec<i64> = of.iter().filter_map(|c| c.reference.get(&run).map(a_day)).collect();
-            let met = mine.len() == seeds && theirs.len() == seeds && matches!((median(mine.clone()), median(theirs.clone())), (Some(a), Some(b)) if a > b);
-            let _ = writeln!(out, "| {skill} | {axis} | run {run} median credits a day above the reference | {} | {} | {} |", cell(&mine, &tenths), cell(&theirs, &tenths), yes(met));
+            let met = mine.len() == seeds
+                && theirs.len() == seeds
+                && matches!((median(mine.clone()), median(theirs.clone())), (Some(a), Some(b)) if a > b);
+            let _ = writeln!(
+                out,
+                "| {skill} | {axis} | run {run} median credits a day above the reference | {} | {} | {} |",
+                cell(&mine, &tenths),
+                cell(&theirs, &tenths),
+                yes(met)
+            );
         }
         // The launch share and the arc are the last run's: read only with `--last-run`.
         if last_run.is_none() {
@@ -64,8 +76,17 @@ pub(super) fn reference_bars(cases: &[Case], last_run: Option<u32>) -> String {
         let pct = |x: i64| format!("{x}%");
         let shares: Vec<i64> = of.iter().filter_map(|c| c.run_credits.get(&n).map(share)).collect();
         let ref_shares: Vec<i64> = of.iter().filter_map(|c| c.reference.get(&n).map(share)).collect();
-        let _ = writeln!(out, "| {skill} | {axis} | run {n} launches pay more than half its credits (median share) | {} | {} | {} |", cell(&shares, &pct), cell(&ref_shares, &pct), yes(shares.len() == seeds && median(shares.clone()).is_some_and(|x| x > 50)));
-        let arc = of.iter().filter(|c| c.reached.as_ref().is_some_and(|r| r.0 <= 2) && c.capstone_at.is_some_and(|a| a.0 == n)).count();
+        let _ = writeln!(
+            out,
+            "| {skill} | {axis} | run {n} launches pay more than half its credits (median share) | {} | {} | {} |",
+            cell(&shares, &pct),
+            cell(&ref_shares, &pct),
+            yes(shares.len() == seeds && median(shares.clone()).is_some_and(|x| x > 50))
+        );
+        let arc = of
+            .iter()
+            .filter(|c| c.reached.as_ref().is_some_and(|r| r.0 <= 2) && c.capstone_at.is_some_and(|a| a.0 == n))
+            .count();
         let _ = writeln!(out, "| {skill} | {axis} | the arc: rank 5 by the end of run 2, the capstone in run {n} | {arc} of {seeds} seeds | - | {} |", yes(arc + 1 >= seeds && seeds > 0));
     }
     out
@@ -78,22 +99,44 @@ pub(super) const WINDOW_GOODS: [&str; 5] = ["credits", "titanium", "circuits", "
 pub(super) fn windows(cases: &[Case]) -> String {
     let mut out = String::from("\n## After rank 5 (1.6 open) to the run's end\n\n");
     let goods = WINDOW_GOODS.join(" | ");
-    let _ = writeln!(out, "| Skill | Axis | Seed | From day | Days | End | {} capstone | made: {goods} | a day: {goods} |", capstone_id());
-    let _ = writeln!(out, "|---|---|---|---|---|---|---|{}{}", "---|".repeat(WINDOW_GOODS.len()), "---|".repeat(WINDOW_GOODS.len()));
+    let _ = writeln!(
+        out,
+        "| Skill | Axis | Seed | From day | Days | End | {} capstone | made: {goods} | a day: {goods} |",
+        capstone_id()
+    );
+    let _ = writeln!(
+        out,
+        "|---|---|---|---|---|---|---|{}{}",
+        "---|".repeat(WINDOW_GOODS.len()),
+        "---|".repeat(WINDOW_GOODS.len())
+    );
     for c in cases {
         let Some(w) = &c.window else {
-            let _ = writeln!(out, "| {} | {} | {} | - | - | not reached | - |{}{}", c.skill, c.axis, c.seed, " - |".repeat(WINDOW_GOODS.len()), " - |".repeat(WINDOW_GOODS.len()));
+            let _ = writeln!(
+                out,
+                "| {} | {} | {} | - | - | not reached | - |{}{}",
+                c.skill,
+                c.axis,
+                c.seed,
+                " - |".repeat(WINDOW_GOODS.len()),
+                " - |".repeat(WINDOW_GOODS.len())
+            );
             continue;
         };
         let made = |g: &str| w.made.get(g).copied().unwrap_or(Fx::ZERO);
         let total: String = WINDOW_GOODS.iter().map(|g| format!(" {} |", made(g).floor_int())).collect();
-        let daily: String = WINDOW_GOODS.iter().map(|g| format!(" {:.2} |", made(g).to_f64() / w.days.max(1) as f64)).collect();
+        let daily: String =
+            WINDOW_GOODS.iter().map(|g| format!(" {:.2} |", made(g).to_f64() / w.days.max(1) as f64)).collect();
         let cap = w.capstone.map_or("-".to_string(), |d| format!("+{d}"));
         let cap = match c.capstone_at {
             Some((run, day, tick)) => format!("{cap} (run {run} day {day}, career tick {tick})"),
             None => cap,
         };
-        let _ = writeln!(out, "| {} | {} | {} | {} | {} | {} | {cap} |{total}{daily}", c.skill, c.axis, c.seed, w.start_day, w.days, w.end);
+        let _ = writeln!(
+            out,
+            "| {} | {} | {} | {} | {} | {} | {cap} |{total}{daily}",
+            c.skill, c.axis, c.seed, w.start_day, w.days, w.end
+        );
     }
     // 180: what the capstone had been paid when the case ended (`--last-run`: the walls at
     // that run's end).
@@ -101,7 +144,15 @@ pub(super) fn windows(cases: &[Case]) -> String {
     for c in cases {
         let paid: Vec<String> = c.capstone_paid.iter().map(|(r, x)| format!("{r} {}", x.floor_int())).collect();
         let done = c.capstone_at.map_or("no".to_string(), |(run, ..)| format!("run {run}"));
-        let _ = writeln!(out, "| {} | {} | {} | {} | {done} | {} |", c.skill, c.axis, c.seed, c.runs.len(), paid.join(", "));
+        let _ = writeln!(
+            out,
+            "| {} | {} | {} | {} | {done} | {} |",
+            c.skill,
+            c.axis,
+            c.seed,
+            c.runs.len(),
+            paid.join(", ")
+        );
     }
     out
 }
@@ -118,7 +169,14 @@ pub(super) fn last_run_output(cases: &[Case], n: u32) -> String {
     let mut all: BTreeMap<&str, Vec<i64>> = BTreeMap::new();
     for c in cases {
         let Some((made, days)) = &c.last_made else {
-            let _ = writeln!(out, "| {} | {} | {} | not played |{}", c.skill, c.axis, c.seed, " - |".repeat(WINDOW_GOODS.len()));
+            let _ = writeln!(
+                out,
+                "| {} | {} | {} | not played |{}",
+                c.skill,
+                c.axis,
+                c.seed,
+                " - |".repeat(WINDOW_GOODS.len())
+            );
             continue;
         };
         let row: String = WINDOW_GOODS
@@ -131,8 +189,10 @@ pub(super) fn last_run_output(cases: &[Case], n: u32) -> String {
             .collect();
         let (earned, launches) = c.last_credits.unwrap_or((Fx::ZERO, Fx::ZERO));
         let tenths = if *days > 0 { (earned.mul_int(10) / Fx::from_int(*days as i64)).floor_int() } else { 0 };
-        let paid: Vec<String> =
-            ["credits", "titanium", "circuits", "science"].iter().map(|r| c.capstone_paid.get(*r).copied().unwrap_or(Fx::ZERO).floor_int().to_string()).collect();
+        let paid: Vec<String> = ["credits", "titanium", "circuits", "science"]
+            .iter()
+            .map(|r| c.capstone_paid.get(*r).copied().unwrap_or(Fx::ZERO).floor_int().to_string())
+            .collect();
         let _ = writeln!(
             out,
             "| {} | {} | {} | {days} |{row} {} | {} | {}.{} | {} |",
@@ -183,7 +243,8 @@ pub(super) fn parity(cases: &[Case], bar: Fx, fresh: bool) -> String {
         }
         // Mean run-2 day of rank 5 per axis (over the seeds that reached it in run 2).
         let day2 = |axis: &str| {
-            let d: Vec<u64> = of(axis).iter().filter_map(|c| c.reached.as_ref().filter(|r| r.0 == 2).map(|r| r.1)).collect();
+            let d: Vec<u64> =
+                of(axis).iter().filter_map(|c| c.reached.as_ref().filter(|r| r.0 == 2).map(|r| r.1)).collect();
             (!d.is_empty()).then(|| d.iter().sum::<u64>() as f64 / d.len() as f64)
         };
         let days: Vec<f64> = axes.iter().filter_map(|a| day2(a)).collect();
@@ -193,32 +254,63 @@ pub(super) fn parity(cases: &[Case], bar: Fx, fresh: bool) -> String {
             let cs = of(axis);
             let n = cs.len();
             if skill == "skilled" {
-                let both = cs.iter().filter(|c| c.runs.first().is_some_and(|r| RULING.iter().all(|p| r.done.iter().any(|d| d.0 == *p)))).count();
-                let pct: Vec<i64> = cs.iter().filter_map(|c| c.runs.first()).map(|r| if bar > Fx::ZERO { (r.best.mul_int(100) / bar).floor_int() } else { 0 }).collect();
-                let under = cs.iter().all(|c| c.reached.as_ref().is_none_or(|r| r.0 > 1)) && pct.iter().all(|&p| p < 80);
+                let both = cs
+                    .iter()
+                    .filter(|c| c.runs.first().is_some_and(|r| RULING.iter().all(|p| r.done.iter().any(|d| d.0 == *p))))
+                    .count();
+                let pct: Vec<i64> = cs
+                    .iter()
+                    .filter_map(|c| c.runs.first())
+                    .map(|r| if bar > Fx::ZERO { (r.best.mul_int(100) / bar).floor_int() } else { 0 })
+                    .collect();
+                let under =
+                    cs.iter().all(|c| c.reached.as_ref().is_none_or(|r| r.0 > 1)) && pct.iter().all(|&p| p < 80);
                 let r2 = cs.iter().filter(|c| c.reached.as_ref().is_some_and(|r| r.0 == 2)).count();
-                let _ = writeln!(out, "| skilled | {axis} | run 1 finishes BA and LC | {both} of {n} seeds | {} |", yes(both == n));
+                let _ = writeln!(
+                    out,
+                    "| skilled | {axis} | run 1 finishes BA and LC | {both} of {n} seeds | {} |",
+                    yes(both == n)
+                );
                 let _ = writeln!(out, "| skilled | {axis} | run 1 under 80% of rank 5 | {:?}% | {} |", pct, yes(under));
-                let _ = writeln!(out, "| skilled | {axis} | run 2 reaches rank 5 | {r2} of {n} seeds | {} |", yes(r2 == n));
+                let _ =
+                    writeln!(out, "| skilled | {axis} | run 2 reaches rank 5 | {r2} of {n} seeds | {} |", yes(r2 == n));
                 let (res, met) = match (day2(axis), mean) {
-                    (Some(d), Some(m)) => (format!("day {d:.0}, {:+.0}% of the mean {m:.0}", (d / m - 1.0) * 100.0), (d / m - 1.0).abs() <= 0.15),
-                    (Some(d), None) => (format!("day {d:.0}; no three-axis mean (an axis not played or not reached in run 2)"), false),
+                    (Some(d), Some(m)) => (
+                        format!("day {d:.0}, {:+.0}% of the mean {m:.0}", (d / m - 1.0) * 100.0),
+                        (d / m - 1.0).abs() <= 0.15,
+                    ),
+                    (Some(d), None) => {
+                        (format!("day {d:.0}; no three-axis mean (an axis not played or not reached in run 2)"), false)
+                    }
                     _ => ("not reached in run 2".to_string(), false),
                 };
                 let _ = writeln!(out, "| skilled | {axis} | run-2 day within 15% of the mean | {res} | {} |", yes(met));
             } else if fresh {
                 // From a new game (170) the medium-start bar doesn't apply: reached, and the
                 // career days to it.
-                let got: Vec<String> = cs.iter().filter_map(|c| c.reached.as_ref().map(|r| (c, r))).map(|(c, r)| {
-                    // The runs before the reaching one (`--follow` plays runs after it).
-                    let before: u64 = c.runs[..c.reached_run.saturating_sub(1)].iter().map(|x| x.days).sum();
-                    format!("run {} career day {}", r.0, before + r.1)
-                }).collect();
-                let _ = writeln!(out, "| medium | {axis} | rank 5 from a new game | {} of {n} seeds ({}) | - |", got.len(), got.join("; "));
+                let got: Vec<String> = cs
+                    .iter()
+                    .filter_map(|c| c.reached.as_ref().map(|r| (c, r)))
+                    .map(|(c, r)| {
+                        // The runs before the reaching one (`--follow` plays runs after it).
+                        let before: u64 = c.runs[..c.reached_run.saturating_sub(1)].iter().map(|x| x.days).sum();
+                        format!("run {} career day {}", r.0, before + r.1)
+                    })
+                    .collect();
+                let _ = writeln!(
+                    out,
+                    "| medium | {axis} | rank 5 from a new game | {} of {n} seeds ({}) | - |",
+                    got.len(),
+                    got.join("; ")
+                );
             } else {
                 let one = cs.iter().filter(|c| c.reached.as_ref().is_some_and(|r| r.0 == 1)).count();
                 let days: Vec<u64> = cs.iter().filter_map(|c| c.reached.as_ref().map(|r| r.1)).collect();
-                let _ = writeln!(out, "| medium | {axis} | rank 5 within one run | {one} of {n} seeds (days {days:?}) | {} |", yes(one == n));
+                let _ = writeln!(
+                    out,
+                    "| medium | {axis} | rank 5 within one run | {one} of {n} seeds (days {days:?}) | {} |",
+                    yes(one == n)
+                );
             }
         }
     }

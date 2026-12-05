@@ -90,7 +90,8 @@ impl Grid {
         let cell = Fx::from_int(CELL).steps().max(span / MAX_SIDE + 1);
         let (w, h) = ((hi_x + slack - x0) / cell + 1, (hi_y + slack - y0) / cell + 1);
         let cells = (w * h) as usize;
-        let key = |u: &Unit| group(rules, u) * cells + ((u.y.steps() - y0) / cell * w + (u.x.steps() - x0) / cell) as usize;
+        let key =
+            |u: &Unit| group(rules, u) * cells + ((u.y.steps() - y0) / cell * w + (u.x.steps() - x0) / cell) as usize;
         let mut start = vec![0u32; GROUPS * cells + 1];
         let mut count = [0usize; GROUPS];
         for u in units {

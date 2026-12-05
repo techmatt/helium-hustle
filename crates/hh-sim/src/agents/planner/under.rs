@@ -68,7 +68,23 @@ mod chains;
 mod goal;
 mod propose;
 
-pub const KNOBS: &[&str] = &["econ", "demand", "promoted", "feasible", "pause_idle", "promo", "late_power", "slow_makers", "quick", "margin", "rank_run", "acts", "replan", "fit", "sci_buy"];
+pub const KNOBS: &[&str] = &[
+    "econ",
+    "demand",
+    "promoted",
+    "feasible",
+    "pause_idle",
+    "promo",
+    "late_power",
+    "slow_makers",
+    "quick",
+    "margin",
+    "rank_run",
+    "acts",
+    "replan",
+    "fit",
+    "sci_buy",
+];
 
 /// Days that stand for "never".
 pub(super) const NEVER: i64 = 100_000;
@@ -356,7 +372,9 @@ impl Brain {
     /// something unpaid at the run's end ([`Brain::pay_due`]).
     pub fn paying(&self, v: &View) -> bool {
         let total = v.day as i64 + self.left.floor_int().max(0);
-        self.strat.pay_from == 0 || self.pay_due == Some(v.run) || (total > 0 && (v.day as i64) * 100 >= i64::from(self.strat.pay_from) * total)
+        self.strat.pay_from == 0
+            || self.pay_due == Some(v.run)
+            || (total > 0 && (v.day as i64) * 100 >= i64::from(self.strat.pay_from) * total)
     }
 
     /// What the buildings make of `res` a day, net of what they use, by the model at its
@@ -375,9 +393,18 @@ impl Brain {
     /// that shows it.
     fn promote_path(good: &str) -> Vec<String> {
         let c = content();
-        let Some(Requirement::Research { research }) = c.commands.iter().find(|x| matches!(&x.effect, Some(CommandEffect::Promote { good: g }) if g == good)).map(|x| &x.requires) else { return Vec::new() };
+        let Some(Requirement::Research { research }) = c
+            .commands
+            .iter()
+            .find(|x| matches!(&x.effect, Some(CommandEffect::Promote { good: g }) if g == good))
+            .map(|x| &x.requires)
+        else {
+            return Vec::new();
+        };
         let mut path = Vec::new();
-        if let Some(hh_core::content::Visibility::ResearchPurchased { research: first }) = c.research.iter().find(|r| &r.id == research).map(|r| &r.visible_when) {
+        if let Some(hh_core::content::Visibility::ResearchPurchased { research: first }) =
+            c.research.iter().find(|r| &r.id == research).map(|r| &r.visible_when)
+        {
             path.push(first.clone());
         }
         path.push(research.clone());
@@ -409,7 +436,13 @@ impl Brain {
     pub fn stale(&self, v: &View) -> bool {
         let now = Self::sig(v);
         match &self.at {
-            Some(at) => at.0 != now.0 || at.2 != now.2 || at.3 != now.3 || at.4 != now.4 || now.1.saturating_sub(at.1) >= self.replan,
+            Some(at) => {
+                at.0 != now.0
+                    || at.2 != now.2
+                    || at.3 != now.3
+                    || at.4 != now.4
+                    || now.1.saturating_sub(at.1) >= self.replan
+            }
             None => true,
         }
     }
@@ -431,7 +464,11 @@ impl Brain {
         let started = hh_core::modules::boredom::started(&s.state);
         let burnout = days.get(1).copied().unwrap_or(0);
         // The view's rate is the last day's: none at a run's first look.
-        let scale = if started && v.day > 0 && now > Fx::ZERO && v.boredom.rate > Fx::ZERO { v.boredom.rate / now } else { Fx::ONE };
+        let scale = if started && v.day > 0 && now > Fx::ZERO && v.boredom.rate > Fx::ZERO {
+            v.boredom.rate / now
+        } else {
+            Fx::ONE
+        };
         let mut b = v.boredom.amount;
         let mut d = v.day as i64;
         let step = 10;
@@ -458,13 +495,19 @@ impl Brain {
         e.tool = dir
             .tool_command()
             .and_then(|id| v.commands.iter().find(|c| c.id == id && c.unlocked))
-            .map(|c| c.costs.iter().filter_map(|(res, x)| m.res.iter().position(|r| r == res).map(|i| (i, *x))).collect())
+            .map(|c| {
+                c.costs.iter().filter_map(|(res, x)| m.res.iter().position(|r| r == res).map(|i| (i, *x))).collect()
+            })
             .unwrap_or_default();
         let n0: Counts = m
             .recipes
             .iter()
             .map(|r| match r.kind {
-                Kind::Building => v.buildings.iter().find(|b| b.id == r.id.as_str()).map_or(Fx::ZERO, |b| Fx::from_int(i64::from(b.owned))),
+                Kind::Building => v
+                    .buildings
+                    .iter()
+                    .find(|b| b.id == r.id.as_str())
+                    .map_or(Fx::ZERO, |b| Fx::from_int(i64::from(b.owned))),
                 _ => Fx::ZERO,
             })
             .collect();
@@ -472,6 +515,22 @@ impl Brain {
         let flow0 = e.flow(&m, &n0, side, false, &[]);
         let goal0 = e.flow(&m, &n0, side, true, &[]);
         let left = Self::days_left(s, v, flow0.bored);
-        Cx { s, v, m, e, n0, st, flow0, goal0, feasible: self.feasible, late_power: self.late_power, slow_makers: self.slow_makers, side, left, procs: self.strat.procs.min(4) as usize, no_tool: dir.no_tool }
+        Cx {
+            s,
+            v,
+            m,
+            e,
+            n0,
+            st,
+            flow0,
+            goal0,
+            feasible: self.feasible,
+            late_power: self.late_power,
+            slow_makers: self.slow_makers,
+            side,
+            left,
+            procs: self.strat.procs.min(4) as usize,
+            no_tool: dir.no_tool,
+        }
     }
 }

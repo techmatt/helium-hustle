@@ -8,7 +8,9 @@ pub(super) fn aim(v: &View) -> Aim {
     let Some(q) = &v.quest else { return Aim::Free };
     match content().event(q.id).map(|e| &e.condition) {
         Some(Condition::BuildingOwned { building, .. }) => Aim::Build(building.clone()),
-        Some(Condition::LaunchCargo { resource, .. } | Condition::LaunchFull { resource }) => Aim::Ship(resource.clone()),
+        Some(Condition::LaunchCargo { resource, .. } | Condition::LaunchFull { resource }) => {
+            Aim::Ship(resource.clone())
+        }
         Some(Condition::TradeCredits { .. } | Condition::LaunchCredits { .. }) => Aim::Trade,
         Some(Condition::IdeologyRankAny { .. } | Condition::IdeologyRank { .. }) => Aim::Rank,
         Some(Condition::ProjectCompleted { project }) => Aim::Project(project.clone()),
@@ -19,13 +21,21 @@ pub(super) fn aim(v: &View) -> Aim {
 /// The research to buy next, with its science: the one the objective needs (`focus`)
 /// while it is open, then the table's ([`cases::research`]), else the cheapest.
 pub(super) fn next_research<'v>(v: &'v View, focus: Option<&str>) -> Option<(&'v str, Fx)> {
-    let open = || v.research.iter().filter(|r| r.visible && !r.done && crate::agents::buys_research(r.id) && !roles::only_a_flag(r.id));
+    let open = || {
+        v.research
+            .iter()
+            .filter(|r| r.visible && !r.done && crate::agents::buys_research(r.id) && !roles::only_a_flag(r.id))
+    };
     let cheapest = open().min_by_key(|r| r.cost)?;
     // Cheap research (its science worth at most `RESEARCH_FIRST` credits) still comes first.
     if cheapest.cost * unit_price("science") <= Fx::from_int(RESEARCH_FIRST) {
         return Some((cheapest.id, cheapest.cost));
     }
-    open().find(|r| Some(r.id) == focus).or_else(|| open().find(|r| cases::research().any(|x| x == r.id))).or(Some(cheapest)).map(|r| (r.id, r.cost))
+    open()
+        .find(|r| Some(r.id) == focus)
+        .or_else(|| open().find(|r| cases::research().any(|x| x == r.id)))
+        .or(Some(cheapest))
+        .map(|r| (r.id, r.cost))
 }
 
 /// Whether the run builds an export line under `aim` ([`cases::Rule::NoExportForRankOrProject`]).
@@ -40,7 +50,9 @@ pub(super) fn table_project(v: &View) -> Option<&'static str> {
 
 /// Credits held back for the target: its price, and the land's when it is short of land.
 pub(super) fn held_credits(v: &View, target: Option<&str>) -> Fx {
-    target.and_then(|t| v.building(t)).map_or(Fx::ZERO, |b| credits_price(b) + if amount(v, "land") < Fx::from_int(i64::from(b.land)) { v.land_price } else { Fx::ZERO })
+    target.and_then(|t| v.building(t)).map_or(Fx::ZERO, |b| {
+        credits_price(b) + if amount(v, "land") < Fx::from_int(i64::from(b.land)) { v.land_price } else { Fx::ZERO }
+    })
 }
 
 /// The science the next research costs.
@@ -54,13 +66,19 @@ pub(super) fn research_first(v: &View, focus: Option<&str>) -> Option<Fx> {
     let c = cheapest_research(v, focus)?;
     let cmd = roles::buy("science");
     let price = (c - amount(v, "science")) * unit_price("science");
-    (price > Fx::ZERO && price <= Fx::from_int(RESEARCH_FIRST) && !cmd.is_empty() && command_unlocked(v, cmd)).then_some(price)
+    (price > Fx::ZERO && price <= Fx::from_int(RESEARCH_FIRST) && !cmd.is_empty() && command_unlocked(v, cmd))
+        .then_some(price)
 }
 
 /// A command's inputs other than energy and credits, as the view prices it now (Dream's
 /// He-3, none at the Humanist's major rank; Theorize's science).
 pub(super) fn tool_inputs<'v>(v: &'v View, tool: &'v str) -> impl Iterator<Item = (&'v str, Fx)> {
-    v.commands.iter().filter(move |c| c.id == tool).flat_map(|c| c.costs.iter()).filter(|(r, _)| *r != "energy" && *r != "credits").map(|(r, q)| (r.as_str(), *q))
+    v.commands
+        .iter()
+        .filter(move |c| c.id == tool)
+        .flat_map(|c| c.costs.iter())
+        .filter(|(r, _)| *r != "energy" && *r != "credits")
+        .map(|(r, q)| (r.as_str(), *q))
 }
 
 /// A resource id as `'static` (content's), for the buy-command lookup.
@@ -90,14 +108,25 @@ pub(super) fn net_made(v: &View, res: &str) -> bool {
 /// Whether every cost of `b` can be met: on hand, made by a building it owns, or bought
 /// by an open command.
 pub(super) fn reachable(v: &View, b: &BuildingView) -> bool {
-    b.cost.iter().all(|(r, n)| r == "credits" || amount(v, r) >= *n || owns_maker(v, r) || (!roles::buy(r).is_empty() && command_unlocked(v, roles::buy(r))))
+    b.cost.iter().all(|(r, n)| {
+        r == "credits"
+            || amount(v, r) >= *n
+            || owns_maker(v, r)
+            || (!roles::buy(r).is_empty() && command_unlocked(v, roles::buy(r)))
+    })
 }
 
 /// The unlocked maker of `res` cheapest in credits' worth.
 pub(super) fn cheapest_maker(v: &View, res: &str) -> Option<String> {
     v.buildings
         .iter()
-        .filter(|b| b.unlocked && !b.at_limit && !cases::never(b.id) && reachable(v, b) && b.produces.get(res).is_some_and(|x| *x > Fx::ZERO))
+        .filter(|b| {
+            b.unlocked
+                && !b.at_limit
+                && !cases::never(b.id)
+                && reachable(v, b)
+                && b.produces.get(res).is_some_and(|x| *x > Fx::ZERO)
+        })
         .min_by_key(|b| Generalist::worth(v, b))
         .map(|b| b.id.to_string())
 }
@@ -123,7 +152,11 @@ pub(super) fn flows(v: &View) -> BTreeMap<&str, (Fx, Fx)> {
     e.1 += step_energy(v).mul_int(i64::from(v.processors));
     // The credit command's other inputs, a step a processor a day. (Every processor, Fund's
     // too: an overcount once an earner has a non-energy input; none has today, 222.)
-    for (r, x) in earner(v).and_then(|e| content().command(e)).map(|c| c.costs.iter().filter(|(r, _)| *r != "energy" && *r != "credits").collect::<Vec<_>>()).unwrap_or_default() {
+    for (r, x) in earner(v)
+        .and_then(|e| content().command(e))
+        .map(|c| c.costs.iter().filter(|(r, _)| *r != "energy" && *r != "credits").collect::<Vec<_>>())
+        .unwrap_or_default()
+    {
         f.entry(r.as_str()).or_default().1 += x.mul_int(i64::from(v.processors));
     }
     // The tool program's command (245): its inputs a step a seat a day, as the view prices
@@ -132,7 +165,8 @@ pub(super) fn flows(v: &View) -> BTreeMap<&str, (Fx, Fx)> {
     if let Some(x) = v.programs.get(TOOL as usize).filter(|x| x.processors > 0) {
         let n = i64::from(x.processors);
         for id in x.entries.iter().filter_map(|e| e.command_id()) {
-            let energy = v.commands.iter().find(|c| c.id == id).and_then(|c| c.costs.get("energy").copied()).unwrap_or(Fx::ZERO);
+            let energy =
+                v.commands.iter().find(|c| c.id == id).and_then(|c| c.costs.get("energy").copied()).unwrap_or(Fx::ZERO);
             f.entry("energy").or_default().1 += (energy - step_energy(v)).mul_int(n);
             for (r, q) in tool_inputs(v, id) {
                 f.entry(r).or_default().1 += q.mul_int(n);
@@ -156,7 +190,9 @@ pub(super) fn flows(v: &View) -> BTreeMap<&str, (Fx, Fx)> {
 /// no pad with room for it, and nothing eating it ([`eaten`]). [`Generalist::idle_makers`]
 /// idles it.
 pub(super) fn glutted(v: &View, b: &BuildingView) -> bool {
-    !b.produces.is_empty() && b.upkeep.keys().any(|r| r != "energy") && b.produces.keys().all(|r| at_cap(v, r) && !crate::agents::pad_takes(v, r) && !eaten(v, r))
+    !b.produces.is_empty()
+        && b.upkeep.keys().any(|r| r != "energy")
+        && b.produces.keys().all(|r| at_cap(v, r) && !crate::agents::pad_takes(v, r) && !eaten(v, r))
 }
 
 /// Whether something draws on `res` as it runs: an owned building's upkeep, a command a
@@ -167,7 +203,11 @@ pub(super) fn eaten(v: &View, res: &str) -> bool {
         || (res == crate::agents::planner::model::FUEL && v.pads.iter().any(|x| x.active))
         || v.buildings.iter().any(|x| x.owned > 0 && x.upkeep.contains_key(res))
         || v.projects.iter().any(|x| x.unlocked && !x.completed && x.rates.get(res).is_some_and(|q| *q > Fx::ZERO))
-        || v.programs.iter().filter(|x| x.processors > 0).flat_map(|x| x.entries.iter().filter_map(|e| e.command_id())).any(|id| v.commands.iter().any(|c| c.id == id && c.costs.contains_key(res)))
+        || v.programs
+            .iter()
+            .filter(|x| x.processors > 0)
+            .flat_map(|x| x.entries.iter().filter_map(|e| e.command_id()))
+            .any(|id| v.commands.iter().any(|c| c.id == id && c.costs.contains_key(res)))
 }
 
 /// The input whose makers cover the least of its use, under [`COVER`] percent, that an
@@ -193,7 +233,18 @@ pub(super) fn resolve<'a>(v: &'a View, id: &'a str) -> &'a str {
     let uses = b.upkeep.get("energy").copied().unwrap_or(Fx::ZERO);
     // (Energy sitting at its cap is spare enough, whatever the content rates say.)
     if uses > Fx::ZERO && spare_energy(v) < uses && !at_cap(v, "energy") {
-        if let Some(m) = v.buildings.iter().filter(|x| x.unlocked && !x.at_limit && !cases::never(x.id) && x.produces.get("energy").is_some_and(|e| *e > Fx::ZERO) && x.upkeep.keys().all(|r| r == "energy" || owns_maker(v, r))).min_by_key(|x| Generalist::worth(v, x)) {
+        if let Some(m) = v
+            .buildings
+            .iter()
+            .filter(|x| {
+                x.unlocked
+                    && !x.at_limit
+                    && !cases::never(x.id)
+                    && x.produces.get("energy").is_some_and(|e| *e > Fx::ZERO)
+                    && x.upkeep.keys().all(|r| r == "energy" || owns_maker(v, r))
+            })
+            .min_by_key(|x| Generalist::worth(v, x))
+        {
             if m.id != id {
                 return m.id;
             }
@@ -204,7 +255,17 @@ pub(super) fn resolve<'a>(v: &'a View, id: &'a str) -> &'a str {
     for (res, price) in &b.cost {
         let gap = *price - amount(v, res);
         if res != "credits" && gap > Fx::ZERO && !net_made(v, res) {
-            if let Some(m) = v.buildings.iter().filter(|x| x.unlocked && !x.at_limit && reachable(v, x) && x.produces.get(res.as_str()).is_some_and(|e| *e > Fx::ZERO)).min_by_key(|x| Generalist::worth(v, x)) {
+            if let Some(m) = v
+                .buildings
+                .iter()
+                .filter(|x| {
+                    x.unlocked
+                        && !x.at_limit
+                        && reachable(v, x)
+                        && x.produces.get(res.as_str()).is_some_and(|e| *e > Fx::ZERO)
+                })
+                .min_by_key(|x| Generalist::worth(v, x))
+            {
                 if m.id != id && gap * unit_price(res) > Generalist::worth(v, m) {
                     return m.id;
                 }
@@ -213,7 +274,12 @@ pub(super) fn resolve<'a>(v: &'a View, id: &'a str) -> &'a str {
     }
     for (res, price) in &b.cost {
         if cap(v, res).is_some_and(|c| *price > c) {
-            if let Some(s) = v.buildings.iter().filter(|x| x.unlocked && !x.at_limit && stores(x.id, res)).min_by_key(|x| Generalist::worth(v, x)) {
+            if let Some(s) = v
+                .buildings
+                .iter()
+                .filter(|x| x.unlocked && !x.at_limit && stores(x.id, res))
+                .min_by_key(|x| Generalist::worth(v, x))
+            {
                 if s.id != id {
                     return s.id;
                 }
@@ -226,7 +292,9 @@ pub(super) fn resolve<'a>(v: &'a View, id: &'a str) -> &'a str {
 /// Whether building `id` raises the cap of `res` (content: the sim players' view leaves
 /// the cards' `stores` out).
 pub(super) fn stores(id: &str, res: &str) -> bool {
-    content().building(id).is_some_and(|b| b.effects.iter().any(|e| matches!(e, BuildingEffect::Store { resource, .. } if resource == res)))
+    content().building(id).is_some_and(|b| {
+        b.effects.iter().any(|e| matches!(e, BuildingEffect::Store { resource, .. } if resource == res))
+    })
 }
 
 /// Whether the bit of everything would buy `b`: unlocked, and it makes something not at
@@ -240,7 +308,10 @@ pub(super) fn useful(v: &View, b: &BuildingView) -> bool {
         return v.pad_goods.iter().any(|g| owns_maker(v, g));
     }
     // Every input must have a maker it could have (else it starves at once).
-    if b.upkeep.keys().any(|r| r != "energy" && !owns_maker(v, r) && cheapest_maker(v, r).is_none() && amount(v, r) <= Fx::ZERO) {
+    if b.upkeep
+        .keys()
+        .any(|r| r != "energy" && !owns_maker(v, r) && cheapest_maker(v, r).is_none() && amount(v, r) <= Fx::ZERO)
+    {
         return false;
     }
     grants(b.id) || b.produces.iter().any(|(r, x)| *x > Fx::ZERO && !at_cap(v, r))
@@ -257,14 +328,26 @@ pub(super) fn chain_maker(v: &View, res: &str) -> Option<String> {
     if let Some(m) = cheapest_maker(v, res) {
         return Some(m);
     }
-    let m = v.buildings.iter().filter(|b| b.unlocked && !b.at_limit && !cases::never(b.id) && b.produces.get(res).is_some_and(|x| *x > Fx::ZERO)).min_by_key(|b| Generalist::worth(v, b))?;
+    let m = v
+        .buildings
+        .iter()
+        .filter(|b| {
+            b.unlocked && !b.at_limit && !cases::never(b.id) && b.produces.get(res).is_some_and(|x| *x > Fx::ZERO)
+        })
+        .min_by_key(|b| Generalist::worth(v, b))?;
     m.cost.keys().filter(|r| *r != "credits").find_map(|r| cheapest_maker(v, r).filter(|_| !owns_maker(v, r)))
 }
 
 /// The best credit command it can run: makes credits alone, no effect; the most credits
 /// a step less its non-energy costs at their prices.
 pub(super) fn earner(v: &View) -> Option<&'static str> {
-    let open = |c: &&hh_core::content::Command| c.effect.is_none() && c.produces.len() == 1 && c.produces.get("credits").is_some_and(|x| *x > Fx::ZERO) && command_unlocked(v, &c.id) && c.costs.keys().all(|r| r == "energy" || owns_maker(v, r));
+    let open = |c: &&hh_core::content::Command| {
+        c.effect.is_none()
+            && c.produces.len() == 1
+            && c.produces.get("credits").is_some_and(|x| *x > Fx::ZERO)
+            && command_unlocked(v, &c.id)
+            && c.costs.keys().all(|r| r == "energy" || owns_maker(v, r))
+    };
     // The table's earner first, once it runs, while the objective is a project.
     if matches!(aim(v), Aim::Project(_)) {
         if let Some(c) = cases::earners().filter_map(|id| content().command(id)).find(|c| open(c)) {
@@ -275,7 +358,14 @@ pub(super) fn earner(v: &View) -> Option<&'static str> {
         .commands
         .iter()
         .filter(open)
-        .max_by_key(|c| c.produces["credits"] - c.costs.iter().filter(|(r, _)| *r != "energy").map(|(r, n)| *n * unit_price(r)).fold(Fx::ZERO, |a, x| a + x))
+        .max_by_key(|c| {
+            c.produces["credits"]
+                - c.costs
+                    .iter()
+                    .filter(|(r, _)| *r != "energy")
+                    .map(|(r, n)| *n * unit_price(r))
+                    .fold(Fx::ZERO, |a, x| a + x)
+        })
         .map(|c| c.id.as_str())
 }
 
@@ -284,7 +374,12 @@ pub(super) fn earner_input(v: &View) -> Option<String> {
     content()
         .commands
         .iter()
-        .filter(|c| c.effect.is_none() && c.produces.len() == 1 && c.produces.contains_key("credits") && command_unlocked(v, &c.id))
+        .filter(|c| {
+            c.effect.is_none()
+                && c.produces.len() == 1
+                && c.produces.contains_key("credits")
+                && command_unlocked(v, &c.id)
+        })
         // (The table's earner only where [`earner`] would run it: under a project.)
         .filter(|c| matches!(aim(v), Aim::Project(_)) || !cases::earners().any(|e| e == c.id))
         .flat_map(|c| c.costs.keys())

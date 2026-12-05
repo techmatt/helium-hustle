@@ -66,7 +66,10 @@ pub fn steps(ms: &Milestones) -> Vec<Step> {
             Condition::Never => continue,
             Condition::AllOf { sub_objectives } => {
                 for s in sub_objectives {
-                    v.push(Step { id: format!("quest:{}", sub_key(&e.id, &s.id)), name: format!("{}: {}", e.title, s.label) });
+                    v.push(Step {
+                        id: format!("quest:{}", sub_key(&e.id, &s.id)),
+                        name: format!("{}: {}", e.title, s.label),
+                    });
                 }
             }
             _ => {}
@@ -195,7 +198,8 @@ impl Autopilot {
         known: &[String],
     ) -> Result<Autopilot, String> {
         let s = Session::resume(state)?;
-        let specs: Vec<String> = agent_spec.split('|').map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).collect();
+        let specs: Vec<String> =
+            agent_spec.split('|').map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).collect();
         if specs.is_empty() {
             return Err("autopilot: no driver".into());
         }
@@ -426,7 +430,15 @@ pub fn cli(args: &[String]) -> Result<String, crate::Fail> {
     // Each step met with the driver then playing (`d1` the first) and `side` for a side
     // step (a milestone or side quest: 206).
     for h in &st.hits {
-        let _ = writeln!(out, "t{:>7} r{:<3} d{} {:<4} {}", h.tick, h.run, h.driver + 1, if is_main(&h.id) { "" } else { "side" }, h.name);
+        let _ = writeln!(
+            out,
+            "t{:>7} r{:<3} d{} {:<4} {}",
+            h.tick,
+            h.run,
+            h.driver + 1,
+            if is_main(&h.id) { "" } else { "side" },
+            h.name
+        );
     }
     for (i, spec) in agent.split('|').map(str::trim).filter(|x| !x.is_empty()).enumerate() {
         let _ = writeln!(out, "d{}: {spec}", i + 1);
@@ -501,7 +513,8 @@ mod tests {
         // (M1 met by the first autopilot, M2 told as met before: M3).
         let known: Vec<String> = st.hits.iter().map(|h| h.id.clone()).chain(["milestone:M2".to_string()]).collect();
         assert!(known.contains(&"milestone:M1".to_string()), "{known:?}");
-        let mut next = Autopilot::new(ap.state().clone(), ms, DEFAULT_AGENT, Target::Milestone, None, 5000, &known).unwrap();
+        let mut next =
+            Autopilot::new(ap.state().clone(), ms, DEFAULT_AGENT, Target::Milestone, None, 5000, &known).unwrap();
         let st = next.step(u64::MAX);
         assert!(st.reached);
         assert_eq!(st.aim, vec!["milestone:M3".to_string()]);
@@ -591,7 +604,10 @@ mod tests {
                     // 0 when the swarm ended the last at the day's end; 1 when
                     // the vault was spent during the day (that day counts).
                     assert!(b.day <= 1, "a new timeline's countdown starts on its first day: {}", b.day);
-                    println!("clock: tick {} timeline {} begins (day {}): swarm in {} days", g.tick, b.number, b.day, b.arrival);
+                    println!(
+                        "clock: tick {} timeline {} begins (day {}): swarm in {} days",
+                        g.tick, b.number, b.day, b.arrival
+                    );
                 }
             }
             if let (Some(a), Some(b)) = (&was, &g.saga.timeline) {
@@ -599,10 +615,20 @@ mod tests {
                 if same {
                     let retired = u64::from(g.career.retirements - retirements);
                     // A gap stops on the arrival's eve (216).
-                    assert!(b.day - a.day == 1 + retired * 1825 || (retired > 0 && b.day + 1 >= b.arrival), "a day, and 5 years a retirement: {} -> {}", a.day, b.day);
+                    assert!(
+                        b.day - a.day == 1 + retired * 1825 || (retired > 0 && b.day + 1 >= b.arrival),
+                        "a day, and 5 years a retirement: {} -> {}",
+                        a.day,
+                        b.day
+                    );
                     if retired > 0 {
                         let left = b.arrival.saturating_sub(b.day);
-                        println!("clock: tick {} timeline {} retirement: swarm in {left} days ({:.1} years)", g.tick, b.number, left as f64 / 365.0);
+                        println!(
+                            "clock: tick {} timeline {} retirement: swarm in {left} days ({:.1} years)",
+                            g.tick,
+                            b.number,
+                            left as f64 / 365.0
+                        );
                     }
                     seen.retire_moves += retired;
                     if b.number > 1 && !completed(g, "deep_space_telescope") {
@@ -616,7 +642,8 @@ mod tests {
         // the arrival (232's placeholder sizes; the wall is the first step its fleet can't
         // reach, 258), so the career goes on in later timelines. Side steps missed are printed.
         let main: Vec<Step> = steps(&ms).into_iter().filter(|x| is_main(&x.id)).collect();
-        let wall = main.iter().position(|x| x.id.starts_with("quest:qearths_armada")).expect("Earth's Armada is a main step");
+        let wall =
+            main.iter().position(|x| x.id.starts_with("quest:qearths_armada")).expect("Earth's Armada is a main step");
         let beyond: Vec<&str> = main[wall..].iter().map(|x| x.name.as_str()).collect();
         // Played in chunks, stopping once everything asserted below holds and every step
         // but those past the wall is met: what more play could still change is then only
@@ -647,14 +674,21 @@ mod tests {
         }
         let Seen { first, retire_moves, unbuilt_days, refunded, .. } = seen;
         println!("stopped: tick {} after {} ticks played (budget 60,000)", st.tick, st.ticks_played);
-        assert!(first.is_some_and(|d| (29_000..=29_200).contains(&d)), "about 80 years at discovery (2120 to 2200): {first:?}");
+        assert!(
+            first.is_some_and(|d| (29_000..=29_200).contains(&d)),
+            "about 80 years at discovery (2120 to 2200): {first:?}"
+        );
         assert!(retire_moves > 0, "retirements moved the countdown");
         println!("clock: {unbuilt_days} later-timeline ticks counted with no Telescope standing");
         assert!(unbuilt_days > 0, "a later timeline counts before its Telescope is rebuilt");
         let main_left: Vec<&str> = main.iter().filter(|x| st.left.contains(&x.name)).map(|x| x.name.as_str()).collect();
-        let early: Vec<&str> = main[..wall].iter().filter(|x| st.left.contains(&x.name)).map(|x| x.name.as_str()).collect();
+        let early: Vec<&str> =
+            main[..wall].iter().filter(|x| st.left.contains(&x.name)).map(|x| x.name.as_str()).collect();
         let side_left: Vec<&str> = st.left.iter().map(String::as_str).filter(|n| !main_left.contains(n)).collect();
-        println!("side steps not reached: {}", if side_left.is_empty() { "none".to_string() } else { side_left.join("; ") });
+        println!(
+            "side steps not reached: {}",
+            if side_left.is_empty() { "none".to_string() } else { side_left.join("; ") }
+        );
         assert!(early.is_empty(), "main-quest steps before Earth's Armada left: {early:?}");
         assert!(!ap.state().saga.victory && !st.reached, "no ending: the battle is lost");
         assert!(ap.state().career.completed_quests.contains("qartificial_cognition"), "2.2 Artificial Cognition: met");

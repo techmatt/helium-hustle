@@ -146,10 +146,7 @@ impl Config {
             Some(_) => errors.push("modules: expected an object".into()),
         }
         if errors.is_empty() {
-            Ok(Config {
-                name,
-                modules: modules_out,
-            })
+            Ok(Config { name, modules: modules_out })
         } else {
             Err(format!("config: {}", errors.join("; ")))
         }
@@ -207,10 +204,7 @@ fn check_module(id: &str, m: &Value, errors: &mut Vec<String>) -> Option<ModuleC
     };
     let Some(vdef) = def.variants.iter().find(|v| v.name == variant) else {
         let known: Vec<_> = def.variants.iter().map(|v| v.name).collect();
-        errors.push(format!(
-            "modules.{id}.variant: unknown variant {variant:?} (known: {})",
-            known.join(", ")
-        ));
+        errors.push(format!("modules.{id}.variant: unknown variant {variant:?} (known: {})", known.join(", ")));
         return None;
     };
     let empty = serde_json::Map::new();
@@ -251,10 +245,7 @@ fn check_module(id: &str, m: &Value, errors: &mut Vec<String>) -> Option<ModuleC
             Err(e) => errors.push(format!("{path}: {e}")),
         }
     }
-    (errors.len() == before).then_some(ModuleConfig {
-        variant,
-        params: out,
-    })
+    (errors.len() == before).then_some(ModuleConfig { variant, params: out })
 }
 
 fn parse_fx(v: &Value) -> Result<Fx, String> {
@@ -272,19 +263,14 @@ fn parse_list<T>(v: &Value, each: fn(&Value) -> Result<T, String>) -> Result<Vec
     let Value::Array(a) = v else {
         return Err("expected a list".into());
     };
-    a.iter()
-        .enumerate()
-        .map(|(i, x)| each(x).map_err(|e| format!("[{i}]: {e}")))
-        .collect()
+    a.iter().enumerate().map(|(i, x)| each(x).map_err(|e| format!("[{i}]: {e}"))).collect()
 }
 
 fn parse_map<T>(v: &Value, each: fn(&Value) -> Result<T, String>) -> Result<BTreeMap<String, T>, String> {
     let Value::Object(o) = v else {
         return Err("expected an object".into());
     };
-    o.iter()
-        .map(|(k, x)| each(x).map(|t| (k.clone(), t)).map_err(|e| format!("{k}: {e}")))
-        .collect()
+    o.iter().map(|(k, x)| each(x).map(|t| (k.clone(), t)).map_err(|e| format!("{k}: {e}"))).collect()
 }
 
 fn parse_param(v: &Value, kind: ParamKind) -> Result<Param, String> {
@@ -301,9 +287,7 @@ fn parse_param(v: &Value, kind: ParamKind) -> Result<Param, String> {
 /// Every value (each element of a list or map) within `lo..=hi`.
 fn in_range(v: &Param, lo: &str, hi: &str) -> bool {
     let fx = |x: &Fx| Fx::parse(lo).expect("range bound") <= *x && *x <= Fx::parse(hi).expect("range bound");
-    let int = |i: &i64| {
-        lo.parse::<i64>().expect("range bound") <= *i && *i <= hi.parse::<i64>().expect("range bound")
-    };
+    let int = |i: &i64| lo.parse::<i64>().expect("range bound") <= *i && *i <= hi.parse::<i64>().expect("range bound");
     match v {
         Param::Fx(x) => fx(x),
         Param::Int(i) => int(i),

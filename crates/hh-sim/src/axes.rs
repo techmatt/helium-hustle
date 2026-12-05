@@ -137,7 +137,12 @@ fn capstone_paid(g: &hh_core::state::GameState) -> BTreeMap<String, Fx> {
     let Some(p) = hh_core::content::content().project(capstone_id()) else { return BTreeMap::new() };
     let done = hh_core::modules::projects::completed(g, &p.id);
     let progress = hh_core::modules::projects::progress(g, p);
-    p.costs.iter().map(|(r, c)| (r.clone(), if done { *c } else { progress.and_then(|m| m.get(r)).copied().unwrap_or(Fx::ZERO).min(*c) })).collect()
+    p.costs
+        .iter()
+        .map(|(r, c)| {
+            (r.clone(), if done { *c } else { progress.and_then(|m| m.get(r)).copied().unwrap_or(Fx::ZERO).min(*c) })
+        })
+        .collect()
 }
 
 /// What a case's run made from rank 5 (1.5 done, 1.6 open) to the retirement that ends
@@ -224,12 +229,22 @@ impl Race {
     /// (they outlive the run's end) and the run's completions.
     fn end_run(&mut self, s: &Session, forced: bool) {
         let v = s.rules.view(&s.state);
-        let projects = v.projects.iter().filter(|x| x.completed && x.scope != "run").map(|x| x.id.to_string()).collect();
+        let projects =
+            v.projects.iter().filter(|x| x.completed && x.scope != "run").map(|x| x.id.to_string()).collect();
         let log = &s.state.career.log;
         let done = log[self.from..].iter().filter(|e| e.kind == "project").map(|e| (e.id.clone(), e.day)).collect();
         self.from = log.len();
         let (fund_day, trade_day) = (self.fund_day.take(), self.trade_day.take());
-        self.case.runs.push(Run { days: self.last_day, best: self.best, forced, cut: false, fund_day, trade_day, projects, done });
+        self.case.runs.push(Run {
+            days: self.last_day,
+            best: self.best,
+            forced,
+            cut: false,
+            fund_day,
+            trade_day,
+            projects,
+            done,
+        });
         self.best = Fx::ZERO;
     }
 
@@ -351,7 +366,8 @@ impl career::Watch for Race {
         self.best = self.best.max(ideology::score(g, self.axis));
         if self.case.reached.is_none() && ideology::rank(&s.rules, g, self.axis) >= RANK {
             let v = s.rules.view(g);
-            let done: Vec<String> = v.projects.iter().filter(|p| p.completed && p.scope != "run").map(|p| p.id.to_string()).collect();
+            let done: Vec<String> =
+                v.projects.iter().filter(|p| p.completed && p.scope != "run").map(|p| p.id.to_string()).collect();
             self.case.reached = Some((g.career.run_number, g.run.day, done));
             self.end_run(s, false);
             self.case.reached_run = self.case.runs.len();
@@ -368,10 +384,12 @@ impl career::Watch for Race {
         // `--last-run` (180): that run plays to its end, the capstone done or not, so its
         // whole output is read; a case short of rank 5 by `max_runs` stops there.
         if let Some(n) = self.last_run {
-            return s.state.career.run_number > n || (self.case.reached.is_none() && self.case.runs.len() as u32 >= self.max_runs);
+            return s.state.career.run_number > n
+                || (self.case.reached.is_none() && self.case.runs.len() as u32 >= self.max_runs);
         }
         let followed = !self.follow || self.case.capstone_at.is_some();
-        let reached = self.case.reached.is_some() && (self.window_cap.is_none() || (self.case.window.is_some() && followed));
+        let reached =
+            self.case.reached.is_some() && (self.window_cap.is_none() || (self.case.window.is_some() && followed));
         reached || (self.case.reached.is_none() && self.case.runs.len() as u32 >= self.max_runs)
     }
 }
@@ -404,22 +422,69 @@ struct Way {
     read: Read,
 }
 
-fn play(config: &Config, axis: &'static str, k: usize, skill: &'static str, seed: u64, way: &Way) -> Result<Case, String> {
+fn play(
+    config: &Config,
+    axis: &'static str,
+    k: usize,
+    skill: &'static str,
+    seed: u64,
+    way: &Way,
+) -> Result<Case, String> {
     let mut agent = agents::build(&spec(skill, k, way.knobs.as_deref()), seed)?;
     play_agent(config, axis, skill, seed, agent.as_mut(), way.read)
 }
 
 /// One case played by `agent` (a roster spec), as `read` says.
-pub(crate) fn play_agent(config: &Config, axis: &'static str, skill: &'static str, seed: u64, agent: &mut dyn agents::Agent, read: Read) -> Result<Case, String> {
+pub(crate) fn play_agent(
+    config: &Config,
+    axis: &'static str,
+    skill: &'static str,
+    seed: u64,
+    agent: &mut dyn agents::Agent,
+    read: Read,
+) -> Result<Case, String> {
     let Read { max_runs, max_ticks, fresh, window, follow, last_run, reference } = read;
     // No clock in wasm (std's `Instant` panics there).
     #[cfg(not(target_arch = "wasm32"))]
     let start = std::time::Instant::now();
     let scenario = (skill == "medium" && !fresh).then(medium_start);
     let mut s = Session::new(config, seed, scenario.as_ref())?;
-    let case = Case { axis, skill, seed, runs: Vec::new(), reached: None, reached_run: 0, window: None, capstone_at: None, capstone_paid: BTreeMap::new(), last_made: None, last_credits: None, last_peak: BTreeMap::new(), run_credits: BTreeMap::new(), reference: BTreeMap::new(), wall_s: 0.0 };
+    let case = Case {
+        axis,
+        skill,
+        seed,
+        runs: Vec::new(),
+        reached: None,
+        reached_run: 0,
+        window: None,
+        capstone_at: None,
+        capstone_paid: BTreeMap::new(),
+        last_made: None,
+        last_credits: None,
+        last_peak: BTreeMap::new(),
+        run_credits: BTreeMap::new(),
+        reference: BTreeMap::new(),
+        wall_s: 0.0,
+    };
     let from = s.state.career.log.len();
-    let mut race = Race { axis, fund: format!("fund_{axis}"), max_runs, case, best: Fx::ZERO, last_day: 0, fund_day: None, trade_day: None, trade_seen: false, from, window_cap: window, follow: window.is_some() && follow, rest_of_reached: false, win: None, last_run, reference };
+    let mut race = Race {
+        axis,
+        fund: format!("fund_{axis}"),
+        max_runs,
+        case,
+        best: Fx::ZERO,
+        last_day: 0,
+        fund_day: None,
+        trade_day: None,
+        trade_seen: false,
+        from,
+        window_cap: window,
+        follow: window.is_some() && follow,
+        rest_of_reached: false,
+        win: None,
+        last_run,
+        reference,
+    };
     race.reference(&s)?;
     career::drive(&mut s, agent, max_ticks, &mut race)?;
     if race.win.is_some() {
@@ -477,7 +542,9 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     }
     let read = way.read;
     if read.last_run.is_some() && !read.follow {
-        return usage("axes: --last-run plays rank 5's run out, then later runs: it needs --window DAYS --follow".to_string());
+        return usage(
+            "axes: --last-run plays rank 5's run out, then later runs: it needs --window DAYS --follow".to_string(),
+        );
     }
     if read.follow && read.window.is_none() {
         return usage("axes: --follow plays on after --window's: it needs --window DAYS".to_string());
@@ -524,12 +591,31 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
                 let fd = r.fund_day.map_or(String::new(), |d| format!(" fund@{d}"));
                 let td = r.trade_day.map_or(String::new(), |d| format!(" trade@{d}"));
                 let at: String = r.done.iter().map(|(id, d)| format!(" {}@{d}", short(id))).collect();
-                let fd = format!("{td}{fd}{at} [{}]", r.projects.iter().map(|x| short(x)).collect::<Vec<_>>().join(" "));
-                format!("{}{} ({pct}%{fd})", r.days, if r.forced { "f" } else if r.cut { "c" } else { "" })
+                let fd =
+                    format!("{td}{fd}{at} [{}]", r.projects.iter().map(|x| short(x)).collect::<Vec<_>>().join(" "));
+                format!(
+                    "{}{} ({pct}%{fd})",
+                    r.days,
+                    if r.forced {
+                        "f"
+                    } else if r.cut {
+                        "c"
+                    } else {
+                        ""
+                    }
+                )
             })
             .collect();
         let projects = c.reached.as_ref().map_or("-".to_string(), |(_, _, p)| p.join(", "));
-        let _ = writeln!(out, "| {} | {} | {} | {reached} | {} | {projects} | {:.0} |", c.skill, c.axis, c.seed, runs.join(", "), c.wall_s);
+        let _ = writeln!(
+            out,
+            "| {} | {} | {} | {reached} | {} | {projects} | {:.0} |",
+            c.skill,
+            c.axis,
+            c.seed,
+            runs.join(", "),
+            c.wall_s
+        );
     }
     if read.window.is_some() {
         out.push_str(&windows(&cases));

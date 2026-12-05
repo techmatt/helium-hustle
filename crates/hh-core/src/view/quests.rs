@@ -79,12 +79,7 @@ pub(super) fn acts(g: &GameState) -> Vec<ActView> {
 
 /// The quests completed in the career, by id in content order.
 pub(super) fn completed_quests(g: &GameState) -> Vec<Text> {
-    content()
-        .events
-        .iter()
-        .filter(|e| g.career.completed_quests.contains(&e.id))
-        .map(|e| e.id.as_str())
-        .collect()
+    content().events.iter().filter(|e| g.career.completed_quests.contains(&e.id)).map(|e| e.id.as_str()).collect()
 }
 
 /// The completed quests' texts, in content order.

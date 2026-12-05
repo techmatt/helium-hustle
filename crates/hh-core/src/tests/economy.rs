@@ -421,7 +421,12 @@ fn program_tabs_light_by_how_the_last_day_went() {
     let s = status(&g).unwrap();
     assert_eq!((s.light, s.steps, s.full), (Light::Red, 2, 0), "{}", s.tip);
     // A locked line is skipped free: every step ran in full, but yellow, named.
-    let load = crate::state::Entry::new(crate::state::Op::Act { verb: crate::state::Verb::LoadPads, target: None, tab: None, amount: None });
+    let load = crate::state::Entry::new(crate::state::Op::Act {
+        verb: crate::state::Verb::LoadPads,
+        target: None,
+        tab: None,
+        amount: None,
+    });
     r.apply(&mut g, &Action::SetProgram { program: 0, entries: vec![load, Entry::command("idle", 1)] }).unwrap();
     r.advance(&mut g, 1);
     let s = status(&g).unwrap();

@@ -112,7 +112,11 @@ pub fn has_feature(g: &GameState, feature: &str) -> bool {
 /// The swarm's strength: 1, or `entangle_mult` once it learned entanglement
 /// (the false victory's later escalation). The arrival's day divides by it.
 fn strength(r: &Rules, g: &GameState) -> Fx {
-    if g.saga.entangled { r.p.timeline.entangle_mult } else { Fx::ONE }
+    if g.saga.entangled {
+        r.p.timeline.entangle_mult
+    } else {
+        Fx::ONE
+    }
 }
 
 /// The calendar day of the first day of `year` (day 0 is `start_year`'s first day).
@@ -146,7 +150,8 @@ fn start_timeline(r: &Rules, g: &mut GameState, number: u32, super_timeline: boo
         (base / strength).floor_int().max(0) as u64
     };
     let arrival = arrival.max(day + 1);
-    let mut t = Timeline { number, day, arrival, strength, earth_tech_made: Fx::ZERO, super_timeline, ..Default::default() };
+    let mut t =
+        Timeline { number, day, arrival, strength, earth_tech_made: Fx::ZERO, super_timeline, ..Default::default() };
     super::scouts::timeline_start(r, &mut t);
     if number == 1 {
         t.chronicle = crate::chronicle::act1_handover(g);
@@ -224,8 +229,7 @@ fn arrive(r: &Rules, g: &mut GameState) -> bool {
         return false;
     }
     // The draft repel waits for Act 3.
-    let can_repel =
-        !t.super_timeline && g.saga.ended >= 1 && g.saga.repelled == 0 && act_reached(g) >= REPEL_FROM_ACT;
+    let can_repel = !t.super_timeline && g.saga.ended >= 1 && g.saga.repelled == 0 && act_reached(g) >= REPEL_FROM_ACT;
     if can_repel && t.earth_tech_made >= p.repel_science {
         g.saga.repelled += 1;
         g.saga.entangled = true;

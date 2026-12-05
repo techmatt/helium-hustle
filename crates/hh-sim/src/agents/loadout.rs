@@ -134,7 +134,17 @@ mod tests {
 
     #[test]
     fn it_refuses_what_it_cannot_read() {
-        for bad in ["build x", "[1]\nif energy 50%", "[1]\nbuild a up to many", "[0]", "[1]\n[1]", "seat: 1", "[1]\nif > 5", "[1]\nif energy per day < 0%", "[1]\nif energy above 5"] {
+        for bad in [
+            "build x",
+            "[1]\nif energy 50%",
+            "[1]\nbuild a up to many",
+            "[0]",
+            "[1]\n[1]",
+            "seat: 1",
+            "[1]\nif > 5",
+            "[1]\nif energy per day < 0%",
+            "[1]\nif energy above 5",
+        ] {
             assert!(parse(bad).is_err(), "{bad:?}");
         }
     }

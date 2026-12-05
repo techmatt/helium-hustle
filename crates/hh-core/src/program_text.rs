@@ -38,7 +38,11 @@ fn name_of(id: &str) -> String {
 fn number(v: Fx) -> String {
     let s = v.to_string();
     let s = s.trim_end_matches('0').trim_end_matches('.');
-    if s.is_empty() || s == "-" { "0".to_string() } else { s.to_string() }
+    if s.is_empty() || s == "-" {
+        "0".to_string()
+    } else {
+        s.to_string()
+    }
 }
 
 fn amount_text(a: Amount) -> String {
@@ -98,7 +102,13 @@ pub fn op_text(op: &Op) -> String {
                 Verb::Fund => format!("fund {}{}", t(), n()),
             }
         }
-        Op::Note { text } => if text.is_empty() { "#".to_string() } else { format!("# {text}") },
+        Op::Note { text } => {
+            if text.is_empty() {
+                "#".to_string()
+            } else {
+                format!("# {text}")
+            }
+        }
         Op::Unparsed { text } => text.clone(),
     }
 }
@@ -124,11 +134,13 @@ fn command(words: &str) -> Option<String> {
 }
 
 fn building(words: &str) -> Result<String, String> {
-    lookup(content().buildings.iter().map(|x| (&x.id, &x.name)), words).ok_or_else(|| format!("no building {:?}", words.trim()))
+    lookup(content().buildings.iter().map(|x| (&x.id, &x.name)), words)
+        .ok_or_else(|| format!("no building {:?}", words.trim()))
 }
 
 fn resource(words: &str) -> Result<String, String> {
-    lookup(content().resources.iter().map(|x| (&x.id, &x.name)), words).ok_or_else(|| format!("no reading or resource {:?}", words.trim()))
+    lookup(content().resources.iter().map(|x| (&x.id, &x.name)), words)
+        .ok_or_else(|| format!("no reading or resource {:?}", words.trim()))
 }
 
 /// A good of the pad verbs (`all`: none named).
@@ -136,7 +148,9 @@ fn good(words: &str) -> Result<Option<String>, String> {
     if norm(words) == "all" || words.trim().is_empty() {
         return Ok(None);
     }
-    lookup(content().resources.iter().map(|x| (&x.id, &x.name)), words).map(Some).ok_or_else(|| format!("no good {:?}", words.trim()))
+    lookup(content().resources.iter().map(|x| (&x.id, &x.name)), words)
+        .map(Some)
+        .ok_or_else(|| format!("no good {:?}", words.trim()))
 }
 
 fn count(s: &str) -> Result<u32, String> {
@@ -176,7 +190,9 @@ fn trailing_count(w: &[&str]) -> Option<String> {
 fn tail_amount(words: &[&str]) -> (Vec<String>, Option<Amount>) {
     match words.split_last() {
         Some((last, rest)) if *last == "all" => (rest.iter().map(|s| s.to_string()).collect(), Some(Amount::All)),
-        Some((last, rest)) if last.parse::<u32>().is_ok() => (rest.iter().map(|s| s.to_string()).collect(), Some(Amount::N(last.parse().unwrap_or(0)))),
+        Some((last, rest)) if last.parse::<u32>().is_ok() => {
+            (rest.iter().map(|s| s.to_string()).collect(), Some(Amount::N(last.parse().unwrap_or(0))))
+        }
         _ => (words.iter().map(|s| s.to_string()).collect(), None),
     }
 }
@@ -278,7 +294,8 @@ fn load_program(line: &str) -> Result<Option<Op>, String> {
     };
     let rest = rest.trim_start();
     // ASCII lowercase keeps byte offsets.
-    let Some(at) = (first.eq_ignore_ascii_case("load")).then(|| rest.to_ascii_lowercase().rfind(" into ")).flatten() else {
+    let Some(at) = (first.eq_ignore_ascii_case("load")).then(|| rest.to_ascii_lowercase().rfind(" into ")).flatten()
+    else {
         return Ok(None);
     };
     let name = rest[..at].trim();
@@ -314,12 +331,16 @@ pub fn parse_op(line: &str) -> Result<Op, String> {
     }
     if w.first() == Some(&"if") {
         let rest = &w[1..];
-        let joins: Vec<usize> = rest.iter().enumerate().filter(|(_, x)| **x == "and" || **x == "or").map(|(i, _)| i).collect();
+        let joins: Vec<usize> =
+            rest.iter().enumerate().filter(|(_, x)| **x == "and" || **x == "or").map(|(i, _)| i).collect();
         let when = match joins.as_slice() {
             [] => Condition { first: clause(rest)?, rest: None },
             [j] => Condition {
                 first: clause(&rest[..*j])?,
-                rest: Some(Joined { join: if rest[*j] == "and" { Join::And } else { Join::Or }, clause: clause(&rest[j + 1..])? }),
+                rest: Some(Joined {
+                    join: if rest[*j] == "and" { Join::And } else { Join::Or },
+                    clause: clause(&rest[j + 1..])?,
+                }),
             },
             _ => return Err("at most one and/or".to_string()),
         };
@@ -338,9 +359,14 @@ pub fn parse_op(line: &str) -> Result<Op, String> {
     }
     // A trailing number is an argument, and a command takes none.
     if let Some(c) = trailing_count(&w) {
-        return Err(format!("a repeat count goes first: {}x {}", w.last().map_or("", |s| s.trim_matches(['(', ')', 'x', '×', '*'])), name_of(&c)));
+        return Err(format!(
+            "a repeat count goes first: {}x {}",
+            w.last().map_or("", |s| s.trim_matches(['(', ')', 'x', '×', '*'])),
+            name_of(&c)
+        ));
     }
-    let act = |verb, target: Option<String>, tab: Option<u32>, amount: Option<Amount>| Op::Act { verb, target, tab, amount };
+    let act =
+        |verb, target: Option<String>, tab: Option<u32>, amount: Option<Amount>| Op::Act { verb, target, tab, amount };
     let up_to = |rest: &[&str]| -> Result<(String, Option<u32>), String> {
         match rest {
             [b @ .., "up", "to", n] => Ok((b.join(" "), Some(count(n)?))),
@@ -512,10 +538,19 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     let item = |op: Op, card: Option<String>| {
         programs::locked(r, g, &Entry::new(op.clone())).is_none().then(|| Instruction { text: op_text(&op), card })
     };
-    let act = |verb, target: Option<&str>, tab: Option<u32>, amount: Option<Amount>| Op::Act { verb, target: target.map(str::to_string), tab, amount };
+    let act = |verb, target: Option<&str>, tab: Option<u32>, amount: Option<Amount>| Op::Act {
+        verb,
+        target: target.map(str::to_string),
+        tab,
+        amount,
+    };
     let one = Some(Amount::N(1));
     let targets = |verb: Verb| -> Vec<String> {
-        v.verbs.iter().find(|x| x.verb == verb).and_then(|x| x.targets.as_ref()).map_or(Vec::new(), |t| t.iter().map(|c| c.value.clone()).collect())
+        v.verbs
+            .iter()
+            .find(|x| x.verb == verb)
+            .and_then(|x| x.targets.as_ref())
+            .map_or(Vec::new(), |t| t.iter().map(|c| c.value.clone()).collect())
     };
     let buildings: Vec<_> = v.buildings.iter().filter(|b| b.visible).collect();
     let mut groups = Vec::new();
@@ -528,7 +563,11 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
 
     group(
         "Commands",
-        v.commands.iter().filter(|c| c.visible).map(|c| item(Op::Command { command: c.id.to_string(), count: 1 }, Some(format!("command:{}", c.id)))).collect(),
+        v.commands
+            .iter()
+            .filter(|c| c.visible)
+            .map(|c| item(Op::Command { command: c.id.to_string(), count: 1 }, Some(format!("command:{}", c.id))))
+            .collect(),
     );
 
     let mut build = Vec::new();
@@ -569,13 +608,19 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     }
     group("Buildings on/off", onoff);
 
-    let mut rp: Vec<_> = targets(Verb::Research).iter().map(|t| item(act(Verb::Research, Some(t), None, None), Some(format!("research:{t}")))).collect();
+    let mut rp: Vec<_> = targets(Verb::Research)
+        .iter()
+        .map(|t| item(act(Verb::Research, Some(t), None, None), Some(format!("research:{t}"))))
+        .collect();
     if v.verbs.iter().any(|x| x.verb == Verb::Fund) {
-        rp.extend(targets(Verb::Fund).iter().map(|t| item(act(Verb::Fund, Some(t), None, one), Some(format!("project:{t}")))));
+        rp.extend(
+            targets(Verb::Fund).iter().map(|t| item(act(Verb::Fund, Some(t), None, one), Some(format!("project:{t}")))),
+        );
     }
     group("Research and projects", rp);
 
-    let mut progs: Vec<_> = targets(Verb::LoadProgram).iter().map(|t| item(act(Verb::LoadProgram, Some(t), Some(0), None), None)).collect();
+    let mut progs: Vec<_> =
+        targets(Verb::LoadProgram).iter().map(|t| item(act(Verb::LoadProgram, Some(t), Some(0), None), None)).collect();
     progs.push(item(act(Verb::AssignProcessors, None, Some(0), one), None));
     progs.push(item(act(Verb::Retire, None, None, None), None));
     group("Programs", progs);
@@ -584,7 +629,17 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     let mut flow: Vec<_> = v
         .readings
         .iter()
-        .map(|o| item(Op::If { when: Condition { first: Clause { reading: o.reading.clone(), cmp: Cmp::Gt, value: zero }, rest: None } }, None))
+        .map(|o| {
+            item(
+                Op::If {
+                    when: Condition {
+                        first: Clause { reading: o.reading.clone(), cmp: Cmp::Gt, value: zero },
+                        rest: None,
+                    },
+                },
+                None,
+            )
+        })
         .collect();
     if else_fits(r, g, text, cursor) {
         flow.push(item(Op::Else {}, None));

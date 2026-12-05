@@ -90,11 +90,7 @@ pub fn table(def: &ModuleDef, config: &Config) -> String {
 
 /// Every module's block with its markers, in registry order.
 pub fn all(config: &Config) -> String {
-    REGISTRY
-        .iter()
-        .map(|d| format!("{}\n{}{CLOSE}\n", open(d.id), table(d, config)))
-        .collect::<Vec<_>>()
-        .join("\n")
+    REGISTRY.iter().map(|d| format!("{}\n{}{CLOSE}\n", open(d.id), table(d, config))).collect::<Vec<_>>().join("\n")
 }
 
 /// `page` with its `id` block replaced by `block`; `Err` when the markers are missing.
@@ -163,16 +159,15 @@ mod tests {
         let json = std::fs::read_to_string(root.join(BASELINE)).expect("baseline config");
         let c = Config::from_json(&json).expect("baseline loads");
         let stale = sync(&root, &c, false).expect("every module page has its params markers");
-        assert!(
-            stale.is_empty(),
-            "param tables differ from REGISTRY in {}: run `{REGENERATE}`",
-            stale.join(", ")
-        );
+        assert!(stale.is_empty(), "param tables differ from REGISTRY in {}: run `{REGENERATE}`", stale.join(", "));
     }
 
     #[test]
     fn meaning_capitalizes_and_marks_code_names() {
-        assert_eq!(meaning("demand ceiling before demand_ceiling modifiers"), "Demand ceiling before `demand_ceiling` modifiers.");
+        assert_eq!(
+            meaning("demand ceiling before demand_ceiling modifiers"),
+            "Demand ceiling before `demand_ceiling` modifiers."
+        );
         assert_eq!(meaning("x (a, promote_effectiveness_mult)"), "X (a, `promote_effectiveness_mult`).");
     }
 

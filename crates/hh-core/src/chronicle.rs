@@ -57,7 +57,12 @@ pub fn sample_now(g: &GameState, ideology: bool) -> Option<Sample> {
     Some(Sample {
         day: t.day,
         earth_tech: t.earth_tech.tracks.values().fold(Fx::ZERO, |a, v| a.saturating_add(*v)),
-        fleet: t.swarm.ships.iter().filter_map(|w| cfg.ship(&w.kind).map(|s| s.cost)).fold(Fx::ZERO, |a, v| a.saturating_add(v)),
+        fleet: t
+            .swarm
+            .ships
+            .iter()
+            .filter_map(|w| cfg.ship(&w.kind).map(|s| s.cost))
+            .fold(Fx::ZERO, |a, v| a.saturating_add(v)),
         credits: t.credits_earned,
         ideology: if ideology { g.run.ideology.clone() } else { Default::default() },
     })
@@ -92,7 +97,11 @@ pub fn run_end(g: &mut GameState, why: &str) {
     let book = book(g);
     if !book.runs.last().is_some_and(|m| m.end.is_none() && m.run == run) {
         // A run begun before its timeline kept a chronicle (a scenario's start).
-        book.runs.push(RunMark { run, start: When { day: end.day.saturating_sub(days), act1: end.act1 }, ..Default::default() });
+        book.runs.push(RunMark {
+            run,
+            start: When { day: end.day.saturating_sub(days), act1: end.act1 },
+            ..Default::default()
+        });
     }
     let m = book.runs.last_mut().expect("pushed above");
     m.end = Some(end);

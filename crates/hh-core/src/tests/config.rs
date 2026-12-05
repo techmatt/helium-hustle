@@ -189,11 +189,14 @@ fn the_rules_readme_counts_the_content() {
 #[test]
 fn content_files_are_one_row_per_line() {
     for (name, text) in crate::content::FILES {
-        let bad = |at: &str| -> ! { panic!("content/{name} is not one row per line ({at}): run python scripts/format_content.py") };
+        let bad = |at: &str| -> ! {
+            panic!("content/{name} is not one row per line ({at}): run python scripts/format_content.py")
+        };
         if *text == "[\n]\n" {
             continue;
         }
-        let body = text.strip_prefix("[\n").and_then(|t| t.strip_suffix("\n]\n")).unwrap_or_else(|| bad("its brackets"));
+        let body =
+            text.strip_prefix("[\n").and_then(|t| t.strip_suffix("\n]\n")).unwrap_or_else(|| bad("its brackets"));
         let lines: Vec<&str> = body.split('\n').collect();
         for (i, line) in lines.iter().enumerate() {
             let at = format!("line {}", i + 2);

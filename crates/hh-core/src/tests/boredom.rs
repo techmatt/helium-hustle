@@ -93,7 +93,14 @@ fn using_a_boredom_tool_leaves_every_ideology_score_unchanged() {
     for id in ["dream_protocols", "thought_experiments", "recreation_dome_blueprints"] {
         g.run.research.insert(id.into());
     }
-    for (res, n) in [("boredom", "500"), ("energy", "100"), ("he3", "10"), ("science", "100"), ("credits", "5000"), ("circuits", "500")] {
+    for (res, n) in [
+        ("boredom", "500"),
+        ("energy", "100"),
+        ("he3", "10"),
+        ("science", "100"),
+        ("credits", "5000"),
+        ("circuits", "500"),
+    ] {
         set(&mut g, res, n);
     }
     for (a, s) in [("nationalist", "30"), ("humanist", "-12"), ("rationalist", "7")] {
@@ -185,13 +192,18 @@ fn every_rule_reading_an_ideology_rank_is_accounted_for_in_details() {
         .filter(|p| {
             let s = std::fs::read_to_string(p).unwrap();
             let own = p.file_name().is_some_and(|n| n == "ideology.rs");
-            own || ["ideology::rank(", "ideology::major(", "ideology::modifier(", "ideology::rank_for_score("].iter().any(|f| s.contains(f))
+            own || ["ideology::rank(", "ideology::major(", "ideology::modifier(", "ideology::rank_for_score("]
+                .iter()
+                .any(|f| s.contains(f))
         })
         .map(|p| p.strip_prefix(&root).unwrap().to_string_lossy().replace('\\', "/"))
         .collect();
     readers.sort();
     let listed: Vec<String> = READERS.iter().map(|(f, _)| f.to_string()).collect();
-    assert_eq!(readers, listed, "a rules file reads an ideology rank: add its Details row (view/ideology_effects.rs) and list it here");
+    assert_eq!(
+        readers, listed,
+        "a rules file reads an ideology rank: add its Details row (view/ideology_effects.rs) and list it here"
+    );
 }
 
 #[test]

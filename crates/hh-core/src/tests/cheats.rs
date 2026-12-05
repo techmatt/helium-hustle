@@ -140,7 +140,10 @@ fn project_costs_override_a_rows_costs_in_that_game_only_and_replay() {
     let mut s = Session::new(&baseline(), 14, None).unwrap();
     let p = crate::content::content().project("deep_space_telescope").unwrap();
     let cheat = |costs: &[(&str, &str)]| Action::Cheat {
-        cheat: crate::Cheat::ProjectCosts { project: p.id.clone(), costs: costs.iter().map(|(k, v)| (k.to_string(), f(v))).collect() },
+        cheat: crate::Cheat::ProjectCosts {
+            project: p.id.clone(),
+            costs: costs.iter().map(|(k, v)| (k.to_string(), f(v))).collect(),
+        },
     };
     assert!(!s.state.to_json().contains("cost_overrides"), "a game with no override has no field");
     let row = crate::modules::projects::costs(&s.state, p);

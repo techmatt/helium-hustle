@@ -24,15 +24,50 @@ pub static DEF: ModuleDef = ModuleDef {
     variants: &[VariantDef {
         name: "arc1",
         params: &[
-            param("starting_resources", K::FxMap, Some(("0", "1000000000")), "resources at the start of every run, by id"),
-            param("starting_buildings", K::IntMap, Some(("0", "1000")), "buildings owned (and active) at the start of every run"),
+            param(
+                "starting_resources",
+                K::FxMap,
+                Some(("0", "1000000000")),
+                "resources at the start of every run, by id",
+            ),
+            param(
+                "starting_buildings",
+                K::IntMap,
+                Some(("0", "1000")),
+                "buildings owned (and active) at the start of every run",
+            ),
             param("land_base_cost", K::Fx, Some(("0", "1000000000")), "credits for the first land purchase"),
-            param("land_cost_scaling", K::Fx, Some(("1", "10")), "each land purchase multiplies the next one's price by this"),
+            param(
+                "land_cost_scaling",
+                K::Fx,
+                Some(("1", "10")),
+                "each land purchase multiplies the next one's price by this",
+            ),
             param("land_per_purchase", K::Fx, Some(("0", "1000000")), "land gained per purchase"),
-            param("upkeep_epsilon", K::Fx, Some(("0", "1")), "a building pays full upkeep if short by no more than this"),
-            param("flow_average_days", K::Int, Some(("1", "1000")), "days in the resource breakdown's rolling average (display only)"),
-            param("sell_refund_share", K::Fx, Some(("0", "1")), "share of a type's average price paid that selling a bought copy refunds"),
-            param("days_per_year", K::Int, Some(("1", "100000")), "days in a player-facing year (dates; boredom's yearly escalation)"),
+            param(
+                "upkeep_epsilon",
+                K::Fx,
+                Some(("0", "1")),
+                "a building pays full upkeep if short by no more than this",
+            ),
+            param(
+                "flow_average_days",
+                K::Int,
+                Some(("1", "1000")),
+                "days in the resource breakdown's rolling average (display only)",
+            ),
+            param(
+                "sell_refund_share",
+                K::Fx,
+                Some(("0", "1")),
+                "share of a type's average price paid that selling a bought copy refunds",
+            ),
+            param(
+                "days_per_year",
+                K::Int,
+                Some(("1", "100000")),
+                "days in a player-facing year (dates; boredom's yearly escalation)",
+            ),
         ],
         rng: &[],
     }],
@@ -97,9 +132,7 @@ pub fn all_capped(r: &Rules, g: &GameState, products: &Amounts) -> bool {
 /// Whether making `products` would put any capped one over its cap (held +
 /// output > cap): a command so is skipped (commands.md).
 pub fn would_overflow(r: &Rules, g: &GameState, products: &Amounts) -> bool {
-    products
-        .iter()
-        .any(|(res, &v)| v > Fx::ZERO && cap(r, g, res).is_some_and(|c| g.amount(res).saturating_add(v) > c))
+    products.iter().any(|(res, &v)| v > Fx::ZERO && cap(r, g, res).is_some_and(|c| g.amount(res).saturating_add(v) > c))
 }
 
 /// The fraction of `needs` the stock covers, at most 1: the scarcest input's (a
@@ -214,8 +247,7 @@ pub fn requirement_met(g: &GameState, req: &Requirement) -> bool {
 /// Buyable now, prices aside: its requirement holds and, if an event gates it,
 /// the event enabled it this run.
 pub fn unlocked(g: &GameState, b: &Building) -> bool {
-    requirement_met(g, &b.requires)
-        && (!content().event_gated(&b.id) || g.run.enabled_buildings.contains(&b.id))
+    requirement_met(g, &b.requires) && (!content().event_gated(&b.id) || g.run.enabled_buildings.contains(&b.id))
 }
 
 /// Shown to the player: unlocked, or (for a building-count requirement only)
@@ -556,9 +588,7 @@ fn resolve_stage(r: &Rules, g: &mut GameState, free: bool) -> Fx {
         let prod = b
             .produces
             .iter()
-            .map(|(res, &v)| {
-                (res.clone(), base_output(&adds, b, res, v).mul_int(n) * f)
-            })
+            .map(|(res, &v)| (res.clone(), base_output(&adds, b, res, v).mul_int(n) * f))
             .collect::<BTreeMap<_, _>>();
         let upk = b.upkeep.iter().map(|(res, &v)| (res.clone(), v.mul_int(n) * upkeep_mult)).collect();
         if all_capped(r, g, &prod) {
@@ -664,7 +694,11 @@ pub fn fold_flow_average(r: &Rules, g: &mut GameState) {
     let k = g.run.flow_days.max(1) as i64;
     let step = |avg: Fx, day: Fx| {
         let next = avg + (day - avg).mul_ratio(1, k);
-        if next == avg { day } else { next }
+        if next == avg {
+            day
+        } else {
+            next
+        }
     };
     let today = &g.run.today.flows;
     let avg = &mut g.run.flow_average;

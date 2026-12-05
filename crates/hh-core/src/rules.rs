@@ -28,11 +28,7 @@ impl Rules {
     pub fn new(config: &Config) -> Result<Rules, String> {
         config.check()?;
         let p = modules::Params::new(|id| config.module(id).cloned())?;
-        Ok(Rules {
-            config: Arc::new(config.clone()),
-            config_hash: config.hash(),
-            p: Arc::new(p),
-        })
+        Ok(Rules { config: Arc::new(config.clone()), config_hash: config.hash(), p: Arc::new(p) })
     }
 
     /// The rules a state plays under (its embedded config).
@@ -141,10 +137,10 @@ impl Rules {
             Action::SetActive { building, active } => economy::set_active(&mut h, building, *active),
             Action::BuyLand => economy::buy_land(self, &mut h),
             Action::SetProgram { program, entries } => programs::set_program(self, &mut h, *program, entries),
-            Action::EditProgram { program, entries, from } => programs::edit_program(self, &mut h, *program, entries, from),
-            Action::SetProcessors { program, processors } => {
-                programs::set_processors(&mut h, *program, *processors)
+            Action::EditProgram { program, entries, from } => {
+                programs::edit_program(self, &mut h, *program, entries, from)
             }
+            Action::SetProcessors { program, processors } => programs::set_processors(&mut h, *program, *processors),
             Action::SaveLoadout { program, slot, name } => programs::save_loadout(self, &mut h, *program, *slot, name),
             Action::LoadLoadout { loadout, program } => programs::load_loadout(self, &mut h, *loadout, *program),
             Action::RenameLoadout { loadout, name } => programs::rename_loadout(self, &mut h, *loadout, name),

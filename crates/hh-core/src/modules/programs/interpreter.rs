@@ -28,7 +28,8 @@ pub fn flows(r: &Rules, g: &GameState, c: &Command) -> (BTreeMap<String, Fx>, BT
         }
     }
     // The Humanist major effect: Dream costs only its energy.
-    if matches!(c.effect, Some(CommandEffect::Dream)) && crate::modules::ideology::major(r, g, crate::content::HUMANIST) {
+    if matches!(c.effect, Some(CommandEffect::Dream)) && crate::modules::ideology::major(r, g, crate::content::HUMANIST)
+    {
         costs.retain(|res, _| res == crate::modules::economy::ENERGY);
     }
     let mut produces = c.produces.clone();
@@ -180,7 +181,9 @@ pub fn reading(r: &Rules, g: &GameState, what: &Reading) -> Option<Fx> {
         }
         // Researched readings read nothing (the clause is false) until their
         // research is done this run.
-        Reading::EnergyPerDay | Reading::DaysSincePurchase if !crate::modules::research::opens_program_readings(g) => None,
+        Reading::EnergyPerDay | Reading::DaysSincePurchase if !crate::modules::research::opens_program_readings(g) => {
+            None
+        }
         Reading::EnergyPerDay => Some(g.run.day_net.get(crate::modules::economy::ENERGY).copied().unwrap_or(Fx::ZERO)),
         Reading::DaysSincePurchase => {
             let since = g.run.day.saturating_sub(g.run.last_purchase.unwrap_or(0));
@@ -221,7 +224,8 @@ pub fn holds(r: &Rules, g: &GameState, c: &Condition) -> bool {
 pub fn note_day_net(g: &mut GameState, start: &BTreeMap<String, Fx>) {
     let mut net = BTreeMap::new();
     for (res, &now) in &g.run.resources {
-        let v = now - start.get(res).copied().unwrap_or(Fx::ZERO) - g.run.today.unmet.get(res).copied().unwrap_or(Fx::ZERO);
+        let v =
+            now - start.get(res).copied().unwrap_or(Fx::ZERO) - g.run.today.unmet.get(res).copied().unwrap_or(Fx::ZERO);
         if v != Fx::ZERO {
             net.insert(res.clone(), v);
         }
@@ -255,7 +259,8 @@ fn build(r: &Rules, g: &mut GameState, building: &str, short: &str) -> LineOutco
 }
 
 fn buy_land(r: &Rules, g: &mut GameState, short: &str) -> LineOutcome {
-    let needs = BTreeMap::from([(crate::modules::economy::CREDITS.to_string(), crate::modules::economy::land_price(r, g))]);
+    let needs =
+        BTreeMap::from([(crate::modules::economy::CREDITS.to_string(), crate::modules::economy::land_price(r, g))]);
     if let Some(s) = crate::modules::economy::scarcest(g, &needs, Fx::ZERO) {
         g.run.today.shorts.insert(short.to_string(), s);
     }
@@ -285,7 +290,16 @@ pub fn pad_command(verb: Verb) -> Option<&'static Command> {
 /// Runs one `act` line (docs/rules/programs.md, *Verbs*). `Done`: nothing was
 /// left to do (the step only, like a finished `build ... up to N`).
 #[allow(clippy::too_many_arguments)]
-fn act(r: &Rules, g: &mut GameState, verb: Verb, target: Option<&str>, tab: Option<u32>, amount: Option<Amount>, src: &str, short: &str) -> LineOutcome {
+fn act(
+    r: &Rules,
+    g: &mut GameState,
+    verb: Verb,
+    target: Option<&str>,
+    tab: Option<u32>,
+    amount: Option<Amount>,
+    src: &str,
+    short: &str,
+) -> LineOutcome {
     let ok = |res: Result<(), String>| if res.is_ok() { LineOutcome::Ran } else { LineOutcome::Failed };
     match verb {
         Verb::LaunchPads | Verb::LoadPads => {
@@ -309,7 +323,8 @@ fn act(r: &Rules, g: &mut GameState, verb: Verb, target: Option<&str>, tab: Opti
             let (Some(good), Some(Amount::N(n))) = (target, amount) else {
                 return LineOutcome::Failed;
             };
-            let have = (0..g.run.pads.len()).filter(|&i| crate::modules::shipments::on(g, i, Some(good))).count() as u32;
+            let have =
+                (0..g.run.pads.len()).filter(|&i| crate::modules::shipments::on(g, i, Some(good))).count() as u32;
             if have >= n {
                 LineOutcome::Done
             } else if crate::modules::shipments::point_idle(r, g, good, n) > 0 {
@@ -490,7 +505,11 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
             let to = match op {
                 Op::If { .. } => {
                     let past = jump_body(g, i, line);
-                    if is_else(g, i, past) { jump_body(g, i, past) } else { past }
+                    if is_else(g, i, past) {
+                        jump_body(g, i, past)
+                    } else {
+                        past
+                    }
                 }
                 Op::Else {} => jump_body(g, i, line),
                 _ => next,
@@ -528,7 +547,9 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
                 }
                 (LineOutcome::Failed, next)
             }
-            Op::Act { verb, target, tab, amount } => (act(r, g, *verb, target.as_deref(), *tab, *amount, src, &short), next),
+            Op::Act { verb, target, tab, amount } => {
+                (act(r, g, *verb, target.as_deref(), *tab, *amount, src, &short), next)
+            }
             Op::Command { command, count } => {
                 let c = content().command(command).expect("set_program checked");
                 let outcome = execute(r, g, c, src, &short, None);

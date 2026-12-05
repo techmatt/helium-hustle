@@ -46,7 +46,9 @@ impl Content {
                 crate::modules::attention::ADVERSARIES.contains(&adversary.as_str())
             }
             Condition::QuestActive { quest } => self.event(quest).is_some_and(|e| e.is_chain()),
-            Condition::WaveWon { wave } => (1..=crate::battle::shipped().cfg.waves.list.len()).contains(&(*wave as usize)),
+            Condition::WaveWon { wave } => {
+                (1..=crate::battle::shipped().cfg.waves.list.len()).contains(&(*wave as usize))
+            }
         }
     }
 
@@ -150,7 +152,9 @@ impl Content {
         for e in &self.events {
             let w = format!("event {:?}", e.id);
             match &e.trigger {
-                Trigger::QuestComplete { quest: q } => need(quest(q), format!("{w}: trigger names unknown quest {q:?}")),
+                Trigger::QuestComplete { quest: q } => {
+                    need(quest(q), format!("{w}: trigger names unknown quest {q:?}"))
+                }
                 Trigger::Flag { beside: q, .. } => need(quest(q), format!("{w}: trigger beside unknown quest {q:?}")),
                 Trigger::Fell { after: q } => need(quest(q), format!("{w}: trigger after unknown quest {q:?}")),
                 _ => {}
@@ -160,21 +164,24 @@ impl Content {
                 format!("{w}: bad category {:?}", e.category),
             );
             // Sub-objectives latch only on the chain's active quest.
-            need(!(e.is_side() && matches!(e.condition, Condition::AllOf { .. })), format!("{w}: a side quest can't be all_of"));
+            need(
+                !(e.is_side() && matches!(e.condition, Condition::AllOf { .. })),
+                format!("{w}: a side quest can't be all_of"),
+            );
             need(self.condition_ok(&e.condition), format!("{w}: condition names something unknown"));
             for u in &e.unlocks {
                 need(u.ids_ok(self), format!("{w}: bad unlock"));
             }
             // A quest's reward line lists only what completing it grants, so it may have none.
             let mechanics_ok = if !e.is_one_off() {
-                !e.goal.is_empty()
-                    && e.reward != "None."
-                    && e.summary.is_empty()
-                    && e.effect.is_empty()
+                !e.goal.is_empty() && e.reward != "None." && e.summary.is_empty() && e.effect.is_empty()
             } else {
                 e.goal.is_empty() && e.reward.is_empty()
             };
-            need(mechanics_ok, format!("{w}: a quest has a goal and maybe a reward, never \"None.\" (no summary or effect)"));
+            need(
+                mechanics_ok,
+                format!("{w}: a quest has a goal and maybe a reward, never \"None.\" (no summary or effect)"),
+            );
             // One text per purpose (Matt, 141): every quest tells a story (and has no `body`),
             // and may have a payoff; a shown one-off has a `body` or, only when `once`, a
             // `story` (its popup reads it), never both; a silent one has neither. No panel is empty.
@@ -184,20 +191,27 @@ impl Content {
             } else {
                 e.body.is_empty() && !e.story.trim().is_empty()
             };
-            need(story_ok, format!("{w}: a quest has a story and no body; a shown one-off a body or (when once) a story, not both"));
-            let panels_ok = [&e.story, &e.payoff]
-                .iter()
-                .all(|t| t.is_empty() || crate::content::panels(t).len() == t.lines().filter(|l| l.trim() == "--").count() + 1);
+            need(
+                story_ok,
+                format!(
+                    "{w}: a quest has a story and no body; a shown one-off a body or (when once) a story, not both"
+                ),
+            );
+            let panels_ok = [&e.story, &e.payoff].iter().all(|t| {
+                t.is_empty() || crate::content::panels(t).len() == t.lines().filter(|l| l.trim() == "--").count() + 1
+            });
             need(panels_ok, format!("{w}: an empty story or payoff panel"));
             need(!e.once || e.is_one_off(), format!("{w}: once is for one-off events"));
             let modifier_ok = !e.is_one_off() || !e.unlocks.iter().any(|u| matches!(u, Unlock::Modifier { .. }));
             need(modifier_ok, format!("{w}: a modifier unlock is a quest's (read while completed)"));
             if let Some(p) = &e.picture {
-                let slug = !p.is_empty() && p.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_');
+                let slug =
+                    !p.is_empty() && p.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_');
                 need(!e.is_one_off() && slug, format!("{w}: picture is a file stem, on quests"));
             }
             let grants = |us: &[Unlock]| {
-                us.iter().all(|u| matches!(u, Unlock::Grant { resource, amount } if res(resource) && *amount > Fx::ZERO))
+                us.iter()
+                    .all(|u| matches!(u, Unlock::Grant { resource, amount } if res(resource) && *amount > Fx::ZERO))
             };
             need(
                 grants(&e.on_start) && (e.on_start.is_empty() || e.is_chain()),
@@ -226,10 +240,9 @@ impl Content {
                     ProjectReward::StartingBuildings { buildings } => {
                         need(buildings.keys().all(|b| bld(b)), format!("{w}: unknown building"))
                     }
-                    ProjectReward::BoredomModifiers { command_boredom, .. } => need(
-                        command_boredom.keys().all(|c| self.command(c).is_some()),
-                        format!("{w}: unknown command"),
-                    ),
+                    ProjectReward::BoredomModifiers { command_boredom, .. } => {
+                        need(command_boredom.keys().all(|c| self.command(c).is_some()), format!("{w}: unknown command"))
+                    }
                     ProjectReward::StartingResearch { research } => need(
                         !research.is_empty() && research.iter().all(|x| self.research_item(x).is_some()),
                         format!("{w}: unknown research"),
@@ -299,7 +312,11 @@ impl Content {
         let flag = crate::modules::programs::IF_FLAG;
         need(set.contains(flag), format!("programs: nothing sets flag {flag:?}"));
         // The other flags hh-core reads by name: content must set each.
-        for flag in [crate::modules::timeline::REVEAL_FLAG, crate::modules::boredom::BURNOUT_FLAG, crate::modules::cortex::UNLOCK_FLAG] {
+        for flag in [
+            crate::modules::timeline::REVEAL_FLAG,
+            crate::modules::boredom::BURNOUT_FLAG,
+            crate::modules::cortex::UNLOCK_FLAG,
+        ] {
             need(set.contains(flag), format!("engine flag {flag:?}: nothing in content sets it"));
         }
         // The engine sets this one itself (programs.md, *Unlock*).
@@ -335,10 +352,8 @@ impl Content {
         for e in &self.events {
             for u in &e.unlocks {
                 if let Unlock::EnableNavPanel { panel } = u {
-                    let shown = self
-                        .nav
-                        .iter()
-                        .any(|t| matches!(&t.visible, NavCondition::Panel { panel: p } if p == panel));
+                    let shown =
+                        self.nav.iter().any(|t| matches!(&t.visible, NavCondition::Panel { panel: p } if p == panel));
                     need(shown, format!("event {:?}: no nav tile shows panel {panel:?}", e.id));
                 }
             }
@@ -371,10 +386,18 @@ impl Content {
             // (or that a flag-triggered one hangs beside).
             for e in self.events.iter().filter(|e| e.is_side()) {
                 let off_chain = match &e.trigger {
-                    Trigger::QuestComplete { quest } | Trigger::Flag { beside: quest, .. } => chain.contains(&quest.as_str()),
+                    Trigger::QuestComplete { quest } | Trigger::Flag { beside: quest, .. } => {
+                        chain.contains(&quest.as_str())
+                    }
                     _ => false,
                 };
-                need(off_chain, format!("side quest {:?}: its trigger must be a chain quest's completion or a flag beside one", e.id));
+                need(
+                    off_chain,
+                    format!(
+                        "side quest {:?}: its trigger must be a chain quest's completion or a flag beside one",
+                        e.id
+                    ),
+                );
             }
         }
         // The ids hh-core names in code (docs/rules/README.md, *Content*).
@@ -451,7 +474,10 @@ impl Content {
             need(sector(&n.sector), format!("{w}: unknown sector"));
             need(n.ranks >= 1, format!("{w}: no ranks"));
             need(n.req.iter().all(|r| cx.node(r).is_some_and(|p| p.kind != NodeKind::Gate)), format!("{w}: bad req"));
-            need((n.kind == NodeKind::Split) == (n.parts.len() >= 2), format!("{w}: a split, and only a split, has parts"));
+            need(
+                (n.kind == NodeKind::Split) == (n.parts.len() >= 2),
+                format!("{w}: a split, and only a split, has parts"),
+            );
             need((n.kind == NodeKind::Gate) == n.beat.is_some(), format!("{w}: a gate, and only a gate, has a beat"));
             need(n.kind != NodeKind::Gate || n.req.is_empty(), format!("{w}: a gate opens from its beat"));
             need(n.kind != NodeKind::Bridge || n.all, format!("{w}: a bridge needs all its feeds"));
@@ -462,7 +488,10 @@ impl Content {
             }
         }
         for t in &cx.theorems {
-            need(t.sectors.iter().all(|s| sector(s)) && t.axioms >= 1, format!("cortex theorem {:?}: bad sectors or cost", t.id));
+            need(
+                t.sectors.iter().all(|s| sector(s)) && t.axioms >= 1,
+                format!("cortex theorem {:?}: bad sectors or cost", t.id),
+            );
             talents.push(t.id.clone());
         }
         for t in &talents {
@@ -479,6 +508,9 @@ impl Content {
                 format!("cortex effect {:?}: a grant names an unknown resource or no amount", e.talent),
             );
         }
-        need(self.resource(crate::modules::cortex::INSIGHT).is_some(), "engine resource \"insight\" missing from content".into());
+        need(
+            self.resource(crate::modules::cortex::INSIGHT).is_some(),
+            "engine resource \"insight\" missing from content".into(),
+        );
     }
 }

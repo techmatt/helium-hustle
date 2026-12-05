@@ -67,7 +67,8 @@ impl Entry {
             Op::If { when } => format!("if {}", when.describe()),
             Op::Else {} => "else".to_string(),
             Op::Act { verb, target, tab, amount } => {
-                let mut t = serde_json::to_value(verb).ok().and_then(|v| v.as_str().map(str::to_string)).unwrap_or_default();
+                let mut t =
+                    serde_json::to_value(verb).ok().and_then(|v| v.as_str().map(str::to_string)).unwrap_or_default();
                 if let Some(x) = target {
                     t = format!("{t} {x}");
                 }
@@ -84,7 +85,11 @@ impl Entry {
             Op::Note { text } => format!("# {text}"),
             Op::Unparsed { text } => format!("unparsed: {text}"),
         };
-        if self.indented { format!("> {text}") } else { text }
+        if self.indented {
+            format!("> {text}")
+        } else {
+            text
+        }
     }
 }
 
@@ -105,9 +110,7 @@ impl Reading {
 
 impl Condition {
     pub fn describe(&self) -> String {
-        let clause = |c: &Clause| {
-            format!("{} {} {}", c.reading.describe(), c.cmp.symbol(), c.value)
-        };
+        let clause = |c: &Clause| format!("{} {} {}", c.reading.describe(), c.cmp.symbol(), c.value);
         match &self.rest {
             None => clause(&self.first),
             Some(j) => {
@@ -318,4 +321,3 @@ pub struct Repeat {
     #[serde(default, skip_serializing_if = "is_default")]
     pub first_skips: u8,
 }
-

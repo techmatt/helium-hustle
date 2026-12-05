@@ -37,9 +37,7 @@ impl Params {
 /// chain picks up wherever the career left it).
 fn triggered(g: &GameState, e: &Event) -> bool {
     match &e.trigger {
-        Trigger::GameStart { run_number } => {
-            e.is_chain() || run_number.is_none_or(|n| n == g.career.run_number)
-        }
+        Trigger::GameStart { run_number } => e.is_chain() || run_number.is_none_or(|n| n == g.career.run_number),
         Trigger::QuestComplete { quest } => g.career.completed_quests.contains(quest),
         Trigger::BoredomPhase { phase } => g.run.boredom_phase >= *phase,
         Trigger::Flag { flag, beside } => g.career.flags.contains(flag) && quest_open_or_done(g, beside),
@@ -93,19 +91,18 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
         Condition::ResearchCompleted { research } => g.run.research.contains(research),
         Condition::Immediate => true,
         Condition::Never => false,
-        Condition::AllOf { sub_objectives } => sub_objectives
-            .iter()
-            .all(|s| g.career.completed_sub_objectives.contains(&sub_key(quest, &s.id))),
+        Condition::AllOf { sub_objectives } => {
+            sub_objectives.iter().all(|s| g.career.completed_sub_objectives.contains(&sub_key(quest, &s.id)))
+        }
         Condition::IdeologyRankAny { rank } => {
             crate::content::AXES.iter().any(|a| super::ideology::rank(r, g, a) >= *rank)
         }
         Condition::IdeologyRank { axis, rank } => {
             best_rank(g, axis) >= *rank && super::ideology::rank(r, g, axis) >= rank_to_fund(r, *rank)
         }
-        Condition::ProjectCompletedAny { scope } => content()
-            .projects
-            .iter()
-            .any(|p| p.scope == *scope && super::projects::completions(g, p) > 0),
+        Condition::ProjectCompletedAny { scope } => {
+            content().projects.iter().any(|p| p.scope == *scope && super::projects::completions(g, p) > 0)
+        }
         Condition::ProjectEnabled { project } => g.run.enabled_projects.contains(project),
         Condition::QuestActive { quest } => quest_open_or_done(g, quest),
         Condition::FlagSet { flag } => super::career::flag_set(g, flag),
@@ -122,9 +119,7 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
         Condition::ResearchCount { count } => g.run.research.len() >= *count as usize,
         Condition::IdeologyRankEach { rank } => each_axis_best(g) >= *rank,
         Condition::QuietDays { days } => g.run.day + 1 >= g.run.last_order.unwrap_or(0) + *days,
-        Condition::EarthTechPoints { amount } => {
-            g.saga.timeline.as_ref().is_some_and(|t| t.earth_tech_made >= *amount)
-        }
+        Condition::EarthTechPoints { amount } => g.saga.timeline.as_ref().is_some_and(|t| t.earth_tech_made >= *amount),
         Condition::EarthTech { tech } => super::earth_tech::held(g, tech),
         Condition::TimelinesEnded { count } => g.saga.ended >= *count,
         Condition::CalendarYear { year } => super::timeline::year(r, g).is_some_and(|y| y >= *year),
@@ -134,9 +129,7 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
             super::scouts::fleet_strength(r, g) >= super::scouts::wave_strength(r, g, 1) * *share
         }
         Condition::WaveWon { wave } => wave_won(g, *wave),
-        Condition::VaultHolds { resource, amount } => {
-            g.saga.vault.get(resource).is_some_and(|v| v >= amount)
-        }
+        Condition::VaultHolds { resource, amount } => g.saga.vault.get(resource).is_some_and(|v| v >= amount),
         Condition::SuperTimeline => g.saga.timeline.as_ref().is_some_and(|t| t.super_timeline),
         Condition::ProjectCompleted { project } => super::projects::completed(g, project),
         Condition::Victory => g.saga.victory,
@@ -158,9 +151,7 @@ pub fn progress(r: &Rules, g: &GameState, c: &Condition) -> Option<(Fx, Fx)> {
             Some((Fx::from_int(best), Fx::from_int(*rank)))
         }
         // The career's best rank on the axis: opening it (the fund floor is the card's text).
-        Condition::IdeologyRank { axis, rank } => {
-            Some((Fx::from_int(best_rank(g, axis)), Fx::from_int(*rank)))
-        }
+        Condition::IdeologyRank { axis, rank } => Some((Fx::from_int(best_rank(g, axis)), Fx::from_int(*rank))),
         Condition::DaysSurvived { days } => Some((n(g.run.day), n(*days))),
         Condition::CreditsEarned { amount } => Some((g.run.stats.credits_earned, *amount)),
         Condition::Retirements { count } => Some((n(g.career.retirements.into()), n((*count).into()))),
@@ -173,21 +164,20 @@ pub fn progress(r: &Rules, g: &GameState, c: &Condition) -> Option<(Fx, Fx)> {
         Condition::IdeologyRankEach { rank } => Some((Fx::from_int(each_axis_best(g)), Fx::from_int(*rank))),
         Condition::LaunchCargo { resource, amount } => Some((best_cargo(g, resource), *amount)),
         Condition::LaunchFull { resource } => Some((best_cargo(g, resource), r.p.shipments.pad_cargo_capacity)),
-        Condition::QuietDays { days } => Some((n((g.run.day + 1).saturating_sub(g.run.last_order.unwrap_or(0))), n(*days))),
+        Condition::QuietDays { days } => {
+            Some((n((g.run.day + 1).saturating_sub(g.run.last_order.unwrap_or(0))), n(*days)))
+        }
         Condition::EarthTechPoints { amount } => {
             Some((g.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.earth_tech_made), *amount))
         }
         Condition::TimelinesEnded { count } => Some((n(g.saga.ended.into()), n((*count).into()))),
-        Condition::CalendarYear { year } => {
-            super::timeline::year(r, g).map(|y| (Fx::from_int(y), Fx::from_int(*year)))
-        }
+        Condition::CalendarYear { year } => super::timeline::year(r, g).map(|y| (Fx::from_int(y), Fx::from_int(*year))),
         Condition::VaultHolds { resource, amount } => {
             Some((g.saga.vault.get(resource).copied().unwrap_or(Fx::ZERO), *amount))
         }
-        Condition::FleetShare { share } => Some((
-            super::scouts::fleet_strength(r, g),
-            (super::scouts::wave_strength(r, g, 1) * *share).round_whole(),
-        )),
+        Condition::FleetShare { share } => {
+            Some((super::scouts::fleet_strength(r, g), (super::scouts::wave_strength(r, g, 1) * *share).round_whole()))
+        }
         _ => None,
     }
 }
