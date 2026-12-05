@@ -20,6 +20,7 @@ pub static DEF: ModuleDef = ModuleDef {
         params: &[
             param("credits_per_day", K::Fx, Some(("0.000001", "1000000")), "the most credits a project takes a day"),
             param("other_per_day", K::Fx, Some(("0.000001", "1000000")), "the most of each other resource a project takes a day"),
+            param("rank_fund_divisor", K::Int, Some(("1", "100")), "a project opened at ideology rank N funds at rank N over this, rounded down"),
         ],
         rng: &[],
     }],
@@ -29,11 +30,16 @@ pub static DEF: ModuleDef = ModuleDef {
 pub struct Params {
     pub credits_per_day: Fx,
     pub other_per_day: Fx,
+    pub rank_fund_divisor: i64,
 }
 
 impl Params {
     pub fn new(mc: &ModuleConfig) -> Result<Params, String> {
-        Ok(Params { credits_per_day: mc.fx("credits_per_day"), other_per_day: mc.fx("other_per_day") })
+        Ok(Params {
+            credits_per_day: mc.fx("credits_per_day"),
+            other_per_day: mc.fx("other_per_day"),
+            rank_fund_divisor: mc.int("rank_fund_divisor"),
+        })
     }
 }
 

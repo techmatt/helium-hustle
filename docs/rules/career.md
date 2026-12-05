@@ -15,7 +15,7 @@ asked for that day (programs.md); the Retire action retires between days.
   retirement carries whole ([cortex.md](cortex.md)), buildings, land bought,
   programs, launch pads, loading priority, markets and speculators, bursts and rival
   schedules, overclocks, research bought, every project's funding rates (every
-  scope's), `run` project progress and completions, events fired and the buildings, panels and projects they enabled, the
+  scope's), `run` project progress and completions (no row has run scope), events fired and the buildings, panels and projects they enabled, the
   boredom phase, run stats (best launch and best cargo per good among them). The run's ideology scores are replaced by the carried ones.
 - *Career (persists):* run number, retirements, lifetime totals (credits earned, shipments,
   days, buildings built, research completed, launch pay as `trade_credits`), personal bests (longest run in days, most

@@ -103,6 +103,9 @@ does nothing. Each formula is a placeholder, closed-form, its numbers params:
   axis takes when another axis is funded is multiplied by `1 / (1 + record_cross_per_rank ×
   rank)` (Matt, message 6840: fund an axis in one timeline and its losses hurt less in the
   next).
+- *Earth Tech* (246): the most Earth Tech made in one timeline (`TimelineEnd.earth_tech_made`,
+  Active), `E`, gives Earth Tech control a base of `record_focus_max × E / (E +
+  record_focus_half)` in every later timeline ([earth_tech.md](earth_tech.md), *Focus*).
 - *Insight* (223): the most Insight one timeline ended with (`TimelineEnd.insight`, the
   carried share included); each new timeline's first run starts with `cortex.timeline_carry`
   of it ([cortex.md](cortex.md)).
@@ -164,6 +167,8 @@ cost.
 | `record_credit_half` | 1000000 | 1 to 1000000000000 | A timeline's credits earned that give half the credit record's bonus. |
 | `record_rank_max` | 10 | 0 to 1000 | The highest rank an ideology axis's investment record counts. |
 | `record_cross_per_rank` | 0.1 | 0 to 100 | Per record rank: the axis's Fund cross-penalty is divided by 1 + this × rank. |
+| `record_focus_max` | 0.25 | 0 to 1 | The Earth Tech record's most base control (Focus share): its base approaches this. |
+| `record_focus_half` | 100000 | 1 to 1000000000000 | A timeline's Earth Tech made that gives half the Earth Tech record's most base control. |
 <!-- /params -->
 
 ## Content

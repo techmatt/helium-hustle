@@ -33,7 +33,7 @@ of every run.
 | `never` | never |
 | `all_of` | every sub-objective is latched (below) |
 | `ideology_rank_any` | some axis's current rank this run is at least `rank` |
-| `ideology_rank` | the career's best rank on `axis` is at least `rank` |
+| `ideology_rank` | this timeline's best rank on `axis` reached `rank` and the run's rank is at least `rank / rank_fund_divisor` (2) rounded down (246; [projects.md](projects.md)) |
 | `project_completed_any` | any project of `scope` (`run`, `timeline`, `forever`) is completed (unused) |
 | `project_enabled` | an event's `enable_project` enabled the project this run |
 | `quest_active` | the quest is active now or completed in any run |

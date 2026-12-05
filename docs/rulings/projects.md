@@ -3,9 +3,15 @@
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
 Split from [game.md](game.md) (133) when that part reached the docs size margin.
 
-- **Project scopes (2026-11-21).** A project's `scope` is `run`, `timeline` or `forever`
-  (replacing `tier`; the player calls `timeline` ones **global projects**, `run` ones
-  Strategic). A `forever` project's progress survives a timeline's end as well as its
+- **Project scopes (2026-11-21; 246).** A project's `scope` is `timeline` or `forever`
+  (replacing `tier`; the player calls `timeline` ones **global projects**). **No run-only
+  projects (Matt, 2026-12-04; 246):** every project lasts the timeline; Deep Core Survey
+  and Grid Recalibration became research (costs bounded: usually science alone, sometimes
+  science plus one, at most two, other resources), Market Cornering and Speculator Dossier
+  global with their effects for now. **Faction projects (246):** reaching rank N in a
+  timeline opens that faction's rank-N projects for the timeline; any run of it funds them
+  at rank floor(N/2) or more; the card says the rank. *(default, 246)* The floor binds in
+  the opening run too. A `forever` project's progress survives a timeline's end as well as its
   completions. A building gated on a project's reward follows that project's scope: it
   requires the project's completion, not a career flag that outlives it. Every repeatable
   project carries `max_completions` (not built: a repeatable row carries `repeat: {cost_growth}`

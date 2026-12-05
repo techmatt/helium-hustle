@@ -275,6 +275,9 @@ pub struct Research {
     pub name: String,
     pub category: String,
     pub cost: Fx,
+    /// Other resources it costs beside science (at most two; 246). Absent: none.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub also: Amounts,
     /// Another research item that must come first.
     pub requires: Option<String>,
     pub effect: Option<ResearchEffect>,
@@ -319,8 +322,9 @@ pub enum Condition {
     /// Every sub-objective, each latched in the career once met.
     AllOf { sub_objectives: Vec<SubObjective> },
     IdeologyRankAny { rank: i64 },
-    /// The career's best rank on `axis` reached `rank` (bests are recorded at
-    /// the day's end, so it holds from the next day).
+    /// Opened and held (246): this timeline's best rank on `axis` (the career's best, which
+    /// a timeline's end clears; recorded at the day's end, so from the next day) reached
+    /// `rank`, and the run's rank on it now is at least `rank / 2`, rounded down.
     IdeologyRank { axis: String, rank: i64 },
     /// Any project of the scope is completed.
     ProjectCompletedAny { scope: Scope },

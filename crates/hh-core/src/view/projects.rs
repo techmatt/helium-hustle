@@ -40,6 +40,9 @@ pub struct ProjectView {
     pub days_to_done: Option<u64>,
     /// What opens it.
     pub unlock_text: String,
+    /// A rank-opened project's fund floor, for its open card (246): "Fund at rank 2 or more
+    /// on the Nationalist axis (opened at rank 5 this timeline)"; `None` for other unlocks.
+    pub fund_text: Option<String>,
     /// What it gives, one line per reward.
     pub reward_text: Vec<String>,
 }
@@ -69,7 +72,15 @@ pub(super) fn projects(r: &Rules, g: &GameState) -> Vec<ProjectView> {
                 .map(|m| m.keys().map(|res| (res.clone(), projects::actual_rate(g, p, res))).collect())
                 .unwrap_or_default(),
             days_to_done: projects::days_to_done(g, p),
-            unlock_text: condition_text(&p.unlock),
+            unlock_text: condition_text(r, &p.unlock),
+            fund_text: match &p.unlock {
+                Condition::IdeologyRank { axis, rank } => Some(format!(
+                    "Fund at rank {} or more on the {} axis (opened at rank {rank} this timeline)",
+                    crate::modules::events::rank_to_fund(r, *rank),
+                    modifier_name(axis)
+                )),
+                _ => None,
+            },
             reward_text: reward_text(p),
         })
         .collect()
@@ -195,7 +206,7 @@ fn reward_text(p: &Project) -> Vec<String> {
 }
 
 /// A condition as words (a project's unlock; display only).
-pub fn condition_text(c: &Condition) -> String {
+pub fn condition_text(r: &Rules, c: &Condition) -> String {
     let n = two_places;
     match c {
         Condition::BuildingOwned { building, count } => format!("Own {count} {}", name(building)),
@@ -209,7 +220,11 @@ pub fn condition_text(c: &Condition) -> String {
         }
         Condition::IdeologyRankAny { rank } => format!("Reach rank {rank} on any ideology axis"),
         Condition::IdeologyRank { axis, rank } => {
-            format!("Reach rank {rank} on the {} axis (best in the career)", modifier_name(axis))
+            let fund = crate::modules::events::rank_to_fund(r, *rank);
+            format!(
+                "Reach rank {rank} on the {} axis this timeline; then fund it at rank {fund} or more",
+                modifier_name(axis)
+            )
         }
         Condition::ProjectCompletedAny { scope } => format!("Complete any {} project", scope.name()),
         Condition::ProjectEnabled { project } => {

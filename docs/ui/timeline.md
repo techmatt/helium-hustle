@@ -37,7 +37,8 @@ view answers how much time is left and what retiring now costs. Years only on sc
 - **Run table:** run, years, length, credits, He-3 shipped, bests (best launch, launches),
   why it ended. Clicking a row lights that run's years down the bar and chart.
 - **What passes down:** the timeline records in plain words, e.g. "Your best timeline earned
-  33.7K credits: every new timeline gets ×1.02 credits". Hidden before the first end.
+  33.7K credits: every new timeline gets ×1.02 credits", and the Earth Tech record's base
+  control (246). Hidden before the first end.
 - **Past timelines:** a faded bar each, with its outcome ("fell to wave 1, 2200").
 
 **Hover cards, no permanent details pane:** a run (years, length, credits, bests, why it

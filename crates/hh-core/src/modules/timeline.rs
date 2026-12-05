@@ -44,6 +44,8 @@ pub static DEF: ModuleDef = ModuleDef {
             param("record_credit_half", K::Fx, Some(("1", "1000000000000")), "a timeline's credits earned that give half the credit record's bonus"),
             param("record_rank_max", K::Int, Some(("0", "1000")), "the highest rank an ideology axis's investment record counts"),
             param("record_cross_per_rank", K::Fx, Some(("0", "100")), "per record rank: the axis's Fund cross-penalty is divided by 1 + this × rank"),
+            param("record_focus_max", K::Fx, Some(("0", "1")), "the Earth Tech record's most base control (Focus share): its base approaches this"),
+            param("record_focus_half", K::Fx, Some(("1", "1000000000000")), "a timeline's Earth Tech made that gives half the Earth Tech record's most base control"),
         ],
         rng: &[],
     }],
@@ -64,6 +66,8 @@ pub struct Params {
     pub record_credit_half: Fx,
     pub record_rank_max: i64,
     pub record_cross_per_rank: Fx,
+    pub record_focus_max: Fx,
+    pub record_focus_half: Fx,
 }
 
 impl Params {
@@ -86,6 +90,8 @@ impl Params {
             record_credit_half: mc.fx("record_credit_half"),
             record_rank_max: mc.int("record_rank_max"),
             record_cross_per_rank: mc.fx("record_cross_per_rank"),
+            record_focus_max: mc.fx("record_focus_max"),
+            record_focus_half: mc.fx("record_focus_half"),
         };
         if !(p.start_year <= p.act2_year && p.act2_year < p.arrival_year) {
             return Err("config: timeline: needs start_year <= act2_year < arrival_year".into());
@@ -298,13 +304,15 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
 
 /// The timeline records (216): automatic, permanent pass-downs from the
 /// timelines ended, each the best of any: the most credits earned in one, per
-/// axis the most positive investment in one, and the most Insight one ended with
-/// (223: a new timeline starts with a share of it, `cortex::timeline_start`).
+/// axis the most positive investment in one, the most Insight one ended with
+/// (223: a new timeline starts with a share of it, `cortex::timeline_start`), and the
+/// most Earth Tech made in one (246: Earth Tech's base control, [`focus_base_for`]).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Records {
     pub credits: Fx,
     pub invested: BTreeMap<String, Fx>,
     pub insight: Fx,
+    pub earth_tech: Fx,
 }
 
 /// The records of the first `n` ended timelines (all of them: `history.len()`).
@@ -313,6 +321,7 @@ pub fn records_of(g: &GameState, n: usize) -> Records {
     for h in g.saga.history.iter().take(n) {
         rec.credits = rec.credits.max(h.credits_earned);
         rec.insight = rec.insight.max(h.insight);
+        rec.earth_tech = rec.earth_tech.max(h.earth_tech_made);
         for (a, v) in &h.invested {
             let best = rec.invested.entry(a.clone()).or_insert(Fx::ZERO);
             *best = (*best).max(*v);
@@ -340,6 +349,20 @@ pub fn credit_mult(r: &Rules, g: &GameState) -> Fx {
         return Fx::ONE;
     }
     credit_mult_for(r, records(g).credits)
+}
+
+/// The Earth Tech record's base control (246), Focus's share of passive before ideology:
+/// `max × E / (E + half)`, `E` the record's Earth Tech made (0 with none).
+pub fn focus_base_for(r: &Rules, made: Fx) -> Fx {
+    let p = &r.p.timeline;
+    if made <= Fx::ZERO {
+        return Fx::ZERO;
+    }
+    p.record_focus_max * (made / (made + p.record_focus_half))
+}
+
+pub fn focus_base(r: &Rules, g: &GameState) -> Fx {
+    focus_base_for(r, records(g).earth_tech)
 }
 
 /// An axis's record rank: its investment record as an ideology rank (the

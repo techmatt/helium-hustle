@@ -20,8 +20,8 @@ with no upgrades (Fringe, for now) says "No upgrades on this track yet."
 ## The view
 
 - **Header:** four tiles. **Passive** (a day, on each open track; not counted as sent; less
-  Focus's share while Focus runs); **Focus** (its share of passive and what it redirects a
-  day to the checked tracks, or "nothing checked: passive stays even"; 237);
+  Focus's share while Focus runs); **Focus** (its share of passive, Earth Tech control: the record's base plus the ranks'
+  (246), and what it redirects a day to the checked tracks, or "nothing checked"; 237);
   **Funnel** (its share with − and + buttons in the engine's step, sending
   `set_earth_tech_funnel`, what it sends a day, the Rationalist multiplier chip on Active
   ("×m Rationalist", the engine's `active_mult`; 237), and the Earth Tech sent this timeline with

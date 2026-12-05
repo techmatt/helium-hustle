@@ -350,6 +350,8 @@ export interface ResearchView {
   description: string;
   category: string;
   cost: Fx;
+  /** Other resources it costs beside science (246; empty for most). */
+  also: Record<string, Fx>;
   requires: string | null;
   done: boolean;
   visible: boolean;
@@ -408,6 +410,8 @@ export interface ProjectView {
   days_to_done: number | null;
   /** What opens it (the engine's text). */
   unlock_text: string;
+  /** A rank-opened project's fund floor for its open card (246), or null. */
+  fund_text: string | null;
   /** What it gives, one line per reward (the engine's text). */
   reward_text: string[];
 }
@@ -748,6 +752,10 @@ export interface RecordsView {
   insight: Fx;
   insight_carry: Fx;
   insight_start: Fx;
+  /** The Earth Tech record (246): the most made in one timeline, and the base control
+   * (Focus share) it gives. */
+  earth_tech: Fx;
+  focus_base: Fx;
 }
 
 /** The timeline summary (hh-core `view::EndSummary`): the last end against the one before. */
@@ -831,8 +839,11 @@ export interface EarthTechView {
   passive: Fx;
   from_funnel: Fx;
   from_proving_grounds: Fx;
-  /** Focus (237): its share of passive (focus_per_rank per positive rank of `ranks`), and the
+  /** Focus (237; Earth Tech control, 246): its share of passive (the record's base, `focus_record`
+   * made giving `focus_base`, plus focus_per_rank per positive rank of `ranks`), and the
    * passive it redirects a day to the `checked` tracks (0 with none checked). */
+  focus_record: Fx;
+  focus_base: Fx;
   focus_per_rank: Fx;
   focus_share: Fx;
   focus: Fx;

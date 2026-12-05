@@ -69,7 +69,7 @@ paused (*The judge*), so nothing reads them until the judge is rebased.
   forced-length run, so idling can't meet it.
 - **M10** counts use in the career, not both in the same run.
 - **M12** reads "speculators managed" as owning the building that decays them; Speculator
-  Dossier (the Strategic project) is the other candidate.
+  Dossier (a global project since 246) is the other candidate.
 
 ## Players and human models
 

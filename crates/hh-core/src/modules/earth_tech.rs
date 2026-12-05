@@ -28,7 +28,7 @@ pub static DEF: ModuleDef = ModuleDef {
         params: &[
             param("passive_per_day", K::Fx, Some(("0", "1000000")), "Earth Tech each open track gains a day on its own"),
             param("funnel_step", K::Int, Some(("1", "100")), "the funnel's step, in percent: its setting is a multiple of this, 0 to 100"),
-            param("focus_per_rank", K::Fx, Some(("0", "1")), "Focus: the share of passive redirected to the checked tracks per positive ideology rank, summed over the axes"),
+            param("focus_per_rank", K::Fx, Some(("0", "1")), "Focus: the share of passive redirected to the checked tracks per positive ideology rank, summed over the axes, on top of the Earth Tech record's base"),
             param("rationalist_active_per_rank", K::Fx, Some(("0", "10")), "Active (what the player sends) is multiplied by 1 plus this per positive Rationalist rank"),
         ],
         rng: &[],
@@ -61,9 +61,20 @@ impl Params {
 /// The axis whose positive ranks multiply Active (fixed in code, as the axes are).
 pub const RATIONALIST: &str = "rationalist";
 
-/// Focus's share of passive (0 to 1): `focus_per_rank` per positive ideology rank, summed
-/// over the axes (negative ranks give nothing).
+/// Focus's share of passive, Earth Tech control (246; 0 to 1): the Earth Tech record's base
+/// (`timeline::focus_base`) plus `focus_per_rank` per positive ideology rank, summed over
+/// the axes (negative ranks give nothing).
 pub fn focus_share(r: &Rules, g: &GameState) -> Fx {
+    focus_base_share(r, g).saturating_add(focus_rank_share(r, g)).min(Fx::ONE)
+}
+
+/// The record's part of Focus's share.
+pub fn focus_base_share(r: &Rules, g: &GameState) -> Fx {
+    super::timeline::focus_base(r, g)
+}
+
+/// The ranks' part of Focus's share: `focus_per_rank` × the positive ranks summed.
+pub fn focus_rank_share(r: &Rules, g: &GameState) -> Fx {
     let ranks: i64 = crate::content::AXES.iter().map(|a| super::ideology::rank(r, g, a).max(0)).sum();
     r.p.earth_tech.focus_per_rank.checked_mul(Fx::from_int(ranks)).unwrap_or(Fx::ONE).min(Fx::ONE)
 }

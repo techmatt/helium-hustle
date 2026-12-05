@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **82** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **83** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -25,7 +25,7 @@ table is generated from `REGISTRY` and the baseline (`hh-sim params --write`; a 
 | `attention` | `entities` | [attention.md](attention.md) | **Draft** Each adversary's pressure and count of entities (speculators, crews): what draws them in and drives them out. |
 | `programs` | `arc1` | [programs.md](programs.md), [commands.md](commands.md) | Programs, processors, instructions (`if` blocks, `build`); running commands, overclocks (commands.md). |
 | `dream` | `flat` | [dream.md](dream.md) | What Dream does to boredom. |
-| `projects` | `drain` | [projects.md](projects.md) | Projects scoped to a run, a timeline or forever, funded over time. |
+| `projects` | `drain` | [projects.md](projects.md) | Projects scoped to a timeline or forever (none to a run), funded over time. |
 | `shipments` | `arc1` | [shipments.md](shipments.md) | Launch pads, loading, launching, payouts. |
 | `research` | `arc1` | [research.md](research.md) | Science-bought upgrades, gated by visibility. |
 | `ideology` | `geometric` | [ideology.md](ideology.md) | Three axes, Fund commands, ranks and each axis's modifier. |
@@ -81,7 +81,7 @@ the page of the module that takes them (`crates/hh-core/src/action.rs` has them 
 ## Content
 
 `content/*.json`, embedded in `hh-core`: resources (17), buildings (20), commands (26),
-research (24), events (34: nineteen the quest chain, three side quests), projects (14),
+research (26), events (34: nineteen the quest chain, three side quests), projects (12),
 achievements (6), rivals (4), Earth Tech upgrades (25, `earth_tech*.json`), the Cortex
 (`cortex*.json`), the UI's nav tiles (`nav.json`, 19: when each panel's tile
 shows; display only) and the acts (`acts.json`, 5: each act's name and the chain quest it opens with,
@@ -128,12 +128,12 @@ A modifier key's value is the product of every live source naming it, 1 with non
 
 | Key | Source | Applies to |
 |---|---|---|
-| `extractor_output_mult` | Deep Core Survey (Strategic; unreachable), Earth Tech | Regolith Excavator and Ice Extractor output |
+| `extractor_output_mult` | Deep Core Survey (research), Earth Tech | Regolith Excavator and Ice Extractor output |
 | `excavator_output_mult` | Regolith Processing (research), Strip Mining (achievement), Earth Tech | Regolith Excavator output |
-| `solar_output_mult` | Grid Recalibration (Strategic), Cortex, Earth Tech | Solar Panel output |
+| `solar_output_mult` | Grid Recalibration (research), Cortex, Earth Tech | Solar Panel output |
 | `building_upkeep_mult` | Earth Tech (Lunar Concrete) | every building's upkeep |
-| `promote_effectiveness_mult` | Market Cornering (Strategic), Earth Tech | Promote's demand effect |
-| `speculator_burst_interval_mult` | Speculator Dossier (Strategic), Earth Tech | days between speculator bursts |
+| `promote_effectiveness_mult` | Market Cornering (global), Earth Tech | Promote's demand effect |
+| `speculator_burst_interval_mult` | Speculator Dossier (global), Earth Tech | days between speculator bursts |
 | `land_cost_mult` | Lunar Cartography (global, from Friends in High Places) | land price |
 | `storage_cap_mult` | Silicon Valley (achievement), Earth Tech | every cap but energy's (and boredom's) |
 | `shipment_credit_mult` | First Profit (achievement), 1.a Big Launch (side quest), Cortex, Earth Tech | shipment payouts |
@@ -150,7 +150,7 @@ A modifier key's value is the product of every live source naming it, 1 with non
 A building lists the keys that multiply its output (`output_modifiers`); a command its
 `scale_modifier`. Achievement and `forever` project rewards apply from the moment they are
 earned and in every later run, across timelines; global (`timeline`) ones for the rest of
-the timeline; Strategic (`run`) ones for the rest of their run.
+the timeline; research ones for the rest of their run.
 
 ## Not built
 

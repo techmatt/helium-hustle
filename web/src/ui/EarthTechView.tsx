@@ -156,7 +156,7 @@ function Defs({ tracks }: { tracks: EarthTechTrackView[] }) {
 }
 
 /** A percent of a 0-1 share ("3%", "2.5%"). */
-const pct = (x: number) => `${+(x * 100).toFixed(1)}%`;
+const pct = (x: number) => `${+(x * 100).toFixed(2)}%`;
 
 /** The Rationalist multiplier on Active (the funnel's and Proving Grounds'), as a chip. */
 function ActiveMult({ et }: { et: ETView }) {
@@ -196,7 +196,7 @@ function Header({ v, et, open }: { v: View; et: ETView; open: number }) {
           {pct(share)} <span class="et-tile-sub" data-testid="et-focus-rate">{rate(n(et.focus))}</span>
         </span>
         <span class="muted small">
-          {none ? 'nothing checked: passive stays even' : `of passive, to the ${et.checked.length} checked`} · {pct(n(et.focus_per_rank))} per positive ideology rank
+          {none ? 'nothing checked: passive stays even' : `of passive, to the ${et.checked.length} checked`} · {pct(n(et.focus_base))} from your Earth Tech record, plus {pct(n(et.focus_per_rank))} per positive ideology rank
         </span>
       </div>
       <div class="et-tile" data-tile="funnel">
@@ -608,6 +608,7 @@ function Breakdown({ et, open }: { et: ETView; open: number }) {
           <h4>Focus</h4>
           <table class="breakdown-table">
             <tbody>
+              {row(`Earth Tech record (${num(n(et.focus_record))} made in your best timeline)`, `+${pct(n(et.focus_base))}`)}
               {et.ranks.map((r) =>
                 row(`${r.axis[0].toUpperCase()}${r.axis.slice(1)} rank ${r.rank < 0 ? `−${-r.rank} (negative gives nothing)` : r.rank}`, r.rank > 0 ? `+${pct(r.rank * n(et.focus_per_rank))}` : '0%'),
               )}

@@ -346,7 +346,7 @@ fn act(r: &Rules, g: &mut GameState, verb: Verb, target: Option<&str>, tab: Opti
             }
             if let Some(it) = content().research_item(item) {
                 if crate::modules::research::blocker(r, g, it).is_some() {
-                    let needs = BTreeMap::from([(crate::modules::economy::SCIENCE.to_string(), crate::modules::research::price(r, g, it))]);
+                    let needs = crate::modules::research::needs(r, g, it);
                     if let Some(s) = crate::modules::economy::scarcest(g, &needs, Fx::ZERO) {
                         g.run.today.shorts.insert(short.to_string(), s);
                     }

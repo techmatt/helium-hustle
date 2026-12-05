@@ -20,8 +20,9 @@ use crate::state::GameState;
 /// - `dream_energy_only`: the Humanist major effect, on at rank `rank` or more: Dream
 ///   costs only its energy.
 /// - `insight`: Insight yield × `value` = 1 + `step` × `rank` (positive Humanist ranks).
-/// - `focus`: Earth Tech's Focus share of passive, `value` = `step` × `rank` (positive
-///   ranks summed over the axes, at most 1); no axis.
+/// - `focus`: the ideology part of Earth Tech's Focus share of passive (control), `value` =
+///   `step` × `rank` (positive ranks summed over the axes, at most 1; the Earth Tech
+///   record's base is not ideology's, 246); no axis.
 /// - `active`: Earth Tech's Active × `value` = 1 + `step` × `rank` (positive Rationalist ranks).
 /// - `concern`: Earth concern + `value` a day = `step` (`concern_per_rank`) × `rank`, once
 ///   the concern bar has appeared.
@@ -99,7 +100,7 @@ pub(super) fn effects(r: &Rules, g: &GameState) -> Vec<IdeologyEffect> {
     if earth_tech::active(g) && !earth_tech::checked(g).is_empty() {
         let ranks: i64 = AXES.iter().map(|a| ideology::rank(r, g, a).max(0)).sum();
         if ranks > 0 {
-            v.push(row(None, "focus", None, earth_tech::focus_share(r, g), ranks, r.p.earth_tech.focus_per_rank));
+            v.push(row(None, "focus", None, earth_tech::focus_rank_share(r, g), ranks, r.p.earth_tech.focus_per_rank));
         }
     }
     // The gap's fade, once Retirement is open (nothing upcoming telegraphed).

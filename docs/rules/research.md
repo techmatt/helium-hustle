@@ -34,7 +34,10 @@ holds now. Both take the same conditions:
 Visibility is checked only at purchase: an item that was shown and stops being so (boredom
 falls back) can't be bought until it holds again.
 
-**Price** in science: `cost` (ideology ranks don't touch it). If the item was bought
+**Price** in science: `cost` (ideology ranks don't touch it), and the row's `also`, other
+resources it costs beside science (at most two, checked at load; 246: Deep Core Survey's 40
+regolith, Grid Recalibration's 80 energy: under the base caps, as the price is paid at once), paid at purchase and short of any, not buyable.
+Only the science price is discounted. If the item was bought
 in an earlier run, each live `research_discount` project reward whose
 `category` is null or the item's multiplies the price by its `mult`, in content order
 ([projects.md](projects.md)): the Blueprint Archive's 0.8 (Blueprints only), then the Universal
@@ -120,7 +123,7 @@ Every number is on the content rows: costs, visibility thresholds and effect val
 
 ## Content
 
-`content/research.json`: 24 rows, each with `cost`, optional `requires`, optional `effect`,
+`content/research.json`: 26 rows, each with `cost`, optional `also`, optional `requires`, optional `effect`,
 `visible_when`, `reveal_when`, a `category` and a placeholder `description`. A group (a
 category) is revealed by its rows' `reveal_when`, a trigger of this run (the same on each row,
 but for Recreation Dome Blueprints and Electrochemistry, in Extraction but revealed always:
@@ -146,7 +149,8 @@ Research Lab is built) the Recreation Dome, through those buildings' `requires`
 | First retirement (flag `retired`) | Daydreaming (Dream Protocols) and Thought Experiments (300 science, *Self-Maintenance*: Theorize, [commands.md](commands.md)); Stress Tolerance and Efficient Dreaming once it is bought |
 | Market Awareness bought | Speculator Analysis and Trade Promotion; Shipping Efficiency at 10 shipments |
 | Quest 1.5 Friends in High Places starts | Geopolitical Intelligence, Programming |
-| 1.5 completes | Overclock Protocols; Overclock Boost once it is bought |
+| 1.5 completes | Overclock Protocols; Overclock Boost and Grid Recalibration (100 science and 80 energy: Solar Panels ×1.15) once it is bought |
+| The Projects panel open, its group revealed | Deep Core Survey (150 science and 40 regolith, *Extraction*: extractors ×1.25) |
 | 1.6 Deep Space Telescope completes | Novelty Simulation (draft, [timeline.md](timeline.md)) |
 | Flag `swarm_revealed` (Act 2) | Accelerated Scheduling (above); Proving Grounds Charter (250, *Blueprints*, no effect: the Proving Grounds' `requires`, [earth_tech.md](earth_tech.md)) |
 

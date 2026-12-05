@@ -139,6 +139,13 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
             );
           })}
           <tr>
+            <td>Earth Tech control a new timeline starts with (best timeline's {num(sum.after.earth_tech)} Earth Tech made)</td>
+            <td class="num">
+              {(Number(sum.after.focus_base) * 100).toFixed(2)}%
+              {sum.after.focus_base !== sum.before.focus_base && <span class="pos"> (was {(Number(sum.before.focus_base) * 100).toFixed(2)}%)</span>}
+            </td>
+          </tr>
+          <tr>
             <td>Insight a new timeline starts with ({Math.round(100 * Number(sum.after.insight_carry))}% of the best timeline's)</td>
             <td class="num">
               {num(sum.after.insight_start)}
@@ -147,7 +154,7 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
           </tr>
         </tbody>
       </table>
-      {sum.after.credit_mult === sum.before.credit_mult && sum.after.insight_start === sum.before.insight_start && sum.after.axes.every((a, i) => a.rank === sum.before.axes[i]?.rank) && (
+      {sum.after.credit_mult === sum.before.credit_mult && sum.after.insight_start === sum.before.insight_start && sum.after.focus_base === sum.before.focus_base && sum.after.axes.every((a, i) => a.rank === sum.before.axes[i]?.rank) && (
         <p class="muted" data-testid="timeline-summary-same">
           <PanelLine id="timeline.summary_same" />
         </p>

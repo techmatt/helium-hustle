@@ -3,6 +3,8 @@
 //! (boredom, programs, shipments); unlocks are the commands' and buildings'
 //! own `requires`.
 
+use std::collections::BTreeMap;
+
 use super::{ModuleDef, VariantDef};
 use crate::config::ModuleConfig;
 use crate::content::{content, ProjectReward, Research, ResearchEffect, Visibility};
@@ -186,7 +188,17 @@ pub fn blocker(r: &Rules, g: &GameState, item: &Research) -> Option<String> {
     if g.amount(SCIENCE) < price(r, g, item) {
         return Some(format!("research {}: not enough science", item.name));
     }
+    if let Some((res, _)) = item.also.iter().find(|(res, &c)| g.amount(res) < c) {
+        return Some(format!("research {}: not enough {res}", item.name));
+    }
     None
+}
+
+/// Everything it costs now: its science price and its `also` (246).
+pub fn needs(r: &Rules, g: &GameState, item: &Research) -> BTreeMap<String, Fx> {
+    let mut n = item.also.clone();
+    n.insert(SCIENCE.to_string(), price(r, g, item));
+    n
 }
 
 pub fn buy(r: &Rules, g: &mut GameState, id: &str) -> Result<(), String> {
@@ -197,6 +209,10 @@ pub fn buy(r: &Rules, g: &mut GameState, id: &str) -> Result<(), String> {
     let cost = price(r, g, item);
     *g.run.resources.get_mut(SCIENCE).expect("content has science") -= cost;
     g.track("research", SCIENCE, Fx::ZERO, cost);
+    for (res, &c) in &item.also {
+        g.add(res, -c);
+        g.track("research", res, Fx::ZERO, c);
+    }
     g.run.research.insert(item.id.clone());
     g.career.researched.insert(item.id.clone());
     if let Some(ResearchEffect::CareerFlag { flag, .. }) = &item.effect {

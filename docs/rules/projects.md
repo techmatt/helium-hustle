@@ -9,7 +9,8 @@ programs and buildings run, step 8 of [the day](README.md#the-day).
 
 **Scope** (`scope` on the row), where progress and completions live:
 
-- `run` (the Projects panel's *Strategic*): in the run, lost at retirement.
+- `run`: refused at load (Matt, 246: every project lasts the timeline; run-long upgrades
+  are research). The engine and the panel's *Strategic* section still carry it.
 - `timeline` (*global projects* to the player): in the career, kept across retirements, cleared at a
   timeline's end unless a super timeline follows ([timeline.md](timeline.md)).
 - `forever`: kept through every timeline end, progress and completions both: for the
@@ -25,7 +26,7 @@ is refused), so one set of conditions serves quests and projects. Today's rows u
 | `unlock` | Holds when |
 |---|---|
 | `project_enabled` | an event's `enable_project` enabled the project this run (seen events re-apply at run start) |
-| `ideology_rank` | the career's best rank on `axis` is at least `rank` (bests are recorded at step 14, so it opens the day after; [ideology.md](ideology.md)) |
+| `ideology_rank` | opened and held (Matt, 246): this timeline's best rank on `axis` (the career's best, which a timeline's end clears; recorded at step 14, so the day after) reached `rank`, and the run's rank on it now is at least `rank / rank_fund_divisor` (2) rounded down. The faction projects open at 5 and fund at 2 or more in any run of the timeline, the opening run included; a new timeline must reach 5 again. The card says both ranks |
 | `quest_active` | the quest is active now or completed in any run |
 | `research_completed` | the item is bought this run ([research.md](research.md)) |
 | `flag_set` | the flag holds: a career flag, or a live `flag` reward's (below) |
@@ -57,8 +58,7 @@ drops its rates and is no longer unlocked; a repeatable one keeps its rates and 
 the grown cost.
 
 **Rewards** (`rewards` on the row, a list), live while the project has completed at
-least once in its scope (`timeline`: every later run of the timeline; `run`: the rest of
-the run), and only then: a project's effects never outlive its completion, so after a
+least once in its scope (`timeline`: every later run of the timeline), and only then: a project's effects never outlive its completion, so after a
 timeline's end a global project is offered again and re-funding it brings them back. A repeatable row's numeric rewards stack per completion, adding (the
 bonus-stacking ruling): `n` completions of a ×`v` multiplier give `1 + (v − 1) × n` (floored
 at 0), and `n` times each starting building; the others live once (no row repeats yet):
@@ -115,12 +115,13 @@ capped at its resource's most); a project not open (or completed) makes it fail
 |---|---|---|---|
 | `credits_per_day` | 30 | 0.000001 to 1000000 | The most credits a project takes a day. |
 | `other_per_day` | 10 | 0.000001 to 1000000 | The most of each other resource a project takes a day. |
+| `rank_fund_divisor` | 2 | 1 to 100 | A project opened at ideology rank N funds at rank N over this, rounded down. |
 <!-- /params -->
 
 ## Content
 
-`content/projects.json`: 14 rows, ten `timeline` (the Dyson Sphere among them: draft,
-[timeline.md](timeline.md)) and four `run`, each with `scope`, `unlock`, `costs`,
+`content/projects.json`: 12 rows, all `timeline` (the Dyson Sphere among them: draft,
+[timeline.md](timeline.md)), each with `scope`, `unlock`, `costs`,
 `rewards` (none repeats yet; no row has `min_days`); names and descriptions are the Godot
 placeholders but for the draft rows (049): Conditional Logic (1,000 credits and 500 science;
 its reward the `logic_if` flag that opens `if`, [programs.md](programs.md)) and the
@@ -161,8 +162,9 @@ event, [events.md](events.md)) opens the panel with all of those but Lunar Carto
 - Conflict: Microwave Receiver gate: see [economy.md](economy.md#port-notes).
 - Changed: Friends in High Places' start (and the first retirement) enables Foundation Grant and the
   Projects panel (the Godot data had Market Awareness, a quest no longer in the line).
-- Conflict: Deep Core Survey unlocks by `project_enabled`, but no event enables it. Kept
-  as data, so it is unreachable (candidate: give it an enabling event or another unlock).
+- Changed (246): Deep Core Survey and Grid Recalibration are research items
+  ([research.md](research.md)); Market Cornering Analysis and Speculator Dossier are global,
+  with their Godot costs and effects kept (Matt judges their strength later).
 - Candidate: a `quest_active` gate holds while the quest is active or after it is
   completed (the Deep Space Telescope stays fundable after 1.6 completes).
 - Candidate: AI Consciousness Act's `command_boredom` values replace the commands' own

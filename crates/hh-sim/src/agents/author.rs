@@ -84,10 +84,8 @@ pub(crate) const PROJECTS: &[&str] = &[
     "research_archive",
     "microwave_power",
     "chemical_energy",
-    "deep_core_survey",
     "speculator_dossier",
     "market_cornering",
-    "grid_recalibration",
 ];
 
 /// Act-ending capstones (177), each with the quest it completes: while that quest
@@ -589,25 +587,17 @@ impl Author {
             .filter(|p| self.dir.side(p.id) || is_capstone(v, p.id))
             .collect();
         // Every cost must be able to move: on hand, or made by a building.
-        let can_move = |p: &hh_core::view::ProjectView| {
-            p.costs.keys().all(|res| {
-                amount(v, res) > Fx::ZERO || made(v, res)
-            })
-        };
-        let total = |p: &hh_core::view::ProjectView| p.costs.values().fold(Fx::ZERO, |s, x| s + *x);
         // Committed: Blueprint Archive and Lunar Cartography side by side, at
         // the cap, while either is open (131: about 70 days from the bank).
         let parallel: Vec<&hh_core::view::ProjectView> =
             open.iter().filter(|p| self.dir.side(p.id)).copied().collect();
         // An act's capstone (177: the Telescope, the quest's own goal) once open
-        // comes before the order's other non-`run` projects.
+        // comes before the order's other projects (none has run scope since 246).
         let capstone = open.iter().find(|p| is_capstone(v, p.id)).copied();
         let chosen: Vec<&hh_core::view::ProjectView> = if !parallel.is_empty() {
             parallel.clone()
         } else {
-            let cheap_run = open.iter().filter(|p| p.scope == "run" && can_move(p)).min_by_key(|p| total(p));
-            let other = capstone.or_else(|| open.iter().find(|p| p.scope != "run").copied());
-            cheap_run.into_iter().copied().chain(other).collect()
+            capstone.or_else(|| open.first().copied()).into_iter().collect()
         };
         if chosen.is_empty() {
             return;

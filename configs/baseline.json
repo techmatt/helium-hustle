@@ -99,7 +99,7 @@
     },
     "projects": {
       "variant": "drain",
-      "params": { "credits_per_day": "30", "other_per_day": "10" }
+      "params": { "credits_per_day": "30", "other_per_day": "10", "rank_fund_divisor": 2 }
     },
     "shipments": {
       "variant": "arc1",
@@ -154,7 +154,9 @@
         "record_credit_bonus": "1",
         "record_credit_half": "1000000",
         "record_rank_max": 10,
-        "record_cross_per_rank": "0.1"
+        "record_cross_per_rank": "0.1",
+        "record_focus_max": "0.25",
+        "record_focus_half": "100000"
       }
     },
     "cortex": {
@@ -171,7 +173,7 @@
       "params": {
         "passive_per_day": "0.025",
         "funnel_step": 10,
-        "focus_per_rank": "0.01",
+        "focus_per_rank": "0.0025",
         "rationalist_active_per_rank": "0.025"
       }
     },

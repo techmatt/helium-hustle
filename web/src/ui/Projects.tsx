@@ -140,6 +140,7 @@ export function Project({ v, p, fresh }: { v: View; p: ProjectView; fresh: Set<s
         <div class="card-text">
           <p class="desc">{p.description}</p>
           {locked && <p class="muted small">Locked: {p.unlock_text}</p>}
+          {!locked && p.fund_text && <p class="muted small" data-testid="project-fund-rank">{p.fund_text}</p>}
           {p.reward_text.map((t, i) => (
             <p class="small" key={i}>
               Reward: {t}

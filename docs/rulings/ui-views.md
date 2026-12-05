@@ -41,7 +41,7 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
     wide as its days.
   - **Earth Tech, round 2 (Matt, 2026-12-03; 220).** The design's four categories (Industry,
     Space, Society; Fringe locked in Act 2). Three sources: Passive even across all (default: the open ones); Focus,
-    1% of passive per positive ideology rank summed (negatives nothing), to the checked;
+    the Earth Tech record's base plus 0.25% per positive rank summed (246), to the checked;
     Active even across the checked, times Rationalist. Checkboxes stay, drawn as each
     category's emblem in the Cortex's language, lit when checked; nodes are Cortex nodes with
     hover cards (what a node gave and when). An either/or node is a "Pick one" socket: until

@@ -67,7 +67,11 @@ export function ResearchCard({ v, r, fresh }: { v: View; r: ResearchView; fresh:
       // Rounded up, so the gap never reads smaller than it is (whole from 100 up, as num shows).
       const up = more >= 100 ? Math.ceil(more) : Math.ceil(more * 10) / 10;
       const short = more > 0 ? ` (${more < 0.1 ? 'under 0.1' : num(up)} more)` : '';
-      showHint(req ? `Needs ${name(store.view, req)} first.` : `Short of Science${short}.`);
+      // Science covered: the short one is among its other costs (246).
+      const amount = (id: string) => Number(store.view.resources.find((x) => x.id === id)?.amount ?? 0);
+      const other = more > 0 ? undefined : Object.entries(now.also ?? {}).find(([id, c]) => amount(id) < Number(c));
+      const otherName = other && (store.view.resources.find((x) => x.id === other[0])?.name ?? other[0]);
+      showHint(req ? `Needs ${name(store.view, req)} first.` : other ? `Short of ${otherName}.` : `Short of Science${short}.`);
       return;
     }
     act({ type: 'research', research: r.id });
@@ -94,6 +98,12 @@ export function ResearchCard({ v, r, fresh }: { v: View; r: ResearchView; fresh:
         <div class="card-actions">
           <span>
             <ResChip v={v} id="science" /> {num(r.cost)} Science
+            {Object.entries(r.also ?? {}).map(([id, c]) => (
+              <span key={id}>
+                {' + '}
+                <ResChip v={v} id={id} /> {num(c)} {v.resources.find((x) => x.id === id)?.name ?? id}
+              </span>
+            ))}
           </span>
           <span class={hint ? 'buy-hint short' : 'buy-hint muted'}>{hint ?? ''}</span>
         </div>

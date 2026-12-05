@@ -129,6 +129,10 @@ impl Content {
         for r in &self.research {
             let w = format!("research {:?}", r.id);
             need(r.requires.as_deref().is_none_or(research), format!("{w}: bad requires"));
+            need(
+                r.also.len() <= 2 && r.also.iter().all(|(k, v)| res(k) && k != "science" && *v > Fx::ZERO),
+                format!("{w}: also: at most two other resources, positive, not science"),
+            );
             need(r.visible_when.ids_ok(self), format!("{w}: bad visible_when"));
             need(r.reveal_when.ids_ok(self), format!("{w}: bad reveal_when"));
             if let Some(ResearchEffect::CommandCostOverride { command, resource, .. }) = &r.effect {
@@ -208,6 +212,8 @@ impl Content {
         for p in &self.projects {
             let w = format!("project {:?}", p.id);
             need(p.costs.keys().all(|r| res(r)), format!("{w}: unknown cost resource"));
+            // Every project lasts the timeline (Matt, 246): no run-only projects.
+            need(p.scope != Scope::Run, format!("{w}: run scope (projects last at least the timeline)"));
             need(p.min_days.is_none_or(|d| d >= 1), format!("{w}: min_days below 1"));
             need(p.repeat.as_ref().is_none_or(|x| x.cost_growth >= Fx::ONE), format!("{w}: cost_growth below 1"));
             need(

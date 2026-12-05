@@ -21,9 +21,12 @@ day's last step (`timeline::tick`, before the calendar moves):
 
 - **Passive:** every open track gains `passive_per_day`.
 - **Focus:** while a track is ticked ("checked"), each open track gives up `focus_share` of
-  its passive, pooled and split evenly across the checked open tracks. `focus_share` is
-  `focus_per_rank` per positive ideology rank, summed over the three axes (a negative rank
-  gives nothing), at most 1. Nothing checked: Focus redirects nothing and passive stays even.
+  its passive, pooled and split evenly across the checked open tracks. `focus_share`
+  (**Earth Tech control**, Matt 246) has two sources, at most 1 together: the **Earth Tech
+  record's base**, `record_focus_max × E / (E + record_focus_half)`, `E` the most Earth Tech
+  made in one ended timeline ([timeline.md](timeline.md), *Timeline records*; 0 in timeline
+  1), and `focus_per_rank` per positive ideology rank, summed over the three axes (a negative
+  rank gives nothing). Nothing checked: Focus redirects nothing and passive stays even.
 - **Active:** the run's `earth_tech_points` stock (the funnel's and the Proving Grounds')
   times the **Rationalist multiplier**, `1 + rationalist_active_per_rank × positive
   Rationalist rank` (Active only: passive and Focus are not multiplied), goes to Earth, split
@@ -35,15 +38,18 @@ points never fall. What Active sent (after the multiplier; not passive or Focus)
 timeline's Earth Tech made (`Timeline.earth_tech_made`, the `earth_tech_points` condition and
 the draft repel's measure, [timeline.md](timeline.md)).
 
-**Pacing** (Matt, 2026-12-04, 237: without player intervention at most about half of each
-track; "half" a placeholder). Passive alone (funnel 0, no Proving Grounds, nothing checked)
-gives each open track `passive_per_day × days` by a day, the gap's days included, so by the
-arrival `passive_per_day × days_per_year × Y`, `Y` the timeline's years (timeline 1's from the
-reveal, a later one's from 2100). The bar: for every track, that reach at a later timeline's
-`Y` stays below the threshold of the row past its first half, and the second ship row of each
-track (Ranger, Dreadnought, Ark) lies past it. Introspection's threshold stays at or below
+**Pacing** (Matt, 246, replacing 237's "at most half": on its own Earth gets through about
+a third of each track by the arrival, "a third" a placeholder; finishing every track takes
+about three times Earth's own science). Passive alone (funnel 0, no Proving Grounds, nothing
+checked) gives each open track `passive_per_day × days` by a day, the gap's days included,
+so by the arrival `passive_per_day × days_per_year × Y`, `Y` the timeline's years (timeline
+1's from the reveal, a later one's from 2100): 730 and 912 at 0.025. Each track ends at
+2,700, so passive alone reaches 27% of it in timeline 1 and 34% in a later timeline, and the
+whole track is 2.96 times a later timeline's passive. 246 moved the later thresholds (rows
+past 912 stretched so each track ends at 2,700, rounded to 50), not the passive rate. The
+second ship row of each track (Ranger, Dreadnought, Ark) lies past a later timeline's reach. Introspection's threshold stays at or below
 `passive_per_day × (1 + gap_days)`, so passive alone reaches it before a timeline's second run
-(Matt, 237). Tests: `passive_alone_reaches_at_most_half_of_each_track_by_the_arrival`,
+(Matt, 237). Tests: `passive_alone_reaches_about_a_third_of_each_track_by_the_arrival`,
 `passive_alone_reaches_introspection_by_a_timelines_second_run`.
 
 **The funnel** is a setting, `set_earth_tech_funnel {percent}`: 0 to 100 in steps of
@@ -102,7 +108,7 @@ slower).
 |---|---|---|---|
 | `passive_per_day` | 0.025 | 0 to 1000000 | Earth Tech each open track gains a day on its own. |
 | `funnel_step` | 10 | 1 to 100 | The funnel's step, in percent: its setting is a multiple of this, 0 to 100. |
-| `focus_per_rank` | 0.01 | 0 to 1 | Focus: the share of passive redirected to the checked tracks per positive ideology rank, summed over the axes. |
+| `focus_per_rank` | 0.0025 | 0 to 1 | Focus: the share of passive redirected to the checked tracks per positive ideology rank, summed over the axes, on top of the Earth Tech record's base. |
 | `rationalist_active_per_rank` | 0.025 | 0 to 10 | Active (what the player sends) is multiplied by 1 plus this per positive Rationalist rank. |
 <!-- /params -->
 
@@ -111,7 +117,7 @@ slower).
 `content/earth_tech_tracks.json` (4 tracks), `content/earth_tech.json` (25 upgrades: Industry
 9, Space 8, Society 8 including Introspection and Boredom Dampers, Fringe none yet; the six
 `*_yards` rows unlock warship types: Space Hornet at 300 and Ranger at 1,000, Industry Tender
-at 400 and Dreadnought at 2,000, Society Carrier at 400 and Ark at 1,400; Introspection's
+at 400 and Dreadnought at 1,850, Society Carrier at 400 and Ark at 1,450; Introspection's
 replacement, Quiet Mind); the resource `earth_tech_points`
 (Earth Tech's stock, emptied each day), the Proving Grounds building and its Charter research.
 Fixed in code (`earth_tech.rs`): `earth_tech_points`; the view's Proving Grounds flow source.

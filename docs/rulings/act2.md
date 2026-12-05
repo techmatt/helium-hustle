@@ -43,8 +43,8 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238).
   later-falls modal. Timeline 2 then starts at 2100.
 - **Design doc cleanup (Matt, 2026-12-04; 236's audit, unbuilt parts marked).** Earth Tech
   has three sources: **Passive**, Earth's own progress, even across all tracks; **Focus**, a
-  share of passive the player redirects, 1% per positive ideology rank summed over the
-  positive axes, negative ranks nothing, to the checked tracks (nothing checked: nothing
+  share of passive the player redirects (Earth Tech control; since 246 from the Earth Tech
+  record and 0.25% per positive rank, below), to the checked tracks (nothing checked: nothing
   redirected, 220's default); **Active**, all the player sends (the
   funnel, the Proving Grounds, Experiment Lab runs (unbuilt)), even across the checked
   tracks, one checkbox a track, and multiplied by Rationalist standing, Active only (220's
@@ -56,12 +56,18 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238).
   dedicated sink; the existing tools (Dream and the like) grow stronger with upgrades (no
   such upgrade yet). **Moved out of Act 2:** compression (to Act 3, as mothership tech) and
   the control program (to Act 3 or later).
-- **Earth Tech pacing (Matt, 2026-12-04; 237).** Without player intervention (funnel 0, no
-  Proving Grounds, nothing checked: passive alone) at most about half of each track is
-  completed by the arrival, in timeline 1 and a later timeline; a complete track takes
-  significant work; "half" is a placeholder share. Ship unlocks spread along the tracks so
-  some types stay locked without investment. *(default, 237)* Met by a slower passive rate,
-  thresholds kept (the relation: [rules/earth_tech.md](../rules/earth_tech.md), *Pacing*).
+- **Earth Tech pacing (Matt, 2026-12-04; 237; 246).** Without player intervention (funnel 0,
+  no Proving Grounds, nothing checked: passive alone) Earth gets through about a third of each
+  track by the arrival (246, replacing 237's at most half; a placeholder); finishing every
+  track needs about three times Earth's own science, not trivially. Ship unlocks spread along
+  the tracks so some types stay locked without investment. *(default, 246)* Met by moving the
+  later thresholds, passive kept ([rules/earth_tech.md](../rules/earth_tech.md), *Pacing*).
+- **Earth Tech control (Matt, 2026-12-04; 246; Long arc tab, Planning timelines).** Each
+  timeline is a plan to push one record. Focus's share has two sources: a timeline record
+  (the best Earth Tech made in a timeline sets a base, a closed form, growing timeline to
+  timeline) and ideology, 0.25% per positive rank summed over the axes (placeholder). An
+  ordinary timeline 1 ends near 1-2% control; above 10% is late Act 2 at the earliest. Shown
+  on the Timeline records and the Focus tile.
 - **Scouts and intel (Matt, 2026-12-03; 225; design doc, Act 2 build plan row G;
   [rules/scouts.md](../rules/scouts.md)).** Scouts are swarm ships with no weapons, high hull
   and speed: just another enemy type, one row each in the battle's enemy table, the calendar

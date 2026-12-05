@@ -107,11 +107,12 @@ export const LOOK: Record<string, { color: string; trim: string; size: number }>
 export const ARRIVAL_YEAR = 2200;
 export const DAYS_PER_YEAR = 365;
 
-/** The mock's presets: an early fleet that falls, an Act 2 fleet that wins, an end game. */
+/** The mock's presets: an early fleet that falls, an Act 2 fleet that wins, an end game. Their
+ * industry is 239's ×2.4 over the earlier presets (shipyard costs scaled with 239's ships). */
 export type BuildUp = { industry: number; combatStrength: number; opening: number; unlocked: string[]; seed: number };
 const unlockTypes = (name: string): string[] => UNLOCKS.find((s) => s.name === name)?.types ?? [];
 export const PRESETS: { id: string; label: string; start: Omit<BuildUp, 'seed'> }[] = [
-  { id: 'early', label: 'Early fleet', start: { industry: 1.5, combatStrength: 1, opening: 2170, unlocked: unlockTypes('start') } },
-  { id: 'act2', label: 'Act 2 fleet', start: { industry: 10.5, combatStrength: 1, opening: 2170, unlocked: unlockTypes('all') } },
-  { id: 'end', label: 'End game', start: { industry: 30, combatStrength: 1.5, opening: 2160, unlocked: unlockTypes('all') } },
+  { id: 'early', label: 'Early fleet', start: { industry: 3.6, combatStrength: 1, opening: 2170, unlocked: unlockTypes('start') } },
+  { id: 'act2', label: 'Act 2 fleet', start: { industry: 25.2, combatStrength: 1, opening: 2170, unlocked: unlockTypes('all') } },
+  { id: 'end', label: 'End game', start: { industry: 72, combatStrength: 1.5, opening: 2160, unlocked: unlockTypes('all') } },
 ];

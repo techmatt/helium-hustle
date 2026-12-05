@@ -88,7 +88,7 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)).
 - **Rules port picks (004, defaults).** The starting-credits bonus is 0.02 of the best run
   (`career.credits_bonus_fraction`), not the Godot build's /100. Ideology ranks are geometric
   ([rules/ideology.md](../rules/ideology.md)), not the data's `rank_thresholds`. Deep Core
-  Survey stays unreachable until the narrative pass (Lunar Cartography opens at Friends in High
+  Survey is research since 246 (Lunar Cartography opens at Friends in High
   Places, [act1.md](act1.md)). The boredom cap
   grows per Recreation Dome. Invented numbers (demand base, noise, coupling, cooldowns)
   are config candidates.

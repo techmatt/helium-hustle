@@ -268,8 +268,8 @@ fn set_rank(r: &Rules, g: &mut GameState, axis: &str, n: i64) {
     assert_eq!(crate::modules::ideology::rank(r, g, axis), n);
 }
 
-/// Focus (237): 1% of passive per positive rank, summed over the axes (negative ranks
-/// nothing), redirected to the checked tracks; with none checked it redirects nothing.
+/// Focus (237): `focus_per_rank` of passive per positive rank, summed over the axes (negative
+/// ranks nothing), redirected to the checked tracks; with none checked it redirects nothing.
 #[test]
 fn focus_redirects_a_share_of_passive_to_the_checked_tracks() {
     let r = rules();
@@ -353,12 +353,14 @@ fn a_kept_forever_row_shows_its_replacement_in_a_later_timeline() {
     assert!(earth_tech::held(&g, "public_outreach") == (pts(&g, "society") >= f("250")), "later rows go on");
 }
 
-/// Matt's ruling (237): without player intervention (funnel 0, no Proving Grounds, nothing
-/// checked: passive alone) at most about half of each track is reached by the arrival, in
+/// Matt's ruling (246, replacing 237's half): without player intervention (funnel 0, no Proving
+/// Grounds, nothing checked: passive alone) about a third of each track is reached by the arrival, in
 /// timeline 1 (from 2120) and in a later timeline (from 2100). Passive alone reaches
 /// `passive_per_day × days` by the arrival, the gap's days included.
 #[test]
-fn passive_alone_reaches_at_most_half_of_each_track_by_the_arrival() {
+fn passive_alone_reaches_about_a_third_of_each_track_by_the_arrival() {
+    // Matt (246): on its own Earth gets through about a third of each track by the arrival
+    // ("a third" a placeholder); finishing every track takes about three times that.
     let r = rules();
     for later in [false, true] {
         let mut g = act2(&r);
@@ -383,8 +385,24 @@ fn passive_alone_reaches_at_most_half_of_each_track_by_the_arrival() {
             assert_eq!(pts(&g, track), r.p.earth_tech.passive_per_day.mul_int(days as i64), "the closed form");
             let rows: Vec<_> = crate::content::content().earth_tech.iter().filter(|u| u.track == track).collect();
             let reached = rows.iter().filter(|u| earth_tech::held(&g, &u.id) || earth_tech::waiting(&g, u)).count();
-            println!("{} {track}: {reached} of {} reached ({} days)", if later { "later" } else { "timeline 1" }, rows.len(), days);
-            assert!(reached * 2 <= rows.len(), "{track}: {reached} of {} reached by passive alone", rows.len());
+            let end = rows.iter().map(|u| u.threshold).max().unwrap();
+            let share = pts(&g, track) / end;
+            println!(
+                "{} {track}: {share} of the track, {reached} of {} rows ({} days)",
+                if later { "later" } else { "timeline 1" },
+                rows.len(),
+                days
+            );
+            // About a third: timeline 1 (from the reveal, 2120) a little under, a later one
+            // (from 2100) a little over.
+            assert!(share >= f("0.25") && share <= f("0.36"), "{track}: {share} of the track by passive alone");
+            if later {
+                let need = end / pts(&g, track);
+                assert!(need >= f("2.8") && need <= f("3.2"), "{track}: the whole track is {need}x Earth's own");
+                // The second ship row of each track (Ranger, Dreadnought, Ark) lies past it.
+                let ships: Vec<_> = rows.iter().filter(|u| u.effects.iter().any(|e| matches!(e, crate::content::TechEffect::Ship { .. }))).collect();
+                assert!(ships.len() == 2 && ships[1].threshold > pts(&g, track), "{track}: its second ship row past passive");
+            }
         }
         // Some ship types stay locked without investment.
         assert!(earth_tech::open_ships(&g).len() < crate::battle::shipped().cfg.ships.len());
@@ -420,4 +438,32 @@ fn fringe_opens_with_silenced() {
     r.apply(&mut g, &tick).unwrap();
     r.advance(&mut g, 1);
     assert!(earth_tech::points(&g, "fringe") > Fx::ZERO);
+}
+
+/// Earth Tech control (Matt, 246): the best Earth Tech made in an ended timeline sets a base,
+/// `record_focus_max × E / (E + record_focus_half)`, and positive ranks add theirs on top.
+#[test]
+fn the_earth_tech_record_sets_a_base_control_the_ranks_add_to() {
+    use crate::modules::timeline;
+    let r = rules();
+    let mut g = act2(&r);
+    assert_eq!(earth_tech::focus_share(&r, &g), Fx::ZERO, "timeline 1: no record, no ranks");
+    let t = g.saga.timeline.as_mut().unwrap();
+    t.earth_tech_made = f("10000");
+    t.day = t.arrival - 1;
+    r.advance(&mut g, 1);
+    assert_eq!(g.saga.ended, 1, "the timeline ended");
+    let p = &r.p.timeline;
+    let base = p.record_focus_max * (f("10000") / (f("10000") + p.record_focus_half));
+    assert!(base > Fx::ZERO);
+    assert_eq!(timeline::focus_base(&r, &g), base);
+    assert_eq!(earth_tech::focus_share(&r, &g), base, "the base alone at rank 0");
+    set_rank(&r, &mut g, "humanist", 4);
+    assert_eq!(earth_tech::focus_share(&r, &g), base + r.p.earth_tech.focus_per_rank.mul_int(4));
+    let v = r.view(&g);
+    let et = v.earth_tech.unwrap();
+    assert_eq!((et.focus_record, et.focus_base), (f("10000"), base), "the Focus tile's record");
+    assert_eq!(v.saga.records.focus_base, base, "the Timeline records strip's");
+    // A better timeline raises it; a worse one leaves it (the best of any).
+    assert!(timeline::focus_base_for(&r, f("20000")) > base && timeline::focus_base_for(&r, Fx::ZERO) == Fx::ZERO);
 }

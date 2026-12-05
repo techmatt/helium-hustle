@@ -1116,6 +1116,22 @@ Thought Experiments
 
 Unlocks the Theorize command: spend science to relieve boredom.
 
+### `research:deep_core_survey.name` 0906eb29
+
+Deep Core Survey
+
+### `research:deep_core_survey.description` a0cc6953
+
+Survey deep below the surface: extractors make 25% more.
+
+### `research:grid_recalibration.name` 2580f8d9
+
+Grid Recalibration
+
+### `research:grid_recalibration.description` 1676211a
+
+Retune your solar arrays to catch more of the Sun: Solar Panels make 15% more.
+
 ### `research:electrochemistry.name` 7306e3e2
 
 Electrochemistry
@@ -1277,22 +1293,6 @@ Chemical Energy Initiative
 ### `projects:chemical_energy.description` 21b17e3b
 
 Turn your propellant reserves into power.
-
-### `projects:deep_core_survey.name` 0906eb29
-
-Deep Core Survey
-
-### `projects:deep_core_survey.description` be2556c3
-
-Survey deep below the surface.
-
-### `projects:grid_recalibration.name` 2580f8d9
-
-Grid Recalibration
-
-### `projects:grid_recalibration.description` 6029c93a
-
-Retune your solar arrays to catch more of the Sun.
 
 ### `projects:market_cornering.name` ed518376
 
@@ -2244,9 +2244,9 @@ Three of Earth's factions watch what you do. Funding one raises its rank, which 
 
 No effect yet.
 
-### `panels:retirement.intro.text` 66f0b1ec
+### `panels:retirement.intro.text` 308d109d
 
-Retiring ends this run: buildings, resources, research (but for items marked as kept), Strategic projects and every project's funding rates reset. The career keeps its bests, achievements, global projects, quests, saved programs, {programming}ideology (fading through the years away), adversaries and what you have seen. Boredom at its cap retires you anyway.
+Retiring ends this run: buildings, resources, research (but for items marked as kept) and every project's funding rates reset. The career keeps its bests, achievements, global projects, quests, saved programs, {programming}ideology (fading through the years away), adversaries and what you have seen. Boredom at its cap retires you anyway.
 
 ### `panels:retirement.summary_persists.text` ee61fb3d
 

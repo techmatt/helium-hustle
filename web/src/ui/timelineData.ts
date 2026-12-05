@@ -152,6 +152,7 @@ export function passesDown(rec: RecordsView, ended: number): string[] {
     if (a.rank > 0) out.push(`Your most ${capital(a.axis)} timeline reached rank ${a.rank}: funding another axis takes ${factor(a.cross_factor)} as much from ${capital(a.axis)}.`);
   }
   if (n(rec.insight) > 0) out.push(`Your best timeline ended with ${whole(n(rec.insight))} Insight: every new timeline starts with ${whole(n(rec.insight_start))}.`);
+  if (n(rec.earth_tech) > 0) out.push(`Your best timeline made ${whole(n(rec.earth_tech))} Earth Tech: Earth Tech control starts at ${+(n(rec.focus_base) * 100).toFixed(2)}% in every new timeline.`);
   return out;
 }
 

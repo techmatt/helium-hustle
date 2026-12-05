@@ -109,6 +109,10 @@ pub struct RecordsView {
     pub insight: Fx,
     pub insight_carry: Fx,
     pub insight_start: Fx,
+    /// The most Earth Tech made in one timeline, and the base control (Focus share) it
+    /// gives every later timeline (246, earth_tech.md).
+    pub earth_tech: Fx,
+    pub focus_base: Fx,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -151,6 +155,8 @@ fn records_view(r: &Rules, rec: &timeline::Records) -> RecordsView {
         insight: rec.insight,
         insight_carry: r.p.cortex.timeline_carry,
         insight_start: crate::modules::cortex::carry_for(r, rec.insight),
+        earth_tech: rec.earth_tech,
+        focus_base: timeline::focus_base_for(r, rec.earth_tech),
     }
 }
 

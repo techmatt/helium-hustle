@@ -45,6 +45,26 @@ fn research_needs_visibility_and_science() {
 }
 
 #[test]
+fn research_with_another_cost_needs_and_takes_it() {
+    // Deep Core Survey (246, a run project before): 150 science and 40 regolith (under the
+    // base cap, 50: paid at once, not drained as the project was).
+    let r = rules();
+    let mut g = r.new_game(1);
+    g.run.enabled_panels.insert(crate::modules::research::RESEARCH_PANEL.into());
+    g.run.enabled_panels.insert("projects".into());
+    g.run.events.insert("research_lab_built".into(), 0);
+    let buy = Action::Research { research: "deep_core_survey".into() };
+    set(&mut g, "science", "500");
+    set(&mut g, "regolith", "39");
+    assert!(r.apply(&mut g, &buy).unwrap_err().contains("not enough regolith"));
+    assert!(!r.view(&g).research.iter().find(|x| x.id == "deep_core_survey").unwrap().affordable);
+    set(&mut g, "regolith", "50");
+    r.apply(&mut g, &buy).unwrap();
+    assert_eq!((g.amount("science"), g.amount("regolith")), (f("350"), f("10")));
+    assert_eq!(crate::modifiers::modifier(&r, &g, "extractor_output_mult"), f("1.25"));
+}
+
+#[test]
 fn the_dome_needs_its_blueprints_which_the_archive_discounts_once_bought() {
     use crate::modules::{economy, projects, research};
     let r = rules();
@@ -136,7 +156,7 @@ fn projects_drain_at_their_rates_and_complete() {
     r.advance(&mut g, 9);
     assert!(!crate::modules::projects::completed(&g, id), "science: 140 of 150");
     r.advance(&mut g, 1);
-    assert_eq!(g.run.projects.completions.get(id), Some(&1));
+    assert_eq!(g.career.projects.completions.get(id), Some(&1), "a timeline project (246)");
     assert!(g.run.project_rates.is_empty(), "done for good: its rates clear");
     assert_eq!(crate::modifiers::modifier(&r, &g, "speculator_burst_interval_mult"), f("1.33"));
     let v = r.view(&g);
@@ -184,8 +204,59 @@ fn locked_projects_show_their_condition_and_rewards() {
     assert!(!sd.unlocked);
     assert_eq!(sd.days_to_done, None, "no rate set");
     assert_eq!(find("microwave_power").reward_text, vec!["Opens Microwave Receiver".to_string()]);
-    assert_eq!(find("microwave_power").unlock_text, "Reach rank 5 on the Nationalist axis (best in the career)");
+    assert_eq!(
+        find("microwave_power").unlock_text,
+        "Reach rank 5 on the Nationalist axis this timeline; then fund it at rank 2 or more"
+    );
     assert_eq!(find("speculator_dossier").unlock_text, "Use Disrupt Speculators once");
+}
+
+#[test]
+fn a_rank_5_project_is_fundable_at_rank_2_in_a_later_run_not_in_a_new_timeline() {
+    // Matt, 246: rank N opens a faction's rank-N projects for the timeline; any run of it
+    // funds them while the rank is at least N / 2 (rank 5: 2).
+    use crate::modules::{projects, timeline};
+    let r = rules();
+    let mut g = r.new_game(1);
+    let p = crate::content::content().project("microwave_power").unwrap();
+    let rank_at = |g: &mut GameState, score: &str| {
+        g.run.ideology.insert("nationalist".into(), f(score));
+    };
+    rank_at(&mut g, "310");
+    r.advance(&mut g, 1);
+    assert!(!projects::unlocked(&r, &g, p), "rank 4: not opened");
+    rank_at(&mut g, "510");
+    r.advance(&mut g, 1);
+    assert!(projects::unlocked(&r, &g, p), "rank 5 opens it");
+    let card = r.view(&g).projects.into_iter().find(|x| x.id == "microwave_power").unwrap();
+    assert_eq!(
+        card.fund_text.as_deref(),
+        Some("Fund at rank 2 or more on the Nationalist axis (opened at rank 5 this timeline)"),
+        "the card says the rank it needs"
+    );
+    // A later run of the same timeline: rank 2 funds it, rank 1 doesn't.
+    g.run.enabled_panels.insert("retirement".into());
+    r.apply(&mut g, &Action::Retire).unwrap();
+    assert_eq!(g.career.run_number, 2);
+    rank_at(&mut g, "96");
+    assert_eq!(ideology::rank(&r, &g, "nationalist"), 2);
+    assert!(projects::unlocked(&r, &g, p), "rank 2 in a later run");
+    rank_at(&mut g, "95");
+    assert!(!projects::unlocked(&r, &g, p), "rank 1: below the floor");
+    // A new timeline: rank 2 is not enough until rank 5 is reached in it.
+    g.career.flags.insert(timeline::REVEAL_FLAG.into());
+    r.advance(&mut g, 1);
+    let t = g.saga.timeline.as_mut().unwrap();
+    t.day = t.arrival - 1;
+    r.advance(&mut g, 1);
+    assert_eq!(g.saga.ended, 1, "the timeline ended");
+    rank_at(&mut g, "96");
+    r.advance(&mut g, 1);
+    assert!(!projects::unlocked(&r, &g, p), "a new timeline at rank 2, before rank 5");
+    rank_at(&mut g, "510");
+    r.advance(&mut g, 1);
+    rank_at(&mut g, "96");
+    assert!(projects::unlocked(&r, &g, p), "opened again in the new timeline");
 }
 
 #[test]

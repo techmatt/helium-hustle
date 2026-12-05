@@ -235,6 +235,8 @@ pub struct ResearchView {
     pub description: Text,
     pub category: Text,
     pub cost: Fx,
+    /// Other resources it costs beside science (246; empty for most).
+    pub also: &'static crate::content::Amounts,
     /// Research it needs first, if any.
     pub requires: Option<Text>,
     pub done: bool,

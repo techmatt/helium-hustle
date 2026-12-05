@@ -84,7 +84,9 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
         Condition::IdeologyRankAny { rank } => {
             crate::content::AXES.iter().any(|a| super::ideology::rank(r, g, a) >= *rank)
         }
-        Condition::IdeologyRank { axis, rank } => best_rank(g, axis) >= *rank,
+        Condition::IdeologyRank { axis, rank } => {
+            best_rank(g, axis) >= *rank && super::ideology::rank(r, g, axis) >= rank_to_fund(r, *rank)
+        }
         Condition::ProjectCompletedAny { scope } => content()
             .projects
             .iter()
@@ -136,7 +138,7 @@ pub fn progress(r: &Rules, g: &GameState, c: &Condition) -> Option<(Fx, Fx)> {
             let best = crate::content::AXES.iter().map(|a| super::ideology::rank(r, g, a)).max().unwrap_or(0);
             Some((Fx::from_int(best), Fx::from_int(*rank)))
         }
-        // The career's best rank on the axis, as `holds` reads it.
+        // The career's best rank on the axis: opening it (the fund floor is the card's text).
         Condition::IdeologyRank { axis, rank } => {
             Some((Fx::from_int(best_rank(g, axis)), Fx::from_int(*rank)))
         }
@@ -211,6 +213,12 @@ pub fn kind(c: &Condition) -> &'static str {
 /// The most of `good` one launch carried this run.
 fn best_cargo(g: &GameState, good: &str) -> Fx {
     g.run.stats.best_cargo.get(good).copied().unwrap_or(Fx::ZERO)
+}
+
+/// The rank an `ideology_rank` condition's project needs now, once opened at `rank` in the
+/// timeline: `rank / rank_fund_divisor` rounded down (Matt, 246: half).
+pub fn rank_to_fund(r: &Rules, rank: i64) -> i64 {
+    rank.div_euclid(r.p.projects.rank_fund_divisor)
 }
 
 /// The career's best rank on `axis`.

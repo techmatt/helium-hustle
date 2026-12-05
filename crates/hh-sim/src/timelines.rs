@@ -18,9 +18,11 @@ use crate::{agents, live, load_config, usage, Fail, BASELINE};
 
 pub const USAGE: &str = "\
   hh-sim timelines [--seed S] [--timelines N] [--player casual|medium|skilled|expert] [--ideology AXIS|none]
-                   [--max-ticks T] [--config F] [--json]
+                   [--max-ticks T] [--config F] [--json] [--earth-tech PERCENT,PG]
                                                    a career from a new game through N timelines (default 3): each fall's
-                                                   calendar, runs, credits, investment, arrival battle and the records after
+                                                   calendar, runs, credits, investment, arrival battle and the records after;
+                                                   --earth-tech: in Act 2 the player also sends PERCENT of its science and
+                                                   keeps PG Proving Grounds (246's read: can it triple Earth's own science?)
 ";
 
 /// One fall, as the command prints it.
@@ -55,6 +57,12 @@ pub struct Fall {
 pub struct EarthTechRead {
     pub tracks: Vec<(String, u32, u32, Fx)>,
     pub intervened: bool,
+    /// At the same tick (246): the timeline's Earth Tech made (Active) and Earth Tech
+    /// control (Focus's share: the record's base plus the ranks').
+    pub made: Fx,
+    pub control: Fx,
+    /// The most control (Focus's share) any tick of the timeline up to the arrival had.
+    pub control_peak: Fx,
 }
 
 fn earth_tech_read(g: &hh_core::GameState) -> Vec<(String, u32, u32, Fx)> {
@@ -135,6 +143,8 @@ struct Falls {
     /// The last tick's end: timelines ended, retirements, the Cortex setup and Insight (a
     /// voluntary retirement is an action between ticks, so it shows at the next tick's start).
     last: (u32, u32, hh_core::state::CortexSetup, Fx),
+    /// `--earth-tech`: the funnel's percent and the Proving Grounds kept.
+    send: Option<(u32, u32)>,
 }
 
 impl Falls {
@@ -156,6 +166,25 @@ impl Falls {
     }
 }
 
+/// The `--earth-tech` knob (player strategy, 246): while Earth Tech runs, the funnel at
+/// `percent` and up to `pg` Proving Grounds (its Charter first, land as needed).
+fn send_earth_tech(s: &mut Session, percent: u32, pg: u32) {
+    use hh_core::Action;
+    if !hh_core::modules::earth_tech::active(&s.state) {
+        return;
+    }
+    if s.state.saga.earth_tech.funnel != percent {
+        let _ = s.apply(&Action::SetEarthTechFunnel { percent });
+    }
+    let _ = s.apply(&Action::Research { research: "proving_grounds_charter".into() });
+    if s.state.run.buildings.get("proving_grounds").map_or(0, |h| h.owned) < pg
+        && s.apply(&Action::Buy { building: "proving_grounds".into() }).is_err()
+        && s.apply(&Action::BuyLand).is_ok()
+    {
+        let _ = s.apply(&Action::Buy { building: "proving_grounds".into() });
+    }
+}
+
 fn snapshot(g: &hh_core::GameState) -> (u32, u32, hh_core::state::CortexSetup, Fx) {
     (g.saga.ended, g.career.retirements, g.career.cortex.clone(), g.amount(hh_core::modules::cortex::INSIGHT))
 }
@@ -172,6 +201,12 @@ impl Watch for Falls {
         if s.state.saga.timeline.as_ref().is_some_and(|t| t.day <= t.arrival) {
             self.earth_tech.tracks = earth_tech_read(&s.state);
             self.earth_tech.intervened |= intervening(&s.state);
+            self.earth_tech.made = s.state.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.earth_tech_made);
+            self.earth_tech.control = hh_core::modules::earth_tech::focus_share(&s.rules, &s.state);
+            self.earth_tech.control_peak = self.earth_tech.control_peak.max(self.earth_tech.control);
+            if let Some((percent, pg)) = self.send {
+                send_earth_tech(s, percent, pg);
+            }
         }
         s.advance(1);
         self.retired(&before, &s.state);
@@ -248,6 +283,18 @@ impl Watch for Falls {
 
 /// Plays one career through `want` timelines.
 pub fn career(config: &hh_core::Config, seed: u64, spec: &str, want: u32, max_ticks: u64) -> Result<Career, String> {
+    career_sending(config, seed, spec, want, max_ticks, None)
+}
+
+/// [`career`], the player also sending Earth Tech (`--earth-tech`).
+pub fn career_sending(
+    config: &hh_core::Config,
+    seed: u64,
+    spec: &str,
+    want: u32,
+    max_ticks: u64,
+    send: Option<(u32, u32)>,
+) -> Result<Career, String> {
     #[cfg(not(target_arch = "wasm32"))]
     let start = std::time::Instant::now();
     let mut s = Session::new(config, seed, None)?;
@@ -262,6 +309,7 @@ pub fn career(config: &hh_core::Config, seed: u64, spec: &str, want: u32, max_ti
         cortex: CortexRead::default(),
         earth_tech: EarthTechRead::default(),
         last: (0, 0, Default::default(), Fx::ZERO),
+        send,
     };
     drive(&mut s, agent.as_mut(), max_ticks, &mut w)?;
     #[cfg(not(target_arch = "wasm32"))]
@@ -275,6 +323,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     let (mut seed, mut want, mut max_ticks) = (1u64, 3u32, 2_000_000u64);
     let (mut player, mut ideology) = ("skilled".to_string(), "none".to_string());
     let (mut config, mut json) = (BASELINE.to_string(), false);
+    let mut send = None;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{a} needs a value")));
@@ -287,13 +336,19 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             "--ideology" => ideology = val()?,
             "--config" => config = val()?,
             "--json" => json = true,
+            "--earth-tech" => {
+                let v = val()?;
+                let bad = || Fail::Usage(format!("--earth-tech: PERCENT,PG, not {v}"));
+                let (p, n) = v.split_once(',').ok_or_else(bad)?;
+                send = Some((p.parse().map_err(|_| bad())?, n.parse().map_err(|_| bad())?));
+            }
             "help" | "--help" => return Ok(USAGE.into()),
             s => return usage(format!("timelines: unknown argument {s}")),
         }
     }
     let config = load_config(&config)?;
     let spec = live::spec(&player, &ideology).map_err(Fail::Usage)?;
-    let c = career(&config, seed, &spec, want, max_ticks).map_err(Fail::Check)?;
+    let c = career_sending(&config, seed, &spec, want, max_ticks, send).map_err(Fail::Check)?;
     if json {
         return Ok(serde_json::to_string_pretty(&c).expect("serializes"));
     }
@@ -357,6 +412,19 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             "  earth tech: {}; {}",
             et.join(", "),
             if f.earth_tech.intervened { "the player intervened (funnel, a tick or Proving Grounds)" } else { "passive alone" }
+        );
+        // Earth's own science is the tracks' points less what the player sent (246: does
+        // the player triple it?), and control (Focus's share) at the same tick.
+        let total = f.earth_tech.tracks.iter().fold(Fx::ZERO, |a, (_, _, _, p)| a.saturating_add(*p));
+        let own = total - f.earth_tech.made;
+        let _ = writeln!(
+            t,
+            "  earth tech made {} of {} in all: x{} Earth's own; control {}% (at most {}% in the timeline)",
+            f.earth_tech.made.floor_int(),
+            total.floor_int(),
+            if own > Fx::ZERO { (total / own).round_to(Fx::from_f64(0.01)) } else { Fx::ZERO },
+            (f.earth_tech.control * Fx::from_int(100)).round_to(Fx::from_f64(0.01)),
+            (f.earth_tech.control_peak * Fx::from_int(100)).round_to(Fx::from_f64(0.01))
         );
         let ranks: Vec<String> = f.ranks.iter().map(|(a, r)| format!("{a} {r}")).collect();
         let _ = writeln!(t, "  records after: credits x{}, ranks [{}]", f.credit_mult, ranks.join(", "));
