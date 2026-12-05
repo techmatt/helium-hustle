@@ -207,7 +207,8 @@ mod tests {
     /// hand's effect from the planner's: with Earth Tech growing in the gap both seats do 2.1
     /// alone. The Proving Grounds that made 2.2 was never the hand's goal (`agents/arc.rs`
     /// builds them only once Fringe opens): likely the planner's, on land the hand bought
-    /// trying Act 3's locked buildings. What stands: the seat with acts does an Act 2 quest.)
+    /// trying Act 3's locked buildings. What stands: the seat with acts does an Act 2 quest.
+    /// 258: 2.1 is a Proving Grounds now, which the hand builds while 2.1 is active.)
     #[test]
     #[ignore = "slow lane: two careers from 1.6's checkpoint past the reveal (~1 s release, ~15 s debug)"]
     fn the_live_players_play_past_act_1() {
@@ -229,9 +230,16 @@ mod tests {
                 played += 500;
             }
             assert!(g.saga.timeline.is_some(), "{spec_of}: the Telescope done and the swarm revealed within {played} days");
-            let before = g.career.completed_quests.clone();
             play(&r, &mut live, &mut g, 3000);
-            g.career.completed_quests.difference(&before).cloned().collect::<Vec<_>>()
+            // Since the checkpoint (258: 2.1's Proving Grounds can land in the reveal's own
+            // 500 days), Act 2's quests only.
+            const ACT2: &[&str] = &["qexperiments_service", "qartificial_cognition", "qearths_armada", "qfirst_encounter", "qsilenced"];
+            g.career
+                .completed_quests
+                .difference(&g0.career.completed_quests)
+                .filter(|q| ACT2.contains(&q.as_str()))
+                .cloned()
+                .collect::<Vec<_>>()
         };
         assert!(!done.is_empty(), "with acts: an Act 2 quest done: {done:?}");
     }

@@ -20,13 +20,14 @@ of every run.
 | `quest_complete` | the quest is completed (in any run) |
 | `boredom_phase` | the run's boredom phase is at least `phase` ([boredom.md](boredom.md)) |
 | `flag` | the career flag `flag` is set and the chain quest `beside` is active or done (a side quest hangs beside it in Story, below, so it never runs unseen) |
+| `fell` | the quest `after` is completed and a timeline has ended (a fall or a won arrival; 258: 2.4) |
 
 **Conditions** (`condition` on the row, and on each sub-objective):
 
 | `condition` | Holds when |
 |---|---|
 | `building_owned` | at least `count` owned this run (bonus buildings included) |
-| `resource_cumulative` | this run's production of the resource, before caps, reaches `amount`, starting resources aside (unused) |
+| `resource_cumulative` | this run's production of the resource, before caps, reaches `amount` (unused) |
 | `shipment_completed` | this run's shipments reach `count` |
 | `research_completed` | the item is bought this run |
 | `immediate` | always |
@@ -50,11 +51,13 @@ of every run.
 | `research_count` | at least `count` research items are bought this run (any, the Blueprint Archive's included) |
 | `ideology_rank_each` | this timeline's best rank on every axis is at least `rank` (a timeline's end clears the bests) |
 | `project_completed` | the project is completed ([projects.md](projects.md)) |
-| `calendar_year`, `battle_won`, `quiet_days`, `earth_tech_points`, `earth_tech`, `timelines_ended`, `swarm_repelled`, `vault_holds`, `super_timeline`, `victory` | the later acts': [timeline.md](timeline.md), [earth_tech.md](earth_tech.md). `quiet_days` is unused; `battle_won`: a timeline ended `won` ([arrival.md](arrival.md)) |
+| `calendar_year`, `battle_won`, `quiet_days`, `earth_tech_points`, `earth_tech`, `timelines_ended`, `swarm_repelled`, `vault_holds`, `super_timeline`, `victory` | the later acts': [timeline.md](timeline.md), [earth_tech.md](earth_tech.md). `calendar_year` and `quiet_days` are unused; `battle_won`: a timeline ended `won` ([arrival.md](arrival.md)) |
+| `fleet_share`, `wave_won` | 258: Earth's fleet strength at least `share` of wave 1's; the arrival's wave `wave` beaten, this timeline or an ended one ([arrival.md](arrival.md)) |
 
 **The quest chain.** The active quest is the first `story` row in file order that is not
-completed and whose trigger has happened; the last quest's condition is `never`, so once
-the chain starts there is always one. Each check:
+completed and whose trigger has happened; the last quest's condition is `never`. One may be
+none: in timeline 1 between 2.3 and its end, 2.4's `fell` trigger waits (the
+complete-quest cheat completes the waiting quest). Each check:
 
 1. For the active quest, if its condition is `all_of`, each sub-objective whose condition
    holds now is latched in the career (`quest:sub_objective`) and stays met for good,
@@ -112,8 +115,7 @@ one-off's `summary` (its feed headline, optional) and its popup text, a `body` o
 one's) a `story`, never both, a quest's `story` and `payoff` (narrative only), and the
 mechanics fields, a quest's `goal` and `reward` (the reward lists only real grants and is
 absent, never "None.", on a quest that grants nothing; no `hints`) and a one-off's `effect`
-(rulings/story-ui.md, *Quest mechanics text*; checked at load). One text per purpose
-(Matt, 141): no field repeats another's. The view hands a boredom phase its `rate`, the
+(rulings/story-ui.md, *Quest mechanics text*; checked at load). No field repeats another's. The view hands a boredom phase its `rate`, the
 phase's boredom per day (the last phase's with today's yearly escalation,
 [boredom.md](boredom.md)), and, the phases having no `effect` of their own, the shared
 `boredom_growth` line (`messages.json`); the UI fills its `{rate}` as Stats shows boredom growth. The run records the day
@@ -151,9 +153,7 @@ career log's lines), each fired non-silent one-off event, each shipment (good, c
 credits), speculator burst (good, speculators added, speculators splashed onto the others), rival dump, and adversary arrival,
 drift and drive-out ([attention.md](attention.md)). At the end of each day
 and after each action the oldest lines beyond `activity_kept` are dropped; a new run starts
-it empty. The view also gives each quest's countable progress (owned, produced, shipments,
-days, credits, best rank, retirements, an adversary's count against 1, best launch) beside
-its condition.
+it empty. The view also gives each quest's countable progress beside its condition.
 
 ## Actions
 
@@ -171,10 +171,10 @@ Triggers, conditions and unlocks are content (`content/events.json`).
 
 ## Content
 
-`content/events.json`, 34 rows; the file holds each row's trigger, condition and unlocks.
+`content/events.json`, 35 rows; the file holds each row's trigger, condition and unlocks.
 
-- **Nineteen `story`:** Act 1's beats 1.1 First Light to 1.6 Deep Space Telescope (the swarm's
-  reveal; [../arc.md](../arc.md)), Act 2's 2.1 to 2.4, then the draft 3.1 to 5.2 and the
+- **Twenty `story`:** Act 1's beats 1.1 First Light to 1.6 Deep Space Telescope (the swarm's
+  reveal; [../arc.md](../arc.md)), Act 2's 2.1 to 2.5, then the draft 3.1 to 5.2 and the
   Epilogue.
 - **Three `side`**, each with a permanent reward: 1.a Big Launch and 1.d Friends Everywhere a
   `modifier`, 1.b Full Cluster a `grant` (50 Science, so every later run starts with it).
@@ -191,8 +191,6 @@ Triggers, conditions and unlocks are content (`content/events.json`).
 ## Port notes
 
 - Conflict: boredom phases 3 to 5's Dream text: [dream.md](dream.md), *Port notes*.
-- Conflict: Godot's milestones (`game_config.milestones`) were removed per the handoffs;
-  not ported.
 - Candidate: quests ignore a `game_start` run filter, so the chain picks up where the
   career left it (1.1's `run_number` 1 would otherwise strand the chain after run 1).
 - Candidate: one-off events fire once per run; `shipment_completed` counts this run's

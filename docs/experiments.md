@@ -126,9 +126,9 @@ each axis's score, rank and modifier, and boredom by source.
 **Tuning a committed player (`hh-sim axes`):** a three-run career is about a second or
 less (release, one thread; no rollouts; what a search of the expert's strategies costs:
 [strategies.md](strategies.md)). **Act 2:** `hh-sim timelines --timelines 2` (the skilled
-player through a fall into timeline 2, the read an Act 2 item needs; with Earth Tech's rows
-reached at each arrival, 237; `--earth-tech P,N[,T+T]` sends P% and keeps N Proving Grounds, 246, ticks T, picks branches, 255; P a `funnel_step` multiple, 248) ~7 s;
-the arrival-wave bar's read: 255's `read.sh`, `tally.py` (`experiments/results/`). A run-1 question needs only run 1:
+player through a fall into timeline 2; with Earth Tech's rows
+reached at each arrival, 237; `--earth-tech P,N[,T+T]` sends P% and keeps N Proving Grounds, 246, ticks T, 255; P a `funnel_step` multiple, 248; players pick branches, 258) ~7 s;
+the arrival-wave bar: 255's `read.sh`, `tally.py`; the investor alone: 258's (~10 min, 6 seeds). A run-1 question needs only run 1:
 `--skills skilled --runs 1`; `--axes a,b` narrows further. Change one
 thing a read: 131 tested bank, cap-rate funding and gating together and three reads went to
 untangling them (one variant deadlocked every career). A paired before/after uses the same

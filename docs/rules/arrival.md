@@ -11,7 +11,7 @@ The battle model and its screen: [../ui/battle.md](../ui/battle.md). Its pacing 
 
 **When.** On `timeline.arrival_year`'s first day (2200), unless a draft victory or repel takes
 the day ([timeline.md](timeline.md)), the swarm **arrives**: the career flag `swarm_arrived`
-(2.3 Drones' condition, kept through falls) and the first wave, that same day. Every calendar
+(kept through falls) and the first wave, that same day. Every calendar
 day from then on, after the scouts' day (`timeline::tick`): repair, then the wave due today.
 
 **A wave** is one tick battle (`battle::play_out`, the rows of `configs/battle.json`) of the
@@ -52,10 +52,20 @@ daily share rounds down, so one at exactly half is a hair short) and a worse one
 
 **The mothership destroyed** (the last wave beaten): the timeline ends `won` (Matt, message
 7409: the Act 2 ending forces a temporal reset, as a fall does). The `battle_won` condition
-holds from then on (2.4 Silenced, design beat 2.11, [events.md](events.md)), so the next
+holds from then on (2.5 Silence the Resonator, design beat 2.11, [events.md](events.md)), so the next
 timeline starts in Act 3, from 2100.
 
 **No retirement from the arrival** (design 2.7: a retired AI is brought back online).
+
+**Fleet strength** (258, an estimate shown to the player and read by 2.3 Earth's Armada's
+`fleet_share`): a unit's is `√(hull × fire)`, fire its attacks' strength a second, each over
+its targets, as the scouts' coarse fight counts it (`battle::unit_strength`; repair none;
+counters, pairs and reach ignored), times its side's strength: Earth's combat strength
+(ship tech included) or the swarm's at its intel rank. A side's is its units' summed:
+Earth's fleet now (`scouts::fleet_strength`), a wave's its units plus intel's extra ones at
+today's rank (`scouts::wave_strength`). 2.4 First Encounter's `wave_won` reads the
+battle record: wave 1 beaten in this timeline or an ended one. The timeline's end keeps
+the fleet's strength as it met wave 1 (`TimelineEnd.fleet_strength`).
 `retire` is refused while the swarm is here; a forced retirement (boredom at its cap) still
 starts a new run, with no gap: the calendar doesn't move ([career.md](career.md)).
 
@@ -149,8 +159,8 @@ None. The debug timeline's cheats ([cheats.md](cheats.md)): `warships {count}` a
 ## Content
 
 `configs/battle.json`: the waves (`waves.list`, each a `pattern`, `entries` and units) and the
-`warships` block. `content/events.json`: 2.3 Drones' `flag_set swarm_arrived`, 2.4 Silenced's
-`battle_won`. Fixed in code (`arrival.rs`): the `swarm_arrived` flag.
+`warships` block. `content/events.json`: 2.3 Earth's Armada's `fleet_share` (0.5), 2.4 First
+Encounter's `wave_won` (1), 2.5 Silence the Resonator's `battle_won`. Fixed in code (`arrival.rs`): the `swarm_arrived` flag.
 
 **Tests pinned to battle numbers** (a rescale or cost refit checks these first, 233 and 239
 found them only in the full lane): `tests/battle.rs` (equal ability budget and hull within a

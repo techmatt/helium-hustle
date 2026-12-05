@@ -7,9 +7,11 @@ is a placeholder** from one table, so real talents later are a table edit
 
 ## Rules
 
-**The unlock.** Introspection, Earth Tech's first Society upgrade (45 points, before a timeline's second run on passive alone; `forever`, so
-kept through falls once reached: [earth_tech.md](earth_tech.md)), sets the `introspect`
-flag, which opens the Introspect command and the Cortex for every later run and timeline.
+**The unlock.** Quest 2.2 Artificial Cognition completes with the first completion of its
+global project ([projects.md](projects.md)) and sets the career flag `introspect`, which opens
+the Introspect command and the Cortex for every later run and timeline (258). The project is
+`timeline`-scoped: a timeline's end takes it, and while completed its reward,
+`insight_yield_mult` ×1.25 (placeholder), raises Introspect's yield.
 
 **Introspect** is a command, so it runs only as a program line: one processor step, an
 energy cost, a small Insight yield (its content row). Its rate is how many processors' steps
@@ -91,7 +93,7 @@ timeline record, [timeline.md](timeline.md)).
 ## Content
 
 `content/cortex.json` (5 sectors, 50 nodes, 6 Theorems), `content/cortex_effects.json`; the
-`insight` resource, the Introspect command, Earth Tech's Introspection row. Fixed in code
+`insight` resource, the Introspect command, the Artificial Cognition project and quest 2.2. Fixed in code
 (`cortex.rs`): `insight`, the `introspect` flag, `insight_yield_mult` and the Humanist axis.
 The web view draws each node from `web/src/ui/cortexLayout.ts` by id (a unit check holds the
 ids to content's).

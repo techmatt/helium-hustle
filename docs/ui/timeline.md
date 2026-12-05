@@ -7,7 +7,9 @@ view only: the calendar, the timeline records and each timeline's **chronicle**
 ([rules/timeline.md](../rules/timeline.md), *The chronicle*); no rule lives in the client.
 
 Calendar time is Act 2's scarce resource, because every retirement costs years. At a glance the
-view answers how much time is left and what retiring now costs. Years only on screen.
+view answers how much time is left and what retiring now costs. Years only on screen. Under
+the header, the `timeline.intro` panel line says every retirement costs years (moved there
+from the old 2.1 quest, 258); the bottom bar no longer shows years until arrival.
 
 ## Layout, top to bottom
 
@@ -17,7 +19,7 @@ view answers how much time is left and what retiring now costs. Years only on sc
 - **Retire preview:** hovering (or focusing) any Retire button in the game, the view's or the
   Retirement panel's, draws a ghost hatched gap from now to the year it comes back online and
   switches the header to the figures after retiring ("2134 → 2139 · … · back online 2139").
-  The bottom bar's calendar shows "retire now: back online <year>" in place of the arrival meanwhile, so
+  The bottom bar's calendar adds "retire now: back online <year>" meanwhile, so
   the preview shows with the view closed too (243's default). Closing the view or the panel
   under the pointer (Esc) clears it (252).
 - **The run bar,** full width, from 2100 to the arrival: runs solid (the current one in the
@@ -26,7 +28,8 @@ view answers how much time is left and what retiring now costs. Years only on sc
   timeline 1, Act 1 is a shaded band, 2100–2120, marked "before the calendar", its runs and
   gaps placed in proportion to their days (a gap's width is the gap's days: 243's default).
 - **One chart** under the bar: Earth Tech (default; every track summed, one line), Fleet
-  strength (Earth's warships' costs summed: 243's default), Ideology (one line per axis in its
+  strength (Earth's warships' costs summed: 243's default; not the strength estimate of
+  quest 2.3 and the summary's row, 258), Ideology (one line per axis in its
   color; through a gap the line runs from the scores a run ended with to the carried scores
   the next starts with, so the fade shows), or Credits (earned this timeline). Samples: one a
   calendar year and one at each run's start and end, plus the point now.

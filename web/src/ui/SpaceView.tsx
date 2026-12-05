@@ -363,13 +363,17 @@ function Matchup({ sw }: { sw: SwarmView }) {
       side="both"
       title="Strength matchup"
       big={
-        <>
-          <span class="space-earth-text" data-testid="space-ship-tech">
-            Our ships {mult(sw.combat_strength)}
+        // 258: the fleet strength estimate (each ship's hull and fire; counters and pairs
+        // ignored) against the arrival's first wave at today's intel.
+        <span title="An estimate: each ship's hull and fire, counters and pairs ignored">
+          <span class="space-earth-text" data-testid="space-fleet-strength">
+            Our fleet {num(sw.fleet_strength, 0)}
           </span>
           <span class="space-vs"> · </span>
-          <span class="space-swarm-text">Swarm {mult(sw.strength)}</span>
-        </>
+          <span class="space-swarm-text" data-testid="space-wave1-strength">
+            Wave 1 ≈ {num(sw.wave1_strength, 0)}
+          </span>
+        </span>
       }
       sentence={
         <>
@@ -380,9 +384,14 @@ function Matchup({ sw }: { sw: SwarmView }) {
       }
       more={
         <>
-          <div class="space-earth-text">
+          <div class="muted">
+            Strength is an estimate: each ship's hull times its fire, square-rooted and summed, at its side's multiplier;
+            counters and pairs are ignored. Wave 1's grows with intel.
+          </div>
+          <div class="space-earth-text" data-testid="space-ship-tech">
             Our ships: combat strength {mult(sw.combat_strength)}, Earth's base times ship tech (Space track) {mult(sw.ship_tech)}
           </div>
+          <div class="space-swarm-text">Swarm ships: {mult(sw.strength)} at intel rank {sw.rank}</div>
           {sw.ship_tech_parts.length > 0 ? (
             <Parts parts={sw.ship_tech_parts} fmt={mult} total={['Ship tech, on hull and fire', mult(sw.ship_tech)]} />
           ) : (

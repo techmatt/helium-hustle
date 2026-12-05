@@ -687,6 +687,7 @@ impl Agent for Generalist {
         }
         super::pick_cargo(p);
         super::hand_launch(p);
+        super::pick_branches(p);
         self.aim = aim(p.view());
         let aim = self.aim.clone();
         let focus = self.focus(p.view());

@@ -273,6 +273,8 @@ pub fn condition_text(r: &Rules, c: &Condition) -> String {
         Condition::CalendarYear { year } => format!("Reach {year}"),
         Condition::BattleWon => "Win the battle at the arrival".to_string(),
         Condition::SwarmRepelled => "Repel the swarm".to_string(),
+        Condition::FleetShare { share } => format!("Earth's fleet at {}% of wave 1's strength", n(share.mul_int(100))),
+        Condition::WaveWon { wave } => format!("Beat the arrival's wave {wave}"),
         Condition::VaultHolds { resource, amount } => format!("The vault holds {} {}", n(*amount), name(resource)),
         Condition::SuperTimeline => "In a super timeline".to_string(),
         Condition::ProjectCompleted { project } => format!("Complete {}", name(project)),

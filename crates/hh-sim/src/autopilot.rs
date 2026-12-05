@@ -612,19 +612,20 @@ mod tests {
         assert!(retire_moves > 0, "retirements moved the countdown");
         println!("clock: {unbuilt_days} later-timeline ticks counted with no Telescope standing");
         assert!(unbuilt_days > 0, "a later timeline counts before its Telescope is rebuilt");
-        // Every main-quest step before 2.11 Silenced is met; Silenced and all after it are
-        // not: the autopilot's fleets don't beat the arrival's three waves (232's
-        // placeholder sizes), so the budget ends the career in a later timeline. Side steps
-        // missed are printed.
+        // Every main-quest step before 2.3 Earth's Armada is met; Armada and all after it are
+        // not: the autopilot's fleets reach neither half of wave 1's strength nor a win over
+        // the arrival (232's placeholder sizes; the wall is the first step its fleet can't
+        // reach, 258), so the budget ends the career in a later timeline. Side steps missed
+        // are printed.
         let main: Vec<Step> = steps(&ms).into_iter().filter(|x| is_main(&x.id)).collect();
-        let wall = main.iter().position(|x| x.id.starts_with("quest:qsilenced")).expect("Silenced is a main step");
+        let wall = main.iter().position(|x| x.id.starts_with("quest:qearths_armada")).expect("Earth's Armada is a main step");
         let main_left: Vec<&str> = main.iter().filter(|x| st.left.contains(&x.name)).map(|x| x.name.as_str()).collect();
         let early: Vec<&str> = main[..wall].iter().filter(|x| st.left.contains(&x.name)).map(|x| x.name.as_str()).collect();
         let side_left: Vec<&str> = st.left.iter().map(String::as_str).filter(|n| !main_left.contains(n)).collect();
         println!("side steps not reached: {}", if side_left.is_empty() { "none".to_string() } else { side_left.join("; ") });
-        assert!(early.is_empty(), "main-quest steps before Silenced left: {early:?}");
+        assert!(early.is_empty(), "main-quest steps before Earth's Armada left: {early:?}");
         assert!(!ap.state().saga.victory && !st.reached, "no ending: the battle is lost");
-        assert!(ap.state().career.completed_quests.contains("qswarm_arrives"), "2.3 Drones: met at the first arrival");
+        assert!(ap.state().career.completed_quests.contains("qartificial_cognition"), "2.2 Artificial Cognition: met");
         // Each fall is a temporal reset that takes the global projects' effects; the
         // drivers fund them again (084) in some later timeline.
         assert!(ap.state().saga.ended >= 2, "falls: {}", ap.state().saga.ended);

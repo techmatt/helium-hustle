@@ -70,9 +70,22 @@ fn act_1_reads_1_1_to_1_6() {
             ("1.6", "1.6 — Deep Space Telescope"),
         ]
     );
-    // Each act numbers from 1: Act 2 opens with 2.1.
-    let q = c.event("qcountdown").unwrap();
-    assert_eq!((q.beat.as_deref(), q.title.as_str()), (Some("2.1"), "2.1 — The Countdown"));
+    // Each act numbers from 1. Act 2's chain holds only what the player must achieve (258):
+    // no "reach a year" quest, no quest met by the arrival itself.
+    let act2: Vec<&str> = c.events.iter().filter(|e| e.is_chain() && c.act_of(&e.id) == Some(2)).map(|e| e.title.as_str()).collect();
+    assert_eq!(
+        act2,
+        [
+            "2.1 — The Lunar Frontier",
+            "2.2 — Artificial Cognition",
+            "2.3 — Earth's Armada",
+            "2.4 — First Encounter",
+            "2.5 — Silence the Resonator",
+        ]
+    );
+    for e in c.events.iter().filter(|e| e.is_chain() && c.act_of(&e.id) == Some(2)) {
+        assert!(!matches!(e.condition, crate::content::Condition::CalendarYear { .. }), "{}: a year is a scene, not a quest", e.id);
+    }
     // A reward line lists only real grants: none for a quest that grants nothing, and
     // panels aren't rewards (1.6 opens the Timeline and Earth Tech unlisted; 136).
     let reward = |id: &str| c.event(id).unwrap().reward.as_str();
@@ -577,6 +590,10 @@ fn scene_text_carries_no_mechanics() {
                 assert!(!t.contains(word), "{}: an instruction ({word:?}) in its text: {t}", l.id);
             }
             assert_eq!(l.card, !l.title.is_empty(), "{}: a card has a title, a slide none", l.id);
+        }
+        // An objective modal's own summary (258) is narrative too: a date goes on its UI line.
+        for t in &s.summary {
+            assert!(!t.bytes().any(|b| b.is_ascii_digit()), "{}: a number in its objective: {t}", s.id);
         }
     }
     let a1 = c.scenes_view().into_iter().find(|s| s.act == Some(1)).unwrap();

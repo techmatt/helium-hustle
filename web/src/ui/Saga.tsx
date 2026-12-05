@@ -4,7 +4,7 @@
 // view: TimelineView.tsx; Earth Tech: EarthTechView.tsx.)
 
 import type { EndSummary, View } from '../engine';
-import { capitalize, num, slotLetter, span } from '../format';
+import { capitalize, num, slotLetter } from '../format';
 import { panelEntries } from './resourceOrder';
 import { act, type Store } from '../store';
 import { Bar, PanelLine, ResChip, Section, modText, name } from './common';
@@ -40,7 +40,7 @@ export function calendarShown(v: View): boolean {
 }
 
 /** The bottom bar's "Timeline N", before the date (249: the calendar strip folded into the
- * bar, "Timeline 1 · 2125, day 354 · Run 5 · 74.0 years until arrival"). */
+ * bar, "Timeline 1 · 2125, day 354 · Run 5"; 258 dropped the years until arrival). */
 export function CalendarHead({ v }: { v: View }) {
   const t = v.saga.timeline;
   if (!calendarShown(v) || !t) return null;
@@ -51,26 +51,19 @@ export function CalendarHead({ v }: { v: View }) {
   );
 }
 
-/** The bottom bar's "74.0 years until arrival", after the run. While a Retire button is
- * hovered (243), when a retirement now comes back online instead. */
-export function CalendarArrival({ v }: { v: View }) {
+/** While a Retire button is hovered (243), the bottom bar's "retire now: back online 2130",
+ * after the run; nothing otherwise (258, parked P1: the years until arrival left the bar,
+ * they stay on the Timeline view and the Space screen). */
+export function CalendarRetire({ v }: { v: View }) {
   const g = v.saga;
   const retiring = useRetireHover();
-  if (!calendarShown(v)) return null;
-  const left = g.days_left ?? 0;
+  if (!calendarShown(v) || !retiring || g.back_online_year === null) return null;
   return (
     <span class="status-arrival" title={CALENDAR_TIP}>
-      {retiring && g.back_online_year !== null ? (
-        <span class="calendar-retire" data-testid="calendar-retire">
-          retire now: back online {g.back_online_year}
-        </span>
-      ) : g.victory ? (
-        'the swarm is gone'
-      ) : left > 0 ? (
-        <span data-testid="calendar-arrival">{span(left, g.days_per_year)} until arrival</span>
-      ) : (
-        <span class="neg">the swarm is here</span>
-      )}
+      <span class="status-sep"> · </span>
+      <span class="calendar-retire" data-testid="calendar-retire">
+        retire now: back online {g.back_online_year}
+      </span>
     </span>
   );
 }
@@ -123,6 +116,13 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
             <td>Earth Tech made</td>
             <td class="num">{num(e.earth_tech_made)}</td>
             <td class="num muted">{prior ? num(prior.earth_tech_made) : '—'}</td>
+          </tr>
+          <tr title="An estimate (258): each warship's hull and fire, counters and pairs ignored">
+            <td>Fleet strength at the arrival (est.)</td>
+            <td class={`num${better(e.fleet_strength, prior?.fleet_strength) ? ' pos' : ''}`} data-testid="timeline-summary-fleet">
+              {num(e.fleet_strength, 0)}
+            </td>
+            <td class="num muted">{prior ? num(prior.fleet_strength, 0) : '—'}</td>
           </tr>
         </tbody>
       </table>

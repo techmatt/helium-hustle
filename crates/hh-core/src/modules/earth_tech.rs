@@ -7,8 +7,8 @@
 //! upgrades (one table, `content/earth_tech.json`, every effect a placeholder); a "Pick
 //! one" branch waits for the player's pick and holds the track's later upgrades until
 //! then. The timeline holds it all: a retirement keeps it, a fall wipes it; the settings
-//! (funnel, ticks), what was seen and the `forever` upgrades (Introspection, the Cortex's
-//! unlock) are the mind's and survive falls.
+//! (funnel, ticks), what was seen and any `forever` upgrade (none in content since 258) are
+//! the mind's and survive falls.
 
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
 use crate::config::ModuleConfig;

@@ -257,6 +257,14 @@ fn timeline_end(r: &Rules, g: &GameState, outcome: &str) -> TimelineEnd {
             Some(f) => f.start.ships.clone(),
             None => t.swarm.ships.iter().map(|w| w.kind.clone()).collect(),
         },
+        fleet_strength: match t.battle.fights.first() {
+            Some(f) => {
+                let rules = crate::battle::shipped();
+                let sum = f.start.ships.iter().fold(Fx::ZERO, |s, k| s + crate::battle::unit_strength(rules, k));
+                (sum * f.start.combat_strength).round_whole()
+            }
+            None => super::scouts::fleet_strength(r, g),
+        },
         intel_rank: super::scouts::rank(r, t.swarm.intel),
         swarm_strength: super::scouts::strength(r, super::scouts::rank(r, t.swarm.intel)),
         scouts: super::scouts::record(&t.swarm, t.day),

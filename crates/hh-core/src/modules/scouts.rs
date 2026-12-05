@@ -331,6 +331,31 @@ pub fn combat_strength(r: &Rules, g: &GameState) -> Fx {
     battle::shipped().cfg.warships.combat_strength * ship_tech(r, g)
 }
 
+/// Earth's fleet strength estimate now (258; docs/rules/arrival.md, *Fleet strength*): each
+/// warship's [`battle::unit_strength`], summed, times the combat strength; 0 with no
+/// timeline. Counters, pairs, repair and hull lost are ignored: an estimate.
+pub fn fleet_strength(r: &Rules, g: &GameState) -> Fx {
+    let Some(t) = g.saga.timeline.as_ref() else { return Fx::ZERO };
+    let rules = battle::shipped();
+    let sum = t.swarm.ships.iter().fold(Fx::ZERO, |s, w| s + battle::unit_strength(rules, &w.kind));
+    (sum * combat_strength(r, g)).round_whole()
+}
+
+/// The arrival's wave `wave` (1-based) estimated the same way at today's intel: its units
+/// and intel's extra ones (`arrival::extra`), times the swarm's strength at the rank.
+pub fn wave_strength(r: &Rules, g: &GameState, wave: usize) -> Fx {
+    let rules = battle::shipped();
+    let Some(w) = wave.checked_sub(1).and_then(|i| rules.cfg.waves.list.get(i)) else { return Fx::ZERO };
+    let rank = g.saga.timeline.as_ref().map_or(0, |t| rank(r, t.swarm.intel));
+    let sum = w
+        .units
+        .iter()
+        .cloned()
+        .chain(super::arrival::extra(r, rank))
+        .fold(Fx::ZERO, |s, u| s + battle::unit_strength(rules, &u.unit).mul_int(i64::from(u.count)));
+    (sum * strength(r, rank)).round_whole()
+}
+
 /// A warship's damage a calendar day to a scout where they meet, before intel: the
 /// battle's fire at a coarse step (232, `battle::coarse_hit`): `fight_seconds_per_day` of
 /// its attacks on one target in reach, at combat strength `strength` (`combat_strength`:

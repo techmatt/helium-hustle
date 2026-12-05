@@ -30,6 +30,7 @@ impl Content {
             | Condition::CalendarYear { .. }
             | Condition::BattleWon
             | Condition::SwarmRepelled
+            | Condition::FleetShare { .. }
             | Condition::SuperTimeline
             | Condition::Victory => true,
             Condition::EarthTech { tech } => self.earth_tech_any(tech).is_some(),
@@ -45,6 +46,7 @@ impl Content {
                 crate::modules::attention::ADVERSARIES.contains(&adversary.as_str())
             }
             Condition::QuestActive { quest } => self.event(quest).is_some_and(|e| e.is_chain()),
+            Condition::WaveWon { wave } => (1..=crate::battle::shipped().cfg.waves.list.len()).contains(&(*wave as usize)),
         }
     }
 
@@ -151,6 +153,7 @@ impl Content {
             match &e.trigger {
                 Trigger::QuestComplete { quest: q } => need(quest(q), format!("{w}: trigger names unknown quest {q:?}")),
                 Trigger::Flag { beside: q, .. } => need(quest(q), format!("{w}: trigger beside unknown quest {q:?}")),
+                Trigger::Fell { after: q } => need(quest(q), format!("{w}: trigger after unknown quest {q:?}")),
                 _ => {}
             }
             need(

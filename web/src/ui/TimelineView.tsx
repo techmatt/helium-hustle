@@ -7,7 +7,7 @@ import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { capitalize, num } from '../format';
 import { act, type Store } from '../store';
-import { navShown } from './common';
+import { navShown, PanelLine } from './common';
 import { KIND_NAMES, KindGlyph, KindIcon } from './kindIcons';
 import { retireHoverProps, setRetireHover, useRetireHover, useRetireHoverCleared } from './retireHover';
 import type { Takeover } from './Takeover';
@@ -82,6 +82,10 @@ export function TimelineView({ s }: { s: Store }) {
   return (
     <div class="xv tl-view" data-view="timeline">
       <Header d={d} preview={preview} canRetire={s.view.can_retire} />
+      {/* 258: the rule the Countdown modal used to state, in the view it concerns. */}
+      <p class="muted tl-intro" data-testid="tl-intro">
+        <PanelLine id="timeline.intro" vars={{ years: `${num(s.view.saga.retire_years)} years` }} />
+      </p>
       <div class="card tl-chart" data-testid="tl-chart">
         <div class="tl-controls">
           <div class="xv-seg" role="group" aria-label="Chart">

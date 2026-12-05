@@ -33,8 +33,8 @@ pub fn act(p: &mut Player) {
         }
         return;
     }
-    // Earth Tech: Act 2 leaves it alone (funnel 0, no Proving Grounds: 224); from Act 3 (2.4
-    // Silenced done: 3.1, 3.2 and 4.1 ask for Earth Tech made) it ticks Fringe alone, sends
+    // Earth Tech: Act 2 leaves it alone (funnel 0, only 2.1's one Proving Grounds: 224, 258);
+    // from Act 3 (2.5 Silence the Resonator done: 3.1, 3.2 and 4.1 ask for Earth Tech made) it ticks Fringe alone, sends
     // half its science and builds Proving Grounds. (Fringe itself opens in Act 2 since 248.)
     let act3 = p.view().completed_quests.contains(&"qsilenced");
     let fringe_open = act3
@@ -52,10 +52,19 @@ pub fn act(p: &mut Player) {
         }
         let _ = p.apply(&Action::Research { research: "proving_grounds_charter".into() });
     }
+    // 2.1 The Lunar Frontier asks for one Proving Grounds (258): research it and build one,
+    // the funnel left at 0.
+    let lunar_frontier = p.view().quest.as_ref().is_some_and(|q| q.id == "qexperiments_service");
+    if lunar_frontier {
+        let _ = p.apply(&Action::Research { research: "proving_grounds_charter".into() });
+    }
+    let charter = p.view().research.iter().any(|x| x.id == "proving_grounds_charter" && x.done);
     for &(id, keep) in BUILD {
-        if id == PROVING_GROUNDS && !fringe_open {
+        // Not before its Charter: a refused buy would buy land for nothing (258's review).
+        if id == PROVING_GROUNDS && ((!fringe_open && !lunar_frontier) || !charter) {
             continue;
         }
+        let keep = if id == PROVING_GROUNDS && !fringe_open { 1 } else { keep };
         for _ in 0..2 {
             let v = p.view();
             let Some(b) = v.building(id) else { break };

@@ -264,6 +264,10 @@ pub struct TimelineEnd {
     /// ships (225).
     pub battles: Vec<WaveFight>,
     pub fleet: Vec<String>,
+    /// That fleet's strength estimate (258, `scouts::fleet_strength`) as it met the
+    /// arrival (at its end if no wave was fought), so timelines compare.
+    #[serde(default)]
+    pub fleet_strength: Fx,
     pub intel_rank: u32,
     pub swarm_strength: Fx,
     /// Its scouts, in the order they came: each gone one's outcome, `here` for those

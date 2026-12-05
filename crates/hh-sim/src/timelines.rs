@@ -49,6 +49,9 @@ pub struct Fall {
     pub cortex: CortexRead,
     /// Earth Tech at the arrival (237): each open track's rows reached and its points.
     pub earth_tech: EarthTechRead,
+    /// What the timeline completed and the year (258): each quest, then the Artificial
+    /// Cognition project as `project:artificial_cognition`.
+    pub done: Vec<(String, i64)>,
 }
 
 /// Earth Tech at a timeline's end (237's pacing read): per track `(id, rows reached, rows,
@@ -149,6 +152,13 @@ struct Falls {
     last: (u32, u32, hh_core::state::CortexSetup, Fx),
     /// `--earth-tech`: the funnel's percent, the Proving Grounds kept and the tracks ticked.
     send: Option<Send>,
+    /// This timeline's completions so far ([`Fall::done`]), and whether the project stands.
+    done: Vec<(String, i64)>,
+    cognition: bool,
+    /// The career's completed quests at the last look.
+    quests: std::collections::BTreeSet<String>,
+    /// The last tick ended a timeline.
+    just_fell: bool,
 }
 
 /// The `--earth-tech` knob's setting (player strategy): the funnel's percent, the Proving
@@ -181,7 +191,7 @@ impl Falls {
 
 /// The `--earth-tech` knob (player strategy, 246): while Earth Tech runs, the funnel at
 /// `percent`, up to `pg` Proving Grounds (its Charter first, land as needed) and, 255, the
-/// `ticks` tracks ticked once open.
+/// `ticks` tracks ticked once open. Branch picks are the player's own (258).
 fn send_earth_tech(s: &mut Session, send: &Send) {
     use hh_core::Action;
     let (percent, pg) = (send.percent, send.pg);
@@ -194,15 +204,7 @@ fn send_earth_tech(s: &mut Session, send: &Send) {
             let _ = s.apply(&Action::SetEarthTechTrack { track: t.clone(), on: true });
         }
     }
-    // 255: a "Pick one" branch reached holds its track's later rows until picked, and no
-    // sim player picks; the sending player takes each waiting branch's first part (free).
-    for t in &hh_core::content::content().earth_tech {
-        if hh_core::modules::earth_tech::waiting(&s.state, t) {
-            if let Some(part) = t.parts.iter().flatten().next() {
-                let _ = s.apply(&Action::EarthTechPick { upgrade: t.id.clone(), part: part.id.clone() });
-            }
-        }
-    }
+    // (258: the players themselves pick "Pick one" branches, `agents::pick_branches`.)
     if s.state.saga.earth_tech.funnel != percent {
         // A percent off the funnel's step is refused at parse time (248).
         s.apply(&Action::SetEarthTechFunnel { percent }).expect("a percent in the funnel's steps");
@@ -251,6 +253,25 @@ impl Watch for Falls {
         let g = &s.state;
         let cx = &mut self.cortex;
         cx.peak_spent = cx.peak_spent.max(hh_core::modules::cortex::spent(&g.career.cortex));
+        if let Some(y) = hh_core::modules::timeline::year(r, g) {
+            if g.career.completed_quests.len() != self.quests.len() {
+                let new: Vec<String> = g.career.completed_quests.difference(&self.quests).cloned().collect();
+                // Events check before the timeline ends within a tick, so a quest the end
+                // completes (battle_won, wave_won, fell) lands on the next tick: the ended
+                // timeline's, at its end year.
+                match self.falls.last_mut().filter(|_| self.just_fell) {
+                    Some(f) => f.done.extend(new.into_iter().map(|q| (q, f.end.year))),
+                    None => self.done.extend(new.into_iter().map(|q| (q, y))),
+                }
+                self.quests = g.career.completed_quests.clone();
+            }
+            self.just_fell = false;
+            let built = hh_core::modules::projects::completed(g, "artificial_cognition");
+            if built && !self.cognition {
+                self.done.push(("project:artificial_cognition".into(), y));
+            }
+            self.cognition = built;
+        }
         // Timeline 1 starts at the reveal (Act 2's year), not with Act 1.
         if !had && self.falls.is_empty() {
             if let Some(y) = hh_core::modules::timeline::year(r, g) {
@@ -305,7 +326,9 @@ impl Watch for Falls {
                     ..std::mem::take(&mut self.cortex)
                 },
                 earth_tech: std::mem::take(&mut self.earth_tech),
+                done: std::mem::take(&mut self.done),
             });
+            self.just_fell = true;
             self.from_year = v.year.unwrap_or(v.start_year);
             self.started_tick = g.tick;
             self.retirements = 0;
@@ -346,6 +369,10 @@ pub fn career_sending(
         earth_tech: EarthTechRead::default(),
         last: (0, 0, Default::default(), Fx::ZERO),
         send,
+        done: Vec::new(),
+        cognition: false,
+        quests: Default::default(),
+        just_fell: false,
     };
     drive(&mut s, agent.as_mut(), max_ticks, &mut w)?;
     #[cfg(not(target_arch = "wasm32"))]
@@ -448,13 +475,14 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             .collect();
         let _ = writeln!(
             t,
-            "  scouts: {} ({}); intel rank {} (x{}); fleet {} ships at the arrival",
+            "  scouts: {} ({}); intel rank {} (x{}); fleet {} ships at the arrival, strength {}",
             e.scouts.len(),
             scouts.join(", "),
             e.intel_rank,
             e.swarm_strength,
             // The fleet that met the arrival (wave 1's), or the end's when none was fought.
-            e.fleet.len()
+            e.fleet.len(),
+            e.fleet_strength.floor_int()
         );
         // Earth Tech at the arrival (237): rows reached of each open track.
         let et: Vec<String> =
@@ -500,6 +528,12 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             x.start_insight,
             x.carry_due
         );
+        // Act 2's chain and the Artificial Cognition project, by year (258).
+        const ACT2: &[&str] =
+            &["qexperiments_service", "qartificial_cognition", "qearths_armada", "qfirst_encounter", "qsilenced", "project:artificial_cognition"];
+        let done: Vec<String> =
+            f.done.iter().filter(|(id, _)| ACT2.contains(&id.as_str())).map(|(id, y)| format!("{id} {y}")).collect();
+        let _ = writeln!(t, "  done: {}", if done.is_empty() { "none".to_string() } else { done.join(", ") });
     }
     if (c.falls.len() as u32) < want {
         let _ = writeln!(t, "stopped after {} of {want} timelines (max ticks {max_ticks})", c.falls.len());

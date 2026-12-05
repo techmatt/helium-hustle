@@ -109,6 +109,8 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   config hash with any
   `configs/baseline.json` value; the fingerprint only with play the golden game reaches. So an
   edit that plays the same (a description) runs `set_golden.py` alone: no bump, no row.
+- **Removing or renaming a content id** (a quest, say): `git grep` `scenarios/` too; a
+  scenario naming a missing id panics at first use and fails every test (258).
 - **The sim players' pinned games** live in `crates/hh-sim/tests/cli.rs`. Run `cargo test-all
   -p hh-sim` (failing pins write their games to `out/hh-sim-tests/`), then `python
   scripts/set_pins.py` copies them in. A red hands-off loadout test needs a new loadout, not a

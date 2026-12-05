@@ -312,14 +312,30 @@ fn timeline_records_pass_down_a_credit_multiplier_and_softer_cross_penalties() {
     assert_eq!(s.before.credit_mult, s.after.credit_mult, "nothing improved");
 }
 
+/// Artificial Cognition (258, 2.2): its first completion opens Introspect and the Cortex for
+/// good (its quest's flag); every completion gives Introspect +25% Insight for its timeline,
+/// and a timeline's end takes the completion, so a later timeline rebuilds it.
 #[test]
-fn the_calendar_year_completes_the_countdown_quest() {
+fn artificial_cognition_opens_the_cortex_for_good_and_boosts_insight_while_built() {
     let r = rules();
     let mut g = revealed(&r);
-    let c = crate::content::content().event("qcountdown").unwrap();
-    assert!(!crate::modules::events::holds(&r, &g, &c.id, &c.condition));
-    retire(&r, &mut g, 1);
-    assert!(crate::modules::events::holds(&r, &g, &c.id, &c.condition), "one retirement: five years on");
+    let yield_mult = |g: &GameState| crate::modifiers::modifier(&r, g, crate::modules::cortex::YIELD_KEY);
+    let base = yield_mult(&g);
+    assert!(!crate::modules::cortex::unlocked(&g));
+    let chain = crate::content::content().events.iter().filter(|e| e.is_chain());
+    for e in chain.take_while(|e| e.id != "qartificial_cognition") {
+        g.career.completed_quests.insert(e.id.clone());
+    }
+    r.advance(&mut g, 1);
+    finish(&r, &mut g, "artificial_cognition");
+    assert!(g.career.completed_quests.contains("qartificial_cognition"), "its completion completes 2.2");
+    assert!(crate::modules::cortex::unlocked(&g));
+    assert_eq!(yield_mult(&g), base * f("1.25"));
+    reach_arrival(&r, &mut g);
+    assert!(crate::modules::cortex::unlocked(&g), "kept through the fall");
+    assert_eq!(yield_mult(&g), base, "the boost went with the timeline");
+    let p = r.view(&g).projects.into_iter().find(|p| p.id == "artificial_cognition").unwrap();
+    assert!(p.unlocked && !p.completed, "offered again to rebuild");
 }
 
 #[test]

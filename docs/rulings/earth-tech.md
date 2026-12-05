@@ -36,23 +36,22 @@ Split from [act2.md](act2.md) in 248, that page near the size margin. The rules 
   third of each track by the arrival (passive and the thresholds move together; Fringe
   excluded, having no passive). A skilled player's Proving Grounds and labs, in a good
   timeline 2, add only about half of one track; filling a track in Act 2 needs many talent
-  points and other boosts. Rough heuristics, not exact targets. Kept bars: passive alone
-  reaches Introspection before a timeline's second run; ship unlocks spread along the tracks,
-  each track's second ship row past its first half. *(default, 248)* Met by
+  points and other boosts. Rough heuristics, not exact targets. Kept bar: ship unlocks spread
+  along the tracks, each track's second ship row past its first half (passive reaching
+  Introspection went with the row, 258). *(default, 248)* Met by
   moving thresholds and passive, the Proving Grounds kept; the measure is `hh-sim timelines
   --earth-tech 20,2` (skilled, a 20% funnel and two Proving Grounds, the Charter bought
   first) in timeline 2.
-- **Track scale (Matt, Dec 5; 255).** Tracks end at **50,000** (was 84,000), so the scale is
-  easy to read. Passive growth scales down with them, so Earth alone still reaches about a
-  third of each track by the arrival (about 0.46 a day). Every in-track relation scales with
-  it: row thresholds (ship yards, ship tech, Electrochemistry, capstones), Introspection
-  reachable by passive before a timeline's second run, and Fringe's daily project at about
-  passive's rate. Unmoved: the Proving Grounds (4 a day), the funnel (1:1), the record's
-  control half-point and quests 3.1, 3.2 and 4.1. Earth industry no longer comes from track
-  points ([battle.md](battle.md), *Earth industry*). *(default, 255)* Thresholds scaled by
-  50/84 to the nearest 100. The sends kept their scale while tracks shrank, so 248's "about
-  half of one track" from a good timeline 2's sends no longer holds (255's reads: a 20,2
-  player ticking two tracks passes their ends); open for Matt.
+- **Track scale (Matt, Dec 5; 255, then 258).** Tracks end at **100,000** (258; 255 had
+  50,000, from 84,000). Every in-track relation scales with them: row thresholds (ship yards,
+  ship tech, Electrochemistry, capstones, each ×2 in 258), passive (0.92 a day, so Earth alone
+  still reaches about a third of each track by the arrival) and Fringe's daily project at
+  about passive's rate. **The Proving Grounds make 2 a day** (258, was 4; any number 2 or
+  more, so it beats a science lab). Unmoved: the funnel (1:1), the record's control
+  half-point and quests 3.1, 3.2 and 4.1. Earth industry no longer comes from track points
+  ([battle.md](battle.md), *Earth industry*), so the fleet moves only through the growth
+  rows' timing. Why 258 moved it: 255's read had a 20% funnel and 2 Proving Grounds ticking
+  two tracks past both ends by timeline 2's arrival, against about half of one track.
 - **Earth Tech control (Matt, 2026-12-04; 246; Long arc tab, Planning timelines).** Each
   timeline is a plan to push one record. Focus's share has two sources: a timeline record
   (the best Earth Tech made in a timeline sets a base, a closed form, growing timeline to
@@ -67,9 +66,10 @@ Split from [act2.md](act2.md) in 248, that page near the size margin. The rules 
   funnel, the Proving Grounds, Experiment Lab runs (unbuilt)), even across the checked
   tracks, one checkbox a track, and multiplied by Rationalist standing, Active only (220's
   mock value, 1 + 2.5% per positive rank, a placeholder). Branch points bank until picked;
-  the pick holds for the timeline. A once-done project node (a reward held for the career;
-  Introspection first) shows a replacement node in later timelines, usually a nice passive,
-  its contents placeholders. *(237 built Focus, the multiplier and replacement nodes.)*
+  the pick holds for the timeline. A once-done project node (a reward held for the career)
+  shows a replacement node in later timelines, usually a nice passive, its contents
+  placeholders. *(237 built Focus, the multiplier and replacement nodes; no row uses a
+  replacement since 258 removed Introspection.)*
   *(default, 237)* Focus stays out of the retirement gap, as the funnel does. **Boredom:** no
   dedicated sink; the existing tools (Dream and the like) grow stronger with upgrades (no
   such upgrade yet). **Moved out of Act 2:** compression (to Act 3, as mothership tech) and
@@ -87,11 +87,12 @@ Split from [act2.md](act2.md) in 248, that page near the size margin. The rules 
   (standing): never decays, holds through retirements and the gap, wiped by a fall.
   *(defaults, 224)* Upgrades are reached on their own at a track threshold, nothing spent;
   220's "Pick one" branches stay, a free pick; nothing ticked spreads output over every open
-  track; the funnel and ticks are the mind's (a fall keeps them); the Proving Grounds replace the Experiment Lab (2.2's goal); Boredom Dampers is a
+  track; the funnel and ticks are the mind's (a fall keeps them); the Proving Grounds replace the Experiment Lab (2.1's goal since 258); Boredom Dampers is a
   Society row.
-- **Earth Tech, follow-up (Matt, 2026-12-03; 224).** The Cortex's unlock is Introspection,
-  an early Society upgrade (800 since 255), permanent once reached, kept through falls; the
-  Introspection project is gone. The Consensus Engine, Meta-Controller and Temporal Vault
+- **Earth Tech, follow-up (Matt, 2026-12-03; 224).** The Cortex's unlock was Introspection,
+  an early Society upgrade; since 258 it is quest 2.2 Artificial Cognition's project
+  ([act2.md](act2.md), *Act 2's main quest line*), and Introspection's slot is Quiet Mind, an
+  ordinary Society row. The Consensus Engine, Meta-Controller and Temporal Vault
   are deleted (never approved). *(defaults, 224)* Their quests (3.1, 3.2, 4.1) ask for
   400, 1,000 and 2,000 Earth Tech made in a timeline (kept in 248: what the player sends
   kept its scale); 3.2 and 4.1 set the `reset_plan` and

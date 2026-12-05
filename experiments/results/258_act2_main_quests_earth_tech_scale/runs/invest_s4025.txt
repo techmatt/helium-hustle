@@ -1,0 +1,18 @@
+seed 4025 player skilled (generalist:commit=1,acts=9,charter=1): 33704 ticks, 13.9s
+the calendar reached 2140 (the forum's year) at tick 6169, timeline 1
+timeline 1: 2120-2200 (fell), 10 runs, 11421 ticks, 105218 credits earned, invested []
+  arrival wave 1 (2200): lost, 0 of 6 ships left, 133 ticks, fingerprint f086c4e83d640b53
+  scouts: 9 (#1 w1 scout 2160 escaped 7.000000y, #2 w2 scout 2168 escaped 7.000000y, #3 w2 scout 2168 escaped 7.000000y, #4 w2 scout 2168 escaped 7.000000y, #5 w2 scout 2168 escaped 7.000000y, #6 w3 scout 2175 destroyed 6.000000y, #7 w4 surveyor 2183 escaped 7.000000y, #8 w5 scout 2190 destroyed 4.000000y, #9 w6 surveyor 2199 here 1.000000y); intel rank 3 (x1.331000); fleet 6 ships at the arrival, strength 383
+  earth tech: industry 5/13 (33418 pts), space 3/9 (33418 pts), society 4/9 (25618 pts), fringe 0/2 (0 pts); the player intervened (funnel, a tick or Proving Grounds)
+  earth tech made 15599 of 92454 in all: x1.200000 Earth's own; control 0.000000% (at most 0.000000% in the timeline)
+  records after: credits x1.095201, ranks [humanist 0, nationalist 0, rationalist 0]
+  cortex: Insight 2342.119115 at the fall, at most 25 points spent; retirements with a setup: 3 kept it and the Insight, 0 didn't; after the fall: setup wiped, Insight 117.105955 (due 117.105955)
+  done: qexperiments_service 2120, qartificial_cognition 2164, project:artificial_cognition 2164
+timeline 2: 2100-2200 (fell), 11 runs, 18250 ticks, 170317 credits earned, invested []
+  arrival wave 1 (2200): lost, 0 of 11 ships left, 132 ticks, fingerprint 56ecb4d4920fe028
+  scouts: 16 (#1 w1 scout 2160 escaped 7.000000y, #2 w1 scout 2160 escaped 7.000000y, #3 w2 scout 2167 destroyed 4.100000y, #4 w3 scout 2174 escaped 7.000000y, #5 w3 scout 2174 destroyed 5.400000y, #6 w3 scout 2174 escaped 7.000000y, #7 w3 scout 2174 escaped 7.000000y, #8 w4 surveyor 2181 escaped 7.000000y, #9 w4 scout 2181 destroyed 4.500000y, #10 w5 surveyor 2189 escaped 7.000000y, #11 w5 scout 2189 destroyed 5.700000y, #12 w5 surveyor 2189 escaped 7.000000y, #13 w5 surveyor 2189 escaped 7.000000y, #14 w6 surveyor 2197 here 2.600000y, #15 w6 scout 2197 here 2.600000y, #16 w6 scout 2197 here 2.600000y); intel rank 6 (x1.771561); fleet 11 ships at the arrival, strength 907
+  earth tech: industry 9/13 (52614 pts), space 6/9 (52614 pts), society 4/9 (33012 pts), fringe 0/2 (0 pts); the player intervened (funnel, a tick or Proving Grounds)
+  earth tech made 37505 of 138242 in all: x1.370000 Earth's own; control 3.370000% (at most 3.370000% in the timeline)
+  records after: credits x1.145531, ranks [humanist 0, nationalist 0, rationalist 0]
+  cortex: Insight 3647.939040 at the fall, at most 28 points spent; retirements with a setup: 10 kept it and the Insight, 0 didn't; after the fall: setup wiped, Insight 182.396952 (due 182.396952)
+  done: none

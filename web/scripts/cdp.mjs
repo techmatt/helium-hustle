@@ -366,10 +366,10 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     await waitFor(READY, `the page at ${quest}'s checkpoint`, readyMs);
   };
   /** Into Act 2 with the calendar running, paused: `quest`'s saved checkpoint (default 2.1
-   * Countdown, 2120; an Act 1 one, such as 1.6 `qdeep_space_telescope`, has its quest
+   * The Lunar Frontier, 2120; an Act 1 one, such as 1.6 `qdeep_space_telescope`, has its quest
    * completed), everything over it cleared, a day jumped. `onLoad` runs once the checkpoint
    * is up; `on` and `jump` (default `heldJump`) as for `clearModals` and `toFirstContact`. */
-  const toAct2 = async ({ quest = 'qcountdown', onLoad = async () => {}, on, jump: jumpBy = heldJump } = {}) => {
+  const toAct2 = async ({ quest = 'qexperiments_service', onLoad = async () => {}, on, jump: jumpBy = heldJump } = {}) => {
     await checkpoint(quest);
     await onLoad();
     await sleep(500);

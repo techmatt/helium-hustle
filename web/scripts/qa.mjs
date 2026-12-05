@@ -47,7 +47,7 @@
 //              Everything; past HEAP_ENDED_MB with its finished career), a save over 2 MB
 //   ending     the pass never reached the ending (it stopped, or the autopilot fell short):
 //              its summary line says NEVER REACHED THE ENDING, report.json `ended: false`;
-//              while the autopilot's fleets don't beat the arrival (232), the end is 2.11 Silenced,
+//              while the autopilot's fleets don't reach 2.3's strength (258), the end is 2.3 Earth's Armada,
 //              where the autopilot is stopped (`ended: "wall"`)
 // It writes `<out>/report.json`, one PNG per moment in `<out>/<seed>-<width>-<theme>/`, and
 // `<out>/contact-<seed>-<width>-<theme>.png` (a contact sheet of that pass). Exits 1 on any
@@ -941,7 +941,7 @@ async function pass(seed, width, theme, others = []) {
     try {
       // 2.1's saved checkpoint (234): the skilled player's own Act 1, the calendar running;
       // a day jumped, paused.
-      await page.toAct2({ quest: 'qcountdown', onLoad: () => evaluate(FRAMES), on: onModal, jump });
+      await page.toAct2({ quest: 'qexperiments_service', onLoad: () => evaluate(FRAMES), on: onModal, jump });
       const y0 = await year();
       if (y0 !== 2120 || (await timeline()) !== 1) note('text', `Act 2 begins in ${y0}, timeline ${await timeline()} (2120, timeline 1 expected)`);
       await capture('act2-start');
@@ -1648,10 +1648,10 @@ async function pass(seed, width, theme, others = []) {
       heapBeforeEnd = heap.length;
       const t0 = Date.now();
       await page.autopilot('end');
-      // The autopilot's fleets don't beat the arrival's three waves (232): 2.11 Silenced is the
+      // The autopilot's fleets don't reach half of wave 1's strength (258): 2.3 Earth's Armada is the
       // wall the autopilot plays against until its budget (~8 minutes of falls in the page;
       // 227). Reaching it is the game's end for now: the autopilot is stopped there.
-      const WALL = 'qsilenced';
+      const WALL = 'qearths_armada';
       const atWall = `document.querySelector('[data-testid="quest"]')?.dataset.quest === ${q(WALL)}`;
       await waitFor(`!window.hhDebug.pilot.running || ${atWall}`, 'the autopilot to the end', 180000);
       const walled = await evaluate(atWall);
@@ -1791,7 +1791,7 @@ async function pass(seed, width, theme, others = []) {
   // Known won't-fix rows print but don't fail the run.
   const counted = findings.filter((f) => !f.known).length;
   failures += counted;
-  console.log(`${tag}${also.map((a) => ` (+${a.width} ${a.theme})`).join('')}: ${elapsed()} (captures ${Math.round(captureMs / 1000)} s${views.length ? `, at the other widths ${Math.round(otherMs / 1000)} s` : ''}), ${ended === 'wall' ? 'reached 2.11 Silenced (the arrival not beaten)' : ended ? 'reached the ending' : 'NEVER REACHED THE ENDING'}, ${shots.length} moments, heap ${heapMb[0]}..${Math.max(...heapMb)} MB, card art ${art.length}/${artIds.length} seen, ${counted} findings${findings.length > counted ? ` (+${findings.length - counted} known)` : ''}`);
+  console.log(`${tag}${also.map((a) => ` (+${a.width} ${a.theme})`).join('')}: ${elapsed()} (captures ${Math.round(captureMs / 1000)} s${views.length ? `, at the other widths ${Math.round(otherMs / 1000)} s` : ''}), ${ended === 'wall' ? 'reached 2.3 Earth\'s Armada (the fleet short of it)' : ended ? 'reached the ending' : 'NEVER REACHED THE ENDING'}, ${shots.length} moments, heap ${heapMb[0]}..${Math.max(...heapMb)} MB, card art ${art.length}/${artIds.length} seen, ${counted} findings${findings.length > counted ? ` (+${findings.length - counted} known)` : ''}`);
   for (const f of findings) console.log(`  ${f.kind.padEnd(8)} m${f.moment} d${f.day} ${f.what}${f.known ? ` [known: ${f.known}]` : ''}`);
 }
 

@@ -3,8 +3,8 @@
 //! of full-screen slides, then one objective modal. A big beat (`trigger`) is a one-off
 //! scene inside an act, slides only, or one normal modal (`modal`). A slide's text is its own
 //! (`text`) or a paragraph of a quest's story (`from`), so a split story keeps one text
-//! (Matt, 141); the objective modal takes its summary from a quest's story paragraphs and its
-//! goal from that quest's `goal`. When a beat plays is the web's (`story.ts` `beatPages`).
+//! (Matt, 141); the objective modal takes its summary from a quest's story paragraphs (or
+//! its own `text`, 258) and its goal from that quest's `goal`. When a beat plays is the web's (`story.ts` `beatPages`).
 
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -112,13 +112,24 @@ pub struct Frame {
     pub zoom: u32,
 }
 
-/// The modal that ends a scene: where things stand (paragraphs of `quest`'s story) and the
-/// act's objective (`quest`'s goal).
+/// The modal that ends a scene: where things stand (paragraphs of `quest`'s story, or its
+/// own `text`, 258) and the act's objective (`quest`'s goal). A `title` replaces the
+/// quest's (258: Act 2's "The Countdown").
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Objective {
     pub quest: String,
+    #[serde(default)]
     pub paragraphs: Vec<usize>,
+    #[serde(default)]
+    pub title: String,
+    /// Its own summary, paragraphs split by a blank line, in place of `paragraphs`.
+    #[serde(default)]
+    pub text: String,
+    /// The modal shows the arrival's date as a UI line under the narrative (258, Matt's
+    /// amendment 8409: narrative carries no digits).
+    #[serde(default)]
+    pub arrival: bool,
 }
 
 /// A scene as the UI shows it: every text filled in.
@@ -140,6 +151,8 @@ pub struct SceneView {
     pub goal: String,
     /// The quest's picture stem, over the objective modal's text.
     pub picture: Option<String>,
+    /// The objective modal shows the arrival's date (`Objective::arrival`, 258).
+    pub arrival: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -220,14 +233,24 @@ impl Content {
                         })
                         .collect(),
                     quest: quest.to_string(),
-                    title: q.map_or(String::new(), |e| e.title.clone()),
+                    title: match &s.objective {
+                        Some(o) if !o.title.is_empty() => o.title.clone(),
+                        _ => q.map_or(String::new(), |e| e.title.clone()),
+                    },
                     summary: s
                         .objective
                         .iter()
-                        .flat_map(|o| o.paragraphs.iter().filter_map(|&n| self.passage(&o.quest, n)))
+                        .flat_map(|o| {
+                            if o.text.is_empty() {
+                                o.paragraphs.iter().filter_map(|&n| self.passage(&o.quest, n)).collect::<Vec<_>>()
+                            } else {
+                                o.text.split("\n\n").map(str::to_string).collect()
+                            }
+                        })
                         .collect(),
                     goal: q.map_or(String::new(), |e| e.goal.clone()),
                     picture: q.and_then(|e| e.picture.clone()),
+                    arrival: s.objective.as_ref().is_some_and(|o| o.arrival),
                 }
             })
             .collect()
@@ -294,7 +317,7 @@ impl Content {
             let q = self.event(&o.quest);
             need(q.is_some_and(|e| e.is_chain() && !e.goal.is_empty()), format!("{w}: objective {:?} is not a chain quest with a goal", o.quest));
             need(self.act_of(&o.quest) == Some(act), format!("{w}: objective {:?} is not in act {act}", o.quest));
-            need(!o.paragraphs.is_empty(), format!("{w}: an objective with no summary"));
+            need(o.paragraphs.is_empty() != o.text.is_empty(), format!("{w}: an objective's summary is its quest's paragraphs or its own text, one of them"));
             for &n in &o.paragraphs {
                 need(self.passage(&o.quest, n).is_some(), format!("{w}: no paragraph {n} in {:?}'s story", o.quest));
             }

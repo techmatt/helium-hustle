@@ -312,6 +312,9 @@ pub enum Trigger {
     /// Once the career flag is set and the chain quest `beside` is active or
     /// done (a side quest hangs beside it in the Story view).
     Flag { flag: String, beside: String },
+    /// Once the quest `after` is completed and a timeline has ended (Earth fell, or the
+    /// arrival was won outright) in the career (258: First Encounter, timeline 2's goal).
+    Fell { after: String },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -381,6 +384,11 @@ pub enum Condition {
     CalendarYear { year: i64 },
     /// An arrival's last wave was won: the mothership destroyed (232: a timeline ended `won`).
     BattleWon,
+    /// Earth's fleet strength estimate is at least `share` of the first arrival wave's
+    /// (258, docs/rules/arrival.md, *Fleet strength*).
+    FleetShare { share: Fx },
+    /// The arrival's wave `wave` was beaten, in this timeline or an earlier one.
+    WaveWon { wave: u32 },
     SwarmRepelled,
     /// The vault holds at least `amount` of the resource.
     VaultHolds { resource: String, amount: Fx },

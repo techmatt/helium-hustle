@@ -43,7 +43,22 @@ fn triggered(g: &GameState, e: &Event) -> bool {
         Trigger::QuestComplete { quest } => g.career.completed_quests.contains(quest),
         Trigger::BoredomPhase { phase } => g.run.boredom_phase >= *phase,
         Trigger::Flag { flag, beside } => g.career.flags.contains(flag) && quest_open_or_done(g, beside),
+        // A timeline ended, a fall or a won arrival: a timeline 1 won outright moves the
+        // chain on too (258's diff review).
+        Trigger::Fell { after } => g.career.completed_quests.contains(after) && !g.saga.history.is_empty(),
     }
+}
+
+/// Earth's falls this career: timelines ended `fell`.
+pub fn falls(g: &GameState) -> usize {
+    g.saga.history.iter().filter(|h| h.outcome == "fell").count()
+}
+
+/// The arrival's wave `wave` was beaten in this timeline or an ended one.
+fn wave_won(g: &GameState, wave: u32) -> bool {
+    let won = |f: &crate::state::WaveFight| f.wave == wave && f.outcome == "won";
+    g.saga.timeline.as_ref().is_some_and(|t| t.battle.fights.iter().any(won))
+        || g.saga.history.iter().any(|h| h.battles.iter().any(won))
 }
 
 /// The active quest: the first quest in file order not yet completed whose
@@ -115,6 +130,10 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
         Condition::CalendarYear { year } => super::timeline::year(r, g).is_some_and(|y| y >= *year),
         Condition::BattleWon => g.saga.history.iter().any(|h| h.outcome == "won"),
         Condition::SwarmRepelled => g.saga.repelled >= 1,
+        Condition::FleetShare { share } => {
+            super::scouts::fleet_strength(r, g) >= super::scouts::wave_strength(r, g, 1) * *share
+        }
+        Condition::WaveWon { wave } => wave_won(g, *wave),
         Condition::VaultHolds { resource, amount } => {
             g.saga.vault.get(resource).is_some_and(|v| v >= amount)
         }
@@ -165,6 +184,10 @@ pub fn progress(r: &Rules, g: &GameState, c: &Condition) -> Option<(Fx, Fx)> {
         Condition::VaultHolds { resource, amount } => {
             Some((g.saga.vault.get(resource).copied().unwrap_or(Fx::ZERO), *amount))
         }
+        Condition::FleetShare { share } => Some((
+            super::scouts::fleet_strength(r, g),
+            (super::scouts::wave_strength(r, g, 1) * *share).round_whole(),
+        )),
         _ => None,
     }
 }
@@ -203,6 +226,8 @@ pub fn kind(c: &Condition) -> &'static str {
         Condition::CalendarYear { .. } => "calendar_year",
         Condition::BattleWon => "battle_won",
         Condition::SwarmRepelled => "swarm_repelled",
+        Condition::FleetShare { .. } => "fleet_share",
+        Condition::WaveWon { .. } => "wave_won",
         Condition::VaultHolds { .. } => "vault_holds",
         Condition::SuperTimeline => "super_timeline",
         Condition::ProjectCompleted { .. } => "project_completed",
@@ -319,9 +344,17 @@ fn complete(g: &mut GameState, q: &Event) {
 
 /// The complete-quest cheat (`cheat.rs`): the active main quest starts (if it hadn't) and
 /// completes as in play, whether or not its condition holds; its sub-objectives latch as
-/// done. A `never` quest (the chain's end) is refused.
+/// done. A `never` quest (the chain's end) is refused. With none active while a `fell`
+/// quest waits for Earth's first fall (258: First Encounter), that one completes: the cheat
+/// skips the wait.
 pub(crate) fn force_complete(r: &Rules, g: &mut GameState) -> Result<(), String> {
-    let Some(q) = active_quest(g) else {
+    let waiting = || {
+        content().events.iter().filter(|e| e.is_chain()).find(|e| {
+            !g.career.completed_quests.contains(&e.id)
+                && matches!(&e.trigger, Trigger::Fell { after } if g.career.completed_quests.contains(after))
+        })
+    };
+    let Some(q) = active_quest(g).or_else(waiting) else {
         return Err("cheat: no active quest".into());
     };
     if matches!(q.condition, Condition::Never) {

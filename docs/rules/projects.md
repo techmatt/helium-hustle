@@ -126,7 +126,7 @@ capped at its resource's most); a project not open (or completed) makes it fail
 
 ## Content
 
-`content/projects.json`: 14 rows, all `timeline` (the Dyson Sphere among them: draft,
+`content/projects.json`: 15 rows, all `timeline` (the Dyson Sphere among them: draft,
 [timeline.md](timeline.md)), each with `scope`, `unlock`, `costs`,
 `rewards` (none repeats yet; no row has `min_days`); names and descriptions are the Godot
 placeholders but for the draft rows (049): Conditional Logic (1,000 credits and 500 science;
@@ -144,7 +144,10 @@ because the skilled player did not finish the Telescope reasonably easily in run
 ([rulings/projects.md](../rulings/projects.md)). Titanium, circuits and science sit under the
 sanity floor (twice the largest cost of that resource among Act 1's other projects), which
 for the Telescope is a reported check, not a bound. Progress carries across runs within a
-timeline. Blueprint Archive (draft: 2,000 credits and 300 science):
+timeline. **Artificial Cognition** (258, Act 2's economic goal, offered once quest 2.2 is
+active: 25,000 credits, 1,000 titanium, 1,000 circuits, 2,000 science, about 2.5 Telescopes):
+its first completion completes 2.2, whose `introspect` flag opens the Cortex for good
+([cortex.md](cortex.md)); rebuilt each timeline for `insight_yield_mult` ×1.25. Blueprint Archive (draft: 2,000 credits and 300 science):
 its `starting_research`
 reward has Basic and Advanced Blueprints bought from the start of every run of the timeline,
 and its `research_discount` (0.8, category Blueprints) makes every Blueprints item bought in

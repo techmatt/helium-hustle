@@ -361,6 +361,20 @@ pub fn coarse_hit(rules: &Rules, ship: &str, target: &str, beside: &[&str], comb
     per_second * combat_strength * seconds * vs * pairs
 }
 
+/// One unit's strength estimate (258; docs/rules/arrival.md, *Fleet strength*) at strength
+/// multiplier 1: `√(hull × fire a second)`, its fire counted as [`coarse_hit`] counts it
+/// (each attack's strength over its targets; repair none), no counters, pairs or reach. A
+/// side's strength multiplier scales hull and fire both, so the estimate by it once.
+pub fn unit_strength(rules: &Rules, id: &str) -> Fx {
+    let Some(d) = rules.def_index(id).map(|d| &rules.defs[d]) else { return Fx::ZERO };
+    let fire = d
+        .abilities
+        .iter()
+        .filter(|a| a.kind != AbilityKind::Repair)
+        .fold(Fx::ZERO, |sum, a| sum + a.strength.mul_ratio(1, i64::from(a.targets.max(1))));
+    (d.hull * fire).root()
+}
+
 /// A ship's full hull in a battle at `combat_strength`: its row's hull times it.
 pub fn full_hull(rules: &Rules, ship: &str, combat_strength: Fx) -> Fx {
     rules.def_index(ship).map_or(Fx::ZERO, |d| rules.defs[d].hull * combat_strength)

@@ -21,6 +21,8 @@ pub struct SagaView {
     /// The calendar year now, and the swarm's arrival year (`None` before the reveal).
     pub year: Option<i64>,
     pub arrival_year: Option<i64>,
+    /// The arrival's day in its year, 1-based (258: the Countdown's date line).
+    pub arrival_day: Option<u64>,
     /// The calendar's first year (every later timeline starts on its first day).
     pub start_year: i64,
     /// The year timeline 1's calendar starts in (Act 1, uncounted, spans the years before).
@@ -176,6 +178,10 @@ pub fn build(r: &Rules, g: &GameState) -> SagaView {
         days_left: s.timeline.as_ref().map(|t| t.arrival.saturating_sub(t.day)),
         year: timeline::year(r, g),
         arrival_year: s.timeline.as_ref().map(|t| timeline::year_of(r, t.arrival)),
+        arrival_day: s
+            .timeline
+            .as_ref()
+            .map(|t| t.arrival - timeline::day_of_year(r, timeline::year_of(r, t.arrival)) + 1),
         start_year: r.p.timeline.start_year,
         act2_year: r.p.timeline.act2_year,
         days_per_year: dpy,

@@ -78,6 +78,7 @@ pub(crate) const PROJECTS: &[&str] = &[
     "blueprint_archive",
     "conditional_logic",
     "deep_space_telescope",
+    "artificial_cognition",
     "lunar_cartography",
     "foundation_grant",
     "ai_consciousness",
@@ -90,7 +91,9 @@ pub(crate) const PROJECTS: &[&str] = &[
 /// Act-ending capstones (177), each with the quest it completes: while that quest
 /// is not yet done, funded before the other non-`run` projects, from what is on
 /// hand. A later timeline's rebuild is not one.
-pub(crate) const CAPSTONES: &[(&str, &str)] = &[("deep_space_telescope", "qdeep_space_telescope")];
+/// 258: Artificial Cognition, Act 2's economic goal (2.2), is funded the same way.
+pub(crate) const CAPSTONES: &[(&str, &str)] =
+    &[("deep_space_telescope", "qdeep_space_telescope"), ("artificial_cognition", "qartificial_cognition")];
 
 /// Whether project `id` is a capstone whose quest is still open.
 pub(crate) fn is_capstone(v: &View, id: &str) -> bool {
@@ -1103,6 +1106,7 @@ impl Agent for Author {
         self.projects(p);
         super::pick_cargo(p);
         super::hand_launch(p);
+        super::pick_branches(p);
         self.pads(p, target.as_deref());
         self.programs(p, target.as_deref(), gap);
         self.gap = gap;

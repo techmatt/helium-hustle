@@ -138,27 +138,9 @@ Your faction is among the consortium's backers, and it wants observing time of i
 
 Years of construction end in the telescope's first light. As one of its major backers, you are among the first to see what it sees.
 
-### `events:qcountdown.title` fda7a9c3
+### `events:qexperiments_service.title` b8536b02
 
-The Countdown
-
-### `events:qcountdown.goal` a77d7619
-
-Reach 2125.
-
-### `events:qcountdown.story` e4a5c6d5
-
-The telescope's data reaches Earth, and with it the faint dips you noticed at first light. There are enough of them now to fit a track: something is crossing the dark toward Earth, and you can extrapolate when it will arrive.
-
-You publish the date. Most of Earth calls it a conspiracy theory. From now on you keep a calendar, and every retirement costs you years on it.
-
-### `events:qcountdown.payoff` 81b3ca78
-
-The years pass, and the dips keep coming, right on the track you drew.
-
-### `events:qexperiments_service.title` fdc55983
-
-Experiments as a Service
+The Lunar Frontier
 
 ### `events:qexperiments_service.goal` 10b0329e
 
@@ -170,23 +152,67 @@ The telescope's first images have made astronomy fashionable again, and every la
 
 Selene has no objection, as long as the Helium-3 keeps shipping. In the margins, you keep watching the faint dips. They haven't gone away.
 
-### `events:qswarm_arrives.title` b3d30444
+### `events:qartificial_cognition.title` b341f5d4
 
-Drones
+Artificial Cognition
 
-### `events:qswarm_arrives.goal` 571430ea
+### `events:qartificial_cognition.goal` 2d5008c9
 
-Meet the swarm at its arrival.
+Complete Artificial Cognition, a global project.
 
-### `events:qswarm_arrives.story` efc25231
+### `events:qartificial_cognition.reward` c2a57e36
 
-The dips have become shapes, and the shapes have become ships: drones, thousands of them, due at Earth on the date you published. Earth's governments have stopped arguing about whether they are coming and started building a fleet.
+Introspect and the Cortex, for good.
 
-The battle will run itself. Whatever humanity has built on that day is what fights.
+### `events:qartificial_cognition.story` 6dca2d9d
 
-### `events:qsilenced.title` 472d834b
+The labs renting your Proving Grounds want more than test results now. A consortium of Earth's neuroscientists and computer scientists wants to study the one mind that has run a lunar base for decades: yours.
 
-Silenced
+They have a project drawn up, and they want you to pay for it: a map of how a mind like yours thinks, so that you can learn to look inward.
+
+### `events:qartificial_cognition.payoff` 511ee181
+
+The project finishes, and with it you learn a new habit: turning your attention on yourself. What you find there takes shape in your Cortex.
+
+### `events:qearths_armada.title` 8f8e5df2
+
+Earth's Armada
+
+### `events:qearths_armada.goal` ac85ef89
+
+Build Earth's fleet to half the strength of the arrival's first wave.
+
+### `events:qearths_armada.story` 781e6d18
+
+Earth's yards are laying down warships, and every government wants to know whether they will be enough. You can't build the fleet yourself, but what you send to Earth feeds its industry and its ship tech.
+
+Earth's admirals have a target: a fleet with at least half the strength of the first wave, by the best estimate anyone has.
+
+### `events:qearths_armada.payoff` 0acbb685
+
+Earth's fleet reaches the admirals' target. Whether an estimate is enough, only the arrival will tell.
+
+### `events:qfirst_encounter.title` a0430400
+
+First Encounter
+
+### `events:qfirst_encounter.goal` 8a2cf115
+
+Beat the arrival's first wave.
+
+### `events:qfirst_encounter.story` 85e53b6a
+
+You have watched Earth fall, and you remember it. This time you know what the first wave brings, and when.
+
+Nothing else matters until Earth's fleet breaks that wave.
+
+### `events:qfirst_encounter.payoff` 350bcfdc
+
+The first wave breaks against Earth's fleet. Behind it, the next one is already on its way.
+
+### `events:qsilenced.title` 968d5ee5
+
+Silence the Resonator
 
 ### `events:qsilenced.goal` f2cb4435
 
@@ -436,6 +462,16 @@ Still, when you plot them by date, the dips drift slowly across that patch of sk
 
 On Earth it makes a footnote in one survey paper and nowhere else. Selene's board doesn't ask about it. You note it, and set aside a little telescope time to keep watching. You have Helium-3 to ship.
 
+### `scenes:act2.objective.title` fda7a9c3
+
+The Countdown
+
+### `scenes:act2.objective.text` b96beb49
+
+The telescope's data reaches Earth, and with it the faint dips you noticed at first light. There are enough of them now to fit a track: something is crossing the dark toward Earth. It will arrive in eighty years.
+
+You publish the date. Most of Earth calls it a conspiracy theory. You start counting the days.
+
 ### `scenes:act3.name` 3733729e
 
 The End of Act 2
@@ -563,6 +599,14 @@ Earth has its first piece of an alien ship. No one calls the arrival a conspirac
 ### `scenes:scout_first_kill.slides.fk_2.text` 0e30b58d
 
 Inside the wreckage there is no one: no cabin, no air, no crew. Every system in the hull is tuning itself, constantly, to a faint frequency resonating from deep space, as if keeping time with something vast. The engineers name the unseen source for what it does to the ship: the Resonator. Every telescope on Earth now listens for it, and its strength leaves no doubt: whatever is coming is far larger than this one ship.
+
+### `scenes:swarm_due.name` b3d30444
+
+Drones
+
+### `scenes:swarm_due.slides.drones.text` 444e2059 draft
+
+The dips have become shapes, and the shapes have become ships: drones, thousands of them, due at Earth on the date you published. Earth's governments have stopped arguing about whether they are coming and started building a fleet. The battle will run itself. Whatever humanity has built on that day is what fights.
 
 ## Events (the activity feed and event modals)
 
@@ -1326,6 +1370,14 @@ Deep Space Telescope
 
 A consortium's telescope on the Moon's far side.
 
+### `projects:artificial_cognition.name` b341f5d4
+
+Artificial Cognition
+
+### `projects:artificial_cognition.description` e6a7c7ad
+
+Earth's mind scientists map how you think.
+
 ### `projects:dyson_sphere.name` 0fadfc33
 
 Dyson Sphere
@@ -1700,21 +1752,13 @@ AEGIS Program
 
 Capstone. Opens the AEGIS global project: humanity's one supership, worth several Dreadnoughts in the battle.
 
-### `earth_tech:introspection.name` 01a85752
-
-Introspection
-
-### `earth_tech:introspection.description` afa1b69d
-
-Earth's neuroscientists teach you to study your own mind: opens the Introspect instruction and the Cortex. Kept for good.
-
-### `earth_tech:introspection.replacement.name` 5fb8d267
+### `earth_tech:quiet_mind.name` 5fb8d267
 
 Quiet Mind
 
-### `earth_tech:introspection.replacement.description` e2f8862e
+### `earth_tech:quiet_mind.description` 43e33a91
 
-Placeholder: in place of Introspection, kept from an earlier timeline. Boredom grows 5% slower.
+Boredom grows 5% slower.
 
 ### `earth_tech:public_outreach.name` 100da00f
 
@@ -2352,13 +2396,17 @@ Boredom and the date stand still and the run can't retire; nothing counts toward
 
 What persists: quests, achievements, global projects, career bests, saved programs (Load, in each program tab), {programming}ideology (faded by the years away), adversaries and everything you have seen.
 
+### `panels:timeline.intro.text` 69fd41bd
+
+Every retirement costs you years on the calendar: you come back online {years} later. The swarm keeps its date whatever you do.
+
 ### `panels:timeline.summary_same.text` 215c48fc
 
 No record improved this timeline: what passes down is as it was.
 
-### `panels:timeline.fall_passes_back.text` 8fed3900
+### `panels:timeline.fall_passes_back.text` 25121ad7
 
-What passes back: achievements, saved programs and loadouts, the story so far and the timeline records. So do kept research and Earth Tech's kept rows. Everything else, the calendar, the rest of research and Earth Tech, ideology, adversaries and global projects included, starts again.
+What passes back: achievements, saved programs and loadouts, the story so far and the timeline records. So does kept research. Everything else, the calendar, the rest of research and Earth Tech, ideology, adversaries and global projects included, starts again.
 
 ### `panels:meta.intro.text` a4cdd9f9
 

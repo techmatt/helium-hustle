@@ -70,15 +70,15 @@ Three columns, a status bar:
   reopening its popup), Side Quests and Recent Activity, each fold with an unread count or
   progress (docs/rulings/story-ui.md, *Right panel*); at the foot the quest picture (else
   the horizon), Recent Activity filling the height above it (Show all).
-- **Bottom:** the calendar line ("Timeline 1 · 2125, day 354 · Run 5 · 74.0 years until
-  arrival"; before the reveal date and run), Boredom and Energy bars with their rates
+- **Bottom:** the calendar line ("Timeline 1 · 2125, day 354 · Run 5"; before the reveal date
+  and run; years until arrival only in Space and the Timeline view, 258), Boredom and Energy bars with their rates
   ("cap tomorrow" the day before a forced retirement); with Cheats on, the autoplayer's
   On/Off and Click through (`ui/Autoplay.tsx`, below).
 - **Takeover views** (`Takeover.tsx`, listed in `ui/App.tsx`): a large view over the middle
   and right columns, under a slim strip with the day, key resources and
   pause; the game runs on behind it. Esc or a nav tile closes one. Users: the Cortex
-  (`Cortex.tsx`; layout, decoration, CSS: `cortex*.ts`; its button shows once Earth Tech's
-  Introspection upgrade is reached), Earth Tech (`EarthTechView.tsx`, its nav tile), the
+  (`Cortex.tsx`; layout, decoration, CSS: `cortex*.ts`; its button shows once quest 2.2
+  Artificial Cognition is done), Earth Tech (`EarthTechView.tsx`, its nav tile), the
   Timeline (`TimelineView.tsx`, its nav tile), the Space screen (`SpaceView.tsx`, its nav
   tile; arrival waves in `ArrivalBattle.tsx`), the battle mock (`BattleView.tsx`, from
   Cheats; pauses the game) and

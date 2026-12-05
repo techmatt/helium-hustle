@@ -111,7 +111,8 @@ does nothing. Each formula is a placeholder, closed-form, its numbers params:
   of it ([cortex.md](cortex.md)).
 
 The view carries the year, the arrival year, the records and what each does, and the last
-end against the one before it with the records before and after it (the timeline summary).
+end against the one before it with the records before and after it (the timeline summary;
+its rows include the fleet's strength estimate as it met the arrival, 258).
 
 **The chronicle** (243, display only: no rule reads it; `crate::chronicle`). Each timeline
 records what the Timeline view draws ([../ui/timeline.md](../ui/timeline.md)), kept through
@@ -178,8 +179,9 @@ days out of the timeline's credits and investment records ([cheats.md](cheats.md
 
 Resources `tachyon`, `neodymium`, `dyson_material`; buildings Tachyon Condenser, Neodymium Mine, Dyson Foundry; the Novelty
 Simulation research and Distract command; the Dyson Sphere project; Act 2's quests 2.1 The
-Countdown (reach 2125), 2.2 Experiments as a Service (a Proving Grounds), 2.3 Drones (the swarm's
-arrival, `swarm_arrived`), 2.4 Silenced (`battle_won`: the mothership destroyed), then Acts 3 to 5's draft quests and the
+Lunar Frontier (a Proving Grounds), 2.2 Artificial Cognition (its project), 2.3 Earth's Armada
+(`fleet_share`), 2.4 First Encounter (after a fall, `wave_won`), 2.5 Silence the Resonator
+(`battle_won`: the mothership destroyed), then Acts 3 to 5's draft quests and the
 Epilogue ([../arc.md](../arc.md)); nav tiles `timeline`, `earth_lab`, `meta`, `vault`,
 `dyson`. Fixed in code (`timeline.rs`):
 `swarm_revealed`, `tachyon`, `dyson_sphere`, the `reset_plan` and `vault` flags and

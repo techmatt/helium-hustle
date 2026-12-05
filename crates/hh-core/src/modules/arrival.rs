@@ -21,7 +21,7 @@ use crate::fx::Fx;
 use crate::rules::Rules;
 use crate::state::{GameState, WaveFight};
 
-/// The career flag the swarm's arrival sets (kept through falls): 2.3 Drones' condition,
+/// The career flag the swarm's arrival sets (kept through falls; no quest reads it since 258),
 /// met whether Earth falls that day or holds.
 pub const ARRIVED_FLAG: &str = "swarm_arrived";
 

@@ -53,14 +53,12 @@ the arrival; a skilled player's Proving Grounds and labs in a good timeline 2 ad
 one track. Passive alone gives each open passive track `passive_per_day × days` by a day, the
 gap's days included, so by the arrival `passive_per_day × days_per_year × Y`, `Y` the
 timeline's years (timeline 1's from the reveal, a later one's from 2100): about 27% of a track
-in timeline 1 and 33% in a later one. Every track ends at its capstone (50,000, Fringe's too;
-Matt, 255). 255 scaled `passive_per_day` and every threshold by 50/84 (thresholds to the
-nearest 100), keeping the Proving Grounds' output, the funnel and the quests' Earth Tech made;
+in timeline 1 and 33% in a later one. Every track ends at its capstone (100,000, Fringe's too;
+Matt, 258: 255's 50,000 doubled with every threshold and `passive_per_day`, the Proving
+Grounds halved to 2 a day), keeping the funnel and the quests' Earth Tech made;
 Earth industry no longer reads the tracks ([scouts.md](scouts.md), *Production*). The second ship row of each track (Ranger, Dreadnought, Ark) lies
-past half the track. Introspection's threshold stays at or below `passive_per_day × (1 +
-gap_days)`, so passive alone reaches it before a timeline's second run (Matt, 237). Tests:
-`passive_alone_reaches_about_a_third_of_each_track_by_the_arrival`,
-`passive_alone_reaches_introspection_by_a_timelines_second_run`; timeline 1's own fleet at
+past half the track. Tests:
+`passive_alone_reaches_about_a_third_of_each_track_by_the_arrival`; timeline 1's own fleet at
 its arrival: `tests/arrival_read.rs` (on request, `HH_ARRIVAL_READ`).
 
 **The funnel** is a setting, `set_earth_tech_funnel {percent}`: 0 to 100 in steps of
@@ -70,7 +68,7 @@ science, 1:1, under the same source (the debug boost applies to it as to science
 50% the player's science income halves.
 
 **The Proving Grounds** (`proving_grounds`, opened by the Proving Grounds Charter research,
-250 science, shown from the reveal): a building that makes 4 Earth Tech and 0.5 credits a day
+250 science, shown from the reveal): a building that makes 2 Earth Tech and 0.5 credits a day
 (rent: the credit record's multiplier applies, as to every credit) for 3 energy, no science.
 It takes 8 land (most buildings take 1 to 2, a Launch Pad 4), and its price is flat (`cost_scaling` 1):
 the land it takes is its cost curve, at land's own price ([economy.md](economy.md)).
@@ -119,16 +117,15 @@ first (`timeline::on_retire`), before the gap moves the calendar. **The gap grow
 tracks** (232, parked P1): each of its days, before the calendar moves, every open passive
 track gains `passive_per_day`, project grants land, and rows its points reach are reached as usual; nothing is sent and
 nothing focused (no funnel, no Proving Grounds, no Focus: no run plays). A fall wipes it: points, reached rows and picks go with the timeline. The
-funnel setting, the ticks and what was seen are the mind's and stay. `forever` rows are kept
-through falls once reached: **Introspection** (Society's first row), whose `introspect` flag opens
-the Introspect command and the Cortex for good ([cortex.md](cortex.md)).
+funnel setting, the ticks and what was seen are the mind's and stay. A `forever` row would be
+kept through falls once reached; none is in content since 258 (the Cortex's unlock is quest
+2.2's project now, [cortex.md](cortex.md)), and Quiet Mind, Society's first row, is ordinary.
 
 **Replacement nodes** (237). A `forever` row may name a `replacement` (a node with its own id,
 name, description and effects). In a timeline later than the one the row was first reached in
 (the row kept, its reward held for the career) the row's place on its track shows the
 replacement instead: reached at the row's threshold, for the timeline (a fall wipes it), its
-effects held while reached. Introspection's is **Quiet Mind** (placeholder: boredom grows 5%
-slower).
+effects held while reached. No row names one now (258).
 
 ## Actions
 
@@ -143,7 +140,7 @@ slower).
 <!-- params:earth_tech -->
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
-| `passive_per_day` | 0.46 | 0 to 1000000 | Earth Tech each open track gains a day on its own. |
+| `passive_per_day` | 0.92 | 0 to 1000000 | Earth Tech each open track gains a day on its own. |
 | `funnel_step` | 10 | 1 to 100 | The funnel's step, in percent: its setting is a multiple of this, 0 to 100. |
 | `focus_per_rank` | 0.0025 | 0 to 1 | Focus: the share of passive redirected to the checked tracks per positive ideology rank, summed over the axes, on top of the Earth Tech record's base. |
 | `rationalist_active_per_rank` | 0.025 | 0 to 10 | Active (what the player sends) is multiplied by 1 plus this per positive Rationalist rank. |
@@ -154,9 +151,8 @@ slower).
 `content/earth_tech_tracks.json` (4 tracks), `content/earth_tech.json` (33 upgrades: Industry
 13 including Electrochemistry (opens the Fuel Cell Array, message 8082), two growth rows and
 its capstone,
-Space 9, Society 9 including Introspection and Boredom Dampers, Fringe 2; the six `*_yards`
-rows unlock warship types, the second of each track past its half; Introspection's
-replacement, Quiet Mind); the global projects Fringe Institute, AEGIS and Swarm Jammer; the
+Space 9, Society 9 including Quiet Mind and Boredom Dampers, Fringe 2; the six `*_yards`
+rows unlock warship types, the second of each track past its half); the global projects Fringe Institute, AEGIS and Swarm Jammer; the
 resource `earth_tech_points` (Earth Tech's stock, emptied each day), the Proving Grounds
 building and its Charter research.
 Fixed in code (`earth_tech.rs`): `earth_tech_points`; the view's Proving Grounds flow source;

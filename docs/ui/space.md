@@ -28,8 +28,10 @@ year; dropdown, 255: the base, the years' growth since 2100, the level multiplie
 total, then the growth a year now and the growth rows' multiplier), **Shipyards** (each keel:
 type, progress, ETA at today's output, so small and big ships show different ETAs; the
 sentence lists each open type's build time; the fleet as art by type; dropdown: the open
-types, the next keel), **Strength matchup** ("Our ships ×A · Swarm ×B", intel's rank, its bar and "+N a day
-from K scouts"; dropdown: ship tech's rows and intel's sources) and **Scouts here** (hull,
+types, the next keel), **Strength matchup** ("Our fleet N · Wave 1 ≈ M", the strength estimates of
+[rules/arrival.md](../rules/arrival.md), quest 2.3's measure; intel's rank, its bar and "+N a day
+from K scouts"; dropdown: how the estimate counts, our combat strength ×A, ship tech's rows
+and intel's sources) and **Scouts here** (hull,
 status, time until each teleports away; dropdown: the scouts gone). Nothing on it is an
 action. **Key beats** (`Beats.tsx`): a scout wave's coming, a wave closing, a launch and a
 battle starting show a banner across the top of every view (about 6 s or a click, three at

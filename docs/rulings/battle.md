@@ -101,13 +101,13 @@ battle model: [ui/battle.md](../ui/battle.md).
   shows both. X and Y are calibrated (no upgrades) to the arrival-wave ruling above.
   **The investment lever (Matt, Dec 5; message 8310):** X and Y stay the base (passive never
   wins wave 1); the Industry growth rows sit past passive's third of the track (about
-  17,000+), so only what HELIOS sends reaches them (or Focus, itself bought by sends' record
+  33,000+ since 258's doubled scale), so only what HELIOS sends reaches them (or Focus, itself bought by sends' record
   and ranks), and are strong enough to matter (×1.25
   to ×1.5 each, placeholders); likewise any ship tech row below the third. Bar: a skilled
   player investing in Industry and Space (funnel and Proving Grounds) beats timeline 2's
   wave 1 on roughly half of seeds, passive alone almost never; timeline 1 stays a loss.
-  *(defaults, 255)* Industrial Policy ×1.25 at 17,500 and Robotic Shipwrights ×1.25 at
-  24,000; Fire Control moved to 17,500. 255's fresh read (seeds 4013-4024): passive 0 of 12
+  *(defaults, 255; doubled by 258)* Industrial Policy ×1.25 at 35,000 and Robotic Shipwrights
+  ×1.25 at 48,000; Fire Control moved to 35,000. 255's fresh read (seeds 4013-4024): passive 0 of 12
   in both timelines; the investor 9 of 12 in timeline 2, and 1 of 12 in timeline 1 (open for
   Matt: "stays a loss").
 - **Earth ship tech (Matt, Dec 4; 250; [rules/scouts.md](../rules/scouts.md)).** A

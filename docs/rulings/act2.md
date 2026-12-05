@@ -92,7 +92,24 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   round it (drawn); new ships are built at Earth; the drift is drawn, not a rule.
 - **No Act 3+ draft in Act 2 (Matt, 2026-12-03; 219).** Acts 3 to 5's draft content stays out
   of Act 2's reach (the Chorus, a fifth Earth Tech track, is Act 3+: [earth-tech.md](earth-tech.md)).
-- **Act 2 alignment (Matt, 2026-12-02; 216).** Act 2's quests and [arc.md](../arc.md)'s rows
-  match the design doc's beats (2.1 The countdown to 2.11 Silenced, listed in
-  [storyline.md](../storyline.md)) as far as phase 1 builds them; a beat with no mechanic yet
-  stays a placeholder row marked unbuilt.
+- **Act 2 alignment (Matt, 2026-12-02; 216).** [arc.md](../arc.md) maps the design doc's
+  beats (2.1 The countdown to 2.11 Silenced, listed in [storyline.md](../storyline.md)) to
+  what phase 1 builds; a beat with no mechanic yet is marked unbuilt.
+- **Act 2's main quest line (Matt, Dec 5; 258).** It holds only what the player must achieve;
+  beats that come with time (the countdown, scouts, the arrival, Dr. Quinn's scenes) are
+  scenes and banners, never quests. The chain: **The Lunar Frontier** (a Proving Grounds),
+  **Artificial Cognition** (a global project, sized as a deliberate economic goal; its first
+  completion opens Introspect and the Cortex for good, replacing Earth Tech's Introspection
+  row; back every later timeline, rebuilt it boosts the Cortex: placeholder Insight +25%),
+  **Earth's Armada** (Earth's fleet strength a share of the first wave's: placeholder half),
+  **First Encounter** (beat wave 1; opens after the first fall, so timeline 2+'s goal),
+  **Silence the Resonator** (destroy the mothership; ends Act 2). **Fleet strength** shown is
+  an estimate (counters and pairs ignored): the Space screen's strength card "Our fleet N ·
+  Wave 1 ≈ M", the timeline summary the fleet's at the arrival. **The Countdown modal** (HELIOS's
+  voice) ends Act 2's opening scene; the rule that retirements cost years is the Timeline
+  view's text. Its narrative says "in eighty years" and the modal shows the date as a UI line
+  (amendment 8409: narrative carries no digits). *(defaults, 258)* Fleet strength: Σ √(hull ×
+  fire a second) a unit at its side's multiplier, wave 1 at today's intel with intel's extra
+  units; no main quest open between Earth's Armada and timeline 1's fall; quest ids
+  `qexperiments_service` and `qsilenced` kept, retitled; the Drones text a modal beat in 2199,
+  timeline 1; the +25% on every completion, the first's too.

@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **87** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **88** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -82,7 +82,7 @@ the page of the module that takes them (`crates/hh-core/src/action.rs` has them 
 ## Content
 
 `content/*.json`, embedded in `hh-core`: resources (17), buildings (20), commands (26),
-research (25), events (34: nineteen the quest chain, three side quests), projects (14),
+research (25), events (35: twenty the quest chain, three side quests), projects (15),
 achievements (6), rivals (4), Earth Tech upgrades (33, `earth_tech*.json`), the Cortex
 (`cortex*.json`), the UI's nav tiles (`nav.json`, 19: when each panel's tile
 shows; display only) and the acts (`acts.json`, 5: each act's name and opening chain quest,

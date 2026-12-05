@@ -23,6 +23,8 @@ export interface StoryPage {
   /** The quest's own one-line task (its goal), on its intro's last page (mechanics text,
    * shown apart from the paragraph). */
   task?: string;
+  /** An objective modal's arrival date line (258: Act 2's, a UI line, not narrative). */
+  arrival?: boolean;
   /** The quest's own reward, on its completion's last page (mechanics text). */
   reward?: string;
   /** A one-off event's effect, on its last page (mechanics text). */
@@ -135,7 +137,7 @@ export function projectPages(p: ProjectDoneView): StoryPage[] {
  * replaces that quest's intro. */
 export function scenePages(s: SceneView): StoryPage[] {
   const slides: StoryPage[] = s.slides.map((l) => ({ quest: s.id, title: l.title, kind: 'slide', text: l.text, picture: null, slide: l }));
-  const objective: StoryPage = { quest: s.quest, title: s.title, kind: 'story', text: s.summary.join('\n\n'), task: s.goal || undefined, picture: s.picture ?? null };
+  const objective: StoryPage = { quest: s.quest, title: s.title, kind: 'story', text: s.summary.join('\n\n'), task: s.goal || undefined, picture: s.picture ?? null, arrival: s.arrival || undefined };
   return [...slides, objective];
 }
 

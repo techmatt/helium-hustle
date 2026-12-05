@@ -26,10 +26,11 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   starting at 5% (placeholder, in config; later Earth Tech upgrades raise it).
   - *(default, 223)* "The best timeline's Insight" is the Insight held when it ended, the
     carried share included.
-- **The unlock (Matt; 224).** Introspection, a very early Society upgrade in Earth Tech
-  (about 50), kept through falls; once reached, Introspect is permanently active. On passive
-  alone it must come before a timeline's second run (the first run plus its gap) (Matt,
-  2026-12-04; 237, message 7660): lowered to 45 for that.
+- **The unlock (Matt, Dec 5; 258, replacing 224's Society row).** The first completion of the
+  Artificial Cognition global project (Act 2's quest 2.2) opens Introspect and the Cortex for
+  good, kept through falls. The project is back every later timeline; rebuilt, it boosts the
+  Cortex for that timeline (placeholder: Insight +25%). ([act2.md](act2.md), *Act 2's main
+  quest line*.)
 - **Shape (Matt).** The tree keeps the mock's shape and grammar (five sectors, forks, split
   "Pick one" sockets, bridges, end nodes granting Axioms, Grand Theorems bought with Axioms,
   story gates).
@@ -58,6 +59,6 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   titanium a rank, beside its +5% Solar Panel energy). Its grant is granted as starting
   credits are, not counted as credits earned (Matt, Dec 3; 234).
 - **The generalist (Matt: a plain rule with its reason).** *(default, 223)* Two rows in its
-  table: Introspect (once Earth Tech's Introspection opens it) on about a quarter of the
+  table: Introspect (once open) on about a quarter of the
   earning steps (3 beside the earner's 10), and points along Logic, Serenity, Logistics then Rhetoric, each to its end, with a
   Grand Theorem whenever its Axioms are free.

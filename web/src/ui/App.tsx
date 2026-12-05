@@ -40,7 +40,7 @@ import { Stats } from './Stats';
 import { Projects } from './Projects';
 import { Right } from './Right';
 import { Achievements, Story } from './Story';
-import { CalendarArrival, CalendarHead, calendarShown, Dyson, EndSummaryBody, MetaController, Vault } from './Saga';
+import { CalendarHead, CalendarRetire, calendarShown, Dyson, EndSummaryBody, MetaController, Vault } from './Saga';
 import { TakeoverView, useTakeoversChanged, type Takeover } from './Takeover';
 import { Scene } from './Scene';
 import { cortexTakeover } from './Cortex';
@@ -280,8 +280,9 @@ function StatusBar({ s }: { s: Store }) {
   const date = v.saga.timeline ? /^(\d+)(.*)$/.exec(calendarDateText(v.saga.timeline.day, v.saga.start_year, v.saga.days_per_year)) : null;
   return (
     <footer class="status">
-      {/* One line (249): "Timeline 1 · 2125, day 354 · Run 5 · 74.0 years until arrival"; the
-          timeline and arrival from Act 2 on (Saga.tsx), the date and run always. */}
+      {/* One line (249): "Timeline 1 · 2125, day 354 · Run 5" (258: no years until arrival); the
+          timeline from Act 2 on (Saga.tsx), the date and run always, the retire preview while
+          a Retire button is hovered. */}
       <span class={`status-when${shown ? ' revealed' : ''}`}>
         {shown && (
           <>
@@ -304,12 +305,7 @@ function StatusBar({ s }: { s: Store }) {
         <span id="run" class="status-run">
           Run {v.run}
         </span>
-        {shown && (
-          <>
-            <span class="status-sep"> · </span>
-            <CalendarArrival v={v} />
-          </>
-        )}
+        <CalendarRetire v={v} />
       </span>
       {/* Sandbox (256): shown whenever on, Cheats on or off. */}
       {v.sandbox && (
@@ -392,6 +388,11 @@ function StoryModal({ s }: { s: Store }) {
           ))
         )}
         {(p.reward || p.effect) && <Mechanics reward={p.reward} effect={p.effect} />}
+        {p.arrival && s.view.saga.arrival_year !== null && (
+          <div class="story-arrival" data-testid="story-arrival">
+            Arrival: {s.view.saga.arrival_year}, day {s.view.saga.arrival_day}
+          </div>
+        )}
         {p.task && (
           <div class="story-task">
             <Mechanics goal={p.task} />

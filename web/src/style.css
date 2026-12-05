@@ -404,10 +404,10 @@ ul.plain {
   text-overflow: ellipsis;
   font-variant-numeric: tabular-nums;
 }
-/* The calendar, one line (249): "Timeline 1 · 2125, day 354 · Run 5 · 74.0 years until
-   arrival" (before the reveal "Year 2, day 40 · Run 3"). A fixed width, as every slot: room
+/* The calendar, one line (249; no years until arrival since 258): "Timeline 1 · 2125, day
+   354 · Run 5" (before the reveal "Year 2, day 40 · Run 3"). A fixed width, as every slot: room
    for "Timeline 12 · 2199, day 365 · Run 99 · retire now: back online 2199" (the retire
-   hover's text in place of the arrival), "Year 100, day 365 · Run 99" before the reveal. */
+   hover's text added), "Year 100, day 365 · Run 99" before the reveal. */
 .status > .status-when {
   width: 190px;
   padding-right: 10px;
@@ -461,7 +461,7 @@ ul.plain {
   .status:has(> .autoplay) .status-rate {
     width: 132px;
   }
-  /* "Timeline 1 · 2125, day 354 · Run 12 · 74.0 years until arrival" whole (249: at 440 px
+  /* "Timeline 1 · 2125, day 354 · Run 12" whole (249: at 440 px
      the bars' labels were cut at 1280); a longer line (the retire hover, a super timeline)
      ends in an ellipsis. */
   .status > .status-when.revealed {
@@ -2269,6 +2269,11 @@ tr.is-new td:first-child {
 .quest-goal {
   color: var(--muted);
   margin-bottom: 4px;
+}
+/* Act 2's objective modal: the arrival's date, a UI line apart from the narrative (258). */
+.story-arrival {
+  margin: 10px 0 4px;
+  font-weight: 600;
 }
 /* A quest's mechanics text (common.tsx Mechanics; story-ui.md, *Quest mechanics text*): the UI
    font one size smaller on a faint warm tint, no border, each line led by its small muted

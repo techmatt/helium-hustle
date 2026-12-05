@@ -15,7 +15,7 @@ number (`git grep -n '\b1\.5\b'`).
 
 The acts are the design doc's five, by name (`content/acts.json`, display only: Story's
 chapter bands and the scene cards): Act 1 First Light (1.1), Act 2 The Arrival (2.1 The
-Countdown), Act 3 Convergence (3.1 Catastrophic Success), Act 4 The Vault (4.1 The Vault),
+Lunar Frontier), Act 3 Convergence (3.1 Catastrophic Success), Act 4 The Vault (4.1 The Vault),
 Act 5 Daybreak (5.1 Dyson Sphere). Act 2 follows the design doc's beats as far as phase 1
 (216) builds them; past it only the names do: the 042 quests are split across Acts 3-5 as
 placeholders (174).
@@ -89,8 +89,7 @@ aren't built yet):
 
 Act 2 starts when the Telescope (1.6) is finished. The design doc's beats are in
 [storyline.md](storyline.md); phase 1 (216) builds the loop's spine, and the beats with no
-mechanic yet are **unbuilt** rows. Quest numbers come from the chain, so beat 2.3 is quest
-2.2 and so on.
+mechanic yet are unbuilt. Quest numbers come from the chain, not the beats.
 
 **The calendar** ([rules/timeline.md](rules/timeline.md)). Finishing the Telescope starts
 it: timeline 1 runs from 2120 (Act 1, uncounted, spans 2100 to 2120), every later timeline
@@ -99,32 +98,40 @@ swarm arrives on a fixed date, the first day of 2200, the same every timeline: n
 pushes it. Nothing counts before the Telescope, so a player who never finishes it never
 reaches a timeline's end; the discovery is career-long, so every later timeline runs its
 calendar whether or not the Telescope (which a timeline's end takes) is rebuilt. From 2160
-the swarm's scouts come in waves and Earth builds warships to hunt them (2.5), its types
+the swarm's scouts come in waves and Earth builds warships to hunt them (beat 2.5), its types
 opened by Earth Tech. At the arrival the battle comes in three waves a year apart
 ([rules/arrival.md](rules/arrival.md); placeholders): Earth falls when its fleet is wiped out
 (the temporal reset, after which the timeline records pass down), and the mothership in the
 third wave destroyed ends the timeline too, the next one in Act 3 (Matt, message 7409).
 
-| Beat | Quest (id) | Condition | Opens | Status |
-|---|---|---|---|---|
-| 2.1 The countdown | 2.1 `qcountdown` | the calendar reaches 2125 (one retirement, or five years) | (the calendar and arrival date show from Act 2's start) | draft |
-| 2.2 Pressure valve | | | (no dedicated sink: upgrades strengthen Dream and the other boredom tools) | unbuilt |
-| 2.3 Experiments-as-a-service | 2.2 `qexperiments_service` | a Proving Grounds (its research, about 250 science) | (Earth Tech runs from Act 2's start: tracks, the funnel, upgrades; [rules/earth_tech.md](rules/earth_tech.md)) | draft |
-| 2.4 Know thyself | (no quest) | Earth Tech's Introspection (Society at 45) | Introspect, Insight and the Cortex ([rules/cortex.md](rules/cortex.md)); talents placeholders | draft |
-| 2.5 Scouts | (no quest) | the calendar reaches 2160: the first wave of scouts ([rules/scouts.md](rules/scouts.md)); First Contact's slides in timeline 1, a modal at every later wave | Earth's warship production, the Space screen, the Swarm card, intel | draft |
-| 2.6 Rules, not orders | | | (the control program: ruled Act 3 or later) | unbuilt |
-| 2.7 Drones | 2.3 `qswarm_arrives` "Drones" | the swarm arrives (2200, the flag `swarm_arrived`): wave 1, one point of a Scout, Lancers and Drones; no retirement from then on (a forced one brings the AI back online, no gap) | the arrival's waves, production and repair between them | draft |
-| 2.8 First fall | none | Earth's fleet wiped out in any wave: the fall; Dr. Quinn's first-fall scene (a modal at later falls), then the timeline summary | the temporal reset, the timeline records | draft |
-| 2.9 Packing light | | | (compression: ruled Act 3, as mothership tech) | unbuilt |
-| 2.10 The mothership | none | wave 2 beaten (a spread from 12 points); wave 3, down 3 vectors, carries the mothership (2202 in the placeholder spacing; the design's about 2205) | | draft |
-| 2.11 Silenced | 2.4 `qsilenced` | destroy the mothership (`battle_won`: a timeline ended `won`, the Act 2 ending scene) | Act 3, from the next timeline | draft |
+**The main quest line holds only what the player must achieve** (Matt, Dec 5; 258;
+[rulings/act2.md](rulings/act2.md)): beats that come with time (the countdown, scouts, the
+arrival, Dr. Quinn's scenes) are scenes and banners, never quests. The Countdown is Act 2's
+objective modal (its text has no date; the date is a UI line under it); the arrival's Drones
+text is a modal beat in 2199 (timeline 1). Fleet strength is an estimate
+([rules/arrival.md](rules/arrival.md), *Fleet strength*).
+
+| Quest (id) | Condition | Opens | Status |
+|---|---|---|---|
+| 2.1 The Lunar Frontier `qexperiments_service` | a Proving Grounds (its research, about 250 science) | (Earth Tech runs from Act 2's start: [rules/earth_tech.md](rules/earth_tech.md)) | draft |
+| 2.2 Artificial Cognition `qartificial_cognition` | the Artificial Cognition global project (an economic goal, about 2.5 Telescopes) | for good: Introspect, Insight and the Cortex ([rules/cortex.md](rules/cortex.md)); the project returns every timeline, +25% Insight while built | draft |
+| 2.3 Earth's Armada `qearths_armada` | Earth's fleet strength at half of wave 1's (at today's intel) | | draft |
+| 2.4 First Encounter `qfirst_encounter` | wave 1 beaten; opens only after Earth's first fall (timeline 1's is certain), so a later timeline's goal; until then no main quest is open | | draft |
+| 2.5 Silence the Resonator `qsilenced` | destroy the mothership (`battle_won`: a timeline ended `won`, the Act 2 ending scene) | Act 3, from the next timeline | draft |
+
+The design doc's beats (numbered as in [storyline.md](storyline.md), not as quests) as built: 2.2 Pressure valve, 2.6 Rules, not orders and 2.9 Packing
+light are unbuilt (no boredom sink; the control program and compression ruled Act 3 or
+later). 2.4 Know thyself is 2.2's project. 2.5 Scouts: from 2160 ([rules/scouts.md](rules/scouts.md)),
+First Contact's slides in timeline 1, a modal at every later wave. 2.7 Drones: the arrival
+(2200, flag `swarm_arrived`), no retirement from then on. 2.8 First fall: Dr. Quinn's scene,
+then the timeline summary. 2.10 The mothership: wave 3, down 3 vectors.
 
 ## Acts 3-5: unaligned with the design doc
 
 The 042 scaffolding: rough mechanics, placeholder numbers and art, and working-draft text
 (plain and short, in the story voice of rulings/story-ui.md), kept running so the
-autopilot reaches the ending. **Unaligned with the design doc.** Act 3 opens after 2.4
-Silenced: the next timeline after the mothership falls. The false victory's entangled swarm comes
+autopilot reaches the ending. **Unaligned with the design doc.** Act 3 opens after 2.5
+Silence the Resonator: the next timeline after the mothership falls. The false victory's entangled swarm comes
 sooner in later timelines (by `entangle_mult`); a super timeline's is its own
 `super_arrival_days`.
 

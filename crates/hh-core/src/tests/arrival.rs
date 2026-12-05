@@ -38,7 +38,7 @@ fn a_weak_fleet_is_wiped_out_in_wave_1_and_earth_falls() {
     let w = &end.battles[0];
     assert_eq!((w.wave, w.outcome.as_str(), w.ships_left), (1, "lost", 0));
     assert_eq!(w.start.ships.len(), 4);
-    assert!(g.career.flags.contains(arrival::ARRIVED_FLAG), "2.3 Drones' condition holds after the fall");
+    assert!(g.career.flags.contains(arrival::ARRIVED_FLAG), "the arrival's flag holds after the fall");
     assert!(!events::holds(&r, &g, "qsilenced", &Condition::BattleWon));
 }
 
@@ -197,4 +197,85 @@ fn the_waves_come_in_three_patterns() {
     assert_eq!(p, [Pattern::Point, Pattern::Spread, Pattern::Vectors]);
     let boss = cfg.enemies.iter().find(|e| e.boss).unwrap();
     assert!(cfg.waves.list[2].units.iter().any(|u| u.unit == boss.id), "the third carries the mothership");
+}
+
+/// The fleet strength estimate (258): each unit's √(hull × fire a second), summed, times its
+/// side's strength; wave 1's at today's intel with intel's extra units.
+#[test]
+fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
+    use crate::battle::{shipped, unit_strength};
+    use crate::modules::scouts;
+    let r = rules();
+    let mut g = revealed(&r, 3);
+    let b = shipped();
+    // A Cutter's one beam: √(300 × 60) = 134.16; a Lancer's √(270 × 30) = 90; a Drone's
+    // burst √(36 × 12) = 20.78; a scout, with no weapon, nothing.
+    assert_eq!(unit_strength(b, "cutter").floor_int(), 134);
+    assert_eq!(unit_strength(b, "lancer"), Fx::from_int(90));
+    assert_eq!(unit_strength(b, "scout"), Fx::ZERO);
+    assert_eq!(scouts::fleet_strength(&r, &g), Fx::ZERO, "no warships yet");
+    let w1 = scouts::wave_strength(&r, &g, 1);
+    let units: Fx = b.cfg.waves.list[0].units.iter().fold(Fx::ZERO, |s, u| s + unit_strength(b, &u.unit).mul_int(u.count.into()));
+    assert_eq!(w1, units.round_whole(), "rank 0: the wave's own units");
+    cheat(&r, &mut g, Cheat::Warships { count: 6 });
+    let t = g.saga.timeline.as_ref().unwrap();
+    let sum = t.swarm.ships.iter().fold(Fx::ZERO, |s, w| s + unit_strength(b, &w.kind));
+    assert_eq!(scouts::fleet_strength(&r, &g), (sum * scouts::combat_strength(&r, &g)).round_whole());
+    g.saga.timeline.as_mut().unwrap().swarm.intel = r.p.scouts.intel_per_rank.mul_int(2);
+    assert!(scouts::wave_strength(&r, &g, 1) > w1, "intel's extra units and strength raise it");
+    // Earth's Armada (2.3) holds at its share of wave 1's.
+    let armada = crate::content::content().event("qearths_armada").unwrap();
+    let Condition::FleetShare { share } = armada.condition else { panic!("2.3 reads the estimate") };
+    let met = scouts::fleet_strength(&r, &g) >= scouts::wave_strength(&r, &g, 1) * share;
+    assert_eq!(events::holds(&r, &g, &armada.id, &armada.condition), met);
+    cheat(&r, &mut g, Cheat::Warships { count: STRONG });
+    assert!(events::holds(&r, &g, &armada.id, &armada.condition), "a strong fleet passes half of wave 1");
+}
+
+/// Act 2's chain (258): after Earth's Armada nothing is open until Earth's first fall; then
+/// First Encounter, won by beating wave 1, and Silence the Resonator.
+#[test]
+fn first_encounter_opens_after_a_fall_and_completes_when_wave_1_is_beaten() {
+    let r = rules();
+    let mut g = revealed(&r, 3);
+    let chain = crate::content::content().events.iter().filter(|e| e.is_chain());
+    for e in chain.take_while(|e| e.id != "qfirst_encounter") {
+        g.career.completed_quests.insert(e.id.clone());
+    }
+    assert!(events::active_quest(&g).is_none(), "timeline 1: nothing open between 2.3 and the fall");
+    cheat(&r, &mut g, Cheat::Warships { count: 4 });
+    cheat(&r, &mut g, Cheat::ToArrival);
+    r.advance(&mut g, 1);
+    assert_eq!(events::falls(&g), 1);
+    assert_eq!(events::active_quest(&g).map(|e| e.id.as_str()), Some("qfirst_encounter"));
+    // Timeline 2: a strong fleet beats wave 1.
+    cheat(&r, &mut g, Cheat::Warships { count: STRONG });
+    cheat(&r, &mut g, Cheat::ToArrival);
+    r.advance(&mut g, 2);
+    assert!(g.career.completed_quests.contains("qfirst_encounter"), "wave 1 beaten");
+    assert_eq!(events::active_quest(&g).map(|e| e.id.as_str()), Some("qsilenced"));
+}
+
+/// A timeline 1 won outright (no fall) still moves the chain on: 2.4's trigger reads any
+/// ended timeline, and the won arrival completes 2.4 and 2.5 (258's diff review).
+#[test]
+fn a_timeline_1_won_outright_moves_the_chain_past_first_encounter() {
+    let r = rules();
+    let mut g = revealed(&r, 3);
+    let chain = crate::content::content().events.iter().filter(|e| e.is_chain());
+    for e in chain.take_while(|e| e.id != "qfirst_encounter") {
+        g.career.completed_quests.insert(e.id.clone());
+    }
+    cheat(&r, &mut g, Cheat::Warships { count: STRONG });
+    cheat(&r, &mut g, Cheat::ToArrival);
+    let mut days = 0;
+    while g.saga.history.is_empty() && days < 2000 {
+        r.advance(&mut g, 1);
+        days += 1;
+    }
+    assert_eq!(g.saga.history.last().map(|h| h.outcome.as_str()), Some("won"), "the arrival beaten");
+    assert_eq!(events::falls(&g), 0);
+    r.advance(&mut g, 2);
+    assert!(g.career.completed_quests.contains("qfirst_encounter"), "2.4 done without a fall");
+    assert!(g.career.completed_quests.contains("qsilenced"), "2.5 done: the Resonator destroyed");
 }

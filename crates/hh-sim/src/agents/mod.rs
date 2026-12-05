@@ -426,6 +426,20 @@ pub fn pick_cargo(p: &mut Player) {
     }
 }
 
+/// A reached "Pick one" Earth Tech branch holds its track's later rows until picked (255):
+/// the player takes each waiting branch's first part at once (258; free). Player strategy.
+pub fn pick_branches(p: &mut Player) {
+    let picks: Vec<Action> = hh_core::content::content()
+        .earth_tech
+        .iter()
+        .filter(|t| hh_core::modules::earth_tech::waiting(&p.session().state, t))
+        .filter_map(|t| t.parts.iter().flatten().next().map(|part| Action::EarthTechPick { upgrade: t.id.clone(), part: part.id.clone() }))
+        .collect();
+    for a in picks {
+        let _ = p.apply(&a);
+    }
+}
+
 /// Before Launch Full Pads opens (1.3 Full Load's completion), a player launches pads by
 /// hand from their cards: a full one, or one carrying what the active
 /// `launch_cargo` quest asks for (1.2's 20 titanium). Player strategy.

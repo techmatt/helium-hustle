@@ -578,6 +578,8 @@ export interface SceneView {
   summary: string[];
   goal: string;
   picture: string | null;
+  /** The objective modal shows the arrival's date as a UI line (258). */
+  arrival: boolean;
 }
 
 export interface AchievementView {
@@ -688,6 +690,8 @@ export interface TimelineEnd {
    * at the end, the swarm's intel rank and the strength it gave (225). */
   battles: WaveFight[];
   fleet: string[];
+  /** That fleet's strength estimate as it met the arrival (258). */
+  fleet_strength: Fx;
   intel_rank: number;
   swarm_strength: Fx;
   /** Its scouts, in the order they came. */
@@ -962,6 +966,8 @@ export interface SagaView {
   /** The calendar year now and the swarm's arrival year (null before the reveal: Act 1 has no calendar). */
   year: number | null;
   arrival_year: number | null;
+  /** The arrival's day in its year, 1-based (258: the Countdown's date line). */
+  arrival_day: number | null;
   /** The calendar's first year (every later timeline starts on it). */
   start_year: number;
   /** The year timeline 1's calendar starts in (Act 1 spans the years before). */
@@ -1018,7 +1024,7 @@ export interface View {
   earth_tech: EarthTechView | null;
   /** The swarm's scouts, intel and Earth's warships (225), from the career's first scout. */
   swarm: SwarmView | null;
-  /** The Cortex, once the `introspect` flag is set (Earth Tech's Introspection upgrade). */
+  /** The Cortex, once the `introspect` flag is set (quest 2.2 Artificial Cognition's first completion, 258). */
   cortex: CortexView | null;
   resources: ResourceView[];
   buildings: BuildingView[];
@@ -1317,6 +1323,10 @@ export interface SwarmView {
   ship_tech_parts: Part[];
   /** Human ships' combat strength: the battle config's times ship tech. */
   combat_strength: Fx;
+  /** Earth's fleet strength estimate and the arrival's first wave's at today's intel (258:
+   * counters and pairs ignored). */
+  fleet_strength: Fx;
+  wave1_strength: Fx;
   /** Intel the Swarm Jammer takes a day (0 unless complete). */
   jammer_per_day: Fx;
   /** What intel changes by in a day as things stand (252; the Jammer's take stops at 0). */

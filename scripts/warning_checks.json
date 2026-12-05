@@ -17,6 +17,11 @@
         "why": "a definition, not a tunable: the funnel is a percent of science income, 0 to 100"
       },
       {
+        "file": "crates/hh-core/src/view/projects.rs",
+        "literal": "100",
+        "why": "a definition, not a tunable: 2.3's fleet share shown as a percent (258)"
+      },
+      {
         "file": "crates/hh-core/src/battle/fleet.rs",
         "literal": "1000000000",
         "why": "a numeric guard, not a tunable: the production draw's weight times multiplier is capped far inside Fx's range"
