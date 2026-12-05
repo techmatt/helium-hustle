@@ -188,13 +188,13 @@ The battle will run itself. Whatever humanity has built on that day is what figh
 
 Silenced
 
-### `events:qsilenced.goal` 8cbdae63
+### `events:qsilenced.goal` f2cb4435
 
-Destroy the mothership.
+Destroy the Resonator.
 
-### `events:qsilenced.story` eb1dc6ff
+### `events:qsilenced.story` 13c3681c
 
-Behind the drones comes a mothership, and behind the mothership, nothing you can see yet. Until it falls, every timeline ends the same way: in the battle at the arrival.
+Behind the drones comes the Resonator, and behind the Resonator, nothing you can see yet. Until it falls, every timeline ends the same way: in the battle at the arrival.
 
 ### `events:qcatastrophic_success.title` 9d5b1392
 
@@ -440,9 +440,9 @@ On Earth it makes a footnote in one survey paper and nowhere else. Selene's boar
 
 The End of Act 2
 
-### `scenes:act3.slides.a2_end1.text` 3a96a056 draft
+### `scenes:act3.slides.a2_end1.text` f4e817e9 draft
 
-The mothership breaks apart over the Moon. What is left of the swarm scatters into the dark, and Earth's fleet comes home.
+The Resonator breaks apart over the Moon. What is left of the swarm scatters into the dark, and Earth's fleet comes home.
 
 ### `scenes:act3.slides.a2_end2.text` c46c6bad draft
 
@@ -520,21 +520,21 @@ You find Dr. Quinn on the forums again. She remains skeptical about your tempora
 
 First Contact
 
-### `scenes:scouts_first.slides.sc_1.text` 22a8fccc draft
+### `scenes:scouts_first.slides.sc_1.text` 32c5bbb3
 
-A ship nobody built drops out of empty space above Earth. It answers no hail, and it turns toward the cargo lanes.
+Forty years before your date, a crystalline ship nobody built drops out of empty space above Earth. It is small, and it is early: not the arrival you predicted, but something sent ahead of it.
 
-### `scenes:scouts_first.slides.sc_2.text` 697b7890 draft
+### `scenes:scouts_first.slides.sc_2.text` 068f531a
 
-It tears through a convoy of Earth's freighters and trade ships, then drifts on, unhurried. None of your launches were among them.
+It answers no hail. It seeks out every ship that comes near, and one by one their radios go quiet, then their reactors. Nothing is fired. The ships simply drift on, dark and dead, and the crystal moves on to the next.
 
-### `scenes:scouts_first.slides.sc_3.text` 73549592 draft
+### `scenes:scouts_first.slides.sc_3.text` 5e6b7268
 
-Earth's governments call it what it is: hostile. Within the month the first shipyards are laying down warships.
+The governments that laughed at your date now quote it. They argue over what the ship wants, and whether it can be reasoned with. Meanwhile, their engineers start drawing up warships, in case the aliens prove hostile.
 
-### `scenes:scouts_first.slides.sc_4.text` 1ec2fc55 draft
+### `scenes:scouts_first.slides.sc_4.text` 2de34db1
 
-It carries no weapons now. It watches where Earth's ships go and how they fight, and every day it stays, the swarm learns more.
+Earth tests it with everything it has, and nothing leaves a mark. All the while, the crystals across its hull pulse and sweep, mapping the planet below and sending what they see out into the dark.
 
 ### `scenes:scouts_return.name` 4b2ac0e4
 
@@ -548,9 +548,21 @@ The swarm's scouts are back, as you knew they would be. Earth calls them hostile
 
 More Scouts
 
-### `scenes:scouts_wave.slides.sc_wave.text` edcddda9 draft
+### `scenes:scouts_wave.slides.sc_wave.text` b029c7ea
 
-More of the swarm's scouts drop in round Earth. Every day one stays, the swarm learns more about how humanity fights.
+More of the swarm's scouts drop in round Earth. Each one watches, and reports home.
+
+### `scenes:scout_first_kill.name` ca910ce1
+
+The First Kill
+
+### `scenes:scout_first_kill.slides.fk_1.text` 38d88bd5
+
+Earth has its first piece of an alien ship. No one calls the arrival a conspiracy theory now: every nation is tracking it, and countdown clocks to twenty-two hundred hang in every square. For a few weeks nobody talks about anything else: we are not alone.
+
+### `scenes:scout_first_kill.slides.fk_2.text` 0e30b58d
+
+Inside the wreckage there is no one: no cabin, no air, no crew. Every system in the hull is tuning itself, constantly, to a faint frequency resonating from deep space, as if keeping time with something vast. The engineers name the unseen source for what it does to the ship: the Resonator. Every telescope on Earth now listens for it, and its strength leaves no doubt: whatever is coming is far larger than this one ship.
 
 ## Events (the activity feed and event modals)
 
@@ -2332,6 +2344,10 @@ No effect yet.
 
 Retiring ends this run: buildings, resources, research (but for items marked as kept) and every project's funding rates reset. The career keeps its bests, achievements, global projects, quests, saved programs, {programming}ideology (fading through the years away), adversaries and what you have seen. Boredom at its cap retires you anyway.
 
+### `panels:retirement.sandbox.text` 44042bc0
+
+Boredom and the date stand still and the run can't retire; nothing counts toward bests, timeline records or achievements. Switch it off to play on from here.
+
 ### `panels:retirement.summary_persists.text` ee61fb3d
 
 What persists: quests, achievements, global projects, career bests, saved programs (Load, in each program tab), {programming}ideology (faded by the years away), adversaries and everything you have seen.
@@ -2420,9 +2436,9 @@ No scout has come this timeline.
 
 +{per_day} a day: each scout here adds to it. A fall resets it.
 
-### `panels:space.between_waves.text` 69396ddc
+### `panels:space.between_waves.text` 9a9f8231
 
-No retirement now. Between waves every ship mends its whole hull in {repair}; the waves come {gap} apart. Earth falls if its fleet is wiped out; the mothership comes in wave {waves}.
+No retirement now. Between waves every ship mends its whole hull in {repair}; the waves come {gap} apart. Earth falls if its fleet is wiped out; the Resonator comes in wave {waves}.
 
 ### `panels:cortex.help.text` 47262ef5
 

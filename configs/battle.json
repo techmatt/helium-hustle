@@ -49,7 +49,7 @@
       { "kind": "burst", "strength": "12", "targets": 1, "reach": "40", "period": 2 } ] },
     { "id": "lancer", "name": "Lancer", "hull": "270", "speed": "75", "boss": false, "scout": false, "abilities": [
       { "kind": "beam", "strength": "30", "targets": 1, "reach": "160", "period": 1 } ] },
-    { "id": "mothership", "name": "Mothership", "hull": "2000", "speed": "40", "boss": true, "scout": false, "abilities": [
+    { "id": "mothership", "name": "Resonator", "hull": "2000", "speed": "40", "boss": true, "scout": false, "abilities": [
       { "kind": "beam", "strength": "60", "targets": 1, "reach": "280", "period": 1 },
       { "kind": "burst", "strength": "40", "targets": 6, "reach": "170", "period": 4 },
       { "kind": "missiles", "strength": "40", "targets": 8, "reach": "420", "period": 20 } ] },

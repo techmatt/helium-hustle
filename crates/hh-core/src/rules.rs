@@ -89,7 +89,13 @@ impl Rules {
         g.run.today = Default::default();
         // The stock as the day begins: the day's rate is the day's change.
         let start = g.run.resources.clone();
-        boredom::grow(self, g);
+        // Sandbox (`cheat.rs`) freezes boredom: no growth, no phase change, and its stock
+        // put back, whatever moved it, before the day's rate is taken.
+        let sandbox = g.run.sandbox;
+        let sources = sandbox.then(|| g.run.boredom_sources.clone());
+        if !sandbox {
+            boredom::grow(self, g);
+        }
         // Debug only: a no-op unless the cheat building was bought.
         crate::cheat::tick(g);
         programs::expire_overclocks(g);
@@ -102,14 +108,21 @@ impl Rules {
         projects::drain(self, g);
         shipments::tick(g);
         demand::bursts(self, g);
+        if let Some(sources) = sources {
+            crate::cheat::sandbox_hold(g, &start, sources);
+        }
         programs::note_day_net(g, &start);
         economy::clamp(self, g);
         events::check(self, g);
         achievements::check(g);
-        ideology::track(self, g);
+        if !sandbox {
+            ideology::track(self, g);
+        }
         cortex::promote(self, g);
         g.run.day += 1;
-        if boredom::at_cap(self, g) {
+        if sandbox {
+            g.run.sandbox_days += 1;
+        } else if boredom::at_cap(self, g) {
             career::retire(self, g, true);
         } else if g.run.retire_asked {
             // A program's `retire` line (programs.md, *Verbs*).

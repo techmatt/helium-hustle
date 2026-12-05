@@ -360,6 +360,14 @@ pub struct Run {
     /// absent from the JSON while none.
     #[serde(default, skip_serializing_if = "is_default")]
     pub cheat_buildings: u32,
+    /// Sandbox is on (`Cheat::Sandbox`, `cheat.rs`): boredom and the calendar are
+    /// frozen and nothing counts toward records. Absent while off.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub sandbox: bool,
+    /// Days this run played in Sandbox: boredom's clock leaves them out
+    /// (`boredom::clock`), and a run with any sets no career best. Absent while 0.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub sandbox_days: u64,
     /// Start-of-run Cortex talents paid this run: talent -> ranks paid (cortex.md: at
     /// most once a run). Absent while empty.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -679,7 +687,9 @@ impl GameState {
         *s = s.saturating_add(v);
         if resource == crate::modules::economy::CREDITS {
             self.run.stats.credits_earned = self.run.stats.credits_earned.saturating_add(v);
-            if let Some(t) = self.saga.timeline.as_mut() {
+            // The timeline's credits record counts nothing made in Sandbox (`cheat.rs`).
+            let counts = !self.run.sandbox;
+            if let Some(t) = self.saga.timeline.as_mut().filter(|_| counts) {
                 t.credits_earned = t.credits_earned.saturating_add(v);
             }
         }

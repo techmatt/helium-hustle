@@ -119,7 +119,7 @@ export function endedText(why: string | null): string | null {
     retired: 'Retired',
     forced_retirement: 'Boredom cap',
     fell: 'Earth fell',
-    won: 'Mothership destroyed',
+    won: 'Resonator destroyed',
     super: 'Super timeline',
     victory: 'Victory',
   };

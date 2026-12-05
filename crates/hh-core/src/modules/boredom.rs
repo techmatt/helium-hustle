@@ -126,12 +126,20 @@ pub fn escalation(r: &Rules, day: u64) -> Fx {
     r.p.boredom.escalation_per_year.pow_int(years_past_last_phase(r, day)).unwrap_or(Fx::MAX)
 }
 
-/// Today's growth rate (per day, after modifiers and escalation); zero before Burnout.
+/// Boredom's clock: the run's days less those played in Sandbox (`cheat.rs`), so a run
+/// switched out of Sandbox resumes boredom's phase and escalation where they froze. The
+/// phase, escalation and every view of them read this, never `run.day` itself.
+pub fn clock(g: &GameState) -> u64 {
+    g.run.day.saturating_sub(g.run.sandbox_days)
+}
+
+/// Today's growth rate (per day, after modifiers and escalation); zero before Burnout
+/// and in Sandbox.
 pub fn rate(r: &Rules, g: &GameState) -> Fx {
-    if !started(g) {
+    if !started(g) || g.run.sandbox {
         return Fx::ZERO;
     }
-    phase_rate(r, g, phase(r, g.run.day) as usize - 1)
+    phase_rate(r, g, phase(r, clock(g)) as usize - 1)
 }
 
 /// Phase `i`'s (0-based) growth a day under this run's multiplier, the last phase times its
@@ -140,15 +148,16 @@ pub fn phase_rate(r: &Rules, g: &GameState, i: usize) -> Fx {
     let rates = &r.p.boredom.phase_rates;
     let base = rates[i] * multiplier(r, g);
     if i + 1 == rates.len() {
-        base.checked_mul(escalation(r, g.run.day)).unwrap_or(Fx::MAX)
+        base.checked_mul(escalation(r, clock(g))).unwrap_or(Fx::MAX)
     } else {
         base
     }
 }
 
-/// The first step of each tick: the phase is set from the day and boredom grows.
+/// The first step of each tick: the phase is set from the day and boredom grows. In
+/// Sandbox neither moves (the tick skips this; `cheat::sandbox_hold`).
 pub fn grow(r: &Rules, g: &mut GameState) {
-    g.run.boredom_phase = phase(r, g.run.day);
+    g.run.boredom_phase = phase(r, clock(g));
     let v = rate(r, g);
     g.add(BOREDOM, v);
     g.track("growth", BOREDOM, v, Fx::ZERO);

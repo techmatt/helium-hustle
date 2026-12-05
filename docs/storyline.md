@@ -68,7 +68,7 @@ the first fall, where she sends the mind back (a modal at every later fall), and
 again (timeline 2; a one-slide short form from timeline 3). Story's Scenes replays the ones
 played ([rulings/story-ui.md](rulings/story-ui.md), *Big beats*). When each plays is its row's
 `trigger` in `content/scenes.json` (`year` with `timelines`, `fall` with `falls`, `scouts`
-with `waves`): the forum comes in 2140, not at the reveal.
+with `waves`, `scout_kills` with `kills`): the forum comes in 2140, not at the reveal.
 
 ## Persistence
 

@@ -368,7 +368,7 @@ export function Arrival({ f }: { f: BattleFrame }) {
   const ms = f.wave === f.waves;
   return (
     <div class={`battle-arrival${ms ? ' battle-arrival-ms' : ''}`} data-testid="battle-arrival">
-      <div class="battle-arrival-head">{ms ? 'The mothership' : `Wave ${f.wave}`}</div>
+      <div class="battle-arrival-head">{ms ? 'The Resonator' : `Wave ${f.wave}`}</div>
       <div>{f.wave_size} incoming</div>
     </div>
   );
@@ -395,7 +395,7 @@ export function Ending({ f, result }: { f: BattleFrame; result: BattleResult | n
         </>
       ) : (
         <>
-          <div class="battle-ending-head">Mothership destroyed</div>
+          <div class="battle-ending-head">Resonator destroyed</div>
           <div>
             Earth holds · {s} s · {f.units.filter((u) => DEFS[u[1]].human).length} of {f.ships_start} ships left
           </div>
@@ -421,7 +421,7 @@ export function Readouts({ f, start }: { f: BattleFrame; start: string[] }) {
     <div class="battle-read" data-testid="battle-read">
       <div class="battle-wave" data-testid="battle-wave">
         {f.wave === 0 ? 'Incoming' : `Wave ${f.wave} of ${f.waves}`}
-        {f.wave === f.waves && <span class="battle-ms-tag">mothership</span>}
+        {f.wave === f.waves && <span class="battle-ms-tag">Resonator</span>}
       </div>
       {f.wave > 0 && (
         <div class="battle-share">

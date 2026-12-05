@@ -6,7 +6,8 @@
 //! (boost, autopilot, cheat building, complete research, complete quest, and 232's debug
 //! timeline: warships and the jump to the arrival's eve) also mark it
 //! `accelerated`; the boost is read through
-//! [`boosted`] and the boredom multiplier, the cheat building through [`tick`].
+//! [`boosted`] and the boredom multiplier, the cheat building through [`tick`]. Sandbox
+//! (256) is a test mode, not an accelerator: [`sandbox_hold`].
 
 use crate::action::{Boost, Cheat};
 use crate::content::content;
@@ -149,6 +150,7 @@ pub fn apply(r: &Rules, g: &mut GameState, c: &Cheat) -> Result<(), String> {
             t.day = t.arrival - 1;
             g.accelerated = true;
         }
+        Cheat::Sandbox { on } => g.run.sandbox = *on,
     }
     g.cheated = true;
     Ok(())
@@ -174,6 +176,35 @@ pub fn tick(g: &mut GameState) {
     }
     let off = v.min(g.amount(BOREDOM).max(Fx::ZERO));
     g.consume(CHEAT_SOURCE, BOREDOM, off);
+}
+
+/// Sandbox (256, `Cheat::Sandbox`), a test mode for the base's economy alone. While
+/// `Run::sandbox` is on: boredom is frozen (the tick skips its growth and phase, and this
+/// puts its stock and its by-source tally back, so commands and relief don't move it either;
+/// no forced retirement) and its clock leaves the days out (`boredom::clock`); Insight is
+/// held too (Introspect, free with boredom held, would feed the timeline's Insight record);
+/// the calendar is frozen (`timeline::tick`: no scouts, waves, arrival, Earth industry or
+/// concern; Earth Tech's own growth pauses, what is sent still counts); retiring is refused
+/// (`career::retire_blocker`, so no autoplayer's stale-run retirement either); the best
+/// ideology ranks and scores don't move; and nothing counts toward the timeline's credits
+/// and investment records. A run with any Sandbox day earns no achievement and sets no
+/// best-run record ([`sandboxed`]).
+pub fn sandbox_hold(
+    g: &mut GameState,
+    start: &std::collections::BTreeMap<String, Fx>,
+    boredom_sources: std::collections::BTreeMap<String, Fx>,
+) {
+    for id in [BOREDOM, crate::modules::cortex::INSIGHT] {
+        let v = start.get(id).copied().unwrap_or(Fx::ZERO);
+        g.run.resources.insert(id.to_string(), v);
+    }
+    g.run.boredom_sources = boredom_sources;
+}
+
+/// This run was in Sandbox at some point (on now, or a day played in it): it earns no
+/// achievement and sets no best-run record (`achievements::earn`, `career::close_run`).
+pub fn sandboxed(g: &GameState) -> bool {
+    g.run.sandbox || g.run.sandbox_days > 0
 }
 
 /// `v` of `resource` made, times the debug boost (`research` for science,

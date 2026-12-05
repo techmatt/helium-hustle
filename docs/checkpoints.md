@@ -26,7 +26,7 @@ natively, with a save written:
   included: the Telescope is global), with the Telescope's four costs overridden.
 
 An override changes that one game only: it is a cheat in the game's own state and action
-list (`project_costs` sets `GameState::cost_overrides`, docs/rules/README.md, *Cheats*), so
+list (`project_costs` sets `GameState::cost_overrides`, docs/rules/cheats.md), so
 content and config are untouched and the game still replays from its seed.
 
 Files live in `web/public/checkpoints/` (served as `checkpoints/`; `index.json` lists them).

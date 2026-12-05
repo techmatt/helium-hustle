@@ -103,3 +103,19 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)).
 - **Research lasts a run or forever (Matt, Dec 4; message 8082).** No timeline-scoped research:
   kept research is eternal (the content check refuses a kept item that isn't). The Research
   header reads "Research resets each run; ∞ Kept research lasts forever." ([ui.md](ui.md)).
+- **Sandbox run (Matt, Dec 5; 256).** A cheats-only test mode for the base's economy on its
+  own, apart from the timeline's length; kept minimal. While on: boredom is frozen (no
+  burnout, no forced retirement); the calendar is frozen (the run's day counter goes on, the
+  date doesn't, so no scouts, waves, arrival, or Earth industry and concern changes, and
+  Earth Tech's passive growth pauses; what HELIOS sends still counts); the autoplayer's
+  stale-days retirement is off; nothing counts toward career bests, timeline records or
+  achievements. It applies to the current run at once; switching it off resumes normal play
+  from where you are. The toggle sits in a small "Test modes" box on the Retirement page,
+  shown only with cheats on; while on, the bottom bar shows a clear SANDBOX tag. *Defaults
+  (256):* no retiring while on (switch it off first); Sandbox days don't count on boredom's
+  clock, so it resumes in the phase it froze in; a run with any Sandbox day earns no
+  achievement and sets no best-run record (the best ideology ranks, which gate quests, track
+  again once off); sends count toward the timeline's Earth Tech made; boredom's stock is held
+  exactly (commands and Dream don't move it), and Insight with it; turning Cheats off leaves
+  Sandbox on, tag showing.
+  Rules: [rules/cheats.md](../rules/cheats.md).

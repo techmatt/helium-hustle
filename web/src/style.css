@@ -426,6 +426,16 @@ ul.plain {
 .status-run {
   color: var(--muted);
 }
+/* Sandbox on (256): a tag no one misses, its own slot. */
+.status > .status-sandbox {
+  padding: 1px 8px;
+  border-radius: 4px;
+  background: var(--neg);
+  color: var(--on-neg);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
 .status > .status-label {
   width: 60px;
   text-align: right;
@@ -1950,6 +1960,22 @@ tr.is-new td:first-child {
 .badge-reward {
   font-size: 12px;
   color: var(--muted);
+}
+/* The Retirement page's Test modes box (256, cheats only). */
+.test-modes {
+  margin-top: 16px;
+  padding: 8px 12px;
+  border: 1px dashed var(--btn-line);
+  border-radius: 6px;
+  max-width: 520px;
+}
+.test-modes h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+.test-modes p {
+  margin: 4px 0 0;
+  font-size: 13px;
 }
 .confirm {
   display: flex;

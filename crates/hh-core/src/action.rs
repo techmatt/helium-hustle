@@ -89,7 +89,7 @@ pub enum Cheat {
     /// Marks a jump of `days` days; the client then advances them as usual,
     /// so a replay plays them like any others.
     JumpAhead { days: u32 },
-    /// An accelerator (`cheat.rs`, docs/rules/README.md *Cheats*): sets the
+    /// An accelerator (`cheat.rs`, docs/rules/cheats.md): sets the
     /// career's debug boost. Each factor multiplies for the rest of the career
     /// (1 is off): `production` every resource made but science (buildings,
     /// commands, launch payouts), `research` science made, `boredom` boredom
@@ -125,6 +125,10 @@ pub enum Cheat {
     /// Moves the calendar to the arrival's eve (232, a debug timeline), nothing played in
     /// between; the swarm comes the next day. Needs a timeline before its arrival.
     ToArrival,
+    /// Switches Sandbox on or off for the current run, at once (256, `cheat::sandbox_hold`):
+    /// while on, boredom and the calendar are frozen, the run can't retire, and nothing
+    /// counts toward career bests, timeline records or achievements.
+    Sandbox { on: bool },
 }
 
 /// The career's debug boost (`Cheat::Boost`): factors, 1 = off.

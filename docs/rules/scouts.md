@@ -131,7 +131,9 @@ from then on.
 
 **Story.** A `scouts` scene trigger (`content/scenes.json`, as 215's year and fall beats) fires
 once a wave: timeline 1's first wave plays the First Contact slides, which end on the Space
-screen; every later wave, in any timeline, a modal. Their text is draft (`"draft": true`), awaiting Matt's prose.
+screen; every later wave, in any timeline, a modal (The Scouts Return's still draft). A
+`scout_kills` trigger fires once a scout destroyed: timeline 1's first plays The First
+Kill, which names the swarm's mothership the Resonator.
 
 ## Actions
 
@@ -177,6 +179,6 @@ None: scouts, production and targeting run on their own.
 `configs/battle.json`: the `scout` and `surveyor` enemy rows and `warships` (combat
 strength, each type's build days, the start's types, the production draw's placeholder
 weights);
-`content/scenes.json`: `scouts_first`, `scouts_return`, `scouts_wave`; `content/nav.json`: the
+`content/scenes.json`: `scouts_first`, `scouts_return`, `scouts_wave`, `scout_first_kill`; `content/nav.json`: the
 `space` tile. Fixed in code (`scouts.rs`): the `scouts_seen` flag, home at the origin, and a
 point's 64 draws (a search bound).

@@ -48,6 +48,9 @@ pub enum SceneTrigger {
     /// A wave of the swarm's scouts comes (225), the wave counted within `waves` (1: the
     /// timeline's first) in a timeline numbered within `timelines`.
     Scouts { waves: Span, timelines: Span },
+    /// Earth destroys a scout, the kill counted within `kills` (1: the timeline's first) in
+    /// a timeline numbered within `timelines`.
+    ScoutKills { kills: Span, timelines: Span },
 }
 
 /// A range of counts from 1: `from` to `to` inclusive, open-ended without `to`.
@@ -260,6 +263,9 @@ impl Content {
                 Some(SceneTrigger::Fall { falls }) => need(span_ok(falls), format!("{w}: a fall trigger's falls run from 1, `to` not before `from`")),
                 Some(SceneTrigger::Scouts { waves, timelines }) => {
                     need(span_ok(waves) && span_ok(timelines), format!("{w}: a scouts trigger's waves and timelines run from 1, `to` not before `from`"));
+                }
+                Some(SceneTrigger::ScoutKills { kills, timelines }) => {
+                    need(span_ok(kills) && span_ok(timelines), format!("{w}: a scout kills trigger's kills and timelines run from 1, `to` not before `from`"));
                 }
                 None => {}
             }

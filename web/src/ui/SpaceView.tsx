@@ -164,7 +164,7 @@ function Countdown({ sw, v }: { sw: SwarmView; v: View }) {
   const more = (
     <>
       <div>
-        The swarm arrives in {v.saga.arrival_year} in {b.waves} waves; the mothership comes in the last. Earth falls if its fleet is wiped out.
+        The swarm arrives in {v.saga.arrival_year} in {b.waves} waves; the Resonator comes in the last. Earth falls if its fleet is wiped out.
       </div>
       <div class="muted">
         This timeline: {sw.arrived} scouts came in {sw.waves} {sw.waves === 1 ? 'wave' : 'waves'}, {sw.destroyed} destroyed, {sw.escaped}{' '}

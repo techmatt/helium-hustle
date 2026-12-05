@@ -135,3 +135,7 @@ battle model: [ui/battle.md](../ui/battle.md).
   *(defaults, 250)* A banner stays about 6 seconds or until clicked, three at most; a wave
   closes when its last scout is gone (destroyed or teleported away); the cheats menu's battle
   mock keeps its own panel.
+- **The Resonator (Matt, Dec 5; 256, parked P1).** The swarm's mothership is named the
+  Resonator everywhere the game names it (its ship name, the quest, the scenes, the Space and
+  battle screens); The First Kill scene (timeline 1's first scout destroyed) names it. Code
+  ids stay `mothership`.

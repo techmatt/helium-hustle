@@ -145,6 +145,9 @@ once quest 1.6 is done) opens a command whose flat boredom is −10, so each run
 boredom off (never below zero) for 200 credits; like an effect command it needs its full
 cost.
 
+The Sandbox cheat freezes the date while on, Earth Tech's own growth with it, and keeps its
+days out of the timeline's credits and investment records ([cheats.md](cheats.md)).
+
 ## Actions
 
 `set_reset_plan {program, loadout | null}`, `deposit {resource}`, `begin_super_timeline`. Any non-cheat action also stamps `Run.last_order`.

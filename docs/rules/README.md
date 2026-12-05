@@ -46,7 +46,8 @@ One tick is one in-game day. Each tick, in this order (`Rules::tick`, `rules.rs`
    clears (economy; display only).
 2. **Boredom** grows by the phase rate, escalated past the last phase (boredom); then the
    debug **cheat building**, if
-   bought, makes and relieves (*Cheats*).
+   bought, makes and relieves ([cheats.md](cheats.md); Sandbox freezes boredom and the
+   calendar there).
 3. **Overclocks** past their last day expire (programs).
 4. **Adversaries**: each pressure decays and one entity may arrive or drift away
    (attention), then **demand** decays its forces and is set for the day (demand).
@@ -163,32 +164,7 @@ disclosure (`visible` flags, nav tiles); the "new" markers are the UI's own, not
 
 ## Cheats
 
-The cheats are actions (`Action::Cheat`, `cheat.rs`), so a cheated game replays exactly
-(the web debug menu offers the cheat building, Set current quest and the checkpoints; the
-rest are for tests and the browser scripts, web/README.md): **grant** adds to a resource up to its cap (not processors or boredom),
-**set boredom** sets it up to its cap (at the cap the run retires on the next tick), and
-**jump ahead** marks a jump whose days then pass as usual, **complete research** finishes
-every research item not done this run (free; known to the career as if bought, so later
-runs see it), **complete quest** completes the active main quest as play would (its
-unlocks and rewards, its condition unmet; the Epilogue is refused), **project costs** sets a
-project's costs for the rest of the career in place of its row's (state `cost_overrides`,
-absent while empty; a debug checkpoint's override, [checkpoints.md](../checkpoints.md)), and the **cheat building** (1 credit, `Run`'s `cheat_buildings`, absent while
-0, gone at retirement) adds per copy, unboosted, 1000 credits a day and 10 a day to every
-other resource the Resources panel shows (but land, processors and boredom) and takes 10
-a day off boredom, down to 0 (`cheat::tick`, after boredom grows). The **debug timeline**
-(232; each needs a timeline and sets `accelerated`): **warships** adds `count` ships drawn from every
-type (production's draw) at full hull (and `scouts_seen`, for the Space screen), and **to arrival** moves the calendar to the arrival's eve.
-Its numbers are debug constants in
-`cheat.rs`, not config; the UI offers it only while Cheats are on. Any cheat sets the
-state's `cheated` mark for good (absent from an honest game's JSON; shown only in the
-debug info); no rule reads it.
-
-Two cheats are **accelerators**, debug-only, for zooming a career through the arc
-([simulator.md](../simulator.md#accelerators)). **Boost** sets the career's factors (1 is
-off; state `boost`, absent until set): `production` multiplies every resource made but
-science (buildings, commands, launch payouts: one place, `GameState::produce`), `research`
-science made, `boredom` boredom's growth (the boredom multiplier). **Autopilot** marks
-where a sim player took over toward a target; its actions follow as any others. Either
-also sets `accelerated` (absent while false), which `hh-sim vs-human` refuses; so do the
-cheat building and complete research and quest. No honest
-game, the golden or a report uses a cheat, so none moves `RULES_REVISION`.
+Debug actions (`Action::Cheat`, `cheat.rs`), offered only while Cheats are on, among them
+the accelerators and Sandbox (a test mode that freezes boredom and the calendar): their own
+page, [cheats.md](cheats.md). No honest game, the golden or a report uses a cheat, so none
+moves `RULES_REVISION`.

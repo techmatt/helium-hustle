@@ -519,6 +519,8 @@ pub struct View {
     pub accelerated: bool,
     /// The debug boost now, if set.
     pub boost: Option<crate::action::Boost>,
+    /// Sandbox is on (`Cheat::Sandbox`): the bottom bar's SANDBOX tag, with Cheats on or off.
+    pub sandbox: bool,
     /// The debug cheat building (`Cheat::CheatBuilding`); the client shows it
     /// only while its Cheats are on.
     pub cheat_building: CheatBuildingView,
@@ -731,6 +733,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
         cheated: g.cheated,
         accelerated: g.accelerated,
         boost: g.boost,
+        sandbox: g.run.sandbox,
         cheat_building: CheatBuildingView {
             owned: g.run.cheat_buildings,
             cost: Fx::from_int(crate::cheat::CHEAT_BUILDING_COST),
@@ -792,9 +795,9 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
             amount: g.amount(economy::BOREDOM),
             cap: boredom::cap(r, g),
             rate: boredom::rate(r, g),
-            phase: boredom::phase(r, g.run.day),
+            phase: boredom::phase(r, boredom::clock(g)),
             phases: r.p.boredom.phase_days.len() as u32,
-            escalation: boredom::escalation(r, g.run.day),
+            escalation: boredom::escalation(r, boredom::clock(g)),
             sources: boredom_sources(g),
         },
         days_per_year: r.p.economy.days_per_year,

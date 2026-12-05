@@ -1,0 +1,65 @@
+# Cheats
+
+Split from [README.md](README.md) (256). Debug actions, none of them a rule a player meets;
+the UI offers them only while Cheats are on (Options).
+
+The cheats are actions (`Action::Cheat`, `cheat.rs`), so a cheated game replays exactly
+(the web debug menu offers the cheat building, Set current quest and the checkpoints; the
+Retirement page's Test modes box, Sandbox; the rest are for tests and the browser scripts,
+web/README.md): **grant** adds to a resource up to its cap (not processors or boredom),
+**set boredom** sets it up to its cap (at the cap the run retires on the next tick), and
+**jump ahead** marks a jump whose days then pass as usual, **complete research** finishes
+every research item not done this run (free; known to the career as if bought, so later
+runs see it), **complete quest** completes the active main quest as play would (its
+unlocks and rewards, its condition unmet; the Epilogue is refused), **project costs** sets a
+project's costs for the rest of the career in place of its row's (state `cost_overrides`,
+absent while empty; a debug checkpoint's override, [checkpoints.md](../checkpoints.md)), and the **cheat building** (1 credit, `Run`'s `cheat_buildings`, absent while
+0, gone at retirement) adds per copy, unboosted, 1000 credits a day and 10 a day to every
+other resource the Resources panel shows (but land, processors and boredom) and takes 10
+a day off boredom, down to 0 (`cheat::tick`, after boredom grows). The **debug timeline**
+(232; each needs a timeline and sets `accelerated`): **warships** adds `count` ships drawn from every
+type (production's draw) at full hull (and `scouts_seen`, for the Space screen), and **to arrival** moves the calendar to the arrival's eve.
+Its numbers are debug constants in
+`cheat.rs`, not config. Any cheat sets the
+state's `cheated` mark for good (absent from an honest game's JSON; shown only in the
+debug info); no rule reads it.
+
+Two cheats are **accelerators**, debug-only, for zooming a career through the arc
+([simulator.md](../simulator.md#accelerators)). **Boost** sets the career's factors (1 is
+off; state `boost`, absent until set): `production` multiplies every resource made but
+science (buildings, commands, launch payouts: one place, `GameState::produce`), `research`
+science made, `boredom` boredom's growth (the boredom multiplier). **Autopilot** marks
+where a sim player took over toward a target; its actions follow as any others. Either
+also sets `accelerated` (absent while false), which `hh-sim vs-human` refuses; so do the
+cheat building and complete research and quest. No honest
+game, the golden or a report uses a cheat, so none moves `RULES_REVISION`.
+
+## Sandbox
+
+**Sandbox** (256, `sandbox {on}`; ruling: [rulings/game.md](../rulings/game.md), *Sandbox
+run*) is a test mode for the base's economy on its own, apart from the timeline's length.
+It switches at once, on the current run (`Run`'s `sandbox`, absent while off); switched off,
+play goes on from where it stands. It is no accelerator. While it is on:
+
+- **Boredom is frozen.** The day skips its growth and phase step, and its stock (and its
+  by-source tally) is put back before the day's rate is taken, so commands, Dream and the
+  cheat building don't move it either; no phase event fires (Burnout included) and the cap
+  retires nothing. Insight is held the same way (Introspect, free with boredom held, would
+  otherwise feed the timeline's Insight record).
+  Boredom's clock (`boredom::clock`) is the run's day less its Sandbox days (`sandbox_days`,
+  absent while 0), so the phase and escalation resume where they froze.
+- **The calendar is frozen.** The run's day goes on; the timeline's date doesn't, so no
+  scouts, waves, arrival, Earth industry or concern change (`timeline::tick` stops after
+  Earth Tech's day). Earth Tech's own growth (passive and projects) pauses, and its view
+  shows none; what HELIOS sends still counts, toward the tracks and the timeline's Earth
+  Tech made. The Space view's per-day rates (intel, concern, keels) still show what a
+  running calendar would do.
+- **The run can't retire** (`career::retire_blocker`: the Retire button, a program's
+  `retire` line, so no autoplayer's stale-run retirement either).
+- **Nothing counts toward records:** the timeline's credits earned and Fund investment (its
+  records) don't grow, nor the best ideology ranks and scores (they track again once it is
+  off: quests and projects read them). A run with any Sandbox day earns no achievement and
+  sets no best-run record (best run days, credits and shipments, peak power;
+  `cheat::sandboxed`), even after it is switched off; its lifetime totals still count.
+
+The bottom bar shows a SANDBOX tag while it is on, with Cheats on or off.

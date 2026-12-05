@@ -21,7 +21,12 @@ impl Params {
     }
 }
 
+/// Every achievement is earned here; none in a run with Sandbox days (`cheat::sandboxed`:
+/// its stock and totals were built off the clock).
 fn earn(g: &mut GameState, a: &Achievement) {
+    if crate::cheat::sandboxed(g) {
+        return;
+    }
     if g.career.achievements.insert(a.id.clone()) {
         g.note("achievement", &a.id);
     }

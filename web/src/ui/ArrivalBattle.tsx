@@ -188,7 +188,7 @@ export function ArrivalBattle({
               {waves > 0 ? (
                 <>
                   This is wave {fight.wave} of {waves}
-                  {fight.wave === waves ? ': the mothership' : ''}.
+                  {fight.wave === waves ? ': the Resonator' : ''}.
                 </>
               ) : (
                 <>This is wave {fight.wave}.</>
@@ -216,7 +216,7 @@ export function ArrivalBattle({
           {f && <Arrival f={f} />}
           {f?.outcome && (
             <div class={`space-result space-result-${f.outcome}`} data-testid="battle-ending">
-              <div class="space-result-head">{lost ? 'Earth falls' : last ? 'Mothership destroyed' : `Wave ${fight.wave} beaten`}</div>
+              <div class="space-result-head">{lost ? 'Earth falls' : last ? 'Resonator destroyed' : `Wave ${fight.wave} beaten`}</div>
               <div>
                 {year} ·{' '}
                 {lost

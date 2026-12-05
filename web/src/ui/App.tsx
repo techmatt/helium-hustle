@@ -311,6 +311,12 @@ function StatusBar({ s }: { s: Store }) {
           </>
         )}
       </span>
+      {/* Sandbox (256): shown whenever on, Cheats on or off. */}
+      {v.sandbox && (
+        <span class="status-sandbox" data-testid="sandbox-tag" title="Sandbox run: boredom and the date are frozen (Retirement, Test modes)">
+          SANDBOX
+        </span>
+      )}
       <span class="status-label">Boredom</span>
       <BoredomBar v={v} />
       <span class="status-rate">
@@ -478,7 +484,7 @@ function TimelineSummary({ s }: { s: Store }) {
         ) : sum.end.outcome === 'won' ? (
           // 232 (Matt, message 7409): the mothership's fall ends the timeline too.
           <p>
-            Earth's fleet destroyed the mothership. Your mind went back to its first moment all the same: timeline {sum.end.number + 1} begins in{' '}
+            Earth's fleet destroyed the Resonator. Your mind went back to its first moment all the same: timeline {sum.end.number + 1} begins in{' '}
             {v.saga.start_year}, and the swarm will arrive in {v.saga.arrival_year} again.
           </p>
         ) : (

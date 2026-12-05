@@ -552,11 +552,13 @@ export interface Span {
 }
 
 /** When a big beat plays (hh-core `content::SceneTrigger`): the calendar reaching `year` in
- * a timeline numbered within `timelines`, or Earth's fall counted within `falls`. */
+ * a timeline numbered within `timelines`, Earth's fall counted within `falls`, a wave of
+ * scouts or a scout destroyed counted within `waves` or `kills` in a timeline within `timelines`. */
 export type SceneTrigger =
   | { on: 'year'; year: number; timelines: Span }
   | { on: 'fall'; falls: Span }
-  | { on: 'scouts'; waves: Span; timelines: Span };
+  | { on: 'scouts'; waves: Span; timelines: Span }
+  | { on: 'scout_kills'; kills: Span; timelines: Span };
 
 /** A scene (`content/scenes.json`, texts filled in). An act scene (`act`): its slides, then
  * its objective modal (`quest`'s numbered title, the summary's paragraphs, its goal and
@@ -1006,6 +1008,8 @@ export interface View {
   accelerated: boolean;
   /** The debug boost's factors, if set. */
   boost: { production: Fx; research: Fx; boredom: Fx } | null;
+  /** Sandbox is on (256, a cheat): the bottom bar's SANDBOX tag, with Cheats on or off. */
+  sandbox: boolean;
   /** The debug cheat building, shown only while Cheats are on. */
   cheat_building: { owned: number; cost: Fx; rate: Fx; credits_rate: Fx; affordable: boolean };
   /** The later acts (draft). */

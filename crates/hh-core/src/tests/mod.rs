@@ -22,6 +22,7 @@ mod programming;
 mod projects;
 mod replay;
 mod rng;
+mod sandbox;
 mod scouts;
 mod shipments;
 mod story;
@@ -132,7 +133,7 @@ pub(crate) fn outcomes(g: &crate::GameState) -> Vec<Option<crate::state::LineOut
 // scripts/wasm-smoke.mjs); never type them (README, *Rules changes*).
 const GOLDEN_REVISION: u32 = 87;
 const GOLDEN_FINGERPRINT: &str = "a7363477e32387f2";
-const GOLDEN_CONTENT_HASH: &str = "da0ee9983e457fdb";
+const GOLDEN_CONTENT_HASH: &str = "02daf6fb6ac4540b";
 const GOLDEN_CONFIG_HASH: &str = "29d29a46ef58ed0f";
 
 pub(crate) fn golden_session() -> Session {

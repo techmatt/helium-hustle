@@ -170,7 +170,9 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>) -> Option<Earth
     let active_mult = et::active_mult(r, h);
     let (funnel_share, pg_share) =
         ((from_funnel * active_mult).mul_ratio(1, n), (from_proving_grounds * active_mult).mul_ratio(1, n));
-    let split = et::passive_split(r, h, true);
+    // Sandbox (`cheat.rs`) pauses Earth's own growth: no passive, Focus or project rows.
+    let paused = g.run.sandbox;
+    let split = if paused { Vec::new() } else { et::passive_split(r, h, true) };
     let checked = et::checked(r, g);
     let focus = split.iter().fold(Fx::ZERO, |a, x| a.saturating_add(x.2));
     let day_of = |id: &str| t.earth_tech.reached.get(id).copied();
@@ -181,7 +183,7 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>) -> Option<Earth
         .iter()
         .map(|tr| {
             let is_open = et::track_open(r, g, tr);
-            let grows = is_open && tr.passive;
+            let grows = is_open && tr.passive && !paused;
             open += i64::from(grows);
             passive_tracks += u32::from(grows);
             let mut behind = false;
@@ -258,7 +260,7 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>) -> Option<Earth
             let (from_passive, from_focus) =
                 split.iter().find(|x| x.0 == tr.id).map_or((Fx::ZERO, Fx::ZERO), |x| (x.1, x.2));
             let (from_funnel, from_proving_grounds) = if target { (funnel_share, pg_share) } else { (Fx::ZERO, Fx::ZERO) };
-            let from_project = et::project_per_day(r, h, &tr.id);
+            let from_project = if paused { Fx::ZERO } else { et::project_per_day(r, h, &tr.id) };
             TrackView {
                 id: &tr.id,
                 name: &tr.name,

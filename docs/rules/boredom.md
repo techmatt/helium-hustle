@@ -65,6 +65,9 @@ above the cap (after a dome is sold or idled); the next tick's clamp cuts it bac
 Lowering the cap below current boredom (selling or idling domes) retires the run on the next
 tick.
 
+The phase and escalation read boredom's clock (`boredom::clock`), the run's day less its
+days in the Sandbox cheat, which freezes boredom while on ([cheats.md](cheats.md)).
+
 ## Actions
 
 None. Boredom moves only through the day and commands.

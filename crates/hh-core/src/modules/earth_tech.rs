@@ -258,13 +258,16 @@ pub fn send(r: &Rules, g: &mut GameState) {
 }
 
 /// The day's last step (before the calendar moves): each open track grows by
-/// `passive_per_day`, then the stock goes to Earth and upgrades are reached.
+/// `passive_per_day`, then the stock goes to Earth and upgrades are reached. In Sandbox
+/// (`cheat.rs`) Earth's own growth pauses with the calendar; what is sent still counts.
 pub fn day(r: &Rules, g: &mut GameState) {
     if !active(g) {
         return;
     }
-    grow_passive(r, g, true);
-    grow_projects(r, g);
+    if !g.run.sandbox {
+        grow_passive(r, g, true);
+        grow_projects(r, g);
+    }
     send(r, g);
 }
 

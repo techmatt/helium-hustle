@@ -132,7 +132,7 @@ from every type. It replaced `warships.mix` and the mock's `fleet.stages`.
 
 ## Actions
 
-None. The debug timeline's cheats ([README.md](README.md#cheats)): `warships {count}` and
+None. The debug timeline's cheats ([cheats.md](cheats.md)): `warships {count}` and
 `to_arrival`.
 
 ## Params

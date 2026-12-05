@@ -151,8 +151,12 @@ pub fn next_run_preview(r: &Rules, g: &GameState) -> GameState {
 /// A retirement's first part: the run's stats fold into the career, then the gap.
 fn close_run(r: &Rules, g: &mut GameState, forced: bool) {
     // The career bests see the run's last scores, whatever moved them since the last
-    // tick's end (134: a rank reached between days was shown, never recorded).
+    // tick's end (134: a rank reached between days was shown, never recorded). The best
+    // ideology ranks gate quests and projects, so they track again once Sandbox is off (a
+    // run can't retire in it); a run with Sandbox days sets no best-run record
+    // (`cheat::sandboxed`).
     super::ideology::track(r, g);
+    let bests = !crate::cheat::sandboxed(g);
     crate::chronicle::run_end(g, if forced { "forced_retirement" } else { "retired" });
     let s = g.run.stats.clone();
     let day = g.run.day;
@@ -175,10 +179,12 @@ fn close_run(r: &Rules, g: &mut GameState, forced: bool) {
     c.lifetime.buildings_built += s.buildings_built;
     c.lifetime.research_completed += s.research_completed;
     c.lifetime.trade_credits = c.lifetime.trade_credits.saturating_add(s.trade_credits);
-    c.best_run_days = c.best_run_days.max(day);
-    c.best_run_credits = c.best_run_credits.max(s.credits_earned);
-    c.best_run_shipments = c.best_run_shipments.max(s.shipments);
-    c.peak_power = c.peak_power.max(s.peak_energy);
+    if bests {
+        c.best_run_days = c.best_run_days.max(day);
+        c.best_run_credits = c.best_run_credits.max(s.credits_earned);
+        c.best_run_shipments = c.best_run_shipments.max(s.shipments);
+        c.peak_power = c.peak_power.max(s.peak_energy);
+    }
     c.retirements += 1;
     c.run_number += 1;
     c.ideology = g.run.ideology.clone();
@@ -220,6 +226,9 @@ fn gap(r: &Rules, g: &mut GameState) {
 pub fn retire_blocker(g: &GameState) -> Option<&'static str> {
     if !g.run.enabled_panels.contains(RETIREMENT_PANEL) {
         return Some("retire: not unlocked yet");
+    }
+    if g.run.sandbox {
+        return Some("retire: Sandbox is on (switch it off to retire)");
     }
     super::arrival::arrived(g).then_some("retire: the swarm has arrived: no retirement from now on")
 }

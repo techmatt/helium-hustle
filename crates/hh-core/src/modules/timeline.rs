@@ -158,7 +158,7 @@ fn start_timeline(r: &Rules, g: &mut GameState, number: u32, super_timeline: boo
 
 /// The last step of the day: the calendar starts at the discovery (1.6),
 /// Earth Tech has its day (`earth_tech::day`), the calendar advances and
-/// meets the swarm on its day.
+/// meets the swarm on its day (not in Sandbox: the date stands).
 pub fn tick(r: &Rules, g: &mut GameState) {
     if g.saga.victory {
         return;
@@ -170,6 +170,11 @@ pub fn tick(r: &Rules, g: &mut GameState) {
         start_timeline(r, g, 1, false);
     }
     super::earth_tech::day(r, g);
+    if g.run.sandbox {
+        // Sandbox (`cheat.rs`): the date stands, so no scouts, waves, arrival, or Earth
+        // industry and concern changes.
+        return;
+    }
     g.saga.timeline.as_mut().expect("started above").day += 1;
     crate::chronicle::day(r, g, false);
     super::scouts::day(r, g);
@@ -407,9 +412,10 @@ pub fn cross_factor(r: &Rules, g: &GameState, axis: &str) -> Fx {
 
 /// Positive investment in an axis this timeline (a Fund's push):
 /// the ideology record's measure; what other axes' funding takes is ignored.
-/// Before the reveal (Act 1) there is no timeline and nothing counts (234).
+/// Before the reveal (Act 1) there is no timeline and nothing counts (234); nor in
+/// Sandbox (`cheat.rs`).
 pub fn invest(g: &mut GameState, axis: &str, v: Fx) {
-    if v > Fx::ZERO && AXES.contains(&axis) {
+    if v > Fx::ZERO && AXES.contains(&axis) && !g.run.sandbox {
         if let Some(t) = g.saga.timeline.as_mut() {
             *t.invested.entry(axis.to_string()).or_insert(Fx::ZERO) += v;
         }
