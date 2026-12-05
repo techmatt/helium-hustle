@@ -34,6 +34,7 @@ the slower Earth Tech), 3887-3890 (237: Earth Tech reached at the arrival in pla
 timelines 1 and 2, `hh-sim timelines`), 3891-3906 (238: counters and pairs, the cost
 refit's fresh singles and drawn mixes at intel rank 5, and timeline 1's own fleet at the arrival; *sup.*),
 3907-3922 (238: the same on the four-role counter table, Matt's message 7719),
-3923-3938 (239: fewer, stronger units: singles, drawn mixes at rank 5, played timelines 1-3).
+3923-3938 (239: fewer, stronger units: singles, drawn mixes at rank 5, played timelines 1-3),
+3939-3950 (242: `axes` and its three-run follow, before and after only Fund moves ideology).
 
-Next free: 3939
+Next free: 3951

@@ -9,7 +9,7 @@
     "overrides": [],
     "player": "generalist:commit=1",
     "quest": "qpower_boot_sequence",
-    "rules_revision": 78,
+    "rules_revision": 79,
     "run": 1,
     "seed": "193001",
     "tick": 0
@@ -24,7 +24,7 @@
     "overrides": [],
     "player": "generalist:commit=1",
     "quest": "qfirst_shipment",
-    "rules_revision": 78,
+    "rules_revision": 79,
     "run": 1,
     "seed": "193001",
     "tick": 61
@@ -39,7 +39,7 @@
     "overrides": [],
     "player": "generalist:commit=1",
     "quest": "qfull_load",
-    "rules_revision": 78,
+    "rules_revision": 79,
     "run": 1,
     "seed": "193001",
     "tick": 210
@@ -54,7 +54,7 @@
     "overrides": [],
     "player": "generalist:commit=1",
     "quest": "qtrade",
-    "rules_revision": 78,
+    "rules_revision": 79,
     "run": 1,
     "seed": "193001",
     "tick": 512
@@ -69,14 +69,14 @@
     "overrides": [],
     "player": "generalist:commit=1",
     "quest": "qa_voice",
-    "rules_revision": 78,
+    "rules_revision": 79,
     "run": 1,
     "seed": "193001",
     "tick": 777
   },
   {
     "config_hash": "6b2bf49e7872fb72",
-    "day": 1201,
+    "day": 1211,
     "format": "hh-checkpoint/1",
     "id": "qdeep_space_telescope",
     "name": "1.6 — Deep Space Telescope",
@@ -84,14 +84,14 @@
     "overrides": [],
     "player": "generalist:commit=1",
     "quest": "qdeep_space_telescope",
-    "rules_revision": 78,
+    "rules_revision": 79,
     "run": 3,
     "seed": "193001",
-    "tick": 3644
+    "tick": 3654
   },
   {
     "config_hash": "6b2bf49e7872fb72",
-    "day": 1201,
+    "day": 1211,
     "format": "hh-checkpoint/1",
     "id": "run3_telescope",
     "name": "Telescope opens",
@@ -110,14 +110,14 @@
     ],
     "player": "generalist:commit=1",
     "quest": "qdeep_space_telescope",
-    "rules_revision": 78,
+    "rules_revision": 79,
     "run": 3,
     "seed": "193001",
-    "tick": 3644
+    "tick": 3654
   },
   {
     "config_hash": "6b2bf49e7872fb72",
-    "day": 763,
+    "day": 769,
     "format": "hh-checkpoint/1",
     "id": "qcountdown",
     "name": "2.1 — The Countdown",
@@ -125,9 +125,9 @@
     "overrides": [],
     "player": "generalist:commit=1",
     "quest": "qcountdown",
-    "rules_revision": 78,
+    "rules_revision": 79,
     "run": 5,
     "seed": "193001",
-    "tick": 5341
+    "tick": 5350
   }
 ]

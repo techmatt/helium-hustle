@@ -1,0 +1,117 @@
+//! The Ideologies panel's effect list (242): every effect in force that comes from an
+//! ideology rank, each with the numbers its formula is shown from. The rules stay in
+//! their modules; this reads them (docs/rules/ideology.md).
+
+use serde::Serialize;
+
+use super::Text;
+use crate::content::{content, BuildingEffect, CommandEffect, AXES};
+use crate::fx::Fx;
+use crate::modules::{cortex, earth_tech, economy, ideology, programs};
+use crate::rules::Rules;
+use crate::state::GameState;
+
+/// One effect in force. `kind` says how to read the numbers:
+///
+/// - `price`: a tagged building's next copy costs `value` (= 1 ÷ m) times its price,
+///   rounded to whole units; `factor` = m = `step ^ rank`.
+/// - `cap`: a boredom tool building's boredom cap × `value` (= m = `step ^ rank`).
+/// - `relief`: a boredom tool command's relief × `value` (= m = `step ^ rank`).
+/// - `dream_energy_only`: the Humanist major effect, on at rank `rank` or more: Dream
+///   costs only its energy.
+/// - `insight`: Insight yield × `value` = 1 + `step` × `rank` (positive Humanist ranks).
+/// - `focus`: Earth Tech's Focus share of passive, `value` = `step` × `rank` (positive
+///   ranks summed over the axes, at most 1); no axis.
+/// - `active`: Earth Tech's Active × `value` = 1 + `step` × `rank` (positive Rationalist ranks).
+/// - `concern`: Earth concern + `value` a day = `step` (`concern_per_rank`) × `rank`, once
+///   the concern bar has appeared.
+/// - `fade`: through the retirement gap every score halves each `value` days = `step`
+///   (`half_life_days`) × `factor` (Friends Everywhere's modifier); no axis. Once
+///   Retirement is open.
+#[derive(Debug, Clone, Serialize)]
+pub struct IdeologyEffect {
+    pub axis: Option<Text>,
+    pub kind: Text,
+    /// The building or command it acts on, by name.
+    pub subject: Option<Text>,
+    pub value: Fx,
+    pub rank: i64,
+    pub step: Fx,
+    pub factor: Fx,
+}
+
+fn row(axis: Option<Text>, kind: Text, subject: Option<Text>, value: Fx, rank: i64, step: Fx) -> IdeologyEffect {
+    IdeologyEffect { axis, kind, subject, value, rank, step, factor: Fx::ONE }
+}
+
+/// The effects in force now, in axis order, then the ones of no axis. Only what the
+/// player has seen is named: a tagged building or tool not yet visible is left out (ui.md,
+/// nothing upcoming telegraphed), as are Insight before the Cortex and Earth Tech before
+/// Act 2.
+pub(super) fn effects(r: &Rules, g: &GameState) -> Vec<IdeologyEffect> {
+    let c = content();
+    let p = &r.p.ideology;
+    let mut v = Vec::new();
+    for &a in AXES {
+        let rank = ideology::rank(r, g, a);
+        let m = ideology::modifier_at(r, rank);
+        if rank != 0 {
+            for b in c.buildings.iter().filter(|b| b.ideology.as_deref() == Some(a) && economy::visible(g, b)) {
+                // The factor `economy::price` takes (then rounds the price to whole units).
+                v.push(IdeologyEffect { factor: m, ..row(Some(a), "price", Some(&b.name), Fx::ONE / m, rank, p.rank_multiplier) });
+            }
+            for b in c.buildings.iter().filter(|b| b.ideology.as_deref() == Some(a) && economy::visible(g, b)) {
+                let tool = b.effects.iter().any(|e| matches!(e, BuildingEffect::Store { resource, .. } if resource == economy::BOREDOM));
+                if tool {
+                    v.push(row(Some(a), "cap", Some(&b.name), m, rank, p.rank_multiplier));
+                }
+            }
+            // Dream's relief is always ×m (dream.rs); a flat relief only while it is one
+            // (a project may set a command's boredom to none, interpreter.rs `flat_boredom`).
+            for cmd in c.commands.iter().filter(|x| x.ideology.as_deref() == Some(a) && programs::visible(g, x)) {
+                let dream = matches!(cmd.effect, Some(CommandEffect::Dream));
+                if dream || programs::flat_boredom(r, g, cmd) < Fx::ZERO {
+                    v.push(row(Some(a), "relief", Some(&cmd.name), m, rank, p.rank_multiplier));
+                }
+            }
+        }
+        // The one major effect built (interpreter.rs, `flows`): Humanist's.
+        if a == "humanist" && ideology::major(r, g, a) {
+            for cmd in c.commands.iter().filter(|x| matches!(x.effect, Some(CommandEffect::Dream)) && programs::visible(g, x)) {
+                v.push(row(Some(a), "dream_energy_only", Some(&cmd.name), Fx::ONE, p.major_rank, Fx::ZERO));
+            }
+        }
+        if a == cortex::YIELD_AXIS && rank > 0 && cortex::unlocked(g) {
+            v.push(row(Some(a), "insight", None, cortex::humanist_factor(r, g), rank, r.p.cortex.humanist_yield_per_rank));
+        }
+        if a == earth_tech::RATIONALIST && rank > 0 && earth_tech::active(g) {
+            v.push(row(Some(a), "active", None, earth_tech::active_mult(r, g), rank, r.p.earth_tech.rationalist_active_per_rank));
+        }
+        // Earth concern a day from the axis's positive ranks (scouts.rs `concern_per_day`),
+        // once the concern bar has appeared.
+        let per = r.p.scouts.concern_per_rank.get(a).copied().unwrap_or(Fx::ZERO);
+        let bar = g.saga.timeline.as_ref().is_some_and(|t| t.swarm.concern_since.is_some());
+        if rank > 0 && per > Fx::ZERO && bar {
+            v.push(row(Some(a), "concern", None, per.mul_int(rank), rank, per));
+        }
+    }
+    // Focus moves passive only to ticked tracks (earth_tech.rs: none ticked, nothing moves).
+    if earth_tech::active(g) && !earth_tech::checked(g).is_empty() {
+        let ranks: i64 = AXES.iter().map(|a| ideology::rank(r, g, a).max(0)).sum();
+        if ranks > 0 {
+            v.push(row(None, "focus", None, earth_tech::focus_share(r, g), ranks, r.p.earth_tech.focus_per_rank));
+        }
+    }
+    // The gap's fade, once Retirement is open (nothing upcoming telegraphed).
+    if g.run.enabled_panels.contains(RETIREMENT_PANEL) || g.career.retirements > 0 {
+        let half = ideology::half_life(r, g);
+        v.push(IdeologyEffect {
+            factor: crate::modifiers::modifier(r, g, ideology::HALF_LIFE_KEY),
+            ..row(None, "fade", None, half, 0, p.half_life_days)
+        });
+    }
+    v
+}
+
+/// The Retirement panel's id (`content/nav.json`).
+const RETIREMENT_PANEL: &str = "retirement";

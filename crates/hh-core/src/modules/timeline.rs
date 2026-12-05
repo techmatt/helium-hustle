@@ -355,7 +355,7 @@ pub fn cross_factor(r: &Rules, g: &GameState, axis: &str) -> Fx {
     cross_factor_at(r, record_rank_for(r, invested))
 }
 
-/// Positive investment in an axis this timeline (a Fund's push, a nudge):
+/// Positive investment in an axis this timeline (a Fund's push):
 /// the ideology record's measure; what other axes' funding takes is ignored.
 /// Before the reveal (Act 1) there is no timeline and nothing counts (234).
 pub fn invest(g: &mut GameState, axis: &str, v: Fx) {

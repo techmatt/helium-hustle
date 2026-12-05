@@ -1,0 +1,183 @@
+baseline (config 6b2bf49e7872fb72), rank 5 at score 730.000000; runs: days (best score as % of rank 5, f forced, c cut by --max-ticks; x@day: done that day)
+players: skilled: the generalist (agents::skilled); medium: the same at medium's sparser looks (agents::MEDIUM_GAP)
+| Skill | Axis | Seed | Reached | Runs | Projects done by then | Wall s |
+|---|---|---|---|---|---|---|
+| skilled | nationalist | 3939 | no | 1261f (0% trade@859 []), 1235f (0% ba@996 [ba]), 1223f (95% fund@462 [ba]) | - | 0 |
+| skilled | nationalist | 3940 | no | 1230f (0% trade@797 ba@1223 [ba]), 1231f (93% fund@485 [ba]), 1222f (99% fund@453 [ba]) | - | 0 |
+| skilled | nationalist | 3941 | no | 1223f (0% trade@782 []), 1244f (89% fund@529 ba@45 [ba]), 1224f (98% fund@461 [ba]) | - | 0 |
+| skilled | nationalist | 3942 | run 3 day 1211 | 1204f (0% trade@780 ba@1183 [ba]), 1220f (96% fund@452 [ba]), 1211 (100% fund@438 [ba]) | blueprint_archive | 0 |
+| skilled | nationalist | 3943 | run 3 day 1218 | 1284f (0% trade@890 []), 1190f (72% fund@594 ba@78 [ba]), 1218 (100% fund@440 [ba]) | blueprint_archive | 0 |
+| skilled | nationalist | 3944 | no | 1218f (0% trade@778 []), 1240f (91% fund@510 ba@0 [ba]), 1221f (99% fund@451 [ba]) | - | 0 |
+| skilled | nationalist | 3945 | run 3 day 1212 | 1166f (0% trade@734 ba@1139 [ba]), 1222f (95% fund@460 [ba]), 1212 (100% fund@438 [ba]) | blueprint_archive | 0 |
+| skilled | nationalist | 3946 | no | 1284f (0% trade@870 []), 1246f (89% fund@531 ba@43 [ba]), 1224f (98% fund@459 [ba]) | - | 0 |
+| skilled | nationalist | 3947 | no | 1220f (0% trade@793 []), 1248f (87% fund@532 ba@27 [ba]), 1224f (98% fund@459 [ba]) | - | 0 |
+| skilled | nationalist | 3948 | no | 1192f (0% trade@743 []), 1234f (91% fund@490 ba@1 [ba]), 1221f (99% fund@451 [ba]) | - | 0 |
+| skilled | nationalist | 3949 | no | 1285f (0% trade@890 []), 1194f (71% fund@598 ba@98 [ba]), 1223f (97% fund@460 [ba]) | - | 0 |
+| skilled | nationalist | 3950 | run 3 day 1211 | 1227f (0% trade@787 ba@1200 [ba]), 1220f (96% fund@452 [ba]), 1211 (100% fund@438 [ba]) | blueprint_archive | 0 |
+| skilled | humanist | 3939 | no | 1261f (0% trade@859 []), 1235f (0% ba@996 [ba]), 1011f (66% fund@462 [ba]) | - | 0 |
+| skilled | humanist | 3940 | no | 1230f (0% trade@797 ba@1223 [ba]), 1019f (64% fund@485 [ba]), 1008f (69% fund@454 [ba]) | - | 0 |
+| skilled | humanist | 3941 | no | 1223f (0% trade@782 []), 1032f (60% fund@529 ba@45 [ba]), 1012f (68% fund@462 [ba]) | - | 0 |
+| skilled | humanist | 3942 | no | 1204f (0% trade@780 ba@1183 [ba]), 1008f (67% fund@452 [ba]), 1013f (68% fund@466 [ba]) | - | 0 |
+| skilled | humanist | 3943 | no | 1284f (0% trade@890 []), 1052f (53% fund@594 ba@78 [ba]), 1016f (66% fund@478 [ba]) | - | 0 |
+| skilled | humanist | 3944 | no | 1218f (0% trade@778 []), 1028f (62% fund@510 ba@0 [ba]), 1011f (68% fund@462 [ba]) | - | 0 |
+| skilled | humanist | 3945 | no | 1166f (0% trade@734 ba@1139 [ba]), 1010f (66% fund@460 [ba]), 1010f (68% fund@460 [ba]) | - | 0 |
+| skilled | humanist | 3946 | no | 1284f (0% trade@870 []), 1034f (60% fund@531 ba@43 [ba]), 1012f (68% fund@462 [ba]) | - | 0 |
+| skilled | humanist | 3947 | no | 1220f (0% trade@793 []), 1036f (58% fund@532 ba@27 [ba]), 1012f (68% fund@462 [ba]) | - | 0 |
+| skilled | humanist | 3948 | no | 1192f (0% trade@743 []), 1023f (62% fund@490 ba@1 [ba]), 1008f (69% fund@452 [ba]) | - | 0 |
+| skilled | humanist | 3949 | no | 1285f (0% trade@890 []), 1056f (52% fund@598 ba@98 [ba]), 1016f (66% fund@478 [ba]) | - | 0 |
+| skilled | humanist | 3950 | no | 1227f (0% trade@787 ba@1200 [ba]), 1008f (67% fund@452 [ba]), 1014f (68% fund@466 [ba]) | - | 0 |
+| skilled | rationalist | 3939 | no | 1261f (0% trade@859 []), 1235f (0% ba@996 [ba]), 1011f (66% fund@462 [ba]) | - | 0 |
+| skilled | rationalist | 3940 | no | 1230f (0% trade@797 ba@1223 [ba]), 1019f (64% fund@485 [ba]), 1008f (69% fund@454 [ba]) | - | 0 |
+| skilled | rationalist | 3941 | no | 1223f (0% trade@782 []), 1032f (60% fund@529 ba@45 [ba]), 1012f (68% fund@462 [ba]) | - | 0 |
+| skilled | rationalist | 3942 | no | 1204f (0% trade@780 ba@1183 [ba]), 1008f (67% fund@452 [ba]), 1013f (68% fund@466 [ba]) | - | 0 |
+| skilled | rationalist | 3943 | no | 1284f (0% trade@890 []), 1052f (53% fund@594 ba@78 [ba]), 1016f (66% fund@478 [ba]) | - | 0 |
+| skilled | rationalist | 3944 | no | 1218f (0% trade@778 []), 1028f (62% fund@510 ba@0 [ba]), 1011f (68% fund@462 [ba]) | - | 0 |
+| skilled | rationalist | 3945 | no | 1166f (0% trade@734 ba@1139 [ba]), 1010f (66% fund@460 [ba]), 1010f (68% fund@460 [ba]) | - | 0 |
+| skilled | rationalist | 3946 | no | 1284f (0% trade@870 []), 1034f (60% fund@531 ba@43 [ba]), 1012f (68% fund@462 [ba]) | - | 0 |
+| skilled | rationalist | 3947 | no | 1220f (0% trade@793 []), 1036f (58% fund@532 ba@27 [ba]), 1012f (68% fund@462 [ba]) | - | 0 |
+| skilled | rationalist | 3948 | no | 1192f (0% trade@743 []), 1023f (62% fund@490 ba@1 [ba]), 1008f (69% fund@452 [ba]) | - | 0 |
+| skilled | rationalist | 3949 | no | 1285f (0% trade@890 []), 1056f (52% fund@598 ba@98 [ba]), 1016f (66% fund@478 [ba]) | - | 0 |
+| skilled | rationalist | 3950 | no | 1227f (0% trade@787 ba@1200 [ba]), 1008f (67% fund@452 [ba]), 1014f (68% fund@466 [ba]) | - | 0 |
+
+## After rank 5 (1.6 open) to the run's end
+
+| Skill | Axis | Seed | From day | Days | End | deep_space_telescope capstone | made: credits | titanium | circuits | science | he3 | a day: credits | titanium | circuits | science | he3 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| skilled | nationalist | 3939 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | nationalist | 3940 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | nationalist | 3941 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | nationalist | 3942 | 1211 | 31 | forced | - | 455 | 15 | 31 | 93 | 0 | 14.68 | 0.50 | 1.00 | 3.00 | 0.00 |
+| skilled | nationalist | 3943 | 1218 | 26 | forced | - | 360 | 13 | 26 | 78 | 0 | 13.85 | 0.50 | 1.00 | 3.00 | 0.00 |
+| skilled | nationalist | 3944 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | nationalist | 3945 | 1212 | 30 | forced | - | 445 | 15 | 30 | 90 | 0 | 14.83 | 0.50 | 1.00 | 3.00 | 0.00 |
+| skilled | nationalist | 3946 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | nationalist | 3947 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | nationalist | 3948 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | nationalist | 3949 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | nationalist | 3950 | 1211 | 31 | forced | - | 455 | 15 | 31 | 93 | 0 | 14.68 | 0.50 | 1.00 | 3.00 | 0.00 |
+| skilled | humanist | 3939 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | humanist | 3940 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | humanist | 3941 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | humanist | 3942 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | humanist | 3943 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | humanist | 3944 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | humanist | 3945 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | humanist | 3946 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | humanist | 3947 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | humanist | 3948 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | humanist | 3949 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | humanist | 3950 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | rationalist | 3939 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | rationalist | 3940 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | rationalist | 3941 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | rationalist | 3942 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | rationalist | 3943 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | rationalist | 3944 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | rationalist | 3945 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | rationalist | 3946 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | rationalist | 3947 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | rationalist | 3948 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | rationalist | 3949 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+| skilled | rationalist | 3950 | - | - | not reached | - | - | - | - | - | - | - | - | - | - | - |
+
+## deep_space_telescope paid at the case's end
+
+| Skill | Axis | Seed | Runs played | Completed (run) | Paid |
+|---|---|---|---|---|---|
+| skilled | nationalist | 3939 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+| skilled | nationalist | 3940 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+| skilled | nationalist | 3941 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+| skilled | nationalist | 3942 | 3 | no | circuits 69, credits 552, science 0, titanium 155 |
+| skilled | nationalist | 3943 | 3 | no | circuits 70, credits 469, science 0, titanium 150 |
+| skilled | nationalist | 3944 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+| skilled | nationalist | 3945 | 3 | no | circuits 69, credits 552, science 0, titanium 155 |
+| skilled | nationalist | 3946 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+| skilled | nationalist | 3947 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+| skilled | nationalist | 3948 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+| skilled | nationalist | 3949 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+| skilled | nationalist | 3950 | 3 | no | circuits 69, credits 552, science 0, titanium 155 |
+| skilled | humanist | 3939 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+| skilled | humanist | 3940 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+| skilled | humanist | 3941 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+| skilled | humanist | 3942 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+| skilled | humanist | 3943 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+| skilled | humanist | 3944 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+| skilled | humanist | 3945 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+| skilled | humanist | 3946 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+| skilled | humanist | 3947 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+| skilled | humanist | 3948 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+| skilled | humanist | 3949 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+| skilled | humanist | 3950 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+| skilled | rationalist | 3939 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+| skilled | rationalist | 3940 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+| skilled | rationalist | 3941 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+| skilled | rationalist | 3942 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+| skilled | rationalist | 3943 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+| skilled | rationalist | 3944 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+| skilled | rationalist | 3945 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+| skilled | rationalist | 3946 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+| skilled | rationalist | 3947 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+| skilled | rationalist | 3948 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+| skilled | rationalist | 3949 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+| skilled | rationalist | 3950 | 3 | no | circuits 0, credits 0, science 0, titanium 0 |
+
+## Run 3's output
+
+| Skill | Axis | Seed | Days | made: credits | titanium | circuits | science | he3 | credits earned | of them launches | credits a day | capstone paid (career): credits, titanium, circuits, science |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| skilled | nationalist | 3939 | 1224 | 10415 | 645 | 929 | 2569 | 0 | 10415 | 0 | 8.5 | 0, 0, 0, 0 |
+| skilled | nationalist | 3940 | 1223 | 10435 | 655 | 941 | 2593 | 0 | 10435 | 0 | 8.5 | 0, 0, 0, 0 |
+| skilled | nationalist | 3941 | 1225 | 10405 | 654 | 941 | 2567 | 0 | 10405 | 0 | 8.4 | 0, 0, 0, 0 |
+| skilled | nationalist | 3942 | 1243 | 10880 | 671 | 985 | 2684 | 0 | 10880 | 0 | 8.7 | 552, 155, 69, 0 |
+| skilled | nationalist | 3943 | 1245 | 10860 | 668 | 971 | 2692 | 0 | 10860 | 0 | 8.7 | 469, 150, 70, 0 |
+| skilled | nationalist | 3944 | 1222 | 10445 | 655 | 942 | 2590 | 0 | 10445 | 0 | 8.5 | 0, 0, 0, 0 |
+| skilled | nationalist | 3945 | 1243 | 10880 | 671 | 985 | 2684 | 0 | 10880 | 0 | 8.7 | 552, 155, 69, 0 |
+| skilled | nationalist | 3946 | 1225 | 10405 | 653 | 942 | 2567 | 0 | 10405 | 0 | 8.4 | 0, 0, 0, 0 |
+| skilled | nationalist | 3947 | 1225 | 10405 | 653 | 942 | 2567 | 0 | 10405 | 0 | 8.4 | 0, 0, 0, 0 |
+| skilled | nationalist | 3948 | 1222 | 10445 | 655 | 942 | 2590 | 0 | 10445 | 0 | 8.5 | 0, 0, 0, 0 |
+| skilled | nationalist | 3949 | 1224 | 10405 | 652 | 939 | 2567 | 0 | 10405 | 0 | 8.5 | 0, 0, 0, 0 |
+| skilled | nationalist | 3950 | 1243 | 10880 | 671 | 985 | 2684 | 0 | 10880 | 0 | 8.7 | 552, 155, 69, 0 |
+| skilled | humanist | 3939 | 1012 | 8295 | 539 | 717 | 1933 | 0 | 8295 | 0 | 8.1 | 0, 0, 0, 0 |
+| skilled | humanist | 3940 | 1009 | 8315 | 550 | 736 | 1940 | 0 | 8315 | 0 | 8.2 | 0, 0, 0, 0 |
+| skilled | humanist | 3941 | 1013 | 8290 | 545 | 722 | 1936 | 0 | 8290 | 0 | 8.1 | 0, 0, 0, 0 |
+| skilled | humanist | 3942 | 1014 | 8265 | 547 | 726 | 1927 | 0 | 8265 | 0 | 8.1 | 0, 0, 0, 0 |
+| skilled | humanist | 3943 | 1017 | 8245 | 545 | 715 | 1900 | 0 | 8245 | 0 | 8.1 | 0, 0, 0, 0 |
+| skilled | humanist | 3944 | 1012 | 8300 | 546 | 722 | 1933 | 0 | 8300 | 0 | 8.2 | 0, 0, 0, 0 |
+| skilled | humanist | 3945 | 1011 | 8300 | 545 | 722 | 1936 | 0 | 8300 | 0 | 8.2 | 0, 0, 0, 0 |
+| skilled | humanist | 3946 | 1013 | 8290 | 545 | 722 | 1936 | 0 | 8290 | 0 | 8.1 | 0, 0, 0, 0 |
+| skilled | humanist | 3947 | 1013 | 8290 | 545 | 722 | 1936 | 0 | 8290 | 0 | 8.1 | 0, 0, 0, 0 |
+| skilled | humanist | 3948 | 1009 | 8315 | 549 | 737 | 1940 | 0 | 8315 | 0 | 8.2 | 0, 0, 0, 0 |
+| skilled | humanist | 3949 | 1017 | 8245 | 545 | 715 | 1900 | 0 | 8245 | 0 | 8.1 | 0, 0, 0, 0 |
+| skilled | humanist | 3950 | 1015 | 8275 | 548 | 727 | 1930 | 0 | 8275 | 0 | 8.1 | 0, 0, 0, 0 |
+| skilled | rationalist | 3939 | 1012 | 8295 | 539 | 717 | 1933 | 0 | 8295 | 0 | 8.1 | 0, 0, 0, 0 |
+| skilled | rationalist | 3940 | 1009 | 8315 | 550 | 736 | 1940 | 0 | 8315 | 0 | 8.2 | 0, 0, 0, 0 |
+| skilled | rationalist | 3941 | 1013 | 8290 | 545 | 722 | 1936 | 0 | 8290 | 0 | 8.1 | 0, 0, 0, 0 |
+| skilled | rationalist | 3942 | 1014 | 8265 | 547 | 726 | 1927 | 0 | 8265 | 0 | 8.1 | 0, 0, 0, 0 |
+| skilled | rationalist | 3943 | 1017 | 8245 | 545 | 715 | 1900 | 0 | 8245 | 0 | 8.1 | 0, 0, 0, 0 |
+| skilled | rationalist | 3944 | 1012 | 8300 | 546 | 722 | 1933 | 0 | 8300 | 0 | 8.2 | 0, 0, 0, 0 |
+| skilled | rationalist | 3945 | 1011 | 8300 | 545 | 722 | 1936 | 0 | 8300 | 0 | 8.2 | 0, 0, 0, 0 |
+| skilled | rationalist | 3946 | 1013 | 8290 | 545 | 722 | 1936 | 0 | 8290 | 0 | 8.1 | 0, 0, 0, 0 |
+| skilled | rationalist | 3947 | 1013 | 8290 | 545 | 722 | 1936 | 0 | 8290 | 0 | 8.1 | 0, 0, 0, 0 |
+| skilled | rationalist | 3948 | 1009 | 8315 | 549 | 737 | 1940 | 0 | 8315 | 0 | 8.2 | 0, 0, 0, 0 |
+| skilled | rationalist | 3949 | 1017 | 8245 | 545 | 715 | 1900 | 0 | 8245 | 0 | 8.1 | 0, 0, 0, 0 |
+| skilled | rationalist | 3950 | 1015 | 8275 | 548 | 727 | 1930 | 0 | 8275 | 0 | 8.1 | 0, 0, 0, 0 |
+| median | | | | 8300 | 547 | 726 | 1936 | 0 |
+| 70% | | | | 5810 | 382 | 508 | 1355 | 0 |
+
+## Parity bars
+
+| Skill | Axis | Bar | Result | Met |
+|---|---|---|---|---|
+| skilled | nationalist | run 1 finishes BA and LC | 0 of 12 seeds | **no** |
+| skilled | nationalist | run 1 under 80% of rank 5 | [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]% | yes |
+| skilled | nationalist | run 2 reaches rank 5 | 0 of 12 seeds | **no** |
+| skilled | nationalist | run-2 day within 15% of the mean | not reached in run 2 | **no** |
+| skilled | humanist | run 1 finishes BA and LC | 0 of 12 seeds | **no** |
+| skilled | humanist | run 1 under 80% of rank 5 | [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]% | yes |
+| skilled | humanist | run 2 reaches rank 5 | 0 of 12 seeds | **no** |
+| skilled | humanist | run-2 day within 15% of the mean | not reached in run 2 | **no** |
+| skilled | rationalist | run 1 finishes BA and LC | 0 of 12 seeds | **no** |
+| skilled | rationalist | run 1 under 80% of rank 5 | [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]% | yes |
+| skilled | rationalist | run 2 reaches rank 5 | 0 of 12 seeds | **no** |
+| skilled | rationalist | run-2 day within 15% of the mean | not reached in run 2 | **no** |
+EXIT 0

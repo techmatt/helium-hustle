@@ -36,9 +36,8 @@ The module's params, `overclock_base_cap` among them, are in [programs.md](progr
    applies: Load (shipments.md), Launch full pads (shipments.md), Dream (dream.md), Promote and
    Disrupt (demand.md), Fund (ideology.md), Neutralize (Contest Claims: clears the named
    adversary's pressure and count, [attention.md](attention.md)), Overclock (below).
-8. A command with both `ideology` and `nudge` adds `nudge` to that axis (Dream 0.5,
-   Theorize 0.025; ideology.md, *Nudges*): after its effect, so every tool's relief reads the rank
-   from before the run.
+   A command's `ideology` (its boredom tool's axis) scales its relief only: running it moves
+   no ideology score (Matt, 242; ideology.md).
 
 **Only as program lines.** No action runs a command directly: a Commands card's Add to
 Program appends it to the active program, open from the start, as are the loadout buttons.
@@ -62,7 +61,7 @@ First Light's completion, and Launch Full Pads with 1.3 Full Load's (`quest_comp
 then pads launch by hand ([shipments.md](shipments.md)). Run Simulations (3 energy and 1 ice
 for 6 credits, no boredom) needs research Liquid Cooling. Theorize (Rationalist's boredom
 tool: 1 science for −0.4 boredom × m, a small effect over many steps; a baseline, Matt, 191) needs research Thought Experiments ([research.md](research.md)); it has no page of its own:
-its relief is step 6 above, its modifier and nudge [ideology.md](ideology.md), its place among
+its relief is step 6 above, its modifier [ideology.md](ideology.md), its place among
 boredom's sources [boredom.md](boredom.md), *Other sources*. The Buy commands for goods cost 1 energy and credits: Ice 5,
 Regolith and Propellant 10, Science 10, Titanium 20. Disrupt Speculators needs research
 Speculator Analysis; Contest Claims, Act 2's, the career flag `contest_claims` (set by
@@ -72,7 +71,7 @@ Speculator Analysis; Contest Claims, Act 2's, the career flag `contest_claims` (
 
 `content/commands.json`: `requires`, `costs`, `produces`, `boredom`, `effect` (with an
 overclock's `target`, `bonus`, `duration`), `scale_modifier`, and optional `ideology` (the
-axis whose boredom tool it is) and `nudge`. `content/research.json`:
+axis whose boredom tool it is). `content/research.json`:
 `command_cost_override` and `overclock_cap` effects. `content/projects.json`:
 `boredom_modifiers` rewards.
 

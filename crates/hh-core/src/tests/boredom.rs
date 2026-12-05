@@ -1,5 +1,5 @@
-//! Boredom and ideology (129): one modifier per axis, the boredom tools and
-//! their nudges, the yearly escalation, refunds from the price paid, and the
+//! Boredom and ideology (129): one modifier per axis, the boredom tools (which
+//! move no score, 242), the yearly escalation, refunds from the price paid, and the
 //! run's boredom by source.
 
 use super::support::{buy, own};
@@ -57,7 +57,7 @@ fn tagged_buildings_cost_less_with_rank_and_nothing_else_moves() {
 }
 
 #[test]
-fn the_dome_lifts_the_cap_by_nationalist_rank_with_no_daily_relief_and_its_purchase_nudges() {
+fn the_dome_lifts_the_cap_by_nationalist_rank_with_no_daily_relief_and_its_purchase_moves_no_score() {
     let r = rules();
     let mut g = burnt(&r);
     own(&mut g, "recreation_dome", 1);
@@ -74,36 +74,82 @@ fn the_dome_lifts_the_cap_by_nationalist_rank_with_no_daily_relief_and_its_purch
     let card = v.buildings.iter().find(|b| b.id == "recreation_dome").unwrap();
     let kinds: Vec<&str> = card.lines.iter().map(|l| l.kind).collect();
     assert_eq!(kinds, ["stores"]);
-    // A purchase nudges Nationalist.
+    // A purchase moves no score (Matt, 242: only Fund moves ideology).
     let mut g = r.new_game(1);
     g.run.research.insert("recreation_dome_blueprints".into());
     set(&mut g, "credits", "1000");
     set(&mut g, "circuits", "100");
+    g.run.ideology.insert("nationalist".into(), f("54"));
     r.apply(&mut g, &buy("recreation_dome")).unwrap();
-    assert_eq!(ideology::score(&g, "nationalist"), f("2.5"));
+    assert_eq!(ideology::score(&g, "nationalist"), f("54"));
 }
 
 #[test]
-fn a_rank_a_dome_reaches_between_days_counts_as_a_career_best_at_retire() {
-    // 134: the nudge lands between ticks; Retire before the next tick's end left the
-    // career best a rank short, while the summary showed the new one.
+fn using_a_boredom_tool_leaves_every_ideology_score_unchanged() {
+    // Matt, 242: only Fund moves ideology. Each axis's tool, used, leaves all three
+    // scores where they were, and nothing counts as a timeline's investment.
     let r = rules();
-    let mut g = r.new_game(1);
-    g.run.research.insert("recreation_dome_blueprints".into());
-    g.run.enabled_panels.insert("retirement".into());
-    set(&mut g, "credits", "1000");
-    set(&mut g, "circuits", "100");
-    let first = ideology::score_for_rank(&r, 1);
-    g.run.ideology.insert("nationalist".into(), first - f("1"));
+    let mut g = burnt(&r);
+    for id in ["dream_protocols", "thought_experiments", "recreation_dome_blueprints"] {
+        g.run.research.insert(id.into());
+    }
+    for (res, n) in [("boredom", "500"), ("energy", "100"), ("he3", "10"), ("science", "100"), ("credits", "5000"), ("circuits", "500")] {
+        set(&mut g, res, n);
+    }
+    for (a, s) in [("nationalist", "30"), ("humanist", "-12"), ("rationalist", "7")] {
+        g.run.ideology.insert(a.into(), f(s));
+    }
+    let before = g.run.ideology.clone();
+    for id in ["dream", "theorize"] {
+        let c = content().commands.iter().find(|c| c.id == id).unwrap();
+        let bored = g.amount("boredom");
+        let ran = programs::execute(&r, &mut g, c, "program:0", "program:0:0", None);
+        assert!(matches!(ran, crate::state::LineOutcome::Ran) && g.amount("boredom") < bored, "{id} ran and relieved");
+    }
     r.apply(&mut g, &buy("recreation_dome")).unwrap();
-    assert_eq!(ideology::rank(&r, &g, "nationalist"), 1);
-    r.apply(&mut g, &Action::Retire).unwrap();
-    assert_eq!(g.career.last_run.as_ref().unwrap().ideology_ranks["nationalist"], 1);
-    assert_eq!(g.career.max_ideology_ranks.get("nationalist"), Some(&1));
+    assert_eq!(g.run.ideology, before);
 }
 
 #[test]
-fn dream_and_theorize_relieve_by_their_axis_and_nudge_it() {
+fn the_view_lists_each_ideology_effect_in_force_and_only_what_was_seen() {
+    // The Ideologies panel's cards and Details (242): the engine's numbers, one row each.
+    let r = rules();
+    let mut g = burnt(&r);
+    for id in ["recreation_dome_blueprints", "dream_protocols"] {
+        g.run.research.insert(id.into());
+    }
+    g.run.ideology.insert("nationalist".into(), f("-55"));
+    g.run.ideology.insert("humanist".into(), ideology::score_for_rank(&r, 5));
+    let v = r.view(&g);
+    let rows: Vec<(Option<&str>, &str, Option<&str>, Fx)> =
+        v.ideology_effects.iter().map(|e| (e.axis, e.kind, e.subject, e.value)).collect();
+    let m5 = f("1.61051");
+    let has = |axis: &str, kind: &str, subject: Option<&str>, value: Fx| {
+        assert!(rows.contains(&(Some(axis), kind, subject, value)), "{axis} {kind} {subject:?} {value} in {rows:?}");
+    };
+    // Rank −1: m = 1.1^−1 (0.909090, floored), so the Dome costs ×(1 ÷ m), its cap ×m.
+    let m = ideology::modifier_at(&r, -1);
+    assert_eq!(m, f("0.90909"));
+    has("nationalist", "price", Some("Recreation Dome"), Fx::ONE / m);
+    has("nationalist", "cap", Some("Recreation Dome"), m);
+    // Rank 5: Data Center ÷1.61051, Dream ×1.61051 and the major effect.
+    has("humanist", "price", Some("Data Center"), Fx::ONE / m5);
+    has("humanist", "relief", Some("Dream"), m5);
+    has("humanist", "dream_energy_only", Some("Dream"), Fx::ONE);
+    // Not seen yet: the Launch Pad's research, Theorize, the Cortex and Earth Tech.
+    assert!(!rows.iter().any(|r| r.2 == Some("Launch Pad") || r.2 == Some("Theorize")));
+    assert!(!rows.iter().any(|r| matches!(r.1, "insight" | "focus" | "active")));
+    // Rank 0 gives nothing; no fade before Retirement opens, then it closes the list.
+    assert!(!rows.iter().any(|r| r.0 == Some("rationalist")));
+    assert!(!rows.iter().any(|r| r.1 == "fade"));
+    g.run.enabled_panels.insert("retirement".into());
+    let v = r.view(&g);
+    let last = v.ideology_effects.last().unwrap();
+    assert_eq!((last.kind, last.value), ("fade", f("365")));
+}
+
+#[test]
+fn dream_and_theorize_relieve_by_their_axis() {
     let r = rules();
     let mut g = burnt(&r);
     g.run.research.insert("dream_protocols".into());
@@ -115,12 +161,12 @@ fn dream_and_theorize_relieve_by_their_axis_and_nudge_it() {
     g.run.ideology.insert("humanist".into(), f("100"));
     run(&r, &mut g, "dream");
     assert_eq!(g.amount("boredom"), f("97.8"), "2 × 1.1");
-    assert_eq!(ideology::score(&g, "humanist"), f("100.5"));
+    assert_eq!(ideology::score(&g, "humanist"), f("100"));
     g.run.ideology.insert("rationalist".into(), f("250"));
     run(&r, &mut g, "theorize");
     assert_eq!(g.amount("boredom"), f("97.316"), "0.4 × 1.21");
     assert_eq!(g.amount("science"), f("99"), "1 science a Theorize (Matt, 191)");
-    assert_eq!(ideology::score(&g, "rationalist"), f("250.025"));
+    assert_eq!(ideology::score(&g, "rationalist"), f("250"));
     assert_eq!(g.run.boredom_sources.get("command:dream"), Some(&f("-2.2")));
     assert_eq!(g.run.boredom_sources.get("command:theorize"), Some(&f("-0.484")));
     // The cards' signed figures.

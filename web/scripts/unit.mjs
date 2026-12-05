@@ -5,6 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { boredomText, calendarDateText, commandTip, dateText, delta, fillRate, held, num, perDay, signed, slotLetter, small, span } from '../src/format.ts';
 import { inPanelOrder, panelEntries } from '../src/ui/resourceOrder.ts';
 import { navSlots } from '../src/ui/navSlots.ts';
+import { fillParts, fillText, rowById } from '../src/panelText.ts';
 import { DRAWN_IDS } from '../src/ui/cortexLayout.ts';
 import { clusterPins, headerParts, placeholderTimeline, proportional, resourcesAt, sampleAt } from '../src/ui/timelineData.ts';
 import {
@@ -637,6 +638,35 @@ edits += 4;
 {
   const tree = JSON.parse(readFileSync(new URL('../../content/cortex.json', import.meta.url), 'utf8'));
   assert.deepEqual([...DRAWN_IDS].sort(), tree.filter((r) => r.type === 'node').map((n) => n.id).sort());
+}
+
+// Panel intros and help lines (242): placeholders fill by name, and content/panels.json
+// and the components agree: every row's id is named in web/src, every id a component names
+// is a row, and a component fills each of its row's vars.
+{
+  assert.equal(fillText('Adding goes to Program {program}.', { program: 'A' }), 'Adding goes to Program A.');
+  assert.deepEqual(fillParts('a {x} b {y}', { x: 1, y: 'z' }), ['a ', 1, ' b ', 'z']);
+  assert.deepEqual(fillParts('{x}', { x: 2 }), [2]);
+  assert.throws(() => fillText('a {x}', {}), /no value for \{x\}/);
+  assert.throws(() => rowById([{ id: 'a.b', place: 'p', text: 't' }], 'a.c'), /no row a\.c/);
+  const rows = JSON.parse(readFileSync(new URL('../../content/panels.json', import.meta.url), 'utf8'));
+  const ui = new URL('../src/ui/', import.meta.url);
+  const src = readdirSync(ui)
+    .filter((f) => f.endsWith('.tsx') || f.endsWith('.ts'))
+    .map((f) => readFileSync(new URL(f, ui), 'utf8'))
+    .join('\n');
+  for (const r of rows) assert.ok(src.includes(`'${r.id}'`) || src.includes(`"${r.id}"`), `panels.json ${r.id}: no component names it`);
+  // What a component names: panelText's first argument, PanelLine's id (a literal or a
+  // ternary of literals).
+  const named = new Set();
+  for (const m of src.matchAll(/panelText\(\s*['"]([^'"]+)['"]|<PanelLine\s+id=(\{[^}]*\}|"[^"]*")/g)) {
+    if (m[1]) named.add(m[1]);
+    else for (const q of m[2].matchAll(/['"]([^'"]+)['"]/g)) named.add(q[1]);
+  }
+  assert.ok(named.size > 40, `only ${named.size} panel text uses found`);
+  const ids = new Set(rows.map((r) => r.id));
+  for (const id of named) assert.ok(ids.has(id), `${id}: not a row of content/panels.json`);
+  edits += 5 + rows.length;
 }
 
 console.log(`unit ok (${cases.length + 4 + edits + pictures.length + act1.length} checks)`);

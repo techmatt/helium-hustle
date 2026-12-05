@@ -284,9 +284,6 @@ pub fn buy(r: &Rules, g: &mut GameState, id: &str) -> Result<(), String> {
         let paid = g.run.paid.entry(b.id.clone()).or_default().entry(res).or_insert(Fx::ZERO);
         *paid = paid.saturating_add(c);
     }
-    if let (Some(axis), Some(n)) = (&b.ideology, b.nudge) {
-        super::ideology::nudge(g, axis, n);
-    }
     *g.run.resources.get_mut(LAND).expect("content has land") -= Fx::from_int(b.land as i64);
     g.track("buy", LAND, Fx::ZERO, Fx::from_int(b.land as i64));
     let h = g.run.buildings.entry(b.id.clone()).or_default();

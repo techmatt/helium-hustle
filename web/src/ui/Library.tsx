@@ -7,6 +7,7 @@ import { useState } from 'preact/hooks';
 import type { View } from '../engine';
 import { slotLetter } from '../format';
 import { act } from '../store';
+import { PanelLine } from './common';
 import { lineText } from './ProgramLogic';
 
 export type LibraryMode = 'save' | 'load';
@@ -41,7 +42,9 @@ export function Library({ v, program, mode, close }: { v: View; program: number;
         </div>
       )}
       {lib.length === 0 ? (
-        <p class="muted hint">No saved programs yet. Saved programs are kept across retirements.</p>
+        <p class="muted hint">
+          <PanelLine id="programs.library_empty" />
+        </p>
       ) : (
         <ul class="library-list">
           {lib.map((l, i) => (

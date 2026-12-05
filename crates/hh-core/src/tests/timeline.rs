@@ -276,7 +276,7 @@ fn timeline_records_pass_down_a_credit_multiplier_and_softer_cross_penalties() {
     for _ in 0..600 {
         ideology::fund(&r, &mut g, "rationalist");
     }
-    ideology::nudge(&mut g, "humanist", f("-5"));
+    timeline::invest(&mut g, "humanist", f("-5"));
     let inv = &g.saga.timeline.as_ref().unwrap().invested;
     assert_eq!(inv.get("rationalist"), Some(&f("600")));
     assert!(!inv.contains_key("humanist") && !inv.contains_key("nationalist"));

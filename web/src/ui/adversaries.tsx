@@ -5,7 +5,7 @@
 
 import type { View } from '../engine';
 import { mult, num, small } from '../format';
-import { Bar, ResChip, Section, name } from './common';
+import { Bar, PanelLine, ResChip, Section, name } from './common';
 import { stems } from './assets';
 import { Chip, NavIcon } from './icons';
 
@@ -228,7 +228,9 @@ function SwarmCard({ v }: { v: View }) {
             {here} {here === 1 ? 'scout' : 'scouts'}
           </span>
         </div>
-        <p class="adv-line">Unarmed ships of the swarm, watching Earth and learning how humanity fights.</p>
+        <p class="adv-line">
+          <PanelLine id="adversaries.swarm" />
+        </p>
         <div class="adv-pressure" data-testid="adversary-swarm-intel">
           <span class="muted">Intel</span> rank <b>{sw.rank}</b>: swarm ships {mult(sw.strength)} against human ships
         </div>

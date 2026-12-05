@@ -97,7 +97,7 @@ does nothing. Each formula is a placeholder, closed-form, its numbers params:
   it); a launch's pay as its activity line and the trade view show it is before the
   multiplier.
 - *Investment, per axis:* the most positive investment in the axis in one timeline (each
-  Fund's push to it and each nudge, counted in `Timeline.invested`; what funding another axis
+  Fund's push to it, counted in `Timeline.invested`; what funding another axis
   takes from it is ignored) is read as a rank on the ideology's own thresholds
   ([ideology.md](ideology.md)), capped at `record_rank_max`. The Fund cross-penalty that
   axis takes when another axis is funded is multiplied by `1 / (1 + record_cross_per_rank ×

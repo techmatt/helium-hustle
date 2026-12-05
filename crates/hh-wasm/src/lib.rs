@@ -101,6 +101,13 @@ pub fn scenes() -> String {
     to_json(&hh_core::content().scenes_view())
 }
 
+/// Every panel's intro and help line (`content/panels.json`; display only):
+/// `[{id, place, text, vars?}]`.
+#[wasm_bindgen]
+pub fn panel_texts() -> String {
+    to_json(hh_core::content::panel_texts())
+}
+
 /// The embedded scenarios: `[{name, description, start}]`.
 #[wasm_bindgen]
 pub fn scenarios() -> String {

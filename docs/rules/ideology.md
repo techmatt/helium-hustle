@@ -1,8 +1,8 @@
 # Ideology (module `ideology`, variant `geometric`)
 
 Three Earth factions, Nationalist, Humanist and Rationalist, each an axis with a score. The
-player pushes scores with the Fund commands (and, a little, by using the axis's boredom
-tool); each whole rank on an axis raises its one modifier, and a major rank switches on a
+player pushes scores with the Fund commands, and only with them (Matt, 242: using an axis's
+boredom tool moves no score); each whole rank on an axis raises its one modifier, and a major rank switches on a
 discrete effect. A retirement carries
 the scores into the next run, decayed through the retirement gap. Funding
 happens when a program runs a Fund command; the career's bests are tracked at the end of
@@ -15,8 +15,8 @@ happens when a program runs a Fund command; the career's bests are tracked at th
 completed, [projects.md](projects.md); the other axes have no such key yet) and takes
 `fund_push × fund_cross_penalty × ideology_cross_mult` (the modifier has no source now: 1) from each of the other two (+1 / −0.5 / −0.5 at baseline),
 each times its own timeline-record factor, `1 / (1 + record_cross_per_rank × rank)` (1 before
-the first timeline's end; [timeline.md](timeline.md), *Timeline records*). A Fund's push and
-each nudge also count as that axis's investment this timeline (from the reveal: none in Act 1),
+the first timeline's end; [timeline.md](timeline.md), *Timeline records*). A Fund's push also
+counts as that axis's investment this timeline (from the reveal: none in Act 1),
 the record's measure (`Timeline.invested`).
 Scores are unbounded either way and may go negative. A Fund command is an effect command: it
 runs only if its full cost can be paid ([commands.md](commands.md)).
@@ -35,7 +35,8 @@ too costly to represent is never reached.
 
 **The modifier.** Each axis has one modifier, `m = rank_multiplier ^ r` with `r` its current
 rank (exact, `Fx::pow_int`, floored to 10^-6 and at least 10^-6): ×1.1 per rank at baseline,
-so a negative rank gives `m` below 1, never zero. The Ideologies card shows each axis's ×m.
+so a negative rank gives `m` below 1, never zero. The Ideologies card shows each axis's ×m and, in words, what it gives now; Details lists
+every effect below in force, with its formula (`view.ideology_effects`, 242).
 It does exactly two things, and nothing else scales by it (not energy, general output or
 upkeep; a positive Humanist rank also raises Insight's yield, by its own param, not by `m`:
 [cortex.md](cortex.md)):
@@ -50,11 +51,9 @@ A building is tagged by its content `ideology` field: the next copy's whole pric
 resource, never land) is ÷m, then rounded to whole units, halves up (Matt, 131: what's shown
 is what's charged); copies already built are unaffected. Boredom tool effects (×m) stay exact
 and round only for display. A command's `ideology`
-field names the axis whose boredom tool it is.
-
-**Nudges.** Using a path's boredom tool nudges its axis's score up, with no cross penalty:
-each Recreation Dome purchase adds the building's `nudge` (2.5) to Nationalist, and each Dream
-or Theorize execution adds the command's `nudge` to Humanist or Rationalist (Dream 0.5, 130's parity tuning; Theorize 0.025, 191: scaled with its cost).
+field names the axis whose boredom tool it is. Using a tool (a Dome purchase, a Dream or
+Theorize execution) moves no score: 129's nudges were removed in 242 (Matt; back, they would
+be a talent).
 
 **Major ranks** (draft, 049; placeholder effects, [../arc.md](../arc.md)). While an axis's
 current rank is at least `major_rank` (5), its major effect is on:
@@ -67,7 +66,7 @@ current rank is at least `major_rank` (5), its major effect is on:
 
 Only the first major rank is built; the ranks between raise `m` as above.
 
-**Career bests.** At the end of each tick, and as a run closes (a nudge between days, then
+**Career bests.** At the end of each tick, and as a run closes (134: a score moved between days, then
 Retire), each axis's best rank and best score in the career are raised to the current ones (they start at 0, so a negative axis leaves them at 0).
 Three `timeline` (global) projects unlock on the best rank (rank 5 on an axis opens its
 project, [projects.md](projects.md)), and side quest 1.d Friends Everywhere needs a best rank of 5
@@ -108,8 +107,8 @@ Geopolitical Intelligence research.
 ## Content
 
 The three axes are fixed ids in code (`content::AXES`), named by content rows:
-`content/commands.json` `fund` effects and `ideology`/`nudge` (Dream, Theorize);
-`content/buildings.json` `ideology` (tagged buildings) and `nudge`; `content/projects.json` `ideology_rank` unlocks; `content/events.json`
+`content/commands.json` `fund` effects and `ideology` (Dream, Theorize);
+`content/buildings.json` `ideology` (tagged buildings); `content/projects.json` `ideology_rank` unlocks; `content/events.json`
 `ideology_rank_any` (1.5) and `ideology_rank_each` (1.d) conditions and the `ideologies`
 panel (Political Currents event).
 The major effects are code, each at its rule's one home.

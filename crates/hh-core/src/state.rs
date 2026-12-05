@@ -122,7 +122,7 @@ pub struct Timeline {
     #[serde(default)]
     pub credits_earned: Fx,
     /// Positive investment in each ideology axis this timeline, from its start (Fund
-    /// pushes, nudges; what funding another axis takes is ignored): the investment
+    /// pushes; what funding another axis takes is ignored): the investment
     /// record's measure (timeline.md). Absent while empty.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub invested: BTreeMap<String, Fx>,

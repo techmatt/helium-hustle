@@ -9,8 +9,7 @@ variant.
 
 - Each Dream execution lowers boredom by `relief × m`, not below zero, `m` the Humanist
   modifier (ideology.md): Dream is Humanist's boredom tool. A negative Humanist rank makes
-  the relief smaller than `relief`. Each execution also nudges Humanist by the command's
-  `nudge` (0.5, ideology.md, *Nudges*).
+  the relief smaller than `relief`. Dreaming moves no Humanist score (only Fund does, 242).
 - Relief is flat: it doesn't fade with use, phase or run length.
 - Dream is an effect command: it runs only when its full cost is on hand, otherwise it fails
   and does nothing (commands.md, *Running a command*). It is never skipped for caps (it
@@ -35,7 +34,7 @@ None of its own: Dream is queued in a program (`set_program`, programs.md).
 ## Content
 
 `content/commands.json`: the `dream` command (its costs, `requires`, effect `dream`, and
-`ideology`/`nudge`).
+`ideology`).
 
 ## Port notes
 

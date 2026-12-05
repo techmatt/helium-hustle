@@ -4,7 +4,7 @@
 import type { View } from '../engine';
 import { num, small } from '../format';
 import { act, store, type Store } from '../store';
-import { Bar, ResChip, Section, name, numBelow } from './common';
+import { Bar, PanelLine, ResChip, Section, name, numBelow } from './common';
 import { padState } from './padState';
 
 /** Speculators have been in some market this run (the view sends `null` until then). */
@@ -48,7 +48,11 @@ export function LaunchPads({ s }: { s: Store }) {
             ))}
           </tbody>
         </table>
-        {v.markets.some((m) => m.demand === null) && <p class="muted">Exact demand shows once Market Awareness is researched.</p>}
+        {v.markets.some((m) => m.demand === null) && (
+          <p class="muted">
+            <PanelLine id="launch_pads.demand_hidden" />
+          </p>
+        )}
       </Section>
       <Section title="Loading priority">
         <ol class="priority">
@@ -66,7 +70,11 @@ export function LaunchPads({ s }: { s: Store }) {
         </ol>
       </Section>
       <Section title={`Pads (${v.pads.length})`}>
-        {v.pads.length === 0 && <p class="muted">No Launch Pads owned this run.</p>}
+        {v.pads.length === 0 && (
+          <p class="muted">
+            <PanelLine id="launch_pads.no_pads" />
+          </p>
+        )}
         <div class="cards">
           {v.pads.map((p, i) => {
             // The head's tint: green Ready, yellow paused (a paused full pad reads Paused),

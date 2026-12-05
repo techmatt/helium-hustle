@@ -56,6 +56,18 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   `ideology_art_r2`) (`web/src/assets/ideology/`); an axis with no file shows its chip at 112 px.
   Each card shows its axis's modifier ×m (Matt, 2026-11-27; 129;
   [boredom.md](boredom.md)), and an output scaled by an axis shows that axis's icon beside it.
+  *Cards and Details (Matt, 2026-12-04; 242):* his intro ("Three of Earth's factions watch what
+  you do..."); each card has rank, progress to the next rank and one plain line on what it
+  gives now (its tagged buildings' price, its boredom tool, a major effect; a negative rank
+  says what costs more); a Details checkbox, off by default, lists every effect in force from
+  the ideologies and how fast scores fade, each with its formula on hover. The emblem is
+  decorative (no alt beside the heading). *Default (242):* the engine's
+  `view.ideology_effects` rows; only what the player has seen is named.
+- **Panel text (Matt, 2026-12-04; 242).** Every panel intro and help line lives in
+  `content/panels.json` (one row each, `place` says where). An intro is one or two sentences
+  for the player: what the panel is for and the decision it asks; nothing the player can see
+  for themselves; no numbers, formulas or rule jargon (×m, axis, boredom tool): numbers go in
+  hovers.
 - **Dates are years and days (Matt, 2026-11-27; 129).** Every player-facing date shows as
   years + days, 365-day years ("Year 4, day 112"); state stores days. *Default (129):* both
   are 1-based: day count `d` is Year ⌊d/365⌋ + 1, day d mod 365 + 1. **In Act 2 the status

@@ -58,11 +58,10 @@ The game's other rulings are in [game.md](game.md); the rules themselves in
   needs many processors on it; a baseline only, the three tools balanced against each
   other in Act 2), its unlock beside Daydreaming's. *Default (129):* Theorize's unlock is the research Thought Experiments
   (Self-Maintenance, shown and revealed with Daydreaming and listed right after it).
-- **Axis nudges (2026-11-27; 129).** Using a path's tool nudges its axis score a little: Dome
-  purchases Nationalist, Dream runs Humanist, Theorize runs Rationalist, with no cross
-  penalty. *Default (129; tuned in 130 for parity):* each row's `nudge` in `content/` (a Dome purchase,
-  a Dream or Theorize execution; *191:* Theorize's scaled down with its cost, the same
-  score per science as before).
+- **Only Fund moves ideology (Matt, 2026-12-04; 242, replacing 129's axis nudges).** Using an
+  axis's boredom tool (a Dome purchase, a Dream or Theorize run) no longer nudges its score;
+  only Fund commands move ideology (another axis's Fund still takes from it). A nudge back
+  would be a talent.
 - **Refunds (2026-11-27; 129).** Each building type tracks its average price paid; selling a
   bought copy refunds half of it (Matt: share 0.5, every resource), not of today's price, so
   rank swings can't be farmed. Land is refunded as before; free copies refund nothing. Not

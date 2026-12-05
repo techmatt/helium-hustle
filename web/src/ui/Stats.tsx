@@ -4,7 +4,7 @@
 import type { View } from '../engine';
 import { dateText, mult, num, perDay } from '../format';
 import type { Store } from '../store';
-import { Breakdown, ResChip, Rows, Section, name } from './common';
+import { Breakdown, PanelLine, ResChip, Rows, Section, name, panelText } from './common';
 
 /** Stats' Boredom section: this run's boredom by source (the view's, signed, totalling the
  * current boredom), then the per-day sources, last day and rolling average. */
@@ -16,9 +16,8 @@ function BoredomStats({ v }: { v: View }) {
   return (
     <Section title="Boredom" testid="stats-boredom">
       <p class="muted hint">
-        What drives boredom and by how much: this run's total by source (reducers negative), then per day, the last day and a rolling average
-        over about {v.flow_average_days} days.
-        {Number(b.escalation) !== 1 && ` Past the last phase it escalates each year: growth is now ${mult(b.escalation)}.`}
+        <PanelLine id="stats.boredom" vars={{ days: String(v.flow_average_days) }} />
+        {Number(b.escalation) !== 1 && ` ${panelText('stats.boredom_escalation', { growth: mult(b.escalation) })}`}
       </p>
       <div class="breakdown-grid">
         <div class="breakdown-card" data-testid="boredom-run-sources" data-res="boredom">
@@ -26,7 +25,9 @@ function BoredomStats({ v }: { v: View }) {
             <ResChip v={v} id="boredom" /> This run
           </h4>
           {b.sources.length === 0 ? (
-            <p class="muted breakdown-empty">No boredom yet this run.</p>
+            <p class="muted breakdown-empty">
+              <PanelLine id="stats.boredom_empty" />
+            </p>
           ) : (
             <table class="breakdown-table">
               <tbody>
@@ -79,8 +80,7 @@ export function Stats({ s }: { s: Store }) {
       <BoredomStats v={v} />
       <Section title="Resource breakdown" testid="stats-breakdown">
         <p class="muted hint">
-          Per day, by source (+) and sink (−): the last day, and a rolling average over about {v.flow_average_days} days. Each day
-          Solar Panels produce, programs are paid next, and buildings with upkeep share what is left.
+          <PanelLine id="stats.flows" vars={{ days: String(v.flow_average_days) }} />
         </p>
         <div class="breakdown-grid">
           {/* Boredom's table is in the Boredom section above. */}
@@ -112,7 +112,9 @@ export function Stats({ s }: { s: Store }) {
       </Section>
       <Section title="Active modifiers">
         {mods.length === 0 ? (
-          <p class="muted">None yet: achievements, projects and career bests add them.</p>
+          <p class="muted">
+            <PanelLine id="stats.modifiers_empty" />
+          </p>
         ) : (
           <Rows rows={mods.map(([k, x]) => [k.replace(/_/g, ' '), mult(x)])} />
         )}
@@ -121,7 +123,9 @@ export function Stats({ s }: { s: Store }) {
         )}
         <h4>Project rewards</h4>
         {v.live_rewards.length === 0 ? (
-          <p class="muted">None yet</p>
+          <p class="muted">
+            <PanelLine id="stats.rewards_empty" />
+          </p>
         ) : (
           <ul class="plain" data-testid="live-rewards">
             {v.live_rewards.map((t, i) => (

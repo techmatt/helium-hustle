@@ -102,7 +102,8 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   golden constants into `crates/hh-core/src/tests/mod.rs` and `scripts/wasm-smoke.mjs` (never
   type them); then the sim players' pins (below).
 - **What moves which constant:** the content hash moves with any byte of a `content/*.json`
-  file or `configs/battle.json` (the game plays their rows; `prose*.md` is not hashed), the
+  file or `configs/battle.json` (the game plays their rows; `prose*.md` and `panels.json`, the
+  panels' intros and help lines, are not hashed: a text edit there moves no constant), the
   config hash with any
   `configs/baseline.json` value; the fingerprint only with play the golden game reaches. So an
   edit that plays the same (a description) runs `set_golden.py` alone: no bump, no row.

@@ -5,7 +5,7 @@ import { useState } from 'preact/hooks';
 import type { CommandView, View } from '../engine';
 import { boredomText, commandTip, slotLetter } from '../format';
 import { justMoved, seen, type Store } from '../store';
-import { AxisMark, FlowLines, ResChip, freshClass } from './common';
+import { AxisMark, FlowLines, PanelLine, ResChip, freshClass } from './common';
 import { editProgram } from './programStore';
 
 export function Commands({ s, program }: { s: Store; program: number }) {
@@ -19,8 +19,7 @@ export function Commands({ s, program }: { s: Store; program: number }) {
     <div class="panel" data-panel="commands">
       <h2>Commands</h2>
       <p class="muted">
-        Commands run only from programs (right): each assigned processor runs one step a day. Adding goes to
-        Program {slotLetter(program)}.
+        <PanelLine id="commands.intro" vars={{ program: slotLetter(program) }} />
       </p>
       <div class="cards">
         {cards

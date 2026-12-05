@@ -31,6 +31,7 @@ mod breakdown;
 mod commands;
 mod cortex;
 mod earth_tech;
+mod ideology_effects;
 mod keep;
 mod lab;
 mod nav;
@@ -53,6 +54,7 @@ pub use swarm::{ScoutView, SiteView, SwarmView, WarshipView};
 pub use self::earth_tech::{EarthTechView, TechPartView, TrackView, UpgradeView};
 pub use self::cortex::{CortexView, NodeView, Pending, SetupSlot, TheoremView};
 pub use shown::Shown;
+pub use self::ideology_effects::IdeologyEffect;
 
 pub use breakdown::{BreakdownView, FlowRow, ShortView};
 pub use programs::{Choice, ClauseView, ConditionView, Light, LinesRun, ProgramStatus, ProgramView, ReadingView, VerbView};
@@ -587,6 +589,9 @@ pub struct View {
     pub overclocks: Vec<Overclock>,
     /// Every modifier key's value now (1 with no source).
     pub modifiers: Shown<BTreeMap<Text, Fx>>,
+    /// Every effect in force that comes from an ideology rank, and how fast scores
+    /// fade (the Ideologies panel's cards and Details, 242).
+    pub ideology_effects: Shown<Vec<IdeologyEffect>>,
     /// Every live project reward as text, `Project: what it gives`.
     pub live_rewards: Vec<String>,
     pub career: CareerView,
@@ -770,6 +775,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
         // state until the next tick drops it.
         overclocks: g.run.overclocks.iter().filter(|o| o.until_day > g.run.day).cloned().collect(),
         modifiers: Shown::new(skip, "modifiers", || MODIFIER_KEYS.iter().map(|&k| (k, modifier(r, g, k))).collect()),
+        ideology_effects: Shown::new(skip, "ideology_effects", || ideology_effects::effects(r, g)),
         career: stats::career(r, g),
         next_run,
         last_run: g.career.last_run.clone(),

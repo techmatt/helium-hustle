@@ -22,7 +22,7 @@ import {
   type Store,
 } from '../store';
 import { daysPerWake } from '../clock';
-import { ProgressBar, Quest, ResChip, Section, name } from './common';
+import { PanelLine, ProgressBar, Quest, ResChip, Section, name } from './common';
 import { QuestPicture, questPicture } from './art';
 import { Chip, Horizon } from './icons';
 import { AddLogic } from './ProgramLogic';
@@ -205,11 +205,13 @@ function Programs({
       {/* Keyed: a new tab or run starts its own default save name (134: it kept the first's). */}
       {library && <Library key={`${program}:${v.run}`} v={v} program={program} mode={library} close={() => setLibrary(null)} />}
       {entries.length === 0 && (
-        <p class="muted hint">Empty. Add commands from the Commands panel; each processor runs one step a day.</p>
+        <p class="muted hint">
+          <PanelLine id="programs.empty" />
+        </p>
       )}
       {span && entries.length > 0 && (
         <p class="muted hint" data-testid="lines-span">
-          {perRedraw} days per redraw: lines show what ran over them.
+          <PanelLine id="programs.lines_span" vars={{ days: String(perRedraw) }} />
         </p>
       )}
       <ProgramLines s={s} program={program} />
@@ -298,7 +300,11 @@ function Events({ s }: { s: Store }) {
         unread={events.length}
         onRead={() => markRead(events)}
       >
-        {texts.length === 0 && <p class="muted hint">No events this run yet.</p>}
+        {texts.length === 0 && (
+          <p class="muted hint">
+            <PanelLine id="events.empty" />
+          </p>
+        )}
         {/* One line each, newest first: a click opens its popup again. */}
         {texts.map((l) =>
           'event' in l ? (

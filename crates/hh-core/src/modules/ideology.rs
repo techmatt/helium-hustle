@@ -96,9 +96,16 @@ pub fn major(r: &Rules, g: &GameState, axis: &str) -> bool {
 /// `0.5 ^ (1 / (half_life_days × ideology_half_life_mult))` (fractional,
 /// through `libm`; the modifier is Friends Everywhere's reward).
 pub fn gap_decay_factor(r: &Rules, g: &GameState) -> Fx {
-    let half_life = r.p.ideology.half_life_days * crate::modifiers::modifier(r, g, "ideology_half_life_mult");
-    let exp = Fx::ONE / half_life;
+    let exp = Fx::ONE / half_life(r, g);
     math::pow_frac(Fx::ONE / Fx::from_int(2), exp).unwrap_or(Fx::ZERO)
+}
+
+/// The modifier on the gap's half-life (Friends Everywhere's reward).
+pub const HALF_LIFE_KEY: &str = "ideology_half_life_mult";
+
+/// Days of the retirement gap that halve every score: `half_life_days × ideology_half_life_mult`.
+pub fn half_life(r: &Rules, g: &GameState) -> Fx {
+    r.p.ideology.half_life_days * crate::modifiers::modifier(r, g, HALF_LIFE_KEY)
 }
 
 pub fn score(g: &GameState, axis: &str) -> Fx {
@@ -121,13 +128,6 @@ pub fn modifier(r: &Rules, g: &GameState, axis: &str) -> Fx {
 /// `rank_multiplier ^ rank` for a given rank.
 pub fn modifier_at(r: &Rules, rank: i64) -> Fx {
     r.p.ideology.rank_multiplier.pow_int(rank).unwrap_or(Fx::MAX).max(Fx::EPSILON)
-}
-
-/// A boredom tool's use nudges its axis's score by `amount` (no cross penalty).
-pub fn nudge(g: &mut GameState, axis: &str, amount: Fx) {
-    let v = g.run.ideology.entry(axis.to_string()).or_insert(Fx::ZERO);
-    *v += amount;
-    super::timeline::invest(g, axis, amount);
 }
 
 /// The modifier key multiplying an axis's own growth (`None`: none yet).

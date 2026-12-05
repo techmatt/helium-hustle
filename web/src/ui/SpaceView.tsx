@@ -13,7 +13,7 @@ import type { Store } from '../store';
 import { DEFS, LOOK, defIndex } from './battleData';
 import { drawBackdrop, drawEarth, drawMoon, drawUnit } from './battleDraw';
 import { TypeIcon } from './BattleView';
-import { Bar, navShown } from './common';
+import { Bar, PanelLine, navShown } from './common';
 import type { Takeover } from './Takeover';
 
 /** The takeover the `space` nav tile opens (its tile shows from the career's first scout). */
@@ -184,7 +184,12 @@ function ScoutRow({ sw, s }: { sw: SwarmView; s: ScoutView }) {
 export function SpaceView({ s }: { s: Store }) {
   const v = s.view;
   const sw = v.swarm;
-  if (!sw) return <p class="muted">No scout has come this timeline.</p>;
+  if (!sw)
+    return (
+      <p class="muted">
+        <PanelLine id="space.no_scout" />
+      </p>
+    );
   const day = sw.day;
   const intelFrac = Number(sw.next_rank_at) > 0 ? (Number(sw.intel) - (Number(sw.next_rank_at) * sw.rank) / (sw.rank + 1)) / (Number(sw.next_rank_at) / (sw.rank + 1)) : 0;
   const fleet = Object.entries(sw.fleet);
@@ -221,8 +226,10 @@ export function SpaceView({ s }: { s: Store }) {
               )}
             </div>
             <div class="muted small">
-              No retirement now. Between waves every ship mends its whole hull in {span(b.repair_days, sw.days_per_year)}; the waves come{' '}
-              {span(b.gap_days, sw.days_per_year)} apart. Earth falls if its fleet is wiped out; the mothership comes in wave {b.waves}.
+              <PanelLine
+                id="space.between_waves"
+                vars={{ repair: span(b.repair_days, sw.days_per_year), gap: span(b.gap_days, sw.days_per_year), waves: String(b.waves) }}
+              />
             </div>
           </div>
         )}
@@ -233,7 +240,7 @@ export function SpaceView({ s }: { s: Store }) {
           </div>
           <Bar frac={intelFrac} tone="adv" label={`${num(sw.intel, 0)} / ${num(sw.next_rank_at, 0)}`} />
           <div class="muted small">
-            +{small(sw.intel_per_day)} a day: each scout here adds to it. A fall resets it.
+            <PanelLine id="space.intel" vars={{ per_day: small(sw.intel_per_day) }} />
           </div>
         </div>
         <div class="space-block" data-testid="space-scouts">

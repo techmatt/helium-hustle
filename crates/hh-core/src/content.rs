@@ -15,7 +15,10 @@ use crate::fx::Fx;
 use crate::hash::{fnv1a64, hex};
 
 mod check;
+mod panels;
 mod scenes;
+
+pub use panels::{panel_texts, PanelText, PANELS_JSON};
 
 pub use scenes::{paragraphs, Frame, Objective, Passage, Scene, SceneView, Slide, SlideView, SceneTrigger, Span};
 
@@ -134,10 +137,6 @@ pub struct Building {
     /// The ideology axis it is tagged to, if any: its price is ÷ that axis's
     /// modifier, and a boredom effect it has is × it (ideology.md).
     pub ideology: Option<String>,
-    /// Each purchase adds this to its tagged axis's score (a boredom tool's
-    /// nudge; absent: none).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub nudge: Option<Fx>,
     pub requires: Requirement,
     pub land: u32,
     pub cost_scaling: Fx,
@@ -183,12 +182,10 @@ pub struct Command {
     /// axis's modifier when it has one).
     pub boredom: Fx,
     /// The ideology axis whose boredom tool it is, if any (Dream, Theorize):
-    /// its relief is × that axis's modifier, and each run nudges the axis.
+    /// its relief is × that axis's modifier. Using it never moves the axis's score
+    /// (Matt, 242: only Fund does).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ideology: Option<String>,
-    /// Score each execution adds to its `ideology` axis.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub nudge: Option<Fx>,
     pub effect: Option<CommandEffect>,
     /// A modifier key scaling both its costs and its production.
     pub scale_modifier: Option<String>,

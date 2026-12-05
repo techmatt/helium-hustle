@@ -12,6 +12,7 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { CortexEffectView, CortexNodeKind, CortexView } from '../engine';
 import { held } from '../format';
 import { act, store, type Store } from '../store';
+import { panelText } from './common';
 import type { Takeover } from './Takeover';
 import { LOOP, SECTOR_DEFS, type Spec } from './cortexLayout';
 import { CSS } from './cortexCss';
@@ -734,8 +735,7 @@ function Cortex({ s }: { s: Store }) {
             {hn && <Tip n={hn} part={hover!.part} st={stateOf(hn)} tpFree={tpFree} refusal={refusal?.id === hn.id ? refusal.text : null} />}
           </div>
           <p class="cx-flash" id="cortex-flash">
-            {live.flash ??
-              'Left-click adds a point (at once while one is free now), right-click takes one back, free: a removal works until your next retirement. Every talent’s effect is a placeholder.'}
+            {live.flash ?? panelText('cortex.help')}
           </p>
         </div>
         <aside class="cx-side">

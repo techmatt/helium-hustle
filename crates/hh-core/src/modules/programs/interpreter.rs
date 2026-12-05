@@ -137,11 +137,6 @@ pub fn execute(r: &Rules, g: &mut GameState, c: &Command, src: &str, short: &str
         Some(CommandEffect::Fund { axis }) => crate::modules::ideology::fund(r, g, axis),
         Some(CommandEffect::Neutralize { adversary }) => crate::modules::attention::neutralize(g, adversary),
     }
-    // A boredom tool nudges its axis after its effect, so every tool's relief
-    // reads the rank from before the run (the tooltip's figure).
-    if let (Some(axis), Some(n)) = (&c.ideology, c.nudge) {
-        crate::modules::ideology::nudge(g, axis, n);
-    }
     LineOutcome::Ran
 }
 

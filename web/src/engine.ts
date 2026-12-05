@@ -5,6 +5,7 @@
 // decimal strings ("12.500000"); `Number()` on one is for display only.
 
 import init, * as wasm from './wasm/hh_wasm.js';
+import type { PanelTextRow } from './panelText';
 
 export type Fx = string;
 export type Amounts = Record<string, Fx>;
@@ -368,6 +369,18 @@ export interface AxisView {
   next_rank_score: Fx;
   /** The axis's modifier m now (1.1^rank). */
   modifier: Fx;
+}
+
+/** An effect in force from an ideology rank (hh-core `view::IdeologyEffect`; its doc says
+ * how each `kind` reads `value`, `rank`, `step` and `factor`). */
+export interface IdeologyEffect {
+  axis: string | null;
+  kind: 'price' | 'cap' | 'relief' | 'dream_energy_only' | 'insight' | 'focus' | 'active' | 'concern' | 'fade';
+  subject: string | null;
+  value: Fx;
+  rank: number;
+  step: Fx;
+  factor: Fx;
 }
 
 export interface ProjectView {
@@ -975,6 +988,8 @@ export interface View {
   }[];
   overclocks: { target: string; bonus: Fx; until_day: number }[];
   modifiers: Record<string, Fx>;
+  /** Every effect in force from an ideology rank, and how fast scores fade (242). */
+  ideology_effects: IdeologyEffect[];
   /** Every live project reward, as `Project: what it gives`. */
   live_rewards: string[];
   career: CareerView;
@@ -1042,6 +1057,8 @@ export const engine = {
   scenarios: (): Scenario[] => JSON.parse(wasm.scenarios()),
   /** The act scenes and big beats (content, display only). */
   scenes: (): SceneView[] => JSON.parse(wasm.scenes()),
+  /** Every panel's intro and help line (content/panels.json, display only). */
+  panelTexts: (): PanelTextRow[] => JSON.parse(wasm.panel_texts()),
   newGame: (config: string, seed: string, scenario = ''): string => wasm.new_game(config, seed, scenario),
   /** Plays up to `ticks` days, stopping after a tick that retired the run, changed the
    * active quest, ended the timeline, fought a wave or brought a big beat (`beat`); also returns the program lines run over those ticks. `stopped`: it

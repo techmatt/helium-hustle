@@ -45,9 +45,8 @@ never affordable.
 **Buy** checks, in order: unlocked (its `requires` holds and, if an event enables it, that
 event enabled it this run), under `max_count`, enough land (its `land`), and every price
 resource on hand. It then pays the price and the land, and the new building is owned and
-active. The price paid is added to the run's `paid` book for the type (per resource), and a
-building with a `nudge` adds it to its tagged axis (the Recreation Dome: 2.5 Nationalist,
-ideology.md). Starting buildings and run-start bonus buildings take no land.
+active. The price paid is added to the run's `paid` book for the type (per resource); a
+purchase moves no ideology score (242, ideology.md). Starting buildings and run-start bonus buildings take no land.
 
 A `requires` (on a building or command, [commands.md](commands.md)) is one of: `none`;
 `building` (at least `count` owned); `quest` (the quest active now or completed in any run);
@@ -156,7 +155,7 @@ d mod days_per_year + 1" (day 0 is Year 1, day 1). State stores days.
 
 `content/resources.json`: each resource's `cap` (null for none). `content/buildings.json`:
 `category`, `ideology`, `requires`, `land`, `cost`, `cost_scaling`, `max_count`, `min_count` (the sell floor), `produces`,
-`upkeep`, `effects` (`grant`, `store`, `speculator_decay` for demand.md), `nudge` (ideology.md) and
+`upkeep`, `effects` (`grant`, `store`, `speculator_decay` for demand.md) and
 `output_modifiers`, and a `description` no rule reads: empty (the card shows no line) unless
 the building has a mechanic its stat lines don't show (now the Arbitrage Engine and the
 Microwave Receiver). A run opens with only the Solar Panel and Data Center buildable: the

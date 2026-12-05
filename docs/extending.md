@@ -18,9 +18,16 @@ a lookup), `content/check.rs` (the id-uniqueness chain, its own checks, and the
 "nothing sets flag" list if its rows set flags), `scripts/prose.py` (`SCREENS`, if it holds
 text) and the `docs/rules/README.md` count.
 
+**A panel intro or help line** is a row of `content/panels.json` (242: `id` `<panel>.<line>`,
+`place`, `text`, `vars` for its `{name}` placeholders), shown with `PanelLine` or `panelText`
+(`web/src/ui/common.tsx`), never written in a component; `npm run unit` checks that every
+row is used and every id used is a row. The file is display only: outside `FILES` and the
+content hash, read by the web once through the wasm's `panel_texts()` (as `scenes()`), not
+a view field. A label, heading, hover or status line stays in the component.
+
 **A new content field** goes on its row struct in `content.rs` (checks in `content/check.rs`).
 An optional one is an `Option` with `#[serde(default, skip_serializing_if = "Option::is_none")]`
-(as `nudge`): rows without it omit the key, no `null` on every row. A config key has no such
+(as a command's `ideology`): rows without it omit the key, no `null` on every row. A config key has no such
 default (CLAUDE.md: a missing key is a load error).
 
 **A new program reading** touches `state::Reading` (`describe`, and `researched` for a

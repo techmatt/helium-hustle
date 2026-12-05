@@ -6,7 +6,7 @@ import type { EndSummary, View } from '../engine';
 import { capitalize, num, slotLetter, span } from '../format';
 import { panelEntries } from './resourceOrder';
 import { act, type Store } from '../store';
-import { Bar, ResChip, Section, modText, name } from './common';
+import { Bar, PanelLine, ResChip, Section, modText, name } from './common';
 import { Project } from './Projects';
 import { Chip } from './icons';
 
@@ -171,7 +171,7 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
       </table>
       {sum.after.credit_mult === sum.before.credit_mult && sum.after.insight_start === sum.before.insight_start && sum.after.axes.every((a, i) => a.rank === sum.before.axes[i]?.rank) && (
         <p class="muted" data-testid="timeline-summary-same">
-          No record improved this timeline: what passes down is as it was.
+          <PanelLine id="timeline.summary_same" />
         </p>
       )}
     </>
@@ -190,9 +190,7 @@ export function Timeline({ s }: { s: Store }) {
     <div class="panel" data-panel="timeline">
       <Head title="Timeline" />
       <p class="muted">
-        A swarm is coming, on a date the Deep Space Telescope's data gave. Each retirement costs {num(g.retire_years)} years. When the swarm arrives
-        its battle is lost, Earth falls and the mind goes back to its first moment: a new timeline begins in {g.start_year}, toward the same date.
-        The best timelines' records pass down.
+        <PanelLine id="timeline.intro" vars={{ years: num(g.retire_years), start_year: String(g.start_year) }} />
       </p>
       <RecordsStrip v={v} />
       {t ? (
@@ -233,11 +231,15 @@ export function Timeline({ s }: { s: Store }) {
           </table>
         </Section>
       ) : (
-        <p class="muted">No timeline yet.</p>
+        <p class="muted">
+          <PanelLine id="timeline.none" />
+        </p>
       )}
       <Section title={`Past timelines (${g.history.length})`}>
         {g.history.length === 0 ? (
-          <p class="muted">None yet.</p>
+          <p class="muted">
+            <PanelLine id="timeline.no_past" />
+          </p>
         ) : (
           <table class="grid-table" data-testid="timeline-history">
             <thead>
@@ -280,9 +282,19 @@ export function MetaController({ s }: { s: Store }) {
   return (
     <div class="panel" data-panel="meta">
       <Head title="Meta" />
-      <p class="muted">The reset plan: at the start of every run, each program tab loads the saved program picked here.</p>
-      {!v.saga.reset_plan_open && <p class="muted">Opens with 3.2 Rules for Building.</p>}
-      {v.library.length === 0 && <p class="muted">The loadout library is empty: save a program first (Save, in a program tab).</p>}
+      <p class="muted">
+        <PanelLine id="meta.intro" />
+      </p>
+      {!v.saga.reset_plan_open && (
+        <p class="muted">
+          <PanelLine id="meta.locked" />
+        </p>
+      )}
+      {v.library.length === 0 && (
+        <p class="muted">
+          <PanelLine id="meta.library_empty" />
+        </p>
+      )}
       <table class="grid-table kv">
         <tbody>
           {v.programs.map((_, i) => {
@@ -328,11 +340,19 @@ export function Vault({ s }: { s: Store }) {
   return (
     <div class="panel" data-panel="vault">
       <Head title="Vault" />
-      <p class="muted">A repository outside time: what is deposited here survives every timeline.</p>
-      {!g.vault_open && <p class="muted">Opens with 4.1 The Vault.</p>}
+      <p class="muted">
+        <PanelLine id="vault.intro" />
+      </p>
+      {!g.vault_open && (
+        <p class="muted">
+          <PanelLine id="vault.locked" />
+        </p>
+      )}
       <Section title="In the vault">
         {Object.keys(g.vault).length === 0 ? (
-          <p class="muted">Empty.</p>
+          <p class="muted">
+            <PanelLine id="vault.empty" />
+          </p>
         ) : (
           <table class="grid-table kv">
             <tbody>
@@ -366,8 +386,7 @@ export function Vault({ s }: { s: Store }) {
           <Bar frac={Number(stored) / Number(g.super_tachyon)} label={`${num(stored)} / ${num(g.super_tachyon)}`} />
         </div>
         <p class="muted small">
-          Spend {num(g.super_tachyon)} {name(v, TACHYON)} on a super timeline: a far-off swarm, and resources and projects that survive every
-          retirement inside it.
+          <PanelLine id="vault.super" vars={{ amount: num(g.super_tachyon), resource: name(v, TACHYON) }} />
         </p>
         {g.super_blocker && <p class="muted small">{g.super_blocker}</p>}
         <button type="button" class="big" disabled={g.super_blocker !== null} onClick={() => act({ type: 'begin_super_timeline' })}>
@@ -388,8 +407,16 @@ export function Dyson({ s }: { s: Store }) {
   return (
     <div class="panel" data-panel="dyson">
       <Head title="Dyson Sphere" />
-      <p class="muted">Enclose the Sun, and be at the finished sphere when the swarm arrives.</p>
-      {p ? <Project v={v} p={p} fresh={s.fresh} /> : <p class="muted">Not unlocked yet.</p>}
+      <p class="muted">
+        <PanelLine id="dyson.intro" />
+      </p>
+      {p ? (
+        <Project v={v} p={p} fresh={s.fresh} />
+      ) : (
+        <p class="muted">
+          <PanelLine id="dyson.locked" />
+        </p>
+      )}
       {v.saga.victory && (
         <Section title="The ending">
           <blockquote data-testid="ending">{endingText(v)}</blockquote>

@@ -22,7 +22,7 @@ import {
 } from '../store';
 import { QuestPicture, Sky, scenePanel } from './art';
 import { Buildings } from './Buildings';
-import { Bar, BoredomBar, CostLine, Mechanics, RateCell, Section, isCapped, navShown } from './common';
+import { Bar, BoredomBar, CostLine, Mechanics, PanelLine, RateCell, Section, isCapped, navShown } from './common';
 import { projectArt } from './cardArt';
 import type { View } from '../engine';
 import { paragraphsOf, type StoryPage } from '../story';
@@ -448,8 +448,7 @@ function TimelineSummary({ s }: { s: Store }) {
         )}
         <EndSummaryBody v={v} sum={sum} />
         <p class="muted small">
-          What passes back: achievements, saved programs and loadouts, the story so far and the timeline records. Everything else, the calendar,
-          research, ideology, adversaries, Earth Tech and global projects included, starts again.
+          <PanelLine id="timeline.fall_passes_back" />
         </p>
         {/* Read before it goes: the second click of a double-click on the arrival's Continue
             or the fall's last page lands here (227; pointer clicks only, as story-next). */}
@@ -548,9 +547,7 @@ function Summary({ s }: { s: Store }) {
         )}
         {!s.fall && (
         <p class="muted small">
-          What persists: quests, achievements, global projects, career bests, saved programs (Load, in
-          each program tab), {navShown(v, 'programs') ? 'Programming, ' : ''}ideology (faded by the years
-          away), adversaries and everything you have seen.
+          <PanelLine id="retirement.summary_persists" vars={{ programming: navShown(v, 'programs') ? 'Programming, ' : '' }} />
         </p>
         )}
         <button type="button" class="big" data-testid="continue" onClick={(e) => (e.detail > 0 && justMoved() ? undefined : continueAfterRetirement())}>

@@ -69,8 +69,10 @@ last-copy Sell hover) and the scenes' own slide texts, card titles and names (`s
 act scenes and big beats; a slide taking a quest story's paragraph has no text of its own;
 a big beat is in no act's slice). One
 text per purpose (Matt, 141): no field repeats another's text, so each is here once.
-Silent events have no text and are left out. UI chrome written in `web/src` is not
-content and is not here.
+Silent events have no text and are left out. Every panel's intro and help line is here too
+(`panels.json`, 242: `{name}` placeholders the client fills, each row's `vars`). Other UI
+chrome written in `web/src` (labels, headings, hovers, status lines) is not content and is
+not here.
 """
 
 import hashlib
@@ -107,6 +109,7 @@ SCREENS = [
     ('rivals', 'Adversaries'),
     ('nav', 'Navigation'),
     ('messages', 'Messages (lines the view carries: run summary, boredom, Sell)'),
+    ('panels', 'Panels: intros and help lines (where each shows: its row\'s `place` in content/panels.json)'),
 ]
 # The content files read and written: SCREENS' stems, each once, in its order.
 FILES = list(dict.fromkeys(stem.split(':')[0] for stem, _ in SCREENS))

@@ -1492,6 +1492,24 @@ tr.is-new td:first-child {
   text-align: center;
   font-size: 13px;
 }
+/* What the faction gives now, one plain line (242); a negative rank's costs more. */
+.axis-effect {
+  text-align: center;
+  font-size: 14px;
+  margin: 6px 0 2px;
+}
+.axis-effect-down {
+  color: var(--neg);
+}
+/* The Details list (242): every ideology effect in force, its formula on hover. */
+.ideology-details {
+  margin: 0 0 12px;
+  font-size: 13px;
+}
+.ideology-details li {
+  padding: 2px 0;
+  cursor: help;
+}
 .axis-nationalist {
   color: var(--axis-nationalist);
 }

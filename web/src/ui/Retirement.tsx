@@ -6,7 +6,7 @@ import { useState } from 'preact/hooks';
 import type { Fx, View } from '../engine';
 import { capitalize, dateText, mult, num, perDay, signed } from '../format';
 import { act, type Store } from '../store';
-import { Rows, Section, navShown } from './common';
+import { PanelLine, Rows, Section, navShown } from './common';
 import { Chip } from './icons';
 
 function changeText(now: Fx, next: Fx, fmt: (x: Fx) => string): string {
@@ -45,9 +45,7 @@ export function Retirement({ s }: { s: Store }) {
     <div class="panel" data-panel="retirement">
       <h2>Retirement</h2>
       <p class="muted">
-        Retiring ends this run: buildings, resources, research (but for items marked as kept), Strategic projects and every project's funding rates reset. The career keeps its
-        bests, achievements, global projects, quests, saved programs, {navShown(v, 'programs') ? 'Programming, ' : ''}ideology (fading through the years away), adversaries and what you have
-        seen. Boredom at its cap retires you anyway.
+        <PanelLine id="retirement.intro" vars={{ programming: navShown(v, 'programs') ? 'Programming, ' : '' }} />
       </p>
       <Section title={`This run (${dateText(v.day, v.days_per_year)})`}>
         <Rows

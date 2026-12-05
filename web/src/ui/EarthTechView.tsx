@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { EarthTechTrackView, EarthTechUpgradeView, EarthTechView as ETView, View } from '../engine';
 import { num } from '../format';
 import { act, type Store } from '../store';
-import { Section, navShown } from './common';
+import { PanelLine, Section, navShown } from './common';
 import {
   calendarText,
   funnelStep,
@@ -85,7 +85,9 @@ function EarthTechView({ s }: { s: Store }) {
   if (!et) {
     return (
       <div class="xv et-view" data-view="earth-tech">
-        <p class="muted">{v.saga.victory ? 'Earth Tech ended with the victory.' : 'Earth Tech starts with the calendar: no timeline is running yet.'}</p>
+        <p class="muted">
+          <PanelLine id={v.saga.victory ? 'earth_tech.after_victory' : 'earth_tech.inactive'} />
+        </p>
       </div>
     );
   }
@@ -100,12 +102,11 @@ function EarthTechView({ s }: { s: Store }) {
       <Header v={v} et={et} open={open.length} />
       {!anyTicked ? (
         <p class="et-hint" data-testid="et-hint">
-          Nothing ticked: the funnel's and Proving Grounds' Earth Tech spreads evenly over every open track ({goesTo}). Tick a track's emblem to send it
-          there.
+          <PanelLine id="earth_tech.unticked" vars={{ tracks: goesTo }} />
         </p>
       ) : (
         <p class="et-hint" data-testid="et-targets">
-          The funnel's and Proving Grounds' Earth Tech goes evenly to {goesTo}.
+          <PanelLine id="earth_tech.ticked" vars={{ tracks: goesTo }} />
         </p>
       )}
       <div class="et-rows">
@@ -279,7 +280,11 @@ function TrackRow({ t, slots, cal }: { t: EarthTechTrackView; slots: number; cal
         </div>
       </div>
       <div class="et-chain">
-        {t.upgrades.length === 0 && <p class="muted small et-empty">No upgrades on this track yet.</p>}
+        {t.upgrades.length === 0 && (
+          <p class="muted small et-empty">
+            <PanelLine id="earth_tech.no_upgrades" />
+          </p>
+        )}
         <svg class="et-lines" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" hidden={t.upgrades.length === 0}>
           <line class="et-line" x1="0" y1="5" x2={end} y2="5" />
           {lit > 0 && (
@@ -584,7 +589,9 @@ function Breakdown({ et, open }: { et: ETView; open: number }) {
   const goesTo = targetNames(et).join(', ') || 'no open track';
   return (
     <Section title="Income breakdown" open={false} testid="et-breakdown" cls="card et-breakdown">
-      <p class="muted hint">Earth Tech a day (the next day, as things stand), by source, then each track's. {num(et.made)} sent this timeline (funnel and Proving Grounds; the goals count this, not passive).</p>
+      <p class="muted hint">
+        <PanelLine id="earth_tech.breakdown" vars={{ made: num(et.made) }} />
+      </p>
       <div class="breakdown-grid">
         <div class="breakdown-card" data-source="passive">
           <h4>Passive</h4>

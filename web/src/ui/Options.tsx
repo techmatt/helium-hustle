@@ -26,7 +26,7 @@ import {
   stopAutopilot,
   type Store,
 } from '../store';
-import { Section } from './common';
+import { PanelLine, Section } from './common';
 import { MockBar } from './MockBar';
 import { openBattle } from './viewsMock';
 import { Checkpoints } from './Autoplay';
@@ -39,10 +39,11 @@ export function Options({ s }: { s: Store }) {
       <h2>Options</h2>
       <Section title="Game">
         <p>
-          The game saves itself in this browser every second and when you leave. Closing the page pauses it: there is
-          no offline progress.
+          <PanelLine id="options.saves" />
         </p>
-        <p class="muted small">Keys: space pauses or resumes, 1 to 5 pick 1x to 200x.</p>
+        <p class="muted small">
+          <PanelLine id="options.keys" />
+        </p>
         <ThemePick id="theme" />
         <p>
           <label>
@@ -86,7 +87,9 @@ export function Options({ s }: { s: Store }) {
         )}
       </Section>
       <Section title="Misc" testid="misc">
-        <p class="muted small">Things to skip while developing.</p>
+        <p class="muted small">
+          <PanelLine id="options.dev_skips" />
+        </p>
         {DEV_SKIPS.map((k) => (
           <p key={k.id}>
             <label>

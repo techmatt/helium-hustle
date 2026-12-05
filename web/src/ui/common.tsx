@@ -2,12 +2,29 @@
 
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { Amounts, FlowRow, Fx, LineMath, ProgressView, QuestView, ResourceView, ShortView, View } from '../engine';
+import { engine, type Amounts, type FlowRow, type Fx, type LineMath, type ProgressView, type QuestView, type ResourceView, type ShortView, type View } from '../engine';
 import { capitalize, num, perDay } from '../format';
+import { fillParts, fillText, rowById, type PanelTextRow } from '../panelText';
 import { storageGet, storageSet } from '../save';
 import { justMoved } from '../store';
 import { Chip } from './icons';
 import { inPanelOrder, panelEntries } from './resourceOrder';
+
+/** content/panels.json, read from the engine once. */
+let panelRows: PanelTextRow[] | null = null;
+
+/** A panel's intro or help line (content/panels.json) as text, placeholders filled. */
+export function panelText(id: string, vars?: Record<string, string>): string {
+  panelRows ??= engine.panelTexts();
+  return fillText(rowById(panelRows, id).text, vars);
+}
+
+/** A panel's intro or help line (content/panels.json), placeholders filled by text or nodes
+ * (a chip). Renders the bare text: the caller's element gives it its class. */
+export function PanelLine({ id, vars }: { id: string; vars?: Record<string, ComponentChildren> }) {
+  panelRows ??= engine.panelTexts();
+  return <>{fillParts<ComponentChildren>(rowById(panelRows, id).text, vars)}</>;
+}
 
 /** A resource's chip, its name as the tooltip. */
 export function ResChip({ v, id, size }: { v: View; id: string; size?: number }) {
@@ -413,7 +430,7 @@ export function Breakdown({ v, id, avg = false }: { v: View; id: string; avg?: b
   const b = v.breakdown.find((x) => x.resource === id);
   const shows = (r: FlowRow) =>
     !!signed(Number(r.produced) - Number(r.consumed)) || (avg && !!signed(Number(r.avg_produced) - Number(r.avg_consumed)));
-  if (!b || (!b.rows.some(shows) && b.shorts.length === 0)) return <p class="muted breakdown-empty">Nothing moved it the last day.</p>;
+  if (!b || (!b.rows.some(shows) && b.shorts.length === 0)) return <p class="muted breakdown-empty">{panelText('resources.breakdown_empty')}</p>;
   return (
     <div class="breakdown" data-breakdown={id}>
       {/* Only a shortfall to show (nothing moved): no empty table under its header. */}

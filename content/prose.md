@@ -2173,3 +2173,229 @@ Boredom growth: {rate}.
 ### `messages:last_unsellable.text` 868f24d1
 
 Your last {building} can't be sold.
+
+## Panels: intros and help lines (where each shows: its row's `place` in content/panels.json)
+
+### `panels:research.intro.text` 8aae44db
+
+Research resets each run; {kept} Kept research lasts the whole career.
+
+### `panels:research.intro_revealed.text` 11146089
+
+Research resets each run; {kept} Kept research outlasts retirements, and a timeline's end unless its chip says not.
+
+### `panels:research.empty.text` 9b66edc3
+
+Nothing to research yet.
+
+### `panels:commands.intro.text` b64e2948
+
+Commands run only from programs (right): each assigned processor runs one step a day. Adding goes to Program {program}.
+
+### `panels:programs.empty.text` f00699e9
+
+Empty. Add commands from the Commands panel; each processor runs one step a day.
+
+### `panels:programs.lines_span.text` f1fdfba4
+
+{days} days per redraw: lines show what ran over them.
+
+### `panels:programs.library_empty.text` 8346ec89
+
+No saved programs yet. Saved programs are kept across retirements.
+
+### `panels:launch_pads.demand_hidden.text` b60de7c7
+
+Exact demand shows once Market Awareness is researched.
+
+### `panels:launch_pads.no_pads.text` 0ece877b
+
+No Launch Pads owned this run.
+
+### `panels:projects.intro.text` 35adb326
+
+Some projects pay off for the rest of the run, some for the whole timeline, and some forever.
+
+### `panels:projects.empty.text` ae257618
+
+No project to fund right now.
+
+### `panels:projects.scope_run.text` 6503482f
+
+This run only: progress resets on retirement.
+
+### `panels:projects.scope_timeline.text` 8a5fa806
+
+Progress and completion carry across retirements; funding rates reset, so set them again each run.
+
+### `panels:projects.scope_timeline_revealed.text` b494b593
+
+Progress and completion carry across retirements until the timeline ends; funding rates reset, so set them again each run.
+
+### `panels:projects.scope_forever.text` a3d5ef69
+
+Progress and completion are kept for good.
+
+### `panels:ideologies.intro.text` e8952d33
+
+Three of Earth's factions watch what you do. Funding one raises its rank, which makes its buildings cheaper and strengthens its own perks, but costs you standing with the other two.
+
+### `panels:ideologies.no_effect.text` d5a878a0
+
+No effect yet.
+
+### `panels:retirement.intro.text` 66f0b1ec
+
+Retiring ends this run: buildings, resources, research (but for items marked as kept), Strategic projects and every project's funding rates reset. The career keeps its bests, achievements, global projects, quests, saved programs, {programming}ideology (fading through the years away), adversaries and what you have seen. Boredom at its cap retires you anyway.
+
+### `panels:retirement.summary_persists.text` ee61fb3d
+
+What persists: quests, achievements, global projects, career bests, saved programs (Load, in each program tab), {programming}ideology (faded by the years away), adversaries and everything you have seen.
+
+### `panels:timeline.intro.text` 68832668
+
+A swarm is coming, on a date the Deep Space Telescope's data gave. Each retirement costs {years} years. When the swarm arrives its battle is lost, Earth falls and the mind goes back to its first moment: a new timeline begins in {start_year}, toward the same date. The best timelines' records pass down.
+
+### `panels:timeline.none.text` 7861bfb9
+
+No timeline yet.
+
+### `panels:timeline.no_past.text` bd3ce633
+
+None yet.
+
+### `panels:timeline.summary_same.text` 215c48fc
+
+No record improved this timeline: what passes down is as it was.
+
+### `panels:timeline.fall_passes_back.text` 709bfedf
+
+What passes back: achievements, saved programs and loadouts, the story so far and the timeline records. Everything else, the calendar, research, ideology, adversaries, Earth Tech and global projects included, starts again.
+
+### `panels:meta.intro.text` a4cdd9f9
+
+The reset plan: at the start of every run, each program tab loads the saved program picked here.
+
+### `panels:meta.locked.text` a263c261
+
+Opens with 3.2 Rules for Building.
+
+### `panels:meta.library_empty.text` a27d7f72
+
+The loadout library is empty: save a program first (Save, in a program tab).
+
+### `panels:vault.intro.text` 599f4255
+
+A repository outside time: what is deposited here survives every timeline.
+
+### `panels:vault.locked.text` 2a1e5580
+
+Opens with 4.1 The Vault.
+
+### `panels:vault.empty.text` 8a112150
+
+Empty.
+
+### `panels:vault.super.text` b9a60b0b
+
+Spend {amount} {resource} on a super timeline: a far-off swarm, and resources and projects that survive every retirement inside it.
+
+### `panels:dyson.intro.text` ae631f4e
+
+Enclose the Sun, and be at the finished sphere when the swarm arrives.
+
+### `panels:dyson.locked.text` 6531e5f2
+
+Not unlocked yet.
+
+### `panels:earth_tech.inactive.text` 2e1bfd35
+
+Earth Tech starts with the calendar: no timeline is running yet.
+
+### `panels:earth_tech.after_victory.text` 5bdb1b22
+
+Earth Tech ended with the victory.
+
+### `panels:earth_tech.unticked.text` 4c1edec7
+
+Nothing ticked: the funnel's and Proving Grounds' Earth Tech spreads evenly over every open track ({tracks}). Tick a track's emblem to send it there.
+
+### `panels:earth_tech.ticked.text` 081b8a54
+
+The funnel's and Proving Grounds' Earth Tech goes evenly to {tracks}.
+
+### `panels:earth_tech.no_upgrades.text` 7c2e74f6
+
+No upgrades on this track yet.
+
+### `panels:earth_tech.breakdown.text` b6399a5f
+
+Earth Tech a day (the next day, as things stand), by source, then each track's. {made} sent this timeline (funnel and Proving Grounds; the goals count this, not passive).
+
+### `panels:adversaries.swarm.text` 1fbb4e56
+
+Unarmed ships of the swarm, watching Earth and learning how humanity fights.
+
+### `panels:arrival.fights_alone.text` d340c132
+
+The fleet fights alone; the base waits.
+
+### `panels:space.no_scout.text` 45fecbcb
+
+No scout has come this timeline.
+
+### `panels:space.intel.text` a2b6d92b
+
++{per_day} a day: each scout here adds to it. A fall resets it.
+
+### `panels:space.between_waves.text` 69396ddc
+
+No retirement now. Between waves every ship mends its whole hull in {repair}; the waves come {gap} apart. Earth falls if its fleet is wiped out; the mothership comes in wave {waves}.
+
+### `panels:cortex.help.text` 47262ef5
+
+Left-click adds a point (at once while one is free now), right-click takes one back, free: a removal works until your next retirement. Every talent’s effect is a placeholder.
+
+### `panels:stats.boredom.text` 17bfa9a6
+
+What drives boredom and by how much: this run's total by source (reducers negative), then per day, the last day and a rolling average over about {days} days.
+
+### `panels:stats.boredom_escalation.text` 44cd3678
+
+Past the last phase it escalates each year: growth is now {growth}.
+
+### `panels:stats.boredom_empty.text` 0fc1e628
+
+No boredom yet this run.
+
+### `panels:stats.flows.text` 9bbc517e
+
+Per day, by source (+) and sink (−): the last day, and a rolling average over about {days} days. Each day Solar Panels produce, programs are paid next, and buildings with upkeep share what is left.
+
+### `panels:stats.modifiers_empty.text` 8598fef7
+
+None yet: achievements, projects and career bests add them.
+
+### `panels:stats.rewards_empty.text` adb85cf2
+
+None yet
+
+### `panels:resources.breakdown_empty.text` cdac8f5a
+
+Nothing moved it the last day.
+
+### `panels:events.empty.text` 4fdd26a8
+
+No events this run yet.
+
+### `panels:options.saves.text` 6d3e925f
+
+The game saves itself in this browser every second and when you leave. Closing the page pauses it: there is no offline progress.
+
+### `panels:options.keys.text` 05bbcb86
+
+Keys: space pauses or resumes, 1 to 5 pick 1x to 200x.
+
+### `panels:options.dev_skips.text` 9ceefe9a
+
+Things to skip while developing.

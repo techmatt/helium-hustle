@@ -130,12 +130,12 @@ const PINNED: &[(&str, u64, &str)] = &[
     ("random", 2, "ed34617e4fc43227"),
     ("greedy", 1, "50183b9b45c095c4"),
     ("greedy", 2, "4b398a6d2f136f03"),
-    ("author", 1, "cf9e021fda06aa4b"),
-    ("author", 2, "994de35fec957fd3"),
+    ("author", 1, "34d22b9642645fcd"),
+    ("author", 2, "c6e0dec1f2d3fee4"),
     ("casual", 1, "3e003411fd49cbee"),
     ("casual", 2, "ab3714019cecfb9d"),
-    ("handsoff", 1, "6efa304ef0e0bac9"),
-    ("handsoff", 2, "271292afce1b8279"),
+    ("handsoff", 1, "52117b998be312cb"),
+    ("handsoff", 2, "7613394bd4d4691c"),
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run

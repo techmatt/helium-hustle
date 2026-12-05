@@ -6,7 +6,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { ProjectView, View } from '../engine';
 import { num } from '../format';
 import { act, justMoved, seen, store, type Store } from '../store';
-import { Bar, ResChip, Section, freshClass, name, numBelow, useHideCompleted } from './common';
+import { Bar, PanelLine, ResChip, Section, freshClass, name, numBelow, panelText, useHideCompleted } from './common';
 import { panelEntries } from './resourceOrder';
 import { projectArt } from './cardArt';
 import { ScopeIcon } from './icons';
@@ -17,11 +17,11 @@ export function Projects({ s }: { s: Store }) {
   // upcoming is telegraphed (ui.md).
   const revealed = v.saga.timeline !== null;
   const scopes: [ProjectView['scope'], string, string][] = [
-    ['run', 'Strategic (this run)', 'This run only: progress resets on retirement.'],
+    ['run', 'Strategic (this run)', panelText('projects.scope_run')],
     revealed
-      ? ['timeline', 'Global (this timeline)', 'Progress and completion carry across retirements until the timeline ends; funding rates reset, so set them again each run.']
-      : ['timeline', 'Global', 'Progress and completion carry across retirements; funding rates reset, so set them again each run.'],
-    ['forever', 'Forever', 'Progress and completion are kept for good.'],
+      ? ['timeline', 'Global (this timeline)', panelText('projects.scope_timeline_revealed')]
+      : ['timeline', 'Global', panelText('projects.scope_timeline')],
+    ['forever', 'Forever', panelText('projects.scope_forever')],
   ];
   // Finished one-offs show as done cards unless hidden (the default).
   const hide = useHideCompleted('hh.hideCompleted.projects', true);
@@ -31,8 +31,14 @@ export function Projects({ s }: { s: Store }) {
         <h2>Projects</h2>
         {hide.box}
       </div>
-      <p class="muted">Fund a project by setting a daily rate per resource; it drains that much each day until done.</p>
-      {!v.projects.some((p) => p.unlocked) && <p class="muted hint">No project to fund right now.</p>}
+      <p class="muted">
+        <PanelLine id="projects.intro" />
+      </p>
+      {!v.projects.some((p) => p.unlocked) && (
+        <p class="muted hint">
+          <PanelLine id="projects.empty" />
+        </p>
+      )}
       {scopes.map(([scope, title, note]) => {
         // What can be funded now, and finished one-offs unless hidden; never a locked card (ui.md).
         const items = v.projects.filter((p) => p.scope === scope && (p.unlocked || p.completed) && hide.shows(p.id, p.completed && !p.unlocked));

@@ -4,7 +4,7 @@
 import type { ResearchView, View } from '../engine';
 import { held, num, perDay } from '../format';
 import { act, seen, store, type Store } from '../store';
-import { ResChip, Section, cardButton, freshClass, name, useHideCompleted, useHint } from './common';
+import { PanelLine, ResChip, Section, cardButton, freshClass, name, useHideCompleted, useHint } from './common';
 import { KeptChip, ResearchChip } from './icons';
 
 export function Research({ s }: { s: Store }) {
@@ -20,12 +20,15 @@ export function Research({ s }: { s: Store }) {
         {hide.box}
       </div>
       <p class="muted">
-        <ResChip v={v} id="science" /> {held(sci?.amount ?? '0')} Science ({perDay(sci?.per_day ?? '0')}). Research resets each
-        run; <KeptChip />{' '}
+        <ResChip v={v} id="science" /> {held(sci?.amount ?? '0')} Science ({perDay(sci?.per_day ?? '0')}).{' '}
         {/* From the reveal a timeline's end takes all research but the eternal kept items (219). */}
-        {v.saga.revealed ? "Kept research outlasts retirements, and a timeline's end unless its chip says not." : 'Kept research lasts the whole career.'}
+        <PanelLine id={v.saga.revealed ? 'research.intro_revealed' : 'research.intro'} vars={{ kept: <KeptChip /> }} />
       </p>
-      {shown.length === 0 && <p class="muted">Nothing to research yet.</p>}
+      {shown.length === 0 && (
+        <p class="muted">
+          <PanelLine id="research.empty" />
+        </p>
+      )}
       {cats.map((cat) => {
         const items = shown.filter((r) => r.category === cat);
         if (items.length === 0) return null;

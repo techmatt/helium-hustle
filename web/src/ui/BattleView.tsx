@@ -23,6 +23,7 @@ import {
   type BuildUp,
 } from './battleData';
 import { FieldRenderer, KIND_COLOR, drawIcon } from './battleDraw';
+import { PanelLine } from './common';
 import type { Takeover } from './Takeover';
 
 /** Where the build-up's inputs come from: today the mock controls; a real one would read
@@ -743,7 +744,9 @@ export function ArrivalBattle({
             </button>
           ))}
         </div>
-        <span class="muted small">The fleet fights alone; the base waits.</span>
+        <span class="muted small">
+          <PanelLine id="arrival.fights_alone" />
+        </span>
         <button type="button" class="primary" data-testid="arrival-continue" disabled={!f?.outcome} onClick={onDone}>
           Continue
         </button>
