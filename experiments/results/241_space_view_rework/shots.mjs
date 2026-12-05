@@ -5,10 +5,10 @@
 //   chase: a scout fought (warships at rest on it) while other warships are still under way
 //          (two or more scouts here preferred, the fleet split);
 //   calm:  no scout here, the fleet built and every ship home in its parking orbit.
-// Shots (HH_SHOTS, default this folder's shots/) are copied to the shared screenshots folder
-// as 241_<name>.png. Run from web/:
+// Shots go in HH_SHOTS, default this folder's shots/ (never the shared screenshots folder:
+// docs/rulings/ui.md, Screenshots). Run from web/:
 //   HH_URL=http://localhost:57927/ node ../experiments/results/241_space_view_rework/shots.mjs
-import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { capture, driver, launch, pageUrl, sleep } from '../../../web/scripts/cdp.mjs';
@@ -17,7 +17,6 @@ const here = dirname(fileURLToPath(import.meta.url));
 const url = pageUrl('shots');
 const out = resolve(here, '../../../out/241_space_view_rework');
 const shots = process.env.HH_SHOTS ?? resolve(here, 'shots');
-const shared = 'C:/Code/gdrive-sync/helium-hustle/screenshots';
 mkdirSync(shots, { recursive: true });
 const b = await launch({ width: 1920, height: 1080, profileRoot: resolve(out, 'profile') });
 const { evaluate } = b;
@@ -30,7 +29,6 @@ const swarm = () => evaluate(`JSON.stringify(window.hhDebug.swarm())`).then((s) 
 const shot = async (name) => {
   const file = resolve(shots, `${name}.png`);
   await capture(b, file);
-  if (existsSync(dirname(shared))) copyFileSync(file, `${shared}/241_${name}.png`);
   console.log(`shot ${name}`);
 };
 const clearModals = async (until = () => false) => {
@@ -81,6 +79,9 @@ try {
   await cheats();
   await setValue('#set-quest', 'qcountdown');
   await sleep(4000);
+  // A stale checkpoint (a config change since `hh-sim checkpoints make`) says so in #notice.
+  const notice = (await text('#notice')) ?? '';
+  if (/does not load|can't load/.test(notice)) throw new Error(notice);
   await waitFor(`/^(Year \\d|\\d{4}, day \\d)/.test(document.getElementById('day')?.textContent ?? '')`, 'the checkpoint', 20000);
   await clearModals();
   await jump(1);
