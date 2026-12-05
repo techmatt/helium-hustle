@@ -210,7 +210,7 @@ mod tests {
     /// trying Act 3's locked buildings. What stands: the seat with acts does an Act 2 quest.
     /// 258: 2.1 is a Proving Grounds now, which the hand builds while 2.1 is active.)
     #[test]
-    #[ignore = "slow lane: two careers from 1.6's checkpoint past the reveal (~1 s release, ~15 s debug)"]
+    #[ignore = "slow lane: a career from 1.6's checkpoint past the reveal (~2 s; it may rebuild stale checkpoints first)"]
     fn the_live_players_play_past_act_1() {
         let (r, _) = fresh(5);
         // Current first: the full lane may be rebuilding them beside this test (229).

@@ -536,31 +536,46 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "slow lane: a whole career on the autopilot, every step it can meet, through falls (~3 min)"]
+    #[ignore = "slow lane: a career on the autopilot, every step it can meet, through two falls (~12 s)"]
     fn a_fresh_career_on_the_autopilot_reaches_every_step() {
         let (c, ms, g) = fresh(2);
         let boost = Some(parse_boost(DEFAULT_BOOST).unwrap());
-        let mut ap = Autopilot::new(g, ms.clone(), DEFAULT_AGENT, Target::End, boost, 200_000, &[]).unwrap();
+        // The budget only bounds a failing run: a passing one stops as soon as all it
+        // asserts is settled (below; tick ~19,000 of seed 2 in 260, at the second fall).
+        // Until 260 it played all of a 200,000-tick budget, ~3 min, though nothing it
+        // checks moved after the second fall and no step was met after tick ~4,500.
+        let mut ap = Autopilot::new(g, ms.clone(), DEFAULT_AGENT, Target::End, boost, 60_000, &[]).unwrap();
         // The calendar, tick by tick (216): nothing before 1.6; then 2120 to the
         // arrival at 2200 (80 years), each retirement 5 years of it; every later
         // timeline's runs from 2100 to the same arrival, Telescope or not.
         use hh_core::modules::projects::completed;
         let r = hh_core::Rules::new(&c).unwrap();
-        let (mut retire_moves, mut first, mut unbuilt_days) = (0, None, 0u64);
         // Each global project the drivers fund again after a timeline's end (below): the
         // later timelines in which it stood complete at some tick.
         let refund = ["blueprint_archive", "conditional_logic"];
-        let mut refunded: Vec<BTreeSet<u32>> = vec![BTreeSet::new(); refund.len()];
+        struct Seen {
+            prev: (Option<hh_core::state::Timeline>, u32),
+            first: Option<u64>,
+            retire_moves: u64,
+            unbuilt_days: u64,
+            refunded: Vec<BTreeSet<u32>>,
+        }
+        let mut seen = Seen {
+            prev: (ap.state().saga.timeline.clone(), ap.state().career.retirements),
+            first: None,
+            retire_moves: 0,
+            unbuilt_days: 0,
+            refunded: vec![BTreeSet::new(); refund.len()],
+        };
         // Checked after every tick against the state after the one before (the player's
         // look between them included), as a loop of `step(1)` would, without a status a
         // tick; and once more at the end, for a look that reached the target untimed.
-        let mut prev = (ap.state().saga.timeline.clone(), ap.state().career.retirements);
-        let mut check = |g: &GameState| {
-            let (was, retirements) = std::mem::replace(&mut prev, (g.saga.timeline.clone(), g.career.retirements));
+        let check = |seen: &mut Seen, g: &GameState| {
+            let (was, retirements) = std::mem::replace(&mut seen.prev, (g.saga.timeline.clone(), g.career.retirements));
             if let Some(t) = g.saga.timeline.as_ref().filter(|t| t.number > 1) {
                 for (k, id) in refund.iter().enumerate() {
                     if completed(g, id) {
-                        refunded[k].insert(t.number);
+                        seen.refunded[k].insert(t.number);
                     }
                 }
             }
@@ -569,8 +584,8 @@ mod tests {
             }
             if let Some(b) = &g.saga.timeline {
                 if was.is_none() {
-                    first = r.view(g).saga.days_left;
-                    println!("clock: tick {} discovery: swarm in {first:?} days", g.tick);
+                    seen.first = r.view(g).saga.days_left;
+                    println!("clock: tick {} discovery: swarm in {:?} days", g.tick, seen.first);
                 }
                 if was.as_ref().is_some_and(|a| a.number != b.number) {
                     // 0 when the swarm ended the last at the day's end; 1 when
@@ -589,36 +604,53 @@ mod tests {
                         let left = b.arrival.saturating_sub(b.day);
                         println!("clock: tick {} timeline {} retirement: swarm in {left} days ({:.1} years)", g.tick, b.number, left as f64 / 365.0);
                     }
-                    retire_moves += retired;
+                    seen.retire_moves += retired;
                     if b.number > 1 && !completed(g, "deep_space_telescope") {
-                        unbuilt_days += 1;
+                        seen.unbuilt_days += 1;
                     }
                 }
             }
         };
+        // Every main-quest step before 2.3 Earth's Armada is met; Armada and all after it are
+        // not: the autopilot's fleets reach neither half of wave 1's strength nor a win over
+        // the arrival (232's placeholder sizes; the wall is the first step its fleet can't
+        // reach, 258), so the career goes on in later timelines. Side steps missed are printed.
+        let main: Vec<Step> = steps(&ms).into_iter().filter(|x| is_main(&x.id)).collect();
+        let wall = main.iter().position(|x| x.id.starts_with("quest:qearths_armada")).expect("Earth's Armada is a main step");
+        let beyond: Vec<&str> = main[wall..].iter().map(|x| x.name.as_str()).collect();
+        // Played in chunks, stopping once everything asserted below holds and every step
+        // but those past the wall is met: what more play could still change is then only
+        // the clock's checks in later timelines. A side step not met by then plays on to
+        // the budget, as before 260, so the printed list misses nothing a longer run meets.
         let mut looked = false;
-        let st = ap.step_watched(u64::MAX, |w, s| match w {
-            Watched::Look => looked = true,
-            Watched::AfterTick => {
-                looked = false;
-                check(&s.state);
+        let st = loop {
+            let st = ap.step_watched(1000, |w, s| match w {
+                Watched::Look => looked = true,
+                Watched::AfterTick => {
+                    looked = false;
+                    check(&mut seen, &s.state);
+                }
+                Watched::BeforeTick => {}
+            });
+            let settled = seen.first.is_some()
+                && seen.retire_moves > 0
+                && seen.unbuilt_days > 0
+                && seen.refunded.iter().all(|t| !t.is_empty())
+                && ap.state().saga.ended >= 2
+                && st.left.iter().all(|n| beyond.contains(&n.as_str()));
+            if settled || st.reached || st.gave_up {
+                break st;
             }
-            Watched::BeforeTick => {}
-        });
+        };
         if looked {
-            check(ap.state());
+            check(&mut seen, ap.state());
         }
+        let Seen { first, retire_moves, unbuilt_days, refunded, .. } = seen;
+        println!("stopped: tick {} after {} ticks played (budget 60,000)", st.tick, st.ticks_played);
         assert!(first.is_some_and(|d| (29_000..=29_200).contains(&d)), "about 80 years at discovery (2120 to 2200): {first:?}");
         assert!(retire_moves > 0, "retirements moved the countdown");
         println!("clock: {unbuilt_days} later-timeline ticks counted with no Telescope standing");
         assert!(unbuilt_days > 0, "a later timeline counts before its Telescope is rebuilt");
-        // Every main-quest step before 2.3 Earth's Armada is met; Armada and all after it are
-        // not: the autopilot's fleets reach neither half of wave 1's strength nor a win over
-        // the arrival (232's placeholder sizes; the wall is the first step its fleet can't
-        // reach, 258), so the budget ends the career in a later timeline. Side steps missed
-        // are printed.
-        let main: Vec<Step> = steps(&ms).into_iter().filter(|x| is_main(&x.id)).collect();
-        let wall = main.iter().position(|x| x.id.starts_with("quest:qearths_armada")).expect("Earth's Armada is a main step");
         let main_left: Vec<&str> = main.iter().filter(|x| st.left.contains(&x.name)).map(|x| x.name.as_str()).collect();
         let early: Vec<&str> = main[..wall].iter().filter(|x| st.left.contains(&x.name)).map(|x| x.name.as_str()).collect();
         let side_left: Vec<&str> = st.left.iter().map(String::as_str).filter(|n| !main_left.contains(n)).collect();

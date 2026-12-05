@@ -46,8 +46,8 @@ Rust stable (nothing pins a version) with the `wasm32-unknown-unknown` target, w
 Times are on this machine, otherwise idle.
 
 ```sh
-cargo test --workspace                       # the fast lane: ~7 s once built, ~11 s after an hh-core edit; first build ~2 min
-cargo test-all                               # the full run, slow lane too: ~3.2 min built (the autopilot's every-step test), ~5 min cold
+cargo test --workspace                       # the fast lane: ~8 s once built, ~11 s after an hh-core edit; first build ~2 min
+cargo test-all                               # the full run, slow lane too: ~17 s built (the autopilot's every-step test), ~5 min cold
 cargo clippy --workspace --all-targets       # must stay clean; ~7 s
 cargo run -q -p hh-sim -- run --seed 1 --ticks 365 --policy script
 cargo run -q --release -p hh-sim -- ladder   # the agent ladder: ~20 s
@@ -68,7 +68,8 @@ block means removing its struct and field too.
 
 **Test lanes.** When to run which: CLAUDE.md, *Working rules*. A test over ~3 s is marked
 `#[ignore = "slow lane: ..."]` and only `cargo test-all` (or `cargo test-slow`, those alone)
-runs it. Both aliases (`.cargo/config.toml`) run `crates/xtask`: it builds as `cargo test`
+runs it. A test playing a career stops once all it asserts is settled, not at a budget
+(the autopilot's: 260). Both aliases (`.cargo/config.toml`) run `crates/xtask`: it builds as `cargo test`
 does, then runs every test binary at once, each printed whole as it ends, then their times (a
 red binary's panics sit in its block above the times, so don't tail the log short). A bare word
 filters tests: `cargo test-all -p hh-core golden`. Waiting on a backgrounded run, wait on its

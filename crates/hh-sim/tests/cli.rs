@@ -275,7 +275,7 @@ fn the_ladder_writes_results_and_plays_the_same_games_on_both_views() {
 const HANDSOFF_PIN: &str = "69d690d7eac1920a";
 
 #[test]
-#[ignore = "slow lane: a 5-run career (~4 s)"]
+#[ignore = "slow lane: a 5-run career (~1-4 s)"]
 fn the_handsoff_loadout_ships_and_buys_after_if_opens() {
     let _v = view_lock();
     let dir = root("out/hh-sim-tests/handsoff");
