@@ -5,7 +5,7 @@
 import type { ComponentChildren } from 'preact';
 import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { num } from '../format';
+import { capitalize, num } from '../format';
 import { act, type Store } from '../store';
 import { navShown } from './common';
 import { KIND_NAMES, KindGlyph, KindIcon } from './kindIcons';
@@ -611,7 +611,7 @@ function HoverCard({ h, d, mode }: { h: Hover; d: TimelineData; mode: ChartMode 
   } else {
     const vals = valuesOf(c.p, mode, d.axes);
     const was = c.best ? valuesOf(c.best, mode, d.axes) : null;
-    const names = mode === 'ideology' ? d.axes.map((a) => a.charAt(0).toUpperCase() + a.slice(1)) : [modeName(mode)];
+    const names = mode === 'ideology' ? d.axes.map(capitalize) : [modeName(mode)];
     body = (
       <>
         <CardHead kicker={modeName(mode)} title={`${Math.floor(c.p.year)}`} />

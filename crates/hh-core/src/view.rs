@@ -43,23 +43,22 @@ mod programs;
 mod projects;
 mod quests;
 mod rivals;
-mod shown;
 mod saga;
+mod shown;
 mod stats;
 mod stock;
 mod swarm;
 mod trade;
 
-pub use self::projects::{condition_text, ProjectDoneView, ProjectView};
-pub use saga::SagaView;
-pub use swarm::{AreaView, ScoutView, SwarmView, WarshipView};
-pub use self::earth_tech::{EarthTechView, TechPartView, TrackView, UpgradeView};
+pub use self::breakdown::{BreakdownView, FlowRow, ShortView};
 pub use self::cortex::{CortexView, NodeView, Pending, SetupSlot, TheoremView};
-pub use shown::Shown;
+pub use self::earth_tech::{EarthTechView, TechPartView, TrackView, UpgradeView};
 pub use self::ideology_effects::IdeologyEffect;
-
-pub use breakdown::{BreakdownView, FlowRow, ShortView};
-pub use programs::{Choice, ClauseView, ConditionView, Light, LinesRun, ProgramStatus, ProgramView, ReadingView, VerbView};
+pub use self::programs::{Choice, ClauseView, ConditionView, Light, LinesRun, ProgramStatus, ProgramView, ReadingView, VerbView};
+pub use self::projects::{condition_text, ProjectDoneView, ProjectView};
+pub use self::saga::SagaView;
+pub use self::shown::Shown;
+pub use self::swarm::{AreaView, ScoutView, SwarmView, WarshipView};
 
 /// Text borrowed from the embedded content.
 pub type Text = &'static str;

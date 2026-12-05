@@ -18,6 +18,9 @@ use std::collections::BTreeMap;
 /// the calendar starts. A career flag: every later timeline runs its calendar
 /// from its first day, Telescope rebuilt or not (the rebuild gives only its passive).
 pub const REVEAL_FLAG: &str = "swarm_revealed";
+/// The career flags opening the reset plan and the vault (the draft Acts 3-4; content sets them).
+pub const RESET_PLAN_FLAG: &str = "reset_plan";
+pub const VAULT_FLAG: &str = "vault";
 /// The vault's resource.
 pub const TACHYON: &str = "tachyon";
 /// The project whose completion turns the super timeline's arrival into victory.
@@ -261,7 +264,7 @@ fn timeline_end(r: &Rules, g: &GameState, outcome: &str) -> TimelineEnd {
 /// hard-resets to run 1 of a new timeline. What a retirement wipes goes, and
 /// with it the calendar, ideology, the adversaries' Attention, Earth Tech and
 /// `timeline`-scope projects, and research back to its start (219:
-/// only an `eternal` career-flag item's purchase and flag stay). The mind keeps
+/// only career-flag items' purchases and flags stay). The mind keeps
 /// quests and flags, the library (programs and loadouts), achievements and what
 /// it has seen; the timeline records pass down from `history`.
 fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
@@ -454,7 +457,7 @@ pub fn run_start(r: &Rules, g: &mut GameState) {
     for (res, v) in std::mem::take(&mut g.saga.carry) {
         g.add(&res, v);
     }
-    if has_feature(g, "reset_plan") {
+    if has_feature(g, RESET_PLAN_FLAG) {
         let plan: Vec<(u32, u32)> = g.saga.reset_plan.iter().map(|(&p, &l)| (p, l)).collect();
         for (program, loadout) in plan {
             // A loadout the program can't take (a malformed line) fails the load: the tab
@@ -476,7 +479,7 @@ fn revealed(g: &GameState) -> Result<(), String> {
 
 pub fn set_reset_plan(g: &mut GameState, program: u32, loadout: Option<u32>) -> Result<(), String> {
     revealed(g)?;
-    if !has_feature(g, "reset_plan") {
+    if !has_feature(g, RESET_PLAN_FLAG) {
         return Err("reset plan: needs 3.2 Rules for Building".into());
     }
     if program as usize >= g.run.programs.len() {
@@ -500,7 +503,7 @@ pub fn deposit_blocker(g: &GameState, resource: &str) -> Option<String> {
     if g.saga.timeline.is_none() {
         return Some("deposit: the swarm is not revealed yet".into());
     }
-    if !has_feature(g, "vault") {
+    if !has_feature(g, VAULT_FLAG) {
         return Some("deposit: needs 4.1 The Vault".into());
     }
     if resource != TACHYON {
@@ -537,7 +540,7 @@ pub fn super_blocker(r: &Rules, g: &GameState) -> Option<String> {
     if t.super_timeline || g.saga.victory {
         return Some("super timeline: already in one".into());
     }
-    if !has_feature(g, "vault") {
+    if !has_feature(g, VAULT_FLAG) {
         return Some("super timeline: needs 4.1 The Vault".into());
     }
     // A quest waiting on the vault's stock completes first (spending it at

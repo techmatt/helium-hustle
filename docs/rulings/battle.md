@@ -47,7 +47,7 @@ battle model: [ui/battle.md](../ui/battle.md).
   [rules/arrival.md](../rules/arrival.md)).** Mixed fleets beat single types in two ways.
   **Counters:** each human ship type does extra damage to one or two swarm types and less to
   the others; swarm waves field three or more types, so a single-type fleet always meets a
-  bad matchup and a mix covers them; the table is a placeholder, labelled as one in config.
+  bad matchup and a mix covers them; the table is a placeholder, labeled as one in config.
   **Signature pairs:** a few pairs help each other (examples: Tenders repair nearby ships;
   Carriers launch small craft that fight beside escorts; big ships screen small ones, 235's
   `field.screen`); which pairs is a placeholder, two or three new ones enough. Still: cost
@@ -93,8 +93,7 @@ battle model: [ui/battle.md](../ui/battle.md).
   among its placeholders. *(defaults, 250)* Three rows (Fire Control, Ablative Armor,
   Targeting Grid) replace Staged Burns, Cislunar Relay and Ion Drives; they multiply (×1.1
   each, as intel's ranks do) and, like intel, raise hull and fire.
-- **The Space screen (Matt, Dec 4; 250; spec [ui/battle.md](../ui/battle.md), *The Space
-  screen*).** Gravitas: important beats can't be missed, things feel big, details sit in
+- **The Space screen (Matt, Dec 4; 250; spec [ui/space.md](../ui/space.md)).** Gravitas: important beats can't be missed, things feel big, details sit in
   dropdowns. **Layout:** a column of cards left of the Earth image (the image may shrink a
   little), each a big headline number, one plain sentence and a dropdown with the breakdown;
   Earth's cards blue, the Swarm's red. Top down: the countdown (years to the arrival, the

@@ -5,7 +5,7 @@ The battle at the swarm's arrival (232; Matt's rulings of 2026-12-03,
 calendar's production and repair between them, the fall when the fleet is wiped out and the
 timeline won with the mothership. **Every number is a placeholder**; the scaffold is the point.
 The battle model and its screen: [../ui/battle.md](../ui/battle.md). Its pacing relations:
-[../scaffold.md](../scaffold.md), *Arrival*.
+[../scaffold-battle.md](../scaffold-battle.md), *Arrival*.
 
 ## Rules
 

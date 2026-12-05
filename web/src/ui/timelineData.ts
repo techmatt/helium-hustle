@@ -4,7 +4,7 @@
 // Preact, so the unit checks import it.
 
 import type { Chronicle, RecordsView, RunMark, TimelineEnd, View, When } from '../engine';
-import { num } from '../format.ts';
+import { capitalize, num } from '../format.ts';
 
 /** A run: a solid segment on the bar. */
 export type RunSeg = {
@@ -136,8 +136,6 @@ export function outcomeText(e: TimelineEnd): string {
   return `${e.outcome}, ${e.year}`;
 }
 
-const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-
 /** "×1.02" from a factor. */
 const factor = (x: string) => `×${Number(x).toFixed(2)}`;
 const whole = (x: number) => num(x);
@@ -149,7 +147,7 @@ export function passesDown(rec: RecordsView, ended: number): string[] {
   const out: string[] = [];
   if (n(rec.credits) > 0) out.push(`Your best timeline earned ${whole(n(rec.credits))} credits: every new timeline gets ${factor(rec.credit_mult)} credits.`);
   for (const a of rec.axes) {
-    if (a.rank > 0) out.push(`Your most ${capital(a.axis)} timeline reached rank ${a.rank}: funding another axis takes ${factor(a.cross_factor)} as much from ${capital(a.axis)}.`);
+    if (a.rank > 0) out.push(`Your most ${capitalize(a.axis)} timeline reached rank ${a.rank}: funding another axis takes ${factor(a.cross_factor)} as much from ${capitalize(a.axis)}.`);
   }
   if (n(rec.insight) > 0) out.push(`Your best timeline ended with ${whole(n(rec.insight))} Insight: every new timeline starts with ${whole(n(rec.insight_start))}.`);
   if (n(rec.earth_tech) > 0) out.push(`Your best timeline made ${whole(n(rec.earth_tech))} Earth Tech: Earth Tech control starts at ${+(n(rec.focus_base) * 100).toFixed(2)}% in every new timeline.`);
@@ -217,7 +215,7 @@ export function rowOf(
       const held: GapSeg['held'] = [];
       if (before && after) {
         held.push({ label: 'Earth Tech', from: before.tech, to: after.tech });
-        for (const a of axes) held.push({ label: capital(a), from: before.ideology?.[a] ?? 0, to: after.ideology?.[a] ?? 0 });
+        for (const a of axes) held.push({ label: capitalize(a), from: before.ideology?.[a] ?? 0, to: after.ideology?.[a] ?? 0 });
       }
       segs.push({ kind: 'gap', id: `t${number}g${i}`, start: gs, end: ge, years: act1 ? null : Math.round((ge - gs) * 10) / 10, act1, held });
     }

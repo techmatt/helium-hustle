@@ -21,7 +21,7 @@ fn nothing_runs_before_the_reveal() {
     let r = rules();
     let mut g = r.new_game(7);
     r.advance(&mut g, 50);
-    assert!(g.saga.is_default(), "no calendar before the reveal");
+    assert!(crate::state::is_default(&g.saga), "no calendar before the reveal");
     assert!(!g.to_json().contains("saga"), "the saga stays out of an Act 1 game's JSON");
 }
 
@@ -66,7 +66,7 @@ fn nothing_counts_toward_the_swarm_before_the_first_discovery() {
     g.run.enabled_panels.insert("retirement".into());
     r.apply(&mut g, &Action::Retire).unwrap();
     r.advance(&mut g, 10);
-    assert!(g.saga.is_default(), "neither days nor retirements count before 1.6");
+    assert!(crate::state::is_default(&g.saga), "neither days nor retirements count before 1.6");
     let v = r.view(&g);
     assert!(!v.saga.revealed && v.saga.days_left.is_none() && v.saga.year.is_none(), "no calendar shows");
     // The discovery starts the calendar that day, in Act 2's year, however many retirements came before.

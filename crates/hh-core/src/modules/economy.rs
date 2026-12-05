@@ -167,7 +167,16 @@ pub fn cap(r: &Rules, g: &GameState, resource: &str) -> Option<Fx> {
     }
     let base = content().resource(resource)?.cap?;
     let cap = base + stored(g, resource);
-    Some(if resource == ENERGY { cap } else { cap * modifier(r, g, "storage_cap_mult") })
+    Some(if cap_scales(resource) { cap * modifier(r, g, STORAGE_CAP_MULT) } else { cap })
+}
+
+/// The modifier key scaling storage caps.
+pub const STORAGE_CAP_MULT: &str = "storage_cap_mult";
+
+/// Whether `resource`'s cap scales with `storage_cap_mult`: every one but energy's
+/// (boredom's cap is the boredom module's own).
+pub fn cap_scales(resource: &str) -> bool {
+    resource != ENERGY
 }
 
 /// The sum of working buildings' `store` effects on `resource`.

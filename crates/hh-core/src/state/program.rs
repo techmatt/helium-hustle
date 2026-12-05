@@ -313,9 +313,9 @@ pub struct Repeat {
     pub done: u32,
     pub failed: u32,
     pub first_fails: u8,
-    #[serde(default, skip_serializing_if = "is_zero")]
+    #[serde(default, skip_serializing_if = "is_default")]
     pub skipped: u32,
-    #[serde(default, skip_serializing_if = "is_zero")]
+    #[serde(default, skip_serializing_if = "is_default")]
     pub first_skips: u8,
 }
 

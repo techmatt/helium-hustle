@@ -391,10 +391,10 @@ fn counters_and_pairs_are_checked() {
     let short = format!("{}{}", &BATTLE[..at], BATTLE[at..end].replace(r#", "surveyor": "#, r#", "zz": "#)) + &BATTLE[end..];
     let Err(e) = Rules::from_json(&short) else { panic!("a row without the Surveyor loaded") };
     assert!(e.contains("counters.table"), "{e}");
-    let labelled = r#""counters": {
+    let labeled = r#""counters": {
     "placeholder": true"#;
-    assert_eq!(BATTLE.matches(labelled).count(), 1);
-    let Err(e) = Rules::from_json(&BATTLE.replace(labelled, &labelled.replace("true", "false"))) else { panic!("unlabelled") };
+    assert_eq!(BATTLE.matches(labeled).count(), 1);
+    let Err(e) = Rules::from_json(&BATTLE.replace(labeled, &labeled.replace("true", "false"))) else { panic!("unlabeled") };
     assert!(e.contains("counters.placeholder"), "{e}");
     let from = r#""from": "carrier", "to": "small""#;
     assert_eq!(BATTLE.matches(from).count(), 1);

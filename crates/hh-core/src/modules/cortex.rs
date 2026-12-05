@@ -23,7 +23,7 @@ pub const UNLOCK_FLAG: &str = "introspect";
 /// The modifier key every source of Insight yield names.
 pub const YIELD_KEY: &str = "insight_yield_mult";
 /// The axis whose positive ranks raise Insight yield.
-pub const YIELD_AXIS: &str = "humanist";
+pub const YIELD_AXIS: &str = crate::content::HUMANIST;
 
 pub static DEF: ModuleDef = ModuleDef {
     id: "cortex",

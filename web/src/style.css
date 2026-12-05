@@ -2757,22 +2757,6 @@ button.go:hover:not(:disabled) {
   max-width: 360px;
   margin: 4px 0 8px;
 }
-/* The timeline records' strip (216, Saga.tsx): one row of what passes down. */
-.records-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  align-items: center;
-  background: var(--banner);
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  padding: 4px 8px;
-  margin: 0 0 8px;
-  font-size: 13px;
-}
-.records-head {
-  font-weight: 600;
-}
 /* The battle at the arrival (216): it takes the whole screen over the game. */
 .arrival-back {
   place-items: stretch;
@@ -3197,10 +3181,6 @@ button.go:hover:not(:disabled) {
   gap: 16px;
   padding: 10px 14px;
 }
-.xv-empty {
-  padding: 24px;
-  align-items: flex-start;
-}
 .xv-kicker {
   font-size: 11px;
   text-transform: uppercase;
@@ -3236,34 +3216,6 @@ button.go:hover:not(:disabled) {
 }
 .xv-dl dd {
   margin: 0;
-}
-.xv-sub {
-  margin: 8px 0 2px;
-  font-weight: 600;
-  font-size: 13px;
-}
-.xv-list {
-  margin: 0;
-  padding-left: 18px;
-  font-size: 13px;
-}
-.xv-list li + li {
-  margin-top: 2px;
-}
-.xv-legend {
-  list-style: none;
-  margin: 6px 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  font-size: 12px;
-  color: var(--muted);
-}
-.xv-legend li {
-  display: flex;
-  align-items: center;
-  gap: 5px;
 }
 .xv-swatch {
   display: inline-block;

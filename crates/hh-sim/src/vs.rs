@@ -1,5 +1,5 @@
 //! `hh-sim vs-human LOG`: the sim players on a human's game, side by side
-//! (docs/simulator.md, *Against a human*). It replays the play log
+//! (docs/simulator-humans.md, *Against a human*). It replays the play log
 //! ([`crate::playlog`]), plays each sim player on the log's config, seed and
 //! scenario for as many ticks as the human played (`--ticks` for more), and
 //! prints them beside the human in game time: milestones in ticks and

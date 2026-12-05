@@ -59,12 +59,15 @@ Locked by Matt: changing any of these is his decision, not an implementation det
   under `experiments/results/<item>/`.
 - **Each doc stays under 14,336 B** (15 KB less a 1 KB margin): README, CLAUDE.md, web/README,
   web/TESTING and every page under `docs/`. `wc -c` a page before adding to it. An item that
-  fills a page trims it first, cutting what the code or a generated table already says, never
-  moving text to an archive.
+  fills a page trims it first, cutting what the code or a generated table already says, or
+  splits a whole topic off into a sibling page both link (as `scaffold-battle.md`,
+  `simulator-humans.md`; `rules-history.md` by its header's rule), never moving text to an
+  archive. Then fix every link and `file.md, *Section*` reference to the moved text.
 - **Every rules change** updates the `docs/rules/` files it touches and adds its row to
   `docs/rules-history.md` (revision, what changed, why) in the same commit.
 - **A change to a clock or a boredom or pacing rule** (run, gap, timeline, boredom growth, cap
-  or relief) updates the relations in `docs/scaffold.md` in the same commit.
+  or relief) updates the relations in `docs/scaffold.md` in the same commit; a scout, fleet or
+  arrival rule, those in `docs/scaffold-battle.md`.
 - **Facts learned while working go in the page for their area**, never only in a report: build,
   test and this machine in `README.md`; a read's cost and recipe in `docs/experiments.md`.
 

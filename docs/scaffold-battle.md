@@ -1,0 +1,49 @@
+# The pacing scaffold: scouts and the arrival
+
+Act 2's battle relations, split from [scaffold.md](scaffold.md) (the clocks, boredom and run
+length), whose rules hold here too: relations, never values; **draft** marks a rule the engine
+plays as a placeholder. Any item that changes a scout, fleet or arrival rule updates this page
+in the same commit. `A` (the arrival day) and `days_per_year` are scaffold.md's, *The clocks*.
+
+## Scouts (draft: the `scouts` module, 225)
+
+Rules: [rules/scouts.md](rules/scouts.md). `S.` is `modules.scouts.params.`; the rows are
+`configs/battle.json`'s. Years `t` count from the timeline's first wave (`S.first_year`).
+
+- **Earth concern** (226). The bar's fill `f(t) = min(1, S.concern_start + g·t / S.concern_max)`
+  with `g = 365 · (S.concern_per_day + S.concern_per_rank · rank + S.concern_per_scout_day · n)`
+  a year, `n` the scouts here. In timeline 1 it starts at the first wave (`t = 0`, `n` = 1
+  there): full after `(1 − S.concern_start) · S.concern_max / g` years; a later timeline's
+  starts on its first day with `n = 0` until the first wave, so its fill then is
+  `S.concern_start + 365 · S.concern_per_day · (S.first_year − start_year) / S.concern_max`
+  with no Nationalist rank.
+- **Fleet.** `K = S.ship_points_per_year + S.ship_points_per_track · P` ship points a year of
+  Earth industry, `P` the Industry track's points; the output is `K·f(t)`. With `c` the drawn ships' mean cost, at a
+  full bar `r = K / c` ships a year; each takes `b = warships.build_days / 365` years (250),
+  so `N(t) ≈ ⌊r·(t − b)⌋`; timeline 1's ramp costs `r·(1 − S.concern_start)·t_full / 2` ships.
+- **Fire.** A ship's hull a year on a lone scout: `D = 365 · S.fight_seconds_per_day · cs ·
+  d̄`, `cs` the combat strength (× ship tech, 250), `d̄` drawn ships' mean attack strength over targets ×
+  counter on the scout's row × the damage pairs fighting it (238).
+- **A wave** of `k` scouts coming at `a` splits the fleet `k` ways; by `a + T` each has taken
+  `η · D · r · ((a+T)² − a²) / (2 · k · m)`, `η` the share of days ships sit on it (trips
+  take the rest), `m = S.intel_rank_mult^rank`. With `h = H / (D · r)` (`H`
+  the row's hull, ship-years²), a scout escapes iff it lives `E = S.escape_years`.
+- **The targets** (Matt, 225; timeline 1): wave 1 (`a = 0`, production just started at
+  `S.concern_start`, `k = 1`) most likely escapes: `η·(E − b − 1/r)² / (2·m) < h` bounds it even
+  at a full bar from the start; wave 2 (`a` = 7 to 9 years) falls in about 5:
+  `(a+T)² = a² + 2·k·m·h/η` gives `T ≈ 5` at the mean `k`; later waves faster, as `N` grows
+  linearly in `a` while `m` gains a rank only per `S.intel_per_rank / (365 · S.intel_per_scout_day · k)`
+  years of a wave's life.
+- **Intel** after a wave of `k` living `T` years: `k · T · 365 · S.intel_per_scout_day`;
+  its rank `⌊intel / S.intel_per_rank⌋`.
+
+## Arrival (draft: the `arrival` module, 232)
+
+Rules: [rules/arrival.md](rules/arrival.md); `R.` is `modules.arrival.params.`. Wave `i` (1
+to 3) comes on day `A + (i − 1)·W`, `W = max(1, round(R.wave_gap_repairs · R.repair_days))`.
+A ship mends `H / R.repair_days` a day, `H` its full hull, so between waves it gains
+`R.wave_gap_repairs · H`: whole again from half its hull or better. The fleet a wave meets is
+the last one's survivors plus `K·f·W / 365 / c` new ships. Intel at rank `n` makes the swarm
+`S.intel_rank_mult^n` strong and adds `min(R.intel_extra_cap, n · Σ R.intel_extra)` units a
+wave. Targets (232's defaults; the read is `tests/arrival_read.rs`): timeline 1's own fleet
+falls in wave 1; a fleet of every type a few times its size wins.

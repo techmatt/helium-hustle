@@ -59,7 +59,7 @@ impl Params {
 }
 
 /// The axis whose positive ranks multiply Active (fixed in code, as the axes are).
-pub const RATIONALIST: &str = "rationalist";
+pub const RATIONALIST: &str = crate::content::RATIONALIST;
 
 /// Focus's share of passive, Earth Tech control (246; 0 to 1): the Earth Tech record's base
 /// (`timeline::focus_base`) plus `focus_per_rank` per positive ideology rank, summed over
@@ -76,7 +76,12 @@ pub fn focus_base_share(r: &Rules, g: &GameState) -> Fx {
 /// The ranks' part of Focus's share: `focus_per_rank` × the positive ranks summed.
 pub fn focus_rank_share(r: &Rules, g: &GameState) -> Fx {
     let ranks: i64 = crate::content::AXES.iter().map(|a| super::ideology::rank(r, g, a).max(0)).sum();
-    r.p.earth_tech.focus_per_rank.checked_mul(Fx::from_int(ranks)).unwrap_or(Fx::ONE).min(Fx::ONE)
+    rank_focus_share(r, ranks)
+}
+
+/// What `ranks` positive ranks give Focus's share (a negative count gives nothing).
+pub fn rank_focus_share(r: &Rules, ranks: i64) -> Fx {
+    r.p.earth_tech.focus_per_rank.checked_mul(Fx::from_int(ranks.max(0))).unwrap_or(Fx::ONE).min(Fx::ONE)
 }
 
 /// The Rationalist multiplier on Active: `1 + rationalist_active_per_rank × positive rank`.

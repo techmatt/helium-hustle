@@ -98,9 +98,9 @@ pub fn career(agent: &str, seed: u64, runs: u32, max_ticks: u64) -> Result<Caree
     Ok(Career { seed, done: w.done, runs: s.state.career.run_number, ticks: s.state.tick, ranks: w.ranks, scores: w.scores })
 }
 
-/// [`crate::axes::median`] of counts (the mean of the middle two of an even count).
+/// [`crate::median`] of counts (the mean of the middle two of an even count).
 fn median(v: Vec<u64>) -> Option<u64> {
-    crate::axes::median(v.into_iter().map(|x| x as i64).collect()).map(|x| x as u64)
+    crate::median(v.into_iter().map(|x| x as i64).collect()).map(|x| x as u64)
 }
 
 pub fn run(args: &[String]) -> Result<String, Fail> {

@@ -77,8 +77,6 @@ export function CalendarArrival({ v }: { v: View }) {
 
 // ---- The timeline summary (216) -------------------------------------------------
 
-const factor = modText;
-
 /** The timeline summary's body (216): this timeline against the one before, and the records
  * before and after its end. The modal (App) shows it. */
 export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
@@ -134,8 +132,8 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
           <tr>
             <td>Credits paid (best timeline's credits)</td>
             <td class="num">
-              {factor(sum.after.credit_mult)}
-              {sum.after.credit_mult !== sum.before.credit_mult && <span class="pos"> (was {factor(sum.before.credit_mult)})</span>}
+              {modText(sum.after.credit_mult)}
+              {sum.after.credit_mult !== sum.before.credit_mult && <span class="pos"> (was {modText(sum.before.credit_mult)})</span>}
             </td>
           </tr>
           {sum.after.axes.map((a, i) => {
@@ -144,7 +142,7 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
               <tr key={a.axis}>
                 <td>{capitalize(a.axis)} record rank: what funding another axis takes from it</td>
                 <td class="num">
-                  rank {a.rank}, {factor(a.cross_factor)}
+                  rank {a.rank}, {modText(a.cross_factor)}
                   {b && b.rank !== a.rank && <span class="pos"> (was rank {b.rank})</span>}
                 </td>
               </tr>

@@ -167,7 +167,7 @@ pub struct Waves {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Draw {
-    /// Always `true`: the weights are placeholders, labelled so in the config.
+    /// Always `true`: the weights are placeholders, labeled so in the config.
     pub placeholder: bool,
     /// Each ship type's base weight (every type keyed; 0 never draws it).
     pub weight: BTreeMap<String, Fx>,
@@ -182,7 +182,7 @@ pub struct Draw {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Counters {
-    /// Always `true`: the table is a placeholder, labelled so in the config.
+    /// Always `true`: the table is a placeholder, labeled so in the config.
     pub placeholder: bool,
     pub table: BTreeMap<String, BTreeMap<String, Fx>>,
 }
@@ -233,7 +233,7 @@ impl Pair {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Pairs {
-    /// Always `true`: the pairs are placeholders, labelled so in the config.
+    /// Always `true`: the pairs are placeholders, labeled so in the config.
     pub placeholder: bool,
     pub list: Vec<Pair>,
 }

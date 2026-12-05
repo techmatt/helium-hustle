@@ -16,7 +16,7 @@ pub(super) fn table(name: &str, rows: &[(u64, Outcome)], t: &mut String) {
     for (seed, o) in rows {
         let _ = writeln!(t, "| {seed} | {} | {} | {} | {} | {}{} | {}.{}% | {}.{}% | {} |", o.run, o.days, if o.forced { "forced" } else { "retired" }, o.credits, cells(o), o.paid_sum(), o.least / 10, o.least % 10, o.progress / 10, o.progress % 10, o.finished.map_or(format!("{}", o.done), |d| format!("{} (day {d})", o.done)));
     }
-    let med = |f: &dyn Fn(&Outcome) -> i64| crate::axes::median(rows.iter().map(|r| f(&r.1)).collect()).unwrap_or(0);
+    let med = |f: &dyn Fn(&Outcome) -> i64| crate::median(rows.iter().map(|r| f(&r.1)).collect()).unwrap_or(0);
     let _ = writeln!(
         t,
         "| median | | {} | | {} | {}{} | {}.{}% | {}.{}% | {} |",
@@ -71,9 +71,9 @@ pub(super) fn fills(rows: &[(u64, Outcome)]) -> String {
     if days.is_empty() {
         return "goal costs filled: none".to_string();
     }
-    let each: Vec<String> = days.iter().map(|(r, d)| format!("{r} on {} seeds (median day {})", d.len(), crate::axes::median(d.clone()).unwrap_or(0))).collect();
+    let each: Vec<String> = days.iter().map(|(r, d)| format!("{r} on {} seeds (median day {})", d.len(), crate::median(d.clone()).unwrap_or(0))).collect();
     let lasts: Vec<String> = last.iter().map(|(r, n)| format!("{r} {n}")).collect();
-    let all = match crate::axes::median(done.clone()) {
+    let all = match crate::median(done.clone()) {
         Some(d) => format!("every cost on {} seeds (median day {d})", done.len()),
         None => "every cost on no seed".to_string(),
     };
@@ -165,7 +165,7 @@ impl Arc {
 
     /// Each run's level on this read alone: the median seed's goals done by its end.
     pub(super) fn levels(&self) -> Vec<i64> {
-        self.by_run.iter().map(|m| crate::axes::median(m.values().map(|x| x.0).collect()).unwrap_or(0)).collect()
+        self.by_run.iter().map(|m| crate::median(m.values().map(|x| x.0).collect()).unwrap_or(0)).collect()
     }
 
     /// Per run, the seeds that had done the run's level of goals by its end.
@@ -180,7 +180,7 @@ impl Arc {
         let level = *levels.get(self.by_run.len().checked_sub(1)?)?;
         let last = self.by_run.last()?;
         let days = last.keys().filter_map(|s| self.by_run.iter().find_map(|m| m.get(s).filter(|x| x.0 >= level).map(|x| x.1)).flatten()).collect();
-        crate::axes::median(days)
+        crate::median(days)
     }
 
     fn text_at(&self, levels: &[i64]) -> String {

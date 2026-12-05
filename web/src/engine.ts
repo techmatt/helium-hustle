@@ -862,7 +862,8 @@ export interface EarthTechView {
   focus_per_rank: Fx;
   focus_share: Fx;
   focus: Fx;
-  ranks: { axis: string; rank: number }[];
+  /** Each axis's rank and its part of Focus's share (0 at rank 0 or below). */
+  ranks: { axis: string; rank: number; share: Fx }[];
   checked: string[];
   /** Active: the funnel's and Proving Grounds' times the Rationalist multiplier
    * (1 + active_per_rank per positive Rationalist rank). */

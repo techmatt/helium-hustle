@@ -17,9 +17,9 @@ pub struct ProjectView {
     pub id: Text,
     pub name: Text,
     pub description: Text,
-    /// `run`, `timeline` or `forever`.
+    /// `timeline` or `forever`.
     pub scope: Text,
-    /// Its scope icon: `legacy`, `eternal` or none (`run`; `keep.rs`).
+    /// Its scope icon: `legacy` or `eternal` (`keep.rs`).
     pub keep: Option<Text>,
     pub unlocked: bool,
     pub completed: bool,

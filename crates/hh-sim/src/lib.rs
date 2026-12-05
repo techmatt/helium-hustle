@@ -30,6 +30,13 @@ pub mod summary;
 pub mod timelines;
 pub mod vs;
 
+/// The median (the mean of the middle two of an even count); none of no rows.
+pub(crate) fn median(mut xs: Vec<i64>) -> Option<i64> {
+    xs.sort_unstable();
+    let n = xs.len();
+    (n > 0).then(|| if n % 2 == 1 { xs[n / 2] } else { (xs[n / 2 - 1] + xs[n / 2]) / 2 })
+}
+
 // The unit tests' binary (main.rs and tests/cli.rs set their own): see main.rs.
 #[cfg(test)]
 #[global_allocator]
@@ -43,8 +50,8 @@ pub const USAGE: &str = "usage:
   hh-sim scenarios
   hh-sim gates                                     what each quest opens (unlocks, requires, research shown, projects, Earth techs)
   hh-sim golden
-  hh-sim battle play|fleet|sweep ...                the space battle (209, hh-core's `battle`): `hh-sim battle help` for its options
-  hh-sim timelines [--seed S] [--timelines N] [--player P] [--json]   a career through N timelines (216): `hh-sim timelines help`
+  hh-sim battle play|fleet|sweep|arrival ...        the space battle (209, hh-core's `battle`): `hh-sim battle help` for its options
+  hh-sim timelines [--seed S] [--timelines N] [--player P] [options]   a career through N timelines (216): `hh-sim timelines help`
   hh-sim params [--config F] [--write]             each module's param table from the registry (--write: into docs/rules/)
   hh-sim objectives SCENARIO.json [--config F] [--seed S] [--ticks N]
   hh-sim ladder [SPEC.json] [GRID]                 the agent ladder in game time (default experiments/ladder.json)
@@ -155,7 +162,7 @@ pub(crate) fn load_log(path: &str) -> Result<playlog::Log, Fail> {
             .and_then(|h| h.get("rules_revision").and_then(serde_json::Value::as_u64));
         match logged {
             Some(n) if n != u64::from(hh_core::RULES_REVISION) => Fail::Check(format!(
-                "{path}: {e}\nThe log is rules revision {n}, this build {}: replay it on a build of that revision (scripts/baseline.py, docs/simulator.md).",
+                "{path}: {e}\nThe log is rules revision {n}, this build {}: replay it on a build of that revision (scripts/baseline.py, docs/simulator-humans.md, *Old logs*).",
                 hh_core::RULES_REVISION
             )),
             _ => Fail::Usage(format!("{path}: {e}")),

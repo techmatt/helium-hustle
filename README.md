@@ -24,10 +24,10 @@ implemented: [docs/rules/](docs/rules/README.md).
 | `web/` | The browser UI ([web/README.md](web/README.md)). `web/src/engine.ts` mirrors hh-core's `View` by hand, and hh-sim reads view fields the page doesn't: grep both before dropping or renaming one. |
 | `configs/` | Game configs: modules, variants and every tunable number. `configs/sim/`: the simulator's data. |
 | `content/` | Game data, embedded in `hh-core`; `prose.md` is `scripts/prose.py`'s export of every player-facing string. |
-| `scenarios/` | Named starting states for the sim and the web debug menu, embedded in `hh-core`. |
+| `scenarios/` | Named starting states for the sim and the web debug menu, embedded in `hh-core` ([docs/scenarios.md](docs/scenarios.md)). |
 | `experiments/` | Experiment specs; `results/<item>/` holds an item's write-up and working papers ([docs/experiments.md](docs/experiments.md)). |
 | `scripts/` | Python and node helpers; each one's usage is its `--help` or docstring. Named where they are used: below, CLAUDE.md and `docs/`. |
-| `docs/` | The rules (`rules/`, `rules-history.md`), Matt's rulings (`rulings.md`), the pacing relations (the clocks, boredom and run length: [docs/scaffold.md](docs/scaffold.md)), the design doc's storyline for Acts 1-2 (the Swarm, scenes, persistence, time rules, the beats: [docs/storyline.md](docs/storyline.md)), the saved debug checkpoints and how to regenerate them ([docs/checkpoints.md](docs/checkpoints.md)), the expert sim player's searched strategies ([docs/strategies.md](docs/strategies.md)), the design and the tools; start from [docs/rules/README.md](docs/rules/README.md) or [docs/rulings.md](docs/rulings.md). |
+| `docs/` | The rules (`rules/`, `rules-history.md`), Matt's rulings (`rulings.md`), the pacing relations (the clocks, boredom and run length: [docs/scaffold.md](docs/scaffold.md); scouts and the arrival: [docs/scaffold-battle.md](docs/scaffold-battle.md)), the design doc's storyline for Acts 1-2 (the Swarm, scenes, persistence, time rules, the beats: [docs/storyline.md](docs/storyline.md)), the saved debug checkpoints and how to regenerate them ([docs/checkpoints.md](docs/checkpoints.md)), the expert sim player's searched strategies ([docs/strategies.md](docs/strategies.md)), the design and the tools; start from [docs/rules/README.md](docs/rules/README.md) or [docs/rulings.md](docs/rulings.md). |
 | `reference/` | The Godot snapshot. Never edited. |
 | `art/` | Generated art and picker images, never committed: a link to the main checkout's `art/`, itself a junction into the project's Drive home, `C:\Code\gdrive-sync\helium-hustle\art\`. The shared draw (Codex CLI) and picker scripts: [scripts/art/](scripts/art/README.md), each round's recipe in its item's `experiments/results/<item>/`; a picker is `art/pickers/<round>/manifest.json`. What ships is `web/src/assets/` ([web/README.md](web/README.md), *Theme*). Finished and rejected rounds move to `C:\Code\gdrive-sync\helium-hustle\archive\` at the same relative path. |
 | `out/` | Scratch and run output, git-ignored. |
@@ -47,7 +47,7 @@ Times are on this machine, otherwise idle.
 
 ```sh
 cargo test --workspace                       # the fast lane: ~7 s once built, ~11 s after an hh-core edit; first build ~2 min
-cargo test-all                               # the full run, slow lane too: ~32 s built, ~2.5 min cold
+cargo test-all                               # the full run, slow lane too: ~3.2 min built (the autopilot's every-step test), ~5 min cold
 cargo clippy --workspace --all-targets       # must stay clean; ~7 s
 cargo run -q -p hh-sim -- run --seed 1 --ticks 365 --policy script
 cargo run -q --release -p hh-sim -- ladder   # the agent ladder: ~20 s
@@ -128,7 +128,7 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
 - **Names outside `content/`:** content ids appear in `configs/sim/`, the sim agents, tests and
   `web/scripts/e2e.mjs`, and program text in write-ups that tests read: `git grep` before
   removing or renaming. A content change re-checks the scenarios tests assert on
-  (docs/architecture.md, *Scenarios*).
+  ([docs/scenarios.md](docs/scenarios.md)).
 
 **Adding to the engine:** the files each kind of addition touches are in
 [docs/extending.md](docs/extending.md).

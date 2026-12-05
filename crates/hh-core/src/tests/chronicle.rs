@@ -33,7 +33,7 @@ fn act_1_runs_pass_to_timeline_1_and_a_fall_archives_the_chronicle() {
     // The reveal: timeline 1 takes them; the open run carries on into the calendar.
     g.career.flags.insert(timeline::REVEAL_FLAG.into());
     r.advance(&mut g, 1);
-    assert!(g.career.act1.is_empty());
+    assert!(crate::state::is_default(&g.career.act1));
     let c = &g.saga.timeline.as_ref().unwrap().chronicle;
     // The reveal's day is run 2's 11th: the calendar starts at that day's end.
     let act1_days = 20 + r.p.career.gap_days + 11;

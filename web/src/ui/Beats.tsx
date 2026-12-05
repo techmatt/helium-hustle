@@ -1,4 +1,4 @@
-// Key beats (250, Matt's gravitas ruling, docs/ui/battle.md): a scout's arrival, a wave of
+// Key beats (250, Matt's gravitas ruling, docs/ui/space.md): a scout's arrival, a wave of
 // scouts closing, a warship launched and an arrival battle starting show a banner across the
 // top of every view, for about 6 seconds or until clicked. They come from the engine's own
 // activity lines (`scouts` `wave_*` and `cleared_*`, `warships` `launched_*`) and the store's

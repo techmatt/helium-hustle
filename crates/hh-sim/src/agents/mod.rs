@@ -21,11 +21,11 @@ pub mod generalist;
 pub mod handsoff;
 pub mod loadout;
 pub mod plan;
-pub mod strategy;
 pub mod planner;
 pub mod random;
 pub mod roles;
 pub mod side;
+pub mod strategy;
 
 /// Sim players read the full view instead of their own (process-wide; the drift test that
 /// plays the pinned careers on both views, `tests/cli.rs`).

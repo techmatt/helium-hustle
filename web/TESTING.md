@@ -99,7 +99,8 @@ once a run, a seen one hidden, nothing seen under the autopilot or at a load), t
 slots, the offered speeds, `sectionPack.ts` (the Buildings view's rows), the Timeline's
 and Earth Tech's data shaping (`timelineData.ts`, `earthTechData.ts`), that every quest
 `picture` has a file and Act 1's nine quests each carry one, that the Cortex's drawing
-(`cortexLayout.ts`) places exactly content's nodes; then `scripts/contrast.mjs`
+(`cortexLayout.ts`) places exactly content's nodes, that `panelText.ts` matches
+`content/panels.json`, and battleReplay's `asRecorded`; then `scripts/contrast.mjs`
 the text-on-background pairs in its hand-kept `PAIRS` list, in both themes, at
 4.5:1 (7:1 for `pos-text`, the Resources rates' green): a new token needs its pairs there;
 then `scripts/css.mjs`: no two top-level rules for one lone selector set the same property

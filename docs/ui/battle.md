@@ -117,8 +117,8 @@ One draw builds the game's fleet, the mock's and the sweeps' (236; `hh-sim battl
 --mixes` sets the draw's weights).
 
 Bars (`the_bars_hold`, the three waves straight through with no repair): 3 of the start's ships fall in wave 1; 54 drawn from every type beat
-the mothership on most seeds. The arrival's own
-read (repair and production between waves): [scaffold.md](../scaffold.md), *Arrival*.
+the mothership on most seeds. The arrival's read (repair, production between waves):
+[scaffold-battle.md](../scaffold-battle.md), *Arrival*.
 
 ## The view
 
@@ -144,39 +144,9 @@ read (repair and production between waves): [scaffold.md](../scaffold.md), *Arri
   scale, min(width, height) / 2 / zoom (`battleDraw.ts`), never under its `minSize` (times the
   battle's floor); so a small ship's painted detail is mostly lost at rest zoom.
 
-## The Space screen (225; reworked in 241 and 250)
+## The Space screen
 
-`SpaceView.tsx` (cards), `spaceDraw.ts` (the field), a takeover; the game runs on behind.
-First Contact's slides end on it; the `space` nav tile (from the career's first scout) and the
-left column's swarm row open it. **The field** (241): one fixed, close framing of the scouts'
-whole area round Earth, the Moon to its upper right, the picked art (`src/assets/space/`,
-cut by `experiments/results/241_space_view_rework/cut_sprites.py`); it draws the engine's
-`swarm` view tweened by a fractional day (display only): scouts drifting round their points
-and darting with a trail, ships parked in rings at home, flying out, ringed round the scout
-they fight with fire in their type's color, hull bars when hurt.
-
-**The cards** (250, Matt's gravitas ruling, [rulings/battle.md](../rulings/battle.md)): a
-column left of the field, each a big headline, one sentence and a **Breakdown** dropdown;
-Earth's blue, the Swarm's red. Top down: **Countdown** (years to the arrival, the date; once
-begun, the time to the next wave), **Earth concern** (its fill: "Earth builds warships with
-N% of its industry"; dropdown: each source a day), **Earth industrial production** (output a
-year; dropdown: industry by source and its multiplier), **Shipyards** (each keel: type,
-progress, ETA at today's output; the fleet as art by type; dropdown: the open types, the next
-keel), **Strength matchup** ("Our ships ×A · Swarm ×B", intel's rank, its bar and "+N a day
-from K scouts"; dropdown: ship tech's rows and intel's sources) and **Scouts here** (hull,
-status, time until each teleports away; dropdown: the scouts gone). Nothing on it is an
-action. **Key beats** (`Beats.tsx`): a scout wave's coming, a wave closing, a launch and a
-battle starting show a banner across the top of every view (about 6 s or a click, three at
-most), from the engine's activity notes, dropped while a scene, story page or summary tells
-the moment (252); the Space tile pulses while scouts are here.
-
-**The arrival on this screen** (250): on a wave's day the app opens Space and the clock holds;
-`ArrivalBattle` (embedded) replaces the cards with a slim strip (our ships by type, the
-swarm's, the strength matchup, waves to come, the speed) and the fight takes the rest; at
-the end a result banner with Continue (after a fall, on to its scene). Without the Space
-tile (a cheat's arrival before any scout) it keeps the old panel. A wave the rules left
-`unfinished` ends at its recorded tick, lost; behind a fall's fight and story the fallen
-timeline's last day stays on screen (252).
+Where the arrival is fought (250), and the swarm and fleet are watched before it: [space.md](space.md).
 
 ## Integration (Matt's to decide, but where 216 and 225 set it)
 

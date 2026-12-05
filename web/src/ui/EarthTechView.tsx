@@ -8,7 +8,7 @@
 
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { EarthTechTrackView, EarthTechUpgradeView, EarthTechView as ETView, View } from '../engine';
-import { num } from '../format';
+import { capitalize, num } from '../format';
 import { act, type Store } from '../store';
 import { PanelLine, Section, navShown } from './common';
 import {
@@ -550,7 +550,7 @@ function Card({ t, u, st, known, picked, part, cal }: { t: EarthTechTrackView; u
       // An upgrade held back by an earlier pick, or by its quest, waits whatever its points.
       const w = waitsOn(t, u);
       line = w
-        ? `${w.charAt(0).toUpperCase()}${w.slice(1)}: ${t.name} banks points meanwhile (${num(t.points)} now).`
+        ? `${capitalize(w)}: ${t.name} banks points meanwhile (${num(t.points)} now).`
         : `${num(Math.max(0, n(u.threshold) - n(t.points)))} points to go.`;
     }
   }
@@ -605,6 +605,10 @@ function Card({ t, u, st, known, picked, part, cal }: { t: EarthTechTrackView; u
  * 234) by source, then each track's. */
 function Breakdown({ et }: { et: ETView }) {
   const open = et.passive_tracks;
+  // Every open passive track keeps the same passive, and Focus splits evenly over the
+  // checked ones: the engine's per-track values, read off the first of each.
+  const kept = et.tracks.find((t) => !t.locked && t.passive)?.from_passive ?? '0';
+  const focusEach = et.tracks.find((t) => et.checked.includes(t.id))?.from_focus ?? '0';
   const row = (label: string, value: string, cls = '') => (
     <tr class={cls} key={label}>
       <td>{label}</td>
@@ -624,7 +628,7 @@ function Breakdown({ et }: { et: ETView }) {
             <tbody>
               {row('Passive in all', rate(n(et.passive)))}
               {n(et.focus) > 0 && row(`Less Focus (${pct(n(et.focus_share))})`, `−${rate(n(et.focus))}`)}
-              {row(`Each of ${open} open tracks that grow on their own`, rate((n(et.passive) - n(et.focus)) / Math.max(1, open)), 'et-sum')}
+              {row(`Each of ${open} open tracks that grow on their own`, rate(n(kept)), 'et-sum')}
               {et.tracks.filter((t) => t.locked).map((t) => row(`${t.name} (locked)`, rate(0)))}
               {et.tracks.filter((t) => !t.locked && !t.passive).map((t) => row(`${t.name} (no growth of its own)`, rate(0)))}
             </tbody>
@@ -636,11 +640,11 @@ function Breakdown({ et }: { et: ETView }) {
             <tbody>
               {row(`Earth Tech record (${num(n(et.focus_record))} made in your best timeline)`, `+${pct(n(et.focus_base))}`)}
               {et.ranks.map((r) =>
-                row(`${r.axis[0].toUpperCase()}${r.axis.slice(1)} rank ${r.rank < 0 ? `−${-r.rank} (negative gives nothing)` : r.rank}`, r.rank > 0 ? `+${pct(r.rank * n(et.focus_per_rank))}` : '0%'),
+                row(`${capitalize(r.axis)} rank ${r.rank < 0 ? `−${-r.rank} (negative gives nothing)` : r.rank}`, n(r.share) > 0 ? `+${pct(n(r.share))}` : '0%'),
               )}
               {row('Focus share', pct(n(et.focus_share)), 'et-sum')}
               {row(`Of passive ${rate(n(et.passive))}`, et.checked.length ? rate(n(et.focus)) : `${noFocus(et)}: 0`)}
-              {et.checked.length > 0 && row(`Each of ${et.checked.length} checked`, rate(n(et.focus) / et.checked.length), 'et-sum')}
+              {et.checked.length > 0 && row(`Each of ${et.checked.length} checked`, rate(n(focusEach)), 'et-sum')}
             </tbody>
           </table>
         </div>
@@ -703,7 +707,7 @@ function Breakdown({ et }: { et: ETView }) {
               ))}
               <tr class="et-sum">
                 <td>All tracks</td>
-                <td class="num">{(n(et.passive) - n(et.focus)).toFixed(3)}</td>
+                <td class="num">{et.tracks.reduce((a, t) => a + n(t.from_passive), 0).toFixed(3)}</td>
                 <td class="num">{n(et.focus).toFixed(3)}</td>
                 <td class="num" colSpan={2}>
                   {n(et.active).toFixed(2)} (Active, ×{+n(et.active_mult).toFixed(3)})

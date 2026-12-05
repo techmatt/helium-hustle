@@ -3,7 +3,8 @@
 // it through `useStore` and change it only through the functions here. No rules: every
 // number shown comes from the engine's view, every change is an engine action.
 //
-// Sections (each under a `// ----` marker): the store and `useStore`; "new" markers; the
+// Sections (each under a `// ----` marker): the store and `useStore`; click through (the
+// autoplayer's modals); "new" markers; the
 // story modal (what it tells is `story.ts`'s, pure); unread events (the right column's
 // Events); the game (`refresh`, the one place a new view lands); `if` history and the text
 // editor's parse; ticking and saves; the play log (its recorder and `openLog` are

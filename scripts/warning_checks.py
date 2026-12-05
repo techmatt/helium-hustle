@@ -22,7 +22,9 @@ Checks:
   removed, a name missing from clippy.toml).
 - docs: a doc (README, CLAUDE.md, web/README and TESTING, every page under docs/) over 15 KB, or
   inside the 1 KB margin below it (over 14,336 bytes, `wc -c`); or `content/prose.md` (a
-  generated file, exempt from the cap) out of date with `content/`, or its round trip not clean.
+  generated file, exempt from the cap) out of date with `content/`, or its round trip not clean;
+  or a relative link (or `#anchor`) in a doc outside experiments/ and reference/ that resolves
+  to nothing, or a `docs/<page>.md` named in code, scripts or configs that doesn't exist.
 - balance: each target the judge misses (`hh-sim balance` on experiments/balance.json,
   the judge's one home; its bands and thresholds are configs/sim/milestones.json's,
   described in docs/principles.md).
@@ -296,6 +298,47 @@ def check_docs():
                            capture_output=True, text=True, encoding="utf-8")
     if prose.returncode != 0:
         warn("docs", f"content/prose.md: {prose.stdout.strip() or prose.stderr.strip()}")
+    check_links()
+
+
+def md_anchors(path):
+    """GitHub-style anchors of a markdown file's headings."""
+    out = set()
+    for m in re.finditer(r"^#+\s+(.*)$", path.read_text(encoding="utf-8"), re.M):
+        out.add(re.sub(r"[^\w\- ]", "", m.group(1).strip().lower()).replace(" ", "-"))
+    return out
+
+
+def check_links():
+    """A relative markdown link (or its `#anchor`) in a tracked doc outside experiments/ and
+    reference/ that resolves to nothing, and a `docs/<page>.md` path named in code, scripts
+    or configs that doesn't exist (a split or renamed page leaves these behind)."""
+    tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True,
+                             encoding="utf-8").stdout.split()
+    for f in tracked:
+        if not f.endswith(".md") or f.startswith(("experiments/", "reference/")):
+            continue
+        p = ROOT / f
+        for m in re.finditer(r"\]\(([^)\s]+)\)", p.read_text(encoding="utf-8")):
+            target = m.group(1)
+            if re.match(r"[a-z]+:", target):
+                continue
+            path, _, anchor = target.partition("#")
+            dest = (p.parent / path).resolve() if path else p
+            if not dest.exists():
+                warn("docs", f"{f}: link to a missing {target}")
+            elif anchor and dest.suffix == ".md" and anchor not in md_anchors(dest):
+                warn("docs", f"{f}: link to a missing anchor {target}")
+    for f in tracked:
+        if not f.startswith(("crates/", "scripts/", "web/src/", "web/scripts/", "configs/")):
+            continue
+        try:
+            text = (ROOT / f).read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        for name in sorted(set(re.findall(r"docs/[\w\-/]+\.md", text))):
+            if not (ROOT / name).exists():
+                warn("docs", f"{f}: names a missing {name}")
 
 
 def check_balance():

@@ -4,7 +4,6 @@
 //! every program (`run`). Split from `programs.rs` (230), which keeps the tabs, edits,
 //! checks, processors and overclocks.
 
-#[allow(clippy::wildcard_imports)]
 use super::*;
 
 /// The command's unlock holds now.
@@ -29,7 +28,7 @@ pub fn flows(r: &Rules, g: &GameState, c: &Command) -> (BTreeMap<String, Fx>, BT
         }
     }
     // The Humanist major effect: Dream costs only its energy.
-    if matches!(c.effect, Some(CommandEffect::Dream)) && crate::modules::ideology::major(r, g, "humanist") {
+    if matches!(c.effect, Some(CommandEffect::Dream)) && crate::modules::ideology::major(r, g, crate::content::HUMANIST) {
         costs.retain(|res, _| res == crate::modules::economy::ENERGY);
     }
     let mut produces = c.produces.clone();

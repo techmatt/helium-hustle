@@ -507,7 +507,7 @@ pub fn replay(record_json: &str) -> Result<String, JsValue> {
     })))
 }
 
-// ---- the space battle (209: hh-core's `battle`, a cheats-only mock in the page) ----
+// ---- the space battle (209: hh-core's `battle`; the arrival's waves and Cheats' mock in the page) ----
 
 fn battle_rules(config_json: &str) -> Result<hh_core::battle::Rules, JsValue> {
     hh_core::battle::Rules::from_json(config_json).map_err(err)

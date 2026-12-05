@@ -6,12 +6,12 @@
 // view (points round Earth, the days a trip departs and lands). What is drawn on top is
 // the client's: the tween along a trip, a scout's slow drift round its point while it
 // dwells, the fleet's parking orbit at home, ships ringed round the scout they fight, and
-// their fire. Rules: docs/rules/scouts.md; spec: docs/ui/battle.md, *The Space screen*.
+// their fire. Rules: docs/rules/scouts.md; spec: docs/ui/space.md.
 
 import type { Point, ScoutView, SwarmView, WarshipView } from '../engine';
 import { stems } from './assets';
 import { DEFS, LOOK, defIndex } from './battleData';
-import { drawBackdrop, drawUnit, type Pt } from './battleDraw';
+import { drawBackdrop, drawUnit, lerp, type Pt } from './battleDraw';
 
 export const SPACE_ART: Record<string, string> = stems(
   import.meta.glob<string>('../assets/space/*.webp', { eager: true, query: '?url', import: 'default' }),
@@ -132,7 +132,6 @@ export const sizeOf = (f: Frame, id: string): number => (SHOWN[id] ?? 60) * f.un
 const pt = (p: Point): Pt => ({ x: Number(p.x), y: Number(p.y) });
 const same = (a: Point, b: Point) => a.x === b.x && a.y === b.y;
 const isHome = (p: Point) => Number(p.x) === 0 && Number(p.y) === 0;
-const lerp = (a: Pt, b: Pt, k: number): Pt => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
 const ease = (k: number) => (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2);
 const progress = (day: number, depart: number, land: number) => (land <= depart ? 1 : Math.min(1, Math.max(0, (day - depart) / (land - depart))));
 

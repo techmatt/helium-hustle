@@ -365,7 +365,7 @@ function shotEffect(def: Def, kind: AbilityKind, from: number, to: number, a: Pt
   }
 }
 
-const lerp = (a: Pt, b: Pt, k: number): Pt => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
+export const lerp = (a: Pt, b: Pt, k: number): Pt => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
 const quad = (a: Pt, m: Pt, b: Pt, t: number): Pt => ({
   x: (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * m.x + t * t * b.x,
   y: (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * m.y + t * t * b.y,

@@ -60,6 +60,8 @@ pub struct EarthTechView {
 pub struct AxisRank {
     pub axis: Text,
     pub rank: i64,
+    /// Its part of Focus's share (0 for a rank of 0 or below).
+    pub share: Fx,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -298,7 +300,10 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>) -> Option<Earth
         focus,
         ranks: crate::content::AXES
             .iter()
-            .map(|&a| AxisRank { axis: a, rank: crate::modules::ideology::rank(r, h, a) })
+            .map(|&a| {
+                let rank = crate::modules::ideology::rank(r, h, a);
+                AxisRank { axis: a, rank, share: et::rank_focus_share(r, rank) }
+            })
             .collect(),
         checked,
         active_per_rank: r.p.earth_tech.rationalist_active_per_rank,

@@ -1,0 +1,345 @@
+//! The saga's state (split from `state.rs`): the calendar and timeline, the swarm, its
+//! scouts and Earth's warships, the arrival's battle, Earth Tech, and the chronicle the
+//! Timeline view reads.
+
+use super::*;
+
+/// Draft (042): the timelines above the career. A timeline ends when the swarm
+/// arrives and the mind is sent back: a hard reset of the career
+/// (`timeline::end_timeline`).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Saga {
+    /// The current timeline; `None` until the reveal (no calendar).
+    pub timeline: Option<Timeline>,
+    /// Earth Tech's settings and what the mind remembers of it (earth_tech.md): a
+    /// fall keeps them; the timeline's own Earth Tech is `Timeline::earth_tech`.
+    pub earth_tech: EarthTechCareer,
+    /// Timelines ended so far, and the swarm repelled (false victories).
+    pub ended: u32,
+    pub repelled: u32,
+    /// The swarm learned entanglement (after the first false victory).
+    pub entangled: bool,
+    /// The vault's stock (Act 4), by resource.
+    pub vault: BTreeMap<String, Fx>,
+    /// Resources kept across a retirement inside a super timeline.
+    pub carry: BTreeMap<String, Fx>,
+    /// The Meta panel's reset plan: program tab -> loadout slot.
+    pub reset_plan: BTreeMap<u32, u32>,
+    /// The ending was reached.
+    pub victory: bool,
+    /// Every finished timeline, oldest first (display: the Timeline view).
+    pub history: Vec<TimelineEnd>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Timeline {
+    /// 1-based.
+    pub number: u32,
+    /// The calendar day: days since the first day of `timeline.start_year`
+    /// (timeline 1 starts at `act2_year`'s, the discovery; each later one at
+    /// day 0); each retirement's gap counts too.
+    pub day: u64,
+    /// The calendar day the swarm arrives.
+    pub arrival: u64,
+    /// The swarm's strength this timeline.
+    pub strength: Fx,
+    /// Earth Tech made this timeline: what was sent (funnel, Proving Grounds), not the
+    /// tracks' passive growth.
+    #[serde(alias = "science_made")]
+    pub earth_tech_made: Fx,
+    /// A super timeline (Act 4): vault spent, resources and projects survive retirements.
+    pub super_timeline: bool,
+    /// This timeline's Earth Tech: kept through retirements, wiped by a fall.
+    pub earth_tech: EarthTechProgress,
+    /// This timeline's scouts, intel and Earth's warships (225): wiped by a fall.
+    pub swarm: Swarm,
+    /// The battle at its arrival (232, arrival.md): its waves so far.
+    #[serde(default)]
+    pub battle: ArrivalBattle,
+    /// Credits earned this timeline, counted from its start (timeline 1's: the reveal, so
+    /// Act 1's runs are not in it; 234): the credit record's measure (timeline.md).
+    #[serde(default)]
+    pub credits_earned: Fx,
+    /// Positive investment in each ideology axis this timeline, from its start (Fund
+    /// pushes; what funding another axis takes is ignored): the investment
+    /// record's measure (timeline.md). Absent while empty.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub invested: BTreeMap<String, Fx>,
+    /// What the Timeline view draws (243, display only).
+    #[serde(default)]
+    pub chronicle: Chronicle,
+}
+
+/// A timeline's battle at the arrival (232, the `arrival` module): one tick battle a wave,
+/// the calendar running between them.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ArrivalBattle {
+    /// The swarm has arrived: its waves are due or fought.
+    pub begun: bool,
+    /// The calendar day the next wave comes (none before the arrival, and once it's over).
+    pub next: Option<u64>,
+    /// Its last wave was won: the mothership destroyed (the timeline ends `won`).
+    pub won: bool,
+    /// Each wave fought, in order: what it started with and how it went (the view replays
+    /// each from its start).
+    pub fights: Vec<WaveFight>,
+}
+
+/// One arrival wave fought: a battle of that one wave, on calendar day `day`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WaveFight {
+    /// 1-based, of the battle config's waves.
+    pub wave: u32,
+    pub day: u64,
+    /// Everything that decides it: the fleet (each ship's hull), both sides' strengths,
+    /// the intel's extra units, the seed.
+    pub start: crate::battle::BattleStart,
+    /// `won` (wiped out, or the mothership destroyed), `lost` (Earth's fleet wiped out) or
+    /// `unfinished` (undecided at the battle's tick limit: Earth falls all the same).
+    pub outcome: String,
+    pub ships_left: u32,
+    /// Battle ticks it took, and its result's fingerprint (the view's replay must agree).
+    pub ticks: u64,
+    pub fingerprint: String,
+}
+
+/// A place round Earth in the battle field's units, Earth at the origin (241: scouts and
+/// warships move between points, no named sites).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Point {
+    pub x: Fx,
+    pub y: Fx,
+}
+
+/// One timeline's swarm scouts, its intel and Earth's warships (225, scouts.md). Places
+/// are points round Earth (241); days are calendar days.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Swarm {
+    /// Rises with every scout alive each day; its rank strengthens the swarm against
+    /// human ships.
+    pub intel: Fx,
+    /// Waves come so far, and the calendar day the next is due.
+    pub waves: u32,
+    pub next_wave: u64,
+    /// Scouts come so far (the last one's number), destroyed and escaped.
+    pub arrived: u32,
+    pub destroyed: u32,
+    pub escaped: u32,
+    /// The scouts here now, in the order they came.
+    pub scouts: Vec<Scout>,
+    /// Scouts gone, in the order they went.
+    pub gone: Vec<ScoutGone>,
+    /// The calendar day Earth concern's bar, and with it warship production, started
+    /// (timeline 1's first scout's; a later timeline's first day).
+    #[serde(alias = "producing_since")]
+    pub concern_since: Option<u64>,
+    /// Earth concern (226): rises each day once its bar runs, up to `concern_max`, never
+    /// falls; its fill scales Earth's warship output.
+    pub concern: Fx,
+    /// Ship points made and not yet drawn by a ship under construction (250: the bank a new
+    /// keel is laid from).
+    pub points: Fx,
+    /// The warship production drew next (236), laid down once `points` cover its day's draw.
+    pub next: Option<String>,
+    /// Ships under construction (250), oldest keel first.
+    #[serde(default)]
+    pub building: Vec<Keel>,
+    /// Earth's warships, in the order they joined (the fleet is cumulative).
+    pub ships: Vec<Warship>,
+}
+
+/// A warship under construction (250, scouts.md *Production*): its type, the day its keel
+/// was laid and the ship points it has drawn so far (it joins the fleet at its cost).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Keel {
+    pub kind: String,
+    pub laid: u64,
+    pub done: Fx,
+}
+
+/// A scout here now. It is at point `at` from day `land` (on its way from `from` since
+/// `depart` before that) and darts to a new point on day `leave`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Scout {
+    pub number: u32,
+    /// Its row in the battle config's enemies.
+    pub kind: String,
+    pub wave: u32,
+    pub hull: Fx,
+    pub max_hull: Fx,
+    pub arrived: u64,
+    pub from: Point,
+    pub at: Point,
+    pub depart: u64,
+    pub land: u64,
+    pub leave: u64,
+}
+
+/// A scout gone: `destroyed` or `escaped` (teleported away), on calendar day `left`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ScoutGone {
+    pub number: u32,
+    pub kind: String,
+    pub wave: u32,
+    pub arrived: u64,
+    pub left: u64,
+    pub outcome: String,
+}
+
+/// One of Earth's warships: at point `at` from day `land` (on its way from `from` since
+/// `depart` before that), after scout `target`; with none, home at Earth (the origin).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Warship {
+    /// Its row in the battle config's ships.
+    pub kind: String,
+    pub from: Point,
+    pub at: Point,
+    pub depart: u64,
+    pub land: u64,
+    pub target: Option<u32>,
+    /// Hull left (232): full when built; an arrival wave takes from it and the calendar
+    /// mends it (arrival.md). Kept before Earth ship tech (250): a battle multiplies it by
+    /// the tech's strength, so a later upgrade lifts ships already built.
+    pub hull: Fx,
+}
+
+/// One timeline's Earth Tech (earth_tech.md): each track's points (they never
+/// decay), and the upgrades reached with the calendar day each was (a "Pick one"
+/// branch when its points came, each part picked when it was).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EarthTechProgress {
+    pub tracks: BTreeMap<String, Fx>,
+    pub reached: BTreeMap<String, u64>,
+}
+
+/// Earth Tech's settings and memory, kept through falls (earth_tech.md): the
+/// funnel's percent of science income, the tracks ticked, each upgrade or part
+/// first reached (the timeline's number), and the `forever` upgrades held.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EarthTechCareer {
+    pub funnel: u32,
+    pub ticked: BTreeSet<String>,
+    pub seen: BTreeMap<String, u32>,
+    pub kept: BTreeSet<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TimelineEnd {
+    pub number: u32,
+    /// The calendar day it ended on, and its year.
+    pub days: u64,
+    pub year: i64,
+    #[serde(alias = "science_made")]
+    pub earth_tech_made: Fx,
+    pub strength: Fx,
+    /// `fell` (the swarm won), `won` (232: the arrival's last wave beaten, the mothership
+    /// destroyed), `super` (spent the vault), `victory`.
+    pub outcome: String,
+    /// Credits earned in all its runs (the timeline record's measure).
+    pub credits_earned: Fx,
+    /// Positive investment in each ideology axis over it (the record's measure).
+    pub invested: BTreeMap<String, Fx>,
+    /// The arrival's waves fought (232; a fall's last one lost, the view replays it),
+    /// Earth's warships as they met the arrival (in the order they joined; at the end if no
+    /// wave was fought), the swarm's intel rank and the strength it gives against human
+    /// ships (225).
+    pub battles: Vec<WaveFight>,
+    pub fleet: Vec<String>,
+    pub intel_rank: u32,
+    pub swarm_strength: Fx,
+    /// Its scouts, in the order they came: each gone one's outcome, `here` for those
+    /// still here at its end.
+    pub scouts: Vec<ScoutGone>,
+    /// Insight held when it ended (the Insight record's measure, cortex.md).
+    #[serde(default)]
+    pub insight: Fx,
+    /// Its runs, gaps, chart samples and milestones (243, display only).
+    #[serde(default)]
+    pub chronicle: Chronicle,
+}
+
+/// A moment on a timeline's run bar (243): a calendar day, or in timeline 1's Act 1 (no
+/// calendar) a day of the career counted over its runs and gaps (`Chronicle::act1_days`).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct When {
+    pub day: u64,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub act1: bool,
+}
+
+/// What the Timeline view draws of one timeline (243): display only, no rule reads it.
+/// Kept through retirements; a timeline's end archives it in its `TimelineEnd`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Chronicle {
+    /// Timeline 1: Act 1's length in its own days (runs and gaps), set at the reveal.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub act1_days: u64,
+    /// Every run, oldest first; the last is open (no `end`) while it plays.
+    pub runs: Vec<RunMark>,
+    /// The chart's samples, oldest first: one a calendar year, and one at each retirement
+    /// and each run's start (so a gap's ends show).
+    pub samples: Vec<Sample>,
+    /// Milestones: an Earth Tech upgrade reached, a quest, a scout wave, a research, a
+    /// project completed.
+    pub pins: Vec<PinMark>,
+}
+
+/// One run on the bar (243).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RunMark {
+    /// The career's run number (from 1 in each timeline).
+    pub run: u32,
+    pub start: When,
+    /// None while it plays.
+    pub end: Option<When>,
+    /// Its own days, credits earned, Helium-3 shipped and bests (filled when it ends).
+    pub days: u64,
+    pub credits: Fx,
+    pub he3: Fx,
+    pub shipments: u32,
+    pub best_launch: Fx,
+    pub peak_energy: Fx,
+    pub buildings: u32,
+    /// Why it ended: `retired`, `forced_retirement`, or the timeline's outcome (`fell`, ...).
+    pub ended: Option<String>,
+}
+
+/// One point of the Timeline view's chart (243): calendar day, Earth Tech (every track's
+/// points summed), Earth's fleet's worth (its ships' costs summed), credits earned this
+/// timeline, and each ideology axis's score (empty inside a gap: no run).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Sample {
+    pub day: u64,
+    pub earth_tech: Fx,
+    pub fleet: Fx,
+    pub credits: Fx,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub ideology: BTreeMap<String, Fx>,
+}
+
+/// A milestone pin (243): its log kind (`earth_tech`, `quest`, `scouts`, `research`,
+/// `project`) and id, and when.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PinMark {
+    pub at: When,
+    pub kind: String,
+    pub id: String,
+}

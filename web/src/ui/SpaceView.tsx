@@ -6,7 +6,7 @@
 // Earth's production; this view only draws and words it. Targeting is automatic: nothing
 // here is a player's action.
 //
-// 250 (Matt's gravitas ruling, docs/ui/battle.md): a column of cards left of Earth, each a
+// 250 (Matt's gravitas ruling, docs/ui/space.md): a column of cards left of Earth, each a
 // big headline number, one plain sentence and a dropdown with the breakdown, Earth's blue
 // and the Swarm's red: the countdown, Earth concern, Earth's industrial production, the
 // shipyards (ships under construction, the fleet), the strength matchup and the scouts here.

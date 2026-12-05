@@ -77,7 +77,7 @@ pub(super) fn effects(r: &Rules, g: &GameState) -> Vec<IdeologyEffect> {
             }
         }
         // The one major effect built (interpreter.rs, `flows`): Humanist's.
-        if a == "humanist" && ideology::major(r, g, a) {
+        if a == crate::content::HUMANIST && ideology::major(r, g, a) {
             for cmd in c.commands.iter().filter(|x| matches!(x.effect, Some(CommandEffect::Dream)) && programs::visible(g, x)) {
                 v.push(row(Some(a), "dream_energy_only", Some(&cmd.name), Fx::ONE, p.major_rank, Fx::ZERO));
             }

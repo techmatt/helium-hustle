@@ -79,7 +79,8 @@ Three columns, a status bar:
   pause; the game runs on behind it. Esc or a nav tile closes one. Users: the Cortex
   (`Cortex.tsx`; layout, decoration, CSS: `cortex*.ts`; its button shows once Earth Tech's
   Introspection upgrade is reached), Earth Tech (`EarthTechView.tsx`, its nav tile), the
-  Timeline (`TimelineView.tsx`, its nav tile), the battle mock (`BattleView.tsx`, from
+  Timeline (`TimelineView.tsx`, its nav tile), the Space screen (`SpaceView.tsx`, its nav
+  tile; arrival waves in `ArrivalBattle.tsx`), the battle mock (`BattleView.tsx`, from
   Cheats; pauses the game) and
   **Programs** (`Programs.tsx`):
   Text (`TextEditor.tsx`) and Blocks, the gutter (`Gutter.tsx`) and All instructions
@@ -153,7 +154,7 @@ keep its box.
 
 Every career is recorded as played, one JSON-lines file per career, so a human's play can
 be replayed exactly and set against the sim players (`hh-sim playlog`, `hh-sim vs-human`,
-[../docs/simulator.md](../docs/simulator.md)).
+[../docs/simulator-humans.md](../docs/simulator-humans.md)).
 
 - **Where:** the dev server (and `vite preview`) takes the page's lines at `POST
   /__playlog` (`vite.config.ts`) and appends them to `<dir>/<career>.jsonl`: `dir` is
@@ -180,9 +181,7 @@ be replayed exactly and set against the sim players (`hh-sim playlog`, `hh-sim v
   The store feeds the recorder every state it reaches. A recorder that throws is turned off, never
   the game. It is saved with the game; a save from before records starts one `resumed`.
 
-`hh-sim playlog <file>` replays the logged actions on the header's config, seed and
-scenario and checks the last fingerprint. An autopilot's actions
-are logged as any others, its days closed by `jump_end` as a jump's. The autoplayer's
+An autopilot's actions are logged as any others, its days closed by `jump_end` as a jump's. The autoplayer's
 `action` lines carry `by: "autoplayer"` (no pacing fields), and `autoplay` lines mark it
 on (player, ideology, spec) and off; `vs-human --skilled` reads the human from its last move.
 

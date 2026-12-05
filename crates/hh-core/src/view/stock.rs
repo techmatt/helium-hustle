@@ -107,8 +107,8 @@ fn lines(r: &Rules, g: &GameState, b: &'static Building) -> Vec<EffectLine> {
                     }
                     None => (vec![], Fx::ONE),
                 },
-                economy::ENERGY => (vec![], Fx::ONE),
-                _ => (key_factors(r, g, &["storage_cap_mult"]), modifier(r, g, "storage_cap_mult")),
+                res if !economy::cap_scales(res) => (vec![], Fx::ONE),
+                _ => (key_factors(r, g, &[economy::STORAGE_CAP_MULT]), modifier(r, g, economy::STORAGE_CAP_MULT)),
             };
             line("stores", resource, *amount, factors, *amount * m);
         }

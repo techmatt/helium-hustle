@@ -133,7 +133,7 @@ pub fn modifier_at(r: &Rules, rank: i64) -> Fx {
 /// The modifier key multiplying an axis's own growth (`None`: none yet).
 fn growth_key(axis: &str) -> Option<&'static str> {
     match axis {
-        "nationalist" => Some("nationalist_growth_mult"),
+        crate::content::NATIONALIST => Some("nationalist_growth_mult"),
         _ => None,
     }
 }

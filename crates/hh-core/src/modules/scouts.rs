@@ -29,7 +29,8 @@ use crate::state::{GameState, Point, Scout, ScoutGone, Swarm, Timeline, Warship}
 pub const HOME: Point = Point { x: Fx::ZERO, y: Fx::ZERO };
 
 /// The flag the Swarm Jammer project's completion holds (248, Fringe's capstone): while it
-/// does, intel falls by `jammer_intel_per_day` a day (fixed in code; the project is content).
+/// does, intel falls by the param `jammer_intel_per_day` a day (the flag's name is fixed in
+/// code; the project is content).
 pub const JAMMER_FLAG: &str = "swarm_jammer";
 
 /// Draws a point tries before it settles for one short of the spacing rules (a search

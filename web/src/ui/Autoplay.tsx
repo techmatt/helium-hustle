@@ -6,6 +6,7 @@
 
 import { useState } from 'preact/hooks';
 import { engine } from '../engine';
+import { capitalize } from '../format';
 import { listCheckpoints, removeCheckpoint } from '../save';
 import { autoplay, checkpointLoads, loadCheckpoint, setAutoplay, setAutoplayClickThrough, setAutoplayParam, type Store } from '../store';
 
@@ -61,7 +62,7 @@ export function AutoplaySettings({ s }: { s: Store }) {
             >
               {p.options.map((o) => (
                 <option key={o.id} value={o.id} title={o.says}>
-                  {o.id.charAt(0).toUpperCase() + o.id.slice(1)}
+                  {capitalize(o.id)}
                 </option>
               ))}
             </select>{' '}
