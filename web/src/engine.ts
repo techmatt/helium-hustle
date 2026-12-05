@@ -799,11 +799,9 @@ export interface EarthTechUpgradeView {
   /** Its quest's title, if it needs one, and whether that is done. */
   requires: string | null;
   requires_met: boolean;
-  /** `timeline` or `forever` (kept through falls). */
-  scope: string;
   placeholder: boolean;
-  /** Its points came (a branch: it then waits for a pick), and the calendar day they did
-   * this timeline (null for a `forever` one kept from an earlier timeline). */
+  /** Its points came this timeline (a branch: it then waits for a pick), and the calendar
+   * day they did. */
   reached: boolean;
   reached_day: number | null;
   /** Gives its effects now (a plain upgrade reached, a branch picked). */
@@ -819,9 +817,6 @@ export interface EarthTechUpgradeView {
   /** The project it opens while held (248: AEGIS, the Swarm Jammer), by name, or null. */
   unlocks: string | null;
   parts: EarthTechPartView[];
-  /** A replacement node (237): the name of the `forever` row it stands in for, kept from an
-   * earlier timeline (the fields above are then the replacement's); else null. */
-  replaces: string | null;
 }
 
 /** An Earth Tech track (hh-core `view::TrackView`). */
@@ -1073,13 +1068,13 @@ export interface View {
   project_done: ProjectDoneView[];
   achievement_list: AchievementView[];
   rivals: { id: string; name: string; good: string; dumps_seen: number }[];
-  /** Each adversary (docs/rules/attention.md): its count of entities (speculators, crews), pressure, the mark the next
+  /** Each adversary (docs/rules/attention.md): its count of entities (speculators, crews), its Attention, the mark the next
    * entity needs, today's arrival and drift odds; `building`: the count is above 0 or one may arrive; `seen`: it has
    * arrived at some point in the career. */
   adversaries: {
     id: string;
     count: number;
-    pressure: Fx;
+    attention: Fx;
     next_mark: Fx;
     arrival_odds: Fx;
     drift_odds: Fx;

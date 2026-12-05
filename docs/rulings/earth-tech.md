@@ -66,14 +66,19 @@ Split from [act2.md](act2.md) in 248, that page near the size margin. The rules 
   funnel, the Proving Grounds, Experiment Lab runs (unbuilt)), even across the checked
   tracks, one checkbox a track, and multiplied by Rationalist standing, Active only (220's
   mock value, 1 + 2.5% per positive rank, a placeholder). Branch points bank until picked;
-  the pick holds for the timeline. A once-done project node (a reward held for the career)
-  shows a replacement node in later timelines, usually a nice passive, its contents
-  placeholders. *(237 built Focus, the multiplier and replacement nodes; no row uses a
-  replacement since 258 removed Introspection.)*
+  the pick holds for the timeline. *(237 built Focus and the multiplier.)* The once-done
+  node with a replacement in later timelines is superseded by the next ruling (264).
   *(default, 237)* Focus stays out of the retirement gap, as the funnel does. **Boredom:** no
   dedicated sink; the existing tools (Dream and the like) grow stronger with upgrades (no
   such upgrade yet). **Moved out of Act 2:** compression (to Act 3, as mothership tech) and
   the control program (to Act 3 or later).
+- **Permanent unlocks (Matt, 2026-12-05; 264).** Earth Tech has no `forever` rows and no
+  replacement nodes (both deleted, with their career state): every row goes with a fall. A
+  permanent unlock is a global project that grants its timeline buff every time it is built,
+  the first build included, with no first-build special case beyond registering the
+  permanent unlock (as Artificial Cognition does: its first completion opens the Cortex for
+  good, and every build gives its Insight buff). The buff should be strong enough to justify
+  rebuilding it sometimes.
 - **Earth Tech (Matt, 2026-12-03; 224; design doc, Act 2 build plan row E).** Always active
   in Act 2: no unlock project; the view, the funnel and growth run from Act 2's start in
   timeline 1 and from the first day (day 0) of every later timeline. **Funnel:** a 0-100% share of science

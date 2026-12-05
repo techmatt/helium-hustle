@@ -416,12 +416,12 @@ pub struct LogEntry {
     pub id: String,
 }
 
-/// One adversary's state (attention.md): its pressure (Attention) and how many of
+/// One adversary's state (attention.md): its Attention and how many of
 /// its entities (speculators, rival crews) are here.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Adversary {
-    pub pressure: Fx,
+    pub attention: Fx,
     pub count: u32,
 }
 
@@ -464,8 +464,8 @@ pub struct Career {
     /// Saved programs (the loadout library), kept across retirements; at most
     /// `library_slots`. Loading one is how a program comes back in a new run.
     pub library: Vec<Loadout>,
-    /// Each adversary's pressure and entity count (attention.md, draft): kept
-    /// across retirements, the pressure decaying through the gap.
+    /// Each adversary's Attention and entity count (attention.md, draft): kept
+    /// across retirements, the Attention decaying through the gap.
     pub adversaries: BTreeMap<String, Adversary>,
     /// Ideology scores carried into the next run: a retirement keeps them,
     /// decayed through the gap (career.md).
@@ -667,7 +667,7 @@ impl GameState {
     /// Adds production: the resource, today's flow (by source) and the run's total.
     /// Every resource made passes here, so the debug boost applies here alone.
     /// Call `attention::produce`, not this: credits made here directly skip the
-    /// speculators' pressure (162).
+    /// speculators' Attention (162).
     pub(crate) fn produce(&mut self, source: &str, resource: &str, v: Fx) {
         let v = crate::cheat::boosted(self, resource, v);
         self.produce_unboosted(source, resource, v);

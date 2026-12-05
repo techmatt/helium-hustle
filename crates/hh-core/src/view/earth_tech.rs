@@ -98,11 +98,8 @@ pub struct UpgradeView {
     /// Its quest's title, if it needs one, and whether that is done.
     pub requires: Option<Text>,
     pub requires_met: bool,
-    /// `timeline` or `forever` (kept through falls).
-    pub scope: Text,
     pub placeholder: bool,
-    /// Reached (a branch: its points came), and the calendar day it was this timeline
-    /// (none for a `forever` one kept from an earlier timeline).
+    /// Reached this timeline (a branch: its points came), and the calendar day it was.
     pub reached: bool,
     pub reached_day: Option<u64>,
     /// Gives its effects now (a plain upgrade reached, a branch picked).
@@ -119,10 +116,6 @@ pub struct UpgradeView {
     /// The project it opens while held (one whose unlock is this row), if any.
     pub unlocks: Option<Text>,
     pub parts: Vec<TechPartView>,
-    /// Set when this node is a replacement (237): the name of the `forever` row it stands in
-    /// for, kept from an earlier timeline. The id, name, description, reached and held above
-    /// are then the replacement's, its scope `timeline`.
-    pub replaces: Option<Text>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -196,30 +189,7 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>) -> Option<Earth
                     let capstone = last == Some(u.id.as_str());
                     let held_back = behind;
                     behind = behind || et::waiting(g, u);
-                    if let Some(rep) = et::replaced(g, u) {
-                        // The row's reward holds for the career: its replacement shows instead.
-                        return UpgradeView {
-                            id: &rep.id,
-                            threshold: u.threshold,
-                            name: &rep.name,
-                            description: &rep.description,
-                            requires: None,
-                            requires_met: true,
-                            scope: "timeline",
-                            placeholder: u.placeholder,
-                            reached: day_of(&rep.id).is_some(),
-                            reached_day: day_of(&rep.id),
-                            held: et::held(g, &rep.id),
-                            waiting: false,
-                            held_back,
-                            seen_in: s.seen.get(&rep.id).copied(),
-                            capstone,
-                            unlocks: unlocks(&rep.id),
-                            parts: Vec::new(),
-                            replaces: Some(&u.name),
-                        };
-                    }
-                    let reached = day_of(&u.id).is_some() || s.kept.contains(&u.id);
+                    let reached = day_of(&u.id).is_some();
                     let parts = u
                         .parts
                         .iter()
@@ -241,7 +211,6 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>) -> Option<Earth
                         description: &u.description,
                         requires: u.requires.as_ref().map(|q| c.event(q).map_or(q.as_str(), |e| e.title.as_str())),
                         requires_met: u.requires.as_ref().is_none_or(|q| g.career.completed_quests.contains(q)),
-                        scope: &u.scope,
                         placeholder: u.placeholder,
                         reached,
                         reached_day: day_of(&u.id),
@@ -252,7 +221,6 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>) -> Option<Earth
                         capstone,
                         unlocks: unlocks(&u.id),
                         parts,
-                        replaces: None,
                     }
                 })
                 .collect();

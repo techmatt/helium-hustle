@@ -11,6 +11,7 @@ revisions, to a new part `rules-history-<first>-<last>.md` and links it here.
 
 | Revision | Item | What changed | Why |
 |---|---|---|---|
+| 89 | 264_attention_naming | Play unchanged: the adversary value is Attention in state, view, params and UI (was `pressure`); Earth Tech loses its unused `forever` scope, replacement nodes and `saga.earth_tech.kept`. 88 → 89. | Matt (Dec 5): one name, Attention; permanent unlocks are global projects. The state's shape changed. |
 | 88 | 258_act2_main_quests_earth_tech_scale | Act 2's chain: Lunar Frontier, Artificial Cognition (a global project; opens the Cortex for good, +25% Insight while built), Earth's Armada (fleet strength estimate half of wave 1's), First Encounter (after a timeline ends, a fall or a win), Silence the Resonator; no year or arrival quests. Tracks end at 100,000, passive 0.92, Proving Grounds 2 a day; Introspection's row is Quiet Mind. 87 → 88. | Matt (Dec 5): quests are goals; Earth Tech scale. |
 | 87 | 255_track_scale_earth_industry | Tracks end at 50,000, passive 0.46 a day. Earth industry 300 + 12 × years since 2100, not from tracks; two growth rows ×1.25 past passive's third (Fire Control too). Build time per ship type, 730-1400 days. 86 → 87. | Matt (Dec 5): an easy scale; the fleet off Earth Tech; the arrival-wave ruling. |
 | 86 | 253_cleanup | Play unchanged: the dead `run` project scope and its state book are gone, and research rows lose `eternal` (every career-flag item is kept through a timeline's end). 85 → 86. | Cleanup of 246's and 248's leftovers; the state's shape changed. |

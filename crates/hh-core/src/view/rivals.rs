@@ -30,7 +30,7 @@ pub(super) fn adversaries(r: &Rules, g: &GameState) -> Vec<AdversaryView> {
             AdversaryView {
                 id,
                 count,
-                pressure: attention::pressure(g, id),
+                attention: attention::attention(g, id),
                 next_mark: attention::mark(r, id, count.saturating_add(1)),
                 arrival_odds,
                 drift_odds: attention::drift_odds(r, g, id),

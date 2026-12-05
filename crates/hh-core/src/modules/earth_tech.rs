@@ -7,8 +7,8 @@
 //! upgrades (one table, `content/earth_tech.json`, every effect a placeholder); a "Pick
 //! one" branch waits for the player's pick and holds the track's later upgrades until
 //! then. The timeline holds it all: a retirement keeps it, a fall wipes it; the settings
-//! (funnel, ticks), what was seen and any `forever` upgrade (none in content since 258) are
-//! the mind's and survive falls.
+//! (funnel, ticks) and what was seen are the mind's and survive falls. Nothing here is
+//! kept for good: a permanent unlock is a global project (docs/rulings/earth-tech.md).
 
 use std::collections::BTreeMap;
 
@@ -314,19 +314,9 @@ fn grow_passive(r: &Rules, g: &mut GameState, focus: bool) {
     }
 }
 
-/// The upgrade or part is reached this timeline (or, `forever`, kept from an earlier one).
+/// The upgrade or part is reached this timeline.
 fn reached(g: &GameState, id: &str) -> bool {
-    g.saga.earth_tech.kept.contains(id) || g.saga.timeline.as_ref().is_some_and(|t| t.earth_tech.reached.contains_key(id))
-}
-
-/// The row's replacement node stands in its place this timeline (237): it has one, and
-/// the row was kept (`forever`) from an earlier timeline than this one.
-pub fn replaced(g: &GameState, t: &EarthTech) -> Option<&'static crate::content::TechPart> {
-    let row = content().earth_tech(&t.id)?;
-    let rep = row.replacement.as_ref()?;
-    let now = g.saga.timeline.as_ref()?.number;
-    let first = *g.saga.earth_tech.seen.get(&t.id)?;
-    (g.saga.earth_tech.kept.contains(&t.id) && first < now).then_some(rep)
+    g.saga.timeline.as_ref().is_some_and(|t| t.earth_tech.reached.contains_key(id))
 }
 
 /// The part picked on a reached branch, if any.
@@ -351,8 +341,7 @@ pub fn held(g: &GameState, id: &str) -> bool {
 }
 
 /// Where each kind of effect sits, found once (content is fixed for the process): for each
-/// modifier key, flag and ship type, the upgrades (a row without parts) and parts (a
-/// replacement too) giving it, in content order. Held effects are those whose upgrade or
+/// modifier key, flag and ship type, the upgrades (a row without parts) and parts giving it, in content order. Held effects are those whose upgrade or
 /// part is reached. 262: `modifier` and `flag_set` ask for a key many times a day, and
 /// listing every held effect for each ask was most of a late tick's caps and rates.
 #[derive(Default)]
@@ -379,7 +368,7 @@ fn effects() -> &'static Effects {
             if t.parts.is_none() {
                 add(&t.id, &t.effects);
             }
-            for p in t.parts.iter().flatten().chain(t.replacement.iter()) {
+            for p in t.parts.iter().flatten() {
                 add(&p.id, &p.effects);
             }
         }
@@ -387,9 +376,9 @@ fn effects() -> &'static Effects {
     })
 }
 
-/// Nothing is held before the reveal unless kept from a past timeline.
+/// Nothing is held before the reveal.
 fn none_held(g: &GameState) -> bool {
-    g.saga.timeline.is_none() && g.saga.earth_tech.kept.is_empty()
+    g.saga.timeline.is_none()
 }
 
 /// The held `modifier` effects on `key`, each with its upgrade's (or part's) id, in
@@ -405,15 +394,12 @@ pub fn held_modifiers(g: &GameState, key: &str, mut f: impl FnMut(&'static str, 
     }
 }
 
-/// Marks `id` reached on the calendar's day, and seen (and kept, for a `forever` row).
-fn reach(g: &mut GameState, id: &str, forever: bool) {
+/// Marks `id` reached on the calendar's day, and seen.
+fn reach(g: &mut GameState, id: &str) {
     let Some(t) = g.saga.timeline.as_mut() else { return };
     t.earth_tech.reached.insert(id.to_string(), t.day);
     let number = t.number;
     g.saga.earth_tech.seen.entry(id.to_string()).or_insert(number);
-    if forever {
-        g.saga.earth_tech.kept.insert(id.to_string());
-    }
     g.note("earth_tech", id);
 }
 
@@ -430,17 +416,6 @@ pub fn advance(r: &Rules, g: &mut GameState) {
         }
         let pts = points(g, &track.id);
         for t in content().earth_tech.iter().filter(|t| t.track == track.id) {
-            if let Some(rep) = replaced(g, t) {
-                // The row's reward holds for the career: its place gives the replacement.
-                if reached(g, &rep.id) {
-                    continue;
-                }
-                if pts < t.threshold {
-                    break;
-                }
-                reach(g, &rep.id, false);
-                continue;
-            }
             if reached(g, &t.id) {
                 if waiting(g, t) {
                     break;
@@ -453,7 +428,7 @@ pub fn advance(r: &Rules, g: &mut GameState) {
             if !t.requires.as_ref().is_none_or(|q| g.career.completed_quests.contains(q)) {
                 continue;
             }
-            reach(g, &t.id, t.scope == "forever");
+            reach(g, &t.id);
             if t.parts.is_some() {
                 break;
             }
@@ -508,7 +483,7 @@ pub fn pick(r: &Rules, g: &mut GameState, upgrade: &str, part: &str) -> Result<(
     if !parts.iter().any(|p| p.id == part) {
         return Err(format!("earth tech: {} has no part {part:?}", t.name));
     }
-    reach(g, part, t.scope == "forever");
+    reach(g, part);
     advance(r, g);
     Ok(())
 }

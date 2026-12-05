@@ -10,8 +10,8 @@ A part of [rules-history.md](rules-history.md), whose rules it follows: one row 
 | 58 | 178_telescope_resize_strong_economy | Telescope 8,000 credits, 2,000 titanium, 2,000 circuits, 3,000 science. | Matt (2026-11-30). |
 | 57 | 177_telescope_capstone_costs | Telescope 500 credits, 50 titanium, 40 circuits, 150 science; `min_days` dropped. | Matt (2026-11-30). |
 | 56 | 163_cloud_compute_boredom | Sell Cloud Compute 0.3 boredom an execution (was 0.1). | Matt (2026-11-28). |
-| 55 | 162_speculator_rework | Speculator pressure per credit earned; bursts splash other pools; Arbitrage Engine drains more; Nationalist's major rank no longer cancels bursts. | Matt (2026-11-28). |
-| 54 | 155_adversary_entities_and_panel | Adversaries are counts of entities (funds, crews) arriving and leaving with pressure. | Matt (2026-11-28). |
+| 55 | 162_speculator_rework | Speculator Attention per credit earned; bursts splash other pools; Arbitrage Engine drains more; Nationalist's major rank no longer cancels bursts. | Matt (2026-11-28). |
+| 54 | 155_adversary_entities_and_panel | Adversaries are counts of entities (funds, crews) arriving and leaving with Attention. | Matt (2026-11-28). |
 | 53 | 150_prose_draft_pass_and_page_breaks | Electrolysis Plant upkeep 3 energy a day (was 1). | Matt (2026-11-28, parked P1). |
 | 52 | 146_matt_run1_vs_oracle | Lunar Cartography, Foundation Grant and Conditional Logic cost more. | Matt (2026-11-28): his run 1 got too far. |
 | 51 | 143_parked_rules_edits | A run starts at 20 energy (was 100); the last Solar Panel and Data Center can't be sold (`min_count`). | Matt (2026-11-28, parked P1, P2). |

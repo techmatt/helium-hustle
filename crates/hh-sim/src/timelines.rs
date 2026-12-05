@@ -82,12 +82,7 @@ fn earth_tech_read(r: &hh_core::Rules, g: &hh_core::GameState) -> Vec<(String, u
             let rows: Vec<_> = c.earth_tech.iter().filter(|u| u.track == t.id).collect();
             let reached = rows
                 .iter()
-                .filter(|u| {
-                    et::held(g, &u.id)
-                        || et::waiting(g, u)
-                        || et::picked(g, u).is_some()
-                        || et::replaced(g, u).is_some_and(|p| et::held(g, &p.id))
-                })
+                .filter(|u| et::held(g, &u.id) || et::waiting(g, u) || et::picked(g, u).is_some())
                 .count();
             (t.id.clone(), reached as u32, rows.len() as u32, et::points(g, &t.id))
         })

@@ -537,13 +537,11 @@ function Card({ t, u, st, known, picked, part, cal }: { t: EarthTechTrackView; u
       tone = 'ok';
       break;
     case 'reached':
-      // Not "always on" (252): a timeline row goes with a fall; a forever row is kept.
+      // Not "always on" (252): every row goes with a fall.
       line =
         branch && part !== null && part !== picked
           ? 'Not picked: the choice holds for this timeline.'
-          : u.scope === 'forever'
-            ? 'Reached: on for good, through every fall.'
-            : 'Reached: on for the rest of this timeline.';
+          : 'Reached: on for the rest of this timeline.';
       tone = 'own';
       break;
     default: {
@@ -582,15 +580,9 @@ function Card({ t, u, st, known, picked, part, cal }: { t: EarthTechTrackView; u
           {u.requires_met ? ' (done)' : ''}
         </span>
       )}
-      {u.scope === 'forever' && <span class="et-card-cost">Kept for good</span>}
-      {u.replaces && (
-        <span class="et-card-cost" data-testid="et-replaces">
-          In place of {u.replaces}, kept from an earlier timeline
-        </span>
-      )}
       {u.reached && (
         <span class="et-card-gave" data-testid="et-gave">
-          {u.reached_day !== null ? `Reached ${when(u.reached_day)}` : 'Reached in an earlier timeline'}
+          {u.reached_day !== null && `Reached ${when(u.reached_day)}`}
           {pickedPart && pickedPart.picked_day !== null && ` · picked ${pickedPart.name} ${when(pickedPart.picked_day)}`}
         </span>
       )}

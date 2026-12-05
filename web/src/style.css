@@ -3083,22 +3083,28 @@ button.go:hover:not(:disabled) {
   font-style: italic;
   color: var(--muted);
 }
-.adv-pressure {
+.adv-attention {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.adv-pressure .bar {
+/* The swarm's Intel row: laid out as an Attention row, but the swarm has no Attention. */
+.adv-intel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.adv-attention .bar {
   flex: 1;
 }
-/* The pressure fill: the adversary's text color softened into the track, the way the
+/* The Attention fill: the adversary's text color softened into the track, the way the
  * theme's own fills sit (pastel in light, deep in dark) under the bar's label. */
-.adv-pressure .bar .fill {
+.adv-attention .bar .fill {
   background: color-mix(in srgb, var(--tone) 50%, var(--track));
 }
 /* Dark's tones are light: at 50% the label read 3.5-4.2:1 on the fill (165); 35% keeps
  * every adversary at 5:1 or better. */
-:root[data-theme='dark'] .adv-pressure .bar .fill {
+:root[data-theme='dark'] .adv-attention .bar .fill {
   background: color-mix(in srgb, var(--tone) 35%, var(--track));
 }
 .adv-odds {

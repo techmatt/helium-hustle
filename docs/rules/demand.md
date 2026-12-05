@@ -37,7 +37,7 @@ clamped to −1..1, times `noise_amplitude`. All fixed point; no floats.
 **Speculator suppression.** Each good has its own pool `n`:
 `suppression = speculator_max_suppression × n / (n + speculator_half_point)`. Pools have no cap.
 
-**Daily update**, before demand is set. First the adversaries' day (pressure decays, an
+**Daily update**, before demand is set. First the adversaries' day (Attention decays, an
 entity may arrive or drift away: [attention.md](attention.md)); then, for every good:
 
 1. Pool decay: `n −= n × speculator_decay + arbitrage_decay_per_engine × E`, floored

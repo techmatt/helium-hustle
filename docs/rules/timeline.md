@@ -70,14 +70,13 @@ rank, swarm strength and scouts. Then:
 
 - *Wiped:* everything a retirement wipes, and the career hard-resets to run 1: retirements,
   lifetime totals, bests, ideology (bests and carried scores), the adversaries' Attention
-  (pressure and count), gap days, peak power, and `timeline`
+  (Attention and count), gap days, peak power, and `timeline`
   (persistent, global) projects with every reward and building they give, `if` and the
   Archive's Blueprints included (a super timeline keeps `timeline` projects). Research goes
   back to its start (`research::timeline_reset`, 219): the career's `researched` empties
   but for the career-flag items (Programming, Accelerated Scheduling: purchase and flag
   kept). The calendar
-  starts over in a new timeline, and with it its Earth Tech (but `forever` upgrades,
-  earth_tech.md) and its scouts, intel and warships ([scouts.md](scouts.md)). Funding never survives (it is the run's). The Cortex's setup goes
+  starts over in a new timeline, and with it its Earth Tech (every row, earth_tech.md) and its scouts, intel and warships ([scouts.md](scouts.md)). Funding never survives (it is the run's). The Cortex's setup goes
   with the career, and the run's Insight with the run ([cortex.md](cortex.md)).
 - *Kept:* flags, owned and used
   ids, seen events, quests and sub-objectives, achievements, the log, the program library

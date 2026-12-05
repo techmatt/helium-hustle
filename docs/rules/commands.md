@@ -35,7 +35,7 @@ The module's params, `overclock_base_cap` among them, are in [programs.md](progr
 7. The command is marked used in the career (it stays visible in later runs), and its effect
    applies: Load (shipments.md), Launch full pads (shipments.md), Dream (dream.md), Promote and
    Disrupt (demand.md), Fund (ideology.md), Neutralize (Contest Claims: clears the named
-   adversary's pressure and count, [attention.md](attention.md)), Overclock (below).
+   adversary's Attention and count, [attention.md](attention.md)), Overclock (below).
    A command's `ideology` (its boredom tool's axis) scales its relief only: running it moves
    no ideology score (Matt, 242; ideology.md).
 

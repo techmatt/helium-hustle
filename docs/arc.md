@@ -66,11 +66,11 @@ Placeholder choices (049), all for Matt to keep or replace:
   between raise the axis's modifier `m` ([rules/ideology.md](rules/ideology.md)).
 - **Techniques.** Speculator disruption: *Disrupt Speculators*, open once Speculator Analysis
   is researched, drives out one speculator per execution.
-  Anti-rival (Act 2): *Contest Claims* clears the rivals' pressure and crews (the neutralize stub).
+  Anti-rival (Act 2): *Contest Claims* clears the rivals' Attention and crews (the neutralize stub).
 - **Retirement.** A gap of `career.gap_days`, simulated day by day, the same in every act and
   unseen in Act 1 (no calendar): ideology scores decay by a half-life (`ideology.half_life_days`,
   longer with 1.d) far shorter than the gap, so a run starts with a small share of the last
-  one's scores; adversary pressure decays and their counts fall with it. Retirement
+  one's scores; adversary Attention decays and their counts fall with it. Retirement
   keeps loadouts, bests and firsts, achievements, quests, global projects, ideology and
   adversaries.
 - **Mapped onto what existed.** Self-Maintenance (the lesser boredom measure) is Stress

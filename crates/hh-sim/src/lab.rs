@@ -403,7 +403,7 @@ fn state_at(s: &Session, note: &str) -> String {
     let _ = writeln!(t, "boredom by source: {:?}", s.state.run.boredom_sources);
     let c = &s.state.career;
     for (who, a) in &c.adversaries {
-        let _ = writeln!(t, "adversary {who}: count {} pressure {} (bursts this run {})", a.count, a.pressure, s.state.run.bursts);
+        let _ = writeln!(t, "adversary {who}: count {} Attention {} (bursts this run {})", a.count, a.attention, s.state.run.bursts);
     }
     let _ = writeln!(
         t,

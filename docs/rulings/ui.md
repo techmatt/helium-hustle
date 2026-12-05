@@ -28,10 +28,10 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   the swarm's reveal (1.6): the global projects' section reads "Global" until then.
 - **Adversaries view and tracker (Matt, 2026-11-28; 155).** One card per adversary seen in the
   career, kept (count 0) once seen: art, name, a one-line description in the story voice,
-  status and count, a pressure bar with arrival and drift odds, what draws them ("every credit
+  status and count, an Attention bar with arrival and drift odds, what draws them ("every credit
   you earn" since 162), what they do, and only the counters unlocked, never hints. The left
   column has an Adversaries block under Ideology (icon, name, count) while a seen adversary's
-  count is above 0 or pressure is building (*default (155):* a new entity's odds above 0;
+  count is above 0 or Attention is building (*default (155):* a new entity's odds above 0;
   never for one unseen); a click opens the view. The speculators' portrait: Matt's pick 4,
   the huddle (`adversary_art_r2`; 160); an adversary without art shows the Adversaries nav
   painting. *Speculators'
@@ -39,7 +39,7 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   energetic trading floor, never sinister), leaning yellow/gold. *Adversary colors (Matt,
   2026-11-28):* never an ideology's (red, green, cobalt blue); 159's palette (160):
   speculators gold, rivals violet, swarm cyan, a chip and a text token per theme
-  (`--adv-<id>`) on the card's name, Active status, pressure fill and the tracker's count.
+  (`--adv-<id>`) on the card's name, Active status, Attention fill and the tracker's count.
   *Near colors (Matt, 2026-11-28):* 10+ adversaries will come, so close to another use
   (speculators' gold, kept research's ∞ gold) is fine, never identical: where two match
   exactly, nudge one slightly (none did at 160).

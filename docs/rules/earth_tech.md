@@ -74,7 +74,7 @@ It takes 8 land (most buildings take 1 to 2, a Launch Pad 4), and its price is f
 the land it takes is its cost curve, at land's own price ([economy.md](economy.md)).
 
 **Upgrades** (`content/earth_tech.json`, one table, every row `"placeholder": true`): each row
-names a track, a `threshold` (rising within a track), an optional `requires` quest, a `scope`
+names a track, a `threshold` (rising within a track), an optional `requires` quest
 and its effects: modifiers on existing keys ([README](README.md#modifiers)), a career
 flag held while the row is (`career::flag_set`), or a warship type Earth's yards may build
 (`ship`, 232: [scouts.md](scouts.md), *Production*). After each day's growth (and a retirement's send, and a pick) each
@@ -117,15 +117,9 @@ first (`timeline::on_retire`), before the gap moves the calendar. **The gap grow
 tracks** (232, parked P1): each of its days, before the calendar moves, every open passive
 track gains `passive_per_day`, project grants land, and rows its points reach are reached as usual; nothing is sent and
 nothing focused (no funnel, no Proving Grounds, no Focus: no run plays). A fall wipes it: points, reached rows and picks go with the timeline. The
-funnel setting, the ticks and what was seen are the mind's and stay. A `forever` row would be
-kept through falls once reached; none is in content since 258 (the Cortex's unlock is quest
-2.2's project now, [cortex.md](cortex.md)), and Quiet Mind, Society's first row, is ordinary.
-
-**Replacement nodes** (237). A `forever` row may name a `replacement` (a node with its own id,
-name, description and effects). In a timeline later than the one the row was first reached in
-(the row kept, its reward held for the career) the row's place on its track shows the
-replacement instead: reached at the row's threshold, for the timeline (a fall wipes it), its
-effects held while reached. No row names one now (258).
+funnel setting, the ticks and what was seen are the mind's and stay. No row is kept through a
+fall: a permanent unlock is a global project instead, its timeline buff granted on every
+build (Artificial Cognition, [projects.md](projects.md); the rule: [rulings/earth-tech.md](../rulings/earth-tech.md)).
 
 ## Actions
 

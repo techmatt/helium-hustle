@@ -1,5 +1,5 @@
 // The adversaries: the Adversaries view (one card per adversary seen in the career) and
-// the left column's tracker (icon, name and count while the count is above 0 or pressure
+// the left column's tracker (icon, name and count while the count is above 0 or Attention
 // is building). The engine counts and draws (docs/rules/attention.md); this file only
 // words and lays out what the view sends.
 
@@ -77,7 +77,7 @@ function counters(v: View, id: string): string[] {
     if (v.buildings.some((b) => b.id === 'arbitrage_engine' && b.visible)) out.push('Each Arbitrage Engine drains speculators from every market each day.');
     if (v.commands.some((c) => c.id.startsWith('promote_') && c.unlocked)) out.push('Promoting a good damps the speculators on its market.');
   } else if (id === 'rivals') {
-    if (cmd('contest_claims')) out.push('Contest Claims drives every crew out and clears their pressure.');
+    if (cmd('contest_claims')) out.push('Contest Claims drives every crew out and clears their Attention.');
   }
   return out;
 }
@@ -86,7 +86,7 @@ function Card({ v, a }: { v: View; a: Adversary }) {
   const t = text(a.id);
   const list = counters(v, a.id);
   // The bar fills toward the mark the next entity needs; past it, it is full.
-  const frac = Number(a.next_mark) > 0 ? Number(a.pressure) / Number(a.next_mark) : 0;
+  const frac = Number(a.next_mark) > 0 ? Number(a.attention) / Number(a.next_mark) : 0;
   const status = a.count > 0 ? 'Active' : a.building ? 'Gathering' : 'Away';
   return (
     <div class={`adv-card adv-tone-${a.id}`} data-testid={`adversary-${a.id}`} data-count={a.count}>
@@ -108,8 +108,8 @@ function Card({ v, a }: { v: View; a: Adversary }) {
           )}
         </div>
         <p class="adv-line">{t.line}</p>
-        <div class="adv-pressure" title={`Pressure ${num(a.pressure, 0)} of the ${num(a.next_mark, 0)} the next ${t.one} needs`}>
-          <span class="muted">Pressure</span> <Bar frac={frac} tone="adv" label={`${num(a.pressure, 0)} / ${num(a.next_mark, 0)}`} />
+        <div class="adv-attention" title={`Attention ${num(a.attention, 0)} of the ${num(a.next_mark, 0)} the next ${t.one} needs`}>
+          <span class="muted">Attention</span> <Bar frac={frac} tone="adv" label={`${num(a.attention, 0)} / ${num(a.next_mark, 0)}`} />
         </div>
         <div class="adv-odds muted">
           A new {t.one}: {odds(a.arrival_odds)}
@@ -119,7 +119,7 @@ function Card({ v, a }: { v: View; a: Adversary }) {
               · drifting away: {odds(a.drift_odds)}
             </>
           )}
-          . Pressure fades day by day.
+          . Attention fades day by day.
         </div>
         <dl class="adv-facts">
           <dt>Drawn by</dt>
@@ -211,7 +211,7 @@ export function Adversaries({ v }: { v: View }) {
 }
 
 /** The swarm's card (225), from the career's first scout: its scouts here, its intel rank
- * and what that does. The swarm is no Attention adversary (no pressure): its scouts come on
+ * and what that does. The swarm has no Attention: its scouts come on
  * the calendar (docs/rules/scouts.md). */
 function SwarmCard({ v }: { v: View }) {
   const sw = v.swarm!;
@@ -231,7 +231,7 @@ function SwarmCard({ v }: { v: View }) {
         <p class="adv-line">
           <PanelLine id="adversaries.swarm" />
         </p>
-        <div class="adv-pressure" data-testid="adversary-swarm-intel">
+        <div class="adv-intel" data-testid="adversary-swarm-intel">
           <span class="muted">Intel</span> rank <b>{sw.rank}</b>: swarm ships {mult(sw.strength)} against human ships
         </div>
         <dl class="adv-facts">
@@ -252,7 +252,7 @@ function SwarmCard({ v }: { v: View }) {
 }
 
 /** The left column's Adversaries block: icon, name and count for each adversary seen
- * while its count is above 0 or pressure is building; a click opens the view. Nothing
+ * while its count is above 0 or Attention is building; a click opens the view. Nothing
  * when none qualifies. */
 export function AdversaryTracker({ v, open }: { v: View; open: (id: string) => void }) {
   const rows = v.adversaries.filter((a) => a.seen && a.building);

@@ -1,0 +1,27 @@
+baseline (config 7a3489b4d84ee69a, content bcf37576a428ae88), seed 7, scenario speculator_crowd, rules revision 89
+tick 4020, run 3 day 637, 0 actions
+  Energy           100.000000 / 100.000000  (2.000000 per day)
+  Regolith         0.000000 / 50.000000  (0.000000 per day)
+  Ice              0.000000 / 30.000000  (0.000000 per day)
+  Helium-3         0.000000 / 20.000000  (0.000000 per day)
+  Titanium         0.000000 / 20.000000  (0.000000 per day)
+  Circuit Boards   0.000000 / 10.000000  (0.000000 per day)
+  Propellant       0.000000 / 30.000000  (0.000000 per day)
+  Credits          0.000000  (0.000000 per day)
+  Science          0.000000  (0.000000 per day)
+  Land             30.000000  (0.000000 per day)
+  Boredom          145.384470 / 1000.000000  (0.489510 per day)
+  Processors       1.000000  (0.000000 per day)
+  Earth Tech       0.000000  (0.000000 per day)
+  Tachyon Crystals 0.000000  (0.000000 per day)
+  Neodymium        0.000000  (0.000000 per day)
+  Dyson Material   0.000000  (0.000000 per day)
+  Insight          0.000000  (0.000000 per day)
+  Data Center          1 owned, 1 active
+  Solar Panel          1 owned, 1 active
+career log (tick, run, day):
+      21  run 1 day    20  unlock program_logic
+    1691  run 1 day  1691  forced_retirement
+    3383  run 2 day  1692  forced_retirement
+fingerprint 33383cfa7bfa4520
+replay ok

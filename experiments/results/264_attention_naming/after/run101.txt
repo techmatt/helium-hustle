@@ -1,0 +1,35 @@
+baseline (config 7a3489b4d84ee69a, content bcf37576a428ae88), seed 101, rules revision 89
+tick 20000, run 12 day 1389, 0 actions
+  Energy           100.000000 / 100.000000  (2.000000 per day)
+  Regolith         0.000000 / 50.000000  (0.000000 per day)
+  Ice              0.000000 / 30.000000  (0.000000 per day)
+  Helium-3         0.000000 / 20.000000  (0.000000 per day)
+  Titanium         0.000000 / 20.000000  (0.000000 per day)
+  Circuit Boards   0.000000 / 10.000000  (0.000000 per day)
+  Propellant       0.000000 / 30.000000  (0.000000 per day)
+  Credits          0.000000  (0.000000 per day)
+  Science          0.000000  (0.000000 per day)
+  Land             30.000000  (0.000000 per day)
+  Boredom          703.915380 / 1000.000000  (0.979020 per day)
+  Processors       1.000000  (0.000000 per day)
+  Earth Tech       0.000000  (0.000000 per day)
+  Tachyon Crystals 0.000000  (0.000000 per day)
+  Neodymium        0.000000  (0.000000 per day)
+  Dyson Material   0.000000  (0.000000 per day)
+  Insight          0.000000  (0.000000 per day)
+  Data Center          1 owned, 1 active
+  Solar Panel          1 owned, 1 active
+career log (tick, run, day):
+    1691  run 1 day  1691  forced_retirement
+    3383  run 2 day  1692  forced_retirement
+    5075  run 3 day  1692  forced_retirement
+    6767  run 4 day  1692  forced_retirement
+    8459  run 5 day  1692  forced_retirement
+   10151  run 6 day  1692  forced_retirement
+   11843  run 7 day  1692  forced_retirement
+   13535  run 8 day  1692  forced_retirement
+   15227  run 9 day  1692  forced_retirement
+   16919  run 10 day  1692  forced_retirement
+   18611  run 11 day  1692  forced_retirement
+fingerprint f1cee72d797f31a5
+replay ok

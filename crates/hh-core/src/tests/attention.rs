@@ -2,20 +2,20 @@
 //! Disrupt, drifting away), bursts and their splash.
 
 use super::{f, rules};
-use crate::modules::attention::{count, decay_day, gap_days, mark, pressure, ADVERSARIES, SPECULATORS};
+use crate::modules::attention::{count, decay_day, gap_days, mark, attention, ADVERSARIES, SPECULATORS};
 use crate::state::Adversary;
 
-/// The gap's pressure decay is its days one by one, and the count drops to the
-/// entities whose marks the pressure still reaches.
+/// The gap's Attention decay is its days one by one, and the count drops to the
+/// entities whose marks the Attention still reaches.
 #[test]
-fn the_gap_decays_pressure_by_its_days_and_trims_the_count() {
+fn the_gap_decays_attention_by_its_days_and_trims_the_count() {
     let r = rules();
     for start in [None, Some("0"), Some("0.001"), Some("7.3"), Some("600"), Some("5000"), Some("90000")] {
         for days in [0u64, 1, 2, 100, 1825] {
             let mut g = r.new_game(1);
             for &who in ADVERSARIES {
                 match start {
-                    Some(v) => g.career.adversaries.insert(who.into(), Adversary { pressure: f(v), count: 4 }),
+                    Some(v) => g.career.adversaries.insert(who.into(), Adversary { attention: f(v), count: 4 }),
                     None => g.career.adversaries.remove(who),
                 };
             }
@@ -25,10 +25,10 @@ fn the_gap_decays_pressure_by_its_days_and_trims_the_count() {
             }
             gap_days(&r, &mut g, days);
             for &who in ADVERSARIES {
-                assert_eq!(pressure(&g, who), pressure(&by_day, who), "{start:?} for {days} days");
+                assert_eq!(attention(&g, who), attention(&by_day, who), "{start:?} for {days} days");
                 let n = count(&g, who);
-                assert!(n == 0 || pressure(&g, who) >= mark(&r, who, n), "{who} keeps only what its pressure holds");
-                assert!(n == 4 || pressure(&g, who) < mark(&r, who, n + 1), "{who} drops no entity its pressure holds");
+                assert!(n == 0 || attention(&g, who) >= mark(&r, who, n), "{who} keeps only what its Attention holds");
+                assert!(n == 4 || attention(&g, who) < mark(&r, who, n + 1), "{who} drops no entity its Attention holds");
             }
         }
     }
@@ -40,7 +40,7 @@ fn an_adversary_stays_seen_once_it_has_arrived() {
     let seen = |g: &crate::state::GameState, who: &str| r.view(g).adversaries.iter().find(|a| a.id == who).unwrap().seen;
     let mut g = r.new_game(1);
     assert!(!seen(&g, "rivals"));
-    g.career.adversaries.insert("rivals".into(), Adversary { pressure: f("100000"), count: 1 });
+    g.career.adversaries.insert("rivals".into(), Adversary { attention: f("100000"), count: 1 });
     assert!(seen(&g, "rivals"));
     // A day on, their arrival event has happened: it keeps them seen after they leave.
     r.advance(&mut g, 1);
@@ -48,29 +48,29 @@ fn an_adversary_stays_seen_once_it_has_arrived() {
     assert!(seen(&g, "rivals") && !seen(&g, "speculators"));
 }
 
-/// Credits worth `p` of speculator pressure, earned through the rules' credit path.
+/// Credits worth `p` of speculator Attention, earned through the rules' credit path.
 fn earn(r: &crate::rules::Rules, g: &mut crate::state::GameState, p: &str) {
     let credits = f(p) / r.p.attention.speculators.per_unit;
     crate::modules::attention::produce(r, g, "test", crate::modules::economy::CREDITS, credits);
 }
 
-/// Credits earned raise the pressure by `speculator_per_credit` each, from a command's
+/// Credits earned raise the Attention by `speculator_per_credit` each, from a command's
 /// pay as from a launch's.
 #[test]
-fn credits_earned_raise_the_speculator_pressure() {
+fn credits_earned_raise_the_speculator_attention() {
     let r = rules();
     let mut g = r.new_game(3);
     crate::modules::attention::produce(&r, &mut g, "test", crate::modules::economy::CREDITS, f("100"));
-    assert_eq!(pressure(&g, SPECULATORS), f("100") * r.p.attention.speculators.per_unit);
+    assert_eq!(attention(&g, SPECULATORS), f("100") * r.p.attention.speculators.per_unit);
     // Another resource draws nothing.
     crate::modules::attention::produce(&r, &mut g, "test", "titanium", f("100"));
-    assert_eq!(pressure(&g, SPECULATORS), f("100") * r.p.attention.speculators.per_unit);
+    assert_eq!(attention(&g, SPECULATORS), f("100") * r.p.attention.speculators.per_unit);
 }
 
 /// The real credit paths: a launch's pay and a program's command output each raise
-/// the pressure by what they paid × `speculator_per_credit`.
+/// the Attention by what they paid × `speculator_per_credit`.
 #[test]
-fn launch_pay_and_command_credits_raise_the_pressure() {
+fn launch_pay_and_command_credits_raise_the_attention() {
     let r = rules();
     let per = r.p.attention.speculators.per_unit;
     let mut g = r.start(9, Some(crate::scenario::scenario("speculator_crowd").unwrap()));
@@ -81,15 +81,15 @@ fn launch_pay_and_command_credits_raise_the_pressure() {
     r.apply(&mut g, &crate::Action::Launch { pad: 0 }).unwrap();
     let pay = g.run.stats.credits_earned - earned;
     assert!(pay > crate::fx::Fx::ZERO);
-    assert_eq!(pressure(&g, SPECULATORS), pay * per, "a launch's pay");
-    // A day of a program's Sell Cloud Compute, from no pressure (the day's decay first).
+    assert_eq!(attention(&g, SPECULATORS), pay * per, "a launch's pay");
+    // A day of a program's Sell Cloud Compute, from no Attention (the day's decay first).
     let mut g = r.new_game(4);
     let line = crate::state::Entry::command("cloud_compute", 3);
     g.run.programs[0].entries = vec![line];
     r.advance(&mut g, 1);
     let made = g.run.stats.credits_earned;
     assert!(made > crate::fx::Fx::ZERO, "the program sold compute");
-    assert_eq!(pressure(&g, SPECULATORS), made * per, "a command's credits");
+    assert_eq!(attention(&g, SPECULATORS), made * per, "a command's credits");
 }
 
 /// The done-when path: earning credits brings speculators in (more with more income),
@@ -120,7 +120,7 @@ fn speculators_arrive_with_income_leave_by_disrupt_and_drift_away() {
     crate::modules::demand::disrupt(&r, &mut g);
     assert_eq!(count(&g, SPECULATORS), n - 1);
     assert!(g.run.activity.iter().any(|a| a.kind == "adversary_driven_out"));
-    // Income stops: the pressure falls and the speculators drift off (the module's day
+    // Income stops: the Attention falls and the speculators drift off (the module's day
     // alone, so no run ends on the way and the gap's trim plays no part).
     let mut drifted = 0;
     for _ in 0..3000 {
@@ -154,7 +154,7 @@ fn speculators_arrive_with_income_leave_by_disrupt_and_drift_away() {
 fn burst_with(count: u32, nationalist_major: bool) -> (crate::state::GameState, Vec<(String, crate::fx::Fx)>) {
     let r = rules();
     let mut g = r.new_game(5);
-    g.career.adversaries.insert(SPECULATORS.into(), Adversary { pressure: f("1"), count });
+    g.career.adversaries.insert(SPECULATORS.into(), Adversary { attention: f("1"), count });
     if nationalist_major {
         g.run.ideology.insert("nationalist".into(), f("100000"));
         assert!(crate::modules::ideology::major(&r, &g, "nationalist"));

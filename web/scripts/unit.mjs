@@ -629,7 +629,7 @@ edits += 4;
 {
   // Earth Tech's data shaping over the engine's view (224): a hand-built `View.earth_tech`.
   const up = (id, threshold, o = {}) => ({
-    id, threshold, name: id, description: `${id} does a thing.`, requires: null, requires_met: true, scope: 'timeline', placeholder: true,
+    id, threshold, name: id, description: `${id} does a thing.`, requires: null, requires_met: true, placeholder: true,
     reached: false, reached_day: null, held: false, waiting: false, held_back: false, seen_in: null, capstone: false, unlocks: null, parts: [], ...o,
   });
   const part = (id, picked = false) => ({ id, name: id, description: '', picked, picked_day: null, seen_in: null, unlocks: null });
@@ -644,7 +644,7 @@ edits += 4;
     up('c', '1600', { held_back: true }),
   ], { ticked: true });
   const sp = track('space', '100', '2', [up('d', '150', { seen_in: 1 }), up('e', '500')]);
-  const fr = track('fringe', '0', '0', [up('f', '400', { scope: 'forever' })], { locked: 'Not open yet', passive: false });
+  const fr = track('fringe', '0', '0', [up('f', '400')], { locked: 'Not open yet', passive: false });
   const v = {
     funnel: 50, funnel_step: 10, passive_per_day: '0.5', passive_tracks: 2, passive: '1', from_funnel: '6', from_proving_grounds: '2', made: '100',
     targets: ['industry'], waiting: true, tracks: [ind, sp, fr],

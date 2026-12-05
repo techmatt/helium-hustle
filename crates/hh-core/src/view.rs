@@ -397,15 +397,15 @@ pub struct AdversaryView {
     pub id: Text,
     /// How many of its entities (speculators, crews) are here.
     pub count: u32,
-    /// Its pressure (Attention), and the mark the next entity needs.
-    pub pressure: Fx,
+    /// Its Attention, and the mark the next entity needs.
+    pub attention: Fx,
     pub next_mark: Fx,
     /// Today's odds that one more entity arrives, and that one drifts away.
     pub arrival_odds: Fx,
     pub drift_odds: Fx,
     /// Its count is above zero.
     pub present: bool,
-    /// Pressure is building: its count is above zero, or a new entity may arrive
+    /// Attention is building: its count is above zero, or a new entity may arrive
     /// (the left panel's tracker shows it then, once `seen`).
     pub building: bool,
     /// It has arrived at some point in the career: present now, or an event
@@ -593,7 +593,7 @@ pub struct View {
     /// Every achievement, earned or not, in content order.
     pub achievement_list: Shown<Vec<AchievementView>>,
     pub rivals: Shown<Vec<RivalView>>,
-    /// Each adversary's count, pressure, odds and presence (attention.md).
+    /// Each adversary's count, attention, odds and presence (attention.md).
     pub adversaries: Shown<Vec<AdversaryView>>,
     /// Live overclocks.
     pub overclocks: Vec<Overclock>,
@@ -656,7 +656,7 @@ fn names() -> &'static BTreeMap<Text, Text> {
         c.rivals.iter().for_each(|x| name(&x.id, &x.name));
         // An Earth Tech upgrade's Recent Activity line names it (165: its id showed).
         c.earth_tech.iter().for_each(|x| name(&x.id, &x.name));
-        c.earth_tech.iter().flat_map(|x| x.parts.iter().flatten().chain(x.replacement.iter())).for_each(|x| name(&x.id, &x.name));
+        c.earth_tech.iter().flat_map(|x| x.parts.iter().flatten()).for_each(|x| name(&x.id, &x.name));
         c.events.iter().filter(|e| !e.title.is_empty()).for_each(|x| name(&x.id, &x.title));
         names
     })

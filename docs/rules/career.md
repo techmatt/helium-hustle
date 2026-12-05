@@ -20,7 +20,7 @@ asked for that day (programs.md); the Retire action retires between days.
 - *Career (persists):* run number, retirements, lifetime totals (credits earned, shipments,
   days, buildings built, research completed, launch pay as `trade_credits`), personal bests (longest run in days, most
   credits earned in a run, most shipments in a run), each axis's best ideology rank and best
-  score, the ideology scores carried into the next run, each adversary's pressure and count
+  score, the ideology scores carried into the next run, each adversary's Attention and count
   ([attention.md](attention.md)), the days spent in retirement gaps, peak power, career
   flags (the program instructions' unlocks and Programming among them), the program loadout library
   ([programs.md](programs.md)), ids researched (this timeline), owned and used, events seen, quests
@@ -43,8 +43,8 @@ count at retirement is its length (a forced retirement counts the tick it happen
 one, in which only the slow systems run: each carried ideology score is multiplied by
 `0.5^(1 / (half_life_days × ideology_half_life_mult))` each day ([ideology.md](ideology.md):
 what is left is `0.5^(gap_days / half-life)` of each score, more once side quest 1.d Friends
-Everywhere lengthens the half-life), and each adversary's pressure decays day by day,
-its count then dropping to what the pressure still holds ([attention.md](attention.md)). The career counts the gap's days. It is
+Everywhere lengthens the half-life), and each adversary's Attention decays day by day,
+its count then dropping to what the Attention still holds ([attention.md](attention.md)). The career counts the gap's days. It is
 the one gap of every act: unseen in Act 1 (no calendar), and from Act 2 on the same days
 move the calendar (a retirement costs five years: Matt's placeholder until talents shorten
 it). From the swarm's arrival (232, [arrival.md](arrival.md)) the gap is 0 days: a forced

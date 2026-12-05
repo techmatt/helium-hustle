@@ -61,8 +61,8 @@ pub struct Start {
     /// (the story beats done).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub events: Vec<String>,
-    /// Adversaries at the start (`speculators`, `rivals`): each one's pressure
-    /// and count, kept in the career (give a pressure past the count's mark,
+    /// Adversaries at the start (`speculators`, `rivals`): each one's Attention
+    /// and count, kept in the career (give Attention past the count's mark,
     /// or they drift off).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub adversaries: BTreeMap<String, Adversary>,

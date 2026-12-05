@@ -44,9 +44,8 @@ reads Capstone.
 the engine's `held_back`) or "waits for <quest>" (its `requires`, not done).
 - **Hover card** (the Cortex's tooltip): track and threshold; name (or "??"); its effect;
   the global project it (or the part hovered or picked) opens, if any ("Opens the global
-  project ...", 248); the quest it needs, if any, and whether it is done; a replacement node's "In place of
-  <row>, kept from an earlier timeline" (237); for a reached node the calendar day it was reached; a state line (a reached
-  node: on for the rest of the timeline, or for good for a `forever` row); "Placeholder: numbers".
+  project ...", 248); the quest it needs, if any, and whether it is done; for a reached node the calendar day it was reached; a state line (a
+  reached node: on for the rest of the timeline); "Placeholder: numbers".
 - **Income breakdown:** collapsible, folded at first: by source (passive less Focus; Focus
   by ideology rank; funnel; Proving Grounds; Active times the Rationalist multiplier) and
   each track's rate by source, a project's daily grant (the Fringe Institute's) its own column.

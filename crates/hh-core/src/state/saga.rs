@@ -231,14 +231,13 @@ pub struct EarthTechProgress {
 
 /// Earth Tech's settings and memory, kept through falls (earth_tech.md): the
 /// funnel's percent of science income, the tracks ticked, each upgrade or part
-/// first reached (the timeline's number), and the `forever` upgrades held.
+/// first reached (the timeline's number).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EarthTechCareer {
     pub funnel: u32,
     pub ticked: BTreeSet<String>,
     pub seen: BTreeMap<String, u32>,
-    pub kept: BTreeSet<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
