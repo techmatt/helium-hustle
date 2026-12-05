@@ -130,12 +130,12 @@ const PINNED: &[(&str, u64, &str)] = &[
     ("random", 2, "c9362132f9a7a5c2"),
     ("greedy", 1, "26a3fb327c36053e"),
     ("greedy", 2, "e79c6bf7c5898869"),
-    ("author", 1, "61a7458a89299b36"),
-    ("author", 2, "fd2099b23344ff0f"),
+    ("author", 1, "c3e575bc5266f181"),
+    ("author", 2, "fe67cd6d6a0e0883"),
     ("casual", 1, "947e0f918b64d2ba"),
     ("casual", 2, "8a3e69cd59698872"),
-    ("handsoff", 1, "ef4a86be3f39c607"),
-    ("handsoff", 2, "bae66123585e33a8"),
+    ("handsoff", 1, "2b514ce5e7ed6b6e"),
+    ("handsoff", 2, "60ba1ce9301895e4"),
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run
@@ -456,6 +456,25 @@ fn the_generalist_is_pinned() {
     let v: serde_json::Value = serde_json::from_str(games.lines().next().unwrap()).unwrap();
     assert_eq!(v["replay_ok"], true);
     assert_eq!(v["fingerprint"], GENERALIST_PIN, "the generalist played another game (GENERALIST_PIN's doc; `python scripts/set_pins.py` copies it)");
+}
+
+/// The committed generalists play their own axes (245: the Humanist and the Rationalist
+/// played identical games, seed for seed, before each ran its own boredom tool): on one
+/// seed the two play different careers, and each raises its own axis to past half of
+/// rank 5's score in some run.
+#[test]
+fn the_committed_generalists_play_their_own_axes() {
+    let _v = view_lock();
+    let c = baseline();
+    let out = run(&args(&["axes", "--config", &c, "--seeds", "1", "--first-seed", "3940", "--skills", "medium", "--axes", "humanist,rationalist", "--threads", "2"])).unwrap();
+    // The case table's rows (a seed in the third column; the parity bars have none).
+    let rows: Vec<Vec<String>> = out.lines().filter(|l| l.starts_with("| medium |")).map(|l| l.trim_matches('|').split('|').map(|c| c.trim().to_string()).collect::<Vec<_>>()).filter(|c| c.len() == 7 && c[2] == "3940").collect();
+    assert_eq!(rows.len(), 2, "{out}");
+    assert_ne!(rows[0][4], rows[1][4], "the Humanist and the Rationalist played the same runs: {out}");
+    for r in &rows {
+        let best = r[4].split('(').skip(1).filter_map(|x| x.split('%').next()?.parse::<i64>().ok()).max().unwrap_or(0);
+        assert!(best >= 50, "{} raised its axis to {best}% of rank 5 at most: {out}", r[1]);
+    }
 }
 
 #[test]

@@ -66,7 +66,7 @@ at each look (`Author::follow_plan`).
   `loadout=<path>`, docs/experiments.md, and the author's `plan=` and `strat=`); a name
   labels a player (`slow=generalist:min_gap=200`); an unknown knob is an error.
 - **Program slots:** the author's five (main, Dream, Fund, market, construction; main and
-  Dream swap by `Directives::program_slots`); the generalist's 0 main, 1 Fund; the side
+  Dream swap by `Directives::program_slots`); the generalist's 0 main, 1 Fund, 2 its axis's tool command; the side
   driver's the last; the hands-off player's its loadout's.
 - **Agent code is player code** ([rulings/sim.md](rulings/sim.md)).
 - **Pinned games.** An agent edit changes how a player plays, not the game: no
@@ -114,7 +114,8 @@ project). At each look:
 
 - **Builds**, the first that applies (the full order: the module doc of
   `generalist.rs`): the quest's building; the bottleneck's cheapest maker (a resource
-  consumed faster than made, the worst first: starve nothing); a building that raises
+  consumed faster than made, the worst first: starve nothing); once its axis's tool command
+  is open, a maker of each input it lacks (Dream's He-3); a building that raises
   boredom's cap once boredom is past half of it; the objective's line (a pad and its good's
   maker for a cargo; for a rank, processors and labs while its Fund research is locked;
   for a project, a second processor); the export line (not under a rank or a project,
@@ -122,11 +123,13 @@ project). At each look:
   the useful building of fastest payback (under a rank, only within `payback` days; none
   under a project, nor the boredom-cap building). Each target is resolved to what it needs first (energy, storage, a maker
   over buying an input not made past what is eaten).
-- **Research:** cheap research first, then the objective's (a rank's Fund research), then
+- **Research:** cheap research first, then the objective's (a rank's Fund research, then
+  its axis's tool's), then
   the table's, then the cheapest. While a rank is funded, no science is bought with credits.
 - **Programs:** loads for the goods on hand, a launch; buys of what the target is short
   (science last); the best credit command, then the table's Introspect. For a rank, Fund takes `fund_share` percent of
-  the processors, paused while it saves for a processor.
+  the processors, paused while it saves for a processor. The axis's tool command (Dream,
+  Theorize; 245) runs from `tool_at`% of boredom's cap on a seat past main's and Fund's.
 - **Projects:** the table's project while open (Fund waits) takes the excess, its credits
   ahead of every building's; else the objective's, past what its target needs.
 - **Cortex:** points along the table's path; a Theorem when Axioms allow.

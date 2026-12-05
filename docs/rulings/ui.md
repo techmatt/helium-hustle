@@ -152,7 +152,7 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   ahead (the bottom bar's autoplay replaces the autopilot); code nothing else uses goes with
   its control, no dead code kept (it can be added back). The space battle stays.
 - **The autoplayer toolbar (Matt, 2026-11-28; 158):** [sim.md](sim.md), *The live autoplayer*.
-- **Screenshots (2026-11-22).** An item that makes screenshots keeps them in its results
-  folder and also copies them to `C:\Code\gdrive-sync\helium-hustle\screenshots\` as
-  `NNN_*.png` (NNN: the item's number), a standing exception to the outside-the-worktree
-  rule (CLAUDE.md, *Working rules*).
+- **Screenshots (2026-11-22; changed 2026-12-04, 245).** Screenshots are for the executor's
+  own checks (Matt looks at the game directly): taken only when needed and kept in the
+  item's results folder, never copied to `C:\Code\gdrive-sync\helium-hustle\screenshots\`
+  unless the prompt asks; then in one well-named subfolder for the item (CLAUDE.md).

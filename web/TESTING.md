@@ -21,7 +21,7 @@ bytes, `await m.default({ module_or_path: readFileSync('src/wasm/hh_wasm_bg.wasm
 protocol (no packages; the harness, shared with qa, is `scripts/cdp.mjs`) against a
 served page: `HH_URL`, required (it exits naming `vite preview` when unset),
 `HH_BROWSER` for a browser off the usual paths, `HH_SHOTS=<dir>` to save PNGs (an item's
-results folder; kept shots are also copied to the shared screenshots folder, CLAUDE.md). About
+results folder; never copied to the shared screenshots folder unless asked, CLAUDE.md). About
 4 min (252 s): Act 1 plays at 10x, its fastest, so section 1 takes ~2:45 of it (the opening
 to 1.3 ~1 min, then run 1 to the boredom cap ~1:45); sections 2 to 11 take ~1:20.
 `HH_ONLY=<n>[,<n>...]` runs only those sections (what a skipped one leaves behind is set up

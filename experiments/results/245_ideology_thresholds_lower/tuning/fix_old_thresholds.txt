@@ -1,0 +1,168 @@
+baseline (config a84ccc92a437eed9), rank 5 at score 730.000000; runs: days (best score as % of rank 5, f forced, c cut by --max-ticks; x@day: done that day)
+players: skilled: the generalist (agents::skilled); medium: the same at medium's sparser looks (agents::MEDIUM_GAP)
+| Skill | Axis | Seed | Reached | Runs | Projects done by then | Wall s |
+|---|---|---|---|---|---|---|
+| skilled | nationalist | 3927 | run 3 day 1217 | 1221f (0% trade@773 ba@1176 [ba]), 1228f (94% fund@475 [ba]), 1217 (100% fund@444 [ba]) | blueprint_archive | 0 |
+| skilled | nationalist | 3928 | run 3 day 1212 | 1185f (0% trade@746 ba@1175 [ba]), 1222f (95% fund@458 [ba]), 1212 (100% fund@438 [ba]) | blueprint_archive | 0 |
+| skilled | nationalist | 3929 | no | 1287f (0% trade@855 []), 1219f (0% ba@929 [ba]), 1228f (94% fund@473 [ba]) | - | 0 |
+| skilled | nationalist | 3930 | run 3 day 1219 | 1284f (0% trade@859 []), 1184f (74% fund@567 ba@95 [ba]), 1219 (100% fund@442 [ba]) | blueprint_archive | 0 |
+| skilled | nationalist | 3931 | run 3 day 1217 | 1225f (0% trade@789 ba@1196 [ba]), 1225f (95% fund@466 [ba]), 1217 (100% fund@444 [ba]) | blueprint_archive | 0 |
+| skilled | nationalist | 3932 | no | 1284f (0% trade@872 []), 1234f (0% ba@966 [ba]), 1229f (94% fund@478 [ba]) | - | 0 |
+| skilled | nationalist | 3933 | run 3 day 1212 | 1185f (0% trade@740 ba@1183 [ba]), 1222f (95% fund@460 [ba]), 1212 (100% fund@438 [ba]) | blueprint_archive | 0 |
+| skilled | nationalist | 3934 | run 3 day 1212 | 1222f (0% trade@799 ba@1217 [ba]), 1223f (95% fund@462 [ba]), 1212 (100% fund@438 [ba]) | blueprint_archive | 0 |
+| skilled | nationalist | 3935 | no | 1287f (0% trade@834 []), 1225f (0% ba@949 [ba]), 1228f (94% fund@475 [ba]) | - | 0 |
+| skilled | nationalist | 3936 | no | 1283f (0% trade@881 []), 1242f (89% fund@516 ba@49 [ba]), 1224f (98% fund@461 [ba]) | - | 0 |
+| skilled | nationalist | 3937 | no | 1223f (0% trade@801 ba@1203 [ba]), 1231f (93% fund@483 [ba]), 1222f (99% fund@453 [ba]) | - | 0 |
+| skilled | nationalist | 3938 | no | 1222f (0% trade@787 []), 1240f (90% fund@513 ba@20 [ba]), 1221f (99% fund@451 [ba]) | - | 0 |
+| skilled | nationalist | 3939 | no | 1261f (0% trade@859 []), 1235f (0% ba@996 [ba]), 1223f (95% fund@462 [ba]) | - | 0 |
+| skilled | nationalist | 3940 | no | 1230f (0% trade@797 ba@1223 [ba]), 1231f (93% fund@485 [ba]), 1222f (99% fund@453 [ba]) | - | 0 |
+| skilled | nationalist | 3941 | no | 1223f (0% trade@782 []), 1244f (89% fund@529 ba@45 [ba]), 1224f (98% fund@461 [ba]) | - | 0 |
+| skilled | nationalist | 3942 | run 3 day 1211 | 1204f (0% trade@780 ba@1183 [ba]), 1220f (96% fund@452 [ba]), 1211 (100% fund@438 [ba]) | blueprint_archive | 0 |
+| skilled | nationalist | 3943 | run 3 day 1218 | 1284f (0% trade@890 []), 1190f (72% fund@594 ba@78 [ba]), 1218 (100% fund@440 [ba]) | blueprint_archive | 0 |
+| skilled | nationalist | 3944 | no | 1218f (0% trade@778 []), 1240f (91% fund@510 ba@0 [ba]), 1221f (99% fund@451 [ba]) | - | 0 |
+| skilled | nationalist | 3945 | run 3 day 1212 | 1166f (0% trade@734 ba@1139 [ba]), 1222f (95% fund@460 [ba]), 1212 (100% fund@438 [ba]) | blueprint_archive | 0 |
+| skilled | nationalist | 3946 | no | 1284f (0% trade@870 []), 1246f (89% fund@531 ba@43 [ba]), 1224f (98% fund@459 [ba]) | - | 0 |
+| skilled | nationalist | 3947 | no | 1220f (0% trade@793 []), 1248f (87% fund@532 ba@27 [ba]), 1224f (98% fund@459 [ba]) | - | 0 |
+| skilled | nationalist | 3948 | no | 1192f (0% trade@743 []), 1234f (91% fund@490 ba@1 [ba]), 1221f (99% fund@451 [ba]) | - | 0 |
+| skilled | nationalist | 3949 | no | 1285f (0% trade@890 []), 1194f (71% fund@598 ba@98 [ba]), 1223f (97% fund@460 [ba]) | - | 0 |
+| skilled | nationalist | 3950 | run 3 day 1211 | 1227f (0% trade@787 ba@1200 [ba]), 1220f (96% fund@452 [ba]), 1211 (100% fund@438 [ba]) | blueprint_archive | 0 |
+| skilled | humanist | 3927 | run 3 day 1258 | 1221f (0% trade@773 ba@1176 [ba]), 917f (51% fund@475 [ba]), 1258 (100% fund@475 [ba]) | blueprint_archive | 0 |
+| skilled | humanist | 3928 | run 3 day 1240 | 1185f (0% trade@746 ba@1175 [ba]), 909f (53% fund@458 [ba]), 1240 (100% fund@458 [ba]) | blueprint_archive | 0 |
+| skilled | humanist | 3929 | no | 1287f (0% trade@855 []), 1219f (0% ba@929 [ba]), 917f (51% fund@473 [ba]) | - | 0 |
+| skilled | humanist | 3930 | run 3 day 1249 | 1284f (0% trade@859 []), 957f (43% fund@567 ba@95 [ba]), 1249 (100% fund@464 [ba]) | blueprint_archive | 0 |
+| skilled | humanist | 3931 | run 3 day 1248 | 1225f (0% trade@789 ba@1196 [ba]), 914f (52% fund@466 [ba]), 1248 (100% fund@466 [ba]) | blueprint_archive | 0 |
+| skilled | humanist | 3932 | no | 1284f (0% trade@872 []), 1234f (0% ba@966 [ba]), 918f (51% fund@478 [ba]) | - | 0 |
+| skilled | humanist | 3933 | run 3 day 1242 | 1185f (0% trade@740 ba@1183 [ba]), 910f (52% fund@460 [ba]), 1242 (100% fund@460 [ba]) | blueprint_archive | 0 |
+| skilled | humanist | 3934 | run 3 day 1244 | 1222f (0% trade@799 ba@1217 [ba]), 910f (52% fund@462 [ba]), 1244 (100% fund@462 [ba]) | blueprint_archive | 0 |
+| skilled | humanist | 3935 | no | 1287f (0% trade@834 []), 1225f (0% ba@949 [ba]), 917f (51% fund@475 [ba]) | - | 0 |
+| skilled | humanist | 3936 | run 3 day 1263 | 1283f (0% trade@881 []), 936f (47% fund@516 ba@49 [ba]), 1263 (100% fund@479 [ba]) | blueprint_archive | 0 |
+| skilled | humanist | 3937 | run 3 day 1266 | 1223f (0% trade@801 ba@1203 [ba]), 921f (51% fund@483 [ba]), 1266 (100% fund@483 [ba]) | blueprint_archive | 0 |
+| skilled | humanist | 3938 | run 3 day 1268 | 1222f (0% trade@787 []), 934f (48% fund@513 ba@20 [ba]), 1268 (100% fund@485 [ba]) | blueprint_archive | 0 |
+| skilled | humanist | 3939 | no | 1261f (0% trade@859 []), 1235f (0% ba@996 [ba]), 910f (52% fund@462 [ba]) | - | 0 |
+| skilled | humanist | 3940 | run 3 day 1268 | 1230f (0% trade@797 ba@1223 [ba]), 921f (50% fund@485 [ba]), 1268 (100% fund@485 [ba]) | blueprint_archive | 0 |
+| skilled | humanist | 3941 | run 3 day 1246 | 1223f (0% trade@782 []), 939f (47% fund@529 ba@45 [ba]), 1246 (100% fund@462 [ba]) | blueprint_archive | 0 |
+| skilled | humanist | 3942 | run 3 day 1235 | 1204f (0% trade@780 ba@1183 [ba]), 908f (53% fund@452 [ba]), 1235 (100% fund@452 [ba]) | blueprint_archive | 0 |
+| skilled | humanist | 3943 | run 3 day 1248 | 1284f (0% trade@890 []), 966f (42% fund@594 ba@78 [ba]), 1248 (100% fund@462 [ba]) | blueprint_archive | 0 |
+| skilled | humanist | 3944 | run 3 day 1266 | 1218f (0% trade@778 []), 934f (49% fund@510 ba@0 [ba]), 1266 (100% fund@483 [ba]) | blueprint_archive | 0 |
+| skilled | humanist | 3945 | run 3 day 1242 | 1166f (0% trade@734 ba@1139 [ba]), 909f (52% fund@460 [ba]), 1242 (100% fund@460 [ba]) | blueprint_archive | 0 |
+| skilled | humanist | 3946 | run 3 day 1261 | 1284f (0% trade@870 []), 941f (47% fund@531 ba@43 [ba]), 1261 (100% fund@477 [ba]) | blueprint_archive | 0 |
+| skilled | humanist | 3947 | run 3 day 1267 | 1220f (0% trade@793 []), 944f (46% fund@532 ba@27 [ba]), 1267 (100% fund@483 [ba]) | blueprint_archive | 0 |
+| skilled | humanist | 3948 | run 3 day 1261 | 1192f (0% trade@743 []), 926f (49% fund@490 ba@1 [ba]), 1261 (100% fund@478 [ba]) | blueprint_archive | 0 |
+| skilled | humanist | 3949 | run 3 day 1248 | 1285f (0% trade@890 []), 971f (40% fund@598 ba@98 [ba]), 1248 (100% fund@462 [ba]) | blueprint_archive | 0 |
+| skilled | humanist | 3950 | run 3 day 1235 | 1227f (0% trade@787 ba@1200 [ba]), 908f (53% fund@452 [ba]), 1235 (100% fund@452 [ba]) | blueprint_archive | 0 |
+| skilled | rationalist | 3927 | run 2 day 1270 | 1221f (0% trade@773 ba@1176 [ba]), 1270 (100% fund@475 [ba]) | blueprint_archive | 0 |
+| skilled | rationalist | 3928 | run 2 day 1253 | 1185f (0% trade@746 ba@1175 [ba]), 1253 (100% fund@458 [ba]) | blueprint_archive | 0 |
+| skilled | rationalist | 3929 | run 3 day 1269 | 1287f (0% trade@855 []), 1219f (0% ba@929 [ba]), 1269 (100% fund@473 [ba]) | blueprint_archive | 0 |
+| skilled | rationalist | 3930 | run 3 day 1249 | 1284f (0% trade@859 []), 1277f (86% fund@567 ba@95 [ba]), 1249 (100% fund@473 [ba]) | blueprint_archive | 0 |
+| skilled | rationalist | 3931 | run 2 day 1261 | 1225f (0% trade@789 ba@1196 [ba]), 1261 (100% fund@466 [ba]) | blueprint_archive | 0 |
+| skilled | rationalist | 3932 | run 3 day 1273 | 1284f (0% trade@872 []), 1234f (0% ba@966 [ba]), 1273 (100% fund@478 [ba]) | blueprint_archive | 0 |
+| skilled | rationalist | 3933 | run 2 day 1255 | 1185f (0% trade@740 ba@1183 [ba]), 1255 (100% fund@460 [ba]) | blueprint_archive | 0 |
+| skilled | rationalist | 3934 | run 2 day 1256 | 1222f (0% trade@799 ba@1217 [ba]), 1256 (100% fund@462 [ba]) | blueprint_archive | 0 |
+| skilled | rationalist | 3935 | run 3 day 1270 | 1287f (0% trade@834 []), 1225f (0% ba@949 [ba]), 1270 (100% fund@475 [ba]) | blueprint_archive | 0 |
+| skilled | rationalist | 3936 | run 3 day 1257 | 1283f (0% trade@881 []), 1304f (97% fund@516 ba@49 [ba]), 1257 (100% fund@483 [ba]) | blueprint_archive | 0 |
+| skilled | rationalist | 3937 | run 2 day 1278 | 1223f (0% trade@801 ba@1203 [ba]), 1278 (100% fund@483 [ba]) | blueprint_archive | 0 |
+| skilled | rationalist | 3938 | run 2 day 1309 | 1222f (0% trade@787 []), 1309 (100% fund@513 ba@20 [ba]) | blueprint_archive | 0 |
+| skilled | rationalist | 3939 | run 3 day 1257 | 1261f (0% trade@859 []), 1235f (0% ba@996 [ba]), 1257 (100% fund@462 [ba]) | blueprint_archive | 0 |
+| skilled | rationalist | 3940 | run 2 day 1280 | 1230f (0% trade@797 ba@1223 [ba]), 1280 (100% fund@485 [ba]) | blueprint_archive | 0 |
+| skilled | rationalist | 3941 | run 3 day 1235 | 1223f (0% trade@782 []), 1303f (96% fund@529 ba@45 [ba]), 1235 (100% fund@462 [ba]) | blueprint_archive | 0 |
+| skilled | rationalist | 3942 | run 2 day 1248 | 1204f (0% trade@780 ba@1183 [ba]), 1248 (100% fund@452 [ba]) | blueprint_archive | 0 |
+| skilled | rationalist | 3943 | run 3 day 1248 | 1284f (0% trade@890 []), 1270f (83% fund@594 ba@78 [ba]), 1248 (100% fund@471 [ba]) | blueprint_archive | 0 |
+| skilled | rationalist | 3944 | run 2 day 1306 | 1218f (0% trade@778 []), 1306 (100% fund@510 ba@0 [ba]) | blueprint_archive | 0 |
+| skilled | rationalist | 3945 | run 2 day 1254 | 1166f (0% trade@734 ba@1139 [ba]), 1254 (100% fund@460 [ba]) | blueprint_archive | 0 |
+| skilled | rationalist | 3946 | run 3 day 1247 | 1284f (0% trade@870 []), 1304f (96% fund@531 ba@43 [ba]), 1247 (100% fund@475 [ba]) | blueprint_archive | 0 |
+| skilled | rationalist | 3947 | run 3 day 1257 | 1220f (0% trade@793 []), 1297f (94% fund@532 ba@27 [ba]), 1257 (100% fund@483 [ba]) | blueprint_archive | 0 |
+| skilled | rationalist | 3948 | run 2 day 1294 | 1192f (0% trade@743 []), 1294 (100% fund@490 ba@1 [ba]) | blueprint_archive | 0 |
+| skilled | rationalist | 3949 | run 3 day 1252 | 1285f (0% trade@890 []), 1262f (80% fund@598 ba@98 [ba]), 1252 (100% fund@476 [ba]) | blueprint_archive | 0 |
+| skilled | rationalist | 3950 | run 2 day 1248 | 1227f (0% trade@787 ba@1200 [ba]), 1248 (100% fund@452 [ba]) | blueprint_archive | 0 |
+| medium | nationalist | 3927 | run 2 day 1115 | 1235f (45% trade@585 fund@885 [ba fg lc]), 1115 (100% fund@390 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | nationalist | 3928 | run 2 day 1081 | 1196f (43% trade@555 fund@870 [ba fg lc]), 1081 (100% fund@345 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | nationalist | 3929 | run 2 day 1111 | 1238f (43% trade@585 fund@900 [ba fg lc]), 1111 (100% fund@390 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | nationalist | 3930 | run 2 day 1097 | 1231f (48% trade@555 fund@855 [ba fg lc]), 1097 (100% fund@360 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | nationalist | 3931 | run 2 day 1118 | 1247f (28% trade@780 fund@1035 [ba fg lc]), 1118 (100% fund@390 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | nationalist | 3932 | run 2 day 1098 | 1240f (46% trade@585 fund@885 [ba fg lc]), 1098 (100% fund@360 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | nationalist | 3933 | run 2 day 1113 | 1218f (48% trade@630 fund@840 [ba fg lc]), 1113 (100% fund@390 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | nationalist | 3934 | run 2 day 1099 | 1234f (41% trade@600 fund@915 [ba fg lc]), 1099 (100% fund@360 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | nationalist | 3935 | run 2 day 1114 | 1207f (49% trade@600 fund@825 [ba fg lc]), 1114 (100% fund@390 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | nationalist | 3936 | run 2 day 1098 | 1227f (47% trade@555 fund@855 [ba fg lc]), 1098 (100% fund@360 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | nationalist | 3937 | run 2 day 1110 | 1242f (49% trade@555 fund@855 [ba fg lc]), 1110 (100% fund@375 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | nationalist | 3938 | run 2 day 1099 | 1232f (48% trade@555 fund@855 [ba fg lc]), 1099 (100% fund@360 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | nationalist | 3939 | run 2 day 1098 | 1242f (42% trade@615 fund@915 [ba fg lc]), 1098 (100% fund@360 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | nationalist | 3940 | run 2 day 1099 | 1201f (43% trade@570 fund@870 [ba fg lc]), 1099 (100% fund@375 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | nationalist | 3941 | run 2 day 1125 | 1242f (53% trade@585 fund@840 [ba fg lc]), 1125 (100% fund@390 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | nationalist | 3942 | run 2 day 1096 | 1202f (52% trade@690 fund@795 [ba fg lc]), 1096 (100% fund@360 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | nationalist | 3943 | run 2 day 1110 | 1205f (50% trade@585 fund@810 [ba fg lc]), 1110 (100% fund@375 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | nationalist | 3944 | run 2 day 1117 | 1234f (32% trade@750 fund@990 [ba fg lc]), 1117 (100% fund@390 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | nationalist | 3945 | run 2 day 1110 | 1244f (47% trade@570 fund@870 [ba fg lc]), 1110 (100% fund@375 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | nationalist | 3946 | run 2 day 1098 | 1225f (43% trade@720 fund@885 [ba fg lc]), 1098 (100% fund@360 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | nationalist | 3947 | run 2 day 1117 | 1240f (34% trade@750 fund@975 [ba fg lc]), 1117 (100% fund@390 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | nationalist | 3948 | run 2 day 1112 | 1215f (54% trade@600 fund@795 [ba fg lc]), 1112 (100% fund@390 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | nationalist | 3949 | run 2 day 1116 | 1257f (26% trade@750 fund@1050 [ba fg lc]), 1116 (100% fund@375 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | nationalist | 3950 | run 2 day 1116 | 1241f (34% trade@750 fund@975 [ba fg lc]), 1116 (100% fund@390 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | humanist | 3927 | run 2 day 1116 | 1235f (45% trade@585 fund@885 [ba fg lc]), 1116 (100% fund@390 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | humanist | 3928 | run 2 day 1080 | 1194f (48% trade@555 fund@870 [ba fg lc]), 1080 (100% fund@345 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | humanist | 3929 | run 2 day 1111 | 1238f (43% trade@585 fund@900 [ba fg lc]), 1111 (100% fund@390 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | humanist | 3930 | run 2 day 1098 | 1231f (48% trade@555 fund@855 [ba fg lc]), 1098 (100% fund@360 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | humanist | 3931 | run 2 day 1119 | 1247f (28% trade@780 fund@1035 [ba fg lc]), 1119 (100% fund@390 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | humanist | 3932 | run 2 day 1099 | 1240f (46% trade@585 fund@885 [ba fg lc]), 1099 (100% fund@360 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | humanist | 3933 | run 2 day 1114 | 1218f (48% trade@630 fund@840 [ba fg lc]), 1114 (100% fund@390 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | humanist | 3934 | run 2 day 1100 | 1234f (41% trade@600 fund@915 [ba fg lc]), 1100 (100% fund@360 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | humanist | 3935 | run 2 day 1115 | 1207f (49% trade@600 fund@825 [ba fg lc]), 1115 (100% fund@390 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | humanist | 3936 | run 2 day 1099 | 1227f (47% trade@555 fund@855 [ba fg lc]), 1099 (100% fund@360 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | humanist | 3937 | run 2 day 1111 | 1242f (49% trade@555 fund@855 [ba fg lc]), 1111 (100% fund@375 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | humanist | 3938 | run 2 day 1100 | 1232f (48% trade@555 fund@855 [ba fg lc]), 1100 (100% fund@360 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | humanist | 3939 | run 2 day 1098 | 1242f (42% trade@615 fund@915 [ba fg lc]), 1098 (100% fund@360 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | humanist | 3940 | run 2 day 1100 | 1201f (43% trade@570 fund@870 [ba fg lc]), 1100 (100% fund@375 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | humanist | 3941 | run 2 day 1125 | 1242f (53% trade@585 fund@840 [ba fg lc]), 1125 (100% fund@390 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | humanist | 3942 | run 2 day 1097 | 1202f (52% trade@690 fund@795 [ba fg lc]), 1097 (100% fund@360 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | humanist | 3943 | run 2 day 1111 | 1205f (50% trade@585 fund@810 [ba fg lc]), 1111 (100% fund@375 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | humanist | 3944 | run 2 day 1118 | 1234f (32% trade@750 fund@990 [ba fg lc]), 1118 (100% fund@390 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | humanist | 3945 | run 2 day 1110 | 1244f (47% trade@570 fund@870 [ba fg lc]), 1110 (100% fund@375 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | humanist | 3946 | run 2 day 1099 | 1225f (43% trade@720 fund@885 [ba fg lc]), 1099 (100% fund@360 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | humanist | 3947 | run 2 day 1118 | 1240f (34% trade@750 fund@975 [ba fg lc]), 1118 (100% fund@390 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | humanist | 3948 | run 2 day 1113 | 1215f (54% trade@600 fund@795 [ba fg lc]), 1113 (100% fund@390 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | humanist | 3949 | run 2 day 1116 | 1257f (26% trade@750 fund@1050 [ba fg lc]), 1116 (100% fund@375 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | humanist | 3950 | run 2 day 1117 | 1241f (34% trade@750 fund@975 [ba fg lc]), 1117 (100% fund@390 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 3927 | run 2 day 1113 | 1235f (45% trade@585 fund@885 [ba fg lc]), 1113 (100% fund@390 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 3928 | run 2 day 1083 | 1196f (43% trade@555 fund@870 [ba fg lc]), 1083 (100% fund@345 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 3929 | run 2 day 1111 | 1238f (43% trade@585 fund@900 [ba fg lc]), 1111 (100% fund@390 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 3930 | run 2 day 1095 | 1231f (48% trade@555 fund@855 [ba fg lc]), 1095 (100% fund@360 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 3931 | run 2 day 1116 | 1247f (28% trade@780 fund@1035 [ba fg lc]), 1116 (100% fund@390 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 3932 | run 2 day 1096 | 1240f (46% trade@585 fund@885 [ba fg lc]), 1096 (100% fund@360 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 3933 | run 2 day 1111 | 1218f (48% trade@630 fund@840 [ba fg lc]), 1111 (100% fund@390 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 3934 | run 2 day 1097 | 1234f (41% trade@600 fund@915 [ba fg lc]), 1097 (100% fund@360 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 3935 | run 2 day 1112 | 1207f (49% trade@600 fund@825 [ba fg lc]), 1112 (100% fund@390 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 3936 | run 2 day 1096 | 1227f (47% trade@555 fund@855 [ba fg lc]), 1096 (100% fund@360 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 3937 | run 2 day 1109 | 1242f (49% trade@555 fund@855 [ba fg lc]), 1109 (100% fund@375 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 3938 | run 2 day 1097 | 1232f (48% trade@555 fund@855 [ba fg lc]), 1097 (100% fund@360 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 3939 | run 2 day 1098 | 1242f (42% trade@615 fund@915 [ba fg lc]), 1098 (100% fund@360 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 3940 | run 2 day 1097 | 1201f (43% trade@570 fund@870 [ba fg lc]), 1097 (100% fund@375 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 3941 | run 2 day 1127 | 1242f (53% trade@585 fund@840 [ba fg lc]), 1127 (100% fund@390 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 3942 | run 2 day 1094 | 1202f (52% trade@690 fund@795 [ba fg lc]), 1094 (100% fund@360 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 3943 | run 2 day 1109 | 1205f (50% trade@585 fund@810 [ba fg lc]), 1109 (100% fund@375 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 3944 | run 2 day 1115 | 1234f (32% trade@750 fund@990 [ba fg lc]), 1115 (100% fund@390 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 3945 | run 2 day 1112 | 1244f (47% trade@570 fund@870 [ba fg lc]), 1112 (100% fund@375 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 3946 | run 2 day 1096 | 1225f (43% trade@720 fund@885 [ba fg lc]), 1096 (100% fund@360 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 3947 | run 2 day 1115 | 1240f (34% trade@750 fund@975 [ba fg lc]), 1115 (100% fund@390 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 3948 | run 2 day 1110 | 1215f (54% trade@600 fund@795 [ba fg lc]), 1110 (100% fund@390 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 3949 | run 2 day 1116 | 1257f (26% trade@750 fund@1050 [ba fg lc]), 1116 (100% fund@375 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+| medium | rationalist | 3950 | run 2 day 1114 | 1241f (34% trade@750 fund@975 [ba fg lc]), 1114 (100% fund@390 [ba fg lc]) | blueprint_archive, foundation_grant, lunar_cartography | 0 |
+
+## Parity bars
+
+| Skill | Axis | Bar | Result | Met |
+|---|---|---|---|---|
+| skilled | nationalist | run 1 finishes BA and LC | 0 of 24 seeds | **no** |
+| skilled | nationalist | run 1 under 80% of rank 5 | [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]% | yes |
+| skilled | nationalist | run 2 reaches rank 5 | 0 of 24 seeds | **no** |
+| skilled | nationalist | run-2 day within 15% of the mean | not reached in run 2 | **no** |
+| skilled | humanist | run 1 finishes BA and LC | 0 of 24 seeds | **no** |
+| skilled | humanist | run 1 under 80% of rank 5 | [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]% | yes |
+| skilled | humanist | run 2 reaches rank 5 | 0 of 24 seeds | **no** |
+| skilled | humanist | run-2 day within 15% of the mean | not reached in run 2 | **no** |
+| skilled | rationalist | run 1 finishes BA and LC | 0 of 24 seeds | **no** |
+| skilled | rationalist | run 1 under 80% of rank 5 | [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]% | yes |
+| skilled | rationalist | run 2 reaches rank 5 | 13 of 24 seeds | **no** |
+| skilled | rationalist | run-2 day within 15% of the mean | day 1270; no three-axis mean (an axis not played or not reached in run 2) | **no** |
+| medium | nationalist | rank 5 within one run | 0 of 24 seeds (days [1115, 1081, 1111, 1097, 1118, 1098, 1113, 1099, 1114, 1098, 1110, 1099, 1098, 1099, 1125, 1096, 1110, 1117, 1110, 1098, 1117, 1112, 1116, 1116]) | **no** |
+| medium | humanist | rank 5 within one run | 0 of 24 seeds (days [1116, 1080, 1111, 1098, 1119, 1099, 1114, 1100, 1115, 1099, 1111, 1100, 1098, 1100, 1125, 1097, 1111, 1118, 1110, 1099, 1118, 1113, 1116, 1117]) | **no** |
+| medium | rationalist | rank 5 within one run | 0 of 24 seeds (days [1113, 1083, 1111, 1095, 1116, 1096, 1111, 1097, 1112, 1096, 1109, 1097, 1098, 1097, 1127, 1094, 1109, 1115, 1112, 1096, 1115, 1110, 1116, 1114]) | **no** |

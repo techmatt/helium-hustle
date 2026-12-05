@@ -34,7 +34,13 @@
 //! 5. **Programs:** the main program loads and launches pads, buys what is short, then
 //!    runs the best credit command (the table's earner first under a project), then the
 //!    table's Introspect once it is open (its share against the earner's steps, rounded
-//!    down: 3 beside 10 at 25%); a second runs Fund while a rank is the objective.
+//!    down: 3 beside 10 at 25%); a second runs Fund while a rank is the objective; a third
+//!    runs the committed axis's boredom tool when it is a command (Dream for the
+//!    Humanist, Theorize for the Rationalist; 245), from `tool_at`% of boredom's cap, on
+//!    up to `tool_procs` processors (one for a tool whose step relieves at least a day's
+//!    growth), never the last main or Fund seat, and not under a project. Its research
+//!    is the rank's second focus, after Fund's; its inputs count as eaten (the starve-
+//!    nothing step). The Nationalist's tool is the Dome, a building (step 3).
 //! 6. **Cortex:** free talent points go along the table's path, each node to full rank (a
 //!    split's first part), after learning the first Grand Theorem its free Axioms buy.
 //! 7. **Retirement:** once nothing has moved (buildings, research, project progress,
@@ -57,11 +63,12 @@ use super::{amount, at_cap, axis_knob, cap, command_unlocked, credits_price, rol
 
 pub mod cases;
 
-pub const KNOBS: &[&str] = &["commit", "min_gap", "max_gap", "stale_days", "patience", "payback", "fund_share", "acts"];
+pub const KNOBS: &[&str] = &["commit", "min_gap", "max_gap", "stale_days", "patience", "payback", "fund_share", "tool_at", "tool_procs", "acts"];
 
-/// The main program's slot and the Fund program's.
+/// The main program's slot, the Fund program's and the boredom tool's.
 const MAIN: u32 = 0;
 const FUND: u32 = 1;
+const TOOL: u32 = 2;
 /// Repeats of the credit command's line, so a cycle mostly earns.
 const EARN_COUNT: u32 = 10;
 /// Credits a unit of energy is worth to the payback order (strategy).
@@ -101,6 +108,10 @@ pub struct Generalist {
     patience: u64,
     payback: u64,
     fund_share: i64,
+    /// Boredom, in percent of its cap, from which the axis's tool command runs.
+    tool_at: i64,
+    /// The most processors the tool command takes.
+    tool_procs: u32,
     income: Income,
     run: u32,
     /// The run day the progress signature last changed, and the signature.
@@ -126,6 +137,8 @@ impl Generalist {
             patience: k.get("patience", 40).max(1) as u64,
             payback: k.get("payback", 100).max(1) as u64,
             fund_share: k.get("fund_share", 50).clamp(0, 100),
+            tool_at: k.get("tool_at", 33).clamp(0, 100),
+            tool_procs: k.get("tool_procs", 1).clamp(0, 64) as u32,
             income: Income::default(),
             run: 0,
             moved: (0, Vec::new()),
@@ -137,9 +150,42 @@ impl Generalist {
         }
     }
 
-    /// The research the objective needs: a rank's Fund command's.
-    fn focus(&self) -> Option<&'static str> {
-        (self.aim == Aim::Rank).then(|| roles::research_of(roles::fund(self.axis))).flatten()
+    /// The research the objective needs: a rank's Fund command's, then (once that is done)
+    /// its axis's tool command's (245).
+    fn focus(&self, v: &View) -> Option<&'static str> {
+        if self.aim != Aim::Rank {
+            return None;
+        }
+        let done = |id: &str| v.research.iter().any(|r| r.id == id && r.done);
+        let fund = roles::research_of(roles::fund(self.axis));
+        match fund {
+            Some(f) if !done(f) => Some(f),
+            _ => self.tool().and_then(roles::research_of).filter(|t| !done(t)).or(fund),
+        }
+    }
+
+    /// The committed axis's boredom tool when it is a command (Dream, Theorize; the
+    /// Nationalist's is a building, the Dome).
+    fn tool(&self) -> Option<&'static str> {
+        roles::tool_command(self.axis)
+    }
+
+    /// Processors the axis's tool command takes now (at most `spare`): none unless it is
+    /// open, boredom is at `tool_at`% of its cap or past, and no project is the objective;
+    /// one when a step relieves at least a day's growth (or relieves by an effect, as Dream),
+    /// else up to `tool_procs`.
+    fn tool_seats(&self, v: &View, aim: &Aim, spare: u32) -> u32 {
+        let Some(tool) = self.tool().filter(|t| command_unlocked(v, t)) else { return 0 };
+        if matches!(aim, Aim::Project(_)) || v.boredom.amount.mul_int(100) < v.boredom.cap.mul_int(self.tool_at) {
+            return 0;
+        }
+        // A step it can't pay for fails: no seat until its inputs are on hand.
+        if tool_inputs(v, tool).any(|(r, q)| amount(v, r) < q) {
+            return 0;
+        }
+        let relief = v.commands.iter().find(|c| c.id == tool).map_or(Fx::ZERO, |c| -c.boredom);
+        let want = if relief <= Fx::ZERO || relief >= v.boredom.rate { 1 } else { self.tool_procs };
+        want.min(spare)
     }
 
     /// Buys the next research ([`next_research`]) while it can.
@@ -215,6 +261,15 @@ impl Generalist {
         if let Some(res) = bottleneck(v) {
             if let Some(m) = cheapest_maker(v, &res) {
                 return Some((m, "a bottleneck's maker"));
+            }
+        }
+        // The axis's tool command, once open (not under a project, as [`Self::tool_seats`]):
+        // a maker of each input it lacks (245: Dream's He-3), ahead of the cap's building
+        // (after it, the Humanist never got its refinery: 0 of 24 seeds reached rank 5).
+        if let Some(tool) = self.tool().filter(|t| command_unlocked(v, t) && !matches!(aim, Aim::Project(_))) {
+            let lacks: Vec<&str> = tool_inputs(v, tool).map(|(r, _)| r).filter(|r| !owns_maker(v, r)).collect();
+            if let Some(m) = lacks.into_iter().find_map(|r| chain_maker(v, r)) {
+                return Some((m, "the tool's input"));
             }
         }
         // Boredom past half its cap: a building that raises the cap (the run's own clock).
@@ -318,7 +373,7 @@ impl Generalist {
         // Cheap research comes first: growth waits while its science is being bought (not
         // while a rank is funded: then no science is bought, [`Self::programs`]).
         let funded_rank = *aim == Aim::Rank && command_unlocked(v, roles::fund(self.axis));
-        if research_first(v, self.focus()).is_some() && !funded_rank {
+        if research_first(v, self.focus(v)).is_some() && !funded_rank {
             return None;
         }
         if *aim != Aim::Rank || payback(best) <= Fx::from_int(self.payback as i64) {
@@ -444,9 +499,10 @@ impl Generalist {
         // the credits on hand.)
         // (None bought while a rank is being funded: Fund's credits come first.)
         let funding_rank = *aim == Aim::Rank && command_unlocked(v, roles::fund(self.axis));
-        if let Some(c) = cheapest_research(v, self.focus()).filter(|_| !funding_rank) {
-            let focused = next_research(v, self.focus()).is_some_and(|(id, _)| Some(id) == self.focus());
-            if focused || research_first(v, self.focus()).is_some() || (c - amount(v, "science")).mul_int(4) * unit_price("science") <= amount(v, "credits") {
+        let focus = self.focus(v);
+        if let Some(c) = cheapest_research(v, focus).filter(|_| !funding_rank) {
+            let focused = next_research(v, focus).is_some_and(|(id, _)| Some(id) == focus);
+            if focused || research_first(v, focus).is_some() || (c - amount(v, "science")).mul_int(4) * unit_price("science") <= amount(v, "credits") {
                 want("science", c);
             }
         }
@@ -494,6 +550,8 @@ impl Generalist {
             let n = (i64::from(EARN_COUNT) * self.fund_share / (100 - self.fund_share).max(1)).max(1) as u32;
             lines.push(Entry::command(fund, n));
         }
+        // The axis's tool command (245), on seats past one for main and Fund's.
+        let on_tool = self.tool_seats(v, aim, total.saturating_sub(on_fund + 1));
         // Rewritten when its commands change, or for new counts once the pointer is on its
         // last line: a rewrite sends the pointer back to the top, so rewriting at every look
         // would run only the first lines.
@@ -507,7 +565,15 @@ impl Generalist {
         if v.programs.get(FUND as usize).is_some_and(|x| x.entries != fund_lines) {
             p.put_program(FUND, fund_lines, None);
         }
-        // Seats: Fund's first down, then main takes the rest, then Fund up.
+        let v = p.view();
+        let tool_lines = match self.tool() {
+            Some(t) if on_tool > 0 => vec![Entry::command(t, 1)],
+            _ => Vec::new(),
+        };
+        if v.programs.get(TOOL as usize).is_some_and(|x| x.entries != tool_lines) {
+            p.put_program(TOOL, tool_lines, None);
+        }
+        // Seats: Fund's and the tool's first down, then main takes the rest, then theirs up.
         let v = p.view();
         let seats = |p: &mut Player, prog: u32, n: u32| {
             if p.view().programs.get(prog as usize).is_some_and(|x| x.processors != n) {
@@ -515,13 +581,18 @@ impl Generalist {
             }
         };
         let fund_now = v.programs.get(FUND as usize).map_or(0, |x| x.processors);
+        let tool_now = v.programs.get(TOOL as usize).map_or(0, |x| x.processors);
         if fund_now > on_fund {
             seats(p, FUND, on_fund);
         }
-        seats(p, MAIN, total - on_fund);
+        if tool_now > on_tool {
+            seats(p, TOOL, on_tool);
+        }
+        seats(p, MAIN, total - on_fund - on_tool);
         seats(p, FUND, on_fund);
+        seats(p, TOOL, on_tool);
         // Any other program's seats come back to main.
-        let others: Vec<u32> = p.view().programs.iter().enumerate().filter(|(i, x)| *i as u32 != MAIN && *i as u32 != FUND && x.processors > 0).map(|(i, _)| i as u32).collect();
+        let others: Vec<u32> = p.view().programs.iter().enumerate().filter(|(i, x)| ![MAIN, FUND, TOOL].contains(&(*i as u32)) && x.processors > 0).map(|(i, _)| i as u32).collect();
         for i in others {
             seats(p, i, 0);
         }
@@ -580,7 +651,8 @@ impl Agent for Generalist {
         super::hand_launch(p);
         self.aim = aim(p.view());
         let aim = self.aim.clone();
-        Self::research(p, self.focus());
+        let focus = self.focus(p.view());
+        Self::research(p, focus);
         let target = self.build(p, &aim);
         if target.is_none() && !matches!(aim, Aim::Build(_)) {
             self.note = format!("{aim:?}: funding");
@@ -672,6 +744,12 @@ fn research_first(v: &View, focus: Option<&str>) -> Option<Fx> {
     (price > Fx::ZERO && price <= Fx::from_int(RESEARCH_FIRST) && !cmd.is_empty() && command_unlocked(v, cmd)).then_some(price)
 }
 
+/// A command's inputs other than energy and credits, as the view prices it now (Dream's
+/// He-3, none at the Humanist's major rank; Theorize's science).
+fn tool_inputs<'v>(v: &'v View, tool: &'v str) -> impl Iterator<Item = (&'v str, Fx)> {
+    v.commands.iter().filter(move |c| c.id == tool).flat_map(|c| c.costs.iter()).filter(|(r, _)| *r != "energy" && *r != "credits").map(|(r, q)| (r.as_str(), *q))
+}
+
 /// A resource id as `'static` (content's), for the buy-command lookup.
 fn intern(res: &str) -> &'static str {
     content().resources.iter().find(|r| r.id == res).map_or("", |r| r.id.as_str())
@@ -732,6 +810,19 @@ fn flows(v: &View) -> BTreeMap<&str, (Fx, Fx)> {
     // too: an overcount once an earner has a non-energy input; none has today, 222.)
     for (r, x) in earner(v).and_then(|e| content().command(e)).map(|c| c.costs.iter().filter(|(r, _)| *r != "energy" && *r != "credits").collect::<Vec<_>>()).unwrap_or_default() {
         f.entry(r.as_str()).or_default().1 += x.mul_int(i64::from(v.processors));
+    }
+    // The tool program's command (245): its inputs a step a seat a day, as the view prices
+    // them now (Dream's He-3 waived at the Humanist's major rank); its energy in place of
+    // the credit command's step counted above for that seat.
+    if let Some(x) = v.programs.get(TOOL as usize).filter(|x| x.processors > 0) {
+        let n = i64::from(x.processors);
+        for id in x.entries.iter().filter_map(|e| e.command_id()) {
+            let energy = v.commands.iter().find(|c| c.id == id).and_then(|c| c.costs.get("energy").copied()).unwrap_or(Fx::ZERO);
+            f.entry("energy").or_default().1 += (energy - step_energy(v)).mul_int(n);
+            for (r, q) in tool_inputs(v, id) {
+                f.entry(r).or_default().1 += q.mul_int(n);
+            }
+        }
     }
     let keys: Vec<&str> = f.keys().copied().collect();
     for b in v.buildings.iter().filter(|b| b.owned > 0) {

@@ -35,6 +35,7 @@ timelines 1 and 2, `hh-sim timelines`), 3891-3906 (238: counters and pairs, the 
 refit's fresh singles and drawn mixes at intel rank 5, and timeline 1's own fleet at the arrival; *sup.*),
 3907-3922 (238: the same on the four-role counter table, Matt's message 7719),
 3923-3938 (239: fewer, stronger units: singles, drawn mixes at rank 5, played timelines 1-3),
-3939-3950 (242: `axes` and its three-run follow, before and after only Fund moves ideology).
+3939-3950 (242: `axes` and its three-run follow, before and after only Fund moves ideology),
+3951-3974 (245: `axes` skilled and medium per axis, old and new rank thresholds).
 
-Next free: 3951
+Next free: 3975

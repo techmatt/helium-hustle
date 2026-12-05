@@ -57,13 +57,14 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
 - **Ideology parity (Matt, 2026-11-27; 130, targets placeholders).** One committed player per
   axis at each skill (funds its axis, uses its boredom tool, buys its tagged buildings, a
   sensible retirement), read by `hh-sim axes`. *Since 221* each is the generalist committed
-  to the axis (medium at its sparser looks); `axes` reports each axis's
+  to the axis (medium at its sparser looks; *since 245* it runs its axis's tool command,
+  Dream or Theorize, as the Nationalist buys Domes); `axes` reports each axis's
   result against the bars below, so a weak or broken axis shows as a number. The bars were
   set on the expert (the planner under the author, 191): skilled run 1 finishes Blueprint
   Archive and Lunar Cartography but ends under ~80% of the rank-5 score; run 2 reaches rank 5
   on every axis, each axis's day within ±15% of the three-axis mean. Medium (from
   Blueprint Archive, Lunar Cartography and Foundation Grant done): rank 5 within one run.
-  Levers: `rank_base_score` for when, per-axis tool strength for parity (nudges removed, 242), Fund
+  Levers: `rank_base_score` for when (38.5 since 245), per-axis tool strength for parity (nudges removed, 242), Fund
   identical on every axis. 
 - **Two players (221: the generalist by default, the expert on request), players run plans
   (147), the planner (188), the tiers (200):** [sim-players.md](sim-players.md).

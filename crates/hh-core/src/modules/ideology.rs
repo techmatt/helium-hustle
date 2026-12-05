@@ -15,7 +15,7 @@ pub static DEF: ModuleDef = ModuleDef {
     variants: &[VariantDef {
         name: "geometric",
         params: &[
-            param("rank_base_score", K::Fx, Some(("0.000001", "1000000")), "score rank 1 costs"),
+            param("rank_base_score", K::Fx, Some(("0.000001", "1000000")), "score rank 1 costs, before rounding to `rank_figures`"),
             param("rank_growth", K::Fx, Some(("1.000001", "10")), "each rank costs this times the one before"),
             param("rank_figures", K::Int, Some(("1", "18")), "significant figures each rank's score threshold rounds to"),
             param("max_rank", K::Int, Some(("1", "1000")), "highest rank either way"),
@@ -60,7 +60,7 @@ impl Params {
 
 /// Score for rank `n`: `base × (growth^n − 1) / (growth − 1)` (rank 1 costs
 /// `base`, each next one `growth` times more), rounded to `rank_figures`
-/// significant figures (Matt, 131: at 2, 55 / 140 / 260 / 450 / 730 at base 55).
+/// significant figures (Matt, 131: at 2; 39 / 96 / 180 / 310 / 510 at base 38.5, 245).
 pub fn score_for_rank(r: &Rules, n: i64) -> Fx {
     let p = &r.p.ideology;
     match p.rank_growth.pow_int(n) {

@@ -24,7 +24,7 @@ fn an_axis_modifier_is_one_point_one_to_its_rank_either_way() {
     let r = rules();
     let mut g = r.new_game(1);
     assert_eq!(ideology::modifier(&r, &g, "nationalist"), Fx::ONE);
-    g.run.ideology.insert("nationalist".into(), f("250"));
+    g.run.ideology.insert("nationalist".into(), f("120"));
     assert_eq!(ideology::rank(&r, &g, "nationalist"), 2);
     assert_eq!(ideology::modifier(&r, &g, "nationalist"), f("1.21"));
     g.run.ideology.insert("nationalist".into(), f("-100"));
@@ -43,7 +43,7 @@ fn tagged_buildings_cost_less_with_rank_and_nothing_else_moves() {
     let land = economy::land_price(&r, &g);
     let panel_price = economy::price(&r, &g, panel);
     assert_eq!(base["credits"], f("300"));
-    g.run.ideology.insert("nationalist".into(), f("100"));
+    g.run.ideology.insert("nationalist".into(), f("50"));
     let now = economy::price(&r, &g, dome);
     // 300 ÷ 1.1 = 272.7, rounded to whole credits after ÷m (Matt, 131).
     assert_eq!(now["credits"], f("273"));
@@ -62,7 +62,7 @@ fn the_dome_lifts_the_cap_by_nationalist_rank_with_no_daily_relief_and_its_purch
     let mut g = burnt(&r);
     own(&mut g, "recreation_dome", 1);
     assert_eq!(boredom::cap(&r, &g), f("1100"));
-    g.run.ideology.insert("nationalist".into(), f("100"));
+    g.run.ideology.insert("nationalist".into(), f("50"));
     assert_eq!(boredom::cap(&r, &g), f("1110"), "100 × 1.1");
     set(&mut g, "boredom", "10");
     let rate = boredom::rate(&r, &g);
@@ -158,15 +158,15 @@ fn dream_and_theorize_relieve_by_their_axis() {
     set(&mut g, "energy", "100");
     set(&mut g, "he3", "10");
     set(&mut g, "science", "100");
-    g.run.ideology.insert("humanist".into(), f("100"));
+    g.run.ideology.insert("humanist".into(), f("50"));
     run(&r, &mut g, "dream");
     assert_eq!(g.amount("boredom"), f("97.8"), "2 × 1.1");
-    assert_eq!(ideology::score(&g, "humanist"), f("100"));
-    g.run.ideology.insert("rationalist".into(), f("250"));
+    assert_eq!(ideology::score(&g, "humanist"), f("50"));
+    g.run.ideology.insert("rationalist".into(), f("120"));
     run(&r, &mut g, "theorize");
     assert_eq!(g.amount("boredom"), f("97.316"), "0.4 × 1.21");
     assert_eq!(g.amount("science"), f("99"), "1 science a Theorize (Matt, 191)");
-    assert_eq!(ideology::score(&g, "rationalist"), f("250"));
+    assert_eq!(ideology::score(&g, "rationalist"), f("120"));
     assert_eq!(g.run.boredom_sources.get("command:dream"), Some(&f("-2.2")));
     assert_eq!(g.run.boredom_sources.get("command:theorize"), Some(&f("-0.484")));
     // The cards' signed figures.

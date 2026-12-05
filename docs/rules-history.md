@@ -7,6 +7,7 @@ is in git and each item's write-up.
 
 | Revision | Item | What changed | Why |
 |---|---|---|---|
+| 82 | 245_ideology_thresholds_lower | Every ideology rank threshold 30% lower on all three axes: `rank_base_score` 55 → 38.5, so 39 / 96 / 180 / 310 / 510 (were 55 / 140 / 260 / 450 / 730). 81 → 82. | Matt (Dec 4): rank 5 somewhat easier now only Fund moves ideology; 30% the middle of his 25-40% (placeholder). |
 | 81 | 243_timeline_view | Play unchanged: the state records each timeline's runs, yearly chart samples and milestones (the Timeline view's chronicle) and each run's cargo shipped. 80 → 81. | Matt (Dec 4): the real Timeline view. |
 | 80 | 241_space_view_rework | Scouts dart between random points round Earth, no named sites; idle warships go home to Earth; a ship fights only its own scout. 79 → 80. | Matt (2026-12-04): row G. |
 | 79 | 242_ideology_panel_and_ui_text | Only Fund moves ideology: a boredom tool's use (Dream, Theorize, a Recreation Dome purchase) no longer nudges its axis, and the content `nudge` field is gone. | Matt (2026-12-04): a nudge back would be a talent. |
@@ -16,7 +17,7 @@ is in git and each item's write-up.
 | 75 | 236_fleet_production | Production draws each warship (seeded, `warships` stream) from the open types, weight × (1 + track_boost × its track's points) / cost; replaces `warships.mix` and `fleet.stages`. Costs refit on the arrival: Picket 1700, Cutter 2200 (fair × 1.15), Hornet 2350, Tender 1400, Ranger 2200, Carrier 10200, Dreadnought 11550, Ark 6250. Wave 1 gains a Scout. 74 → 75. | Matt (Dec 4, design row C): unlocks rewarded, diverse battles, the start's pair a little worse. |
 | 74 | 235_formation_fix | Battle: the swarm reckons a big ship `field.screen` times nearer (closing, flak, laser); the fleet closes at its slowest ship's pace; one-type fleets play as before. `warships.mix` refit. 73 → 74. | Matt (Dec 3): a diverse fleet can win; mixes needed ~50% more points. |
 | 73 | 234_act2_fixes | Timeline records count from the reveal: a timeline's credits earned and axis investment are its own (`Timeline.credits_earned`, `invested`), so Act 1's runs are out of timeline 1's. Bulk Orders' grant is added as starting credits are, not earned. A run retired on a fall's tick keeps its record (display). 72 → 73. | Matt (Dec 3): 227's deferred rows. |
-| 72 | 233_ship_cost_calibration | Warship costs track worth in the arrival battle: Picket 1500, Cutter 1900, Hornet 2500, Tender 1400, Ranger 2150, Carrier 9850, Dreadnought 11200, Ark 6200 (were 1500 small, 6000 big). 71 → 72. | Matt (2026-12-03), amendment 7404: cost tracks usefulness; about equal points to win per type. |
+| 72 | 233_ship_cost_calibration | Warship costs track worth in the arrival battle. | Matt (2026-12-03). |
 | 71 | 232_battle_waves | Arrival battle fought: three waves from 2200; Earth falls with its fleet wiped out. | Act 2 rows 2.7-2.11. |
 | 70 | 226_earth_concern | Earth concern scales warship output. | Act 2 row G. |
 | 69 | 225_scouts_and_intel | Swarm scouts (module `scouts`): weaponless enemy rows come in waves from 2160; production, intel. | Matt (2026-12-03): Act 2 row G. |
@@ -60,7 +61,7 @@ is in git and each item's write-up.
 | 31 | 091_programming_unlocks_editor_only | Commands run only as program lines; Programming opens only the Programs view. | Matt (2026-11-25). |
 | 30 | 090_bug_hunt | `run_command` refuses a free no-effect command (Idle). | By hand Idle was a free credit a click. |
 | 29 | 089_programming_unlock | Programming research sets the career flag `programming`; the Programs tile follows it. | Matt: a new player starts with Commands only. |
-| 28 | 086_swarm_clock_after_discovery | The countdown runs once the Telescope quest has first completed (career-long), every later timeline's from its first day, Telescope rebuilt or not (`timeline::located` and the view's `located` gone); retirements move it as before. 27 → 28. | Matt (2026-11-24): rebuilding the Telescope is optional, only for its passive. |
+| 28 | 086_swarm_clock_after_discovery | The countdown runs from the Telescope quest's first completion, Telescope rebuilt or not. | Matt (2026-11-24). |
 | 27 | 085_swarm_clock_and_retirement_gap | One retirement gap (`career.gap_days`) moves the swarm's countdown; arrivals 36,500 days. 26 → 27. | Matt (2026-11-24). |
 | 26 | 084_timeline_scoped_project_effects | Project effects live on completion. | Matt (2026-11-24). |
 | 25 | 074_act1_opening_and_story_modals | Act 1 opening: one mechanic at a time. | Matt (2026-11-23). |

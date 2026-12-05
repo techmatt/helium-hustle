@@ -100,9 +100,10 @@ Locked by Matt: changing any of these is his decision, not an implementation det
 - **Times are local, 12-hour clock** (2:45pm), in reports, docs and progress lines.
 - **American English everywhere:** content, docs, UI, comments and names.
 - **Scratch and run output go in `out/`** (git-ignored), never `%TEMP%`.
-- **Screenshots** an item makes go in its results folder and are also copied to
-  `C:\Code\gdrive-sync\helium-hustle\screenshots\` as `NNN_*.png` (NNN: the item's number):
-  a standing exception to writing only inside the worktree (docs/rulings/ui.md).
+- **Screenshots** are for the executor's own checks (Matt looks at the game directly): take
+  them only when needed and keep them in the item's results folder. Never copy them to the
+  shared `C:\Code\gdrive-sync\helium-hustle\screenshots\` unless the prompt asks; then put
+  them in one well-named subfolder for the item, not loose (docs/rulings/ui.md).
 
 ## Report
 

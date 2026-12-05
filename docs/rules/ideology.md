@@ -29,7 +29,8 @@ score_for_rank(n) = rank_base_score × (rank_growth^n − 1) / (rank_growth − 
 ```
 
 with the power exact (`Fx::pow_int`, [README.md](README.md)), then rounded to `rank_figures`
-significant figures, halves up (`Fx::round_sig`; Matt, 131). An axis's rank is the highest whole *n* (at
+significant figures, halves up (`Fx::round_sig`; Matt, 131): ranks 1-5 at 39 / 96 / 180 /
+310 / 510 at baseline (Matt, 245: 30% under the earlier 55 / 140 / 260 / 450 / 730). An axis's rank is the highest whole *n* (at
 most `max_rank`) with `score_for_rank(n) <= |score|`, negated for a negative score. A rank
 too costly to represent is never reached.
 
@@ -93,7 +94,7 @@ Geopolitical Intelligence research.
 <!-- params:ideology -->
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
-| `rank_base_score` | 55 | 0.000001 to 1000000 | Score rank 1 costs. |
+| `rank_base_score` | 38.5 | 0.000001 to 1000000 | Score rank 1 costs, before rounding to `rank_figures`. |
 | `rank_growth` | 1.5 | 1.000001 to 10 | Each rank costs this times the one before. |
 | `rank_figures` | 2 | 1 to 18 | Significant figures each rank's score threshold rounds to. |
 | `max_rank` | 99 | 1 to 1000 | Highest rank either way. |

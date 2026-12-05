@@ -30,6 +30,10 @@ The game's other rulings are in [game.md](game.md); the rules themselves in
   Tool effects (Dream, Theorize) stay exact internally and round only for
   display. Rank thresholds round to two significant figures after the
   geometric formula.
+- **Rank thresholds 30% lower (Matt, 2026-12-04; 245; a placeholder in his 25-40%).** Rank 5
+  should be somewhat easier, since unskilled players would find the old thresholds too hard
+  now that only Fund moves ideology: `rank_base_score` 55 → 38.5, so 39 / 96 / 180 / 310 /
+  510 (were 55 / 140 / 260 / 450 / 730). Rank-5 quests (1.5, 1.d) keep their wording.
 - **AI Consciousness Act (Matt, 2026-11-27; 131).** Its one boredom entry is Cloud Compute
   ×1.5; the Load Pads and Disrupt Speculators entries are gone. *Default (163, 191):* ×1.5
   of the command's own boredom as it stands.

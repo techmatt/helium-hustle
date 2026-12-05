@@ -1,0 +1,62 @@
+baseline (config a84ccc92a437eed9), rank 5 at score 730.000000; runs: days (best score as % of rank 5, f forced, c cut by --max-ticks; x@day: done that day)
+players: skilled: the generalist (agents::skilled); medium: the same at medium's sparser looks (agents::MEDIUM_GAP)
+| Skill | Axis | Seed | Reached | Runs | Projects done by then | Wall s |
+|---|---|---|---|---|---|---|
+| skilled | humanist | 3927 | no | 1221f (0% trade@773 ba@1176 [ba]), 1016f (65% fund@475 [ba]), 1013f (68% fund@464 [ba]) | - | 0 |
+| skilled | humanist | 3928 | no | 1185f (0% trade@746 ba@1175 [ba]), 1010f (66% fund@458 [ba]), 1010f (68% fund@458 [ba]) | - | 0 |
+| skilled | humanist | 3929 | no | 1287f (0% trade@855 []), 1219f (0% ba@929 [ba]), 1016f (65% fund@473 [ba]) | - | 0 |
+| skilled | humanist | 3930 | no | 1284f (0% trade@859 []), 1046f (55% fund@567 ba@95 [ba]), 1016f (67% fund@475 [ba]) | - | 0 |
+| skilled | humanist | 3931 | no | 1225f (0% trade@789 ba@1196 [ba]), 1014f (66% fund@466 [ba]), 1014f (68% fund@466 [ba]) | - | 0 |
+| skilled | humanist | 3932 | no | 1284f (0% trade@872 []), 1234f (0% ba@966 [ba]), 1017f (65% fund@478 [ba]) | - | 0 |
+| skilled | humanist | 3933 | no | 1185f (0% trade@740 ba@1183 [ba]), 1011f (66% fund@460 [ba]), 1013f (68% fund@466 [ba]) | - | 0 |
+| skilled | humanist | 3934 | no | 1222f (0% trade@799 ba@1217 [ba]), 1011f (66% fund@462 [ba]), 1014f (68% fund@466 [ba]) | - | 0 |
+| skilled | humanist | 3935 | no | 1287f (0% trade@834 []), 1225f (0% ba@949 [ba]), 1016f (65% fund@475 [ba]) | - | 0 |
+| skilled | humanist | 3936 | no | 1283f (0% trade@881 []), 1031f (60% fund@516 ba@49 [ba]), 1011f (68% fund@462 [ba]) | - | 0 |
+| skilled | humanist | 3937 | no | 1223f (0% trade@801 ba@1203 [ba]), 1019f (64% fund@483 [ba]), 1008f (69% fund@454 [ba]) | - | 0 |
+| skilled | humanist | 3938 | no | 1222f (0% trade@787 []), 982f (55% fund@513 ba@20 [ba]), 1021f (65% fund@488 [ba]) | - | 0 |
+| skilled | humanist | 3939 | no | 1261f (0% trade@859 []), 1235f (0% ba@996 [ba]), 1011f (66% fund@462 [ba]) | - | 0 |
+| skilled | humanist | 3940 | no | 1230f (0% trade@797 ba@1223 [ba]), 1019f (64% fund@485 [ba]), 1008f (69% fund@454 [ba]) | - | 0 |
+| skilled | humanist | 3941 | no | 1223f (0% trade@782 []), 988f (53% fund@529 ba@45 [ba]), 1017f (66% fund@480 [ba]) | - | 0 |
+| skilled | humanist | 3942 | no | 1204f (0% trade@780 ba@1183 [ba]), 1008f (67% fund@452 [ba]), 1013f (68% fund@466 [ba]) | - | 0 |
+| skilled | humanist | 3943 | no | 1284f (0% trade@890 []), 1011f (48% fund@594 ba@78 [ba]), 1019f (65% fund@485 [ba]) | - | 0 |
+| skilled | humanist | 3944 | no | 1218f (0% trade@778 []), 982f (55% fund@510 ba@0 [ba]), 1021f (65% fund@488 [ba]) | - | 0 |
+| skilled | humanist | 3945 | no | 1166f (0% trade@734 ba@1139 [ba]), 1010f (66% fund@460 [ba]), 1010f (68% fund@460 [ba]) | - | 0 |
+| skilled | humanist | 3946 | no | 1284f (0% trade@870 []), 990f (53% fund@531 ba@43 [ba]), 1017f (66% fund@480 [ba]) | - | 0 |
+| skilled | humanist | 3947 | no | 1220f (0% trade@793 []), 1036f (58% fund@532 ba@27 [ba]), 1012f (68% fund@462 [ba]) | - | 0 |
+| skilled | humanist | 3948 | no | 1192f (0% trade@743 []), 1023f (62% fund@490 ba@1 [ba]), 1008f (69% fund@452 [ba]) | - | 0 |
+| skilled | humanist | 3949 | no | 1285f (0% trade@890 []), 1056f (52% fund@598 ba@98 [ba]), 1016f (66% fund@478 [ba]) | - | 0 |
+| skilled | humanist | 3950 | no | 1227f (0% trade@787 ba@1200 [ba]), 1008f (67% fund@452 [ba]), 1014f (68% fund@466 [ba]) | - | 0 |
+| medium | humanist | 3927 | no | 1235f (45% trade@585 fund@885 [ba fg lc]), 984f (82% fund@390 [ba fg lc]), 968f (87% fund@345 [ba fg lc]) | - | 0 |
+| medium | humanist | 3928 | no | 1194f (48% trade@555 fund@870 [ba fg lc]), 974f (85% fund@345 [ba fg lc]), 974f (86% fund@345 [ba fg lc]) | - | 0 |
+| medium | humanist | 3929 | no | 1238f (43% trade@585 fund@900 [ba fg lc]), 982f (82% fund@390 [ba fg lc]), 968f (87% fund@345 [ba fg lc]) | - | 0 |
+| medium | humanist | 3930 | no | 1231f (48% trade@555 fund@855 [ba fg lc]), 981f (84% fund@360 [ba fg lc]), 968f (87% fund@345 [ba fg lc]) | - | 0 |
+| medium | humanist | 3931 | no | 1247f (28% trade@780 fund@1035 [ba fg lc]), 984f (81% fund@390 [ba fg lc]), 968f (87% fund@345 [ba fg lc]) | - | 0 |
+| medium | humanist | 3932 | no | 1240f (46% trade@585 fund@885 [ba fg lc]), 981f (84% fund@360 [ba fg lc]), 968f (87% fund@345 [ba fg lc]) | - | 0 |
+| medium | humanist | 3933 | no | 1218f (48% trade@630 fund@840 [ba fg lc]), 984f (82% fund@390 [ba fg lc]), 968f (87% fund@345 [ba fg lc]) | - | 0 |
+| medium | humanist | 3934 | no | 1234f (41% trade@600 fund@915 [ba fg lc]), 981f (83% fund@360 [ba fg lc]), 968f (87% fund@345 [ba fg lc]) | - | 0 |
+| medium | humanist | 3935 | no | 1207f (49% trade@600 fund@825 [ba fg lc]), 984f (82% fund@390 [ba fg lc]), 968f (87% fund@345 [ba fg lc]) | - | 0 |
+| medium | humanist | 3936 | no | 1227f (47% trade@555 fund@855 [ba fg lc]), 981f (84% fund@360 [ba fg lc]), 968f (87% fund@345 [ba fg lc]) | - | 0 |
+| medium | humanist | 3937 | no | 1242f (49% trade@555 fund@855 [ba fg lc]), 985f (82% fund@375 [ba fg lc]), 968f (87% fund@345 [ba fg lc]) | - | 0 |
+| medium | humanist | 3938 | no | 1232f (48% trade@555 fund@855 [ba fg lc]), 981f (83% fund@360 [ba fg lc]), 968f (87% fund@345 [ba fg lc]) | - | 0 |
+| medium | humanist | 3939 | no | 1242f (42% trade@615 fund@915 [ba fg lc]), 979f (83% fund@360 [ba fg lc]), 968f (87% fund@345 [ba fg lc]) | - | 0 |
+| medium | humanist | 3940 | no | 1201f (43% trade@570 fund@870 [ba fg lc]), 978f (83% fund@375 [ba fg lc]), 978f (84% fund@375 [ba fg lc]) | - | 0 |
+| medium | humanist | 3941 | no | 1242f (53% trade@585 fund@840 [ba fg lc]), 986f (80% fund@390 [ba fg lc]), 968f (87% fund@345 [ba fg lc]) | - | 0 |
+| medium | humanist | 3942 | no | 1202f (52% trade@690 fund@795 [ba fg lc]), 981f (84% fund@360 [ba fg lc]), 968f (87% fund@345 [ba fg lc]) | - | 0 |
+| medium | humanist | 3943 | no | 1205f (50% trade@585 fund@810 [ba fg lc]), 985f (82% fund@375 [ba fg lc]), 968f (87% fund@345 [ba fg lc]) | - | 0 |
+| medium | humanist | 3944 | no | 1234f (32% trade@750 fund@990 [ba fg lc]), 984f (81% fund@390 [ba fg lc]), 968f (87% fund@345 [ba fg lc]) | - | 0 |
+| medium | humanist | 3945 | no | 1244f (47% trade@570 fund@870 [ba fg lc]), 984f (82% fund@375 [ba fg lc]), 968f (87% fund@345 [ba fg lc]) | - | 0 |
+| medium | humanist | 3946 | no | 1225f (43% trade@720 fund@885 [ba fg lc]), 981f (83% fund@360 [ba fg lc]), 968f (87% fund@345 [ba fg lc]) | - | 0 |
+| medium | humanist | 3947 | no | 1240f (34% trade@750 fund@975 [ba fg lc]), 984f (81% fund@390 [ba fg lc]), 968f (87% fund@345 [ba fg lc]) | - | 0 |
+| medium | humanist | 3948 | no | 1215f (54% trade@600 fund@795 [ba fg lc]), 984f (82% fund@390 [ba fg lc]), 968f (87% fund@345 [ba fg lc]) | - | 0 |
+| medium | humanist | 3949 | no | 1257f (26% trade@750 fund@1050 [ba fg lc]), 981f (81% fund@375 [ba fg lc]), 968f (87% fund@345 [ba fg lc]) | - | 0 |
+| medium | humanist | 3950 | no | 1241f (34% trade@750 fund@975 [ba fg lc]), 984f (81% fund@390 [ba fg lc]), 968f (87% fund@345 [ba fg lc]) | - | 0 |
+
+## Parity bars
+
+| Skill | Axis | Bar | Result | Met |
+|---|---|---|---|---|
+| skilled | humanist | run 1 finishes BA and LC | 0 of 24 seeds | **no** |
+| skilled | humanist | run 1 under 80% of rank 5 | [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]% | yes |
+| skilled | humanist | run 2 reaches rank 5 | 0 of 24 seeds | **no** |
+| skilled | humanist | run-2 day within 15% of the mean | not reached in run 2 | **no** |
+| medium | humanist | rank 5 within one run | 0 of 24 seeds (days []) | **no** |
