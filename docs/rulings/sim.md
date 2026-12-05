@@ -100,9 +100,9 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   from another revision stale and still loads it if the save loads. A checkpoint may also
   be named, not tied to a quest, and carry
   debug overrides that apply only to games started from it (cheats on), with no rules or
-  content change for any override; the first, `run3_telescope` ("Telescope opens"): the
-  first moment from run 3 on with the Telescope open and nothing funded,
-  its four costs at 20,000 each. A play log started
+  content change for any override; the first, `telescope_run` ("Telescope run"; 255, P1,
+  [sim-players.md](sim-players.md)): the first moment the Telescope is open in the run that
+  finishes it, whichever run, its four costs at 20,000 each. A play log started
   from one names its checkpoint and rules revision, and the sim player can start from the
   same checkpoint, seed and override to be read beside it. *Defaults (193):* an override is
   a cheat action in the game's state; a stale one that loads plays as this build's save.

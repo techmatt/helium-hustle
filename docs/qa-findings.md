@@ -109,13 +109,13 @@ New fixed rows go in a table here (the next is 212): `| # | Finding | Fix | Guar
 | The autoplayer's On/Off mashed saves one identical checkpoint per Off, pushing older ones out of the 10 kept | Skip a checkpoint at the newest one's tick |
 | `playlog`/`vs-human` say the autoplayer "played to tick N+1" on a checkpoint's log | Print the logged handover tick |
 | None of Matt's play logs (rules 45 and older) replays on this build, and `vs-human --skilled` (131) runs on none of them: a 130 build (`baseline.py`) has no `--skilled` (134) | Fine for `playlog`; for `--skilled`, play a fresh career on the current build |
-| `run3_telescope`'s seeds all play one game (its run 3 draws no randomness: no pads), so its 6-seed search and held-out reads are one sample (204) | Search it on one seed, or perturb the start per seed |
+| `run3_telescope`'s seeds all played one game (its run 3 drew no randomness: no pads), so its 6-seed search and held-out reads were one sample (204; now `telescope_run`, run 5 on its seed: unchecked) | Search it on one seed, or perturb the start per seed |
 | A planner `fit=N` knob is ignored wherever stored strategies play (the run's strategy overwrites it) (204) | Refuse `fit` beside `strat`, or let the knob win |
 | Key-beat banners cover controls (fold heads, program tabs, chart tabs, Space's Pause at 1280: qa's 20 *hidden* a pass); at 200x launches keep them up, a click dismisses (252) | Clicks pass through, no click-to-dismiss |
 | Act 2 dates: Recent Activity, Retirement, Stats and the run summary say "Year 1, day 4", the status bar "2141, day 232" (252) | The calendar in Recent Activity first |
 | Ideologies' intro says funding costs standing with the other two, Unity held too (252) | A line for Unity |
 | Fringe Dividends and the credit record count in no best launch, trade credits, achievement or demand (252) | A rules item: count paid credits |
-| Every ship takes build days + 1 (913 for 912): `keel_rate` floors (252) | Round up, or say so |
+| Every ship takes its type's build days + 1: `keel_rate` floors (252) | Round up, or say so |
 | The super timeline has no AEGIS (draft, 252) | Matt's design |
 
 ## Won't fix

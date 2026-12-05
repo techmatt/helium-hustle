@@ -59,13 +59,18 @@ struct Named {
 }
 
 /// The first moment in run `run` or a later one; with `project_unfunded`, the first at
-/// which that project is open with nothing paid.
+/// which that project is open with nothing paid. With `finishes` (255, P1), the first
+/// moment that project is open, not yet done, in the run that completes it, whichever run
+/// that is (the career's earlier runs that open it and don't finish it don't count).
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct When {
+    #[serde(default)]
     run: u32,
     #[serde(default)]
     project_unfunded: Option<String>,
+    #[serde(default)]
+    finishes: Option<String>,
 }
 
 /// A checkpoint file. `state` is the engine's state JSON, as a string.
@@ -108,6 +113,9 @@ struct Maker<'a> {
     player: &'a str,
     taken: BTreeSet<String>,
     out: Vec<Checkpoint>,
+    /// A `finishes` checkpoint's candidate (its run's first moment with the project open),
+    /// kept once the project completes in that run.
+    pending: BTreeMap<String, (u32, Checkpoint)>,
     /// The career's first rank 5, as (axis, run, day).
     rank5: Option<(String, u32, u64)>,
     failed: Option<String>,
@@ -126,22 +134,47 @@ impl Maker<'_> {
         // Act 1's quests, and Act 2's first (2.1, 234): the career stops as it comes.
         if let Some(q) = quest.filter(|q| content().act_of(&q.id).is_some_and(|a| a <= 2)) {
             if self.taken.insert(q.id.clone()) {
-                self.take(s, &q.id, &q.title, false, &[]);
+                if let Some(c) = self.take(s, &q.id, &q.title, false, &[]) {
+                    self.out.push(c);
+                }
             }
         }
+        let run = g.career.run_number;
         for n in &self.spec.named {
+            if self.taken.contains(&n.id) || run < n.when.run {
+                continue;
+            }
+            if let Some(id) = &n.when.finishes {
+                let Some(p) = content().project(id) else { continue };
+                if projects::completions(g, p) > 0 {
+                    // Done: the candidate of this run is the checkpoint (none if it opened
+                    // and finished between two looks).
+                    if let Some((_, c)) = self.pending.remove(&n.id).filter(|(r, _)| *r == run) {
+                        self.out.push(c);
+                        self.taken.insert(n.id.clone());
+                    }
+                } else if projects::unlocked(&s.rules, g, p) && self.pending.get(&n.id).is_none_or(|(r, _)| *r < run) {
+                    if let Some(c) = self.take(s, &n.id, &n.name, true, &n.overrides) {
+                        self.pending.insert(n.id.clone(), (run, c));
+                    }
+                }
+                continue;
+            }
             let open = n.when.project_unfunded.as_ref().is_none_or(|id| {
                 content().project(id).is_some_and(|p| {
                     projects::unlocked(&s.rules, g, p) && projects::progress(g, p).is_none_or(|m| m.values().all(|v| *v == hh_core::Fx::ZERO))
                 })
             });
-            if g.career.run_number >= n.when.run && open && self.taken.insert(n.id.clone()) {
-                self.take(s, &n.id, &n.name, true, &n.overrides);
+            if open && self.taken.insert(n.id.clone()) {
+                if let Some(c) = self.take(s, &n.id, &n.name, true, &n.overrides) {
+                    self.out.push(c);
+                }
             }
         }
     }
 
-    fn take(&mut self, s: &Session, id: &str, name: &str, named: bool, overrides: &[Cheat]) {
+    /// The checkpoint now (None, with `failed` set, if an override doesn't apply).
+    fn take(&mut self, s: &Session, id: &str, name: &str, named: bool, overrides: &[Cheat]) -> Option<Checkpoint> {
         let mut actions = s.record().actions;
         let mut state = s.state.clone();
         if !overrides.is_empty() {
@@ -158,11 +191,11 @@ impl Maker<'_> {
                 }
                 Err(e) => {
                     self.failed = Some(format!("{id}: {e}"));
-                    return;
+                    return None;
                 }
             }
         }
-        self.out.push(Checkpoint {
+        Some(Checkpoint {
             format: FORMAT.into(),
             id: id.into(),
             name: name.into(),
@@ -178,7 +211,7 @@ impl Maker<'_> {
             overrides: overrides.to_vec(),
             actions,
             state: state.to_json(),
-        });
+        })
     }
 }
 
@@ -218,7 +251,7 @@ fn career(spec: &Spec, seed: u64, root: &Path) -> Result<Played, String> {
     let agent_spec = agents::named(&player).1;
     let mut s = Session::new(&config, seed, None)?;
     let mut agent = agents::build(agent_spec, seed)?;
-    let mut w = Maker { spec, player: agent_spec, taken: BTreeSet::new(), out: Vec::new(), rank5: None, failed: None };
+    let mut w = Maker { spec, player: agent_spec, taken: BTreeSet::new(), out: Vec::new(), pending: BTreeMap::new(), rank5: None, failed: None };
     w.see(&s);
     drive(&mut s, agent.as_mut(), spec.max_ticks, &mut w)?;
     if let Some(e) = w.failed {
@@ -651,7 +684,7 @@ mod tests {
             for c in &n.overrides {
                 s.apply(&Action::Cheat { cheat: c.clone() }).unwrap_or_else(|e| panic!("{}: {e}", n.id));
             }
-            if let Some(p) = &n.when.project_unfunded {
+            for p in n.when.project_unfunded.iter().chain(&n.when.finishes) {
                 assert!(content().project(p).is_some(), "{}: unknown project {p}", n.id);
             }
         }

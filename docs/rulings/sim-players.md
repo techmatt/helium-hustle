@@ -88,3 +88,8 @@ split from [sim.md](sim.md) (188).
   programs between looks, and where it can't, that is reported as a design finding about
   automation. *Teach casual first (Matt, 2026-11-29; 171):* its sparse-look purchases
   include land, as a casual human glancing in would.
+- **The Telescope in run 2 is fine (Matt, Dec 5; 255, parked P1).** A skilled player
+  finishing the Telescope in run 2 is fine; most new players will be far worse than the
+  skilled sim. The Telescope debug checkpoint (`telescope_run`, was `run3_telescope`) takes
+  the run that finishes the Telescope, whichever run that is, instead of searching for rare
+  run-3 seeds ([../checkpoints.md](../checkpoints.md)).

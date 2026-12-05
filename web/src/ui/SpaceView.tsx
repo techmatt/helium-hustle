@@ -269,9 +269,16 @@ function Production({ sw }: { sw: SwarmView }) {
           <Parts parts={sw.industry_parts} fmt={(x) => num(x, 0)} />
           {sw.industry_mult_parts.length > 0 && <Parts parts={sw.industry_mult_parts} fmt={mult} />}
           <Parts parts={[]} fmt={mult} total={['Industry a year', num(sw.points_per_year, 0)]} />
+          <div class="muted" data-testid="space-industry-growth">
+            It grows <b>{num(sw.industry_growth_per_year, 1)}</b> a year by the calendar
+            {sw.industry_growth_parts.length > 0 ? ', faster with:' : '.'}
+          </div>
+          {sw.industry_growth_parts.length > 0 && (
+            <Parts parts={sw.industry_growth_parts} fmt={mult} total={['Growth', mult(sw.industry_growth_mult)]} />
+          )}
           <div class="muted">
             Times concern ({Math.round(Number(sw.concern_fill) * 100)}%): {num(sw.output_per_year, 0)} a year go to the shipyards. Earth Tech's
-            Industry track raises the industry.
+            Industry rows speed its growth (from the day reached) or multiply it at once.
           </div>
         </>
       }
@@ -281,7 +288,10 @@ function Production({ sw }: { sw: SwarmView }) {
 
 function Shipyards({ sw }: { sw: SwarmView }) {
   const fleet = Object.entries(sw.fleet);
-  const years = num(sw.build_days / sw.days_per_year, 1);
+  const times = Object.entries(sw.build_days)
+    .sort((a, b) => a[1] - b[1])
+    .map(([id, d]) => `${typeName(id)} ${num(d / sw.days_per_year, 1)}`)
+    .join(', ');
   const hurt = sw.ships.filter((u) => Number(u.hull) < Number(u.max_hull)).length;
   return (
     <Card
@@ -290,7 +300,7 @@ function Shipyards({ sw }: { sw: SwarmView }) {
       title="Shipyards"
       big={<span data-testid="space-building-count">{sw.building.length}</span>}
       unit={sw.building.length === 1 ? 'ship building' : 'ships building'}
-      sentence={`Every ship takes ${years} years; a new keel is laid whenever production can fund another.`}
+      sentence={`Each type has its own build time (${times} years); a new keel is laid whenever production can fund another.`}
       more={
         <>
           <div data-testid="space-open-types">

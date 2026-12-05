@@ -35,9 +35,10 @@ battle model: [ui/battle.md](../ui/battle.md).
 - **Earth's ship production (Matt, 2026-12-04; 236; design doc, Act 2 build table row C;
   [rules/scouts.md](../rules/scouts.md)).** The player doesn't choose what Earth builds; the
   goals: unlocking a ship type is rewarded, and battles look diverse on both sides. Each new
-  ship is drawn, seeded, from the unlocked types; advancing a track raises its own ships'
-  weight, so every unlock means fewer starter ships, and small ships come more often than
-  large. Picket and Cutter are the exception to cost tracking usefulness: noticeably, not
+  ship is drawn, seeded, from the unlocked types; each unlock joins the pool, so every
+  unlock means fewer starter ships (255: track points no longer weight the draw, the
+  `track_boost` gone with Earth industry's tie to the tracks), and small ships come more
+  often than large. Picket and Cutter are the exception to cost tracking usefulness: noticeably, not
   dramatically, worse, including slightly less value per unit of industry. Swarm waves
   fielding one or two rows mix in rows already defined (no new swarm types). *(defaults,
   236)* A cost-weighted draw (250's shipyards build what it draws); every weight a
@@ -77,16 +78,38 @@ battle model: [ui/battle.md](../ui/battle.md).
   second and third waves take more. No tuning in 248. Its first fresh read (seeds 3983-3988)
   had timeline 1's own fleet win wave 1 on one run in twelve (seed 3984, passive alone: 7
   ships against intel rank 2), the case this ruling forbids; its final read (3989-3994) none.
-  The bar stands through 250's build times and ship tech.
+  The bar stands through 250's build times and ship tech. 255 calibrated Earth industry's
+  curve to it and added the investment lever (*Earth industry*, below); its reads:
+  `experiments/results/255_track_scale_earth_industry/`.
 - **Shipyards (Matt, Dec 4; 250; [rules/scouts.md](../rules/scouts.md), *Production*).**
-  Every ship takes the same build time (placeholder 2.5 years; cost already separates types).
-  No shipyard count and no buying a yard: while building, a ship draws its cost ÷ build time
+  **Build time per type (Matt, Dec 5; 255, replacing 250's one build time):** small ships
+  about 2-3 years, big ones about 3-4 (placeholders, by size); little effect on the overall
+  game, it makes the yards more interesting. No shipyard count and no buying a yard: while building, a ship draws its cost ÷ build time
   a year from realized production, and a new keel is laid whenever unspent production can
   fund another, so more production builds more ships at once. The type drawn stays 236's.
   *(default, 250)* A bank of unspent production; a keel is laid while it covers the next
   ship's day's draw, and keels draw oldest first, so at most the newest is short and nothing
   sits idle; ships under construction keep building between arrival waves; the mock builds
   by the same rule.
+- **Earth industry (Matt, Dec 5; 255; [rules/scouts.md](../rules/scouts.md), *Production*).**
+  Its own curve, X + Y × (years since 2100), by the calendar, so a given year's industry is
+  the same in every timeline; it no longer comes from Earth Tech track points. Earth concern
+  still sets the warship share. **Two kinds of upgrade:** growth rows multiply Y from the day
+  reached (no jump), level multipliers multiply the whole figure at once (Total
+  Mobilization ×1.5). Closed form, piecewise: industry = (X + Σ Y × growth multiplier in
+  force × years in each stretch) × level multipliers; the Space screen's industry dropdown
+  shows both. X and Y are calibrated (no upgrades) to the arrival-wave ruling above.
+  **The investment lever (Matt, Dec 5; message 8310):** X and Y stay the base (passive never
+  wins wave 1); the Industry growth rows sit past passive's third of the track (about
+  17,000+), so only what HELIOS sends reaches them (or Focus, itself bought by sends' record
+  and ranks), and are strong enough to matter (×1.25
+  to ×1.5 each, placeholders); likewise any ship tech row below the third. Bar: a skilled
+  player investing in Industry and Space (funnel and Proving Grounds) beats timeline 2's
+  wave 1 on roughly half of seeds, passive alone almost never; timeline 1 stays a loss.
+  *(defaults, 255)* Industrial Policy ×1.25 at 17,500 and Robotic Shipwrights ×1.25 at
+  24,000; Fire Control moved to 17,500. 255's fresh read (seeds 4013-4024): passive 0 of 12
+  in both timelines; the investor 9 of 12 in timeline 2, and 1 of 12 in timeline 1 (open for
+  Matt: "stays a loss").
 - **Earth ship tech (Matt, Dec 4; 250; [rules/scouts.md](../rules/scouts.md)).** A
   combat-strength multiplier for human ships, mirroring Swarm intel's: a few Space-track
   Earth Tech rows each give a placeholder +10%. Space becomes the combat track; the rows sit

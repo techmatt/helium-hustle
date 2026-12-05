@@ -16,11 +16,14 @@ natively, with a save written:
   still played live in the page (`gameAtQuest`, `web/src/autoplay.ts`).
 - **for each named checkpoint** in `configs/sim/checkpoints.json`: a moment in that same
   career (`when`: the first moment of run `run` or a later one, or with `project_unfunded`
-  the first at which that project is open with nothing paid) and its **overrides**, a list
-  of cheat actions (`Action::Cheat`'s JSON) applied to the save. The debug menu lists it
-  under *Start from* (Cheats on). `run3_telescope` ("Telescope opens") is the moment the
-  Telescope opens (the first run from 3 on in which it does), holding what the runs
-  before left, with the Telescope's four costs overridden.
+  the first at which that project is open with nothing paid, or with `finishes` the first
+  moment that project is open in the run that completes it, whichever run that is) and its
+  **overrides**, a list of cheat actions (`Action::Cheat`'s JSON) applied to the save. The
+  debug menu lists it under *Start from* (Cheats on). `telescope_run` ("Telescope run";
+  `run3_telescope` before 255, Matt's P1 ruling, [rulings/sim-players.md](rulings/sim-players.md))
+  is the first moment the Telescope is open in the run that finishes it (run 5's first day
+  on the committed seed in 255), holding what the runs before left (its funding so far
+  included: the Telescope is global), with the Telescope's four costs overridden.
 
 An override changes that one game only: it is a cheat in the game's own state and action
 list (`project_costs` sets `GameState::cost_overrides`, docs/rules/README.md, *Cheats*), so
@@ -76,7 +79,7 @@ logs (rules revision, checkpoint, each run's days and credits earned, quests com
 the last snapshot had paid into each project), so the log a prompt means is one read.
 
 ```
-cargo run --release -p hh-sim -- checkpoints vs run3_telescope LOG.jsonl
+cargo run --release -p hh-sim -- checkpoints vs telescope_run LOG.jsonl
 ```
 
 plays the skilled player (the generalist) on from the checkpoint file (the same state, so

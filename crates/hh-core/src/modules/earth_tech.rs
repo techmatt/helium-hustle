@@ -222,19 +222,6 @@ pub fn ship_track(ship: &str) -> Option<&'static str> {
         .map(|t| t.track.as_str())
 }
 
-/// The types open now (`open_ships`), each with its production draw multiplier (236): its
-/// track's `battle::fleet::track_mult`, 1 for a start type.
-pub fn ship_draw(g: &GameState) -> Vec<(String, Fx)> {
-    let cfg = &crate::battle::shipped().cfg;
-    open_ships(g)
-        .into_iter()
-        .map(|s| {
-            let m = ship_track(&s).map_or(Fx::ONE, |t| crate::battle::fleet::track_mult(cfg, points(g, t)));
-            (s, m)
-        })
-        .collect()
-}
-
 /// Adds `v` to `track`; what was sent (`made`, not the passive growth) also counts
 /// toward the timeline's Earth Tech made.
 fn grow(g: &mut GameState, track: &str, v: Fx, made: bool) {

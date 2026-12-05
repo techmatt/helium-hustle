@@ -162,7 +162,7 @@ Accepted for now (Matt, 199 and 200); not to be chased without a new ruling.
   to fill; 207's reads), more than a quarter later than before the Telescope's 207 costs.
 - **The Nationalist's career researches Propellant Synthesis but never builds the
   simulations line** (200): its run 3 finishes the Telescope without it. From
-  `run3_telescope`, made by the Nationalist career, run 3 builds the line.
+  `run3_telescope`, run 3 built the line (stored as `telescope_run`, run 3's; 255 moved it).
 - **Goal growth looks one chain ahead** (199): it starts on a searched day, not when the
   model says the credit engine is big enough; the career score now picks that day by what
   the run after pays.
@@ -170,7 +170,7 @@ Accepted for now (Matt, 199 and 200); not to be chased without a new ruling.
 ## Reading what it found
 
 ```
-cargo run --release -p hh-sim -- strategy read run3_telescope --seeds 8 --first-seed 101 --reference
+cargo run --release -p hh-sim -- strategy read telescope_run --seeds 8 --first-seed 101 --reference
 ```
 
 plays the stored strategies on seeds the search did not see (it warns when one is the

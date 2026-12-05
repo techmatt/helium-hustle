@@ -127,10 +127,9 @@ pub fn apply(r: &Rules, g: &mut GameState, c: &Cheat) -> Result<(), String> {
             let Some(d) = g.saga.timeline.as_ref().map(|t| t.day) else {
                 return Err("cheat: warships need a timeline (Act 2)".into());
             };
-            let open: Vec<(String, Fx)> = every.into_iter().map(|s| (s, Fx::ONE)).collect();
             let mut ships = Vec::new();
             for _ in 0..*count {
-                let kind = crate::battle::fleet::draw(cfg, &open, g.stream(crate::battle::fleet::WARSHIPS)).expect("a start type draws");
+                let kind = crate::battle::fleet::draw(cfg, &every, g.stream(crate::battle::fleet::WARSHIPS)).expect("a start type draws");
                 let hull = crate::modules::arrival::full_hull(&kind);
                 let home = crate::modules::scouts::HOME;
                 ships.push(crate::state::Warship { kind, from: home, at: home, depart: d, land: d, target: None, hull });

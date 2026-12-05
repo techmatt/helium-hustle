@@ -73,7 +73,7 @@ pub const USAGE: &str = "usage:
                                                    the sim players on the log's game, beside the human
   hh-sim checkpoints make [--seed S | --find FIRST..LAST] [--dir D] [--root R]
                                                    debug checkpoints (docs/checkpoints.md): the skilled player's (the generalist's) career on one seed, a save as each Act 1 quest starts
-                                                   and each named one (run3_telescope), written to D (default web/public/checkpoints under R, default .); --find: the first seed whose arc completes with every named one due
+                                                   and each named one (telescope_run), written to D (default web/public/checkpoints under R, default .); --find: the first seed whose arc completes with every named one due
   hh-sim checkpoints vs ID [LOG.jsonl] [--days N] [--every D] [--project P] [--dir D] [--agent SPEC] [--dump FILE]
                                                    the skilled player from checkpoint ID, beside a play log started from it: what each paid of the project's costs, and credits earned, by day
   hh-sim strategy search START [--seeds N] [--first-seed S] [--runs N] [--axis K] [--threads T] [--write] [--file F] [--key K] [--other F] [--shortlist N] [--run-only] [--warm] [--extend] [--try RUN=JSON] [--content DIR]

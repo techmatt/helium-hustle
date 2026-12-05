@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **86** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **87** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -82,13 +82,13 @@ the page of the module that takes them (`crates/hh-core/src/action.rs` has them 
 
 `content/*.json`, embedded in `hh-core`: resources (17), buildings (20), commands (26),
 research (25), events (34: nineteen the quest chain, three side quests), projects (14),
-achievements (6), rivals (4), Earth Tech upgrades (31, `earth_tech*.json`), the Cortex
+achievements (6), rivals (4), Earth Tech upgrades (33, `earth_tech*.json`), the Cortex
 (`cortex*.json`), the UI's nav tiles (`nav.json`, 19: when each panel's tile
-shows; display only) and the acts (`acts.json`, 5: each act's name and the chain quest it opens with,
-[events.md](events.md); shown in Story, and the act reached gates repelling the swarm,
-`timeline::REPEL_FROM_ACT`, [timeline.md](timeline.md)). Each beat's status: [../arc.md](../arc.md). Ids are unique across all files but `nav.json`, whose ids are panel names.
+shows; display only) and the acts (`acts.json`, 5: each act's name and opening chain quest,
+[events.md](events.md); shown in Story; the act reached gates repelling the swarm,
+`timeline::REPEL_FROM_ACT`). Each beat's status: [../arc.md](../arc.md). Ids are unique across all files but `nav.json`, whose ids are panel names.
 `messages.json` holds UI prose the view carries (display only; ids in `content::MESSAGES`).
-Buildings resolve in file order; quests chain in file order. `content/prose.md` is not
+Buildings resolve and quests chain in file order. `content/prose.md` is not
 content: every player-facing string, from `scripts/prose.py` (forms: its `--help`).
 
 Content ids fixed in code (`const`s in `hh-core`), by page: [economy.md](economy.md) the
@@ -141,6 +141,7 @@ on demand, never stored (`modifiers.rs`; `modifier_sources` names them).
 | `ideology_cross_mult` | Earth Tech (Unity: ×0) | Fund's cross-penalty on the other axes |
 | `credit_income_mult` | Fringe Dividends | Every credit the rules pay |
 | `earth_industry_mult` | Earth Tech (Total Mobilization) | Earth's warship points a year |
+| `earth_industry_growth_mult` | Earth Tech (Industry growth rows) | Earth industry's growth a year |
 | `warship_strength_mult` | Earth Tech (ship tech) | human ships' hull and fire |
 | `science_output_mult` | Deep Space Telescope (global), Cortex, Earth Tech | Research Lab output |
 | `nationalist_growth_mult` | Deep Space Telescope (global) | a Fund Nationalist's push to its own axis |
@@ -176,11 +177,11 @@ absent while empty; a debug checkpoint's override, [checkpoints.md](../checkpoin
 other resource the Resources panel shows (but land, processors and boredom) and takes 10
 a day off boredom, down to 0 (`cheat::tick`, after boredom grows). The **debug timeline**
 (232; each needs a timeline and sets `accelerated`): **warships** adds `count` ships drawn from every
-type (production's draw, every multiplier 1) at full hull (and `scouts_seen`, for the Space screen), and **to arrival** moves the calendar to the arrival's eve.
+type (production's draw) at full hull (and `scouts_seen`, for the Space screen), and **to arrival** moves the calendar to the arrival's eve.
 Its numbers are debug constants in
 `cheat.rs`, not config; the UI offers it only while Cheats are on. Any cheat sets the
-state's `cheated` mark for good (absent from an honest game's JSON; the UI shows it only
-in the debug info, not the bottom bar); no rule reads it.
+state's `cheated` mark for good (absent from an honest game's JSON; shown only in the
+debug info); no rule reads it.
 
 Two cheats are **accelerators**, debug-only, for zooming a career through the arc
 ([simulator.md](../simulator.md#accelerators)). **Boost** sets the career's factors (1 is

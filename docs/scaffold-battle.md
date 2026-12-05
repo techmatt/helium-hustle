@@ -17,9 +17,11 @@ Rules: [rules/scouts.md](rules/scouts.md). `S.` is `modules.scouts.params.`; the
   starts on its first day with `n = 0` until the first wave, so its fill then is
   `S.concern_start + 365 · S.concern_per_day · (S.first_year − start_year) / S.concern_max`
   with no Nationalist rank.
-- **Fleet.** `K = S.ship_points_per_year + S.ship_points_per_track · P` ship points a year of
-  Earth industry, `P` the Industry track's points; the output is `K·f(t)`. With `c` the drawn ships' mean cost, at a
-  full bar `r = K / c` ships a year; each takes `b = warships.build_days / 365` years (250),
+- **Fleet.** `K(y) = S.industry_base + S.industry_growth · y` ship points a year of Earth
+  industry in calendar year `y` since 2100 (255; growth rows steepen it from the day reached,
+  Total Mobilization multiplies it), the same in every timeline; the output is `K·f(t)`. With
+  `c` the drawn ships' mean cost, at a full bar `r = K / c` ships a year; each takes
+  `b = warships.build_days / 365` years, its type's (255),
   so `N(t) ≈ ⌊r·(t − b)⌋`; timeline 1's ramp costs `r·(1 − S.concern_start)·t_full / 2` ships.
 - **Fire.** A ship's hull a year on a lone scout: `D = 365 · S.fight_seconds_per_day · cs ·
   d̄`, `cs` the combat strength (× ship tech, 250), `d̄` drawn ships' mean attack strength over targets ×

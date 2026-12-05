@@ -161,8 +161,8 @@ pub struct Waves {
 }
 
 /// Earth's production draw (236): each new ship is drawn from the types open, type `t`
-/// with weight `weight[t] × (1 + track_boost × its track's Earth Tech points) / cost[t]`,
-/// so cheap ships come more often and a track's own ships more often as it advances.
+/// with weight `weight[t] / cost[t]`, so cheap ships come more often (255: no track boost;
+/// each unlock still crowds out the start's pair by joining the pool).
 /// Every weight is a placeholder (`placeholder` must say so).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -171,9 +171,6 @@ pub struct Draw {
     pub placeholder: bool,
     /// Each ship type's base weight (every type keyed; 0 never draws it).
     pub weight: BTreeMap<String, Fx>,
-    /// Added to a type's multiplier per point of the Earth Tech track that opens it (the
-    /// start's types have no track, so each unlock's ships crowd them out).
-    pub track_boost: Fx,
 }
 
 /// Counters (238): each of humanity's ship types does `table[ship][enemy]` times its damage
@@ -262,9 +259,9 @@ pub struct BattleConfig {
 #[serde(deny_unknown_fields)]
 pub struct Warships {
     pub combat_strength: Fx,
-    /// Calendar days every ship takes to build (250: one build time for every type, the
-    /// cost separating them; `fleet::yard_day`). A placeholder.
-    pub build_days: u32,
+    /// Calendar days each ship type takes to build (255: one per type, small ships quicker
+    /// than big; every type keyed; `fleet::yard_day`). Placeholders.
+    pub build_days: BTreeMap<String, u32>,
     /// The types open from the start.
     pub start: Vec<String>,
     pub draw: Draw,
@@ -414,17 +411,15 @@ impl BattleConfig {
         if self.warships.start.iter().all(|t| draw.weight.get(t).is_none_or(|w| *w <= Fx::ZERO)) {
             errors.push("warships.draw.weight: a start type needs a weight above zero".into());
         }
-        if draw.track_boost < Fx::ZERO {
-            errors.push("warships.draw.track_boost: at least zero".into());
-        }
         if self.ships.iter().any(|s| s.cost <= Fx::ZERO) {
             errors.push("ships: every cost above zero".into());
         }
         if self.warships.combat_strength <= Fx::ZERO {
             errors.push("warships.combat_strength: must be positive".into());
         }
-        if self.warships.build_days == 0 {
-            errors.push("warships.build_days: must be positive".into());
+        let bd = &self.warships.build_days;
+        if bd.len() != self.ships.len() || self.ships.iter().any(|s| bd.get(&s.id).is_none_or(|d| *d == 0)) {
+            errors.push("warships.build_days: every ship type keyed once, each positive".into());
         }
         let co = &self.counters;
         if !co.placeholder {

@@ -18,11 +18,12 @@ use crate::{agents, live, load_config, usage, Fail, BASELINE};
 
 pub const USAGE: &str = "\
   hh-sim timelines [--seed S] [--timelines N] [--player casual|medium|skilled|expert] [--ideology AXIS|none]
-                   [--max-ticks T] [--config F] [--json] [--earth-tech PERCENT,PG]
+                   [--max-ticks T] [--config F] [--json] [--earth-tech PERCENT,PG[,TRACK+TRACK]]
                                                    a career from a new game through N timelines (default 3): each fall's
                                                    calendar, runs, credits, investment, arrival battle and the records after;
                                                    --earth-tech: in Act 2 the player also sends PERCENT of its science and
-                                                   keeps PG Proving Grounds (246's read: can it triple Earth's own science?)
+                                                   keeps PG Proving Grounds (246's read: can it triple Earth's own science?);
+                                                   with tracks (255: industry+space), it ticks them, so what it sends goes there
 ";
 
 /// One fall, as the command prints it.
@@ -146,8 +147,17 @@ struct Falls {
     /// The last tick's end: timelines ended, retirements, the Cortex setup and Insight (a
     /// voluntary retirement is an action between ticks, so it shows at the next tick's start).
     last: (u32, u32, hh_core::state::CortexSetup, Fx),
-    /// `--earth-tech`: the funnel's percent and the Proving Grounds kept.
-    send: Option<(u32, u32)>,
+    /// `--earth-tech`: the funnel's percent, the Proving Grounds kept and the tracks ticked.
+    send: Option<Send>,
+}
+
+/// The `--earth-tech` knob's setting (player strategy): the funnel's percent, the Proving
+/// Grounds kept and the tracks ticked (none: what it sends spreads over every open track).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Send {
+    pub percent: u32,
+    pub pg: u32,
+    pub ticks: Vec<String>,
 }
 
 impl Falls {
@@ -170,11 +180,28 @@ impl Falls {
 }
 
 /// The `--earth-tech` knob (player strategy, 246): while Earth Tech runs, the funnel at
-/// `percent` and up to `pg` Proving Grounds (its Charter first, land as needed).
-fn send_earth_tech(s: &mut Session, percent: u32, pg: u32) {
+/// `percent`, up to `pg` Proving Grounds (its Charter first, land as needed) and, 255, the
+/// `ticks` tracks ticked once open.
+fn send_earth_tech(s: &mut Session, send: &Send) {
     use hh_core::Action;
+    let (percent, pg) = (send.percent, send.pg);
     if !hh_core::modules::earth_tech::active(&s.state) {
         return;
+    }
+    for t in &send.ticks {
+        if !s.state.saga.earth_tech.ticked.contains(t) {
+            // A locked track is refused; ticked once it opens.
+            let _ = s.apply(&Action::SetEarthTechTrack { track: t.clone(), on: true });
+        }
+    }
+    // 255: a "Pick one" branch reached holds its track's later rows until picked, and no
+    // sim player picks; the sending player takes each waiting branch's first part (free).
+    for t in &hh_core::content::content().earth_tech {
+        if hh_core::modules::earth_tech::waiting(&s.state, t) {
+            if let Some(part) = t.parts.iter().flatten().next() {
+                let _ = s.apply(&Action::EarthTechPick { upgrade: t.id.clone(), part: part.id.clone() });
+            }
+        }
     }
     if s.state.saga.earth_tech.funnel != percent {
         // A percent off the funnel's step is refused at parse time (248).
@@ -213,8 +240,8 @@ impl Watch for Falls {
             self.earth_tech.control_peak = self.earth_tech.control_peak.max(self.earth_tech.control);
             let pg = s.state.run.buildings.get("proving_grounds").map_or(0, |h| h.owned);
             self.earth_tech.proving_grounds_peak = self.earth_tech.proving_grounds_peak.max(pg);
-            if let Some((percent, pg)) = self.send {
-                send_earth_tech(s, percent, pg);
+            if let Some(send) = &self.send {
+                send_earth_tech(s, send);
             }
         }
         s.advance(1);
@@ -302,7 +329,7 @@ pub fn career_sending(
     spec: &str,
     want: u32,
     max_ticks: u64,
-    send: Option<(u32, u32)>,
+    send: Option<Send>,
 ) -> Result<Career, String> {
     #[cfg(not(target_arch = "wasm32"))]
     let start = std::time::Instant::now();
@@ -348,15 +375,20 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             "--earth-tech" => {
                 let v = val()?;
                 let bad = || Fail::Usage(format!("--earth-tech: PERCENT,PG, not {v}"));
-                let (p, n) = v.split_once(',').ok_or_else(bad)?;
-                send = Some((p.parse().map_err(|_| bad())?, n.parse().map_err(|_| bad())?));
+                let mut parts = v.split(',');
+                let (Some(p), Some(n)) = (parts.next(), parts.next()) else { return Err(bad()) };
+                let ticks = parts.next().map_or(Vec::new(), |t| t.split('+').map(str::to_string).collect());
+                if parts.next().is_some() || ticks.iter().any(|t| hh_core::content::content().earth_tech_tracks.iter().all(|x| &x.id != t)) {
+                    return Err(bad());
+                }
+                send = Some(Send { percent: p.parse().map_err(|_| bad())?, pg: n.parse().map_err(|_| bad())?, ticks });
             }
             "help" | "--help" => return Ok(USAGE.into()),
             s => return usage(format!("timelines: unknown argument {s}")),
         }
     }
     let config = load_config(&config)?;
-    if let Some((p, _)) = send {
+    if let Some(p) = send.as_ref().map(|s| s.percent) {
         // The funnel moves in its steps: 25 with steps of 10 would be refused and read as 0%.
         let step = config.module("earth_tech").map_or(1, |m| m.int("funnel_step").max(1)) as u32;
         if p > 100 || p % step != 0 {
@@ -368,7 +400,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         // The sending player saves for the Proving Grounds Charter first (248).
         spec.push_str(if spec.contains(':') { ",charter=1" } else { ":charter=1" });
     }
-    let c = career_sending(&config, seed, &spec, want, max_ticks, send).map_err(Fail::Check)?;
+    let c = career_sending(&config, seed, &spec, want, max_ticks, send.clone()).map_err(Fail::Check)?;
     if json {
         return Ok(serde_json::to_string_pretty(&c).expect("serializes"));
     }
@@ -433,7 +465,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             et.join(", "),
             if f.earth_tech.intervened { "the player intervened (funnel, a tick or Proving Grounds)" } else { "passive alone" }
         );
-        if let Some((_, want)) = send.filter(|&(_, n)| f.earth_tech.proving_grounds_peak < n) {
+        if let Some(want) = send.as_ref().map(|s| s.pg).filter(|&n| f.earth_tech.proving_grounds_peak < n) {
             // 248: the knob drops refused buys; a shortfall all timeline is a read's caveat.
             let _ = writeln!(
                 t,

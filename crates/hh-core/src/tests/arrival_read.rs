@@ -68,7 +68,7 @@ fn read() {
     // the start's two (`start`), or every type but the healers, Tender and Ark (`noheal`).
     let types = std::env::var("TYPES").unwrap_or_else(|_| "all".into());
     let cfg = &crate::battle::shipped().cfg;
-    let open: Vec<(String, Fx)> = cfg
+    let open: Vec<String> = cfg
         .ships
         .iter()
         .map(|s| s.id.clone())
@@ -77,7 +77,6 @@ fn read() {
             "noheal" => id != "tender" && id != "ark",
             _ => true,
         })
-        .map(|id| (id, Fx::ONE))
         .collect();
     for n in list("SIZES", "10,20,40,80,120,160") {
         for &seed in &seeds {

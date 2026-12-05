@@ -108,7 +108,7 @@ fn the_fleet_follows_its_closed_form() {
     // 250: below a ship's day's draw, one keel at a time takes every point, so the ships
     // finished cost the points made less those in the keel still building (and the few
     // banked before a keel is laid), and none took under the build time.
-    let build = r.cfg.warships.build_days;
+    let build = crate::battle::fleet::build_days(&r.cfg, "picket").min(crate::battle::fleet::build_days(&r.cfg, "cutter"));
     let cost = |id: &str| r.cfg.ship(id).unwrap().cost;
     let paid: Fx = f.ships.iter().map(|s| cost(&s.ship)).sum();
     assert!(f.building.len() <= 1, "one keel at a time");
@@ -137,14 +137,33 @@ fn the_fleet_follows_its_closed_form() {
     assert!(g.ships.iter().all(|s| input.unlocked.contains(&s.ship)));
 }
 
-/// 250: every ship takes the build time; production three Pickets' day's draw a day keeps
-/// three keels building at once, each finishing `build_days` after it was laid; production
-/// short of one keel's draw builds one ship slower, taking every point.
+/// 255: each type its own build time, every small ship quicker than every big one, so a
+/// small and a big keel fed in full show different ETAs.
+#[test]
+fn small_ships_build_quicker_than_big() {
+    use crate::battle::fleet::{build_days, keel_etas, keel_rate};
+    let r = rules();
+    let days = |size: Size| r.cfg.ships.iter().filter(move |s| s.size == size && s.id != "aegis").map(|s| build_days(&r.cfg, &s.id));
+    let (small_max, big_min) = (days(Size::Small).max().unwrap(), days(Size::Big).min().unwrap());
+    assert!(small_max < big_min, "small at most {small_max} days, big at least {big_min}");
+    let keels = vec![
+        crate::state::Keel { kind: "picket".into(), laid: 0, done: Fx::ZERO },
+        crate::state::Keel { kind: "dreadnought".into(), laid: 0, done: Fx::ZERO },
+    ];
+    let rate = keel_rate(&r.cfg, "picket") + keel_rate(&r.cfg, "dreadnought");
+    let etas = keel_etas(&r.cfg, &keels, Fx::ZERO, rate);
+    let (small, big) = (etas[0].1.unwrap(), etas[1].1.unwrap());
+    assert!(small + 100 < big, "Picket {small} days, Dreadnought {big}");
+}
+
+/// 250: a ship takes its build time; production three Pickets' day's draw a day keeps
+/// three keels building at once, each finishing its `build_days` after it was laid;
+/// production short of one keel's draw builds one ship slower, taking every point.
 #[test]
 fn keels_share_production_and_take_the_build_time() {
     use crate::battle::fleet::{keel_etas, keel_rate, yard_day};
     let r = rules();
-    let build = u64::from(r.cfg.warships.build_days);
+    let build = u64::from(crate::battle::fleet::build_days(&r.cfg, "picket"));
     let rate = keel_rate(&r.cfg, "picket");
     let (mut bank, mut building, mut next) = (Fx::ZERO, Vec::new(), None);
     let mut finished = Vec::new();

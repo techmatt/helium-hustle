@@ -19,7 +19,6 @@ use std::collections::BTreeMap;
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
 use crate::battle;
 use crate::config::ModuleConfig;
-use crate::content::content;
 use crate::fx::Fx;
 use crate::rules::Rules;
 use crate::state::{GameState, Point, Scout, ScoutGone, Swarm, Timeline, Warship};
@@ -72,8 +71,8 @@ pub static DEF: ModuleDef = ModuleDef {
             param("concern_per_day", K::Fx, Some(("0", "1000000")), "Earth concern added each day once the bar runs"),
             param("concern_per_rank", K::FxMap, Some(("0", "1000000")), "Earth concern added a day per positive rank of each named ideology axis"),
             param("concern_per_scout_day", K::Fx, Some(("0", "1000000")), "Earth concern each scout alive adds a day"),
-            param("ship_points_per_year", K::Fx, Some(("0", "1000000000")), "Earth industry's ship points a year, before its Earth Tech (warship output is this times concern's fill)"),
-            param("ship_points_per_track", K::FxMap, Some(("0", "1000000")), "ship points a year added per point of each named Earth Tech track (Earth industry)"),
+            param("industry_base", K::Fx, Some(("0", "1000000000")), "Earth industry's ship points a year at 2100's start, before multipliers (warship output is industry times concern's fill)"),
+            param("industry_growth", K::Fx, Some(("0", "1000000000")), "ship points a year Earth industry gains each calendar year from 2100, before growth rows (by the calendar: a year's industry is the same in every timeline)"),
             param("fight_seconds_per_day", K::Fx, Some(("0", "86400")), "a calendar day at a scout's point is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second)"),
             param("travel_per_speed", K::Fx, Some(("0.000001", "1000000")), "field units a calendar day per unit of a unit's battle speed"),
         ],
@@ -107,8 +106,8 @@ pub struct Params {
     pub concern_per_day: Fx,
     pub concern_per_rank: BTreeMap<String, Fx>,
     pub concern_per_scout_day: Fx,
-    pub ship_points_per_year: Fx,
-    pub ship_points_per_track: BTreeMap<String, Fx>,
+    pub industry_base: Fx,
+    pub industry_growth: Fx,
     pub fight_seconds_per_day: Fx,
     pub travel_per_speed: Fx,
 }
@@ -140,8 +139,8 @@ impl Params {
             concern_per_day: mc.fx("concern_per_day"),
             concern_per_rank: mc.fx_map("concern_per_rank"),
             concern_per_scout_day: mc.fx("concern_per_scout_day"),
-            ship_points_per_year: mc.fx("ship_points_per_year"),
-            ship_points_per_track: mc.fx_map("ship_points_per_track"),
+            industry_base: mc.fx("industry_base"),
+            industry_growth: mc.fx("industry_growth"),
             fight_seconds_per_day: mc.fx("fight_seconds_per_day"),
             travel_per_speed: mc.fx("travel_per_speed"),
         };
@@ -171,9 +170,6 @@ impl Params {
         if p.concern_per_rank.keys().any(|k| !crate::content::AXES.contains(&k.as_str())) {
             errors.push("concern_per_rank names an unknown ideology axis");
         }
-        if p.ship_points_per_track.keys().any(|k| content().earth_tech_tracks.iter().all(|t| &t.id != k)) {
-            errors.push("ship_points_per_track names an unknown Earth Tech track");
-        }
         if errors.is_empty() {
             Ok(p)
         } else {
@@ -187,6 +183,11 @@ impl Params {
 /// `concern_start`; timeline 1's waits for its first scout.
 pub fn timeline_start(r: &Rules, t: &mut Timeline) {
     t.swarm = Swarm { next_wave: super::timeline::day_of_year(r, r.p.scouts.first_year), ..Swarm::default() };
+    // Earth industry (255) by the calendar: the timeline's first day's, no growth row yet.
+    let p = &r.p.scouts;
+    t.swarm.industry = p.industry_base.saturating_add(p.industry_growth * years(r, t.day));
+    t.swarm.industry_day = t.day;
+    t.swarm.industry_growth = Fx::ONE;
     if t.number > 1 {
         start_concern(r, &mut t.swarm, t.day);
     }
@@ -220,8 +221,9 @@ pub enum Term {
     Rank { axis: String, rank: i64 },
     /// The scouts here (some).
     Scouts(usize),
-    /// An Earth Tech track's points.
-    Track(String),
+    /// Earth industry's growth since 2100 (255) over these calendar years (the growth rows'
+    /// multipliers in force through them included in its amount).
+    Growth(Fx),
 }
 
 /// The terms of `concern_per_day`: the base, each axis at a rank above 0, and the scouts
@@ -241,15 +243,37 @@ pub fn concern_terms(r: &Rules, g: &GameState, sw: &Swarm) -> Vec<(Term, Fx)> {
     out
 }
 
-/// The terms of Earth industry a year before `earth_industry_mult`: the base and each
-/// track's points.
-pub fn industry_terms(r: &Rules, g: &GameState) -> Vec<(Term, Fx)> {
-    let p = &r.p.scouts;
-    let mut out = vec![(Term::Base, p.ship_points_per_year)];
-    for (track, per) in &p.ship_points_per_track {
-        out.push((Term::Track(track.clone()), super::earth_tech::points(g, track) * *per));
+/// Calendar years since 2100 at calendar day `day`.
+fn years(r: &Rules, day: u64) -> Fx {
+    Fx::from_int(day as i64).mul_ratio(1, r.p.economy.days_per_year)
+}
+
+/// Earth industry a year on calendar day `day` before its level multipliers (255): the
+/// figure banked on `sw.industry_day`, plus `industry_growth` times the growth multiplier in
+/// force since then, a year. So, piecewise, `industry_base + Σ industry_growth × growth
+/// multiplier × years in each stretch`.
+pub fn industry_before_levels(r: &Rules, sw: &Swarm, day: u64) -> Fx {
+    let since = years(r, day.saturating_sub(sw.industry_day));
+    sw.industry.saturating_add(r.p.scouts.industry_growth * sw.industry_growth * since)
+}
+
+/// Growth rows (255): when `earth_industry_growth_mult` (`growth`, the product of those
+/// held) differs from the multiplier in force, Earth industry up to day `d` is banked and
+/// the new multiplier runs from `d`. No jump: only the growth from `d` on changes.
+fn sync_growth(r: &Rules, sw: &mut Swarm, growth: Fx, d: u64) {
+    if growth != sw.industry_growth {
+        sw.industry = industry_before_levels(r, sw, d);
+        sw.industry_day = d;
+        sw.industry_growth = growth;
     }
-    out
+}
+
+/// The terms of Earth industry a year on day `day` before its level multipliers: the base
+/// and the growth over the calendar years since 2100.
+pub fn industry_terms(r: &Rules, sw: &Swarm, day: u64) -> Vec<(Term, Fx)> {
+    let p = &r.p.scouts;
+    let growth = industry_before_levels(r, sw, day) - p.industry_base;
+    vec![(Term::Base, p.industry_base), (Term::Growth(years(r, day)), growth)]
 }
 
 /// Earth's warship output a year now: Earth industry (`points_per_year`) times the bar's
@@ -288,12 +312,12 @@ pub fn strength(r: &Rules, rank: u32) -> Fx {
     r.p.scouts.intel_rank_mult.pow_int(i64::from(rank)).unwrap_or(Fx::MAX)
 }
 
-/// Earth industry's ship points a year now, before concern: `ship_points_per_year` plus,
-/// per named Earth Tech track, its points this timeline times `ship_points_per_track`, all
-/// times `earth_industry_mult` (248: Industry's capstone).
+/// Earth industry's ship points a year now, before concern (255): its calendar curve
+/// (`industry_before_levels`) times the level multipliers, `earth_industry_mult` (248:
+/// Industry's capstone), at once. 0 with no timeline.
 pub fn points_per_year(r: &Rules, g: &GameState) -> Fx {
-    let k = industry_terms(r, g).iter().fold(Fx::ZERO, |k, (_, x)| k.saturating_add(*x));
-    k * crate::modifiers::modifier(r, g, "earth_industry_mult")
+    let Some(t) = g.saga.timeline.as_ref() else { return Fx::ZERO };
+    industry_before_levels(r, &t.swarm, t.day) * crate::modifiers::modifier(r, g, "earth_industry_mult")
 }
 
 /// Earth ship tech (250): the multiplier on human ships' hull and fire, the product of the
@@ -434,6 +458,8 @@ pub fn escape_days(r: &Rules) -> u64 {
 pub fn day(r: &Rules, g: &mut GameState) {
     let Some(t) = g.saga.timeline.as_ref() else { return };
     let (d, arrival, number) = (t.day, t.arrival, t.number);
+    let growth = crate::modifiers::modifier(r, g, "earth_industry_growth_mult");
+    sync_growth(r, &mut g.saga.timeline.as_mut().expect("checked").swarm, growth, d);
     let k = points_per_year(r, g);
     let mut sw = std::mem::take(&mut g.saga.timeline.as_mut().expect("checked").swarm);
     let p = &r.p.scouts;
@@ -459,7 +485,7 @@ pub fn day(r: &Rules, g: &mut GameState) {
     // yards; each ship finished joins the fleet at Earth.
     if sw.concern_since.is_some() {
         sw.points = sw.points.saturating_add((k * fill(r, &sw)).mul_ratio(1, r.p.economy.days_per_year));
-        let open = super::earth_tech::ship_draw(g);
+        let open = super::earth_tech::open_ships(g);
         let Swarm { points, building, next, .. } = &mut sw;
         let done = battle::fleet::yard_day(cfg, points, building, next, d, || {
             battle::fleet::draw(cfg, &open, g.stream(battle::fleet::WARSHIPS))

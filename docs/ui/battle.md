@@ -104,8 +104,8 @@ the **Surveyor** (hull 800, speed 180, bigger, orange, a second ring). Waves 1 a
 `battle::fleet::build_fleet(cfg, {industry, combat_strength, days, unlocked, seed})`.
 
 - **Points and yards** (250): industry `I` a day goes to the game's yards
-  (`fleet::yard_day`, [rules/scouts.md](../rules/scouts.md), *Production*): every ship takes
-  `warships.build_days`, drawing its cost over that a day; a keel is laid while the unspent
+  (`fleet::yard_day`, [rules/scouts.md](../rules/scouts.md), *Production*): each type takes
+  its own `warships.build_days` (255), drawing its cost over that a day; a keel is laid while the unspent
   points cover the next ship's day's draw. More industry, more ships at once; no yard count.
 - **Ships**: each drawn by production's draw (every multiplier 1 here), from `seed`'s
   `warships` stream; each joins the day it is paid in full. Ships are listed as they join, so

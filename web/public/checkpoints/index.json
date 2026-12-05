@@ -1,6 +1,6 @@
 [
   {
-    "config_hash": "a387ca5288675b56",
+    "config_hash": "29d29a46ef58ed0f",
     "day": 0,
     "format": "hh-checkpoint/1",
     "id": "qpower_boot_sequence",
@@ -9,13 +9,13 @@
     "overrides": [],
     "player": "generalist:commit=1",
     "quest": "qpower_boot_sequence",
-    "rules_revision": 86,
+    "rules_revision": 87,
     "run": 1,
     "seed": "193059",
     "tick": 0
   },
   {
-    "config_hash": "a387ca5288675b56",
+    "config_hash": "29d29a46ef58ed0f",
     "day": 61,
     "format": "hh-checkpoint/1",
     "id": "qfirst_shipment",
@@ -24,13 +24,13 @@
     "overrides": [],
     "player": "generalist:commit=1",
     "quest": "qfirst_shipment",
-    "rules_revision": 86,
+    "rules_revision": 87,
     "run": 1,
     "seed": "193059",
     "tick": 61
   },
   {
-    "config_hash": "a387ca5288675b56",
+    "config_hash": "29d29a46ef58ed0f",
     "day": 210,
     "format": "hh-checkpoint/1",
     "id": "qfull_load",
@@ -39,13 +39,13 @@
     "overrides": [],
     "player": "generalist:commit=1",
     "quest": "qfull_load",
-    "rules_revision": 86,
+    "rules_revision": 87,
     "run": 1,
     "seed": "193059",
     "tick": 210
   },
   {
-    "config_hash": "a387ca5288675b56",
+    "config_hash": "29d29a46ef58ed0f",
     "day": 467,
     "format": "hh-checkpoint/1",
     "id": "qtrade",
@@ -54,13 +54,13 @@
     "overrides": [],
     "player": "generalist:commit=1",
     "quest": "qtrade",
-    "rules_revision": 86,
+    "rules_revision": 87,
     "run": 1,
     "seed": "193059",
     "tick": 467
   },
   {
-    "config_hash": "a387ca5288675b56",
+    "config_hash": "29d29a46ef58ed0f",
     "day": 818,
     "format": "hh-checkpoint/1",
     "id": "qa_voice",
@@ -69,13 +69,13 @@
     "overrides": [],
     "player": "generalist:commit=1",
     "quest": "qa_voice",
-    "rules_revision": 86,
+    "rules_revision": 87,
     "run": 1,
     "seed": "193059",
     "tick": 818
   },
   {
-    "config_hash": "a387ca5288675b56",
+    "config_hash": "29d29a46ef58ed0f",
     "day": 1016,
     "format": "hh-checkpoint/1",
     "id": "qdeep_space_telescope",
@@ -84,17 +84,32 @@
     "overrides": [],
     "player": "generalist:commit=1",
     "quest": "qdeep_space_telescope",
-    "rules_revision": 86,
+    "rules_revision": 87,
     "run": 3,
     "seed": "193059",
     "tick": 3419
   },
   {
-    "config_hash": "a387ca5288675b56",
-    "day": 1016,
+    "config_hash": "29d29a46ef58ed0f",
+    "day": 841,
     "format": "hh-checkpoint/1",
-    "id": "run3_telescope",
-    "name": "Telescope opens",
+    "id": "qcountdown",
+    "name": "2.1 — The Countdown",
+    "named": false,
+    "overrides": [],
+    "player": "generalist:commit=1",
+    "quest": "qcountdown",
+    "rules_revision": 87,
+    "run": 5,
+    "seed": "193059",
+    "tick": 5480
+  },
+  {
+    "config_hash": "29d29a46ef58ed0f",
+    "day": 0,
+    "format": "hh-checkpoint/1",
+    "id": "telescope_run",
+    "name": "Telescope run",
     "named": true,
     "overrides": [
       {
@@ -110,24 +125,9 @@
     ],
     "player": "generalist:commit=1",
     "quest": "qdeep_space_telescope",
-    "rules_revision": 86,
-    "run": 3,
-    "seed": "193059",
-    "tick": 3419
-  },
-  {
-    "config_hash": "a387ca5288675b56",
-    "day": 841,
-    "format": "hh-checkpoint/1",
-    "id": "qcountdown",
-    "name": "2.1 — The Countdown",
-    "named": false,
-    "overrides": [],
-    "player": "generalist:commit=1",
-    "quest": "qcountdown",
-    "rules_revision": 86,
+    "rules_revision": 87,
     "run": 5,
     "seed": "193059",
-    "tick": 5480
+    "tick": 4639
   }
 ]

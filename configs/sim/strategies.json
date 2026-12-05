@@ -318,10 +318,10 @@
       },
       "held_out": "(seeds 3559..3574), found:  run 1 16/16 (6 goals); median career day of the last level 1008; (seeds 3559..3574), stored: run 1 16/16 (6 goals); median career day of the last level 1008"
     },
-    "run3_telescope": {
+    "telescope_run": {
       "rules_revision": 64,
       "config": "31d93ad1d0d09360 content 4764ca00bc390545",
-      "start": "checkpoint run3_telescope (Run 3: Telescope), run 3 day 0, its future reseeded per seed",
+      "start": "checkpoint telescope_run (Run 3: Telescope), run 3 day 0, its future reseeded per seed",
       "axis": 1,
       "runs": {
         "3": {

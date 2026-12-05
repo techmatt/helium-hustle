@@ -350,7 +350,12 @@ function BuildUpReadouts({ bu, fleet, day, totalDays }: { bu: BuildUp; fleet: Ba
         )}
       </div>
       <div class="muted small">
-        Industry {bu.industry}/day · combat strength ×{bu.combatStrength} · every ship takes {battleConfig.warships.build_days} days to build,
+        Industry {bu.industry}/day · combat strength ×{bu.combatStrength} · each type takes its own build time (
+        {Object.entries(battleConfig.warships.build_days)
+          .filter(([id]) => id !== 'aegis')
+          .map(([id, d]) => `${id} ${d}`)
+          .join(', ')}{' '}
+        days),
         as many at once as industry funds
       </div>
     </div>

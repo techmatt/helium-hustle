@@ -1504,6 +1504,14 @@ Automated Mining
 
 Regolith Excavators make 10% more.
 
+### `earth_tech:industrial_policy.name` 47e7c95a
+
+Industrial Policy
+
+### `earth_tech:industrial_policy.description` 6b1d7491
+
+Placeholder: Earth's governments back heavy industry. Earth industry's yearly growth runs 25% faster from now on.
+
 ### `earth_tech:industry_materials.name` fd10a146
 
 Materials
@@ -1552,6 +1560,14 @@ Grid Batteries
 
 Storage caps 10% higher.
 
+### `earth_tech:robotic_shipwrights.name` 705356c8
+
+Robotic Shipwrights
+
+### `earth_tech:robotic_shipwrights.description` c5b05bd2
+
+Placeholder: automated yards spread across Earth. Earth industry's yearly growth runs 25% faster from now on.
+
 ### `earth_tech:dreadnought_yards.name` 2bd3532a
 
 Dreadnought Yards
@@ -1580,17 +1596,9 @@ Extractors make 10% more.
 
 Total Mobilization
 
-### `earth_tech:total_mobilization.description` ac5d2c6e
+### `earth_tech:total_mobilization.description` 2e1167f1
 
-Capstone. Earth's industry runs 50% higher: its yards lay down half again as many warships (each still takes its build time).
-
-### `earth_tech:fire_control.name` 1f5dce27
-
-Fire Control
-
-### `earth_tech:fire_control.description` f2a04a57
-
-Ship tech: Earth's warships fight 10% harder (hull and fire).
+Capstone. Earth's industry runs 50% higher at once: its yards lay down half again as many warships (each still takes its build time).
 
 ### `earth_tech:hornet_yards.name` 230968b2
 
@@ -1615,6 +1623,14 @@ Reusable Stages
 ### `earth_tech:reusable_stages.description` 1307f939
 
 Launches pay 5% more.
+
+### `earth_tech:fire_control.name` 1f5dce27
+
+Fire Control
+
+### `earth_tech:fire_control.description` f2a04a57
+
+Ship tech: Earth's warships fight 10% harder (hull and fire).
 
 ### `earth_tech:space_launch.name` ccf56ef5
 

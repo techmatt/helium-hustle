@@ -17,7 +17,7 @@ type ConfigView = {
   ships: ShipRow[];
   enemies: EnemyRow[];
   waves: { list: { entries: number; units: { unit: string; count: number }[] }[] };
-  warships: { start: string[]; build_days: number };
+  warships: { start: string[]; build_days: Record<string, number> };
 };
 
 export const battleConfig: ConfigView = JSON.parse(battleConfigText);

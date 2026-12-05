@@ -11,6 +11,7 @@ revisions, to a new part `rules-history-<first>-<last>.md` and links it here.
 
 | Revision | Item | What changed | Why |
 |---|---|---|---|
+| 87 | 255_track_scale_earth_industry | Tracks end at 50,000, passive 0.46 a day. Earth industry 300 + 12 × years since 2100, not from tracks; two growth rows ×1.25 past passive's third (Fire Control too). Build time per ship type, 730-1400 days. 86 → 87. | Matt (Dec 5): an easy scale; the fleet off Earth Tech; the arrival-wave ruling. |
 | 86 | 253_cleanup | Play unchanged: the dead `run` project scope and its state book are gone, and research rows lose `eternal` (every career-flag item is kept through a timeline's end). 85 → 86. | Cleanup of 246's and 248's leftovers; the state's shape changed. |
 | 85 | 250_space_screen_shipyards_ship_tech | Every warship takes 912 days, drawing cost ÷ build time a day; a keel is laid while unspent output covers the next one's draw (`yard_years` gone). Fire Control, Ablative Armor, Targeting Grid replace three Space rows, each ×1.1 human hull and fire. 84 → 85. | Matt (Dec 4): shipyards, ship tech. |
 | 84 | 248_earth_tech_redesign | Earth Tech tracks end at 84,000, passive 0.77 a day. Fringe opens with Dr. Quinn's scene, no passive or Focus; its branch: the Fringe Institute (+0.77 a day) or +20% credits. Capstones: Total Mobilization, AEGIS, Unity, Swarm Jammer. Electrochemistry an Industry row (Fuel Cells Act 2). Grid Recalibration costs titanium. 83 → 84. | Matt (Dec 4): the redesign. |
@@ -20,7 +21,7 @@ revisions, to a new part `rules-history-<first>-<last>.md` and links it here.
 | 80 | 241_space_view_rework | Scouts dart between random points round Earth, no named sites; idle warships go home to Earth; a ship fights only its own scout. 79 → 80. | Matt (2026-12-04): row G. |
 | 79 | 242_ideology_panel_and_ui_text | Only Fund moves ideology: a boredom tool's use (Dream, Theorize, a Recreation Dome purchase) no longer nudges its axis, and the content `nudge` field is gone. | Matt (2026-12-04): a nudge back would be a talent. |
 | 78 | 239_fewer_stronger_ships | Battle rescaled to fewer, stronger units: every ship's hull and fire × 3, Drones' and Lancers' × 3 with a third as many in each wave (10/30, 20/60, 40/90); intel adds 1 Lancer a rank, at most 4; pair reaches × √3. Costs refit with the fair Picket at 3600: Picket 4150 … Dreadnought 45500. 77 → 78. | Matt (Dec 4, row C): swarms big, Earth's ships fewer and stronger; about 40 ships and 150 units a battle. |
-| 77 | 238_mixed_fleets | Battle: counters (each ship type × each swarm type multiplies its damage; attacks take what they counter first) and signature pairs (Carrier boosts nearby small ships, a Ranger its Hornets, a Tender's repair of big ships), also in scout fights (`fight_seconds_per_day` 0.0075). Costs refit (233's rule). 76 → 77. | Matt (Dec 4, row C): mixed fleets beat single types. |
+| 77 | 238_mixed_fleets | Battle: counters and signature pairs, also in scout fights. | Matt (Dec 4, row C). |
 | 76 | 237_earth_tech_sources_pacing | Earth Tech: passive, Focus and Active as three sources. | Matt (Dec 4). |
 | 75 | 236_fleet_production | Each warship drawn from the open types by weight, track and cost. | Matt (Dec 4, row C). |
 | 74 | 235_formation_fix | Battle: a big ship reckoned nearer; the fleet closes at its slowest ship's pace. | Matt (Dec 3). |

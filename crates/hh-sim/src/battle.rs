@@ -276,7 +276,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
                 return Ok(serde_json::to_string(&f).expect("serializable") + "\n");
             }
             let mut out = format!(
-                "{} points, {} drawn; {} ships, {} under construction ({} days each)\n",
+                "{} points, {} drawn; {} ships, {} under construction (build days by type: {:?})\n",
                 f.points,
                 f.spent,
                 f.ships.len(),

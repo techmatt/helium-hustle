@@ -1296,13 +1296,18 @@ export interface SwarmView {
   next_ship_per_day: Fx;
   /** What concern gains a day, by source (250). */
   concern_parts: Part[];
-  /** Earth industry by source (before its multiplier), the multiplier and its sources. */
+  /** Earth industry by source (255: the base and the years' growth, before the level
+   * multipliers); its growth a year now, the growth rows' multiplier and its sources; the
+   * level multiplier and its sources. */
   industry_parts: Part[];
+  industry_growth_per_year: Fx;
+  industry_growth_mult: Fx;
+  industry_growth_parts: Part[];
   industry_mult: Fx;
   industry_mult_parts: Part[];
-  /** Ships under construction (250), oldest keel first, and the days every ship takes. */
+  /** Ships under construction (250), oldest keel first, and the days each open type takes (255). */
   building: KeelView[];
-  build_days: number;
+  build_days: Record<string, number>;
   /** Earth ship tech (250): human ships' hull and fire multiplier, and its sources. */
   ship_tech: Fx;
   ship_tech_parts: Part[];

@@ -51,13 +51,22 @@ over with the timeline.
 
 **Production** runs while the bar does: in timeline 1 from the first wave, in a later one from
 its first day. Each day Earth banks `K × fill / days_per_year` ship points, `fill` the bar's
-concern over `concern_max`; `K = (ship_points_per_year + Σ track points ×
-ship_points_per_track) × earth_industry_mult` is Earth industry (the Industry track: Earth
-industry is Earth Tech's, [earth_tech.md](earth_tech.md); the modifier is Industry's capstone,
-×1.5, 248). The Space screen shows the output `K × fill` with `K` under it.
-**The shipyards** (250, `battle::fleet::yard_day`): every ship takes `warships.build_days`
-(`configs/battle.json`, a placeholder) to build, whatever its type, drawing `cost /
-build_days` a day. The day's points join the bank of points no ship has drawn
+concern over `concern_max`, `K` Earth industry.
+**Earth industry** (Matt, 255; `scouts::points_per_year`) is its own curve by the calendar,
+not Earth Tech's points: `K = (industry_base + Σ industry_growth × G × years) × L`, the sum
+over the stretches since 2100 (calendar day 0), `G` the growth multiplier in force through
+each (`earth_industry_growth_mult`, Industry's growth rows, [earth_tech.md](earth_tech.md)) and
+`L` the level multiplier (`earth_industry_mult`, Total Mobilization ×1.5) applied at once.
+Without upgrades a year's industry is the same in every timeline. The state keeps the figure
+banked on the day `G` last changed (`Swarm::industry`, `industry_day`, `industry_growth`): a
+timeline starts it at its first day's `industry_base + industry_growth × years`, and each
+calendar day (the gap's too), before production, a changed `G` banks the stretch at the old
+one and runs the new from that day, so a growth row reached changes the slope, never the
+figure. The Space screen shows the output `K × fill`, and in its dropdown the base, the
+years' growth, the growth a year now with its rows, and the level multiplier.
+**The shipyards** (250, `battle::fleet::yard_day`): each ship type takes its own
+`warships.build_days` (255; `configs/battle.json`, placeholders, small ships about 2-3 years
+and big about 3-4) to build, drawing `cost / build_days` a day. The day's points join the bank of points no ship has drawn
 (`Swarm::points`); each ship under construction (`Swarm::building`), oldest keel first,
 draws its day's share from it (never past its cost, never more than the bank holds); then,
 while the bank covers the next ship's day's share, its keel is laid and draws that share at
@@ -68,11 +77,10 @@ at today's output, a finished keel's draw passing to the younger). The day's sha
 down (`keel_rate`, the one `Fx` floor), so a ship fed at that share takes `build_days + 1`
 days, its last day drawing the remainder (252's deferred row: round up, or keep).
 **The next ship is drawn** (236; the player never chooses), seeded from the game's
-`warships` stream, from the open types: type `t` with weight `warships.draw.weight[t] × m_t /
-cost[t]` (`configs/battle.json`, every weight a placeholder), `m_t = 1 + track_boost × the
-points of the Earth Tech track whose upgrade opens t` (1 for the start's Picket and Cutter;
-`battle::fleet::draw`). So cheap ships come more often than dear ones, and as tracks advance
-and open types, the start's pair is crowded out. The drawn ship waits (`Swarm::next`) for its
+`warships` stream, from the open types: type `t` with weight `warships.draw.weight[t] /
+cost[t]` (`configs/battle.json`, every weight a placeholder; `battle::fleet::draw`). So cheap
+ships come more often than dear ones, and each type a track opens joins the pool, crowding
+out the start's pair (255: track points no longer weight the draw). The drawn ship waits (`Swarm::next`) for its
 keel, and the next is drawn once it is laid. The fleet is cumulative. AEGIS (248), never drawn (weight 0),
 joins only from its global project ([earth_tech.md](earth_tech.md), *Capstones*). A launch and
 a wave's close (its last scout gone, destroyed or teleported away) are noted (`warships
@@ -158,8 +166,8 @@ None: scouts, production and targeting run on their own.
 | `concern_per_day` | 0.1 | 0 to 1000000 | Earth concern added each day once the bar runs. |
 | `concern_per_rank` | nationalist 1 | 0 to 1000000 | Earth concern added a day per positive rank of each named ideology axis. |
 | `concern_per_scout_day` | 10 | 0 to 1000000 | Earth concern each scout alive adds a day. |
-| `ship_points_per_year` | 1200 | 0 to 1000000000 | Earth industry's ship points a year, before its Earth Tech (warship output is this times concern's fill). |
-| `ship_points_per_track` | industry 0.0325 | 0 to 1000000 | Ship points a year added per point of each named Earth Tech track (Earth industry). |
+| `industry_base` | 300 | 0 to 1000000000 | Earth industry's ship points a year at 2100's start, before multipliers (warship output is industry times concern's fill). |
+| `industry_growth` | 12 | 0 to 1000000000 | Ship points a year Earth industry gains each calendar year from 2100, before growth rows (by the calendar: a year's industry is the same in every timeline). |
 | `fight_seconds_per_day` | 0.0075 | 0 to 86400 | A calendar day at a scout's point is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second). |
 | `travel_per_speed` | 0.35 | 0.000001 to 1000000 | Field units a calendar day per unit of a unit's battle speed. |
 <!-- /params -->
@@ -167,7 +175,8 @@ None: scouts, production and targeting run on their own.
 ## Content
 
 `configs/battle.json`: the `scout` and `surveyor` enemy rows and `warships` (combat
-strength, the start's types, the production draw's placeholder weights and track boost);
+strength, each type's build days, the start's types, the production draw's placeholder
+weights);
 `content/scenes.json`: `scouts_first`, `scouts_return`, `scouts_wave`; `content/nav.json`: the
 `space` tile. Fixed in code (`scouts.rs`): the `scouts_seen` flag, home at the origin, and a
 point's 64 draws (a search bound).

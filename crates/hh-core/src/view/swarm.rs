@@ -52,14 +52,21 @@ pub struct SwarmView {
     /// The next ship's draw a day (`fleet::keel_rate`): its keel is laid once the unspent
     /// points cover it.
     pub next_ship_per_day: Fx,
-    /// Earth industry by source (250): the base and each Earth Tech track's ship points a
-    /// year (before the multiplier), and the multiplier's sources (Industry's capstone).
+    /// Earth industry by source (255): the base and the years' growth (ship points a year
+    /// before the level multipliers); what the industry a year grows a year now
+    /// (`industry_growth` times the growth rows' multiplier in force times the level
+    /// multiplier), the growth rows' multiplier and its sources; the level multiplier and its
+    /// sources (Industry's capstone).
     pub industry_parts: Vec<PartView>,
+    pub industry_growth_per_year: Fx,
+    pub industry_growth_mult: Fx,
+    pub industry_growth_parts: Vec<PartView>,
     pub industry_mult: Fx,
     pub industry_mult_parts: Vec<PartView>,
-    /// Ships under construction (250), oldest keel first, and the days every ship takes.
+    /// Ships under construction (250), oldest keel first, and the days each open type
+    /// takes (255: one build time per type).
     pub building: Vec<KeelView>,
-    pub build_days: u32,
+    pub build_days: BTreeMap<String, u32>,
     /// Earth ship tech (250): human ships' hull and fire multiplier, and its sources.
     pub ship_tech: Fx,
     pub ship_tech_parts: Vec<PartView>,
@@ -200,15 +207,12 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         scouts::Term::Base => base.to_string(),
         scouts::Term::Rank { axis, rank } => format!("{} rank {rank}", capital(&axis)),
         scouts::Term::Scouts(n) => format!("{n} {} here", if n == 1 { "scout" } else { "scouts" }),
-        scouts::Term::Track(track) => {
-            let name = crate::content::content().earth_tech_tracks.iter().find(|t| t.id == track).map(|t| t.name.clone());
-            format!("{} track", name.unwrap_or(track))
-        }
+        scouts::Term::Growth(years) => format!("{} years' growth since 2100", years.floor_int()),
     };
     let concern_parts =
         scouts::concern_terms(r, g, sw).into_iter().map(|(t, x)| PartView { label: label(t, "Every day"), amount: x }).collect();
     let industry_parts =
-        scouts::industry_terms(r, g).into_iter().map(|(t, x)| PartView { label: label(t, "Earth's base"), amount: x }).collect();
+        scouts::industry_terms(r, sw, d).into_iter().map(|(t, x)| PartView { label: label(t, "Earth's base"), amount: x }).collect();
     let mut fleet: BTreeMap<String, u32> = BTreeMap::new();
     for w in &sw.ships {
         *fleet.entry(w.kind.clone()).or_insert(0) += 1;
@@ -269,10 +273,13 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         next_ship_per_day: next_ship.as_ref().filter(|id| cfg.ship(id).is_some()).map_or(Fx::ZERO, |id| battle::fleet::keel_rate(cfg, id)),
         next_ship,
         industry_parts,
+        industry_growth_per_year: p.industry_growth * sw.industry_growth * crate::modifiers::modifier(r, g, "earth_industry_mult"),
+        industry_growth_mult: sw.industry_growth,
+        industry_growth_parts: parts("earth_industry_growth_mult"),
         industry_mult: crate::modifiers::modifier(r, g, "earth_industry_mult"),
         industry_mult_parts: parts("earth_industry_mult"),
         building,
-        build_days: cfg.warships.build_days,
+        build_days: earth_tech::open_ships(g).into_iter().map(|s| (battle::fleet::build_days(cfg, &s), s)).map(|(d, s)| (s, d)).collect(),
         ship_tech: scouts::ship_tech(r, g),
         ship_tech_parts: parts("warship_strength_mult"),
         combat_strength: ours,

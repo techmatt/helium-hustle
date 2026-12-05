@@ -69,6 +69,8 @@ pub const MODIFIER_KEYS: &[&str] = &[
     // warship points a year (Industry's capstone).
     "credit_income_mult",
     "earth_industry_mult",
+    // 255: Earth industry's yearly growth (Industry growth rows), from the day reached.
+    "earth_industry_growth_mult",
     // 250: Earth ship tech, human ships' hull and fire (Space track rows).
     "warship_strength_mult",
 ];

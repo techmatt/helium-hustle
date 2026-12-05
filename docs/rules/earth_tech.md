@@ -53,11 +53,10 @@ the arrival; a skilled player's Proving Grounds and labs in a good timeline 2 ad
 one track. Passive alone gives each open passive track `passive_per_day × days` by a day, the
 gap's days included, so by the arrival `passive_per_day × days_per_year × Y`, `Y` the
 timeline's years (timeline 1's from the reveal, a later one's from 2100): about 27% of a track
-in timeline 1 and 33% in a later one. Every track ends at its capstone (84,000, Fringe's too).
-248 raised `passive_per_day` with the thresholds (×30.8: 0.025 to 0.77; tracks 2,700 to
-84,000), keeping the Proving Grounds' output; Earth industry's ship points per Industry point
-and the production draw's `track_boost` went down by the same factor, so a passive-alone
-fleet is the same size. The second ship row of each track (Ranger, Dreadnought, Ark) lies
+in timeline 1 and 33% in a later one. Every track ends at its capstone (50,000, Fringe's too;
+Matt, 255). 255 scaled `passive_per_day` and every threshold by 50/84 (thresholds to the
+nearest 100), keeping the Proving Grounds' output, the funnel and the quests' Earth Tech made;
+Earth industry no longer reads the tracks ([scouts.md](scouts.md), *Production*). The second ship row of each track (Ranger, Dreadnought, Ark) lies
 past half the track. Introspection's threshold stays at or below `passive_per_day × (1 +
 gap_days)`, so passive alone reaches it before a timeline's second run (Matt, 237). Tests:
 `passive_alone_reaches_about_a_third_of_each_track_by_the_arrival`,
@@ -90,8 +89,13 @@ modifier source is the upgrade (`Source::EarthTech`). The calendar day each was 
 for the view, and the timeline it was first reached in (`seen`).
 
 **Capstones** (248): each track's last row, at its end, hard to reach and strong. Industry's
-**Total Mobilization**: `earth_industry_mult` ×1.5 on Earth industry's ship points a year
-([scouts.md](scouts.md), *Production*). Space's **AEGIS Program** and Fringe's **Swarm
+**Total Mobilization**: `earth_industry_mult` ×1.5 on Earth industry's ship points a year,
+at once (a level multiplier; [scouts.md](scouts.md), *Production*). Industry's two **growth
+rows** (255, placeholders), Industrial Policy and Robotic Shipwrights, each give
+`earth_industry_growth_mult` ×1.25: Earth industry's yearly growth from the day reached, no
+jump. They sit past passive's third (Matt, message 8310), as does Fire Control, so passive
+alone doesn't reach them: what the player sends (or Focus redirects to a ticked track) does,
+the investment lever on the arrival's waves. Space's **AEGIS Program** and Fringe's **Swarm
 Jammer** hold no effect of their own: each opens a global project whose unlock is the row
 held (`earth_tech {tech}`). **AEGIS** (a `ship` reward) puts one AEGIS, a battle config
 ship never drawn (weight 0), into the timeline's fleet at completion, once; a lost one isn't
@@ -139,7 +143,7 @@ slower).
 <!-- params:earth_tech -->
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
-| `passive_per_day` | 0.77 | 0 to 1000000 | Earth Tech each open track gains a day on its own. |
+| `passive_per_day` | 0.46 | 0 to 1000000 | Earth Tech each open track gains a day on its own. |
 | `funnel_step` | 10 | 1 to 100 | The funnel's step, in percent: its setting is a multiple of this, 0 to 100. |
 | `focus_per_rank` | 0.0025 | 0 to 1 | Focus: the share of passive redirected to the checked tracks per positive ideology rank, summed over the axes, on top of the Earth Tech record's base. |
 | `rationalist_active_per_rank` | 0.025 | 0 to 10 | Active (what the player sends) is multiplied by 1 plus this per positive Rationalist rank. |
@@ -147,8 +151,9 @@ slower).
 
 ## Content
 
-`content/earth_tech_tracks.json` (4 tracks), `content/earth_tech.json` (31 upgrades: Industry
-11 including Electrochemistry (opens the Fuel Cell Array, message 8082) and its capstone,
+`content/earth_tech_tracks.json` (4 tracks), `content/earth_tech.json` (33 upgrades: Industry
+13 including Electrochemistry (opens the Fuel Cell Array, message 8082), two growth rows and
+its capstone,
 Space 9, Society 9 including Introspection and Boredom Dampers, Fringe 2; the six `*_yards`
 rows unlock warship types, the second of each track past its half; Introspection's
 replacement, Quiet Mind); the global projects Fringe Institute, AEGIS and Swarm Jammer; the

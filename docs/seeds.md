@@ -43,6 +43,7 @@ passive alone and `--earth-tech 20,2`, and timeline 1's fleet at the arrival; th
 generalist's Fuel Cell A/B), 3989-3994 (248: the same read on the generalist that never buys
 Fuel Cells), 3995-4006 (249: timeline 1's Act 2 runs, skilled and medium, each ideology, the
 fixed generalist and main's), 4007-4012 (250: passive alone and 20,2, timelines 1-2, after the
-shipyards and ship tech).
+shipyards and ship tech), 4013-4024 (255: passive alone, 20,2 and 20,2 ticking Industry and
+Space, timelines 1-2, the arrival-wave bar after Earth industry's curve).
 
-Next free: 4013
+Next free: 4025

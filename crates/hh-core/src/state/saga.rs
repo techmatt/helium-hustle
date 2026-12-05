@@ -150,6 +150,12 @@ pub struct Swarm {
     /// Ships under construction (250), oldest keel first.
     #[serde(default)]
     pub building: Vec<Keel>,
+    /// Earth industry (255, scouts.md *Production*): its ship points a year before level
+    /// multipliers as banked on calendar day `industry_day`, and the growth rows' multiplier
+    /// in force since then.
+    pub industry: Fx,
+    pub industry_day: u64,
+    pub industry_growth: Fx,
     /// Earth's warships, in the order they joined (the fleet is cumulative).
     pub ships: Vec<Warship>,
 }

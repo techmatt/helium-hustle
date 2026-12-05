@@ -42,6 +42,17 @@ Split from [act2.md](act2.md) in 248, that page near the size margin. The rules 
   moving thresholds and passive, the Proving Grounds kept; the measure is `hh-sim timelines
   --earth-tech 20,2` (skilled, a 20% funnel and two Proving Grounds, the Charter bought
   first) in timeline 2.
+- **Track scale (Matt, Dec 5; 255).** Tracks end at **50,000** (was 84,000), so the scale is
+  easy to read. Passive growth scales down with them, so Earth alone still reaches about a
+  third of each track by the arrival (about 0.46 a day). Every in-track relation scales with
+  it: row thresholds (ship yards, ship tech, Electrochemistry, capstones), Introspection
+  reachable by passive before a timeline's second run, and Fringe's daily project at about
+  passive's rate. Unmoved: the Proving Grounds (4 a day), the funnel (1:1), the record's
+  control half-point and quests 3.1, 3.2 and 4.1. Earth industry no longer comes from track
+  points ([battle.md](battle.md), *Earth industry*). *(default, 255)* Thresholds scaled by
+  50/84 to the nearest 100. The sends kept their scale while tracks shrank, so 248's "about
+  half of one track" from a good timeline 2's sends no longer holds (255's reads: a 20,2
+  player ticking two tracks passes their ends); open for Matt.
 - **Earth Tech control (Matt, 2026-12-04; 246; Long arc tab, Planning timelines).** Each
   timeline is a plan to push one record. Focus's share has two sources: a timeline record
   (the best Earth Tech made in a timeline sets a base, a closed form, growing timeline to
@@ -79,7 +90,7 @@ Split from [act2.md](act2.md) in 248, that page near the size margin. The rules 
   track; the funnel and ticks are the mind's (a fall keeps them); the Proving Grounds replace the Experiment Lab (2.2's goal); Boredom Dampers is a
   Society row.
 - **Earth Tech, follow-up (Matt, 2026-12-03; 224).** The Cortex's unlock is Introspection,
-  an early Society upgrade (1,350 since 248), permanent once reached, kept through falls; the
+  an early Society upgrade (800 since 255), permanent once reached, kept through falls; the
   Introspection project is gone. The Consensus Engine, Meta-Controller and Temporal Vault
   are deleted (never approved). *(defaults, 224)* Their quests (3.1, 3.2, 4.1) ask for
   400, 1,000 and 2,000 Earth Tech made in a timeline (kept in 248: what the player sends

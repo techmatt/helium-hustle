@@ -1,14 +1,12 @@
 //! Earth's production draw (236) and the battle mock's fleet from the two factors (209).
 //!
 //! - **The draw.** Each new ship is drawn from the types open, type `t` with weight
-//!   `warships.draw.weight[t] × m_t / cost[t]`: cheap ships come more often than dear ones,
-//!   and `m_t` (the game's `1 + track_boost × the points of the Earth Tech track that opens
-//!   t`; 1 for a start type and in the mock) favors an advancing track's own ships, so each
-//!   unlock means fewer of the start's ships. Draws come from the `warships` stream of the
-//!   game's seed. The player never chooses.
+//!   `warships.draw.weight[t] / cost[t]`: cheap ships come more often than dear ones, and
+//!   each unlock joins the pool, so it means fewer of the start's ships. Draws come from the
+//!   `warships` stream of the game's seed. The player never chooses.
 //!
-//! - **The yards** (250, `yard_day`): every ship takes `warships.build_days` to build,
-//!   drawing its cost over that time a day from the points made. No yard count: a keel is
+//! - **The yards** (250, `yard_day`): each ship type takes its own `warships.build_days`
+//!   (255) to build, drawing its cost over that time a day from the points made. No yard count: a keel is
 //!   laid whenever the points not yet drawn cover the next ship's day's draw, so more
 //!   production builds more ships at once. The game's production (`modules::scouts`) and
 //!   the mock's fleet run this one rule.
@@ -59,10 +57,18 @@ pub struct Fleet {
     pub spent: Fx,
 }
 
-/// A ship's draw a day while it builds: its cost over `warships.build_days` (0 for an
-/// unknown type, so it is never laid down and a keel of one draws nothing).
+/// Type `kind`'s build time in days (255: one per type; 0 for an unknown type).
+pub fn build_days(cfg: &BattleConfig, kind: &str) -> u32 {
+    cfg.warships.build_days.get(kind).copied().unwrap_or(0)
+}
+
+/// A ship's draw a day while it builds: its cost over its type's `warships.build_days` (0
+/// for an unknown type, so it is never laid down and a keel of one draws nothing).
 pub fn keel_rate(cfg: &BattleConfig, kind: &str) -> Fx {
-    cfg.ship(kind).map_or(Fx::ZERO, |s| s.cost.mul_ratio(1, i64::from(cfg.warships.build_days)))
+    match (cfg.ship(kind), build_days(cfg, kind)) {
+        (Some(s), d) if d > 0 => s.cost.mul_ratio(1, i64::from(d)),
+        _ => Fx::ZERO,
+    }
 }
 
 fn cost_of(cfg: &BattleConfig, kind: &str) -> Fx {
@@ -121,7 +127,7 @@ pub fn keel_etas(cfg: &BattleConfig, building: &[Keel], bank: Fx, per_day: Fx) -
     let mut bank = bank.max(Fx::ZERO);
     let mut done: Vec<Fx> = building.iter().map(|k| k.done).collect();
     let mut out: Vec<(Fx, Option<u64>)> = vec![(Fx::ZERO, None); building.len()];
-    let limit = 10 * u64::from(cfg.warships.build_days);
+    let limit = 10 * u64::from(cfg.warships.build_days.values().copied().max().unwrap_or(1));
     for day in 1..=limit {
         bank = bank.saturating_add(per_day);
         let mut open = false;
@@ -149,35 +155,29 @@ pub fn keel_etas(cfg: &BattleConfig, building: &[Keel], bank: Fx, per_day: Fx) -
     out
 }
 
-/// Type `id`'s draw weight at multiplier `mult`: `weight × mult / cost`, per thousand
-/// points of cost (0 for an unknown type).
-pub fn draw_weight(cfg: &BattleConfig, id: &str, mult: Fx) -> Fx {
+/// Type `id`'s draw weight: `weight / cost`, per thousand points of cost (0 for an
+/// unknown type).
+pub fn draw_weight(cfg: &BattleConfig, id: &str) -> Fx {
     let (Some(ship), Some(w)) = (cfg.ship(id), cfg.warships.draw.weight.get(id)) else {
         return Fx::ZERO;
     };
     // Capped well inside the range: a weight past a billion is drawn every time anyway.
     let cap = Fx::from_int(1_000_000_000);
-    w.checked_mul(mult).unwrap_or(cap).min(cap).mul_int(1000) / ship.cost
+    (*w).min(cap).mul_int(1000) / ship.cost
 }
 
-/// The multiplier of a type whose Earth Tech track has `points`: `1 + track_boost × points`.
-pub fn track_mult(cfg: &BattleConfig, points: Fx) -> Fx {
-    let boost = cfg.warships.draw.track_boost.checked_mul(points.max(Fx::ZERO)).unwrap_or(Fx::MAX);
-    Fx::ONE.saturating_add(boost)
-}
-
-/// Draws the next ship from `open` (each type with its multiplier) by their draw weights.
-/// None when no open type has a weight.
-pub fn draw(cfg: &BattleConfig, open: &[(String, Fx)], stream: &mut Stream) -> Option<String> {
+/// Draws the next ship from the `open` types by their draw weights. None when no open type
+/// has a weight.
+pub fn draw(cfg: &BattleConfig, open: &[String], stream: &mut Stream) -> Option<String> {
     // In steps of `Fx`, each at most 2^40, so the sum of any list fits a u64.
     let weights: Vec<u64> =
-        open.iter().map(|(t, m)| u64::try_from(draw_weight(cfg, t, *m).steps().clamp(0, 1 << 40)).expect("clamped")).collect();
+        open.iter().map(|t| u64::try_from(draw_weight(cfg, t).steps().clamp(0, 1 << 40)).expect("clamped")).collect();
     let total: u64 = weights.iter().sum();
     if total == 0 {
         return None;
     }
     let mut roll = stream.below_u64(total);
-    for ((t, _), w) in open.iter().zip(&weights) {
+    for (t, w) in open.iter().zip(&weights) {
         if roll < *w {
             return Some(t.clone());
         }
@@ -186,18 +186,12 @@ pub fn draw(cfg: &BattleConfig, open: &[(String, Fx)], stream: &mut Stream) -> O
     unreachable!("the roll is below the total")
 }
 
-/// `unlocked` at multiplier 1 each (the mock's and the sweeps' draw).
-fn flat(unlocked: &[String]) -> Vec<(String, Fx)> {
-    unlocked.iter().map(|t| (t.clone(), Fx::ONE)).collect()
-}
-
-/// The first `n` ships drawn from `unlocked` (multiplier 1 each) with seed `seed`, points
-/// and yards aside: a fleet of a given size as production builds it (for sweeps and the
-/// bars, which count ships).
+/// The first `n` ships drawn from `unlocked` with seed `seed`, points and yards aside: a
+/// fleet of a given size as production builds it (for sweeps and the bars, which count
+/// ships).
 pub fn drawn_ships(cfg: &BattleConfig, unlocked: &[String], n: usize, seed: u64) -> Vec<String> {
-    let open = flat(unlocked);
     let mut stream = Stream::new(seed, WARSHIPS);
-    (0..n).map_while(|_| draw(cfg, &open, &mut stream)).collect()
+    (0..n).map_while(|_| draw(cfg, unlocked, &mut stream)).collect()
 }
 
 pub fn build_fleet(cfg: &BattleConfig, input: &FleetInput) -> Result<Fleet, String> {
@@ -217,14 +211,14 @@ pub fn build_fleet(cfg: &BattleConfig, input: &FleetInput) -> Result<Fleet, Stri
     if i <= Fx::ZERO {
         return Ok(fleet);
     }
-    let open = flat(&input.unlocked);
+    let open = &input.unlocked;
     let mut stream = Stream::new(input.seed, WARSHIPS);
     let (mut bank, mut next) = (Fx::ZERO, None);
     // Ships are listed in the order they finish (a short-funded keel can finish after a
     // younger one), so the fleet on any day is a prefix of the next day's.
     for day in 1..=input.days {
         bank += i;
-        for ship in yard_day(cfg, &mut bank, &mut fleet.building, &mut next, u64::from(day), || draw(cfg, &open, &mut stream)) {
+        for ship in yard_day(cfg, &mut bank, &mut fleet.building, &mut next, u64::from(day), || draw(cfg, open, &mut stream)) {
             fleet.ships.push(BuiltShip { ship, day });
         }
     }

@@ -67,9 +67,9 @@ MIXES = {
     "carrier_ark": "carrier=1,ark=1",
     "cutter_tender": "cutter=2,tender=1",
     # 236: production's draw by budget share. Each type's count goes as weight x mult / cost,
-    # so its points as weight x mult: every type open, at multiplier 1 (`drawn_flat`) and with
-    # each track's ships at 2.5 (about a timeline 1's passive track points at the arrival
-    # times track_boost, `drawn_2200`).
+    # so its points as weight x mult: every type open, at multiplier 1 (`drawn_flat`, the
+    # game's draw since 255 dropped `track_boost`) and with each track's ships at 2.5 (236's
+    # boosted draw at a timeline 1's arrival, `drawn_2200`, kept for old reads).
     "drawn_flat": "picket=1,cutter=1,hornet=1,tender=1,ranger=1,carrier=1,dreadnought=1,ark=1",
     "drawn_2200": "picket=1,cutter=1,hornet=2.5,tender=2.5,ranger=2.5,carrier=2.5,dreadnought=2.5,ark=2.5",
 }
