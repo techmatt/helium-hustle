@@ -55,7 +55,8 @@ adds its content `store` of 100 × m(Nationalist), and that is all a Dome does t
 (its daily relief is gone, Matt, 191). The `storage_cap_mult` modifier does not apply to
 boredom. The cap is computed on demand, so buying, selling or idling a dome moves it at once.
 
-**Clamp.** Like every capped resource, boredom is cut to its cap in the end-of-tick clamp
+**Clamp.** Like energy, and unlike the other capped resources (which may sit over their
+caps, economy.md, *Over-cap stock*), boredom is cut to its cap in the end-of-tick clamp
 ([economy.md](economy.md)), and lifted to zero if below it. Between ticks boredom can sit
 above the cap (after a dome is sold or idled); the next tick's clamp cuts it back.
 

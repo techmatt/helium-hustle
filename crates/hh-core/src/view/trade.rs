@@ -45,7 +45,7 @@ pub(super) fn pads(r: &Rules, g: &GameState) -> Vec<PadView> {
                 can_launch: shipments::can_launch(r, g, i),
                 fueled: g.amount(shipments::PROPELLANT) >= r.p.shipments.fuel_per_pad,
                 ready: shipments::ready(r, g, i),
-                switch_returns: shipments::switch_returns(r, g, i),
+                switch_returns: shipments::switch_returns(g, i),
             }
         })
         .collect()

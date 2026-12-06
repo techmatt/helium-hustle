@@ -286,8 +286,8 @@ pub fn launch_action(r: &Rules, g: &mut GameState, pad: u32) -> Result<(), Strin
 }
 
 /// Sets the good a pad carries (`None`: No cargo). A loaded pad switching
-/// goods returns its cargo to the stockpile; what exceeds the stockpile's cap
-/// is lost, and a `cargo_lost` activity line says so.
+/// goods returns all its cargo to the stockpile, past its cap if need be (267: an
+/// unload is a one-off transfer).
 pub fn set_pad_good(r: &Rules, g: &mut GameState, pad: u32, good: Option<&str>) -> Result<(), String> {
     if let Some(good) = good.filter(|x| !r.p.shipments.base_values.contains_key(*x)) {
         return Err(format!("pad {}: {good:?} is not a tradeable good", pad + 1));
@@ -299,8 +299,8 @@ pub fn set_pad_good(r: &Rules, g: &mut GameState, pad: u32, good: Option<&str>) 
     if p.good.as_deref() == good {
         return Ok(());
     }
-    let (old, cargo) = (p.good.clone(), p.cargo);
-    let back = switch_returns(r, g, pad as usize);
+    let old = p.good.clone();
+    let back = switch_returns(g, pad as usize);
     let p = &mut g.run.pads[pad as usize];
     p.good = good.map(str::to_string);
     p.cargo = Fx::ZERO;
@@ -308,20 +308,18 @@ pub fn set_pad_good(r: &Rules, g: &mut GameState, pad: u32, good: Option<&str>) 
     if let Some(old) = old {
         g.add(&old, back);
         g.track("pads", &old, back, Fx::ZERO);
-        if cargo > back {
-            g.activity("cargo_lost", &old, Some(Fx::from_int(i64::from(pad) + 1)), Some(cargo - back));
-        }
     }
     Ok(())
 }
 
 /// How much of pad `i`'s cargo a switch to another good returns to the
-/// stockpile: all of it, up to the room under the stockpile's cap.
-pub fn switch_returns(r: &Rules, g: &GameState, i: usize) -> Fx {
+/// stockpile: all of it, past the stockpile's cap if need be (267).
+pub fn switch_returns(g: &GameState, i: usize) -> Fx {
     let p = &g.run.pads[i];
-    let Some(good) = p.good.as_deref() else { return Fx::ZERO };
-    let room = super::economy::cap(r, g, good).map_or(p.cargo, |c| (c - g.amount(good)).max(Fx::ZERO));
-    p.cargo.min(room)
+    if p.good.is_none() {
+        return Fx::ZERO;
+    }
+    p.cargo
 }
 
 pub fn set_pad_paused(g: &mut GameState, pad: u32, paused: bool) -> Result<(), String> {

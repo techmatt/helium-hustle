@@ -121,3 +121,15 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)).
   exactly (commands and Dream don't move it), and Insight with it; turning Cheats off leaves
   Sandbox on, tag showing.
   Rules: [rules/cheats.md](../rules/cheats.md).
+- **Over-cap stock (Matt, Dec 5; 267).** Replaces the end-of-day clamp. A stock may sit above
+  its cap, with no decay. Production adds only up to the cap: buildings, command output, Buy
+  commands and the refund from selling a building; the overflow is counted there. One-off
+  transfers may push a stock over: start grants (Head start), unloading a launch pad, project and
+  quest rewards; the launch-pad load/unload pump is accepted. Boredom keeps its hard cap (the
+  forced-retirement line). *Answers (Matt, Dec 5):* production is cut at the day's end, only
+  what it added past the cap (a stock over its cap keeps what it held without it), since a cut
+  as each unit lands left a full bar under its cap whenever its maker ran before its user;
+  **energy keeps its hard cap as before** ("whatever is simplest mechanically"). A building or research whose cost in any resource exceeds that
+  resource's cap is refused even if the stock covers it, so players buy storage first.
+  **Projects are exempt** (Matt, Dec 5, answering 267's question): they drain stock day by day,
+  so caps already pace them. Rules: [rules/economy.md](../rules/economy.md), *Over-cap stock*.

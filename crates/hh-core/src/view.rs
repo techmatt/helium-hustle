@@ -151,8 +151,10 @@ pub struct BuildingView {
     pub lines: Shown<Vec<EffectLine>>,
     /// What unlocks it (content).
     pub requires: &'static Requirement,
-    /// Buyable now (unlocked, land, price, limit).
+    /// Buyable now (unlocked, land, price, limit, no cost over a cap).
     pub affordable: bool,
+    /// Resources whose price exceeds their cap: refused until storage grows (267).
+    pub over_cap: Vec<String>,
     /// It owns as many as its limit allows.
     pub at_limit: bool,
     /// How many can be sold now (owned above its `min_count`).
@@ -249,6 +251,8 @@ pub struct ResearchView {
     pub done: bool,
     pub visible: bool,
     pub affordable: bool,
+    /// Resources whose cost exceeds their cap: refused until storage grows (267).
+    pub over_cap: Vec<String>,
     /// Its scope icon: `legacy`, `eternal` or none (run-only; `keep.rs`).
     pub keep: Option<Text>,
 }

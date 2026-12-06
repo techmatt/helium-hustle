@@ -8,7 +8,7 @@ import type { BuildingView, EffectLine, Fx, View } from '../engine';
 import { capitalize, num } from '../format';
 import { act, actAll, gameEpoch, seen, store, type Store } from '../store';
 import { buildingArt } from './cardArt';
-import { AxisMark, CostLine, ResChip, Section, cardButton, freshClass, mathText, name, navShown, ranPercent, shortText, useHint } from './common';
+import { AxisMark, CostLine, ResChip, Section, cardButton, freshClass, mathText, name, navShown, needsStorage, ranPercent, shortText, useHint } from './common';
 import { Chip } from './icons';
 import { padsShortOfFuel, shortOfFuelText } from './padState';
 import { inPanelOrder } from './resourceOrder';
@@ -274,6 +274,7 @@ function sell1(id: string) {
 function whyNot(v: View, b: BuildingView): string {
   if (b.at_limit) return 'At its limit.';
   if (!b.unlocked) return 'Locked.';
+  if (b.over_cap.length > 0) return `${needsStorage(v, b.over_cap)}.`;
   if (b.short.length === 0) return 'Not affordable.';
   return `Short of ${b.short.map((r) => name(v, r)).join(', ')}.`;
 }
@@ -370,9 +371,9 @@ export function Card({ v, b, tags, fresh }: { v: View; b: BuildingView; tags: bo
         {atLimit ? (
           <span class="muted">At its limit ({b.max_count}).</span>
         ) : (
-          <CostLine v={v} cost={b.cost} short={b.short} land={b.land} math={b.cost_math} />
+          <CostLine v={v} cost={b.cost} short={[...b.short, ...b.over_cap]} land={b.land} math={b.cost_math} />
         )}
-        <span class={hint ? 'buy-hint short' : 'buy-hint muted'}>{hint ?? (b.unlocked ? '' : 'Locked')}</span>
+        <span class={hint ? 'buy-hint short' : 'buy-hint muted'}>{hint ?? (!b.unlocked ? 'Locked' : b.over_cap.length > 0 ? needsStorage(v, b.over_cap) : '')}</span>
         {b.owned > 0 && (
           <span class="sell-pair">
             {/* At its floor (the last Solar Panel or Data Center) both are disabled, the

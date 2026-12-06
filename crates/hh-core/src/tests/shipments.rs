@@ -53,7 +53,7 @@ fn loading_tops_a_pad_up_partially_with_what_is_held() {
 }
 
 #[test]
-fn switching_a_loaded_pads_cargo_returns_it_up_to_the_cap() {
+fn switching_a_loaded_pads_cargo_returns_all_of_it_past_the_cap() {
     let r = rules();
     let mut g = r.new_game(1);
     own(&mut g, "launch_pad", 1);
@@ -67,17 +67,17 @@ fn switching_a_loaded_pads_cargo_returns_it_up_to_the_cap() {
     r.apply(&mut g, &Action::SetPadGood { pad: 0, good: Some(other.into()) }).unwrap();
     assert_eq!((g.amount(good), g.run.pads[0].cargo, g.run.pads[0].good.as_deref()), (f("5"), Fx::ZERO, Some(other)));
     assert_eq!(g.run.activity.len(), lines);
-    // Two short of the cap: two return, the rest is lost and a line says so.
+    // Two short of the cap: all 12 return, past the cap (267: an unload is a one-off
+    // transfer), and it stays there through the day's clamp.
     g.run.pads[0].cargo = f("12");
     set(&mut g, other, &(cap - f("2")).to_string());
+    let lines = g.run.activity.len();
     r.apply(&mut g, &Action::SetPadGood { pad: 0, good: Some(good.into()) }).unwrap();
-    assert_eq!(g.amount(other), cap);
-    let a = g.run.activity.last().unwrap();
-    assert_eq!(
-        (a.kind.as_str(), a.id.as_str(), a.amount, a.quantity),
-        ("cargo_lost", other, Some(f("1")), Some(f("10")))
-    );
+    assert_eq!(g.amount(other), cap + f("10"));
+    assert_eq!(g.run.activity.len(), lines, "nothing lost");
     assert_eq!(g.run.pads[0].cargo, Fx::ZERO);
+    r.advance(&mut g, 1);
+    assert!(g.amount(other) >= cap + f("10"));
     // Back to No cargo: the cargo returns the same way.
     g.run.pads[0].cargo = f("3");
     set(&mut g, good, "0");

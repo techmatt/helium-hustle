@@ -1044,14 +1044,16 @@ fn vs_human_skilled_reads_an_older_record_and_today_replays_best_effort() {
     // Best effort on today's rules: every action of a log made today applies...
     let out = run(&args(&["playlog", &with, "--today"])).unwrap();
     assert!(out.contains("Every action applied"), "{out}");
-    // ...and one today's game refuses is skipped, its shortfall named.
+    // ...and one today's game refuses is skipped, its reason named (a second Data Center's
+    // price is past the base caps, 267).
     let bad = format!("{dir}/rec-today.jsonl");
     let buy = serde_json::json!({"t": 150.0, "kind": "action", "tick": 1, "run": 1, "day": 1, "speed": 10,
         "action": {"type": "buy", "building": "data_center"}});
     std::fs::write(&bad, format!("{}\n{buy}\n{}\n", lines[0], lines[1..].join("\n"))).unwrap();
     let out = run(&args(&["playlog", &bad, "--today"])).unwrap();
     assert!(
-        out.contains("First stops working: run 1 day 1 (tick 1): Buy Data Center skipped,") && out.contains("short"),
+        out.contains("First stops working: run 1 day 1 (tick 1): Buy Data Center skipped,")
+            && out.contains("than storage holds"),
         "{out}"
     );
 }

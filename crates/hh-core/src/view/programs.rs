@@ -110,6 +110,13 @@ fn status(r: &Rules, g: &GameState, i: usize, running: u32) -> Option<ProgramSta
         for (l, e) in p.entries.iter().enumerate() {
             let short = g.run.today.shorts.get(&format!("program:{i}:{l}"));
             let why = match (today.and_then(|t| t.get(&(l as u32))), short) {
+                // A `build` whose price passes its cap (267) needs storage, not stock.
+                (_, Some(s)) if crate::modules::economy::cap(r, g, &s.resource).is_some_and(|c| s.need > c) => {
+                    format!(
+                        "needs more {} storage",
+                        names.get(s.resource.as_str()).copied().unwrap_or(&s.resource).to_lowercase()
+                    )
+                }
                 (_, Some(s)) => format!(
                     "short on {}",
                     names.get(s.resource.as_str()).copied().unwrap_or(&s.resource).to_lowercase()

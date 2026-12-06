@@ -4,7 +4,7 @@
 import type { ResearchView, View } from '../engine';
 import { held, num, perDay } from '../format';
 import { act, seen, store, type Store } from '../store';
-import { PanelLine, ResChip, Section, cardButton, freshClass, name, useHideCompleted, useHint } from './common';
+import { PanelLine, ResChip, Section, cardButton, freshClass, name, needsStorage, useHideCompleted, useHint } from './common';
 import { KeptChip, ResearchChip } from './icons';
 
 export function Research({ s }: { s: Store }) {
@@ -71,7 +71,8 @@ export function ResearchCard({ v, r, fresh }: { v: View; r: ResearchView; fresh:
       const amount = (id: string) => Number(store.view.resources.find((x) => x.id === id)?.amount ?? 0);
       const other = more > 0 ? undefined : Object.entries(now.also ?? {}).find(([id, c]) => amount(id) < Number(c));
       const otherName = other && (store.view.resources.find((x) => x.id === other[0])?.name ?? other[0]);
-      showHint(req ? `Needs ${name(store.view, req)} first.` : other ? `Short of ${otherName}.` : `Short of Science${short}.`);
+      const over = now.over_cap.length > 0 ? `${needsStorage(store.view, now.over_cap)}.` : null;
+      showHint(req ? `Needs ${name(store.view, req)} first.` : over ? over : other ? `Short of ${otherName}.` : `Short of Science${short}.`);
       return;
     }
     act({ type: 'research', research: r.id });
@@ -105,7 +106,9 @@ export function ResearchCard({ v, r, fresh }: { v: View; r: ResearchView; fresh:
               </span>
             ))}
           </span>
-          <span class={hint ? 'buy-hint short' : 'buy-hint muted'}>{hint ?? ''}</span>
+          <span class={hint ? 'buy-hint short' : 'buy-hint muted'}>
+            {hint ?? (r.over_cap.length > 0 ? needsStorage(v, r.over_cap) : '')}
+          </span>
         </div>
       )}
     </div>

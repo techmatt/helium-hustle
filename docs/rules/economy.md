@@ -17,8 +17,14 @@ Propellant shows Propellant), or some is held now.
 **Caps.** A capped resource's cap is its content `cap` plus the `store` effects of every
 *working* building on it (per copy; see *Working copies*), times the modifier `storage_cap_mult`; energy's cap skips
 `storage_cap_mult`. Boredom's cap is the boredom module's (`boredom.base_cap` plus working
-Recreation Domes' `store`; see boredom.md). Caps bind only in the clamp: production during the
-day may run past a cap.
+Recreation Domes' `store`; see boredom.md).
+
+**Over-cap stock** (267). A stock may sit above its cap, and never decays. Production
+(buildings, commands, the cheat building) adds only up to the cap, judged at the clamp; a sold
+building's refund as it lands (`GameState::add_upto`). One-off transfers add in full and may
+push a stock over: starting resources and start-of-run talents (Head start), pad switch
+returns, quest, event and timeline grants. Energy and boredom keep a hard cap
+(`economy::hard_capped`; energy, Matt's message 8643).
 
 **Working copies.** A building's effects (`grant`, `store`, a Launch Pad's pad,
 `speculator_decay`) come from its *working* copies: the active ones whose upkeep the last
@@ -44,8 +50,9 @@ buildings granted at run start, so they don't raise the price. Whole powers use 
 never affordable.
 
 **Buy** checks, in order: unlocked (its `requires` holds and, if an event enables it, that
-event enabled it this run), under `max_count`, enough land (its `land`), and every price
-resource on hand. It then pays the price and the land, and the new building is owned and
+event enabled it this run), under `max_count`, enough land (its `land`), no price over its
+resource's cap (refused even if the stock covers it, so storage comes first, 267; the view's
+`over_cap`), and every price resource on hand. It then pays the price and the land, and the new building is owned and
 active. The price paid is added to the run's `paid` book for the type (per resource); a
 purchase moves no ideology score (242, ideology.md). Starting buildings and run-start bonus buildings take no land.
 
@@ -59,7 +66,7 @@ in any run of the career.
 
 **Sell.** A copy that took land (a bought one) goes first and refunds its `land` plus, per
 resource in the type's `paid` book, `sell_refund_share` (0.5) × the average price paid
-(`total ÷ bought copies owned`), lowering the total by that average: half what the copies
+(`total ÷ bought copies owned`), lowering the total by that average (each resource only up to its cap): half what the copies
 cost, never today's price, so a rank swing can't be farmed (not shown in the UI). Once only free copies remain (starting and run-start bonus buildings,
 counted as `free`), one goes with no land back. Active is lowered only if it would exceed
 owned (an idle copy goes first); bonus is lowered the same way, so selling a bought copy
@@ -98,15 +105,16 @@ building makes (Fuel Cell) reaches programs the next day, through the stock. Eac
 Energy produced by buildings in the day (gross) updates the run's peak energy (the career's
 `peak_power` takes it at retirement, [career.md](career.md)).
 
-**Clamp** (end of the day): every capped resource over its cap is cut to it, the excess
-recorded as the day's overflow; every resource below zero (left by `upkeep_epsilon`) is
+**Clamp** (end of the day, `economy::kept`): a stock over its cap is cut to the cap or to
+what it held without today's production (`today.produced`), whichever is more; energy and
+boredom to the cap. The cut is the day's overflow; every resource below zero (left by `upkeep_epsilon`) is
 raised to zero.
 
 **Breakdown** (display only, no rule reads it): every change to a resource in play (not
 cheats, run setup, derived processors or the clamp's lift of a rounding dip) is recorded
 under its source for the day (`today.flows`: each building type, each program, pad
 loading and switch returns, launches, building and land purchases, sales, research,
-projects, boredom growth, `command:<id>` boredom, and `cap`, the clamp's cut). Player actions after a
+projects, boredom growth, `command:<id>` boredom, and `cap`, what a cap cut). Player actions after a
 tick count in that day. Who ran short is recorded too (`today.shorts`): a building type
 in the partial pass, or a program line short of a cost (it failed, fraction 0): the scarcest
 input, the need, what there was and the fraction run. At each tick's
@@ -126,7 +134,7 @@ and active, no land taken), then run-start bonus buildings from projects and ach
 
 | Action | Refused when |
 |---|---|
-| `buy {building}` | unknown id, locked, at `max_count`, short of land, or can't afford the price |
+| `buy {building}` | unknown id, locked, at `max_count`, short of land, a price over its resource's cap, or can't afford the price |
 | `sell {building}` | unknown id, none owned, or at its `min_count` (the last Solar Panel or Data Center) |
 | `set_active {building, active}` | unknown id, or `active` over the number owned |
 | `buy_land` | credits short of the price, or the price is past `Fx`'s range |
@@ -193,5 +201,4 @@ Six resource ids are fixed in code (`economy.rs` constants), named by content ro
   toward the price (the second Solar Panel costs 30 credits, as in Godot's opening).
 - Candidate: a new Data Center's processor starts unassigned; losing processors unassigns
   from the last program first.
-- Candidate: cost curves use exact whole powers (`Fx::pow_int`), not `libm::pow` then floor
-  (1.15² = 1.3225, not 1.322499); see [the rounding rule](README.md#numbers).
+- Candidate: cost curves use exact whole powers ([the rounding rule](README.md#numbers)).

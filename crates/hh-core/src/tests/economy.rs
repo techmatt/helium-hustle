@@ -302,6 +302,63 @@ fn caps_bind_at_the_end_of_the_day_and_overflow_is_counted() {
 }
 
 #[test]
+fn a_stock_may_sit_over_its_cap_and_production_adds_nothing_there() {
+    let r = rules();
+    let mut g = r.new_game(1);
+    g.run.research.insert("basic_blueprints".into());
+    own(&mut g, "excavator", 1);
+    // A one-off transfer past the cap (Head start's kind) stays; production adds nothing.
+    set(&mut g, "regolith", "150");
+    r.advance(&mut g, 1);
+    assert_eq!(g.amount("regolith"), f("150"));
+    assert_eq!(g.run.today.overflow["regolith"], f("2"), "the excavator's 2 is all overflow");
+    let v = r.view(&g);
+    let reg = v.resources.iter().find(|x| x.id == "regolith").unwrap();
+    assert_eq!((reg.amount, reg.cap), (f("150"), Some(f("50"))));
+    // Spent below what it held, production still doesn't refill past the cap; down at
+    // the cap it fills as before.
+    set(&mut g, "regolith", "60");
+    r.advance(&mut g, 1);
+    assert_eq!(g.amount("regolith"), f("60"));
+    set(&mut g, "regolith", "49");
+    r.advance(&mut g, 1);
+    assert_eq!(g.amount("regolith"), f("50"));
+    assert_eq!(g.run.today.overflow["regolith"], f("1"));
+    // Energy keeps its hard cap (Matt, message 8643), as boredom does: cut to it.
+    set(&mut g, "energy", "300");
+    r.advance(&mut g, 1);
+    assert_eq!(g.amount("energy"), crate::modules::economy::cap(&r, &g, "energy").unwrap());
+}
+
+#[test]
+fn a_purchase_costing_more_than_a_cap_is_refused_even_when_the_stock_covers_it() {
+    let r = rules();
+    let mut g = r.new_game(1);
+    // The second Data Center's 12 circuits and 30 titanium are past the base caps, 10 and 20 (267).
+    set(&mut g, "credits", "10000");
+    set(&mut g, "circuits", "100");
+    set(&mut g, "titanium", "100");
+    let err = r.apply(&mut g, &buy("data_center")).unwrap_err();
+    assert!(err.ends_with("costs more Circuit Boards and Titanium than storage holds"), "{err}");
+    assert_eq!(g.owned("data_center"), 1, "nothing bought");
+    let v = r.view(&g);
+    let card = v.buildings.iter().find(|b| b.id == "data_center").unwrap();
+    assert!(!card.affordable);
+    assert_eq!(card.over_cap, ["circuits", "titanium"]);
+    // A depot lifts the cap past the price: bought.
+    own(&mut g, "storage_depot", 1);
+    assert!(r.view(&g).buildings.iter().find(|b| b.id == "data_center").unwrap().over_cap.is_empty());
+    r.apply(&mut g, &buy("data_center")).unwrap();
+    // Selling it refunds half its titanium only up to the cap (267).
+    let cap = crate::modules::economy::cap(&r, &g, "titanium").unwrap();
+    set(&mut g, "titanium", &(cap - f("4")).to_string());
+    g.run.today = Default::default();
+    r.apply(&mut g, &Action::Sell { building: "data_center".into() }).unwrap();
+    assert_eq!(g.amount("titanium"), cap);
+    assert_eq!(g.run.today.overflow["titanium"], f("15") - f("4"));
+}
+
+#[test]
 fn commands_convert_in_full_or_not_at_all_and_never_past_a_cap() {
     let r = rules();
     let mut g = r.new_game(1);

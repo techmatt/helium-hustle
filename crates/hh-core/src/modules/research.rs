@@ -196,6 +196,11 @@ pub fn blocker(r: &Rules, g: &GameState, item: &Research) -> Option<String> {
             return Some(format!("research {}: needs {req} first", item.name));
         }
     }
+    // A cost past its resource's cap is refused even if the stock covers it (267).
+    let over = super::economy::over_cap(r, g, &needs(r, g, item));
+    if !over.is_empty() {
+        return Some(format!("research {}: {}", item.name, super::economy::over_cap_text(&over)));
+    }
     if g.amount(SCIENCE) < price(r, g, item) {
         return Some(format!("research {}: not enough science", item.name));
     }

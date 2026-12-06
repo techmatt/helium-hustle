@@ -64,8 +64,8 @@ reading's unit. One reading per thing (`state::Reading`, JSON `kind`):
 
 | Reading | Reads | Resources |
 |---|---|---|
-| `percent` (`resource`) | Fill: `amount / cap × 100`, at most 100 (programs run before the day's clamp). | A capped resource or boredom (of its cap, boredom.md). |
-| `amount` (`resource`) | The amount held; a capped one at most its cap. | Any resource but land and processors. |
+| `percent` (`resource`) | Fill: `amount / cap × 100` (`amount` as below), past 100 over the cap. | A capped resource or boredom (of its cap, boredom.md). |
+| `amount` (`resource`) | What the day's clamp would leave (`economy::kept`): today's production at most to the cap. | Any resource but land and processors. |
 | `free_processors` | Processors active buildings grant that no program holds (`processors_free`): `> 0` exactly when `assign processors <tab> all` would add some. | |
 | `free_land` | Land not built on. | |
 | `idle_pads` | Pads with no cargo aboard (a cooling pad and a No-cargo pad count). | |
@@ -111,7 +111,7 @@ at its `count`, the pointer moves on; an `if` moves into its body, or past it (i
 many free lines as the program has (one loop) idles.
 An empty program does nothing. Each line's outcome today (`state::LineOutcome`; a false
 `if`'s body, and a passed `else`'s, `jumped` unless it ran earlier that day) is display only. A failed `build` or
-`buy land` notes what it was short of, as a command does.
+`buy land` notes what it was short of, as a command does (a price past its cap: that storage).
 
 **Commands.** What one execution of a command does (*Running a command*), overclocks and
 when a command is visible: [commands.md](commands.md).

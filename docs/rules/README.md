@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **90** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **91** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -61,8 +61,9 @@ One tick is one in-game day. Each tick, in this order (`Rules::tick`, `rules.rs`
 10. **Speculator bursts and rival dumps** when due, landing only while their adversary is
     present (demand).
 11. The day's **rate** per resource is kept for the Resources panel's per-day number (programs),
-    then the **clamp**: every resource cut to its cap (overflow counted) and lifted to zero
-    (economy).
+    then the **clamp**: today's production past a cap cut (a stock over its cap keeps what it
+    held without it), energy and boredom cut to their caps, the cut counted as overflow, and
+    every resource lifted to zero (economy, *Over-cap stock*).
 12. **Quests, side quests and events** check their conditions (events).
 13. **Achievements** check the day's flows and stockpiles (achievements).
 14. **Ideology** bests are recorded in the career (ideology); a queued **Cortex** addition

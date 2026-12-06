@@ -203,6 +203,30 @@ pub fn cap(r: &Rules, g: &GameState, resource: &str) -> Option<Fx> {
     Some(if cap_scales(resource) { cap * modifier(r, g, STORAGE_CAP_MULT) } else { cap })
 }
 
+/// What `resource`'s cap leaves room for now (never below 0; a stock may sit over its
+/// cap), `None` uncapped: a sell refund adds only this far (267).
+pub fn room(r: &Rules, g: &GameState, resource: &str) -> Option<Fx> {
+    cap(r, g, resource).map(|c| (c - g.amount(resource)).max(Fx::ZERO))
+}
+
+/// The resources whose part of `cost` exceeds their cap, in id order: a building or
+/// research costing one is refused even if the stock covers it, so storage comes first
+/// (267; projects are exempt, Matt: their daily drain is paced by the caps already).
+pub fn over_cap(r: &Rules, g: &GameState, cost: &Amounts) -> Vec<String> {
+    // A price past `Fx`'s range (`Fx::MAX`) is never affordable, not a storage matter.
+    cost.iter()
+        .filter(|(res, &c)| c < Fx::MAX && cap(r, g, res).is_some_and(|cap| c > cap))
+        .map(|(res, _)| res.clone())
+        .collect()
+}
+
+/// The refusal message's tail for a cost over a cap: "more Titanium than storage holds".
+pub fn over_cap_text(resources: &[String]) -> String {
+    let names: Vec<&str> =
+        resources.iter().map(|id| content().resource(id).map_or(id.as_str(), |x| x.name.as_str())).collect();
+    format!("costs more {} than storage holds", names.join(" and "))
+}
+
 /// The modifier key scaling storage caps.
 pub const STORAGE_CAP_MULT: &str = "storage_cap_mult";
 
@@ -330,7 +354,12 @@ pub fn buy_blocker(r: &Rules, g: &GameState, b: &Building) -> Option<String> {
     if g.amount(LAND) < Fx::from_int(b.land as i64) {
         return Some(format!("buy {}: not enough land", b.name));
     }
-    if !affordable(g, &price(r, g, b)) {
+    let price = price(r, g, b);
+    let over = over_cap(r, g, &price);
+    if !over.is_empty() {
+        return Some(format!("buy {}: {}", b.name, over_cap_text(&over)));
+    }
+    if !affordable(g, &price) {
         return Some(format!("buy {}: can't afford it", b.name));
     }
     None
@@ -401,9 +430,11 @@ pub fn sell(r: &Rules, g: &mut GameState, id: &str) -> Result<(), String> {
                 g.run.paid.remove(&b.id);
             }
         }
+        // A refund adds only up to the cap (267), as production does.
         for (res, v) in refunds {
-            g.add(&res, v);
+            let room = room(r, g, &res);
             g.track("sell", &res, v, Fx::ZERO);
+            g.add_upto(&res, v, room);
         }
     }
     refresh(g);
@@ -708,21 +739,44 @@ fn resolve_stage(r: &Rules, g: &mut GameState, free: bool) -> Fx {
     energy_made
 }
 
-/// The end-of-tick clamp, the only place caps bind: anything over its cap is
-/// cut to it (counted as today's overflow); anything below zero (an upkeep
-/// tolerance) is lifted to zero.
+/// Whether `resource` keeps a hard cap, cut to it at the day's clamp however it got past:
+/// boredom (the forced-retirement line) and energy (Matt, message 8643: as before 267).
+pub fn hard_capped(resource: &str) -> bool {
+    resource == BOREDOM || resource == ENERGY
+}
+
+/// What the day's clamp would leave of `resource` now ([`clamp`]): over its cap, the cap
+/// or the stock less today's production, whichever is more (a [`hard_capped`] one: its
+/// cap); the stock itself otherwise. A program's reading sees this (programs run before
+/// the clamp).
+pub fn kept(r: &Rules, g: &GameState, resource: &str) -> Fx {
+    let held = g.amount(resource);
+    match cap(r, g, resource) {
+        Some(c) if held > c && hard_capped(resource) => c,
+        Some(c) if held > c => {
+            let made = g.run.today.produced.get(resource).copied().unwrap_or(Fx::ZERO);
+            c.max(held - made)
+        }
+        _ => held,
+    }
+}
+
+/// The end-of-tick clamp. A stock over its cap keeps what it held without today's
+/// production, down to the cap at least: production adds only up to the cap, and a
+/// one-off transfer's excess (a start grant, pad returns, rewards) stays, with no decay
+/// (267). Boredom and energy over their caps are cut to them ([`hard_capped`]). What is cut is
+/// today's overflow. Anything below zero (an upkeep tolerance) is lifted to zero.
 pub fn clamp(r: &Rules, g: &mut GameState) {
     let ids: Vec<String> = g.run.resources.keys().cloned().collect();
     for id in ids {
-        let cap = cap(r, g, &id);
+        let keep = kept(r, g, &id);
         let v = g.run.resources.get_mut(&id).expect("listed");
-        if let Some(c) = cap {
-            if *v > c {
-                let over = *v - c;
-                *v = c;
-                g.run.today.overflow.insert(id.clone(), over);
-                g.track("cap", &id, Fx::ZERO, over);
-            }
+        if *v > keep {
+            let over = *v - keep;
+            *v = keep;
+            let o = g.run.today.overflow.entry(id.clone()).or_insert(Fx::ZERO);
+            *o = o.saturating_add(over);
+            g.track("cap", &id, Fx::ZERO, over);
         }
         let v = g.run.resources.get_mut(&id).expect("listed");
         if v.is_negative() {

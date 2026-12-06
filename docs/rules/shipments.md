@@ -82,8 +82,8 @@ unpaused, cooled down) and the default loading priority.
   a pad already on another good keeps it; the view's `pad_goods` lists the goods a pad may
   be set to now, [events.md](events.md)); setting the same
   choice again does nothing. A loaded pad
-  switching goods (or to No cargo) returns its cargo to that good's stockpile, up to the stockpile's cap; the
-  rest is lost, and a Recent Activity line (`cargo_lost`) says how much.
+  switching goods (or to No cargo) returns all its cargo to that good's stockpile, past its
+  cap if need be (267, economy.md, *Over-cap stock*; older saves may hold `cargo_lost` lines).
 - **`set_pad_paused { pad, paused }`**: pauses or resumes a pad. A paused pad keeps its good
   and cargo; Load and Launch Full Pads skip it. Illegal only for a missing pad.
 - **`set_loading_priority { goods }`**: replaces the loading priority. Illegal unless the list
@@ -127,8 +127,8 @@ while it is completed; the Cortex's placeholder talents, [cortex.md](cortex.md))
 - Candidate: the 10-day launch cooldown is the handoff's number; the data has none.
 - Candidate: a manual launch needs only some cargo (not a full pad) and fuel, and works on a
   paused pad.
-- Ruling (revision 4): a loaded pad may switch goods; its cargo returns to the stockpile up
-  to the cap and the rest is lost.
+- Ruling (revision 4; 267): a loaded pad may switch goods; its cargo returns to the stockpile,
+  past the cap if need be (an unload is a one-off transfer).
 - Ruling (Matt, 2026-11-23; revision 22): players must learn to pick a pad's cargo, so a new
   pad, and every pad a run starts with, has No cargo; quest 1.2 teaches it.
 - Candidate: `shipment_completed` events and the shipments-this-run achievement count this

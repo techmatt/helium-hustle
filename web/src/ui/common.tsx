@@ -342,6 +342,10 @@ export function name(v: View, id: string): string {
   return v.names[id] ?? id;
 }
 
+/** A price past its resource's cap is refused even when the stock covers it (267). */
+export const needsStorage = (v: View, ids: string[]): string =>
+  `Needs more ${ids.map((r) => name(v, r)).join(' and ')} storage`;
+
 /** Lines like "+5 Energy/day" (`sign` 1) or "−2 Energy/day" (`sign` −1), in the Resources
  * panel's order. `axis(res)`: the ideology axis scaling that line's figure, if any, whose
  * icon it shows. */

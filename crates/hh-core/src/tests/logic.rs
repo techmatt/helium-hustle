@@ -53,9 +53,10 @@ fn the_briefs_program_builds_a_base_unattended() {
         build("data_center", Some(3)).indent(),
     ];
     put(&r, &mut g, entries).unwrap();
+    super::support::own(&mut g, "storage_depot", 1);
     // Materials arrive daily; credits only from day 20: the Data Centers wait for them.
     for day in 0..60 {
-        // Past their caps (the day's clamp cuts them back): prices scale past them.
+        // Past their caps (over-cap stock stays, 267); a depot lets prices past the base caps.
         set(&mut g, "titanium", "500");
         set(&mut g, "circuits", "500");
         if day < 20 {
@@ -566,7 +567,7 @@ fn set_program_refuses_what_the_language_does_not_allow() {
 }
 
 #[test]
-fn a_capped_amount_reads_the_stock_up_to_its_cap() {
+fn a_capped_amount_reads_what_the_days_clamp_leaves() {
     let r = rules();
     let mut g = game(&r);
     let read = |g: &GameState, res: &str| programs::reading(&r, g, &Reading::Amount { resource: res.into() });
@@ -574,7 +575,15 @@ fn a_capped_amount_reads_the_stock_up_to_its_cap() {
     assert_eq!(read(&g, "energy"), Some(f("25")));
     let cap = economy::cap(&r, &g, "energy").unwrap();
     set(&mut g, "energy", "100000");
-    assert_eq!(read(&g, "energy"), Some(cap), "as the panel shows it, before the day's clamp");
+    assert_eq!(read(&g, "energy"), Some(cap), "energy's hard cap, as the day's clamp leaves it");
+    // Titanium over its cap is kept (267); today's production past the cap reads as the
+    // clamp will leave it: the cap.
+    let ti = economy::cap(&r, &g, "titanium").unwrap();
+    set(&mut g, "titanium", "500");
+    assert_eq!(read(&g, "titanium"), Some(f("500")));
+    g.run.today.produced.insert("titanium".into(), f("500"));
+    assert_eq!(read(&g, "titanium"), Some(ti));
+    g.run.today.produced.clear();
     // A clause on it: "Energy < 30" against "Energy < 30%".
     set(&mut g, "energy", "40");
     assert!(programs::clause_holds(&r, &g, &amount("energy", Cmp::Gt, "30")));

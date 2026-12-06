@@ -77,6 +77,8 @@ fn the_dome_lifts_the_cap_by_nationalist_rank_with_no_daily_relief_and_its_purch
     // A purchase moves no score (Matt, 242: only Fund moves ideology).
     let mut g = r.new_game(1);
     g.run.research.insert("recreation_dome_blueprints".into());
+    // Its circuits are past the base cap: a depot first (267).
+    own(&mut g, "storage_depot", 1);
     set(&mut g, "credits", "1000");
     set(&mut g, "circuits", "100");
     g.run.ideology.insert("nationalist".into(), f("54"));
@@ -113,6 +115,7 @@ fn using_a_boredom_tool_leaves_every_ideology_score_unchanged() {
         let ran = programs::execute(&r, &mut g, c, "program:0", "program:0:0", None);
         assert!(matches!(ran, crate::state::LineOutcome::Ran) && g.amount("boredom") < bored, "{id} ran and relieved");
     }
+    own(&mut g, "storage_depot", 1);
     r.apply(&mut g, &buy("recreation_dome")).unwrap();
     assert_eq!(g.run.ideology, before);
 }

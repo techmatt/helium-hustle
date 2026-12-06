@@ -202,17 +202,13 @@ pub fn if_unlocked(g: &GameState) -> bool {
 /// What a reading reads now (`None`: nothing to read, the clause is false).
 pub fn reading(r: &Rules, g: &GameState, what: &Reading) -> Option<Fx> {
     match what {
-        // A capped resource's amount is at most its cap, as the panel shows it
-        // (below: programs run before the day's clamp).
-        Reading::Amount { resource } => {
-            let held = g.amount(resource);
-            Some(crate::modules::economy::cap(r, g, resource).map_or(held, |cap| held.min(cap)))
-        }
+        // What the day's clamp would leave, as the panel shows it (programs run before the
+        // clamp): today's production at most up to the cap, a stock over it kept (267).
+        Reading::Amount { resource } => Some(crate::modules::economy::kept(r, g, resource)),
         Reading::Percent { resource } => {
-            // At most 100: programs run before the day's clamp, so a stock
-            // may stand past its cap then; the fill reads as the panel shows it.
+            // Past 100 for a stock over its cap (267).
             let cap = crate::modules::economy::cap(r, g, resource).filter(|c| *c > Fx::ZERO)?;
-            Some((g.amount(resource).min(cap) / cap).mul_int(PERCENT))
+            Some((crate::modules::economy::kept(r, g, resource) / cap).mul_int(PERCENT))
         }
         Reading::FreeProcessors => Some(Fx::from_int(i64::from(free(g)))),
         Reading::FreeLand => Some(g.amount(crate::modules::economy::LAND)),
@@ -286,10 +282,19 @@ fn build(r: &Rules, g: &mut GameState, building: &str, short: &str) -> LineOutco
     if crate::modules::economy::unlocked(g, b) && !crate::modules::economy::at_limit(g, b) {
         let land = Fx::from_int(i64::from(b.land));
         let mut needs = crate::modules::economy::price(r, g, b);
+        let over = crate::modules::economy::over_cap(r, g, &needs);
         if g.amount(crate::modules::economy::LAND) < land {
             needs = BTreeMap::from([(crate::modules::economy::LAND.to_string(), land)]);
         }
-        if let Some(s) = crate::modules::economy::scarcest(g, &needs, Fx::ZERO) {
+        if let Some(res) = over.first().filter(|_| g.amount(crate::modules::economy::LAND) >= land) {
+            // A price past its cap (267): short of storage, read as the cap against the price.
+            let cap = crate::modules::economy::cap(r, g, res).expect("over_cap lists capped ones");
+            let need = needs[res];
+            g.run.today.shorts.insert(
+                short.to_string(),
+                crate::state::Short { resource: res.clone(), need, had: cap, ran: Fx::ZERO },
+            );
+        } else if let Some(s) = crate::modules::economy::scarcest(g, &needs, Fx::ZERO) {
             g.run.today.shorts.insert(short.to_string(), s);
         }
     }

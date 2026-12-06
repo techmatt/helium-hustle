@@ -180,7 +180,8 @@ pub struct Today {
     /// rate's snapshot (`programs::note_day_net`, `Run.day_net`).
     pub produced: BTreeMap<String, Fx>,
     pub consumed: BTreeMap<String, Fx>,
-    /// Production lost to a cap at the end-of-tick clamp.
+    /// What a cap threw away today: the day's production past it and boredom past its cap
+    /// (the end-of-tick clamp), and sell refunds past it (`add_upto`).
     pub overflow: BTreeMap<String, Fx>,
     /// Demand the day's tick left unmet, by resource: what buildings, program
     /// commands and projects wanted of an input they ran short of, less what
@@ -640,6 +641,21 @@ impl GameState {
         *a = a.saturating_add(v);
     }
 
+    /// Adds `v` of a resource only as far as `room` (what its cap leaves; `None`
+    /// uncapped): the rest is the day's overflow, in the breakdown as the `cap` source's
+    /// cut. The caller tracks `v` under its own source. A sold building's refund (267);
+    /// production is cut at the day's clamp instead, one-off transfers never.
+    pub(crate) fn add_upto(&mut self, resource: &str, v: Fx, room: Option<Fx>) {
+        let kept = room.map_or(v, |room| v.min(room.max(Fx::ZERO)));
+        self.add(resource, kept);
+        let over = v - kept;
+        if over > Fx::ZERO {
+            let o = self.run.today.overflow.entry(resource.to_string()).or_insert(Fx::ZERO);
+            *o = o.saturating_add(over);
+            self.track("cap", resource, Fx::ZERO, over);
+        }
+    }
+
     /// Counts a flow in today's breakdown under `source` (display only).
     pub(crate) fn track(&mut self, source: &str, resource: &str, produced: Fx, consumed: Fx) {
         if produced == Fx::ZERO && consumed == Fx::ZERO {
@@ -666,6 +682,8 @@ impl GameState {
     /// Every resource made passes here, so the debug boost applies here alone.
     /// Call `attention::produce`, not this: credits made here directly skip the
     /// speculators' Attention (162).
+    /// Production may pass a cap within the day; the day's clamp takes it back to the cap
+    /// (`economy::clamp`, 267: never below what the stock held without it).
     pub(crate) fn produce(&mut self, source: &str, resource: &str, v: Fx) {
         let v = crate::cheat::boosted(self, resource, v);
         self.produce_unboosted(source, resource, v);

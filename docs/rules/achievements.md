@@ -15,7 +15,7 @@ it is recorded in the career (kept across retirements) and logged once.
 | `condition` | Holds when |
 |---|---|
 | `produced_in_a_day` | today's production of `resource` (before caps) is at least `at_least` |
-| `stockpile` | the resource on hand, after the day's clamp to its cap, is at least `at_least` |
+| `stockpile` | the resource on hand, after the day's clamp, is at least `at_least` (a stock over its cap counts in full) |
 | `consumed_in_a_day` | today's use of `resource` is strictly more than `more_than` |
 
 Today's production and use are counted from the start of the day's step 1 to the check:

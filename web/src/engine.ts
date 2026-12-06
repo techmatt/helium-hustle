@@ -84,6 +84,8 @@ export interface BuildingView {
   cost_math: Record<string, LineMath>;
   land: number;
   short: string[];
+  /** Resources whose price exceeds their cap: refused until storage grows (267). */
+  over_cap: string[];
   /** Content rates, before modifiers (the card shows `lines`). */
   produces: Amounts;
   upkeep: Amounts;
@@ -359,6 +361,8 @@ export interface ResearchView {
   done: boolean;
   visible: boolean;
   affordable: boolean;
+  /** Resources whose cost exceeds their cap: refused until storage grows (267). */
+  over_cap: string[];
   keep: Keep;
 }
 

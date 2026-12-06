@@ -107,7 +107,8 @@ Speculator Analysis has no effect: it opens Disrupt Speculators, the command's `
 
 - **`research`** `{"type": "research", "research": <id>}`: buys an item. Refused for an
   unknown id, before the `research` panel is enabled, for an item already bought this run, one not visible, one whose `requires` isn't
-  bought this run, or too little science.
+  bought this run, a cost over its resource's cap (even if the stock covers it, 267; economy.md,
+  *Over-cap stock*), or too little science.
 
 ## Params
 

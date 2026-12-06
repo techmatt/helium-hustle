@@ -269,8 +269,17 @@ fn retire_numbers(r: &Rules, g: &mut GameState) -> Numbers {
     put(&mut m, "retirement: ideology kept", kept);
     let att = g.career.adversaries.values().fold(Fx::ZERO, |a, x| a.saturating_add(x.attention));
     put(&mut m, "retirement: Attention left", att);
-    for res in ["credits", "regolith", "ice", "he3", "titanium", "circuits", "propellant", "processors"] {
+    const HELD: [&str; 8] = ["credits", "regolith", "ice", "he3", "titanium", "circuits", "propellant", "processors"];
+    for res in HELD {
         put(&mut m, format!("new run starts with: {res}"), g.amount(res));
+    }
+    // Past day 0: a start grant over its cap stays (267), less what the programs spend.
+    for days in [1u64, 10] {
+        let mut h = g.clone();
+        r.advance(&mut h, days);
+        for res in HELD {
+            put(&mut m, format!("new run, day {days}, holds: {res}"), h.amount(res));
+        }
     }
     m
 }

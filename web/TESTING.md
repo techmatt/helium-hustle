@@ -73,7 +73,8 @@ A story modal refuses every action and speed until read: `readStory()` reads one
   autopilot plays past popups): 112's `check_prop.mjs` takes two autopilot quest steps, then
   launches by hand with grants and 4-day jumps. What each scenario reaches is its
   `description` in `scenarios/<name>.json` (the debug menu's hover). Cheat grants clamp at
-  the resource's cap (boredom at its cap), so a stock above cap needs a cap building first.
+  the resource's cap (boredom at its cap), so a stock above cap needs a cap building first
+  (it then stays over when the cap falls: over-cap stock, docs/rules/economy.md).
   A popup holds the clock, so a check reads it away (`autoStory`) before timing days.
 - **Act 2 and First Contact:** the driver's routes. `checkpoint(quest)` loads a quest's saved
   checkpoint (Set current quest), throwing on a stale one's `#notice`; `toAct2({ quest })`

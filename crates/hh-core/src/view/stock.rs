@@ -170,6 +170,7 @@ pub(super) fn buildings(r: &Rules, g: &GameState, skip: bool) -> Vec<BuildingVie
         .map(|b| {
             let h = g.run.buildings.get(&b.id).copied().unwrap_or_default();
             let cost = economy::price(r, g, b);
+            let over_cap = economy::over_cap(r, g, &cost);
             let mut short: Vec<String> =
                 cost.iter().filter(|(res, &v)| g.amount(res) < v).map(|(res, _)| res.clone()).collect();
             if g.amount(economy::LAND) < Fx::from_int(b.land as i64) {
@@ -214,6 +215,7 @@ pub(super) fn buildings(r: &Rules, g: &GameState, skip: bool) -> Vec<BuildingVie
                 stores: effect(false),
                 grants: effect(true),
                 affordable: economy::buy_blocker(r, g, b).is_none(),
+                over_cap,
                 at_limit: economy::at_limit(g, b),
                 sellable: economy::sellable(g, b),
                 sell_blocked: if h.owned > 0 { economy::sell_blocker(g, b) } else { None },

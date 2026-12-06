@@ -104,7 +104,9 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   and the revision line in `docs/rules/README.md`) and add its `docs/rules-history.md` row;
   run `python scripts/set_golden.py` (a release build first: background it), which writes the
   golden constants into `crates/hh-core/src/tests/mod.rs` and `scripts/wasm-smoke.mjs` (never
-  type them); then the sim players' pins (below).
+  type them); then the sim players' pins (below). Before pinning, compare `hh-sim timelines
+  --timelines 2` with main's (`scripts/baseline.py`): a rule can quietly stall the skilled
+  player (267's first cap form took it from timeline 2 to 21 to open the Cortex).
 - **What moves which constant:** the content hash moves with any byte of a `content/*.json`
   file or `configs/battle.json` (the game plays their rows; `prose*.md` and `panels.json`, the
   panels' intros and help lines, are not hashed: a text edit there moves no constant), the

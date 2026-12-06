@@ -99,7 +99,7 @@ export function LaunchPads({ s }: { s: Store }) {
                 title={
                   Number(p.cargo) > 0 && p.good !== null
                     ? `Switching cargo returns ${num(p.switch_returns)} of the ${num(p.cargo)} ${name(v, p.good)} loaded to the stockpile${
-                        Number(p.switch_returns) < Number(p.cargo) ? ' (the rest is lost: stockpile full)' : ''
+                        Number(p.switch_returns) < Number(p.cargo) ? ' (the rest is lost)' : ''
                       }`
                     : undefined
                 }
