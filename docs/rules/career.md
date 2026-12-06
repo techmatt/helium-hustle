@@ -63,7 +63,7 @@ retirement brings the AI back online at once, nothing decays and the calendar ho
    They are not counted as credits earned.
 5. Bonus buildings from completed projects (`starting_buildings` rewards) and earned
    achievements (`bonus_buildings` rewards): owned and active, outside the cost curve
-   ([economy.md](economy.md)), taking no land.
+   ([buildings.md](buildings.md)), taking no land.
 6. Every building now held is recorded as owned in the career.
 7. Each seen event's unlocks are reapplied (panels, buildings, projects, side quest 1.b's 50
    science; [events.md](events.md)).

@@ -41,12 +41,12 @@ Split from [act2.md](act2.md) in 248, that page near the size margin. The rules 
   second, smaller effect; the hover card labels it "+ add-on". Mapping: every shipped row
   keeps its ability and order within its track, moved to the nearest allowed row; Mass
   Driver moves from Industry to Space; Orbital Foundry (Assembly Lines' extractor bonus
-  again) is removed; empty rows get "Placeholder" nodes (+1% to their track's gain only),
+  again, Assembly Lines an add-on since 269) is removed; empty rows get "Placeholder" nodes (+1% to their track's gain only),
   but for one empty slot in Society and two in Fringe (rows 5 and 7). Matt is still
   reviewing what goes in the rows. *(defaults, 268)* Keeping every row's order is impossible
   under the row rules (Industry's Policy at 8+ and Space's Fire Control at 8+, each with an
   Axiom in 7-11), so two rows move ahead: Materials before Industrial Policy, Launch before
-  Fire Control; Mass Driver is Space's row 2; each Axiom node's bonus is its add-on; the
+  Fire Control; Mass Driver is Space's row 2 (row 1 since 269, [buildings.md](buildings.md)); each Axiom node's bonus is its add-on; the
   resources are credits (Society), energy and titanium (Fringe); Placeholders are found by id
   (`placeholder_<track>_<row>`); Society's empty row is row 3; First Results stays Fringe's
   first row (row 1, the Dec 4 ruling below), its Placeholder in row 2.
@@ -109,7 +109,8 @@ Split from [act2.md](act2.md) in 248, that page near the size margin. The rules 
   10%), not a program command. **Proving Grounds:** a building Earth leases to test in lunar
   conditions, unlocked by a research of about 250 science; Earth Tech at an amplified rate
   against the funnel, a little rent in credits, no science, several times an ordinary
-  building's land; its cost curve is land's own price, no discount. **Tracks:** the 220
+  building's land; its cost curve is land's own price, no discount (and ×1.1 a copy since 269,
+  [buildings.md](buildings.md)). **Tracks:** the 220
   categories; each but Fringe grows a little on its own (248); funnel and Proving Grounds output split evenly
   across the ticked ones. **Upgrades:** minor, from one table, as tracks rise. **Persistence**
   (standing): never decays, holds through retirements and the gap, wiped by a fall.

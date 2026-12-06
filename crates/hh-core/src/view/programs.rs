@@ -307,9 +307,10 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         .keys()
         .map(|id| Choice { value: id.clone(), label: names.get(id.as_str()).copied().unwrap_or(id).to_string() })
         .collect();
+    // Pause and Resume name only buildings that can be switched off (269: those with upkeep).
     let blds: Vec<Choice> = buildings
         .iter()
-        .filter(|b| b.visible)
+        .filter(|b| b.visible && b.pausable)
         .map(|b| Choice { value: b.id.to_string(), label: b.name.to_string() })
         .collect();
     let research: Vec<Choice> = crate::content::content()

@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **92** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **93** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -20,7 +20,7 @@ table is generated from `REGISTRY` and the baseline (`hh-sim params --write`; a 
 | Module | Variant | Page | What |
 |---|---|---|---|
 | `boredom` | `phased` | [boredom.md](boredom.md) | Growth by phase of the run's day, the cap, forced retirement. |
-| `economy` | `arc1` | [economy.md](economy.md) | Resources, caps, buildings and their daily resolution, land. |
+| `economy` | `arc1` | [economy.md](economy.md), [buildings.md](buildings.md) | Resources, caps, buildings and their daily resolution, land; prices, buying, selling, switching off (buildings.md). |
 | `demand` | `arc1` | [demand.md](demand.md) | Demand per tradeable good: noise, speculators, rivals, saturation, Promote. |
 | `attention` | `entities` | [attention.md](attention.md) | **Draft** Each adversary's Attention and count of entities (speculators, crews): what draws them in and drives them out. |
 | `programs` | `arc1` | [programs.md](programs.md), [commands.md](commands.md) | Programs, processors, instructions (`if` blocks, `build`); running commands, overclocks (commands.md). |
@@ -82,7 +82,7 @@ the page of the module that takes them (`crates/hh-core/src/action.rs` has them 
 
 ## Content
 
-`content/*.json`, embedded in `hh-core`: resources (17), buildings (20), commands (25),
+`content/*.json`, embedded in `hh-core`: resources (17), buildings (21), commands (25),
 research (25), events (35: twenty the quest chain, three side quests), projects (15),
 achievements (6), rivals (4), Earth Tech upgrades (45, `earth_tech*.json`), the Cortex
 (`cortex*.json`), the UI's nav tiles (`nav.json`, 19: when each panel's tile

@@ -132,8 +132,8 @@ fn lines(r: &Rules, g: &GameState, b: &'static Building) -> Vec<EffectLine> {
     out
 }
 
-/// Each price's math (`economy::price`): its content base, × its step (`cost_scaling`, its
-/// growth cut by talents) per copy counted (owned less bonus copies; starting copies
+/// Each price's math (`economy::price`): its content base, × its step (`economy::cost_step`:
+/// `cost_scaling` less Earth Tech's flat cuts, cut by talents, floored) per copy counted (owned less bonus copies; starting copies
 /// count), ÷ its axis's modifier, × its cost modifiers, then rounded to whole units.
 fn cost_math(r: &Rules, g: &GameState, b: &Building, cost: &BTreeMap<String, Fx>) -> BTreeMap<String, LineMath> {
     let (counted, _) = economy::price_parts(r, g, b);
@@ -217,6 +217,8 @@ pub(super) fn buildings(r: &Rules, g: &GameState, skip: bool) -> Vec<BuildingVie
                 affordable: economy::buy_blocker(r, g, b).is_none(),
                 over_cap,
                 at_limit: economy::at_limit(g, b),
+                cost_step: economy::cost_step(r, g, b),
+                pausable: economy::pausable(b),
                 sellable: economy::sellable(g, b),
                 sell_blocked: if h.owned > 0 { economy::sell_blocker(g, b) } else { None },
                 unlocked: economy::unlocked(g, b),

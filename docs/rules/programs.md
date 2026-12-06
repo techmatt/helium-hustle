@@ -25,7 +25,7 @@ to do or not:
 | Line | JSON `op` | What it does |
 |---|---|---|
 | a command | `command` (`command`, `count`) | Runs it (below) `count` times, a step each. |
-| `build <building>` | `build` (`building`, `up_to` null) | Buys one, as the Buy action would (economy.md); refused there, it fails. |
+| `build <building>` | `build` (`building`, `up_to` null) | Buys one, as the Buy action would (buildings.md); refused there, it fails. |
 | `build <building> up to N` | `build` (`up_to` N) | The same while fewer than N are owned; with N owned it is **done**: the step, nothing else. |
 | `buy land` | `buy_land` | Buys land, as the Buy Land action would; unaffordable, it fails. |
 | a verb | `act` (`verb`, `target`, `tab`, `amount`) | *Verbs*, below. |
@@ -49,7 +49,7 @@ A verb with nothing to do is **done** (its step, nothing else); one that can't a
 | `launch pads <good \| all>` (`target` null: all) | Runs Launch Full Pads (its row's costs and boredom) on that good's pads; done with none that would launch. |
 | `load pads <good \| all>` | Runs Load Launch Pads on that good's pads; done when none would take cargo. |
 | `set pads <good> up to N` | While fewer than N pads carry it, an idle pad (empty, another good or No cargo) switches, in pad order. Done at N; fails when none could. |
-| `pause <building> [N \| all]` | N fewer running (1 with no amount; at most what runs), as Set Active. |
+| `pause <building> [N \| all]` | N fewer running (1 with no amount; at most what runs), as Set Active; only a building with upkeep (269, [buildings.md](buildings.md)), the line refused otherwise, as `resume`'s. |
 | `resume <building> [N \| all]` | N more running, at most all owned. |
 | `research <item>` | Buys it, as Research does; done once researched. |
 | `load <saved program> into <tab>` (`target` a name) | Loads the first loadout of that name, as `load_loadout` (into its own tab: from the top). |

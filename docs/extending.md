@@ -25,6 +25,16 @@ row is used and every id used is a row. The file is display only: outside `FILES
 content hash, read by the web once through the wasm's `panel_texts()` (as `scenes()`), not
 a view field. A label, heading, hover or status line stays in the component.
 
+**A new Earth Tech effect kind** (as 269's `building_growth_cut`) touches `content.rs`
+(`TechEffect`), `content/check.rs` (the Earth Tech effects `match`), `modules/earth_tech.rs`
+(`Effects`, `effects()`, a reader for the rule), the rule's own module, and
+`docs/rules/earth_tech.md`. **A new building effect kind** touches `content.rs`
+(`BuildingEffect`), `content/check.rs`, and every reader of `store`/`grant`: `economy::stored`,
+`boredom::cap`, `view/stock.rs` (`lines`, the card's `stores`), `view/ideology_effects.rs`; or
+resolve it into existing kinds at load, as `store_as` does (`Content::resolve_stores`). To hold
+an Earth Tech row in a test: `t.earth_tech.reached.insert(id, t.day)` on a revealed game
+(`tests/buildings.rs`, `with_tech`).
+
 **A new content field** goes on its row struct in `content.rs` (checks in `content/check.rs`).
 An optional one is an `Option` with `#[serde(default, skip_serializing_if = "Option::is_none")]`
 (as a command's `ideology`): rows without it omit the key, no `null` on every row. A config key has no such

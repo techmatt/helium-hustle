@@ -43,6 +43,12 @@ pub static DEF: ModuleDef = ModuleDef {
                 Some(("1", "10")),
                 "each land purchase multiplies the next one's price by this",
             ),
+            param(
+                "building_growth_floor",
+                K::Fx,
+                Some(("1", "10")),
+                "Earth Tech's flat growth cuts apply to buildings whose cost_scaling is above this, and never take one below it",
+            ),
             param("land_per_purchase", K::Fx, Some(("0", "1000000")), "land gained per purchase"),
             param(
                 "upkeep_epsilon",
@@ -79,6 +85,7 @@ pub struct Params {
     pub starting_buildings: BTreeMap<String, u32>,
     pub land_base_cost: Fx,
     pub land_cost_scaling: Fx,
+    pub building_growth_floor: Fx,
     pub land_per_purchase: Fx,
     pub upkeep_epsilon: Fx,
     pub flow_average_days: i64,
@@ -114,6 +121,7 @@ impl Params {
             starting_buildings,
             land_base_cost: mc.fx("land_base_cost"),
             land_cost_scaling: mc.fx("land_cost_scaling"),
+            building_growth_floor: mc.fx("building_growth_floor"),
             land_per_purchase: mc.fx("land_per_purchase"),
             upkeep_epsilon: mc.fx("upkeep_epsilon"),
             flow_average_days: mc.int("flow_average_days"),
@@ -283,7 +291,7 @@ pub fn visible(g: &GameState, b: &Building) -> bool {
             && g.career.owned_buildings.contains(&b.id))
 }
 
-/// The next one's price: `cost × cost_scaling ^ (owned − bonus) ÷ m` (`m`, its
+/// The next one's price: `cost × cost_step ^ (owned − bonus) ÷ m` ([`cost_step`]; `m`, its
 /// tagged axis's modifier, ideology.md), then rounded to whole units, the power
 /// exact (`Fx::pow_int`). Land
 /// is not a price here, so the modifier never touches it. A price past `Fx`'s
@@ -314,10 +322,32 @@ pub fn cut_step(s: Fx, m: Fx) -> Fx {
     Fx::ONE + (s - Fx::ONE) * m
 }
 
-/// Each copy's price step: `cost_scaling`, its growth × the talents'
-/// `building_cost_growth_mult` ([`cut_step`]).
+/// Each copy's price step: [`unfloored_step`], never below `building_growth_floor` for a
+/// building Earth Tech's flat growth cuts reach ([`growth_cut_applies`], 269). Reaching the
+/// floor is a design bug, not a rule in play (the content test `growth_floor_never_reached`).
 pub fn cost_step(r: &Rules, g: &GameState, b: &Building) -> Fx {
-    cut_step(b.cost_scaling, modifier(r, g, "building_cost_growth_mult"))
+    let s = unfloored_step(r, g, b);
+    if growth_cut_applies(r, b) {
+        s.max(r.p.economy.building_growth_floor)
+    } else {
+        s
+    }
+}
+
+/// The price step before the floor: `cost_scaling` less Earth Tech's held flat growth cuts
+/// (269, `earth_tech::growth_cut`, for a building they reach), its growth then × the talents'
+/// `building_cost_growth_mult` ([`cut_step`]).
+pub fn unfloored_step(r: &Rules, g: &GameState, b: &Building) -> Fx {
+    let flat = if growth_cut_applies(r, b) { super::earth_tech::growth_cut(g, &b.id) } else { Fx::ZERO };
+    cut_step(b.cost_scaling - flat, modifier(r, g, "building_cost_growth_mult"))
+}
+
+/// Earth Tech's flat growth cuts can reach `b` (Matt, Dec 5; 269): its `cost_scaling` is
+/// above `building_growth_floor`, it isn't once-only (`max_count` 1) and some cut in content
+/// doesn't leave it out (`earth_tech::excepted`: the placeholders under Matt's review get no
+/// cut and no floor). Which held cuts reach it: `earth_tech::growth_cut`.
+pub fn growth_cut_applies(r: &Rules, b: &Building) -> bool {
+    b.cost_scaling > r.p.economy.building_growth_floor && b.max_count != Some(1) && !super::earth_tech::excepted(&b.id)
 }
 
 /// Each land purchase's price step: `land_cost_scaling`, its growth × the talents'
@@ -458,12 +488,22 @@ pub fn sell_blocker(g: &GameState, b: &Building) -> Option<String> {
     Some(content().message("last_unsellable").replace("{building}", &b.name))
 }
 
-/// Sets how many of a type run (the rest stay owned, idle, still on their land).
+/// Whether a type can be switched off: only one with upkeep (Matt, Dec 5; 269). One with
+/// none always runs every copy owned.
+pub fn pausable(b: &Building) -> bool {
+    !b.upkeep.is_empty()
+}
+
+/// Sets how many of a type run (the rest stay owned, idle, still on their land). A type
+/// with no upkeep ([`pausable`]) is refused anything below all it owns.
 pub fn set_active(g: &mut GameState, id: &str, active: u32) -> Result<(), String> {
     let b = content().building(id).ok_or_else(|| format!("set active: unknown building {id:?}"))?;
     let owned = g.owned(&b.id);
     if active > owned {
         return Err(format!("set active {}: only {owned} owned", b.name));
+    }
+    if active < owned && !pausable(b) {
+        return Err(format!("set active {}: it has no upkeep, so it always runs", b.name));
     }
     if let Some(h) = g.run.buildings.get_mut(&b.id) {
         // Copies switched off are unpaid ones first: the paid ones keep working.

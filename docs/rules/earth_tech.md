@@ -55,8 +55,7 @@ the draft repel's measure, [timeline.md](timeline.md)).
 1 Earth Tech is 1 science. On its own Earth gets through about a third of each passive track by
 the arrival; a skilled player's Proving Grounds and labs in a good timeline 2 add about half of
 one track. Passive alone gives each open passive track `passive_per_day × days` by a day, the
-gap's days included (× its gain key: Space's and Society's early Placeholders put those two up
-to 1% over, 268), so by the arrival `passive_per_day × days_per_year × Y`, `Y` the
+gap's days included (× its gain key: Society's early Placeholder puts it up to 1% over, 268), so by the arrival `passive_per_day × days_per_year × Y`, `Y` the
 timeline's years (timeline 1's from the reveal, a later one's from 2100): about 27% of a track
 in timeline 1 and 33% in a later one. Every track ends at its capstone (100,000, Fringe's too;
 Matt, 258: 255's 50,000 doubled with every threshold and `passive_per_day`, the Proving
@@ -75,8 +74,9 @@ science, 1:1, under the same source (the debug boost applies to it as to science
 **The Proving Grounds** (`proving_grounds`, opened by the Proving Grounds Charter research,
 250 science, shown from the reveal): a building that makes 2 Earth Tech and 0.5 credits a day
 (rent: the credit record's multiplier applies, as to every credit) for 3 energy, no science.
-It takes 8 land (most buildings take 1 to 2, a Launch Pad 4), and its price is flat (`cost_scaling` 1):
-the land it takes is its cost curve, at land's own price ([economy.md](economy.md)).
+It takes 8 land (most buildings take 1 to 2, a Launch Pad 4), its main cost, at land's own price
+([economy.md](economy.md)); its price grows ×1.1 a copy (269, untouched by the growth cut:
+[buildings.md](buildings.md)).
 
 **The row grid** (Matt, Dec 5; 268). Every track has the same `rows` rows, lined up across
 tracks; row k's threshold is `track_total × (k / rows)^row_exponent` (`earth_tech::threshold`,
@@ -88,7 +88,9 @@ load error.
 names a track, a `row` (rising within a track), an optional `requires` quest
 and its effects: modifiers on existing keys ([README](README.md#modifiers)), a career
 flag held while the row is (`career::flag_set`), a warship type Earth's yards may build
-(`ship`, 232: [scouts.md](scouts.md), *Production*), or an `axiom` (below). A row without
+(`ship`, 232: [scouts.md](scouts.md), *Production*), an `axiom` (below), or a
+`building_growth_cut` (269: `amount` off every reached building's price step but those in its
+`except`, never below the floor: [buildings.md](buildings.md), *Price growth*). A row without
 parts may carry an **add-on** (268): a second, smaller effect held with it (the view's "+
 add-on"). After each day's growth (and a retirement's send, and a pick) each
 open track's rows are reached in row order once its points come to their thresholds: a row whose
@@ -105,6 +107,12 @@ to the tree's: [cortex.md](cortex.md)), so it goes with the timeline (a fall wip
 Cortex setup), and carries a placeholder passive bonus as its add-on: Industry's
 `earth_production_mult` ×1.1, Space's `warship_strength_mult` ×1.1, Society's
 `credit_income_mult` ×1.1, Fringe's `energy_output_mult` and `titanium_output_mult` ×1.1.
+
+**Building rows** (Matt, Dec 5; 269). Industry's row 2, **Modular Construction**: a growth cut
+of 0.05 (×1.5 becomes ×1.45; not Proving Grounds, once-only buildings or the three placeholder
+buildings), with Assembly Lines' extractor bonus (`extractor_output_mult` ×1.05) its add-on.
+Space's row 2, **Lava-Tube Vaults**: the flag `lava_tube_vaults`, opening the Lava-Tube Vault
+([buildings.md](buildings.md)); Mass Driver is Space's row 1.
 
 **Placeholder nodes** (268): the rows Matt has not filled yet are named "Placeholder" (ids
 `placeholder_<track>_<row>`), each `<track>_gain_mult` ×1.01 on its own track, nothing else.
@@ -171,8 +179,8 @@ build (Artificial Cognition, [projects.md](projects.md); the rule: [rulings/eart
 
 `content/earth_tech_tracks.json` (4 tracks), `content/earth_tech.json` (45 upgrades on 12
 rows: Industry 12 including Electrochemistry (opens the Fuel Cell Array, message 8082), two
-growth rows and its capstone; Space 12 including Mass Driver (moved from Industry in 268);
-Society 11 including Quiet Mind and Boredom Dampers; Fringe 10; five Axiom nodes and eight
+growth rows and its capstone; Space 12 including Mass Driver (moved from Industry in 268) and Lava-Tube Vaults (269);
+Society 11 including Quiet Mind and Boredom Dampers; Fringe 10; five Axiom nodes and seven
 Placeholders among them; the six `*_yards` rows unlock warship types, the second of each
 track in row 9 or later); the global projects Fringe Institute, AEGIS and Swarm Jammer; the
 resource `earth_tech_points` (Earth Tech's stock, emptied each day), the Proving Grounds

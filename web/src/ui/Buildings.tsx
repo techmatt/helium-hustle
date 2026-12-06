@@ -329,12 +329,17 @@ export function Card({ v, b, tags, fresh }: { v: View; b: BuildingView; tags: bo
         <span class="owned" title="active / owned">
           ({b.active}/{b.owned})
         </span>
-        <button type="button" class="tiny" title="Run one fewer" disabled={b.active === 0} onClick={() => setActive(-1)}>
-          −
-        </button>
-        <button type="button" class="tiny" title="Run one more" disabled={b.active >= b.owned} onClick={() => setActive(1)}>
-          +
-        </button>
+        {/* A building with no upkeep always runs (269): no run-fewer/run-more buttons. */}
+        {b.pausable && (
+          <>
+            <button type="button" class="tiny" title="Run one fewer" disabled={b.active === 0} onClick={() => setActive(-1)}>
+              −
+            </button>
+            <button type="button" class="tiny" title="Run one more" disabled={b.active >= b.owned} onClick={() => setActive(1)}>
+              +
+            </button>
+          </>
+        )}
       </div>
       {/* The picture sits under the title, beside the flows and the status (and a line, for
           a mechanic they don't show); the cost and the sell buttons share one row below (124). */}

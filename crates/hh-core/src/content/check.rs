@@ -455,6 +455,10 @@ impl Content {
                         )
                     }
                     TechEffect::Axiom => {}
+                    TechEffect::BuildingGrowthCut { amount, except } => need(
+                        *amount > Fx::ZERO && except.iter().all(|b| self.building(b).is_some()),
+                        format!("{w}: a growth cut needs a positive amount and known buildings in except"),
+                    ),
                 }
             }
         }

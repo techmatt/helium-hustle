@@ -602,7 +602,8 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
 
     let mut onoff = Vec::new();
     for verb in [Verb::Pause, Verb::Resume] {
-        for b in &buildings {
+        // Only buildings that can be switched off (269: those with upkeep).
+        for b in buildings.iter().filter(|b| b.pausable) {
             onoff.push(item(act(verb, Some(b.id), None, one), Some(format!("building:{}", b.id))));
         }
     }

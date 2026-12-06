@@ -194,6 +194,10 @@ pub enum BuildingEffect {
     Grant { resource: String, amount: Fx },
     /// Each working one raises `resource`'s cap by `amount`.
     Store { resource: String, amount: Fx },
+    /// Each working one raises every cap `building`'s `store` effects raise, by `times` that
+    /// building's amount (269: the Lava-Tube Vault, 2.5 Storage Depots' worth). Resolved at load
+    /// into plain `store` effects (`Content::resolve_stores`), so no rule sees this one.
+    StoreAs { building: String, times: Fx },
     /// Each working one speeds speculator decay (demand config).
     SpeculatorDecay,
 }
@@ -660,6 +664,13 @@ pub enum TechEffect {
     },
     /// One more Axiom for the Cortex while held (268, `earth_tech::axioms`).
     Axiom,
+    /// Takes `amount` off the price step (`cost_scaling`) of every building the flat cuts
+    /// reach (`economy::growth_cut_applies`) but those in `except`, while held (269,
+    /// `earth_tech::growth_cut`).
+    BuildingGrowthCut {
+        amount: Fx,
+        except: Vec<String>,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -1080,8 +1091,45 @@ impl Content {
             cortex: Cortex::from_rows(parse("cortex.json")?, parse("cortex_effects.json")?),
         };
         c.number_chain()?;
+        c.resolve_stores()?;
         c.check()?;
         Ok(c)
+    }
+
+    /// Replaces each `store_as` effect with the `store` effects it stands for (its building's,
+    /// each × `times`), in place, so the caps, the cards and the boredom cap read only `store`.
+    /// The building it names must exist and store something itself.
+    fn resolve_stores(&mut self) -> Result<(), String> {
+        let mut resolved = Vec::new();
+        for b in &self.buildings {
+            let mut effects = Vec::new();
+            for e in &b.effects {
+                let BuildingEffect::StoreAs { building, times } = e else {
+                    effects.push(e.clone());
+                    continue;
+                };
+                let src = self
+                    .building(building)
+                    .ok_or_else(|| format!("building {:?}: store_as names unknown building {building:?}", b.id))?;
+                let before = effects.len();
+                for se in &src.effects {
+                    if let BuildingEffect::Store { resource, amount } = se {
+                        effects.push(BuildingEffect::Store { resource: resource.clone(), amount: *amount * *times });
+                    }
+                }
+                if effects.len() == before || *times <= Fx::ZERO {
+                    return Err(format!(
+                        "building {:?}: store_as needs a positive times and a building with store effects",
+                        b.id
+                    ));
+                }
+            }
+            resolved.push(effects);
+        }
+        for (b, effects) in self.buildings.iter_mut().zip(resolved) {
+            b.effects = effects;
+        }
+        Ok(())
     }
 
     /// Numbers the chain quests from their order: the `k`th quest of act `a` is `a.k`, its

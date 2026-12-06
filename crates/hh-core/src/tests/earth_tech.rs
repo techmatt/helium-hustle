@@ -186,7 +186,7 @@ fn a_retirement_keeps_earth_tech_and_a_fall_wipes_it_but_not_the_settings() {
     r.advance(&mut g, 1);
     assert!(earth_tech::held(&g, "heavy_pad"), "Heavy Pad's row reached");
     let space = pts(&g, "space");
-    // Space's Placeholder (row 1) is held: every point it gains is × its gain (268).
+    // Every point Space gains is × its gain key (1 since Mass Driver took row 1's Placeholder, 269).
     let gain = earth_tech::gain_mult(&r, &g, "space");
     let made = g.saga.timeline.as_ref().unwrap().earth_tech_made;
     g.run.enabled_panels.insert("retirement".into());
@@ -323,7 +323,7 @@ fn rationalist_standing_multiplies_active_only() {
 /// Grounds, nothing checked: passive alone) about a third of each track is reached by the arrival, in
 /// timeline 1 (from 2120) and in a later timeline (from 2100). Passive alone reaches
 /// `passive_per_day × days` by the arrival, the gap's days included, × the track's gain key (268:
-/// Space's and Society's early Placeholders, +1%, put those two up to 1% over; Industry has none).
+/// Society's early Placeholder, +1%, puts it up to 1% over; Industry and Space have none since 269).
 /// The bars (a third, the second ship row past passive and past half) are unchanged.
 #[test]
 fn passive_alone_reaches_about_a_third_of_each_track_by_the_arrival() {
@@ -653,10 +653,8 @@ fn the_grid_keeps_matts_row_rulings() {
         if ships.len() == 2 {
             assert!(ships[1].row >= 9, "{}: the second ship row at row 9 or later", tr.id);
         }
-        let axioms: Vec<_> = rows
-            .iter()
-            .filter(|u| u.effects.iter().any(|e| matches!(e, crate::content::TechEffect::Axiom)))
-            .collect();
+        let axioms: Vec<_> =
+            rows.iter().filter(|u| u.effects.iter().any(|e| matches!(e, crate::content::TechEffect::Axiom))).collect();
         assert_eq!(axioms.len(), if tr.id == "fringe" { 2 } else { 1 }, "{}: its Axiom nodes", tr.id);
         for a in &axioms {
             assert!((7..=11).contains(&a.row), "{}: rows 7-11", a.id);

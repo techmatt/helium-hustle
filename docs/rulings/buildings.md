@@ -1,0 +1,32 @@
+# Rulings: buildings
+
+Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
+How buildings are bought, priced and run; card text and looks are [ui.md](ui.md), and
+boredom's tagged buildings [boredom.md](boredom.md). The rules: [../rules/buildings.md](../rules/buildings.md).
+
+- **The Microwave Receiver (Matt, Dec 5; 269).** An expensive building you can build only
+  once (a cap of 1); its price stays flat.
+- **No switching off a building with no upkeep (Matt, Dec 5; 269).** The card has no toggle
+  for one, and any action or program verb that would switch it off is refused for it. *Default
+  (269):* `resume` is refused for one too, so neither verb offers it.
+- **Proving Grounds' price growth (Matt, Dec 5; 269).** ×1.1 a copy (was flat); land stays
+  its main cost.
+- **Earth Tech's building growth cut (Matt, Dec 5; 269).** A node at Industry row 2 takes
+  0.05 off every building's price growth (×1.5 → ×1.45), for each building whose growth is
+  above ×1.1, but not Proving Grounds or once-only buildings. Assembly Lines, which sat on that
+  row, is its add-on. **Floor:** price growth never goes below ×1.1. Hitting the floor is a
+  design bug: a check (a test) holds that no building reaches it under the full Earth Tech and
+  Cortex stack; if one does, record it, and don't change content to avoid it. The Tachyon
+  Condenser, Neodymium Mine and Dyson Foundry are placeholders under Matt's review: left out of
+  the cut, otherwise unchanged. *Defaults (269):* the node is "Modular Construction"; the flat
+  cut comes before the Cortex's percentage cut (`1 + (s − 0.05 − 1) × m`); the floor is a config
+  param and binds only buildings the cut reaches.
+- **The Lava-Tube Vault (Matt, Dec 5; 269).** A sealed stretch of lava tube, opened by an
+  Earth Tech node at Space row 2 (Mass Driver to row 1, replacing its Placeholder; Hornet Yards
+  stays at row 3). Each adds to every cap the Storage Depot raises 2.5 × the Depot's own gain
+  for that cap; it costs 20,000 credits and 150 titanium, ×1.3 a copy (numbers placeholders),
+  takes no land (it's underground) and has no upkeep (so no switching off). Why: Storage Depots
+  cost regolith against a regolith cap they raise, so with no talents they stop at 8; the Vault
+  lifts that ceiling with credits. *Defaults (269):* the node is "Lava-Tube Vaults"; the Vault's
+  share scales with `storage_cap_mult` as a Depot's does; the growth cut reaches it (×1.3 above
+  the floor).

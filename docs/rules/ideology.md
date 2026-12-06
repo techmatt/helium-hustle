@@ -43,7 +43,7 @@ It does exactly two things, and nothing else scales by it (not energy, general o
 upkeep; a positive Humanist rank also raises Insight's yield, by its own param, not by `m`:
 [cortex.md](cortex.md)):
 
-| Axis | Tagged buildings, price ÷m ([economy.md](economy.md)) | Boredom tool, effect ×m |
+| Axis | Tagged buildings, price ÷m ([buildings.md](buildings.md)) | Boredom tool, effect ×m |
 |---|---|---|
 | Nationalist | Recreation Dome, Launch Pad, Arbitrage Engine | Recreation Dome: boredom cap ([boredom.md](boredom.md)) |
 | Humanist | Data Center, Battery | Dream relief ([dream.md](dream.md)) |

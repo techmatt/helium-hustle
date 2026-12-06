@@ -76,7 +76,7 @@ credit quests, the timeline record) and no production.
 | `gathering_mult`, `raw_gathering_mult`, `titanium_output_mult`, `refined_output_mult`, `energy_output_mult`, `epiphany_output_mult` | buildings' output of a resource whose row lists the key (`output_modifiers` in `resources.json`; `economy::resource_factor`) |
 | `building_energy_upkeep_mult` | buildings' Energy upkeep |
 | `data_center_cost_mult` | the Data Center's price (its `cost_modifiers`; land untouched) |
-| `building_cost_growth_mult`, `land_cost_growth_mult` | a growth cut on each building's `cost_scaling`; on `land_cost_scaling` |
+| `building_cost_growth_mult`, `land_cost_growth_mult` | a growth cut on each building's `cost_scaling` (after Earth Tech's flat cuts, [buildings.md](buildings.md)); on `land_cost_scaling` |
 | `storage_cap_mult` | every cap but Energy's and boredom's ([economy.md](economy.md)) |
 | `pad_capacity_mult` | a pad's cargo when full (`shipments::pad_capacity`) |
 | `shipment_credit_mult`, `credit_income_mult` | launch pay; every credit the rules pay |

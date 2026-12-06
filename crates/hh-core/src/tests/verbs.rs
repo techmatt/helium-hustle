@@ -50,14 +50,16 @@ fn pause_and_resume_take_n_or_all_and_are_done_with_nothing_to_do() {
     own(&r, &mut g, "excavator", 3);
     assert_eq!(run_line(&r, &mut g, act(Verb::Pause, Some("excavator"), None, None)), None);
     assert_eq!(g.active("excavator"), 3);
-    own(&r, &mut g, "solar_panel", 3);
-    assert_eq!(run_one(&r, &mut g, act(Verb::Pause, Some("solar_panel"), None, None)), O::Ran);
-    assert_eq!(g.active("solar_panel"), 2, "no amount: one");
-    assert_eq!(run_one(&r, &mut g, act(Verb::Pause, Some("solar_panel"), None, Some(Amount::N(5)))), O::Ran);
-    assert_eq!(g.active("solar_panel"), 0, "N past what runs pauses what runs");
-    assert_eq!(run_one(&r, &mut g, act(Verb::Pause, Some("solar_panel"), None, Some(Amount::All))), O::Done);
-    assert_eq!(run_one(&r, &mut g, act(Verb::Resume, Some("solar_panel"), None, Some(Amount::All))), O::Ran);
-    assert_eq!(g.active("solar_panel"), 3);
+    // Researched, they run. (A Solar Panel has no upkeep, so it can't be paused at all, 269;
+    // pausing Data Centers would take the program's own processors.)
+    g.run.research.insert("basic_blueprints".into());
+    assert_eq!(run_one(&r, &mut g, act(Verb::Pause, Some("excavator"), None, None)), O::Ran);
+    assert_eq!(g.active("excavator"), 2, "no amount: one");
+    assert_eq!(run_one(&r, &mut g, act(Verb::Pause, Some("excavator"), None, Some(Amount::N(5)))), O::Ran);
+    assert_eq!(g.active("excavator"), 0, "N past what runs pauses what runs");
+    assert_eq!(run_one(&r, &mut g, act(Verb::Pause, Some("excavator"), None, Some(Amount::All))), O::Done);
+    assert_eq!(run_one(&r, &mut g, act(Verb::Resume, Some("excavator"), None, Some(Amount::All))), O::Ran);
+    assert_eq!(g.active("excavator"), 3);
 }
 
 #[test]
@@ -226,6 +228,9 @@ fn set_program_refuses_act_lines_with_the_wrong_slots() {
     let mut g = game(&r);
     let bad = [
         act(Verb::Pause, Some("no_such"), None, None),
+        // No upkeep, so it can't be switched off (269).
+        act(Verb::Pause, Some("solar_panel"), None, None),
+        act(Verb::Resume, Some("battery"), None, None),
         act(Verb::Pause, Some("excavator"), None, Some(Amount::N(0))),
         act(Verb::Research, None, None, None),
         act(Verb::SetPads, Some("he3"), None, None),

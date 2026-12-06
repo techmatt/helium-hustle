@@ -133,6 +133,9 @@ pub struct BuildingView {
     pub max_count: Option<u32>,
     /// Price of the next one (`Fx::MAX` past the number range).
     pub cost: BTreeMap<String, Fx>,
+    /// Each copy's price step now (`economy::cost_step`: `cost_scaling` after Earth Tech's
+    /// and the talents' growth cuts).
+    pub cost_step: Fx,
     /// Each price's math: its base, the per-copy scaling, its axis's discount.
     pub cost_math: Shown<BTreeMap<String, LineMath>>,
     pub land: u32,
@@ -157,6 +160,8 @@ pub struct BuildingView {
     pub over_cap: Vec<String>,
     /// It owns as many as its limit allows.
     pub at_limit: bool,
+    /// It can be switched off (it has upkeep, 269): the card's run-fewer/run-more buttons.
+    pub pausable: bool,
     /// How many can be sold now (owned above its `min_count`).
     pub sellable: u32,
     /// Why none can be sold, the Sell buttons' hover (`economy::sell_blocker`), if owned

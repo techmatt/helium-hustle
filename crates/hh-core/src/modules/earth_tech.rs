@@ -60,7 +60,8 @@ impl Params {
         let (total, exp) = (mc.fx("track_total"), mc.fx("row_exponent"));
         let thresholds = (1..=rows)
             .map(|k| {
-                crate::math::scaled_pow_ratio(total, k, rows, exp).ok_or_else(|| format!("config: earth_tech row {k}'s threshold is out of range"))
+                crate::math::scaled_pow_ratio(total, k, rows, exp)
+                    .ok_or_else(|| format!("config: earth_tech row {k}'s threshold is out of range"))
             })
             .collect::<Result<Vec<Fx>, String>>()?;
         if let Some(t) = content().earth_tech.iter().find(|t| t.row as usize > thresholds.len()) {
@@ -414,6 +415,8 @@ struct Effects {
     flags: BTreeMap<&'static str, Vec<&'static str>>,
     ships: BTreeMap<&'static str, Vec<&'static str>>,
     axioms: Vec<&'static str>,
+    /// Flat building growth cuts (269): the giver, its amount and the buildings it leaves out.
+    growth_cuts: Vec<(&'static str, Fx, &'static [String])>,
 }
 
 fn effects() -> &'static Effects {
@@ -429,6 +432,7 @@ fn effects() -> &'static Effects {
                     TechEffect::Flag { flag } => ix.flags.entry(flag.as_str()).or_default().push(id),
                     TechEffect::Ship { ship } => ix.ships.entry(ship.as_str()).or_default().push(id),
                     TechEffect::Axiom => ix.axioms.push(id),
+                    TechEffect::BuildingGrowthCut { amount, except } => ix.growth_cuts.push((id, *amount, except)),
                 }
             }
         };
@@ -460,6 +464,26 @@ pub fn axioms(g: &GameState) -> u32 {
         return 0;
     }
     effects().axioms.iter().filter(|id| reached(g, id)).count() as u32
+}
+
+/// Every flat growth cut in content leaves `building` out (269; true with none): no cut can
+/// reach it, so the floor doesn't bind it either (`economy::growth_cut_applies`).
+pub fn excepted(building: &str) -> bool {
+    effects().growth_cuts.iter().all(|(_, _, except)| except.iter().any(|b| b == building))
+}
+
+/// The held flat growth cuts on `building`'s price step, summed (269): each held
+/// `building_growth_cut` not leaving it out. Whether the cuts reach the building at all
+/// (its step above the floor, not once-only) is `economy::growth_cut_applies`.
+pub fn growth_cut(g: &GameState, building: &str) -> Fx {
+    if none_held(g) {
+        return Fx::ZERO;
+    }
+    effects()
+        .growth_cuts
+        .iter()
+        .filter(|(id, _, except)| reached(g, id) && !except.iter().any(|b| b == building))
+        .fold(Fx::ZERO, |sum, (_, amount, _)| sum + *amount)
 }
 
 /// The held `modifier` effects on `key`, each with its upgrade's (or part's) id, in

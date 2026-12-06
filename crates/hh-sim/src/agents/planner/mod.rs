@@ -79,7 +79,7 @@ impl<'a> Sim<'a> {
                     return Vec::new();
                 };
                 let k = self.added.get(id).copied().unwrap_or(0);
-                let scale = b.cost_scaling.pow_int(k).unwrap_or(Fx::MAX);
+                let scale = bv.cost_step.pow_int(k).unwrap_or(Fx::MAX);
                 for (res, x) in &bv.cost {
                     cost.insert(self.m.idx(res), (*x * scale).round_whole());
                 }

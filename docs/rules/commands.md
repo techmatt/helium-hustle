@@ -57,7 +57,7 @@ category (economy.md). The view fills a description's `{days}` with those days (
 
 **Visible:** a command is shown when unlocked or used in any run.
 
-**Act 1 gates** (`requires`, kinds in [economy.md](economy.md)): Buy Science (10 credits and
+**Act 1 gates** (`requires`, kinds in [buildings.md](buildings.md)): Buy Science (10 credits and
 1 energy for 1 science, the only science before a Research Lab) opens with quest 1.1
 First Light's completion, and Launch Full Pads with 1.3 Full Load's (`quest_completed`); before
 then pads launch by hand ([shipments.md](shipments.md)). Run Simulations (3 energy and 1 ice

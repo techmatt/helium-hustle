@@ -1,0 +1,213 @@
+//! Matt's Dec 5 building rulings (269): the Microwave Receiver once only, no switching off a
+//! building with no upkeep, Proving Grounds' growth, Earth Tech's flat growth cut and its floor,
+//! and the Lava-Tube Vault.
+
+use super::support::{buy, own};
+use super::{f, rules, set};
+use crate::action::Action;
+use crate::content::{content, BuildingEffect, TechEffect};
+use crate::modules::{economy, projects};
+use crate::state::Verb;
+use crate::{Fx, GameState, Rules};
+
+/// An Act 2 game (timeline 1 running) with Earth Tech upgrade `id` reached.
+fn with_tech(r: &Rules, ids: &[&str]) -> GameState {
+    let mut g = super::revealed(r, 7);
+    let t = g.saga.timeline.as_mut().unwrap();
+    for id in ids {
+        t.earth_tech.reached.insert((*id).to_string(), t.day);
+    }
+    g
+}
+
+fn building(id: &str) -> &'static crate::content::Building {
+    content().building(id).unwrap()
+}
+
+#[test]
+fn the_microwave_receiver_builds_once_at_a_flat_price() {
+    let r = rules();
+    let mut g = r.new_game(1);
+    projects::mark_completed(&mut g, "microwave_power");
+    let b = building("microwave_receiver");
+    assert_eq!(b.max_count, Some(1));
+    for (res, amount) in &b.cost {
+        set(&mut g, res, &(amount.mul_int(3)).to_string());
+    }
+    set(&mut g, "land", "100");
+    // Storage aside: the test is the limit, so lift the caps the price would pass.
+    own(&mut g, "storage_depot", 10);
+    let first = economy::price(&r, &g, b);
+    r.apply(&mut g, &buy("microwave_receiver")).unwrap();
+    assert_eq!(g.owned("microwave_receiver"), 1);
+    assert_eq!(economy::price(&r, &g, b), first, "its price stays flat");
+    let e = r.apply(&mut g, &buy("microwave_receiver")).unwrap_err();
+    assert!(e.contains("at its limit"), "{e}");
+    assert!(r.view(&g).buildings.iter().find(|v| v.id == "microwave_receiver").unwrap().at_limit);
+}
+
+#[test]
+fn a_building_with_no_upkeep_cant_be_switched_off() {
+    let r = rules();
+    let mut g = r.new_game(1);
+    // A Solar Panel has no upkeep; a Data Center has.
+    assert!(building("solar_panel").upkeep.is_empty() && !building("data_center").upkeep.is_empty());
+    let off = |b: &str| Action::SetActive { building: b.into(), active: 0 };
+    let e = r.apply(&mut g, &off("solar_panel")).unwrap_err();
+    assert!(e.contains("no upkeep"), "{e}");
+    assert_eq!(g.active("solar_panel"), 1);
+    r.apply(&mut g, &Action::SetActive { building: "solar_panel".into(), active: 1 }).unwrap();
+    r.apply(&mut g, &off("data_center")).unwrap();
+    assert_eq!(g.active("data_center"), 0);
+    // The card shows no toggle for it, and Pause offers only switchable buildings.
+    let v = r.view(&g);
+    let card = |id: &str| v.buildings.iter().find(|b| b.id == id).unwrap();
+    assert!(!card("solar_panel").pausable && card("data_center").pausable);
+    let pv = crate::view::build(&r, &g);
+    let pause = pv.verbs.iter().find(|x| x.verb == Verb::Pause).unwrap();
+    let targets = pause.targets.as_ref().unwrap();
+    assert!(targets.iter().any(|c| c.value == "data_center"));
+    assert!(!targets.iter().any(|c| c.value == "solar_panel"));
+}
+
+#[test]
+fn proving_grounds_price_grows_by_a_tenth_per_copy() {
+    let r = rules();
+    let mut g = r.new_game(1);
+    let b = building("proving_grounds");
+    assert_eq!(b.cost_scaling, f("1.1"));
+    let first = economy::price(&r, &g, b)["credits"];
+    own(&mut g, "proving_grounds", 1);
+    assert_eq!(economy::price(&r, &g, b)["credits"], (first * f("1.1")).round_whole());
+    assert!(b.land > 0, "land stays its main cost");
+}
+
+#[test]
+fn the_growth_node_takes_a_twentieth_off_each_building_it_reaches() {
+    let r = rules();
+    let g0 = with_tech(&r, &[]);
+    let g = with_tech(&r, &["modular_construction"]);
+    // The add-on: Assembly Lines' extractor bonus, held with the row.
+    assert_eq!(crate::modifiers::modifier(&r, &g, "extractor_output_mult"), f("1.05"));
+    for b in &content().buildings {
+        let (before, after) = (economy::cost_step(&r, &g0, b), economy::cost_step(&r, &g, b));
+        assert_eq!(before, b.cost_scaling, "{}: no cut without the node", b.id);
+        let excepted = ["tachyon_condenser", "neodymium_mine", "dyson_foundry"].contains(&b.id.as_str());
+        let reached = b.cost_scaling > f("1.1") && b.max_count != Some(1) && !excepted;
+        let want = if reached { b.cost_scaling - f("0.05") } else { b.cost_scaling };
+        assert_eq!(after, want, "{}", b.id);
+    }
+    // A Storage Depot's next price uses ×1.45 (the done-when's bar).
+    let mut g = g;
+    own(&mut g, "storage_depot", 2);
+    let depot = building("storage_depot");
+    let want = (depot.cost["credits"] * f("1.45") * f("1.45")).round_whole();
+    assert_eq!(economy::price(&r, &g, depot)["credits"], want);
+}
+
+/// The done-when's view bar: the Earth Tech view shows the growth node at Industry row 2 (its
+/// add-on Assembly Lines) and the Vault's node at Space row 2, Mass Driver at row 1.
+#[test]
+fn the_earth_tech_view_shows_both_nodes_at_row_2() {
+    let r = rules();
+    let g = with_tech(&r, &[]);
+    let v = r.view(&g).earth_tech.unwrap();
+    let at = |track: &str, row: u32| {
+        let t = v.tracks.iter().find(|t| t.id == track).unwrap();
+        t.upgrades.iter().find(|u| u.row == row).map(|u| (u.id.to_string(), u.addon.map(str::to_string)))
+    };
+    let (id, addon) = at("industry", 2).unwrap();
+    assert_eq!(id, "modular_construction");
+    assert!(addon.unwrap().contains("Assembly Lines"));
+    assert_eq!(at("space", 2).unwrap().0, "lava_tube_vaults");
+    assert_eq!(at("space", 1).unwrap().0, "mass_driver");
+    assert_eq!(at("space", 3).unwrap().0, "hornet_yards");
+}
+
+#[test]
+fn the_floor_holds_a_cut_step_up() {
+    // A config whose floor sits just under a Depot's cut step: the floor binds.
+    let cfg = super::baseline_with(&[("economy", "building_growth_floor", serde_json::json!("1.46"))]);
+    let r = Rules::new(&cfg).unwrap();
+    let g = with_tech(&r, &["modular_construction"]);
+    assert_eq!(economy::unfloored_step(&r, &g, building("storage_depot")), f("1.45"));
+    assert_eq!(economy::cost_step(&r, &g, building("storage_depot")), f("1.46"));
+}
+
+/// The ruling's check (Matt, Dec 5): with every Earth Tech growth cut and every Cortex
+/// building growth cut held at full rank at once (more than any one setup can hold), no
+/// building the cuts reach comes down to the floor. Reaching it is a design bug to record,
+/// not to fix by changing content.
+#[test]
+fn growth_floor_never_reached() {
+    let r = rules();
+    let c = content();
+    let floor = r.p.economy.building_growth_floor;
+    let mut cuts: Vec<(Fx, &[String])> = Vec::new();
+    for t in &c.earth_tech {
+        let addon = t.addon.iter().flat_map(|a| a.effects.iter());
+        let parts = t.parts.iter().flatten().flat_map(|p| p.effects.iter());
+        for e in t.effects.iter().chain(addon).chain(parts) {
+            if let TechEffect::BuildingGrowthCut { amount, except } = e {
+                cuts.push((*amount, except));
+            }
+        }
+    }
+    assert!(!cuts.is_empty(), "the growth node is in content");
+    let mut m = Fx::ONE;
+    for t in &c.cortex.effects {
+        for term in t.effects.iter().filter(|x| x.key == "building_cost_growth_mult") {
+            let node = t.talent.split('#').next().unwrap();
+            let ranks = c.cortex.nodes.iter().find(|n| n.id == node).map_or(1, |n| n.ranks);
+            m = m * (Fx::ONE + term.per_rank.mul_int(i64::from(ranks)));
+        }
+    }
+    let mut hits = Vec::new();
+    for b in c.buildings.iter().filter(|b| economy::growth_cut_applies(&r, b)) {
+        let flat = cuts.iter().filter(|(_, ex)| !ex.contains(&b.id)).fold(Fx::ZERO, |s, (a, _)| s + *a);
+        let step = economy::cut_step(b.cost_scaling - flat, m);
+        if step <= floor {
+            hits.push(format!("{} (×{} with every cut)", b.id, step));
+        }
+    }
+    assert!(hits.is_empty(), "buildings at the growth floor under the full stack (a design bug): {hits:?}");
+}
+
+#[test]
+fn the_vault_raises_every_cap_a_depot_does_two_and_a_half_times() {
+    let r = rules();
+    let vault = building("lava_tube_vault");
+    assert_eq!(vault.land, 0);
+    assert!(vault.upkeep.is_empty(), "no upkeep, so it can't be switched off");
+    let depot = building("storage_depot");
+    let stores = |b: &crate::content::Building| -> Vec<(String, Fx)> {
+        b.effects
+            .iter()
+            .filter_map(|e| match e {
+                BuildingEffect::Store { resource, amount } => Some((resource.clone(), *amount)),
+                _ => None,
+            })
+            .collect()
+    };
+    let want: Vec<(String, Fx)> = stores(depot).into_iter().map(|(res, a)| (res, a * f("2.5"))).collect();
+    assert_eq!(stores(vault), want);
+    // Locked until its Earth Tech row is held.
+    let mut g = with_tech(&r, &[]);
+    assert!(!economy::unlocked(&g, vault));
+    let mut g2 = with_tech(&r, &["lava_tube_vaults"]);
+    assert!(economy::unlocked(&g2, vault));
+    // Built, it raises the regolith cap by 2.5 Depots' worth.
+    own(&mut g2, "storage_depot", 8);
+    let before = economy::cap(&r, &g2, "regolith").unwrap();
+    for (res, amount) in &vault.cost {
+        set(&mut g2, res, &amount.to_string());
+    }
+    // 150 titanium needs the Depots' titanium room: eight hold 220.
+    r.apply(&mut g2, &buy("lava_tube_vault")).unwrap();
+    let after = economy::cap(&r, &g2, "regolith").unwrap();
+    let depot_regolith = stores(depot).iter().find(|(res, _)| res == "regolith").unwrap().1;
+    let m = crate::modifiers::modifier(&r, &g2, economy::STORAGE_CAP_MULT);
+    assert_eq!(after - before, depot_regolith * f("2.5") * m);
+    assert!(r.apply(&mut g2, &Action::SetActive { building: "lava_tube_vault".into(), active: 0 }).is_err());
+    let _ = &mut g;
+}

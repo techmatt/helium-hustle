@@ -96,6 +96,10 @@ export interface BuildingView {
   affordable: boolean;
   /** It owns as many as its limit allows. */
   at_limit: boolean;
+  /** Each copy's price step now, after Earth Tech's and the talents' growth cuts. */
+  cost_step: Fx;
+  /** It can be switched off (it has upkeep): the card shows its run-fewer/run-more buttons. */
+  pausable: boolean;
   /** How many can be sold now (owned above its floor, content `min_count`). */
   sellable: number;
   /** Why none can be sold, the Sell buttons' hover ("Your last Solar Panel can't be sold."); null while any can or none is owned. */

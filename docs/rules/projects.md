@@ -68,7 +68,7 @@ at 0), and `n` times each starting building; the others live once (no row repeat
 - `starting_buildings`: free bonus buildings at the start of every run, free extras (Matt,
   130): owned and running, so every building count (quest conditions, research shown at a
   count) includes them, but not counted in their price curve, outside the average price
-  paid, and sold for no refund ([career.md](career.md), [economy.md](economy.md)). A
+  paid, and sold for no refund ([career.md](career.md), [buildings.md](buildings.md)). A
   scenario's completed projects grant them too.
 - `modifier`: a modifier `key` multiplied by `value` ([Modifiers](README.md#modifiers)).
 - `flag`: a flag held while live (not a career flag: a timeline's end takes it), read
@@ -87,7 +87,7 @@ at 0), and `n` times each starting building; the others live once (no row repeat
   price, only research of `category` (a research row's) when it names one, any when null
   ([research.md](research.md)).
 
-A building gated on a project (`requires: {"type": "project"}`, [economy.md](economy.md))
+A building gated on a project (`requires: {"type": "project"}`, [buildings.md](buildings.md))
 follows the project's scope: it is buildable while the project counts as completed, so a
 timeline's end takes it away with the completion. Microwave Receiver is gated so; its
 project's rewards list is empty. (Fuel Cell Array is gated on the `electrochemistry` flag,

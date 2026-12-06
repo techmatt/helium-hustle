@@ -828,6 +828,13 @@ Recreation Dome
 ### `buildings:recreation_dome.description` e3b0c442
 
 
+### `buildings:lava_tube_vault.name` 0e0300aa
+
+Lava-Tube Vault
+
+### `buildings:lava_tube_vault.description` e3b0c442
+
+
 ### `buildings:proving_grounds.name` feeb96b5
 
 Proving Grounds
@@ -1512,13 +1519,17 @@ Electrochemistry
 
 Earth's chemists share their fuel cells: opens the Fuel Cell Array (energy from propellant).
 
-### `earth_tech:assembly_lines.name` 109ffb85
+### `earth_tech:modular_construction.name` 74a915b0
 
-Assembly Lines
+Modular Construction
 
-### `earth_tech:assembly_lines.description` cf58693e
+### `earth_tech:modular_construction.description` 8911955e
 
-Extractors make 5% more.
+Each building's price grows 0.05 less per copy (×1.5 becomes ×1.45), never below ×1.1; not Proving Grounds, once-only buildings, or the Tachyon Condenser, Neodymium Mine and Dyson Foundry.
+
+### `earth_tech:modular_construction.addon.description` 6e44eebb
+
+Assembly Lines: extractors make 5% more.
 
 ### `earth_tech:tender_yards.name` d3625a31
 
@@ -1636,14 +1647,6 @@ Total Mobilization
 
 Capstone. Earth's production runs 50% higher at once: its yards lay down half again as many warships (each still takes its build time).
 
-### `earth_tech:placeholder_space_1.name` f4b24fed
-
-Placeholder
-
-### `earth_tech:placeholder_space_1.description` 891912c2
-
-Placeholder: Space gain +1%.
-
 ### `earth_tech:mass_driver.name` 4c23c277
 
 Mass Driver
@@ -1651,6 +1654,14 @@ Mass Driver
 ### `earth_tech:mass_driver.description` 4aab8521
 
 Each Load puts 15% more cargo on a pad.
+
+### `earth_tech:lava_tube_vaults.name` 63038311
+
+Lava-Tube Vaults
+
+### `earth_tech:lava_tube_vaults.description` 53c6876f
+
+Opens the Lava-Tube Vault: sealed lava tube that raises every cap a Storage Depot does, by more, for credits instead of regolith.
 
 ### `earth_tech:hornet_yards.name` 230968b2
 

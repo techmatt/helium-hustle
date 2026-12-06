@@ -475,6 +475,12 @@ fn check_act(
     if !target_ok {
         return Err(format!("{what}: no such target {target:?}"));
     }
+    // Only a building that can be switched off (269: one with upkeep).
+    if let (Verb::Pause | Verb::Resume, Some(b)) = (verb, target.and_then(|t| c.building(t))) {
+        if !super::economy::pausable(b) {
+            return Err(format!("{what} {}: it has no upkeep, so it always runs", b.name));
+        }
+    }
     match (wants_tab, tab) {
         (true, None) => return Err(format!("{what} needs a program tab")),
         (true, Some(t)) if t as usize >= g.run.programs.len() => {

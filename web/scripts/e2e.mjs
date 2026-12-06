@@ -16,7 +16,7 @@
 //      replay check.
 //   3. Act 1's speeds (pause to 10x), a program's current-line frame at 10x and (scenario
 //      everything, Accelerated Scheduling's flag set) 50x, each speed's days per second,
-//      pause, click-to-buy (a green card's text buys, its −/+ and Sell 1 don't, space after
+//      pause, click-to-buy (a green card's text buys, its Sell 1 doesn't, no −/+ without upkeep, space after
 //      a click pauses and buys nothing, a gray card says why), a reload keeping the save,
 //      a save from another revision discarded, the scenarios and the replay check.
 //   6. (Run before 5.) The program instructions, from scenario late_unlocks: an `if` / `build` / `buy land`
@@ -1649,10 +1649,11 @@ async function speedsAndSaves() {
   await click('.card.building[data-id="solar_panel"].can-buy .card-text');
   const after = await owned();
   await checkAct(Number(after) === Number(before) + 1,`a click on a green card buys a Solar Panel: ${before} -> ${after}`);
-  // Its own controls keep their jobs and buy nothing.
-  await click('.card.building[data-id="solar_panel"] button[title="Run one more"]');
-  await click('.card.building[data-id="solar_panel"] button[title="Run one fewer"]');
-  check((await owned()) === after, `the card's −/+ buttons buy nothing (${await owned()})`);
+  // No upkeep, so no −/+ buttons (269); its Sell 1 keeps its job and buys nothing.
+  check(
+    !(await exists('.card.building[data-id="solar_panel"] button[title^="Run one"]')),
+    'a Solar Panel (no upkeep) has no −/+ buttons',
+  );
   await click('.card.building[data-id="solar_panel"] button.sell[title^="Sell one"]');
   await checkAct(Number(await owned()) === Number(after) - 1,`the card's Sell 1 sells one and buys none (${after} -> ${await owned()})`);
   // A real mouse press on the card, then space: the pause key, not a second buy (a press

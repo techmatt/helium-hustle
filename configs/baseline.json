@@ -17,6 +17,7 @@
         "starting_buildings": { "solar_panel": 1, "data_center": 1 },
         "land_base_cost": "200",
         "land_cost_scaling": "1.5",
+        "building_growth_floor": "1.1",
         "land_per_purchase": "15",
         "upkeep_epsilon": "0.001",
         "flow_average_days": 20,

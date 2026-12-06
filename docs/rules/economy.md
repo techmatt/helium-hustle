@@ -38,42 +38,8 @@ buildings' `grant` effects (1 per working Data Center); assignments are bounded 
 ones' grants, paid or not (programs.md). Launch Pads owned and pads are matched
 (shipments.md).
 
-**Price.** (Cortex cuts to the curve's steps, its `cost_modifiers` and the talents' output and
-upkeep keys: [cortex.md](cortex.md), *Effects*.) The next building of a type costs, per resource in its `cost`:
-`cost × cost_scaling ^ (owned − bonus) × (1 ÷ m)` (`1 ÷ m` floored first), the last factor only for a building tagged
-with an `ideology` axis (`m`, that axis's modifier, ideology.md: Recreation Dome, Launch Pad
-and Arbitrage Engine Nationalist; Data Center and Battery Humanist; Research Lab and
-Fabricator Rationalist), then rounded to whole units, halves up, tagged or not (Matt, 131 and
-2026-11-27: what's shown is what's charged). Land is not part of the price, so `m` never touches it. `bonus` counts free
-buildings granted at run start, so they don't raise the price. Whole powers use `Fx::pow_int`
-(see [the rounding rule](README.md#numbers)). A price past `Fx`'s range is shown as the maximum and is
-never affordable.
-
-**Buy** checks, in order: unlocked (its `requires` holds and, if an event enables it, that
-event enabled it this run), under `max_count`, enough land (its `land`), no price over its
-resource's cap (refused even if the stock covers it, so storage comes first, 267; the view's
-`over_cap`), and every price resource on hand. It then pays the price and the land, and the new building is owned and
-active. The price paid is added to the run's `paid` book for the type (per resource); a
-purchase moves no ideology score (242, ideology.md). Starting buildings and run-start bonus buildings take no land.
-
-A `requires` (on a building or command, [commands.md](commands.md)) is one of: `none`;
-`building` (at least `count` owned); `quest` (the quest active now or completed in any run);
-`quest_completed` (the quest completed in any run); `research` (bought this run); `flag`
-(a career flag or a live project `flag` reward's); `project` (completed, [projects.md](projects.md)).
-
-**Visible:** unlocked, or (for a building-count requirement only, and not event-gated) owned
-in any run of the career.
-
-**Sell.** A copy that took land (a bought one) goes first and refunds its `land` plus, per
-resource in the type's `paid` book, `sell_refund_share` (0.5) × the average price paid
-(`total ÷ bought copies owned`), lowering the total by that average (each resource only up to its cap): half what the copies
-cost, never today's price, so a rank swing can't be farmed (not shown in the UI). Once only free copies remain (starting and run-start bonus buildings,
-counted as `free`), one goes with no land back. Active is lowered only if it would exceed
-owned (an idle copy goes first); bonus is lowered the same way, so selling a bought copy
-lowers the next price. Starting buildings count toward the price (they are not `bonus`).
-Selling never takes a type below its content `min_count`: 1 for the Solar Panel and the Data
-Center (the last one can't be sold: the view's `sellable` and `sell_blocked`, the
-`last_unsellable` message, the Sell buttons disabled with it as their hover), 0 for the rest.
+**Buildings** (prices, Earth Tech's growth cut and its floor, buying, `requires`, selling,
+switching off, the Lava-Tube Vault): [buildings.md](buildings.md).
 
 **Land.** The next land purchase costs
 `land_base_cost × land_cost_scaling ^ land_bought × land_cost_mult × R`
@@ -136,7 +102,7 @@ and active, no land taken), then run-start bonus buildings from projects and ach
 |---|---|
 | `buy {building}` | unknown id, locked, at `max_count`, short of land, a price over its resource's cap, or can't afford the price |
 | `sell {building}` | unknown id, none owned, or at its `min_count` (the last Solar Panel or Data Center) |
-| `set_active {building, active}` | unknown id, or `active` over the number owned |
+| `set_active {building, active}` | unknown id, `active` over the number owned, or under it for a building with no upkeep ([buildings.md](buildings.md)) |
 | `buy_land` | credits short of the price, or the price is past `Fx`'s range |
 
 A refused action changes nothing.
@@ -150,6 +116,7 @@ A refused action changes nothing.
 | `starting_buildings` | data_center 1, solar_panel 1 | 0 to 1000 | Buildings owned (and active) at the start of every run. |
 | `land_base_cost` | 200 | 0 to 1000000000 | Credits for the first land purchase. |
 | `land_cost_scaling` | 1.5 | 1 to 10 | Each land purchase multiplies the next one's price by this. |
+| `building_growth_floor` | 1.1 | 1 to 10 | Earth Tech's flat growth cuts apply to buildings whose `cost_scaling` is above this, and never take one below it. |
 | `land_per_purchase` | 15 | 0 to 1000000 | Land gained per purchase. |
 | `upkeep_epsilon` | 0.001 | 0 to 1 | A building pays full upkeep if short by no more than this. |
 | `flow_average_days` | 20 | 1 to 1000 | Days in the resource breakdown's rolling average (display only). |
@@ -164,7 +131,7 @@ d mod days_per_year + 1" (day 0 is Year 1, day 1). State stores days.
 
 `content/resources.json`: each resource's `cap` (null for none). `content/buildings.json`:
 `category`, `ideology`, `requires`, `land`, `cost`, `cost_scaling`, `max_count`, `min_count` (the sell floor), `produces`,
-`upkeep`, `effects` (`grant`, `store`, `speculator_decay` for demand.md) and
+`upkeep`, `effects` (`grant`, `store`, `store_as` resolved at load, buildings.md; `speculator_decay` for demand.md) and
 `output_modifiers`, and a `description` no rule reads: empty (the card shows no line) unless
 the building has a mechanic its stat lines don't show (now the Arbitrage Engine and the
 Microwave Receiver). A run opens with only the Solar Panel and Data Center buildable: the
