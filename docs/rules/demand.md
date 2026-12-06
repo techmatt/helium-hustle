@@ -20,7 +20,7 @@ demand     = clamp(raw, min_demand, max(ceiling, min_demand))
 ```
 
 Promote is a counter that can also lift a little (Matt, 191): its term counts only up to
-what speculators and rivals are taking off the good, plus `promote_lift` of the background.
+what speculators and rivals are taking off the good, plus `promote_lift` (× the Cortex's `promote_lift_mult`) of the background.
 It never offsets the player's own launch saturation, which comes off after that limit. The
 stored promote has no cap of its own: what is past the limit only lasts longer as it fades.
 

@@ -478,7 +478,7 @@ fn a_pads_pays_is_what_its_launch_pays_with_fringe_dividends() {
     assert_eq!(g.run.stats.best_launch, payout);
 }
 
-/// The capstones (248): each track's last row. Industry's raises Earth's industry; Society's,
+/// The capstones (248): each track's last row. Industry's raises Earth's production; Society's,
 /// Unity, makes Fund leave the other axes alone; Space's and Fringe's open global projects:
 /// AEGIS joins the fleet, the Swarm Jammer strips intel every day.
 #[test]
@@ -516,7 +516,7 @@ fn the_capstones_end_each_track_and_do_what_they_say() {
     // Industry: K × 1.5 (on the points it now has).
     let k = crate::modules::scouts::points_per_year(&r, &g);
     assert!(k >= k0 * f("1.49") && k <= k0 * f("1.51"), "K × 1.5: {k} from {k0}");
-    assert_eq!(crate::modifiers::modifier(&r, &g, "earth_industry_mult"), f("1.5"));
+    assert_eq!(crate::modifiers::modifier(&r, &g, "earth_production_mult"), f("1.5"));
     // Society: Unity, Fund no longer lowers the others.
     g.run.ideology.clear();
     crate::modules::ideology::fund(&r, &mut g, "humanist");

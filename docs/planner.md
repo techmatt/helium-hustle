@@ -150,7 +150,7 @@ Not built. What the player would need for Act 2 and later:
 
 - **Adversaries.** Rival crews arrive with land bought and triple its price; the model
   prices land at today's price and knows no Attention. It would need each adversary's
-  Attention as a state it forecasts, and Contest Claims and Disrupt as recipes.
+  Attention as a state it forecasts, and Disrupt as a recipe.
 - **Timing.** Demand is one expected number. The calendar, the swarm's clock and a hard
   reset's date need the run's days left to come from the timeline, not from boredom alone.
 - **Cross-run value.** The search's career stage (200) scores a run by the career it leaves

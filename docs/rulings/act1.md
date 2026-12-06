@@ -26,8 +26,8 @@ beats, quest line, side quests and unlocks, and its pads.
   a modal story event (*default (095):* boredom's phase 2, once a career, `boredom_bites`);
   every forced retirement is a modal saying why the AI retired and that years passed, in words:
   Act 1 has no calendar and never mentions timelines. Rivals move to Act 2: none appear in
-  Act 1 (*default (095):* land draws rival Attention only once the swarm is revealed), and
-  Contest Claims goes with them (open once rivals first arrive). Speculators are Act 1's
+  Act 1 (*default (095):* land draws rival Attention only once the swarm is revealed). They
+  have no counter (Matt, 266: Contest Claims removed, not an approved feature). Speculators are Act 1's
   adversary.
 - **Side quests give permanent rewards (2026-11-25, placeholders).** They outlive every reset,
   as completions do (goals and rewards' numbers: `content/events.json`). 1.a Big Launch: one

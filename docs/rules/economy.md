@@ -32,7 +32,8 @@ buildings' `grant` effects (1 per working Data Center); assignments are bounded 
 ones' grants, paid or not (programs.md). Launch Pads owned and pads are matched
 (shipments.md).
 
-**Price.** The next building of a type costs, per resource in its `cost`:
+**Price.** (Cortex cuts to the curve's steps, its `cost_modifiers` and the talents' output and
+upkeep keys: [cortex.md](cortex.md), *Effects*.) The next building of a type costs, per resource in its `cost`:
 `cost × cost_scaling ^ (owned − bonus) × (1 ÷ m)` (`1 ÷ m` floored first), the last factor only for a building tagged
 with an `ideology` axis (`m`, that axis's modifier, ideology.md: Recreation Dome, Launch Pad
 and Arbitrage Engine Nationalist; Data Center and Battery Humanist; Research Lab and
@@ -83,7 +84,7 @@ building makes (Fuel Cell) reaches programs the next day, through the stock. Eac
 1. Each type's production is `produces × active × output factor` (`produces` plus any live
    research `building_output_add` naming it, [research.md](research.md)), where the output factor is
    the overclock factor for its `category` (commands.md) times each of its
-   `output_modifiers`. Its upkeep is `upkeep × active × building_upkeep_mult`.
+   `output_modifiers` and of its resource's. Its upkeep is `upkeep × active × building_upkeep_mult`.
 2. A type whose every product is at or over its cap is marked `output_capped` for the day; it
    still pays and produces.
 3. **Full passes:** each pending type whose every upkeep resource has at least

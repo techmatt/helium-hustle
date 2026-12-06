@@ -115,6 +115,9 @@ pub fn flag_set(g: &GameState, flag: &str) -> bool {
 /// the config's starting state, career bonuses, bonus buildings, the seen
 /// events' unlocks, live starting research, empty programs and fresh markets.
 pub fn new_run(r: &Rules, g: &mut GameState) {
+    // The Cortex's queued build takes over at the retirement (before the run's processors
+    // are counted: talents add some); its start-of-run talents pay last.
+    super::cortex::apply_plan(g);
     let insight = super::cortex::carried(g);
     g.run = Run {
         resources: content().resources.iter().map(|res| (res.id.clone(), Fx::ZERO)).collect(),
@@ -144,8 +147,6 @@ pub fn new_run(r: &Rules, g: &mut GameState) {
     super::demand::init(r, g);
     g.run.boredom_phase = super::boredom::phase(r, 0);
     super::timeline::run_start(r, g);
-    // The Cortex's queued build takes over at the retirement; its start-of-run talents pay.
-    super::cortex::apply_plan(g);
     super::cortex::run_start(g);
     crate::chronicle::run_start(g);
 }
@@ -228,7 +229,7 @@ fn close_run(r: &Rules, g: &mut GameState, forced: bool) {
 fn gap(r: &Rules, g: &mut GameState) {
     // From the swarm's arrival a retirement (only a forced one) brings the AI back online
     // at once: no gap (232, design 2.7).
-    let days = if super::arrival::arrived(g) { 0 } else { r.p.career.gap_days };
+    let days = if super::arrival::arrived(g) { 0 } else { gap_len(r, g) };
     let f = super::ideology::gap_decay_factor(r, g);
     for v in g.career.ideology.values_mut() {
         for _ in 0..days {
@@ -240,7 +241,22 @@ fn gap(r: &Rules, g: &mut GameState) {
         }
     }
     super::attention::gap_days(r, g, days);
+    // The talents' `attention_clear_at_retirement` (Low profile): every adversary's
+    // Attention clears.
+    if super::cortex::bonus(g, "attention_clear_at_retirement") > Fx::ZERO {
+        for &who in super::attention::ADVERSARIES {
+            super::attention::clear(g, who);
+        }
+    }
     g.career.gap_days += days;
+}
+
+/// A retirement's days: `gap_days`, less the talents' `retirement_years_cut` in whole years
+/// (`days_per_year` each), never below 0.
+pub fn gap_len(r: &Rules, g: &GameState) -> u64 {
+    let years = super::cortex::bonus(g, "retirement_years_cut").floor_int().max(0) as u64;
+    let dpy = u64::try_from(r.p.economy.days_per_year).unwrap_or(0);
+    r.p.career.gap_days.saturating_sub(years.saturating_mul(dpy))
 }
 
 /// Why the player can't retire now, if they can't: retiring needs the retirement panel

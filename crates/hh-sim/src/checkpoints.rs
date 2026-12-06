@@ -615,8 +615,14 @@ fn vs(args: &[String]) -> Result<String, Fail> {
     let Some(p) = content().project(&project) else {
         return usage(format!("checkpoints vs: unknown project {project:?}"));
     };
-    let costs: BTreeMap<String, i64> =
-        projects::costs(&state, p).iter().map(|(k, v)| (k.clone(), v.floor_int())).collect();
+    let costs: BTreeMap<String, i64> = projects::costs(
+        &crate::load_config(crate::BASELINE).and_then(|c| hh_core::Rules::new(&c).map_err(Fail::Usage))?,
+        &state,
+        p,
+    )
+    .iter()
+    .map(|(k, v)| (k.clone(), v.floor_int()))
+    .collect();
     let human = log.as_deref().map(human_log).transpose()?;
     let span = days.or(human.as_ref().map(|h| h.last_tick.saturating_sub(cp.tick))).unwrap_or(500).max(1);
 

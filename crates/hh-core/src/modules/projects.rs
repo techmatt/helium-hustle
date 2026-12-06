@@ -11,7 +11,7 @@ use crate::fx::Fx;
 use crate::rules::Rules;
 use crate::state::{GameState, ProjectBook};
 
-use super::economy::CREDITS;
+use super::economy::{CREDITS, SCIENCE};
 
 pub static DEF: ModuleDef = ModuleDef {
     id: "projects",
@@ -108,9 +108,20 @@ pub fn unlocked(r: &Rules, g: &GameState, p: &Project) -> bool {
 }
 
 /// The next completion's cost of one resource: the row's cost times
-/// `cost_growth` once per completion so far.
-pub fn cost(g: &GameState, p: &Project, resource: &str) -> Fx {
-    cost_after(g, p, resource, completions(g, p))
+/// `cost_growth` once per completion so far, ÷ the talents' contribution factor.
+pub fn cost(r: &Rules, g: &GameState, p: &Project, resource: &str) -> Fx {
+    cost_after(r, g, p, resource, completions(g, p))
+}
+
+/// The talents' factor on what each unit of `resource` contributes to a project
+/// (`project_titanium_mult`, `project_science_mult`; 1 for the rest): a cost is ÷ it, so a
+/// unit pays for that many units of the row's cost.
+pub fn contribution_mult(r: &Rules, g: &GameState, resource: &str) -> Fx {
+    match resource {
+        "titanium" => crate::modifiers::modifier(r, g, "project_titanium_mult"),
+        SCIENCE => crate::modifiers::modifier(r, g, "project_science_mult"),
+        _ => Fx::ONE,
+    }
 }
 
 /// The first completion's cost of one resource: the row's, or the debug override's
@@ -121,9 +132,16 @@ fn base_cost(g: &GameState, p: &Project, resource: &str) -> Fx {
 }
 
 /// One resource's cost of the completion that follows `done` completions:
-/// the row's cost times `cost_growth` once per completion before it.
-pub fn cost_after(g: &GameState, p: &Project, resource: &str, done: u32) -> Fx {
-    grown(p, base_cost(g, p, resource), done)
+/// the row's cost times `cost_growth` once per completion before it, ÷
+/// [`contribution_mult`].
+pub fn cost_after(r: &Rules, g: &GameState, p: &Project, resource: &str, done: u32) -> Fx {
+    let c = grown(p, base_cost(g, p, resource), done);
+    let m = contribution_mult(r, g, resource);
+    if m == Fx::ONE || c == Fx::MAX {
+        c
+    } else {
+        c / m
+    }
 }
 
 fn grown(p: &Project, base: Fx, done: u32) -> Fx {
@@ -132,8 +150,8 @@ fn grown(p: &Project, base: Fx, done: u32) -> Fx {
 }
 
 /// Every cost of the next completion.
-pub fn costs(g: &GameState, p: &Project) -> Amounts {
-    p.costs.keys().map(|res| (res.clone(), cost(g, p, res))).collect()
+pub fn costs(r: &Rules, g: &GameState, p: &Project) -> Amounts {
+    p.costs.keys().map(|res| (res.clone(), cost(r, g, p, res))).collect()
 }
 
 /// The most of a resource the project may take a day: the funding cap
@@ -143,7 +161,7 @@ pub fn costs(g: &GameState, p: &Project) -> Amounts {
 pub fn max_rate(r: &Rules, g: &GameState, p: &Project, resource: &str) -> Fx {
     let cap = if resource == CREDITS { r.p.projects.credits_per_day } else { r.p.projects.other_per_day };
     let Some(min_days) = p.min_days else { return cap };
-    let cost = cost(g, p, resource);
+    let cost = cost(r, g, p, resource);
     let days = i64::from(min_days);
     let floor = cost.mul_ratio(1, days);
     cap.min(if floor.mul_int(days) < cost { floor.plus_steps(1) } else { floor })
@@ -169,10 +187,10 @@ fn paid(g: &GameState, p: &Project, resource: &str) -> Fx {
 /// Days until every cost is met at the actual rates ([`actual_rate`]: the set
 /// rate, or the last drain's take where the stock fell short); `None` when a
 /// cost still owed gets nothing.
-pub fn days_to_done(g: &GameState, p: &Project) -> Option<u64> {
+pub fn days_to_done(r: &Rules, g: &GameState, p: &Project) -> Option<u64> {
     let mut days = 0u64;
     for res in p.costs.keys() {
-        let owed = cost(g, p, res) - paid(g, p, res);
+        let owed = cost(r, g, p, res) - paid(g, p, res);
         if owed <= Fx::ZERO {
             continue;
         }
@@ -228,7 +246,7 @@ pub fn drain(r: &Rules, g: &mut GameState) {
             continue;
         }
         for (res, rate) in rates {
-            let need = cost(g, p, &res) - paid(g, p, &res);
+            let need = cost(r, g, p, &res) - paid(g, p, &res);
             let want = rate.min(need).max(Fx::ZERO);
             let take = want.min(g.amount(&res)).max(Fx::ZERO);
             if take < want {
@@ -244,7 +262,7 @@ pub fn drain(r: &Rules, g: &mut GameState) {
             let book = book_mut(g, p.scope);
             *book.progress.entry(p.id.clone()).or_default().entry(res.clone()).or_insert(Fx::ZERO) += take;
         }
-        if p.costs.keys().all(|res| paid(g, p, res) >= cost(g, p, res)) {
+        if p.costs.keys().all(|res| paid(g, p, res) >= cost(r, g, p, res)) {
             complete(g, p);
         }
     }

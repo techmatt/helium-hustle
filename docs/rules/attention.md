@@ -45,17 +45,17 @@ count drops to the entities whose marks the Attention still reaches.
   ([economy.md](economy.md)). One tier: the count changes nothing more yet.
 
 **Counters.** Disrupt Speculators (open while research Speculator Analysis is bought) drives
-out one speculator per execution, if any is here ([demand.md](demand.md)). The *neutralize* stub
-clears an adversary's Attention and count: the Contest Claims command (effect `neutralize`,
-adversary `rivals`; open once `rivals_arrive` sets the career flag
-`contest_claims`) runs it.
+out one speculator per execution, if any is here ([demand.md](demand.md)). Rivals have no
+counter. Low profile (a Cortex talent) clears every adversary's Attention and count at a
+retirement's end (`attention::clear`, [cortex.md](cortex.md)).
 
 **Activity.** An arrival, a drift and a Disrupt each add a Recent Activity line (kinds
 `adversary_arrived`, `adversary_left`, `adversary_driven_out`, with the count after).
 
 **Events.** The `adversary_present` condition holds while the count is above 0
-([events.md](events.md)). Two one-off popups read it: `rivals_arrive`, the first time rivals
-are present, sets `contest_claims`; `speculators_arrive`, the first speculator's arrival,
+([events.md](events.md)). Two one-off events read it: `rivals_arrive`, the first time rivals
+are present, is silent (no popup, no unlock; it marks rivals seen for the Adversaries
+panel); `speculators_arrive`, the first speculator's arrival, a popup,
 sets the career flag `speculators_seen` (side quest 1.a's trigger) and opens the
 `adversaries` panel; its firing this run reveals the Market Analysis research group
 ([research.md](research.md)).
@@ -72,7 +72,7 @@ speculators this run. Speculators elsewhere: bursts and splash, demand.md; the d
 
 ## Actions
 
-None of its own: Contest Claims and Disrupt Speculators are commands run by programs.
+None of its own: Disrupt Speculators is a command run by programs.
 
 ## Params
 
@@ -96,5 +96,5 @@ None of its own: Contest Claims and Disrupt Speculators are commands run by prog
 
 ## Content
 
-`content/commands.json`: Contest Claims (`neutralize`), Disrupt Speculators.
+`content/commands.json`: Disrupt Speculators.
 `content/events.json`: the `adversary_present` conditions of `speculators_arrive` and `rivals_arrive`.

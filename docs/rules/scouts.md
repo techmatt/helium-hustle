@@ -42,24 +42,23 @@ here `escape_years` after it came **teleports away** (first thing in the day). T
 draws a dwelling scout drifting slowly round its point (display only).
 
 **Earth concern** (226) is a bar of `concern_max`. It appears in timeline 1 the day the first
-wave comes (with the battle screen), and in every later timeline on its first day (2100); it
+wave comes, and in every later timeline on its first day (2100); it
 starts at `concern_start` of the bar. Each day, after intel, it gains `concern_per_day`, plus
 each `concern_per_rank` axis's positive rank (Nationalist) times its rate, plus
-`concern_per_scout_day` for each scout here, up to the full bar. It never falls, a retirement
+`concern_per_scout_day` for each scout here, × Cortex keys ([cortex.md](cortex.md)), up to the full bar. It never falls, a retirement
 leaves it (the gap runs it day by day, with the retired run's ranks), and a fall starts it
 over with the timeline.
 
 **Production** runs while the bar does: in timeline 1 from the first wave, in a later one from
 its first day. Each day Earth banks `K × fill / days_per_year` ship points, `fill` the bar's
-concern over `concern_max`, `K` Earth industry.
-**Earth industry** (Matt, 255; `scouts::points_per_year`) is its own curve by the calendar,
-not Earth Tech's points: `K = (industry_base + Σ industry_growth × G × years) × L`, the sum
+concern over `concern_max`.
+**Earth production** `K` (Matt, 255; `scouts::points_per_year`) is its own curve by the calendar,
+not Earth Tech's points: `K = (production_base + Σ production_growth × G × years) × L`, the sum
 over the stretches since 2100 (calendar day 0), `G` the growth multiplier in force through
-each (`earth_industry_growth_mult`, Industry's growth rows, [earth_tech.md](earth_tech.md)) and
-`L` the level multiplier (`earth_industry_mult`, Total Mobilization ×1.5) applied at once.
-Without upgrades a year's industry is the same in every timeline. The state keeps the figure
-banked on the day `G` last changed (`Swarm::industry`, `industry_day`, `industry_growth`): a
-timeline starts it at its first day's `industry_base + industry_growth × years`, and each
+each (`earth_production_growth_mult`, Industry's growth rows, [earth_tech.md](earth_tech.md)) and
+`L` the level multiplier (`earth_production_mult`: Total Mobilization ×1.5, a Cortex capstone) applied at once.
+The state keeps the figure banked on the day `G` last changed (`Swarm::production`, `production_day`, `production_growth`): a
+timeline starts it at its first day's `production_base + production_growth × years`, and each
 calendar day (the gap's too), before production, a changed `G` banks the stretch at the old
 one and runs the new from that day, so a growth row reached changes the slope, never the
 figure. The Space screen shows the output `K × fill`, and in its dropdown the base, the
@@ -107,7 +106,7 @@ strength (`battle::coarse_hit`, the battle's own numbers at a coarse step). A sc
 destroyed. Scouts never fire back, so a
 warship's hull only falls at the arrival.
 
-**Intel.** After the fire, intel rises by `intel_per_scout_day` for each scout here; while the
+**Intel.** After the fire, intel rises by `intel_per_scout_day` (× `intel_growth_mult`) for each scout here; while the
 Swarm Jammer is complete (248, Fringe's capstone project) it then falls by
 `jammer_intel_per_day`, never below 0. Its rank is
 `floor(intel / intel_per_rank)`; the swarm's strength against human ships is
@@ -164,13 +163,13 @@ None: scouts, production and targeting run on their own.
 | `intel_per_rank` | 5475 | 0.000001 to 1000000000 | Intel per rank: the rank is intel over this, rounded down. |
 | `intel_rank_mult` | 1.1 | 1 to 10 | Each intel rank multiplies the swarm's strength against human ships by this. |
 | `jammer_intel_per_day` | 6 | 0 to 1000000 | Intel the Swarm Jammer (Fringe's capstone project, once complete) removes a day, never below 0. |
-| `concern_max` | 10000 | 0.000001 to 1000000000 | Earth concern's bar when full: warship output is Earth industry times concern over this. |
+| `concern_max` | 10000 | 0.000001 to 1000000000 | Earth concern's bar when full: warship output is Earth production times concern over this. |
 | `concern_start` | 0.1 | 0 to 1 | The fraction of the bar Earth concern starts at (timeline 1's first scout; a later timeline's first day). |
 | `concern_per_day` | 0.1 | 0 to 1000000 | Earth concern added each day once the bar runs. |
 | `concern_per_rank` | nationalist 1 | 0 to 1000000 | Earth concern added a day per positive rank of each named ideology axis. |
 | `concern_per_scout_day` | 10 | 0 to 1000000 | Earth concern each scout alive adds a day. |
-| `industry_base` | 300 | 0 to 1000000000 | Earth industry's ship points a year at 2100's start, before multipliers (warship output is industry times concern's fill). |
-| `industry_growth` | 12 | 0 to 1000000000 | Ship points a year Earth industry gains each calendar year from 2100, before growth rows (by the calendar: a year's industry is the same in every timeline). |
+| `production_base` | 300 | 0 to 1000000000 | Earth production's ship points a year at 2100's start, before multipliers (warship output is production times concern's fill). |
+| `production_growth` | 12 | 0 to 1000000000 | Ship points a year Earth production gains each calendar year from 2100, before growth rows (by the calendar: a year's production is the same in every timeline). |
 | `fight_seconds_per_day` | 0.0075 | 0 to 86400 | A calendar day at a scout's point is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second). |
 | `travel_per_speed` | 0.35 | 0.000001 to 1000000 | Field units a calendar day per unit of a unit's battle speed. |
 <!-- /params -->

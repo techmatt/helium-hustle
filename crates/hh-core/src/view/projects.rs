@@ -63,7 +63,7 @@ pub(super) fn projects(r: &Rules, g: &GameState, skip: bool) -> Vec<ProjectView>
             completed: projects::completed(g, &p.id),
             completions: projects::completions(g, p),
             repeatable: p.repeat.is_some(),
-            costs: projects::costs(g, p),
+            costs: projects::costs(r, g, p),
             progress: projects::progress(g, p).cloned().unwrap_or_default(),
             rates: g.run.project_rates.get(&p.id).cloned().unwrap_or_default(),
             max_rates: p.costs.keys().map(|res| (res.clone(), projects::max_rate(r, g, p, res))).collect(),
@@ -73,7 +73,7 @@ pub(super) fn projects(r: &Rules, g: &GameState, skip: bool) -> Vec<ProjectView>
                 .get(&p.id)
                 .map(|m| m.keys().map(|res| (res.clone(), projects::actual_rate(g, p, res))).collect())
                 .unwrap_or_default(),
-            days_to_done: projects::days_to_done(g, p),
+            days_to_done: projects::days_to_done(r, g, p),
             unlock_text: Shown::new(skip, "unlock_text", || condition_text(r, &p.unlock)),
             fund_text: Shown::new(skip, "fund_text", || match &p.unlock {
                 Condition::IdeologyRank { axis, rank } => Some(format!(
@@ -105,7 +105,7 @@ pub struct ProjectDoneView {
 /// The project completions this run, oldest first, from the career log. Each one's
 /// number is its scope's count less the same project's later completions this run;
 /// its cost is the cost after the completions before it.
-pub(super) fn project_done(g: &GameState) -> Vec<ProjectDoneView> {
+pub(super) fn project_done(r: &Rules, g: &GameState) -> Vec<ProjectDoneView> {
     let run = g.career.run_number;
     // The log is in time order: this run's entries are its tail, back to another run's
     // entry or a timeline's end (a new timeline starts again at run 1).
@@ -126,7 +126,7 @@ pub(super) fn project_done(g: &GameState) -> Vec<ProjectDoneView> {
                 costs: p
                     .costs
                     .keys()
-                    .map(|res| (res.clone(), projects::cost_after(g, p, res, completion - 1)))
+                    .map(|res| (res.clone(), projects::cost_after(r, g, p, res, completion - 1)))
                     .collect(),
                 reward_text: reward_text(p),
             })

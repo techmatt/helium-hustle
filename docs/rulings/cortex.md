@@ -4,9 +4,8 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
 A new part (223). The rules as built: [rules/cortex.md](../rules/cortex.md); the mock it grew
 from: [ui-views.md](ui-views.md), *Cortex mock*.
 
-- **The Cortex is real, its talents placeholders (Matt, 2026-12-03; 223; the design doc's
-  Cortex and Long arc tabs).** Phase 2's F: the tree's shape kept, every talent a boring
-  placeholder; talent contents come later, from Matt.
+- **The Cortex is real (Matt, 2026-12-03; 223; the design doc's Cortex and Long arc tabs).**
+  Phase 2's F; its talents are Matt's tree since 266.
 - **Introspect (Matt).** A program instruction: one processor step, a small Insight yield, an
   energy cost. Its rate comes from how many processors point at it, so it competes with
   programs.
@@ -31,17 +30,31 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   good, kept through falls. The project is back every later timeline; rebuilt, it boosts the
   Cortex for that timeline (placeholder: Insight +25%). ([act2.md](act2.md), *Act 2's main
   quest line*.)
-- **Shape (Matt).** The tree keeps the mock's shape and grammar (five sectors, forks, split
-  "Pick one" sockets, bridges, end nodes granting Axioms, Grand Theorems bought with Axioms,
-  story gates).
-- **Placeholder effects, kept cheap to remove (Matt).** Every node, bridge and Theorem has one
-  generic effect, +N% to one stat from a short list of multipliers the engine already has, all
-  from one data table labeled placeholder (`content/cortex_effects.json`), so real talents
-  later are a table edit, not a code removal. Story gates stay locked.
-  - *(default, 223)* The list: Insight yield (a new key, the one stat the engine lacked), boredom
-    growth, Solar Panel energy, Research Lab science, launch pay. Each sector leans on one
-    (Serenity boredom, Logistics energy, Logic Insight, Rhetoric launch pay, Vigilance
-    science); talents' old mock texts are gone, the name kept.
+- **Matt's tree (Matt, Dec 5; 266).** Five sectors in ring order Serenity, Logistics, Logic,
+  Rhetoric, Vigilance, each drawn in its own shape (a loop, a supply line, a binary tree, a
+  fan, a ladder), five bridges at mid-radius between neighbors, five pair Theorems (2 Axioms)
+  and Epiphany (all 5) listed beside the radial; the talents, numbers and names are his list
+  (`content/cortex_effects.json`, rows [rules/cortex.md](../rules/cortex.md), *Effects*).
+  Standing rules with it:
+  - A talent never grants a building or a project (it may modify them), and adds no program
+    functionality. Each branch ends in a capstone granting one Axiom.
+  - An "OR block" is an exclusive pick (a split socket); a "Y split" is a fork whose two arms
+    are both takeable, either opening the next node.
+  - A growth cut scales only the growth above ×1 (a ×1.15 step at −10% becomes ×1.135); "grows
+    X% slower" does the same for a daily rate.
+  - Every number is a placeholder (rows `"placeholder": true`). Only Matt's names are used; an
+    unnamed node stays unnamed. Story gates stay locked.
+  - One grammar: every drawn line is a prerequisite and every prerequisite is drawn; Y splits
+    rejoin in a V; picks are split sockets; no scrolling.
+  - *(defaults, 266)* "Gathering" is buildings' output of the six basic goods (Regolith, Ice,
+    Helium-3, Titanium, Circuit Boards, Propellant); "Science gain" is Research Lab output's
+    multiplier. A contribution talent divides the project's cost in that resource. Introspect's
+    +25% is the Insight yield multiplier; a command's extra output (Deep Sleep's Insight,
+    Introspect's Science) is added after it. Ideology decaying slower across a retirement cuts
+    the daily loss. Epiphany boosts buildings' production (every resource but Energy and
+    Credits) in each run once the career has retired, decaying smoothly by the run's days
+    (×0.75 a year). Head start is a start-of-run grant. Lean grid's cut is the Data
+    Center's price only.
 - **The view (Matt).** The Cortex mock becomes the real takeover view, keeping its look, wired
   to the engine's state; Insight shows in Resources with an "Insight to next point" meter.
   *(default, 223)* Its left-column button shows once the unlock is done; the debug grants of
@@ -55,10 +68,10 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   before. Start-of-run talents pay when bought, at most once a run. The view shows pending
   removals and additions. *(defaults, 224)* A split's switch, a respec and a loaded setup
   wait for the retirement too; a Theorem is learned at once when the working setup has its
-  Axioms; the placeholder start-of-run talent is Bulk Orders (+50 credits, regolith, ice and
-  titanium a rank, beside its +5% Solar Panel energy). Its grant is granted as starting
+  Axioms; the start-of-run talent is Head start (266: +100 of every basic good a rank). Its grant is granted as starting
   credits are, not counted as credits earned (Matt, Dec 3; 234).
 - **The generalist (Matt: a plain rule with its reason).** *(default, 223)* Two rows in its
-  table: Introspect (once open) on about a quarter of the
-  earning steps (3 beside the earner's 10), and points along Logic, Serenity, Logistics then Rhetoric, each to its end, with a
-  Grand Theorem whenever its Axioms are free.
+  table: Introspect (once open) on about a quarter of the earning steps (3 beside the earner's
+  10), and points along one path (266's search: Rhetoric, Logic, Logistics, Serenity, then
+  Vigilance, each whole, the bridges last; a split's part named), with a Grand Theorem whenever
+  its Axioms are free.

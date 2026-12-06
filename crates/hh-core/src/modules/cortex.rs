@@ -3,14 +3,16 @@
 //! a function of the Insight held, so spending one consumes nothing and a respec is free.
 //! The career holds the setup: a retirement keeps it and the Insight, a fall wipes both,
 //! and the next timeline starts with `timeline_carry` of the best timeline's Insight.
-//! Every talent's effect is a placeholder row of `content/cortex_effects.json`.
+//! Every talent's effect is a row of `content/cortex_effects.json` (Matt's tree, 266; every
+//! number a placeholder): modifier keys join `modifier`'s product through [`sources`], and
+//! talent keys ([`TALENT_KEYS`]) are sums the rule naming each reads through [`bonus`].
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
 
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
 use crate::config::ModuleConfig;
-use crate::content::{content, CortexNode, NodeKind, TalentEffect};
+use crate::content::{content, CortexNode, EffectTerm, NodeKind};
 use crate::fx::Fx;
 use crate::rules::Rules;
 use crate::state::{CortexSetup, GameState};
@@ -24,6 +26,36 @@ pub const UNLOCK_FLAG: &str = "introspect";
 pub const YIELD_KEY: &str = "insight_yield_mult";
 /// The axis whose positive ranks raise Insight yield.
 pub const YIELD_AXIS: &str = crate::content::HUMANIST;
+
+/// The talent keys: sums of `per_rank` × rank over held talents, each read by the one rule
+/// it names (docs/rules/cortex.md, *Effects*). A talent may also name a modifier key
+/// (`content::MODIFIER_KEYS`), which joins `modifier`'s product instead.
+pub const TALENT_KEYS: &[&str] = &[
+    // Boredom (boredom.rs, programs/interpreter.rs).
+    "boredom_cap_add",
+    // A command's extra output each execution (programs/interpreter.rs, `flows`).
+    "dream_insight_add",
+    "introspect_science_add",
+    "run_simulations_insight_add",
+    // Retirement (career.rs): years off its gap; Attention cleared at it (any value above 0).
+    "retirement_years_cut",
+    "attention_clear_at_retirement",
+    // Processors added (economy.rs, programs.rs).
+    "processors_add",
+    // Income a day (rules.rs, `cortex::day`); the second per positive ideology rank.
+    "science_per_day",
+    "credits_per_day",
+    "credits_per_day_per_rank",
+    // Each Fund execution (ideology.rs).
+    "fund_society_add",
+    "fund_nationalist_concern_add",
+    // Days added to an overclock (programs.rs).
+    "overclock_days_add",
+    // Attention growth cut a positive Nationalist rank (attention.rs).
+    "attention_cut_per_nationalist_rank",
+    // Active Earth Tech added a positive ideology rank (earth_tech.rs).
+    "active_per_rank_add",
+];
 
 pub static DEF: ModuleDef = ModuleDef {
     id: "cortex",
@@ -291,10 +323,10 @@ pub fn setup_blocker(setup: &CortexSetup, earned: u32) -> Option<String> {
     for (id, &k) in &setup.ranks {
         let Some(n) = c.node(id) else { return Some(format!("no node {id:?}")) };
         if n.kind == NodeKind::Gate || k == 0 || k > n.ranks {
-            return Some(format!("{}: no rank {k}", n.name));
+            return Some(format!("{}: no rank {k}", n.label));
         }
         if n.kind == NodeKind::Split && setup.picks.get(id).is_none_or(|&p| p as usize >= n.parts.len()) {
-            return Some(format!("{}: no part picked", n.name));
+            return Some(format!("{}: no part picked", n.label));
         }
     }
     if let Some(id) = setup.picks.keys().find(|id| !setup.ranks.contains_key(*id)) {
@@ -302,7 +334,7 @@ pub fn setup_blocker(setup: &CortexSetup, earned: u32) -> Option<String> {
     }
     let sup = supported(setup);
     if let Some(id) = setup.ranks.keys().find(|id| !sup.contains(id.as_str())) {
-        let name = c.node(id).map_or(id.as_str(), |n| n.name.as_str());
+        let name = c.node(id).map_or(id.as_str(), |n| n.label.as_str());
         return Some(format!("{name} isn't joined to the core"));
     }
     if spent(setup) > earned {
@@ -373,19 +405,19 @@ pub fn add_blocker(r: &Rules, g: &GameState, id: &str, part: Option<u32>) -> Opt
     if n.kind == NodeKind::Split {
         match part {
             Some(p) if (p as usize) < n.parts.len() => {}
-            _ => return Some(format!("{}: pick one of its {} parts", n.name, n.parts.len())),
+            _ => return Some(format!("{}: pick one of its {} parts", n.label, n.parts.len())),
         }
     } else if part.is_some() {
-        return Some(format!("{}: no parts to pick", n.name));
+        return Some(format!("{}: no parts to pick", n.label));
     }
     let setup = target(g);
     match state_of(setup, n, free_points(r, g)) {
         NodeState::Owned if n.kind == NodeKind::Split => None,
-        NodeState::Owned => Some(format!("{}: at full rank", n.name)),
+        NodeState::Owned => Some(format!("{}: at full rank", n.label)),
         NodeState::GateLocked => {
-            Some(format!("{}: opens with the story beat {}", n.name, n.beat.as_deref().unwrap_or("")))
+            Some(format!("{}: opens with the story beat {}", n.label, n.beat.as_deref().unwrap_or("")))
         }
-        NodeState::Locked => Some(format!("{}: a prerequisite isn't at full rank", n.name)),
+        NodeState::Locked => Some(format!("{}: a prerequisite isn't at full rank", n.label)),
         NodeState::Open => Some("no free talent point".into()),
         NodeState::Partial if free_points(r, g) == 0 => Some("no free talent point".into()),
         NodeState::Partial | NodeState::Buyable => None,
@@ -425,6 +457,7 @@ pub fn promote(r: &Rules, g: &mut GameState) {
         return;
     }
     let Some(plan) = g.career.cortex_plan.clone() else { return };
+    let mut any = false;
     loop {
         let mut moved = false;
         for n in &content().cortex.nodes {
@@ -458,6 +491,11 @@ pub fn promote(r: &Rules, g: &mut GameState) {
         if !moved {
             break;
         }
+        any = true;
+    }
+    // A talent may add processors (`processors_add`).
+    if any {
+        super::economy::refresh(g);
     }
     settle(g);
 }
@@ -474,7 +512,7 @@ pub fn remove_blocker(g: &GameState, id: &str) -> Option<String> {
     };
     let mut setup = target(g).clone();
     if !take_rank(&mut setup, &n.id) {
-        return Some(format!("{}: no rank to take back", n.name));
+        return Some(format!("{}: no rank to take back", n.label));
     }
     let sup = supported(&setup);
     let c = &content().cortex;
@@ -483,7 +521,7 @@ pub fn remove_blocker(g: &GameState, id: &str) -> Option<String> {
         .keys()
         .filter(|x| !sup.contains(x.as_str()))
         .filter_map(|x| c.node(x))
-        .map(|m| m.name.as_str())
+        .map(|m| m.label.as_str())
         .collect();
     if !stranded.is_empty() {
         let one = stranded.len() == 1;
@@ -521,10 +559,10 @@ pub fn learn_blocker(g: &GameState, id: &str) -> Option<String> {
     let Some(t) = content().cortex.theorem(id) else { return Some(format!("cortex: no theorem {id:?}")) };
     let setup = target(g);
     if setup.theorems.contains(id) {
-        return Some(format!("{}: learned already", t.name));
+        return Some(format!("{}: learned already", t.label));
     }
     let free = free_axioms(setup);
-    (free < t.axioms).then(|| format!("{}: needs {} Axioms, {free} free", t.name, t.axioms))
+    (free < t.axioms).then(|| format!("{}: needs {} Axioms, {free} free", t.label, t.axioms))
 }
 
 /// Learns a Theorem in the build: at once when the active setup has the Axioms free,
@@ -582,23 +620,27 @@ pub fn load_setup(r: &Rules, g: &mut GameState, loadout: u32) -> Result<(), Stri
 }
 
 /// Where a talent's effect comes from: a node (its part `k` for a split) or a Theorem.
+#[derive(Clone)]
 enum Holder {
     Node(&'static str, Option<u32>),
     Theorem(&'static str),
 }
 
-/// Every key's talent effects, in product order (nodes in content order, then Theorems),
+/// Every key's talent terms, in product order (nodes in content order, then Theorems),
 /// found once: `modifier` asks for a key many times a day, and a scan of the table for each
 /// ask tripled a sim career's time.
-fn index(key: &str) -> Option<&'static Vec<(Holder, &'static TalentEffect)>> {
-    static INDEX: OnceLock<BTreeMap<&'static str, Vec<(Holder, &'static TalentEffect)>>> = OnceLock::new();
+fn index(key: &str) -> Option<&'static Vec<(Holder, &'static str, &'static EffectTerm)>> {
+    type Ix = BTreeMap<&'static str, Vec<(Holder, &'static str, &'static EffectTerm)>>;
+    static INDEX: OnceLock<Ix> = OnceLock::new();
     INDEX
         .get_or_init(|| {
             let c = &content().cortex;
-            let mut ix: BTreeMap<&'static str, Vec<(Holder, &'static TalentEffect)>> = BTreeMap::new();
+            let mut ix: Ix = BTreeMap::new();
             let mut put = |h: Holder, talent: &str| {
                 if let Some(e) = c.effect(talent) {
-                    ix.entry(e.key.as_str()).or_default().push((h, e));
+                    for t in &e.effects {
+                        ix.entry(t.key.as_str()).or_default().push((h.clone(), e.talent.as_str(), t));
+                    }
                 }
             };
             for n in &c.nodes {
@@ -618,15 +660,15 @@ fn index(key: &str) -> Option<&'static Vec<(Holder, &'static TalentEffect)>> {
         .get(key)
 }
 
-/// Each live talent's effect on `key`: (talent id, its factor `1 + per_rank × rank`), nodes
-/// in content order with their picked part, then Theorems.
-pub fn sources(g: &GameState, key: &str, mut f: impl FnMut(&'static str, Fx)) {
+/// Each live talent term naming `key`: (talent id, the term, its rank), nodes in content
+/// order with their picked part, then Theorems.
+fn live(g: &GameState, key: &str, mut f: impl FnMut(&'static str, &'static EffectTerm, u32)) {
     let setup = &g.career.cortex;
     if setup.is_empty() {
         return;
     }
     let Some(list) = index(key) else { return };
-    for (h, e) in list {
+    for (h, talent, t) in list {
         let rank = match h {
             Holder::Node(id, part) => match setup.ranks.get(*id) {
                 Some(&rank) if part.is_none() || setup.picks.get(*id) == part.as_ref() => rank,
@@ -635,7 +677,52 @@ pub fn sources(g: &GameState, key: &str, mut f: impl FnMut(&'static str, Fx)) {
             Holder::Theorem(id) if setup.theorems.contains(*id) => 1,
             Holder::Theorem(_) => continue,
         };
-        f(&e.talent, Fx::ONE + e.per_rank.mul_int(i64::from(rank)));
+        f(talent, t, rank);
+    }
+}
+
+/// Each live talent's factor on the modifier `key`: (talent id, `1 + per_rank × rank`), nodes
+/// in content order with their picked part, then Theorems. A decaying term (Epiphany) adds
+/// `per_rank × rank × decay^years`, years into the run, once the career has retired (nothing
+/// before its first retirement).
+pub fn sources(r: &Rules, g: &GameState, key: &str, mut f: impl FnMut(&'static str, Fx)) {
+    live(g, key, |talent, t, rank| {
+        let mut add = t.per_rank.mul_int(i64::from(rank));
+        if let Some(decay) = t.decay_per_year {
+            if g.career.retirements == 0 {
+                return;
+            }
+            let years =
+                Fx::from_int(i64::try_from(g.run.day).unwrap_or(i64::MAX)) / Fx::from_int(r.p.economy.days_per_year);
+            add = add * crate::math::pow_frac(decay, years).unwrap_or(Fx::ZERO);
+        }
+        f(talent, Fx::ONE + add);
+    });
+}
+
+/// A talent key's sum over the held talents: Σ `per_rank` × rank (0 with none).
+pub fn bonus(g: &GameState, key: &str) -> Fx {
+    debug_assert!(TALENT_KEYS.contains(&key), "unknown talent key {key:?}");
+    let mut sum = Fx::ZERO;
+    live(g, key, |_, t, rank| sum += t.per_rank.mul_int(i64::from(rank)));
+    sum
+}
+
+/// Income a day from talents (`science_per_day`, `credits_per_day`, and
+/// `credits_per_day_per_rank` × the positive ideology ranks summed): produced as buildings'
+/// output is, so it counts as earned (day step after the buildings).
+pub fn day(r: &Rules, g: &mut GameState) {
+    if g.career.cortex.is_empty() {
+        return;
+    }
+    let science = bonus(g, "science_per_day");
+    let ranks: i64 = crate::content::AXES.iter().map(|a| super::ideology::rank(r, g, a).max(0)).sum();
+    let credits = bonus(g, "credits_per_day") + bonus(g, "credits_per_day_per_rank").mul_int(ranks);
+    if science > Fx::ZERO {
+        super::attention::produce(r, g, "cortex", "science", science);
+    }
+    if credits > Fx::ZERO {
+        super::attention::produce(r, g, "cortex", "credits", credits);
     }
 }
 
@@ -645,19 +732,20 @@ pub fn humanist_factor(r: &Rules, g: &GameState) -> Fx {
     Fx::ONE + r.p.cortex.humanist_yield_per_rank.mul_int(rank)
 }
 
-/// A talent's display name ("Quiet Hours", "Pacing: Long Haul", "Theorem of Clarity").
+/// A talent's display name: its name ("Head start", "Epiphany"), a part's ("Refinery"), or for
+/// an unnamed one its effect's text ("Boredom cap +1000") or a pair's sectors ("Serenity + Logic").
 pub fn talent_name(talent: &str) -> String {
     let c = &content().cortex;
     if let Some(t) = c.theorem(talent) {
-        return t.name.clone();
+        return t.label.clone();
     }
     match talent.split_once('#') {
         Some((id, k)) => {
             let n = c.node(id);
-            let part = n.and_then(|n| k.parse::<usize>().ok().and_then(|k| n.parts.get(k)));
-            format!("{}: {}", n.map_or(id, |n| &n.name), part.map_or("?", |p| p.as_str()))
+            let part = n.and_then(|n| k.parse::<usize>().ok().and_then(|k| n.part_labels.get(k)));
+            part.map_or_else(|| talent.to_string(), |p| p.clone())
         }
-        None => c.node(talent).map_or(talent, |n| &n.name).to_string(),
+        None => c.node(talent).map_or(talent, |n| &n.label).to_string(),
     }
 }
 

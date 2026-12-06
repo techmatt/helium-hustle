@@ -45,8 +45,9 @@
 //!    growth), never the last main or Fund seat, and not under a project. Its research
 //!    is the rank's second focus, after Fund's; its inputs count as eaten (the starve-
 //!    nothing step). The Nationalist's tool is the Dome, a building (step 3).
-//! 6. **Cortex:** free talent points go along the table's path, each node to full rank (a
-//!    split's first part), after learning the first Grand Theorem its free Axioms buy.
+//! 6. **Cortex:** free talent points go along the table's path, each open node to full rank
+//!    (a split's part named after `#`, else its first), after learning the first Grand
+//!    Theorem its free Axioms buy.
 //! 7. **Retirement:** once nothing has moved (buildings, research, project progress,
 //!    ideology scores, science on hand) for `stale_days`. Labs and Fund move those most
 //!    looks, so in practice boredom ends most runs.
@@ -739,11 +740,15 @@ impl Generalist {
             if cx.free == 0 {
                 return;
             }
+            // A path entry `node#k` takes a split's part k (part 0 when none is named).
             let next = cases::cortex_path()
                 .iter()
-                .filter_map(|id| cx.nodes.iter().find(|n| n.id == *id))
-                .find(|n| n.rank < n.ranks);
-            let Some((node, part)) = next.map(|n| (n.id.to_string(), (!n.parts.is_empty()).then_some(0))) else {
+                .filter_map(|e| {
+                    let (id, k) = e.split_once('#').map_or((*e, 0), |(id, k)| (id, k.parse().unwrap_or(0)));
+                    cx.nodes.iter().find(|n| n.id == id).map(|n| (n, k))
+                })
+                .find(|(n, _)| n.rank < n.ranks && n.state != hh_core::modules::cortex::NodeState::Locked);
+            let Some((node, part)) = next.map(|(n, k)| (n.id.to_string(), (!n.parts.is_empty()).then_some(k))) else {
                 return;
             };
             if p.apply(&Action::CortexAdd { node, part }).is_err() {

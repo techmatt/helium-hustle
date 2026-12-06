@@ -16,8 +16,22 @@ pub fn visible(g: &GameState, c: &Command) -> bool {
     unlocked(g, c) || g.career.used_commands.contains(&c.id)
 }
 
+/// Talents' factors on one cost or output of one command (docs/rules/cortex.md, *Effects*):
+/// (command, resource, modifier key).
+const TALENT_COSTS: &[(&str, &str, &str)] =
+    &[("dream", "energy", "dream_energy_mult"), ("introspect", "energy", "introspect_energy_mult")];
+const TALENT_OUTPUTS: &[(&str, &str, &str)] =
+    &[("cloud_compute", "credits", "cloud_compute_credit_mult"), ("buy_power", "energy", "buy_power_energy_mult")];
+/// Talents' extra output of one command each execution: (command, resource, talent key).
+const TALENT_EXTRAS: &[(&str, &str, &str)] = &[
+    ("dream", "insight", "dream_insight_add"),
+    ("introspect", "science", "introspect_science_add"),
+    ("run_simulations", "insight", "run_simulations_insight_add"),
+];
+
 /// A command's costs and production now: research cost overrides, then its
-/// scale modifier on both.
+/// scale modifier on both, then the talents' factors and extras (a Fund's costs ×
+/// `fund_cost_mult`).
 pub fn flows(r: &Rules, g: &GameState, c: &Command) -> (BTreeMap<String, Fx>, BTreeMap<String, Fx>) {
     let mut costs = c.costs.clone();
     for effect in crate::modules::research::live_effects(g) {
@@ -43,6 +57,28 @@ pub fn flows(r: &Rules, g: &GameState, c: &Command) -> (BTreeMap<String, Fx>, BT
             *v = *v * m;
         }
     }
+    if !g.career.cortex.is_empty() {
+        if matches!(c.effect, Some(CommandEffect::Fund { .. })) {
+            let m = modifier(r, g, "fund_cost_mult");
+            costs.values_mut().for_each(|v| *v = *v * m);
+        }
+        for &(cmd, res, key) in TALENT_COSTS {
+            if let (true, Some(v)) = (cmd == c.id, costs.get_mut(res)) {
+                *v = *v * modifier(r, g, key);
+            }
+        }
+        for &(cmd, res, key) in TALENT_OUTPUTS {
+            if let (true, Some(v)) = (cmd == c.id, produces.get_mut(res)) {
+                *v = *v * modifier(r, g, key);
+            }
+        }
+        for &(cmd, res, key) in TALENT_EXTRAS {
+            let add = crate::modules::cortex::bonus(g, key);
+            if cmd == c.id && add > Fx::ZERO {
+                *produces.entry(res.to_string()).or_insert(Fx::ZERO) += add;
+            }
+        }
+    }
     (costs, produces)
 }
 
@@ -57,8 +93,9 @@ pub fn boredom_effect(r: &Rules, g: &GameState, c: &Command) -> Fx {
 
 /// The flat boredom one execution adds: the content's, unless a completed
 /// project's boredom modifiers replace it, from day 0 of every run (Burnout
-/// starts only the daily growth); a relief (negative) is × its tagged axis's
-/// modifier when it has one (Theorize).
+/// starts only the daily growth), × the talents' `command_boredom_mult`; a relief
+/// (negative) is × its tagged axis's modifier when it has one (Theorize, the Rationalist
+/// relief, also × `theorize_relief_mult`).
 pub fn flat_boredom(r: &Rules, g: &GameState, c: &Command) -> Fx {
     let mut b = c.boredom;
     for reward in crate::modules::projects::live_rewards(g) {
@@ -68,9 +105,14 @@ pub fn flat_boredom(r: &Rules, g: &GameState, c: &Command) -> Fx {
             }
         }
     }
+    if b > Fx::ZERO {
+        return b * modifier(r, g, "command_boredom_mult");
+    }
     if b < Fx::ZERO {
         if let Some(axis) = &c.ideology {
-            return b * crate::modules::ideology::modifier(r, g, axis);
+            let talent =
+                if axis == crate::content::RATIONALIST { modifier(r, g, "theorize_relief_mult") } else { Fx::ONE };
+            return b * crate::modules::ideology::modifier(r, g, axis) * talent;
         }
     }
     b
@@ -129,13 +171,12 @@ pub fn execute(r: &Rules, g: &mut GameState, c: &Command, src: &str, short: &str
         Some(CommandEffect::Dream) => crate::modules::dream::dream(r, g),
         Some(CommandEffect::Overclock { target, bonus, duration }) => {
             // Live from today's building pass (after programs).
-            let days = overclock_days(*duration);
+            let days = overclock_days(g, *duration);
             g.run.overclocks.push(Overclock { target: target.clone(), bonus: *bonus, until_day: g.run.day + days });
         }
         Some(CommandEffect::Promote { good }) => crate::modules::demand::promote(r, g, good),
         Some(CommandEffect::DisruptSpeculators) => crate::modules::demand::disrupt(r, g),
         Some(CommandEffect::Fund { axis }) => crate::modules::ideology::fund(r, g, axis),
-        Some(CommandEffect::Neutralize { adversary }) => crate::modules::attention::neutralize(g, adversary),
     }
     LineOutcome::Ran
 }
@@ -551,7 +592,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
                 (act(r, g, *verb, target.as_deref(), *tab, *amount, src, &short), next)
             }
             Op::Command { command, count } => {
-                let c = content().command(command).expect("set_program checked");
+                let c = content().command(command).expect("set_program checked; `locked` passes over a removed one");
                 let outcome = execute(r, g, c, src, &short, None);
                 let p = &mut g.run.programs[i];
                 if *count > 1 {

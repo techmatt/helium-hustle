@@ -165,7 +165,7 @@ function ActiveMult({ et }: { et: ETView }) {
     <span
       class="et-mult"
       data-testid="et-active-mult"
-      title={`Active (funnel and Proving Grounds) reaches Earth times ${m.toFixed(3).replace(/\.?0+$/, '')}: +${pct(n(et.active_per_rank))} per positive Rationalist rank. Passive and Focus are not multiplied.`}
+      title={`Active (funnel and Proving Grounds) reaches Earth times ${m.toFixed(3).replace(/\.?0+$/, '')}: +${pct(n(et.active_per_rank))} per positive Rationalist rank, and a Cortex Theorem's part per positive rank on any faction. Passive and Focus are not multiplied.`}
     >
       ×{m.toFixed(3).replace(/\.?0+$/, '')} Rationalist
     </span>
@@ -664,7 +664,7 @@ function Breakdown({ et }: { et: ETView }) {
           <table class="breakdown-table">
             <tbody>
               {row('Funnel and Proving Grounds', rate(n(et.from_funnel) + n(et.from_proving_grounds)))}
-              {row(`Rationalist multiplier (+${pct(n(et.active_per_rank))} a positive rank)`, `×${+n(et.active_mult).toFixed(3)}`)}
+              {row(`Active multiplier (Rationalist +${pct(n(et.active_per_rank))} a positive rank; Cortex)`, `×${+n(et.active_mult).toFixed(3)}`)}
               {row('Active in all', rate(n(et.active)), 'et-sum')}
             </tbody>
           </table>

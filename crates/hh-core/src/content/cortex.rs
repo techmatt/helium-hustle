@@ -1,11 +1,10 @@
 //! The Cortex's content types (split from `content.rs`): its sectors, nodes, Grand
-//! Theorems and the placeholder talent effects, from `cortex.json` and
-//! `cortex_effects.json`.
+//! Theorems and the talent effects, from `cortex.json` and `cortex_effects.json`.
 
 use super::*;
 
 /// The Cortex (docs/rules/cortex.md): its sectors, nodes and Grand Theorems, and the
-/// one placeholder table of what each talent does.
+/// one table of what each talent does (every number a placeholder).
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Cortex {
@@ -46,7 +45,9 @@ pub struct CortexNode {
     pub id: String,
     pub sector: String,
     pub kind: NodeKind,
-    pub name: String,
+    /// Matt names talents; most are unnamed for now (266) and go by [`CortexNode::label`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     #[serde(default = "one")]
     pub ranks: u32,
     /// Prerequisites at full rank: any one opens it, or all when `all`; none, the core.
@@ -54,12 +55,18 @@ pub struct CortexNode {
     pub req: Vec<String>,
     #[serde(default)]
     pub all: bool,
-    /// A split socket's parts' names: one is picked.
+    /// A split socket's parts' names (`null`: unnamed): one is picked.
     #[serde(default)]
-    pub parts: Vec<String>,
+    pub parts: Vec<Option<String>>,
     /// A gate's story beat.
     #[serde(default)]
     pub beat: Option<String>,
+    /// What messages call it: its name, or for an unnamed node its effect's text (built at load).
+    #[serde(skip)]
+    pub label: String,
+    /// Each part's: its name, or its effect's text (built at load).
+    #[serde(skip)]
+    pub part_labels: Vec<String>,
 }
 
 fn one() -> u32 {
@@ -70,25 +77,45 @@ fn one() -> u32 {
 #[serde(deny_unknown_fields)]
 pub struct Theorem {
     pub id: String,
-    pub name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     pub sectors: Vec<String>,
     /// Axioms it costs.
     pub axioms: u32,
+    /// Its name, or for an unnamed pair its sectors' ("Serenity + Logic"), built at load.
+    #[serde(skip)]
+    pub label: String,
 }
 
-/// One talent's placeholder effect: the modifier `key` × (1 + `per_rank` × rank). Every
-/// row says `"placeholder": true` (the content check holds it): real talents replace the table.
+/// One talent's effects (266, Matt's tree): its text, its terms and a start-of-run grant.
+/// Every row says `"placeholder": true` (the content check holds it): every number is
+/// Matt's placeholder.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TalentEffect {
     pub talent: String,
-    pub key: String,
-    pub per_rank: Fx,
+    /// What it does, as the player reads it.
+    pub text: String,
+    pub effects: Vec<EffectTerm>,
     /// A start-of-run talent's grant a rank: paid at each run's start and when bought,
     /// at most once a run (224). Absent for most.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub grant: Amounts,
     pub placeholder: bool,
+}
+
+/// One term of a talent's effect. A modifier key (`content::MODIFIER_KEYS`) takes the factor
+/// 1 + `per_rank` × rank; a talent key (`modules::cortex::TALENT_KEYS`) adds `per_rank` × rank
+/// to a sum the rule naming it reads. With `decay_per_year` (a modifier key only), the added
+/// part falls to that share of itself each year of a run that follows a retirement, and is
+/// nothing in a run that doesn't (Epiphany).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EffectTerm {
+    pub key: String,
+    pub per_rank: Fx,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub decay_per_year: Option<Fx>,
 }
 
 /// One row of `cortex.json`: a sector, a node or a Grand Theorem.
@@ -111,6 +138,32 @@ impl Cortex {
             }
         }
         c.node_at = c.nodes.iter().enumerate().map(|(i, n)| (n.id.clone(), i)).collect();
+        let text = |c: &Cortex, talent: &str| c.effect(talent).map_or_else(|| talent.to_string(), |e| e.text.clone());
+        for i in 0..c.nodes.len() {
+            let n = &c.nodes[i];
+            let part_labels: Vec<String> = (0..n.parts.len())
+                .map(|k| n.parts[k].clone().unwrap_or_else(|| text(&c, &format!("{}#{k}", n.id))))
+                .collect();
+            let label = match &n.name {
+                Some(name) => name.clone(),
+                None if n.kind == NodeKind::Split => format!("Pick one: {}", part_labels.join(" or ")),
+                None => text(&c, &n.id),
+            };
+            let n = &mut c.nodes[i];
+            n.label = label;
+            n.part_labels = part_labels;
+        }
+        let sector_name = |c: &Cortex, s: &str| {
+            c.sectors.iter().find(|x| x.id == s).map_or_else(|| s.to_string(), |x| x.name.clone())
+        };
+        for i in 0..c.theorems.len() {
+            let t = &c.theorems[i];
+            let label = match &t.name {
+                Some(name) => name.clone(),
+                None => t.sectors.iter().map(|s| sector_name(&c, s)).collect::<Vec<_>>().join(" + "),
+            };
+            c.theorems[i].label = label;
+        }
         c
     }
 

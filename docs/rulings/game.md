@@ -108,7 +108,7 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)).
 - **Sandbox run (Matt, Dec 5; 256).** A cheats-only test mode for the base's economy on its
   own, apart from the timeline's length; kept minimal. While on: boredom is frozen (no
   burnout, no forced retirement); the calendar is frozen (the run's day counter goes on, the
-  date doesn't, so no scouts, waves, arrival, or Earth industry and concern changes, and
+  date doesn't, so no scouts, waves, arrival, or Earth production and concern changes, and
   Earth Tech's passive growth pauses; what HELIOS sends still counts); the autoplayer's
   stale-days retirement is off; nothing counts toward career bests, timeline records or
   achievements. It applies to the current run at once; switching it off resumes normal play

@@ -58,7 +58,7 @@ pub const CASES: &[Case] = &[
     Case::Research { id: "liquid_cooling", why: "opens Run Simulations, the table's earner" },
     Case::Rule { rule: Rule::NoExportForRankOrProject, why: "the expert's rank and Telescope runs sell compute and never ship: a pad, its goods' makers, fuel and land cost more than they pay back in one run" },
     Case::Introspect { command: "introspect", share: 25, why: "Insight is kept across retirements and earns talent points: about a quarter of the earning steps (3 beside the earner's 10), the rest still earn" },
-    Case::Cortex { path: &["logic-l1", "logic-a", "logic-ab", "logic-j", "logic-x", "logic-b", "logic-ba", "logic-bb", "logic-aa", "serenity-e", "serenity-r0", "serenity-r1", "serenity-r2", "serenity-t", "serenity-x", "logistics-s1", "logistics-s2", "logistics-s3", "logistics-s4", "logistics-s5", "logistics-x", "rhetoric-r1", "rhetoric-r2", "rhetoric-r3", "rhetoric-f", "rhetoric-r5", "rhetoric-x"], why: "one branch at a time to its end: Logic's placeholders raise Insight yield, so the next points come sooner; then Serenity's slow boredom, then Logistics' energy and Rhetoric's launch pay; a Grand Theorem whenever its Axioms are free" },];
+    Case::Cortex { path: &["rhetoric-income", "rhetoric-prices", "rhetoric-ranks#1", "rhetoric-x", "rhetoric-decay", "rhetoric-cloud", "rhetoric-fund", "rhetoric-promote", "logic-root", "logic-rational", "logic-introspect#0", "logic-science", "logic-simulate", "logic-x", "logic-research", "logic-contrib", "logic-memory", "logistics-steady", "logistics-head", "logistics-gather", "logistics-power#0", "logistics-stock#1", "logistics-overclock", "logistics-buy", "logistics-x", "logistics-pads", "logistics-titanium", "serenity-cap", "serenity-humanist", "serenity-dream", "serenity-calm#0", "serenity-retire", "serenity-introspect", "serenity-x", "serenity-sleep#0", "serenity-attention", "vigilance-nationalist", "vigilance-attention", "vigilance-profile", "vigilance-intel", "vigilance-x", "vigilance-titanium", "vigilance-concern", "vigilance-fund", "bridge-serenity-logistics", "bridge-logistics-logic", "bridge-logic-rhetoric", "bridge-rhetoric-vigilance", "bridge-vigilance-serenity"], why: "Rhetoric first (its credits a day and sale prices), then Logic, Logistics, Serenity and Vigilance, each whole sector in turn (a split's part after `#`), the bridges last; a Grand Theorem whenever its Axioms are free. 266's search of five sector orders (3 seeds, 3 timelines): Rhetoric first made about twice the Earth Tech in timeline 3, fleet strength level" },];
 
 /// The stocks the table keeps: (resource, at least).
 pub fn stocks() -> impl Iterator<Item = (&'static str, i64)> {
@@ -177,7 +177,7 @@ mod tests {
                 super::Case::Rule { .. } => {}
                 super::Case::Introspect { command, .. } => assert!(c.command(command).is_some(), "{command}"),
                 super::Case::Cortex { path, .. } => {
-                    assert!(path.iter().all(|n| c.cortex.node(n).is_some()), "{path:?}")
+                    assert!(path.iter().all(|n| c.cortex.node(n.split('#').next().unwrap()).is_some()), "{path:?}")
                 }
             }
         }

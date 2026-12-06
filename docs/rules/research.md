@@ -37,7 +37,8 @@ falls back) can't be bought until it holds again.
 **Price** in science: `cost` (ideology ranks don't touch it), and the row's `also`, other
 resources it costs beside science (at most two, checked at load; 246: Deep Core Survey's 40
 regolith, Grid Recalibration's 15 titanium: under the base caps, as the price is paid at once), paid at purchase and short of any, not buyable.
-Only the science price is discounted. If the item was bought
+Every cost is × the Cortex's `research_cost_mult`, and × `research_repeat_cost_mult` for an
+item bought in an ended timeline ([cortex.md](cortex.md), *Effects*). Only the science price is discounted. If the item was bought
 in an earlier run, each live `research_discount` project reward whose
 `category` is null or the item's multiplies the price by its `mult`, in content order
 ([projects.md](projects.md)): the Blueprint Archive's 0.8 (Blueprints only), then the Universal

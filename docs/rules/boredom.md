@@ -49,8 +49,8 @@ command product, so it never causes the output-cap skip.
 (`boredom_sources`, the Stats view's Boredom section): `growth` and `command:<id>` per
 command (Dream's included).
 
-**Cap.** `cap = base_cap + Σ store(boredom) × m` over *working* buildings (active, upkeep
-paid), `m` each building's tagged axis's modifier (1 untagged): each working Recreation Dome
+**Cap.** `cap = base_cap + Σ store(boredom) × m + c` over *working* buildings (active, upkeep
+paid), `c` the Cortex's `boredom_cap_add` ([cortex.md](cortex.md), *Effects*), `m` each building's tagged axis's modifier (1 untagged): each working Recreation Dome
 adds its content `store` of 100 × m(Nationalist), and that is all a Dome does to boredom
 (its daily relief is gone, Matt, 191). The `storage_cap_mult` modifier does not apply to
 boredom. The cap is computed on demand, so buying, selling or idling a dome moves it at once.

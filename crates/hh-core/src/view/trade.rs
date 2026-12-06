@@ -36,7 +36,7 @@ pub(super) fn pads(r: &Rules, g: &GameState) -> Vec<PadView> {
                 active: shipments::pad_active(g, i),
                 unpaid: i < g.active(shipments::LAUNCH_PAD) as usize && !shipments::pad_active(g, i),
                 cargo: p.cargo,
-                capacity: r.p.shipments.pad_cargo_capacity,
+                capacity: crate::modules::shipments::pad_capacity(r, g),
                 cooldown: p.cooldown,
                 fuel: r.p.shipments.fuel_per_pad,
                 load: shipments::load_amount(r, g),

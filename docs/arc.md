@@ -52,7 +52,6 @@ research they reveal waits for each run's own firing):
 | Friends in High Places' start (1.5) | `a_voice_projects` (flag `a_voice`) | the Projects panel and the first global projects: Blueprint Archive, Conditional Logic (opens `if`), Lunar Cartography, Foundation Grant |
 | the first retirement | `first_retirement` (flag `retired`) | the Projects panel with Blueprint Archive, Conditional Logic and Foundation Grant if Friends in High Places hasn't opened them, Daydreaming and the boredom research and Recreation Dome Blueprints (the Dome needs them) once each run's Lab is built, the Retirement panel (voluntary retirement) |
 | speculators' arrival | `speculators_arrive` (flag `speculators_seen`) | the Adversaries panel; each run: the Market Analysis research group (Speculator Analysis opens Disrupt Speculators) |
-| rivals' arrival (Act 2) | `rivals_arrive` (flag `contest_claims`) | Contest Claims |
 
 **Burnout** is no quest: the first time boredom bites (its phase 2, once a career) the story
 event `boredom_bites` is a modal, and every forced retirement's summary modal says why the AI
@@ -65,8 +64,7 @@ Placeholder choices (049), all for Matt to keep or replace:
   only its energy (no He-3). Rationalist: none for now (130). The ranks
   between raise the axis's modifier `m` ([rules/ideology.md](rules/ideology.md)).
 - **Techniques.** Speculator disruption: *Disrupt Speculators*, open once Speculator Analysis
-  is researched, drives out one speculator per execution.
-  Anti-rival (Act 2): *Contest Claims* clears the rivals' Attention and crews (the neutralize stub).
+  is researched, drives out one speculator per execution. Rivals (Act 2) have no counter.
 - **Retirement.** A gap of `career.gap_days`, simulated day by day, the same in every act and
   unseen in Act 1 (no calendar): ideology scores decay by a half-life (`ideology.half_life_days`,
   longer with 1.d) far shorter than the gap, so a run starts with a small share of the last

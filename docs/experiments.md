@@ -127,10 +127,10 @@ less (release, one thread; no rollouts; what a search of the expert's strategies
 [strategies.md](strategies.md)). **Act 2:** `hh-sim timelines --timelines 2` (the skilled
 player through a fall into timeline 2; with Earth Tech's rows
 reached at each arrival, 237; `--earth-tech P,N[,T+T]` sends P% and keeps N Proving Grounds, 246, ticks T, 255; P a `funnel_step` multiple, 248; players pick branches, 258) ~7 s;
-the arrival-wave bar: 255's `read.sh`, `tally.py`; the investor alone: 258's (~10 min, 6 seeds). A run-1 question needs only run 1:
+the arrival-wave bar: 255's `read.sh`, `tally.py`; each Cortex talent alone on a played
+Act 2 state (its rule, its days, a retirement): `hh-sim cortex-read` (266, ~4 s); the investor alone: 258's (~10 min, 6 seeds). A run-1 question needs only run 1:
 `--skills skilled --runs 1`; `--axes a,b` narrows further. Change one
-thing a read: 131 tested bank, cap-rate funding and gating together and three reads went to
-untangling them (one variant deadlocked every career). A paired before/after uses the same
+thing a read (131: three reads untangled three changes made together). A paired before/after uses the same
 `--first-seed`; the seed-to-seed spread of run-1 project completion is wide, so a 3-seed difference of one or two cases is noise.
 
 **Ship cost reads:** `scripts/shipcal/` (`calib.py` singles, mixes and the fit; `trial.py`
@@ -143,10 +143,10 @@ grid around its B50 (`--budgets 200,600,14`; 236's 16% "gain" was 1% there).
 **Which build reads configs when:** `configs/baseline.json` is read at run time (an edit
 needs no rebuild); `content/` and `configs/battle.json` are compiled in (rebuild first).
 **Two builds play apart:** diff their `hh-sim timelines --json` chronicles run by run
-first; it finds the fork in one step (248 spent ~45 min of A/B builds before trying it).
+first; it finds the fork in one step (248).
 
 **Wasm has no clock:** `hh-sim` code the wasm build may run keeps `Instant` behind
-`cfg(not(target_arch = "wasm32"))` (183: it panicked there).
+`cfg(not(target_arch = "wasm32"))` (183).
 
 ## Reads against another revision
 

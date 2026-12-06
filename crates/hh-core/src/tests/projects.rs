@@ -179,9 +179,9 @@ fn a_repeatable_project_grows_its_costs_and_keeps_its_rates() {
     // A repeatable copy of a row, driven through the module directly.
     let base = crate::content::content().project("speculator_dossier").unwrap();
     let p = Project { repeat: Some(Repeat { cost_growth: f("2") }), scope: Scope::Forever, ..base.clone() };
-    assert_eq!(crate::modules::projects::cost(&g, &p, "credits"), f("100"));
+    assert_eq!(crate::modules::projects::cost(&r, &g, &p, "credits"), f("100"));
     g.career.forever_projects.completions.insert(p.id.clone(), 2);
-    assert_eq!(crate::modules::projects::cost(&g, &p, "credits"), f("400"), "100 × 2²");
+    assert_eq!(crate::modules::projects::cost(&r, &g, &p, "credits"), f("400"), "100 × 2²");
     assert_eq!(crate::modules::projects::max_rate(&r, &g, &p, "credits"), f("30"), "the cap, whatever the cost");
     // A deliberate minimum (no row has one today; the telescope's 3,000 days until 177)
     // lowers the cap further.
@@ -273,5 +273,5 @@ fn overclock_cards_say_the_days_a_run_lasts() {
     }
     assert_eq!(crate::modules::ideology::rank(&r, &g, "rationalist"), -1);
     assert!(text(&g).contains("for 5 days."), "{}", text(&g));
-    assert_eq!(crate::modules::programs::overclock_days(5), 5);
+    assert_eq!(crate::modules::programs::overclock_days(&r.new_game(1), 5), 5);
 }

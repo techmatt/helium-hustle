@@ -230,6 +230,15 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>) -> Option<Earth
             let (from_funnel, from_proving_grounds) =
                 if target { (funnel_share, pg_share) } else { (Fx::ZERO, Fx::ZERO) };
             let from_project = if paused { Fx::ZERO } else { et::project_per_day(r, h, &tr.id) };
+            // Every part lands × the track's gain multiplier (266: the talents').
+            let gain = et::gain_mult(r, h, &tr.id);
+            let (from_passive, from_focus, from_funnel, from_proving_grounds, from_project) = (
+                from_passive * gain,
+                from_focus * gain,
+                from_funnel * gain,
+                from_proving_grounds * gain,
+                from_project * gain,
+            );
             TrackView {
                 id: &tr.id,
                 name: &tr.name,

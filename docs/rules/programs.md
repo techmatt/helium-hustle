@@ -11,7 +11,7 @@ and a number of assigned processors. A new run gives every program
 an empty queue and puts all processors on the first program.
 
 **Processors.** All programs together may hold at most the processors the *active* Data
-Centers grant (1 each, paid or not). When that drops (a Data Center sold or set inactive),
+Centers grant (1 each, paid or not) plus the Cortex's `processors_add`. When that drops (a Data Center sold or set inactive),
 assignments are cut from the last program first. A processor gained mid-run (a new Data
 Center) starts unassigned. Each day at most the processors resource (economy.md: 1 per
 *working*, upkeep-paid Data Center) runs: when fewer work than are assigned, the shortfall

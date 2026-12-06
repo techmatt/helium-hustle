@@ -59,7 +59,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   years teleports away. **First contact:** timeline 1's first scout gets story slides (it
   destroys a batch of Earth's cargo and trade ships, story only; humanity calls it hostile
   and starts building warships) and opens the battle screen; every later scout, any
-  timeline, a modal. **Production:** K ship points a year from Earth industry (an Earth Tech
+  timeline, a modal. **Production:** K ship points a year from Earth production (an Earth Tech
   track), scaled by Earth concern (below, 226, replacing 225's start at the first scout); every ship takes one build time, keels laid as production funds them
   (250, battle.md); the fleet is cumulative. **Calibration:** with production just started the first
   scout most likely escapes, the next falls in about 5 years, later ones faster, closed-form
@@ -68,7 +68,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   kept) opens the screen; one modal a wave, not a scout; K from the Industry track's points.
 - **Earth concern (Matt, 2026-12-03; 226; design doc, Act 2 build plan row G;
   [rules/scouts.md](../rules/scouts.md)).** A bar of 10,000 concern, starting 10% full; warship
-  output = Earth industry × the bar's fill. The battle screen shows the full industrial
+  output = Earth production × the bar's fill. The battle screen shows the full production
   output with the concern-reduced figure beside it. **Growth:** 0.1 a day; Nationalist rank
   adds rank × a placeholder rate a day; each scout alive adds 10 a day; no other sources yet.
   It never falls, ignores retirements, and starts over at 10% at a fall. **Timeline 1:** the

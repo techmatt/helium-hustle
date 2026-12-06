@@ -91,11 +91,20 @@ fn lines(r: &Rules, g: &GameState, b: &'static Building) -> Vec<EffectLine> {
             })
             .collect();
         factors.extend(key_factors(r, g, &keys));
-        line("produces", res, base, factors, economy::base_output(&adds, b, res, base) * output);
+        // The resource's own output keys (266: the talents' gathering, Energy and Epiphany).
+        let res_keys: Vec<&str> =
+            content().resource(res).map_or(Vec::new(), |x| x.output_modifiers.iter().map(String::as_str).collect());
+        factors.extend(key_factors(r, g, &res_keys));
+        let value = economy::base_output(&adds, b, res, base) * output * economy::resource_factor(r, g, res);
+        line("produces", res, base, factors, value);
     }
-    let upkeep = modifier(r, g, "building_upkeep_mult");
     for (res, &base) in &b.upkeep {
-        line("upkeep", res, base, key_factors(r, g, &["building_upkeep_mult"]), base * upkeep);
+        let keys: &[&str] = if res == economy::ENERGY {
+            &["building_upkeep_mult", "building_energy_upkeep_mult"]
+        } else {
+            &["building_upkeep_mult"]
+        };
+        line("upkeep", res, base, key_factors(r, g, keys), base * economy::upkeep_factor(r, g, res));
     }
     for e in &b.effects {
         if let BuildingEffect::Store { resource, amount } = e {
@@ -123,29 +132,27 @@ fn lines(r: &Rules, g: &GameState, b: &'static Building) -> Vec<EffectLine> {
     out
 }
 
-/// Each price's math (`economy::price`): its content base, × `cost_scaling` per copy
-/// counted (owned less bonus copies; starting copies count), ÷ its axis's modifier, then
-/// rounded to whole units.
+/// Each price's math (`economy::price`): its content base, × its step (`cost_scaling`, its
+/// growth cut by talents) per copy counted (owned less bonus copies; starting copies
+/// count), ÷ its axis's modifier, × its cost modifiers, then rounded to whole units.
 fn cost_math(r: &Rules, g: &GameState, b: &Building, cost: &BTreeMap<String, Fx>) -> BTreeMap<String, LineMath> {
     let (counted, _) = economy::price_parts(r, g, b);
+    let step = economy::cost_step(r, g, b);
     let mut factors = Vec::new();
     if counted > 0 {
         // "Counted", not "bought": a run's starting copies count too (165: "1 bought" at a
         // run's start, nothing bought); only bonus copies don't.
         let bonus = g.run.buildings.get(&b.id).map_or(0, |h| h.bonus.min(h.owned));
         let label = if bonus > 0 {
-            format!("×{} per copy, {counted} counted; {bonus} bonus not counted", trimmed(b.cost_scaling))
+            format!("×{} per copy, {counted} counted; {bonus} bonus not counted", trimmed(step))
         } else {
-            format!("×{} per copy, {counted} counted", trimmed(b.cost_scaling))
+            format!("×{} per copy, {counted} counted", trimmed(step))
         };
-        factors.push(Factor {
-            label,
-            value: b.cost_scaling.pow_int(counted).unwrap_or(Fx::MAX),
-            divide: false,
-            add: false,
-        });
+        factors.push(Factor { label, value: step.pow_int(counted).unwrap_or(Fx::MAX), divide: false, add: false });
     }
     factors.extend(axis_factor(r, g, b, true));
+    let keys: Vec<&str> = b.cost_modifiers.iter().map(String::as_str).collect();
+    factors.extend(key_factors(r, g, &keys));
     b.cost
         .iter()
         .map(|(res, &base)| {

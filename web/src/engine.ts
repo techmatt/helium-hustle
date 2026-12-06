@@ -380,7 +380,7 @@ export interface AxisView {
  * how each `kind` reads `value`, `rank`, `step` and `factor`). */
 export interface IdeologyEffect {
   axis: string | null;
-  kind: 'price' | 'cap' | 'relief' | 'dream_energy_only' | 'insight' | 'focus' | 'active' | 'concern' | 'fade';
+  kind: 'price' | 'cap' | 'relief' | 'dream_energy_only' | 'insight' | 'focus' | 'active' | 'concern' | 'fade' | 'fade_talent';
   subject: string | null;
   value: Fx;
   rank: number;
@@ -882,9 +882,12 @@ export interface EarthTechView {
   tracks: EarthTechTrackView[];
 }
 
-/** A talent's placeholder effect (hh-core `view::cortex::EffectView`). */
+/** A talent's effect (hh-core `view::cortex::EffectView`, content/cortex_effects.json; every
+ * number a placeholder). */
 export interface CortexEffectView {
-  key: string;
+  /** The keys its terms name (none: a grant only). */
+  keys: string[];
+  /** "Boredom cap +1000". */
   text: string;
 }
 
@@ -895,7 +898,10 @@ export interface CortexNodeView {
   id: string;
   sector: string;
   kind: CortexNodeKind;
+  /** Its name, or for an unnamed node its effect's text (a split: "Pick one: A or B"). */
   name: string;
+  /** Whether `name` is a real name (266: Matt names talents later). */
+  named: boolean;
   ranks: number;
   /** Its rank in the build (the queued plan, or the active setup with none queued). */
   rank: number;
@@ -908,7 +914,8 @@ export interface CortexNodeView {
   pending: 'adding' | 'removing' | 'switching' | null;
   req: string[];
   all: boolean;
-  parts: { name: string; effect: CortexEffectView | null }[];
+  /** Each part's name, or for an unnamed part its effect's text (`named` says which). */
+  parts: { name: string; named: boolean; effect: CortexEffectView | null }[];
   pick: number | null;
   beat: string | null;
   state: CortexNodeState;
@@ -918,7 +925,9 @@ export interface CortexNodeView {
 
 export interface CortexTheoremView {
   id: string;
+  /** Its name, or for an unnamed pair its sectors' ("Serenity + Logic"). */
   name: string;
+  named: boolean;
   sectors: string[];
   axioms: number;
   /** Learned in the build, and in the active setup (working now). */
@@ -1293,7 +1302,7 @@ export interface SwarmView {
   concern_fill: Fx;
   concern_per_day: Fx;
   concern_since: number | null;
-  /** Earth industry's ship points a year (full), and the output after concern. */
+  /** Earth production's ship points a year (full), and the output after concern. */
   points_per_year: Fx;
   output_per_year: Fx;
   points: Fx;
@@ -1303,15 +1312,15 @@ export interface SwarmView {
   next_ship_per_day: Fx;
   /** What concern gains a day, by source (250). */
   concern_parts: Part[];
-  /** Earth industry by source (255: the base and the years' growth, before the level
+  /** Earth production by source (255: the base and the years' growth, before the level
    * multipliers); its growth a year now, the growth rows' multiplier and its sources; the
    * level multiplier and its sources. */
-  industry_parts: Part[];
-  industry_growth_per_year: Fx;
-  industry_growth_mult: Fx;
-  industry_growth_parts: Part[];
-  industry_mult: Fx;
-  industry_mult_parts: Part[];
+  production_parts: Part[];
+  production_growth_per_year: Fx;
+  production_growth_mult: Fx;
+  production_growth_parts: Part[];
+  production_mult: Fx;
+  production_mult_parts: Part[];
   /** Ships under construction (250), oldest keel first, and the days each open type takes (255). */
   building: KeelView[];
   build_days: Record<string, number>;

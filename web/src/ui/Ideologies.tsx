@@ -66,6 +66,8 @@ function effectText(e: IdeologyEffect): string {
       return `Earth concern +${num(e.value)} a day`;
     case 'fade':
       return `Scores fade between runs: each halves every ${num(e.value)} days away`;
+    case 'fade_talent':
+      return `Cortex talents: the fade between runs ${modText(e.value)}`;
   }
 }
 
@@ -86,9 +88,11 @@ function formula(e: IdeologyEffect): string {
     case 'focus':
       return `${exact(e.step)} × ${e.rank} positive ranks over all three factions = ${exact(e.value)} (at most 1)`;
     case 'concern':
-      return `${exact(e.step)} a day × rank ${e.rank} = ${exact(e.value)}: Earth's concern raises its warship output`;
+      return `${exact(e.step)} a day × rank ${e.rank}${Number(e.factor) === 1 ? '' : ` × ${exact(e.factor)} (Cortex talents)`} = ${exact(e.value)}: Earth's concern raises its warship output`;
     case 'fade':
       return `Half-life ${num(e.step)} days × ${exact(e.factor)} = ${num(e.value)} days: each day away, every score × 0.5^(1 ÷ ${num(e.value)})`;
+    case 'fade_talent':
+      return `Each day away, the score lost (1 − 0.5^(1 ÷ half-life)) × ${exact(e.value)}`;
   }
 }
 

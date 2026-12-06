@@ -162,11 +162,12 @@ fn the_view_lists_each_ideology_effect_in_force_and_only_what_was_seen() {
 #[test]
 fn every_rule_reading_an_ideology_rank_is_accounted_for_in_details() {
     const READERS: &[(&str, &str)] = &[
+        ("attention.rs", "none: a Cortex talent's (Patriotic cover), told on its Cortex node (266)"),
         ("boredom.rs", "cap: the Dome's boredom cap"),
         ("career.rs", "none: records the best ranks"),
-        ("cortex.rs", "insight"),
+        ("cortex.rs", "insight; credits a rank: a Cortex talent's, told on its node (266)"),
         ("dream.rs", "relief: Dream"),
-        ("earth_tech.rs", "focus, active"),
+        ("earth_tech.rs", "focus, active (with a Theorem's per-rank part, told on the Cortex, 266)"),
         ("economy.rs", "price: tagged buildings"),
         ("events.rs", "none: quest and project conditions (their cards say the rank)"),
         ("ideology.rs", "the rules themselves"),

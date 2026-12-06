@@ -177,12 +177,12 @@ pub fn tick(r: &Rules, g: &mut GameState) {
     super::earth_tech::day(r, g);
     if g.run.sandbox {
         // Sandbox (`cheat.rs`): the date stands, so no scouts, waves, arrival, or Earth
-        // industry and concern changes.
+        // production and concern changes.
         return;
     }
     g.saga.timeline.as_mut().expect("started above").day += 1;
     crate::chronicle::day(r, g, false);
-    super::scouts::day(r, g);
+    super::scouts::day(r, g, false);
     let t = g.saga.timeline.as_ref().expect("started above");
     if !t.battle.begun && (t.day < t.arrival || !arrive(r, g)) {
         return;
@@ -292,6 +292,8 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
     g.saga.ended += 1;
     g.saga.carry.clear();
     g.note("timeline_end", outcome);
+    let bought = g.career.researched.iter().cloned();
+    g.saga.researched_before.extend(bought);
     let c = std::mem::take(&mut g.career);
     let super_timeline = outcome == "super";
     g.career = Career {
@@ -450,12 +452,12 @@ pub fn on_retire(r: &Rules, g: &mut GameState) {
     // P1: passive only, the run's stock went above), and the scouts and Earth's warships
     // run on through it (225).
     let t = g.saga.timeline.as_ref().expect("checked above");
-    let to = (t.day + r.p.career.gap_days).min(t.arrival.saturating_sub(1)).max(t.day);
+    let to = (t.day + super::career::gap_len(r, g)).min(t.arrival.saturating_sub(1)).max(t.day);
     while g.saga.timeline.as_ref().expect("checked above").day < to {
         super::earth_tech::gap_day(r, g);
         g.saga.timeline.as_mut().expect("checked above").day += 1;
         crate::chronicle::day(r, g, true);
-        super::scouts::day(r, g);
+        super::scouts::day(r, g, true);
     }
     let t = g.saga.timeline.as_ref().expect("checked above");
     let super_timeline = t.super_timeline;

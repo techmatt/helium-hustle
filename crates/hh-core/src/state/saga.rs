@@ -30,6 +30,10 @@ pub struct Saga {
     pub victory: bool,
     /// Every finished timeline, oldest first (display: the Timeline view).
     pub history: Vec<TimelineEnd>,
+    /// Research bought in any ended timeline (266: the talents'
+    /// `research_repeat_cost_mult` discounts it).
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub researched_before: BTreeSet<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -150,12 +154,12 @@ pub struct Swarm {
     /// Ships under construction (250), oldest keel first.
     #[serde(default)]
     pub building: Vec<Keel>,
-    /// Earth industry (255, scouts.md *Production*): its ship points a year before level
-    /// multipliers as banked on calendar day `industry_day`, and the growth rows' multiplier
+    /// Earth production (255, scouts.md *Production*): its ship points a year before level
+    /// multipliers as banked on calendar day `production_day`, and the growth rows' multiplier
     /// in force since then.
-    pub industry: Fx,
-    pub industry_day: u64,
-    pub industry_growth: Fx,
+    pub production: Fx,
+    pub production_day: u64,
+    pub production_growth: Fx,
     /// Earth's warships, in the order they joined (the fleet is cumulative).
     pub ships: Vec<Warship>,
 }

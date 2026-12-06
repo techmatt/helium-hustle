@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **89** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **90** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -55,7 +55,7 @@ One tick is one in-game day. Each tick, in this order (`Rules::tick`, `rules.rs`
 6. **Programs** run, paid first: each processor one step (programs, with shipments,
    demand, ideology and dream for their commands' effects, economy for `build`).
 7. **Buildings that take upkeep** resolve on what is left: full passes, then partial
-   production (economy).
+   production (economy); then the **Cortex**'s daily credits and science (cortex).
 8. **Projects** drain their funding (projects).
 9. **Pads** cool down (shipments).
 10. **Speculator bursts and rival dumps** when due, landing only while their adversary is
@@ -81,7 +81,7 @@ the page of the module that takes them (`crates/hh-core/src/action.rs` has them 
 
 ## Content
 
-`content/*.json`, embedded in `hh-core`: resources (17), buildings (20), commands (26),
+`content/*.json`, embedded in `hh-core`: resources (17), buildings (20), commands (25),
 research (25), events (35: twenty the quest chain, three side quests), projects (15),
 achievements (6), rivals (4), Earth Tech upgrades (33, `earth_tech*.json`), the Cortex
 (`cortex*.json`), the UI's nav tiles (`nav.json`, 19: when each panel's tile
@@ -116,8 +116,8 @@ building's price to whole units, tagged or not, 136; rank thresholds to `rank_fi
 in `i128` and floors once to 10^-6, so 1.15^2 is 1.3225, not the float floor 1.322499. It
 serves every whole power in play (cost curves, land, ideology ranks and modifier, boredom's
 escalation, speculator bursts, talent points). A negative power is `1 / x^|n|`, floored once. Only fractional
-powers use floats, through `libm` (`crate::math`): boredom resilience (0.995^(days/400)) and
-the retirement gap's daily ideology decay (0.5^(1/365)).
+powers use floats, through `libm` (`crate::math`): boredom resilience (0.995^(days/400)), the
+retirement gap's daily ideology decay (0.5^(1/365)) and Epiphany's fade (0.75^(days/365)).
 
 ## Modifiers
 
@@ -128,29 +128,31 @@ on demand, never stored (`modifiers.rs`; `modifier_sources` names them).
 |---|---|---|
 | `extractor_output_mult` | Deep Core Survey (research), Earth Tech | Regolith Excavator and Ice Extractor output |
 | `excavator_output_mult` | Regolith Processing (research), Strip Mining (achievement), Earth Tech | Regolith Excavator output |
-| `solar_output_mult` | Grid Recalibration (research), Cortex, Earth Tech | Solar Panel output |
+| `solar_output_mult` | Grid Recalibration (research), Earth Tech | Solar Panel output |
 | `building_upkeep_mult` | Earth Tech (Lunar Concrete) | every building's upkeep |
 | `promote_effectiveness_mult` | Market Cornering (global), Earth Tech | Promote's demand effect |
 | `speculator_burst_interval_mult` | Speculator Dossier (global), Earth Tech | days between speculator bursts |
 | `land_cost_mult` | Lunar Cartography (global, from Friends in High Places) | land price |
-| `storage_cap_mult` | Silicon Valley (achievement), Earth Tech | every cap but energy's (and boredom's) |
+| `storage_cap_mult` | Silicon Valley (achievement), Cortex, Earth Tech | every cap but energy's (and boredom's) |
 | `shipment_credit_mult` | First Profit (achievement), 1.a Big Launch (side quest), Cortex, Earth Tech | shipment payouts |
 | `cargo_capacity_mult` | Bulk Shipper (achievement), Earth Tech | cargo loaded per Load |
 | `demand_ceiling` | Market Timer (achievement) | the demand ceiling |
 | `buy_power_mult` | career peak power ([career.md](career.md)) | Buy Power's cost and output |
 | `boredom_growth_mult` | Boredom Dampers (Earth Tech), Cortex | boredom growth |
-| `ideology_cross_mult` | Earth Tech (Unity: ×0) | Fund's cross-penalty on the other axes |
-| `credit_income_mult` | Fringe Dividends | Every credit the rules pay |
-| `earth_industry_mult` | Earth Tech (Total Mobilization) | Earth's warship points a year |
-| `earth_industry_growth_mult` | Earth Tech (Industry growth rows) | Earth industry's growth a year |
+| `ideology_cross_mult` | Earth Tech (Unity: ×0), Cortex | Fund's cross-penalty on the other axes |
+| `credit_income_mult` | Fringe Dividends, Cortex | Every credit the rules pay |
+| `earth_production_mult` | Earth Tech (Total Mobilization), Cortex | Earth's warship points a year |
+| `earth_production_growth_mult` | Earth Tech (Industry growth rows) | Earth production's growth a year |
 | `warship_strength_mult` | Earth Tech (ship tech) | human ships' hull and fire |
 | `science_output_mult` | Deep Space Telescope (global), Cortex, Earth Tech | Research Lab output |
-| `nationalist_growth_mult` | Deep Space Telescope (global) | a Fund Nationalist's push to its own axis |
+| `nationalist_growth_mult` | Deep Space Telescope (global), Cortex | a Fund Nationalist's push to its own axis |
 | `ideology_half_life_mult` | 1.d Friends Everywhere (side quest) | the retirement gap's ideology half-life ([ideology.md](ideology.md)) |
 | `insight_yield_mult` | Humanist ranks; Cortex talents; Earth Tech | Insight made ([cortex.md](cortex.md)) |
+| 36 more (`humanist_growth_mult` to `land_cost_growth_mult` in `MODIFIER_KEYS`) | Cortex talents only | each its one rule: [cortex.md](cortex.md), *Effects* |
 
-A building lists the keys that multiply its output (`output_modifiers`); a command its
-`scale_modifier`. Achievement and `forever` project rewards apply from the moment they are
+A building lists the keys that multiply its output (`output_modifiers`), and may list keys
+that multiply its price (`cost_modifiers`); a resource the keys that multiply every
+building's output of it (its own `output_modifiers`); a command its `scale_modifier`. Achievement and `forever` project rewards apply from the moment they are
 earned and in every later run, across timelines; global (`timeline`) ones for the rest of
 the timeline; research ones for the rest of their run.
 

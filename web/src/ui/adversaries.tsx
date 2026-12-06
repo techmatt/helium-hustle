@@ -76,8 +76,6 @@ function counters(v: View, id: string): string[] {
     if (cmd('disrupt_speculators')) out.push('Disrupt Speculators drives out one speculator each time it runs.');
     if (v.buildings.some((b) => b.id === 'arbitrage_engine' && b.visible)) out.push('Each Arbitrage Engine drains speculators from every market each day.');
     if (v.commands.some((c) => c.id.startsWith('promote_') && c.unlocked)) out.push('Promoting a good damps the speculators on its market.');
-  } else if (id === 'rivals') {
-    if (cmd('contest_claims')) out.push('Contest Claims drives every crew out and clears their Attention.');
   }
   return out;
 }

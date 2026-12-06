@@ -1,6 +1,6 @@
 //! The Cortex's part of the view (docs/rules/cortex.md): Insight and the talent points
-//! it earns, every node's state and what each talent does (its placeholder effect), the
-//! Grand Theorems, and the loadouts holding a saved setup.
+//! it earns, every node's state and what each talent does, the Grand Theorems, and the
+//! loadouts holding a saved setup.
 
 use serde::Serialize;
 
@@ -52,14 +52,17 @@ pub struct SectorView {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct EffectView {
-    pub key: Text,
-    /// "+5% Insight per rank (placeholder)".
-    pub text: String,
+    /// The keys its terms name (none: a grant only).
+    pub keys: Vec<Text>,
+    /// "Boredom cap +1000".
+    pub text: Text,
 }
 
 #[derive(Debug, Clone, Serialize)]
 pub struct PartView {
+    /// Its name, or for an unnamed part its effect's text; `named` says which.
     pub name: Text,
+    pub named: bool,
     pub effect: Option<EffectView>,
 }
 
@@ -68,7 +71,10 @@ pub struct NodeView {
     pub id: Text,
     pub sector: Text,
     pub kind: NodeKind,
+    /// Its name, or for an unnamed node its effect's text (a split: "Pick one: A or B");
+    /// `named` says which (266: Matt names talents later).
     pub name: Text,
+    pub named: bool,
     pub ranks: u32,
     /// Its rank in the build; the active setup's rank and pick (what works now); what the
     /// next retirement changes, if anything.
@@ -103,7 +109,9 @@ pub enum Pending {
 #[derive(Debug, Clone, Serialize)]
 pub struct TheoremView {
     pub id: Text,
+    /// Its name, or for an unnamed pair its sectors' ("Serenity + Logic"); `named` says which.
     pub name: Text,
+    pub named: bool,
     pub sectors: &'static [String],
     pub axioms: u32,
     /// Learned in the build, and in the active setup (working now).
@@ -125,44 +133,11 @@ pub struct SetupSlot {
     pub load: Action,
 }
 
-/// What a key's placeholder effect reads as.
-fn stat(key: &str) -> &'static str {
-    match key {
-        "insight_yield_mult" => "Insight",
-        "boredom_growth_mult" => "boredom growth",
-        "solar_output_mult" => "Solar Panel energy",
-        "science_output_mult" => "Research Lab science",
-        "shipment_credit_mult" => "launch pay",
-        _ => "a multiplier",
-    }
-}
-
-fn effect_view(e: Option<&'static TalentEffect>, ranks: u32) -> Option<EffectView> {
+/// A talent's effect as the view shows it: its row's text and keys (266: Matt's tree; every
+/// number a placeholder).
+fn effect_view(e: Option<&'static TalentEffect>) -> Option<EffectView> {
     let e = e?;
-    let pct = e.per_rank.mul_int(100);
-    let sign = if pct.is_negative() { "" } else { "+" };
-    let per = if ranks > 1 { " per rank" } else { "" };
-    let num = pct.to_string();
-    let num = num.trim_end_matches('0').trim_end_matches('.');
-    // A start-of-run talent's grant (224): "+50 Credits, ... now and at every run's start".
-    let grant = if e.grant.is_empty() {
-        String::new()
-    } else {
-        let c = content();
-        let items: Vec<String> = e
-            .grant
-            .iter()
-            .map(|(res, v)| {
-                format!(
-                    "+{} {}",
-                    super::projects::two_places(*v),
-                    c.resource(res).map_or(res.as_str(), |x| x.name.as_str())
-                )
-            })
-            .collect();
-        format!("; {}{per}, now and at every run's start", items.join(", "))
-    };
-    Some(EffectView { key: &e.key, text: format!("{sign}{num}% {}{per}{grant} (placeholder)", stat(&e.key)) })
+    Some(EffectView { keys: e.effects.iter().map(|t| t.key.as_str()).collect(), text: &e.text })
 }
 
 pub fn build(r: &Rules, g: &GameState) -> Option<CortexView> {
@@ -199,13 +174,18 @@ pub fn build(r: &Rules, g: &GameState) -> Option<CortexView> {
                 .parts
                 .iter()
                 .enumerate()
-                .map(|(k, p)| PartView { name: p, effect: effect_view(c.effect(&format!("{}#{k}", n.id)), 1) })
+                .map(|(k, p)| PartView {
+                    name: &n.part_labels[k],
+                    named: p.is_some(),
+                    effect: effect_view(c.effect(&format!("{}#{k}", n.id))),
+                })
                 .collect();
             NodeView {
                 id: &n.id,
                 sector: &n.sector,
                 kind: n.kind,
-                name: &n.name,
+                name: &n.label,
+                named: n.name.is_some(),
                 ranks: n.ranks,
                 rank,
                 active_rank,
@@ -217,7 +197,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<CortexView> {
                 pick,
                 beat: n.beat.as_deref(),
                 state: cortex::state_of(setup, n, free),
-                effect: if n.kind == NodeKind::Split { None } else { effect_view(c.effect(&n.id), n.ranks) },
+                effect: if n.kind == NodeKind::Split { None } else { effect_view(c.effect(&n.id)) },
                 remove_blocked: if rank > 0 { cortex::remove_blocker(g, &n.id) } else { None },
             }
         })
@@ -227,13 +207,14 @@ pub fn build(r: &Rules, g: &GameState) -> Option<CortexView> {
         .iter()
         .map(|t| TheoremView {
             id: &t.id,
-            name: &t.name,
+            name: &t.label,
+            named: t.name.is_some(),
             sectors: &t.sectors,
             axioms: t.axioms,
             learned: setup.theorems.contains(&t.id),
             active: active.theorems.contains(&t.id),
             can_learn: cortex::learn_blocker(g, &t.id).is_none(),
-            effect: effect_view(c.effect(&t.id), 1),
+            effect: effect_view(c.effect(&t.id)),
         })
         .collect();
     let loadouts = g

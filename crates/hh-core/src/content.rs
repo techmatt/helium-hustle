@@ -65,14 +65,52 @@ pub const MODIFIER_KEYS: &[&str] = &[
     "nationalist_growth_mult",
     "ideology_half_life_mult",
     "insight_yield_mult",
-    // 248: every credit the rules pay (Fringe's income branch), and Earth's industry, the
+    // 248: every credit the rules pay (Fringe's income branch), and Earth's production, the
     // warship points a year (Industry's capstone).
     "credit_income_mult",
-    "earth_industry_mult",
-    // 255: Earth industry's yearly growth (Industry growth rows), from the day reached.
-    "earth_industry_growth_mult",
+    "earth_production_mult",
+    // 255: Earth production's yearly growth (Industry growth rows), from the day reached.
+    "earth_production_growth_mult",
     // 250: Earth ship tech, human ships' hull and fire (Space track rows).
     "warship_strength_mult",
+    // 266: the Cortex's talents (docs/rules/cortex.md, *Effects*; each key's one rule is
+    // named in docs/rules/README.md, *Modifiers*).
+    "humanist_growth_mult",
+    "rationalist_growth_mult",
+    "dream_energy_mult",
+    "dream_relief_mult",
+    "introspect_energy_mult",
+    "command_boredom_mult",
+    "theorize_relief_mult",
+    "fund_cost_mult",
+    "buy_power_energy_mult",
+    "cloud_compute_credit_mult",
+    "attention_decay_mult",
+    "attention_growth_mult",
+    "society_gain_mult",
+    "industry_gain_mult",
+    "fringe_gain_mult",
+    "space_gain_mult",
+    "gathering_mult",
+    "raw_gathering_mult",
+    "energy_output_mult",
+    "refined_output_mult",
+    "titanium_output_mult",
+    "epiphany_output_mult",
+    "pad_capacity_mult",
+    "project_titanium_mult",
+    "project_science_mult",
+    "research_cost_mult",
+    "research_repeat_cost_mult",
+    "ideology_gap_decay_mult",
+    "promote_lift_mult",
+    "earth_concern_growth_mult",
+    "gap_concern_growth_mult",
+    "intel_growth_mult",
+    "building_energy_upkeep_mult",
+    "data_center_cost_mult",
+    "building_cost_growth_mult",
+    "land_cost_growth_mult",
 ];
 
 /// The ideology axes buildings, commands and projects may name; rules name one by its
@@ -94,6 +132,10 @@ pub struct Resource {
     /// Shown from the start; otherwise once a building making it is or was owned, a
     /// command making it was ever used, or some is held (`economy::shown`).
     pub always_visible: bool,
+    /// Modifier keys multiplying every building's output of it (266: the talents' gathering,
+    /// Energy and Epiphany keys). Absent: none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub output_modifiers: Vec<String>,
 }
 
 /// What must hold before a building can be bought or a command run.
@@ -182,6 +224,9 @@ pub struct Building {
     pub effects: Vec<BuildingEffect>,
     /// Modifier keys multiplying its production.
     pub output_modifiers: Vec<String>,
+    /// Modifier keys multiplying its price, never its land (266: Lean grid's). Absent: none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub cost_modifiers: Vec<String>,
     pub description: String,
 }
 
@@ -203,10 +248,6 @@ pub enum CommandEffect {
     DisruptSpeculators,
     Fund {
         axis: String,
-    },
-    /// The neutralize stub: the adversary's Attention goes to zero.
-    Neutralize {
-        adversary: String,
     },
 }
 

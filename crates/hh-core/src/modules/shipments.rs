@@ -112,6 +112,11 @@ pub fn pad_active(g: &GameState, i: usize) -> bool {
     i < g.working(LAUNCH_PAD) as usize
 }
 
+/// A pad's cargo when full: `pad_cargo_capacity` × the talents' `pad_capacity_mult`.
+pub fn pad_capacity(r: &Rules, g: &GameState) -> Fx {
+    r.p.shipments.pad_cargo_capacity * crate::modifiers::modifier(r, g, "pad_capacity_mult")
+}
+
 /// Units one Load puts on a pad: the research value if bought, else the
 /// config's, times `cargo_capacity_mult`.
 pub fn load_amount(r: &Rules, g: &GameState) -> Fx {
@@ -131,7 +136,7 @@ pub fn load_amount(r: &Rules, g: &GameState) -> Fx {
 /// With `only`, just that good's pads (`load pads <good>`).
 pub fn load(r: &Rules, g: &mut GameState, only: Option<&str>) {
     let per = load_amount(r, g);
-    let cap = r.p.shipments.pad_cargo_capacity;
+    let cap = pad_capacity(r, g);
     let rank =
         |good: Option<&str>| g.run.loading_priority.iter().position(|x| Some(x.as_str()) == good).unwrap_or(usize::MAX);
     let mut order: Vec<usize> = (0..g.run.pads.len()).filter(|&i| on(g, i, only)).collect();
@@ -160,7 +165,7 @@ fn load_take(g: &GameState, i: usize, per: Fx, cap: Fx) -> Fx {
 /// Whether Load would put anything aboard `only`'s pads now (a `load pads`
 /// line with nothing to load is done).
 pub fn would_load(r: &Rules, g: &GameState, only: Option<&str>) -> bool {
-    let (per, cap) = (load_amount(r, g), r.p.shipments.pad_cargo_capacity);
+    let (per, cap) = (load_amount(r, g), pad_capacity(r, g));
     (0..g.run.pads.len()).any(|i| on(g, i, only) && load_take(g, i, per, cap) > Fx::ZERO)
 }
 
@@ -190,7 +195,7 @@ pub fn can_launch(r: &Rules, g: &GameState, i: usize) -> bool {
 /// A pad is ready: full and able to launch now. The one rule behind Launch Full
 /// Pads (unpaused pads: [`launches`]) and the view's Ready badge.
 pub fn ready(r: &Rules, g: &GameState, i: usize) -> bool {
-    g.run.pads[i].cargo >= r.p.shipments.pad_cargo_capacity && can_launch(r, g, i)
+    g.run.pads[i].cargo >= pad_capacity(r, g) && can_launch(r, g, i)
 }
 
 /// Pad `i` carries `only` (`None`: every pad, No cargo included).

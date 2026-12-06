@@ -40,8 +40,8 @@ pub struct SwarmView {
     /// What concern gains a day, by source (250): the base, each axis's ranks, the scouts
     /// here (those above zero).
     pub concern_parts: Vec<PartView>,
-    /// Earth's production: started (the bar's first day), Earth industry's ship points a
-    /// year (full), the warship output a year (industry times the bar's fill), the points
+    /// Earth's production: started (the bar's first day), Earth production's ship points a
+    /// year (full), the warship output a year (production times the bar's fill), the points
     /// made and not yet drawn by a ship, and the next ship and its cost.
     pub concern_since: Option<u64>,
     pub points_per_year: Fx,
@@ -52,17 +52,17 @@ pub struct SwarmView {
     /// The next ship's draw a day (`fleet::keel_rate`): its keel is laid once the unspent
     /// points cover it.
     pub next_ship_per_day: Fx,
-    /// Earth industry by source (255): the base and the years' growth (ship points a year
-    /// before the level multipliers); what the industry a year grows a year now
-    /// (`industry_growth` times the growth rows' multiplier in force times the level
+    /// Earth production by source (255): the base and the years' growth (ship points a year
+    /// before the level multipliers); what the production a year grows a year now
+    /// (`production_growth` times the growth rows' multiplier in force times the level
     /// multiplier), the growth rows' multiplier and its sources; the level multiplier and its
     /// sources (Industry's capstone).
-    pub industry_parts: Vec<PartView>,
-    pub industry_growth_per_year: Fx,
-    pub industry_growth_mult: Fx,
-    pub industry_growth_parts: Vec<PartView>,
-    pub industry_mult: Fx,
-    pub industry_mult_parts: Vec<PartView>,
+    pub production_parts: Vec<PartView>,
+    pub production_growth_per_year: Fx,
+    pub production_growth_mult: Fx,
+    pub production_growth_parts: Vec<PartView>,
+    pub production_mult: Fx,
+    pub production_mult_parts: Vec<PartView>,
     /// Ships under construction (250), oldest keel first, and the days each open type
     /// takes (255: one build time per type).
     pub building: Vec<KeelView>,
@@ -216,11 +216,17 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         scouts::Term::Scouts(n) => format!("{n} {} here", if n == 1 { "scout" } else { "scouts" }),
         scouts::Term::Growth(years) => format!("{} years' growth since 2100", years.floor_int()),
     };
-    let concern_parts = scouts::concern_terms(r, g, sw)
+    let mut concern_parts: Vec<PartView> = scouts::concern_terms(r, g, sw)
         .into_iter()
         .map(|(t, x)| PartView { label: label(t, "Every day"), amount: x })
         .collect();
-    let industry_parts = scouts::industry_terms(r, sw, d)
+    // The Cortex's growth multiplier (266) as its own part, so the parts sum to the total.
+    let summed = concern_parts.iter().fold(Fx::ZERO, |s, p| s.saturating_add(p.amount));
+    let talents = scouts::concern_per_day(r, g, sw) - summed;
+    if talents != Fx::ZERO {
+        concern_parts.push(PartView { label: "Cortex talents".into(), amount: talents });
+    }
+    let production_parts = scouts::production_terms(r, sw, d)
         .into_iter()
         .map(|(t, x)| PartView { label: label(t, "Earth's base"), amount: x })
         .collect();
@@ -265,7 +271,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         rank,
         strength,
         next_rank_at: p.intel_per_rank.mul_int(i64::from(rank) + 1),
-        intel_per_day: p.intel_per_scout_day.mul_int(sw.scouts.len() as i64),
+        intel_per_day: crate::modules::scouts::intel_per_scout(r, g).mul_int(sw.scouts.len() as i64),
         escape_years: p.escape_years,
         concern: sw.concern,
         concern_max: p.concern_max,
@@ -286,14 +292,14 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
             .filter(|id| cfg.ship(id).is_some())
             .map_or(Fx::ZERO, |id| battle::fleet::keel_rate(cfg, id)),
         next_ship,
-        industry_parts,
-        industry_growth_per_year: p.industry_growth
-            * sw.industry_growth
-            * crate::modifiers::modifier(r, g, "earth_industry_mult"),
-        industry_growth_mult: sw.industry_growth,
-        industry_growth_parts: parts("earth_industry_growth_mult"),
-        industry_mult: crate::modifiers::modifier(r, g, "earth_industry_mult"),
-        industry_mult_parts: parts("earth_industry_mult"),
+        production_parts,
+        production_growth_per_year: p.production_growth
+            * sw.production_growth
+            * crate::modifiers::modifier(r, g, "earth_production_mult"),
+        production_growth_mult: sw.production_growth,
+        production_growth_parts: parts("earth_production_growth_mult"),
+        production_mult: crate::modifiers::modifier(r, g, "earth_production_mult"),
+        production_mult_parts: parts("earth_production_mult"),
         building,
         build_days: earth_tech::open_ships(g)
             .into_iter()

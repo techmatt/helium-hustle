@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 
 use crate::content::AXES;
 use crate::fx::Fx;
-use crate::modules::timeline;
+use crate::modules::{career, timeline};
 use crate::rules::Rules;
 use crate::state::{GameState, Timeline, TimelineEnd};
 use crate::view::Shown;
@@ -191,7 +191,7 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> SagaView {
         start_year: r.p.timeline.start_year,
         act2_year: r.p.timeline.act2_year,
         days_per_year: dpy,
-        retire_years: Fx::from_int(r.p.career.gap_days as i64) / Fx::from_int(dpy),
+        retire_years: Fx::from_int(career::gap_len(r, g) as i64) / Fx::from_int(dpy),
         credits_earned: s.timeline.as_ref().map_or(Fx::ZERO, |t| t.credits_earned),
         invested: s.timeline.as_ref().map(|t| t.invested.clone()).unwrap_or_default(),
         records: Shown::new(skip, "saga.records", || records_view(r, &timeline::records(g))),
@@ -216,7 +216,7 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> SagaView {
             .timeline
             .as_ref()
             .filter(|_| crate::modules::career::retire_blocker(g).is_none())
-            .map(|t| timeline::year_of(r, (t.day + r.p.career.gap_days).min(t.arrival.saturating_sub(1)).max(t.day))),
+            .map(|t| timeline::year_of(r, (t.day + career::gap_len(r, g)).min(t.arrival.saturating_sub(1)).max(t.day))),
         pins: Shown::new(skip, "saga.pins", || {
             s.timeline
                 .iter()

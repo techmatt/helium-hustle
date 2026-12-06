@@ -157,7 +157,7 @@ intel's extra units, and keep its start and result (`WaveFight`, `TimelineEnd.ba
 `configs/battle.json`'s `warships` block sets combat strength, the start's types and the
 production draw's placeholder weights.
 
-- **What feeds the fleet**: Earth industry's ship points a year (base plus Earth Tech's
+- **What feeds the fleet**: Earth production's ship points a year (base plus Earth Tech's
   Industry) times Earth concern's fill (226), from timeline 1's first scout or a later
   timeline's first day ([rules/scouts.md](../rules/scouts.md)); each ship drawn from the
   open types, a track's own ships likelier as it advances.

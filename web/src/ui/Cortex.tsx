@@ -2,8 +2,9 @@
 // tree on a plain ground in a brass dial bezel (neural decoration only outside it). Every
 // rule (points, ranks, what opens, what a removal would strand, Axioms) comes from the
 // engine's view (`View.cortex`) and every click is an engine action; this file holds only the
-// drawing: each node's place, glyph and role, by its content id. Talent effects are the
-// engine's placeholder table (content/cortex_effects.json). It follows the app's theme: its
+// drawing: each node's place, glyph and role, by its content id (`cortexLayout.ts`). Talent
+// effects come from content/cortex_effects.json through the view, every number in them a
+// placeholder; an unnamed talent's view name is its effect text. It follows the app's theme: its
 // colors are `--cx-*` tokens set per theme in CSS (`cortexCss.ts`), sector colors included; the
 // frame's decoration is `cortexDecor.ts`.
 
@@ -69,18 +70,21 @@ const GLYPHS: Record<string, string> = {
   'crucible.forge': '<path d="M2 12.5h20a10 9.5 0 0 1-20 0z"/><path d="M12 1.2c.7 2.8 4.4 4.4 4.4 8.2A3.5 3.5 0 0 1 13 11H11a3.5 3.5 0 0 1-3.4-2.6c0-2 1-3.4 2-4.3.2 1.2.7 2 1.5 2.3C11 4.8 11.4 3 12 1.2z"/>',
   'commands.console': '<path fill-rule="evenodd" d="M4 2.5h16a1.5 1.5 0 0 1 1.5 1.5v8H2.5V4A1.5 1.5 0 0 1 4 2.5zM5 5v4.6h14V5z"/><path fill-rule="evenodd" d="M2.5 13.5h19L23 21.5H1zM17 15.2a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6zM4.6 16.4h7.6v2H4.6z"/>',
   'adversaries.drone': '<path fill-rule="evenodd" d="M6.8 7.5h10.4l4.3 4.5-4.3 5.5H6.8L2.5 12zM12 9.3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/><circle cx="12" cy="12.3" r="1.5"/><rect x="1" y="3.5" width="7" height="2" rx="1"/><rect x="16" y="3.5" width="7" height="2" rx="1"/><rect x="3.8" y="5" width="1.6" height="3.6"/><rect x="18.6" y="5" width="1.6" height="3.6"/>',
-  'retirement.chair': '<path d="M5.2 2.6 7.6 1.8l4.4 11.4H9.4z"/><path d="M4.4 13.2H19l-1 2.6H4.4z"/><path d="M6.5 15.4 4 22.5h2.6l2.4-7.1zM15.7 15.4 18.4 22.5H21L18.3 15.4z"/><path d="M9.6 15 14.8 22.5h-2.8L7.6 16.4z"/>',
+  'insight.spark': '<path d="M12 .8 14.7 9.3 23.2 12 14.7 14.7 12 23.2 9.3 14.7.8 12 9.3 9.3z"/>',
+  'retirement.chair':'<path d="M5.2 2.6 7.6 1.8l4.4 11.4H9.4z"/><path d="M4.4 13.2H19l-1 2.6H4.4z"/><path d="M6.5 15.4 4 22.5h2.6l2.4-7.1zM15.7 15.4 18.4 22.5H21L18.3 15.4z"/><path d="M9.6 15 14.8 22.5h-2.8L7.6 16.4z"/>',
 };
 
 // ---- the tree's drawing, by node id; its rules (ranks, prerequisites, kinds, parts, effects)
 // come from the engine's view (`View.cortex`, content/cortex.json) ----
 type Kind = CortexNodeKind;
-type Part = { name: string; text: string; glyph: string };
+/** `name` is the engine's: a real name when `named`, else the effect text. */
+type Part = { name: string; named: boolean; text: string; glyph: string };
 type Node = {
   id: string;
   sector: string;
   kind: Kind;
   name: string;
+  named: boolean;
   text: string;
   glyph: string;
   /** Its place in the sector's shape, for the tooltip. */
@@ -111,7 +115,7 @@ const SECTORS = SECTOR_DEFS;
 const sectorIndex = (id: string) => SECTORS.findIndex((s) => s.id === id);
 const sectorOf = (id: string) => SECTORS[sectorIndex(id)];
 const nextSector = (id: string) => SECTORS[(sectorIndex(id) + 1) % SECTORS.length];
-const effectText = (e: CortexEffectView | null) => e?.text ?? 'No effect (placeholder)';
+const effectText = (e: CortexEffectView | null) => e?.text ?? 'No effect yet';
 
 type Theorem = { id: string; name: string; text: string; branches: string[]; cost: number };
 
@@ -135,6 +139,7 @@ function layout(cx: CortexView): void {
       sector: v.sector,
       kind: v.kind,
       name: v.name,
+      named: v.named,
       text: effectText(v.effect),
       glyph: d.sp.g,
       role: d.sp.role,
@@ -142,7 +147,7 @@ function layout(cx: CortexView): void {
       req: v.req,
       all: v.all || undefined,
       ring: d.sp.ring,
-      parts: v.parts.length ? v.parts.map((p, k) => ({ name: p.name, text: effectText(p.effect), glyph: d.sp.pg?.[k] ?? 'axiom' })) : undefined,
+      parts: v.parts.length ? v.parts.map((p, k) => ({ name: p.name, named: p.named, text: effectText(p.effect), glyph: d.sp.pg?.[k] ?? 'axiom' })) : undefined,
       beat: v.beat ?? undefined,
       x,
       y,
@@ -156,7 +161,7 @@ function layout(cx: CortexView): void {
     if (!na || !nb) continue;
     const r = (Math.hypot(na.x, na.y) + Math.hypot(nb.x, nb.y)) / 2;
     const [x, y] = at(r, center(sectorIndex(v.sector)) + SPAN / 2);
-    placed.push({ id: v.id, sector: v.sector, kind: 'bridge', name: v.name, text: effectText(v.effect), glyph: 'bridge', role: 'bridge', ranks: 1, req: v.req, all: true, x, y, size: NODE_R + 1 });
+    placed.push({ id: v.id, sector: v.sector, kind: 'bridge', name: v.name, named: v.named, text: effectText(v.effect), glyph: 'bridge', role: 'bridge', ranks: 1, req: v.req, all: true, x, y, size: NODE_R + 1 });
   }
   NODES = placed;
   BY_ID = new Map(NODES.map((n) => [n.id, n]));
@@ -942,7 +947,7 @@ function Socket({
       data-need={need ?? ''}
       role="button"
       tabIndex={0}
-      aria-label={`${n.name}: ${n.parts ? n.parts.map((pp) => pp.name).join(' / ') : n.text}`}
+      aria-label={n.named ? `${n.name}: ${n.parts ? n.parts.map((pp) => pp.name).join(' / ') : n.text}` : n.name}
       onMouseLeave={onLeave}
       onContextMenu={ctx}
       onFocus={(e) => {
@@ -1018,8 +1023,9 @@ function Tip({ n, part, st, tpFree, refusal }: { n: Node; part: number | null; s
       <div class="cx-tip-kind" style={{ color: n.kind === 'bridge' ? undefined : `color-mix(in srgb, ${color(s.id)} var(--cx-ink-mix), var(--cx-strong))` }}>
         {kind}
       </div>
-      <div class="cx-tip-name">{(pp ? pp.name : n.name)}</div>
-      {n.parts && (
+      {/* The title: its name, or an unnamed talent's effect (then not repeated below). */}
+      <div class="cx-tip-name">{pp ? pp.name : n.name}</div>
+      {n.parts?.some((q) => q.named) && (
         <div class="cx-tip-parts">
           {n.parts.map((q, i) => (
             <span key={i} class={`${i === part ? 'cx-cur' : ''}${live.picks[n.id] === i ? ' cx-picked' : ''}`}>
@@ -1036,7 +1042,7 @@ function Tip({ n, part, st, tpFree, refusal }: { n: Node; part: number | null; s
           Rank {rank(n.id)} of {n.ranks}
         </div>
       )}
-      <div class="cx-tip-text">{(pp ? pp.text : n.text)}</div>
+      {(pp ? pp.named : n.named) && <div class="cx-tip-text">{pp ? pp.text : n.text}</div>}
       <div class="cx-tip-cost">Cost: {cost}</div>
       {pendLine && (
         <div class={`cx-tip-pend cx-tip-pend-${pend}`} data-testid="cortex-tip-pending">
@@ -1046,7 +1052,7 @@ function Tip({ n, part, st, tpFree, refusal }: { n: Node; part: number | null; s
       <div class={`cx-tip-why ${tone}`} data-testid="cortex-tip-why">
         {line}
       </div>
-      <div class="cx-tip-ph">Placeholder effect: real talents come later</div>
+      <div class="cx-tip-ph">Numbers are placeholders</div>
     </>
   );
 }

@@ -86,11 +86,37 @@ pub fn rank_focus_share(r: &Rules, ranks: i64) -> Fx {
     r.p.earth_tech.focus_per_rank.checked_mul(Fx::from_int(ranks.max(0))).unwrap_or(Fx::ONE).min(Fx::ONE)
 }
 
-/// The Rationalist multiplier on Active: `1 + rationalist_active_per_rank × positive rank`.
+/// The multiplier on Active: `1 + rationalist_active_per_rank × positive Rationalist rank`,
+/// plus the talents' `active_per_rank_add` × the positive ranks summed over the axes.
 pub fn active_mult(r: &Rules, g: &GameState) -> Fx {
     let rank = super::ideology::rank(r, g, RATIONALIST).max(0);
+    let ranks: i64 = crate::content::AXES.iter().map(|a| super::ideology::rank(r, g, a).max(0)).sum();
+    let talent = super::cortex::bonus(g, "active_per_rank_add").checked_mul(Fx::from_int(ranks)).unwrap_or(Fx::MAX);
     Fx::ONE
         .saturating_add(r.p.earth_tech.rationalist_active_per_rank.checked_mul(Fx::from_int(rank)).unwrap_or(Fx::MAX))
+        .saturating_add(talent)
+}
+
+/// A track's gain multiplier: the talents' `<track>_gain_mult` (1 for a track none names).
+/// Every point the track gets is × this ([`grow`]).
+pub fn gain_mult(r: &Rules, g: &GameState, track: &str) -> Fx {
+    let key = match track {
+        "society" => "society_gain_mult",
+        "industry" => "industry_gain_mult",
+        "fringe" => "fringe_gain_mult",
+        "space" => "space_gain_mult",
+        _ => return Fx::ONE,
+    };
+    crate::modifiers::modifier(r, g, key)
+}
+
+/// A talent's Earth Tech for `track` (a Fund's `fund_society_add`): grown as Earth's own
+/// research is (not counted as made), while the track is open.
+pub fn add_to(r: &Rules, g: &mut GameState, track: &str, v: Fx) {
+    if !active(g) || !content().earth_tech_track(track).is_some_and(|t| track_open(r, g, t)) {
+        return;
+    }
+    grow(r, g, track, v, false);
 }
 
 /// The checked open tracks that take Focus (content order; a track without passive, Fringe,
@@ -228,9 +254,10 @@ pub fn ship_track(ship: &str) -> Option<&'static str> {
         .map(|t| t.track.as_str())
 }
 
-/// Adds `v` to `track`; what was sent (`made`, not the passive growth) also counts
-/// toward the timeline's Earth Tech made.
-fn grow(g: &mut GameState, track: &str, v: Fx, made: bool) {
+/// Adds `v` × the track's [`gain_mult`] to `track`; what was sent (`made`, not the passive
+/// growth) also counts toward the timeline's Earth Tech made.
+fn grow(r: &Rules, g: &mut GameState, track: &str, v: Fx, made: bool) {
+    let v = v * gain_mult(r, g, track);
     let Some(t) = g.saga.timeline.as_mut() else { return };
     if v <= Fx::ZERO {
         return;
@@ -257,7 +284,7 @@ pub fn send(r: &Rules, g: &mut GameState) {
         let each = stock.mul_ratio(1, to.len() as i64);
         let last = stock - each.mul_int(to.len() as i64 - 1);
         for (i, t) in to.iter().enumerate() {
-            grow(g, t, if i + 1 == to.len() { last } else { each }, true);
+            grow(r, g, t, if i + 1 == to.len() { last } else { each }, true);
         }
     }
     advance(r, g);
@@ -309,7 +336,7 @@ pub fn project_per_day(r: &Rules, g: &GameState, track: &str) -> Fx {
 fn grow_projects(r: &Rules, g: &mut GameState) {
     for t in &content().earth_tech_tracks {
         let v = project_per_day(r, g, &t.id);
-        grow(g, &t.id, v, false);
+        grow(r, g, &t.id, v, false);
     }
 }
 
@@ -317,7 +344,7 @@ fn grow_projects(r: &Rules, g: &mut GameState) {
 /// when checked (`passive_split`; none of it counted as made).
 fn grow_passive(r: &Rules, g: &mut GameState, focus: bool) {
     for (t, kept, focused) in passive_split(r, g, focus) {
-        grow(g, t, kept.saturating_add(focused), false);
+        grow(r, g, t, kept.saturating_add(focused), false);
     }
 }
 

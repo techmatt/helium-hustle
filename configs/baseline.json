@@ -204,8 +204,8 @@
         "concern_per_day": "0.1",
         "concern_per_rank": { "nationalist": "1" },
         "concern_per_scout_day": "10",
-        "industry_base": "300",
-        "industry_growth": "12",
+        "production_base": "300",
+        "production_growth": "12",
         "fight_seconds_per_day": "0.0075",
         "travel_per_speed": "0.35"
       }

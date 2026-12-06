@@ -37,7 +37,7 @@ battle model: [ui/battle.md](../ui/battle.md).
   goals: unlocking a ship type is rewarded, and battles look diverse on both sides. Each new
   ship is drawn, seeded, from the unlocked types; each unlock joins the pool, so every
   unlock means fewer starter ships (255: track points no longer weight the draw, the
-  `track_boost` gone with Earth industry's tie to the tracks), and small ships come more
+  `track_boost` gone with Earth production's tie to the tracks), and small ships come more
   often than large. Picket and Cutter are the exception to cost tracking usefulness: noticeably, not
   dramatically, worse, including slightly less value per unit of industry. Swarm waves
   fielding one or two rows mix in rows already defined (no new swarm types). *(defaults,
@@ -78,8 +78,8 @@ battle model: [ui/battle.md](../ui/battle.md).
   second and third waves take more. No tuning in 248. Its first fresh read (seeds 3983-3988)
   had timeline 1's own fleet win wave 1 on one run in twelve (seed 3984, passive alone: 7
   ships against intel rank 2), the case this ruling forbids; its final read (3989-3994) none.
-  The bar stands through 250's build times and ship tech. 255 calibrated Earth industry's
-  curve to it and added the investment lever (*Earth industry*, below); its reads:
+  The bar stands through 250's build times and ship tech. 255 calibrated Earth production's
+  curve to it and added the investment lever (*Earth production*, below); its reads:
   `experiments/results/255_track_scale_earth_industry/`.
 - **Shipyards (Matt, Dec 4; 250; [rules/scouts.md](../rules/scouts.md), *Production*).**
   **Build time per type (Matt, Dec 5; 255, replacing 250's one build time):** small ships
@@ -91,13 +91,13 @@ battle model: [ui/battle.md](../ui/battle.md).
   ship's day's draw, and keels draw oldest first, so at most the newest is short and nothing
   sits idle; ships under construction keep building between arrival waves; the mock builds
   by the same rule.
-- **Earth industry (Matt, Dec 5; 255; [rules/scouts.md](../rules/scouts.md), *Production*).**
-  Its own curve, X + Y × (years since 2100), by the calendar, so a given year's industry is
+- **Earth production (Matt, Dec 5; 255; [rules/scouts.md](../rules/scouts.md), *Production*).**
+  Its own curve, X + Y × (years since 2100), by the calendar, so a given year's production is
   the same in every timeline; it no longer comes from Earth Tech track points. Earth concern
   still sets the warship share. **Two kinds of upgrade:** growth rows multiply Y from the day
   reached (no jump), level multipliers multiply the whole figure at once (Total
-  Mobilization ×1.5). Closed form, piecewise: industry = (X + Σ Y × growth multiplier in
-  force × years in each stretch) × level multipliers; the Space screen's industry dropdown
+  Mobilization ×1.5). Closed form, piecewise: production = (X + Σ Y × growth multiplier in
+  force × years in each stretch) × level multipliers; the Space screen's production dropdown
   shows both. X and Y are calibrated (no upgrades) to the arrival-wave ruling above.
   **The investment lever (Matt, Dec 5; message 8310):** X and Y stay the base (passive never
   wins wave 1); the Industry growth rows sit past passive's third of the track (about
@@ -120,9 +120,9 @@ battle model: [ui/battle.md](../ui/battle.md).
   dropdowns. **Layout:** a column of cards left of the Earth image (the image may shrink a
   little), each a big headline number, one plain sentence and a dropdown with the breakdown;
   Earth's cards blue, the Swarm's red. Top down: the countdown (years to the arrival, the
-  date); Earth concern (its fill and "Earth builds warships with N% of its industry"; its
-  sources and daily rate); Earth industrial production (realized ship points a year; full
-  industry and its sources); shipyards (each ship under construction with type, progress and
+  date); Earth concern (its fill and "Earth builds warships with N% of its production"; its
+  sources and daily rate); Earth production (realized ship points a year; full
+  production and its sources); shipyards (each ship under construction with type, progress and
   ETA; the fleet as ship icons by type); the strength matchup ("Our ships ×A · Swarm ×B",
   intel's rank, its bar to the next and "+N a day from K scouts"; each source); the scouts
   here, each with its time until it teleports away. **Key beats:** a scout's arrival, a wave

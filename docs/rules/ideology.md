@@ -11,9 +11,10 @@ happens when a program runs a Fund command; the career's bests are tracked at th
 ## Rules
 
 **Fund.** One execution of Fund *axis* adds `fund_push` to that axis (times
-`nationalist_growth_mult` for Nationalist: ×1.1 while the Deep Space Telescope counts as
-completed, [projects.md](projects.md); the other axes have no such key yet) and takes
-`fund_push × fund_cross_penalty × ideology_cross_mult` (its one source: Unity, Society's Earth Tech capstone, ×0 while held, 248) from each of the other two (+1 / −0.5 / −0.5 at baseline),
+its axis's growth key: `nationalist_growth_mult`, ×1.1 while the Deep Space Telescope counts as
+completed, [projects.md](projects.md), or `humanist_growth_mult`, `rationalist_growth_mult`,
+whose only sources are Cortex talents, [cortex.md](cortex.md), *Effects*) and takes
+`fund_push × fund_cross_penalty × ideology_cross_mult` (Unity, Society's Earth Tech capstone, ×0 while held, 248; a Cortex Theorem) from each of the other two (+1 / −0.5 / −0.5 at baseline),
 each times its own timeline-record factor, `1 / (1 + record_cross_per_rank × rank)` (1 before
 the first timeline's end; [timeline.md](timeline.md), *Timeline records*). A Fund's push also
 counts as that axis's investment this timeline (from the reveal: none in Act 1),
@@ -79,9 +80,11 @@ this run's rank instead: 5 on any axis.
 the retirement gap's `gap_days` days ([career.md](career.md)) each is multiplied each day by
 `0.5^(1 / (half_life_days × ideology_half_life_mult))` (fractional, through `libm`, floored
 to 10^-6): proportional decay toward 0, one half-life for all three axes. The modifier is
-side quest 1.d Friends Everywhere's reward (×2 once it is completed). A new run starts each axis at its carried score.
+side quest 1.d Friends Everywhere's reward (×2 once it is completed). The Cortex's
+`ideology_gap_decay_mult` then scales the day's loss, 1 minus that factor. A new run starts
+each axis at its carried score.
 A run keeps `0.5^(gap_days / half-life)` of the last run's scores (more with Friends
-Everywhere).
+Everywhere or the Cortex's decay talent).
 Run 1, and the first run after a timeline's end (the career resets), start every axis at 0.
 
 ## Actions

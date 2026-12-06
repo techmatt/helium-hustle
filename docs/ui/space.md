@@ -25,7 +25,7 @@ they fight with fire in their type's color, hull bars when hurt.
 column left of the field, each a big headline, one sentence and a **Breakdown** dropdown;
 Earth's blue, the Swarm's red. Top down: **Countdown** (years to the arrival, the date; once
 begun, the time to the next wave), **Earth concern** (its fill: "Earth builds warships with
-N% of its industry"; dropdown: each source a day), **Earth industrial production** (output a
+N% of its production"; dropdown: each source a day), **Earth production** (output a
 year; dropdown, 255: the base, the years' growth since 2100, the level multiplier's rows, the
 total, then the growth a year now and the growth rows' multiplier), **Shipyards** (each keel:
 type, progress, ETA at today's output, so small and big ships show different ETAs; the

@@ -180,7 +180,8 @@ pub fn produce(r: &Rules, g: &mut GameState, source: &str, resource: &str, v: Fx
     if resource == super::economy::CREDITS {
         // What was actually added (the debug boost included), never below 0.
         let earned = (g.amount(resource) - before).max(Fx::ZERO);
-        add(g, SPECULATORS, earned * r.p.attention.speculators.per_unit);
+        let v = earned * r.p.attention.speculators.per_unit * growth_mult(r, g);
+        add(g, SPECULATORS, v);
     }
 }
 
@@ -191,8 +192,27 @@ pub const RIVALS_FROM_FLAG: &str = super::timeline::REVEAL_FLAG;
 /// `land` units of land were claimed.
 pub fn on_land(r: &Rules, g: &mut GameState, land: Fx) {
     if g.career.flags.contains(RIVALS_FROM_FLAG) {
-        add(g, RIVALS, land * r.p.attention.rivals.per_unit);
+        let v = land * r.p.attention.rivals.per_unit * growth_mult(r, g);
+        add(g, RIVALS, v);
     }
+}
+
+/// The talents' factor on every Attention gain: `attention_growth_mult`, × (1 −
+/// `attention_cut_per_nationalist_rank` × the positive Nationalist rank), never below 0.
+pub fn growth_mult(r: &Rules, g: &GameState) -> Fx {
+    let m = crate::modifiers::modifier(r, g, "attention_growth_mult");
+    let cut = super::cortex::bonus(g, "attention_cut_per_nationalist_rank");
+    if cut == Fx::ZERO {
+        return m;
+    }
+    let rank = super::ideology::rank(r, g, crate::content::NATIONALIST).max(0);
+    m * (Fx::ONE - cut.mul_int(rank)).max(Fx::ZERO)
+}
+
+/// A day's share of an adversary's Attention that fades: its `decay` × the talents'
+/// `attention_decay_mult`, at most all of it.
+fn decay_share(r: &Rules, g: &GameState, who: &str) -> Fx {
+    (kind(r, who).decay * crate::modifiers::modifier(r, g, "attention_decay_mult")).min(Fx::ONE)
 }
 
 /// One entity leaves (if any is here), with its activity line.
@@ -214,7 +234,7 @@ pub fn on_disrupt(g: &mut GameState) {
 /// retirement gap): the Attention loses its `*_decay` fraction.
 pub(crate) fn decay_day(r: &Rules, g: &mut GameState) {
     for &who in ADVERSARIES {
-        let d = kind(r, who).decay;
+        let d = decay_share(r, g, who);
         let a = entry(g, who);
         a.attention = (a.attention - a.attention * d).max(Fx::ZERO);
     }
@@ -247,7 +267,7 @@ pub fn day(r: &Rules, g: &mut GameState) {
 /// still reaches the marks of (no draws in the gap).
 pub fn gap_days(r: &Rules, g: &mut GameState, days: u64) {
     for &who in ADVERSARIES {
-        let d = kind(r, who).decay;
+        let d = decay_share(r, g, who);
         let a = entry(g, who);
         for _ in 0..days {
             let next = (a.attention - a.attention * d).max(Fx::ZERO);
@@ -265,8 +285,8 @@ pub fn gap_days(r: &Rules, g: &mut GameState, days: u64) {
     }
 }
 
-/// The neutralize stub: the adversary's Attention and count go to zero.
-pub fn neutralize(g: &mut GameState, who: &str) {
+/// Clears an adversary's Attention and count (both to zero).
+pub fn clear(g: &mut GameState, who: &str) {
     g.career.adversaries.insert(who.to_string(), Adversary::default());
 }
 

@@ -243,7 +243,7 @@ pub struct ResearchView {
     pub category: Text,
     pub cost: Fx,
     /// Other resources it costs beside science (246; empty for most).
-    pub also: &'static crate::content::Amounts,
+    pub also: crate::content::Amounts,
     /// Research it needs first, if any.
     pub requires: Option<Text>,
     pub done: bool,
@@ -780,7 +780,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
         side_quests,
         acts,
         event_texts: Shown::new(skip, "event_texts", || quests::event_texts(r, g)),
-        project_done: self::projects::project_done(g),
+        project_done: self::projects::project_done(r, g),
         achievement_list: Shown::new(skip, "achievement_list", || stats::achievements(g)),
         rivals: Shown::new(skip, "rivals", || rivals::rivals(g)),
         adversaries: Shown::new(skip, "adversaries", || rivals::adversaries(r, g)),

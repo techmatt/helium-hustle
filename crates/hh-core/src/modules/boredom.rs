@@ -63,10 +63,11 @@ pub fn phase(r: &Rules, day: u64) -> u32 {
     r.p.boredom.phase_days.iter().filter(|&&d| d <= day).count() as u32
 }
 
-/// The boredom cap: the base plus every working (active, upkeep-paid) building's
-/// `store` on boredom, each × its tagged axis's modifier (the Recreation Dome).
+/// The boredom cap: the base, plus the talents' `boredom_cap_add`, plus every working
+/// (active, upkeep-paid) building's `store` on boredom, each × its tagged axis's modifier
+/// (the Recreation Dome).
 pub fn cap(r: &Rules, g: &GameState) -> Fx {
-    let mut cap = r.p.boredom.base_cap;
+    let mut cap = r.p.boredom.base_cap.saturating_add(super::cortex::bonus(g, "boredom_cap_add"));
     for b in &content().buildings {
         let n = g.working(&b.id) as i64;
         if n == 0 {

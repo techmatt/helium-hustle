@@ -34,9 +34,12 @@ impl Params {
     }
 }
 
-/// Boredom removed by one Dream now: `relief × m`, the Humanist modifier.
+/// Boredom removed by one Dream now: `relief × m`, the Humanist modifier, × the talents'
+/// `dream_relief_mult`.
 pub fn relief(r: &Rules, g: &GameState) -> Fx {
-    r.p.dream.relief * super::ideology::modifier(r, g, crate::content::HUMANIST)
+    r.p.dream.relief
+        * super::ideology::modifier(r, g, crate::content::HUMANIST)
+        * crate::modifiers::modifier(r, g, "dream_relief_mult")
 }
 
 /// Flat Dream: boredom falls by [`relief`], not below zero.

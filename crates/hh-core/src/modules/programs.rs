@@ -107,8 +107,13 @@ pub fn processors(g: &GameState) -> u32 {
 /// Processors the active buildings grant, paid or not: what programs may have
 /// assigned. A day short of upkeep runs fewer ([`running`]) but keeps them.
 pub fn capacity(g: &GameState) -> u32 {
-    let total = super::economy::grants(PROCESSORS, |id| g.active(id));
+    let total = super::economy::grants(PROCESSORS, |id| g.active(id)).saturating_add(talent_processors(g));
     u32::try_from(total.floor_int().max(0)).unwrap_or(u32::MAX)
+}
+
+/// Processors the talents add (`processors_add`), beside the buildings' grants.
+pub fn talent_processors(g: &GameState) -> Fx {
+    super::cortex::bonus(g, "processors_add")
 }
 
 pub fn assigned(g: &GameState) -> u32 {
@@ -386,11 +391,13 @@ pub fn locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
     let c = content();
     match &e.op {
         Op::Note { .. } | Op::Unparsed { .. } => return None,
+        // A saved line may name a command since removed (266: Contest Claims): it stays
+        // locked, passed over, never run.
         Op::Command { command, .. } => {
-            return c
-                .command(command)
-                .filter(|x| !unlocked(g, x))
-                .map(|x| format!("{} isn't unlocked this run", x.name));
+            return match c.command(command) {
+                None => Some(format!("{command} is no longer a command")),
+                Some(x) => (!unlocked(g, x)).then(|| format!("{} isn't unlocked this run", x.name)),
+            };
         }
         _ if !logic_unlocked(g) => {
             return Some(format!("program logic opens at {} working processors", r.p.programs.logic_unlock_processors));
@@ -524,9 +531,11 @@ pub fn overclock_cap(r: &Rules, g: &GameState) -> Fx {
     cap
 }
 
-/// Days an overclock run lasts: its `duration` (the command cards' `{days}`).
-pub fn overclock_days(duration: u32) -> u64 {
-    duration as u64
+/// Days an overclock run lasts: its `duration`, plus the talents' `overclock_days_add`
+/// (the command cards' `{days}`).
+pub fn overclock_days(g: &GameState, duration: u32) -> u64 {
+    let more = super::cortex::bonus(g, "overclock_days_add").floor_int().max(0) as u64;
+    u64::from(duration) + more
 }
 
 /// The output multiplier for buildings of `category` today: each live

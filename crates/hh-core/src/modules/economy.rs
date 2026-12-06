@@ -266,10 +266,14 @@ pub fn visible(g: &GameState, b: &Building) -> bool {
 /// range is `Fx::MAX`: shown, never affordable.
 pub fn price(r: &Rules, g: &GameState, b: &Building) -> BTreeMap<String, Fx> {
     let (bought, m) = price_parts(r, g, b);
-    let mut factor = b.cost_scaling.pow_int(bought);
+    let mut factor = cost_step(r, g, b).pow_int(bought);
     if let Some(m) = m {
         let inv = Fx::ONE / m;
         factor = factor.and_then(|f| f.checked_mul(inv));
+    }
+    // Its cost modifiers (Lean grid's on Data Centers), before the rounding.
+    for k in &b.cost_modifiers {
+        factor = factor.and_then(|f| f.checked_mul(modifier(r, g, k)));
     }
     // Every building's price rounds to whole units, after ÷m for a tagged one, every
     // resource (Matt, 131 and 2026-11-27: what's shown is what's charged).
@@ -280,8 +284,26 @@ pub fn price(r: &Rules, g: &GameState, b: &Building) -> BTreeMap<String, Fx> {
         .collect()
 }
 
+/// A growth cut (266): a curve's step `s` with only its growth above ×1 scaled by `m`,
+/// `1 + (s − 1) × m` (a ×1.15 step at −10% is ×1.135).
+pub fn cut_step(s: Fx, m: Fx) -> Fx {
+    Fx::ONE + (s - Fx::ONE) * m
+}
+
+/// Each copy's price step: `cost_scaling`, its growth × the talents'
+/// `building_cost_growth_mult` ([`cut_step`]).
+pub fn cost_step(r: &Rules, g: &GameState, b: &Building) -> Fx {
+    cut_step(b.cost_scaling, modifier(r, g, "building_cost_growth_mult"))
+}
+
+/// Each land purchase's price step: `land_cost_scaling`, its growth × the talents'
+/// `land_cost_growth_mult` ([`cut_step`]).
+pub fn land_step(r: &Rules, g: &GameState) -> Fx {
+    cut_step(r.p.economy.land_cost_scaling, modifier(r, g, "land_cost_growth_mult"))
+}
+
 /// [`price`]'s inputs beside the content cost: the copies bought (owned less the free
-/// ones), the power of `cost_scaling`, and the tagged axis's modifier `m`, if tagged.
+/// ones), the power of [`cost_step`], and the tagged axis's modifier `m`, if tagged.
 pub fn price_parts(r: &Rules, g: &GameState, b: &Building) -> (i64, Option<Fx>) {
     let h = g.run.buildings.get(&b.id).copied().unwrap_or_default();
     let bought = h.owned.saturating_sub(h.bonus) as i64;
@@ -433,8 +455,7 @@ pub fn grant_bonus(g: &mut GameState, id: &str, n: u32) {
 /// The next land purchase's price in credits.
 pub fn land_price(r: &Rules, g: &GameState) -> Fx {
     let p = &r.p.economy;
-    let factor = p
-        .land_cost_scaling
+    let factor = land_step(r, g)
         .pow_int(g.run.land_bought as i64)
         .and_then(|f| f.checked_mul(modifier(r, g, "land_cost_mult")))
         .and_then(|f| f.checked_mul(super::attention::land_price_mult(r, g)));
@@ -494,6 +515,9 @@ pub fn refresh(g: &mut GameState) {
     }
     for (res, v) in &mut granted {
         *v = grants(res, |id| g.working(id));
+        if res == PROCESSORS {
+            *v = v.saturating_add(super::programs::talent_processors(g));
+        }
     }
     for (res, v) in granted {
         g.run.resources.insert(res, v);
@@ -504,12 +528,30 @@ pub fn refresh(g: &mut GameState) {
 
 /// The multiplier on `b`'s production now: its output modifiers times its
 /// category's overclock.
-fn output_factor(r: &Rules, g: &GameState, b: &Building) -> Fx {
+pub fn output_factor(r: &Rules, g: &GameState, b: &Building) -> Fx {
     let mut f = super::programs::overclock_factor(r, g, &b.category);
     for k in &b.output_modifiers {
         f = f * modifier(r, g, k);
     }
     f
+}
+
+/// The multiplier on every building's output of `resource`: its content row's
+/// `output_modifiers` (266: the talents' gathering, Energy and Epiphany keys).
+pub fn resource_factor(r: &Rules, g: &GameState, resource: &str) -> Fx {
+    let Some(res) = content().resource(resource) else { return Fx::ONE };
+    res.output_modifiers.iter().fold(Fx::ONE, |f, k| f * modifier(r, g, k))
+}
+
+/// The multiplier on building upkeep of `resource`: `building_upkeep_mult`, and for Energy
+/// the talents' `building_energy_upkeep_mult` too.
+pub fn upkeep_factor(r: &Rules, g: &GameState, resource: &str) -> Fx {
+    let m = modifier(r, g, "building_upkeep_mult");
+    if resource == ENERGY {
+        m * modifier(r, g, "building_energy_upkeep_mult")
+    } else {
+        m
+    }
 }
 
 /// One live research `building_output_add` (Panel Efficiency): each copy of `building`
@@ -574,8 +616,10 @@ pub fn resolve(r: &Rules, g: &mut GameState, free_energy: Fx) {
 /// rest. Returns the energy made.
 fn resolve_stage(r: &Rules, g: &mut GameState, free: bool) -> Fx {
     let eps = r.p.economy.upkeep_epsilon;
-    let upkeep_mult = modifier(r, g, "building_upkeep_mult");
     let adds = output_adds(g);
+    // Per resource, found once a pass: the talents' output and upkeep factors.
+    let mut res_f: BTreeMap<&str, Fx> = BTreeMap::new();
+    let mut upk_f: BTreeMap<&str, Fx> = BTreeMap::new();
     let mut energy_made = Fx::ZERO;
     // Per running building: (id, production, upkeep) for its active count.
     let mut pending: Vec<(String, Amounts, Amounts)> = Vec::new();
@@ -588,9 +632,19 @@ fn resolve_stage(r: &Rules, g: &mut GameState, free: bool) -> Fx {
         let prod = b
             .produces
             .iter()
-            .map(|(res, &v)| (res.clone(), base_output(&adds, b, res, v).mul_int(n) * f))
+            .map(|(res, &v)| {
+                let rf = *res_f.entry(res.as_str()).or_insert_with(|| resource_factor(r, g, res));
+                (res.clone(), base_output(&adds, b, res, v).mul_int(n) * f * rf)
+            })
             .collect::<BTreeMap<_, _>>();
-        let upk = b.upkeep.iter().map(|(res, &v)| (res.clone(), v.mul_int(n) * upkeep_mult)).collect();
+        let upk = b
+            .upkeep
+            .iter()
+            .map(|(res, &v)| {
+                let uf = *upk_f.entry(res.as_str()).or_insert_with(|| upkeep_factor(r, g, res));
+                (res.clone(), v.mul_int(n) * uf)
+            })
+            .collect();
         if all_capped(r, g, &prod) {
             g.run.today.stalls.insert(b.id.clone(), Stall::OutputCapped);
         }

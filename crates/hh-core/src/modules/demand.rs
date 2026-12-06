@@ -215,17 +215,19 @@ fn compute(r: &Rules, g: &mut GameState) {
     let p = &r.p.demand;
     let ceil = ceiling(r, g);
     let day = g.run.day;
+    // The talents' `promote_lift_mult` raises how far Promote lifts.
+    let promote_lift_mult = modifier(r, g, "promote_lift_mult");
     let promotes: Vec<(String, Fx)> = g.run.markets.iter().map(|(k, m)| (k.clone(), m.promote)).collect();
     let goods: Vec<String> = g.run.markets.keys().cloned().collect();
     for good in goods {
         let coupling: Fx = promotes.iter().filter(|(k, _)| *k != good).map(|(_, v)| *v).sum();
         let m = &g.run.markets[&good];
         // Promote is a counter that can also lift a little (Matt, 191): its term
-        // counts up to what speculators and rivals take, plus `promote_lift` of the
-        // background. Launch saturation comes off after that limit.
+        // counts up to what speculators and rivals take, plus `promote_lift` (× the
+        // talents' `promote_lift_mult`) of the background. Launch saturation comes off after that limit.
         let background = p.base_demand + noise(r, m, day);
         let taken = suppression(r, m.speculators) + m.rival_pressure;
-        let limit = taken + (background * p.promote_lift).max(Fx::ZERO);
+        let limit = taken + (background * p.promote_lift * promote_lift_mult).max(Fx::ZERO);
         let promote = (m.promote + coupling * p.coupling_fraction).min(limit);
         let raw = background - taken + promote - m.saturation;
         let d = raw.max(p.min_demand).min(ceil.max(p.min_demand));

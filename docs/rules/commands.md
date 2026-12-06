@@ -34,8 +34,7 @@ The module's params, `overclock_base_cap` among them, are in [programs.md](progr
    run, before Burnout too (boredom.md, *Burnout starts the growth*).
 7. The command is marked used in the career (it stays visible in later runs), and its effect
    applies: Load (shipments.md), Launch full pads (shipments.md), Dream (dream.md), Promote and
-   Disrupt (demand.md), Fund (ideology.md), Neutralize (Contest Claims: clears the named
-   adversary's Attention and count, [attention.md](attention.md)), Overclock (below).
+   Disrupt (demand.md), Fund (ideology.md), Overclock (below).
    A command's `ideology` (its boredom tool's axis) scales its relief only: running it moves
    no ideology score (Matt, 242; ideology.md).
 
@@ -44,8 +43,11 @@ Program appends it to the active program, open from the start, as are the loadou
 The Programming research opens only the Programs view, the full editor
 ([research.md](research.md)).
 
+**Cortex talents** scale some commands' costs, outputs and boredom, and add outputs to a
+few ([cortex.md](cortex.md), *Effects*).
+
 **Overclock.** Each execution adds its own stack on its `target` building category for
-its `duration` days, live from the same
+its `duration` days (plus the Cortex's `overclock_days_add`), live from the same
 day's pass of the buildings that take upkeep: a stack run on day `d` lasts while the day is
 below `d + days`. A category's overclock factor is the product of `1 + bonus` over its live
 stacks, capped at the overclock cap: `overclock_base_cap`, or the highest `overclock_cap`
@@ -64,8 +66,7 @@ tool: 1 science for −0.4 boredom × m, a small effect over many steps; a basel
 its relief is step 6 above, its modifier [ideology.md](ideology.md), its place among
 boredom's sources [boredom.md](boredom.md), *Other sources*. The Buy commands for goods cost 1 energy and credits: Ice 5,
 Regolith and Propellant 10, Science 10, Titanium 20. Disrupt Speculators needs research
-Speculator Analysis; Contest Claims, Act 2's, the career flag `contest_claims` (set by
-`rivals_arrive`, [attention.md](attention.md)).
+Speculator Analysis ([attention.md](attention.md)).
 
 ## Content
 

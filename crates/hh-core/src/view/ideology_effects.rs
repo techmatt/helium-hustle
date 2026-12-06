@@ -23,12 +23,16 @@ use crate::state::GameState;
 /// - `focus`: the ideology part of Earth Tech's Focus share of passive (control), `value` =
 ///   `step` × `rank` (positive ranks summed over the axes, at most 1; the Earth Tech
 ///   record's base is not ideology's, 246); no axis.
-/// - `active`: Earth Tech's Active × `value` = 1 + `step` × `rank` (positive Rationalist ranks).
-/// - `concern`: Earth concern + `value` a day = `step` (`concern_per_rank`) × `rank`, once
-///   the concern bar has appeared.
+/// - `active`: Rationalist's part of Earth Tech's Active multiplier, `value` = 1 + `step` ×
+///   `rank` (positive Rationalist ranks; a Cortex Theorem's per-rank part is told on the
+///   Cortex, 266).
+/// - `concern`: Earth concern + `value` a day = `step` (`concern_per_rank`) × `rank` × `factor`
+///   (the Cortex's `earth_concern_growth_mult`), once the concern bar has appeared.
 /// - `fade`: through the retirement gap every score halves each `value` days = `step`
 ///   (`half_life_days`) × `factor` (Friends Everywhere's modifier); no axis. Once
 ///   Retirement is open.
+/// - `fade_talent`: beside `fade` while the Cortex's `ideology_gap_decay_mult` isn't 1: each
+///   gap day's loss × `value`; no axis.
 #[derive(Debug, Clone, Serialize)]
 pub struct IdeologyEffect {
     pub axis: Option<Text>,
@@ -105,7 +109,7 @@ pub(super) fn effects(r: &Rules, g: &GameState) -> Vec<IdeologyEffect> {
                 Some(a),
                 "active",
                 None,
-                earth_tech::active_mult(r, g),
+                Fx::ONE + r.p.earth_tech.rationalist_active_per_rank.mul_int(rank),
                 rank,
                 r.p.earth_tech.rationalist_active_per_rank,
             ));
@@ -115,7 +119,11 @@ pub(super) fn effects(r: &Rules, g: &GameState) -> Vec<IdeologyEffect> {
         let per = r.p.scouts.concern_per_rank.get(a).copied().unwrap_or(Fx::ZERO);
         let bar = g.saga.timeline.as_ref().is_some_and(|t| t.swarm.concern_since.is_some());
         if rank > 0 && per > Fx::ZERO && bar {
-            v.push(row(Some(a), "concern", None, per.mul_int(rank), rank, per));
+            let talents = crate::modifiers::modifier(r, g, "earth_concern_growth_mult");
+            v.push(IdeologyEffect {
+                factor: talents,
+                ..row(Some(a), "concern", None, per.mul_int(rank) * talents, rank, per)
+            });
         }
     }
     // Focus moves passive only to ticked tracks (earth_tech.rs: none ticked, nothing moves).
@@ -132,6 +140,10 @@ pub(super) fn effects(r: &Rules, g: &GameState) -> Vec<IdeologyEffect> {
             factor: crate::modifiers::modifier(r, g, ideology::HALF_LIFE_KEY),
             ..row(None, "fade", None, half, 0, p.half_life_days)
         });
+        let talents = crate::modifiers::modifier(r, g, "ideology_gap_decay_mult");
+        if talents != Fx::ONE {
+            v.push(row(None, "fade_talent", None, talents, 0, Fx::ZERO));
+        }
     }
     v
 }

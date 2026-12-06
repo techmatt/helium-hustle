@@ -8,7 +8,7 @@
 //
 // 250 (Matt's gravitas ruling, docs/ui/space.md): a column of cards left of Earth, each a
 // big headline number, one plain sentence and a dropdown with the breakdown, Earth's blue
-// and the Swarm's red: the countdown, Earth concern, Earth's industrial production, the
+// and the Swarm's red: the countdown, Earth concern, Earth's production, the
 // shipyards (ships under construction, the fleet), the strength matchup and the scouts here.
 // On an arrival wave's day the battle is fought here (`ArrivalBattle`, embedded): the cards
 // give way to a slim strip of battle cards and the fight takes the rest. The `space` nav
@@ -229,7 +229,7 @@ function Concern({ sw }: { sw: SwarmView }) {
       big={`${pct}%`}
       sentence={
         <>
-          Earth builds warships with <b>{pct}%</b> of its industry.
+          Earth builds warships with <b>{pct}%</b> of its production.
         </>
       }
       more={
@@ -256,25 +256,25 @@ function Production({ sw }: { sw: SwarmView }) {
     <Card
       id="production"
       side="earth"
-      title="Earth industrial production"
+      title="Earth production"
       big={<span data-testid="space-output">{num(sw.output_per_year, 0)}</span>}
       unit="ship points a year"
       sentence={
         <>
-          Earth's industry of <b data-testid="space-industry">{num(sw.points_per_year, 0)}</b> a year, times its concern.
+          Earth's production of <b data-testid="space-production">{num(sw.points_per_year, 0)}</b> a year, times its concern.
         </>
       }
       more={
         <>
-          <Parts parts={sw.industry_parts} fmt={(x) => num(x, 0)} />
-          {sw.industry_mult_parts.length > 0 && <Parts parts={sw.industry_mult_parts} fmt={mult} />}
-          <Parts parts={[]} fmt={mult} total={['Industry a year', num(sw.points_per_year, 0)]} />
-          <div class="muted" data-testid="space-industry-growth">
-            It grows <b>{num(sw.industry_growth_per_year, 1)}</b> a year by the calendar
-            {sw.industry_growth_parts.length > 0 ? ', faster with:' : '.'}
+          <Parts parts={sw.production_parts} fmt={(x) => num(x, 0)} />
+          {sw.production_mult_parts.length > 0 && <Parts parts={sw.production_mult_parts} fmt={mult} />}
+          <Parts parts={[]} fmt={mult} total={['Production a year', num(sw.points_per_year, 0)]} />
+          <div class="muted" data-testid="space-production-growth">
+            It grows <b>{num(sw.production_growth_per_year, 1)}</b> a year by the calendar
+            {sw.production_growth_parts.length > 0 ? ', faster with:' : '.'}
           </div>
-          {sw.industry_growth_parts.length > 0 && (
-            <Parts parts={sw.industry_growth_parts} fmt={mult} total={['Growth', mult(sw.industry_growth_mult)]} />
+          {sw.production_growth_parts.length > 0 && (
+            <Parts parts={sw.production_growth_parts} fmt={mult} total={['Growth', mult(sw.production_growth_mult)]} />
           )}
           <div class="muted">
             Times concern ({Math.round(Number(sw.concern_fill) * 100)}%): {num(sw.output_per_year, 0)} a year go to the shipyards. Earth Tech's

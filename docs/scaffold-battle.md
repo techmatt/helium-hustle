@@ -12,13 +12,15 @@ Rules: [rules/scouts.md](rules/scouts.md). `S.` is `modules.scouts.params.`; the
 
 - **Earth concern** (226). The bar's fill `f(t) = min(1, S.concern_start + g·t / S.concern_max)`
   with `g = 365 · (S.concern_per_day + S.concern_per_rank · rank + S.concern_per_scout_day · n)`
-  a year, `n` the scouts here. In timeline 1 it starts at the first wave (`t = 0`, `n` = 1
+  a year, `n` the scouts here, × the Cortex's `earth_concern_growth_mult` (and on a
+  retirement's days × `gap_concern_growth_mult`); each scout's intel a day ×
+  `intel_growth_mult`. In timeline 1 it starts at the first wave (`t = 0`, `n` = 1
   there): full after `(1 − S.concern_start) · S.concern_max / g` years; a later timeline's
   starts on its first day with `n = 0` until the first wave, so its fill then is
   `S.concern_start + 365 · S.concern_per_day · (S.first_year − start_year) / S.concern_max`
   with no Nationalist rank.
-- **Fleet.** `K(y) = S.industry_base + S.industry_growth · y` ship points a year of Earth
-  industry in calendar year `y` since 2100 (255; growth rows steepen it from the day reached,
+- **Fleet.** `K(y) = S.production_base + S.production_growth · y` ship points a year of Earth
+  production in calendar year `y` since 2100 (255; growth rows steepen it from the day reached,
   Total Mobilization multiplies it), the same in every timeline; the output is `K·f(t)`. With
   `c` the drawn ships' mean cost, at a full bar `r = K / c` ships a year; each takes
   `b = warships.build_days / 365` years, its type's (255),

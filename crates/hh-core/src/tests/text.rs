@@ -283,6 +283,19 @@ fn locked_lines_are_amber_accepted_and_kept() {
     assert!(p.lines[0].reason.as_deref().is_some_and(|w| w.contains("Conditional Logic")));
 }
 
+/// A saved line naming a command since removed (266: Contest Claims) loads, waits locked
+/// and is passed over, never run.
+#[test]
+fn a_removed_command_in_a_saved_program_is_locked() {
+    let r = rules();
+    let mut g = open(&r);
+    g.run.programs[0].entries = vec![Entry::command("contest_claims", 1), Entry::command("idle", 1)];
+    let mut g = GameState::from_json(&g.to_json()).unwrap();
+    r.advance(&mut g, 3);
+    assert!(programs::locked(&r, &g, &g.run.programs[0].entries[0]).is_some());
+    assert_eq!(outcomes(&g)[0], None, "passed over, no outcome");
+}
+
 #[test]
 fn a_loadout_with_locked_lines_loads_at_a_fresh_reset_and_keeps_them() {
     let r = rules();

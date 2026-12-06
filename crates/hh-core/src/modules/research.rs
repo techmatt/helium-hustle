@@ -130,11 +130,28 @@ fn shows(g: &GameState, v: &Visibility) -> bool {
     }
 }
 
-/// Its price in science: `cost`, times a
+/// The talents' factor on an item's every cost: `research_cost_mult`, and for an item
+/// bought in an ended timeline `research_repeat_cost_mult` too.
+pub fn talent_factor(r: &Rules, g: &GameState, item: &Research) -> Fx {
+    let m = crate::modifiers::modifier(r, g, "research_cost_mult");
+    if g.saga.researched_before.contains(&item.id) {
+        m * crate::modifiers::modifier(r, g, "research_repeat_cost_mult")
+    } else {
+        m
+    }
+}
+
+/// Its `also` costs now (246): the row's, × [`talent_factor`].
+pub fn also(r: &Rules, g: &GameState, item: &Research) -> BTreeMap<String, Fx> {
+    let f = talent_factor(r, g, item);
+    item.also.iter().map(|(res, &c)| (res.clone(), c * f)).collect()
+}
+
+/// Its price in science: `cost` × [`talent_factor`], times a
 /// live research-discount project reward's multiplier (each whose category, if
 /// it names one, is the item's) if bought in an earlier run.
-pub fn price(_r: &Rules, g: &GameState, item: &Research) -> Fx {
-    let mut c = item.cost;
+pub fn price(r: &Rules, g: &GameState, item: &Research) -> Fx {
+    let mut c = item.cost * talent_factor(r, g, item);
     if g.career.researched.contains(&item.id) {
         for reward in super::projects::live_rewards(g) {
             if let ProjectReward::ResearchDiscount { mult, category } = reward {
@@ -182,7 +199,7 @@ pub fn blocker(r: &Rules, g: &GameState, item: &Research) -> Option<String> {
     if g.amount(SCIENCE) < price(r, g, item) {
         return Some(format!("research {}: not enough science", item.name));
     }
-    if let Some((res, _)) = item.also.iter().find(|(res, &c)| g.amount(res) < c) {
+    if let Some((res, _)) = also(r, g, item).iter().find(|(res, &c)| g.amount(res) < c) {
         return Some(format!("research {}: not enough {res}", item.name));
     }
     None
@@ -190,7 +207,7 @@ pub fn blocker(r: &Rules, g: &GameState, item: &Research) -> Option<String> {
 
 /// Everything it costs now: its science price and its `also` (246).
 pub fn needs(r: &Rules, g: &GameState, item: &Research) -> BTreeMap<String, Fx> {
-    let mut n = item.also.clone();
+    let mut n = also(r, g, item);
     n.insert(SCIENCE.to_string(), price(r, g, item));
     n
 }
@@ -203,9 +220,9 @@ pub fn buy(r: &Rules, g: &mut GameState, id: &str) -> Result<(), String> {
     let cost = price(r, g, item);
     *g.run.resources.get_mut(SCIENCE).expect("content has science") -= cost;
     g.track("research", SCIENCE, Fx::ZERO, cost);
-    for (res, &c) in &item.also {
-        g.add(res, -c);
-        g.track("research", res, Fx::ZERO, c);
+    for (res, c) in also(r, g, item) {
+        g.add(&res, -c);
+        g.track("research", &res, Fx::ZERO, c);
     }
     g.run.research.insert(item.id.clone());
     g.career.researched.insert(item.id.clone());

@@ -88,7 +88,7 @@ DEFAULT_OUT = CONTENT / 'prose.md'
 # Act slices `export` (no FILE) and `check` keep current: act -> file.
 SLICES = {1: CONTENT / 'prose_act1.md'}
 # One-off events placed after Act 1 (docs/arc.md); every other one-off is Act 1's.
-ONE_OFF_ACT = {'rivals_arrive': 2}
+ONE_OFF_ACT = {}
 
 # File stem -> its screen, in the order the export lists them. Events split three ways.
 SCREENS = [
@@ -104,7 +104,8 @@ SCREENS = [
     ('achievements', 'Achievements'),
     ('earth_tech_tracks', 'Earth Tech: tracks'),
     ('earth_tech', 'Earth Tech: upgrades'),
-    ('cortex', 'Cortex: sectors, nodes and Grand Theorems (placeholders)'),
+    ('cortex', 'Cortex: sectors, nodes and Grand Theorems'),
+    ('cortex_effects', 'Cortex: talent effects (placeholder numbers)'),
     ('resources', 'Resources'),
     ('rivals', 'Adversaries'),
     ('nav', 'Navigation'),
@@ -218,7 +219,7 @@ def scan(stem, text):
                 parts.append(str(p))
             holder = node
             node = node[p]
-        rid = row.get('id', row.get('act'))
+        rid = row.get('id', row.get('act', row.get('talent')))
         key = f'{stem}:{rid}.' + '.'.join(parts)
         screen = f'events:{row["category"]}' if stem == 'events' else stem
         # A listed string's holder is its list: the draft mark sits on the row.

@@ -93,11 +93,13 @@ pub fn major(r: &Rules, g: &GameState, axis: &str) -> bool {
 }
 
 /// The retirement gap's daily decay factor on every score:
-/// `0.5 ^ (1 / (half_life_days × ideology_half_life_mult))` (fractional,
-/// through `libm`; the modifier is Friends Everywhere's reward).
+/// `f = 0.5 ^ (1 / (half_life_days × ideology_half_life_mult))` (fractional, through `libm`;
+/// the modifier is Friends Everywhere's reward), its daily loss `1 − f` then × the talents'
+/// `ideology_gap_decay_mult`.
 pub fn gap_decay_factor(r: &Rules, g: &GameState) -> Fx {
     let exp = Fx::ONE / half_life(r, g);
-    math::pow_frac(Fx::ONE / Fx::from_int(2), exp).unwrap_or(Fx::ZERO)
+    let f = math::pow_frac(Fx::ONE / Fx::from_int(2), exp).unwrap_or(Fx::ZERO);
+    Fx::ONE - (Fx::ONE - f) * crate::modifiers::modifier(r, g, "ideology_gap_decay_mult")
 }
 
 /// The modifier on the gap's half-life (Friends Everywhere's reward).
@@ -130,17 +132,21 @@ pub fn modifier_at(r: &Rules, rank: i64) -> Fx {
     r.p.ideology.rank_multiplier.pow_int(rank).unwrap_or(Fx::MAX).max(Fx::EPSILON)
 }
 
-/// The modifier key multiplying an axis's own growth (`None`: none yet).
+/// The modifier key multiplying an axis's own growth (its Fund push).
 fn growth_key(axis: &str) -> Option<&'static str> {
     match axis {
         crate::content::NATIONALIST => Some("nationalist_growth_mult"),
+        crate::content::HUMANIST => Some("humanist_growth_mult"),
+        crate::content::RATIONALIST => Some("rationalist_growth_mult"),
         _ => None,
     }
 }
 
 /// A Fund command: `fund_push` (times the axis's growth modifier) to its
 /// axis, `fund_push × fund_cross_penalty` from each other, times that axis's
-/// timeline-record factor (timeline.md: a record rank softens it).
+/// timeline-record factor (timeline.md: a record rank softens it). Talents add Society
+/// Earth Tech on every Fund (`fund_society_add`) and Earth concern on Fund Nationalists
+/// (`fund_nationalist_concern_add`).
 pub fn fund(r: &Rules, g: &mut GameState, axis: &str) {
     let p = &r.p.ideology;
     // Society's capstone, Unity, sets this to 0 (248): Fund leaves the other axes alone.
@@ -156,6 +162,13 @@ pub fn fund(r: &Rules, g: &mut GameState, axis: &str) {
         }
     }
     super::timeline::invest(g, axis, push);
+    let society = super::cortex::bonus(g, "fund_society_add");
+    if society > Fx::ZERO {
+        super::earth_tech::add_to(r, g, "society", society);
+    }
+    if axis == crate::content::NATIONALIST {
+        super::scouts::add_concern(r, g, super::cortex::bonus(g, "fund_nationalist_concern_add"));
+    }
 }
 
 /// End of tick: the career's best rank and score per axis.

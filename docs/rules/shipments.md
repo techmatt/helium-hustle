@@ -36,7 +36,7 @@ load is fine: the pad takes what there is.
 and propellant on hand is at least `fuel_per_pad`.
 
 **Launch Full Pads** launches, in pad order, every unpaused pad that can launch and holds a
-full `pad_cargo_capacity`. Each launch burns its fuel before the next pad is checked, so
+full `pad_cargo_capacity` (× the Cortex's `pad_capacity_mult` everywhere it is read). Each launch burns its fuel before the next pad is checked, so
 propellant can run out partway through.
 
 **A launch:**

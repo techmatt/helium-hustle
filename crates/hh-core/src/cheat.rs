@@ -198,7 +198,7 @@ pub fn tick(g: &mut GameState) {
 /// puts its stock and its by-source tally back, so commands and relief don't move it either;
 /// no forced retirement) and its clock leaves the days out (`boredom::clock`); Insight is
 /// held too (Introspect, free with boredom held, would feed the timeline's Insight record);
-/// the calendar is frozen (`timeline::tick`: no scouts, waves, arrival, Earth industry or
+/// the calendar is frozen (`timeline::tick`: no scouts, waves, arrival, Earth production or
 /// concern; Earth Tech's own growth pauses, what is sent still counts); retiring is refused
 /// (`career::retire_blocker`, so no autoplayer's stale-run retirement either); the best
 /// ideology ranks and scores don't move; and nothing counts toward the timeline's credits

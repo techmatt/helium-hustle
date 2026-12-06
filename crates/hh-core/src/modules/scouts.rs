@@ -3,7 +3,7 @@
 //! waves on the calendar; each dwells at a random point round Earth, darts to another
 //! away from it (241: no named sites), and teleports away if not destroyed within
 //! `escape_years`. Earth's warship output is Earth
-//! industry (ship points a year from Earth Tech's tracks) times the fill of Earth
+//! production (ship points a year by the calendar, 255) times the fill of Earth
 //! concern's bar (226), which runs from timeline 1's first scout and from a later
 //! timeline's first day, starts part full, rises a day (more with scouts here) and never
 //! falls; the points are spent on ships, each drawn from the open types (236). Ships go after scouts automatically and
@@ -66,13 +66,13 @@ pub static DEF: ModuleDef = ModuleDef {
             param("intel_per_rank", K::Fx, Some(("0.000001", "1000000000")), "intel per rank: the rank is intel over this, rounded down"),
             param("intel_rank_mult", K::Fx, Some(("1", "10")), "each intel rank multiplies the swarm's strength against human ships by this"),
             param("jammer_intel_per_day", K::Fx, Some(("0", "1000000")), "intel the Swarm Jammer (Fringe's capstone project, once complete) removes a day, never below 0"),
-            param("concern_max", K::Fx, Some(("0.000001", "1000000000")), "Earth concern's bar when full: warship output is Earth industry times concern over this"),
+            param("concern_max", K::Fx, Some(("0.000001", "1000000000")), "Earth concern's bar when full: warship output is Earth production times concern over this"),
             param("concern_start", K::Fx, Some(("0", "1")), "the fraction of the bar Earth concern starts at (timeline 1's first scout; a later timeline's first day)"),
             param("concern_per_day", K::Fx, Some(("0", "1000000")), "Earth concern added each day once the bar runs"),
             param("concern_per_rank", K::FxMap, Some(("0", "1000000")), "Earth concern added a day per positive rank of each named ideology axis"),
             param("concern_per_scout_day", K::Fx, Some(("0", "1000000")), "Earth concern each scout alive adds a day"),
-            param("industry_base", K::Fx, Some(("0", "1000000000")), "Earth industry's ship points a year at 2100's start, before multipliers (warship output is industry times concern's fill)"),
-            param("industry_growth", K::Fx, Some(("0", "1000000000")), "ship points a year Earth industry gains each calendar year from 2100, before growth rows (by the calendar: a year's industry is the same in every timeline)"),
+            param("production_base", K::Fx, Some(("0", "1000000000")), "Earth production's ship points a year at 2100's start, before multipliers (warship output is production times concern's fill)"),
+            param("production_growth", K::Fx, Some(("0", "1000000000")), "ship points a year Earth production gains each calendar year from 2100, before growth rows (by the calendar: a year's production is the same in every timeline)"),
             param("fight_seconds_per_day", K::Fx, Some(("0", "86400")), "a calendar day at a scout's point is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second)"),
             param("travel_per_speed", K::Fx, Some(("0.000001", "1000000")), "field units a calendar day per unit of a unit's battle speed"),
         ],
@@ -106,8 +106,8 @@ pub struct Params {
     pub concern_per_day: Fx,
     pub concern_per_rank: BTreeMap<String, Fx>,
     pub concern_per_scout_day: Fx,
-    pub industry_base: Fx,
-    pub industry_growth: Fx,
+    pub production_base: Fx,
+    pub production_growth: Fx,
     pub fight_seconds_per_day: Fx,
     pub travel_per_speed: Fx,
 }
@@ -139,8 +139,8 @@ impl Params {
             concern_per_day: mc.fx("concern_per_day"),
             concern_per_rank: mc.fx_map("concern_per_rank"),
             concern_per_scout_day: mc.fx("concern_per_scout_day"),
-            industry_base: mc.fx("industry_base"),
-            industry_growth: mc.fx("industry_growth"),
+            production_base: mc.fx("production_base"),
+            production_growth: mc.fx("production_growth"),
             fight_seconds_per_day: mc.fx("fight_seconds_per_day"),
             travel_per_speed: mc.fx("travel_per_speed"),
         };
@@ -185,11 +185,11 @@ impl Params {
 /// `concern_start`; timeline 1's waits for its first scout.
 pub fn timeline_start(r: &Rules, t: &mut Timeline) {
     t.swarm = Swarm { next_wave: super::timeline::day_of_year(r, r.p.scouts.first_year), ..Swarm::default() };
-    // Earth industry (255) by the calendar: the timeline's first day's, no growth row yet.
+    // Earth production (255) by the calendar: the timeline's first day's, no growth row yet.
     let p = &r.p.scouts;
-    t.swarm.industry = p.industry_base.saturating_add(p.industry_growth * years(r, t.day));
-    t.swarm.industry_day = t.day;
-    t.swarm.industry_growth = Fx::ONE;
+    t.swarm.production = p.production_base.saturating_add(p.production_growth * years(r, t.day));
+    t.swarm.production_day = t.day;
+    t.swarm.production_growth = Fx::ONE;
     if t.number > 1 {
         start_concern(r, &mut t.swarm, t.day);
     }
@@ -208,12 +208,25 @@ pub fn fill(r: &Rules, sw: &Swarm) -> Fx {
 }
 
 /// Earth concern added a day now: `concern_per_day`, each named axis's positive rank
-/// times its `concern_per_rank`, and `concern_per_scout_day` per scout alive.
+/// times its `concern_per_rank`, and `concern_per_scout_day` per scout alive, the sum × the
+/// talents' `earth_concern_growth_mult` (a retirement's days also × `gap_concern_growth_mult`:
+/// [`day`]).
 pub fn concern_per_day(r: &Rules, g: &GameState, sw: &Swarm) -> Fx {
     concern_terms(r, g, sw).iter().fold(Fx::ZERO, |sum, (_, x)| sum.saturating_add(*x))
+        * crate::modifiers::modifier(r, g, "earth_concern_growth_mult")
 }
 
-/// A term of Earth's concern a day or of its industry a year, for the Space screen's
+/// A talent's Earth concern (Fund Nationalists' `fund_nationalist_concern_add`): added once
+/// its bar runs, never past full.
+pub fn add_concern(r: &Rules, g: &mut GameState, v: Fx) {
+    let Some(t) = g.saga.timeline.as_mut() else { return };
+    if v <= Fx::ZERO || t.swarm.concern_since.is_none() {
+        return;
+    }
+    t.swarm.concern = t.swarm.concern.saturating_add(v).min(r.p.scouts.concern_max);
+}
+
+/// A term of Earth's concern a day or of its production a year, for the Space screen's
 /// breakdowns (250): the rule's one home is here; `concern_per_day` and `points_per_year` sum
 /// these.
 #[derive(Debug, Clone, PartialEq)]
@@ -226,7 +239,7 @@ pub enum Term {
     },
     /// The scouts here (some).
     Scouts(usize),
-    /// Earth industry's growth since 2100 (255) over these calendar years (the growth rows'
+    /// Earth production's growth since 2100 (255) over these calendar years (the growth rows'
     /// multipliers in force through them included in its amount).
     Growth(Fx),
 }
@@ -253,35 +266,35 @@ fn years(r: &Rules, day: u64) -> Fx {
     Fx::from_int(day as i64).mul_ratio(1, r.p.economy.days_per_year)
 }
 
-/// Earth industry a year on calendar day `day` before its level multipliers (255): the
-/// figure banked on `sw.industry_day`, plus `industry_growth` times the growth multiplier in
-/// force since then, a year. So, piecewise, `industry_base + Σ industry_growth × growth
+/// Earth production a year on calendar day `day` before its level multipliers (255): the
+/// figure banked on `sw.production_day`, plus `production_growth` times the growth multiplier in
+/// force since then, a year. So, piecewise, `production_base + Σ production_growth × growth
 /// multiplier × years in each stretch`.
-pub fn industry_before_levels(r: &Rules, sw: &Swarm, day: u64) -> Fx {
-    let since = years(r, day.saturating_sub(sw.industry_day));
-    sw.industry.saturating_add(r.p.scouts.industry_growth * sw.industry_growth * since)
+pub fn production_before_levels(r: &Rules, sw: &Swarm, day: u64) -> Fx {
+    let since = years(r, day.saturating_sub(sw.production_day));
+    sw.production.saturating_add(r.p.scouts.production_growth * sw.production_growth * since)
 }
 
-/// Growth rows (255): when `earth_industry_growth_mult` (`growth`, the product of those
-/// held) differs from the multiplier in force, Earth industry up to day `d` is banked and
+/// Growth rows (255): when `earth_production_growth_mult` (`growth`, the product of those
+/// held) differs from the multiplier in force, Earth production up to day `d` is banked and
 /// the new multiplier runs from `d`. No jump: only the growth from `d` on changes.
 fn sync_growth(r: &Rules, sw: &mut Swarm, growth: Fx, d: u64) {
-    if growth != sw.industry_growth {
-        sw.industry = industry_before_levels(r, sw, d);
-        sw.industry_day = d;
-        sw.industry_growth = growth;
+    if growth != sw.production_growth {
+        sw.production = production_before_levels(r, sw, d);
+        sw.production_day = d;
+        sw.production_growth = growth;
     }
 }
 
-/// The terms of Earth industry a year on day `day` before its level multipliers: the base
+/// The terms of Earth production a year on day `day` before its level multipliers: the base
 /// and the growth over the calendar years since 2100.
-pub fn industry_terms(r: &Rules, sw: &Swarm, day: u64) -> Vec<(Term, Fx)> {
+pub fn production_terms(r: &Rules, sw: &Swarm, day: u64) -> Vec<(Term, Fx)> {
     let p = &r.p.scouts;
-    let growth = industry_before_levels(r, sw, day) - p.industry_base;
-    vec![(Term::Base, p.industry_base), (Term::Growth(years(r, day)), growth)]
+    let growth = production_before_levels(r, sw, day) - p.production_base;
+    vec![(Term::Base, p.production_base), (Term::Growth(years(r, day)), growth)]
 }
 
-/// Earth's warship output a year now: Earth industry (`points_per_year`) times the bar's
+/// Earth's warship output a year now: Earth production (`points_per_year`) times the bar's
 /// fill; nothing before the bar appears.
 pub fn output_per_year(r: &Rules, g: &GameState) -> Fx {
     let Some(t) = g.saga.timeline.as_ref() else { return Fx::ZERO };
@@ -317,12 +330,12 @@ pub fn strength(r: &Rules, rank: u32) -> Fx {
     r.p.scouts.intel_rank_mult.pow_int(i64::from(rank)).unwrap_or(Fx::MAX)
 }
 
-/// Earth industry's ship points a year now, before concern (255): its calendar curve
-/// (`industry_before_levels`) times the level multipliers, `earth_industry_mult` (248:
+/// Earth production's ship points a year now, before concern (255): its calendar curve
+/// (`production_before_levels`) times the level multipliers, `earth_production_mult` (248:
 /// Industry's capstone), at once. 0 with no timeline.
 pub fn points_per_year(r: &Rules, g: &GameState) -> Fx {
     let Some(t) = g.saga.timeline.as_ref() else { return Fx::ZERO };
-    industry_before_levels(r, &t.swarm, t.day) * crate::modifiers::modifier(r, g, "earth_industry_mult")
+    production_before_levels(r, &t.swarm, t.day) * crate::modifiers::modifier(r, g, "earth_production_mult")
 }
 
 /// Earth ship tech (250): the multiplier on human ships' hull and fire, the product of the
@@ -474,12 +487,17 @@ fn wave(r: &Rules, g: &mut GameState, sw: &mut Swarm, d: u64, number: u32) {
     g.note("scouts", &format!("wave_{}_{}", sw.waves, count));
 }
 
+/// Intel one scout adds a day: `intel_per_scout_day` × the talents' `intel_growth_mult`.
+pub fn intel_per_scout(r: &Rules, g: &GameState) -> Fx {
+    r.p.scouts.intel_per_scout_day * crate::modifiers::modifier(r, g, "intel_growth_mult")
+}
+
 /// The swarm's intel after a day's gain with `scouts` alive: each adds
-/// `intel_per_scout_day`, then the Swarm Jammer (248), once built, takes
+/// [`intel_per_scout`], then the Swarm Jammer (248), once built, takes
 /// `jammer_intel_per_day`, never below 0. [`day`]'s rule; the view's daily change too.
 pub fn intel_after_day(r: &Rules, g: &GameState, intel: Fx, scouts: usize) -> Fx {
     let p = &r.p.scouts;
-    let gained = intel.saturating_add(p.intel_per_scout_day.mul_int(scouts as i64));
+    let gained = intel.saturating_add(intel_per_scout(r, g).mul_int(scouts as i64));
     if super::career::flag_set(g, JAMMER_FLAG) {
         (gained - p.jammer_intel_per_day).max(Fx::ZERO)
     } else {
@@ -497,11 +515,12 @@ pub fn escape_days(r: &Rules) -> u64 {
 /// wave that day keeps clear of none of them); a wave if one is due before the arrival;
 /// production; scouts dart; warships pick targets and move; warships fire on their scout
 /// where they meet it; then intel
-/// rises by each scout alive, and Earth concern by its day's growth.
-pub fn day(r: &Rules, g: &mut GameState) {
+/// rises by each scout alive, and Earth concern by its day's growth (`in_gap`: a
+/// retirement's day, when the talents' `gap_concern_growth_mult` applies too).
+pub fn day(r: &Rules, g: &mut GameState, in_gap: bool) {
     let Some(t) = g.saga.timeline.as_ref() else { return };
     let (d, arrival, number) = (t.day, t.arrival, t.number);
-    let growth = crate::modifiers::modifier(r, g, "earth_industry_growth_mult");
+    let growth = crate::modifiers::modifier(r, g, "earth_production_growth_mult");
     sync_growth(r, &mut g.saga.timeline.as_mut().expect("checked").swarm, growth, d);
     let k = points_per_year(r, g);
     let mut sw = std::mem::take(&mut g.saga.timeline.as_mut().expect("checked").swarm);
@@ -531,7 +550,7 @@ pub fn day(r: &Rules, g: &mut GameState) {
         wave(r, g, &mut sw, d, number);
         g.career.flags.insert(SEEN_FLAG.to_string());
     }
-    // Production (250): the day's points (Earth industry times concern's fill) go to the
+    // Production (250): the day's points (Earth production times concern's fill) go to the
     // yards; each ship finished joins the fleet at Earth.
     if sw.concern_since.is_some() {
         sw.points = sw.points.saturating_add((k * fill(r, &sw)).mul_ratio(1, r.p.economy.days_per_year));
@@ -631,7 +650,8 @@ pub fn day(r: &Rules, g: &mut GameState) {
     sw.intel = intel_after_day(r, g, sw.intel, sw.scouts.len());
     // Earth concern rises once its bar runs, never past full, never down.
     if sw.concern_since.is_some() {
-        sw.concern = sw.concern.saturating_add(concern_per_day(r, g, &sw)).min(p.concern_max);
+        let gap = if in_gap { crate::modifiers::modifier(r, g, "gap_concern_growth_mult") } else { Fx::ONE };
+        sw.concern = sw.concern.saturating_add(concern_per_day(r, g, &sw) * gap).min(p.concern_max);
     }
     g.saga.timeline.as_mut().expect("checked").swarm = sw;
 }

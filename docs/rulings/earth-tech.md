@@ -18,7 +18,7 @@ Split from [act2.md](act2.md) in 248, that page near the size margin. The rules 
   again. The project grants about Earth's own passive rate on the other tracks (message 8075:
   the number in content), so Fringe gets roughly the share a track gets from Earth.
 - **Capstones (Matt, Dec 4; 248).** One per track, its last row: hard to reach (a lot of
-  direction) and very powerful. Industry: Earth's industry +50% (ship production). Space: a
+  direction) and very powerful. Industry: Earth production +50% (warships). Space: a
   global project giving humanity one unique supership, **AEGIS**, strong enough to let the
   player do much less elsewhere (placeholder: worth several Dreadnoughts in the battle mock).
   Society: **Unity**, funding one ideology axis no longer lowers the others while held.
@@ -48,8 +48,8 @@ Split from [act2.md](act2.md) in 248, that page near the size margin. The rules 
   still reaches about a third of each track by the arrival) and Fringe's daily project at
   about passive's rate. **The Proving Grounds make 2 a day** (258, was 4; any number 2 or
   more, so it beats a science lab). Unmoved: the funnel (1:1), the record's control
-  half-point and quests 3.1, 3.2 and 4.1. Earth industry no longer comes from track points
-  ([battle.md](battle.md), *Earth industry*), so the fleet moves only through the growth
+  half-point and quests 3.1, 3.2 and 4.1. Earth production no longer comes from track points
+  ([battle.md](battle.md), *Earth production*), so the fleet moves only through the growth
   rows' timing. Why 258 moved it: 255's read had a 20% funnel and 2 Proving Grounds ticking
   two tracks past both ends by timeline 2's arrival, against about half of one track.
 - **Earth Tech control (Matt, 2026-12-04; 246; Long arc tab, Planning timelines).** Each

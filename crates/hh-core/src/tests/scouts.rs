@@ -165,7 +165,7 @@ fn a_retirement_gap_runs_the_scouts_day_by_day() {
     while h.saga.timeline.as_ref().unwrap().day < to {
         crate::modules::earth_tech::gap_day(&r, &mut h);
         h.saga.timeline.as_mut().unwrap().day += 1;
-        scouts::day(&r, &mut h);
+        scouts::day(&r, &mut h, true);
     }
     assert_eq!(g.saga.timeline.as_ref().unwrap().swarm, h.saga.timeline.as_ref().unwrap().swarm);
     assert!(g.saga.timeline.as_ref().unwrap().swarm.intel > Fx::ZERO);
@@ -204,7 +204,7 @@ fn timeline_one_concern_fills_from_the_first_scout() {
     let day = p.concern_per_day + p.concern_per_scout_day;
     assert_eq!(sw.concern, p.concern_max * p.concern_start + day);
     let v = r.view(&g).swarm.into_inner().unwrap();
-    assert_eq!(v.output_per_year, v.points_per_year * v.concern_fill, "output is industry times the fill");
+    assert_eq!(v.output_per_year, v.points_per_year * v.concern_fill, "output is production times the fill");
     assert!(v.output_per_year < v.points_per_year);
     // Full in (max - start) / a day's growth days: about 2.5 years with one scout.
     let full = ((p.concern_max - p.concern_max * p.concern_start) / day).floor_int() as u64 + 1;
@@ -214,7 +214,7 @@ fn timeline_one_concern_fills_from_the_first_scout() {
     assert!(sw.concern < p.concern_max && sw.scouts.len() == 1, "{}", sw.concern);
     calendar_to(&r, &mut g, first + full + 1);
     let v = r.view(&g).swarm.into_inner().unwrap();
-    assert_eq!((v.concern, v.output_per_year), (p.concern_max, v.points_per_year), "full: the whole industry");
+    assert_eq!((v.concern, v.output_per_year), (p.concern_max, v.points_per_year), "full: the whole production");
     // Never falls: full through the rest of the timeline (escapes and losses included).
     let arrival = g.saga.timeline.as_ref().unwrap().arrival;
     calendar_to(&r, &mut g, arrival - 1);
@@ -232,7 +232,7 @@ fn a_later_timeline_builds_from_its_first_day() {
     assert_eq!((t.number, t.day, t.swarm.concern_since), (2, 0, Some(0)), "the bar runs from 2100");
     assert_eq!(t.swarm.concern, p.concern_max * p.concern_start, "back to 10% after the fall");
     // 239: a ship costs three times 238's, so the first comes later than 238's 20 years;
-    // 255: Earth industry starts low in 2100 and grows by the calendar, so later still (the
+    // 255: Earth production starts low in 2100 and grows by the calendar, so later still (the
     // last year before the first wave).
     let years = 59;
     calendar_to(&r, &mut g, years * r.p.economy.days_per_year as u64);
@@ -290,12 +290,12 @@ fn the_arrival_battle_is_the_timelines_fleet_and_intel() {
     assert_eq!((res.outcome.as_str(), res.fingerprint.as_str()), (first.outcome.as_str(), first.fingerprint.as_str()));
 }
 
-/// 236's bar: with the same seed and Earth industry, a timeline with Space's and Industry's
+/// 236's bar: with the same seed and Earth production, a timeline with Space's and Industry's
 /// ships unlocked arrives with fewer Pickets and Cutters, and more types, than one with
 /// nothing unlocked. Production draws each ship (seeded), so the same seed replays.
 #[test]
 fn unlocks_mean_fewer_starter_ships_and_more_types() {
-    // No passive growth, so nothing opens but what each sets (Earth industry is the
+    // No passive growth, so nothing opens but what each sets (Earth production is the
     // calendar's, 255, but for Industry's growth rows).
     let config = super::baseline_with(&[("earth_tech", "passive_per_day", serde_json::json!("0"))]);
     let r = Rules::new(&config).unwrap();
@@ -348,11 +348,11 @@ fn the_draw_favors_cheap_ships() {
     assert!(battle::fleet::draw_weight(cfg, "picket") > battle::fleet::draw_weight(cfg, "dreadnought"));
 }
 
-/// Earth industry (Matt, 255): `industry_base + industry_growth × years since 2100` by the
+/// Earth production (Matt, 255): `production_base + production_growth × years since 2100` by the
 /// calendar, the same in timeline 1 and a later one; a growth row reached steepens it from
 /// that day with no jump.
 #[test]
-fn earth_industry_is_a_calendar_curve_with_growth_rows() {
+fn earth_production_is_a_calendar_curve_with_growth_rows() {
     // No passive growth: no row is reached but what the test sets.
     let config = super::baseline_with(&[("earth_tech", "passive_per_day", serde_json::json!("0"))]);
     let r = Rules::new(&config).unwrap();
@@ -362,7 +362,7 @@ fn earth_industry_is_a_calendar_curve_with_growth_rows() {
     // The curve on the calendar day now, to a millionth a step of rounding.
     let on_curve = |g: &GameState| {
         let day = g.saga.timeline.as_ref().unwrap().day as i64;
-        let want = p.industry_base + p.industry_growth * Fx::from_int(day).mul_ratio(1, dpy);
+        let want = p.production_base + p.production_growth * Fx::from_int(day).mul_ratio(1, dpy);
         (at(g) - want).max(want - at(g)) <= f("0.00001")
     };
     // Timeline 1 starts in 2120 already 20 years along; 2150 is the same in both timelines.
@@ -371,10 +371,10 @@ fn earth_industry_is_a_calendar_curve_with_growth_rows() {
     calendar_to(&r, &mut one, timeline::day_of_year(&r, 2150));
     assert!(on_curve(&one));
     let (mut two, _) = timeline_one(&r, 3);
-    assert_eq!(at(&two), p.industry_base, "a later timeline's first day, 2100");
+    assert_eq!(at(&two), p.production_base, "a later timeline's first day, 2100");
     calendar_to(&r, &mut two, timeline::day_of_year(&r, 2150));
     assert!(on_curve(&two));
-    assert_eq!(at(&two), at(&one), "the same year, the same industry");
+    assert_eq!(at(&two), at(&one), "the same year, the same production");
     // Industrial Policy (a growth row, its multiplier `m`) reached on a day: no jump, then
     // growth × m.
     let row = crate::content::content().earth_tech("industrial_policy").unwrap();
@@ -382,7 +382,9 @@ fn earth_industry_is_a_calendar_curve_with_growth_rows() {
         .effects
         .iter()
         .find_map(|e| match e {
-            crate::content::TechEffect::Modifier { key, value } if key == "earth_industry_growth_mult" => Some(*value),
+            crate::content::TechEffect::Modifier { key, value } if key == "earth_production_growth_mult" => {
+                Some(*value)
+            }
             _ => None,
         })
         .expect("a growth row");
@@ -392,19 +394,19 @@ fn earth_industry_is_a_calendar_curve_with_growth_rows() {
     assert!(crate::modules::earth_tech::held(&two, "industrial_policy"));
     let day_after = at(&two);
     assert!(
-        day_after > before && day_after - before < p.industry_growth.mul_ratio(2, dpy),
+        day_after > before && day_after - before < p.production_growth.mul_ratio(2, dpy),
         "no jump: {before} to {day_after}"
     );
     let from = two.saga.timeline.as_ref().unwrap().day;
     calendar_to(&r, &mut two, from + 10 * dpy as u64);
     let grown = at(&two) - day_after;
-    let want = (p.industry_growth * m).mul_int(10);
+    let want = (p.production_growth * m).mul_int(10);
     assert!((grown - want).max(want - grown) < Fx::ONE, "ten years at {m} × growth: {grown}, want {want}");
     let v = r.view(&two).swarm.into_inner().unwrap();
-    assert_eq!(v.industry_growth_mult, m);
+    assert_eq!(v.production_growth_mult, m);
     assert_eq!(
-        v.industry_parts.iter().fold(Fx::ZERO, |s, x| s + x.amount),
+        v.production_parts.iter().fold(Fx::ZERO, |s, x| s + x.amount),
         at(&two),
-        "the dropdown's parts sum to the industry"
+        "the dropdown's parts sum to the production"
     );
 }

@@ -23,7 +23,9 @@ timeline from day 0. The year lives on the scene row only. A track with `passive
 **Growth: three sources** (Matt, 2026-12-04, [../rulings/act2.md](../rulings/act2.md)). Each
 day's last step (`timeline::tick`, before the calendar moves):
 
-- **Passive:** every open passive track gains `passive_per_day`.
+- **Passive:** every open passive track gains `passive_per_day`. Every point a track gains
+  (passive, Focus, Active, a grant, the gap) is × its Cortex gain key (`society_gain_mult`
+  and its peers, `earth_tech::gain_mult`; [cortex.md](cortex.md), *Effects*).
 - **Focus:** while a passive track is ticked ("checked"), each open passive track gives up
   `focus_share` of its passive, pooled and split evenly across the checked open passive
   tracks (a ticked Fringe takes none of it). `focus_share`
@@ -37,8 +39,9 @@ day's last step (`timeline::tick`, before the calendar moves):
   Fringe's branch project, about the other tracks' passive rate. Earth's own research, like
   passive: not counted as made, and it runs in the retirement gap too.
 - **Active:** the run's `earth_tech_points` stock (the funnel's and the Proving Grounds')
-  times the **Rationalist multiplier**, `1 + rationalist_active_per_rank × positive
-  Rationalist rank` (Active only: passive and Focus are not multiplied), goes to Earth, split
+  times the **Active multiplier**, `1 + rationalist_active_per_rank × positive
+  Rationalist rank` plus the Cortex's `active_per_rank_add` × the positive ranks summed over
+  the axes (Active only: passive and Focus are not multiplied), goes to Earth, split
   evenly across the **targets**: the ticked open tracks, or every open track when none is
   ticked.
 
@@ -56,7 +59,7 @@ timeline's years (timeline 1's from the reveal, a later one's from 2100): about 
 in timeline 1 and 33% in a later one. Every track ends at its capstone (100,000, Fringe's too;
 Matt, 258: 255's 50,000 doubled with every threshold and `passive_per_day`, the Proving
 Grounds halved to 2 a day), keeping the funnel and the quests' Earth Tech made;
-Earth industry no longer reads the tracks ([scouts.md](scouts.md), *Production*). The second ship row of each track (Ranger, Dreadnought, Ark) lies
+Earth production no longer reads the tracks ([scouts.md](scouts.md), *Production*). The second ship row of each track (Ranger, Dreadnought, Ark) lies
 past half the track. Tests:
 `passive_alone_reaches_about_a_third_of_each_track_by_the_arrival`; timeline 1's own fleet at
 its arrival: `tests/arrival_read.rs` (on request, `HH_ARRIVAL_READ`).
@@ -87,10 +90,10 @@ modifier source is the upgrade (`Source::EarthTech`). The calendar day each was 
 for the view, and the timeline it was first reached in (`seen`).
 
 **Capstones** (248): each track's last row, at its end, hard to reach and strong. Industry's
-**Total Mobilization**: `earth_industry_mult` ×1.5 on Earth industry's ship points a year,
+**Total Mobilization**: `earth_production_mult` ×1.5 on Earth production's ship points a year,
 at once (a level multiplier; [scouts.md](scouts.md), *Production*). Industry's two **growth
 rows** (255, placeholders), Industrial Policy and Robotic Shipwrights, each give
-`earth_industry_growth_mult` ×1.25: Earth industry's yearly growth from the day reached, no
+`earth_production_growth_mult` ×1.25: Earth production's yearly growth from the day reached, no
 jump. They sit past passive's third (Matt, message 8310), as does Fire Control, so passive
 alone doesn't reach them: what the player sends (or Focus redirects to a ticked track) does,
 the investment lever on the arrival's waves. Space's **AEGIS Program** and Fringe's **Swarm

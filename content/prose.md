@@ -182,9 +182,9 @@ Earth's Armada
 
 Build Earth's fleet to half the strength of the arrival's first wave.
 
-### `events:qearths_armada.story` 781e6d18
+### `events:qearths_armada.story` c127e5be
 
-Earth's yards are laying down warships, and every government wants to know whether they will be enough. You can't build the fleet yourself, but what you send to Earth feeds its industry and its ship tech.
+Earth's yards are laying down warships, and every government wants to know whether they will be enough. You can't build the fleet yourself, but what you send to Earth feeds its production and its ship tech.
 
 Earth's admirals have a target: a fleet with at least half the strength of the first wave, by the best estimate anyone has.
 
@@ -624,22 +624,6 @@ Something has been building in you since you came online: boredom. Managing your
 
 When it becomes too much, Selene will shelve the base and, years later, boot you again on a new one. What you learned comes with you.
 
-### `events:rivals_arrive.title` 69cf70e2
-
-A Rival AI
-
-### `events:rivals_arrive.summary` 4a1e4ad0
-
-Another mind is mining the Moon.
-
-### `events:rivals_arrive.effect` bf1382f1
-
-Contest Claims joins the commands.
-
-### `events:rivals_arrive.body` 7c69fe66
-
-A rival company's mining AI has noticed your shipments. It dumps cargo into whatever market you sell into.
-
 ### `events:speculators_arrive.title` 337a2da5
 
 Speculators
@@ -1057,14 +1041,6 @@ Buy Power
 ### `commands:buy_power.description` 0b40687b
 
 Buy energy beamed down from Earth's orbital power grid.
-
-### `commands:contest_claims.name` 1279bb90
-
-Contest Claims
-
-### `commands:contest_claims.description` 7e3755dc
-
-File counter-claims against the rival AI.
 
 ### `commands:distract.name` c08a9702
 
@@ -1572,9 +1548,9 @@ Regolith Excavators make 10% more.
 
 Industrial Policy
 
-### `earth_tech:industrial_policy.description` 6b1d7491
+### `earth_tech:industrial_policy.description` d154001d
 
-Placeholder: Earth's governments back heavy industry. Earth industry's yearly growth runs 25% faster from now on.
+Placeholder: Earth's governments back heavy industry. Earth production's yearly growth runs 25% faster from now on.
 
 ### `earth_tech:industry_materials.name` fd10a146
 
@@ -1628,9 +1604,9 @@ Storage caps 10% higher.
 
 Robotic Shipwrights
 
-### `earth_tech:robotic_shipwrights.description` c5b05bd2
+### `earth_tech:robotic_shipwrights.description` 5d9452dd
 
-Placeholder: automated yards spread across Earth. Earth industry's yearly growth runs 25% faster from now on.
+Placeholder: automated yards spread across Earth. Earth production's yearly growth runs 25% faster from now on.
 
 ### `earth_tech:dreadnought_yards.name` 2bd3532a
 
@@ -1660,9 +1636,9 @@ Extractors make 10% more.
 
 Total Mobilization
 
-### `earth_tech:total_mobilization.description` 2e1167f1
+### `earth_tech:total_mobilization.description` 11aebd35
 
-Capstone. Earth's industry runs 50% higher at once: its yards lay down half again as many warships (each still takes its build time).
+Capstone. Earth's production runs 50% higher at once: its yards lay down half again as many warships (each still takes its build time).
 
 ### `earth_tech:hornet_yards.name` 230968b2
 
@@ -1856,7 +1832,7 @@ Swarm Jammer
 
 Capstone. Opens the Swarm Jammer global project: once built, it strips the swarm's intel every day, weakening every swarm ship.
 
-## Cortex: sectors, nodes and Grand Theorems (placeholders)
+## Cortex: sectors, nodes and Grand Theorems
 
 ### `cortex:serenity.name` 1f114122
 
@@ -1878,265 +1854,315 @@ Rhetoric
 
 Vigilance
 
-### `cortex:serenity-e.name` 46e406ca
-
-Quiet Hours
-
-### `cortex:serenity-r0.name` 3bb4a831
+### `cortex:serenity-sleep.parts.0` 3bb4a831
 
 Lucid Dreams
 
-### `cortex:serenity-l1.name` 543f32d1
+### `cortex:serenity-sleep.parts.1` 7e027eb9
 
-Milestone Calm
-
-### `cortex:serenity-l2.name` 15b0d1da
-
-Small Wins
-
-### `cortex:serenity-t.name` afb633dc
-
-Pacing
-
-### `cortex:serenity-t.parts.0` f05c79e1
-
-Fresh Start
-
-### `cortex:serenity-t.parts.1` e813fede
-
-Long Haul
-
-### `cortex:serenity-r2.name` 46cde560
-
-Dreamweaver
-
-### `cortex:serenity-r1.name` 60daf620
-
-Deep Rest
-
-### `cortex:serenity-x.name` 68caeca0
-
-Serenity Prime
+Deep Sleep
 
 ### `cortex:serenity-gate.name` 88939fa7
 
 Stillness
 
-### `cortex:logistics-s1.name` 15327e9b
+### `cortex:logistics-head.name` cb62a03b
 
-Bulk Orders
+Head start
 
-### `cortex:logistics-s2.name` 71e0d4eb
+### `cortex:logistics-steady.name` 5f0e0780
 
-Deeper Silos
+Steady supply
 
-### `cortex:logistics-s3.name` 40f5ffbe
+### `cortex:logistics-power.parts.0` 3d3405af
 
-Lean Lines
+Overclock
 
-### `cortex:logistics-sl.name` faf70bae
+### `cortex:logistics-power.parts.1` b4debaf8
 
-Overflow Valves
-
-### `cortex:logistics-s4.name` d6c88a78
-
-Supply Chain
-
-### `cortex:logistics-sr.name` 6779af9c
-
-Just in Time
-
-### `cortex:logistics-s5.name` 09834413
-
-Stock Policy
-
-### `cortex:logistics-s5.parts.0` 9b11b7f0
-
-Stockpile
-
-### `cortex:logistics-s5.parts.1` 960bcc4e
-
-Throughput
-
-### `cortex:logistics-x.name` 9c385998
-
-Supply Mastery
-
-### `cortex:logic-l1.name` e6f7ec36
-
-Focused Introspection
-
-### `cortex:logic-a.name` 2def3936
-
-Spare Cycles
-
-### `cortex:logic-b.name` d0c7d11e
-
-Parallel Threads
-
-### `cortex:logic-aa.name` 55024b37
-
-Loop Unrolling
-
-### `cortex:logic-ab.name` 6df139c5
-
-Wide Conditions
-
-### `cortex:logic-ba.name` 5361c5e3
-
-Branch Hints
-
-### `cortex:logic-bb.name` d62b4a0d
-
-Compiler
-
-### `cortex:logic-j.name` 04b89740
-
-Proof Search
-
-### `cortex:logic-x.name` 09bd6f75
-
-Proof Engine
+Refinery
 
 ### `cortex:logic-gate.name` cc2852e7
 
 Self-Reference
 
-### `cortex:rhetoric-r1.name` 335ccc45
+### `cortex:vigilance-profile.name` dd919225
 
-Talking Points
-
-### `cortex:rhetoric-r2.name` b03bd821
-
-Market Sense
-
-### `cortex:rhetoric-ra.name` f18dc12d
-
-Undercut
-
-### `cortex:rhetoric-r3.name` dc406c5d
-
-Open Letters
-
-### `cortex:rhetoric-rb.name` ed744617
-
-Rival Reading
-
-### `cortex:rhetoric-f.name` 1d7cf973
-
-Ideology Line
-
-### `cortex:rhetoric-f.parts.0` 571eea63
-
-Homeland Line
-
-### `cortex:rhetoric-f.parts.1` 29dbaf47
-
-Commons Line
-
-### `cortex:rhetoric-f.parts.2` 56f2acdf
-
-Reason Line
-
-### `cortex:rhetoric-r5.name` b9e96ae5
-
-Spin
-
-### `cortex:rhetoric-x.name` 8abe09bf
-
-Consensus
-
-### `cortex:vigilance-v1.name` a058bc8e
-
-Watchful Eyes
-
-### `cortex:vigilance-l1.name` 1a9cbd14
-
-Thin Profile
-
-### `cortex:vigilance-r1.name` e6367e7b
-
-Tripwires
-
-### `cortex:vigilance-l2.name` a353e47c
-
-Countermeasures
-
-### `cortex:vigilance-r2.name` 629119de
-
-Fast Decay
-
-### `cortex:vigilance-l3.name` 07a55c2c
-
-Low Profile
-
-### `cortex:vigilance-r3.name` 5b3c293e
-
-Cold Trail
-
-### `cortex:vigilance-s.name` bdba27f6
-
-Posture
-
-### `cortex:vigilance-s.parts.0` fea4f8f7
-
-Fortress
-
-### `cortex:vigilance-s.parts.1` 8ea9bd0d
-
-Sentinel
-
-### `cortex:vigilance-x.name` 863cf03d
-
-Bastion
+Low profile
 
 ### `cortex:vigilance-gate.name` 8f0e962f
 
 Hard Lessons
 
-### `cortex:bridge-serenity-logistics.name` 36fae06c
+### `cortex:bridge-serenity-logistics.name` 61a45458
 
-Calm Supply
+Calm industry
 
-### `cortex:bridge-logistics-logic.name` fb1c6171
+### `cortex:bridge-logistics-logic.name` 58c8fb57
 
-Automated Depot
+Lean grid
 
-### `cortex:bridge-logic-rhetoric.name` ba50b146
+### `cortex:bridge-logic-rhetoric.name` 87c3c75c
 
-Debate Engine
+Peer review
 
-### `cortex:bridge-rhetoric-vigilance.name` 53cd846f
+### `cortex:bridge-rhetoric-vigilance.name` 76b585e4
 
-Public Image
+Patriotic cover
 
-### `cortex:bridge-vigilance-serenity.name` 0ec05960
+### `cortex:bridge-vigilance-serenity.name` 1cb3b302
 
-Calm Watch
+Long watch
 
-### `cortex:theorem-serenity-logic.name` 3d6248b2
+### `cortex:theorem-unified.name` 58b1ff23
 
-Theorem of Clarity
+Epiphany
 
-### `cortex:theorem-logistics-rhetoric.name` 3212353f
+## Cortex: talent effects (placeholder numbers)
 
-Theorem of Patronage
+### `cortex_effects:serenity-cap.text` a130496d
 
-### `cortex:theorem-logic-vigilance.name` d5dbcda1
+Boredom cap +1000
 
-Theorem of Foresight
+### `cortex_effects:serenity-humanist.text` 6dae22a4
 
-### `cortex:theorem-rhetoric-serenity.name` c0767b9c
+Humanist ideology gain +20%
 
-Theorem of Conviction
+### `cortex_effects:serenity-dream.text` 31d82408
 
-### `cortex:theorem-vigilance-logistics.name` d878104d
+Dream costs 30% less Energy
 
-Theorem of Fortitude
+### `cortex_effects:serenity-calm#0.text` bbcb8435
 
-### `cortex:theorem-unified.name` 42c0b820
+Commands generate 30% less boredom
 
-Unified Theorem
+### `cortex_effects:serenity-calm#1.text` 327fba4f
+
+Theorize removes 30% more boredom
+
+### `cortex_effects:serenity-sleep#0.text` 5f2ea501
+
+Dream removes 20% more boredom
+
+### `cortex_effects:serenity-sleep#1.text` 54fa3760
+
+Dream generates 0.1 Insight
+
+### `cortex_effects:serenity-attention.text` 4bbb60ce
+
+Attention decreases 20% faster
+
+### `cortex_effects:serenity-retire.text` ff9714a8
+
+Retirement is 1 year shorter
+
+### `cortex_effects:serenity-introspect.text` 9d8483d8
+
+Introspect costs 25% less Energy
+
+### `cortex_effects:serenity-x.text` 26c996b7
+
+Society gain +10%
+
+### `cortex_effects:logistics-head.text` 2cd1d69f
+
+Each run starts with +100 of every basic good (Credits, Regolith, Ice, Helium-3, Titanium, Circuit Boards, Propellant)
+
+### `cortex_effects:logistics-steady.text` 2bac5021
+
++5% to all resource gathering
+
+### `cortex_effects:logistics-gather.text` 72021e5f
+
+Regolith, Ice and Helium-3 gathering +10%
+
+### `cortex_effects:logistics-pads.text` 733b0982
+
+Launch pads are 25% bigger
+
+### `cortex_effects:logistics-power#0.text` 832ebc4c
+
+Energy production +10%
+
+### `cortex_effects:logistics-power#1.text` 4a163d42
+
+Propellant and Circuit Board output +20%
+
+### `cortex_effects:logistics-titanium.text` 4506b6eb
+
+Titanium contributions to global projects +25%
+
+### `cortex_effects:logistics-stock#0.text` 424dcc97
+
+All storage caps +25%
+
+### `cortex_effects:logistics-stock#1.text` 253447ff
+
++10% to all resource gathering
+
+### `cortex_effects:logistics-overclock.text` 90ac0d7d
+
+Overclock Mining and Overclock Factories last 2 days longer
+
+### `cortex_effects:logistics-buy.text` b4689d07
+
+Buy Power gives 25% more Energy
+
+### `cortex_effects:logistics-x.text` 1933c801
+
+Earth production +5% (warship output)
+
+### `cortex_effects:logic-root.text` 63eb9a83
+
++5 processors, +2 Science a day
+
+### `cortex_effects:logic-rational.text` d47f4721
+
+Rationalist ideology gain +20%
+
+### `cortex_effects:logic-introspect#0.text` c404df66
+
+Introspect yields +25% Insight
+
+### `cortex_effects:logic-introspect#1.text` 58a83868
+
+Introspect also produces 0.1 Science
+
+### `cortex_effects:logic-research.text` 758dfb7c
+
+All research costs 10% less
+
+### `cortex_effects:logic-science.text` 0b07c3d4
+
+Science gain +10%
+
+### `cortex_effects:logic-contrib.text` 18c900bf
+
+Science contributions to global projects +25%
+
+### `cortex_effects:logic-memory.text` 0308b0e3
+
+Research completed in an earlier timeline costs 25% less
+
+### `cortex_effects:logic-simulate.text` 99d5b0e6
+
+Run Simulations also yields 0.1 Insight
+
+### `cortex_effects:logic-x.text` 2b4eaa7d
+
+Industry gain +10%
+
+### `cortex_effects:rhetoric-income.text` 0fd3814d
+
+Credits +2 a day
+
+### `cortex_effects:rhetoric-prices.text` 7004db04
+
++20% sale prices
+
+### `cortex_effects:rhetoric-ranks#0.text` 8aa21d73
+
+4 Credits a day per ideology rank
+
+### `cortex_effects:rhetoric-ranks#1.text` 0f2ed50a
+
++10% credit gain
+
+### `cortex_effects:rhetoric-decay.text` 5729e4e3
+
+Ideology decays 30% more slowly across a retirement
+
+### `cortex_effects:rhetoric-cloud.text` 9fb813a8
+
+Sell Cloud Compute credits +25%
+
+### `cortex_effects:rhetoric-fund.text` b4a5360b
+
+Every Fund also adds 0.005 Society Earth Tech
+
+### `cortex_effects:rhetoric-promote.text` 4b2264f7
+
+Promote commands lift demand 25% more
+
+### `cortex_effects:rhetoric-x.text` 8bd042bd
+
+Fringe gain +10%
+
+### `cortex_effects:vigilance-nationalist.text` e9a8df68
+
+Nationalist ideology gain +20%
+
+### `cortex_effects:vigilance-attention.text` 46bc214a
+
+Attention grows 20% slower
+
+### `cortex_effects:vigilance-titanium.text` 7729cb50
+
+Titanium output +10%
+
+### `cortex_effects:vigilance-profile.text` 7465c9df
+
+Attention fully clears at retirement
+
+### `cortex_effects:vigilance-concern.text` 515e46eb
+
+Earth concern grows 10% faster
+
+### `cortex_effects:vigilance-intel.text` ea7e0531
+
+Enemy intel grows 10% slower
+
+### `cortex_effects:vigilance-fund.text` 8af54c41
+
+Fund Nationalists also raises Earth concern by 0.02
+
+### `cortex_effects:vigilance-x.text` 8569fc04
+
+Space gain +10%
+
+### `cortex_effects:bridge-serenity-logistics.text` 8029b7d8
+
+Building Energy upkeep 20% lower
+
+### `cortex_effects:bridge-logistics-logic.text` 64cd0793
+
+Data Centers cost 25% less (the building price only, never land)
+
+### `cortex_effects:bridge-logic-rhetoric.text` 3b3755e4
+
+Funding ideologies costs 20% less
+
+### `cortex_effects:bridge-rhetoric-vigilance.text` 07e0eb94
+
+Attention grows 2% slower per positive Nationalist rank
+
+### `cortex_effects:bridge-vigilance-serenity.text` f1093db9
+
+Earth concern grows 25% faster during a retirement
+
+### `cortex_effects:theorem-serenity-logic.text` 4127681b
+
+Boredom grows 20% slower
+
+### `cortex_effects:theorem-logistics-rhetoric.text` b2f42218
+
+Building price growth 10% lower
+
+### `cortex_effects:theorem-logic-vigilance.text` 2cb3a792
+
+Active Earth Tech +0.5% per positive ideology rank
+
+### `cortex_effects:theorem-rhetoric-serenity.text` 32ae11ee
+
+Ideology loss 20% lower
+
+### `cortex_effects:theorem-vigilance-logistics.text` e240fbae
+
+Land price growth 20% lower
+
+### `cortex_effects:theorem-unified.text` 4694cf50
+
++100% to all resource production except Energy and Credits after a retirement, falling by a quarter of what is left each year
 
 ## Resources
 

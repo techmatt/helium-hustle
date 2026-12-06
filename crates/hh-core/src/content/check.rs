@@ -89,6 +89,12 @@ impl Content {
         let modifier = |k: &str| MODIFIER_KEYS.contains(&k);
         let axis = |a: &str| AXES.contains(&a);
         let req = |r: &Requirement| r.ids_ok(self);
+        for x in &self.resources {
+            need(
+                x.output_modifiers.iter().all(|k| modifier(k)),
+                format!("resource {:?}: unknown output modifier", x.id),
+            );
+        }
         for b in &self.buildings {
             let w = format!("building {:?}", b.id);
             for r in b.cost.keys().chain(b.produces.keys()).chain(b.upkeep.keys()) {
@@ -100,6 +106,7 @@ impl Content {
             need(req(&b.requires), format!("{w}: bad requires"));
             need(b.ideology.as_deref().is_none_or(axis), format!("{w}: unknown ideology"));
             need(b.output_modifiers.iter().all(|k| modifier(k)), format!("{w}: unknown modifier"));
+            need(b.cost_modifiers.iter().all(|k| modifier(k)), format!("{w}: unknown cost modifier"));
             need(b.cost_scaling >= Fx::ONE, format!("{w}: cost_scaling below 1"));
             for e in &b.effects {
                 if let BuildingEffect::Grant { resource: r, .. } | BuildingEffect::Store { resource: r, .. } = e {
@@ -118,10 +125,6 @@ impl Content {
             match &c.effect {
                 Some(CommandEffect::Promote { good }) => need(res(good), format!("{w}: unknown good")),
                 Some(CommandEffect::Fund { axis: a }) => need(axis(a), format!("{w}: unknown axis")),
-                Some(CommandEffect::Neutralize { adversary }) => need(
-                    crate::modules::attention::ADVERSARIES.contains(&adversary.as_str()),
-                    format!("{w}: unknown adversary {adversary:?}"),
-                ),
                 Some(CommandEffect::Overclock { target, .. }) => need(
                     self.buildings.iter().any(|b| b.category == *target),
                     format!("{w}: overclock target {target:?} is no building category"),
@@ -463,8 +466,8 @@ impl Content {
 
     /// The Cortex: every node's sector and prerequisites are real, a split has parts and
     /// only a split does, a gate has a beat and no prerequisites, a bridge needs `all`; every
-    /// talent but a gate has exactly one effect, on a known key, and no effect names
-    /// nothing; every theorem names real sectors.
+    /// talent but a gate has exactly one effect row, with text and terms on known keys, and
+    /// no row names nothing; every theorem names real sectors.
     fn check_cortex(&self, need: &mut impl FnMut(bool, String)) {
         let cx = &self.cortex;
         let sector = |s: &str| cx.sectors.iter().any(|x| x.id == s);
@@ -500,8 +503,23 @@ impl Content {
         }
         for e in &cx.effects {
             need(talents.contains(&e.talent), format!("cortex effect {:?}: no such talent", e.talent));
-            need(MODIFIER_KEYS.contains(&e.key.as_str()), format!("cortex effect {:?}: unknown modifier", e.talent));
-            need(e.per_rank > -Fx::ONE, format!("cortex effect {:?}: per_rank at or below -1", e.talent));
+            need(!e.text.is_empty(), format!("cortex effect {:?}: no text", e.talent));
+            need(
+                !e.effects.is_empty() || !e.grant.is_empty(),
+                format!("cortex effect {:?}: no term and no grant", e.talent),
+            );
+            for t in &e.effects {
+                let w = format!("cortex effect {:?} {:?}", e.talent, t.key);
+                let modifier = MODIFIER_KEYS.contains(&t.key.as_str());
+                let talent = crate::modules::cortex::TALENT_KEYS.contains(&t.key.as_str());
+                need(modifier || talent, format!("{w}: unknown key"));
+                need(!modifier || t.per_rank > -Fx::ONE, format!("{w}: a modifier's per_rank at or below -1"));
+                need(!talent || t.per_rank > Fx::ZERO, format!("{w}: a talent key's per_rank at or below 0"));
+                need(
+                    t.decay_per_year.is_none_or(|d| modifier && d > Fx::ZERO && d < Fx::ONE),
+                    format!("{w}: decay_per_year needs a modifier key and a share between 0 and 1"),
+                );
+            }
             need(e.placeholder, format!("cortex effect {:?}: every row is labeled placeholder", e.talent));
             need(
                 e.grant.iter().all(|(r, v)| self.resource(r).is_some() && *v > Fx::ZERO),

@@ -1,9 +1,8 @@
 # Cortex (module `cortex`, variant `placeholder`)
 
-Act 2's talent tree (phase 2's F, 223): Insight, the talent points it earns and the Cortex
-they are spent in. The tree's shape is the mock's (056's grammar); **every talent's effect
-is a placeholder** from one table, so real talents later are a table edit
-([../rulings/cortex.md](../rulings/cortex.md)).
+Act 2's talent tree (phase 2's F, 223; Matt's tree, 266): Insight, the talent points it earns
+and the Cortex they are spent in. Every talent's number is a placeholder; names are only
+those Matt gave ([../rulings/cortex.md](../rulings/cortex.md)).
 
 ## Rules
 
@@ -25,9 +24,12 @@ function of the Insight held: point *n* (0-based) costs `point_base` × `point_g
 Insight held (at most 1,000, fixed in code: far past the tree's ranks). Spending a point
 consumes nothing, so any respec is free (it waits for the retirement: *Switching*).
 
-**The tree** (`content/cortex.json`, rows of `type` sector, node or theorem): five sectors; nodes of kind `node`, `split` (a "Pick
-one" socket: one part lit, switching parts free once owned), `end` (an Axiom at full
-rank), `gate` (a story gate) and `bridge` (between two neighbors, fed by both). A node costs
+**The tree** (`content/cortex.json`, rows of `type` sector, node or theorem): five sectors,
+each branch ending in a capstone; nodes of kind `node`, `split` (a "Pick one" socket, an OR
+block: one part lit, switching parts free once owned), `end` (the capstone: an Axiom at full
+rank), `gate` (a story gate) and `bridge` (between two neighbors, fed by both). A Y split is
+two nodes both takeable, either opening the next. A node, part or Theorem without a `name` is
+unnamed (the view calls it by its effect's text, a pair Theorem by its sectors). A node costs
 one point a rank (`ranks`, 1 by default) and opens from its `req` at full rank: any one, or
 all with `all`; none, from the core. Rank removal is refused while it would leave a node
 without a path to the core through full-rank parents (a least fixed point, so a loop can't
@@ -35,16 +37,59 @@ hold itself up), or while its Axiom pays for a learned Theorem. **Grand Theorems
 Axioms (`axioms`: a pair 2, the Unified 5). **Story gates stay locked**: no rule opens one
 yet, so they grant no Axiom.
 
-**Effects** (`content/cortex_effects.json`, every row `"placeholder": true`): one row per talent (a
-node, a split's part as `node#k`, a Theorem): a modifier key and a signed `per_rank`; a held
-talent is a modifier source × (1 + `per_rank` × its rank) ([README](README.md#modifiers)).
-The keys used: `insight_yield_mult`, `boredom_growth_mult`, `solar_output_mult`,
-`science_output_mult`, `shipment_credit_mult`. A gate has none. A row may add a `grant` a
-rank (a **start-of-run talent**; placeholder: Bulk Orders, +50 credits, regolith, ice and
-titanium): paid at each run's start and when bought, at most once a run per rank
-(`Run.cortex_paid`), so one bought on a timeline's first day works at once. It is added as
-starting credits are (234): no credits earned (best run, credit quests, the timeline record)
-and no production.
+**Effects** (`content/cortex_effects.json`; Matt's tree, 266, every row `"placeholder": true`:
+every number is his placeholder): one row per talent (a node, a split's part as `node#k`, a
+Theorem) with its `text` and its terms, each a key and a `per_rank`. A **modifier key**
+([README](README.md#modifiers)) takes the factor 1 + `per_rank` × rank into `modifier`'s
+product; a **talent key** (`cortex::TALENT_KEYS`) adds `per_rank` × rank to a sum the one rule
+naming it reads (`cortex::bonus`). A term with `decay_per_year` (Epiphany) adds its part
+× `decay_per_year`^(run days ÷ `days_per_year`) in every run once the career has retired,
+nothing before its first retirement. A **growth cut** scales only a curve's step above ×1: a step `s`
+becomes 1 + (`s` − 1) × the key (`economy::cut_step`). A gate has no row. A row may add a
+`grant` a rank (a **start-of-run talent**: Head start): paid at each run's start and when
+bought, at most once a run per rank (`Run.cortex_paid`), so one bought on a timeline's first
+day works at once. It is added as starting credits are (234): no credits earned (best run,
+credit quests, the timeline record) and no production.
+
+| Key | The rule that reads it |
+|---|---|
+| `boredom_cap_add` | added to boredom's cap (`boredom::cap`) |
+| `boredom_growth_mult` | boredom's daily growth ([boredom.md](boredom.md)) |
+| `command_boredom_mult` | a command's boredom when it adds some (`flat_boredom`) |
+| `theorize_relief_mult` | the Rationalist relief's (Theorize's) boredom removed |
+| `dream_relief_mult`, `dream_energy_mult` | Dream's relief; its Energy cost |
+| `introspect_energy_mult` | Introspect's Energy cost |
+| `insight_yield_mult` | Insight a command makes (Introspect's) |
+| `dream_insight_add`, `introspect_science_add`, `run_simulations_insight_add` | an extra output of that command each execution (`programs::flows`), after the yield |
+| `cloud_compute_credit_mult`, `buy_power_energy_mult` | Sell Cloud Compute's credits; Buy Power's Energy (after its `scale_modifier`) |
+| `fund_cost_mult` | every Fund command's costs |
+| `humanist_growth_mult`, `rationalist_growth_mult`, `nationalist_growth_mult` | a Fund's push to its own axis ([ideology.md](ideology.md)) |
+| `ideology_cross_mult` | Fund's loss on the other axes |
+| `ideology_gap_decay_mult` | the retirement's daily ideology loss, 1 − the half-life factor |
+| `fund_society_add` | Society Earth Tech each Fund adds (an open track; not counted as made) |
+| `fund_nationalist_concern_add` | Earth concern each Fund Nationalists adds (once its bar runs) |
+| `credits_per_day`, `science_per_day`, `credits_per_day_per_rank` | produced each day after the buildings (`cortex::day`), the last × the positive ideology ranks summed |
+| `processors_add` | processors beside the buildings' grants (`programs::capacity`, `economy::refresh`) |
+| `gathering_mult`, `raw_gathering_mult`, `titanium_output_mult`, `refined_output_mult`, `energy_output_mult`, `epiphany_output_mult` | buildings' output of a resource whose row lists the key (`output_modifiers` in `resources.json`; `economy::resource_factor`) |
+| `building_energy_upkeep_mult` | buildings' Energy upkeep |
+| `data_center_cost_mult` | the Data Center's price (its `cost_modifiers`; land untouched) |
+| `building_cost_growth_mult`, `land_cost_growth_mult` | a growth cut on each building's `cost_scaling`; on `land_cost_scaling` |
+| `storage_cap_mult` | every cap but Energy's and boredom's ([economy.md](economy.md)) |
+| `pad_capacity_mult` | a pad's cargo when full (`shipments::pad_capacity`) |
+| `shipment_credit_mult`, `credit_income_mult` | launch pay; every credit the rules pay |
+| `promote_lift_mult` | how far Promote lifts demand (`promote_lift`) |
+| `project_titanium_mult`, `project_science_mult` | what a unit contributes to a project: its titanium or science cost ÷ the key |
+| `research_cost_mult`, `research_repeat_cost_mult` | every research cost; the latter for an item bought in an ended timeline (`Saga.researched_before`) |
+| `overclock_days_add` | days an overclock lasts |
+| `retirement_years_cut` | whole years off the retirement's `gap_days` (`career::gap_len`) |
+| `attention_clear_at_retirement` | above 0: the retirement clears every adversary's Attention and count |
+| `attention_decay_mult`, `attention_growth_mult` | Attention's daily fade share; every Attention gain |
+| `attention_cut_per_nationalist_rank` | every Attention gain × (1 − it × the positive Nationalist rank) |
+| `earth_concern_growth_mult`, `gap_concern_growth_mult` | Earth concern a day; on a retirement's days too ([scouts.md](scouts.md)) |
+| `intel_growth_mult` | intel a scout adds a day |
+| `society_gain_mult`, `industry_gain_mult`, `fringe_gain_mult`, `space_gain_mult` | every point that track gains ([earth_tech.md](earth_tech.md)) |
+| `active_per_rank_add` | added to Active's multiplier × the positive ideology ranks summed |
+| `earth_production_mult` | Earth production, the warship points a year |
 
 **Switching** (Matt, 2026-12-03; 224). The career holds the **active** setup (what works)
 and, when they differ, a **build** queued for the next retirement (`Career.cortex_plan`);
@@ -92,8 +137,10 @@ timeline record, [timeline.md](timeline.md)).
 
 ## Content
 
-`content/cortex.json` (5 sectors, 50 nodes, 6 Theorems), `content/cortex_effects.json`; the
+`content/cortex.json` (5 sectors, 52 nodes, 6 Theorems), `content/cortex_effects.json`; the
 `insight` resource, the Introspect command, the Artificial Cognition project and quest 2.2. Fixed in code
-(`cortex.rs`): `insight`, the `introspect` flag, `insight_yield_mult` and the Humanist axis.
+(`cortex.rs`): `insight`, the `introspect` flag, `insight_yield_mult`, the Humanist axis and the
+talent keys; in `programs::flows`, which commands the command keys name; in
+`earth_tech::gain_mult`, the four track keys.
 The web view draws each node from `web/src/ui/cortexLayout.ts` by id (a unit check holds the
 ids to content's).

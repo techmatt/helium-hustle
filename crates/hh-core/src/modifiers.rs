@@ -75,7 +75,7 @@ pub enum Source {
     EarthTech(&'static str),
     /// Buy Power's career scaling from peak production.
     Career,
-    /// A Cortex talent (a node, a split's part `node#k`, a Grand Theorem): placeholder.
+    /// A Cortex talent (a node, a split's part `node#k`, a Grand Theorem).
     Cortex(&'static str),
     /// Insight yield from positive Humanist ranks.
     Humanist,
@@ -132,7 +132,7 @@ fn each_source(r: &Rules, g: &GameState, key: &str, mut f: impl FnMut(Source, Fx
         }
     }
     crate::modules::earth_tech::held_modifiers(g, key, |id, x| f(Source::EarthTech(id), x));
-    crate::modules::cortex::sources(g, key, |id, x| f(Source::Cortex(id), x));
+    crate::modules::cortex::sources(r, g, key, |id, x| f(Source::Cortex(id), x));
     if key == crate::modules::cortex::YIELD_KEY {
         f(Source::Humanist, crate::modules::cortex::humanist_factor(r, g));
     }

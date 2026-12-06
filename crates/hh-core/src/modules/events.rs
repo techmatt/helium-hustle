@@ -115,7 +115,7 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
         Condition::LaunchCredits { amount } => g.run.stats.best_launch >= *amount,
         Condition::TradeCredits { amount } => g.run.stats.trade_credits >= *amount,
         Condition::LaunchCargo { resource, amount } => best_cargo(g, resource) >= *amount,
-        Condition::LaunchFull { resource } => best_cargo(g, resource) >= r.p.shipments.pad_cargo_capacity,
+        Condition::LaunchFull { resource } => best_cargo(g, resource) >= super::shipments::pad_capacity(r, g),
         Condition::ResearchCount { count } => g.run.research.len() >= *count as usize,
         Condition::IdeologyRankEach { rank } => each_axis_best(g) >= *rank,
         Condition::QuietDays { days } => g.run.day + 1 >= g.run.last_order.unwrap_or(0) + *days,
@@ -163,7 +163,7 @@ pub fn progress(r: &Rules, g: &GameState, c: &Condition) -> Option<(Fx, Fx)> {
         Condition::ResearchCount { count } => Some((n(g.run.research.len() as u64), n((*count).into()))),
         Condition::IdeologyRankEach { rank } => Some((Fx::from_int(each_axis_best(g)), Fx::from_int(*rank))),
         Condition::LaunchCargo { resource, amount } => Some((best_cargo(g, resource), *amount)),
-        Condition::LaunchFull { resource } => Some((best_cargo(g, resource), r.p.shipments.pad_cargo_capacity)),
+        Condition::LaunchFull { resource } => Some((best_cargo(g, resource), super::shipments::pad_capacity(r, g))),
         Condition::QuietDays { days } => {
             Some((n((g.run.day + 1).saturating_sub(g.run.last_order.unwrap_or(0))), n(*days)))
         }
