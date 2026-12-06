@@ -27,7 +27,7 @@ implemented: [docs/rules/](docs/rules/README.md).
 | `scenarios/` | Named starting states for the sim and the web debug menu, embedded in `hh-core` ([docs/scenarios.md](docs/scenarios.md)). |
 | `experiments/` | Experiment specs; `results/<item>/` holds an item's write-up and working papers ([docs/experiments.md](docs/experiments.md)). |
 | `scripts/` | Python and node helpers; each one's usage is its `--help` or docstring. Named where they are used: below, CLAUDE.md and `docs/`. |
-| `docs/` | The rules (`rules/`, `rules-history.md`), Matt's rulings (`rulings.md`), the pacing relations (the clocks, boredom and run length: [docs/scaffold.md](docs/scaffold.md); scouts and the arrival: [docs/scaffold-battle.md](docs/scaffold-battle.md)), the design doc's storyline for Acts 1-2 (the Swarm, scenes, persistence, time rules, the beats: [docs/storyline.md](docs/storyline.md)), the saved debug checkpoints and how to regenerate them ([docs/checkpoints.md](docs/checkpoints.md)), the expert sim player's searched strategies ([docs/strategies.md](docs/strategies.md)), the design and the tools; start from [docs/rules/README.md](docs/rules/README.md) or [docs/rulings.md](docs/rulings.md). |
+| `docs/` | The rules (`rules/`, `rules-history.md`), Matt's rulings (`rulings.md`), the pacing relations ([scaffold.md](docs/scaffold.md), [scaffold-battle.md](docs/scaffold-battle.md)), the storyline for Acts 1-2 ([storyline.md](docs/storyline.md)), debug checkpoints ([checkpoints.md](docs/checkpoints.md)), the expert's strategies ([strategies.md](docs/strategies.md)), the design and the tools; start from [docs/rules/README.md](docs/rules/README.md) or [docs/rulings.md](docs/rulings.md). |
 | `reference/` | The Godot snapshot. Never edited. |
 | `art/` | Generated art and picker images, never committed: a link to the main checkout's `art/`, itself a junction into the project's Drive home, `C:\Code\gdrive-sync\helium-hustle\art\`. The shared draw (Codex CLI) and picker scripts: [scripts/art/](scripts/art/README.md), each round's recipe in its item's `experiments/results/<item>/`; a picker is `art/pickers/<round>/manifest.json`. What ships is `web/src/assets/` ([web/README.md](web/README.md), *Theme*). Finished and rejected rounds move to `C:\Code\gdrive-sync\helium-hustle\archive\` at the same relative path. |
 | `out/` | Scratch and run output, git-ignored. |
@@ -55,7 +55,7 @@ cargo run -q --release -p hh-sim -- ladder   # the agent ladder: ~20 s
 cargo build --profile fast -p hh-sim         # a sim player's edit loop: target/fast/hh-sim.exe, ~20 s an edit (release: 50-100 s); never for a committed read
 node web/scripts/build-wasm.mjs              # -> web/src/wasm; ~80 s cold, <1 s when inputs are unchanged
 node scripts/wasm-smoke.mjs                  # native = wasm on that build; ~1 s
-python scripts/warning_checks.py             # warning checks: ~1 s, up to 2 min when parity or balance runs (--help)
+python scripts/warning_checks.py             # warning checks: ~1 s; after a Rust change minutes (release and wasm builds, then parity and balance; --help)
 cd web && npm ci && npm run dev              # the browser UI (web/README.md)
 cd web && npm run wasm && npm test           # the web fast lane, ~1.5 s once web/src/wasm exists; a fresh worktree runs `npm ci` first
 ```
@@ -157,7 +157,7 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   loses a level of backslash escaping, and conductor's hooks refuse heredocs and `sed -i` that
   write files.
 - Never give a cargo build or test a shell `timeout`: killed mid-compile it exits 143 and the
-  next run starts over. `cargo test -p hh-core` compiles in about 2 minutes: run it detached.
+  next run starts over; run a cold build detached (*Build and test*).
 - An agent's Bash `cd` persists into its later calls and into conductor's `start`: use absolute
   paths or `cd` inside one `&&` chain. Conductor's hooks also refuse a shell `sleep` (wait
   with `wait_for`) and a heredoc that writes a file outside `out/`.

@@ -15,8 +15,9 @@
 # with `build launch_pad up to` N (a new pad carries nothing). Loading waits for a little
 # energy; Sell Cloud Compute spends only the energy above half. Then Science (up to 50 while
 # credits allow), the Blueprints (done at once in a run where the Blueprint Archive project
-# already granted them) and Process Telemetry, a retirement once the run has bought nothing
-# for 300 days (before the player's hand backstop), Daydreaming (`dream_protocols`) and
+# already granted them) and Process Telemetry with a retirement once the run has bought
+# nothing for 300 days (both inert today: Process Telemetry is never visible, so the reading
+# stays locked and the player's hand backstop retires), Daydreaming (`dream_protocols`) and
 # dreaming when bored.
 seat: 1=all
 [1]

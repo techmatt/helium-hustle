@@ -1,5 +1,5 @@
 //! `hh-sim odds` (278): an arrival wave's win rate against its strength ratio, the battle
-//! summary's (docs/ui/battle.md, *The battle summary*), on real starts. `collect` plays
+//! summary's (docs/ui/battle-summary.md), on real starts. `collect` plays
 //! skilled careers and keeps every arrival wave each fought (`WaveFight`: its fleet, hulls,
 //! strengths, intel's extra units); `read` replays each start with its fleet scaled to a list
 //! of target ratios (ships dropped or repeated in the fleet's own order, so its mix and hulls

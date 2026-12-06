@@ -14,6 +14,24 @@ import { FieldRenderer } from './battleDraw';
 import { Bar, PanelLine } from './common';
 import { AFTER_END_TICKS, Arrival, Ending, Readouts, SPEEDS, TypeIcon } from './BattleView';
 
+/** The battle's speed buttons and its "fights alone" line, in both layouts. */
+function SpeedControls({ speed, set }: { speed: number; set: (n: number) => void }) {
+  return (
+    <>
+      <div class="xv-seg" role="group" aria-label="Battle speed">
+        {SPEEDS.map((n) => (
+          <button type="button" key={n} data-battle-speed={n} aria-pressed={speed === n} onClick={() => set(n)}>
+            {n}×
+          </button>
+        ))}
+      </div>
+      <span class="muted small">
+        <PanelLine id="arrival.fights_alone" />
+      </span>
+    </>
+  );
+}
+
 /** One wave of the battle at Act 2's arrival (216, 232): it takes over the screen the day
  * the wave was fought, joined at once. It replays the rules' own record of that wave (its
  * start: the fleet with its hulls, the swarm's strength, intel's extra units and the seed,
@@ -202,16 +220,7 @@ export function ArrivalBattle({
               )}
             </div>
           </div>
-          <div class="xv-seg" role="group" aria-label="Battle speed">
-            {SPEEDS.map((n) => (
-              <button type="button" key={n} data-battle-speed={n} aria-pressed={speed === n} onClick={() => setBattleSpeed(n)}>
-                {n}×
-              </button>
-            ))}
-          </div>
-          <span class="muted small">
-            <PanelLine id="arrival.fights_alone" />
-          </span>
+          <SpeedControls speed={speed} set={setBattleSpeed} />
           {!f?.outcome && (
             <button type="button" class="primary" data-testid="arrival-continue" disabled>
               Fighting…
@@ -253,16 +262,7 @@ export function ArrivalBattle({
         <h2>
           {year}: {fight.wave === 1 ? 'the swarm arrives' : `wave ${fight.wave}`}
         </h2>
-        <div class="xv-seg" role="group" aria-label="Battle speed">
-          {SPEEDS.map((n) => (
-            <button type="button" key={n} data-battle-speed={n} aria-pressed={speed === n} onClick={() => setBattleSpeed(n)}>
-              {n}×
-            </button>
-          ))}
-        </div>
-        <span class="muted small">
-          <PanelLine id="arrival.fights_alone" />
-        </span>
+        <SpeedControls speed={speed} set={setBattleSpeed} />
         <button type="button" class="primary" data-testid="arrival-continue" disabled={!f?.outcome} onClick={onDone}>
           Continue
         </button>

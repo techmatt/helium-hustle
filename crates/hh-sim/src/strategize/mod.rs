@@ -7,7 +7,7 @@
 //! saved game gives many futures). The search plays the expert
 //! (`agents::expert_with`) to the end of the run on every search seed under each
 //! candidate strategy and keeps the best by Matt's objective (197, 199, 200;
-//! docs/strategies.md, *The objective*): the run alone first ([`Outcome::key`]), then
+//! docs/strategies-search.md, *The objective*): the run alone first ([`Outcome::key`]), then
 //! its career score ([`career`]).
 //!
 //! Sim tooling: nothing here is a rule, and the player it searches for runs no rollouts.

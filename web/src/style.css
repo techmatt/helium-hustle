@@ -4115,14 +4115,6 @@ button.go:hover:not(:disabled) {
   color: var(--muted);
   font-weight: 400;
 }
-.et-nmeta {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  color: var(--muted);
-}
 .et-seen-in {
   font-size: 10.5px;
   color: var(--muted);

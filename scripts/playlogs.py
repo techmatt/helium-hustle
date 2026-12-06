@@ -4,7 +4,7 @@
 
 DIR defaults to where the web writes play logs, in vite's and warning_checks' order:
 `HH_PLAYLOG_DIR`, else Matt's synced C:\\Code\\gdrive-sync\\helium-hustle\\playlogs, else
-`out/playlogs/` (web/README.md, *Play logs*). Newest first, a Markdown table: the log's file, its rules revision, the
+`out/playlogs/` (web/PLAYLOGS.md). Newest first, a Markdown table: the log's file, its rules revision, the
 checkpoint it began from (`-`: a new game), where it ended (run and day), each run that ended
 in it (run: days, credits earned), the quests completed in it (the last is the furthest) and
 what its last snapshot had paid into each project under way. Reads the lines as written: no

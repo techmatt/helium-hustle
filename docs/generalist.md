@@ -54,7 +54,8 @@ a run plays for rank 5 on its committed axis instead (272, below). At each look:
 - **Idles a glutted maker** (249): one eating a material into goods all at their cap, with
   no pad or Mass Driver room and no building eating them; it eats nothing in the
   starve-nothing count.
-- **Programs:** loads for the goods on hand, a launch; buys of what the target is short
+- **Programs** (plain lines rewritten at each look: it never writes an `if` line nor loads a
+  loadout; those are the hands-off player's): loads for the goods on hand, a launch; buys of what the target is short
   (a waiting pad's fuel first, 249; science last); the best credit command, then the table's
   Introspect. For a rank, Fund takes `fund_share` percent of the processors, paused while it
   saves for a processor. The axis's tool command (Dream, Theorize; 245) runs from `tool_at`%

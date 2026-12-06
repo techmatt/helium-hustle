@@ -21,7 +21,7 @@ mixes: each named mix (SPEC: weights of budget share by type, or `COUNT:` weight
 count) and, unless --no-loo, its leave-one-out variants (the type's budget share spread over
 the others in proportion), at a grid of budgets; B1, B2, B50 as above, and dB50, a
 leave-one-out variant's B50 against its mix's. The default grid steps about 23% a budget:
-confirm a difference under that on a finer grid (docs/experiments.md, *Ship cost reads*).
+confirm a difference under that on a finer grid (docs/experiments-costs.md, *Ship cost reads*).
 
 --fit (singles): the fair cost of each type is ANCHOR x the Picket's geometric mean of n1,
 n2, n50 over the type's (233's rule; the fair Picket's anchor is a ruling default,

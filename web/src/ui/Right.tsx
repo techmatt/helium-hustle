@@ -225,7 +225,7 @@ function Programs({
 
 /** Recent Activity's kinds of line, each a checkbox under the list: [id, label, kinds]. */
 const ACTIVITY_GROUPS: [string, string, string[]][] = [
-  ['shipments', 'Shipments', ['shipment', 'cargo_lost']],
+  ['shipments', 'Shipments', ['shipment', 'cargo_lost']], // cargo_lost: older saves' feeds only (267)
   ['quests', 'Quests', ['quest']],
   ['story', 'Story', ['event']],
   ['research', 'Research', ['research']],

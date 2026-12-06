@@ -26,8 +26,7 @@ Skill: from clicking commands to programs that run whole runs. The chain is 1.1 
 only significant things; 1.a, 1.b and 1.d are side quests that complete beside it, never hold it up,
 and give permanent rewards. A new game can build only Solar Panels and Data Centers. Each chain
 quest's transition is a story modal in the UI (its `story` and `payoff` panels in
-`content/events.json`, Matt's text; no doc copies them; [rules/events.md](rules/events.md),
-*Story modals*). The Opens columns are the design's, by hand; `hh-sim gates` lists what each
+`content/events.json`, Matt's text; no doc copies them; [rules/events-display.md](rules/events-display.md)). The Opens columns are the design's, by hand; `hh-sim gates` lists what each
 quest opens as built (its unlocks, the `requires`, research and projects gated on it). The
 conditions' and rewards' numbers are content's (`content/events.json`).
 

@@ -21,7 +21,9 @@ One committed copy of the art pipeline: `gen.mjs` draws candidates with Codex CL
    slot being picked, the key the candidate. `--crop none` keeps the whole picture (default: the
    16:9 center crop a story slide shows); a row's `current` puts the image in use now first.
 4. **Picks:** Matt's choices are recorded in the item that wires the art, as a `picks.json` of
-   row id to key, e.g. `experiments/results/215_quinn_scenes_wiring/picks.json` (a pick from
+   row id to key (the latest: `experiments/results/275_wire_new_buildings_art/picks.json`;
+   what ships is the files under `web/src/assets/<kind>/`), e.g.
+   `experiments/results/215_quinn_scenes_wiring/picks.json` (a pick from
    another round is written `"<round>:<key>"`).
 
 ## Reference images

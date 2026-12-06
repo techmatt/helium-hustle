@@ -76,7 +76,7 @@ A `percent` of an uncapped resource, an `amount` of land or processors is refuse
 resource (and boredom) is one entry of the list with a **unit toggle**: the editor's number
 box reads `%` (`percent`) or an amount (`amount`), "Propellant < 20%" or "< 20".
 **Researched readings** (`energy_per_day`, `days_since_purchase`) open for good once Process
-Telemetry (research.md) sets its career flag `program_readings` (278): before it, a clause using one is locked (below) and reads nothing. A clause whose reading reads nothing (a cap of 0) is false; an `if` with a
+Telemetry (research.md) sets its career flag `program_readings` (278; never visible today, so in play they stay locked): before it, a clause using one is locked (below) and reads nothing. A clause whose reading reads nothing (a cap of 0) is false; an `if` with a
 researched reading not open is locked (*Locked lines*). The view's `readings` offer the open ones, visible resources only (idle pads once there is
 a pad; `view/programs.rs`). The Resources panel's per-day
 number is the day's rate (`Run.day_net`): production less demand, a brownout's unmet demand
@@ -133,31 +133,7 @@ today's outcomes move with their lines. A body line carries `"indented": true`.
 
 ## Text form
 
-`program_text` (`to_text`, `parse`; wasm `program_text`, `parse_program_text`): the
-Programs view's Text mode and copy/paste import and export, read by the sim's loadout files
-too. One line a program line in the Blocks mode's words (display names, lowercase when
-written), an indent (spaces or a tab) for a body line, `#` for a note, `else` alone on its
-line, a command as `[Nx] <name>`, its repeat count first; a trailing number is always an
-argument (a verb's), so `sell cloud compute 10` is red:
-
-```
-if propellant < 20%
-  10x buy propellant
-else
-  sell cloud compute
-launch pads all
-```
-
-Reading is case-insensitive with any spacing. `20%` is a `percent` reading, `20` an
-`amount`. Each line is checked as `set_program` would: one that doesn't read, or can't stand
-where it is, is **red** and kept as an `unparsed` line (an indent it can't hold stays in its
-text); one that reads but is locked is **amber**; blank lines are dropped. A `#` after a
-statement is red (a comment goes on its own line). **Aliases:** an id for a name
-(`solar_panel`); `≥`, `≤` for `>=`, `<=` (comparisons are symbols only); a count as `NX`, `N×`, `N*` or `N x`; `launch` for `launch pads all`;
-`set pads <good> N` for `up to N`; a program tab (lettered A to E) as `program b`, `tab b`,
-`b`, or by number `program 2`, `p2`, `2`;
-`days since purchase` for `days since a purchase`. Written: `assign processors program B
-<N | all>`, `load <saved program> into program B` (the name keeps its case).
+A program as text (`program_text`: export, parse, the Text view): [programs-text.md](programs-text.md).
 
 ## Params
 

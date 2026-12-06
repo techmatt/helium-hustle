@@ -307,8 +307,7 @@ fn record_launch(r: &Rules, g: &mut GameState, src: &str, good: &str, cargo: Fx,
     super::attention::produce(r, g, src, CREDITS, pay);
     g.run.stats.shipments += 1;
     let full = if cap > Fx::ZERO { (cargo / cap).min(Fx::ONE) } else { Fx::ONE };
-    let sandbox = g.run.sandbox;
-    if let Some(t) = g.saga.timeline.as_mut().filter(|_| !sandbox) {
+    if let Some(t) = g.counted_timeline() {
         t.launches = t.launches.saturating_add(full);
     }
     g.run.stats.best_launch = g.run.stats.best_launch.max(pay);

@@ -1,4 +1,4 @@
-//! The shared modifier framework (docs/rules/README.md, *Modifiers*): a
+//! The shared modifier framework (docs/rules/modifiers.md): a
 //! modifier key's value is the product of every live source naming it
 //! (earned achievements, completed quests' `modifier` unlocks, completed
 //! projects, research done this run, held Earth Tech upgrades, career bonuses, Cortex

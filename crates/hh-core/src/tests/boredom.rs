@@ -171,7 +171,7 @@ fn every_rule_reading_an_ideology_rank_is_accounted_for_in_details() {
         ("cortex.rs", "insight; credits a rank: a Cortex talent's, told on its node (266)"),
         ("dream.rs", "relief: Dream"),
         ("earth_tech.rs", "focus, active (with a Theorem's per-rank part, told on the Cortex, 266)"),
-        ("economy.rs", "price: tagged buildings"),
+        ("economy/buildings.rs", "price: tagged buildings"),
         ("events.rs", "none: quest and project conditions (their cards say the rank)"),
         ("ideology.rs", "the rules themselves"),
         ("programs/interpreter.rs", "relief: Theorize; dream_energy_only"),

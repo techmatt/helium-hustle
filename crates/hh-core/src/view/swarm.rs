@@ -216,7 +216,9 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         scouts::Term::Base => base.to_string(),
         scouts::Term::Rank { axis, rank } => format!("{} rank {rank}", capital(&axis)),
         scouts::Term::Scouts(n) => format!("{n} {} here", if n == 1 { "scout" } else { "scouts" }),
-        scouts::Term::Growth(years) => format!("{} years' growth since 2100", years.floor_int()),
+        scouts::Term::Growth(years) => {
+            format!("{} years' growth since {}", years.floor_int(), r.p.timeline.start_year)
+        }
     };
     let mut concern_parts: Vec<PartView> = scouts::concern_terms(r, g, sw)
         .into_iter()

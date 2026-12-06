@@ -261,16 +261,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     match sub.as_str() {
         "play" => {
             let ships = fleet_ships(&rules, &o, None)?;
-            let start = BattleStart {
-                ships,
-                combat_strength: o.cs,
-                swarm_strength: Fx::ONE,
-                seed: o.seed,
-                hull: Vec::new(),
-                wave: 0,
-                extra: Vec::new(),
-                fortune: Fx::ONE,
-            };
+            let start = BattleStart::mock(ships, o.cs, o.seed);
             let p = play_one(&rules, &start).map_err(Fail::Usage)?;
             if o.json {
                 return Ok(serde_json::to_string(&p.result).expect("serializable") + "\n");
@@ -349,20 +340,7 @@ fn sweep(rules: &Rules, o: &Opts) -> Result<String, Fail> {
     for (m, mix) in mixes.iter().enumerate() {
         let ships = fleet_ships(rules, o, mix.as_ref())?;
         // Unknown ship types are a usage error here, not a panic in a worker.
-        new_battle(
-            rules,
-            &BattleStart {
-                ships: ships.clone(),
-                combat_strength: o.cs,
-                swarm_strength: Fx::ONE,
-                seed: o.first_seed,
-                hull: Vec::new(),
-                wave: 0,
-                extra: Vec::new(),
-                fortune: Fx::ONE,
-            },
-        )
-        .map_err(Fail::Usage)?;
+        new_battle(rules, &BattleStart::mock(ships.clone(), o.cs, o.first_seed)).map_err(Fail::Usage)?;
         for s in 0..o.seeds {
             jobs.push((m, o.first_seed + s, ships.clone()));
         }
@@ -380,16 +358,7 @@ fn sweep(rules: &Rules, o: &Opts) -> Result<String, Fail> {
                         .into_iter()
                         .map(|(m, seed, ships)| {
                             let t0 = std::time::Instant::now();
-                            let start = BattleStart {
-                                ships,
-                                combat_strength: o.cs,
-                                swarm_strength: Fx::ONE,
-                                seed,
-                                hull: Vec::new(),
-                                wave: 0,
-                                extra: Vec::new(),
-                                fortune: Fx::ONE,
-                            };
+                            let start = BattleStart::mock(ships, o.cs, seed);
                             let p = play_one(rules, &start).expect("ships checked");
                             (m, seed, p, t0.elapsed().as_secs_f64() * 1e3)
                         })
@@ -520,14 +489,11 @@ fn arrival_run(rules: &Rules, game: &hh_core::Rules, ships: &[String], rank: u32
     let mut left_by_wave = Vec::new();
     for wave in 1..=waves {
         let start = BattleStart {
-            ships: kinds.clone(),
             hull: hull.clone(),
-            combat_strength: rules.cfg.warships.combat_strength,
             swarm_strength: scouts::strength(game, rank),
-            seed: arrival::wave_seed(seed, 1, wave),
             wave,
             extra: arrival::extra(game, rank),
-            fortune: Fx::ONE,
+            ..BattleStart::mock(kinds.clone(), rules.cfg.warships.combat_strength, arrival::wave_seed(seed, 1, wave))
         };
         let p = play_one(rules, &start).expect("ships checked");
         firing_ticks += p.firing_ticks;

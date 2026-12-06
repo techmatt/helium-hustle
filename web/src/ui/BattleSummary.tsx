@@ -3,7 +3,7 @@
 // computes every number (hh-core `view::battle_summary`); this only words them. The lines
 // on what built the fleet come from the swarm view of the battle's day (`behind`): the live
 // one after a wave beaten, the fallen timeline's last day behind a fall.
-// Spec: docs/ui/battle.md, *The battle summary*.
+// Spec: docs/ui/battle-summary.md.
 
 import type { BattleSummary, Fx, Part, SwarmView, WaveFight } from '../engine';
 import { mult, num } from '../format';

@@ -1,4 +1,4 @@
-//! The battle summary after an arrival wave (273; docs/ui/battle.md, *The battle summary*):
+//! The battle summary after an arrival wave (273; docs/ui/battle-summary.md):
 //! each side's combined strength as the wave began, the multipliers behind it and, for a
 //! loss, the likely cause. Display only: it reads a fight's record (`WaveFight`, its
 //! `BattleStart`) with the fleet-strength estimate of docs/rules/arrival.md (*Fleet

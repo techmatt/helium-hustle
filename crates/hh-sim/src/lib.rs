@@ -49,13 +49,14 @@ pub const USAGE: &str = "usage:
   hh-sim run [--config F] [--seed S] [--ticks N] [--policy P] [--scenario NAME | --scenario-file F] [--save F] [--json]
   hh-sim replay [--summary] RECORD.json...   --summary: each end state as `run` prints it
   hh-sim show [--config F]
-  hh-sim scenarios
+  hh-sim scenarios                                 the embedded scenarios (docs/scenarios.md): name and description
   hh-sim gates                                     what each quest opens (unlocks, requires, research shown, projects, Earth techs)
   hh-sim golden
   hh-sim battle play|fleet|sweep|arrival ...        the space battle (209, hh-core's `battle`): `hh-sim battle help` for its options
   hh-sim timelines [--seed S] [--timelines N] [--player P] [options]   a career through N timelines (216): `hh-sim timelines help`
   hh-sim late-row --row ROW --building B [options]   a late Earth Tech row's building from a timeline's start, buying against barring (277): `hh-sim late-row help`
   hh-sim cortex-read [--seed S] [--days D] [--player P]   each Cortex talent's effect on a played state (266): `hh-sim cortex-read help`
+  hh-sim odds collect|read ...                     an arrival wave's win rate against its strength ratio (278): `hh-sim odds` for its options
   hh-sim params [--config F] [--write]             each module's param table from the registry (--write: into docs/rules/)
   hh-sim objectives SCENARIO.json [--config F] [--seed S] [--ticks N]
   hh-sim ladder [SPEC.json] [GRID]                 the agent ladder in game time (default experiments/ladder.json)

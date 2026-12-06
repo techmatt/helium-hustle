@@ -120,8 +120,8 @@ pub struct WaveFight {
     pub levers: Option<FightLevers>,
 }
 
-/// Earth's production-side levers on a fight's day (278, docs/ui/battle.md, *The battle
-/// summary*): each now and the most this timeline could still reach (`scouts::levers`).
+/// Earth's production-side levers on a fight's day (278,
+/// docs/ui/battle-summary.md): each now and the most this timeline could still reach (`scouts::levers`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct FightLevers {

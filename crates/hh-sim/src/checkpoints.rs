@@ -252,7 +252,7 @@ struct Played {
 
 /// One career of the skilled player on `seed`.
 fn career(spec: &Spec, seed: u64, root: &Path) -> Result<Played, String> {
-    let config = hh_core::Config::from_json(&crate::read_text(&at(root, BASELINE))?)?;
+    let config = baseline(root)?;
     let player = crate::vs::skilled_player();
     let agent_spec = agents::named(&player).1;
     let mut s = Session::new(&config, seed, None)?;
@@ -278,6 +278,11 @@ fn career(spec: &Spec, seed: u64, root: &Path) -> Result<Played, String> {
 /// `rel` under `root`, as a string.
 fn at(root: &Path, rel: &str) -> String {
     root.join(rel).to_string_lossy().into_owned()
+}
+
+/// The baseline config under `root`: what checkpoints are made, checked and replayed on.
+fn baseline(root: &Path) -> Result<hh_core::Config, String> {
+    hh_core::Config::from_json(&crate::read_text(&at(root, BASELINE))?)
 }
 
 /// The sources that decide the skilled player's (the generalist's) play, compiled in (273):
@@ -314,7 +319,7 @@ pub fn player_code() -> String {
 pub fn stale(root: &Path) -> Result<Option<String>, String> {
     let index: Vec<serde_json::Value> =
         serde_json::from_str(&crate::read_text(&at(root, &format!("{DIR}/index.json")))?).map_err(|e| e.to_string())?;
-    let hash = hh_core::Config::from_json(&crate::read_text(&at(root, BASELINE))?)?.hash();
+    let hash = baseline(root)?.hash();
     let player = crate::vs::skilled_player();
     let player = agents::named(&player).1;
     let code = player_code();
@@ -405,9 +410,7 @@ fn make(args: &[String]) -> Result<String, Fail> {
         let rec = Record {
             actions: c.actions.clone(),
             ticks: c.tick,
-            ..Session::new(&hh_core::Config::from_json(&read(&at(&root, BASELINE))?).map_err(Fail::Usage)?, seed, None)
-                .map_err(Fail::Usage)?
-                .record()
+            ..Session::new(&baseline(&root).map_err(Fail::Usage)?, seed, None).map_err(Fail::Usage)?.record()
         };
         let (g, _) = rec.replay().map_err(|e| Fail::Check(format!("{}: replay failed: {e}", c.id)))?;
         if g.to_json() != c.state {

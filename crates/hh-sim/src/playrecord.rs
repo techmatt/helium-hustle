@@ -1,5 +1,5 @@
 //! The play record (Matt, 2026-11-27): what a career did, written into its play log as
-//! it plays (web/README.md, *Play logs*), so a log stays readable after the rules
+//! it plays (web/PLAYLOGS.md), so a log stays readable after the rules
 //! change. Nothing in it is recomputed later: `hh-sim vs-human --skilled` reads it
 //! instead of replaying ([`PlayRecord`]).
 //!

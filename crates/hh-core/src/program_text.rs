@@ -1,5 +1,5 @@
 //! A program as text, the text editor's form and its copy/paste import and
-//! export (docs/rules/programs.md, *Text form*): one line a program line,
+//! export (docs/rules/programs-text.md): one line a program line,
 //! the words the block editor shows, an indented line in the body of the `if`
 //! or `else` above, `#` a note line. Reading is case-insensitive with flexible spacing,
 //! and takes the aliases listed there; writing gives one canonical form, so

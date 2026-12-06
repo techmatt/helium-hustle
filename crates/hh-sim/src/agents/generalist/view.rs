@@ -165,7 +165,7 @@ pub(super) fn per_unit(v: &View, b: &BuildingView, res: &str) -> Fx {
 
 /// The energy a step of the programs costs, at most (the credit command's).
 pub(super) fn step_energy(v: &View) -> Fx {
-    earner(v).and_then(|e| content().command(e)).and_then(|c| c.costs.get("energy").copied()).unwrap_or(Fx::ZERO)
+    earner_cmd(v).and_then(|c| c.costs.get("energy").copied()).unwrap_or(Fx::ZERO)
 }
 
 /// Each input's supply and use a day (content rates of owned buildings; energy also
@@ -192,8 +192,7 @@ pub(super) fn flows(v: &View) -> BTreeMap<&str, (Fx, Fx)> {
     }
     // The credit command's other inputs, a step a processor a day. (Every processor, Fund's
     // too: an overcount once an earner has a non-energy input; none has today, 222.)
-    for (r, x) in earner(v)
-        .and_then(|e| content().command(e))
+    for (r, x) in earner_cmd(v)
         .map(|c| c.costs.iter().filter(|(r, _)| *r != "energy" && *r != "credits").collect::<Vec<_>>())
         .unwrap_or_default()
     {
@@ -264,7 +263,7 @@ pub(super) fn buy_instead(v: &View, res: &str) -> bool {
     }
     let Some(m) = cheapest_maker(v, res).and_then(|m| v.building(&m)) else { return false };
     let per_day = m.produces.get(res).copied().unwrap_or(Fx::ZERO);
-    let step = earner(v).and_then(|e| content().command(e)).and_then(|c| c.produces.get("credits").copied());
+    let step = earner_cmd(v).and_then(|c| c.produces.get("credits").copied());
     let a_unit = unit_price(res) + step.unwrap_or(Fx::ZERO);
     Generalist::worth(v, m) > (per_day * a_unit).mul_int(BUY_DAYS)
 }
@@ -320,6 +319,7 @@ pub(super) fn resolve<'a>(v: &'a View, id: &'a str) -> &'a str {
                 .filter(|x| {
                     x.unlocked
                         && !x.at_limit
+                        && !cases::never(x.id)
                         && reachable(v, x)
                         && x.produces.get(res.as_str()).is_some_and(|e| *e > Fx::ZERO)
                 })
@@ -466,6 +466,11 @@ pub(super) fn chain_maker(v: &View, res: &str) -> Option<String> {
     m.cost.keys().filter(|r| *r != "credits").find_map(|r| cheapest_maker(v, r).filter(|_| !owns_maker(v, r)))
 }
 
+/// [`earner`]'s content row.
+pub(super) fn earner_cmd(v: &View) -> Option<&'static hh_core::content::Command> {
+    earner(v).and_then(|e| content().command(e))
+}
+
 /// The best credit command it can run: makes credits alone, no effect; the most credits
 /// a step less its non-energy costs at their prices.
 pub(super) fn earner(v: &View) -> Option<&'static str> {
@@ -499,7 +504,7 @@ pub(super) fn dream_pays(v: &View, dream: &str) -> bool {
             .fold(Fx::ZERO, |a, (r, n)| a + if r == "energy" { n.mul_int(ENERGY_VALUE) } else { *n * unit_price(r) })
     });
     let worth = (-command_boredom(v, dream)) * price - cost;
-    let earn = earner(v).and_then(|e| content().command(e)).map_or(Fx::ZERO, |c| step_worth(v, c, price));
+    let earn = earner_cmd(v).map_or(Fx::ZERO, |c| step_worth(v, c, price));
     worth > earn.max(Fx::ZERO)
 }
 

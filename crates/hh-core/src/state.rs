@@ -278,8 +278,9 @@ pub struct Activity {
     /// speculators splashed onto the other goods in all),
     /// `rival_dump` (id: the rival), `adversary_arrived` / `adversary_left` /
     /// `adversary_driven_out` (id: the adversary, quantity: its count after), `event` (a one-off event),
-    /// `cargo_lost` (id: the good, quantity: lost, amount: the pad's 1-based
-    /// number: cargo a switch returned past the stockpile's cap), and the
+    /// `cargo_lost` (older saves only: nothing emits it since 267, when a switch's
+    /// returned cargo began passing the cap; id: the good, quantity: lost, amount: the
+    /// pad's 1-based number), and the
     /// career log's kinds but the retirements ([`LogEntry::kind`]; `unlock`: a
     /// career first, id the flag it set).
     pub kind: String,
@@ -647,6 +648,17 @@ impl GameState {
         self.rng.get_mut(purpose).unwrap_or_else(|| panic!("rng purpose {purpose:?} not declared by any module"))
     }
 
+    /// The timeline, when today counts toward its records: none before the reveal, and
+    /// none in Sandbox (`cheat.rs`). The one home for what Sandbox keeps off the timeline's
+    /// tallies (credits earned, a Fund's investment, launches).
+    pub fn counted_timeline(&mut self) -> Option<&mut Timeline> {
+        if self.run.sandbox {
+            None
+        } else {
+            self.saga.timeline.as_mut()
+        }
+    }
+
     /// Adds to a resource (`Fx` saturates rather than overflow in a very long game).
     pub(crate) fn add(&mut self, resource: &str, v: Fx) {
         let a = self.run.resources.entry(resource.to_string()).or_insert(Fx::ZERO);
@@ -715,9 +727,8 @@ impl GameState {
         *s = s.saturating_add(v);
         if resource == crate::modules::economy::CREDITS {
             self.run.stats.credits_earned = self.run.stats.credits_earned.saturating_add(v);
-            // The timeline's credits record counts nothing made in Sandbox (`cheat.rs`).
-            let counts = !self.run.sandbox;
-            if let Some(t) = self.saga.timeline.as_mut().filter(|_| counts) {
+            // The timeline's credits record counts nothing made in Sandbox.
+            if let Some(t) = self.counted_timeline() {
                 t.credits_earned = t.credits_earned.saturating_add(v);
             }
         }

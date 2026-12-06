@@ -45,7 +45,7 @@ pub(crate) const FILES: &[(&str, &str)] = &[
     ("cortex_effects.json", include_str!("../../../content/cortex_effects.json")),
 ];
 
-/// The modifier keys rewards may name (docs/rules/README.md, *Modifiers*).
+/// The modifier keys rewards may name (docs/rules/modifiers.md).
 pub const MODIFIER_KEYS: &[&str] = &[
     "extractor_output_mult",
     "excavator_output_mult",
@@ -74,7 +74,7 @@ pub const MODIFIER_KEYS: &[&str] = &[
     // 250: Earth ship tech, human ships' hull and fire (Aerospace track rows).
     "warship_strength_mult",
     // 266: the Cortex's talents (docs/rules/cortex.md, *Effects*; each key's one rule is
-    // named in docs/rules/README.md, *Modifiers*).
+    // named in docs/rules/modifiers.md).
     "humanist_growth_mult",
     "rationalist_growth_mult",
     "dream_energy_mult",
@@ -112,7 +112,7 @@ pub const MODIFIER_KEYS: &[&str] = &[
     "building_cost_growth_mult",
     "land_cost_growth_mult",
     // 271: Matt's Earth Tech grid (docs/rules/earth_tech_rows.md; each key's one rule is
-    // named in docs/rules/README.md, *Modifiers*).
+    // named in docs/rules/modifiers.md).
     "buy_power_cost_mult",
     "run_simulations_credit_mult",
     "dream_he3_mult",
@@ -802,8 +802,8 @@ pub struct Event {
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub body: String,
     /// A quest's story (every quest has one), shown when it becomes active (a side quest's
-    /// in its popup); a `once` one-off's, shown when it fires (UI only; docs/rules/events.md,
-    /// *Story modals*). One text: panels split by a line holding only `--` ([`panels`]),
+    /// in its popup); a `once` one-off's, shown when it fires (UI only;
+    /// docs/rules/events-display.md). One text: panels split by a line holding only `--` ([`panels`]),
     /// paragraphs inside a panel kept.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub story: String,
@@ -813,7 +813,7 @@ pub struct Event {
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub payoff: String,
     /// A quest's picture (display only, never read by a rule): the stem of a file in
-    /// the web client's `src/assets/quests/` (docs/rules/events.md, *Story modals*).
+    /// the web client's `src/assets/quests/` (docs/rules/events-display.md).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub picture: Option<String>,
     /// Applied once a career, the first time the quest becomes active

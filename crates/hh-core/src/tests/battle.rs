@@ -29,16 +29,7 @@ fn first_ships(r: &Rules, types: &[String], n: usize) -> Vec<String> {
 }
 
 fn start(ships: Vec<String>, seed: u64) -> BattleStart {
-    BattleStart {
-        ships,
-        hull: Vec::new(),
-        combat_strength: Fx::ONE,
-        swarm_strength: Fx::ONE,
-        seed,
-        wave: 0,
-        extra: Vec::new(),
-        fortune: Fx::ONE,
-    }
+    BattleStart::mock(ships, Fx::ONE, seed)
 }
 
 #[test]
@@ -565,14 +556,11 @@ fn the_grid_plays_as_the_scan() {
             Vec::new()
         };
         let s = BattleStart {
-            ships,
             hull,
-            combat_strength: Fx::from_int(cs),
             swarm_strength: Fx::from_int(ss),
-            seed,
             wave,
             extra,
-            fortune: Fx::ONE,
+            ..BattleStart::mock(ships, Fx::from_int(cs), seed)
         };
         ticks += same_with_and_without_grid(&r, new_battle(&r, &s).unwrap(), &format!("{n} ships, seed {seed}"));
     }

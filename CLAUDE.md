@@ -57,19 +57,20 @@ Locked by Matt: changing any of these is his decision, not an implementation det
 - **Docs state the current game.** An item updates the current text in place: no per-item
   history sections ("NNN's changes"), no archive files. History is git and the item's write-up
   under `experiments/results/<item>/`.
-- **Each doc stays under 14,336 B** (15 KB less a 1 KB margin): README, CLAUDE.md, web/README,
-  web/TESTING and every page under `docs/`. `wc -c` a page before adding to it. An item that
+- **Each doc stays under 14,336 B** (15 KB less a 1 KB margin): README, CLAUDE.md, every
+  `web/*.md` and every page under `docs/`. `wc -c` a page before adding to it. An item that
   fills a page trims it first, cutting what the code or a generated table already says, or
   splits a whole topic off into a sibling page both link (as `scaffold-battle.md`,
   `simulator-humans.md`; `rules-history.md` by its header's rule), never moving text to an
-  archive. Then fix every link and `file.md, *Section*` reference to the moved text.
+  archive. Then fix every link and `file.md, *Section*` reference to the moved text (or leave
+  the heading behind as a one-line stub that links on, so the old references still land).
 - **Every rules change** updates the `docs/rules/` files it touches and adds its row to
   `docs/rules-history.md` (revision, what changed, why) in the same commit.
 - **A change to a clock or a boredom or pacing rule** (run, gap, timeline, boredom growth, cap
   or relief) updates the relations in `docs/scaffold.md` in the same commit; a scout, fleet or
   arrival rule, those in `docs/scaffold-battle.md`.
 - **Facts learned while working go in the page for their area**, never only in a report: build,
-  test and this machine in `README.md`; a read's cost and recipe in `docs/experiments.md`.
+  test and this machine in `README.md`; a read's cost and recipe in `docs/experiments-costs.md`.
 
 ## Working rules
 
@@ -81,8 +82,8 @@ Locked by Matt: changing any of these is his decision, not an implementation det
   --all-targets` clean. Commands, times and a fresh worktree's first steps: README, *Build and
   test*.
 - **Heavy reads only on request** (a bug hunt, or the prompt asks), never as routine: a full
-  `npm run qa`, e2e, balance reads (`hh-sim balance`, ladders, before/after reads) and other
-  sweeps. A before/after read (against main, another commit, or new rules with old agents)
+  `npm run qa`, e2e, balance reads (`hh-sim balance` beyond the warning check's, ladders,
+  before/after reads) and other sweeps. A before/after read (against main, another commit, or new rules with old agents)
   builds its other side with `python scripts/baseline.py` (docs/experiments.md, *Reads against
   another revision*).
 - **Background any step over ~30 seconds** (builds, tests, sims, servers) and wait on the real

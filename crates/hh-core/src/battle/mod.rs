@@ -179,6 +179,22 @@ fn one() -> Fx {
 }
 
 impl BattleStart {
+    /// A start outside the game (the mock, the sweeps, tests): every ship whole, the swarm
+    /// at strength 1, every wave in turn, no intel extras, fortune 1. The game's own start
+    /// (`arrival`) sets every field itself; others override fields with `..`.
+    pub fn mock(ships: Vec<String>, combat_strength: Fx, seed: u64) -> Self {
+        BattleStart {
+            ships,
+            hull: Vec::new(),
+            combat_strength,
+            swarm_strength: Fx::ONE,
+            seed,
+            wave: 0,
+            extra: Vec::new(),
+            fortune: Fx::ONE,
+        }
+    }
+
     /// The swarm's strength in play: its intel's, divided by the fight's fortune.
     pub fn swarm_in_play(&self) -> Fx {
         if self.fortune > Fx::ZERO {
@@ -499,7 +515,6 @@ fn seen2(rules: &Rules, me: &Unit, v: &Unit) -> i128 {
 }
 
 /// The targets ability `ab` of unit `i` hits this tick, best first (none: it holds its shot).
-#[allow(clippy::too_many_arguments)]
 fn pick(rules: &Rules, units: &[Unit], i: usize, ab: &Ability, dmg: &[Fx], heal: &[Fx], near: Near) -> Vec<usize> {
     let me = &units[i];
     let reach2 = ab.reach.sq();

@@ -95,7 +95,9 @@ export interface SummaryBase {
 }
 
 /** A fall (216) on screen: the battle at the arrival, then the fall's story pages, then the
- * timeline summary; the clock is held throughout. */
+ * timeline summary; the clock is held throughout. `summary` is the engine's
+ * `saga.last_end` (kept in the save); the screen behind it is the fallen timeline's last day
+ * (`backdrop`, set where `refresh` detects a fall). */
 export interface Fall {
   phase: 'battle' | 'story' | 'summary';
   summary: EndSummary;

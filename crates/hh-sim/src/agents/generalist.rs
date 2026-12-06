@@ -365,10 +365,7 @@ impl Generalist {
         if grants(b.id) {
             // A step a processor it grants (272: the Superconductive Data Center's 3 were
             // valued as one).
-            let step = earner(v)
-                .and_then(|e| content().command(e))
-                .and_then(|c| c.produces.get("credits").copied())
-                .unwrap_or(Fx::ZERO);
+            let step = earner_cmd(v).and_then(|c| c.produces.get("credits").copied()).unwrap_or(Fx::ZERO);
             g += step * granted(b.id);
         }
         g

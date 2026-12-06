@@ -139,11 +139,16 @@ export function dateText(day: number, daysPerYear: number): string {
   return `Year ${Math.floor(d / daysPerYear) + 1}, day ${(d % daysPerYear) + 1}`;
 }
 
+/** The calendar year of a timeline's calendar day (0: `startYear`'s first day). */
+export function yearOf(calendarDay: number, startYear: number, daysPerYear: number): number {
+  return startYear + Math.floor(Math.max(0, Math.floor(calendarDay)) / daysPerYear);
+}
+
 /** Act 2's calendar date (Matt, Dec 3; 234): the calendar year and the day within it,
  * "2134, day 40", from the timeline's calendar day (0: `startYear`'s first day). */
 export function calendarDateText(calendarDay: number, startYear: number, daysPerYear: number): string {
   const d = Math.max(0, Math.floor(calendarDay));
-  return `${startYear + Math.floor(d / daysPerYear)}, day ${(d % daysPerYear) + 1}`;
+  return `${yearOf(d, startYear, daysPerYear)}, day ${(d % daysPerYear) + 1}`;
 }
 
 /** A command's expenses and incomes as tooltip text, one per line ("−2 Energy", "+5 Credits",

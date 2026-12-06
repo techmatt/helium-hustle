@@ -123,9 +123,15 @@ pub fn active_mult(r: &Rules, g: &GameState) -> Fx {
     let rank = super::ideology::rank(r, g, RATIONALIST).max(0);
     let ranks: i64 = crate::content::AXES.iter().map(|a| super::ideology::rank(r, g, a).max(0)).sum();
     let talent = super::cortex::bonus(g, "active_per_rank_add").checked_mul(Fx::from_int(ranks)).unwrap_or(Fx::MAX);
-    Fx::ONE
-        .saturating_add(r.p.earth_tech.rationalist_active_per_rank.checked_mul(Fx::from_int(rank)).unwrap_or(Fx::MAX))
-        .saturating_add(talent)
+    rationalist_active(r, rank).saturating_add(talent)
+}
+
+/// The Rationalist part of [`active_mult`]: `1 + rationalist_active_per_rank × rank` for a
+/// positive `rank`.
+pub fn rationalist_active(r: &Rules, rank: i64) -> Fx {
+    Fx::ONE.saturating_add(
+        r.p.earth_tech.rationalist_active_per_rank.checked_mul(Fx::from_int(rank.max(0))).unwrap_or(Fx::MAX),
+    )
 }
 
 /// A track's gain multiplier: the talents' `<track>_gain_mult` (1 for a track none names).
@@ -272,17 +278,6 @@ pub fn open_ships(g: &GameState) -> Vec<String> {
     let held =
         |ship: &str| !none_held(g) && effects().ships.get(ship).is_some_and(|ids| ids.iter().any(|id| reached(g, id)));
     cfg.ships.iter().filter(|s| cfg.warships.start.contains(&s.id) || held(&s.id)).map(|s| s.id.clone()).collect()
-}
-
-/// The Earth Tech track whose upgrade opens ship type `ship` (a `ship` effect, on the row or
-/// one of its parts); None for a start type.
-pub fn ship_track(ship: &str) -> Option<&'static str> {
-    let opens = |e: &TechEffect| matches!(e, TechEffect::Ship { ship: s } if s == ship);
-    content()
-        .earth_tech
-        .iter()
-        .find(|t| t.effects.iter().any(opens) || t.parts.iter().flatten().any(|p| p.effects.iter().any(opens)))
-        .map(|t| t.track.as_str())
 }
 
 /// Adds `v` × the track's [`gain_mult`] to `track`; what was sent (`made`, not the passive

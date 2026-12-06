@@ -123,19 +123,7 @@ each one-off fired (`Run.events`, display only); the view lists them by that day
 order within a day (side quests aside), marking all but the latest of Burnout and the
 boredom phases `superseded` (the Events list: rulings/story-ui.md, *Right panel*).
 
-**Story modals** (UI only: no rule reads them, sims never see them). Every quest, chain or
-side, has a `story` (no `body`: that is a one-off's) and may have a `payoff`. Each
-is one text: panels split by a line holding only `--`, paragraphs inside a panel by a blank
-line; the view carries the panels (`content::panels`), one modal page each, and Story's
-cards show one at a time; a one-off's popup is its `story` pages (Burnout's) or its `body`.
-What each popup shows and when: rulings/story-ui.md, *Popups*. A
-quest (chain or side) may name a `picture`, the stem of a web asset (`[a-z0-9_]`; the view
-carries it on `quest`, `story` and `side_quests`; where it shows: rulings/story-ui.md,
-*Quest pictures*). **Act scenes** (`content/scenes.json`, UI only): slides with an image
-stem and their own text or a quest story's paragraph, then an objective from a chain quest.
-A big beat in the same file has a `trigger` (a calendar year, or a wave of scouts
-([scouts.md](scouts.md)), within a span of timelines, or Earth's falls within a span) instead of an act and an
-objective, and may be one normal modal (`modal`). When they play: rulings/story-ui.md.
+**Story modals and the activity feed** (display only): [events-display.md](events-display.md).
 
 **Story's timeline** (display only; the act reached also gates repelling the swarm,
 [timeline.md](timeline.md)). Each chain quest belongs to an act: `content/acts.json`
@@ -146,14 +134,6 @@ quest exists (`quest.more`), and `side_quests`: each side quest started (its tri
 happened) or completed, with the chain quest it branches off (`parent`, its trigger's quest, or a `flag` trigger's
 `beside`) and its progress (a side quest's trigger must be a chain quest's completion or a
 `flag` beside one: a load error otherwise). Story's cards: rulings/story-ui.md, *Story cards*.
-
-**Activity feed** (display: no rule reads it). The run keeps a feed of what happened, by
-day: each completed quest, earned achievement, completed project and bought research (the
-career log's lines), each fired non-silent one-off event, each shipment (good, cargo,
-credits), speculator burst (good, speculators added, speculators splashed onto the others), rival dump, and adversary arrival,
-drift and drive-out ([attention.md](attention.md)). At the end of each day
-and after each action the oldest lines beyond `activity_kept` are dropped; a new run starts
-it empty. The view also gives each quest's countable progress beside its condition.
 
 ## Actions
 

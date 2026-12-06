@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { SPEEDS, type Speed } from '../clock';
-import { calendarDateText, capitalize, dateText, delta, mult, num, perDay, signed } from '../format';
+import { calendarDateText, capitalize, dateText, delta, mult, num, perDay, signed, yearOf } from '../format';
 import {
   arrivalBattleDone,
   clickingThrough,
@@ -216,7 +216,7 @@ export function App() {
       {!spaceBattle && !s.summary && !s.fall && s.wave && (
         <div class="modal-back arrival-back">
           <ArrivalBattle
-            year={s.view.saga.start_year + Math.floor(s.wave.day / s.view.saga.days_per_year)}
+            year={yearOf(s.wave.day, s.view.saga.start_year, s.view.saga.days_per_year)}
             fight={s.wave}
             onDone={waveBattleDone}
             auto={clickingThrough()}

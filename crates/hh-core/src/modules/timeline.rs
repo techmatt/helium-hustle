@@ -262,11 +262,7 @@ fn timeline_end(r: &Rules, g: &GameState, outcome: &str) -> TimelineEnd {
             None => t.swarm.ships.iter().map(|w| w.kind.clone()).collect(),
         },
         fleet_strength: match t.battle.fights.first() {
-            Some(f) => {
-                let rules = crate::battle::shipped();
-                let sum = f.start.ships.iter().fold(Fx::ZERO, |s, k| s + crate::battle::unit_strength(rules, k));
-                (sum * f.start.combat_strength).round_whole()
-            }
+            Some(f) => super::scouts::strength_of(f.start.ships.iter().map(String::as_str), f.start.combat_strength),
             None => super::scouts::fleet_strength(r, g),
         },
         intel_rank: super::scouts::rank(r, t.swarm.intel),
@@ -430,8 +426,8 @@ pub fn cross_factor(r: &Rules, g: &GameState, axis: &str) -> Fx {
 /// Before the reveal (Act 1) there is no timeline and nothing counts (234); nor in
 /// Sandbox (`cheat.rs`).
 pub fn invest(g: &mut GameState, axis: &str, v: Fx) {
-    if v > Fx::ZERO && AXES.contains(&axis) && !g.run.sandbox {
-        if let Some(t) = g.saga.timeline.as_mut() {
+    if v > Fx::ZERO && AXES.contains(&axis) {
+        if let Some(t) = g.counted_timeline() {
             *t.invested.entry(axis.to_string()).or_insert(Fx::ZERO) += v;
         }
     }

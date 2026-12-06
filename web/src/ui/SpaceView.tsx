@@ -17,7 +17,7 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import type { Part, ScoutView, SwarmView, View } from '../engine';
-import { mult, num, small, span } from '../format';
+import { mult, num, small, span, yearOf } from '../format';
 import { arrivalBattleDone, clickingThrough, waveBattleDone, type Store } from '../store';
 import { Bar, PanelLine, navShown } from './common';
 import { ArrivalBattle } from './ArrivalBattle';
@@ -45,7 +45,7 @@ export function battleNow(s: Store): boolean {
   return !s.summary && (!!s.wave || (s.fall?.phase === 'battle' && s.fall.summary.end.battles.length > 0));
 }
 
-const year = (sw: SwarmView, v: View, day: number) => v.saga.start_year + Math.floor(day / sw.days_per_year);
+const year = (sw: SwarmView, v: View, day: number) => yearOf(day, v.saga.start_year, sw.days_per_year);
 
 /** The calendar day with a fraction, for the tween: the time since the view's day last
  * moved over the time a day has been taking (display only; never past the next day). */
@@ -482,7 +482,7 @@ function Battle({ s }: { s: Store }) {
     return (
       <ArrivalBattle
         key={`wave-${s.wave.wave}-${s.wave.day}`}
-        year={s.view.saga.start_year + Math.floor(s.wave.day / s.view.saga.days_per_year)}
+        year={yearOf(s.wave.day, s.view.saga.start_year, s.view.saga.days_per_year)}
         fight={s.wave}
         onDone={waveBattleDone}
         auto={clickingThrough()}

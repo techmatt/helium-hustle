@@ -8,7 +8,8 @@ tripped check and `no warnings` when clean; always exits 0 (warnings never gate)
     python scripts/warning_checks.py --help     this text; an unknown argument prints it too
 
 Its output can run past a terminal tail (a balance line per missed target): write it to
-a file (`> out/<item>/warnings.txt`) and read that.
+a file (`> out/<item>/warnings.txt`) and read that. After a Rust change it rebuilds the
+release hh-sim and the wasm before parity and balance: minutes, not seconds (267 saw ~11).
 
 Checks:
 - parity: the golden game's fingerprint natively (`hh-sim golden`) and in wasm
@@ -20,7 +21,7 @@ Checks:
 - platform-floats: a platform float function reaching hh-core past clippy (any
   call by name not through `libm::`, an `#[allow]` of the ban, the ban's `deny`
   removed, a name missing from clippy.toml).
-- docs: a doc (README, CLAUDE.md, web/README and TESTING, every page under docs/) over 15 KB, or
+- docs: a doc (README, CLAUDE.md, every web/*.md, every page under docs/) over 15 KB, or
   inside the 1 KB margin below it (over 14,336 bytes, `wc -c`); or `content/prose.md` (a
   generated file, exempt from the cap) out of date with `content/`, or its round trip not clean;
   or a relative link (or `#anchor`) in a doc outside experiments/ and reference/ that resolves
@@ -286,7 +287,7 @@ DOC_MARGIN = 1024
 def check_docs():
     """Each doc under about 15 KB (CLAUDE.md, *Docs rules*): over the cap is a warning,
     and so is a doc inside the 1 KB margin the rules ask to leave free."""
-    docs = [ROOT / "README.md", ROOT / "CLAUDE.md", ROOT / "web" / "README.md", ROOT / "web" / "TESTING.md",
+    docs = [ROOT / "README.md", ROOT / "CLAUDE.md", *sorted((ROOT / "web").glob("*.md")),
             *sorted((ROOT / "docs").rglob("*.md"))]
     for p in docs:
         n = p.stat().st_size
@@ -344,7 +345,7 @@ def check_links():
 def check_balance():
     """The judge's cells (experiments/balance.json) against the targets in
     configs/sim/milestones.json: `hh-sim balance` prints the `balance:` lines.
-    Its cost: docs/experiments.md, *Costs*."""
+    Its cost: docs/experiments-costs.md."""
     r = run(["cargo", "run", "--release", "-q", "-p", "hh-sim", "--", "balance"], timeout=300)
     if r.returncode != 0:
         warn("balance", f"hh-sim balance failed: {(r.stderr or r.stdout).strip().splitlines()[-1:]}")

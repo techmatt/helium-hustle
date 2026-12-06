@@ -35,7 +35,8 @@ opening a same-named building takes a `_tech` suffix (271). **A new building eff
 `boredom::cap`, `view/stock.rs` (`lines`, the card's `stores`), `view/ideology_effects.rs`; or
 resolve it into existing kinds at load, as `store_as` does (`Content::resolve_stores`). To hold
 an Earth Tech row in a test: `t.earth_tech.reached.insert(id, t.day)` on a revealed game
-(`tests/buildings.rs`, `with_tech`). **A track's passive** (270) is the track row's `lever`
+(`tests/buildings.rs`, `with_tech`); a test of a Space-panel field sets the `scouts_seen` flag
+(`scouts::SEEN_FLAG`) first, as the swarm view is `None` before it. **A track's passive** (270) is the track row's `lever`
 (a modifier key, `per_node`, `text`): a new one needs only the content row, joining
 `modifier` through `earth_tech::lever_sources`. **An Axiom** names its Cortex sector
 (`{"type": "axiom", "sector": ...}`); a Theorem's cost is one Axiom of each of its `sectors`.

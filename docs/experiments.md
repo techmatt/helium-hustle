@@ -73,7 +73,7 @@ goals.
 | Milestones | Per milestone, medians: career ticks (`t`), retirements before it (`r`; it fell in run r+1) and that run's day (`d`); `k/n` when only k of n seeds reached it. |
 | Run credits, Peak cr/day, Ships/run | Credits earned and shipments a finished run (means); each career's best credit rate over the milestones' longest `credit_rate` window, 100 days (median over seeds). |
 | Real time | With `humans`: per player and model, run 1's real minutes (median), a finished run's (mean), minutes a decision, and each milestone's minutes from the career's start (median). |
-| Hands-off | With a `handsoff` player and an `author` one: how far the best known loadout (`configs/sim/handsoff_loadout.txt`, loaded at each reset once `if` opens) carries a run. From a new game `if` never opens (its first player does not fund Conditional Logic): its read is `experiments/handsoff.json`, the golden start with `if` open (203). Credits a finished run from run 2 on (mean) and milestones first met from run 2 on (summed over seeds), each against the author's on the same seeds and as a share of it (runs until `if` opens, and that one, are the expert's at medium's looks; since 221 the ladder reads the expert against the generalist medium). Its runs end by the loadout's own `retire` (`days since a purchase`), its backstop hand retirement (`stale_days` with nothing bought) or the boredom cap. |
+| Hands-off | With a `handsoff` player and an `author` one: how far the best known loadout (`configs/sim/handsoff_loadout.txt`, loaded at each reset once `if` opens) carries a run. From a new game `if` never opens (its first player does not fund Conditional Logic): its read is `experiments/handsoff.json`, the golden start with `if` open (203). Credits a finished run from run 2 on (mean) and milestones first met from run 2 on (summed over seeds), each against the author's on the same seeds and as a share of it (runs until `if` opens, and that one, are the expert's at medium's looks; since 221 the ladder reads the expert against the generalist medium). Its runs end by its backstop hand retirement (`stale_days` with nothing bought) or the boredom cap: the loadout's own `retire` (`days since a purchase`) stays locked, Process Telemetry never being visible. |
 | Run-1 objectives | With a spec's `objectives`: each objective's median run-1 day against its Godot window (`in`, `early`, `late`). |
 | Never built, never used | Buildings never owned and commands never run in any seed's career. |
 
@@ -89,67 +89,10 @@ medium the medium start (Blueprint Archive, Lunar Cartography, Foundation Grant 
 not only the read text, so a later item can replay it (`strategy read new --file F --key K`):
 `python experiments/results/207_telescope_10k_warm_start/keep_found.py SRC KEY DEST`.
 
-## Costs
+## Costs and recipes
 
-This machine, upper bounds: the ladder (5 players × 3 seeds, 20 retirements) about 19 s on
-6 threads; `balance` (4 careers) about 9 s. The
-engine natively (`hh-sim speed`): ~95,000 ticks a second bare, ~3,100 with a view a tick. One
-thread (262): a skilled career to 60,000 ticks ~11 s, `timelines --timelines 3` ~7 s, an
-arrival of 1,000 ships ~0.2 s. Late (Act 2) a tick is ~47 µs; about half a sim player's view
-is the day played on a copy (`peek`, ~150 µs). Where the time goes and what is left to gain:
-[262](../experiments/results/262_profiling_performance/README.md) (and 137 before it).
-
-**The page's own cost**: headless Edge's main thread busy under 10 ms a wall second at 1x,
-about 35-70 at 200x; a wake (every 100 ms) ~1.2-3 ms of wasm, the rest Preact's redraw.
-`experiments/results/094_profiling_pass/page_profile.mjs` measures it against a `vite
-preview` (`npx vite build --minify false` names the functions).
-
-**Tuning a sim player:** one ladder with named knob variants, each a tier's spec
-(`agents::{skilled, medium, casual}`, as in `experiments/ladder.json`) plus the knob tried:
-`--agents "a=<spec>,fill=4,b=<spec>,fill=8" --seeds 6` needs no rebuild (a bare `author` is
-no tier). Hands-off loadouts the same way: `--agents "a=handsoff:loadout=out/x/a.txt,..."`
-plays each file for the built-in `configs/sim/handsoff_loadout.txt` (no commas in a path).
-
-**Past run 1** (1.5, 1.6, the Telescope) read a player on an axis (`trace --agents
-skilled`, or a spec with `commit` 1 Nationalist, 2 Humanist, 3 Rationalist; the expert's
-`strat=` names its stored strategies). After 1.5: `axes --skills skilled --window DAYS`
-plays each case on from rank 5 to its retirement (or DAYS) and tables what it made and when
-the Telescope finished (178); the three-run arc (180): `--window 100000 --follow --last-run
-3` tables what the Telescope was paid by run 3's end (run 3's net: that less *After rank
-5*). A funding wall: `trace --agents <spec> --at T` at run 3's last tick (`progress:`).
-Between two ticks: `trace --at T` twice (`run produced:`); `--at` also prints research,
-each axis's score, rank and modifier, and boredom by source.
-
-**Tuning a committed player (`hh-sim axes`):** a three-run career is about a second or
-less (release, one thread; no rollouts; what a search of the expert's strategies costs:
-[strategies.md](strategies.md)). **Act 2:** `hh-sim timelines --timelines 2` (the skilled
-player through a fall into timeline 2; with Earth Tech's rows
-reached at each arrival, 237; `--earth-tech P,N[,T+T]` sends P% and keeps N Proving Grounds, 246, ticks T, 255; P a `funnel_step` multiple, 248; players pick branches, 258) ~7 s;
-the arrival-wave bar: 255's `read.sh`, `tally.py`; each Cortex talent alone on a played
-Act 2 state (its rule, its days, a retirement): `hh-sim cortex-read` (266, ~4 s); the investor alone: 258's (~10 min, 6 seeds). A run-1 question needs only run 1:
-`--skills skilled --runs 1`; `--axes a,b` narrows further. Change one
-thing a read (131: three reads untangled three changes made together). A paired before/after uses the same
-`--first-seed`; the seed-to-seed spread of run-1 project completion is wide, so a 3-seed difference of one or two cases is noise.
-
-**Ship cost reads:** `scripts/shipcal/` (`calib.py` singles, mixes and the fit; `trial.py`
-a trial battle config; `pipeline.py` both end to end; `waves.py` the per-wave table; `--out`
-for each item's rows), on `hh-sim battle arrival`, 6 threads; a played check: `hh-sim
-timelines --timelines 3`. Singles about 1 min, a few mixes about 1 min, with leave-one-out
-about 3. The mixes grid steps about 23% a budget: confirm a smaller difference on a finer
-grid around its B50 (`--budgets 200,600,14`; 236's 16% "gain" was 1% there).
-
-**Battle odds** (278): `hh-sim odds collect` keeps every arrival wave's start from skilled
-careers (`--knobs ships=4`: ship focus from timeline 4; 12 seeds × 4 timelines ~3 min on 6
-threads); `odds read --starts F` replays each at target ratios (`--no-fortune`, `--waves
-all`; 33k fights under a minute); the scripts in 278's results table them.
-
-**Which build reads configs when:** `configs/baseline.json` is read at run time (an edit
-needs no rebuild); `content/` and `configs/battle.json` are compiled in (rebuild first).
-**Two builds play apart:** diff their `hh-sim timelines --json` chronicles run by run
-first; it finds the fork in one step (248).
-
-**Wasm has no clock:** `hh-sim` code the wasm build may run keeps `Instant` behind
-`cfg(not(target_arch = "wasm32"))` (183).
+What a read costs, and the recipes (tuning a sim player, past run 1, Act 2, ship cost
+reads, battle odds, which build reads configs when): [experiments-costs.md](experiments-costs.md).
 
 ## Reads against another revision
 

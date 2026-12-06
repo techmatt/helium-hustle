@@ -1,5 +1,5 @@
 //! `hh-sim playlog FILE`: replays a human's play log (the web client writes
-//! one per career, `web/README.md`, *Play logs*) and measures the career as
+//! one per career, `web/PLAYLOGS.md`) and measures the career as
 //! the ladder measures a sim player's ([`crate::career::Meter`]), in game
 //! time, with real time from the log's wall clock (a sim player's is a human
 //! model's projection); then reports where the human's real time went (speed

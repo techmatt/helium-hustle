@@ -504,7 +504,7 @@ async function pass(seed, width, theme, others = []) {
     await capture(`stats-breakdown-${when}`);
   };
   /** Launch Pads: a loaded pad switched to another good returns what its tooltip said to
-   * the old good's stockpile (a cargo_lost line for the rest), and is empty after. */
+   * the old good's stockpile (all of it since 267, past the cap too), and is empty after. */
   const padProbe = async (when) => {
     await speed(0);
     if (!(await exists('.nav-tile[data-nav="launch_pads"]'))) return;
@@ -523,16 +523,15 @@ async function pass(seed, width, theme, others = []) {
     if (!p) return when === 'late_unlocks' ? note('input', `pad probe (${when}): no loaded pad to switch`) : undefined;
     if (p.returns === null) return note('text', `pad probe (${when}): a loaded pad's cargo has no switch tooltip`);
     const amt = (g) => evaluate(`Number(document.querySelector('tr[data-res="${g}"]')?.dataset.amount ?? 0)`);
-    const lost = () => evaluate(`document.querySelectorAll('[data-testid="events-activity"] li[data-kind="cargo_lost"]').length`);
-    const [a0, l0] = [await amt(p.good), await lost()];
+    const a0 = await amt(p.good);
     await capture(`pad-before-switch-${when}`);
     await setValue(`.card.pad[data-pad="${p.pad}"] select`, p.other);
     await sleep(200);
-    const [a1, l1] = [await amt(p.good), await lost()];
+    const a1 = await amt(p.good);
     const cargo = Number(await evaluate(`document.querySelector('.card.pad[data-pad="${p.pad}"]').dataset.cargo`));
     if (Math.abs(a1 - a0 - p.returns) > 0.11) note('input', `pad probe (${when}): switching pad ${p.pad + 1} returned ${(a1 - a0).toFixed(2)} ${p.good}, its tooltip said ${p.returns}`);
     if (cargo !== 0) note('input', `pad probe (${when}): pad ${p.pad + 1} holds ${cargo} after switching`);
-    if (p.returns < p.cargo - 0.01 && l1 !== l0 + 1) note('text', `pad probe (${when}): ${(p.cargo - p.returns).toFixed(2)} lost switching, but no cargo_lost line`);
+    if (p.returns < p.cargo - 0.01) note('input', `pad probe (${when}): pad ${p.pad + 1}'s tooltip returns ${p.returns} of its ${p.cargo}: a switch returns all (267)`);
     await capture(`pad-after-switch-${when}`);
     await setValue(`.card.pad[data-pad="${p.pad}"] select`, p.good);
   };

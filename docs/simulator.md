@@ -31,8 +31,10 @@ cuts the swarm's intel), shipyard output's level through the alert level (the Na
 adds to it a day) and Aerospace's ship rows; fleet strength otherwise follows the calendar.
 Each fall's JSON has `spent` (277): per building, copies bought that timeline, their credits
 and their whole price in credits' worth (other costs at the generalist's unit prices), for a
-spending share; Act 2's beats are the `chronicle.pins` days (Earth Tech rows reached). Those
-are calendar days: a retirement's gap moves the calendar with no ticks played.
+spending share; Act 2's beats are in `end.chronicle.pins` (every milestone: Earth Tech rows
+reached, quests, scout waves, research, projects), by calendar day: a retirement's gap moves
+the calendar with no ticks played. Timeline 1's `ticks` start at the reveal, so a `trace` of
+the same career needs Act 1's ticks added to its `--max-ticks`.
 
 `late-row --row ROW --building B` (277) plays to timeline `--timeline` (2)'s start, grants
 Earth Tech row (or pick part) ROW by the `EarthTechRow` cheat, then plays `--days` twice from
@@ -60,7 +62,7 @@ medium and casual the same plus `min_gap=`, the expert the author's spec (agents
 --retirements 3`, the same with `expert`; then `--economy --every 50` or `--at T` where they part.
 
 ```sh
-$S ladder                                     # the ladder: experiments/ladder.json (times: experiments.md, *Costs*)
+$S ladder                                     # the ladder: experiments/ladder.json (times: experiments-costs.md)
 $S ladder --agents $SK --humans mixed --seeds 8 --retirements 5   # any slice of it
 $S experiment experiments/balance.json --out out/b   # any spec
 $S summarize out/experiments/ladder/games.jsonl      # each game's runs, milestones, career (mid-read too)

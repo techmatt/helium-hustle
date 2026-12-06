@@ -1,6 +1,6 @@
 // The play log: everything that happens in a career, as JSON lines, sent to the dev
 // server's `/__playlog` endpoint (vite.config.ts), which appends them to one file per
-// career on disk (web/README.md, *Play logs*; `hh-sim playlog` replays and measures it).
+// career on disk (web/PLAYLOGS.md; `hh-sim playlog` replays and measures it).
 //
 // The first line is the header: format, career id, rules revision, config hash and the
 // config itself, seed, scenario, and any actions taken before the log began; the server

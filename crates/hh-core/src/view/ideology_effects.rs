@@ -109,7 +109,7 @@ pub(super) fn effects(r: &Rules, g: &GameState) -> Vec<IdeologyEffect> {
                 Some(a),
                 "active",
                 None,
-                Fx::ONE + r.p.earth_tech.rationalist_active_per_rank.mul_int(rank),
+                earth_tech::rationalist_active(r, rank),
                 rank,
                 r.p.earth_tech.rationalist_active_per_rank,
             ));
