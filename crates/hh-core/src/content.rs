@@ -602,23 +602,34 @@ pub struct EarthTechTrack {
     pub description: String,
 }
 
-/// An Earth Tech upgrade (`content/earth_tech.json`, docs/rules/earth_tech.md): reached
-/// once its track's points come to `threshold` (and its quest, if any, is done). With
-/// `parts` it is a "Pick one" branch: its effects are the part picked.
+/// An Earth Tech upgrade (`content/earth_tech.json`, docs/rules/earth_tech.md): it sits in
+/// `row` of the grid every track shares (268: 1 to the config's `rows`) and is reached once
+/// its track's points come to that row's threshold (`earth_tech::threshold`) and its quest,
+/// if any, is done. With `parts` it is a "Pick one" branch: its effects are the part picked.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EarthTech {
     pub id: String,
     pub track: String,
-    pub threshold: Fx,
+    pub row: u32,
     pub name: String,
     pub description: String,
     /// A quest that must be complete first, if any.
     pub requires: Option<String>,
     pub effects: Vec<TechEffect>,
     pub parts: Option<Vec<TechPart>>,
+    /// A second, smaller effect held with the row (268; a row without parts only).
+    pub addon: Option<TechAddon>,
     /// Its numbers are placeholders (every row, for now).
     pub placeholder: bool,
+}
+
+/// An upgrade's add-on (268): held while its row is, shown as "+ add-on".
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TechAddon {
+    pub description: String,
+    pub effects: Vec<TechEffect>,
 }
 
 /// One part of a "Pick one" upgrade.
@@ -647,6 +658,8 @@ pub enum TechEffect {
     Ship {
         ship: String,
     },
+    /// One more Axiom for the Cortex while held (268, `earth_tech::axioms`).
+    Axiom,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -1000,7 +1013,7 @@ pub struct Content {
     pub achievements: Vec<Achievement>,
     pub rivals: Vec<Rival>,
     pub nav: Vec<NavTile>,
-    /// Earth Tech's upgrades, each track's in ascending threshold (`check`).
+    /// Earth Tech's upgrades, each track's in ascending row (`check`).
     pub earth_tech: Vec<EarthTech>,
     pub earth_tech_tracks: Vec<EarthTechTrack>,
     pub acts: Vec<Act>,

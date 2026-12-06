@@ -30,19 +30,24 @@ reads Capstone.
   ("×m Rationalist", the engine's `active_mult`; 237), and the Earth Tech sent this timeline with
   Proving Grounds', what the goals count); **Proving Grounds** (a day, or "none built"). Under them, where the funnel's and Proving Grounds' Earth Tech goes: the ticked
   tracks, or every open one when none is ticked, with a hint.
+- **The row scale** (268): above the tracks, each row's threshold once (the engine's
+  `thresholds`), over its column; no node shows its own threshold.
 - **One row per track:** its emblem (the tick, a Cortex socket: lit when ticked, dim when
   not, a lock when locked; a click sends `set_earth_tech_track`), name, rate and points;
-  then its upgrades in a chain, evenly spaced, thresholds under them, the line lit in the
-  track's color up to the last reached node and on toward the next by the points' share.
+  then its 12 slots, one per shared row, lined up with every other track's (268): each
+  upgrade in its row's slot, a row the track leaves empty an **empty slot** (a dim dashed
+  socket, "Row k: empty"). The line runs to the last row's node, lit in the track's color up
+  to the last reached node and on toward the next by the points' share.
   A node's labels keep to its slot (at 1280 about 64 px), a long name or "seen in timeline
   N" cut with an ellipsis, whole in its title and the hover card (252).
 - **Nodes are Cortex nodes,** a round socket with the track's emblem. States: reached
   (filled, glowing), next and waiting on a pick (dashed rim), seen in an earlier timeline
-  (name muted, "seen in timeline N"), unseen ("??" and its threshold), locked.
+  (name muted, "seen in timeline N"), unseen ("??"), locked.
 - **Time-to-go:** a line under each open track's next node ("279 days to go", from the
   track's rate; "not growing now" at a rate of 0), or what holds it: "waits for the pick at <threshold>" (an earlier branch,
 the engine's `held_back`) or "waits for <quest>" (its `requires`, not done).
-- **Hover card** (the Cortex's tooltip): track and threshold; name (or "??"); its effect;
+- **Hover card** (the Cortex's tooltip): track, kind (Upgrade, Pick one, Axiom, Capstone),
+  row and threshold; name (or "??"); its effect; its add-on, if any ("+ add-on: ...", 268);
   the global project it (or the part hovered or picked) opens, if any ("Opens the global
   project ...", 248); the quest it needs, if any, and whether it is done; for a reached node the calendar day it was reached; a state line (a
   reached node: on for the rest of the timeline); "Placeholder: numbers".
@@ -52,13 +57,16 @@ the engine's `held_back`) or "waits for <quest>" (its `requires`, not done).
 - **Unlock popup:** an upgrade reached while the view is open pops up briefly.
 - **Nav dot:** the tile shows the green dot (`dot-ready`) while a branch waits for a pick.
 
+**The Cortex** (268): its Axioms line adds "(N from Earth Tech)" while Earth Tech's Axiom nodes
+give some.
+
 ## Branch points
 
 A "Pick one" upgrade (a row with `parts`) is the Cortex's **"Pick one" socket with two
 parts**, each shown by its initial letter. Reached, it waits: the track keeps its points
 and its later upgrades wait, even past their thresholds. A click on a part sends
 `earth_tech_pick` (one click, no confirm; the hover card says first that it holds). **The
-choice holds for the timeline:** the other part dims. Placeholder content (thresholds:
+choice holds for the timeline:** the other part dims. Placeholder content (rows:
 `content/earth_tech.json`): Industry's Materials (Lunar Concrete or Regolith Glass) and Power
 (Fusion Ignition or Grid Batteries), Space's Launch (Heavy Lift or Rapid Cycling), Fringe's
 First Results (the Fringe Institute project or Fringe Dividends, 248).

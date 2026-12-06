@@ -56,7 +56,7 @@ concern over `concern_max`.
 not Earth Tech's points: `K = (production_base + Σ production_growth × G × years) × L`, the sum
 over the stretches since 2100 (calendar day 0), `G` the growth multiplier in force through
 each (`earth_production_growth_mult`, Industry's growth rows, [earth_tech.md](earth_tech.md)) and
-`L` the level multiplier (`earth_production_mult`: Total Mobilization ×1.5, a Cortex capstone) applied at once.
+`L` the level multiplier (`earth_production_mult`: Total Mobilization, Industry Axiom, a Cortex capstone) applied at once.
 The state keeps the figure banked on the day `G` last changed (`Swarm::production`, `production_day`, `production_growth`): a
 timeline starts it at its first day's `production_base + production_growth × years`, and each
 calendar day (the gap's too), before production, a changed `G` banks the stretch at the old

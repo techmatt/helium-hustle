@@ -427,18 +427,23 @@ impl Content {
             );
         }
         need(!self.earth_tech_tracks.is_empty(), "earth tech: no tracks".into());
-        let mut last: BTreeMap<&str, Fx> = BTreeMap::new();
+        // 268: rows rise within a track (one upgrade a row; the config's `rows` bounds them,
+        // `earth_tech::Params::new`).
+        let mut last: BTreeMap<&str, u32> = BTreeMap::new();
         for t in &self.earth_tech {
             let w = format!("earth tech {:?}", t.id);
             need(self.earth_tech_track(&t.track).is_some(), format!("{w}: unknown track"));
-            let prev = last.insert(t.track.as_str(), t.threshold);
-            need(prev.is_none_or(|p| p < t.threshold), format!("{w}: thresholds must rise within a track"));
-            need(t.threshold > Fx::ZERO, format!("{w}: threshold must be positive"));
+            let prev = last.insert(t.track.as_str(), t.row);
+            need(prev.is_none_or(|p| p < t.row), format!("{w}: rows must rise within a track"));
+            need(t.row >= 1, format!("{w}: rows count from 1"));
             need(t.requires.as_deref().is_none_or(quest), format!("{w}: unknown quest"));
             let parts = t.parts.as_deref().unwrap_or_default();
             need(t.parts.is_none() || parts.len() >= 2, format!("{w}: a branch needs two parts or more"));
             need(t.parts.is_none() || t.effects.is_empty(), format!("{w}: a branch's effects are its parts'"));
-            for e in t.effects.iter().chain(parts.iter().flat_map(|p| p.effects.iter())) {
+            need(t.parts.is_none() || t.addon.is_none(), format!("{w}: a branch has no add-on"));
+            need(t.addon.as_ref().is_none_or(|a| !a.effects.is_empty()), format!("{w}: an add-on needs an effect"));
+            let addon = t.addon.iter().flat_map(|a| a.effects.iter());
+            for e in t.effects.iter().chain(parts.iter().flat_map(|p| p.effects.iter())).chain(addon) {
                 match e {
                     TechEffect::Modifier { key, .. } => need(modifier(key), format!("{w}: unknown modifier")),
                     TechEffect::Flag { flag } => need(!flag.is_empty(), format!("{w}: empty flag")),
@@ -449,6 +454,7 @@ impl Content {
                             format!("{w}: ship {ship:?} must be a battle config ship type not open from the start"),
                         )
                     }
+                    TechEffect::Axiom => {}
                 }
             }
         }

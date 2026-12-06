@@ -35,7 +35,10 @@ all with `all`; none, from the core. Rank removal is refused while it would leav
 without a path to the core through full-rank parents (a least fixed point, so a loop can't
 hold itself up), or while its Axiom pays for a learned Theorem. **Grand Theorems** cost
 Axioms (`axioms`: a pair 2, the Unified 5). **Story gates stay locked**: no rule opens one
-yet, so they grant no Axiom.
+yet, so they grant no Axiom. **Earth Tech's Axiom nodes** (268, [earth_tech.md](earth_tech.md))
+each add one Axiom while held (`cortex::axioms_earned`: the tree's plus Earth Tech's); they go
+with the timeline, and a fall wipes the setup with them, so no learned Theorem is left unpaid.
+The view counts them in the Axioms earned and says how many came from Earth Tech.
 
 **Effects** (`content/cortex_effects.json`; Matt's tree, 266, every row `"placeholder": true`:
 every number is his placeholder): one row per talent (a node, a split's part as `node#k`, a

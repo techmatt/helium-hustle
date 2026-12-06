@@ -797,6 +797,8 @@ export interface EarthTechPartView {
 /** An Earth Tech upgrade (hh-core `view::UpgradeView`). */
 export interface EarthTechUpgradeView {
   id: string;
+  /** Its row in the grid every track shares (268: 1 first) and that row's threshold. */
+  row: number;
   threshold: Fx;
   name: string;
   description: string;
@@ -818,6 +820,10 @@ export interface EarthTechUpgradeView {
   seen_in: number | null;
   /** The track's last row (248): its capstone. */
   capstone: boolean;
+  /** Its add-on's text (268: a second, smaller effect held with the row), or null. */
+  addon: string | null;
+  /** It gives the Cortex an Axiom while held (268: an Axiom node). */
+  axiom: boolean;
   /** The project it opens while held (248: AEGIS, the Swarm Jammer), by name, or null. */
   unlocks: string | null;
   parts: EarthTechPartView[];
@@ -883,6 +889,9 @@ export interface EarthTechView {
   targets: string[];
   /** A "Pick one" upgrade waits for a pick. */
   waiting: boolean;
+  /** Each row's threshold, row 1 first (268): the rows every track shares, the view's one
+   * scale. An upgrade sits in its `row`; a row a track leaves empty is an empty slot. */
+  thresholds: Fx[];
   tracks: EarthTechTrackView[];
 }
 
@@ -959,6 +968,8 @@ export interface CortexView {
   to_next: Fx;
   axioms: number;
   axioms_free: number;
+  /** Of `axioms`, those Earth Tech's held Axiom nodes give (268). */
+  axioms_earth_tech: number;
   yield_mult: Fx;
   record: Fx;
   sectors: { id: string; name: string }[];

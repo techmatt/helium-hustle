@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **91** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **92** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -84,7 +84,7 @@ the page of the module that takes them (`crates/hh-core/src/action.rs` has them 
 
 `content/*.json`, embedded in `hh-core`: resources (17), buildings (20), commands (25),
 research (25), events (35: twenty the quest chain, three side quests), projects (15),
-achievements (6), rivals (4), Earth Tech upgrades (33, `earth_tech*.json`), the Cortex
+achievements (6), rivals (4), Earth Tech upgrades (45, `earth_tech*.json`), the Cortex
 (`cortex*.json`), the UI's nav tiles (`nav.json`, 19: when each panel's tile
 shows; display only) and the acts (`acts.json`, 5: each act's name and opening chain quest,
 [events.md](events.md); shown in Story; the act reached gates repelling the swarm,
@@ -141,15 +141,16 @@ on demand, never stored (`modifiers.rs`; `modifier_sources` names them).
 | `buy_power_mult` | career peak power ([career.md](career.md)) | Buy Power's cost and output |
 | `boredom_growth_mult` | Boredom Dampers (Earth Tech), Cortex | boredom growth |
 | `ideology_cross_mult` | Earth Tech (Unity: ×0), Cortex | Fund's cross-penalty on the other axes |
-| `credit_income_mult` | Fringe Dividends, Cortex | Every credit the rules pay |
-| `earth_production_mult` | Earth Tech (Total Mobilization), Cortex | Earth's warship points a year |
+| `credit_income_mult` | Fringe Dividends, Society Axiom (Earth Tech), Cortex | Every credit the rules pay |
+| `earth_production_mult` | Earth Tech (Total Mobilization, Industry Axiom), Cortex | Earth's warship points a year |
 | `earth_production_growth_mult` | Earth Tech (Industry growth rows) | Earth production's growth a year |
-| `warship_strength_mult` | Earth Tech (ship tech) | human ships' hull and fire |
+| `warship_strength_mult` | Earth Tech (ship tech, Space Axiom) | human ships' hull and fire |
 | `science_output_mult` | Deep Space Telescope (global), Cortex, Earth Tech | Research Lab output |
 | `nationalist_growth_mult` | Deep Space Telescope (global), Cortex | a Fund Nationalist's push to its own axis |
 | `ideology_half_life_mult` | 1.d Friends Everywhere (side quest) | the retirement gap's ideology half-life ([ideology.md](ideology.md)) |
 | `insight_yield_mult` | Humanist ranks; Cortex talents; Earth Tech | Insight made ([cortex.md](cortex.md)) |
-| 36 more (`humanist_growth_mult` to `land_cost_growth_mult` in `MODIFIER_KEYS`) | Cortex talents only | each its one rule: [cortex.md](cortex.md), *Effects* |
+| the four `<track>_gain_mult` keys; `energy_output_mult`, `titanium_output_mult` | Cortex talents; Earth Tech (Placeholders; the Fringe Axioms' add-ons) | each its one rule: [cortex.md](cortex.md), *Effects*; [earth_tech.md](earth_tech.md) |
+| 30 more (`humanist_growth_mult` to `land_cost_growth_mult` in `MODIFIER_KEYS`) | Cortex talents only | each its one rule: [cortex.md](cortex.md), *Effects* |
 
 A building lists the keys that multiply its output (`output_modifiers`), and may list keys
 that multiply its price (`cost_modifiers`); a resource the keys that multiply every

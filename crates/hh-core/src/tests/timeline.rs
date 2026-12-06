@@ -512,7 +512,9 @@ fn the_vault_buys_a_super_timeline_and_a_finished_sphere_wins() {
     let made = g.saga.timeline.as_ref().unwrap().earth_tech_made;
     g.run.enabled_panels.insert("retirement".into());
     r.apply(&mut g, &Action::Retire).unwrap();
-    assert_eq!(g.saga.timeline.as_ref().unwrap().earth_tech_made, made + f("7"));
+    // Each share lands × its track's gain (268: a held Placeholder's +1%).
+    let got = g.saga.timeline.as_ref().unwrap().earth_tech_made - made;
+    assert!(got >= f("7") && got <= f("7.07"), "{got}");
     g.career.projects.completions.insert(timeline::DYSON.into(), 1);
     reach_arrival(&r, &mut g);
     assert!(g.saga.victory);

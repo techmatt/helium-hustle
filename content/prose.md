@@ -1544,14 +1544,6 @@ Automated Mining
 
 Regolith Excavators make 10% more.
 
-### `earth_tech:industrial_policy.name` 47e7c95a
-
-Industrial Policy
-
-### `earth_tech:industrial_policy.description` d154001d
-
-Placeholder: Earth's governments back heavy industry. Earth production's yearly growth runs 25% faster from now on.
-
 ### `earth_tech:industry_materials.name` fd10a146
 
 Materials
@@ -1575,6 +1567,26 @@ Regolith Glass
 ### `earth_tech:industry_materials.parts.regolith_glass.description` 3847d3e0
 
 Storage caps 15% higher.
+
+### `earth_tech:industry_axiom.name` bb5ea76b
+
+Industry Axiom
+
+### `earth_tech:industry_axiom.description` 71dd26e3
+
+Placeholder: one more Axiom for the Cortex while held (it goes with the timeline).
+
+### `earth_tech:industry_axiom.addon.description` 711e7fc6
+
+Placeholder: Earth production runs 10% higher.
+
+### `earth_tech:industrial_policy.name` 47e7c95a
+
+Industrial Policy
+
+### `earth_tech:industrial_policy.description` d154001d
+
+Placeholder: Earth's governments back heavy industry. Earth production's yearly growth runs 25% faster from now on.
 
 ### `earth_tech:industry_power.name` 848e9656
 
@@ -1616,22 +1628,6 @@ Dreadnought Yards
 
 Earth's yards build Dreadnoughts (big: laser, railgun, flak).
 
-### `earth_tech:mass_driver.name` 4c23c277
-
-Mass Driver
-
-### `earth_tech:mass_driver.description` 4aab8521
-
-Each Load puts 15% more cargo on a pad.
-
-### `earth_tech:orbital_foundry.name` 2e3e3855
-
-Orbital Foundry
-
-### `earth_tech:orbital_foundry.description` ec830943
-
-Extractors make 10% more.
-
 ### `earth_tech:total_mobilization.name` b061448c
 
 Total Mobilization
@@ -1639,6 +1635,22 @@ Total Mobilization
 ### `earth_tech:total_mobilization.description` 11aebd35
 
 Capstone. Earth's production runs 50% higher at once: its yards lay down half again as many warships (each still takes its build time).
+
+### `earth_tech:placeholder_space_1.name` f4b24fed
+
+Placeholder
+
+### `earth_tech:placeholder_space_1.description` 891912c2
+
+Placeholder: Space gain +1%.
+
+### `earth_tech:mass_driver.name` 4c23c277
+
+Mass Driver
+
+### `earth_tech:mass_driver.description` 4aab8521
+
+Each Load puts 15% more cargo on a pad.
 
 ### `earth_tech:hornet_yards.name` 230968b2
 
@@ -1664,14 +1676,6 @@ Reusable Stages
 
 Launches pay 5% more.
 
-### `earth_tech:fire_control.name` 1f5dce27
-
-Fire Control
-
-### `earth_tech:fire_control.description` f2a04a57
-
-Ship tech: Earth's warships fight 10% harder (hull and fire).
-
 ### `earth_tech:space_launch.name` ccf56ef5
 
 Launch
@@ -1695,6 +1699,26 @@ Rapid Cycling
 ### `earth_tech:space_launch.parts.rapid_cycling.description` 8290c9e2
 
 Launches pay 10% more.
+
+### `earth_tech:space_axiom.name` abef52c4
+
+Space Axiom
+
+### `earth_tech:space_axiom.description` 71dd26e3
+
+Placeholder: one more Axiom for the Cortex while held (it goes with the timeline).
+
+### `earth_tech:space_axiom.addon.description` d1736635
+
+Placeholder: Earth's warships fight 10% harder (hull and fire).
+
+### `earth_tech:fire_control.name` 1f5dce27
+
+Fire Control
+
+### `earth_tech:fire_control.description` f2a04a57
+
+Ship tech: Earth's warships fight 10% harder (hull and fire).
 
 ### `earth_tech:ranger_yards.name` f0f443dc
 
@@ -1736,6 +1760,14 @@ Quiet Mind
 
 Boredom grows 5% slower.
 
+### `earth_tech:placeholder_society_2.name` f4b24fed
+
+Placeholder
+
+### `earth_tech:placeholder_society_2.description` 6e23097f
+
+Placeholder: Society gain +1%.
+
 ### `earth_tech:public_outreach.name` 100da00f
 
 Public Outreach
@@ -1767,6 +1799,18 @@ Civic Forum
 ### `earth_tech:civic_forum.description` 8b913054
 
 Speculator bursts come 10% less often.
+
+### `earth_tech:society_axiom.name` 20c152fd
+
+Society Axiom
+
+### `earth_tech:society_axiom.description` 71dd26e3
+
+Placeholder: one more Axiom for the Cortex while held (it goes with the timeline).
+
+### `earth_tech:society_axiom.addon.description` 2ecc6002
+
+Placeholder: every credit you earn is 10% more.
 
 ### `earth_tech:ark_yards.name` b3648074
 
@@ -1823,6 +1867,78 @@ Fringe Dividends
 ### `earth_tech:fringe_first.parts.fringe_dividends.description` 43de40ae
 
 Every credit you earn is 20% more.
+
+### `earth_tech:placeholder_fringe_2.name` f4b24fed
+
+Placeholder
+
+### `earth_tech:placeholder_fringe_2.description` 78336a87
+
+Placeholder: Fringe gain +1%.
+
+### `earth_tech:placeholder_fringe_3.name` f4b24fed
+
+Placeholder
+
+### `earth_tech:placeholder_fringe_3.description` 78336a87
+
+Placeholder: Fringe gain +1%.
+
+### `earth_tech:placeholder_fringe_4.name` f4b24fed
+
+Placeholder
+
+### `earth_tech:placeholder_fringe_4.description` 78336a87
+
+Placeholder: Fringe gain +1%.
+
+### `earth_tech:placeholder_fringe_6.name` f4b24fed
+
+Placeholder
+
+### `earth_tech:placeholder_fringe_6.description` 78336a87
+
+Placeholder: Fringe gain +1%.
+
+### `earth_tech:fringe_axiom_1.name` 8dbc50b5
+
+Fringe Axiom I
+
+### `earth_tech:fringe_axiom_1.description` 71dd26e3
+
+Placeholder: one more Axiom for the Cortex while held (it goes with the timeline).
+
+### `earth_tech:fringe_axiom_1.addon.description` 0b4a7f00
+
+Placeholder: energy output +10%.
+
+### `earth_tech:placeholder_fringe_9.name` f4b24fed
+
+Placeholder
+
+### `earth_tech:placeholder_fringe_9.description` 78336a87
+
+Placeholder: Fringe gain +1%.
+
+### `earth_tech:fringe_axiom_2.name` 2da5db11
+
+Fringe Axiom II
+
+### `earth_tech:fringe_axiom_2.description` 71dd26e3
+
+Placeholder: one more Axiom for the Cortex while held (it goes with the timeline).
+
+### `earth_tech:fringe_axiom_2.addon.description` 08498d36
+
+Placeholder: titanium output +10%.
+
+### `earth_tech:placeholder_fringe_11.name` f4b24fed
+
+Placeholder
+
+### `earth_tech:placeholder_fringe_11.description` 78336a87
+
+Placeholder: Fringe gain +1%.
 
 ### `earth_tech:swarm_jammer_design.name` 36da86a2
 

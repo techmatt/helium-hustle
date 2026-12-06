@@ -1,0 +1,6 @@
+calendar-only timeline 1 seed 1: fleet 7 rank 6 open picket,cutter,hornet,tender,carrier: w1 lost ships 7->0 hurt-at-start 0 ticks 132 strength 1.771561 extra 4
+calendar-only timeline 1 seed 2: fleet 9 rank 7 open picket,cutter,hornet,tender,carrier: w1 lost ships 9->0 hurt-at-start 0 ticks 110 strength 1.948717 extra 4
+calendar-only timeline 1 seed 3: fleet 8 rank 5 open picket,cutter,hornet,tender,carrier: w1 lost ships 8->0 hurt-at-start 0 ticks 117 strength 1.610510 extra 4
+calendar-only timeline 1 seed 4: fleet 9 rank 5 open picket,cutter,hornet,tender,carrier: w1 lost ships 9->0 hurt-at-start 0 ticks 123 strength 1.610510 extra 4
+calendar-only timeline 1 seed 5: fleet 8 rank 4 open picket,cutter,hornet,tender,carrier: w1 lost ships 8->0 hurt-at-start 0 ticks 123 strength 1.464100 extra 4
+calendar-only timeline 1 seed 6: fleet 8 rank 5 open picket,cutter,hornet,tender,carrier: w1 lost ships 8->0 hurt-at-start 0 ticks 130 strength 1.610510 extra 4

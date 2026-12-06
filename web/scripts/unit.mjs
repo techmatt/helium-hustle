@@ -16,6 +16,7 @@ import {
   newlyReached,
   nextUpgrade,
   reachedIds,
+  slotsOf,
   targetNames,
   toGoText,
   upgradeLabel,
@@ -688,7 +689,10 @@ edits += 4;
   assert.deepEqual([...before].sort(), ['a', 'pick']);
   const after = { ...v, tracks: [ind, { ...sp, upgrades: [up('d', '150', { reached: true }), sp.upgrades[1]] }, fr] };
   assert.deepEqual(newlyReached(before, after).map((x) => x.u.id), ['d']);
-  edits += 27;
+  // The shared rows (268): a track's slots by row, an empty row a null slot.
+  const rowed = track('fringe', '0', '0', [up('r1', '1', { row: 1 }), up('r3', '3', { row: 3 })]);
+  assert.deepEqual(slotsOf(rowed, 4).map((u) => u && u.id), ['r1', null, 'r3', null]);
+  edits += 28;
 }
 
 // The Cortex's drawing places exactly content's nodes (223): a node added to or renamed in

@@ -32,6 +32,9 @@ pub static DEF: ModuleDef = ModuleDef {
             param("funnel_step", K::Int, Some(("1", "100")), "the funnel's step, in percent: its setting is a multiple of this, 0 to 100"),
             param("focus_per_rank", K::Fx, Some(("0", "1")), "Focus: the share of passive redirected to the checked tracks per positive ideology rank, summed over the axes, on top of the Earth Tech record's base"),
             param("rationalist_active_per_rank", K::Fx, Some(("0", "10")), "Active (what the player sends) is multiplied by 1 plus this per positive Rationalist rank"),
+            param("rows", K::Int, Some(("1", "100")), "the rows every track shares: an upgrade names its row, 1 to this"),
+            param("track_total", K::Fx, Some(("1", "100000000")), "the last row's threshold, a track's end"),
+            param("row_exponent", K::Fx, Some(("0.1", "10")), "row k's threshold is track_total × (k / rows) to this power"),
         ],
         rng: &[],
     }],
@@ -43,6 +46,8 @@ pub struct Params {
     pub funnel_step: u32,
     pub focus_per_rank: Fx,
     pub rationalist_active_per_rank: Fx,
+    /// Each row's threshold (268), row 1 first: `track_total × (k / rows)^row_exponent`.
+    pub thresholds: Vec<Fx>,
 }
 
 impl Params {
@@ -51,13 +56,36 @@ impl Params {
         if !(1..=100).contains(&funnel_step) || 100 % funnel_step != 0 {
             return Err("config: earth_tech.funnel_step must divide 100".into());
         }
+        let rows = mc.int("rows");
+        let (total, exp) = (mc.fx("track_total"), mc.fx("row_exponent"));
+        let thresholds = (1..=rows)
+            .map(|k| {
+                crate::math::scaled_pow_ratio(total, k, rows, exp).ok_or_else(|| format!("config: earth_tech row {k}'s threshold is out of range"))
+            })
+            .collect::<Result<Vec<Fx>, String>>()?;
+        if let Some(t) = content().earth_tech.iter().find(|t| t.row as usize > thresholds.len()) {
+            return Err(format!("config: earth_tech.rows is {rows}, but {:?} sits in row {}", t.id, t.row));
+        }
         Ok(Params {
             passive_per_day: mc.fx("passive_per_day"),
             funnel_step: funnel_step as u32,
             focus_per_rank: mc.fx("focus_per_rank"),
             rationalist_active_per_rank: mc.fx("rationalist_active_per_rank"),
+            thresholds,
         })
     }
+}
+
+/// Row `row`'s threshold (268; rows count from 1, every track shares them): the points a
+/// track needs to reach the upgrade in that row.
+pub fn threshold(r: &Rules, row: u32) -> Fx {
+    let i = (row as usize).checked_sub(1).expect("rows count from 1");
+    r.p.earth_tech.thresholds[i]
+}
+
+/// The rows' thresholds, row 1 first (the view's shared scale).
+pub fn thresholds(r: &Rules) -> &[Fx] {
+    &r.p.earth_tech.thresholds
 }
 
 /// The axis whose positive ranks multiply Active (fixed in code, as the axes are).
@@ -375,14 +403,17 @@ pub fn held(g: &GameState, id: &str) -> bool {
 }
 
 /// Where each kind of effect sits, found once (content is fixed for the process): for each
-/// modifier key, flag and ship type, the upgrades (a row without parts) and parts giving it, in content order. Held effects are those whose upgrade or
-/// part is reached. 262: `modifier` and `flag_set` ask for a key many times a day, and
-/// listing every held effect for each ask was most of a late tick's caps and rates.
+/// modifier key, flag and ship type, the upgrades (a row without parts) and parts giving
+/// it, in content order, a row's add-on (268) after its own effects; and the rows giving
+/// an Axiom. Held effects are those whose upgrade or part is reached. 262: `modifier` and
+/// `flag_set` ask for a key many times a day, and listing every held effect for each ask
+/// was most of a late tick's caps and rates.
 #[derive(Default)]
 struct Effects {
     modifiers: BTreeMap<&'static str, Vec<(&'static str, Fx)>>,
     flags: BTreeMap<&'static str, Vec<&'static str>>,
     ships: BTreeMap<&'static str, Vec<&'static str>>,
+    axioms: Vec<&'static str>,
 }
 
 fn effects() -> &'static Effects {
@@ -397,12 +428,16 @@ fn effects() -> &'static Effects {
                     }
                     TechEffect::Flag { flag } => ix.flags.entry(flag.as_str()).or_default().push(id),
                     TechEffect::Ship { ship } => ix.ships.entry(ship.as_str()).or_default().push(id),
+                    TechEffect::Axiom => ix.axioms.push(id),
                 }
             }
         };
         for t in &content().earth_tech {
             if t.parts.is_none() {
                 add(&t.id, &t.effects);
+            }
+            if let Some(a) = &t.addon {
+                add(&t.id, &a.effects);
             }
             for p in t.parts.iter().flatten() {
                 add(&p.id, &p.effects);
@@ -415,6 +450,16 @@ fn effects() -> &'static Effects {
 /// Nothing is held before the reveal.
 fn none_held(g: &GameState) -> bool {
     g.saga.timeline.is_none()
+}
+
+/// The Axioms the held rows give the Cortex (268: an Axiom node's one each), added to those
+/// its tree earns (`cortex::axioms_earned`). They go with the timeline: a fall wipes them
+/// with the Cortex setup.
+pub fn axioms(g: &GameState) -> u32 {
+    if none_held(g) {
+        return 0;
+    }
+    effects().axioms.iter().filter(|id| reached(g, id)).count() as u32
 }
 
 /// The held `modifier` effects on `key`, each with its upgrade's (or part's) id, in
@@ -439,8 +484,8 @@ fn reach(g: &mut GameState, id: &str) {
     g.note("earth_tech", id);
 }
 
-/// Reaches every upgrade whose track's points have come to it, in threshold order per
-/// track: one whose quest isn't done waits (later ones go on); a branch reached waits
+/// Reaches every upgrade whose track's points have come to its row's threshold, in row
+/// order per track: one whose quest isn't done waits (later ones go on); a branch reached waits
 /// for its pick and holds the track's later upgrades until then.
 pub fn advance(r: &Rules, g: &mut GameState) {
     if !active(g) {
@@ -458,7 +503,7 @@ pub fn advance(r: &Rules, g: &mut GameState) {
                 }
                 continue;
             }
-            if pts < t.threshold {
+            if pts < threshold(r, t.row) {
                 break;
             }
             if !t.requires.as_ref().is_none_or(|q| g.career.completed_quests.contains(q)) {

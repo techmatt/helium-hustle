@@ -32,6 +32,8 @@ pub struct CortexView {
     pub to_next: Fx,
     pub axioms: u32,
     pub axioms_free: u32,
+    /// Of `axioms`, those Earth Tech's held Axiom nodes give (268).
+    pub axioms_earth_tech: u32,
     /// Insight yield now (every source of `insight_yield_mult`, Humanist ranks included).
     pub yield_mult: Fx,
     /// The best timeline's Insight (a new timeline starts with a share of it:
@@ -152,7 +154,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<CortexView> {
     let spent = cortex::spent(setup);
     let free = pts.earned.saturating_sub(spent);
     let insight = g.amount(cortex::INSIGHT);
-    let axioms = cortex::axioms_earned(setup);
+    let axioms = cortex::axioms_earned(g, setup);
     let nodes = c
         .nodes
         .iter()
@@ -244,6 +246,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<CortexView> {
         to_next: (pts.reached.saturating_add(pts.next_cost) - insight).max(Fx::ZERO),
         axioms,
         axioms_free: axioms.saturating_sub(cortex::axioms_spent(setup)),
+        axioms_earth_tech: crate::modules::earth_tech::axioms(g),
         yield_mult: crate::modifiers::modifier(r, g, cortex::YIELD_KEY),
         record: cortex::record(g),
         sectors: c.sectors.iter().map(|s| SectorView { id: &s.id, name: &s.name }).collect(),

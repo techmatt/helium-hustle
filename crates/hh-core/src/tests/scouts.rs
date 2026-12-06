@@ -388,7 +388,20 @@ fn earth_production_is_a_calendar_curve_with_growth_rows() {
             _ => None,
         })
         .expect("a growth row");
-    two.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("industry".into(), row.threshold);
+    // The rows before it first (268): Materials picked, the Industry Axiom (a level
+    // multiplier, a jump of its own) held.
+    let to = |g: &mut GameState, id: &str| {
+        let th = crate::modules::earth_tech::threshold(&r, crate::content::content().earth_tech(id).unwrap().row);
+        g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("industry".into(), th);
+        timeline::tick(&r, g);
+    };
+    to(&mut two, "industry_materials");
+    let pick = Action::EarthTechPick { upgrade: "industry_materials".into(), part: "lunar_concrete".into() };
+    r.apply(&mut two, &pick).unwrap();
+    to(&mut two, "industry_axiom");
+    assert!(crate::modules::earth_tech::held(&two, "industry_axiom"));
+    let th = crate::modules::earth_tech::threshold(&r, row.row);
+    two.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("industry".into(), th);
     let before = at(&two);
     timeline::tick(&r, &mut two);
     assert!(crate::modules::earth_tech::held(&two, "industrial_policy"));
@@ -400,13 +413,15 @@ fn earth_production_is_a_calendar_curve_with_growth_rows() {
     let from = two.saga.timeline.as_ref().unwrap().day;
     calendar_to(&r, &mut two, from + 10 * dpy as u64);
     let grown = at(&two) - day_after;
-    let want = (p.production_growth * m).mul_int(10);
+    // × the level multipliers held (268: the Industry Axiom's add-on).
+    let level = crate::modifiers::modifier(&r, &two, "earth_production_mult");
+    let want = (p.production_growth * m).mul_int(10) * level;
     assert!((grown - want).max(want - grown) < Fx::ONE, "ten years at {m} × growth: {grown}, want {want}");
     let v = r.view(&two).swarm.into_inner().unwrap();
     assert_eq!(v.production_growth_mult, m);
     assert_eq!(
-        v.production_parts.iter().fold(Fx::ZERO, |s, x| s + x.amount),
+        v.production_parts.iter().fold(Fx::ZERO, |s, x| s + x.amount) * v.production_mult,
         at(&two),
-        "the dropdown's parts sum to the production"
+        "the dropdown's parts, times the level multipliers, are the production"
     );
 }

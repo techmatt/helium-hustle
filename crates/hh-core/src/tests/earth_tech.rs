@@ -18,6 +18,11 @@ fn pts(g: &GameState, track: &str) -> Fx {
     earth_tech::points(g, track)
 }
 
+/// The threshold of upgrade `id`'s row (268: every track shares the rows).
+fn th(r: &Rules, id: &str) -> Fx {
+    earth_tech::threshold(r, crate::content::content().earth_tech(id).unwrap().row)
+}
+
 fn science_made_today(g: &GameState) -> Fx {
     g.run.today.produced.get("science").copied().unwrap_or(Fx::ZERO)
 }
@@ -175,11 +180,14 @@ fn a_retirement_keeps_earth_tech_and_a_fall_wipes_it_but_not_the_settings() {
     let mut g = act2(&r);
     r.apply(&mut g, &Action::SetEarthTechFunnel { percent: 30 }).unwrap();
     r.apply(&mut g, &Action::SetEarthTechTrack { track: "space".into(), on: true }).unwrap();
-    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("space".into(), f("32000"));
+    let at = th(&r, "heavy_pad");
+    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("space".into(), at);
     set(&mut g, "earth_tech_points", "10");
     r.advance(&mut g, 1);
-    assert!(earth_tech::held(&g, "heavy_pad"), "Space 31,000 reached");
+    assert!(earth_tech::held(&g, "heavy_pad"), "Heavy Pad's row reached");
     let space = pts(&g, "space");
+    // Space's Placeholder (row 1) is held: every point it gains is × its gain (268).
+    let gain = earth_tech::gain_mult(&r, &g, "space");
     let made = g.saga.timeline.as_ref().unwrap().earth_tech_made;
     g.run.enabled_panels.insert("retirement".into());
     set(&mut g, "earth_tech_points", "6");
@@ -187,10 +195,10 @@ fn a_retirement_keeps_earth_tech_and_a_fall_wipes_it_but_not_the_settings() {
     let grown = r.p.earth_tech.passive_per_day.mul_int(r.p.career.gap_days as i64);
     assert_eq!(
         pts(&g, "space"),
-        space + f("6") + grown,
+        space + (f("6") + grown) * gain,
         "kept, the run's stock sent before the gap, and the gap's passive growth (232)"
     );
-    assert_eq!(g.saga.timeline.as_ref().unwrap().earth_tech_made, made + f("6"));
+    assert_eq!(g.saga.timeline.as_ref().unwrap().earth_tech_made, made + f("6") * gain);
     assert!(earth_tech::held(&g, "heavy_pad"), "upgrades kept through the retirement");
     super::reach_arrival(&r, &mut g);
     assert_eq!(g.saga.ended, 1, "the fall");
@@ -210,12 +218,13 @@ fn a_threshold_crossed_in_the_gap_reaches_its_upgrade() {
     let mut g = act2(&r);
     let passive = r.p.earth_tech.passive_per_day;
     assert!(passive > Fx::ZERO && r.p.career.gap_days > 0);
-    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("space".into(), f("18000") - passive);
+    let at = th(&r, "hornet_yards");
+    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("space".into(), at - passive);
     set(&mut g, "earth_tech_points", "0");
     assert!(!earth_tech::held(&g, "hornet_yards"));
     g.run.enabled_panels.insert("retirement".into());
     r.apply(&mut g, &Action::Retire).unwrap();
-    assert!(pts(&g, "space") >= f("18000"));
+    assert!(pts(&g, "space") >= at);
     assert!(earth_tech::held(&g, "hornet_yards"), "reached in the gap");
 }
 
@@ -223,15 +232,17 @@ fn a_threshold_crossed_in_the_gap_reaches_its_upgrade() {
 fn a_pick_one_branch_waits_for_its_pick_and_holds_the_track() {
     let r = rules();
     let mut g = act2(&r);
-    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("industry".into(), f("78000"));
+    let past = th(&r, "industry_power");
+    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("industry".into(), past);
     r.advance(&mut g, 1);
     let held = |g: &GameState, id: &str| earth_tech::held(g, id);
     assert!(held(&g, "automated_mining"));
     let row = crate::content::content().earth_tech("industry_materials").unwrap();
-    assert!(earth_tech::waiting(&g, row), "38,000 waits for its pick");
+    assert!(earth_tech::waiting(&g, row), "Materials waits for its pick");
     assert!(!held(&g, "fusion_ignition") && !held(&g, "grid_batteries"));
+    assert!(!held(&g, "industry_axiom") && !held(&g, "industrial_policy"), "the rows after it wait");
     let next = crate::content::content().earth_tech("industry_power").unwrap();
-    assert!(!earth_tech::waiting(&g, next), "45,800 is held back, past its threshold");
+    assert!(!earth_tech::waiting(&g, next), "Power is held back, past its threshold");
     assert!(r.view(&g).earth_tech.unwrap().waiting, "the nav's dot");
     let pick = |u: &str, p: &str| Action::EarthTechPick { upgrade: u.into(), part: p.into() };
     assert!(r.apply(&mut g, &pick("industry_materials", "fusion_ignition")).is_err(), "not its part");
@@ -239,7 +250,8 @@ fn a_pick_one_branch_waits_for_its_pick_and_holds_the_track() {
     r.apply(&mut g, &pick("industry_materials", "lunar_concrete")).unwrap();
     assert!(held(&g, "lunar_concrete"));
     assert_eq!(crate::modifiers::modifier(&r, &g, "building_upkeep_mult"), f("0.9"));
-    assert!(earth_tech::waiting(&g, next), "45,800 comes at once and waits in turn");
+    assert!(held(&g, "industry_axiom") && held(&g, "industrial_policy"), "the rows the points passed");
+    assert!(earth_tech::waiting(&g, next), "Power comes at once and waits in turn");
     assert!(r.apply(&mut g, &pick("industry_materials", "regolith_glass")).is_err(), "the pick holds");
 }
 
@@ -310,7 +322,9 @@ fn rationalist_standing_multiplies_active_only() {
 /// Matt's ruling (246, replacing 237's half): without player intervention (funnel 0, no Proving
 /// Grounds, nothing checked: passive alone) about a third of each track is reached by the arrival, in
 /// timeline 1 (from 2120) and in a later timeline (from 2100). Passive alone reaches
-/// `passive_per_day × days` by the arrival, the gap's days included.
+/// `passive_per_day × days` by the arrival, the gap's days included, × the track's gain key (268:
+/// Space's and Society's early Placeholders, +1%, put those two up to 1% over; Industry has none).
+/// The bars (a third, the second ship row past passive and past half) are unchanged.
 #[test]
 fn passive_alone_reaches_about_a_third_of_each_track_by_the_arrival() {
     // Matt (246): on its own Earth gets through about a third of each track by the arrival
@@ -336,10 +350,12 @@ fn passive_alone_reaches_about_a_third_of_each_track_by_the_arrival() {
         }
         let days = g.saga.timeline.as_ref().unwrap().day - start;
         for track in ["industry", "space", "society"] {
-            assert_eq!(pts(&g, track), r.p.earth_tech.passive_per_day.mul_int(days as i64), "the closed form");
+            // The closed form, and at most 1% more where a Placeholder's +1% gain is held (268).
+            let own = r.p.earth_tech.passive_per_day.mul_int(days as i64);
+            assert!(pts(&g, track) >= own && pts(&g, track) <= own * f("1.01"), "{track}: the closed form");
             let rows: Vec<_> = crate::content::content().earth_tech.iter().filter(|u| u.track == track).collect();
             let reached = rows.iter().filter(|u| earth_tech::held(&g, &u.id) || earth_tech::waiting(&g, u)).count();
-            let end = rows.iter().map(|u| u.threshold).max().unwrap();
+            let end = rows.iter().map(|u| earth_tech::threshold(&r, u.row)).max().unwrap();
             let share = pts(&g, track) / end;
             println!(
                 "{} {track}: {share} of the track, {reached} of {} rows ({} days)",
@@ -359,11 +375,12 @@ fn passive_alone_reaches_about_a_third_of_each_track_by_the_arrival() {
                     .filter(|u| u.effects.iter().any(|e| matches!(e, crate::content::TechEffect::Ship { .. })))
                     .collect();
                 assert!(
-                    ships.len() == 2 && ships[1].threshold > pts(&g, track),
+                    ships.len() == 2 && earth_tech::threshold(&r, ships[1].row) > pts(&g, track),
                     "{track}: its second ship row past passive"
                 );
                 // And past the track's first half (248).
-                assert!(ships[1].threshold > end.mul_ratio(1, 2), "{track}: its second ship row past half the track");
+                let second = earth_tech::threshold(&r, ships[1].row);
+                assert!(second > end.mul_ratio(1, 2), "{track}: its second ship row past half the track");
             }
         }
         // Some ship types stay locked without investment.
@@ -437,13 +454,16 @@ fn fringes_branch_project_grows_fringe_every_day() {
         .unwrap();
     assert!(crate::modules::projects::unlocked(&r, &g, p), "the pick opens it");
     let v = r.view(&g).earth_tech.unwrap();
-    let up = &v.tracks.iter().find(|t| t.id == "fringe").unwrap().upgrades[0];
+    let up = v.tracks.iter().find(|t| t.id == "fringe").unwrap().upgrades.iter().find(|u| u.id == "fringe_first");
+    let up = up.unwrap();
     assert_eq!(up.parts[0].unlocks, Some("Fringe Institute"));
     crate::modules::projects::mark_completed(&mut g, "fringe_institute");
     let per = earth_tech::project_per_day(&r, &g, "fringe");
     assert!(per > Fx::ZERO);
     let (f0, made) = (pts(&g, "fringe"), g.saga.timeline.as_ref().unwrap().earth_tech_made);
     earth_tech::day(&r, &mut g);
+    // × Fringe's gain (268: its row-1 Placeholder, +1%).
+    let per = per * earth_tech::gain_mult(&r, &g, "fringe");
     assert_eq!(pts(&g, "fringe") - f0, per, "its grant a day");
     assert_eq!(g.saga.timeline.as_ref().unwrap().earth_tech_made, made, "not counted as made");
     let f1 = pts(&g, "fringe");
@@ -487,14 +507,12 @@ fn the_capstones_end_each_track_and_do_what_they_say() {
     let c = crate::content::content();
     for tr in &c.earth_tech_tracks {
         let last = c.earth_tech.iter().rfind(|u| u.track == tr.id).unwrap();
-        let ends = c.earth_tech.iter().filter(|u| u.track == tr.id).all(|u| u.threshold <= last.threshold);
-        assert!(ends, "{}: the capstone is the last row", tr.id);
+        assert_eq!(last.row as usize, earth_tech::thresholds(&r).len(), "{}: the capstone is the last row", tr.id);
     }
     let mut g = act2(&r);
     let caps = ["total_mobilization", "aegis_program", "unity"];
     for (track, id) in ["industry", "space", "society"].iter().zip(caps) {
-        let th = c.earth_tech(id).unwrap().threshold;
-        g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert(track.to_string(), th);
+        g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert(track.to_string(), th(&r, id));
     }
     // K on the capstone's points, before the capstone is held (reached as the day passes).
     assert!(!earth_tech::held(&g, "total_mobilization"));
@@ -513,10 +531,11 @@ fn the_capstones_end_each_track_and_do_what_they_say() {
     }
     let v = r.view(&g).earth_tech.unwrap();
     assert!(v.tracks.iter().all(|t| t.upgrades.last().unwrap().capstone), "the view marks every capstone");
-    // Industry: K × 1.5 (on the points it now has).
+    // Industry: K × 1.5 (on the points it now has), with the Industry Axiom's add-on ×1.1
+    // (row 7, reached on the way: 268).
     let k = crate::modules::scouts::points_per_year(&r, &g);
-    assert!(k >= k0 * f("1.49") && k <= k0 * f("1.51"), "K × 1.5: {k} from {k0}");
-    assert_eq!(crate::modifiers::modifier(&r, &g, "earth_production_mult"), f("1.5"));
+    assert!(k >= k0 * f("1.64") && k <= k0 * f("1.66"), "K × 1.5 × 1.1: {k} from {k0}");
+    assert_eq!(crate::modifiers::modifier(&r, &g, "earth_production_mult"), f("1.65"));
     // Society: Unity, Fund no longer lowers the others.
     g.run.ideology.clear();
     crate::modules::ideology::fund(&r, &mut g, "humanist");
@@ -583,4 +602,122 @@ fn the_earth_tech_record_sets_a_base_control_the_ranks_add_to() {
     assert_eq!(v.saga.records.focus_base, base, "the Timeline records strip's");
     // A better timeline raises it; a worse one leaves it (the best of any).
     assert!(timeline::focus_base_for(&r, f("20000")) > base && timeline::focus_base_for(&r, Fx::ZERO) == Fx::ZERO);
+}
+
+/// The shared grid (Matt, Dec 5; 268): every track has the same rows, row k's threshold
+/// `track_total × (k / rows)^row_exponent`; a content row names its row, a track may leave a
+/// row empty; the view gives the shared scale once and each upgrade its row's threshold.
+#[test]
+fn every_track_shares_the_rows_and_their_thresholds() {
+    let r = rules();
+    let ths = earth_tech::thresholds(&r);
+    assert_eq!(ths.len(), 12);
+    let total = f("100000");
+    assert_eq!(*ths.last().unwrap(), total, "the last row ends the track");
+    for (i, &t) in ths.iter().enumerate() {
+        let k = i as i64 + 1;
+        let want = total.mul_ratio(k * k, 144);
+        assert!((t - want).max(want - t) < f("0.01"), "row {k}: {t}, want {want}");
+    }
+    let v = r.view(&act2(&r)).earth_tech.unwrap();
+    assert_eq!(v.thresholds, ths, "one shared scale");
+    for tr in &v.tracks {
+        for u in &tr.upgrades {
+            assert_eq!(u.threshold, ths[u.row as usize - 1], "{}: its row's threshold", u.id);
+        }
+    }
+    // A row bound by the config: content past `rows` is a load error.
+    let small = super::baseline_with(&[("earth_tech", "rows", serde_json::json!(11))]);
+    assert!(Rules::new(&small).is_err(), "a capstone in row 12 needs 12 rows");
+}
+
+/// Matt's rulings on the grid (Dec 5; 268): capstones at the last row; each track's second ship
+/// row at row 9 or later; Industry's growth rows and Fire Control at row 8 or later; five Axiom
+/// nodes (one each in Industry, Space and Society, two in Fringe) in rows 7-11; Society and
+/// Fringe leave rows empty; a Placeholder gives only +1% to its own track's gain.
+#[test]
+fn the_grid_keeps_matts_row_rulings() {
+    let c = crate::content::content();
+    let row = |id: &str| c.earth_tech(id).unwrap().row;
+    for id in ["industrial_policy", "robotic_shipwrights", "fire_control"] {
+        assert!(row(id) >= 8, "{id}: row 8 or later, past passive's reach");
+    }
+    let gain = |track: &str| format!("{track}_gain_mult");
+    for tr in &c.earth_tech_tracks {
+        let rows: Vec<_> = c.earth_tech.iter().filter(|u| u.track == tr.id).collect();
+        assert_eq!(rows.last().unwrap().row, 12, "{}: the capstone at row 12", tr.id);
+        let ships: Vec<_> = rows
+            .iter()
+            .filter(|u| u.effects.iter().any(|e| matches!(e, crate::content::TechEffect::Ship { .. })))
+            .collect();
+        if ships.len() == 2 {
+            assert!(ships[1].row >= 9, "{}: the second ship row at row 9 or later", tr.id);
+        }
+        let axioms: Vec<_> = rows
+            .iter()
+            .filter(|u| u.effects.iter().any(|e| matches!(e, crate::content::TechEffect::Axiom)))
+            .collect();
+        assert_eq!(axioms.len(), if tr.id == "fringe" { 2 } else { 1 }, "{}: its Axiom nodes", tr.id);
+        for a in &axioms {
+            assert!((7..=11).contains(&a.row), "{}: rows 7-11", a.id);
+            assert!(a.addon.is_some(), "{}: its passive bonus, an add-on", a.id);
+        }
+        let empty = 12 - rows.len();
+        assert_eq!(empty, ["society", "fringe"].iter().position(|t| *t == tr.id).map_or(0, |i| i + 1), "{}", tr.id);
+        for u in rows.iter().filter(|u| u.id.starts_with("placeholder_")) {
+            assert_eq!(u.name, "Placeholder");
+            assert!(u.placeholder && u.parts.is_none() && u.addon.is_none());
+            assert_eq!(
+                u.effects,
+                vec![crate::content::TechEffect::Modifier { key: gain(&tr.id), value: f("1.01") }],
+                "{}: +1% to its own track's gain only",
+                u.id
+            );
+        }
+    }
+    // Fringe rows 5 and 7 are its empty ones; Orbital Foundry is gone; Mass Driver is Space's.
+    assert!(!c.earth_tech.iter().any(|u| u.track == "fringe" && (u.row == 5 || u.row == 7)));
+    assert!(c.earth_tech("orbital_foundry").is_none());
+    assert_eq!(c.earth_tech("mass_driver").unwrap().track, "space");
+}
+
+/// The done-when's Axiom bar (268): reaching an Earth Tech Axiom node raises the Cortex's free
+/// Axiom count by one, and its add-on holds with it. Two pay for a pair Theorem; a fall wipes
+/// them with the timeline (and the Cortex setup with the career).
+#[test]
+fn an_axiom_node_gives_the_cortex_one_more_free_axiom() {
+    let r = rules();
+    let mut g = act2(&r);
+    g.career.flags.insert(crate::modules::cortex::UNLOCK_FLAG.into());
+    let free = |g: &GameState| r.view(g).cortex.unwrap().axioms_free;
+    let f0 = free(&g);
+    assert_eq!(earth_tech::axioms(&g), 0);
+    let credit = crate::modifiers::modifier(&r, &g, "credit_income_mult");
+    let at = th(&r, "society_axiom");
+    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("society".into(), at);
+    r.advance(&mut g, 1);
+    assert!(earth_tech::held(&g, "society_axiom"));
+    assert_eq!(free(&g), f0 + 1, "one more free Axiom");
+    let cv = r.view(&g).cortex.unwrap();
+    assert_eq!(cv.axioms_earth_tech, 1);
+    assert_eq!(crate::modifiers::modifier(&r, &g, "credit_income_mult"), credit * f("1.1"), "its add-on");
+    let et = r.view(&g).earth_tech.unwrap();
+    let u = et.tracks.iter().flat_map(|t| &t.upgrades).find(|u| u.id == "society_axiom").unwrap();
+    assert!(u.axiom && u.addon.is_some(), "the view marks it and gives its add-on");
+    // A second (Fringe's first, past its branch) pays for a pair Theorem.
+    g.saga.timeline.as_mut().unwrap().number = 2;
+    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("fringe".into(), th(&r, "fringe_axiom_1"));
+    r.advance(&mut g, 1);
+    let pick = Action::EarthTechPick { upgrade: "fringe_first".into(), part: "fringe_dividends".into() };
+    r.apply(&mut g, &pick).unwrap();
+    assert_eq!(earth_tech::axioms(&g), 2);
+    assert_eq!(free(&g), f0 + 2);
+    r.apply(&mut g, &Action::CortexLearn { theorem: "theorem-serenity-logic".into() }).unwrap();
+    assert!(g.career.cortex.theorems.contains("theorem-serenity-logic"), "learned at once");
+    assert_eq!(free(&g), f0);
+    // A fall wipes the Earth Tech and the Cortex setup together: no Theorem left unpaid.
+    super::reach_arrival(&r, &mut g);
+    assert!(g.saga.ended >= 1, "the fall");
+    assert_eq!(earth_tech::axioms(&g), 0);
+    assert!(g.career.cortex.theorems.is_empty());
 }

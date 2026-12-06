@@ -12,6 +12,16 @@ pub fn pow_frac(base: Fx, exp: Fx) -> Option<Fx> {
     Fx::try_from_f64(libm::pow(base.to_f64(), exp.to_f64()))
 }
 
+/// `scale × (num / den) ^ exp`, a fractional exponent: one float product (`libm::pow`), then
+/// `Fx::try_from_f64` (floor), so a small ratio keeps the scale's precision (268: Earth
+/// Tech's row thresholds). `None` when out of `Fx`'s range, not a number, or `den` is 0.
+pub fn scaled_pow_ratio(scale: Fx, num: i64, den: i64, exp: Fx) -> Option<Fx> {
+    if den == 0 {
+        return None;
+    }
+    Fx::try_from_f64(scale.to_f64() * libm::pow(num as f64 / den as f64, exp.to_f64()))
+}
+
 /// The point `turns` of a full turn round a circle of `radius` (0 is the +x axis, a
 /// quarter turn +y): `libm::cos` and `libm::sin`, each floored to `Fx` at once.
 pub fn on_circle(radius: Fx, turns: Fx) -> (Fx, Fx) {

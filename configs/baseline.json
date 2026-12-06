@@ -174,7 +174,10 @@
         "passive_per_day": "0.92",
         "funnel_step": 10,
         "focus_per_rank": "0.0025",
-        "rationalist_active_per_rank": "0.025"
+        "rationalist_active_per_rank": "0.025",
+        "rows": 12,
+        "track_total": "100000",
+        "row_exponent": "2"
       }
     },
     "scouts": {

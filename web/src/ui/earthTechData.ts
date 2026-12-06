@@ -13,6 +13,14 @@ export function nextUpgrade(t: EarthTechTrackView): EarthTechUpgradeView | null 
   return t.upgrades.find((u) => !u.reached) ?? null;
 }
 
+/** The track's slots in the shared grid (268): one per row, `rows` of them, each the upgrade in
+ * that row or null for an empty slot. */
+export function slotsOf(t: EarthTechTrackView, rows: number): (EarthTechUpgradeView | null)[] {
+  const slots: (EarthTechUpgradeView | null)[] = Array.from({ length: rows }, () => null);
+  for (const u of t.upgrades) if (u.row >= 1 && u.row <= rows) slots[u.row - 1] = u;
+  return slots;
+}
+
 /** The "Pick one" upgrade waiting for a pick on the track (it holds the later ones), or null. */
 export function waitingOn(t: EarthTechTrackView): EarthTechUpgradeView | null {
   return t.upgrades.find((u) => u.waiting) ?? null;

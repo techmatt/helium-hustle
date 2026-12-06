@@ -52,6 +52,9 @@ pub struct EarthTechView {
     pub targets: Vec<Text>,
     /// A "Pick one" upgrade waits for a pick (the nav's dot).
     pub waiting: bool,
+    /// The rows every track shares (268), row 1 first: each row's threshold, the view's one
+    /// shared scale. A track's upgrade sits in its `row`; a row it leaves empty is an empty slot.
+    pub thresholds: Vec<Fx>,
     pub tracks: Vec<TrackView>,
 }
 
@@ -92,6 +95,8 @@ pub struct TrackView {
 #[derive(Debug, Clone, Serialize)]
 pub struct UpgradeView {
     pub id: Text,
+    /// Its row in the shared grid (1 first, 268) and that row's threshold.
+    pub row: u32,
     pub threshold: Fx,
     pub name: Text,
     pub description: Text,
@@ -113,6 +118,10 @@ pub struct UpgradeView {
     pub seen_in: Option<u32>,
     /// The track's last row (248): its capstone.
     pub capstone: bool,
+    /// Its add-on's text (268: a second, smaller effect held with the row), if any.
+    pub addon: Option<Text>,
+    /// It gives the Cortex an Axiom while held (268: an Axiom node).
+    pub axiom: bool,
     /// The project it opens while held (one whose unlock is this row), if any.
     pub unlocks: Option<Text>,
     pub parts: Vec<TechPartView>,
@@ -206,7 +215,8 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>) -> Option<Earth
                         .collect();
                     UpgradeView {
                         id: &u.id,
-                        threshold: u.threshold,
+                        row: u.row,
+                        threshold: et::threshold(r, u.row),
                         name: &u.name,
                         description: &u.description,
                         requires: u.requires.as_ref().map(|q| c.event(q).map_or(q.as_str(), |e| e.title.as_str())),
@@ -219,6 +229,8 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>) -> Option<Earth
                         held_back,
                         seen_in: s.seen.get(&u.id).copied(),
                         capstone,
+                        addon: u.addon.as_ref().map(|a| a.description.as_str()),
+                        axiom: u.effects.iter().any(|e| matches!(e, crate::content::TechEffect::Axiom)),
                         unlocks: unlocks(&u.id),
                         parts,
                     }
@@ -292,6 +304,7 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>) -> Option<Earth
         made: t.earth_tech_made,
         targets,
         waiting,
+        thresholds: et::thresholds(r).to_vec(),
         tracks,
     })
 }

@@ -277,8 +277,8 @@ fn take_rank(setup: &mut CortexSetup, id: &str) -> bool {
 }
 
 /// Axioms earned and not spent on Theorems.
-fn free_axioms(setup: &CortexSetup) -> u32 {
-    axioms_earned(setup).saturating_sub(axioms_spent(setup))
+fn free_axioms(g: &GameState, setup: &CortexSetup) -> u32 {
+    axioms_earned(g, setup).saturating_sub(axioms_spent(setup))
 }
 
 /// The nodes with a rank that trace back to the core through full-rank parents: a least
@@ -305,8 +305,14 @@ fn supported(setup: &CortexSetup) -> BTreeSet<&'static str> {
     sup
 }
 
-/// Axioms earned: end nodes at full rank (and story gates, once open).
-pub fn axioms_earned(setup: &CortexSetup) -> u32 {
+/// Axioms earned: the tree's ([`tree_axioms`]) and Earth Tech's held Axiom nodes' (268,
+/// `earth_tech::axioms`).
+pub fn axioms_earned(g: &GameState, setup: &CortexSetup) -> u32 {
+    tree_axioms(setup) + super::earth_tech::axioms(g)
+}
+
+/// The tree's Axioms: end nodes at full rank (and story gates, once open).
+pub fn tree_axioms(setup: &CortexSetup) -> u32 {
     content().cortex.nodes.iter().filter(|n| n.kind == NodeKind::End && full_in(setup, n)).count() as u32
 }
 
@@ -318,7 +324,7 @@ pub fn axioms_spent(setup: &CortexSetup) -> u32 {
 /// Why `setup` can't stand with `earned` points, if it can't: a rank past a node's
 /// most, a node not traced to the core, a pick on nothing, more points or Axioms spent
 /// than earned.
-pub fn setup_blocker(setup: &CortexSetup, earned: u32) -> Option<String> {
+pub fn setup_blocker(g: &GameState, setup: &CortexSetup, earned: u32) -> Option<String> {
     let c = &content().cortex;
     for (id, &k) in &setup.ranks {
         let Some(n) = c.node(id) else { return Some(format!("no node {id:?}")) };
@@ -343,8 +349,8 @@ pub fn setup_blocker(setup: &CortexSetup, earned: u32) -> Option<String> {
     if let Some(t) = setup.theorems.iter().find(|t| c.theorem(t).is_none()) {
         return Some(format!("no theorem {t:?}"));
     }
-    if axioms_spent(setup) > axioms_earned(setup) {
-        return Some(format!("needs {} Axioms, {} earned", axioms_spent(setup), axioms_earned(setup)));
+    if axioms_spent(setup) > axioms_earned(g, setup) {
+        return Some(format!("needs {} Axioms, {} earned", axioms_spent(setup), axioms_earned(g, setup)));
     }
     None
 }
@@ -482,7 +488,7 @@ pub fn promote(r: &Rules, g: &mut GameState) {
         for id in &plan.theorems {
             let active = &g.career.cortex;
             let cost = content().cortex.theorem(id).map_or(u32::MAX, |t| t.axioms);
-            if !active.theorems.contains(id) && free_axioms(active) >= cost {
+            if !active.theorems.contains(id) && free_axioms(g, active) >= cost {
                 g.career.cortex.theorems.insert(id.clone());
                 pay(g, id, 1);
                 moved = true;
@@ -532,7 +538,7 @@ pub fn remove_blocker(g: &GameState, id: &str) -> Option<String> {
             if one { "it" } else { "them" }
         ));
     }
-    if axioms_spent(&setup) > axioms_earned(&setup) {
+    if axioms_spent(&setup) > axioms_earned(g, &setup) {
         return Some("Can't remove: its Axiom pays for a learned Theorem. Respec frees it.".into());
     }
     None
@@ -561,7 +567,7 @@ pub fn learn_blocker(g: &GameState, id: &str) -> Option<String> {
     if setup.theorems.contains(id) {
         return Some(format!("{}: learned already", t.label));
     }
-    let free = free_axioms(setup);
+    let free = free_axioms(g, setup);
     (free < t.axioms).then(|| format!("{}: needs {} Axioms, {free} free", t.label, t.axioms))
 }
 
@@ -605,7 +611,7 @@ pub fn load_blocker(r: &Rules, g: &GameState, loadout: u32) -> Option<String> {
         return Some(format!("Loadout {}: no such loadout", loadout + 1));
     };
     let Some(setup) = &l.cortex else { return Some(format!("{}: no Cortex setup saved", l.name)) };
-    setup_blocker(setup, points(r, g).earned).map(|e| format!("{}: {e}", l.name))
+    setup_blocker(g, setup, points(r, g).earned).map(|e| format!("{}: {e}", l.name))
 }
 
 /// Queues a loadout's saved setup as the build: a free respec into it at the next retirement.

@@ -3,7 +3,8 @@
 Act 2's research on Earth (224, redesigned in 248; Matt's rulings,
 [../rulings/earth-tech.md](../rulings/earth-tech.md)): tracks that grow on their own (all but
 Fringe), a funnel of science income and the Proving Grounds feeding the tracks the player
-ticks, and one table of upgrades the tracks reach, each track ending in a capstone. **Every
+ticks, and one table of upgrades the tracks reach in rows every track shares, each track
+ending in a capstone. **Every
 number is a placeholder**; the scaffold is the point, not the balance. The view: [../ui/earth-tech.md](../ui/earth-tech.md).
 
 ## Rules
@@ -54,13 +55,14 @@ the draft repel's measure, [timeline.md](timeline.md)).
 1 Earth Tech is 1 science. On its own Earth gets through about a third of each passive track by
 the arrival; a skilled player's Proving Grounds and labs in a good timeline 2 add about half of
 one track. Passive alone gives each open passive track `passive_per_day × days` by a day, the
-gap's days included, so by the arrival `passive_per_day × days_per_year × Y`, `Y` the
+gap's days included (× its gain key: Space's and Society's early Placeholders put those two up
+to 1% over, 268), so by the arrival `passive_per_day × days_per_year × Y`, `Y` the
 timeline's years (timeline 1's from the reveal, a later one's from 2100): about 27% of a track
 in timeline 1 and 33% in a later one. Every track ends at its capstone (100,000, Fringe's too;
 Matt, 258: 255's 50,000 doubled with every threshold and `passive_per_day`, the Proving
 Grounds halved to 2 a day), keeping the funnel and the quests' Earth Tech made;
 Earth production no longer reads the tracks ([scouts.md](scouts.md), *Production*). The second ship row of each track (Ranger, Dreadnought, Ark) lies
-past half the track. Tests:
+in row 9 or later, past half the track. Tests:
 `passive_alone_reaches_about_a_third_of_each_track_by_the_arrival`; timeline 1's own fleet at
 its arrival: `tests/arrival_read.rs` (on request, `HH_ARRIVAL_READ`).
 
@@ -76,12 +78,20 @@ science, 1:1, under the same source (the debug boost applies to it as to science
 It takes 8 land (most buildings take 1 to 2, a Launch Pad 4), and its price is flat (`cost_scaling` 1):
 the land it takes is its cost curve, at land's own price ([economy.md](economy.md)).
 
+**The row grid** (Matt, Dec 5; 268). Every track has the same `rows` rows, lined up across
+tracks; row k's threshold is `track_total × (k / rows)^row_exponent` (`earth_tech::threshold`,
+`math::scaled_pow_ratio`), so a track ends at `track_total`. A content row names its row, not
+a threshold; a track may leave a row empty (Society and Fringe do), and a row past `rows` is a
+load error.
+
 **Upgrades** (`content/earth_tech.json`, one table, every row `"placeholder": true`): each row
-names a track, a `threshold` (rising within a track), an optional `requires` quest
+names a track, a `row` (rising within a track), an optional `requires` quest
 and its effects: modifiers on existing keys ([README](README.md#modifiers)), a career
-flag held while the row is (`career::flag_set`), or a warship type Earth's yards may build
-(`ship`, 232: [scouts.md](scouts.md), *Production*). After each day's growth (and a retirement's send, and a pick) each
-open track's rows are reached in threshold order once its points come to them: a row whose
+flag held while the row is (`career::flag_set`), a warship type Earth's yards may build
+(`ship`, 232: [scouts.md](scouts.md), *Production*), or an `axiom` (below). A row without
+parts may carry an **add-on** (268): a second, smaller effect held with it (the view's "+
+add-on"). After each day's growth (and a retirement's send, and a pick) each
+open track's rows are reached in row order once its points come to their thresholds: a row whose
 quest isn't done waits while later rows go on. A **"Pick one" branch** (a row with `parts`)
 reached waits for `earth_tech_pick {upgrade, part}`: until then it gives nothing and holds the
 track's later rows, even past their thresholds; the pick holds for the timeline, and rows the
@@ -89,13 +99,23 @@ points have passed are reached at once. A reached row (a picked part) gives its 
 modifier source is the upgrade (`Source::EarthTech`). The calendar day each was reached is kept
 for the view, and the timeline it was first reached in (`seen`).
 
-**Capstones** (248): each track's last row, at its end, hard to reach and strong. Industry's
+**Axiom nodes** (Matt, Dec 5; 268): five, one each in Industry, Space and Society and two in
+Fringe, all in rows 7-11. Each held gives the Cortex one more Axiom (`earth_tech::axioms`, added
+to the tree's: [cortex.md](cortex.md)), so it goes with the timeline (a fall wipes it with the
+Cortex setup), and carries a placeholder passive bonus as its add-on: Industry's
+`earth_production_mult` ×1.1, Space's `warship_strength_mult` ×1.1, Society's
+`credit_income_mult` ×1.1, Fringe's `energy_output_mult` and `titanium_output_mult` ×1.1.
+
+**Placeholder nodes** (268): the rows Matt has not filled yet are named "Placeholder" (ids
+`placeholder_<track>_<row>`), each `<track>_gain_mult` ×1.01 on its own track, nothing else.
+
+**Capstones** (248): each track's last row (row 12), hard to reach and strong. Industry's
 **Total Mobilization**: `earth_production_mult` ×1.5 on Earth production's ship points a year,
 at once (a level multiplier; [scouts.md](scouts.md), *Production*). Industry's two **growth
 rows** (255, placeholders), Industrial Policy and Robotic Shipwrights, each give
 `earth_production_growth_mult` ×1.25: Earth production's yearly growth from the day reached, no
-jump. They sit past passive's third (Matt, message 8310), as does Fire Control, so passive
-alone doesn't reach them: what the player sends (or Focus redirects to a ticked track) does,
+jump. They sit in row 8 or later, past passive's third (Matt, message 8310; Dec 5), as does
+Fire Control, so passive alone doesn't reach them: what the player sends (or Focus redirects to a ticked track) does,
 the investment lever on the arrival's waves. Space's **AEGIS Program** and Fringe's **Swarm
 Jammer** hold no effect of their own: each opens a global project whose unlock is the row
 held (`earth_tech {tech}`). **AEGIS** (a `ship` reward) puts one AEGIS, a battle config
@@ -110,10 +130,11 @@ and AEGIS, three rows (Fire Control, Ablative Armor, Targeting Grid) each give
 `warship_strength_mult` ×1.1, human ships' hull and fire ([scouts.md](scouts.md), *Earth ship
 tech*); its cargo and launch rows stay.
 
-**Fringe's first branch** (248): First Results, "Pick one" at Fringe's first row. **Fringe
+**Fringe's first branch** (248): First Results, "Pick one" at Fringe's first row (row 1). **Fringe
 Institute** opens the Fringe Institute global project (its grant above); **Fringe Dividends**
 gives `credit_income_mult` ×1.2 on every credit the rules pay (`attention::produce`, with the
-credit record's multiplier). Fringe has no other rows below its capstone.
+credit record's multiplier). Fringe's other rows below its capstone are its two Axiom nodes and
+Placeholders; rows 5 and 7 are empty.
 
 **What carries.** A retirement keeps the timeline's Earth Tech: the run's stock goes to Earth
 first (`timeline::on_retire`), before the gap moves the calendar. **The gap grows the
@@ -141,15 +162,19 @@ build (Artificial Cognition, [projects.md](projects.md); the rule: [rulings/eart
 | `funnel_step` | 10 | 1 to 100 | The funnel's step, in percent: its setting is a multiple of this, 0 to 100. |
 | `focus_per_rank` | 0.0025 | 0 to 1 | Focus: the share of passive redirected to the checked tracks per positive ideology rank, summed over the axes, on top of the Earth Tech record's base. |
 | `rationalist_active_per_rank` | 0.025 | 0 to 10 | Active (what the player sends) is multiplied by 1 plus this per positive Rationalist rank. |
+| `rows` | 12 | 1 to 100 | The rows every track shares: an upgrade names its row, 1 to this. |
+| `track_total` | 100000 | 1 to 100000000 | The last row's threshold, a track's end. |
+| `row_exponent` | 2 | 0.1 to 10 | Row k's threshold is `track_total` × (k / rows) to this power. |
 <!-- /params -->
 
 ## Content
 
-`content/earth_tech_tracks.json` (4 tracks), `content/earth_tech.json` (33 upgrades: Industry
-13 including Electrochemistry (opens the Fuel Cell Array, message 8082), two growth rows and
-its capstone,
-Space 9, Society 9 including Quiet Mind and Boredom Dampers, Fringe 2; the six `*_yards`
-rows unlock warship types, the second of each track past its half); the global projects Fringe Institute, AEGIS and Swarm Jammer; the
+`content/earth_tech_tracks.json` (4 tracks), `content/earth_tech.json` (45 upgrades on 12
+rows: Industry 12 including Electrochemistry (opens the Fuel Cell Array, message 8082), two
+growth rows and its capstone; Space 12 including Mass Driver (moved from Industry in 268);
+Society 11 including Quiet Mind and Boredom Dampers; Fringe 10; five Axiom nodes and eight
+Placeholders among them; the six `*_yards` rows unlock warship types, the second of each
+track in row 9 or later); the global projects Fringe Institute, AEGIS and Swarm Jammer; the
 resource `earth_tech_points` (Earth Tech's stock, emptied each day), the Proving Grounds
 building and its Charter research.
 Fixed in code (`earth_tech.rs`): `earth_tech_points`; the view's Proving Grounds flow source;

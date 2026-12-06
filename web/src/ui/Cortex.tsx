@@ -529,6 +529,12 @@ function Cortex({ s }: { s: Store }) {
         </span>
         <span>
           Axioms <b id="cortex-axioms">{axFree}</b> <span class="cx-dim">free of {axEarned}</span>
+          {cx.axioms_earth_tech > 0 && (
+            <span class="cx-dim" data-testid="cortex-axioms-earth-tech" title="Earth Tech's Axiom nodes give these while held; they go with the timeline.">
+              {' '}
+              ({cx.axioms_earth_tech} from Earth Tech)
+            </span>
+          )}
         </span>
         <span class="cx-actions">
           {s.cheatsEnabled &&

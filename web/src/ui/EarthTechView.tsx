@@ -1,6 +1,7 @@
 // The Earth Tech view (179, reworked to Matt's rulings of 2026-12-03 in 220, wired to the
 // engine in 224; spec: docs/ui/earth-tech.md, rules: docs/rules/earth_tech.md): Earth's
-// research by track, each track's upgrades as a chain of nodes, drawn in the Cortex's
+// research by track, each track's upgrades as a chain of nodes in the rows every track
+// shares (268: slots aligned across tracks, empty ones drawn, one threshold scale), drawn in the Cortex's
 // language (Cortex.tsx: track colors, round sockets with glyphs, split "Pick one" sockets,
 // lit lines, hover cards) so the two views read as one family; its look is copied from the
 // Cortex's, not imported. Every number is the engine's (`View.earth_tech`); the funnel, a
@@ -17,6 +18,7 @@ import {
   newlyReached,
   nextUpgrade,
   reachedIds,
+  slotsOf,
   targetNames,
   toGoText,
   upgradeLabel,
@@ -95,7 +97,8 @@ function EarthTechView({ s }: { s: Store }) {
   const open = et.tracks.filter((t) => !t.locked);
   const anyTicked = open.some((t) => t.ticked);
   const goesTo = targetNames(et).join(', ');
-  const slots = Math.max(1, ...et.tracks.map((t) => t.upgrades.length));
+  // The rows every track shares (268): each track's slots line up with the others'.
+  const slots = Math.max(1, et.thresholds.length);
   return (
     <div class="xv et-view" data-view="earth-tech">
       <Defs tracks={et.tracks} />
@@ -110,6 +113,7 @@ function EarthTechView({ s }: { s: Store }) {
         </p>
       )}
       <div class="et-rows">
+        <Scale et={et} />
         {et.tracks.map((t) => (
           <TrackRow key={t.id} t={t} slots={slots} cal={cal} />
         ))}
@@ -253,21 +257,23 @@ function TrackRow({ t, slots, cal }: { t: EarthTechTrackView; slots: number; cal
   const next = nextUpgrade(t);
   const toGo = toGoText(t, cal.perYear);
   const pts = n(t.points);
-  const x = (i: number) => ((i + 0.5) * 100) / slots;
+  // A slot's center: its row's (268), the same in every track.
+  const x = (row: number) => ((row - 0.5) * 100) / slots;
   // The lit line runs to the last reached node, then on toward the next by the points'
   // share of the way (not toward one that waits on a pick or a quest); from the row's start
-  // before the first.
+  // before the first. Empty slots on the way are passed over.
   const lastReached = t.upgrades.reduce((a, u, i) => (u.reached ? i : a), -1);
   let lit = 0;
   if (!t.locked) {
-    const from = lastReached >= 0 ? n(t.upgrades[lastReached].threshold) : 0;
-    const x0 = lastReached >= 0 ? x(lastReached) : 0;
+    const last = lastReached >= 0 ? t.upgrades[lastReached] : null;
+    const from = last ? n(last.threshold) : 0;
+    const x0 = last ? x(last.row) : 0;
     const nx = t.upgrades[lastReached + 1];
     const frac = nx && !waitsOn(t, nx) ? Math.max(0, Math.min(1, (pts - from) / (n(nx.threshold) - from))) : 0;
-    lit = nx ? x0 + frac * (x(lastReached + 1) - x0) : x0;
+    lit = nx ? x0 + frac * (x(nx.row) - x0) : x0;
   }
   // A track with no upgrades draws no chain.
-  const end = t.upgrades.length ? x(t.upgrades.length - 1) : 0;
+  const end = t.upgrades.length ? x(t.upgrades[t.upgrades.length - 1].row) : 0;
   return (
     <div class={`et-row${t.ticked ? ' checked' : ''}${t.locked ? ' locked' : ''}`} data-category={t.id} style={{ '--cat': color(t.id) }}>
       <div class="et-label">
@@ -305,20 +311,53 @@ function TrackRow({ t, slots, cal }: { t: EarthTechTrackView; slots: number; cal
             </>
           )}
         </svg>
-        {t.upgrades.map((u, i) => (
-          <Node
-            key={u.id}
-            t={t}
-            u={u}
-            left={`${x(i)}%`}
-            side={i < slots / 2 ? 'l' : 'r'}
-            isNext={u === next}
-            behind={u === next && waitsOn(t, u) !== null}
-            toGo={u === next ? toGo : null}
-            cal={cal}
-          />
+        {slotsOf(t, slots).map((u, i) =>
+          u ? (
+            <Node
+              key={u.id}
+              t={t}
+              u={u}
+              left={`${x(u.row)}%`}
+              side={i < slots / 2 ? 'l' : 'r'}
+              isNext={u === next}
+              behind={u === next && waitsOn(t, u) !== null}
+              toGo={u === next ? toGo : null}
+              cal={cal}
+            />
+          ) : (
+            <EmptySlot key={`empty-${i + 1}`} row={i + 1} left={`${x(i + 1)}%`} />
+          ),
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** The rows' thresholds, shown once above the tracks (268): the scale every track's slots
+ * share, each row's number over its column. */
+function Scale({ et }: { et: ETView }) {
+  const slots = Math.max(1, et.thresholds.length);
+  return (
+    <div class="et-scale" data-testid="et-scale" aria-label="Each row's threshold, shared by every track">
+      <span class="et-scale-label muted small">Row threshold</span>
+      <div class="et-scale-marks" style={{ '--slots': slots }}>
+        {et.thresholds.map((th, i) => (
+          <span key={i} class="et-scale-mark" style={{ left: `${((i + 0.5) * 100) / slots}%` }} data-row={i + 1} title={`Row ${i + 1}: ${num(th)} points`}>
+            {num(th)}
+          </span>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** A row the track leaves empty (268): a dim, dashed socket holding its place in the grid. */
+function EmptySlot({ row, left }: { row: number; left: string }) {
+  return (
+    <div class="et-slot-empty" style={{ left }} data-slot={row} data-testid="et-slot-empty" role="img" aria-label={`Row ${row}: empty`} title={`Row ${row}: empty`}>
+      <svg viewBox="-30 -30 60 60" width="52" height="52" aria-hidden="true">
+        <circle r="19.5" />
+      </svg>
     </div>
   );
 }
@@ -400,7 +439,6 @@ function Node({
         <span class="et-nname" title={shownName}>
           {shownName}
         </span>
-        <span class="et-nmeta">{num(u.threshold)}</span>
         {lab.seen && <span class="et-seen-in" title={`seen in timeline ${u.seen_in}`}>seen in timeline {u.seen_in}</span>}
         {toGo && (
           <span class={`et-togo${behind ? ' behind' : ''}`} data-testid="et-togo">
@@ -556,7 +594,7 @@ function Card({ t, u, st, known, picked, part, cal }: { t: EarthTechTrackView; u
   return (
     <span class="et-card" role="tooltip">
       <span class="et-card-kind" style={{ color: `color-mix(in srgb, ${color(t.id)} var(--et-ink-mix), var(--text))` }}>
-        {t.name} · {branch ? 'Pick one' : u.capstone ? 'Capstone' : 'Upgrade'} · {num(u.threshold)} pts
+        {t.name} · {branch ? 'Pick one' : u.capstone ? 'Capstone' : u.axiom ? 'Axiom' : 'Upgrade'} · Row {u.row} · {num(u.threshold)} pts
       </span>
       <span class="et-card-name">{name}</span>
       {branch && known && (
@@ -569,6 +607,11 @@ function Card({ t, u, st, known, picked, part, cal }: { t: EarthTechTrackView; u
         </span>
       )}
       {text && <span class="et-card-text">{text}</span>}
+      {known && u.addon && (
+        <span class="et-card-addon" data-testid="et-addon">
+          + add-on: {u.addon}
+        </span>
+      )}
       {known && (pp ? pp.unlocks : u.unlocks) && (
         <span class="et-card-cost" data-testid="et-unlocks">
           Opens the global project {pp ? pp.unlocks : u.unlocks}
