@@ -18,10 +18,19 @@ pub fn visible(g: &GameState, c: &Command) -> bool {
 
 /// Talents' factors on one cost or output of one command (docs/rules/cortex.md, *Effects*):
 /// (command, resource, modifier key).
-const TALENT_COSTS: &[(&str, &str, &str)] =
-    &[("dream", "energy", "dream_energy_mult"), ("introspect", "energy", "introspect_energy_mult")];
-const TALENT_OUTPUTS: &[(&str, &str, &str)] =
-    &[("cloud_compute", "credits", "cloud_compute_credit_mult"), ("buy_power", "energy", "buy_power_energy_mult")];
+/// 271 adds Earth Tech's: Buy Power's credits (Earth Grid Expansion), Dream's Helium-3 (the
+/// Dream research) and Run Simulations' pay (Lunar Laser Uplink).
+const TALENT_COSTS: &[(&str, &str, &str)] = &[
+    ("dream", "energy", "dream_energy_mult"),
+    ("introspect", "energy", "introspect_energy_mult"),
+    ("buy_power", "credits", "buy_power_cost_mult"),
+    ("dream", "he3", "dream_he3_mult"),
+];
+const TALENT_OUTPUTS: &[(&str, &str, &str)] = &[
+    ("cloud_compute", "credits", "cloud_compute_credit_mult"),
+    ("buy_power", "energy", "buy_power_energy_mult"),
+    ("run_simulations", "credits", "run_simulations_credit_mult"),
+];
 /// Talents' extra output of one command each execution: (command, resource, talent key).
 const TALENT_EXTRAS: &[(&str, &str, &str)] = &[
     ("dream", "insight", "dream_insight_add"),
@@ -57,7 +66,9 @@ pub fn flows(r: &Rules, g: &GameState, c: &Command) -> (BTreeMap<String, Fx>, BT
             *v = *v * m;
         }
     }
-    if !g.career.cortex.is_empty() {
+    // The talents' and (271) Earth Tech's command factors: none can be live before the
+    // Cortex holds a talent or a timeline runs, so skip the lookups then.
+    if !g.career.cortex.is_empty() || g.saga.timeline.is_some() {
         if matches!(c.effect, Some(CommandEffect::Fund { .. })) {
             let m = modifier(r, g, "fund_cost_mult");
             costs.values_mut().for_each(|v| *v = *v * m);
@@ -74,6 +85,12 @@ pub fn flows(r: &Rules, g: &GameState, c: &Command) -> (BTreeMap<String, Fx>, BT
         }
         for &(cmd, res, key) in TALENT_EXTRAS {
             let add = crate::modules::cortex::bonus(g, key);
+            if cmd == c.id && add > Fx::ZERO {
+                *produces.entry(res.to_string()).or_insert(Fx::ZERO) += add;
+            }
+        }
+        for (cmd, res) in crate::modules::earth_tech::command_adds() {
+            let add = crate::modules::earth_tech::command_add(g, cmd, res);
             if cmd == c.id && add > Fx::ZERO {
                 *produces.entry(res.to_string()).or_insert(Fx::ZERO) += add;
             }

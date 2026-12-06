@@ -106,6 +106,15 @@ pub struct Pad {
     pub cooldown: u32,
 }
 
+/// The Mass Driver (271): one launcher however many segments, carrying one good.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Driver {
+    /// The good it carries; `None` until the player picks one.
+    pub good: Option<String>,
+    pub cargo: Fx,
+}
+
 /// One tradeable good's market.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -299,6 +308,9 @@ pub struct Run {
     pub land_bought: u32,
     pub programs: Vec<Program>,
     pub pads: Vec<Pad>,
+    /// The Mass Driver's good and cargo (271; a run's, like the pads).
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub driver: Driver,
     /// The tradeable goods in loading priority (Disrupt Speculators reads it).
     pub loading_priority: Vec<String>,
     pub markets: BTreeMap<String, Market>,

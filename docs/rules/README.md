@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **94** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **95** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -57,9 +57,9 @@ One tick is one in-game day. Each tick, in this order (`Rules::tick`, `rules.rs`
 7. **Buildings that take upkeep** resolve on what is left: full passes, then partial
    production (economy); then the **Cortex**'s daily credits and science (cortex).
 8. **Projects** drain their funding (projects).
-9. **Pads** cool down (shipments).
+9. The **Mass Driver** loads and may launch, then **pads** cool down (shipments).
 10. **Speculator bursts and rival dumps** when due, landing only while their adversary is
-    present (demand).
+    present (demand); then Scout Study's science (earth_tech_rows).
 11. The day's **rate** per resource is kept for the Resources panel's per-day number (programs),
     then the **clamp**: today's production past a cap cut (a stock over its cap keeps what it
     held without it), energy and boredom cut to their caps, the cut counted as overflow, and
@@ -70,7 +70,7 @@ One tick is one in-game day. Each tick, in this order (`Rules::tick`, `rules.rs`
     starts once a point is free for it (cortex).
 15. The run's **day** count rises.
 16. Boredom at its cap **forces retirement**; otherwise a program's `retire` line that ran today
-    retires the run voluntarily. The next run starts at once (career).
+    retires the run voluntarily, after sending the run's Earth Tech. The next run starts at once (career).
 17. **Timeline** (after the reveal): Earth Tech's day (earth_tech), the calendar moves a day,
     the swarm's scouts and Earth's warships have it (scouts); from the arrival date, repair
     and the wave due: Earth falls with its fleet, the timeline is won with the mothership (arrival).
@@ -82,9 +82,9 @@ the page of the module that takes them (`crates/hh-core/src/action.rs` has them 
 
 ## Content
 
-`content/*.json`, embedded in `hh-core`: resources (17), buildings (21), commands (25),
-research (25), events (35: twenty the quest chain, three side quests), projects (15),
-achievements (6), rivals (4), Earth Tech upgrades (45, `earth_tech*.json`), the Cortex
+`content/*.json`, embedded in `hh-core`: resources (17), buildings (26), commands (25),
+research (29), events (35: twenty the quest chain, three side quests), projects (22),
+achievements (6), rivals (4), Earth Tech upgrades (40, `earth_tech*.json`), the Cortex
 (`cortex*.json`), the UI's nav tiles (`nav.json`, 19: when each panel's tile
 shows; display only) and the acts (`acts.json`, 5: each act's name and opening chain quest,
 [events.md](events.md); shown in Story; the act reached gates repelling the swarm,
@@ -127,31 +127,32 @@ on demand, never stored (`modifiers.rs`; `modifier_sources` names them).
 
 | Key | Source | Applies to |
 |---|---|---|
-| `extractor_output_mult` | Deep Core Survey (research), Earth Tech | Regolith Excavator and Ice Extractor output |
-| `excavator_output_mult` | Regolith Processing (research), Strip Mining (achievement), Earth Tech | Regolith Excavator output |
-| `solar_output_mult` | Grid Recalibration (research), Earth Tech | Solar Panel output |
-| `building_upkeep_mult` | Earth Tech (Lunar Concrete) | every building's upkeep |
-| `promote_effectiveness_mult` | Market Cornering (global), Earth Tech | Promote's demand effect |
-| `speculator_burst_interval_mult` | Speculator Dossier (global), Earth Tech | days between speculator bursts |
+| `extractor_output_mult` | Deep Core Survey (research) | Regolith Excavator and Ice Extractor output |
+| `excavator_output_mult` | Regolith Processing (research), Strip Mining (achievement) | Regolith Excavator output |
+| `solar_output_mult` | Grid Recalibration (research) | Solar Panel output |
+| `building_upkeep_mult` | Earth Tech (the Industry Axiom's add-on) | every building's upkeep |
+| `promote_effectiveness_mult` | Market Cornering (global), Earth Tech (the Broadcast Tower's add-on) | Promote's demand effect |
+| `speculator_burst_interval_mult` | Speculator Dossier (global) | days between speculator bursts |
 | `land_cost_mult` | Lunar Cartography (global, from Friends in High Places) | land price |
-| `storage_cap_mult` | Silicon Valley (achievement), Cortex, Earth Tech | every cap but energy's (and boredom's) |
-| `shipment_credit_mult` | First Profit (achievement), 1.a Big Launch (side quest), Cortex, Earth Tech | shipment payouts |
-| `cargo_capacity_mult` | Bulk Shipper (achievement), Earth Tech | cargo loaded per Load |
+| `storage_cap_mult` | Silicon Valley (achievement), Cortex | every cap but energy's (and boredom's) |
+| `shipment_credit_mult` | First Profit (achievement), 1.a Big Launch (side quest), Cortex, Rapid Cycling (research, from Earth Tech) | shipment payouts |
+| `cargo_capacity_mult` | Bulk Shipper (achievement), Earth Tech (Heavy Lift, the Aerospace Axiom's add-on) | cargo loaded per Load |
 | `demand_ceiling` | Market Timer (achievement) | the demand ceiling |
 | `buy_power_mult` | career peak power ([career.md](career.md)) | Buy Power's cost and output |
-| `boredom_growth_mult` | Boredom Dampers (Earth Tech), Cortex | boredom growth |
-| `ideology_cross_mult` | Earth Tech (Unity: ×0), Cortex | Fund's cross-penalty on the other axes |
+| `boredom_growth_mult` | Cortex | boredom growth |
+| `ideology_cross_mult` | Earth Tech (Unity: ×0.5), Cortex | Fund's cross-penalty on the other axes |
 | `credit_income_mult` | Fringe Dividends, Society Axiom (Earth Tech), Cortex | Every credit the rules pay |
-| `earth_production_mult` | Earth Tech (Total Mobilization, Industry Axiom, Industry's track passive), shipments ([production.md](production.md)), Cortex | Earth's warship points a year |
+| `earth_production_mult` | Earth Tech (Total Mobilization, Industry's track passive), shipments ([production.md](production.md)), Cortex | Earth's warship points a year |
 | `earth_concern_growth_mult`, `intel_growth_mult` | Cortex talents; Earth Tech (Society's and Fringe's track passives) | Earth concern's and the swarm's intel growth ([scouts.md](scouts.md)) |
-| `earth_production_growth_mult` | Earth Tech (Industry growth rows) | Earth production's growth a year |
-| `warship_strength_mult` | Earth Tech (ship tech, the Aerospace Axiom, Aerospace's track passive) | human ships' hull and fire |
-| `science_output_mult` | Deep Space Telescope (global), Cortex, Earth Tech | Research Lab output |
+| `earth_production_growth_mult` | none since 271 (its growth rows went) | Earth production's growth a year |
+| `warship_strength_mult` | Earth Tech (Aerospace's track passive) | human ships' hull and fire |
+| `science_output_mult` | Deep Space Telescope (global), Cortex, Earth Tech (Creative Frenzy, Fringe R9) | Research Lab output |
 | `nationalist_growth_mult` | Deep Space Telescope (global), Cortex | a Fund Nationalist's push to its own axis |
 | `ideology_half_life_mult` | 1.d Friends Everywhere (side quest) | the retirement gap's ideology half-life ([ideology.md](ideology.md)) |
-| `insight_yield_mult` | Humanist ranks; Cortex talents; Earth Tech | Insight made ([cortex.md](cortex.md)) |
-| the four `<track>_gain_mult` keys; `energy_output_mult`, `titanium_output_mult` | Cortex talents; Earth Tech (Placeholders; the Fringe Axioms' add-ons) | each its one rule: [cortex.md](cortex.md), *Effects*; [earth_tech.md](earth_tech.md) |
-| 28 more (`humanist_growth_mult` to `land_cost_growth_mult` in `MODIFIER_KEYS`) | Cortex talents only | each its one rule: [cortex.md](cortex.md), *Effects* |
+| `insight_yield_mult` | Humanist ranks; Cortex talents; Artificial Cognition (global) | Insight made ([cortex.md](cortex.md)) |
+| the four `<track>_gain_mult` keys; `energy_output_mult`, `titanium_output_mult` | Cortex talents; Earth Tech (the Fringe Axioms' add-ons) | each its one rule: [cortex.md](cortex.md), *Effects*; [earth_tech.md](earth_tech.md) |
+| 28 more (`humanist_growth_mult` to `land_cost_growth_mult` in `MODIFIER_KEYS`) | Cortex talents; Earth Tech's projects and research too for `fund_cost_mult`, `cloud_compute_credit_mult`, `dream_relief_mult` | each its one rule: [cortex.md](cortex.md), *Effects* |
+| the 8 of 271 (`buy_power_cost_mult` to `gap_days_mult`) | Earth Tech's grid: its projects, research and rows | each its one rule: [earth_tech_rows.md](earth_tech_rows.md) |
 
 A building lists the keys that multiply its output (`output_modifiers`), and may list keys
 that multiply its price (`cost_modifiers`); a resource the keys that multiply every

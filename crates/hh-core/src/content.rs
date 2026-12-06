@@ -111,6 +111,16 @@ pub const MODIFIER_KEYS: &[&str] = &[
     "data_center_cost_mult",
     "building_cost_growth_mult",
     "land_cost_growth_mult",
+    // 271: Matt's Earth Tech grid (docs/rules/earth_tech_rows.md; each key's one rule is
+    // named in docs/rules/README.md, *Modifiers*).
+    "buy_power_cost_mult",
+    "run_simulations_credit_mult",
+    "dream_he3_mult",
+    "launch_fuel_mult",
+    "driver_energy_mult",
+    "ice_extractor_output_mult",
+    "land_gain_mult",
+    "gap_days_mult",
 ];
 
 /// The ideology axes buildings, commands and projects may name; rules name one by its
@@ -200,6 +210,9 @@ pub enum BuildingEffect {
     StoreAs { building: String, times: Fx },
     /// Each working one speeds speculator decay (demand config).
     SpeculatorDecay,
+    /// Each working one adds `amount` to every Dream's relief, before its factors (271: the
+    /// Meditation Garden, `dream::relief`).
+    DreamRelief { amount: Fx },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -312,6 +325,11 @@ pub enum ResearchEffect {
         key: String,
         value: Fx,
     },
+    /// Several modifier keys at once, each × its value while done this run (271: the Dream
+    /// research's relief and its Helium-3).
+    Modifiers {
+        values: BTreeMap<String, Fx>,
+    },
     /// Each copy of `building` makes `value` more `resource`, added to its `produces`
     /// before the output factor, while it is done this run (`economy::output_adds`).
     BuildingOutputAdd {
@@ -360,6 +378,11 @@ pub enum Visibility {
     PanelOpen {
         panel: String,
     },
+    /// The Earth Tech row (or picked part) `tech` is held this timeline (271: research Earth
+    /// Tech opens).
+    EarthTech {
+        tech: String,
+    },
     /// Every one holds.
     AllOf {
         all: Vec<Visibility>,
@@ -382,6 +405,7 @@ impl Visibility {
             | Visibility::Flag { .. }
             | Visibility::PanelOpen { .. } => true,
             Visibility::EventCompleted { event } => c.event(event).is_some(),
+            Visibility::EarthTech { tech } => c.earth_tech_any(tech).is_some(),
             Visibility::ResearchPurchased { research: x } => c.research_item(x).is_some(),
             Visibility::BuildingCount { building, .. } => c.building(building).is_some(),
             Visibility::QuestCompleted { quest: q } | Visibility::QuestActive { quest: q } => {
@@ -669,6 +693,22 @@ pub enum TechEffect {
     Modifier {
         key: String,
         value: Fx,
+        /// Held only while this holds too (271): Creative Frenzy's boredom, Fringe row 9's
+        /// project. Absent: whenever the row is held.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        when: Option<TechWhen>,
+    },
+    /// Each execution of `command` makes `value` more `resource` while held (271: Theorize's
+    /// Insight; `programs::interpreter::flows`).
+    CommandOutputAdd {
+        command: String,
+        resource: String,
+        value: Fx,
+    },
+    /// Every swarm scout alive makes `value` science a run day while held (271: Scout Study,
+    /// `earth_tech::scout_science`).
+    SciencePerScout {
+        value: Fx,
     },
     /// Sets a career flag while held, as a project's flag reward does (`career::flag_set`).
     Flag {
@@ -691,6 +731,16 @@ pub enum TechEffect {
         amount: Fx,
         except: Vec<String>,
     },
+}
+
+/// When a held row's modifier applies (271).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
+pub enum TechWhen {
+    /// Boredom is above `share` of its cap (Creative Frenzy).
+    BoredomAbove { share: Fx },
+    /// Project `project` has been completed in its scope (Fringe row 9's once-done rule).
+    ProjectCompleted { project: String },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -911,6 +961,22 @@ pub enum ProjectReward {
     /// at completion (248, AEGIS): once, not rebuilt if lost.
     Ship {
         ship: String,
+    },
+    /// `good`'s demand × `value` at every launch while completed, past the demand ceiling
+    /// (271: the Fusion Accord, `shipments::demand_at_launch`).
+    DemandMult {
+        good: String,
+        value: Fx,
+    },
+    /// Every market's promote term rises by `amount` a day while completed, as a small
+    /// Promote would (271: the Broadcast Tower, `demand::update`).
+    DemandNudge {
+        amount: Fx,
+    },
+    /// `resources` added at the start of every run while completed (271: Fringe row 9's
+    /// project, a career-long `forever` one).
+    StartingResources {
+        resources: Amounts,
     },
 }
 

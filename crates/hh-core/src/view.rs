@@ -231,6 +231,25 @@ pub struct PadView {
     pub switch_returns: Fx,
 }
 
+/// The Mass Driver (271), while at least one segment is owned.
+#[derive(Debug, Clone, Serialize)]
+pub struct DriverView {
+    /// `None`: no good picked (it loads nothing).
+    pub good: Option<String>,
+    pub segments: u32,
+    pub cargo: Fx,
+    /// What it launches at once, when full.
+    pub capacity: Fx,
+    /// Cargo it loads a day, its working segments together.
+    pub per_day: Fx,
+    /// Energy one launch draws.
+    pub energy: Fx,
+    /// The energy on hand covers a launch's pulse now.
+    pub powered: bool,
+    /// The credits a full launch would pay now (the credit multipliers included).
+    pub pays: Fx,
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct MarketView {
     pub good: String,
@@ -577,6 +596,8 @@ pub struct View {
     /// Centers go unpaid (the shortfall off the last programs first).
     pub processors_running: u32,
     pub pads: Vec<PadView>,
+    /// The Mass Driver (271), once a segment is owned.
+    pub mass_driver: Option<DriverView>,
     pub loading_priority: Vec<String>,
     /// The goods a pad's cargo picker offers now, in loading-priority order
     /// (No cargo is always offered): the active quest may hold pads to a few.
@@ -760,7 +781,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
         resources,
         buildings,
         land_price: economy::land_price(r, g),
-        land_per_purchase: r.p.economy.land_per_purchase,
+        land_per_purchase: crate::modules::economy::land_per_purchase(r, g),
         can_buy_land: economy::land_blocker(r, g).is_none(),
         commands,
         programs: programs::programs(r, g, &running),
@@ -776,6 +797,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
         processors_free: program_rules::free(g),
         processors_running: running.iter().sum(),
         pads: trade::pads(r, g),
+        mass_driver: trade::driver(r, g),
         loading_priority: g.run.loading_priority.clone(),
         pad_goods: trade::pad_goods(g),
         markets,

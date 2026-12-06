@@ -41,7 +41,8 @@ count at retirement is its length (a forced retirement counts the tick it happen
 
 **The retirement gap** (draft). Between runs `gap_days` days pass, less a year
 (`days_per_year`) for each of the Cortex's `retirement_years_cut` (`career::gap_len`, at
-least 0; [cortex.md](cortex.md), *Effects*), simulated one by one, in which only the slow systems run: each carried ideology score is multiplied by
+least 0; [cortex.md](cortex.md), *Effects*), then × `gap_days_mult` rounded down (Earth
+Tech's Fringe R11, ×0.6; 271), simulated one by one, in which only the slow systems run: each carried ideology score is multiplied by
 `0.5^(1 / (half_life_days × ideology_half_life_mult))` each day ([ideology.md](ideology.md):
 what is left is `0.5^(gap_days / half-life)` of each score, more once side quest 1.d Friends
 Everywhere lengthens the half-life), and each adversary's Attention decays day by day,
@@ -55,8 +56,9 @@ retirement brings the AI back online at once, nothing decays and the calendar ho
 
 1. A fresh run: every content resource at 0, the config's `starting_buildings`
    (economy) owned and active, the tradeable goods in content order as loading priority.
-2. The config's `starting_resources` (economy: 20 energy, 30 land), then the Insight the
-   career carries ([cortex.md](cortex.md)). Starting buildings take no land.
+2. The config's `starting_resources` (economy: 20 energy, 30 land; land × `land_gain_mult`,
+   [economy.md](economy.md)), completed projects' `starting_resources` (271), then the
+   Insight the career carries ([cortex.md](cortex.md)). Starting buildings take no land.
 3. Ideology: each axis's score is the career's carried score, decayed through the gap (0 in
    run 1 and after a timeline's end, [ideology.md](ideology.md)).
 4. Starting credits added: `floor(best_run_credits × credits_bonus_fraction)`, whole credits.

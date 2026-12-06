@@ -33,7 +33,8 @@ short stockpile fills that good's first pads and leaves its later ones short. A 
 load is fine: the pad takes what there is.
 
 **Can launch.** A pad can launch when it is active, its cooldown is 0, it holds some cargo,
-and propellant on hand is at least `fuel_per_pad`.
+and propellant on hand is at least its fuel: `fuel_per_pad × launch_fuel_mult` (Momentum
+Tether research, ×0.5; 271).
 
 **Launch Full Pads** launches, in pad order, every unpaused pad that can launch and holds a
 full `pad_cargo_capacity` (× the Cortex's `pad_capacity_mult` everywhere it is read). Each launch burns its fuel before the next pad is checked, so
@@ -41,9 +42,10 @@ propellant can run out partway through.
 
 **A launch:**
 
-1. Burns `fuel_per_pad` propellant.
+1. Burns its fuel.
 2. Pays `base_values[good] × demand × cargo × shipment_credit_mult` credits, at the good's
-   demand for today (set earlier in the day).
+   demand for today (set earlier in the day) × completed projects' `demand_mult` for the
+   good (the Fusion Accord's Helium-3 ×1.5, past the demand ceiling; `demand_at_launch`).
 3. Counts a shipment for the run, raises the run's best launch (the most credits one launch
    paid, which the `launch_credits` condition reads, [events.md](events.md)), adds the pay
    to the run's `trade_credits` (every launch's pay this run, which the `trade_credits`
@@ -70,6 +72,18 @@ Load Launch Pads serves pads in this order of their goods (pad order within a go
 short stockpile goes to the higher-priority good's pads first; each pad still loads only its
 own good. It also decides the pool Disrupt Speculators hits ([demand.md](demand.md)); it
 no longer picks a new pad's good (a new pad has No cargo).
+
+**The Mass Driver** (Matt's grid, Aerospace R2; 271; numbers placeholders). One launcher,
+built in segments (the `mass_driver` building), carrying one good the player picks
+(`set_mass_driver_good`; refused with no segment, a good not tradeable or one the active quest
+holds pads off; switching returns its cargo to the old good's stockpile). Each day after the
+buildings' day it loads `driver_cargo_per_segment` × working segments from the good's
+stockpile, up to `driver_capacity`; once full it launches when the energy on hand, counted at most to the energy cap (so
+Batteries hold the pulse; `driver_energy_on_hand`), covers `driver_energy ×
+driver_energy_mult` (Aerospace R5's pick, ×0.5), drawing that energy. No
+pad, Load or propellant; the launch pays and counts as a pad's (steps 2-5, a full launch for
+the timeline). The view's `mass_driver` and the Launch Pads panel show it. A new run empties it
+and clears its good.
 
 **A new run** starts with fresh pads (one per Launch Pad the run starts with, No cargo, empty,
 unpaused, cooled down) and the default loading priority.
@@ -109,9 +123,13 @@ carrying 20 titanium) and 1.3 Full Load (a full pad of He-3) teach.
 | `fuel_per_pad` | 20 | 0 to 1000000 | Propellant burned per launch. |
 | `load_per_execution` | 5 | 0 to 1000000 | Units Load Launch Pads puts on each pad, before research. |
 | `launch_cooldown` | 10 | 0 to 100000 | Days after a launch before the pad can launch again. |
+| `driver_cargo_per_segment` | 2 | 0 to 1000000 | Cargo each Mass Driver segment loads a day from its good's stockpile. |
+| `driver_capacity` | 100 | 1 to 1000000 | Cargo the Mass Driver launches at once. |
+| `driver_energy` | 200 | 0 to 1000000 | Energy one Mass Driver launch draws, before `driver_energy_mult`. |
 <!-- /params -->
 
-Modifiers read ([README.md](README.md)): `cargo_capacity_mult` (Bulk Shipper achievement),
+Modifiers read ([README.md](README.md)): `launch_fuel_mult`, `driver_energy_mult` (271),
+`cargo_capacity_mult` (Bulk Shipper achievement),
 `shipment_credit_mult` (First Profit achievement; side quest 1.a Big Launch's ×1.1, live
 while it is completed; the Cortex's placeholder talents, [cortex.md](cortex.md)).
 

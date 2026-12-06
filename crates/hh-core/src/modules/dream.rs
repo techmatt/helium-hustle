@@ -34,12 +34,26 @@ impl Params {
     }
 }
 
-/// Boredom removed by one Dream now: `relief × m`, the Humanist modifier, × the talents'
-/// `dream_relief_mult`.
+/// Boredom removed by one Dream now: `(relief + gardens) × m`, the Humanist modifier, ×
+/// `dream_relief_mult` (the talents', the Dream research's). `gardens`: each working
+/// building's `dream_relief` amount (271: the Meditation Garden).
 pub fn relief(r: &Rules, g: &GameState) -> Fx {
-    r.p.dream.relief
+    (r.p.dream.relief + gardens(g))
         * super::ideology::modifier(r, g, crate::content::HUMANIST)
         * crate::modifiers::modifier(r, g, "dream_relief_mult")
+}
+
+/// What the working buildings' `dream_relief` effects add to every Dream (271).
+pub fn gardens(g: &GameState) -> Fx {
+    let mut total = Fx::ZERO;
+    for b in &crate::content::content().buildings {
+        for e in &b.effects {
+            if let crate::content::BuildingEffect::DreamRelief { amount } = e {
+                total += amount.mul_int(i64::from(g.working(&b.id)));
+            }
+        }
+    }
+    total
 }
 
 /// Flat Dream: boredom falls by [`relief`], not below zero.

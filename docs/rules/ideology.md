@@ -14,7 +14,7 @@ happens when a program runs a Fund command; the career's bests are tracked at th
 its axis's growth key: `nationalist_growth_mult`, ×1.1 while the Deep Space Telescope counts as
 completed, [projects.md](projects.md), or `humanist_growth_mult`, `rationalist_growth_mult`,
 whose only sources are Cortex talents, [cortex.md](cortex.md), *Effects*) and takes
-`fund_push × fund_cross_penalty × ideology_cross_mult` (Unity, Society's Earth Tech capstone, ×0 while held, 248; a Cortex Theorem) from each of the other two (+1 / −0.5 / −0.5 at baseline),
+`fund_push × fund_cross_penalty × ideology_cross_mult` (Unity, Society's Earth Tech capstone, ×0.5 while held since 271; a Cortex Theorem) from each of the other two (+1 / −0.5 / −0.5 at baseline),
 each times its own timeline-record factor, `1 / (1 + record_cross_per_rank × rank)` (1 before
 the first timeline's end; [timeline.md](timeline.md), *Timeline records*). A Fund's push also
 counts as that axis's investment this timeline (from the reveal: none in Act 1),

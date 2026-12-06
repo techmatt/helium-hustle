@@ -387,7 +387,7 @@ fn playtest_batch_1_reads_as_ruled() {
     let cost = |id: &str| v.research.iter().find(|x| x.id == id).unwrap().cost;
     assert_eq!((cost("basic_blueprints"), cost("advanced_blueprints")), (f("10"), f("20")));
     let lines: Vec<_> = v.buildings.iter().filter(|b| !b.description.is_empty()).map(|b| b.id).collect();
-    assert_eq!(lines, ["arbitrage_engine", "microwave_receiver"]);
+    assert_eq!(lines, ["arbitrage_engine", "microwave_receiver", "mass_driver", "meditation_garden"]);
     // Through 1.3: 1.4 asks for trade credits, and no market has speculator data.
     let chain: Vec<_> = crate::content::content().events.iter().filter(|e| e.is_chain()).collect();
     for e in chain.iter().take_while(|e| e.id != "qtrade") {

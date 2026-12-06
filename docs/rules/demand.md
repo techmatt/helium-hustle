@@ -43,7 +43,8 @@ entity may arrive or drift away: [attention.md](attention.md)); then, for every 
 1. Pool decay: `n −= n × speculator_decay + arbitrage_decay_per_engine × E`, floored
    at 0, where `E` counts working (active, upkeep paid) buildings with the `speculator_decay` effect (Arbitrage Engine).
 2. `promote −= promote_decay`, `rival_pressure −= rival_decay`, `saturation −=
-   saturation_decay`, each floored at 0 (linear fades).
+   saturation_decay`, each floored at 0 (linear fades); then promote gains completed
+   projects' `demand_nudge` (the Broadcast Tower's 0.002; 271).
 
 **Speculator bursts.** A burst is due when the run day reaches the scheduled day. Its target
 is drawn (stream `speculators`) in proportion to each good's shipment revenue since the last

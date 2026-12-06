@@ -45,7 +45,7 @@ Center (the last one can't be sold: the view's `sellable` and `sell_blocked`, th
 **Price growth** (Matt, Dec 5; 269; the Ice Extractor's ×1.6 since 270, so ice runs short and
 buying ice or propellant is a steady expense). A building's step per copy is `cost_scaling` less
 Earth Tech's held flat growth cuts (`building_growth_cut` effects, [earth_tech_rows.md](earth_tech_rows.md):
-Modular Construction's 0.05), its growth above ×1 then cut by the Cortex's
+Industry row 2's 0.05), its growth above ×1 then cut by the Cortex's
 `building_cost_growth_mult` ([cortex.md](cortex.md)): `1 + (cost_scaling − cuts − 1) × m`.
 The flat cuts reach only a building whose `cost_scaling` is above `building_growth_floor`
 (economy.md, *Params*) and that isn't once-only (`max_count` 1), and not one a cut's `except`
@@ -67,7 +67,7 @@ program's `pause` and `resume` take only buildings with upkeep ([programs.md](pr
 Matt, Dec 5).
 
 **The Lava-Tube Vault** (Matt, Dec 5; 269; numbers placeholders). A sealed stretch of lava
-tube, opened by Earth Tech's Aerospace row 2, Lava-Tube Vaults (its flag `lava_tube_vaults`).
+tube, opened by Earth Tech's Aerospace row 1, Lava-Tube Vault (its flag `lava_tube_vaults`).
 Each raises every cap a Storage Depot raises by `times` (2.5) the Depot's own amount for it:
 its content effect `store_as {building, times}`, resolved into plain `store` effects when
 content loads (`Content::resolve_stores`), so it counts as storage everywhere a Depot's does
@@ -75,3 +75,14 @@ content loads (`Content::resolve_stores`), so it counts as storage everywhere a 
 land (it is underground) and has no upkeep, so it always runs. Why it exists: a Storage
 Depot costs regolith against a regolith cap it raises, so without talents Depots stop at the
 copy whose price passes the cap; the Vault lifts that ceiling with credits.
+
+**Earth Tech's buildings** (Matt's grid, Dec 5; 271; every number a placeholder; no card
+art). Each is buildable while its row's flag is held ([earth_tech_rows.md](earth_tech_rows.md)).
+**Regolith Electrolysis** (Industry R4): 2 land, ×1.5, makes 0.75 titanium and 0.5 propellant
+a day for 12 energy and 3 regolith. **Superconductive Data Center** (Industry R7's pick): 2
+land, ×1.5, 3 processors for 3 ice and 2 energy a day. **Fusion Plant** (Industry R11): 3 land,
+60 energy a day for 1 Helium-3; its price includes 750 energy, the ignition (5× a Battery's
+storage, so it needs Batteries first). **Mass Driver** (Aerospace R2): a segment of one
+launcher, 6 land, ×1.2, titanium and circuits ([shipments.md](shipments.md), *The Mass
+Driver*). **Meditation Garden** (Society R1): 2 land, 250 credits and 40 regolith, no upkeep;
+each working one adds 0.1 to every Dream's relief (`dream_relief`, [dream.md](dream.md)).

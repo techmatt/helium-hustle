@@ -211,9 +211,10 @@ mod tests {
         assert_eq!((dream(), disrupt(), rest(), earner()), ("dream", "disrupt_speculators", "idle", "cloud_compute"));
         assert_eq!((fund("humanist"), promote("he3")), ("fund_humanist", "promote_he3"));
         assert_eq!((buy("science"), buy("propellant"), buy("circuits")), ("buy_science", "buy_propellant", ""));
+        // Energy since 271: the Fusion Plant's price includes its ignition energy.
         assert_eq!(
             input_bridges(),
-            vec![("titanium", "buy_titanium"), ("regolith", "buy_regolith"), ("ice", "buy_ice")]
+            vec![("energy", "buy_power"), ("titanium", "buy_titanium"), ("regolith", "buy_regolith"), ("ice", "buy_ice")]
         );
         assert_eq!((maker("science"), maker("he3")), ("research_lab", "refinery"));
         assert_eq!(earth_tech_charter(), "proving_grounds_charter");

@@ -30,7 +30,7 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
 - **A run** starts at day 0 and ends at a retirement: forced on the day boredom reaches its
   cap, or chosen (legal once the game's first retirement has happened). **Built.**
 - **A retirement** takes no ticks: the next run starts in the same tick. What it costs is the
-  **gap**, `G = C.gap_days − 365·c` (`c` the Cortex's `retirement_years_cut`, `G` ≥ 0): ideology scores and adversary Attention decay through `G` days
+  **gap**, `G = ⌊(C.gap_days − 365·c) × m⌋` (`c` the Cortex's `retirement_years_cut`, `G` ≥ 0; `m` the `gap_days_mult`, Earth Tech's Fringe R11 ×0.6, 271): ideology scores and adversary Attention decay through `G` days
   (`career::gap`), and `G` is added to the timeline day (`timeline::on_retire`). So **the gap
   is only a decay interval in Act 1, and spends calendar time from the swarm's discovery on**.
   No boredom or run day passes in it; Earth Tech's tracks gain `G` days of passive growth
@@ -137,8 +137,7 @@ multiplies the relief needed by `e^(L0 / days_per_year)`. Near `k = 1` solve the
 **A rate multiplier `μ`** is the product of: research bought this run (`boredom_rate_multiplier`,
 `content/research.json`: Stress Tolerance, per run); completed projects' `base_rate_mult`
 (`content/projects.json`: the AI Consciousness Act, per timeline); the `boredom_growth_mult`
-modifier (`content/earth_tech.json`: Boredom Dampers, reached at a Society threshold, per
-timeline, placeholder; the Cortex's active talents, kept across retirements, a removal
+modifier (no Earth Tech row since 271's grid; the Cortex's active talents, kept across retirements, a removal
 holding until the next one, and wiped by a fall, cortex.md); and resilience,
 `C.boredom_resilience_base ^ (best_run_days / C.boredom_resilience_period)`. It scales every
 day's growth alike, so it is exactly a cap multiplier: `L = f(cap / μ)`. For a run ending

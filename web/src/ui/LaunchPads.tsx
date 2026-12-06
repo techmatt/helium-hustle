@@ -164,6 +164,56 @@ export function LaunchPads({ s }: { s: Store }) {
           })}
         </div>
       </Section>
+      {v.mass_driver && <MassDriver v={v} />}
     </div>
+  );
+}
+
+/** The Mass Driver (271): one launcher however many segments; it loads by itself each day and
+ * launches when full and the energy on hand covers its pulse. No pads, no propellant. */
+function MassDriver({ v }: { v: View }) {
+  const d = v.mass_driver!;
+  const full = Number(d.cargo) >= Number(d.capacity);
+  const label = d.good === null ? 'No cargo: pick one' : full ? (d.powered ? 'Launches today' : 'Full: needs energy') : 'loading';
+  return (
+    <Section title={`Mass Driver (${d.segments} segment${d.segments === 1 ? '' : 's'})`}>
+      <div class="cards">
+        <div class="card pad" data-driver data-cargo={d.cargo}>
+          <div class="card-head">
+            <h3>Mass Driver</h3>
+            <span class={`pad-status${d.good === null || (full && !d.powered) ? ' neg' : ' muted'}`}>{label}</span>
+          </div>
+          <label>
+            Cargo {d.good !== null && <ResChip v={v} id={d.good} />}{' '}
+            <select
+              value={d.good ?? ''}
+              onChange={(e) => {
+                const good = (e.target as HTMLSelectElement).value;
+                act({ type: 'set_mass_driver_good', good: good === '' ? null : good });
+              }}
+            >
+              <option value="">No cargo</option>
+              {(d.good !== null && !v.pad_goods.includes(d.good) ? [...v.pad_goods, d.good] : v.pad_goods).map((g) => (
+                <option key={g} value={g}>
+                  {name(v, g)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Bar frac={Number(d.cargo) / Number(d.capacity)} label={`${numBelow(d.cargo, d.capacity)} / ${num(d.capacity)}`} />
+          <div class={`pad-fuel ${d.powered ? 'pos' : 'neg'}`}>
+            <ResChip v={v} id="energy" /> Each launch draws {num(d.energy)} energy
+          </div>
+          <div class="muted small">
+            Loads {num(d.per_day)} a day by itself; launches when full and the energy is on hand
+          </div>
+          {d.good !== null && (
+            <div>
+              A full launch would pay <ResChip v={v} id="credits" /> {num(d.pays)} credits now
+            </div>
+          )}
+        </div>
+      </div>
+    </Section>
   );
 }

@@ -112,7 +112,7 @@ text is a modal beat in 2199 (timeline 1). Fleet strength is an estimate
 | Quest (id) | Condition | Opens | Status |
 |---|---|---|---|
 | 2.1 The Lunar Frontier `qexperiments_service` | a Proving Grounds (its research, about 250 science) | (Earth Tech runs from Act 2's start: [rules/earth_tech.md](rules/earth_tech.md)) | draft |
-| 2.2 Artificial Cognition `qartificial_cognition` | the Artificial Cognition global project (an economic goal, about 2.5 Telescopes) | for good: Introspect, Insight and the Cortex ([rules/cortex.md](rules/cortex.md)); the project returns every timeline, +25% Insight while built | draft |
+| 2.2 Artificial Cognition `qartificial_cognition` | the Artificial Cognition global project (an economic goal, about 2.5 Telescopes; opened by Earth Tech's Society R2, 271) | for good: Introspect, Insight and the Cortex ([rules/cortex.md](rules/cortex.md)); the project returns every timeline, +25% Insight while built | draft |
 | 2.3 Earth's Armada `qearths_armada` | Earth's fleet strength at half of wave 1's (at today's intel) | | draft |
 | 2.4 First Encounter `qfirst_encounter` | wave 1 beaten; opens only after Earth's first fall (timeline 1's is certain), so a later timeline's goal; until then no main quest is open | | draft |
 | 2.5 Silence the Resonator `qsilenced` | destroy the mothership (`battle_won`: a timeline ended `won`, the Act 2 ending scene) | Act 3, from the next timeline | draft |

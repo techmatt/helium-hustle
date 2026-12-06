@@ -28,7 +28,9 @@ a view field. A label, heading, hover or status line stays in the component.
 **A new Earth Tech effect kind** (as 269's `building_growth_cut`) touches `content.rs`
 (`TechEffect`), `content/check.rs` (the Earth Tech effects `match`), `modules/earth_tech.rs`
 (`Effects`, `effects()`, a reader for the rule), the rule's own module, and
-`docs/rules/earth_tech.md`. **A new building effect kind** touches `content.rs`
+`docs/rules/earth_tech_rows.md` (271's `when`, `command_output_add`, `science_per_scout`).
+Content ids are one namespace across buildings, projects, research and Earth Tech: a row
+opening a same-named building takes a `_tech` suffix (271). **A new building effect kind** touches `content.rs`
 (`BuildingEffect`), `content/check.rs`, and every reader of `store`/`grant`: `economy::stored`,
 `boredom::cap`, `view/stock.rs` (`lines`, the card's `stores`), `view/ideology_effects.rs`; or
 resolve it into existing kinds at load, as `store_as` does (`Content::resolve_stores`). To hold

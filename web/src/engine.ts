@@ -320,6 +320,19 @@ export interface InstructionGroup {
   items: Instruction[];
 }
 
+/** The Mass Driver (271): one launcher, its segments together. */
+export interface DriverView {
+  /** null: no good picked (it loads nothing). */
+  good: string | null;
+  segments: number;
+  cargo: Fx;
+  capacity: Fx;
+  per_day: Fx;
+  energy: Fx;
+  powered: boolean;
+  pays: Fx;
+}
+
 export interface PadView {
   /** null: No cargo (Load skips the pad until a good is picked). */
   good: string | null;
@@ -1089,6 +1102,8 @@ export interface View {
   /** Assigned processors running today (fewer while Data Centers go unpaid). */
   processors_running: number;
   pads: PadView[];
+  /** The Mass Driver (271), once a segment is owned. */
+  mass_driver: DriverView | null;
   /** The goods a pad's cargo picker may offer now, in loading-priority order ("No cargo"
    * is always allowed besides). */
   pad_goods: string[];

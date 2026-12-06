@@ -103,8 +103,14 @@ impl Rules {
         economy::resolve(self, g, free_energy);
         cortex::day(self, g);
         projects::drain(self, g);
+        shipments::driver_day(self, g);
         shipments::tick(g);
         demand::bursts(self, g);
+        // 271: Scout Study's science from the scouts alive, in the run's day (its rate, the
+        // clamp) and before Earth Tech's day takes the funnel's share.
+        if !g.saga.victory {
+            earth_tech::scout_science(self, g);
+        }
         if let Some(sources) = sources {
             crate::cheat::sandbox_hold(g, &start, sources);
         }
@@ -147,6 +153,7 @@ impl Rules {
             Action::RenameLoadout { loadout, name } => programs::rename_loadout(self, &mut h, *loadout, name),
             Action::DeleteLoadout { loadout } => programs::delete_loadout(&mut h, *loadout),
             Action::SetPadGood { pad, good } => shipments::set_pad_good(self, &mut h, *pad, good.as_deref()),
+            Action::SetMassDriverGood { good } => shipments::set_driver_good(self, &mut h, good.as_deref()),
             Action::SetPadPaused { pad, paused } => shipments::set_pad_paused(&mut h, *pad, *paused),
             Action::Launch { pad } => shipments::launch_action(self, &mut h, *pad),
             Action::SetLoadingPriority { goods } => shipments::set_loading_priority(self, &mut h, goods),

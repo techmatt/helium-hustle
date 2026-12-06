@@ -447,8 +447,7 @@ pub fn on_retire(r: &Rules, g: &mut GameState) {
     if g.saga.victory || g.saga.timeline.is_none() {
         return;
     }
-    // The run's Earth Tech reaches Earth before the gap (its upgrades date from the retirement).
-    super::earth_tech::send(r, g);
+    // The run's Earth Tech reached Earth before the gap (`career::retire`).
     // The gap moves the calendar day by day: Earth Tech's tracks grow on their own (232,
     // P1: passive only, the run's stock went above), and the scouts and Earth's warships
     // run on through it (225).

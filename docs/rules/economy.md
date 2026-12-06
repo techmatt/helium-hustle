@@ -43,7 +43,8 @@ switching off, the Lava-Tube Vault): [buildings.md](buildings.md).
 
 **Land.** The next land purchase costs
 `land_base_cost × land_cost_scaling ^ land_bought × land_cost_mult × R`
-credits and gives `land_per_purchase` land, where `R` is `rival_land_price_mult` while any
+credits and gives `land_per_purchase × land_gain_mult` land, rounded down (the Lunar Land
+Grant's ×1.25, 271; `economy::land_gain`, every land gain), where `R` is `rival_land_price_mult` while any
 rival crew is here, else 1 ([attention.md](attention.md)). Each purchase raises the rivals'
 Attention by the land gained × `rival_per_land`, once Act 2 begins (`swarm_revealed`). `land_bought` counts this run's purchases.
 

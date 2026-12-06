@@ -352,10 +352,9 @@ fn the_draw_favors_cheap_ships() {
 }
 
 /// Earth production (Matt, 255): `production_base + production_growth × years since 2100` by the
-/// calendar, the same in timeline 1 and a later one; a growth row reached steepens it from
-/// that day with no jump.
+/// calendar, the same in timeline 1 and a later one.
 #[test]
-fn earth_production_is_a_calendar_curve_with_growth_rows() {
+fn earth_production_is_a_calendar_curve() {
     // No passive growth: no row is reached but what the test sets.
     let config = super::baseline_with(&[("earth_tech", "passive_per_day", serde_json::json!("0"))]);
     let r = Rules::new(&config).unwrap();
@@ -378,58 +377,10 @@ fn earth_production_is_a_calendar_curve_with_growth_rows() {
     calendar_to(&r, &mut two, timeline::day_of_year(&r, 2150));
     assert!(on_curve(&two));
     assert_eq!(at(&two), at(&one), "the same year, the same production");
-    // Industrial Policy (a growth row, its multiplier `m`) reached on a day: no jump, then
-    // growth × m.
-    let row = crate::content::content().earth_tech("industrial_policy").unwrap();
-    let m = row
-        .effects
-        .iter()
-        .find_map(|e| match e {
-            crate::content::TechEffect::Modifier { key, value } if key == "earth_production_growth_mult" => {
-                Some(*value)
-            }
-            _ => None,
-        })
-        .expect("a growth row");
-    // The rows before it first (268): Materials picked, the Industry Axiom (a level
-    // multiplier, a jump of its own) held.
-    let to = |g: &mut GameState, id: &str| {
-        let th = crate::modules::earth_tech::threshold(&r, crate::content::content().earth_tech(id).unwrap().row);
-        g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("industry".into(), th);
-        timeline::tick(&r, g);
-    };
-    to(&mut two, "industry_materials");
-    let pick = Action::EarthTechPick { upgrade: "industry_materials".into(), part: "lunar_concrete".into() };
-    r.apply(&mut two, &pick).unwrap();
-    to(&mut two, "industry_axiom");
-    assert!(crate::modules::earth_tech::held(&two, "industry_axiom"));
-    let th = crate::modules::earth_tech::threshold(&r, row.row);
-    two.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("industry".into(), th);
-    // Before the level multipliers: the row's own lever step (270, +2% a row) is a jump of its own.
-    let curve = |g: &GameState| {
-        let t = g.saga.timeline.as_ref().unwrap();
-        scouts::production_before_levels(&r, &t.swarm, t.day)
-    };
-    let before = curve(&two);
-    timeline::tick(&r, &mut two);
-    assert!(crate::modules::earth_tech::held(&two, "industrial_policy"));
-    let day_after = curve(&two);
-    assert!(
-        day_after > before && day_after - before < p.production_growth.mul_ratio(2, dpy),
-        "no jump: {before} to {day_after}"
-    );
-    let from = two.saga.timeline.as_ref().unwrap().day;
-    calendar_to(&r, &mut two, from + 10 * dpy as u64);
-    let grown = curve(&two) - day_after;
-    let want = (p.production_growth * m).mul_int(10);
-    assert!((grown - want).max(want - grown) < Fx::ONE, "ten years at {m} × growth: {grown}, want {want}");
+    // 271: Matt's grid removed both growth rows (Industrial Policy, Robotic Shipwrights), so
+    // nothing in content moves `earth_production_growth_mult` now; the rule stays for a source.
     let v = r.view(&two).swarm.into_inner().unwrap();
-    assert_eq!(v.production_growth_mult, m);
-    assert_eq!(
-        v.production_parts.iter().fold(Fx::ZERO, |s, x| s + x.amount) * v.production_mult,
-        at(&two),
-        "the dropdown's parts, times the level multipliers, are the production"
-    );
+    assert_eq!(v.production_growth_mult, Fx::ONE);
 }
 
 /// Shipments build Earth's industry (Matt, Dec 5; 270): each launch this timeline counts,

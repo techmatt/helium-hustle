@@ -121,7 +121,9 @@ Every number is on the content rows: costs, visibility thresholds and effect val
 
 ## Content
 
-`content/research.json`: 25 rows, each with `cost`, optional `also`, optional `requires`, optional `effect`,
+`content/research.json`: 29 rows (four opened by Earth Tech rows, 271: a `visible_when`
+`earth_tech {tech}`, shown while the row is held; one with a `modifiers` effect, several
+keys at once: [earth_tech_rows.md](earth_tech_rows.md)), each with `cost`, optional `also`, optional `requires`, optional `effect`,
 `visible_when`, `reveal_when`, a `category` and a placeholder `description`. A group (a
 category) is revealed by its rows' `reveal_when`, a trigger of this run (the same on each row,
 but for Recreation Dome Blueprints):

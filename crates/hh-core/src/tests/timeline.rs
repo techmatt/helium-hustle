@@ -150,7 +150,7 @@ fn the_battle_is_lost_and_the_temporal_reset_wipes_what_the_ruling_lists() {
     g.career.adversaries.insert("speculators".into(), Default::default());
     g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("society".into(), f("22000"));
     r.advance(&mut g, 1);
-    assert_ne!(crate::modifiers::modifier(&r, &g, "boredom_growth_mult"), f("1"), "Boredom Dampers reached");
+    assert_ne!(crate::modifiers::modifier(&r, &g, "promote_effectiveness_mult"), f("1"), "the Broadcast Tower's add-on");
     g.saga.timeline.as_mut().unwrap().earth_tech_made = f("4000");
     reach_arrival(&r, &mut g);
     assert_eq!(g.saga.ended, 1, "no fleet: wave 1 wipes it out and Earth falls that day");
@@ -166,8 +166,8 @@ fn the_battle_is_lost_and_the_temporal_reset_wipes_what_the_ruling_lists() {
     assert!(g.career.achievements.contains("first_profit"), "achievements are kept");
     assert!(g.career.ideology.is_empty() && g.career.adversaries.is_empty(), "ideology and Attention wiped");
     assert!(t.earth_tech.tracks.is_empty() && t.earth_tech.reached.is_empty(), "Earth Tech wiped");
-    assert!(!crate::modules::earth_tech::held(&g, "boredom_dampers"), "its upgrades go with it");
-    assert_eq!(crate::modifiers::modifier(&r, &g, "boredom_growth_mult"), f("1"));
+    assert!(!crate::modules::earth_tech::held(&g, "broadcast_tower_tech"), "its upgrades go with it");
+    assert_eq!(crate::modifiers::modifier(&r, &g, "promote_effectiveness_mult"), f("1"));
 }
 
 /// Matt (219): a fall wipes research back to its starting state, the career's
@@ -335,6 +335,12 @@ fn artificial_cognition_opens_the_cortex_for_good_and_boosts_insight_while_built
     for e in chain.take_while(|e| e.id != "qartificial_cognition") {
         g.career.completed_quests.insert(e.id.clone());
     }
+    // 271: its project opens with Society's row 2 on the Earth Tech page.
+    let society_row_2 = |g: &mut GameState| {
+        let th = crate::modules::earth_tech::threshold(&r, 2);
+        g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("society".into(), th);
+    };
+    society_row_2(&mut g);
     r.advance(&mut g, 1);
     finish(&r, &mut g, "artificial_cognition");
     assert!(g.career.completed_quests.contains("qartificial_cognition"), "its completion completes 2.2");
@@ -344,7 +350,11 @@ fn artificial_cognition_opens_the_cortex_for_good_and_boosts_insight_while_built
     assert!(crate::modules::cortex::unlocked(&g), "kept through the fall");
     assert_eq!(yield_mult(&g), base, "the boost went with the timeline");
     let p = r.view(&g).projects.into_iter().find(|p| p.id == "artificial_cognition").unwrap();
-    assert!(p.unlocked && !p.completed, "offered again to rebuild");
+    assert!(!p.unlocked && !p.completed, "gone with its row");
+    society_row_2(&mut g);
+    r.advance(&mut g, 1);
+    let p = r.view(&g).projects.into_iter().find(|p| p.id == "artificial_cognition").unwrap();
+    assert!(p.unlocked && !p.completed, "offered again to rebuild once the row is back");
 }
 
 #[test]

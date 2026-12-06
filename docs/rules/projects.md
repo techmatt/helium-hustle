@@ -13,8 +13,8 @@ programs and buildings run, step 8 of [the day](README.md#the-day).
   research): a row naming it fails to load.
 - `timeline` (*global projects* to the player): in the career, kept across retirements, cleared at a
   timeline's end unless a super timeline follows ([timeline.md](timeline.md)).
-- `forever`: kept through every timeline end, progress and completions both: for the
-  super-projects to come (no row uses it yet).
+- `forever`: kept through every timeline end, progress and completions both (271: Fringe
+  R9's "100 starting science", no longer offered once completed).
 
 Funding rates always live in the run: every project's rates are zero at the start of each
 run, so a `timeline` project must be funded again after a retirement (its progress stays).
@@ -30,7 +30,7 @@ is refused), so one set of conditions serves quests and projects. Today's rows u
 | `quest_active` | the quest is active now or completed in any run |
 | `research_completed` | the item is bought this run ([research.md](research.md)) |
 | `flag_set` | the flag holds: a career flag, or a live `flag` reward's (below) |
-| `earth_tech` | the timeline holds the Earth Tech upgrade or picked part `tech` (248: Fringe Institute, AEGIS, Swarm Jammer) |
+| `earth_tech` | the timeline holds the Earth Tech upgrade or picked part `tech` (every project a row opens: [earth_tech_rows.md](earth_tech_rows.md)) |
 
 **Cost and the most a day.** The first completion costs `costs`. A repeatable row
 (`repeat: {cost_growth}`) multiplies every cost by `cost_growth` once per completion so
@@ -86,6 +86,9 @@ at 0), and `n` times each starting building; the others live once (no row repeat
 - `research_discount`: research bought in an earlier run (career-wide) costs `mult` of its
   price, only research of `category` (a research row's) when it names one, any when null
   ([research.md](research.md)).
+- (271) `demand_mult`: `good`'s demand at launch × `value` ([shipments.md](shipments.md));
+  `demand_nudge`: `amount` added to every good's promote a day ([demand.md](demand.md));
+  `starting_resources`: `resources` added at every run's start ([career.md](career.md)).
 
 A building gated on a project (`requires: {"type": "project"}`, [buildings.md](buildings.md))
 follows the project's scope: it is buildable while the project counts as completed, so a
@@ -127,7 +130,7 @@ capped at its resource's most); a project not open (or completed) makes it fail
 
 ## Content
 
-`content/projects.json`: 15 rows, all `timeline` (the Dyson Sphere among them: draft,
+`content/projects.json`: 22 rows, all `timeline` but one `forever` (the Dyson Sphere among them: draft,
 [timeline.md](timeline.md)), each with `scope`, `unlock`, `costs`,
 `rewards` (none repeats yet; no row has `min_days`); names and descriptions are the Godot
 placeholders but for the draft rows (049): Conditional Logic (1,000 credits and 500 science;
@@ -145,8 +148,8 @@ because the skilled player did not finish the Telescope reasonably easily in run
 ([rulings/projects.md](../rulings/projects.md)). Titanium, circuits and science sit under the
 sanity floor (twice the largest cost of that resource among Act 1's other projects), which
 for the Telescope is a reported check, not a bound. Progress carries across runs within a
-timeline. **Artificial Cognition** (258, Act 2's economic goal, offered once quest 2.2 is
-active: 25,000 credits, 1,000 titanium, 1,000 circuits, 2,000 science, about 2.5 Telescopes):
+timeline. **Artificial Cognition** (258, Act 2's economic goal, offered while Earth Tech's Society R2
+is held, 271: 25,000 credits, 1,000 titanium, 1,000 circuits, 2,000 science, about 2.5 Telescopes):
 its first completion completes 2.2, whose `introspect` flag opens the Cortex for good
 ([cortex.md](cortex.md)); rebuilt each timeline for `insight_yield_mult` ×1.25. Blueprint Archive (draft: 2,000 credits and 300 science):
 its `starting_research`

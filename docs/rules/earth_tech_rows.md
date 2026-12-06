@@ -1,54 +1,87 @@
 # Earth Tech's rows (module `earth_tech`)
 
-What Earth Tech's named rows do (split from [earth_tech.md](earth_tech.md) in 270, which
-holds the tracks, growth, the row grid, track levers and what carries). The rows are
-`content/earth_tech.json`; **every number is a placeholder**. Matt's rulings:
-[../rulings/earth-tech.md](../rulings/earth-tech.md).
+What Earth Tech's rows do (split from [earth_tech.md](earth_tech.md) in 270, which holds the
+tracks, growth, the row grid, track levers and what carries). The rows are
+`content/earth_tech.json`, Matt's approved grid (Dec 5; 271); **every number is a
+placeholder**. Matt's rulings: [../rulings/earth-tech-grid.md](../rulings/earth-tech-grid.md).
+
+## The grid
+
+Each track skips two rows (blank in the view). "Opens" a building, project or research: the
+row's flag or `earth_tech` unlock makes it available while the row is held (a research shows
+only then: `visible_when: earth_tech`). A row the design leaves unnamed shows an effect label.
+
+| Row | Industry | Aerospace | Society | Fringe |
+|---|---|---|---|---|
+| 1 | Electrochemistry: opens the Fuel Cell Array | Lava-Tube Vault: opens it | Meditation Garden: opens it | Pick one (First Results): Fringe Institute (opens its project) or Fringe Dividends (credits ×1.1) |
+| 2 | Price growth −0.05 | Mass Driver: opens it | Artificial Cognition: opens its project (shown from the start) | Scout Study: 0.2 science a day per scout alive |
+| 3 | Tender-class | Momentum Tether: opens its research | Carrier-class | — |
+| 4 | Regolith Electrolysis: opens it | Hornet-class | — | Theorize gives Insight: +0.05 a Theorize |
+| 5 | — | Pick one: Heavy Lift (`cargo_capacity_mult` ×2) or Mass Driver energy −50% (`driver_energy_mult` ×0.5) | Broadcast Tower: opens its project; add-on Promote ×1.1 | — |
+| 6 | Earth Grid Expansion: opens its project | — | The Fusion Accord: opens its project | Dream +50%: opens its research |
+| 7 | Pick one: Superconductive Data Center (opens it) or Ice Extractors +25% (opens its research) | Lunar Laser Uplink: opens its project | — | Creative Frenzy: Research Labs ×1.25 while boredom is above 75% of its cap |
+| 8 | Industry Axiom (Logic); add-on upkeep ×0.9 | Aerospace Axiom (Vigilance); add-on Load ×1.1 | Society Axiom (Serenity); add-on credits ×1.1 | Fringe Axiom I (Rhetoric); add-on energy ×1.1 |
+| 9 | Dreadnought-class | Ranger-class | Ark-class | 100 starting science: opens its career project; once built, Research Labs ×1.1 |
+| 10 | — | — | Lunar Land Grant: opens its project | Fringe Axiom II (Logistics); add-on titanium ×1.1 |
+| 11 | Fusion Plant: opens it | Rapid Cycling: opens its research | Philanthropy Foundation: opens its project | Retirements −40%: `gap_days_mult` ×0.6 |
+| 12 | Total Mobilization: Earth production ×1.5 | AEGIS Program: opens its project | Unity: `ideology_cross_mult` ×0.5 | Swarm Jammer: opens its project |
+
+**What each opens.** Buildings ([buildings.md](buildings.md), *Earth Tech's buildings*):
+the Fuel Cell Array, Lava-Tube Vault, Meditation Garden, Mass Driver
+([shipments.md](shipments.md), *The Mass Driver*), Regolith Electrolysis, Superconductive Data
+Center and Fusion Plant. Projects ([projects.md](projects.md), *Earth Tech's projects*):
+Artificial Cognition, Earth Grid Expansion (Buy Power's credits ×0.5), Lunar Laser Uplink (Sell
+Cloud Compute's and Run Simulations' pay ×2), Broadcast Tower (every market's demand nudged
+up a day), The Fusion Accord (Helium-3 demand ×1.5 at launch), Lunar Land Grant (land ×1.25),
+Philanthropy Foundation (Fund ×0.5), the career project "100 starting science", the Fringe
+Institute, AEGIS and the Swarm Jammer. Research ([research.md](research.md)): Ice Extractors
++25% (`ice_extractor_output_mult` ×1.25), Momentum Tether (`launch_fuel_mult` ×0.5: pad
+launches burn half the propellant), Rapid Cycling (`shipment_credit_mult` ×1.2), Dream +50%
+(`dream_relief_mult` ×1.5 and `dream_he3_mult` ×2).
+
+**Effect kinds a row may hold** beyond modifiers, flags, ships, Axioms and the growth cut
+([earth_tech.md](earth_tech.md), *Upgrades*): a modifier `when` a condition holds (271:
+`boredom_above {share}` of the boredom cap, Creative Frenzy; `project_completed {project}`,
+Fringe R9's once-done rule); `command_output_add {command, resource, value}`, more output on
+each execution (Theorize's Insight, `programs::flows`); `science_per_scout {value}`, science a
+run day per swarm scout alive, under the source `scout_study` (in the run's day after the
+speculator bursts, before the day's rate and clamp, so the funnel takes its share;
+`earth_tech::scout_science`).
 
 ## Rows
 
-**Axiom nodes** (Matt, Dec 5; 268, typed in 270): five, one each in Industry, Aerospace and
-Society and two in Fringe, all in rows 7-11. Each held gives the Cortex one Axiom of the branch
-its `axiom` effect names (`earth_tech::axioms`, added to the tree's: [cortex.md](cortex.md)):
-each track's is the branch whose capstone boosts that track, Industry's **Logic**, Aerospace's
-**Vigilance**, Society's **Serenity**; Fringe's first **Rhetoric**, its second **Logistics**
-(no track of its own). It goes with the timeline (a fall wipes it with the Cortex setup), and
-carries a placeholder bonus as its add-on: Industry's `earth_production_mult` ×1.1, Aerospace's
-`warship_strength_mult` ×1.1, Society's `credit_income_mult` ×1.1, Fringe's
-`energy_output_mult` and `titanium_output_mult` ×1.1.
+**Axiom nodes** (Matt, Dec 5; 268, typed in 270, rows 8-11 since 271): five, one each in
+Industry, Aerospace and Society and two in Fringe. Each held gives the Cortex one Axiom of the
+branch its `axiom` effect names (`earth_tech::axioms`, added to the tree's:
+[cortex.md](cortex.md)): each track's is the branch whose capstone boosts that track. It goes
+with the timeline (a fall wipes it with the Cortex setup), and carries a placeholder bonus as
+its add-on, never on its track's lever key (271).
 
-**Building rows** (Matt, Dec 5; 269). Industry's row 2, **Modular Construction**: a growth cut
-of 0.05 (×1.5 becomes ×1.45; not Proving Grounds, once-only buildings or the three placeholder
-buildings), with Assembly Lines' extractor bonus (`extractor_output_mult` ×1.05) its add-on.
-Aerospace's row 2, **Lava-Tube Vaults**: the flag `lava_tube_vaults`, opening the Lava-Tube Vault
-([buildings.md](buildings.md)); Mass Driver is Aerospace's row 1.
+**Price growth −0.05** (Industry R2, 269): a growth cut of 0.05 (×1.5 becomes ×1.45; not
+Proving Grounds, once-only buildings or the three placeholder buildings; [buildings.md](buildings.md), *Price growth*).
 
-**Placeholder nodes** (268): the rows Matt has not filled yet are named "Placeholder" (ids
-`placeholder_<track>_<row>`), each `<track>_gain_mult` ×1.01 on its own track, nothing else.
-
-**Capstones** (248): each track's last row (row 12), hard to reach and strong. Industry's
-**Total Mobilization**: `earth_production_mult` ×1.5 on Earth production's ship points a year,
-at once (a level multiplier; [production.md](production.md)). Industry's two **growth
-rows** (255, placeholders), Industrial Policy and Robotic Shipwrights, each give
-`earth_production_growth_mult` ×1.25: Earth production's yearly growth from the day reached, no
-jump. They sit in row 8 or later, past passive's third (Matt, message 8310; Dec 5), as does
-Fire Control, so passive alone doesn't reach them: what the player sends (or Focus redirects to a ticked track) does,
-the investment lever on the arrival's waves. Aerospace's **AEGIS Program** and Fringe's **Swarm
-Jammer** hold no effect of their own: each opens a global project whose unlock is the row
-held (`earth_tech {tech}`). **AEGIS** (a `ship` reward) puts one AEGIS, a battle config
-ship never drawn (weight 0), into the timeline's fleet at completion, once; a lost one isn't
-rebuilt. The **Swarm Jammer** (a `flag` reward, `swarm_jammer`) takes `jammer_intel_per_day`
-off swarm intel every day while completed, never below 0 ([scouts.md](scouts.md), *Intel*).
-Society's **Unity**: `ideology_cross_mult` ×0, so Fund lowers no other axis while held
+**Capstones** (248): each track's row 12, hard to reach and strong. Industry's **Total
+Mobilization**: `earth_production_mult` ×1.5 on Earth production's ship points a year, at once
+([production.md](production.md)). Aerospace's **AEGIS Program** and Fringe's **Swarm Jammer**
+hold no effect of their own: each opens a global project whose unlock is the row held
+(`earth_tech {tech}`). **AEGIS** (a `ship` reward) puts one AEGIS, a battle config ship never
+drawn (weight 0), into the timeline's fleet at completion, once; a lost one isn't rebuilt. The
+**Swarm Jammer** (a `flag` reward, `swarm_jammer`) takes `jammer_intel_per_day` off swarm intel
+every day while completed, never below 0 ([scouts.md](scouts.md), *Intel*). Society's
+**Unity**: `ideology_cross_mult` ×0.5, so Fund lowers the other axes half as much while held
 ([ideology.md](ideology.md)).
 
-**Ship tech** (250): Aerospace is the combat track. Besides its two ship rows (Hornet-class, Ranger-class)
-and AEGIS, three rows (Fire Control, Ablative Armor, Targeting Grid) each give
-`warship_strength_mult` ×1.1, human ships' hull and fire ([production.md](production.md), *Earth ship
-tech*); its cargo and launch rows stay.
+**Fringe's first branch** (248): First Results, "Pick one" at Fringe's row 1. **Fringe
+Institute** opens the Fringe Institute global project ([earth_tech.md](earth_tech.md), *Project
+grants*); **Fringe Dividends** gives `credit_income_mult` ×1.1 on every credit the rules pay
+(`attention::produce`, with the credit record's multiplier).
 
-**Fringe's first branch** (248): First Results, "Pick one" at Fringe's first row (row 1). **Fringe
-Institute** opens the Fringe Institute global project (its grant above); **Fringe Dividends**
-gives `credit_income_mult` ×1.2 on every credit the rules pay (`attention::produce`, with the
-credit record's multiplier). Fringe's other rows below its capstone are its two Axiom nodes and
-Placeholders; rows 5 and 7 are empty.
+**Artificial Cognition** (Society R2, 271): the Earth Tech tutorial. Its global project
+([projects.md](projects.md)) unlocks while the row is held (no longer at quest 2.2's
+activation); quest 2.2 points the player to the row and completes on the project, which opens
+the Cortex for good. The row is `"shown": true`, named from the start.
+
+**Fringe R9, "100 starting science"** (271): the row opens a `forever` project (a career's:
+kept through every fall) whose reward is 100 science at the start of every run
+(`starting_resources`); once that project is completed, the row's modifier holds instead
+(`when: project_completed`): Research Labs ×1.1, and the project is no longer offered.

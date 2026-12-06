@@ -109,7 +109,10 @@
         "pad_cargo_capacity": "100",
         "fuel_per_pad": "20",
         "load_per_execution": "5",
-        "launch_cooldown": 10
+        "launch_cooldown": 10,
+        "driver_cargo_per_segment": "2",
+        "driver_capacity": "100",
+        "driver_energy": "200"
       }
     },
     "research": { "variant": "arc1", "params": {} },

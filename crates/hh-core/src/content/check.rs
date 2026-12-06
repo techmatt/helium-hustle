@@ -144,6 +144,12 @@ impl Content {
             if let Some(ResearchEffect::CommandCostOverride { command, resource, .. }) = &r.effect {
                 need(self.command(command).is_some() && res(resource), format!("{w}: bad override"));
             }
+            if let Some(ResearchEffect::Modifiers { values }) = &r.effect {
+                need(
+                    !values.is_empty() && values.keys().all(|k| modifier(k)),
+                    format!("research {:?}: unknown modifier", r.id),
+                );
+            }
             if let Some(ResearchEffect::Modifier { key, .. }) = &r.effect {
                 need(modifier(key), format!("{w}: unknown modifier {key:?}"));
             }
@@ -263,6 +269,17 @@ impl Content {
                     ProjectReward::Ship { ship } => need(
                         crate::battle::shipped().cfg.ship(ship).is_some(),
                         format!("{w}: ship {ship:?} is not a battle config ship type"),
+                    ),
+                    ProjectReward::DemandMult { good, value } => need(
+                        res(good) && *value > Fx::ZERO,
+                        format!("{w}: demand_mult needs a known good and a positive value"),
+                    ),
+                    ProjectReward::DemandNudge { amount } => {
+                        need(*amount > Fx::ZERO, format!("{w}: demand_nudge needs a positive amount"))
+                    }
+                    ProjectReward::StartingResources { resources } => need(
+                        !resources.is_empty() && resources.iter().all(|(r, v)| res(r) && *v > Fx::ZERO),
+                        format!("{w}: starting_resources needs known resources and positive amounts"),
                     ),
                     _ => {}
                 }
@@ -450,7 +467,22 @@ impl Content {
             let addon = t.addon.iter().flat_map(|a| a.effects.iter());
             for e in t.effects.iter().chain(parts.iter().flat_map(|p| p.effects.iter())).chain(addon) {
                 match e {
-                    TechEffect::Modifier { key, .. } => need(modifier(key), format!("{w}: unknown modifier")),
+                    TechEffect::Modifier { key, when, .. } => {
+                        need(modifier(key), format!("{w}: unknown modifier"));
+                        if let Some(TechWhen::ProjectCompleted { project }) = when {
+                            need(self.project(project).is_some(), format!("{w}: unknown project {project:?}"));
+                        }
+                        if let Some(TechWhen::BoredomAbove { share }) = when {
+                            need(*share > Fx::ZERO && *share < Fx::ONE, format!("{w}: boredom share outside (0, 1)"));
+                        }
+                    }
+                    TechEffect::CommandOutputAdd { command, resource, value } => need(
+                        self.command(command).is_some() && res(resource) && *value > Fx::ZERO,
+                        format!("{w}: command_output_add needs a known command and resource and a positive value"),
+                    ),
+                    TechEffect::SciencePerScout { value } => {
+                        need(*value > Fx::ZERO, format!("{w}: science_per_scout needs a positive value"))
+                    }
                     TechEffect::Flag { flag } => need(!flag.is_empty(), format!("{w}: empty flag")),
                     TechEffect::Ship { ship } => {
                         let cfg = &crate::battle::shipped().cfg;

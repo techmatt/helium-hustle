@@ -14,7 +14,9 @@ use std::collections::BTreeMap;
 
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
 use crate::config::ModuleConfig;
-use crate::content::{content, Content, EarthTech, EarthTechTrack, ProjectReward, SceneTrigger, Span, TechEffect};
+use crate::content::{
+    content, Content, EarthTech, EarthTechTrack, ProjectReward, SceneTrigger, Span, TechEffect, TechWhen,
+};
 use crate::fx::Fx;
 use crate::rules::Rules;
 use crate::state::GameState;
@@ -409,9 +411,16 @@ pub fn held(g: &GameState, id: &str) -> bool {
 /// an Axiom. Held effects are those whose upgrade or part is reached. 262: `modifier` and
 /// `flag_set` ask for a key many times a day, and listing every held effect for each ask
 /// was most of a late tick's caps and rates.
+/// A modifier a row gives: the giver, its value and (271) the condition it holds under.
+type HeldModifier = (&'static str, Fx, Option<&'static TechWhen>);
+
 #[derive(Default)]
 struct Effects {
-    modifiers: BTreeMap<&'static str, Vec<(&'static str, Fx)>>,
+    modifiers: BTreeMap<&'static str, Vec<HeldModifier>>,
+    /// Command output adds (271): the giver, command, resource and amount.
+    command_adds: Vec<(&'static str, &'static str, &'static str, Fx)>,
+    /// Science per scout alive (271): the giver and its amount.
+    scout_science: Vec<(&'static str, Fx)>,
     flags: BTreeMap<&'static str, Vec<&'static str>>,
     ships: BTreeMap<&'static str, Vec<&'static str>>,
     /// The rows giving an Axiom, each with its sector (270).
@@ -427,9 +436,13 @@ fn effects() -> &'static Effects {
         let mut add = |id: &'static str, effects: &'static [TechEffect]| {
             for e in effects {
                 match e {
-                    TechEffect::Modifier { key, value } => {
-                        ix.modifiers.entry(key.as_str()).or_default().push((id, *value))
+                    TechEffect::Modifier { key, value, when } => {
+                        ix.modifiers.entry(key.as_str()).or_default().push((id, *value, when.as_ref()))
                     }
+                    TechEffect::CommandOutputAdd { command, resource, value } => {
+                        ix.command_adds.push((id, command.as_str(), resource.as_str(), *value))
+                    }
+                    TechEffect::SciencePerScout { value } => ix.scout_science.push((id, *value)),
                     TechEffect::Flag { flag } => ix.flags.entry(flag.as_str()).or_default().push(id),
                     TechEffect::Ship { ship } => ix.ships.entry(ship.as_str()).or_default().push(id),
                     TechEffect::Axiom { sector } => ix.axioms.push((id, sector.as_str())),
@@ -526,16 +539,60 @@ pub fn growth_cut(g: &GameState, building: &str) -> Fx {
 
 /// The held `modifier` effects on `key`, each with its upgrade's (or part's) id, in
 /// content order (the order their product is taken in).
-pub fn held_modifiers(g: &GameState, key: &str, mut f: impl FnMut(&'static str, Fx)) {
+pub fn held_modifiers(r: &Rules, g: &GameState, key: &str, mut f: impl FnMut(&'static str, Fx)) {
     if none_held(g) {
         return;
     }
-    for &(id, value) in effects().modifiers.get(key).map_or(&[][..], Vec::as_slice) {
-        if reached(g, id) {
+    for &(id, value, when) in effects().modifiers.get(key).map_or(&[][..], Vec::as_slice) {
+        if reached(g, id) && when.is_none_or(|w| holds(r, g, w)) {
             f(id, value);
         }
     }
 }
+
+/// A held modifier's condition holds now (271).
+pub fn holds(r: &Rules, g: &GameState, w: &TechWhen) -> bool {
+    match w {
+        TechWhen::BoredomAbove { share } => {
+            g.amount(super::economy::BOREDOM) > super::boredom::cap(r, g) * *share
+        }
+        TechWhen::ProjectCompleted { project } => super::projects::completed(g, project),
+    }
+}
+
+/// The held rows' extra output of `command`'s `resource` each execution, summed (271).
+pub fn command_add(g: &GameState, command: &str, resource: &str) -> Fx {
+    if none_held(g) {
+        return Fx::ZERO;
+    }
+    effects()
+        .command_adds
+        .iter()
+        .filter(|(id, c, res, _)| *c == command && *res == resource && reached(g, id))
+        .fold(Fx::ZERO, |sum, (_, _, _, v)| sum + *v)
+}
+
+/// The commands and resources a held row may add to (271), for the view's flows.
+pub fn command_adds() -> impl Iterator<Item = (&'static str, &'static str)> {
+    effects().command_adds.iter().map(|&(_, c, res, _)| (c, res))
+}
+
+/// Scout Study (271): each swarm scout alive makes the held rows' science a run day, under
+/// the source `scout_study` (the funnel takes its share, as of every science gain).
+pub fn scout_science(r: &Rules, g: &mut GameState) {
+    if none_held(g) {
+        return;
+    }
+    let per = effects().scout_science.iter().filter(|(id, _)| reached(g, id)).fold(Fx::ZERO, |s, (_, v)| s + *v);
+    let alive = g.saga.timeline.as_ref().map_or(0, |t| t.swarm.scouts.len());
+    if per > Fx::ZERO && alive > 0 {
+        let v = per.mul_int(alive as i64);
+        super::attention::produce(r, g, SCOUT_STUDY, super::economy::SCIENCE, v);
+    }
+}
+
+/// Scout Study's flow source (271).
+pub const SCOUT_STUDY: &str = "scout_study";
 
 /// Marks `id` reached on the calendar's day, and seen.
 fn reach(g: &mut GameState, id: &str) {

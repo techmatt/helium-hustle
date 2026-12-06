@@ -180,13 +180,13 @@ fn a_retirement_keeps_earth_tech_and_a_fall_wipes_it_but_not_the_settings() {
     let mut g = act2(&r);
     r.apply(&mut g, &Action::SetEarthTechFunnel { percent: 30 }).unwrap();
     r.apply(&mut g, &Action::SetEarthTechTrack { track: "space".into(), on: true }).unwrap();
-    let at = th(&r, "heavy_pad");
+    let at = th(&r, "momentum_tether_tech");
     g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("space".into(), at);
     set(&mut g, "earth_tech_points", "10");
     r.advance(&mut g, 1);
-    assert!(earth_tech::held(&g, "heavy_pad"), "Heavy Pad's row reached");
+    assert!(earth_tech::held(&g, "momentum_tether_tech"), "Momentum Tether's row reached");
     let space = pts(&g, "space");
-    // Every point Space gains is × its gain key (1 since Mass Driver took row 1's Placeholder, 269).
+    // Every point Aerospace gains is × its gain key (1: no row of it moves the key, 271).
     let gain = earth_tech::gain_mult(&r, &g, "space");
     let made = g.saga.timeline.as_ref().unwrap().earth_tech_made;
     g.run.enabled_panels.insert("retirement".into());
@@ -199,15 +199,15 @@ fn a_retirement_keeps_earth_tech_and_a_fall_wipes_it_but_not_the_settings() {
         "kept, the run's stock sent before the gap, and the gap's passive growth (232)"
     );
     assert_eq!(g.saga.timeline.as_ref().unwrap().earth_tech_made, made + f("6") * gain);
-    assert!(earth_tech::held(&g, "heavy_pad"), "upgrades kept through the retirement");
+    assert!(earth_tech::held(&g, "momentum_tether_tech"), "upgrades kept through the retirement");
     super::reach_arrival(&r, &mut g);
     assert_eq!(g.saga.ended, 1, "the fall");
     assert_eq!(pts(&g, "space"), Fx::ZERO, "wiped");
     assert_eq!(g.saga.timeline.as_ref().unwrap().number, 2);
-    assert!(!earth_tech::held(&g, "heavy_pad"), "its upgrades go too");
+    assert!(!earth_tech::held(&g, "momentum_tether_tech"), "its upgrades go too");
     assert_eq!(g.saga.earth_tech.funnel, 30, "the funnel setting is kept");
     assert!(g.saga.earth_tech.ticked.contains("space"), "ticks kept");
-    assert_eq!(g.saga.earth_tech.seen.get("heavy_pad"), Some(&1), "seen in timeline 1");
+    assert_eq!(g.saga.earth_tech.seen.get("momentum_tether_tech"), Some(&1), "seen in timeline 1");
 }
 
 /// A track crossing a threshold in a retirement's gap reaches its upgrade there (232, P1):
@@ -232,27 +232,25 @@ fn a_threshold_crossed_in_the_gap_reaches_its_upgrade() {
 fn a_pick_one_branch_waits_for_its_pick_and_holds_the_track() {
     let r = rules();
     let mut g = act2(&r);
-    let past = th(&r, "industry_power");
-    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("industry".into(), past);
+    let past = th(&r, "space_axiom");
+    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("space".into(), past);
     r.advance(&mut g, 1);
     let held = |g: &GameState, id: &str| earth_tech::held(g, id);
-    assert!(held(&g, "automated_mining"));
-    let row = crate::content::content().earth_tech("industry_materials").unwrap();
-    assert!(earth_tech::waiting(&g, row), "Materials waits for its pick");
-    assert!(!held(&g, "fusion_ignition") && !held(&g, "grid_batteries"));
-    assert!(!held(&g, "industry_axiom") && !held(&g, "industrial_policy"), "the rows after it wait");
-    let next = crate::content::content().earth_tech("industry_power").unwrap();
-    assert!(!earth_tech::waiting(&g, next), "Power is held back, past its threshold");
+    assert!(held(&g, "hornet_yards"));
+    let row = crate::content::content().earth_tech("space_launch").unwrap();
+    assert!(earth_tech::waiting(&g, row), "Aerospace's row 5 waits for its pick");
+    assert!(!held(&g, "heavy_lift") && !held(&g, "driver_efficiency"));
+    assert!(!held(&g, "lunar_laser_uplink_tech") && !held(&g, "space_axiom"), "the rows after it wait");
     assert!(r.view(&g).earth_tech.unwrap().waiting, "the nav's dot");
     let pick = |u: &str, p: &str| Action::EarthTechPick { upgrade: u.into(), part: p.into() };
-    assert!(r.apply(&mut g, &pick("industry_materials", "fusion_ignition")).is_err(), "not its part");
-    assert!(r.apply(&mut g, &pick("mass_driver", "x")).is_err(), "no parts");
-    r.apply(&mut g, &pick("industry_materials", "lunar_concrete")).unwrap();
-    assert!(held(&g, "lunar_concrete"));
-    assert_eq!(crate::modifiers::modifier(&r, &g, "building_upkeep_mult"), f("0.9"));
-    assert!(held(&g, "industry_axiom") && held(&g, "industrial_policy"), "the rows the points passed");
-    assert!(earth_tech::waiting(&g, next), "Power comes at once and waits in turn");
-    assert!(r.apply(&mut g, &pick("industry_materials", "regolith_glass")).is_err(), "the pick holds");
+    assert!(r.apply(&mut g, &pick("space_launch", "superconductive_data_center_tech")).is_err(), "not its part");
+    assert!(r.apply(&mut g, &pick("mass_driver_tech", "x")).is_err(), "no parts");
+    r.apply(&mut g, &pick("space_launch", "heavy_lift")).unwrap();
+    assert!(held(&g, "heavy_lift"));
+    assert!(held(&g, "lunar_laser_uplink_tech") && held(&g, "space_axiom"), "the rows the points passed");
+    // Heavy Lift's ×2 and the Aerospace Axiom's add-on ×1.1.
+    assert_eq!(crate::modifiers::modifier(&r, &g, "cargo_capacity_mult"), f("2.2"));
+    assert!(r.apply(&mut g, &pick("space_launch", "driver_efficiency")).is_err(), "the pick holds");
 }
 
 /// Focus (237): `focus_per_rank` of passive per positive rank, summed over the axes (negative
@@ -449,7 +447,7 @@ fn fringes_branch_project_grows_fringe_every_day() {
     let mut h = g.clone();
     r.apply(&mut h, &Action::EarthTechPick { upgrade: "fringe_first".into(), part: "fringe_dividends".into() })
         .unwrap();
-    assert_eq!(crate::modifiers::modifier(&r, &h, "credit_income_mult"), f("1.2"));
+    assert_eq!(crate::modifiers::modifier(&r, &h, "credit_income_mult"), f("1.1"));
     r.apply(&mut g, &Action::EarthTechPick { upgrade: "fringe_first".into(), part: "fringe_institute_charter".into() })
         .unwrap();
     assert!(crate::modules::projects::unlocked(&r, &g, p), "the pick opens it");
@@ -462,7 +460,7 @@ fn fringes_branch_project_grows_fringe_every_day() {
     assert!(per > Fx::ZERO);
     let (f0, made) = (pts(&g, "fringe"), g.saga.timeline.as_ref().unwrap().earth_tech_made);
     earth_tech::day(&r, &mut g);
-    // × Fringe's gain (268: its row-1 Placeholder, +1%).
+    // × Fringe's gain key (1 with no talent).
     let per = per * earth_tech::gain_mult(&r, &g, "fringe");
     assert_eq!(pts(&g, "fringe") - f0, per, "its grant a day");
     assert_eq!(g.saga.timeline.as_ref().unwrap().earth_tech_made, made, "not counted as made");
@@ -471,7 +469,7 @@ fn fringes_branch_project_grows_fringe_every_day() {
     assert_eq!(pts(&g, "fringe") - f1, per, "and in a retirement's gap");
 }
 
-/// 252: a pad's "would pay" is what the launch pays, Fringe Dividends' ×1.2 included; the
+/// 252: a pad's "would pay" is what the launch pays, Fringe Dividends' ×1.1 included; the
 /// launch's worth before it (`payout`) is what a best launch counts.
 #[test]
 fn a_pads_pays_is_what_its_launch_pays_with_fringe_dividends() {
@@ -519,11 +517,7 @@ fn the_capstones_end_each_track_and_do_what_they_say() {
     let k0 = crate::modules::scouts::points_per_year(&r, &g);
     // Clear the branches on the way so the rows past them are reached.
     r.advance(&mut g, 1);
-    for (u, p) in [
-        ("industry_materials", "lunar_concrete"),
-        ("industry_power", "fusion_ignition"),
-        ("space_launch", "heavy_lift"),
-    ] {
+    for (u, p) in [("industry_cooling", "ice_extractor_research"), ("space_launch", "heavy_lift")] {
         r.apply(&mut g, &Action::EarthTechPick { upgrade: u.into(), part: p.into() }).unwrap();
     }
     for id in caps {
@@ -531,15 +525,16 @@ fn the_capstones_end_each_track_and_do_what_they_say() {
     }
     let v = r.view(&g).earth_tech.unwrap();
     assert!(v.tracks.iter().all(|t| t.upgrades.last().unwrap().capstone), "the view marks every capstone");
-    // Industry: K × 1.5 (on the points it now has), with the Industry Axiom's add-on ×1.1
-    // (row 7, reached on the way: 268) and the track's lever, ×1.24 for its 12 rows (270).
+    // Industry: K × 1.5 (on the points it now has) and the track's lever, ×1.2 for its 10 rows
+    // (270; 271: two rows empty, and the Industry Axiom's add-on is upkeep, not production).
     let k = crate::modules::scouts::points_per_year(&r, &g);
-    assert!(k >= k0 * f("2.04") && k <= k0 * f("2.05"), "K × 1.5 × 1.1 × 1.24: {k} from {k0}");
-    assert_eq!(crate::modifiers::modifier(&r, &g, "earth_production_mult"), f("2.046"));
-    // Society: Unity, Fund no longer lowers the others.
+    assert!(k >= k0 * f("1.79") && k <= k0 * f("1.81"), "K × 1.5 × 1.2: {k} from {k0}");
+    assert_eq!(crate::modifiers::modifier(&r, &g, "earth_production_mult"), f("1.8"));
+    // Society: Unity (271), Fund lowers the others half as much.
     g.run.ideology.clear();
     crate::modules::ideology::fund(&r, &mut g, "humanist");
-    assert_eq!(g.run.ideology.get("nationalist").copied().unwrap_or(Fx::ZERO), Fx::ZERO, "no cross-penalty");
+    let cross = r.p.ideology.fund_cross_penalty * f("0.5");
+    assert_eq!(g.run.ideology.get("nationalist").copied().unwrap_or(Fx::ZERO), -cross, "half the cross-penalty");
     // Space: AEGIS joins the fleet once its project completes.
     let aegis = c.project("aegis").unwrap();
     assert!(crate::modules::projects::unlocked(&r, &g, aegis));
@@ -631,18 +626,15 @@ fn every_track_shares_the_rows_and_their_thresholds() {
     assert!(Rules::new(&small).is_err(), "a capstone in row 12 needs 12 rows");
 }
 
-/// Matt's rulings on the grid (Dec 5; 268): capstones at the last row; each track's second ship
-/// row at row 9 or later; Industry's growth rows and Fire Control at row 8 or later; five Axiom
-/// nodes (one each in Industry, Aerospace and Society, two in Fringe) in rows 7-11; Society and
-/// Fringe leave rows empty; a Placeholder gives only +1% to its own track's gain.
+/// Matt's rulings on the grid (Dec 5; 268, the layout rules 271): capstones at row 12; each
+/// track's second ship row at row 9; five Axiom nodes (one each in Industry, Aerospace and
+/// Society, two in Fringe) in rows 8-11, their add-ons never on their track's lever key; each
+/// track skips two rows, never R1, R2 or R12, never the same pair as another track, and no row
+/// is empty in every track; no Placeholder is left.
 #[test]
 fn the_grid_keeps_matts_row_rulings() {
     let c = crate::content::content();
-    let row = |id: &str| c.earth_tech(id).unwrap().row;
-    for id in ["industrial_policy", "robotic_shipwrights", "fire_control"] {
-        assert!(row(id) >= 8, "{id}: row 8 or later, past passive's reach");
-    }
-    let gain = |track: &str| format!("{track}_gain_mult");
+    let mut pairs: Vec<Vec<u32>> = Vec::new();
     for tr in &c.earth_tech_tracks {
         let rows: Vec<_> = c.earth_tech.iter().filter(|u| u.track == tr.id).collect();
         assert_eq!(rows.last().unwrap().row, 12, "{}: the capstone at row 12", tr.id);
@@ -651,7 +643,7 @@ fn the_grid_keeps_matts_row_rulings() {
             .filter(|u| u.effects.iter().any(|e| matches!(e, crate::content::TechEffect::Ship { .. })))
             .collect();
         if ships.len() == 2 {
-            assert!(ships[1].row >= 9, "{}: the second ship row at row 9 or later", tr.id);
+            assert_eq!(ships[1].row, 9, "{}: the second ship row at row 9", tr.id);
         }
         let axioms: Vec<_> = rows
             .iter()
@@ -659,26 +651,29 @@ fn the_grid_keeps_matts_row_rulings() {
             .collect();
         assert_eq!(axioms.len(), if tr.id == "fringe" { 2 } else { 1 }, "{}: its Axiom nodes", tr.id);
         for a in &axioms {
-            assert!((7..=11).contains(&a.row), "{}: rows 7-11", a.id);
-            assert!(a.addon.is_some(), "{}: its passive bonus, an add-on", a.id);
+            assert!((8..=11).contains(&a.row), "{}: rows 8-11", a.id);
+            let addon = a.addon.as_ref().expect("its passive bonus, an add-on");
+            for e in &addon.effects {
+                if let crate::content::TechEffect::Modifier { key, .. } = e {
+                    assert_ne!(*key, tr.lever.key, "{}: its add-on repeats its track's lever", a.id);
+                }
+            }
         }
-        let empty = 12 - rows.len();
-        assert_eq!(empty, ["society", "fringe"].iter().position(|t| *t == tr.id).map_or(0, |i| i + 1), "{}", tr.id);
-        for u in rows.iter().filter(|u| u.id.starts_with("placeholder_")) {
-            assert_eq!(u.name, "Placeholder");
-            assert!(u.placeholder && u.parts.is_none() && u.addon.is_none());
-            assert_eq!(
-                u.effects,
-                vec![crate::content::TechEffect::Modifier { key: gain(&tr.id), value: f("1.01") }],
-                "{}: +1% to its own track's gain only",
-                u.id
-            );
-        }
+        let empty: Vec<u32> = (1..=12).filter(|k| !rows.iter().any(|u| u.row == *k)).collect();
+        assert_eq!(empty.len(), 2, "{}: two rows skipped", tr.id);
+        assert!(empty.iter().all(|k| ![1, 2, 12].contains(k)), "{}: never R1, R2 or R12", tr.id);
+        assert!(!pairs.contains(&empty), "{}: never the same pair twice", tr.id);
+        pairs.push(empty);
+        assert!(!rows.iter().any(|u| u.id.starts_with("placeholder_") || u.name == "Placeholder"), "{}", tr.id);
     }
-    // Fringe rows 5 and 7 are its empty ones; Orbital Foundry is gone; Mass Driver is Space's.
-    assert!(!c.earth_tech.iter().any(|u| u.track == "fringe" && (u.row == 5 || u.row == 7)));
-    assert!(c.earth_tech("orbital_foundry").is_none());
-    assert_eq!(c.earth_tech("mass_driver").unwrap().track, "space");
+    for k in 1..=12 {
+        assert!(pairs.iter().any(|p| !p.contains(&k)), "row {k}: never a whole empty column");
+    }
+    // The rows Matt's grid removed (271) are gone.
+    for id in ["heavy_pad", "fire_control", "quiet_mind", "industrial_policy", "orbital_foundry", "placeholder_fringe_2"] {
+        assert!(c.earth_tech(id).is_none(), "{id}");
+    }
+    assert_eq!(c.earth_tech("mass_driver_tech").unwrap().track, "space");
 }
 
 /// The Axiom nodes' sectors (Matt, Dec 5; 270): each track's Axiom is the branch whose
@@ -781,21 +776,21 @@ fn each_row_reached_moves_its_tracks_lever() {
     }
     let before = m(&g, "intel_growth_mult");
     assert_eq!(before, Fx::ONE);
-    // Fringe's first three rows (its first a "Pick one", counted once picked or not).
+    // Fringe's first two rows (its first a "Pick one", counted once picked or not).
     g.saga.timeline.as_mut().unwrap().number = 2;
-    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("fringe".into(), th(&r, "placeholder_fringe_3"));
+    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("fringe".into(), th(&r, "scout_study"));
     r.advance(&mut g, 1);
     assert_eq!(earth_tech::rows_reached(&g, "fringe"), 1, "the branch waits: one row");
     let pick = Action::EarthTechPick { upgrade: "fringe_first".into(), part: "fringe_dividends".into() };
     r.apply(&mut g, &pick).unwrap();
-    assert_eq!(earth_tech::rows_reached(&g, "fringe"), 3);
-    assert_eq!(m(&g, "intel_growth_mult"), f("0.88"), "4% slower a row");
+    assert_eq!(earth_tech::rows_reached(&g, "fringe"), 2);
+    assert_eq!(m(&g, "intel_growth_mult"), f("0.92"), "4% slower a row");
     let et = r.view(&g).earth_tech.unwrap();
     let tv = et.tracks.iter().find(|t| t.id == "fringe").unwrap();
-    assert_eq!((tv.lever_rows, tv.lever), (3, f("0.88")));
+    assert_eq!((tv.lever_rows, tv.lever), (2, f("0.92")));
     // Industry's first two rows: Earth production +2% each.
     let prod = m(&g, "earth_production_mult");
-    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("industry".into(), th(&r, "modular_construction"));
+    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("industry".into(), th(&r, "price_growth_cut"));
     r.advance(&mut g, 1);
     assert_eq!(m(&g, "earth_production_mult"), prod * f("1.04"));
     let parts = crate::modifiers::modifier_sources(&r, &g, "earth_production_mult");
@@ -812,8 +807,12 @@ fn each_tracks_next_row_shows_its_name() {
     for tv in et.tracks.iter().filter(|t| t.locked.is_none()) {
         let next = tv.upgrades.iter().position(|u| !u.reached).unwrap();
         assert!(tv.upgrades[next].known, "{}: its next row is named", tv.id);
-        assert!(tv.upgrades[next + 1..].iter().all(|u| !u.known), "{}: later rows stay ??", tv.id);
+        for u in &tv.upgrades[next + 1..] {
+            let shown = crate::content::content().earth_tech(u.id).is_some_and(|x| x.shown);
+            assert_eq!(u.known, shown, "{}: a later row stays ?? unless flagged shown", u.id);
+        }
     }
-    // No row is flagged yet: the next item's content uses the flag.
-    assert!(crate::content::content().earth_tech.iter().all(|u| !u.shown));
+    // 271: Artificial Cognition (Society row 2, the Earth Tech tutorial) is the one flagged.
+    let shown: Vec<_> = crate::content::content().earth_tech.iter().filter(|u| u.shown).map(|u| u.id.as_str()).collect();
+    assert_eq!(shown, ["artificial_cognition_tech"]);
 }

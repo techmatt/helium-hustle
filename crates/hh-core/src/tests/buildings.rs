@@ -86,9 +86,7 @@ fn proving_grounds_price_grows_by_a_tenth_per_copy() {
 fn the_growth_node_takes_a_twentieth_off_each_building_it_reaches() {
     let r = rules();
     let g0 = with_tech(&r, &[]);
-    let g = with_tech(&r, &["modular_construction"]);
-    // The add-on: Assembly Lines' extractor bonus, held with the row.
-    assert_eq!(crate::modifiers::modifier(&r, &g, "extractor_output_mult"), f("1.05"));
+    let g = with_tech(&r, &["price_growth_cut"]);
     for b in &content().buildings {
         let (before, after) = (economy::cost_step(&r, &g0, b), economy::cost_step(&r, &g, b));
         assert_eq!(before, b.cost_scaling, "{}: no cut without the node", b.id);
@@ -105,10 +103,10 @@ fn the_growth_node_takes_a_twentieth_off_each_building_it_reaches() {
     assert_eq!(economy::price(&r, &g, depot)["credits"], want);
 }
 
-/// The done-when's view bar: the Earth Tech view shows the growth node at Industry row 2 (its
-/// add-on Assembly Lines) and the Vault's node at Aerospace row 2, Mass Driver at row 1.
+/// The Earth Tech view shows the growth node at Industry row 2 (no add-on since 271), the
+/// Vault's node at Aerospace row 1 and the Mass Driver's at row 2 (Matt's grid, 271).
 #[test]
-fn the_earth_tech_view_shows_both_nodes_at_row_2() {
+fn the_earth_tech_view_shows_the_building_nodes() {
     let r = rules();
     let g = with_tech(&r, &[]);
     let v = r.view(&g).earth_tech.unwrap();
@@ -117,11 +115,11 @@ fn the_earth_tech_view_shows_both_nodes_at_row_2() {
         t.upgrades.iter().find(|u| u.row == row).map(|u| (u.id.to_string(), u.addon.map(str::to_string)))
     };
     let (id, addon) = at("industry", 2).unwrap();
-    assert_eq!(id, "modular_construction");
-    assert!(addon.unwrap().contains("Assembly Lines"));
-    assert_eq!(at("space", 2).unwrap().0, "lava_tube_vaults");
-    assert_eq!(at("space", 1).unwrap().0, "mass_driver");
-    assert_eq!(at("space", 3).unwrap().0, "hornet_yards");
+    assert_eq!(id, "price_growth_cut");
+    assert!(addon.is_none());
+    assert_eq!(at("space", 1).unwrap().0, "lava_tube_vaults");
+    assert_eq!(at("space", 2).unwrap().0, "mass_driver_tech");
+    assert_eq!(at("space", 4).unwrap().0, "hornet_yards");
 }
 
 #[test]
@@ -129,7 +127,7 @@ fn the_floor_holds_a_cut_step_up() {
     // A config whose floor sits just under a Depot's cut step: the floor binds.
     let cfg = super::baseline_with(&[("economy", "building_growth_floor", serde_json::json!("1.46"))]);
     let r = Rules::new(&cfg).unwrap();
-    let g = with_tech(&r, &["modular_construction"]);
+    let g = with_tech(&r, &["price_growth_cut"]);
     assert_eq!(economy::unfloored_step(&r, &g, building("storage_depot")), f("1.45"));
     assert_eq!(economy::cost_step(&r, &g, building("storage_depot")), f("1.46"));
 }

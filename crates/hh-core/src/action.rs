@@ -70,6 +70,10 @@ pub enum Action {
         pad: u32,
         paused: bool,
     },
+    /// The good the Mass Driver carries (271); `good` null: none.
+    SetMassDriverGood {
+        good: Option<String>,
+    },
     /// Launch a pad now (works on a paused pad; needs cargo and fuel).
     Launch {
         pad: u32,

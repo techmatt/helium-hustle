@@ -212,6 +212,20 @@ fn reward_text(p: &Project) -> Vec<String> {
                     .collect();
                 format!("Boredom growth ×{}; {}", two_places(*base_rate_mult), cmds.join(", "))
             }
+            ProjectReward::DemandMult { good, value } => {
+                format!("{} demand ×{} at every launch", name(good), two_places(*value))
+            }
+            ProjectReward::DemandNudge { amount } => {
+                // Every digit: the nudge is small (0.002), two places would read "0".
+                let s = amount.to_string();
+                let s = if s.contains('.') { s.trim_end_matches('0').trim_end_matches('.') } else { &s };
+                format!("Every market's demand nudged up {s} a day (Promote adds more each)")
+            }
+            ProjectReward::StartingResources { resources } => {
+                let list: Vec<String> =
+                    resources.iter().map(|(res, v)| format!("{} {}", two_places(*v), name(res))).collect();
+                format!("Every run starts with {} more", list.join(" and "))
+            }
             ProjectReward::ResearchDiscount { mult, category } => match category {
                 Some(cat) => format!("{cat} research bought in an earlier run costs ×{}", two_places(*mult)),
                 None => format!("Research bought in an earlier run costs ×{}", two_places(*mult)),

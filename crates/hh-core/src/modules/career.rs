@@ -126,7 +126,13 @@ pub fn new_run(r: &Rules, g: &mut GameState) {
         ..Run::default()
     };
     for (res, &v) in &r.p.economy.starting_resources {
+        // 271: starting land × `land_gain_mult` (the Lunar Land Grant), as every land gain.
+        let v = if res == super::economy::LAND { super::economy::land_gain(r, g, v) } else { v };
         g.run.resources.insert(res.clone(), v);
+    }
+    // 271: completed projects' `starting_resources` (Fringe row 9's), on top.
+    for (res, v) in super::projects::starting_resources(g) {
+        g.add(&res, v);
     }
     g.run.resources.insert(super::cortex::INSIGHT.to_string(), insight);
     super::ideology::carry_in(g);
@@ -154,6 +160,12 @@ pub fn new_run(r: &Rules, g: &mut GameState) {
 /// Ends the run: its stats fold into the career (lifetime totals, personal
 /// bests), the retirement is logged, and the next run starts.
 pub fn retire(r: &Rules, g: &mut GameState, forced: bool) {
+    // The run's Earth Tech reaches Earth before the gap is measured (271: a row reached by
+    // the send, Fringe R11's `gap_days_mult`, then shortens the career's gap and the
+    // calendar's alike; its upgrades date from the retirement).
+    if !g.saga.victory && g.saga.timeline.is_some() {
+        super::earth_tech::send(r, g);
+    }
     close_run(r, g, forced);
     // What the gap's days bring (a scout wave, an escape, an Earth Tech upgrade reached)
     // is noted into the ended run's feed: it opens the new run's feed, dated its day 0
@@ -252,11 +264,18 @@ fn gap(r: &Rules, g: &mut GameState) {
 }
 
 /// A retirement's days: `gap_days`, less the talents' `retirement_years_cut` in whole years
-/// (`days_per_year` each), never below 0.
+/// (`days_per_year` each), never below 0, then × `gap_days_mult` (271: Fringe row 11),
+/// rounded down to whole days.
 pub fn gap_len(r: &Rules, g: &GameState) -> u64 {
     let years = super::cortex::bonus(g, "retirement_years_cut").floor_int().max(0) as u64;
     let dpy = u64::try_from(r.p.economy.days_per_year).unwrap_or(0);
-    r.p.career.gap_days.saturating_sub(years.saturating_mul(dpy))
+    let days = r.p.career.gap_days.saturating_sub(years.saturating_mul(dpy));
+    let m = crate::modifiers::modifier(r, g, "gap_days_mult");
+    if m == Fx::ONE {
+        return days;
+    }
+    let days = i64::try_from(days).unwrap_or(i64::MAX);
+    u64::try_from(Fx::from_int(days).checked_mul(m).unwrap_or(Fx::MAX).floor_int().max(0)).unwrap_or(0)
 }
 
 /// Why the player can't retire now, if they can't: retiring needs the retirement panel

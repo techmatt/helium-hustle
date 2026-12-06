@@ -15,6 +15,8 @@ use super::economy::CREDITS;
 
 pub const LAUNCH_PAD: &str = "launch_pad";
 pub const PROPELLANT: &str = "propellant";
+/// 271: each copy is one segment of the Mass Driver's rail.
+pub const MASS_DRIVER: &str = "mass_driver";
 
 pub static DEF: ModuleDef = ModuleDef {
     id: "shipments",
@@ -41,6 +43,19 @@ pub static DEF: ModuleDef = ModuleDef {
                 Some(("0", "100000")),
                 "days after a launch before the pad can launch again",
             ),
+            param(
+                "driver_cargo_per_segment",
+                K::Fx,
+                Some(("0", "1000000")),
+                "cargo each Mass Driver segment loads a day from its good's stockpile",
+            ),
+            param("driver_capacity", K::Fx, Some(("1", "1000000")), "cargo the Mass Driver launches at once"),
+            param(
+                "driver_energy",
+                K::Fx,
+                Some(("0", "1000000")),
+                "energy one Mass Driver launch draws, before driver_energy_mult",
+            ),
         ],
         rng: &[],
     }],
@@ -53,6 +68,9 @@ pub struct Params {
     pub fuel_per_pad: Fx,
     pub load_per_execution: Fx,
     pub launch_cooldown: u32,
+    pub driver_cargo_per_segment: Fx,
+    pub driver_capacity: Fx,
+    pub driver_energy: Fx,
 }
 
 impl Params {
@@ -70,6 +88,9 @@ impl Params {
             fuel_per_pad: mc.fx("fuel_per_pad"),
             load_per_execution: mc.fx("load_per_execution"),
             launch_cooldown: mc.int("launch_cooldown") as u32,
+            driver_cargo_per_segment: mc.fx("driver_cargo_per_segment"),
+            driver_capacity: mc.fx("driver_capacity"),
+            driver_energy: mc.fx("driver_energy"),
         })
     }
 }
@@ -189,7 +210,13 @@ pub fn can_launch(r: &Rules, g: &GameState, i: usize) -> bool {
         && p.good.is_some()
         && p.cooldown == 0
         && p.cargo > Fx::ZERO
-        && g.amount(PROPELLANT) >= r.p.shipments.fuel_per_pad
+        && g.amount(PROPELLANT) >= fuel(r, g)
+}
+
+/// Propellant one pad launch burns now: `fuel_per_pad` × `launch_fuel_mult` (271: Momentum
+/// Tether).
+pub fn fuel(r: &Rules, g: &GameState) -> Fx {
+    r.p.shipments.fuel_per_pad * modifier(r, g, "launch_fuel_mult")
 }
 
 /// A pad is ready: full and able to launch now. The one rule behind Launch Full
@@ -241,26 +268,48 @@ pub fn point_idle(r: &Rules, g: &mut GameState, good: &str, n: u32) -> u32 {
 /// The credits a pad's cargo fetches now.
 pub fn payout(r: &Rules, g: &GameState, i: usize) -> Fx {
     let Some(good) = pad_good(g, i) else { return Fx::ZERO };
-    let base = r.p.shipments.base_values.get(good).copied().unwrap_or(Fx::ZERO);
+    pay(r, g, good, g.run.pads[i].cargo)
+}
+
+/// `good`'s demand as a launch reads it: the market's, × completed projects' `demand_mult`
+/// for it (271: the Fusion Accord's Helium-3), past the demand ceiling.
+pub fn demand_at_launch(g: &GameState, good: &str) -> Fx {
     let demand = g.run.markets.get(good).map_or(Fx::ZERO, |m| m.demand);
-    base * demand * g.run.pads[i].cargo * modifier(r, g, "shipment_credit_mult")
+    demand * super::projects::demand_mult(g, good)
+}
+
+/// What `cargo` of `good` fetches launched now: `base value × demand at launch × cargo ×
+/// shipment_credit_mult` (a pad's launch and the Mass Driver's alike).
+pub fn pay(r: &Rules, g: &GameState, good: &str, cargo: Fx) -> Fx {
+    let base = r.p.shipments.base_values.get(good).copied().unwrap_or(Fx::ZERO);
+    base * demand_at_launch(g, good) * cargo * modifier(r, g, "shipment_credit_mult")
 }
 
 /// Launches pad `i` (checked by the caller): burns fuel, pays `base value ×
 /// demand × cargo × shipment_credit_mult`, saturates the good's demand and
 /// starts the cooldown.
 pub fn launch(r: &Rules, g: &mut GameState, i: usize) {
-    let fuel = r.p.shipments.fuel_per_pad;
+    let fuel = fuel(r, g);
     g.consume("launch", PROPELLANT, fuel);
-    let pay = payout(r, g, i);
     let good = pad_good(g, i).expect("a pad with cargo has a good").to_string();
-    let demand = g.run.markets.get(&good).map_or(Fx::ZERO, |m| m.demand);
-    super::attention::produce(r, g, "launch", CREDITS, pay);
-    g.run.stats.shipments += 1;
     let cargo = g.run.pads[i].cargo;
-    // 270: the timeline counts the launch, weighted by how full the pad was (at most 1);
-    // not in Sandbox, which counts nothing toward the timeline (cheats.md, *Sandbox*).
     let cap = pad_capacity(r, g);
+    let p = &mut g.run.pads[i];
+    p.cargo = Fx::ZERO;
+    p.cooldown = r.p.shipments.launch_cooldown;
+    record_launch(r, g, "launch", &good, cargo, cap);
+}
+
+/// A launch's pay and its marks, a pad's or the Mass Driver's (`src`, the credits' flow
+/// source): pays [`pay`], counts a shipment for the run and (270) the timeline, weighted by
+/// how full it was against `cap` (at most 1; not in Sandbox, which counts nothing toward the
+/// timeline: cheats.md, *Sandbox*), raises the run's bests, saturates the good's demand and
+/// checks the shipment achievements.
+fn record_launch(r: &Rules, g: &mut GameState, src: &str, good: &str, cargo: Fx, cap: Fx) {
+    let pay = pay(r, g, good, cargo);
+    let demand = g.run.markets.get(good).map_or(Fx::ZERO, |m| m.demand);
+    super::attention::produce(r, g, src, CREDITS, pay);
+    g.run.stats.shipments += 1;
     let full = if cap > Fx::ZERO { (cargo / cap).min(Fx::ONE) } else { Fx::ONE };
     let sandbox = g.run.sandbox;
     if let Some(t) = g.saga.timeline.as_mut().filter(|_| !sandbox) {
@@ -268,16 +317,83 @@ pub fn launch(r: &Rules, g: &mut GameState, i: usize) {
     }
     g.run.stats.best_launch = g.run.stats.best_launch.max(pay);
     g.run.stats.trade_credits = g.run.stats.trade_credits.saturating_add(pay);
-    let best = g.run.stats.best_cargo.entry(good.clone()).or_insert(Fx::ZERO);
+    let best = g.run.stats.best_cargo.entry(good.to_string()).or_insert(Fx::ZERO);
     *best = (*best).max(cargo);
-    let sent = g.run.stats.shipped.entry(good.clone()).or_insert(Fx::ZERO);
+    let sent = g.run.stats.shipped.entry(good.to_string()).or_insert(Fx::ZERO);
     *sent = sent.saturating_add(cargo);
-    g.activity("shipment", &good, Some(pay), Some(cargo));
-    let p = &mut g.run.pads[i];
-    p.cargo = Fx::ZERO;
-    p.cooldown = r.p.shipments.launch_cooldown;
-    super::demand::on_launch(r, g, &good, pay);
+    g.activity("shipment", good, Some(pay), Some(cargo));
+    super::demand::on_launch(r, g, good, pay);
     super::achievements::on_shipment(g, pay, demand);
+}
+
+/// Energy one Mass Driver launch draws now: `driver_energy` × `driver_energy_mult` (271).
+pub fn driver_energy(r: &Rules, g: &GameState) -> Fx {
+    r.p.shipments.driver_energy * modifier(r, g, "driver_energy_mult")
+}
+
+/// The energy the Mass Driver can draw: on hand, but no more than the energy cap holds (the
+/// day's production past the cap is cut at the clamp), so the pulse needs storage for it and
+/// the view's reading after the day agrees with the launch.
+pub fn driver_energy_on_hand(r: &Rules, g: &GameState) -> Fx {
+    let e = g.amount(super::economy::ENERGY);
+    super::economy::cap(r, g, super::economy::ENERGY).map_or(e, |c| e.min(c))
+}
+
+/// Cargo the Mass Driver loads a day now: `driver_cargo_per_segment` × its working segments.
+pub fn driver_per_day(r: &Rules, g: &GameState) -> Fx {
+    r.p.shipments.driver_cargo_per_segment.mul_int(i64::from(g.working(MASS_DRIVER)))
+}
+
+/// The Mass Driver's day (271; after the buildings' day, so today's energy is in): with a
+/// good and a segment working, it loads [`driver_per_day`] from the good's stockpile up to
+/// `driver_capacity`; once full, it launches if the energy on hand covers its pulse
+/// ([`driver_energy`]), paying as a pad launch does (a full launch for the timeline's count).
+/// No pad, no Load, no propellant.
+pub fn driver_day(r: &Rules, g: &mut GameState) {
+    let Some(good) = g.run.driver.good.clone() else { return };
+    if g.working(MASS_DRIVER) == 0 {
+        return;
+    }
+    let cap = r.p.shipments.driver_capacity;
+    let take = driver_per_day(r, g).min(cap - g.run.driver.cargo).min(g.amount(&good)).max(Fx::ZERO);
+    if take > Fx::ZERO {
+        g.consume(MASS_DRIVER, &good, take);
+        g.run.driver.cargo += take;
+    }
+    let pulse = driver_energy(r, g);
+    if g.run.driver.cargo >= cap && driver_energy_on_hand(r, g) >= pulse {
+        g.consume(MASS_DRIVER, super::economy::ENERGY, pulse);
+        let cargo = std::mem::take(&mut g.run.driver.cargo);
+        record_launch(r, g, MASS_DRIVER, &good, cargo, cap);
+    }
+}
+
+/// Sets the good the Mass Driver carries (`None`: none): refused without a Mass Driver
+/// segment owned, for a good that isn't tradeable or that the active quest holds pads off.
+/// Its cargo returns to the old good's stockpile, past the cap if need be (as a pad's).
+pub fn set_driver_good(r: &Rules, g: &mut GameState, good: Option<&str>) -> Result<(), String> {
+    if g.owned(MASS_DRIVER) == 0 {
+        return Err("set mass driver good: no Mass Driver built".into());
+    }
+    if let Some(good) = good {
+        if !r.p.shipments.base_values.contains_key(good) {
+            return Err(format!("set mass driver good: {good:?} is not a tradeable good"));
+        }
+        if !allowed(g, good) {
+            return Err(format!("set mass driver good: the active quest holds launches off {good:?}"));
+        }
+    }
+    if g.run.driver.good.as_deref() == good {
+        return Ok(());
+    }
+    if let Some(old) = g.run.driver.good.clone() {
+        let cargo = std::mem::take(&mut g.run.driver.cargo);
+        if cargo > Fx::ZERO {
+            g.add(&old, cargo);
+        }
+    }
+    g.run.driver.good = good.map(str::to_string);
+    Ok(())
 }
 
 /// A player's manual launch: works on a paused pad, needs only some cargo.

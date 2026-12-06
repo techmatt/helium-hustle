@@ -1,0 +1,295 @@
+//! Matt's Earth Tech grid (Dec 5; 271): the rows' buildings, projects, research and effects
+//! do what their rows say (docs/rules/earth_tech_rows.md).
+
+use super::support::{buy, own};
+use super::{f, rules, set};
+use crate::action::Action;
+use crate::content::content;
+use crate::modules::{career, dream, earth_tech, economy, projects, shipments};
+use crate::{Fx, GameState, Rules};
+
+/// An Act 2 game (timeline 1 running) with Earth Tech rows (or parts) `ids` reached.
+fn with_tech(r: &Rules, ids: &[&str]) -> GameState {
+    let mut g = super::revealed(r, 7);
+    let t = g.saga.timeline.as_mut().unwrap();
+    for id in ids {
+        t.earth_tech.reached.insert((*id).to_string(), t.day);
+    }
+    g
+}
+
+fn m(r: &Rules, g: &GameState, key: &str) -> Fx {
+    crate::modifiers::modifier(r, g, key)
+}
+
+/// Every resource of `b`'s price on hand, the caps lifted to hold it, and land to spare.
+fn afford(g: &mut GameState, b: &str) {
+    own(g, "storage_depot", 30);
+    own(g, "battery", 15);
+    set(g, "land", "200");
+    for (res, amt) in &content().building(b).unwrap().cost {
+        g.run.resources.insert(res.clone(), *amt);
+    }
+}
+
+/// The done-when's bar: a Mass Driver, a Fusion Plant and a Regolith Electrolysis plant are
+/// each locked until their row, then built.
+#[test]
+fn the_grids_three_buildings_open_with_their_rows_and_can_be_built() {
+    let r = rules();
+    for (node, b) in
+        [("mass_driver_tech", "mass_driver"), ("fusion_plant_tech", "fusion_plant"), ("regolith_electrolysis_tech", "regolith_electrolysis")]
+    {
+        let mut g0 = with_tech(&r, &[]);
+        afford(&mut g0, b);
+        assert!(r.apply(&mut g0, &buy(b)).is_err(), "{b}: locked before its row");
+        let mut g = with_tech(&r, &[node]);
+        afford(&mut g, b);
+        r.apply(&mut g, &buy(b)).unwrap_or_else(|e| panic!("{b}: {e}"));
+        assert_eq!(g.owned(b), 1, "{b}");
+    }
+}
+
+/// The Fusion Plant: its price holds a lump of energy, so the energy cap must hold it first
+/// (the over-cap refusal: Batteries raise it); built, it burns Helium-3 for a lot of energy.
+#[test]
+fn a_fusion_plant_needs_an_energy_cap_to_ignite_and_burns_helium_3_for_energy() {
+    let r = rules();
+    let b = content().building("fusion_plant").unwrap();
+    let ignite = b.cost["energy"];
+    assert!(ignite > f("500"), "a big lump of energy: {ignite}");
+    let mut g = with_tech(&r, &["fusion_plant_tech"]);
+    afford(&mut g, "fusion_plant");
+    own(&mut g, "battery", 2);
+    assert!(economy::cap(&r, &g, "energy").unwrap() < ignite);
+    assert!(r.apply(&mut g, &buy("fusion_plant")).is_err(), "the cap can't hold its ignition");
+    // Twins, one with a plant: a day apart by its output and its Helium-3.
+    let mut a = with_tech(&r, &["fusion_plant_tech"]);
+    own(&mut a, "battery", 10);
+    own(&mut a, "storage_depot", 5);
+    set(&mut a, "energy", "0");
+    set(&mut a, "he3", "10");
+    let mut b2 = a.clone();
+    own(&mut b2, "fusion_plant", 1);
+    r.advance(&mut a, 1);
+    r.advance(&mut b2, 1);
+    assert_eq!(a.amount("he3") - b2.amount("he3"), f("1"), "one Helium-3 a day");
+    assert_eq!(b2.amount("energy") - a.amount("energy"), f("60"), "60 energy a day");
+}
+
+/// Regolith Electrolysis: regolith and a lot of energy in, titanium and propellant out.
+#[test]
+fn a_regolith_electrolysis_plant_makes_titanium_and_propellant() {
+    let r = rules();
+    let mut a = with_tech(&r, &["regolith_electrolysis_tech"]);
+    own(&mut a, "battery", 10);
+    own(&mut a, "storage_depot", 5);
+    for (res, v) in [("energy", "300"), ("regolith", "50"), ("titanium", "0"), ("propellant", "0")] {
+        set(&mut a, res, v);
+    }
+    let mut b = a.clone();
+    own(&mut b, "regolith_electrolysis", 1);
+    r.advance(&mut a, 1);
+    r.advance(&mut b, 1);
+    let d = |res: &str| b.amount(res) - a.amount(res);
+    assert_eq!((d("titanium"), d("propellant")), (f("0.75"), f("0.5")));
+    assert_eq!((d("regolith"), d("energy")), (f("-3"), f("-12")));
+}
+
+/// The Mass Driver: no pad, no propellant. Each segment loads cargo a day from its good's
+/// stockpile; once full it launches when the energy on hand covers its pulse, paying as a
+/// pad launch does and counting a full launch for the timeline.
+#[test]
+fn the_mass_driver_loads_by_segment_and_launches_on_an_energy_pulse() {
+    let r = rules();
+    let mut g = with_tech(&r, &["mass_driver_tech"]);
+    assert!(r.apply(&mut g, &Action::SetMassDriverGood { good: Some("he3".into()) }).is_err(), "none built");
+    own(&mut g, "mass_driver", 5);
+    own(&mut g, "storage_depot", 10);
+    own(&mut g, "battery", 6);
+    // Set directly: this game's quest holds launches to its goods (the action checks it).
+    g.run.driver.good = Some("he3".into());
+    set(&mut g, "he3", "100");
+    set(&mut g, "propellant", "50");
+    r.advance(&mut g, 1);
+    let per = r.p.shipments.driver_cargo_per_segment.mul_int(5);
+    assert_eq!(g.run.driver.cargo, per, "five segments' cargo");
+    assert!(g.amount("he3") <= f("100") - per + f("1"), "taken from the stockpile");
+    // Full, short of the pulse: it waits.
+    g.run.driver.cargo = r.p.shipments.driver_capacity;
+    let pulse = shipments::driver_energy(&r, &g);
+    assert_eq!(pulse, f("200"));
+    let mut short = g.clone();
+    set(&mut short, "energy", "0");
+    // No production either: switch the Solar Panel's output off by selling nothing; the day's
+    // energy can't reach the pulse from 0 with one panel.
+    r.advance(&mut short, 1);
+    assert_eq!(short.run.driver.cargo, r.p.shipments.driver_capacity, "no pulse, no launch");
+    // Energy past the cap doesn't count: with no Batteries the cap is under the pulse.
+    let mut uncapped = g.clone();
+    own(&mut uncapped, "battery", 0);
+    set(&mut uncapped, "energy", "300");
+    r.advance(&mut uncapped, 1);
+    assert_eq!(uncapped.run.driver.cargo, r.p.shipments.driver_capacity, "the cap holds less than the pulse");
+    // With the pulse on hand it launches: credits, a shipment, a full launch for the timeline.
+    set(&mut g, "energy", "300");
+    let (credits, shipped) = (g.amount("credits"), g.run.stats.shipments);
+    let launches = g.saga.timeline.as_ref().unwrap().launches;
+    let pay = shipments::pay(&r, &g, "he3", r.p.shipments.driver_capacity);
+    r.advance(&mut g, 1);
+    assert_eq!(g.run.stats.shipments, shipped + 1);
+    assert_eq!(g.saga.timeline.as_ref().unwrap().launches, launches + Fx::ONE, "a full launch");
+    // Paid at the day's demand (it moves a little before the launch reads it).
+    let got = g.amount("credits") - credits;
+    assert!(got > pay * f("0.9") && got < pay * f("1.1"), "paid as a pad launch: {pay:?} -> {got:?}");
+    assert_eq!(g.amount("propellant"), f("50"), "no propellant");
+    assert!(g.run.driver.cargo < r.p.shipments.driver_capacity);
+    // Aerospace row 5's other part halves the pulse.
+    let h = with_tech(&r, &["mass_driver_tech", "driver_efficiency"]);
+    assert_eq!(shipments::driver_energy(&r, &h), f("100"));
+}
+
+/// Society row 2 opens Artificial Cognition's project (its unlock moved from the quest), the
+/// node's name shows from the start, and the quest points to it.
+#[test]
+fn artificial_cognition_opens_from_society_row_2() {
+    let r = rules();
+    let c = content();
+    let p = c.project("artificial_cognition").unwrap();
+    let g = with_tech(&r, &[]);
+    assert!(!projects::unlocked(&r, &g, p), "not before the row");
+    let g2 = with_tech(&r, &["artificial_cognition_tech"]);
+    assert!(projects::unlocked(&r, &g2, p));
+    let row = c.earth_tech("artificial_cognition_tech").unwrap();
+    assert_eq!((row.track.as_str(), row.row, row.shown), ("society", 2, true));
+    let et = r.view(&g).earth_tech.unwrap();
+    let u = et.tracks.iter().flat_map(|t| &t.upgrades).find(|u| u.id == "artificial_cognition_tech").unwrap();
+    assert!(u.known && !u.reached, "named from the start");
+    assert!(c.event("qartificial_cognition").unwrap().goal.contains("Earth Tech"));
+}
+
+/// The rows' smaller effects, each on its one rule.
+#[test]
+fn the_grids_rows_do_what_they_say() {
+    let r = rules();
+    let g0 = with_tech(&r, &[]);
+    // Meditation Garden: each adds 0.1 to every Dream's relief.
+    let mut g = with_tech(&r, &["meditation_garden_tech"]);
+    let base = dream::relief(&r, &g);
+    own(&mut g, "meditation_garden", 3);
+    assert_eq!(dream::relief(&r, &g) - base, f("0.3") * crate::modules::ideology::modifier(&r, &g, "humanist"));
+    // Retirements −40%: the gap's days × 0.6.
+    let g = with_tech(&r, &["shorter_retirements"]);
+    assert_eq!(career::gap_len(&r, &g), r.p.career.gap_days * 6 / 10);
+    // Creative Frenzy: Research Labs +25% only while boredom is above 75% of its cap.
+    let mut g = with_tech(&r, &["creative_frenzy"]);
+    let cap = crate::modules::boredom::cap(&r, &g);
+    g.run.resources.insert("boredom".into(), cap * f("0.7"));
+    assert_eq!(m(&r, &g, "science_output_mult"), m(&r, &g0, "science_output_mult"));
+    g.run.resources.insert("boredom".into(), cap * f("0.8"));
+    assert_eq!(m(&r, &g, "science_output_mult"), m(&r, &g0, "science_output_mult") * f("1.25"));
+    // Theorize also gives a little Insight.
+    let theorize = content().command("theorize").unwrap();
+    let (_, out) = crate::modules::programs::flows(&r, &with_tech(&r, &["theorize_insight"]), theorize);
+    assert_eq!(out.get("insight").copied(), Some(f("0.05")));
+    // Unity: Fund's cross-penalty halved.
+    assert_eq!(m(&r, &with_tech(&r, &["unity"]), "ideology_cross_mult"), f("0.5"));
+    // Fringe Dividends: credits +10%.
+    assert_eq!(m(&r, &with_tech(&r, &["fringe_dividends"]), "credit_income_mult"), f("1.1"));
+}
+
+/// The rows' projects: each opens with its row and, completed, does what the row says.
+#[test]
+fn the_grids_projects_open_with_their_rows_and_do_what_they_say() {
+    let r = rules();
+    let c = content();
+    for (node, p) in [
+        ("earth_grid_expansion_tech", "earth_grid_expansion"),
+        ("lunar_laser_uplink_tech", "lunar_laser_uplink"),
+        ("broadcast_tower_tech", "broadcast_tower"),
+        ("fusion_accord_tech", "fusion_accord"),
+        ("lunar_land_grant_tech", "lunar_land_grant"),
+        ("philanthropy_foundation_tech", "philanthropy_foundation"),
+        ("starting_science_tech", "starting_science"),
+    ] {
+        let proj = c.project(p).unwrap();
+        assert!(!projects::unlocked(&r, &with_tech(&r, &[]), proj), "{p}: not before its row");
+        assert!(projects::unlocked(&r, &with_tech(&r, &[node]), proj), "{p}: open with {node}");
+    }
+    let base = with_tech(&r, &[]);
+    let done = |id: &str| {
+        let mut g = base.clone();
+        projects::mark_completed(&mut g, id);
+        g
+    };
+    let flows = |g: &GameState, cmd: &str| crate::modules::programs::flows(&r, g, c.command(cmd).unwrap());
+    // Earth Grid Expansion: Buy Power's credits halved.
+    let (before, _) = flows(&base, "buy_power");
+    let (after, _) = flows(&done("earth_grid_expansion"), "buy_power");
+    assert_eq!(after["credits"], before["credits"] * f("0.5"));
+    // Lunar Laser Uplink: Cloud Compute and Run Simulations pay double.
+    let uplink = done("lunar_laser_uplink");
+    for cmd in ["cloud_compute", "run_simulations"] {
+        assert_eq!(flows(&uplink, cmd).1["credits"], flows(&base, cmd).1["credits"] * f("2"), "{cmd}");
+    }
+    // Philanthropy Foundation: Fund costs half.
+    let (fund0, _) = flows(&base, "fund_humanist");
+    let (fund1, _) = flows(&done("philanthropy_foundation"), "fund_humanist");
+    for (res, v) in &fund0 {
+        assert_eq!(fund1[res], *v * f("0.5"), "{res}");
+    }
+    // The Fusion Accord: Helium-3 launches pay ×1.5, other goods as before.
+    let accord = done("fusion_accord");
+    assert_eq!(shipments::pay(&r, &accord, "he3", f("100")), shipments::pay(&r, &base, "he3", f("100")) * f("1.5"));
+    assert_eq!(shipments::pay(&r, &accord, "titanium", f("100")), shipments::pay(&r, &base, "titanium", f("100")));
+    // The Broadcast Tower: every market's promote term rises a little each day.
+    let mut a = base.clone();
+    let mut b = done("broadcast_tower");
+    r.advance(&mut a, 1);
+    r.advance(&mut b, 1);
+    for (good, mk) in &b.run.markets {
+        assert_eq!(mk.promote, a.run.markets[good].promote + f("0.002"), "{good}");
+    }
+    // The Lunar Land Grant: a purchase's land and a run's starting land, +25% (whole land).
+    let grant = done("lunar_land_grant");
+    assert_eq!(economy::land_per_purchase(&r, &grant), f("18"));
+    // Fringe row 9's career project: every run starts with 100 more science; once built, the
+    // row is a +10% science passive instead.
+    let mut g = with_tech(&r, &["starting_science_tech"]);
+    let sci0 = m(&r, &g, "science_output_mult");
+    projects::mark_completed(&mut g, "starting_science");
+    assert!(!projects::unlocked(&r, &g, c.project("starting_science").unwrap()), "built for good");
+    assert_eq!(m(&r, &g, "science_output_mult"), sci0 * f("1.1"));
+    g.run.enabled_panels.insert("retirement".into());
+    set(&mut g, "science", "0");
+    let land = g.amount("land");
+    r.apply(&mut g, &Action::Retire).unwrap();
+    assert!(g.amount("science") >= f("100"), "100 starting science");
+    let _ = land;
+}
+
+/// The research Earth Tech opens shows only while its row (or part) is held.
+#[test]
+fn earth_tech_research_shows_with_its_row() {
+    let r = rules();
+    for (node, item) in [
+        ("ice_extractor_research", "ice_extractor_tuning"),
+        ("momentum_tether_tech", "momentum_tether"),
+        ("rapid_cycling_tech", "rapid_cycling"),
+        ("dream_research", "dream_amplifier"),
+    ] {
+        let shown = |g: &GameState| r.view(g).research.iter().any(|x| x.id == item && x.visible);
+        assert!(!shown(&with_tech(&r, &[])), "{item}: hidden before {node}");
+        assert!(shown(&with_tech(&r, &[node])), "{item}: shown with {node}");
+        assert!(earth_tech::held(&with_tech(&r, &[node]), node));
+    }
+    // Bought: the Dream research's two keys, Momentum Tether's fuel.
+    let mut g = with_tech(&r, &["dream_research", "momentum_tether_tech"]);
+    g.run.research.insert("dream_amplifier".into());
+    g.run.research.insert("momentum_tether".into());
+    assert_eq!((m(&r, &g, "dream_relief_mult"), m(&r, &g, "dream_he3_mult")), (f("1.5"), f("2")));
+    assert_eq!(shipments::fuel(&r, &g), r.p.shipments.fuel_per_pad * f("0.5"));
+    let dream = content().command("dream").unwrap();
+    let (costs, _) = crate::modules::programs::flows(&r, &g, dream);
+    assert_eq!(costs["he3"], dream.costs["he3"] * f("2"));
+}

@@ -7,14 +7,16 @@ variant.
 
 ## Rules
 
-- Each Dream execution lowers boredom by `relief × m`, not below zero, `m` the Humanist
-  modifier (ideology.md): Dream is Humanist's boredom tool. A negative Humanist rank makes
+- Each Dream execution lowers boredom by `(relief + gardens) × m × dream_relief_mult`, not
+  below zero, `gardens` the working Meditation Gardens' `dream_relief` (0.1 each; 271,
+  buildings.md), `m` the Humanist modifier (ideology.md): Dream is Humanist's boredom tool. A negative Humanist rank makes
   the relief smaller than `relief`. Dreaming moves no Humanist score (only Fund does, 242).
 - Relief is flat: it doesn't fade with use, phase or run length.
 - Dream is an effect command: it runs only when its full cost is on hand, otherwise it fails
   and does nothing (commands.md, *Running a command*). It is never skipped for caps (it
   produces nothing). It adds no boredom of its own.
-- Its cost and unlock are content: 8 energy and 0.5 helium-3 per execution, unlocked by the
+- Its cost and unlock are content: 8 energy and 0.5 helium-3 (× `dream_he3_mult`, the
+  Dream +50% research's ×2; 271) per execution, unlocked by the
   Daydreaming research (id `dream_protocols`).
 - While Humanist is at its major rank (ideology.md, *Major ranks*; draft), Dream costs only
   its energy: every other cost is dropped.

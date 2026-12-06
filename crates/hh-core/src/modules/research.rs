@@ -125,6 +125,7 @@ fn shows(g: &GameState, v: &Visibility) -> bool {
         Visibility::QuestActive { quest } => super::events::quest_open_or_done(g, quest),
         Visibility::Flag { flag } => g.career.flags.contains(flag),
         Visibility::PanelOpen { panel } => g.run.enabled_panels.contains(panel),
+        Visibility::EarthTech { tech } => super::earth_tech::held(g, tech),
         Visibility::AllOf { all } => all.iter().all(|x| shows(g, x)),
         Visibility::AnyOf { any } => any.iter().any(|x| shows(g, x)),
     }

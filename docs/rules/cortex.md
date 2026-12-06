@@ -7,7 +7,7 @@ those Matt gave ([../rulings/cortex.md](../rulings/cortex.md)).
 ## Rules
 
 **The unlock.** Quest 2.2 Artificial Cognition completes with the first completion of its
-global project ([projects.md](projects.md)) and sets the career flag `introspect`, which opens
+global project ([projects.md](projects.md); opened by Earth Tech's Society R2 since 271) and sets the career flag `introspect`, which opens
 the Introspect command and the Cortex for every later run and timeline (258). The project is
 `timeline`-scoped: a timeline's end takes it, and while completed its reward,
 `insight_yield_mult` ×1.25 (placeholder), raises Introspect's yield.

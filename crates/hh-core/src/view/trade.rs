@@ -1,6 +1,6 @@
 //! The Shipments panel: launch pads, the loading order and the markets.
 
-use super::{MarketView, PadView};
+use super::{DriverView, MarketView, PadView};
 use crate::content::content;
 use crate::modules::*;
 use crate::rules::Rules;
@@ -38,17 +38,41 @@ pub(super) fn pads(r: &Rules, g: &GameState) -> Vec<PadView> {
                 cargo: p.cargo,
                 capacity: crate::modules::shipments::pad_capacity(r, g),
                 cooldown: p.cooldown,
-                fuel: r.p.shipments.fuel_per_pad,
+                fuel: shipments::fuel(r, g),
                 load: shipments::load_amount(r, g),
                 payout: shipments::payout(r, g, i),
                 pays: shipments::payout(r, g, i) * crate::modules::attention::credit_factor(r, g),
                 can_launch: shipments::can_launch(r, g, i),
-                fueled: g.amount(shipments::PROPELLANT) >= r.p.shipments.fuel_per_pad,
+                fueled: g.amount(shipments::PROPELLANT) >= shipments::fuel(r, g),
                 ready: shipments::ready(r, g, i),
                 switch_returns: shipments::switch_returns(g, i),
             }
         })
         .collect()
+}
+
+/// The Mass Driver (271), once a segment is owned.
+pub(super) fn driver(r: &Rules, g: &GameState) -> Option<DriverView> {
+    let segments = g.owned(shipments::MASS_DRIVER);
+    if segments == 0 {
+        return None;
+    }
+    let d = &g.run.driver;
+    let capacity = r.p.shipments.driver_capacity;
+    let energy = shipments::driver_energy(r, g);
+    let pays = d.good.as_deref().map_or(crate::fx::Fx::ZERO, |good| {
+        shipments::pay(r, g, good, capacity) * crate::modules::attention::credit_factor(r, g)
+    });
+    Some(DriverView {
+        good: d.good.clone(),
+        segments,
+        cargo: d.cargo,
+        capacity,
+        per_day: shipments::driver_per_day(r, g),
+        energy,
+        powered: shipments::driver_energy_on_hand(r, g) >= energy,
+        pays,
+    })
 }
 
 /// The loading order's goods a pad may take now.

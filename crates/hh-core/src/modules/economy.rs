@@ -546,13 +546,31 @@ pub fn buy_land(r: &Rules, g: &mut GameState) -> Result<(), String> {
     }
     let price = land_price(r, g);
     *g.run.resources.get_mut(CREDITS).expect("content has credits") -= price;
-    g.add(LAND, r.p.economy.land_per_purchase);
+    let land = land_per_purchase(r, g);
+    g.add(LAND, land);
     g.track("land", CREDITS, Fx::ZERO, price);
-    g.track("land", LAND, r.p.economy.land_per_purchase, Fx::ZERO);
+    g.track("land", LAND, land, Fx::ZERO);
     g.run.land_bought += 1;
     g.run.last_purchase = Some(g.run.day);
-    super::attention::on_land(r, g, r.p.economy.land_per_purchase);
+    super::attention::on_land(r, g, land);
     Ok(())
+}
+
+/// Land one purchase gives now: `land_per_purchase` × `land_gain_mult` (271: the Lunar Land
+/// Grant), rounded down to whole land.
+pub fn land_per_purchase(r: &Rules, g: &GameState) -> Fx {
+    land_gain(r, g, r.p.economy.land_per_purchase)
+}
+
+/// `v` land × `land_gain_mult`, rounded down to whole land (271): every land gain, a
+/// purchase's and a run's starting land.
+pub fn land_gain(r: &Rules, g: &GameState, v: Fx) -> Fx {
+    let m = modifier(r, g, "land_gain_mult");
+    if m == Fx::ONE {
+        v
+    } else {
+        Fx::from_int(v.checked_mul(m).unwrap_or(Fx::MAX).floor_int())
+    }
 }
 
 /// The sum of every building's `grant` of `resource`, times `count(building)`

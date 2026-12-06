@@ -69,9 +69,9 @@ A "Pick one" upgrade (a row with `parts`) is the Cortex's **"Pick one" socket wi
 parts**, each shown by its initial letter. Reached, it waits: the track keeps its points
 and its later upgrades wait, even past their thresholds. A click on a part sends
 `earth_tech_pick` (one click, no confirm; the hover card says first that it holds). **The
-choice holds for the timeline:** the other part dims. Placeholder content (rows:
-`content/earth_tech.json`): Industry's Materials (Lunar Concrete or Regolith Glass) and Power
-(Fusion Ignition or Grid Batteries), Aerospace's Launch (Heavy Lift or Rapid Cycling), Fringe's
+choice holds for the timeline:** the other part dims. Content (271's grid,
+[rules/earth_tech_rows.md](../rules/earth_tech_rows.md)): Industry R7 (Superconductive Data
+Center or Ice Extractors +25%), Aerospace R5 (Heavy Lift or Mass Driver energy −50%), Fringe's
 First Results (the Fringe Institute project or Fringe Dividends, 248).
 
 ## Not carried over from the 220 mock

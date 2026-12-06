@@ -347,6 +347,32 @@ pub fn grant_starting_research(g: &mut GameState) {
     }
 }
 
+/// Resources added at the start of every run from completed projects' `starting_resources`
+/// (271), once each (a project done for good has one completion).
+pub fn starting_resources(g: &GameState) -> Vec<(String, Fx)> {
+    let mut out = Vec::new();
+    for r in live_rewards(g) {
+        if let ProjectReward::StartingResources { resources } = r {
+            out.extend(resources.iter().map(|(res, &v)| (res.clone(), v)));
+        }
+    }
+    out
+}
+
+/// Every completed project's `demand_nudge` (271), summed: each market's promote term rises
+/// by it a day.
+pub fn demand_nudge(g: &GameState) -> Fx {
+    live_rewards(g).fold(Fx::ZERO, |s, r| if let ProjectReward::DemandNudge { amount } = r { s + *amount } else { s })
+}
+
+/// `good`'s demand factor at launch from completed projects' `demand_mult` (271), multiplied.
+pub fn demand_mult(g: &GameState, good: &str) -> Fx {
+    live_rewards(g).fold(Fx::ONE, |m, r| match r {
+        ProjectReward::DemandMult { good: x, value } if x == good => m * *value,
+        _ => m,
+    })
+}
+
 /// Free buildings at the start of every run from completed projects.
 pub fn starting_bonus(g: &GameState) -> Vec<(String, u32)> {
     // Stacked per completion (bonus stacking): n completions give n × each.

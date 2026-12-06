@@ -18,6 +18,7 @@ mod cortex;
 mod earth_tech;
 mod economy;
 mod fx;
+mod grid;
 mod logic;
 mod programming;
 mod projects;
@@ -135,10 +136,10 @@ pub(crate) fn outcomes(g: &crate::GameState) -> Vec<Option<crate::state::LineOut
 // The golden constants: update all four together on a `RULES_REVISION` bump
 // with `python scripts/set_golden.py` (it also sets `GOLDEN_*` in
 // scripts/wasm-smoke.mjs); never type them (README, *Rules changes*).
-const GOLDEN_REVISION: u32 = 94;
+const GOLDEN_REVISION: u32 = 95;
 const GOLDEN_FINGERPRINT: &str = "4162dcd190ea19e0";
-const GOLDEN_CONTENT_HASH: &str = "654869d324c317d2";
-const GOLDEN_CONFIG_HASH: &str = "c828c6a3fb4532de";
+const GOLDEN_CONTENT_HASH: &str = "977b97b4075a4622";
+const GOLDEN_CONFIG_HASH: &str = "43ce2ebab1cc3fd0";
 
 pub(crate) fn golden_session() -> Session {
     crate::driver::golden_session(&baseline()).unwrap()

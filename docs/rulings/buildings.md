@@ -21,7 +21,8 @@ boredom's tagged buildings [boredom.md](boredom.md). The rules: [../rules/buildi
   design bug: a check (a test) holds that no building reaches it under the full Earth Tech and
   Cortex stack; if one does, record it, and don't change content to avoid it. The Tachyon
   Condenser, Neodymium Mine and Dyson Foundry are placeholders under Matt's review: left out of
-  the cut, otherwise unchanged. *Defaults (269):* the node is "Modular Construction"; the flat
+  the cut, otherwise unchanged. *Defaults (269):* the node is "Modular Construction" (271's grid: "Price growth −0.05",
+  no add-on); the flat
   cut comes before the Cortex's percentage cut (`1 + (s − 0.05 − 1) × m`); the floor is a config
   param and binds only buildings the cut reaches.
 - **The Lava-Tube Vault (Matt, Dec 5; 269).** A sealed stretch of lava tube, opened by an

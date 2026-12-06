@@ -44,7 +44,9 @@ The Programming research opens only the Programs view, the full editor
 ([research.md](research.md)).
 
 **Cortex talents** scale some commands' costs, outputs and boredom, and add outputs to a
-few ([cortex.md](cortex.md), *Effects*).
+few ([cortex.md](cortex.md), *Effects*); so do Earth Tech's grid rows and the projects and
+research they open (271: Buy Power's credits, Run Simulations' pay, Dream's Helium-3,
+Theorize's Insight: [earth_tech_rows.md](earth_tech_rows.md)).
 
 **Overclock.** Each execution adds its own stack on its `target` building category for
 its `duration` days (plus the Cortex's `overclock_days_add`), live from the same

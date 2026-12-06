@@ -3,13 +3,15 @@
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
 Split from [act2.md](act2.md) in 248, that page near the size margin. The rules as built:
 [rules/earth_tech.md](../rules/earth_tech.md); the view: [ui/earth-tech.md](../ui/earth-tech.md).
+What goes in the rows (271's grid, the row grid, capstones, Fringe's first branch,
+Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md).
 
 - **Earth Tech systems (Matt, Dec 5; 270).** **Aerospace:** the Space track is Aerospace
   everywhere players see it (its Axiom "Aerospace Axiom", hover cards, docs); the Space panel
   (the battle view) keeps its name. **Ship rows** are named "<Ship>-class" ("Tender-class:
   Earth's yards build Tenders", and so for Hornet, Dreadnought, Ranger, Carrier and Ark).
   **Visibility:** each track's next unreached node always shows its name; later unseen nodes
-  stay "??"; a per-row flag shows a node's name from the start (for the next item's content).
+  stay "??"; a per-row flag shows a node's name from the start (271: Artificial Cognition's).
   **Axioms tied to branches:** each Axiom node grants a specific Cortex branch's Axiom,
   Industry Logic, Aerospace Vigilance, Society Serenity, Fringe's first Rhetoric, its second
   Logistics (each track's is the branch whose capstone boosts it; Logistics, with no track,
@@ -20,7 +22,7 @@ Split from [act2.md](act2.md) in 248, that page near the size margin. The rules 
   rises 2% faster, Fringe the swarm's intel grows 4% slower. *(defaults, 270)* The track id
   stays `space` (saves and keys); a passive is additive, `1 + rate × nodes`, never below 0,
   a "Pick one" counting from when it is reached (picked or not); Placeholder nodes count
-  (they are nodes, not blank rows); a locked track's next node stays "??" (nothing upcoming
+  (they were nodes, not blank rows; 271 removed them); a locked track's next node stays "??" (nothing upcoming
   telegraphed); the next node shows its description too; a ship row keeps its weapons note
   ("Earth's yards build Tenders (repair and flak).").
 - **Tracks and Fringe (Matt, Dec 4; 248; design doc, Earth Tech row).** Four tracks: Industry,
@@ -31,47 +33,6 @@ Split from [act2.md](act2.md) in 248, that page near the size margin. The rules 
   group working on fringe science (placeholder text); in every later timeline it is open from
   day 0 (message 8070: Scene 1 stays at 2140, her age; "at the reveal" was the planner's
   error). 224's `qsilenced` requirement is dropped.
-- **Fringe's first branch (Matt, Dec 4; 248).** "Pick one", Fringe's first row: (a) a global
-  project granting Fringe Earth Tech every day, or (b) a flat income buff (placeholder +20% on
-  every credit). The intended trade: early the buff, mid-game the project, late game the buff
-  again. The project grants about Earth's own passive rate on the other tracks (message 8075:
-  the number in content), so Fringe gets roughly the share a track gets from Earth.
-- **Capstones (Matt, Dec 4; 248).** One per track, its last row: hard to reach (a lot of
-  direction) and very powerful. Industry: Earth production +50% (warships). Space: a
-  global project giving humanity one unique supership, **AEGIS**, strong enough to let the
-  player do much less elsewhere (placeholder: worth several Dreadnoughts in the battle mock).
-  Society: **Unity**, funding one ideology axis no longer lowers the others while held.
-  Fringe: **Swarm Jammer**, a global project that, once complete, removes a large amount of
-  swarm intel every day (placeholder: enough to hold intel near zero at a normal scout pace).
-  Upgrades below the capstones stay placeholder rows, re-thresholded to the scale.
-  *(defaults, 248)* Capstone projects unlock while their row is held; AEGIS joins the fleet
-  once, at completion, and is not rebuilt if lost; the Fringe project's grant and the Jammer
-  run in the retirement gap too; the grant is Earth's own research, not counted as made.
-- **The row grid (Matt, Dec 5; 268).** **12 shared rows:** every track has the same 12 rows,
-  lined up across tracks; row k's threshold is `total × (k/12)^exponent`, `total` 100,000
-  and `exponent` 2 as params. A content row names its row (1-12), not a threshold; a track
-  may leave a row empty. **Capstones** sit at row 12; each track's second ship row at row 9
-  or later; Industry's growth rows (Industrial Policy, Robotic Shipwrights) and Fire Control
-  at row 8 or later, past what passive alone reaches. **Axiom nodes:** five (one each in
-  Industry, Space and Society, two in Fringe), all in rows 7-11; each grants one extra Axiom
-  to the Cortex while held (it resets with the timeline) plus a nice passive bonus, a
-  placeholder: Industry Earth production +10%, Space Earth's warships +10% combat strength,
-  Society and both Fringe nodes +10% gain of a resource. **Add-ons:** a row may carry a
-  second, smaller effect; the hover card labels it "+ add-on". Mapping: every shipped row
-  keeps its ability and order within its track, moved to the nearest allowed row; Mass
-  Driver moves from Industry to Space; Orbital Foundry (Assembly Lines' extractor bonus
-  again, Assembly Lines an add-on since 269) is removed; empty rows get "Placeholder" nodes (+1% to their track's gain only),
-  but for one empty slot in Society and two in Fringe (rows 5 and 7). Matt is still
-  reviewing what goes in the rows. *(defaults, 268)* Keeping every row's order is impossible
-  under the row rules (Industry's Policy at 8+ and Space's Fire Control at 8+, each with an
-  Axiom in 7-11), so two rows move ahead: Materials before Industrial Policy, Launch before
-  Fire Control; Mass Driver is Space's row 2 (row 1 since 269, [buildings.md](buildings.md)); each Axiom node's bonus is its add-on; the
-  resources are credits (Society), energy and titanium (Fringe); Placeholders are found by id
-  (`placeholder_<track>_<row>`); Society's empty row is row 3; First Results stays Fringe's
-  first row (row 1, the Dec 4 ruling below), its Placeholder in row 2.
-- **Electrochemistry (Matt, Dec 4; message 8082).** An early-ish Industry row that opens the
-  Fuel Cell Array directly (a key reason to advance Industry early); the Electrochemistry
-  research and the Chemical Energy Initiative are gone, so Fuel Cells are Act 2 only.
 - **Pacing (Matt, Dec 4; 248, replacing 246's).** 1 Earth Tech = 1 science (the funnel stays
   1:1). Tracks are sized far above HELIOS's science income. On its own Earth reaches about a
   third of each track by the arrival (passive and the thresholds move together; Fringe
@@ -135,12 +96,12 @@ Split from [act2.md](act2.md) in 248, that page near the size margin. The rules 
   (standing): never decays, holds through retirements and the gap, wiped by a fall.
   *(defaults, 224)* Upgrades are reached on their own at a track threshold, nothing spent;
   220's "Pick one" branches stay, a free pick; nothing ticked spreads output over every open
-  track; the funnel and ticks are the mind's (a fall keeps them); the Proving Grounds replace the Experiment Lab (2.1's goal since 258); Boredom Dampers is a
-  Society row.
+  track; the funnel and ticks are the mind's (a fall keeps them); the Proving Grounds replace the Experiment Lab (2.1's goal since 258); Boredom Dampers was a
+  Society row (271's grid removed it).
 - **Earth Tech, follow-up (Matt, 2026-12-03; 224).** The Cortex's unlock was Introspection,
   an early Society upgrade; since 258 it is quest 2.2 Artificial Cognition's project
-  ([act2.md](act2.md), *Act 2's main quest line*), and Introspection's slot is Quiet Mind, an
-  ordinary Society row. The Consensus Engine, Meta-Controller and Temporal Vault
+  ([act2.md](act2.md), *Act 2's main quest line*), and Introspection's slot was Quiet Mind (gone in 271's grid;
+  the project now opens from Society R2). The Consensus Engine, Meta-Controller and Temporal Vault
   are deleted (never approved). *(defaults, 224)* Their quests (3.1, 3.2, 4.1) ask for
   400, 1,000 and 2,000 Earth Tech made in a timeline (kept in 248: what the player sends
   kept its scale); 3.2 and 4.1 set the `reset_plan` and

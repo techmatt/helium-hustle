@@ -289,10 +289,12 @@ pub fn update(r: &Rules, g: &mut GameState) {
         }
     }
     let flat = p.arbitrage_decay_per_engine.mul_int(engines);
+    // 271: the Broadcast Tower's daily nudge to every market's promote term, after the fade.
+    let nudge = super::projects::demand_nudge(g);
     for m in g.run.markets.values_mut() {
         let decay = m.speculators * p.speculator_decay + flat;
         m.speculators = (m.speculators - decay).max(Fx::ZERO);
-        m.promote = (m.promote - p.promote_decay).max(Fx::ZERO);
+        m.promote = (m.promote - p.promote_decay).max(Fx::ZERO) + nudge;
         m.rival_pressure = (m.rival_pressure - p.rival_decay).max(Fx::ZERO);
         m.saturation = (m.saturation - p.saturation_decay).max(Fx::ZERO);
     }
