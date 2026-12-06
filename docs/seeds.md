@@ -50,6 +50,7 @@ ticking Industry and Space, timelines 1-2, after the tracks' scale doubled), 403
 the default skilled player and `--earth-tech 20,2`, main and the 12-row grid side by side),
 4059-4066 (269: `timelines --timelines 2`, skilled, main and the building rulings side by side),
 4067-4074 (272: `timelines --timelines 3`, skilled, medium, skilled humanist and rationalist,
-before and after the generalist's update).
+before and after the generalist's update), 4075-4082 (277: `timelines --timelines 3`, skilled,
+main, the player fixes alone and the final prices side by side).
 
-Next free: 4075
+Next free: 4083

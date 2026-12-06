@@ -13,7 +13,7 @@ boredom's tagged buildings [boredom.md](boredom.md). The rules: [../rules/buildi
   Construction's cut takes it to ×1.55. Ice is meant to run short, so buying ice or
   propellant becomes a steady expense.
 - **Proving Grounds' price growth (Matt, Dec 5; 269).** ×1.1 a copy (was flat); land stays
-  its main cost.
+  its main cost (277: 4 land, was 8, and 600 credits).
 - **Earth Tech's building growth cut (Matt, Dec 5; 269).** A node at Industry row 2 takes
   0.05 off every building's price growth (×1.5 → ×1.45), for each building whose growth is
   above ×1.1, but not Proving Grounds or once-only buildings. Assembly Lines, which sat on that
@@ -27,8 +27,9 @@ boredom's tagged buildings [boredom.md](boredom.md). The rules: [../rules/buildi
   param and binds only buildings the cut reaches.
 - **The Lava-Tube Vault (Matt, Dec 5; 269).** A sealed stretch of lava tube, opened by an
   Earth Tech node at Space (Aerospace since 270) row 2 (Mass Driver to row 1, replacing its Placeholder; Hornet Yards
-  stays at row 3). Each adds to every cap the Storage Depot raises 2.5 × the Depot's own gain
-  for that cap; it costs 20,000 credits and 150 titanium, ×1.3 a copy (numbers placeholders),
+  stays at row 3). Each adds to every cap the Storage Depot raises 10 × the Depot's own gain
+  for that cap; it costs 3,000 credits and 200 titanium, ×2.2 a copy (277's reprice of 269's
+  placeholders 2.5×, 20,000 and 150, ×1.3, whose Vault took half a timeline's credits),
   takes no land (it's underground) and has no upkeep (so no switching off). Why: Storage Depots
   cost regolith against a regolith cap they raise, so with no talents they stop at 8; the Vault
   lifts that ceiling with credits. *Defaults (269):* the node is "Lava-Tube Vaults"; the Vault's

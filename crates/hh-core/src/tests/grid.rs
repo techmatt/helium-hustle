@@ -52,19 +52,19 @@ fn the_grids_three_buildings_open_with_their_rows_and_can_be_built() {
     }
 }
 
-/// The Fusion Plant: its price holds a lump of energy, so the energy cap must hold it first
-/// (the over-cap refusal: Batteries raise it); built, it burns Helium-3 for a lot of energy.
+/// The Fusion Plant: its price holds a lump of energy, the ignition, paid from the stock;
+/// built, it burns Helium-3 for a lot of energy.
 #[test]
-fn a_fusion_plant_needs_an_energy_cap_to_ignite_and_burns_helium_3_for_energy() {
+fn a_fusion_plant_pays_energy_to_ignite_and_burns_helium_3_for_energy() {
     let r = rules();
     let b = content().building("fusion_plant").unwrap();
     let ignite = b.cost["energy"];
-    assert!(ignite > f("500"), "a big lump of energy: {ignite}");
+    assert!(ignite > f("100"), "a lump of energy: {ignite}");
     let mut g = with_tech(&r, &["fusion_plant_tech"]);
     afford(&mut g, "fusion_plant");
-    own(&mut g, "battery", 2);
-    assert!(economy::cap(&r, &g, "energy").unwrap() < ignite);
-    assert!(r.apply(&mut g, &buy("fusion_plant")).is_err(), "the cap can't hold its ignition");
+    let before = g.amount("energy");
+    r.apply(&mut g, &buy("fusion_plant")).unwrap();
+    assert_eq!(before - g.amount("energy"), ignite, "the ignition is paid in energy");
     // Twins, one with a plant: a day apart by its output and its Helium-3.
     let mut a = with_tech(&r, &["fusion_plant_tech"]);
     own(&mut a, "battery", 10);
@@ -94,8 +94,8 @@ fn a_regolith_electrolysis_plant_makes_titanium_and_propellant() {
     r.advance(&mut a, 1);
     r.advance(&mut b, 1);
     let d = |res: &str| b.amount(res) - a.amount(res);
-    assert_eq!((d("titanium"), d("propellant")), (f("0.75"), f("0.5")));
-    assert_eq!((d("regolith"), d("energy")), (f("-3"), f("-12")));
+    assert_eq!((d("titanium"), d("propellant")), (f("1.5"), f("1")));
+    assert_eq!((d("regolith"), d("energy")), (f("-3"), f("-8")));
 }
 
 /// The Mass Driver: no pad, no propellant. Each segment loads cargo a day from its good's
@@ -175,11 +175,11 @@ fn artificial_cognition_opens_from_society_row_2() {
 fn the_grids_rows_do_what_they_say() {
     let r = rules();
     let g0 = with_tech(&r, &[]);
-    // Meditation Garden: each adds 0.1 to every Dream's relief.
+    // Meditation Garden: each adds 0.4 to every Dream's relief.
     let mut g = with_tech(&r, &["meditation_garden_tech"]);
     let base = dream::relief(&r, &g);
     own(&mut g, "meditation_garden", 3);
-    assert_eq!(dream::relief(&r, &g) - base, f("0.3") * crate::modules::ideology::modifier(&r, &g, "humanist"));
+    assert_eq!(dream::relief(&r, &g) - base, f("1.2") * crate::modules::ideology::modifier(&r, &g, "humanist"));
     // Retirements −40%: the gap's days × 0.6.
     let g = with_tech(&r, &["shorter_retirements"]);
     assert_eq!(career::gap_len(&r, &g), r.p.career.gap_days * 6 / 10);

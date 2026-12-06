@@ -13,12 +13,14 @@ a run plays for rank 5 on its committed axis instead (272, below). At each look:
   research (272: 2.1's Proving Grounds behind its Charter, which becomes the focus research);
   energy storage while the Mass Driver's pulse is past the energy cap (272: Batteries); the
   bottleneck's cheapest maker (a resource consumed faster than made, the worst first: starve
-  nothing; not one cheaper bought, below); once its axis's tool command is open, a maker of
+  nothing; not one cheaper bought, below; of its makers, the cheapest per unit made, its
+  upkeep over `UPKEEP_DAYS` counted, 277); once its boredom tool command is open, a maker of
   each input it lacks (Dream's He-3); a building that raises boredom's cap once boredom is
   past half of it; the objective's line (a pad and its good's maker for a cargo; for a rank,
   processors and labs while its Fund research is locked; for a project, a second processor);
   the export line (not under a rank or a project, a table rule); pads and makers that keep
-  goods moving; then *a bit of everything*, the useful building of fastest payback (under a
+  goods moving; then *a bit of everything* (a Meditation Garden is useful while it dreams,
+  its day its relief on each Dream a day at the boredom price, 277), the useful building of fastest payback (under a
   rank, only within `payback` days; none under a project, nor the boredom-cap building). Each
   target is resolved to what it needs first (energy; storage that can itself be bought, so a
   Storage Depot priced past the regolith cap gives way to the Lava-Tube Vault, 272; a maker
@@ -56,6 +58,14 @@ a run plays for rank 5 on its committed axis instead (272, below). At each look:
   Introspect. For a rank, Fund takes `fund_share` percent of the processors, paused while it
   saves for a processor. The axis's tool command (Dream, Theorize; 245) runs from `tool_at`%
   of boredom's cap on a seat past main's and Fund's.
+- **Boredom has a price in Act 2** (277): a point is worth the run's credits a day so far
+  over the day's boredom (growth plus what commands added a day this run), since it brings
+  the forced retirement and its years-long gap nearer. The credit command is the one whose
+  step is worth most after its boredom at that price, and none whose step is worth nothing
+  (Sell Cloud Compute gives way to Run Simulations, or to no sale). An axis whose tool is
+  not a command (the Nationalist's Dome) runs Dream as its tool while a Dream's relief at that
+  price, less its costs, is worth more than an earner's step, on enough seats to meet the
+  day's growth. Act 1 is a tutorial and not a balance target: no price there.
 - **Act 2's rank** (272): with a free objective in Act 2, a run plays as for a rank until its
   committed axis reaches `ACT2_RANK` (5). A Nationalist rank adds to the alert level a day
   ([rules/scouts.md](rules/scouts.md)), which fills shipyard output from a later
@@ -70,14 +80,16 @@ a run plays for rank 5 on its committed axis instead (272, below). At each look:
 
 **Special cases** (`generalist/cases.rs`; it names no building, command or research
 elsewhere, the Mass Driver's id aside, which is hh-core's `shipments::MASS_DRIVER`; `hh-sim
-agents` prints the table, each row with its why; a `Never` row, 248's Fuel Cells, is not
-bought even as a maker; `Pick` and `TrackFirst` rows steer Earth Tech, 272). Rows copied from
+agents` prints the table, each row with its why; a `Never` row is not bought even as a maker
+(none left: 277 made 248's Fuel Cells a `Skip`, bought only as energy's maker); `Pick` and `TrackFirst` rows steer Earth Tech, 272). Rows copied from
 the expert (222) are behaviors, never its counts or days, and frozen: nothing regenerated per
 rules revision (the players as a pair, [rulings/sim-players.md](rulings/sim-players.md)).
 
-**What it never buys, and why** (272's read): the Fusion Plant (a Solar Panel's energy is far
-cheaper and land doesn't bind), the Meditation Garden (it makes nothing and grants nothing,
-so no rule finds it useful), Fuel Cells (a `Never` row). Earth Tech's other projects (the
+**What it buys of Earth Tech's buildings** (277's read, seeds 1-8,
+`experiments/results/277_balance_economy_dec5_content/`): in a timeline 2, Fuel Cells as
+energy's cheapest maker per unit, Meditation Gardens while it dreams, Mass Driver segments,
+Regolith Electrolysis, Vaults; the Fusion Plant and Superconductive Data Center, rows
+timeline 2 rarely reaches, when granted at its start (`hh-sim late-row`). Earth Tech's other projects (the
 Fringe Institute, AEGIS and the rest) are not funded (no row in the table); Artificial
 Cognition is, as quest 2.2's objective.
 

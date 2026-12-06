@@ -187,25 +187,25 @@ fn the_vault_raises_every_cap_a_depot_does_two_and_a_half_times() {
             })
             .collect()
     };
-    let want: Vec<(String, Fx)> = stores(depot).into_iter().map(|(res, a)| (res, a * f("2.5"))).collect();
+    let want: Vec<(String, Fx)> = stores(depot).into_iter().map(|(res, a)| (res, a * f("10"))).collect();
     assert_eq!(stores(vault), want);
     // Locked until its Earth Tech row is held.
     let mut g = with_tech(&r, &[]);
     assert!(!economy::unlocked(&g, vault));
     let mut g2 = with_tech(&r, &["lava_tube_vaults"]);
     assert!(economy::unlocked(&g2, vault));
-    // Built, it raises the regolith cap by 2.5 Depots' worth.
+    // Built, it raises the regolith cap by 10 Depots' worth.
     own(&mut g2, "storage_depot", 8);
     let before = economy::cap(&r, &g2, "regolith").unwrap();
     for (res, amount) in &vault.cost {
         set(&mut g2, res, &amount.to_string());
     }
-    // 150 titanium needs the Depots' titanium room: eight hold 220.
+    // 200 titanium needs the Depots' titanium room: eight hold 220.
     r.apply(&mut g2, &buy("lava_tube_vault")).unwrap();
     let after = economy::cap(&r, &g2, "regolith").unwrap();
     let depot_regolith = stores(depot).iter().find(|(res, _)| res == "regolith").unwrap().1;
     let m = crate::modifiers::modifier(&r, &g2, economy::STORAGE_CAP_MULT);
-    assert_eq!(after - before, depot_regolith * f("2.5") * m);
+    assert_eq!(after - before, depot_regolith * f("10") * m);
     assert!(r.apply(&mut g2, &Action::SetActive { building: "lava_tube_vault".into(), active: 0 }).is_err());
     let _ = &mut g;
 }

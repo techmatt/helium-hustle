@@ -55,7 +55,7 @@ pub const CASES: &[Case] = &[
     Case::Stock { res: "ice", at_least: 16, why: "a Fabricator or an Electrolysis asks for ice before anything makes it: buy 16 early" },
     Case::Skip { building: "microwave_receiver", why: "dear and only useful with its Buy Power command, which the generalist never runs" },
     Case::Skip { building: "arbitrage_engine", why: "a market tool the generalist never plays" },
-    Case::Never { building: "fuel_cell", why: "eats propellant, every launch's fuel: bought for its energy it starved shipping (248: Act 2 credits about halved, Proving Grounds never afforded)" },
+    Case::Skip { building: "fuel_cell", why: "eats propellant, every launch's fuel: not for the bit of everything (248: bought for its energy it starved shipping), only as energy's maker when cheapest per unit with its propellant priced (277)" },
     Case::Research { id: "recreation_dome_blueprints", why: "the Recreation Dome raises the boredom cap, so a run lasts long enough for a rank" },
     Case::Project { id: "blueprint_archive", why: "the expert's run 1: blueprints kept across retirements, so a rank run opens on labs and Fund at once" },
     Case::Earner { command: "run_simulations", why: "the expert's credits: no boredom a step where Sell Cloud Compute adds some, so a run lasts and earns far longer; its ice from extractors" },
@@ -157,9 +157,21 @@ pub fn skipped(building: &str) -> bool {
     never(building) || CASES.iter().any(|c| matches!(c, Case::Skip { building: b, .. } if *b == building))
 }
 
-/// Whether the generalist never buys `building` (a [`Case::Never`] row).
+/// Whether the generalist never buys `building` (a [`Case::Never`] row, or the `bar` knob's).
 pub fn never(building: &str) -> bool {
-    CASES.iter().any(|c| matches!(c, Case::Never { building: b, .. } if *b == building))
+    BARRED.with(|x| x.get() == Some(building))
+        || CASES.iter().any(|c| matches!(c, Case::Never { building: b, .. } if *b == building))
+}
+
+thread_local! {
+    /// The `bar` knob's building (277: a read's A/B, buying against barring), set by the
+    /// player at each look; a career plays on one thread.
+    static BARRED: std::cell::Cell<Option<&'static str>> = const { std::cell::Cell::new(None) };
+}
+
+/// Sets the building the `bar` knob bars (none: `None`).
+pub fn set_barred(building: Option<&'static str>) {
+    BARRED.with(|x| x.set(building));
 }
 
 /// The table as text, a row a line (`hh-sim agents`, docs/generalist.md).

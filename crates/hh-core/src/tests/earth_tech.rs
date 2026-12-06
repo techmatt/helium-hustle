@@ -153,7 +153,7 @@ fn proving_grounds_after_their_research_add_earth_tech_and_credits() {
     r.apply(&mut g, &Action::Research { research: "proving_grounds_charter".into() }).unwrap();
     let land = g.amount("land");
     r.apply(&mut g, &buy).unwrap();
-    assert_eq!(land - g.amount("land"), Fx::from_int(8), "it takes 8 land");
+    assert_eq!(land - g.amount("land"), Fx::from_int(4), "it takes 4 land");
     set(&mut g, "energy", "90");
     let made = g.saga.timeline.as_ref().unwrap().earth_tech_made;
     let credits = g.amount("credits");

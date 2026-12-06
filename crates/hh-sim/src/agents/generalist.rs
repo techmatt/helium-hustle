@@ -80,6 +80,7 @@ use super::{amount, at_cap, axis_knob, cap, command_unlocked, credits_price, rol
 
 pub mod cases;
 mod view;
+pub use view::unit_price;
 use view::*;
 
 /// The knobs a generalist spec may carry. `acts` is accepted and ignored: the live
@@ -98,6 +99,7 @@ pub const KNOBS: &[&str] = &[
     "acts",
     "charter",
     "et",
+    "bar",
 ];
 
 /// The main program's slot, the Fund program's and the boredom tool's.
@@ -135,6 +137,9 @@ const MAX_SEND: i64 = 200;
 /// The rank on the committed axis an Act 2 run plays for when the main quest asks nothing
 /// it can work on (strategy, 272: a Nationalist rank raises Earth concern a day).
 const ACT2_RANK: i64 = 5;
+/// Days of a maker's upkeep counted in its price when makers of one resource are compared
+/// (strategy, 277).
+const UPKEEP_DAYS: i64 = 100;
 /// Research whose science is past what is on hand plus this many days of the labs' output
 /// leaves the funnel open to Earth Tech (strategy, 272).
 const RESEARCH_REACH_DAYS: i64 = 100;
@@ -168,6 +173,9 @@ pub struct Generalist {
     /// Sets the Earth Tech funnel and ticks itself (`et=1`, the default, 272); `et=0` only
     /// takes the picks and leaves the funnel and ticks to the caller (`timelines --earth-tech`).
     et: bool,
+    /// A building it never buys (`bar=N`, content's Nth building, 1-based; 277: a read's
+    /// A/B of buying against barring). Not strategy: a measuring switch.
+    bar: Option<&'static str>,
     income: Income,
     run: u32,
     /// The run day the progress signature last changed, and the signature.
@@ -206,6 +214,10 @@ impl Generalist {
             tool_procs: k.get("tool_procs", 1).clamp(0, 64) as u32,
             charter: k.get("charter", 1) > 0,
             et: k.get("et", 1) > 0,
+            bar: usize::try_from(k.get("bar", 0) - 1)
+                .ok()
+                .and_then(|i| content().buildings.get(i))
+                .map(|b| b.id.as_str()),
             income: Income::default(),
             run: 0,
             moved: (0, Vec::new()),
@@ -243,12 +255,20 @@ impl Generalist {
         roles::tool_command(self.axis)
     }
 
-    /// Processors the axis's tool command takes now (at most `spare`): none unless it is
+    /// The boredom tool it runs: the axis's tool command, else (277) Dream in Act 2 while
+    /// a Dream is worth more than an earner's step, boredom priced ([`boredom_price`]).
+    fn boredom_tool(&self, v: &View) -> Option<&'static str> {
+        self.tool()
+            .or_else(|| Some(roles::dream()).filter(|d| !d.is_empty() && v.earth_tech.is_some() && dream_pays(v, d)))
+    }
+
+    /// Processors the boredom tool takes now (at most `spare`): none unless it is
     /// open, boredom is at `tool_at`% of its cap or past, and no project is the objective;
     /// one when a step relieves at least a day's growth (or relieves by an effect, as Dream),
-    /// else up to `tool_procs`.
+    /// else up to `tool_procs`. Dream as another axis's tool (277): enough to meet the day's
+    /// growth.
     fn tool_seats(&self, v: &View, aim: &Aim, spare: u32) -> u32 {
-        let Some(tool) = self.tool().filter(|t| command_unlocked(v, t)) else { return 0 };
+        let Some(tool) = self.boredom_tool(v).filter(|t| command_unlocked(v, t)) else { return 0 };
         if matches!(aim, Aim::Project(_)) || v.boredom.amount.mul_int(100) < v.boredom.cap.mul_int(self.tool_at) {
             return 0;
         }
@@ -256,7 +276,10 @@ impl Generalist {
         if tool_inputs(v, tool).any(|(r, q)| amount(v, r) < q) {
             return 0;
         }
-        let relief = v.commands.iter().find(|c| c.id == tool).map_or(Fx::ZERO, |c| -c.boredom);
+        let relief = -command_boredom(v, tool);
+        if self.tool().is_none() && relief > Fx::ZERO {
+            return (super::ceil_int(v.boredom.rate / relief).max(1) as u32).min(spare);
+        }
         let want = if relief <= Fx::ZERO || relief >= v.boredom.rate { 1 } else { self.tool_procs };
         want.min(spare)
     }
@@ -317,10 +340,18 @@ impl Generalist {
         }
         // A Mass Driver segment (272): its cargo a day of the good it carries, at the pads'
         // price, once a good it could carry is made.
+        // (Its full cargo, not only the good's surplus: a segment counts as eating its cargo,
+        // so the starve-nothing rule buys the makers that fill it. 277 valued only the surplus:
+        // t2 credits -14% on seeds 1-8.)
         if b.id == MASS_DRIVER {
             if let Some(good) = self.driver_good(v) {
                 g += self.driver.per_segment * self.prices.get(&good).copied().unwrap_or(Fx::ZERO);
             }
+        }
+        // A Meditation Garden (277): its relief on each Dream a day, boredom priced.
+        let relief = dream_relief(b.id);
+        if relief > Fx::ZERO {
+            g += relief * dreams_a_day(v) * boredom_price(v);
         }
         if grants(b.id) {
             // A step a processor it grants (272: the Superconductive Data Center's 3 were
@@ -365,7 +396,7 @@ impl Generalist {
         let b = v
             .buildings
             .iter()
-            .filter(|b| b.unlocked && !b.at_limit && grants(b.id))
+            .filter(|b| b.unlocked && !b.at_limit && grants(b.id) && !cases::never(b.id))
             // (Per processor granted, 272: the Superconductive Data Center's 3.)
             .min_by_key(|b| Self::worth(v, b) / granted(b.id).max(Fx::ONE))?;
         let reach = self.income.rate.mul_int(self.patience as i64) + amount(v, "credits");
@@ -410,7 +441,7 @@ impl Generalist {
         // The axis's tool command, once open (not under a project, as [`Self::tool_seats`]):
         // a maker of each input it lacks (245: Dream's He-3), ahead of the cap's building
         // (after it, the Humanist never got its refinery: 0 of 24 seeds reached rank 5).
-        if let Some(tool) = self.tool().filter(|t| command_unlocked(v, t) && !matches!(aim, Aim::Project(_))) {
+        if let Some(tool) = self.boredom_tool(v).filter(|t| command_unlocked(v, t) && !matches!(aim, Aim::Project(_))) {
             let lacks: Vec<&str> = tool_inputs(v, tool).map(|(r, _)| r).filter(|r| !owns_maker(v, r)).collect();
             if let Some(m) = lacks.into_iter().find_map(|r| chain_maker(v, r)) {
                 return Some((m, "the tool's input"));
@@ -421,7 +452,7 @@ impl Generalist {
             let dome = v
                 .buildings
                 .iter()
-                .filter(|b| b.unlocked && !b.at_limit && stores(b.id, "boredom"))
+                .filter(|b| b.unlocked && !b.at_limit && !cases::never(b.id) && stores(b.id, "boredom"))
                 .min_by_key(|b| Self::worth(v, b));
             if let Some(b) = dome {
                 return Some((b.id.to_string(), "boredom's cap"));
@@ -801,7 +832,7 @@ impl Generalist {
             p.put_program(FUND, fund_lines, None);
         }
         let v = p.view();
-        let tool_lines = match self.tool() {
+        let tool_lines = match self.boredom_tool(v) {
             Some(t) if on_tool > 0 => vec![Entry::command(t, 1)],
             _ => Vec::new(),
         };
@@ -999,6 +1030,7 @@ impl Generalist {
 
 impl Agent for Generalist {
     fn act(&mut self, p: &mut Player) {
+        cases::set_barred(self.bar);
         if self.prices.is_empty() {
             self.prices =
                 p.session().rules.config.module("shipments").map(|m| m.fx_map("base_values")).unwrap_or_default();

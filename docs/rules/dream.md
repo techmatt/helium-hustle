@@ -8,7 +8,7 @@ variant.
 ## Rules
 
 - Each Dream execution lowers boredom by `(relief + gardens) × m × dream_relief_mult`, not
-  below zero, `gardens` the working Meditation Gardens' `dream_relief` (0.1 each; 271,
+  below zero, `gardens` the working Meditation Gardens' `dream_relief` (0.4 each; 271,
   buildings.md), `m` the Humanist modifier (ideology.md): Dream is Humanist's boredom tool. A negative Humanist rank makes
   the relief smaller than `relief`. Dreaming moves no Humanist score (only Fund does, 242).
 - Relief is flat: it doesn't fade with use, phase or run length.

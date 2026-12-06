@@ -33,8 +33,8 @@ Earth Tech's rows and where. The rest of Earth Tech (tracks, pacing, control, th
   energy on hand (at most the cap: Batteries hold it) covers its 200 pulse, a full launch for 270's count; the Lunar Land Grant is
   ×1.25 on every land gain (purchases, a run's starting land); the Fusion Accord multiplies
   Helium-3's demand at launch, past the ceiling; Creative Frenzy's science is Research Labs'
-  (`science_output_mult`'s scope); the Fusion Plant's ignition is 750 energy (5× a cap of 150,
-  one Battery's; 13 Batteries hold it); a "Pick one" the design leaves unnamed reads "Pick one".
+  (`science_output_mult`'s scope); the Fusion Plant's ignition is 200 energy (277; 271's 750,
+  5× a Battery's cap, read −4% credits bought against barred, 200 +6.5%); a "Pick one" the design leaves unnamed reads "Pick one".
 - **The row grid (Matt, Dec 5; 268).** **12 shared rows:** every track has the same 12 rows,
   lined up across tracks; row k's threshold is `total × (k/12)^exponent`, `total` 100,000
   and `exponent` 2 as params. A content row names its row (1-12), not a threshold; a track

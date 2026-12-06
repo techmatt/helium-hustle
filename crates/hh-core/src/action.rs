@@ -200,6 +200,10 @@ pub enum Cheat {
     /// Moves the calendar to the arrival's eve (232, a debug timeline), nothing played in
     /// between; the swarm comes the next day. Needs a timeline before its arrival.
     ToArrival,
+    /// Reaches an Earth Tech row (or a "Pick one" part, its row with it) at once, no points
+    /// added (277: a late row's worth read from a checkpoint, buying against barring). Needs
+    /// a timeline; the row holds as a reached one does, for the rest of the timeline.
+    EarthTechRow { upgrade: String },
     /// Switches Sandbox on or off for the current run, at once (256, `cheat::sandbox_hold`):
     /// while on, boredom and the calendar are frozen, the run can't retire, and nothing
     /// counts toward career bests, timeline records or achievements.

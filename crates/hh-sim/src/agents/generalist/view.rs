@@ -96,7 +96,7 @@ pub(super) fn intern(res: &str) -> &'static str {
 /// Credits a unit of `res`: its buy command's price over what a step makes (272: Buy
 /// Power's 20 energy were priced as one, so the Fusion Plant's ignition read as 750 × 40
 /// credits), else [`UNPRICED`].
-pub(super) fn unit_price(res: &str) -> Fx {
+pub fn unit_price(res: &str) -> Fx {
     let cmd = roles::buy(res);
     content()
         .command(cmd)
@@ -131,7 +131,9 @@ pub(super) fn reachable(v: &View, b: &BuildingView) -> bool {
     })
 }
 
-/// The unlocked maker of `res` cheapest in credits' worth.
+/// The unlocked maker of `res` cheapest in credits' worth per unit of `res` it makes a day
+/// (277: by the copy alone, a Solar Panel's 6 energy always beat a Fusion Plant's 60 and a
+/// Smelter's titanium Regolith Electrolysis's).
 pub(super) fn cheapest_maker(v: &View, res: &str) -> Option<String> {
     v.buildings
         .iter()
@@ -142,8 +144,23 @@ pub(super) fn cheapest_maker(v: &View, res: &str) -> Option<String> {
                 && reachable(v, b)
                 && b.produces.get(res).is_some_and(|x| *x > Fx::ZERO)
         })
-        .min_by_key(|b| Generalist::worth(v, b))
+        .min_by_key(|b| per_unit(v, b, res))
         .map(|b| b.id.to_string())
+}
+
+/// A building's next copy's worth, plus its upkeep over [`UPKEEP_DAYS`] (energy at
+/// `ENERGY_VALUE`, the rest at buy prices, [`MADE_SHARE`] of them when made), over what it
+/// makes of `res` a day.
+pub(super) fn per_unit(v: &View, b: &BuildingView, res: &str) -> Fx {
+    let upkeep = b.upkeep.iter().fold(Fx::ZERO, |a, (r, n)| {
+        a + match r.as_str() {
+            "energy" => n.mul_int(ENERGY_VALUE),
+            _ if owns_maker(v, r) => (*n * unit_price(r)).mul_int(MADE_SHARE) / Fx::from_int(100),
+            _ => *n * unit_price(r),
+        }
+    });
+    let made = b.produces.get(res).copied().unwrap_or(Fx::ZERO).max(Fx::ONE / Fx::from_int(100));
+    (Generalist::worth(v, b) + upkeep.mul_int(UPKEEP_DAYS)) / made
 }
 
 /// The energy a step of the programs costs, at most (the credit command's).
@@ -285,7 +302,7 @@ pub(super) fn resolve<'a>(v: &'a View, id: &'a str) -> &'a str {
                     && x.produces.get("energy").is_some_and(|e| *e > Fx::ZERO)
                     && x.upkeep.keys().all(|r| r == "energy" || owns_maker(v, r))
             })
-            .min_by_key(|x| Generalist::worth(v, x))
+            .min_by_key(|x| per_unit(v, x, "energy"))
         {
             if m.id != id {
                 return m.id;
@@ -322,7 +339,7 @@ pub(super) fn resolve<'a>(v: &'a View, id: &'a str) -> &'a str {
             if let Some(s) = v
                 .buildings
                 .iter()
-                .filter(|x| x.unlocked && !x.at_limit && stores(x.id, res) && within_caps(v, x))
+                .filter(|x| x.unlocked && !x.at_limit && !cases::never(x.id) && stores(x.id, res) && within_caps(v, x))
                 .min_by_key(|x| Generalist::worth(v, x))
             {
                 if s.id != id {
@@ -367,7 +384,14 @@ pub(super) fn makes_a_day(v: &View, res: &str) -> Fx {
 pub(super) fn cheapest_store(v: &View, res: &str) -> Option<String> {
     v.buildings
         .iter()
-        .filter(|x| x.unlocked && !x.at_limit && stores(x.id, res) && within_caps(v, x) && reachable(v, x))
+        .filter(|x| {
+            x.unlocked
+                && !x.at_limit
+                && !cases::never(x.id)
+                && stores(x.id, res)
+                && within_caps(v, x)
+                && reachable(v, x)
+        })
         .min_by_key(|x| Generalist::worth(v, x))
         .map(|x| x.id.to_string())
 }
@@ -402,7 +426,10 @@ pub(super) fn useful(v: &View, b: &BuildingView) -> bool {
     {
         return false;
     }
-    grants(b.id) || b.produces.iter().any(|(r, x)| *x > Fx::ZERO && !at_cap(v, r))
+    grants(b.id)
+        || b.produces.iter().any(|(r, x)| *x > Fx::ZERO && !at_cap(v, r))
+        // (A Dream's relief while it dreams, 277: the Meditation Garden.)
+        || (dream_relief(b.id) > Fx::ZERO && dreams_a_day(v) > Fx::ZERO)
 }
 
 /// Whether building `id` grants something (processors): content, as [`stores`].
@@ -442,12 +469,16 @@ pub(super) fn chain_maker(v: &View, res: &str) -> Option<String> {
 /// The best credit command it can run: makes credits alone, no effect; the most credits
 /// a step less its non-energy costs at their prices.
 pub(super) fn earner(v: &View) -> Option<&'static str> {
+    let price = boredom_price(v);
     let open = |c: &&hh_core::content::Command| {
         c.effect.is_none()
             && c.produces.len() == 1
             && c.produces.get("credits").is_some_and(|x| *x > Fx::ZERO)
             && command_unlocked(v, &c.id)
             && c.costs.keys().all(|r| r == "energy" || owns_maker(v, r))
+            // (Boredom priced, 277: a sale whose boredom costs more run than it earns is
+            // no earner.)
+            && step_worth(v, c, price) > Fx::ZERO
     };
     // The table's earner first, once it runs, while the objective is a project.
     if matches!(aim(v), Aim::Project(_)) {
@@ -455,19 +486,81 @@ pub(super) fn earner(v: &View) -> Option<&'static str> {
             return Some(c.id.as_str());
         }
     }
-    content()
-        .commands
+    content().commands.iter().filter(open).max_by_key(|c| step_worth(v, c, price)).map(|c| c.id.as_str())
+}
+
+/// Whether a Dream step (command `dream`) is worth more than the earner's (277): its relief
+/// at [`boredom_price`] less its costs (energy at `ENERGY_VALUE`, the rest at buy prices).
+pub(super) fn dream_pays(v: &View, dream: &str) -> bool {
+    let price = boredom_price(v);
+    let cost = v.commands.iter().find(|c| c.id == dream).map_or(Fx::ZERO, |c| {
+        c.costs
+            .iter()
+            .fold(Fx::ZERO, |a, (r, n)| a + if r == "energy" { n.mul_int(ENERGY_VALUE) } else { *n * unit_price(r) })
+    });
+    let worth = (-command_boredom(v, dream)) * price - cost;
+    let earn = earner(v).and_then(|e| content().command(e)).map_or(Fx::ZERO, |c| step_worth(v, c, price));
+    worth > earn.max(Fx::ZERO)
+}
+
+/// Dream steps a day the boredom tool program runs (277: the Meditation Garden's worth).
+pub(super) fn dreams_a_day(v: &View) -> Fx {
+    let d = roles::dream();
+    v.programs
         .iter()
-        .filter(open)
-        .max_by_key(|c| {
-            c.produces["credits"]
-                - c.costs
-                    .iter()
-                    .filter(|(r, _)| *r != "energy")
-                    .map(|(r, n)| *n * unit_price(r))
-                    .fold(Fx::ZERO, |a, x| a + x)
-        })
-        .map(|c| c.id.as_str())
+        .filter(|x| x.entries.iter().any(|e| e.command_id() == Some(d)))
+        .map(|x| Fx::from_int(i64::from(x.processors)))
+        .fold(Fx::ZERO, |a, x| a + x)
+}
+
+/// What a copy of building `id` adds to each Dream's relief (the Meditation Garden's).
+pub(super) fn dream_relief(id: &str) -> Fx {
+    content().building(id).map_or(Fx::ZERO, |b| {
+        b.effects
+            .iter()
+            .filter_map(|e| match e {
+                BuildingEffect::DreamRelief { amount } => Some(*amount),
+                _ => None,
+            })
+            .fold(Fx::ZERO, |a, x| a + x)
+    })
+}
+
+/// A credit command's step in credits: its credits, less its costs but energy at their buy
+/// prices, less the boredom it adds at `price` a point ([`boredom_price`], 277).
+pub(super) fn step_worth(v: &View, c: &hh_core::content::Command, price: Fx) -> Fx {
+    c.produces.get("credits").copied().unwrap_or(Fx::ZERO)
+        - c.costs.iter().filter(|(r, _)| *r != "energy").map(|(r, n)| *n * unit_price(r)).fold(Fx::ZERO, |a, x| a + x)
+        - command_boredom(v, &c.id).max(Fx::ZERO) * price
+}
+
+/// What one run of command `id` does to boredom now, signed (the view's; Dream's relief
+/// negative, gardens and the axis's modifier included).
+pub(super) fn command_boredom(v: &View, id: &str) -> Fx {
+    v.commands.iter().find(|c| c.id == id).map_or(Fx::ZERO, |c| c.boredom)
+}
+
+/// Credits a point of boredom is worth in Act 2 (277; none in Act 1, which is a tutorial and
+/// not a balance target): boredom is the run's clock, so a point brings the forced
+/// retirement, and its years-long gap, nearer by a day over the day's boredom, and a day
+/// of this run earns its average so far. The day's boredom is growth plus what commands
+/// added a day on average this run (their relief not counted).
+pub(super) fn boredom_price(v: &View) -> Fx {
+    if v.earth_tech.is_none() || v.day == 0 {
+        return Fx::ZERO;
+    }
+    let days = Fx::from_int(v.day as i64);
+    let added = v
+        .boredom
+        .sources
+        .iter()
+        .filter(|(s, _, x)| s.starts_with("command:") && *x > Fx::ZERO)
+        .fold(Fx::ZERO, |a, (_, _, x)| a + *x);
+    let net = v.boredom.rate + added / days;
+    if net <= Fx::ZERO {
+        return Fx::ZERO;
+    }
+    (v.run_stats.credits_earned / days) / net
 }
 
 /// The maker of an input an unlocked credit command (as [`earner`] reads one) lacks.

@@ -601,6 +601,22 @@ fn reach(g: &mut GameState, id: &str) {
     g.note("earth_tech", id);
 }
 
+/// The Earth Tech row cheat (277, `Cheat::EarthTechRow`): reaches row or part `id` now (a
+/// part's row with it), no points added. Refused with no timeline or an unknown id.
+pub fn grant_row(g: &mut GameState, id: &str) -> Result<(), String> {
+    if g.saga.timeline.is_none() {
+        return Err("cheat: Earth Tech rows need a timeline (Act 2)".into());
+    }
+    let Some((row, part)) = content().earth_tech_any(id) else {
+        return Err(format!("cheat: unknown Earth Tech row {id:?}"));
+    };
+    if part.is_some() {
+        reach(g, &row.id);
+    }
+    reach(g, id);
+    Ok(())
+}
+
 /// Reaches every upgrade whose track's points have come to its row's threshold, in row
 /// order per track: one whose quest isn't done waits (later ones go on); a branch reached waits
 /// for its pick and holds the track's later upgrades until then.

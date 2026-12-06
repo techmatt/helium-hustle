@@ -72,8 +72,8 @@ science, 1:1, under the same source (the debug boost applies to it as to science
 **The Proving Grounds** (`proving_grounds`, opened by the Proving Grounds Charter research,
 250 science, shown from the reveal): a building that makes 2 Earth Tech and 0.5 credits a day
 (rent: the credit record's multiplier applies, as to every credit) for 3 energy, no science.
-It takes 8 land (most buildings take 1 to 2, a Launch Pad 4), its main cost, at land's own price
-([economy.md](economy.md)); its price grows ×1.1 a copy (269, untouched by the growth cut:
+It takes 4 land (most buildings take 1 to 2, a Launch Pad 4), at land's own price
+([economy.md](economy.md)), and 600 credits; its price grows ×1.1 a copy (269, untouched by the growth cut:
 [buildings.md](buildings.md)).
 
 **The row grid** (Matt, Dec 5; 268). Every track has the same `rows` rows, lined up across

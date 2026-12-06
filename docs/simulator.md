@@ -29,6 +29,16 @@ alone (`et=0`, 272). `--knobs k=v,...` (273) adds the player's knobs after the t
 needs no env switch; an unknown knob is a usage error. What the player moves at the arrival (272's read): Fringe's rows (each
 cuts the swarm's intel), shipyard output's level through the alert level (the Nationalist's rank
 adds to it a day) and Aerospace's ship rows; fleet strength otherwise follows the calendar.
+Each fall's JSON has `spent` (277): per building, copies bought that timeline, their credits
+and their whole price in credits' worth (other costs at the generalist's unit prices), for a
+spending share; Act 2's beats are the `chronicle.pins` days (Earth Tech rows reached). Those
+are calendar days: a retirement's gap moves the calendar with no ticks played.
+
+`late-row --row ROW --building B` (277) plays to timeline `--timeline` (2)'s start, grants
+Earth Tech row (or pick part) ROW by the `EarthTechRow` cheat, then plays `--days` twice from
+there, B allowed and barred (the `bar` knob), and prints credits, copies, Earth Tech made and
+fleet strength per side: a late row judged without reaching it. Driver:
+`experiments/results/277_balance_economy_dec5_content/late_rows.py`.
 
 `battle arrival`: fleets through the arrival's waves by its rules (rank fixed, nothing built
 between; `--config` a trial config; `--per-wave` each type's ships left after each wave). On

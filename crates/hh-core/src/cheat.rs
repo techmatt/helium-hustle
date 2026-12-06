@@ -165,6 +165,7 @@ pub fn apply(r: &Rules, g: &mut GameState, c: &Cheat) -> Result<(), String> {
             t.day = t.arrival - 1;
             g.accelerated = true;
         }
+        Cheat::EarthTechRow { upgrade } => crate::modules::earth_tech::grant_row(g, upgrade)?,
         Cheat::Sandbox { on } => g.run.sandbox = *on,
     }
     g.cheated = true;

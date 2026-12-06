@@ -54,6 +54,9 @@ pub struct Fall {
     /// What the timeline completed and the year (258): each quest, then the Artificial
     /// Cognition project as `project:artificial_cognition`.
     pub done: Vec<(String, i64)>,
+    /// Buildings bought over the timeline (277): copies and credits, by building (timeline
+    /// 1 from the reveal).
+    pub spent: BTreeMap<String, Spent>,
 }
 
 /// Earth Tech at a timeline's end (237's pacing read): per track `(id, rows reached, rows,
@@ -154,6 +157,31 @@ struct Falls {
     quests: std::collections::BTreeSet<String>,
     /// The last tick ended a timeline.
     just_fell: bool,
+    /// This timeline's purchases so far ([`Fall::spent`]), and each building's copies owned
+    /// and next copy's price (credits alone, and [`worth`]) at the look's start.
+    spent: BTreeMap<String, Spent>,
+    priced: BTreeMap<String, (u32, Fx, Fx)>,
+}
+
+/// One building's purchases over a timeline (277's balance read): copies bought, the
+/// credits they cost, and their whole cost at buy prices ([`worth`]). Copies bought at one
+/// look are priced along the price growth between the look's first price and the next
+/// copy's after it.
+#[derive(Debug, Clone, Default, Serialize)]
+pub struct Spent {
+    pub copies: u32,
+    pub credits: Fx,
+    pub worth: Fx,
+}
+
+/// The price of `k` copies from `first` (the first copy's) to `next` (the copy after them).
+fn copies_cost(first: Fx, next: Fx, k: u32) -> Fx {
+    if k == 1 || first <= Fx::ZERO {
+        return first.mul_int(i64::from(k));
+    }
+    let s = (next.to_f64() / first.to_f64()).powf(1.0 / f64::from(k));
+    let sum = if (s - 1.0).abs() < 1e-9 { f64::from(k) } else { (s.powi(k as i32) - 1.0) / (s - 1.0) };
+    Fx::from_f64(first.to_f64() * sum)
 }
 
 /// The `--earth-tech` knob's setting (player strategy): the funnel's percent, the Proving
@@ -225,7 +253,36 @@ fn snapshot(g: &hh_core::GameState) -> (u32, u32, hh_core::state::CortexSetup, F
     (g.saga.ended, g.career.retirements, g.career.cortex.clone(), g.amount(hh_core::modules::cortex::INSIGHT))
 }
 
+/// A building's next copy's price in credits: credits, plus each other cost at its buy
+/// command's price (the generalist's `unit_price`).
+fn worth(b: &hh_core::view::BuildingView) -> Fx {
+    b.cost
+        .iter()
+        .fold(Fx::ZERO, |a, (r, n)| a + if r == "credits" { *n } else { *n * agents::generalist::unit_price(r) })
+}
+
 impl Watch for Falls {
+    fn before(&mut self, p: &mut agents::Player) {
+        let v = p.view();
+        self.priced =
+            v.buildings.iter().map(|b| (b.id.to_string(), (b.owned, agents::credits_price(b), worth(b)))).collect();
+    }
+
+    fn acted(&mut self, p: &mut agents::Player, _agent: &dyn agents::Agent) {
+        let v = p.view();
+        for b in &v.buildings {
+            let Some(&(had, credits, whole)) = self.priced.get(b.id) else { continue };
+            if b.owned <= had {
+                continue;
+            }
+            let k = b.owned - had;
+            let e = self.spent.entry(b.id.to_string()).or_default();
+            e.copies += k;
+            e.credits += copies_cost(credits, agents::credits_price(b), k);
+            e.worth += copies_cost(whole, worth(b), k);
+        }
+    }
+
     fn tick(&mut self, s: &mut Session) -> Result<(), String> {
         let ended = s.state.saga.ended;
         let retirements = s.state.career.retirements;
@@ -276,6 +333,7 @@ impl Watch for Falls {
         if !had && self.falls.is_empty() {
             if let Some(y) = hh_core::modules::timeline::year(r, g) {
                 (self.from_year, self.started_tick, self.retirements) = (y, g.tick, g.career.retirements);
+                self.spent.clear();
             }
         }
         if self.year_2140.is_none() {
@@ -327,6 +385,7 @@ impl Watch for Falls {
                 },
                 earth_tech: std::mem::take(&mut self.earth_tech),
                 done: std::mem::take(&mut self.done),
+                spent: std::mem::take(&mut self.spent),
             });
             self.just_fell = true;
             self.from_year = v.year.unwrap_or(v.start_year);
@@ -373,6 +432,8 @@ pub fn career_sending(
         cognition: false,
         quests: Default::default(),
         just_fell: false,
+        spent: BTreeMap::new(),
+        priced: BTreeMap::new(),
     };
     drive(&mut s, agent.as_mut(), max_ticks, &mut w)?;
     #[cfg(not(target_arch = "wasm32"))]
