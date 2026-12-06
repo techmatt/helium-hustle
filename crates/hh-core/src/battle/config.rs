@@ -144,6 +144,9 @@ pub struct Wave {
     /// Entry points round the field's edge (the pattern bounds how many).
     pub entries: u32,
     pub units: Vec<WaveUnits>,
+    /// What the strength estimate multiplies the wave's units by (278, `battle::wave_threat`):
+    /// calibrated on played fights so an even ratio is an even fight. The battle never reads it.
+    pub threat: Fx,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -412,6 +415,9 @@ impl BattleConfig {
         }
         if self.ships.iter().any(|s| s.cost <= Fx::ZERO) {
             errors.push("ships: every cost above zero".into());
+        }
+        if self.waves.list.iter().any(|w| w.threat <= Fx::ZERO) {
+            errors.push("waves.list: every wave's threat above zero".into());
         }
         if self.warships.combat_strength <= Fx::ZERO {
             errors.push("warships.combat_strength: must be positive".into());

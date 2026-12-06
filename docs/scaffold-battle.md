@@ -54,3 +54,12 @@ the last one's survivors plus `K·f·W / 365 / c` new ships. Intel at rank `n` m
 `S.intel_rank_mult^n` strong and adds `min(R.intel_extra_cap, n · Σ R.intel_extra)` units a
 wave. Targets (232's defaults; the read is `tests/arrival_read.rs`): timeline 1's own fleet
 falls in wave 1; a fleet of every type a few times its size wins.
+
+- **Odds** (278). A wave at summary ratio `ρ = E / (T_i · W_i)` (`E` Earth's strength, `W_i`
+  the wave's units' at intel, `T_i` its `threat`) is won with `P(ρ) = ρ^k / (1 + ρ^k)`,
+  `k = ln 9 / ln R.ratio_for_90`. The fortune's own steepness `s` meets the battle's
+  (`R.battle_steepness`, measured) as `1/s² = 1/k² − 1/R.battle_steepness²`; `T_i` is fitted
+  so that `P(1) = ½` holds for each wave. Target (Matt, Dec 6): the skilled player, after a few
+  record-pushing timelines and a ship-focused one, beats the mothership by timeline 4 on 6 of
+  8 seeds or more and before timeline 3 on 2 of 8 or fewer: wave 3's `ρ` in a ship-focused
+  timeline 4 near `R.ratio_for_90` or above, in timeline 2 well under 1.

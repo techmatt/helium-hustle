@@ -151,6 +151,36 @@
         "file": "crates/hh-core/src/view/cortex.rs",
         "literal": "100",
         "why": "display only: a placeholder effect's fraction shown as a percent"
+      },
+      {
+        "file": "crates/hh-core/src/math.rs",
+        "literal": "9.0",
+        "why": "a definition, not a tunable: 9 to 1 is the 90% that `ratio_for_90` names (278, arrival.md *Odds*)"
+      },
+      {
+        "file": "crates/hh-core/src/math.rs",
+        "literal": "1.0",
+        "why": "arithmetic: r^k/(1 + r^k), 1/k², u/(1 - u) (278)"
+      },
+      {
+        "file": "crates/hh-core/src/math.rs",
+        "literal": "0.0",
+        "why": "arithmetic: no fortune when the battle is already as spread as asked (278)"
+      },
+      {
+        "file": "crates/hh-core/src/modules/arrival.rs",
+        "literal": "1000",
+        "why": "a guard, not a tunable: the fortune's draw kept 0.001 inside 0 and 1, so u/(1 - u) stays finite (278)"
+      },
+      {
+        "file": "crates/hh-core/src/view/battle_summary.rs",
+        "literal": "105",
+        "why": "display only: the least room (5%) a production lever needs to be named what to build after a loss (278)"
+      },
+      {
+        "file": "crates/hh-core/src/view/battle_summary.rs",
+        "literal": "100",
+        "why": "display only: with 105, the 5% room a lever needs to be named (278)"
       }
     ]
   }

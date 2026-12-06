@@ -54,8 +54,8 @@ a wave's close (its last scout gone, destroyed or teleported away) are noted (`w
 launched_<type>`, `scouts cleared_<wave>`): the screen's banners (250).
 
 **Earth ship tech** (250): human ships' combat strength is `warships.combat_strength` times
-`warship_strength_mult`, the product of the Aerospace track's ship tech rows held (×1.1 each,
-placeholders), the Aerospace Axiom's add-on and the track's lever ([earth_tech.md](earth_tech.md),
+`warship_strength_mult`, today only the Aerospace track's lever (+2% a node,
+`content/earth_tech_tracks.json`; no row or Axiom feeds it yet; [earth_tech.md](earth_tech.md),
 *Track levers*), mirroring intel's strength on the swarm. It
 multiplies the calendar's fire ([scouts.md](scouts.md), *Fire*) and, at the arrival, every ship's hull and fire
 ([arrival.md](arrival.md)). A ship's hull is kept before it, so an upgrade lifts ships

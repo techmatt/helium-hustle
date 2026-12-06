@@ -37,6 +37,7 @@ fn start(ships: Vec<String>, seed: u64) -> BattleStart {
         seed,
         wave: 0,
         extra: Vec::new(),
+        fortune: Fx::ONE,
     }
 }
 
@@ -571,6 +572,7 @@ fn the_grid_plays_as_the_scan() {
             seed,
             wave,
             extra,
+            fortune: Fx::ONE,
         };
         ticks += same_with_and_without_grid(&r, new_battle(&r, &s).unwrap(), &format!("{n} ships, seed {seed}"));
     }

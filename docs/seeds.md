@@ -51,6 +51,8 @@ the default skilled player and `--earth-tech 20,2`, main and the 12-row grid sid
 4059-4066 (269: `timelines --timelines 2`, skilled, main and the building rulings side by side),
 4067-4074 (272: `timelines --timelines 3`, skilled, medium, skilled humanist and rationalist,
 before and after the generalist's update), 4075-4082 (277: `timelines --timelines 3`, skilled,
-main, the player fixes alone and the final prices side by side).
+main, the player fixes alone and the final prices side by side), 4083-4094 (278: `odds collect
+--timelines 4`, the skilled generalist, its arrival waves replayed at target ratios for the
+win-rate table; 4083-4090 also with `ships=4`, the mothership read).
 
-Next free: 4083
+Next free: 4095

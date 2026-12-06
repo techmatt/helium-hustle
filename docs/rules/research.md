@@ -74,10 +74,6 @@ count as bought from day 0 of every run while the project counts as completed ([
   `value` more of the resource, added to its `produces` before the output factor
   ([economy.md](economy.md)). Panel Efficiency (placeholder, *Extraction*, shown as Regolith
   Processing is): each Solar Panel makes 1 more energy.
-- `program_readings` (Process Telemetry, 50 science, `never` visible: out of Act 1 until Act 2 places it, its own category
-  *Program Analysis*): programs' `energy per day` and `days since a purchase` readings
-  open ([programs.md](programs.md)).
-
 - `career_flag` (`flag`): buying it sets the career flag `flag`, which retirements and a
   timeline's end keep (research lasts a run or forever, never a timeline: Matt, Dec 4;
   message 8082); while the flag holds the item never shows. Programming (200 science, visible once quest 1.5
@@ -91,7 +87,10 @@ count as bought from day 0 of every run while the project counts as completed ([
   visible once `swarm_revealed` is set, so from Act 2) sets `fast_speeds`, a career flag a
   timeline's end keeps: the view's `fast_speeds` opens the 50x and 200x game speeds in the UI
   (display only; no rule reads it; the web Cheats menu's toggle, on by default, offers them too).
-  Electrochemistry is
+  Process Telemetry (50 science, `never` visible: out of Act 1 until Act 2 places it,
+  category *Program Analysis*) sets `program_readings`: programs' `energy per day` and `days
+  since a purchase` readings open for good ([programs.md](programs.md); 278, Matt: program
+  unlocks last a lifetime). Electrochemistry is
   an Industry Earth Tech row since 248 ([earth_tech.md](earth_tech.md)). The UI marks every
   career-flag item with the gold ∞ Kept chip.
 

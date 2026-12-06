@@ -269,6 +269,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
                 hull: Vec::new(),
                 wave: 0,
                 extra: Vec::new(),
+                fortune: Fx::ONE,
             };
             let p = play_one(&rules, &start).map_err(Fail::Usage)?;
             if o.json {
@@ -358,6 +359,7 @@ fn sweep(rules: &Rules, o: &Opts) -> Result<String, Fail> {
                 hull: Vec::new(),
                 wave: 0,
                 extra: Vec::new(),
+                fortune: Fx::ONE,
             },
         )
         .map_err(Fail::Usage)?;
@@ -386,6 +388,7 @@ fn sweep(rules: &Rules, o: &Opts) -> Result<String, Fail> {
                                 hull: Vec::new(),
                                 wave: 0,
                                 extra: Vec::new(),
+                                fortune: Fx::ONE,
                             };
                             let p = play_one(rules, &start).expect("ships checked");
                             (m, seed, p, t0.elapsed().as_secs_f64() * 1e3)
@@ -524,6 +527,7 @@ fn arrival_run(rules: &Rules, game: &hh_core::Rules, ships: &[String], rank: u32
             seed: arrival::wave_seed(seed, 1, wave),
             wave,
             extra: arrival::extra(game, rank),
+            fortune: Fx::ONE,
         };
         let p = play_one(rules, &start).expect("ships checked");
         firing_ticks += p.firing_ticks;

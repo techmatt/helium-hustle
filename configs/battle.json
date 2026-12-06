@@ -62,9 +62,9 @@
     "max_wave_ticks": 200,
     "stagger_ticks": 20,
     "list": [
-      { "pattern": "point", "entries": 1, "units": [ { "unit": "scout", "count": 1 }, { "unit": "lancer", "count": 10 }, { "unit": "drone", "count": 30 } ] },
-      { "pattern": "spread", "entries": 12, "units": [ { "unit": "scout", "count": 1 }, { "unit": "lancer", "count": 20 }, { "unit": "drone", "count": 60 } ] },
-      { "pattern": "vectors", "entries": 3, "units": [ { "unit": "surveyor", "count": 1 }, { "unit": "mothership", "count": 1 }, { "unit": "lancer", "count": 40 }, { "unit": "drone", "count": 90 } ] }
+      { "pattern": "point", "entries": 1, "units": [ { "unit": "scout", "count": 1 }, { "unit": "lancer", "count": 10 }, { "unit": "drone", "count": 30 } ], "threat": "0.78" },
+      { "pattern": "spread", "entries": 12, "units": [ { "unit": "scout", "count": 1 }, { "unit": "lancer", "count": 20 }, { "unit": "drone", "count": 60 } ], "threat": "0.66" },
+      { "pattern": "vectors", "entries": 3, "units": [ { "unit": "surveyor", "count": 1 }, { "unit": "mothership", "count": 1 }, { "unit": "lancer", "count": 30 }, { "unit": "drone", "count": 70 } ], "threat": "0.65" }
     ]
   },
   "warships": {

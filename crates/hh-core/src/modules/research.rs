@@ -176,9 +176,13 @@ pub fn reveals_demand(g: &GameState) -> bool {
     live_effects(g).any(|e| matches!(e, ResearchEffect::RevealDemand))
 }
 
-/// A research item opening programs' researched readings is done this run.
+/// The career flag that opens programs' researched readings (Process Telemetry's
+/// `career_flag`; parked P1 in 278: a program-language unlock lasts for good, Matt, Dec 6).
+pub const PROGRAM_READINGS_FLAG: &str = "program_readings";
+
+/// Programs' researched readings are open: their research was ever bought (its career flag).
 pub fn opens_program_readings(g: &GameState) -> bool {
-    live_effects(g).any(|e| matches!(e, ResearchEffect::ProgramReadings))
+    g.career.flags.contains(PROGRAM_READINGS_FLAG)
 }
 
 /// Why `item` can't be bought now, if it can't.

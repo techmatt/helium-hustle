@@ -86,6 +86,13 @@ battle model: [ui/battle.md](../ui/battle.md).
   overpowered player may win without ship focus. After each wave the battle summary shows
   both sides' strength, what's behind it and a loss's likely cause
   ([ui/battle.md](../ui/battle.md), *The battle summary*).
+- **Odds (Matt, Dec 6; 278; [rules/arrival.md](../rules/arrival.md), *Odds*).** An even
+  fight (ratio 1.0 as the summary computes it) is about a coin flip, the odds rise smoothly,
+  a ratio of 1.25 wins about 90%; one parameter sets it. The summary shows the odds ("ahead
+  1.25× — about 90%"); a loss's cause weighs shipyard output, the alert level and ship tech.
+  *(defaults, 278)* `ratio_for_90`; a hidden seeded fortune on the swarm's strength,
+  topping the battle's own measured spread up to it; full fire in the estimate and a
+  calibrated `threat` per wave; wave 3 cut to 30 Lancers and 70 Drones; odds to 5%.
 - **Shipyards (Matt, Dec 4; 250; [rules/production.md](../rules/production.md)).**
   **Build time per type (Matt, Dec 5; 255, replacing 250's one build time):** small ships
   about 2-3 years, big ones about 3-4 (placeholders, by size); little effect on the overall

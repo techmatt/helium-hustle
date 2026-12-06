@@ -49,6 +49,33 @@ function Parts({ parts, fmt }: { parts: Part[]; fmt: (x: Fx) => string }) {
   );
 }
 
+/** The ratio and its odds (278): "ahead 1.25× — about 90%". */
+export function oddsText(s: BattleSummary): string {
+  const r = Number(s.ratio);
+  const side = Math.abs(r - 1) < 0.005 ? 'even' : r > 1 ? 'ahead' : 'behind';
+  const p = Number(s.odds) * 100;
+  const odds = p < 5 ? 'under 5%' : p > 95 ? 'over 95%' : `about ${Math.round(p / 5) * 5}%`;
+  return `${side} ${r.toFixed(2)}× — ${odds}`;
+}
+
+/** After a loss, what to build (278), from the engine's lever. */
+export function buildText(s: BattleSummary): string {
+  const l = s.levers.find((x) => x.key === s.build);
+  if (!l) return '';
+  switch (l.key) {
+    case 'alert_level':
+      return Number(l.now) > 0
+        ? `Raise the alert level: it stood at ${pct(l.now)} on the battle's day, and a full alert runs the shipyards up to ${mult(Number(l.most) / Number(l.now))} as fast.`
+        : 'Raise the alert level: the shipyards stood idle (alert level 0%), so no ship was built for this wave.';
+    case 'shipyard_output':
+      return `Build up shipyard output (Industry track, Total Mobilization, shipments): its multiplier was ${mult(l.now)}, and this timeline could reach ${mult(l.most)}.`;
+    case 'ship_tech':
+      return `Raise ship tech (the Aerospace track): ${mult(l.now)} now, and this timeline could reach ${mult(l.most)}.`;
+    default:
+      return '';
+  }
+}
+
 /** A loss's likely cause, worded from the engine's largest gap. */
 export function causeText(s: BattleSummary): string {
   const g = (k: string) => s.gaps.find((x) => x.key === k);
@@ -64,7 +91,7 @@ export function causeText(s: BattleSummary): string {
     case 'intel_units':
       return `Intel's reinforcements: ${s.swarm.extra_units} extra units the scouts' intel brought.`;
     case 'estimate':
-      return 'Stronger on the estimate, yet lost: the mix, counters and reach (which the estimate leaves out) decided it.';
+      return 'Ahead on the estimate, yet lost: the odds left that chance, and the mix, counters and reach (which the estimate leaves out) count too.';
     default:
       return '';
   }
@@ -102,16 +129,23 @@ export function BattleSummaryPanel({ s, behind }: { s: BattleSummary; behind: Sw
           <div class="bsum-big">{num(w.strength)}</div>
           <Types by={w.by_type} />
           <Line label={`Wave ${s.wave}'s ${w.units - w.extra_units} units`} value={num(w.base)} />
+          {Number(w.threat) !== 1 && <Line label="How it comes in (threat)" value={mult(w.threat)} sub />}
           {w.extra_units > 0 && <Line label={`Intel's ${w.extra_units} extra units`} value={`+${num(w.extra)}`} />}
           <Line label={w.intel_rank == null ? 'Intel strength' : `Intel rank ${w.intel_rank}`} value={mult(w.swarm_strength)} />
         </div>
       </div>
       <div class="bsum-ratio">
-        Strength {num(e.strength)} vs {num(w.strength)} ({mult(s.ratio)})
+        Strength {num(e.strength)} vs {num(w.strength)}:{' '}
+        <span data-testid="battle-summary-odds">{oddsText(s)}</span>
       </div>
       {lost && s.cause && (
         <div class="bsum-cause" data-testid="battle-summary-cause">
           <span class="bsum-cause-head">Likely cause</span> {causeText(s)}
+          {s.build && (
+            <div class="bsum-build" data-testid="battle-summary-build">
+              {buildText(s)}
+            </div>
+          )}
         </div>
       )}
     </div>

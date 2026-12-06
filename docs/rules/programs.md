@@ -75,9 +75,8 @@ reading's unit. One reading per thing (`state::Reading`, JSON `kind`):
 A `percent` of an uncapped resource, an `amount` of land or processors is refused. A capped
 resource (and boredom) is one entry of the list with a **unit toggle**: the editor's number
 box reads `%` (`percent`) or an amount (`amount`), "Propellant < 20%" or "< 20".
-**Researched readings** (`energy_per_day`, `days_since_purchase`) open while a research item
-with the `program_readings` effect (Process Telemetry, research.md) is done this run: before
-it, a clause using one is locked (below) and reads nothing. A clause whose reading reads nothing (a cap of 0) is false; an `if` with a
+**Researched readings** (`energy_per_day`, `days_since_purchase`) open for good once Process
+Telemetry (research.md) sets its career flag `program_readings` (278): before it, a clause using one is locked (below) and reads nothing. A clause whose reading reads nothing (a cap of 0) is false; an `if` with a
 researched reading not open is locked (*Locked lines*). The view's `readings` offer the open ones, visible resources only (idle pads once there is
 a pad; `view/programs.rs`). The Resources panel's per-day
 number is the day's rate (`Run.day_net`): production less demand, a brownout's unmet demand
@@ -98,9 +97,9 @@ verb's switch, and the line's command, building (`build`, `pause`, `resume`), re
 
 **Unlock.** Every line but a command needs the career flag `program_logic`: set (and logged)
 the first day `logic_unlock_processors` processors work, as programs start to run. `if` also
-needs its own flag (draft): `logic_if`, the Conditional Logic global project's `flag`
-reward, held only while that project counts as completed ([projects.md](projects.md)), so a
-timeline's end locks `if` again until it is re-funded; content must set it. A loaded `if`
+needs its own flag (draft): `logic_if`, the Conditional Logic project's `flag` reward, held
+while it counts as completed ([projects.md](projects.md)): a `forever` project since 278, so
+for good once done. A loaded `if`
 not open is locked (*Locked lines*). The view's `if_open` says whether it is open.
 
 **Running** (each day): programs in order; each running processor of a program takes one

@@ -385,7 +385,11 @@ fn a_timeline_end_clears_timeline_projects_and_their_buildings_but_keeps_forever
 fn finish(r: &crate::Rules, g: &mut GameState, id: &str) {
     let p = crate::content::content().project(id).unwrap();
     for (res, cost) in &p.costs {
-        g.career.projects.progress.entry(id.into()).or_default().insert(res.clone(), *cost - f("1"));
+        let store = match p.scope {
+            crate::content::Scope::Forever => &mut g.career.forever_projects,
+            _ => &mut g.career.projects,
+        };
+        store.progress.entry(id.into()).or_default().insert(res.clone(), *cost - f("1"));
         set(g, res, "10");
         r.apply(g, &Action::SetProjectRate { project: id.into(), resource: res.clone(), rate: f("1") }).unwrap();
     }
@@ -414,15 +418,18 @@ fn global_projects_effects_last_as_long_as_their_completion() {
     let science = crate::modifiers::modifier(&r, &g, "science_output_mult");
     assert_eq!(science, f("1.1"));
 
-    // The timeline ends: every effect goes with its completion.
+    // The timeline ends: every timeline project's effect goes with its completion; `if`
+    // stays (Conditional Logic is `forever`: program unlocks last a lifetime, 278).
     reach_arrival(&r, &mut g);
     assert_eq!(g.saga.ended, 1);
     let v = r.view(&g);
-    assert!(!v.if_open && !programs::if_unlocked(&g), "if is locked");
+    assert!(v.if_open && programs::if_unlocked(&g), "if stays open");
     assert!(!g.run.research.contains("basic_blueprints") && !g.run.research.contains("advanced_blueprints"));
     assert!(g.career.completed_quests.contains("qa_voice"), "quests stay completed");
     assert_eq!(crate::modifiers::modifier(&r, &g, "science_output_mult"), f("1"));
-    for id in ["conditional_logic", "blueprint_archive", "deep_space_telescope"] {
+    let cl = v.projects.iter().find(|p| p.id == "conditional_logic").unwrap();
+    assert!(cl.completed, "Conditional Logic stays done");
+    for id in ["blueprint_archive", "deep_space_telescope"] {
         let p = v.projects.iter().find(|p| p.id == id).unwrap();
         assert!(p.unlocked && !p.completed, "{id} is offered again");
     }
@@ -433,8 +440,6 @@ fn global_projects_effects_last_as_long_as_their_completion() {
     // Re-funded, each gives its effect back; the Telescope replays no story.
     let quest_notes = |g: &GameState| g.career.log.iter().filter(|e| e.kind == "quest").count();
     let before = (quest_notes(&g), g.career.completed_quests.clone());
-    finish(&r, &mut g, "conditional_logic");
-    assert!(programs::if_unlocked(&g));
     finish(&r, &mut g, "blueprint_archive");
     assert!(g.run.research.contains("basic_blueprints") && g.run.research.contains("advanced_blueprints"));
     finish(&r, &mut g, "deep_space_telescope");
@@ -574,7 +579,8 @@ fn scope_icons_show_legacy_until_the_reveal_then_eternal() {
     let v = r.view(&g);
     assert_eq!(research(&v, "programming"), Some("eternal"), "after the reveal, Eternal");
     assert_eq!(research(&v, "regolith_processing"), None);
-    assert_eq!(project(&v, "conditional_logic"), Some("legacy"), "a timeline's end clears it");
+    assert_eq!(project(&v, "blueprint_archive"), Some("legacy"), "a timeline's end clears it");
+    assert_eq!(project(&v, "conditional_logic"), Some("eternal"), "a forever project (278)");
     assert_eq!(side(&v, "qbig_launch"), Some("eternal"));
 }
 

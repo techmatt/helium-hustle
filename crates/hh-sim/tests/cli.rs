@@ -123,7 +123,7 @@ fn grid(cmd: &str, agents: &str, extra: &[&str]) -> Vec<String> {
 /// all. `python scripts/set_pins.py` copies them from the test's `games.jsonl`.
 /// (The handsoff rows play only the author's runs: [`HANDSOFF_PIN`] pins its loadout.)
 const PINNED: &[(&str, u64, &str)] = &[
-    ("random", 1, "d4b6da6aaaa5d5f1"),
+    ("random", 1, "c46c8171b11d2b1f"),
     ("random", 2, "a16416a9efca138a"),
     ("greedy", 1, "3e2319ee874e5bf0"),
     ("greedy", 2, "5723ea64b39d8643"),
@@ -281,7 +281,7 @@ fn the_ladder_writes_results_and_plays_the_same_games_on_both_views() {
 /// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
 /// run after the one `if` was open in, where the loadout file plays, ships and
 /// buys. A new loadout file moves the pin: `python scripts/set_pins.py` copies it.
-const HANDSOFF_PIN: &str = "44cda23f02122e3a";
+const HANDSOFF_PIN: &str = "041a0d7aad49ae2e";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~1-4 s)"]

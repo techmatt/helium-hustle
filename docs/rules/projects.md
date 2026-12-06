@@ -130,8 +130,9 @@ capped at its resource's most); a project not open (or completed) makes it fail
 
 ## Content
 
-`content/projects.json`: 22 rows, all `timeline` but one `forever` (the Dyson Sphere among them: draft,
-[timeline.md](timeline.md)), each with `scope`, `unlock`, `costs`,
+`content/projects.json`: 22 rows (the Dyson Sphere among them: draft, [timeline.md](timeline.md)),
+all `timeline` but two `forever`: Fringe's starting science and, since 278, Conditional Logic
+(program unlocks last a lifetime). Each has `scope`, `unlock`, `costs`,
 `rewards` (none repeats yet; no row has `min_days`); names and descriptions are the Godot
 placeholders but for the draft rows (049): Conditional Logic (1,000 credits and 500 science;
 its reward the `logic_if` flag that opens `if`, [programs.md](programs.md)) and the

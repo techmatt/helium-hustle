@@ -21,6 +21,7 @@ pub mod late_row;
 pub mod live;
 pub mod milestones;
 pub mod objectives;
+pub mod odds;
 pub mod params;
 pub mod playlog;
 pub mod playrecord;
@@ -273,6 +274,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         "battle" => return battle::run(rest),
         "axes" => return axes::run(rest),
         "timelines" => return timelines::run(rest),
+        "odds" => return odds::run(rest),
         "late-row" => return late_row::run(rest),
         "cortex-read" => return cortex_read::run(rest),
         "checkpoints" => return checkpoints::run(rest),

@@ -46,10 +46,10 @@ The rules as implemented: [rules/programs.md](../rules/programs.md).
   like a note; a locked `if` skips its body free too. The amber status stays (both modes).
 - **Program logic unlocks (2026-11-21).** `if` is not available from the start: a cheap
   global project offered from Friends in High Places' start (2026-11-26; or a first retirement before it)
-  unlocks it. Its effect lives on the project's
-  completion (2026-11-24): a timeline's end locks `if` again until Conditional Logic is
-  re-funded, and saved loadouts' `if` lines stay locked (passed free) meanwhile; no upgrade
-  that keeps it is planned.
+  unlocks it. **Lifetime unlocks (Matt, Dec 6; 278, replacing 2026-11-24's timeline-long
+  `if`):** Conditional Logic and every other unlock that adds program syntax or readings,
+  once bought, stay for good across runs and timelines, like the time control: Conditional
+  Logic is a `forever` project, Process Telemetry's readings a career flag.
 - **Commands run only as program lines (2026-11-25).** No command is runnable by clicking:
   there is no Run button and no by-hand action. From day 1 the right column's program, every
   "Add to Program" button and the loadout Save/Load buttons are there, as are processors

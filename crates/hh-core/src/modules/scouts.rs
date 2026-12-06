@@ -368,6 +368,23 @@ pub fn ship_tech(r: &Rules, g: &GameState) -> Fx {
     crate::modifiers::modifier(r, g, "warship_strength_mult")
 }
 
+/// Earth's production-side levers now (278, the battle summary's): the alert level's fill;
+/// shipyard output's level multiplier and its most (Earth Tech's headroom on it, and the
+/// launches' factor at its most); ship tech and its most. `None` with no timeline.
+pub fn levers(r: &Rules, g: &GameState) -> Option<crate::state::FightLevers> {
+    let t = g.saga.timeline.as_ref()?;
+    let shipyard = crate::modifiers::modifier(r, g, "earth_production_mult");
+    let launches = (Fx::ONE + r.p.scouts.launch_bonus_max) / launch_factor(r, g);
+    let ship_tech = ship_tech(r, g);
+    Some(crate::state::FightLevers {
+        alert_fill: fill(r, &t.swarm).min(Fx::ONE),
+        shipyard,
+        shipyard_most: shipyard * super::earth_tech::headroom(g, "earth_production_mult") * launches.max(Fx::ONE),
+        ship_tech,
+        ship_tech_most: ship_tech * super::earth_tech::headroom(g, "warship_strength_mult"),
+    })
+}
+
 /// Human ships' combat strength now: the battle config's `combat_strength` times ship tech.
 pub fn combat_strength(r: &Rules, g: &GameState) -> Fx {
     battle::shipped().cfg.warships.combat_strength * ship_tech(r, g)
@@ -384,7 +401,8 @@ pub fn fleet_strength(r: &Rules, g: &GameState) -> Fx {
 }
 
 /// The arrival's wave `wave` (1-based) estimated the same way at today's intel: its units
-/// and intel's extra ones (`arrival::extra`), times the swarm's strength at the rank.
+/// and intel's extra ones (`arrival::extra`), times the wave's threat (278) and the swarm's
+/// strength at the rank.
 pub fn wave_strength(r: &Rules, g: &GameState, wave: usize) -> Fx {
     let rules = battle::shipped();
     let Some(w) = wave.checked_sub(1).and_then(|i| rules.cfg.waves.list.get(i)) else { return Fx::ZERO };
@@ -395,7 +413,7 @@ pub fn wave_strength(r: &Rules, g: &GameState, wave: usize) -> Fx {
         .cloned()
         .chain(super::arrival::extra(r, rank))
         .fold(Fx::ZERO, |s, u| s + battle::unit_strength(rules, &u.unit).mul_int(i64::from(u.count)));
-    (sum * strength(r, rank)).round_whole()
+    (sum * w.threat * strength(r, rank)).round_whole()
 }
 
 /// A warship's damage a calendar day to a scout where they meet, before intel: the

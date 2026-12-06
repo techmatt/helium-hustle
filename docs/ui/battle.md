@@ -39,7 +39,7 @@ tick, `play` to the end). The view draws its frames, so every loss shown is one 
   (`extra`).
 - **Abilities** fire on their period; each target takes `strength × period / (10 × targets)`
   a shot (a ship's strength is damage a second, split over its targets), times combat
-  strength for humanity. Damage is instant and simultaneous; no ability fires on a target
+  strength for humanity (the swarm: its strength over the fight's fortune, 278). Damage is instant and simultaneous; no ability fires on a target
   already killed this tick. Targets in reach, by kind:
 
   | Kind | Picks | Drawn as |
@@ -70,8 +70,8 @@ tick, `play` to the end). The view draws its frames, so every loss shown is one 
 - **The end.** Humanity's ships all gone: lost (checked first). Otherwise the mothership
   destroyed: won. After it the frames play on: on a loss the swarm lands on Earth, on a win
   it scatters.
-- **The result** (outcome, wave reached, its share destroyed, ticks, ships left, a
-  fingerprint of the battle) is the same natively and in wasm.
+- **The result** (outcome, wave reached, ticks, ships left, a fingerprint) is the same
+  natively and in wasm.
 
 ## The eight types
 
@@ -92,10 +92,8 @@ double (it only restores what the enemy took, so at par a tender-only fleet won)
 | Ark | big | repair 90 at 6 (230) + flak 120 at 5 (130) | a green ring and cross |
 
 The enemy: **drones** (hull 36, a sting at 40), **lancers** (hull 270, a laser at 160) and
-the **mothership** (hull 2,000, laser, flak at 6 and missiles at 8, reach to 420). Waves
-(placeholders, 239): a scout, 10 lancers and 30 drones at one
-point; a scout, 20 lancers and 60 drones spread over 12; a surveyor, the mothership, 40
-lancers and 90 drones down 3 vectors. **Scouts** (225) are enemy rows marked
+the **mothership** (hull 2,000, laser, flak at 6 and missiles at 8, reach to 420). Waves:
+[rules/arrival.md](../rules/arrival.md), *Patterns*. **Scouts** (225) are enemy rows marked
 `scout`, with no abilities (a check): the **Scout** (hull 400, speed 260, an amber open ring round an eye) and
 the **Surveyor** (hull 800, speed 180, bigger, orange, a second ring). Waves 1 and 2 bring a scout, wave 3 a surveyor; on the calendar they come before the arrival ([rules/scouts.md](../rules/scouts.md)).
 
@@ -127,10 +125,9 @@ the mothership on most seeds. The arrival's read (repair, production between wav
   a second; ships join with a flash. Readouts: the date,
   the countdown, the fleet by type with what each does, the next ship. At the
   arrival "They are here", and battle is joined.
-- **Mock controls**: presets (Early fleet, Act 2 fleet, End game), industry a day, combat
-  strength, the opening year, the seed (also the draw's), the unlocked types (the start's, all, or one by one), the
-  build-up's speed, hold, restart, To the arrival, and **Join battle**, which expands the
-  panel to the takeover and freezes the game.
+- **Mock controls** (`BattleView.tsx`): presets, industry, combat strength, the opening
+  year, the seed, the unlocked types, the build-up's speed, and **Join battle**, which
+  expands the panel to the takeover and freezes the game.
 - **Battle**: one frame held from start to end, the field to just past the fleet's leash, a
   wave entering from beyond its edge (Matt, 213: the ships move, the frame doesn't), the
   ships drawn bigger than the build-up's least sizes (Matt, 213); each
@@ -160,19 +157,29 @@ view (`swarm.battle.summaries`) and the ended timeline's (`saga.last_end.battle_
 - **Each side's combined strength** as the wave began, by the fleet-strength estimate
   ([rules/arrival.md](../rules/arrival.md), *Fleet strength*): Earth's ships `Σ s·√q`
   times combat strength (`s` a ship's unit strength, `q` the share of its full hull it
-  carried in); the swarm's wave units plus intel's extra ones, times the swarm's strength.
+  carried in); the swarm's wave units plus intel's extra ones, times the wave's threat and
+  the swarm's strength.
+- **The odds** (278): the ratio and what it means, "ahead 1.25× — about 90%" ("behind",
+  "even" within 0.005), from `arrival::win_odds` ([rules/arrival.md](../rules/arrival.md),
+  *Odds*), to the nearest 5%, "under 5%" and "over 95%" past them. The fortune isn't shown.
 - **The multipliers behind it.** Earth: its ships by type and their strength at full hull,
   the hull carried in, combat strength (the config's times ship tech, and ship tech's
   sources), and what built the fleet: shipyard output a year and its level multipliers'
   sources ([rules/production.md](../rules/production.md)), the alert level's fill and what it gains a
-  day (ideology ranks among them). The swarm: its units by type, intel's extra units, and
-  the intel rank's strength. The built-the-fleet lines come from the battle day's swarm
+  day (ideology ranks among them). The swarm: its units by type, intel's extra units, the
+  threat (when not 1) and the intel rank's strength. The built-the-fleet lines come from the battle day's swarm
   view: the live one after a wave beaten, the fallen timeline's last day behind a fall.
 - **A loss's likely cause, the largest gap.** The strength ratio splits into four factors
   whose product it is: numbers (the ships' strength at full hull over the wave's units'),
   hull carried in, combat strength over the swarm's, and the wave's own units over them with
   intel's extras. With Earth behind on the estimate, the smallest below 1 is named;
-  otherwise the mix, counters and reach (which the estimate leaves out) decided it.
+  ahead and lost, the odds left that chance (and the mix, counters and reach count too).
+- **What to build** (278, Matt: the cause weighs production-side levers): the fight's
+  levers (alert level fill, shipyard output's level multiplier, ship tech, each with the most
+  the timeline could still reach: the track levers at every row, the rows not reached,
+  shipments' factor at its most). Too few ships names the alert level or shipyard output, a
+  strength cause ship tech, whichever has most room (5% or more); any other cause, or
+  none of those with room, the one of the three with most (`BattleSummary::build`).
 
 ## Integration (Matt's to decide, but where 216 and 225 set it)
 
@@ -188,14 +195,14 @@ production draw's placeholder weights.
   timeline 1's first scout or a later timeline's first day
   ([rules/scouts.md](../rules/scouts.md)); each ship drawn from the open types, a track's
   own ships likelier as it advances.
-- **What feeds combat strength**: the config's times Earth ship tech (250: Aerospace-track rows,
-  ×1.1 each, hull and fire; [rules/scouts.md](../rules/scouts.md)).
+- **What feeds combat strength**: the config's times Earth ship tech
+  ([rules/production.md](../rules/production.md)).
 - **What opens the battle**: each arrival wave (216, 232), on the Space screen (250), joined
   at once, replaying the wave's record: a wave beaten, Continue goes back
   to the calendar; the fleet wiped out, on to the fall's scene and the timeline summary; the
   mothership destroyed, to the timeline summary.
 - **What unlocks types**: Earth Tech's `ship` rows (232, [rules/earth_tech.md](../rules/earth_tech.md));
-  Picket and Cutter from the start. The mock unlocks by its own checkboxes.
-- **What a timeline keeps**: nothing; a fall wipes the fleet and intel.
-- **What a loss costs**: the fall, the temporal reset ([rules/timeline.md](../rules/timeline.md)).
+  Picket and Cutter from the start.
+- **What a timeline keeps**: nothing; a fall wipes the fleet and intel
+  ([rules/timeline.md](../rules/timeline.md)).
   The win ends the timeline too, the next in Act 3. How the opening year relates to the run: open.

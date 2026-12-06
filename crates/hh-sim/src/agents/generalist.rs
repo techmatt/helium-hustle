@@ -100,7 +100,11 @@ pub const KNOBS: &[&str] = &[
     "charter",
     "et",
     "bar",
+    "ships",
 ];
+
+/// The tracks a ship-focused timeline ticks (`ships`, 278): shipyard output's and ship tech's.
+const SHIP_TRACKS: [&str; 2] = ["industry", "space"];
 
 /// The main program's slot, the Fund program's and the boredom tool's.
 const MAIN: u32 = 0;
@@ -176,6 +180,10 @@ pub struct Generalist {
     /// A building it never buys (`bar=N`, content's Nth building, 1-based; 277: a read's
     /// A/B of buying against barring). Not strategy: a measuring switch.
     bar: Option<&'static str>,
+    /// The first ship-focused timeline (`ships=N`, 278; 0, the default: none): from it on the
+    /// passive tracks ticked are Industry and Aerospace (shipyard output, ship tech and the
+    /// warship types), not the nearest row's. Strategy, not a rule.
+    ships: u32,
     income: Income,
     run: u32,
     /// The run day the progress signature last changed, and the signature.
@@ -218,6 +226,7 @@ impl Generalist {
                 .ok()
                 .and_then(|i| content().buildings.get(i))
                 .map(|b| b.id.as_str()),
+            ships: k.get("ships", 0).clamp(0, 1000) as u32,
             income: Income::default(),
             run: 0,
             moved: (0, Vec::new()),
@@ -920,6 +929,8 @@ impl Generalist {
         if !self.et {
             return;
         }
+        let number = p.session().state.saga.timeline.as_ref().map_or(0, |t| t.number);
+        let ship_focus = self.ships > 0 && number >= self.ships;
         let v = p.view();
         let Some(et) = &v.earth_tech else { return };
         let open = |id: &str| et.tracks.iter().find(|t| t.id == id && t.locked.is_none());
@@ -930,6 +941,10 @@ impl Generalist {
         let firsts: Vec<&str> =
             cases::track_first().filter(|r| !reached(r)).filter_map(track_of).filter(|t| open(t).is_some()).collect();
         let mut want: Vec<&str> = Vec::new();
+        // A ship-focused timeline (`ships`, 278): the fleet's two tracks.
+        if ship_focus {
+            want.extend(SHIP_TRACKS.iter().copied().filter(|t| open(t).is_some()));
+        }
         // The first table row on a passive track, else the nearest next row's track.
         let passive = firsts.iter().copied().find(|t| open(t).is_some_and(|x| x.passive)).or_else(|| {
             et.tracks
@@ -942,7 +957,9 @@ impl Generalist {
                 .min_by_key(|(_, gap)| *gap)
                 .map(|(id, _)| id)
         });
-        want.extend(passive);
+        if !ship_focus {
+            want.extend(passive);
+        }
         // A track with no passive growth (Fringe) grows only from what is sent: always
         // ticked (its lever cuts the swarm's intel a row reached: 272's seed 6 lost a wave-1
         // win when Fringe stopped at its first row).

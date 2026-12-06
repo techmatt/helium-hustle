@@ -1290,6 +1290,8 @@ export interface BattleStart {
   wave?: number;
   /** Units the swarm's intel adds to the wave (232). */
   extra?: { unit: string; count: number }[];
+  /** The fight's fortune (278): the swarm plays at its strength over it; absent: 1. */
+  fortune?: Fx;
 }
 
 /** `hh_core::state::WaveFight` (232): one arrival wave fought, its start (the view replays it). */
@@ -1302,6 +1304,8 @@ export interface WaveFight {
   ships_left: number;
   ticks: number;
   fingerprint: string;
+  /** Earth's production-side levers as it began (278); absent before 278. */
+  levers?: { alert_fill: Fx; shipyard: Fx; shipyard_most: Fx; ship_tech: Fx; ship_tech_most: Fx } | null;
 }
 
 /** One line of a breakdown (250). */
@@ -1434,6 +1438,8 @@ export interface BattleSummary {
     base: Fx;
     extra_units: number;
     extra: Fx;
+    /** The wave's threat (278): `base` and `extra` include it. */
+    threat: Fx;
     swarm_strength: Fx;
     intel_rank: number | null;
   };
@@ -1443,7 +1449,15 @@ export interface BattleSummary {
   gaps: { key: 'numbers' | 'hull' | 'strength' | 'intel_units'; ours: Fx; theirs: Fx; ratio: Fx }[];
   /** A loss's cause: a gap's key, or `estimate` when every factor favored Earth. */
   cause: 'numbers' | 'hull' | 'strength' | 'intel_units' | 'estimate' | null;
+  /** The odds a fight at `ratio` is won (278). */
+  odds: Fx;
+  /** Production-side levers as the fight began (278), each now and the most reachable. */
+  levers: { key: LeverKey; now: Fx; most: Fx }[];
+  /** After a loss, the lever to build (278). */
+  build: LeverKey | null;
 }
+
+export type LeverKey = 'alert_level' | 'shipyard_output' | 'ship_tech';
 
 export interface ScoutView {
   number: number;

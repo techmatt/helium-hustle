@@ -565,7 +565,7 @@ mod tests {
         let r = hh_core::Rules::new(&c).unwrap();
         // Each global project the drivers fund again after a timeline's end (below): the
         // later timelines in which it stood complete at some tick.
-        let refund = ["blueprint_archive", "conditional_logic"];
+        let refund = ["blueprint_archive"];
         struct Seen {
             prev: (Option<hh_core::state::Timeline>, u32),
             first: Option<u64>,

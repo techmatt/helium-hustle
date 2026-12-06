@@ -114,6 +114,25 @@ pub struct WaveFight {
     /// Battle ticks it took, and its result's fingerprint (the view's replay must agree).
     pub ticks: u64,
     pub fingerprint: String,
+    /// What built the fleet, as the fight began (278: the battle summary's production-side
+    /// levers); none in a record from before 278.
+    #[serde(default)]
+    pub levers: Option<FightLevers>,
+}
+
+/// Earth's production-side levers on a fight's day (278, docs/ui/battle.md, *The battle
+/// summary*): each now and the most this timeline could still reach (`scouts::levers`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FightLevers {
+    /// The alert level's fill (the shipyards run at this share of their output; at most 1).
+    pub alert_fill: Fx,
+    /// Shipyard output's level multiplier (`earth_production_mult`), and its most.
+    pub shipyard: Fx,
+    pub shipyard_most: Fx,
+    /// Earth ship tech (`warship_strength_mult`), and its most.
+    pub ship_tech: Fx,
+    pub ship_tech_most: Fx,
 }
 
 /// A place round Earth in the battle field's units, Earth at the origin (241: scouts and

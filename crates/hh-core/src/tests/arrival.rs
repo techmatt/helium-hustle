@@ -205,7 +205,7 @@ fn the_waves_come_in_three_patterns() {
 }
 
 /// The fleet strength estimate (258): each unit's √(hull × fire a second), summed, times its
-/// side's strength; wave 1's at today's intel with intel's extra units.
+/// side's strength; wave 1's at today's intel with intel's extra units, times its threat (278).
 #[test]
 fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
     use crate::battle::{shipped, unit_strength};
@@ -222,7 +222,11 @@ fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
     let w1 = scouts::wave_strength(&r, &g, 1);
     let units: Fx =
         b.cfg.waves.list[0].units.iter().fold(Fx::ZERO, |s, u| s + unit_strength(b, &u.unit).mul_int(u.count.into()));
-    assert_eq!(w1, units.round_whole(), "rank 0: the wave's own units");
+    assert_eq!(
+        w1,
+        (units * crate::battle::wave_threat(b, 1)).round_whole(),
+        "rank 0: the wave's own units, its threat"
+    );
     cheat(&r, &mut g, Cheat::Warships { count: 6 });
     let t = g.saga.timeline.as_ref().unwrap();
     let sum = t.swarm.ships.iter().fold(Fx::ZERO, |s, w| s + unit_strength(b, &w.kind));
@@ -326,4 +330,67 @@ fn the_battle_summary_gives_both_sides_the_factors_and_a_losss_cause() {
     let won = &sw.battle.summaries[0];
     assert_eq!((won.outcome.as_str(), won.cause.as_deref()), ("won", None));
     assert!(won.earth.strength > won.swarm.strength);
+    assert!(won.odds > Fx::ONE.mul_ratio(95, 100), "far ahead: the odds near certain");
+    assert_eq!(won.build, None, "a win names nothing to build");
+}
+
+/// 278: the odds are even at ratio 1 and 9 in 10 at `ratio_for_90`; a fight's fortune is
+/// centered on 1 and, with no error of the battle's own, wins exactly with those odds.
+#[test]
+fn odds_follow_the_ratio_and_the_fortune_is_centered() {
+    let r = rules();
+    let p = &r.p.arrival;
+    let near = |a: Fx, b: Fx| (a - b).to_f64().abs() < 0.0005;
+    assert!(near(arrival::win_odds(&r, Fx::ONE), Fx::ONE.mul_ratio(1, 2)));
+    assert!(near(arrival::win_odds(&r, p.ratio_for_90), Fx::ONE.mul_ratio(9, 10)));
+    assert!(arrival::win_odds(&r, Fx::ONE.mul_ratio(4, 5)) < Fx::ONE.mul_ratio(2, 10));
+    let above = (0..400u64).filter(|&s| arrival::fortune(&r, s) > Fx::ONE).count();
+    assert!((160..240).contains(&above), "half the draws favor Earth: {above} of 400");
+    // A perfect battle (no error of its own): fortune(u) > 1/r exactly when u > 1 - odds(r).
+    let perfect = Fx::from_int(1_000_000);
+    let r125 = p.ratio_for_90;
+    let cut = Fx::ONE - crate::math::win_odds(r125, r125);
+    let f = |u: Fx| crate::math::fortune(u, r125, perfect) * r125;
+    assert!(f(cut + Fx::ONE.mul_ratio(1, 1000)) > Fx::ONE && f(cut - Fx::ONE.mul_ratio(1, 1000)) < Fx::ONE);
+    // A battle as spread as asked already: no fortune.
+    assert_eq!(crate::math::fortune(Fx::ONE.mul_ratio(1, 10), r125, Fx::ONE), Fx::ONE);
+}
+
+/// 278: after a loss to too few ships the summary names the production lever with the most
+/// room: the alert level when the shipyards ran at half, shipyard output once it is full.
+#[test]
+fn a_loss_names_the_production_lever_to_build() {
+    let r = rules();
+    let mut g = revealed(&r, 3);
+    cheat(&r, &mut g, Cheat::Warships { count: 4 });
+    cheat(&r, &mut g, Cheat::ToArrival);
+    r.advance(&mut g, 1);
+    let mut f = g.saga.history[0].battles[0].clone();
+    assert!(f.levers.is_some(), "the fight keeps its levers");
+    let lever = |fill: Fx, shipyard_most: Fx| crate::state::FightLevers {
+        alert_fill: fill,
+        shipyard: Fx::ONE,
+        shipyard_most,
+        ship_tech: Fx::ONE,
+        ship_tech_most: Fx::ONE.mul_ratio(12, 10),
+    };
+    f.levers = Some(lever(Fx::ONE.mul_ratio(1, 2), Fx::ONE.mul_ratio(15, 10)));
+    let s = crate::view::battle_summary(&r, &f);
+    assert_eq!((s.cause.as_deref(), s.build.as_deref()), (Some("numbers"), Some("alert_level")));
+    f.levers = Some(lever(Fx::ONE, Fx::ONE.mul_ratio(15, 10)));
+    let s = crate::view::battle_summary(&r, &f);
+    assert_eq!(s.build.as_deref(), Some("shipyard_output"));
+    // Nothing left on the numbers' levers: ship tech, the one with room.
+    f.levers = Some(lever(Fx::ONE, Fx::ONE));
+    assert_eq!(crate::view::battle_summary(&r, &f).build.as_deref(), Some("ship_tech"));
+    // Ahead on the estimate and lost anyway: still a lever, the one with the most room.
+    f.levers = Some(lever(Fx::ONE, Fx::ONE.mul_ratio(15, 10)));
+    let ships = f.start.ships.clone();
+    f.start.ships = ships.iter().cycle().take(ships.len() * 40).cloned().collect();
+    f.start.hull.clear();
+    let s = crate::view::battle_summary(&r, &f);
+    assert!(s.ratio > Fx::ONE, "{}", s.ratio);
+    assert_eq!((s.cause.as_deref(), s.build.as_deref()), (Some("estimate"), Some("shipyard_output")));
+    f.levers = None;
+    assert_eq!(crate::view::battle_summary(&r, &f).build, None, "a record from before 278");
 }

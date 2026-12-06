@@ -7,7 +7,7 @@
 //! Earth's strength is `Σ s · √q`, times its combat strength: `s` a ship's
 //! [`battle::unit_strength`] and `q` the share of its full hull it began with (a unit's
 //! strength is `√(hull × fire)`, so a hull at `q` gives `√q` of it). The swarm's is its wave's
-//! units and intel's extra ones, times the swarm's strength. The ratio of the two splits
+//! units and intel's extra ones, times the wave's threat and the swarm's strength. The ratio of the two splits
 //! into four factors whose product it is (`gaps`); for a loss with Earth behind, the
 //! smallest below 1 is its likely cause.
 
@@ -34,9 +34,49 @@ pub struct BattleSummary {
     /// `strength`, `intel_units`); their product is `ratio`, up to rounding.
     pub gaps: Vec<Gap>,
     /// A loss's likely cause: with Earth behind on the estimate (`ratio` under 1), the key
-    /// of the smallest factor below 1; otherwise `estimate` (the mix, counters and reach
-    /// decided it, which the estimate leaves out). `None` for a wave won.
+    /// of the smallest factor below 1; otherwise `estimate` (ahead and lost: the odds left
+    /// that chance, and the mix, counters and reach the estimate leaves out count too).
+    /// `None` for a wave won.
     pub cause: Option<String>,
+    /// The odds a fight at `ratio` is won (278, `arrival::win_odds`): the battle's fortune is
+    /// drawn so they hold.
+    pub odds: Fx,
+    /// Earth's production-side levers as the fight began (278): `alert_level`,
+    /// `shipyard_output`, `ship_tech`, each now and the most this timeline could reach
+    /// (empty for a record from before 278).
+    pub levers: Vec<Lever>,
+    /// After a loss, the lever to build (278): for too few ships the alert level or shipyard
+    /// output, for strength ship tech, whichever has the most headroom (most over now) of at
+    /// least 5%; for any other cause, and failing those, the one of the three with the most.
+    /// `None` for a win, a record from before 278, or no lever with room.
+    pub build: Option<String>,
+}
+
+/// One production-side lever (278): now and the most this timeline could reach.
+#[derive(Debug, Clone, Serialize)]
+pub struct Lever {
+    pub key: String,
+    pub now: Fx,
+    pub most: Fx,
+}
+
+impl Lever {
+    /// How much it could still rise: most over now (1 when it can't; a lever at 0 with room,
+    /// the shipyards idle, has the most there is).
+    pub fn headroom(&self) -> Fx {
+        if self.most <= self.now {
+            Fx::ONE
+        } else if self.now <= Fx::ZERO {
+            Fx::MAX
+        } else {
+            self.most / self.now
+        }
+    }
+}
+
+/// The least headroom a lever needs to be named what to build: 5% (`LEVER_MIN`).
+fn lever_min() -> Fx {
+    Fx::ONE.mul_ratio(105, 100)
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -68,6 +108,8 @@ pub struct SwarmSide {
     pub base: Fx,
     pub extra_units: u32,
     pub extra: Fx,
+    /// The wave's threat (278, `battle::wave_threat`): `base` and `extra` include it.
+    pub threat: Fx,
     /// The swarm's strength from intel, and the intel rank that gives it (`None` if no rank
     /// does, a record from other rules, or a rank multiplier of 1 makes them all alike).
     pub swarm_strength: Fx,
@@ -130,8 +172,10 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
         })
     };
     let own = f.wave.checked_sub(1).and_then(|i| rules.cfg.waves.list.get(i as usize));
+    let threat = battle::wave_threat(rules, f.wave as usize);
     let (wave_base, wave_n) = own.map_or((Fx::ZERO, 0), |w| sum(&w.units, &mut units));
     let (extra, extra_n) = sum(&s.extra, &mut units);
+    let (wave_base, extra) = (wave_base * threat, extra * threat);
     let ss = s.swarm_strength;
     let swarm = SwarmSide {
         strength: ((wave_base + extra) * ss).round_whole(),
@@ -140,6 +184,7 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
         base: wave_base.round_whole(),
         extra_units: extra_n,
         extra: extra.round_whole(),
+        threat,
         swarm_strength: ss,
         // A rank multiplier of 1 gives every rank the same strength: no rank to read back.
         // Above 1 the strength rises with the rank (to `Fx::MAX`), so the walk ends at the
@@ -177,5 +222,46 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
             .min_by_key(|g| g.ratio)
             .map_or_else(|| "estimate".to_string(), |g| g.key.clone())
     });
-    BattleSummary { wave: f.wave, day: f.day, outcome: f.outcome.clone(), ratio: overall, earth, swarm, gaps, cause }
+    let levers: Vec<Lever> = f
+        .levers
+        .as_ref()
+        .map(|l| {
+            vec![
+                Lever { key: "alert_level".into(), now: l.alert_fill, most: Fx::ONE.max(l.alert_fill) },
+                Lever { key: "shipyard_output".into(), now: l.shipyard, most: l.shipyard_most },
+                Lever { key: "ship_tech".into(), now: l.ship_tech, most: l.ship_tech_most },
+            ]
+        })
+        .unwrap_or_default();
+    let build = cause.as_deref().and_then(|c| build_lever(c, &levers));
+    BattleSummary {
+        wave: f.wave,
+        day: f.day,
+        outcome: f.outcome.clone(),
+        ratio: overall,
+        odds: crate::modules::arrival::win_odds(r, overall),
+        earth,
+        swarm,
+        gaps,
+        cause,
+        levers,
+        build,
+    }
+}
+
+/// The lever to build after a loss whose cause is `cause` (278, [`BattleSummary::build`]).
+fn build_lever(cause: &str, levers: &[Lever]) -> Option<String> {
+    let family: &[&str] = match cause {
+        "numbers" => &["alert_level", "shipyard_output"],
+        "strength" => &["ship_tech"],
+        _ => &[],
+    };
+    let best = |keys: &[&str]| {
+        levers
+            .iter()
+            .filter(|l| keys.contains(&l.key.as_str()) && l.headroom() >= lever_min())
+            .max_by_key(|l| l.headroom())
+            .map(|l| l.key.clone())
+    };
+    best(family).or_else(|| best(&["alert_level", "shipyard_output", "ship_tech"]))
 }

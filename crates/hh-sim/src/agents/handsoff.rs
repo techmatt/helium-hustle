@@ -63,8 +63,10 @@ pub struct HandsOff {
     loadout: Loadout,
     /// The loadout's file, for a refused tab's message.
     path: String,
-    first_run: Option<u32>,
-    loaded_run: u32,
+    /// The run `if` first opened in, and the run last loaded, each as (timeline, run): run
+    /// numbers start over in a new timeline.
+    first_run: Option<(u32, u32)>,
+    loaded_run: (u32, u32),
     stale_days: u64,
     every: u64,
     /// Tabs written without their researched blocks, to rewrite whole once
@@ -105,7 +107,7 @@ impl HandsOff {
             loadout,
             path: path.to_string(),
             first_run: None,
-            loaded_run: 0,
+            loaded_run: (0, 0),
             stale_days: k.get("stale_days", 300).max(1) as u64,
             every: k.get("every", 10).max(1) as u64,
             bought: ((0, Fx::ZERO), 0),
@@ -113,8 +115,14 @@ impl HandsOff {
         })
     }
 
-    fn hands_off(&self, run: u32) -> bool {
+    fn hands_off(&self, run: (u32, u32)) -> bool {
         self.first_run.is_some_and(|r| run != r)
+    }
+
+    /// This run as (timeline, run).
+    fn run_key(p: &mut Player) -> (u32, u32) {
+        let timeline = p.session().state.saga.timeline.as_ref().map_or(0, |t| t.number);
+        (timeline, p.view().run)
     }
 
     /// The reset: each of the loadout's tabs into its program, then the seats.
@@ -153,19 +161,13 @@ impl HandsOff {
 
 impl Agent for HandsOff {
     fn act(&mut self, p: &mut Player) {
+        let run = Self::run_key(p);
         let v = p.view();
-        let run = v.run;
         // The loadout guards with `if`: the author plays every run until
         // `if` opens (a global project offered from Friends in High Places or the first retirement), and that run.
-        // A timeline's end closes `if` with Conditional Logic's completion: the
-        // author plays again (and re-funds it) until it reopens, and that run.
+        // `if` stays open for good once Conditional Logic is done (a `forever` project).
         if v.if_open {
             self.first_run.get_or_insert(run);
-        } else {
-            // Run numbers start over in the new timeline: forget the last load too.
-            self.first_run = None;
-            self.loaded_run = 0;
-            self.pending.clear();
         }
         if !self.hands_off(run) {
             self.author.act(p);
@@ -205,7 +207,7 @@ impl Agent for HandsOff {
     }
 
     fn next_look(&mut self, p: &mut Player) -> u64 {
-        if self.hands_off(p.view().run) {
+        if self.hands_off(Self::run_key(p)) {
             self.every
         } else {
             self.author.next_look(p)
@@ -213,7 +215,7 @@ impl Agent for HandsOff {
     }
 
     fn note(&self) -> String {
-        if self.loaded_run != 0 {
+        if self.loaded_run != (0, 0) {
             let tabs: Vec<String> =
                 self.loadout.programs.iter().map(|(t, e)| format!("{}: {} lines", t + 1, e.len())).collect();
             format!("hands off: loadout tabs {}", tabs.join(", "))

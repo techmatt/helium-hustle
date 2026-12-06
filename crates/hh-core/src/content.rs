@@ -311,9 +311,6 @@ pub enum ResearchEffect {
     },
     /// Markets show exact demand (not a tier).
     RevealDemand,
-    /// Programs' `energy per day` and `days since a purchase` readings open
-    /// (docs/rules/programs.md, *Conditions*).
-    ProgramReadings,
     /// Buying it sets a career flag that retirements and a timeline's end keep
     /// (Programming, Accelerated Scheduling: research lasts a run or forever, never a
     /// timeline, Matt, 248); once the flag holds the item never shows again.

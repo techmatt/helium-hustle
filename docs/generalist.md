@@ -45,7 +45,8 @@ a run plays for rank 5 on its committed axis instead (272, below). At each look:
   for Earth Tech while the funnel is open).
 - **Earth Tech** (272): each "Pick one" takes the table's part; the tracks ticked are the
   first of the table's rows not yet reached (else the open passive track whose next row is
-  nearest) plus Fringe always (only what is sent grows it, and each row reached cuts the
+  nearest; from timeline `ships` on, 278's ship focus, Industry and Aerospace instead: shipyard
+  output and ship tech; 0, the default, never) plus Fringe always (only what is sent grows it, and each row reached cuts the
   swarm's intel, [rules/scouts.md](rules/scouts.md)). The funnel sends all science income to
   Earth while no research waits (the labs reach it in `RESEARCH_REACH_DAYS`, the program would
   buy its science, or it is the objective's; and it fits the science cap) and no project objective owes science; then

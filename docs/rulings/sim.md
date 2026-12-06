@@ -34,7 +34,7 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   hand move is a stale-run retirement (`stale_days` with nothing bought), a backstop since 062's `retire` line.
   Its programs are data, a loadout file in the repo, updated when the rules or the best
   loadout change; runs until `if` opens (and that one) are the expert's at medium's looks
-  (221), again after a timeline's end closes `if` (084) until it re-funds Conditional Logic. Its
+  (221); Conditional Logic lasts a lifetime (278), so `if` stays open after that. Its
   measure is its credits a run and milestones from run 2 on as a share of the author's on the
   same seeds (the ladder's *Hands-off* table, [experiments.md](../experiments.md#measures)).
   *Its start (Matt, 2026-12-01; 203, the default taken):* `if` already open, the golden

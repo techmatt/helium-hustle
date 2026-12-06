@@ -465,6 +465,28 @@ fn effects() -> &'static Effects {
     })
 }
 
+/// How far `key`'s Earth Tech sources could still rise this timeline (278, the battle
+/// summary's levers): each track lever on it at every row of its track over its factor now,
+/// times each row or part giving it (above 1) not yet reached. 1 when nothing is left.
+pub fn headroom(g: &GameState, key: &str) -> Fx {
+    let c = content();
+    let mut h = Fx::ONE;
+    for t in c.earth_tech_tracks.iter().filter(|t| t.lever.key == key) {
+        let rows = c.earth_tech.iter().filter(|r| r.track == t.id).count() as i64;
+        let full = Fx::ONE.saturating_add(t.lever.per_node.checked_mul(Fx::from_int(rows)).unwrap_or(Fx::MAX));
+        let now = lever_factor(g, t);
+        if now > Fx::ZERO && full > now {
+            h = h * (full / now);
+        }
+    }
+    for &(id, value, _) in effects().modifiers.get(key).map_or(&[][..], Vec::as_slice) {
+        if value > Fx::ONE && !reached(g, id) {
+            h = h * value;
+        }
+    }
+    h
+}
+
 /// Nothing is held before the reveal.
 fn none_held(g: &GameState) -> bool {
     g.saga.timeline.is_none()

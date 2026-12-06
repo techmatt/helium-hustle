@@ -4801,6 +4801,10 @@ button.go:hover:not(:disabled) {
   color: #ff7a6a;
   margin-right: 4px;
 }
+.bsum-build {
+  margin-top: 4px;
+  font-weight: 600;
+}
 .battle-side .bsum {
   width: auto;
 }
