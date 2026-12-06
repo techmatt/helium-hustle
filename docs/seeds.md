@@ -48,6 +48,8 @@ Space, timelines 1-2, the arrival-wave bar after Earth production's curve), 4025
 ticking Industry and Space, timelines 1-2, after the tracks' scale doubled), 4031-4050 (262: timing reads, before and after; a
 `timelines` career, a skilled career, battle arrivals), 4051-4058 (268: `timelines --timelines 2`,
 the default skilled player and `--earth-tech 20,2`, main and the 12-row grid side by side),
-4059-4066 (269: `timelines --timelines 2`, skilled, main and the building rulings side by side).
+4059-4066 (269: `timelines --timelines 2`, skilled, main and the building rulings side by side),
+4067-4074 (272: `timelines --timelines 3`, skilled, medium, skilled humanist and rationalist,
+before and after the generalist's update).
 
-Next free: 4067
+Next free: 4075

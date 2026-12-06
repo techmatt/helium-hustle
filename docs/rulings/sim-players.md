@@ -21,7 +21,7 @@ split from [sim.md](sim.md) (188).
   copies those ideas and directions as heuristic rules (behaviors, "X before Y", not counts
   or day timings), using the expert as its guide; copied rules are frozen, never regenerated
   per rules revision.
-- **The generalist's play (Matt, 2026-12-03; 221;** [agents.md](../agents.md)**).** A boring,
+- **The generalist's play (Matt, 2026-12-03; 221;** [generalist.md](../generalist.md)**).** A boring,
   heuristic player: no search, no regenerating when the rules move. Starve nothing: keep
   each resource's production at or above its consumption, the worst bottleneck first. A bit
   of everything. Excess resources go toward the single current objective (the main quest's

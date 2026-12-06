@@ -37,9 +37,11 @@ fn afford(g: &mut GameState, b: &str) {
 #[test]
 fn the_grids_three_buildings_open_with_their_rows_and_can_be_built() {
     let r = rules();
-    for (node, b) in
-        [("mass_driver_tech", "mass_driver"), ("fusion_plant_tech", "fusion_plant"), ("regolith_electrolysis_tech", "regolith_electrolysis")]
-    {
+    for (node, b) in [
+        ("mass_driver_tech", "mass_driver"),
+        ("fusion_plant_tech", "fusion_plant"),
+        ("regolith_electrolysis_tech", "regolith_electrolysis"),
+    ] {
         let mut g0 = with_tech(&r, &[]);
         afford(&mut g0, b);
         assert!(r.apply(&mut g0, &buy(b)).is_err(), "{b}: locked before its row");

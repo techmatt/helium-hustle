@@ -18,14 +18,21 @@ pub(super) fn aim(v: &View) -> Aim {
     }
 }
 
+/// Research the generalist would buy now: shown, not done, its prerequisite done this run
+/// (272: a row shown by an earlier run's purchase, Grid Recalibration, waited for good on
+/// Overclock Protocols and held the Earth Tech funnel shut), and not a flag-only row.
+pub(super) fn researchable(v: &View, r: &hh_core::view::ResearchView) -> bool {
+    r.visible
+        && !r.done
+        && r.requires.as_deref().is_none_or(|q| v.research.iter().any(|x| x.id == q && x.done))
+        && crate::agents::buys_research(r.id)
+        && !roles::only_a_flag(r.id)
+}
+
 /// The research to buy next, with its science: the one the objective needs (`focus`)
 /// while it is open, then the table's ([`cases::research`]), else the cheapest.
 pub(super) fn next_research<'v>(v: &'v View, focus: Option<&str>) -> Option<(&'v str, Fx)> {
-    let open = || {
-        v.research
-            .iter()
-            .filter(|r| r.visible && !r.done && crate::agents::buys_research(r.id) && !roles::only_a_flag(r.id))
-    };
+    let open = || v.research.iter().filter(|r| researchable(v, r));
     let cheapest = open().min_by_key(|r| r.cost)?;
     // Cheap research (its science worth at most `RESEARCH_FIRST` credits) still comes first.
     if cheapest.cost * unit_price("science") <= Fx::from_int(RESEARCH_FIRST) {
@@ -86,10 +93,18 @@ pub(super) fn intern(res: &str) -> &'static str {
     content().resources.iter().find(|r| r.id == res).map_or("", |r| r.id.as_str())
 }
 
-/// Credits a unit of `res`: its buy command's price, else [`UNPRICED`].
+/// Credits a unit of `res`: its buy command's price over what a step makes (272: Buy
+/// Power's 20 energy were priced as one, so the Fusion Plant's ignition read as 750 × 40
+/// credits), else [`UNPRICED`].
 pub(super) fn unit_price(res: &str) -> Fx {
     let cmd = roles::buy(res);
-    content().command(cmd).and_then(|c| c.costs.get("credits").copied()).unwrap_or(Fx::from_int(UNPRICED))
+    content()
+        .command(cmd)
+        .and_then(|c| {
+            let made = c.produces.get(res).copied().filter(|x| *x > Fx::ZERO)?;
+            c.costs.get("credits").map(|n| *n / made)
+        })
+        .unwrap_or(Fx::from_int(UNPRICED))
 }
 
 /// Whether an owned building makes `res`.
@@ -150,6 +165,14 @@ pub(super) fn flows(v: &View) -> BTreeMap<&str, (Fx, Fx)> {
     }
     let e = f.entry("energy").or_default();
     e.1 += step_energy(v).mul_int(i64::from(v.processors));
+    // The Mass Driver (272): its good a day, and its pulse spread over the days a launch
+    // takes to load.
+    if let Some(d) = &v.mass_driver {
+        if let Some(g) = d.good.as_deref().filter(|_| d.capacity > Fx::ZERO) {
+            e.1 += d.energy * d.per_day / d.capacity;
+            f.entry(intern(g)).or_default().1 += d.per_day;
+        }
+    }
     // The credit command's other inputs, a step a processor a day. (Every processor, Fund's
     // too: an overcount once an earner has a non-energy input; none has today, 222.)
     for (r, x) in earner(v)
@@ -201,6 +224,7 @@ pub(super) fn glutted(v: &View, b: &BuildingView) -> bool {
 pub(super) fn eaten(v: &View, res: &str) -> bool {
     res == "science"
         || (res == crate::agents::planner::model::FUEL && v.pads.iter().any(|x| x.active))
+        || v.mass_driver.as_ref().is_some_and(|d| d.good.as_deref() == Some(res))
         || v.buildings.iter().any(|x| x.owned > 0 && x.upkeep.contains_key(res))
         || v.projects.iter().any(|x| x.unlocked && !x.completed && x.rates.get(res).is_some_and(|q| *q > Fx::ZERO))
         || v.programs
@@ -210,13 +234,31 @@ pub(super) fn eaten(v: &View, res: &str) -> bool {
             .any(|id| v.commands.iter().any(|c| c.id == id && c.costs.contains_key(res)))
 }
 
+/// Whether buying `res` beats making more of it (272: the Ice Extractor's ×1.6): a buy
+/// command is open, and the cheapest maker's next copy is worth more than [`BUY_DAYS`] of
+/// buying what it makes, at the buy's credits plus a step of the credit command (a buy
+/// takes a program step the earner would have run).
+pub(super) fn buy_instead(v: &View, res: &str) -> bool {
+    let cmd = roles::buy(res);
+    // (Never energy: the main program's buy line skips it, so it would be neither made nor
+    // bought.)
+    if res == "energy" || cmd.is_empty() || !command_unlocked(v, cmd) {
+        return false;
+    }
+    let Some(m) = cheapest_maker(v, res).and_then(|m| v.building(&m)) else { return false };
+    let per_day = m.produces.get(res).copied().unwrap_or(Fx::ZERO);
+    let step = earner(v).and_then(|e| content().command(e)).and_then(|c| c.produces.get("credits").copied());
+    let a_unit = unit_price(res) + step.unwrap_or(Fx::ZERO);
+    Generalist::worth(v, m) > (per_day * a_unit).mul_int(BUY_DAYS)
+}
+
 /// The input whose makers cover the least of its use, under [`COVER`] percent, that an
-/// unlocked building makes.
+/// unlocked building makes, and that isn't cheaper bought ([`buy_instead`]).
 pub(super) fn bottleneck(v: &View) -> Option<String> {
     flows(v)
         .into_iter()
         .filter(|(_, (supply, used))| *used > Fx::ZERO && supply.mul_int(100) < used.mul_int(COVER))
-        .filter(|(r, _)| cheapest_maker(v, r).is_some())
+        .filter(|(r, _)| cheapest_maker(v, r).is_some() && !buy_instead(v, r))
         .min_by_key(|(_, (supply, used))| supply.mul_int(1000) / *used)
         .map(|(r, _)| r.to_string())
 }
@@ -274,10 +316,13 @@ pub(super) fn resolve<'a>(v: &'a View, id: &'a str) -> &'a str {
     }
     for (res, price) in &b.cost {
         if cap(v, res).is_some_and(|c| *price > c) {
+            // (A store whose own price is past a cap can't be bought: 272, the Depot
+            // ceiling, a Storage Depot's regolith past the regolith cap it raises. The
+            // Lava-Tube Vault, priced in credits, lifts it.)
             if let Some(s) = v
                 .buildings
                 .iter()
-                .filter(|x| x.unlocked && !x.at_limit && stores(x.id, res))
+                .filter(|x| x.unlocked && !x.at_limit && stores(x.id, res) && within_caps(v, x))
                 .min_by_key(|x| Generalist::worth(v, x))
             {
                 if s.id != id {
@@ -287,6 +332,49 @@ pub(super) fn resolve<'a>(v: &'a View, id: &'a str) -> &'a str {
         }
     }
     id
+}
+
+/// The research building `id` waits on, while it is locked behind one not done (272).
+pub(super) fn building_research(v: &View, id: &str) -> Option<&'static str> {
+    if v.building(id).is_some_and(|b| b.unlocked) {
+        return None;
+    }
+    match content().building(id).map(|b| &b.requires) {
+        Some(hh_core::content::Requirement::Research { research }) => {
+            v.research.iter().find(|r| r.id == research && !r.done).map(|r| r.id)
+        }
+        _ => None,
+    }
+}
+
+/// What owned buildings make of `res` a day (content rates, working copies).
+pub(super) fn made_a_day(v: &View, res: &str) -> Fx {
+    v.buildings
+        .iter()
+        .filter_map(|b| b.produces.get(res).map(|x| x.mul_int(i64::from(b.active))))
+        .fold(Fx::ZERO, |a, x| a + x)
+}
+
+/// What the owned copies, working or idle, make of `res` a day (272: the Mass Driver's pick).
+pub(super) fn makes_a_day(v: &View, res: &str) -> Fx {
+    v.buildings
+        .iter()
+        .filter_map(|b| b.produces.get(res).map(|x| x.mul_int(i64::from(b.owned))))
+        .fold(Fx::ZERO, |a, x| a + x)
+}
+
+/// The cheapest building that raises `res`'s cap and can be bought under the caps.
+pub(super) fn cheapest_store(v: &View, res: &str) -> Option<String> {
+    v.buildings
+        .iter()
+        .filter(|x| x.unlocked && !x.at_limit && stores(x.id, res) && within_caps(v, x) && reachable(v, x))
+        .min_by_key(|x| Generalist::worth(v, x))
+        .map(|x| x.id.to_string())
+}
+
+/// Whether every cost of `b` fits under its resource's cap (no cap: fits).
+pub(super) fn within_caps(v: &View, b: &BuildingView) -> bool {
+    b.cost.iter().all(|(r, n)| cap(v, r).is_none_or(|c| *n <= c))
 }
 
 /// Whether building `id` raises the cap of `res` (content: the sim players' view leaves
@@ -304,7 +392,7 @@ pub(super) fn useful(v: &View, b: &BuildingView) -> bool {
     if !b.unlocked || b.at_limit || cases::skipped(b.id) || !reachable(v, b) {
         return false;
     }
-    if b.id == roles::pad() {
+    if b.id == roles::pad() || b.id == MASS_DRIVER {
         return v.pad_goods.iter().any(|g| owns_maker(v, g));
     }
     // Every input must have a maker it could have (else it starves at once).
@@ -320,6 +408,19 @@ pub(super) fn useful(v: &View, b: &BuildingView) -> bool {
 /// Whether building `id` grants something (processors): content, as [`stores`].
 pub(super) fn grants(id: &str) -> bool {
     content().building(id).is_some_and(|b| b.effects.iter().any(|e| matches!(e, BuildingEffect::Grant { .. })))
+}
+
+/// What building `id` grants a copy, summed over its grant effects (processors).
+pub(super) fn granted(id: &str) -> Fx {
+    content().building(id).map_or(Fx::ZERO, |b| {
+        b.effects
+            .iter()
+            .filter_map(|e| match e {
+                BuildingEffect::Grant { amount, .. } => Some(*amount),
+                _ => None,
+            })
+            .fold(Fx::ZERO, |a, x| a + x)
+    })
 }
 
 /// What to buy toward a maker of `res`: its cheapest reachable maker, else the maker of

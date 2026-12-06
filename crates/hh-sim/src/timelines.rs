@@ -201,7 +201,8 @@ fn send_earth_tech(s: &mut Session, send: &Send) {
             let _ = s.apply(&Action::SetEarthTechTrack { track: t.clone(), on: true });
         }
     }
-    // (258: the players themselves pick "Pick one" branches, `agents::pick_branches`.)
+    // (The player picks "Pick one" branches itself: the generalist by its table, 272, others
+    // by `agents::pick_branches`, 258.)
     if s.state.saga.earth_tech.funnel != percent {
         // A percent off the funnel's step is refused at parse time (248).
         s.apply(&Action::SetEarthTechFunnel { percent }).expect("a percent in the funnel's steps");
@@ -423,8 +424,9 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     }
     let mut spec = live::spec(&player, &ideology).map_err(Fail::Usage)?;
     if send.is_some() && spec.starts_with("generalist") {
-        // The sending player saves for the Proving Grounds Charter first (248).
-        spec.push_str(if spec.contains(':') { ",charter=1" } else { ":charter=1" });
+        // The sending player saves for the Proving Grounds Charter first (248), and leaves
+        // the funnel and ticks to `--earth-tech` (`et=0`, 272: it sets its own otherwise).
+        spec.push_str(if spec.contains(':') { ",charter=1,et=0" } else { ":charter=1,et=0" });
     }
     let c = career_sending(&config, seed, &spec, want, max_ticks, send.clone()).map_err(Fail::Check)?;
     if json {

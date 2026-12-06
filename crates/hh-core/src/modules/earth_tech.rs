@@ -553,9 +553,7 @@ pub fn held_modifiers(r: &Rules, g: &GameState, key: &str, mut f: impl FnMut(&'s
 /// A held modifier's condition holds now (271).
 pub fn holds(r: &Rules, g: &GameState, w: &TechWhen) -> bool {
     match w {
-        TechWhen::BoredomAbove { share } => {
-            g.amount(super::economy::BOREDOM) > super::boredom::cap(r, g) * *share
-        }
+        TechWhen::BoredomAbove { share } => g.amount(super::economy::BOREDOM) > super::boredom::cap(r, g) * *share,
         TechWhen::ProjectCompleted { project } => super::projects::completed(g, project),
     }
 }

@@ -150,7 +150,11 @@ fn the_battle_is_lost_and_the_temporal_reset_wipes_what_the_ruling_lists() {
     g.career.adversaries.insert("speculators".into(), Default::default());
     g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("society".into(), f("22000"));
     r.advance(&mut g, 1);
-    assert_ne!(crate::modifiers::modifier(&r, &g, "promote_effectiveness_mult"), f("1"), "the Broadcast Tower's add-on");
+    assert_ne!(
+        crate::modifiers::modifier(&r, &g, "promote_effectiveness_mult"),
+        f("1"),
+        "the Broadcast Tower's add-on"
+    );
     g.saga.timeline.as_mut().unwrap().earth_tech_made = f("4000");
     reach_arrival(&r, &mut g);
     assert_eq!(g.saga.ended, 1, "no fleet: wave 1 wipes it out and Earth falls that day");

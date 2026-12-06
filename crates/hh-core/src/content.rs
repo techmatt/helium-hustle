@@ -700,37 +700,22 @@ pub enum TechEffect {
     },
     /// Each execution of `command` makes `value` more `resource` while held (271: Theorize's
     /// Insight; `programs::interpreter::flows`).
-    CommandOutputAdd {
-        command: String,
-        resource: String,
-        value: Fx,
-    },
+    CommandOutputAdd { command: String, resource: String, value: Fx },
     /// Every swarm scout alive makes `value` science a run day while held (271: Scout Study,
     /// `earth_tech::scout_science`).
-    SciencePerScout {
-        value: Fx,
-    },
+    SciencePerScout { value: Fx },
     /// Sets a career flag while held, as a project's flag reward does (`career::flag_set`).
-    Flag {
-        flag: String,
-    },
+    Flag { flag: String },
     /// Opens a warship type (a ship row of `configs/battle.json`) to Earth's production
     /// while held (232, `earth_tech::open_ships`).
-    Ship {
-        ship: String,
-    },
+    Ship { ship: String },
     /// One more Axiom of Cortex sector `sector` while held (268; typed by branch in 270,
     /// `earth_tech::axioms`).
-    Axiom {
-        sector: String,
-    },
+    Axiom { sector: String },
     /// Takes `amount` off the price step (`cost_scaling`) of every building the flat cuts
     /// reach (`economy::growth_cut_applies`) but those in `except`, while held (269,
     /// `earth_tech::growth_cut`).
-    BuildingGrowthCut {
-        amount: Fx,
-        except: Vec<String>,
-    },
+    BuildingGrowthCut { amount: Fx, except: Vec<String> },
 }
 
 /// When a held row's modifier applies (271).

@@ -1,0 +1,86 @@
+# The generalist (`agents/generalist.rs`)
+
+The default sim player (Matt, 2026-12-03; 221; [rulings/sim-players.md](rulings/sim-players.md)),
+split from [agents.md](agents.md) in 272: casual, medium and skilled are it at other looks, and
+the live autoplayer plays it in wasm (`live::spec`; its `acts=9` changes nothing for it).
+Heuristic: nothing searched or stored. Its **objective** is the main quest's next step read
+from the quest's condition (a building, a cargo, trade credits, a rank, a project). In Act 2,
+while the quest asks for nothing it can work on (2.3 Earth's Armada's fleet share, 2.4's wave),
+a run plays for rank 5 on its committed axis instead (272, below). At each look:
+
+- **Builds**, the first that applies (the full order: the module doc of
+  `generalist.rs`): the quest's building, or a science maker while that building waits on
+  research (272: 2.1's Proving Grounds behind its Charter, which becomes the focus research);
+  energy storage while the Mass Driver's pulse is past the energy cap (272: Batteries); the
+  bottleneck's cheapest maker (a resource consumed faster than made, the worst first: starve
+  nothing; not one cheaper bought, below); once its axis's tool command is open, a maker of
+  each input it lacks (Dream's He-3); a building that raises boredom's cap once boredom is
+  past half of it; the objective's line (a pad and its good's maker for a cargo; for a rank,
+  processors and labs while its Fund research is locked; for a project, a second processor);
+  the export line (not under a rank or a project, a table rule); pads and makers that keep
+  goods moving; then *a bit of everything*, the useful building of fastest payback (under a
+  rank, only within `payback` days; none under a project, nor the boredom-cap building). Each
+  target is resolved to what it needs first (energy; storage that can itself be bought, so a
+  Storage Depot priced past the regolith cap gives way to the Lava-Tube Vault, 272; a maker
+  over buying an input not made past what is eaten).
+- **Processors:** the granting building cheapest per processor granted, valued at the credit
+  command's credits a step a processor (272: the Superconductive Data Center's 3).
+- **The Mass Driver** (272): a segment's day is its cargo a day of the good it would carry at
+  the pads' price, so segments compete on payback once a good is made. It carries the good the
+  owned buildings make most of in credits (re-pointed when its good stops being made); its
+  draw and its pulse spread over a load count as use (starve nothing buys the good's makers
+  and energy).
+- **Buy or make** (272): an input whose cheapest maker's next copy is worth more than
+  `BUY_DAYS` of buying what it makes (the buy's credits plus a step of the credit command) is
+  bought, not made: the main program buys its shortfall over the next days (the Ice
+  Extractor's ×1.6).
+- **Research:** cheap research first, then the objective's (a rank's Fund research, then
+  its axis's tool's; the quest building's), then the table's, then the cheapest; in Act 2 the
+  Proving Grounds Charter first once a lab is owned (`charter`, on by default since 272).
+  Only research whose prerequisite is done this run counts (272: a row an earlier run
+  revealed, Grid Recalibration, waited for good and held the funnel shut); the main program
+  buys its other costs (titanium, regolith). While a rank is funded, no science is bought for research (idle credits still buy science
+  for Earth Tech while the funnel is open).
+- **Earth Tech** (272): each "Pick one" takes the table's part; the tracks ticked are the
+  first of the table's rows not yet reached (else the open passive track whose next row is
+  nearest) plus Fringe always (only what is sent grows it, and each row reached cuts the
+  swarm's intel, [rules/scouts.md](rules/scouts.md)). The funnel sends all science income to
+  Earth while no research waits (the labs reach it in `RESEARCH_REACH_DAYS`, the program would
+  buy its science, or it is the objective's; and it fits the science cap) and no project objective owes science; then
+  credits past twice the target's and a reserve buy science, which goes to Earth too.
+- **Idles a glutted maker** (249): one eating a material into goods all at their cap, with
+  no pad or Mass Driver room and no building eating them; it eats nothing in the
+  starve-nothing count.
+- **Programs:** loads for the goods on hand, a launch; buys of what the target is short
+  (a waiting pad's fuel first, 249; science last); the best credit command, then the table's
+  Introspect. For a rank, Fund takes `fund_share` percent of the processors, paused while it
+  saves for a processor. The axis's tool command (Dream, Theorize; 245) runs from `tool_at`%
+  of boredom's cap on a seat past main's and Fund's.
+- **Act 2's rank** (272): with a free objective in Act 2, a run plays as for a rank until its
+  committed axis reaches `ACT2_RANK` (5). A Nationalist rank adds to Earth concern a day
+  ([rules/scouts.md](rules/scouts.md)), which fills Earth's production from a later
+  timeline's first day, decades before the first scouts; any axis's rank adds Earth Tech
+  control. (272's read: timeline 2's credits nearly doubled and the arrival's first two waves
+  won on most seeds.)
+- **Projects:** the table's project while open (Fund waits) takes the excess, its credits
+  ahead of every building's; else the objective's, past what its target needs.
+- **Cortex:** points along the table's path; a Theorem when Axioms allow.
+- **Retires** when nothing has moved (buildings, research, projects, scores, science, Earth
+  Tech sent) for `stale_days`; labs and Fund move those most looks, so boredom ends most runs.
+
+**Special cases** (`generalist/cases.rs`; it names no building, command or research
+elsewhere, the Mass Driver's id aside, which is hh-core's `shipments::MASS_DRIVER`; `hh-sim
+agents` prints the table, each row with its why; a `Never` row, 248's Fuel Cells, is not
+bought even as a maker; `Pick` and `TrackFirst` rows steer Earth Tech, 272). Rows copied from
+the expert (222) are behaviors, never its counts or days, and frozen: nothing regenerated per
+rules revision (the players as a pair, [rulings/sim-players.md](rulings/sim-players.md)).
+
+**What it never buys, and why** (272's read): the Fusion Plant (a Solar Panel's energy is far
+cheaper and land doesn't bind), the Meditation Garden (it makes nothing and grants nothing,
+so no rule finds it useful), Fuel Cells (a `Never` row). Earth Tech's other projects (the
+Fringe Institute, AEGIS and the rest) are not funded (no row in the table); Artificial
+Cognition is, as quest 2.2's objective.
+
+**Readouts, not bars** (`hh-sim generalist`): per seed, the run and day of each Act 1 main
+quest; per tier, the Telescope by run 5 (the bar, Matt) on how many seeds. Act 2:
+`hh-sim timelines --timelines 3` (each timeline's arrival waves, credits and Earth Tech).

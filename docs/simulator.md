@@ -23,6 +23,10 @@ fall, or a win after the arrival's third wave) prints its years, runs, credits e
 investment per axis, a line per arrival wave (outcome, ships left, ticks, fingerprint), the
 fleet's ships and strength estimate at the arrival, the records after it, and (258) a `done:`
 line: the year each Act 2 quest and the Artificial Cognition project completed. About 7 s for 3 timelines on one thread (262).
+`--earth-tech P,N` sets the funnel and ticks itself, and the generalist then leaves them
+alone (`et=0`, 272). What the player moves at the arrival (272's read): Fringe's rows (each
+cuts the swarm's intel), Earth production's level through concern (the Nationalist's rank
+adds a day's concern) and Aerospace's ship rows; fleet strength otherwise follows the calendar.
 
 `battle arrival`: fleets through the arrival's waves by its rules (rank fixed, nothing built
 between; `--config` a trial config; `--per-wave` each type's ships left after each wave). On

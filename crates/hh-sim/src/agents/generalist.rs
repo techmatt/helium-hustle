@@ -1,41 +1,52 @@
 //! `generalist`: the default sim player (Matt, 2026-12-03; 221). A skilled idle-game
 //! player who doesn't know this game: it does okay, not great, and keeps doing okay when
 //! the rules move, with no search and nothing to regenerate. The rules it plays by, at
-//! each look, in order (docs/agents.md, *The generalist*):
+//! each look, in order (docs/generalist.md):
 //!
-//! 1. **Hands:** the pads' shared hand (`pick_cargo`, `hand_launch`).
+//! 0. **Objective:** the main quest's ask ([`aim`]); in Act 2, with a free one, rank
+//!    `ACT2_RANK` on the committed axis (272: a Nationalist rank adds Earth concern a day).
+//! 1. **Hands:** the pads' shared hand (`pick_cargo`, `hand_launch`); **Earth Tech**
+//!    ([`Generalist::earth_tech`], 272): the table's picks, the tracks ticked and the funnel.
 //! 2. **Research** ([`next_research`]): cheap research first (its science worth at most
-//!    `RESEARCH_FIRST` credits), then the objective's (a rank's Fund research), then the
-//!    table's rows, then the cheapest; it saves for that one rather than buying another.
+//!    `RESEARCH_FIRST` credits), then the objective's (a rank's Fund research; the quest
+//!    building's, 272), then the table's rows, then the cheapest; it saves for that one
+//!    rather than buying another. With `charter` (on by default), the Proving Grounds
+//!    Charter first once a lab is owned.
 //! 3. **What to buy next** (its target, [`Generalist::pick`]), the first that applies:
-//!    - the building the main quest asks for;
-//!    - **starve nothing:** the input whose makers cover the least of what owned buildings
-//!      and the programs eat (content rates), worst first, gets its cheapest maker;
+//!    - the building the main quest asks for, or a science maker while it waits on research;
+//!    - energy storage while the Mass Driver's pulse is past the energy cap (272);
+//!    - **starve nothing:** the input whose makers cover the least of what owned buildings,
+//!      the Mass Driver and the programs eat (content rates), worst first, gets its cheapest
+//!      maker, unless buying it beats making it ([`buy_instead`], 272);
 //!    - boredom past half its cap: a building that raises the cap (not under a project);
 //!    - the objective's line: a cargo quest's pad and its good's maker; a rank's second
 //!      processor, labs while its Fund research is locked, a third processor; a project's
-//!      second processor;
+//!      second processor (processors: the granting building cheapest per processor);
 //!    - the export line (a pad, a maker of what pads carry; none under a rank or a project
 //!      when the table says so); an unlocked credit command's missing input maker; a
 //!      project objective's cost makers; the table's make-once-shipping rows; an outlet
 //!      pad for a good at its cap; a pad's good's maker;
 //!    - **a bit of everything:** the useful building of fastest payback (its worth over
-//!      a day's gain), waiting while cheap research is bought; under a rank only within
-//!      `payback` days; none under a project.
+//!      a day's gain; a Mass Driver segment's day is its cargo at the pads' price, 272),
+//!      waiting while cheap research is bought; under a rank only within `payback` days;
+//!      none under a project.
 //!
 //!    The target gives way to energy when it would eat more than is spare, to a maker when
 //!    buying an input not made past what owned buildings eat would cost more than the
-//!    maker, and to storage when its price is past a cap. Bought while affordable (land
+//!    maker, and to storage when its price is past a cap (storage that fits under the caps:
+//!    the Lava-Tube Vault past the Depot ceiling, 272). Bought while affordable (land
 //!    first); short of a material a command buys, the main program buys it.
 //! 4. **Excess to the one objective:** past what the target needs, credits and goods
 //!    fund the table's project while it is open (its credits ahead of every building's),
 //!    else the main quest's project, and processors run Fund for a rank quest (paused
 //!    while saving for a processor or while the table's project is open).
 //!    **Glutted makers idle** ([`glutted`], 249): one eating a material into goods all at
-//!    their cap, with no pad room and no owned building eating them, is set inactive (and
-//!    eats nothing in the starve-nothing count) until one of its goods has somewhere to go.
+//!    their cap, with no pad or Mass Driver room and no owned building eating them, is set
+//!    inactive (and eats nothing in the starve-nothing count) until one of its goods has
+//!    somewhere to go. The Mass Driver carries the good made most in credits (272).
 //! 5. **Programs:** the main program loads and launches pads, buys what is short (a pad
-//!    half full or more waiting on fuel: its fuel first, 249), then
+//!    half full or more waiting on fuel: its fuel first, 249; an input cheaper bought, 272;
+//!    with the funnel all to Earth, idle credits' science, 272), then
 //!    runs the best credit command (the table's earner first under a project), then the
 //!    table's Introspect once it is open (its share against the earner's steps, rounded
 //!    down: 3 beside 10 at 25%); a second runs Fund while a rank is the objective; a third
@@ -49,16 +60,17 @@
 //!    (a split's part named after `#`, else its first), after learning the first Grand
 //!    Theorem its free Axioms buy.
 //! 7. **Retirement:** once nothing has moved (buildings, research, project progress,
-//!    ideology scores, science on hand) for `stale_days`. Labs and Fund move those most
-//!    looks, so in practice boredom ends most runs.
+//!    ideology scores, science on hand, Earth Tech sent) for `stale_days`. Labs and Fund
+//!    move those most looks, so in practice boredom ends most runs.
 //!
 //! It reads the view, and content for what rows do. No building, command or research is
-//! named outside `cases.rs`.
+//! named outside `cases.rs` (the Mass Driver aside: hh-core's `shipments::MASS_DRIVER`).
 //! Integers and `Fx` only, so it plays alike natively and in wasm.
 
 use std::collections::BTreeMap;
 
 use hh_core::content::{content, BuildingEffect, Condition};
+use hh_core::modules::shipments::MASS_DRIVER;
 use hh_core::state::Entry;
 use hh_core::view::BuildingView;
 use hh_core::{Action, Fx, View};
@@ -70,6 +82,9 @@ pub mod cases;
 mod view;
 use view::*;
 
+/// The knobs a generalist spec may carry. `acts` is accepted and ignored: the live
+/// autoplayer's spec appends `acts=9` to every tier (`live::spec`), and the generalist plays
+/// every act alike.
 pub const KNOBS: &[&str] = &[
     "commit",
     "min_gap",
@@ -82,6 +97,7 @@ pub const KNOBS: &[&str] = &[
     "tool_procs",
     "acts",
     "charter",
+    "et",
 ];
 
 /// The main program's slot, the Fund program's and the boredom tool's.
@@ -107,6 +123,21 @@ const UNPRICED: i64 = 20;
 /// Of an input's makers, the percent of its use they must cover before the input is
 /// not a bottleneck (strategy).
 const COVER: i64 = 100;
+/// An input whose next maker is worth more than this many days of buying what it makes is
+/// bought, not made (strategy, 272).
+const BUY_DAYS: i64 = 150;
+/// Days of an input's shortfall a buy line covers at once (strategy, 272).
+const BUY_COVER_DAYS: i64 = 10;
+/// Credits kept on hand before idle credits buy science for Earth Tech, and the most
+/// science one look's line buys (strategy, 272).
+const IDLE_RESERVE: i64 = 1000;
+const MAX_SEND: i64 = 200;
+/// The rank on the committed axis an Act 2 run plays for when the main quest asks nothing
+/// it can work on (strategy, 272: a Nationalist rank raises Earth concern a day).
+const ACT2_RANK: i64 = 5;
+/// Research whose science is past what is on hand plus this many days of the labs' output
+/// leaves the funnel open to Earth Tech (strategy, 272).
+const RESEARCH_REACH_DAYS: i64 = 100;
 
 /// What the main quest asks for, read from its content condition.
 #[derive(Debug, Clone, PartialEq)]
@@ -131,8 +162,12 @@ pub struct Generalist {
     tool_at: i64,
     /// The most processors the tool command takes.
     tool_procs: u32,
-    /// Saves science for the Proving Grounds Charter first (`charter=1`, 248).
+    /// Saves science for the Proving Grounds Charter first (`charter=1`, 248; on by default
+    /// since 272, `charter=0` off).
     charter: bool,
+    /// Sets the Earth Tech funnel and ticks itself (`et=1`, the default, 272); `et=0` only
+    /// takes the picks and leaves the funnel and ticks to the caller (`timelines --earth-tech`).
+    et: bool,
     income: Income,
     run: u32,
     /// The run day the progress signature last changed, and the signature.
@@ -145,6 +180,15 @@ pub struct Generalist {
     note: String,
     /// What the pads sell each good for, a unit (the config's base values, read once).
     prices: BTreeMap<String, Fx>,
+    /// The Mass Driver's numbers (271; the shipments config, read once): cargo a segment
+    /// loads a day, before modifiers (its pulse and load come from the view).
+    driver: Driver,
+}
+
+/// The Mass Driver as the generalist plans for it (272), from the shipments config.
+#[derive(Clone, Copy, Default)]
+pub(super) struct Driver {
+    pub per_segment: Fx,
 }
 
 impl Generalist {
@@ -160,7 +204,8 @@ impl Generalist {
             fund_share: k.get("fund_share", 50).clamp(0, 100),
             tool_at: k.get("tool_at", 33).clamp(0, 100),
             tool_procs: k.get("tool_procs", 1).clamp(0, 64) as u32,
-            charter: k.get("charter", 0) > 0,
+            charter: k.get("charter", 1) > 0,
+            et: k.get("et", 1) > 0,
             income: Income::default(),
             run: 0,
             moved: (0, Vec::new()),
@@ -169,12 +214,18 @@ impl Generalist {
             gap: 1,
             note: String::new(),
             prices: BTreeMap::new(),
+            driver: Driver::default(),
         }
     }
 
     /// The research the objective needs: a rank's Fund command's, then (once that is done)
     /// its axis's tool command's (245).
     fn focus(&self, v: &View) -> Option<&'static str> {
+        // The quest's building behind research (272: 2.1's Proving Grounds behind its
+        // Charter): that research.
+        if let Aim::Build(id) = &self.aim {
+            return building_research(v, id);
+        }
         if self.aim != Aim::Rank {
             return None;
         }
@@ -211,7 +262,7 @@ impl Generalist {
     }
 
     /// Buys the next research ([`next_research`]) while it can; with `charter` (248: `hh-sim
-    /// timelines --earth-tech`'s player, who keeps Proving Grounds; strategy, not a rule),
+    /// timelines --earth-tech`'s player; on by default since 272; strategy, not a rule),
     /// the Earth Tech maker's charter first while it shows and a science maker is owned,
     /// saving for it (before one, saving starves the science that pays for it).
     fn research(p: &mut Player, focus: Option<&str>, charter: bool) -> bool {
@@ -264,13 +315,48 @@ impl Generalist {
             };
             g += *x * unit;
         }
+        // A Mass Driver segment (272): its cargo a day of the good it carries, at the pads'
+        // price, once a good it could carry is made.
+        if b.id == MASS_DRIVER {
+            if let Some(good) = self.driver_good(v) {
+                g += self.driver.per_segment * self.prices.get(&good).copied().unwrap_or(Fx::ZERO);
+            }
+        }
         if grants(b.id) {
-            g += earner(v)
+            // A step a processor it grants (272: the Superconductive Data Center's 3 were
+            // valued as one).
+            let step = earner(v)
                 .and_then(|e| content().command(e))
                 .and_then(|c| c.produces.get("credits").copied())
                 .unwrap_or(Fx::ZERO);
+            g += step * granted(b.id);
         }
         g
+    }
+
+    /// The good the Mass Driver should carry (272): of the goods a pad may take now, the one
+    /// its owned buildings make most of a day, in credits at the pads' price (idle copies
+    /// count: a glutted maker's good is what the driver is for).
+    fn driver_good(&self, v: &View) -> Option<String> {
+        v.pad_goods
+            .iter()
+            .map(|g| (g, makes_a_day(v, g) * self.prices.get(g).copied().unwrap_or(Fx::ZERO)))
+            .filter(|(_, x)| *x > Fx::ZERO)
+            .max_by_key(|(_, x)| *x)
+            .map(|(g, _)| g.clone())
+    }
+
+    /// Points the Mass Driver at [`Self::driver_good`] when it carries none or a good no
+    /// longer made (272).
+    fn steer_driver(&self, p: &mut Player) {
+        let v = p.view();
+        let Some(d) = &v.mass_driver else { return };
+        let Some(best) = self.driver_good(v) else { return };
+        let keep =
+            d.good.as_deref().is_some_and(|g| v.pad_goods.iter().any(|x| x == g) && makes_a_day(v, g) > Fx::ZERO);
+        if !keep {
+            let _ = p.apply(&Action::SetMassDriverGood { good: Some(best) });
+        }
     }
 
     /// What grants processors (or the maker of what it lacks): while fewer than `upto`
@@ -280,7 +366,8 @@ impl Generalist {
             .buildings
             .iter()
             .filter(|b| b.unlocked && !b.at_limit && grants(b.id))
-            .min_by_key(|b| Self::worth(v, b))?;
+            // (Per processor granted, 272: the Superconductive Data Center's 3.)
+            .min_by_key(|b| Self::worth(v, b) / granted(b.id).max(Fx::ONE))?;
         let reach = self.income.rate.mul_int(self.patience as i64) + amount(v, "credits");
         if v.processors >= upto && (upto < RANK_PROCESSORS || Self::worth(v, b) > reach) {
             return None;
@@ -298,6 +385,21 @@ impl Generalist {
         if let Aim::Build(id) = aim {
             if v.building(id).is_some_and(|b| b.unlocked && !b.at_limit) {
                 return Some((id.clone(), "the quest's building"));
+            }
+            // Behind research (272): a science maker first, as a rank's research.
+            if building_research(v, id).is_some() && !owns_maker(v, "science") {
+                if let Some(m) = chain_maker(v, "science") {
+                    return Some((m, "the quest's research"));
+                }
+            }
+        }
+        // The Mass Driver's pulse (272): an energy cap under it never launches, so energy
+        // storage comes first (Batteries).
+        if let Some(d) = &v.mass_driver {
+            if cap(v, "energy").is_some_and(|c| c < d.energy) {
+                if let Some(s) = cheapest_store(v, "energy") {
+                    return Some((s, "the Mass Driver's pulse"));
+                }
             }
         }
         if let Some(res) = bottleneck(v) {
@@ -429,7 +531,8 @@ impl Generalist {
         // A bit of everything: the useful building of fastest payback (its worth over what a
         // day of it makes, [`Self::gain`]). Under a rank only one that pays itself back
         // within `payback` days; under a project none (it held the project's credits and
-        // goods for buildings the run then never needed).
+        // goods for buildings the run then never needed; 272 tried a maker of the project's
+        // slowest material, and Artificial Cognition came later and timeline 2 earned less).
         if matches!(aim, Aim::Project(_)) {
             return None;
         }
@@ -481,12 +584,7 @@ impl Generalist {
         let science_hold = if first.is_some() {
             Fx::ZERO
         } else {
-            v.research
-                .iter()
-                .filter(|r| r.visible && !r.done && super::buys_research(r.id) && !roles::only_a_flag(r.id))
-                .map(|r| r.cost)
-                .min()
-                .unwrap_or(Fx::ZERO)
+            v.research.iter().filter(|r| researchable(v, r)).map(|r| r.cost).min().unwrap_or(Fx::ZERO)
         };
         let mut acts = Vec::new();
         for x in v.projects.iter().filter(|x| x.unlocked && !x.completed) {
@@ -515,6 +613,20 @@ impl Generalist {
         for a in acts {
             let _ = p.apply(&a);
         }
+    }
+
+    /// Whether the main program buys science for the next research, of science `cost`:
+    /// never while a rank is funded (Fund's credits come first); else when it is the
+    /// objective's, when it is cheap ([`research_first`]), or when what is short costs at most
+    /// a quarter of the credits on hand.
+    fn buys_science_for(&self, v: &View, aim: &Aim, cost: Fx) -> bool {
+        if *aim == Aim::Rank && command_unlocked(v, roles::fund(self.axis)) {
+            return false;
+        }
+        let focus = self.focus(v);
+        next_research(v, focus).is_some_and(|(id, _)| Some(id) == focus)
+            || research_first(v, focus).is_some()
+            || (cost - amount(v, "science")).mul_int(4) * unit_price("science") <= amount(v, "credits")
     }
 
     /// Writes the main program and, for a rank, the Fund program; seats processors.
@@ -562,6 +674,19 @@ impl Generalist {
                 }
             }
         }
+        // An input made short of its use and cheaper bought than made (272): the shortfall
+        // over the next days.
+        // (Not the Mass Driver's cargo: bought dear to sell cheap.)
+        let carried = v.mass_driver.as_ref().and_then(|d| d.good.as_deref().map(|g| (g, d.per_day)));
+        for (res, (supply, used)) in flows(v) {
+            let used = match carried {
+                Some((g, n)) if g == res => used - n,
+                _ => used,
+            };
+            if res != "energy" && used > supply && buy_instead(v, res) {
+                want(res, (used - supply).mul_int(BUY_COVER_DAYS));
+            }
+        }
         for (res, n) in cases::stocks() {
             let asked = v.buildings.iter().any(|b| b.unlocked && b.cost.contains_key(res));
             if asked && !owns_maker(v, res) {
@@ -577,21 +702,35 @@ impl Generalist {
         // Science for the cheapest research waiting on it.
         // (Cheap research always; dearer only when what is short costs at most a quarter of
         // the credits on hand.)
-        // (None bought while a rank is being funded: Fund's credits come first.)
-        let funding_rank = *aim == Aim::Rank && command_unlocked(v, roles::fund(self.axis));
+        // (None bought for research while a rank is being funded: Fund's credits come first.
+        // The idle-credits send below is not research's and still runs.)
+        if let Some(c) = cheapest_research(v, self.focus(v)).filter(|c| self.buys_science_for(v, aim, *c)) {
+            want("science", c);
+        }
+        // The next research's other costs (Grid Recalibration's titanium, 272: a player that
+        // made none waited on it for good, the funnel shut behind it).
         let focus = self.focus(v);
-        if let Some(c) = cheapest_research(v, focus).filter(|_| !funding_rank) {
-            let focused = next_research(v, focus).is_some_and(|(id, _)| Some(id) == focus);
-            if focused
-                || research_first(v, focus).is_some()
-                || (c - amount(v, "science")).mul_int(4) * unit_price("science") <= amount(v, "credits")
-            {
-                want("science", c);
+        if let Some(r) = next_research(v, focus).and_then(|(id, _)| v.research.iter().find(|r| r.id == id)) {
+            for (res, n) in &r.also {
+                want(res, *n);
             }
         }
         // Bought while credits cover the shortfall, within the store's cap.
         // (From what is past the target's own credits.)
         let held = held_credits(v, target);
+        // Idle credits to Earth (272): with the whole funnel to Earth Tech, science bought
+        // from credits past twice the target's and a reserve goes to the ticked tracks
+        // (Fringe's rows cut the swarm's intel), half the idle a look, at most `MAX_SEND`.
+        // (The line's steps crowd the earner's while it runs; capping it at 20 read worse,
+        // 272: Earth Tech's rows pay more than the credits lost.)
+        let sending = self.et && v.earth_tech.as_ref().is_some_and(|e| e.funnel == 100);
+        let idle = amount(v, "credits") - held.mul_int(2) - Fx::from_int(IDLE_RESERVE);
+        if sending && idle > Fx::ZERO {
+            let n = (idle / Fx::from_int(2)).floor_int() / unit_price("science").floor_int().max(1);
+            if n > 0 {
+                want("science", amount(v, "science") + Fx::from_int(n.min(MAX_SEND)));
+            }
+        }
         let mut credits = amount(v, "credits");
         // A waiting pad's fuel first (249: it pays a launch, many times its price; behind a
         // Storage Depot's regolith, which the refineries ate as fast as it was bought, run 6
@@ -727,6 +866,91 @@ impl Generalist {
         }
     }
 
+    /// Earth Tech (272): each "Pick one" the table's part (else the first); the tracks
+    /// ticked: the first of the table's rows not yet reached ([`cases::track_first`]), else
+    /// the open passive track whose next row is nearest, plus Fringe always (only what is
+    /// sent grows it, and its rows cut the swarm's intel); and the funnel: all science income to
+    /// Earth while no research waits and the objective's project asks no science, else none.
+    fn earth_tech(&self, p: &mut Player, aim: &Aim) {
+        let c = content();
+        let picks: Vec<Action> = c
+            .earth_tech
+            .iter()
+            .filter(|t| hh_core::modules::earth_tech::waiting(&p.session().state, t))
+            .filter_map(|t| {
+                let parts: Vec<&str> = t.parts.iter().flatten().map(|x| x.id.as_str()).collect();
+                let part = cases::pick(&t.id).filter(|x| parts.contains(x)).or(parts.first().copied())?;
+                Some(Action::EarthTechPick { upgrade: t.id.clone(), part: part.to_string() })
+            })
+            .collect();
+        for a in picks {
+            let _ = p.apply(&a);
+        }
+        if !self.et {
+            return;
+        }
+        let v = p.view();
+        let Some(et) = &v.earth_tech else { return };
+        let open = |id: &str| et.tracks.iter().find(|t| t.id == id && t.locked.is_none());
+        let reached = |row: &str| {
+            et.tracks.iter().flat_map(|t| t.upgrades.iter()).find(|u| u.id == row).is_none_or(|u| u.reached)
+        };
+        let track_of = |row: &str| c.earth_tech.iter().find(|t| t.id == row).map(|t| t.track.as_str());
+        let firsts: Vec<&str> =
+            cases::track_first().filter(|r| !reached(r)).filter_map(track_of).filter(|t| open(t).is_some()).collect();
+        let mut want: Vec<&str> = Vec::new();
+        // The first table row on a passive track, else the nearest next row's track.
+        let passive = firsts.iter().copied().find(|t| open(t).is_some_and(|x| x.passive)).or_else(|| {
+            et.tracks
+                .iter()
+                .filter(|t| t.locked.is_none() && t.passive)
+                .filter_map(|t| {
+                    let next = t.upgrades.iter().filter(|u| !u.reached).map(|u| u.threshold).min()?;
+                    Some((t.id, next - t.points))
+                })
+                .min_by_key(|(_, gap)| *gap)
+                .map(|(id, _)| id)
+        });
+        want.extend(passive);
+        // A track with no passive growth (Fringe) grows only from what is sent: always
+        // ticked (its lever cuts the swarm's intel a row reached: 272's seed 6 lost a wave-1
+        // win when Fringe stopped at its first row).
+        want.extend(et.tracks.iter().filter(|t| t.locked.is_none() && !t.passive).map(|t| t.id));
+        let ticks: Vec<Action> = et
+            .tracks
+            .iter()
+            .filter(|t| t.locked.is_none() && t.ticked != want.contains(&t.id))
+            .map(|t| Action::SetEarthTechTrack { track: t.id.to_string(), on: !t.ticked })
+            .collect();
+        // The funnel: none while research waits on science or the objective's project still
+        // asks for science.
+        // (Research waits when the labs make its science within [`RESEARCH_REACH_DAYS`], when
+        // the main program would buy its science ([`Self::buys_science_for`]), or when it is
+        // the objective's own (2.1's Proving Grounds Charter, before any lab). Any research
+        // left open held the funnel shut for good; the funnel open over cheap research
+        // starved the first research.)
+        let reach = amount(v, "science") + made_a_day(v, "science").mul_int(RESEARCH_REACH_DAYS);
+        let focus = self.focus(v);
+        let fits = |cost: Fx| cap(v, "science").is_none_or(|c| cost <= c);
+        let research_waits = next_research(v, focus).is_some_and(|(id, cost)| {
+            fits(cost) && (cost <= reach || Some(id) == focus || self.buys_science_for(v, aim, cost))
+        });
+        let project_science = match aim {
+            Aim::Project(id) => v.projects.iter().any(|x| {
+                x.id == *id
+                    && x.costs
+                        .get("science")
+                        .is_some_and(|n| x.progress.get("science").copied().unwrap_or(Fx::ZERO) < *n)
+            }),
+            _ => false,
+        };
+        let percent = if research_waits || project_science { 0 } else { 100 };
+        let funnel = (et.funnel != percent).then_some(Action::SetEarthTechFunnel { percent });
+        for a in ticks.into_iter().chain(funnel) {
+            let _ = p.apply(&a);
+        }
+    }
+
     /// Free talent points along the table's path ([`cases::cortex_path`]), then the first
     /// Grand Theorem its free Axioms pay for.
     fn cortex(p: &mut Player) {
@@ -767,6 +991,8 @@ impl Generalist {
         s.extend(v.projects.iter().map(|x| x.progress.values().map(|f| f.floor_int()).sum::<i64>()));
         s.extend(v.ideology.iter().map(|a| a.score.floor_int()));
         s.push(amount(v, "science").floor_int() / 10);
+        // (Science sent to Earth moves the run as science on hand did: 272's funnel.)
+        s.push(v.earth_tech.as_ref().map_or(0, |e| e.made.floor_int() / 10));
         s
     }
 }
@@ -776,6 +1002,9 @@ impl Agent for Generalist {
         if self.prices.is_empty() {
             self.prices =
                 p.session().rules.config.module("shipments").map(|m| m.fx_map("base_values")).unwrap_or_default();
+            if let Some(m) = p.session().rules.config.module("shipments") {
+                self.driver = Driver { per_segment: m.fx("driver_cargo_per_segment") };
+            }
         }
         let v = p.view();
         self.income.read(v);
@@ -785,9 +1014,16 @@ impl Agent for Generalist {
         }
         super::pick_cargo(p);
         super::hand_launch(p);
-        super::pick_branches(p);
         self.aim = aim(p.view());
+        {
+            let v = p.view();
+            let rank = v.ideology.iter().find(|a| a.axis == self.axis).map_or(0, |a| a.rank);
+            if self.aim == Aim::Free && v.earth_tech.is_some() && rank < ACT2_RANK {
+                self.aim = Aim::Rank;
+            }
+        }
         let aim = self.aim.clone();
+        self.earth_tech(p, &aim);
         let focus = self.focus(p.view());
         Self::research(p, focus, self.charter);
         let target = self.build(p, &aim);
@@ -795,6 +1031,7 @@ impl Agent for Generalist {
             self.note = format!("{aim:?}: funding");
         }
         super::pick_cargo(p);
+        self.steer_driver(p);
         Self::idle_makers(p);
         self.fund_project(p, &aim, target.as_deref());
         self.programs(p, &aim, target.as_deref());

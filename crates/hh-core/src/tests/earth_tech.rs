@@ -670,7 +670,9 @@ fn the_grid_keeps_matts_row_rulings() {
         assert!(pairs.iter().any(|p| !p.contains(&k)), "row {k}: never a whole empty column");
     }
     // The rows Matt's grid removed (271) are gone.
-    for id in ["heavy_pad", "fire_control", "quiet_mind", "industrial_policy", "orbital_foundry", "placeholder_fringe_2"] {
+    for id in
+        ["heavy_pad", "fire_control", "quiet_mind", "industrial_policy", "orbital_foundry", "placeholder_fringe_2"]
+    {
         assert!(c.earth_tech(id).is_none(), "{id}");
     }
     assert_eq!(c.earth_tech("mass_driver_tech").unwrap().track, "space");
@@ -813,6 +815,7 @@ fn each_tracks_next_row_shows_its_name() {
         }
     }
     // 271: Artificial Cognition (Society row 2, the Earth Tech tutorial) is the one flagged.
-    let shown: Vec<_> = crate::content::content().earth_tech.iter().filter(|u| u.shown).map(|u| u.id.as_str()).collect();
+    let shown: Vec<_> =
+        crate::content::content().earth_tech.iter().filter(|u| u.shown).map(|u| u.id.as_str()).collect();
     assert_eq!(shown, ["artificial_cognition_tech"]);
 }

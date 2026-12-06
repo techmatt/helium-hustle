@@ -214,7 +214,12 @@ mod tests {
         // Energy since 271: the Fusion Plant's price includes its ignition energy.
         assert_eq!(
             input_bridges(),
-            vec![("energy", "buy_power"), ("titanium", "buy_titanium"), ("regolith", "buy_regolith"), ("ice", "buy_ice")]
+            vec![
+                ("energy", "buy_power"),
+                ("titanium", "buy_titanium"),
+                ("regolith", "buy_regolith"),
+                ("ice", "buy_ice")
+            ]
         );
         assert_eq!((maker("science"), maker("he3")), ("research_lab", "refinery"));
         assert_eq!(earth_tech_charter(), "proving_grounds_charter");

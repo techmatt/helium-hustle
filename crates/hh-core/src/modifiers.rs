@@ -153,7 +153,7 @@ fn each_source(r: &Rules, g: &GameState, key: &str, mut f: impl FnMut(Source, Fx
             }
         }
     }
-    crate::modules::earth_tech::held_modifiers(r, g, key,|id, x| f(Source::EarthTech(id), x));
+    crate::modules::earth_tech::held_modifiers(r, g, key, |id, x| f(Source::EarthTech(id), x));
     crate::modules::earth_tech::lever_sources(g, key, |track, x| {
         f(Source::TrackLever(track, crate::modules::earth_tech::rows_reached(g, track)), x)
     });

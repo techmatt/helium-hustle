@@ -35,6 +35,11 @@ pub enum Case {
     /// Spend free talent points along `path`, in order: the first node not at full rank
     /// gets the next point (a split socket its first part).
     Cortex { path: &'static [&'static str], why: &'static str },
+    /// Earth Tech's "Pick one" `upgrade`: take `part` (272; else the first part).
+    Pick { upgrade: &'static str, part: &'static str, why: &'static str },
+    /// Earth Tech: tick the track of row `upgrade` until it is reached, rows in table order,
+    /// ahead of the nearest next row (272).
+    TrackFirst { upgrade: &'static str, why: &'static str },
 }
 
 /// The behaviors a [`Case::Rule`] row switches on.
@@ -58,7 +63,14 @@ pub const CASES: &[Case] = &[
     Case::Research { id: "liquid_cooling", why: "opens Run Simulations, the table's earner" },
     Case::Rule { rule: Rule::NoExportForRankOrProject, why: "the expert's rank and Telescope runs sell compute and never ship: a pad, its goods' makers, fuel and land cost more than they pay back in one run" },
     Case::Introspect { command: "introspect", share: 25, why: "Insight is kept across retirements and earns talent points: about a quarter of the earning steps (3 beside the earner's 10), the rest still earn" },
-    Case::Cortex { path: &["rhetoric-income", "rhetoric-prices", "rhetoric-ranks#1", "rhetoric-x", "rhetoric-decay", "rhetoric-cloud", "rhetoric-fund", "rhetoric-promote", "logic-root", "logic-rational", "logic-introspect#0", "logic-science", "logic-simulate", "logic-x", "logic-research", "logic-contrib", "logic-memory", "logistics-steady", "logistics-head", "logistics-gather", "logistics-power#0", "logistics-stock#1", "logistics-overclock", "logistics-buy", "logistics-x", "logistics-pads", "logistics-titanium", "serenity-cap", "serenity-humanist", "serenity-dream", "serenity-calm#0", "serenity-retire", "serenity-introspect", "serenity-x", "serenity-sleep#0", "serenity-attention", "vigilance-nationalist", "vigilance-attention", "vigilance-profile", "vigilance-intel", "vigilance-x", "vigilance-titanium", "vigilance-concern", "vigilance-fund", "bridge-serenity-logistics", "bridge-logistics-logic", "bridge-logic-rhetoric", "bridge-rhetoric-vigilance", "bridge-vigilance-serenity"], why: "Rhetoric first (its credits a day and sale prices), then Logic, Logistics, Serenity and Vigilance, each whole sector in turn (a split's part after `#`), the bridges last; a Grand Theorem whenever its Axioms are free. 266's search of five sector orders (3 seeds, 3 timelines): Rhetoric first made about twice the Earth Tech in timeline 3, fleet strength level" },];
+    Case::Cortex { path: &["rhetoric-income", "rhetoric-prices", "rhetoric-ranks#1", "rhetoric-x", "rhetoric-decay", "rhetoric-cloud", "rhetoric-fund", "rhetoric-promote", "logic-root", "logic-rational", "logic-introspect#0", "logic-science", "logic-simulate", "logic-x", "logic-research", "logic-contrib", "logic-memory", "logistics-steady", "logistics-head", "logistics-gather", "logistics-power#0", "logistics-stock#1", "logistics-overclock", "logistics-buy", "logistics-x", "logistics-pads", "logistics-titanium", "serenity-cap", "serenity-humanist", "serenity-dream", "serenity-calm#0", "serenity-retire", "serenity-introspect", "serenity-x", "serenity-sleep#0", "serenity-attention", "vigilance-nationalist", "vigilance-attention", "vigilance-profile", "vigilance-intel", "vigilance-x", "vigilance-titanium", "vigilance-concern", "vigilance-fund", "bridge-serenity-logistics", "bridge-logistics-logic", "bridge-logic-rhetoric", "bridge-rhetoric-vigilance", "bridge-vigilance-serenity"], why: "Rhetoric first (its credits a day and sale prices), then Logic, Logistics, Serenity and Vigilance, each whole sector in turn (a split's part after `#`), the bridges last; a Grand Theorem whenever its Axioms are free. 266's search of five sector orders (3 seeds, 3 timelines): Rhetoric first made about twice the Earth Tech in timeline 3, fleet strength level" },
+    Case::Pick { upgrade: "fringe_first", part: "fringe_dividends", why: "credits +10% at once, where the Fringe Institute is a global project the generalist never funds" },
+    Case::Pick { upgrade: "industry_cooling", part: "superconductive_data_center_tech", why: "processors are the earner's seats: 3 a Data Center, where Ice Extractors +25% saves a few credits of ice a day" },
+    Case::Pick { upgrade: "space_launch", part: "heavy_lift", why: "a Load fills twice the cargo, so fewer program steps load the pads; Batteries cover the Mass Driver's full pulse" },
+    Case::TrackFirst { upgrade: "fringe_first", why: "Fringe grows only from what is sent, and its first row (credits +10%) is the cheapest row in the grid" },
+    Case::TrackFirst { upgrade: "artificial_cognition_tech", why: "opens Artificial Cognition, the quest's project, whose completion opens the Cortex" },
+    Case::TrackFirst { upgrade: "mass_driver_tech", why: "opens the Mass Driver, an outlet for goods with no pad, propellant or Load" },
+];
 
 /// The stocks the table keeps: (resource, at least).
 pub fn stocks() -> impl Iterator<Item = (&'static str, i64)> {
@@ -124,6 +136,22 @@ pub fn cortex_path() -> &'static [&'static str] {
         .unwrap_or(&[])
 }
 
+/// The part the table takes for Earth Tech's "Pick one" `upgrade`, if it names one.
+pub fn pick(upgrade: &str) -> Option<&'static str> {
+    CASES.iter().find_map(|c| match c {
+        Case::Pick { upgrade: u, part, .. } if *u == upgrade => Some(*part),
+        _ => None,
+    })
+}
+
+/// The Earth Tech rows the table reaches first, in order.
+pub fn track_first() -> impl Iterator<Item = &'static str> {
+    CASES.iter().filter_map(|c| match c {
+        Case::TrackFirst { upgrade, .. } => Some(*upgrade),
+        _ => None,
+    })
+}
+
 /// Whether the bit of everything skips `building`.
 pub fn skipped(building: &str) -> bool {
     never(building) || CASES.iter().any(|c| matches!(c, Case::Skip { building: b, .. } if *b == building))
@@ -134,7 +162,7 @@ pub fn never(building: &str) -> bool {
     CASES.iter().any(|c| matches!(c, Case::Never { building: b, .. } if *b == building))
 }
 
-/// The table as text, a row a line (`hh-sim agents`, docs/agents.md).
+/// The table as text, a row a line (`hh-sim agents`, docs/generalist.md).
 pub fn table() -> String {
     CASES
         .iter()
@@ -151,6 +179,8 @@ pub fn table() -> String {
                 format!("run {command} for {share}% of the earning steps (rounded down): {why}")
             }
             Case::Cortex { path, why } => format!("cortex points along {}: {why}", path.join(", ")),
+            Case::Pick { upgrade, part, why } => format!("pick {part} at {upgrade}: {why}"),
+            Case::TrackFirst { upgrade, why } => format!("reach {upgrade} first: {why}"),
         })
         .collect::<Vec<_>>()
         .join("\n")
@@ -178,6 +208,13 @@ mod tests {
                 super::Case::Introspect { command, .. } => assert!(c.command(command).is_some(), "{command}"),
                 super::Case::Cortex { path, .. } => {
                     assert!(path.iter().all(|n| c.cortex.node(n.split('#').next().unwrap()).is_some()), "{path:?}")
+                }
+                super::Case::Pick { upgrade, part, .. } => assert!(
+                    c.earth_tech.iter().any(|t| t.id == *upgrade && t.parts.iter().flatten().any(|p| p.id == *part)),
+                    "{upgrade}/{part}"
+                ),
+                super::Case::TrackFirst { upgrade, .. } => {
+                    assert!(c.earth_tech.iter().any(|t| t.id == *upgrade), "{upgrade}")
                 }
             }
         }

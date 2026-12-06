@@ -106,46 +106,9 @@ sets `set pads he3 up to 1`.
 
 ## The generalist (`generalist.rs`)
 
-The default player (Matt, 2026-12-03; 221; [rulings/sim-players.md](rulings/sim-players.md)):
-casual, medium and skilled are it at other looks. Heuristic: nothing searched or stored.
-Its **objective** is the main quest's next
-step read from the quest's condition (a building, a cargo, trade credits, a rank, a
-project). At each look:
-
-- **Builds**, the first that applies (the full order: the module doc of
-  `generalist.rs`): the quest's building; the bottleneck's cheapest maker (a resource
-  consumed faster than made, the worst first: starve nothing); once its axis's tool command
-  is open, a maker of each input it lacks (Dream's He-3); a building that raises
-  boredom's cap once boredom is past half of it; the objective's line (a pad and its good's
-  maker for a cargo; for a rank, processors and labs while its Fund research is locked;
-  for a project, a second processor); the export line (not under a rank or a project,
-  a table rule); pads and makers that keep goods moving; then *a bit of everything*,
-  the useful building of fastest payback (under a rank, only within `payback` days; none
-  under a project, nor the boredom-cap building). Each target is resolved to what it needs first (energy, storage, a maker
-  over buying an input not made past what is eaten).
-- **Research:** cheap research first, then the objective's (a rank's Fund research, then
-  its axis's tool's), then
-  the table's, then the cheapest. While a rank is funded, no science is bought with credits.
-- **Idles a glutted maker** (249): one eating a material into goods all at their cap, with
-  no pad room and no building eating them; it eats nothing in the starve-nothing count.
-- **Programs:** loads for the goods on hand, a launch; buys of what the target is short
-  (a waiting pad's fuel first, 249; science last); the best credit command, then the table's Introspect. For a rank, Fund takes `fund_share` percent of
-  the processors, paused while it saves for a processor. The axis's tool command (Dream,
-  Theorize; 245) runs from `tool_at`% of boredom's cap on a seat past main's and Fund's.
-- **Projects:** the table's project while open (Fund waits) takes the excess, its credits
-  ahead of every building's; else the objective's, past what its target needs.
-- **Cortex:** points along the table's path; a Theorem when Axioms allow.
-- **Retires** when nothing has moved (buildings, research, projects, scores, science) for
-  `stale_days`; labs and Fund move those most looks, so boredom ends most runs.
-
-**Special cases** (`generalist/cases.rs`; it names no building, command or research
-elsewhere; `hh-sim agents` prints the table, each row with its why; a `Never` row, 248's
-Fuel Cells, is not bought even as a maker). Rows copied from the
-expert (222) are behaviors, never its counts or days, and frozen: nothing regenerated per
-rules revision (the players as a pair, [rulings/sim-players.md](rulings/sim-players.md)).
-
-**Readouts, not bars** (`hh-sim generalist`): per seed, the run and day of each Act 1 main
-quest; per tier, the Telescope by run 5 (the bar, Matt) on how many seeds.
+The default player (Matt, 2026-12-03; 221): casual, medium and skilled are it at other looks,
+and the live autoplayer plays it. What it does at each look, its special-case table and its
+readouts: [generalist.md](generalist.md).
 
 ## The program author (`author.rs`)
 

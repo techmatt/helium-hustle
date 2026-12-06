@@ -206,11 +206,7 @@ pub fn launches(r: &Rules, g: &GameState, i: usize, only: Option<&str>) -> bool 
 /// (only a pad with a good holds cargo).
 pub fn can_launch(r: &Rules, g: &GameState, i: usize) -> bool {
     let p = &g.run.pads[i];
-    pad_active(g, i)
-        && p.good.is_some()
-        && p.cooldown == 0
-        && p.cargo > Fx::ZERO
-        && g.amount(PROPELLANT) >= fuel(r, g)
+    pad_active(g, i) && p.good.is_some() && p.cooldown == 0 && p.cargo > Fx::ZERO && g.amount(PROPELLANT) >= fuel(r, g)
 }
 
 /// Propellant one pad launch burns now: `fuel_per_pad` × `launch_fuel_mult` (271: Momentum

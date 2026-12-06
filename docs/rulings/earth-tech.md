@@ -42,7 +42,7 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md).
   along the tracks, each track's second ship row past its first half (passive reaching
   Introspection went with the row, 258). *(default, 248)* The
   measure is `hh-sim timelines --earth-tech 20,2` (skilled, a 20% funnel and two Proving
-  Grounds, the Charter bought first) in timeline 2; 248's read fell short (8-22% of a track),
+  Grounds, the Charter bought first; the player's own funnel and ticks off, 272) in timeline 2; 248's read fell short (8-22% of a track),
   258's track scale (below) lands it near half.
 - **Track scale (Matt, Dec 5; 255, then 258).** Tracks end at **100,000** (258; 255 had
   50,000, from 84,000). Every in-track relation scales with them: row thresholds (ship yards,
