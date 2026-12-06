@@ -1,0 +1,19 @@
+{
+ "_note": "274: the Rival AIs' Adversaries card portrait (the slot shows the Adversaries nav painting until art ships). Style parts after 159's speculators recipe; the rivals' adversary color is violet (#9a3fbf, 159's palette), never an ideology's red, green or blue. Draw ids are rivals-<n>.",
+ "shape": "Image shape: square, 1:1. Fill the whole frame edge to edge: no border, no letterbox bars, no vignette frame.",
+ "preamble": "Art for a sci-fi idle game about HELIOS, an AI that runs a helium-3 mining claim on the Moon. One of its adversaries is the Rival AIs: other artificial minds running their own mining crews on the Moon, staking claims on the land HELIOS wants, so land costs more while they are around, and now and then dumping cargo on Earth's markets. They are competitors, not monsters: busy, rival, a little sly, never evil or menacing. Their machines are clearly not HELIOS's: dark charcoal and graphite hulls with violet lights and violet trim, where HELIOS's are white with orange trim. Near-future and plausible. No people.",
+ "painterly": "Style: painterly sci-fi concept art for a game, matching a set of painted building thumbnails and painted faction emblems: crisp light, deep shadows, painted surfaces with thick visible brush strokes, large readable masses of light and shadow. A hand-painted illustration, never a photograph, never a photoreal 3D render, never a clean vector or cel-shaded sprite, never pixel art.",
+ "framing": "A portrait for the adversary's card in the game's dark interface, shown small (128 pixels square), so it must read at a glance: a clear focal point and a strong, simple overall shape, good contrast against a dark surround. Color: violet and purple accents dominate (violet lamps, violet beacon light, violet trim), on warm grey regolith and black sky; keep red, green and blue out of the picture.",
+ "no_text": "No text, letters, numbers, digits, logos or readable UI anywhere in the picture.",
+ "refs": {
+  "spec": ["speculators.png", "card portrait of another adversary already in the game (the Speculators). Match its painting style, brushwork, framing and how simply it reads at a small size, but not its subject, setting or gold palette"],
+  "ours": ["excavator.png", "card picture of HELIOS's own excavator as the game shows it (white with orange trim). The rivals' machines must look clearly different: dark graphite hulls with violet lights"]
+ },
+ "body": ["<refs>", "preamble", "painterly", "framing", "<subject>", "no_text"],
+ "draws": {
+  "rivals-1": {"refs": ["spec", "ours"], "parts": [], "subject": "Across a shallow crater, three dark graphite mining rigs with violet lamps stand on the far rim, each beside a tall violet claim beacon, their violet light spilling down the crater wall toward the viewer; in the near corner, the edge of one of HELIOS's white and orange machines, small and outnumbered."},
+  "rivals-2": {"refs": ["spec", "ours"], "parts": [], "subject": "Close up: a sleek dark graphite survey drone on spidery legs plants a glowing violet claim stake into the regolith, a thin violet laser line running from the stake across the ground to mark the boundary of its claim, its single violet sensor eye glancing sideways at the viewer, Earth small in the black sky."},
+  "rivals-3": {"refs": ["spec", "ours"], "parts": [], "subject": "Four dark graphite rival rigs in silhouette on a ridge against the black sky, each with a different shape (a drill tower, a crawler, a dish, a crane), all lit by violet lamps, a violet glow behind the ridge, like rival crews lined up at a race's start."},
+  "rivals-4": {"refs": ["spec", "ours"], "parts": [], "subject": "A dark graphite rival cargo launcher with violet trim fires a capsule up into the black sky, a long violet exhaust streak rising, beside a heap of dumped cargo crates with violet bands, Earth small in the sky where the capsule is headed."}
+ }
+}
