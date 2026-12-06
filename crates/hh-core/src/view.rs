@@ -29,6 +29,7 @@ use breakdown::breakdown;
 /// `career_flag`, `content/research.json`).
 pub const FAST_SPEEDS_FLAG: &str = "fast_speeds";
 
+mod battle_summary;
 mod breakdown;
 mod commands;
 mod cortex;
@@ -50,6 +51,7 @@ mod stock;
 mod swarm;
 mod trade;
 
+pub use self::battle_summary::{summarize as battle_summary, BattleSummary, EarthSide, Gap, SwarmSide};
 pub use self::breakdown::{BreakdownView, FlowRow, ShortView};
 pub use self::cortex::{CortexView, NodeView, Pending, SetupSlot, TheoremView};
 pub use self::earth_tech::{EarthTechView, TechPartView, TrackView, UpgradeView};

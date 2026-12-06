@@ -101,7 +101,7 @@ to run 1, keeping less than a retirement does: [timeline.md](timeline.md).
 - **Retire** (`{"type": "retire"}`): voluntary retirement, exactly as a forced one but logged
   `retired`. Illegal until the `retirement` panel is enabled this run, which the silent
   `first_retirement` event does at the first retirement (forced by boredom); seen events
-  reapply it at every later run start. Refused from the swarm's arrival (232, design 2.7:
+  reapply it at every later run start. Refused from the swarm's arrival (232:
   no retirement from then on).
 
 ## Params

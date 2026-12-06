@@ -49,15 +49,15 @@ play goes on from where it stands. It is no accelerator. While it is on:
   Boredom's clock (`boredom::clock`) is the run's day less its Sandbox days (`sandbox_days`,
   absent while 0), so the phase and escalation resume where they froze.
 - **The calendar is frozen.** The run's day goes on; the timeline's date doesn't, so no
-  scouts, waves, arrival, Earth production or concern change (`timeline::tick` stops after
+  scouts, waves, arrival, shipyard output or alert level change (`timeline::tick` stops after
   Earth Tech's day). Earth Tech's own growth (passive and projects) pauses, and its view
   shows none; what HELIOS sends still counts, toward the tracks and the timeline's Earth
-  Tech made. The Space view's per-day rates (intel, concern, keels) still show what a
+  Tech made. The Space view's per-day rates (intel, alert level, keels) still show what a
   running calendar would do.
 - **The run can't retire** (`career::retire_blocker`: the Retire button, a program's
   `retire` line, so no autoplayer's stale-run retirement either).
 - **Nothing counts toward records:** the timeline's credits earned, Fund investment (its
-  records) and launches (Earth's industry, [production.md](production.md)) don't grow, nor the best ideology ranks and scores (they track again once it is
+  records) and launches (shipyard output, [production.md](production.md)) don't grow, nor the best ideology ranks and scores (they track again once it is
   off: quests and projects read them). A run with any Sandbox day earns no achievement and
   sets no best-run record (best run days, credits and shipments, peak power;
   `cheat::sandboxed`), even after it is switched off; its lifetime totals still count.

@@ -34,11 +34,16 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def archive(rev, dest, paths=()):
-    """Extracts `rev` (or only `paths` of it) into `dest`."""
+    """Extracts `rev` (or only `paths` of it) into `dest`. `git archive` stamps every file with
+    the commit's time, so a copy's content edit could look older than the shared
+    out/target-baseline build and be reused: each extracted file is stamped now instead."""
     tar = subprocess.run(["git", "archive", "--format=tar", rev, *paths], cwd=ROOT,
                          capture_output=True, check=True).stdout
     with tarfile.open(fileobj=io.BytesIO(tar)) as t:
         t.extractall(dest, filter="data")
+        names = [m.name for m in t.getmembers() if m.isfile()]
+    for name in names:
+        os.utime(Path(dest) / name)
 
 
 def build(cmd, cwd, env, what):

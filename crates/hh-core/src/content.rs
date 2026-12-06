@@ -640,7 +640,7 @@ pub struct EarthTechTrack {
 pub struct TrackLever {
     pub key: String,
     pub per_node: Fx,
-    /// What it does, as the player reads it ("Earth production +2% a node reached").
+    /// What it does, as the player reads it ("Shipyard output +2% a node reached").
     pub text: String,
 }
 

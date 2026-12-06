@@ -18,8 +18,8 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md).
   takes Fringe's second); the Cortex's Axioms are typed by branch, and the Unified Theorem
   costs one of each. **Track passives:** every node reached in a track adds to that track's
   battle lever; blank rows don't count and a "Pick one" counts once. Placeholders: Industry
-  Earth production +2% a node, Aerospace warship combat strength +2%, Society Earth concern
-  rises 2% faster, Fringe the swarm's intel grows 4% slower. *(defaults, 270)* The track id
+  shipyard output +2% a node, Aerospace warship combat strength +2%, Society alert level
+  rising 2% faster, Fringe the swarm's intel grows 4% slower. *(defaults, 270)* The track id
   stays `space` (saves and keys); a passive is additive, `1 + rate × nodes`, never below 0,
   a "Pick one" counting from when it is reached (picked or not); Placeholder nodes count
   (they were nodes, not blank rows; 271 removed them); a locked track's next node stays "??" (nothing upcoming
@@ -51,8 +51,8 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md).
   still reaches about a third of each track by the arrival) and Fringe's daily project at
   about passive's rate. **The Proving Grounds make 2 a day** (258, was 4; any number 2 or
   more, so it beats a science lab). Unmoved: the funnel (1:1), the record's control
-  half-point and quests 3.1, 3.2 and 4.1. Earth production no longer comes from track points
-  ([battle.md](battle.md), *Earth production*), so the fleet moves only through the growth
+  half-point and quests 3.1, 3.2 and 4.1. Shipyard output no longer comes from track points
+  ([battle.md](battle.md), *Shipyard output*), so the fleet moves only through the growth
   rows' timing. Why 258 moved it: 255's read had a 20% funnel and 2 Proving Grounds ticking
   two tracks past both ends by timeline 2's arrival, against about half of one track.
 - **Earth Tech control (Matt, 2026-12-04; 246; Long arc tab, Planning timelines).** Each
@@ -82,7 +82,7 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md).
   permanent unlock (as Artificial Cognition does: its first completion opens the Cortex for
   good, and every build gives its Insight buff). The buff should be strong enough to justify
   rebuilding it sometimes.
-- **Earth Tech (Matt, 2026-12-03; 224; design doc, Act 2 build plan row E).** Always active
+- **Earth Tech (Matt, 2026-12-03; 224).** Always active
   in Act 2: no unlock project; the view, the funnel and growth run from Act 2's start in
   timeline 1 and from the first day (day 0) of every later timeline. **Funnel:** a 0-100% share of science
   income goes to Earth Tech 1:1 (248: 1 Earth Tech is 1 science, no conversion ratios) instead of to science, a plain setting on the view (steps of

@@ -26,19 +26,19 @@ revisions, to a new part `rules-history-<first>-<last>.md` and links it here.
 | 83 | 246_timeline_planning_rules | No run-only projects; faction projects by rank; Earth Tech control a record base plus 0.25% a rank. | Matt (Dec 4). |
 | 82 | 245_ideology_thresholds_lower | Ideology rank thresholds 30% lower (`rank_base_score` 38.5). | Matt (Dec 4). |
 | 81 | 243_timeline_view | Play unchanged: the state records the Timeline view's chronicle. 80 → 81. | Matt: the Timeline view. |
-| 80 | 241_space_view_rework | Scouts dart between random points round Earth; idle warships go home. | Matt (2026-12-04): row G. |
+| 80 | 241_space_view_rework | Scouts dart between random points round Earth; idle warships go home. | Matt (2026-12-04). |
 | 79 | 242_ideology_panel_and_ui_text | Only Fund moves ideology: a boredom tool's use (Dream, Theorize, a Recreation Dome purchase) no longer nudges its axis, and the content `nudge` field is gone. | Matt (2026-12-04): a nudge back would be a talent. |
-| 78 | 239_fewer_stronger_ships | Battle rescaled to fewer, stronger units (hull and fire × 3, a third as many). | Matt (Dec 4, row C). |
-| 77 | 238_mixed_fleets | Battle: counters and signature pairs, also in scout fights. | Matt (Dec 4, row C). |
+| 78 | 239_fewer_stronger_ships | Battle rescaled to fewer, stronger units (hull and fire × 3, a third as many). | Matt (Dec 4). |
+| 77 | 238_mixed_fleets | Battle: counters and signature pairs, also in scout fights. | Matt (Dec 4). |
 | 76 | 237_earth_tech_sources_pacing | Earth Tech: passive, Focus and Active as three sources. | Matt (Dec 4). |
-| 75 | 236_fleet_production | Each warship drawn from the open types by weight, track and cost. | Matt (Dec 4, row C). |
+| 75 | 236_fleet_production | Each warship drawn from the open types by weight, track and cost. | Matt (Dec 4). |
 | 74 | 235_formation_fix | Battle: a big ship reckoned nearer; the fleet closes at its slowest ship's pace. | Matt (Dec 3). |
 | 73 | 234_act2_fixes | Timeline records count from the reveal. | Matt (Dec 3): 227's deferred rows. |
 | 72 | 233_ship_cost_calibration | Warship costs track worth in the arrival battle. | Matt (2026-12-03). |
-| 71 | 232_battle_waves | Arrival battle fought: three waves from 2200; Earth falls with its fleet wiped out. | Act 2 rows 2.7-2.11. |
-| 70 | 226_earth_concern | Earth concern scales warship output. | Act 2 row G. |
-| 69 | 225_scouts_and_intel | Swarm scouts (module `scouts`): weaponless enemy rows come in waves from 2160; production, intel. | Matt (2026-12-03): Act 2 row G. |
-| 68 | 224_earth_tech_real | Earth Tech is real (module `earth_tech`): tracks, funnel, upgrades. | Matt (2026-12-03): Act 2 row E. |
+| 71 | 232_battle_waves | Arrival battle fought: three waves from 2200; Earth falls with its fleet wiped out. | Act 2's arrival beats. |
+| 70 | 226_earth_concern | Earth concern scales warship output. | Matt (2026-12-03). |
+| 69 | 225_scouts_and_intel | Swarm scouts (module `scouts`): weaponless enemy rows come in waves from 2160; production, intel. | Matt (2026-12-03). |
+| 68 | 224_earth_tech_real | Earth Tech is real (module `earth_tech`): tracks, funnel, upgrades. | Matt (2026-12-03). |
 | 67 | 223_cortex_real | The Cortex is real (module `cortex`): Insight, talents, setups. | Matt (2026-12-03): phase 2's F. |
 | 66 | 219_fall_reset_fixes | A fall wipes research to its start (eternal items aside). | Matt (2026-12-03). |
 | 65 | 216_act2_phase1_calendar_reset | Act 2's calendar (2120, later 2100; arrival 2200), the fall and the timeline records. | Matt (2026-12-02). |

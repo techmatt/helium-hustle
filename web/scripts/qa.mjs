@@ -878,7 +878,7 @@ async function pass(seed, width, theme, others = []) {
 
   /** Act 2 (227): from 2.1's saved checkpoint (234; the calendar from 2120), the calendar jumped as a player's years go by (boredom held at 0, one hand
    * retirement), each screen audited on the way: every panel and takeover in Act 2, First
-   * Contact's slides, Space (scouts, intel, Earth concern), Earth Tech (the funnel), the
+   * Contact's slides, Space (scouts, intel, the alert level), Earth Tech (the funnel), the
    * arrival's battle, the timeline summary and timeline 2 from 2100. */
   const act2Probe = async () => {
     phase('Act 2');
@@ -933,7 +933,7 @@ async function pass(seed, width, theme, others = []) {
       await evaluate('window.__qaFrames && (window.__qaFrames.worst = 0)');
     };
     const concern = async () => {
-      // 250: the Earth Concern card, its headline "N%".
+      // 250: the Alert level card, its headline "N%".
       const t = (await text('[data-testid="space-card-concern"]')) ?? '';
       const m = t.match(/(\d+)%/);
       return { pct: m ? Number(m[1]) : -1, text: t };
@@ -972,7 +972,7 @@ async function pass(seed, width, theme, others = []) {
         if (!(await exists('[data-testid="space-view"]'))) await click('.nav-tile[data-nav="space"]', 'open Space');
         await waitFor(`!!document.querySelector('[data-testid="space-view"]')`, 'Space', 3000);
         const c = await concern();
-        if (c.pct < 10 || c.pct > 11) note('text', `Earth concern at the first scout reads "${c.text}" (10% expected)`);
+        if (c.pct < 10 || c.pct > 11) note('text', `The alert level at the first scout reads "${c.text}" (10% expected)`);
         await capture('act2-space-first-scout');
         await key('Escape', 'Escape');
       }
@@ -1001,7 +1001,7 @@ async function pass(seed, width, theme, others = []) {
       await click('.nav-tile[data-nav="space"]', 'open Space');
       await waitFor(`!!document.querySelector('[data-testid="space-view"]')`, 'Space', 3000);
       const c2 = await concern();
-      if (c2.pct !== 10) note('text', `timeline 2's Earth concern reads "${c2.text}" in 2100 (10% expected)`);
+      if (c2.pct !== 10) note('text', `timeline 2's alert level reads "${c2.text}" in 2100 (10% expected)`);
       await key('Escape', 'Escape');
     } catch (e) {
       note('input', `the Act 2 probe: ${String(e).slice(0, 200)}`);

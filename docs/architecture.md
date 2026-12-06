@@ -168,6 +168,10 @@ and fails to serialize, and play on it is the full view's (`hh-sim`'s
 day on a copy. The view is never read by the rules and isn't in the state, fingerprint or
 replay.
 
+An act scene's objective travels `content/scenes.json` -> `Content::scenes_view`
+(`crates/hh-core/src/content/scenes.rs`, out through `hh-wasm`'s `scenes()`) ->
+`web/src/story.ts` `scenePages` -> the story modal (`StoryModal` in `web/src/ui/App.tsx`).
+
 **Its cost.** Sim players build a view at every look (about half a ladder's CPU), so it
 borrows content text (`&'static` ids, names, descriptions, content rates; `names` built
 once) instead of copying it, and answers "can it apply" with blocker functions

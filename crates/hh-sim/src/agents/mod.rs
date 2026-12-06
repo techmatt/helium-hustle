@@ -10,6 +10,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::atomic::{AtomicBool, Ordering};
 
+use hh_core::action::{classify, Refusal};
 use hh_core::state::Entry;
 use hh_core::{Action, Fx, Session, View};
 
@@ -43,11 +44,14 @@ pub struct Player<'a> {
     view: Option<View>,
     /// Actions applied (accepted) during this look.
     pub applied: u32,
+    /// The refusals of this look, when a watch asked for them ([`Player::record_refusals`]):
+    /// each refused action, its kind and apply's text. A read only: play never sees it.
+    refused: Option<Vec<(Action, Refusal, String)>>,
 }
 
 impl<'a> Player<'a> {
     pub fn new(s: &'a mut Session) -> Self {
-        Player { s, view: None, applied: 0 }
+        Player { s, view: None, applied: 0, refused: None }
     }
 
     /// The current view (rebuilt after an action changed the game): the sim players' view
@@ -76,11 +80,29 @@ impl<'a> Player<'a> {
     /// Applies an action; an illegal one changes nothing and returns its error.
     pub fn apply(&mut self, a: &Action) -> Result<(), String> {
         let r = self.s.apply(a);
-        if r.is_ok() {
-            self.view = None;
-            self.applied += 1;
+        match &r {
+            Ok(()) => {
+                self.view = None;
+                self.applied += 1;
+            }
+            // A refused action left the state as it was: classified on it.
+            Err(e) => {
+                if let Some(v) = self.refused.as_mut() {
+                    v.push((a.clone(), classify(&self.s.rules, &self.s.state, a), e.clone()));
+                }
+            }
         }
         r
+    }
+
+    /// Records this look's refused actions from here on (`hh-sim trace --refusals`).
+    pub fn record_refusals(&mut self) {
+        self.refused.get_or_insert_with(Vec::new);
+    }
+
+    /// The refusals recorded so far this look, taken.
+    pub fn take_refusals(&mut self) -> Vec<(Action, Refusal, String)> {
+        self.refused.as_mut().map(std::mem::take).unwrap_or_default()
     }
 
     /// Puts `entries` in a program through the loadout library, as a player

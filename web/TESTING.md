@@ -76,6 +76,8 @@ A story modal refuses every action and speed until read: `readStory()` reads one
   the resource's cap (boredom at its cap), so a stock above cap needs a cap building first
   (it then stays over when the cap falls: over-cap stock, docs/rules/economy.md).
   A popup holds the clock, so a check reads it away (`autoStory`) before timing days.
+- **An arrival wave by cheats** (273's `check.mjs`): `warships` (opens Space), `to_arrival`,
+  then a year's scene can stop the jump: read it away, jump a day until `arrival-battle`.
 - **Act 2 and First Contact:** the driver's routes. `checkpoint(quest)` loads a quest's saved
   checkpoint (Set current quest), throwing on a stale one's `#notice`; `toAct2({ quest })`
   reaches Act 2 paused, a day in (default 2.1's checkpoint, 2120; 1.6's has its quest
@@ -84,6 +86,8 @@ A story modal refuses every action and speed until read: `readStory()` reads one
   arrival's battle (`on`: a hook per screen, qa's captures). qa's Act 2 phase uses all four.
 - **Act 2 with ideology ranks** (no cheat sets them): `toAct2`, then patch `run.ideology`
   scores in the save (below) and reload (237's `check.mjs`).
+- **The Space screen's card dropdowns** are `<details data-testid="space-more-<id>">`: a
+  check script opens one by setting its `open`.
 - Edge needs an **absolute** `--user-data-dir` (the script resolves it).
 - Leaving a page fires `pagehide`, then `visibilitychange`; the page saves on both, so a
   test editing the save does it after both, or edits `localStorage` then sets
@@ -142,8 +146,8 @@ Per pass:
   the calendar jumped (boredom held at 0, one hand retirement) through First Contact, the
   arrival's battle and the fall to timeline 2 in 2100: every panel and takeover audited at
   the start, after First Contact and in timeline 2; each scene, story page, run summary, the
-  battle and the timeline summary shot; Earth Tech's funnel stepped up and back; Earth
-  concern at 10% with the first scout and in 2100; the Cortex in timeline 2.
+  battle and the timeline summary shot; Earth Tech's funnel stepped up and back; the alert
+  level at 10% with the first scout and in 2100; the Cortex in timeline 2.
   `HH_ACT2=only` plays this phase alone (each pass a fresh page, in its theme), ~1:45 a pass.
   What it doesn't reach (no play, only jumps): Earth Tech past its first rows, keels and
   launches, a won wave, picks and capstones. 252's scripts in

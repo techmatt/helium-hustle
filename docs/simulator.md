@@ -24,9 +24,11 @@ investment per axis, a line per arrival wave (outcome, ships left, ticks, finger
 fleet's ships and strength estimate at the arrival, the records after it, and (258) a `done:`
 line: the year each Act 2 quest and the Artificial Cognition project completed. About 7 s for 3 timelines on one thread (262).
 `--earth-tech P,N` sets the funnel and ticks itself, and the generalist then leaves them
-alone (`et=0`, 272). What the player moves at the arrival (272's read): Fringe's rows (each
-cuts the swarm's intel), Earth production's level through concern (the Nationalist's rank
-adds a day's concern) and Aerospace's ship rows; fleet strength otherwise follows the calendar.
+alone (`et=0`, 272). `--knobs k=v,...` (273) adds the player's knobs after the tier's and
+`--earth-tech`'s (a later one wins; the generalist's, `generalist::KNOBS`), so an A/B variant
+needs no env switch; an unknown knob is a usage error. What the player moves at the arrival (272's read): Fringe's rows (each
+cuts the swarm's intel), shipyard output's level through the alert level (the Nationalist's rank
+adds to it a day) and Aerospace's ship rows; fleet strength otherwise follows the calendar.
 
 `battle arrival`: fleets through the arrival's waves by its rules (rank fixed, nothing built
 between; `--config` a trial config; `--per-wave` each type's ships left after each wave). On
@@ -59,6 +61,7 @@ $S trace --agents $SK --retirements 2         # one career (the first agent at -
 $S trace --lines                              # ... and each day's program lines run, in queue order
 $S trace --agents $SK --first-seed 2 --at 1500   # the state at a tick: what walls a run in
 $S trace --economy --run 3 --every 50   # a run over time: stocks, rates, buys, why
+$S trace --agents $SK --refusals --run 3   # refused actions per run by kind (hh_core::action::Refusal) and action: why a player stalls
 $S agents                                     # the rungs (agents.md, *Roster*)
 $S speed                                      # native engine speed
 node scripts/wasm-speed.mjs                   # the same in wasm (on web/src/wasm)

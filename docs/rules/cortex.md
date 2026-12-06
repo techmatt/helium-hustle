@@ -74,7 +74,7 @@ credit quests, the timeline record) and no production.
 | `ideology_cross_mult` | Fund's loss on the other axes |
 | `ideology_gap_decay_mult` | the retirement's daily ideology loss, 1 − the half-life factor |
 | `fund_society_add` | Society Earth Tech each Fund adds (an open track; not counted as made) |
-| `fund_nationalist_concern_add` | Earth concern each Fund Nationalists adds (once its bar runs) |
+| `fund_nationalist_concern_add` | alert level each Fund Nationalists adds (once its bar runs) |
 | `credits_per_day`, `science_per_day`, `credits_per_day_per_rank` | produced each day after the buildings (`cortex::day`), the last × the positive ideology ranks summed |
 | `processors_add` | processors beside the buildings' grants (`programs::capacity`, `economy::refresh`) |
 | `gathering_mult`, `raw_gathering_mult`, `titanium_output_mult`, `refined_output_mult`, `energy_output_mult`, `epiphany_output_mult` | buildings' output of a resource whose row lists the key (`output_modifiers` in `resources.json`; `economy::resource_factor`) |
@@ -92,11 +92,11 @@ credit quests, the timeline record) and no production.
 | `attention_clear_at_retirement` | above 0: the retirement clears every adversary's Attention and count |
 | `attention_decay_mult`, `attention_growth_mult` | Attention's daily fade share; every Attention gain |
 | `attention_cut_per_nationalist_rank` | every Attention gain × (1 − it × the positive Nationalist rank) |
-| `earth_concern_growth_mult`, `gap_concern_growth_mult` | Earth concern a day; on a retirement's days too ([scouts.md](scouts.md)) |
+| `earth_concern_growth_mult`, `gap_concern_growth_mult` | the alert level a day; on a retirement's days too ([scouts.md](scouts.md)) |
 | `intel_growth_mult` | intel a scout adds a day |
 | `society_gain_mult`, `industry_gain_mult`, `fringe_gain_mult`, `space_gain_mult` | every point that track gains ([earth_tech.md](earth_tech.md)) |
 | `active_per_rank_add` | added to Active's multiplier × the positive ideology ranks summed |
-| `earth_production_mult` | Earth production, the warship points a year |
+| `earth_production_mult` | shipyard output, the warship points a year |
 
 **Switching** (Matt, 2026-12-03; 224). The career holds the **active** setup (what works)
 and, when they differ, a **build** queued for the next retirement (`Career.cortex_plan`);

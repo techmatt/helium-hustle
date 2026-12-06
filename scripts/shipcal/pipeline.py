@@ -53,7 +53,7 @@ def main():
         json.dump(fit, f)
     subprocess.run([sys.executable, os.path.join(HERE, "trial.py"), costed, *args, "--costs", costs], check=True)
     singles = calib("singles", "--config", costed, *common, "--reuse")
-    mixes = calib("mixes", "--config", costed, *common, "--only", "drawn_flat,drawn_2200,start", "--no-loo", "--budgets", budgets)
+    mixes = calib("mixes", "--config", costed, *common, "--only", "drawn_flat,start", "--no-loo", "--budgets", budgets)
     st = json.loads(next(l for l in singles.splitlines() if l.startswith("JSON "))[5:])
     mx = json.loads(next(l for l in mixes.splitlines() if l.startswith("JSON "))[5:])
     best = min((r for r in st if r["B50"]), key=lambda r: r["B50"])

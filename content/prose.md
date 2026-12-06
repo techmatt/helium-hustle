@@ -1606,9 +1606,9 @@ Demand ceiling raised to 1.1
 
 Industry
 
-### `earth_tech_tracks:industry.lever.text` b4f7537e
+### `earth_tech_tracks:industry.lever.text` edde81fa
 
-Earth production +2% a node reached
+Shipyard output +2% a node reached
 
 ### `earth_tech_tracks:industry.description` 34900b34
 
@@ -1630,9 +1630,9 @@ Earth's fleet and launchers: warship types and ship tech (the combat track), car
 
 Society
 
-### `earth_tech_tracks:society.lever.text` aab2c279
+### `earth_tech_tracks:society.lever.text` 3f7e83e8
 
-Earth concern rises 2% faster a node reached
+Alert level rises 2% faster a node reached
 
 ### `earth_tech_tracks:society.description` dd541910
 
@@ -1748,9 +1748,9 @@ Opens the Fusion Plant: burns Helium-3 for very large energy. Igniting one also 
 
 Total Mobilization
 
-### `earth_tech:total_mobilization.description` 11aebd35
+### `earth_tech:total_mobilization.description` 502c2da7
 
-Capstone. Earth's production runs 50% higher at once: its yards lay down half again as many warships (each still takes its build time).
+Capstone. Shipyard output runs 50% higher at once: its yards lay down half again as many warships (each still takes its build time).
 
 ### `earth_tech:lava_tube_vaults.name` 0e0300aa
 
@@ -2220,9 +2220,9 @@ Overclock Mining and Overclock Factories last 2 days longer
 
 Buy Power gives 25% more Energy
 
-### `cortex_effects:logistics-x.text` 1933c801
+### `cortex_effects:logistics-x.text` f969e47b
 
-Earth production +5% (warship output)
+Shipyard output +5% (warships)
 
 ### `cortex_effects:logic-root.text` 63eb9a83
 
@@ -2316,17 +2316,17 @@ Titanium output +10%
 
 Attention fully clears at retirement
 
-### `cortex_effects:vigilance-concern.text` 515e46eb
+### `cortex_effects:vigilance-concern.text` b83f84b1
 
-Earth concern grows 10% faster
+Alert level grows 10% faster
 
 ### `cortex_effects:vigilance-intel.text` ea7e0531
 
 Enemy intel grows 10% slower
 
-### `cortex_effects:vigilance-fund.text` 8af54c41
+### `cortex_effects:vigilance-fund.text` 28e0b93d
 
-Fund Nationalists also raises Earth concern by 0.02
+Fund Nationalists also raises the alert level by 0.02
 
 ### `cortex_effects:vigilance-x.text` 46096010
 
@@ -2348,9 +2348,9 @@ Funding ideologies costs 20% less
 
 Attention grows 2% slower per positive Nationalist rank
 
-### `cortex_effects:bridge-vigilance-serenity.text` f1093db9
+### `cortex_effects:bridge-vigilance-serenity.text` 6db8ef19
 
-Earth concern grows 25% faster during a retirement
+Alert level grows 25% faster during a retirement
 
 ### `cortex_effects:theorem-serenity-logic.text` 4127681b
 

@@ -10,8 +10,8 @@ screen: [../ui/space.md](../ui/space.md).
 **When.** On the calendar, while a timeline runs: the day's last step (`timeline::tick`, right
 after the calendar moves a day, before the arrival check) and each day of a retirement's gap,
 one by one (`timeline::on_retire`). In timeline 1 nothing of it runs before the first wave; in
-a later one Earth concern and production run from its first day. The day's order: escapes,
-a wave, production, scouts' jumps, warships' targets and trips, fire, intel, Earth concern.
+a later one the alert level and production run from its first day. The day's order: escapes,
+a wave, production, scouts' jumps, warships' targets and trips, fire, intel, the alert level.
 
 **Units are battle rows.** A scout type is an enemy row of `configs/battle.json` with `"scout":
 true` and no abilities: **Scout** (small and fast) and **Surveyor** (bigger, slower). A scout
@@ -41,7 +41,7 @@ row's battle speed), rounded up, at least one; under way, a scout can't be hit. 
 here `escape_years` after it came **teleports away** (first thing in the day). The screen
 draws a dwelling scout drifting slowly round its point (display only).
 
-**Earth concern** (226) is a bar of `concern_max`. It appears in timeline 1 the day the first
+**The alert level** (226) is a bar of `concern_max`. It appears in timeline 1 the day the first
 wave comes, and in every later timeline on its first day (2100); it
 starts at `concern_start` of the bar. Each day, after intel, it gains `concern_per_day`, plus
 each `concern_per_rank` axis's positive rank (Nationalist) times its rate, plus
@@ -83,8 +83,8 @@ Scout and wave 3 a Surveyor (`configs/battle.json`).
 **What carries.** A retirement changes nothing here: the gap runs it day by day (Earth Tech's
 tracks grow in the gap, so `K` rises through it, and a `ship` row may open a type); what the gap's days note (a wave, an
 escape, an upgrade reached) opens the new run's Recent Activity, dated its day 0. A fall wipes it with the timeline: scouts,
-intel, fleet, points, concern; the next timeline's first wave is due on `first_year` again, and
-its concern bar starts at `concern_start` on its first day. The first
+intel, fleet, points, alert level; the next timeline's first wave is due on `first_year` again, and
+its alert level starts at `concern_start` on its first day. The first
 scout sets the career flag `scouts_seen` (kept): the **Space** tile and the Swarm card show
 from then on.
 
@@ -123,14 +123,14 @@ None: scouts, production and targeting run on their own.
 | `intel_per_rank` | 5475 | 0.000001 to 1000000000 | Intel per rank: the rank is intel over this, rounded down. |
 | `intel_rank_mult` | 1.1 | 1 to 10 | Each intel rank multiplies the swarm's strength against human ships by this. |
 | `jammer_intel_per_day` | 6 | 0 to 1000000 | Intel the Swarm Jammer (Fringe's capstone project, once complete) removes a day, never below 0. |
-| `concern_max` | 10000 | 0.000001 to 1000000000 | Earth concern's bar when full: warship output is Earth production times concern over this. |
-| `concern_start` | 0.1 | 0 to 1 | The fraction of the bar Earth concern starts at (timeline 1's first scout; a later timeline's first day). |
-| `concern_per_day` | 0.1 | 0 to 1000000 | Earth concern added each day once the bar runs. |
-| `concern_per_rank` | nationalist 1 | 0 to 1000000 | Earth concern added a day per positive rank of each named ideology axis. |
-| `concern_per_scout_day` | 10 | 0 to 1000000 | Earth concern each scout alive adds a day. |
-| `production_base` | 300 | 0 to 1000000000 | Earth production's ship points a year at 2100's start, before multipliers (warship output is production times concern's fill). |
-| `production_growth` | 12 | 0 to 1000000000 | Ship points a year Earth production gains each calendar year from 2100, before growth rows (by the calendar: a year's production is the same in every timeline). |
-| `launch_bonus_max` | 0.25 | 0 to 100 | Shipments build Earth's industry (270): Earth production's most extra share from this timeline's launches (0.25 is +25%), approached, never reached. |
+| `concern_max` | 10000 | 0.000001 to 1000000000 | The alert level's bar when full: warship output is shipyard output times the alert level over this. |
+| `concern_start` | 0.1 | 0 to 1 | The fraction of the bar the alert level starts at (timeline 1's first scout; a later timeline's first day). |
+| `concern_per_day` | 0.1 | 0 to 1000000 | Alert level added each day once the bar runs. |
+| `concern_per_rank` | nationalist 1 | 0 to 1000000 | Alert level added a day per positive rank of each named ideology axis. |
+| `concern_per_scout_day` | 10 | 0 to 1000000 | Alert level each scout alive adds a day. |
+| `production_base` | 300 | 0 to 1000000000 | Shipyard output's ship points a year at 2100's start, before multipliers (warship output is shipyard output times the alert level's fill). |
+| `production_growth` | 12 | 0 to 1000000000 | Ship points a year shipyard output gains each calendar year from 2100, before the growth multiplier (by the calendar: a year's output is the same in every timeline). |
+| `launch_bonus_max` | 0.25 | 0 to 100 | Shipments raise shipyard output (270): its most extra share from this timeline's launches (0.25 is +25%), approached, never reached. |
 | `launch_bonus_half` | 60 | 0.000001 to 1000000000 | The timeline's launches (each weighted by how full its pad was) that give half of `launch_bonus_max`. |
 | `fight_seconds_per_day` | 0.0075 | 0 to 86400 | A calendar day at a scout's point is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second). |
 | `travel_per_speed` | 0.35 | 0.000001 to 1000000 | Field units a calendar day per unit of a unit's battle speed. |

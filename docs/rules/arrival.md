@@ -52,10 +52,10 @@ daily share rounds down, so one at exactly half is a hair short) and a worse one
 
 **The mothership destroyed** (the last wave beaten): the timeline ends `won` (Matt, message
 7409: the Act 2 ending forces a temporal reset, as a fall does). The `battle_won` condition
-holds from then on (2.5 Silence the Resonator, design beat 2.11, [events.md](events.md)), so the next
+holds from then on (2.5 Silence the Resonator, [events.md](events.md)), so the next
 timeline starts in Act 3, from 2100.
 
-**No retirement from the arrival** (design 2.7: a retired AI is brought back online).
+**No retirement from the arrival** (a retired AI is brought back online).
 
 **Fleet strength** (258, an estimate shown to the player and read by 2.3 Earth's Armada's
 `fleet_share`): a unit's is `√(hull × fire)`, fire its attacks' strength a second, each over

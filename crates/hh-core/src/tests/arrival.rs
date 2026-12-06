@@ -285,3 +285,45 @@ fn a_timeline_1_won_outright_moves_the_chain_past_first_encounter() {
     assert!(g.career.completed_quests.contains("qfirst_encounter"), "2.4 done without a fall");
     assert!(g.career.completed_quests.contains("qsilenced"), "2.5 done: the Resonator destroyed");
 }
+
+/// The battle summary (273, docs/ui/battle.md): a lost wave shows both sides' strength, the
+/// factors whose product is their ratio, and a cause (the smallest factor below 1); a wave
+/// won has no cause. The summaries reach the views: the live arrival's and the ended
+/// timeline's.
+#[test]
+fn the_battle_summary_gives_both_sides_the_factors_and_a_losss_cause() {
+    let r = rules();
+    let mut g = revealed(&r, 3);
+    cheat(&r, &mut g, Cheat::Warships { count: 4 });
+    cheat(&r, &mut g, Cheat::ToArrival);
+    r.advance(&mut g, 1);
+    let lost = crate::view::battle_summary(&r, &g.saga.history[0].battles[0]);
+    assert_eq!((lost.wave, lost.outcome.as_str(), lost.earth.ships), (1, "lost", 4));
+    assert!(lost.earth.strength > Fx::ZERO && lost.swarm.strength > lost.earth.strength);
+    assert_eq!(lost.earth.hull_share, Fx::ONE, "a fresh fleet carries its full hull");
+    let keys: Vec<&str> = lost.gaps.iter().map(|x| x.key.as_str()).collect();
+    assert_eq!(keys, ["numbers", "hull", "strength", "intel_units"]);
+    let product = lost.gaps.iter().fold(Fx::ONE, |p, x| p * x.ratio);
+    let off = (product - lost.ratio).to_f64().abs();
+    assert!(off < 0.01, "the factors multiply to the ratio: {product} vs {}", lost.ratio);
+    assert_eq!(lost.cause.as_deref(), Some("numbers"), "four ships against wave 1: too few");
+    // A loss with Earth ahead on the estimate names the estimate's blind spot, not a factor
+    // (the same record with a far stronger combat strength, still lost).
+    let mut ahead = g.saga.history[0].battles[0].clone();
+    ahead.start.combat_strength = ahead.start.combat_strength.mul_int(1000);
+    let ahead = crate::view::battle_summary(&r, &ahead);
+    assert!(ahead.ratio >= Fx::ONE);
+    assert_eq!(ahead.cause.as_deref(), Some("estimate"));
+    let v = r.view(&g);
+    let end = v.saga.last_end.as_ref().expect("an ended timeline");
+    assert_eq!(end.battle_summaries.len(), 1);
+
+    let mut g = revealed(&r, 3);
+    cheat(&r, &mut g, Cheat::Warships { count: STRONG });
+    cheat(&r, &mut g, Cheat::ToArrival);
+    r.advance(&mut g, 1);
+    let sw = r.view(&g).swarm.into_inner().expect("the swarm view");
+    let won = &sw.battle.summaries[0];
+    assert_eq!((won.outcome.as_str(), won.cause.as_deref()), ("won", None));
+    assert!(won.earth.strength > won.swarm.strength);
+}

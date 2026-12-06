@@ -18,9 +18,11 @@ use crate::{agents, live, load_config, usage, Fail, BASELINE};
 
 pub const USAGE: &str = "\
   hh-sim timelines [--seed S] [--timelines N] [--player casual|medium|skilled|expert] [--ideology AXIS|none]
-                   [--max-ticks T] [--config F] [--json] [--earth-tech PERCENT,PG[,TRACK+TRACK]]
+                   [--max-ticks T] [--config F] [--json] [--earth-tech PERCENT,PG[,TRACK+TRACK]] [--knobs k=v,...]
                                                    a career from a new game through N timelines (default 3): each fall's
                                                    calendar, runs, credits, investment, arrival battle and the records after;
+                                                   --knobs: more of the player's knobs (the generalist's, `generalist::KNOBS`),
+                                                   after the tier's and --earth-tech's, a later one winning;
                                                    --earth-tech: in Act 2 the player also sends PERCENT of its science and
                                                    keeps PG Proving Grounds (246's read: can it triple Earth's own science?);
                                                    with tracks (255: industry+space), it ticks them, so what it sends goes there
@@ -384,7 +386,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     let (mut seed, mut want, mut max_ticks) = (1u64, 3u32, 2_000_000u64);
     let (mut player, mut ideology) = ("skilled".to_string(), "none".to_string());
     let (mut config, mut json) = (BASELINE.to_string(), false);
-    let mut send = None;
+    let (mut send, mut knobs) = (None, None);
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{a} needs a value")));
@@ -397,6 +399,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             "--ideology" => ideology = val()?,
             "--config" => config = val()?,
             "--json" => json = true,
+            "--knobs" => knobs = Some(val()?),
             "--earth-tech" => {
                 let v = val()?;
                 let bad = || Fail::Usage(format!("--earth-tech: PERCENT,PG, not {v}"));
@@ -428,6 +431,14 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         // the funnel and ticks to `--earth-tech` (`et=0`, 272: it sets its own otherwise).
         spec.push_str(if spec.contains(':') { ",charter=1,et=0" } else { ":charter=1,et=0" });
     }
+    if let Some(k) = knobs.filter(|k: &String| !k.is_empty()) {
+        // `--knobs` (273): more of the player's knobs, after the tier's (a later one wins), so an
+        // A/B variant needs no env switch; an unknown knob is the player's build error.
+        spec.push(if spec.contains(':') { ',' } else { ':' });
+        spec.push_str(&k);
+    }
+    // A bad spec (an unknown knob) is bad input, found before the career plays.
+    agents::build(&spec, seed).map_err(Fail::Usage)?;
     let c = career_sending(&config, seed, &spec, want, max_ticks, send.clone()).map_err(Fail::Check)?;
     if json {
         return Ok(serde_json::to_string_pretty(&c).expect("serializes"));

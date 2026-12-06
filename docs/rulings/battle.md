@@ -8,14 +8,14 @@ battle model: [ui/battle.md](../ui/battle.md).
 - **Battle at the arrival (Matt, 2026-12-03; 232, replacing 216's unwinnable battle;
   [rules/arrival.md](../rules/arrival.md)).** Three waves from 2200, each about twice the
   last (placeholder sizes); the mothership comes in wave 3, and destroying it is
-  `battle_won` (2.11). Earth falls only when its fleet is wiped out; no forced loss. Waves 2
+  `battle_won`. Earth falls only when its fleet is wiped out; no forced loss. Waves 2
   and 3 come after a gap of half a full repair; between waves the calendar runs production
   and repair. Patterns: one point, spread evenly round the field, or 2 to 3 vectors. Intel
   scales the swarm's hull and damage per rank and may add a few ships per wave, up to a cap.
   Ship types open on Earth Tech tracks: Picket and Cutter from the start; Space Hornet and
   Ranger, Industry Tender and Dreadnought, Society Carrier and Ark; Fringe none. No ship
   type is mandatory (the sims guide healing). Scouts and the arrival share one set of rules
-  and rows. No retirement from 2200 (design 2.7: a retired AI is brought back online).
+  and rows. No retirement from 2200 (a retired AI is brought back online).
   **Costs** (Dec 3, 233): a ship's cost tracks its usefulness in battle (weak and
   plentiful, strong and rare; a diverse fleet able to win; no type mandatory, healing
   especially); wave sizes and spacing are not moved to tune outcomes. *(defaults, 233,
@@ -32,19 +32,19 @@ battle model: [ui/battle.md](../ui/battle.md).
   forced retirement after the arrival has no gap (overriding the one-gap ruling of
   2026-11-24 for this case, [projects.md](projects.md)); a wave unfinished at the battle's
   tick limit counts as lost (none seen in reads); the unlock thresholds.
-- **Earth's ship production (Matt, 2026-12-04; 236; design doc, Act 2 build table row C;
+- **Earth's ship production (Matt, 2026-12-04; 236;
   [rules/scouts.md](../rules/scouts.md)).** The player doesn't choose what Earth builds; the
   goals: unlocking a ship type is rewarded, and battles look diverse on both sides. Each new
   ship is drawn, seeded, from the unlocked types; each unlock joins the pool, so every
   unlock means fewer starter ships (255: track points no longer weight the draw, the
-  `track_boost` gone with Earth production's tie to the tracks), and small ships come more
+  `track_boost` gone with shipyard output's tie to the tracks), and small ships come more
   often than large. Picket and Cutter are the exception to cost tracking usefulness: noticeably, not
   dramatically, worse, including slightly less value per unit of industry. Swarm waves
   fielding one or two rows mix in rows already defined (no new swarm types). *(defaults,
   236)* A cost-weighted draw (250's shipyards build what it draws); every weight a
   placeholder; the start's pair costs 15% over its fair cost (the fair Picket still the anchor);
   wave 1 gains a Scout. One draw replaces 232's build mix and the mock's stages.
-- **Mixed fleets (Matt, 2026-12-04; 238; design doc, Storyline tab, Act 2 build table row C;
+- **Mixed fleets (Matt, 2026-12-04; 238; design doc, Storyline tab;
   [rules/arrival.md](../rules/arrival.md)).** Mixed fleets beat single types in two ways.
   **Counters:** each human ship type does extra damage to one or two swarm types and less to
   the others; swarm waves field three or more types, so a single-type fleet always meets a
@@ -63,7 +63,7 @@ battle model: [ui/battle.md](../ui/battle.md).
   the best single type. **Roles** (message 7719): "one or two" counts roles, not rows: swarm
   (Drone), line (Lancer), heavy (mothership) and fast (the weaponless Scout and Surveyor), the
   fast role on light, quick types, never a big hull such as the Dreadnought.
-- **Scale (Matt, 2026-12-04; 239; design doc, Storyline tab, Act 2 build table row C;
+- **Scale (Matt, 2026-12-04; 239; design doc, Storyline tab;
   [rules/arrival.md](../rules/arrival.md)).** Swarms can be big, while Earth's ships are
   fewer, with more power per unit; the goal is a battle that looks beautiful and feels epic.
   **Placeholder budget:** Earth fields at most about 40 ships in any battle, a swarm wave at
@@ -78,9 +78,14 @@ battle model: [ui/battle.md](../ui/battle.md).
   second and third waves take more. No tuning in 248. Its first fresh read (seeds 3983-3988)
   had timeline 1's own fleet win wave 1 on one run in twelve (seed 3984, passive alone: 7
   ships against intel rank 2), the case this ruling forbids; its final read (3989-3994) none.
-  The bar stands through 250's build times and ship tech. 255 calibrated Earth production's
-  curve to it and added the investment lever (*Earth production*, below); its reads:
+  The bar stands through 250's build times and ship tech. 255 calibrated shipyard output's
+  curve to it and added the investment lever (*Shipyard output*, below); its reads:
   `experiments/results/255_track_scale_earth_industry/`.
+- **Nothing wins at random (Matt, Dec 6; 273).** Fleet strength predicts the battle. Wave 1
+  falls only to a strong economy, usually a ship-focused timeline, though an economically
+  overpowered player may win without ship focus. After each wave the battle summary shows
+  both sides' strength, what's behind it and a loss's likely cause
+  ([ui/battle.md](../ui/battle.md), *The battle summary*).
 - **Shipyards (Matt, Dec 4; 250; [rules/production.md](../rules/production.md)).**
   **Build time per type (Matt, Dec 5; 255, replacing 250's one build time):** small ships
   about 2-3 years, big ones about 3-4 (placeholders, by size); little effect on the overall
@@ -91,9 +96,9 @@ battle model: [ui/battle.md](../ui/battle.md).
   ship's day's draw, and keels draw oldest first, so at most the newest is short and nothing
   sits idle; ships under construction keep building between arrival waves; the mock builds
   by the same rule.
-- **Earth production (Matt, Dec 5; 255; [rules/production.md](../rules/production.md)).**
+- **Shipyard output (Matt, Dec 5; 255; [rules/production.md](../rules/production.md)).**
   Its own curve, X + Y × (years since 2100), by the calendar, so a given year's production is
-  the same in every timeline; it no longer comes from Earth Tech track points. Earth concern
+  the same in every timeline; it no longer comes from Earth Tech track points. The alert level
   still sets the warship share. **Two kinds of upgrade:** growth rows multiply Y from the day
   reached (no jump), level multipliers multiply the whole figure at once (Total
   Mobilization ×1.5). Closed form, piecewise: production = (X + Σ Y × growth multiplier in
@@ -110,15 +115,15 @@ battle model: [ui/battle.md](../ui/battle.md).
   ×1.25 at 48,000; Fire Control moved to 35,000. 255's fresh read (seeds 4013-4024): passive 0 of 12
   in both timelines; the investor 9 of 12 in timeline 2, and 1 of 12 in timeline 1 (open for
   Matt: "stays a loss").
-- **Shipments build Earth's industry (Matt, Dec 5; 270; [rules/production.md](../rules/production.md)).**
-  Earth production × (1 + 0.25 × L / (L + half)), L this timeline's launches, each weighted by
+- **Shipments raise shipyard output (Matt, Dec 5; 270; [rules/production.md](../rules/production.md)).**
+  Shipyard output × (1 + 0.25 × L / (L + half)), L this timeline's launches, each weighted by
   how full the pad was (a full pad counts 1). A bonus, never required; Promote and market
-  prices don't affect it. Shown as its own line in the Space panel's Earth Production
+  prices don't affect it. Shown as its own line in the Space panel's Shipyard output
   breakdown. *(default, 270)* `half` is 60, half a skilled player's weighted timeline-1 end
   total (the sim's skilled player ends timeline 1 near 100-135, 4 seeds; the midpoint count
   itself was not read),
   so a skilled timeline 1 ends near two thirds of the most; Earth Tech's track passives
-  (Industry production, Aerospace strength, Society concern, Fringe intel) are its
+  (Industry output, Aerospace strength, Society alert level, Fringe intel) are its
   [earth-tech.md](earth-tech.md) entry.
 - **Earth ship tech (Matt, Dec 4; 250; [rules/production.md](../rules/production.md)).** A
   combat-strength multiplier for human ships, mirroring Swarm intel's: a few Space-track
@@ -130,9 +135,9 @@ battle model: [ui/battle.md](../ui/battle.md).
   dropdowns. **Layout:** a column of cards left of the Earth image (the image may shrink a
   little), each a big headline number, one plain sentence and a dropdown with the breakdown;
   Earth's cards blue, the Swarm's red. Top down: the countdown (years to the arrival, the
-  date); Earth concern (its fill and "Earth builds warships with N% of its production"; its
-  sources and daily rate); Earth production (realized ship points a year; full
-  production and its sources); shipyards (each ship under construction with type, progress and
+  date); the alert level (its fill and "The shipyards run at N% of their output"; its
+  sources and daily rate); shipyard output (realized ship points a year; full
+  output and its sources); shipyards (each ship under construction with type, progress and
   ETA; the fleet as ship icons by type); the strength matchup ("Our ships ×A · Swarm ×B",
   intel's rank, its bar to the next and "+N a day from K scouts"; each source); the scouts
   here, each with its time until it teleports away. **Key beats:** a scout's arrival, a wave

@@ -31,7 +31,7 @@ content and config are untouched and the game still replays from its seed.
 
 Files live in `web/public/checkpoints/` (served as `checkpoints/`; `index.json` lists them).
 Each carries the rules revision and config hash it was made on, the seed, its tick, run and
-day, the player's spec, the overrides, the career's actions to that moment and the state.
+day, the player's spec and code (`player_code`), the overrides, the career's actions to that moment and the state.
 
 ## Regenerating
 
@@ -48,8 +48,11 @@ plays seeds in turn and names the first that fits, to set as `seed` in
 `configs/sim/checkpoints.json`.
 
 **Rebuilt automatically (Matt, 2026-12-03; 221).** One made on another rules revision,
-config or player spec is *stale* (a change to how the generalist plays under the same spec
-is not seen: rebuild by hand, `checkpoints make`) (`checkpoints::stale`). The full lane (`cargo test-all`, the
+config, player spec or player code is *stale* (`checkpoints::stale`). The player code (273,
+`player_code` in each file and the index) is a hash over the sources compiled in that decide
+the generalist's play (`checkpoints::PLAYER_SOURCES`: the generalist and its tables, the
+agents' seat and helpers, the builder's research list, the look loop), so a change there under the same spec, a comment
+too, reads stale. The full lane (`cargo test-all`, the
 slow test `stale_checkpoints_are_rebuilt`) rebuilds stale ones into the tree, to commit with
 the change that moved them, under a file lock (`checkpoints::current`) that a test reading
 them takes too, so one running beside the rebuild waits for it (229). `make` plays the

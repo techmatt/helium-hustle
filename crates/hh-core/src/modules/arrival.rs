@@ -7,7 +7,7 @@
 //! Earth falls (`timeline` ends it, `fell`). A wave beaten: the calendar runs on
 //! (production, and repair: every ship mends a share of its hull a day) and the next comes
 //! a gap of half a full repair later. The last wave carries the mothership: beating it ends
-//! the timeline `won` (`battle_won`, 2.11 Silenced; Matt, message 7409: a temporal reset,
+//! the timeline `won` (`battle_won`; Matt, message 7409: a temporal reset,
 //! the next timeline in Act 3). From the arrival no retirement is possible
 //! (`career::retire_blocker`); a forced one brings the AI back online with no gap. Every
 //! number is a placeholder.

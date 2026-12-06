@@ -24,7 +24,7 @@
 //   Any other top-level string (preamble, painterly, slide, no_text, …) is a style part to name.
 //
 // Reference images go in with `codex exec -i <file>` (each -i before the other flags), and the
-// prompt names what each attached picture is, in order ("The first attached picture is a …").
+// prompt names what each attached picture is, in order ("The first attached picture: …").
 // Fixed refs are checked before anything is drawn; a ref to another draw is checked when that draw
 // starts, since its base may be drawn earlier in the same run (it waits for it).
 import { spawn } from 'node:child_process';
@@ -107,7 +107,7 @@ function job(id) {
     const ord = ORDINALS[n];
     if (p.refs[r]) {
       files.push(path.join(RECIPE, 'refs', p.refs[r][0]));
-      notes.push(`The ${ord} attached picture is a ${p.refs[r][1]}.`);
+      notes.push(`The ${ord} attached picture: ${p.refs[r][1]}.`);
     } else {
       if (!existsSync(rawPng(r))) throw new Error(`gen: ${id}: its base draw ${r} is missing (${rawPng(r)})`);
       files.push(rawPng(r));

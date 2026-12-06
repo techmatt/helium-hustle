@@ -33,7 +33,8 @@ split from [sim.md](sim.md) (188).
   numbers are readouts, not bars: a rules tweak that slows the generalist fails nothing.
   *Default (221, open):* the bar is a readout (`hh-sim generalist`) and the report, no test.
   **Act 2:** the generalist need only get through Act 1 well; it may use the autoplay's
-  click-through.
+  click-through. Act 2's sim bars and pacing reads are judged on timeline 2 (Matt, Dec 6;
+  273; [act2.md](act2.md), *Act 2's yardsticks*).
 - **Checkpoints (Matt, 2026-12-03; 221).** Made by the generalist and rebuilt automatically
   when the rules change. *Default (221, open):* a full-lane test rebuilds stale ones (another
   rules revision, config or player) into the tree; the stale-checkpoint warning stays as a

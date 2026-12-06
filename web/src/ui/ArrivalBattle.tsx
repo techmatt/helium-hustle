@@ -4,7 +4,8 @@
 // Spec: docs/ui/battle.md.
 
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { engine, type BattleFrame, type BattleResult, type WaveFight } from '../engine';
+import { engine, type BattleFrame, type BattleResult, type BattleSummary, type SwarmView, type WaveFight } from '../engine';
+import { BattleSummaryPanel } from './BattleSummary';
 import { asRecorded } from './battleReplay';
 import type { BattleSession } from '../wasm/hh_wasm.js';
 import { mult } from '../format';
@@ -25,6 +26,8 @@ export function ArrivalBattle({
   onDone,
   auto = false,
   embedded = false,
+  summary = null,
+  behind = null,
 }: {
   year: number;
   fight: WaveFight;
@@ -32,6 +35,10 @@ export function ArrivalBattle({
   auto?: boolean;
   /** Drawn on the Space screen (250): a battle strip and the field, no takeover frame. */
   embedded?: boolean;
+  /** The wave's battle summary (273), shown once it is over; none for a fall saved before it. */
+  summary?: BattleSummary | null;
+  /** The swarm view of the battle's day: what built the fleet (the summary's lower lines). */
+  behind?: SwarmView | null;
 }) {
   const start = fight.start;
   // Click through plays it at its fastest: an unattended loop waits on it.
@@ -230,6 +237,7 @@ export function ArrivalBattle({
                   result {result.fingerprint}
                 </div>
               )}
+              {summary && <BattleSummaryPanel s={summary} behind={behind} />}
               <button type="button" class="primary" data-testid="arrival-continue" onClick={onDone}>
                 {lost ? 'Continue: the fall' : 'Continue'}
               </button>
@@ -266,7 +274,10 @@ export function ArrivalBattle({
             {f && <Arrival f={f} />}
             {f && <Ending f={f} result={result} />}
           </div>
-          <div class="battle-side">{f && <Readouts f={f} start={start.ships} />}</div>
+          <div class="battle-side">
+            {f && <Readouts f={f} start={start.ships} />}
+            {f?.outcome && summary && <BattleSummaryPanel s={summary} behind={behind} />}
+          </div>
         </div>
       </div>
     </div>

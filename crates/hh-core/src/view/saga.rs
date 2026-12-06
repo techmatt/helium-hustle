@@ -139,6 +139,8 @@ pub struct EndSummary {
     pub prior: Option<TimelineEnd>,
     pub before: RecordsView,
     pub after: RecordsView,
+    /// Each arrival wave it fought, summed up (273, `battle_summary`), as `end.battles`.
+    pub battle_summaries: Vec<super::BattleSummary>,
 }
 
 fn records_view(r: &Rules, rec: &timeline::Records) -> RecordsView {
@@ -175,6 +177,7 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> SagaView {
             prior: n.checked_sub(2).map(|i| s.history[i].clone()),
             before: records_view(r, &timeline::records_of(g, n - 1)),
             after: records_view(r, &timeline::records(g)),
+            battle_summaries: end.battles.iter().map(|f| super::battle_summary(r, f)).collect(),
         })
     });
     let dpy = r.p.economy.days_per_year;

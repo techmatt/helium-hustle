@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::fx::Fx;
-use crate::state::Entry;
+use crate::state::{Entry, GameState};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
@@ -206,6 +206,115 @@ pub enum Cheat {
     Sandbox { on: bool },
 }
 
+/// Why an action was refused, by kind (273): a diagnostic for sim tooling (`hh-sim trace
+/// --refusals`), never read by play. Only a buy and a research are told apart; every other
+/// refusal is [`Refusal::Other`], its reason the text [`Rules::apply`](crate::Rules::apply)
+/// returned.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Refusal {
+    /// No such building or research id.
+    Unknown,
+    /// Not open or not shown yet: the research panel closed, the row hidden, the
+    /// building locked.
+    Locked,
+    /// A research already done this run.
+    Done,
+    /// A research whose `requires` was done in an earlier run but not this one.
+    PrerequisiteEarlierRun,
+    /// A research whose `requires` was never done.
+    Prerequisite,
+    /// A building at its `max_count`.
+    AtLimit,
+    /// Not enough land for a building.
+    NoLand,
+    /// A cost past its resource's cap (267).
+    OverCap,
+    /// A cost the stocks don't cover.
+    Unaffordable,
+    /// Any other refusal, or one of a buy or research not told apart here.
+    Other,
+}
+
+impl Refusal {
+    pub fn name(self) -> &'static str {
+        match self {
+            Refusal::Unknown => "unknown",
+            Refusal::Locked => "locked",
+            Refusal::Done => "done",
+            Refusal::PrerequisiteEarlierRun => "prerequisite_earlier_run",
+            Refusal::Prerequisite => "prerequisite",
+            Refusal::AtLimit => "at_limit",
+            Refusal::NoLand => "no_land",
+            Refusal::OverCap => "over_cap",
+            Refusal::Unaffordable => "unaffordable",
+            Refusal::Other => "other",
+        }
+    }
+}
+
+/// The kind of refusal of `a` on `g`, for an action [`Rules::apply`](crate::Rules::apply)
+/// refused (a pure read: the checks of `economy::buy_blocker` and `research::blocker`, in
+/// their order, through the same predicates). On an action that would apply it says
+/// [`Refusal::Other`]; [`refusal`] asks apply first.
+pub fn classify(r: &crate::Rules, g: &GameState, a: &Action) -> Refusal {
+    use crate::content::content;
+    use crate::modules::{economy, research};
+    match a {
+        Action::Buy { building } => {
+            let Some(b) = content().building(building) else { return Refusal::Unknown };
+            let price = economy::price(r, g, b);
+            if !economy::unlocked(g, b) {
+                Refusal::Locked
+            } else if economy::at_limit(g, b) {
+                Refusal::AtLimit
+            } else if g.amount(economy::LAND) < Fx::from_int(b.land as i64) {
+                Refusal::NoLand
+            } else if !economy::over_cap(r, g, &price).is_empty() {
+                Refusal::OverCap
+            } else if !economy::affordable(g, &price) {
+                Refusal::Unaffordable
+            } else {
+                Refusal::Other
+            }
+        }
+        Action::Research { research: id } => {
+            let Some(item) = content().research_item(id) else { return Refusal::Unknown };
+            if !g.run.enabled_panels.contains(research::RESEARCH_PANEL) {
+                return Refusal::Locked;
+            }
+            if g.run.research.contains(&item.id) {
+                return Refusal::Done;
+            }
+            if !research::visible(g, item) {
+                return Refusal::Locked;
+            }
+            if let Some(req) = item.requires.as_ref().filter(|req| !g.run.research.contains(*req)) {
+                return if g.career.researched.contains(req) {
+                    Refusal::PrerequisiteEarlierRun
+                } else {
+                    Refusal::Prerequisite
+                };
+            }
+            let needs = research::needs(r, g, item);
+            if !economy::over_cap(r, g, &needs).is_empty() {
+                Refusal::OverCap
+            } else if needs.iter().any(|(res, &c)| g.amount(res) < c) {
+                Refusal::Unaffordable
+            } else {
+                Refusal::Other
+            }
+        }
+        _ => Refusal::Other,
+    }
+}
+
+/// Why `a` would be refused on `g` now, if it would: its kind ([`classify`]) and the text
+/// apply returns. Applies to a copy, so `g` is untouched.
+pub fn refusal(r: &crate::Rules, g: &GameState, a: &Action) -> Option<(Refusal, String)> {
+    r.apply(&mut g.clone(), a).err().map(|e| (classify(r, g, a), e))
+}
+
 /// The career's debug boost (`Cheat::Boost`): factors, 1 = off.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -213,4 +322,45 @@ pub struct Boost {
     pub production: Fx,
     pub research: Fx,
     pub boredom: Fx,
+}
+
+#[cfg(test)]
+mod refusal_tests {
+    use super::{refusal, Action, Refusal};
+    use crate::tests::{rules, set};
+
+    #[test]
+    fn a_research_whose_prerequisite_was_an_earlier_runs_is_told_apart() {
+        let r = rules();
+        let mut g = r.new_game(1);
+        let res = |id: &str| Action::Research { research: id.into() };
+        assert_eq!(refusal(&r, &g, &res("basic_blueprints")).map(|x| x.0), Some(Refusal::Locked), "panel closed");
+        g.run.enabled_panels.insert(crate::modules::research::RESEARCH_PANEL.into());
+        g.run.events.insert("speculators_arrive".into(), 0);
+        set(&mut g, "science", "1000");
+        // Speculator Analysis bought in an earlier run shows; Market Awareness, its
+        // `requires`, was bought then too but not this run (272's stall).
+        g.career.researched.insert("market_awareness".into());
+        g.career.researched.insert("speculator_analysis".into());
+        let before = g.clone();
+        let (kind, text) = refusal(&r, &g, &res("speculator_analysis")).expect("refused");
+        assert_eq!(kind, Refusal::PrerequisiteEarlierRun);
+        assert!(text.contains("needs market_awareness first"), "{text}");
+        assert_eq!(g, before, "a pure read");
+        g.career.researched.remove("market_awareness");
+        assert_eq!(refusal(&r, &g, &res("speculator_analysis")).map(|x| x.0), Some(Refusal::Prerequisite));
+        assert_eq!(refusal(&r, &g, &res("no_such_row")).map(|x| x.0), Some(Refusal::Unknown));
+        assert_eq!(refusal(&r, &g, &res("market_awareness")), None, "it would apply");
+    }
+
+    #[test]
+    fn an_unaffordable_buy_is_unaffordable() {
+        let r = rules();
+        let mut g = r.new_game(1);
+        let buy = Action::Buy { building: "solar_panel".into() };
+        set(&mut g, "credits", "0");
+        assert_eq!(refusal(&r, &g, &buy).map(|x| x.0), Some(Refusal::Unaffordable));
+        assert_eq!(refusal(&r, &g, &Action::Buy { building: "excavator".into() }).map(|x| x.0), Some(Refusal::Locked));
+        assert_eq!(refusal(&r, &g, &Action::BuyLand).map(|x| x.0), Some(Refusal::Other));
+    }
 }

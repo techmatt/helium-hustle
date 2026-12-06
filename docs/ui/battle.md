@@ -148,6 +148,32 @@ the mothership on most seeds. The arrival's read (repair, production between wav
 
 Where the arrival is fought (250), and the swarm and fleet are watched before it: [space.md](space.md).
 
+## The battle summary
+
+After each arrival wave (273; Matt: nothing wins at random, fleet strength predicts the
+battle), the result banner on the Space screen (in the takeover, its side panel) shows a
+summary, display only:
+hh-core's `view::battle_summary` from the wave's record (`WaveFight`), in the live arrival's
+view (`swarm.battle.summaries`) and the ended timeline's (`saga.last_end.battle_summaries`);
+`BattleSummary.tsx` words it.
+
+- **Each side's combined strength** as the wave began, by the fleet-strength estimate
+  ([rules/arrival.md](../rules/arrival.md), *Fleet strength*): Earth's ships `Σ s·√q`
+  times combat strength (`s` a ship's unit strength, `q` the share of its full hull it
+  carried in); the swarm's wave units plus intel's extra ones, times the swarm's strength.
+- **The multipliers behind it.** Earth: its ships by type and their strength at full hull,
+  the hull carried in, combat strength (the config's times ship tech, and ship tech's
+  sources), and what built the fleet: shipyard output a year and its level multipliers'
+  sources ([rules/production.md](../rules/production.md)), the alert level's fill and what it gains a
+  day (ideology ranks among them). The swarm: its units by type, intel's extra units, and
+  the intel rank's strength. The built-the-fleet lines come from the battle day's swarm
+  view: the live one after a wave beaten, the fallen timeline's last day behind a fall.
+- **A loss's likely cause, the largest gap.** The strength ratio splits into four factors
+  whose product it is: numbers (the ships' strength at full hull over the wave's units'),
+  hull carried in, combat strength over the swarm's, and the wave's own units over them with
+  intel's extras. With Earth behind on the estimate, the smallest below 1 is named;
+  otherwise the mix, counters and reach (which the estimate leaves out) decided it.
+
 ## Integration (Matt's to decide, but where 216 and 225 set it)
 
 The rules fight each arrival wave ([rules/arrival.md](../rules/arrival.md)) with the
@@ -157,10 +183,11 @@ intel's extra units, and keep its start and result (`WaveFight`, `TimelineEnd.ba
 `configs/battle.json`'s `warships` block sets combat strength, the start's types and the
 production draw's placeholder weights.
 
-- **What feeds the fleet**: Earth production's ship points a year (base plus Earth Tech's
-  Industry) times Earth concern's fill (226), from timeline 1's first scout or a later
-  timeline's first day ([rules/scouts.md](../rules/scouts.md)); each ship drawn from the
-  open types, a track's own ships likelier as it advances.
+- **What feeds the fleet**: shipyard output's ship points a year (its calendar curve times
+  its level multipliers, [rules/production.md](../rules/production.md)) times the alert level's fill (226), from
+  timeline 1's first scout or a later timeline's first day
+  ([rules/scouts.md](../rules/scouts.md)); each ship drawn from the open types, a track's
+  own ships likelier as it advances.
 - **What feeds combat strength**: the config's times Earth ship tech (250: Aerospace-track rows,
   ×1.1 each, hull and fire; [rules/scouts.md](../rules/scouts.md)).
 - **What opens the battle**: each arrival wave (216, 232), on the Space screen (250), joined

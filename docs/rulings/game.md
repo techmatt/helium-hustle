@@ -81,6 +81,10 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)).
   to each other good (`u` per good), so the chart moves unpredictably; the scale is minor at
   1, major when many pile up. Engines drain a flat amount from every pool a day; the counters
   work on splashed pools unchanged. No Nationalist burst cancellation (never approved).
+- **Adversaries by act (Matt, Dec 6; 273).** Adversaries stay light in Act 2 and are a real
+  threat from Act 3.
+- **Achievements and real time (Matt, Dec 6; 273).** An achievement may use real (wall-clock)
+  time only as a rare exception, to check automation.
 - **The day's rate is production less demand (2026-11-20).** What buildings and programs
   wanted counts, met or not, so Energy reads negative all through a brownout; a capped
   resource's rate is its uncapped rate. It is the Resources panel's per-day number (for the
@@ -108,7 +112,7 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)).
 - **Sandbox run (Matt, Dec 5; 256).** A cheats-only test mode for the base's economy on its
   own, apart from the timeline's length; kept minimal. While on: boredom is frozen (no
   burnout, no forced retirement); the calendar is frozen (the run's day counter goes on, the
-  date doesn't, so no scouts, waves, arrival, or Earth production and concern changes, and
+  date doesn't, so no scouts, waves, arrival, or shipyard output and alert level changes, and
   Earth Tech's passive growth pauses; what HELIOS sends still counts); the autoplayer's
   stale-days retirement is off; nothing counts toward career bests, timeline records or
   achievements. It applies to the current run at once; switching it off resumes normal play

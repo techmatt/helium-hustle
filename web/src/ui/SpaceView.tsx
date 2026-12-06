@@ -3,12 +3,12 @@
 // fixed, close framing (`spaceDraw.ts`): Earth large, the Moon to one side, every point a
 // scout can reach in view. The engine's `swarm` view says where each unit is (a point, or
 // under way between two by the calendar day), each scout's hull, the swarm's intel and
-// Earth's production; this view only draws and words it. Targeting is automatic: nothing
+// the shipyard output; this view only draws and words it. Targeting is automatic: nothing
 // here is a player's action.
 //
 // 250 (Matt's gravitas ruling, docs/ui/space.md): a column of cards left of Earth, each a
 // big headline number, one plain sentence and a dropdown with the breakdown, Earth's blue
-// and the Swarm's red: the countdown, Earth concern, Earth's production, the
+// and the Swarm's red: the countdown, the alert level, the shipyard output, the
 // shipyards (ships under construction, the fleet), the strength matchup and the scouts here.
 // On an arrival wave's day the battle is fought here (`ArrivalBattle`, embedded): the cards
 // give way to a slim strip of battle cards and the fight takes the rest. The `space` nav
@@ -21,6 +21,7 @@ import { mult, num, small, span } from '../format';
 import { arrivalBattleDone, clickingThrough, waveBattleDone, type Store } from '../store';
 import { Bar, PanelLine, navShown } from './common';
 import { ArrivalBattle } from './ArrivalBattle';
+import { summaryFor } from './BattleSummary';
 import { artUrl, drawSpace, typeDoes, typeName } from './spaceDraw';
 import type { Takeover } from './Takeover';
 
@@ -218,18 +219,18 @@ function Concern({ sw }: { sw: SwarmView }) {
   const pct = Math.round(Number(sw.concern_fill) * 100);
   if (sw.concern_since === null)
     return (
-      <Card id="concern" side="earth" title="Earth concern" big="—" sentence="Earth isn't worried yet: concern starts with the first scout." />
+      <Card id="concern" side="earth" title="Alert level" big="—" sentence="Earth isn't worried yet: the alert level starts with the first scout." />
     );
   const full = Number(sw.concern) >= Number(sw.concern_max);
   return (
     <Card
       id="concern"
       side="earth"
-      title="Earth concern"
+      title="Alert level"
       big={`${pct}%`}
       sentence={
         <>
-          Earth builds warships with <b>{pct}%</b> of its production.
+          The shipyards run at <b>{pct}%</b> of their output.
         </>
       }
       more={
@@ -256,19 +257,19 @@ function Production({ sw }: { sw: SwarmView }) {
     <Card
       id="production"
       side="earth"
-      title="Earth production"
+      title="Shipyard output"
       big={<span data-testid="space-output">{num(sw.output_per_year, 0)}</span>}
       unit="ship points a year"
       sentence={
         <>
-          Earth's production of <b data-testid="space-production">{num(sw.points_per_year, 0)}</b> a year, times its concern.
+          Full output of <b data-testid="space-production">{num(sw.points_per_year, 0)}</b> a year, times the alert level.
         </>
       }
       more={
         <>
           <Parts parts={sw.production_parts} fmt={(x) => num(x, 0)} />
           {sw.production_mult_parts.length > 0 && <Parts parts={sw.production_mult_parts} fmt={mult} />}
-          <Parts parts={[]} fmt={mult} total={['Production a year', num(sw.points_per_year, 0)]} />
+          <Parts parts={[]} fmt={mult} total={['Full output a year',num(sw.points_per_year, 0)]} />
           <div class="muted" data-testid="space-production-growth">
             It grows <b>{num(sw.production_growth_per_year, 1)}</b> a year by the calendar
             {sw.production_growth_parts.length > 0 ? ', faster with:' : '.'}
@@ -277,8 +278,8 @@ function Production({ sw }: { sw: SwarmView }) {
             <Parts parts={sw.production_growth_parts} fmt={mult} total={['Growth', mult(sw.production_growth_mult)]} />
           )}
           <div class="muted">
-            Times concern ({Math.round(Number(sw.concern_fill) * 100)}%): {num(sw.output_per_year, 0)} a year go to the shipyards. Earth Tech's
-            Industry rows speed its growth (from the day reached) or multiply it at once.
+            Times the alert level ({Math.round(Number(sw.concern_fill) * 100)}%): {num(sw.output_per_year, 0)} a year go to the shipyards. Industry's track
+            passive, Total Mobilization, the launches and a Cortex talent multiply it at once.
           </div>
         </>
       }
@@ -486,11 +487,23 @@ function Battle({ s }: { s: Store }) {
         onDone={waveBattleDone}
         auto={clickingThrough()}
         embedded
+        {...summaryFor(s, s.wave)}
       />
     );
   const end = s.fall?.summary.end;
   if (!end || end.battles.length === 0) return null;
-  return <ArrivalBattle key="fall" year={end.year} fight={end.battles[end.battles.length - 1]} onDone={arrivalBattleDone} auto={clickingThrough()} embedded />;
+  const fight = end.battles[end.battles.length - 1];
+  return (
+    <ArrivalBattle
+      key="fall"
+      year={end.year}
+      fight={fight}
+      onDone={arrivalBattleDone}
+      auto={clickingThrough()}
+      embedded
+      {...summaryFor(s, fight)}
+    />
+  );
 }
 
 export function SpaceView({ s }: { s: Store }) {

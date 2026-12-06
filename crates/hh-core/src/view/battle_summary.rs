@@ -1,0 +1,181 @@
+//! The battle summary after an arrival wave (273; docs/ui/battle.md, *The battle summary*):
+//! each side's combined strength as the wave began, the multipliers behind it and, for a
+//! loss, the likely cause. Display only: it reads a fight's record (`WaveFight`, its
+//! `BattleStart`) with the fleet-strength estimate of docs/rules/arrival.md (*Fleet
+//! strength*), and decides nothing.
+//!
+//! Earth's strength is `Σ s · √q`, times its combat strength: `s` a ship's
+//! [`battle::unit_strength`] and `q` the share of its full hull it began with (a unit's
+//! strength is `√(hull × fire)`, so a hull at `q` gives `√q` of it). The swarm's is its wave's
+//! units and intel's extra ones, times the swarm's strength. The ratio of the two splits
+//! into four factors whose product it is (`gaps`); for a loss with Earth behind, the
+//! smallest below 1 is its likely cause.
+
+use serde::Serialize;
+use std::collections::BTreeMap;
+
+use crate::battle;
+use crate::fx::Fx;
+use crate::modules::scouts;
+use crate::rules::Rules;
+use crate::state::WaveFight;
+
+#[derive(Debug, Clone, Serialize)]
+pub struct BattleSummary {
+    /// The fight it sums up (1-based wave, calendar day) and its outcome.
+    pub wave: u32,
+    pub day: u64,
+    pub outcome: String,
+    pub earth: EarthSide,
+    pub swarm: SwarmSide,
+    /// Earth's strength over the swarm's (0 when the swarm's is 0).
+    pub ratio: Fx,
+    /// The ratio's factors, ours over theirs, in a fixed order (`numbers`, `hull`,
+    /// `strength`, `intel_units`); their product is `ratio`, up to rounding.
+    pub gaps: Vec<Gap>,
+    /// A loss's likely cause: with Earth behind on the estimate (`ratio` under 1), the key
+    /// of the smallest factor below 1; otherwise `estimate` (the mix, counters and reach
+    /// decided it, which the estimate leaves out). `None` for a wave won.
+    pub cause: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct EarthSide {
+    /// Combined strength as the wave began (hull carried in, combat strength included).
+    pub strength: Fx,
+    pub ships: u32,
+    /// Ships by type id, alphabetical.
+    pub by_type: BTreeMap<String, u32>,
+    /// The ships' summed unit strength at full hull, before any multiplier.
+    pub base: Fx,
+    /// The hull carried in: the strength the ships began with over theirs at full hull.
+    pub hull_share: Fx,
+    /// Combat strength: the battle config's times Earth ship tech.
+    pub combat_strength: Fx,
+    pub config_strength: Fx,
+    pub ship_tech: Fx,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct SwarmSide {
+    /// Combined strength as the wave began (intel's strength included).
+    pub strength: Fx,
+    pub units: u32,
+    /// Units by type id, alphabetical, intel's extra ones included.
+    pub by_type: BTreeMap<String, u32>,
+    /// The wave's own units' summed unit strength, and intel's extra units' (count and
+    /// strength), before the swarm's strength.
+    pub base: Fx,
+    pub extra_units: u32,
+    pub extra: Fx,
+    /// The swarm's strength from intel, and the intel rank that gives it (`None` if no rank
+    /// does, a record from other rules, or a rank multiplier of 1 makes them all alike).
+    pub swarm_strength: Fx,
+    pub intel_rank: Option<u32>,
+}
+
+/// One factor of the strength ratio: Earth's side of it, the swarm's, and ours over theirs.
+#[derive(Debug, Clone, Serialize)]
+pub struct Gap {
+    pub key: String,
+    pub ours: Fx,
+    pub theirs: Fx,
+    pub ratio: Fx,
+}
+
+fn ratio(a: Fx, b: Fx) -> Fx {
+    if b <= Fx::ZERO {
+        Fx::ZERO
+    } else {
+        a / b
+    }
+}
+
+/// The summary of one wave fought, from its record alone.
+pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
+    let rules = battle::shipped();
+    let s = &f.start;
+    let cs = s.combat_strength;
+    // Earth: each ship's strength at full hull, and at the hull it began with.
+    let mut by_type: BTreeMap<String, u32> = BTreeMap::new();
+    let (mut base, mut began) = (Fx::ZERO, Fx::ZERO);
+    for (i, kind) in s.ships.iter().enumerate() {
+        *by_type.entry(kind.clone()).or_insert(0) += 1;
+        let u = battle::unit_strength(rules, kind);
+        let full = battle::full_hull(rules, kind, cs);
+        let q = match s.hull.get(i) {
+            Some(&h) if full > Fx::ZERO => ratio(h, full).min(Fx::ONE).max(Fx::ZERO),
+            _ => Fx::ONE,
+        };
+        base += u;
+        began += u * q.root();
+    }
+    let config_strength = rules.cfg.warships.combat_strength;
+    let earth = EarthSide {
+        strength: (began * cs).round_whole(),
+        ships: s.ships.len() as u32,
+        by_type,
+        base: base.round_whole(),
+        hull_share: if base > Fx::ZERO { ratio(began, base) } else { Fx::ONE },
+        combat_strength: cs,
+        config_strength,
+        ship_tech: ratio(cs, config_strength),
+    };
+    // The swarm: the wave's own units, then intel's extra ones.
+    let mut units: BTreeMap<String, u32> = BTreeMap::new();
+    let sum = |list: &[battle::config::WaveUnits], units: &mut BTreeMap<String, u32>| {
+        list.iter().fold((Fx::ZERO, 0u32), |(x, n), u| {
+            *units.entry(u.unit.clone()).or_insert(0) += u.count;
+            (x + battle::unit_strength(rules, &u.unit).mul_int(i64::from(u.count)), n + u.count)
+        })
+    };
+    let own = f.wave.checked_sub(1).and_then(|i| rules.cfg.waves.list.get(i as usize));
+    let (wave_base, wave_n) = own.map_or((Fx::ZERO, 0), |w| sum(&w.units, &mut units));
+    let (extra, extra_n) = sum(&s.extra, &mut units);
+    let ss = s.swarm_strength;
+    let swarm = SwarmSide {
+        strength: ((wave_base + extra) * ss).round_whole(),
+        units: wave_n + extra_n,
+        by_type: units,
+        base: wave_base.round_whole(),
+        extra_units: extra_n,
+        extra: extra.round_whole(),
+        swarm_strength: ss,
+        // A rank multiplier of 1 gives every rank the same strength: no rank to read back.
+        // Above 1 the strength rises with the rank (to `Fx::MAX`), so the walk ends at the
+        // first rank at or past the record's.
+        intel_rank: if scouts::strength(r, 1) == scouts::strength(r, 0) {
+            None
+        } else {
+            (0..u32::MAX)
+                .map(|k| (k, scouts::strength(r, k)))
+                .find(|&(_, x)| x >= ss)
+                .filter(|&(_, x)| x == ss)
+                .map(|(k, _)| k)
+        },
+    };
+    let gaps = vec![
+        Gap { key: "numbers".into(), ours: base, theirs: wave_base, ratio: ratio(base, wave_base) },
+        Gap { key: "hull".into(), ours: earth.hull_share, theirs: Fx::ONE, ratio: earth.hull_share },
+        Gap { key: "strength".into(), ours: cs, theirs: ss, ratio: ratio(cs, ss) },
+        Gap {
+            key: "intel_units".into(),
+            ours: wave_base,
+            theirs: wave_base + extra,
+            ratio: ratio(wave_base, wave_base + extra),
+        },
+    ];
+    let overall = ratio(earth.strength, swarm.strength);
+    // A loss with Earth not behind on the estimate is the estimate's blind spot, whatever
+    // factor fell short; behind, the smallest factor below 1 is the largest gap.
+    let cause = (f.outcome != "won").then(|| {
+        if overall >= Fx::ONE {
+            return "estimate".to_string();
+        }
+        gaps.iter()
+            .filter(|g| g.ratio < Fx::ONE)
+            .min_by_key(|g| g.ratio)
+            .map_or_else(|| "estimate".to_string(), |g| g.key.clone())
+    });
+    BattleSummary { wave: f.wave, day: f.day, outcome: f.outcome.clone(), ratio: overall, earth, swarm, gaps, cause }
+}

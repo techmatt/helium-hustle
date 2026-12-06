@@ -24,10 +24,10 @@ they fight with fire in their type's color, hull bars when hurt.
 **The cards** (250, Matt's gravitas ruling, [rulings/battle.md](../rulings/battle.md)): a
 column left of the field, each a big headline, one sentence and a **Breakdown** dropdown;
 Earth's blue, the Swarm's red. Top down: **Countdown** (years to the arrival, the date; once
-begun, the time to the next wave), **Earth concern** (its fill: "Earth builds warships with
-N% of its production"; dropdown: each source a day), **Earth production** (output a
+begun, the time to the next wave), **Alert level** (its fill: "The shipyards run at N% of
+their output"; dropdown: each source a day), **Shipyard output** (output a
 year; dropdown, 255: the base, the years' growth since 2100, the level multiplier's rows, the
-total, then the growth a year now and the growth rows' multiplier), **Shipyards** (each keel:
+total, then the growth a year now), **Shipyards** (each keel:
 type, progress, ETA at today's output, so small and big ships show different ETAs; the
 sentence lists each open type's build time; the fleet as art by type; dropdown: the open
 types, the next keel), **Strength matchup** ("Our fleet N · Wave 1 ≈ M", the strength estimates of
@@ -45,7 +45,9 @@ the moment (252); the Space tile pulses while scouts are here.
 **The arrival on this screen** (250): on a wave's day the app opens Space and the clock holds;
 `ArrivalBattle` (embedded) replaces the cards with a slim strip (our ships by type, the
 swarm's, the strength matchup, waves to come, the speed) and the fight takes the rest; at
-the end a result banner with Continue (after a fall, on to its scene). Without the Space
+the end a result banner with the battle summary (273: both sides' strength, what's behind it,
+a loss's likely cause; [battle.md](battle.md), *The battle summary*) and Continue (after a
+fall, on to its scene). Without the Space
 tile (a cheat's arrival before any scout) it keeps the old panel. A wave the rules left
 `unfinished` ends at its recorded tick, lost; behind a fall's fight and story the fallen
 timeline's last day stays on screen (252).

@@ -84,12 +84,13 @@ fast lane costs the sum of each binary's slowest test; in `cli.rs` the tests hol
 not played again. A fresh target dir's first build spends its ~2 minutes compiling hh-core and
 hh-sim at the test profile's `opt-level = 2`, lib and test harness each; rust-lld links no
 faster than the default linker here. The test, `--release` and `--profile fast` builds share
-no artifacts: each one's first build is cold.
+no artifacts: each one's first build is cold. `-p <crate>` alone resolves features unlike
+`--workspace`, recompiling proc-macro deps (~1 min): for one test, `cargo test --workspace <filter>`.
 In `web/`, e2e and qa are the browser lanes, on request only (web/TESTING.md).
 
 **A second target dir** (a parallel helper) is set absolute:
 `CARGO_TARGET_DIR="$(git rev-parse --show-toplevel)/out/target-<name>"`. wasm-pack runs cargo
-in `crates/hh-wasm`, so a relative one lands there.
+in `crates/hh-wasm`, so a relative one lands there. `git apply --3way` wants index = work tree (`git add -A`).
 
 **A private copy of a revision:** `python scripts/baseline.py <rev>` (docs/experiments.md,
 *Reads against another revision*). A hand-made copy (`git archive`) needs `content/`,
@@ -121,16 +122,16 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   patch (a search: `experiments/results/113_handsoff_loadout_research/`): `hh-sim trace --agents handsoff --at T` shows the wall; report it.
 - **The sim players need nothing regenerated** (Matt, 2026-12-03; 221): casual, medium and
   skilled are the generalist, plain heuristics with no stored strategy. The full lane
-  rebuilds stale debug checkpoints into the tree (commit them with the change); a change to
-  a player's play under the same spec isn't seen as stale, so rebuild by hand
-  (`cargo run --release -p hh-sim -- checkpoints make`, docs/checkpoints.md). A
+  rebuilds stale debug checkpoints into the tree (another revision, config, spec or player
+  code: docs/checkpoints.md; commit them with the change). A
   `configs/baseline.json` change leaves them stale until then: the page's Set current quest
   says so in `#notice` and stays on a new game (a driver loads one with `checkpoint()` in
   `web/scripts/cdp.mjs`, which throws on that notice), so a browser check before the full
   lane runs `checkpoints make` first. The expert's stored strategies are re-searched only when Matt asks
   ([docs/strategies.md](docs/strategies.md)).
 - **A param** added, removed or re-ranged: `cargo run -q --release -p hh-sim -- params
-  --write` regenerates the `docs/rules/` param tables.
+  --write` regenerates the `docs/rules/` param tables, before `cargo test-all` (a test checks
+  the tables).
 - **Names outside `content/`:** content ids appear in `configs/sim/`, the sim agents, tests and
   `web/scripts/e2e.mjs`, and program text in write-ups that tests read: `git grep` before
   removing or renaming. A content change re-checks the scenarios tests assert on

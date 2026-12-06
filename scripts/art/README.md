@@ -28,13 +28,24 @@ One committed copy of the art pipeline: `gen.mjs` draws candidates with Codex CL
 
 `codex exec -i <file>` attaches a picture; `gen.mjs` puts every `-i` before the other flags. The
 model only knows what a picture is for if told, so the prompt says it in order: "The first
-attached picture is a …", from the ref's description in `prompts.json` `refs`. A ref may also be
+attached picture: …", from the ref's description in `prompts.json` `refs`. A ref may also be
 another draw's id (repaint that draw); that draw is drawn first in the same run, and its file is
 only checked when the dependent draw starts.
 
 Dr. Quinn's references are her young look (`docs/art/README.md`); at 85 the image tool draws
 her too young unless the prompt says "clearly eighty-five, never middle-aged, deeply
 wrinkled" (212), and never with a cane (Matt).
+
+## Slides and sprites
+
+- Each recipe has one `body` (one prompt shape), so a round that mixes slides and sprites uses
+  two recipe folders.
+- `picker.py` has no sprite layout: a ship round composes its own sheet (e.g.
+  `experiments/results/240_space_art_round/compose.py`).
+- Shipped sprites are `web/src/assets/space/*.webp`, their display sizes in
+  `web/src/ui/spaceDraw.ts` `SHOWN`; slides are `web/src/assets/scenes/`.
+- Image-tool quirks: a style ref with a strong subject gets that subject copied, and "tug"
+  without "space" can come back as a sea tug.
 
 ## The example's refs
 

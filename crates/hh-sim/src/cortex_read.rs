@@ -140,10 +140,10 @@ fn rule_numbers(r: &Rules, g: &GameState) -> Numbers {
         put(&mut m, format!("{t} gain multiplier"), earth_tech::gain_mult(r, g, t));
     }
     if let Some(t) = g.saga.timeline.as_ref() {
-        put(&mut m, "Earth concern a day", scouts::concern_per_day(r, g, &t.swarm));
+        put(&mut m, "alert level a day", scouts::concern_per_day(r, g, &t.swarm));
     }
     put(&mut m, "intel a scout a day", scouts::intel_per_scout(r, g));
-    put(&mut m, "Earth production a year", scouts::points_per_year(r, g));
+    put(&mut m, "shipyard output a year", scouts::points_per_year(r, g));
     for k in [
         "humanist_growth_mult",
         "rationalist_growth_mult",
@@ -186,7 +186,7 @@ fn probes(r: &Rules, g: &GameState, m: &mut Numbers) {
         ideology::fund(r, &mut f, a);
         put(m, format!("probe, one Fund {a}: Society Earth Tech"), earth_tech::points(&f, "society") - society0);
         let concern = f.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.swarm.concern);
-        put(m, format!("probe, one Fund {a}: Earth concern"), concern - concern0);
+        put(m, format!("probe, one Fund {a}: alert level"), concern - concern0);
         for (x, s0) in hh_core::content::AXES.iter().zip(scores0) {
             put(m, format!("probe, one Fund {a}: {x} score moved"), ideology::score(&f, x) - s0);
         }
@@ -241,7 +241,7 @@ fn play_numbers(r: &Rules, g: &mut GameState, days: u64) -> Numbers {
         put(&mut m, format!("Attention: {a}"), g.career.adversaries.get(a).map_or(Fx::ZERO, |x| x.attention));
     }
     if let Some(t) = g.saga.timeline.as_ref() {
-        put(&mut m, "Earth concern gained", t.swarm.concern - concern0);
+        put(&mut m, "alert level gained", t.swarm.concern - concern0);
         put(&mut m, "intel gained", t.swarm.intel - intel0);
     }
     for (t, p0) in tracks0 {
@@ -263,7 +263,7 @@ fn retire_numbers(r: &Rules, g: &mut GameState) -> Numbers {
     }
     if let Some(t) = g.saga.timeline.as_ref() {
         put(&mut m, "retirement: calendar days", Fx::from_int((t.day - day0) as i64));
-        put(&mut m, "retirement: Earth concern added", t.swarm.concern - concern0);
+        put(&mut m, "retirement: alert level added", t.swarm.concern - concern0);
     }
     let kept = g.career.ideology.values().fold(Fx::ZERO, |a, x| a.saturating_add((*x).max(Fx::ZERO)));
     put(&mut m, "retirement: ideology kept", kept);

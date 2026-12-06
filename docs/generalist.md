@@ -57,8 +57,8 @@ a run plays for rank 5 on its committed axis instead (272, below). At each look:
   saves for a processor. The axis's tool command (Dream, Theorize; 245) runs from `tool_at`%
   of boredom's cap on a seat past main's and Fund's.
 - **Act 2's rank** (272): with a free objective in Act 2, a run plays as for a rank until its
-  committed axis reaches `ACT2_RANK` (5). A Nationalist rank adds to Earth concern a day
-  ([rules/scouts.md](rules/scouts.md)), which fills Earth's production from a later
+  committed axis reaches `ACT2_RANK` (5). A Nationalist rank adds to the alert level a day
+  ([rules/scouts.md](rules/scouts.md)), which fills shipyard output from a later
   timeline's first day, decades before the first scouts; any axis's rank adds Earth Tech
   control. (272's read: timeline 2's credits nearly doubled and the arrival's first two waves
   won on most seeds.)

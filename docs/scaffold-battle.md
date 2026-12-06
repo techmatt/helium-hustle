@@ -10,7 +10,7 @@ in the same commit. `A` (the arrival day) and `days_per_year` are scaffold.md's,
 Rules: [rules/scouts.md](rules/scouts.md). `S.` is `modules.scouts.params.`; the rows are
 `configs/battle.json`'s. Years `t` count from the timeline's first wave (`S.first_year`).
 
-- **Earth concern** (226). The bar's fill `f(t) = min(1, S.concern_start + g·t / S.concern_max)`
+- **Alert level** (226). The bar's fill `f(t) = min(1, S.concern_start + g·t / S.concern_max)`
   with `g = 365 · (S.concern_per_day + S.concern_per_rank · rank + S.concern_per_scout_day · n)`
   a year, `n` the scouts here, × `earth_concern_growth_mult` (the Cortex's and Society's track
   passive, `1 + 0.02 ×` its nodes reached, 270; on a retirement's days also ×

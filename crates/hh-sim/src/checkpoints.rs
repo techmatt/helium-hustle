@@ -92,6 +92,9 @@ pub struct Checkpoint {
     pub day: u64,
     /// The player that played the career to here.
     pub player: String,
+    /// The player's code it was made with ([`player_code`]; empty in a file made before 273).
+    #[serde(default)]
+    pub player_code: String,
     pub overrides: Vec<Cheat>,
     pub actions: Vec<Stamped>,
     pub state: String,
@@ -210,6 +213,7 @@ impl Maker<'_> {
             run: state.career.run_number,
             day: state.run.day,
             player: self.player.into(),
+            player_code: player_code(),
             overrides: overrides.to_vec(),
             actions,
             state: state.to_json(),
@@ -276,19 +280,50 @@ fn at(root: &Path, rel: &str) -> String {
     root.join(rel).to_string_lossy().into_owned()
 }
 
+/// The sources that decide the skilled player's (the generalist's) play, compiled in (273):
+/// the generalist and its tables, the agents' shared seat and helpers it calls (`buy`,
+/// `roles`, the planner model's fuel constant), and the look loop (`career::drive`). A
+/// change to any of them, a comment too, makes the checkpoints stale.
+const PLAYER_SOURCES: &[&str] = &[
+    include_str!("agents/generalist.rs"),
+    include_str!("agents/generalist/cases.rs"),
+    include_str!("agents/generalist/view.rs"),
+    include_str!("agents/mod.rs"),
+    include_str!("agents/buy.rs"),
+    // `buys_research` and `NEVER_BUY`, re-exported by `agents/mod.rs`.
+    include_str!("agents/builder.rs"),
+    include_str!("agents/roles.rs"),
+    include_str!("agents/planner/model.rs"),
+    include_str!("career.rs"),
+];
+
+/// The player's code version: a hash over [`PLAYER_SOURCES`] (carriage returns skipped, so
+/// a CRLF checkout hashes as LF), as 16 hex digits.
+pub fn player_code() -> String {
+    let mut bytes = Vec::new();
+    for s in PLAYER_SOURCES {
+        bytes.extend(s.bytes().filter(|&b| b != b'\r'));
+        bytes.push(0);
+    }
+    hh_core::hash::hex(hh_core::hash::fnv1a64(&bytes))
+}
+
 /// Why the checkpoints under `root` are stale, if they are: an index entry made on another
-/// rules revision, config or player than today's (none: current).
+/// rules revision, config, player spec or player code ([`player_code`]) than today's (none:
+/// current).
 pub fn stale(root: &Path) -> Result<Option<String>, String> {
     let index: Vec<serde_json::Value> =
         serde_json::from_str(&crate::read_text(&at(root, &format!("{DIR}/index.json")))?).map_err(|e| e.to_string())?;
     let hash = hh_core::Config::from_json(&crate::read_text(&at(root, BASELINE))?)?.hash();
     let player = crate::vs::skilled_player();
     let player = agents::named(&player).1;
+    let code = player_code();
     for c in &index {
         let (rev, h, p) = (c["rules_revision"].as_u64(), c["config_hash"].as_str(), c["player"].as_str());
-        if rev != Some(u64::from(RULES_REVISION)) || h != Some(hash.as_str()) || p != Some(player) {
+        let k = c["player_code"].as_str();
+        if rev != Some(u64::from(RULES_REVISION)) || h != Some(hash.as_str()) || p != Some(player) || k != Some(&code) {
             return Ok(Some(format!(
-                "{}: made on revision {rev:?}, config {h:?}, player {p:?}; today {RULES_REVISION}, {hash}, {player}",
+                "{}: made on revision {rev:?}, config {h:?}, player {p:?}, player code {k:?}; today {RULES_REVISION}, {hash}, {player}, {code}",
                 c["id"]
             )));
         }

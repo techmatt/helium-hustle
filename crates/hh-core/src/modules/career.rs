@@ -240,7 +240,7 @@ fn close_run(r: &Rules, g: &mut GameState, forced: bool) {
 /// day by day, much faster: the view previews a retirement on every look.
 fn gap(r: &Rules, g: &mut GameState) {
     // From the swarm's arrival a retirement (only a forced one) brings the AI back online
-    // at once: no gap (232, design 2.7).
+    // at once: no gap (232).
     let days = if super::arrival::arrived(g) { 0 } else { gap_len(r, g) };
     let f = super::ideology::gap_decay_factor(r, g);
     for v in g.career.ideology.values_mut() {
@@ -279,7 +279,7 @@ pub fn gap_len(r: &Rules, g: &GameState) -> u64 {
 }
 
 /// Why the player can't retire now, if they can't: retiring needs the retirement panel
-/// unlocked, and none is possible from the swarm's arrival on (232, design 2.7). The
+/// unlocked, and none is possible from the swarm's arrival on (232). The
 /// view's `can_retire`, the Retire action and a program's `retire` line all ask this.
 pub fn retire_blocker(g: &GameState) -> Option<&'static str> {
     if !g.run.enabled_panels.contains(RETIREMENT_PANEL) {

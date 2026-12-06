@@ -60,7 +60,7 @@ timeline's years (timeline 1's from the reveal, a later one's from 2100): about 
 in timeline 1 and 33% in a later one. Every track ends at its capstone (100,000, Fringe's too;
 Matt, 258: 255's 50,000 doubled with every threshold and `passive_per_day`, the Proving
 Grounds halved to 2 a day), keeping the funnel and the quests' Earth Tech made;
-Earth production no longer reads the tracks ([production.md](production.md)). The second ship row of each track (Ranger, Dreadnought, Ark) lies
+Shipyard output no longer reads the tracks ([production.md](production.md)). The second ship row of each track (Ranger, Dreadnought, Ark) lies
 in row 9, past half the track.
 
 **The funnel** is a setting, `set_earth_tech_funnel {percent}`: 0 to 100 in steps of
@@ -105,9 +105,9 @@ for the view, and the timeline it was first reached in (`seen`).
 track has reached this timeline adds `per_node` to a factor on its lever's key, `1 + per_node ×
 rows reached`, never below 0 (`earth_tech::lever_factor`, a modifier source,
 `Source::TrackLever`). A "Pick one" row counts once, from when it is reached; an empty grid slot
-is no row. Placeholder rates: Industry `earth_production_mult` +0.02 (Earth production,
+is no row. Placeholder rates: Industry `earth_production_mult` +0.02 (shipyard output,
 [production.md](production.md)), Aerospace `warship_strength_mult` +0.02 (ship tech), Society
-`earth_concern_growth_mult` +0.02 (concern rises faster, [scouts.md](scouts.md)), Fringe
+`earth_concern_growth_mult` +0.02 (the alert level rises faster, [scouts.md](scouts.md)), Fringe
 `intel_growth_mult` −0.04 (the swarm's intel grows slower). The view shows each open track's
 line and factor.
 

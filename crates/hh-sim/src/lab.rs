@@ -42,6 +42,8 @@ struct Grid {
     run: Option<u32>,
     /// `trace --economy --every D`: a sample every D days (default 50).
     every: Option<u64>,
+    /// `trace --refusals`: the player's refused actions, counted ([`refusals_trace`]).
+    refusals: bool,
 }
 
 /// Players, comma-separated; a piece with `=` after a spec with knobs is
@@ -79,6 +81,7 @@ fn parse(args: &[String]) -> Result<Grid, Fail> {
             "--lines" => g.lines = true,
             "--at" => g.at = Some(num(a, val(a)?)?),
             "--economy" => g.economy = true,
+            "--refusals" => g.refusals = true,
             "--run" => g.run = Some(num::<u32>(a, val(a)?)?),
             "--every" => g.every = Some(num::<u64>(a, val(a)?)?.max(1)),
             "--agents" => g.agents = Some(agent_list(&val(a)?)),
@@ -146,11 +149,17 @@ impl Grid {
         if self.config_b.is_some() && !config_b {
             return usage("--config-b is compare's");
         }
-        if (self.lines || self.at.is_some() || self.economy) && cmd != "trace" {
-            return usage("--lines, --at and --economy are trace's");
+        if (self.lines || self.at.is_some() || self.economy || self.refusals) && cmd != "trace" {
+            return usage("--lines, --at, --economy and --refusals are trace's");
         }
-        if (self.run.is_some() || self.every.is_some()) && !self.economy {
-            return usage("--run and --every are trace --economy's");
+        if self.refusals && (self.economy || self.at.is_some() || self.lines || self.every.is_some()) {
+            return usage("trace --refusals takes only --run of trace's options");
+        }
+        if self.every.is_some() && !self.economy {
+            return usage("--every is trace --economy's");
+        }
+        if self.run.is_some() && !self.economy && !self.refusals {
+            return usage("--run is trace --economy's and --refusals'");
         }
         if self.economy && (self.at.is_some() || self.lines) {
             return usage("trace --economy takes neither --at nor --lines");
@@ -240,6 +249,17 @@ pub fn run(cmd: &str, args: &[String]) -> Result<String, Fail> {
             let l = g.load(g.spec(&path)?)?;
             let s = &l.spec;
             let (config, scenario) = experiment::first_cell(s, &read_text).map_err(Fail::Usage)?;
+            if g.refusals {
+                return refusals_trace(
+                    &config,
+                    scenario.as_ref(),
+                    s.first_seed,
+                    &s.agents[0],
+                    s.retirements,
+                    s.max_ticks,
+                    g.run,
+                );
+            }
             if g.economy {
                 return economy_trace(
                     &config,
@@ -651,4 +671,96 @@ fn economy_trace(
     };
     crate::career::drive(&mut s, a.as_mut(), max_ticks, &mut w).map_err(Fail::Usage)?;
     Ok(w.out)
+}
+
+/// An action's short name for a refusal count: its type and its plain fields (a
+/// program's lines and the like left out).
+pub fn action_label(a: &hh_core::Action) -> String {
+    let v = serde_json::to_value(a).expect("an action serializes");
+    let Some(o) = v.as_object() else { return v.to_string() };
+    let mut out = o.get("type").and_then(|t| t.as_str()).unwrap_or("?").to_string();
+    for (k, x) in o.iter().filter(|(k, _)| *k != "type") {
+        match x {
+            serde_json::Value::String(s) => {
+                let _ = write!(out, " {k}={s}");
+            }
+            serde_json::Value::Number(_) | serde_json::Value::Bool(_) | serde_json::Value::Null => {
+                let _ = write!(out, " {k}={x}");
+            }
+            _ => {}
+        }
+    }
+    out
+}
+
+/// `trace --refusals` (273): one career's refused actions, counted per run by kind
+/// (`hh_core::action::Refusal`) and action, with the days of the first and last and apply's
+/// text for the first. A pure read: the player plays as it would untraced. `run`: only that run.
+fn refusals_trace(
+    config: &Config,
+    scenario: Option<&hh_core::Scenario>,
+    seed: u64,
+    agent: &str,
+    retirements: u32,
+    max_ticks: u64,
+    run: Option<u32>,
+) -> Result<String, Fail> {
+    use crate::agents::{self, Player};
+    use hh_core::action::Refusal;
+    use std::collections::BTreeMap;
+    /// Count, first day, last day, first text.
+    type Tally = (u64, u64, u64, String);
+    struct Refused {
+        retirements: u32,
+        /// By run, kind and action label.
+        seen: BTreeMap<(u32, Refusal, String), Tally>,
+        /// The run and day the look began on: a look that retires moves both before
+        /// `acted`, and its refusals belong to the run it began in.
+        at: (u32, u64),
+    }
+    impl crate::career::Watch for Refused {
+        fn before(&mut self, p: &mut Player) {
+            p.record_refusals();
+            self.at = (p.state().career.run_number, p.state().run.day);
+        }
+        fn acted(&mut self, p: &mut Player, _agent: &dyn agents::Agent) {
+            let (run, day) = self.at;
+            for (a, kind, text) in p.take_refusals() {
+                let t = self.seen.entry((run, kind, action_label(&a))).or_insert((0, day, day, text));
+                t.0 += 1;
+                t.2 = day;
+            }
+        }
+        fn tick(&mut self, s: &mut Session) -> Result<(), String> {
+            s.advance(1);
+            Ok(())
+        }
+        fn done(&self, s: &Session) -> bool {
+            s.state.career.retirements >= self.retirements
+        }
+    }
+    let mut s = Session::new(config, seed, scenario).map_err(Fail::Usage)?;
+    let mut a = agents::build(agents::named(agent).1, seed).map_err(Fail::Usage)?;
+    let mut w = Refused { retirements, seen: BTreeMap::new(), at: (0, 0) };
+    crate::career::drive(&mut s, a.as_mut(), max_ticks, &mut w).map_err(Fail::Usage)?;
+    let mut out = format!("{agent}, seed {seed}: refused actions per run, by kind and action\n");
+    let mut totals: BTreeMap<Refusal, u64> = BTreeMap::new();
+    let mut last_run = None;
+    for ((r, kind, label), (n, first, last, text)) in &w.seen {
+        if run.is_some_and(|x| x != *r) {
+            continue;
+        }
+        *totals.entry(*kind).or_default() += n;
+        if last_run != Some(*r) {
+            last_run = Some(*r);
+            let _ = writeln!(
+                out,
+                "\n## Run {r}\n  count  days         kind                      action  (first refusal's text)"
+            );
+        }
+        let _ = writeln!(out, "{n:>7}  {:<11}  {:<24}  {label}  ({text})", format!("{first}-{last}"), kind.name());
+    }
+    let total: Vec<String> = totals.iter().map(|(k, n)| format!("{} {n}", k.name())).collect();
+    let _ = writeln!(out, "\ntotal: {}", if total.is_empty() { "none".to_string() } else { total.join(", ") });
+    Ok(out)
 }

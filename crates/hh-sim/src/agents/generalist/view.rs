@@ -24,7 +24,7 @@ pub(super) fn aim(v: &View) -> Aim {
 pub(super) fn researchable(v: &View, r: &hh_core::view::ResearchView) -> bool {
     r.visible
         && !r.done
-        && r.requires.as_deref().is_none_or(|q| v.research.iter().any(|x| x.id == q && x.done))
+        && r.requires.is_none_or(|q| v.research.iter().any(|x| x.id == q && x.done))
         && crate::agents::buys_research(r.id)
         && !roles::only_a_flag(r.id)
 }

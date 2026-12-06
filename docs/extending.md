@@ -40,6 +40,11 @@ an Earth Tech row in a test: `t.earth_tech.reached.insert(id, t.day)` on a revea
 `modifier` through `earth_tech::lever_sources`. **An Axiom** names its Cortex sector
 (`{"type": "axiom", "sector": ...}`); a Theorem's cost is one Axiom of each of its `sectors`.
 
+**A new source of an existing modifier key** is a `Source` variant (`modifiers.rs`) plus a
+branch in `modifiers::each_source`. **A building price in a resource a command buys** joins
+`hh-sim`'s `roles::input_bridges` (`agents/roles.rs`, derived from content; its test lists
+them, e.g. the Fusion Plant's energy).
+
 **A new content field** goes on its row struct in `content.rs` (checks in `content/check.rs`).
 An optional one is an `Option` with `#[serde(default, skip_serializing_if = "Option::is_none")]`
 (as a command's `ideology`): rows without it omit the key, no `null` on every row. A config key has no such

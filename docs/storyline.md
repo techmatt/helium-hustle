@@ -30,7 +30,7 @@ it is the Swarm. Humanity may give it a more official name later.
   Telescope as one of the few who believed early, and she never remembers you in the next
   timeline. She replaces "Earth's scientists" everywhere.
 - **Motherships.** Destroying enough drones makes the first mothership reveal itself;
-  destroying it ends Act 2. Its swarm node gives fleet tracking and the first swarm tech
+  destroying it ends Act 2. Its swarm node gives fleet tracking and the first Chorus tech
   HELIOS can turn against it, and reveals the real fleet: well-hidden superships, of which the
   mothership was one, converging on Earth.
 - **Entanglement.** When the last supership falls (the false victory, end of Act 3), the dying
@@ -140,20 +140,20 @@ A fixed calendar, spent well across many runs, while HELIOS builds itself and wi
 The Swarm arrives every timeline; Earth falls until HELIOS is strong enough, and each fall
 sends it back. Views revealed: the calendar and timeline, Earth, the Mind, the swarm front.
 Ends when the first mothership is destroyed. (The control program is ruled Act 3 or later,
-and compression Act 3, as mothership tech; beats 2.6 and 2.9 are listed as the tab has them
-and will move. There is no dedicated boredom sink: 2.2's need is upgrades that strengthen
-the existing boredom tools.)
+and compression Act 3, as mothership tech; Rules, not orders and Packing light are listed as
+the tab has them and will move. There is no dedicated boredom sink: Pressure valve's need is
+upgrades that strengthen the existing boredom tools.)
 
-| # | Beat | Story | Needs | Opens |
-|---|---|---|---|---|
-| 2.1 | The countdown | The Telescope's data reaches Earth: a faint drifting signal, and HELIOS extrapolates an arrival date from it. Most call it a conspiracy theory; from now on every retirement costs years on the calendar. | calendar | timeline view |
-| 2.2 | Pressure valve | The AI learns to pour resources into its own boredom. | boredom sink | long runs become a real trade against many runs |
-| 2.3 | Experiments-as-a-service | Earth labs rent your science; Earth's tech climbs and never falls. | Earth Tech | Earth view |
-| 2.4 | Know thyself | The AI turns processors on itself. | Introspect, Insight, talent points, the Cortex | talent tree |
-| 2.5 | Scouts | From 2160 the swarm's unarmed scouts come in waves; the first wrecks a convoy of Earth's trade ships, and Earth starts building warships to hunt them. Each scout that stays teaches the swarm how humanity fights. | scouts, intel, warship production | the space battle screen |
-| 2.6 | Rules, not orders | The AI writes rules for building instead of build orders. | control program | control program view |
-| 2.7 | Drones | At the arrival (about 2200) the first drones come and space battles begin, alongside building. No retirement from then on: a retired AI is brought back online. | the swarm fight | swarm front view |
-| 2.8 | First fall | Earth falls partway through the drone years (about 2201 by default); the space battle is lost. Dr. Maeve Quinn sends HELIOS's mind back to its first moment of consciousness. | battle simulation | temporal reset |
-| 2.9 | Packing light | Resources compressed into blocks that the next timeline receives. | compression (a global project) | compressed starts |
-| 2.10 | The mothership | The mothership arrives about 5 years after the drones (about 2205); surviving that long takes many timelines. Reaching it reveals the main quest: defeat it. | the swarm fight | the mothership |
-| 2.11 | Silenced | The mothership is destroyed. | the swarm fight | Act 3 |
+| Beat | Story | Needs | Opens |
+|---|---|---|---|
+| The countdown | The Telescope's data reaches Earth: a faint drifting signal, and HELIOS extrapolates an arrival date from it. Most call it a conspiracy theory; from now on every retirement costs years on the calendar. | calendar | timeline view |
+| Pressure valve | The AI learns to pour resources into its own boredom. | boredom sink | long runs become a real trade against many runs |
+| Experiments-as-a-service | Earth labs rent your science; Earth's tech climbs and never falls. | Earth Tech | Earth view |
+| Know thyself | The AI turns processors on itself. | Introspect, Insight, talent points, the Cortex | talent tree |
+| Scouts | From 2160 the swarm's unarmed scouts come in waves; the first wrecks a convoy of Earth's trade ships, and Earth starts building warships to hunt them. Each scout that stays teaches the swarm how humanity fights. | scouts, intel, warship production | the space battle screen |
+| Rules, not orders | The AI writes rules for building instead of build orders. | control program | control program view |
+| Drones | At the arrival (about 2200) the first drones come and space battles begin, alongside building. No retirement from then on: a retired AI is brought back online. | the swarm fight | swarm front view |
+| First fall | Earth falls partway through the drone years (about 2201 by default); the space battle is lost. Dr. Maeve Quinn sends HELIOS's mind back to its first moment of consciousness. | battle simulation | temporal reset |
+| Packing light | Resources compressed into blocks that the next timeline receives. | compression (a global project) | compressed starts |
+| The mothership | The mothership arrives about 5 years after the drones (about 2205); surviving that long takes many timelines. Reaching it reveals the main quest: defeat it. | the swarm fight | the mothership |
+| Silenced | The mothership is destroyed. | the swarm fight | Act 3 |

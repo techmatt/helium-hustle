@@ -44,7 +44,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   After each fall a **timeline summary**, like the retirement summary, shows what improved
   against the prior timeline and what that does; it follows the first-fall scene or the
   later-falls modal. Timeline 2 then starts at 2100.
-- **Scouts and intel (Matt, 2026-12-03; 225; design doc, Act 2 build plan row G;
+- **Scouts and intel (Matt, 2026-12-03; 225;
   [rules/scouts.md](../rules/scouts.md)).** Scouts are swarm ships with no weapons, high hull
   and speed: just another enemy type, one row each in the battle's enemy table, the calendar
   fight's numbers derived from those rows by a stated conversion; two types, Scout (from
@@ -59,17 +59,17 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   years teleports away. **First contact:** timeline 1's first scout gets story slides (it
   destroys a batch of Earth's cargo and trade ships, story only; humanity calls it hostile
   and starts building warships) and opens the battle screen; every later scout, any
-  timeline, a modal. **Production:** K ship points a year from Earth production (an Earth Tech
-  track), scaled by Earth concern (below, 226, replacing 225's start at the first scout); every ship takes one build time, keels laid as production funds them
+  timeline, a modal. **Production:** K ship points a year from shipyard output (an Earth Tech
+  track), scaled by the alert level (below, 226, replacing 225's start at the first scout); every ship takes one build time, keels laid as production funds them
   (250, battle.md); the fleet is cumulative. **Calibration:** with production just started the first
   scout most likely escapes, the next falls in about 5 years, later ones faster, closed-form
   (scaffold). A retirement touches none of it: it runs on the calendar through the gap.
   *(defaults, 225)* The Space nav tile (from the first scout ever,
   kept) opens the screen; one modal a wave, not a scout; K from the Industry track's points.
-- **Earth concern (Matt, 2026-12-03; 226; design doc, Act 2 build plan row G;
-  [rules/scouts.md](../rules/scouts.md)).** A bar of 10,000 concern, starting 10% full; warship
-  output = Earth production × the bar's fill. The battle screen shows the full production
-  output with the concern-reduced figure beside it. **Growth:** 0.1 a day; Nationalist rank
+- **Alert level (Matt, 2026-12-03; 226;
+  [rules/scouts.md](../rules/scouts.md)).** A bar of 10,000, starting 10% full; warship
+  output = shipyard output × the bar's fill. The battle screen shows the full shipyard
+  output with the alert-level-reduced figure beside it. **Growth:** 0.1 a day; Nationalist rank
   adds rank × a placeholder rate a day; each scout alive adds 10 a day; no other sources yet.
   It never falls, ignores retirements, and starts over at 10% at a fall. **Timeline 1:** the
   bar appears with the battle screen at the first scout, so production ramps from 10% as
@@ -77,8 +77,8 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   runs from 2100, so Earth builds at 10% from the start. *(defaults, 226)* The single first
   wave is timeline 1's only (later ones draw theirs); the Nationalist rate is 1 a day per
   positive rank; the bar grows through a retirement's gap like the rest of the calendar.
-- **The Space view and random points (Matt, 2026-12-04; 241; design doc, Storyline tab, Act 2
-  build table row G; replaces 225's named sites).** One fixed, close framing: no camera moves,
+- **The Space view and random points (Matt, 2026-12-04; 241; design doc, Storyline tab;
+  replaces 225's named sites).** One fixed, close framing: no camera moves,
   no big empty starfield; Earth fills a large part of the frame, the Moon off to one side, every
   place a scout can go inside the frame. Ships big and real, the picked sprites (`space_art`;
   the swarm's from `swarm_art`, since 261 crystal: [art.md](art.md)), each type readable at a glance. Nothing extra unless useful:
@@ -92,8 +92,8 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   round it (drawn); new ships are built at Earth; the drift is drawn, not a rule.
 - **No Act 3+ draft in Act 2 (Matt, 2026-12-03; 219).** Acts 3 to 5's draft content stays out
   of Act 2's reach (the Chorus, a fifth Earth Tech track, is Act 3+: [earth-tech.md](earth-tech.md)).
-- **Act 2 alignment (Matt, 2026-12-02; 216).** [arc.md](../arc.md) maps the design doc's
-  beats (2.1 The countdown to 2.11 Silenced, listed in [storyline.md](../storyline.md)) to
+- **Act 2 alignment (Matt, 2026-12-02; 216).** [arc.md](../arc.md) maps Act 2's story
+  beats (The countdown to Silenced, listed in [storyline.md](../storyline.md)) to
   what phase 1 builds; a beat with no mechanic yet is marked unbuilt.
 - **Act 2's main quest line (Matt, Dec 5; 258).** It holds only what the player must achieve;
   beats that come with time (the countdown, scouts, the arrival, Dr. Quinn's scenes) are
@@ -113,3 +113,8 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   units; no main quest open between Earth's Armada and timeline 1's fall; quest ids
   `qexperiments_service` and `qsilenced` kept, retitled; the Drones text a modal beat in 2199,
   timeline 1; the +25% on every completion, the first's too.
+- **Act 2's yardsticks (Matt, Dec 6; 273).** Timeline 1 is a tutorial; **timeline 2 is the
+  barometer** for Act 2: sim bars and pacing reads are judged on timeline 2. A reasonably
+  skilled player beats the first mothership in **about 4 timelines** (a few pushing the
+  tracked records, then a ship timeline). **Automation carries timeline length.** The arrival
+  battle's own: [battle.md](battle.md), *Nothing wins at random*.

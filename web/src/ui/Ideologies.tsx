@@ -63,7 +63,7 @@ function effectText(e: IdeologyEffect): string {
     case 'focus':
       return `Earth Tech Focus: ${Math.round(Number(e.value) * 100)}% of passive to the ticked tracks`;
     case 'concern':
-      return `Earth concern +${num(e.value)} a day`;
+      return `Alert level +${num(e.value)} a day`;
     case 'fade':
       return `Scores fade between runs: each halves every ${num(e.value)} days away`;
     case 'fade_talent':
@@ -88,7 +88,7 @@ function formula(e: IdeologyEffect): string {
     case 'focus':
       return `${exact(e.step)} × ${e.rank} positive ranks over all three factions = ${exact(e.value)} (at most 1)`;
     case 'concern':
-      return `${exact(e.step)} a day × rank ${e.rank}${Number(e.factor) === 1 ? '' : ` × ${exact(e.factor)} (concern growth: Cortex talents, Society's track passive)`} = ${exact(e.value)}: Earth's concern raises its warship output`;
+      return `${exact(e.step)} a day × rank ${e.rank}${Number(e.factor) === 1 ? '' : ` × ${exact(e.factor)} (alert level growth: Cortex talents, Society's track passive)`} = ${exact(e.value)}: a higher alert level runs the shipyards nearer their full output`;
     case 'fade':
       return `Half-life ${num(e.step)} days × ${exact(e.factor)} = ${num(e.value)} days: each day away, every score × 0.5^(1 ÷ ${num(e.value)})`;
     case 'fade_talent':

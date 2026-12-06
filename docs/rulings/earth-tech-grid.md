@@ -44,7 +44,7 @@ Earth Tech's rows and where. The rest of Earth Tech (tracks, pacing, control, th
   a second, smaller effect; the hover card labels it "+ add-on". (268's mapping of the shipped
   rows and its Placeholders were replaced by the grid above.)
 - **Capstones (Matt, Dec 4; 248).** One per track, its last row: hard to reach (a lot of
-  direction) and very powerful. Industry: Earth production +50% (warships). Aerospace: a
+  direction) and very powerful. Industry: shipyard output +50% (warships). Aerospace: a
   global project giving humanity one unique supership, **AEGIS**, strong enough to let the
   player do much less elsewhere (placeholder: worth several Dreadnoughts in the battle mock).
   Society: **Unity**, since 271 funding one ideology lowers the others 50% less (it still

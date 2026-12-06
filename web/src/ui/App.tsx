@@ -51,6 +51,7 @@ import { battleNow, spaceTakeover } from './SpaceView';
 import { Beats } from './Beats';
 import { battleTakeover } from './BattleView';
 import { ArrivalBattle } from './ArrivalBattle';
+import { summaryFor } from './BattleSummary';
 import { setViewOpener } from './views';
 
 /** The takeover views, in their left-column order. */
@@ -207,6 +208,7 @@ export function App() {
             fight={s.fall.summary.end.battles[s.fall.summary.end.battles.length - 1]}
             onDone={arrivalBattleDone}
             auto={clickingThrough()}
+            {...summaryFor(s, s.fall.summary.end.battles[s.fall.summary.end.battles.length - 1])}
           />
         </div>
       )}
@@ -218,6 +220,7 @@ export function App() {
             fight={s.wave}
             onDone={waveBattleDone}
             auto={clickingThrough()}
+            {...summaryFor(s, s.wave)}
           />
         </div>
       )}

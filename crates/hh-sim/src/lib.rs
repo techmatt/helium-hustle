@@ -59,10 +59,11 @@ pub const USAGE: &str = "usage:
   hh-sim experiment SPEC.json [GRID]               any spec
   hh-sim compare [--config A] [--config-b B] [--set module.key=value]... [GRID]
   hh-sim balance [GRID]                            balance: lines for the judge's missed targets
-  hh-sim trace [GRID] [--lines | --at T | --economy [--run N] [--every D]]
+  hh-sim trace [GRID] [--lines | --at T | --economy [--run N] [--every D] | --refusals [--run N]]
                                                    one career's actions and milestones (--lines: each day's program lines run;
                                                    --at T: the state at career tick T instead, what walls a run in;
-                                                   --economy: stocks, rates and buildings every D days (default 50), each purchase with the player's note)
+                                                   --economy: stocks, rates and buildings every D days (default 50), each purchase with the player's note;
+                                                   --refusals: the player's refused actions per run, counted by kind (locked, prerequisite_earlier_run, unaffordable, ...) and action)
   hh-sim summarize GAMES.jsonl [--milestones F]    a read's games: each run, the milestones, the career at the end
   hh-sim agents                                    the ladder's rungs
   hh-sim axes [--seeds N] [--first-seed S] [--skills skilled,medium] [--knobs k=v,...] [--reference] [--axes a,b] [--runs N] [--max-ticks N]

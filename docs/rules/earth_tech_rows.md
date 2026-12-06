@@ -24,7 +24,7 @@ only then: `visible_when: earth_tech`). A row the design leaves unnamed shows an
 | 9 | Dreadnought-class | Ranger-class | Ark-class | 100 starting science: opens its career project; once built, Research Labs ×1.1 |
 | 10 | — | — | Lunar Land Grant: opens its project | Fringe Axiom II (Logistics); add-on titanium ×1.1 |
 | 11 | Fusion Plant: opens it | Rapid Cycling: opens its research | Philanthropy Foundation: opens its project | Retirements −40%: `gap_days_mult` ×0.6 |
-| 12 | Total Mobilization: Earth production ×1.5 | AEGIS Program: opens its project | Unity: `ideology_cross_mult` ×0.5 | Swarm Jammer: opens its project |
+| 12 | Total Mobilization: shipyard output ×1.5 | AEGIS Program: opens its project | Unity: `ideology_cross_mult` ×0.5 | Swarm Jammer: opens its project |
 
 **What each opens.** Buildings ([buildings.md](buildings.md), *Earth Tech's buildings*):
 the Fuel Cell Array, Lava-Tube Vault, Meditation Garden, Mass Driver
@@ -61,7 +61,7 @@ its add-on, never on its track's lever key (271).
 Proving Grounds, once-only buildings or the three placeholder buildings; [buildings.md](buildings.md), *Price growth*).
 
 **Capstones** (248): each track's row 12, hard to reach and strong. Industry's **Total
-Mobilization**: `earth_production_mult` ×1.5 on Earth production's ship points a year, at once
+Mobilization**: `earth_production_mult` ×1.5 on shipyard output's ship points a year, at once
 ([production.md](production.md)). Aerospace's **AEGIS Program** and Fringe's **Swarm Jammer**
 hold no effect of their own: each opens a global project whose unlock is the row held
 (`earth_tech {tech}`). **AEGIS** (a `ship` reward) puts one AEGIS, a battle config ship never

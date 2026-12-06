@@ -85,9 +85,9 @@ aren't built yet):
 
 ## Act 2: the arrival (phase 1 built, draft)
 
-Act 2 starts when the Telescope (1.6) is finished. The design doc's beats are in
+Act 2 starts when the Telescope (1.6) is finished. Its story beats are in
 [storyline.md](storyline.md); phase 1 (216) builds the loop's spine, and the beats with no
-mechanic yet are unbuilt. Quest numbers come from the chain, not the beats.
+mechanic yet are unbuilt.
 
 **The calendar** ([rules/timeline.md](rules/timeline.md)). Finishing the Telescope starts
 it: timeline 1 runs from 2120 (Act 1, uncounted, spans 2100 to 2120), every later timeline
@@ -96,7 +96,7 @@ swarm arrives on a fixed date, the first day of 2200, the same every timeline: n
 pushes it. Nothing counts before the Telescope, so a player who never finishes it never
 reaches a timeline's end; the discovery is career-long, so every later timeline runs its
 calendar whether or not the Telescope (which a timeline's end takes) is rebuilt. From 2160
-the swarm's scouts come in waves and Earth builds warships to hunt them (beat 2.5), its types
+the swarm's scouts come in waves and Earth builds warships to hunt them, its types
 opened by Earth Tech. At the arrival the battle comes in three waves a year apart
 ([rules/arrival.md](rules/arrival.md); placeholders): Earth falls when its fleet is wiped out
 (the temporal reset, after which the timeline records pass down), and the mothership in the
@@ -117,12 +117,13 @@ text is a modal beat in 2199 (timeline 1). Fleet strength is an estimate
 | 2.4 First Encounter `qfirst_encounter` | wave 1 beaten; opens only after Earth's first fall (timeline 1's is certain), so a later timeline's goal; until then no main quest is open | | draft |
 | 2.5 Silence the Resonator `qsilenced` | destroy the mothership (`battle_won`: a timeline ended `won`, the Act 2 ending scene) | Act 3, from the next timeline | draft |
 
-The design doc's beats (numbered as in [storyline.md](storyline.md), not as quests) as built: 2.2 Pressure valve, 2.6 Rules, not orders and 2.9 Packing
-light are unbuilt (no boredom sink; the control program and compression ruled Act 3 or
-later). 2.4 Know thyself is 2.2's project. 2.5 Scouts: from 2160 ([rules/scouts.md](rules/scouts.md)),
-First Contact's slides in timeline 1, a modal at every later wave. 2.7 Drones: the arrival
-(2200, flag `swarm_arrived`), no retirement from then on. 2.8 First fall: Dr. Quinn's scene,
-then the timeline summary. 2.10 The mothership: wave 3, down 3 vectors.
+The story's beats ([storyline.md](storyline.md)) as built: Pressure valve, Rules, not orders
+and Packing light are unbuilt (no boredom sink; the control program and compression ruled
+Act 3 or later). Know thyself is Artificial Cognition's project. Scouts: from 2160
+([rules/scouts.md](rules/scouts.md)), First Contact's slides in timeline 1, a modal at every
+later wave. Drones: the arrival (2200, flag `swarm_arrived`), no retirement from then on.
+First fall: Dr. Quinn's scene, then the timeline summary. The mothership: wave 3, down 3
+vectors.
 
 ## Acts 3-5: unaligned with the design doc
 

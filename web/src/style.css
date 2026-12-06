@@ -4656,6 +4656,8 @@ button.go:hover:not(:disabled) {
   flex-direction: column;
   align-items: center;
   gap: 8px;
+  max-height: 92%;
+  overflow-y: auto;
   animation: bt-arrive 0.6s ease-out;
 }
 .space-result-won {
@@ -4721,6 +4723,89 @@ button.go:hover:not(:disabled) {
 .space-result .primary {
   font-size: 16px;
   padding: 6px 28px;
+}
+/* The battle summary (273, BattleSummary.tsx): both sides' strength, what's behind it, a loss's cause. */
+.bsum {
+  width: min(640px, 80vw);
+  text-align: left;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bsum-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.bsum-side {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #ffffff08;
+  border-top: 3px solid #6aa8ff;
+}
+.bsum-swarm {
+  border-top-color: #ff6a5c;
+}
+.bsum-title,
+.bsum-head {
+  font-family: var(--font-head);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 12px;
+  color: #b8c0d4;
+}
+.bsum-head {
+  margin-top: 6px;
+}
+.bsum-big {
+  font-family: var(--font-head);
+  font-size: 26px;
+  font-weight: 700;
+}
+.bsum-earth .bsum-big {
+  color: #8cbcff;
+}
+.bsum-swarm .bsum-big {
+  color: #ff8a7a;
+}
+.bsum-types {
+  color: #b8c0d4;
+  margin-bottom: 4px;
+}
+.bsum-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bsum-sub {
+  padding-left: 12px;
+  color: #b8c0d4;
+}
+.bsum-val {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bsum-ratio {
+  text-align: center;
+  color: #b8c0d4;
+}
+.bsum-cause {
+  padding: 6px 10px;
+  border-left: 4px solid #ff4d3d;
+  background: #ff4d3d14;
+}
+.bsum-cause-head {
+  font-weight: 700;
+  color: #ff7a6a;
+  margin-right: 4px;
+}
+.battle-side .bsum {
+  width: auto;
+}
+.battle-side .bsum-sides {
+  grid-template-columns: 1fr;
 }
 .kbeat-earth .kbeat-head {
   color: #8cbcff;

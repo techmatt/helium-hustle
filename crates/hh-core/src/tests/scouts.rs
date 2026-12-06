@@ -299,7 +299,7 @@ fn the_arrival_battle_is_the_timelines_fleet_and_intel() {
 #[test]
 fn unlocks_mean_fewer_starter_ships_and_more_types() {
     // No passive growth, so nothing opens but what each sets (Earth production is the
-    // calendar's, 255, but for Industry's growth rows).
+    // calendar's, 255; its growth multiplier has had no content source since 271).
     let config = super::baseline_with(&[("earth_tech", "passive_per_day", serde_json::json!("0"))]);
     let r = Rules::new(&config).unwrap();
     type Counts = std::collections::BTreeMap<String, u32>;

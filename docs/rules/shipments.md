@@ -54,7 +54,7 @@ propellant can run out partway through.
    `launch_cargo` and `launch_full` conditions read; the pay, as credits earned, raises the
    speculators' Attention, [attention.md](attention.md)), empties the pad and sets its cooldown to `launch_cooldown`.
    While a timeline runs (and Sandbox is off) it also adds the launch to the timeline's launches, weighted by how
-   full the pad was (cargo over a full pad's, at most 1): shipments build Earth's industry
+   full the pad was (cargo over a full pad's, at most 1): shipments raise shipyard output
    (270, [production.md](production.md)).
 4. Raises the good's launch saturation and adds the payout to its burst-target revenue
    ([demand.md](demand.md)). Demand moves at the next day's update, so every launch of a good

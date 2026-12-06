@@ -109,6 +109,8 @@ pub struct ArrivalView {
     pub repair_days: i64,
     pub gap_days: u64,
     pub fights: Vec<WaveFight>,
+    /// Each fight's battle summary (273, `battle_summary`), in the same order.
+    pub summaries: Vec<super::BattleSummary>,
 }
 
 /// One line of a breakdown: its label and amount.
@@ -349,6 +351,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
             repair_days: r.p.arrival.repair_days,
             gap_days: arrival::gap_days(r),
             fights: t.battle.fights.clone(),
+            summaries: t.battle.fights.iter().map(|f| super::battle_summary(r, f)).collect(),
         },
     })
 }

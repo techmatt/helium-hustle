@@ -796,6 +796,9 @@ export interface EndSummary {
   prior: TimelineEnd | null;
   before: RecordsView;
   after: RecordsView;
+  /** Each arrival wave it fought, summed up (273), as `end.battles`; absent in a fall
+   * saved before 273. */
+  battle_summaries?: BattleSummary[];
 }
 
 /** One part of a "Pick one" Earth Tech upgrade (hh-core `view::TechPartView`). */
@@ -1343,13 +1346,13 @@ export interface SwarmView {
   next_rank_at: Fx;
   intel_per_day: Fx;
   escape_years: number;
-  /** Earth concern's bar (226): zero before it appears. */
+  /** The alert level's bar (226; `concern` in code): zero before it appears. */
   concern: Fx;
   concern_max: Fx;
   concern_fill: Fx;
   concern_per_day: Fx;
   concern_since: number | null;
-  /** Earth production's ship points a year (full), and the output after concern. */
+  /** Shipyard output's ship points a year (full), and the output after the alert level. */
   points_per_year: Fx;
   output_per_year: Fx;
   points: Fx;
@@ -1359,7 +1362,7 @@ export interface SwarmView {
   next_ship_per_day: Fx;
   /** What concern gains a day, by source (250). */
   concern_parts: Part[];
-  /** Earth production by source (255: the base and the years' growth, before the level
+  /** Shipyard output by source (255: the base and the years' growth, before the level
    * multipliers); its growth a year now, the growth rows' multiplier and its sources; the
    * level multiplier and its sources. */
   production_parts: Part[];
@@ -1395,7 +1398,51 @@ export interface SwarmView {
   gone: ScoutGone[];
   /** The battle at the arrival (232): begun, the next wave's day, the waves in all, the
    * calendar's repair and the gap, each wave fought. */
-  battle: { begun: boolean; next: number | null; waves: number; repair_days: number; gap_days: number; fights: WaveFight[] };
+  battle: {
+    begun: boolean;
+    next: number | null;
+    waves: number;
+    repair_days: number;
+    gap_days: number;
+    fights: WaveFight[];
+    /** Each fight's battle summary (273), in the same order. */
+    summaries: BattleSummary[];
+  };
+}
+
+/** A wave's battle summary (273, hh-core `view::BattleSummary`): each side's combined
+ * strength as it began (docs/rules/arrival.md's estimate), the factors behind it and, for a
+ * loss, the likely cause. Display only. */
+export interface BattleSummary {
+  wave: number;
+  day: number;
+  outcome: 'won' | 'lost' | 'unfinished';
+  earth: {
+    strength: Fx;
+    ships: number;
+    by_type: Record<string, number>;
+    base: Fx;
+    hull_share: Fx;
+    combat_strength: Fx;
+    config_strength: Fx;
+    ship_tech: Fx;
+  };
+  swarm: {
+    strength: Fx;
+    units: number;
+    by_type: Record<string, number>;
+    base: Fx;
+    extra_units: number;
+    extra: Fx;
+    swarm_strength: Fx;
+    intel_rank: number | null;
+  };
+  /** Earth's strength over the swarm's. */
+  ratio: Fx;
+  /** The ratio's factors, ours over theirs, in order: numbers, hull, strength, intel_units. */
+  gaps: { key: 'numbers' | 'hull' | 'strength' | 'intel_units'; ours: Fx; theirs: Fx; ratio: Fx }[];
+  /** A loss's cause: a gap's key, or `estimate` when every factor favored Earth. */
+  cause: 'numbers' | 'hull' | 'strength' | 'intel_units' | 'estimate' | null;
 }
 
 export interface ScoutView {
