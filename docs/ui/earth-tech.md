@@ -11,8 +11,8 @@ after the victory it says Earth Tech ended with the victory. It is drawn in the 
 
 ## Tracks
 
-The design's four: **Industry, Space, Society, Fringe** (`content/earth_tech_tracks.json`).
-Each takes a Cortex sector's color (Industry Logistics' amber, Space Serenity's blue, Society
+The design's four: **Industry, Aerospace (Space until 270), Society, Fringe** (`content/earth_tech_tracks.json`).
+Each takes a Cortex sector's color (Industry Logistics' amber, Aerospace Serenity's blue, Society
 Logic's green, Fringe Vigilance's violet), `--et-<id>` in `style.css`. A locked track shows
 "Opens with <quest>", or "Not open yet" for one a scene opens (Fringe in timeline 1 before Dr.
 Quinn's forum scene: nothing upcoming telegraphed), gets nothing and can't be ticked. Fringe,
@@ -42,11 +42,14 @@ reads Capstone.
   N" cut with an ellipsis, whole in its title and the hover card (252).
 - **Nodes are Cortex nodes,** a round socket with the track's emblem. States: reached
   (filled, glowing), next and waiting on a pick (dashed rim), seen in an earlier timeline
-  (name muted, "seen in timeline N"), unseen ("??"), locked.
+  (name muted, "seen in timeline N"), unseen ("??"), locked. 270: each open track's next
+  node not reached shows its name (and card) even unseen, as does a row flagged `shown` in
+  content; the engine says which (`known`). Each open track's label carries its track
+  passive's line (its text, and its factor once a node is reached).
 - **Time-to-go:** a line under each open track's next node ("279 days to go", from the
   track's rate; "not growing now" at a rate of 0), or what holds it: "waits for the pick at <threshold>" (an earlier branch,
 the engine's `held_back`) or "waits for <quest>" (its `requires`, not done).
-- **Hover card** (the Cortex's tooltip): track, kind (Upgrade, Pick one, Axiom, Capstone),
+- **Hover card** (the Cortex's tooltip): track, kind (Upgrade, Pick one, "<Branch> Axiom", Capstone),
   row and threshold; name (or "??"); its effect; its add-on, if any ("+ add-on: ...", 268);
   the global project it (or the part hovered or picked) opens, if any ("Opens the global
   project ...", 248); the quest it needs, if any, and whether it is done; for a reached node the calendar day it was reached; a state line (a
@@ -68,7 +71,7 @@ and its later upgrades wait, even past their thresholds. A click on a part sends
 `earth_tech_pick` (one click, no confirm; the hover card says first that it holds). **The
 choice holds for the timeline:** the other part dims. Placeholder content (rows:
 `content/earth_tech.json`): Industry's Materials (Lunar Concrete or Regolith Glass) and Power
-(Fusion Ignition or Grid Batteries), Space's Launch (Heavy Lift or Rapid Cycling), Fringe's
+(Fusion Ignition or Grid Batteries), Aerospace's Launch (Heavy Lift or Rapid Cycling), Fringe's
 First Results (the Fringe Institute project or Fringe Dividends, 248).
 
 ## Not carried over from the 220 mock

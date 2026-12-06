@@ -4,8 +4,27 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
 Split from [act2.md](act2.md) in 248, that page near the size margin. The rules as built:
 [rules/earth_tech.md](../rules/earth_tech.md); the view: [ui/earth-tech.md](../ui/earth-tech.md).
 
+- **Earth Tech systems (Matt, Dec 5; 270).** **Aerospace:** the Space track is Aerospace
+  everywhere players see it (its Axiom "Aerospace Axiom", hover cards, docs); the Space panel
+  (the battle view) keeps its name. **Ship rows** are named "<Ship>-class" ("Tender-class:
+  Earth's yards build Tenders", and so for Hornet, Dreadnought, Ranger, Carrier and Ark).
+  **Visibility:** each track's next unreached node always shows its name; later unseen nodes
+  stay "??"; a per-row flag shows a node's name from the start (for the next item's content).
+  **Axioms tied to branches:** each Axiom node grants a specific Cortex branch's Axiom,
+  Industry Logic, Aerospace Vigilance, Society Serenity, Fringe's first Rhetoric, its second
+  Logistics (each track's is the branch whose capstone boosts it; Logistics, with no track,
+  takes Fringe's second); the Cortex's Axioms are typed by branch, and the Unified Theorem
+  costs one of each. **Track passives:** every node reached in a track adds to that track's
+  battle lever; blank rows don't count and a "Pick one" counts once. Placeholders: Industry
+  Earth production +2% a node, Aerospace warship combat strength +2%, Society Earth concern
+  rises 2% faster, Fringe the swarm's intel grows 4% slower. *(defaults, 270)* The track id
+  stays `space` (saves and keys); a passive is additive, `1 + rate × nodes`, never below 0,
+  a "Pick one" counting from when it is reached (picked or not); Placeholder nodes count
+  (they are nodes, not blank rows); a locked track's next node stays "??" (nothing upcoming
+  telegraphed); the next node shows its description too; a ship row keeps its weapons note
+  ("Earth's yards build Tenders (repair and flak).").
 - **Tracks and Fringe (Matt, Dec 4; 248; design doc, Earth Tech row).** Four tracks: Industry,
-  Space, Society, Fringe (a fifth, the Chorus, is Act 3+, not built). **Fringe** is tech
+  Space (Aerospace since 270), Society, Fringe (a fifth, the Chorus, is Act 3+, not built). **Fringe** is tech
   humanity can do but that is sketchy: no passive growth and no Focus; only what HELIOS sends
   (funnel, Proving Grounds) and its own branch project grow it. Dr. Quinn opens it: in timeline
   1 when her forum scene (Scene 1) fires, which says she connects HELIOS with her research

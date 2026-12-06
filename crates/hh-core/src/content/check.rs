@@ -425,6 +425,11 @@ impl Content {
                 t.opens_with.as_deref().is_none_or(|s| crate::modules::earth_tech::opening_trigger(self, s).is_some()),
                 format!("earth tech track {:?}: opens_with must name a scene with a year trigger", t.id),
             );
+            // 270: its lever names a modifier key and moves it.
+            need(
+                modifier(&t.lever.key) && t.lever.per_node != Fx::ZERO,
+                format!("earth tech track {:?}: its lever needs a modifier key and a per_node other than 0", t.id),
+            );
         }
         need(!self.earth_tech_tracks.is_empty(), "earth tech: no tracks".into());
         // 268: rows rise within a track (one upgrade a row; the config's `rows` bounds them,
@@ -454,7 +459,10 @@ impl Content {
                             format!("{w}: ship {ship:?} must be a battle config ship type not open from the start"),
                         )
                     }
-                    TechEffect::Axiom => {}
+                    TechEffect::Axiom { sector } => need(
+                        self.cortex.sectors.iter().any(|s| &s.id == sector),
+                        format!("{w}: axiom sector {sector:?} is no Cortex sector"),
+                    ),
                     TechEffect::BuildingGrowthCut { amount, except } => need(
                         *amount > Fx::ZERO && except.iter().all(|b| self.building(b).is_some()),
                         format!("{w}: a growth cut needs a positive amount and known buildings in except"),
@@ -502,8 +510,10 @@ impl Content {
         }
         for t in &cx.theorems {
             need(
-                t.sectors.iter().all(|s| sector(s)) && t.axioms >= 1,
-                format!("cortex theorem {:?}: bad sectors or cost", t.id),
+                !t.sectors.is_empty()
+                    && t.sectors.iter().all(|s| sector(s))
+                    && t.sectors.iter().collect::<std::collections::BTreeSet<_>>().len() == t.sectors.len(),
+                format!("cortex theorem {:?}: bad sectors (its cost is one Axiom of each)", t.id),
             );
             talents.push(t.id.clone());
         }

@@ -79,9 +79,8 @@ pub struct Theorem {
     pub id: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
+    /// Its sectors: it costs one Axiom of each (270: Axioms are typed by branch).
     pub sectors: Vec<String>,
-    /// Axioms it costs.
-    pub axioms: u32,
     /// Its name, or for an unnamed pair its sectors' ("Serenity + Logic"), built at load.
     #[serde(skip)]
     pub label: String,

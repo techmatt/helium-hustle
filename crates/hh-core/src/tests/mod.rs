@@ -135,10 +135,10 @@ pub(crate) fn outcomes(g: &crate::GameState) -> Vec<Option<crate::state::LineOut
 // The golden constants: update all four together on a `RULES_REVISION` bump
 // with `python scripts/set_golden.py` (it also sets `GOLDEN_*` in
 // scripts/wasm-smoke.mjs); never type them (README, *Rules changes*).
-const GOLDEN_REVISION: u32 = 93;
+const GOLDEN_REVISION: u32 = 94;
 const GOLDEN_FINGERPRINT: &str = "4162dcd190ea19e0";
-const GOLDEN_CONTENT_HASH: &str = "199924657e3f65ef";
-const GOLDEN_CONFIG_HASH: &str = "6b886221398297be";
+const GOLDEN_CONTENT_HASH: &str = "654869d324c317d2";
+const GOLDEN_CONFIG_HASH: &str = "c828c6a3fb4532de";
 
 pub(crate) fn golden_session() -> Session {
     crate::driver::golden_session(&baseline()).unwrap()

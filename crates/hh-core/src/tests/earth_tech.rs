@@ -211,7 +211,7 @@ fn a_retirement_keeps_earth_tech_and_a_fall_wipes_it_but_not_the_settings() {
 }
 
 /// A track crossing a threshold in a retirement's gap reaches its upgrade there (232, P1):
-/// Space just short of Hornet Yards before the gap holds them after it.
+/// Aerospace just short of Hornet-class before the gap holds them after it.
 #[test]
 fn a_threshold_crossed_in_the_gap_reaches_its_upgrade() {
     let r = rules();
@@ -499,7 +499,7 @@ fn a_pads_pays_is_what_its_launch_pays_with_fringe_dividends() {
 }
 
 /// The capstones (248): each track's last row. Industry's raises Earth's production; Society's,
-/// Unity, makes Fund leave the other axes alone; Space's and Fringe's open global projects:
+/// Unity, makes Fund leave the other axes alone; Aerospace's and Fringe's open global projects:
 /// AEGIS joins the fleet, the Swarm Jammer strips intel every day.
 #[test]
 fn the_capstones_end_each_track_and_do_what_they_say() {
@@ -532,10 +532,10 @@ fn the_capstones_end_each_track_and_do_what_they_say() {
     let v = r.view(&g).earth_tech.unwrap();
     assert!(v.tracks.iter().all(|t| t.upgrades.last().unwrap().capstone), "the view marks every capstone");
     // Industry: K × 1.5 (on the points it now has), with the Industry Axiom's add-on ×1.1
-    // (row 7, reached on the way: 268).
+    // (row 7, reached on the way: 268) and the track's lever, ×1.24 for its 12 rows (270).
     let k = crate::modules::scouts::points_per_year(&r, &g);
-    assert!(k >= k0 * f("1.64") && k <= k0 * f("1.66"), "K × 1.5 × 1.1: {k} from {k0}");
-    assert_eq!(crate::modifiers::modifier(&r, &g, "earth_production_mult"), f("1.65"));
+    assert!(k >= k0 * f("2.04") && k <= k0 * f("2.05"), "K × 1.5 × 1.1 × 1.24: {k} from {k0}");
+    assert_eq!(crate::modifiers::modifier(&r, &g, "earth_production_mult"), f("2.046"));
     // Society: Unity, Fund no longer lowers the others.
     g.run.ideology.clear();
     crate::modules::ideology::fund(&r, &mut g, "humanist");
@@ -633,7 +633,7 @@ fn every_track_shares_the_rows_and_their_thresholds() {
 
 /// Matt's rulings on the grid (Dec 5; 268): capstones at the last row; each track's second ship
 /// row at row 9 or later; Industry's growth rows and Fire Control at row 8 or later; five Axiom
-/// nodes (one each in Industry, Space and Society, two in Fringe) in rows 7-11; Society and
+/// nodes (one each in Industry, Aerospace and Society, two in Fringe) in rows 7-11; Society and
 /// Fringe leave rows empty; a Placeholder gives only +1% to its own track's gain.
 #[test]
 fn the_grid_keeps_matts_row_rulings() {
@@ -653,8 +653,10 @@ fn the_grid_keeps_matts_row_rulings() {
         if ships.len() == 2 {
             assert!(ships[1].row >= 9, "{}: the second ship row at row 9 or later", tr.id);
         }
-        let axioms: Vec<_> =
-            rows.iter().filter(|u| u.effects.iter().any(|e| matches!(e, crate::content::TechEffect::Axiom))).collect();
+        let axioms: Vec<_> = rows
+            .iter()
+            .filter(|u| u.effects.iter().any(|e| matches!(e, crate::content::TechEffect::Axiom { .. })))
+            .collect();
         assert_eq!(axioms.len(), if tr.id == "fringe" { 2 } else { 1 }, "{}: its Axiom nodes", tr.id);
         for a in &axioms {
             assert!((7..=11).contains(&a.row), "{}: rows 7-11", a.id);
@@ -679,43 +681,139 @@ fn the_grid_keeps_matts_row_rulings() {
     assert_eq!(c.earth_tech("mass_driver").unwrap().track, "space");
 }
 
-/// The done-when's Axiom bar (268): reaching an Earth Tech Axiom node raises the Cortex's free
-/// Axiom count by one, and its add-on holds with it. Two pay for a pair Theorem; a fall wipes
-/// them with the timeline (and the Cortex setup with the career).
+/// The Axiom nodes' sectors (Matt, Dec 5; 270): each track's Axiom is the branch whose
+/// capstone boosts it (Industry Logic, Aerospace Vigilance, Society Serenity), Fringe's first
+/// Rhetoric and its second Logistics.
+#[test]
+fn each_axiom_node_gives_its_branchs_axiom() {
+    let c = crate::content::content();
+    let sector = |id: &str| {
+        c.earth_tech(id).unwrap().effects.iter().find_map(|e| match e {
+            crate::content::TechEffect::Axiom { sector } => Some(sector.as_str()),
+            _ => None,
+        })
+    };
+    assert_eq!(sector("industry_axiom"), Some("logic"));
+    assert_eq!(sector("space_axiom"), Some("vigilance"));
+    assert_eq!(sector("society_axiom"), Some("serenity"));
+    assert_eq!(sector("fringe_axiom_1"), Some("rhetoric"));
+    assert_eq!(sector("fringe_axiom_2"), Some("logistics"));
+    assert_eq!(c.earth_tech("space_axiom").unwrap().name, "Aerospace Axiom");
+}
+
+/// The done-when's Axiom bars (268; typed in 270): reaching the Aerospace Axiom node gives the
+/// Cortex one free Vigilance Axiom, and its add-on holds with it. A pair Theorem takes one
+/// Axiom of each of its branches: Serenity's and Rhetoric's pay for Rhetoric + Serenity, not
+/// for Serenity + Logic. A fall wipes them with the timeline (and the Cortex setup).
 #[test]
 fn an_axiom_node_gives_the_cortex_one_more_free_axiom() {
     let r = rules();
     let mut g = act2(&r);
     g.career.flags.insert(crate::modules::cortex::UNLOCK_FLAG.into());
     let free = |g: &GameState| r.view(g).cortex.unwrap().axioms_free;
+    let free_in = |g: &GameState, s: &str| {
+        r.view(g).cortex.unwrap().sectors.iter().find(|x| x.id == s).map(|x| x.axioms_free).unwrap()
+    };
     let f0 = free(&g);
-    assert_eq!(earth_tech::axioms(&g), 0);
-    let credit = crate::modifiers::modifier(&r, &g, "credit_income_mult");
-    let at = th(&r, "society_axiom");
-    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("society".into(), at);
+    assert!(earth_tech::axioms(&g).is_empty());
+    // Aerospace's Axiom node: a Vigilance Axiom.
+    let strength = crate::modifiers::modifier(&r, &g, "warship_strength_mult");
+    let v0 = free_in(&g, "vigilance");
+    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("space".into(), th(&r, "space_axiom"));
     r.advance(&mut g, 1);
-    assert!(earth_tech::held(&g, "society_axiom"));
-    assert_eq!(free(&g), f0 + 1, "one more free Axiom");
+    r.apply(&mut g, &Action::EarthTechPick { upgrade: "space_launch".into(), part: "heavy_lift".into() }).unwrap();
+    assert!(earth_tech::held(&g, "space_axiom"));
+    assert_eq!(free_in(&g, "vigilance"), v0 + 1, "one more free Vigilance Axiom");
+    assert_eq!(free(&g), f0 + 1);
+    assert_eq!(earth_tech::axioms(&g).get("vigilance"), Some(&1));
+    assert!(
+        crate::modifiers::modifier(&r, &g, "warship_strength_mult") > strength * f("1.1"),
+        "its add-on, and the track's lever"
+    );
+    // Society's: a Serenity Axiom.
+    let credit = crate::modifiers::modifier(&r, &g, "credit_income_mult");
+    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("society".into(), th(&r, "society_axiom"));
+    r.advance(&mut g, 1);
+    assert_eq!(free(&g), f0 + 2);
     let cv = r.view(&g).cortex.unwrap();
-    assert_eq!(cv.axioms_earth_tech, 1);
+    assert_eq!(cv.axioms_earth_tech, 2);
     assert_eq!(crate::modifiers::modifier(&r, &g, "credit_income_mult"), credit * f("1.1"), "its add-on");
     let et = r.view(&g).earth_tech.unwrap();
     let u = et.tracks.iter().flat_map(|t| &t.upgrades).find(|u| u.id == "society_axiom").unwrap();
-    assert!(u.axiom && u.addon.is_some(), "the view marks it and gives its add-on");
-    // A second (Fringe's first, past its branch) pays for a pair Theorem.
+    assert!(u.axiom == Some("Serenity") && u.addon.is_some(), "the view names its branch and gives its add-on");
+    // Serenity + Logic needs a Logic Axiom: refused.
+    let learn = |id: &str| Action::CortexLearn { theorem: id.into() };
+    assert!(r.apply(&mut g, &learn("theorem-serenity-logic")).unwrap_err().contains("Logic"));
+    // Fringe's first (past its branch): a Rhetoric Axiom, paying for Rhetoric + Serenity.
     g.saga.timeline.as_mut().unwrap().number = 2;
     g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("fringe".into(), th(&r, "fringe_axiom_1"));
     r.advance(&mut g, 1);
     let pick = Action::EarthTechPick { upgrade: "fringe_first".into(), part: "fringe_dividends".into() };
     r.apply(&mut g, &pick).unwrap();
-    assert_eq!(earth_tech::axioms(&g), 2);
-    assert_eq!(free(&g), f0 + 2);
-    r.apply(&mut g, &Action::CortexLearn { theorem: "theorem-serenity-logic".into() }).unwrap();
-    assert!(g.career.cortex.theorems.contains("theorem-serenity-logic"), "learned at once");
-    assert_eq!(free(&g), f0);
+    assert_eq!(earth_tech::axioms_total(&g), 3);
+    r.apply(&mut g, &learn("theorem-rhetoric-serenity")).unwrap();
+    assert!(g.career.cortex.theorems.contains("theorem-rhetoric-serenity"), "learned at once");
+    assert_eq!(free(&g), f0 + 1, "the Vigilance Axiom left");
+    assert_eq!(free_in(&g, "serenity"), 0);
     // A fall wipes the Earth Tech and the Cortex setup together: no Theorem left unpaid.
     super::reach_arrival(&r, &mut g);
     assert!(g.saga.ended >= 1, "the fall");
-    assert_eq!(earth_tech::axioms(&g), 0);
+    assert!(earth_tech::axioms(&g).is_empty());
     assert!(g.career.cortex.theorems.is_empty());
+}
+
+/// Track passives (Matt, Dec 5; 270): every row a track reaches adds to its lever, a "Pick
+/// one" once: Industry's Earth production, Aerospace's warship strength, Society's concern
+/// growth, Fringe's intel growth (slower).
+#[test]
+fn each_row_reached_moves_its_tracks_lever() {
+    let r = rules();
+    let mut g = act2(&r);
+    let c = crate::content::content();
+    let m = |g: &GameState, k: &str| crate::modifiers::modifier(&r, g, k);
+    for (track, key) in [
+        ("industry", "earth_production_mult"),
+        ("space", "warship_strength_mult"),
+        ("society", "earth_concern_growth_mult"),
+        ("fringe", "intel_growth_mult"),
+    ] {
+        assert_eq!(c.earth_tech_track(track).unwrap().lever.key, key);
+    }
+    let before = m(&g, "intel_growth_mult");
+    assert_eq!(before, Fx::ONE);
+    // Fringe's first three rows (its first a "Pick one", counted once picked or not).
+    g.saga.timeline.as_mut().unwrap().number = 2;
+    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("fringe".into(), th(&r, "placeholder_fringe_3"));
+    r.advance(&mut g, 1);
+    assert_eq!(earth_tech::rows_reached(&g, "fringe"), 1, "the branch waits: one row");
+    let pick = Action::EarthTechPick { upgrade: "fringe_first".into(), part: "fringe_dividends".into() };
+    r.apply(&mut g, &pick).unwrap();
+    assert_eq!(earth_tech::rows_reached(&g, "fringe"), 3);
+    assert_eq!(m(&g, "intel_growth_mult"), f("0.88"), "4% slower a row");
+    let et = r.view(&g).earth_tech.unwrap();
+    let tv = et.tracks.iter().find(|t| t.id == "fringe").unwrap();
+    assert_eq!((tv.lever_rows, tv.lever), (3, f("0.88")));
+    // Industry's first two rows: Earth production +2% each.
+    let prod = m(&g, "earth_production_mult");
+    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("industry".into(), th(&r, "modular_construction"));
+    r.advance(&mut g, 1);
+    assert_eq!(m(&g, "earth_production_mult"), prod * f("1.04"));
+    let parts = crate::modifiers::modifier_sources(&r, &g, "earth_production_mult");
+    assert!(parts.iter().any(|(s, _)| s.label() == "Industry track, 2 nodes reached"), "{parts:?}");
+}
+
+/// Visibility (Matt, Dec 5; 270): each open track's next row not reached shows its name; later
+/// unseen rows stay "??"; a row flagged `shown` shows from the start.
+#[test]
+fn each_tracks_next_row_shows_its_name() {
+    let r = rules();
+    let g = act2(&r);
+    let et = r.view(&g).earth_tech.unwrap();
+    for tv in et.tracks.iter().filter(|t| t.locked.is_none()) {
+        let next = tv.upgrades.iter().position(|u| !u.reached).unwrap();
+        assert!(tv.upgrades[next].known, "{}: its next row is named", tv.id);
+        assert!(tv.upgrades[next + 1..].iter().all(|u| !u.known), "{}: later rows stay ??", tv.id);
+    }
+    // No row is flagged yet: the next item's content uses the flag.
+    assert!(crate::content::content().earth_tech.iter().all(|u| !u.shown));
 }

@@ -48,7 +48,7 @@
   {"talent": "vigilance-concern", "text": "Earth concern grows 10% faster", "effects": [{"key": "earth_concern_growth_mult", "per_rank": "0.1"}], "placeholder": true},
   {"talent": "vigilance-intel", "text": "Enemy intel grows 10% slower", "effects": [{"key": "intel_growth_mult", "per_rank": "-0.1"}], "placeholder": true},
   {"talent": "vigilance-fund", "text": "Fund Nationalists also raises Earth concern by 0.02", "effects": [{"key": "fund_nationalist_concern_add", "per_rank": "0.02"}], "placeholder": true},
-  {"talent": "vigilance-x", "text": "Space gain +10%", "effects": [{"key": "space_gain_mult", "per_rank": "0.1"}], "placeholder": true},
+  {"talent": "vigilance-x", "text": "Aerospace gain +10%", "effects": [{"key": "space_gain_mult", "per_rank": "0.1"}], "placeholder": true},
   {"talent": "bridge-serenity-logistics", "text": "Building Energy upkeep 20% lower", "effects": [{"key": "building_energy_upkeep_mult", "per_rank": "-0.2"}], "placeholder": true},
   {"talent": "bridge-logistics-logic", "text": "Data Centers cost 25% less (the building price only, never land)", "effects": [{"key": "data_center_cost_mult", "per_rank": "-0.25"}], "placeholder": true},
   {"talent": "bridge-logic-rhetoric", "text": "Funding ideologies costs 20% less", "effects": [{"key": "fund_cost_mult", "per_rank": "-0.2"}], "placeholder": true},

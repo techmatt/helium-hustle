@@ -389,13 +389,13 @@ function Matchup({ sw }: { sw: SwarmView }) {
             counters and pairs are ignored. Wave 1's grows with intel.
           </div>
           <div class="space-earth-text" data-testid="space-ship-tech">
-            Our ships: combat strength {mult(sw.combat_strength)}, Earth's base times ship tech (Space track) {mult(sw.ship_tech)}
+            Our ships: combat strength {mult(sw.combat_strength)}, Earth's base times ship tech (Aerospace track) {mult(sw.ship_tech)}
           </div>
           <div class="space-swarm-text">Swarm ships: {mult(sw.strength)} at intel rank {sw.rank}</div>
           {sw.ship_tech_parts.length > 0 ? (
             <Parts parts={sw.ship_tech_parts} fmt={mult} total={['Ship tech, on hull and fire', mult(sw.ship_tech)]} />
           ) : (
-            <div class="muted">No ship tech yet: the Space track's ship tech rows each add 10%.</div>
+            <div class="muted">No ship tech yet: the Aerospace track's ship tech rows and the nodes it reaches raise it.</div>
           )}
           <div class="space-swarm-text">Swarm: intel</div>
           <Parts

@@ -288,6 +288,11 @@ function TrackRow({ t, slots, cal }: { t: EarthTechTrackView; slots: number; cal
           <span class="muted small" data-testid={`et-points-${t.id}`}>
             {num(t.points)} pts
           </span>
+          {!t.locked && (
+            <span class="muted small et-lever" data-testid={`et-lever-${t.id}`} title={t.lever_text}>
+              {t.lever_rows > 0 ? `${t.lever_text}: ×${n(t.lever).toFixed(2)}` : t.lever_text}
+            </span>
+          )}
           {!t.passive && !t.locked && (
             <span class="muted small et-no-passive" data-testid={`et-no-passive-${t.id}`}>
               no growth of its own, no Focus
@@ -594,7 +599,7 @@ function Card({ t, u, st, known, picked, part, cal }: { t: EarthTechTrackView; u
   return (
     <span class="et-card" role="tooltip">
       <span class="et-card-kind" style={{ color: `color-mix(in srgb, ${color(t.id)} var(--et-ink-mix), var(--text))` }}>
-        {t.name} · {branch ? 'Pick one' : u.capstone ? 'Capstone' : u.axiom ? 'Axiom' : 'Upgrade'} · Row {u.row} · {num(u.threshold)} pts
+        {t.name} · {branch ? 'Pick one' : u.capstone ? 'Capstone' : u.axiom ? `${u.axiom} Axiom` : 'Upgrade'} · Row {u.row} · {num(u.threshold)} pts
       </span>
       <span class="et-card-name">{name}</span>
       {branch && known && (

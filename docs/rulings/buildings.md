@@ -9,6 +9,9 @@ boredom's tagged buildings [boredom.md](boredom.md). The rules: [../rules/buildi
 - **No switching off a building with no upkeep (Matt, Dec 5; 269).** The card has no toggle
   for one, and any action or program verb that would switch it off is refused for it. *Default
   (269):* `resume` is refused for one too, so neither verb offers it.
+- **Ice Extractor price growth (Matt, Dec 5; 270).** ×1.6 a copy (was ×1.5); Modular
+  Construction's cut takes it to ×1.55. Ice is meant to run short, so buying ice or
+  propellant becomes a steady expense.
 - **Proving Grounds' price growth (Matt, Dec 5; 269).** ×1.1 a copy (was flat); land stays
   its main cost.
 - **Earth Tech's building growth cut (Matt, Dec 5; 269).** A node at Industry row 2 takes
@@ -22,7 +25,7 @@ boredom's tagged buildings [boredom.md](boredom.md). The rules: [../rules/buildi
   cut comes before the Cortex's percentage cut (`1 + (s − 0.05 − 1) × m`); the floor is a config
   param and binds only buildings the cut reaches.
 - **The Lava-Tube Vault (Matt, Dec 5; 269).** A sealed stretch of lava tube, opened by an
-  Earth Tech node at Space row 2 (Mass Driver to row 1, replacing its Placeholder; Hornet Yards
+  Earth Tech node at Space (Aerospace since 270) row 2 (Mass Driver to row 1, replacing its Placeholder; Hornet Yards
   stays at row 3). Each adds to every cap the Storage Depot raises 2.5 × the Depot's own gain
   for that cap; it costs 20,000 credits and 150 titanium, ×1.3 a copy (numbers placeholders),
   takes no land (it's underground) and has no upkeep (so no switching off). Why: Storage Depots

@@ -89,6 +89,13 @@ pub struct TrackView {
     pub from_proving_grounds: Fx,
     /// What completed projects grant it a day (248: Fringe's branch project).
     pub from_project: Fx,
+    /// Its lever (270, Matt's "track passive"): the modifier key, what each row reached adds,
+    /// its rows reached and the factor now (`1 + per_node × rows`, never below 0).
+    pub lever_key: Text,
+    pub lever_text: Text,
+    pub lever_per_node: Fx,
+    pub lever_rows: u32,
+    pub lever: Fx,
     pub upgrades: Vec<UpgradeView>,
 }
 
@@ -120,8 +127,12 @@ pub struct UpgradeView {
     pub capstone: bool,
     /// Its add-on's text (268: a second, smaller effect held with the row), if any.
     pub addon: Option<Text>,
-    /// It gives the Cortex an Axiom while held (268: an Axiom node).
-    pub axiom: bool,
+    /// The Cortex sector whose Axiom it gives while held, by name (268: an Axiom node; 270:
+    /// typed by branch), if any.
+    pub axiom: Option<Text>,
+    /// Its name shows (270): reached, seen in an earlier timeline, its open track's next row
+    /// not reached, or a row shown from the start (`shown`). Otherwise "??".
+    pub known: bool,
     /// The project it opens while held (one whose unlock is this row), if any.
     pub unlocks: Option<Text>,
     pub parts: Vec<TechPartView>,
@@ -190,6 +201,8 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>) -> Option<Earth
             passive_tracks += u32::from(grows);
             let mut behind = false;
             let last = c.earth_tech.iter().rfind(|u| u.track == tr.id).map(|u| u.id.as_str());
+            // 270: the track's next row not reached always shows its name.
+            let next = c.earth_tech.iter().find(|u| u.track == tr.id && day_of(&u.id).is_none()).map(|u| u.id.as_str());
             let upgrades = c
                 .earth_tech
                 .iter()
@@ -230,7 +243,16 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>) -> Option<Earth
                         seen_in: s.seen.get(&u.id).copied(),
                         capstone,
                         addon: u.addon.as_ref().map(|a| a.description.as_str()),
-                        axiom: u.effects.iter().any(|e| matches!(e, crate::content::TechEffect::Axiom)),
+                        axiom: u.effects.iter().find_map(|e| match e {
+                            crate::content::TechEffect::Axiom { sector } => {
+                                Some(crate::modules::cortex::sector_name(sector))
+                            }
+                            _ => None,
+                        }),
+                        known: reached
+                            || s.seen.contains_key(&u.id)
+                            || u.shown
+                            || (is_open && next == Some(u.id.as_str())),
                         unlocks: unlocks(&u.id),
                         parts,
                     }
@@ -272,6 +294,11 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>) -> Option<Earth
                 from_funnel,
                 from_proving_grounds,
                 from_project,
+                lever_key: &tr.lever.key,
+                lever_text: &tr.lever.text,
+                lever_per_node: tr.lever.per_node,
+                lever_rows: et::rows_reached(g, &tr.id),
+                lever: et::lever_factor(g, tr),
                 upgrades,
             }
         })

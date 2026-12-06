@@ -210,6 +210,8 @@
         "concern_per_scout_day": "10",
         "production_base": "300",
         "production_growth": "12",
+        "launch_bonus_max": "0.25",
+        "launch_bonus_half": "60",
         "fight_seconds_per_day": "0.0075",
         "travel_per_speed": "0.35"
       }

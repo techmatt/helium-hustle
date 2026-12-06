@@ -71,7 +71,7 @@ pub const MODIFIER_KEYS: &[&str] = &[
     "earth_production_mult",
     // 255: Earth production's yearly growth (Industry growth rows), from the day reached.
     "earth_production_growth_mult",
-    // 250: Earth ship tech, human ships' hull and fire (Space track rows).
+    // 250: Earth ship tech, human ships' hull and fire (Aerospace track rows).
     "warship_strength_mult",
     // 266: the Cortex's talents (docs/rules/cortex.md, *Effects*; each key's one rule is
     // named in docs/rules/README.md, *Modifiers*).
@@ -603,7 +603,21 @@ pub struct EarthTechTrack {
     /// It grows on its own (`passive_per_day`) and takes Focus (248: Fringe doesn't; only
     /// what the player sends and its branch project grow it).
     pub passive: bool,
+    /// Its battle lever (270, Matt's "track passive"): each of its rows reached adds
+    /// `per_node` to a factor on `key` (`earth_tech::lever_factor`).
+    pub lever: TrackLever,
     pub description: String,
+}
+
+/// A track's lever (270): a modifier key and what each row reached adds to its factor,
+/// `1 + per_node × rows reached` (never below 0; a negative `per_node` slows).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TrackLever {
+    pub key: String,
+    pub per_node: Fx,
+    /// What it does, as the player reads it ("Earth production +2% a node reached").
+    pub text: String,
 }
 
 /// An Earth Tech upgrade (`content/earth_tech.json`, docs/rules/earth_tech.md): it sits in
@@ -624,6 +638,9 @@ pub struct EarthTech {
     pub parts: Option<Vec<TechPart>>,
     /// A second, smaller effect held with the row (268; a row without parts only).
     pub addon: Option<TechAddon>,
+    /// It shows its name from the start (270), not "??" until it is its track's next row
+    /// or seen.
+    pub shown: bool,
     /// Its numbers are placeholders (every row, for now).
     pub placeholder: bool,
 }
@@ -662,8 +679,11 @@ pub enum TechEffect {
     Ship {
         ship: String,
     },
-    /// One more Axiom for the Cortex while held (268, `earth_tech::axioms`).
-    Axiom,
+    /// One more Axiom of Cortex sector `sector` while held (268; typed by branch in 270,
+    /// `earth_tech::axioms`).
+    Axiom {
+        sector: String,
+    },
     /// Takes `amount` off the price step (`cost_scaling`) of every building the flat cuts
     /// reach (`economy::growth_cut_applies`) but those in `except`, while held (269,
     /// `earth_tech::growth_cut`).

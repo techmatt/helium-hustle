@@ -68,10 +68,12 @@ export function toGoText(t: EarthTechTrackView, daysPerYear: number): string | n
 }
 
 /** How an upgrade shows: by name once reached, muted with "seen in timeline N" when seen
- * before, else "??". */
+ * before, by name when the engine says it is known (270: its track's next row, or shown from
+ * the start), else "??". */
 export function upgradeLabel(u: EarthTechUpgradeView): { text: string; seen: boolean; unknown: boolean } {
   if (u.reached) return { text: u.name, seen: false, unknown: false };
   if (u.seen_in !== null) return { text: u.name, seen: true, unknown: false };
+  if (u.known) return { text: u.name, seen: false, unknown: false };
   return { text: '??', seen: false, unknown: true };
 }
 

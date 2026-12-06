@@ -33,12 +33,16 @@ unnamed (the view calls it by its effect's text, a pair Theorem by its sectors).
 one point a rank (`ranks`, 1 by default) and opens from its `req` at full rank: any one, or
 all with `all`; none, from the core. Rank removal is refused while it would leave a node
 without a path to the core through full-rank parents (a least fixed point, so a loop can't
-hold itself up), or while its Axiom pays for a learned Theorem. **Grand Theorems** cost
-Axioms (`axioms`: a pair 2, the Unified 5). **Story gates stay locked**: no rule opens one
-yet, so they grant no Axiom. **Earth Tech's Axiom nodes** (268, [earth_tech.md](earth_tech.md))
-each add one Axiom while held (`cortex::axioms_earned`: the tree's plus Earth Tech's); they go
-with the timeline, and a fall wipes the setup with them, so no learned Theorem is left unpaid.
-The view counts them in the Axioms earned and says how many came from Earth Tech.
+hold itself up), or while its Axiom pays for a learned Theorem. **Axioms are typed by branch**
+(Matt, Dec 5; 270): an end node gives one of its own sector's. A **Grand Theorem** costs one
+Axiom of each of its `sectors` (a pair two, Epiphany, the Unified Theorem, one of each of the
+five); a sector's spent never passes its earned (`cortex::axioms_earned_by`,
+`axioms_spent_by`). **Story gates stay locked**: no rule opens one yet, so they grant no Axiom.
+**Earth Tech's Axiom nodes** (268, [earth_tech_rows.md](earth_tech_rows.md)) each add one Axiom
+of the branch they name while held (Industry's Logic, Aerospace's Vigilance, Society's
+Serenity, Fringe's Rhetoric and Logistics); they go with the timeline, and a fall wipes the
+setup with them, so no learned Theorem is left unpaid. The view gives the Axioms earned and
+free, how many came from Earth Tech, and each branch's.
 
 **Effects** (`content/cortex_effects.json`; Matt's tree, 266, every row `"placeholder": true`:
 every number is his placeholder): one row per talent (a node, a split's part as `node#k`, a

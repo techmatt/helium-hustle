@@ -73,6 +73,11 @@ pub enum Source {
     Research(&'static str),
     /// A held Earth Tech upgrade, or a picked part of one.
     EarthTech(&'static str),
+    /// An Earth Tech track's lever (270): the track and its rows reached.
+    TrackLever(&'static str, u32),
+    /// Shipments build Earth's industry (270): this timeline's launches, weighted by how full
+    /// each pad was (`scouts::launch_factor`, on `earth_production_mult`).
+    Launches(Fx),
     /// Buy Power's career scaling from peak production.
     Career,
     /// A Cortex talent (a node, a split's part `node#k`, a Grand Theorem).
@@ -98,6 +103,15 @@ impl Source {
             }
             Source::Research(id) => c.research_item(id).map_or(id, |x| &x.name).to_string(),
             Source::EarthTech(id) => c.earth_tech_name(id).to_string(),
+            Source::TrackLever(track, n) => {
+                let name = c.earth_tech_track(track).map_or(track, |t| &t.name);
+                format!("{name} track, {n} {} reached", if n == 1 { "node" } else { "nodes" })
+            }
+            Source::Launches(l) => {
+                // Whole launches (fullness-weighted, rounded): "Shipments: 12 launches this timeline".
+                let n = l.round_whole().floor_int();
+                format!("Shipments: {n} {} this timeline", if n == 1 { "launch" } else { "launches" })
+            }
             Source::Career => "Career peak power".to_string(),
             Source::Cortex(id) => format!("{} (Cortex)", crate::modules::cortex::talent_name(id)),
             Source::Humanist => "Humanist ranks".to_string(),
@@ -132,6 +146,16 @@ fn each_source(r: &Rules, g: &GameState, key: &str, mut f: impl FnMut(Source, Fx
         }
     }
     crate::modules::earth_tech::held_modifiers(g, key, |id, x| f(Source::EarthTech(id), x));
+    crate::modules::earth_tech::lever_sources(g, key, |track, x| {
+        f(Source::TrackLever(track, crate::modules::earth_tech::rows_reached(g, track)), x)
+    });
+    // 270: while a timeline runs, even before its first launch (×1), so the production
+    // breakdown always carries the shipments line.
+    if key == crate::modules::scouts::LAUNCH_KEY {
+        if let Some(t) = g.saga.timeline.as_ref() {
+            f(Source::Launches(t.launches), crate::modules::scouts::launch_factor(r, g));
+        }
+    }
     crate::modules::cortex::sources(r, g, key, |id, x| f(Source::Cortex(id), x));
     if key == crate::modules::cortex::YIELD_KEY {
         f(Source::Humanist, crate::modules::cortex::humanist_factor(r, g));
@@ -146,7 +170,8 @@ fn each_source(r: &Rules, g: &GameState, key: &str, mut f: impl FnMut(Source, Fx
 pub fn modifier_sources(r: &Rules, g: &GameState, key: &str) -> Vec<(Source, Fx)> {
     let mut v = Vec::new();
     each_source(r, g, key, |s, x| {
-        if x != Fx::ONE {
+        // The shipments line shows at ×1 too (270: its own line in the production breakdown).
+        if x != Fx::ONE || matches!(s, Source::Launches(_)) {
             v.push((s, x));
         }
     });

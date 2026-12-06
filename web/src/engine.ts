@@ -826,8 +826,12 @@ export interface EarthTechUpgradeView {
   capstone: boolean;
   /** Its add-on's text (268: a second, smaller effect held with the row), or null. */
   addon: string | null;
-  /** It gives the Cortex an Axiom while held (268: an Axiom node). */
-  axiom: boolean;
+  /** The Cortex branch whose Axiom it gives while held, by name (268: an Axiom node; 270:
+   * typed by branch), or null. */
+  axiom: string | null;
+  /** Its name shows (270): reached, seen before, its open track's next row, or a row shown
+   * from the start. Otherwise "??". */
+  known: boolean;
   /** The project it opens while held (248: AEGIS, the Swarm Jammer), by name, or null. */
   unlocks: string | null;
   parts: EarthTechPartView[];
@@ -854,6 +858,13 @@ export interface EarthTechTrackView {
   from_proving_grounds: Fx;
   /** What completed projects grant it a day (248: Fringe's branch project). */
   from_project: Fx;
+  /** Its lever (270, the track passive): the modifier key, what each row reached adds, its
+   * rows reached and the factor now. */
+  lever_key: string;
+  lever_text: string;
+  lever_per_node: Fx;
+  lever_rows: number;
+  lever: Fx;
   upgrades: EarthTechUpgradeView[];
 }
 
@@ -976,7 +987,9 @@ export interface CortexView {
   axioms_earth_tech: number;
   yield_mult: Fx;
   record: Fx;
-  sectors: { id: string; name: string }[];
+  /** Each branch with its Axioms (270: typed by branch): earned, free in the build, and of
+   * those earned, Earth Tech's. */
+  sectors: { id: string; name: string; axioms: number; axioms_free: number; axioms_earth_tech: number }[];
   nodes: CortexNodeView[];
   theorems: CortexTheoremView[];
   loadouts: { loadout: number; name: string; has_setup: boolean; points: number; blocked: string | null; load: Action }[];

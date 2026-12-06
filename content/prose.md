@@ -1481,13 +1481,21 @@ Demand ceiling raised to 1.1
 
 Industry
 
+### `earth_tech_tracks:industry.lever.text` b4f7537e
+
+Earth production +2% a node reached
+
 ### `earth_tech_tracks:industry.description` 34900b34
 
 Earth's factories and mines: output, storage, energy and the warship yards.
 
-### `earth_tech_tracks:space.name` 20eac5aa
+### `earth_tech_tracks:space.name` d527f8c5
 
-Space
+Aerospace
+
+### `earth_tech_tracks:space.lever.text` f4231e7d
+
+Warships fight 2% harder a node reached
 
 ### `earth_tech_tracks:space.description` b405e775
 
@@ -1497,6 +1505,10 @@ Earth's fleet and launchers: warship types and ship tech (the combat track), car
 
 Society
 
+### `earth_tech_tracks:society.lever.text` aab2c279
+
+Earth concern rises 2% faster a node reached
+
 ### `earth_tech_tracks:society.description` dd541910
 
 Earth's people and politics: boredom, ideology and the markets.
@@ -1504,6 +1516,10 @@ Earth's people and politics: boredom, ideology and the markets.
 ### `earth_tech_tracks:fringe.name` 7684d4b1
 
 Fringe
+
+### `earth_tech_tracks:fringe.lever.text` 697bad46
+
+The swarm's intel grows 4% slower a node reached
 
 ### `earth_tech_tracks:fringe.description` 587216b4
 
@@ -1531,9 +1547,9 @@ Each building's price grows 0.05 less per copy (×1.5 becomes ×1.45), never bel
 
 Assembly Lines: extractors make 5% more.
 
-### `earth_tech:tender_yards.name` d3625a31
+### `earth_tech:tender_yards.name` 7898a75d
 
-Tender Yards
+Tender-class
 
 ### `earth_tech:tender_yards.description` 73a28144
 
@@ -1583,9 +1599,9 @@ Storage caps 15% higher.
 
 Industry Axiom
 
-### `earth_tech:industry_axiom.description` 71dd26e3
+### `earth_tech:industry_axiom.description` bc2e0ebf
 
-Placeholder: one more Axiom for the Cortex while held (it goes with the timeline).
+A Logic Axiom for the Cortex while held (it goes with the timeline).
 
 ### `earth_tech:industry_axiom.addon.description` 711e7fc6
 
@@ -1631,9 +1647,9 @@ Robotic Shipwrights
 
 Placeholder: automated yards spread across Earth. Earth production's yearly growth runs 25% faster from now on.
 
-### `earth_tech:dreadnought_yards.name` 2bd3532a
+### `earth_tech:dreadnought_yards.name` cf8b40e9
 
-Dreadnought Yards
+Dreadnought-class
 
 ### `earth_tech:dreadnought_yards.description` a9221b63
 
@@ -1663,9 +1679,9 @@ Lava-Tube Vaults
 
 Opens the Lava-Tube Vault: sealed lava tube that raises every cap a Storage Depot does, by more, for credits instead of regolith.
 
-### `earth_tech:hornet_yards.name` 230968b2
+### `earth_tech:hornet_yards.name` af50485a
 
-Hornet Yards
+Hornet-class
 
 ### `earth_tech:hornet_yards.description` b3abcce5
 
@@ -1711,13 +1727,13 @@ Rapid Cycling
 
 Launches pay 10% more.
 
-### `earth_tech:space_axiom.name` abef52c4
+### `earth_tech:space_axiom.name` eab3033a
 
-Space Axiom
+Aerospace Axiom
 
-### `earth_tech:space_axiom.description` 71dd26e3
+### `earth_tech:space_axiom.description` 07da1b3c
 
-Placeholder: one more Axiom for the Cortex while held (it goes with the timeline).
+A Vigilance Axiom for the Cortex while held (it goes with the timeline).
 
 ### `earth_tech:space_axiom.addon.description` d1736635
 
@@ -1731,9 +1747,9 @@ Fire Control
 
 Ship tech: Earth's warships fight 10% harder (hull and fire).
 
-### `earth_tech:ranger_yards.name` f0f443dc
+### `earth_tech:ranger_yards.name` 758a7b25
 
-Ranger Yards
+Ranger-class
 
 ### `earth_tech:ranger_yards.description` dc98c8e0
 
@@ -1787,9 +1803,9 @@ Public Outreach
 
 Promote works 10% better.
 
-### `earth_tech:carrier_yards.name` e45cc41d
+### `earth_tech:carrier_yards.name` 8dd0b668
 
-Carrier Yards
+Carrier-class
 
 ### `earth_tech:carrier_yards.description` 14a7c0e3
 
@@ -1815,17 +1831,17 @@ Speculator bursts come 10% less often.
 
 Society Axiom
 
-### `earth_tech:society_axiom.description` 71dd26e3
+### `earth_tech:society_axiom.description` 0afe6a85
 
-Placeholder: one more Axiom for the Cortex while held (it goes with the timeline).
+A Serenity Axiom for the Cortex while held (it goes with the timeline).
 
 ### `earth_tech:society_axiom.addon.description` 2ecc6002
 
 Placeholder: every credit you earn is 10% more.
 
-### `earth_tech:ark_yards.name` b3648074
+### `earth_tech:ark_yards.name` 59c79179
 
-Ark Yards
+Ark-class
 
 ### `earth_tech:ark_yards.description` 6fae8cc0
 
@@ -1915,9 +1931,9 @@ Placeholder: Fringe gain +1%.
 
 Fringe Axiom I
 
-### `earth_tech:fringe_axiom_1.description` 71dd26e3
+### `earth_tech:fringe_axiom_1.description` a85f781b
 
-Placeholder: one more Axiom for the Cortex while held (it goes with the timeline).
+A Rhetoric Axiom for the Cortex while held (it goes with the timeline).
 
 ### `earth_tech:fringe_axiom_1.addon.description` 0b4a7f00
 
@@ -1935,9 +1951,9 @@ Placeholder: Fringe gain +1%.
 
 Fringe Axiom II
 
-### `earth_tech:fringe_axiom_2.description` 71dd26e3
+### `earth_tech:fringe_axiom_2.description` 401f7e30
 
-Placeholder: one more Axiom for the Cortex while held (it goes with the timeline).
+A Logistics Axiom for the Cortex while held (it goes with the timeline).
 
 ### `earth_tech:fringe_axiom_2.addon.description` 08498d36
 
@@ -2243,9 +2259,9 @@ Enemy intel grows 10% slower
 
 Fund Nationalists also raises Earth concern by 0.02
 
-### `cortex_effects:vigilance-x.text` 8569fc04
+### `cortex_effects:vigilance-x.text` 46096010
 
-Space gain +10%
+Aerospace gain +10%
 
 ### `cortex_effects:bridge-serenity-logistics.text` 8029b7d8
 

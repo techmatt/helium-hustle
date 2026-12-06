@@ -414,7 +414,8 @@ struct Effects {
     modifiers: BTreeMap<&'static str, Vec<(&'static str, Fx)>>,
     flags: BTreeMap<&'static str, Vec<&'static str>>,
     ships: BTreeMap<&'static str, Vec<&'static str>>,
-    axioms: Vec<&'static str>,
+    /// The rows giving an Axiom, each with its sector (270).
+    axioms: Vec<(&'static str, &'static str)>,
     /// Flat building growth cuts (269): the giver, its amount and the buildings it leaves out.
     growth_cuts: Vec<(&'static str, Fx, &'static [String])>,
 }
@@ -431,7 +432,7 @@ fn effects() -> &'static Effects {
                     }
                     TechEffect::Flag { flag } => ix.flags.entry(flag.as_str()).or_default().push(id),
                     TechEffect::Ship { ship } => ix.ships.entry(ship.as_str()).or_default().push(id),
-                    TechEffect::Axiom => ix.axioms.push(id),
+                    TechEffect::Axiom { sector } => ix.axioms.push((id, sector.as_str())),
                     TechEffect::BuildingGrowthCut { amount, except } => ix.growth_cuts.push((id, *amount, except)),
                 }
             }
@@ -456,14 +457,51 @@ fn none_held(g: &GameState) -> bool {
     g.saga.timeline.is_none()
 }
 
-/// The Axioms the held rows give the Cortex (268: an Axiom node's one each), added to those
-/// its tree earns (`cortex::axioms_earned`). They go with the timeline: a fall wipes them
-/// with the Cortex setup.
-pub fn axioms(g: &GameState) -> u32 {
+/// The Axioms the held rows give the Cortex, by sector (268: an Axiom node's one each; 270:
+/// of the branch it names), added to those its tree earns (`cortex::axioms_earned_by`). They
+/// go with the timeline: a fall wipes them with the Cortex setup.
+pub fn axioms(g: &GameState) -> BTreeMap<&'static str, u32> {
+    let mut m = BTreeMap::new();
     if none_held(g) {
-        return 0;
+        return m;
     }
-    effects().axioms.iter().filter(|id| reached(g, id)).count() as u32
+    for &(id, sector) in &effects().axioms {
+        if reached(g, id) {
+            *m.entry(sector).or_default() += 1;
+        }
+    }
+    m
+}
+
+/// The Axioms the held rows give, all sectors.
+pub fn axioms_total(g: &GameState) -> u32 {
+    axioms(g).values().sum()
+}
+
+/// The rows of `track` reached this timeline (270, its lever's count): a "Pick one" row counts
+/// once, reached; a row the track leaves empty is no row.
+pub fn rows_reached(g: &GameState, track: &str) -> u32 {
+    content().earth_tech.iter().filter(|t| t.track == track && reached(g, &t.id)).count() as u32
+}
+
+/// A track's lever factor (270, Matt's "track passive"): `1 + per_node × rows reached`, never
+/// below 0.
+pub fn lever_factor(g: &GameState, t: &EarthTechTrack) -> Fx {
+    let n = rows_reached(g, &t.id);
+    Fx::ONE.saturating_add(t.lever.per_node.checked_mul(Fx::from_int(i64::from(n))).unwrap_or(Fx::MAX)).max(Fx::ZERO)
+}
+
+/// Each track whose lever is on `key` and has a row reached: its id and factor, in content
+/// order (a source of `key`, `modifiers::Source::TrackLever`).
+pub fn lever_sources(g: &GameState, key: &str, mut f: impl FnMut(&'static str, Fx)) {
+    if none_held(g) {
+        return;
+    }
+    for t in content().earth_tech_tracks.iter().filter(|t| t.lever.key == key) {
+        if rows_reached(g, &t.id) > 0 {
+            f(&t.id, lever_factor(g, t));
+        }
+    }
 }
 
 /// Every flat growth cut in content leaves `building` out (269; true with none): no cut can

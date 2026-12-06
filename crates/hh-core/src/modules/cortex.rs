@@ -276,9 +276,37 @@ fn take_rank(setup: &mut CortexSetup, id: &str) -> bool {
     true
 }
 
-/// Axioms earned and not spent on Theorems.
-fn free_axioms(g: &GameState, setup: &CortexSetup) -> u32 {
-    axioms_earned(g, setup).saturating_sub(axioms_spent(setup))
+/// Axioms by Cortex sector (270: an Axiom is typed by the branch that gives it).
+pub type Axioms = BTreeMap<&'static str, u32>;
+
+/// Axioms earned and not spent on Theorems, by sector.
+pub fn free_axioms(g: &GameState, setup: &CortexSetup) -> Axioms {
+    let spent = axioms_spent_by(setup);
+    axioms_earned_by(g, setup)
+        .into_iter()
+        .map(|(s, n)| (s, n.saturating_sub(spent.get(s).copied().unwrap_or(0))))
+        .collect()
+}
+
+/// A sector's display name ("Logic"; content's check holds every sector named real).
+pub fn sector_name(id: &str) -> &'static str {
+    content().cortex.sectors.iter().find(|s| s.id == id).map_or("?", |s| s.name.as_str())
+}
+
+/// The sectors of Theorem `t` whose Axiom isn't free in `setup` (270: it costs one of each),
+/// by name; empty when it can be learned.
+fn missing_axioms(g: &GameState, setup: &CortexSetup, t: &crate::content::Theorem) -> Vec<&'static str> {
+    let free = free_axioms(g, setup);
+    t.sectors.iter().filter(|s| free.get(s.as_str()).copied().unwrap_or(0) == 0).map(|s| sector_name(s)).collect()
+}
+
+/// The first sector whose Axioms spent pass those earned, with both counts, if any.
+fn overspent(g: &GameState, setup: &CortexSetup) -> Option<(&'static str, u32, u32)> {
+    let earned = axioms_earned_by(g, setup);
+    axioms_spent_by(setup)
+        .into_iter()
+        .map(|(s, n)| (s, n, earned.get(s).copied().unwrap_or(0)))
+        .find(|&(_, n, e)| n > e)
 }
 
 /// The nodes with a rank that trace back to the core through full-rank parents: a least
@@ -305,20 +333,38 @@ fn supported(setup: &CortexSetup) -> BTreeSet<&'static str> {
     sup
 }
 
-/// Axioms earned: the tree's ([`tree_axioms`]) and Earth Tech's held Axiom nodes' (268,
-/// `earth_tech::axioms`).
+/// Axioms earned, all sectors: the tree's and Earth Tech's held Axiom nodes' (268).
 pub fn axioms_earned(g: &GameState, setup: &CortexSetup) -> u32 {
-    tree_axioms(setup) + super::earth_tech::axioms(g)
+    axioms_earned_by(g, setup).values().sum()
 }
 
-/// The tree's Axioms: end nodes at full rank (and story gates, once open).
-pub fn tree_axioms(setup: &CortexSetup) -> u32 {
-    content().cortex.nodes.iter().filter(|n| n.kind == NodeKind::End && full_in(setup, n)).count() as u32
+/// Axioms earned by sector (270): the tree's, each end node at full rank giving one of its
+/// own sector (story gates would too, once open), and Earth Tech's held Axiom nodes', each
+/// one of the sector it names (`earth_tech::axioms`).
+pub fn axioms_earned_by(g: &GameState, setup: &CortexSetup) -> Axioms {
+    let mut m = Axioms::new();
+    for n in content().cortex.nodes.iter().filter(|n| n.kind == NodeKind::End && full_in(setup, n)) {
+        *m.entry(n.sector.as_str()).or_default() += 1;
+    }
+    for (s, k) in super::earth_tech::axioms(g) {
+        *m.entry(s).or_default() += k;
+    }
+    m
 }
 
+/// Axioms spent, all sectors.
 pub fn axioms_spent(setup: &CortexSetup) -> u32 {
+    axioms_spent_by(setup).values().sum()
+}
+
+/// Axioms spent by sector: each learned Theorem takes one of each of its sectors (270).
+pub fn axioms_spent_by(setup: &CortexSetup) -> Axioms {
     let c = &content().cortex;
-    setup.theorems.iter().filter_map(|t| c.theorem(t)).map(|t| t.axioms).sum()
+    let mut m = Axioms::new();
+    for s in setup.theorems.iter().filter_map(|t| c.theorem(t)).flat_map(|t| t.sectors.iter()) {
+        *m.entry(s.as_str()).or_default() += 1;
+    }
+    m
 }
 
 /// Why `setup` can't stand with `earned` points, if it can't: a rank past a node's
@@ -349,8 +395,8 @@ pub fn setup_blocker(g: &GameState, setup: &CortexSetup, earned: u32) -> Option<
     if let Some(t) = setup.theorems.iter().find(|t| c.theorem(t).is_none()) {
         return Some(format!("no theorem {t:?}"));
     }
-    if axioms_spent(setup) > axioms_earned(g, setup) {
-        return Some(format!("needs {} Axioms, {} earned", axioms_spent(setup), axioms_earned(g, setup)));
+    if let Some((s, spent, earned)) = overspent(g, setup) {
+        return Some(format!("needs {spent} {} Axioms, {earned} earned", sector_name(s)));
     }
     None
 }
@@ -487,8 +533,8 @@ pub fn promote(r: &Rules, g: &mut GameState) {
         }
         for id in &plan.theorems {
             let active = &g.career.cortex;
-            let cost = content().cortex.theorem(id).map_or(u32::MAX, |t| t.axioms);
-            if !active.theorems.contains(id) && free_axioms(g, active) >= cost {
+            let Some(t) = content().cortex.theorem(id) else { continue };
+            if !active.theorems.contains(id) && missing_axioms(g, active, t).is_empty() {
                 g.career.cortex.theorems.insert(id.clone());
                 pay(g, id, 1);
                 moved = true;
@@ -538,7 +584,7 @@ pub fn remove_blocker(g: &GameState, id: &str) -> Option<String> {
             if one { "it" } else { "them" }
         ));
     }
-    if axioms_spent(&setup) > axioms_earned(g, &setup) {
+    if overspent(g, &setup).is_some() {
         return Some("Can't remove: its Axiom pays for a learned Theorem. Respec frees it.".into());
     }
     None
@@ -567,8 +613,15 @@ pub fn learn_blocker(g: &GameState, id: &str) -> Option<String> {
     if setup.theorems.contains(id) {
         return Some(format!("{}: learned already", t.label));
     }
-    let free = free_axioms(g, setup);
-    (free < t.axioms).then(|| format!("{}: needs {} Axioms, {free} free", t.label, t.axioms))
+    let missing = missing_axioms(g, setup, t);
+    (!missing.is_empty()).then(|| {
+        let names = match missing.as_slice() {
+            [one] => one.to_string(),
+            [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
+            [] => unreachable!(),
+        };
+        format!("{}: needs a free {names} Axiom (one of each of its branches)", t.label)
+    })
 }
 
 /// Learns a Theorem in the build: at once when the active setup has the Axioms free,

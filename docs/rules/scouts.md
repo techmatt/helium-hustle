@@ -45,52 +45,12 @@ draws a dwelling scout drifting slowly round its point (display only).
 wave comes, and in every later timeline on its first day (2100); it
 starts at `concern_start` of the bar. Each day, after intel, it gains `concern_per_day`, plus
 each `concern_per_rank` axis's positive rank (Nationalist) times its rate, plus
-`concern_per_scout_day` for each scout here, × Cortex keys ([cortex.md](cortex.md)), up to the full bar. It never falls, a retirement
+`concern_per_scout_day` for each scout here, × `earth_concern_growth_mult` (Cortex keys, [cortex.md](cortex.md); Society's track passive, +2% a node reached, [earth_tech.md](earth_tech.md)), up to the full bar. It never falls, a retirement
 leaves it (the gap runs it day by day, with the retired run's ranks), and a fall starts it
 over with the timeline.
 
-**Production** runs while the bar does: in timeline 1 from the first wave, in a later one from
-its first day. Each day Earth banks `K × fill / days_per_year` ship points, `fill` the bar's
-concern over `concern_max`.
-**Earth production** `K` (Matt, 255; `scouts::points_per_year`) is its own curve by the calendar,
-not Earth Tech's points: `K = (production_base + Σ production_growth × G × years) × L`, the sum
-over the stretches since 2100 (calendar day 0), `G` the growth multiplier in force through
-each (`earth_production_growth_mult`, Industry's growth rows, [earth_tech.md](earth_tech.md)) and
-`L` the level multiplier (`earth_production_mult`: Total Mobilization, Industry Axiom, a Cortex capstone) applied at once.
-The state keeps the figure banked on the day `G` last changed (`Swarm::production`, `production_day`, `production_growth`): a
-timeline starts it at its first day's `production_base + production_growth × years`, and each
-calendar day (the gap's too), before production, a changed `G` banks the stretch at the old
-one and runs the new from that day, so a growth row reached changes the slope, never the
-figure. The Space screen shows the output `K × fill`, and in its dropdown the base, the
-years' growth, the growth a year now with its rows, and the level multiplier.
-**The shipyards** (250, `battle::fleet::yard_day`): each ship type takes its own
-`warships.build_days` (255; `configs/battle.json`, placeholders, small ships about 2-3 years
-and big about 3-4) to build, drawing `cost / build_days` a day. The day's points join the bank of points no ship has drawn
-(`Swarm::points`); each ship under construction (`Swarm::building`), oldest keel first,
-draws its day's share from it (never past its cost, never more than the bank holds); then,
-while the bank covers the next ship's day's share, its keel is laid and draws that share at
-once. A ship paid in full joins the fleet at home (Earth, the origin) at its row's full hull,
-that day. So output is never left idle past a day's share, more output builds more ships at
-once, and only the newest keel can fall short of its share (the screen gives each keel's ETA
-at today's output, a finished keel's draw passing to the younger). The day's share rounds
-down (`keel_rate`, the one `Fx` floor), so a ship fed at that share takes `build_days + 1`
-days, its last day drawing the remainder (252's deferred row: round up, or keep).
-**The next ship is drawn** (236; the player never chooses), seeded from the game's
-`warships` stream, from the open types: type `t` with weight `warships.draw.weight[t] /
-cost[t]` (`configs/battle.json`, every weight a placeholder; `battle::fleet::draw`). So cheap
-ships come more often than dear ones, and each type a track opens joins the pool, crowding
-out the start's pair (255: track points no longer weight the draw). The drawn ship waits (`Swarm::next`) for its
-keel, and the next is drawn once it is laid. The fleet is cumulative. AEGIS (248), never drawn (weight 0),
-joins only from its global project ([earth_tech.md](earth_tech.md), *Capstones*). A launch and
-a wave's close (its last scout gone, destroyed or teleported away) are noted (`warships
-launched_<type>`, `scouts cleared_<wave>`): the screen's banners (250).
-
-**Earth ship tech** (250): human ships' combat strength is `warships.combat_strength` times
-`warship_strength_mult`, the product of the Space track's ship tech rows held (×1.1 each,
-placeholders; [earth_tech.md](earth_tech.md)), mirroring intel's strength on the swarm. It
-multiplies the calendar's fire (below) and, at the arrival, every ship's hull and fire
-([arrival.md](arrival.md)). A ship's hull is kept before it, so an upgrade lifts ships
-already built.
+**Production, the shipyards and Earth ship tech** (Earth's side of the calendar: what it
+builds, how fast, and how hard its ships hit) are their own page, [production.md](production.md).
 
 **Targeting** is automatic; the player never directs a ship. A ship keeps its scout while it
 lives; a free ship takes the scout here with the fewest ships (the earliest on a tie), so a
@@ -99,14 +59,14 @@ sets off, by its own speed as above; one with no scout here goes home; a ship un
 finishes its leg first.
 
 **Fire.** Each warship at rest at its landed scout's point takes off its hull a day: its attacks'
-strength over their targets (a second's fire on one target), times Earth's combat strength (ship tech's, above)
+strength over their targets (a second's fire on one target), times Earth's combat strength (ship tech's, [production.md](production.md))
 and `fight_seconds_per_day` and its counter on the scout's type, and by each damage pair it
 takes whose other type is also fighting that scout (238; positions aside), all divided by the swarm's
 strength (`battle::coarse_hit`, the battle's own numbers at a coarse step). A scout at 0 is
 destroyed. Scouts never fire back, so a
 warship's hull only falls at the arrival.
 
-**Intel.** After the fire, intel rises by `intel_per_scout_day` (× `intel_growth_mult`) for each scout here; while the
+**Intel.** After the fire, intel rises by `intel_per_scout_day` (× `intel_growth_mult`: Cortex keys and Fringe's track passive, −4% a node reached) for each scout here; while the
 Swarm Jammer is complete (248, Fringe's capstone project) it then falls by
 `jammer_intel_per_day`, never below 0. Its rank is
 `floor(intel / intel_per_rank)`; the swarm's strength against human ships is
@@ -170,6 +130,8 @@ None: scouts, production and targeting run on their own.
 | `concern_per_scout_day` | 10 | 0 to 1000000 | Earth concern each scout alive adds a day. |
 | `production_base` | 300 | 0 to 1000000000 | Earth production's ship points a year at 2100's start, before multipliers (warship output is production times concern's fill). |
 | `production_growth` | 12 | 0 to 1000000000 | Ship points a year Earth production gains each calendar year from 2100, before growth rows (by the calendar: a year's production is the same in every timeline). |
+| `launch_bonus_max` | 0.25 | 0 to 100 | Shipments build Earth's industry (270): Earth production's most extra share from this timeline's launches (0.25 is +25%), approached, never reached. |
+| `launch_bonus_half` | 60 | 0.000001 to 1000000000 | The timeline's launches (each weighted by how full its pad was) that give half of `launch_bonus_max`. |
 | `fight_seconds_per_day` | 0.0075 | 0 to 86400 | A calendar day at a scout's point is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second). |
 | `travel_per_speed` | 0.35 | 0.000001 to 1000000 | Field units a calendar day per unit of a unit's battle speed. |
 <!-- /params -->

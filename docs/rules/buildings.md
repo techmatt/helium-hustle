@@ -42,8 +42,9 @@ Selling never takes a type below its content `min_count`: 1 for the Solar Panel 
 Center (the last one can't be sold: the view's `sellable` and `sell_blocked`, the
 `last_unsellable` message, the Sell buttons disabled with it as their hover), 0 for the rest.
 
-**Price growth** (Matt, Dec 5; 269). A building's step per copy is `cost_scaling` less
-Earth Tech's held flat growth cuts (`building_growth_cut` effects, [earth_tech.md](earth_tech.md):
+**Price growth** (Matt, Dec 5; 269; the Ice Extractor's ×1.6 since 270, so ice runs short and
+buying ice or propellant is a steady expense). A building's step per copy is `cost_scaling` less
+Earth Tech's held flat growth cuts (`building_growth_cut` effects, [earth_tech_rows.md](earth_tech_rows.md):
 Modular Construction's 0.05), its growth above ×1 then cut by the Cortex's
 `building_cost_growth_mult` ([cortex.md](cortex.md)): `1 + (cost_scaling − cuts − 1) × m`.
 The flat cuts reach only a building whose `cost_scaling` is above `building_growth_floor`
@@ -66,7 +67,7 @@ program's `pause` and `resume` take only buildings with upkeep ([programs.md](pr
 Matt, Dec 5).
 
 **The Lava-Tube Vault** (Matt, Dec 5; 269; numbers placeholders). A sealed stretch of lava
-tube, opened by Earth Tech's Space row 2, Lava-Tube Vaults (its flag `lava_tube_vaults`).
+tube, opened by Earth Tech's Aerospace row 2, Lava-Tube Vaults (its flag `lava_tube_vaults`).
 Each raises every cap a Storage Depot raises by `times` (2.5) the Depot's own amount for it:
 its content effect `store_as {building, times}`, resolved into plain `store` effects when
 content loads (`Content::resolve_stores`), so it counts as storage everywhere a Depot's does

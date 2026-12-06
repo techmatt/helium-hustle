@@ -17,7 +17,7 @@ day from then on, after the scouts' day (`timeline::tick`): repair, then the wav
 **A wave** is one tick battle (`battle::play_out`, the rows of `configs/battle.json`) of the
 battle config's next wave, joined at once, against Earth's warships as they stand: each ship's
 type and hull ([scouts.md](scouts.md)), at Earth's combat strength: `warships.combat_strength`
-times ship tech ([scouts.md](scouts.md), *Earth ship tech*; each hull goes in times it and
+times ship tech ([production.md](production.md), *Earth ship tech*; each hull goes in times it and
 comes back divided by it). The swarm's strength
 from intel ([scouts.md](scouts.md), *Intel*) multiplies its hull and fire, and each intel rank
 adds `intel_extra` units of each named type to the wave, at most `intel_extra_cap` in all.
@@ -137,7 +137,7 @@ start's pair alone needs 364k. Figures: `experiments/results/239_fewer_stronger_
 (earlier: `238_mixed_fleets/`, `236_fleet_production/`).
 
 **Production** (236) draws each ship from the open types, cheap ones more often and a
-track's own as it advances ([scouts.md](scouts.md), *Production*); the warships cheat draws
+track's own as it advances ([production.md](production.md)); the warships cheat draws
 from every type. It replaced `warships.mix` and the mock's `fleet.stages`.
 
 ## Actions

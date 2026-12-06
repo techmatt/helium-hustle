@@ -74,6 +74,11 @@ pub struct Timeline {
     /// What the Timeline view draws (243, display only).
     #[serde(default)]
     pub chronicle: Chronicle,
+    /// Launches this timeline, each weighted by how full its pad was (a full pad 1; 270:
+    /// shipments build Earth's industry, `scouts::launch_factor`). Kept through retirements,
+    /// wiped by a fall.
+    #[serde(default)]
+    pub launches: Fx,
 }
 
 /// A timeline's battle at the arrival (232, the `arrival` module): one tick battle a wave,
@@ -154,7 +159,7 @@ pub struct Swarm {
     /// Ships under construction (250), oldest keel first.
     #[serde(default)]
     pub building: Vec<Keel>,
-    /// Earth production (255, scouts.md *Production*): its ship points a year before level
+    /// Earth production (255, docs/rules/production.md): its ship points a year before level
     /// multipliers as banked on calendar day `production_day`, and the growth rows' multiplier
     /// in force since then.
     pub production: Fx,
@@ -164,7 +169,7 @@ pub struct Swarm {
     pub ships: Vec<Warship>,
 }
 
-/// A warship under construction (250, scouts.md *Production*): its type, the day its keel
+/// A warship under construction (250, docs/rules/production.md): its type, the day its keel
 /// was laid and the ship points it has drawn so far (it joins the fleet at its cost).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -279,6 +284,9 @@ pub struct TimelineEnd {
     /// Insight held when it ended (the Insight record's measure, cortex.md).
     #[serde(default)]
     pub insight: Fx,
+    /// Its launches, weighted by how full each pad was (270, `Timeline::launches`).
+    #[serde(default)]
+    pub launches: Fx,
     /// Its runs, gaps, chart samples and milestones (243, display only).
     #[serde(default)]
     pub chronicle: Chronicle,

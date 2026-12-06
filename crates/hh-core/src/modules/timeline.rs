@@ -273,6 +273,7 @@ fn timeline_end(r: &Rules, g: &GameState, outcome: &str) -> TimelineEnd {
         swarm_strength: super::scouts::strength(r, super::scouts::rank(r, t.swarm.intel)),
         scouts: super::scouts::record(&t.swarm, t.day),
         insight: g.amount(super::cortex::INSIGHT),
+        launches: t.launches,
         chronicle: t.chronicle.clone(),
     }
 }

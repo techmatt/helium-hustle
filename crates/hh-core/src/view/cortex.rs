@@ -50,6 +50,11 @@ pub struct CortexView {
 pub struct SectorView {
     pub id: Text,
     pub name: Text,
+    /// Its Axioms (270: typed by branch): earned, free in the build, and of those earned,
+    /// the ones Earth Tech's held Axiom nodes give.
+    pub axioms: u32,
+    pub axioms_free: u32,
+    pub axioms_earth_tech: u32,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -155,6 +160,8 @@ pub fn build(r: &Rules, g: &GameState) -> Option<CortexView> {
     let free = pts.earned.saturating_sub(spent);
     let insight = g.amount(cortex::INSIGHT);
     let axioms = cortex::axioms_earned(g, setup);
+    let (earned_by, free_by, et_by) =
+        (cortex::axioms_earned_by(g, setup), cortex::free_axioms(g, setup), crate::modules::earth_tech::axioms(g));
     let nodes = c
         .nodes
         .iter()
@@ -212,7 +219,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<CortexView> {
             name: &t.label,
             named: t.name.is_some(),
             sectors: &t.sectors,
-            axioms: t.axioms,
+            axioms: t.sectors.len() as u32,
             learned: setup.theorems.contains(&t.id),
             active: active.theorems.contains(&t.id),
             can_learn: cortex::learn_blocker(g, &t.id).is_none(),
@@ -246,10 +253,20 @@ pub fn build(r: &Rules, g: &GameState) -> Option<CortexView> {
         to_next: (pts.reached.saturating_add(pts.next_cost) - insight).max(Fx::ZERO),
         axioms,
         axioms_free: axioms.saturating_sub(cortex::axioms_spent(setup)),
-        axioms_earth_tech: crate::modules::earth_tech::axioms(g),
+        axioms_earth_tech: crate::modules::earth_tech::axioms_total(g),
         yield_mult: crate::modifiers::modifier(r, g, cortex::YIELD_KEY),
         record: cortex::record(g),
-        sectors: c.sectors.iter().map(|s| SectorView { id: &s.id, name: &s.name }).collect(),
+        sectors: c
+            .sectors
+            .iter()
+            .map(|s| SectorView {
+                id: &s.id,
+                name: &s.name,
+                axioms: earned_by.get(s.id.as_str()).copied().unwrap_or(0),
+                axioms_free: free_by.get(s.id.as_str()).copied().unwrap_or(0),
+                axioms_earth_tech: et_by.get(s.id.as_str()).copied().unwrap_or(0),
+            })
+            .collect(),
         nodes,
         theorems,
         loadouts,

@@ -200,8 +200,10 @@ fn timeline_one_concern_fills_from_the_first_scout() {
     calendar_to(&r, &mut g, first);
     let sw = &g.saga.timeline.as_ref().unwrap().swarm;
     assert_eq!(sw.scouts.len(), 1);
-    // The bar starts at 10% that day and gains the day's growth with its one scout.
-    let day = p.concern_per_day + p.concern_per_scout_day;
+    // The bar starts at 10% that day and gains the day's growth with its one scout (× the
+    // Society track's lever by then, 270).
+    let day =
+        (p.concern_per_day + p.concern_per_scout_day) * crate::modifiers::modifier(&r, &g, "earth_concern_growth_mult");
     assert_eq!(sw.concern, p.concern_max * p.concern_start + day);
     let v = r.view(&g).swarm.into_inner().unwrap();
     assert_eq!(v.output_per_year, v.points_per_year * v.concern_fill, "output is production times the fill");
@@ -254,7 +256,8 @@ fn nationalist_rank_adds_concern() {
     let base = scouts::concern_per_day(&r, &g, &g.saga.timeline.as_ref().unwrap().swarm);
     g.run.ideology.insert("nationalist".into(), crate::modules::ideology::score_for_rank(&r, 3));
     let ranked = scouts::concern_per_day(&r, &g, &g.saga.timeline.as_ref().unwrap().swarm);
-    assert_eq!(ranked, base + per_rank.mul_int(3));
+    // × the Society track's lever (270), as every term is.
+    assert_eq!(ranked, base + per_rank.mul_int(3) * crate::modifiers::modifier(&r, &g, "earth_concern_growth_mult"));
     g.run.ideology.insert("nationalist".into(), -crate::modules::ideology::score_for_rank(&r, 3));
     assert_eq!(
         scouts::concern_per_day(&r, &g, &g.saga.timeline.as_ref().unwrap().swarm),
@@ -290,7 +293,7 @@ fn the_arrival_battle_is_the_timelines_fleet_and_intel() {
     assert_eq!((res.outcome.as_str(), res.fingerprint.as_str()), (first.outcome.as_str(), first.fingerprint.as_str()));
 }
 
-/// 236's bar: with the same seed and Earth production, a timeline with Space's and Industry's
+/// 236's bar: with the same seed and Earth production, a timeline with Aerospace's and Industry's
 /// ships unlocked arrives with fewer Pickets and Cutters, and more types, than one with
 /// nothing unlocked. Production draws each ship (seeded), so the same seed replays.
 #[test]
@@ -402,20 +405,23 @@ fn earth_production_is_a_calendar_curve_with_growth_rows() {
     assert!(crate::modules::earth_tech::held(&two, "industry_axiom"));
     let th = crate::modules::earth_tech::threshold(&r, row.row);
     two.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("industry".into(), th);
-    let before = at(&two);
+    // Before the level multipliers: the row's own lever step (270, +2% a row) is a jump of its own.
+    let curve = |g: &GameState| {
+        let t = g.saga.timeline.as_ref().unwrap();
+        scouts::production_before_levels(&r, &t.swarm, t.day)
+    };
+    let before = curve(&two);
     timeline::tick(&r, &mut two);
     assert!(crate::modules::earth_tech::held(&two, "industrial_policy"));
-    let day_after = at(&two);
+    let day_after = curve(&two);
     assert!(
         day_after > before && day_after - before < p.production_growth.mul_ratio(2, dpy),
         "no jump: {before} to {day_after}"
     );
     let from = two.saga.timeline.as_ref().unwrap().day;
     calendar_to(&r, &mut two, from + 10 * dpy as u64);
-    let grown = at(&two) - day_after;
-    // × the level multipliers held (268: the Industry Axiom's add-on).
-    let level = crate::modifiers::modifier(&r, &two, "earth_production_mult");
-    let want = (p.production_growth * m).mul_int(10) * level;
+    let grown = curve(&two) - day_after;
+    let want = (p.production_growth * m).mul_int(10);
     assert!((grown - want).max(want - grown) < Fx::ONE, "ten years at {m} × growth: {grown}, want {want}");
     let v = r.view(&two).swarm.into_inner().unwrap();
     assert_eq!(v.production_growth_mult, m);
@@ -424,4 +430,44 @@ fn earth_production_is_a_calendar_curve_with_growth_rows() {
         at(&two),
         "the dropdown's parts, times the level multipliers, are the production"
     );
+}
+
+/// Shipments build Earth's industry (Matt, Dec 5; 270): each launch this timeline counts,
+/// weighted by how full its pad was (a full pad 1); Earth production runs
+/// `× (1 + launch_bonus_max × L / (L + launch_bonus_half))`, shown as its own line in the
+/// production's breakdown. Payouts (demand, Promote) don't enter it.
+#[test]
+fn launches_build_earths_industry() {
+    let r = rules();
+    let p = &r.p.scouts;
+    let mut g = revealed(&r, 3);
+    g.career.flags.insert(scouts::SEEN_FLAG.into());
+    let k0 = scouts::points_per_year(&r, &g);
+    assert_eq!(scouts::launch_factor(&r, &g), Fx::ONE, "no launch yet");
+    let line = |g: &GameState| {
+        let v = r.view(g).swarm.into_inner().unwrap();
+        v.production_mult_parts.iter().find(|x| x.label.starts_with("Shipments")).map(|x| x.amount)
+    };
+    assert_eq!(line(&g), Some(Fx::ONE), "the breakdown's shipments line, ×1 before any launch");
+    // A half-full pad's launch counts half.
+    let cap = crate::modules::shipments::pad_capacity(&r, &g);
+    let good = crate::modules::shipments::goods(&r)[0].clone();
+    g.run.pads.push(crate::state::Pad { good: Some(good), paused: false, cargo: cap.mul_ratio(1, 2), cooldown: 0 });
+    crate::modules::shipments::launch(&r, &mut g, 0);
+    assert_eq!(g.saga.timeline.as_ref().unwrap().launches, f("0.5"));
+    // Sandbox counts nothing toward the timeline.
+    g.run.sandbox = true;
+    g.run.pads[0].cargo = cap;
+    g.run.pads[0].cooldown = 0;
+    crate::modules::shipments::launch(&r, &mut g, 0);
+    assert_eq!(g.saga.timeline.as_ref().unwrap().launches, f("0.5"), "no Sandbox launch counts");
+    g.run.sandbox = false;
+    // At L = half, half the most: × (1 + max / 2).
+    g.saga.timeline.as_mut().unwrap().launches = p.launch_bonus_half;
+    let want = Fx::ONE + p.launch_bonus_max.mul_ratio(1, 2);
+    assert_eq!(scouts::launch_factor(&r, &g), want);
+    assert_eq!(scouts::points_per_year(&r, &g), k0 * want);
+    let parts = crate::modifiers::modifier_sources(&r, &g, "earth_production_mult");
+    assert!(parts.iter().any(|(s, x)| s.label().starts_with("Shipments") && *x == want), "{parts:?}");
+    assert_eq!(line(&g), Some(want));
 }

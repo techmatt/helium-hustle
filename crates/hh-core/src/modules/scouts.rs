@@ -73,6 +73,8 @@ pub static DEF: ModuleDef = ModuleDef {
             param("concern_per_scout_day", K::Fx, Some(("0", "1000000")), "Earth concern each scout alive adds a day"),
             param("production_base", K::Fx, Some(("0", "1000000000")), "Earth production's ship points a year at 2100's start, before multipliers (warship output is production times concern's fill)"),
             param("production_growth", K::Fx, Some(("0", "1000000000")), "ship points a year Earth production gains each calendar year from 2100, before growth rows (by the calendar: a year's production is the same in every timeline)"),
+            param("launch_bonus_max", K::Fx, Some(("0", "100")), "shipments build Earth's industry (270): Earth production's most extra share from this timeline's launches (0.25 is +25%), approached, never reached"),
+            param("launch_bonus_half", K::Fx, Some(("0.000001", "1000000000")), "the timeline's launches (each weighted by how full its pad was) that give half of launch_bonus_max"),
             param("fight_seconds_per_day", K::Fx, Some(("0", "86400")), "a calendar day at a scout's point is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second)"),
             param("travel_per_speed", K::Fx, Some(("0.000001", "1000000")), "field units a calendar day per unit of a unit's battle speed"),
         ],
@@ -108,6 +110,8 @@ pub struct Params {
     pub concern_per_scout_day: Fx,
     pub production_base: Fx,
     pub production_growth: Fx,
+    pub launch_bonus_max: Fx,
+    pub launch_bonus_half: Fx,
     pub fight_seconds_per_day: Fx,
     pub travel_per_speed: Fx,
 }
@@ -141,6 +145,8 @@ impl Params {
             concern_per_scout_day: mc.fx("concern_per_scout_day"),
             production_base: mc.fx("production_base"),
             production_growth: mc.fx("production_growth"),
+            launch_bonus_max: mc.fx("launch_bonus_max"),
+            launch_bonus_half: mc.fx("launch_bonus_half"),
             fight_seconds_per_day: mc.fx("fight_seconds_per_day"),
             travel_per_speed: mc.fx("travel_per_speed"),
         };
@@ -209,7 +215,7 @@ pub fn fill(r: &Rules, sw: &Swarm) -> Fx {
 
 /// Earth concern added a day now: `concern_per_day`, each named axis's positive rank
 /// times its `concern_per_rank`, and `concern_per_scout_day` per scout alive, the sum × the
-/// talents' `earth_concern_growth_mult` (a retirement's days also × `gap_concern_growth_mult`:
+/// `earth_concern_growth_mult` (Cortex talents, Society's track passive; a retirement's days also × `gap_concern_growth_mult`:
 /// [`day`]).
 pub fn concern_per_day(r: &Rules, g: &GameState, sw: &Swarm) -> Fx {
     concern_terms(r, g, sw).iter().fold(Fx::ZERO, |sum, (_, x)| sum.saturating_add(*x))
@@ -338,8 +344,26 @@ pub fn points_per_year(r: &Rules, g: &GameState) -> Fx {
     production_before_levels(r, &t.swarm, t.day) * crate::modifiers::modifier(r, g, "earth_production_mult")
 }
 
+/// The modifier key the launches' factor joins (270): Earth production's level multipliers.
+pub const LAUNCH_KEY: &str = "earth_production_mult";
+
+/// Shipments build Earth's industry (270): Earth production's factor from this timeline's
+/// launches `L` (each weighted by how full its pad was: `shipments::launch`),
+/// `1 + launch_bonus_max × L / (L + launch_bonus_half)`. A source of `earth_production_mult`
+/// (`modifiers::Source::Launches`); 1 with no timeline. Payouts, demand and Promote don't
+/// touch it.
+pub fn launch_factor(r: &Rules, g: &GameState) -> Fx {
+    let Some(t) = g.saga.timeline.as_ref() else { return Fx::ONE };
+    let p = &r.p.scouts;
+    let l = t.launches;
+    if l <= Fx::ZERO {
+        return Fx::ONE;
+    }
+    Fx::ONE + p.launch_bonus_max * (l / (l + p.launch_bonus_half))
+}
+
 /// Earth ship tech (250): the multiplier on human ships' hull and fire, the product of the
-/// held `warship_strength_mult` sources (Space track rows), mirroring intel's on the swarm.
+/// held `warship_strength_mult` sources (Aerospace track rows, its passive), mirroring intel's on the swarm.
 pub fn ship_tech(r: &Rules, g: &GameState) -> Fx {
     crate::modifiers::modifier(r, g, "warship_strength_mult")
 }
@@ -487,7 +511,7 @@ fn wave(r: &Rules, g: &mut GameState, sw: &mut Swarm, d: u64, number: u32) {
     g.note("scouts", &format!("wave_{}_{}", sw.waves, count));
 }
 
-/// Intel one scout adds a day: `intel_per_scout_day` × the talents' `intel_growth_mult`.
+/// Intel one scout adds a day: `intel_per_scout_day` × `intel_growth_mult` (Cortex talents, Fringe's track passive).
 pub fn intel_per_scout(r: &Rules, g: &GameState) -> Fx {
     r.p.scouts.intel_per_scout_day * crate::modifiers::modifier(r, g, "intel_growth_mult")
 }

@@ -33,7 +33,10 @@ a view field. A label, heading, hover or status line stays in the component.
 `boredom::cap`, `view/stock.rs` (`lines`, the card's `stores`), `view/ideology_effects.rs`; or
 resolve it into existing kinds at load, as `store_as` does (`Content::resolve_stores`). To hold
 an Earth Tech row in a test: `t.earth_tech.reached.insert(id, t.day)` on a revealed game
-(`tests/buildings.rs`, `with_tech`).
+(`tests/buildings.rs`, `with_tech`). **A track's passive** (270) is the track row's `lever`
+(a modifier key, `per_node`, `text`): a new one needs only the content row, joining
+`modifier` through `earth_tech::lever_sources`. **An Axiom** names its Cortex sector
+(`{"type": "axiom", "sector": ...}`); a Theorem's cost is one Axiom of each of its `sectors`.
 
 **A new content field** goes on its row struct in `content.rs` (checks in `content/check.rs`).
 An optional one is an `Option` with `#[serde(default, skip_serializing_if = "Option::is_none")]`

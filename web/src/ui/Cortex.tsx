@@ -535,6 +535,15 @@ function Cortex({ s }: { s: Store }) {
               ({cx.axioms_earth_tech} from Earth Tech)
             </span>
           )}
+          {axEarned > 0 && (
+            <span class="cx-dim" data-testid="cortex-axioms-by-branch" title="Each Axiom is of one branch; a Theorem takes one Axiom of each of its branches.">
+              {' '}
+              {cx.sectors
+                .filter((x) => x.axioms > 0)
+                .map((x) => `${x.name} ${x.axioms_free}/${x.axioms}`)
+                .join(' · ')}
+            </span>
+          )}
         </span>
         <span class="cx-actions">
           {s.cheatsEnabled &&
@@ -802,7 +811,7 @@ function Cortex({ s }: { s: Store }) {
                         'Unlearned at your next retirement: works until then'
                       ) : (
                         <>
-                          {'◆'.repeat(t.cost)} <span class="cx-dim">{can ? 'learn' : `${t.cost} Axioms`}</span>
+                          {'◆'.repeat(t.cost)} <span class="cx-dim">{can ? 'learn' : `${t.cost} Axioms, one of each branch`}</span>
                         </>
                       )}
                     </span>

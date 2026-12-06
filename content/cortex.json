@@ -56,10 +56,10 @@
   {"type": "node", "id": "bridge-logic-rhetoric", "sector": "logic", "kind": "bridge", "name": "Peer review", "req": ["logic-memory", "rhetoric-decay"], "all": true},
   {"type": "node", "id": "bridge-rhetoric-vigilance", "sector": "rhetoric", "kind": "bridge", "name": "Patriotic cover", "req": ["rhetoric-promote", "vigilance-profile"], "all": true},
   {"type": "node", "id": "bridge-vigilance-serenity", "sector": "vigilance", "kind": "bridge", "name": "Long watch", "req": ["vigilance-concern", "serenity-dream"], "all": true},
-  {"type": "theorem", "id": "theorem-serenity-logic", "sectors": ["serenity", "logic"], "axioms": 2},
-  {"type": "theorem", "id": "theorem-logistics-rhetoric", "sectors": ["logistics", "rhetoric"], "axioms": 2},
-  {"type": "theorem", "id": "theorem-logic-vigilance", "sectors": ["logic", "vigilance"], "axioms": 2},
-  {"type": "theorem", "id": "theorem-rhetoric-serenity", "sectors": ["rhetoric", "serenity"], "axioms": 2},
-  {"type": "theorem", "id": "theorem-vigilance-logistics", "sectors": ["vigilance", "logistics"], "axioms": 2},
-  {"type": "theorem", "id": "theorem-unified", "name": "Epiphany", "sectors": ["serenity", "logistics", "logic", "rhetoric", "vigilance"], "axioms": 5}
+  {"type": "theorem", "id": "theorem-serenity-logic", "sectors": ["serenity", "logic"]},
+  {"type": "theorem", "id": "theorem-logistics-rhetoric", "sectors": ["logistics", "rhetoric"]},
+  {"type": "theorem", "id": "theorem-logic-vigilance", "sectors": ["logic", "vigilance"]},
+  {"type": "theorem", "id": "theorem-rhetoric-serenity", "sectors": ["rhetoric", "serenity"]},
+  {"type": "theorem", "id": "theorem-vigilance-logistics", "sectors": ["vigilance", "logistics"]},
+  {"type": "theorem", "id": "theorem-unified", "name": "Epiphany", "sectors": ["serenity", "logistics", "logic", "rhetoric", "vigilance"]}
 ]

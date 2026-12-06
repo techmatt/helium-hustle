@@ -258,6 +258,14 @@ pub fn launch(r: &Rules, g: &mut GameState, i: usize) {
     super::attention::produce(r, g, "launch", CREDITS, pay);
     g.run.stats.shipments += 1;
     let cargo = g.run.pads[i].cargo;
+    // 270: the timeline counts the launch, weighted by how full the pad was (at most 1);
+    // not in Sandbox, which counts nothing toward the timeline (cheats.md, *Sandbox*).
+    let cap = pad_capacity(r, g);
+    let full = if cap > Fx::ZERO { (cargo / cap).min(Fx::ONE) } else { Fx::ONE };
+    let sandbox = g.run.sandbox;
+    if let Some(t) = g.saga.timeline.as_mut().filter(|_| !sandbox) {
+        t.launches = t.launches.saturating_add(full);
+    }
     g.run.stats.best_launch = g.run.stats.best_launch.max(pay);
     g.run.stats.trade_credits = g.run.stats.trade_credits.saturating_add(pay);
     let best = g.run.stats.best_cargo.entry(good.clone()).or_insert(Fx::ZERO);

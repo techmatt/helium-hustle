@@ -81,7 +81,7 @@ battle model: [ui/battle.md](../ui/battle.md).
   The bar stands through 250's build times and ship tech. 255 calibrated Earth production's
   curve to it and added the investment lever (*Earth production*, below); its reads:
   `experiments/results/255_track_scale_earth_industry/`.
-- **Shipyards (Matt, Dec 4; 250; [rules/scouts.md](../rules/scouts.md), *Production*).**
+- **Shipyards (Matt, Dec 4; 250; [rules/production.md](../rules/production.md)).**
   **Build time per type (Matt, Dec 5; 255, replacing 250's one build time):** small ships
   about 2-3 years, big ones about 3-4 (placeholders, by size); little effect on the overall
   game, it makes the yards more interesting. No shipyard count and no buying a yard: while building, a ship draws its cost ÷ build time
@@ -91,7 +91,7 @@ battle model: [ui/battle.md](../ui/battle.md).
   ship's day's draw, and keels draw oldest first, so at most the newest is short and nothing
   sits idle; ships under construction keep building between arrival waves; the mock builds
   by the same rule.
-- **Earth production (Matt, Dec 5; 255; [rules/scouts.md](../rules/scouts.md), *Production*).**
+- **Earth production (Matt, Dec 5; 255; [rules/production.md](../rules/production.md)).**
   Its own curve, X + Y × (years since 2100), by the calendar, so a given year's production is
   the same in every timeline; it no longer comes from Earth Tech track points. Earth concern
   still sets the warship share. **Two kinds of upgrade:** growth rows multiply Y from the day
@@ -110,7 +110,17 @@ battle model: [ui/battle.md](../ui/battle.md).
   ×1.25 at 48,000; Fire Control moved to 35,000. 255's fresh read (seeds 4013-4024): passive 0 of 12
   in both timelines; the investor 9 of 12 in timeline 2, and 1 of 12 in timeline 1 (open for
   Matt: "stays a loss").
-- **Earth ship tech (Matt, Dec 4; 250; [rules/scouts.md](../rules/scouts.md)).** A
+- **Shipments build Earth's industry (Matt, Dec 5; 270; [rules/production.md](../rules/production.md)).**
+  Earth production × (1 + 0.25 × L / (L + half)), L this timeline's launches, each weighted by
+  how full the pad was (a full pad counts 1). A bonus, never required; Promote and market
+  prices don't affect it. Shown as its own line in the Space panel's Earth Production
+  breakdown. *(default, 270)* `half` is 60, half a skilled player's weighted timeline-1 end
+  total (the sim's skilled player ends timeline 1 near 100-135, 4 seeds; the midpoint count
+  itself was not read),
+  so a skilled timeline 1 ends near two thirds of the most; Earth Tech's track passives
+  (Industry production, Aerospace strength, Society concern, Fringe intel) are its
+  [earth-tech.md](earth-tech.md) entry.
+- **Earth ship tech (Matt, Dec 4; 250; [rules/production.md](../rules/production.md)).** A
   combat-strength multiplier for human ships, mirroring Swarm intel's: a few Space-track
   Earth Tech rows each give a placeholder +10%. Space becomes the combat track; the rows sit
   among its placeholders. *(defaults, 250)* Three rows (Fire Control, Ablative Armor,

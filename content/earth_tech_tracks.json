@@ -1,6 +1,6 @@
 [
-  {"id": "industry", "name": "Industry", "requires": null, "opens_with": null, "passive": true, "description": "Earth's factories and mines: output, storage, energy and the warship yards."},
-  {"id": "space", "name": "Space", "requires": null, "opens_with": null, "passive": true, "description": "Earth's fleet and launchers: warship types and ship tech (the combat track), cargo and what a launch pays."},
-  {"id": "society", "name": "Society", "requires": null, "opens_with": null, "passive": true, "description": "Earth's people and politics: boredom, ideology and the markets."},
-  {"id": "fringe", "name": "Fringe", "requires": null, "opens_with": "quinn_forum", "passive": false, "description": "Science humanity can do but shouldn't trust: Dr. Quinn's research group. No growth of its own: only what you send, and its own project, move it."}
+  {"id": "industry", "name": "Industry", "requires": null, "opens_with": null, "passive": true, "lever": {"key": "earth_production_mult", "per_node": "0.02", "text": "Earth production +2% a node reached"}, "description": "Earth's factories and mines: output, storage, energy and the warship yards."},
+  {"id": "space", "name": "Aerospace", "requires": null, "opens_with": null, "passive": true, "lever": {"key": "warship_strength_mult", "per_node": "0.02", "text": "Warships fight 2% harder a node reached"}, "description": "Earth's fleet and launchers: warship types and ship tech (the combat track), cargo and what a launch pays."},
+  {"id": "society", "name": "Society", "requires": null, "opens_with": null, "passive": true, "lever": {"key": "earth_concern_growth_mult", "per_node": "0.02", "text": "Earth concern rises 2% faster a node reached"}, "description": "Earth's people and politics: boredom, ideology and the markets."},
+  {"id": "fringe", "name": "Fringe", "requires": null, "opens_with": "quinn_forum", "passive": false, "lever": {"key": "intel_growth_mult", "per_node": "-0.04", "text": "The swarm's intel grows 4% slower a node reached"}, "description": "Science humanity can do but shouldn't trust: Dr. Quinn's research group. No growth of its own: only what you send, and its own project, move it."}
 ]

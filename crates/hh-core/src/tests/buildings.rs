@@ -106,7 +106,7 @@ fn the_growth_node_takes_a_twentieth_off_each_building_it_reaches() {
 }
 
 /// The done-when's view bar: the Earth Tech view shows the growth node at Industry row 2 (its
-/// add-on Assembly Lines) and the Vault's node at Space row 2, Mass Driver at row 1.
+/// add-on Assembly Lines) and the Vault's node at Aerospace row 2, Mass Driver at row 1.
 #[test]
 fn the_earth_tech_view_shows_both_nodes_at_row_2() {
     let r = rules();

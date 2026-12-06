@@ -104,7 +104,7 @@ the **Surveyor** (hull 800, speed 180, bigger, orange, a second ring). Waves 1 a
 `battle::fleet::build_fleet(cfg, {industry, combat_strength, days, unlocked, seed})`.
 
 - **Points and yards** (250): industry `I` a day goes to the game's yards
-  (`fleet::yard_day`, [rules/scouts.md](../rules/scouts.md), *Production*): each type takes
+  (`fleet::yard_day`, [rules/production.md](../rules/production.md)): each type takes
   its own `warships.build_days` (255), drawing its cost over that a day; a keel is laid while the unspent
   points cover the next ship's day's draw. More industry, more ships at once; no yard count.
 - **Ships**: each drawn by production's draw (every multiplier 1 here), from `seed`'s
@@ -161,7 +161,7 @@ production draw's placeholder weights.
   Industry) times Earth concern's fill (226), from timeline 1's first scout or a later
   timeline's first day ([rules/scouts.md](../rules/scouts.md)); each ship drawn from the
   open types, a track's own ships likelier as it advances.
-- **What feeds combat strength**: the config's times Earth ship tech (250: Space-track rows,
+- **What feeds combat strength**: the config's times Earth ship tech (250: Aerospace-track rows,
   ×1.1 each, hull and fire; [rules/scouts.md](../rules/scouts.md)).
 - **What opens the battle**: each arrival wave (216, 232), on the Space screen (250), joined
   at once, replaying the wave's record: a wave beaten, Continue goes back

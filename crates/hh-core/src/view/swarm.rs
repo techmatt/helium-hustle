@@ -220,11 +220,17 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         .into_iter()
         .map(|(t, x)| PartView { label: label(t, "Every day"), amount: x })
         .collect();
-    // The Cortex's growth multiplier (266) as its own part, so the parts sum to the total.
+    // The growth multiplier's share (the Cortex's, 266; Society's track passive, 270) as its
+    // own part, named by its sources, so the parts sum to the total.
     let summed = concern_parts.iter().fold(Fx::ZERO, |s, p| s.saturating_add(p.amount));
     let talents = scouts::concern_per_day(r, g, sw) - summed;
     if talents != Fx::ZERO {
-        concern_parts.push(PartView { label: "Cortex talents".into(), amount: talents });
+        let names: Vec<String> = crate::modifiers::modifier_sources(r, g, "earth_concern_growth_mult")
+            .into_iter()
+            .map(|(s, _)| s.label())
+            .collect();
+        let label = if names.is_empty() { "Growth multipliers".to_string() } else { names.join(", ") };
+        concern_parts.push(PartView { label, amount: talents });
     }
     let production_parts = scouts::production_terms(r, sw, d)
         .into_iter()

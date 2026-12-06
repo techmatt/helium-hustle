@@ -27,7 +27,7 @@ use crate::state::GameState;
 ///   `rank` (positive Rationalist ranks; a Cortex Theorem's per-rank part is told on the
 ///   Cortex, 266).
 /// - `concern`: Earth concern + `value` a day = `step` (`concern_per_rank`) × `rank` × `factor`
-///   (the Cortex's `earth_concern_growth_mult`), once the concern bar has appeared.
+///   (`earth_concern_growth_mult`: Cortex talents, Society's track passive), once the concern bar has appeared.
 /// - `fade`: through the retirement gap every score halves each `value` days = `step`
 ///   (`half_life_days`) × `factor` (Friends Everywhere's modifier); no axis. Once
 ///   Retirement is open.

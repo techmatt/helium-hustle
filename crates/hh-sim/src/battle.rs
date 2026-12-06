@@ -504,7 +504,7 @@ fn arrival_order(cfg: &hh_core::battle::config::BattleConfig, fleet: &BTreeMap<S
 /// The arrival's waves in turn against `ships`, by `modules::arrival`'s rules: the
 /// timeline-1 wave seeds of game seed `seed`, survivors' hull kept and mended over the gap.
 /// Unlike the game, intel stays at `rank` for every wave (scouts still here raise it),
-/// nothing is built between waves, and Earth ship tech stays 1 (250: no Space-track rows).
+/// nothing is built between waves, and Earth ship tech stays 1 (250: no Aerospace-track rows).
 /// `rules` (238: `--config`) play the battles and give the full hulls mended to (253);
 /// repair days and intel's extra units are the game config's (`configs/baseline.json`).
 fn arrival_run(rules: &Rules, game: &hh_core::Rules, ships: &[String], rank: u32, seed: u64) -> ArrivalRun {
