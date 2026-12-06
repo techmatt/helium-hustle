@@ -57,7 +57,8 @@ function odds(x: string): string {
 }
 
 /** The adversary's portrait (`src/assets/adversaries/<id>.webp`; speculators: Matt's pick 4,
- * huddle, adversary_art_r2); until an adversary's art ships, the Adversaries nav painting
+ * huddle, adversary_art_r2; rivals: pick 2, the claim-stake drone, new_buildings_art_r1, wired by
+ * experiments/results/275_wire_new_buildings_art/wire.py); until an adversary's art ships, the Adversaries nav painting
  * stands in (a placeholder). */
 function Portrait({ id }: { id: string }) {
   const src = PORTRAITS[id];

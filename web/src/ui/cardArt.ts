@@ -1,6 +1,7 @@
 // Card art: one painted cut-out per building (`src/assets/buildings/<id>.webp`, made by
 // experiments/results/020_building_card_art/) and per project (`src/assets/projects/<id>.webp`,
-// experiments/results/100_wire_project_art_and_research_glyphs/), each 192 px square, 2x the
+// experiments/results/100_wire_project_art_and_research_glyphs/; the Earth Tech era's buildings
+// and projects by experiments/results/275_wire_new_buildings_art/wire.py), each 192 px square, 2x the
 // card's 96 px box, transparent around the subject. Originals are in the shared art/ folder.
 // Presentation only: a card with no file simply shows no picture.
 

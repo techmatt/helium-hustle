@@ -2,7 +2,9 @@
 // resources, ideology axes, rival AIs and research items, the nav tile icons, and the horizon
 // strip. Files in src/assets/ (chips/, nav/, horizon/), written by
 // experiments/results/027_art_in_game/ from the picked art, and research/ by
-// experiments/results/100_wire_project_art_and_research_glyphs/; a later style only swaps them.
+// experiments/results/100_wire_project_art_and_research_glyphs/; newer chips, research glyphs
+// and nav tiles by experiments/results/275_wire_new_buildings_art/wire.py. A later style only
+// swaps them.
 
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Keep, View } from '../engine';
