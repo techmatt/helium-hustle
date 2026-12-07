@@ -256,6 +256,13 @@ edits += 8;
 const pictures = JSON.parse(readFileSync(new URL('../../content/events.json', import.meta.url), 'utf8')).filter((e) => e.picture);
 const pictureFiles = new Set(readdirSync(new URL('../src/assets/quests/', import.meta.url)).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)));
 for (const e of pictures) assert.ok(pictureFiles.has(e.picture), `${e.id}: picture ${e.picture} has no src/assets/quests/${e.picture}.webp`);
+// Every building, project, research, nav tile and resource row has its art (275 wired the
+// last placeholders; 280): a content row added without art shows a blank card or chip.
+for (const [file, dir] of [['buildings', 'buildings'], ['projects', 'projects'], ['research', 'research'], ['nav', 'nav'], ['resources', 'chips']]) {
+  const rows = JSON.parse(readFileSync(new URL(`../../content/${file}.json`, import.meta.url), 'utf8'));
+  const stems = new Set(readdirSync(new URL(`../src/assets/${dir}/`, import.meta.url)).map((f) => f.replace(/\.(webp|svg)$/, '')));
+  for (const r of rows) assert.ok(stems.has(r.id), `${file}.json ${r.id}: no src/assets/${dir}/${r.id}.webp or .svg`);
+}
 // Every Act 1 quest (1.1-1.6: the chain before Act 2's opener, numbered by the engine; the
 // side quests 1.a, 1.b and 1.d: 1.c, Blueprints for Everyone, went in 129) carries one.
 const events = JSON.parse(readFileSync(new URL('../../content/events.json', import.meta.url), 'utf8'));

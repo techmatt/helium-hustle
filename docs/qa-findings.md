@@ -7,9 +7,9 @@ The checker that finds most of these is `web/scripts/qa.mjs` ([web/QA.md](../web
 
 ## Fixed
 
-Rows 1-198 (bug hunts 007 to 227) are fixed, summarized here by kind so a hunt doesn't
+Rows 1-211 (bug hunts 007 to 252) are fixed, summarized here by kind so a hunt doesn't
 re-report them; the full rows are in git history (rows 1-77: this file before 032; 78-93:
-before 090; 94-116: before 122; 117-125: before 134; 126-145: before 165; 146-170: before 204; 171-179: before 227; 180-198: before 252). A new fixed row continues the table below, and a later prune folds it here.
+before 090; 94-116: before 122; 117-125: before 134; 126-145: before 165; 146-170: before 204; 171-179: before 227; 180-198: before 252; 199-211: before 280). A new fixed row continues the table below, and a later prune folds it here.
 
 - **Numbers and text** (#3, 13, 20, 32, 44, 45, 47, 53, 54, 64, 70): `num()` rounding and
   separators; signed ideology scores and next-rank targets; one floored `ranPercent`; "had"
@@ -62,6 +62,11 @@ before 090; 94-116: before 122; 117-125: before 134; 126-145: before 165; 146-17
   years" (`span`); qa plays Act 2; a forced retirement into the fall keeps its summary;
   timeline records counted from the reveal; Bulk Orders not earned; eve rates; jumps stop at
   a big beat; the status bar's calendar date; Everything stops after a stall.
+- **Rows 199-211 (252):** an `unfinished` wave's replay; the fall drawn over the fallen
+  timeline's last day; Earth Tech at 1280 (labels, faked bold, capstone contrast); pads'
+  pay with Fringe Dividends; intel's daily change from the engine; a dead Resume mid-wave;
+  key-beat banners per timeline; Timeline view labels; the retire preview after Esc; Total
+  Mobilization wording; qa's *overlap* check; e2e's Act 3 band.
 
 Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_replays_…`,
 `a_partial_pass_building_that_ran_in_full_is_not_starved`, `unpaid_upkeep_withholds_…`,
@@ -70,23 +75,20 @@ Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_rep
 *breakdown*, *hidden*, *unread*, *storage blocked*, *autoplayer*, *ending*, *Act 2* and *overlap* checks, contrast.mjs,
 `an_unreadable_prior_action_is_listed_not_fatal`, `an_ideology_from_a_fresh_game_still_builds`.
 
-New fixed rows go in a table here (the next is 212): `| # | Finding | Fix | Guard |`.
+New fixed rows go in a table here (the next is 222): `| # | Finding | Fix | Guard |`.
 
 | # | Finding | Fix | Guard |
 |---|---|---|---|
-| 199 | An `unfinished` wave's replay never ended (stepped past the record's tick limit) | Lost at the recorded tick | `npm run unit` |
-| 200 | The fall's fight and story drew the next timeline's opening state | The fallen timeline's last day behind them, kept on reload | 252's `odd.mjs` |
-| 201 | Earth Tech at 1280: labels over their neighbors, a sideways scroll, the funnel chip and capstone tag cut | Labels in their slot (ellipsis, title) | qa *overlap*, *overflow* |
-| 202 | Faked bold: Earth Tech names, Space card titles; capstone tag low contrast | Bundled weights; track color | qa *assets*, *contrast* |
-| 203 | A launch pad's pay left out the credit multipliers (Fringe Dividends) | `pays` from the engine | `a_pads_pays_is_what_its_launch_pays_…` |
-| 204 | Intel's daily change worked out in the UI, negative at 0 | `intel_change_per_day` | none |
-| 205 | A dead Resume mid-battle | Hidden while a wave fights | none |
-| 206 | Key-beat banners keyed by run only: timeline 2's never showed; one over First Contact's scene, a story page or a summary | Keyed by timeline; dropped while a scene tells it | 252's `drive.mjs` |
-| 207 | Timeline view: Now and arrival labels overlapped near the arrival | Now to its left | qa *overlap* |
-| 208 | The retire preview stayed after its view closed under the pointer (Esc) | Cleared on close | 252's `odd.mjs` |
-| 209 | Wording: Total Mobilization, "never at this rate to go", a reached node "always on" | Rewritten | `npm run unit` |
-| 210 | qa had no text-over-text check; its Act 2 pass ignored the pass's theme | `audit.mjs` *overlap*; theme applied | qa |
-| 211 | e2e failed since 232: it wanted art on Act 3's band, shown by Cheats with none drawn yet | Reached acts' bands only | e2e |
+| 212 | The battle summary's "Likely cause" a faked bold; the SANDBOX tag and Cortex tip names too | Bundled 600 | qa *assets* |
+| 213 | A dead Pause/Resume beside a fall's fight on the Space screen (205 hid it for a beaten wave only) | Hidden while any fight holds the screen | qa's battle summary probe, 280's `battle.mjs` |
+| 214 | The summary in the fight's takeover (a wave met off the Space screen) kept the dark banner's pale colors on the light theme: 1.6:1 | The theme's colors there | 280's `odd.mjs` |
+| 215 | The summary: the alert level's parts "+10 a day" beside "10%" (two units); "Shipyard output a year" was the full output (Space's card headlines it after the alert level); "×9.893 as fast" | "10% · 1,011 of 10K"; "Full shipyard output"; one decimal | none |
+| 216 | The retire hover's "back online 2125" cut at 1280: the calendar slot's narrowing for the debug toolbar applied to every player | 380 px only with the toolbar | qa *overflow* |
+| 217 | The SANDBOX tag squeezed the bars at 1280 (the boredom label cut) | The calendar slot narrower in a Sandbox run (no retire hover there) | 280's `round2.mjs` |
+| 218 | Cortex tips: "Numbers are placeholders" under 4.5:1 in both themes | Darker (lighter in dark) | qa: every Cortex tip audited in scenario cortex |
+| 219 | Space's breakdowns: a long label ran into its figure ("Society track, 6 nodes reached, Alert level grows 10% faster (Cortex)+1.2") | A gap before the figure | qa *overflow* |
+| 220 | "Shipments: 1106 launches this timeline" ungrouped | "1,106" | `a_label_count_is_grouped_by_thousands` |
+| 221 | Checker: the Earth Tech "Upgrade reached" popup read as text over text; 252's Act 2 scripts' route (Set current quest qcountdown) had no checkpoint; four orphaned project pictures bundled | The popup an overlay; 280's copies by `toAct2`; pictures removed | unit: every content row has its art |
 
 ## Deferred (Matt's decisions)
 
@@ -116,21 +118,10 @@ New fixed rows go in a table here (the next is 212): `| # | Finding | Fix | Guar
 | Fringe Dividends and the credit record count in no best launch, trade credits, achievement or demand (252) | A rules item: count paid credits |
 | Every ship takes its type's build days + 1: `keel_rate` floors (252) | Round up, or say so |
 | The super timeline has no AEGIS (draft, 252) | Matt's design |
+| The left column's Ideology rows wrap at 1280 once a score is fractional and negative ("Nationalist" over "Rank 0 ×1.00", Rationalist cut below; 280, older than its scope) | Keep each cell on one line (nowrap), narrowing the score column |
+| Content wording (280): "Opens the Lava-Tube Vault: sealed lava tube that…" (no "a"); scouts "drop in round Earth" (American: "around") | Matt's text: the one-word fixes |
+| The summary's "How it comes in (threat) ×0.78": a threat under 1 weakens the wave, which the line doesn't say (280) | "Wave strength (threat)" or a tooltip (Matt's call) |
 
 ## Won't fix
 
-| Finding | Why |
-|---|---|
-| Sell All's native `confirm()` lets game time run while it is open, then plays it before the sells | The clock catches up on wall time by design (as for a background tab); the sells land between the right ticks and a run that ended is refused with a notice |
-| Opening the Cortex takes one 300-400 ms frame (the whole wheel), closing it 570-630 ms under qa's load (122, the mock; 223's real view not re-measured) | Once an open; qa's `cortexProbe` reads it uncounted |
-| Starting a debug scenario takes a 0.3-1.3 s frame | Debug menu only: a new game built and its first view drawn |
-| The autopilot's Everything from scenario story_acts never reaches the ending | Debug only: a display scenario whose quests are marked done with no game behind them |
-| The first panel opened after Story takes a 100-160 ms frame (likely the act bands' decoding) | Once a visit, under the 250 ms bar on a quiet box; `<img decoding="async">` bands if it grows |
-| The debug autopilot's *Everything* ends on a 1.3-1.4 s frame (~28,000 days in ~12 s) | Debug only: its last chunk and the ending drawn at once |
-| Silicon Valley wants 1,000 circuits on hand; the cap is 10 + 20 per Storage Depot (about 50 depots) | Placeholder content, Matt's call in 068 |
-| Boredom phases 3 to 5's Dream text ([rules/dream.md](rules/dream.md), *Port notes*) | Placeholder content, Matt's call in 068 |
-| A first note ("needs …") on a program line grows that line once | Matt's call in 068: the row is kept on purpose, so a note coming and going day to day moves no line below it |
-| A held project −/+ keeps stepping when the pointer drifts off it (122) | Captured on purpose, so a reflow can't end the hold; release ends it, and it stops at 0 or the cap |
-| A tagged building's price is `cost × scaling^n × floor(1/m)`, then rounded: rarely a unit off the exact `÷m` (2 of ~1,300 rank and count pairs; 134) | The one floor rule in `Fx` (docs/rules/README.md, *Numbers*); shown is what's charged |
-| A Nationalist rank lost to Fund's cross penalty shrinks the Dome's cap, which can retire the run (134) | The rule: the cap is ×m and a cap below boredom retires |
-| A debug scenario's start notice, cleared by the first action, moves the panel up ~150 px under the pointer | Debug only; a real refusal notice is the deferred row above |
+In [qa-wont-fix.md](qa-wont-fix.md).

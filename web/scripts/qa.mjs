@@ -27,6 +27,10 @@
 //              one loading off its index row's quest, run or day, unpaused, marked stale or
 //              under an earlier quest's popup or a scene; Set current quest's scout letting
 //              a speed or Autoplay On through, or Stop during it unsaid
+//   text       (also) Act 2's ended arrival wave: no battle summary, its odds not in their form,
+//              a broken figure, a loss without a cause or what to build, a win with a cause;
+//              input (also): a Pause/Resume shown beside the fight (the clock is held);
+//              every check (also) on each Cortex node's hover tip in scenario cortex
 //   text       (also) scenario speculator_crowd played to its first burst: the burst line,
 //              the card's count against the tracker, each pool's figure (never "0" above
 //              0) on the card against Launch Pads' Markets
@@ -221,7 +225,7 @@ async function pass(seed, width, theme, others = []) {
   const { waitFor, exists, day, run, click, setValue, speed } = page;
   /** A nav tile's screen: a panel, or the Programs view (a takeover since 071, which has
    * no `data-panel`: every pass stopped at its tile until 082). */
-  /** A known won't-fix slow moment (docs/qa-findings.md's won't-fix rows), read at once:
+  /** A known won't-fix slow moment (docs/qa-wont-fix.md's rows), read at once:
    * the worst frame since the last reading, printed as a finding but not counted in the
    * exit code, then reset so the next capture sees only what follows. */
   const knownFrame = async (what) => {
@@ -596,6 +600,20 @@ async function pass(seed, width, theme, others = []) {
     await sleep(400);
     await knownFrame('opening the Cortex');
     await capture(`${when}-cortex`);
+    // Every node's hover tip audited (280: its name a faked bold, its placeholder note low contrast).
+    const nodes = await evaluate(`[...document.querySelectorAll('[data-testid="cortex"] [data-node]')].map((e) => { const r = e.getBoundingClientRect(); return { id: e.dataset.node, x: r.x + r.width / 2, y: r.y + r.height / 2 }; }).filter((p) => p.x > 0 && p.y > 0 && p.x < innerWidth && p.y < innerHeight)`);
+    const tipSeen = new Set();
+    for (const p of nodes) {
+      await b.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: p.x, y: p.y });
+      await sleep(80);
+      if (!(await evaluate(`!!document.querySelector('[data-testid="cortex-tip"]:not(.cx-hidden)')`))) continue;
+      for (const f of await evaluate(AUDIT)) {
+        if (tipSeen.has(f.kind + f.what)) continue;
+        tipSeen.add(f.kind + f.what);
+        note(f.kind, `${when}: the Cortex tip of ${p.id}: ${f.what}`);
+      }
+    }
+    await b.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 });
     await evaluate(`window.__qaFrames && (window.__qaFrames.worst = 0)`);
     await evaluate(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
     // Closing it takes one slow frame too (the whole page drawn back; 122 found it, earlier
@@ -909,6 +927,7 @@ async function pass(seed, width, theme, others = []) {
       else if (kind === 'arrival-ended') {
         if (d.ms > 60000) note('input', `the arrival's battle took ${Math.round(d.ms / 1000)} s to let Continue`);
         await capture('act2-arrival-ended');
+        await battleSummaryProbe();
       } else if (kind === 'timeline-summary') await capture('act2-timeline-summary');
       else if (kind === 'scene') {
         const s = d.text.slice(0, 40);
@@ -922,6 +941,24 @@ async function pass(seed, width, theme, others = []) {
           await capture(`act2-story-${d.quest}`);
         }
       } else if (kind === 'summary') await capture('act2-run-summary');
+    };
+    /** The battle summary (273, 278) on an ended wave: shown, its odds in their form, a cause
+     * and what to build exactly when lost, no broken figure; no Pause/Resume beside a fight,
+     * a fall's last wave too (280). */
+    const battleSummaryProbe = async () => {
+      const r = await evaluate(`(() => {
+        const t = (sel) => document.querySelector(sel)?.textContent ?? null;
+        return { all: t('[data-testid="battle-summary"]'), odds: (t('[data-testid="battle-summary-odds"]') ?? '').trim(),
+          cause: t('[data-testid="battle-summary-cause"]'), build: t('[data-testid="battle-summary-build"]'),
+          head: t('.space-result-head') ?? t('.battle-ending-head'), pause: !!document.querySelector('#takeover-pause') };
+      })()`);
+      if (!r.all) return note('text', 'the battle summary: none on an ended wave');
+      if (!/^(ahead|behind|even) \d+\.\d\d× — (about \d+%|under 5%|over 95%)$/.test(r.odds)) note('text', `the battle summary's odds read "${r.odds}"`);
+      if (/undefined|NaN|\[object|Infinity/.test(r.all)) note('text', `the battle summary: a broken figure: ${r.all.slice(0, 160)}`);
+      const lost = /falls/i.test(r.head ?? '');
+      if (lost && (!r.cause || !r.build)) note('text', `the battle summary: a lost wave without ${r.cause ? 'what to build' : 'a cause'}`);
+      if (!lost && r.cause) note('text', `the battle summary: a won wave names a cause: ${r.cause.slice(0, 120)}`);
+      if (r.pause) note('input', 'a Pause/Resume beside the arrival\'s fight: the clock is held, it does nothing');
     };
     const clear = (until) => page.clearModals({ until, on: onModal });
     const jump = async (days) => {

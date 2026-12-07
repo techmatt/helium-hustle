@@ -291,7 +291,7 @@ export const AUDIT = `(() => {
   // element's; overlays meant to sit over the page (a modal, a scene, a key-beat banner, a
   // hover card, a tooltip) count only against text in the same overlay. A pair counts only
   // where one of the two is on top there (nothing opaque between them and the eye).
-  const OVERLAY = '.modal-back, .modal, [role="dialog"], [data-testid="scene"], .kbeats, .et-card, .tl-card, .cx-tip, [role="tooltip"], .tooltip';
+  const OVERLAY = '.modal-back, .modal, [role="dialog"], [data-testid="scene"], .kbeats, .et-card, .et-popup, .tl-card, .cx-tip, [role="tooltip"], .tooltip';
   const boxes = [];
   // What of an element shows: the window cut by every clipping (scrolling) ancestor.
   const clipCache = new Map();

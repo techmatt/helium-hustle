@@ -118,12 +118,30 @@ impl Source {
             Source::Launches(l) => {
                 // Whole launches (fullness-weighted, rounded): "Shipments: 12 launches this timeline".
                 let n = l.round_whole().floor_int();
-                format!("Shipments: {n} {} this timeline", if n == 1 { "launch" } else { "launches" })
+                // Grouped as the client's numbers are (280: "1106 launches" by a late timeline).
+                format!("Shipments: {} {} this timeline", grouped(n), if n == 1 { "launch" } else { "launches" })
             }
             Source::Career => "Career peak power".to_string(),
             Source::Cortex(id) => format!("{} (Cortex)", crate::modules::cortex::talent_name(id)),
             Source::Humanist => "Humanist ranks".to_string(),
         }
+    }
+}
+
+/// A whole number with thousands separators, "1,106" (a label's count, display only).
+fn grouped(n: i64) -> String {
+    let digits = n.unsigned_abs().to_string();
+    let mut out = String::new();
+    for (i, c) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i).is_multiple_of(3) {
+            out.push(',');
+        }
+        out.push(c);
+    }
+    if n < 0 {
+        format!("-{out}")
+    } else {
+        out
     }
 }
 
@@ -202,4 +220,16 @@ pub fn modifier(r: &Rules, g: &GameState, key: &str) -> Fx {
         _ => m = m * x,
     });
     m * techs
+}
+
+#[cfg(test)]
+mod grouped_tests {
+    #[test]
+    fn a_label_count_is_grouped_by_thousands() {
+        let g = super::grouped;
+        assert_eq!(
+            [g(0), g(12), g(999), g(1106), g(1_234_567), g(-4200)],
+            ["0", "12", "999", "1,106", "1,234,567", "-4,200"]
+        );
+    }
 }

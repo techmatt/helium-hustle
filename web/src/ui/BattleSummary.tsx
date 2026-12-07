@@ -65,7 +65,7 @@ export function buildText(s: BattleSummary): string {
   switch (l.key) {
     case 'alert_level':
       return Number(l.now) > 0
-        ? `Raise the alert level: it stood at ${pct(l.now)} on the battle's day, and a full alert runs the shipyards up to ${mult(Number(l.most) / Number(l.now))} as fast.`
+        ? `Raise the alert level: it stood at ${pct(l.now)} on the battle's day, and a full alert runs the shipyards up to ${mult(Math.round((Number(l.most) / Number(l.now)) * 10) / 10)} as fast.`
         : 'Raise the alert level: the shipyards stood idle (alert level 0%), so no ship was built for this wave.';
     case 'shipyard_output':
       return `Build up shipyard output (Industry track, Total Mobilization, shipments): its multiplier was ${mult(l.now)}, and this timeline could reach ${mult(l.most)}.`;
@@ -117,9 +117,11 @@ export function BattleSummaryPanel({ s, behind }: { s: BattleSummary; behind: Sw
           {behind && (
             <>
               <div class="bsum-head">What built the fleet</div>
-              <Line label="Shipyard output a year" value={num(behind.points_per_year)} />
+              {/* Full output (280): Space's Shipyard output card headlines it after the alert level. */}
+              <Line label="Full shipyard output a year" value={num(behind.points_per_year)} />
               <Parts parts={behind.production_mult_parts} fmt={mult} />
-              <Line label="Alert level" value={pct(behind.concern_fill)} />
+              {/* Its parts are in the bar's own units (280: "+10 a day" read as points of the %). */}
+              <Line label="Alert level" value={`${pct(behind.concern_fill)} · ${num(behind.concern, 0)} of ${num(behind.concern_max, 0)}`} />
               <Parts parts={behind.concern_parts} fmt={(x) => `+${num(x, 2)} a day`} />
             </>
           )}

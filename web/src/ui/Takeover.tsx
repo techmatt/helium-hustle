@@ -12,6 +12,7 @@ import { dateText, held } from '../format';
 import { isFrozen, store, togglePause, type Store } from '../store';
 import { BoredomBar, RateCell } from './common';
 import { Chip } from './icons';
+import { battleNow } from './SpaceView';
 
 /** One takeover view. `shown` says whether its left-column button shows now. */
 export type Takeover = {
@@ -121,8 +122,8 @@ export function TakeoverView({
       <div class="takeover-head">
         <h2>{t.title}</h2>
         {/* No Pause while the clock is frozen or an arrival wave is fought here (250's Space
-            screen): nothing could resume then (252). */}
-        {t.noStrip ? !isFrozen() && !s.wave && <PauseButton s={s} /> : <StatusStrip s={s} />}
+            screen, a fall's last wave too: 280): nothing could resume then (252). */}
+        {t.noStrip ? !isFrozen() && !battleNow(s) && <PauseButton s={s} /> : <StatusStrip s={s} />}
         {!locked && (
           <button type="button" class="takeover-close" data-takeover-close={t.id} title="Close (Esc)" onClick={close}>
             ✕ Close

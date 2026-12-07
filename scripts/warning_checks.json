@@ -181,6 +181,11 @@
         "file": "crates/hh-core/src/view/battle_summary.rs",
         "literal": "100",
         "why": "display only: with 105, the 5% room a lever needs to be named (278)"
+      },
+      {
+        "file": "crates/hh-core/src/modifiers.rs",
+        "literal": "3",
+        "why": "display only: a source label's count grouped by thousands, \"1,106 launches\" (280, `grouped`)"
       }
     ]
   }

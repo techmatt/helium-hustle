@@ -17,7 +17,7 @@ export const CSS = `
   --cx-flash-bg: rgb(251 250 247 / 92%); --cx-flash-line: #cdc8bd; --cx-flash-text: #7a4800;
   --cx-tip-bg: #fdfcfa; --cx-tip-line: #b9b3a8; --cx-tip-shadow: rgb(0 0 0 / 22%); --cx-tip-text: #2b2823; --cx-tip-sep: #e0dbd2;
   --cx-tip-pick-bg: #8f5600; --cx-tip-pick-text: #ffffff; --cx-ink-mix: 70%;
-  --cx-ok: #1f7a42; --cx-own: #8f5600; --cx-muted: #625d55; --cx-bad: #b4352c; --cx-ph: #7d776d;
+  --cx-ok: #1f7a42; --cx-own: #8f5600; --cx-muted: #625d55; --cx-bad: #b4352c; --cx-ph: #6b665d;
   --cx-brass-bg: linear-gradient(180deg, #f6ecd6 0%, #ecdfc2 100%); --cx-brass-line: #b89a5e;
   --cx-brass-inset: #f6ecd6; --cx-brass-inner: #d2bb88; --cx-brass-text: #4f4126; --cx-brass-name: #3d2d0e; --cx-brass-sub: #6b5c40;
   --cx-brass-cost: #8f5600; --cx-brass-hover: #a5823f; --cx-brass-can: #a5823f;
@@ -45,7 +45,7 @@ export const CSS = `
   --cx-flash-bg: rgb(10 12 15 / 85%); --cx-flash-line: #2f3944; --cx-flash-text: #ffd27a;
   --cx-tip-bg: #1a2028; --cx-tip-line: #3f4c59; --cx-tip-shadow: rgb(0 0 0 / 60%); --cx-tip-text: #d8dee6; --cx-tip-sep: #2c3742;
   --cx-tip-pick-bg: #ffd27a; --cx-tip-pick-text: #0a0f15; --cx-ink-mix: 100%;
-  --cx-ok: #7ee2a0; --cx-own: #ffd27a; --cx-muted: #9aa8b5; --cx-bad: #ff8a80; --cx-ph: #75828e;
+  --cx-ok: #7ee2a0; --cx-own: #ffd27a; --cx-muted: #9aa8b5; --cx-bad: #ff8a80; --cx-ph: #8e9ba7;
   --cx-brass-bg: linear-gradient(180deg, #2a2418 0%, #1b1710 55%, #15120c 100%); --cx-brass-line: #5a4a2a;
   --cx-brass-inset: #15120c; --cx-brass-inner: #3d3220; --cx-brass-text: #cfc6b2; --cx-brass-name: #e8d6a6; --cx-brass-sub: #a89e88;
   --cx-brass-cost: #ffd27a; --cx-brass-hover: #8a7040; --cx-brass-can: #c9a45c;
@@ -214,7 +214,7 @@ export const CSS = `
   border-radius: 5px; padding: 8px 10px; box-shadow: 0 6px 22px var(--cx-tip-shadow); font-size: 12.5px; display: flex; flex-direction: column; gap: 3px; }
 .cx-tip.cx-hidden { display: none; }
 .cx-tip-kind { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--cx-muted); }
-.cx-tip-name { font-size: 15px; font-weight: 700; color: var(--cx-strong); }
+.cx-tip-name { font-size: 15px; font-weight: 600; color: var(--cx-strong); }
 .cx-tip-parts { display: flex; gap: 4px; flex-wrap: wrap; }
 .cx-tip-parts span { font-size: 11px; padding: 0 5px; border: 1px solid var(--cx-tip-line); border-radius: 3px; color: var(--cx-muted); }
 .cx-tip-parts .cx-cur { color: var(--cx-strong); border-color: var(--cx-muted); }

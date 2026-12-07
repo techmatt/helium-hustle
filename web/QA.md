@@ -34,13 +34,19 @@ Per pass:
   arrival's battle and the fall to timeline 2 in 2100: every panel and takeover audited at
   the start, after First Contact and in timeline 2; each scene, story page, run summary, the
   battle and the timeline summary shot; Earth Tech's funnel stepped up and back; the alert
-  level at 10% with the first scout and in 2100; the Cortex in timeline 2.
+  level at 10% with the first scout and in 2100; the Cortex in timeline 2; the ended wave's
+  battle summary (280: its odds' form, a cause and what to build exactly on a loss, no
+  Pause/Resume beside the fight).
   `HH_ACT2=only` plays this phase alone (each pass a fresh page, in its theme), ~1:45 a pass.
   What it doesn't reach (no play, only jumps): Earth Tech past its first rows, keels and
-  launches, a won wave, picks and capstones. 252's scripts in
-  `experiments/results/252_bug_hunt/` drive those: `drive.mjs` (the live autoplayer at 200x
-  through three timelines, ~12 min), `odd.mjs` (reloads mid-fight and mid-fall, ~1 min),
-  `paths.mjs` (Earth Tech maxed by a grant, ~1 min a width).
+  launches, a won wave, picks and capstones. The scripts in
+  `experiments/results/280_bug_hunt/` (252's, their route into Act 2 the driver's `toAct2`)
+  drive those: `drive.mjs` (the live autoplayer at 200x through three timelines, ~12 min),
+  `odd.mjs` (reloads mid-fight and mid-fall, the summary in the fight's takeover, ~1 min),
+  `paths.mjs` (Earth Tech maxed by a grant, ~1 min a width), `battle.mjs` (a lost wave and a
+  near-even one, the summary read, a reload, ~2 min), `round2.mjs` (Sandbox, over-cap cards,
+  every Cortex tip, ~1 min). Each takes `HH_WIDTH`; `battle.mjs`, `paths.mjs` and
+  `round2.mjs` `HH_THEME` too. 252's own copies no longer reach Act 2.
 - **At run 1's end and in every debug scenario** (each played, its panels audited): every
   breakdown opened; scenario-specific probes (`late_unlocks`: a pad's good switched, Recent
   Activity's unread count, an Events popup; `everything`: the takeovers, a program in every
@@ -52,7 +58,7 @@ Per pass:
   is stopped there: `ended: "wall"`) and every later-act panel is audited. The late panels again in the other theme; every
   building's card (`?all-cards`) in both. Cards with placeholder art are not findings.
 
-Exit 1 on any finding, but known won't-fix slow frames (`docs/qa-findings.md`) print tagged
+Exit 1 on any finding, but known won't-fix slow frames (`docs/qa-wont-fix.md`) print tagged
 `[known: won't fix]`. A pass that never reaches the ending is an `ending` finding (NEVER
 REACHED THE ENDING; `report.json` keeps `ended` per pass), and `scripts/warning_checks.py`
 warns (kind `qa`) while the tree's last report has one.

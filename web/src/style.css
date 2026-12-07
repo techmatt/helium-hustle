@@ -432,7 +432,7 @@ ul.plain {
   border-radius: 4px;
   background: var(--neg);
   color: var(--on-neg);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 12px;
   letter-spacing: 0.08em;
 }
@@ -461,12 +461,19 @@ ul.plain {
   .status:has(> .autoplay) .status-rate {
     width: 132px;
   }
-  /* "Timeline 1 · 2125, day 354 · Run 12" whole (249: at 440 px
+  /* With the toolbar, "Timeline 1 · 2125, day 354 · Run 12" whole (249: at 440 px
      the bars' labels were cut at 1280); a longer line (the retire hover, a super timeline)
-     ends in an ellipsis. */
-  .status > .status-when.revealed {
+     ends in an ellipsis. Without it (a player's bar) the 440 px stand, so the retire hover's
+     year shows (280: cut at 380). */
+  .status:has(> .autoplay) > .status-when.revealed {
     width: 380px;
   }
+}
+/* No retire hover in a Sandbox run (it can't retire): the calendar's slot gives the tag its
+   room, so the bars keep theirs at 1280 (280: the boredom bar's label was cut). After the
+   rule above, which it overrides. */
+.status:has(> .status-sandbox) > .status-when.revealed {
+  width: 300px;
 }
 .status-rate {
   /* Room for "−1,234.5/day (short)". */
@@ -4580,6 +4587,12 @@ button.go:hover:not(:disabled) {
 .space-parts td {
   padding: 1px 0;
 }
+/* A gap a long label can't close (280: the growth multipliers' sources, several in one
+   label, ran into their figure). */
+.space-parts td.num {
+  padding-left: 10px;
+  white-space: nowrap;
+}
 .space-parts-total td {
   border-top: 1px solid var(--line);
   font-weight: 600;
@@ -4789,7 +4802,7 @@ button.go:hover:not(:disabled) {
   background: #ff4d3d14;
 }
 .bsum-cause-head {
-  font-weight: 700;
+  font-weight: 600;
   color: #ff7a6a;
   margin-right: 4px;
 }
@@ -4802,6 +4815,22 @@ button.go:hover:not(:disabled) {
 }
 .battle-side .bsum-sides {
   grid-template-columns: 1fr;
+}
+/* The takeover's side panel is the theme's own (light in light), not the result banner's
+   dark: its colors from the theme (280: the pale banner colors read 1.6:1 there). */
+.battle-side .bsum-title,
+.battle-side .bsum-head,
+.battle-side .bsum-types,
+.battle-side .bsum-sub,
+.battle-side .bsum-ratio {
+  color: var(--muted);
+}
+.battle-side .bsum-earth .bsum-big {
+  color: var(--info);
+}
+.battle-side .bsum-swarm .bsum-big,
+.battle-side .bsum-cause-head {
+  color: var(--neg);
 }
 .kbeat-earth .kbeat-head {
   color: #8cbcff;
