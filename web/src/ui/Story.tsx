@@ -10,8 +10,8 @@
 
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { SideQuestView, StoryView, View } from '../engine';
-import { capitalize } from '../format';
+import type { AchievementView, SideQuestView, StoryView, View } from '../engine';
+import { num } from '../format';
 import { justMoved, playedBeats, replayScene, replayStory, sceneForAct, type Store } from '../store';
 import { paragraphsOf } from '../story';
 import { QuestPicture, actBand, scenePanel } from './art';
@@ -330,49 +330,92 @@ function Scenes() {
 
 // ---- Achievements --------------------------------------------------------------------
 
+// The grid (282): rows of entries; a row pays its reward with at most one entry missing.
+// Every number here is the engine's (progress, needed, paid); the view only lays it out.
+
+function AchievementProgress({ a }: { a: AchievementView }) {
+  if (a.earned || !a.progress) return null;
+  if (a.closed) return <div class="badge-progress muted">{a.closed}</div>;
+  const now = Number(a.progress.now);
+  const target = Number(a.progress.target);
+  const share = target > 0 ? Math.max(0, Math.min(1, now / target)) : 0;
+  return (
+    <div class="badge-progress" title={`${num(now)} of ${a.strictly_above ? 'over ' : ''}${num(target)}`}>
+      <div class="badge-bar">
+        <div class="badge-bar-fill" style={{ width: `${share * 100}%` }} />
+      </div>
+      <span class="muted">
+        {num(now)} / {num(target)}
+      </span>
+    </div>
+  );
+}
+
 export function Achievements({ s }: { s: Store }) {
-  const v = s.view;
-  const cats = [...new Set(v.achievement_list.map((a) => a.category))];
-  const earned = v.achievement_list.filter((a) => a.earned).length;
+  const g = s.view.achievements;
+  const shown = g.rows.filter((r) => r.visible);
+  const hidden = g.rows.length - shown.length;
+  const all = g.rows.flatMap((r) => r.entries);
+  const missing = g.missing_allowed === 1 ? 'one entry' : `${g.missing_allowed} entries`;
   return (
     <div class="panel" data-panel="achievements">
       <h2>
         Achievements{' '}
         <span class="muted">
-          {earned}/{v.achievement_list.length}
+          {all.filter((a) => a.earned).length}/{all.length}
         </span>
       </h2>
-      {cats.map((cat) => {
-        const list = v.achievement_list.filter((a) => a.category === cat);
-        return (
-          <section key={cat} class="badge-group" data-category={cat}>
-            <h3>
-              {capitalize(cat)}{' '}
-              <span class="muted">
-                {list.filter((a) => a.earned).length}/{list.length}
-              </span>
-            </h3>
-            <div class="badges">
-              {list.map((a) => (
-                <div
-                  key={a.id}
-                  class={`badge ${a.earned ? 'is-earned' : 'is-unearned'}`}
-                  data-achievement={a.id}
-                  data-testid="badge"
-                  title={a.earned ? 'Earned' : 'Not earned yet'}
-                >
-                  <span class="badge-medal" aria-hidden="true">
-                    {a.earned ? '★' : '☆'}
-                  </span>
-                  <div class="badge-name">{a.name}</div>
-                  <div class="badge-desc">{a.description}</div>
-                  <div class="badge-reward">Reward: {a.reward}</div>
-                </div>
-              ))}
-            </div>
-          </section>
-        );
-      })}
+      <p class="muted intro" data-testid="achievements-rule">
+        A row pays its reward with at most {missing} missing; one achievement alone gives nothing. Each is earned
+        once, in any run or act, and kept for good.{' '}
+        {g.program_fixed
+          ? 'This run still counts for the fixed program challenges (★ Fixed).'
+          : 'This run no longer counts for the fixed program challenges: a program changed after day 1, or something was bought by hand.'}
+      </p>
+      {shown.map((row) => (
+        <section
+          key={row.id}
+          class={`badge-group achievement-row${row.paid ? ' is-paid' : ''}`}
+          data-row={row.id}
+          data-testid="achievement-row"
+        >
+          <h3>
+            {row.name} <span class="muted">· {row.stage}</span>{' '}
+            <span class={row.paid ? 'ok' : 'muted'}>
+              {row.earned}/{row.entries.length}
+              {row.paid ? ' · reward earned' : ` · ${row.needed} pay the reward`}
+            </span>
+          </h3>
+          <div class={`row-reward${row.paid ? ' is-paid' : ''}`}>
+            {row.paid ? '✓ ' : ''}Reward: {row.reward}
+          </div>
+          <div class="badges badges-row">
+            {row.entries.map((a) => (
+              <div
+                key={a.id}
+                class={`badge ${a.earned ? 'is-earned' : 'is-unearned'}`}
+                data-achievement={a.id}
+                data-testid="badge"
+                title={a.earned ? 'Earned' : 'Not earned yet'}
+              >
+                <span class="badge-medal" aria-hidden="true">
+                  {a.earned ? '★' : '☆'}
+                </span>
+                <div class="badge-name">{a.name}</div>
+                {a.fixed_program && <div class="badge-fixed">★ Fixed programs</div>}
+                <div class="badge-desc">{a.description}</div>
+                <AchievementProgress a={a} />
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+      {hidden > 0 && (
+        <p class="muted" data-testid="achievements-hidden">
+          {hidden} more {hidden === 1 ? 'row opens' : 'rows open'} as the story goes on, or once you earn {g.reveal_after}{' '}
+          of the row above.
+        </p>
+      )}
     </div>
   );
 }

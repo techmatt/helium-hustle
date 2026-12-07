@@ -63,8 +63,7 @@ retirement brings the AI back online at once, nothing decays and the calendar ho
    run 1 and after a timeline's end, [ideology.md](ideology.md)).
 4. Starting credits added: `floor(best_run_credits × credits_bonus_fraction)`, whole credits.
    They are not counted as credits earned.
-5. Bonus buildings from completed projects (`starting_buildings` rewards) and earned
-   achievements (`bonus_buildings` rewards): owned and active, outside the cost curve
+5. Bonus buildings from completed projects (`starting_buildings` rewards): owned and active, outside the cost curve
    ([buildings.md](buildings.md)), taking no land.
 6. Every building now held is recorded as owned in the career.
 7. Each seen event's unlocks are reapplied (panels, buildings, projects, side quest 1.b's 50
@@ -122,8 +121,7 @@ The starting resources and buildings are economy params (`configs/baseline.json`
 ## Content
 
 `content/events.json` `enable_nav_panel: retirement` (`first_retirement`);
-`content/projects.json` `starting_buildings` rewards; `content/achievements.json`
-`bonus_buildings` rewards; `content/commands.json` `scale_modifier: buy_power_mult` (Buy Power).
+`content/projects.json` `starting_buildings` rewards; `content/commands.json` `scale_modifier: buy_power_mult` (Buy Power).
 The panel id `retirement` is fixed in code (`career::RETIREMENT_PANEL`: retiring needs it
 enabled), and so is the modifier key `buy_power_mult` (`modifiers.rs` adds the career's part).
 

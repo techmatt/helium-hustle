@@ -29,6 +29,7 @@ pub(super) fn research(r: &Rules, g: &GameState) -> Vec<ResearchView> {
                 affordable: research::blocker(r, g, item).is_none(),
                 over_cap: economy::over_cap(r, g, &research::needs(r, g, item)),
                 keep: keep::research(g, item),
+                auto: g.career.auto_research.contains(&item.id),
             }
         })
         .collect()

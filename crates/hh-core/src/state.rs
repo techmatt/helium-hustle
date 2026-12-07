@@ -176,6 +176,12 @@ pub struct RunStats {
     pub shipped: BTreeMap<String, Fx>,
     /// Everything produced this run, by resource (before caps).
     pub produced: BTreeMap<String, Fx>,
+    /// Boredom Dream relieved this run (282: an achievement's count). Absent while 0.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub dream_relief: Fx,
+    /// Cargo the Mass Driver launched this run (282). Absent while 0.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub driver_cargo: Fx,
 }
 
 /// The current day's flows, cleared at the start of each tick.
@@ -189,6 +195,10 @@ pub struct Today {
     /// rate's snapshot (`programs::note_day_net`, `Run.day_net`).
     pub produced: BTreeMap<String, Fx>,
     pub consumed: BTreeMap<String, Fx>,
+    /// Cargo launched today by good, pads and the Mass Driver (282: an achievement's count;
+    /// a launch between days counts toward the day just played).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub shipped: BTreeMap<String, Fx>,
     /// What a cap threw away today: the day's production past it and boredom past its cap
     /// (the end-of-tick clamp), and sell refunds past it (`add_upto`).
     pub overflow: BTreeMap<String, Fx>,
@@ -386,6 +396,11 @@ pub struct Run {
     /// most once a run). Absent while empty.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub cortex_paid: BTreeMap<String, u32>,
+    /// The run's programs changed after its first day, or a building, research or land was
+    /// bought by hand (282: the fixed program challenge, `achievements::program_fixed`).
+    /// Absent while false.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub program_touched: bool,
 }
 
 /// One scope's projects: progress toward the next completion, and how many
@@ -470,7 +485,13 @@ pub struct Career {
     pub projects: ProjectBook,
     /// `forever`-scoped projects': kept through every timeline end.
     pub forever_projects: ProjectBook,
+    /// Achievement entries earned (282's grid; ids no longer in the content, from an older
+    /// save, count for nothing).
     pub achievements: BTreeSet<String>,
+    /// Research flagged to complete on its own once science permits (282: the grid's
+    /// auto-research reward). Absent while empty.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub auto_research: BTreeSet<String>,
     pub log: Vec<LogEntry>,
     /// The last finished run, as it stood when it retired (display: the UI's
     /// retirement summary). No rule reads it.

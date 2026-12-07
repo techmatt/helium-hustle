@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **98** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **99** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -30,7 +30,7 @@ table is generated from `REGISTRY` and the baseline (`hh-sim params --write`; a 
 | `research` | `arc1` | [research.md](research.md) | Science-bought upgrades, gated by visibility. |
 | `ideology` | `geometric` | [ideology.md](ideology.md) | Three axes, Fund commands, ranks and each axis's modifier. |
 | `events` | `arc1` | [events.md](events.md), [events-display.md](events-display.md) | The quest chain, side quests and one-off events, with their unlocks; story modals and the activity feed (events-display.md). |
-| `achievements` | `arc1` | [achievements.md](achievements.md) | Six achievements with permanent rewards. |
+| `achievements` | `grid` | [achievements.md](achievements.md) | The achievements grid: rows of six, a row's reward paid with at most one missing. |
 | `career` | `arc1` | [career.md](career.md) | Runs, retirement and its gap, what persists, career bonuses. |
 | `timeline` | `draft` | [timeline.md](timeline.md) | Act 2's calendar, the arrival, temporal reset, timeline records; **draft** Acts 3 to 5 (vault, super timeline, ending). |
 | `cortex` | `placeholder` | [cortex.md](cortex.md) | Insight from Introspect, talent points, the Cortex tree (placeholder effects), setups in loadouts. |
@@ -40,7 +40,8 @@ table is generated from `REGISTRY` and the baseline (`hh-sim params --write`; a 
 
 ## The day
 
-One tick is one in-game day. Each tick, in this order (`Rules::tick`, `rules.rs`):
+One tick is one in-game day. The run's day (`run.day`) is 0 on its first day until step 15
+counts it. Each tick, in this order (`Rules::tick`, `rules.rs`):
 
 1. Yesterday's flows fold into the breakdown's rolling average and the day's record
    clears (economy; display only).
@@ -55,7 +56,8 @@ One tick is one in-game day. Each tick, in this order (`Rules::tick`, `rules.rs`
 6. **Programs** run, paid first: each processor one step (programs, with shipments,
    demand, ideology and dream for their commands' effects, economy for `build`).
 7. **Buildings that take upkeep** resolve on what is left: full passes, then partial
-   production (economy); then the **Cortex**'s daily credits and science (cortex).
+   production (economy); then the **Cortex**'s daily credits and science (cortex) and a
+   paid achievement row's daily credits (achievements).
 8. **Projects** drain their funding (projects).
 9. The **Mass Driver** loads and may launch, then **pads** cool down (shipments).
 10. **Speculator bursts and rival dumps** when due, landing only while their adversary is
@@ -64,8 +66,9 @@ One tick is one in-game day. Each tick, in this order (`Rules::tick`, `rules.rs`
     then the **clamp**: today's production past a cap cut (a stock over its cap keeps what it
     held without it), energy and boredom cut to their caps, the cut counted as overflow, and
     every resource lifted to zero (economy, *Over-cap stock*).
-12. **Quests, side quests and events** check their conditions (events).
-13. **Achievements** check the day's flows and stockpiles (achievements).
+12. **Quests, side quests and events** check their conditions (events); then
+    **auto-research** buys the flagged items it can (achievements).
+13. **Achievements** check the day's flows, the run's and the timeline's totals (achievements).
 14. **Ideology** bests are recorded in the career (ideology); a queued **Cortex** addition
     starts once a point is free for it (cortex).
 15. The run's **day** count rises.
@@ -86,7 +89,7 @@ the page of the module that takes them (`crates/hh-core/src/action.rs` has them 
 
 `content/*.json`, embedded in `hh-core`: resources (17), buildings (26), commands (25),
 research (29), events (35: twenty the quest chain, three side quests), projects (22),
-achievements (6), rivals (4), Earth Tech upgrades (40, `earth_tech*.json`), the Cortex
+achievements (30) in 5 rows (`achievement_rows.json`), rivals (4), Earth Tech upgrades (40, `earth_tech*.json`), the Cortex
 (`cortex*.json`), the UI's nav tiles (`nav.json`, 19: when each panel's tile
 shows; display only) and the acts (`acts.json`, 5: each act's name and opening chain quest,
 [events.md](events.md); shown in Story; the act reached gates repelling the swarm,

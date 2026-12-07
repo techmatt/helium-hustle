@@ -13,7 +13,8 @@ happens when a program runs a Fund command; the career's bests are tracked at th
 **Fund.** One execution of Fund *axis* adds `fund_push` to that axis (times
 its axis's growth key: `nationalist_growth_mult`, ×1.1 while the Deep Space Telescope counts as
 completed, [projects.md](projects.md), or `humanist_growth_mult`, `rationalist_growth_mult`,
-whose only sources are Cortex talents, [cortex.md](cortex.md), *Effects*) and takes
+whose only sources are Cortex talents, [cortex.md](cortex.md), *Effects*; then times
+`ideology_gain_mult`, achievements row 1's ×1.1, [achievements.md](achievements.md)) and takes
 `fund_push × fund_cross_penalty × ideology_cross_mult` (Unity, Society's Earth Tech capstone, ×0.5 while held since 271; a Cortex Theorem) from each of the other two (+1 / −0.5 / −0.5 at baseline),
 each times its own timeline-record factor, `1 / (1 + record_cross_per_rank × rank)` (1 before
 the first timeline's end; [timeline.md](timeline.md), *Timeline records*). A Fund's push also
@@ -101,7 +102,7 @@ Geopolitical Intelligence research.
 | `rank_base_score` | 38.5 | 0.000001 to 1000000 | Score rank 1 costs, before rounding to `rank_figures`. |
 | `rank_growth` | 1.5 | 1.000001 to 10 | Each rank costs this times the one before. |
 | `rank_figures` | 2 | 1 to 18 | Significant figures each rank's score threshold rounds to. |
-| `max_rank` | 99 | 1 to 1000 | Highest rank either way. |
+| `max_rank` | 1000 | 1 to 1000 | Highest rank either way. |
 | `fund_push` | 1 | 0 to 1000 | Score a Fund command adds to its axis. |
 | `fund_cross_penalty` | 0.5 | 0 to 10 | Fraction of the push taken from each other axis. |
 | `rank_multiplier` | 1.1 | 1 to 10 | An axis's modifier m is this to the power of its rank: tagged buildings cost ÷m, its boredom tool works ×m. |

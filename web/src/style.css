@@ -1977,6 +1977,52 @@ tr.is-new td:first-child {
   font-size: 12px;
   color: var(--muted);
 }
+/* The grid (282): six entries a row, the row's reward above them. */
+.badges-row {
+  grid-template-columns: repeat(6, minmax(120px, 1fr));
+}
+@media (max-width: 1100px) {
+  .badges-row {
+    grid-template-columns: repeat(3, minmax(120px, 1fr));
+  }
+}
+.achievement-row.is-paid > h3 {
+  color: var(--accent-text);
+}
+.row-reward {
+  font-size: 13px;
+  margin: -4px 0 8px;
+  color: var(--muted);
+}
+.row-reward.is-paid {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.badge-fixed {
+  font-size: 11px;
+  color: var(--accent-text);
+}
+.badge-progress {
+  width: 100%;
+  font-size: 11px;
+}
+.badge-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+  margin: 2px 0;
+}
+.badge-bar-fill {
+  height: 100%;
+  background: var(--accent-text);
+}
+.research .auto-flag {
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
 /* The Retirement page's Test modes box (256, cheats only). */
 .test-modes {
   margin-top: 16px;

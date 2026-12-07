@@ -281,6 +281,8 @@ pub struct ResearchView {
     pub over_cap: Vec<String>,
     /// Its scope icon: `legacy`, `eternal` or none (run-only; `keep.rs`).
     pub keep: Option<Text>,
+    /// Flagged to complete on its own once science permits (282, `SetAutoResearch`).
+    pub auto: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -404,14 +406,57 @@ pub struct StoryView {
     pub day: Option<u64>,
 }
 
+/// One entry of the achievements grid (282).
 #[derive(Debug, Clone, Serialize)]
 pub struct AchievementView {
     pub id: Text,
     pub name: Text,
-    pub category: Text,
     pub description: Text,
-    pub reward: Text,
     pub earned: bool,
+    /// The fixed program challenge: it counts only in a run whose programs stay fixed.
+    pub fixed_program: bool,
+    /// Its count now in its scope (today, this run or this timeline), against its target;
+    /// `None` for one only an event settles (a launch's pay or demand, a wave won).
+    pub progress: Option<ProgressView>,
+    /// Its count must pass the target, not just reach it ("over 100").
+    pub strictly_above: bool,
+    /// Why it can't be earned now, though it can later (`achievements::closed`): "Not this
+    /// run" (a day limit passed, or the run broke the fixed program), "Not this timeline" (a
+    /// year limit passed).
+    pub closed: Option<&'static str>,
+}
+
+/// One row of the achievements grid (282): it pays its reward once `needed` of its
+/// entries are earned (all but one at baseline).
+#[derive(Debug, Clone, Serialize)]
+pub struct AchievementRowView {
+    pub id: Text,
+    pub name: Text,
+    /// Its stage ("Act 1").
+    pub stage: Text,
+    pub reward: Text,
+    /// Shown: its stage reached, an entry of it earned, or enough of the row before it.
+    pub visible: bool,
+    pub earned: u32,
+    pub needed: u32,
+    /// The reward is live (`earned >= needed`).
+    pub paid: bool,
+    pub entries: Vec<AchievementView>,
+}
+
+/// The Achievements view (282): the grid, and whether this run still counts for the fixed
+/// program challenges.
+#[derive(Debug, Clone, Serialize)]
+pub struct AchievementsView {
+    pub rows: Vec<AchievementRowView>,
+    /// No program change after the first day and no hand purchase yet this run.
+    pub program_fixed: bool,
+    /// Entries a row may miss and still pay.
+    pub missing_allowed: u32,
+    /// Entries earned in a row that reveal the next.
+    pub reveal_after: u32,
+    /// Auto-research is unlocked (research cards show its flag).
+    pub auto_research: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -627,8 +672,8 @@ pub struct View {
     /// The project completions this run, oldest first, each popped up by the UI as it
     /// happens and listed in Events: what it gave and what that completion cost.
     pub project_done: Vec<ProjectDoneView>,
-    /// Every achievement, earned or not, in content order.
-    pub achievement_list: Shown<Vec<AchievementView>>,
+    /// The achievements grid (282): every row, shown or not, with its entries.
+    pub achievements: Shown<AchievementsView>,
     pub rivals: Shown<Vec<RivalView>>,
     /// Each adversary's count, attention, odds and presence (attention.md).
     pub adversaries: Shown<Vec<AdversaryView>>,
@@ -690,6 +735,7 @@ fn names() -> &'static BTreeMap<Text, Text> {
         c.research.iter().for_each(|x| name(&x.id, &x.name));
         c.projects.iter().for_each(|x| name(&x.id, &x.name));
         c.achievements.iter().for_each(|x| name(&x.id, &x.name));
+        c.achievement_rows.iter().for_each(|x| name(&x.id, &x.name));
         c.rivals.iter().for_each(|x| name(&x.id, &x.name));
         // An Earth Tech upgrade's Recent Activity line names it (165: its id showed).
         c.earth_tech.iter().for_each(|x| name(&x.id, &x.name));
@@ -818,7 +864,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
         acts,
         event_texts: Shown::new(skip, "event_texts", || quests::event_texts(r, g)),
         project_done: self::projects::project_done(r, g),
-        achievement_list: Shown::new(skip, "achievement_list", || stats::achievements(g)),
+        achievements: Shown::new(skip, "achievements", || stats::achievements(r, g)),
         rivals: Shown::new(skip, "rivals", || rivals::rivals(g)),
         adversaries: Shown::new(skip, "adversaries", || rivals::adversaries(r, g)),
         // Only those the next day still applies: one whose last day has passed lingers in

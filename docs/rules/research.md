@@ -108,6 +108,9 @@ Speculator Analysis has no effect: it opens Disrupt Speculators, the command's `
   unknown id, before the `research` panel is enabled, for an item already bought this run, one not visible, one whose `requires` isn't
   bought this run, a cost over its resource's cap (even if the stock covers it, 267; economy.md,
   *Over-cap stock*), or too little science.
+- **`set_auto_research`** `{"type": "set_auto_research", "research": <id>, "on": <bool>}`
+  (282): flags an item to be bought on its own each day it can be, every run, once
+  achievements row 3 pays auto-research ([achievements.md](achievements.md), *Rewards*).
 
 ## Params
 

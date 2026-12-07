@@ -1,6 +1,6 @@
 //! The Stats panel and retirement: the career's records, the next run's preview and the achievements.
 
-use super::{axes, AchievementView, CareerView, NextRunView};
+use super::{axes, AchievementRowView, AchievementView, AchievementsView, CareerView, NextRunView, ProgressView};
 use crate::content::content;
 use crate::modules::*;
 use crate::rules::Rules;
@@ -17,20 +17,43 @@ pub(super) fn next_run(r: &Rules, g: &GameState) -> NextRunView {
     }
 }
 
-/// Every achievement, earned or not, in content order.
-pub(super) fn achievements(g: &GameState) -> Vec<AchievementView> {
-    content()
-        .achievements
-        .iter()
-        .map(|a| AchievementView {
+/// The achievements grid (282): every row in order, each entry's progress in its scope.
+pub(super) fn achievements(r: &Rules, g: &GameState) -> AchievementsView {
+    let entry = |a: &'static crate::content::Achievement| {
+        let standing = achievements::standing(r, g, &a.condition);
+        AchievementView {
             id: &a.id,
             name: &a.name,
-            category: &a.category,
             description: &a.description,
-            reward: &a.reward_description,
             earned: g.career.achievements.contains(&a.id),
+            fixed_program: a.fixed_program,
+            progress: standing.map(|(now, target, _)| ProgressView { now, target }),
+            strictly_above: standing.is_some_and(|s| s.2),
+            closed: achievements::closed(r, g, a),
+        }
+    };
+    let rows = content()
+        .achievement_rows
+        .iter()
+        .map(|row| AchievementRowView {
+            id: &row.id,
+            name: &row.name,
+            stage: &row.stage,
+            reward: &row.reward_description,
+            visible: achievements::row_visible(r, g, row),
+            earned: achievements::earned_in(g, &row.id),
+            needed: achievements::needed(r, &row.id),
+            paid: achievements::row_paid(r, g, &row.id),
+            entries: achievements::entries(&row.id).map(entry).collect(),
         })
-        .collect()
+        .collect();
+    AchievementsView {
+        rows,
+        program_fixed: achievements::program_fixed(g),
+        missing_allowed: r.p.achievements.row_missing_allowed as u32,
+        reveal_after: r.p.achievements.reveal_after as u32,
+        auto_research: achievements::auto_research_open(r, g),
+    }
 }
 
 /// The career's records and what it gives every run.

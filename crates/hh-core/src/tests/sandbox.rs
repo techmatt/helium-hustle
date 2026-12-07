@@ -87,7 +87,7 @@ fn sandbox_pauses_earth_techs_own_growth_but_a_send_counts() {
 }
 
 #[test]
-fn sandbox_counts_toward_no_record_or_achievement() {
+fn sandbox_counts_toward_no_record_but_achievements_count() {
     let r = rules();
     let mut g = setup(&r, 9);
     cheat(&r, &mut g, Cheat::Sandbox { on: true });
@@ -99,17 +99,10 @@ fn sandbox_counts_toward_no_record_or_achievement() {
     assert_eq!((t.credits_earned, &t.invested), (t0.credits_earned, &t0.invested), "no timeline record moves");
     assert!(g.run.stats.credits_earned > run_credits, "the run's own totals still count");
 
-    g.run.resources.insert("circuits".into(), Fx::from_int(1000));
-    achievements::check(&mut g);
-    assert!(!g.career.achievements.contains("silicon_valley"), "no achievement in Sandbox");
-    r.advance(&mut g, 1);
-    cheat(&r, &mut g, Cheat::Sandbox { on: false });
-    achievements::check(&mut g);
-    assert!(!g.career.achievements.contains("silicon_valley"), "nor later in a run with Sandbox days");
-    let mut honest = setup(&r, 9);
-    honest.run.resources.insert("circuits".into(), Fx::from_int(1000));
-    achievements::check(&mut honest);
-    assert!(honest.career.achievements.contains("silicon_valley"), "the same stock earns it in an honest run");
+    // 282 (Matt, Dec 7): cheats and the Sandbox run count toward achievements.
+    g.run.today.consumed.insert("energy".into(), Fx::from_int(101));
+    achievements::check(&r, &mut g);
+    assert!(g.career.achievements.contains("powerhouse"), "an achievement counts in Sandbox");
 }
 
 #[test]

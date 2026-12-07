@@ -33,7 +33,7 @@ fn sources(key: &str) -> Option<&'static Sources> {
         .get_or_init(|| {
             let c = content();
             let mut ix: BTreeMap<&'static str, Sources> = BTreeMap::new();
-            for a in &c.achievements {
+            for a in &c.achievement_rows {
                 if let AchievementReward::Modifier { key: k, value } = &a.reward {
                     ix.entry(k.as_str()).or_default().achievements.push((&a.id, *value));
                 }
@@ -73,6 +73,7 @@ fn sources(key: &str) -> Option<&'static Sources> {
 /// One live source of a modifier key, for a display's breakdown ([`modifier_sources`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Source {
+    /// A paid row of the achievements grid (282).
     Achievement(&'static str),
     /// A completed quest's `modifier` unlock (a side quest's permanent reward).
     Quest(&'static str),
@@ -99,7 +100,7 @@ impl Source {
     pub fn label(self) -> String {
         let c = content();
         match self {
-            Source::Achievement(id) => c.achievement(id).map_or(id, |a| &a.name).to_string(),
+            Source::Achievement(id) => format!("Achievements: {}", c.achievement_row(id).map_or(id, |a| &a.name)),
             Source::Quest(id) => c.event(id).map_or(id, |e| &e.title).to_string(),
             Source::Project(id, n) => {
                 let name = c.project(id).map_or(id, |p| &p.name);
@@ -150,7 +151,7 @@ fn grouped(n: i64) -> String {
 fn each_source(r: &Rules, g: &GameState, key: &str, mut f: impl FnMut(Source, Fx)) {
     if let Some(s) = sources(key) {
         for &(id, value) in &s.achievements {
-            if g.career.achievements.contains(id) {
+            if crate::modules::achievements::row_paid(r, g, id) {
                 f(Source::Achievement(id), value);
             }
         }

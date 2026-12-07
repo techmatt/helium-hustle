@@ -62,4 +62,5 @@ pub fn dream(r: &Rules, g: &mut GameState) {
     let v = (was - relief(r, g)).max(Fx::ZERO);
     g.run.resources.insert(BOREDOM.to_string(), v);
     g.track("command:dream", BOREDOM, Fx::ZERO, was - v);
+    g.run.stats.dream_relief = g.run.stats.dream_relief.saturating_add(was - v);
 }

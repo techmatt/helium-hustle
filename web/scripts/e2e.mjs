@@ -1069,30 +1069,25 @@ async function storyView() {
     `a finished beat's Replay replays its intro, then its completion: ${pages.map((p) => `${p.quest}/${p.kind}`).join(' ')}`,
   );
   await autoStory();
-  // Achievements: its own tile, badges grouped by category.
+  // Achievements: its own tile, the grid (282): shown rows of six, each with its reward.
   check(await navVisible('achievements'), 'an Achievements nav tile');
   await panel('achievements');
   const ach = await evaluate(`(() => {
     const p = document.querySelector('[data-panel="achievements"]');
     return {
-      groups: [...p.querySelectorAll('.badge-group')].map((g) => g.dataset.category + ':' + g.querySelectorAll('[data-testid="badge"]').length),
+      rows: [...p.querySelectorAll('[data-testid="achievement-row"]')].map((g) => g.dataset.row + ':' + g.querySelectorAll('[data-testid="badge"]').length),
       states: [...p.querySelectorAll('[data-testid="badge"]')].map((b) => (b.classList.contains('is-earned') ? 'e' : 'u')).join(''),
-      rewards: [...p.querySelectorAll('.badge-reward')].length,
+      rewards: [...p.querySelectorAll('.row-reward')].length,
       medals: [...p.querySelectorAll('[data-testid="badge"] .badge-medal')].map((m) => (m.textContent === '★' ? 'e' : 'u')).join(''),
-      head: p.querySelector('h2').textContent,
+      rule: !!p.querySelector('[data-testid="achievements-rule"]'),
     };
   })()`);
-  // Each badge earned or unearned, its medal and the panel's count agreeing with its state.
-  const earnedN = [...ach.states].filter((x) => x === 'e').length;
+  // Each badge earned or unearned, its medal agreeing with its state.
+  check(ach.states === ach.medals && ach.rule, `badges show earned and unearned states, the row rule shown (${ach.states})`);
+  const rows = content('achievement_rows.json');
   check(
-    ach.states === ach.medals && ach.head.includes(`${earnedN}/${ach.states.length}`),
-    `badges show earned and unearned states (${ach.states}; head "${ach.head}")`,
-  );
-  const all = content('achievements.json');
-  const cats = [...new Set(all.map((a) => a.category))];
-  check(
-    ach.groups.join(' ') === cats.map((c) => `${c}:${all.filter((a) => a.category === c).length}`).join(' ') && ach.rewards === all.length,
-    `Achievements shows every badge grouped by category, each with its reward: ${ach.groups.join(' ')} (${ach.states.length} badges)`,
+    ach.rows.length >= 1 && ach.rows[0] === `${rows[0].id}:6` && ach.rows.every((r) => r.endsWith(':6')) && ach.rewards === ach.rows.length,
+    `Achievements shows its rows of six, each with its reward: ${ach.rows.join(' ')}`,
   );
   await shot('achievements');
   // A side quest has no modal: its completion banner carries its picture (scenario

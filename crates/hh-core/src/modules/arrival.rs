@@ -203,6 +203,9 @@ fn fight(r: &Rules, g: &mut GameState, wave: u32) -> Day {
         })
         .collect();
     let res = b.result();
+    // 282: the achievements a wave settles, on the fleet as it met the wave.
+    let met = super::scouts::strength_of(start.ships.iter().map(String::as_str), start.combat_strength);
+    let first_fleet = t.battle.fights.first().map_or_else(|| start.ships.clone(), |f| f.start.ships.clone());
     t.battle.fights.push(WaveFight {
         wave,
         day: t.day,
@@ -217,6 +220,7 @@ fn fight(r: &Rules, g: &mut GameState, wave: u32) -> Day {
     t.battle.next = (won && !last).then(|| t.day + gap_days(r));
     t.battle.won = won && last;
     g.note("battle", &format!("{}_{wave}", if won { "won" } else { "lost" }));
+    super::achievements::on_wave(r, g, wave, met, won, &first_fleet);
     match (won, last) {
         (false, _) => Day::Fell,
         (true, true) => Day::Won,

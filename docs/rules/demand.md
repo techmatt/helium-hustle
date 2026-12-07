@@ -24,8 +24,7 @@ what speculators and rivals are taking off the good, plus `promote_lift` (× the
 It never offsets the player's own launch saturation, which comes off after that limit. The
 stored promote has no cap of its own: what is past the limit only lasts longer as it fades.
 
-`ceiling = max_demand × demand_ceiling` modifiers (Market Timer
-raises it to 1.1).
+`ceiling = max_demand × demand_ceiling` modifiers (none since 282).
 
 **Noise.** At each run start, each good draws (stream `demand_noise`, in content order) a
 frequency uniform in `noise_freq_min`..`noise_freq_max` and a lattice key. With `x = frequency

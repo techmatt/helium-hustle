@@ -151,7 +151,8 @@ pub fn fund(r: &Rules, g: &mut GameState, axis: &str) {
     let p = &r.p.ideology;
     // Society's capstone, Unity, sets this to 0 (248): Fund leaves the other axes alone.
     let cross = p.fund_push * p.fund_cross_penalty * crate::modifiers::modifier(r, g, "ideology_cross_mult");
-    let push = growth_key(axis).map_or(p.fund_push, |k| p.fund_push * crate::modifiers::modifier(r, g, k));
+    let push = growth_key(axis).map_or(p.fund_push, |k| p.fund_push * crate::modifiers::modifier(r, g, k))
+        * crate::modifiers::modifier(r, g, "ideology_gain_mult");
     for &a in AXES {
         let taken = if a == axis { Fx::ZERO } else { cross * super::timeline::cross_factor(r, g, a) };
         let v = g.run.ideology.entry(a.to_string()).or_insert(Fx::ZERO);

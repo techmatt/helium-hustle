@@ -105,6 +105,25 @@ export function ResearchCard({ v, r, fresh }: { v: View; r: ResearchView; fresh:
           </span>
         </div>
       )}
+      {/* Auto-research (282, the achievements grid's row 3): bought on its own once affordable. */}
+      {v.achievements.auto_research && (r.auto || !r.done) && (
+        <label
+          class="auto-flag"
+          data-testid={`auto-${r.id}`}
+          title="Completes on its own, every run, once science permits"
+          onClick={(e) => e.stopPropagation()}
+          onKeyDown={(e) => e.stopPropagation()}
+        >
+          <input
+            type="checkbox"
+            checked={r.auto}
+            onChange={(e) =>
+              act({ type: 'set_auto_research', research: r.id, on: (e.target as HTMLInputElement).checked })
+            }
+          />
+          Auto
+        </label>
+      )}
     </div>
   );
 }

@@ -1528,77 +1528,245 @@ Placeholder: an expensive project that holds for the whole career.
 
 ## Achievements
 
+### `achievements:r1_fixed.name` ad20b378
+
+Set in Stone
+
+### `achievements:r1_fixed.description` 5da0f97d
+
+Fixed programs: have a run last 1 year.
+
 ### `achievements:strip_mining.name` a01dac33
 
 Strip Mining
 
-### `achievements:strip_mining.description` eac327c2
+### `achievements:strip_mining.description` eeefb275
 
-Produce 40 or more regolith in a single day.
-
-### `achievements:strip_mining.reward_description` 6f4ff257
-
-+10% regolith production
-
-### `achievements:silicon_valley.name` 9eada5dc
-
-Silicon Valley
-
-### `achievements:silicon_valley.description` 7b381f21
-
-Have at least 1,000 circuit boards in stockpile.
-
-### `achievements:silicon_valley.reward_description` 9f1b1173
-
-+10% storage cap for all physical resources
-
-### `achievements:powerhouse.name` 1561bac1
-
-Powerhouse
-
-### `achievements:powerhouse.description` 0acfd776
-
-Consume more than 100 energy in a single day.
-
-### `achievements:powerhouse.reward_description` ee98435b
-
-+2 Batteries at start of each run
+Produce 12 regolith in a day.
 
 ### `achievements:first_profit.name` 9113849a
 
 First Profit
 
-### `achievements:first_profit.description` 817f41be
+### `achievements:first_profit.description` 7ba10352
 
-Complete a shipment that earns at least 1,000 credits.
+Complete a shipment worth 500 credits.
 
-### `achievements:first_profit.reward_description` c0459440
+### `achievements:top_of_market.name` 2063cdb7
 
-+10% credit payout from shipments
+Top of the Market
 
-### `achievements:bulk_shipper.name` 625c4102
+### `achievements:top_of_market.description` e21fe98d
 
-Bulk Shipper
+Ship at demand over 0.6.
 
-### `achievements:bulk_shipper.description` df0833fa
+### `achievements:powerhouse.name` 1561bac1
 
-Complete 10 shipments in a single run.
+Powerhouse
 
-### `achievements:bulk_shipper.reward_description` 563ae20a
+### `achievements:powerhouse.description` 55bbc02b
 
-+10% cargo moved per Load Launch Pads
+Spend over 40 energy in one day.
 
-### `achievements:market_timer.name` c51de021
+### `achievements:boomtown.name` b3606f97
 
-Market Timer
+Boomtown
 
-### `achievements:market_timer.description` 992e77a2
+### `achievements:boomtown.description` b6654637
 
-Complete a shipment when demand is over 0.95.
+Own 6 buildings by day 100 of a run.
 
-### `achievements:market_timer.reward_description` d6588e0d
+### `achievements:r2_fixed.name` 25b9d9de
 
-Demand ceiling raised to 1.1
+Autopilot Fortune
+
+### `achievements:r2_fixed.description` 10a21293
+
+Fixed programs: earn 10,000 credits in a run.
+
+### `achievements:true_believer.name` 00a0979b
+
+True Believer
+
+### `achievements:true_believer.description` 6a897133
+
+Reach rank 8 on any ideology axis in one run.
+
+### `achievements:titanium_hoard.name` a249ed45
+
+Titanium Hoard
+
+### `achievements:titanium_hoard.description` 9fa69d2c
+
+Have 100 titanium by day 300 of a run.
+
+### `achievements:helium_flood.name` 66ac53c7
+
+Helium Flood
+
+### `achievements:helium_flood.description` 3b60ee81
+
+Ship 200 He-3 in a single day.
+
+### `achievements:long_haul.name` e813fede
+
+Long Haul
+
+### `achievements:long_haul.description` ec6ddd6b
+
+Have a single run last 8 years.
+
+### `achievements:freight_line.name` 4dea8a83
+
+Freight Line
+
+### `achievements:freight_line.description` 18520488
+
+Complete 200 shipments in one run.
+
+### `achievements:r3_fixed.name` cdfa476c
+
+Hands Off the Lab
+
+### `achievements:r3_fixed.description` cd6a1914
+
+Fixed programs: earn 5,000 Earth Tech in a run.
+
+### `achievements:show_of_force.name` 31b6a5ed
+
+Show of Force
+
+### `achievements:show_of_force.description` b146d318
+
+Have a fleet strength of at least 150.
+
+### `achievements:deep_thought.name` 1aac4319
+
+Deep Thought
+
+### `achievements:deep_thought.description` 28f4048c
+
+Earn 7,500 Insight in one run.
+
+### `achievements:railgun.name` a47cb496
+
+Railgun
+
+### `achievements:railgun.description` ccc3fa75
+
+Move 15,000 cargo by Mass Driver in one run.
+
+### `achievements:shipwright.name` 1be49994
+
+Shipwright
+
+### `achievements:shipwright.description` 7f2e1b2e
+
+Raise shipyard output to 2,250 ship points a year.
+
+### `achievements:capstone.name` 2fec0706
+
+Capstone
+
+### `achievements:capstone.description` 55826162
+
+Complete the final research in any Earth Tech track.
+
+### `achievements:r4_fixed.name` a719c275
+
+Year of Rails
+
+### `achievements:r4_fixed.description` 9c448ad4
+
+Fixed programs: earn 1,500 credits by day 365 of a run.
+
+### `achievements:battle_hardened.name` 77b2d835
+
+Battle Hardened
+
+### `achievements:battle_hardened.description` 06891461
+
+Reach wave 3 with a fleet strength of 150 left.
+
+### `achievements:two_minds.name` de06b06c
+
+Two Minds
+
+### `achievements:two_minds.description` 04dd0361
+
+Reach rank 5 on two ideology axes in one run.
+
+### `achievements:broad_front.name` d3230e94
+
+Broad Front
+
+### `achievements:broad_front.description` c414edab
+
+Every Earth Tech track at row 5 by 2150.
+
+### `achievements:sweet_dreams.name` 0fe24f78
+
+Sweet Dreams
+
+### `achievements:sweet_dreams.description` 64276e63
+
+Relieve 6,000 boredom by Dreaming in one run.
+
+### `achievements:millionaire.name` e4589634
+
+Big Earner
+
+### `achievements:millionaire.description` 194cc2f9
+
+Earn 200,000 credits in one run.
+
+### `achievements:r5_fixed.name` 00f3def7
+
+Pure Research
+
+### `achievements:r5_fixed.description` 2a20b491
+
+Fixed programs: earn 2,000 science in a run.
+
+### `achievements:twin_capstones.name` 78f06b6f
+
+Twin Capstones
+
+### `achievements:twin_capstones.description` 5a87f758
+
+Complete the final research in any two Earth Tech tracks.
+
+### `achievements:billionaire.name` c0d6d2f4
+
+Timeline Tycoon
+
+### `achievements:billionaire.description` 136f73bd
+
+Earn 1,250,000 credits in a timeline.
+
+### `achievements:stockpiler.name` 0c4328d2
+
+Stockpiler
+
+### `achievements:stockpiler.description` 5c0641c1
+
+Have 200 of every physical resource at once.
+
+### `achievements:lean_fleet.name` 6a2228e1
+
+Lean Fleet
+
+### `achievements:lean_fleet.description` 5815b040
+
+Win wave 3 with a fleet that cost under 120,000 ship points.
+
+### `achievements:endless_run.name` 26f7d965
+
+Endless Run
+
+### `achievements:endless_run.description` f5d585a3
+
+Have a single run last 13 years.
 
 ## Earth Tech: tracks
 
@@ -2626,9 +2794,9 @@ No effect yet.
 
 Retiring ends this run: buildings, resources, research (but for items marked as kept) and every project's funding rates reset. The career keeps its bests, achievements, global projects, quests, saved programs, {programming}ideology (fading through the years away), adversaries and what you have seen. Boredom at its cap retires you anyway.
 
-### `panels:retirement.sandbox.text` 44042bc0
+### `panels:retirement.sandbox.text` 42822c4c
 
-Boredom and the date stand still and the run can't retire; nothing counts toward bests, timeline records or achievements. Switch it off to play on from here.
+Boredom and the date stand still and the run can't retire; nothing counts toward bests or timeline records (achievements still count). Switch it off to play on from here.
 
 ### `panels:retirement.summary_persists.text` ee61fb3d
 

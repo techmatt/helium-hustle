@@ -138,9 +138,7 @@ pub fn new_run(r: &Rules, g: &mut GameState) {
     super::ideology::carry_in(g);
     let credits = starting_credits(r, g);
     g.add(CREDITS, credits);
-    let mut bonus = super::projects::starting_bonus(g);
-    bonus.extend(super::achievements::starting_bonus(g));
-    for (b, n) in bonus {
+    for (b, n) in super::projects::starting_bonus(g) {
         super::economy::grant_bonus(g, &b, n);
     }
     let owned: Vec<String> = g.run.buildings.keys().cloned().collect();

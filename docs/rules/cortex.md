@@ -21,7 +21,8 @@ point at it, so it competes with every other line. What it makes is × `insight_
 **Insight** is a resource (uncapped, `insight`). Nothing spends it. **Talent points** are a
 function of the Insight held: point *n* (0-based) costs `point_base` × `point_growth`ⁿ
 (`Fx::pow_int`, exact), and the points earned are the most whose costs sum to at most the
-Insight held (at most 1,000, fixed in code: far past the tree's ranks). Spending a point
+Insight held (at most 1,000, fixed in code: far past the tree's ranks), plus a paid
+achievement row's `talent_points` (row 4's +1, every timeline: [achievements.md](achievements.md)). Spending a point
 consumes nothing, so any respec is free (it waits for the retirement: *Switching*).
 
 **The tree** (`content/cortex.json`, rows of `type` sector, node or theorem): five sectors,

@@ -203,8 +203,8 @@ pub fn tick(g: &mut GameState) {
 /// concern; Earth Tech's own growth pauses, what is sent still counts); retiring is refused
 /// (`career::retire_blocker`, so no autoplayer's stale-run retirement either); the best
 /// ideology ranks and scores don't move; and nothing counts toward the timeline's credits
-/// and investment records. A run with any Sandbox day earns no achievement and sets no
-/// best-run record ([`sandboxed`]).
+/// and investment records. A run with any Sandbox day sets no best-run record
+/// ([`sandboxed`]); achievements still count (Matt, Dec 7; 282).
 pub fn sandbox_hold(
     g: &mut GameState,
     start: &std::collections::BTreeMap<String, Fx>,
@@ -217,8 +217,8 @@ pub fn sandbox_hold(
     g.run.boredom_sources = boredom_sources;
 }
 
-/// This run was in Sandbox at some point (on now, or a day played in it): it earns no
-/// achievement and sets no best-run record (`achievements::earn`, `career::close_run`).
+/// This run was in Sandbox at some point (on now, or a day played in it): it sets no
+/// best-run record (`career::close_run`).
 pub fn sandboxed(g: &GameState) -> bool {
     g.run.sandbox || g.run.sandbox_days > 0
 }

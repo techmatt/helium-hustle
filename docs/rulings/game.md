@@ -85,6 +85,18 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)).
   threat from Act 3.
 - **Achievements and real time (Matt, Dec 6; 273).** An achievement may use real (wall-clock)
   time only as a rare exception, to check automation.
+- **The achievements grid (Matt, Dec 7; 282).** Rows of 6; a row pays its reward with at most
+  one entry missing, a single entry gives nothing. Entries count whenever earned, whatever
+  the act (rows are a calibration order, not a gate), kept across every reset, never gating
+  the main quest; cheats and the Sandbox run count. A row appears at its stage, once any
+  entry of it is earned, or once about 4 of the row before are. Every entry: never what the
+  main quest delivers on its own, attemptable almost any time (day, run or timeline scope),
+  no luck, counting what is gained in the scope. Each row's first is a fixed program
+  challenge (no program edits, loadout loads or processor changes after the run's first day,
+  no hand purchases of buildings, research or land). No ideology rank cap. *Defaults (282):*
+  row 4's +1 talent point is a flat point in every timeline; row 2's gap cut 10%;
+  auto-research flags kept in the career; "fleet cost" in ship points; "final research in a
+  track" its last row. Rules: [rules/achievements.md](../rules/achievements.md).
 - **The day's rate is production less demand (2026-11-20).** What buildings and programs
   wanted counts, met or not, so Energy reads negative all through a brownout; a capped
   resource's rate is its uncapped rate. It is the Resources panel's per-day number (for the
@@ -114,13 +126,13 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)).
   burnout, no forced retirement); the calendar is frozen (the run's day counter goes on, the
   date doesn't, so no scouts, waves, arrival, or shipyard output and alert level changes, and
   Earth Tech's passive growth pauses; what HELIOS sends still counts); the autoplayer's
-  stale-days retirement is off; nothing counts toward career bests, timeline records or
-  achievements. It applies to the current run at once; switching it off resumes normal play
+  stale-days retirement is off; nothing counts toward career bests or timeline records
+  (achievements count since Matt's Dec 7 grid, 282). It applies to the current run at once; switching it off resumes normal play
   from where you are. The toggle sits in a small "Test modes" box on the Retirement page,
   shown only with cheats on; while on, the bottom bar shows a clear SANDBOX tag. *Defaults
   (256):* no retiring while on (switch it off first); Sandbox days don't count on boredom's
-  clock, so it resumes in the phase it froze in; a run with any Sandbox day earns no
-  achievement and sets no best-run record (the best ideology ranks, which gate quests, track
+  clock, so it resumes in the phase it froze in; a run with any Sandbox day sets no
+  best-run record (the best ideology ranks, which gate quests, track
   again once off); sends count toward the timeline's Earth Tech made; boredom's stock is held
   exactly (commands and Dream don't move it), and Insight with it; turning Cheats off leaves
   Sandbox on, tag showing.

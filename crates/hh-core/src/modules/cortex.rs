@@ -144,8 +144,12 @@ pub fn points_for(r: &Rules, insight: Fx) -> Points {
     }
 }
 
+/// The points the Insight held earns, plus the achievements grid's (282: a paid row's
+/// `talent_points`, in every timeline).
 pub fn points(r: &Rules, g: &GameState) -> Points {
-    points_for(r, g.amount(INSIGHT))
+    let mut p = points_for(r, g.amount(INSIGHT));
+    p.earned += super::achievements::talent_points(r, g);
+    p
 }
 
 /// Points spent: one per rank held.

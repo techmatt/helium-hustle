@@ -381,6 +381,8 @@ export interface ResearchView {
   /** Resources whose cost exceeds their cap: refused until storage grows (267). */
   over_cap: string[];
   keep: Keep;
+  /** Flagged to complete on its own once science permits (282: auto-research). */
+  auto: boolean;
 }
 
 /** A card's scope icon (`ScopeIcon`): kept when the AI retires, kept through
@@ -605,13 +607,43 @@ export interface SceneView {
   panel: string | null;
 }
 
+/** One entry of the achievements grid (282). */
 export interface AchievementView {
   id: string;
   name: string;
-  category: string;
   description: string;
-  reward: string;
   earned: boolean;
+  /** The fixed program challenge: counts only in a run whose programs stay fixed. */
+  fixed_program: boolean;
+  /** Its count now in its scope (today, this run or this timeline); null for one only an event settles. */
+  progress: ProgressView | null;
+  strictly_above: boolean;
+  /** Why it can't be earned now, though it can later ("Not this run", "Not this timeline"); null when it can. */
+  closed: string | null;
+}
+
+/** A row of the grid: pays its reward once `needed` entries are earned (all but one). */
+export interface AchievementRowView {
+  id: string;
+  name: string;
+  stage: string;
+  reward: string;
+  visible: boolean;
+  earned: number;
+  needed: number;
+  paid: boolean;
+  entries: AchievementView[];
+}
+
+export interface AchievementsView {
+  rows: AchievementRowView[];
+  /** This run still counts for the fixed program challenges. */
+  program_fixed: boolean;
+  missing_allowed: number;
+  /** Entries earned in a row that reveal the next. */
+  reveal_after: number;
+  /** Auto-research is unlocked: research cards show its flag. */
+  auto_research: boolean;
 }
 
 export interface RunStats {
@@ -1127,7 +1159,8 @@ export interface View {
   event_texts: StoryView[];
   /** This run's project completions, oldest first (each pops up and lists in Events). */
   project_done: ProjectDoneView[];
-  achievement_list: AchievementView[];
+  /** The achievements grid (282). */
+  achievements: AchievementsView;
   rivals: { id: string; name: string; good: string; dumps_seen: number }[];
   /** Each adversary (docs/rules/attention.md): its count of entities (speculators, crews), its Attention, the mark the next
    * entity needs, today's arrival and drift odds; `building`: the count is above 0 or one may arrive; `seen`: it has

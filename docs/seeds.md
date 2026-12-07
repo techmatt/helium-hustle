@@ -56,6 +56,7 @@ main, the player fixes alone and the final prices side by side), 4083-4094 (278:
 win-rate table; 4083-4090 also with `ships=4`, the mothership read), 4095-4106 (281: `odds
 collect --timelines 4 --knobs ships=4`, no fortune, the win-rate table at `ratio_for_90`),
 4107-4118 (281: the same read after the diff review's fixes and the strength rescale, the final
-one).
+one), 4119-4124 (282: `timelines --timelines 3`, the skilled generalist and `--spec handsoff`,
+when the achievements grid's entries are earned).
 
-Next free: 4119
+Next free: 4125

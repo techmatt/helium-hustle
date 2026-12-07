@@ -65,6 +65,7 @@ impl Content {
             .chain(self.events.iter().map(|b| &b.id))
             .chain(self.projects.iter().map(|b| &b.id))
             .chain(self.achievements.iter().map(|b| &b.id))
+            .chain(self.achievement_rows.iter().map(|b| &b.id))
             .chain(self.rivals.iter().map(|b| &b.id))
             .chain(self.earth_tech.iter().map(|b| &b.id))
             .chain(self.earth_tech.iter().flat_map(|b| b.parts.iter().flatten().map(|p| &p.id)))
@@ -285,19 +286,47 @@ impl Content {
                 }
             }
         }
+        // The achievements grid (282): every entry in a known row, every row's entries
+        // together in file order, every resource known, every reward sound.
         for a in &self.achievements {
             let w = format!("achievement {:?}", a.id);
-            if let AchievementCondition::ProducedInADay { resource: r, .. }
-            | AchievementCondition::Stockpile { resource: r, .. }
-            | AchievementCondition::ConsumedInADay { resource: r, .. } = &a.condition
-            {
+            need(self.achievement_row(&a.row).is_some(), format!("{w}: unknown row {:?}", a.row));
+            let mut names: Vec<&String> = Vec::new();
+            match &a.condition {
+                AchievementCondition::ProducedInADay { resource, .. }
+                | AchievementCondition::ConsumedInADay { resource, .. }
+                | AchievementCondition::Stockpile { resource, .. }
+                | AchievementCondition::ProducedInRun { resource, .. } => names.push(resource),
+                AchievementCondition::ShippedInADay { good, .. } => names.push(good),
+                AchievementCondition::StockpileAll { resources, .. } => {
+                    need(!resources.is_empty(), format!("{w}: stockpile_all with no resources"));
+                    names.extend(resources);
+                }
+                _ => {}
+            }
+            for r in names {
                 need(res(r), format!("{w}: unknown resource {r:?}"));
             }
-            match &a.reward {
-                AchievementReward::Modifier { key, .. } => need(modifier(key), format!("{w}: unknown modifier")),
-                AchievementReward::BonusBuildings { building, .. } => {
-                    need(bld(building), format!("{w}: unknown building"))
+        }
+        let order: Vec<&str> = self.achievements.iter().map(|a| a.row.as_str()).collect();
+        let mut seen_rows: Vec<&str> = Vec::new();
+        for r in order {
+            if seen_rows.last() != Some(&r) {
+                need(!seen_rows.contains(&r), format!("achievement row {r:?}: its entries are not together"));
+                seen_rows.push(r);
+            }
+        }
+        for row in &self.achievement_rows {
+            let w = format!("achievement row {:?}", row.id);
+            need(row.reveal.ids_ok(self), format!("{w}: bad reveal"));
+            need(self.achievements.iter().any(|a| a.row == row.id), format!("{w}: no entries"));
+            match &row.reward {
+                AchievementReward::Modifier { key, value } => {
+                    need(modifier(key) && *value > Fx::ZERO, format!("{w}: unknown modifier or a value not above 0"))
                 }
+                AchievementReward::TalentPoints { count } => need(*count > 0, format!("{w}: no talent points")),
+                AchievementReward::CreditsPerDay { amount } => need(*amount > Fx::ZERO, format!("{w}: no credits")),
+                AchievementReward::AutoResearch => {}
             }
         }
         // Every flag a building or project waits on is set by something.

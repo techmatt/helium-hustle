@@ -59,8 +59,8 @@ propellant can run out partway through.
 4. Raises the good's launch saturation and adds the payout to its burst-target revenue
    ([demand.md](demand.md)). Demand moves at the next day's update, so every launch of a good
    in one day pays the same demand.
-5. Checks the shipment achievements: payout, shipments this run, and demand at launch
-   ([achievements.md](achievements.md)).
+5. Checks the achievements: this launch's payout and demand, then every other condition
+   (cargo shipped today, shipments this run; [achievements.md](achievements.md)).
 
 **Cooldown.** At the end of each day's commands (after projects drain), every pad's cooldown
 drops by 1, stopping at 0. A pad launched by a program can launch again `launch_cooldown` days
@@ -129,8 +129,8 @@ carrying 20 titanium) and 1.3 Full Load (a full pad of He-3) teach.
 <!-- /params -->
 
 Modifiers read ([README.md](README.md)): `launch_fuel_mult`, `driver_energy_mult` (271),
-`cargo_capacity_mult` (Bulk Shipper achievement),
-`shipment_credit_mult` (First Profit achievement; side quest 1.a Big Launch's ×1.1, live
+`cargo_capacity_mult` (Earth Tech's Heavy Lift),
+`shipment_credit_mult` (side quest 1.a Big Launch's ×1.1, live
 while it is completed; the Cortex's placeholder talents, [cortex.md](cortex.md)).
 
 ## Content

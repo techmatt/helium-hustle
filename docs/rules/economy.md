@@ -94,7 +94,7 @@ reaches zero and drops out. The view's `breakdown` lists both per resource, sour
 
 **New run:** resources from `starting_resources` (energy 20 of its 100 cap: the bar climbs
 from near-empty), buildings from `starting_buildings` (owned
-and active, no land taken), then run-start bonus buildings from projects and achievements
+and active, no land taken), then run-start bonus buildings from projects
 ([career.md](career.md)).
 
 ## Actions

@@ -127,7 +127,7 @@ pub fn grant_flags_due(g: &mut GameState) {
     }
 }
 
-fn shows(g: &GameState, v: &Visibility) -> bool {
+pub(crate) fn shows(g: &GameState, v: &Visibility) -> bool {
     match v {
         Visibility::Always => true,
         Visibility::Never => false,

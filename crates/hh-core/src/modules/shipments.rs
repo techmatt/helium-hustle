@@ -316,9 +316,14 @@ fn record_launch(r: &Rules, g: &mut GameState, src: &str, good: &str, cargo: Fx,
     *best = (*best).max(cargo);
     let sent = g.run.stats.shipped.entry(good.to_string()).or_insert(Fx::ZERO);
     *sent = sent.saturating_add(cargo);
+    let today = g.run.today.shipped.entry(good.to_string()).or_insert(Fx::ZERO);
+    *today = today.saturating_add(cargo);
+    if src == MASS_DRIVER {
+        g.run.stats.driver_cargo = g.run.stats.driver_cargo.saturating_add(cargo);
+    }
     g.activity("shipment", good, Some(pay), Some(cargo));
     super::demand::on_launch(r, g, good, pay);
-    super::achievements::on_shipment(g, pay, demand);
+    super::achievements::on_shipment(r, g, pay, demand);
 }
 
 /// Energy one Mass Driver launch draws now: `driver_energy` × `driver_energy_mult` (271).

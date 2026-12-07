@@ -122,7 +122,7 @@
         "rank_base_score": "38.5",
         "rank_growth": "1.5",
         "rank_figures": 2,
-        "max_rank": 99,
+        "max_rank": 1000,
         "fund_push": "1",
         "fund_cross_penalty": "0.5",
         "rank_multiplier": "1.1",
@@ -131,7 +131,7 @@
       }
     },
     "events": { "variant": "arc1", "params": { "activity_kept": 50 } },
-    "achievements": { "variant": "arc1", "params": {} },
+    "achievements": { "variant": "grid", "params": { "row_missing_allowed": 1, "reveal_after": 4 } },
     "career": {
       "variant": "arc1",
       "params": {

@@ -34,6 +34,7 @@ pub(crate) const FILES: &[(&str, &str)] = &[
     ("events.json", include_str!("../../../content/events.json")),
     ("projects.json", include_str!("../../../content/projects.json")),
     ("achievements.json", include_str!("../../../content/achievements.json")),
+    ("achievement_rows.json", include_str!("../../../content/achievement_rows.json")),
     ("rivals.json", include_str!("../../../content/rivals.json")),
     ("nav.json", include_str!("../../../content/nav.json")),
     ("earth_tech.json", include_str!("../../../content/earth_tech.json")),
@@ -121,6 +122,8 @@ pub const MODIFIER_KEYS: &[&str] = &[
     "ice_extractor_output_mult",
     "land_gain_mult",
     "gap_days_mult",
+    // 282: the achievements grid's row 1 reward, every Fund's push to its own axis.
+    "ideology_gain_mult",
 ];
 
 /// The ideology axes buildings, commands and projects may name; rules name one by its
@@ -988,29 +991,102 @@ pub struct Project {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum AchievementCondition {
+    /// Day: today's production of `resource` (before caps).
     ProducedInADay { resource: String, at_least: Fx },
-    Stockpile { resource: String, at_least: Fx },
+    /// Day: today's use of `resource`, strictly more than `more_than`.
     ConsumedInADay { resource: String, more_than: Fx },
+    /// Day: cargo of `good` launched today (pads and the Mass Driver).
+    ShippedInADay { good: String, at_least: Fx },
+    /// At a launch: this launch paid at least `at_least` credits.
     ShipmentRevenue { at_least: Fx },
-    ShipmentsThisRun { at_least: u32 },
+    /// At a launch: the good's demand just before it, strictly above `more_than`.
     ShipmentDemand { more_than: Fx },
+    /// Run: shipments this run.
+    ShipmentsThisRun { at_least: u32 },
+    /// Run: the run has lasted `days` days.
+    RunDays { days: u64 },
+    /// Run: buildings owned (bonus copies included) on or before the run's day `by_day`.
+    BuildingsByDay { at_least: u32, by_day: u64 },
+    /// Run: `resource` on hand on or before the run's day `by_day` (`by_day` absent: any day).
+    Stockpile {
+        resource: String,
+        at_least: Fx,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        by_day: Option<u64>,
+    },
+    /// Run: every one of `resources` on hand at once.
+    StockpileAll { resources: Vec<String>, at_least: Fx },
+    /// Run: `resource` made this run (before caps), on or before the run's day `by_day`.
+    ProducedInRun {
+        resource: String,
+        at_least: Fx,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        by_day: Option<u64>,
+    },
+    /// Run: boredom Dream relieved this run.
+    DreamReliefInRun { at_least: Fx },
+    /// Run: cargo the Mass Driver launched this run.
+    DriverCargoInRun { at_least: Fx },
+    /// Run: at least `axes` ideology axes at rank `rank` or more now.
+    IdeologyRank { rank: i64, axes: u32 },
+    /// Timeline: credits made this timeline.
+    CreditsInTimeline { at_least: Fx },
+    /// Timeline: Earth's fleet strength estimate now.
+    FleetStrength { at_least: Fx },
+    /// Timeline: shipyard output (Earth production's ship points a year, before the alert level).
+    ShipyardOutput { at_least: Fx },
+    /// Timeline: `tracks` Earth Tech tracks have reached their last row.
+    EarthTechFinal { tracks: u32 },
+    /// Timeline: every Earth Tech track has reached `rows` rows by the end of `by_year`.
+    EarthTechRowsByYear { rows: u32, by_year: i64 },
+    /// At an arrival wave: wave `wave` met with Earth's fleet strength at least `at_least`.
+    WaveMetWithStrength { wave: u32, at_least: Fx },
+    /// At an arrival wave: wave `wave` won by a fleet whose ships, as they met wave 1, cost
+    /// at most `cost_at_most` ship points.
+    WaveWonUnderCost { wave: u32, cost_at_most: Fx },
 }
 
+/// What a row pays while it counts as complete (282): live from then on, in every run and
+/// timeline.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum AchievementReward {
     Modifier { key: String, value: Fx },
-    BonusBuildings { building: String, count: u32 },
+    /// Research may be flagged to complete on its own once science permits.
+    AutoResearch,
+    /// Talent points on top of those the Insight held earns.
+    TalentPoints { count: u32 },
+    /// Credits made each day (the Cortex's step, after the buildings).
+    CreditsPerDay { amount: Fx },
 }
 
+/// One entry of the achievements grid (282): earned once a career, by its condition.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Achievement {
     pub id: String,
     pub name: String,
-    pub category: String,
+    /// Its row's id (`achievement_rows.json`).
+    pub row: String,
     pub description: String,
     pub condition: AchievementCondition,
+    /// The fixed program challenge: it holds only in a run whose programs stayed fixed
+    /// (`achievements::program_fixed`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub fixed_program: bool,
+}
+
+/// A row of the achievements grid: its reward, paid once all but `row_missing_allowed` of
+/// its entries are earned.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AchievementRow {
+    pub id: String,
+    pub name: String,
+    /// The stage it belongs to (display: "Act 1").
+    pub stage: String,
+    /// The row shows once the player reaches its stage (or by its entries: achievements.md).
+    pub reveal: Visibility,
     pub reward: AchievementReward,
     pub reward_description: String,
 }
@@ -1089,7 +1165,10 @@ pub struct Content {
     pub research: Vec<Research>,
     pub events: Vec<Event>,
     pub projects: Vec<Project>,
+    /// The grid's entries, each row's in display order (282).
     pub achievements: Vec<Achievement>,
+    /// The grid's rows, in order.
+    pub achievement_rows: Vec<AchievementRow>,
     pub rivals: Vec<Rival>,
     pub nav: Vec<NavTile>,
     /// Earth Tech's upgrades, each track's in ascending row (`check`).
@@ -1149,6 +1228,7 @@ impl Content {
             events: parse("events.json")?,
             projects: parse("projects.json")?,
             achievements: parse("achievements.json")?,
+            achievement_rows: parse("achievement_rows.json")?,
             rivals: parse("rivals.json")?,
             nav: parse("nav.json")?,
             earth_tech: parse("earth_tech.json")?,
@@ -1297,6 +1377,10 @@ impl Content {
 
     pub fn achievement(&self, id: &str) -> Option<&Achievement> {
         self.achievements.iter().find(|a| a.id == id)
+    }
+
+    pub fn achievement_row(&self, id: &str) -> Option<&AchievementRow> {
+        self.achievement_rows.iter().find(|a| a.id == id)
     }
 
     /// Buildings an event's `enable_building` gates: buyable only once enabled this run.

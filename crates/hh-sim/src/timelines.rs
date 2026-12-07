@@ -17,7 +17,7 @@ use crate::career::{drive, Watch};
 use crate::{agents, live, load_config, usage, Fail, BASELINE};
 
 pub const USAGE: &str = "\
-  hh-sim timelines [--seed S] [--timelines N] [--player casual|medium|skilled|expert] [--ideology AXIS|none]
+  hh-sim timelines [--seed S] [--timelines N] [--player casual|medium|skilled|expert] [--ideology AXIS|none] [--spec SPEC]
                    [--max-ticks T] [--config F] [--json] [--earth-tech PERCENT,PG[,TRACK+TRACK]] [--knobs k=v,...]
                                                    a career from a new game through N timelines (default 3): each fall's
                                                    calendar, runs, credits, investment, arrival battle and the records after;
@@ -132,6 +132,10 @@ pub struct Career {
     pub year_2140: Option<(u64, u32)>,
     pub ticks: u64,
     pub wall_s: f64,
+    /// 282: the achievement entries earned, in order.
+    pub achievements: Vec<Earned>,
+    /// 282: each entry's best standing in each timeline (0: Act 1), for calibration.
+    pub bests: Vec<(String, u32, Fx)>,
 }
 
 struct Falls {
@@ -161,6 +165,22 @@ struct Falls {
     /// and next copy's price (credits alone, and [`worth`]) at the look's start.
     spent: BTreeMap<String, Spent>,
     priced: BTreeMap<String, (u32, Fx, Fx)>,
+    /// 282: each achievement entry as the career earned it.
+    earned: Vec<Earned>,
+    /// 282: each entry's best standing by timeline (0: Act 1).
+    bests: BTreeMap<(String, u32), Fx>,
+}
+
+/// An achievement entry earned (282's calibration read): when, by tick, timeline (0 before
+/// the reveal: Act 1), run and the run's day, and the calendar year (none in Act 1).
+#[derive(Debug, Clone, Serialize)]
+pub struct Earned {
+    pub id: String,
+    pub tick: u64,
+    pub timeline: u32,
+    pub run: u32,
+    pub day: u64,
+    pub year: Option<i64>,
 }
 
 /// One building's purchases over a timeline (277's balance read): copies bought, the
@@ -336,6 +356,54 @@ impl Watch for Falls {
                 self.spent.clear();
             }
         }
+        // 282's calibration: each entry's best standing by timeline (0: Act 1), its
+        // scope's count at the tick's end; a launch's pay is the run's best launch.
+        let tl = g.saga.timeline.as_ref().map_or(0, |t| t.number);
+        for a in &hh_core::content::content().achievements {
+            use hh_core::content::AchievementCondition as C;
+            let v = match &a.condition {
+                C::ShipmentRevenue { .. } => Some(g.run.stats.best_launch),
+                // A good shipped today: its demand is the day's (set at step 4), the launches'.
+                C::ShipmentDemand { .. } => g
+                    .run
+                    .today
+                    .shipped
+                    .keys()
+                    .filter_map(|k| g.run.markets.get(k).map(|m| m.demand))
+                    .max(),
+                // The cost of the fleet that met wave 1, once it has.
+                C::WaveWonUnderCost { .. } => g
+                    .saga
+                    .timeline
+                    .as_ref()
+                    .and_then(|t| t.battle.fights.first())
+                    .map(|f| hh_core::modules::achievements::fleet_cost(&f.start.ships)),
+                c => hh_core::modules::achievements::standing(r, g, c)
+                    .filter(|_| hh_core::modules::achievements::window_open(r, g, c))
+                    .map(|s| s.0),
+            };
+            if let Some(v) = v {
+                let best = self.bests.entry((a.id.clone(), tl)).or_insert(v);
+                *best = (*best).max(v);
+                // A fixed program challenge's own count: only in a run still fixed.
+                if a.fixed_program && hh_core::modules::achievements::program_fixed(g) {
+                    let best = self.bests.entry((format!("{}(fixed)", a.id), tl)).or_insert(v);
+                    *best = (*best).max(v);
+                }
+            }
+        }
+        for id in &g.career.achievements {
+            if !self.earned.iter().any(|e| &e.id == id) {
+                self.earned.push(Earned {
+                    id: id.clone(),
+                    tick: g.tick,
+                    timeline: g.saga.timeline.as_ref().map_or(0, |t| t.number),
+                    run: g.career.run_number,
+                    day: g.run.day,
+                    year: hh_core::modules::timeline::year(r, g),
+                });
+            }
+        }
         if self.year_2140.is_none() {
             if let (Some(y), Some(t)) = (hh_core::modules::timeline::year(r, g), g.saga.timeline.as_ref()) {
                 if y >= 2140 {
@@ -434,13 +502,24 @@ pub fn career_sending(
         just_fell: false,
         spent: BTreeMap::new(),
         priced: BTreeMap::new(),
+        earned: Vec::new(),
+        bests: BTreeMap::new(),
     };
     drive(&mut s, agent.as_mut(), max_ticks, &mut w)?;
     #[cfg(not(target_arch = "wasm32"))]
     let wall_s = start.elapsed().as_secs_f64();
     #[cfg(target_arch = "wasm32")]
     let wall_s = 0.0;
-    Ok(Career { seed, agent: spec.into(), falls: w.falls, year_2140: w.year_2140, ticks: s.state.tick, wall_s })
+    Ok(Career {
+        seed,
+        agent: spec.into(),
+        falls: w.falls,
+        year_2140: w.year_2140,
+        ticks: s.state.tick,
+        wall_s,
+        achievements: w.earned,
+        bests: w.bests.into_iter().map(|((id, t), v)| (id, t, v)).collect(),
+    })
 }
 
 pub fn run(args: &[String]) -> Result<String, Fail> {
@@ -448,6 +527,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     let (mut player, mut ideology) = ("skilled".to_string(), "none".to_string());
     let (mut config, mut json) = (BASELINE.to_string(), false);
     let (mut send, mut knobs) = (None, None);
+    let mut spec_given: Option<String> = None;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{a} needs a value")));
@@ -457,6 +537,9 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             "--timelines" => want = num(val()?)? as u32,
             "--max-ticks" => max_ticks = num(val()?)?,
             "--player" => player = val()?,
+            // 282: any agents spec (`handsoff`, the fixed program estimate), in place of
+            // --player and --ideology.
+            "--spec" => spec_given = Some(val()?),
             "--ideology" => ideology = val()?,
             "--config" => config = val()?,
             "--json" => json = true,
@@ -486,7 +569,10 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             return usage(format!("--earth-tech: PERCENT must be a multiple of {step}, 0 to 100, not {p}"));
         }
     }
-    let mut spec = live::spec(&player, &ideology).map_err(Fail::Usage)?;
+    let mut spec = match spec_given {
+        Some(s) => s,
+        None => live::spec(&player, &ideology).map_err(Fail::Usage)?,
+    };
     if send.is_some() && spec.starts_with("generalist") {
         // The sending player saves for the Proving Grounds Charter first (248), and leaves
         // the funnel and ticks to `--earth-tech` (`et=0`, 272: it sets its own otherwise).
@@ -627,6 +713,29 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     }
     if (c.falls.len() as u32) < want {
         let _ = writeln!(t, "stopped after {} of {want} timelines (max ticks {max_ticks})", c.falls.len());
+    }
+    // 282: achievement entries by when they were earned (timeline 0: Act 1).
+    let earned: Vec<String> = c
+        .achievements
+        .iter()
+        .map(|e| match e.year {
+            Some(y) => format!("{} t{} r{} {y}", e.id, e.timeline, e.run),
+            None => format!("{} act1 r{} d{}", e.id, e.run, e.day),
+        })
+        .collect();
+    let _ = writeln!(t, "achievements: {}", if earned.is_empty() { "none".to_string() } else { earned.join(", ") });
+    for a in &hh_core::content::content().achievements {
+        for id in [a.id.clone(), format!("{}(fixed)", a.id)] {
+            let by: Vec<String> = c
+                .bests
+                .iter()
+                .filter(|(x, _, _)| x == &id)
+                .map(|(_, tl, v)| format!("t{tl} {}", v.round_to(Fx::from_f64(0.01))))
+                .collect();
+            if !by.is_empty() {
+                let _ = writeln!(t, "  best {id}: {}", by.join(", "));
+            }
+        }
     }
     Ok(t)
 }

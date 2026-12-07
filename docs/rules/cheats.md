@@ -61,8 +61,8 @@ play goes on from where it stands. It is no accelerator. While it is on:
   `retire` line, so no autoplayer's stale-run retirement either).
 - **Nothing counts toward records:** the timeline's credits earned, Fund investment (its
   records) and launches (shipyard output, [production.md](production.md)) don't grow, nor the best ideology ranks and scores (they track again once it is
-  off: quests and projects read them). A run with any Sandbox day earns no achievement and
-  sets no best-run record (best run days, credits and shipments, peak power;
+  off: quests and projects read them). A run with any Sandbox day sets no best-run record (best run days, credits and shipments, peak power;
   `cheat::sandboxed`), even after it is switched off; its lifetime totals still count.
+  Achievements count in Sandbox (Matt, Dec 7; 282: cheats and the Sandbox run count).
 
 The bottom bar shows a SANDBOX tag while it is on, with Cheats on or off.

@@ -58,7 +58,7 @@ Three columns, a status bar:
   short of fuel. Stats: a Boredom section (by source, then per day), then every other resource's
   breakdown. Story (`Story.tsx`): the quest archive, a spine of main-story beats under
   painted act bands, side quests off it (docs/rulings/story-ui.md, *Story cards*);
-  Achievements: badges by category. Acts 3 and 4 (`Saga.tsx`, DRAFT; `docs/arc.md`):
+  Achievements: the grid (282), rows of six with each entry's progress and each row's reward. Acts 3 and 4 (`Saga.tsx`, DRAFT; `docs/arc.md`):
   Meta, Vault, Dyson (the outcome, once won).
 - **Right** (`Right.tsx`): the main quest in its own top slot; program tabs A to E (each
   the engine's status light, and a ⚙ count with processors: "B ⚙1") with processors −/+,

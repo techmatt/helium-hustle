@@ -102,6 +102,7 @@ impl Rules {
         programs::run(self, g);
         economy::resolve(self, g, free_energy);
         cortex::day(self, g);
+        achievements::day(self, g);
         projects::drain(self, g);
         shipments::driver_day(self, g);
         shipments::tick(g);
@@ -117,7 +118,8 @@ impl Rules {
         programs::note_day_net(g, &start);
         economy::clamp(self, g);
         events::check(self, g);
-        achievements::check(g);
+        achievements::auto_research(self, g);
+        achievements::check(self, g);
         if !sandbox {
             ideology::track(self, g);
         }
@@ -175,7 +177,12 @@ impl Rules {
             Action::CortexRespec => cortex::respec(&mut h),
             Action::SaveCortex { loadout } => cortex::save_setup(&mut h, *loadout),
             Action::LoadCortex { loadout } => cortex::load_setup(self, &mut h, *loadout),
+            Action::SetAutoResearch { research, on } => achievements::set_auto(self, &mut h, research, *on),
         }?;
+        // 282: the fixed program challenge (achievements.md).
+        if achievements::touches_program(a, h.run.day) {
+            h.run.program_touched = true;
+        }
         if !matches!(a, Action::Cheat { .. }) {
             h.run.last_order = Some(h.run.day);
         }

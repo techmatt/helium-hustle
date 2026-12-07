@@ -165,6 +165,7 @@ fn the_view_lists_each_ideology_effect_in_force_and_only_what_was_seen() {
 #[test]
 fn every_rule_reading_an_ideology_rank_is_accounted_for_in_details() {
     const READERS: &[(&str, &str)] = &[
+        ("achievements.rs", "none: the rank entries' conditions (their cards say the rank, 282)"),
         ("attention.rs", "none: a Cortex talent's (Patriotic cover), told on its Cortex node (266)"),
         ("boredom.rs", "cap: the Dome's boredom cap"),
         ("career.rs", "none: records the best ranks"),
