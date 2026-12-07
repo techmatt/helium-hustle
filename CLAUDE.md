@@ -112,6 +112,9 @@ Locked by Matt: changing any of these is his decision, not an implementation det
 ## Report
 
 Write the report to the path conductor's preamble gives, starting with the header it specifies.
+Each header value is exactly as the preamble lists it: `status:` is the one word `done`,
+`partial` or `red`, nothing after it (271's `status: done; committed ...` was read as red and
+stopped the queue for four hours); the commit and revision go in the body.
 
 - Soft target about 60 lines: findings, decisions and surprises only, no process narration.
   Long tables go in the item's results folder, linked.
