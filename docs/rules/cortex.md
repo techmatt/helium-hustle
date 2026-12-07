@@ -14,7 +14,9 @@ the Introspect command and the Cortex for every later run and timeline (258). Th
 
 **Introspect** is a command, so it runs only as a program line: one processor step, an
 energy cost, a small Insight yield (its content row). Its rate is how many processors' steps
-point at it, so it competes with every other line. What it makes is × `insight_yield_mult`
+point at it, so it competes with every other line. A completed AI Consciousness Act (283,
+Humanist's rank-5 project) adds circuits to its cost and a small boredom relief, and its
+`insight_yield_mult` ×1.25 raises the yield. What it makes is × `insight_yield_mult`
 (on the yield only, never its cost: `programs::flows`), whose sources are the talents' and
 **Humanist**: × (1 + `humanist_yield_per_rank` × the positive Humanist rank).
 

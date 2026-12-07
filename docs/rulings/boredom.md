@@ -34,9 +34,10 @@ The game's other rulings are in [game.md](game.md); the rules themselves in
   should be somewhat easier, since unskilled players would find the old thresholds too hard
   now that only Fund moves ideology: `rank_base_score` 55 → 38.5, so 39 / 96 / 180 / 310 /
   510 (were 55 / 140 / 260 / 450 / 730). Rank-5 quests (1.5, 1.d) keep their wording.
-- **AI Consciousness Act (Matt, 2026-11-27; 131).** Its one boredom entry is Cloud Compute
-  ×1.5; the Load Pads and Disrupt Speculators entries are gone. *Default (163, 191):* ×1.5
-  of the command's own boredom as it stands.
+- **AI Consciousness Act (Matt, Dec 7; 283, replacing 131's Cloud Compute ×1.5 and
+  growth ×0.85).** Humanist's rank-5 project: once completed, Introspect gives more Insight,
+  relieves a little boredom, and each Introspect also costs a few circuits (introspection
+  wears hardware). *Default (283):* Insight ×1.25, −0.1 boredom and 0.5 circuits an Introspect.
 - **Sell Cloud Compute's boredom (Matt, 2026-12-01; 191, raising 163's 0.3).** +0.5 an
   execution: its deterrent is boredom, pushing the player toward boredom-free income.
 - **No special case before Burnout (Matt, 2026-12-01; 191).** A command's flat boredom
@@ -70,6 +71,19 @@ The game's other rulings are in [game.md](game.md); the rules themselves in
   bought copy refunds half of it (Matt: share 0.5, every resource), not of today's price, so
   rank swings can't be farmed. Land is refunded as before; free copies refund nothing. Not
   shown in the UI.
-- **Major ranks (2026-11-21).** Ideology rank 5 is a major rank (probably 10, 15 and 20 too)
-  bringing a discrete major change; the ranks between raise the modifier. Nationalist's
-  major effect is empty, open for Matt (162: burst cancellation removed, never approved).
+- **Milestones (Matt, Dec 7; 283, replacing 2026-11-21's major ranks).** Milestones at 5 /
+  10 / 15 / 20 per axis, each giving exactly one thing; the per-rank ×1.1 stays, valuable on
+  its own. Rank 10 is an Act 2 goal, 15 possible but not required, 20+ end-game. Rank 5: a
+  timeline project (opens at best rank 5 this timeline, funds at floor(5/2) = 2): Humanist
+  the AI Consciousness Act, Nationalist one selling excess power (the Lunar Power Exchange:
+  energy past the cap at the day's end sells at a modest rate, no boredom, well below Sell
+  Cloud Compute's per energy), Rationalist the Universal Research Archive (each run starts
+  owning the timeline's research, Matt's answer to 283's question 1; priced high in science,
+  circuits and credits, a real investment from a timeline-3 start, not calibrated on
+  timeline 1). Rank 10: a strong passive while the current rank is at least 10 (Humanist
+  Dream −50% He-3, Rationalist every Earth Tech gain +20%, Nationalist Shipyard output +20%).
+  Ranks 15 and 20 undesigned, UI slots only. The rank-5 "major effects" are gone (Humanist's
+  Dream without He-3). The Ideologies card shows each axis's milestones, "??" until reached;
+  once reached a milestone stays revealed in every later timeline (its own career-wide
+  record). Nationalist's per-rank alert level is lowered so it matters to the fleet without
+  deciding it alone.

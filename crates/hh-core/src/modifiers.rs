@@ -2,7 +2,7 @@
 //! modifier key's value is the product of every live source naming it
 //! (earned achievements, completed quests' `modifier` unlocks, completed
 //! projects, research done this run, held Earth Tech upgrades, career bonuses, Cortex
-//! talents, Humanist ranks), 1 with none.
+//! talents, Humanist ranks, ideology milestone passives), 1 with none.
 //! Derived on demand, never stored, so it can't go stale.
 
 use std::collections::BTreeMap;
@@ -93,6 +93,8 @@ pub enum Source {
     Cortex(&'static str),
     /// Insight yield from positive Humanist ranks.
     Humanist,
+    /// An axis's milestone passive (283: on while its rank is at least `passive_rank`).
+    Ideology(&'static str),
 }
 
 impl Source {
@@ -125,6 +127,11 @@ impl Source {
             Source::Career => "Career peak power".to_string(),
             Source::Cortex(id) => format!("{} (Cortex)", crate::modules::cortex::talent_name(id)),
             Source::Humanist => "Humanist ranks".to_string(),
+            Source::Ideology(axis) => {
+                let mut ch = axis.chars();
+                let name: String = ch.next().map_or(String::new(), |f| f.to_uppercase().chain(ch).collect());
+                format!("{name} milestone passive")
+            }
         }
     }
 }
@@ -187,6 +194,7 @@ fn each_source(r: &Rules, g: &GameState, key: &str, mut f: impl FnMut(Source, Fx
     if key == crate::modules::cortex::YIELD_KEY {
         f(Source::Humanist, crate::modules::cortex::humanist_factor(r, g));
     }
+    crate::modules::ideology::passive_sources(r, g, key, |a, x| f(Source::Ideology(a), x));
     if key == "buy_power_mult" {
         f(Source::Career, crate::modules::career::buy_power_mult(r, g));
     }

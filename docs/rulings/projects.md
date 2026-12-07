@@ -71,8 +71,8 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   circuits at least twice the largest Act 1 circuit cost, or a clearly major amount if no
   other Act 1 project uses circuits." *Default (178), Matt to confirm:* an act's other
   projects are every non-capstone project a player can open in that act, the rank-5 ideology
-  projects included (1.5 opens them), which puts science at 3,000 (Research Archive's 1,500)
-  and circuits at 2,000 (AI Consciousness Act's 1,000).
+  projects included (1.5 opens them), so science and circuits at twice the Universal
+  Research Archive's (283's price, the largest of each).
 - **Bonus stacking (2026-11-21).** Bonuses from one source add; separate
   sources multiply. Exponential stacking only for a few named exceptions (Paradigms, late
   techs, the catastrophic-success tech); repeatable projects are rare exceptions.

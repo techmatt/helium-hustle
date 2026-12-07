@@ -51,8 +51,8 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
   `T.super_arrival_days`; never below `t0 + 1`. Nothing else moves `A`. **Draft.**
 - **A temporal reset** (a timeline's end: a fall or a win) sets the clocks as the table says: the
   `Career` state restarts at run 1, so retirements, career days, gap days and the longest run
-  (so boredom resilience) go, and `timeline` projects with them (so the AI Consciousness Act's
-  multiplier; a super timeline keeps them), and the timeline's Earth Tech (Boredom
+  (so boredom resilience) go, and `timeline` projects with them (a super timeline keeps
+  them), and the timeline's Earth Tech (Boredom
   Dampers among its upgrades) ends, and the Cortex's setup with them (its boredom talents). Flags (Burnout's among them: boredom grows from day 0), seen events (so
   voluntary retirement stays legal), quests, the library, `forever` projects and `forever`
   Earth Tech upgrades stay (timeline.md, earth_tech.md). **Draft.**
@@ -136,7 +136,7 @@ multiplies the relief needed by `e^(L0 / days_per_year)`. Near `k = 1` solve the
 
 **A rate multiplier `μ`** is the product of: research bought this run (`boredom_rate_multiplier`,
 `content/research.json`: Stress Tolerance, per run); completed projects' `base_rate_mult`
-(`content/projects.json`: the AI Consciousness Act, per timeline); the `boredom_growth_mult`
+(`content/projects.json`: none below 1 since 283, per timeline); the `boredom_growth_mult`
 modifier (no Earth Tech row since 271's grid; the Cortex's active talents, kept across retirements, a removal
 holding until the next one, and wiped by a fall, cortex.md); and resilience,
 `C.boredom_resilience_base ^ (best_run_days / C.boredom_resilience_period)`. It scales every

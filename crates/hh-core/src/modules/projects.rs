@@ -347,6 +347,43 @@ pub fn grant_starting_research(g: &mut GameState) {
     }
 }
 
+/// Completed projects' `command_costs` on `command` (283), summed by resource: each
+/// execution's extra price.
+pub fn command_costs(g: &GameState, command: &str) -> Vec<(String, Fx)> {
+    let mut out: Vec<(String, Fx)> = Vec::new();
+    for r in live_rewards(g) {
+        if let ProjectReward::CommandCosts { command: c, costs } = r {
+            if c == command {
+                out.extend(costs.iter().map(|(res, &v)| (res.clone(), v)));
+            }
+        }
+    }
+    out
+}
+
+/// Completed projects' `sell_excess` rewards (283), content order: (project, resource,
+/// credits a unit past its cap).
+pub fn sell_excess(g: &GameState) -> Vec<(&'static str, &'static str, Fx)> {
+    let mut out = Vec::new();
+    for p in &content().projects {
+        if completions(g, p) == 0 {
+            continue;
+        }
+        for r in &p.rewards {
+            if let ProjectReward::SellExcess { resource, credits } = r {
+                out.push((p.id.as_str(), resource.as_str(), *credits));
+            }
+        }
+    }
+    out
+}
+
+/// A completed project's `keep_research` holds (283): each run starts owning every research
+/// the career bought this timeline.
+pub fn keeps_research(g: &GameState) -> bool {
+    live_rewards(g).any(|r| matches!(r, ProjectReward::KeepResearch))
+}
+
 /// Resources added at the start of every run from completed projects' `starting_resources`
 /// (271), once each (a project done for good has one completion).
 pub fn starting_resources(g: &GameState) -> Vec<(String, Fx)> {

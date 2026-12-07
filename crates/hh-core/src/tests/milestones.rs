@@ -1,0 +1,145 @@
+//! Ideology milestones (283): the rank-10 passives, the career-wide record behind the
+//! Ideologies card's slots, the rank-5 projects' new rewards and the Microwave Receiver's gate.
+
+use super::{f, revealed, rules, set, set_rank};
+use crate::content::content;
+use crate::modifiers::modifier;
+use crate::modules::{economy, ideology, projects};
+use crate::Fx;
+
+#[test]
+fn a_rank_10_passive_holds_only_while_the_rank_does() {
+    let r = rules();
+    let mut g = r.new_game(1);
+    let cases = [
+        ("humanist", "dream_he3_mult", "0.5"),
+        ("nationalist", "earth_production_mult", "1.2"),
+        ("rationalist", "earth_tech_gain_mult", "1.2"),
+    ];
+    for (axis, key, v) in cases {
+        set_rank(&r, &mut g, axis, 9);
+        assert_eq!(modifier(&r, &g, key), Fx::ONE, "{axis} rank 9: off");
+        set_rank(&r, &mut g, axis, 10);
+        assert_eq!(modifier(&r, &g, key), f(v), "{axis} rank 10: on");
+        set_rank(&r, &mut g, axis, 14);
+        assert_eq!(modifier(&r, &g, key), f(v), "{axis} rank 14: still on, not stacked");
+        set_rank(&r, &mut g, axis, 0);
+    }
+    // Rank 5 no longer frees Dream from Helium-3 (283: one thing per milestone); rank 10
+    // halves it, before the reveal and with no Cortex talent too (the review's find).
+    set_rank(&r, &mut g, "humanist", 5);
+    let dream = content().command("dream").unwrap();
+    let (costs, _) = crate::modules::programs::flows(&r, &g, dream);
+    assert_eq!(costs.get("he3"), dream.costs.get("he3"));
+    set_rank(&r, &mut g, "humanist", 10);
+    assert!(g.saga.timeline.is_none() && g.career.cortex.is_empty());
+    let (costs, _) = crate::modules::programs::flows(&r, &g, dream);
+    assert_eq!(costs["he3"], dream.costs["he3"] * f("0.5"));
+}
+
+#[test]
+fn every_earth_tech_gain_takes_the_rationalist_passive() {
+    let r = rules();
+    let mut g = revealed(&r, 1);
+    let before = crate::modules::earth_tech::gain_mult(&r, &g, "industry");
+    set_rank(&r, &mut g, "rationalist", 10);
+    for t in ["industry", "space", "society", "fringe"] {
+        assert_eq!(crate::modules::earth_tech::gain_mult(&r, &g, t), before * f("1.2"), "{t}");
+    }
+}
+
+#[test]
+fn a_milestone_reached_stays_revealed_after_the_rank_falls_and_the_timeline_ends() {
+    let r = rules();
+    let mut g = revealed(&r, 1);
+    let slots = |g: &crate::GameState| {
+        let v = r.view(g);
+        let a = v.ideology.iter().find(|a| a.axis == "nationalist").unwrap();
+        a.milestones.iter().map(|m| (m.rank, m.revealed, m.on, m.text.is_some())).collect::<Vec<_>>()
+    };
+    assert_eq!(
+        slots(&g),
+        [(5, false, false, false), (10, false, false, false), (15, false, false, false), (20, false, false, false)]
+    );
+    set_rank(&r, &mut g, "nationalist", 10);
+    r.advance(&mut g, 1);
+    assert_eq!(ideology::record(&g, "nationalist"), 10);
+    assert_eq!(
+        slots(&g),
+        [(5, true, true, true), (10, true, true, true), (15, false, false, false), (20, false, false, false)]
+    );
+    let v = r.view(&g);
+    let a = v.ideology.iter().find(|a| a.axis == "nationalist").unwrap();
+    assert_eq!(a.milestones[0].text.as_deref(), Some("Opens the Lunar Power Exchange project"));
+    assert_eq!(a.milestones[1].text.as_deref(), Some("Shipyard output ×1.2 while rank 10 or more"));
+    set_rank(&r, &mut g, "nationalist", 3);
+    super::reach_arrival(&r, &mut g);
+    assert!(g.career.max_ideology_ranks.values().all(|&n| n == 0), "the career's bests clear");
+    assert_eq!(slots(&g)[..2], [(5, true, false, true), (10, true, false, true)], "the record stays");
+}
+
+#[test]
+fn the_microwave_receiver_opens_with_earth_grid_expansion_not_a_rank() {
+    let r = rules();
+    let mut g = r.new_game(1);
+    let receiver = content().building("microwave_receiver").unwrap();
+    set_rank(&r, &mut g, "nationalist", 12);
+    projects::mark_completed(&mut g, "power_exchange");
+    assert!(!economy::requirement_met(&g, &receiver.requires));
+    projects::mark_completed(&mut g, "earth_grid_expansion");
+    assert!(economy::requirement_met(&g, &receiver.requires));
+}
+
+#[test]
+fn the_ai_consciousness_act_makes_introspect_richer_calmer_and_dearer() {
+    let r = rules();
+    let mut g = r.new_game(1);
+    let intro = content().command("introspect").unwrap();
+    let (c0, p0) = crate::modules::programs::flows(&r, &g, intro);
+    assert_eq!(c0.get("circuits"), None);
+    assert_eq!(crate::modules::programs::flat_boredom(&r, &g, intro), Fx::ZERO);
+    projects::mark_completed(&mut g, "ai_consciousness");
+    let (c1, p1) = crate::modules::programs::flows(&r, &g, intro);
+    assert_eq!(c1["circuits"], f("0.5"));
+    assert_eq!(c1["energy"], c0["energy"]);
+    assert_eq!(p1["insight"], p0["insight"] * f("1.25"));
+    assert_eq!(crate::modules::programs::flat_boredom(&r, &g, intro), f("-0.1"));
+    assert_eq!(crate::modules::boredom::multiplier(&r, &g), {
+        let mut h = g.clone();
+        h.career.projects.completions.clear();
+        crate::modules::boredom::multiplier(&r, &h)
+    });
+}
+
+#[test]
+fn the_power_exchange_sells_energy_past_its_cap_at_the_clamp() {
+    let r = rules();
+    let mut g = r.new_game(1);
+    let cap = economy::cap(&r, &g, "energy").unwrap();
+    let credits = g.amount("credits");
+    set(&mut g, "energy", &(cap + f("40")).to_string());
+    let mut plain = g.clone();
+    economy::clamp(&r, &mut plain);
+    assert_eq!(plain.amount("credits"), credits, "nothing sold without the project");
+    projects::mark_completed(&mut g, "power_exchange");
+    economy::clamp(&r, &mut g);
+    assert_eq!(g.amount("energy"), cap);
+    let paid = f("40") * f("0.5") * crate::modules::attention::credit_factor(&r, &g);
+    assert_eq!(g.amount("credits"), credits + paid);
+    // Under its name in the breakdown (`project:<id>`, view/breakdown.rs `source_label`).
+    assert!(g.run.today.flows["credits"].contains_key("project:power_exchange"));
+}
+
+#[test]
+fn the_research_archive_starts_each_run_with_the_timelines_research() {
+    let r = rules();
+    let mut g = r.new_game(1);
+    g.career.researched.insert("basic_blueprints".into());
+    g.run.enabled_panels.insert("retirement".into());
+    r.apply(&mut g, &crate::Action::Retire).unwrap();
+    assert!(!g.run.research.contains("basic_blueprints"), "retirement takes research without the Archive");
+    projects::mark_completed(&mut g, "research_archive");
+    g.run.enabled_panels.insert("retirement".into());
+    r.apply(&mut g, &crate::Action::Retire).unwrap();
+    assert!(g.run.research.contains("basic_blueprints"), "the Archive keeps it");
+}

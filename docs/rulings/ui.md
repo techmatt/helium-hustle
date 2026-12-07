@@ -58,7 +58,7 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   [boredom.md](boredom.md)), and an output scaled by an axis shows that axis's icon beside it.
   *Cards and Details (Matt, 2026-12-04; 242):* his intro ("Three of Earth's factions watch what
   you do..."); each card has rank, progress to the next rank and one plain line on what it
-  gives now (its tagged buildings' price, its boredom tool, a major effect; a negative rank
+  gives now (its tagged buildings' price, its boredom tool, a milestone passive; a negative rank
   says what costs more); a Details checkbox, off by default, lists every effect in force from
   the ideologies and how fast scores fade, each with its formula on hover. The emblem is
   decorative (no alt beside the heading). *Default (242):* the engine's

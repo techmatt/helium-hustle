@@ -57,6 +57,7 @@ win-rate table; 4083-4090 also with `ships=4`, the mothership read), 4095-4106 (
 collect --timelines 4 --knobs ships=4`, no fortune, the win-rate table at `ratio_for_90`),
 4107-4118 (281: the same read after the diff review's fixes and the strength rescale, the final
 one), 4119-4124 (282: `timelines --timelines 3`, the skilled generalist and `--spec handsoff`,
-when the achievements grid's entries are earned).
+when the achievements grid's entries are earned), 4125-4132 (283: `timelines --timelines 2
+--player medium --ideology nationalist|humanist`, main vs revision 100, timeline 2's fleet).
 
-Next free: 4125
+Next free: 4133

@@ -119,6 +119,11 @@ pub fn new_run(r: &Rules, g: &mut GameState) {
     // are counted: talents add some); its start-of-run talents pay last.
     super::cortex::apply_plan(g);
     let insight = super::cortex::carried(g);
+    // 283 (Matt, message 9271): the Universal Research Archive has a run start owning every
+    // research the career bought this timeline (`career.researched`; none after a
+    // timeline's end, which takes the completion first).
+    let kept_research =
+        if super::projects::keeps_research(g) { g.career.researched.clone() } else { Default::default() };
     g.run = Run {
         resources: content().resources.iter().map(|res| (res.id.clone(), Fx::ZERO)).collect(),
         buildings: super::economy::starting_buildings(r),
@@ -145,6 +150,7 @@ pub fn new_run(r: &Rules, g: &mut GameState) {
     g.career.owned_buildings.extend(owned);
     super::events::reapply(g);
     super::projects::grant_starting_research(g);
+    g.run.research.extend(kept_research);
     super::economy::refresh(g);
     let procs = super::programs::capacity(g);
     g.run.programs = super::programs::new_programs(r, procs);

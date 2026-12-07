@@ -59,9 +59,9 @@ calendar.
 
 Placeholder choices (049), all for Matt to keep or replace:
 
-- **Major ranks (rank 5).** Nationalist: none (open, Matt's; 162 removed burst cancellation). Humanist: Dream costs
-  only its energy (no He-3). Rationalist: none for now (130). The ranks
-  between raise the axis's modifier `m` ([rules/ideology.md](rules/ideology.md)).
+- **Milestones (Matt, Dec 7; 283, replacing the rank-5 major ranks).** 5 / 10 / 15 / 20 per
+  axis, one thing each: a rank-5 project, a rank-10 passive, 15 and 20 undesigned. The ranks
+  between raise the axis's modifier `m` ([rules/ideology.md](rules/ideology.md), *Milestones*).
 - **Techniques.** Speculator disruption: *Disrupt Speculators*, open once Speculator Analysis
   is researched, drives out one speculator per execution. Rivals (Act 2) have no counter.
 - **Retirement.** A gap of `career.gap_days`, simulated day by day, the same in every act and

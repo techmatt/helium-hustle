@@ -210,7 +210,24 @@ fn reward_text(p: &Project) -> Vec<String> {
                         format!("{} boredom {} → {}", name(c), two_places(was), two_places(*v))
                     })
                     .collect();
-                format!("Boredom growth ×{}; {}", two_places(*base_rate_mult), cmds.join(", "))
+                if *base_rate_mult == Fx::ONE {
+                    cmds.join(", ")
+                } else {
+                    format!("Boredom growth ×{}; {}", two_places(*base_rate_mult), cmds.join(", "))
+                }
+            }
+            ProjectReward::CommandCosts { command, costs } => {
+                let list: Vec<String> =
+                    costs.iter().map(|(res, v)| format!("{} {}", two_places(*v), name(res))).collect();
+                format!("Each {} also costs {}", name(command), list.join(" and "))
+            }
+            ProjectReward::SellExcess { resource, credits } => format!(
+                "{} made past its cap sells at the day's end for {} credits each",
+                name(resource),
+                two_places(*credits)
+            ),
+            ProjectReward::KeepResearch => {
+                "Every run starts owning all the research bought earlier this timeline".to_string()
             }
             ProjectReward::DemandMult { good, value } => {
                 format!("{} demand ×{} at every launch", name(good), two_places(*value))

@@ -33,14 +33,14 @@ and does not count in the day's flows.
 in [README.md](README.md)):
 
 1. every research bought this run with a `boredom_rate_multiplier` effect (Stress Tolerance, ×0.85);
-2. every completed project with a `boredom_modifiers` reward, its `base_rate_mult`
-   (AI Consciousness Act, ×0.85; a `timeline` project, so it holds every later run of the timeline);
+2. every completed project with a `boredom_modifiers` reward, its `base_rate_mult` (none
+   below 1 since 283: the AI Consciousness Act's is 1);
 3. the `boredom_growth_mult` modifier (the Cortex's placeholder talents: [cortex.md](cortex.md));
 4. the career's boredom resilience, `boredom_resilience_base ^ (best_run_days / boredom_resilience_period)`
    ([career.md](career.md)).
 
 **Other sources.** Each command execution adds its flat `boredom` (or the replacement a
-completed AI Consciousness Act gives it), and Dream, Theorize and Distract (its flat −10)
+completed project gives it: the AI Consciousness Act's small relief on Introspect, 283), and Dream, Theorize and Distract (its flat −10)
 take boredom away, never
 below zero; see [commands.md](commands.md) and [dream.md](dream.md). Boredom is never a
 command product, so it never causes the output-cap skip.
@@ -108,8 +108,8 @@ boredom brings either sooner.
 - Candidate: the day. A tick grows boredom at the run's current day, the day count rises at
   the end (Godot's "advance day" last), forced retirement is checked after it, and the next
   run starts at once.
-- Candidate: the AI Consciousness Act's command boredom values replace the commands' own
-  (Sell Cloud Compute's ×1.5, Matt 130: 0.75 of today's 0.5, 191's default as 0.45 was 163's);
-  the handoffs say only that it modifies them.
+- Candidate: a project's command boredom values replace the commands' own (the AI
+  Consciousness Act's on Introspect since 283; Sell Cloud Compute's before); the handoffs say
+  only that it modifies them.
 - Changed: Sell Cloud Compute adds 0.5 boredom an execution (Matt, 191; 0.3 since 163, the
   Godot data's 0.1 before): boredom is its deterrent.

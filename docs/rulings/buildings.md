@@ -5,7 +5,9 @@ How buildings are bought, priced and run; card text and looks are [ui.md](ui.md)
 boredom's tagged buildings [boredom.md](boredom.md). The rules: [../rules/buildings.md](../rules/buildings.md).
 
 - **The Microwave Receiver (Matt, Dec 5; 269).** An expensive building you can build only
-  once (a cap of 1); its price stays flat.
+  once (a cap of 1); its price stays flat. *Matt, Dec 7 (283):* it opens when the Earth Grid
+  Expansion project (Industry row 6) completes, not at Nationalist rank 5; Act 1 has no Buy
+  Power.
 - **No switching off a building with no upkeep (Matt, Dec 5; 269).** The card has no toggle
   for one, and any action or program verb that would switch it off is refused for it. *Default
   (269):* `resume` is refused for one too, so neither verb offers it.

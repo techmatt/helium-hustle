@@ -73,7 +73,7 @@ pub(super) fn research_first(v: &View, focus: Option<&str>) -> Option<Fx> {
 }
 
 /// A command's inputs other than energy and credits, as the view prices it now (Dream's
-/// He-3, none at the Humanist's major rank; Theorize's science).
+/// He-3, halved while the Humanist rank-10 passive is on; Theorize's science).
 pub(super) fn tool_inputs<'v>(v: &'v View, tool: &'v str) -> impl Iterator<Item = (&'v str, Fx)> {
     v.commands
         .iter()
@@ -194,7 +194,7 @@ pub(super) fn flows(v: &View) -> BTreeMap<&str, (Fx, Fx)> {
         f.entry(r.as_str()).or_default().1 += x.mul_int(i64::from(v.processors));
     }
     // The tool program's command (245): its inputs a step a seat a day, as the view prices
-    // them now (Dream's He-3 waived at the Humanist's major rank); its energy in place of
+    // them now (Dream's He-3 halved by the Humanist rank-10 passive); its energy in place of
     // the credit command's step counted above for that seat.
     if let Some(x) = v.programs.get(TOOL as usize).filter(|x| x.processors > 0) {
         let n = i64::from(x.processors);

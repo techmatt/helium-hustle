@@ -50,10 +50,10 @@ pub fn flows(r: &Rules, g: &GameState, c: &Command) -> (BTreeMap<String, Fx>, BT
             }
         }
     }
-    // The Humanist major effect: Dream costs only its energy.
-    if matches!(c.effect, Some(CommandEffect::Dream)) && crate::modules::ideology::major(r, g, crate::content::HUMANIST)
-    {
-        costs.retain(|res, _| res == crate::modules::economy::ENERGY);
+    // 283: completed projects' `command_costs` (the AI Consciousness Act's circuits on
+    // Introspect), added before every factor below.
+    for (res, v) in crate::modules::projects::command_costs(g, &c.id) {
+        *costs.entry(res).or_insert(Fx::ZERO) += v;
     }
     let mut produces = c.produces.clone();
     // Insight yield (cortex.md): on what it makes only, not its costs.
@@ -66,9 +66,13 @@ pub fn flows(r: &Rules, g: &GameState, c: &Command) -> (BTreeMap<String, Fx>, BT
             *v = *v * m;
         }
     }
-    // The talents' and (271) Earth Tech's command factors: none can be live before the
-    // Cortex holds a talent or a timeline runs, so skip the lookups then.
-    if !g.career.cortex.is_empty() || g.saga.timeline.is_some() {
+    // The talents', (271) Earth Tech's and (283) the Humanist rank-10 passive's command
+    // factors: none can be live before the Cortex holds a talent, a timeline runs or that
+    // passive is on, so skip the lookups then.
+    if !g.career.cortex.is_empty()
+        || g.saga.timeline.is_some()
+        || crate::modules::ideology::passive_on(r, g, crate::content::HUMANIST)
+    {
         if matches!(c.effect, Some(CommandEffect::Fund { .. })) {
             let m = modifier(r, g, "fund_cost_mult");
             costs.values_mut().for_each(|v| *v = *v * m);

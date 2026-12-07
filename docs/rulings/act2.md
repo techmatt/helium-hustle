@@ -75,8 +75,9 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   bar appears with the battle screen at the first scout, so production ramps from 10% as
   that scout fills it; the first wave is always a single scout. **Later timelines:** the bar
   runs from 2100, so Earth builds at 10% from the start. *(defaults, 226)* The single first
-  wave is timeline 1's only (later ones draw theirs); the Nationalist rate is 1 a day per
-  positive rank; the bar grows through a retirement's gap like the rest of the calendar.
+  wave is timeline 1's only (later ones draw theirs); the Nationalist rate is `concern_per_rank` a day per
+  positive rank (Matt, Dec 7; 283: lowered so the Nationalist matters to the fleet without
+  deciding it alone); the bar grows through a retirement's gap like the rest of the calendar.
 - **The Space view and random points (Matt, 2026-12-04; 241; design doc, Storyline tab;
   replaces 225's named sites).** One fixed, close framing: no camera moves,
   no big empty starfield; Earth fills a large part of the frame, the Moon off to one side, every

@@ -48,7 +48,7 @@ pub(super) fn source_label(g: &GameState, source: &str) -> String {
     let names = names();
     let mut parts = source.split(':');
     match (parts.next(), parts.next(), parts.next()) {
-        (Some("building" | "command"), Some(id), _) => names.get(id).copied().unwrap_or(id).to_string(),
+        (Some("building" | "command" | "project"), Some(id), _) => names.get(id).copied().unwrap_or(id).to_string(),
         (Some("program"), Some(n), line) => {
             let n: usize = n.parse().unwrap_or(0);
             match line.and_then(|l| l.parse::<usize>().ok()) {

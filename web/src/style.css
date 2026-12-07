@@ -1524,6 +1524,20 @@ tr.is-new td:first-child {
   font-size: 14px;
   line-height: 30px;
 }
+.axis-milestones {
+  margin: 4px auto 0;
+  width: fit-content;
+  text-align: left;
+  font-size: 0.85em;
+}
+.axis-milestone-rank {
+  display: inline-block;
+  min-width: 2.2em;
+  font-weight: 600;
+}
+.axis-milestone-on {
+  font-weight: 600;
+}
 .axis-best {
   text-align: center;
   font-size: 13px;

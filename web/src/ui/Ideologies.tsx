@@ -54,8 +54,8 @@ function effectText(e: IdeologyEffect): string {
       return `${e.subject} boredom cap ${modText(e.value)}`;
     case 'relief':
       return `${e.subject} relief ${modText(e.value)}`;
-    case 'dream_energy_only':
-      return `${e.subject} costs only its energy`;
+    case 'passive':
+      return `${e.subject} ${modText(e.value)}`;
     case 'insight':
       return `Insight yield ${modText(e.value)}`;
     case 'active':
@@ -80,8 +80,8 @@ function formula(e: IdeologyEffect): string {
     case 'cap':
     case 'relief':
       return `m = ${m} = ${exact(e.value)}`;
-    case 'dream_energy_only':
-      return `Humanist rank ${e.rank} or more: Dream pays no Helium-3`;
+    case 'passive':
+      return `Milestone passive: on while this faction's rank is ${e.rank} or more`;
     case 'insight':
     case 'active':
       return `1 + ${exact(e.step)} × rank ${e.rank} = ${exact(e.value)}`;
@@ -163,6 +163,19 @@ export function Ideologies({ s }: { s: Store }) {
               <div class={`axis-effect${a.rank < 0 ? ' axis-effect-down' : ''}`} data-testid={`axis-effect-${a.axis}`}>
                 {line}
               </div>
+              {/* Milestones (283): each slot's rank, and what it gives once any timeline reached it. */}
+              <ul class="plain axis-milestones" data-testid={`axis-milestones-${a.axis}`}>
+                {a.milestones.map((m) => (
+                  <li
+                    key={m.rank}
+                    class={`axis-milestone${m.on ? ' axis-milestone-on' : ''}${m.revealed ? '' : ' muted'}`}
+                    data-rank={m.rank}
+                    data-revealed={m.revealed ? '1' : '0'}
+                  >
+                    <span class="axis-milestone-rank">{m.rank}</span> {m.text ?? '??'}
+                  </li>
+                ))}
+              </ul>
               <div class="axis-best muted">Career best rank: {v.career.max_ideology_ranks[a.axis] ?? 0}</div>
             </div>
           </div>

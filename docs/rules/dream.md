@@ -18,8 +18,9 @@ variant.
 - Its cost and unlock are content: 8 energy and 0.5 helium-3 (× `dream_he3_mult`, the
   Dream +50% research's ×2; 271) per execution, unlocked by the
   Daydreaming research (id `dream_protocols`).
-- While Humanist is at its major rank (ideology.md, *Major ranks*; draft), Dream costs only
-  its energy: every other cost is dropped.
+- While Humanist's rank is at least 10, its milestone passive halves Dream's Helium-3
+  (`dream_he3_mult` ×0.5, ideology.md, *Milestones*; 283 replaced the rank-5 Dream without
+  Helium-3).
 
 ## Actions
 

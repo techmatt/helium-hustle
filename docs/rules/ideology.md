@@ -2,8 +2,8 @@
 
 Three Earth factions, Nationalist, Humanist and Rationalist, each an axis with a score. The
 player pushes scores with the Fund commands, and only with them (Matt, 242: using an axis's
-boredom tool moves no score); each whole rank on an axis raises its one modifier, and a major rank switches on a
-discrete effect. A retirement carries
+boredom tool moves no score); each whole rank on an axis raises its one modifier, and its
+milestone ranks each give one thing (a project, a passive). A retirement carries
 the scores into the next run, decayed through the retirement gap. Funding
 happens when a program runs a Fund command; the career's bests are tracked at the end of
 [the day](README.md#the-day).
@@ -58,16 +58,26 @@ field names the axis whose boredom tool it is. Using a tool (a Dome purchase, a 
 Theorize execution) moves no score: 129's nudges were removed in 242 (Matt; back, they would
 be a talent).
 
-**Major ranks** (draft, 049; placeholder effects, [../arc.md](../arc.md)). While an axis's
-current rank is at least `major_rank` (5), its major effect is on:
+**Milestones** (Matt, Dec 7; 283). Each axis has milestone ranks, `milestone_ranks` (5, 10,
+15, 20), each giving exactly one thing; the per-rank ×1.1 stays between them. Rank 10 is an
+Act 2 goal, 15 possible but not required, 20+ end-game.
 
-| Axis | Major effect |
-|---|---|
-| Nationalist | none: open (162 removed burst cancellation, which Matt never approved) |
-| Humanist | Dream costs only its energy, no He-3 ([dream.md](dream.md)) |
-| Rationalist | none for now (130: the earlier-run free research was never approved, Matt) |
+| Axis | Rank 5: a timeline project ([projects.md](projects.md)) | Rank 10 (`passive_rank`): a passive while the current rank is at least 10 |
+|---|---|---|
+| Nationalist | Lunar Power Exchange: energy past its cap at the day's end sells for credits | Shipyard output (`earth_production_mult`) ×1.2 |
+| Humanist | AI Consciousness Act: Introspect makes more Insight, relieves a little boredom, and costs circuits | Dream's Helium-3 (`dream_he3_mult`) ×0.5 |
+| Rationalist | Universal Research Archive: every run starts owning the timeline's research | Every Earth Tech gain (`earth_tech_gain_mult`) ×1.2 |
 
-Only the first major rank is built; the ranks between raise `m` as above.
+Ranks 15 and 20 are undesigned: their slots show, "Not designed yet" once reached. A rank-5
+project opens and funds as every `ideology_rank` project ([projects.md](projects.md)). A
+passive is the `passive_<axis>` param, modifier keys and factors, a source of the shared
+modifier framework ([modifiers.md](modifiers.md)) while on.
+
+**The milestone record.** The Ideologies card lists each axis's milestones; one not yet
+reached reads "??". At the end of each tick each axis's rank raises its career-wide record
+(`Saga::ideology_record`, never cleared, unlike the career's bests): a milestone at or under
+the record stays revealed in every later timeline, and shows as on while the current rank
+holds it.
 
 **Career bests.** At the end of each tick, and as a run closes (134: a score moved between days, then
 Retire), each axis's best rank and best score in the career are raised to the current ones (they start at 0, so a negative axis leaves them at 0).
@@ -106,7 +116,11 @@ Geopolitical Intelligence research.
 | `fund_push` | 1 | 0 to 1000 | Score a Fund command adds to its axis. |
 | `fund_cross_penalty` | 0.5 | 0 to 10 | Fraction of the push taken from each other axis. |
 | `rank_multiplier` | 1.1 | 1 to 10 | An axis's modifier m is this to the power of its rank: tagged buildings cost ÷m, its boredom tool works ×m. |
-| `major_rank` | 5 | 1 to 1000 | The first major rank: at or past it an axis's discrete major effect is on. |
+| `milestone_ranks` | 5, 10, 15, 20 | 1 to 1000 | Each axis's milestone ranks, ascending: the Ideologies card's slots (a project opens at the first, a passive holds at `passive_rank`). |
+| `passive_rank` | 10 | 1 to 1000 | The milestone rank whose passive is on while the axis's current rank is at least it. |
+| `passive_nationalist` | earth_production_mult 1.2 | 0 to 100 | Nationalist's milestone passive: modifier keys and their factors. |
+| `passive_humanist` | dream_he3_mult 0.5 | 0 to 100 | Humanist's milestone passive: modifier keys and their factors. |
+| `passive_rationalist` | earth_tech_gain_mult 1.2 | 0 to 100 | Rationalist's milestone passive: modifier keys and their factors. |
 | `half_life_days` | 365 | 1 to 1000000 | Days of the retirement gap that halve every score (proportional decay toward 0). |
 <!-- /params -->
 
@@ -117,7 +131,7 @@ The three axes are fixed ids in code (`content::AXES`), named by content rows:
 `content/buildings.json` `ideology` (tagged buildings); `content/projects.json` `ideology_rank` unlocks; `content/events.json`
 `ideology_rank_any` (1.5) and `ideology_rank_each` (1.d) conditions and the `ideologies`
 panel (Political Currents event).
-The major effects are code, each at its rule's one home.
+The passives are config (`passive_<axis>`); the milestone projects are content rows.
 
 ## Port notes
 

@@ -34,6 +34,10 @@ pub struct Saga {
     /// `research_repeat_cost_mult` discounts it).
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub researched_before: BTreeSet<String>,
+    /// Each axis's highest rank in any timeline (283): never cleared, so an Ideologies
+    /// milestone once reached stays revealed (the career's bests clear at a timeline's end).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub ideology_record: BTreeMap<String, i64>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]

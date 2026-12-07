@@ -367,7 +367,7 @@ fn a_timeline_end_clears_timeline_projects_and_their_buildings_but_keeps_forever
     let mut g = revealed(&r);
     let receiver = crate::content::content().building("microwave_receiver").unwrap();
     assert!(!crate::modules::economy::requirement_met(&g, &receiver.requires));
-    g.career.projects.completions.insert("microwave_power".into(), 1);
+    g.career.projects.completions.insert("earth_grid_expansion".into(), 1);
     assert!(crate::modules::economy::requirement_met(&g, &receiver.requires), "its project opens it");
     // A forever book's progress and completions (no forever row yet: the book itself).
     g.career.forever_projects.completions.insert("some_forever".into(), 3);

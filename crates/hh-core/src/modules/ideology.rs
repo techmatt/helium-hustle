@@ -1,6 +1,8 @@
 //! **ideology**: three axes funded zero-sum by the Fund commands; geometric
-//! ranks; per-rank bonuses and discounts; the career's best ranks
-//! (docs/rules/ideology.md).
+//! ranks; the per-rank modifier; milestones (a project at rank 5, a passive at 10);
+//! the career's best ranks and the career-wide record (docs/rules/ideology.md).
+
+use std::collections::BTreeMap;
 
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
 use crate::config::ModuleConfig;
@@ -22,7 +24,11 @@ pub static DEF: ModuleDef = ModuleDef {
             param("fund_push", K::Fx, Some(("0", "1000")), "score a Fund command adds to its axis"),
             param("fund_cross_penalty", K::Fx, Some(("0", "10")), "fraction of the push taken from each other axis"),
             param("rank_multiplier", K::Fx, Some(("1", "10")), "an axis's modifier m is this to the power of its rank: tagged buildings cost ÷m, its boredom tool works ×m"),
-            param("major_rank", K::Int, Some(("1", "1000")), "the first major rank: at or past it an axis's discrete major effect is on"),
+            param("milestone_ranks", K::IntList, Some(("1", "1000")), "each axis's milestone ranks, ascending: the Ideologies card's slots (a project opens at the first, a passive holds at `passive_rank`)"),
+            param("passive_rank", K::Int, Some(("1", "1000")), "the milestone rank whose passive is on while the axis's current rank is at least it"),
+            param("passive_nationalist", K::FxMap, Some(("0", "100")), "Nationalist's milestone passive: modifier keys and their factors"),
+            param("passive_humanist", K::FxMap, Some(("0", "100")), "Humanist's milestone passive: modifier keys and their factors"),
+            param("passive_rationalist", K::FxMap, Some(("0", "100")), "Rationalist's milestone passive: modifier keys and their factors"),
             param("half_life_days", K::Fx, Some(("1", "1000000")), "days of the retirement gap that halve every score (proportional decay toward 0)"),
         ],
         rng: &[],
@@ -38,7 +44,10 @@ pub struct Params {
     pub fund_push: Fx,
     pub fund_cross_penalty: Fx,
     pub rank_multiplier: Fx,
-    pub major_rank: i64,
+    pub milestone_ranks: Vec<i64>,
+    pub passive_rank: i64,
+    /// Each axis's passive, by axis id: modifier key -> factor.
+    pub passives: BTreeMap<String, BTreeMap<String, Fx>>,
     pub half_life_days: Fx,
 }
 
@@ -52,8 +61,31 @@ impl Params {
             fund_push: mc.fx("fund_push"),
             fund_cross_penalty: mc.fx("fund_cross_penalty"),
             rank_multiplier: mc.fx("rank_multiplier"),
-            major_rank: mc.int("major_rank"),
+            milestone_ranks: mc.int_list("milestone_ranks"),
+            passive_rank: mc.int("passive_rank"),
+            passives: AXES.iter().map(|&a| (a.to_string(), mc.fx_map(&format!("passive_{a}")))).collect(),
             half_life_days: mc.fx("half_life_days"),
+        })
+        .and_then(|p| {
+            let mut errors = Vec::new();
+            if p.milestone_ranks.windows(2).any(|w| w[0] >= w[1]) {
+                errors.push("milestone_ranks must be ascending".to_string());
+            }
+            if !p.milestone_ranks.contains(&p.passive_rank) {
+                errors.push("passive_rank must be one of milestone_ranks".to_string());
+            }
+            for (a, m) in &p.passives {
+                for k in m.keys() {
+                    if !crate::content::MODIFIER_KEYS.contains(&k.as_str()) {
+                        errors.push(format!("passive_{a} names an unknown modifier key {k:?}"));
+                    }
+                }
+            }
+            if errors.is_empty() {
+                Ok(p)
+            } else {
+                Err(format!("config: ideology: {}", errors.join("; ")))
+            }
         })
     }
 }
@@ -86,10 +118,28 @@ pub fn rank_for_score(r: &Rules, score: Fx) -> i64 {
     }
 }
 
-/// The axis is at or past its first major rank (`major_rank`, positive):
-/// its discrete major effect is on (ideology.md, *Major ranks*).
-pub fn major(r: &Rules, g: &GameState, axis: &str) -> bool {
-    rank(r, g, axis) >= r.p.ideology.major_rank
+/// The axis's milestone passive is on: its current rank is at least `passive_rank`
+/// (ideology.md, *Milestones*).
+pub fn passive_on(r: &Rules, g: &GameState, axis: &str) -> bool {
+    rank(r, g, axis) >= r.p.ideology.passive_rank
+}
+
+/// The live milestone passives' factors on modifier `key`, by axis (content order): the
+/// modifier framework's `Source::Ideology` (crate::modifiers).
+pub fn passive_sources(r: &Rules, g: &GameState, key: &str, mut f: impl FnMut(&'static str, Fx)) {
+    for &a in AXES {
+        if let Some(&v) = r.p.ideology.passives.get(a).and_then(|m| m.get(key)) {
+            if passive_on(r, g, a) {
+                f(a, v);
+            }
+        }
+    }
+}
+
+/// The highest rank an axis has reached in any timeline (the career-wide record a
+/// milestone stays revealed by; 0 before any).
+pub fn record(g: &GameState, axis: &str) -> i64 {
+    g.saga.ideology_record.get(axis).copied().unwrap_or(0)
 }
 
 /// The retirement gap's daily decay factor on every score:
@@ -181,6 +231,10 @@ pub fn track(r: &Rules, g: &mut GameState) {
         *best = (*best).max(n);
         let best = g.career.max_ideology_scores.entry(a.to_string()).or_insert(Fx::ZERO);
         *best = (*best).max(s);
+        // The career-wide record (283): never cleared, so a milestone reached stays shown.
+        if n > record(g, a) {
+            g.saga.ideology_record.insert(a.to_string(), n);
+        }
     }
 }
 

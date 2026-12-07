@@ -202,9 +202,12 @@ fn locked_projects_show_their_condition_and_rewards() {
     let sd = find("speculator_dossier");
     assert!(!sd.unlocked);
     assert_eq!(sd.days_to_done, None, "no rate set");
-    assert_eq!(*find("microwave_power").reward_text, vec!["Opens Microwave Receiver".to_string()]);
     assert_eq!(
-        *find("microwave_power").unlock_text,
+        *find("power_exchange").reward_text,
+        vec!["Energy made past its cap sells at the day's end for 0.5 credits each".to_string()]
+    );
+    assert_eq!(
+        *find("power_exchange").unlock_text,
         "Reach rank 5 on the Nationalist axis this timeline; then fund it at rank 2 or more"
     );
     assert_eq!(*find("speculator_dossier").unlock_text, "Use Disrupt Speculators once");
@@ -217,7 +220,7 @@ fn a_rank_5_project_is_fundable_at_rank_2_in_a_later_run_not_in_a_new_timeline()
     use crate::modules::{projects, timeline};
     let r = rules();
     let mut g = r.new_game(1);
-    let p = crate::content::content().project("microwave_power").unwrap();
+    let p = crate::content::content().project("power_exchange").unwrap();
     let rank_at = |g: &mut GameState, score: &str| {
         g.run.ideology.insert("nationalist".into(), f(score));
     };
@@ -227,7 +230,7 @@ fn a_rank_5_project_is_fundable_at_rank_2_in_a_later_run_not_in_a_new_timeline()
     rank_at(&mut g, "510");
     r.advance(&mut g, 1);
     assert!(projects::unlocked(&r, &g, p), "rank 5 opens it");
-    let card = r.view(&g).projects.into_iter().find(|x| x.id == "microwave_power").unwrap();
+    let card = r.view(&g).projects.into_iter().find(|x| x.id == "power_exchange").unwrap();
     assert_eq!(
         card.fund_text.as_deref(),
         Some("Fund at rank 2 or more on the Nationalist axis (opened at rank 5 this timeline)"),

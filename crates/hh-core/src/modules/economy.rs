@@ -519,6 +519,7 @@ pub fn kept(r: &Rules, g: &GameState, resource: &str) -> Fx {
 /// (267). Boredom and energy over their caps are cut to them ([`hard_capped`]). What is cut is
 /// today's overflow. Anything below zero (an upkeep tolerance) is lifted to zero.
 pub fn clamp(r: &Rules, g: &mut GameState) {
+    sell_excess(r, g);
     let ids: Vec<String> = g.run.resources.keys().cloned().collect();
     for id in ids {
         let keep = kept(r, g, &id);
@@ -533,6 +534,19 @@ pub fn clamp(r: &Rules, g: &mut GameState) {
         let v = g.run.resources.get_mut(&id).expect("listed");
         if v.is_negative() {
             *v = Fx::ZERO;
+        }
+    }
+}
+
+/// 283: each completed project's `sell_excess` (the Lunar Power Exchange) sells what the
+/// clamp is about to cut of its resource at its own price, as income under its name
+/// (`project:<id>`); credits' own clamp follows.
+fn sell_excess(r: &Rules, g: &mut GameState) {
+    let sales: Vec<(&'static str, &'static str, Fx)> = super::projects::sell_excess(g);
+    for (project, resource, price) in sales {
+        let over = g.amount(resource) - kept(r, g, resource);
+        if over > Fx::ZERO {
+            super::attention::produce(r, g, &format!("project:{project}"), CREDITS, over * price);
         }
     }
 }

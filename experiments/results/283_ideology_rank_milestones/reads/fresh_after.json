@@ -1,0 +1,642 @@
+[
+ {
+  "seed": 4125,
+  "axis": "nationalist",
+  "timelines": {
+   "1": {
+    "outcome": "fell",
+    "runs": 10,
+    "ships": 10,
+    "strength": 115,
+    "rows": {
+     "industry": 7,
+     "space": 5,
+     "society": 5,
+     "fringe": 3
+    },
+    "record_ranks": {
+     "humanist": 0,
+     "nationalist": 7,
+     "rationalist": 0
+    }
+   },
+   "2": {
+    "outcome": "fell",
+    "runs": 8,
+    "ships": 14,
+    "strength": 226,
+    "rows": {
+     "industry": 8,
+     "space": 8,
+     "society": 10,
+     "fringe": 10
+    },
+    "record_ranks": {
+     "humanist": 0,
+     "nationalist": 9,
+     "rationalist": 0
+    }
+   }
+  }
+ },
+ {
+  "seed": 4125,
+  "axis": "humanist",
+  "timelines": {
+   "1": {
+    "outcome": "fell",
+    "runs": 9,
+    "ships": 10,
+    "strength": 117,
+    "rows": {
+     "industry": 7,
+     "space": 6,
+     "society": 5,
+     "fringe": 5
+    },
+    "record_ranks": {
+     "humanist": 7,
+     "nationalist": 0,
+     "rationalist": 0
+    }
+   },
+   "2": {
+    "outcome": "fell",
+    "runs": 8,
+    "ships": 10,
+    "strength": 183,
+    "rows": {
+     "industry": 8,
+     "space": 8,
+     "society": 9,
+     "fringe": 10
+    },
+    "record_ranks": {
+     "humanist": 9,
+     "nationalist": 0,
+     "rationalist": 0
+    }
+   }
+  }
+ },
+ {
+  "seed": 4126,
+  "axis": "nationalist",
+  "timelines": {
+   "1": {
+    "outcome": "fell",
+    "runs": 10,
+    "ships": 7,
+    "strength": 122,
+    "rows": {
+     "industry": 7,
+     "space": 5,
+     "society": 5,
+     "fringe": 3
+    },
+    "record_ranks": {
+     "humanist": 0,
+     "nationalist": 8,
+     "rationalist": 0
+    }
+   },
+   "2": {
+    "outcome": "fell",
+    "runs": 8,
+    "ships": 16,
+    "strength": 242,
+    "rows": {
+     "industry": 8,
+     "space": 8,
+     "society": 10,
+     "fringe": 10
+    },
+    "record_ranks": {
+     "humanist": 0,
+     "nationalist": 9,
+     "rationalist": 0
+    }
+   }
+  }
+ },
+ {
+  "seed": 4126,
+  "axis": "humanist",
+  "timelines": {
+   "1": {
+    "outcome": "fell",
+    "runs": 9,
+    "ships": 8,
+    "strength": 130,
+    "rows": {
+     "industry": 7,
+     "space": 5,
+     "society": 5,
+     "fringe": 4
+    },
+    "record_ranks": {
+     "humanist": 7,
+     "nationalist": 0,
+     "rationalist": 0
+    }
+   },
+   "2": {
+    "outcome": "fell",
+    "runs": 8,
+    "ships": 11,
+    "strength": 182,
+    "rows": {
+     "industry": 8,
+     "space": 8,
+     "society": 9,
+     "fringe": 10
+    },
+    "record_ranks": {
+     "humanist": 9,
+     "nationalist": 0,
+     "rationalist": 0
+    }
+   }
+  }
+ },
+ {
+  "seed": 4127,
+  "axis": "nationalist",
+  "timelines": {
+   "1": {
+    "outcome": "fell",
+    "runs": 10,
+    "ships": 12,
+    "strength": 119,
+    "rows": {
+     "industry": 6,
+     "space": 6,
+     "society": 5,
+     "fringe": 4
+    },
+    "record_ranks": {
+     "humanist": 0,
+     "nationalist": 7,
+     "rationalist": 0
+    }
+   },
+   "2": {
+    "outcome": "fell",
+    "runs": 8,
+    "ships": 16,
+    "strength": 228,
+    "rows": {
+     "industry": 8,
+     "space": 8,
+     "society": 10,
+     "fringe": 10
+    },
+    "record_ranks": {
+     "humanist": 0,
+     "nationalist": 9,
+     "rationalist": 0
+    }
+   }
+  }
+ },
+ {
+  "seed": 4127,
+  "axis": "humanist",
+  "timelines": {
+   "1": {
+    "outcome": "fell",
+    "runs": 9,
+    "ships": 12,
+    "strength": 119,
+    "rows": {
+     "industry": 7,
+     "space": 6,
+     "society": 5,
+     "fringe": 5
+    },
+    "record_ranks": {
+     "humanist": 7,
+     "nationalist": 0,
+     "rationalist": 0
+    }
+   },
+   "2": {
+    "outcome": "fell",
+    "runs": 8,
+    "ships": 11,
+    "strength": 134,
+    "rows": {
+     "industry": 8,
+     "space": 8,
+     "society": 9,
+     "fringe": 10
+    },
+    "record_ranks": {
+     "humanist": 9,
+     "nationalist": 0,
+     "rationalist": 0
+    }
+   }
+  }
+ },
+ {
+  "seed": 4128,
+  "axis": "nationalist",
+  "timelines": {
+   "1": {
+    "outcome": "fell",
+    "runs": 10,
+    "ships": 7,
+    "strength": 127,
+    "rows": {
+     "industry": 7,
+     "space": 5,
+     "society": 5,
+     "fringe": 3
+    },
+    "record_ranks": {
+     "humanist": 0,
+     "nationalist": 7,
+     "rationalist": 0
+    }
+   },
+   "2": {
+    "outcome": "fell",
+    "runs": 8,
+    "ships": 21,
+    "strength": 231,
+    "rows": {
+     "industry": 9,
+     "space": 8,
+     "society": 9,
+     "fringe": 10
+    },
+    "record_ranks": {
+     "humanist": 0,
+     "nationalist": 9,
+     "rationalist": 0
+    }
+   }
+  }
+ },
+ {
+  "seed": 4128,
+  "axis": "humanist",
+  "timelines": {
+   "1": {
+    "outcome": "fell",
+    "runs": 9,
+    "ships": 7,
+    "strength": 129,
+    "rows": {
+     "industry": 7,
+     "space": 6,
+     "society": 5,
+     "fringe": 4
+    },
+    "record_ranks": {
+     "humanist": 7,
+     "nationalist": 0,
+     "rationalist": 0
+    }
+   },
+   "2": {
+    "outcome": "fell",
+    "runs": 8,
+    "ships": 9,
+    "strength": 160,
+    "rows": {
+     "industry": 8,
+     "space": 8,
+     "society": 9,
+     "fringe": 10
+    },
+    "record_ranks": {
+     "humanist": 9,
+     "nationalist": 0,
+     "rationalist": 0
+    }
+   }
+  }
+ },
+ {
+  "seed": 4129,
+  "axis": "nationalist",
+  "timelines": {
+   "1": {
+    "outcome": "fell",
+    "runs": 10,
+    "ships": 7,
+    "strength": 132,
+    "rows": {
+     "industry": 7,
+     "space": 5,
+     "society": 5,
+     "fringe": 3
+    },
+    "record_ranks": {
+     "humanist": 0,
+     "nationalist": 7,
+     "rationalist": 0
+    }
+   },
+   "2": {
+    "outcome": "fell",
+    "runs": 9,
+    "ships": 15,
+    "strength": 234,
+    "rows": {
+     "industry": 9,
+     "space": 8,
+     "society": 9,
+     "fringe": 10
+    },
+    "record_ranks": {
+     "humanist": 0,
+     "nationalist": 9,
+     "rationalist": 0
+    }
+   }
+  }
+ },
+ {
+  "seed": 4129,
+  "axis": "humanist",
+  "timelines": {
+   "1": {
+    "outcome": "fell",
+    "runs": 9,
+    "ships": 7,
+    "strength": 134,
+    "rows": {
+     "industry": 7,
+     "space": 6,
+     "society": 5,
+     "fringe": 5
+    },
+    "record_ranks": {
+     "humanist": 7,
+     "nationalist": 0,
+     "rationalist": 0
+    }
+   },
+   "2": {
+    "outcome": "fell",
+    "runs": 8,
+    "ships": 14,
+    "strength": 164,
+    "rows": {
+     "industry": 8,
+     "space": 8,
+     "society": 9,
+     "fringe": 10
+    },
+    "record_ranks": {
+     "humanist": 9,
+     "nationalist": 0,
+     "rationalist": 0
+    }
+   }
+  }
+ },
+ {
+  "seed": 4130,
+  "axis": "nationalist",
+  "timelines": {
+   "1": {
+    "outcome": "fell",
+    "runs": 10,
+    "ships": 11,
+    "strength": 118,
+    "rows": {
+     "industry": 7,
+     "space": 5,
+     "society": 5,
+     "fringe": 3
+    },
+    "record_ranks": {
+     "humanist": 0,
+     "nationalist": 7,
+     "rationalist": 0
+    }
+   },
+   "2": {
+    "outcome": "fell",
+    "runs": 8,
+    "ships": 18,
+    "strength": 211,
+    "rows": {
+     "industry": 8,
+     "space": 8,
+     "society": 10,
+     "fringe": 10
+    },
+    "record_ranks": {
+     "humanist": 0,
+     "nationalist": 9,
+     "rationalist": 0
+    }
+   }
+  }
+ },
+ {
+  "seed": 4130,
+  "axis": "humanist",
+  "timelines": {
+   "1": {
+    "outcome": "fell",
+    "runs": 9,
+    "ships": 12,
+    "strength": 128,
+    "rows": {
+     "industry": 7,
+     "space": 6,
+     "society": 5,
+     "fringe": 5
+    },
+    "record_ranks": {
+     "humanist": 7,
+     "nationalist": 0,
+     "rationalist": 0
+    }
+   },
+   "2": {
+    "outcome": "fell",
+    "runs": 8,
+    "ships": 14,
+    "strength": 173,
+    "rows": {
+     "industry": 8,
+     "space": 8,
+     "society": 10,
+     "fringe": 10
+    },
+    "record_ranks": {
+     "humanist": 9,
+     "nationalist": 0,
+     "rationalist": 0
+    }
+   }
+  }
+ },
+ {
+  "seed": 4131,
+  "axis": "nationalist",
+  "timelines": {
+   "1": {
+    "outcome": "fell",
+    "runs": 10,
+    "ships": 7,
+    "strength": 127,
+    "rows": {
+     "industry": 6,
+     "space": 5,
+     "society": 5,
+     "fringe": 3
+    },
+    "record_ranks": {
+     "humanist": 0,
+     "nationalist": 8,
+     "rationalist": 0
+    }
+   },
+   "2": {
+    "outcome": "fell",
+    "runs": 8,
+    "ships": 18,
+    "strength": 206,
+    "rows": {
+     "industry": 8,
+     "space": 8,
+     "society": 10,
+     "fringe": 10
+    },
+    "record_ranks": {
+     "humanist": 0,
+     "nationalist": 9,
+     "rationalist": 0
+    }
+   }
+  }
+ },
+ {
+  "seed": 4131,
+  "axis": "humanist",
+  "timelines": {
+   "1": {
+    "outcome": "fell",
+    "runs": 9,
+    "ships": 7,
+    "strength": 129,
+    "rows": {
+     "industry": 7,
+     "space": 6,
+     "society": 5,
+     "fringe": 5
+    },
+    "record_ranks": {
+     "humanist": 7,
+     "nationalist": 0,
+     "rationalist": 0
+    }
+   },
+   "2": {
+    "outcome": "fell",
+    "runs": 8,
+    "ships": 14,
+    "strength": 178,
+    "rows": {
+     "industry": 8,
+     "space": 8,
+     "society": 9,
+     "fringe": 10
+    },
+    "record_ranks": {
+     "humanist": 9,
+     "nationalist": 0,
+     "rationalist": 0
+    }
+   }
+  }
+ },
+ {
+  "seed": 4132,
+  "axis": "nationalist",
+  "timelines": {
+   "1": {
+    "outcome": "fell",
+    "runs": 10,
+    "ships": 10,
+    "strength": 107,
+    "rows": {
+     "industry": 6,
+     "space": 6,
+     "society": 5,
+     "fringe": 4
+    },
+    "record_ranks": {
+     "humanist": 0,
+     "nationalist": 7,
+     "rationalist": 0
+    }
+   },
+   "2": {
+    "outcome": "fell",
+    "runs": 9,
+    "ships": 19,
+    "strength": 234,
+    "rows": {
+     "industry": 8,
+     "space": 8,
+     "society": 10,
+     "fringe": 10
+    },
+    "record_ranks": {
+     "humanist": 0,
+     "nationalist": 9,
+     "rationalist": 0
+    }
+   }
+  }
+ },
+ {
+  "seed": 4132,
+  "axis": "humanist",
+  "timelines": {
+   "1": {
+    "outcome": "fell",
+    "runs": 9,
+    "ships": 11,
+    "strength": 120,
+    "rows": {
+     "industry": 7,
+     "space": 6,
+     "society": 5,
+     "fringe": 5
+    },
+    "record_ranks": {
+     "humanist": 7,
+     "nationalist": 0,
+     "rationalist": 0
+    }
+   },
+   "2": {
+    "outcome": "fell",
+    "runs": 8,
+    "ships": 15,
+    "strength": 177,
+    "rows": {
+     "industry": 8,
+     "space": 8,
+     "society": 9,
+     "fringe": 10
+    },
+    "record_ranks": {
+     "humanist": 9,
+     "nationalist": 0,
+     "rationalist": 0
+    }
+   }
+  }
+ }
+]

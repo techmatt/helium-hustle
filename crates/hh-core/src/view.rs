@@ -295,6 +295,8 @@ pub struct AxisView {
     pub next_rank_score: Fx,
     /// The axis's modifier `m` now (tagged buildings cost ÷m, its boredom tool ×m).
     pub modifier: Fx,
+    /// Its milestone slots (283), in rank order.
+    pub milestones: Vec<ideology_effects::MilestoneView>,
 }
 
 /// A countable condition's progress.
@@ -776,6 +778,7 @@ fn axes(r: &Rules, g: &GameState) -> Vec<AxisView> {
                 rank_score: ideology::score_for_rank(r, rank.abs()),
                 next_rank_score: ideology::score_for_rank(r, rank.abs() + 1),
                 modifier: ideology::modifier_at(r, rank),
+                milestones: ideology_effects::milestones(r, g, a),
             }
         })
         .collect()

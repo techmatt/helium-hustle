@@ -124,6 +124,8 @@ pub const MODIFIER_KEYS: &[&str] = &[
     "gap_days_mult",
     // 282: the achievements grid's row 1 reward, every Fund's push to its own axis.
     "ideology_gain_mult",
+    // 283: Rationalist's rank-10 passive, every Earth Tech gain on every track.
+    "earth_tech_gain_mult",
 ];
 
 /// The ideology axes buildings, commands and projects may name; rules name one by its
@@ -963,6 +965,21 @@ pub enum ProjectReward {
     StartingResources {
         resources: Amounts,
     },
+    /// Each execution of `command` also costs `costs` while completed (283: the AI
+    /// Consciousness Act's circuits on Introspect), before the command's factors.
+    CommandCosts {
+        command: String,
+        costs: Amounts,
+    },
+    /// `resource` made past its cap is sold at the day's clamp for `credits` each while
+    /// completed (283: the Lunar Power Exchange's excess energy), paid as income.
+    SellExcess {
+        resource: String,
+        credits: Fx,
+    },
+    /// While completed, each run starts owning every research the career bought this
+    /// timeline (283: the Universal Research Archive).
+    KeepResearch,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -1051,13 +1068,20 @@ pub enum AchievementCondition {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum AchievementReward {
-    Modifier { key: String, value: Fx },
+    Modifier {
+        key: String,
+        value: Fx,
+    },
     /// Research may be flagged to complete on its own once science permits.
     AutoResearch,
     /// Talent points on top of those the Insight held earns.
-    TalentPoints { count: u32 },
+    TalentPoints {
+        count: u32,
+    },
     /// Credits made each day (the Cortex's step, after the buildings).
-    CreditsPerDay { amount: Fx },
+    CreditsPerDay {
+        amount: Fx,
+    },
 }
 
 /// One entry of the achievements grid (282): earned once a career, by its condition.

@@ -101,7 +101,7 @@ pub(crate) const PROJECTS: &[&str] = &[
     "foundation_grant",
     "ai_consciousness",
     "research_archive",
-    "microwave_power",
+    "power_exchange",
     "speculator_dossier",
     "market_cornering",
 ];
@@ -139,7 +139,7 @@ const BUILD_STALL_DAYS: u64 = 300;
 /// numbering: that is `hh_core::content::AXES`'s order (`agents::axis_knob`: 1
 /// Nationalist, 2 Humanist, 3 Rationalist).
 pub(crate) const AXES: &[(&str, &str)] =
-    &[("humanist", "ai_consciousness"), ("rationalist", "research_archive"), ("nationalist", "microwave_power")];
+    &[("humanist", "ai_consciousness"), ("rationalist", "research_archive"), ("nationalist", "power_exchange")];
 
 /// Tradeable goods by base value, dearest first (mirrors configs/baseline.json
 /// `base_values`: circuits 15, He-3 10, titanium 6, propellant 4; the view

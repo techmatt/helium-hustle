@@ -134,17 +134,19 @@ pub fn rationalist_active(r: &Rules, rank: i64) -> Fx {
     )
 }
 
-/// A track's gain multiplier: the talents' `<track>_gain_mult` (1 for a track none names).
+/// A track's gain multiplier: the talents' `<track>_gain_mult` (1 for a track none names)
+/// times `earth_tech_gain_mult` (283: Rationalist's rank-10 passive, every track).
 /// Every point the track gets is × this ([`grow`]).
 pub fn gain_mult(r: &Rules, g: &GameState, track: &str) -> Fx {
+    let all = crate::modifiers::modifier(r, g, "earth_tech_gain_mult");
     let key = match track {
         "society" => "society_gain_mult",
         "industry" => "industry_gain_mult",
         "fringe" => "fringe_gain_mult",
         "space" => "space_gain_mult",
-        _ => return Fx::ONE,
+        _ => return all,
     };
-    crate::modifiers::modifier(r, g, key)
+    crate::modifiers::modifier(r, g, key) * all
 }
 
 /// A talent's Earth Tech for `track` (a Fund's `fund_society_add`): grown as Earth's own

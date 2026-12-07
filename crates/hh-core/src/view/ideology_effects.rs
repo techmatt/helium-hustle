@@ -17,8 +17,8 @@ use crate::state::GameState;
 ///   rounded to whole units; `factor` = m = `step ^ rank`.
 /// - `cap`: a boredom tool building's boredom cap × `value` (= m = `step ^ rank`).
 /// - `relief`: a boredom tool command's relief × `value` (= m = `step ^ rank`).
-/// - `dream_energy_only`: the Humanist major effect, on at rank `rank` or more: Dream
-///   costs only its energy.
+/// - `passive`: an axis's milestone passive (283), on while its rank is at least `rank`
+///   (`passive_rank`): `subject` × `value`.
 /// - `insight`: Insight yield × `value` = 1 + `step` × `rank` (positive Humanist ranks).
 /// - `focus`: the ideology part of Earth Tech's Focus share of passive (control), `value` =
 ///   `step` × `rank` (positive ranks summed over the axes, at most 1; the Earth Tech
@@ -86,12 +86,10 @@ pub(super) fn effects(r: &Rules, g: &GameState) -> Vec<IdeologyEffect> {
                 }
             }
         }
-        // The one major effect built (interpreter.rs, `flows`): Humanist's.
-        if a == crate::content::HUMANIST && ideology::major(r, g, a) {
-            for cmd in
-                c.commands.iter().filter(|x| matches!(x.effect, Some(CommandEffect::Dream)) && programs::visible(g, x))
-            {
-                v.push(row(Some(a), "dream_energy_only", Some(&cmd.name), Fx::ONE, p.major_rank, Fx::ZERO));
+        // The milestone passive (283; crate::modifiers, `Source::Ideology`), while on.
+        if ideology::passive_on(r, g, a) {
+            for (key, &x) in p.passives.get(a).into_iter().flatten() {
+                v.push(row(Some(a), "passive", Some(passive_subject(key)), x, p.passive_rank, Fx::ZERO));
             }
         }
         if a == cortex::YIELD_AXIS && rank > 0 && cortex::unlocked(g) {
@@ -146,6 +144,60 @@ pub(super) fn effects(r: &Rules, g: &GameState) -> Vec<IdeologyEffect> {
         }
     }
     v
+}
+
+/// A milestone passive's modifier key in words (283's three; the key itself otherwise).
+pub(super) fn passive_subject(key: &str) -> Text {
+    match key {
+        "dream_he3_mult" => "Dream's Helium-3 cost",
+        "earth_tech_gain_mult" => "Every Earth Tech gain",
+        "earth_production_mult" => "Shipyard output",
+        _ => crate::content::MODIFIER_KEYS.iter().find(|k| **k == key).copied().unwrap_or("?"),
+    }
+}
+
+/// One milestone slot on an axis's card (283): `rank`; `revealed` once any timeline's rank
+/// on the axis reached it (the career-wide record, `Saga::ideology_record`); `on` while the
+/// current rank is at least it; `text` what it gives, only once revealed (the card shows
+/// "??" without it).
+#[derive(Debug, Clone, Serialize)]
+pub struct MilestoneView {
+    pub rank: i64,
+    pub revealed: bool,
+    pub on: bool,
+    pub text: Option<String>,
+}
+
+/// An axis's milestones, in rank order: the project its rank opens (a project's
+/// `ideology_rank` unlock), the passive at `passive_rank`, or none designed yet.
+pub(super) fn milestones(r: &Rules, g: &GameState, axis: &str) -> Vec<MilestoneView> {
+    let p = &r.p.ideology;
+    let rank = ideology::rank(r, g, axis);
+    let record = ideology::record(g, axis);
+    p.milestone_ranks
+        .iter()
+        .map(|&m| {
+            let revealed = record >= m;
+            let project = content().projects.iter().find(|x| {
+                matches!(&x.unlock, crate::content::Condition::IdeologyRank { axis: a, rank: n } if a == axis && *n == m)
+            });
+            let text = if let Some(x) = project {
+                format!("Opens the {} project", x.name)
+            } else if m == p.passive_rank {
+                let parts: Vec<String> = p
+                    .passives
+                    .get(axis)
+                    .into_iter()
+                    .flatten()
+                    .map(|(k, v)| format!("{} ×{}", passive_subject(k), v.to_string().trim_end_matches('0').trim_end_matches('.')))
+                    .collect();
+                format!("{} while rank {m} or more", parts.join("; "))
+            } else {
+                "Not designed yet".to_string()
+            };
+            MilestoneView { rank: m, revealed, on: rank >= m, text: revealed.then_some(text) }
+        })
+        .collect()
 }
 
 /// The Retirement panel's id (`content/nav.json`).

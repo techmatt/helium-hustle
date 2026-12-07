@@ -1362,21 +1362,21 @@ Lunar Cartography
 
 Map the Moon for the best ground to expand into.
 
-### `projects:microwave_power.name` c6effe31
+### `projects:power_exchange.name` a4ad5e96
 
-Microwave Power Initiative
+Lunar Power Exchange
 
-### `projects:microwave_power.description` 1e151ad9
+### `projects:power_exchange.description` 321fe7de
 
-Lobby Earth's governments for a power beam to the Moon.
+Standard grid operations: power you make past your storage sells to Earth's grid at the day's end.
 
 ### `projects:ai_consciousness.name` c7af7320
 
 AI Consciousness Act
 
-### `projects:ai_consciousness.description` f2f7343a
+### `projects:ai_consciousness.description` 1daf828a
 
-Fund the campaign to recognize minds like yours as persons.
+Fund the campaign to recognize minds like yours as persons. Recognized, you look inward more freely, though introspection wears your hardware.
 
 ### `projects:research_archive.name` 9da63bf8
 
@@ -1474,9 +1474,9 @@ Strips the swarm's intel every day
 
 Earth Grid Expansion
 
-### `projects:earth_grid_expansion.description` 7d0fb18c
+### `projects:earth_grid_expansion.description` ae5deb43
 
-Placeholder: Earth builds out its orbital power grid for the Moon, at a significant cost.
+Earth builds out its orbital power grid to reach the Moon, at a significant cost: a Microwave Receiver can draw on it, and power bought from it costs half.
 
 ### `projects:lunar_laser_uplink.name` 2e86034a
 
@@ -1856,9 +1856,9 @@ Opens the Regolith Electrolysis plant: regolith and a lot of energy in, titanium
 
 Earth Grid Expansion
 
-### `earth_tech:earth_grid_expansion_tech.description` 34cade2a
+### `earth_tech:earth_grid_expansion_tech.description` 29636ae5
 
-Opens the Earth Grid Expansion global project: once built, Buy Power costs half.
+Opens the Earth Grid Expansion global project: once built, it opens the Microwave Receiver (Buy Power) and Buy Power costs half.
 
 ### `earth_tech:industry_cooling.name` a880a59d
 

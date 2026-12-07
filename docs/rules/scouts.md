@@ -126,7 +126,7 @@ None: scouts, production and targeting run on their own.
 | `concern_max` | 10000 | 0.000001 to 1000000000 | The alert level's bar when full: warship output is shipyard output times the alert level over this. |
 | `concern_start` | 0.1 | 0 to 1 | The fraction of the bar the alert level starts at (timeline 1's first scout; a later timeline's first day). |
 | `concern_per_day` | 0.1 | 0 to 1000000 | Alert level added each day once the bar runs. |
-| `concern_per_rank` | nationalist 1 | 0 to 1000000 | Alert level added a day per positive rank of each named ideology axis. |
+| `concern_per_rank` | nationalist 0.05 | 0 to 1000000 | Alert level added a day per positive rank of each named ideology axis. |
 | `concern_per_scout_day` | 10 | 0 to 1000000 | Alert level each scout alive adds a day. |
 | `production_base` | 300 | 0 to 1000000000 | Shipyard output's ship points a year at 2100's start, before multipliers (warship output is shipyard output times the alert level's fill). |
 | `production_growth` | 12 | 0 to 1000000000 | Ship points a year shipyard output gains each calendar year from 2100, before the growth multiplier (by the calendar: a year's output is the same in every timeline). |

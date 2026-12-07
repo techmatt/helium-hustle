@@ -44,6 +44,11 @@ Act 2 state (its rule, its days, a retirement): `hh-sim cortex-read` (266, ~4 s)
 thing a read (131: three reads untangled three changes made together). A paired before/after uses the same
 `--first-seed`; the seed-to-seed spread of run-1 project completion is wide, so a 3-seed difference of one or two cases is noise.
 
+**An axis's fleet** (283): `hh-sim timelines --timelines 2 --player medium --ideology AXIS`
+prints each timeline's "fleet N ships at the arrival, strength X" and Earth Tech rows, ~23 s a
+career (release, one thread); 283's `fleet_read.py` pairs Nationalist and Humanist per seed (8
+seeds a side ~2.5 min on 3 workers). No sim player funds the rank-5 ideology projects.
+
 **Ship cost reads:** `scripts/shipcal/` (`calib.py` singles, mixes and the fit; `trial.py`
 a trial battle config; `pipeline.py` both end to end; `waves.py` the per-wave table; `--out`
 for each item's rows), on `hh-sim battle arrival`, 6 threads; a played check: `hh-sim

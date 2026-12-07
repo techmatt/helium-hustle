@@ -282,6 +282,16 @@ impl Content {
                         !resources.is_empty() && resources.iter().all(|(r, v)| res(r) && *v > Fx::ZERO),
                         format!("{w}: starting_resources needs known resources and positive amounts"),
                     ),
+                    ProjectReward::CommandCosts { command, costs } => need(
+                        self.command(command).is_some()
+                            && !costs.is_empty()
+                            && costs.iter().all(|(r, v)| res(r) && *v > Fx::ZERO),
+                        format!("{w}: command_costs needs a known command, known resources and positive amounts"),
+                    ),
+                    ProjectReward::SellExcess { resource, credits } => need(
+                        res(resource) && *credits > Fx::ZERO,
+                        format!("{w}: sell_excess needs a known resource and a positive price"),
+                    ),
                     _ => {}
                 }
             }

@@ -83,6 +83,12 @@ at 0), and `n` times each starting building; the others live once (no row repeat
 - `boredom_modifiers`: `base_rate_mult` multiplies boredom growth (stacking as a
   multiplier, [boredom.md](boredom.md)); `command_boredom` replaces the named commands' flat
   boredom per execution ([commands.md](commands.md)).
+- (283) `command_costs`: each execution of `command` also costs `costs` while completed,
+  added before the command's factors ([commands.md](commands.md)); `sell_excess`: at the
+  day's clamp, `resource` past its cap sells for `credits` each, paid as income (the credit
+  factors and Attention as any credit, [economy.md](economy.md)); `keep_research`: each run
+  starts owning every research the career bought this timeline (`career.researched`,
+  [research.md](research.md)).
 - `research_discount`: research bought in an earlier run (career-wide) costs `mult` of its
   price, only research of `category` (a research row's) when it names one, any when null
   ([research.md](research.md)).
@@ -92,8 +98,8 @@ at 0), and `n` times each starting building; the others live once (no row repeat
 
 A building gated on a project (`requires: {"type": "project"}`, [buildings.md](buildings.md))
 follows the project's scope: it is buildable while the project counts as completed, so a
-timeline's end takes it away with the completion. Microwave Receiver is gated so; its
-project's rewards list is empty. (Fuel Cell Array is gated on the `electrochemistry` flag,
+timeline's end takes it away with the completion. The Microwave Receiver is gated so, on
+Earth Grid Expansion (Industry row 6's project; 283: Act 1 has no Buy Power). (Fuel Cell Array is gated on the `electrochemistry` flag,
 an Industry Earth Tech row's since 248.) Every Act 2 project is timeline-scoped (Matt, Dec 4).
 
 **What the player sees.** Each project's view carries its unlock and its rewards as text,
@@ -160,9 +166,10 @@ an earlier run cost 20% less while it counts as completed ([research.md](researc
 Placeholder costs (Matt, 130, raised in 146; each at most three resources): Lunar Cartography 1,000
 credits, 500 science and 1,000 regolith; Foundation Grant 4,000 credits, 1,000 science and 1,000
 titanium, for 2 Solar Panels, 2 Regolith Excavators and 1 Smelter at each run's start;
-Microwave Power Initiative 2,000 credits, 300 science and 1,000 titanium; AI Consciousness
-Act 2,000 credits, 1,000 circuits and 1,000 He-3; Universal Research Archive 1,000 credits,
-1,500 science and 300 circuits. Funded at the caps, a project takes the longest of its costs
+Lunar Power Exchange (283, the Microwave Power Initiative's price) 2,000 credits, 300 science
+and 1,000 titanium; AI Consciousness Act 2,000 credits, 1,000 circuits and 1,000 He-3;
+Universal Research Archive (283: a real investment from timeline 3 on, not calibrated on
+timeline 1) 30,000 credits, 1,500 science and 1,500 circuits. Funded at the caps, a project takes the longest of its costs
 over their caps, in days (or its own minimum, where it has a longer one). **Where they open.** The Projects panel, where a player sees them, opens
 at Friends in High Places' start (quest 1.5; the silent `a_voice_projects` event, a `quest_active`
 condition) with Blueprint Archive, Conditional Logic, Lunar Cartography and Foundation
@@ -179,7 +186,6 @@ event, [events.md](events.md)) opens the panel with all of those but Lunar Carto
   with their Godot costs and effects kept (Matt judges their strength later).
 - Candidate: a `quest_active` gate holds while the quest is active or after it is
   completed (the Deep Space Telescope stays fundable after 1.6 completes).
-- Candidate: AI Consciousness Act's `command_boredom` values replace the commands' own
-  boredom per execution rather than adding to it: Cloud Compute's 0.75 is ×1.5 its own 0.5
-  (Matt, 130; 0.5 since 191). It is the only entry (Matt, 131: Load Pads' 0.3 and Disrupt Speculators' 0.5
-  dropped).
+- Candidate: a project's `command_boredom` values replace the commands' own boredom per
+  execution rather than adding to it; the AI Consciousness Act's only entry is Introspect's
+  (283; it replaced Cloud Compute's ×1.5).

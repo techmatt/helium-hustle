@@ -157,14 +157,14 @@ fn speculators_arrive_with_income_leave_by_disrupt_and_drift_away() {
 }
 
 /// One burst on empty pools with `count` speculators (revenue on one good alone, so
-/// it is the target), Nationalist optionally at its major rank: the pools after.
-fn burst_with(count: u32, nationalist_major: bool) -> (crate::state::GameState, Vec<(String, crate::fx::Fx)>) {
+/// it is the target), Nationalist optionally far past its rank-10 passive: the pools after.
+fn burst_with(count: u32, nationalist_high: bool) -> (crate::state::GameState, Vec<(String, crate::fx::Fx)>) {
     let r = rules();
     let mut g = r.new_game(5);
     g.career.adversaries.insert(SPECULATORS.into(), Adversary { attention: f("1"), count });
-    if nationalist_major {
+    if nationalist_high {
         g.run.ideology.insert("nationalist".into(), f("100000"));
-        assert!(crate::modules::ideology::major(&r, &g, "nationalist"));
+        assert!(crate::modules::ideology::passive_on(&r, &g, "nationalist"));
     }
     for m in g.run.markets.values_mut() {
         m.revenue = crate::fx::Fx::ZERO;
@@ -208,9 +208,9 @@ fn a_burst_lands_on_its_target_and_splashes_the_others() {
     assert_eq!(line.quantity, Some(others.iter().copied().sum()));
 }
 
-/// Nationalist's major rank no longer stops a burst (Matt, 162).
+/// A high Nationalist rank doesn't stop a burst (Matt, 162: burst cancellation removed).
 #[test]
-fn a_nationalist_major_rank_does_not_stop_bursts() {
+fn a_high_nationalist_rank_does_not_stop_bursts() {
     let (g, pools) = burst_with(2, true);
     assert_eq!(g.run.bursts, 1);
     assert!(pools.iter().all(|(_, v)| *v > crate::fx::Fx::ZERO), "target and splash land");

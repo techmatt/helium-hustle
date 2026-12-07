@@ -397,13 +397,25 @@ export interface AxisView {
   next_rank_score: Fx;
   /** The axis's modifier m now (1.1^rank). */
   modifier: Fx;
+  /** Its milestone slots (283), in rank order. */
+  milestones: MilestoneView[];
+}
+
+/** One milestone slot (hh-core `view::ideology_effects::MilestoneView`): `text` only once
+ * revealed (any timeline's rank reached it), else the card shows "??"; `on` while the
+ * current rank is at least `rank`. */
+export interface MilestoneView {
+  rank: number;
+  revealed: boolean;
+  on: boolean;
+  text: string | null;
 }
 
 /** An effect in force from an ideology rank (hh-core `view::IdeologyEffect`; its doc says
  * how each `kind` reads `value`, `rank`, `step` and `factor`). */
 export interface IdeologyEffect {
   axis: string | null;
-  kind: 'price' | 'cap' | 'relief' | 'dream_energy_only' | 'insight' | 'focus' | 'active' | 'concern' | 'fade' | 'fade_talent';
+  kind: 'price' | 'cap' | 'relief' | 'passive' | 'insight' | 'focus' | 'active' | 'concern' | 'fade' | 'fade_talent';
   subject: string | null;
   value: Fx;
   rank: number;

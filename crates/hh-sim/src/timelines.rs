@@ -364,13 +364,9 @@ impl Watch for Falls {
             let v = match &a.condition {
                 C::ShipmentRevenue { .. } => Some(g.run.stats.best_launch),
                 // A good shipped today: its demand is the day's (set at step 4), the launches'.
-                C::ShipmentDemand { .. } => g
-                    .run
-                    .today
-                    .shipped
-                    .keys()
-                    .filter_map(|k| g.run.markets.get(k).map(|m| m.demand))
-                    .max(),
+                C::ShipmentDemand { .. } => {
+                    g.run.today.shipped.keys().filter_map(|k| g.run.markets.get(k).map(|m| m.demand)).max()
+                }
                 // The cost of the fleet that met wave 1, once it has.
                 C::WaveWonUnderCost { .. } => g
                     .saga

@@ -95,9 +95,7 @@ pub fn auto_research_open(r: &Rules, g: &GameState) -> bool {
 
 /// Talent points the paid rows add to those the Insight held earns.
 pub fn talent_points(r: &Rules, g: &GameState) -> u32 {
-    paid_rewards(r, g)
-        .map(|x| if let AchievementReward::TalentPoints { count } = x { *count } else { 0 })
-        .sum()
+    paid_rewards(r, g).map(|x| if let AchievementReward::TalentPoints { count } = x { *count } else { 0 }).sum()
 }
 
 /// Credits the paid rows make a day.

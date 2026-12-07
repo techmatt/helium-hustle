@@ -126,7 +126,11 @@
         "fund_push": "1",
         "fund_cross_penalty": "0.5",
         "rank_multiplier": "1.1",
-        "major_rank": 5,
+        "milestone_ranks": [5, 10, 15, 20],
+        "passive_rank": 10,
+        "passive_nationalist": { "earth_production_mult": "1.2" },
+        "passive_humanist": { "dream_he3_mult": "0.5" },
+        "passive_rationalist": { "earth_tech_gain_mult": "1.2" },
         "half_life_days": "365"
       }
     },
@@ -209,7 +213,7 @@
         "concern_max": "10000",
         "concern_start": "0.1",
         "concern_per_day": "0.1",
-        "concern_per_rank": { "nationalist": "1" },
+        "concern_per_rank": { "nationalist": "0.05" },
         "concern_per_scout_day": "10",
         "production_base": "300",
         "production_growth": "12",

@@ -28,7 +28,7 @@ fn building(id: &str) -> &'static crate::content::Building {
 fn the_microwave_receiver_builds_once_at_a_flat_price() {
     let r = rules();
     let mut g = r.new_game(1);
-    projects::mark_completed(&mut g, "microwave_power");
+    projects::mark_completed(&mut g, "earth_grid_expansion");
     let b = building("microwave_receiver");
     assert_eq!(b.max_count, Some(1));
     for (res, amount) in &b.cost {

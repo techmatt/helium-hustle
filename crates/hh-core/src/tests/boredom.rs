@@ -142,10 +142,10 @@ fn the_view_lists_each_ideology_effect_in_force_and_only_what_was_seen() {
     assert_eq!(m, f("0.90909"));
     has("nationalist", "price", Some("Recreation Dome"), Fx::ONE / m);
     has("nationalist", "cap", Some("Recreation Dome"), m);
-    // Rank 5: Data Center ÷1.61051, Dream ×1.61051 and the major effect.
+    // Rank 5: Data Center ÷1.61051, Dream ×1.61051, and no passive below rank 10 (283).
     has("humanist", "price", Some("Data Center"), Fx::ONE / m5);
     has("humanist", "relief", Some("Dream"), m5);
-    has("humanist", "dream_energy_only", Some("Dream"), Fx::ONE);
+    assert!(!rows.iter().any(|r| r.1 == "passive"));
     // Not seen yet: the Launch Pad's research, Theorize, the Cortex and Earth Tech.
     assert!(!rows.iter().any(|r| r.2 == Some("Launch Pad") || r.2 == Some("Theorize")));
     assert!(!rows.iter().any(|r| matches!(r.1, "insight" | "focus" | "active")));
@@ -175,7 +175,7 @@ fn every_rule_reading_an_ideology_rank_is_accounted_for_in_details() {
         ("economy/buildings.rs", "price: tagged buildings"),
         ("events.rs", "none: quest and project conditions (their cards say the rank)"),
         ("ideology.rs", "the rules themselves"),
-        ("programs/interpreter.rs", "relief: Theorize; dream_energy_only"),
+        ("programs/interpreter.rs", "relief: Theorize"),
         ("scouts.rs", "concern"),
         ("timeline.rs", "none: the records' cross penalty, on the Timeline view's records strip (242)"),
     ];
