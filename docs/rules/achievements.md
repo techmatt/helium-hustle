@@ -47,6 +47,10 @@ days counts toward the day just played), this run's totals, or this timeline's.
 | `wave_met_with_strength` | at an arrival wave: wave `wave` is met by a fleet whose strength estimate is at least `at_least` |
 | `wave_won_under_cost` | at an arrival wave: wave `wave` is won, by a fleet whose ships as they met wave 1 cost at most `cost_at_most` ship points (each type's battle `cost`) |
 
+Where each condition reads its quantity (the state field or module function: a map of where
+each measured quantity lives) is its arm of `achievements::standing`; the launch and wave
+conditions' are in `on_shipment` and `on_wave`.
+
 **The fixed program challenge** (an entry with `fixed_program`, each row's first): the
 entry holds only in a run whose programs stayed fixed. The run loses it, for the rest of the
 run, on a program edit (`SetProgram`, `EditProgram`), a loadout load or a processor change

@@ -109,7 +109,8 @@ holds every module's params and `Rules::tick` calls their functions in one order
 its module, on a copy of the state that replaces it only on success. Content is serde
 structs in `content.rs` (unknown fields refused); `Content::check` (`content/check.rs`) validates ids (unique
 across all content) and references. `content_hash()` is FNV-1a over the content files in use (a variant's, when one is set).
-Shared derived values: `modifiers.rs` (the modifier framework). Every milestone (quest,
+Shared derived values: `modifiers.rs` (the modifier framework, and each modifier key's
+display name), `visibility.rs` (a content `Visibility` condition on a state). Every milestone (quest,
 research, project, Earth Tech part, scout wave) goes through `GameState::note`: the one
 place to observe them (the chronicle's pins hook there).
 **Who plays the tick battle** (`battle/`): the game, one battle per arrival wave

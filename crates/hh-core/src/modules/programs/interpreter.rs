@@ -38,6 +38,25 @@ const TALENT_EXTRAS: &[(&str, &str, &str)] = &[
     ("run_simulations", "insight", "run_simulations_insight_add"),
 ];
 
+/// The modifier keys [`flows`] reads only behind [`command_factors_may_be_live`]:
+/// `fund_cost_mult` and the factor tables' keys (its test's list).
+#[cfg(test)]
+pub(crate) fn guarded_factor_keys() -> impl Iterator<Item = &'static str> {
+    std::iter::once("fund_cost_mult").chain(TALENT_COSTS.iter().chain(TALENT_OUTPUTS).map(|&(_, _, k)| k))
+}
+
+/// Whether any of [`flows`]' talent, Earth Tech and milestone-passive command factors can
+/// be live: a Cortex talent held, a timeline running (every Earth Tech row and the
+/// projects and research they open) or an ideology passive on. Off, the lookups are
+/// skipped (they are a share of every command's cost). The test
+/// `every_guarded_command_factor_source_needs_the_guard` holds content to it: a content
+/// source of one of these keys that could be live outside it fails there.
+fn command_factors_may_be_live(r: &Rules, g: &GameState) -> bool {
+    !g.career.cortex.is_empty()
+        || g.saga.timeline.is_some()
+        || crate::content::AXES.iter().any(|a| crate::modules::ideology::passive_on(r, g, a))
+}
+
 /// A command's costs and production now: research cost overrides, then its
 /// scale modifier on both, then the talents' factors and extras (a Fund's costs ×
 /// `fund_cost_mult`).
@@ -66,13 +85,7 @@ pub fn flows(r: &Rules, g: &GameState, c: &Command) -> (BTreeMap<String, Fx>, BT
             *v = *v * m;
         }
     }
-    // The talents', (271) Earth Tech's and (283) the Humanist rank-10 passive's command
-    // factors: none can be live before the Cortex holds a talent, a timeline runs or that
-    // passive is on, so skip the lookups then.
-    if !g.career.cortex.is_empty()
-        || g.saga.timeline.is_some()
-        || crate::modules::ideology::passive_on(r, g, crate::content::HUMANIST)
-    {
+    if command_factors_may_be_live(r, g) {
         if matches!(c.effect, Some(CommandEffect::Fund { .. })) {
             let m = modifier(r, g, "fund_cost_mult");
             costs.values_mut().for_each(|v| *v = *v * m);

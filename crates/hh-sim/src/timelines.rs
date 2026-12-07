@@ -16,6 +16,10 @@ use serde::Serialize;
 use crate::career::{drive, Watch};
 use crate::{agents, live, load_config, usage, Fail, BASELINE};
 
+mod achievements;
+use achievements::AchievementRead;
+pub use achievements::Earned;
+
 pub const USAGE: &str = "\
   hh-sim timelines [--seed S] [--timelines N] [--player casual|medium|skilled|expert] [--ideology AXIS|none] [--spec SPEC]
                    [--max-ticks T] [--config F] [--json] [--earth-tech PERCENT,PG[,TRACK+TRACK]] [--knobs k=v,...]
@@ -165,22 +169,8 @@ struct Falls {
     /// and next copy's price (credits alone, and [`worth`]) at the look's start.
     spent: BTreeMap<String, Spent>,
     priced: BTreeMap<String, (u32, Fx, Fx)>,
-    /// 282: each achievement entry as the career earned it.
-    earned: Vec<Earned>,
-    /// 282: each entry's best standing by timeline (0: Act 1).
-    bests: BTreeMap<(String, u32), Fx>,
-}
-
-/// An achievement entry earned (282's calibration read): when, by tick, timeline (0 before
-/// the reveal: Act 1), run and the run's day, and the calendar year (none in Act 1).
-#[derive(Debug, Clone, Serialize)]
-pub struct Earned {
-    pub id: String,
-    pub tick: u64,
-    pub timeline: u32,
-    pub run: u32,
-    pub day: u64,
-    pub year: Option<i64>,
+    /// 282: the achievements read.
+    achievements: AchievementRead,
 }
 
 /// One building's purchases over a timeline (277's balance read): copies bought, the
@@ -356,50 +346,7 @@ impl Watch for Falls {
                 self.spent.clear();
             }
         }
-        // 282's calibration: each entry's best standing by timeline (0: Act 1), its
-        // scope's count at the tick's end; a launch's pay is the run's best launch.
-        let tl = g.saga.timeline.as_ref().map_or(0, |t| t.number);
-        for a in &hh_core::content::content().achievements {
-            use hh_core::content::AchievementCondition as C;
-            let v = match &a.condition {
-                C::ShipmentRevenue { .. } => Some(g.run.stats.best_launch),
-                // A good shipped today: its demand is the day's (set at step 4), the launches'.
-                C::ShipmentDemand { .. } => {
-                    g.run.today.shipped.keys().filter_map(|k| g.run.markets.get(k).map(|m| m.demand)).max()
-                }
-                // The cost of the fleet that met wave 1, once it has.
-                C::WaveWonUnderCost { .. } => g
-                    .saga
-                    .timeline
-                    .as_ref()
-                    .and_then(|t| t.battle.fights.first())
-                    .map(|f| hh_core::modules::achievements::fleet_cost(&f.start.ships)),
-                c => hh_core::modules::achievements::standing(r, g, c)
-                    .filter(|_| hh_core::modules::achievements::window_open(r, g, c))
-                    .map(|s| s.0),
-            };
-            if let Some(v) = v {
-                let best = self.bests.entry((a.id.clone(), tl)).or_insert(v);
-                *best = (*best).max(v);
-                // A fixed program challenge's own count: only in a run still fixed.
-                if a.fixed_program && hh_core::modules::achievements::program_fixed(g) {
-                    let best = self.bests.entry((format!("{}(fixed)", a.id), tl)).or_insert(v);
-                    *best = (*best).max(v);
-                }
-            }
-        }
-        for id in &g.career.achievements {
-            if !self.earned.iter().any(|e| &e.id == id) {
-                self.earned.push(Earned {
-                    id: id.clone(),
-                    tick: g.tick,
-                    timeline: g.saga.timeline.as_ref().map_or(0, |t| t.number),
-                    run: g.career.run_number,
-                    day: g.run.day,
-                    year: hh_core::modules::timeline::year(r, g),
-                });
-            }
-        }
+        self.achievements.read(r, g);
         if self.year_2140.is_none() {
             if let (Some(y), Some(t)) = (hh_core::modules::timeline::year(r, g), g.saga.timeline.as_ref()) {
                 if y >= 2140 {
@@ -498,14 +445,14 @@ pub fn career_sending(
         just_fell: false,
         spent: BTreeMap::new(),
         priced: BTreeMap::new(),
-        earned: Vec::new(),
-        bests: BTreeMap::new(),
+        achievements: AchievementRead::default(),
     };
     drive(&mut s, agent.as_mut(), max_ticks, &mut w)?;
     #[cfg(not(target_arch = "wasm32"))]
     let wall_s = start.elapsed().as_secs_f64();
     #[cfg(target_arch = "wasm32")]
     let wall_s = 0.0;
+    let (achievements, bests) = w.achievements.into_parts();
     Ok(Career {
         seed,
         agent: spec.into(),
@@ -513,8 +460,8 @@ pub fn career_sending(
         year_2140: w.year_2140,
         ticks: s.state.tick,
         wall_s,
-        achievements: w.earned,
-        bests: w.bests.into_iter().map(|((id, t), v)| (id, t, v)).collect(),
+        achievements,
+        bests,
     })
 }
 

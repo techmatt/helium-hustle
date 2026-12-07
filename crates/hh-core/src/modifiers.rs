@@ -231,6 +231,29 @@ pub fn modifier(r: &Rules, g: &GameState, key: &str) -> Fx {
     m * techs
 }
 
+/// Modifier keys whose display name doesn't read from the key's own words: one table for
+/// every view that names a key (a project's reward, an ideology passive; 285).
+const DISPLAY_NAMES: &[(&str, &str)] = &[
+    ("dream_he3_mult", "Dream's Helium-3 cost"),
+    ("earth_tech_gain_mult", "Every Earth Tech gain"),
+    ("earth_production_mult", "Shipyard output"),
+];
+
+/// A modifier key's display name from [`DISPLAY_NAMES`], if it has one.
+pub fn display_name(key: &str) -> Option<&'static str> {
+    DISPLAY_NAMES.iter().find(|(k, _)| *k == key).map(|(_, name)| *name)
+}
+
+/// A modifier key's display name, or its own words (`_mult` trimmed, the first capitalized).
+pub fn display_name_or_words(key: &str) -> String {
+    if let Some(name) = display_name(key) {
+        return name.to_string();
+    }
+    let words = key.trim_end_matches("_mult").replace('_', " ");
+    let mut cs = words.chars();
+    cs.next().map_or_else(String::new, |f| f.to_uppercase().chain(cs).collect())
+}
+
 #[cfg(test)]
 mod grouped_tests {
     #[test]

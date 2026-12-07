@@ -25,6 +25,7 @@ pub mod rules;
 pub mod scenario;
 pub mod state;
 pub mod view;
+pub mod visibility;
 
 #[cfg(test)]
 mod tests;

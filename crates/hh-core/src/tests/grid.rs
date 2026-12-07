@@ -295,3 +295,107 @@ fn earth_tech_research_shows_with_its_row() {
     let (costs, _) = crate::modules::programs::flows(&r, &g, dream);
     assert_eq!(costs["he3"], dream.costs["he3"] * f("2"));
 }
+
+/// The day's order (271's diff review): Scout Study's science lands in the run's day, so the
+/// day's rate (`programs::note_day_net`, step 11 of docs/rules/README.md, *The day*) counts
+/// it, not in the timeline's step 17 after it.
+#[test]
+fn scout_study_science_lands_in_the_days_rate() {
+    use crate::content::TechEffect;
+    use crate::state::{Point, Scout};
+    let r = rules();
+    let kind = r.p.scouts.scout_from.keys().next().unwrap().clone();
+    let scouts = 3;
+    let game = |ids: &[&str]| {
+        let mut g = with_tech(&r, ids);
+        let t = g.saga.timeline.as_mut().unwrap();
+        let (d, at) = (t.day, Point { x: Fx::ZERO, y: Fx::ZERO });
+        for number in 1..=scouts {
+            t.swarm.scouts.push(Scout {
+                number,
+                kind: kind.clone(),
+                wave: 1,
+                hull: Fx::ONE,
+                max_hull: Fx::ONE,
+                arrived: d,
+                from: at,
+                at,
+                depart: d,
+                land: d,
+                leave: d + 100,
+            });
+        }
+        g
+    };
+    let (mut without, mut with) = (game(&[]), game(&["scout_study"]));
+    r.advance(&mut without, 1);
+    r.advance(&mut with, 1);
+    let per = content()
+        .earth_tech("scout_study")
+        .unwrap()
+        .effects
+        .iter()
+        .find_map(|e| match e {
+            TechEffect::SciencePerScout { value } => Some(*value),
+            _ => None,
+        })
+        .unwrap();
+    let science = |g: &GameState| g.run.day_net.get(economy::SCIENCE).copied().unwrap_or(Fx::ZERO);
+    assert!(per > Fx::ZERO);
+    assert_eq!(science(&with) - science(&without), per.mul_int(i64::from(scouts)));
+}
+
+/// `programs::flows` skips its talent, Earth Tech and passive command factors while none can
+/// be live (no talent, no timeline, no passive on). Every content source of those keys must
+/// need a timeline (a project or research an Earth Tech row opens), or the skip would drop
+/// it in Act 1: widen the guard (`command_factors_may_be_live`) before adding one.
+#[test]
+fn every_guarded_command_factor_source_needs_the_guard() {
+    use crate::content::{AchievementReward, Condition, ProjectReward, ResearchEffect, Unlock, Visibility};
+    fn needs_tech(v: &Visibility) -> bool {
+        match v {
+            Visibility::EarthTech { .. } => true,
+            Visibility::AllOf { all } => all.iter().any(needs_tech),
+            Visibility::AnyOf { any } => any.iter().all(needs_tech),
+            _ => false,
+        }
+    }
+    let c = content();
+    for key in crate::modules::programs::guarded_factor_keys() {
+        for row in &c.achievement_rows {
+            assert!(
+                !matches!(&row.reward, AchievementReward::Modifier { key: k, .. } if k == key),
+                "{key}: achievements row {} pays it in Act 1",
+                row.id
+            );
+        }
+        for e in &c.events {
+            assert!(
+                !e.unlocks.iter().any(|u| matches!(u, Unlock::Modifier { key: k, .. } if k == key)),
+                "{key}: quest {} gives it in Act 1",
+                e.id
+            );
+        }
+        for p in c
+            .projects
+            .iter()
+            .filter(|p| p.rewards.iter().any(|x| matches!(x, ProjectReward::Modifier { key: k, .. } if k == key)))
+        {
+            assert!(
+                matches!(p.unlock, Condition::EarthTech { .. }),
+                "{key}: project {} opens outside a timeline",
+                p.id
+            );
+        }
+        for item in &c.research {
+            let gives = match &item.effect {
+                Some(ResearchEffect::Modifier { key: k, .. }) => k == key,
+                Some(ResearchEffect::Modifiers { values }) => values.contains_key(key),
+                _ => false,
+            };
+            if gives {
+                assert!(needs_tech(&item.visible_when), "{key}: research {} shows outside a timeline", item.id);
+            }
+        }
+    }
+}

@@ -78,7 +78,7 @@ pub fn row_paid(r: &Rules, g: &GameState, row: &str) -> bool {
 pub fn row_visible(r: &Rules, g: &GameState, row: &AchievementRow) -> bool {
     let rows = &content().achievement_rows;
     let i = rows.iter().position(|x| x.id == row.id).unwrap_or(0);
-    super::research::shows(g, &row.reveal)
+    crate::visibility::shows(g, &row.reveal)
         || earned_in(g, &row.id) > 0
         || (i > 0 && i64::from(earned_in(g, &rows[i - 1].id)) >= r.p.achievements.reveal_after)
 }

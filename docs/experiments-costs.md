@@ -60,8 +60,8 @@ grid around its B50 (`--budgets 200,600,14`; 236's 16% "gain" was 1% there).
 careers (`--knobs ships=4`: ship focus from timeline 4; 12 seeds × 4 timelines ~2 min on 6
 threads); `odds read --starts F` replays each at target ratios (`--waves all`; 33k fights
 ~25 s on 6 threads); the scripts in 278's results table them, 281's `at_ratio.py` the narrow
-bins at `ratio_for_90`. A starts file from before 281 carries a `fortune` field the reader
-refuses: strip it first (281's `strip.py` recipe: delete `fight.start.fortune`).
+bins at `ratio_for_90`. The reader drops a battle-start field this revision lacks (a pre-281
+file's `fortune`) and names it on stderr; any other changed field still refuses to load.
 
 **Which build reads configs when:** `configs/baseline.json` is read at run time (an edit
 needs no rebuild); `content/` and `configs/battle.json` are compiled in (rebuild first).

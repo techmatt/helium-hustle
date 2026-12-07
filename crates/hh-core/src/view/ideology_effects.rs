@@ -146,14 +146,12 @@ pub(super) fn effects(r: &Rules, g: &GameState) -> Vec<IdeologyEffect> {
     v
 }
 
-/// A milestone passive's modifier key in words (283's three; the key itself otherwise).
+/// A milestone passive's modifier key in words (`modifiers::display_name`; the key itself
+/// otherwise).
 pub(super) fn passive_subject(key: &str) -> Text {
-    match key {
-        "dream_he3_mult" => "Dream's Helium-3 cost",
-        "earth_tech_gain_mult" => "Every Earth Tech gain",
-        "earth_production_mult" => "Shipyard output",
-        _ => crate::content::MODIFIER_KEYS.iter().find(|k| **k == key).copied().unwrap_or("?"),
-    }
+    crate::modifiers::display_name(key)
+        .or_else(|| crate::content::MODIFIER_KEYS.iter().find(|k| **k == key).copied())
+        .unwrap_or("?")
 }
 
 /// One milestone slot on an axis's card (283): `rank`; `revealed` once any timeline's rank

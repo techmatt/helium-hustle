@@ -23,7 +23,7 @@ implemented: [docs/rules/](docs/rules/README.md).
 | `crates/xtask` | The test runner behind `cargo test-all` and `cargo test-slow` (*Build and test*). |
 | `web/` | The browser UI ([web/README.md](web/README.md)). `web/src/engine.ts` mirrors hh-core's `View` by hand, and hh-sim reads view fields the page doesn't: grep both before dropping or renaming one. |
 | `configs/` | Game configs: modules, variants and every tunable number. `configs/sim/`: the simulator's data. |
-| `content/` | Game data, embedded in `hh-core`; `prose.md` is `scripts/prose.py`'s export of every player-facing string. |
+| `content/` | Game data, embedded in `hh-core` (`include_str!`: rebuild `hh-sim` after an edit, before a read); `prose.md` is `scripts/prose.py`'s export of every player-facing string. |
 | `scenarios/` | Named starting states for the sim and the web debug menu, embedded in `hh-core` ([docs/scenarios.md](docs/scenarios.md)). |
 | `experiments/` | Experiment specs; `results/<item>/` holds an item's write-up and working papers ([docs/experiments.md](docs/experiments.md)). |
 | `scripts/` | Python and node helpers; each one's usage is its `--help` or docstring. Named where they are used: below, CLAUDE.md and `docs/`. |
@@ -46,7 +46,7 @@ Rust stable (nothing pins a version) with the `wasm32-unknown-unknown` target, w
 Times are on this machine, otherwise idle.
 
 ```sh
-cargo test --workspace                       # the fast lane: ~8 s once built, ~11 s after an hh-core edit; first build ~2 min
+cargo test --workspace                       # the fast lane: ~8 s once built, ~11 s after an hh-core edit; a fresh worktree's first ~8-10 min
 cargo test-all                               # the full run, slow lane too: ~17 s built (the autopilot's every-step test), ~5 min cold
 cargo clippy --workspace --all-targets       # must stay clean; ~7 s
 cargo fmt --all                              # rustfmt.toml: 120 wide, "Max" heuristics; `-- --check` to verify; ~1 s
@@ -81,9 +81,9 @@ itself (`<exe> --list`, `<exe> --exact <name>`), under `target/debug/build/<crat
 instead, it rebuilds everything). `cargo test` runs its binaries one after another, so the
 fast lane costs the sum of each binary's slowest test; in `cli.rs` the tests holding
 `view_lock` also run one after another, so a grid one of them plays already is checked there,
-not played again. A fresh target dir's first build spends its ~2 minutes compiling hh-core and
-hh-sim at the test profile's `opt-level = 2`, lib and test harness each; rust-lld links no
-faster than the default linker here. The test, `--release` and `--profile fast` builds share
+not played again. A fresh target dir's first build goes mostly to hh-core and hh-sim at the
+test profile's `opt-level = 2`, lib and test harness each (285: ~9 min, a light job beside it); rust-lld
+links no faster than the default linker here. The test, `--release` and `--profile fast` builds share
 no artifacts: each one's first build is cold. `-p <crate>` alone resolves features unlike
 `--workspace`, recompiling proc-macro deps (~1 min): for one test, `cargo test --workspace <filter>`.
 In `web/`, e2e and qa are the browser lanes, on request only (web/TESTING.md).
@@ -174,4 +174,4 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
 - Disk: the main checkout's `target/` is only the wasm build cache (`npm run game` serves
   `web/src/wasm/`, not `target/`), and cargo keeps each superseded dependency hash beside the
   new one, so it doubles within days; deleting it costs one cold wasm build. Cleanup recipe
-  and its measure and link-safe delete scripts: `experiments/results/169_disk_cleanup/`.
+  and link-safe scripts: `experiments/results/169_disk_cleanup/`.

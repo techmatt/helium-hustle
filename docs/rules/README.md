@@ -82,6 +82,21 @@ counts it. Each tick, in this order (`Rules::tick`, `rules.rs`):
 18. The **activity feed** is cut to its newest `activity_kept` lines (events; display only).
     The same trim ends every applied action.
 
+**Where each step lives** (`Rules::tick`'s calls; put a new rule beside its step's): 1
+`economy::fold_flow_average`, then `run.today` cleared; 2 `boredom::grow`, `cheat::tick`;
+3 `programs::expire_overclocks`; 4 `demand::update`; 5 `economy::produce_free`; 6
+`programs::run`; 7 `economy::resolve`, `cortex::day`, `achievements::day`; 8
+`projects::drain`; 9 `shipments::driver_day`, `shipments::tick`; 10 `demand::bursts`,
+`earth_tech::scout_science`; 11 `programs::note_day_net`, `economy::clamp`; 12
+`events::check`, `achievements::auto_research`; 13 `achievements::check`; 14
+`ideology::track`, `cortex::promote`; 16 `career::retire` (`earth_tech::send`, `close_run`,
+`timeline::on_retire` for the gap, `new_run`); 17 `timeline::tick`; 18
+`events::trim_activity`. A run's income must land by step 10 for the day's rate to count it
+(`scout_study_science_lands_in_the_days_rate`). Two traps: a launch inside the tick (a
+program's Launch at step 6, the Mass Driver at step 9) comes before the clamp, so stock read
+there can sit over its cap; and `run.today` clears only at step 1, so an action between
+ticks (a hand Launch) counts in the day just ended.
+
 Player actions apply between ticks; an illegal one changes nothing. Actions are listed on
 the page of the module that takes them (`crates/hh-core/src/action.rs` has them all).
 

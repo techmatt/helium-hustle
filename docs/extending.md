@@ -42,7 +42,11 @@ an Earth Tech row in a test: `t.earth_tech.reached.insert(id, t.day)` on a revea
 (`{"type": "axiom", "sector": ...}`); a Theorem's cost is one Axiom of each of its `sectors`.
 
 **A new source of an existing modifier key** is a `Source` variant (`modifiers.rs`) plus a
-branch in `modifiers::each_source`. **A building price in a resource a command buys** joins
+branch in `modifiers::each_source`; a source of a command factor's key
+(`programs::guarded_factor_keys`) that can be live in Act 1 also widens
+`command_factors_may_be_live` (its test says so). A key whose words don't read from the key
+gets a row in `modifiers::DISPLAY_NAMES`. **A new `Visibility` kind** is evaluated in
+`visibility.rs` (`shows`) and checked in `content.rs` (`Visibility::ids_ok`). **A building price in a resource a command buys** joins
 `hh-sim`'s `roles::input_bridges` (`agents/roles.rs`, derived from content; its test lists
 them, e.g. the Fusion Plant's energy).
 

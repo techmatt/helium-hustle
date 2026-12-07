@@ -165,10 +165,9 @@ fn name(id: &str) -> String {
 }
 
 /// A modifier key as words: `land_cost_mult` is "Land cost".
+/// (An axis id reads the same way: "Nationalist".)
 fn modifier_name(key: &str) -> String {
-    let words = key.trim_end_matches("_mult").replace('_', " ");
-    let mut cs = words.chars();
-    cs.next().map_or_else(String::new, |f| f.to_uppercase().chain(cs).collect())
+    crate::modifiers::display_name_or_words(key)
 }
 
 /// What a project gives: its rewards, then each building that requires it.

@@ -11,8 +11,9 @@ use crate::content::{content, ProjectReward, Research, ResearchEffect, Visibilit
 use crate::fx::Fx;
 use crate::rules::Rules;
 use crate::state::GameState;
+use crate::visibility::shows;
 
-use super::economy::{BOREDOM, SCIENCE};
+use super::economy::SCIENCE;
 
 /// The panel an event opens before any research can be bought (1.1 First Light's
 /// completion).
@@ -124,25 +125,6 @@ pub fn grant_flags_due(g: &mut GameState) {
                 g.career.flags.insert(flag.clone());
             }
         }
-    }
-}
-
-pub(crate) fn shows(g: &GameState, v: &Visibility) -> bool {
-    match v {
-        Visibility::Always => true,
-        Visibility::Never => false,
-        Visibility::EventCompleted { event } => g.run.events.contains_key(event),
-        Visibility::BoredomAbove { threshold } => g.amount(BOREDOM) > *threshold,
-        Visibility::ResearchPurchased { research } => g.run.research.contains(research),
-        Visibility::BuildingCount { building, count } => g.owned(building) >= *count,
-        Visibility::ShipmentsCompleted { count } => g.career.lifetime.shipments + g.run.stats.shipments >= *count,
-        Visibility::QuestCompleted { quest } => g.career.completed_quests.contains(quest),
-        Visibility::QuestActive { quest } => super::events::quest_open_or_done(g, quest),
-        Visibility::Flag { flag } => g.career.flags.contains(flag),
-        Visibility::PanelOpen { panel } => g.run.enabled_panels.contains(panel),
-        Visibility::EarthTech { tech } => super::earth_tech::held(g, tech),
-        Visibility::AllOf { all } => all.iter().all(|x| shows(g, x)),
-        Visibility::AnyOf { any } => any.iter().any(|x| shows(g, x)),
     }
 }
 

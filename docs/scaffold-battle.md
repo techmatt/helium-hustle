@@ -19,7 +19,9 @@ Rules: [rules/scouts.md](rules/scouts.md). `S.` is `modules.scouts.params.`; the
   there): full after `(1 − S.concern_start) · S.concern_max / g` years; a later timeline's
   starts on its first day with `n = 0` until the first wave, so its fill then is
   `S.concern_start + 365 · S.concern_per_day · (S.first_year − start_year) / S.concern_max`
-  with no Nationalist rank.
+  with no Nationalist rank. Once `f` reaches 1 well before the arrival, a faster `g`
+  (`S.concern_per_rank` included) only shortens the ramp below, so it adds few ships: the
+  lever saturates (283's per-rank sweep left the Nationalist's timeline-2 fleet unchanged).
 - **Fleet.** `K(y) = S.production_base + S.production_growth · y` ship points a year of Earth
   production in calendar year `y` since 2100 (255; growth rows steepen it from the day reached,
   level multipliers multiply it: Total Mobilization, Industry's track passive `1 + 0.02 ×` its

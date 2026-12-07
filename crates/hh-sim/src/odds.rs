@@ -35,6 +35,31 @@ pub struct Start {
     pub fight: WaveFight,
 }
 
+/// A `collect` output, read leniently: a battle start's fields the current `BattleStart`
+/// no longer has (281's `fortune`) are dropped, each named once on stderr, so kept starts
+/// from an earlier revision still load (`BattleStart` itself refuses unknown fields).
+fn read_starts(text: &str) -> Result<Vec<Start>, serde_json::Error> {
+    let known = serde_json::to_value(BattleStart::mock(Vec::new(), hh_core::Fx::ONE, 0))?;
+    let known = known.as_object().map(|o| o.keys().cloned().collect::<Vec<_>>()).unwrap_or_default();
+    let mut raw: Vec<serde_json::Value> = serde_json::from_str(text)?;
+    let mut dropped = std::collections::BTreeSet::new();
+    for s in &mut raw {
+        if let Some(start) = s.pointer_mut("/fight/start").and_then(|v| v.as_object_mut()) {
+            start.retain(|k, _| {
+                let keep = known.contains(k);
+                if !keep {
+                    dropped.insert(k.clone());
+                }
+                keep
+            });
+        }
+    }
+    if !dropped.is_empty() {
+        eprintln!("odds read: dropped battle-start fields this revision lacks: {dropped:?}");
+    }
+    raw.into_iter().map(serde_json::from_value).collect()
+}
+
 /// The ships of `s` scaled to `n` (each slot takes the ship at its share of the list), hulls
 /// with them.
 fn scaled(s: &BattleStart, n: usize) -> BattleStart {
@@ -109,7 +134,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         "read" => {
             let Some(path) = starts else { return usage("odds read: --starts FILE") };
             let text = std::fs::read_to_string(&path).map_err(|e| Fail::Usage(format!("{path}: {e}")))?;
-            let list: Vec<Start> = serde_json::from_str(&text).map_err(|e| Fail::Usage(format!("{path}: {e}")))?;
+            let list = read_starts(&text).map_err(|e| Fail::Usage(format!("{path}: {e}")))?;
             let game = hh_core::Rules::new(&cfg).map_err(Fail::Check)?;
             let rules = battle::shipped();
             let waves = rules.cfg.waves.list.len() as u32;
@@ -162,5 +187,31 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             Ok(out)
         }
         _ => Ok(USAGE.into()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A kept start with a field this revision dropped (281's `fortune`) still loads.
+    #[test]
+    fn a_start_with_a_removed_field_still_loads() {
+        let fight = WaveFight {
+            wave: 1,
+            day: 2,
+            start: BattleStart::mock(vec!["corvette".into()], hh_core::Fx::ONE, 3),
+            outcome: "won".into(),
+            ships_left: 1,
+            ticks: 4,
+            fingerprint: "x".into(),
+            levers: None,
+        };
+        let mut v = serde_json::to_value(vec![Start { seed: 5, timeline: 1, fight: fight.clone() }]).unwrap();
+        v[0]["fight"]["start"]["fortune"] = serde_json::json!("1.1");
+        let text = v.to_string();
+        assert!(serde_json::from_str::<Vec<Start>>(&text).is_err(), "the strict read refuses it");
+        let got = read_starts(&text).unwrap();
+        assert_eq!(got[0].fight, fight);
     }
 }
