@@ -71,11 +71,15 @@ pub fn act(p: &mut Player) {
             if b.owned >= keep {
                 break;
             }
-            if p.apply(&Action::Buy { building: id.to_string() }).is_err() {
-                // Short of land is the usual reason; one more try with land.
-                if p.apply(&Action::BuyLand).is_err() || p.apply(&Action::Buy { building: id.to_string() }).is_err() {
-                    break;
-                }
+            // One more try with land only when land is what an unlocked building lacks (281:
+            // a locked one's refused buy bought land for nothing).
+            let land_short = b.unlocked && b.short.iter().any(|s| s == "land");
+            if p.apply(&Action::Buy { building: id.to_string() }).is_err()
+                && (!land_short
+                    || p.apply(&Action::BuyLand).is_err()
+                    || p.apply(&Action::Buy { building: id.to_string() }).is_err())
+            {
+                break;
             }
         }
     }

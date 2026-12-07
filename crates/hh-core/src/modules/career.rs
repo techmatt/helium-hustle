@@ -154,7 +154,7 @@ pub fn new_run(r: &Rules, g: &mut GameState) {
     g.run.boredom_phase = super::boredom::phase(r, 0);
     super::timeline::run_start(r, g);
     super::cortex::run_start(g);
-    crate::chronicle::run_start(g);
+    crate::chronicle::run_start(r, g);
 }
 
 /// Ends the run: its stats fold into the career (lifetime totals, personal
@@ -200,7 +200,7 @@ fn close_run(r: &Rules, g: &mut GameState, forced: bool) {
     // (`cheat::sandboxed`).
     super::ideology::track(r, g);
     let bests = !crate::cheat::sandboxed(g);
-    crate::chronicle::run_end(g, if forced { "forced_retirement" } else { "retired" });
+    crate::chronicle::run_end(r, g, if forced { "forced_retirement" } else { "retired" });
     let s = g.run.stats.clone();
     let day = g.run.day;
     g.note(if forced { "forced_retirement" } else { "retired" }, "");

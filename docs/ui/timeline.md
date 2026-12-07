@@ -28,8 +28,9 @@ from the old 2.1 quest, 258); the bottom bar no longer shows years until arrival
   timeline 1, Act 1 is a shaded band, 2100–2120, marked "before the calendar", its runs and
   gaps placed in proportion to their days (a gap's width is the gap's days: 243's default).
 - **One chart** under the bar: Earth Tech (default; every track summed, one line), Fleet
-  strength (Earth's warships' costs summed: 243's default; not the strength estimate of
-  quest 2.3 and the summary's row, 258), Ideology (one line per axis in its
+  strength (Matt, Dec 6; 281: the same estimate as quest 2.3, the Space view and the
+  battle summary, [rules/arrival.md](../rules/arrival.md), *Fleet strength*; 243's chart
+  summed the warships' costs), Ideology (one line per axis in its
   color; through a gap the line runs from the scores a run ended with to the carried scores
   the next starts with, so the fade shows), or Credits (earned this timeline). Samples: one a
   calendar year and one at each run's start and end, plus the point now.

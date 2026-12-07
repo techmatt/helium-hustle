@@ -160,17 +160,7 @@
       {
         "file": "crates/hh-core/src/math.rs",
         "literal": "1.0",
-        "why": "arithmetic: r^k/(1 + r^k), 1/k², u/(1 - u) (278)"
-      },
-      {
-        "file": "crates/hh-core/src/math.rs",
-        "literal": "0.0",
-        "why": "arithmetic: no fortune when the battle is already as spread as asked (278)"
-      },
-      {
-        "file": "crates/hh-core/src/modules/arrival.rs",
-        "literal": "1000",
-        "why": "a guard, not a tunable: the fortune's draw kept 0.001 inside 0 and 1, so u/(1 - u) stays finite (278)"
+        "why": "arithmetic: r^k/(1 + r^k) (278)"
       },
       {
         "file": "crates/hh-core/src/view/battle_summary.rs",

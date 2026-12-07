@@ -316,7 +316,7 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
     let research: Vec<Choice> = crate::content::content()
         .research
         .iter()
-        .filter(|it| research::visible(g, it))
+        .filter(|it| research::shown(g, it))
         .map(|it| Choice { value: it.id.clone(), label: it.name.clone() })
         .collect();
     let mut saved: Vec<Choice> = Vec::new();

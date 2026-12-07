@@ -38,8 +38,8 @@ pub struct BattleSummary {
     /// that chance, and the mix, counters and reach the estimate leaves out count too).
     /// `None` for a wave won.
     pub cause: Option<String>,
-    /// The odds a fight at `ratio` is won (278, `arrival::win_odds`): the battle's fortune is
-    /// drawn so they hold.
+    /// The odds a fight at `ratio` is won (278, `arrival::win_odds`): the battle's own
+    /// measured spread (281).
     pub odds: Fx,
     /// Earth's production-side levers as the fight began (278): `alert_level`,
     /// `shipyard_output`, `ship_tech`, each now and the most this timeline could reach
@@ -154,10 +154,12 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
     }
     let config_strength = rules.cfg.warships.combat_strength;
     let earth = EarthSide {
-        strength: (began * cs).round_whole(),
+        // Unrounded (281: at the rescaled estimate's small numbers a whole would move the
+        // ratio); the UI rounds what it shows.
+        strength: began * cs,
         ships: s.ships.len() as u32,
         by_type,
-        base: base.round_whole(),
+        base,
         hull_share: if base > Fx::ZERO { ratio(began, base) } else { Fx::ONE },
         combat_strength: cs,
         config_strength,
@@ -178,12 +180,12 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
     let (wave_base, extra) = (wave_base * threat, extra * threat);
     let ss = s.swarm_strength;
     let swarm = SwarmSide {
-        strength: ((wave_base + extra) * ss).round_whole(),
+        strength: (wave_base + extra) * ss,
         units: wave_n + extra_n,
         by_type: units,
-        base: wave_base.round_whole(),
+        base: wave_base,
         extra_units: extra_n,
-        extra: extra.round_whole(),
+        extra,
         threat,
         swarm_strength: ss,
         // A rank multiplier of 1 gives every rank the same strength: no rank to read back.

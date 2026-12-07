@@ -4,7 +4,7 @@
 import type { ResearchView, View } from '../engine';
 import { held, num, perDay } from '../format';
 import { act, seen, store, type Store } from '../store';
-import { PanelLine, ResChip, Section, cardButton, freshClass, name, needsStorage, useHideCompleted, useHint } from './common';
+import { PanelLine, ResChip, Section, cardButton, freshClass, needsStorage, useHideCompleted, useHint } from './common';
 import { KeptChip, ResearchChip } from './icons';
 
 export function Research({ s }: { s: Store }) {
@@ -46,21 +46,16 @@ export function Research({ s }: { s: Store }) {
   );
 }
 
-/** The research `r` requires, while it is not done (else null). */
-const unmetRequire = (v: View, r: ResearchView): string | null =>
-  r.requires && !v.research.find((x) => x.id === r.requires)?.done ? r.requires : null;
-
-/** A research card is its Research button, like a building card (`cardButton`). */
+/** A research card is its Research button, like a building card (`cardButton`). The view
+ * shows a row only once its `requires` is bought this run (281), so a card never waits on one. */
 export function ResearchCard({ v, r, fresh }: { v: View; r: ResearchView; fresh: Set<string> }) {
   const key = `research:${r.id}`;
   const [hint, showHint] = useHint();
-  const needs = unmetRequire(v, r);
   // Reads the engine's view now, not this render's: a double-click researches once.
   const research = () => {
     const now = store.view.research.find((x) => x.id === r.id);
     if (!now || now.done) return;
     if (!now.affordable) {
-      const req = unmetRequire(store.view, now);
       // How much more, never "0 more" (199.96 held shows as 200 beside a 200 price).
       const sci = Number(store.view.resources.find((x) => x.id === 'science')?.amount ?? 0);
       const more = Number(now.cost) - sci;
@@ -72,7 +67,7 @@ export function ResearchCard({ v, r, fresh }: { v: View; r: ResearchView; fresh:
       const other = more > 0 ? undefined : Object.entries(now.also ?? {}).find(([id, c]) => amount(id) < Number(c));
       const otherName = other && (store.view.resources.find((x) => x.id === other[0])?.name ?? other[0]);
       const over = now.over_cap.length > 0 ? `${needsStorage(store.view, now.over_cap)}.` : null;
-      showHint(req ? `Needs ${name(store.view, req)} first.` : over ? over : other ? `Short of ${otherName}.` : `Short of Science${short}.`);
+      showHint(over ? over : other ? `Short of ${otherName}.` : `Short of Science${short}.`);
       return;
     }
     act({ type: 'research', research: r.id });
@@ -94,7 +89,6 @@ export function ResearchCard({ v, r, fresh }: { v: View; r: ResearchView; fresh:
         {r.keep ? <KeptChip done={r.done} /> : r.done && <span class="ok">✓ Done</span>}
       </div>
       <p class="desc">{r.description}</p>
-      {needs && !r.done && <p class="muted small">Needs {name(v, needs)} first.</p>}
       {!r.done && (
         <div class="card-actions">
           <span>

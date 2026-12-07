@@ -99,7 +99,7 @@ impl Brain {
 
     /// [`Brain::eval`], or why the chain can't be bought (for `PLANNER_DEBUG`).
     pub(super) fn eval_why(cx: &Cx, chain: &[Item]) -> Result<Eval, String> {
-        let mut sim = Sim::new(cx.s, cx.v, &cx.m, &cx.n0, &cx.st);
+        let mut sim = Sim::new(cx.v, &cx.m, &cx.n0, &cx.st);
         let mut fl = cx.flow0.clone();
         let (mut days, mut cost) = (Fx::ZERO, Fx::ZERO);
         let mut done: Vec<String> = Vec::new();
@@ -261,7 +261,7 @@ impl Brain {
 
     pub(super) fn order(cx: &Cx, picks: &[String]) -> Vec<Item> {
         let mut out: Vec<Item> = Vec::new();
-        let mut sim = Sim::new(cx.s, cx.v, &cx.m, &cx.n0, &cx.st);
+        let mut sim = Sim::new(cx.v, &cx.m, &cx.n0, &cx.st);
         // One piece: its research, storage for a price past its cap, then itself.
         let emit = |id: &String, sim: &mut Sim, out: &mut Vec<Item>| {
             if let Some(r) = cx.m.recipe(id).and_then(|j| cx.m.recipes[j].needs.clone()) {

@@ -36,8 +36,8 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
     by default, overlays the best past timeline's bar and curve, dashed; hover cards, no
     details pane. The engine records each timeline's chronicle for it ([rules/timeline.md](../rules/timeline.md)).
     *Defaults (243):* the bottom bar's calendar shows "retire now: back online" while any Retire is
-    hovered; no played-out retirement (181's 1.5 s gap and Continue); fleet strength is the
-    warships' costs summed; Compare's best is the most credits earned; an Act 1 gap is as
+    hovered; no played-out retirement (181's 1.5 s gap and Continue); the chart's fleet is the
+    fleet strength estimate (Matt, Dec 6; 281: was the warships' costs summed); Compare's best is the most credits earned; an Act 1 gap is as
     wide as its days.
   - **Earth Tech, round 2 (Matt, 2026-12-03; 220).** The design's four categories (Industry,
     Space, Society; Fringe opened by Dr. Quinn's scene since 248). Three sources: Passive even across all (default: the open ones); Focus,

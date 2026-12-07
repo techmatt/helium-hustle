@@ -39,7 +39,7 @@ tick, `play` to the end). The view draws its frames, so every loss shown is one 
   (`extra`).
 - **Abilities** fire on their period; each target takes `strength × period / (10 × targets)`
   a shot (a ship's strength is damage a second, split over its targets), times combat
-  strength for humanity (the swarm: its strength over the fight's fortune, 278). Damage is instant and simultaneous; no ability fires on a target
+  strength for humanity (the swarm: its intel strength; no hidden fortune since 281). Damage is instant and simultaneous; no ability fires on a target
   already killed this tick. Targets in reach, by kind:
 
   | Kind | Picks | Drawn as |

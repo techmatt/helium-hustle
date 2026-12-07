@@ -113,9 +113,10 @@ pub fn fleet_strength(r: &Rules, g: &GameState) -> Fx {
 }
 
 /// The estimate for ships of these types at combat strength `cs`: their unit strengths
-/// summed, times `cs`, to the whole (one home for [`fleet_strength`] and a fought wave's).
+/// summed, times `cs`, unrounded (281: the rescaled estimate's numbers are small; one home
+/// for [`fleet_strength`] and a fought wave's).
 pub fn strength_of<'a>(kinds: impl IntoIterator<Item = &'a str>, cs: Fx) -> Fx {
     let rules = battle::shipped();
     let sum = kinds.into_iter().fold(Fx::ZERO, |s, k| s + battle::unit_strength(rules, k));
-    (sum * cs).round_whole()
+    sum * cs
 }

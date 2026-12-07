@@ -75,7 +75,7 @@ Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_rep
 *breakdown*, *hidden*, *unread*, *storage blocked*, *autoplayer*, *ending*, *Act 2* and *overlap* checks, contrast.mjs,
 `an_unreadable_prior_action_is_listed_not_fatal`, `an_ideology_from_a_fresh_game_still_builds`.
 
-New fixed rows go in a table here (the next is 222): `| # | Finding | Fix | Guard |`.
+New fixed rows go in a table here (the next is 225): `| # | Finding | Fix | Guard |`.
 
 | # | Finding | Fix | Guard |
 |---|---|---|---|
@@ -89,6 +89,9 @@ New fixed rows go in a table here (the next is 222): `| # | Finding | Fix | Guar
 | 219 | Space's breakdowns: a long label ran into its figure ("Society track, 6 nodes reached, Alert level grows 10% faster (Cortex)+1.2") | A gap before the figure | qa *overflow* |
 | 220 | "Shipments: 1106 launches this timeline" ungrouped | "1,106" | `a_label_count_is_grouped_by_thousands` |
 | 221 | Checker: the Earth Tech "Upgrade reached" popup read as text over text; 252's Act 2 scripts' route (Set current quest qcountdown) had no checkpoint; four orphaned project pictures bundled | The popup an overlay; 280's copies by `toAct2`; pictures removed | unit: every content row has its art |
+| 222 | The left column's Ideology rows wrapped at 1280 with a fractional negative score (280) | Rows nowrap, the score column narrowed (281) | 281's `check.mjs` |
+| 223 | "Opens the Lava-Tube Vault: sealed lava tube…"; scouts "drop in round Earth" (280) | "a sealed", "around" (281) | |
+| 224 | The summary's "How it comes in (threat) ×0.78" (280) | "Wave strength (threat)" (281) | 281's `check.mjs` |
 
 ## Deferred (Matt's decisions)
 
@@ -118,9 +121,6 @@ New fixed rows go in a table here (the next is 222): `| # | Finding | Fix | Guar
 | Fringe Dividends and the credit record count in no best launch, trade credits, achievement or demand (252) | A rules item: count paid credits |
 | Every ship takes its type's build days + 1: `keel_rate` floors (252) | Round up, or say so |
 | The super timeline has no AEGIS (draft, 252) | Matt's design |
-| The left column's Ideology rows wrap at 1280 once a score is fractional and negative ("Nationalist" over "Rank 0 ×1.00", Rationalist cut below; 280, older than its scope) | Keep each cell on one line (nowrap), narrowing the score column |
-| Content wording (280): "Opens the Lava-Tube Vault: sealed lava tube that…" (no "a"); scouts "drop in round Earth" (American: "around") | Matt's text: the one-word fixes |
-| The summary's "How it comes in (threat) ×0.78": a threat under 1 weakens the wave, which the line doesn't say (280) | "Wave strength (threat)" or a tooltip (Matt's call) |
 
 ## Won't fix
 

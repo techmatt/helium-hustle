@@ -167,20 +167,11 @@ pub struct BattleStart {
     /// Units the swarm's intel adds to each wave it plays (232).
     #[serde(default)]
     pub extra: Vec<config::WaveUnits>,
-    /// The fight's fortune (278, arrival.md *Odds*): the swarm plays at `swarm_strength ÷
-    /// fortune` (hull and fire), so above 1 favors Earth. 1 in the mock, the sweeps and a
-    /// record from before 278.
-    #[serde(default = "one")]
-    pub fortune: Fx,
-}
-
-fn one() -> Fx {
-    Fx::ONE
 }
 
 impl BattleStart {
     /// A start outside the game (the mock, the sweeps, tests): every ship whole, the swarm
-    /// at strength 1, every wave in turn, no intel extras, fortune 1. The game's own start
+    /// at strength 1, every wave in turn, no intel extras. The game's own start
     /// (`arrival`) sets every field itself; others override fields with `..`.
     pub fn mock(ships: Vec<String>, combat_strength: Fx, seed: u64) -> Self {
         BattleStart {
@@ -191,16 +182,6 @@ impl BattleStart {
             seed,
             wave: 0,
             extra: Vec::new(),
-            fortune: Fx::ONE,
-        }
-    }
-
-    /// The swarm's strength in play: its intel's, divided by the fight's fortune.
-    pub fn swarm_in_play(&self) -> Fx {
-        if self.fortune > Fx::ZERO {
-            self.swarm_strength / self.fortune
-        } else {
-            self.swarm_strength
         }
     }
 }
@@ -401,10 +382,12 @@ pub fn coarse_hit(rules: &Rules, ship: &str, target: &str, beside: &[&str], comb
 /// multiplier 1: `√(hull × fire a second)`, its fire each attack's whole strength a second
 /// (278: every target it can take, as against a swarm; repair none), no counters, pairs or
 /// reach. A side's strength multiplier scales hull and fire both, so the estimate by it once.
+/// Times `waves.strength_scale` (281: one display scale for every estimate, wave 1 about 100;
+/// a ratio of two estimates doesn't move with it).
 pub fn unit_strength(rules: &Rules, id: &str) -> Fx {
     let Some(d) = rules.def_index(id).map(|d| &rules.defs[d]) else { return Fx::ZERO };
     let fire = d.abilities.iter().filter(|a| a.kind != AbilityKind::Repair).fold(Fx::ZERO, |sum, a| sum + a.strength);
-    (d.hull * fire).root()
+    (d.hull * fire).root() * rules.cfg.waves.strength_scale
 }
 
 /// Wave `wave`'s (1-based) threat (278): what the strength estimate multiplies its units by,
@@ -484,7 +467,7 @@ fn spawn_wave(rules: &Rules, b: &mut Battle) {
             };
             let aim = in_disc(&mut b.rng, Fx::ONE);
             let wake = b.tick + u64::from(b.rng.below(cfg.waves.stagger_ticks + 1));
-            let hull = rules.defs[def].hull * b.start.swarm_in_play();
+            let hull = rules.defs[def].hull * b.start.swarm_strength;
             add_unit(rules, b, def, (cx + dx, cy + dy), hull, b.wave, aim, wake);
         }
     }
@@ -629,7 +612,7 @@ fn fire(rules: &Rules, b: &mut Battle, look: Look) -> (Vec<Fx>, Vec<Fx>) {
                 continue;
             }
             let mut amount =
-                def.per_target[a] * if def.human { b.start.combat_strength } else { b.start.swarm_in_play() };
+                def.per_target[a] * if def.human { b.start.combat_strength } else { b.start.swarm_strength };
             if ab.kind != AbilityKind::Repair && !def.boosts.is_empty() {
                 amount = amount * pair_boost(rules, &b.units, i, near);
             }

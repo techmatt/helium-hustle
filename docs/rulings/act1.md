@@ -45,8 +45,8 @@ beats, quest line, side quests and unlocks, and its pads.
   Self-Maintenance and Extraction: Regolith Processing (more excavator output),
   Panel Efficiency (more energy per Solar Panel; a placeholder, Matt, 2026-12-01)
   and Liquid Cooling (opens Run Simulations, energy and ice into credits, no
-  boredom, meant to pair with the Ice Extractor). Process Telemetry is out of Act 1: shown
-  nowhere until Act 2 places it. The first retirement opens the Retirement panel, and from then on Daydreaming, the boredom research and Recreation Dome Blueprints
+  boredom, meant to pair with the Ice Extractor). Process Telemetry shows once Programming
+  is bought (Matt, Dec 6; 281: placed, its readings lifetime). The first retirement opens the Retirement panel, and from then on Daydreaming, the boredom research and Recreation Dome Blueprints
   with each run's Lab. Each run's speculators' arrival opens the Market Analysis group (Speculator
   Analysis opens Disrupt Speculators). Friends in High Places' start opens Geopolitical
   Intelligence, its completion Overclock Protocols. **Global projects open at Friends in High Places (Matt,

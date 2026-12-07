@@ -76,7 +76,7 @@ A `percent` of an uncapped resource, an `amount` of land or processors is refuse
 resource (and boredom) is one entry of the list with a **unit toggle**: the editor's number
 box reads `%` (`percent`) or an amount (`amount`), "Propellant < 20%" or "< 20".
 **Researched readings** (`energy_per_day`, `days_since_purchase`) open for good once Process
-Telemetry (research.md) sets its career flag `program_readings` (278; never visible today, so in play they stay locked): before it, a clause using one is locked (below) and reads nothing. A clause whose reading reads nothing (a cap of 0) is false; an `if` with a
+Telemetry (research.md) sets its career flag `program_readings` (278; it shows once Programming is bought, 281): before it, a clause using one is locked (below) and reads nothing. A clause whose reading reads nothing (a cap of 0) is false; an `if` with a
 researched reading not open is locked (*Locked lines*). The view's `readings` offer the open ones, visible resources only (idle pads once there is
 a pad; `view/programs.rs`). The Resources panel's per-day
 number is the day's rate (`Run.day_net`): production less demand, a brownout's unmet demand

@@ -1083,6 +1083,8 @@ export interface View {
   resources: ResourceView[];
   buildings: BuildingView[];
   land_price: Fx;
+  /** Each later land purchase's price step (`land_cost_scaling` at its talents' cut; 281). */
+  land_step: Fx;
   land_per_purchase: Fx;
   can_buy_land: boolean;
   commands: CommandView[];
@@ -1290,8 +1292,6 @@ export interface BattleStart {
   wave?: number;
   /** Units the swarm's intel adds to the wave (232). */
   extra?: { unit: string; count: number }[];
-  /** The fight's fortune (278): the swarm plays at its strength over it; absent: 1. */
-  fortune?: Fx;
 }
 
 /** `hh_core::state::WaveFight` (232): one arrival wave fought, its start (the view replays it). */

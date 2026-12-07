@@ -142,8 +142,18 @@ fn unlocks_are_staggered() {
     assert!(!shown(&r, &g).contains(&"overclock_protocols"));
     g.career.completed_quests.insert("qa_voice".into());
     assert!(shown(&r, &g).contains(&"overclock_protocols") && shown(&r, &g).contains(&"programming"));
-    // Process Telemetry and Accelerated Scheduling wait for Act 2 to place them.
+    // Process Telemetry waits for Programming (281); Accelerated Scheduling for Act 2.
     assert!(!shown(&r, &g).contains(&"process_telemetry") && !shown(&r, &g).contains(&"accelerated_scheduling"));
+    g.career.flags.insert("programming".into());
+    assert!(shown(&r, &g).contains(&"process_telemetry") && !shown(&r, &g).contains(&"accelerated_scheduling"));
+    // A scenario starting with Programming doesn't get Telemetry free: it is bought, not given.
+    let rich = r.start(1, Some(crate::scenario::scenario("rich").unwrap()));
+    assert!(rich.career.flags.contains("programming") && !rich.career.flags.contains("program_readings"));
+    // A row an earlier run bought stays hidden until its `requires` is bought this run (281).
+    g.career.researched.insert("grid_recalibration".into());
+    assert!(!shown(&r, &g).contains(&"grid_recalibration"), "Overclock Protocols not bought this run");
+    g.run.research.insert("overclock_protocols".into());
+    assert!(shown(&r, &g).contains(&"grid_recalibration"));
 }
 
 /// Research groups reveal by this run's triggers, items bought before included: run 2's

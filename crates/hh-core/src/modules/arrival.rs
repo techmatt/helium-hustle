@@ -34,8 +34,7 @@ pub static DEF: ModuleDef = ModuleDef {
             param("wave_gap_repairs", K::Fx, Some(("0", "100")), "the gap from one arrival wave to the next, in full repairs (repair_days): 0.5 is half a full repair, at least a day"),
             param("intel_extra", K::IntMap, Some(("0", "1000")), "units of each named enemy type each intel rank adds to every arrival wave"),
             param("intel_extra_cap", K::Int, Some(("0", "100000")), "the most units intel adds to one arrival wave"),
-            param("ratio_for_90", K::Fx, Some(("1.01", "10")), "the strength ratio (the battle summary's, Earth's over the wave's) an arrival wave is won at about 9 times in 10; ratio 1 is a coin flip, and each wave's fortune is drawn so the odds follow"),
-            param("battle_steepness", K::Fx, Some(("1", "1000")), "the steepness k of the battle's own win curve against the strength ratio (P = 1 / (1 + ratio^-k), measured: 278's read): its error against the estimate, which the fortune tops up to ratio_for_90's spread"),
+            param("ratio_for_90", K::Fx, Some(("1.01", "10")), "the strength ratio (the battle summary's, Earth's over the wave's) an arrival wave is won at about 9 times in 10, as the battle measures on its own (no hidden luck; 281's read); ratio 1 is a coin flip"),
         ],
         rng: &[],
     }],
@@ -48,7 +47,6 @@ pub struct Params {
     pub intel_extra: BTreeMap<String, i64>,
     pub intel_extra_cap: i64,
     pub ratio_for_90: Fx,
-    pub battle_steepness: Fx,
 }
 
 impl Params {
@@ -59,7 +57,6 @@ impl Params {
             intel_extra: mc.int_map("intel_extra"),
             intel_extra_cap: mc.int("intel_extra_cap"),
             ratio_for_90: mc.fx("ratio_for_90"),
-            battle_steepness: mc.fx("battle_steepness"),
         };
         if p.ratio_for_90 <= Fx::ONE {
             return Err("config: arrival: ratio_for_90 must be above 1".into());
@@ -126,16 +123,8 @@ pub fn wave_seed(seed: u64, timeline: u32, wave: u32) -> u64 {
     u64::from(crate::hash::fnv1a64(format!("{seed}:battle:{timeline}:{wave}").as_bytes()) as u32)
 }
 
-/// The fortune of the wave seeded `seed` (278, arrival.md *Odds*): a draw from its own
-/// stream, `crate::math::fortune` at `ratio_for_90` and `battle_steepness`, so with the
-/// battle's own error a wave is won with about the odds [`win_odds`] gives its ratio.
-pub fn fortune(r: &Rules, seed: u64) -> Fx {
-    let lo = Fx::ONE.mul_ratio(1, 1000);
-    let u = crate::rng::Stream::new(seed, "arrival_fortune").fx_in(lo, Fx::ONE - lo);
-    crate::math::fortune(u, r.p.arrival.ratio_for_90, r.p.arrival.battle_steepness)
-}
-
-/// The odds of winning a wave at strength ratio `ratio` (the battle summary's, 278).
+/// The odds of winning a wave at strength ratio `ratio` (the battle summary's, 278): the
+/// battle's own measured spread (281), with no hidden luck added.
 pub fn win_odds(r: &Rules, ratio: Fx) -> Fx {
     crate::math::win_odds(ratio, r.p.arrival.ratio_for_90)
 }
@@ -200,7 +189,6 @@ fn fight(r: &Rules, g: &mut GameState, wave: u32) -> Day {
         seed,
         wave,
         extra: extra(r, rank),
-        fortune: fortune(r, seed),
     };
     let b = battle::play_out(rules, &start).expect("the game's warships are battle rows");
     let won = b.outcome == Some(Outcome::Won);

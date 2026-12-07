@@ -42,22 +42,6 @@ pub fn win_odds(ratio: Fx, ratio_for_90: Fx) -> Fx {
     Fx::try_from_f64(rk / (1.0 + rk)).unwrap_or(Fx::ONE).min(Fx::ONE)
 }
 
-/// The fortune a uniform draw `u` (0 to 1, exclusive) gives (278): `(u / (1 - u))^(1/k_f)`,
-/// its log logistic and centered on 0. The battle's own error against the estimate (its win
-/// curve's steepness `battle_k`, measured) already spreads the outcome, so the fortune adds
-/// only the rest: `1/k_f² = 1/k² - 1/battle_k²`, `k` as in [`win_odds`] (logistic spreads add
-/// as variances), and the two together give about [`win_odds`]. 1 (no fortune) when the
-/// battle alone is already as spread as `ratio_for_90` asks.
-pub fn fortune(u: Fx, ratio_for_90: Fx, battle_k: Fx) -> Fx {
-    let k = libm::log(9.0) / libm::log(ratio_for_90.to_f64());
-    let rest = 1.0 / (k * k) - 1.0 / (battle_k.to_f64() * battle_k.to_f64());
-    if rest <= 0.0 {
-        return Fx::ONE;
-    }
-    let u = u.to_f64();
-    Fx::from_f64(libm::pow(u / (1.0 - u), libm::sqrt(rest)))
-}
-
 /// How many points fit round a circle of `radius` at least `spacing` apart along its
 /// arc: the circumference over the spacing, floored (at least one).
 pub fn fit_round(radius: Fx, spacing: Fx) -> u32 {

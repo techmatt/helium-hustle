@@ -621,7 +621,7 @@ impl Generalist {
         let science_hold = if first.is_some() {
             Fx::ZERO
         } else {
-            v.research.iter().filter(|r| researchable(v, r)).map(|r| r.cost).min().unwrap_or(Fx::ZERO)
+            v.research.iter().filter(|r| researchable(r)).map(|r| r.cost).min().unwrap_or(Fx::ZERO)
         };
         let mut acts = Vec::new();
         for x in v.projects.iter().filter(|x| x.unlocked && !x.completed) {

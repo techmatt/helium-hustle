@@ -87,12 +87,14 @@ battle model: [ui/battle.md](../ui/battle.md).
   both sides' strength, what's behind it and a loss's likely cause
   ([ui/battle.md](../ui/battle.md), *The battle summary*).
 - **Odds (Matt, Dec 6; 278; [rules/arrival.md](../rules/arrival.md), *Odds*).** An even
-  fight (ratio 1.0 as the summary computes it) is about a coin flip, the odds rise smoothly,
-  a ratio of 1.25 wins about 90%; one parameter sets it. The summary shows the odds ("ahead
-  1.25× — about 90%"); a loss's cause weighs shipyard output, the alert level and ship tech.
-  *(defaults, 278)* `ratio_for_90`; a hidden seeded fortune on the swarm's strength,
-  topping the battle's own measured spread up to it; full fire in the estimate and a
-  calibrated `threat` per wave; wave 3 cut to 30 Lancers and 70 Drones; odds to 5%.
+  fight (ratio 1.0 as the summary computes it) is about a coin flip and the odds rise
+  smoothly. **No hidden fortune (Matt, Dec 6; 281):** nothing wins by hidden luck; the
+  spread is the battle's own, and `ratio_for_90` (the ratio won about 90%) is the value the
+  battle measures, set so the summary's odds are true (replacing 278's 1.25 and its fortune).
+  The summary shows the odds ("ahead 1.20× — about 90%"); a loss's cause weighs shipyard
+  output, the alert level and ship tech. *(defaults, 278)* full fire in the estimate and a
+  calibrated `threat` per wave (the even point at 1.0); wave 3 cut to 30 Lancers and 70
+  Drones; odds to 5%.
 - **Shipyards (Matt, Dec 4; 250; [rules/production.md](../rules/production.md)).**
   **Build time per type (Matt, Dec 5; 255, replacing 250's one build time):** small ships
   about 2-3 years, big ones about 3-4 (placeholders, by size); little effect on the overall

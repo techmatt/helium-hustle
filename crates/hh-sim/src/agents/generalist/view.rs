@@ -18,21 +18,16 @@ pub(super) fn aim(v: &View) -> Aim {
     }
 }
 
-/// Research the generalist would buy now: shown, not done, its prerequisite done this run
-/// (272: a row shown by an earlier run's purchase, Grid Recalibration, waited for good on
-/// Overclock Protocols and held the Earth Tech funnel shut), and not a flag-only row.
-pub(super) fn researchable(v: &View, r: &hh_core::view::ResearchView) -> bool {
-    r.visible
-        && !r.done
-        && r.requires.is_none_or(|q| v.research.iter().any(|x| x.id == q && x.done))
-        && crate::agents::buys_research(r.id)
-        && !roles::only_a_flag(r.id)
+/// Research the generalist would buy now: shown (the view hides a row until its
+/// prerequisite is done this run, 281), not done, and not a flag-only row.
+pub(super) fn researchable(r: &hh_core::view::ResearchView) -> bool {
+    r.visible && !r.done && crate::agents::buys_research(r.id) && !roles::only_a_flag(r.id)
 }
 
 /// The research to buy next, with its science: the one the objective needs (`focus`)
 /// while it is open, then the table's ([`cases::research`]), else the cheapest.
 pub(super) fn next_research<'v>(v: &'v View, focus: Option<&str>) -> Option<(&'v str, Fx)> {
-    let open = || v.research.iter().filter(|r| researchable(v, r));
+    let open = || v.research.iter().filter(|r| researchable(r));
     let cheapest = open().min_by_key(|r| r.cost)?;
     // Cheap research (its science worth at most `RESEARCH_FIRST` credits) still comes first.
     if cheapest.cost * unit_price("science") <= Fx::from_int(RESEARCH_FIRST) {

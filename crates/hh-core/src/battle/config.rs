@@ -160,6 +160,9 @@ pub struct Waves {
     pub max_wave_ticks: u64,
     /// Each enemy starts moving up to this many ticks after its wave arrives (drawn).
     pub stagger_ticks: u32,
+    /// One scale on every strength estimate (281, `battle::unit_strength`): sets the size
+    /// of the numbers shown (wave 1 about 100), never a ratio. The battle never reads it.
+    pub strength_scale: Fx,
     pub list: Vec<Wave>,
 }
 
@@ -418,6 +421,9 @@ impl BattleConfig {
         }
         if self.waves.list.iter().any(|w| w.threat <= Fx::ZERO) {
             errors.push("waves.list: every wave's threat above zero".into());
+        }
+        if self.waves.strength_scale <= Fx::ZERO {
+            errors.push("waves.strength_scale: must be positive".into());
         }
         if self.warships.combat_strength <= Fx::ZERO {
             errors.push("warships.combat_strength: must be positive".into());

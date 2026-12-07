@@ -101,7 +101,8 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   **Artificial Cognition** (a global project, sized as a deliberate economic goal; its first
   completion opens Introspect and the Cortex for good, replacing Earth Tech's Introspection
   row; back every later timeline, rebuilt it boosts the Cortex: placeholder Insight +25%),
-  **Earth's Armada** (Earth's fleet strength a share of the first wave's: placeholder half),
+  **Earth's Armada** (Earth's fleet strength a share of the first wave's: placeholder; since 281 all of it, an even fight on 278's
+  estimate, about where half fell on the old one),
   **First Encounter** (beat wave 1; opens after the first fall, so timeline 2+'s goal),
   **Silence the Resonator** (destroy the mothership; ends Act 2). **Fleet strength** shown is
   an estimate (counters and pairs ignored): the Space screen's strength card "Our fleet N ·
@@ -110,7 +111,8 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   view's text. Its narrative says "in eighty years" and the modal shows the date as a UI line
   (amendment 8409: narrative carries no digits). *(defaults, 258)* Fleet strength: Σ √(hull ×
   fire a second) a unit at its side's multiplier, wave 1 at today's intel with intel's extra
-  units; no main quest open between Earth's Armada and timeline 1's fall; quest ids
+  units; **small numbers (Matt, Dec 6; 281):** one display scale on every estimate, wave 1
+  about 100 (a pure rescale: ratios, odds and outcomes unchanged); no main quest open between Earth's Armada and timeline 1's fall; quest ids
   `qexperiments_service` and `qsilenced` kept, retitled; the Drones text a modal beat in 2199,
   timeline 1; the +25% on every completion, the first's too.
 - **Act 2's yardsticks (Matt, Dec 6; 273).** Timeline 1 is a tutorial; **timeline 2 is the

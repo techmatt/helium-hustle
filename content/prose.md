@@ -178,15 +178,15 @@ The project finishes, and with it you learn a new habit: turning your attention 
 
 Earth's Armada
 
-### `events:qearths_armada.goal` ac85ef89
+### `events:qearths_armada.goal` 8f90a4f1
 
-Build Earth's fleet to half the strength of the arrival's first wave.
+Build Earth's fleet to match the strength of the arrival's first wave.
 
-### `events:qearths_armada.story` c127e5be
+### `events:qearths_armada.story` 7751b535
 
 Earth's yards are laying down warships, and every government wants to know whether they will be enough. You can't build the fleet yourself, but what you send to Earth feeds its production and its ship tech.
 
-Earth's admirals have a target: a fleet with at least half the strength of the first wave, by the best estimate anyone has.
+Earth's admirals have a target: a fleet as strong as the first wave, by the best estimate anyone has.
 
 ### `events:qearths_armada.payoff` 0acbb685
 
@@ -584,9 +584,9 @@ The swarm's scouts are back, as you knew they would be. Earth calls them hostile
 
 More Scouts
 
-### `scenes:scouts_wave.slides.sc_wave.text` b029c7ea
+### `scenes:scouts_wave.slides.sc_wave.text` c26dff37
 
-More of the swarm's scouts drop in round Earth. Each one watches, and reports home.
+More of the swarm's scouts drop in around Earth. Each one watches, and reports home.
 
 ### `scenes:scout_first_kill.name` ca910ce1
 
@@ -1756,9 +1756,9 @@ Capstone. Shipyard output runs 50% higher at once: its yards lay down half again
 
 Lava-Tube Vault
 
-### `earth_tech:lava_tube_vaults.description` 53c6876f
+### `earth_tech:lava_tube_vaults.description` a131c6e9
 
-Opens the Lava-Tube Vault: sealed lava tube that raises every cap a Storage Depot does, by more, for credits instead of regolith.
+Opens the Lava-Tube Vault: a sealed lava tube that raises every cap a Storage Depot does, by more, for credits instead of regolith.
 
 ### `earth_tech:mass_driver_tech.name` 4c23c277
 

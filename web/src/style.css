@@ -980,10 +980,19 @@ ul.plain {
 .res-table .word {
   white-space: nowrap;
 }
-/* An ideology's rank and multiplier wrap before its score is cut at 1280 ("Rank 9 ×0.53"
-   beside "−1,360 / −1,800"; 227). */
-.res-table td.ideo-rank {
-  white-space: normal;
+/* An ideology row stays on one line at 1280, a fractional negative score included
+   ("Nationalist", "Rank −1 ×0.97", "−12.5/−30"; 281): no cell wraps, the row two sizes
+   down, and the score column narrowed (no spaces round its slash, the UI face's tabular
+   figures for the monospace), so
+   the widest ("Rank −9 ×0.53" beside "−1,360/−1,800") fits the 1280 column too. */
+.res-table tr.ideo-row td {
+  white-space: nowrap;
+  font-size: 12px;
+}
+.res-table td.ideo-score {
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
 }
 /* Amount and rate never touch ("43.6 / 50−0.2/day"), however tight the column. */
 .res-table td + td {

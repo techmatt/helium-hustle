@@ -39,6 +39,13 @@ pub fn visible(g: &GameState, item: &Research) -> bool {
         && (g.career.researched.contains(&item.id) || shows(g, &item.visible_when))
 }
 
+/// What the views show (281): [`visible`], and its `requires` bought this run, so a row an
+/// earlier run's purchase shows (`career.researched`) waits for its prerequisite, for every
+/// player. Display only: a buy is refused by [`blocker`] either way.
+pub fn shown(g: &GameState, item: &Research) -> bool {
+    visible(g, item) && item.requires.as_ref().is_none_or(|q| g.run.research.contains(q))
+}
+
 /// The building whose first copy would show `item` (197, for sim players that plan
 /// through the research market): the item is hidden only by its group's `reveal_when`,
 /// and that is an event whose condition is owning one of a building. None when it is
@@ -93,11 +100,19 @@ pub fn grant_past_flags(g: &mut GameState) {
 /// Sets the flag of each career-flag item whose `visible_when` holds now: a
 /// state brought up to date, or a scenario that starts past its quest. Only
 /// an item shown by the story's progress (quests, flags): one shown by this
-/// run's holdings or panels is bought, not given.
+/// run's holdings or panels is bought, not given; so is one shown by another
+/// research's flag (281: Process Telemetry, once Programming is bought).
 pub fn grant_flags_due(g: &mut GameState) {
+    fn by_research(flag: &str) -> bool {
+        content()
+            .research
+            .iter()
+            .any(|r| matches!(&r.effect, Some(ResearchEffect::CareerFlag { flag: f, .. }) if f == flag))
+    }
     fn by_story(v: &Visibility) -> bool {
         match v {
-            Visibility::QuestCompleted { .. } | Visibility::QuestActive { .. } | Visibility::Flag { .. } => true,
+            Visibility::QuestCompleted { .. } | Visibility::QuestActive { .. } => true,
+            Visibility::Flag { flag } => !by_research(flag),
             Visibility::AllOf { all } => all.iter().all(by_story),
             Visibility::AnyOf { any } => any.iter().all(by_story),
             _ => false,

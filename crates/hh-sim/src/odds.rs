@@ -3,18 +3,16 @@
 //! skilled careers and keeps every arrival wave each fought (`WaveFight`: its fleet, hulls,
 //! strengths, intel's extra units); `read` replays each start with its fleet scaled to a list
 //! of target ratios (ships dropped or repeated in the fleet's own order, so its mix and hulls
-//! hold), on several battle seeds each, each with the fortune the game would draw for that
-//! seed (or none, `--no-fortune`: the battle's own spread), and prints one row a fight:
-//! ratio, outcome, wave, the start it came from. `experiments/results/278_balance_battle_spread/`
-//! tables and fits them. Every rule is hh-core's.
+//! hold), on several battle seeds each (the battle's own spread: no hidden luck since 281),
+//! and prints one row a fight: ratio, outcome, wave, the start it came from.
+//! `experiments/results/278_balance_battle_spread/` tables and fits them. Every rule is
+//! hh-core's.
 
 use std::fmt::Write as _;
 
 use hh_core::battle::{self, BattleStart, Outcome};
-use hh_core::modules::arrival;
 use hh_core::state::WaveFight;
 use hh_core::view::battle_summary as summarize;
-use hh_core::Fx;
 use serde::{Deserialize, Serialize};
 
 use crate::pool::par_map;
@@ -23,11 +21,11 @@ use crate::{live, load_config, usage, Fail, BASELINE};
 pub const USAGE: &str = "\
   hh-sim odds collect --seeds N [--first-seed S] [--timelines T] [--player P] [--knobs K] [--threads T] [--config F]
                          skilled careers (T timelines each, default 3); prints JSON: every arrival wave fought
-  hh-sim odds read --starts FILE [--targets 0.7,0.8,...] [--battles M] [--waves own|all] [--no-fortune]
+  hh-sim odds read --starts FILE [--targets 0.7,0.8,...] [--battles M] [--waves own|all]
                    [--threads T] [--config F]
                          each start's fleet scaled to each target ratio (the summary's), M battle seeds each
                          (default 8; a target of 0: the fleet as it was), at its own wave or every wave; prints CSV: start,seed,timeline,wave,
-                         target,ships,ratio,fortune,won,ships_left
+                         target,ships,ratio,won,ships_left
 ";
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -60,7 +58,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     let Some((sub, rest)) = args.split_first() else { return Ok(USAGE.into()) };
     let (mut seeds, mut first, mut want, mut threads) = (4u64, 1u64, 3u32, 6usize);
     let (mut player, mut knobs, mut config) = ("skilled".to_string(), String::new(), BASELINE.to_string());
-    let (mut starts, mut battles, mut all_waves, mut fortune) = (None, 8u64, false, true);
+    let (mut starts, mut battles, mut all_waves) = (None, 8u64, false);
     let mut targets: Vec<f64> = vec![0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.25, 1.3, 1.4, 1.6, 2.0];
     let mut it = rest.iter();
     while let Some(a) = it.next() {
@@ -77,7 +75,6 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             "--starts" => starts = Some(val()?),
             "--battles" => battles = num(val()?)?,
             "--waves" => all_waves = val()? == "all",
-            "--no-fortune" => fortune = false,
             "--targets" => {
                 targets = val()?
                     .split(',')
@@ -133,7 +130,6 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
                 let mut f = s.fight.clone();
                 f.wave = w;
                 f.start.wave = w;
-                f.start.fortune = Fx::ONE;
                 // The ratio at the fleet as it was, then the count that comes nearest `t`.
                 let r0 = summarize(&game, &f).ratio.to_f64();
                 if r0 <= 0.0 {
@@ -147,21 +143,19 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
                 };
                 f.start = scaled(&f.start, n);
                 f.start.seed = mix(s.fight.start.seed, (k as u64) << 8 | u64::from(w), (ti as u64) << 16 | j);
-                f.start.fortune = if fortune { arrival::fortune(&game, f.start.seed) } else { Fx::ONE };
                 let ratio = summarize(&game, &f).ratio;
                 let b = battle::play_out(rules, &f.start).ok()?;
                 let won = b.outcome == Some(Outcome::Won);
                 Some(format!(
-                    "{k},{},{},{w},{t},{n},{:.4},{:.4},{},{}",
+                    "{k},{},{},{w},{t},{n},{:.4},{},{}",
                     s.seed,
                     s.timeline,
                     ratio.to_f64(),
-                    f.start.fortune.to_f64(),
                     u8::from(won),
                     b.survivors().len()
                 ))
             });
-            let mut out = String::from("start,seed,timeline,wave,target,ships,ratio,fortune,won,ships_left\n");
+            let mut out = String::from("start,seed,timeline,wave,target,ships,ratio,won,ships_left\n");
             for r in rows.into_iter().flatten() {
                 let _ = writeln!(out, "{r}");
             }

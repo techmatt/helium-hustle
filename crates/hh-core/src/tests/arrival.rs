@@ -214,23 +214,25 @@ fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
     let mut g = revealed(&r, 3);
     let b = shipped();
     // A Cutter's one beam: √(300 × 60) = 134.16; a Lancer's √(270 × 30) = 90; a Drone's
-    // burst √(36 × 12) = 20.78; a scout, with no weapon, nothing.
-    assert_eq!(unit_strength(b, "cutter").floor_int(), 134);
-    assert_eq!(unit_strength(b, "lancer"), Fx::from_int(90));
+    // burst √(36 × 12) = 20.78; a scout, with no weapon, nothing; each times the one display
+    // scale (281).
+    let scale = b.cfg.waves.strength_scale;
+    assert_eq!(unit_strength(b, "lancer"), Fx::from_int(90) * scale);
+    assert_eq!((unit_strength(b, "cutter") / scale).floor_int(), 134);
     assert_eq!(unit_strength(b, "scout"), Fx::ZERO);
     assert_eq!(scouts::fleet_strength(&r, &g), Fx::ZERO, "no warships yet");
     let w1 = scouts::wave_strength(&r, &g, 1);
     let units: Fx =
         b.cfg.waves.list[0].units.iter().fold(Fx::ZERO, |s, u| s + unit_strength(b, &u.unit).mul_int(u.count.into()));
-    assert_eq!(
-        w1,
-        (units * crate::battle::wave_threat(b, 1)).round_whole(),
-        "rank 0: the wave's own units, its threat"
-    );
+    assert_eq!(w1, units * crate::battle::wave_threat(b, 1), "rank 0: the wave's own units, its threat");
+    // 281: the scale puts wave 1 at about 100.
+    assert!((w1.to_f64() - 100.0).abs() < 1.0, "wave 1 at about 100: {w1:?}");
     cheat(&r, &mut g, Cheat::Warships { count: 6 });
     let t = g.saga.timeline.as_ref().unwrap();
     let sum = t.swarm.ships.iter().fold(Fx::ZERO, |s, w| s + unit_strength(b, &w.kind));
-    assert_eq!(scouts::fleet_strength(&r, &g), (sum * scouts::combat_strength(&r, &g)).round_whole());
+    assert_eq!(scouts::fleet_strength(&r, &g), sum * scouts::combat_strength(&r, &g));
+    // The Timeline chart plots the same estimate (281, message 9200).
+    assert_eq!(crate::chronicle::sample_now(&r, &g, true).unwrap().fleet, scouts::fleet_strength(&r, &g));
     g.saga.timeline.as_mut().unwrap().swarm.intel = r.p.scouts.intel_per_rank.mul_int(2);
     assert!(scouts::wave_strength(&r, &g, 1) > w1, "intel's extra units and strength raise it");
     // Earth's Armada (2.3) holds at its share of wave 1's.
@@ -239,7 +241,7 @@ fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
     let met = scouts::fleet_strength(&r, &g) >= scouts::wave_strength(&r, &g, 1) * share;
     assert_eq!(events::holds(&r, &g, &armada.id, &armada.condition), met);
     cheat(&r, &mut g, Cheat::Warships { count: STRONG });
-    assert!(events::holds(&r, &g, &armada.id, &armada.condition), "a strong fleet passes half of wave 1");
+    assert!(events::holds(&r, &g, &armada.id, &armada.condition), "a strong fleet passes wave 1");
 }
 
 /// Act 2's chain (258): after Earth's Armada nothing is open until Earth's first fall; then
@@ -334,26 +336,16 @@ fn the_battle_summary_gives_both_sides_the_factors_and_a_losss_cause() {
     assert_eq!(won.build, None, "a win names nothing to build");
 }
 
-/// 278: the odds are even at ratio 1 and 9 in 10 at `ratio_for_90`; a fight's fortune is
-/// centered on 1 and, with no error of the battle's own, wins exactly with those odds.
+/// 278: the odds are even at ratio 1 and 9 in 10 at `ratio_for_90` (281: the battle's own
+/// spread, no hidden luck).
 #[test]
-fn odds_follow_the_ratio_and_the_fortune_is_centered() {
+fn odds_follow_the_ratio() {
     let r = rules();
     let p = &r.p.arrival;
     let near = |a: Fx, b: Fx| (a - b).to_f64().abs() < 0.0005;
     assert!(near(arrival::win_odds(&r, Fx::ONE), Fx::ONE.mul_ratio(1, 2)));
     assert!(near(arrival::win_odds(&r, p.ratio_for_90), Fx::ONE.mul_ratio(9, 10)));
     assert!(arrival::win_odds(&r, Fx::ONE.mul_ratio(4, 5)) < Fx::ONE.mul_ratio(2, 10));
-    let above = (0..400u64).filter(|&s| arrival::fortune(&r, s) > Fx::ONE).count();
-    assert!((160..240).contains(&above), "half the draws favor Earth: {above} of 400");
-    // A perfect battle (no error of its own): fortune(u) > 1/r exactly when u > 1 - odds(r).
-    let perfect = Fx::from_int(1_000_000);
-    let r125 = p.ratio_for_90;
-    let cut = Fx::ONE - crate::math::win_odds(r125, r125);
-    let f = |u: Fx| crate::math::fortune(u, r125, perfect) * r125;
-    assert!(f(cut + Fx::ONE.mul_ratio(1, 1000)) > Fx::ONE && f(cut - Fx::ONE.mul_ratio(1, 1000)) < Fx::ONE);
-    // A battle as spread as asked already: no fortune.
-    assert_eq!(crate::math::fortune(Fx::ONE.mul_ratio(1, 10), r125, Fx::ONE), Fx::ONE);
 }
 
 /// 278: after a loss to too few ships the summary names the production lever with the most

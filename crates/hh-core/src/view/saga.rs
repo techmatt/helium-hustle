@@ -229,6 +229,6 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> SagaView {
                 .map(|p| (format!("{}:{}", p.kind, p.id), pin_info(&p.kind, &p.id)))
                 .collect()
         }),
-        chart_now: Shown::new(skip, "saga.chart_now", || crate::chronicle::sample_now(g, true)),
+        chart_now: Shown::new(skip, "saga.chart_now", || crate::chronicle::sample_now(r, g, true)),
     }
 }

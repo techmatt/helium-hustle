@@ -87,8 +87,8 @@ count as bought from day 0 of every run while the project counts as completed ([
   visible once `swarm_revealed` is set, so from Act 2) sets `fast_speeds`, a career flag a
   timeline's end keeps: the view's `fast_speeds` opens the 50x and 200x game speeds in the UI
   (display only; no rule reads it; the web Cheats menu's toggle, on by default, offers them too).
-  Process Telemetry (50 science, `never` visible: out of Act 1 until Act 2 places it,
-  category *Program Analysis*) sets `program_readings`: programs' `energy per day` and `days
+  Process Telemetry (50 science, visible once the `programming` flag is set, so once
+  Programming is bought (281); category *Program Analysis*) sets `program_readings`: programs' `energy per day` and `days
   since a purchase` readings open for good ([programs.md](programs.md); 278, Matt: program
   unlocks last a lifetime). Electrochemistry is
   an Industry Earth Tech row since 248 ([earth_tech.md](earth_tech.md)). The UI marks every

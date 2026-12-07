@@ -231,7 +231,7 @@ impl Brain {
                 .map(|(id, x)| (id.clone(), *x))
                 .collect();
         self.seats = cx.e.fund.as_ref().map(|_| cx.goal0.seats);
-        self.land_scale = s.rules.config.module("economy").expect("economy module").fx("land_cost_scaling");
+        self.land_scale = v.land_step;
         let evals = Self::candidates(&cx);
         let Critical { must, better, waiting } = self.critical(&cx, &needs, &evals);
         let note = format!(
@@ -481,7 +481,7 @@ impl Brain {
         };
         if let Some(b) = a.target.as_deref().and_then(|t| v.building(t)) {
             a.hold = b.cost.clone();
-            // With the land it lacks (each purchase dearer by the config's scaling, as
+            // With the land it lacks (each purchase dearer by the view's `land_step`, as
             // `Sim::cost` counts it): held at its price alone, a depot short of land sat
             // unbought for 700 days while Fund took every credit past it.
             let short = i64::from(b.land) - amount(v, "land").floor_int();

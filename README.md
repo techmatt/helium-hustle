@@ -143,7 +143,8 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
 ## This machine
 
 - Windows 10, Git Bash and PowerShell. 6 cores, 12 threads. LF line endings (`.gitattributes`);
-  Git Bash `grep` can't detect CRLF: use `git ls-files --eol`.
+  Git Bash `grep` can't detect CRLF: use `git ls-files --eol`. `git grep` a config key with
+  `-- ':!web/public'`: each checkpoint is one long line holding the config.
 - Python writes cp1252 and CRLF by default (`Path.write_text` too): scripts open files with
   `encoding='utf-8', newline='\n'` or write bytes (`write_bytes(t.encode('utf-8'))`), and
   one whose stdout is redirected to a file calls

@@ -16,8 +16,8 @@
 # energy; Sell Cloud Compute spends only the energy above half. Then Science (up to 50 while
 # credits allow), the Blueprints (done at once in a run where the Blueprint Archive project
 # already granted them) and Process Telemetry with a retirement once the run has bought
-# nothing for 300 days (both inert today: Process Telemetry is never visible, so the reading
-# stays locked and the player's hand backstop retires), Daydreaming (`dream_protocols`) and
+# nothing for 300 days (Process Telemetry shows once Programming is bought, 281; the player's
+# hand backstop still retires a run that stalls first), Daydreaming (`dream_protocols`) and
 # dreaming when bored.
 seat: 1=all
 [1]

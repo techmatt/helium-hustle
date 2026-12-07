@@ -77,12 +77,15 @@ export function buildText(s: BattleSummary): string {
 }
 
 /** A loss's likely cause, worded from the engine's largest gap. */
+/** A strength estimate as shown (281: small numbers, wave 1 about 100): whole. */
+const est = (x: Fx | number) => num(x, 0);
+
 export function causeText(s: BattleSummary): string {
   const g = (k: string) => s.gaps.find((x) => x.key === k);
   switch (s.cause) {
     case 'numbers': {
       const x = g('numbers');
-      return `Too few ships: before any multiplier the fleet counted ${num(x?.ours ?? 0)} against the wave's ${num(x?.theirs ?? 0)}.`;
+      return `Too few ships: before any multiplier the fleet counted ${est(x?.ours ?? 0)} against the wave's ${est(x?.theirs ?? 0)}.`;
     }
     case 'hull':
       return `Ships came in hurt: the fleet began with ${pct(s.earth.hull_share)} of its full strength after the last wave.`;
@@ -106,9 +109,9 @@ export function BattleSummaryPanel({ s, behind }: { s: BattleSummary; behind: Sw
       <div class="bsum-sides">
         <div class="bsum-side bsum-earth" data-testid="battle-summary-earth">
           <div class="bsum-title">Earth</div>
-          <div class="bsum-big">{num(e.strength)}</div>
+          <div class="bsum-big">{est(e.strength)}</div>
           <Types by={e.by_type} />
-          <Line label={`${e.ships} ships, at full hull`} value={num(e.base)} />
+          <Line label={`${e.ships} ships, at full hull`} value={est(e.base)} />
           {Number(e.hull_share) < 1 && <Line label="Hull carried in" value={mult(e.hull_share)} />}
           <Line label="Combat strength" value={mult(e.combat_strength)} />
           {Number(e.config_strength) !== 1 && <Line label="Base" value={mult(e.config_strength)} sub />}
@@ -128,16 +131,16 @@ export function BattleSummaryPanel({ s, behind }: { s: BattleSummary; behind: Sw
         </div>
         <div class="bsum-side bsum-swarm" data-testid="battle-summary-swarm">
           <div class="bsum-title">The swarm</div>
-          <div class="bsum-big">{num(w.strength)}</div>
+          <div class="bsum-big">{est(w.strength)}</div>
           <Types by={w.by_type} />
-          <Line label={`Wave ${s.wave}'s ${w.units - w.extra_units} units`} value={num(w.base)} />
-          {Number(w.threat) !== 1 && <Line label="How it comes in (threat)" value={mult(w.threat)} sub />}
-          {w.extra_units > 0 && <Line label={`Intel's ${w.extra_units} extra units`} value={`+${num(w.extra)}`} />}
+          <Line label={`Wave ${s.wave}'s ${w.units - w.extra_units} units`} value={est(w.base)} />
+          {Number(w.threat) !== 1 && <Line label="Wave strength (threat)" value={mult(w.threat)} sub />}
+          {w.extra_units > 0 && <Line label={`Intel's ${w.extra_units} extra units`} value={`+${est(w.extra)}`} />}
           <Line label={w.intel_rank == null ? 'Intel strength' : `Intel rank ${w.intel_rank}`} value={mult(w.swarm_strength)} />
         </div>
       </div>
       <div class="bsum-ratio">
-        Strength {num(e.strength)} vs {num(w.strength)}:{' '}
+        Strength {est(e.strength)} vs {est(w.strength)}:{' '}
         <span data-testid="battle-summary-odds">{oddsText(s)}</span>
       </div>
       {lost && s.cause && (

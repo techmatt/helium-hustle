@@ -361,7 +361,8 @@ pub struct RunMark {
 }
 
 /// One point of the Timeline view's chart (243): calendar day, Earth Tech (every track's
-/// points summed), Earth's fleet's worth (its ships' costs summed), credits earned this
+/// points summed), Earth's fleet strength estimate (281: `scouts::fleet_strength`, before
+/// it the ships' costs summed), credits earned this
 /// timeline, and each ideology axis's score (empty inside a gap: no run).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

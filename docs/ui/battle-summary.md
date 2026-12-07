@@ -11,20 +11,22 @@ view (`swarm.battle.summaries`) and the ended timeline's (`saga.last_end.battle_
 `BattleSummary.tsx` words it.
 
 - **Each side's combined strength** as the wave began, by the fleet-strength estimate
-  ([rules/arrival.md](../rules/arrival.md), *Fleet strength*): Earth's ships `Σ s·√q`
+  ([rules/arrival.md](../rules/arrival.md), *Fleet strength*; whole numbers, wave 1 about
+  100 at rank 0 since 281's rescale): Earth's ships `Σ s·√q`
   times combat strength (`s` a ship's unit strength, `q` the share of its full hull it
   carried in); the swarm's wave units plus intel's extra ones, times the wave's threat and
   the swarm's strength.
-- **The odds** (278): the ratio and what it means, "ahead 1.25× — about 90%" ("behind",
+- **The odds** (278): the ratio and what it means, "ahead 1.20× — about 90%" ("behind",
   "even" within 0.005), from `arrival::win_odds` ([rules/arrival.md](../rules/arrival.md),
-  *Odds*), to the nearest 5%, "under 5%" and "over 95%" past them. The fortune isn't shown.
+  *Odds*: the battle's own measured spread, 281), to the nearest 5%, "under 5%" and "over
+  95%" past them.
 - **The multipliers behind it.** Earth: its ships by type and their strength at full hull,
   the hull carried in, combat strength (the config's times ship tech, and ship tech's
   sources), and what built the fleet: full shipyard output a year (before the alert level) and its level multipliers'
   sources ([rules/production.md](../rules/production.md)), the alert level's fill (as a share
   and as the bar's count, "10% · 1,000 of 10,000") and what it gains a day in that count
   (ideology ranks among them). The swarm: its units by type, intel's extra units, the
-  threat (when not 1) and the intel rank's strength. The built-the-fleet lines come from the battle day's swarm
+  threat (when not 1, "Wave strength (threat) ×m", 281) and the intel rank's strength. The built-the-fleet lines come from the battle day's swarm
   view: the live one after a wave beaten, the fallen timeline's last day behind a fall.
 - **A loss's likely cause, the largest gap.** The strength ratio splits into four factors
   whose product it is: numbers (the ships' strength at full hull over the wave's units'),

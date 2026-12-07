@@ -13,7 +13,7 @@ pub mod under;
 use std::collections::BTreeMap;
 
 use hh_core::content::content;
-use hh_core::{Fx, Session, View};
+use hh_core::{Fx, View};
 
 use super::amount;
 use model::{Counts, Model};
@@ -35,7 +35,6 @@ impl Item {
 /// A purchase chain tried on the model: each item priced as the chain stands ([`Sim::cost`])
 /// and applied ([`Sim::take`]); the waiting is the caller's (`under::Brain::pay`).
 pub(super) struct Sim<'a> {
-    s: &'a Session,
     v: &'a View,
     pub(super) m: Model,
     pub(super) n: Counts,
@@ -48,9 +47,8 @@ pub(super) struct Sim<'a> {
 
 impl<'a> Sim<'a> {
     /// A simulation from counts `n` (each building's owned copies) and stocks `st`.
-    pub(super) fn new(s: &'a Session, v: &'a View, m: &Model, n: &Counts, st: &[Fx]) -> Sim<'a> {
+    pub(super) fn new(v: &'a View, m: &Model, n: &Counts, st: &[Fx]) -> Sim<'a> {
         Sim {
-            s,
             v,
             m: m.clone(),
             n: n.clone(),
@@ -86,7 +84,8 @@ impl<'a> Sim<'a> {
                 let per = self.v.land_per_purchase.floor_int().max(1);
                 let short = i64::from(b.land) - self.free_land;
                 if short > 0 {
-                    let ls = self.s.rules.config.module("economy").expect("economy module").fx("land_cost_scaling");
+                    // Each purchase's step at the talents' `land_cost_growth_mult` (281).
+                    let ls = self.v.land_step;
                     for q in 0..(short + per - 1) / per {
                         let price = self.v.land_price * ls.pow_int(self.land_bought + q).unwrap_or(Fx::MAX);
                         *cost.entry(self.m.idx("credits")).or_insert(Fx::ZERO) += price;

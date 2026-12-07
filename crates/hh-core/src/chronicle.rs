@@ -4,7 +4,6 @@
 //! calendar, so its runs and pins are dated in the career's own days (runs and gaps) and
 //! kept in `Career::act1` until the reveal hands them to timeline 1.
 
-use crate::battle;
 use crate::fx::Fx;
 use crate::rules::Rules;
 use crate::state::{Chronicle, GameState, PinMark, RunMark, Sample, When};
@@ -40,8 +39,8 @@ pub fn note(g: &mut GameState, kind: &str, id: &str) {
 
 /// A chart sample now (a timeline only: Act 1 has no chart). `ideology`: the run's
 /// scores (false inside a gap, where no run plays).
-fn sample(g: &mut GameState, ideology: bool) {
-    let Some(s) = sample_now(g, ideology) else { return };
+fn sample(r: &Rules, g: &mut GameState, ideology: bool) {
+    let Some(s) = sample_now(r, g, ideology) else { return };
     let book = &mut g.saga.timeline.as_mut().expect("checked above").chronicle;
     // One sample a day at most: a later one the same day replaces it.
     if book.samples.last().is_some_and(|l| l.day == s.day) {
@@ -51,18 +50,13 @@ fn sample(g: &mut GameState, ideology: bool) {
 }
 
 /// The chart's figures now (`None` before the reveal); the view's live point too.
-pub fn sample_now(g: &GameState, ideology: bool) -> Option<Sample> {
+pub fn sample_now(r: &Rules, g: &GameState, ideology: bool) -> Option<Sample> {
     let t = g.saga.timeline.as_ref()?;
-    let cfg = &battle::shipped().cfg;
     Some(Sample {
         day: t.day,
         earth_tech: t.earth_tech.tracks.values().fold(Fx::ZERO, |a, v| a.saturating_add(*v)),
-        fleet: t
-            .swarm
-            .ships
-            .iter()
-            .filter_map(|w| cfg.ship(&w.kind).map(|s| s.cost))
-            .fold(Fx::ZERO, |a, v| a.saturating_add(v)),
+        // 281 (Matt): the fleet strength estimate, as the Space view and the summary show it.
+        fleet: crate::modules::scouts::fleet_strength(r, g),
         credits: t.credits_earned,
         ideology: if ideology { g.run.ideology.clone() } else { Default::default() },
     })
@@ -73,27 +67,27 @@ pub fn sample_now(g: &GameState, ideology: bool) -> Option<Sample> {
 pub fn day(r: &Rules, g: &mut GameState, in_gap: bool) {
     let Some(t) = g.saga.timeline.as_ref() else { return };
     if t.day % r.p.economy.days_per_year as u64 == 0 {
-        sample(g, !in_gap);
+        sample(r, g, !in_gap);
     }
 }
 
 /// A run starts (the end of `career::new_run`): its mark opens, and a sample shows the
 /// carried scores after the gap.
-pub fn run_start(g: &mut GameState) {
+pub fn run_start(r: &Rules, g: &mut GameState) {
     let start = now(g);
     let run = g.career.run_number;
     book(g).runs.push(RunMark { run, start, ..Default::default() });
-    sample(g, true);
+    sample(r, g, true);
 }
 
 /// The run ends (a retirement, before its gap, or a timeline's end): its mark closes with
 /// its figures and `why`, and a sample shows the scores it ended with.
-pub fn run_end(g: &mut GameState, why: &str) {
+pub fn run_end(r: &Rules, g: &mut GameState, why: &str) {
     let end = now(g);
     let s = g.run.stats.clone();
     let days = g.run.day;
     let run = g.career.run_number;
-    sample(g, true);
+    sample(r, g, true);
     let book = book(g);
     if !book.runs.last().is_some_and(|m| m.end.is_none() && m.run == run) {
         // A run begun before its timeline kept a chronicle (a scenario's start).
@@ -125,6 +119,6 @@ pub fn act1_handover(g: &mut GameState) -> Chronicle {
 }
 
 /// A timeline has begun: its first sample.
-pub fn timeline_start(g: &mut GameState) {
-    sample(g, true);
+pub fn timeline_start(r: &Rules, g: &mut GameState) {
+    sample(r, g, true);
 }

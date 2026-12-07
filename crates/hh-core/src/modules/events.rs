@@ -175,8 +175,14 @@ pub fn progress(r: &Rules, g: &GameState, c: &Condition) -> Option<(Fx, Fx)> {
         Condition::VaultHolds { resource, amount } => {
             Some((g.saga.vault.get(resource).copied().unwrap_or(Fx::ZERO), *amount))
         }
+        // Whole numbers (281: the estimates are unrounded), the fleet down and the target up,
+        // so the bar never reads full before the condition holds.
         Condition::FleetShare { share } => {
-            Some((super::scouts::fleet_strength(r, g), (super::scouts::wave_strength(r, g, 1) * *share).round_whole()))
+            let target = super::scouts::wave_strength(r, g, 1) * *share;
+            Some((
+                Fx::from_int(super::scouts::fleet_strength(r, g).floor_int()),
+                Fx::from_int(-(Fx::ZERO - target).floor_int()),
+            ))
         }
         _ => None,
     }

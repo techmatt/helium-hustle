@@ -21,8 +21,8 @@ times ship tech ([production.md](production.md), *Earth ship tech*; each hull go
 comes back divided by it). The swarm's strength
 from intel ([scouts.md](scouts.md), *Intel*) multiplies its hull and fire, and each intel rank
 adds `intel_extra` units of each named type to the wave, at most `intel_extra_cap` in all.
-Its seed is drawn from the game's seed, the timeline's number and the wave's, and so is its
-fortune (*Odds*, below). The battle ends
+Its seed is drawn from the game's seed, the timeline's number and the wave's (no hidden
+fortune since 281: *Odds*, below). The battle ends
 when one side is wiped out (the mothership's fall ends its wave); one not over by the battle's
 `max_ticks` (600 s) counts as lost. The survivors keep their hull; the dead leave the fleet.
 
@@ -62,7 +62,9 @@ timeline starts in Act 3, from 2100.
 **Fleet strength** (258, an estimate shown to the player and read by 2.3 Earth's Armada's
 `fleet_share`): a unit's is `√(hull × fire)`, fire its attacks' whole strength a second
 (278: every target an attack can take, as against a swarm; 258 divided each by its targets;
-`battle::unit_strength`; repair none; counters, pairs and reach ignored), times its side's
+`battle::unit_strength`; repair none; counters, pairs and reach ignored), times one display
+scale, `waves.strength_scale` in `configs/battle.json` (281, Matt: small numbers, wave 1
+about 100; it moves no ratio, odds or outcome; estimates are kept unrounded), times its side's
 strength: Earth's combat strength (ship tech included) or the swarm's at its intel rank. A
 side's is its units' summed: Earth's fleet now (`scouts::fleet_strength`), a wave's its
 units plus intel's extra ones at today's rank, times the wave's **threat**
@@ -76,34 +78,30 @@ starts a new run, with no gap: the calendar doesn't move ([career.md](career.md)
 
 **The record.** Each wave fought is kept (`Timeline.battle.fights`, then the timeline's
 history entry, `battles`): its number, day, start (fleet, hulls, strengths, extra units,
-seed, fortune), outcome, ships left, ticks, fingerprint and (278) Earth's production-side
+seed), outcome, ships left, ticks, fingerprint and (278) Earth's production-side
 levers that day (`FightLevers`: the alert level's fill, shipyard output's level multiplier
 and ship tech, each with the most the timeline could still reach: `scouts::levers`). The
 view replays each from its start and ends as the rules did.
 
-## Odds (278)
+## Odds (278, 281)
 
 Matt's ruling ([../rulings/battle.md](../rulings/battle.md), *Odds*): an even fight (the
-battle summary's ratio, Earth's strength over the wave's, 1.0) is about a coin flip, the
-odds rise smoothly with the ratio, and `ratio_for_90` (1.25) wins about 9 in 10.
-`arrival::win_odds(r) = r^k / (1 + r^k)`, `k = ln 9 / ln ratio_for_90` (9.85 at 1.25).
+battle summary's ratio, Earth's strength over the wave's, 1.0) is about a coin flip and the
+odds rise smoothly with the ratio; nothing wins by hidden luck (281: the spread is the
+battle's own). `ratio_for_90` is the ratio the battle itself wins about 9 in 10, measured
+and set to match, so the summary's odds are true: `arrival::win_odds(r) = r^k / (1 + r^k)`,
+`k = ln 9 / ln ratio_for_90`. The odds are display only; no rule reads them.
 
-**Fortune.** Each wave draws its fortune from its own stream off the wave's seed: `u`
-uniform in 0.001 to 0.999, fortune `(u / (1 - u))^s`, its log logistic and centered on 0,
-and the swarm fights at its strength divided by it (hull and fire;
-`BattleStart::swarm_in_play`). Above 1 favors Earth. The battle without it is close to a
-sure thing for a given start but its estimate is not exact: across real starts its own win
-curve has steepness `battle_steepness` (about 12, measured), so the fortune adds only the
-rest, `1/s² = 1/k² - 1/battle_steepness²` (logistic spreads add as variances; no fortune
-when the battle is already as spread as asked). The summary shows the odds; the fortune is
-not shown.
+**Why the battle spreads at all.** A fight is decided by its start (fleet, hulls, seed), but
+the estimate is not exact: across real starts the summary's ratio misses the fight by fleet
+mix (Pickets and Tenders fight a little under their estimate, Rangers, Dreadnoughts and Arks
+over it), by fleet size (a few ships against a big wave do a little better than estimated)
+and by the battle seed's formation and targeting. That error is the whole spread.
 
-**Measured** (278's read, `hh-sim odds`, starts from skilled careers each scaled to a range
-of ratios: [results](../../experiments/results/278_balance_battle_spread/README.md)): on
-fresh seeds 51% at ratio 0.95-1.05 and 88% at 1.2-1.3 (fit: even at 1.00, 9 in 10 at 1.24),
-each wave within a few points of it. The estimate's error left: by fleet mix (Pickets
-and Tenders fight a little under their estimate, Rangers, Dreadnoughts and Arks over it) and
-by fleet size (a few ships against a big wave do a little better than estimated).
+**Measured** (`hh-sim odds`, starts from skilled careers each scaled to a range of ratios;
+281's read: [results](../../experiments/results/281_battle_fortune_removal_and_fixes/README.md)):
+on fresh seeds even at ratio 1.0, won about 89% at 1.21, each wave within a few points of
+it; the fitted curve follows the measured one to within a few points everywhere.
 
 ## Mixed fleets: counters and pairs (238)
 
@@ -186,14 +184,13 @@ None. The debug timeline's cheats ([cheats.md](cheats.md)): `warships {count}` a
 | `wave_gap_repairs` | 0.5 | 0 to 100 | The gap from one arrival wave to the next, in full repairs (repair_days): 0.5 is half a full repair, at least a day. |
 | `intel_extra` | lancer 1 | 0 to 1000 | Units of each named enemy type each intel rank adds to every arrival wave. |
 | `intel_extra_cap` | 4 | 0 to 100000 | The most units intel adds to one arrival wave. |
-| `ratio_for_90` | 1.25 | 1.01 to 10 | The strength ratio (the battle summary's, Earth's over the wave's) an arrival wave is won at about 9 times in 10; ratio 1 is a coin flip, and each wave's fortune is drawn so the odds follow. |
-| `battle_steepness` | 12 | 1 to 1000 | The steepness k of the battle's own win curve against the strength ratio (P = 1 / (1 + ratio^-k), measured: 278's read): its error against the estimate, which the fortune tops up to ratio_for_90's spread. |
+| `ratio_for_90` | 1.21 | 1.01 to 10 | The strength ratio (the battle summary's, Earth's over the wave's) an arrival wave is won at about 9 times in 10, as the battle measures on its own (no hidden luck; 281's read); ratio 1 is a coin flip. |
 <!-- /params -->
 
 ## Content
 
 `configs/battle.json`: the waves (`waves.list`, each a `pattern`, `entries`, units and `threat`) and the
-`warships` block. `content/events.json`: 2.3 Earth's Armada's `fleet_share` (0.5), 2.4 First
+`warships` block. `content/events.json`: 2.3 Earth's Armada's `fleet_share` (1: an even fight, 281), 2.4 First
 Encounter's `wave_won` (1), 2.5 Silence the Resonator's `battle_won`. Fixed in code (`arrival.rs`): the `swarm_arrived` flag.
 
 **Tests pinned to battle numbers** (a rescale or cost refit checks these first, 233 and 239

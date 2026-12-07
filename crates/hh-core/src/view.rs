@@ -569,6 +569,9 @@ pub struct View {
     pub resources: Vec<ResourceView>,
     pub buildings: Vec<BuildingView>,
     pub land_price: Fx,
+    /// Each later land purchase's price step: `land_cost_scaling` at its talents'
+    /// `land_cost_growth_mult` (281: what sim players price land ahead with).
+    pub land_step: Fx,
     /// Land one Buy Land adds, and whether Buy Land applies now.
     pub land_per_purchase: Fx,
     pub can_buy_land: bool,
@@ -783,6 +786,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
         resources,
         buildings,
         land_price: economy::land_price(r, g),
+        land_step: economy::land_step(r, g),
         land_per_purchase: crate::modules::economy::land_per_purchase(r, g),
         can_buy_land: economy::land_blocker(r, g).is_none(),
         commands,

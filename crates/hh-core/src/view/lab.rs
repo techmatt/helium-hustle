@@ -25,7 +25,7 @@ pub(super) fn research(r: &Rules, g: &GameState) -> Vec<ResearchView> {
                 also: research::also(r, g, item),
                 requires: item.requires.as_deref(),
                 done: g.run.research.contains(&item.id),
-                visible: research::visible(g, item),
+                visible: research::shown(g, item),
                 affordable: research::blocker(r, g, item).is_none(),
                 over_cap: economy::over_cap(r, g, &research::needs(r, g, item)),
                 keep: keep::research(g, item),

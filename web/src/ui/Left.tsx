@@ -202,15 +202,15 @@ export function Left({
           <table class="res-table">
             <tbody>
               {v.ideology.map((a) => (
-                <tr key={a.axis}>
+                <tr key={a.axis} class="ideo-row" data-testid={`left-axis-${a.axis}`}>
                   <td class={`axis-${a.axis}`}>
                     <Chip id={a.axis} title={capitalize(a.axis)} /> {capitalize(a.axis)}
                   </td>
                   <td class="ideo-rank">
                     Rank {signed(a.rank)} <span class="muted" data-testid={`left-axis-mod-${a.axis}`}>{modText(a.modifier)}</span>
                   </td>
-                  <td class="num muted">
-                    {signed(a.score)} / {Number(a.score) < 0 ? '−' : ''}
+                  <td class="num muted ideo-score">
+                    {signed(a.score)}/{Number(a.score) < 0 ? '−' : ''}
                     {num(a.next_rank_score)}
                   </td>
                 </tr>

@@ -53,6 +53,9 @@ the default skilled player and `--earth-tech 20,2`, main and the 12-row grid sid
 before and after the generalist's update), 4075-4082 (277: `timelines --timelines 3`, skilled,
 main, the player fixes alone and the final prices side by side), 4083-4094 (278: `odds collect
 --timelines 4`, the skilled generalist, its arrival waves replayed at target ratios for the
-win-rate table; 4083-4090 also with `ships=4`, the mothership read).
+win-rate table; 4083-4090 also with `ships=4`, the mothership read), 4095-4106 (281: `odds
+collect --timelines 4 --knobs ships=4`, no fortune, the win-rate table at `ratio_for_90`),
+4107-4118 (281: the same read after the diff review's fixes and the strength rescale, the final
+one).
 
-Next free: 4095
+Next free: 4119

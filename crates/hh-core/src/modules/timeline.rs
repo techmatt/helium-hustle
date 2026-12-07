@@ -157,7 +157,7 @@ fn start_timeline(r: &Rules, g: &mut GameState, number: u32, super_timeline: boo
         t.chronicle = crate::chronicle::act1_handover(g);
     }
     g.saga.timeline = Some(t);
-    crate::chronicle::timeline_start(g);
+    crate::chronicle::timeline_start(r, g);
     g.note("timeline", &format!("timeline_{number}"));
 }
 
@@ -282,7 +282,7 @@ fn timeline_end(r: &Rules, g: &GameState, outcome: &str) -> TimelineEnd {
 /// quests and flags, the library (programs and loadouts), achievements and what
 /// it has seen; the timeline records pass down from `history`.
 fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
-    crate::chronicle::run_end(g, outcome);
+    crate::chronicle::run_end(r, g, outcome);
     let end = timeline_end(r, g, outcome);
     let number = end.number;
     g.saga.history.push(end);
