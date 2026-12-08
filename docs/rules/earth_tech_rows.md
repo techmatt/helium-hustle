@@ -16,10 +16,10 @@ only then: `visible_when: earth_tech`). A row the design leaves unnamed shows an
 | 1 | Pick one (Electrochemistry): Fuel Cell Array (opens it) or Credits +5% (`credit_income_mult` ×1.05) | Lava-Tube Vault: opens it | Artificial Cognition: opens its project (shown from the start) | Pick one (First Results): Fringe Institute (opens its project) or Fringe Dividends (credits ×1.1) |
 | 2 | Price growth −0.05 | Mass Driver: opens it | Pick one (Meditation Garden): Meditation Garden (opens it) or Fund −10% (`fund_cost_mult` ×0.9) | Scout Study: 0.2 science a day per scout alive |
 | 3 | Tender-class | Momentum Tether: opens its research | Carrier-class | — |
-| 4 | Regolith Electrolysis: opens it | Hornet-class | — | Theorize gives Insight: +0.05 a Theorize |
+| 4 | Regolith Electrolysis: opens it | Hornet-class | — | Bootstrap: opens its career project; once built, Theorize gives Insight: +0.05 a Theorize |
 | 5 | Grid Recalibration: opens its research | Pick one: Heavy Lift (`cargo_capacity_mult` ×2) or Mass Driver energy −50% (`driver_energy_mult` ×0.5) | Broadcast Tower: opens its project; add-on Promote ×1.1 | — |
 | 6 | Earth Grid Expansion: opens its project | — | The Fusion Accord: opens its project | Dream +50%: opens its research |
-| 7 | Pick one: Superconductive Data Center (opens it) or Ice Extractors +25% (opens its research) | Lunar Laser Uplink: opens its project | — | Bootstrap: opens its career project; once built, Creative Frenzy: Research Labs ×1.25 while boredom is above 75% of its cap |
+| 7 | Pick one: Superconductive Data Center (opens it) or Ice Extractors +25% (opens its research) | Lunar Laser Uplink: opens its project | — | Creative Frenzy: Research Labs ×1.25 while boredom is above 75% of its cap |
 | 8 | Industry Axiom (Logic); add-on upkeep ×0.9 | Aerospace Axiom (Vigilance); add-on Load ×1.1 | Society Axiom (Serenity); add-on credits ×1.1 | Fringe Axiom I (Rhetoric); add-on energy ×1.1 |
 | 9 | Dreadnought-class | Ranger-class | Ark-class | 100 starting science: opens its career project; once built, Research Labs ×1.1 |
 | 10 | — | — | Lunar Land Grant: opens its project | Fringe Axiom II (Logistics); add-on titanium ×1.1 |
@@ -43,11 +43,11 @@ launches burn half the propellant), Rapid Cycling (`shipment_credit_mult` ×1.2)
 **Effect kinds a row may hold** beyond modifiers, flags, ships, Axioms and the growth cut
 ([earth_tech.md](earth_tech.md), *Upgrades*): a modifier `when` a condition holds (271:
 `boredom_above {share}` of the boredom cap; `project_completed {project}`,
-Fringe R9's once-done rule; 293: `all {all}`, every one of a list, Creative Frenzy's
-`project_completed bootstrap` and `boredom_above 0.75`); a row's `once_built {project, name,
-description}`, the name and description the view shows once that project is completed
-(Fringe R7); `command_output_add {command, resource, value}`, more output on
-each execution (Theorize's Insight, `programs::flows`); `science_per_scout {value}`, science a
+Fringe R9's once-done rule; 293: `all {all}`, every one of a list, no shipped row's since
+295); a row's `once_built {project, name, description}`, the name and description the view
+shows once that project is completed (Fringe R4); `command_output_add {command, resource,
+value}`, more output on each execution (Theorize's Insight, `programs::flows`), with the
+same optional `when` (295: Fringe R4's `project_completed bootstrap`); `science_per_scout {value}`, science a
 run day per swarm scout alive, under the source `scout_study` (in the run's day after the
 speculator bursts, before the day's rate and clamp, so the funnel takes its share;
 `earth_tech::scout_science`).
@@ -95,10 +95,12 @@ kept through every fall) whose reward is 100 science at the start of every run
 (`starting_resources`); once that project is completed, the row's modifier holds instead
 (`when: project_completed`): Research Labs ×1.1, and the project is no longer offered.
 
-**Fringe R7, Bootstrap** (293; `bootstrap_tech`): works as R9 does. The row opens the
+**Fringe R4, Bootstrap** (293; R4 since 295; `bootstrap_tech`): works as R9 does. The row opens the
 `forever` project Bootstrap ([projects.md](projects.md)), whose `flag` reward `bootstrap`
 opens the programming lines that run whole timelines and the startup program
 ([programs-verbs.md](programs-verbs.md)). Once that project is completed, for good, the row
-is **Creative Frenzy** (`once_built`): Research Labs ×1.25 (`science_output_mult`) while
-boredom is above 75% of its cap (`when: all`), and the project is no longer offered. Until
-then Creative Frenzy is unavailable.
+is **Theorize gives Insight** (`once_built`): +0.05 Insight a Theorize
+(`command_output_add`, `when: project_completed bootstrap`), and the project is no longer
+offered. Until then that effect is unavailable. **Fringe R7, Creative Frenzy**
+(`creative_frenzy`; plain since 295): Research Labs ×1.25 (`science_output_mult`) while
+boredom is above 75% of its cap.

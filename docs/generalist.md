@@ -53,6 +53,10 @@ a run plays for rank 5 on its committed axis instead (272, below). At each look:
   Earth while no research waits (the labs reach it in `RESEARCH_REACH_DAYS`, the program would
   buy its science, or it is the objective's; and it fits the science cap) and no project objective owes science; then
   credits past twice the target's and a reserve buy science, which goes to Earth too.
+  `fringe=1` (295, a measuring switch, off by default): First Results' Fringe Institute in
+  place of the table's pick, its project funded first (`cases::FRINGE_FOCUS`), Fringe the
+  only track ticked; 295's read of
+  whether a Fringe-focused player reaches Fringe row 4 in one timeline.
 - **Idles a glutted maker** (249): one eating a material into goods all at their cap, with
   no pad or Mass Driver room and no building eating them; it eats nothing in the
   starve-nothing count.

@@ -81,7 +81,7 @@ Achievements and storyline progress survive everything. Creativity is the one qu
 retirement refills rather than wipes.
 
 **What passes back, phase 1** (Matt, 2026-12-02): achievements, programs and loadouts, and two
-**timeline records**, automatic permanent pass-downs gated by a maximum, named apart from run
+**timeline records**, automatic permanent pass-downs that level off, named apart from run
 bests and shown as their own strip on the Timeline view: the best timeline's total credits
 give a credit multiplier, and each axis's summed positive investment gives a rank that lowers
 the loss that axis takes when another is funded (fund Rationalists, and in the next timeline

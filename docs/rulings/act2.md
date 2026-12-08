@@ -32,8 +32,9 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   row since 248). If later timelines play worse, the sim's timelines play or loadouts
   may be re-tuned. What passes back in phase 1: achievements, programs and
   loadouts, and two **timeline records**:
-  - automatic, permanent pass-downs, each gated by a maximum, named apart from a run's bests,
-    and shown as their own strip on the Timeline view;
+  - automatic, permanent pass-downs, each leveling off (the credit record by its ceiling; the
+    investment record with no rank limit since Matt, Dec 8, 295, its factor leveling off by
+    itself), named apart from a run's bests, and shown as their own strip on the Timeline view;
   - both count from the timeline's start: timeline 1's from the Act 2 reveal, not Act 1's
     runs (Matt, Dec 3; 234);
   - the best timeline's total credits give a credit multiplier;

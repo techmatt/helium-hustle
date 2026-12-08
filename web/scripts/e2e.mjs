@@ -470,7 +470,15 @@ async function programLogic(grant) {
   // Telemetry's readings are offered in Act 1 too. Their locks are checked in hh-core's tests.
   const readingOptions = () => evaluate(`[...document.querySelectorAll(${q(`${clause(1, 1)} select[aria-label="Reading"] option`)})].map((o) => o.textContent.trim())`);
   const offered = await readingOptions();
-  check(offered.includes('Energy per day') && offered.includes('Days since a purchase'), `Cheats on: Process Telemetry's readings offered (${offered.length} readings)`);
+  check(offered.includes('Daily rate') && offered.includes('Buildings owned') && offered.includes('Days since a purchase'), `Cheats on: Process Telemetry's readings offered (${offered.length} entries)`);
+  // 295: a per-thing gauge is one entry with a dropdown of the thing.
+  await pick(`${clause(1, 1)} select[aria-label="Reading"]`, 'Daily rate');
+  await sleep(60);
+  const things = await evaluate(`[...document.querySelectorAll(${q(`${clause(1, 1)} select[aria-label="Daily rate"] option`)})].map((o) => o.textContent.trim())`);
+  const asRate = await evaluate(`document.querySelector(${q(line(1))}).title.split(':')[0]`);
+  check(things.includes('Energy') && things.includes('Credits') && /per day/.test(asRate), `the Daily rate entry's dropdown names the resources: ${things.join(', ')}; ${asRate}`);
+  await pick(`${clause(1, 1)} select[aria-label="Reading"]`, 'Energy');
+  await sleep(60);
   await debugMenu();
   await add('Build');
   await pick(`${line(2)} select[aria-label="Building"]`, 'Solar Panel');

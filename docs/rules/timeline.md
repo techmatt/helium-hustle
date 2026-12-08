@@ -101,7 +101,7 @@ does nothing. Each formula is a placeholder, closed-form, its numbers params:
 - *Investment, per axis:* the most positive investment in the axis in one timeline (each
   Fund's push to it, counted in `Timeline.invested`; what funding another axis
   takes from it is ignored) is read as a rank on the ideology's own thresholds
-  ([ideology.md](ideology.md)), capped at `record_rank_max`. The Fund cross-penalty that
+  ([ideology.md](ideology.md)), with no limit (295): its factor below levels off by itself. The Fund cross-penalty that
   axis takes when another axis is funded is multiplied by `1 / (1 + record_cross_per_rank ×
   rank)` (Matt, message 6840: fund an axis in one timeline and its losses hurt less in the
   next).
@@ -170,7 +170,6 @@ days out of the timeline's credits and investment records ([cheats.md](cheats.md
 | `super_carry` | credits 0.25, dyson_material 1, neodymium 1 | 0 to 1 | Fraction of each resource a super timeline's retirement keeps for the next run. |
 | `record_credit_bonus` | 1 | 0 to 100 | The credit record's most extra credits: its multiplier approaches 1 + this. |
 | `record_credit_half` | 1000000 | 1 to 1000000000000 | A timeline's credits earned that give half the credit record's bonus. |
-| `record_rank_max` | 10 | 0 to 1000 | The highest rank an ideology axis's investment record counts. |
 | `record_cross_per_rank` | 0.1 | 0 to 100 | Per record rank: the axis's Fund cross-penalty is divided by 1 + this × rank. |
 | `record_focus_max` | 0.25 | 0 to 1 | The Earth Tech record's most base control (Focus share): its base approaches this. |
 | `record_focus_half` | 100000 | 1 to 1000000000000 | A timeline's Earth Tech made that gives half the Earth Tech record's most base control. |

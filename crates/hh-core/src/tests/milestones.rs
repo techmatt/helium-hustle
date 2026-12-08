@@ -100,7 +100,7 @@ fn the_ai_consciousness_act_makes_introspect_richer_calmer_and_dearer() {
     assert_eq!(crate::modules::programs::flat_boredom(&r, &g, intro), Fx::ZERO);
     projects::mark_completed(&mut g, "ai_consciousness");
     let (c1, p1) = crate::modules::programs::flows(&r, &g, intro);
-    assert_eq!(c1["circuits"], f("0.5"));
+    assert_eq!(c1["circuits"], f("0.2"));
     assert_eq!(c1["energy"], c0["energy"]);
     assert_eq!(p1["insight"], p0["insight"] * f("1.25"));
     assert_eq!(crate::modules::programs::flat_boredom(&r, &g, intro), f("-0.1"));

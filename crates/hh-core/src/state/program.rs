@@ -367,15 +367,16 @@ pub enum Reading {
     /// Pads with no cargo aboard (a cooling pad and a No-cargo pad count).
     IdlePads,
     /// A resource's last full day's rate (`Run.day_net`): production less demand,
-    /// a brownout's unmet demand counted (Energy per day is one, 290). Researched
-    /// (`program_readings`), as every reading below is.
+    /// a brownout's unmet demand counted (Energy per day is one, 290). A basic gauge
+    /// (295): open with `if` (Conditional Logic), as `Owned` and `RunDay` are.
     PerDay { resource: String },
     /// Days since this run's last purchase of a building, land or research
-    /// (`Run.last_purchase`; none yet: the run's day).
+    /// (`Run.last_purchase`; none yet: the run's day). Researched (`program_readings`,
+    /// Process Telemetry), as every reading below is but `Owned`, `RunDay` and Bootstrap's.
     DaysSincePurchase,
-    /// The number owned of a building (290).
+    /// The number owned of a building (290). A basic gauge (295).
     Owned { building: String },
-    /// The run's day (0 on its first).
+    /// The run's day (0 on its first). A basic gauge (295).
     RunDay,
     /// The run's number in its timeline (1 for its first; 293, Bootstrap).
     RunNumber,
@@ -406,7 +407,14 @@ impl Reading {
                 | Reading::FreeProcessors
                 | Reading::FreeLand
                 | Reading::IdlePads
-        ) && !self.bootstrap()
+        ) && !self.basic_gauge()
+            && !self.bootstrap()
+    }
+
+    /// A basic gauge (Matt, Dec 8; 295): a day's rate, a building's count owned and the run's
+    /// day, open whenever `if` is (Conditional Logic), with no research of their own.
+    pub fn basic_gauge(&self) -> bool {
+        matches!(self, Reading::PerDay { .. } | Reading::Owned { .. } | Reading::RunDay)
     }
 
     /// Opened by Bootstrap (293), not offered before it.

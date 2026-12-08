@@ -22,7 +22,8 @@ Humanist's rank-5 project) adds circuits to its cost and a small boredom relief,
 
 **Insight** is a resource (uncapped, `insight`). Nothing spends it. **Talent points** are a
 function of the Insight held: point *n* (0-based) costs `point_base` × `point_growth`ⁿ
-(`Fx::pow_int`, exact), and the points earned are the most whose costs sum to at most the
+(`Fx::pow_int`, exact; the base set from the played days of a timeline, 295:
+[../scaffold.md](../scaffold.md), *The Cortex's pace*), and the points earned are the most whose costs sum to at most the
 Insight held (at most 1,000, fixed in code: far past the tree's ranks), plus a paid
 achievement row's `talent_points` (row 4's +1, every timeline: [achievements.md](achievements.md)),
 plus `unlock_points` (1) once the Cortex is open: Artificial Cognition's first completion
@@ -154,11 +155,11 @@ timeline record, [timeline.md](timeline.md)).
 <!-- params:cortex -->
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
-| `point_base` | 2000 | 0.000001 to 1000000000 | Insight the first talent point costs (a in a × r^n). |
+| `point_base` | 875 | 0.000001 to 1000000000 | Insight the first talent point costs (a in a × r^n). |
 | `point_growth` | 1.15 | 1 to 10 | Each talent point costs this times the one before (r in a × r^n). |
 | `unlock_points` | 1 | 0 to 100 | Talent points Artificial Cognition's first completion gives, kept for good (every later timeline has them from its start). |
 | `humanist_yield_per_rank` | 0.025 | 0 to 10 | Insight yield added per positive Humanist rank (0.025 is +2.5%). |
-| `timeline_carry` | 0.05 | 0 to 1 | Fraction of the best timeline's Insight a new timeline starts with. |
+| `timeline_carry` | 0.2 | 0 to 1 | Fraction of the best timeline's Insight a new timeline starts with. |
 <!-- /params -->
 
 ## Content

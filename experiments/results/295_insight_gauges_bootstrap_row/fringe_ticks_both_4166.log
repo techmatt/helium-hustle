@@ -1,0 +1,61 @@
+seed 4166 player skilled (generalist:commit=1,acts=9,fringe=1): 51713 ticks, 19.4s
+the calendar reached 2140 (the forum's year) at tick 6744, timeline 1
+timeline 1: 2120-2200 (fell), 10 runs, 12049 ticks, 88524 credits earned, invested [nationalist 1356]
+  arrival wave 1 (2200): lost, 0 of 8 ships left, 127 ticks, fingerprint 7d3df2b6491ae261
+  scouts: 7 (#1 w1 scout 2160 escaped 7.000000y, #2 w2 scout 2168 destroyed 4.900000y, #3 w3 scout 2176 destroyed 2.500000y, #4 w4 surveyor 2183 destroyed 5.400000y, #5 w4 surveyor 2183 destroyed 6.100000y, #6 w5 scout 2191 destroyed 1.200000y, #7 w6 surveyor 2198 here 1.200000y); intel rank 1 (x1.100000); fleet 8 ships at the arrival, strength 91
+  earth tech: industry 3/11 (26656 pts), space 3/10 (26174 pts), society 3/10 (27358 pts), fringe 0/10 (613 pts); the player intervened (funnel, a tick or Proving Grounds)
+  earth tech made 2215 of 80803 in all: x1.030000 Earth's own; control 1.250000% (at most 1.250000% in the timeline)
+  records after: credits x1.081325, ranks [humanist 0, nationalist 7, rationalist 0]
+  cortex: Insight 1966.250000 at the fall, at most 3 points spent; retirements with a setup: 2 kept it and the Insight, 0 didn't; after the fall: setup wiped, Insight 393.250000 (due 393.250000)
+  done: qexperiments_service 2130, qartificial_cognition 2177, project:artificial_cognition 2177, project:power_exchange 2197
+timeline 2: 2100-2200 (fell), 11 runs, 18250 ticks, 218509 credits earned, invested [nationalist 4965]
+  arrival wave 1 (2200): lost, 0 of 11 ships left, 144 ticks, fingerprint 873924f930eedf68
+  scouts: 16 (#1 w1 scout 2160 destroyed 3.900000y, #2 w1 scout 2160 destroyed 6.100000y, #3 w2 scout 2168 destroyed 2.500000y, #4 w2 scout 2168 destroyed 5.400000y, #5 w2 scout 2168 destroyed 5.600000y, #6 w3 scout 2176 destroyed 1.700000y, #7 w4 surveyor 2183 destroyed 3.700000y, #8 w4 surveyor 2183 destroyed 6.300000y, #9 w4 scout 2183 destroyed 5.500000y, #10 w5 scout 2190 destroyed 4.100000y, #11 w5 scout 2190 escaped 7.000000y, #12 w5 surveyor 2190 escaped 7.000000y, #13 w5 surveyor 2190 escaped 7.000000y, #14 w6 scout 2198 here 1.800000y, #15 w6 scout 2198 here 1.800000y, #16 w6 surveyor 2198 here 1.800000y); intel rank 4 (x1.464100); fleet 11 ships at the arrival, strength 125
+  earth tech: industry 4/11 (34228 pts), space 4/10 (37711 pts), society 3/10 (34229 pts), fringe 0/10 (5901 pts); the player intervened (funnel, a tick or Proving Grounds)
+  earth tech made 11334 of 112071 in all: x1.110000 Earth's own; control 1.790000% (at most 1.790000% in the timeline)
+  records after: credits x1.179325, ranks [humanist 0, nationalist 10, rationalist 0]
+  cortex: Insight 7387.250000 at the fall, at most 6 points spent; retirements with a setup: 10 kept it and the Insight, 0 didn't; after the fall: setup wiped, Insight 1477.450000 (due 1477.450000)
+  done: project:power_exchange 2130
+timeline 3: 2100-2200 (fell), 11 runs, 18250 ticks, 239487 credits earned, invested [nationalist 4666]
+  arrival wave 1 (2200): lost, 0 of 13 ships left, 143 ticks, fingerprint 436e607f7b4fc360
+  scouts: 14 (#1 w1 scout 2160 escaped 7.000000y, #2 w1 scout 2160 escaped 7.000000y, #3 w1 scout 2160 destroyed 5.000000y, #4 w2 scout 2168 destroyed 6.300000y, #5 w2 scout 2168 destroyed 6.300000y, #6 w2 scout 2168 destroyed 3.900000y, #7 w3 scout 2177 destroyed 1.500000y, #8 w4 scout 2185 destroyed 3.800000y, #9 w4 surveyor 2185 destroyed 5.800000y, #10 w4 surveyor 2185 destroyed 4.100000y, #11 w5 scout 2193 destroyed 4.100000y, #12 w5 surveyor 2193 destroyed 5.700000y, #13 w5 surveyor 2193 destroyed 6.100000y, #14 w5 surveyor 2193 here 6.300000y); intel rank 4 (x1.464100); fleet 13 ships at the arrival, strength 154
+  earth tech: industry 4/11 (34596 pts), space 4/10 (38022 pts), society 3/10 (34951 pts), fringe 0/10 (7460 pts); the player intervened (funnel, a tick or Proving Grounds)
+  earth tech made 14291 of 115031 in all: x1.140000 Earth's own; control 3.300000% (at most 3.800000% in the timeline)
+  records after: credits x1.193214, ranks [humanist 0, nationalist 10, rationalist 0]
+  cortex: Insight 8401.450000 at the fall, at most 7 points spent; retirements with a setup: 10 kept it and the Insight, 0 didn't; after the fall: setup wiped, Insight 1680.290000 (due 1680.290000)
+  done: project:power_exchange 2130
+achievements: first_profit act1 r1 d579, powerhouse act1 r1 d947, strip_mining act1 r1 d1148, long_haul act1 r1 d2920, top_of_market t1 r3 2130, boomtown t1 r4 2136, show_of_force t3 r11 2198
+  best r1_fixed: t0 3163.000000, t1 1705.000000, t2 2096.000000, t3 2189.000000, t4 0.000000
+  best r1_fixed(fixed): t0 10.000000, t1 10.000000, t2 9.000000, t3 9.000000, t4 0.000000
+  best strip_mining: t0 17.000000, t1 12.000000, t2 18.000000, t3 17.000000, t4 0.000000
+  best first_profit: t0 543.170000, t1 625.760000, t2 1021.760000, t3 1212.420000, t4 0.000000
+  best top_of_market: t0 0.540000, t1 0.630000, t2 0.570000, t3 0.610000
+  best powerhouse: t0 60.000000, t1 43.000000, t2 268.000000, t3 268.000000, t4 0.000000
+  best boomtown: t0 4.000000, t1 6.000000, t2 9.000000, t3 9.000000, t4 2.000000
+  best r2_fixed: t0 33881.930000, t1 15650.150000, t2 27168.910000, t3 30561.380000, t4 0.000000
+  best r2_fixed(fixed): t0 50.000000, t1 18.900000, t2 22.480000, t3 24.520000, t4 0.000000
+  best true_believer: t0 5.000000, t1 4.000000, t2 5.000000, t3 5.000000, t4 0.000000
+  best titanium_hoard: t0 20.000000, t1 45.000000, t2 45.000000, t3 49.000000, t4 0.000000
+  best helium_flood: t0 100.000000, t1 100.000000, t2 100.000000, t3 100.000000, t4 0.000000
+  best long_haul: t0 3163.000000, t1 1705.000000, t2 2096.000000, t3 2189.000000, t4 0.000000
+  best freight_line: t0 28.000000, t1 6.000000, t2 13.000000, t3 15.000000, t4 0.000000
+  best r3_fixed: t0 0.000000, t1 985.830000, t2 2229.000000, t3 2619.000000, t4 0.000000
+  best r3_fixed(fixed): t0 0.000000, t1 0.000000, t2 0.000000, t3 0.000000, t4 0.000000
+  best show_of_force: t0 0.000000, t1 83.770000, t2 125.160000, t3 154.030000, t4 0.000000
+  best deep_thought: t0 0.000000, t1 896.250000, t2 918.000000, t3 874.000000, t4 0.000000
+  best railgun: t0 0.000000, t1 0.000000, t2 1300.000000, t3 1500.000000, t4 0.000000
+  best shipwright: t0 0.000000, t1 1600.220000, t2 1824.130000, t3 1843.610000, t4 300.000000
+  best capstone: t0 0.000000, t1 0.000000, t2 0.000000, t3 0.000000, t4 0.000000
+  best r4_fixed: t0 1437.040000, t1 2195.000000, t2 2008.900000, t3 2149.430000, t4 0.000000
+  best r4_fixed(fixed): t0 50.000000, t1 18.900000, t2 22.480000, t3 24.520000, t4 0.000000
+  best battle_hardened: t0 0.000000, t1 83.770000, t2 125.160000, t3 154.030000, t4 0.000000
+  best two_minds: t0 0.000000, t1 0.000000, t2 0.000000, t3 0.000000, t4 0.000000
+  best broad_front: t1 0.000000, t2 0.000000, t3 0.000000, t4 0.000000
+  best sweet_dreams: t0 0.000000, t1 0.000000, t2 0.000000, t3 256.950000, t4 0.000000
+  best millionaire: t0 33881.930000, t1 15650.150000, t2 27168.910000, t3 30561.380000, t4 0.000000
+  best r5_fixed: t0 6855.000000, t1 3372.230000, t2 3236.000000, t3 3231.330000, t4 0.000000
+  best r5_fixed(fixed): t0 0.000000, t1 10.000000, t2 0.000000, t3 0.000000, t4 0.000000
+  best twin_capstones: t0 0.000000, t1 0.000000, t2 0.000000, t3 0.000000, t4 0.000000
+  best billionaire: t0 0.000000, t1 88497.220000, t2 218499.790000, t3 239482.070000, t4 0.000000
+  best stockpiler: t0 16.000000, t1 16.000000, t2 11.000000, t3 10.000000, t4 0.000000
+  best endless_run: t0 3163.000000, t1 1705.000000, t2 2096.000000, t3 2189.000000, t4 0.000000

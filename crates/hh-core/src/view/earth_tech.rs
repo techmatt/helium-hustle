@@ -217,7 +217,7 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
                 .map(|u| {
                     let capstone = last == Some(u.id.as_str());
                     // 293: once its project is built, the row's other name (Bootstrap's
-                    // Creative Frenzy).
+                    // Theorize gives Insight, 295).
                     let built = u.once_built.as_ref().filter(|o| crate::modules::projects::completed(g, &o.project));
                     let reached = day_of(&u.id).is_some();
                     let parts = u

@@ -14,7 +14,7 @@ programs and buildings run, step 8 of [the day](README.md#the-day).
 - `timeline` (*global projects* to the player): in the career, kept across retirements, cleared at a
   timeline's end unless a super timeline follows ([timeline.md](timeline.md)).
 - `forever`: kept through every timeline end, progress and completions both (271: Fringe
-  R9's "100 starting science" and R7's Bootstrap, each no longer offered once completed).
+  R9's "100 starting science" and R4's Bootstrap, each no longer offered once completed).
 
 Funding rates always live in the run: every project's rates are zero at the start of each
 run, so a `timeline` project must be funded again after a retirement (its progress stays).
@@ -137,7 +137,7 @@ capped at its resource's most); a project not open (or completed) makes it fail
 ## Content
 
 `content/projects.json`: 23 rows (the Dyson Sphere among them: draft, [timeline.md](timeline.md)),
-all `timeline` but three `forever`: Fringe's starting science, Bootstrap (293, Fringe R7: 25,000
+all `timeline` but three `forever`: Fringe's starting science, Bootstrap (293, Fringe R4 since 295: 25,000
 credits, 2,500 science, 1,000 circuits, half R9's; its `bootstrap` flag:
 [programs-verbs.md](programs-verbs.md)) and, since 278, Conditional Logic
 (program unlocks last a lifetime). Each has `scope`, `unlock`, `costs`,
@@ -165,7 +165,7 @@ titanium, for 2 Solar Panels, 2 Regolith Excavators and 1 Smelter at each run's 
 Lunar Power Exchange (283, the Microwave Power Initiative's price) 2,000 credits, 300 science
 and 1,000 titanium; AI Consciousness Act 2,000 credits, 1,000 circuits and 1,000 He-3;
 Universal Research Archive (283: a real investment from timeline 3 on, not calibrated on
-timeline 1) 30,000 credits, 1,500 science and 1,500 circuits. Funded at the caps, a project takes the longest of its costs
+timeline 1; 295: slightly cheaper) 25,000 credits, 1,250 science and 1,250 circuits. Funded at the caps, a project takes the longest of its costs
 over their caps, in days (or its own minimum, where it has a longer one). **Where they open.** The Projects panel, where a player sees them, opens
 at Friends in High Places' start (quest 1.6; the silent `a_voice_projects` event, a `quest_active`
 condition) with Conditional Logic and Lunar Cartography (each `project_enabled`). Act 1 has

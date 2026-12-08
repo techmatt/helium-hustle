@@ -44,7 +44,6 @@ pub static DEF: ModuleDef = ModuleDef {
             param("super_carry", K::FxMap, Some(("0", "1")), "fraction of each resource a super timeline's retirement keeps for the next run"),
             param("record_credit_bonus", K::Fx, Some(("0", "100")), "the credit record's most extra credits: its multiplier approaches 1 + this"),
             param("record_credit_half", K::Fx, Some(("1", "1000000000000")), "a timeline's credits earned that give half the credit record's bonus"),
-            param("record_rank_max", K::Int, Some(("0", "1000")), "the highest rank an ideology axis's investment record counts"),
             param("record_cross_per_rank", K::Fx, Some(("0", "100")), "per record rank: the axis's Fund cross-penalty is divided by 1 + this × rank"),
             param("record_focus_max", K::Fx, Some(("0", "1")), "the Earth Tech record's most base control (Focus share): its base approaches this"),
             param("record_focus_half", K::Fx, Some(("1", "1000000000000")), "a timeline's Earth Tech made that gives half the Earth Tech record's most base control"),
@@ -66,7 +65,6 @@ pub struct Params {
     pub super_carry: BTreeMap<String, Fx>,
     pub record_credit_bonus: Fx,
     pub record_credit_half: Fx,
-    pub record_rank_max: i64,
     pub record_cross_per_rank: Fx,
     pub record_focus_max: Fx,
     pub record_focus_half: Fx,
@@ -90,7 +88,6 @@ impl Params {
             super_carry,
             record_credit_bonus: mc.fx("record_credit_bonus"),
             record_credit_half: mc.fx("record_credit_half"),
-            record_rank_max: mc.int("record_rank_max"),
             record_cross_per_rank: mc.fx("record_cross_per_rank"),
             record_focus_max: mc.fx("record_focus_max"),
             record_focus_half: mc.fx("record_focus_half"),
@@ -408,9 +405,10 @@ pub fn focus_base(r: &Rules, g: &GameState) -> Fx {
 }
 
 /// An axis's record rank: its investment record as an ideology rank (the
-/// ideology's own thresholds), at most `record_rank_max`.
+/// ideology's own thresholds), with no limit (Matt, Dec 8; 295): the cross-penalty factor
+/// `1 / (1 + per_rank × rank)` levels off by itself.
 pub fn record_rank_for(r: &Rules, invested: Fx) -> i64 {
-    super::ideology::rank_for_score(r, invested).clamp(0, r.p.timeline.record_rank_max)
+    super::ideology::rank_for_score(r, invested).max(0)
 }
 
 /// The factor on the Fund cross-penalty `axis` takes when another axis is

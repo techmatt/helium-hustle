@@ -27,7 +27,7 @@ editors, gutter, instructions panel and program tabs: [programs-editor.md](progr
 - **The program language unlocks early (2026-11-23).** It opens mostly during Act 1
   (instructions, readings and features may still open there through quests, research or
   projects). Later progression adds little: Process Telemetry's readings (Act 2) and
-  Bootstrap's lines (Fringe row 7, 293, below); a loadout using a line not open yet keeps it
+  Bootstrap's lines (Fringe row 4 since 295, below); a loadout using a line not open yet keeps it
   as a locked line. The `if` step cost exists so a player can watch a program run line by
   line.
 - **Verbs are safe to loop (Matt, 2026-12-07; 293).** A program loops, so a line whose goal
@@ -41,7 +41,7 @@ editors, gutter, instructions panel and program tabs: [programs-editor.md](progr
 - **New lines (Matt, 2026-12-07; 293),** open with normal programming: `set mass driver
   <good>`, the good the Mass Driver carries; `=` beside `>`, `<`, `>=`, `<=`.
 - **Bootstrap (Matt, 2026-12-07; 293; placeholder name).** A `forever` project at Fringe row
-  7 ([earth-tech-grid.md](earth-tech-grid.md)) unlocks for the career: **the startup
+  4 since 295 ([earth-tech-grid.md](earth-tech-grid.md)) unlocks for the career: **the startup
   program**, one saved program the player marks, loaded into the first tab at the start of
   every run (after a retirement, a fall or a won timeline alike), costing its processor like
   any program, no free steps; the **readings** run day, run number (in the timeline) and
@@ -53,8 +53,8 @@ editors, gutter, instructions panel and program tabs: [programs-editor.md](progr
   cortex <saved program>` (switches to the Cortex setup saved with it, with 290's
   auto-spending; done when that setup is already the plan followed). Before Bootstrap these
   are locked lines as today: kept, amber, skipped free. The startup program replaces the
-  Meta panel and its reset plan, deleted. *Defaults (293):* run day stays Process
-  Telemetry's, Bootstrap adds run number, timeline and `%` on all three; `pick` names the
+  Meta panel and its reset plan, deleted. *Defaults (293):* run day is not Bootstrap's
+  (Conditional Logic's since 295), Bootstrap adds run number, timeline and `%` on all three; `pick` names the
   part by name or id, the row inferred; the startup program is a library slot (renaming it
   keeps the mark, deleting it clears it); Bootstrap costs half row 9's project.
 - **Every line costs a step (2026-11-22, 064; replaces 2026-11-20's free `if`).** Each line
@@ -119,17 +119,25 @@ editors, gutter, instructions panel and program tabs: [programs-editor.md](progr
   programs.md); JSON verb `fund`, so a later `fund <axis>` can share it.
 - **Readings (2026-11-22).** One reading per thing, only what the player has
   unlocked ([rules/programs.md](../rules/programs.md)). A capped
-  reading's number box has a % / amount unit toggle, no new entries; Energy per day and Days
-  since a purchase are research-unlocked (Process Telemetry, 062's pick; Matt, 2026-12-07;
+  reading's number box has a % / amount unit toggle, no new entries; Days since a purchase
+  (and Energy per day until 295, below) is research-unlocked (Process Telemetry, 062's pick; Matt, 2026-12-07;
   289: shown once quest 2.2 completes, and its text lists no gauge, as gauges get added over
   time: the program editor's instruction list names what exists). **A draft set (Matt,
   Dec 7; 290)** joins them under Process Telemetry: every resource's day's rate, building
-  counts, run day, year, years to the arrival, alert level, ideology ranks, demand (once
+  counts and run day (Conditional Logic's since 295, below), year, years to the arrival, alert level, ideology ranks, demand (once
   shown) and speculators, plus `research cheapest`
   ([rules/programs-readings.md](../rules/programs-readings.md)). *(defaults, 290)* Years to
   the arrival is fractional calendar years, 0 once arrived, nothing before the calendar
   exists; "on sale" is shown, not bought, prerequisite held; cheapest by science alone, an
-  item with other costs counting only when all of them can be paid. The golden game runs a short condition program, pinning the interpreter, from the
+  item with other costs counting only when all of them can be paid.
+  **Basic gauges (Matt, Dec 8; 295).** A resource's day's rate, run day and a building's
+  count owned open with Conditional Logic, not Process Telemetry, without overloading a new
+  player: only what the player has met (rates for visible resources, counts for buildings
+  owned this career), and in the instructions panel and Blocks the rates are one entry and
+  the buildings owned one entry, each with a dropdown of the thing (so three new entries, not
+  one per resource and building); ideology ranks and demand get the same grouping. The rest
+  stays Process Telemetry's: days since a purchase, year, years to the arrival, alert level,
+  ideology ranks, demand, speculators and `research cheapest`; `%` stays Bootstrap's. The golden game runs a short condition program, pinning the interpreter, from the
   `golden_start` scenario with `if` open (049_1). *Defaults (040):* `free processors` is
   granted by active buildings less assigned (what `assign processors ... all` would add);
   `idle pads` is pads with no cargo (a cooling pad counts, and a No-cargo pad, 069).

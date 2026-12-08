@@ -6,7 +6,7 @@
 
 import type { ComponentChildren } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
-import type { InstructionGroup, View } from '../engine';
+import type { Instruction, InstructionGroup, View } from '../engine';
 import { programInstructions, type Store } from '../store';
 import { Card } from './Buildings';
 import { CommandBody } from './Commands';
@@ -36,7 +36,10 @@ export function InstructionPanel({ s, text, cursor, insert }: { s: Store; text: 
         <div key={g.name} class="ins-group" data-group={g.name}>
           <h4>{g.name}</h4>
           <ul>
-            {g.items.map((it) => (
+            {g.items.map((it) =>
+              it.options && it.options.length > 0 ? (
+                <GroupItem key={it.group ?? it.text} it={it} insert={insert} />
+              ) : (
               <li key={it.text}>
                 <button
                   type="button"
@@ -55,12 +58,45 @@ export function InstructionPanel({ s, text, cursor, insert }: { s: Store; text: 
                   <code>{it.text}</code>
                 </button>
               </li>
-            ))}
+              ),
+            )}
           </ul>
         </div>
       ))}
       {hover && <HoverCard v={s.view} card={hover.card} top={hover.top} right={hover.right} />}
     </div>
+  );
+}
+
+/** A per-thing gauge's one entry (295): a dropdown of its things and the button inserting
+ * the chosen one's line. */
+function GroupItem({ it, insert }: { it: Instruction; insert: (line: string) => void }) {
+  const options = it.options ?? [];
+  // The chosen thing by its line, so a thing newly met (inserted in content order) moves
+  // no choice; one gone falls back to the first.
+  const [picked, setPicked] = useState<string | null>(null);
+  const at = Math.max(0, options.findIndex((o) => o.text === picked));
+  const chosen = options[at] ?? { label: '', text: it.text };
+  return (
+    <li class="ins-grouped" data-group-item={it.group}>
+      <button
+        type="button"
+        class="ins-item"
+        data-instruction={chosen.text}
+        title="Insert below the cursor"
+        onMouseDown={(ev) => ev.preventDefault()}
+        onClick={() => insert(chosen.text)}
+      >
+        <code>{chosen.text}</code>
+      </button>
+      <select aria-label={it.group ?? 'Thing'} value={String(at)} onChange={(ev) => setPicked(options[Number(ev.currentTarget.value)]?.text ?? null)}>
+        {options.map((o, i) => (
+          <option key={i} value={String(i)}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </li>
   );
 }
 

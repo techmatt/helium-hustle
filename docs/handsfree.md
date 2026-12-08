@@ -50,8 +50,8 @@ and what the programs wanted to say and couldn't, are in the results write-up.
   start it loads the startup program into Program A and puts every processor on it. At
   each look it plays the lines Bootstrap still locks, as if open: `focus`, `pick`,
   `send science`, `load cortex`, and the `load`, `assign processors`, `research` and
-  `retire` lines of a locked `if` (or its `else`) reading the timeline, the run number, the
-  run day or a `%`. A command or a `build` in such a block is the program's own work and
+  `retire` lines of a locked `if` (or its `else`) reading the timeline, the run number or a
+  `%` (the run day alone is open with `if` since 295). A command or a `build` in such a block is the program's own work and
   stays undone. As in the game, a tab with no processor runs nothing, an `if` locked for
   another reason (any other Telemetry reading) skips both its bodies, a line locked on its
   own for another reason (`research cheapest` before Telemetry) stays undone, and `focus`
@@ -101,8 +101,8 @@ Lessons from 294's passes, all still true of the rules:
   for a stock its forerunner would have spent (`if science > 400` after the 400-science
   item), and the funnel's band sits above every price.
 - **Energy spirals.** A Data Center short of energy stops its processor, and then every line
-  fails slowly. Build consumers only while the energy store is over half full. Nothing
-  reads energy a day before Process Telemetry.
+  fails slowly. Build consumers only while the energy store is over half full. Energy a
+  day opens with Conditional Logic (295); the shipped programs, written before, don't read it.
 - **Caps gate builds:** titanium holds 20 plus 25 a depot, circuits 10 plus 20. Three Labs
   eat more circuits than one Fabricator makes.
 - **A failed `build` moves on.** A `fund` whenever credits pass a mark holds credits under

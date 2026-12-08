@@ -114,7 +114,6 @@ pub struct RecordsView {
     /// The credit multiplier's ceiling (1 + `record_credit_bonus`).
     pub credit_mult_max: Fx,
     pub axes: Vec<AxisRecord>,
-    pub rank_max: i64,
     /// The most Insight one timeline ended with, and what a new timeline starts with
     /// (`insight_carry` of it; cortex.md).
     pub insight: Fx,
@@ -164,7 +163,6 @@ fn records_view(r: &Rules, rec: &timeline::Records) -> RecordsView {
         credit_mult: timeline::credit_mult_for(r, rec.credits),
         credit_mult_max: Fx::ONE + p.record_credit_bonus,
         axes,
-        rank_max: p.record_rank_max,
         insight: rec.insight,
         insight_carry: r.p.cortex.timeline_carry,
         insight_start: crate::modules::cortex::carry_for(r, rec.insight),

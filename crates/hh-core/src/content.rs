@@ -696,7 +696,7 @@ pub struct EarthTech {
     pub parts: Option<Vec<TechPart>>,
     /// A second, smaller effect held with the row (268; a row without parts only).
     pub addon: Option<TechAddon>,
-    /// Once its project is built (293, Fringe row 7's Bootstrap): the row's name and
+    /// Once its project is built (293, Fringe row 4's Bootstrap since 295): the row's name and
     /// description from then on (the project is no longer offered). Absent: one name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub once_built: Option<TechOnceBuilt>,
@@ -746,8 +746,15 @@ pub enum TechEffect {
         when: Option<TechWhen>,
     },
     /// Each execution of `command` makes `value` more `resource` while held (271: Theorize's
-    /// Insight; `programs::interpreter::flows`).
-    CommandOutputAdd { command: String, resource: String, value: Fx },
+    /// Insight; `programs::interpreter::flows`), and while `when` holds too (295: Fringe row
+    /// 4's once Bootstrap is built). Absent: whenever the row is held.
+    CommandOutputAdd {
+        command: String,
+        resource: String,
+        value: Fx,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        when: Option<TechWhen>,
+    },
     /// Every swarm scout alive makes `value` science a run day while held (271: Scout Study,
     /// `earth_tech::scout_science`).
     SciencePerScout { value: Fx },
@@ -773,7 +780,7 @@ pub enum TechWhen {
     BoredomAbove { share: Fx },
     /// Project `project` has been completed in its scope (Fringe row 9's once-done rule).
     ProjectCompleted { project: String },
-    /// Every one of `all` holds (293: Creative Frenzy behind Fringe row 7's Bootstrap).
+    /// Every one of `all` holds (293; none of the shipped rows uses it since 295).
     All { all: Vec<TechWhen> },
 }
 

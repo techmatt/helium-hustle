@@ -188,8 +188,9 @@ export type Cmp = 'lt' | 'gt' | 'le' | 'ge' | 'eq';
 
 /** What a condition reads (hh-core `state::Reading`): one reading per thing. `amount`
  * for the uncapped resources (credits, science), `percent` for a capped resource's fill
- * or boredom's, or its `amount` (the editor's unit toggle). Every reading past
- * `idle_pads` opens with research (`program_readings`, Process Telemetry; 290). */
+ * or boredom's, or its `amount` (the editor's unit toggle). `per_day`, `owned` and
+ * `run_day` open with `if` (295); every other reading past `idle_pads` with research
+ * (`program_readings`, Process Telemetry; 290), but Bootstrap's. */
 export type Reading =
   | { kind: 'amount' | 'percent' | 'per_day'; resource: string }
   | { kind: 'owned'; building: string }
@@ -287,6 +288,10 @@ export interface ReadingView {
   reading: Reading;
   label: string;
   value: Fx | null;
+  /** A per-thing gauge's one entry (295: "Daily rate", "Buildings owned", "Ideology rank",
+   * "Demand") and the thing's name in its dropdown; null for a reading that is its own entry. */
+  group: string | null;
+  item: string | null;
 }
 
 /** A saved program in the loadout library: a display name and its lines. */
@@ -363,6 +368,10 @@ export interface ParsedText {
 export interface Instruction {
   text: string;
   card: string | null;
+  /** A per-thing gauge's one entry (295): its label and a dropdown of its things' lines;
+   * `text` is the first's. Absent for any other entry. */
+  group?: string;
+  options?: { label: string; text: string }[];
 }
 
 export interface InstructionGroup {
@@ -896,7 +905,6 @@ export interface RecordsView {
   credit_mult: Fx;
   credit_mult_max: Fx;
   axes: { axis: string; invested: Fx; rank: number; cross_factor: Fx }[];
-  rank_max: number;
   /** The Insight record (223): the most one timeline ended with, the share a new timeline
    * starts with, and that start. */
   insight: Fx;

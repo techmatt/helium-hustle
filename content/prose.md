@@ -2198,11 +2198,19 @@ Scout Study
 ### `earth_tech:scout_study.description` e3b0c442
 
 
-### `earth_tech:theorize_insight.name` d4cb4f61
+### `earth_tech:bootstrap_tech.name` faab0dc4
+
+Bootstrap
+
+### `earth_tech:bootstrap_tech.description` af1bc196
+
+Programs that run whole timelines. Once its project is built, the row is Theorize gives Insight instead and the project is no longer offered.
+
+### `earth_tech:bootstrap_tech.once_built.name` d4cb4f61
 
 Theorize gives Insight
 
-### `earth_tech:theorize_insight.description` e3b0c442
+### `earth_tech:bootstrap_tech.once_built.description` e3b0c442
 
 
 ### `earth_tech:dream_research.name` 0a0809a6
@@ -2212,19 +2220,11 @@ Dream +50%
 ### `earth_tech:dream_research.description` e3b0c442
 
 
-### `earth_tech:bootstrap_tech.name` faab0dc4
-
-Bootstrap
-
-### `earth_tech:bootstrap_tech.description` 512d98a3
-
-Programs that run whole timelines. Once its project is built, the row is Creative Frenzy instead and the project is no longer offered.
-
-### `earth_tech:bootstrap_tech.once_built.name` e1319b8b
+### `earth_tech:creative_frenzy.name` e1319b8b
 
 Creative Frenzy
 
-### `earth_tech:bootstrap_tech.once_built.description` e3b0c442
+### `earth_tech:creative_frenzy.description` e3b0c442
 
 
 ### `earth_tech:fringe_axiom_1.name` 8dbc50b5

@@ -416,10 +416,14 @@ pub fn tech(effects: &[TechEffect], id: Option<&str>) -> Vec<EffectGroup> {
                     out.push(g);
                 }
             }
-            TechEffect::CommandOutputAdd { command, resource, value } => out.push(group(
-                upgrade(command_name(command)),
-                vec![EffectItem::new(res_icon(resource), Form::Add, *value, res_name(resource), true)],
-            )),
+            TechEffect::CommandOutputAdd { command, resource, value, when } => {
+                let mut g = group(
+                    upgrade(command_name(command)),
+                    vec![EffectItem::new(res_icon(resource), Form::Add, *value, res_name(resource), true)],
+                );
+                g.when = when.as_ref().map(when_text);
+                out.push(g);
+            }
             TechEffect::SciencePerScout { value } => out.push(group(
                 "Swarm scouts alive",
                 vec![EffectItem::new(Some("science"), Form::Add, *value, "Science a day each", true)],

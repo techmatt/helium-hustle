@@ -35,8 +35,8 @@ the instructions panel and the program tabs. The language itself: [programs.md](
 - **All instructions panel (2026-11-23).** Right of the program in both modes (no
   search; a click adds a line in Text, a block in Blocks, below the caret's or selected
   row): Commands; Build; Pads; Buildings on/off; Research and projects; Programs;
-  Control flow (one `if <reading> > 0` per reading on offer, `else` only where legal at the
-  cursor, `#`). Only what the player can use right now: nothing locked
+  Control flow (one `if <reading> > 0` per reading on offer, a per-thing gauge's things one
+  entry with a dropdown since 295, `else` only where legal at the cursor, `#`). Only what the player can use right now: nothing locked
   (no amber entries; 2026-11-23, replacing 070's amber default). Hover: the live card of the Commands / Buildings panel. Click: a new row below
   the cursor's line with its indent, cursor moved there; an `if` adds an empty indented line
   with the cursor on it; number slots 1, `up to N` owned + 1. *Defaults (070):* `if` and

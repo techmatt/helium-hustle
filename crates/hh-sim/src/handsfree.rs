@@ -10,7 +10,7 @@
 //!   loads the startup program into Program A at each run's start, and at each look it plays
 //!   the lines Bootstrap still locks, as if they were open: `focus`, `pick`, `send science`,
 //!   `load cortex`, and every line of a locked `if` block reading the timeline, the run
-//!   number, the run day or a `%` (its `load`, `assign processors`, `research` and `retire`
+//!   number or a `%` (the run day alone opens with `if` since 295) (its `load`, `assign processors`, `research` and `retire`
 //!   lines; a command or a `build` in such a block is the program's own work and stays
 //!   undone). As in the game, a tab without a processor runs nothing, an `if` locked for
 //!   another reason (another Telemetry reading) skips both its bodies, and a line locked on
@@ -100,6 +100,13 @@ pub fn parse_program(name: &str, text: &str) -> Result<(Program, bool), String> 
         p.lines += 1;
     }
     Ok((p, startup))
+}
+
+/// No folder to read in wasm (295: `run` calls this on every target, so the wasm build
+/// needs it to exist).
+#[cfg(target_arch = "wasm32")]
+pub fn read_set(dir: &str) -> Result<Set, String> {
+    Err(format!("{dir}: no files to read in wasm"))
 }
 
 /// Reads a set's folder: every `*.txt`, exactly one marked `@startup`.
@@ -243,9 +250,10 @@ fn hand_action(r: &Rules, g: &hh_core::GameState, tab: u32, op: &Op) -> Option<A
         Verb::Pick => {
             let part = target?;
             let c = hh_core::content::content();
-            let row = c.earth_tech.iter().find(|u| {
-                u.parts.iter().flatten().any(|p| p.id == part || p.name.eq_ignore_ascii_case(part))
-            })?;
+            let row = c
+                .earth_tech
+                .iter()
+                .find(|u| u.parts.iter().flatten().any(|p| p.id == part || p.name.eq_ignore_ascii_case(part)))?;
             if !hh_core::modules::earth_tech::waiting(g, row) {
                 return None;
             }
@@ -538,9 +546,7 @@ impl Watch for Watcher {
                     self.now.tabs.insert(l.name.clone());
                 }
             }
-            if let Some(l) =
-                (0..g.career.library.len()).find(|&i| hh_core::modules::cortex::following(g, i as u32))
-            {
+            if let Some(l) = (0..g.career.library.len()).find(|&i| hh_core::modules::cortex::following(g, i as u32)) {
                 self.now.cortex.insert(g.career.library[l].name.clone());
             }
             if hh_core::modules::earth_tech::active(g) {
@@ -724,8 +730,11 @@ pub fn report(r: &Rules, c: &Result1, set: Option<&Set>, quiet: bool) -> String 
         }
         for (f, sp) in c.falls.iter().zip(&c.specialty) {
             let e = &f.end;
-            let ranks: Vec<String> =
-                f.ranks.iter().map(|(a, k)| format!("{}{k}", a.chars().next().unwrap_or('?').to_ascii_uppercase())).collect();
+            let ranks: Vec<String> = f
+                .ranks
+                .iter()
+                .map(|(a, k)| format!("{}{k}", a.chars().next().unwrap_or('?').to_ascii_uppercase()))
+                .collect();
             let waves: Vec<String> = e
                 .battles
                 .iter()
@@ -779,9 +788,11 @@ pub fn report(r: &Rules, c: &Result1, set: Option<&Set>, quiet: bool) -> String 
         .map(|(tl, wave, w, won)| (tl, wave, hh_core::view::battle_summary(r, w).ratio, won))
         .collect();
     let won = fights.iter().filter(|x| x.3).count();
-    let best = fights.iter().max_by_key(|x| x.2).map(|x| format!("x{} (t{} w{})", x.2.round_to(Fx::from_f64(0.01)), x.0, x.1));
+    let best =
+        fights.iter().max_by_key(|x| x.2).map(|x| format!("x{} (t{} w{})", x.2.round_to(Fx::from_f64(0.01)), x.0, x.1));
     let w1: Vec<Fx> = fights.iter().filter(|x| x.1 == 1).map(|x| x.2).collect();
-    let mean = if w1.is_empty() { Fx::ZERO } else { w1.iter().fold(Fx::ZERO, |a, x| a + *x) / Fx::from_int(w1.len() as i64) };
+    let mean =
+        if w1.is_empty() { Fx::ZERO } else { w1.iter().fold(Fx::ZERO, |a, x| a + *x) / Fx::from_int(w1.len() as i64) };
     let strength: Vec<String> = c.falls.iter().map(|f| f.end.fleet_strength.floor_int().to_string()).collect();
     let _ = writeln!(
         t,
@@ -831,8 +842,9 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     let set = read_set(&dir).map_err(Fail::Usage)?;
     let config = load_config(BASELINE)?;
     let rules = Rules::new(&config).map_err(Fail::Check)?;
-    let results: Vec<Result<Result1, String>> =
-        crate::pool::par_map(seeds.len(), threads, |j| career(&config, seeds[j], &set, want, 4_000_000, trace, reference));
+    let results: Vec<Result<Result1, String>> = crate::pool::par_map(seeds.len(), threads, |j| {
+        career(&config, seeds[j], &set, want, 4_000_000, trace, reference)
+    });
     let mut t = String::new();
     let mut scores = Vec::new();
     for r in results {

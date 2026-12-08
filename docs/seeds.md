@@ -63,6 +63,9 @@ when the achievements grid's entries are earned), 4125-4132 (283: `timelines --t
 vs the one that funds its axis's rank-5 project; 4133 then debugged on), 4137-4140 (291's
 final read: the same, on the finished generalist), 4141-4146 (294: `handsfree`, the v5
 programs and `--reference`, 20 timelines), 4147-4152 (294: the same, v6 on the fixed hand),
-4153-4158 (294's final read: the shipped programs and `--reference`, 20 timelines).
+4153-4158 (294's final read: the shipped programs and `--reference`, 20 timelines),
+4159-4162 (295: `timelines --timelines 3` on main, the played days), 4163-4166 (295:
+`--knobs fringe=1` with a passive track ticked too; superseded), 4167-4170 (295's final read:
+`--knobs fringe=1`, Fringe alone).
 
-Next free: 4159
+Next free: 4171

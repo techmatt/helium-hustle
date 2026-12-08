@@ -658,6 +658,19 @@ pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
 pub struct Instruction {
     pub text: String,
     pub card: Option<String>,
+    /// A per-thing gauge's one entry (295): its label ("Daily rate") and a dropdown of its
+    /// things, each with its line; `text` is the first's. Empty for any other entry.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub group: Option<&'static str>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub options: Vec<InstructionOption>,
+}
+
+/// One thing in a per-thing gauge's dropdown: its name and the line it inserts.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct InstructionOption {
+    pub label: String,
+    pub text: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -676,7 +689,12 @@ pub struct InstructionGroup {
 pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<InstructionGroup> {
     let v = r.view(g);
     let item = |op: Op, card: Option<String>| {
-        programs::locked(r, g, &Entry::new(op.clone())).is_none().then(|| Instruction { text: op_text(&op), card })
+        programs::locked(r, g, &Entry::new(op.clone())).is_none().then(|| Instruction {
+            text: op_text(&op),
+            card,
+            group: None,
+            options: Vec::new(),
+        })
     };
     let act = |verb, target: Option<&str>, tab: Option<u32>, amount: Option<Amount>| Op::Act {
         verb,
@@ -795,13 +813,33 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     group("Programs", progs);
 
     let zero = Fx::ZERO;
-    let mut flow: Vec<_> = v
-        .readings
-        .iter()
-        .map(|o| {
-            item(Op::If { when: Condition { first: Clause::new(o.reading.clone(), Cmp::Gt, zero), rest: None } }, None)
-        })
-        .collect();
+    let if_line = |reading: &Reading| {
+        item(Op::If { when: Condition { first: Clause::new(reading.clone(), Cmp::Gt, zero), rest: None } }, None)
+    };
+    // One `if <reading> > 0` per reading on offer; a per-thing gauge's things are one entry
+    // with a dropdown (295), at its first thing's place.
+    let mut flow: Vec<Option<Instruction>> = Vec::new();
+    for o in &v.readings {
+        let Some(name) = o.group else {
+            flow.push(if_line(&o.reading));
+            continue;
+        };
+        if flow.iter().flatten().any(|i| i.group == Some(name)) {
+            continue;
+        }
+        let options: Vec<InstructionOption> = v
+            .readings
+            .iter()
+            .filter(|x| x.group == Some(name))
+            .filter_map(|x| {
+                let line = if_line(&x.reading)?;
+                Some(InstructionOption { label: x.item.clone().unwrap_or_else(|| x.label.clone()), text: line.text })
+            })
+            .collect();
+        if let Some(first) = options.first() {
+            flow.push(Some(Instruction { text: first.text.clone(), card: None, group: Some(name), options }));
+        }
+    }
     if else_fits(r, g, text, cursor) {
         flow.push(item(Op::Else {}, None));
     }

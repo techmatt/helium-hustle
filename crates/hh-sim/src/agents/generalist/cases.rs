@@ -98,6 +98,10 @@ pub fn research() -> impl Iterator<Item = &'static str> {
     })
 }
 
+/// The `fringe` knob's measuring switch (295): at this row, this part, and its project
+/// funded first, in place of the table's pick (Fringe Dividends).
+pub const FRINGE_FOCUS: (&str, &str, &str) = ("fringe_first", "fringe_institute_charter", "fringe_institute");
+
 /// The projects the table funds first.
 pub fn projects() -> impl Iterator<Item = &'static str> {
     CASES.iter().filter_map(|c| match c {

@@ -101,6 +101,7 @@ pub const KNOBS: &[&str] = &[
     "et",
     "bar",
     "ships",
+    "fringe",
 ];
 
 /// The tracks a ship-focused timeline ticks (`ships`, 278): shipyard output's and ship tech's.
@@ -196,6 +197,11 @@ pub struct Generalist {
     /// passive tracks ticked are Industry and Aerospace (shipyard output, ship tech and the
     /// warship types), not the nearest row's. Strategy, not a rule.
     ships: u32,
+    /// Focused on Fringe (`fringe=1`, 295; off by default): First Results' Fringe Institute
+    /// rather than the table's pick, its project funded first ([`cases::FRINGE_FOCUS`]), and
+    /// Fringe the only track ticked. Not strategy: a measuring switch (can it reach Fringe
+    /// row 4 in one timeline?).
+    fringe: bool,
     income: Income,
     run: u32,
     /// The run day the progress signature last changed, and the signature.
@@ -241,6 +247,7 @@ impl Generalist {
                 .and_then(|i| content().buildings.get(i))
                 .map(|b| b.id.as_str()),
             ships: k.get("ships", 0).clamp(0, 1000) as u32,
+            fringe: k.get("fringe", 0) > 0,
             income: Income::default(),
             run: 0,
             moved: (0, Vec::new()),
@@ -654,6 +661,17 @@ impl Generalist {
         (started || days <= self.payback as i64 * LASTING_PAYBACK).then_some((p.id.as_str(), days))
     }
 
+    /// The project funded before everything else: with `fringe`, the Fringe Institute while
+    /// open; else the table's ([`table_project`]).
+    fn table_project(&self, v: &View) -> Option<&'static str> {
+        let (_, _, institute) = cases::FRINGE_FOCUS;
+        let open = |id: &str| v.projects.iter().any(|x| x.id == id && x.unlocked && !x.completed);
+        if self.fringe && open(institute) {
+            return Some(institute);
+        }
+        table_project(v)
+    }
+
     /// Funds the objective's project from what is past the target's needs: a share of the
     /// excess each day over the next gap. Its axis's rank-5 project, when it pays
     /// ([`Self::rank_project`]), is funded the same way beside it, from what the objective's
@@ -674,7 +692,7 @@ impl Generalist {
         let mut want: BTreeMap<String, Fx> =
             target.and_then(|t| v.building(t)).map(|b| b.cost.clone()).unwrap_or_default();
         // The table's project, while open, comes first: the objective's waits for it.
-        let first = table_project(v);
+        let first = self.table_project(v);
         // (The objective's project leaves the target's credits: under a project the target
         // is something the run needs (a processor, a bottleneck's maker, a cost's maker), and
         // taking its credits once stalled a run short of its pad. The table's project comes
@@ -892,7 +910,7 @@ impl Generalist {
         let funding = *aim == Aim::Rank
             && command_unlocked(v, fund)
             && !saving
-            && table_project(v).is_none()
+            && self.table_project(v).is_none()
             && (v.processors >= 2 || amount(v, "credits") > held);
         let total = v.processors;
         let on_fund = if funding && total >= 2 {
@@ -1001,7 +1019,9 @@ impl Generalist {
             .filter(|t| hh_core::modules::earth_tech::waiting(&p.session().state, t))
             .filter_map(|t| {
                 let parts: Vec<&str> = t.parts.iter().flatten().map(|x| x.id.as_str()).collect();
-                let part = cases::pick(&t.id).filter(|x| parts.contains(x)).or(parts.first().copied())?;
+                let (row, institute, _) = cases::FRINGE_FOCUS;
+                let table = if self.fringe && t.id == row { Some(institute) } else { cases::pick(&t.id) };
+                let part = table.filter(|x| parts.contains(x)).or(parts.first().copied())?;
                 Some(Action::EarthTechPick { upgrade: t.id.clone(), part: part.to_string() })
             })
             .collect();
@@ -1039,7 +1059,8 @@ impl Generalist {
                 .min_by_key(|(_, gap)| *gap)
                 .map(|(id, _)| id)
         });
-        if !ship_focus {
+        // Focused on Fringe (`fringe`, 295): Fringe alone, everything sent goes there.
+        if !ship_focus && !self.fringe {
             want.extend(passive);
         }
         // A track with no passive growth (Fringe) grows only from what is sent: always

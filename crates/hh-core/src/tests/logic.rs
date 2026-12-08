@@ -384,7 +384,60 @@ fn readings_read_the_state() {
         assert!(labels.contains(&want), "{want} in {labels:?}");
     }
     assert!(!labels.iter().any(|l| l.starts_with("Helium-3") || *l == "Idle pads" || *l == "Land"), "{labels:?}");
-    assert!(labels.len() <= 13, "{labels:?}");
+    // A per-thing gauge's things are one entry (295): count the entries the editor lists.
+    let mut entries: Vec<&str> = Vec::new();
+    for x in &v.readings {
+        let e = x.group.unwrap_or(x.label.as_str());
+        if !entries.contains(&e) {
+            entries.push(e);
+        }
+    }
+    assert!(entries.len() <= 13, "{entries:?}");
+}
+
+/// Matt, Dec 8 (295): with Conditional Logic just completed (Cheats off, no Process
+/// Telemetry), the editor offers Run day, one daily-rate entry and one buildings-owned entry,
+/// each a dropdown of only what the player has met, and none of Process Telemetry's.
+#[test]
+fn conditional_logic_opens_the_basic_gauges_grouped() {
+    let r = rules();
+    let mut g = game(&r);
+    assert!(!crate::modules::research::opens_program_readings(&g));
+    let v = r.view(&g);
+    let groups: Vec<Option<&str>> = v.readings.iter().map(|x| x.group).collect();
+    assert!(v.readings.iter().any(|x| x.reading == Reading::RunDay && x.group.is_none()));
+    let rates: Vec<&str> =
+        v.readings.iter().filter(|x| x.group == Some("Daily rate")).map(|x| x.label.as_str()).collect();
+    assert!(rates.contains(&"Energy per day") && !rates.iter().any(|l| l.starts_with("Helium-3")), "{rates:?}");
+    let owned = |g: &GameState| -> Vec<String> {
+        r.view(g)
+            .readings
+            .iter()
+            .filter(|x| x.group == Some("Buildings owned"))
+            .map(|x| x.item.clone().unwrap())
+            .collect()
+    };
+    assert_eq!(owned(&g), ["Data Center", "Solar Panel"], "only buildings owned this career");
+    assert!(!groups.contains(&Some("Ideology rank")) && !groups.contains(&Some("Demand")));
+    for x in &v.readings {
+        assert!(!x.reading.researched(), "{} is Process Telemetry's", x.label);
+    }
+    // A building owned once this career stays on offer after it is sold.
+    g.career.owned_buildings.insert("excavator".into());
+    assert!(owned(&g).contains(&"Regolith Excavator".to_string()), "{:?}", owned(&g));
+    // The instructions panel: one entry each, a dropdown of the things.
+    let panel = crate::program_text::instructions(&r, &g, "", 0);
+    let flow = panel.iter().find(|x| x.name == "Control flow").unwrap();
+    let grouped: Vec<_> = flow.items.iter().filter_map(|i| i.group).collect();
+    assert_eq!(grouped, ["Daily rate", "Buildings owned"]);
+    let rate = flow.items.iter().find(|i| i.group == Some("Daily rate")).unwrap();
+    assert!(rate.options.len() >= 4 && rate.options.iter().any(|o| o.text == "if energy per day > 0"), "{rate:?}");
+    assert!(flow.items.iter().any(|i| i.text == "if run day > 0"));
+    assert!(!flow.items.iter().any(|i| i.text.contains("since") || i.text.contains("year")));
+    // Before Conditional Logic: none of them.
+    let mut g = r.new_game(1);
+    g.career.flags.insert(programs::LOGIC_FLAG.into());
+    assert!(!r.view(&g).readings.iter().any(|x| x.reading.basic_gauge()));
 }
 
 #[test]
@@ -603,14 +656,16 @@ fn the_researched_readings_open_with_process_telemetry() {
     let mut g = game(&r);
     let read = |g: &GameState, what: Reading| programs::reading(&r, g, &what);
     let offered = |g: &GameState| r.view(g).readings.iter().map(|x| x.label.clone()).collect::<Vec<_>>();
+    // Energy per day is a basic gauge since 295: open with `if`, research or not.
     let energy = || Reading::PerDay { resource: "energy".into() };
     let rate = one(clause(energy(), Cmp::Lt, "0"));
     let stale = one(clause(Reading::DaysSincePurchase, Cmp::Gt, "5"));
     // Before the research: not offered, a clause taken but locked, reading nothing.
-    assert!(!offered(&g).iter().any(|l| l == "Energy per day" || l == "Days since a purchase"));
-    put(&r, &mut g, vec![when(rate.clone())]).unwrap();
+    assert!(!offered(&g).iter().any(|l| l == "Days since a purchase"));
+    assert!(offered(&g).iter().any(|l| l == "Energy per day"));
+    put(&r, &mut g, vec![when(stale.clone())]).unwrap();
     assert!(r.view(&g).programs[0].locked[0].as_deref().is_some_and(|w| w.contains("research")));
-    assert_eq!(read(&g, energy()), None);
+    assert!(read(&g, energy()).is_some());
     assert_eq!(read(&g, Reading::DaysSincePurchase), None);
     // Research it (the panel open, bought in an earlier run: out of Act 1, it shows
     // nowhere new, 111; science enough): offered last, and readable.

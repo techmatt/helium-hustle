@@ -19,18 +19,24 @@ Bootstrap) is false. One reading per thing
 | `free_land` | Land not built on. | |
 | `idle_pads` | Pads with no cargo aboard (a cooling pad and a No-cargo pad count). | |
 
-**Researched readings** (Process Telemetry's; every row below): they read nothing until
-Process Telemetry ([research.md](research.md)) sets its career flag `program_readings` (278;
-it shows once quest 2.2 Artificial Cognition is completed, 289), then for good; an `if` using
-one before then is locked ([programs.md](programs.md), *Locked lines*). The set past Energy
-per day and Days since a purchase is a draft (290, [../rulings/programs.md](../rulings/programs.md)).
+**Basic gauges** (Matt, Dec 8; 295; `Reading::basic_gauge`): open whenever `if` is
+(Conditional Logic), with no research of their own.
 
 | Reading | Reads | Refused for |
 |---|---|---|
 | `per_day` (`resource`) | The resource's day's rate of the last full day (`Run.day_net`, below); negative in a loss. Energy per day is one. | land, processors |
-| `days_since_purchase` | Days since this run last bought a building, land or research, by hand or by a program line (`Run.last_purchase`; none yet: the run's day). | |
 | `owned` (`building`) | That building's count owned. | an unknown building |
 | `run_day` | The run's day (0 on its first). | |
+
+**Researched readings** (Process Telemetry's; every row below): they read nothing until
+Process Telemetry ([research.md](research.md)) sets its career flag `program_readings` (278;
+it shows once quest 2.2 Artificial Cognition is completed, 289), then for good; an `if` using
+one before then is locked ([programs.md](programs.md), *Locked lines*). The set past Days
+since a purchase is a draft (290, [../rulings/programs.md](../rulings/programs.md)).
+
+| Reading | Reads | Refused for |
+|---|---|---|
+| `days_since_purchase` | Days since this run last bought a building, land or research, by hand or by a program line (`Run.last_purchase`; none yet: the run's day). | |
 | `year` | The calendar year (`timeline::year`); nothing before Act 2's calendar. | |
 | `years_to_arrival` | Calendar years to the swarm's arrival, a fraction (days ÷ `days_per_year`), 0 once it has come; nothing before the calendar. | |
 | `alert_level` | The alert level as a percent of its bar (`scouts::fill` × 100); nothing before the calendar. | |
@@ -56,12 +62,16 @@ A capped resource (and boredom) is one entry of the editor's list with a **unit 
 number box reads `%` (`percent`) or an amount (`amount`), "Propellant < 20%" or "< 20".
 
 **On offer.** The view's `readings` (`view/programs.rs`) offer the open ones: visible
-resources only, idle pads once there is a pad; with Process Telemetry, a day's rate for each
-visible resource but land and processors, Days since a purchase, each unlocked building's
-count, Run day; Year, Years to the arrival and Alert level once there is a timeline; the
-ideology ranks once the Ideologies panel is open; demand once it is shown; Speculators once
-the Adversaries panel is open; once Bootstrap is built, Run number, and Timeline with a
-timeline.
+resources only, idle pads once there is a pad; with `if` (295), Run day, a day's rate for
+each visible resource but land and processors, and the count of each building owned now or
+earlier this career (`Career.owned_buildings`); with Process Telemetry, Days since a purchase;
+Year, Years to the arrival and Alert level once there is a timeline; the ideology ranks once
+the Ideologies panel is open; demand once it is shown; Speculators once the Adversaries panel
+is open; once Bootstrap is built, Run number, and Timeline with a timeline. **A per-thing
+gauge is one entry** (295): each reading carries its group (`view::reading_group`: Daily
+rate, Buildings owned, Ideology rank, Demand) and the thing's name; Blocks' reading list and
+the instructions panel's Control flow (`program_text::instructions`, an entry's `options`)
+show the group once, with a dropdown of its things.
 
 **The day's rate** (`Run.day_net`, also the Resources panel's per-day number): production less
 demand, a brownout's unmet demand counted, before the cap's cut (`interpreter::note_day_net`).

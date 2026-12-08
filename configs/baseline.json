@@ -162,7 +162,6 @@
         "super_carry": { "dyson_material": "1", "neodymium": "1", "credits": "0.25" },
         "record_credit_bonus": "1",
         "record_credit_half": "1000000",
-        "record_rank_max": 10,
         "record_cross_per_rank": "0.1",
         "record_focus_max": "0.25",
         "record_focus_half": "100000"
@@ -171,11 +170,11 @@
     "cortex": {
       "variant": "placeholder",
       "params": {
-        "point_base": "2000",
+        "point_base": "875",
         "point_growth": "1.15",
         "unlock_points": 1,
         "humanist_yield_per_rank": "0.025",
-        "timeline_carry": "0.05"
+        "timeline_carry": "0.2"
       }
     },
     "earth_tech": {

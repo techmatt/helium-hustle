@@ -9,9 +9,15 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
 - **Introspect (Matt).** A program instruction: one processor step, a small Insight yield, an
   energy cost. Its rate comes from how many processors point at it, so it competes with
   programs.
-- **Insight is the raw resource (Matt).** Talent point n costs a·rⁿ Insight (placeholders;
-  a = 2,000 since 290, Matt, Dec 7, r = 1.15). Talent points are a function of total Insight:
-  spending them never consumes Insight, so respec is free. Each node costs 1 point per rank.
+- **Insight is the raw resource (Matt).** Talent point n costs a·rⁿ Insight (placeholders,
+  r = 1.15). Talent points are a function of total Insight: spending them never consumes
+  Insight, so respec is free. Each node costs 1 point per rank.
+- **The point pace (Matt, Dec 8; 295, replacing 290's a = 2,000).** About 10 talent points a
+  timeline under conservative assumptions: one processor running only Introspect through
+  every played day of a full timeline, no yield bonuses (the unlock's point on top). `a` is
+  set so that much Insight buys 10 points, measured on the sim player's timelines 2 and 3 and
+  rounded to a clean number (the relation: [scaffold.md](../scaffold.md), *The Cortex's
+  pace*). If it proves too strong, Matt nerfs it later.
 - **The unlock's point (Matt, Dec 7; 290).** Artificial Cognition's first completion gives
   one free talent point (`unlock_points`), kept for good, so the Cortex opens with a point to
   spend. The Cortex tile shows a green dot while an unspent point could go to an open talent.
@@ -29,8 +35,9 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   loaded saves the whole list; the list ends with the timeline.
 - **What carries (Matt).** All Insight is kept across retirements; a retirement never touches
   the Cortex. A fall resets the Cortex and Insight. A third timeline record (beside credits and
-  ideology, same strip) carries f × the best timeline's Insight into each new timeline, f
-  starting at 5% (placeholder, in config; later Earth Tech upgrades raise it).
+  ideology, same strip) carries f × the best timeline's Insight into each new timeline (in
+  config; later Earth Tech upgrades raise it). *(Matt, Dec 8; 295, replacing 5%)* f = 20%, so
+  at least a few of the pace's points carry into the next timeline (about 3).
   - *(default, 223)* "The best timeline's Insight" is the Insight held when it ended, the
     carried share included.
 - **The unlock (Matt, Dec 5; 258, replacing 224's Society row).** The first completion of the

@@ -168,6 +168,24 @@ on the same days; a stretch moves the days. The full stretch is the multiplier `
 schedule stretch together; the schedule-only stretch and the multiplier are not ordered (which
 is larger depends on where the cap falls on the curve).
 
+## The Cortex's pace
+
+Talent point `n` (0-based) costs `a·rⁿ` Insight (`a` = `cortex.point_base`, `r` =
+`point_growth`), so `k` points cost `a·(rᵏ − 1)/(r − 1)` (rules/cortex.md). **Draft.**
+
+- **Played days.** A timeline's played days are its calendar less its gaps:
+  `P = A − t0 − (R − 1)·G`, `R` its runs (a timeline after the first starts at `t0` = 0).
+- **The conservative player** (Matt, Dec 8; 295; a target): one processor running only
+  Introspect every played day, no yield bonuses, makes `P` × Introspect's yield Insight.
+  The base is set so that buys 10 points: `a ≈ P·y·(r − 1)/(r¹⁰ − 1)`, `y` the yield, `P`
+  measured on the sim player's timelines 2 and 3, rounded to a clean number no higher (so the
+  10th point is reached). `unlock_points` is on top.
+- **The carry.** Each new timeline starts with `f·I*` Insight (`f` = `timeline_carry`, `I*`
+  the best timeline's Insight, its carry included), worth the most `k` with
+  `a·(rᵏ − 1)/(r − 1) ≤ f·I*`. For a steady player `I*` tends to `P·y/(1 − f)`. The target:
+  at least a few points carried (about 3 at the first carry).
+- A retirement cut or a shorter gap (`G`) adds played days, and so points, at the same `a`.
+
 ## Matt's targets (2026-12-01): targets, not built rules
 
 - A default lifetime (`L0`) is the baseline. Each faction's boredom trick reaches about

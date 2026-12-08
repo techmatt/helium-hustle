@@ -780,6 +780,23 @@ ul.plain {
   font-family: var(--font-mono);
   font-size: 13px;
 }
+/* A per-thing gauge's one entry (295): its line, then the dropdown choosing the thing. */
+.ins-grouped {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ins-grouped .ins-item {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ins-grouped select {
+  max-width: 45%;
+  font-size: 12px;
+}
 /* The hovered entry's card, to its left; looked at, never clicked. */
 .ins-card {
   position: fixed;

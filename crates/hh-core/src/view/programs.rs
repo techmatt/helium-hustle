@@ -183,6 +183,23 @@ pub struct ReadingView {
     pub reading: Reading,
     pub label: String,
     pub value: Option<Fx>,
+    /// A per-thing gauge's entry (295): the one entry its kind shows in the instructions
+    /// panel and Blocks ("Daily rate", "Buildings owned", "Ideology rank", "Demand"), and
+    /// the thing's name in its dropdown. `None` for a reading that is its own entry.
+    pub group: Option<&'static str>,
+    pub item: Option<String>,
+}
+
+/// A per-thing gauge's one entry (295): its kind's entry label, `None` for a reading that is
+/// an entry of its own.
+pub fn reading_group(reading: &Reading) -> Option<&'static str> {
+    match reading {
+        Reading::PerDay { .. } => Some("Daily rate"),
+        Reading::Owned { .. } => Some("Buildings owned"),
+        Reading::IdeologyRank { .. } => Some("Ideology rank"),
+        Reading::Demand { .. } => Some("Demand"),
+        _ => None,
+    }
 }
 
 fn condition_view(r: &Rules, g: &GameState, c: &When) -> ConditionView {
@@ -241,70 +258,81 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32]) -> Vec<Program
 /// The readings on offer, one per thing, only what the player has unlocked:
 /// the fill percent of each visible capped resource, then boredom's; the
 /// amount of each visible uncapped one (credits, science); free processors
-/// and free land; idle pads once there is a pad; energy per day and days
-/// since a purchase once their research is done this run. A capped
-/// resource's entry is its percent; a clause may read its amount instead
-/// (the editor's unit toggle).
+/// and free land; idle pads once there is a pad; with `if` (Conditional Logic,
+/// 295) the basic gauges: each visible resource's day's rate, each building
+/// owned this career's count and the run's day; Process Telemetry's past them.
+/// A capped resource's entry is its percent; a clause may read its amount
+/// instead (the editor's unit toggle). A per-thing gauge carries its group
+/// (`reading_group`) and the thing's name.
 pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView]) -> Vec<ReadingView> {
     let mut out = Vec::new();
-    let mut add = |reading: Reading, label: String| {
+    // `item`: a per-thing gauge's thing, named in its group's dropdown.
+    let mut add_as = |reading: Reading, label: String, item: Option<&str>| {
         let value = programs::reading(r, g, &reading);
-        out.push(ReadingView { reading, label, value });
+        let group = item.and(reading_group(&reading));
+        out.push(ReadingView { reading, label, value, group, item: item.map(str::to_string) });
     };
     let shown = || resources.iter().filter(|x| x.visible);
     // Land, boredom and processors read on their own lines below.
     let own = |id: &str| id == economy::LAND || id == economy::BOREDOM || id == economy::PROCESSORS;
     for res in shown().filter(|x| x.cap.is_some() && !own(x.id)) {
-        add(Reading::Percent { resource: res.id.to_string() }, res.name.to_string());
+        add_as(Reading::Percent { resource: res.id.to_string() }, res.name.to_string(), None);
     }
     // Boredom as a percent of its cap; in Act 1, which has none (288), as an amount.
     for res in shown().filter(|x| x.id == economy::BOREDOM) {
         let resource = res.id.to_string();
         let reading = if res.cap.is_some() { Reading::Percent { resource } } else { Reading::Amount { resource } };
-        add(reading, res.name.to_string());
+        add_as(reading, res.name.to_string(), None);
     }
     for res in shown().filter(|x| x.cap.is_none() && !own(x.id)) {
-        add(Reading::Amount { resource: res.id.to_string() }, res.name.to_string());
+        add_as(Reading::Amount { resource: res.id.to_string() }, res.name.to_string(), None);
     }
-    add(Reading::FreeProcessors, "Free processors".to_string());
-    add(Reading::FreeLand, "Free land".to_string());
+    add_as(Reading::FreeProcessors, "Free processors".to_string(), None);
+    add_as(Reading::FreeLand, "Free land".to_string(), None);
     if !g.run.pads.is_empty() {
-        add(Reading::IdlePads, "Idle pads".to_string());
+        add_as(Reading::IdlePads, "Idle pads".to_string(), None);
+    }
+    // The basic gauges (Matt, Dec 8; 295), with `if`: only what the player has met.
+    if programs::if_unlocked(g) {
+        add_as(Reading::RunDay, "Run day".to_string(), None);
+        for res in shown().filter(|x| x.id != economy::LAND && x.id != economy::PROCESSORS) {
+            let reading = Reading::PerDay { resource: res.id.to_string() };
+            add_as(reading, format!("{} per day", res.name), Some(res.name));
+        }
+        let met = |b: &&crate::content::Building| g.owned(&b.id) > 0 || g.career.owned_buildings.contains(&b.id);
+        for b in crate::content::content().buildings.iter().filter(met) {
+            add_as(Reading::Owned { building: b.id.clone() }, format!("{} owned", b.name), Some(&b.name));
+        }
     }
     // Process Telemetry's readings (278, 290), each only for what the player has unlocked.
     if research::opens_program_readings(g) {
-        for res in shown().filter(|x| x.id != economy::LAND && x.id != economy::PROCESSORS) {
-            add(Reading::PerDay { resource: res.id.to_string() }, format!("{} per day", res.name));
-        }
-        add(Reading::DaysSincePurchase, "Days since a purchase".to_string());
-        for b in crate::content::content().buildings.iter().filter(|b| economy::unlocked(g, b)) {
-            add(Reading::Owned { building: b.id.clone() }, format!("{} owned", b.name));
-        }
-        add(Reading::RunDay, "Run day".to_string());
+        add_as(Reading::DaysSincePurchase, "Days since a purchase".to_string(), None);
         if g.saga.timeline.is_some() {
-            add(Reading::Year, "Year".to_string());
-            add(Reading::YearsToArrival, "Years to the arrival".to_string());
-            add(Reading::AlertLevel, "Alert level".to_string());
+            add_as(Reading::Year, "Year".to_string(), None);
+            add_as(Reading::YearsToArrival, "Years to the arrival".to_string(), None);
+            add_as(Reading::AlertLevel, "Alert level".to_string(), None);
         }
         if g.run.enabled_panels.contains("ideologies") {
             for a in crate::content::AXES {
-                add(Reading::IdeologyRank { axis: a.to_string() }, format!("{} rank", capitalized(a)));
+                let name = capitalized(a);
+                add_as(Reading::IdeologyRank { axis: a.to_string() }, format!("{name} rank"), Some(&name));
             }
         }
         if research::reveals_demand(g) {
             for res in shown().filter(|x| r.p.shipments.base_values.contains_key(x.id)) {
-                add(Reading::Demand { good: res.id.to_string() }, format!("{} demand", res.name));
+                let reading = Reading::Demand { good: res.id.to_string() };
+                add_as(reading, format!("{} demand", res.name), Some(res.name));
             }
         }
         if g.run.enabled_panels.contains("adversaries") {
-            add(Reading::Speculators, "Speculators".to_string());
+            add_as(Reading::Speculators, "Speculators".to_string(), None);
         }
     }
     // Bootstrap's readings (293): its own, Process Telemetry or not.
     if programs::bootstrap_open(g) {
-        add(Reading::RunNumber, "Run number".to_string());
+        add_as(Reading::RunNumber, "Run number".to_string(), None);
         if g.saga.timeline.is_some() {
-            add(Reading::Timeline, "Timeline".to_string());
+            add_as(Reading::Timeline, "Timeline".to_string(), None);
         }
     }
     out

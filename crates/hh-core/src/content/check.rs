@@ -541,28 +541,30 @@ impl Content {
             need(t.addon.as_ref().is_none_or(|a| !a.effects.is_empty()), format!("{w}: an add-on needs an effect"));
             let addon = t.addon.iter().flat_map(|a| a.effects.iter());
             for e in t.effects.iter().chain(parts.iter().flat_map(|p| p.effects.iter())).chain(addon) {
-                match e {
-                    TechEffect::Modifier { key, when, .. } => {
-                        need(modifier(key), format!("{w}: unknown modifier"));
-                        let flat: Vec<&TechWhen> = match when {
-                            Some(TechWhen::All { all }) => all.iter().collect(),
-                            Some(x) => vec![x],
-                            None => vec![],
-                        };
-                        for x in flat {
-                            match x {
-                                TechWhen::ProjectCompleted { project } => {
-                                    need(self.project(project).is_some(), format!("{w}: unknown project {project:?}"))
-                                }
-                                TechWhen::BoredomAbove { share } => need(
-                                    *share > Fx::ZERO && *share < Fx::ONE,
-                                    format!("{w}: boredom share outside (0, 1)"),
-                                ),
-                                TechWhen::All { .. } => need(false, format!("{w}: an all of alls")),
-                            }
+                // A modifier's or an extra output's condition (271, 295).
+                let when = match e {
+                    TechEffect::Modifier { when, .. } | TechEffect::CommandOutputAdd { when, .. } => when.as_ref(),
+                    _ => None,
+                };
+                let flat: Vec<&TechWhen> = match when {
+                    Some(TechWhen::All { all }) => all.iter().collect(),
+                    Some(x) => vec![x],
+                    None => vec![],
+                };
+                for x in flat {
+                    match x {
+                        TechWhen::ProjectCompleted { project } => {
+                            need(self.project(project).is_some(), format!("{w}: unknown project {project:?}"))
                         }
+                        TechWhen::BoredomAbove { share } => {
+                            need(*share > Fx::ZERO && *share < Fx::ONE, format!("{w}: boredom share outside (0, 1)"))
+                        }
+                        TechWhen::All { .. } => need(false, format!("{w}: an all of alls")),
                     }
-                    TechEffect::CommandOutputAdd { command, resource, value } => need(
+                }
+                match e {
+                    TechEffect::Modifier { key, .. } => need(modifier(key), format!("{w}: unknown modifier")),
+                    TechEffect::CommandOutputAdd { command, resource, value, .. } => need(
                         self.command(command).is_some() && res(resource) && *value > Fx::ZERO,
                         format!("{w}: command_output_add needs a known command and resource and a positive value"),
                     ),

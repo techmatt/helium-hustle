@@ -33,9 +33,9 @@ number and Timeline, and any `%` on a reading: [programs-readings.md](programs-r
 need the career flag `bootstrap` (`programs::bootstrap_open`; the readings and `%` sit in an `if`, which needs program
 logic as any `if` does):
 the Bootstrap project's `flag` reward, held while it counts as completed (a `forever`
-project, Fringe row 7: [earth_tech_rows.md](earth_tech_rows.md)). Before then they are
+project, Fringe row 4: [earth_tech_rows.md](earth_tech_rows.md)). Before then they are
 locked lines ([programs.md](programs.md), *Locked lines*), their reason "needs Bootstrap
-(Fringe row 7's project)".
+(Fringe row 4's project)".
 
 ## Startup program
 

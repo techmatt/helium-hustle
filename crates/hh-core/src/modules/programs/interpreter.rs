@@ -107,7 +107,7 @@ pub fn flows(r: &Rules, g: &GameState, c: &Command) -> (BTreeMap<String, Fx>, BT
             }
         }
         for (cmd, res) in crate::modules::earth_tech::command_adds() {
-            let add = crate::modules::earth_tech::command_add(g, cmd, res);
+            let add = crate::modules::earth_tech::command_add(r, g, cmd, res);
             if cmd == c.id && add > Fx::ZERO {
                 *produces.entry(res.to_string()).or_insert(Fx::ZERO) += add;
             }

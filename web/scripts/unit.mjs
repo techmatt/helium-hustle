@@ -552,7 +552,7 @@ edits += 4;
 // chronicle in timeline 1 (an Act 1 run, a gap, a calendar run) and one past timeline.
 {
   const dpy = 365;
-  const records = { credits: '33700', credit_mult: '1.02', credit_mult_max: '1.5', rank_max: 5, insight: '0', insight_carry: '0.1', insight_start: '0', axes: [{ axis: 'humanist', invested: '0', rank: 0, cross_factor: '1' }] };
+  const records = { credits: '33700', credit_mult: '1.02', credit_mult_max: '1.5', insight: '0', insight_carry: '0.1', insight_start: '0', axes: [{ axis: 'humanist', invested: '0', rank: 0, cross_factor: '1' }] };
   const run = (r, start, end, o = {}) => ({ run: r, start, end, days: 100, credits: '500', he3: '20', shipments: 4, best_launch: '90', peak_energy: '3', buildings: 10, ended: end ? 'retired' : null, ...o });
   const t1 = {
     act1_days: 200,

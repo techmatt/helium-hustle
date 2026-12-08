@@ -588,7 +588,7 @@ pub fn verb_words(verb: Verb) -> String {
 pub const BOOTSTRAP_FLAG: &str = "bootstrap";
 
 /// Why a Bootstrap line is locked before it.
-pub const BOOTSTRAP_LOCKED: &str = "needs Bootstrap (Fringe row 7's project)";
+pub const BOOTSTRAP_LOCKED: &str = "needs Bootstrap (Fringe row 4's project)";
 
 /// Bootstrap's lines are open: the Bootstrap flag (held while its `forever` project counts
 /// as completed). Its verbs need nothing more; its readings and `%` sit in an `if`, which

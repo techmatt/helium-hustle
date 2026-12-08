@@ -5,7 +5,7 @@
 
 import type { ComponentChildren, LiHTMLAttributes } from 'preact';
 import { useState } from 'preact/hooks';
-import type { Amount, Clause, Cmp, Condition, ConditionView, Entry, LineOutcome, Reading, ShortView, Verb, View } from '../engine';
+import type { Amount, Clause, Cmp, Condition, ConditionView, Entry, LineOutcome, Reading, ReadingView, ShortView, Verb, View } from '../engine';
 import { commandTip, num, slotLetter } from '../format';
 import { panelEntries } from './resourceOrder';
 import { Bar, ResChip, ShortNote, name, ranPercent, shortText } from './common';
@@ -93,6 +93,22 @@ function readingLabel(v: View, r: Reading): string {
     case 'speculators':
       return 'Speculators';
   }
+}
+
+/** The Reading list's entries: each reading on offer its own, but a per-thing gauge's
+ * things one entry (295: its group, as the view names it), with the clause's reading first
+ * when nothing on offer is it (a line can hold a reading not shown yet). */
+function readingEntries(v: View, r: Reading): { label: string; group: string | null; readings: ReadingView[] }[] {
+  const out: { label: string; group: string | null; readings: ReadingView[] }[] = [];
+  for (const o of v.readings) {
+    const g = o.group ? out.find((en) => en.group === o.group) : undefined;
+    if (g) g.readings.push(o);
+    else out.push({ label: o.group ?? o.label, group: o.group, readings: [o] });
+  }
+  if (!v.readings.some((o) => sameEntry(o.reading, r))) {
+    out.unshift({ label: readingLabel(v, r), group: null, readings: [{ reading: r, label: readingLabel(v, r), value: null, group: null, item: null }] });
+  }
+  return out;
 }
 
 /** Whether a clause's reading takes the unit toggle: a capped resource (its list entry
@@ -257,28 +273,36 @@ function NumberField({ value, commit, ...rest }: { value: string; commit: (text:
 /** One clause: `<reading> [% N] <op> <number>[%]`, `op` one of `>`, `<`, `>=`, `<=`, `=`;
  * the `% N` field on run day, run number and timeline once Bootstrap is built (293). */
 function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: string | null; holds: boolean }; set: (c: Clause) => void }) {
-  const options = v.readings.some((o) => sameEntry(o.reading, c.reading))
-    ? v.readings
-    : [{ reading: c.reading, label: readingLabel(v, c.reading), value: null }, ...v.readings];
-  const at = options.findIndex((o) => sameEntry(o.reading, c.reading));
+  const entries = readingEntries(v, c.reading);
+  const at = entries.findIndex((en) => en.readings.some((o) => sameEntry(o.reading, c.reading)));
+  const entry = entries[at];
+  const thing = entry?.group ? entry.readings.findIndex((o) => sameEntry(o.reading, c.reading)) : -1;
+  const pick = (reading: Reading) => set({ ...c, reading, modulo: takesModulo(reading) ? c.modulo ?? null : null });
   return (
     <span class="clause">
       <select
         aria-label="Reading"
         // A long reading ("Days since a purchase") is cut at narrow widths.
-        title={options[at]?.label}
+        title={entry?.label}
         value={String(at)}
-        onChange={(ev) => {
-          const reading = options[Number(ev.currentTarget.value)].reading;
-          set({ ...c, reading, modulo: takesModulo(reading) ? c.modulo ?? null : null });
-        }}
+        onChange={(ev) => pick(entries[Number(ev.currentTarget.value)].readings[0].reading)}
       >
-        {options.map((o, i) => (
+        {entries.map((en, i) => (
           <option key={i} value={String(i)}>
-            {o.label}
+            {en.label}
           </option>
         ))}
       </select>
+      {entry?.group && (
+        // 295: a per-thing gauge's thing (a resource's daily rate, a building's count owned).
+        <select aria-label={entry.group} title={entry.readings[thing]?.item ?? undefined} value={String(thing)} onChange={(ev) => pick(entry.readings[Number(ev.currentTarget.value)].reading)}>
+          {entry.readings.map((o, i) => (
+            <option key={i} value={String(i)}>
+              {o.item ?? o.label}
+            </option>
+          ))}
+        </select>
+      )}
       {takesModulo(c.reading) && (v.startup_open || c.modulo) && (
         <label class="modulo" title="Its remainder by this number (empty: none): timeline % 4 = 1 is every fourth timeline">
           %

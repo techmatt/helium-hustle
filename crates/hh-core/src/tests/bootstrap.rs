@@ -1,9 +1,9 @@
-//! Bootstrap (293, Matt's rulings of 2026-12-07): Fringe row 7's `forever` project, the
+//! Bootstrap (293, Matt's rulings of 2026-12-07): Fringe row 4's `forever` project (295), the
 //! lines it opens (`focus`, `pick`, `send science`, `load cortex`, the run number and
 //! timeline readings, `%`), the startup program, the loop-safe verbs (`run`, `load`), the
 //! Cheats-on programming unlocks and an old save's removed lines.
 
-use super::{f, reach_arrival, revealed, rules, set};
+use super::{f, reach_arrival, revealed, rules};
 use crate::action::{Action, Cheat};
 use crate::modules::{cortex, earth_tech, programs, projects};
 use crate::state::{
@@ -166,10 +166,11 @@ fn pick_on_a_row_not_reached_is_skipped_and_no_trouble() {
     assert!(!tip.contains("Pick"), "{tip}");
 }
 
-/// Ruling 3: Fringe row 7 opens Bootstrap; its lines are locked (amber) before it is built;
-/// built, the row shows Creative Frenzy, gives its effect and no longer offers the project.
+/// Ruling 3 (Fringe row 4 since 295, Matt, Dec 8): the row opens Bootstrap; its lines are
+/// locked (amber) before it is built; built, the row shows Theorize gives Insight, gives its
+/// effect and no longer offers the project.
 #[test]
-fn fringe_row_7_opens_bootstrap_then_becomes_creative_frenzy() {
+fn fringe_row_4_opens_bootstrap_then_gives_theorize_insight() {
     let r = rules();
     let mut g = revealed(&r, 7);
     g.career.flags.insert(programs::LOGIC_FLAG.into());
@@ -187,7 +188,7 @@ fn fringe_row_7_opens_bootstrap_then_becomes_creative_frenzy() {
     let row = |g: &GameState| {
         let et = r.view(g).earth_tech.unwrap();
         let t = et.tracks.iter().find(|t| t.id == "fringe").unwrap();
-        let u = t.upgrades.iter().find(|u| u.row == 7).unwrap();
+        let u = t.upgrades.iter().find(|u| u.row == 4).unwrap();
         (u.name.to_string(), u.reached)
     };
     assert_eq!(row(&g), ("Bootstrap".to_string(), false));
@@ -195,16 +196,14 @@ fn fringe_row_7_opens_bootstrap_then_becomes_creative_frenzy() {
     assert!(!projects::unlocked(&r, &g, p), "not before its row");
     cheat(&r, &mut g, Cheat::EarthTechRow { upgrade: "bootstrap_tech".into() });
     assert!(projects::unlocked(&r, &g, p), "the row opens the project");
-    // Creative Frenzy is unavailable until it is built.
-    let cap = crate::modules::boredom::cap_value(&r, &g);
-    g.run.resources.insert("boredom".into(), cap * f("0.9"));
-    assert_eq!(crate::modifiers::modifier(&r, &g, "science_output_mult"), crate::Fx::ONE);
+    // Theorize's Insight is unavailable until it is built.
+    let theorize = crate::content::content().command("theorize").unwrap();
+    let insight = |g: &GameState| programs::flows(&r, g, theorize).1.get("insight").copied();
+    assert_eq!(insight(&g), None);
     projects::mark_completed(&mut g, "bootstrap");
-    assert_eq!(row(&g).0, "Creative Frenzy");
+    assert_eq!(row(&g).0, "Theorize gives Insight");
     assert!(!projects::unlocked(&r, &g, p), "no longer offered");
-    assert_eq!(crate::modifiers::modifier(&r, &g, "science_output_mult"), f("1.25"), "high boredom");
-    set(&mut g, "boredom", "0");
-    assert_eq!(crate::modifiers::modifier(&r, &g, "science_output_mult"), crate::Fx::ONE, "low boredom");
+    assert_eq!(insight(&g), Some(f("0.05")));
     for e in [&focus, &modded] {
         assert_eq!(programs::locked(&r, &g, e), None);
     }

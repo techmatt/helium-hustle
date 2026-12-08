@@ -170,8 +170,8 @@ fn a_retirement_keeps_the_cortex_and_a_fall_wipes_it_carrying_a_share_of_the_bes
     assert_eq!(g.saga.ended, 1, "the fall");
     assert_eq!(g.saga.history[0].insight, f("500"));
     assert!(g.career.cortex.is_empty(), "a fall resets the Cortex");
-    assert_eq!(g.amount(cortex::INSIGHT), f("25"), "5% of the best timeline's Insight");
-    assert_eq!(r.p.cortex.timeline_carry, f("0.05"));
+    assert_eq!(g.amount(cortex::INSIGHT), f("100"), "20% of the best timeline's Insight (295)");
+    assert_eq!(r.p.cortex.timeline_carry, f("0.2"));
     assert!(cortex::unlocked(&g), "Introspect stays open for good");
 }
 
@@ -275,13 +275,14 @@ fn start_of_run_talents_pay_once_a_run_and_a_readd_cancels_a_removal() {
     assert!(e.text.contains("Each run starts"), "{}", e.text);
 }
 
-/// The baseline's curve (Matt, Dec 7; 290): the first point costs 2,000 Insight, and
+/// The baseline's curve (Matt, Dec 7; 290; re-based Dec 8, 295, so a steady Introspect's
+/// played days buy about 10 points): the first point costs 875 Insight, and
 /// Artificial Cognition's first completion (the Cortex's unlock flag) gives one point for
 /// good, so the Cortex opens with something to spend (the nav tile's green dot).
 #[test]
 fn the_unlock_gives_a_point_and_points_come_slowly() {
     let r = super::rules();
-    assert_eq!(cortex::point_cost(&r, 0), f("2000"));
+    assert_eq!(cortex::point_cost(&r, 0), f("875"));
     let mut g = r.new_game(7);
     assert_eq!(cortex::points(&r, &g).earned, 0);
     g.career.flags.insert(cortex::UNLOCK_FLAG.into());
@@ -291,7 +292,7 @@ fn the_unlock_gives_a_point_and_points_come_slowly() {
     assert!(v.spendable, "an open talent could take it: the green dot");
     add(&r, &mut g, "logic-root", None).unwrap();
     assert!(!r.view(&g).cortex.unwrap().spendable, "spent: no dot");
-    set(&mut g, cortex::INSIGHT, "2000");
+    set(&mut g, cortex::INSIGHT, "875");
     assert_eq!(cortex::points(&r, &g).earned, 2);
     assert!(r.view(&g).cortex.unwrap().spendable);
 }

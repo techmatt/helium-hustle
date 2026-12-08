@@ -44,7 +44,8 @@ The game's other rulings are in [game.md](game.md); the rules themselves in
 - **AI Consciousness Act (Matt, Dec 7; 283, replacing 131's Cloud Compute ×1.5 and
   growth ×0.85).** Humanist's rank-5 project: once completed, Introspect gives more Insight,
   relieves a little boredom, and each Introspect also costs a few circuits (introspection
-  wears hardware). *Default (283):* Insight ×1.25, −0.1 boredom and 0.5 circuits an Introspect.
+  wears hardware). *Default (283):* Insight ×1.25 and −0.1 boredom an Introspect; its circuit
+  cost is Matt's (Dec 8; 295): 0.2 an Introspect.
 - **Sell Cloud Compute's boredom (Matt, 2026-12-01; 191, raising 163's 0.3).** +0.5 an
   execution: its deterrent is boredom, pushing the player toward boredom-free income.
 - **No special case before Burnout (Matt, 2026-12-01; 191).** A command's flat boredom
