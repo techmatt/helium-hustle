@@ -148,6 +148,8 @@ pub struct Career {
 
 struct Falls {
     want: u32,
+    /// Stop at the first won timeline (294's `handsfree`).
+    stop_won: bool,
     falls: Vec<Fall>,
     from_year: i64,
     started_tick: u64,
@@ -413,7 +415,63 @@ impl Watch for Falls {
         Ok(())
     }
     fn done(&self, s: &Session) -> bool {
-        s.state.saga.ended >= self.want
+        s.state.saga.ended >= self.want || (self.stop_won && self.falls.last().is_some_and(|f| f.end.outcome == "won"))
+    }
+}
+
+/// The timelines' watch for another command (294's `handsfree`): it reads each ended
+/// timeline as `hh-sim timelines` does, over `want` timelines, stopping at the first won one
+/// when `stop_won`.
+pub struct Chronicle(Falls);
+
+impl Chronicle {
+    pub fn new(s: &Session, want: u32, stop_won: bool) -> Self {
+        let mut f = falls(s, want, None);
+        f.stop_won = stop_won;
+        Chronicle(f)
+    }
+
+    /// The timelines ended so far.
+    pub fn falls(&self) -> &[Fall] {
+        &self.0.falls
+    }
+}
+
+impl Watch for Chronicle {
+    fn before(&mut self, p: &mut agents::Player) {
+        self.0.before(p)
+    }
+    fn acted(&mut self, p: &mut agents::Player, agent: &dyn agents::Agent) {
+        self.0.acted(p, agent)
+    }
+    fn tick(&mut self, s: &mut Session) -> Result<(), String> {
+        self.0.tick(s)
+    }
+    fn done(&self, s: &Session) -> bool {
+        self.0.done(s)
+    }
+}
+
+fn falls(s: &Session, want: u32, send: Option<Send>) -> Falls {
+    Falls {
+        want,
+        stop_won: false,
+        falls: Vec::new(),
+        from_year: s.rules.view(&s.state).saga.start_year,
+        started_tick: 0,
+        retirements: 0,
+        year_2140: None,
+        cortex: CortexRead::default(),
+        earth_tech: EarthTechRead::default(),
+        last: (0, 0, Default::default(), Fx::ZERO),
+        send,
+        done: Vec::new(),
+        built: [false; TRACKED_PROJECTS.len()],
+        quests: Default::default(),
+        just_fell: false,
+        spent: BTreeMap::new(),
+        priced: BTreeMap::new(),
+        achievements: AchievementRead::default(),
     }
 }
 
@@ -435,25 +493,7 @@ pub fn career_sending(
     let start = std::time::Instant::now();
     let mut s = Session::new(config, seed, None)?;
     let mut agent = agents::build(spec, seed)?;
-    let mut w = Falls {
-        want,
-        falls: Vec::new(),
-        from_year: s.rules.view(&s.state).saga.start_year,
-        started_tick: 0,
-        retirements: 0,
-        year_2140: None,
-        cortex: CortexRead::default(),
-        earth_tech: EarthTechRead::default(),
-        last: (0, 0, Default::default(), Fx::ZERO),
-        send,
-        done: Vec::new(),
-        built: [false; TRACKED_PROJECTS.len()],
-        quests: Default::default(),
-        just_fell: false,
-        spent: BTreeMap::new(),
-        priced: BTreeMap::new(),
-        achievements: AchievementRead::default(),
-    };
+    let mut w = falls(&s, want, send);
     drive(&mut s, agent.as_mut(), max_ticks, &mut w)?;
     #[cfg(not(target_arch = "wasm32"))]
     let wall_s = start.elapsed().as_secs_f64();

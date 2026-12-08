@@ -61,6 +61,8 @@ when the achievements grid's entries are earned), 4125-4132 (283: `timelines --t
 --player medium --ideology nationalist|humanist`, main vs revision 100, timeline 2's fleet),
 4133-4136 (291: `timelines --timelines 3 --player skilled --ideology AXIS`, main's generalist
 vs the one that funds its axis's rank-5 project; 4133 then debugged on), 4137-4140 (291's
-final read: the same, on the finished generalist).
+final read: the same, on the finished generalist), 4141-4146 (294: `handsfree`, the v5
+programs and `--reference`, 20 timelines), 4147-4152 (294: the same, v6 on the fixed hand),
+4153-4158 (294's final read: the shipped programs and `--reference`, 20 timelines).
 
-Next free: 4141
+Next free: 4159

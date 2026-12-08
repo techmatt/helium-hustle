@@ -49,7 +49,8 @@ one thread an arrival of 200 ships takes ~0.07 s, of 1,000 ~0.2 s (262). Drivers
 
 Each command refuses an option it doesn't read (`hh-sim help` lists each one's; `battle` and
 `timelines` keep theirs in `hh-sim <command> help`). Documented elsewhere: `checkpoints`
-([checkpoints.md](checkpoints.md)) and `generalist` ([agents.md](agents.md)).
+([checkpoints.md](checkpoints.md)), `generalist` ([agents.md](agents.md)) and `handsfree`
+([handsfree.md](handsfree.md)).
 
 ## Measuring play
 

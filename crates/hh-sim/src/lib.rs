@@ -15,6 +15,7 @@ pub mod checkpoints;
 pub mod cortex_read;
 pub mod experiment;
 pub mod gates;
+pub mod handsfree;
 pub mod human;
 pub mod lab;
 pub mod late_row;
@@ -54,6 +55,7 @@ pub const USAGE: &str = "usage:
   hh-sim golden
   hh-sim battle play|fleet|sweep|arrival ...        the space battle (209, hh-core's `battle`): `hh-sim battle help` for its options
   hh-sim timelines [--seed S] [--timelines N] [--player P] [options]   a career through N timelines (216): `hh-sim timelines help`
+  hh-sim handsfree [--programs DIR] [--seeds A,B] [--timelines N]   the hands-free benchmark (294): `hh-sim handsfree help`
   hh-sim late-row --row ROW --building B [options]   a late Earth Tech row's building from a timeline's start, buying against barring (277): `hh-sim late-row help`
   hh-sim cortex-read [--seed S] [--days D] [--player P]   each Cortex talent's effect on a played state (266): `hh-sim cortex-read help`
   hh-sim odds collect|read ...                     an arrival wave's win rate against its strength ratio (278): `hh-sim odds` for its options
@@ -275,6 +277,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         "battle" => return battle::run(rest),
         "axes" => return axes::run(rest),
         "timelines" => return timelines::run(rest),
+        "handsfree" => return handsfree::run(rest),
         "odds" => return odds::run(rest),
         "late-row" => return late_row::run(rest),
         "cortex-read" => return cortex_read::run(rest),

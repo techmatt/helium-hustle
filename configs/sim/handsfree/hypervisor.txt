@@ -1,0 +1,11 @@
+@startup
+# Hypervisor: loaded into Program A at every run's start, on the run's one processor
+# (one line a day). It sets the timeline's Earth Tech: the funnel to 0%, so science
+# stays home (the run's research takes all of it; the setting outlasts runs, and Act 1's
+# player left it at 100%), and Focus to Aerospace (warships +2% a row; the Mass Driver
+# at row 2). Then it chains: the earner into Program B, and the economy
+# replaces it in Program A.
+send science 0%
+focus space
+load earn into 2
+load economy into 1

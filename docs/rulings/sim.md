@@ -132,6 +132,11 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   (203_1); while it meets every step, it requires them all (206: the side driver,
   [simulator.md](../simulator.md), *Accelerators*, plays side content; the autopilot's
   only, never a tier). A side step it stops reaching drops back to the printed list.
+- **The hands-free benchmark (Matt, 2026-12-07; 294).** Saved programs played from Act 2's
+  first run, the hand doing only what Bootstrap's lines would ([handsfree.md](../handsfree.md)).
+  *Executor defaults (294, until Matt rules):* Programming and Conditional Logic granted at
+  the hand-over if missing; Cortex setups written straight into the library; the generalist
+  plays live to Act 2.
 - **Warning checks.** Surfaced, never gating; which are on: `scripts/warning_checks.py`'s docstring.
 - **Judge paused (Matt, 2026-11-27).** The judge's M2-M14 lines and run 1's length bands
   (ticks and real minutes) for author and casual are off (`judge.paused` in

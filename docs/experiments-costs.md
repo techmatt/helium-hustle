@@ -49,6 +49,14 @@ prints each timeline's "fleet N ships at the arrival, strength X" and Earth Tech
 career (release, one thread); 283's `fleet_read.py` pairs Nationalist and Humanist per seed (8
 seeds a side ~2.5 min on 3 workers). No sim player funds the rank-5 ideology projects.
 
+**The hands-free benchmark** (294, [handsfree.md](handsfree.md)): a 20-timeline career
+~95 s on one thread (each seed its own thread: 3 seeds ~100 s on 3). Program variants:
+`experiments/results/294_hands_free_benchmark/variants.py` and `cmp.sh` (two sets at once, 3
+threads each) and `summ.py` (mean fleet, yards and ratio; the fleet is the steadier read);
+8 timelines × 3 seeds
+tells apart only effects of about 0.05 in the mean wave-1 ratio, since intel and the ships
+drawn move a timeline's ratio by ±0.3.
+
 **Ship cost reads:** `scripts/shipcal/` (`calib.py` singles, mixes and the fit; `trial.py`
 a trial battle config; `pipeline.py` both end to end; `waves.py` the per-wave table; `--out`
 for each item's rows), on `hh-sim battle arrival`, 6 threads; a played check: `hh-sim

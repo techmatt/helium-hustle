@@ -1,0 +1,6 @@
+# Earner (Program B, one processor): a loop that is all earning, no bookkeeping, so
+# its every step pays (the economy's loop spends half its steps on lines with nothing
+# to do). It also takes Industry row 1's pick, credit income x1.05 (a "Pick one" row
+# gives nothing until picked; skipped until the row is reached).
+pick electrochemistry_credits
+20x cloud_compute
