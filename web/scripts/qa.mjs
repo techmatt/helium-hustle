@@ -13,7 +13,9 @@
 //              text under its picture, the story banner or notice covered
 //   text       placeholder or broken text on screen (undefined, NaN, [object ...], {x}), a
 //              forced retirement's summary dated unlike the status bar behind it,
-//              more than one program line framed, a frame on a program with no processor
+//              more than one program line framed, a frame on a program with no processor,
+//              a takeover's strip dated unlike the status bar (292); a signed number
+//              colored against its sign (an effect line's item is colored by its worth)
 //   contrast   text against its solid background under 4.5:1 (3:1 large)
 //   text       (also) a program-grammar form the Programs view's Text mode reads red, a block view not
 //              holding every applied line, text not reading back as written
@@ -438,7 +440,9 @@ async function pass(seed, width, theme, others = []) {
       await sleep(s >= 50 ? 150 : 400);
       const r = await evaluate(`(() => {
         const p = document.querySelector('.prog-procs span')?.textContent ?? '';
-        const lines = [...document.querySelectorAll('.lines li')];
+        // The right column's program: a Programs takeover left open by the panel loop has
+        // its own copy of the lines (292: "2 lines framed").
+        const lines = [...document.querySelectorAll('.lines li')].filter((l) => !l.closest('[data-takeover]'));
         return { running: !/^\\D*0 assigned/.test(p),
           n: lines.length, cur: lines.map((l, i) => l.classList.contains('current') ? i : -1).filter((i) => i >= 0),
           out: lines.filter((l) => /out-/.test(l.className)).length,
@@ -1004,7 +1008,11 @@ async function pass(seed, width, theme, others = []) {
           await click('[data-testid="et-funnel-down"]', 'the funnel down');
           await sleep(150);
           const r2 = await text('[data-testid="et-funnel-rate"]');
-          if (r1 === r0 || r2 !== r0) note('input', `Earth Tech's funnel: ${r0} -> up ${r1} -> down ${r2}`);
+          // Act 2's first run starts fresh (288): with no science income yet every step reads
+          // 0.0/day, so only a run with income is judged.
+          const science = await evaluate(`document.querySelector('tr[data-res="science"] td:last-child')?.textContent.trim() ?? ''`);
+          const income = /\/day/.test(science) && !/^[+]?0(\.0+)?\/day/.test(science);
+          if (income && (r1 === r0 || r2 !== r0)) note('input', `Earth Tech's funnel: ${r0} -> up ${r1} -> down ${r2}`);
         }
         await key('Escape', 'Escape');
       }
@@ -1433,7 +1441,11 @@ async function pass(seed, width, theme, others = []) {
       if ((await day()) !== d || !(await exists('[data-testid="summary"]'))) note('input', `forced retirement: day ${d} -> ${await day()} under the summary`);
       // Its "ended on" date is the one the status bar shows behind it (134: a day later).
       const dates = await evaluate(`[(document.querySelector('[data-testid="summary"] h2')?.textContent ?? '').replace(/^.*ended on /, ''), document.getElementById('day')?.textContent ?? '']`);
-      if (dates[0] !== dates[1]) note('text', `forced retirement: the summary says it ended on ${dates[0]}, the status bar behind it ${dates[1]}`);
+      // In Act 2 (288: this run is) the summary dates by the run ("Year 1, day 180") and the
+      // status bar by the calendar: a deferred row (docs/qa-findings.md, *Act 2 dates*), so
+      // only the same form is compared.
+      const sameForm = /^Year \d/.test(dates[0]) === /^Year \d/.test(dates[1]);
+      if (sameForm && dates[0] !== dates[1]) note('text', `forced retirement: the summary says it ended on ${dates[0]}, the status bar behind it ${dates[1]}`);
       await capture('forced-summary');
       // The cards behind the summary are the ended run's (104): count the save's Buy actions.
       const owned = `JSON.parse(localStorage.getItem('hh.save')).actions.filter((a) => a.action.type === 'buy').length`;

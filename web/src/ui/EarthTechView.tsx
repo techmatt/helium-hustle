@@ -80,8 +80,9 @@ function EarthTechView({ s }: { s: Store }) {
     const fresh = newlyReached(reached.current, et);
     reached.current = reachedIds(et);
     const last = fresh[fresh.length - 1];
-    // A plain row's popup says what it does: its prose, else its effect lines in words (289).
-    const says = (u: EarthTechUpgradeView) => u.description || u.effects.map(groupText).join('; ');
+    // A plain row's popup says what it does: its effect lines in words, then its prose (289
+    // cut the prose to what the lines can't say; 292).
+    const says = (u: EarthTechUpgradeView) => [u.effects.map(groupText).join('; '), u.description].filter(Boolean).join('. ');
     if (last) setPopup({ key: Date.now(), name: last.u.name, text: last.u.parts.length ? 'Pick one: ' + last.u.parts.map((p) => p.name).join(' or ') : says(last.u), track: last.t.name });
   }, [et]);
   useEffect(() => {
@@ -253,7 +254,7 @@ function Header({ v, et }: { v: View; et: ETView }) {
         </span>
         <span class="muted small">
           of your science income goes to Earth Tech instead, 1:1 (steps of {et.funnel_step}%) ·{' '}
-          <span data-testid="et-made">{num(et.made)}</span> sent this timeline, with Proving Grounds'
+          <span data-testid="et-made">{num(et.made)}</span> sent this timeline, Proving Grounds' included
         </span>
       </div>
       <div class="et-tile" data-tile="proving-grounds">
@@ -533,6 +534,9 @@ function Socket({
               aria-label={st === 'waiting' ? `Pick ${pp.name}${pp.description ? `: ${pp.description}` : ''}` : undefined}
               onMouseEnter={() => onPart(p)}
               onFocus={() => onPart(p)}
+              // Keyboard focus only (292): a hovered part left behind by focus outlived it.
+              onBlur={() => onPart(null)}
+              onMouseDown={(e: MouseEvent) => e.preventDefault()}
               onClick={() => onPick(p)}
               onKeyDown={(e: KeyboardEvent) => {
                 if (e.key !== 'Enter' && e.key !== ' ') return;

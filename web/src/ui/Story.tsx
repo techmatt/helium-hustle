@@ -370,7 +370,7 @@ export function Achievements({ s }: { s: Store }) {
         A row pays its reward with at most {missing} missing; one achievement alone gives nothing. Each is earned
         once, in any run or act, and kept for good.{' '}
         {g.program_fixed
-          ? 'This run still counts for the fixed program challenges (★ Fixed).'
+          ? 'This run still counts for the fixed program challenges (★ Fixed programs).'
           : 'This run no longer counts for the fixed program challenges: a program changed after day 1, or something was bought by hand.'}
       </p>
       {shown.map((row) => (

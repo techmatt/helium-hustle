@@ -588,6 +588,13 @@ fn the_telescope_retires_act_1s_run_into_2120() {
     let t = g.saga.timeline.as_ref().expect("timeline 1 started");
     assert_eq!(crate::modules::timeline::year_of(&r, t.day), 2120, "the gap moves no calendar");
     assert_eq!(t.day, crate::modules::timeline::day_of_year(&r, 2120), "the run's day 0 is 2120's day 1");
+    // The Timeline view (292): run 2 starts in 2120, not "Act 1", and Act 1's band ends with
+    // its run, the unseen gap not in it.
+    let c = &t.chronicle;
+    let run2 = c.runs.last().unwrap();
+    assert_eq!((run2.run, run2.start, run2.end), (2, crate::state::When { day: t.day, act1: false }, None));
+    assert_eq!(crate::modules::timeline::year_of(&r, run2.start.day), 2120, "not 2119");
+    assert_eq!(c.act1_days, c.runs[0].end.unwrap().day);
     assert_eq!(g.amount("boredom"), Fx::ZERO);
     assert_eq!(r.view(&g).boredom.cap, Some(r.p.boredom.base_cap));
     // The next day: the first retirement's unlocks, the Act 2 flag and what it opens (the

@@ -270,9 +270,10 @@ pub fn reading(r: &Rules, g: &GameState, what: &Reading) -> Option<Fx> {
             g.saga.timeline.as_ref().map(|t| crate::modules::scouts::fill(r, &t.swarm).mul_int(PERCENT))
         }
         Reading::IdeologyRank { axis } => Some(Fx::from_int(crate::modules::ideology::rank(r, g, axis))),
-        Reading::Demand { good } => {
-            crate::modules::research::reveals_demand(g).then(|| g.run.markets.get(good).map(|m| m.demand)).flatten()
-        }
+        // A percent, as Launch Pads shows demand (292).
+        Reading::Demand { good } => crate::modules::research::reveals_demand(g)
+            .then(|| g.run.markets.get(good).map(|m| m.demand.mul_int(PERCENT)))
+            .flatten(),
         Reading::Speculators => {
             Some(Fx::from_int(i64::from(crate::modules::attention::count(g, crate::modules::attention::SPECULATORS))))
         }

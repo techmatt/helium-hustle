@@ -31,7 +31,7 @@ days counts toward the day just played), this run's totals, or this timeline's.
 | `shipment_revenue` | at a launch: it paid at least `at_least` credits |
 | `shipment_demand` | at a launch: the good's demand just before it is strictly above `more_than` |
 | `shipments_this_run` | this run's shipments reach `at_least` |
-| `run_days` | this run has lasted `days` days (the day count at the check) |
+| `run_days` | this run has lasted `days` days, the day being run counted (as a quest's `days_survived`: the check comes before the day's increment) |
 | `buildings_by_day` | buildings owned (bonus copies included) reach `at_least` on or before the run's day `by_day` |
 | `stockpile` | `resource` on hand after the clamp is at least `at_least` (on or before `by_day`, if given) |
 | `stockpile_all` | every one of `resources` is on hand at `at_least` at once |

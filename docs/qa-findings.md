@@ -7,9 +7,9 @@ The checker that finds most of these is `web/scripts/qa.mjs` ([web/QA.md](../web
 
 ## Fixed
 
-Rows 1-211 (bug hunts 007 to 252) are fixed, summarized here by kind so a hunt doesn't
+Rows 1-224 (bug hunts 007 to 280) are fixed, summarized here by kind so a hunt doesn't
 re-report them; the full rows are in git history (rows 1-77: this file before 032; 78-93:
-before 090; 94-116: before 122; 117-125: before 134; 126-145: before 165; 146-170: before 204; 171-179: before 227; 180-198: before 252; 199-211: before 280). A new fixed row continues the table below, and a later prune folds it here.
+before 090; 94-116: before 122; 117-125: before 134; 126-145: before 165; 146-170: before 204; 171-179: before 227; 180-198: before 252; 199-211: before 280; 212-224: before 292). A new fixed row continues the table below, and a later prune folds it here.
 
 - **Numbers and text** (#3, 13, 20, 32, 44, 45, 47, 53, 54, 64, 70): `num()` rounding and
   separators; signed ideology scores and next-rank targets; one floored `ranPercent`; "had"
@@ -67,6 +67,11 @@ before 090; 94-116: before 122; 117-125: before 134; 126-145: before 165; 146-17
   pay with Fringe Dividends; intel's daily change from the engine; a dead Resume mid-wave;
   key-beat banners per timeline; Timeline view labels; the retire preview after Esc; Total
   Mobilization wording; qa's *overlap* check; e2e's Act 3 band.
+- **Rows 212-224 (280):** faked bold in the battle summary, SANDBOX tag and Cortex tips; a dead
+  Pause/Resume beside a fall's fight; the summary's light-theme colors in the fight's takeover;
+  the alert level's units, "Full shipyard output", one decimal; the retire hover and SANDBOX tag
+  at 1280; Cortex tip contrast; breakdown label gaps; "1,106 launches"; the Earth Tech popup an
+  overlay; orphaned project pictures; Ideology rows nowrap; "a sealed", "around"; "Wave strength".
 
 Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_replays_…`,
 `a_partial_pass_building_that_ran_in_full_is_not_starved`, `unpaid_upkeep_withholds_…`,
@@ -75,23 +80,27 @@ Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_rep
 *breakdown*, *hidden*, *unread*, *storage blocked*, *autoplayer*, *ending*, *Act 2* and *overlap* checks, contrast.mjs,
 `an_unreadable_prior_action_is_listed_not_fatal`, `an_ideology_from_a_fresh_game_still_builds`.
 
-New fixed rows go in a table here (the next is 225): `| # | Finding | Fix | Guard |`.
+New fixed rows go in a table here (the next is 242): `| # | Finding | Fix | Guard |`.
 
 | # | Finding | Fix | Guard |
 |---|---|---|---|
-| 212 | The battle summary's "Likely cause" a faked bold; the SANDBOX tag and Cortex tip names too | Bundled 600 | qa *assets* |
-| 213 | A dead Pause/Resume beside a fall's fight on the Space screen (205 hid it for a beaten wave only) | Hidden while any fight holds the screen | qa's battle summary probe, 280's `battle.mjs` |
-| 214 | The summary in the fight's takeover (a wave met off the Space screen) kept the dark banner's pale colors on the light theme: 1.6:1 | The theme's colors there | 280's `odd.mjs` |
-| 215 | The summary: the alert level's parts "+10 a day" beside "10%" (two units); "Shipyard output a year" was the full output (Space's card headlines it after the alert level); "×9.893 as fast" | "10% · 1,011 of 10K"; "Full shipyard output"; one decimal | none |
-| 216 | The retire hover's "back online 2125" cut at 1280: the calendar slot's narrowing for the debug toolbar applied to every player | 380 px only with the toolbar | qa *overflow* |
-| 217 | The SANDBOX tag squeezed the bars at 1280 (the boredom label cut) | The calendar slot narrower in a Sandbox run (no retire hover there) | 280's `round2.mjs` |
-| 218 | Cortex tips: "Numbers are placeholders" under 4.5:1 in both themes | Darker (lighter in dark) | qa: every Cortex tip audited in scenario cortex |
-| 219 | Space's breakdowns: a long label ran into its figure ("Society track, 6 nodes reached, Alert level grows 10% faster (Cortex)+1.2") | A gap before the figure | qa *overflow* |
-| 220 | "Shipments: 1106 launches this timeline" ungrouped | "1,106" | `a_label_count_is_grouped_by_thousands` |
-| 221 | Checker: the Earth Tech "Upgrade reached" popup read as text over text; 252's Act 2 scripts' route (Set current quest qcountdown) had no checkpoint; four orphaned project pictures bundled | The popup an overlay; 280's copies by `toAct2`; pictures removed | unit: every content row has its art |
-| 222 | The left column's Ideology rows wrapped at 1280 with a fractional negative score (280) | Rows nowrap, the score column narrowed (281) | 281's `check.mjs` |
-| 223 | "Opens the Lava-Tube Vault: sealed lava tube…"; scouts "drop in round Earth" (280) | "a sealed", "around" (281) | |
-| 224 | The summary's "How it comes in (threat) ×0.78" (280) | "Wave strength (threat)" (281) | 281's `check.mjs` |
+| 225 | Cortex plan chip "next X" named an entry the build can't take | The entry `fill` takes | `the_plan_names_the_entry_the_next_point_takes` |
+| 226 | `<good> demand` read 0-1 beside Launch Pads' 80%: `> 50` never held, `50%` refused | Read as a percent, `%` optional (rules 104) | `telemetry_reads_the_new_gauges` |
+| 227 | The clause editor's alert-level readout had no `%` (its clause has one) | Its unit from the reading | none |
+| 228 | Earth Tech's "Upgrade reached" popup and the Timeline pins' "Opened" line showed 289's trimmed prose ("It goes with the timeline.") | Effect lines, then the prose | 292's `hunt.mjs` (popup) |
+| 229 | Timeline view: Act 2's first run "Act 1–now" and Act 1's unseen gap drawn in Act 1's band (288) | Run 2's mark starts on 2120's day 1; Act 1's band ends with its run (rules 104, display) | `the_telescope_retires_act_1s_run_into_2120` |
+| 230 | Run-length achievements showed "365 / 365" unearned a day | The day being run counts, as `days_survived` (rules 104) | `a_run_length_entry_is_earned_the_day_its_bar_fills` |
+| 231 | The takeover strip: boredom without its daily rate (Act 1's plain number, 288), and dated "Year 1, day 32" over the status bar's "2120, day 32" | The rate; the status bar's date | qa *text* (strip date), 292's `hunt.mjs` |
+| 232 | Achievements' rows of 6 scrolled sideways at 1280, the 5th and 6th cards cut | Three a row by the panel's width (container query) | none |
+| 233 | Earth Tech node labels ran into the next ("Mass DriverMomentu…") | A gap in each slot | none |
+| 234 | Faked italics: cheats' revealed Earth Tech names (Rajdhani has none) and ideology milestone ranks (Plex 600 italic) | Dotted underline; 400 italic | qa *assets* |
+| 235 | Wording: Funnel "…sent this timeline, with Proving Grounds'"; "1 FREE POINTS"; "1 days"; a "Plan: 0 to take" chip; "cap tomorrow" under a full bar; the Cortex's "save a program in the Programs view first" | Finished, singular, hidden, "at the cap", "save a program as a loadout first" | none |
+| 236 | Checker: effect items' sign colors; the takeover's lines framed; a funnel with no science; dates across forms | `audit.mjs`, `qa.mjs` | qa |
+| 237 | `docs/rules/earth_tech.md` named only Rationalist as `earth_tech_gain_mult`'s source (Second Wave Broken too); Broad Front said "at row 5" for five upgrades reached | Doc line; "Five upgrades reached on every Earth Tech track by 2150." | none |
+| 238 | Act 2's first run played on at Act 1's speed (10x, 200x) once the Telescope's scene closed; a new run starts at 1x (117) | Act 1's end resumes at 1x | none |
+| 239 | A clicked Cortex node kept an unseen focus: Space bought a rank instead of pausing; an Earth Tech part's hover outlived its focus | A click doesn't focus; a held key adds once; blur clears | none |
+| 240 | Stats breakdowns: an event's grant read "event" | "Events" | none |
+| 241 | Wording: "over 0.6" demand (a percent everywhere else), "Ship 200 He-3 in one day" and three more achievement, row and goal lines | Content text | none |
 
 ## Deferred (Matt's decisions)
 
@@ -121,7 +130,9 @@ New fixed rows go in a table here (the next is 225): `| # | Finding | Fix | Guar
 | Fringe Dividends and the credit record count in no best launch, trade credits, achievement or demand (252) | A rules item: count paid credits |
 | Every ship takes its type's build days + 1: `keel_rate` floors (252) | Round up, or say so |
 | The super timeline has no AEGIS (draft, 252) | Matt's design |
-
+| The Telescope's completion card and Act 2's scene come over the wiped base (2120, Run 2, credits reset), not the run that finished it: Act 1's end keeps no backdrop (288) (292) | Keep the ended run's last day behind them, as a run summary does |
+| Stats' Career after Act 1: "Longest run 1 day", "Best run credits 5,000", "Best run shipments 0" beside "Days played 2,802", "Shipments 42" (Act 1's run sets no record, 288) (292) | Label the bests "(Act 2 runs)", or name Act 1's run beside them |
+| Events with no line under the title in the Events list: Speculators, Burnout, Cognitive Collapse Imminent (292) | A one-line `summary` each (Matt's text) |
 ## Won't fix
 
 In [qa-wont-fix.md](qa-wont-fix.md).

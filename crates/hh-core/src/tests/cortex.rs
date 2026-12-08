@@ -362,6 +362,26 @@ fn a_loaded_list_fills_in_order_as_points_come() {
     assert_eq!(g.career.cortex_auto, None);
 }
 
+/// The plan chip's "next" is the entry the next point goes to, skipping one the build
+/// can't take yet (292: it named the first entry not held, a stuck one included).
+#[test]
+fn the_plan_names_the_entry_the_next_point_takes() {
+    let r = rules();
+    let mut g = open(&r);
+    r.apply(&mut g, &Action::SetProgram { program: 0, entries: vec![Entry::command("idle", 1)] }).unwrap();
+    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "build".into() }).unwrap();
+    g.career.library[0].cortex =
+        Some(CortexSetup { order: ["logic-rational", "logic-root"].map(String::from).to_vec(), ..Default::default() });
+    r.apply(&mut g, &Action::LoadCortex { loadout: 0 }).unwrap();
+    let auto = r.view(&g).cortex.unwrap().auto.unwrap();
+    assert_eq!(auto.waiting, 2);
+    assert_eq!(auto.next, Some(cortex::talent_name("logic-root")), "not the entry that needs it");
+    set(&mut g, cortex::INSIGHT, "10");
+    r.advance(&mut g, 1);
+    assert_eq!(g.career.cortex.order, ["logic-root"], "where the point went");
+    assert_eq!(r.view(&g).cortex.unwrap().auto.unwrap().next, Some(cortex::talent_name("logic-rational")));
+}
+
 /// While a list is loaded, a hand take goes on the end of it and a removal drops its entry
 /// (290's defaults).
 #[test]

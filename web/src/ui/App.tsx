@@ -317,7 +317,16 @@ function StatusBar({ s }: { s: Store }) {
         {/* The day that retires the run has no rate to show: say what comes. */}
         {/* In Act 1 (no cap, 288) the only retirement is the Telescope's, which the act
             scene tells. */}
-        {v.retires_next ? v.boredom.cap === null ? '—' : <span class="neg">cap tomorrow</span> : perDay(bored?.per_day ?? '0', 2)}
+        {/* Under a forced retirement's summary the bar is already full: "at the cap" (292). */}
+        {v.retires_next ? (
+          v.boredom.cap === null ? (
+            '—'
+          ) : (
+            <span class="neg">{Number(v.boredom.amount) >= Number(v.boredom.cap) ? 'at the cap' : 'cap tomorrow'}</span>
+          )
+        ) : (
+          perDay(bored?.per_day ?? '0', 2)
+        )}
       </span>
       <span class="status-label">Energy</span>
       <Bar

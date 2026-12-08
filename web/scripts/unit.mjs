@@ -628,7 +628,7 @@ edits += 4;
   assert.equal(later.past[0].segments[0].ended, 'Earth fell');
   assert.equal(outcomeText({ ...pastEnd, outcome: 'won', battles: [{ wave: 3 }], year: 2201 }), 'won at wave 3, 2201');
   // Pins: crowded ones merge; a cluster's width merges marks that would still overlap.
-  const pin = (id, year) => ({ id, kind: 'research', name: id, opened: '', year, act1: false });
+  const pin = (id, year) => ({ id, kind: 'research', name: id, opened: '', effects: [], year, act1: false });
   const x = (y) => (y - 2100) * 10;
   const m = clusterPins([pin('a', 2100), pin('b', 2101), pin('c', 2110), pin('d', 2111.5), pin('e', 2114)], x, 20);
   assert.deepEqual(m.map((k) => k.pins.length), [2, 2, 1]);

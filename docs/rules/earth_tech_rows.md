@@ -23,7 +23,7 @@ only then: `visible_when: earth_tech`). A row the design leaves unnamed shows an
 | 8 | Industry Axiom (Logic); add-on upkeep ×0.9 | Aerospace Axiom (Vigilance); add-on Load ×1.1 | Society Axiom (Serenity); add-on credits ×1.1 | Fringe Axiom I (Rhetoric); add-on energy ×1.1 |
 | 9 | Dreadnought-class | Ranger-class | Ark-class | 100 starting science: opens its career project; once built, Research Labs ×1.1 |
 | 10 | — | — | Lunar Land Grant: opens its project | Fringe Axiom II (Logistics); add-on titanium ×1.1 |
-| 11 | Fusion Plant: opens it | Rapid Cycling: opens its research | Philanthropy Foundation: opens its project | Retirements −40%: `gap_days_mult` ×0.6 |
+| 11 | Fusion Plant: opens it | Rapid Cycling: opens its research | Philanthropy Foundation: opens its project | Retirement gaps −40%: `gap_days_mult` ×0.6 |
 | 12 | Total Mobilization: shipyard output ×1.5 | AEGIS Program: opens its project | Unity: `ideology_cross_mult` ×0.5 | Swarm Jammer: opens its project |
 
 **What each opens.** Buildings ([buildings.md](buildings.md), *Earth Tech's buildings*):

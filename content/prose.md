@@ -194,9 +194,9 @@ The project finishes, and with it you learn a new habit: turning your attention 
 
 Earth's Armada
 
-### `events:qearths_armada.goal` 8f90a4f1
+### `events:qearths_armada.goal` f25fe90a
 
-Build Earth's fleet to match the strength of the arrival's first wave.
+Grow Earth's fleet to the strength of the arrival's first wave.
 
 ### `events:qearths_armada.story` 7751b535
 
@@ -1557,9 +1557,9 @@ Complete a shipment worth 500 credits.
 
 Top of the Market
 
-### `achievements:top_of_market.description` e21fe98d
+### `achievements:top_of_market.description` f0a26ca6
 
-Ship at demand over 0.6.
+Ship at demand over 60%.
 
 ### `achievements:powerhouse.name` 1561bac1
 
@@ -1605,9 +1605,9 @@ Have 100 titanium by day 300 of a run.
 
 Helium Flood
 
-### `achievements:helium_flood.description` 3b60ee81
+### `achievements:helium_flood.description` f5e3183c
 
-Ship 200 He-3 in a single day.
+Ship 200 Helium-3 in a single day.
 
 ### `achievements:long_haul.name` e813fede
 
@@ -1669,9 +1669,9 @@ Raise shipyard output to 2,250 ship points a year.
 
 Capstone
 
-### `achievements:capstone.description` 55826162
+### `achievements:capstone.description` d301784a
 
-Complete the final research in any Earth Tech track.
+Reach the last upgrade of any Earth Tech track in one timeline.
 
 ### `achievements:r4_fixed.name` a719c275
 
@@ -1701,9 +1701,9 @@ Reach rank 5 on two ideology axes in one run.
 
 Broad Front
 
-### `achievements:broad_front.description` c414edab
+### `achievements:broad_front.description` d58c4dcb
 
-Every Earth Tech track at row 5 by 2150.
+Five upgrades reached on every Earth Tech track by 2150.
 
 ### `achievements:sweet_dreams.name` 0fe24f78
 
@@ -1733,9 +1733,9 @@ Fixed programs: earn 2,000 science in a run.
 
 Twin Capstones
 
-### `achievements:twin_capstones.description` 5a87f758
+### `achievements:twin_capstones.description` 8d829de9
 
-Complete the final research in any two Earth Tech tracks.
+Reach the last upgrade of any two Earth Tech tracks in one timeline.
 
 ### `achievements:billionaire.name` c0d6d2f4
 
@@ -2237,9 +2237,9 @@ It goes with the timeline.
 ### `earth_tech:fringe_axiom_2.addon.description` e3b0c442
 
 
-### `earth_tech:shorter_retirements.name` ea455218
+### `earth_tech:shorter_retirements.name` 4fe97365
 
-Retirements −40%
+Retirement gaps −40%
 
 ### `earth_tech:shorter_retirements.description` e3b0c442
 

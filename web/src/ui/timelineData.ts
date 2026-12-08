@@ -3,7 +3,7 @@
 // turns calendar days into years and lays runs, gaps, pins and chart points out. Pure: no
 // Preact, so the unit checks import it.
 
-import type { Chronicle, RecordsView, RunMark, TimelineEnd, View, When } from '../engine';
+import type { Chronicle, EffectGroup, RecordsView, RunMark, TimelineEnd, View, When } from '../engine';
 import { capitalize, num } from '../format.ts';
 
 /** A run: a solid segment on the bar. */
@@ -52,7 +52,7 @@ export const DETAIL_PINS: PinKind[] = ['research', 'project'];
 
 const PIN_KINDS: Record<string, PinKind> = { earth_tech: 'earth', quest: 'quest', scouts: 'scout', research: 'research', project: 'project' };
 
-export type Pin = { id: string; kind: PinKind; name: string; opened: string; year: number; act1: boolean };
+export type Pin = { id: string; kind: PinKind; name: string; opened: string; effects: EffectGroup[]; year: number; act1: boolean };
 
 /** One chart point. `ideology` is null inside a gap (no run plays). */
 export type ChartPoint = { year: number; tech: number; fleet: number; credits: number; ideology: Record<string, number> | null };
@@ -170,7 +170,7 @@ export function rowOf(
   c: Chronicle,
   k: Clock,
   axes: string[],
-  pinInfo: Record<string, { name: string; opened: string }>,
+  pinInfo: Record<string, { name: string; opened: string; effects: EffectGroup[] }>,
   live: { now: number; days: number; credits: number; he3: number; shipments: number; bestLaunch: number; point: ChartPoint | null } | null,
   outcome: string | null,
   credits: number,
@@ -224,8 +224,8 @@ export function rowOf(
   const pins: Pin[] = c.pins.flatMap((p, i) => {
     const kind = PIN_KINDS[p.kind];
     if (!kind) return [];
-    const info = pinInfo[`${p.kind}:${p.id}`] ?? { name: p.id, opened: '' };
-    return [{ id: `t${number}p${i}`, kind, name: info.name, opened: info.opened, year: yearOf(p.at, c, k), act1: !!p.at.act1 }];
+    const info = pinInfo[`${p.kind}:${p.id}`] ?? { name: p.id, opened: '', effects: [] };
+    return [{ id: `t${number}p${i}`, kind, name: info.name, opened: info.opened, effects: info.effects, year: yearOf(p.at, c, k), act1: !!p.at.act1 }];
   });
   return {
     number,

@@ -515,7 +515,8 @@ function Cortex({ s }: { s: Store }) {
         <span title={cx.bonus_points > 0 ? `Of these, ${cx.bonus_points} from Artificial Cognition, kept for good` : undefined}>
           Talent points <b id="cortex-tp">{tpFree}</b> <span class="cx-dim">free of {cx.points}</span>
         </span>
-        {cx.auto && (
+        {/* Nothing left to take: no "Plan: 0 to take" chip (292). */}
+        {cx.auto && cx.auto.waiting > 0 && (
           <span
             class="cx-queued"
             data-testid="cortex-plan"
@@ -578,7 +579,7 @@ function Cortex({ s }: { s: Store }) {
         <span class="cx-gates" data-testid="cortex-loadouts">
           <span class="cx-dim">Loadout:</span>
           {setups.length === 0 ? (
-            <span class="cx-dim">save a program in the Programs view first</span>
+            <span class="cx-dim">save a program as a loadout first (its Save, beside the program tabs)</span>
           ) : (
             <>
               <select id="cortex-slot" value={pickSlot?.loadout ?? 0} onChange={(e) => setSlot(Number((e.target as HTMLSelectElement).value))}>
@@ -753,7 +754,7 @@ function Cortex({ s }: { s: Store }) {
                 {tpFree}
               </text>
               <text class="cx-core-sub" y="30">
-                FREE POINTS
+                {tpFree === 1 ? 'FREE POINT' : 'FREE POINTS'}
               </text>
               <text class="cx-core-ax" y="-30">
                 ◆ {axFree}
@@ -989,6 +990,9 @@ function Socket({
       aria-label={n.named ? `${n.name}: ${n.parts ? n.parts.map((pp) => pp.name).join(' / ') : n.text}` : n.name}
       onMouseLeave={onLeave}
       onContextMenu={ctx}
+      // A click doesn't focus the node (292): an unseen focus took the page's keys, so Space
+      // bought a rank instead of pausing, and the focus reset a split's hovered part.
+      onMouseDown={(e) => e.preventDefault()}
       onFocus={(e) => {
         onFocusAt(e.currentTarget as Element);
         onEnter(n.parts ? (pick ?? 0) : null);
@@ -998,7 +1002,9 @@ function Socket({
         // Kept here: the page's own keys (space pauses) must not see them.
         const k = n.parts?.length ?? 0;
         const cur = typeof hover === 'number' ? hover : 0;
-        if (e.key === 'Enter' || e.key === ' ') onAdd(k ? cur : null);
+        if ((e.key === 'Enter' || e.key === ' ') && e.repeat) {
+          // A held key adds once.
+        } else if (e.key === 'Enter' || e.key === ' ') onAdd(k ? cur : null);
         else if (e.key === 'Delete' || e.key === 'Backspace') onRemove();
         else if (k && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) onEnter((cur + (e.key === 'ArrowRight' ? 1 : k - 1)) % k);
         else return;

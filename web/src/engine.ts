@@ -1177,7 +1177,7 @@ export interface SagaView {
   /** The year a retirement now comes back online in (null: no retirement possible). */
   back_online_year: number | null;
   /** Each chronicle pin's name and what it opened, keyed `kind:id` (243). */
-  pins: Record<string, { name: string; opened: string }>;
+  pins: Record<string, { name: string; opened: string; effects: EffectGroup[] }>;
   /** The chart's figures now: the Timeline view's live point. */
   chart_now: ChartSample | null;
 }

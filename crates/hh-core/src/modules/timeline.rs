@@ -156,7 +156,7 @@ fn start_timeline(r: &Rules, g: &mut GameState, number: u32, super_timeline: boo
         Timeline { number, day, arrival, strength, earth_tech_made: Fx::ZERO, super_timeline, ..Default::default() };
     super::scouts::timeline_start(r, &mut t);
     if number == 1 {
-        t.chronicle = crate::chronicle::act1_handover(g);
+        t.chronicle = crate::chronicle::act1_handover(g, day + 1);
     }
     g.saga.timeline = Some(t);
     crate::chronicle::timeline_start(r, g);

@@ -275,6 +275,9 @@ fn holds(r: &Rules, g: &GameState, a: &Achievement) -> bool {
         return false;
     }
     let Some((have, need, strict)) = standing(r, g, &a.condition) else { return false };
+    // The check runs before the day's increment, so the day being run counts (as a quest's
+    // `days_survived`): the view's full "365 / 365" bar is earned that day (292).
+    let have = if matches!(a.condition, C::RunDays { .. }) { have + Fx::ONE } else { have };
     let met = if strict { have > need } else { have >= need };
     met && window_open(r, g, &a.condition) && (!a.fixed_program || program_fixed(g))
 }

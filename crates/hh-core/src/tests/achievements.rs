@@ -119,6 +119,22 @@ fn a_fixed_program_entry_needs_a_fixed_run() {
     assert!(g.career.achievements.contains(&a.id));
 }
 
+/// A run-length entry is earned on the day its bar first reads full, never shown "365 / 365"
+/// unearned (292: the check ran before the day's increment and counted a day short).
+#[test]
+fn a_run_length_entry_is_earned_the_day_its_bar_fills() {
+    let r = rules();
+    let mut g = new_game(&r);
+    let a = content().achievements.iter().find(|a| a.fixed_program && a.row == "row1").unwrap();
+    let crate::content::AchievementCondition::RunDays { days } = a.condition else { panic!("row 1's is a run length") };
+    g.run.day = days - 2;
+    r.advance(&mut g, 1);
+    assert!(!g.career.achievements.contains(&a.id), "a day short");
+    r.advance(&mut g, 1);
+    assert_eq!(g.run.day, days, "the bar reads full");
+    assert!(g.career.achievements.contains(&a.id), "and the entry is earned");
+}
+
 #[test]
 fn auto_research_buys_a_flagged_item_once_affordable() {
     let r = rules();

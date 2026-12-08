@@ -76,7 +76,7 @@ function toggles(v: View, r: Reading): boolean {
 
 /** A reading's unit, shown after its number: `%` for a fill, none for an amount or a count. */
 function unit(r: Reading): string {
-  return r.kind === 'percent' || r.kind === 'alert_level' ? '%' : '';
+  return r.kind === 'percent' || r.kind === 'alert_level' || r.kind === 'demand' ? '%' : '';
 }
 
 /** The verb's display label: the view's. */
@@ -95,7 +95,7 @@ function actText(v: View, e: Extract<Entry, { op: 'act' }>): string {
 
 function shown(r: Reading, value: string | null): string {
   if (value === null) return '?';
-  return r.kind === 'percent' ? `${num(value)}%` : num(value, 2);
+  return unit(r) === '%' ? `${num(value)}%` : num(value, 2);
 }
 
 /** A condition as text, display names, never ids: "Energy > 50%". */
@@ -246,7 +246,9 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: str
               ? 'A day (negative: a loss)'
               : c.reading.kind === 'alert_level'
                 ? 'A percent of the alert bar'
-                : 'An amount'
+                : c.reading.kind === 'demand'
+                  ? 'A percent, as Launch Pads shows demand'
+                  : 'An amount'
         }
         // The engine's "500.000000" as 500.
         value={String(Number(c.value))}

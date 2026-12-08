@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { capitalize, num } from '../format';
 import { act, type Store } from '../store';
 import { navShown, PanelLine } from './common';
+import { groupText } from './effectLines';
 import { KIND_NAMES, KindGlyph, KindIcon } from './kindIcons';
 import { retireHoverProps, setRetireHover, useRetireHover, useRetireHoverCleared } from './retireHover';
 import type { Takeover } from './Takeover';
@@ -603,10 +604,11 @@ function HoverCard({ h, d, mode }: { h: Hover; d: TimelineData; mode: ChartMode 
         <dl class="xv-dl">
           <dt>Year</dt>
           <dd>{p.act1 ? 'Act 1' : Math.floor(p.year)}</dd>
-          {p.opened && (
+          {/* What it does: its effect lines, then its prose (292). */}
+          {(p.effects.length > 0 || p.opened) && (
             <>
               <dt>Opened</dt>
-              <dd>{p.opened}</dd>
+              <dd>{[p.effects.map(groupText).join('; '), p.opened].filter(Boolean).join('. ')}</dd>
             </>
           )}
         </dl>

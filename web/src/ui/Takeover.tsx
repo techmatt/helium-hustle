@@ -8,7 +8,7 @@
 
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { dateText, held } from '../format';
+import { calendarDateText, dateText, held, perDay } from '../format';
 import { isFrozen, store, togglePause, type Store } from '../store';
 import { BoredomBar, RateCell } from './common';
 import { Chip } from './icons';
@@ -108,10 +108,16 @@ function StatusStrip({ s }: { s: Store }) {
   const v = s.view;
   return (
     <div class="takeover-strip" data-testid="takeover-strip">
-      <span class="takeover-day">{dateText(v.day, v.days_per_year)}</span>
+      {/* The status bar's date: the calendar's from Act 2 on (292: it read the run's
+          "Year 1, day 32" over a status bar's "2120, day 32"). */}
+      <span class="takeover-day">
+        {v.saga.timeline ? calendarDateText(v.saga.timeline.day, v.saga.start_year, v.saga.days_per_year) : dateText(v.day, v.days_per_year)}
+      </span>
       <span class="takeover-bored" title="Boredom">
         <span class="status-label">Boredom</span>
         <BoredomBar v={v} />
+        {/* Its daily rate, as the status bar shows it (Act 1's plain number, 288). */}
+        {!v.retires_next && <span class="muted" data-testid="strip-boredom-rate"> {perDay(v.resources.find((r) => r.id === 'boredom')?.per_day ?? '0', 2)}</span>}
       </span>
       {STRIP_RESOURCES.flatMap((id) => v.resources.filter((r) => r.id === id && r.visible)).map((r) => (
         <span key={r.id} class="takeover-res" data-strip-res={r.id} title={r.name}>

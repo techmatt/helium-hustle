@@ -78,6 +78,8 @@ pub(super) fn source_label(g: &GameState, source: &str) -> String {
             "projects" => "Projects",
             "growth" => "Daily growth",
             "cap" => "Lost to cap",
+            // An event's grant (292: it showed as a raw "event").
+            "event" => "Events",
             crate::cheat::CHEAT_SOURCE => "Cheat Fountain",
             other => other,
         }

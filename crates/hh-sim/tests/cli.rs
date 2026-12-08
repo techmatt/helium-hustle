@@ -133,16 +133,16 @@ fn grid(cmd: &str, agents: &str, extra: &[&str]) -> Vec<String> {
 /// all. `python scripts/set_pins.py` copies them from the test's `games.jsonl`.
 /// (The handsoff rows play only the author's runs: [`HANDSOFF_PIN`] pins its loadout.)
 const PINNED: &[(&str, u64, &str)] = &[
-    ("random", 1, "c431dcd13799ba43"),
-    ("random", 2, "4ca265b7b9ec0489"),
-    ("greedy", 1, "100f4c08537d74bc"),
-    ("greedy", 2, "d3de96c446965cf0"),
-    ("author", 1, "e6487c9effd1efcc"),
-    ("author", 2, "3181417b39b68764"),
-    ("casual", 1, "51dd6878993712b8"),
-    ("casual", 2, "a3cf52fc83bfe3cf"),
-    ("handsoff", 1, "fcbb7598376cec5f"),
-    ("handsoff", 2, "59290da7183f1bdd"),
+    ("random", 1, "69d496a8a89353f3"),
+    ("random", 2, "0cfe9ea402db9a0b"),
+    ("greedy", 1, "dddcf1cc382b2b55"),
+    ("greedy", 2, "28149e72ac623833"),
+    ("author", 1, "83991dd0c8d406ac"),
+    ("author", 2, "343fb47ffa83e07d"),
+    ("casual", 1, "2a108b6e188f2d8a"),
+    ("casual", 2, "820b0482f7e92512"),
+    ("handsoff", 1, "013e1bde6d911cb8"),
+    ("handsoff", 2, "a4745625792ac4df"),
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run
@@ -305,7 +305,7 @@ fn the_full_view_plays_the_ladders_pinned_games() {
 /// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
 /// run after the one `if` was open in, where the loadout file plays, ships and
 /// buys. A new loadout file moves the pin: `python scripts/set_pins.py` copies it.
-const HANDSOFF_PIN: &str = "3739cd96f94b6e68";
+const HANDSOFF_PIN: &str = "8466456765d0e7a9";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~1-4 s)"]

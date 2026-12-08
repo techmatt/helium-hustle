@@ -71,32 +71,41 @@ pub struct SagaView {
 pub struct PinInfo {
     pub name: String,
     pub opened: String,
+    /// What it does, as the card's effect lines (292: 289 cut the prose to what the lines
+    /// can't say, so `opened` alone said little or nothing).
+    pub effects: Vec<super::effects::EffectGroup>,
 }
 
 /// A pin's name and what it opened, from its log kind and id.
 fn pin_info(kind: &str, id: &str) -> PinInfo {
+    use super::effects as fx_lines;
     let c = crate::content::content();
-    let (name, opened) = match kind {
+    let none = || (id.to_string(), String::new(), Vec::new());
+    let (name, opened, effects) = match kind {
         "earth_tech" => match c.earth_tech_any(id) {
-            Some((_, Some(part))) => (part.name.clone(), part.description.clone()),
-            Some((t, None)) => (t.name.clone(), t.description.clone()),
-            None => (id.to_string(), String::new()),
+            Some((_, Some(part))) => {
+                (part.name.clone(), part.description.clone(), fx_lines::tech(&part.effects, Some(&part.id)))
+            }
+            // A "Pick one" row's pin: its pick has a pin of its own.
+            Some((t, None)) if t.parts.is_some() => (t.name.clone(), String::new(), Vec::new()),
+            Some((t, None)) => (t.name.clone(), t.description.clone(), fx_lines::tech(&t.effects, Some(&t.id))),
+            None => none(),
         },
-        "quest" => c.event(id).map_or((id.to_string(), String::new()), |e| (e.title.clone(), e.goal.clone())),
+        "quest" => c.event(id).map_or_else(none, |e| (e.title.clone(), e.goal.clone(), Vec::new())),
         "research" => {
-            c.research_item(id).map_or((id.to_string(), String::new()), |x| (x.name.clone(), x.description.clone()))
+            c.research_item(id).map_or_else(none, |x| (x.name.clone(), x.description.clone(), fx_lines::research(x)))
         }
-        "project" => c.project(id).map_or((id.to_string(), String::new()), |x| (x.name.clone(), x.description.clone())),
+        "project" => c.project(id).map_or_else(none, |x| (x.name.clone(), x.description.clone(), fx_lines::project(x))),
         "scouts" => {
             // `wave_W_N`: wave W brought N scouts.
             let mut it = id.trim_start_matches("wave_").split('_');
             let w = it.next().unwrap_or("?");
             let n = it.next().unwrap_or("?");
-            (format!("Scout wave {w}"), format!("{n} scout{}", if n == "1" { "" } else { "s" }))
+            (format!("Scout wave {w}"), format!("{n} scout{}", if n == "1" { "" } else { "s" }), Vec::new())
         }
-        _ => (id.to_string(), String::new()),
+        _ => none(),
     };
-    PinInfo { name, opened }
+    PinInfo { name, opened, effects }
 }
 
 /// The timeline records and what each does now.

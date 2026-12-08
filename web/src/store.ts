@@ -612,6 +612,7 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
   store.scenario = game.scenario;
   store.actionCount = game.actions.length;
   let justEnded: View | null = null;
+  let act1End = false;
   // A run retired on the tick a fall came (a forced retirement whose gap stopped on the
   // arrival's eve, 227): the new timeline starts at run 1, but the engine keeps the run's
   // record through the fall, so its summary shows first, the fall after its Continue (234).
@@ -622,6 +623,7 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
     // (its retirement slide), so no run summary: the ended run's last day is told first
     // (the Telescope's payoff), then the scene; its pages hold the clock (`openStory`).
     justEnded = endedState ? engine.view(endedState) : null;
+    act1End = true;
     playlog.log('retirement', { ended: v.last_run.run, forced: v.last_run.forced, days: v.last_run.days, act1_end: true });
     checkpoint();
     save();
@@ -681,6 +683,13 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
   if (reset) baselineRead(v);
   if (ended) tell(ended, story);
   tell(v, story);
+  if (act1End && !pilotRunning()) {
+    // A new run starts at 1x after a retirement (Matt, 117), Act 1's end too (292: the
+    // scene's last page played Act 2's first run on at Act 1's speed).
+    resumeSpeed = 1;
+    if (store.storyPages.length > 0) speedBeforeStory = 1;
+    else setSpeed(1);
+  }
   emit();
 }
 

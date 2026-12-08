@@ -428,6 +428,12 @@ pub fn unmet(list: &[String], setup: &CortexSetup) -> Vec<String> {
     out
 }
 
+/// The entry of `list` the next point goes to, as `fill` picks it: the first `setup`
+/// doesn't hold and could take with a point (292: the plan chip named a stuck entry).
+pub fn next_take(g: &GameState, list: &[String], setup: &CortexSetup) -> Option<String> {
+    unmet(list, setup).into_iter().find(|e| can_take(g, setup, e, 1))
+}
+
 /// Whether `setup` can take entry `e` as its node's next rank (or learn its Theorem) with
 /// `free` points: below full rank, open, a valid part matching any rank held (a split), the
 /// Axioms free (a Theorem).

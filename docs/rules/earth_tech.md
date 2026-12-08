@@ -27,7 +27,8 @@ day's last step (`timeline::tick`, before the calendar moves):
 - **Passive:** every open passive track gains `passive_per_day`. Every point a track gains
   (passive, Focus, Active, a grant, the gap) is × its Cortex gain key (`society_gain_mult`
   and its peers, `earth_tech::gain_mult`; [cortex.md](cortex.md), *Effects*) and ×
-  `earth_tech_gain_mult` (Rationalist's rank-10 passive, [ideology.md](ideology.md)).
+  `earth_tech_gain_mult` (Rationalist's rank-10 passive, [ideology.md](ideology.md); Second
+  Wave Broken, [achievements.md](achievements.md)).
 - **Focus:** while a passive track is ticked ("checked"), each open passive track gives up
   `focus_share` of its passive, pooled and split evenly across the checked open passive
   tracks (a ticked Fringe takes none of it). `focus_share`

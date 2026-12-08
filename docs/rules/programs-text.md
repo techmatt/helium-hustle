@@ -32,5 +32,5 @@ statement is red (a comment goes on its own line). **Aliases:** an id for a name
 a percent, `20` an amount), `free processors`, `free land`, `idle pads`, `<resource> per day`,
 `days since a purchase`, `<building> owned` (or `owned <building>`), `run day` (or `day`),
 `year`, `years to the arrival` (or `years to arrival`), `alert level` (a percent, its `%`
-optional), `<axis> rank` (`humanist rank`), `<good> demand`, `speculators`. A count with `%` is
+optional), `<axis> rank` (`humanist rank`), `<good> demand` (a percent, its `%` optional), `speculators`. A count with `%` is
 red. `research cheapest` reads as the cheapest-on-sale target.

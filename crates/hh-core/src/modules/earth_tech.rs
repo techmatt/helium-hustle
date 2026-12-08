@@ -135,7 +135,8 @@ pub fn rationalist_active(r: &Rules, rank: i64) -> Fx {
 }
 
 /// A track's gain multiplier: the talents' `<track>_gain_mult` (1 for a track none names)
-/// times `earth_tech_gain_mult` (283: Rationalist's rank-10 passive, every track).
+/// times `earth_tech_gain_mult` (283: Rationalist's rank-10 passive; 290: Second Wave
+/// Broken; every track).
 /// Every point the track gets is × this ([`grow`]).
 pub fn gain_mult(r: &Rules, g: &GameState, track: &str) -> Fx {
     let all = crate::modifiers::modifier(r, g, "earth_tech_gain_mult");

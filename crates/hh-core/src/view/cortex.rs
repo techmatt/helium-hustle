@@ -272,7 +272,8 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
         spendable: cortex::spendable(r, g),
         auto: g.career.cortex_auto.as_ref().map(|l| {
             let left = cortex::unmet(l, setup);
-            AutoView { waiting: left.len() as u32, next: left.first().map(|e| cortex::talent_name(e)) }
+            let next = cortex::next_take(g, l, setup);
+            AutoView { waiting: left.len() as u32, next: next.as_deref().map(cortex::talent_name) }
         }),
         next_cost: pts.next_cost,
         next_progress: (insight - pts.reached).max(Fx::ZERO),

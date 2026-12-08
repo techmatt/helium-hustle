@@ -34,7 +34,7 @@ per day and Days since a purchase is a draft (290, [../rulings/programs.md](../r
 | `years_to_arrival` | Calendar years to the swarm's arrival, a fraction (days ÷ `days_per_year`), 0 once it has come; nothing before the calendar. | |
 | `alert_level` | The alert level as a percent of its bar (`scouts::fill` × 100); nothing before the calendar. | |
 | `ideology_rank` (`axis`) | The axis's rank (`ideology::rank`), negative below 0. | an unknown axis |
-| `demand` (`good`) | The good's demand; nothing unless Market Awareness shows demand (`research::reveals_demand`). | a good not traded |
+| `demand` (`good`) | The good's demand as a percent, as Launch Pads shows it (demand × 100); nothing unless Market Awareness shows demand (`research::reveals_demand`). | a good not traded |
 | `speculators` | Speculators present (`attention::count`). | |
 
 A capped resource (and boredom) is one entry of the editor's list with a **unit toggle**: its

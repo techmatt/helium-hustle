@@ -743,13 +743,18 @@ fn telemetry_reads_the_new_gauges() {
         "if years to the arrival < 5",
         "if alert level > 50%",
         "if humanist rank >= 2",
-        "if helium-3 demand > 0.5",
+        "if helium-3 demand > 50%",
         "if speculators > 1",
         "research cheapest",
     ] {
         let op = parse_op(line).unwrap_or_else(|e| panic!("{line}: {e}"));
         assert_eq!(op_text(&op), line, "reads back as written");
     }
+    // Demand is a percent, as Launch Pads shows it, its `%` optional (292).
+    assert_eq!(op_text(&parse_op("if helium-3 demand > 50").unwrap()), "if helium-3 demand > 50%");
+    g.run.research.insert("market_awareness".into());
+    let demand = g.run.markets.get("he3").expect("helium-3 is traded").demand;
+    assert_eq!(read(&g, Reading::Demand { good: "he3".into() }), Some(demand.mul_int(100)), "the panel's percent");
 }
 
 /// `research cheapest` (290): the cheapest research on sale in science, ties in content

@@ -103,7 +103,7 @@ export function Stats({ s }: { s: Store }) {
             ['Shipments (finished runs)', c.lifetime_shipments],
             ['Buildings built (finished runs)', c.lifetime_buildings_built],
             ['Research completed (finished runs)', c.lifetime_research_completed],
-            ['Longest run (finished runs)', `${num(c.best_run_days)} days`],
+            ['Longest run (finished runs)', `${num(c.best_run_days)} ${c.best_run_days === 1 ? 'day' : 'days'}`],
             ['Best run credits (finished runs)', num(c.best_run_credits)],
             ['Best run shipments (finished runs)', c.best_run_shipments],
             ['Peak energy production (finished runs)', perDay(c.peak_power)],

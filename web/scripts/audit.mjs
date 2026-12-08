@@ -228,10 +228,17 @@ export const AUDIT = `(() => {
     range.selectNodeContents(name);
     for (const r of range.getClientRects()) if (r.width && a.left < r.right - 0.5 && a.right > r.left + 0.5 && a.top < r.bottom - 0.5 && a.bottom > r.top + 0.5) { out.push({ kind: 'hidden', what: 'a dot over the tile name: ' + label(d.parentElement) }); break; }
   }
+  // A takeover's strip dated unlike the status bar under it (292: "Year 1, day 32" over
+  // "2120, day 32").
+  const stripDay = document.querySelector('.takeover-day');
+  const barDay = document.getElementById('day');
+  if (stripDay && barDay && shown(stripDay) && stripDay.textContent.trim() !== barDay.textContent.trim())
+    out.push({ kind: 'text', what: 'the takeover strip dated "' + stripDay.textContent.trim() + '", the status bar "' + barDay.textContent.trim() + '"' });
   // A signed number colored against its sign: a "−3" in green, a "+3" in red.
   for (const el of document.querySelectorAll('.pos, .neg')) {
-    // Boredom rising is bad news: its rate reads red by design.
-    if (!shown(el) || el.children.length || el.closest('[data-res="boredom"], [data-breakdown="boredom"]')) continue;
+    // Boredom rising is bad news: its rate reads red by design. An effect line's item is
+    // colored by whether it helps the player (289: "−30% Ideology fade" green), not its sign.
+    if (!shown(el) || el.children.length || el.closest('[data-res="boredom"], [data-breakdown="boredom"], .effect-item')) continue;
     const t = el.textContent.trim();
     if ((el.classList.contains('pos') && /^[−-]\\d/.test(t)) || (el.classList.contains('neg') && /^\\+\\d/.test(t)))
       out.push({ kind: 'text', what: 'number colored against its sign: ' + label(el) + ' (' + el.className + ')' });

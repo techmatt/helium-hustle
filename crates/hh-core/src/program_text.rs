@@ -72,7 +72,11 @@ fn reading_text(r: &Reading) -> String {
 }
 
 fn clause_text(c: &Clause) -> String {
-    let pct = if matches!(c.reading, Reading::Percent { .. } | Reading::AlertLevel) { "%" } else { "" };
+    let pct = if matches!(c.reading, Reading::Percent { .. } | Reading::AlertLevel | Reading::Demand { .. }) {
+        "%"
+    } else {
+        ""
+    };
     format!("{} {} {}{pct}", reading_text(&c.reading), c.cmp.symbol(), number(c.value))
 }
 
@@ -288,6 +292,8 @@ fn clause(words: &[&str]) -> Result<Clause, String> {
         Some((_, r)) => r.clone(),
         None if what.is_empty() => return Err(format!("no reading before {}", words[at])),
         None => match named_reading(&what) {
+            // A good's demand is a percent, its `%` optional (292).
+            Some(Ok(r @ Reading::Demand { .. })) => r,
             Some(_) if pct => return Err(format!("{what} is not a percent")),
             Some(r) => r?,
             None if pct => Reading::Percent { resource: resource(&what)? },

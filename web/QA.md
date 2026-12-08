@@ -50,7 +50,12 @@ Per pass:
   `paths.mjs` (Earth Tech maxed by a grant, ~1 min a width), `battle.mjs` (a lost wave and a
   near-even one, the summary read, a reload, ~2 min), `round2.mjs` (Sandbox, over-cap cards,
   every Cortex tip, ~1 min). Each takes `HH_WIDTH`; `battle.mjs`, `paths.mjs` and
-  `round2.mjs` `HH_THEME` too. 252's own copies no longer reach Act 2.
+  `round2.mjs` `HH_THEME` too. 252's own copies no longer reach Act 2. 292's
+  `experiments/results/292_bug_hunt/hunt.mjs` (`HH_WIDTH`, `HH_THEME`, `HH_ONLY` steps A-E,
+  ~2 min) drives what 288-290 added: Act 1's end from the Telescope's checkpoint and the
+  Timeline view's run 2, Earth Tech's popup on a row reached by cheat, the Cortex (talents, a
+  saved setup, respec, load, a retirement, a reload, every tip), Ideologies and Achievements
+  with cheats on and off, and the new program readings in Text mode.
 - **At run 1's end and in every debug scenario** (each played, its panels audited): every
   breakdown opened; scenario-specific probes (`late_unlocks`: a pad's good switched, Recent
   Activity's unread count, an Events popup; `everything`: the takeovers, a program in every

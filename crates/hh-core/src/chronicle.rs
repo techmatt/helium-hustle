@@ -110,10 +110,20 @@ pub fn run_end(r: &Rules, g: &mut GameState, why: &str) {
 }
 
 /// The reveal, before timeline 1 is in place: Act 1's runs and pins for its chronicle,
-/// Act 1's length its days so far.
-pub fn act1_handover(g: &mut GameState) -> Chronicle {
-    let act1_days = now(g).day;
+/// Act 1's length its days so far. Act 1's end (288) opened the next run's mark before
+/// the calendar: that run starts on the day its day 0 reads (`day`, timeline 1's first,
+/// 2120's day 1: the day before would date it 2119), and Act 1 ends where its one run did,
+/// the unseen gap not drawn in Act 1's band (292).
+pub fn act1_handover(g: &mut GameState, day: u64) -> Chronicle {
+    let mut act1_days = now(g).day;
     let mut c = std::mem::take(&mut g.career.act1);
+    let fresh = g.run.day == 0;
+    if let Some(m) = c.runs.last_mut().filter(|m| fresh && m.end.is_none() && m.start.act1) {
+        m.start = When { day, act1: false };
+        if let Some(end) = c.runs.iter().rev().find_map(|m| m.end) {
+            act1_days = end.day;
+        }
+    }
     c.act1_days = act1_days.max(1);
     c
 }
