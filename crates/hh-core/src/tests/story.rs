@@ -576,6 +576,9 @@ fn the_telescope_retires_act_1s_run_into_2120() {
     // that retired Act 1's run), and only then.
     let told = |g: &GameState| r.view(g).project_done.iter().any(|p| p.id == "deep_space_telescope");
     assert!(told(&g), "the Telescope's card on the new run's day 0");
+    // What the first retirement opens is there on Act 2's first day (297: a day late).
+    assert!(g.run.enabled_panels.contains("retirement") && g.run.enabled_panels.contains("projects"));
+    assert!(r.view(&g).nav.iter().any(|t| t.id == "retirement" && t.visible), "the Retirement tile on day 0");
     let last = g.career.last_run.as_ref().unwrap();
     assert!(last.act1_end && last.forced);
     assert_eq!(g.career.log.iter().rev().find(|l| l.kind != "timeline").unwrap().kind, "act1_end");
@@ -675,7 +678,7 @@ fn one_text_per_purpose() {
     let v = r.view(&g);
     let p5 = v.event_texts.iter().find(|s| s.id == "boredom_phase_5").unwrap();
     assert_eq!(p5.effect, c.message("boredom_growth"));
-    assert!(p5.effect.contains("{rate}") && p5.summary.is_empty());
+    assert!(p5.effect.contains("{rate}") && !p5.summary.contains("{rate}"));
     g.career.completed_quests.insert("qbig_launch".into());
     // Its trigger (the speculators seen, beside 1.5 Trade) lists it on Story.
     g.career.flags.insert("speculators_seen".into());

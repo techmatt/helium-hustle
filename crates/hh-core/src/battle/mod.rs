@@ -1,7 +1,7 @@
 //! The Act 2 space battle (209): a pure, seeded function of the starting fleet. The game's
 //! rules play it (232): each of the arrival's waves is one battle of one wave (the
 //! `arrival` module), whose start the timeline records and the view replays; the
-//! cheats-only mock (through hh-wasm) and `hh-sim battle` play every wave in turn. The
+//! cheats-only mock (through hh-wasm) plays every wave in turn. The
 //! game's rules also read its config's rows ([`shipped`]): the scouts and Earth's warships
 //! of the calendar's scout fight (225, the `scouts` module, at a day's coarse step:
 //! [`coarse_hit`]). Spec: docs/ui/battle.md.

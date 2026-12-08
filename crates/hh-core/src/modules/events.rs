@@ -405,6 +405,20 @@ pub fn check(r: &Rules, g: &mut GameState) {
     }
     // One-off events before side quests, so a flag one sets starts a side
     // quest the same day.
+    fire_one_offs(r, g);
+    // Side quests: each completes once a career, once triggered and its
+    // condition holds, beside the chain (it never waits on them).
+    for e in content().events.iter().filter(|e| e.is_side()) {
+        if !g.career.completed_quests.contains(&e.id) && triggered(g, e) && holds(r, g, &e.id, &e.condition) {
+            complete(g, e);
+        }
+    }
+}
+
+/// Each one-off event not yet fired this run fires if triggered and its condition holds
+/// ([`check`]'s middle step; also Act 1's end, so what its retirement opens is there on
+/// Act 2's first day, 297).
+pub fn fire_one_offs(r: &Rules, g: &mut GameState) {
     for e in content().events.iter().filter(|e| e.is_one_off()) {
         let done = one_off_done(g, e);
         if !done && triggered(g, e) && holds(r, g, &e.id, &e.condition) {
@@ -412,13 +426,6 @@ pub fn check(r: &Rules, g: &mut GameState) {
             if !e.silent {
                 g.activity("event", &e.id, None, None);
             }
-        }
-    }
-    // Side quests: each completes once a career, once triggered and its
-    // condition holds, beside the chain (it never waits on them).
-    for e in content().events.iter().filter(|e| e.is_side()) {
-        if !g.career.completed_quests.contains(&e.id) && triggered(g, e) && holds(r, g, &e.id, &e.condition) {
-            complete(g, e);
         }
     }
 }

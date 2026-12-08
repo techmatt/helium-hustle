@@ -226,6 +226,11 @@ pub fn retire_as(r: &Rules, g: &mut GameState, ending: Ending) {
         a.day = 0;
     }
     g.run.activity.splice(0..0, gap_lines);
+    if ending == Ending::Act1End {
+        // What Act 1's retirement opens (the Retirement and Projects tiles, `first_retirement`)
+        // is there on Act 2's first day, not after it (297).
+        super::events::fire_one_offs(r, g);
+    }
 }
 
 /// What the next run would start with if this one retired now: the career as a

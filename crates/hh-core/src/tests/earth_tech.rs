@@ -470,8 +470,8 @@ fn fringes_branch_project_grows_fringe_every_day() {
     assert_eq!(pts(&g, "fringe") - f1, per, "and in a retirement's gap");
 }
 
-/// 252: a pad's "would pay" is what the launch pays, Fringe Dividends' ×1.1 included; the
-/// launch's worth before it (`payout`) is what a best launch counts.
+/// 252: a pad's "would pay" is what the launch pays, Fringe Dividends' ×1.1 included; 297:
+/// a best launch and trade credits count that pay too, not the worth before it (`payout`).
 #[test]
 fn a_pads_pays_is_what_its_launch_pays_with_fringe_dividends() {
     use super::support::own;
@@ -492,9 +492,13 @@ fn a_pads_pays_is_what_its_launch_pays_with_fringe_dividends() {
     let (payout, pays) = (pad.payout, pad.pays);
     assert!(pays > payout, "{pays} > {payout}");
     let before = g.amount("credits");
+    let trade = g.run.stats.trade_credits;
     r.apply(&mut g, &Action::Launch { pad: 0 }).unwrap();
     assert_eq!(g.amount("credits") - before, pays);
-    assert_eq!(g.run.stats.best_launch, payout);
+    assert_eq!(g.run.stats.best_launch, pays);
+    assert_eq!(g.run.stats.trade_credits - trade, pays);
+    let line = g.run.activity.iter().rev().find(|a| a.kind == "shipment").map(|a| a.amount);
+    assert_eq!(line, Some(Some(pays)), "the feed's line: the credits paid");
 }
 
 /// The capstones (248): each track's last row. Industry's raises Earth's production; Society's,

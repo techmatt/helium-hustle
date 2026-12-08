@@ -79,6 +79,6 @@ demand, a brownout's unmet demand counted, before the cap's cut (`interpreter::n
 **`research cheapest`** (290, opened by Process Telemetry with the readings; locked before
 it): the `research` verb's target `cheapest` buys the cheapest research on sale now
 (`research::cheapest`): with the Research panel open, an item shown, not bought this run, its
-prerequisite held and its other costs (`also`) all on hand, the least science price first,
+prerequisite held, the least science price first,
 content order breaking ties. It fails as `research <item>` does when the science is short,
 and is done when nothing is on sale.

@@ -2,9 +2,10 @@
 // active modifiers. Shows what the view has.
 
 import type { View } from '../engine';
-import { dateText, mult, num, perDay } from '../format';
+import { mult, num, perDay, runDateText } from '../format';
 import type { Store } from '../store';
 import { Breakdown, PanelLine, ResChip, Rows, Section, name, panelText } from './common';
+import { EffectGroups } from './effectLines';
 
 /** Stats' Boredom section: this run's boredom by source (the view's, signed, totalling the
  * current boredom), then the per-day sources, last day and rolling average. */
@@ -61,11 +62,10 @@ function BoredomStats({ v }: { v: View }) {
 export function Stats({ s }: { s: Store }) {
   const v = s.view;
   const c = v.career;
-  const mods = Object.entries(v.modifiers).filter(([, x]) => Number(x) !== 1);
   return (
     <div class="panel" data-panel="stats">
       <h2>Stats</h2>
-      <Section title={`This run (run ${v.run}, ${dateText(v.day, v.days_per_year)})`}>
+      <Section title={`This run (run ${v.run}, ${runDateText(v, v.day)})`}>
         <Rows
           rows={[
             ['Credits earned', num(v.run_stats.credits_earned)],
@@ -103,23 +103,26 @@ export function Stats({ s }: { s: Store }) {
             ['Shipments (finished runs)', c.lifetime_shipments],
             ['Buildings built (finished runs)', c.lifetime_buildings_built],
             ['Research completed (finished runs)', c.lifetime_research_completed],
-            ['Longest run (finished runs)', `${num(c.best_run_days)} ${c.best_run_days === 1 ? 'day' : 'days'}`],
-            ['Best run credits (finished runs)', num(c.best_run_credits)],
-            ['Best run shipments (finished runs)', c.best_run_shipments],
-            ['Peak energy production (finished runs)', perDay(c.peak_power)],
+            // Act 1's run sets no record (288): the bests are Act 2's runs (297); best run
+            // credits starts at a floor Act 1's end sets (`act1_best_run_credits`).
+            ['Longest run (Act 2 runs)', `${num(c.best_run_days)} ${c.best_run_days === 1 ? 'day' : 'days'}`],
+            ['Best run credits (Act 2 runs, or Act 1\'s floor)', num(c.best_run_credits)],
+            ['Best run shipments (Act 2 runs)', c.best_run_shipments],
+            ['Peak energy production (Act 2 runs)', perDay(c.peak_power)],
           ]}
         />
       </Section>
       <Section title="Active modifiers">
-        {mods.length === 0 ? (
+        {v.active_modifiers.length === 0 ? (
           <p class="muted">
             <PanelLine id="stats.modifiers_empty" />
           </p>
         ) : (
-          <Rows rows={mods.map(([k, x]) => [k.replace(/_/g, ' '), mult(x)])} />
+          // In display names (297: the keys showed).
+          <EffectGroups v={v} groups={v.active_modifiers} />
         )}
         {v.overclocks.length > 0 && (
-          <Rows rows={v.overclocks.map((o, i) => [`Overclock ${i + 1}: ${o.target}`, `+${num(Number(o.bonus) * 100)}% through ${dateText(o.until_day - 1, v.days_per_year)}`])} />
+          <Rows rows={v.overclocks.map((o) => [o.name, `+${num(Number(o.bonus) * 100)}% through ${runDateText(v, o.until_day - 1)}`])} />
         )}
         <h4>Project rewards</h4>
         {v.live_rewards.length === 0 ? (

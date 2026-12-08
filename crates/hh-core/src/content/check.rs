@@ -136,10 +136,6 @@ impl Content {
         for r in &self.research {
             let w = format!("research {:?}", r.id);
             need(r.requires.as_deref().is_none_or(research), format!("{w}: bad requires"));
-            need(
-                r.also.len() <= 2 && r.also.iter().all(|(k, v)| res(k) && k != "science" && *v > Fx::ZERO),
-                format!("{w}: also: at most two other resources, positive, not science"),
-            );
             need(r.visible_when.ids_ok(self), format!("{w}: bad visible_when"));
             need(r.reveal_when.ids_ok(self), format!("{w}: bad reveal_when"));
             if let Some(ResearchEffect::All { effects }) = &r.effect {

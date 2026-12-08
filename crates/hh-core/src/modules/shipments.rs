@@ -297,12 +297,14 @@ pub fn launch(r: &Rules, g: &mut GameState, i: usize) {
 }
 
 /// A launch's pay and its marks, a pad's or the Mass Driver's (`src`, the credits' flow
-/// source): pays [`pay`], counts a shipment for the run and (270) the timeline, weighted by
+/// source): pays [`pay`] (into `produce`, which applies the credit factor), counts a shipment for the run and (270) the timeline, weighted by
 /// how full it was against `cap` (at most 1; not in Sandbox, which counts nothing toward the
 /// timeline: cheats.md, *Sandbox*), raises the run's bests, saturates the good's demand and
-/// checks the shipment achievements.
+/// checks the shipment achievements. Every mark reads the credits paid: the pay times the
+/// credit factor (the credit record, Fringe Dividends; 297), taken before they land.
 fn record_launch(r: &Rules, g: &mut GameState, src: &str, good: &str, cargo: Fx, cap: Fx) {
     let pay = pay(r, g, good, cargo);
+    let paid = pay * super::attention::credit_factor(r, g);
     let demand = g.run.markets.get(good).map_or(Fx::ZERO, |m| m.demand);
     super::attention::produce(r, g, src, CREDITS, pay);
     g.run.stats.shipments += 1;
@@ -310,8 +312,8 @@ fn record_launch(r: &Rules, g: &mut GameState, src: &str, good: &str, cargo: Fx,
     if let Some(t) = g.counted_timeline() {
         t.launches = t.launches.saturating_add(full);
     }
-    g.run.stats.best_launch = g.run.stats.best_launch.max(pay);
-    g.run.stats.trade_credits = g.run.stats.trade_credits.saturating_add(pay);
+    g.run.stats.best_launch = g.run.stats.best_launch.max(paid);
+    g.run.stats.trade_credits = g.run.stats.trade_credits.saturating_add(paid);
     let best = g.run.stats.best_cargo.entry(good.to_string()).or_insert(Fx::ZERO);
     *best = (*best).max(cargo);
     let sent = g.run.stats.shipped.entry(good.to_string()).or_insert(Fx::ZERO);
@@ -321,9 +323,9 @@ fn record_launch(r: &Rules, g: &mut GameState, src: &str, good: &str, cargo: Fx,
     if src == MASS_DRIVER {
         g.run.stats.driver_cargo = g.run.stats.driver_cargo.saturating_add(cargo);
     }
-    g.activity("shipment", good, Some(pay), Some(cargo));
-    super::demand::on_launch(r, g, good, pay);
-    super::achievements::on_shipment(r, g, pay, demand);
+    g.activity("shipment", good, Some(paid), Some(cargo));
+    super::demand::on_launch(r, g, good, paid);
+    super::achievements::on_shipment(r, g, paid, demand);
 }
 
 /// Energy one Mass Driver launch draws now: `driver_energy` × `driver_energy_mult` (271).

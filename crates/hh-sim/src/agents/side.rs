@@ -181,7 +181,7 @@ impl Side {
                 }
                 Want::Launch(want) => {
                     if let Some((i, pad)) = v.pads.iter().enumerate().next_back() {
-                        if pad.cargo >= pad.capacity && pad.payout < *want {
+                        if pad.cargo >= pad.capacity && pad.pays < *want {
                             hold.insert(i as u32);
                         }
                     }
@@ -316,13 +316,13 @@ fn use_command(p: &mut Player, group: &[String]) -> String {
     }
 }
 
-/// One launch paying `want` credits (207): any pad whose payout reaches it now is launched;
+/// One launch paying `want` credits (207): any pad whose pay reaches it now is launched;
 /// else the last pad carries the good worth most a unit at demand 1 (the config's base
 /// values) of those the base has or makes, and [`Side::hold`] keeps it full until its
-/// payout reaches `want`.
+/// pay reaches `want` (`pays`: the credits paid, as a best launch counts them, 297).
 fn big_launch(p: &mut Player, want: hh_core::Fx) -> String {
     let v = p.view();
-    if let Some(i) = v.pads.iter().position(|x| x.can_launch && x.payout >= want) {
+    if let Some(i) = v.pads.iter().position(|x| x.can_launch && x.pays >= want) {
         return match p.apply(&Action::Launch { pad: i as u32 }) {
             Ok(()) => format!("launched pad {i}"),
             Err(e) => format!("pad {i}: {e}"),
@@ -346,7 +346,7 @@ fn big_launch(p: &mut Player, want: hh_core::Fx) -> String {
         pad.good.as_deref().unwrap_or("-"),
         pad.cargo.floor_int(),
         pad.capacity.floor_int(),
-        pad.payout.floor_int()
+        pad.pays.floor_int()
     )
 }
 

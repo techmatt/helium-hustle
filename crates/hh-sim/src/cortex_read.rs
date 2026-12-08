@@ -104,9 +104,6 @@ fn rule_numbers(r: &Rules, g: &GameState) -> Numbers {
     let mut science = Fx::ZERO;
     for item in &c.research {
         science = science.saturating_add(research::price(r, g, item));
-        for v in research::also(r, g, item).values() {
-            science = science.saturating_add(*v);
-        }
     }
     put(&mut m, "research costs (all items)", science);
     for res in ["titanium", "science"] {

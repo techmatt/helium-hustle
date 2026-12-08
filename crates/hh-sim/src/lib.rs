@@ -53,7 +53,7 @@ pub const USAGE: &str = "usage:
   hh-sim scenarios                                 the embedded scenarios (docs/scenarios.md): name and description
   hh-sim gates                                     what each quest opens (unlocks, requires, research shown, projects, Earth techs)
   hh-sim golden
-  hh-sim battle play|fleet|sweep|arrival ...        the space battle (209, hh-core's `battle`): `hh-sim battle help` for its options
+  hh-sim battle fleet|arrival ...                   the space battle (209, hh-core's `battle`): `hh-sim battle help` for its options
   hh-sim timelines [--seed S] [--timelines N] [--player P] [options]   a career through N timelines (216): `hh-sim timelines help`
   hh-sim handsfree [--programs DIR] [--seeds A,B] [--timelines N]   the hands-free benchmark (294): `hh-sim handsfree help`
   hh-sim late-row --row ROW --building B [options]   a late Earth Tech row's building from a timeline's start, buying against barring (277): `hh-sim late-row help`

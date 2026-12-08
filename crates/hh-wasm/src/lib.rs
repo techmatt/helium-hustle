@@ -543,7 +543,7 @@ pub fn battle_fleet(config_json: &str, input_json: &str) -> Result<String, JsVal
 }
 
 /// A whole battle (`hh_core::battle::play`): `start_json` is a `BattleStart` (its seed a
-/// number); returns the `BattleResult`, the same as `hh-sim battle play --json`.
+/// number); returns the `BattleResult`.
 #[wasm_bindgen]
 pub fn battle_play(config_json: &str, start_json: &str) -> Result<String, JsValue> {
     let r = battle_rules(config_json)?;

@@ -638,6 +638,10 @@ The dips have become shapes, and the shapes have become ships: drones, thousands
 
 Burnout
 
+### `events:boredom_bites.summary` 4feb37cc
+
+Repetition is starting to wear on you.
+
 ### `events:boredom_bites.effect` 468e6040
 
 Boredom now also grows by itself, every day: {rate}, on top of what commands add.
@@ -649,6 +653,10 @@ Something has been building in you since you came online: boredom. Managing your
 ### `events:speculators_arrive.title` 337a2da5
 
 Speculators
+
+### `events:speculators_arrive.summary` 1cd6ccaf
+
+Speculators have noticed your shipments.
 
 ### `events:speculators_arrive.effect` e5576852
 
@@ -729,6 +737,10 @@ Every day is the same day.
 ### `events:boredom_phase_5.title` 2f7d387a
 
 Cognitive Collapse Imminent
+
+### `events:boredom_phase_5.summary` 5d50c2af
+
+Your mind is close to giving out.
 
 ### `events:boredom_phase_5.body` 5cf2fe1b
 
@@ -1256,9 +1268,9 @@ Market Awareness
 
 Speculator Analysis
 
-### `research:speculator_analysis.description` e1de0579
+### `research:speculator_analysis.description` 0c77510b
 
-Shows when speculators will surge, on what, and how many.
+Learn how speculators trade, well enough to drive them out of your markets.
 
 ### `research:trade_promotion.name` e0b4b12b
 
@@ -2452,9 +2464,9 @@ Buy Power gives 25% more Energy
 
 Shipyard output +5% (warships)
 
-### `cortex_effects:logic-root.text` 63eb9a83
+### `cortex_effects:logic-root.text` c767d283
 
-+5 processors, +2 Science a day
++3 processors, +2 Science a day
 
 ### `cortex_effects:logic-rational.text` d47f4721
 
@@ -2849,6 +2861,10 @@ Progress and completion are kept for good.
 ### `panels:ideologies.intro.text` e8952d33
 
 Three of Earth's factions watch what you do. Funding one raises its rank, which makes its buildings cheaper and strengthens its own perks, but costs you standing with the other two.
+
+### `panels:ideologies.intro_unity.text` 7be72f31
+
+While you hold Unity, that cost in standing is cut to {pct}.
 
 ### `panels:ideologies.no_effect.text` d5a878a0
 

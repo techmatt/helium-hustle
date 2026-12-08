@@ -155,8 +155,13 @@ export function Project({ v, p, fresh }: { v: View; p: ProjectView; fresh: Set<s
                 ? 'Not funded'
                 : p.days_to_done !== null
                 ? `Done in ${p.days_to_done} ${p.days_to_done === 1 ? 'day' : 'days'}`
-                : Object.keys(p.costs).every((res) => Number(p.rates[res] ?? '0') > 0 || Number(p.progress[res] ?? '0') >= Number(p.costs[res]))
-                  ? 'Stalled: the stock is supplying nothing of a cost'
+                : p.starved
+                  ? (
+                      // 297: the resource the stock supplies none of, by name.
+                      <>
+                        Stalled: no <ResChip v={v} id={p.starved} /> {name(v, p.starved)} coming in
+                      </>
+                    )
                   : 'Not every cost is funded'}
             </p>
           )}

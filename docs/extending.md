@@ -3,7 +3,7 @@
 What a new piece of the engine touches, so nothing is missed: each list names the files
 and the functions in them. Paths are under `crates/hh-core/src/` unless named otherwise;
 `hh-sim`'s are under `crates/hh-sim/src/`, the web's under `web/src/`. A rules change
-also follows README, *Rules changes* (the golden game, `RULES_REVISION`).
+also follows [rules-changes.md](rules-changes.md) (the golden game, `RULES_REVISION`).
 
 **A new module** touches its `modules/<id>.rs`, `modules/mod.rs` (`mod`, `REGISTRY`, `Params`), `rules.rs` (`Rules::tick`, its place in
 the day), `configs/baseline.json`, `docs/rules/README.md` (*Modules*, *The day*) and a

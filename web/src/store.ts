@@ -630,7 +630,11 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
     // Act 1's end (288): the Telescope's completion retired the run. The act scene tells it
     // (its retirement slide), so no run summary: the ended run's last day is told first
     // (the Telescope's payoff), then the scene; its pages hold the clock (`openStory`).
-    justEnded = endedState ? engine.view(endedState) : null;
+    // Behind them the screen keeps the ended run's last day, as a run summary does (297:
+    // the wiped base of 2120, Run 2 showed); `storyDone` lets the new run show.
+    backdropState = endedState;
+    store.backdrop = endedState ? engine.view(endedState) : null;
+    justEnded = store.backdrop;
     act1End = true;
     playlog.log('retirement', { ended: v.last_run.run, forced: v.last_run.forced, days: v.last_run.days, act1_end: true });
     checkpoint();
@@ -691,6 +695,12 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
   if (reset) baselineRead(v);
   if (ended) tell(ended, story);
   tell(v, story);
+  if (act1End && store.storyPages.length === 0) {
+    // No page queued (the autopilot tells none): nothing for the ended run to stand behind,
+    // and `storyDone`, which would clear it, never comes.
+    backdropState = null;
+    store.backdrop = null;
+  }
   if (act1End && !pilotRunning()) {
     // A new run starts at 1x after a retirement (Matt, 117), Act 1's end too (292: the
     // scene's last page played Act 2's first run on at Act 1's speed).
@@ -846,7 +856,7 @@ function currentSave(): Save {
     fall: store.fall,
     wave: store.wave,
     summaryBase: store.summaryBase,
-    backdrop: ((store.summary || store.fall) && backdropState) || null,
+    backdrop: ((store.summary || store.fall || store.storyPages.length > 0) && backdropState) || null,
     resumeSpeed,
     storyPages: store.storyPages,
     seenPopups: [...told.seenPopups],
@@ -1014,10 +1024,21 @@ export function newCareer(): void {
     setNotice(ANOTHER_TAB);
     return;
   }
-  const words = crypto.getRandomValues(new Uint32Array(2));
-  const seed = ((BigInt(words[0]) << 32n) | BigInt(words[1])).toString();
-  newGame(seed, null, 'new career');
+  newGame(randomSeed(), null, 'new career');
   setNotice(null);
+}
+
+/** A random game seed (the engine's u64, as text). */
+function randomSeed(): string {
+  const words = crypto.getRandomValues(new Uint32Array(2));
+  return ((BigInt(words[0]) << 32n) | BigInt(words[1])).toString();
+}
+
+/** A first visit's seed (297): random, as *Start a new career*'s; a script names its own
+ * with `?seed=N` in the page's address. */
+function firstSeed(): string {
+  const named = new URLSearchParams(location.search).get('seed');
+  return named !== null && /^\d{1,19}$/.test(named) && BigInt(named) < 2n ** 64n ? named : randomSeed();
 }
 
 /** Applies an engine action between ticks; returns whether it applied. */
@@ -1140,6 +1161,11 @@ function storyDone(): void {
     save();
     emit();
     return;
+  }
+  // Act 1's end (297): the ended run's last day stood behind its pages; the new run shows.
+  if (!store.summary) {
+    store.backdrop = null;
+    backdropState = null;
   }
   setSpeed(speedBeforeStory);
 }
@@ -1494,7 +1520,7 @@ export function start(): void {
       }
       store.summaryBase = (store.summary && s.summaryBase) || null;
       // Behind it, the ended run's last day, as before the reload (120).
-      backdropState = ((store.summary || store.fall) && s.backdrop) || null;
+      backdropState = ((store.summary || store.fall || store.storyPages.length > 0) && s.backdrop) || null;
       try {
         store.backdrop = backdropState ? engine.view(backdropState) : null;
         // What it lists was read before the reload, as the new run's is (`baselineRead`).
@@ -1512,7 +1538,7 @@ export function start(): void {
       if (!kept) downloadText(raw, 'helium-hustle-save.json');
       // `offline`: written at a later visit, so it has no place in the career's time.
       if (loaded.save.careerId) playlog.log('career_end', { reason: `save unreadable: ${e}`, offline: true }, loaded.save.careerId);
-      newGame('0', null, 'save unreadable');
+      newGame(firstSeed(), null, 'save unreadable');
       const where = kept ? 'set aside (Options)' : 'downloaded as a file (storage is full)';
       setNotice(`The saved game${loaded.older ? `, from ${loaded.older},` : ''} could not be loaded, so it was ${where} and a new game started.`);
       how = 'save unreadable';
@@ -1520,7 +1546,7 @@ export function start(): void {
   } else {
     // A discarded save's career keeps its log, closed.
     if (loaded?.careerId) playlog.log('career_end', { reason: loaded.discarded, offline: true }, loaded.careerId);
-    newGame('0', null, loaded ? 'save discarded' : 'first visit');
+    newGame(firstSeed(), null, loaded ? 'save discarded' : 'first visit');
     if (loaded) setNotice(loaded.discarded);
     if (loaded) how = 'save discarded';
   }

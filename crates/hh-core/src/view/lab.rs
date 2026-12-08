@@ -22,7 +22,6 @@ pub(super) fn research(r: &Rules, g: &GameState, skip: bool) -> Vec<ResearchView
                 description: &item.description,
                 category: &item.category,
                 cost,
-                also: research::also(r, g, item),
                 requires: item.requires.as_deref(),
                 done: g.run.research.contains(&item.id),
                 visible: research::shown(g, item),

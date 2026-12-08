@@ -431,8 +431,6 @@ export interface ResearchView {
   description: string;
   category: string;
   cost: Fx;
-  /** Other resources it costs beside science (246; empty for most). */
-  also: Record<string, Fx>;
   requires: string | null;
   done: boolean;
   visible: boolean;
@@ -510,6 +508,8 @@ export interface ProjectView {
   actual_rates: Amounts;
   /** Days to the next completion at the actual rates; null while a cost still owed gets nothing. */
   days_to_done: number | null;
+  /** A cost still owed whose set rate gets nothing from the stock (297). */
+  starved: string | null;
   /** What opens it (the engine's text). */
   unlock_text: string;
   /** A rank-opened project's fund floor for its open card (246), or null. */
@@ -1286,8 +1286,11 @@ export interface View {
     building: boolean;
     seen: boolean;
   }[];
-  overclocks: { target: string; bonus: Fx; until_day: number }[];
+  /** Live overclocks, each named by its command (297). */
+  overclocks: { name: string; bonus: Fx; until_day: number }[];
   modifiers: Record<string, Fx>;
+  /** The modifiers off 1 now, as effect groups in display names (297). */
+  active_modifiers: EffectGroup[];
   /** Every effect in force from an ideology rank, and how fast scores fade (242). */
   ideology_effects: IdeologyEffect[];
   /** Every live project reward, as `Project: what it gives`. */

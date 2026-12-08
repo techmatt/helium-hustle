@@ -586,7 +586,9 @@ fn aegis_paid(g: &hh_core::GameState) -> String {
         return "done".into();
     }
     match hh_core::modules::projects::progress(g, p) {
-        Some(m) if !m.is_empty() => m.iter().map(|(k, v)| format!("{k} {}", v.floor_int())).collect::<Vec<_>>().join(" "),
+        Some(m) if !m.is_empty() => {
+            m.iter().map(|(k, v)| format!("{k} {}", v.floor_int())).collect::<Vec<_>>().join(" ")
+        }
         _ => "-".into(),
     }
 }
@@ -888,7 +890,11 @@ pub fn report(r: &Rules, c: &Result1, set: Option<&Set>, quiet: bool) -> String 
     // The growth table (296): a line per timeline, kept under --quiet. Fleet strength at the
     // arrival, the most talent points earned, the records after the fall in order (credit
     // multiplier, ideology ranks, Earth Tech, Insight), credits a run, wave 1's ratio.
-    let _ = writeln!(t, "seed {} tl | fleet | points | credits x | ranks | ET rec | Insight rec | credits/run | wave 1", c.seed);
+    let _ = writeln!(
+        t,
+        "seed {} tl | fleet | points | credits x | ranks | ET rec | Insight rec | credits/run | wave 1",
+        c.seed
+    );
     let mut per_run = Vec::new();
     for (f, sp) in c.falls.iter().zip(&c.specialty) {
         let e = &f.end;
@@ -936,14 +942,14 @@ pub fn report(r: &Rules, c: &Result1, set: Option<&Set>, quiet: bool) -> String 
         .map(|(tl, wave, w, won)| (tl, wave, hh_core::view::battle_summary(r, w).ratio, won))
         .collect();
     let won = fights.iter().filter(|x| x.3).count();
-    let best =
-        fights.iter().max_by_key(|x| x.2).map(|x| format!("x{:.2} (t{} w{})", x.2.to_f64(), x.0, x.1));
+    let best = fights.iter().max_by_key(|x| x.2).map(|x| format!("x{:.2} (t{} w{})", x.2.to_f64(), x.0, x.1));
     let w1: Vec<Fx> = fights.iter().filter(|x| x.1 == 1).map(|x| x.2).collect();
     let mean =
         if w1.is_empty() { Fx::ZERO } else { w1.iter().fold(Fx::ZERO, |a, x| a + *x) / Fx::from_int(w1.len() as i64) };
     let strength: Vec<String> = c.falls.iter().map(|f| f.end.fleet_strength.floor_int().to_string()).collect();
     // Timeline 1 is mostly Act 1's generalist: the means start at timeline 2.
-    let later: Vec<i64> = c.falls.iter().filter(|f| f.end.number > 1).map(|f| f.end.fleet_strength.floor_int()).collect();
+    let later: Vec<i64> =
+        c.falls.iter().filter(|f| f.end.number > 1).map(|f| f.end.fleet_strength.floor_int()).collect();
     let avg = |v: &[i64]| if v.is_empty() { 0 } else { v.iter().sum::<i64>() / v.len() as i64 };
     let _ = writeln!(
         t,

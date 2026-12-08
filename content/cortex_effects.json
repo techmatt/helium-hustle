@@ -22,7 +22,7 @@
   {"talent": "logistics-overclock", "text": "Overclock Mining and Overclock Factories last 2 days longer", "effects": [{"key": "overclock_days_add", "per_rank": "2"}], "placeholder": true},
   {"talent": "logistics-buy", "text": "Buy Power gives 25% more Energy", "effects": [{"key": "buy_power_energy_mult", "per_rank": "0.25"}], "placeholder": true},
   {"talent": "logistics-x", "text": "Shipyard output +5% (warships)", "effects": [{"key": "earth_production_mult", "per_rank": "0.05"}], "placeholder": true},
-  {"talent": "logic-root", "text": "+5 processors, +2 Science a day", "effects": [{"key": "processors_add", "per_rank": "5"}, {"key": "science_per_day", "per_rank": "2"}], "placeholder": true},
+  {"talent": "logic-root", "text": "+3 processors, +2 Science a day", "effects": [{"key": "processors_add", "per_rank": "3"}, {"key": "science_per_day", "per_rank": "2"}], "placeholder": true},
   {"talent": "logic-rational", "text": "Rationalist ideology gain +20%", "effects": [{"key": "rationalist_growth_mult", "per_rank": "0.2"}], "placeholder": true},
   {"talent": "logic-introspect#0", "text": "Introspect yields +25% Insight", "effects": [{"key": "insight_yield_mult", "per_rank": "0.25"}], "placeholder": true},
   {"talent": "logic-introspect#1", "text": "Introspect also produces 0.1 Science", "effects": [{"key": "introspect_science_add", "per_rank": "0.1"}], "placeholder": true},

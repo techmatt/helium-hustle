@@ -34,10 +34,7 @@ holds now. Both take the same conditions:
 Visibility is checked only at purchase: an item that was shown and stops being so (boredom
 falls back) can't be bought until it holds again.
 
-**Price** in science: `cost` (ideology ranks don't touch it), and the row's `also`, other
-resources it costs beside science (at most two, checked at load; under the base caps, as the
-price is paid at once; no content row uses it since 289), paid at purchase and short of any, not buyable.
-Every cost is × the Cortex's `research_cost_mult`, and × `research_repeat_cost_mult` for an
+**Price** in science: `cost` (ideology ranks don't touch it; science is research's only cost). It is × the Cortex's `research_cost_mult`, and × `research_repeat_cost_mult` for an
 item bought in an ended timeline ([cortex.md](cortex.md), *Effects*). Only the science price is discounted. If the item was bought
 in an earlier run, each live `research_discount` project reward whose
 `category` is null or the item's multiplies the price by its `mult`, in content order
@@ -136,7 +133,7 @@ Every number is on the content rows: costs, visibility thresholds and effect val
 
 `content/research.json`: 29 rows (five opened by Earth Tech rows, 271: a `visible_when`
 `earth_tech {tech}`, shown while the row is held; one with a `modifiers` effect, several
-keys at once: [earth_tech_rows.md](earth_tech_rows.md)), each with `cost`, optional `also`, optional `requires`, optional `effect`,
+keys at once: [earth_tech_rows.md](earth_tech_rows.md)), each with `cost`, optional `requires`, optional `effect`,
 `visible_when`, `reveal_when`, a `category` and a placeholder `description`. A group (a
 category) is revealed by its rows' `reveal_when`, a trigger of this run (the same on each row,
 but for Recreation Dome Blueprints and Grid Recalibration, revealed always, so shown with its Earth Tech row before a Lab):

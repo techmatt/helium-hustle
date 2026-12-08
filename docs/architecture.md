@@ -115,7 +115,7 @@ research, project, Earth Tech part, scout wave) goes through `GameState::note`: 
 place to observe them (the chronicle's pins hook there).
 **Who plays the tick battle** (`battle/`): the game, one battle per arrival wave
 (`modules::arrival`); the page replays it, and the mock plays its own (hh-wasm
-`battle_*`); `hh-sim battle` (`arrival` the game's rules, `play`/`sweep` the mock's). From
+`battle_*`); `hh-sim battle arrival` (the game's rules). From
 64 units a tick's targets, pair partners and nearest foes come from a grid of nearby cells
 (`battle/grid.rs`, 262), not a scan of every unit; the test `the_grid_plays_as_the_scan`
 holds the two tick for tick.

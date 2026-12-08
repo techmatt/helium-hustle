@@ -12,8 +12,9 @@ build and test commands and this machine's traps: the [README](README.md).
 - **Read `docs/rules/README.md`**, then only the `docs/rules/` files your task touches.
 - **Never describe code as doing more than it does**, in docs or reports.
 - **Matt's standing rulings**, including executor defaults that stand until he overrides them,
-  are indexed by area in [docs/rulings.md](docs/rulings.md). A new or changed ruling updates
-  its line there in the same commit.
+  are indexed by area in [docs/rulings.md](docs/rulings.md) and its second page,
+  [docs/rulings-tools.md](docs/rulings-tools.md). A new or changed ruling updates its line
+  there in the same commit.
 
 ## Engine rules
 
@@ -36,7 +37,7 @@ Locked by Matt: changing any of these is his decision, not an implementation det
   break native = wasm. Never `#[allow]` the lint that bans them.
 - **`RULES_REVISION` and a pinned golden game.** Any change to how games play out bumps
   `RULES_REVISION` and updates the golden constants (the steps, and which change moves which
-  constant: README, *Rules changes*). Bump from the constant in `crates/hh-core/src/lib.rs`,
+  constant: [docs/rules-changes.md](docs/rules-changes.md)). Bump from the constant in `crates/hh-core/src/lib.rs`,
   not from a revision number in the prompt, and give the new revision in the rules-history row
   and the report. A moved fingerprint means play changed; a rename or refactor leaves it put.
 - **Every tunable number lives in a config** under `configs/`, with **no defaults in code**: a

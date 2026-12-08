@@ -199,7 +199,8 @@ fn growth_key(axis: &str) -> Option<&'static str> {
 /// (`fund_nationalist_concern_add`).
 pub fn fund(r: &Rules, g: &mut GameState, axis: &str) {
     let p = &r.p.ideology;
-    // Society's capstone, Unity, sets this to 0 (248): Fund leaves the other axes alone.
+    // Society's capstone, Unity, scales this (271: content's `ideology_cross_mult`), as a
+    // Cortex talent does.
     let cross = p.fund_push * p.fund_cross_penalty * crate::modifiers::modifier(r, g, "ideology_cross_mult");
     let push = growth_key(axis).map_or(p.fund_push, |k| p.fund_push * crate::modifiers::modifier(r, g, k))
         * crate::modifiers::modifier(r, g, "ideology_gain_mult");

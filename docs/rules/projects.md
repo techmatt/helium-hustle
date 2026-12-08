@@ -170,7 +170,7 @@ over their caps, in days (or its own minimum, where it has a longer one). **Wher
 at Friends in High Places' start (quest 1.6; the silent `a_voice_projects` event, a `quest_active`
 condition) with Conditional Logic and Lunar Cartography (each `project_enabled`). Act 1 has
 those and the Telescope only (288). The first retirement, Act 1's end (the silent
-`first_retirement` event at Act 2's first run, [events.md](events.md)), opens the panel with
+`first_retirement` event, fired at Act 1's end, [events.md](events.md)), opens the panel with
 Blueprint Archive, Foundation Grant and Conditional Logic; the rank-5 projects open from Act 2.
 
 ## Port notes

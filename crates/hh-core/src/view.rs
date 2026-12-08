@@ -226,11 +226,11 @@ pub struct PadView {
     pub fuel: Fx,
     /// Cargo one Load Launch Pads moves onto it, at most.
     pub load: Fx,
-    /// The launch's worth now, before the credit multipliers: what a best launch and the
-    /// one-launch quests count (`run.stats.best_launch`).
+    /// The launch's worth now, before the credit multipliers.
     pub payout: Fx,
     /// The credits it would pay launched now: `payout` times the credit record's multiplier
-    /// and `credit_income_mult` (252: the screen showed `payout`, short of what is paid).
+    /// and `credit_income_mult` (252: the screen showed `payout`, short of what is paid);
+    /// what a best launch and the one-launch quests count (297, `run.stats.best_launch`).
     pub pays: Fx,
     pub can_launch: bool,
     /// The shared Propellant pool holds a launch's `fuel`.
@@ -279,8 +279,6 @@ pub struct ResearchView {
     pub description: Text,
     pub category: Text,
     pub cost: Fx,
-    /// Other resources it costs beside science (246; empty for most).
-    pub also: crate::content::Amounts,
     /// Research it needs first, if any.
     pub requires: Option<Text>,
     pub done: bool,
@@ -713,10 +711,13 @@ pub struct View {
     pub rivals: Shown<Vec<RivalView>>,
     /// Each adversary's count, attention, odds and presence (attention.md).
     pub adversaries: Shown<Vec<AdversaryView>>,
-    /// Live overclocks.
-    pub overclocks: Vec<Overclock>,
+    /// Live overclocks, each named by its command (297: Stats showed the category's key).
+    pub overclocks: Vec<OverclockView>,
     /// Every modifier key's value now (1 with no source).
     pub modifiers: Shown<BTreeMap<Text, Fx>>,
+    /// The modifiers off 1 now, each as an effect group in display names (297: Stats
+    /// showed the keys).
+    pub active_modifiers: Shown<Vec<effects::EffectGroup>>,
     /// Every effect in force that comes from an ideology rank, and how fast scores
     /// fade (the Ideologies panel's cards and Details, 242).
     pub ideology_effects: Shown<Vec<IdeologyEffect>>,
@@ -755,6 +756,26 @@ pub struct View {
     /// projects, achievements, rivals, Earth techs, and events by title). Content only, so
     /// built once.
     pub names: Shown<&'static BTreeMap<Text, Text>>,
+}
+
+/// A live overclock as Stats lists it: the command that set it, by name.
+#[derive(Debug, Clone, Serialize)]
+pub struct OverclockView {
+    /// The overclock command's name ("Overclock Mining"), or the category with none.
+    pub name: String,
+    pub bonus: Fx,
+    pub until_day: u64,
+}
+
+fn overclock_view(o: &Overclock) -> OverclockView {
+    let by = content().commands.iter().find(
+        |c| matches!(&c.effect, Some(crate::content::CommandEffect::Overclock { target, .. }) if *target == o.target),
+    );
+    OverclockView {
+        name: by.map_or_else(|| o.target.clone(), |c| c.name.clone()),
+        bonus: o.bonus,
+        until_day: o.until_day,
+    }
 }
 
 /// The view's `names`: later content kinds win an id shared with an earlier one.
@@ -911,8 +932,9 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
         adversaries: Shown::new(skip, "adversaries", || rivals::adversaries(r, g)),
         // Only those the next day still applies: one whose last day has passed lingers in
         // state until the next tick drops it.
-        overclocks: g.run.overclocks.iter().filter(|o| o.until_day > g.run.day).cloned().collect(),
+        overclocks: g.run.overclocks.iter().filter(|o| o.until_day > g.run.day).map(overclock_view).collect(),
         modifiers: Shown::new(skip, "modifiers", || MODIFIER_KEYS.iter().map(|&k| (k, modifier(r, g, k))).collect()),
+        active_modifiers: Shown::new(skip, "active_modifiers", || effects::active_modifiers(r, g)),
         ideology_effects: Shown::new(skip, "ideology_effects", || ideology_effects::effects(r, g)),
         career: stats::career(r, g),
         next_run,

@@ -139,12 +139,6 @@ pub fn talent_factor(r: &Rules, g: &GameState, item: &Research) -> Fx {
     }
 }
 
-/// Its `also` costs now (246): the row's, × [`talent_factor`].
-pub fn also(r: &Rules, g: &GameState, item: &Research) -> BTreeMap<String, Fx> {
-    let f = talent_factor(r, g, item);
-    item.also.iter().map(|(res, &c)| (res.clone(), c * f)).collect()
-}
-
 /// Its price in science: `cost` × [`talent_factor`], times a
 /// live research-discount project reward's multiplier (each whose category, if
 /// it names one, is the item's) if bought in an earlier run.
@@ -223,14 +217,11 @@ pub fn blocker(r: &Rules, g: &GameState, item: &Research) -> Option<String> {
     if g.amount(SCIENCE) < price(r, g, item) {
         return Some(format!("research {}: not enough science", item.name));
     }
-    if let Some((res, _)) = also(r, g, item).iter().find(|(res, &c)| g.amount(res) < c) {
-        return Some(format!("research {}: not enough {res}", item.name));
-    }
     None
 }
 
 /// What `research cheapest` buys (290): of the research on sale (the panel open, shown,
-/// not bought, its prerequisite held, any cost besides science on hand now), the one
+/// not bought, its prerequisite held), the one
 /// cheapest in science, ties in content order; none when nothing is on sale.
 pub fn cheapest(r: &Rules, g: &GameState) -> Option<&'static Research> {
     if !g.run.enabled_panels.contains(RESEARCH_PANEL) {
@@ -243,16 +234,13 @@ pub fn cheapest(r: &Rules, g: &GameState) -> Option<&'static Research> {
             visible(g, it)
                 && !g.run.research.contains(&it.id)
                 && it.requires.as_ref().is_none_or(|q| g.run.research.contains(q))
-                && also(r, g, it).iter().all(|(res, &c)| g.amount(res) >= c)
         })
         .min_by_key(|it| price(r, g, it))
 }
 
-/// Everything it costs now: its science price and its `also` (246).
+/// Everything it costs now: its science price (the research `also` cost went in 297).
 pub fn needs(r: &Rules, g: &GameState, item: &Research) -> BTreeMap<String, Fx> {
-    let mut n = also(r, g, item);
-    n.insert(SCIENCE.to_string(), price(r, g, item));
-    n
+    BTreeMap::from([(SCIENCE.to_string(), price(r, g, item))])
 }
 
 pub fn buy(r: &Rules, g: &mut GameState, id: &str) -> Result<(), String> {
@@ -263,10 +251,6 @@ pub fn buy(r: &Rules, g: &mut GameState, id: &str) -> Result<(), String> {
     let cost = price(r, g, item);
     *g.run.resources.get_mut(SCIENCE).expect("content has science") -= cost;
     g.track("research", SCIENCE, Fx::ZERO, cost);
-    for (res, c) in also(r, g, item) {
-        g.add(&res, -c);
-        g.track("research", &res, Fx::ZERO, c);
-    }
     g.run.research.insert(item.id.clone());
     g.career.researched.insert(item.id.clone());
     if let Some(ResearchEffect::CareerFlag { flag, .. }) = &item.effect {

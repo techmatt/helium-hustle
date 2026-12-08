@@ -91,6 +91,7 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   credits are, not counted as credits earned (Matt, Dec 3; 234).
 - **The generalist (Matt: a plain rule with its reason).** *(default, 223)* Two rows in its
   table: Introspect (once open) on about a quarter of the earning steps (3 beside the earner's
-  10), and points along one path (266's search: Rhetoric, Logic, Logistics, Serenity, then
+  10), and points along one path: first `logic-root`, `logistics-head` and `serenity-cap` (297,
+  296's one-talent read), then 266's search (Rhetoric, Logic, Logistics, Serenity, then
   Vigilance, each whole, the bridges last; a split's part named), with a Grand Theorem whenever
   its Axioms are free.

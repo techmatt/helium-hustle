@@ -36,8 +36,8 @@ from K scouts"; dropdown: how the estimate counts, our combat strength ×A, ship
 and intel's sources) and **Scouts here** (hull,
 status, time until each teleports away; dropdown: the scouts gone). Nothing on it is an
 action. **Key beats** (`Beats.tsx`): a scout wave's coming, a wave closing, a launch and a
-battle starting show a banner across the top of every view (about 6 s or a click, three at
-most), from the engine's activity notes, dropped while a scene, story page or summary tells
+battle starting show a banner across the top of every view (about 6 s, three at most;
+clicks pass through to the controls under it, 297), from the engine's activity notes, dropped while a scene, story page or summary tells
 the moment (252); the Space tile pulses while scouts are here.
 
 ## The arrival

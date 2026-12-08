@@ -1,0 +1,44 @@
+# Rules changes
+
+How to land a change to how games play out (README, *Rules changes*, links here; the
+engine rule is CLAUDE.md's *`RULES_REVISION` and a pinned golden game*).
+
+The `golden_game` test (`crates/hh-core/src/tests/mod.rs`) pins the final
+state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` scenario).
+
+- **An intended play change, in order:** bump `RULES_REVISION` (`crates/hh-core/src/lib.rs`,
+  and the revision line in `docs/rules/README.md`) and add its `docs/rules-history.md` row;
+  run `python scripts/set_golden.py` (a release build first: background it), which writes the
+  golden constants into `crates/hh-core/src/tests/mod.rs` and `scripts/wasm-smoke.mjs` (never
+  type them); then the sim players' pins (below). Before pinning, compare `hh-sim timelines
+  --timelines 2` with main's (`scripts/baseline.py`): a rule can quietly stall the skilled
+  player (267's first cap form took it from timeline 2 to 21 to open the Cortex).
+- **What moves which constant:** the content hash moves with any byte of a `content/*.json`
+  file or `configs/battle.json` (the game plays their rows; `prose*.md` and `panels.json`, the
+  panels' intros and help lines, are not hashed: a text edit there moves no constant), the
+  config hash with any
+  `configs/baseline.json` value; the fingerprint only with play the golden game reaches. So an
+  edit that plays the same (a description) runs `set_golden.py` alone: no bump, no row.
+- **Removing or renaming a content id** (a quest, say): `git grep` `scenarios/` too; a
+  scenario naming a missing id panics at first use and fails every test (258); a project's
+  card art (`web/src/assets/projects/<id>`) moves with it (`npm run unit`).
+- **The sim players' pinned games** live in `crates/hh-sim/tests/cli.rs`. Run `cargo test-all
+  -p hh-sim` (failing pins write their games to `out/hh-sim-tests/`), then `python
+  scripts/set_pins.py` copies them in. A red hands-off loadout test needs a new loadout, not a
+  patch (a search: `experiments/results/113_handsoff_loadout_research/`): `hh-sim trace --agents handsoff --at T` shows the wall; report it.
+- **The sim players need nothing regenerated** (Matt, 2026-12-03; 221): casual, medium and
+  skilled are the generalist, plain heuristics with no stored strategy. The full lane
+  rebuilds stale debug checkpoints into the tree (another revision, config, spec or player
+  code: docs/checkpoints.md; commit them with the change). A
+  `configs/baseline.json` change leaves them stale until then: the page's Set current quest
+  says so in `#notice` and stays on a new game (a driver loads one with `checkpoint()` in
+  `web/scripts/cdp.mjs`, which throws on that notice), so a browser check before the full
+  lane runs `checkpoints make` first. The expert's stored strategies are re-searched only when Matt asks
+  ([docs/strategies.md](strategies.md)).
+- **A param** added, removed or re-ranged: `cargo run -q --release -p hh-sim -- params
+  --write` regenerates the `docs/rules/` param tables, before `cargo test-all` (a test checks
+  the tables).
+- **Names outside `content/`:** content ids appear in `configs/sim/`, the sim agents, tests and
+  `web/scripts/e2e.mjs`, and program text in write-ups that tests read: `git grep` before
+  removing or renaming. A content change re-checks the scenarios tests assert on
+  ([docs/scenarios.md](scenarios.md)).

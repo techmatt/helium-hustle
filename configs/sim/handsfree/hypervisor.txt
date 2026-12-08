@@ -1,6 +1,6 @@
 @startup
 # Hypervisor (296): Bootstrap reloads it into Program A at every run's start, with every
-# processor on it. It loads its Cortex setup (logic-root's +5 processors first, then
+# processor on it. It loads its Cortex setup (logic-root's processors first, then
 # serenity-cap's boredom cap and logistics-head's goods at each run start), sets Focus
 # (Industry, then Aerospace from run 5) and chains the earner (B) and the economy (A). A
 # run start puts every processor on A, so A goes down to 1 before B takes the rest.

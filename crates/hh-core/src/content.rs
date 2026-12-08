@@ -459,9 +459,6 @@ pub struct Research {
     pub name: String,
     pub category: String,
     pub cost: Fx,
-    /// Other resources it costs beside science (at most two; 246). Absent: none.
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub also: Amounts,
     /// Another research item that must come first.
     pub requires: Option<String>,
     pub effect: Option<ResearchEffect>,

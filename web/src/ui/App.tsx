@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { SPEEDS, type Speed } from '../clock';
-import { calendarDateText, capitalize, dateText, delta, mult, num, perDay, signed, yearOf } from '../format';
+import { calendarDateText, capitalize, dateText, delta, mult, num, perDay, runDateText, signed, yearOf } from '../format';
 import {
   arrivalBattleDone,
   clickingThrough,
@@ -62,8 +62,10 @@ export function App() {
   const live = useStore();
   // Behind the run summary the screen keeps the ended run (its last day) until Continue, and
   // behind a fall's battle and story the fallen timeline's (252); the timeline summary reads
-  // the new timeline's view.
-  const behind = live.summary || (live.fall && live.fall.phase !== 'summary');
+  // the new timeline's view. Act 1's end keeps its run's last day behind the Telescope's
+  // card and Act 2's scene until their last page (297); no other story chain has a backdrop.
+  const behind =
+    live.summary || (live.fall && live.fall.phase !== 'summary') || (!live.fall && live.storyPages.length > 0 && !!live.backdrop);
   const s: Store = behind && live.backdrop ? { ...live, view: live.backdrop } : live;
   const [panel, setPanel] = useState('buildings');
   const [program, setProgram] = useState(0);
@@ -525,7 +527,7 @@ function Summary({ s }: { s: Store }) {
         <h2>
           {/* The date the status bar behind shows (the ended run's last day): `days` counts the
               days played, one past a retirement inside a day's tick (boredom cap, `retire`). */}
-          Run {r.run} ended on {dateText(s.backdrop ? s.backdrop.day : Math.max(0, r.days - 1), v.days_per_year)}
+          Run {r.run} ended on {s.backdrop ? runDateText(s.backdrop, s.backdrop.day) : dateText(Math.max(0, r.days - 1), v.days_per_year)}
         </h2>
         <p data-testid="summary-why">{v.last_run_why}</p>
         <Section title={`Run ${r.run}`}>

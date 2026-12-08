@@ -165,7 +165,8 @@ Triggers, conditions and unlocks are content (`content/events.json`).
   `act2` (Act 2's side quests, 288).
 - **Thirteen `ongoing`:** four silent ones that set flags and open panels and projects
   (`research_lab_built`; `act2_opened`, setting `act2` once a calendar runs, so never on Act
-  1's last day, as the calendar starts after the events' check; `first_retirement`;
+  1's last day, as the calendar starts after the events' check; `first_retirement`, which
+  Act 1's end fires at once, as it fires every one-off event then holding, 297;
   `a_voice_projects`: Projects with Conditional Logic and Lunar Cartography); the Speculators and Rival
   AI arrivals (the first sets `speculators_seen`); Burnout (`boredom_bites`: boredom phase 2, `once`, setting the `burnout` flag
   that starts boredom, [boredom.md](boredom.md)); Political Currents; propellant discovery;

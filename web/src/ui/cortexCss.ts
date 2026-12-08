@@ -110,7 +110,7 @@ export const CSS = `
 .cx-sector.cx-lit .cx-rim { stroke-opacity: 1; stroke-width: 6; }
 .cx-sector.cx-lit .cx-rim-glow { stroke-opacity: 0.22; }
 .cx-sector.cx-lit .cx-floor { fill-opacity: var(--cx-floor-lit-a); }
-.cx-sector-name { font-size: var(--cx-name-size); font-weight: 700; letter-spacing: var(--cx-name-track); text-anchor: middle; }
+.cx-sector-name { font-size: var(--cx-name-size); font-weight: 600; letter-spacing: var(--cx-name-track); text-anchor: middle; }
 
 /* A hovered locked node's prerequisites and the lines from them, cased in the hover ink so no
    trace (a bridge's dashed feed, a sector's own red or green) looks like one: solid at full
@@ -133,9 +133,9 @@ export const CSS = `
 .cx-core-halo { fill: url(#cx-core-halo); animation: cx-breathe 4s ease-in-out infinite alternate; }
 .cx-core-ring { fill: var(--cx-sock); stroke: var(--cx-accent); stroke-width: 2; stroke-dasharray: 2 4; }
 .cx-core-orb { fill: url(#cx-core-fill); }
-.cx-core-num { font-size: 36px; font-weight: 800; text-anchor: middle; fill: #2a1800; font-family: var(--font-mono); }
-.cx-core-sub { font-size: 8.5px; letter-spacing: 1.5px; font-weight: 700; text-anchor: middle; fill: #4a2c00; }
-.cx-core-ax { font-size: 12px; font-weight: 700; text-anchor: middle; fill: #4a2c00; font-family: var(--font-mono); }
+.cx-core-num { font-size: 36px; font-weight: 600; text-anchor: middle; fill: #2a1800; font-family: var(--font-mono); }
+.cx-core-sub { font-size: 8.5px; letter-spacing: 1.5px; font-weight: 600; text-anchor: middle; fill: #4a2c00; }
+.cx-core-ax { font-size: 12px; font-weight: 600; text-anchor: middle; fill: #4a2c00; font-family: var(--font-mono); }
 @keyframes cx-breathe { from { opacity: 0.55; } to { opacity: 1; } }
 
 .cx-node { cursor: pointer; outline: none; }
@@ -190,7 +190,7 @@ export const CSS = `
 .cx-pip.cx-pip-removing { stroke: var(--cx-danger); stroke-dasharray: 2 1.5; }
 .cx-pend-badge { pointer-events: none; }
 .cx-pend-badge circle { fill: var(--cx-sock); stroke-width: 1.8; }
-.cx-pend-badge text { font-size: 12px; font-weight: 800; text-anchor: middle; }
+.cx-pend-badge text { font-size: 12px; font-weight: 600; text-anchor: middle; }
 .cx-pend-badge-removing circle { stroke: var(--cx-danger); }
 .cx-pend-badge-removing text { fill: var(--cx-danger); }
 .cx-pend-badge-adding circle { stroke: var(--cx-ok); }

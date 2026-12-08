@@ -2,7 +2,7 @@
 // packages) against a served page.
 //   1. A fresh game through the normal UI only (no debug menu): only Solar Panel and Data
 //      Center offered, the right-column program, Add to Program and loadout buttons but no
-//      Run and no Programs tile (two quick adds both land), Act 1's scene, then 1.1's objective modal alone,
+//      Run, the Programs tile Cheats own (two quick adds both land), Act 1's scene, then 1.1's objective modal alone,
 //      then the opening through Full Load (`qfull_load`; quests by id, in content's order; each
 //      quest change a modal chain holding the clock; the first pad offers Titanium only;
 //      Launch Full Pads never shown), no Retirement tile and boredom with no cap (Act 1 is
@@ -20,7 +20,8 @@
 //      pause, click-to-buy (a green card's text buys, its Sell 1 doesn't, no −/+ without upkeep, space after
 //      a click pauses and buys nothing, a gray card says why), a reload keeping the save,
 //      a save from another revision loaded as it is (290), the scenarios and the replay check.
-//   6. (Run before 5.) The program instructions, from scenario late_unlocks: an `if` / `build` / `buy land`
+//   6. (Run before 5.) The program instructions, from scenario late_unlocks (Cheats off
+//      until the readings): an `if` / `build` / `buy land`
 //      / `if` program written through the editor, live values, unattended builds, verb
 //      lines (Run a Smelter 0, then all), a false `if` taking its step and jumping its body,
 //      then a loadout saved and loaded in the next run (the scenario is in Act 1: the
@@ -42,7 +43,7 @@
 //      the block view and back, and at 1x each pass runs the branch its if picks. Shot
 //      program-else.png.
 //   9. (Run before 5.) The text editor's All instructions panel: on a fresh career with
-//      Programming bought (scenario rich), only usable entries (nothing locked or
+//      Programming bought (scenario rich, Cheats off), only usable entries (nothing locked or
 //      amber); clicks writing an `if ... > 0` with its body, else only where it fits,
 //      hover cards; in scenario everything the same clicks Apply cleanly, the block view
 //      matches and the `if` runs at 1x. Shot instructions.png.
@@ -71,7 +72,12 @@ import { fileURLToPath } from 'node:url';
 import { capture, driver, launch, pageUrl, q, shortCommand, sleep } from './cdp.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const url = pageUrl('e2e');
+// A first visit starts on a random seed (297): the script names its own.
+const url = (() => {
+  const u = new URL(pageUrl('e2e'));
+  u.searchParams.set('seed', '0');
+  return u.href;
+})();
 /** HH_ONLY's sections, or null for all of them. */
 const ONLY = process.env.HH_ONLY ? new Set(process.env.HH_ONLY.split(',').map((s) => Number(s.trim()))) : null;
 if (ONLY && [...ONLY].some((n) => !Number.isInteger(n) || n < 1 || n > 11)) {
@@ -124,6 +130,13 @@ const checkAct = async (ok, what) => {
 /** The Programs view's Text mode text area, and its text. */
 const AREA = '[data-testid="text-editor-area"]';
 const area = () => evaluate(`document.querySelector(${q(AREA)}).value`);
+/** Cheats on or off (the debug menu's toggle). On, they own every programming unlock (293,
+ * kept as career flags), so a check of the unlocks themselves starts its game with them off
+ * (297). */
+const setCheats = async (on) => {
+  await debugMenu();
+  if ((await evaluate(`!!document.getElementById('cheats-toggle')?.checked`)) !== on) await click('#cheats-toggle');
+};
 /** A scenario (cheats on) played at 1x until program logic opens (the first day two
  * processors work), then paused. */
 async function freshLogicGame(scenario = 'everything') {
@@ -401,12 +414,12 @@ async function playOpening() {
   return reached;
 }
 
-/** Section 6, from scenario late_unlocks (two processors; cheats on): the instructions
- * unlock after a day, a program of the shape `if` / `build` / `buy land` / `if` is
+/** Section 6, from scenario late_unlocks (two processors; cheats off until the readings,
+ * 297): the instructions unlock after a day, a program of the shape `if` / `build` / `buy land` / `if` is
  * written through the editor, shows live values and builds unattended; verb lines;
  * a done line costs its step and a false `if` takes one and jumps its body. Shot `program-logic.png`. */
 async function programLogic(grant) {
-  await debugMenu();
+  await setCheats(false);
   await speed(0);
   await setValue('#scenario', 'late_unlocks');
   await click('#start-scenario');
@@ -468,6 +481,8 @@ async function programLogic(grant) {
   check(asPercent === 'If Energy < 50%', `and back to a percent: ${asPercent}`);
   // Cheats on (the default) owns every programming unlock (293, Matt's ruling 6): Process
   // Telemetry's readings are offered in Act 1 too. Their locks are checked in hh-core's tests.
+  await setCheats(true);
+  await sleep(100);
   const readingOptions = () => evaluate(`[...document.querySelectorAll(${q(`${clause(1, 1)} select[aria-label="Reading"] option`)})].map((o) => o.textContent.trim())`);
   const offered = await readingOptions();
   check(offered.includes('Daily rate') && offered.includes('Buildings owned') && offered.includes('Days since a purchase'), `Cheats on: Process Telemetry's readings offered (${offered.length} entries)`);
@@ -885,7 +900,8 @@ async function instructionPanel() {
     return { ifs, cmd, text };
   };
 
-  await debugMenu();
+  // Cheats off (297): on, they own every programming unlock, so nothing would be fresh.
+  await setCheats(false);
   await speed(0);
   // A fresh career with Programming bought (a new game has no Programs view until then).
   await setValue('#scenario', 'rich');
@@ -905,6 +921,7 @@ async function instructionPanel() {
   await shot('instructions-fresh');
   await click('[data-takeover-close="programs"]');
   await sleep(100);
+  await setCheats(true);
 
   await freshLogicGame();
   await click('.prog-tabs button[data-program="0"]');
@@ -1462,7 +1479,8 @@ async function freshGame() {
     check(thumb === 'earthrise', `on 1.1 the active beat shows its thumbnail: ${thumb}`);
   }
   // Programs from day 1 (091): the right column's program, Add to Program and the loadout
-  // buttons; no Run anywhere; the Programs tile (the full editor) only once Programming.
+  // buttons; no Run anywhere; the Programs tile (the full editor) only once Programming,
+  // which Cheats (on by default) own from day 0 (293).
   await panel('commands');
   const day1 = await evaluate(`({
     tile: !!document.querySelector('.nav-tile[data-nav="programs"]'),
@@ -1471,7 +1489,7 @@ async function freshGame() {
     loadout: !!document.querySelector('[data-testid="loadout-save"]') && !!document.querySelector('[data-testid="loadout-load"]'),
     run: [...document.querySelectorAll('button')].some((b) => /^run-/.test(b.dataset.testid ?? '') || b.textContent.trim() === 'Run'),
   })`);
-  check(!day1.tile && day1.program && day1.add && day1.loadout && !day1.run, `a new game: program, Add and loadouts, no Run, no Programs tile: ${JSON.stringify(day1)}`);
+  check(day1.tile && day1.program && day1.add && day1.loadout && !day1.run, `a new game (Cheats on): program, Add and loadouts, no Run, the Programs tile: ${JSON.stringify(day1)}`);
   await shot('day1-program');
   // Two quick clicks (no render between them) both land.
   await evaluate(`['add-cloud_compute', 'add-idle'].forEach((t) => document.querySelector('[data-testid="' + t + '"]').click())`);
@@ -1552,11 +1570,11 @@ async function freshGame() {
   check(act2.year === '2120' && (await run()) === 2, `the Telescope retired the run into Act 2: calendar ${act2.year}, run ${await run()}, quest ${act2.quest}`);
   // (The autopilot reads its own popups, Act 2's scene among them: what is left is checked.)
   check(!seen.some((s) => s.startsWith('summary')), `no run summary at Act 1's end (its scene stands in): ${seen.join(', ') || 'nothing left over'}`);
-  // The first retirement's unlocks land at the new run's first day's end.
+  // The first retirement's unlocks are there on the new run's day 0 (297: a day late).
+  check(await navVisible('retirement'), 'the first retirement (the Telescope\'s) opens the Retirement tile on Act 2\'s first day');
   await jump(1);
   await clearModals();
   await speed(0);
-  check(await navVisible('retirement'), 'the first retirement (the Telescope\'s) opens the Retirement tile');
   check(await evaluate(`!!document.querySelector('tr[data-res="he3"]')`), 'known resources stay visible in Act 2');
   check(await navVisible('launch_pads'), 'known nav tiles stay visible in Act 2');
 

@@ -260,6 +260,26 @@ fn buildings_words(ids: &[&str], plural: bool) -> String {
     names.join(" and ")
 }
 
+/// Every modifier off 1 now, as its group (Stats' Active modifiers, 297), groups with one
+/// target and condition merged; a key the renderer doesn't know (none: `unknown` holds it)
+/// reads its display name.
+pub fn active_modifiers(r: &Rules, g: &GameState) -> Vec<EffectGroup> {
+    merged(
+        crate::content::MODIFIER_KEYS
+            .iter()
+            .filter_map(|&k| {
+                let f = crate::modifiers::modifier(r, g, k);
+                (f != Fx::ONE).then(|| {
+                    modifier(k, f).unwrap_or_else(|| {
+                        let label = crate::modifiers::display_name_or_words(k);
+                        group(label, vec![EffectItem::new(None, Form::Pct, f - Fx::ONE, "", true)])
+                    })
+                })
+            })
+            .collect(),
+    )
+}
+
 /// A modifier key at factor `f` (the change `f − 1`), as its group; `None` for a key the
 /// renderer doesn't know.
 pub fn modifier(key: &str, f: Fx) -> Option<EffectGroup> {

@@ -1,6 +1,7 @@
 // Key beats (250, Matt's gravitas ruling, docs/ui/space.md): a scout's arrival, a wave of
 // scouts closing, a warship launched and an arrival battle starting show a banner across the
-// top of every view, for about 6 seconds or until clicked. They come from the engine's own
+// top of every view for about 6 seconds; clicks pass through them to the controls under
+// (297). They come from the engine's own
 // activity lines (`scouts` `wave_*` and `cleared_*`, `warships` `launched_*`) and the store's
 // arrival wave; nothing here decides a rule. First-of-kind beats keep their modals.
 
@@ -88,9 +89,10 @@ function BeatBanner({ b, drop }: { b: Beat; drop: (key: string) => void }) {
     const id = window.setTimeout(() => drop(b.key), STAY_MS);
     return () => window.clearTimeout(id);
   }, [b.key, drop]);
+  // Clicks pass through to the controls under it (297): it only fades on its own.
   return (
-    <button type="button" class={`kbeat kbeat-${b.side}`} data-testid="beat" onClick={() => drop(b.key)} title="Dismiss">
+    <div class={`kbeat kbeat-${b.side}`} data-testid="beat" role="status">
       <span class="kbeat-head">{b.head}</span> <span class="kbeat-text">{b.text}</span>
-    </button>
+    </div>
   );
 }

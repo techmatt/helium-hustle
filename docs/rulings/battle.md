@@ -156,7 +156,8 @@ battle model: [ui/battle.md](../ui/battle.md).
   day the game switches to Space, the calendar pauses while it plays, the cards collapse to a
   slim strip of battle cards (our ships, theirs, the strength matchup, waves to come) so the
   fight gets most of the screen, then a result banner with Continue (or the fall's scene).
-  *(defaults, 250)* A banner stays about 6 seconds or until clicked, three at most; a wave
+  *(defaults, 250)* A banner stays about 6 seconds, clicks passing through it to the controls under it
+  (297), three at most; a wave
   closes when its last scout is gone (destroyed or teleported away); the cheats menu's battle
   mock keeps its own panel.
 - **The Resonator (Matt, Dec 5; 256, parked P1).** The swarm's mothership is named the

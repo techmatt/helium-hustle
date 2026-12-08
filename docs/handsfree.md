@@ -114,7 +114,7 @@ drop-one), confirm on fresh seeds. `--trace` prints the following:
 Lessons from 294's and 296's passes, all still true of the rules:
 
 - **Processors first.** With the new start, the Cortex's free point buys `logic-root`
-  (+5 processors): a set without it collapses to one processor and ~0-900 credits a run.
+  (its extra processors): a set without it collapses to one processor and ~0-900 credits a run.
   A run start puts every processor on Program A, so the hypervisor sets A to 1 before
   giving the earner the rest.
 - **Steps are the economy.** Every line costs a step, done or not. Earn first while nothing

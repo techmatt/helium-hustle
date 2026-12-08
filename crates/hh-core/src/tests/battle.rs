@@ -187,8 +187,8 @@ fn keels_share_production_and_take_the_build_time() {
         }
         assert!(building.len() <= 3, "day {day}: {} keels", building.len());
     }
-    // Laid on day 1, each done in the build time (a day more for the draw's rounding).
-    assert!(finished[..3].iter().all(|&d| d == finished[0] && (build..=build + 1).contains(&d)), "{finished:?}");
+    // Laid on day 1, each done in the build time (297: the draw rounds up, no day more).
+    assert!(finished[..3].iter().all(|&d| d == build), "{finished:?}");
     assert!(finished.len() >= 6, "{} finished", finished.len());
     // Short of one keel's draw: one keel, every point drawn, its ETA past the build time.
     let (mut bank, mut building, mut next) = (Fx::ZERO, Vec::new(), None);
@@ -212,7 +212,7 @@ fn keels_share_production_and_take_the_build_time() {
     assert_eq!(etas[0], (rate, Some(1)));
     assert_eq!(etas[1].0, Fx::ZERO);
     let late = etas[1].1.expect("reached once the old keel is done");
-    assert!((build..=build + 2).contains(&late), "eta {late}");
+    assert!((build..=build + 1).contains(&late), "eta {late}");
 }
 
 /// 262: `keel_etas` passes over the days that repeat and lands where playing every day

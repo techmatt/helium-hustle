@@ -288,9 +288,7 @@ pub struct Activity {
     /// speculators splashed onto the other goods in all),
     /// `rival_dump` (id: the rival), `adversary_arrived` / `adversary_left` /
     /// `adversary_driven_out` (id: the adversary, quantity: its count after), `event` (a one-off event),
-    /// `cargo_lost` (older saves only: nothing emits it since 267, when a switch's
-    /// returned cargo began passing the cap; id: the good, quantity: lost, amount: the
-    /// pad's 1-based number), and the
+    /// and the
     /// career log's kinds but the retirements ([`LogEntry::kind`]; `unlock`: a
     /// career first, id the flag it set).
     pub kind: String,

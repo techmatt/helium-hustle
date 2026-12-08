@@ -45,7 +45,10 @@ propellant can run out partway through.
 1. Burns its fuel.
 2. Pays `base_values[good] × demand × cargo × shipment_credit_mult` credits, at the good's
    demand for today (set earlier in the day) × completed projects' `demand_mult` for the
-   good (the Fusion Accord's Helium-3 ×1.5, past the demand ceiling; `demand_at_launch`).
+   good (the Fusion Accord's Helium-3 ×1.5, past the demand ceiling; `demand_at_launch`),
+   times the credit factor every credit takes (the timeline's credit record and
+   `credit_income_mult`, Fringe Dividends' among them; [attention.md](attention.md)). Each
+   mark below reads those credits paid (297).
 3. Counts a shipment for the run, raises the run's best launch (the most credits one launch
    paid, which the `launch_credits` condition reads, [events.md](events.md)), adds the pay
    to the run's `trade_credits` (every launch's pay this run, which the `trade_credits`
@@ -56,10 +59,10 @@ propellant can run out partway through.
    While a timeline runs (and Sandbox is off) it also adds the launch to the timeline's launches, weighted by how
    full the pad was (cargo over a full pad's, at most 1): shipments raise shipyard output
    (270, [production.md](production.md)).
-4. Raises the good's launch saturation and adds the payout to its burst-target revenue
+4. Raises the good's launch saturation and adds the pay to its burst-target revenue
    ([demand.md](demand.md)). Demand moves at the next day's update, so every launch of a good
    in one day pays the same demand.
-5. Checks the achievements: this launch's payout and demand, then every other condition
+5. Checks the achievements: this launch's pay and demand, then every other condition
    (cargo shipped today, shipments this run; [achievements.md](achievements.md)).
 
 **Cooldown.** At the end of each day's commands (after projects drain), every pad's cooldown
@@ -101,7 +104,7 @@ unpaused, cooled down) and the default loading priority.
   be set to now, [events.md](events.md)); setting the same
   choice again does nothing. A loaded pad
   switching goods (or to No cargo) returns all its cargo to that good's stockpile, past its
-  cap if need be (267, economy.md, *Over-cap stock*; older saves may hold `cargo_lost` lines).
+  cap if need be (267, economy.md, *Over-cap stock*).
 - **`set_pad_paused { pad, paused }`**: pauses or resumes a pad. A paused pad keeps its good
   and cargo; Load and Launch Full Pads skip it. Illegal only for a missing pad.
 - **`set_loading_priority { goods }`**: replaces the loading priority. Illegal unless the list

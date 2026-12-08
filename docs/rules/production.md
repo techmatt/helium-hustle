@@ -38,8 +38,8 @@ once. A ship paid in full joins the fleet at home (Earth, the origin) at its row
 that day. So output is never left idle past a day's share, more output builds more ships at
 once, and only the newest keel can fall short of its share (the screen gives each keel's ETA
 at today's output, a finished keel's draw passing to the younger). The day's share rounds
-down (`keel_rate`, the one `Fx` floor), so a ship fed at that share takes `build_days + 1`
-days, its last day drawing the remainder (252's deferred row: round up, or keep).
+up to the next `Fx` step (`keel_rate`, 297), so a ship fed at that share takes exactly
+`build_days` days, its last day drawing the remainder.
 **The next ship is drawn** (236; the player never chooses), seeded from the game's
 `warships` stream, from the open types: type `t` with weight `warships.draw.weight[t] /
 cost[t]` (`configs/battle.json`, every weight a placeholder; `battle::fleet::draw`). So cheap

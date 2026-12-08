@@ -6,7 +6,7 @@
 import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Activity, View } from '../engine';
-import { dateText, num, slotLetter } from '../format';
+import { num, runDateText, slotLetter } from '../format';
 import { storageGet, storageSet } from '../save';
 import {
   act,
@@ -225,7 +225,7 @@ function Programs({
 
 /** Recent Activity's kinds of line, each a checkbox under the list: [id, label, kinds]. */
 const ACTIVITY_GROUPS: [string, string, string[]][] = [
-  ['shipments', 'Shipments', ['shipment', 'cargo_lost']], // cargo_lost: older saves' feeds only (267)
+  ['shipments', 'Shipments', ['shipment']],
   ['quests', 'Quests', ['quest']],
   ['story', 'Story', ['event']],
   ['research', 'Research', ['research']],
@@ -347,7 +347,7 @@ function Events({ s }: { s: Store }) {
         <ul class={`plain activity${clipped && !all_ ? ' clipped' : ''}`} ref={list} data-testid="activity-list">
           {recent.map(({ a, key }) => (
             <li key={key} class={`act-${tone(a)}${activity.includes(key) ? ' is-unread' : ''}`} data-kind={a.kind} data-day={a.day}>
-              {dateText(a.day, v.days_per_year)}: {describe(v, a)}
+              {runDateText(v, a.day)}: {describe(v, a)}
             </li>
           ))}
         </ul>
@@ -371,7 +371,7 @@ function Events({ s }: { s: Store }) {
 }
 
 function tone(a: Activity): 'good' | 'bad' | 'info' {
-  if (a.kind === 'speculator_burst' || a.kind === 'rival_dump' || a.kind === 'cargo_lost' || a.kind === 'adversary_arrived') return 'bad';
+  if (a.kind === 'speculator_burst' || a.kind === 'rival_dump' || a.kind === 'adversary_arrived') return 'bad';
   if (a.kind === 'event') return 'info';
   return 'good';
 }
@@ -415,12 +415,6 @@ function describe(v: View, a: Activity): ComponentChildren {
       if (a.kind === 'adversary_left') return `A ${who} ${one} drifted away (${now})`;
       return `A ${who} ${one} was driven out (${now})`;
     }
-    case 'cargo_lost':
-      return (
-        <>
-          Pad {num(a.amount ?? '0')}: <ResChip v={v} id={a.id} /> {num(a.quantity ?? '0')} {name(v, a.id)} lost switching cargo (stockpile full)
-        </>
-      );
     case 'quest':
       return `Quest complete: ${name(v, a.id)}`;
     case 'achievement':

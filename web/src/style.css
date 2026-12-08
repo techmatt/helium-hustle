@@ -962,11 +962,11 @@ ul.plain {
   padding-left: 0;
   padding-right: 0;
 }
-/* With Cheats on, the two debug speeds make eight: "200x" fits only smaller. */
-.speeds:has(> :nth-child(7)) {
+/* With the fast speeds offered, six buttons: "200x" fits only smaller at 1280 px (297). */
+.speeds:has(> :nth-child(6)) {
   gap: 2px;
 }
-.speeds:has(> :nth-child(7)) button {
+.speeds:has(> :nth-child(6)) button {
   font-size: 12px;
 }
 .speeds button[aria-pressed='true'],
@@ -4113,7 +4113,7 @@ button.go:hover:not(:disabled) {
 .et-q {
   fill: currentColor;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   text-anchor: middle;
   opacity: 0.8;
 }
@@ -4499,7 +4499,7 @@ button.go:hover:not(:disabled) {
   gap: 2px 8px;
 }
 .battle-join {
-  font-weight: 700;
+  font-weight: 600;
   background: #b3261e;
   color: #ffffff;
   border-color: #7a1712;
@@ -4852,7 +4852,8 @@ button.go:hover:not(:disabled) {
   pointer-events: none;
 }
 .kbeat {
-  pointer-events: auto;
+  /* Clicks pass through to the controls under it (297). */
+  pointer-events: none;
   min-width: 420px;
   padding: 8px 18px;
   border-radius: 6px;
@@ -4862,7 +4863,6 @@ button.go:hover:not(:disabled) {
   color: #f4f1ea;
   font-size: 15px;
   text-align: left;
-  cursor: pointer;
   box-shadow: 0 4px 18px #0008;
   animation: bt-arrive 0.5s ease-out;
 }

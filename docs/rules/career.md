@@ -47,7 +47,9 @@ Telescope quest completed at step 12), the run retires as `act1_end`
 (`career::Ending::Act1End`), Sandbox or not, before the forced and voluntary checks; the
 player has no choice, and Act 2 always starts on a fresh base. It is a normal retirement
 (lifetime totals, retirements and run number count; the gap's ideology decay and Attention
-run; `first_retirement` fires at Act 2's first run) except: `LastRun.act1_end` (and `forced`)
+run) except: the one-off events whose conditions now hold fire at once
+(`events::fire_one_offs`, 297), so `first_retirement`'s Retirement and Projects are there on
+Act 2's day 0; `LastRun.act1_end` (and `forced`)
 is true, the message row is `act1_end` (`content/messages.json`), and it sets no best-run
 record (`best_run_days`, `best_run_credits`, `best_run_shipments`, `peak_power`); then it sets
 `best_run_credits` to `act1_best_run_credits` (5,000 in the baseline: 100 starting credits at
@@ -120,8 +122,8 @@ to run 1, keeping less than a retirement does: [timeline.md](timeline.md).
 - **Retire** (`{"type": "retire"}`): voluntary retirement, exactly as a forced one but logged
   `retired`. Refused in Act 1 ("not in Act 1"; `career::retire_blocker`, which a program's
   `retire` line and the view's `can_retire` also ask). Illegal until the `retirement` panel
-  is enabled this run, which the silent `first_retirement` event does at Act 2's first run
-  (after Act 1's end); seen events reapply it at every later run start. Refused from the
+  is enabled this run, which the silent `first_retirement` event does at Act 1's end (Act
+  2's day 0); seen events reapply it at every later run start. Refused from the
   swarm's arrival (232: no retirement from then on).
 
 ## Params

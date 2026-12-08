@@ -67,8 +67,9 @@ rival's `demand_hit`. Present or not, its next dump is drawn (stream
 scheduled at run start.
 
 **Launch saturation.** Each launch of a good adds a draw uniform in
-`saturation_min`..`saturation_max` (stream `launch_saturation`) to its saturation, and its
-payout to its burst-target revenue.
+`saturation_min`..`saturation_max` (stream `launch_saturation`) to its saturation, and the
+credits it paid (its pay times the credit multipliers, shipments.md) to its burst-target
+revenue.
 
 **Promote** (a command naming a good): the good's promote rises by `promote_effect ×
 promote_effectiveness_mult` (Market Cornering Analysis: x1.3), and its pool is multiplied by

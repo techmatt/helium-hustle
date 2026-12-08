@@ -62,11 +62,21 @@ pub fn build_days(cfg: &BattleConfig, kind: &str) -> u32 {
     cfg.warships.build_days.get(kind).copied().unwrap_or(0)
 }
 
-/// A ship's draw a day while it builds: its cost over its type's `warships.build_days` (0
-/// for an unknown type, so it is never laid down and a keel of one draws nothing).
+/// A ship's draw a day while it builds: its cost over its type's `warships.build_days`,
+/// rounded up to the next step so a ship fed that share takes exactly its build days (297:
+/// rounded down, one took a day more); 0 for an unknown type, so it is never laid down and a
+/// keel of one draws nothing.
 pub fn keel_rate(cfg: &BattleConfig, kind: &str) -> Fx {
     match (cfg.ship(kind), build_days(cfg, kind)) {
-        (Some(s), d) if d > 0 => s.cost.mul_ratio(1, i64::from(d)),
+        (Some(s), d) if d > 0 => {
+            let d = i64::from(d);
+            let floor = s.cost.mul_ratio(1, d);
+            if floor.mul_int(d) < s.cost {
+                floor.plus_steps(1)
+            } else {
+                floor
+            }
+        }
         _ => Fx::ZERO,
     }
 }

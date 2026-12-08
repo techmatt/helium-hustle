@@ -128,7 +128,9 @@ A refused action changes nothing.
 <!-- /params -->
 
 Dates show as years and days: day count `d` reads "Year ⌊d / days_per_year⌋ + 1, day
-d mod days_per_year + 1" (day 0 is Year 1, day 1). State stores days.
+d mod days_per_year + 1" (day 0 is Year 1, day 1). From Act 2 every date shown (status
+bar, Recent Activity, Stats, Retirement, the run summary) is the calendar's instead,
+"2120, day 32" (297). State stores days.
 
 ## Content
 

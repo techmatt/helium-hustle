@@ -133,6 +133,7 @@ fn projects_drain_at_their_rates_and_complete() {
     let pv = |g: &crate::GameState| r.view(g).projects.into_iter().find(|p| p.id == id).unwrap();
     assert_eq!(pv(&g).actual_rates.get("science"), Some(&f("0")), "nothing in stock: nothing taken");
     assert_eq!(pv(&g).days_to_done, None, "a cost owed that gets nothing");
+    assert_eq!(pv(&g).starved, Some("science"), "the card names what stalls it (297)");
     set(&mut g, "science", "1000");
     r.advance(&mut g, 9);
     assert!(!crate::modules::projects::completed(&g, id), "science: 140 of 150");

@@ -38,6 +38,9 @@ pub struct ProjectView {
     /// Days to the next completion at the actual rates; `None` while a cost
     /// still owed gets nothing.
     pub days_to_done: Option<u64>,
+    /// A cost still owed whose set rate gets nothing from the stock (the card's "Stalled"
+    /// names it, 297).
+    pub starved: Option<&'static str>,
     /// What opens it.
     pub unlock_text: Shown<String>,
     /// A rank-opened project's fund floor, for its open card (246): "Fund at rank 2 or more
@@ -76,6 +79,7 @@ pub(super) fn projects(r: &Rules, g: &GameState, skip: bool) -> Vec<ProjectView>
                 .map(|m| m.keys().map(|res| (res.clone(), projects::actual_rate(g, p, res))).collect())
                 .unwrap_or_default(),
             days_to_done: projects::days_to_done(r, g, p),
+            starved: projects::starved(r, g, p),
             unlock_text: Shown::new(skip, "unlock_text", || condition_text(r, &p.unlock)),
             fund_text: Shown::new(skip, "fund_text", || match &p.unlock {
                 Condition::IdeologyRank { axis, rank } => Some(format!(

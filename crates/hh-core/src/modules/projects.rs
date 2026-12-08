@@ -207,6 +207,15 @@ pub fn days_to_done(r: &Rules, g: &GameState, p: &Project) -> Option<u64> {
     Some(days)
 }
 
+/// The first cost still owed that a rate is set for but the stock supplies nothing of (a
+/// stalled project's card names it, 297); `None` when none.
+pub fn starved<'a>(r: &Rules, g: &GameState, p: &'a Project) -> Option<&'a str> {
+    p.costs.keys().map(String::as_str).find(|res| {
+        let set = g.run.project_rates.get(&p.id).and_then(|m| m.get(*res)).copied().unwrap_or(Fx::ZERO);
+        cost(r, g, p, res) - paid(g, p, res) > Fx::ZERO && set > Fx::ZERO && actual_rate(g, p, res) <= Fx::ZERO
+    })
+}
+
 /// Sets how much of `resource` a project takes per day (0 stops it).
 pub fn set_rate(r: &Rules, g: &mut GameState, id: &str, resource: &str, rate: Fx) -> Result<(), String> {
     let p = content().project(id).ok_or_else(|| format!("project: unknown project {id:?}"))?;

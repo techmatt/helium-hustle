@@ -26,6 +26,8 @@
 //!      when the table says so); an unlocked credit command's missing input maker; a
 //!      project objective's cost makers; the table's make-once-shipping rows; an outlet
 //!      pad for a good at its cap; a pad's good's maker;
+//!    - the table's `Build` counts (297: up to 12 Proving Grounds once open; none under a
+//!      project);
 //!    - **a bit of everything:** the useful building of fastest payback (its worth over
 //!      a day's gain; a Mass Driver segment's day is its cargo at the pads' price, 272),
 //!      waiting while cheap research is bought; under a rank only within `payback` days;
@@ -598,6 +600,12 @@ impl Generalist {
         if matches!(aim, Aim::Project(_)) {
             return None;
         }
+        // The table's own counts (297): ahead of the bit of everything.
+        if let Some((b, _)) = cases::builds().find(|(b, upto)| {
+            owned(b) < *upto && v.building(b).is_some_and(|x| x.unlocked && !x.at_limit && reachable(v, x))
+        }) {
+            return Some((b.to_string(), "a special case"));
+        }
         let payback = |b: &BuildingView| Self::worth(v, b) / self.gain(v, b).max(Fx::ONE / Fx::from_int(100));
         let best = v.buildings.iter().filter(|b| useful(v, b) && (ships || b.id != pad)).min_by_key(|b| payback(b))?;
         // Cheap research comes first: growth waits while its science is being bought (not
@@ -847,14 +855,6 @@ impl Generalist {
         if let Some(c) = cheapest_research(v, self.focus(v)).filter(|c| self.buys_science_for(v, aim, *c)) {
             want("science", c);
         }
-        // The next research's other costs (`also`; 272: Grid Recalibration's titanium then, a
-        // player that made none waited on it for good, the funnel shut behind it).
-        let focus = self.focus(v);
-        if let Some(r) = next_research(v, focus).and_then(|(id, _)| v.research.iter().find(|r| r.id == id)) {
-            for (res, n) in &r.also {
-                want(res, *n);
-            }
-        }
         // Bought while credits cover the shortfall, within the store's cap.
         // (From what is past the target's own credits.)
         let held = held_credits(v, target);
@@ -1008,8 +1008,8 @@ impl Generalist {
 
     /// Earth Tech (272): each "Pick one" the table's part (else the first); the tracks
     /// ticked: the first of the table's rows not yet reached ([`cases::track_first`]), else
-    /// the open passive track whose next row is nearest, plus Fringe always (only what is
-    /// sent grows it, and its rows cut the swarm's intel); and the funnel: all science income to
+    /// the open passive track whose next row is nearest, plus Fringe until its first row (only
+    /// what is sent grows it; 297); and the funnel: all science income to
     /// Earth while no research waits and the objective's project asks no science, else none.
     fn earth_tech(&self, p: &mut Player, aim: &Aim) {
         let c = content();
@@ -1063,10 +1063,14 @@ impl Generalist {
         if !ship_focus && !self.fringe {
             want.extend(passive);
         }
-        // A track with no passive growth (Fringe) grows only from what is sent: always
-        // ticked (its lever cuts the swarm's intel a row reached: 272's seed 6 lost a wave-1
-        // win when Fringe stopped at its first row).
-        want.extend(et.tracks.iter().filter(|t| t.locked.is_none() && !t.passive).map(|t| t.id));
+        // A track with no passive growth (Fringe) grows only from what is sent: ticked until
+        // its first table row (Fringe Dividends) is reached, or when nothing else is (297:
+        // ticked always, it took half of what was sent from the table's Industry and
+        // Aerospace; stopping at the first row won seeds 1-6 a timeline or two sooner, where
+        // 272, with no Proving Grounds, saw seed 6 lose a wave-1 win).
+        if !reached("fringe_first") || want.is_empty() {
+            want.extend(et.tracks.iter().filter(|t| t.locked.is_none() && !t.passive).map(|t| t.id));
+        }
         let ticks: Vec<Action> = et
             .tracks
             .iter()

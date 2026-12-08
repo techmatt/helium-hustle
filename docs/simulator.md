@@ -14,7 +14,7 @@ $S show                                                 # resolved config, hashe
 $S scenarios                                            # the embedded scenarios
 $S gates                                                # what each quest opens, from the content
 $S golden                                               # the golden game's fingerprint and hashes
-$S battle play --industry 10.5 --days 10950 --seed 1    # the space battle mock (ui/battle.md); also fleet, sweep
+$S battle fleet --industry 10.5 --days 10950 --seed 1   # the fleet two factors build (ui/battle.md); also arrival
 $S timelines --seed 11 --timelines 3                    # a career through N falls (--json)
 ```
 

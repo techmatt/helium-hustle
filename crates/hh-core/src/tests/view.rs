@@ -257,6 +257,7 @@ fn the_sim_players_view_is_the_full_view_without_what_they_never_read() {
     v.rivals = Shown::Skipped("rivals");
     v.adversaries = Shown::Skipped("adversaries");
     v.modifiers = Shown::Skipped("modifiers");
+    v.active_modifiers = Shown::Skipped("active_modifiers");
     v.ideology_effects = Shown::Skipped("ideology_effects");
     v.nav = Shown::Skipped("nav");
     v.activity = Shown::Skipped("activity");

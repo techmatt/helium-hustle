@@ -4,7 +4,7 @@
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Fx, View } from '../engine';
-import { capitalize, dateText, mult, num, perDay, signed } from '../format';
+import { capitalize, mult, num, perDay, runDateText, signed } from '../format';
 import { act, type Store } from '../store';
 import { PanelLine, Rows, Section, navShown } from './common';
 import { Chip } from './icons';
@@ -53,7 +53,7 @@ export function Retirement({ s }: { s: Store }) {
       <p class="muted">
         <PanelLine id="retirement.intro" vars={{ programming: navShown(v, 'programs') ? 'Programming, ' : '' }} />
       </p>
-      <Section title={`This run (${dateText(v.day, v.days_per_year)})`}>
+      <Section title={`This run (${runDateText(v, v.day)})`}>
         <Rows
           rows={[
             ['Credits earned', num(v.run_stats.credits_earned)],

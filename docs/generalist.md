@@ -19,7 +19,8 @@ a run plays for rank 5 on its committed axis instead (272, below). At each look:
   past half of it; the objective's line (a pad and its good's maker for a cargo; for a rank,
   processors and labs while its Fund research is locked; for a project, a second processor);
   the export line (not under a rank or a project, a table rule); pads and makers that keep
-  goods moving; then *a bit of everything* (a Meditation Garden is useful while it dreams,
+  goods moving; the table's `Build` counts (297: up to 12 Proving Grounds once open; none
+  under a project); then *a bit of everything* (a Meditation Garden is useful while it dreams,
   its day its relief on each Dream a day at the boredom price, 277), the useful building of fastest payback (under a
   rank, only within `payback` days; none under a project, nor the boredom-cap building). Each
   target is resolved to what it needs first (energy; storage that can itself be bought, so a
@@ -40,16 +41,16 @@ a run plays for rank 5 on its committed axis instead (272, below). At each look:
   its axis's tool's; the quest building's), then the table's, then the cheapest; in Act 2 the
   Proving Grounds Charter first once a lab is owned (`charter`, on by default since 272).
   Only research whose prerequisite is done this run counts (272: a row an earlier run
-  revealed waited for good and held the funnel shut); the main program buys its other costs
-  (`also`; no row has one since 289). Never Programming or Grid Recalibration (`NEVER_BUY`,
+  revealed waited for good and held the funnel shut). Never Programming or Grid Recalibration (`NEVER_BUY`,
   289: it buys power plants by price and would pay the surcharge on each). While a rank is funded, no science is bought for research (idle credits still buy science
   for Earth Tech while the funnel is open).
 - **Earth Tech** (272): each "Pick one" takes the table's part (289: Credits +5% at
   Electrochemistry, so no Fuel Cells; the Meditation Garden at its row); the tracks ticked are the
   first of the table's rows not yet reached (else the open passive track whose next row is
   nearest; from timeline `ships` on, 278's ship focus, Industry and Aerospace instead: shipyard
-  output and ship tech; 0, the default, never) plus Fringe always (only what is sent grows it, and each row reached cuts the
-  swarm's intel, [rules/scouts.md](rules/scouts.md)). The funnel sends all science income to
+  output and ship tech; 0, the default, never) plus Fringe until its first row, Fringe
+  Dividends (only what is sent grows it; 297: ticked always, it halved what reached Industry
+  and Aerospace and lost a timeline or two to the win). The funnel sends all science income to
   Earth while no research waits (the labs reach it in `RESEARCH_REACH_DAYS`, the program would
   buy its science, or it is the objective's; and it fits the science cap) and no project objective owes science; then
   credits past twice the target's and a reserve buy science, which goes to Earth too.
@@ -108,9 +109,17 @@ rules revision (the players as a pair, [rulings/sim-players.md](rulings/sim-play
 `experiments/results/277_balance_economy_dec5_content/`): in a timeline 2, Fuel Cells as
 energy's cheapest maker per unit (none since 289's pick), Meditation Gardens while it dreams, Mass Driver segments,
 Regolith Electrolysis, Vaults; the Fusion Plant and Superconductive Data Center, rows
-timeline 2 rarely reaches, when granted at its start (`hh-sim late-row`). Earth Tech's other projects (the
-Fringe Institute, AEGIS and the rest) are not funded (no row in the table); Artificial
-Cognition is, as quest 2.2's objective.
+timeline 2 rarely reaches, when granted at its start (`hh-sim late-row`); since 297, 12
+Proving Grounds once open (a `Build` row). AEGIS is funded once open (a `Project` row, 297);
+Earth Tech's other projects (the Fringe Institute and the rest) are not (no row in the
+table); Artificial Cognition is, as quest 2.2's objective.
+
+**297's rows** (`experiments/results/297_paged_fixes/`): `logic-root`, `logistics-head` and
+`serenity-cap` first on the Cortex path; Earth Tech ticks Industry to its capstone, then
+Aerospace to AEGIS (`TrackFirst`); 12 Proving Grounds; AEGIS funded; Fringe ticked only
+to its first row. Each was tried on seeds 1-6 (dropping any of the first three lost fleet
+and wave-1 ratio; AEGIS and the Fringe stop each won sooner; Introspect at 10% instead of
+25% and 20 Proving Grounds instead of 12 lost).
 
 **Readouts, not bars** (`hh-sim generalist`): per seed, the run and day of each Act 1 main
 quest; per tier, the Telescope by run 5 (the bar, Matt) on how many seeds. Act 2:

@@ -117,6 +117,13 @@ export function Ideologies({ s }: { s: Store }) {
       </div>
       <p class="muted">
         <PanelLine id="ideologies.intro" />
+        {/* 297: Unity (Society's capstone) cuts that cost; the factor is the engine's. */}
+        {v.saga.timeline?.earth_tech.reached.unity !== undefined && (
+          <>
+            {' '}
+            <PanelLine id="ideologies.intro_unity" vars={{ pct: `${num(Number(v.modifiers.ideology_cross_mult) * 100)}%` }} />
+          </>
+        )}
       </p>
       {details && (
         <ul class="plain ideology-details" data-testid="ideology-details">

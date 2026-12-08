@@ -2,8 +2,8 @@
 
 Act 2's space battle. The model is in `hh-core` (`battle/`, config
 [configs/battle.json](../../configs/battle.json)); the views (`web/src/ui/BattleView.tsx`, `ArrivalBattle.tsx`,
-drawing `battleDraw.ts`, names `battleData.ts`) runs it through wasm; `hh-sim battle` plays
-and sweeps it natively. The rules play it at Act 2's arrival, one wave a battle, and the view
+drawing `battleDraw.ts`, names `battleData.ts`) runs it through wasm; `hh-sim battle arrival`
+fights the arrival natively. The rules play it at Act 2's arrival, one wave a battle, and the view
 replays each wave's record (*Integration*, below; [rules/arrival.md](../rules/arrival.md)). Options → Debug → Cheats → **Space battle** opens
 the mock. Rulings: [rulings/ui-views.md](../rulings/ui-views.md),
 [rulings/battle.md](../rulings/battle.md).
@@ -111,8 +111,7 @@ the **Surveyor** (hull 800, speed 180, bigger, orange, a second ring). Waves 1 a
 - **Closed form**: `N(D) ≈ I · (D − t) / c̄` ships by day `D`, `t` the build time and `c̄`
   the drawn ships' mean cost. Combat strength multiplies hull and ability strength.
 
-One draw builds the game's fleet, the mock's and the sweeps' (236; `hh-sim battle sweep
---mixes` sets the draw's weights).
+One draw builds the game's fleet and the mock's (236).
 
 Bars (`the_bars_hold`, the three waves straight through with no repair): 3 of the start's ships fall in wave 1; 54 drawn from every type beat
 the mothership on most seeds. The arrival's read (repair, production between waves):

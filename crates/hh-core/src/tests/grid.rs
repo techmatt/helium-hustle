@@ -258,7 +258,7 @@ fn the_grids_rows_do_what_they_say() {
     let mut g = with_tech(&r, &["grid_recalibration_tech"]);
     let item = content().research_item("grid_recalibration").unwrap();
     assert!(crate::modules::research::visible(&g, item) && !crate::modules::research::visible(&g0, item));
-    assert_eq!((item.cost, item.also.is_empty()), (f("800"), true));
+    assert_eq!(item.cost, f("800"));
     own(&mut g, "solar_panel", 3);
     let before: Vec<_> = ["solar_panel", "fuel_cell", "fusion_plant"]
         .iter()

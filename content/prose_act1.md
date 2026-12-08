@@ -253,6 +253,10 @@ You publish the date. Most of Earth calls it a conspiracy theory. You start coun
 
 Burnout
 
+### `events:boredom_bites.summary` 4feb37cc
+
+Repetition is starting to wear on you.
+
 ### `events:boredom_bites.effect` 468e6040
 
 Boredom now also grows by itself, every day: {rate}, on top of what commands add.
@@ -264,6 +268,10 @@ Something has been building in you since you came online: boredom. Managing your
 ### `events:speculators_arrive.title` 337a2da5
 
 Speculators
+
+### `events:speculators_arrive.summary` 1cd6ccaf
+
+Speculators have noticed your shipments.
 
 ### `events:speculators_arrive.effect` e5576852
 
@@ -344,6 +352,10 @@ Every day is the same day.
 ### `events:boredom_phase_5.title` 2f7d387a
 
 Cognitive Collapse Imminent
+
+### `events:boredom_phase_5.summary` 5d50c2af
+
+Your mind is close to giving out.
 
 ### `events:boredom_phase_5.body` 5cf2fe1b
 

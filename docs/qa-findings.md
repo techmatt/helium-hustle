@@ -80,7 +80,7 @@ Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_rep
 *breakdown*, *hidden*, *unread*, *storage blocked*, *autoplayer*, *ending*, *Act 2* and *overlap* checks, contrast.mjs,
 `an_unreadable_prior_action_is_listed_not_fatal`, `an_ideology_from_a_fresh_game_still_builds`.
 
-New fixed rows go in a table here (the next is 242): `| # | Finding | Fix | Guard |`.
+New fixed rows go in a table here (the next is 245): `| # | Finding | Fix | Guard |`.
 
 | # | Finding | Fix | Guard |
 |---|---|---|---|
@@ -101,14 +101,14 @@ New fixed rows go in a table here (the next is 242): `| # | Finding | Fix | Guar
 | 239 | A clicked Cortex node kept an unseen focus: Space bought a rank instead of pausing; an Earth Tech part's hover outlived its focus | A click doesn't focus; a held key adds once; blur clears | none |
 | 240 | Stats breakdowns: an event's grant read "event" | "Events" | none |
 | 241 | Wording: "over 0.6" demand (a percent everywhere else), "Ship 200 He-3 in one day" and three more achievement, row and goal lines | Content text | none |
+| 242 | Act 1's end over the wiped base; Act 2 lists in "Year 1, day 4"; banners covering controls; first visit on seed 0 | The ended run behind its pages; calendar dates; clicks pass through; a random seed | e2e |
+| 243 | Stats' internal keys and Act 1 "bests"; Speculator Analysis' promise; no Unity line; three events with no summary | Display names, "(Act 2 runs)", rewritten text, a Unity line, summaries | none |
+| 244 | Paid credits (Fringe Dividends, the record) missing from best launch, trade credits, achievements, demand; ships took build days + 1 | Counted as paid; the keel rounds up (revision 108) | tests |
 
 ## Deferred (Matt's decisions)
 
 | Finding | Recommendation |
 |---|---|
-| The first visit always starts seed 0 | Random seed, as *Start a new career* |
-| Speculator Analysis promises burst timing, targets and sizes; nothing shows them | Build the reveal, or rewrite the text |
-| Stats shows internal modifier and overclock keys | Display names in content |
 | Adversaries' dumps counted from the 50 kept lines | A per-run counter (a state change) |
 | A save holds every action: ~40,000 actions outgrow localStorage | Record in the play log, or compress |
 | At 10x a late wake runs two days per redraw and the frame skips a line (an e2e flake under load) | Frame from the days actually run |
@@ -124,15 +124,7 @@ New fixed rows go in a table here (the next is 242): `| # | Finding | Fix | Guar
 | None of Matt's play logs (rules 45 and older) replays on this build, and `vs-human --skilled` (131) runs on none of them: a 130 build (`baseline.py`) has no `--skilled` (134) | Fine for `playlog`; for `--skilled`, play a fresh career on the current build |
 | `run3_telescope`'s seeds all played one game (its run 3 drew no randomness: no pads), so its 6-seed search and held-out reads were one sample (204; now `telescope_run`, run 5 on its seed: unchecked) | Search it on one seed, or perturb the start per seed |
 | A planner `fit=N` knob is ignored wherever stored strategies play (the run's strategy overwrites it) (204) | Refuse `fit` beside `strat`, or let the knob win |
-| Key-beat banners cover controls (fold heads, program tabs, chart tabs, Space's Pause at 1280: qa's 20 *hidden* a pass); at 200x launches keep them up, a click dismisses (252) | Clicks pass through, no click-to-dismiss |
-| Act 2 dates: Recent Activity, Retirement, Stats and the run summary say "Year 1, day 4", the status bar "2141, day 232" (252) | The calendar in Recent Activity first |
-| Ideologies' intro says funding costs standing with the other two, Unity held too (252) | A line for Unity |
-| Fringe Dividends and the credit record count in no best launch, trade credits, achievement or demand (252) | A rules item: count paid credits |
-| Every ship takes its type's build days + 1: `keel_rate` floors (252) | Round up, or say so |
 | The super timeline has no AEGIS (draft, 252) | Matt's design |
-| The Telescope's completion card and Act 2's scene come over the wiped base (2120, Run 2, credits reset), not the run that finished it: Act 1's end keeps no backdrop (288) (292) | Keep the ended run's last day behind them, as a run summary does |
-| Stats' Career after Act 1: "Longest run 1 day", "Best run credits 5,000", "Best run shipments 0" beside "Days played 2,802", "Shipments 42" (Act 1's run sets no record, 288) (292) | Label the bests "(Act 2 runs)", or name Act 1's run beside them |
-| Events with no line under the title in the Events list: Speculators, Burnout, Cognitive Collapse Imminent (292) | A one-line `summary` each (Matt's text) |
 ## Won't fix
 
 In [qa-wont-fix.md](qa-wont-fix.md).
