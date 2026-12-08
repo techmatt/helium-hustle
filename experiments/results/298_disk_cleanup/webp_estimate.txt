@@ -1,0 +1,3 @@
+all PNGs: 533 files 155.0 MB
+over 200 KB: 291 files 124.9 MB -> lossless WebP 90.7 MB, WebP q90 43.9 MB
+EXIT 0

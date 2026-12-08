@@ -1,0 +1,629 @@
+{
+ "main": {
+  "path": "C:\\Code\\helium-hustle",
+  "bytes": 700382069,
+  "files": 4683,
+  "children": {
+   ".cargo/": {
+    "bytes": 819,
+    "files": 1
+   },
+   ".git/": {
+    "bytes": 185492559,
+    "files": 139,
+    "children": {
+     "hooks/": {
+      "bytes": 20618,
+      "files": 12
+     },
+     "info/": {
+      "bytes": 606,
+      "files": 2
+     },
+     "logs/": {
+      "bytes": 145732,
+      "files": 6
+     },
+     "objects/": {
+      "bytes": 184350953,
+      "files": 100
+     },
+     "refs/": {
+      "bytes": 30,
+      "files": 1
+     },
+     "worktrees/": {
+      "bytes": 649444,
+      "files": 12
+     }
+    }
+   },
+   "configs/": {
+    "bytes": 47487,
+    "files": 12,
+    "children": {
+     "sim/": {
+      "bytes": 33557,
+      "files": 10
+     }
+    }
+   },
+   "content/": {
+    "bytes": 220106,
+    "files": 21
+   },
+   "crates/": {
+    "bytes": 2757788,
+    "files": 176,
+    "children": {
+     "hh-core/": {
+      "bytes": 1585263,
+      "files": 108
+     },
+     "hh-sim/": {
+      "bytes": 1139829,
+      "files": 64
+     },
+     "hh-wasm/": {
+      "bytes": 25889,
+      "files": 2
+     },
+     "xtask/": {
+      "bytes": 6807,
+      "files": 2
+     }
+    }
+   },
+   "docs/": {
+    "bytes": 5317335,
+    "files": 85,
+    "children": {
+     "art/": {
+      "bytes": 4610026,
+      "files": 3
+     },
+     "rules/": {
+      "bytes": 262042,
+      "files": 29
+     },
+     "rulings/": {
+      "bytes": 173545,
+      "files": 20
+     },
+     "ui/": {
+      "bytes": 29527,
+      "files": 5
+     }
+    }
+   },
+   "experiments/": {
+    "bytes": 172036341,
+    "files": 1853,
+    "children": {
+     "results/": {
+      "bytes": 172034462,
+      "files": 1850
+     }
+    }
+   },
+   "reference/": {
+    "bytes": 144368,
+    "files": 21,
+    "children": {
+     "data/": {
+      "bytes": 42301,
+      "files": 8
+     },
+     "docs/": {
+      "bytes": 98425,
+      "files": 11
+     },
+     "scenarios/": {
+      "bytes": 1561,
+      "files": 1
+     }
+    }
+   },
+   "scenarios/": {
+    "bytes": 10340,
+    "files": 10
+   },
+   "scripts/": {
+    "bytes": 124696,
+    "files": 19,
+    "children": {
+     "art/": {
+      "bytes": 24797,
+      "files": 4
+     },
+     "shipcal/": {
+      "bytes": 20028,
+      "files": 4
+     }
+    }
+   },
+   "target/": {
+    "bytes": 240053023,
+    "files": 414,
+    "children": {
+     "release/": {
+      "bytes": 81408381,
+      "files": 202
+     },
+     "wasm32-unknown-unknown/": {
+      "bytes": 158641856,
+      "files": 210
+     }
+    }
+   },
+   "web/": {
+    "bytes": 94146108,
+    "files": 1924,
+    "children": {
+     "node_modules/": {
+      "bytes": 76347726,
+      "files": 1621
+     },
+     "public/": {
+      "bytes": 344011,
+      "files": 10
+     },
+     "scripts/": {
+      "bytes": 372322,
+      "files": 10
+     },
+     "src/": {
+      "bytes": 16998431,
+      "files": 274
+     }
+    }
+   }
+  }
+ },
+ "worktrees": {
+  "path": "C:\\Code\\helium-hustle-worktrees\\helium-hustle",
+  "bytes": 386734673,
+  "files": 5023,
+  "children": {
+   "298_disk_cleanup/": {
+    "bytes": 193924772,
+    "files": 2518,
+    "children": {
+     ".cargo/": {
+      "bytes": 819,
+      "files": 1
+     },
+     "configs/": {
+      "bytes": 47487,
+      "files": 12
+     },
+     "content/": {
+      "bytes": 220106,
+      "files": 21
+     },
+     "crates/": {
+      "bytes": 2757788,
+      "files": 176
+     },
+     "docs/": {
+      "bytes": 5317335,
+      "files": 85
+     },
+     "experiments/": {
+      "bytes": 172036341,
+      "files": 1853
+     },
+     "out/": {
+      "bytes": 1114884,
+      "files": 13
+     },
+     "reference/": {
+      "bytes": 144368,
+      "files": 21
+     },
+     "scenarios/": {
+      "bytes": 10340,
+      "files": 10
+     },
+     "scripts/": {
+      "bytes": 124696,
+      "files": 19
+     },
+     "web/": {
+      "bytes": 12119468,
+      "files": 298
+     }
+    }
+   },
+   "299_ships_quests_excess_prose/": {
+    "bytes": 192809901,
+    "files": 2505,
+    "children": {
+     ".cargo/": {
+      "bytes": 819,
+      "files": 1
+     },
+     "configs/": {
+      "bytes": 47487,
+      "files": 12
+     },
+     "content/": {
+      "bytes": 220106,
+      "files": 21
+     },
+     "crates/": {
+      "bytes": 2757788,
+      "files": 176
+     },
+     "docs/": {
+      "bytes": 5317335,
+      "files": 85
+     },
+     "experiments/": {
+      "bytes": 172036341,
+      "files": 1853
+     },
+     "reference/": {
+      "bytes": 144368,
+      "files": 21
+     },
+     "scenarios/": {
+      "bytes": 10340,
+      "files": 10
+     },
+     "scripts/": {
+      "bytes": 124696,
+      "files": 19
+     },
+     "web/": {
+      "bytes": 12119468,
+      "files": 298
+     }
+    }
+   }
+  }
+ },
+ "drive": {
+  "path": "C:\\Code\\gdrive-sync\\helium-hustle",
+  "bytes": 1546689078,
+  "files": 2237,
+  "children": {
+   "archive/": {
+    "bytes": 300365865,
+    "files": 982,
+    "children": {
+     "art/": {
+      "bytes": 300365865,
+      "files": 982
+     }
+    }
+   },
+   "art/": {
+    "bytes": 1236442796,
+    "files": 1154,
+    "children": {
+     "act2_card_r1/": {
+      "bytes": 24877260,
+      "files": 21
+     },
+     "adversary_art_r2/": {
+      "bytes": 30567693,
+      "files": 12
+     },
+     "buildings/": {
+      "bytes": 78216528,
+      "files": 96
+     },
+     "first_contact_art_r1/": {
+      "bytes": 75239308,
+      "files": 40
+     },
+     "first_contact_art_r2/": {
+      "bytes": 33668795,
+      "files": 25
+     },
+     "icons/": {
+      "bytes": 39270,
+      "files": 56
+     },
+     "ideology_art_r2/": {
+      "bytes": 53467738,
+      "files": 21
+     },
+     "ideology_emblems_r1/": {
+      "bytes": 39850664,
+      "files": 16
+     },
+     "nav_horizon/": {
+      "bytes": 27011573,
+      "files": 38
+     },
+     "new_buildings_art_r1/": {
+      "bytes": 211902960,
+      "files": 302
+     },
+     "pickers/": {
+      "bytes": 0,
+      "files": 0
+     },
+     "projects_r1/": {
+      "bytes": 102552427,
+      "files": 136
+     },
+     "quest_act1_r1/": {
+      "bytes": 136270776,
+      "files": 54
+     },
+     "quinn_scenes_r1/": {
+      "bytes": 73751288,
+      "files": 31
+     },
+     "quinn_scenes_r2/": {
+      "bytes": 7887861,
+      "files": 4
+     },
+     "quinn_scenes_r3/": {
+      "bytes": 7847513,
+      "files": 4
+     },
+     "quinn_young_r1/": {
+      "bytes": 17436035,
+      "files": 10
+     },
+     "research_glyphs/": {
+      "bytes": 174576,
+      "files": 4
+     },
+     "scene_panels_r1/": {
+      "bytes": 61413858,
+      "files": 55
+     },
+     "scene_panels_r2/": {
+      "bytes": 40593624,
+      "files": 31
+     },
+     "ship_art_r1/": {
+      "bytes": 29398947,
+      "files": 27
+     },
+     "small_icons/": {
+      "bytes": 7123612,
+      "files": 10
+     },
+     "space_art/": {
+      "bytes": 53323599,
+      "files": 48
+     },
+     "story_title/": {
+      "bytes": 57436860,
+      "files": 39
+     },
+     "story_title_r2/": {
+      "bytes": 47269985,
+      "files": 53
+     },
+     "swarm_art/": {
+      "bytes": 19120046,
+      "files": 21
+     }
+    }
+   },
+   "playlogs/": {
+    "bytes": 9880417,
+    "files": 101
+   },
+   "screenshots/": {
+    "bytes": 0,
+    "files": 0
+   }
+  }
+ },
+ "control": {
+  "path": "C:\\Code\\helium-hustle-control",
+  "bytes": 1254146906,
+  "files": 12670,
+  "children": {
+   ".conductor/": {
+    "bytes": 1067106760,
+    "files": 5594,
+    "children": {
+     "cancelled/": {
+      "bytes": 3036,
+      "files": 5
+     },
+     "kept/": {
+      "bytes": 5451112,
+      "files": 347
+     },
+     "landing/": {
+      "bytes": 0,
+      "files": 0
+     },
+     "mail/": {
+      "bytes": 131829,
+      "files": 214
+     },
+     "now/": {
+      "bytes": 0,
+      "files": 0
+     },
+     "progress/": {
+      "bytes": 771475,
+      "files": 522
+     },
+     "push/": {
+      "bytes": 174,
+      "files": 2
+     },
+     "remote/": {
+      "bytes": 1025153069,
+      "files": 4212
+     },
+     "run-game.log": {
+      "bytes": 31201451,
+      "files": 1
+     },
+     "snapshot/": {
+      "bytes": 49662,
+      "files": 9
+     },
+     "touch/": {
+      "bytes": 121987,
+      "files": 275
+     }
+    }
+   },
+   ".git/": {
+    "bytes": 4299951,
+    "files": 1549,
+    "children": {
+     "hooks/": {
+      "bytes": 20618,
+      "files": 12
+     },
+     "info/": {
+      "bytes": 240,
+      "files": 1
+     },
+     "logs/": {
+      "bytes": 230555,
+      "files": 3
+     },
+     "objects/": {
+      "bytes": 4047358,
+      "files": 1525
+     },
+     "refs/": {
+      "bytes": 82,
+      "files": 2
+     }
+    }
+   },
+   "backlog/": {
+    "bytes": 2,
+    "files": 1,
+    "children": {
+     "helium-hustle/": {
+      "bytes": 0,
+      "files": 0
+     }
+    }
+   },
+   "done/": {
+    "bytes": 1977925,
+    "files": 1046,
+    "children": {
+     "helium-hustle/": {
+      "bytes": 1977925,
+      "files": 1046
+     }
+    }
+   },
+   "events.db": {
+    "bytes": 5705728,
+    "files": 1
+   },
+   "memory-edits/": {
+    "bytes": 2,
+    "files": 1
+   },
+   "parked/": {
+    "bytes": 56722,
+    "files": 3
+   },
+   "picks/": {
+    "bytes": 41590,
+    "files": 28
+   },
+   "proposed/": {
+    "bytes": 0,
+    "files": 0
+   },
+   "questions/": {
+    "bytes": 102421,
+    "files": 173
+   },
+   "queue/": {
+    "bytes": 19671,
+    "files": 1,
+    "children": {
+     "helium-hustle/": {
+      "bytes": 19671,
+      "files": 1
+     }
+    }
+   },
+   "receipts/": {
+    "bytes": 94417,
+    "files": 259,
+    "children": {
+     ".mcp/": {
+      "bytes": 0,
+      "files": 0
+     },
+     "parked/": {
+      "bytes": 451,
+      "files": 1
+     },
+     "proposed/": {
+      "bytes": 0,
+      "files": 0
+     },
+     "questions/": {
+      "bytes": 3447,
+      "files": 5
+     },
+     "queue/": {
+      "bytes": 35211,
+      "files": 87
+     },
+     "requests/": {
+      "bytes": 32526,
+      "files": 106
+     },
+     "signals/": {
+      "bytes": 22780,
+      "files": 59
+     }
+    }
+   },
+   "reports/": {
+    "bytes": 170492279,
+    "files": 3989
+   },
+   "requests/": {
+    "bytes": 4092,
+    "files": 2,
+    "children": {
+     "20261130-1651-mcp34015.failed/": {
+      "bytes": 3436,
+      "files": 1
+     },
+     "20261204-1909-mcp17011.failed/": {
+      "bytes": 656,
+      "files": 1
+     }
+    }
+   },
+   "running/": {
+    "bytes": 2721,
+    "files": 3,
+    "children": {
+     "helium-hustle/": {
+      "bytes": 2721,
+      "files": 3
+     }
+    }
+   },
+   "signals/": {
+    "bytes": 464,
+    "files": 6
+   }
+  }
+ },
+ "links": [
+  "C:\\Code\\helium-hustle\\art",
+  "C:\\Code\\helium-hustle-worktrees\\helium-hustle\\298_disk_cleanup\\art",
+  "C:\\Code\\helium-hustle-worktrees\\helium-hustle\\299_ships_quests_excess_prose\\art"
+ ]
+}

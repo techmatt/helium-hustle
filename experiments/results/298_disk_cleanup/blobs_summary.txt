@@ -1,0 +1,52 @@
+{'head': '177.6 MB', 'history-only': '8.6 MB'}
+by extension (on-disk, MB):
+  head          png        155.0
+  head          webp        10.3
+  head          jpg          9.0
+  history-only  rs           2.4
+  history-only  webp         2.1
+  history-only  md           1.4
+  head          md           0.8
+  head          rs           0.8
+  history-only  png          0.6
+  history-only  tsx          0.6
+  history-only  mjs          0.5
+  history-only  json         0.5
+by top dir:
+  head          experiments/results                             161.2
+  head          web/src                                          10.6
+  head          docs/art                                          4.4
+  history-only  web/src                                           3.0
+  history-only  crates/hh-core                                    1.3
+  history-only  crates/hh-sim                                     1.1
+  history-only  reference/screenshots                             0.6
+  history-only  web/scripts                                       0.5
+  head          crates/hh-core                                    0.4
+  history-only  docs/rules                                        0.4
+  head          crates/hh-sim                                     0.4
+  history-only  web/public                                        0.3
+top 12 blobs with the commit that added them:
+   6.28 MB HEAD experiments/results/029_energy_priority_breakdown/qa/contact-11-1280-light.png
+      added 7b09d78 2026-11-16 helium-hustle/029_energy_priority_breakdown: 029: review fixes (no zero
+   2.60 MB HEAD docs/art/deep_space_telescope.png
+      added 5756d7f 2026-11-30 helium-hustle/177_telescope_capstone_costs: 177: Telescope 500 credits,
+   2.07 MB HEAD experiments/results/215_quinn_scenes_wiring/shots/replay_quinn_forum_short_1.png
+      added a189077 2026-12-02 helium-hustle/215_quinn_scenes_wiring: 215: Dr. Quinn's scenes as big b
+   2.01 MB HEAD docs/art/maeve_quinn_young.png
+      added da9de92 2026-12-02 helium-hustle/213_cheats_cleanup_battle_frame: 213: battle ships drawn 
+   1.86 MB HEAD experiments/results/215_quinn_scenes_wiring/shots/replay_quinn_forum_1.png
+      added a189077 2026-12-02 helium-hustle/215_quinn_scenes_wiring: 215: Dr. Quinn's scenes as big b
+   1.77 MB HEAD experiments/results/215_quinn_scenes_wiring/shots/replay_quinn_first_fall_3.png
+      added a189077 2026-12-02 helium-hustle/215_quinn_scenes_wiring: 215: Dr. Quinn's scenes as big b
+   1.52 MB HEAD experiments/results/173_act_banners_set_quest_scene_fixes/shots/173_newgame_a1_3.png
+      added b88074d 2026-11-29 helium-hustle/173_act_banners_set_quest_scene_fixes: 173: act bands in 
+   1.44 MB HEAD experiments/results/173_act_banners_set_quest_scene_fixes/shots/173_act2band_a1_end1.png
+      added b88074d 2026-11-29 helium-hustle/173_act_banners_set_quest_scene_fixes: 173: act bands in 
+   1.41 MB HEAD experiments/results/216_act2_phase1_calendar_reset/216_forum.png
+      added c99119c 2026-12-03 helium-hustle/216_act2_phase1_calendar_reset: 216: Act 2 phase 1: the c
+   1.34 MB HEAD experiments/results/175_act1_ending_transits_and_panels/shots/175_a1_end2.png
+      added 5f8b2a0 2026-11-30 helium-hustle/175_act1_ending_transits_and_panels: 175: end of Act 1 as
+   1.34 MB HEAD experiments/results/172_act_scenes_prototype/art/overview.png
+      added d442ea2 2026-11-29 helium-hustle/172_act_scenes_prototype: 172: act scenes: content/scenes
+   1.29 MB HEAD experiments/results/173_act_banners_set_quest_scene_fixes/shots/173_newgame_midfade_a1_1.png
+      added b88074d 2026-11-29 helium-hustle/173_act_banners_set_quest_scene_fixes: 173: act bands in 

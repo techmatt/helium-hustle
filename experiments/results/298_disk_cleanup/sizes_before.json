@@ -1,0 +1,7755 @@
+{
+ "main": {
+  "path": "C:\\Code\\helium-hustle",
+  "bytes": 714288603,
+  "files": 7713,
+  "children": {
+   ".cargo/": {
+    "bytes": 819,
+    "files": 1
+   },
+   ".git/": {
+    "bytes": 235973407,
+    "files": 3157,
+    "children": {
+     "hooks/": {
+      "bytes": 20618,
+      "files": 12
+     },
+     "info/": {
+      "bytes": 618,
+      "files": 2
+     },
+     "logs/": {
+      "bytes": 145732,
+      "files": 6,
+      "children": {
+       "refs/": {
+        "bytes": 93588,
+        "files": 5,
+        "children": {
+         "heads/": {
+          "bytes": 52532,
+          "files": 3
+         },
+         "remotes/": {
+          "bytes": 41056,
+          "files": 2
+         }
+        }
+       }
+      }
+     },
+     "objects/": {
+      "bytes": 234831796,
+      "files": 3114,
+      "children": {
+       "00/": {
+        "bytes": 27726,
+        "files": 8
+       },
+       "01/": {
+        "bytes": 43144,
+        "files": 7
+       },
+       "02/": {
+        "bytes": 370962,
+        "files": 14
+       },
+       "03/": {
+        "bytes": 29810,
+        "files": 10
+       },
+       "04/": {
+        "bytes": 50450,
+        "files": 11
+       },
+       "05/": {
+        "bytes": 34136,
+        "files": 19
+       },
+       "06/": {
+        "bytes": 20387,
+        "files": 7
+       },
+       "07/": {
+        "bytes": 547042,
+        "files": 13
+       },
+       "08/": {
+        "bytes": 30738,
+        "files": 16
+       },
+       "09/": {
+        "bytes": 485927,
+        "files": 13
+       },
+       "0a/": {
+        "bytes": 73613,
+        "files": 13
+       },
+       "0b/": {
+        "bytes": 4703,
+        "files": 7
+       },
+       "0c/": {
+        "bytes": 40770,
+        "files": 16
+       },
+       "0d/": {
+        "bytes": 16704,
+        "files": 12
+       },
+       "0e/": {
+        "bytes": 20948,
+        "files": 5
+       },
+       "0f/": {
+        "bytes": 93891,
+        "files": 18
+       },
+       "10/": {
+        "bytes": 14990,
+        "files": 15
+       },
+       "11/": {
+        "bytes": 46693,
+        "files": 17
+       },
+       "12/": {
+        "bytes": 530667,
+        "files": 10
+       },
+       "13/": {
+        "bytes": 279155,
+        "files": 13
+       },
+       "14/": {
+        "bytes": 56285,
+        "files": 9
+       },
+       "15/": {
+        "bytes": 15781,
+        "files": 8
+       },
+       "16/": {
+        "bytes": 76729,
+        "files": 14
+       },
+       "17/": {
+        "bytes": 649990,
+        "files": 16
+       },
+       "18/": {
+        "bytes": 786073,
+        "files": 6
+       },
+       "19/": {
+        "bytes": 326380,
+        "files": 16
+       },
+       "1a/": {
+        "bytes": 537481,
+        "files": 10
+       },
+       "1b/": {
+        "bytes": 16337,
+        "files": 7
+       },
+       "1c/": {
+        "bytes": 53169,
+        "files": 11
+       },
+       "1d/": {
+        "bytes": 821217,
+        "files": 9
+       },
+       "1e/": {
+        "bytes": 248095,
+        "files": 10
+       },
+       "1f/": {
+        "bytes": 66175,
+        "files": 11
+       },
+       "20/": {
+        "bytes": 50144,
+        "files": 14
+       },
+       "21/": {
+        "bytes": 22379,
+        "files": 13
+       },
+       "22/": {
+        "bytes": 14361,
+        "files": 10
+       },
+       "23/": {
+        "bytes": 352864,
+        "files": 7
+       },
+       "24/": {
+        "bytes": 62934,
+        "files": 14
+       },
+       "25/": {
+        "bytes": 1382480,
+        "files": 14
+       },
+       "26/": {
+        "bytes": 749430,
+        "files": 14
+       },
+       "27/": {
+        "bytes": 19145,
+        "files": 12
+       },
+       "28/": {
+        "bytes": 20874,
+        "files": 11
+       },
+       "29/": {
+        "bytes": 24716,
+        "files": 12
+       },
+       "2a/": {
+        "bytes": 185948,
+        "files": 10
+       },
+       "2b/": {
+        "bytes": 61969,
+        "files": 18
+       },
+       "2c/": {
+        "bytes": 395618,
+        "files": 20
+       },
+       "2d/": {
+        "bytes": 234857,
+        "files": 12
+       },
+       "2e/": {
+        "bytes": 72017,
+        "files": 16
+       },
+       "2f/": {
+        "bytes": 48051,
+        "files": 14
+       },
+       "30/": {
+        "bytes": 46133,
+        "files": 14
+       },
+       "31/": {
+        "bytes": 27860,
+        "files": 11
+       },
+       "32/": {
+        "bytes": 16383,
+        "files": 15
+       },
+       "33/": {
+        "bytes": 47277,
+        "files": 10
+       },
+       "34/": {
+        "bytes": 8220,
+        "files": 7
+       },
+       "35/": {
+        "bytes": 49961,
+        "files": 12
+       },
+       "36/": {
+        "bytes": 15217,
+        "files": 12
+       },
+       "37/": {
+        "bytes": 947005,
+        "files": 13
+       },
+       "38/": {
+        "bytes": 18449,
+        "files": 7
+       },
+       "39/": {
+        "bytes": 263530,
+        "files": 19
+       },
+       "3a/": {
+        "bytes": 73723,
+        "files": 17
+       },
+       "3b/": {
+        "bytes": 26019,
+        "files": 10
+       },
+       "3c/": {
+        "bytes": 23860,
+        "files": 11
+       },
+       "3d/": {
+        "bytes": 12913,
+        "files": 12
+       },
+       "3e/": {
+        "bytes": 418849,
+        "files": 10
+       },
+       "3f/": {
+        "bytes": 44220,
+        "files": 11
+       },
+       "40/": {
+        "bytes": 27336,
+        "files": 10
+       },
+       "41/": {
+        "bytes": 16811,
+        "files": 8
+       },
+       "42/": {
+        "bytes": 358727,
+        "files": 16
+       },
+       "43/": {
+        "bytes": 220189,
+        "files": 14
+       },
+       "44/": {
+        "bytes": 10261,
+        "files": 7
+       },
+       "45/": {
+        "bytes": 202110,
+        "files": 11
+       },
+       "46/": {
+        "bytes": 45937,
+        "files": 10
+       },
+       "47/": {
+        "bytes": 218304,
+        "files": 18
+       },
+       "48/": {
+        "bytes": 283117,
+        "files": 10
+       },
+       "49/": {
+        "bytes": 36433,
+        "files": 10
+       },
+       "4a/": {
+        "bytes": 19024,
+        "files": 12
+       },
+       "4b/": {
+        "bytes": 75490,
+        "files": 19
+       },
+       "4c/": {
+        "bytes": 26319,
+        "files": 13
+       },
+       "4d/": {
+        "bytes": 423047,
+        "files": 9
+       },
+       "4e/": {
+        "bytes": 32440,
+        "files": 9
+       },
+       "4f/": {
+        "bytes": 16258,
+        "files": 12
+       },
+       "50/": {
+        "bytes": 12892,
+        "files": 10
+       },
+       "51/": {
+        "bytes": 46666,
+        "files": 19
+       },
+       "52/": {
+        "bytes": 147826,
+        "files": 9
+       },
+       "53/": {
+        "bytes": 474607,
+        "files": 13
+       },
+       "54/": {
+        "bytes": 41964,
+        "files": 13
+       },
+       "55/": {
+        "bytes": 307132,
+        "files": 19
+       },
+       "56/": {
+        "bytes": 22967,
+        "files": 11
+       },
+       "57/": {
+        "bytes": 65935,
+        "files": 11
+       },
+       "58/": {
+        "bytes": 834003,
+        "files": 16
+       },
+       "59/": {
+        "bytes": 53107,
+        "files": 8
+       },
+       "5a/": {
+        "bytes": 26594,
+        "files": 11
+       },
+       "5b/": {
+        "bytes": 10155,
+        "files": 9
+       },
+       "5c/": {
+        "bytes": 20831,
+        "files": 14
+       },
+       "5d/": {
+        "bytes": 16973,
+        "files": 6
+       },
+       "5e/": {
+        "bytes": 6075,
+        "files": 5
+       },
+       "5f/": {
+        "bytes": 32580,
+        "files": 10
+       },
+       "60/": {
+        "bytes": 30140,
+        "files": 10
+       },
+       "61/": {
+        "bytes": 46660,
+        "files": 13
+       },
+       "62/": {
+        "bytes": 269089,
+        "files": 18
+       },
+       "63/": {
+        "bytes": 41797,
+        "files": 15
+       },
+       "64/": {
+        "bytes": 39391,
+        "files": 11
+       },
+       "65/": {
+        "bytes": 73395,
+        "files": 15
+       },
+       "66/": {
+        "bytes": 226966,
+        "files": 10
+       },
+       "67/": {
+        "bytes": 21234,
+        "files": 11
+       },
+       "68/": {
+        "bytes": 48728,
+        "files": 16
+       },
+       "69/": {
+        "bytes": 53204,
+        "files": 18
+       },
+       "6a/": {
+        "bytes": 164916,
+        "files": 6
+       },
+       "6b/": {
+        "bytes": 51029,
+        "files": 11
+       },
+       "6c/": {
+        "bytes": 21482,
+        "files": 5
+       },
+       "6d/": {
+        "bytes": 203064,
+        "files": 19
+       },
+       "6e/": {
+        "bytes": 36255,
+        "files": 7
+       },
+       "6f/": {
+        "bytes": 233448,
+        "files": 13
+       },
+       "70/": {
+        "bytes": 26024,
+        "files": 11
+       },
+       "71/": {
+        "bytes": 48838,
+        "files": 11
+       },
+       "72/": {
+        "bytes": 56176,
+        "files": 10
+       },
+       "73/": {
+        "bytes": 11746,
+        "files": 13
+       },
+       "74/": {
+        "bytes": 26289,
+        "files": 16
+       },
+       "75/": {
+        "bytes": 251831,
+        "files": 20
+       },
+       "76/": {
+        "bytes": 468114,
+        "files": 18
+       },
+       "77/": {
+        "bytes": 411542,
+        "files": 10
+       },
+       "78/": {
+        "bytes": 24499,
+        "files": 12
+       },
+       "79/": {
+        "bytes": 231314,
+        "files": 10
+       },
+       "7a/": {
+        "bytes": 36409,
+        "files": 12
+       },
+       "7b/": {
+        "bytes": 35841,
+        "files": 8
+       },
+       "7c/": {
+        "bytes": 21206,
+        "files": 15
+       },
+       "7d/": {
+        "bytes": 15656,
+        "files": 10
+       },
+       "7e/": {
+        "bytes": 58255,
+        "files": 8
+       },
+       "7f/": {
+        "bytes": 39055,
+        "files": 11
+       },
+       "80/": {
+        "bytes": 42501,
+        "files": 17
+       },
+       "81/": {
+        "bytes": 11045,
+        "files": 11
+       },
+       "82/": {
+        "bytes": 562731,
+        "files": 13
+       },
+       "83/": {
+        "bytes": 57067,
+        "files": 8
+       },
+       "84/": {
+        "bytes": 231611,
+        "files": 11
+       },
+       "85/": {
+        "bytes": 84063,
+        "files": 16
+       },
+       "86/": {
+        "bytes": 39711,
+        "files": 9
+       },
+       "87/": {
+        "bytes": 59984,
+        "files": 13
+       },
+       "88/": {
+        "bytes": 1581,
+        "files": 4
+       },
+       "89/": {
+        "bytes": 1112660,
+        "files": 17
+       },
+       "8a/": {
+        "bytes": 58288,
+        "files": 9
+       },
+       "8b/": {
+        "bytes": 19290,
+        "files": 11
+       },
+       "8c/": {
+        "bytes": 15537,
+        "files": 8
+       },
+       "8d/": {
+        "bytes": 34761,
+        "files": 15
+       },
+       "8e/": {
+        "bytes": 39195,
+        "files": 12
+       },
+       "8f/": {
+        "bytes": 1054893,
+        "files": 17
+       },
+       "90/": {
+        "bytes": 20718,
+        "files": 10
+       },
+       "91/": {
+        "bytes": 55419,
+        "files": 13
+       },
+       "92/": {
+        "bytes": 37477,
+        "files": 11
+       },
+       "93/": {
+        "bytes": 364266,
+        "files": 15
+       },
+       "94/": {
+        "bytes": 24015,
+        "files": 13
+       },
+       "95/": {
+        "bytes": 60582,
+        "files": 14
+       },
+       "96/": {
+        "bytes": 37774,
+        "files": 10
+       },
+       "97/": {
+        "bytes": 47965,
+        "files": 11
+       },
+       "98/": {
+        "bytes": 23754,
+        "files": 13
+       },
+       "99/": {
+        "bytes": 31684,
+        "files": 10
+       },
+       "9a/": {
+        "bytes": 35476,
+        "files": 10
+       },
+       "9b/": {
+        "bytes": 16628,
+        "files": 8
+       },
+       "9c/": {
+        "bytes": 252028,
+        "files": 15
+       },
+       "9d/": {
+        "bytes": 51151,
+        "files": 11
+       },
+       "9e/": {
+        "bytes": 41595,
+        "files": 15
+       },
+       "9f/": {
+        "bytes": 917830,
+        "files": 13
+       },
+       "a0/": {
+        "bytes": 197406,
+        "files": 14
+       },
+       "a1/": {
+        "bytes": 40822,
+        "files": 8
+       },
+       "a2/": {
+        "bytes": 94571,
+        "files": 16
+       },
+       "a3/": {
+        "bytes": 10712,
+        "files": 7
+       },
+       "a4/": {
+        "bytes": 12437,
+        "files": 9
+       },
+       "a5/": {
+        "bytes": 70159,
+        "files": 19
+       },
+       "a6/": {
+        "bytes": 45554,
+        "files": 17
+       },
+       "a7/": {
+        "bytes": 438413,
+        "files": 9
+       },
+       "a8/": {
+        "bytes": 54302,
+        "files": 17
+       },
+       "a9/": {
+        "bytes": 9365,
+        "files": 8
+       },
+       "aa/": {
+        "bytes": 11114,
+        "files": 15
+       },
+       "ab/": {
+        "bytes": 78890,
+        "files": 19
+       },
+       "ac/": {
+        "bytes": 8124,
+        "files": 6
+       },
+       "ad/": {
+        "bytes": 94525,
+        "files": 12
+       },
+       "ae/": {
+        "bytes": 630733,
+        "files": 17
+       },
+       "af/": {
+        "bytes": 40937,
+        "files": 11
+       },
+       "b0/": {
+        "bytes": 12964,
+        "files": 9
+       },
+       "b1/": {
+        "bytes": 76558,
+        "files": 14
+       },
+       "b2/": {
+        "bytes": 10117,
+        "files": 13
+       },
+       "b3/": {
+        "bytes": 23658,
+        "files": 13
+       },
+       "b4/": {
+        "bytes": 15107,
+        "files": 8
+       },
+       "b5/": {
+        "bytes": 12329,
+        "files": 10
+       },
+       "b6/": {
+        "bytes": 211568,
+        "files": 8
+       },
+       "b7/": {
+        "bytes": 58857,
+        "files": 16
+       },
+       "b8/": {
+        "bytes": 58957,
+        "files": 14
+       },
+       "b9/": {
+        "bytes": 24658,
+        "files": 13
+       },
+       "ba/": {
+        "bytes": 43026,
+        "files": 12
+       },
+       "bb/": {
+        "bytes": 240560,
+        "files": 13
+       },
+       "bc/": {
+        "bytes": 42429,
+        "files": 12
+       },
+       "bd/": {
+        "bytes": 36064,
+        "files": 16
+       },
+       "be/": {
+        "bytes": 8647,
+        "files": 6
+       },
+       "bf/": {
+        "bytes": 39691,
+        "files": 18
+       },
+       "c0/": {
+        "bytes": 31603,
+        "files": 10
+       },
+       "c1/": {
+        "bytes": 814956,
+        "files": 11
+       },
+       "c2/": {
+        "bytes": 56206,
+        "files": 15
+       },
+       "c3/": {
+        "bytes": 267578,
+        "files": 15
+       },
+       "c4/": {
+        "bytes": 783800,
+        "files": 12
+       },
+       "c5/": {
+        "bytes": 23190,
+        "files": 12
+       },
+       "c6/": {
+        "bytes": 884504,
+        "files": 11
+       },
+       "c7/": {
+        "bytes": 61739,
+        "files": 18
+       },
+       "c8/": {
+        "bytes": 22340,
+        "files": 12
+       },
+       "c9/": {
+        "bytes": 49894,
+        "files": 11
+       },
+       "ca/": {
+        "bytes": 55040,
+        "files": 8
+       },
+       "cb/": {
+        "bytes": 34840,
+        "files": 11
+       },
+       "cc/": {
+        "bytes": 453358,
+        "files": 16
+       },
+       "cd/": {
+        "bytes": 16446,
+        "files": 8
+       },
+       "ce/": {
+        "bytes": 520576,
+        "files": 15
+       },
+       "cf/": {
+        "bytes": 26778,
+        "files": 14
+       },
+       "d0/": {
+        "bytes": 48988,
+        "files": 15
+       },
+       "d1/": {
+        "bytes": 26660,
+        "files": 9
+       },
+       "d2/": {
+        "bytes": 1339348,
+        "files": 11
+       },
+       "d3/": {
+        "bytes": 1397663,
+        "files": 13
+       },
+       "d4/": {
+        "bytes": 24661,
+        "files": 9
+       },
+       "d5/": {
+        "bytes": 61859,
+        "files": 21
+       },
+       "d6/": {
+        "bytes": 32658,
+        "files": 8
+       },
+       "d7/": {
+        "bytes": 149618,
+        "files": 15
+       },
+       "d8/": {
+        "bytes": 206195,
+        "files": 14
+       },
+       "d9/": {
+        "bytes": 31781,
+        "files": 10
+       },
+       "da/": {
+        "bytes": 3814,
+        "files": 6
+       },
+       "db/": {
+        "bytes": 48919,
+        "files": 10
+       },
+       "dc/": {
+        "bytes": 22928,
+        "files": 13
+       },
+       "dd/": {
+        "bytes": 586486,
+        "files": 13
+       },
+       "de/": {
+        "bytes": 469334,
+        "files": 10
+       },
+       "df/": {
+        "bytes": 36961,
+        "files": 15
+       },
+       "e0/": {
+        "bytes": 72526,
+        "files": 15
+       },
+       "e1/": {
+        "bytes": 37646,
+        "files": 17
+       },
+       "e2/": {
+        "bytes": 190241,
+        "files": 8
+       },
+       "e3/": {
+        "bytes": 370247,
+        "files": 20
+       },
+       "e4/": {
+        "bytes": 19141,
+        "files": 12
+       },
+       "e5/": {
+        "bytes": 25681,
+        "files": 12
+       },
+       "e6/": {
+        "bytes": 26081,
+        "files": 10
+       },
+       "e7/": {
+        "bytes": 288699,
+        "files": 16
+       },
+       "e8/": {
+        "bytes": 12384,
+        "files": 5
+       },
+       "e9/": {
+        "bytes": 31733,
+        "files": 10
+       },
+       "ea/": {
+        "bytes": 48888,
+        "files": 15
+       },
+       "eb/": {
+        "bytes": 78576,
+        "files": 13
+       },
+       "ec/": {
+        "bytes": 270981,
+        "files": 10
+       },
+       "ed/": {
+        "bytes": 257275,
+        "files": 15
+       },
+       "ee/": {
+        "bytes": 22274,
+        "files": 7
+       },
+       "ef/": {
+        "bytes": 18788,
+        "files": 9
+       },
+       "f0/": {
+        "bytes": 264125,
+        "files": 14
+       },
+       "f1/": {
+        "bytes": 287118,
+        "files": 17
+       },
+       "f2/": {
+        "bytes": 882744,
+        "files": 17
+       },
+       "f3/": {
+        "bytes": 32669,
+        "files": 15
+       },
+       "f4/": {
+        "bytes": 799890,
+        "files": 12
+       },
+       "f5/": {
+        "bytes": 195721,
+        "files": 10
+       },
+       "f6/": {
+        "bytes": 32654,
+        "files": 10
+       },
+       "f7/": {
+        "bytes": 26166,
+        "files": 12
+       },
+       "f8/": {
+        "bytes": 45305,
+        "files": 17
+       },
+       "f9/": {
+        "bytes": 6786,
+        "files": 9
+       },
+       "fa/": {
+        "bytes": 33724,
+        "files": 11
+       },
+       "fb/": {
+        "bytes": 55187,
+        "files": 14
+       },
+       "fc/": {
+        "bytes": 353696,
+        "files": 9
+       },
+       "fd/": {
+        "bytes": 733441,
+        "files": 13
+       },
+       "fe/": {
+        "bytes": 1439606,
+        "files": 13
+       },
+       "ff/": {
+        "bytes": 23084,
+        "files": 6
+       },
+       "info/": {
+        "bytes": 16825,
+        "files": 2
+       },
+       "pack/": {
+        "bytes": 191435362,
+        "files": 8,
+        "children": {
+         "pack-74d95b7d0ed09bdfe11f4bba8a57404e75fd311a.pack": {
+          "bytes": 10250280,
+          "files": 1
+         },
+         "pack-79f4d5b66ef0ef7eaf66d29e54d33e788f85cfc0.pack": {
+          "bytes": 85920487,
+          "files": 1
+         },
+         "pack-7f4effaaecd8bb9b8f0c4d50baf49a34b7979ebd.pack": {
+          "bytes": 72819114,
+          "files": 1
+         },
+         "pack-cfb8dfa9e87cb4efb2ff54e39dfee293109f892b.pack": {
+          "bytes": 22010217,
+          "files": 1
+         }
+        }
+       }
+      }
+     },
+     "refs/": {
+      "bytes": 194,
+      "files": 5,
+      "children": {
+       "heads/": {
+        "bytes": 123,
+        "files": 3,
+        "children": {
+         "conductor/": {
+          "bytes": 82,
+          "files": 2
+         }
+        }
+       },
+       "remotes/": {
+        "bytes": 71,
+        "files": 2,
+        "children": {
+         "origin/": {
+          "bytes": 71,
+          "files": 2
+         }
+        }
+       },
+       "tags/": {
+        "bytes": 0,
+        "files": 0
+       }
+      }
+     },
+     "worktrees/": {
+      "bytes": 649444,
+      "files": 12,
+      "children": {
+       "298_disk_cleanup/": {
+        "bytes": 324709,
+        "files": 6,
+        "children": {
+         "logs/": {
+          "bytes": 154,
+          "files": 1
+         }
+        }
+       },
+       "299_ships_quests_excess_prose/": {
+        "bytes": 324735,
+        "files": 6,
+        "children": {
+         "logs/": {
+          "bytes": 154,
+          "files": 1
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "configs/": {
+    "bytes": 47487,
+    "files": 12,
+    "children": {
+     "sim/": {
+      "bytes": 33557,
+      "files": 10,
+      "children": {
+       "handsfree/": {
+        "bytes": 2071,
+        "files": 3
+       },
+       "plans/": {
+        "bytes": 972,
+        "files": 1
+       }
+      }
+     }
+    }
+   },
+   "content/": {
+    "bytes": 220106,
+    "files": 21
+   },
+   "crates/": {
+    "bytes": 2757788,
+    "files": 176,
+    "children": {
+     "hh-core/": {
+      "bytes": 1585263,
+      "files": 108,
+      "children": {
+       "src/": {
+        "bytes": 1579238,
+        "files": 106,
+        "children": {
+         "battle/": {
+          "bytes": 78866,
+          "files": 5
+         },
+         "content/": {
+          "bytes": 64491,
+          "files": 4
+         },
+         "modules/": {
+          "bytes": 407546,
+          "files": 23
+         },
+         "state/": {
+          "bytes": 34825,
+          "files": 2
+         },
+         "tests/": {
+          "bytes": 506873,
+          "files": 33
+         },
+         "view/": {
+          "bytes": 194015,
+          "files": 20
+         }
+        }
+       }
+      }
+     },
+     "hh-sim/": {
+      "bytes": 1139829,
+      "files": 64,
+      "children": {
+       "examples/": {
+        "bytes": 8434,
+        "files": 3
+       },
+       "src/": {
+        "bytes": 1079373,
+        "files": 59,
+        "children": {
+         "agents/": {
+          "bytes": 456774,
+          "files": 25
+         },
+         "axes/": {
+          "bytes": 15403,
+          "files": 1
+         },
+         "experiment/": {
+          "bytes": 7607,
+          "files": 1
+         },
+         "playlog/": {
+          "bytes": 6681,
+          "files": 1
+         },
+         "strategize/": {
+          "bytes": 89159,
+          "files": 4
+         },
+         "timelines/": {
+          "bytes": 3505,
+          "files": 1
+         }
+        }
+       },
+       "tests/": {
+        "bytes": 51527,
+        "files": 1
+       }
+      }
+     },
+     "hh-wasm/": {
+      "bytes": 25889,
+      "files": 2,
+      "children": {
+       "src/": {
+        "bytes": 25204,
+        "files": 1
+       }
+      }
+     },
+     "xtask/": {
+      "bytes": 6807,
+      "files": 2,
+      "children": {
+       "src/": {
+        "bytes": 6579,
+        "files": 1
+       }
+      }
+     }
+    }
+   },
+   "docs/": {
+    "bytes": 5317335,
+    "files": 85,
+    "children": {
+     "art/": {
+      "bytes": 4610026,
+      "files": 3
+     },
+     "rules/": {
+      "bytes": 262042,
+      "files": 29
+     },
+     "rulings/": {
+      "bytes": 173545,
+      "files": 20
+     },
+     "ui/": {
+      "bytes": 29527,
+      "files": 5
+     }
+    }
+   },
+   "experiments/": {
+    "bytes": 172036341,
+    "files": 1853,
+    "children": {
+     "results/": {
+      "bytes": 172034462,
+      "files": 1850,
+      "children": {
+       "004_rules_revision1/": {
+        "bytes": 9863,
+        "files": 2
+       },
+       "005_simulator_v0/": {
+        "bytes": 45983,
+        "files": 3
+       },
+       "006_playable_ui/": {
+        "bytes": 6138,
+        "files": 1
+       },
+       "007_bug_hunt/": {
+        "bytes": 2639,
+        "files": 1
+       },
+       "008_sim_players_vs_human/": {
+        "bytes": 12831,
+        "files": 2
+       },
+       "009_cleanup/": {
+        "bytes": 2651,
+        "files": 1
+       },
+       "010_program_order_bug/": {
+        "bytes": 1820,
+        "files": 1
+       },
+       "011_oracle_planner/": {
+        "bytes": 35508,
+        "files": 4
+       },
+       "015_click_to_buy/": {
+        "bytes": 7786,
+        "files": 1
+       },
+       "016_earthrise_theme/": {
+        "bytes": 623162,
+        "files": 4
+       },
+       "017_icon_style_picker/": {
+        "bytes": 18676,
+        "files": 3
+       },
+       "018_building_art_round/": {
+        "bytes": 38476,
+        "files": 8
+       },
+       "019_painterly_iso_round/": {
+        "bytes": 38961,
+        "files": 8
+       },
+       "020_building_card_art/": {
+        "bytes": 29688,
+        "files": 6
+       },
+       "023_ui_readability/": {
+        "bytes": 566558,
+        "files": 5
+       },
+       "024_parked_ui/": {
+        "bytes": 1259388,
+        "files": 7
+       },
+       "025_nav_horizon_art_r1/": {
+        "bytes": 39835,
+        "files": 7
+       },
+       "026_icon_art_r1/": {
+        "bytes": 52520,
+        "files": 8
+       },
+       "027_art_in_game/": {
+        "bytes": 2424987,
+        "files": 43,
+        "children": {
+         "qa/": {
+          "bytes": 1887,
+          "files": 1
+         },
+         "shots/": {
+          "bytes": 2408712,
+          "files": 38
+         }
+        }
+       },
+       "029_energy_priority_breakdown/": {
+        "bytes": 8626437,
+        "files": 28,
+        "children": {
+         "qa/": {
+          "bytes": 6284625,
+          "files": 2
+         },
+         "shots/": {
+          "bytes": 2324950,
+          "files": 22
+         }
+        }
+       },
+       "030_bug_hunt/": {
+        "bytes": 2530,
+        "files": 1
+       },
+       "031_program_conditions_and_build/": {
+        "bytes": 9045,
+        "files": 3
+       },
+       "034_disk_cleanup/": {
+        "bytes": 11324,
+        "files": 5
+       },
+       "035_program_loadouts_and_rate/": {
+        "bytes": 4803,
+        "files": 2
+       },
+       "036_condition_programs_and_hands_off/": {
+        "bytes": 7892,
+        "files": 3
+       },
+       "037_parameterized_instructions/": {
+        "bytes": 3454,
+        "files": 1
+       },
+       "038_every_line_costs_a_step/": {
+        "bytes": 18815,
+        "files": 4
+       },
+       "039_days_since_purchase_and_fund_project/": {
+        "bytes": 16518,
+        "files": 4
+       },
+       "041_debug_accelerators/": {
+        "bytes": 8631,
+        "files": 3
+       },
+       "042_draft_whole_arc/": {
+        "bytes": 1043645,
+        "files": 8
+       },
+       "043_author_over_cap_targets/": {
+        "bytes": 3541,
+        "files": 1
+       },
+       "046_projects_fixes/": {
+        "bytes": 2985,
+        "files": 1
+       },
+       "049_act1_alignment/": {
+        "bytes": 2097,
+        "files": 1
+       },
+       "050_cortex_ui_mock/": {
+        "bytes": 558125,
+        "files": 4
+       },
+       "051_cortex_radial_takeover/": {
+        "bytes": 731876,
+        "files": 4
+       },
+       "052_cortex_polish/": {
+        "bytes": 3121033,
+        "files": 6
+       },
+       "053_cortex_contrast_light/": {
+        "bytes": 1706627,
+        "files": 8
+       },
+       "054_cortex_theorem_column/": {
+        "bytes": 1239111,
+        "files": 6
+       },
+       "055_cortex_frames/": {
+        "bytes": 3302369,
+        "files": 8
+       },
+       "056_cortex_one_grammar/": {
+        "bytes": 3798899,
+        "files": 9
+       },
+       "057_cortex_skip_theorems/": {
+        "bytes": 2450492,
+        "files": 6
+       },
+       "059_program_simplify/": {
+        "bytes": 2495,
+        "files": 1
+       },
+       "060_loadout_exploration/": {
+        "bytes": 45822,
+        "files": 14,
+        "children": {
+         "harness/": {
+          "bytes": 19294,
+          "files": 3
+         },
+         "loadouts/": {
+          "bytes": 3149,
+          "files": 5
+         }
+        }
+       },
+       "061_handsoff_redefine/": {
+        "bytes": 3875,
+        "files": 2
+       },
+       "062_readings_round2/": {
+        "bytes": 5644,
+        "files": 2
+       },
+       "063_program_text_editor/": {
+        "bytes": 1031990,
+        "files": 9
+       },
+       "064_general_cleanup/": {
+        "bytes": 2281,
+        "files": 1
+       },
+       "065_sim_players_step_cost/": {
+        "bytes": 8129,
+        "files": 2
+       },
+       "066_bug_hunt/": {
+        "bytes": 424922,
+        "files": 4
+       },
+       "067_program_else/": {
+        "bytes": 215834,
+        "files": 2
+       },
+       "068_bug_hunt_030_deferrals/": {
+        "bytes": 428738,
+        "files": 3
+       },
+       "069_no_cargo_pads/": {
+        "bytes": 190117,
+        "files": 2
+       },
+       "070_instruction_panel_and_comparison_symbols/": {
+        "bytes": 395994,
+        "files": 3
+       },
+       "071_programs_view/": {
+        "bytes": 569277,
+        "files": 4
+       },
+       "072_cheats_and_panel_tidy/": {
+        "bytes": 642495,
+        "files": 5
+       },
+       "073_programs_view_text_and_number_box/": {
+        "bytes": 285889,
+        "files": 2
+       },
+       "074_act1_opening_and_story_modals/": {
+        "bytes": 772258,
+        "files": 6
+       },
+       "075_story_view_and_achievements_tile/": {
+        "bytes": 1712347,
+        "files": 8,
+        "children": {
+         "shots/": {
+          "bytes": 1709161,
+          "files": 6
+         }
+        }
+       },
+       "076_story_header_and_title_art_r1/": {
+        "bytes": 36273,
+        "files": 8
+       },
+       "077_story_title_art_r2/": {
+        "bytes": 4766648,
+        "files": 16,
+        "children": {
+         "shots/": {
+          "bytes": 4702793,
+          "files": 8
+         }
+        }
+       },
+       "078_ship_story_headers_title_and_picture_slots/": {
+        "bytes": 2263167,
+        "files": 19,
+        "children": {
+         "shots/": {
+          "bytes": 2254386,
+          "files": 16
+         }
+        }
+       },
+       "079_quest_pictures_act1_r1/": {
+        "bytes": 36356,
+        "files": 7
+       },
+       "080_ship_act1_quest_pictures/": {
+        "bytes": 2895448,
+        "files": 21,
+        "children": {
+         "shots/": {
+          "bytes": 2881679,
+          "files": 18
+         }
+        }
+       },
+       "082_bug_hunt/": {
+        "bytes": 670485,
+        "files": 4
+       },
+       "083_cleanup/": {
+        "bytes": 5082,
+        "files": 1
+       },
+       "084_timeline_scoped_project_effects/": {
+        "bytes": 380178,
+        "files": 4
+       },
+       "085_swarm_clock_and_retirement_gap/": {
+        "bytes": 685128,
+        "files": 6,
+        "children": {
+         "shots/": {
+          "bytes": 680850,
+          "files": 3
+         }
+        }
+       },
+       "086_swarm_clock_after_discovery/": {
+        "bytes": 286099,
+        "files": 5,
+        "children": {
+         "shots/": {
+          "bytes": 279659,
+          "files": 2
+         }
+        }
+       },
+       "089_programming_unlock/": {
+        "bytes": 203806,
+        "files": 4
+       },
+       "090_bug_hunt/": {
+        "bytes": 419527,
+        "files": 5
+       },
+       "091_programming_unlocks_editor_only/": {
+        "bytes": 223977,
+        "files": 2
+       },
+       "092_test_cleanup/": {
+        "bytes": 4788,
+        "files": 1
+       },
+       "094_profiling_pass/": {
+        "bytes": 12962,
+        "files": 3
+       },
+       "096_ui_playtest_fixes/": {
+        "bytes": 2408393,
+        "files": 9
+       },
+       "099_scope_icons/": {
+        "bytes": 1148549,
+        "files": 7
+       },
+       "100_wire_project_art_and_research_glyphs/": {
+        "bytes": 1209648,
+        "files": 14,
+        "children": {
+         "097_project_art_r1/": {
+          "bytes": 29336,
+          "files": 3
+         },
+         "098_research_glyphs_r1/": {
+          "bytes": 28481,
+          "files": 3
+         }
+        }
+       },
+       "104_ui_polish_parked_edits/": {
+        "bytes": 1223731,
+        "files": 8
+       },
+       "105_quest_mechanics_text/": {
+        "bytes": 569991,
+        "files": 4
+       },
+       "107_parked_ui_edits_2/": {
+        "bytes": 369889,
+        "files": 1
+       },
+       "108_mechanics_style_and_story_cards/": {
+        "bytes": 2012535,
+        "files": 7
+       },
+       "109_nav_single_layout/": {
+        "bytes": 532505,
+        "files": 6
+       },
+       "111_act1_unlock_trim_and_run_simulations/": {
+        "bytes": 351353,
+        "files": 4
+       },
+       "112_right_panel_events_and_popups/": {
+        "bytes": 2227640,
+        "files": 11
+       },
+       "113_handsoff_loadout_research/": {
+        "bytes": 13943,
+        "files": 10,
+        "children": {
+         "loadouts/": {
+          "bytes": 8253,
+          "files": 7
+         }
+        }
+       },
+       "114_a_voice_projects_and_program_lights/": {
+        "bytes": 374069,
+        "files": 5
+       },
+       "116_parked_batch_projects_panel_adversaries/": {
+        "bytes": 1197376,
+        "files": 8
+       },
+       "117_parked_batch_research_reveal_ideologies/": {
+        "bytes": 296939,
+        "files": 9
+       },
+       "118_ideology_emblems_r1/": {
+        "bytes": 24802,
+        "files": 6
+       },
+       "119_no_partial_purchases/": {
+        "bytes": 910031,
+        "files": 7
+       },
+       "121_author_agent_small_grid_fix/": {
+        "bytes": 5116,
+        "files": 2
+       },
+       "122_bug_hunt/": {
+        "bytes": 638931,
+        "files": 10
+       },
+       "124_parked_batch_cards_nav_project_popups/": {
+        "bytes": 2552008,
+        "files": 16
+       },
+       "126_test_cleanup/": {
+        "bytes": 2255,
+        "files": 1
+       },
+       "127_disk_cleanup/": {
+        "bytes": 39605,
+        "files": 7
+       },
+       "128_art_drive_home_and_toolchain/": {
+        "bytes": 3362,
+        "files": 2
+       },
+       "129_boredom_ideology_redesign/": {
+        "bytes": 861298,
+        "files": 12
+       },
+       "130_ideology_parity_sim/": {
+        "bytes": 15859,
+        "files": 5
+       },
+       "131_sim_players_overhaul/": {
+        "bytes": 13877,
+        "files": 6
+       },
+       "133_cleanup/": {
+        "bytes": 4076,
+        "files": 5
+       },
+       "134_bug_hunt/": {
+        "bytes": 763080,
+        "files": 7
+       },
+       "135_play_records_story_format/": {
+        "bytes": 311938,
+        "files": 2
+       },
+       "136_prose_import_act1_quests/": {
+        "bytes": 965082,
+        "files": 6
+       },
+       "137_profiling_sim_speed/": {
+        "bytes": 18086,
+        "files": 8
+       },
+       "138_sim_player_view_and_small_fixes/": {
+        "bytes": 981755,
+        "files": 7
+       },
+       "139_quest_completion_and_intro_modals/": {
+        "bytes": 1338845,
+        "files": 4
+       },
+       "140_ui_batch_legacy_capacity_pointer_modals/": {
+        "bytes": 882663,
+        "files": 6
+       },
+       "141_prose_dedupe_one_text_per_purpose/": {
+        "bytes": 685984,
+        "files": 5
+       },
+       "142_prose_import_pass2_act1/": {
+        "bytes": 778469,
+        "files": 6
+       },
+       "143_parked_rules_edits/": {
+        "bytes": 200789,
+        "files": 3
+       },
+       "144_buildings_section_packing/": {
+        "bytes": 1134709,
+        "files": 6
+       },
+       "145_building_cards_effective_values/": {
+        "bytes": 701216,
+        "files": 5
+       },
+       "146_matt_run1_vs_oracle/": {
+        "bytes": 12771,
+        "files": 4
+       },
+       "147_plan_search_players_and_record_landmarks/": {
+        "bytes": 9838,
+        "files": 3
+       },
+       "148_plan_openings_tiers_and_axis_players/": {
+        "bytes": 17305,
+        "files": 6
+       },
+       "149_casual_plan_search/": {
+        "bytes": 35862,
+        "files": 14
+       },
+       "150_prose_draft_pass_and_page_breaks/": {
+        "bytes": 2031,
+        "files": 1
+       },
+       "151_readme_trim_and_prose_import/": {
+        "bytes": 474253,
+        "files": 4
+       },
+       "154_sparse_look_play/": {
+        "bytes": 21440,
+        "files": 12
+       },
+       "155_adversary_entities_and_panel/": {
+        "bytes": 1014761,
+        "files": 15,
+        "children": {
+         "art/": {
+          "bytes": 221021,
+          "files": 7
+         }
+        }
+       },
+       "156_ideology_art_r2/": {
+        "bytes": 1208061,
+        "files": 7
+       },
+       "157_ship_ideology_art_r2/": {
+        "bytes": 286429,
+        "files": 5
+       },
+       "158_live_autoplayer_toolbar/": {
+        "bytes": 665523,
+        "files": 6
+       },
+       "159_adversary_art_r2_and_palette/": {
+        "bytes": 464648,
+        "files": 9
+       },
+       "160_ship_speculator_art_and_palette/": {
+        "bytes": 155280,
+        "files": 6
+       },
+       "162_speculator_rework/": {
+        "bytes": 399993,
+        "files": 13
+       },
+       "164_plan_search_widening/": {
+        "bytes": 101671,
+        "files": 14
+       },
+       "165_bug_hunt/": {
+        "bytes": 1164882,
+        "files": 5
+       },
+       "167_test_cleanup/": {
+        "bytes": 5037,
+        "files": 1
+       },
+       "169_disk_cleanup/": {
+        "bytes": 18596,
+        "files": 8
+       },
+       "170_casual_and_axis_plans/": {
+        "bytes": 54235,
+        "files": 24
+       },
+       "171_casual_reach_and_axis_medium_search/": {
+        "bytes": 83585,
+        "files": 35
+       },
+       "172_act_scenes_prototype/": {
+        "bytes": 4464043,
+        "files": 16,
+        "children": {
+         "art/": {
+          "bytes": 1371572,
+          "files": 9
+         },
+         "shots/": {
+          "bytes": 3080748,
+          "files": 5
+         }
+        }
+       },
+       "173_act_banners_set_quest_scene_fixes/": {
+        "bytes": 5748772,
+        "files": 8,
+        "children": {
+         "shots/": {
+          "bytes": 5734713,
+          "files": 6
+         }
+        }
+       },
+       "174_five_acts_and_act1_prose_export/": {
+        "bytes": 1532345,
+        "files": 4,
+        "children": {
+         "shots/": {
+          "bytes": 1527634,
+          "files": 2
+         }
+        }
+       },
+       "175_act1_ending_transits_and_panels/": {
+        "bytes": 3031134,
+        "files": 13,
+        "children": {
+         "art/": {
+          "bytes": 881816,
+          "files": 8
+         },
+         "shots/": {
+          "bytes": 2140464,
+          "files": 3
+         }
+        }
+       },
+       "176_act2_card_round_and_story_bands/": {
+        "bytes": 2406919,
+        "files": 11,
+        "children": {
+         "art/": {
+          "bytes": 975728,
+          "files": 7
+         },
+         "shots/": {
+          "bytes": 1423965,
+          "files": 2
+         }
+        }
+       },
+       "177_telescope_capstone_costs/": {
+        "bytes": 34216,
+        "files": 10
+       },
+       "178_telescope_resize_strong_economy/": {
+        "bytes": 27151,
+        "files": 5
+       },
+       "179_timeline_and_earth_tech_views/": {
+        "bytes": 3819448,
+        "files": 20,
+        "children": {
+         "shots/": {
+          "bytes": 3805495,
+          "files": 18
+         }
+        }
+       },
+       "180_act1_three_run_arc_player/": {
+        "bytes": 79882,
+        "files": 7
+       },
+       "181_timeline_view_pass_2/": {
+        "bytes": 2165547,
+        "files": 12,
+        "children": {
+         "shots/": {
+          "bytes": 2151750,
+          "files": 10
+         }
+        }
+       },
+       "183_arc_reparameterization/": {
+        "bytes": 8917,
+        "files": 5
+       },
+       "185_remote_farm_test/": {
+        "bytes": 82321,
+        "files": 13
+       },
+       "186_arc_build_order_circuits/": {
+        "bytes": 58913,
+        "files": 15
+       },
+       "188_economy_planner_player/": {
+        "bytes": 97635,
+        "files": 6
+       },
+       "189_planner_under_author/": {
+        "bytes": 177089,
+        "files": 16
+       },
+       "191_market_boredom_rules_econ_tier_telescope/": {
+        "bytes": 73350,
+        "files": 6
+       },
+       "193_quest_checkpoints/": {
+        "bytes": 938037,
+        "files": 6,
+        "children": {
+         "shots/": {
+          "bytes": 925343,
+          "files": 2
+         }
+        }
+       },
+       "197_skilled_player_search_then_fast_policy/": {
+        "bytes": 324646,
+        "files": 64,
+        "children": {
+         "reads/": {
+          "bytes": 180445,
+          "files": 38
+         },
+         "tried_learn/": {
+          "bytes": 80538,
+          "files": 12
+         },
+         "variant/": {
+          "bytes": 22078,
+          "files": 2
+         }
+        }
+       },
+       "199_skilled_player_bake_in/": {
+        "bytes": 1547852,
+        "files": 36,
+        "children": {
+         "reads/": {
+          "bytes": 108039,
+          "files": 27
+         },
+         "shots/": {
+          "bytes": 1421934,
+          "files": 4
+         }
+        }
+       },
+       "200_career_scored_search_one_player/": {
+        "bytes": 82205,
+        "files": 20,
+        "children": {
+         "reads/": {
+          "bytes": 75609,
+          "files": 15
+         }
+        }
+       },
+       "203_finish_career_search/": {
+        "bytes": 171755,
+        "files": 19,
+        "children": {
+         "reads/": {
+          "bytes": 164733,
+          "files": 16
+         }
+        }
+       },
+       "204_bug_hunt/": {
+        "bytes": 492433,
+        "files": 5
+       },
+       "206_guard_regenerate_side_driver/": {
+        "bytes": 149690,
+        "files": 28,
+        "children": {
+         "reads/": {
+          "bytes": 138365,
+          "files": 19
+         }
+        }
+       },
+       "207_telescope_10k_warm_start/": {
+        "bytes": 320271,
+        "files": 36,
+        "children": {
+         "at_1000/": {
+          "bytes": 55980,
+          "files": 5
+         },
+         "found/": {
+          "bytes": 52047,
+          "files": 5
+         },
+         "reads/": {
+          "bytes": 84116,
+          "files": 9
+         },
+         "reguard/": {
+          "bytes": 21830,
+          "files": 3
+         }
+        }
+       },
+       "208_space_battle_mock/": {
+        "bytes": 2129104,
+        "files": 10,
+        "children": {
+         "shots/": {
+          "bytes": 2118274,
+          "files": 7
+         }
+        }
+       },
+       "209_space_battle_fleet_and_core/": {
+        "bytes": 1952633,
+        "files": 17,
+        "children": {
+         "shots/": {
+          "bytes": 1722576,
+          "files": 9
+         }
+        }
+       },
+       "213_cheats_cleanup_battle_frame/": {
+        "bytes": 857753,
+        "files": 6,
+        "children": {
+         "shots/": {
+          "bytes": 844235,
+          "files": 4
+         }
+        }
+       },
+       "215_quinn_scenes_wiring/": {
+        "bytes": 7790299,
+        "files": 10,
+        "children": {
+         "shots/": {
+          "bytes": 7777682,
+          "files": 6
+         }
+        }
+       },
+       "216_act2_phase1_calendar_reset/": {
+        "bytes": 3619652,
+        "files": 15
+       },
+       "219_fall_reset_fixes/": {
+        "bytes": 758269,
+        "files": 6
+       },
+       "220_earth_tech_mock_r2/": {
+        "bytes": 4540349,
+        "files": 13,
+        "children": {
+         "shots/": {
+          "bytes": 4525075,
+          "files": 11
+         }
+        }
+       },
+       "221_generalist_player/": {
+        "bytes": 14828,
+        "files": 4
+       },
+       "222_generalist_rules_r2/": {
+        "bytes": 19885,
+        "files": 3
+       },
+       "223_cortex_real/": {
+        "bytes": 4301561,
+        "files": 11,
+        "children": {
+         "shots/": {
+          "bytes": 4278186,
+          "files": 7
+         }
+        }
+       },
+       "224_earth_tech_real/": {
+        "bytes": 5651440,
+        "files": 13,
+        "children": {
+         "shots/": {
+          "bytes": 5629245,
+          "files": 11
+         }
+        }
+       },
+       "225_scouts_and_intel/": {
+        "bytes": 1541973,
+        "files": 9,
+        "children": {
+         "shots/": {
+          "bytes": 1523021,
+          "files": 6
+         }
+        }
+       },
+       "226_earth_concern/": {
+        "bytes": 882439,
+        "files": 9,
+        "children": {
+         "shots/": {
+          "bytes": 852565,
+          "files": 5
+         }
+        }
+       },
+       "227_bug_hunt/": {
+        "bytes": 1517235,
+        "files": 9,
+        "children": {
+         "shots/": {
+          "bytes": 1486206,
+          "files": 4
+         }
+        }
+       },
+       "232_battle_waves/": {
+        "bytes": 2798098,
+        "files": 15,
+        "children": {
+         "shots/": {
+          "bytes": 2746503,
+          "files": 11
+         }
+        }
+       },
+       "233_ship_cost_calibration/": {
+        "bytes": 23680,
+        "files": 8
+       },
+       "234_act2_fixes/": {
+        "bytes": 1805586,
+        "files": 9,
+        "children": {
+         "shots/": {
+          "bytes": 1795533,
+          "files": 7
+         }
+        }
+       },
+       "235_formation_fix/": {
+        "bytes": 121153,
+        "files": 13,
+        "children": {
+         "tuning/": {
+          "bytes": 11558,
+          "files": 4
+         }
+        }
+       },
+       "236_fleet_production/": {
+        "bytes": 177573,
+        "files": 13
+       },
+       "237_earth_tech_sources_pacing/": {
+        "bytes": 735720,
+        "files": 6,
+        "children": {
+         "shots/": {
+          "bytes": 718751,
+          "files": 2
+         }
+        }
+       },
+       "238_mixed_fleets/": {
+        "bytes": 49673,
+        "files": 22
+       },
+       "239_fewer_stronger_ships/": {
+        "bytes": 3243900,
+        "files": 72,
+        "children": {
+         "played_tl3/": {
+          "bytes": 26053,
+          "files": 12
+         },
+         "played_tlf/": {
+          "bytes": 30397,
+          "files": 16
+         },
+         "played_tl_base/": {
+          "bytes": 24794,
+          "files": 12
+         },
+         "shots/": {
+          "bytes": 3135876,
+          "files": 18
+         }
+        }
+       },
+       "240_space_art_round/": {
+        "bytes": 378057,
+        "files": 7,
+        "children": {
+         "refs/": {
+          "bytes": 327361,
+          "files": 1
+         }
+        }
+       },
+       "241_space_view_rework/": {
+        "bytes": 1619310,
+        "files": 8,
+        "children": {
+         "shots/": {
+          "bytes": 1588906,
+          "files": 3
+         }
+        }
+       },
+       "242_ideology_panel_and_ui_text/": {
+        "bytes": 581562,
+        "files": 12
+       },
+       "243_timeline_view/": {
+        "bytes": 1621674,
+        "files": 10,
+        "children": {
+         "shots/": {
+          "bytes": 1605658,
+          "files": 8
+         }
+        }
+       },
+       "244_swarm_art_round/": {
+        "bytes": 363170,
+        "files": 6,
+        "children": {
+         "refs/": {
+          "bytes": 327361,
+          "files": 1
+         }
+        }
+       },
+       "245_ideology_thresholds_lower/": {
+        "bytes": 141170,
+        "files": 9,
+        "children": {
+         "tuning/": {
+          "bytes": 81627,
+          "files": 5
+         }
+        }
+       },
+       "246_timeline_planning_rules/": {
+        "bytes": 112021,
+        "files": 8
+       },
+       "248_earth_tech_redesign/": {
+        "bytes": 13459,
+        "files": 7
+       },
+       "249_ui_text_pass_and_stalled_player/": {
+        "bytes": 14866,
+        "files": 4
+       },
+       "250_space_screen_shipyards_ship_tech/": {
+        "bytes": 20355,
+        "files": 5
+       },
+       "252_bug_hunt/": {
+        "bytes": 35335,
+        "files": 4
+       },
+       "255_track_scale_earth_industry/": {
+        "bytes": 52500,
+        "files": 17,
+        "children": {
+         "tuning/": {
+          "bytes": 28812,
+          "files": 10
+         }
+        }
+       },
+       "256_sandbox_run/": {
+        "bytes": 6614,
+        "files": 2
+       },
+       "258_act2_main_quests_earth_tech_scale/": {
+        "bytes": 23709,
+        "files": 10,
+        "children": {
+         "runs/": {
+          "bytes": 17234,
+          "files": 6
+         }
+        }
+       },
+       "260_test_cleanup/": {
+        "bytes": 3113,
+        "files": 1
+       },
+       "261_wire_first_contact_art/": {
+        "bytes": 11344,
+        "files": 2
+       },
+       "262_profiling_performance/": {
+        "bytes": 19320,
+        "files": 9
+       },
+       "264_attention_naming/": {
+        "bytes": 23623,
+        "files": 9,
+        "children": {
+         "after/": {
+          "bytes": 10908,
+          "files": 4
+         },
+         "before/": {
+          "bytes": 10908,
+          "files": 4
+         }
+        }
+       },
+       "265_rustfmt_pass/": {
+        "bytes": 1699,
+        "files": 1
+       },
+       "266_cortex_tree/": {
+        "bytes": 841704,
+        "files": 5
+       },
+       "267_over_cap_stock/": {
+        "bytes": 23712,
+        "files": 5
+       },
+       "268_earth_tech_row_grid/": {
+        "bytes": 36646,
+        "files": 10
+       },
+       "269_buildings_growth_vault/": {
+        "bytes": 2544,
+        "files": 1
+       },
+       "270_earth_tech_systems/": {
+        "bytes": 10220,
+        "files": 2
+       },
+       "272_sim_players_major_update/": {
+        "bytes": 19460,
+        "files": 5
+       },
+       "273_pending_rulings_renames_battle_summary/": {
+        "bytes": 6448,
+        "files": 2
+       },
+       "274_art_new_buildings/": {
+        "bytes": 3922760,
+        "files": 28,
+        "children": {
+         "cards/": {
+          "bytes": 1947522,
+          "files": 7
+         },
+         "glyphs/": {
+          "bytes": 18284,
+          "files": 2
+         },
+         "nav/": {
+          "bytes": 145411,
+          "files": 3
+         },
+         "portrait/": {
+          "bytes": 280921,
+          "files": 3
+         },
+         "scenes/": {
+          "bytes": 1288821,
+          "files": 8
+         }
+        }
+       },
+       "275_wire_new_buildings_art/": {
+        "bytes": 20497,
+        "files": 4
+       },
+       "277_balance_economy_dec5_content/": {
+        "bytes": 100424,
+        "files": 42,
+        "children": {
+         "late/": {
+          "bytes": 9462,
+          "files": 5
+         },
+         "tables/": {
+          "bytes": 74442,
+          "files": 34
+         }
+        }
+       },
+       "278_balance_battle_spread/": {
+        "bytes": 20364,
+        "files": 6
+       },
+       "280_bug_hunt/": {
+        "bytes": 53766,
+        "files": 6
+       },
+       "281_battle_fortune_removal_and_fixes/": {
+        "bytes": 15523,
+        "files": 4
+       },
+       "282_achievements_grid/": {
+        "bytes": 15915,
+        "files": 4
+       },
+       "283_ideology_rank_milestones/": {
+        "bytes": 102826,
+        "files": 13,
+        "children": {
+         "reads/": {
+          "bytes": 89796,
+          "files": 9
+         }
+        }
+       },
+       "286_test_cleanup/": {
+        "bytes": 12931,
+        "files": 2
+       },
+       "288_act1_one_run/": {
+        "bytes": 1637,
+        "files": 1
+       },
+       "289_playtest_batch_effect_lines/": {
+        "bytes": 2178417,
+        "files": 8
+       },
+       "290_cortex_gauges_waves/": {
+        "bytes": 17091,
+        "files": 2
+       },
+       "291_browser_scripts_sim_projects/": {
+        "bytes": 6477,
+        "files": 2
+       },
+       "292_bug_hunt/": {
+        "bytes": 17964,
+        "files": 2
+       },
+       "293_bootstrap_program_lines/": {
+        "bytes": 1562755,
+        "files": 10,
+        "children": {
+         "shots/": {
+          "bytes": 1536165,
+          "files": 7
+         }
+        }
+       },
+       "294_hands_free_benchmark/": {
+        "bytes": 14229,
+        "files": 4
+       },
+       "295_insight_gauges_bootstrap_row/": {
+        "bytes": 95363,
+        "files": 13
+       },
+       "296_hands_free_programs_2/": {
+        "bytes": 25894,
+        "files": 13
+       },
+       "297_paged_fixes/": {
+        "bytes": 16272,
+        "files": 5
+       }
+      }
+     }
+    }
+   },
+   "reference/": {
+    "bytes": 144368,
+    "files": 21,
+    "children": {
+     "data/": {
+      "bytes": 42301,
+      "files": 8
+     },
+     "docs/": {
+      "bytes": 98425,
+      "files": 11
+     },
+     "scenarios/": {
+      "bytes": 1561,
+      "files": 1
+     }
+    }
+   },
+   "scenarios/": {
+    "bytes": 10340,
+    "files": 10
+   },
+   "scripts/": {
+    "bytes": 124696,
+    "files": 19,
+    "children": {
+     "art/": {
+      "bytes": 24797,
+      "files": 4,
+      "children": {
+       "example/": {
+        "bytes": 6090,
+        "files": 1
+       }
+      }
+     },
+     "shipcal/": {
+      "bytes": 20028,
+      "files": 4
+     }
+    }
+   },
+   "target/": {
+    "bytes": 203486739,
+    "files": 427,
+    "children": {
+     "release/": {
+      "bytes": 81408381,
+      "files": 202,
+      "children": {
+       "build/": {
+        "bytes": 81408381,
+        "files": 199,
+        "children": {
+         "bumpalo/": {
+          "bytes": 590089,
+          "files": 8
+         },
+         "libm/": {
+          "bytes": 1527194,
+          "files": 8
+         },
+         "proc-macro2/": {
+          "bytes": 3683244,
+          "files": 22
+         },
+         "quote/": {
+          "bytes": 2733757,
+          "files": 22
+         },
+         "rustversion/": {
+          "bytes": 3895045,
+          "files": 25
+         },
+         "serde/": {
+          "bytes": 1925757,
+          "files": 8
+         },
+         "serde_core/": {
+          "bytes": 1935978,
+          "files": 8
+         },
+         "serde_derive/": {
+          "bytes": 6113315,
+          "files": 10
+         },
+         "serde_json/": {
+          "bytes": 1443508,
+          "files": 8
+         },
+         "syn/": {
+          "bytes": 18030968,
+          "files": 8
+         },
+         "unicode-ident/": {
+          "bytes": 88446,
+          "files": 8
+         },
+         "wasm-bindgen/": {
+          "bytes": 1467707,
+          "files": 8
+         },
+         "wasm-bindgen-macro/": {
+          "bytes": 10904088,
+          "files": 10
+         },
+         "wasm-bindgen-macro-support/": {
+          "bytes": 20324510,
+          "files": 8
+         },
+         "wasm-bindgen-shared/": {
+          "bytes": 2828341,
+          "files": 22
+         },
+         "zerocopy/": {
+          "bytes": 2007199,
+          "files": 8
+         },
+         "zmij/": {
+          "bytes": 1909235,
+          "files": 8
+         }
+        }
+       },
+       "examples/": {
+        "bytes": 0,
+        "files": 0
+       },
+       "incremental/": {
+        "bytes": 0,
+        "files": 0
+       }
+      }
+     },
+     "wasm32-unknown-unknown/": {
+      "bytes": 122075572,
+      "files": 223,
+      "children": {
+       "release/": {
+        "bytes": 122075395,
+        "files": 222,
+        "children": {
+         "build/": {
+          "bytes": 108803073,
+          "files": 215
+         },
+         "examples/": {
+          "bytes": 0,
+          "files": 0
+         },
+         "hh_wasm.wasm": {
+          "bytes": 8239843,
+          "files": 1
+         },
+         "incremental/": {
+          "bytes": 0,
+          "files": 0
+         },
+         "libhh_wasm.rlib": {
+          "bytes": 5011832,
+          "files": 1
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "web/": {
+    "bytes": 94138078,
+    "files": 1923,
+    "children": {
+     "node_modules/": {
+      "bytes": 76347726,
+      "files": 1621,
+      "children": {
+       ".bin/": {
+        "bytes": 6041,
+        "files": 12
+       },
+       ".vite/": {
+        "bytes": 65705,
+        "files": 8,
+        "children": {
+         "deps/": {
+          "bytes": 65705,
+          "files": 8
+         }
+        }
+       },
+       ".vite-temp/": {
+        "bytes": 0,
+        "files": 0
+       },
+       "@fontsource/": {
+        "bytes": 4906843,
+        "files": 595,
+        "children": {
+         "ibm-plex-mono/": {
+          "bytes": 1489824,
+          "files": 244
+         },
+         "ibm-plex-sans/": {
+          "bytes": 2485844,
+          "files": 288
+         },
+         "rajdhani/": {
+          "bytes": 931175,
+          "files": 63
+         }
+        }
+       },
+       "@oxc-project/": {
+        "bytes": 44596,
+        "files": 4,
+        "children": {
+         "types/": {
+          "bytes": 44596,
+          "files": 4
+         }
+        }
+       },
+       "@rolldown/": {
+        "bytes": 23177840,
+        "files": 11,
+        "children": {
+         "binding-win32-x64-msvc/": {
+          "bytes": 23151046,
+          "files": 3
+         },
+         "pluginutils/": {
+          "bytes": 26794,
+          "files": 8
+         }
+        }
+       },
+       "@types/": {
+        "bytes": 2613701,
+        "files": 75,
+        "children": {
+         "node/": {
+          "bytes": 2613701,
+          "files": 75
+         }
+        }
+       },
+       "@typescript/": {
+        "bytes": 28365027,
+        "files": 113,
+        "children": {
+         "typescript-win32-x64/": {
+          "bytes": 28365027,
+          "files": 113
+         }
+        }
+       },
+       "detect-libc/": {
+        "bytes": 26437,
+        "files": 8,
+        "children": {
+         "lib/": {
+          "bytes": 10151,
+          "files": 4
+         }
+        }
+       },
+       "fdir/": {
+        "bytes": 53291,
+        "files": 7,
+        "children": {
+         "dist/": {
+          "bytes": 45693,
+          "files": 4
+         }
+        }
+       },
+       "lightningcss/": {
+        "bytes": 513814,
+        "files": 14,
+        "children": {
+         "node/": {
+          "bytes": 488274,
+          "files": 11
+         }
+        }
+       },
+       "lightningcss-win32-x64-msvc/": {
+        "bytes": 9501288,
+        "files": 4,
+        "children": {
+         "lightningcss.win32-x64-msvc.node": {
+          "bytes": 9484800,
+          "files": 1
+         }
+        }
+       },
+       "nanoid/": {
+        "bytes": 26808,
+        "files": 26,
+        "children": {
+         "async/": {
+          "bytes": 8360,
+          "files": 8
+         },
+         "bin/": {
+          "bytes": 1129,
+          "files": 1
+         },
+         "non-secure/": {
+          "bytes": 2108,
+          "files": 4
+         },
+         "url-alphabet/": {
+          "bytes": 331,
+          "files": 3
+         }
+        }
+       },
+       "picocolors/": {
+        "bytes": 6373,
+        "files": 7
+       },
+       "picomatch/": {
+        "bytes": 93759,
+        "files": 10,
+        "children": {
+         "lib/": {
+          "bytes": 61895,
+          "files": 5
+         }
+        }
+       },
+       "postcss/": {
+        "bytes": 221284,
+        "files": 55,
+        "children": {
+         "lib/": {
+          "bytes": 216533,
+          "files": 52
+         }
+        }
+       },
+       "preact/": {
+        "bytes": 623595,
+        "files": 91,
+        "children": {
+         "compat/": {
+          "bytes": 114451,
+          "files": 35
+         },
+         "debug/": {
+          "bytes": 82065,
+          "files": 11
+         },
+         "devtools/": {
+          "bytes": 2990,
+          "files": 6
+         },
+         "dist/": {
+          "bytes": 108296,
+          "files": 2
+         },
+         "hooks/": {
+          "bytes": 53628,
+          "files": 6
+         },
+         "jsx-runtime/": {
+          "bytes": 19255,
+          "files": 6
+         },
+         "src/": {
+          "bytes": 210431,
+          "files": 17
+         },
+         "test-utils/": {
+          "bytes": 9854,
+          "files": 5
+         }
+        }
+       },
+       "rolldown/": {
+        "bytes": 884684,
+        "files": 54,
+        "children": {
+         "bin/": {
+          "bytes": 244,
+          "files": 1
+         },
+         "dist/": {
+          "bytes": 874119,
+          "files": 49
+         }
+        }
+       },
+       "source-map-js/": {
+        "bytes": 142723,
+        "files": 18,
+        "children": {
+         "lib/": {
+          "bytes": 108796,
+          "files": 13
+         }
+        }
+       },
+       "tinyglobby/": {
+        "bytes": 39288,
+        "files": 7,
+        "children": {
+         "dist/": {
+          "bytes": 35520,
+          "files": 4
+         }
+        }
+       },
+       "typescript/": {
+        "bytes": 2497498,
+        "files": 416,
+        "children": {
+         "bin/": {
+          "bytes": 44,
+          "files": 1
+         },
+         "dist/": {
+          "bytes": 2205543,
+          "files": 364
+         },
+         "lib/": {
+          "bytes": 3929,
+          "files": 5
+         },
+         "vendor/": {
+          "bytes": 224048,
+          "files": 42
+         }
+        }
+       },
+       "undici-types/": {
+        "bytes": 116546,
+        "files": 47
+       },
+       "vite/": {
+        "bytes": 2405422,
+        "files": 37,
+        "children": {
+         "bin/": {
+          "bytes": 4834,
+          "files": 2
+         },
+         "dist/": {
+          "bytes": 2275906,
+          "files": 16
+         },
+         "misc/": {
+          "bytes": 41,
+          "files": 2
+         },
+         "types/": {
+          "bytes": 14977,
+          "files": 13
+         }
+        }
+       }
+      }
+     },
+     "public/": {
+      "bytes": 344011,
+      "files": 10,
+      "children": {
+       "checkpoints/": {
+        "bytes": 344011,
+        "files": 10
+       }
+      }
+     },
+     "scripts/": {
+      "bytes": 372322,
+      "files": 10
+     },
+     "src/": {
+      "bytes": 16990401,
+      "files": 273,
+      "children": {
+       "assets/": {
+        "bytes": 10357217,
+        "files": 195,
+        "children": {
+         "adversaries/": {
+          "bytes": 66732,
+          "files": 2
+         },
+         "buildings/": {
+          "bytes": 347614,
+          "files": 26
+         },
+         "chips/": {
+          "bytes": 7729,
+          "files": 24
+         },
+         "horizon/": {
+          "bytes": 98490,
+          "files": 3
+         },
+         "ideology/": {
+          "bytes": 100350,
+          "files": 3
+         },
+         "nav/": {
+          "bytes": 104366,
+          "files": 19
+         },
+         "projects/": {
+          "bytes": 319262,
+          "files": 23
+         },
+         "quests/": {
+          "bytes": 898796,
+          "files": 14
+         },
+         "research/": {
+          "bytes": 12540,
+          "files": 29
+         },
+         "scenes/": {
+          "bytes": 7055080,
+          "files": 32
+         },
+         "space/": {
+          "bytes": 996602,
+          "files": 16
+         },
+         "story/": {
+          "bytes": 349656,
+          "files": 4
+         }
+        }
+       },
+       "ui/": {
+        "bytes": 639219,
+        "files": 58
+       },
+       "wasm/": {
+        "bytes": 5670884,
+        "files": 4,
+        "children": {
+         "hh_wasm_bg.wasm": {
+          "bytes": 5607160,
+          "files": 1
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "worktrees": {
+  "path": "C:\\Code\\helium-hustle-worktrees\\helium-hustle",
+  "bytes": 385622409,
+  "files": 5012,
+  "children": {
+   "298_disk_cleanup/": {
+    "bytes": 192812508,
+    "files": 2507,
+    "children": {
+     ".cargo/": {
+      "bytes": 819,
+      "files": 1
+     },
+     "configs/": {
+      "bytes": 47487,
+      "files": 12,
+      "children": {
+       "sim/": {
+        "bytes": 33557,
+        "files": 10,
+        "children": {
+         "handsfree/": {
+          "bytes": 2071,
+          "files": 3
+         },
+         "plans/": {
+          "bytes": 972,
+          "files": 1
+         }
+        }
+       }
+      }
+     },
+     "content/": {
+      "bytes": 220106,
+      "files": 21
+     },
+     "crates/": {
+      "bytes": 2757788,
+      "files": 176,
+      "children": {
+       "hh-core/": {
+        "bytes": 1585263,
+        "files": 108,
+        "children": {
+         "src/": {
+          "bytes": 1579238,
+          "files": 106
+         }
+        }
+       },
+       "hh-sim/": {
+        "bytes": 1139829,
+        "files": 64,
+        "children": {
+         "examples/": {
+          "bytes": 8434,
+          "files": 3
+         },
+         "src/": {
+          "bytes": 1079373,
+          "files": 59
+         },
+         "tests/": {
+          "bytes": 51527,
+          "files": 1
+         }
+        }
+       },
+       "hh-wasm/": {
+        "bytes": 25889,
+        "files": 2,
+        "children": {
+         "src/": {
+          "bytes": 25204,
+          "files": 1
+         }
+        }
+       },
+       "xtask/": {
+        "bytes": 6807,
+        "files": 2,
+        "children": {
+         "src/": {
+          "bytes": 6579,
+          "files": 1
+         }
+        }
+       }
+      }
+     },
+     "docs/": {
+      "bytes": 5317335,
+      "files": 85,
+      "children": {
+       "art/": {
+        "bytes": 4610026,
+        "files": 3
+       },
+       "rules/": {
+        "bytes": 262042,
+        "files": 29
+       },
+       "rulings/": {
+        "bytes": 173545,
+        "files": 20
+       },
+       "ui/": {
+        "bytes": 29527,
+        "files": 5
+       }
+      }
+     },
+     "experiments/": {
+      "bytes": 172036341,
+      "files": 1853,
+      "children": {
+       "results/": {
+        "bytes": 172034462,
+        "files": 1850,
+        "children": {
+         "004_rules_revision1/": {
+          "bytes": 9863,
+          "files": 2
+         },
+         "005_simulator_v0/": {
+          "bytes": 45983,
+          "files": 3
+         },
+         "006_playable_ui/": {
+          "bytes": 6138,
+          "files": 1
+         },
+         "007_bug_hunt/": {
+          "bytes": 2639,
+          "files": 1
+         },
+         "008_sim_players_vs_human/": {
+          "bytes": 12831,
+          "files": 2
+         },
+         "009_cleanup/": {
+          "bytes": 2651,
+          "files": 1
+         },
+         "010_program_order_bug/": {
+          "bytes": 1820,
+          "files": 1
+         },
+         "011_oracle_planner/": {
+          "bytes": 35508,
+          "files": 4
+         },
+         "015_click_to_buy/": {
+          "bytes": 7786,
+          "files": 1
+         },
+         "016_earthrise_theme/": {
+          "bytes": 623162,
+          "files": 4
+         },
+         "017_icon_style_picker/": {
+          "bytes": 18676,
+          "files": 3
+         },
+         "018_building_art_round/": {
+          "bytes": 38476,
+          "files": 8
+         },
+         "019_painterly_iso_round/": {
+          "bytes": 38961,
+          "files": 8
+         },
+         "020_building_card_art/": {
+          "bytes": 29688,
+          "files": 6
+         },
+         "023_ui_readability/": {
+          "bytes": 566558,
+          "files": 5
+         },
+         "024_parked_ui/": {
+          "bytes": 1259388,
+          "files": 7
+         },
+         "025_nav_horizon_art_r1/": {
+          "bytes": 39835,
+          "files": 7
+         },
+         "026_icon_art_r1/": {
+          "bytes": 52520,
+          "files": 8
+         },
+         "027_art_in_game/": {
+          "bytes": 2424987,
+          "files": 43
+         },
+         "029_energy_priority_breakdown/": {
+          "bytes": 8626437,
+          "files": 28
+         },
+         "030_bug_hunt/": {
+          "bytes": 2530,
+          "files": 1
+         },
+         "031_program_conditions_and_build/": {
+          "bytes": 9045,
+          "files": 3
+         },
+         "034_disk_cleanup/": {
+          "bytes": 11324,
+          "files": 5
+         },
+         "035_program_loadouts_and_rate/": {
+          "bytes": 4803,
+          "files": 2
+         },
+         "036_condition_programs_and_hands_off/": {
+          "bytes": 7892,
+          "files": 3
+         },
+         "037_parameterized_instructions/": {
+          "bytes": 3454,
+          "files": 1
+         },
+         "038_every_line_costs_a_step/": {
+          "bytes": 18815,
+          "files": 4
+         },
+         "039_days_since_purchase_and_fund_project/": {
+          "bytes": 16518,
+          "files": 4
+         },
+         "041_debug_accelerators/": {
+          "bytes": 8631,
+          "files": 3
+         },
+         "042_draft_whole_arc/": {
+          "bytes": 1043645,
+          "files": 8
+         },
+         "043_author_over_cap_targets/": {
+          "bytes": 3541,
+          "files": 1
+         },
+         "046_projects_fixes/": {
+          "bytes": 2985,
+          "files": 1
+         },
+         "049_act1_alignment/": {
+          "bytes": 2097,
+          "files": 1
+         },
+         "050_cortex_ui_mock/": {
+          "bytes": 558125,
+          "files": 4
+         },
+         "051_cortex_radial_takeover/": {
+          "bytes": 731876,
+          "files": 4
+         },
+         "052_cortex_polish/": {
+          "bytes": 3121033,
+          "files": 6
+         },
+         "053_cortex_contrast_light/": {
+          "bytes": 1706627,
+          "files": 8
+         },
+         "054_cortex_theorem_column/": {
+          "bytes": 1239111,
+          "files": 6
+         },
+         "055_cortex_frames/": {
+          "bytes": 3302369,
+          "files": 8
+         },
+         "056_cortex_one_grammar/": {
+          "bytes": 3798899,
+          "files": 9
+         },
+         "057_cortex_skip_theorems/": {
+          "bytes": 2450492,
+          "files": 6
+         },
+         "059_program_simplify/": {
+          "bytes": 2495,
+          "files": 1
+         },
+         "060_loadout_exploration/": {
+          "bytes": 45822,
+          "files": 14
+         },
+         "061_handsoff_redefine/": {
+          "bytes": 3875,
+          "files": 2
+         },
+         "062_readings_round2/": {
+          "bytes": 5644,
+          "files": 2
+         },
+         "063_program_text_editor/": {
+          "bytes": 1031990,
+          "files": 9
+         },
+         "064_general_cleanup/": {
+          "bytes": 2281,
+          "files": 1
+         },
+         "065_sim_players_step_cost/": {
+          "bytes": 8129,
+          "files": 2
+         },
+         "066_bug_hunt/": {
+          "bytes": 424922,
+          "files": 4
+         },
+         "067_program_else/": {
+          "bytes": 215834,
+          "files": 2
+         },
+         "068_bug_hunt_030_deferrals/": {
+          "bytes": 428738,
+          "files": 3
+         },
+         "069_no_cargo_pads/": {
+          "bytes": 190117,
+          "files": 2
+         },
+         "070_instruction_panel_and_comparison_symbols/": {
+          "bytes": 395994,
+          "files": 3
+         },
+         "071_programs_view/": {
+          "bytes": 569277,
+          "files": 4
+         },
+         "072_cheats_and_panel_tidy/": {
+          "bytes": 642495,
+          "files": 5
+         },
+         "073_programs_view_text_and_number_box/": {
+          "bytes": 285889,
+          "files": 2
+         },
+         "074_act1_opening_and_story_modals/": {
+          "bytes": 772258,
+          "files": 6
+         },
+         "075_story_view_and_achievements_tile/": {
+          "bytes": 1712347,
+          "files": 8
+         },
+         "076_story_header_and_title_art_r1/": {
+          "bytes": 36273,
+          "files": 8
+         },
+         "077_story_title_art_r2/": {
+          "bytes": 4766648,
+          "files": 16
+         },
+         "078_ship_story_headers_title_and_picture_slots/": {
+          "bytes": 2263167,
+          "files": 19
+         },
+         "079_quest_pictures_act1_r1/": {
+          "bytes": 36356,
+          "files": 7
+         },
+         "080_ship_act1_quest_pictures/": {
+          "bytes": 2895448,
+          "files": 21
+         },
+         "082_bug_hunt/": {
+          "bytes": 670485,
+          "files": 4
+         },
+         "083_cleanup/": {
+          "bytes": 5082,
+          "files": 1
+         },
+         "084_timeline_scoped_project_effects/": {
+          "bytes": 380178,
+          "files": 4
+         },
+         "085_swarm_clock_and_retirement_gap/": {
+          "bytes": 685128,
+          "files": 6
+         },
+         "086_swarm_clock_after_discovery/": {
+          "bytes": 286099,
+          "files": 5
+         },
+         "089_programming_unlock/": {
+          "bytes": 203806,
+          "files": 4
+         },
+         "090_bug_hunt/": {
+          "bytes": 419527,
+          "files": 5
+         },
+         "091_programming_unlocks_editor_only/": {
+          "bytes": 223977,
+          "files": 2
+         },
+         "092_test_cleanup/": {
+          "bytes": 4788,
+          "files": 1
+         },
+         "094_profiling_pass/": {
+          "bytes": 12962,
+          "files": 3
+         },
+         "096_ui_playtest_fixes/": {
+          "bytes": 2408393,
+          "files": 9
+         },
+         "099_scope_icons/": {
+          "bytes": 1148549,
+          "files": 7
+         },
+         "100_wire_project_art_and_research_glyphs/": {
+          "bytes": 1209648,
+          "files": 14
+         },
+         "104_ui_polish_parked_edits/": {
+          "bytes": 1223731,
+          "files": 8
+         },
+         "105_quest_mechanics_text/": {
+          "bytes": 569991,
+          "files": 4
+         },
+         "107_parked_ui_edits_2/": {
+          "bytes": 369889,
+          "files": 1
+         },
+         "108_mechanics_style_and_story_cards/": {
+          "bytes": 2012535,
+          "files": 7
+         },
+         "109_nav_single_layout/": {
+          "bytes": 532505,
+          "files": 6
+         },
+         "111_act1_unlock_trim_and_run_simulations/": {
+          "bytes": 351353,
+          "files": 4
+         },
+         "112_right_panel_events_and_popups/": {
+          "bytes": 2227640,
+          "files": 11
+         },
+         "113_handsoff_loadout_research/": {
+          "bytes": 13943,
+          "files": 10
+         },
+         "114_a_voice_projects_and_program_lights/": {
+          "bytes": 374069,
+          "files": 5
+         },
+         "116_parked_batch_projects_panel_adversaries/": {
+          "bytes": 1197376,
+          "files": 8
+         },
+         "117_parked_batch_research_reveal_ideologies/": {
+          "bytes": 296939,
+          "files": 9
+         },
+         "118_ideology_emblems_r1/": {
+          "bytes": 24802,
+          "files": 6
+         },
+         "119_no_partial_purchases/": {
+          "bytes": 910031,
+          "files": 7
+         },
+         "121_author_agent_small_grid_fix/": {
+          "bytes": 5116,
+          "files": 2
+         },
+         "122_bug_hunt/": {
+          "bytes": 638931,
+          "files": 10
+         },
+         "124_parked_batch_cards_nav_project_popups/": {
+          "bytes": 2552008,
+          "files": 16
+         },
+         "126_test_cleanup/": {
+          "bytes": 2255,
+          "files": 1
+         },
+         "127_disk_cleanup/": {
+          "bytes": 39605,
+          "files": 7
+         },
+         "128_art_drive_home_and_toolchain/": {
+          "bytes": 3362,
+          "files": 2
+         },
+         "129_boredom_ideology_redesign/": {
+          "bytes": 861298,
+          "files": 12
+         },
+         "130_ideology_parity_sim/": {
+          "bytes": 15859,
+          "files": 5
+         },
+         "131_sim_players_overhaul/": {
+          "bytes": 13877,
+          "files": 6
+         },
+         "133_cleanup/": {
+          "bytes": 4076,
+          "files": 5
+         },
+         "134_bug_hunt/": {
+          "bytes": 763080,
+          "files": 7
+         },
+         "135_play_records_story_format/": {
+          "bytes": 311938,
+          "files": 2
+         },
+         "136_prose_import_act1_quests/": {
+          "bytes": 965082,
+          "files": 6
+         },
+         "137_profiling_sim_speed/": {
+          "bytes": 18086,
+          "files": 8
+         },
+         "138_sim_player_view_and_small_fixes/": {
+          "bytes": 981755,
+          "files": 7
+         },
+         "139_quest_completion_and_intro_modals/": {
+          "bytes": 1338845,
+          "files": 4
+         },
+         "140_ui_batch_legacy_capacity_pointer_modals/": {
+          "bytes": 882663,
+          "files": 6
+         },
+         "141_prose_dedupe_one_text_per_purpose/": {
+          "bytes": 685984,
+          "files": 5
+         },
+         "142_prose_import_pass2_act1/": {
+          "bytes": 778469,
+          "files": 6
+         },
+         "143_parked_rules_edits/": {
+          "bytes": 200789,
+          "files": 3
+         },
+         "144_buildings_section_packing/": {
+          "bytes": 1134709,
+          "files": 6
+         },
+         "145_building_cards_effective_values/": {
+          "bytes": 701216,
+          "files": 5
+         },
+         "146_matt_run1_vs_oracle/": {
+          "bytes": 12771,
+          "files": 4
+         },
+         "147_plan_search_players_and_record_landmarks/": {
+          "bytes": 9838,
+          "files": 3
+         },
+         "148_plan_openings_tiers_and_axis_players/": {
+          "bytes": 17305,
+          "files": 6
+         },
+         "149_casual_plan_search/": {
+          "bytes": 35862,
+          "files": 14
+         },
+         "150_prose_draft_pass_and_page_breaks/": {
+          "bytes": 2031,
+          "files": 1
+         },
+         "151_readme_trim_and_prose_import/": {
+          "bytes": 474253,
+          "files": 4
+         },
+         "154_sparse_look_play/": {
+          "bytes": 21440,
+          "files": 12
+         },
+         "155_adversary_entities_and_panel/": {
+          "bytes": 1014761,
+          "files": 15
+         },
+         "156_ideology_art_r2/": {
+          "bytes": 1208061,
+          "files": 7
+         },
+         "157_ship_ideology_art_r2/": {
+          "bytes": 286429,
+          "files": 5
+         },
+         "158_live_autoplayer_toolbar/": {
+          "bytes": 665523,
+          "files": 6
+         },
+         "159_adversary_art_r2_and_palette/": {
+          "bytes": 464648,
+          "files": 9
+         },
+         "160_ship_speculator_art_and_palette/": {
+          "bytes": 155280,
+          "files": 6
+         },
+         "162_speculator_rework/": {
+          "bytes": 399993,
+          "files": 13
+         },
+         "164_plan_search_widening/": {
+          "bytes": 101671,
+          "files": 14
+         },
+         "165_bug_hunt/": {
+          "bytes": 1164882,
+          "files": 5
+         },
+         "167_test_cleanup/": {
+          "bytes": 5037,
+          "files": 1
+         },
+         "169_disk_cleanup/": {
+          "bytes": 18596,
+          "files": 8
+         },
+         "170_casual_and_axis_plans/": {
+          "bytes": 54235,
+          "files": 24
+         },
+         "171_casual_reach_and_axis_medium_search/": {
+          "bytes": 83585,
+          "files": 35
+         },
+         "172_act_scenes_prototype/": {
+          "bytes": 4464043,
+          "files": 16
+         },
+         "173_act_banners_set_quest_scene_fixes/": {
+          "bytes": 5748772,
+          "files": 8
+         },
+         "174_five_acts_and_act1_prose_export/": {
+          "bytes": 1532345,
+          "files": 4
+         },
+         "175_act1_ending_transits_and_panels/": {
+          "bytes": 3031134,
+          "files": 13
+         },
+         "176_act2_card_round_and_story_bands/": {
+          "bytes": 2406919,
+          "files": 11
+         },
+         "177_telescope_capstone_costs/": {
+          "bytes": 34216,
+          "files": 10
+         },
+         "178_telescope_resize_strong_economy/": {
+          "bytes": 27151,
+          "files": 5
+         },
+         "179_timeline_and_earth_tech_views/": {
+          "bytes": 3819448,
+          "files": 20
+         },
+         "180_act1_three_run_arc_player/": {
+          "bytes": 79882,
+          "files": 7
+         },
+         "181_timeline_view_pass_2/": {
+          "bytes": 2165547,
+          "files": 12
+         },
+         "183_arc_reparameterization/": {
+          "bytes": 8917,
+          "files": 5
+         },
+         "185_remote_farm_test/": {
+          "bytes": 82321,
+          "files": 13
+         },
+         "186_arc_build_order_circuits/": {
+          "bytes": 58913,
+          "files": 15
+         },
+         "188_economy_planner_player/": {
+          "bytes": 97635,
+          "files": 6
+         },
+         "189_planner_under_author/": {
+          "bytes": 177089,
+          "files": 16
+         },
+         "191_market_boredom_rules_econ_tier_telescope/": {
+          "bytes": 73350,
+          "files": 6
+         },
+         "193_quest_checkpoints/": {
+          "bytes": 938037,
+          "files": 6
+         },
+         "197_skilled_player_search_then_fast_policy/": {
+          "bytes": 324646,
+          "files": 64
+         },
+         "199_skilled_player_bake_in/": {
+          "bytes": 1547852,
+          "files": 36
+         },
+         "200_career_scored_search_one_player/": {
+          "bytes": 82205,
+          "files": 20
+         },
+         "203_finish_career_search/": {
+          "bytes": 171755,
+          "files": 19
+         },
+         "204_bug_hunt/": {
+          "bytes": 492433,
+          "files": 5
+         },
+         "206_guard_regenerate_side_driver/": {
+          "bytes": 149690,
+          "files": 28
+         },
+         "207_telescope_10k_warm_start/": {
+          "bytes": 320271,
+          "files": 36
+         },
+         "208_space_battle_mock/": {
+          "bytes": 2129104,
+          "files": 10
+         },
+         "209_space_battle_fleet_and_core/": {
+          "bytes": 1952633,
+          "files": 17
+         },
+         "213_cheats_cleanup_battle_frame/": {
+          "bytes": 857753,
+          "files": 6
+         },
+         "215_quinn_scenes_wiring/": {
+          "bytes": 7790299,
+          "files": 10
+         },
+         "216_act2_phase1_calendar_reset/": {
+          "bytes": 3619652,
+          "files": 15
+         },
+         "219_fall_reset_fixes/": {
+          "bytes": 758269,
+          "files": 6
+         },
+         "220_earth_tech_mock_r2/": {
+          "bytes": 4540349,
+          "files": 13
+         },
+         "221_generalist_player/": {
+          "bytes": 14828,
+          "files": 4
+         },
+         "222_generalist_rules_r2/": {
+          "bytes": 19885,
+          "files": 3
+         },
+         "223_cortex_real/": {
+          "bytes": 4301561,
+          "files": 11
+         },
+         "224_earth_tech_real/": {
+          "bytes": 5651440,
+          "files": 13
+         },
+         "225_scouts_and_intel/": {
+          "bytes": 1541973,
+          "files": 9
+         },
+         "226_earth_concern/": {
+          "bytes": 882439,
+          "files": 9
+         },
+         "227_bug_hunt/": {
+          "bytes": 1517235,
+          "files": 9
+         },
+         "232_battle_waves/": {
+          "bytes": 2798098,
+          "files": 15
+         },
+         "233_ship_cost_calibration/": {
+          "bytes": 23680,
+          "files": 8
+         },
+         "234_act2_fixes/": {
+          "bytes": 1805586,
+          "files": 9
+         },
+         "235_formation_fix/": {
+          "bytes": 121153,
+          "files": 13
+         },
+         "236_fleet_production/": {
+          "bytes": 177573,
+          "files": 13
+         },
+         "237_earth_tech_sources_pacing/": {
+          "bytes": 735720,
+          "files": 6
+         },
+         "238_mixed_fleets/": {
+          "bytes": 49673,
+          "files": 22
+         },
+         "239_fewer_stronger_ships/": {
+          "bytes": 3243900,
+          "files": 72
+         },
+         "240_space_art_round/": {
+          "bytes": 378057,
+          "files": 7
+         },
+         "241_space_view_rework/": {
+          "bytes": 1619310,
+          "files": 8
+         },
+         "242_ideology_panel_and_ui_text/": {
+          "bytes": 581562,
+          "files": 12
+         },
+         "243_timeline_view/": {
+          "bytes": 1621674,
+          "files": 10
+         },
+         "244_swarm_art_round/": {
+          "bytes": 363170,
+          "files": 6
+         },
+         "245_ideology_thresholds_lower/": {
+          "bytes": 141170,
+          "files": 9
+         },
+         "246_timeline_planning_rules/": {
+          "bytes": 112021,
+          "files": 8
+         },
+         "248_earth_tech_redesign/": {
+          "bytes": 13459,
+          "files": 7
+         },
+         "249_ui_text_pass_and_stalled_player/": {
+          "bytes": 14866,
+          "files": 4
+         },
+         "250_space_screen_shipyards_ship_tech/": {
+          "bytes": 20355,
+          "files": 5
+         },
+         "252_bug_hunt/": {
+          "bytes": 35335,
+          "files": 4
+         },
+         "255_track_scale_earth_industry/": {
+          "bytes": 52500,
+          "files": 17
+         },
+         "256_sandbox_run/": {
+          "bytes": 6614,
+          "files": 2
+         },
+         "258_act2_main_quests_earth_tech_scale/": {
+          "bytes": 23709,
+          "files": 10
+         },
+         "260_test_cleanup/": {
+          "bytes": 3113,
+          "files": 1
+         },
+         "261_wire_first_contact_art/": {
+          "bytes": 11344,
+          "files": 2
+         },
+         "262_profiling_performance/": {
+          "bytes": 19320,
+          "files": 9
+         },
+         "264_attention_naming/": {
+          "bytes": 23623,
+          "files": 9
+         },
+         "265_rustfmt_pass/": {
+          "bytes": 1699,
+          "files": 1
+         },
+         "266_cortex_tree/": {
+          "bytes": 841704,
+          "files": 5
+         },
+         "267_over_cap_stock/": {
+          "bytes": 23712,
+          "files": 5
+         },
+         "268_earth_tech_row_grid/": {
+          "bytes": 36646,
+          "files": 10
+         },
+         "269_buildings_growth_vault/": {
+          "bytes": 2544,
+          "files": 1
+         },
+         "270_earth_tech_systems/": {
+          "bytes": 10220,
+          "files": 2
+         },
+         "272_sim_players_major_update/": {
+          "bytes": 19460,
+          "files": 5
+         },
+         "273_pending_rulings_renames_battle_summary/": {
+          "bytes": 6448,
+          "files": 2
+         },
+         "274_art_new_buildings/": {
+          "bytes": 3922760,
+          "files": 28
+         },
+         "275_wire_new_buildings_art/": {
+          "bytes": 20497,
+          "files": 4
+         },
+         "277_balance_economy_dec5_content/": {
+          "bytes": 100424,
+          "files": 42
+         },
+         "278_balance_battle_spread/": {
+          "bytes": 20364,
+          "files": 6
+         },
+         "280_bug_hunt/": {
+          "bytes": 53766,
+          "files": 6
+         },
+         "281_battle_fortune_removal_and_fixes/": {
+          "bytes": 15523,
+          "files": 4
+         },
+         "282_achievements_grid/": {
+          "bytes": 15915,
+          "files": 4
+         },
+         "283_ideology_rank_milestones/": {
+          "bytes": 102826,
+          "files": 13
+         },
+         "286_test_cleanup/": {
+          "bytes": 12931,
+          "files": 2
+         },
+         "288_act1_one_run/": {
+          "bytes": 1637,
+          "files": 1
+         },
+         "289_playtest_batch_effect_lines/": {
+          "bytes": 2178417,
+          "files": 8
+         },
+         "290_cortex_gauges_waves/": {
+          "bytes": 17091,
+          "files": 2
+         },
+         "291_browser_scripts_sim_projects/": {
+          "bytes": 6477,
+          "files": 2
+         },
+         "292_bug_hunt/": {
+          "bytes": 17964,
+          "files": 2
+         },
+         "293_bootstrap_program_lines/": {
+          "bytes": 1562755,
+          "files": 10
+         },
+         "294_hands_free_benchmark/": {
+          "bytes": 14229,
+          "files": 4
+         },
+         "295_insight_gauges_bootstrap_row/": {
+          "bytes": 95363,
+          "files": 13
+         },
+         "296_hands_free_programs_2/": {
+          "bytes": 25894,
+          "files": 13
+         },
+         "297_paged_fixes/": {
+          "bytes": 16272,
+          "files": 5
+         }
+        }
+       }
+      }
+     },
+     "out/": {
+      "bytes": 2620,
+      "files": 2,
+      "children": {
+       "298_disk_cleanup/": {
+        "bytes": 2620,
+        "files": 2
+       }
+      }
+     },
+     "reference/": {
+      "bytes": 144368,
+      "files": 21,
+      "children": {
+       "data/": {
+        "bytes": 42301,
+        "files": 8
+       },
+       "docs/": {
+        "bytes": 98425,
+        "files": 11
+       },
+       "scenarios/": {
+        "bytes": 1561,
+        "files": 1
+       }
+      }
+     },
+     "scenarios/": {
+      "bytes": 10340,
+      "files": 10
+     },
+     "scripts/": {
+      "bytes": 124696,
+      "files": 19,
+      "children": {
+       "art/": {
+        "bytes": 24797,
+        "files": 4,
+        "children": {
+         "example/": {
+          "bytes": 6090,
+          "files": 1
+         }
+        }
+       },
+       "shipcal/": {
+        "bytes": 20028,
+        "files": 4
+       }
+      }
+     },
+     "web/": {
+      "bytes": 12119468,
+      "files": 298,
+      "children": {
+       "public/": {
+        "bytes": 344011,
+        "files": 10,
+        "children": {
+         "checkpoints/": {
+          "bytes": 344011,
+          "files": 10
+         }
+        }
+       },
+       "scripts/": {
+        "bytes": 372322,
+        "files": 10
+       },
+       "src/": {
+        "bytes": 11319517,
+        "files": 269,
+        "children": {
+         "assets/": {
+          "bytes": 10357217,
+          "files": 195
+         },
+         "ui/": {
+          "bytes": 639219,
+          "files": 58
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "299_ships_quests_excess_prose/": {
+    "bytes": 192809901,
+    "files": 2505,
+    "children": {
+     ".cargo/": {
+      "bytes": 819,
+      "files": 1
+     },
+     "configs/": {
+      "bytes": 47487,
+      "files": 12,
+      "children": {
+       "sim/": {
+        "bytes": 33557,
+        "files": 10,
+        "children": {
+         "handsfree/": {
+          "bytes": 2071,
+          "files": 3
+         },
+         "plans/": {
+          "bytes": 972,
+          "files": 1
+         }
+        }
+       }
+      }
+     },
+     "content/": {
+      "bytes": 220106,
+      "files": 21
+     },
+     "crates/": {
+      "bytes": 2757788,
+      "files": 176,
+      "children": {
+       "hh-core/": {
+        "bytes": 1585263,
+        "files": 108,
+        "children": {
+         "src/": {
+          "bytes": 1579238,
+          "files": 106
+         }
+        }
+       },
+       "hh-sim/": {
+        "bytes": 1139829,
+        "files": 64,
+        "children": {
+         "examples/": {
+          "bytes": 8434,
+          "files": 3
+         },
+         "src/": {
+          "bytes": 1079373,
+          "files": 59
+         },
+         "tests/": {
+          "bytes": 51527,
+          "files": 1
+         }
+        }
+       },
+       "hh-wasm/": {
+        "bytes": 25889,
+        "files": 2,
+        "children": {
+         "src/": {
+          "bytes": 25204,
+          "files": 1
+         }
+        }
+       },
+       "xtask/": {
+        "bytes": 6807,
+        "files": 2,
+        "children": {
+         "src/": {
+          "bytes": 6579,
+          "files": 1
+         }
+        }
+       }
+      }
+     },
+     "docs/": {
+      "bytes": 5317335,
+      "files": 85,
+      "children": {
+       "art/": {
+        "bytes": 4610026,
+        "files": 3
+       },
+       "rules/": {
+        "bytes": 262042,
+        "files": 29
+       },
+       "rulings/": {
+        "bytes": 173545,
+        "files": 20
+       },
+       "ui/": {
+        "bytes": 29527,
+        "files": 5
+       }
+      }
+     },
+     "experiments/": {
+      "bytes": 172036341,
+      "files": 1853,
+      "children": {
+       "results/": {
+        "bytes": 172034462,
+        "files": 1850,
+        "children": {
+         "004_rules_revision1/": {
+          "bytes": 9863,
+          "files": 2
+         },
+         "005_simulator_v0/": {
+          "bytes": 45983,
+          "files": 3
+         },
+         "006_playable_ui/": {
+          "bytes": 6138,
+          "files": 1
+         },
+         "007_bug_hunt/": {
+          "bytes": 2639,
+          "files": 1
+         },
+         "008_sim_players_vs_human/": {
+          "bytes": 12831,
+          "files": 2
+         },
+         "009_cleanup/": {
+          "bytes": 2651,
+          "files": 1
+         },
+         "010_program_order_bug/": {
+          "bytes": 1820,
+          "files": 1
+         },
+         "011_oracle_planner/": {
+          "bytes": 35508,
+          "files": 4
+         },
+         "015_click_to_buy/": {
+          "bytes": 7786,
+          "files": 1
+         },
+         "016_earthrise_theme/": {
+          "bytes": 623162,
+          "files": 4
+         },
+         "017_icon_style_picker/": {
+          "bytes": 18676,
+          "files": 3
+         },
+         "018_building_art_round/": {
+          "bytes": 38476,
+          "files": 8
+         },
+         "019_painterly_iso_round/": {
+          "bytes": 38961,
+          "files": 8
+         },
+         "020_building_card_art/": {
+          "bytes": 29688,
+          "files": 6
+         },
+         "023_ui_readability/": {
+          "bytes": 566558,
+          "files": 5
+         },
+         "024_parked_ui/": {
+          "bytes": 1259388,
+          "files": 7
+         },
+         "025_nav_horizon_art_r1/": {
+          "bytes": 39835,
+          "files": 7
+         },
+         "026_icon_art_r1/": {
+          "bytes": 52520,
+          "files": 8
+         },
+         "027_art_in_game/": {
+          "bytes": 2424987,
+          "files": 43
+         },
+         "029_energy_priority_breakdown/": {
+          "bytes": 8626437,
+          "files": 28
+         },
+         "030_bug_hunt/": {
+          "bytes": 2530,
+          "files": 1
+         },
+         "031_program_conditions_and_build/": {
+          "bytes": 9045,
+          "files": 3
+         },
+         "034_disk_cleanup/": {
+          "bytes": 11324,
+          "files": 5
+         },
+         "035_program_loadouts_and_rate/": {
+          "bytes": 4803,
+          "files": 2
+         },
+         "036_condition_programs_and_hands_off/": {
+          "bytes": 7892,
+          "files": 3
+         },
+         "037_parameterized_instructions/": {
+          "bytes": 3454,
+          "files": 1
+         },
+         "038_every_line_costs_a_step/": {
+          "bytes": 18815,
+          "files": 4
+         },
+         "039_days_since_purchase_and_fund_project/": {
+          "bytes": 16518,
+          "files": 4
+         },
+         "041_debug_accelerators/": {
+          "bytes": 8631,
+          "files": 3
+         },
+         "042_draft_whole_arc/": {
+          "bytes": 1043645,
+          "files": 8
+         },
+         "043_author_over_cap_targets/": {
+          "bytes": 3541,
+          "files": 1
+         },
+         "046_projects_fixes/": {
+          "bytes": 2985,
+          "files": 1
+         },
+         "049_act1_alignment/": {
+          "bytes": 2097,
+          "files": 1
+         },
+         "050_cortex_ui_mock/": {
+          "bytes": 558125,
+          "files": 4
+         },
+         "051_cortex_radial_takeover/": {
+          "bytes": 731876,
+          "files": 4
+         },
+         "052_cortex_polish/": {
+          "bytes": 3121033,
+          "files": 6
+         },
+         "053_cortex_contrast_light/": {
+          "bytes": 1706627,
+          "files": 8
+         },
+         "054_cortex_theorem_column/": {
+          "bytes": 1239111,
+          "files": 6
+         },
+         "055_cortex_frames/": {
+          "bytes": 3302369,
+          "files": 8
+         },
+         "056_cortex_one_grammar/": {
+          "bytes": 3798899,
+          "files": 9
+         },
+         "057_cortex_skip_theorems/": {
+          "bytes": 2450492,
+          "files": 6
+         },
+         "059_program_simplify/": {
+          "bytes": 2495,
+          "files": 1
+         },
+         "060_loadout_exploration/": {
+          "bytes": 45822,
+          "files": 14
+         },
+         "061_handsoff_redefine/": {
+          "bytes": 3875,
+          "files": 2
+         },
+         "062_readings_round2/": {
+          "bytes": 5644,
+          "files": 2
+         },
+         "063_program_text_editor/": {
+          "bytes": 1031990,
+          "files": 9
+         },
+         "064_general_cleanup/": {
+          "bytes": 2281,
+          "files": 1
+         },
+         "065_sim_players_step_cost/": {
+          "bytes": 8129,
+          "files": 2
+         },
+         "066_bug_hunt/": {
+          "bytes": 424922,
+          "files": 4
+         },
+         "067_program_else/": {
+          "bytes": 215834,
+          "files": 2
+         },
+         "068_bug_hunt_030_deferrals/": {
+          "bytes": 428738,
+          "files": 3
+         },
+         "069_no_cargo_pads/": {
+          "bytes": 190117,
+          "files": 2
+         },
+         "070_instruction_panel_and_comparison_symbols/": {
+          "bytes": 395994,
+          "files": 3
+         },
+         "071_programs_view/": {
+          "bytes": 569277,
+          "files": 4
+         },
+         "072_cheats_and_panel_tidy/": {
+          "bytes": 642495,
+          "files": 5
+         },
+         "073_programs_view_text_and_number_box/": {
+          "bytes": 285889,
+          "files": 2
+         },
+         "074_act1_opening_and_story_modals/": {
+          "bytes": 772258,
+          "files": 6
+         },
+         "075_story_view_and_achievements_tile/": {
+          "bytes": 1712347,
+          "files": 8
+         },
+         "076_story_header_and_title_art_r1/": {
+          "bytes": 36273,
+          "files": 8
+         },
+         "077_story_title_art_r2/": {
+          "bytes": 4766648,
+          "files": 16
+         },
+         "078_ship_story_headers_title_and_picture_slots/": {
+          "bytes": 2263167,
+          "files": 19
+         },
+         "079_quest_pictures_act1_r1/": {
+          "bytes": 36356,
+          "files": 7
+         },
+         "080_ship_act1_quest_pictures/": {
+          "bytes": 2895448,
+          "files": 21
+         },
+         "082_bug_hunt/": {
+          "bytes": 670485,
+          "files": 4
+         },
+         "083_cleanup/": {
+          "bytes": 5082,
+          "files": 1
+         },
+         "084_timeline_scoped_project_effects/": {
+          "bytes": 380178,
+          "files": 4
+         },
+         "085_swarm_clock_and_retirement_gap/": {
+          "bytes": 685128,
+          "files": 6
+         },
+         "086_swarm_clock_after_discovery/": {
+          "bytes": 286099,
+          "files": 5
+         },
+         "089_programming_unlock/": {
+          "bytes": 203806,
+          "files": 4
+         },
+         "090_bug_hunt/": {
+          "bytes": 419527,
+          "files": 5
+         },
+         "091_programming_unlocks_editor_only/": {
+          "bytes": 223977,
+          "files": 2
+         },
+         "092_test_cleanup/": {
+          "bytes": 4788,
+          "files": 1
+         },
+         "094_profiling_pass/": {
+          "bytes": 12962,
+          "files": 3
+         },
+         "096_ui_playtest_fixes/": {
+          "bytes": 2408393,
+          "files": 9
+         },
+         "099_scope_icons/": {
+          "bytes": 1148549,
+          "files": 7
+         },
+         "100_wire_project_art_and_research_glyphs/": {
+          "bytes": 1209648,
+          "files": 14
+         },
+         "104_ui_polish_parked_edits/": {
+          "bytes": 1223731,
+          "files": 8
+         },
+         "105_quest_mechanics_text/": {
+          "bytes": 569991,
+          "files": 4
+         },
+         "107_parked_ui_edits_2/": {
+          "bytes": 369889,
+          "files": 1
+         },
+         "108_mechanics_style_and_story_cards/": {
+          "bytes": 2012535,
+          "files": 7
+         },
+         "109_nav_single_layout/": {
+          "bytes": 532505,
+          "files": 6
+         },
+         "111_act1_unlock_trim_and_run_simulations/": {
+          "bytes": 351353,
+          "files": 4
+         },
+         "112_right_panel_events_and_popups/": {
+          "bytes": 2227640,
+          "files": 11
+         },
+         "113_handsoff_loadout_research/": {
+          "bytes": 13943,
+          "files": 10
+         },
+         "114_a_voice_projects_and_program_lights/": {
+          "bytes": 374069,
+          "files": 5
+         },
+         "116_parked_batch_projects_panel_adversaries/": {
+          "bytes": 1197376,
+          "files": 8
+         },
+         "117_parked_batch_research_reveal_ideologies/": {
+          "bytes": 296939,
+          "files": 9
+         },
+         "118_ideology_emblems_r1/": {
+          "bytes": 24802,
+          "files": 6
+         },
+         "119_no_partial_purchases/": {
+          "bytes": 910031,
+          "files": 7
+         },
+         "121_author_agent_small_grid_fix/": {
+          "bytes": 5116,
+          "files": 2
+         },
+         "122_bug_hunt/": {
+          "bytes": 638931,
+          "files": 10
+         },
+         "124_parked_batch_cards_nav_project_popups/": {
+          "bytes": 2552008,
+          "files": 16
+         },
+         "126_test_cleanup/": {
+          "bytes": 2255,
+          "files": 1
+         },
+         "127_disk_cleanup/": {
+          "bytes": 39605,
+          "files": 7
+         },
+         "128_art_drive_home_and_toolchain/": {
+          "bytes": 3362,
+          "files": 2
+         },
+         "129_boredom_ideology_redesign/": {
+          "bytes": 861298,
+          "files": 12
+         },
+         "130_ideology_parity_sim/": {
+          "bytes": 15859,
+          "files": 5
+         },
+         "131_sim_players_overhaul/": {
+          "bytes": 13877,
+          "files": 6
+         },
+         "133_cleanup/": {
+          "bytes": 4076,
+          "files": 5
+         },
+         "134_bug_hunt/": {
+          "bytes": 763080,
+          "files": 7
+         },
+         "135_play_records_story_format/": {
+          "bytes": 311938,
+          "files": 2
+         },
+         "136_prose_import_act1_quests/": {
+          "bytes": 965082,
+          "files": 6
+         },
+         "137_profiling_sim_speed/": {
+          "bytes": 18086,
+          "files": 8
+         },
+         "138_sim_player_view_and_small_fixes/": {
+          "bytes": 981755,
+          "files": 7
+         },
+         "139_quest_completion_and_intro_modals/": {
+          "bytes": 1338845,
+          "files": 4
+         },
+         "140_ui_batch_legacy_capacity_pointer_modals/": {
+          "bytes": 882663,
+          "files": 6
+         },
+         "141_prose_dedupe_one_text_per_purpose/": {
+          "bytes": 685984,
+          "files": 5
+         },
+         "142_prose_import_pass2_act1/": {
+          "bytes": 778469,
+          "files": 6
+         },
+         "143_parked_rules_edits/": {
+          "bytes": 200789,
+          "files": 3
+         },
+         "144_buildings_section_packing/": {
+          "bytes": 1134709,
+          "files": 6
+         },
+         "145_building_cards_effective_values/": {
+          "bytes": 701216,
+          "files": 5
+         },
+         "146_matt_run1_vs_oracle/": {
+          "bytes": 12771,
+          "files": 4
+         },
+         "147_plan_search_players_and_record_landmarks/": {
+          "bytes": 9838,
+          "files": 3
+         },
+         "148_plan_openings_tiers_and_axis_players/": {
+          "bytes": 17305,
+          "files": 6
+         },
+         "149_casual_plan_search/": {
+          "bytes": 35862,
+          "files": 14
+         },
+         "150_prose_draft_pass_and_page_breaks/": {
+          "bytes": 2031,
+          "files": 1
+         },
+         "151_readme_trim_and_prose_import/": {
+          "bytes": 474253,
+          "files": 4
+         },
+         "154_sparse_look_play/": {
+          "bytes": 21440,
+          "files": 12
+         },
+         "155_adversary_entities_and_panel/": {
+          "bytes": 1014761,
+          "files": 15
+         },
+         "156_ideology_art_r2/": {
+          "bytes": 1208061,
+          "files": 7
+         },
+         "157_ship_ideology_art_r2/": {
+          "bytes": 286429,
+          "files": 5
+         },
+         "158_live_autoplayer_toolbar/": {
+          "bytes": 665523,
+          "files": 6
+         },
+         "159_adversary_art_r2_and_palette/": {
+          "bytes": 464648,
+          "files": 9
+         },
+         "160_ship_speculator_art_and_palette/": {
+          "bytes": 155280,
+          "files": 6
+         },
+         "162_speculator_rework/": {
+          "bytes": 399993,
+          "files": 13
+         },
+         "164_plan_search_widening/": {
+          "bytes": 101671,
+          "files": 14
+         },
+         "165_bug_hunt/": {
+          "bytes": 1164882,
+          "files": 5
+         },
+         "167_test_cleanup/": {
+          "bytes": 5037,
+          "files": 1
+         },
+         "169_disk_cleanup/": {
+          "bytes": 18596,
+          "files": 8
+         },
+         "170_casual_and_axis_plans/": {
+          "bytes": 54235,
+          "files": 24
+         },
+         "171_casual_reach_and_axis_medium_search/": {
+          "bytes": 83585,
+          "files": 35
+         },
+         "172_act_scenes_prototype/": {
+          "bytes": 4464043,
+          "files": 16
+         },
+         "173_act_banners_set_quest_scene_fixes/": {
+          "bytes": 5748772,
+          "files": 8
+         },
+         "174_five_acts_and_act1_prose_export/": {
+          "bytes": 1532345,
+          "files": 4
+         },
+         "175_act1_ending_transits_and_panels/": {
+          "bytes": 3031134,
+          "files": 13
+         },
+         "176_act2_card_round_and_story_bands/": {
+          "bytes": 2406919,
+          "files": 11
+         },
+         "177_telescope_capstone_costs/": {
+          "bytes": 34216,
+          "files": 10
+         },
+         "178_telescope_resize_strong_economy/": {
+          "bytes": 27151,
+          "files": 5
+         },
+         "179_timeline_and_earth_tech_views/": {
+          "bytes": 3819448,
+          "files": 20
+         },
+         "180_act1_three_run_arc_player/": {
+          "bytes": 79882,
+          "files": 7
+         },
+         "181_timeline_view_pass_2/": {
+          "bytes": 2165547,
+          "files": 12
+         },
+         "183_arc_reparameterization/": {
+          "bytes": 8917,
+          "files": 5
+         },
+         "185_remote_farm_test/": {
+          "bytes": 82321,
+          "files": 13
+         },
+         "186_arc_build_order_circuits/": {
+          "bytes": 58913,
+          "files": 15
+         },
+         "188_economy_planner_player/": {
+          "bytes": 97635,
+          "files": 6
+         },
+         "189_planner_under_author/": {
+          "bytes": 177089,
+          "files": 16
+         },
+         "191_market_boredom_rules_econ_tier_telescope/": {
+          "bytes": 73350,
+          "files": 6
+         },
+         "193_quest_checkpoints/": {
+          "bytes": 938037,
+          "files": 6
+         },
+         "197_skilled_player_search_then_fast_policy/": {
+          "bytes": 324646,
+          "files": 64
+         },
+         "199_skilled_player_bake_in/": {
+          "bytes": 1547852,
+          "files": 36
+         },
+         "200_career_scored_search_one_player/": {
+          "bytes": 82205,
+          "files": 20
+         },
+         "203_finish_career_search/": {
+          "bytes": 171755,
+          "files": 19
+         },
+         "204_bug_hunt/": {
+          "bytes": 492433,
+          "files": 5
+         },
+         "206_guard_regenerate_side_driver/": {
+          "bytes": 149690,
+          "files": 28
+         },
+         "207_telescope_10k_warm_start/": {
+          "bytes": 320271,
+          "files": 36
+         },
+         "208_space_battle_mock/": {
+          "bytes": 2129104,
+          "files": 10
+         },
+         "209_space_battle_fleet_and_core/": {
+          "bytes": 1952633,
+          "files": 17
+         },
+         "213_cheats_cleanup_battle_frame/": {
+          "bytes": 857753,
+          "files": 6
+         },
+         "215_quinn_scenes_wiring/": {
+          "bytes": 7790299,
+          "files": 10
+         },
+         "216_act2_phase1_calendar_reset/": {
+          "bytes": 3619652,
+          "files": 15
+         },
+         "219_fall_reset_fixes/": {
+          "bytes": 758269,
+          "files": 6
+         },
+         "220_earth_tech_mock_r2/": {
+          "bytes": 4540349,
+          "files": 13
+         },
+         "221_generalist_player/": {
+          "bytes": 14828,
+          "files": 4
+         },
+         "222_generalist_rules_r2/": {
+          "bytes": 19885,
+          "files": 3
+         },
+         "223_cortex_real/": {
+          "bytes": 4301561,
+          "files": 11
+         },
+         "224_earth_tech_real/": {
+          "bytes": 5651440,
+          "files": 13
+         },
+         "225_scouts_and_intel/": {
+          "bytes": 1541973,
+          "files": 9
+         },
+         "226_earth_concern/": {
+          "bytes": 882439,
+          "files": 9
+         },
+         "227_bug_hunt/": {
+          "bytes": 1517235,
+          "files": 9
+         },
+         "232_battle_waves/": {
+          "bytes": 2798098,
+          "files": 15
+         },
+         "233_ship_cost_calibration/": {
+          "bytes": 23680,
+          "files": 8
+         },
+         "234_act2_fixes/": {
+          "bytes": 1805586,
+          "files": 9
+         },
+         "235_formation_fix/": {
+          "bytes": 121153,
+          "files": 13
+         },
+         "236_fleet_production/": {
+          "bytes": 177573,
+          "files": 13
+         },
+         "237_earth_tech_sources_pacing/": {
+          "bytes": 735720,
+          "files": 6
+         },
+         "238_mixed_fleets/": {
+          "bytes": 49673,
+          "files": 22
+         },
+         "239_fewer_stronger_ships/": {
+          "bytes": 3243900,
+          "files": 72
+         },
+         "240_space_art_round/": {
+          "bytes": 378057,
+          "files": 7
+         },
+         "241_space_view_rework/": {
+          "bytes": 1619310,
+          "files": 8
+         },
+         "242_ideology_panel_and_ui_text/": {
+          "bytes": 581562,
+          "files": 12
+         },
+         "243_timeline_view/": {
+          "bytes": 1621674,
+          "files": 10
+         },
+         "244_swarm_art_round/": {
+          "bytes": 363170,
+          "files": 6
+         },
+         "245_ideology_thresholds_lower/": {
+          "bytes": 141170,
+          "files": 9
+         },
+         "246_timeline_planning_rules/": {
+          "bytes": 112021,
+          "files": 8
+         },
+         "248_earth_tech_redesign/": {
+          "bytes": 13459,
+          "files": 7
+         },
+         "249_ui_text_pass_and_stalled_player/": {
+          "bytes": 14866,
+          "files": 4
+         },
+         "250_space_screen_shipyards_ship_tech/": {
+          "bytes": 20355,
+          "files": 5
+         },
+         "252_bug_hunt/": {
+          "bytes": 35335,
+          "files": 4
+         },
+         "255_track_scale_earth_industry/": {
+          "bytes": 52500,
+          "files": 17
+         },
+         "256_sandbox_run/": {
+          "bytes": 6614,
+          "files": 2
+         },
+         "258_act2_main_quests_earth_tech_scale/": {
+          "bytes": 23709,
+          "files": 10
+         },
+         "260_test_cleanup/": {
+          "bytes": 3113,
+          "files": 1
+         },
+         "261_wire_first_contact_art/": {
+          "bytes": 11344,
+          "files": 2
+         },
+         "262_profiling_performance/": {
+          "bytes": 19320,
+          "files": 9
+         },
+         "264_attention_naming/": {
+          "bytes": 23623,
+          "files": 9
+         },
+         "265_rustfmt_pass/": {
+          "bytes": 1699,
+          "files": 1
+         },
+         "266_cortex_tree/": {
+          "bytes": 841704,
+          "files": 5
+         },
+         "267_over_cap_stock/": {
+          "bytes": 23712,
+          "files": 5
+         },
+         "268_earth_tech_row_grid/": {
+          "bytes": 36646,
+          "files": 10
+         },
+         "269_buildings_growth_vault/": {
+          "bytes": 2544,
+          "files": 1
+         },
+         "270_earth_tech_systems/": {
+          "bytes": 10220,
+          "files": 2
+         },
+         "272_sim_players_major_update/": {
+          "bytes": 19460,
+          "files": 5
+         },
+         "273_pending_rulings_renames_battle_summary/": {
+          "bytes": 6448,
+          "files": 2
+         },
+         "274_art_new_buildings/": {
+          "bytes": 3922760,
+          "files": 28
+         },
+         "275_wire_new_buildings_art/": {
+          "bytes": 20497,
+          "files": 4
+         },
+         "277_balance_economy_dec5_content/": {
+          "bytes": 100424,
+          "files": 42
+         },
+         "278_balance_battle_spread/": {
+          "bytes": 20364,
+          "files": 6
+         },
+         "280_bug_hunt/": {
+          "bytes": 53766,
+          "files": 6
+         },
+         "281_battle_fortune_removal_and_fixes/": {
+          "bytes": 15523,
+          "files": 4
+         },
+         "282_achievements_grid/": {
+          "bytes": 15915,
+          "files": 4
+         },
+         "283_ideology_rank_milestones/": {
+          "bytes": 102826,
+          "files": 13
+         },
+         "286_test_cleanup/": {
+          "bytes": 12931,
+          "files": 2
+         },
+         "288_act1_one_run/": {
+          "bytes": 1637,
+          "files": 1
+         },
+         "289_playtest_batch_effect_lines/": {
+          "bytes": 2178417,
+          "files": 8
+         },
+         "290_cortex_gauges_waves/": {
+          "bytes": 17091,
+          "files": 2
+         },
+         "291_browser_scripts_sim_projects/": {
+          "bytes": 6477,
+          "files": 2
+         },
+         "292_bug_hunt/": {
+          "bytes": 17964,
+          "files": 2
+         },
+         "293_bootstrap_program_lines/": {
+          "bytes": 1562755,
+          "files": 10
+         },
+         "294_hands_free_benchmark/": {
+          "bytes": 14229,
+          "files": 4
+         },
+         "295_insight_gauges_bootstrap_row/": {
+          "bytes": 95363,
+          "files": 13
+         },
+         "296_hands_free_programs_2/": {
+          "bytes": 25894,
+          "files": 13
+         },
+         "297_paged_fixes/": {
+          "bytes": 16272,
+          "files": 5
+         }
+        }
+       }
+      }
+     },
+     "reference/": {
+      "bytes": 144368,
+      "files": 21,
+      "children": {
+       "data/": {
+        "bytes": 42301,
+        "files": 8
+       },
+       "docs/": {
+        "bytes": 98425,
+        "files": 11
+       },
+       "scenarios/": {
+        "bytes": 1561,
+        "files": 1
+       }
+      }
+     },
+     "scenarios/": {
+      "bytes": 10340,
+      "files": 10
+     },
+     "scripts/": {
+      "bytes": 124696,
+      "files": 19,
+      "children": {
+       "art/": {
+        "bytes": 24797,
+        "files": 4,
+        "children": {
+         "example/": {
+          "bytes": 6090,
+          "files": 1
+         }
+        }
+       },
+       "shipcal/": {
+        "bytes": 20028,
+        "files": 4
+       }
+      }
+     },
+     "web/": {
+      "bytes": 12119468,
+      "files": 298,
+      "children": {
+       "public/": {
+        "bytes": 344011,
+        "files": 10,
+        "children": {
+         "checkpoints/": {
+          "bytes": 344011,
+          "files": 10
+         }
+        }
+       },
+       "scripts/": {
+        "bytes": 372322,
+        "files": 10
+       },
+       "src/": {
+        "bytes": 11319517,
+        "files": 269,
+        "children": {
+         "assets/": {
+          "bytes": 10357217,
+          "files": 195
+         },
+         "ui/": {
+          "bytes": 639219,
+          "files": 58
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "drive": {
+  "path": "C:\\Code\\gdrive-sync\\helium-hustle",
+  "bytes": 1546689078,
+  "files": 2237,
+  "children": {
+   "archive/": {
+    "bytes": 250502022,
+    "files": 639,
+    "children": {
+     "art/": {
+      "bytes": 250502022,
+      "files": 639,
+      "children": {
+       "adversary_art_r1/": {
+        "bytes": 21115031,
+        "files": 10,
+        "children": {
+         "raw/": {
+          "bytes": 21115031,
+          "files": 10
+         }
+        }
+       },
+       "buildings/": {
+        "bytes": 91842139,
+        "files": 88,
+        "children": {
+         "r1/": {
+          "bytes": 82940422,
+          "files": 81
+         },
+         "r2/": {
+          "bytes": 5195222,
+          "files": 5
+         },
+         "set/": {
+          "bytes": 3706495,
+          "files": 2
+         }
+        }
+       },
+       "nav_horizon/": {
+        "bytes": 11264318,
+        "files": 5,
+        "children": {
+         "raw/": {
+          "bytes": 11264318,
+          "files": 5
+         }
+        }
+       },
+       "pickers/": {
+        "bytes": 110541415,
+        "files": 528,
+        "children": {
+         "adversary_art_r1/": {
+          "bytes": 0,
+          "files": 0
+         },
+         "adversary_art_r2/": {
+          "bytes": 3338372,
+          "files": 11
+         },
+         "building_art_r1/": {
+          "bytes": 0,
+          "files": 0
+         },
+         "building_art_r2/": {
+          "bytes": 8499340,
+          "files": 31
+         },
+         "building_art_set_r1/": {
+          "bytes": 2177947,
+          "files": 17
+         },
+         "icon_style_r1/": {
+          "bytes": 207287,
+          "files": 33
+         },
+         "ideology_art_r2/": {
+          "bytes": 8727056,
+          "files": 20
+         },
+         "ideology_emblems_r1/": {
+          "bytes": 4711919,
+          "files": 16
+         },
+         "nav_horizon_art_r1/": {
+          "bytes": 5684307,
+          "files": 56
+         },
+         "project_art_r1/": {
+          "bytes": 8187267,
+          "files": 46
+         },
+         "quest_pictures_act1_r1/": {
+          "bytes": 20994516,
+          "files": 50
+         },
+         "research_glyphs_r1/": {
+          "bytes": 3666536,
+          "files": 73
+         },
+         "small_icons_r1/": {
+          "bytes": 5782939,
+          "files": 117
+         },
+         "story_title_art_r1/": {
+          "bytes": 0,
+          "files": 0
+         },
+         "story_title_art_r2/": {
+          "bytes": 38563929,
+          "files": 58
+         }
+        }
+       },
+       "projects_r1/": {
+        "bytes": 1904034,
+        "files": 1,
+        "children": {
+         "raw/": {
+          "bytes": 1904034,
+          "files": 1
+         }
+        }
+       },
+       "quest_act1_r1/": {
+        "bytes": 2156744,
+        "files": 1,
+        "children": {
+         "raw/": {
+          "bytes": 2156744,
+          "files": 1
+         }
+        }
+       },
+       "small_icons/": {
+        "bytes": 1878201,
+        "files": 1,
+        "children": {
+         "raw/": {
+          "bytes": 1878201,
+          "files": 1
+         }
+        }
+       },
+       "story_title/": {
+        "bytes": 9800140,
+        "files": 5,
+        "children": {
+         "raw/": {
+          "bytes": 9800140,
+          "files": 5
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "art/": {
+    "bytes": 1286306639,
+    "files": 1497,
+    "children": {
+     "act2_card_r1/": {
+      "bytes": 24877260,
+      "files": 21,
+      "children": {
+       "raw/": {
+        "bytes": 23196028,
+        "files": 11
+       },
+       "web/": {
+        "bytes": 1681232,
+        "files": 10
+       }
+      }
+     },
+     "adversary_art_r2/": {
+      "bytes": 30567693,
+      "files": 12,
+      "children": {
+       "raw/": {
+        "bytes": 30567693,
+        "files": 12
+       }
+      }
+     },
+     "buildings/": {
+      "bytes": 78216528,
+      "files": 96,
+      "children": {
+       "r2/": {
+        "bytes": 48796918,
+        "files": 67,
+        "children": {
+         "crisp/": {
+          "bytes": 7027286,
+          "files": 13
+         },
+         "cut34/": {
+          "bytes": 8601261,
+          "files": 9
+         },
+         "guides/": {
+          "bytes": 13468,
+          "files": 2
+         },
+         "long/": {
+          "bytes": 5960157,
+          "files": 13
+         },
+         "loose/": {
+          "bytes": 7921170,
+          "files": 13
+         },
+         "raw/": {
+          "bytes": 19273576,
+          "files": 17
+         }
+        }
+       },
+       "set/": {
+        "bytes": 29419610,
+        "files": 29,
+        "children": {
+         "raw/": {
+          "bytes": 23048756,
+          "files": 13
+         }
+        }
+       }
+      }
+     },
+     "first_contact_art_r1/": {
+      "bytes": 78054847,
+      "files": 41,
+      "children": {
+       "raw/": {
+        "bytes": 78054847,
+        "files": 41
+       }
+      }
+     },
+     "first_contact_art_r2/": {
+      "bytes": 33668795,
+      "files": 25,
+      "children": {
+       "raw/": {
+        "bytes": 33668795,
+        "files": 25
+       }
+      }
+     },
+     "icons/": {
+      "bytes": 39270,
+      "files": 56,
+      "children": {
+       "r1/": {
+        "bytes": 39270,
+        "files": 56,
+        "children": {
+         "a_hairline/": {
+          "bytes": 9130,
+          "files": 14
+         },
+         "b_duotone/": {
+          "bytes": 9580,
+          "files": 14
+         },
+         "c_solid/": {
+          "bytes": 8932,
+          "files": 14
+         },
+         "d_tile/": {
+          "bytes": 11628,
+          "files": 14
+         }
+        }
+       }
+      }
+     },
+     "ideology_art_r2/": {
+      "bytes": 53467738,
+      "files": 21,
+      "children": {
+       "raw/": {
+        "bytes": 53467738,
+        "files": 21
+       }
+      }
+     },
+     "ideology_emblems_r1/": {
+      "bytes": 39850664,
+      "files": 16,
+      "children": {
+       "raw/": {
+        "bytes": 39850664,
+        "files": 16
+       }
+      }
+     },
+     "nav_horizon/": {
+      "bytes": 27011573,
+      "files": 38,
+      "children": {
+       "horizon/": {
+        "bytes": 1281300,
+        "files": 5
+       },
+       "icons/": {
+        "bytes": 1145892,
+        "files": 16
+       },
+       "raw/": {
+        "bytes": 24584381,
+        "files": 17
+       }
+      }
+     },
+     "new_buildings_art_r1/": {
+      "bytes": 211902960,
+      "files": 302,
+      "children": {
+       "glyphs/": {
+        "bytes": 19116,
+        "files": 48
+       },
+       "raw/": {
+        "bytes": 177524414,
+        "files": 104
+       }
+      }
+     },
+     "pickers/": {
+      "bytes": 33944499,
+      "files": 337,
+      "children": {
+       "act2_card_r1/": {
+        "bytes": 2877338,
+        "files": 12
+       },
+       "first_contact_art_r1/": {
+        "bytes": 0,
+        "files": 0
+       },
+       "first_contact_art_r2/": {
+        "bytes": 3575354,
+        "files": 26
+       },
+       "new_buildings_art_r1/": {
+        "bytes": 8231809,
+        "files": 152
+       },
+       "quinn_scenes_r1/": {
+        "bytes": 0,
+        "files": 0
+       },
+       "quinn_scenes_r2/": {
+        "bytes": 0,
+        "files": 0
+       },
+       "quinn_scenes_r3/": {
+        "bytes": 1149678,
+        "files": 4
+       },
+       "quinn_young_r1/": {
+        "bytes": 2567377,
+        "files": 10
+       },
+       "scene_panels_r1/": {
+        "bytes": 0,
+        "files": 0
+       },
+       "scene_panels_r2/": {
+        "bytes": 2893558,
+        "files": 16
+       },
+       "ship_art_r1/": {
+        "bytes": 5811871,
+        "files": 37
+       },
+       "space_art/": {
+        "bytes": 4995720,
+        "files": 54
+       },
+       "swarm_art/": {
+        "bytes": 1841794,
+        "files": 26
+       }
+      }
+     },
+     "projects_r1/": {
+      "bytes": 102552427,
+      "files": 136,
+      "children": {
+       "raw/": {
+        "bytes": 82722156,
+        "files": 46
+       }
+      }
+     },
+     "quest_act1_r1/": {
+      "bytes": 136270776,
+      "files": 54,
+      "children": {
+       "raw/": {
+        "bytes": 136270776,
+        "files": 54
+       }
+      }
+     },
+     "quinn_scenes_r1/": {
+      "bytes": 84706005,
+      "files": 35,
+      "children": {
+       "raw/": {
+        "bytes": 84706005,
+        "files": 35
+       }
+      }
+     },
+     "quinn_scenes_r2/": {
+      "bytes": 7887861,
+      "files": 4,
+      "children": {
+       "raw/": {
+        "bytes": 7887861,
+        "files": 4
+       }
+      }
+     },
+     "quinn_scenes_r3/": {
+      "bytes": 7847513,
+      "files": 4,
+      "children": {
+       "raw/": {
+        "bytes": 7847513,
+        "files": 4
+       }
+      }
+     },
+     "quinn_young_r1/": {
+      "bytes": 17436035,
+      "files": 10,
+      "children": {
+       "raw/": {
+        "bytes": 17436035,
+        "files": 10
+       }
+      }
+     },
+     "research_glyphs/": {
+      "bytes": 174576,
+      "files": 4
+     },
+     "scene_panels_r1/": {
+      "bytes": 63562946,
+      "files": 56,
+      "children": {
+       "raw/": {
+        "bytes": 59127800,
+        "files": 29
+       },
+       "web/": {
+        "bytes": 4435146,
+        "files": 27
+       }
+      }
+     },
+     "scene_panels_r2/": {
+      "bytes": 40593624,
+      "files": 31,
+      "children": {
+       "raw/": {
+        "bytes": 37386280,
+        "files": 16
+       },
+       "web/": {
+        "bytes": 3207344,
+        "files": 15
+       }
+      }
+     },
+     "ship_art_r1/": {
+      "bytes": 29398947,
+      "files": 27,
+      "children": {
+       "raw/": {
+        "bytes": 29398947,
+        "files": 27,
+        "children": {
+         "test1/": {
+          "bytes": 1766469,
+          "files": 2
+         }
+        }
+       }
+      }
+     },
+     "small_icons/": {
+      "bytes": 7123612,
+      "files": 10,
+      "children": {
+       "horizon/": {
+        "bytes": 1124913,
+        "files": 5
+       },
+       "raw/": {
+        "bytes": 5998699,
+        "files": 5
+       }
+      }
+     },
+     "space_art/": {
+      "bytes": 53323599,
+      "files": 48,
+      "children": {
+       "raw/": {
+        "bytes": 53323599,
+        "files": 48
+       }
+      }
+     },
+     "story_title/": {
+      "bytes": 57436860,
+      "files": 39,
+      "children": {
+       "header/": {
+        "bytes": 26099193,
+        "files": 16
+       },
+       "raw/": {
+        "bytes": 27436651,
+        "files": 18
+       },
+       "title/": {
+        "bytes": 3901016,
+        "files": 5
+       }
+      }
+     },
+     "story_title_r2/": {
+      "bytes": 47269985,
+      "files": 53,
+      "children": {
+       "raw/": {
+        "bytes": 43717739,
+        "files": 25
+       },
+       "web/": {
+        "bytes": 3552246,
+        "files": 28
+       }
+      }
+     },
+     "swarm_art/": {
+      "bytes": 19120046,
+      "files": 21,
+      "children": {
+       "raw/": {
+        "bytes": 19120046,
+        "files": 21
+       }
+      }
+     }
+    }
+   },
+   "playlogs/": {
+    "bytes": 9880417,
+    "files": 101
+   },
+   "screenshots/": {
+    "bytes": 0,
+    "files": 0
+   }
+  }
+ },
+ "control": {
+  "path": "C:\\Code\\helium-hustle-control",
+  "bytes": 1253353952,
+  "files": 12652,
+  "children": {
+   ".conductor/": {
+    "bytes": 1067097822,
+    "files": 5594,
+    "children": {
+     "cancelled/": {
+      "bytes": 3036,
+      "files": 5
+     },
+     "kept/": {
+      "bytes": 5451112,
+      "files": 347,
+      "children": {
+       "helium-hustle/": {
+        "bytes": 5451112,
+        "files": 347,
+        "children": {
+         "294_hands_free_benchmark/": {
+          "bytes": 248636,
+          "files": 6
+         },
+         "295_insight_gauges_bootstrap_row/": {
+          "bytes": 92228,
+          "files": 12
+         },
+         "296_hands_free_programs_2/": {
+          "bytes": 5110248,
+          "files": 329
+         }
+        }
+       }
+      }
+     },
+     "landing/": {
+      "bytes": 0,
+      "files": 0
+     },
+     "mail/": {
+      "bytes": 131829,
+      "files": 214,
+      "children": {
+       "helium-hustle__002_engine_scaffold/": {
+        "bytes": 1175,
+        "files": 1
+       },
+       "helium-hustle__004_rules_revision1/": {
+        "bytes": 668,
+        "files": 2
+       },
+       "helium-hustle__005_simulator_v0/": {
+        "bytes": 385,
+        "files": 1
+       },
+       "helium-hustle__006_playable_ui/": {
+        "bytes": 2027,
+        "files": 1
+       },
+       "helium-hustle__011_oracle_planner/": {
+        "bytes": 1763,
+        "files": 3
+       },
+       "helium-hustle__019_painterly_iso_round/": {
+        "bytes": 666,
+        "files": 1
+       },
+       "helium-hustle__022_general_cleanup/": {
+        "bytes": 1327,
+        "files": 2
+       },
+       "helium-hustle__023_ui_readability/": {
+        "bytes": 741,
+        "files": 1
+       },
+       "helium-hustle__024_parked_ui/": {
+        "bytes": 405,
+        "files": 1
+       },
+       "helium-hustle__025_nav_horizon_art_r1/": {
+        "bytes": 329,
+        "files": 1
+       },
+       "helium-hustle__029_energy_priority_breakdown/": {
+        "bytes": 766,
+        "files": 1
+       },
+       "helium-hustle__030_bug_hunt/": {
+        "bytes": 3707,
+        "files": 7
+       },
+       "helium-hustle__032_general_cleanup/": {
+        "bytes": 316,
+        "files": 1
+       },
+       "helium-hustle__034_disk_cleanup/": {
+        "bytes": 861,
+        "files": 1
+       },
+       "helium-hustle__042_draft_whole_arc/": {
+        "bytes": 480,
+        "files": 1
+       },
+       "helium-hustle__046_projects_fixes/": {
+        "bytes": 695,
+        "files": 1
+       },
+       "helium-hustle__047_cargo_target_dir_fix/": {
+        "bytes": 669,
+        "files": 1
+       },
+       "helium-hustle__049_act1_alignment/": {
+        "bytes": 834,
+        "files": 1
+       },
+       "helium-hustle__058_debug_simplify/": {
+        "bytes": 216,
+        "files": 1
+       },
+       "helium-hustle__063_program_text_editor/": {
+        "bytes": 333,
+        "files": 1
+       },
+       "helium-hustle__067_program_else/": {
+        "bytes": 736,
+        "files": 1
+       },
+       "helium-hustle__074_act1_opening_and_story_modals/": {
+        "bytes": 428,
+        "files": 1
+       },
+       "helium-hustle__078_ship_story_headers_title_and_picture_slots/": {
+        "bytes": 434,
+        "files": 1
+       },
+       "helium-hustle__080_ship_act1_quest_pictures/": {
+        "bytes": 714,
+        "files": 1
+       },
+       "helium-hustle__085_swarm_clock_and_retirement_gap/": {
+        "bytes": 1138,
+        "files": 1
+       },
+       "helium-hustle__091_programming_unlocks_editor_only/": {
+        "bytes": 1922,
+        "files": 6
+       },
+       "helium-hustle__092_test_cleanup/": {
+        "bytes": 386,
+        "files": 1
+       },
+       "helium-hustle__097_project_art_r1/": {
+        "bytes": 388,
+        "files": 1
+       },
+       "helium-hustle__099_scope_icons/": {
+        "bytes": 656,
+        "files": 1
+       },
+       "helium-hustle__103_lab_unlock_and_science_quest/": {
+        "bytes": 966,
+        "files": 1
+       },
+       "helium-hustle__104_ui_polish_parked_edits/": {
+        "bytes": 542,
+        "files": 1
+       },
+       "helium-hustle__105_quest_mechanics_text/": {
+        "bytes": 564,
+        "files": 1
+       },
+       "helium-hustle__107_parked_ui_edits_2/": {
+        "bytes": 583,
+        "files": 1
+       },
+       "helium-hustle__110_boredom_after_burnout_and_parked/": {
+        "bytes": 1168,
+        "files": 2
+       },
+       "helium-hustle__111_act1_unlock_trim_and_run_simulations/": {
+        "bytes": 1014,
+        "files": 2
+       },
+       "helium-hustle__117_parked_batch_research_reveal_ideologies/": {
+        "bytes": 1151,
+        "files": 2
+       },
+       "helium-hustle__119_no_partial_purchases/": {
+        "bytes": 1208,
+        "files": 2
+       },
+       "helium-hustle__120_e2e_and_qa_fix/": {
+        "bytes": 388,
+        "files": 1
+       },
+       "helium-hustle__129_boredom_ideology_redesign/": {
+        "bytes": 592,
+        "files": 1
+       },
+       "helium-hustle__130_ideology_parity_sim/": {
+        "bytes": 2796,
+        "files": 2
+       },
+       "helium-hustle__141_prose_dedupe_one_text_per_purpose/": {
+        "bytes": 1114,
+        "files": 1
+       },
+       "helium-hustle__147_plan_search_players_and_record_landmarks/": {
+        "bytes": 694,
+        "files": 1
+       },
+       "helium-hustle__149_casual_plan_search/": {
+        "bytes": 1753,
+        "files": 3
+       },
+       "helium-hustle__150_prose_draft_pass_and_page_breaks/": {
+        "bytes": 561,
+        "files": 1
+       },
+       "helium-hustle__151_readme_trim_and_prose_import/": {
+        "bytes": 434,
+        "files": 1
+       },
+       "helium-hustle__154_sparse_look_play/": {
+        "bytes": 406,
+        "files": 1
+       },
+       "helium-hustle__158_live_autoplayer_toolbar/": {
+        "bytes": 463,
+        "files": 1
+       },
+       "helium-hustle__159_adversary_art_r2_and_palette/": {
+        "bytes": 513,
+        "files": 1
+       },
+       "helium-hustle__162_speculator_rework/": {
+        "bytes": 648,
+        "files": 1
+       },
+       "helium-hustle__164_plan_search_widening/": {
+        "bytes": 1448,
+        "files": 3
+       },
+       "helium-hustle__170_casual_and_axis_plans/": {
+        "bytes": 650,
+        "files": 1
+       },
+       "helium-hustle__171_casual_reach_and_axis_medium_search/": {
+        "bytes": 1478,
+        "files": 2
+       },
+       "helium-hustle__172_act_scenes_prototype/": {
+        "bytes": 1439,
+        "files": 2
+       },
+       "helium-hustle__173_act_banners_set_quest_scene_fixes/": {
+        "bytes": 407,
+        "files": 1
+       },
+       "helium-hustle__177_telescope_capstone_costs/": {
+        "bytes": 2829,
+        "files": 3
+       },
+       "helium-hustle__178_telescope_resize_strong_economy/": {
+        "bytes": 406,
+        "files": 1
+       },
+       "helium-hustle__179_timeline_and_earth_tech_views/": {
+        "bytes": 546,
+        "files": 1
+       },
+       "helium-hustle__180_act1_three_run_arc_player/": {
+        "bytes": 4976,
+        "files": 7
+       },
+       "helium-hustle__183_arc_reparameterization/": {
+        "bytes": 719,
+        "files": 1
+       },
+       "helium-hustle__184_arc_search_remote/": {
+        "bytes": 1033,
+        "files": 2
+       },
+       "helium-hustle__185_remote_farm_test/": {
+        "bytes": 1687,
+        "files": 3
+       },
+       "helium-hustle__188_economy_planner_player/": {
+        "bytes": 683,
+        "files": 2
+       },
+       "helium-hustle__189_planner_under_author/": {
+        "bytes": 1281,
+        "files": 2
+       },
+       "helium-hustle__191_market_boredom_rules_econ_tier_telescope/": {
+        "bytes": 2541,
+        "files": 4
+       },
+       "helium-hustle__193_quest_checkpoints/": {
+        "bytes": 783,
+        "files": 2
+       },
+       "helium-hustle__194_matt_vs_skilled_run3/": {
+        "bytes": 764,
+        "files": 1
+       },
+       "helium-hustle__197_skilled_player_search_then_fast_policy/": {
+        "bytes": 1123,
+        "files": 3
+       },
+       "helium-hustle__199_skilled_player_bake_in/": {
+        "bytes": 2792,
+        "files": 4
+       },
+       "helium-hustle__200_career_scored_search_one_player/": {
+        "bytes": 975,
+        "files": 2
+       },
+       "helium-hustle__203_finish_career_search/": {
+        "bytes": 1450,
+        "files": 2
+       },
+       "helium-hustle__204_bug_hunt/": {
+        "bytes": 695,
+        "files": 1
+       },
+       "helium-hustle__206_guard_regenerate_side_driver/": {
+        "bytes": 414,
+        "files": 1
+       },
+       "helium-hustle__207_telescope_10k_warm_start/": {
+        "bytes": 2676,
+        "files": 5
+       },
+       "helium-hustle__212_quinn_scenes_art_r1/": {
+        "bytes": 320,
+        "files": 1
+       },
+       "helium-hustle__213_cheats_cleanup_battle_frame/": {
+        "bytes": 1201,
+        "files": 3
+       },
+       "helium-hustle__215_quinn_scenes_wiring/": {
+        "bytes": 559,
+        "files": 1
+       },
+       "helium-hustle__216_act2_phase1_calendar_reset/": {
+        "bytes": 1433,
+        "files": 2
+       },
+       "helium-hustle__219_fall_reset_fixes/": {
+        "bytes": 854,
+        "files": 1
+       },
+       "helium-hustle__222_generalist_rules_r2/": {
+        "bytes": 533,
+        "files": 1
+       },
+       "helium-hustle__223_cortex_real/": {
+        "bytes": 1483,
+        "files": 3
+       },
+       "helium-hustle__224_earth_tech_real/": {
+        "bytes": 1444,
+        "files": 2
+       },
+       "helium-hustle__225_scouts_and_intel/": {
+        "bytes": 1340,
+        "files": 2
+       },
+       "helium-hustle__227_bug_hunt/": {
+        "bytes": 317,
+        "files": 1
+       },
+       "helium-hustle__230_general_cleanup/": {
+        "bytes": 611,
+        "files": 1
+       },
+       "helium-hustle__232_battle_waves/": {
+        "bytes": 1407,
+        "files": 2
+       },
+       "helium-hustle__233_ship_cost_calibration/": {
+        "bytes": 1685,
+        "files": 3
+       },
+       "helium-hustle__234_act2_fixes/": {
+        "bytes": 660,
+        "files": 1
+       },
+       "helium-hustle__235_formation_fix/": {
+        "bytes": 388,
+        "files": 1
+       },
+       "helium-hustle__237_earth_tech_sources_pacing/": {
+        "bytes": 922,
+        "files": 1
+       },
+       "helium-hustle__238_mixed_fleets/": {
+        "bytes": 2279,
+        "files": 3
+       },
+       "helium-hustle__239_fewer_stronger_ships/": {
+        "bytes": 2304,
+        "files": 4
+       },
+       "helium-hustle__240_space_art_round/": {
+        "bytes": 348,
+        "files": 1
+       },
+       "helium-hustle__241_space_view_rework/": {
+        "bytes": 372,
+        "files": 1
+       },
+       "helium-hustle__242_ideology_panel_and_ui_text/": {
+        "bytes": 400,
+        "files": 1
+       },
+       "helium-hustle__243_timeline_view/": {
+        "bytes": 433,
+        "files": 1
+       },
+       "helium-hustle__246_timeline_planning_rules/": {
+        "bytes": 1047,
+        "files": 1
+       },
+       "helium-hustle__248_earth_tech_redesign/": {
+        "bytes": 3080,
+        "files": 4
+       },
+       "helium-hustle__255_track_scale_earth_industry/": {
+        "bytes": 1348,
+        "files": 1
+       },
+       "helium-hustle__256_sandbox_run/": {
+        "bytes": 385,
+        "files": 1
+       },
+       "helium-hustle__258_act2_main_quests_earth_tech_scale/": {
+        "bytes": 557,
+        "files": 1
+       },
+       "helium-hustle__259_art_sc3_redo/": {
+        "bytes": 1018,
+        "files": 2
+       },
+       "helium-hustle__261_wire_first_contact_art/": {
+        "bytes": 1779,
+        "files": 1
+       },
+       "helium-hustle__266_cortex_tree/": {
+        "bytes": 385,
+        "files": 1
+       },
+       "helium-hustle__267_over_cap_stock/": {
+        "bytes": 3488,
+        "files": 6
+       },
+       "helium-hustle__269_buildings_growth_vault/": {
+        "bytes": 226,
+        "files": 1
+       },
+       "helium-hustle__273_pending_rulings_renames_battle_summary/": {
+        "bytes": 489,
+        "files": 1
+       },
+       "helium-hustle__274_art_new_buildings/": {
+        "bytes": 647,
+        "files": 2
+       },
+       "helium-hustle__281_battle_fortune_removal_and_fixes/": {
+        "bytes": 1622,
+        "files": 2
+       },
+       "helium-hustle__283_ideology_rank_milestones/": {
+        "bytes": 800,
+        "files": 1
+       },
+       "helium-hustle__286_test_cleanup/": {
+        "bytes": 1728,
+        "files": 3
+       },
+       "helium-hustle__288_act1_one_run/": {
+        "bytes": 2141,
+        "files": 4
+       },
+       "helium-hustle__289_playtest_batch_effect_lines/": {
+        "bytes": 658,
+        "files": 1
+       },
+       "helium-hustle__290_cortex_gauges_waves/": {
+        "bytes": 680,
+        "files": 1
+       },
+       "helium-hustle__291_browser_scripts_sim_projects/": {
+        "bytes": 1413,
+        "files": 2
+       },
+       "helium-hustle__292_bug_hunt/": {
+        "bytes": 659,
+        "files": 1
+       },
+       "helium-hustle__293_bootstrap_program_lines/": {
+        "bytes": 687,
+        "files": 1
+       },
+       "helium-hustle__294_hands_free_benchmark/": {
+        "bytes": 516,
+        "files": 1
+       },
+       "helium-hustle__296_hands_free_programs_2/": {
+        "bytes": 7615,
+        "files": 9
+       },
+       "helium-hustle__297_paged_fixes/": {
+        "bytes": 1050,
+        "files": 2
+       }
+      }
+     },
+     "now/": {
+      "bytes": 0,
+      "files": 0
+     },
+     "progress/": {
+      "bytes": 771475,
+      "files": 522
+     },
+     "push/": {
+      "bytes": 174,
+      "files": 2
+     },
+     "remote/": {
+      "bytes": 1025153068,
+      "files": 4212,
+      "children": {
+       "bin/": {
+        "bytes": 189,
+        "files": 2
+       },
+       "bundles/": {
+        "bytes": 0,
+        "files": 0
+       },
+       "jobs/": {
+        "bytes": 0,
+        "files": 0
+       },
+       "trees/": {
+        "bytes": 1024959968,
+        "files": 4202,
+        "children": {
+         "0/": {
+          "bytes": 512258195,
+          "files": 2100
+         },
+         "1/": {
+          "bytes": 512264968,
+          "files": 2100
+         }
+        }
+       },
+       "workers/": {
+        "bytes": 41056,
+        "files": 1
+       }
+      }
+     },
+     "run-game.log": {
+      "bytes": 31201451,
+      "files": 1
+     },
+     "snapshot/": {
+      "bytes": 50810,
+      "files": 9,
+      "children": {
+       "files/": {
+        "bytes": 49644,
+        "files": 8
+       }
+      }
+     },
+     "touch/": {
+      "bytes": 121987,
+      "files": 275
+     }
+    }
+   },
+   ".git/": {
+    "bytes": 4264257,
+    "files": 1537,
+    "children": {
+     "hooks/": {
+      "bytes": 20618,
+      "files": 12
+     },
+     "info/": {
+      "bytes": 240,
+      "files": 1
+     },
+     "logs/": {
+      "bytes": 228816,
+      "files": 3,
+      "children": {
+       "refs/": {
+        "bytes": 141406,
+        "files": 2,
+        "children": {
+         "heads/": {
+          "bytes": 86722,
+          "files": 1
+         },
+         "remotes/": {
+          "bytes": 54684,
+          "files": 1
+         }
+        }
+       }
+      }
+     },
+     "objects/": {
+      "bytes": 4013389,
+      "files": 1513,
+      "children": {
+       "00/": {
+        "bytes": 11287,
+        "files": 3
+       },
+       "01/": {
+        "bytes": 829,
+        "files": 4
+       },
+       "02/": {
+        "bytes": 36717,
+        "files": 3
+       },
+       "03/": {
+        "bytes": 18096,
+        "files": 9
+       },
+       "04/": {
+        "bytes": 15032,
+        "files": 7
+       },
+       "05/": {
+        "bytes": 5373,
+        "files": 6
+       },
+       "06/": {
+        "bytes": 47603,
+        "files": 8
+       },
+       "07/": {
+        "bytes": 7967,
+        "files": 8
+       },
+       "08/": {
+        "bytes": 16401,
+        "files": 9
+       },
+       "09/": {
+        "bytes": 14333,
+        "files": 7
+       },
+       "0a/": {
+        "bytes": 20746,
+        "files": 8
+       },
+       "0b/": {
+        "bytes": 626,
+        "files": 3
+       },
+       "0c/": {
+        "bytes": 5605,
+        "files": 6
+       },
+       "0d/": {
+        "bytes": 24351,
+        "files": 10
+       },
+       "0e/": {
+        "bytes": 30985,
+        "files": 7
+       },
+       "0f/": {
+        "bytes": 31628,
+        "files": 6
+       },
+       "10/": {
+        "bytes": 11589,
+        "files": 6
+       },
+       "11/": {
+        "bytes": 15312,
+        "files": 6
+       },
+       "12/": {
+        "bytes": 3463,
+        "files": 4
+       },
+       "13/": {
+        "bytes": 15798,
+        "files": 6
+       },
+       "14/": {
+        "bytes": 769,
+        "files": 4
+       },
+       "15/": {
+        "bytes": 28991,
+        "files": 10
+       },
+       "16/": {
+        "bytes": 22485,
+        "files": 10
+       },
+       "17/": {
+        "bytes": 9740,
+        "files": 4
+       },
+       "18/": {
+        "bytes": 22668,
+        "files": 9
+       },
+       "19/": {
+        "bytes": 28956,
+        "files": 4
+       },
+       "1a/": {
+        "bytes": 1111,
+        "files": 6
+       },
+       "1b/": {
+        "bytes": 761,
+        "files": 4
+       },
+       "1c/": {
+        "bytes": 13161,
+        "files": 6
+       },
+       "1d/": {
+        "bytes": 25268,
+        "files": 6
+       },
+       "1e/": {
+        "bytes": 849,
+        "files": 4
+       },
+       "1f/": {
+        "bytes": 7865,
+        "files": 6
+       },
+       "20/": {
+        "bytes": 1206,
+        "files": 6
+       },
+       "21/": {
+        "bytes": 26597,
+        "files": 5
+       },
+       "23/": {
+        "bytes": 9831,
+        "files": 5
+       },
+       "24/": {
+        "bytes": 29215,
+        "files": 10
+       },
+       "25/": {
+        "bytes": 33150,
+        "files": 10
+       },
+       "26/": {
+        "bytes": 7721,
+        "files": 5
+       },
+       "27/": {
+        "bytes": 7173,
+        "files": 5
+       },
+       "28/": {
+        "bytes": 1497,
+        "files": 7
+       },
+       "29/": {
+        "bytes": 47150,
+        "files": 10
+       },
+       "2a/": {
+        "bytes": 19386,
+        "files": 10
+       },
+       "2b/": {
+        "bytes": 28834,
+        "files": 11
+       },
+       "2c/": {
+        "bytes": 5271,
+        "files": 6
+       },
+       "2d/": {
+        "bytes": 29550,
+        "files": 10
+       },
+       "2e/": {
+        "bytes": 26571,
+        "files": 10
+       },
+       "2f/": {
+        "bytes": 52469,
+        "files": 9
+       },
+       "30/": {
+        "bytes": 1071,
+        "files": 5
+       },
+       "31/": {
+        "bytes": 20824,
+        "files": 8
+       },
+       "32/": {
+        "bytes": 8788,
+        "files": 3
+       },
+       "33/": {
+        "bytes": 29145,
+        "files": 6
+       },
+       "34/": {
+        "bytes": 38261,
+        "files": 8
+       },
+       "35/": {
+        "bytes": 4429,
+        "files": 2
+       },
+       "36/": {
+        "bytes": 333,
+        "files": 2
+       },
+       "37/": {
+        "bytes": 5464,
+        "files": 5
+       },
+       "38/": {
+        "bytes": 540,
+        "files": 3
+       },
+       "39/": {
+        "bytes": 10963,
+        "files": 6
+       },
+       "3a/": {
+        "bytes": 618,
+        "files": 3
+       },
+       "3b/": {
+        "bytes": 28867,
+        "files": 7
+       },
+       "3c/": {
+        "bytes": 31370,
+        "files": 3
+       },
+       "3d/": {
+        "bytes": 11034,
+        "files": 4
+       },
+       "3e/": {
+        "bytes": 27664,
+        "files": 7
+       },
+       "3f/": {
+        "bytes": 5289,
+        "files": 6
+       },
+       "40/": {
+        "bytes": 31289,
+        "files": 5
+       },
+       "41/": {
+        "bytes": 41121,
+        "files": 9
+       },
+       "42/": {
+        "bytes": 7694,
+        "files": 4
+       },
+       "43/": {
+        "bytes": 7168,
+        "files": 8
+       },
+       "44/": {
+        "bytes": 1001,
+        "files": 5
+       },
+       "45/": {
+        "bytes": 42259,
+        "files": 7
+       },
+       "46/": {
+        "bytes": 19049,
+        "files": 8
+       },
+       "47/": {
+        "bytes": 19941,
+        "files": 9
+       },
+       "48/": {
+        "bytes": 30262,
+        "files": 8
+       },
+       "49/": {
+        "bytes": 14295,
+        "files": 7
+       },
+       "4a/": {
+        "bytes": 54552,
+        "files": 8
+       },
+       "4b/": {
+        "bytes": 15661,
+        "files": 7
+       },
+       "4c/": {
+        "bytes": 29442,
+        "files": 8
+       },
+       "4d/": {
+        "bytes": 6795,
+        "files": 6
+       },
+       "4e/": {
+        "bytes": 22564,
+        "files": 9
+       },
+       "4f/": {
+        "bytes": 16002,
+        "files": 8
+       },
+       "50/": {
+        "bytes": 1205,
+        "files": 6
+       },
+       "51/": {
+        "bytes": 11947,
+        "files": 3
+       },
+       "52/": {
+        "bytes": 36093,
+        "files": 13
+       },
+       "53/": {
+        "bytes": 27854,
+        "files": 7
+       },
+       "54/": {
+        "bytes": 1245,
+        "files": 6
+       },
+       "55/": {
+        "bytes": 14160,
+        "files": 6
+       },
+       "56/": {
+        "bytes": 815,
+        "files": 4
+       },
+       "57/": {
+        "bytes": 11876,
+        "files": 6
+       },
+       "58/": {
+        "bytes": 13566,
+        "files": 3
+       },
+       "59/": {
+        "bytes": 12580,
+        "files": 8
+       },
+       "5a/": {
+        "bytes": 386,
+        "files": 2
+       },
+       "5b/": {
+        "bytes": 31966,
+        "files": 10
+       },
+       "5c/": {
+        "bytes": 20959,
+        "files": 10
+       },
+       "5d/": {
+        "bytes": 4924,
+        "files": 6
+       },
+       "5e/": {
+        "bytes": 3589,
+        "files": 4
+       },
+       "5f/": {
+        "bytes": 9481,
+        "files": 6
+       },
+       "60/": {
+        "bytes": 36521,
+        "files": 9
+       },
+       "61/": {
+        "bytes": 12130,
+        "files": 5
+       },
+       "62/": {
+        "bytes": 394,
+        "files": 2
+       },
+       "63/": {
+        "bytes": 25033,
+        "files": 6
+       },
+       "64/": {
+        "bytes": 7325,
+        "files": 8
+       },
+       "65/": {
+        "bytes": 11363,
+        "files": 5
+       },
+       "66/": {
+        "bytes": 4958,
+        "files": 3
+       },
+       "67/": {
+        "bytes": 8750,
+        "files": 7
+       },
+       "68/": {
+        "bytes": 945,
+        "files": 5
+       },
+       "69/": {
+        "bytes": 37951,
+        "files": 6
+       },
+       "6a/": {
+        "bytes": 1069,
+        "files": 3
+       },
+       "6b/": {
+        "bytes": 9737,
+        "files": 3
+       },
+       "6c/": {
+        "bytes": 27778,
+        "files": 6
+       },
+       "6d/": {
+        "bytes": 13796,
+        "files": 8
+       },
+       "6e/": {
+        "bytes": 33826,
+        "files": 10
+       },
+       "6f/": {
+        "bytes": 23242,
+        "files": 9
+       },
+       "70/": {
+        "bytes": 16308,
+        "files": 5
+       },
+       "71/": {
+        "bytes": 31453,
+        "files": 7
+       },
+       "72/": {
+        "bytes": 5490,
+        "files": 6
+       },
+       "73/": {
+        "bytes": 44972,
+        "files": 11
+       },
+       "74/": {
+        "bytes": 23269,
+        "files": 5
+       },
+       "75/": {
+        "bytes": 10652,
+        "files": 4
+       },
+       "76/": {
+        "bytes": 14675,
+        "files": 7
+       },
+       "77/": {
+        "bytes": 51780,
+        "files": 11
+       },
+       "78/": {
+        "bytes": 17421,
+        "files": 5
+       },
+       "79/": {
+        "bytes": 16150,
+        "files": 4
+       },
+       "7a/": {
+        "bytes": 17925,
+        "files": 6
+       },
+       "7b/": {
+        "bytes": 7137,
+        "files": 4
+       },
+       "7c/": {
+        "bytes": 1670,
+        "files": 9
+       },
+       "7d/": {
+        "bytes": 4904,
+        "files": 4
+       },
+       "7e/": {
+        "bytes": 36042,
+        "files": 9
+       },
+       "7f/": {
+        "bytes": 10526,
+        "files": 6
+       },
+       "80/": {
+        "bytes": 386,
+        "files": 2
+       },
+       "81/": {
+        "bytes": 9640,
+        "files": 4
+       },
+       "82/": {
+        "bytes": 23543,
+        "files": 7
+       },
+       "83/": {
+        "bytes": 39084,
+        "files": 9
+       },
+       "84/": {
+        "bytes": 8008,
+        "files": 3
+       },
+       "85/": {
+        "bytes": 10327,
+        "files": 6
+       },
+       "86/": {
+        "bytes": 13000,
+        "files": 2
+       },
+       "87/": {
+        "bytes": 15137,
+        "files": 7
+       },
+       "88/": {
+        "bytes": 16246,
+        "files": 5
+       },
+       "89/": {
+        "bytes": 18203,
+        "files": 4
+       },
+       "8a/": {
+        "bytes": 9857,
+        "files": 2
+       },
+       "8b/": {
+        "bytes": 17518,
+        "files": 6
+       },
+       "8c/": {
+        "bytes": 28913,
+        "files": 5
+       },
+       "8d/": {
+        "bytes": 348,
+        "files": 2
+       },
+       "8e/": {
+        "bytes": 4854,
+        "files": 2
+       },
+       "8f/": {
+        "bytes": 19151,
+        "files": 8
+       },
+       "90/": {
+        "bytes": 14461,
+        "files": 8
+       },
+       "91/": {
+        "bytes": 24883,
+        "files": 7
+       },
+       "92/": {
+        "bytes": 8626,
+        "files": 7
+       },
+       "93/": {
+        "bytes": 21969,
+        "files": 7
+       },
+       "94/": {
+        "bytes": 47918,
+        "files": 7
+       },
+       "95/": {
+        "bytes": 764,
+        "files": 4
+       },
+       "96/": {
+        "bytes": 1156,
+        "files": 6
+       },
+       "97/": {
+        "bytes": 13649,
+        "files": 7
+       },
+       "98/": {
+        "bytes": 604,
+        "files": 3
+       },
+       "99/": {
+        "bytes": 4424,
+        "files": 4
+       },
+       "9a/": {
+        "bytes": 14329,
+        "files": 6
+       },
+       "9b/": {
+        "bytes": 20665,
+        "files": 6
+       },
+       "9c/": {
+        "bytes": 9009,
+        "files": 5
+       },
+       "9d/": {
+        "bytes": 516,
+        "files": 2
+       },
+       "9e/": {
+        "bytes": 6736,
+        "files": 6
+       },
+       "9f/": {
+        "bytes": 33737,
+        "files": 10
+       },
+       "a0/": {
+        "bytes": 24591,
+        "files": 6
+       },
+       "a1/": {
+        "bytes": 6415,
+        "files": 3
+       },
+       "a2/": {
+        "bytes": 14484,
+        "files": 3
+       },
+       "a3/": {
+        "bytes": 15105,
+        "files": 4
+       },
+       "a4/": {
+        "bytes": 509,
+        "files": 3
+       },
+       "a5/": {
+        "bytes": 25571,
+        "files": 4
+       },
+       "a6/": {
+        "bytes": 59245,
+        "files": 6
+       },
+       "a7/": {
+        "bytes": 8962,
+        "files": 6
+       },
+       "a8/": {
+        "bytes": 3684,
+        "files": 4
+       },
+       "a9/": {
+        "bytes": 993,
+        "files": 5
+       },
+       "aa/": {
+        "bytes": 11417,
+        "files": 3
+       },
+       "ab/": {
+        "bytes": 5313,
+        "files": 5
+       },
+       "ac/": {
+        "bytes": 16997,
+        "files": 8
+       },
+       "ad/": {
+        "bytes": 5823,
+        "files": 5
+       },
+       "ae/": {
+        "bytes": 28954,
+        "files": 6
+       },
+       "af/": {
+        "bytes": 17072,
+        "files": 9
+       },
+       "b0/": {
+        "bytes": 25835,
+        "files": 7
+       },
+       "b1/": {
+        "bytes": 817,
+        "files": 4
+       },
+       "b2/": {
+        "bytes": 21739,
+        "files": 7
+       },
+       "b3/": {
+        "bytes": 6512,
+        "files": 4
+       },
+       "b4/": {
+        "bytes": 712,
+        "files": 3
+       },
+       "b5/": {
+        "bytes": 20730,
+        "files": 3
+       },
+       "b6/": {
+        "bytes": 19267,
+        "files": 5
+       },
+       "b7/": {
+        "bytes": 21948,
+        "files": 5
+       },
+       "b8/": {
+        "bytes": 14965,
+        "files": 4
+       },
+       "b9/": {
+        "bytes": 16018,
+        "files": 6
+       },
+       "ba/": {
+        "bytes": 20261,
+        "files": 9
+       },
+       "bb/": {
+        "bytes": 5697,
+        "files": 7
+       },
+       "bc/": {
+        "bytes": 22334,
+        "files": 7
+       },
+       "bd/": {
+        "bytes": 14111,
+        "files": 4
+       },
+       "be/": {
+        "bytes": 19578,
+        "files": 9
+       },
+       "bf/": {
+        "bytes": 7056,
+        "files": 3
+       },
+       "c0/": {
+        "bytes": 31821,
+        "files": 4
+       },
+       "c1/": {
+        "bytes": 6250,
+        "files": 3
+       },
+       "c2/": {
+        "bytes": 5568,
+        "files": 6
+       },
+       "c3/": {
+        "bytes": 7773,
+        "files": 9
+       },
+       "c4/": {
+        "bytes": 8856,
+        "files": 5
+       },
+       "c5/": {
+        "bytes": 10454,
+        "files": 8
+       },
+       "c6/": {
+        "bytes": 12362,
+        "files": 3
+       },
+       "c7/": {
+        "bytes": 27524,
+        "files": 6
+       },
+       "c8/": {
+        "bytes": 14315,
+        "files": 7
+       },
+       "c9/": {
+        "bytes": 26700,
+        "files": 7
+       },
+       "ca/": {
+        "bytes": 710,
+        "files": 4
+       },
+       "cb/": {
+        "bytes": 1127,
+        "files": 6
+       },
+       "cc/": {
+        "bytes": 17003,
+        "files": 7
+       },
+       "cd/": {
+        "bytes": 41854,
+        "files": 8
+       },
+       "ce/": {
+        "bytes": 897,
+        "files": 5
+       },
+       "cf/": {
+        "bytes": 1404,
+        "files": 8
+       },
+       "d0/": {
+        "bytes": 5476,
+        "files": 5
+       },
+       "d1/": {
+        "bytes": 328,
+        "files": 2
+       },
+       "d2/": {
+        "bytes": 8370,
+        "files": 4
+       },
+       "d3/": {
+        "bytes": 7860,
+        "files": 6
+       },
+       "d4/": {
+        "bytes": 8433,
+        "files": 7
+       },
+       "d5/": {
+        "bytes": 32385,
+        "files": 9
+       },
+       "d6/": {
+        "bytes": 7515,
+        "files": 3
+       },
+       "d7/": {
+        "bytes": 10603,
+        "files": 6
+       },
+       "d8/": {
+        "bytes": 648,
+        "files": 2
+       },
+       "d9/": {
+        "bytes": 685,
+        "files": 3
+       },
+       "da/": {
+        "bytes": 19373,
+        "files": 11
+       },
+       "db/": {
+        "bytes": 33286,
+        "files": 6
+       },
+       "dc/": {
+        "bytes": 24767,
+        "files": 3
+       },
+       "dd/": {
+        "bytes": 298,
+        "files": 1
+       },
+       "de/": {
+        "bytes": 1313,
+        "files": 6
+       },
+       "df/": {
+        "bytes": 23022,
+        "files": 4
+       },
+       "e0/": {
+        "bytes": 7576,
+        "files": 3
+       },
+       "e1/": {
+        "bytes": 8404,
+        "files": 5
+       },
+       "e2/": {
+        "bytes": 30590,
+        "files": 8
+       },
+       "e3/": {
+        "bytes": 12012,
+        "files": 5
+       },
+       "e4/": {
+        "bytes": 4053,
+        "files": 7
+       },
+       "e5/": {
+        "bytes": 16461,
+        "files": 9
+       },
+       "e6/": {
+        "bytes": 45990,
+        "files": 12
+       },
+       "e7/": {
+        "bytes": 1004,
+        "files": 5
+       },
+       "e8/": {
+        "bytes": 27033,
+        "files": 8
+       },
+       "e9/": {
+        "bytes": 7956,
+        "files": 6
+       },
+       "ea/": {
+        "bytes": 1176,
+        "files": 5
+       },
+       "eb/": {
+        "bytes": 19564,
+        "files": 4
+       },
+       "ec/": {
+        "bytes": 10738,
+        "files": 6
+       },
+       "ed/": {
+        "bytes": 20082,
+        "files": 6
+       },
+       "ee/": {
+        "bytes": 10910,
+        "files": 7
+       },
+       "ef/": {
+        "bytes": 28384,
+        "files": 7
+       },
+       "f0/": {
+        "bytes": 20038,
+        "files": 9
+       },
+       "f1/": {
+        "bytes": 8224,
+        "files": 4
+       },
+       "f2/": {
+        "bytes": 22548,
+        "files": 6
+       },
+       "f3/": {
+        "bytes": 21433,
+        "files": 9
+       },
+       "f4/": {
+        "bytes": 18394,
+        "files": 6
+       },
+       "f5/": {
+        "bytes": 19531,
+        "files": 6
+       },
+       "f6/": {
+        "bytes": 8576,
+        "files": 5
+       },
+       "f7/": {
+        "bytes": 29193,
+        "files": 5
+       },
+       "f8/": {
+        "bytes": 8913,
+        "files": 3
+       },
+       "f9/": {
+        "bytes": 6880,
+        "files": 4
+       },
+       "fa/": {
+        "bytes": 6639,
+        "files": 6
+       },
+       "fb/": {
+        "bytes": 7904,
+        "files": 3
+       },
+       "fc/": {
+        "bytes": 11755,
+        "files": 4
+       },
+       "fd/": {
+        "bytes": 34142,
+        "files": 9
+       },
+       "fe/": {
+        "bytes": 15210,
+        "files": 5
+       },
+       "ff/": {
+        "bytes": 9141,
+        "files": 6
+       },
+       "info/": {
+        "bytes": 0,
+        "files": 0
+       },
+       "pack/": {
+        "bytes": 0,
+        "files": 0
+       }
+      }
+     },
+     "refs/": {
+      "bytes": 82,
+      "files": 2,
+      "children": {
+       "heads/": {
+        "bytes": 41,
+        "files": 1
+       },
+       "remotes/": {
+        "bytes": 41,
+        "files": 1,
+        "children": {
+         "origin/": {
+          "bytes": 41,
+          "files": 1
+         }
+        }
+       },
+       "tags/": {
+        "bytes": 0,
+        "files": 0
+       }
+      }
+     }
+    }
+   },
+   "backlog/": {
+    "bytes": 2,
+    "files": 1,
+    "children": {
+     "helium-hustle/": {
+      "bytes": 0,
+      "files": 0
+     }
+    }
+   },
+   "done/": {
+    "bytes": 1977925,
+    "files": 1046,
+    "children": {
+     "helium-hustle/": {
+      "bytes": 1977925,
+      "files": 1046
+     }
+    }
+   },
+   "events.db": {
+    "bytes": 5705728,
+    "files": 1
+   },
+   "memory-edits/": {
+    "bytes": 2,
+    "files": 1
+   },
+   "parked/": {
+    "bytes": 56722,
+    "files": 3
+   },
+   "picks/": {
+    "bytes": 41590,
+    "files": 28
+   },
+   "proposed/": {
+    "bytes": 0,
+    "files": 0
+   },
+   "questions/": {
+    "bytes": 102421,
+    "files": 173
+   },
+   "queue/": {
+    "bytes": 19671,
+    "files": 1,
+    "children": {
+     "helium-hustle/": {
+      "bytes": 19671,
+      "files": 1
+     }
+    }
+   },
+   "receipts/": {
+    "bytes": 92710,
+    "files": 253,
+    "children": {
+     ".mcp/": {
+      "bytes": 0,
+      "files": 0
+     },
+     "parked/": {
+      "bytes": 451,
+      "files": 1
+     },
+     "proposed/": {
+      "bytes": 0,
+      "files": 0
+     },
+     "questions/": {
+      "bytes": 3447,
+      "files": 5
+     },
+     "queue/": {
+      "bytes": 35211,
+      "files": 87,
+      "children": {
+       "helium-hustle/": {
+        "bytes": 35211,
+        "files": 87
+       }
+      }
+     },
+     "requests/": {
+      "bytes": 31376,
+      "files": 102
+     },
+     "signals/": {
+      "bytes": 22223,
+      "files": 57
+     }
+    }
+   },
+   "reports/": {
+    "bytes": 169740741,
+    "files": 3989
+   },
+   "requests/": {
+    "bytes": 4092,
+    "files": 2,
+    "children": {
+     "20261130-1651-mcp34015.failed/": {
+      "bytes": 3436,
+      "files": 1
+     },
+     "20261204-1909-mcp17011.failed/": {
+      "bytes": 656,
+      "files": 1
+     }
+    }
+   },
+   "running/": {
+    "bytes": 2682,
+    "files": 3,
+    "children": {
+     "helium-hustle/": {
+      "bytes": 2682,
+      "files": 3
+     }
+    }
+   },
+   "signals/": {
+    "bytes": 464,
+    "files": 6
+   }
+  }
+ },
+ "links": [
+  "C:\\Code\\helium-hustle\\art",
+  "C:\\Code\\helium-hustle-worktrees\\helium-hustle\\298_disk_cleanup\\art",
+  "C:\\Code\\helium-hustle-worktrees\\helium-hustle\\299_ships_quests_excess_prose\\art"
+ ]
+}
