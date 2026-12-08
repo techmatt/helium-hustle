@@ -20,7 +20,7 @@ implemented: [docs/rules/](docs/rules/README.md).
 | `crates/hh-core` | The rules engine (CLAUDE.md, *Engine rules*). |
 | `crates/hh-sim` | Native CLI: runs seeds, replays records, and plays careers with the sim agents ([docs/simulator.md](docs/simulator.md), [docs/agents.md](docs/agents.md)). |
 | `crates/hh-wasm` | wasm-bindgen bindings for `web/`, JSON in and out (with `hh-sim`'s library, for the debug autopilot, the live autoplayer and the play record every career keeps). |
-| `crates/xtask` | The test runner behind `cargo test-all` and `cargo test-slow` (*Build and test*). |
+| `crates/xtask` | The test runner behind `cargo test-fast`, `test-all` and `test-slow` (*Build and test*). |
 | `web/` | The browser UI ([web/README.md](web/README.md)). `web/src/engine.ts` mirrors hh-core's `View` by hand, and hh-sim reads view fields the page doesn't: grep both before dropping or renaming one. |
 | `configs/` | Game configs: modules, variants and every tunable number. `configs/sim/`: the simulator's data. |
 | `content/` | Game data, embedded in `hh-core` (`include_str!`: rebuild `hh-sim` after an edit, before a read); `prose.md` is `scripts/prose.py`'s export of every player-facing string. |
@@ -46,8 +46,9 @@ Rust stable (nothing pins a version) with the `wasm32-unknown-unknown` target, w
 Times are on this machine, otherwise idle.
 
 ```sh
-cargo test --workspace                       # the fast lane: ~8 s once built, ~11 s after an hh-core edit; a fresh worktree's first ~8-10 min
-cargo test-all                               # the full run, slow lane too: ~17 s built (the autopilot's every-step test), ~5 min cold
+cargo test-fast                              # the fast lane, its binaries side by side: ~8 s built, +~9 s after an hh-core edit; a fresh worktree's first ~8-10 min
+cargo test --workspace                       # the same tests one binary after another (bare `cargo test` too): ~11 s
+cargo test-all                               # the full run, slow lane too: ~28 s built (the autopilot's every-step test), ~5 min cold
 cargo clippy --workspace --all-targets       # must stay clean; ~7 s
 cargo fmt --all                              # rustfmt.toml: 120 wide, "Max" heuristics; `-- --check` to verify; ~1 s
 cargo run -q -p hh-sim -- run --seed 1 --ticks 365 --policy script
@@ -67,21 +68,20 @@ compiled into hh-core (`battle::SHIPPED_JSON`): rebuild after editing it, before
 blocks map one to one onto `battle/config.rs` structs with `deny_unknown_fields`: removing a
 block means removing its struct and field too.
 
-**Test lanes.** When to run which: CLAUDE.md, *Working rules*. A test over ~3 s is marked
+**Test lanes.** When to run which: CLAUDE.md, *Working rules*. A test over ~2 s is marked
 `#[ignore = "slow lane: ..."]` and only `cargo test-all` (or `cargo test-slow`, those alone)
-runs it. A test playing a career stops once all it asserts is settled, not at a budget
-(the autopilot's: 260). Both aliases (`.cargo/config.toml`) run `crates/xtask`: it builds as `cargo test`
-does, then runs every test binary at once, each printed whole as it ends, then their times (a
-red binary's panics sit in its block above the times, so don't tail the log short). A bare word
-filters tests: `cargo test-all -p hh-core golden`. Waiting on a backgrounded run, wait on its
-process or end the command `; echo EXIT $?` and wait for `^EXIT`: a guessed done-line
-(`Doc-tests ...`) may never print, and the wait then runs to its timeout. To time single tests, run the test binary
-itself (`<exe> --list`, `<exe> --exact <name>`), under `target/debug/build/<crate>/<hash>/out/`
-(per-test times: `RUSTC_BOOTSTRAP=1 <exe> -Z unstable-options --report-time`; set on `cargo`
-instead, it rebuilds everything). `cargo test` runs its binaries one after another, so the
-fast lane costs the sum of each binary's slowest test; in `cli.rs` the tests holding
-`view_lock` also run one after another, so a grid one of them plays already is checked there,
-not played again. A fresh target dir's first build goes mostly to hh-core and hh-sim at the
+runs it; a long seeded check splits its cases (`keel_etas`). A career test stops once all it
+asserts is settled (260); a game several tests read is played once (`golden_session`).
+The aliases (`.cargo/config.toml`) run `crates/xtask`: it builds as `cargo test` does, then
+runs every test binary at once, each printed whole as it ends, then their times (a red
+binary's panics sit above the times: don't tail the log short). A bare word filters:
+`cargo test-all -p hh-core golden`. Backgrounded, wait on the process or end the command
+`; echo EXIT $?` and wait for `^EXIT` (a guessed done-line may never print). To time single
+tests, run the test binary (`<exe> --list`, `<exe> --exact <name>`), under
+`target/debug/build/<crate>/<hash>/out/` (per-test times: `RUSTC_BOOTSTRAP=1 <exe> -Z
+unstable-options --report-time`; set on `cargo` instead, it rebuilds everything). `cargo test`
+runs its binaries one after another (their sum); in `cli.rs` the tests holding `view_lock`
+run one after another too. A fresh target dir's first build goes mostly to hh-core and hh-sim at the
 test profile's `opt-level = 2`, lib and test harness each (285: ~9 min, a light job beside it); rust-lld
 links no faster than the default linker here. The test, `--release` and `--profile fast` builds share
 no artifacts: each one's first build is cold. `-p <crate>` alone resolves features unlike

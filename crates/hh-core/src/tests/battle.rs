@@ -217,9 +217,22 @@ fn keels_share_production_and_take_the_build_time() {
 
 /// 262: `keel_etas` passes over the days that repeat and lands where playing every day
 /// lands: random yards (any kinds, an unknown one too, part built), banks and production,
-/// from none to many keels' draw, against the day-by-day reference.
+/// from none to many keels' draw, against the day-by-day reference. The fast lane checks the
+/// first 500 of the 3,000 seeded cases, the slow lane the rest (286: all 3,000 took ~3.5 s).
 #[test]
 fn keel_etas_skip_to_the_same_days() {
+    keel_etas_cases(0..500);
+}
+
+#[test]
+#[ignore = "slow lane: the other 2,500 seeded keel_etas cases (~3 s)"]
+fn keel_etas_skip_to_the_same_days_all_cases() {
+    keel_etas_cases(500..3000);
+}
+
+/// The seeded cases `checked` of `keel_etas_skip_to_the_same_days`'s 3,000: every case is
+/// drawn, so each keeps its numbers whichever lane checks it.
+fn keel_etas_cases(checked: std::ops::Range<u32>) {
     use crate::battle::fleet::{keel_etas, keel_etas_daily, keel_rate};
     let r = rules();
     let mut kinds = all_types(&r);
@@ -251,6 +264,9 @@ fn keel_etas_skip_to_the_same_days() {
             1 => upto(&mut rng, picket),
             _ => upto(&mut rng, picket.mul_int(5000)),
         };
+        if !checked.contains(&case) {
+            continue;
+        }
         assert_eq!(
             keel_etas(&r.cfg, &keels, bank, per_day),
             keel_etas_daily(&r.cfg, &keels, bank, per_day),

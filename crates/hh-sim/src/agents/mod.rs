@@ -655,8 +655,12 @@ mod tiers {
     /// call: the old "past the Blueprints" went with casual's plan).
     #[test]
     fn casual_trails_medium_trails_skilled() {
-        let (c, m, s) =
-            (career(&super::casual(Some(1))), career(&super::medium(Some(1))), career(&super::skilled(Some(1))));
+        // Side by side (286): three independent careers, the test's time is its longest.
+        let (c, m, s) = std::thread::scope(|sc| {
+            let (c, m) = (sc.spawn(|| career(&super::casual(Some(1)))), sc.spawn(|| career(&super::medium(Some(1)))));
+            let s = career(&super::skilled(Some(1)));
+            (c.join().unwrap(), m.join().unwrap(), s)
+        });
         assert!(
             reach(&c) < reach(&m) && reach(&m) <= reach(&s),
             "casual {:?}, medium {:?}, skilled {:?}",

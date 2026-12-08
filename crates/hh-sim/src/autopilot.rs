@@ -527,20 +527,28 @@ mod tests {
     }
 
     #[test]
-    fn current_plays_until_the_quest_is_active_or_gives_up_on_a_stall() {
+    fn current_plays_until_the_quest_is_active() {
         let (_, ms, g) = fresh(5);
         // The medium player: the autopilot's targets are the test, not the player.
         let medium = crate::live::spec("medium", "none").unwrap();
         let target = Target::parse("current:qtrade").unwrap();
-        let mut ap = Autopilot::new(g.clone(), ms.clone(), &medium, target, None, 50_000, &[]).unwrap();
+        let mut ap = Autopilot::new(g, ms, &medium, target, None, 50_000, &[]).unwrap();
         let st = ap.step(u64::MAX);
         assert!(st.reached, "{st:?}");
         assert_eq!(st.aim.len(), 3, "the three quests before 1.4: {:?}", st.aim);
         assert_eq!(hh_core::modules::events::active_quest(ap.state()).unwrap().id, "qtrade");
         assert_eq!(ap.state().boost, None, "no boost");
         assert!(Target::parse("current:qbig_launch").is_err(), "a side quest is no main quest");
-        // The Epilogue is past anything a sim player reaches: it stops at a stall,
-        // long before the budget.
+    }
+
+    /// The Epilogue is past anything a sim player reaches: it stops at a stall, long before
+    /// the budget. (286: split from the test above, whose qtrade half takes 0.1 s; this
+    /// half plays the medium player until it stalls, ~17,000 ticks.)
+    #[test]
+    #[ignore = "slow lane: the medium player until it stalls, ~17,000 ticks (~6 s)"]
+    fn current_gives_up_on_a_stall() {
+        let (_, ms, g) = fresh(5);
+        let medium = crate::live::spec("medium", "none").unwrap();
         let target = Target::parse("current:qepilogue").unwrap();
         let mut ap = Autopilot::new(g, ms, &medium, target, None, 1_000_000, &[]).unwrap();
         let st = ap.step(u64::MAX);

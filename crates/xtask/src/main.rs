@@ -1,14 +1,14 @@
-//! The test lanes behind `cargo test-all` and `cargo test-slow` (.cargo/config.toml;
-//! README, *Build and test*):
+//! The test lanes behind `cargo test-fast`, `cargo test-all` and `cargo test-slow`
+//! (.cargo/config.toml; README, *Build and test*):
 //!
 //!     cargo test-all [cargo test args] [-- test binary args]
 //!
 //! builds as `cargo test --no-run [--workspace] <cargo test args>` would (`--workspace`
 //! unless a package is named), then runs every test binary at once, each with
-//! `--include-ignored` (`--ignored` for `test-slow`) and the test binary args. `cargo test`
-//! runs its binaries one after another, and the slow lane's longest tests sit in three
-//! different binaries, so side by side the lane takes as long as its longest test, not
-//! their sum. A test-name filter among the cargo args goes to every binary, as with
+//! `--include-ignored` (`--ignored` for `test-slow`, nothing for `test-fast`: the tests
+//! `cargo test --workspace` runs) and the test binary args. `cargo test` runs its binaries
+//! one after another, so its time is their sum; side by side a lane takes about as long as
+//! its slowest binary. A test-name filter among the cargo args goes to every binary, as with
 //! `cargo test`. Each binary's output prints whole when it finishes; then a line per
 //! binary with its time, and the exit is 1 if any failed.
 
@@ -43,10 +43,11 @@ const TAKES_VALUE: &[&str] = &[
 fn main() {
     let mut args = std::env::args().skip(1);
     let lane = match args.next().as_deref() {
-        Some("test-all") => "--include-ignored",
-        Some("test-slow") => "--ignored",
+        Some("test-fast") => None,
+        Some("test-all") => Some("--include-ignored"),
+        Some("test-slow") => Some("--ignored"),
         other => {
-            eprintln!("xtask: expected test-all or test-slow, got {other:?}");
+            eprintln!("xtask: expected test-fast, test-all or test-slow, got {other:?}");
             exit(2);
         }
     };
@@ -107,7 +108,7 @@ fn main() {
         bins.push((name, PathBuf::from(exe), dir));
     }
     let mut test_args: Vec<String> = filters;
-    if !after.iter().any(|a| a == lane) {
+    if let Some(lane) = lane.filter(|l| !after.iter().any(|a| a == l)) {
         test_args.push(lane.to_string());
     }
     test_args.extend(after.iter().cloned());

@@ -26,7 +26,9 @@ results folder; never copied to the shared screenshots folder unless asked, CLAU
 to 1.3 ~1 min, then run 1 to the boredom cap ~1:45); sections 2 to 11 take ~1:20.
 `HH_ONLY=<n>[,<n>...]` runs only those sections (what a skipped one leaves behind is set up
 directly). **What each section checks is `scripts/e2e.mjs`'s header**; in short, run in the
-order 1, 2, 3, 6 to 11, 5, 4:
+order 1, 2, 3, 6 to 11, 5, 4. **Section 6 is red** (seen in 286): its verb lines pause a Solar
+Panel, which Pause no longer names (269: only buildings with upkeep); the other ten pass
+(`HH_ONLY=1,2,3,7,8,9,10,11,5,4`, ~3:40).
 
 1. A fresh game through the normal UI only, the opening through 1.3 to the forced
    retirement, the run summary and run 2.

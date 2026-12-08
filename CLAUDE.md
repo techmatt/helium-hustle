@@ -76,9 +76,10 @@ Locked by Matt: changing any of these is his decision, not an implementation det
 
 - **Commit to the branch you are on.** Leave nothing uncommitted. Never commit to or push `main`.
 - **Testing is light by default** (Matt, docs/rulings/engine.md). After every change, run the
-  fast lane (`cargo test --workspace`) plus the checks for what you touched (in `web/`, `npm
-  test`). Before a commit that touches Rust, `content/` or `configs/`, run the full run, `cargo
-  test-all`; a commit of Markdown or `web/` alone skips it. Leave `cargo clippy --workspace
+  fast lane (`cargo test-fast`; `cargo test --workspace` runs the same tests, one binary after
+  another) plus the checks for what you touched (in `web/`, `npm test`). Before a commit that
+  touches Rust, `content/` or `configs/`, run the full run, `cargo test-all`; a commit of
+  Markdown or `web/` alone skips it. A test over ~2 s goes to the slow lane, never deleted. Leave `cargo clippy --workspace
   --all-targets` clean. Commands, times and a fresh worktree's first steps: README, *Build and
   test*.
 - **Heavy reads only on request** (a bug hunt, or the prompt asks), never as routine: a full

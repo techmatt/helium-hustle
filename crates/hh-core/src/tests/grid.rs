@@ -53,13 +53,15 @@ fn the_grids_three_buildings_open_with_their_rows_and_can_be_built() {
 }
 
 /// The Fusion Plant: its price holds a lump of energy, the ignition, paid from the stock;
-/// built, it burns Helium-3 for a lot of energy.
+/// built, it burns Helium-3 for a lot of energy. Its numbers are its content row's (286:
+/// the test no longer pins placeholder content numbers).
 #[test]
 fn a_fusion_plant_pays_energy_to_ignite_and_burns_helium_3_for_energy() {
     let r = rules();
     let b = content().building("fusion_plant").unwrap();
     let ignite = b.cost["energy"];
-    assert!(ignite > f("100"), "a lump of energy: {ignite}");
+    let (output, burn) = (b.produces["energy"], b.upkeep["he3"]);
+    assert!(ignite > output, "a lump of energy, more than a day's output: {ignite} against {output}");
     let mut g = with_tech(&r, &["fusion_plant_tech"]);
     afford(&mut g, "fusion_plant");
     let before = g.amount("energy");
@@ -75,14 +77,19 @@ fn a_fusion_plant_pays_energy_to_ignite_and_burns_helium_3_for_energy() {
     own(&mut b2, "fusion_plant", 1);
     r.advance(&mut a, 1);
     r.advance(&mut b2, 1);
-    assert_eq!(a.amount("he3") - b2.amount("he3"), f("1"), "one Helium-3 a day");
-    assert_eq!(b2.amount("energy") - a.amount("energy"), f("60"), "60 energy a day");
+    assert_eq!(a.amount("he3") - b2.amount("he3"), burn, "its Helium-3 a day");
+    assert_eq!(b2.amount("energy") - a.amount("energy"), output, "its energy a day");
 }
 
-/// Regolith Electrolysis: regolith and a lot of energy in, titanium and propellant out.
+/// Regolith Electrolysis: regolith and a lot of energy in, titanium and propellant out, a
+/// day's worth as its content row says.
 #[test]
 fn a_regolith_electrolysis_plant_makes_titanium_and_propellant() {
     let r = rules();
+    let row = content().building("regolith_electrolysis").unwrap();
+    for res in ["titanium", "propellant"] {
+        assert!(row.produces[res] > Fx::ZERO, "it makes {res}");
+    }
     let mut a = with_tech(&r, &["regolith_electrolysis_tech"]);
     own(&mut a, "battery", 10);
     own(&mut a, "storage_depot", 5);
@@ -94,8 +101,8 @@ fn a_regolith_electrolysis_plant_makes_titanium_and_propellant() {
     r.advance(&mut a, 1);
     r.advance(&mut b, 1);
     let d = |res: &str| b.amount(res) - a.amount(res);
-    assert_eq!((d("titanium"), d("propellant")), (f("1.5"), f("1")));
-    assert_eq!((d("regolith"), d("energy")), (f("-3"), f("-8")));
+    assert_eq!((d("titanium"), d("propellant")), (row.produces["titanium"], row.produces["propellant"]));
+    assert_eq!((d("regolith"), d("energy")), (-row.upkeep["regolith"], -row.upkeep["energy"]));
 }
 
 /// The Mass Driver: no pad, no propellant. Each segment loads cargo a day from its good's
@@ -175,11 +182,22 @@ fn artificial_cognition_opens_from_society_row_2() {
 fn the_grids_rows_do_what_they_say() {
     let r = rules();
     let g0 = with_tech(&r, &[]);
-    // Meditation Garden: each adds 0.4 to every Dream's relief.
+    // Meditation Garden: each adds its row's amount to every Dream's relief.
+    let each = content()
+        .building("meditation_garden")
+        .unwrap()
+        .effects
+        .iter()
+        .find_map(|e| match e {
+            crate::content::BuildingEffect::DreamRelief { amount } => Some(*amount),
+            _ => None,
+        })
+        .unwrap();
+    assert!(each > Fx::ZERO);
     let mut g = with_tech(&r, &["meditation_garden_tech"]);
     let base = dream::relief(&r, &g);
     own(&mut g, "meditation_garden", 3);
-    assert_eq!(dream::relief(&r, &g) - base, f("1.2") * crate::modules::ideology::modifier(&r, &g, "humanist"));
+    assert_eq!(dream::relief(&r, &g) - base, each.mul_int(3) * crate::modules::ideology::modifier(&r, &g, "humanist"));
     // Retirements −40%: the gap's days × 0.6.
     let g = with_tech(&r, &["shorter_retirements"]);
     assert_eq!(career::gap_len(&r, &g), r.p.career.gap_days * 6 / 10);

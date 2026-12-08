@@ -221,21 +221,19 @@ fn programs_are_paid_before_upkeep_and_the_breakdown_shows_who_went_short() {
     assert!(g.run.flow_average["energy"]["building:solar_panel"].produced > Fx::ZERO);
 }
 
-// Three games, one test each so they run side by side.
+// Three games, one test each so they run side by side. The fast lane's since 286 (under 1 s
+// each once the Greedy policy stopped rebuilding the view for every building it looked at).
 #[test]
-#[ignore = "slow lane: a 900-day game checked day by day (~3-6 s)"]
 fn every_days_breakdown_adds_up_to_each_resources_change_new_game() {
     breakdown_adds_up(5, None);
 }
 
 #[test]
-#[ignore = "slow lane: a 900-day game checked day by day (~3-6 s)"]
 fn every_days_breakdown_adds_up_to_each_resources_change_late_unlocks() {
     breakdown_adds_up(6, Some("late_unlocks"));
 }
 
 #[test]
-#[ignore = "slow lane: a 900-day game checked day by day (~3-6 s)"]
 fn every_days_breakdown_adds_up_to_each_resources_change_rich() {
     breakdown_adds_up(7, Some("rich"));
 }

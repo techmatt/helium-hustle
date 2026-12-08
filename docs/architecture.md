@@ -165,7 +165,7 @@ leaving out the `view::Shown` fields no sim player reads (the next-run preview, 
 story and event texts, nav, activity, names, the swarm, the saga's copies of timelines and
 records, project texts and others); a left-out field panics when read
 and fails to serialize, and play on it is the full view's (`hh-sim`'s
-`the_ladder_writes_results_and_plays_the_same_games_on_both_views`). The change per day comes from playing one
+`the_full_view_plays_the_ladders_pinned_games`, slow lane). The change per day comes from playing one
 day on a copy. The view is never read by the rules and isn't in the state, fingerprint or
 replay.
 

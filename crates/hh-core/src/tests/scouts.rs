@@ -323,9 +323,21 @@ fn unlocks_mean_fewer_starter_ships_and_more_types() {
     // More types over the three seeds together (248: one seed's 7-9 ships can draw only two
     // of the unlocked four, as many types as the start's two).
     let (mut types_none, mut types_some) = (std::collections::BTreeSet::new(), std::collections::BTreeSet::new());
-    for seed in [3, 4, 5] {
-        let none = at_arrival(&[], seed);
-        let some = at_arrival(&["space", "industry"], seed);
+    // The nine games side by side (286: one after another they took ~3 s).
+    let games: Vec<(u64, Counts, Counts, Counts)> = std::thread::scope(|sc| {
+        let at_arrival = &at_arrival;
+        let runs: Vec<_> = [3u64, 4, 5]
+            .into_iter()
+            .map(|seed| {
+                let play = |tracks: &'static [&'static str]| sc.spawn(move || at_arrival(tracks, seed));
+                (seed, play(&[]), play(&["space", "industry"]), play(&["space", "industry"]))
+            })
+            .collect();
+        runs.into_iter()
+            .map(|(seed, a, b, c)| (seed, a.join().unwrap(), b.join().unwrap(), c.join().unwrap()))
+            .collect()
+    });
+    for (seed, none, some, again) in games {
         println!("seed {seed}: nothing unlocked {none:?}; Space and Industry {some:?}");
         assert!(
             none.keys().all(|k| k == "picket" || k == "cutter"),
@@ -333,7 +345,7 @@ fn unlocks_mean_fewer_starter_ships_and_more_types() {
         );
         assert!(starters(&some) < starters(&none), "fewer Pickets and Cutters: {some:?} vs {none:?}");
         assert!(some.keys().any(|k| k != "picket" && k != "cutter"), "an unlocked type: {some:?}");
-        assert_eq!(at_arrival(&["space", "industry"], seed), some, "the draw replays");
+        assert_eq!(again, some, "the draw replays");
         types_none.extend(none.into_keys());
         types_some.extend(some.into_keys());
     }

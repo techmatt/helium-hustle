@@ -71,12 +71,15 @@ pub fn play_allowed(s: &mut Session, ticks: u64, policy: Policy, allowed: &Allow
             let end = s.state.tick + ticks;
             while s.state.tick < end {
                 s.advance(every.min(end - s.state.tick));
-                let count = s.rules.view(&s.state).buildings.len();
-                for i in 0..count {
-                    // Re-read: an earlier buy this round may have spent what this one needs.
-                    let b = s.rules.view(&s.state).buildings.swap_remove(i);
+                let mut view = s.rules.view(&s.state);
+                for i in 0..view.buildings.len() {
+                    let b = &view.buildings[i];
                     if b.affordable {
-                        s.apply(&b.buy).expect("the view said affordable");
+                        let buy = b.buy.clone();
+                        s.apply(&buy).expect("the view said affordable");
+                        // Re-read after a buy: it may have spent what a later one needs. Only
+                        // then (286): the view is the state's, so with no buy it reads the same.
+                        view = s.rules.view(&s.state);
                     }
                 }
             }

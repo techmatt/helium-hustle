@@ -143,8 +143,11 @@ const GOLDEN_FINGERPRINT: &str = "bffbfbb19ab2bf6e";
 const GOLDEN_CONTENT_HASH: &str = "516ef6839bb3ab1f";
 const GOLDEN_CONFIG_HASH: &str = "46eb0c1770f7aa3c";
 
-pub(crate) fn golden_session() -> Session {
-    crate::driver::golden_session(&baseline()).unwrap()
+/// The golden game, played once per test binary and shared by the tests that read it
+/// (286: each played its own, ~1.5 s apiece).
+pub(crate) fn golden_session() -> &'static Session {
+    static S: std::sync::OnceLock<Session> = std::sync::OnceLock::new();
+    S.get_or_init(|| crate::driver::golden_session(&baseline()).unwrap())
 }
 
 #[test]

@@ -209,12 +209,10 @@ fn played(dir: &str) -> Vec<(String, u64, String)> {
 }
 
 /// The ladder's grid, played on the sim players' own view, prints its tables, writes its
-/// results and plays `PINNED`'s games. Then the same grid on the full view: the sim players'
-/// view (`Rules::agent_view`, docs/rulings/sim.md *View*) plays the same games as the full
-/// view. (A field it leaves out that a player starts reading panics instead.) One test, so
-/// the grid plays twice, not three times, under the view lock.
+/// results and plays `PINNED`'s games. The same grid on the full view plays them too:
+/// [`the_full_view_plays_the_ladders_pinned_games`], in the slow lane.
 #[test]
-fn the_ladder_writes_results_and_plays_the_same_games_on_both_views() {
+fn the_ladder_writes_results_and_plays_the_pinned_games() {
     let _v = view_lock();
     let dir = root("out/hh-sim-tests/ladder");
     let out = run(&grid("experiment", LADDER_PLAYERS, &["--out", &dir, "--threads", "5"])).unwrap();
@@ -266,13 +264,26 @@ fn the_ladder_writes_results_and_plays_the_same_games_on_both_views() {
     ] {
         assert!(s.contains(want), "{want}: {s}");
     }
+}
+
+/// The sim players' view (`Rules::agent_view`, docs/rulings/sim.md *View*) plays the same
+/// games as the full view: the ladder's grid on the full view plays `PINNED`, as the
+/// fast lane's [`the_ladder_writes_results_and_plays_the_pinned_games`] does on their own.
+/// (A field the view leaves out that a player starts reading panics instead; hh-core's
+/// `the_sim_players_view_is_the_full_view_without_what_they_never_read` checks the fields.)
+/// Until 286 one test played both grids.
+#[test]
+#[ignore = "slow lane: the ladder's grid again, on the full view (~2 s)"]
+fn the_full_view_plays_the_ladders_pinned_games() {
+    let _v = view_lock();
     let full = {
         let _full = FullView::on();
         let dir = root("out/hh-sim-tests/views-full");
         run(&grid("experiment", LADDER_PLAYERS, &["--out", &dir, "--threads", "5"])).unwrap();
         played(&dir)
     };
-    assert_eq!(played(&dir), full, "the sim players' view played other games than the full view");
+    let pinned: Vec<(String, u64, String)> = PINNED.iter().map(|&(a, s, f)| (a.into(), s, f.into())).collect();
+    assert_eq!(full, pinned, "the full view played other games than PINNED (the sim players' view's)");
 }
 
 /// The hands-off player's own play, pinned: the one player funds only its
@@ -776,13 +787,18 @@ fn a_stockpile_milestone_on_a_capped_resource_is_refused() {
 }
 
 /// A play log as the web client writes one: a scripted career at 10x with a
-/// minute's pause, its actions, and a closing checkpoint.
+/// minute's pause, its actions, and a closing checkpoint. The game is played once per test
+/// binary and shared (286: six logs played it six times).
 fn write_playlog(path: &str, tamper: bool) {
     use hh_core::{driver, Config, Session};
-    let c = Config::from_json(&std::fs::read_to_string(baseline()).unwrap()).unwrap();
-    let mut s = Session::new(&c, 7, None).unwrap();
-    driver::play(&mut s, 600, driver::Policy::Script);
-    write_log_of(path, &c, &s, tamper);
+    static PLAYED: std::sync::OnceLock<(Config, Session)> = std::sync::OnceLock::new();
+    let (c, s) = PLAYED.get_or_init(|| {
+        let c = Config::from_json(&std::fs::read_to_string(baseline()).unwrap()).unwrap();
+        let mut s = Session::new(&c, 7, None).unwrap();
+        driver::play(&mut s, 600, driver::Policy::Script);
+        (c, s)
+    });
+    write_log_of(path, c, s, tamper);
 }
 
 /// The play log of a played session (seed 7, 600 ticks).
