@@ -27,3 +27,10 @@ statement is red (a comment goes on its own line). **Aliases:** an id for a name
 `b`, or by number `program 2`, `p2`, `2`;
 `days since purchase` for `days since a purchase`. Written: `assign processors program B
 <N | all>`, `load <saved program> into program B` (the name keeps its case).
+
+**Readings** ([programs-readings.md](programs-readings.md)), written: a resource's name (`20%`
+a percent, `20` an amount), `free processors`, `free land`, `idle pads`, `<resource> per day`,
+`days since a purchase`, `<building> owned` (or `owned <building>`), `run day` (or `day`),
+`year`, `years to the arrival` (or `years to arrival`), `alert level` (a percent, its `%`
+optional), `<axis> rank` (`humanist rank`), `<good> demand`, `speculators`. A count with `%` is
+red. `research cheapest` reads as the cheapest-on-sale target.

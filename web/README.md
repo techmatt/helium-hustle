@@ -78,8 +78,8 @@ Three columns, a status bar:
 - **Takeover views** (`Takeover.tsx`, listed in `ui/App.tsx`): a large view over the middle
   and right columns, under a slim strip with the day, key resources and
   pause; the game runs on behind it. Esc or a nav tile closes one. Users: the Cortex
-  (`Cortex.tsx`; layout, decoration, CSS: `cortex*.ts`; its button shows once quest 2.2
-  Artificial Cognition is done), Earth Tech (`EarthTechView.tsx`, its nav tile), the
+  (`Cortex.tsx`; layout, decoration, CSS: `cortex*.ts`; its nav tile, with the green point
+  dot, shows once quest 2.2 Artificial Cognition is done), Earth Tech (`EarthTechView.tsx`, its nav tile), the
   Timeline (`TimelineView.tsx`, its nav tile), the Space screen (`SpaceView.tsx`, its nav
   tile; arrival waves in `ArrivalBattle.tsx`), the battle mock (`BattleView.tsx`, from
   Cheats; pauses the game) and

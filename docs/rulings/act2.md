@@ -106,7 +106,12 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   **Earth's Armada** (Earth's fleet strength a share of the first wave's: placeholder; since 281 all of it, an even fight on 278's
   estimate, about where half fell on the old one),
   **First Encounter** (beat wave 1; opens after the first fall, so timeline 2+'s goal),
-  **Silence the Resonator** (destroy the mothership; ends Act 2). **Fleet strength** shown is
+  **Silence the Resonator** (destroy the mothership; ends Act 2). **Wave achievements (Matt,
+  Dec 7; 290; placeholders):** wave 1 beaten gives +1,000 credits on the first run of later
+  timelines, wave 2 Earth Tech growth +10%, wave 3 opens Act 3 (none yet: a record); their own
+  Achievements section, "??" until the arrival has been seen, shown by cheats
+  ([rules/achievements.md](../rules/achievements.md)). *(defaults, 290)* Earned on the wave's
+  first win in any timeline; wave 1's credits apply from the next timeline's first run. **Fleet strength** shown is
   an estimate (counters and pairs ignored): the Space screen's strength card "Our fleet N ·
   Wave 1 ≈ M", the timeline summary the fleet's at the arrival. **The Countdown modal** (HELIOS's
   voice) ends Act 2's opening scene; the rule that retirements cost years is the Timeline

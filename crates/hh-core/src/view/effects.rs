@@ -139,7 +139,6 @@ const KEYS: &[KeyLine] = &[
     k("insight_yield_mult", Plain("Insight"), Some("insight"), "Insight made", true),
     k("credit_income_mult", Plain("Income"), Some("credits"), "Every credit earned", true),
     k("earth_production_mult", Plain("Shipyards"), None, "Shipyard output", true),
-    k("earth_production_growth_mult", Plain("Shipyards"), None, "Output growth a year", true),
     k("warship_strength_mult", Plain("Warships"), None, "Hull and fire", true),
     k("humanist_growth_mult", Command("fund_humanist"), None, "Humanist gain", true),
     k("rationalist_growth_mult", Command("fund_rationalist"), None, "Rationalist gain", true),
@@ -653,6 +652,19 @@ pub fn project(p: &Project) -> Vec<EffectGroup> {
     }
     out.extend(opened_by(&Requirement::Project { project: p.id.clone() }));
     merged(out)
+}
+
+/// A wave achievement's reward (290).
+pub fn wave(w: &crate::content::WaveAchievement) -> Vec<EffectGroup> {
+    use crate::content::WaveReward as W;
+    match &w.reward {
+        W::FirstRunCredits { amount } => vec![group(
+            "Each later timeline's first run starts with",
+            vec![EffectItem::new(res_icon("credits"), Form::Add, *amount, res_name("credits"), true)],
+        )],
+        W::Modifier { key, value } => modifier(key, *value).into_iter().collect(),
+        W::OpensAct3 => vec![group("Opens", vec![EffectItem::name("Act 3")])],
+    }
 }
 
 /// A Cortex talent's effect at one rank (the per-rank change; a grant's amounts).

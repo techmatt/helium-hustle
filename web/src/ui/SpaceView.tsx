@@ -271,12 +271,8 @@ function Production({ sw }: { sw: SwarmView }) {
           {sw.production_mult_parts.length > 0 && <Parts parts={sw.production_mult_parts} fmt={mult} />}
           <Parts parts={[]} fmt={mult} total={['Full output a year',num(sw.points_per_year, 0)]} />
           <div class="muted" data-testid="space-production-growth">
-            It grows <b>{num(sw.production_growth_per_year, 1)}</b> a year by the calendar
-            {sw.production_growth_parts.length > 0 ? ', faster with:' : '.'}
+            It grows <b>{num(sw.production_growth_per_year, 1)}</b> a year by the calendar.
           </div>
-          {sw.production_growth_parts.length > 0 && (
-            <Parts parts={sw.production_growth_parts} fmt={mult} total={['Growth', mult(sw.production_growth_mult)]} />
-          )}
           <div class="muted">
             Times the alert level ({Math.round(Number(sw.concern_fill) * 100)}%): {num(sw.output_per_year, 0)} a year go to the shipyards. Industry's track
             passive, Total Mobilization, the launches and a Cortex talent multiply it at once.

@@ -178,7 +178,7 @@ impl Rules {
             Action::Deposit { resource } => timeline::deposit(&mut h, resource),
             Action::BeginSuperTimeline => timeline::begin_super(self, &mut h),
             Action::CortexAdd { node, part } => cortex::add(self, &mut h, node, *part),
-            Action::CortexRemove { node } => cortex::remove(&mut h, node),
+            Action::CortexRemove { node } => cortex::remove(self, &mut h, node),
             Action::CortexLearn { theorem } => cortex::learn(self, &mut h, theorem),
             Action::CortexRespec => cortex::respec(&mut h),
             Action::SaveCortex { loadout } => cortex::save_setup(&mut h, *loadout),

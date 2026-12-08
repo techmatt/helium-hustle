@@ -35,6 +35,7 @@ pub(crate) const FILES: &[(&str, &str)] = &[
     ("projects.json", include_str!("../../../content/projects.json")),
     ("achievements.json", include_str!("../../../content/achievements.json")),
     ("achievement_rows.json", include_str!("../../../content/achievement_rows.json")),
+    ("wave_achievements.json", include_str!("../../../content/wave_achievements.json")),
     ("rivals.json", include_str!("../../../content/rivals.json")),
     ("nav.json", include_str!("../../../content/nav.json")),
     ("earth_tech.json", include_str!("../../../content/earth_tech.json")),
@@ -72,8 +73,6 @@ pub const MODIFIER_KEYS: &[&str] = &[
     // warship points a year (Industry's capstone).
     "credit_income_mult",
     "earth_production_mult",
-    // 255: Earth production's yearly growth (Industry growth rows), from the day reached.
-    "earth_production_growth_mult",
     // 250: Earth ship tech, human ships' hull and fire (Aerospace track rows).
     "warship_strength_mult",
     // 266: the Cortex's talents (docs/rules/cortex.md, *Effects*; each key's one rule is
@@ -1117,6 +1116,33 @@ pub enum AchievementReward {
     },
 }
 
+/// A wave achievement's reward (290): permanent from the wave's first win, in any timeline.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
+pub enum WaveReward {
+    /// The first run of every later timeline starts with this many credits more (granted
+    /// as starting credits are: not earned).
+    FirstRunCredits { amount: Fx },
+    /// A modifier key's factor, live from then on.
+    Modifier { key: String, value: Fx },
+    /// Opens Act 3 (as quest Silence the Resonator does; display only: the quest's rule).
+    OpensAct3,
+}
+
+/// One wave achievement (290): beating arrival wave `wave` for the first time, in any
+/// timeline. Kept apart from the grid (not counted toward its rows).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WaveAchievement {
+    pub id: String,
+    pub wave: u32,
+    pub name: String,
+    pub description: String,
+    pub reward: WaveReward,
+    #[serde(default)]
+    pub placeholder: bool,
+}
+
 /// One entry of the achievements grid (282): earned once a career, by its condition.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -1226,6 +1252,8 @@ pub struct Content {
     pub achievements: Vec<Achievement>,
     /// The grid's rows, in order.
     pub achievement_rows: Vec<AchievementRow>,
+    /// The wave achievements, by wave (290).
+    pub wave_achievements: Vec<WaveAchievement>,
     pub rivals: Vec<Rival>,
     pub nav: Vec<NavTile>,
     /// Earth Tech's upgrades, each track's in ascending row (`check`).
@@ -1286,6 +1314,7 @@ impl Content {
             projects: parse("projects.json")?,
             achievements: parse("achievements.json")?,
             achievement_rows: parse("achievement_rows.json")?,
+            wave_achievements: parse("wave_achievements.json")?,
             rivals: parse("rivals.json")?,
             nav: parse("nav.json")?,
             earth_tech: parse("earth_tech.json")?,

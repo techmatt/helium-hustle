@@ -26,6 +26,14 @@ pub struct CortexView {
     pub free_now: u32,
     /// A build is queued for the next retirement: pending removals, additions or switches.
     pub pending: bool,
+    /// Of `points`, those Artificial Cognition's first completion gives (290, `unlock_points`).
+    pub bonus_points: u32,
+    /// A point is free in the build and some open talent could take it (290): the nav
+    /// tile's green dot.
+    pub spendable: bool,
+    /// A loaded loadout's list is the plan (290): each new point goes to its first entry
+    /// the build can take. `waiting` counts its entries not yet taken, `next` names the first.
+    pub auto: Option<AutoView>,
     /// Insight the next point costs, how much of it is held, and how much is still to go.
     pub next_cost: Fx,
     pub next_progress: Fx,
@@ -44,6 +52,12 @@ pub struct CortexView {
     pub theorems: Vec<TheoremView>,
     /// Library loadouts: their slot, name and whether each holds a setup it could load now.
     pub loadouts: Vec<SetupSlot>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct AutoView {
+    pub waiting: u32,
+    pub next: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -135,7 +149,7 @@ pub struct SetupSlot {
     pub loadout: u32,
     pub name: String,
     pub has_setup: bool,
-    /// Its setup's points.
+    /// Its setup's entries (290: talent ranks and Theorems, in its order).
     pub points: u32,
     /// Why it can't load now (none: it can, or it holds no setup).
     pub blocked: Option<String>,
@@ -241,8 +255,8 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
             loadout: i as u32,
             name: l.name.clone(),
             has_setup: l.cortex.is_some(),
-            points: l.cortex.as_ref().map_or(0, cortex::spent),
-            blocked: if l.cortex.is_some() { cortex::load_blocker(r, g, i as u32) } else { None },
+            points: l.cortex.as_ref().map_or(0, cortex::listed),
+            blocked: if l.cortex.is_some() { cortex::load_blocker(g, i as u32) } else { None },
             load: Action::LoadCortex { loadout: i as u32 },
         })
         .collect();
@@ -254,6 +268,12 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
         active_spent: cortex::spent(active),
         free_now: cortex::free_now(r, g),
         pending: g.career.cortex_plan.is_some(),
+        bonus_points: cortex::bonus_points(r, g),
+        spendable: cortex::spendable(r, g),
+        auto: g.career.cortex_auto.as_ref().map(|l| {
+            let left = cortex::unmet(l, setup);
+            AutoView { waiting: left.len() as u32, next: left.first().map(|e| cortex::talent_name(e)) }
+        }),
         next_cost: pts.next_cost,
         next_progress: (insight - pts.reached).max(Fx::ZERO),
         to_next: (pts.reached.saturating_add(pts.next_cost) - insight).max(Fx::ZERO),

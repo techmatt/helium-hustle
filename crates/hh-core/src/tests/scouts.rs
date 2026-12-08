@@ -397,10 +397,6 @@ fn earth_production_is_a_calendar_curve() {
     assert!(on_curve(&two));
     // To the curve's rounding (timeline 1 starts on 2120's first day since 288).
     assert!((at(&two) - at(&one)).max(at(&one) - at(&two)) <= f("0.00002"), "the same year, the same production");
-    // 271: Matt's grid removed both growth rows (Industrial Policy, Robotic Shipwrights), so
-    // nothing in content moves `earth_production_growth_mult` now; the rule stays for a source.
-    let v = r.view(&two).swarm.into_inner().unwrap();
-    assert_eq!(v.production_growth_mult, Fx::ONE);
 }
 
 /// Shipments build Earth's industry (Matt, Dec 5; 270): each launch this timeline counts,

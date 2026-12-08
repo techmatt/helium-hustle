@@ -91,6 +91,7 @@ SLICES = {1: CONTENT / 'prose_act1.md'}
 ONE_OFF_ACT = {}
 
 # File stem -> its screen, in the order the export lists them. Events split three ways.
+# A new content file with player-facing text joins this list: nothing fails when one is missing.
 SCREENS = [
     ('events:story', 'Story: the main quest line'),
     ('events:side', 'Story: side quests'),
@@ -102,6 +103,7 @@ SCREENS = [
     ('research', 'Research'),
     ('projects', 'Projects'),
     ('achievements', 'Achievements'),
+    ('wave_achievements', 'Achievements: wave achievements'),
     ('earth_tech_tracks', 'Earth Tech: tracks'),
     ('earth_tech', 'Earth Tech: upgrades'),
     ('cortex', 'Cortex: sectors, nodes and Grand Theorems'),

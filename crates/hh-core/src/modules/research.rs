@@ -229,6 +229,25 @@ pub fn blocker(r: &Rules, g: &GameState, item: &Research) -> Option<String> {
     None
 }
 
+/// What `research cheapest` buys (290): of the research on sale (the panel open, shown,
+/// not bought, its prerequisite held, any cost besides science on hand now), the one
+/// cheapest in science, ties in content order; none when nothing is on sale.
+pub fn cheapest(r: &Rules, g: &GameState) -> Option<&'static Research> {
+    if !g.run.enabled_panels.contains(RESEARCH_PANEL) {
+        return None;
+    }
+    content()
+        .research
+        .iter()
+        .filter(|it| {
+            visible(g, it)
+                && !g.run.research.contains(&it.id)
+                && it.requires.as_ref().is_none_or(|q| g.run.research.contains(q))
+                && also(r, g, it).iter().all(|(res, &c)| g.amount(res) >= c)
+        })
+        .min_by_key(|it| price(r, g, it))
+}
+
 /// Everything it costs now: its science price and its `also` (246).
 pub fn needs(r: &Rules, g: &GameState, item: &Research) -> BTreeMap<String, Fx> {
     let mut n = also(r, g, item);

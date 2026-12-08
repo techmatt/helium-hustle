@@ -158,6 +158,25 @@ fn the_mass_driver_loads_by_segment_and_launches_on_an_energy_pulse() {
     assert_eq!(shipments::driver_energy(&r, &h), f("100"));
 }
 
+/// 290: selling the last Mass Driver segment returns the cargo aboard to its good's
+/// stockpile, past the cap if need be; selling one of two keeps it aboard.
+#[test]
+fn selling_the_last_mass_driver_segment_returns_its_cargo() {
+    let r = rules();
+    let mut g = with_tech(&r, &["mass_driver_tech"]);
+    own(&mut g, "mass_driver", 2);
+    g.run.driver.good = Some("he3".into());
+    g.run.driver.cargo = f("40");
+    let cap = crate::modules::economy::cap(&r, &g, "he3").unwrap();
+    g.run.resources.insert("he3".into(), cap);
+    let sell = |g: &mut GameState| r.apply(g, &Action::Sell { building: "mass_driver".into() }).unwrap();
+    sell(&mut g);
+    assert_eq!((g.run.driver.cargo, g.amount("he3")), (f("40"), cap), "one segment left: still aboard");
+    sell(&mut g);
+    assert_eq!(g.run.driver.cargo, Fx::ZERO);
+    assert_eq!(g.amount("he3"), cap + f("40"), "returned past the cap");
+}
+
 /// Society row 1 (row 2 until 289's swap with the Meditation Garden) opens Artificial
 /// Cognition's project (its unlock moved from the quest), the node's name shows from the
 /// start, and the quest points to it.

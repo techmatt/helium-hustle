@@ -8,7 +8,7 @@
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
-use crate::content::{content, AchievementReward, Project, ProjectReward, ResearchEffect, Unlock};
+use crate::content::{content, AchievementReward, Project, ProjectReward, ResearchEffect, Unlock, WaveReward};
 use crate::fx::Fx;
 use crate::rules::Rules;
 use crate::state::GameState;
@@ -18,6 +18,7 @@ use crate::state::GameState;
 #[derive(Default)]
 struct Sources {
     achievements: Vec<(&'static str, Fx)>,
+    waves: Vec<(u32, &'static str, Fx)>,
     quests: Vec<(&'static str, Fx)>,
     projects: Vec<(&'static Project, Fx)>,
     research: Vec<(&'static str, Fx)>,
@@ -36,6 +37,11 @@ fn sources(key: &str) -> Option<&'static Sources> {
             for a in &c.achievement_rows {
                 if let AchievementReward::Modifier { key: k, value } = &a.reward {
                     ix.entry(k.as_str()).or_default().achievements.push((&a.id, *value));
+                }
+            }
+            for w in &c.wave_achievements {
+                if let WaveReward::Modifier { key: k, value } = &w.reward {
+                    ix.entry(k.as_str()).or_default().waves.push((w.wave, &w.id, *value));
                 }
             }
             for e in &c.events {
@@ -77,6 +83,8 @@ fn sources(key: &str) -> Option<&'static Sources> {
 pub enum Source {
     /// A paid row of the achievements grid (282).
     Achievement(&'static str),
+    /// A wave achievement (290), by its id.
+    Wave(&'static str),
     /// A completed quest's `modifier` unlock (a side quest's permanent reward).
     Quest(&'static str),
     /// A completed project, with its completion count (its value is the stacked one).
@@ -105,6 +113,10 @@ impl Source {
         let c = content();
         match self {
             Source::Achievement(id) => format!("Achievements: {}", c.achievement_row(id).map_or(id, |a| &a.name)),
+            Source::Wave(id) => format!(
+                "Wave achievement: {}",
+                c.wave_achievements.iter().find(|w| w.id == id).map_or(id, |w| w.name.as_str())
+            ),
             Source::Quest(id) => c.event(id).map_or(id, |e| &e.title).to_string(),
             Source::Project(id, n) => {
                 let name = c.project(id).map_or(id, |p| &p.name);
@@ -162,6 +174,11 @@ fn each_source(r: &Rules, g: &GameState, key: &str, mut f: impl FnMut(Source, Fx
         for &(id, value) in &s.achievements {
             if crate::modules::achievements::row_paid(r, g, id) {
                 f(Source::Achievement(id), value);
+            }
+        }
+        for &(wave, id, value) in &s.waves {
+            if g.saga.waves_beaten.contains(&wave) {
+                f(Source::Wave(id), value);
             }
         }
         for &(id, value) in &s.quests {

@@ -386,3 +386,40 @@ fn a_loss_names_the_production_lever_to_build() {
     f.levers = None;
     assert_eq!(crate::view::battle_summary(&r, &f).build, None, "a record from before 278");
 }
+
+/// Wave achievements (Matt, Dec 7; 290): each wave beaten for the first time, in any timeline,
+/// is recorded for good and in that timeline's summary; wave 2's Earth Tech growth is live
+/// from then on, and wave 1's credits start the first run of every later timeline.
+#[test]
+fn beating_each_wave_earns_its_wave_achievement_for_good() {
+    let r = rules();
+    let mut g = revealed(&r, 3);
+    assert!(!r.view(&g).achievements.into_inner().waves_known, "?? before the arrival");
+    let gain = |g: &GameState| crate::modifiers::modifier(&r, g, "earth_tech_gain_mult");
+    let before = gain(&g);
+    cheat(&r, &mut g, Cheat::Warships { count: STRONG });
+    cheat(&r, &mut g, Cheat::ToArrival);
+    let mut days = 0;
+    while g.saga.history.is_empty() && days < 2000 {
+        r.advance(&mut g, 1);
+        days += 1;
+    }
+    assert_eq!(g.saga.history.last().map(|h| h.outcome.as_str()), Some("won"));
+    assert_eq!(g.saga.waves_beaten.iter().copied().collect::<Vec<_>>(), [1, 2, 3]);
+    assert_eq!(g.saga.history[0].wave_achievements, [1, 2, 3], "in the timeline's summary");
+    assert_eq!(gain(&g), before * crate::fx::Fx::parse("1.1").unwrap(), "wave 2: Earth Tech growth +10%");
+    let v = r.view(&g).achievements.into_inner();
+    assert!(v.waves_known && v.waves.iter().all(|w| w.earned) && v.waves.len() == 3);
+    // Wave 1: a later timeline's first run starts with 1,000 credits more, granted.
+    assert_eq!(crate::modules::achievements::first_run_credits(&g), Fx::from_int(1000));
+    let mut none = g.clone();
+    none.saga.waves_beaten.clear();
+    let (mut a, mut b) = (g.clone(), none);
+    crate::modules::career::new_run(&r, &mut a);
+    crate::modules::career::new_run(&r, &mut b);
+    assert_eq!(a.amount("credits") - b.amount("credits"), Fx::from_int(1000));
+    assert_eq!(a.run.stats.credits_earned, b.run.stats.credits_earned, "not credits earned");
+    // Only the first run of a timeline.
+    a.career.run_number = 2;
+    assert_eq!(crate::modules::achievements::first_run_credits(&a), Fx::ZERO);
+}

@@ -23,8 +23,7 @@ Rules: [rules/scouts.md](rules/scouts.md). `S.` is `modules.scouts.params.`; the
   (`S.concern_per_rank` included) only shortens the ramp below, so it adds few ships: the
   lever saturates (283's per-rank sweep left the Nationalist's timeline-2 fleet unchanged).
 - **Fleet.** `K(y) = S.production_base + S.production_growth · y` ship points a year of Earth
-  production in calendar year `y` since 2100 (255; growth rows steepen it from the day reached,
-  level multipliers multiply it: Total Mobilization, Industry's track passive `1 + 0.02 ×` its
+  production in calendar year `y` since 2100 (255; level multipliers multiply it: Total Mobilization, Industry's track passive `1 + 0.02 ×` its
   nodes, and shipments `1 + 0.25 · L / (L + S.launch_bonus_half)`, `L` the timeline's
   fullness-weighted launches, 270), the same in every timeline but for those; the output is `K·f(t)`. With
   `c` the drawn ships' mean cost, at a full bar `r = K / c` ships a year; each takes

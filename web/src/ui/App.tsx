@@ -41,7 +41,7 @@ import { Projects } from './Projects';
 import { Right } from './Right';
 import { Achievements, Story } from './Story';
 import { CalendarHead, CalendarRetire, calendarShown, Dyson, EndSummaryBody, MetaController, Vault } from './Saga';
-import { TakeoverView, useTakeoversChanged, type Takeover } from './Takeover';
+import { TakeoverView, useTakeoversChanged } from './Takeover';
 import { Scene } from './Scene';
 import { cortexTakeover } from './Cortex';
 import { programsTakeover } from './Programs';
@@ -54,8 +54,6 @@ import { ArrivalBattle } from './ArrivalBattle';
 import { summaryFor } from './BattleSummary';
 import { setViewOpener } from './views';
 
-/** The takeover views, in their left-column order. */
-const TAKEOVERS: Takeover[] = [cortexTakeover];
 
 /** Keys 1-5 pick the speeds after pause, in order. */
 const KEY_SPEEDS: Record<string, Speed> = Object.fromEntries(SPEEDS.slice(1).map((sp, i) => [String(i + 1), sp]));
@@ -134,12 +132,12 @@ export function App() {
   // The Programs view works on the program tab the right column shows; its nav tile opens it.
   const programs = programsTakeover(program, pickProgram);
   /** Takeovers a nav tile opens (its tile shows as active while open): Programs, Earth Tech
-   * (the engine's `earth_lab` tile, 224), Space (its `space` tile, 225) and the Timeline (its
-   * `timeline` tile, 243). */
-  const tileTakeovers = [programs.id, earthTechTakeover.id, spaceTakeover.id, timelineTakeover.id];
+   * (the engine's `earth_lab` tile, 224), Space (its `space` tile, 225), the Timeline (its
+   * `timeline` tile, 243) and the Cortex (an ordinary tile since 290). */
+  const tileTakeovers = [programs.id, earthTechTakeover.id, spaceTakeover.id, timelineTakeover.id, cortexTakeover.id];
   // A takeover whose button hides closes with it.
   // The space battle mock (208) opens from the cheats menu only.
-  const takeover = [...TAKEOVERS, programs, earthTechTakeover, spaceTakeover, timelineTakeover, battleTakeover].find((t) => t.id === takeoverId && t.shown(s)) ?? null;
+  const takeover = [cortexTakeover, programs, earthTechTakeover, spaceTakeover, timelineTakeover, battleTakeover].find((t) => t.id === takeoverId && t.shown(s)) ?? null;
   // ...for good: its button showing again later doesn't reopen it.
   useEffect(() => {
     if (takeoverId !== null && takeover === null) setTakeoverId(null);
@@ -174,8 +172,8 @@ export function App() {
         panel={takeover ? (tileTakeovers.includes(takeover.id) ? takeover.id : null) : shown}
         open={(id) => {
           noteOpened('panel', id);
-          // The Programs tile (and Earth Tech's, Space's and the Timeline's) opens its takeover (again:
-          // closes it); the middle panel stays.
+          // The Programs tile (and Earth Tech's, Space's, the Timeline's and the Cortex's) opens its
+          // takeover (again: closes it); the middle panel stays.
           if (tileTakeovers.includes(id)) {
             setTakeoverId((cur) => (cur === id ? null : id));
             return;
@@ -184,9 +182,6 @@ export function App() {
           // A panel picked from the nav replaces an open takeover.
           setTakeoverId(null);
         }}
-        takeovers={TAKEOVERS}
-        takeover={takeover?.id ?? null}
-        toggleTakeover={(id) => setTakeoverId((cur) => (cur === id ? null : id))}
       />
       <main class="col-mid">
         <Sky />

@@ -251,14 +251,30 @@ pub fn reading(r: &Rules, g: &GameState, what: &Reading) -> Option<Fx> {
             Some(Fx::from_int(n as i64))
         }
         // Researched readings read nothing (the clause is false) until their
-        // research is done this run.
-        Reading::EnergyPerDay | Reading::DaysSincePurchase if !crate::modules::research::opens_program_readings(g) => {
-            None
-        }
-        Reading::EnergyPerDay => Some(g.run.day_net.get(crate::modules::economy::ENERGY).copied().unwrap_or(Fx::ZERO)),
+        // research is done (for good: its career flag).
+        w if w.researched() && !crate::modules::research::opens_program_readings(g) => None,
+        Reading::PerDay { resource } => Some(g.run.day_net.get(resource).copied().unwrap_or(Fx::ZERO)),
         Reading::DaysSincePurchase => {
             let since = g.run.day.saturating_sub(g.run.last_purchase.unwrap_or(0));
             Some(Fx::from_int(since as i64))
+        }
+        Reading::Owned { building } => Some(Fx::from_int(i64::from(g.owned(building)))),
+        Reading::RunDay => Some(Fx::from_int(g.run.day as i64)),
+        Reading::Year => crate::modules::timeline::year(r, g).map(Fx::from_int),
+        Reading::YearsToArrival => g
+            .saga
+            .timeline
+            .as_ref()
+            .map(|t| Fx::from_int(t.arrival.saturating_sub(t.day) as i64).mul_ratio(1, r.p.economy.days_per_year)),
+        Reading::AlertLevel => {
+            g.saga.timeline.as_ref().map(|t| crate::modules::scouts::fill(r, &t.swarm).mul_int(PERCENT))
+        }
+        Reading::IdeologyRank { axis } => Some(Fx::from_int(crate::modules::ideology::rank(r, g, axis))),
+        Reading::Demand { good } => {
+            crate::modules::research::reveals_demand(g).then(|| g.run.markets.get(good).map(|m| m.demand)).flatten()
+        }
+        Reading::Speculators => {
+            Some(Fx::from_int(i64::from(crate::modules::attention::count(g, crate::modules::attention::SPECULATORS))))
         }
     }
 }
@@ -287,7 +303,7 @@ pub fn holds(r: &Rules, g: &GameState, c: &Condition) -> bool {
     }
 }
 
-/// Records the day's rate per resource (docs/rules/programs.md, *Conditions*):
+/// Records the day's rate per resource (docs/rules/programs-readings.md):
 /// what the tick did to the stock since `start` (its amounts as the day
 /// began), before the cap's cut, less the demand it left unmet. So a capped
 /// resource reads its uncapped rate, and a brownout reads what was wanted.
@@ -434,6 +450,15 @@ fn act(
         Verb::Research => {
             let Some(item) = target else {
                 return LineOutcome::Failed;
+            };
+            // 290: `research cheapest`, the cheapest on sale; done when none is.
+            let item = if item == crate::modules::programs::CHEAPEST {
+                match crate::modules::research::cheapest(r, g) {
+                    Some(it) => it.id.as_str(),
+                    None => return LineOutcome::Done,
+                }
+            } else {
+                item
             };
             if g.run.research.contains(item) {
                 return LineOutcome::Done;

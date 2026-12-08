@@ -1,7 +1,7 @@
 // The takeover view: a large view (the Cortex, Programs, Earth Tech, Space, the Timeline
 // mock, the battle) that covers the middle and right columns while the left column stays.
-// The Cortex opens from a left-column button (`TakeoverButtons`), the others from their nav
-// tiles or Cheats (App.tsx); the opener again, Esc or ✕ closes it. The game keeps
+// Each opens from its nav tile (the Cortex's too, since 290) or Cheats (App.tsx); the opener
+// again, Esc or ✕ closes it. The game keeps
 // running behind it: the columns it covers stay mounted, only hidden, and a slim status
 // strip on top shows the day, boredom, a few key resources and pause (a `noStrip` view
 // keeps only pause).
@@ -14,10 +14,10 @@ import { BoredomBar, RateCell } from './common';
 import { Chip } from './icons';
 import { battleNow } from './SpaceView';
 
-/** One takeover view. `shown` says whether its left-column button shows now. */
+/** One takeover view. `shown` says whether it can show now (its tile is open). */
 export type Takeover = {
   id: string;
-  /** The left-column button's text. */
+  /** Its name. */
   label: string;
   /** The heading over the view. */
   title: ComponentChildren;
@@ -51,40 +51,6 @@ export function useTakeoversChanged(): void {
 
 /** The resources the status strip shows, when visible, in this order. */
 const STRIP_RESOURCES = ['energy', 'credits', 'he3', 'science'];
-
-/** The left column's buttons, one per takeover shown (App passes the Cortex's alone); a
- * second click closes it. */
-export function TakeoverButtons({
-  s,
-  list,
-  open,
-  toggle,
-}: {
-  s: Store;
-  list: Takeover[];
-  open: string | null;
-  toggle: (id: string) => void;
-}) {
-  const shown = list.filter((t) => t.shown(s));
-  if (shown.length === 0) return null;
-  return (
-    <div class="takeover-buttons">
-      {shown.map((t) => (
-        <button
-          type="button"
-          key={t.id}
-          class={`takeover-button${open === t.id ? ' active' : ''}`}
-          data-takeover-button={t.id}
-          aria-pressed={open === t.id}
-          title={open === t.id ? 'Close (Esc)' : `Open ${t.label}`}
-          onClick={() => toggle(t.id)}
-        >
-          {t.label}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 /** The view itself, over the middle and right columns. Esc closes it. */
 export function TakeoverView({

@@ -171,8 +171,9 @@
     "cortex": {
       "variant": "placeholder",
       "params": {
-        "point_base": "10",
+        "point_base": "2000",
         "point_growth": "1.15",
+        "unlock_points": 1,
         "humanist_yield_per_rank": "0.025",
         "timeline_carry": "0.05"
       }

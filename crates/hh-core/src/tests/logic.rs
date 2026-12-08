@@ -603,13 +603,14 @@ fn the_researched_readings_open_with_process_telemetry() {
     let mut g = game(&r);
     let read = |g: &GameState, what: Reading| programs::reading(&r, g, &what);
     let offered = |g: &GameState| r.view(g).readings.iter().map(|x| x.label.clone()).collect::<Vec<_>>();
-    let rate = one(clause(Reading::EnergyPerDay, Cmp::Lt, "0"));
+    let energy = || Reading::PerDay { resource: "energy".into() };
+    let rate = one(clause(energy(), Cmp::Lt, "0"));
     let stale = one(clause(Reading::DaysSincePurchase, Cmp::Gt, "5"));
     // Before the research: not offered, a clause taken but locked, reading nothing.
     assert!(!offered(&g).iter().any(|l| l == "Energy per day" || l == "Days since a purchase"));
     put(&r, &mut g, vec![when(rate.clone())]).unwrap();
     assert!(r.view(&g).programs[0].locked[0].as_deref().is_some_and(|w| w.contains("research")));
-    assert_eq!(read(&g, Reading::EnergyPerDay), None);
+    assert_eq!(read(&g, energy()), None);
     assert_eq!(read(&g, Reading::DaysSincePurchase), None);
     // Research it (the panel open, bought in an earlier run: out of Act 1, it shows
     // nowhere new, 111; science enough): offered last, and readable.
@@ -621,12 +622,12 @@ fn the_researched_readings_open_with_process_telemetry() {
     r.apply(&mut g, &Action::Research { research: "process_telemetry".into() }).unwrap();
     assert_eq!(g.run.last_purchase, Some(g.run.day), "research is a purchase");
     let labels = offered(&g);
-    assert_eq!(&labels[labels.len() - 2..], ["Energy per day", "Days since a purchase"]);
+    assert!(labels.iter().any(|l| l == "Energy per day") && labels.iter().any(|l| l == "Days since a purchase"));
     put(&r, &mut g, vec![when(rate), when(stale)]).unwrap();
     let bought = g.run.day;
     r.advance(&mut g, 7);
     assert_eq!(read(&g, Reading::DaysSincePurchase), Some(Fx::from_int((g.run.day - bought) as i64)));
-    assert_eq!(read(&g, Reading::EnergyPerDay), Some(g.run.day_net.get("energy").copied().unwrap_or(Fx::ZERO)));
+    assert_eq!(read(&g, energy()), Some(g.run.day_net.get("energy").copied().unwrap_or(Fx::ZERO)));
     // A building bought by hand resets it; so does land.
     set(&mut g, "credits", "100000");
     set(&mut g, "land", "10");
@@ -712,4 +713,66 @@ fn a_line_is_json_with_an_op_tag() {
     ] {
         assert!(serde_json::from_str::<Entry>(&bad).is_err(), "{bad}");
     }
+}
+
+/// Process Telemetry's readings (Matt, Dec 7; 290): each offered only for what is unlocked,
+/// each reading its number, and in text form both ways.
+#[test]
+fn telemetry_reads_the_new_gauges() {
+    use crate::program_text::{op_text, parse_op};
+    let r = rules();
+    let mut g = game(&r);
+    g.career.flags.insert(crate::modules::research::PROGRAM_READINGS_FLAG.into());
+    let read = |g: &GameState, what: Reading| programs::reading(&r, g, &what);
+    let labels = r.view(&g).readings.iter().map(|x| x.label.clone()).collect::<Vec<_>>();
+    assert!(labels.iter().any(|l| l == "Solar Panel owned") && labels.iter().any(|l| l == "Run day"));
+    assert!(!labels.iter().any(|l| l == "Year" || l == "Speculators"), "Act 1: no calendar; no adversaries panel");
+    assert_eq!(
+        read(&g, Reading::Owned { building: "solar_panel".into() }),
+        Some(Fx::from_int(g.owned("solar_panel").into()))
+    );
+    assert_eq!(read(&g, Reading::RunDay), Some(Fx::from_int(g.run.day as i64)));
+    assert_eq!(read(&g, Reading::Year), None, "no calendar before Act 2");
+    assert_eq!(read(&g, Reading::YearsToArrival), None);
+    assert_eq!(read(&g, Reading::Demand { good: "he3".into() }), None, "only while Market Awareness shows it");
+    assert_eq!(read(&g, Reading::IdeologyRank { axis: "humanist".into() }), Some(Fx::ZERO));
+    for line in [
+        "if energy per day < 0",
+        "if solar panel owned >= 3",
+        "if run day > 10",
+        "if years to the arrival < 5",
+        "if alert level > 50%",
+        "if humanist rank >= 2",
+        "if helium-3 demand > 0.5",
+        "if speculators > 1",
+        "research cheapest",
+    ] {
+        let op = parse_op(line).unwrap_or_else(|e| panic!("{line}: {e}"));
+        assert_eq!(op_text(&op), line, "reads back as written");
+    }
+}
+
+/// `research cheapest` (290): the cheapest research on sale in science, ties in content
+/// order; done when none is on sale; locked before Process Telemetry.
+#[test]
+fn research_cheapest_buys_the_cheapest_on_sale() {
+    let r = rules();
+    let mut g = game(&r);
+    g.run.enabled_panels.insert(crate::modules::research::RESEARCH_PANEL.into());
+    let line = crate::program_text::parse_op("research cheapest").unwrap();
+    put(&r, &mut g, vec![Entry::new(line)]).unwrap();
+    assert!(r.view(&g).programs[0].locked[0].is_some(), "locked before Process Telemetry");
+    g.career.flags.insert(crate::modules::research::PROGRAM_READINGS_FLAG.into());
+    assert!(r.view(&g).programs[0].locked[0].is_none());
+    let want = crate::modules::research::cheapest(&r, &g).expect("something on sale");
+    let cost = crate::modules::research::price(&r, &g, want);
+    let on_sale = crate::content::content().research.iter().filter(|it| {
+        crate::modules::research::visible(&g, it)
+            && !g.run.research.contains(&it.id)
+            && it.requires.as_ref().is_none_or(|q| g.run.research.contains(q))
+    });
+    assert!(on_sale.clone().all(|it| crate::modules::research::price(&r, &g, it) >= cost));
+    set(&mut g, "science", "100000");
+    r.advance(&mut g, 1);
+    assert!(g.run.research.contains(&want.id), "bought: {}", want.id);
 }

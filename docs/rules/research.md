@@ -99,9 +99,9 @@ count as bought from day 0 of every run while the project counts as completed ([
   (display only; no rule reads it; the web Cheats menu's toggle, on by default, offers them too).
   Process Telemetry (300 science, visible once quest 2.2 Artificial Cognition is completed,
   289; category *Program Analysis*; "Programs can read additional gauges.", none listed, as
-  gauges get added over time) sets `program_readings`: programs' `energy per day` and `days
-  since a purchase` readings open for good ([programs.md](programs.md); 278, Matt: program
-  unlocks last a lifetime). Electrochemistry is
+  gauges get added over time) sets `program_readings`: programs' researched readings and `research cheapest` open for
+  good ([programs-readings.md](programs-readings.md); 278, Matt: program unlocks last a
+  lifetime). Electrochemistry is
   an Industry Earth Tech row since 248 ([earth_tech.md](earth_tech.md)). The UI marks every
   career-flag item with the gold ∞ Kept chip.
 

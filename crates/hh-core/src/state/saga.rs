@@ -34,6 +34,9 @@ pub struct Saga {
     /// `research_repeat_cost_mult` discounts it).
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub researched_before: BTreeSet<String>,
+    /// The arrival waves beaten in any timeline (290: the wave achievements), never cleared.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub waves_beaten: BTreeSet<u32>,
     /// Each axis's highest rank in any timeline (283): never cleared, so an Ideologies
     /// milestone once reached stays revealed (the career's bests clear at a timeline's end).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -99,6 +102,10 @@ pub struct ArrivalBattle {
     /// Each wave fought, in order: what it started with and how it went (the view replays
     /// each from its start).
     pub fights: Vec<WaveFight>,
+    /// The waves beaten here for the first time in any timeline (290: its wave
+    /// achievements), for the timeline's summary.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub firsts: Vec<u32>,
 }
 
 /// One arrival wave fought: a battle of that one wave, on calendar day `day`.
@@ -183,11 +190,9 @@ pub struct Swarm {
     #[serde(default)]
     pub building: Vec<Keel>,
     /// Earth production (255, docs/rules/production.md): its ship points a year before level
-    /// multipliers as banked on calendar day `production_day`, and the growth rows' multiplier
-    /// in force since then.
+    /// multipliers as set on calendar day `production_day` (the timeline's first).
     pub production: Fx,
     pub production_day: u64,
-    pub production_growth: Fx,
     /// Earth's warships, in the order they joined (the fleet is cumulative).
     pub ships: Vec<Warship>,
 }
@@ -313,6 +318,9 @@ pub struct TimelineEnd {
     /// Its runs, gaps, chart samples and milestones (243, display only).
     #[serde(default)]
     pub chronicle: Chronicle,
+    /// The wave achievements it earned (290: waves beaten for the first time), display only.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub wave_achievements: Vec<u32>,
 }
 
 /// A moment on a timeline's run bar (243): a calendar day, or in timeline 1's Act 1 (no

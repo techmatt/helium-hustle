@@ -12,17 +12,14 @@ placeholder.** The screen: [../ui/space.md](../ui/space.md).
 its first day. Each day Earth banks `K × fill / days_per_year` ship points, `fill` the alert
 level over `concern_max`.
 **Shipyard output** `K` (Matt, 255; `scouts::points_per_year`) is its own curve by the calendar,
-not Earth Tech's points: `K = (production_base + Σ production_growth × G × years) × L`, the sum
-over the stretches since 2100 (calendar day 0), `G` the growth multiplier in force through
-each (`earth_production_growth_mult`; no content source since 271, so `G` is 1) and
-`L` the level multiplier (`earth_production_mult`: Total Mobilization, the
-Industry track's lever, **shipments**, below, a Cortex talent) applied at once.
-The state keeps the figure banked on the day `G` last changed (`Swarm::production`, `production_day`, `production_growth`): a
-timeline starts it at its first day's `production_base + production_growth × years`, and each
-calendar day (the gap's too), before production, a changed `G` banks the stretch at the old
-one and runs the new from that day, so a change in `G` changes the slope, never the
-figure. The Space screen shows the output `K × fill`, and in its dropdown the base, the
-years' growth, the growth a year now, and the level multiplier's sources, each a line.
+not Earth Tech's points: `K = (production_base + production_growth × years) × L`, `years`
+the calendar years since 2100 (calendar day 0), and `L` the level multiplier
+(`earth_production_mult`: Total Mobilization, the Industry track's lever, **shipments**,
+below, a Cortex talent) applied at once. The state keeps the figure set on the timeline's first
+day (`Swarm::production`, `production_day`) and adds `production_growth` a year from there
+(`scouts::production_before_levels`). The Space screen shows the output `K × fill`, and in its
+dropdown the base, the years' growth, the growth a year now, and the level multiplier's
+sources, each a line.
 **Shipments raise shipyard output** (Matt, Dec 5; 270; `scouts::launch_factor`): one of `L`'s
 sources is `1 + launch_bonus_max × N / (N + launch_bonus_half)`, `N` the timeline's launches
 (`Timeline::launches`), each weighted by how full its pad was (cargo over a full pad's, at most

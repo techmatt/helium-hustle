@@ -129,8 +129,14 @@ The rules as implemented: [rules/programs.md](../rules/programs.md).
   reading's number box has a % / amount unit toggle, no new entries; Energy per day and Days
   since a purchase are research-unlocked (Process Telemetry, 062's pick; Matt, 2026-12-07;
   289: shown once quest 2.2 completes, and its text lists no gauge, as gauges get added over
-  time: the program editor's instruction list names what exists); no building counts
-  yet. The golden game runs a short condition program, pinning the interpreter, from the
+  time: the program editor's instruction list names what exists). **A draft set (Matt,
+  Dec 7; 290)** joins them under Process Telemetry: every resource's day's rate, building
+  counts, run day, year, years to the arrival, alert level, ideology ranks, demand (once
+  shown) and speculators, plus `research cheapest`
+  ([rules/programs-readings.md](../rules/programs-readings.md)). *(defaults, 290)* Years to
+  the arrival is fractional calendar years, 0 once arrived, nothing before the calendar
+  exists; "on sale" is shown, not bought, prerequisite held; cheapest by science alone, an
+  item with other costs counting only when all of them can be paid. The golden game runs a short condition program, pinning the interpreter, from the
   `golden_start` scenario with `if` open (049_1). *Defaults (040):* `free processors` is
   granted by active buildings less assigned (what `assign processors ... all` would add);
   `idle pads` is pads with no cargo (a cooling pad counts, and a No-cargo pad, 069).

@@ -328,6 +328,18 @@ pub fn fingerprint(state_json: &str) -> Result<String, JsValue> {
     Ok(load(state_json)?.1.fingerprint())
 }
 
+/// An autosave from another rules revision or config, tried on this build's config (290,
+/// Matt's *Saves* ruling): the state as it is, `config_json`'s config in place of its own.
+/// Throws when the engine can't load the result (then the page sets the save aside).
+#[wasm_bindgen]
+pub fn rebase_config(state_json: &str, config_json: &str) -> Result<String, JsValue> {
+    let mut g = GameState::from_json(state_json).map_err(err)?;
+    g.config = std::sync::Arc::new(config(config_json)?);
+    let r = rules_for(&g)?;
+    r.check_state(&g).map_err(err)?;
+    Ok(hand_out(g))
+}
+
 /// The state's config hash (what a save is tagged with).
 #[wasm_bindgen]
 pub fn config_hash(state_json: &str) -> Result<String, JsValue> {

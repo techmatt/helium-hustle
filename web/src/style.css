@@ -564,17 +564,6 @@ ul.plain {
   padding: 0;
   overflow: hidden;
 }
-.takeover-buttons {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 8px 0 0;
-}
-.takeover-button.active {
-  background: var(--sel-bg);
-  border-color: var(--accent);
-  color: var(--sel-text);
-}
 
 /* ---- the program text editor (TextEditor.tsx): program tabs and Apply, a status line,
    then three columns sharing one line height and the text area's vertical scroll: status

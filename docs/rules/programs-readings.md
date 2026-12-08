@@ -1,0 +1,58 @@
+# Programs: conditions and readings
+
+Split from [programs.md](programs.md) (lines, steps, `if`, verbs, actions); the text forms
+are in [programs-text.md](programs-text.md).
+
+**Conditions.** `<reading> <cmp> <number>`, or two such clauses joined by one `and` or `or`
+(`state::Condition`: `first`, `rest`). `cmp` is `gt`, `lt`, `ge` or `le`, written `>`, `<`,
+`>=`, `<=` (no words); the right side is always a number (`value`, an `Fx`) in the
+reading's unit. A clause whose reading reads nothing (a cap of 0, a researched reading not
+open, a calendar reading before the calendar) is false. One reading per thing
+(`state::Reading`, JSON `kind`; read by `interpreter::reading`):
+
+| Reading | Reads | Refused for |
+|---|---|---|
+| `percent` (`resource`) | Fill: `amount / cap × 100` (`amount` as below), past 100 over the cap. A capped resource or boredom (of its cap, boredom.md; Act 1 has none, so a boredom percent reads nothing until Act 2: the editor offers boredom's amount there). | an uncapped resource |
+| `amount` (`resource`) | What the day's clamp would leave (`economy::kept`): today's production at most to the cap. | land, processors |
+| `free_processors` | Processors active buildings grant that no program holds (`processors_free`): `> 0` exactly when `assign processors <tab> all` would add some. | |
+| `free_land` | Land not built on. | |
+| `idle_pads` | Pads with no cargo aboard (a cooling pad and a No-cargo pad count). | |
+
+**Researched readings** (Process Telemetry's; every row below): they read nothing until
+Process Telemetry ([research.md](research.md)) sets its career flag `program_readings` (278;
+it shows once quest 2.2 Artificial Cognition is completed, 289), then for good; an `if` using
+one before then is locked ([programs.md](programs.md), *Locked lines*). The set past Energy
+per day and Days since a purchase is a draft (290, [../rulings/programs.md](../rulings/programs.md)).
+
+| Reading | Reads | Refused for |
+|---|---|---|
+| `per_day` (`resource`) | The resource's day's rate of the last full day (`Run.day_net`, below); negative in a loss. Energy per day is one. | land, processors |
+| `days_since_purchase` | Days since this run last bought a building, land or research, by hand or by a program line (`Run.last_purchase`; none yet: the run's day). | |
+| `owned` (`building`) | That building's count owned. | an unknown building |
+| `run_day` | The run's day (0 on its first). | |
+| `year` | The calendar year (`timeline::year`); nothing before Act 2's calendar. | |
+| `years_to_arrival` | Calendar years to the swarm's arrival, a fraction (days ÷ `days_per_year`), 0 once it has come; nothing before the calendar. | |
+| `alert_level` | The alert level as a percent of its bar (`scouts::fill` × 100); nothing before the calendar. | |
+| `ideology_rank` (`axis`) | The axis's rank (`ideology::rank`), negative below 0. | an unknown axis |
+| `demand` (`good`) | The good's demand; nothing unless Market Awareness shows demand (`research::reveals_demand`). | a good not traded |
+| `speculators` | Speculators present (`attention::count`). | |
+
+A capped resource (and boredom) is one entry of the editor's list with a **unit toggle**: its
+number box reads `%` (`percent`) or an amount (`amount`), "Propellant < 20%" or "< 20".
+
+**On offer.** The view's `readings` (`view/programs.rs`) offer the open ones: visible
+resources only, idle pads once there is a pad; with Process Telemetry, a day's rate for each
+visible resource but land and processors, Days since a purchase, each unlocked building's
+count, Run day; Year, Years to the arrival and Alert level once there is a timeline; the
+ideology ranks once the Ideologies panel is open; demand once it is shown; Speculators once
+the Adversaries panel is open.
+
+**The day's rate** (`Run.day_net`, also the Resources panel's per-day number): production less
+demand, a brownout's unmet demand counted, before the cap's cut (`interpreter::note_day_net`).
+
+**`research cheapest`** (290, opened by Process Telemetry with the readings; locked before
+it): the `research` verb's target `cheapest` buys the cheapest research on sale now
+(`research::cheapest`): with the Research panel open, an item shown, not bought this run, its
+prerequisite held and its other costs (`also`) all on hand, the least science price first,
+content order breaking ties. It fails as `research <item>` does when the science is short,
+and is done when nothing is on sale.

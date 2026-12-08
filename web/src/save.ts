@@ -1,5 +1,7 @@
-// Autosave in localStorage, tagged with the rules revision and config hash. A save
-// from another revision or config is discarded, never migrated.
+// Autosave in localStorage, tagged with the rules revision and config hash. A save from
+// another revision or config is tried as it is, on this build's config (Matt, 290:
+// docs/rulings/engine.md, *Saves*); one the engine can't load is set aside (`hh.save.aside`,
+// the newest few, each exportable from Options), never deleted, and a new game starts.
 
 import type { LastRun, Scenario, Stamped } from './engine';
 import type { Speed } from './clock';
@@ -90,10 +92,11 @@ function storageRemove(key: string): void {
   } catch {}
 }
 
-/** A save, or why one was dropped (with its career's play log id, to close it). */
-type Loaded = { save: Save } | { discarded: string; careerId?: string } | null;
+/** A save (`older`: from another rules revision or config, to try on this one), or why
+ * one was dropped (with its career's play log id, to close it). */
+type Loaded = { save: Save; older?: string } | { discarded: string; careerId?: string } | null;
 
-/** The saved game, if it fits this engine and config; otherwise why it was dropped. */
+/** The saved game, and whether it is from another revision or config; or why it was dropped. */
 export function loadSave(revision: number, configHash: string): Loaded {
   const raw = storageGet(SAVE_KEY);
   if (raw === null) return null;
@@ -102,24 +105,71 @@ export function loadSave(revision: number, configHash: string): Loaded {
     save = JSON.parse(raw) as Save;
   } catch {}
   if (save === null || typeof save !== 'object' || typeof save.state !== 'string' || !Array.isArray(save.actions)) {
-    storageRemove(SAVE_KEY);
-    return { discarded: 'The saved game could not be read, so a new game started.' };
+    setAside(raw, 'unreadable');
+    return { discarded: 'The saved game could not be read; it was set aside (Options) and a new game started.' };
   }
-  if (save.revision !== revision) {
-    storageRemove(SAVE_KEY);
-    return {
-      discarded: `The saved game was from rules revision ${save.revision} (this is ${revision}), so a new game started.`,
-      careerId: save.careerId,
-    };
-  }
-  if (save.configHash !== configHash) {
-    storageRemove(SAVE_KEY);
-    return {
-      discarded: `The saved game used another config (${save.configHash}, this is ${configHash}), so a new game started.`,
-      careerId: save.careerId,
-    };
-  }
+  if (save.revision !== revision) return { save, older: `rules revision ${save.revision} (this is ${revision})` };
+  if (save.configHash !== configHash) return { save, older: `another config (${save.configHash}, this is ${configHash})` };
   return { save };
+}
+
+// ---- saves set aside (290: an autosave the engine can't load, kept to study) ----------
+
+const ASIDE_KEY = 'hh.save.aside';
+/** Saves set aside, newest first; older ones drop off. */
+export const MAX_ASIDE = 3;
+
+export interface Aside {
+  /** Wall-clock ms it was set aside, and why. */
+  at: number;
+  why: string;
+  /** The autosave's JSON as it was stored. */
+  raw: string;
+}
+
+export function listAside(): Aside[] {
+  try {
+    const v = JSON.parse(storageGet(ASIDE_KEY) ?? '[]') as Aside[];
+    return Array.isArray(v) ? v.filter((a) => a && typeof a.raw === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Moves the autosave `raw` into the set-aside list (the newest `MAX_ASIDE` kept, older
+ * ones dropped while storage is full) and clears the autosave. The autosave is cleared first
+ * so the copy needs no room for two; if even the new entry alone can't be stored, the
+ * autosave is put back and this returns false (nothing is lost; the caller says so). */
+export function setAside(raw: string, why: string): boolean {
+  const list = [{ at: Date.now(), why, raw }, ...listAside()].slice(0, MAX_ASIDE);
+  storageRemove(SAVE_KEY);
+  while (list.length > 0) {
+    try {
+      localStorage.setItem(ASIDE_KEY, JSON.stringify(list));
+      return true;
+    } catch {
+      list.pop();
+    }
+  }
+  try {
+    localStorage.setItem(SAVE_KEY, raw);
+  } catch {
+    // Nothing more to try: the raw text is the caller's to offer.
+  }
+  return false;
+}
+
+/** Downloads `text` as a file named `name` (a set-aside save's Export; a save storage
+ * couldn't hold). The object URL lives only for the click. */
+export function downloadText(text: string, name: string): void {
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
 /** Writes the save; on failure (storage full) returns why, so the page can say so. */
@@ -131,10 +181,6 @@ export function writeSave(save: Save): string | null {
     console.warn('autosave failed', e);
     return String(e);
   }
-}
-
-export function clearSave(): void {
-  storageRemove(SAVE_KEY);
 }
 
 // ---- named checkpoints (debug: the autoplayer's switch-off, 158) ----------------------

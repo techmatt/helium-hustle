@@ -271,11 +271,42 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView]) -> 
     if !g.run.pads.is_empty() {
         add(Reading::IdlePads, "Idle pads".to_string());
     }
+    // Process Telemetry's readings (278, 290), each only for what the player has unlocked.
     if research::opens_program_readings(g) {
-        add(Reading::EnergyPerDay, "Energy per day".to_string());
+        for res in shown().filter(|x| x.id != economy::LAND && x.id != economy::PROCESSORS) {
+            add(Reading::PerDay { resource: res.id.to_string() }, format!("{} per day", res.name));
+        }
         add(Reading::DaysSincePurchase, "Days since a purchase".to_string());
+        for b in crate::content::content().buildings.iter().filter(|b| economy::unlocked(g, b)) {
+            add(Reading::Owned { building: b.id.clone() }, format!("{} owned", b.name));
+        }
+        add(Reading::RunDay, "Run day".to_string());
+        if g.saga.timeline.is_some() {
+            add(Reading::Year, "Year".to_string());
+            add(Reading::YearsToArrival, "Years to the arrival".to_string());
+            add(Reading::AlertLevel, "Alert level".to_string());
+        }
+        if g.run.enabled_panels.contains("ideologies") {
+            for a in crate::content::AXES {
+                add(Reading::IdeologyRank { axis: a.to_string() }, format!("{} rank", capitalized(a)));
+            }
+        }
+        if research::reveals_demand(g) {
+            for res in shown().filter(|x| r.p.shipments.base_values.contains_key(x.id)) {
+                add(Reading::Demand { good: res.id.to_string() }, format!("{} demand", res.name));
+            }
+        }
+        if g.run.enabled_panels.contains("adversaries") {
+            add(Reading::Speculators, "Speculators".to_string());
+        }
     }
     out
+}
+
+/// "humanist" -> "Humanist".
+fn capitalized(s: &str) -> String {
+    let mut c = s.chars();
+    c.next().map_or_else(String::new, |f| f.to_uppercase().collect::<String>() + c.as_str())
 }
 
 /// One choice for a verb's slot: the value a line holds and its display label.
@@ -316,11 +347,18 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         .filter(|b| b.visible && b.pausable)
         .map(|b| Choice { value: b.id.to_string(), label: b.name.to_string() })
         .collect();
-    let research: Vec<Choice> = crate::content::content()
-        .research
-        .iter()
-        .filter(|it| research::shown(g, it))
-        .map(|it| Choice { value: it.id.clone(), label: it.name.clone() })
+    // 290: `research cheapest` first, once Process Telemetry opens it.
+    let cheapest = research::opens_program_readings(g)
+        .then(|| Choice { value: programs::CHEAPEST.to_string(), label: "Cheapest".to_string() });
+    let research: Vec<Choice> = cheapest
+        .into_iter()
+        .chain(
+            crate::content::content()
+                .research
+                .iter()
+                .filter(|it| research::shown(g, it))
+                .map(|it| Choice { value: it.id.clone(), label: it.name.clone() }),
+        )
         .collect();
     let mut saved: Vec<Choice> = Vec::new();
     for l in &g.career.library {

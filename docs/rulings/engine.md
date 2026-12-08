@@ -34,11 +34,13 @@ The engine rules that bind every item are in [CLAUDE.md](../../CLAUDE.md), *Engi
 
 ## Saves
 
-- **Saves (locked).** A localStorage autosave tagged with the rules revision and config hash,
-  discarded on a mismatch. Named scenario starts in the debug menu double as
-  sim starting states.
+- **Saves (locked; Matt, Dec 7, 290 rewrites it).** A localStorage autosave tagged with the
+  rules revision and config hash. An autosave from older rules is tried as it is, on the
+  current config, and kept if the engine loads it; one that doesn't load is set aside (the
+  last 3, exportable from Options), never deleted, and a new game starts with a one-line
+  notice. Named scenario starts in the debug menu double as sim starting states.
 - **Breaking changes.** No saves are live, so a rules change needs no caution: err on the side
   of breaking things, keep save handling minimal, and add no compatibility code for old saves
-  until the game is more stable.
+  (beyond the try-as-is above) until the game is more stable.
 - **Save migration (2026-11-21).** An easy migration is fine when it helps development;
   otherwise avoid it (technical debt). It matters once the game is released.

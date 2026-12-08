@@ -58,13 +58,21 @@ fn reading_text(r: &Reading) -> String {
         Reading::FreeProcessors => "free processors".to_string(),
         Reading::FreeLand => "free land".to_string(),
         Reading::IdlePads => "idle pads".to_string(),
-        Reading::EnergyPerDay => "energy per day".to_string(),
+        Reading::PerDay { resource } => format!("{} per day", name_of(resource)),
         Reading::DaysSincePurchase => "days since a purchase".to_string(),
+        Reading::Owned { building } => format!("{} owned", name_of(building)),
+        Reading::RunDay => "run day".to_string(),
+        Reading::Year => "year".to_string(),
+        Reading::YearsToArrival => "years to the arrival".to_string(),
+        Reading::AlertLevel => "alert level".to_string(),
+        Reading::IdeologyRank { axis } => format!("{axis} rank"),
+        Reading::Demand { good } => format!("{} demand", name_of(good)),
+        Reading::Speculators => "speculators".to_string(),
     }
 }
 
 fn clause_text(c: &Clause) -> String {
-    let pct = if matches!(c.reading, Reading::Percent { .. }) { "%" } else { "" };
+    let pct = if matches!(c.reading, Reading::Percent { .. } | Reading::AlertLevel) { "%" } else { "" };
     format!("{} {} {}{pct}", reading_text(&c.reading), c.cmp.symbol(), number(c.value))
 }
 
@@ -217,14 +225,38 @@ fn tab_words(words: &[&str]) -> Result<(u32, usize), String> {
     }
 }
 
-const COUNTED: [(&str, Reading); 6] = [
+const COUNTED: [(&str, Reading); 11] = [
     ("free processors", Reading::FreeProcessors),
     ("free land", Reading::FreeLand),
     ("idle pads", Reading::IdlePads),
-    ("energy per day", Reading::EnergyPerDay),
     ("days since a purchase", Reading::DaysSincePurchase),
     ("days since purchase", Reading::DaysSincePurchase),
+    ("run day", Reading::RunDay),
+    ("day", Reading::RunDay),
+    ("year", Reading::Year),
+    ("years to the arrival", Reading::YearsToArrival),
+    ("years to arrival", Reading::YearsToArrival),
+    ("speculators", Reading::Speculators),
 ];
+
+/// A reading named by a suffix or prefix (290): `<resource> per day`, `<building> owned`
+/// (or `owned <building>`), `<axis> rank`, `<good> demand`; `None` for none of these forms.
+fn named_reading(what: &str) -> Option<Result<Reading, String>> {
+    if let Some(res) = what.strip_suffix(" per day") {
+        return Some(resource(res).map(|resource| Reading::PerDay { resource }));
+    }
+    if let Some(b) = what.strip_suffix(" owned").or_else(|| what.strip_prefix("owned ")) {
+        return Some(building(b).map(|building| Reading::Owned { building }));
+    }
+    if let Some(a) = what.strip_suffix(" rank") {
+        let axis = crate::content::AXES.iter().find(|x| **x == norm(a));
+        return Some(axis.map(|x| Reading::IdeologyRank { axis: x.to_string() }).ok_or(format!("no ideology {a:?}")));
+    }
+    if let Some(good) = what.strip_suffix(" demand") {
+        return Some(resource(good).map(|good| Reading::Demand { good }));
+    }
+    None
+}
 
 /// One clause: `<reading> <op> <number>[%]`, `op` one of `>`, `<`, `>=`,
 /// `<=` (`≥` and `≤` read as the last two).
@@ -248,12 +280,19 @@ fn clause(words: &[&str]) -> Result<Clause, String> {
         raw.pop();
     }
     let value = Fx::parse(&raw).map_err(|_| format!("{raw:?} isn't a number"))?;
+    if what == "alert level" {
+        return Ok(Clause { reading: Reading::AlertLevel, cmp, value });
+    }
     let reading = match COUNTED.iter().find(|(w, _)| *w == what) {
         Some((w, _)) if pct => return Err(format!("{w} is a count, not a percent")),
         Some((_, r)) => r.clone(),
         None if what.is_empty() => return Err(format!("no reading before {}", words[at])),
-        None if pct => Reading::Percent { resource: resource(&what)? },
-        None => Reading::Amount { resource: resource(&what)? },
+        None => match named_reading(&what) {
+            Some(_) if pct => return Err(format!("{what} is not a percent")),
+            Some(r) => r?,
+            None if pct => Reading::Percent { resource: resource(&what)? },
+            None => Reading::Amount { resource: resource(&what)? },
+        },
     };
     Ok(Clause { reading, cmp, value })
 }
@@ -400,6 +439,9 @@ pub fn parse_op(line: &str) -> Result<Op, String> {
             let (b, a) = tail_amount(rest);
             let verb = if *v == "pause" { Verb::Pause } else { Verb::Resume };
             act(verb, Some(building(&b.join(" "))?), None, a)
+        }
+        ["research", "cheapest"] => {
+            act(Verb::Research, Some(crate::modules::programs::CHEAPEST.to_string()), None, None)
         }
         ["research", rest @ ..] => {
             let item = lookup(content().research.iter().map(|x| (&x.id, &x.name)), &rest.join(" "));
@@ -611,7 +653,10 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
 
     let mut rp: Vec<_> = targets(Verb::Research)
         .iter()
-        .map(|t| item(act(Verb::Research, Some(t), None, None), Some(format!("research:{t}"))))
+        .map(|t| {
+            let card = (t.as_str() != crate::modules::programs::CHEAPEST).then(|| format!("research:{t}"));
+            item(act(Verb::Research, Some(t), None, None), card)
+        })
         .collect();
     if v.verbs.iter().any(|x| x.verb == Verb::Fund) {
         rp.extend(

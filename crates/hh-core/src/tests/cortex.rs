@@ -2,11 +2,21 @@
 //! removing and switching talents, Theorems, loadout setups, and what a retirement keeps
 //! and a fall wipes and passes down.
 
-use super::{f, rules, set};
+use super::{f, set};
 use crate::action::Action;
 use crate::modules::{cortex, timeline};
-use crate::state::Entry;
+use crate::state::{CortexSetup, Entry};
 use crate::GameState;
+
+/// The curve these tests count Insight on (a = 10, the baseline's before 290) and no unlock
+/// point, so each count is the Insight's alone; the baseline's own numbers are tested below.
+fn rules() -> crate::Rules {
+    let cfg = super::baseline_with(&[
+        ("cortex", "point_base", serde_json::json!("10")),
+        ("cortex", "unlock_points", serde_json::json!(0)),
+    ]);
+    crate::Rules::new(&cfg).unwrap()
+}
 
 fn open(r: &crate::Rules) -> GameState {
     let mut g = r.new_game(7);
@@ -132,15 +142,15 @@ fn a_loadout_holds_a_setup_with_free_respec() {
     r.apply(&mut g, &Action::SaveCortex { loadout: 0 }).unwrap();
     r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: Some(0), name: "b".into() }).unwrap();
     assert_eq!(g.career.library[0].cortex.as_ref(), Some(&saved), "saving the program over it keeps the setup");
+    assert_eq!(saved.order, ["serenity-cap", "serenity-humanist"], "in the order taken");
     r.apply(&mut g, &Action::CortexRespec).unwrap();
     add(&r, &mut g, "logic-root", None).unwrap();
     r.apply(&mut g, &Action::LoadCortex { loadout: 0 }).unwrap();
-    assert_eq!(cortex::target(&g), &saved, "loading queues the setup");
-    set(&mut g, cortex::INSIGHT, "10");
-    assert!(
-        r.apply(&mut g, &Action::LoadCortex { loadout: 0 }).is_err() || cortex::spent(&saved) <= 1,
-        "a setup past the points held is refused"
-    );
+    assert_eq!(cortex::target(&g).ranks, saved.ranks, "loading makes the setup the build");
+    assert_eq!(g.career.cortex_auto.as_deref(), Some(&saved.order[..]), "and its list the plan");
+    // 290: never refused for too few points.
+    set(&mut g, cortex::INSIGHT, "0");
+    assert!(r.apply(&mut g, &Action::LoadCortex { loadout: 0 }).is_ok());
 }
 
 #[test]
@@ -224,7 +234,7 @@ fn a_queued_addition_starts_once_a_point_frees() {
     assert_eq!(v.nodes.iter().find(|n| n.id == "logic-root").unwrap().pending, None);
 }
 
-/// A respec's (or a loaded setup's) build waits whole for the retirement, free points or not.
+/// A respec's build waits whole for the retirement, free points or not.
 #[test]
 fn a_respec_build_waits_whole_for_the_retirement() {
     let r = rules();
@@ -263,4 +273,135 @@ fn start_of_run_talents_pay_once_a_run_and_a_readd_cancels_a_removal() {
     let v = r.view(&g).cortex.unwrap();
     let e = v.nodes.iter().find(|n| n.id == "logistics-head").unwrap().effect.as_ref().unwrap();
     assert!(e.text.contains("Each run starts"), "{}", e.text);
+}
+
+/// The baseline's curve (Matt, Dec 7; 290): the first point costs 2,000 Insight, and
+/// Artificial Cognition's first completion (the Cortex's unlock flag) gives one point for
+/// good, so the Cortex opens with something to spend (the nav tile's green dot).
+#[test]
+fn the_unlock_gives_a_point_and_points_come_slowly() {
+    let r = super::rules();
+    assert_eq!(cortex::point_cost(&r, 0), f("2000"));
+    let mut g = r.new_game(7);
+    assert_eq!(cortex::points(&r, &g).earned, 0);
+    g.career.flags.insert(cortex::UNLOCK_FLAG.into());
+    assert_eq!(cortex::points(&r, &g).earned, 1, "the unlock's point, no Insight yet");
+    let v = r.view(&g).cortex.unwrap();
+    assert_eq!((v.points, v.bonus_points, v.free), (1, 1, 1));
+    assert!(v.spendable, "an open talent could take it: the green dot");
+    add(&r, &mut g, "logic-root", None).unwrap();
+    assert!(!r.view(&g).cortex.unwrap().spendable, "spent: no dot");
+    set(&mut g, cortex::INSIGHT, "2000");
+    assert_eq!(cortex::points(&r, &g).earned, 2);
+    assert!(r.view(&g).cortex.unwrap().spendable);
+}
+
+/// 290: a setup keeps the order its talents were taken in; a removal drops its entry and a
+/// switch of a split's part changes its entry in place. One saved before 290 (no order) gets
+/// one from the tree, core outward.
+#[test]
+fn a_setup_keeps_its_order() {
+    let r = rules();
+    let mut g = open(&r);
+    set(&mut g, cortex::INSIGHT, "100");
+    for n in ["logic-root", "logic-research", "logic-rational"] {
+        add(&r, &mut g, n, None).unwrap();
+    }
+    add(&r, &mut g, "logic-introspect", Some(1)).unwrap();
+    assert_eq!(g.career.cortex.order, ["logic-root", "logic-research", "logic-rational", "logic-introspect#1"]);
+    // A switch of part waits for the retirement; its entry changes in place in the build.
+    add(&r, &mut g, "logic-introspect", Some(0)).unwrap();
+    assert_eq!(cortex::target(&g).order[3], "logic-introspect#0");
+    r.apply(&mut g, &Action::CortexRemove { node: "logic-research".into() }).unwrap();
+    assert_eq!(cortex::target(&g).order, ["logic-root", "logic-rational", "logic-introspect#0"]);
+    let old = CortexSetup {
+        ranks: [("logic-rational".to_string(), 1), ("logic-root".to_string(), 1)].into(),
+        ..Default::default()
+    };
+    assert_eq!(cortex::order_of(&old), ["logic-root", "logic-rational"], "from the tree, core outward");
+}
+
+/// Matt (Dec 7; 290): a loaded loadout bigger than the points held takes what it can in its
+/// saved order, then each new point goes to the list's first entry that can be taken (one
+/// skipped for want of its prerequisite tried again each time), through retirements.
+#[test]
+fn a_loaded_list_fills_in_order_as_points_come() {
+    let r = rules();
+    let mut g = open(&r);
+    r.apply(&mut g, &Action::SetProgram { program: 0, entries: vec![Entry::command("idle", 1)] }).unwrap();
+    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "build".into() }).unwrap();
+    // A list whose first entry needs the second: skipped, then taken once it can be.
+    g.career.library[0].cortex = Some(CortexSetup {
+        order: ["logic-rational", "logic-root", "logic-research", "logic-introspect#1"].map(String::from).to_vec(),
+        ..Default::default()
+    });
+    set(&mut g, cortex::INSIGHT, "10");
+    r.apply(&mut g, &Action::LoadCortex { loadout: 0 }).unwrap();
+    assert_eq!(g.career.cortex.order, ["logic-root"], "one point: the first entry it can take");
+    set(&mut g, cortex::INSIGHT, "21.5");
+    r.advance(&mut g, 1);
+    assert_eq!(g.career.cortex.order, ["logic-root", "logic-rational"], "the skipped entry, tried again");
+    let v = r.view(&g).cortex.unwrap();
+    let auto = v.auto.unwrap();
+    assert_eq!(auto.waiting, 2);
+    assert!(!v.spendable);
+    // The plan lasts through a retirement; the next points keep coming in order.
+    retire(&r, &mut g);
+    set(&mut g, cortex::INSIGHT, "50");
+    r.advance(&mut g, 1);
+    assert_eq!(g.career.cortex.order, ["logic-root", "logic-rational", "logic-research", "logic-introspect#1"]);
+    assert_eq!(g.career.cortex.picks.get("logic-introspect"), Some(&1));
+    // The list run out, a point stays unspent: the dot shows.
+    set(&mut g, cortex::INSIGHT, "70");
+    r.advance(&mut g, 1);
+    assert!(r.view(&g).cortex.unwrap().spendable);
+    // Saving writes the whole list; a respec ends the auto-spending.
+    r.apply(&mut g, &Action::SaveCortex { loadout: 0 }).unwrap();
+    assert_eq!(g.career.library[0].cortex.as_ref().unwrap().order.len(), 4);
+    r.apply(&mut g, &Action::CortexRespec).unwrap();
+    assert_eq!(g.career.cortex_auto, None);
+}
+
+/// While a list is loaded, a hand take goes on the end of it and a removal drops its entry
+/// (290's defaults).
+#[test]
+fn a_hand_take_appends_to_the_loaded_list() {
+    let r = rules();
+    let mut g = open(&r);
+    r.apply(&mut g, &Action::SetProgram { program: 0, entries: vec![Entry::command("idle", 1)] }).unwrap();
+    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "build".into() }).unwrap();
+    g.career.library[0].cortex = Some(CortexSetup {
+        order: ["logic-root", "logic-rational", "logic-research"].map(String::from).to_vec(),
+        ..Default::default()
+    });
+    set(&mut g, cortex::INSIGHT, "10");
+    r.apply(&mut g, &Action::LoadCortex { loadout: 0 }).unwrap();
+    set(&mut g, cortex::INSIGHT, "21.5");
+    add(&r, &mut g, "logistics-head", None).unwrap();
+    let list = |g: &GameState| g.career.cortex_auto.clone().unwrap();
+    assert_eq!(list(&g), ["logic-root", "logic-rational", "logic-research", "logistics-head"]);
+    assert_eq!(cortex::target(&g).order, ["logic-root", "logistics-head"]);
+    r.apply(&mut g, &Action::CortexRemove { node: "logistics-head".into() }).unwrap();
+    assert_eq!(list(&g), ["logic-root", "logic-rational", "logic-research"]);
+    // The freed point goes to the list's next entry.
+    assert_eq!(cortex::target(&g).order, ["logic-root", "logic-rational"]);
+}
+
+/// Loading a different build mid-run fills open slots now and swaps the rest at the
+/// retirement (removals still wait, 224).
+#[test]
+fn loading_a_different_build_swaps_at_the_retirement() {
+    let r = rules();
+    let mut g = open(&r);
+    set(&mut g, cortex::INSIGHT, "10");
+    add(&r, &mut g, "logistics-head", None).unwrap();
+    r.apply(&mut g, &Action::SetProgram { program: 0, entries: vec![Entry::command("idle", 1)] }).unwrap();
+    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "b".into() }).unwrap();
+    g.career.library[0].cortex =
+        Some(CortexSetup { order: vec!["logic-root".into(), "logic-rational".into()], ..Default::default() });
+    r.apply(&mut g, &Action::LoadCortex { loadout: 0 }).unwrap();
+    assert_eq!(g.career.cortex.order, ["logistics-head"], "no point free now: the swap waits");
+    assert_eq!(cortex::target(&g).order, ["logic-root"]);
+    retire(&r, &mut g);
+    assert_eq!(g.career.cortex.order, ["logic-root"]);
 }

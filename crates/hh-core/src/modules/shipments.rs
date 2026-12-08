@@ -396,6 +396,18 @@ pub fn set_driver_good(r: &Rules, g: &mut GameState, good: Option<&str>) -> Resu
     Ok(())
 }
 
+/// The last Mass Driver segment sold (290): the cargo aboard returns to its good's stockpile,
+/// past the cap if need be, as a change of good does.
+pub fn driver_sold(g: &mut GameState) {
+    if g.owned(MASS_DRIVER) > 0 {
+        return;
+    }
+    let cargo = std::mem::take(&mut g.run.driver.cargo);
+    if let (Some(good), true) = (g.run.driver.good.clone(), cargo > Fx::ZERO) {
+        g.add(&good, cargo);
+    }
+}
+
 /// A player's manual launch: works on a paused pad, needs only some cargo.
 pub fn launch_action(r: &Rules, g: &mut GameState, pad: u32) -> Result<(), String> {
     let i = pad as usize;

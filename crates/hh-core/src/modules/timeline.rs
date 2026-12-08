@@ -273,6 +273,7 @@ fn timeline_end(r: &Rules, g: &GameState, outcome: &str) -> TimelineEnd {
         insight: g.amount(super::cortex::INSIGHT),
         launches: t.launches,
         chronicle: t.chronicle.clone(),
+        wave_achievements: t.battle.firsts.clone(),
     }
 }
 
@@ -335,6 +336,7 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
         act1: Default::default(),
         cortex_plan: None,
         cortex_plan_waits: false,
+        cortex_auto: None,
     };
     super::research::timeline_reset(g);
     start_timeline(r, g, number + 1, super_timeline);

@@ -102,8 +102,16 @@ impl Reading {
             Reading::FreeProcessors => "free processors".to_string(),
             Reading::FreeLand => "free land".to_string(),
             Reading::IdlePads => "idle pads".to_string(),
-            Reading::EnergyPerDay => "energy per day".to_string(),
+            Reading::PerDay { resource } => format!("{resource} per day"),
             Reading::DaysSincePurchase => "days since a purchase".to_string(),
+            Reading::Owned { building } => format!("{building} owned"),
+            Reading::RunDay => "run day".to_string(),
+            Reading::Year => "year".to_string(),
+            Reading::YearsToArrival => "years to the arrival".to_string(),
+            Reading::AlertLevel => "alert level %".to_string(),
+            Reading::IdeologyRank { axis } => format!("{axis} rank"),
+            Reading::Demand { good } => format!("{good} demand"),
+            Reading::Speculators => "speculators".to_string(),
         }
     }
 }
@@ -257,7 +265,7 @@ impl Cmp {
     }
 }
 
-/// What a condition reads (docs/rules/programs.md, *Conditions*): one
+/// What a condition reads (docs/rules/programs-readings.md): one
 /// reading per thing.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
@@ -276,18 +284,43 @@ pub enum Reading {
     FreeLand,
     /// Pads with no cargo aboard (a cooling pad and a No-cargo pad count).
     IdlePads,
-    /// Energy's last full day's rate (`Run.day_net`): production less demand,
-    /// a brownout's unmet demand counted. Researched (`program_readings`).
-    EnergyPerDay,
+    /// A resource's last full day's rate (`Run.day_net`): production less demand,
+    /// a brownout's unmet demand counted (Energy per day is one, 290). Researched
+    /// (`program_readings`), as every reading below is.
+    PerDay { resource: String },
     /// Days since this run's last purchase of a building, land or research
-    /// (`Run.last_purchase`; none yet: the run's day). Researched.
+    /// (`Run.last_purchase`; none yet: the run's day).
     DaysSincePurchase,
+    /// The number owned of a building (290).
+    Owned { building: String },
+    /// The run's day (0 on its first).
+    RunDay,
+    /// The calendar year (nothing before Act 2's calendar).
+    Year,
+    /// Calendar years to the swarm's arrival, a fraction, 0 once it has come (nothing
+    /// before Act 2's calendar).
+    YearsToArrival,
+    /// The alert level as a percent of its bar (nothing before Act 2's calendar).
+    AlertLevel,
+    /// An ideology axis's rank.
+    IdeologyRank { axis: String },
+    /// A traded good's demand (nothing unless Market Awareness shows it).
+    Demand { good: String },
+    /// The speculators present.
+    Speculators,
 }
 
 impl Reading {
     /// Opened by research (`program_readings`), not offered before it.
     pub fn researched(&self) -> bool {
-        matches!(self, Reading::EnergyPerDay | Reading::DaysSincePurchase)
+        !matches!(
+            self,
+            Reading::Amount { .. }
+                | Reading::Percent { .. }
+                | Reading::FreeProcessors
+                | Reading::FreeLand
+                | Reading::IdlePads
+        )
     }
 }
 

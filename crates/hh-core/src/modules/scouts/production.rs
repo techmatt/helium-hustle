@@ -11,23 +11,11 @@ pub(super) fn years(r: &Rules, day: u64) -> Fx {
 }
 
 /// Earth production a year on calendar day `day` before its level multipliers (255): the
-/// figure banked on `sw.production_day`, plus `production_growth` times the growth multiplier in
-/// force since then, a year. So, piecewise, `production_base + Σ production_growth × growth
-/// multiplier × years in each stretch`.
+/// figure set on the timeline's first day (`sw.production_day`), plus `production_growth` a
+/// year since then.
 pub fn production_before_levels(r: &Rules, sw: &Swarm, day: u64) -> Fx {
     let since = years(r, day.saturating_sub(sw.production_day));
-    sw.production.saturating_add(r.p.scouts.production_growth * sw.production_growth * since)
-}
-
-/// Growth rows (255): when `earth_production_growth_mult` (`growth`, the product of those
-/// held) differs from the multiplier in force, Earth production up to day `d` is banked and
-/// the new multiplier runs from `d`. No jump: only the growth from `d` on changes.
-pub(super) fn sync_growth(r: &Rules, sw: &mut Swarm, growth: Fx, d: u64) {
-    if growth != sw.production_growth {
-        sw.production = production_before_levels(r, sw, d);
-        sw.production_day = d;
-        sw.production_growth = growth;
-    }
+    sw.production.saturating_add(r.p.scouts.production_growth * since)
 }
 
 /// The terms of Earth production a year on day `day` before its level multipliers: the base

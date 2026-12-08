@@ -188,11 +188,25 @@ export type Cmp = 'lt' | 'gt' | 'le' | 'ge';
 
 /** What a condition reads (hh-core `state::Reading`): one reading per thing. `amount`
  * for the uncapped resources (credits, science), `percent` for a capped resource's fill
- * or boredom's, or its `amount` (the editor's unit toggle). `energy_per_day` and
- * `days_since_purchase` open with research (`program_readings`). */
+ * or boredom's, or its `amount` (the editor's unit toggle). Every reading past
+ * `idle_pads` opens with research (`program_readings`, Process Telemetry; 290). */
 export type Reading =
-  | { kind: 'amount' | 'percent'; resource: string }
-  | { kind: 'free_processors' | 'free_land' | 'idle_pads' | 'energy_per_day' | 'days_since_purchase' };
+  | { kind: 'amount' | 'percent' | 'per_day'; resource: string }
+  | { kind: 'owned'; building: string }
+  | { kind: 'ideology_rank'; axis: string }
+  | { kind: 'demand'; good: string }
+  | {
+      kind:
+        | 'free_processors'
+        | 'free_land'
+        | 'idle_pads'
+        | 'days_since_purchase'
+        | 'run_day'
+        | 'year'
+        | 'years_to_arrival'
+        | 'alert_level'
+        | 'speculators';
+    };
 
 /** `<reading> <cmp> <value>`: the right side is always a number. */
 export interface Clause {
@@ -690,6 +704,19 @@ export interface AchievementsView {
   reveal_after: number;
   /** Auto-research is unlocked: research cards show its flag. */
   auto_research: boolean;
+  /** The wave achievements (290), apart from the grid; known once the arrival was seen. */
+  waves: WaveAchievementView[];
+  waves_known: boolean;
+}
+
+export interface WaveAchievementView {
+  id: string;
+  wave: number;
+  name: string;
+  description: string;
+  earned: boolean;
+  placeholder: boolean;
+  lines: EffectGroup[];
 }
 
 export interface RunStats {
@@ -779,6 +806,8 @@ export interface ScoutGone {
 /** A past timeline (hh-core `state::TimelineEnd`). */
 export interface TimelineEnd {
   number: number;
+  /** The waves it beat for the first time in any timeline (290: its wave achievements). */
+  wave_achievements?: number[];
   /** The calendar day it ended on, and its year. */
   days: number;
   year: number;
@@ -1083,6 +1112,12 @@ export interface CortexView {
   free_now: number;
   /** A build is queued for the next retirement (224). */
   pending: boolean;
+  /** Of `points`, those Artificial Cognition's first completion gives (290). */
+  bonus_points: number;
+  /** A free point some open talent could take: the nav tile's green dot (290). */
+  spendable: boolean;
+  /** A loaded loadout's list is the plan (290): entries not yet taken, the next one's name. */
+  auto: { waiting: number; next: string | null } | null;
   next_cost: Fx;
   next_progress: Fx;
   to_next: Fx;
@@ -1308,6 +1343,8 @@ export const engine = {
   /** Every panel's intro and help line (content/panels.json, display only). */
   panelTexts: (): PanelTextRow[] => JSON.parse(wasm.panel_texts()),
   newGame: (config: string, seed: string, scenario = ''): string => wasm.new_game(config, seed, scenario),
+  /** An older autosave's state on this build's config (290); throws when it can't load. */
+  rebaseConfig: (state: string, config: string): string => wasm.rebase_config(state, config),
   /** Plays up to `ticks` days, stopping after a tick that retired the run, changed the
    * active quest, ended the timeline, fought a wave or brought a big beat (`beat`); also returns the program lines run over those ticks. `stopped`: it
    * stopped early; `ran`: the ticks it ran. */
@@ -1462,8 +1499,6 @@ export interface SwarmView {
    * level multiplier and its sources. */
   production_parts: Part[];
   production_growth_per_year: Fx;
-  production_growth_mult: Fx;
-  production_growth_parts: Part[];
   production_mult: Fx;
   production_mult_parts: Part[];
   /** Ships under construction (250), oldest keel first, and the days each open type takes (255). */

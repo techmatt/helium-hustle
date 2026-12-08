@@ -525,10 +525,15 @@ pub struct Career {
     /// queued (it equals the active setup).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cortex_plan: Option<CortexSetup>,
-    /// The queued build came from a respec or a loaded setup: it waits whole for the
+    /// The queued build came from a respec: it waits whole for the
     /// retirement (nothing in it starts early: `cortex::promote`).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub cortex_plan_waits: bool,
+    /// A loaded loadout's ordered list (290, `load_cortex`): each new talent point or Axiom
+    /// goes to its first entry that can be taken (`cortex::fill`). Kept across retirements,
+    /// cleared by a fall or a respec; absent while the player places points.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cortex_auto: Option<Vec<String>>,
 }
 
 /// A Cortex setup: each node's ranks, each owned split socket's picked part, the Grand
@@ -542,6 +547,11 @@ pub struct CortexSetup {
     pub picks: BTreeMap<String, u32>,
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub theorems: BTreeSet<String>,
+    /// The order the talents were taken (290): one entry per rank (`node`, a split's
+    /// `node#part`) and per Grand Theorem (its id). A setup saved before 290 has none and
+    /// gets one from the tree (`cortex::order_of`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub order: Vec<String>,
 }
 
 impl CortexSetup {

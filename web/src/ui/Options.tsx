@@ -31,6 +31,7 @@ import {
 import { PanelLine, Section } from './common';
 import { openBattle } from './views';
 import { AutoplaySettings, Checkpoints } from './Autoplay';
+import { downloadText, listAside, MAX_ASIDE } from '../save';
 import { overrideText, savedCheckpoints, type SavedCheckpoint } from '../checkpoints';
 
 export function Options({ s }: { s: Store }) {
@@ -181,6 +182,7 @@ function Debug({ s }: { s: Store }) {
         {v.cheated ? ' · CHEATED' : ''}
         {v.accelerated ? ' · ACCELERATED' : ''}
       </p>
+      <AsideSaves />
       <label>
         <input
           type="checkbox"
@@ -222,6 +224,28 @@ function Debug({ s }: { s: Store }) {
         </div>
       )}
     </Section>
+  );
+}
+
+/** Saves set aside (290): autosaves this build couldn't load, kept to study (Matt's programs
+ * above all); each exports as its JSON file. */
+function AsideSaves() {
+  const list = listAside();
+  if (list.length === 0) return null;
+  return (
+    <div class="muted small" data-testid="aside-saves">
+      Saves set aside (the newest {MAX_ASIDE}):
+      <ul>
+        {list.map((a) => (
+          <li key={a.at}>
+            {new Date(a.at).toLocaleString()}: {a.why}{' '}
+            <button type="button" class="tiny" onClick={() => downloadText(a.raw, `helium-hustle-save-${a.at}.json`)}>
+              Export
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

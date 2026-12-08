@@ -178,6 +178,8 @@ pub fn new_run(r: &Rules, g: &mut GameState) {
     super::ideology::carry_in(g);
     let credits = starting_credits(r, g);
     g.add(CREDITS, credits);
+    // 290: wave 1's achievement, a later timeline's first run (granted, not earned).
+    g.add(CREDITS, super::achievements::first_run_credits(g));
     for (b, n) in super::projects::starting_bonus(g) {
         super::economy::grant_bonus(g, &b, n);
     }
@@ -193,6 +195,8 @@ pub fn new_run(r: &Rules, g: &mut GameState) {
     g.run.boredom_phase = super::boredom::phase(r, 0);
     super::timeline::run_start(r, g);
     super::cortex::run_start(g);
+    // 290: a loaded list takes the points the retirement's removals freed.
+    super::cortex::promote(r, g);
     crate::chronicle::run_start(r, g);
 }
 

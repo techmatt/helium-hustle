@@ -360,6 +360,18 @@ impl Content {
                 AchievementReward::AutoResearch => {}
             }
         }
+        // 290: one wave achievement a wave, 1 up, in order.
+        for (i, w) in self.wave_achievements.iter().enumerate() {
+            let at = format!("wave achievement {:?}", w.id);
+            need(w.wave == i as u32 + 1, format!("{at}: waves go 1, 2, 3 in order"));
+            match &w.reward {
+                WaveReward::Modifier { key, value } => {
+                    need(modifier(key) && *value > Fx::ZERO, format!("{at}: unknown modifier or a value not above 0"))
+                }
+                WaveReward::FirstRunCredits { amount } => need(*amount > Fx::ZERO, format!("{at}: no credits")),
+                WaveReward::OpensAct3 => {}
+            }
+        }
         // Every flag a building or project waits on is set by something.
         let mut set: BTreeSet<&str> = self.commands.iter().filter_map(|c| c.sets_flag.as_deref()).collect();
         for p in &self.projects {

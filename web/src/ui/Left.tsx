@@ -13,7 +13,6 @@ import { Chip, NavIcon } from './icons';
 import { navSlots } from './navSlots';
 import { padState, padsShortOfFuel, shortOfFuelText } from './padState';
 import { FIRST_GROUP } from './resourceOrder';
-import { TakeoverButtons, type Takeover } from './Takeover';
 
 /** The Resources panel's two groups: `FIRST_GROUP` (resourceOrder.ts, the order every card's
  * resource list follows), then every other resource in the engine's order. */
@@ -31,17 +30,11 @@ export function Left({
   s,
   panel,
   open,
-  takeovers,
-  takeover,
-  toggleTakeover,
 }: {
   s: Store;
-  /** The panel shown, or null while a takeover covers it. */
+  /** The panel shown (a tile's takeover, while open), or null while another takeover covers it. */
   panel: string | null;
   open: (id: string) => void;
-  takeovers: Takeover[];
-  takeover: string | null;
-  toggleTakeover: (id: string) => void;
 }) {
   const v = s.view;
   // One layout all game (109): two columns, the open tiles packed in content order, no blank
@@ -97,10 +90,12 @@ export function Left({
             {t.id === 'launch_pads' && padNoCargo && <span class="dot dot-cargo" data-testid="pads-no-cargo" title="A pad has No cargo: pick one" />}
             {t.id === 'launch_pads' && padsNoFuel > 0 && <span class="dot dot-fuel" data-testid="pads-no-fuel" title={shortOfFuelText(padsNoFuel)} />}
             {t.id === 'earth_lab' && etWaiting && <span class="dot dot-ready" data-testid="et-waiting-dot" title="An Earth Tech upgrade waits for your pick" />}
+            {t.id === 'cortex' && v.cortex?.spendable && (
+              <span class="dot dot-ready" data-testid="cortex-point-dot" title="A talent point to spend: an open talent could take it" />
+            )}
           </button>
         ))}
       </nav>
-      <TakeoverButtons s={s} list={takeovers} open={takeover} toggle={toggleTakeover} />
       <div class="speed">
         <div class="label">Game Speed</div>
         <div class="speeds" id="speeds" role="group" aria-label="Speed">

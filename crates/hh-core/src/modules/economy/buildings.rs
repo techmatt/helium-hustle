@@ -195,6 +195,9 @@ pub fn sell(r: &Rules, g: &mut GameState, id: &str) -> Result<(), String> {
     if h.owned == 0 {
         g.run.buildings.remove(&b.id);
     }
+    if b.id == crate::modules::shipments::MASS_DRIVER {
+        crate::modules::shipments::driver_sold(g);
+    }
     if paid {
         g.add(LAND, Fx::from_int(b.land as i64));
         g.track("sell", LAND, Fx::from_int(b.land as i64), Fx::ZERO);

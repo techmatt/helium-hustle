@@ -436,7 +436,7 @@ function Cortex({ s }: { s: Store }) {
   const loadSetup = () => {
     if (!pickSlot?.has_setup) return;
     if (pickSlot.blocked) return say(`Can’t load: ${pickSlot.blocked}`);
-    if (act(pickSlot.load)) say(`Queued ${pickSlot.name}’s setup for your next retirement (a free respec)`);
+    if (act(pickSlot.load)) say(`Loaded ${pickSlot.name}: its talents are taken in order as points come (a swap waits for your next retirement)`);
   };
   const enter = (id: string, part: number | null) => {
     if (refusal && refusal.id !== id) setRefusal(null);
@@ -512,9 +512,23 @@ function Cortex({ s }: { s: Store }) {
         <span title="Insight is kept across retirements; a fall resets it, and the next timeline starts with a share of the best timeline's">
           Insight <b id="cortex-insight">{held(cx.insight)}</b> <span class="cx-dim">×{num(cx.yield_mult).toFixed(3).replace(/\.?0+$/, '')} yield</span>
         </span>
-        <span>
+        <span title={cx.bonus_points > 0 ? `Of these, ${cx.bonus_points} from Artificial Cognition, kept for good` : undefined}>
           Talent points <b id="cortex-tp">{tpFree}</b> <span class="cx-dim">free of {cx.points}</span>
         </span>
+        {cx.auto && (
+          <span
+            class="cx-queued"
+            data-testid="cortex-plan"
+            title="A loaded loadout is the plan: each new talent point goes to its next talent that can be taken, in its saved order. Respec ends it."
+          >
+            Plan: <b>{cx.auto.waiting}</b> <span class="cx-dim">to take</span>
+            {cx.auto.next ? (
+              <>
+                <span class="cx-dim">, next</span> {cx.auto.next}
+              </>
+            ) : null}
+          </span>
+        )}
         {cx.pending && (
           <span
             class="cx-queued"
@@ -571,7 +585,7 @@ function Cortex({ s }: { s: Store }) {
                 {setups.map((l) => (
                   <option key={l.loadout} value={l.loadout}>
                     {l.name}
-                    {l.has_setup ? ` (${l.points} pts)` : ''}
+                    {l.has_setup ? ` (${l.points} talents)` : ''}
                   </option>
                 ))}
               </select>
@@ -584,7 +598,12 @@ function Cortex({ s }: { s: Store }) {
                 class="cx-btn"
                 onClick={loadSetup}
                 aria-disabled={!pickSlot?.has_setup || !!pickSlot?.blocked}
-                title={!pickSlot?.has_setup ? 'No setup saved in this loadout' : (pickSlot.blocked ?? 'Queues its setup for your next retirement: a free respec')}
+                title={
+                  !pickSlot?.has_setup
+                    ? 'No setup saved in this loadout'
+                    : (pickSlot.blocked ??
+                      'Takes its talents in their saved order with the points you have, then each new point goes to the next it can take; a removal waits for your next retirement')
+                }
               >
                 Load setup
               </button>

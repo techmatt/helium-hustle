@@ -77,7 +77,7 @@ pub static DEF: ModuleDef = ModuleDef {
             param("concern_per_rank", K::FxMap, Some(("0", "1000000")), "alert level added a day per positive rank of each named ideology axis"),
             param("concern_per_scout_day", K::Fx, Some(("0", "1000000")), "alert level each scout alive adds a day"),
             param("production_base", K::Fx, Some(("0", "1000000000")), "shipyard output's ship points a year at 2100's start, before multipliers (warship output is shipyard output times the alert level's fill)"),
-            param("production_growth", K::Fx, Some(("0", "1000000000")), "ship points a year shipyard output gains each calendar year from 2100, before the growth multiplier (by the calendar: a year's output is the same in every timeline)"),
+            param("production_growth", K::Fx, Some(("0", "1000000000")), "ship points a year shipyard output gains each calendar year from 2100 (by the calendar: a year's output is the same in every timeline)"),
             param("launch_bonus_max", K::Fx, Some(("0", "100")), "shipments raise shipyard output (270): its most extra share from this timeline's launches (0.25 is +25%), approached, never reached"),
             param("launch_bonus_half", K::Fx, Some(("0.000001", "1000000000")), "the timeline's launches (each weighted by how full its pad was) that give half of launch_bonus_max"),
             param("fight_seconds_per_day", K::Fx, Some(("0", "86400")), "a calendar day at a scout's point is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second)"),
@@ -200,7 +200,6 @@ pub fn timeline_start(r: &Rules, t: &mut Timeline) {
     let p = &r.p.scouts;
     t.swarm.production = p.production_base.saturating_add(p.production_growth * years(r, t.day));
     t.swarm.production_day = t.day;
-    t.swarm.production_growth = Fx::ONE;
     if t.number > 1 {
         start_concern(r, &mut t.swarm, t.day);
     }
@@ -250,8 +249,7 @@ pub enum Term {
     },
     /// The scouts here (some).
     Scouts(usize),
-    /// Earth production's growth since the calendar's start (255) over these calendar years (the growth rows'
-    /// multipliers in force through them included in its amount).
+    /// Earth production's growth since the calendar's start (255) over these calendar years.
     Growth(Fx),
 }
 
@@ -460,8 +458,6 @@ pub fn escape_days(r: &Rules) -> u64 {
 pub fn day(r: &Rules, g: &mut GameState, in_gap: bool) {
     let Some(t) = g.saga.timeline.as_ref() else { return };
     let (d, arrival, number) = (t.day, t.arrival, t.number);
-    let growth = crate::modifiers::modifier(r, g, "earth_production_growth_mult");
-    sync_growth(r, &mut g.saga.timeline.as_mut().expect("checked").swarm, growth, d);
     let k = points_per_year(r, g);
     let mut sw = std::mem::take(&mut g.saga.timeline.as_mut().expect("checked").swarm);
     let p = &r.p.scouts;

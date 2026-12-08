@@ -1,6 +1,6 @@
 [
   {
-    "config_hash": "5cd3c5c2e97ac3a1",
+    "config_hash": "ea07f71f4c8c394d",
     "day": 0,
     "format": "hh-checkpoint/1",
     "id": "qpower_boot_sequence",
@@ -10,13 +10,13 @@
     "player": "generalist:commit=1",
     "player_code": "6aa2166c7d961d2e",
     "quest": "qpower_boot_sequence",
-    "rules_revision": 102,
+    "rules_revision": 103,
     "run": 1,
     "seed": "193059",
     "tick": 0
   },
   {
-    "config_hash": "5cd3c5c2e97ac3a1",
+    "config_hash": "ea07f71f4c8c394d",
     "day": 52,
     "format": "hh-checkpoint/1",
     "id": "qsmelting",
@@ -26,13 +26,13 @@
     "player": "generalist:commit=1",
     "player_code": "6aa2166c7d961d2e",
     "quest": "qsmelting",
-    "rules_revision": 102,
+    "rules_revision": 103,
     "run": 1,
     "seed": "193059",
     "tick": 52
   },
   {
-    "config_hash": "5cd3c5c2e97ac3a1",
+    "config_hash": "ea07f71f4c8c394d",
     "day": 102,
     "format": "hh-checkpoint/1",
     "id": "qfirst_shipment",
@@ -42,13 +42,13 @@
     "player": "generalist:commit=1",
     "player_code": "6aa2166c7d961d2e",
     "quest": "qfirst_shipment",
-    "rules_revision": 102,
+    "rules_revision": 103,
     "run": 1,
     "seed": "193059",
     "tick": 102
   },
   {
-    "config_hash": "5cd3c5c2e97ac3a1",
+    "config_hash": "ea07f71f4c8c394d",
     "day": 191,
     "format": "hh-checkpoint/1",
     "id": "qfull_load",
@@ -58,13 +58,13 @@
     "player": "generalist:commit=1",
     "player_code": "6aa2166c7d961d2e",
     "quest": "qfull_load",
-    "rules_revision": 102,
+    "rules_revision": 103,
     "run": 1,
     "seed": "193059",
     "tick": 191
   },
   {
-    "config_hash": "5cd3c5c2e97ac3a1",
+    "config_hash": "ea07f71f4c8c394d",
     "day": 450,
     "format": "hh-checkpoint/1",
     "id": "qtrade",
@@ -74,13 +74,13 @@
     "player": "generalist:commit=1",
     "player_code": "6aa2166c7d961d2e",
     "quest": "qtrade",
-    "rules_revision": 102,
+    "rules_revision": 103,
     "run": 1,
     "seed": "193059",
     "tick": 450
   },
   {
-    "config_hash": "5cd3c5c2e97ac3a1",
+    "config_hash": "ea07f71f4c8c394d",
     "day": 684,
     "format": "hh-checkpoint/1",
     "id": "qa_voice",
@@ -90,13 +90,13 @@
     "player": "generalist:commit=1",
     "player_code": "6aa2166c7d961d2e",
     "quest": "qa_voice",
-    "rules_revision": 102,
+    "rules_revision": 103,
     "run": 1,
     "seed": "193059",
     "tick": 684
   },
   {
-    "config_hash": "5cd3c5c2e97ac3a1",
+    "config_hash": "ea07f71f4c8c394d",
     "day": 1596,
     "format": "hh-checkpoint/1",
     "id": "qdeep_space_telescope",
@@ -106,13 +106,13 @@
     "player": "generalist:commit=1",
     "player_code": "6aa2166c7d961d2e",
     "quest": "qdeep_space_telescope",
-    "rules_revision": 102,
+    "rules_revision": 103,
     "run": 1,
     "seed": "193059",
     "tick": 1596
   },
   {
-    "config_hash": "5cd3c5c2e97ac3a1",
+    "config_hash": "ea07f71f4c8c394d",
     "day": 0,
     "format": "hh-checkpoint/1",
     "id": "qexperiments_service",
@@ -122,13 +122,13 @@
     "player": "generalist:commit=1",
     "player_code": "6aa2166c7d961d2e",
     "quest": "qexperiments_service",
-    "rules_revision": 102,
+    "rules_revision": 103,
     "run": 2,
     "seed": "193059",
     "tick": 3131
   },
   {
-    "config_hash": "5cd3c5c2e97ac3a1",
+    "config_hash": "ea07f71f4c8c394d",
     "day": 1596,
     "format": "hh-checkpoint/1",
     "id": "telescope_run",
@@ -149,7 +149,7 @@
     "player": "generalist:commit=1",
     "player_code": "6aa2166c7d961d2e",
     "quest": "qdeep_space_telescope",
-    "rules_revision": 102,
+    "rules_revision": 103,
     "run": 1,
     "seed": "193059",
     "tick": 1596

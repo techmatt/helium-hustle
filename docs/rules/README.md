@@ -24,7 +24,7 @@ table is generated from `REGISTRY` and the baseline (`hh-sim params --write`; a 
 | `economy` | `arc1` | [economy.md](economy.md), [buildings.md](buildings.md) | Resources, caps, buildings and their daily resolution, land; prices, buying, selling, switching off (buildings.md). |
 | `demand` | `arc1` | [demand.md](demand.md) | Demand per tradeable good: noise, speculators, rivals, saturation, Promote. |
 | `attention` | `entities` | [attention.md](attention.md) | **Draft** Each adversary's Attention and count of entities (speculators, crews): what draws them in and drives them out. |
-| `programs` | `arc1` | [programs.md](programs.md), [programs-text.md](programs-text.md), [commands.md](commands.md) | Programs, processors, instructions (`if` blocks, `build`); the text form (programs-text.md); running commands, overclocks (commands.md). |
+| `programs` | `arc1` | [programs.md](programs.md), [programs-readings.md](programs-readings.md), [programs-text.md](programs-text.md), [commands.md](commands.md) | Programs, processors, instructions (`if` blocks, `build`); conditions and readings (programs-readings.md); the text form (programs-text.md); running commands, overclocks (commands.md). |
 | `dream` | `flat` | [dream.md](dream.md) | What Dream does to boredom. |
 | `projects` | `drain` | [projects.md](projects.md) | Projects scoped to a timeline or forever (none to a run), funded over time. |
 | `shipments` | `arc1` | [shipments.md](shipments.md) | Launch pads, loading, launching, payouts. |
@@ -107,8 +107,8 @@ the page of the module that takes them (`crates/hh-core/src/action.rs` has them 
 
 `content/*.json`, embedded in `hh-core`: resources (17), buildings (26), commands (25),
 research (29), events (37: twenty-one the quest chain, three side quests), projects (22),
-achievements (30) in 5 rows (`achievement_rows.json`), rivals (4), Earth Tech upgrades (41, `earth_tech*.json`), the Cortex
-(`cortex*.json`), the UI's nav tiles (`nav.json`, 19: when each panel's tile
+achievements (30) in 5 rows (`achievement_rows.json`), wave achievements (3, `wave_achievements.json`), rivals (4), Earth Tech upgrades (41, `earth_tech*.json`), the Cortex
+(`cortex*.json`), the UI's nav tiles (`nav.json`, 20: when each panel's tile
 shows; display only) and the acts (`acts.json`, 5: each act's name and opening chain quest,
 [events.md](events.md); shown in Story; the act reached gates repelling the swarm,
 `timeline::REPEL_FROM_ACT`). Each beat's status: [../arc.md](../arc.md). Ids are unique across all files but `nav.json`, whose ids are panel names.

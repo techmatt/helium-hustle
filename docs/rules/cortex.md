@@ -24,7 +24,9 @@ Humanist's rank-5 project) adds circuits to its cost and a small boredom relief,
 function of the Insight held: point *n* (0-based) costs `point_base` × `point_growth`ⁿ
 (`Fx::pow_int`, exact), and the points earned are the most whose costs sum to at most the
 Insight held (at most 1,000, fixed in code: far past the tree's ranks), plus a paid
-achievement row's `talent_points` (row 4's +1, every timeline: [achievements.md](achievements.md)). Spending a point
+achievement row's `talent_points` (row 4's +1, every timeline: [achievements.md](achievements.md)),
+plus `unlock_points` (1) once the Cortex is open: Artificial Cognition's first completion
+leaves a point to spend at once, kept for good (`cortex::bonus_points`). Spending a point
 consumes nothing, so any respec is free (it waits for the retirement: *Switching*).
 
 **The tree** (`content/cortex.json`, rows of `type` sector, node or theorem): five sectors,
@@ -109,14 +111,26 @@ the node opens in the active setup; otherwise it waits, funded by the points pen
 removals will free, and starts the first day both hold (`cortex::promote`, day step 14;
 a waiting Theorem likewise once its Axioms are free). A removal is pending: the talent works until the retirement and its
 point returns only then. Re-adding a pending removal cancels it, with no new payout. A
-split's switch, a respec and a loaded setup wait too; a Theorem is learned at once when the
+split's switch and a respec wait too (a loaded setup does not: *Loadouts*); a Theorem is learned at once when the
 active setup has the Axioms free. At the retirement (`career::new_run`) the build becomes
 the active setup, then start-of-run talents pay.
 
-**Loadouts.** A library loadout may hold a Cortex setup (ranks, picks, Theorems): `save_cortex`
-writes the build into it; saving a program over the slot keeps it. `load_cortex`
-queues it as the build (a free respec at the retirement) when it stands with the points held: every node joined to the
-core, ranks and picks real, points and Axioms within what is earned; else it is refused.
+**Order.** A setup keeps the order its talents were taken in (`CortexSetup.order`, entries
+`node`, `node#k` for a split's part, or a Theorem id, one per rank); a setup without one reads
+in tree order, core outward, then the Theorems (`cortex::order_of`). Removing a rank drops its
+last entry; a split's switch changes its entry in place.
+
+**Loadouts.** A library loadout may hold a Cortex setup: `save_cortex` writes the build, in
+order, or the whole loaded list while one is loading (`cortex::saved_setup`); saving a program
+over the slot keeps it. `load_cortex` is refused only when the Cortex is shut, there is no such
+loadout or it holds no setup; a setup bigger than the points held loads. It empties the build
+(the active setup's talents become pending removals, *Switching*) and sets the **loaded list**
+(`Career.cortex_auto`): the saved order. While a point (or the Axioms) is free in the build,
+its first entry the build can take is taken, entries skipped earlier tried again each time
+(`cortex::fill`, at each Cortex action, a run's start and each day step 14); each added rank then works by
+*Switching*'s rule. When a point is earned later the next entry is taken by itself. A hand take after a load appends to
+the list, a hand removal drops its entry, a respec empties it and ends auto-spending; the list
+ends with the timeline.
 
 **What carries.** A retirement keeps all Insight (`career::new_run` carries the stock) and
 applies the queued build (above). A fall wipes Insight, the setup and the build with the career; the history
@@ -132,15 +146,16 @@ timeline record, [timeline.md](timeline.md)).
 | `cortex_remove {node}` | no rank held; it would strand a node or unpay a Theorem |
 | `cortex_learn {theorem}` | learned; too few free Axioms |
 | `cortex_respec` | not unlocked |
-| `save_cortex {loadout}` / `load_cortex {loadout}` | no such loadout; loading: no setup saved, or it doesn't stand now (above) |
+| `save_cortex {loadout}` / `load_cortex {loadout}` | no such loadout; loading: not unlocked, or no setup saved |
 
 ## Params
 
 <!-- params:cortex -->
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
-| `point_base` | 10 | 0.000001 to 1000000000 | Insight the first talent point costs (a in a × r^n). |
+| `point_base` | 2000 | 0.000001 to 1000000000 | Insight the first talent point costs (a in a × r^n). |
 | `point_growth` | 1.15 | 1 to 10 | Each talent point costs this times the one before (r in a × r^n). |
+| `unlock_points` | 1 | 0 to 100 | Talent points Artificial Cognition's first completion gives, kept for good (every later timeline has them from its start). |
 | `humanist_yield_per_rank` | 0.025 | 0 to 10 | Insight yield added per positive Humanist rank (0.025 is +2.5%). |
 | `timeline_carry` | 0.05 | 0 to 1 | Fraction of the best timeline's Insight a new timeline starts with. |
 <!-- /params -->

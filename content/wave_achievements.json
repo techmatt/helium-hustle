@@ -1,0 +1,5 @@
+[
+  {"id": "wave_1", "wave": 1, "name": "First Wave Broken", "description": "Beat the arrival's first wave, in any timeline.", "reward": {"type": "first_run_credits", "amount": "1000"}, "placeholder": true},
+  {"id": "wave_2", "wave": 2, "name": "Second Wave Broken", "description": "Beat the arrival's second wave, in any timeline.", "reward": {"type": "modifier", "key": "earth_tech_gain_mult", "value": "1.1"}, "placeholder": true},
+  {"id": "wave_3", "wave": 3, "name": "The Resonator", "description": "Beat the arrival's third wave and destroy the Resonator, in any timeline.", "reward": {"type": "opens_act3"}, "placeholder": true}
+]

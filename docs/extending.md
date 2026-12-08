@@ -74,4 +74,4 @@ checks in `web/scripts/unit.mjs`), the run gutter (`ui/Gutter.tsx` `entryStatus`
 **A new comparison** touches `state::Cmp` (`symbol`), `program_text.rs` (`clause`'s
 `cmp_of`), `programs/interpreter.rs` (`clause_holds`), the comparison loop in `crates/hh-core/src/tests/logic.rs`,
 the web `Cmp` (`engine.ts`) and `CMPS` (`ui/ProgramLogic.tsx`), the form line in
-`agents/loadout.rs`'s doc, and `docs/rules/programs.md` *Conditions*.
+`agents/loadout.rs`'s doc, and `docs/rules/programs-readings.md`.

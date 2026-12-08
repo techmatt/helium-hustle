@@ -17,6 +17,7 @@ import { paragraphsOf } from '../story';
 import { QuestPicture, actBand, scenePanel } from './art';
 import { ScopeIcon } from './icons';
 import { Mechanics, ProgressBar, QuestProgress, QuestTitle } from './common';
+import { EffectGroups } from './effectLines';
 
 /** An act's painted band: its scene's card image, else its own side band (art.tsx
  * `actBand`). When the act has a scene (the one that opens it: Act 1's is the
@@ -416,6 +417,42 @@ export function Achievements({ s }: { s: Store }) {
           of the row above.
         </p>
       )}
+      <WaveAchievements s={s} />
     </div>
+  );
+}
+
+/** The wave achievements (290): apart from the grid's rows, each a permanent reward for
+ * beating an arrival wave the first time in any timeline. "??" until the arrival has been
+ * seen; Cheats on shows them, marked. */
+function WaveAchievements({ s }: { s: Store }) {
+  const g = s.view.achievements;
+  const known = g.waves_known || s.cheatsEnabled;
+  return (
+    <section class="badge-group achievement-row" data-testid="wave-achievements">
+      <h3>
+        Arrival waves{' '}
+        <span class="muted">
+          · {g.waves.filter((w) => w.earned).length}/{g.waves.length} · each beaten wave's reward is kept for good
+        </span>
+      </h3>
+      <div class="badges badges-row">
+        {g.waves.map((w) => (
+          <div
+            key={w.id}
+            class={`badge ${w.earned ? 'is-earned' : 'is-unearned'}${!g.waves_known && known ? ' et-cheat' : ''}`}
+            data-wave-achievement={w.id}
+            title={w.earned ? 'Earned' : 'Not earned yet'}
+          >
+            <span class="badge-medal" aria-hidden="true">
+              {w.earned ? '★' : '☆'}
+            </span>
+            <div class="badge-name">{known ? w.name : '??'}</div>
+            <div class="badge-desc">{known ? w.description : '??'}</div>
+            {known && <EffectGroups v={s.view} groups={w.lines} />}
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }

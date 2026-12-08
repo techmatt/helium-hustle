@@ -87,12 +87,12 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   2026-11-26, over 109's default): the open tiles pack from the top in `content/nav.json`'s
   order with no gaps, a panel that opens appears with a short fade and the unread dot; every nav
   dot (unread, pad ready, No cargo) sits inside its tile, right edge, centered on the label,
-  side by side when a tile shows more than one. The order,
-  read row by row (Matt, 2026-11-27; 124): Buildings, Research / Commands, Programs / Launch
-  Pads, Projects / every other tile (Adversaries, Ideologies, Retirement, later panels) /
-  Achievements, Story / Stats, Options; the utility tail (the file's last rows) follows
-  directly after the last open play tile, moving down as panels unlock. Painted icons, no
-  chip glyphs.
+  side by side when a tile shows more than one. The order (Matt, Dec 7; 290, over 124's):
+  Buildings, Research, Commands, Programs, Launch Pads, Projects, Adversaries, Ideologies,
+  Timeline, Earth Tech, Space, Cortex, Retirement, Achievements, Story, Stats, Options; hidden
+  tiles close up. *(default, 290)* Meta, Vault and Dyson go after Cortex and before
+  Retirement, still hidden. Painted icons, no chip glyphs; the Cortex tile's is a stand-in
+  (Artificial Cognition's project art) and shows a green dot while a talent point can be spent.
 - **Icons (025-027).** One icon module, `web/src/ui/icons.tsx`, over
   `web/src/assets/{chips,nav,horizon}/`, so a new style swaps files only. Painterly nav icons
   (24 px beside the label, one nav layout above); the earthlight horizon; chip icons (color

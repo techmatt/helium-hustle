@@ -80,6 +80,22 @@ timeline:
 - `credits_per_day`: `amount` credits made each day at the Cortex's step (step 7, after the
   buildings), as buildings' output is: the credit multipliers apply and it counts as earned.
 
+**Wave achievements** (Matt, Dec 7; 290; `content/wave_achievements.json`, every row
+`placeholder`), apart from the grid: one per arrival wave, earned on that wave's first win in
+any timeline (`achievements::on_wave_won`, at the fight, [arrival.md](arrival.md)), logged
+(`wave_achievement`) and named in the timeline's end summary. Kept in the saga
+(`Saga.waves_beaten`), so a fall keeps them. Rewards (`reward`):
+
+- `first_run_credits` (wave 1, First Wave Broken): `amount` (1,000) credits added at the start
+  of each later timeline's first run (`career::new_run`, after the starting credits; granted,
+  not earned), so from the next timeline on.
+- `modifier` (wave 2, Second Wave Broken): `earth_tech_gain_mult` ×1.1, live at once.
+- `opens_act3` (wave 3, The Resonator): opens Act 3. No Act 3 exists yet, so it is a record
+  and changes no play.
+
+The Achievements view shows them in their own section; each is "??" until the arrival has been
+seen this career (the `swarm_arrived` flag) or while cheats are on.
+
 ## Actions
 
 `SetAutoResearch { research, on }`: flags or unflags an item (above). Everything else is

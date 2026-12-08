@@ -54,13 +54,10 @@ pub struct SwarmView {
     pub next_ship_per_day: Fx,
     /// Earth production by source (255): the base and the years' growth (ship points a year
     /// before the level multipliers); what the production a year grows a year now
-    /// (`production_growth` times the growth rows' multiplier in force times the level
-    /// multiplier), the growth rows' multiplier and its sources; the level multiplier and its
+    /// (`production_growth` times the level multiplier); the level multiplier and its
     /// sources (Industry's capstone).
     pub production_parts: Vec<PartView>,
     pub production_growth_per_year: Fx,
-    pub production_growth_mult: Fx,
-    pub production_growth_parts: Vec<PartView>,
     pub production_mult: Fx,
     pub production_mult_parts: Vec<PartView>,
     /// Ships under construction (250), oldest keel first, and the days each open type
@@ -303,11 +300,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
             .map_or(Fx::ZERO, |id| battle::fleet::keel_rate(cfg, id)),
         next_ship,
         production_parts,
-        production_growth_per_year: p.production_growth
-            * sw.production_growth
-            * crate::modifiers::modifier(r, g, "earth_production_mult"),
-        production_growth_mult: sw.production_growth,
-        production_growth_parts: parts("earth_production_growth_mult"),
+        production_growth_per_year: p.production_growth * crate::modifiers::modifier(r, g, "earth_production_mult"),
         production_mult: crate::modifiers::modifier(r, g, "earth_production_mult"),
         production_mult_parts: parts("earth_production_mult"),
         building,

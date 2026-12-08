@@ -71,7 +71,8 @@ units plus intel's extra ones at today's rank, times the wave's **threat**
 (`scouts::wave_strength`; 278, each wave row's `threat`: how it comes in and its numbers'
 worth past its units' strength, calibrated on played fights so an even ratio is an even
 fight: 0.78, 0.66 and 0.65; the battle never reads it). 2.4 First Encounter's `wave_won` reads the
-battle record: wave 1 beaten in this timeline or an ended one. The timeline's end keeps
+battle record: wave 1 beaten in this timeline or an ended one. A wave's first win in any
+timeline earns its wave achievement ([achievements.md](achievements.md)). The timeline's end keeps
 the fleet's strength as it met wave 1 (`TimelineEnd.fleet_strength`).
 `retire` is refused while the swarm is here; a forced retirement (boredom at its cap) still
 starts a new run, with no gap: the calendar doesn't move ([career.md](career.md)).

@@ -21,6 +21,10 @@ use super::economy::{BOREDOM, PROCESSORS};
 
 mod interpreter;
 mod loadouts;
+/// The research verb's target that buys the cheapest research on sale (290, `research
+/// cheapest`; opened by Process Telemetry).
+pub const CHEAPEST: &str = "cheapest";
+
 pub use interpreter::*;
 pub use loadouts::*;
 
@@ -312,11 +316,40 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: Block) -> Result<(
         let (resource, percent) = match reading {
             Reading::Amount { resource } => (resource, false),
             Reading::Percent { resource } => (resource, true),
+            Reading::PerDay { resource } => {
+                return match c.resource(resource) {
+                    Some(_) if resource != super::economy::LAND && resource != PROCESSORS => Ok(()),
+                    Some(res) => Err(format!("{} has no day's rate to read", res.name)),
+                    None => Err(format!("unknown resource {resource:?}")),
+                };
+            }
+            Reading::Owned { building } => {
+                return c.building(building).map(|_| ()).ok_or_else(|| format!("unknown building {building:?}"));
+            }
+            Reading::IdeologyRank { axis } => {
+                return crate::content::AXES
+                    .contains(&axis.as_str())
+                    .then_some(())
+                    .ok_or_else(|| format!("unknown ideology axis {axis:?}"));
+            }
+            Reading::Demand { good } => {
+                return r
+                    .p
+                    .shipments
+                    .base_values
+                    .contains_key(good)
+                    .then_some(())
+                    .ok_or_else(|| format!("{good:?} is not a traded good"));
+            }
             Reading::FreeProcessors
             | Reading::FreeLand
             | Reading::IdlePads
-            | Reading::EnergyPerDay
-            | Reading::DaysSincePurchase => return Ok(()),
+            | Reading::DaysSincePurchase
+            | Reading::RunDay
+            | Reading::Year
+            | Reading::YearsToArrival
+            | Reading::AlertLevel
+            | Reading::Speculators => return Ok(()),
         };
         let Some(res) = c.resource(resource) else {
             return Err(format!("unknown resource {resource:?}"));
@@ -432,6 +465,9 @@ pub fn locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
         Op::Act { verb: v @ (Verb::LaunchPads | Verb::LoadPads), .. } => {
             pad_command(*v).filter(|x| !unlocked(g, x)).map(|x| format!("{} isn't unlocked this run", x.name))
         }
+        Op::Act { verb: Verb::Research, target: Some(item), .. } if item == CHEAPEST => {
+            (!super::research::opens_program_readings(g)).then(|| "research cheapest needs research first".to_string())
+        }
         Op::Act { verb: Verb::Research, target: Some(item), .. } => c
             .research_item(item)
             .filter(|it| !super::research::visible(g, it))
@@ -463,7 +499,7 @@ fn check_act(
         Verb::LaunchPads | Verb::LoadPads => (target.is_none_or(traded), false, Takes::No),
         Verb::SetPads => (target.is_some_and(traded), false, Takes::Required),
         Verb::Pause | Verb::Resume => (target.is_some_and(|b| c.building(b).is_some()), false, Takes::Optional),
-        Verb::Research => (target.is_some_and(|i| c.research_item(i).is_some()), false, Takes::No),
+        Verb::Research => (target.is_some_and(|i| i == CHEAPEST || c.research_item(i).is_some()), false, Takes::No),
         Verb::LoadProgram => (target.is_some_and(|s| !s.trim().is_empty()), true, Takes::No),
         Verb::AssignProcessors => (target.is_none(), true, Takes::Required),
         Verb::Retire => (target.is_none(), false, Takes::No),

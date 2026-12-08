@@ -470,6 +470,22 @@ pub struct AchievementsView {
     pub reveal_after: u32,
     /// Auto-research is unlocked (research cards show its flag).
     pub auto_research: bool,
+    /// The wave achievements (290), apart from the grid; `waves_known` once the arrival
+    /// has been seen (before it the client shows "??", Cheats on shows them).
+    pub waves: Vec<WaveAchievementView>,
+    pub waves_known: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct WaveAchievementView {
+    pub id: Text,
+    pub wave: u32,
+    pub name: Text,
+    pub description: Text,
+    pub earned: bool,
+    pub placeholder: bool,
+    /// Its reward as effect lines (289, `effects::wave`).
+    pub lines: Vec<self::effects::EffectGroup>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -751,6 +767,7 @@ fn names() -> &'static BTreeMap<Text, Text> {
         c.projects.iter().for_each(|x| name(&x.id, &x.name));
         c.achievements.iter().for_each(|x| name(&x.id, &x.name));
         c.achievement_rows.iter().for_each(|x| name(&x.id, &x.name));
+        c.wave_achievements.iter().for_each(|x| name(&x.id, &x.name));
         c.rivals.iter().for_each(|x| name(&x.id, &x.name));
         // An Earth Tech upgrade's Recent Activity line names it (165: its id showed).
         c.earth_tech.iter().for_each(|x| name(&x.id, &x.name));

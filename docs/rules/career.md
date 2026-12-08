@@ -80,7 +80,8 @@ retirement brings the AI back online at once, nothing decays and the calendar ho
 3. Ideology: each axis's score is the career's carried score, decayed through the gap (0 in
    run 1 and after a timeline's end, [ideology.md](ideology.md)).
 4. Starting credits added: `floor(best_run_credits × credits_bonus_fraction)`, whole credits.
-   They are not counted as credits earned.
+   They are not counted as credits earned. In a later timeline's first run, the wave 1
+   achievement's credits too (1,000; [achievements.md](achievements.md), *Wave achievements*).
 5. Bonus buildings from completed projects (`starting_buildings` rewards): owned and active, outside the cost curve
    ([buildings.md](buildings.md)), taking no land.
 6. Every building now held is recorded as owned in the career.

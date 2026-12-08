@@ -126,6 +126,13 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
           </tr>
         </tbody>
       </table>
+      {(e.wave_achievements ?? []).length > 0 && (
+        <p data-testid="timeline-summary-waves">
+          Wave achievements earned:{' '}
+          {(e.wave_achievements ?? []).map((n) => v.achievements.waves.find((w) => w.wave === n)?.name ?? `Wave ${n}`).join(', ')}{' '}
+          <span class="muted">(kept for good: the Achievements view)</span>
+        </p>
+      )}
       <h3>What passes down</h3>
       <table class="grid-table kv" data-testid="timeline-summary-records">
         <tbody>

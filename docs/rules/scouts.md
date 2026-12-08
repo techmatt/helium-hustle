@@ -129,7 +129,7 @@ None: scouts, production and targeting run on their own.
 | `concern_per_rank` | nationalist 0.05 | 0 to 1000000 | Alert level added a day per positive rank of each named ideology axis. |
 | `concern_per_scout_day` | 10 | 0 to 1000000 | Alert level each scout alive adds a day. |
 | `production_base` | 300 | 0 to 1000000000 | Shipyard output's ship points a year at 2100's start, before multipliers (warship output is shipyard output times the alert level's fill). |
-| `production_growth` | 12 | 0 to 1000000000 | Ship points a year shipyard output gains each calendar year from 2100, before the growth multiplier (by the calendar: a year's output is the same in every timeline). |
+| `production_growth` | 12 | 0 to 1000000000 | Ship points a year shipyard output gains each calendar year from 2100 (by the calendar: a year's output is the same in every timeline). |
 | `launch_bonus_max` | 0.25 | 0 to 100 | Shipments raise shipyard output (270): its most extra share from this timeline's launches (0.25 is +25%), approached, never reached. |
 | `launch_bonus_half` | 60 | 0.000001 to 1000000000 | The timeline's launches (each weighted by how full its pad was) that give half of `launch_bonus_max`. |
 | `fight_seconds_per_day` | 0.0075 | 0 to 86400 | A calendar day at a scout's point is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second). |

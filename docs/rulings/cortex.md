@@ -9,16 +9,24 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
 - **Introspect (Matt).** A program instruction: one processor step, a small Insight yield, an
   energy cost. Its rate comes from how many processors point at it, so it competes with
   programs.
-- **Insight is the raw resource (Matt).** Talent point n costs a·rⁿ Insight (placeholders; the
-  mock's a = 10, r = 1.15 are fine). Talent points are a function of total Insight: spending
-  them never consumes Insight, so respec is free. Each node costs 1 point per rank.
+- **Insight is the raw resource (Matt).** Talent point n costs a·rⁿ Insight (placeholders;
+  a = 2,000 since 290, Matt, Dec 7, r = 1.15). Talent points are a function of total Insight:
+  spending them never consumes Insight, so respec is free. Each node costs 1 point per rank.
+- **The unlock's point (Matt, Dec 7; 290).** Artificial Cognition's first completion gives
+  one free talent point (`unlock_points`), kept for good, so the Cortex opens with a point to
+  spend. The Cortex tile shows a green dot while an unspent point could go to an open talent.
 - **Humanist rank multiplies Insight yield (Matt;** placeholder +2.5% per positive rank).
 - **Loadouts (Matt).** The Cortex setup is part of a loadout (the same loadouts programs use),
   with free respec between saved setups.
   - *(default, 223)* A setup is saved into a library slot by its own action (`save_cortex`) and
     loaded by its own (`load_cortex`); loading a program (by hand, the `load` verb or the reset
-    plan) never changes the Cortex, and saving a program over a slot keeps its setup. A setup
-    that doesn't stand with the points held now (after a fall) is refused whole, not trimmed.
+    plan) never changes the Cortex, and saving a program over a slot keeps its setup.
+- **Ordered setups and loading (Matt, Dec 7; 290; replaces 223's "refused whole").** A setup
+  keeps the order its talents were taken in. A loadout bigger than the points held loads: it
+  takes what it can in its saved order, and as points are earned takes the next talent by
+  itself. *(defaults, 290)* A hand take after a load appends to the list, a hand removal drops
+  its entry, and a respec empties the list and ends auto-spending; saving while a list is
+  loaded saves the whole list; the list ends with the timeline.
 - **What carries (Matt).** All Insight is kept across retirements; a retirement never touches
   the Cortex. A fall resets the Cortex and Insight. A third timeline record (beside credits and
   ideology, same strip) carries f × the best timeline's Insight into each new timeline, f
@@ -60,7 +68,8 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
     Center's price only.
 - **The view (Matt).** The Cortex mock becomes the real takeover view, keeping its look, wired
   to the engine's state; Insight shows in Resources with an "Insight to next point" meter.
-  *(default, 223)* Its left-column button shows once the unlock is done; the debug grants of
+  An ordinary nav tile with its icon opens it once the unlock is done (Matt, Dec 7; 290,
+  replacing 223's left-column button; order: [ui.md](ui.md), *Nav*). *(default, 223)* The debug grants of
   Insight show only with Cheats on; the old debug toggles (the mock's button, story beats) are
   gone.
 - **Switching (Matt, 2026-12-03; 224).** A newly spent point works at once; removing a
@@ -69,8 +78,8 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   additions funded by the points they will free); it applies at the retirement, no pausing.
   Re-adding a pending talent cancels its removal (no new payout). A fall wipes the setup as
   before. Start-of-run talents pay when bought, at most once a run. The view shows pending
-  removals and additions. *(defaults, 224)* A split's switch, a respec and a loaded setup
-  wait for the retirement too; a Theorem is learned at once when the working setup has its
+  removals and additions. *(defaults, 224)* A split's switch and a respec wait for the
+  retirement too (a loaded setup since 290 takes what it can at once: *Ordered setups*); a Theorem is learned at once when the working setup has its
   Axioms; the start-of-run talent is Head start (266: +100 of every basic good a rank). Its grant is granted as starting
   credits are, not counted as credits earned (Matt, Dec 3; 234).
 - **The generalist (Matt: a plain rule with its reason).** *(default, 223)* Two rows in its

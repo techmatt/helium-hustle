@@ -49,7 +49,7 @@ import {
 } from './autoplay';
 import * as playlog from './playlog';
 import { advance, logRecord, observe, openLog, recorderJson, startRecorder, type LogGame } from './record';
-import { dropOldestCheckpoint, clearSave, loadSave, SAVE_KEY, storageGet, storageSet, writeSave, type Checkpoint, type CheckpointRef, type Save } from './save';
+import { downloadText, dropOldestCheckpoint, loadSave, SAVE_KEY, setAside, storageGet, storageSet, writeSave, type Checkpoint, type CheckpointRef, type Save } from './save';
 import { checkpointsRead, fetchCheckpoint, loadIndex, savedCheckpoints, type SavedCheckpoint } from './checkpoints';
 import { anyScenePages, beatPages, clearTold, eventPages, newTold, projectKey, projectPages, runTag, replayPages, sideQuestPages, tellPages, type StoryPage } from './story';
 /** wasm's `advance_run` takes a u32 tick count; larger catch-ups go in chunks. */
@@ -1409,6 +1409,13 @@ export function start(): void {
   if (loaded && 'save' in loaded) {
     try {
       const s = loaded.save;
+      // 290: an older save is tried as it is, on this build's config (throws if it can't).
+      const rebased = loaded.older ? { from: loaded.older, revision: engine.rulesRevision(), config_hash: configHash } : null;
+      if (loaded.older) {
+        s.state = engine.rebaseConfig(s.state, baselineConfig);
+        s.revision = engine.rulesRevision();
+        s.configHash = configHash;
+      }
       const fast = fastSpeeds(engine.view(s.state)); // throws if the engine can't read it
       game = { state: s.state, seed: s.seed, scenario: s.scenario, actions: s.actions, careerId: s.careerId ?? '' };
       // A save from before play logs: its log starts now, carrying the actions so far.
@@ -1428,6 +1435,9 @@ export function start(): void {
         );
       }
       else playlog.open(game.careerId, null);
+      // 290: from here on the career plays on newer rules or config than its log's header
+      // names, so its actions past this line don't replay on the header's.
+      if (rebased && !fresh) playlog.log('rebased', rebased);
       // A save from before play records (or a new log) starts its record now, mid-career.
       startRecorder(game.state, fresh ? null : (s.record ?? null), true);
       how = 'save';
@@ -1476,11 +1486,16 @@ export function start(): void {
         store.backdrop = null;
       }
     } catch (e) {
-      clearSave();
+      // 290: never deleted: set aside to study (Options lists and exports it).
+      const raw = storageGet(SAVE_KEY) ?? JSON.stringify(loaded.save);
+      const kept = setAside(raw, `${loaded.older ?? 'this build'}: ${e}`);
+      // Storage too full to set it aside: it goes to a downloaded file instead.
+      if (!kept) downloadText(raw, 'helium-hustle-save.json');
       // `offline`: written at a later visit, so it has no place in the career's time.
       if (loaded.save.careerId) playlog.log('career_end', { reason: `save unreadable: ${e}`, offline: true }, loaded.save.careerId);
       newGame('0', null, 'save unreadable');
-      setNotice(`The saved game could not be loaded (${e}), so a new game started.`);
+      const where = kept ? 'set aside (Options)' : 'downloaded as a file (storage is full)';
+      setNotice(`The saved game${loaded.older ? `, from ${loaded.older},` : ''} could not be loaded, so it was ${where} and a new game started.`);
       how = 'save unreadable';
     }
   } else {

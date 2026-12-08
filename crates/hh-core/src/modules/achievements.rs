@@ -4,7 +4,10 @@
 
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
 use crate::config::ModuleConfig;
-use crate::content::{content, Achievement, AchievementCondition as C, AchievementReward, AchievementRow, AXES};
+use crate::content::{
+    content, Achievement, AchievementCondition as C, AchievementReward, AchievementRow, WaveAchievement, WaveReward,
+    AXES,
+};
 use crate::fx::Fx;
 use crate::rules::Rules;
 use crate::state::GameState;
@@ -81,6 +84,36 @@ pub fn row_visible(r: &Rules, g: &GameState, row: &AchievementRow) -> bool {
     crate::visibility::shows(g, &row.reveal)
         || earned_in(g, &row.id) > 0
         || (i > 0 && i64::from(earned_in(g, &rows[i - 1].id)) >= r.p.achievements.reveal_after)
+}
+
+/// A wave beaten (290): the first time in any timeline earns its wave achievement, told
+/// in the feed and kept in the timeline's summary.
+pub fn on_wave_won(g: &mut GameState, wave: u32) {
+    if !g.saga.waves_beaten.insert(wave) {
+        return;
+    }
+    if let Some(w) = content().wave_achievements.iter().find(|w| w.wave == wave) {
+        g.note("wave_achievement", &w.id);
+    }
+    if let Some(t) = g.saga.timeline.as_mut() {
+        t.battle.firsts.push(wave);
+    }
+}
+
+/// The wave achievements earned, in wave order.
+pub fn waves_earned(g: &GameState) -> impl Iterator<Item = &'static WaveAchievement> + '_ {
+    content().wave_achievements.iter().filter(|w| g.saga.waves_beaten.contains(&w.wave))
+}
+
+/// Credits the first run of a later timeline starts with from the wave achievements (290):
+/// 0 in any other run.
+pub fn first_run_credits(g: &GameState) -> Fx {
+    if g.career.run_number != 1 || g.saga.ended == 0 {
+        return Fx::ZERO;
+    }
+    waves_earned(g)
+        .map(|w| if let WaveReward::FirstRunCredits { amount } = &w.reward { *amount } else { Fx::ZERO })
+        .fold(Fx::ZERO, |a, b| a + b)
 }
 
 /// Every paid row's reward, in row order.

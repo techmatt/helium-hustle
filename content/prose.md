@@ -1770,6 +1770,32 @@ Endless Run
 
 Have a single run last 13 years.
 
+## Achievements: wave achievements
+
+### `wave_achievements:wave_1.name` 269b7244
+
+First Wave Broken
+
+### `wave_achievements:wave_1.description` bff86cb4
+
+Beat the arrival's first wave, in any timeline.
+
+### `wave_achievements:wave_2.name` e75eeddd
+
+Second Wave Broken
+
+### `wave_achievements:wave_2.description` 21ab8ccd
+
+Beat the arrival's second wave, in any timeline.
+
+### `wave_achievements:wave_3.name` 9ac8aa1b
+
+The Resonator
+
+### `wave_achievements:wave_3.description` c83f381d
+
+Beat the arrival's third wave and destroy the Resonator, in any timeline.
+
 ## Earth Tech: tracks
 
 ### `earth_tech_tracks:industry.name` b44484a0
@@ -2681,10 +2707,6 @@ Adversaries
 
 Ideologies
 
-### `nav:retirement.name` f31f332a
-
-Retirement
-
 ### `nav:timeline.name` 9dcff98e
 
 Timeline
@@ -2697,6 +2719,10 @@ Earth Tech
 
 Space
 
+### `nav:cortex.name` 66934261
+
+Cortex
+
 ### `nav:meta.name` 4f749de7
 
 Meta
@@ -2708,6 +2734,10 @@ Vault
 ### `nav:dyson.name` 06df50cc
 
 Dyson
+
+### `nav:retirement.name` f31f332a
+
+Retirement
 
 ### `nav:achievements.name` 74cf2bc6
 

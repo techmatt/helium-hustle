@@ -82,8 +82,9 @@ stockpile, up to `driver_capacity`; once full it launches when the energy on han
 Batteries hold the pulse; `driver_energy_on_hand`), covers `driver_energy ×
 driver_energy_mult` (Aerospace R5's pick, ×0.5), drawing that energy. No
 pad, Load or propellant; the launch pays and counts as a pad's (steps 2-5, a full launch for
-the timeline). The view's `mass_driver` and the Launch Pads panel show it. A new run empties it
-and clears its good.
+the timeline). The view's `mass_driver` and the Launch Pads panel show it. Selling the last
+segment returns the cargo aboard to its good's stockpile, which may pass the cap
+(`shipments::driver_sold`, 290). A new run empties it and clears its good.
 
 **A new run** starts with fresh pads (one per Launch Pad the run starts with, No cargo, empty,
 unpaused, cooled down) and the default loading priority.

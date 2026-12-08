@@ -230,7 +230,7 @@ const ACTIVITY_GROUPS: [string, string, string[]][] = [
   ['story', 'Story', ['event']],
   ['research', 'Research', ['research']],
   ['projects', 'Projects', ['project']],
-  ['achievements', 'Achievements', ['achievement']],
+  ['achievements', 'Achievements', ['achievement', 'wave_achievement']],
   ['adversaries', 'Adversaries', ['speculator_burst', 'rival_dump', 'adversary_arrived', 'adversary_left', 'adversary_driven_out']],
 ];
 const OTHER_GROUP = 'other';
@@ -425,6 +425,8 @@ function describe(v: View, a: Activity): ComponentChildren {
       return `Quest complete: ${name(v, a.id)}`;
     case 'achievement':
       return `Achievement: ${name(v, a.id)}`;
+    case 'wave_achievement':
+      return `Wave achievement: ${name(v, a.id)}`;
     case 'research':
       return `Researched ${name(v, a.id)}`;
     case 'project':

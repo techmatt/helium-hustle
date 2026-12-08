@@ -590,13 +590,13 @@ async function pass(seed, width, theme, others = []) {
   /** The Cortex (scenario cortex, its unlock done): opened by its left-column button and
    * closed with Esc (223), audited and captured. */
   const cortexProbe = async (when) => {
-    if (!(await exists('[data-takeover-button="cortex"]'))) {
+    if (!(await exists('[data-nav="cortex"]'))) {
       note('input', `${when}: no Cortex button with the Cortex open`);
       return;
     }
     // Opening it takes one slow frame (a won't-fix row): read at once, not counted (090).
     await evaluate(`window.__qaFrames && (window.__qaFrames.worst = 0)`);
-    await click('[data-takeover-button="cortex"]', 'open the Cortex');
+    await click('[data-nav="cortex"]', 'open the Cortex');
     await sleep(400);
     await knownFrame('opening the Cortex');
     await capture(`${when}-cortex`);
@@ -1026,8 +1026,8 @@ async function pass(seed, width, theme, others = []) {
       await capture('act2-timeline-2');
       seen.clear();
       await looks('t2');
-      if (await exists('[data-takeover-button="cortex"]')) {
-        await click('[data-takeover-button="cortex"]', 'open the Cortex');
+      if (await exists('[data-nav="cortex"]')) {
+        await click('[data-nav="cortex"]', 'open the Cortex');
         await waitFor(`!!document.querySelector('[data-takeover="cortex"]')`, 'the Cortex', 5000);
         await knownFrame('opening the Cortex');
         await capture('act2-t2-cortex');

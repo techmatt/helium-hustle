@@ -53,6 +53,20 @@ pub(super) fn achievements(r: &Rules, g: &GameState) -> AchievementsView {
         missing_allowed: r.p.achievements.row_missing_allowed as u32,
         reveal_after: r.p.achievements.reveal_after as u32,
         auto_research: achievements::auto_research_open(r, g),
+        waves: content()
+            .wave_achievements
+            .iter()
+            .map(|w| super::WaveAchievementView {
+                id: &w.id,
+                wave: w.wave,
+                name: &w.name,
+                description: &w.description,
+                earned: g.saga.waves_beaten.contains(&w.wave),
+                placeholder: w.placeholder,
+                lines: super::effects::wave(w),
+            })
+            .collect(),
+        waves_known: career::flag_set(g, arrival::ARRIVED_FLAG),
     }
 }
 

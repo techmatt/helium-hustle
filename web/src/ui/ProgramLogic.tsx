@@ -44,10 +44,26 @@ function readingLabel(v: View, r: Reading): string {
       return 'Free land';
     case 'idle_pads':
       return 'Idle pads';
-    case 'energy_per_day':
-      return 'Energy per day';
+    case 'per_day':
+      return `${name(v, r.resource)} per day`;
     case 'days_since_purchase':
       return 'Days since a purchase';
+    case 'owned':
+      return `${name(v, r.building)} owned`;
+    case 'run_day':
+      return 'Run day';
+    case 'year':
+      return 'Year';
+    case 'years_to_arrival':
+      return 'Years to the arrival';
+    case 'alert_level':
+      return 'Alert level';
+    case 'ideology_rank':
+      return `${r.axis.charAt(0).toUpperCase()}${r.axis.slice(1)} rank`;
+    case 'demand':
+      return `${name(v, r.good)} demand`;
+    case 'speculators':
+      return 'Speculators';
   }
 }
 
@@ -60,7 +76,7 @@ function toggles(v: View, r: Reading): boolean {
 
 /** A reading's unit, shown after its number: `%` for a fill, none for an amount or a count. */
 function unit(r: Reading): string {
-  return r.kind === 'percent' ? '%' : '';
+  return r.kind === 'percent' || r.kind === 'alert_level' ? '%' : '';
 }
 
 /** The verb's display label: the view's. */
@@ -223,7 +239,15 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: str
       </select>
       <NumberField
         aria-label="Number"
-        title={c.reading.kind === 'percent' ? 'A percent of its cap' : c.reading.kind === 'energy_per_day' ? 'Energy a day (negative: a loss)' : 'An amount'}
+        title={
+          c.reading.kind === 'percent'
+            ? 'A percent of its cap'
+            : c.reading.kind === 'per_day'
+              ? 'A day (negative: a loss)'
+              : c.reading.kind === 'alert_level'
+                ? 'A percent of the alert bar'
+                : 'An amount'
+        }
         // The engine's "500.000000" as 500.
         value={String(Number(c.value))}
         commit={(text) => {
