@@ -46,7 +46,8 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
     Active even across the checked, times Rationalist. Checkboxes stay, drawn as each
     category's emblem in the Cortex's language, lit when checked; nodes are Cortex nodes with
     hover cards (what a node gave and when). An either/or node is a "Pick one" socket: until
-    picked the category banks points, its next node waits and the nav shows the green dot;
+    picked it gives nothing and the nav shows the green dot (since 293 its later nodes no
+    longer wait: [earth-tech.md](earth-tech.md));
     the pick holds for the timeline. Header: Passive, Focus, Active tiles; a collapsible
     breakdown; no Unlocks log or NEXT callouts, a time-to-go under each next node.
     Placeholders stay labeled. Spec and defaults: [ui/earth-tech.md](../ui/earth-tech.md).

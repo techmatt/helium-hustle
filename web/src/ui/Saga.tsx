@@ -1,10 +1,10 @@
-// The later acts' panels (DRAFT, 042; docs/arc.md): Meta (the reset plan), Vault and Dyson
+// The later acts' panels (DRAFT, 042; docs/arc.md): Vault and Dyson
 // (with the outcome once won), the bottom bar's calendar and the timeline summary's body. Each shows
 // what the view's `saga` has; every number and rule comes from the engine. (The Timeline
 // view: TimelineView.tsx; Earth Tech: EarthTechView.tsx.)
 
 import type { EndSummary, View } from '../engine';
-import { capitalize, num, slotLetter } from '../format';
+import { capitalize, num } from '../format';
 import { panelEntries } from './resourceOrder';
 import { act, type Store } from '../store';
 import { Bar, PanelLine, ResChip, Section, modText, name } from './common';
@@ -177,61 +177,6 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
         </p>
       )}
     </>
-  );
-}
-
-// ---- Meta ----------------------------------------------------------------------
-
-export function MetaController({ s }: { s: Store }) {
-  const v = s.view;
-  const plan = v.saga.reset_plan;
-  return (
-    <div class="panel" data-panel="meta">
-      <Head title="Meta" />
-      <p class="muted">
-        <PanelLine id="meta.intro" />
-      </p>
-      {!v.saga.reset_plan_open && (
-        <p class="muted">
-          <PanelLine id="meta.locked" />
-        </p>
-      )}
-      {v.library.length === 0 && (
-        <p class="muted">
-          <PanelLine id="meta.library_empty" />
-        </p>
-      )}
-      <table class="grid-table kv">
-        <tbody>
-          {v.programs.map((_, i) => {
-            const slot = plan[String(i)];
-            return (
-              <tr key={i}>
-                <td>Program {slotLetter(i)}</td>
-                <td>
-                  <select
-                    aria-label={`Program ${slotLetter(i)} at each new run`}
-                    disabled={!v.saga.reset_plan_open}
-                    value={slot === undefined ? '' : String(slot)}
-                    onChange={(e) => {
-                      const x = e.currentTarget.value;
-                      act({ type: 'set_reset_plan', program: i, loadout: x === '' ? null : Number(x) });
-                    }}
-                  >
-                    <option value="">none</option>
-                    {v.library.map((l, j) => (
-                      <option key={j} value={String(j)}>
-                        {l.name}
-                      </option>
-                    ))}
-                  </select>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
   );
 }
 

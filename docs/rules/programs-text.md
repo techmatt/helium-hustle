@@ -22,15 +22,27 @@ Reading is case-insensitive with any spacing. `20%` is a `percent` reading, `20`
 where it is, is **red** and kept as an `unparsed` line (an indent it can't hold stays in its
 text); one that reads but is locked is **amber**; blank lines are dropped. A `#` after a
 statement is red (a comment goes on its own line). **Aliases:** an id for a name
-(`solar_panel`); `≥`, `≤` for `>=`, `<=` (comparisons are symbols only); a count as `NX`, `N×`, `N*` or `N x`; `launch` for `launch pads all`;
+(`solar_panel`); `≥`, `≤` for `>=`, `<=`, `==` for `=` (comparisons are symbols only); a count as `NX`, `N×`, `N*` or `N x`; `launch` for `launch pads all`;
 `set pads <good> N` for `up to N`; a program tab (lettered A to E) as `program b`, `tab b`,
 `b`, or by number `program 2`, `p2`, `2`;
 `days since purchase` for `days since a purchase`. Written: `assign processors program B
 <N | all>`, `load <saved program> into program B` (the name keeps its case).
 
+**Verbs** ([programs-verbs.md](programs-verbs.md)), written: `run <building> <N | all>` (the
+count required), `set mass driver <good>`, `focus <track>`, `pick <option>` (a part's name
+or id; the row is inferred), `send science <N>%` (the `%` optional), `load cortex <saved
+program>` (the name kept as written). A command's name is tried before the `run` verb, so
+`run simulations` and `3x run simulations` are the command. An old `pause ...` or `resume
+...` line is red: "pause is gone: run <building> <N | all> sets how many run". A saved
+program from before 293 holding one loads it as an `unparsed` line of its words ("pause data
+center 1"), so its program and the library still load; any other unreadable saved line is
+still refused.
+
 **Readings** ([programs-readings.md](programs-readings.md)), written: a resource's name (`20%`
 a percent, `20` an amount), `free processors`, `free land`, `idle pads`, `<resource> per day`,
 `days since a purchase`, `<building> owned` (or `owned <building>`), `run day` (or `day`),
 `year`, `years to the arrival` (or `years to arrival`), `alert level` (a percent, its `%`
-optional), `<axis> rank` (`humanist rank`), `<good> demand` (a percent, its `%` optional), `speculators`. A count with `%` is
-red. `research cheapest` reads as the cheapest-on-sale target.
+optional), `<axis> rank` (`humanist rank`), `<good> demand` (a percent, its `%` optional), `speculators`,
+`run number` (or `run`), `timeline` (or `timeline number`). A count with `%` is
+red. `<reading> % N` before the comparison is the remainder (`if run day % 7 = 0`); red on
+another reading or with no number. `research cheapest` reads as the cheapest-on-sale target.

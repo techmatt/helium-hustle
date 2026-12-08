@@ -251,8 +251,11 @@ pub fn reading(r: &Rules, g: &GameState, what: &Reading) -> Option<Fx> {
             Some(Fx::from_int(n as i64))
         }
         // Researched readings read nothing (the clause is false) until their
-        // research is done (for good: its career flag).
+        // research is done (for good: its career flag); Bootstrap's until it is built.
         w if w.researched() && !crate::modules::research::opens_program_readings(g) => None,
+        w if w.bootstrap() && !bootstrap_open(g) => None,
+        Reading::RunNumber => Some(Fx::from_int(i64::from(g.career.run_number))),
+        Reading::Timeline => g.saga.timeline.as_ref().map(|t| Fx::from_int(i64::from(t.number))),
         Reading::PerDay { resource } => Some(g.run.day_net.get(resource).copied().unwrap_or(Fx::ZERO)),
         Reading::DaysSincePurchase => {
             let since = g.run.day.saturating_sub(g.run.last_purchase.unwrap_or(0));
@@ -283,8 +286,19 @@ pub fn reading(r: &Rules, g: &GameState, what: &Reading) -> Option<Fx> {
 /// A percent reading is this many at the cap.
 const PERCENT: i64 = 100;
 
+/// What a clause's left side reads: the reading, or (293) its remainder by `% N`, a
+/// whole count's (nothing before Bootstrap).
+pub fn clause_value(r: &Rules, g: &GameState, c: &Clause) -> Option<Fx> {
+    let v = reading(r, g, &c.reading)?;
+    match c.modulo {
+        None => Some(v),
+        Some(m) if m > 0 && bootstrap_open(g) => Some(Fx::from_int(v.floor_int().rem_euclid(i64::from(m)))),
+        Some(_) => None,
+    }
+}
+
 pub fn clause_holds(r: &Rules, g: &GameState, c: &Clause) -> bool {
-    let Some(v) = reading(r, g, &c.reading) else {
+    let Some(v) = clause_value(r, g, c) else {
         return false;
     };
     match c.cmp {
@@ -292,6 +306,7 @@ pub fn clause_holds(r: &Rules, g: &GameState, c: &Clause) -> bool {
         Cmp::Gt => v > c.value,
         Cmp::Le => v <= c.value,
         Cmp::Ge => v >= c.value,
+        Cmp::Eq => v == c.value,
     }
 }
 
@@ -368,9 +383,18 @@ fn buy_land(r: &Rules, g: &mut GameState, short: &str) -> LineOutcome {
 }
 
 /// The first saved program named `name`.
-fn loadout_named(g: &GameState, name: Option<&str>) -> Option<u32> {
+pub fn loadout_named(g: &GameState, name: Option<&str>) -> Option<u32> {
     let name = name?.trim();
     g.career.library.iter().position(|l| l.name == name).map(|i| i as u32)
+}
+
+/// Tab `tab` already holds exactly saved program `at`'s lines (293: `load` is then done,
+/// the pointer left alone).
+pub fn holds_loadout(g: &GameState, at: u32, tab: u32) -> bool {
+    match (g.career.library.get(at as usize), g.run.programs.get(tab as usize)) {
+        (Some(l), Some(p)) => l.entries == p.entries,
+        _ => false,
+    }
 }
 
 /// The command a pad verb runs, its costs and boredom included: Launch Full
@@ -384,7 +408,7 @@ pub fn pad_command(verb: Verb) -> Option<&'static Command> {
     content().commands.iter().find(|c| c.effect.as_ref().is_some_and(is))
 }
 
-/// Runs one `act` line (docs/rules/programs.md, *Verbs*). `Done`: nothing was
+/// Runs one `act` line (docs/rules/programs-verbs.md). `Done`: nothing was
 /// left to do (the step only, like a finished `build ... up to N`).
 #[allow(clippy::too_many_arguments)]
 fn act(
@@ -430,23 +454,59 @@ fn act(
                 LineOutcome::Failed
             }
         }
-        Verb::Pause | Verb::Resume => {
+        // 293: exactly N running (all owned when N is more; 0 stops them).
+        Verb::Run => {
             let Some(b) = target else {
                 return LineOutcome::Failed;
             };
-            let (owned, active) = (g.owned(b), g.active(b));
-            let room = if verb == Verb::Pause { active } else { owned - active };
-            let by = match amount {
-                None => 1,
-                Some(Amount::N(k)) => k,
-                Some(Amount::All) => room,
-            }
-            .min(room);
-            if by == 0 {
+            let owned = g.owned(b);
+            let want = match amount {
+                Some(Amount::N(k)) => k.min(owned),
+                _ => owned,
+            };
+            if g.active(b) == want {
                 return LineOutcome::Done;
             }
-            let to = if verb == Verb::Pause { active - by } else { active + by };
-            ok(crate::modules::economy::set_active(g, b, to))
+            ok(crate::modules::economy::set_active(g, b, want))
+        }
+        Verb::SetMassDriver => {
+            let Some(good) = target else {
+                return LineOutcome::Failed;
+            };
+            if g.owned(crate::modules::shipments::MASS_DRIVER) > 0 && g.run.driver.good.as_deref() == Some(good) {
+                return LineOutcome::Done;
+            }
+            ok(crate::modules::shipments::set_driver_good(r, g, Some(good)))
+        }
+        Verb::Focus => match target.map(|t| crate::modules::earth_tech::focus(r, g, t)) {
+            Some(Ok(true)) => LineOutcome::Ran,
+            Some(Ok(false)) => LineOutcome::Done,
+            _ => LineOutcome::Failed,
+        },
+        Verb::Pick => match target {
+            Some(part) => crate::modules::earth_tech::pick_line(r, g, part),
+            None => LineOutcome::Failed,
+        },
+        Verb::SendScience => {
+            let Some(Amount::N(n)) = amount else {
+                return LineOutcome::Failed;
+            };
+            if crate::modules::earth_tech::active(g) && g.saga.earth_tech.funnel == n {
+                return LineOutcome::Done;
+            }
+            ok(crate::modules::earth_tech::set_funnel(r, g, n))
+        }
+        Verb::LoadCortex => {
+            // The first saved program of that name with a Cortex setup (names may repeat).
+            let named = target.map(str::trim);
+            let with_setup = g.career.library.iter().position(|l| Some(l.name.as_str()) == named && l.cortex.is_some());
+            let Some(at) = with_setup.map(|i| i as u32).or_else(|| loadout_named(g, target)) else {
+                return LineOutcome::Failed;
+            };
+            if crate::modules::cortex::following(g, at) {
+                return LineOutcome::Done;
+            }
+            ok(crate::modules::cortex::load_setup(r, g, at))
         }
         Verb::Research => {
             let Some(item) = target else {
@@ -475,6 +535,7 @@ fn act(
             ok(crate::modules::research::buy(r, g, item))
         }
         Verb::LoadProgram => match (loadout_named(g, target), tab) {
+            (Some(at), Some(t)) if holds_loadout(g, at, t) => LineOutcome::Done,
             (Some(at), Some(t)) => ok(load_loadout(r, g, at, t)),
             _ => LineOutcome::Failed,
         },
@@ -587,12 +648,15 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
         // with no pad ready) or a step that noted a short, neither; anything else in full (a verb with its
         // goal already met is done, like `build ... up to N`).
         let verb = pads_verb(&op);
+        // 293: a `pick` on a row not reached yet is skipped, not trouble: in full.
+        let pick = matches!(op, Op::Act { verb: Verb::Pick, .. });
         let mark = |g: &mut GameState, l: usize, o: LineOutcome| {
             let short_of = g.run.today.shorts.contains_key(&short);
             let t = g.run.today.steps.entry(i as u32).or_default();
             t.taken += 1;
             match o {
                 LineOutcome::Failed => t.failed += 1,
+                LineOutcome::Skipped if pick => t.full += 1,
                 LineOutcome::Skipped => {}
                 LineOutcome::Done if verb => {}
                 _ if !short_of => t.full += 1,
@@ -640,9 +704,12 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
             Op::Build { building, up_to: Some(most) } if g.owned(building) >= *most => (LineOutcome::Done, next),
             Op::Build { building, .. } => (build(r, g, building, &short), next),
             Op::BuyLand {} => (buy_land(r, g, &short), next),
-            Op::Act { verb: Verb::LoadProgram, target, tab: Some(t), .. } if *t as usize == i => {
+            Op::Act { verb: Verb::LoadProgram, target, tab: Some(t), .. }
+                if *t as usize == i
+                    && !loadout_named(g, target.as_deref()).is_some_and(|at| holds_loadout(g, at, *t)) =>
+            {
                 // Loading into its own tab: the new lines start at the top
-                // (their first runs at the next step).
+                // (their first runs at the next step). Already holding them: done, below.
                 if let Some(at) = loadout_named(g, target.as_deref()) {
                     if load_loadout(r, g, at, *t).is_ok() {
                         let tally = g.run.today.steps.entry(i as u32).or_default();

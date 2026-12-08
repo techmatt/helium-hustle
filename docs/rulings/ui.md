@@ -90,8 +90,8 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   side by side when a tile shows more than one. The order (Matt, Dec 7; 290, over 124's):
   Buildings, Research, Commands, Programs, Launch Pads, Projects, Adversaries, Ideologies,
   Timeline, Earth Tech, Space, Cortex, Retirement, Achievements, Story, Stats, Options; hidden
-  tiles close up. *(default, 290)* Meta, Vault and Dyson go after Cortex and before
-  Retirement, still hidden. Painted icons, no chip glyphs; the Cortex tile's is a stand-in
+  tiles close up. *(default, 290)* Vault and Dyson go after Cortex and before
+  Retirement, still hidden (Meta's tile deleted in 293). Painted icons, no chip glyphs; the Cortex tile's is a stand-in
   (Artificial Cognition's project art) and shows a green dot while a talent point can be spent.
 - **Icons (025-027).** One icon module, `web/src/ui/icons.tsx`, over
   `web/src/assets/{chips,nav,horizon}/`, so a new style swaps files only. Painterly nav icons
@@ -143,7 +143,13 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   default for now (Matt, 2026-12-07; 289)**, until switched off. On, the Earth Tech and
   Ideologies views show everything a player sees as "??" (names, texts, pick options) and a
   track not open yet, dimmed and tagged: display only, nothing recorded, not cheated; an
-  undesigned milestone stays "??".
+  undesigned milestone stays "??". **Cheats on owns every programming unlock (Matt,
+  2026-12-07; 293)**, free, from day 1 and in existing saves: Programming, Conditional
+  Logic, Process Telemetry's readings and Bootstrap, so Matt can test them at once. Turning
+  Cheats off needn't take them back. It does not mark the game `accelerated` (his play logs
+  stay readable). *Defaults (293):* it is a cheat action, so it sets `cheated` like every
+  cheat ([rules/cheats.md](../rules/cheats.md)); e2e and browser scripts switch Cheats off
+  where they test locked program lines.
 - **The autoplayer toolbar (Matt, 2026-11-28; 158):** [sim.md](sim.md), *The live autoplayer*.
 - **Screenshots (2026-11-22; changed 2026-12-04, 245).** Screenshots are for the executor's
   own checks (Matt looks at the game directly): taken only when needed and kept in the

@@ -183,8 +183,8 @@ export interface CommandView {
   target: string | null;
 }
 
-/** The four comparisons, written `<`, `>`, `<=`, `>=`. */
-export type Cmp = 'lt' | 'gt' | 'le' | 'ge';
+/** The five comparisons, written `<`, `>`, `<=`, `>=`, `=`. */
+export type Cmp = 'lt' | 'gt' | 'le' | 'ge' | 'eq';
 
 /** What a condition reads (hh-core `state::Reading`): one reading per thing. `amount`
  * for the uncapped resources (credits, science), `percent` for a capped resource's fill
@@ -202,6 +202,8 @@ export type Reading =
         | 'idle_pads'
         | 'days_since_purchase'
         | 'run_day'
+        | 'run_number'
+        | 'timeline'
         | 'year'
         | 'years_to_arrival'
         | 'alert_level'
@@ -213,6 +215,8 @@ export interface Clause {
   reading: Reading;
   cmp: Cmp;
   value: Fx;
+  /** `% N` on the reading (293, Bootstrap): run day, run number and timeline only. */
+  modulo?: number | null;
 }
 
 /** The verbs of an `act` line (hh-core `state::Verb`). */
@@ -220,8 +224,12 @@ export type Verb =
   | 'launch_pads'
   | 'load_pads'
   | 'set_pads'
-  | 'pause'
-  | 'resume'
+  | 'run'
+  | 'set_mass_driver'
+  | 'focus'
+  | 'pick'
+  | 'send_science'
+  | 'load_cortex'
   | 'research'
   | 'load_program'
   | 'assign_processors'
@@ -241,7 +249,8 @@ export interface VerbView {
   target_all: boolean;
   /** It takes a program tab. */
   tab: boolean;
-  amount: 'none' | 'optional' | 'n_or_all' | 'up_to';
+  /** `percent`: send science's funnel step (293). */
+  amount: 'none' | 'optional' | 'n_or_all' | 'up_to' | 'percent';
 }
 
 export interface Condition {
@@ -943,10 +952,8 @@ export interface EarthTechUpgradeView {
   reached_day: number | null;
   /** Gives its effects now (a plain upgrade reached, a branch picked). */
   held: boolean;
-  /** A branch reached and not picked: it holds the track's later upgrades. */
+  /** A branch reached and not picked: it gives nothing until picked, holding up nothing (293). */
   waiting: boolean;
-  /** An earlier branch on its track waits for a pick: this one waits too, whatever its points. */
-  held_back: boolean;
   /** The first timeline it was reached in, if ever. */
   seen_in: number | null;
   /** The track's last row (248): its capstone. */
@@ -1163,9 +1170,6 @@ export interface SagaView {
   entangled: boolean;
   victory: boolean;
   history: TimelineEnd[];
-  reset_plan_open: boolean;
-  /** Program tab -> loadout slot. */
-  reset_plan: Record<string, number>;
   vault_open: boolean;
   vault: Amounts;
   /** Tachyon on hand this run (what Deposit would move). */
@@ -1190,6 +1194,9 @@ export interface View {
   cheated: boolean;
   /** An accelerator (boost or autopilot) was used. */
   accelerated: boolean;
+  /** Every programming unlock is owned (293): while Cheats are on, the store sends the
+   * `programming_unlocks` cheat until it is. */
+  programming_unlocks_owned: boolean;
   /** The debug boost's factors, if set. */
   boost: { production: Fx; research: Fx; boredom: Fx } | null;
   /** Sandbox is on (256, a cheat): the bottom bar's SANDBOX tag, with Cheats on or off. */
@@ -1221,6 +1228,9 @@ export interface View {
   max_program_lines: number;
   /** The loadout library (career): saved programs, in slot order. */
   library: Loadout[];
+  /** The startup program's library slot (293), and whether Bootstrap lets one be marked. */
+  startup: number | null;
+  startup_open: boolean;
   library_slots: number;
   loadout_name_max: number;
   readings: ReadingView[];

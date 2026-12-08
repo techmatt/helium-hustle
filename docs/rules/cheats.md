@@ -22,7 +22,15 @@ a day off boredom, down to 0 (`cheat::tick`, after boredom grows). The **debug t
 type (production's draw) at full hull (and `scouts_seen`, for the Space screen), and **to arrival** moves the calendar to the arrival's eve. **Earth Tech row** (277; needs a
 timeline) reaches one Earth Tech row, or a "Pick one" part and its row, at once with no
 points added: `hh-sim late-row`'s override, a late row's building read from a timeline's
-start.
+start. **Programming unlocks** (293, `programming_unlocks`) owns every programming unlock,
+free: the career flags `programming`, `program_logic` and `program_readings` (Process
+Telemetry's), and the `forever` projects Conditional Logic and Bootstrap counted completed
+(no note, no other reward). It is no accelerator: it sets `cheated`, not `accelerated`. The
+view's `programming_unlocks_owned` says whether all are owned; the web store sends it
+on a redraw whenever Cheats are on and they aren't (a new game, a loaded save, Cheats
+switched on), except while another tab holds the game, a Story replay shows or the autopilot
+plays (then on the next redraw after), so with Cheats on (the browser's default) a game owns them from day 1;
+switching Cheats off takes nothing back.
 Its numbers are debug constants in
 `cheat.rs`, not config. Any cheat sets the
 state's `cheated` mark for good (absent from an honest game's JSON; shown only in the

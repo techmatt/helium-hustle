@@ -68,15 +68,20 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md).
   redirected, 220's default); **Active**, all the player sends (the
   funnel, the Proving Grounds, Experiment Lab runs (unbuilt)), even across the checked
   tracks, one checkbox a track, and multiplied by Rationalist standing, Active only (220's
-  mock value, 1 + 2.5% per positive rank, a placeholder). Branch points bank until picked;
-  the pick holds for the timeline. *(237 built Focus and the multiplier.)* The once-done
+  mock value, 1 + 2.5% per positive rank, a placeholder). The pick holds for the timeline.
+  **An unpicked "Pick one" row no longer holds up its track (Matt, 2026-12-07; 293;
+  replaces "branch points bank until picked" as built):** later rows are reached at their
+  thresholds as usual; only the unpicked row gives nothing until picked. *(237 built Focus and the multiplier.)* The once-done
   node with a replacement in later timelines is superseded by the next ruling (264).
   *(default, 237)* Focus stays out of the retirement gap, as the funnel does. **Boredom:** no
   dedicated sink; the existing tools (Dream and the like) grow stronger with upgrades (no
   such upgrade yet). **Moved out of Act 2:** compression (to Act 3, as mothership tech) and
   the control program (to Act 3 or later).
 - **Permanent unlocks (Matt, 2026-12-05; 264).** Earth Tech has no `forever` rows and no
-  replacement nodes (both deleted, with their career state): every row goes with a fall. A
+  replacement nodes (both deleted, with their career state): every row goes with a fall.
+  Two deliberate exceptions, each a row whose `forever` project replaces it once built:
+  Fringe row 9 ("100 starting science", 271) and row 7, Bootstrap (293,
+  [earth-tech-grid.md](earth-tech-grid.md)). A
   permanent unlock is a global project that grants its timeline buff every time it is built,
   the first build included, with no first-build special case beyond registering the
   permanent unlock (as Artificial Cognition does: its first completion opens the Cortex for
@@ -86,7 +91,9 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md).
   in Act 2: no unlock project; the view, the funnel and growth run from Act 2's start in
   timeline 1 and from the first day (day 0) of every later timeline. **Funnel:** a 0-100% share of science
   income goes to Earth Tech 1:1 (248: 1 Earth Tech is 1 science, no conversion ratios) instead of to science, a plain setting on the view (steps of
-  10%), not a program command. **Proving Grounds:** a building Earth leases to test in lunar
+  10%); the slider stays, and since Bootstrap (Matt, 2026-12-07; 293, reversing this
+  ruling's "not a program command") a program's `send science <N>%` sets it too, in the
+  slider's steps, as `focus <track>` sets the ticks ([programs.md](programs.md)). **Proving Grounds:** a building Earth leases to test in lunar
   conditions, unlocked by a research of about 250 science; Earth Tech at an amplified rate
   against the funnel, a little rent in credits, no science, several times an ordinary
   building's land; its cost curve is land's own price, no discount (and ×1.1 a copy since 269,
@@ -104,8 +111,9 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md).
   the project now opens from Society R1, since 289). The Consensus Engine, Meta-Controller and Temporal Vault
   are deleted (never approved). *(defaults, 224)* Their quests (3.1, 3.2, 4.1) ask for
   400, 1,000 and 2,000 Earth Tech made in a timeline (kept in 248: what the player sends
-  kept its scale); 3.2 and 4.1 set the `reset_plan` and
-  `vault` flags; zero-cost Fund is gone with the Consensus Engine.
+  kept its scale); 4.1 sets the `vault` flag; 3.2 keeps its place with no unlock until Act
+  3 is designed (Matt, 2026-12-07; 293: the Meta panel and its reset plan deleted, the
+  startup program replacing them; Vault and Dyson drafts stay); zero-cost Fund is gone with the Consensus Engine.
 - **Earth Tech in the retirement gap (Matt, 2026-12-03; 232, parked P1, replacing 224's
   default).** At each retirement every passive track (not Fringe) gets its passive growth for the gap's days
   (passive only: no funnel, no Proving Grounds); thresholds crossed reach upgrades as

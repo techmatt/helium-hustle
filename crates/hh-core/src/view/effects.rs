@@ -218,7 +218,8 @@ const TALENT_KEYS: &[KeyLine] = &[
 /// open has no card to name ("Programs can read additional gauges.", the fast speeds). Every
 /// other flag an effect sets must open a building, command, panel or project the renderer
 /// finds ([`opened_by_flag`]).
-const PROSE_FLAGS: &[&str] = &["program_readings", "fast_speeds", "swarm_jammer", "dyson_complete", "logic_if"];
+const PROSE_FLAGS: &[&str] =
+    &["program_readings", "fast_speeds", "swarm_jammer", "dyson_complete", "logic_if", "bootstrap"];
 
 fn key_line(key: &str) -> Option<&'static KeyLine> {
     KEYS.iter().find(|x| x.key == key)
@@ -459,6 +460,7 @@ fn when_text(w: &TechWhen) -> String {
         TechWhen::ProjectCompleted { project } => {
             format!("once {} is built", content().project(project).map_or(project.as_str(), |p| p.name.as_str()))
         }
+        TechWhen::All { all } => all.iter().map(when_text).collect::<Vec<_>>().join(", "),
     }
 }
 

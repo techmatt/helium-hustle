@@ -1,18 +1,21 @@
 # Rulings: programs
 
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
-The rules as implemented: [rules/programs.md](../rules/programs.md).
+The rules as implemented: [rules/programs.md](../rules/programs.md). The Programs view, its
+editors, gutter, instructions panel and program tabs: [programs-editor.md](programs-editor.md).
 
 - **One flat program template (2026-11-20).** Every line is `<verb> <target> [amount]`: the
   target slot is typed by the verb, the amount `N`, `up to N` or `all`. No nesting, variables,
   labels or jumps; a new capability is a new verb or reading, never new grammar (`else`,
-  below, is Matt's one addition); per-target
+  below, and `%` in conditions, 293, are Matt's additions); per-target
   commands (Buy X, Fund X) are one verb with a target. Conditions stay
   `<reading> <op> <number>` with one optional `and` / `or`; the right side is
-  always a number. **Symbols (2026-11-23):** `op` is `>`, `<`, `>=` or `<=`; the words
+  always a number. **Symbols (2026-11-23):** `op` is `>`, `<`, `>=` or `<=` (and `=`, Matt,
+  2026-12-07; 293); the words
   above / below are gone everywhere (text, block view, docs, loadouts); state stores the
   comparison, so saved programs keep working. Pads are addressed only by good. Every line is open wherever program logic
-  is, but `if`, which has its own unlock (*Program logic unlocks*, below). No `wait until`
+  is, but `if` and Bootstrap's lines, each with its own unlock (*Program logic unlocks* and
+  *Bootstrap*, below). No `wait until`
   (2026-11-22): programs run every day, so `if` covers it. *Defaults (037):* the pad verbs run
   the Launch / Load commands' rows; `retire` retires at the day's end like the button.
 - **`else` (2026-11-23).** One level, as `if`: an `else` line directly follows an `if`'s
@@ -23,12 +26,40 @@ The rules as implemented: [rules/programs.md](../rules/programs.md).
   `if` is (no unlock of its own); a locked `if` passes over its else-body too.
 - **The program language unlocks early (2026-11-23).** It opens mostly during Act 1
   (instructions, readings and features may still open there through quests, research or
-  projects); after that no progression adds program functionality, so loadouts never depend
-  on a later unlock. The `if` step cost exists so a player can watch a program run line by
+  projects). Later progression adds little: Process Telemetry's readings (Act 2) and
+  Bootstrap's lines (Fringe row 7, 293, below); a loadout using a line not open yet keeps it
+  as a locked line. The `if` step cost exists so a player can watch a program run line by
   line.
+- **Verbs are safe to loop (Matt, 2026-12-07; 293).** A program loops, so a line whose goal
+  already holds is *done* (its step, nothing else), as `research X` is. `load <saved
+  program> into <tab>` is done when the tab already holds exactly that saved program's lines,
+  the pointer left alone; a hand-edited tab differs, so `load` restores the saved version
+  from the top. **`run <building> <N | all>` replaces `pause` and `resume`**, which go
+  everywhere (language, editors, docs, sim loadouts): it sets how many run, exactly N, or all
+  owned when N is more; `run X 0` stops them; the same buildings `pause` took. Text still
+  reads the command `Run Simulations`.
+- **New lines (Matt, 2026-12-07; 293),** open with normal programming: `set mass driver
+  <good>`, the good the Mass Driver carries; `=` beside `>`, `<`, `>=`, `<=`.
+- **Bootstrap (Matt, 2026-12-07; 293; placeholder name).** A `forever` project at Fringe row
+  7 ([earth-tech-grid.md](earth-tech-grid.md)) unlocks for the career: **the startup
+  program**, one saved program the player marks, loaded into the first tab at the start of
+  every run (after a retirement, a fall or a won timeline alike), costing its processor like
+  any program, no free steps; the **readings** run day, run number (in the timeline) and
+  timeline number, and on these three only `%` (`if timeline % 4 = 1`; the right side stays
+  a number); `focus <track>` (ticks that Earth Tech track, unticks the rest); `pick
+  <option>` (takes that part of a "Pick one" row; a row not reached does nothing and the
+  program moves on; a row already picked, either part, is done; a pick still holds for the
+  timeline); `send science <N>%` (the funnel in the slider's steps; the slider stays); `load
+  cortex <saved program>` (switches to the Cortex setup saved with it, with 290's
+  auto-spending; done when that setup is already the plan followed). Before Bootstrap these
+  are locked lines as today: kept, amber, skipped free. The startup program replaces the
+  Meta panel and its reset plan, deleted. *Defaults (293):* run day stays Process
+  Telemetry's, Bootstrap adds run number, timeline and `%` on all three; `pick` names the
+  part by name or id, the row inferred; the startup program is a library slot (renaming it
+  keeps the mark, deleting it clears it); Bootstrap costs half row 9's project.
 - **Every line costs a step (2026-11-22, 064; replaces 2026-11-20's free `if`).** Each line
   that runs takes one processor step, so play is easy to follow at 1×. A line with nothing to
-  do (`research X` once researched, `pause` with nothing running, `set pads` already at N,
+  do (`research X` once researched, `run X N` with N already running, `set pads` already at N,
   `launch pads` with no pad ready, `build X up to N` with N owned) still takes its step, and
   nothing else: no resources, no boredom. An `if` takes its step too, costs nothing else and
   can't fail; a false `if` skips its whole body at once, however long. Notes and locked lines
@@ -41,7 +72,7 @@ The rules as implemented: [rules/programs.md](../rules/programs.md).
   same instruction. *Default (140):* the current row's instruction changed in place keeps the
   pointer there with no runs done. Engine: `edit_program` (docs/rules/programs.md).
 - **Locked lines (2026-11-22, 064; replaces 063's "fails and advances").** A line for
-  something not unlocked this run (program logic, `if`, a reading's research, a command,
+  something not unlocked this run (program logic, `if`, a reading's research, Bootstrap, a command,
   building, research item or project) is kept (loaded, pasted or set) and skipped for free,
   like a note; a locked `if` skips its body free too. The amber status stays (both modes).
 - **Program logic unlocks (2026-11-21).** `if` is not available from the start: a cheap
@@ -49,7 +80,8 @@ The rules as implemented: [rules/programs.md](../rules/programs.md).
   retirement, which since 288 is Act 1's end) unlocks it. **Lifetime unlocks (Matt, Dec 6; 278, replacing 2026-11-24's timeline-long
   `if`):** Conditional Logic and every other unlock that adds program syntax or readings,
   once bought, stay for good across runs and timelines, like the time control: Conditional
-  Logic is a `forever` project, Process Telemetry's readings a career flag.
+  Logic is a `forever` project, Process Telemetry's readings a career flag, Bootstrap a
+  `forever` project (293).
 - **Commands run only as program lines (2026-11-25).** No command is runnable by clicking:
   there is no Run button and no by-hand action. From day 1 the right column's program, every
   "Add to Program" button and the loadout Save/Load buttons are there, as are processors
@@ -81,45 +113,6 @@ The rules as implemented: [rules/programs.md](../rules/programs.md).
 - **Programs persist (2026-11-22).** A player's programs carry over across runs (a saved
   library); built as the loadout library (*Program loadouts*, above).
 - **"Add to Program" (2026-11-22)**, not "Add to Program 1": the active program is implied.
-- **Programs view (2026-11-23, replaces the Text editor's button and title).** A
-  **Programs** nav tile opens a full-width takeover titled "Programs" on the active
-  program; the Commands tab and the right column's at-a-glance program stay. **Text |
-  Blocks**, both first-class, edit the same program: the game is beatable without typing
-  (everything the text says, `if`/`else`, repeats, every instruction and its numbers,
-  builds in Blocks). The view remembers the last mode; a new player starts in Blocks.
-  Blocks is the block editor, controls minimal (add, drag, indent, delete, number fields).
-  *Defaults (071):* the mode is a browser preference (localStorage), not game state; Blocks
-  edits apply at once (as the right column), Text on Apply or leaving; a Blocks row is
-  selected by a click; a note's text is a field; a panel `if` goes after the selected
-  row's whole block, so it never takes lines below into its body.
-  *No hint text (073):* the view carries no lines explaining unlocks or nudging the player
-  (no unlock hint, no how-to line in either mode, no empty-program hint); the rules they
-  described stand. A Blocks number field selects its text on a click or focus, and a drag
-  inside it selects text without dragging the row.
-- **Text mode (2026-11-22).** The block view's words, `#` notes kept, aliases fine; red
-  and amber lines kept; saved on Apply or leaving; copy/paste is import/export.
-  *Defaults (063):* blanks dropped.
-- **One gutter (2026-11-23).** Both modes show run state the same way: green ran, gray
-  skipped, red unparsed, amber locked, fired k/10 on `if`s, the reasons. A repeated line
-  shows one small dot per run up to 8 (green done, red failed, gray skipped at its cap as a
-  single line's dot is (124), hollow pending, filling left to right); above 8, a short bar with "done/total, N failed" on hover; a single-run line
-  keeps its one dot. *Default (071):* a repeated line shows its current pass, else its last
-  (engine display state `Program.repeats`, cleared when the lines change).
-- **Repeat counts lead (2026-11-23).** `4x sell cloud compute`; a trailing number is always
-  an argument (`pause data center 1`, `build solar panel up to 2`, `fund <project> 50`). The
-  old trailing count no longer reads (red, its reason naming the new form); saved state is
-  unaffected. *Default (071):* `4X`, `4×`, `4*` and `4 x` read as `4x`.
-- **All instructions panel (2026-11-23).** Right of the program in both modes (no
-  search; a click adds a line in Text, a block in Blocks, below the caret's or selected
-  row): Commands; Build; Pads; Buildings on/off; Research and projects; Programs;
-  Control flow (one `if <reading> > 0` per reading on offer, `else` only where legal at the
-  cursor, `#`). Only what the player can use right now: nothing locked
-  (no amber entries; 2026-11-23, replacing 070's amber default). Hover: the live card of the Commands / Buildings panel. Click: a new row below
-  the cursor's line with its indent, cursor moved there; an `if` adds an empty indented line
-  with the cursor on it; number slots 1, `up to N` owned + 1. *Defaults (070):* `if` and
-  `else` go in unindented (they can't be indented) and `else` gets a body line too; an
-  empty cursor line is filled in place; research and project entries hover their panels'
-  cards.
 - **`fund <project>` (2026-11-20).** A `fund <project> [amount]` verb funding a project the
   way the Projects panel does; it may be switched off later, one config change
   (`fund_verb`). *Defaults (039):* `fund P N` sets N a day on every cost of P (rules in
@@ -140,17 +133,3 @@ The rules as implemented: [rules/programs.md](../rules/programs.md).
   `golden_start` scenario with `if` open (049_1). *Defaults (040):* `free processors` is
   granted by active buildings less assigned (what `assign processors ... all` would add);
   `idle pads` is pads with no cargo (a cooling pad counts, and a No-cargo pad, 069).
-- **Program tabs at a glance (Matt, 2026-11-26).** Each of the right column's program tabs
-  shows its processor count beside its number (`1 ⚙2`); a tab with none shows just its
-  number, dimmed. A tab with processors has a status light left of the number, judged on
-  the last day played: green, every step ran in full; yellow, some steps were short, failed
-  or skipped; red, nothing useful ran (empty, no step taken, every step failed, or a line
-  that doesn't read). Its hover says why ("2 processors · 6 of 8 steps ran in full · Load
-  Launch Pads: short on energy"). The engine judges it (the view's `status`, from a per-day
-  step tally); the open tab's "N assigned (M free)" line stays. *Defaults (114):* skipped
-  is an output that would pass its cap or `load`/`launch pads` with no pad ready (another verb with its goal
-  met is done, in full); a
-  failed step is short (no command runs part way); a locked line or a processor not running (Data Centers unpaid)
-  makes it yellow too; no step taken (also before the first day with processors) is red; an
-  edit keeps the day's tally; the hover names the first line in trouble, in line order. A
-  command line (Load Launch Pads) that runs with nothing to load counts as run.

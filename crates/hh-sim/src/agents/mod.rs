@@ -455,7 +455,8 @@ pub fn pick_cargo(p: &mut Player) {
     }
 }
 
-/// A reached "Pick one" Earth Tech branch holds its track's later rows until picked (255):
+/// A reached "Pick one" Earth Tech branch gives nothing until picked (it no longer holds up its
+/// track, 293):
 /// the player takes each waiting branch's first part at once (258; free). Player strategy.
 pub fn pick_branches(p: &mut Player) {
     let picks: Vec<Action> = hh_core::content::content()

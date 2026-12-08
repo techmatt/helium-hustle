@@ -2714,6 +2714,17 @@ button.go:hover:not(:disabled) {
   display: flex;
   gap: 2px;
 }
+/* The startup program's tag (293). */
+.library-list .startup-tag {
+  color: var(--accent);
+  font-size: 0.85em;
+}
+/* An if clause's `% N` field (293). */
+.clause .modulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
 /* A rate that counts demand left unmet: a shortage, bad news. */
 .short-rate {
   color: var(--neg);

@@ -120,7 +120,8 @@ the active setup, then start-of-run talents pay.
 in tree order, core outward, then the Theorems (`cortex::order_of`). Removing a rank drops its
 last entry; a split's switch changes its entry in place.
 
-**Loadouts.** A library loadout may hold a Cortex setup: `save_cortex` writes the build, in
+**Loadouts.** A library loadout may hold a Cortex setup (a program's `load cortex` line loads
+it too: [programs-verbs.md](programs-verbs.md)): `save_cortex` writes the build, in
 order, or the whole loaded list while one is loading (`cortex::saved_setup`); saving a program
 over the slot keeps it. `load_cortex` is refused only when the Cortex is shut, there is no such
 loadout or it holds no setup; a setup bigger than the points held loads. It empties the build

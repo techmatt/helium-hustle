@@ -535,17 +535,31 @@ impl Content {
             need(t.parts.is_none() || parts.len() >= 2, format!("{w}: a branch needs two parts or more"));
             need(t.parts.is_none() || t.effects.is_empty(), format!("{w}: a branch's effects are its parts'"));
             need(t.parts.is_none() || t.addon.is_none(), format!("{w}: a branch has no add-on"));
+            if let Some(o) = &t.once_built {
+                need(self.project(&o.project).is_some(), format!("{w}: once_built: unknown project {:?}", o.project));
+            }
             need(t.addon.as_ref().is_none_or(|a| !a.effects.is_empty()), format!("{w}: an add-on needs an effect"));
             let addon = t.addon.iter().flat_map(|a| a.effects.iter());
             for e in t.effects.iter().chain(parts.iter().flat_map(|p| p.effects.iter())).chain(addon) {
                 match e {
                     TechEffect::Modifier { key, when, .. } => {
                         need(modifier(key), format!("{w}: unknown modifier"));
-                        if let Some(TechWhen::ProjectCompleted { project }) = when {
-                            need(self.project(project).is_some(), format!("{w}: unknown project {project:?}"));
-                        }
-                        if let Some(TechWhen::BoredomAbove { share }) = when {
-                            need(*share > Fx::ZERO && *share < Fx::ONE, format!("{w}: boredom share outside (0, 1)"));
+                        let flat: Vec<&TechWhen> = match when {
+                            Some(TechWhen::All { all }) => all.iter().collect(),
+                            Some(x) => vec![x],
+                            None => vec![],
+                        };
+                        for x in flat {
+                            match x {
+                                TechWhen::ProjectCompleted { project } => {
+                                    need(self.project(project).is_some(), format!("{w}: unknown project {project:?}"))
+                                }
+                                TechWhen::BoredomAbove { share } => need(
+                                    *share > Fx::ZERO && *share < Fx::ONE,
+                                    format!("{w}: boredom share outside (0, 1)"),
+                                ),
+                                TechWhen::All { .. } => need(false, format!("{w}: an all of alls")),
+                            }
                         }
                     }
                     TechEffect::CommandOutputAdd { command, resource, value } => need(

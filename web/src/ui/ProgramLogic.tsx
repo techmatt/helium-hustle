@@ -16,7 +16,31 @@ const CMPS: [Cmp, string][] = [
   ['lt', '<'],
   ['ge', '>='],
   ['le', '<='],
+  ['eq', '='],
 ];
+
+/** Verbs' labels for a line whose verb isn't on offer now (a locked line, kept amber). */
+const VERB_LABELS: Record<Verb, string> = {
+  launch_pads: 'Launch pads',
+  load_pads: 'Load pads',
+  set_pads: 'Set pads',
+  run: 'Run',
+  set_mass_driver: 'Set mass driver',
+  focus: 'Focus',
+  pick: 'Pick',
+  send_science: 'Send science',
+  load_cortex: 'Load cortex',
+  research: 'Research',
+  load_program: 'Load',
+  assign_processors: 'Assign processors',
+  retire: 'Retire',
+  fund: 'Fund',
+};
+
+/** The readings a `% N` may go on (293, Bootstrap). */
+function takesModulo(r: Reading): boolean {
+  return r.kind === 'run_day' || r.kind === 'run_number' || r.kind === 'timeline';
+}
 
 /** What a line did, in words (tooltips). */
 export const OUTCOME_TEXT: Record<LineOutcome, string> = {
@@ -52,6 +76,10 @@ function readingLabel(v: View, r: Reading): string {
       return `${name(v, r.building)} owned`;
     case 'run_day':
       return 'Run day';
+    case 'run_number':
+      return 'Run number';
+    case 'timeline':
+      return 'Timeline';
     case 'year':
       return 'Year';
     case 'years_to_arrival':
@@ -79,17 +107,33 @@ function unit(r: Reading): string {
   return r.kind === 'percent' || r.kind === 'alert_level' || r.kind === 'demand' ? '%' : '';
 }
 
-/** The verb's display label: the view's. */
+/** The verb's display label: the view's, else its own (a verb not on offer now). */
 function verbLabel(v: View, verb: Verb): string {
-  return v.verbs.find((x) => x.verb === verb)?.label ?? verb;
+  return v.verbs.find((x) => x.verb === verb)?.label ?? VERB_LABELS[verb] ?? verb;
+}
+
+/** A target id in words when the view names no choice for it ("fringe_dividends" ->
+ * "fringe dividends"): a locked line's track, part or saved program. */
+function targetWords(v: View, id: string): string {
+  const n = name(v, id);
+  return n === id ? id.replace(/_/g, ' ') : n;
 }
 
 /** An `act` line as text: `<verb> <target> [amount]`, display names. */
 function actText(v: View, e: Extract<Entry, { op: 'act' }>): string {
   const spec = v.verbs.find((x) => x.verb === e.verb);
-  const target = e.target ? spec?.targets?.find((t) => t.value === e.target)?.label ?? name(v, e.target) : spec?.target_all ? 'all' : '';
+  const target = e.target ? spec?.targets?.find((t) => t.value === e.target)?.label ?? targetWords(v, e.target) : spec?.target_all ? 'all' : '';
   const tab = e.tab != null ? (e.verb === 'load_program' ? `into Program ${slotLetter(e.tab)}` : `Program ${slotLetter(e.tab)}`) : '';
-  const amount = e.amount == null ? '' : e.amount === 'all' ? 'all' : e.verb === 'set_pads' ? `up to ${e.amount.n}` : String(e.amount.n);
+  const amount =
+    e.amount == null
+      ? ''
+      : e.amount === 'all'
+        ? 'all'
+        : e.verb === 'set_pads'
+          ? `up to ${e.amount.n}`
+          : e.verb === 'send_science'
+            ? `${e.amount.n}%`
+            : String(e.amount.n);
   return [verbLabel(v, e.verb), target, tab, amount].filter((s) => s !== '').join(' ');
 }
 
@@ -100,7 +144,8 @@ function shown(r: Reading, value: string | null): string {
 
 /** A condition as text, display names, never ids: "Energy > 50%". */
 function conditionText(v: View, when: Condition): string {
-  const one = (c: Clause) => `${readingLabel(v, c.reading)} ${CMPS.find(([k]) => k === c.cmp)?.[1] ?? c.cmp} ${num(c.value, 2)}${unit(c.reading)}`;
+  const one = (c: Clause) =>
+    `${readingLabel(v, c.reading)}${c.modulo ? ` % ${c.modulo}` : ''} ${CMPS.find(([k]) => k === c.cmp)?.[1] ?? c.cmp} ${num(c.value, 2)}${unit(c.reading)}`;
   return when.rest ? `${one(when.first)} ${when.rest.join} ${one(when.rest.clause)}` : one(when.first);
 }
 
@@ -209,7 +254,8 @@ function NumberField({ value, commit, ...rest }: { value: string; commit: (text:
   );
 }
 
-/** One clause: `<reading> <op> <number>[%]`, `op` one of `>`, `<`, `>=`, `<=`. */
+/** One clause: `<reading> [% N] <op> <number>[%]`, `op` one of `>`, `<`, `>=`, `<=`, `=`;
+ * the `% N` field on run day, run number and timeline once Bootstrap is built (293). */
 function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: string | null; holds: boolean }; set: (c: Clause) => void }) {
   const options = v.readings.some((o) => sameEntry(o.reading, c.reading))
     ? v.readings
@@ -222,7 +268,10 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: str
         // A long reading ("Days since a purchase") is cut at narrow widths.
         title={options[at]?.label}
         value={String(at)}
-        onChange={(ev) => set({ ...c, reading: options[Number(ev.currentTarget.value)].reading })}
+        onChange={(ev) => {
+          const reading = options[Number(ev.currentTarget.value)].reading;
+          set({ ...c, reading, modulo: takesModulo(reading) ? c.modulo ?? null : null });
+        }}
       >
         {options.map((o, i) => (
           <option key={i} value={String(i)}>
@@ -230,6 +279,22 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: str
           </option>
         ))}
       </select>
+      {takesModulo(c.reading) && (v.startup_open || c.modulo) && (
+        <label class="modulo" title="Its remainder by this number (empty: none): timeline % 4 = 1 is every fourth timeline">
+          %
+          <NumberField
+            inputMode="numeric"
+            size={2}
+            placeholder="–"
+            aria-label="Remainder by"
+            value={c.modulo ? String(c.modulo) : ''}
+            commit={(text) => {
+              if (text === '') set({ ...c, modulo: null });
+              else if (/^\d{1,6}$/.test(text) && Number(text) >= 1) set({ ...c, modulo: Number(text) });
+            }}
+          />
+        </label>
+      )}
       <select aria-label="Comparison" value={c.cmp} onChange={(ev) => set({ ...c, cmp: ev.currentTarget.value as Cmp })}>
         {CMPS.map(([k, word]) => (
           <option key={k} value={k}>
@@ -530,7 +595,8 @@ function NoteField({ text, commit }: { text: string; commit: (text: string) => v
 function newAct(v: View, verb: Verb): Extract<Entry, { op: 'act' }> {
   const spec = v.verbs.find((x) => x.verb === verb);
   const target = spec?.targets ? (spec.target_all ? null : spec.targets[0]?.value ?? null) : null;
-  const amount: Amount | null = spec?.amount === 'up_to' ? { n: 1 } : spec?.amount === 'n_or_all' ? 'all' : null;
+  const amount: Amount | null =
+    spec?.amount === 'up_to' ? { n: 1 } : spec?.amount === 'n_or_all' ? 'all' : spec?.amount === 'percent' ? { n: 0 } : null;
   return { op: 'act', verb, target, tab: spec?.tab ? 0 : null, amount };
 }
 
@@ -540,14 +606,16 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
   const spec = v.verbs.find((x) => x.verb === e.verb);
   const targets = spec?.targets ?? null;
   const known = !e.target || targets?.some((t) => t.value === e.target);
-  const options = targets && !known && e.target ? [{ value: e.target, label: name(v, e.target) }, ...targets] : targets;
+  // A line whose verb isn't on offer now (locked, kept amber) shows its target as words.
+  const options = targets && !known && e.target ? [{ value: e.target, label: targetWords(v, e.target) }, ...targets] : targets;
+  const verbs = spec ? v.verbs : [{ verb: e.verb, label: verbLabel(v, e.verb), targets: null, target_all: false }, ...v.verbs];
   const amountText = e.amount == null ? '' : e.amount === 'all' ? 'all' : String(e.amount.n);
   return (
     <span class="line-logic" data-verb={e.verb}>
       <select aria-label="Verb" value={e.verb} onChange={(ev) => set({ ...newAct(v, ev.currentTarget.value as Verb), indented: e.indented })}>
         {/* A verb with nothing to name yet (Load with an empty library, Fund with no
             open project) would make a line the engine refuses: offered, not pickable. */}
-        {v.verbs.map((x) => {
+        {verbs.map((x) => {
           const none = !!x.targets && x.targets.length === 0 && !x.target_all && x.verb !== e.verb;
           return (
             <option key={x.verb} value={x.verb} disabled={none}>
@@ -567,6 +635,8 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
           ))}
         </select>
       )}
+      {!spec && e.target && <span class="muted">{targetWords(v, e.target)}</span>}
+      {!spec && e.amount != null && <span class="muted">{e.amount === 'all' ? 'all' : e.verb === 'send_science' ? `${e.amount.n}%` : e.amount.n}</span>}
       {spec?.tab && (
         <label>
           {e.verb === 'load_program' ? 'into' : ''}
@@ -588,16 +658,25 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
             size={4}
             aria-label="Amount"
             placeholder={spec.amount === 'optional' ? '1' : ''}
-            title={spec.amount === 'up_to' ? 'A whole number from 1' : 'A whole number, or all'}
+            title={
+              spec.amount === 'up_to'
+                ? 'A whole number from 1'
+                : spec.amount === 'percent'
+                  ? 'A percent of science income, in the funnel slider\'s steps'
+                  : e.verb === 'run'
+                    ? 'How many run: exactly this many, or all owned when more (0 stops them), or all'
+                    : 'A whole number, or all'
+            }
             value={amountText}
             commit={(raw) => {
-              const text = raw.toLowerCase();
-              const least = e.verb === 'assign_processors' || e.verb === 'fund' ? 0 : 1;
+              const text = raw.toLowerCase().replace(/%$/, '');
+              const least = e.verb === 'assign_processors' || e.verb === 'fund' || e.verb === 'run' || e.verb === 'send_science' ? 0 : 1;
               if (text === '' && spec.amount === 'optional') set({ ...e, amount: null });
-              else if (text === 'all' && spec.amount !== 'up_to') set({ ...e, amount: 'all' });
+              else if (text === 'all' && spec.amount !== 'up_to' && spec.amount !== 'percent') set({ ...e, amount: 'all' });
               else if (/^\d{1,9}$/.test(text) && Number(text) >= least) set({ ...e, amount: { n: Number(text) } });
             }}
           />
+          {spec.amount === 'percent' ? '%' : ''}
         </label>
       )}
     </span>
@@ -649,7 +728,7 @@ export function AddLogic({ v, add, canElse }: { v: View; add: (e: Entry) => void
         class="tiny"
         data-testid="add-act"
         disabled={v.verbs.length === 0}
-        title="A verb line: launch, load or set pads, pause, resume, research, load a program, assign processors, retire"
+        title="A verb line: launch, load or set pads, run a building, research, load a program, assign processors, retire, and the Mass Driver's and Bootstrap's lines"
         onClick={() => v.verbs[0] && add(newAct(v, v.verbs[0].verb))}
       >
         Verb

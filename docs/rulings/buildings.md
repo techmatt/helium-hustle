@@ -15,7 +15,8 @@ boredom's tagged buildings [boredom.md](boredom.md). The rules: [../rules/buildi
   Industry row 5: power plants +15% energy, each new one a flat 2,000 credits more.
 - **No switching off a building with no upkeep (Matt, Dec 5; 269).** The card has no toggle
   for one, and any action or program verb that would switch it off is refused for it. *Default
-  (269):* `resume` is refused for one too, so neither verb offers it.
+  (269):* switching it on is refused too, so the program verb (`run` since 293, which
+  replaced `pause` and `resume`) never offers it.
 - **Ice Extractor price growth (Matt, Dec 5; 270).** ×1.6 a copy (was ×1.5); Modular
   Construction's cut takes it to ×1.55. Ice is meant to run short, so buying ice or
   propellant becomes a steady expense.

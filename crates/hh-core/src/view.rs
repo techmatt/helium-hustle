@@ -624,6 +624,9 @@ pub struct View {
     pub cheated: bool,
     /// An accelerator was used (`GameState::accelerated`).
     pub accelerated: bool,
+    /// Every programming unlock is owned (293: while Cheats are on, the client sends
+    /// `Cheat::ProgrammingUnlocks` until it is).
+    pub programming_unlocks_owned: bool,
     /// The debug boost now, if set.
     pub boost: Option<crate::action::Boost>,
     /// Sandbox is on (`Cheat::Sandbox`): the bottom bar's SANDBOX tag, with Cheats on or off.
@@ -662,6 +665,9 @@ pub struct View {
     pub max_program_lines: usize,
     /// The loadout library (career): saved programs, in slot order.
     pub library: Vec<Loadout>,
+    /// The startup program's slot (293), and whether Bootstrap lets the player mark one.
+    pub startup: Option<u32>,
+    pub startup_open: bool,
     /// Most loadouts the library holds, and the longest name.
     pub library_slots: usize,
     pub loadout_name_max: usize,
@@ -848,6 +854,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
         day: g.run.day,
         run: g.career.run_number,
         cheated: g.cheated,
+        programming_unlocks_owned: crate::cheat::programming_owned(g),
         accelerated: g.accelerated,
         boost: g.boost,
         sandbox: g.run.sandbox,
@@ -874,6 +881,8 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
         if_open: program_rules::if_unlocked(g),
         max_program_lines: r.p.programs.max_entries,
         library: g.career.library.clone(),
+        startup: g.career.startup,
+        startup_open: crate::modules::programs::bootstrap_open(g),
         library_slots: r.p.programs.library_slots,
         loadout_name_max: r.p.programs.loadout_name_max,
         readings,

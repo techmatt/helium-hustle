@@ -122,6 +122,8 @@ fn status(r: &Rules, g: &GameState, i: usize, running: u32) -> Option<ProgramSta
                     names.get(s.resource.as_str()).copied().unwrap_or(&s.resource).to_lowercase()
                 ),
                 (Some(LineOutcome::Failed), None) => "couldn't run".to_string(),
+                // 293: a `pick` whose row isn't reached yet is no trouble.
+                (Some(LineOutcome::Skipped), None) if matches!(e.op, Op::Act { verb: Verb::Pick, .. }) => continue,
                 (Some(LineOutcome::Skipped), None) => "output would pass its cap".to_string(),
                 (Some(LineOutcome::Done), None) if programs::pads_verb(&e.op) => "no pad ready".to_string(),
                 _ => continue,
@@ -184,10 +186,8 @@ pub struct ReadingView {
 }
 
 fn condition_view(r: &Rules, g: &GameState, c: &When) -> ConditionView {
-    let clause = |cl: &Clause| ClauseView {
-        value: programs::reading(r, g, &cl.reading),
-        holds: programs::clause_holds(r, g, cl),
-    };
+    let clause =
+        |cl: &Clause| ClauseView { value: programs::clause_value(r, g, cl), holds: programs::clause_holds(r, g, cl) };
     ConditionView {
         holds: programs::holds(r, g, c),
         clauses: std::iter::once(&c.first).chain(c.rest.as_ref().map(|j| &j.clause)).map(clause).collect(),
@@ -300,6 +300,13 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView]) -> 
             add(Reading::Speculators, "Speculators".to_string());
         }
     }
+    // Bootstrap's readings (293): its own, Process Telemetry or not.
+    if programs::bootstrap_open(g) {
+        add(Reading::RunNumber, "Run number".to_string());
+        if g.saga.timeline.is_some() {
+            add(Reading::Timeline, "Timeline".to_string());
+        }
+    }
     out
 }
 
@@ -341,7 +348,7 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         .keys()
         .map(|id| Choice { value: id.clone(), label: names.get(id.as_str()).copied().unwrap_or(id).to_string() })
         .collect();
-    // Pause and Resume name only buildings that can be switched off (269: those with upkeep).
+    // Run names only buildings that can be switched off (269: those with upkeep).
     let blds: Vec<Choice> = buildings
         .iter()
         .filter(|b| b.visible && b.pausable)
@@ -385,8 +392,7 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         v(Verb::LaunchPads, "Launch pads", Some(goods.clone()), true, false, "none"),
         v(Verb::LoadPads, "Load pads", Some(goods.clone()), true, false, "none"),
         v(Verb::SetPads, "Set pads", Some(goods), false, false, "up_to"),
-        v(Verb::Pause, "Pause", Some(blds.clone()), false, false, "optional"),
-        v(Verb::Resume, "Resume", Some(blds), false, false, "optional"),
+        v(Verb::Run, "Run", Some(blds), false, false, "n_or_all"),
         v(Verb::Research, "Research", Some(research), false, false, "none"),
         v(Verb::LoadProgram, "Load", Some(saved), false, true, "none"),
         v(Verb::AssignProcessors, "Assign processors", None, false, true, "n_or_all"),
@@ -396,6 +402,47 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         // The editor writes `N` (0 stops it) or `all`; a line with no amount
         // is `all` too.
         out.push(v(Verb::Fund, "Fund", Some(open), false, false, "n_or_all"));
+    }
+    // 293: the Mass Driver's good, once it is unlocked; Bootstrap's lines once it is built
+    // (focus, pick and send science while a timeline runs; load cortex once the Cortex opens).
+    let c = crate::content::content();
+    if c.building(shipments::MASS_DRIVER).is_some_and(|b| economy::unlocked(g, b)) {
+        let traded: Vec<Choice> = g
+            .run
+            .markets
+            .keys()
+            .map(|id| Choice { value: id.clone(), label: names.get(id.as_str()).copied().unwrap_or(id).to_string() })
+            .collect();
+        out.push(v(Verb::SetMassDriver, "Set mass driver", Some(traded), false, false, "none"));
+    }
+    if programs::bootstrap_open(g) && earth_tech::active(g) {
+        let tracks: Vec<Choice> = c
+            .earth_tech_tracks
+            .iter()
+            .filter(|t| earth_tech::track_open(r, g, t))
+            .map(|t| Choice { value: t.id.clone(), label: t.name.clone() })
+            .collect();
+        // Every part of a row the mind has seen: a pick may wait for its row.
+        let parts: Vec<Choice> = c
+            .earth_tech
+            .iter()
+            .filter(|t| g.saga.earth_tech.seen.contains_key(&t.id))
+            .flat_map(|t| t.parts.iter().flatten())
+            .map(|p| Choice { value: p.id.clone(), label: p.name.clone() })
+            .collect();
+        out.push(v(Verb::Focus, "Focus", Some(tracks), false, false, "none"));
+        out.push(v(Verb::Pick, "Pick", Some(parts), false, false, "none"));
+        out.push(v(Verb::SendScience, "Send science", None, false, false, "percent"));
+    }
+    // `load cortex` needs no timeline: the Cortex open, a saved program with a setup.
+    if programs::bootstrap_open(g) && crate::modules::cortex::unlocked(g) {
+        let mut setups: Vec<Choice> = Vec::new();
+        for l in g.career.library.iter().filter(|l| l.cortex.is_some()) {
+            if !setups.iter().any(|c| c.value == l.name) {
+                setups.push(Choice { value: l.name.clone(), label: l.name.clone() });
+            }
+        }
+        out.push(v(Verb::LoadCortex, "Load cortex", Some(setups), false, false, "none"));
     }
     out
 }

@@ -24,8 +24,6 @@ pub struct Saga {
     pub vault: BTreeMap<String, Fx>,
     /// Resources kept across a retirement inside a super timeline.
     pub carry: BTreeMap<String, Fx>,
-    /// The Meta panel's reset plan: program tab -> loadout slot.
-    pub reset_plan: BTreeMap<u32, u32>,
     /// The ending was reached.
     pub victory: bool,
     /// Every finished timeline, oldest first (display: the Timeline view).

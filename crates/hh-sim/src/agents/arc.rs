@@ -93,8 +93,9 @@ pub fn act(p: &mut Player) {
     }
     fund_dyson(p);
     let v = p.view();
-    if v.saga.reset_plan_open && v.saga.reset_plan.is_empty() && !v.library.is_empty() {
-        let _ = p.apply(&Action::SetResetPlan { program: 0, loadout: Some(0) });
+    // 293: the startup program (Bootstrap built) replaces the Meta panel's reset plan.
+    if v.startup_open && v.startup.is_none() && !v.library.is_empty() {
+        let _ = p.apply(&Action::SetStartup { loadout: Some(0) });
     }
 }
 

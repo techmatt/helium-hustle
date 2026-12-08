@@ -230,7 +230,7 @@ fn a_threshold_crossed_in_the_gap_reaches_its_upgrade() {
 }
 
 #[test]
-fn a_pick_one_branch_waits_for_its_pick_and_holds_the_track() {
+fn a_pick_one_branch_waits_for_its_pick_and_holds_up_nothing() {
     let r = rules();
     let mut g = act2(&r);
     let past = th(&r, "space_axiom");
@@ -240,15 +240,15 @@ fn a_pick_one_branch_waits_for_its_pick_and_holds_the_track() {
     assert!(held(&g, "hornet_yards"));
     let row = crate::content::content().earth_tech("space_launch").unwrap();
     assert!(earth_tech::waiting(&g, row), "Aerospace's row 5 waits for its pick");
-    assert!(!held(&g, "heavy_lift") && !held(&g, "driver_efficiency"));
-    assert!(!held(&g, "lunar_laser_uplink_tech") && !held(&g, "space_axiom"), "the rows after it wait");
+    assert!(!held(&g, "heavy_lift") && !held(&g, "driver_efficiency"), "unpicked, it gives nothing");
+    // 293 (Matt's ruling 4): the rows after it are reached at their thresholds as usual.
+    assert!(held(&g, "lunar_laser_uplink_tech") && held(&g, "space_axiom"), "the rows after it don't wait");
     assert!(r.view(&g).earth_tech.unwrap().waiting, "the nav's dot");
     let pick = |u: &str, p: &str| Action::EarthTechPick { upgrade: u.into(), part: p.into() };
     assert!(r.apply(&mut g, &pick("space_launch", "superconductive_data_center_tech")).is_err(), "not its part");
     assert!(r.apply(&mut g, &pick("mass_driver_tech", "x")).is_err(), "no parts");
     r.apply(&mut g, &pick("space_launch", "heavy_lift")).unwrap();
     assert!(held(&g, "heavy_lift"));
-    assert!(held(&g, "lunar_laser_uplink_tech") && held(&g, "space_axiom"), "the rows the points passed");
     // Heavy Lift's ×2 and the Aerospace Axiom's add-on ×1.1.
     assert_eq!(crate::modifiers::modifier(&r, &g, "cargo_capacity_mult"), f("2.2"));
     assert!(r.apply(&mut g, &pick("space_launch", "driver_efficiency")).is_err(), "the pick holds");
@@ -793,11 +793,12 @@ fn each_row_reached_moves_its_tracks_lever() {
     }
     let before = m(&g, "intel_growth_mult");
     assert_eq!(before, Fx::ONE);
-    // Fringe's first two rows (its first a "Pick one", counted once picked or not).
+    // Fringe's first two rows (its first a "Pick one", counted picked or not).
     g.saga.timeline.as_mut().unwrap().number = 2;
     g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("fringe".into(), th(&r, "scout_study"));
     r.advance(&mut g, 1);
-    assert_eq!(earth_tech::rows_reached(&g, "fringe"), 1, "the branch waits: one row");
+    // 293: the unpicked branch holds up nothing, so both rows are reached.
+    assert_eq!(earth_tech::rows_reached(&g, "fringe"), 2, "the branch waits, the row after it doesn't");
     let pick = Action::EarthTechPick { upgrade: "fringe_first".into(), part: "fringe_dividends".into() };
     r.apply(&mut g, &pick).unwrap();
     assert_eq!(earth_tech::rows_reached(&g, "fringe"), 2);
@@ -835,4 +836,18 @@ fn each_tracks_next_row_shows_its_name() {
     let shown: Vec<_> =
         crate::content::content().earth_tech.iter().filter(|u| u.shown).map(|u| u.id.as_str()).collect();
     assert_eq!(shown, ["artificial_cognition_tech"]);
+}
+
+/// Matt's ruling 4 (293): with Industry's row 1 ("Pick one", Electrochemistry) unpicked,
+/// Industry's row 2 is still reached at its threshold; the unpicked row gives nothing.
+#[test]
+fn industry_row_2_is_reached_with_row_1_unpicked() {
+    let r = rules();
+    let mut g = act2(&r);
+    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("industry".into(), th(&r, "price_growth_cut"));
+    r.advance(&mut g, 1);
+    let row1 = crate::content::content().earth_tech("electrochemistry").unwrap();
+    assert!(earth_tech::waiting(&g, row1), "row 1 waits for its pick");
+    assert!(earth_tech::held(&g, "price_growth_cut"), "row 2 reached and held all the same");
+    assert!(!earth_tech::held(&g, "electrochemistry_credits"), "row 1 gives nothing unpicked");
 }

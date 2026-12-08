@@ -83,7 +83,7 @@ rank, swarm strength and scouts. Then:
   with the career, and the run's Insight with the run ([cortex.md](cortex.md)).
 - *Kept:* flags, owned and used
   ids, seen events, quests and sub-objectives, achievements, the log, the program library
-  (programs and loadouts), `forever` projects (progress and completions), and the last
+  (programs and loadouts) and its startup mark, `forever` projects (progress and completions), and the last
   run's record (display: a run retired on the fall's tick shows its summary first; 234).
 
 A new run of the next timeline begins at once, its Insight the Insight record's share. What
@@ -129,13 +129,12 @@ reveal with Act 1's length. The view adds
 when a retirement now comes back online (the gap stopped on the arrival's eve), each pin's
 name and what it opened, and the chart's figures now.
 
-**The draft features** are career flags their quests set: `reset_plan` (3.2 Rules for
-Building) and `vault` (4.1 The Vault), each quest's goal an amount of Earth Tech made in one
-timeline ([../arc.md](../arc.md)).
-
-**Reset plan** (draft; the `reset_plan` flag, `set_reset_plan`): program tab → library slot.
-At each new run the planned loadouts load (a load that fails is skipped). Deleting a loadout
-drops the entries naming it and moves later slots up with the library.
+**The draft features** are career flags their quests set: `vault` (4.1 The Vault), its goal
+an amount of Earth Tech made in one timeline ([../arc.md](../arc.md)). Quest 3.2 Rules for
+Building keeps its place with no unlock until Act 3 is designed (293: the Meta panel's reset
+plan is gone; the startup program, Bootstrap's, replaces it:
+[programs-verbs.md](programs-verbs.md#startup-program)). **Run start** (`timeline::run_start`, a
+new run's step 13: [career.md](career.md)) loads it, after a carried super timeline's resources.
 
 **Vault** (draft; `deposit`): moves the run's whole tachyon stock into the vault, which
 outlives every timeline. **Super timeline** (draft; `begin_super_timeline`): legal once the
@@ -153,7 +152,7 @@ days out of the timeline's credits and investment records ([cheats.md](cheats.md
 
 ## Actions
 
-`set_reset_plan {program, loadout | null}`, `deposit {resource}`, `begin_super_timeline`. Any non-cheat action also stamps `Run.last_order`.
+`deposit {resource}`, `begin_super_timeline`. Any non-cheat action also stamps `Run.last_order`.
 
 ## Params
 
@@ -184,10 +183,8 @@ Simulation research and Distract command; the Dyson Sphere project; Act 2's ques
 Lunar Frontier (a Proving Grounds), 2.2 Artificial Cognition (its project), 2.3 Earth's Armada
 (`fleet_share`), 2.4 First Encounter (after a fall, `wave_won`), 2.5 Silence the Resonator
 (`battle_won`: the mothership destroyed), then Acts 3 to 5's draft quests and the
-Epilogue ([../arc.md](../arc.md)); nav tiles `timeline`, `earth_lab`, `meta`, `vault`,
+Epilogue ([../arc.md](../arc.md)); nav tiles `timeline`, `earth_lab`, `vault`,
 `dyson`. Fixed in code (`timeline.rs`):
-`swarm_revealed`, `tachyon`, `dyson_sphere`, the `reset_plan` and `vault` flags and
+`swarm_revealed`, `tachyon`, `dyson_sphere`, the `vault` flag and
 `REPEL_FROM_ACT`. A save from before the Earth Tech rename loads `earth_science` as
-`earth_tech_points` (`GameState::from_json`; the web
-app drops a save from another rules revision before that, so only hh-sim and test callers
-meet it).
+`earth_tech_points`, and one from before 293 drops `saga.reset_plan` (`GameState::from_json`, an older autosave the web app tries on this build included).

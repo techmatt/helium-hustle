@@ -20,7 +20,6 @@ import {
   targetNames,
   toGoText,
   upgradeLabel,
-  waitingOn,
   waitingUpgrades,
   waitsOn,
 } from '../src/ui/earthTechData.ts';
@@ -639,18 +638,18 @@ edits += 4;
   // Earth Tech's data shaping over the engine's view (224): a hand-built `View.earth_tech`.
   const up = (id, threshold, o = {}) => ({
     id, threshold, name: id, description: `${id} does a thing.`, requires: null, requires_met: true, placeholder: true,
-    reached: false, reached_day: null, held: false, waiting: false, held_back: false, seen_in: null, capstone: false, unlocks: null, parts: [], ...o,
+    reached: false, reached_day: null, held: false, waiting: false, seen_in: null, capstone: false, unlocks: null, parts: [], ...o,
   });
   const part = (id, picked = false) => ({ id, name: id, description: '', picked, picked_day: null, seen_in: null, unlocks: null });
   const track = (id, points, rate, upgrades, o = {}) => ({
     id, name: id[0].toUpperCase() + id.slice(1), description: '', locked: null, passive: true, points, ticked: false, rate,
     from_passive: '0.5', from_funnel: '0', from_proving_grounds: '0', from_project: '0', upgrades, ...o,
   });
-  // Industry's 1,300 pick waits, so its 1,600 waits too (held back), its points in or not.
-  const ind = track('industry', '1700', '5', [
+  // Industry's 1,300 pick waits, and holds up nothing (293): its 1,600 comes at its points.
+  const ind = track('industry', '1500', '5', [
     up('a', '200', { reached: true, held: true, reached_day: 400 }),
     up('pick', '1300', { reached: true, waiting: true, parts: [part('x'), part('y')] }),
-    up('c', '1600', { held_back: true }),
+    up('c', '1600'),
   ], { ticked: true });
   const sp = track('space', '100', '2', [up('d', '150', { seen_in: 1 }), up('e', '500')]);
   const fr = track('fringe', '0', '0', [up('f', '400')], { locked: 'Not open yet', passive: false });
@@ -658,11 +657,10 @@ edits += 4;
     funnel: 50, funnel_step: 10, passive_per_day: '0.5', passive_tracks: 2, passive: '1', from_funnel: '6', from_proving_grounds: '2', made: '100',
     targets: ['industry'], waiting: true, tracks: [ind, sp, fr],
   };
-  // Next, the waiting pick and its hold on the track's later upgrades; ETA at the track's rate.
+  // Next past the waiting pick; ETA at the track's rate.
   assert.equal(nextUpgrade(ind).id, 'c');
-  assert.equal(waitingOn(ind).id, 'pick');
-  assert.equal(toGoText(ind, 365), 'waits for the pick at 1,300');
-  assert.equal(waitsOn(ind, ind.upgrades[2]), 'waits for the pick at 1,300');
+  assert.equal(toGoText(ind, 365), '20 days to go');
+  assert.equal(waitsOn(ind, ind.upgrades[2]), null);
   assert.equal(waitsOn(ind, ind.upgrades[0]), null);
   // An upgrade whose quest isn't done waits for it, whatever its points: never "now to go".
   const soc = track('society', '80', '1', [up('introspection', '50', { requires: '2.2 Signal', requires_met: false })]);

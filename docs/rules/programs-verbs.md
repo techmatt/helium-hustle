@@ -1,0 +1,54 @@
+# Programs: verbs and the startup program
+
+Split from [programs.md](programs.md) (lines, steps, `if`, locks, actions); conditions and
+readings are in [programs-readings.md](programs-readings.md), the text forms in
+[programs-text.md](programs-text.md).
+
+## Verbs
+
+`act` lines (`state::Verb`). The target slot is typed by the verb; `tab` is a program
+(0-based); the amount is `{"n": N}` or `"all"`; JSON `verb` is the snake_case name. A program
+loops, so a verb whose goal already holds is **done** (its step, nothing else); one that
+can't act fails.
+
+| Verb | What it does |
+|---|---|
+| `launch pads <good \| all>` (`target` null: all) | Runs Launch Full Pads (its row's costs and boredom) on that good's pads; done with none that would launch. |
+| `load pads <good \| all>` | Runs Load Launch Pads on that good's pads; done when none would take cargo. |
+| `set pads <good> up to N` | While fewer than N pads carry it, an idle pad (empty, another good or No cargo) switches, in pad order. Done at N; fails when none could. |
+| `run <building> <N \| all>` (`run`; amount required, 0 allowed) | Sets exactly N running, or all owned when N is more (`all`: all owned), as Set Active; `run X 0` stops them. Done when already so. Only a building with upkeep (269, [buildings.md](buildings.md)), the line refused otherwise. |
+| `set mass driver <good>` (`set_mass_driver`; a traded good) | The good the Mass Driver carries, as Set Mass Driver Good ([shipments.md](shipments.md)); done when it already carries it; fails where that action is refused (no Mass Driver owned). Locked until the Mass Driver is unlocked. |
+| `research <item>` | Buys it, as Research does; done once researched. `research cheapest`: the cheapest on sale ([programs-readings.md](programs-readings.md)). |
+| `load <saved program> into <tab>` (`load_program`; `target` a name) | Done when the tab already holds exactly the lines of the first loadout of that name (`holds_loadout`), its pointer left alone; else loads it, as `load_loadout`, from the top (into its own tab too). A hand-edited tab differs, so `load` restores the saved version. |
+| `assign processors <tab> N` (N may be 0) | As `set_processors` (`all`: every one not on another program). A program cut stops at its new count that day; one raised gains them the next. |
+| `retire` | Fails unless retiring is allowed (career.md); else the run retires at the day's end, as the Retire action. |
+| `fund <project> [N \| all]` | Sets its daily rate on each cost to N, as the Projects panel does, each at most its most a day (`all` or none: the most); 0 stops it. Done when so; fails when the project isn't open. |
+| `focus <track>` (`focus`; Bootstrap) | Ticks that Earth Tech track and unticks every other ([earth_tech.md](earth_tech.md)); done when the ticked set is exactly it; fails with no timeline or a locked track. |
+| `pick <option>` (`pick`; a "Pick one" part; Bootstrap) | Picks it, as EarthTechPick. Its row not reached: outcome `skipped`, nothing done (counted in full for the tab's status light, not named as trouble in its hover). Row already picked, either part: done. |
+| `send science <N>%` (`send_science`; amount N only; Bootstrap) | Sets the Earth Tech funnel to N%: a multiple of `funnel_step`, 0 to 100. Done when it already is N; fails with no timeline. |
+| `load cortex <saved program>` (`load_cortex`; Bootstrap) | Switches to the Cortex setup saved with the first loadout of that name that has one, with its auto-spending (`cortex::load_setup`, [cortex.md](cortex.md)); done when `career.cortex_auto` already is that setup (`cortex::following`). Fails with no loadout of that name, no Cortex setup saved with it, or the Cortex not open. |
+
+**Bootstrap's lines.** `focus`, `pick`, `send science` and `load cortex` (and the readings Run
+number and Timeline, and any `%` on a reading: [programs-readings.md](programs-readings.md))
+need the career flag `bootstrap` (`programs::bootstrap_open`; the readings and `%` sit in an `if`, which needs program
+logic as any `if` does):
+the Bootstrap project's `flag` reward, held while it counts as completed (a `forever`
+project, Fringe row 7: [earth_tech_rows.md](earth_tech_rows.md)). Before then they are
+locked lines ([programs.md](programs.md), *Locked lines*), their reason "needs Bootstrap
+(Fringe row 7's project)".
+
+## Startup program
+
+With Bootstrap built, the player may mark one saved program as **startup**
+(`Career.startup`, a library slot; absent while none; action `set_startup {loadout}`, null
+clears; refused before Bootstrap or for no such slot). The mark is kept through retirements
+and a timeline's end; renaming its slot keeps it, deleting its slot clears it, deleting an
+earlier slot moves it up with its slot.
+
+At the start of every run (`timeline::run_start`, a new run's step 13 in
+[career.md](career.md): after a retirement, a fall or a won timeline alike) while Bootstrap holds, the startup program loads
+into the first tab (Program A), as `load_loadout` does (a load the tab can't take leaves it
+empty). Processors are as in any new run (all on the first program); it costs its steps like
+any program. The view's `startup` and `startup_open`; the Library's Load/Save list shows a
+Startup button per saved program once Bootstrap is built and a "startup" tag on the marked
+one.

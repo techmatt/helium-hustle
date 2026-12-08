@@ -137,12 +137,12 @@ const PINNED: &[(&str, u64, &str)] = &[
     ("random", 2, "0cfe9ea402db9a0b"),
     ("greedy", 1, "dddcf1cc382b2b55"),
     ("greedy", 2, "28149e72ac623833"),
-    ("author", 1, "83991dd0c8d406ac"),
-    ("author", 2, "343fb47ffa83e07d"),
-    ("casual", 1, "2a108b6e188f2d8a"),
-    ("casual", 2, "820b0482f7e92512"),
-    ("handsoff", 1, "013e1bde6d911cb8"),
-    ("handsoff", 2, "a4745625792ac4df"),
+    ("author", 1, "ce534dbd78d976e7"),
+    ("author", 2, "f6302ae42775b242"),
+    ("casual", 1, "291c5d66e472e0df"),
+    ("casual", 2, "fc4ba785b7fc1a1f"),
+    ("handsoff", 1, "a927a928d17b8033"),
+    ("handsoff", 2, "911ab760418f5ae2"),
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run
@@ -305,7 +305,7 @@ fn the_full_view_plays_the_ladders_pinned_games() {
 /// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
 /// run after the one `if` was open in, where the loadout file plays, ships and
 /// buys. A new loadout file moves the pin: `python scripts/set_pins.py` copies it.
-const HANDSOFF_PIN: &str = "8466456765d0e7a9";
+const HANDSOFF_PIN: &str = "28b147e398027e00";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~1-4 s)"]

@@ -33,11 +33,6 @@ export function slotsOf(t: EarthTechTrackView, rows: number): (EarthTechUpgradeV
   return slots;
 }
 
-/** The "Pick one" upgrade waiting for a pick on the track (it holds the later ones), or null. */
-export function waitingOn(t: EarthTechTrackView): EarthTechUpgradeView | null {
-  return t.upgrades.find((u) => u.waiting) ?? null;
-}
-
 /** Every waiting branch on an open track. */
 export function waitingUpgrades(v: EarthTechView): { t: EarthTechTrackView; u: EarthTechUpgradeView }[] {
   return v.tracks.filter((t) => !t.locked).flatMap((t) => t.upgrades.filter((u) => u.waiting).map((u) => ({ t, u })));
@@ -58,14 +53,10 @@ export function etaText(days: number | null, daysPerYear: number): string {
   return span(days, daysPerYear);
 }
 
-/** What an unreached upgrade waits on besides its points, or null: an earlier pick on its
- * track (the engine's `held_back`), or its quest (`requires_met`). */
-export function waitsOn(t: EarthTechTrackView, u: EarthTechUpgradeView): string | null {
+/** What an unreached upgrade waits on besides its points, or null: its quest
+ * (`requires_met`). An unpicked "Pick one" row holds up nothing (293). */
+export function waitsOn(_t: EarthTechTrackView, u: EarthTechUpgradeView): string | null {
   if (u.reached) return null;
-  if (u.held_back) {
-    const w = waitingOn(t);
-    return w ? `waits for the pick at ${Math.round(Number(w.threshold)).toLocaleString('en-US')}` : 'waits for a pick';
-  }
   if (!u.requires_met) return `waits for ${u.requires ?? 'its quest'}`;
   return null;
 }

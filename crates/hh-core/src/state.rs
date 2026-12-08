@@ -499,6 +499,10 @@ pub struct Career {
     /// Saved programs (the loadout library), kept across retirements; at most
     /// `library_slots`. Loading one is how a program comes back in a new run.
     pub library: Vec<Loadout>,
+    /// The startup program (293, Bootstrap): the library slot that loads into the first
+    /// tab at every run's start. Kept across retirements and timelines; absent while none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub startup: Option<u32>,
     /// Each adversary's Attention and entity count (attention.md, draft): kept
     /// across retirements, the Attention decaying through the gap.
     pub adversaries: BTreeMap<String, Adversary>,
@@ -640,9 +644,14 @@ impl GameState {
 
     pub fn from_json(json: &str) -> Result<GameState, String> {
         let bad = |e: serde_json::Error| format!("bad state JSON: {e}");
-        let mut g: GameState = if RENAMED_IDS.iter().any(|(old, _)| json.contains(old)) {
+        // 293: the Meta panel's reset plan is gone; a save holding one drops it.
+        let dropped = json.contains("\"reset_plan\"");
+        let mut g: GameState = if dropped || RENAMED_IDS.iter().any(|(old, _)| json.contains(old)) {
             let mut v: serde_json::Value = serde_json::from_str(json).map_err(bad)?;
             rename_ids(&mut v);
+            if let Some(saga) = v.get_mut("saga").and_then(|s| s.as_object_mut()) {
+                saga.remove("reset_plan");
+            }
             serde_json::from_value(v).map_err(bad)?
         } else {
             serde_json::from_str(json).map_err(bad)?

@@ -258,9 +258,9 @@ Rules for Building
 
 Send 1,000 Earth Tech to Earth in one timeline.
 
-### `events:qrules_for_building.reward` f008e201
+### `events:qrules_for_building.reward` 9084a164
 
-The Meta panel and its reset plans.
+None until Act 3 is designed.
 
 ### `events:qrules_for_building.story` 0a8fc744
 
@@ -1519,6 +1519,18 @@ Philanthropy Foundation
 
 Placeholder: a foundation that funds causes in your name.
 
+### `projects:bootstrap.name` faab0dc4
+
+Bootstrap
+
+### `projects:bootstrap.description` 74ee67de
+
+Placeholder: programs that play run after run, timeline after timeline. Holds for the whole career.
+
+### `projects:bootstrap.rewards.0.text` c04702bb
+
+Opens the startup program, focus, pick, send science and load cortex lines, and the run number and timeline readings with %
+
 ### `projects:starting_science.name` c6d80960
 
 100 starting science
@@ -2200,11 +2212,19 @@ Dream +50%
 ### `earth_tech:dream_research.description` e3b0c442
 
 
-### `earth_tech:creative_frenzy.name` e1319b8b
+### `earth_tech:bootstrap_tech.name` faab0dc4
+
+Bootstrap
+
+### `earth_tech:bootstrap_tech.description` 512d98a3
+
+Programs that run whole timelines. Once its project is built, the row is Creative Frenzy instead and the project is no longer offered.
+
+### `earth_tech:bootstrap_tech.once_built.name` e1319b8b
 
 Creative Frenzy
 
-### `earth_tech:creative_frenzy.description` e3b0c442
+### `earth_tech:bootstrap_tech.once_built.description` e3b0c442
 
 
 ### `earth_tech:fringe_axiom_1.name` 8dbc50b5
@@ -2722,10 +2742,6 @@ Space
 
 Cortex
 
-### `nav:meta.name` 4f749de7
-
-Meta
-
 ### `nav:vault.name` 5d55c415
 
 Vault
@@ -2861,18 +2877,6 @@ No record improved this timeline: what passes down is as it was.
 ### `panels:timeline.fall_passes_back.text` 25121ad7
 
 What passes back: achievements, saved programs and loadouts, the story so far and the timeline records. So does kept research. Everything else, the calendar, the rest of research and Earth Tech, ideology, adversaries and global projects included, starts again.
-
-### `panels:meta.intro.text` a4cdd9f9
-
-The reset plan: at the start of every run, each program tab loads the saved program picked here.
-
-### `panels:meta.locked.text` a263c261
-
-Opens with 3.2 Rules for Building.
-
-### `panels:meta.library_empty.text` a27d7f72
-
-The loadout library is empty: save a program first (Save, in a program tab).
 
 ### `panels:vault.intro.text` 599f4255
 

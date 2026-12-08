@@ -120,11 +120,9 @@ pub struct UpgradeView {
     pub reached_day: Option<u64>,
     /// Gives its effects now (a plain upgrade reached, a branch picked).
     pub held: bool,
-    /// A branch reached and not picked: it holds the track's later upgrades.
+    /// A branch reached and not picked: it gives nothing until picked (293: it holds up
+    /// none of the track's later rows).
     pub waiting: bool,
-    /// An earlier branch on its track waits for a pick, so this one waits too, whatever
-    /// the points.
-    pub held_back: bool,
     /// The first timeline it was reached in, if ever.
     pub seen_in: Option<u32>,
     /// The track's last row (248): its capstone.
@@ -209,7 +207,6 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
             let grows = is_open && tr.passive && !paused;
             open += i64::from(grows);
             passive_tracks += u32::from(grows);
-            let mut behind = false;
             let last = c.earth_tech.iter().rfind(|u| u.track == tr.id).map(|u| u.id.as_str());
             // 270: the track's next row not reached always shows its name.
             let next = c.earth_tech.iter().find(|u| u.track == tr.id && day_of(&u.id).is_none()).map(|u| u.id.as_str());
@@ -219,8 +216,9 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
                 .filter(|u| u.track == tr.id)
                 .map(|u| {
                     let capstone = last == Some(u.id.as_str());
-                    let held_back = behind;
-                    behind = behind || et::waiting(g, u);
+                    // 293: once its project is built, the row's other name (Bootstrap's
+                    // Creative Frenzy).
+                    let built = u.once_built.as_ref().filter(|o| crate::modules::projects::completed(g, &o.project));
                     let reached = day_of(&u.id).is_some();
                     let parts = u
                         .parts
@@ -241,8 +239,8 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
                         id: &u.id,
                         row: u.row,
                         threshold: et::threshold(r, u.row),
-                        name: &u.name,
-                        description: &u.description,
+                        name: built.map_or(u.name.as_str(), |o| o.name.as_str()),
+                        description: built.map_or(u.description.as_str(), |o| o.description.as_str()),
                         requires: u.requires.as_ref().map(|q| c.event(q).map_or(q.as_str(), |e| e.title.as_str())),
                         requires_met: u.requires.as_ref().is_none_or(|q| g.career.completed_quests.contains(q)),
                         placeholder: u.placeholder,
@@ -250,7 +248,6 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
                         reached_day: day_of(&u.id),
                         held: et::held(g, &u.id) || et::picked(g, u).is_some(),
                         waiting: et::waiting(g, u),
-                        held_back,
                         seen_in: s.seen.get(&u.id).copied(),
                         capstone,
                         addon: u.addon.as_ref().map(|a| a.description.as_str()),
@@ -266,7 +263,10 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
                             || (is_open && next == Some(u.id.as_str())),
                         unlocks: unlocks(&u.id),
                         parts,
-                        effects: Shown::new(skip, "effects", || fx_lines::tech(&u.effects, Some(&u.id))),
+                        // Once its project is built (293) the row no longer opens it.
+                        effects: Shown::new(skip, "effects", || {
+                            fx_lines::tech(&u.effects, if built.is_some() { None } else { Some(&u.id) })
+                        }),
                         addon_effects: Shown::new(skip, "addon_effects", || {
                             u.addon.as_ref().map_or(Vec::new(), |a| fx_lines::tech(&a.effects, None))
                         }),

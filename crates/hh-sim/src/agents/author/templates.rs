@@ -163,7 +163,7 @@ pub(super) fn construction(v: &View, b: &hh_core::view::BuildingView, filler: &s
     let mut lines = Vec::new();
     let land = Fx::from_int(i64::from(b.land));
     if amount(v, "land") < land {
-        let short = Clause { reading: Reading::FreeLand, cmp: Cmp::Lt, value: land };
+        let short = Clause::new(Reading::FreeLand, Cmp::Lt, land);
         lines.push(when(short, Some(stock_at_least(v, "credits", v.land_price))));
         lines.push(Entry::new(Op::BuyLand {}).indent());
     }
@@ -202,7 +202,7 @@ pub(super) fn bridge_due(v: &View, target: Option<&str>) -> bool {
 pub(super) type Bridge = (String, Fx, Fx);
 
 pub(super) fn clause(reading: Reading, cmp: Cmp, value: i64) -> Clause {
-    Clause { reading, cmp, value: Fx::from_int(value) }
+    Clause::new(reading, cmp, Fx::from_int(value))
 }
 
 /// The reading for a resource stock: its fill percent when capped, else its
@@ -229,12 +229,12 @@ fn stock_value(v: &View, resource: &str, need: Fx) -> Fx {
 /// `<resource> > <need less a hair>`: at least `need` (one `Fx` step under
 /// it, as `>` is strict).
 pub(super) fn stock_at_least(v: &View, resource: &str, need: Fx) -> Clause {
-    Clause { reading: stock_reading(v, resource), cmp: Cmp::Gt, value: stock_value(v, resource, need) - Fx::EPSILON }
+    Clause::new(stock_reading(v, resource), Cmp::Gt, stock_value(v, resource, need) - Fx::EPSILON)
 }
 
 /// `<resource> < <need>`.
 pub(super) fn stock_below(v: &View, resource: &str, need: Fx) -> Clause {
-    Clause { reading: stock_reading(v, resource), cmp: Cmp::Lt, value: stock_value(v, resource, need) }
+    Clause::new(stock_reading(v, resource), Cmp::Lt, stock_value(v, resource, need))
 }
 
 /// An `act` line.
@@ -300,11 +300,11 @@ pub(super) fn ship_cycle(v: &View, filler: &str, ship_loads: i64, fill: u32) -> 
 /// The Dream watch: dream at `dream_at`% of boredom's cap or more, else the
 /// filler × `fill`.
 pub(super) fn dream_watch(dream_at: i64, filler: &str, fill: u32) -> Vec<Entry> {
-    let at = Clause {
-        reading: Reading::Percent { resource: "boredom".to_string() },
-        cmp: Cmp::Gt,
-        value: Fx::from_int(dream_at) - Fx::EPSILON,
-    };
+    let at = Clause::new(
+        Reading::Percent { resource: "boredom".to_string() },
+        Cmp::Gt,
+        Fx::from_int(dream_at) - Fx::EPSILON,
+    );
     vec![when(at, None), Entry::command(roles::dream(), 1).indent(), Entry::command(filler, fill)]
 }
 

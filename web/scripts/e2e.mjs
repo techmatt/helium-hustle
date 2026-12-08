@@ -22,7 +22,7 @@
 //      a save from another revision loaded as it is (290), the scenarios and the replay check.
 //   6. (Run before 5.) The program instructions, from scenario late_unlocks: an `if` / `build` / `buy land`
 //      / `if` program written through the editor, live values, unattended builds, verb
-//      lines (Pause and Resume a Smelter), a false `if` taking its step and jumping its body,
+//      lines (Run a Smelter 0, then all), a false `if` taking its step and jumping its body,
 //      then a loadout saved and loaded in the next run (the scenario is in Act 1: the
 //      Telescope's completion by cheat ends its run). Shot program-logic.png.
 //   5. (Run before 4.) Readability: a capped resource's positive rate (Resources, Energy's
@@ -466,11 +466,11 @@ async function programLogic(grant) {
   await sleep(60);
   const asPercent = await evaluate(`document.querySelector(${q(line(1))}).title.split(':')[0]`);
   check(asPercent === 'If Energy < 50%', `and back to a percent: ${asPercent}`);
-  // Process Telemetry's two readings are not offered: the research is out of Act 1 (111),
-  // its readings checked in hh-core's tests.
+  // Cheats on (the default) owns every programming unlock (293, Matt's ruling 6): Process
+  // Telemetry's readings are offered in Act 1 too. Their locks are checked in hh-core's tests.
   const readingOptions = () => evaluate(`[...document.querySelectorAll(${q(`${clause(1, 1)} select[aria-label="Reading"] option`)})].map((o) => o.textContent.trim())`);
   const offered = await readingOptions();
-  check(!offered.includes('Energy per day') && !offered.includes('Days since a purchase') && offered.length <= 13, `without Process Telemetry, ${offered.length} readings`);
+  check(offered.includes('Energy per day') && offered.includes('Days since a purchase'), `Cheats on: Process Telemetry's readings offered (${offered.length} readings)`);
   await debugMenu();
   await add('Build');
   await pick(`${line(2)} select[aria-label="Building"]`, 'Solar Panel');
@@ -543,32 +543,34 @@ async function programLogic(grant) {
   await click('.prog-procs button[title="Clear this program"]');
   await add('If');
   const cmps = await evaluate(`[...document.querySelectorAll(${q(`${clause(0, 1)} select[aria-label="Comparison"] option`)})].map((o) => o.textContent.trim()).join(' ')`);
-  check(cmps === '> < >= <=', `four comparisons: ${cmps}`);
+  check(cmps === '> < >= <= =', `five comparisons: ${cmps}`);
   await setClause(0, 1, 'Credits', '>', '-1');
   await add('Verb');
-  // Pause names only buildings with upkeep (269), and not a Data Center: its pause would
-  // take the program's own processor. The Smelter has upkeep and hosts nothing.
-  await pick(`${line(1)} select[aria-label="Verb"]`, 'Pause');
+  // Run names only buildings with upkeep (269), and not a Data Center: stopping it would
+  // take the program's own processor. The Smelter has upkeep and hosts nothing (293: `run`
+  // replaces pause and resume).
+  await pick(`${line(1)} select[aria-label="Verb"]`, 'Run');
   await pick(`${line(1)} select[aria-label="Target"]`, 'Smelter');
+  await pick(`${line(1)} input[aria-label="Amount"]`, '0');
   await indent(1);
   await add('If');
   await setClause(2, 1, 'Free processors', '>', '-1');
   await add('Verb');
-  await pick(`${line(3)} select[aria-label="Verb"]`, 'Resume');
+  await pick(`${line(3)} select[aria-label="Verb"]`, 'Run');
   await pick(`${line(3)} select[aria-label="Target"]`, 'Smelter');
   await pick(`${line(3)} input[aria-label="Amount"]`, 'all');
   await indent(3);
   const verbShape = await evaluate(`[...document.querySelectorAll('.lines li')].map((l) => l.dataset.op + (l.classList.contains('indented') ? '>' : '')).join(' ')`);
   check(verbShape === 'if act> if act>', `verb lines as written: ${verbShape}`);
   const verbText = await evaluate(`[...document.querySelectorAll('.lines li')].map((l) => l.title.split(':')[0]).join(' | ')`);
-  check(/If Credits > -1/.test(verbText) && /Pause Smelter/.test(verbText) && /If Free processors > -1/.test(verbText) && /Resume Smelter all/.test(verbText), `verb lines read as text: ${verbText}`);
-  // One processor: a day runs the pause, a day the resume (each a step).
+  check(/If Credits > -1/.test(verbText) && /Run Smelter 0/.test(verbText) && /If Free processors > -1/.test(verbText) && /Run Smelter all/.test(verbText), `verb lines read as text: ${verbText}`);
+  // One processor: a day runs `run Smelter 0`, a day `run Smelter all` (each a step).
   const ran = (i) => `/out-(ran|done)/.test(document.querySelector(${q(line(i))})?.className ?? '')`;
   await speed(3);
-  await waitFor(ran(1), 'the pause line to run', 8000);
-  await waitFor(ran(3), 'the resume line to run', 8000);
+  await waitFor(ran(1), 'the run 0 line to run', 8000);
+  await waitFor(ran(3), 'the run all line to run', 8000);
   await speed(0);
-  check(true, 'pause and resume ran from verb lines');
+  check(true, 'run 0 and run all ran from verb lines');
   await shot('program-verbs');
 
   // Every line costs a step: on one processor a done `build ... up to 1` takes the day's

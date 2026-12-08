@@ -80,12 +80,14 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
             onClick: blocks ? () => blocks.select(i) : undefined,
             'data-selected': sel ? 'true' : undefined,
           };
+          // A `pick` skips when its row isn't reached yet (293), not at a cap.
+          const outText = outcome === 'skipped' && e.op === 'act' && e.verb === 'pick' ? "skipped (its row isn't reached yet)" : outcome ? OUTCOME_TEXT[outcome] : '';
           const ranText = span
             ? outcome
-              ? `last run since the last redraw: ${OUTCOME_TEXT[outcome]}`
+              ? `last run since the last redraw: ${outText}`
               : 'not run since the last redraw'
             : outcome
-              ? `last run today: ${OUTCOME_TEXT[outcome]}`
+              ? `last run today: ${outText}`
               : 'not run today';
           // In or out of the `if` or `else` above (a drag onto a body line does the same).
           const indent = e.op !== 'if' && e.op !== 'else' && (e.indented || canIndent(entries, i)) && (

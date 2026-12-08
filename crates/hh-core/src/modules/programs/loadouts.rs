@@ -69,6 +69,24 @@ pub fn rename_loadout(r: &Rules, g: &mut GameState, loadout: u32, name: &str) ->
 pub fn delete_loadout(g: &mut GameState, loadout: u32) -> Result<(), String> {
     loadout_mut(g, loadout)?;
     g.career.library.remove(loadout as usize);
-    crate::modules::timeline::loadout_deleted(g, loadout);
+    // The startup program (293): cleared with its slot, moved up with a later one.
+    g.career.startup = match g.career.startup {
+        Some(s) if s == loadout => None,
+        Some(s) if s > loadout => Some(s - 1),
+        s => s,
+    };
+    Ok(())
+}
+
+/// Marks a saved program as the startup program (`None`: none), which loads into the first
+/// tab at every run's start (293). Needs Bootstrap.
+pub fn set_startup(g: &mut GameState, loadout: Option<u32>) -> Result<(), String> {
+    if !super::bootstrap_open(g) {
+        return Err(format!("startup program: {}", super::BOOTSTRAP_LOCKED));
+    }
+    if let Some(l) = loadout {
+        loadout_mut(g, l)?;
+    }
+    g.career.startup = loadout;
     Ok(())
 }

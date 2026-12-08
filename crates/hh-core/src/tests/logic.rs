@@ -12,7 +12,7 @@ fn game(r: &Rules) -> GameState {
 }
 
 fn clause(reading: Reading, cmp: Cmp, v: &str) -> Clause {
-    Clause { reading, cmp, value: f(v) }
+    Clause::new(reading, cmp, f(v))
 }
 
 fn amount(res: &str, cmp: Cmp, v: &str) -> Clause {
@@ -697,7 +697,7 @@ fn a_line_is_json_with_an_op_tag() {
     .unwrap();
     let Action::SetProgram { entries, .. } = a else { panic!() };
     assert_eq!(entries[1], Entry::new(Op::BuyLand {}).indent());
-    // Gone: `wait until`, a reading on the right side, comparators but the four.
+    // Gone: `wait until`, a reading on the right side, comparators but the five.
     let clause = |rest: &str| {
         format!(
             r#"{{"op":"if","when":{{"first":{{"reading":{{"kind":"amount","resource":"credits"}},{rest}}},"rest":null}}}}"#
@@ -705,7 +705,7 @@ fn a_line_is_json_with_an_op_tag() {
     };
     assert!(serde_json::from_str::<Entry>(&clause(r#""cmp":"gt","value":"5""#)).is_ok());
     for bad in [
-        clause(r#""cmp":"eq","value":"5""#),
+        clause(r#""cmp":"ne","value":"5""#),
         clause(r#""cmp":"above","value":"5""#),
         clause(r#""cmp":"gt","value":"5","against":{"kind":"land_price"}"#),
         r#"{"op":"wait_until","when":{"first":{"reading":{"kind":"free_land"},"cmp":"lt","value":"1"},"rest":null}}"#

@@ -275,7 +275,7 @@ function TrackRow({ t, slots, cal, reveal }: { t: EarthTechTrackView; slots: num
   // A slot's center: its row's (268), the same in every track.
   const x = (row: number) => ((row - 0.5) * 100) / slots;
   // The lit line runs to the last reached node, then on toward the next by the points'
-  // share of the way (not toward one that waits on a pick or a quest); from the row's start
+  // share of the way (not toward one that waits on its quest); from the row's start
   // before the first. Empty slots on the way are passed over.
   const lastReached = t.upgrades.reduce((a, u, i) => (u.reached ? i : a), -1);
   let lit = 0;
@@ -417,7 +417,7 @@ function Emblem({ t }: { t: EarthTechTrackView }) {
   );
 }
 
-/** `behind`: the next upgrade, held behind a waiting pick or its quest. */
+/** `behind`: the next upgrade, held behind its quest. */
 type NodeState = 'reached' | 'waiting' | 'next' | 'behind' | 'seen' | 'unknown' | 'locked';
 
 function Node({
@@ -627,7 +627,7 @@ function Card({
     case 'waiting':
       line =
         part === null
-          ? `Reached: pick one. The choice holds for this timeline; until you pick, ${t.name} banks points and its later upgrades wait.`
+          ? `Reached: pick one. The choice holds for this timeline; until you pick, this row gives nothing (${t.name}'s later upgrades go on).`
           : `Click to pick ${u.parts[part].name}. It holds for this timeline.`;
       tone = 'ok';
       break;
@@ -640,7 +640,7 @@ function Card({
       tone = 'own';
       break;
     default: {
-      // An upgrade held back by an earlier pick, or by its quest, waits whatever its points.
+      // An upgrade held back by its quest waits whatever its points.
       const w = waitsOn(t, u);
       line = w
         ? `${capitalize(w)}: ${t.name} banks points meanwhile (${num(t.points)} now).`

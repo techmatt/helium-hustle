@@ -1,13 +1,14 @@
 # Programs: conditions and readings
 
-Split from [programs.md](programs.md) (lines, steps, `if`, verbs, actions); the text forms
-are in [programs-text.md](programs-text.md).
+Split from [programs.md](programs.md) (lines, steps, `if`, actions); verbs are in
+[programs-verbs.md](programs-verbs.md), the text forms in [programs-text.md](programs-text.md).
 
 **Conditions.** `<reading> <cmp> <number>`, or two such clauses joined by one `and` or `or`
-(`state::Condition`: `first`, `rest`). `cmp` is `gt`, `lt`, `ge` or `le`, written `>`, `<`,
-`>=`, `<=` (no words); the right side is always a number (`value`, an `Fx`) in the
+(`state::Condition`: `first`, `rest`). `cmp` is `gt`, `lt`, `ge`, `le` or `eq`, written `>`,
+`<`, `>=`, `<=`, `=` (no words); the right side is always a number (`value`, an `Fx`) in the
 reading's unit. A clause whose reading reads nothing (a cap of 0, a researched reading not
-open, a calendar reading before the calendar) is false. One reading per thing
+open, a calendar reading before the calendar, a Bootstrap reading or any `%` before
+Bootstrap) is false. One reading per thing
 (`state::Reading`, JSON `kind`; read by `interpreter::reading`):
 
 | Reading | Reads | Refused for |
@@ -37,6 +38,20 @@ per day and Days since a purchase is a draft (290, [../rulings/programs.md](../r
 | `demand` (`good`) | The good's demand as a percent, as Launch Pads shows it (demand × 100); nothing unless Market Awareness shows demand (`research::reveals_demand`). | a good not traded |
 | `speculators` | Speculators present (`attention::count`). | |
 
+**Bootstrap's readings** (293): they read nothing until Bootstrap is built (the career flag
+`bootstrap`: [programs-verbs.md](programs-verbs.md)); an `if` using one before then is locked.
+
+| Reading | Reads | Refused for |
+|---|---|---|
+| `run_number` | The run's number in its timeline (`career.run_number`, 1 the first). | |
+| `timeline` | The timeline's number; nothing before the calendar. | |
+
+**`%`** (`Clause.modulo`, JSON `modulo`, absent when none; Bootstrap's): on `run_day`,
+`run_number` and `timeline` only, `<reading> % N` reads the remainder of the reading's
+whole value by N (`rem_euclid`) before the comparison: `if timeline % 4 = 1`. The right
+side stays a number. `% 0` and a `%` on any other reading are refused; any `%`, Run day's
+too, is locked before Bootstrap.
+
 A capped resource (and boredom) is one entry of the editor's list with a **unit toggle**: its
 number box reads `%` (`percent`) or an amount (`amount`), "Propellant < 20%" or "< 20".
 
@@ -45,7 +60,8 @@ resources only, idle pads once there is a pad; with Process Telemetry, a day's r
 visible resource but land and processors, Days since a purchase, each unlocked building's
 count, Run day; Year, Years to the arrival and Alert level once there is a timeline; the
 ideology ranks once the Ideologies panel is open; demand once it is shown; Speculators once
-the Adversaries panel is open.
+the Adversaries panel is open; once Bootstrap is built, Run number, and Timeline with a
+timeline.
 
 **The day's rate** (`Run.day_net`, also the Resources panel's per-day number): production less
 demand, a brownout's unmet demand counted, before the cap's cut (`interpreter::note_day_net`).

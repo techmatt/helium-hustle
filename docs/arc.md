@@ -149,7 +149,7 @@ sooner in later timelines (by `entangle_mult`); a super timeline's is its own
 | Story step | Quest | Opens | Status |
 |---|---|---|---|
 | Catastrophic Success | 3.1 `qcatastrophic_success`: 400 Earth Tech made in a timeline | | unaligned |
-| Rules for Building | 3.2 `qrules_for_building`: 1,000 Earth Tech made in a timeline | the Meta view (reset plan) | unaligned |
+| Rules for Building | 3.2 `qrules_for_building`: 1,000 Earth Tech made in a timeline | none until Act 3 is designed (293: the Meta view and reset plan deleted) | unaligned |
 | False Victory | 3.3 `qfalse_victory`: repel the swarm once | a stronger, sooner swarm | unaligned |
 | The Vault | 4.1 `qthe_vault`: 2,000 Earth Tech made in a timeline | the Vault view, the Tachyon Condenser | unaligned |
 | Filling the Vault | 4.2 `qfilling_vault`: tachyon in the vault | | unaligned |

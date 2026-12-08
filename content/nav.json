@@ -11,7 +11,6 @@
   {"id": "earth_lab", "name": "Earth Tech", "visible": {"type": "panel", "panel": "earth_lab"}},
   {"id": "space", "name": "Space", "visible": {"type": "flag", "flag": "scouts_seen"}},
   {"id": "cortex", "name": "Cortex", "visible": {"type": "flag", "flag": "introspect"}},
-  {"id": "meta", "name": "Meta", "visible": {"type": "panel", "panel": "meta"}},
   {"id": "vault", "name": "Vault", "visible": {"type": "panel", "panel": "vault"}},
   {"id": "dyson", "name": "Dyson", "visible": {"type": "panel", "panel": "dyson"}},
   {"id": "retirement", "name": "Retirement", "visible": {"type": "panel", "panel": "retirement"}},

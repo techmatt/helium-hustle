@@ -66,7 +66,8 @@ Shipyard output no longer reads the tracks ([production.md](production.md)). The
 in row 9, past half the track.
 
 **The funnel** is a setting, `set_earth_tech_funnel {percent}`: 0 to 100 in steps of
-`funnel_step`. While Earth Tech runs, that share of every science gain (buildings, commands:
+`funnel_step` (a slider; with Bootstrap a program's `send science` line sets it too, and
+`focus` sets the ticks: [programs-verbs.md](programs-verbs.md)). While Earth Tech runs, that share of every science gain (buildings, commands:
 everything passing `attention::produce`) goes to the `earth_tech_points` stock instead of to
 science, 1:1, under the same source (the debug boost applies to it as to science). So at
 50% the player's science income halves.
@@ -98,16 +99,17 @@ parts may carry an **add-on** (268): a second, smaller effect held with it (the 
 add-on"). After each day's growth (and a retirement's send, and a pick) each
 open track's rows are reached in row order once its points come to their thresholds: a row whose
 quest isn't done waits while later rows go on. A **"Pick one" branch** (a row with `parts`)
-reached waits for `earth_tech_pick {upgrade, part}`: until then it gives nothing and holds the
-track's later rows, even past their thresholds; the pick holds for the timeline, and rows the
-points have passed are reached at once. A reached row (a picked part) gives its effects; the
+reached waits for `earth_tech_pick {upgrade, part}` (or a program's `pick` line:
+[programs-verbs.md](programs-verbs.md)): until then it gives nothing, but it doesn't hold up
+its track (293): later rows are reached at their thresholds as usual. The pick holds for the
+timeline. A reached row (a picked part) gives its effects; the
 modifier source is the upgrade (`Source::EarthTech`). The calendar day each was reached is kept
 for the view, and the timeline it was first reached in (`seen`).
 
 **Track levers** (Matt's "track passives", Dec 5; 270; the track row's `lever`): every row a
 track has reached this timeline adds `per_node` to a factor on its lever's key, `1 + per_node ×
 rows reached`, never below 0 (`earth_tech::lever_factor`, a modifier source,
-`Source::TrackLever`). A "Pick one" row counts once, from when it is reached; an empty grid slot
+`Source::TrackLever`). A "Pick one" row counts once, from when it is reached, picked or not; an empty grid slot
 is no row. Placeholder rates: Industry `earth_production_mult` +0.02 (shipyard output,
 [production.md](production.md)), Aerospace `warship_strength_mult` +0.02 (ship tech), Society
 `earth_concern_growth_mult` +0.02 (the alert level rises faster, [scouts.md](scouts.md)), Fringe

@@ -40,7 +40,7 @@ import { Stats } from './Stats';
 import { Projects } from './Projects';
 import { Right } from './Right';
 import { Achievements, Story } from './Story';
-import { CalendarHead, CalendarRetire, calendarShown, Dyson, EndSummaryBody, MetaController, Vault } from './Saga';
+import { CalendarHead, CalendarRetire, calendarShown, Dyson, EndSummaryBody, Vault } from './Saga';
 import { TakeoverView, useTakeoversChanged } from './Takeover';
 import { Scene } from './Scene';
 import { cortexTakeover } from './Cortex';
@@ -254,8 +254,6 @@ function Panel({ id, s, program }: { id: string; s: Store; program: number }) {
       return <Story s={s} />;
     case 'achievements':
       return <Achievements s={s} />;
-    case 'meta':
-      return <MetaController s={s} />;
     case 'vault':
       return <Vault s={s} />;
     case 'dyson':

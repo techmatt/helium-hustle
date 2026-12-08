@@ -26,6 +26,10 @@ export interface LineStatus {
   repeat: RepeatState | null;
 }
 
+/** A line done on the last day: nothing left to do (its goal held, or no pad ready), so it
+ * spent its step only. */
+export const DONE_TITLE = 'Done on the last day: nothing to do, so it spent its step only';
+
 /** A repeated line's pass as the gutter draws it. */
 interface RepeatState {
   /** The line's repeat count. */
@@ -104,11 +108,14 @@ export function entryStatus(v: View, s: Store, program: number, j: number): Line
   const outcome = outcomes[j] ?? null;
   const dot: Dot = outcome ? DOT_OF[outcome] : 'none';
   const short = dot === 'failed' ? (p.shorts[j] ?? null) : null;
-  const note =
-    dot === 'failed' ? (short ? `failed: ${shortText(v, short)}` : 'failed') : outcome === 'skipped' ? 'skipped: its output would pass its cap' : null;
+  // A `pick` whose row isn't reached does nothing and moves on (293): gray, not trouble.
+  const skipped = e.op === 'act' && e.verb === 'pick' ? "skipped: its row isn't reached yet" : 'skipped: its output would pass its cap';
+  const note = dot === 'failed' ? (short ? `failed: ${shortText(v, short)}` : 'failed') : outcome === 'skipped' ? skipped : null;
   const fired = e.op === 'if' ? ifFired(program, j) : null;
   const repeat = e.op === 'command' && e.count > 1 ? repeatOf(p, j, e.count) : null;
-  return { dot, note, title: note ?? DOT_TITLE[dot], fired, repeat };
+  // Done (293: a verb whose goal already holds) reads apart from ran in its title.
+  const title = note ?? (outcome === 'done' ? DONE_TITLE : DOT_TITLE[dot]);
+  return { dot, note, title, fired, repeat };
 }
 
 /** Most runs drawn as dots; past it, a bar. */

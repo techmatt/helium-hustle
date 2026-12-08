@@ -221,8 +221,10 @@ fn the_grids_rows_do_what_they_say() {
     // Retirement gaps −40%: the gap's days × 0.6.
     let g = with_tech(&r, &["shorter_retirements"]);
     assert_eq!(career::gap_len(&r, &g), r.p.career.gap_days * 6 / 10);
-    // Creative Frenzy: Research Labs +25% only while boredom is above 75% of its cap.
-    let mut g = with_tech(&r, &["creative_frenzy"]);
+    // Creative Frenzy (Fringe row 7 once Bootstrap is built, 293): Research Labs +25% only
+    // while boredom is above 75% of its cap.
+    let mut g = with_tech(&r, &["bootstrap_tech"]);
+    crate::modules::projects::mark_completed(&mut g, "bootstrap");
     let cap = crate::modules::boredom::cap_value(&r, &g);
     g.run.resources.insert("boredom".into(), cap * f("0.7"));
     assert_eq!(m(&r, &g, "science_output_mult"), m(&r, &g0, "science_output_mult"));

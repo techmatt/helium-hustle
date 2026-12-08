@@ -141,10 +141,10 @@ const GRAMMAR = [
   'if energy per day < -5 or days since a purchase > 30',
   '  launch pads helium-3',
   'if free land > 1 or idle pads > 0',
-  '  pause smelter',
+  '  run smelter 0',
   'set pads helium-3 up to 2',
-  'pause smelter 1',
-  'resume smelter all',
+  'run smelter 1',
+  'run smelter all',
   'research process telemetry',
   // Program slots read back as letters (129; a number is still read).
   'assign processors program B all',

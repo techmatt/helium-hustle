@@ -696,11 +696,24 @@ pub struct EarthTech {
     pub parts: Option<Vec<TechPart>>,
     /// A second, smaller effect held with the row (268; a row without parts only).
     pub addon: Option<TechAddon>,
+    /// Once its project is built (293, Fringe row 7's Bootstrap): the row's name and
+    /// description from then on (the project is no longer offered). Absent: one name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub once_built: Option<TechOnceBuilt>,
     /// It shows its name from the start (270), not "??" until it is its track's next row
     /// or seen.
     pub shown: bool,
     /// Its numbers are placeholders (every row, for now).
     pub placeholder: bool,
+}
+
+/// A row's name once its project is built (293).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TechOnceBuilt {
+    pub project: String,
+    pub name: String,
+    pub description: String,
 }
 
 /// An upgrade's add-on (268): held while its row is, shown as "+ add-on".
@@ -760,6 +773,8 @@ pub enum TechWhen {
     BoredomAbove { share: Fx },
     /// Project `project` has been completed in its scope (Fringe row 9's once-done rule).
     ProjectCompleted { project: String },
+    /// Every one of `all` holds (293: Creative Frenzy behind Fringe row 7's Bootstrap).
+    All { all: Vec<TechWhen> },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

@@ -16,12 +16,67 @@ pub fn slot_letter(i: u32) -> String {
 /// the `if` or `else` above it (one level: a body can't hold another `if`).
 /// JSON: `{"op": "command", "command": "idle", "count": 1}`, with
 /// `"indented": true` for a body line.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+///
+/// A saved line this build can't read (293: a removed verb, `pause` or `resume`) loads as
+/// an `unparsed` line holding its words, so the rest of its program and the library still
+/// load ([`Entry`]'s `Deserialize`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Entry {
     #[serde(flatten)]
     pub op: Op,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub indented: bool,
+}
+
+/// The form an `Entry` is stored in; [`Entry`]'s `Deserialize` falls back from it.
+#[derive(Deserialize)]
+struct StoredEntry {
+    #[serde(flatten)]
+    op: Op,
+    #[serde(default)]
+    indented: bool,
+}
+
+impl<'de> Deserialize<'de> for Entry {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Entry, D::Error> {
+        let v = serde_json::Value::deserialize(d)?;
+        let first = match serde_json::from_value::<StoredEntry>(v.clone()) {
+            Ok(e) => return Ok(Entry { op: e.op, indented: e.indented }),
+            Err(e) => e,
+        };
+        // Only a verb line whose verb is gone (293: `pause`, `resume`) falls back to its
+        // words, kept as text (programs-text.md shows it red with the reason); any other
+        // line that doesn't read is refused as before (a misspelt key, no `op`).
+        let o = match v.as_object() {
+            Some(o)
+                if o.get("op").and_then(|x| x.as_str()) == Some("act")
+                    && o.get("verb").is_some_and(|x| serde_json::from_value::<Verb>(x.clone()).is_err()) =>
+            {
+                o
+            }
+            _ => return Err(serde::de::Error::custom(first)),
+        };
+        let word = |k: &str| o.get(k).and_then(|x| x.as_str()).map(str::to_string);
+        let mut words: Vec<String> = Vec::new();
+        for k in ["verb", "target"] {
+            if let Some(w) = word(k) {
+                words.push(w.replace('_', " "));
+            }
+        }
+        match o.get("amount") {
+            Some(serde_json::Value::String(s)) => words.push(s.clone()),
+            Some(serde_json::Value::Object(n)) => {
+                if let Some(n) = n.get("n") {
+                    words.push(n.to_string());
+                }
+            }
+            _ => {}
+        }
+        // Its own words: a verb, a target and an amount, as short as the line was.
+        let text = words.join(" ");
+        let indented = o.get("indented").and_then(|x| x.as_bool()).unwrap_or(false);
+        Ok(Entry { op: Op::Unparsed { text }, indented })
+    }
 }
 
 impl Entry {
@@ -106,6 +161,8 @@ impl Reading {
             Reading::DaysSincePurchase => "days since a purchase".to_string(),
             Reading::Owned { building } => format!("{building} owned"),
             Reading::RunDay => "run day".to_string(),
+            Reading::RunNumber => "run number".to_string(),
+            Reading::Timeline => "timeline".to_string(),
             Reading::Year => "year".to_string(),
             Reading::YearsToArrival => "years to the arrival".to_string(),
             Reading::AlertLevel => "alert level %".to_string(),
@@ -118,7 +175,10 @@ impl Reading {
 
 impl Condition {
     pub fn describe(&self) -> String {
-        let clause = |c: &Clause| format!("{} {} {}", c.reading.describe(), c.cmp.symbol(), c.value);
+        let clause = |c: &Clause| match c.modulo {
+            Some(m) => format!("{} % {m} {} {}", c.reading.describe(), c.cmp.symbol(), c.value),
+            None => format!("{} {} {}", c.reading.describe(), c.cmp.symbol(), c.value),
+        };
         match &self.rest {
             None => clause(&self.first),
             Some(j) => {
@@ -149,8 +209,8 @@ pub enum Op {
     /// lines below run when that `if` was false. Reached from the `if`'s body,
     /// the pointer jumps past its own body. A struct variant, so a stray key is refused.
     Else {},
-    /// `<verb> <target> [amount]` (a processor step; docs/rules/programs.md,
-    /// *Verbs*). The target slot is typed by the verb: `target` a building,
+    /// `<verb> <target> [amount]` (a processor step;
+    /// docs/rules/programs-verbs.md). The target slot is typed by the verb: `target` a building,
     /// good, research item or saved program's name, `tab` a program (0-based).
     Act {
         verb: Verb,
@@ -176,7 +236,7 @@ impl Op {
     }
 }
 
-/// The verbs of an `act` line (docs/rules/programs.md, *Verbs*).
+/// The verbs of an `act` line (docs/rules/programs-verbs.md).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Verb {
@@ -186,10 +246,19 @@ pub enum Verb {
     LoadPads,
     /// `set pads <good> up to N`: points idle pads at the good.
     SetPads,
-    /// `pause <building> [N | all]`.
-    Pause,
-    /// `resume <building> [N | all]`.
-    Resume,
+    /// `run <building> <N | all>` (293, replacing `pause` and `resume`): exactly N of it
+    /// running, or all owned when N is more; 0 stops them.
+    Run,
+    /// `set mass driver <good>` (293): the good the Mass Driver carries.
+    SetMassDriver,
+    /// `focus <track>` (293, Bootstrap): ticks that Earth Tech track, unticks the rest.
+    Focus,
+    /// `pick <part>` (293, Bootstrap): takes that part of a "Pick one" row.
+    Pick,
+    /// `send science <N>%` (293, Bootstrap): the Earth Tech funnel.
+    SendScience,
+    /// `load cortex <saved program>` (293, Bootstrap): switches to its saved Cortex setup.
+    LoadCortex,
     /// `research <item>`.
     Research,
     /// `load <saved program> into <tab>`.
@@ -241,9 +310,20 @@ pub struct Clause {
     pub reading: Reading,
     pub cmp: Cmp,
     pub value: Fx,
+    /// `% N` on the reading (293, Bootstrap): the reading's remainder by N, read before
+    /// the comparison (`timeline % 4 = 1`). Only on run day, run number and timeline.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub modulo: Option<u32>,
 }
 
-/// The four comparators, written `<`, `>`, `<=` and `>=`.
+impl Clause {
+    /// `<reading> <cmp> <value>`, no `%`.
+    pub fn new(reading: Reading, cmp: Cmp, value: Fx) -> Clause {
+        Clause { reading, cmp, value, modulo: None }
+    }
+}
+
+/// The five comparators, written `<`, `>`, `<=`, `>=` and `=` (293).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Cmp {
@@ -251,6 +331,7 @@ pub enum Cmp {
     Gt,
     Le,
     Ge,
+    Eq,
 }
 
 impl Cmp {
@@ -261,6 +342,7 @@ impl Cmp {
             Cmp::Gt => ">",
             Cmp::Le => "<=",
             Cmp::Ge => ">=",
+            Cmp::Eq => "=",
         }
     }
 }
@@ -295,6 +377,10 @@ pub enum Reading {
     Owned { building: String },
     /// The run's day (0 on its first).
     RunDay,
+    /// The run's number in its timeline (1 for its first; 293, Bootstrap).
+    RunNumber,
+    /// The timeline's number (1 for the first; nothing before the calendar; 293, Bootstrap).
+    Timeline,
     /// The calendar year (nothing before Act 2's calendar).
     Year,
     /// Calendar years to the swarm's arrival, a fraction, 0 once it has come (nothing
@@ -320,7 +406,17 @@ impl Reading {
                 | Reading::FreeProcessors
                 | Reading::FreeLand
                 | Reading::IdlePads
-        )
+        ) && !self.bootstrap()
+    }
+
+    /// Opened by Bootstrap (293), not offered before it.
+    pub fn bootstrap(&self) -> bool {
+        matches!(self, Reading::RunNumber | Reading::Timeline)
+    }
+
+    /// May take `% N` (293): the three counts a program keeps time by.
+    pub fn takes_modulo(&self) -> bool {
+        matches!(self, Reading::RunDay | Reading::RunNumber | Reading::Timeline)
     }
 }
 

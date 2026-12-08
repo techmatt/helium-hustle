@@ -59,12 +59,12 @@ fn a_building_with_no_upkeep_cant_be_switched_off() {
     r.apply(&mut g, &Action::SetActive { building: "solar_panel".into(), active: 1 }).unwrap();
     r.apply(&mut g, &off("data_center")).unwrap();
     assert_eq!(g.active("data_center"), 0);
-    // The card shows no toggle for it, and Pause offers only switchable buildings.
+    // The card shows no toggle for it, and Run offers only switchable buildings.
     let v = r.view(&g);
     let card = |id: &str| v.buildings.iter().find(|b| b.id == id).unwrap();
     assert!(!card("solar_panel").pausable && card("data_center").pausable);
     let pv = crate::view::build(&r, &g);
-    let pause = pv.verbs.iter().find(|x| x.verb == Verb::Pause).unwrap();
+    let pause = pv.verbs.iter().find(|x| x.verb == Verb::Run).unwrap();
     let targets = pause.targets.as_ref().unwrap();
     assert!(targets.iter().any(|c| c.value == "data_center"));
     assert!(!targets.iter().any(|c| c.value == "solar_panel"));

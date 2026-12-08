@@ -1,5 +1,5 @@
 //! `act` lines (`<verb> <target> [amount]`) and the readings that guard them
-//! (docs/rules/programs.md, *Verbs*, *Conditions*).
+//! (docs/rules/programs-verbs.md; docs/rules/programs.md, *Conditions*).
 
 use super::{f, logic_open, outcomes, rules, set};
 use crate::modules::{career, economy, programs};
@@ -43,23 +43,24 @@ fn own(r: &Rules, g: &mut GameState, b: &str, n: u32) {
 }
 
 #[test]
-fn pause_and_resume_take_n_or_all_and_are_done_with_nothing_to_do() {
+fn run_sets_how_many_run_and_is_done_when_so() {
     let r = rules();
     let mut g = game(&r);
     // Excavators aren't unlocked in a new game: the line is locked, skipped free.
     own(&r, &mut g, "excavator", 3);
-    assert_eq!(run_line(&r, &mut g, act(Verb::Pause, Some("excavator"), None, None)), None);
+    assert_eq!(run_line(&r, &mut g, act(Verb::Run, Some("excavator"), None, Some(Amount::N(1)))), None);
     assert_eq!(g.active("excavator"), 3);
-    // Researched, they run. (A Solar Panel has no upkeep, so it can't be paused at all, 269;
-    // pausing Data Centers would take the program's own processors.)
+    // Researched, they run. (A Solar Panel has no upkeep, so it can't be switched off at
+    // all, 269; stopping Data Centers would take the program's own processors.)
     g.run.research.insert("basic_blueprints".into());
-    assert_eq!(run_one(&r, &mut g, act(Verb::Pause, Some("excavator"), None, None)), O::Ran);
-    assert_eq!(g.active("excavator"), 2, "no amount: one");
-    assert_eq!(run_one(&r, &mut g, act(Verb::Pause, Some("excavator"), None, Some(Amount::N(5)))), O::Ran);
-    assert_eq!(g.active("excavator"), 0, "N past what runs pauses what runs");
-    assert_eq!(run_one(&r, &mut g, act(Verb::Pause, Some("excavator"), None, Some(Amount::All))), O::Done);
-    assert_eq!(run_one(&r, &mut g, act(Verb::Resume, Some("excavator"), None, Some(Amount::All))), O::Ran);
-    assert_eq!(g.active("excavator"), 3);
+    assert_eq!(run_one(&r, &mut g, act(Verb::Run, Some("excavator"), None, Some(Amount::N(1)))), O::Ran);
+    assert_eq!(g.active("excavator"), 1, "exactly N run");
+    assert_eq!(run_one(&r, &mut g, act(Verb::Run, Some("excavator"), None, Some(Amount::N(1)))), O::Done);
+    assert_eq!(run_one(&r, &mut g, act(Verb::Run, Some("excavator"), None, Some(Amount::N(0)))), O::Ran);
+    assert_eq!(g.active("excavator"), 0, "0 stops them");
+    assert_eq!(run_one(&r, &mut g, act(Verb::Run, Some("excavator"), None, Some(Amount::N(5)))), O::Ran);
+    assert_eq!(g.active("excavator"), 3, "N past what is owned runs all owned");
+    assert_eq!(run_one(&r, &mut g, act(Verb::Run, Some("excavator"), None, Some(Amount::All))), O::Done);
 }
 
 #[test]
@@ -230,11 +231,20 @@ fn set_program_refuses_act_lines_with_the_wrong_slots() {
     let r = rules();
     let mut g = game(&r);
     let bad = [
-        act(Verb::Pause, Some("no_such"), None, None),
+        act(Verb::Run, Some("no_such"), None, Some(Amount::N(1))),
         // No upkeep, so it can't be switched off (269).
-        act(Verb::Pause, Some("solar_panel"), None, None),
-        act(Verb::Resume, Some("battery"), None, None),
-        act(Verb::Pause, Some("excavator"), None, Some(Amount::N(0))),
+        act(Verb::Run, Some("solar_panel"), None, Some(Amount::N(1))),
+        act(Verb::Run, Some("battery"), None, Some(Amount::N(1))),
+        // `run` needs its amount.
+        act(Verb::Run, Some("excavator"), None, None),
+        act(Verb::SetMassDriver, Some("regolith"), None, None),
+        act(Verb::SetMassDriver, None, None, None),
+        act(Verb::Focus, Some("no_track"), None, None),
+        act(Verb::Pick, Some("fringe_first"), None, None),
+        act(Verb::SendScience, None, None, Some(Amount::N(7))),
+        act(Verb::SendScience, None, None, Some(Amount::N(110))),
+        act(Verb::SendScience, None, None, Some(Amount::All)),
+        act(Verb::LoadCortex, Some(" "), None, None),
         act(Verb::Research, None, None, None),
         act(Verb::SetPads, Some("he3"), None, None),
         act(Verb::SetPads, Some("he3"), None, Some(Amount::All)),

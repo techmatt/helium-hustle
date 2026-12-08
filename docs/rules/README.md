@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **104** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **105** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -24,7 +24,7 @@ table is generated from `REGISTRY` and the baseline (`hh-sim params --write`; a 
 | `economy` | `arc1` | [economy.md](economy.md), [buildings.md](buildings.md) | Resources, caps, buildings and their daily resolution, land; prices, buying, selling, switching off (buildings.md). |
 | `demand` | `arc1` | [demand.md](demand.md) | Demand per tradeable good: noise, speculators, rivals, saturation, Promote. |
 | `attention` | `entities` | [attention.md](attention.md) | **Draft** Each adversary's Attention and count of entities (speculators, crews): what draws them in and drives them out. |
-| `programs` | `arc1` | [programs.md](programs.md), [programs-readings.md](programs-readings.md), [programs-text.md](programs-text.md), [commands.md](commands.md) | Programs, processors, instructions (`if` blocks, `build`); conditions and readings (programs-readings.md); the text form (programs-text.md); running commands, overclocks (commands.md). |
+| `programs` | `arc1` | [programs.md](programs.md), [programs-verbs.md](programs-verbs.md), [programs-readings.md](programs-readings.md), [programs-text.md](programs-text.md), [commands.md](commands.md) | Programs, processors, instructions (`if` blocks, `build`); verbs and the startup program (programs-verbs.md); conditions and readings (programs-readings.md); the text form (programs-text.md); running commands, overclocks (commands.md). |
 | `dream` | `flat` | [dream.md](dream.md) | What Dream does to boredom. |
 | `projects` | `drain` | [projects.md](projects.md) | Projects scoped to a timeline or forever (none to a run), funded over time. |
 | `shipments` | `arc1` | [shipments.md](shipments.md) | Launch pads, loading, launching, payouts. |
@@ -106,9 +106,9 @@ the page of the module that takes them (`crates/hh-core/src/action.rs` has them 
 ## Content
 
 `content/*.json`, embedded in `hh-core`: resources (17), buildings (26), commands (25),
-research (29), events (37: twenty-one the quest chain, three side quests), projects (22),
+research (29), events (37: twenty-one the quest chain, three side quests), projects (23),
 achievements (30) in 5 rows (`achievement_rows.json`), wave achievements (3, `wave_achievements.json`), rivals (4), Earth Tech upgrades (41, `earth_tech*.json`), the Cortex
-(`cortex*.json`), the UI's nav tiles (`nav.json`, 20: when each panel's tile
+(`cortex*.json`), the UI's nav tiles (`nav.json`, 19: when each panel's tile
 shows; display only) and the acts (`acts.json`, 5: each act's name and opening chain quest,
 [events.md](events.md); shown in Story; the act reached gates repelling the swarm,
 `timeline::REPEL_FROM_ACT`). Each beat's status: [../arc.md](../arc.md). Ids are unique across all files but `nav.json`, whose ids are panel names.
@@ -120,11 +120,11 @@ Content ids fixed in code (`const`s in `hh-core`), by page: [economy.md](economy
 resources `energy`, `credits`, `land`, `processors`, `boredom`, `science`;
 [shipments.md](shipments.md) `launch_pad`, `propellant`; [career.md](career.md) the
 `retirement` panel; [research.md](research.md) the `research` panel, the flag `fast_speeds`;
-[programs.md](programs.md) the flags `program_logic`, `logic_if`;
+[programs.md](programs.md) the flags `programming`, `program_logic`, `logic_if`, `bootstrap`, the projects `conditional_logic` and `bootstrap` (the unlock cheat, `cheat.rs`);
 [boredom.md](boredom.md) the flag `burnout`; [attention.md](attention.md) the adversaries
 `speculators`, `rivals`; [ideology.md](ideology.md) the axes
 and `nationalist_growth_mult`'s axis; [timeline.md](timeline.md) the flag `swarm_revealed`,
-`tachyon`, the project `dyson_sphere`, the flags `reset_plan` and `vault`;
+`tachyon`, the project `dyson_sphere`, the flag `vault`;
 [cortex.md](cortex.md) `insight`, the flag `introspect`, `insight_yield_mult` (`humanist`);
 [earth_tech.md](earth_tech.md) `earth_tech_points`, `proving_grounds`; [scouts.md](scouts.md) the flags `scouts_seen`, `swarm_jammer`; [arrival.md](arrival.md) the flag `swarm_arrived`; the modifier keys
 (`content::MODIFIER_KEYS`, [Modifiers](#modifiers)) and `messages.json`'s ids.

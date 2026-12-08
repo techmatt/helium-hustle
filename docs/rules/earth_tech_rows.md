@@ -19,7 +19,7 @@ only then: `visible_when: earth_tech`). A row the design leaves unnamed shows an
 | 4 | Regolith Electrolysis: opens it | Hornet-class | — | Theorize gives Insight: +0.05 a Theorize |
 | 5 | Grid Recalibration: opens its research | Pick one: Heavy Lift (`cargo_capacity_mult` ×2) or Mass Driver energy −50% (`driver_energy_mult` ×0.5) | Broadcast Tower: opens its project; add-on Promote ×1.1 | — |
 | 6 | Earth Grid Expansion: opens its project | — | The Fusion Accord: opens its project | Dream +50%: opens its research |
-| 7 | Pick one: Superconductive Data Center (opens it) or Ice Extractors +25% (opens its research) | Lunar Laser Uplink: opens its project | — | Creative Frenzy: Research Labs ×1.25 while boredom is above 75% of its cap |
+| 7 | Pick one: Superconductive Data Center (opens it) or Ice Extractors +25% (opens its research) | Lunar Laser Uplink: opens its project | — | Bootstrap: opens its career project; once built, Creative Frenzy: Research Labs ×1.25 while boredom is above 75% of its cap |
 | 8 | Industry Axiom (Logic); add-on upkeep ×0.9 | Aerospace Axiom (Vigilance); add-on Load ×1.1 | Society Axiom (Serenity); add-on credits ×1.1 | Fringe Axiom I (Rhetoric); add-on energy ×1.1 |
 | 9 | Dreadnought-class | Ranger-class | Ark-class | 100 starting science: opens its career project; once built, Research Labs ×1.1 |
 | 10 | — | — | Lunar Land Grant: opens its project | Fringe Axiom II (Logistics); add-on titanium ×1.1 |
@@ -33,7 +33,7 @@ Center and Fusion Plant. Projects ([projects.md](projects.md), *Earth Tech's pro
 Artificial Cognition, Earth Grid Expansion (Buy Power's credits ×0.5), Lunar Laser Uplink (Sell
 Cloud Compute's and Run Simulations' pay ×2), Broadcast Tower (every market's demand nudged
 up a day), The Fusion Accord (Helium-3 demand ×1.5 at launch), Lunar Land Grant (land ×1.25),
-Philanthropy Foundation (Fund ×0.5), the career project "100 starting science", the Fringe
+Philanthropy Foundation (Fund ×0.5), the career projects Bootstrap and "100 starting science", the Fringe
 Institute, AEGIS and the Swarm Jammer. Research ([research.md](research.md)): Grid
 Recalibration (800 science: power plants ×1.15, each new one 2,000 credits more, flat), Ice Extractors
 +25% (`ice_extractor_output_mult` ×1.25), Momentum Tether (`launch_fuel_mult` ×0.5: pad
@@ -42,8 +42,11 @@ launches burn half the propellant), Rapid Cycling (`shipment_credit_mult` ×1.2)
 
 **Effect kinds a row may hold** beyond modifiers, flags, ships, Axioms and the growth cut
 ([earth_tech.md](earth_tech.md), *Upgrades*): a modifier `when` a condition holds (271:
-`boredom_above {share}` of the boredom cap, Creative Frenzy; `project_completed {project}`,
-Fringe R9's once-done rule); `command_output_add {command, resource, value}`, more output on
+`boredom_above {share}` of the boredom cap; `project_completed {project}`,
+Fringe R9's once-done rule; 293: `all {all}`, every one of a list, Creative Frenzy's
+`project_completed bootstrap` and `boredom_above 0.75`); a row's `once_built {project, name,
+description}`, the name and description the view shows once that project is completed
+(Fringe R7); `command_output_add {command, resource, value}`, more output on
 each execution (Theorize's Insight, `programs::flows`); `science_per_scout {value}`, science a
 run day per swarm scout alive, under the source `scout_study` (in the run's day after the
 speculator bursts, before the day's rate and clamp, so the funnel takes its share;
@@ -91,3 +94,11 @@ the Cortex for good. The row is `"shown": true`, named from the start.
 kept through every fall) whose reward is 100 science at the start of every run
 (`starting_resources`); once that project is completed, the row's modifier holds instead
 (`when: project_completed`): Research Labs ×1.1, and the project is no longer offered.
+
+**Fringe R7, Bootstrap** (293; `bootstrap_tech`): works as R9 does. The row opens the
+`forever` project Bootstrap ([projects.md](projects.md)), whose `flag` reward `bootstrap`
+opens the programming lines that run whole timelines and the startup program
+([programs-verbs.md](programs-verbs.md)). Once that project is completed, for good, the row
+is **Creative Frenzy** (`once_built`): Research Labs ×1.25 (`science_output_mult`) while
+boredom is above 75% of its cap (`when: all`), and the project is no longer offered. Until
+then Creative Frenzy is unavailable.

@@ -1,7 +1,8 @@
 // The loadout library under a program's toolbar: save the program (as new, or over a
 // slot) and load, rename or delete saved ones. The library is career state: it outlives
-// retirement, and loading is how a program comes back in a later run. Every change is an
-// engine action; the engine checks names and slots.
+// retirement, and loading is how a program comes back in a later run. Once Bootstrap is
+// built (293), one saved program may be marked the startup program: it loads into Program A
+// at every run's start. Every change is an engine action; the engine checks names and slots.
 
 import { useState } from 'preact/hooks';
 import type { View } from '../engine';
@@ -71,7 +72,29 @@ export function Library({ v, program, mode, close }: { v: View; program: number;
                 {' '}
                 {l.entries.length} line{l.entries.length === 1 ? '' : 's'}
               </span>
+              {v.startup === i && (
+                <span class="startup-tag" data-testid={`loadout-startup-tag-${i}`} title="Loads into Program A at the start of every run">
+                  {' '}
+                  startup
+                </span>
+              )}
               <span class="loadout-actions">
+                {(v.startup_open || v.startup === i) && (
+                  <button
+                    type="button"
+                    class="tiny"
+                    data-testid={`loadout-startup-${i}`}
+                    disabled={!v.startup_open}
+                    title={
+                      v.startup === i
+                        ? 'The startup program: click to unmark it'
+                        : 'Make it the startup program: it loads into Program A at the start of every run'
+                    }
+                    onClick={() => act({ type: 'set_startup', loadout: v.startup === i ? null : i })}
+                  >
+                    {v.startup === i ? 'Unmark startup' : 'Startup'}
+                  </button>
+                )}
                 {mode === 'save' ? (
                   <button type="button" class="tiny" data-testid={`loadout-overwrite-${i}`} onClick={() => save(i)}>
                     Overwrite

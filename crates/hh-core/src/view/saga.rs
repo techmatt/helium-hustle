@@ -1,6 +1,6 @@
 //! The later acts' part of the view (docs/rules/timeline.md): the calendar
 //! and the swarm's arrival, the timeline records and the last fall's summary,
-//! the reset plan, the vault and the ending (Earth Tech: `view::earth_tech`).
+//! the vault and the ending (Earth Tech: `view::earth_tech`).
 
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -44,9 +44,6 @@ pub struct SagaView {
     pub entangled: bool,
     pub victory: bool,
     pub history: Shown<Vec<TimelineEnd>>,
-    pub reset_plan_open: bool,
-    /// Program tab -> loadout slot.
-    pub reset_plan: BTreeMap<u32, u32>,
     pub vault_open: bool,
     pub vault: BTreeMap<String, Fx>,
     /// Tachyon on hand this run (what Deposit would move).
@@ -212,8 +209,6 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> SagaView {
         entangled: s.entangled,
         victory: s.victory,
         history: Shown::new(skip, "saga.history", || s.history.clone()),
-        reset_plan_open: timeline::has_feature(g, timeline::RESET_PLAN_FLAG),
-        reset_plan: s.reset_plan.clone(),
         vault_open: timeline::has_feature(g, timeline::VAULT_FLAG),
         vault: s.vault.clone(),
         tachyon_here: g.amount(timeline::TACHYON),

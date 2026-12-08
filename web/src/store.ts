@@ -602,7 +602,15 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
   const endedBefore = store.view?.saga.ended;
   const lastRunBefore = store.view ? JSON.stringify(store.view.last_run ?? null) : undefined;
   const wavesBefore = store.view ? (store.view.swarm?.battle.fights.length ?? 0) : undefined;
-  const v = engine.view(game.state);
+  let v = engine.view(game.state);
+  // Cheats on (Matt, 293 ruling 6): every programming unlock owned, free, from day 1 and in
+  // a save already played. Applied as it is (a story modal may hold `act`); no accelerator.
+  if (store.cheatsEnabled && !v.programming_unlocks_owned && !stoodDown && !replaying && !pilotRunning()) {
+    if (applyNow({ type: 'cheat', cheat: { kind: 'programming_unlocks' } }, v.run, null)) {
+      v = engine.view(game.state);
+      save();
+    }
+  }
   store.view = v;
   // Only the redraw after ticks has lines run; after an action or a load the queues may differ.
   store.lines = ranLines;
@@ -1222,6 +1230,8 @@ export function setCheatsEnabled(on: boolean): void {
   playlog.log('debug', { what: 'cheats', on });
   store.cheatsEnabled = on;
   storageSet(CHEATS_KEY, on ? '1' : '0');
+  // Switched on: the programming unlocks come with them (293; off, they stay).
+  if (on && store.view && !store.view.programming_unlocks_owned) refresh();
   dropFastSpeeds();
   emit();
 }

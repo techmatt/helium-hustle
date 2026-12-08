@@ -167,9 +167,35 @@ pub fn apply(r: &Rules, g: &mut GameState, c: &Cheat) -> Result<(), String> {
         }
         Cheat::EarthTechRow { upgrade } => crate::modules::earth_tech::grant_row(g, upgrade)?,
         Cheat::Sandbox { on } => g.run.sandbox = *on,
+        Cheat::ProgrammingUnlocks => grant_programming(g),
     }
     g.cheated = true;
     Ok(())
+}
+
+/// The career flags the programming unlocks set (293, ruling 6).
+const PROGRAMMING_FLAGS: &[&str] =
+    &["programming", crate::modules::programs::LOGIC_FLAG, crate::modules::research::PROGRAM_READINGS_FLAG];
+/// The `forever` projects whose flags open program lines: Conditional Logic (`if`) and
+/// Bootstrap.
+const PROGRAMMING_PROJECTS: &[&str] = &["conditional_logic", "bootstrap"];
+
+/// Every programming unlock is owned (the view's `programming_unlocks_owned`: the client's
+/// cue to send [`Cheat::ProgrammingUnlocks`] while Cheats are on).
+pub fn programming_owned(g: &GameState) -> bool {
+    PROGRAMMING_FLAGS.iter().all(|f| g.career.flags.contains(*f))
+        && PROGRAMMING_PROJECTS.iter().all(|p| crate::modules::projects::completed(g, p))
+}
+
+/// Grants every programming unlock for the career, free: its flags, and its projects
+/// counted completed (no note, no rewards past their flags).
+fn grant_programming(g: &mut GameState) {
+    for f in PROGRAMMING_FLAGS {
+        g.career.flags.insert(f.to_string());
+    }
+    for p in PROGRAMMING_PROJECTS {
+        crate::modules::projects::mark_completed(g, p);
+    }
 }
 
 /// After boredom grows each day: each cheat building makes `CHEAT_BUILDING_RATE`

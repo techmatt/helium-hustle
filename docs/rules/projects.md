@@ -14,7 +14,7 @@ programs and buildings run, step 8 of [the day](README.md#the-day).
 - `timeline` (*global projects* to the player): in the career, kept across retirements, cleared at a
   timeline's end unless a super timeline follows ([timeline.md](timeline.md)).
 - `forever`: kept through every timeline end, progress and completions both (271: Fringe
-  R9's "100 starting science", no longer offered once completed).
+  R9's "100 starting science" and R7's Bootstrap, each no longer offered once completed).
 
 Funding rates always live in the run: every project's rates are zero at the start of each
 run, so a `timeline` project must be funded again after a retirement (its progress stays).
@@ -136,8 +136,10 @@ capped at its resource's most); a project not open (or completed) makes it fail
 
 ## Content
 
-`content/projects.json`: 22 rows (the Dyson Sphere among them: draft, [timeline.md](timeline.md)),
-all `timeline` but two `forever`: Fringe's starting science and, since 278, Conditional Logic
+`content/projects.json`: 23 rows (the Dyson Sphere among them: draft, [timeline.md](timeline.md)),
+all `timeline` but three `forever`: Fringe's starting science, Bootstrap (293, Fringe R7: 25,000
+credits, 2,500 science, 1,000 circuits, half R9's; its `bootstrap` flag:
+[programs-verbs.md](programs-verbs.md)) and, since 278, Conditional Logic
 (program unlocks last a lifetime). Each has `scope`, `unlock`, `costs`,
 `rewards` (none repeats yet; no row has `min_days`); names and descriptions are the Godot
 placeholders but for the draft rows (049): Conditional Logic (1,000 credits and 500 science;

@@ -4,6 +4,7 @@
 // the caret's line (TextEditor.tsx); hovering one shows the card its Commands, Buildings,
 // Research or Projects panel shows, drawn live from the view.
 
+import type { ComponentChildren } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
 import type { InstructionGroup, View } from '../engine';
 import { programInstructions, type Store } from '../store';
@@ -63,6 +64,18 @@ export function InstructionPanel({ s, text, cursor, insert }: { s: Store; text: 
   );
 }
 
+/** A plain card: a title and its text (the Earth Tech and Cortex lines, 293). */
+function TextCard({ title, children }: { title: string; children: ComponentChildren }) {
+  return (
+    <div class="card">
+      <div class="card-head">
+        <h3>{title}</h3>
+      </div>
+      {children}
+    </div>
+  );
+}
+
 /** The card an entry names, from the view now (live), beside the entry. */
 function HoverCard({ v, card, top, right }: { v: View; card: string; top: number; right: number }) {
   const [kind, id] = card.split(/:(.*)/s);
@@ -87,6 +100,46 @@ function HoverCard({ v, card, top, right }: { v: View; card: string; top: number
   } else if (kind === 'project') {
     const p = v.projects.find((x) => x.id === id);
     if (p) body = <Project v={v} p={p} fresh={NO_FRESH} />;
+  } else if (kind === 'track') {
+    // 293: `focus <track>`.
+    const t = v.earth_tech?.tracks.find((x) => x.id === id);
+    if (t)
+      body = (
+        <TextCard title={`Focus: ${t.name}`}>
+          <p>{t.description}</p>
+          <p class="muted">Ticks {t.name} and unticks every other track: the funnel's and Proving Grounds' Earth Tech all go to it.</p>
+        </TextCard>
+      );
+  } else if (kind === 'part') {
+    // 293: `pick <part>`, with its "Pick one" row.
+    for (const t of v.earth_tech?.tracks ?? [])
+      for (const u of t.upgrades) {
+        const part = u.parts.find((p) => p.id === id);
+        if (part)
+          body = (
+            <TextCard title={`Pick: ${part.name}`}>
+              <p>
+                {t.name} row {u.row}, {u.name}: {part.description || 'one part of a "Pick one" row.'}
+              </p>
+              <p class="muted">{u.reached ? (u.held ? 'Picked already this timeline: the line is done.' : 'Reached: waits for a pick.') : 'Not reached yet: the line does nothing until it is.'}</p>
+            </TextCard>
+          );
+      }
+  } else if (kind === 'funnel' && v.earth_tech) {
+    body = (
+      <TextCard title="Send science">
+        <p>The Earth Tech funnel: this share of science income goes to Earth, 1:1, in steps of {v.earth_tech.funnel_step}%.</p>
+        <p class="muted">Now: {v.earth_tech.funnel}%.</p>
+      </TextCard>
+    );
+  } else if (kind === 'cortex_setup') {
+    const l = v.library.find((x) => x.name === id);
+    if (l)
+      body = (
+        <TextCard title={`Load cortex: ${l.name}`}>
+          <p>Switches to the Cortex setup saved with this program: its list becomes the plan, and each new point goes to its first entry the build can take.</p>
+        </TextCard>
+      );
   }
   if (!body) return null;
   // Kept on screen: a card near the bottom opens upward.

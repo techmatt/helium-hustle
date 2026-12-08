@@ -50,8 +50,8 @@ reads Capstone.
   content; the engine says which (`known`). Each open track's label carries its track
   passive's line (its text, and its factor once a node is reached).
 - **Time-to-go:** a line under each open track's next node ("279 days to go", from the
-  track's rate; "not growing now" at a rate of 0), or what holds it: "waits for the pick at <threshold>" (an earlier branch,
-the engine's `held_back`) or "waits for <quest>" (its `requires`, not done).
+  track's rate; "not growing now" at a rate of 0), or what holds it: "waits for <quest>" (its `requires`,
+not done). An unpicked branch holds nothing up (293).
 - **Hover card** (the Cortex's tooltip): track, kind (Upgrade, Pick one, "<Branch> Axiom", Capstone),
   row and threshold; name (or "??"); its effect; its add-on, if any ("+ add-on: ...", 268);
   the global project it (or the part hovered or picked) opens, if any ("Opens the global
@@ -73,8 +73,9 @@ give some.
 ## Branch points
 
 A "Pick one" upgrade (a row with `parts`) is the Cortex's **"Pick one" socket with two
-parts**, each shown by its initial letter. Reached, it waits: the track keeps its points
-and its later upgrades wait, even past their thresholds. A click on a part sends
+parts**, each shown by its initial letter. Reached, it waits for a pick and gives nothing
+until then; its track's later upgrades are reached at their thresholds as usual (293). A
+click on a part (or a program's `pick` line) sends
 `earth_tech_pick` (one click, no confirm; the hover card says first that it holds). **The
 choice holds for the timeline:** the other part dims. Content (271's grid,
 [rules/earth_tech_rows.md](../rules/earth_tech_rows.md)): Industry R7 (Superconductive Data

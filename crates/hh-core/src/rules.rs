@@ -136,7 +136,7 @@ impl Rules {
         } else if boredom::at_cap(self, g) {
             career::retire(self, g, true);
         } else if g.run.retire_asked {
-            // A program's `retire` line (programs.md, *Verbs*).
+            // A program's `retire` line (docs/rules/programs-verbs.md).
             career::retire(self, g, false);
         }
         timeline::tick(self, g);
@@ -174,7 +174,7 @@ impl Rules {
             Action::SetEarthTechFunnel { percent } => earth_tech::set_funnel(self, &mut h, *percent),
             Action::SetEarthTechTrack { track, on } => earth_tech::set_track(self, &mut h, track, *on),
             Action::EarthTechPick { upgrade, part } => earth_tech::pick(self, &mut h, upgrade, part),
-            Action::SetResetPlan { program, loadout } => timeline::set_reset_plan(&mut h, *program, *loadout),
+            Action::SetStartup { loadout } => programs::set_startup(&mut h, *loadout),
             Action::Deposit { resource } => timeline::deposit(&mut h, resource),
             Action::BeginSuperTimeline => timeline::begin_super(self, &mut h),
             Action::CortexAdd { node, part } => cortex::add(self, &mut h, node, *part),

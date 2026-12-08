@@ -88,8 +88,13 @@ fn every_verb_round_trips() {
         act(Verb::LaunchPads, Some("he3"), None, None),
         act(Verb::LoadPads, None, None, None),
         act(Verb::SetPads, Some("titanium"), None, Some(Amount::N(2))),
-        act(Verb::Pause, Some("smelter"), None, Some(Amount::All)),
-        act(Verb::Resume, Some("solar_panel"), None, None),
+        act(Verb::Run, Some("smelter"), None, Some(Amount::All)),
+        act(Verb::Run, Some("data_center"), None, Some(Amount::N(0))),
+        act(Verb::SetMassDriver, Some("he3"), None, None),
+        act(Verb::Focus, Some("fringe"), None, None),
+        act(Verb::Pick, Some("fringe_dividends"), None, None),
+        act(Verb::SendScience, None, None, Some(Amount::N(30))),
+        act(Verb::LoadCortex, Some("Late Game"), None, None),
         act(Verb::Research, Some("process_telemetry"), None, None),
         act(Verb::LoadProgram, Some("My Builder 2"), Some(1), None),
         act(Verb::AssignProcessors, None, Some(0), Some(Amount::N(0))),
@@ -162,8 +167,8 @@ fn a_repeat_count_leads_and_a_trailing_number_is_an_argument() {
     assert!(parse_op("4x castle").is_err());
     // Verbs keep their trailing argument.
     assert_eq!(
-        parse_op("pause data center 1").unwrap(),
-        Op::Act { verb: Verb::Pause, target: Some("data_center".into()), tab: None, amount: Some(Amount::N(1)) }
+        parse_op("run data center 1").unwrap(),
+        Op::Act { verb: Verb::Run, target: Some("data_center".into()), tab: None, amount: Some(Amount::N(1)) }
     );
 }
 

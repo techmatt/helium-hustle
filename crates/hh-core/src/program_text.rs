@@ -29,9 +29,16 @@ fn name_of(id: &str) -> String {
         .chain(c.resources.iter().map(|x| (&x.id, &x.name)))
         .chain(c.research.iter().map(|x| (&x.id, &x.name)))
         .chain(c.projects.iter().map(|x| (&x.id, &x.name)))
+        .chain(c.earth_tech_tracks.iter().map(|x| (&x.id, &x.name)))
+        .chain(parts())
         .find(|(i, _)| i.as_str() == id)
         .map_or(id, |(_, n)| n.as_str());
     name.to_lowercase()
+}
+
+/// Every "Pick one" row's parts: (id, name).
+fn parts() -> impl Iterator<Item = (&'static String, &'static String)> {
+    content().earth_tech.iter().flat_map(|t| t.parts.iter().flatten()).map(|p| (&p.id, &p.name))
 }
 
 /// A number as written: no trailing zeros ("20", "0.5", "-3").
@@ -62,6 +69,8 @@ fn reading_text(r: &Reading) -> String {
         Reading::DaysSincePurchase => "days since a purchase".to_string(),
         Reading::Owned { building } => format!("{} owned", name_of(building)),
         Reading::RunDay => "run day".to_string(),
+        Reading::RunNumber => "run number".to_string(),
+        Reading::Timeline => "timeline".to_string(),
         Reading::Year => "year".to_string(),
         Reading::YearsToArrival => "years to the arrival".to_string(),
         Reading::AlertLevel => "alert level".to_string(),
@@ -77,7 +86,8 @@ fn clause_text(c: &Clause) -> String {
     } else {
         ""
     };
-    format!("{} {} {}{pct}", reading_text(&c.reading), c.cmp.symbol(), number(c.value))
+    let m = c.modulo.map(|m| format!(" % {m}")).unwrap_or_default();
+    format!("{}{m} {} {}{pct}", reading_text(&c.reading), c.cmp.symbol(), number(c.value))
 }
 
 /// One line's text, without its indent.
@@ -104,8 +114,12 @@ pub fn op_text(op: &Op) -> String {
                 Verb::LaunchPads => format!("launch pads {}", t()),
                 Verb::LoadPads => format!("load pads {}", t()),
                 Verb::SetPads => format!("set pads {} up to{}", t(), n()),
-                Verb::Pause => format!("pause {}{}", t(), n()),
-                Verb::Resume => format!("resume {}{}", t(), n()),
+                Verb::Run => format!("run {}{}", t(), n()),
+                Verb::SetMassDriver => format!("set mass driver {}", t()),
+                Verb::Focus => format!("focus {}", t()),
+                Verb::Pick => format!("pick {}", t()),
+                Verb::SendScience => format!("send science {}%", amount.map_or(String::new(), amount_text)),
+                Verb::LoadCortex => format!("load cortex {}", target.as_deref().unwrap_or("")),
                 Verb::Research => format!("research {}", t()),
                 // A saved program's name as it is (names keep their case).
                 Verb::LoadProgram => format!("load {} into program {}", target.as_deref().unwrap_or(""), p()),
@@ -127,7 +141,8 @@ pub fn op_text(op: &Op) -> String {
 
 /// Lowercase, one space between words.
 fn norm(s: &str) -> String {
-    s.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase()
+    // A typed `-` matches a name's minus sign ("Fund −10%", 293's `pick`).
+    s.replace('\u{2212}', "-").split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase()
 }
 
 /// The id a name means among `rows` (id, display name): the display name or
@@ -229,7 +244,7 @@ fn tab_words(words: &[&str]) -> Result<(u32, usize), String> {
     }
 }
 
-const COUNTED: [(&str, Reading); 11] = [
+const COUNTED: [(&str, Reading); 15] = [
     ("free processors", Reading::FreeProcessors),
     ("free land", Reading::FreeLand),
     ("idle pads", Reading::IdlePads),
@@ -237,6 +252,10 @@ const COUNTED: [(&str, Reading); 11] = [
     ("days since purchase", Reading::DaysSincePurchase),
     ("run day", Reading::RunDay),
     ("day", Reading::RunDay),
+    ("run number", Reading::RunNumber),
+    ("run", Reading::RunNumber),
+    ("timeline", Reading::Timeline),
+    ("timeline number", Reading::Timeline),
     ("year", Reading::Year),
     ("years to the arrival", Reading::YearsToArrival),
     ("years to arrival", Reading::YearsToArrival),
@@ -262,19 +281,43 @@ fn named_reading(what: &str) -> Option<Result<Reading, String>> {
     None
 }
 
-/// One clause: `<reading> <op> <number>[%]`, `op` one of `>`, `<`, `>=`,
-/// `<=` (`≥` and `≤` read as the last two).
+/// One clause: `<reading> [% N] <op> <number>[%]`, `op` one of `>`, `<`, `>=`,
+/// `<=`, `=` (`≥` and `≤` read as `>=` and `<=`, `==` as `=`).
 fn clause(words: &[&str]) -> Result<Clause, String> {
     let cmp_of = |w: &str| match w {
         ">" => Some(Cmp::Gt),
         "<" => Some(Cmp::Lt),
         ">=" | "≥" => Some(Cmp::Ge),
         "<=" | "≤" => Some(Cmp::Le),
+        "=" | "==" => Some(Cmp::Eq),
         _ => None,
     };
-    let at = words.iter().position(|w| cmp_of(w).is_some()).ok_or("no comparison (>, <, >= or <=)")?;
+    let at = words.iter().position(|w| cmp_of(w).is_some()).ok_or("no comparison (>, <, >=, <= or =)")?;
     let cmp = cmp_of(words[at]).unwrap_or(Cmp::Gt);
-    let what = words[..at].join(" ");
+    let mut what = words[..at].join(" ");
+    // `% N` on the reading (293): its remainder by N.
+    let mut modulo = None;
+    if let Some((left, m)) = what.split_once('%') {
+        let m = m.trim();
+        if m.is_empty() {
+            return Err(format!("no number after % in {what:?}"));
+        }
+        modulo = Some(count(m)?);
+        what = left.trim().to_string();
+    }
+    let mut c = clause_rest(words, at, cmp, &what)?;
+    if modulo.is_some() {
+        if !c.reading.takes_modulo() {
+            return Err("% goes only on run day, run number and timeline".to_string());
+        }
+        c.modulo = modulo;
+    }
+    Ok(c)
+}
+
+/// A clause's reading and number, its comparison at `at` and its reading's words `what`.
+fn clause_rest(words: &[&str], at: usize, cmp: Cmp, what: &str) -> Result<Clause, String> {
+    let what = what.to_string();
     let mut raw = words[at + 1..].join("");
     if raw.is_empty() {
         return Err(format!("no number after {}", words[at]));
@@ -285,7 +328,7 @@ fn clause(words: &[&str]) -> Result<Clause, String> {
     }
     let value = Fx::parse(&raw).map_err(|_| format!("{raw:?} isn't a number"))?;
     if what == "alert level" {
-        return Ok(Clause { reading: Reading::AlertLevel, cmp, value });
+        return Ok(Clause::new(Reading::AlertLevel, cmp, value));
     }
     let reading = match COUNTED.iter().find(|(w, _)| *w == what) {
         Some((w, _)) if pct => return Err(format!("{w} is a count, not a percent")),
@@ -300,7 +343,7 @@ fn clause(words: &[&str]) -> Result<Clause, String> {
             None => Reading::Amount { resource: resource(&what)? },
         },
     };
-    Ok(Clause { reading, cmp, value })
+    Ok(Clause::new(reading, cmp, value))
 }
 
 /// The words of a line, lowercase, with comparison signs spaced out.
@@ -323,6 +366,13 @@ fn words_of(s: &str) -> Vec<String> {
                 t.push(ch);
                 t.push(' ');
             }
+            // `=` (293), `==` read as it.
+            '=' => {
+                t.push_str(" = ");
+                if chars.peek() == Some(&'=') {
+                    chars.next();
+                }
+            }
             _ => t.extend(ch.to_lowercase()),
         }
     }
@@ -339,15 +389,32 @@ fn load_program(line: &str) -> Result<Option<Op>, String> {
     };
     let rest = rest.trim_start();
     // ASCII lowercase keeps byte offsets.
-    let Some(at) = (first.eq_ignore_ascii_case("load")).then(|| rest.to_ascii_lowercase().rfind(" into ")).flatten()
-    else {
+    if !first.eq_ignore_ascii_case("load") {
+        return Ok(None);
+    }
+    let lower = rest.to_ascii_lowercase();
+    // `load cortex <saved program>` (293), the name as written: the word `cortex` first,
+    // unless the line reads whole as `load <name> into <tab>` (a saved program named
+    // "cortex ..." loads as before).
+    let cortex = lower.strip_prefix("cortex").is_some_and(|a| a.is_empty() || a.starts_with(char::is_whitespace));
+    let into = lower.rfind(" into ").map(|at| {
+        let tail = words_of(&rest[at + " into ".len()..]);
+        let tail: Vec<&str> = tail.iter().map(String::as_str).collect();
+        (at, tab_words(&tail).map(|(t, used)| (t, used == tail.len())))
+    });
+    if cortex && !matches!(into, Some((_, Ok((_, true))))) {
+        let name = rest["cortex".len()..].trim();
+        if name.is_empty() {
+            return Err("load cortex <saved program>".to_string());
+        }
+        return Ok(Some(Op::Act { verb: Verb::LoadCortex, target: Some(name.to_string()), tab: None, amount: None }));
+    }
+    let Some((at, tab)) = into else {
         return Ok(None);
     };
     let name = rest[..at].trim();
-    let tail = words_of(&rest[at + " into ".len()..]);
-    let tail: Vec<&str> = tail.iter().map(String::as_str).collect();
-    let (t, used) = tab_words(&tail)?;
-    if used != tail.len() {
+    let (t, whole) = tab?;
+    if !whole {
         return Err("words after the program number".to_string());
     }
     if name.is_empty() {
@@ -441,10 +508,35 @@ pub fn parse_op(line: &str) -> Result<Op, String> {
             };
             act(Verb::SetPads, Some(good(&g)?.ok_or("set pads names one good")?), None, Some(Amount::N(n)))
         }
-        [v @ ("pause" | "resume"), rest @ ..] => {
+        // 293: `run` replaced them.
+        [v @ ("pause" | "resume"), ..] => {
+            return Err(format!("{v} is gone: run <building> <N | all> sets how many run"));
+        }
+        ["run", rest @ ..] => {
             let (b, a) = tail_amount(rest);
-            let verb = if *v == "pause" { Verb::Pause } else { Verb::Resume };
-            act(verb, Some(building(&b.join(" "))?), None, a)
+            if a.is_none() {
+                return Err("run <building> <N | all>".to_string());
+            }
+            act(Verb::Run, Some(building(&b.join(" "))?), None, a)
+        }
+        ["set", "mass", "driver", rest @ ..] => {
+            act(Verb::SetMassDriver, Some(good(&rest.join(" "))?.ok_or("set mass driver <good>")?), None, None)
+        }
+        ["focus", rest @ ..] => {
+            let t = lookup(content().earth_tech_tracks.iter().map(|x| (&x.id, &x.name)), &rest.join(" "));
+            act(Verb::Focus, Some(t.ok_or_else(|| format!("no Earth Tech track {:?}", rest.join(" ")))?), None, None)
+        }
+        ["pick", rest @ ..] => {
+            let p = lookup(parts(), &rest.join(" "));
+            act(Verb::Pick, Some(p.ok_or_else(|| format!("no \"Pick one\" option {:?}", rest.join(" ")))?), None, None)
+        }
+        ["send", "science", rest @ ..] => {
+            let n = match rest {
+                [n] => n.strip_suffix('%').unwrap_or(n),
+                [n, "%"] => n,
+                _ => return Err("send science <N>%".to_string()),
+            };
+            act(Verb::SendScience, None, None, Some(Amount::N(count(n)?)))
         }
         ["research", "cheapest"] => {
             act(Verb::Research, Some(crate::modules::programs::CHEAPEST.to_string()), None, None)
@@ -561,7 +653,7 @@ pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
 
 /// One entry of the text editor's instruction panel: a line as text and the
 /// card a hover shows (`command:<id>`, `building:<id>`, `research:<id>`,
-/// `project:<id>`).
+/// `project:<id>`; 293: `track:<id>`, `part:<id>`, `funnel`, `cortex_setup:<name>`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Instruction {
     pub text: String,
@@ -649,13 +741,38 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     group("Pads", pads);
 
     let mut onoff = Vec::new();
-    for verb in [Verb::Pause, Verb::Resume] {
-        // Only buildings that can be switched off (269: those with upkeep).
-        for b in buildings.iter().filter(|b| b.pausable) {
-            onoff.push(item(act(verb, Some(b.id), None, one), Some(format!("building:{}", b.id))));
-        }
+    // Only buildings that can be switched off (269: those with upkeep), at the count running now.
+    for b in buildings.iter().filter(|b| b.pausable && b.owned > 0) {
+        let now = Some(Amount::N(g.active(b.id)));
+        onoff.push(item(act(Verb::Run, Some(b.id), None, now), Some(format!("building:{}", b.id))));
     }
     group("Buildings on/off", onoff);
+
+    // 293: the Mass Driver's good; Bootstrap's Earth Tech and Cortex lines.
+    let mut tl = Vec::new();
+    if v.buildings.iter().any(|b| b.id == crate::modules::shipments::MASS_DRIVER && b.owned > 0) {
+        let seen = |good: &String| v.resources.iter().any(|x| x.visible && x.id == good.as_str());
+        for good in targets(Verb::SetPads).into_iter().filter(seen) {
+            let card = Some(format!("building:{}", crate::modules::shipments::MASS_DRIVER));
+            tl.push(item(act(Verb::SetMassDriver, Some(&good), None, None), card));
+        }
+    }
+    for t in targets(Verb::Focus) {
+        tl.push(item(act(Verb::Focus, Some(&t), None, None), Some(format!("track:{t}"))));
+    }
+    for t in targets(Verb::Pick) {
+        tl.push(item(act(Verb::Pick, Some(&t), None, None), Some(format!("part:{t}"))));
+    }
+    if v.verbs.iter().any(|x| x.verb == Verb::SendScience) {
+        tl.push(item(
+            act(Verb::SendScience, None, None, Some(Amount::N(g.saga.earth_tech.funnel))),
+            Some("funnel".into()),
+        ));
+    }
+    for t in targets(Verb::LoadCortex) {
+        tl.push(item(act(Verb::LoadCortex, Some(&t), None, None), Some(format!("cortex_setup:{t}"))));
+    }
+    group("Timeline", tl);
 
     let mut rp: Vec<_> = targets(Verb::Research)
         .iter()
@@ -682,15 +799,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         .readings
         .iter()
         .map(|o| {
-            item(
-                Op::If {
-                    when: Condition {
-                        first: Clause { reading: o.reading.clone(), cmp: Cmp::Gt, value: zero },
-                        rest: None,
-                    },
-                },
-                None,
-            )
+            item(Op::If { when: Condition { first: Clause::new(o.reading.clone(), Cmp::Gt, zero), rest: None } }, None)
         })
         .collect();
     if else_fits(r, g, text, cursor) {

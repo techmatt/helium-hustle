@@ -5,8 +5,8 @@
 //! `earth_tech_points` stock, which the day's last step splits evenly across the ticked
 //! open tracks (every open one when none is ticked). A track's points reach its
 //! upgrades (one table, `content/earth_tech.json`, every effect a placeholder); a "Pick
-//! one" branch waits for the player's pick and holds the track's later upgrades until
-//! then. The timeline holds it all: a retirement keeps it, a fall wipes it; the settings
+//! one" branch gives nothing until the player's pick, and holds up none of the track's
+//! later upgrades (293). The timeline holds it all: a retirement keeps it, a fall wipes it; the settings
 //! (funnel, ticks) and what was seen are the mind's and survive falls. Nothing here is
 //! kept for good: a permanent unlock is a global project (docs/rulings/earth-tech.md).
 
@@ -19,7 +19,7 @@ use crate::content::{
 };
 use crate::fx::Fx;
 use crate::rules::Rules;
-use crate::state::GameState;
+use crate::state::{GameState, LineOutcome};
 
 /// The stock the funnel and Proving Grounds fill; the day's last step empties it into
 /// the tracks (fixed in code).
@@ -388,7 +388,8 @@ pub fn picked(g: &GameState, t: &EarthTech) -> Option<&'static str> {
     row.parts.iter().flatten().find(|p| reached(g, &p.id)).map(|p| p.id.as_str())
 }
 
-/// A branch reached and not yet picked: it holds its track's later upgrades.
+/// A branch reached and not yet picked: it waits for the player (the view's green dot),
+/// giving nothing meanwhile.
 pub fn waiting(g: &GameState, t: &EarthTech) -> bool {
     t.parts.is_some() && reached(g, &t.id) && picked(g, t).is_none()
 }
@@ -585,6 +586,7 @@ pub fn holds(r: &Rules, g: &GameState, w: &TechWhen) -> bool {
             g.amount(super::economy::BOREDOM) > super::boredom::cap_value(r, g) * *share
         }
         TechWhen::ProjectCompleted { project } => super::projects::completed(g, project),
+        TechWhen::All { all } => all.iter().all(|w| holds(r, g, w)),
     }
 }
 
@@ -648,8 +650,9 @@ pub fn grant_row(g: &mut GameState, id: &str) -> Result<(), String> {
 }
 
 /// Reaches every upgrade whose track's points have come to its row's threshold, in row
-/// order per track: one whose quest isn't done waits (later ones go on); a branch reached waits
-/// for its pick and holds the track's later upgrades until then.
+/// order per track: one whose quest isn't done waits (later ones go on). A branch reached
+/// gives nothing until picked, but holds up nothing (293, Matt's ruling 4): the track's
+/// later rows are reached at their thresholds as usual.
 pub fn advance(r: &Rules, g: &mut GameState) {
     if !active(g) {
         return;
@@ -661,9 +664,6 @@ pub fn advance(r: &Rules, g: &mut GameState) {
         let pts = points(g, &track.id);
         for t in content().earth_tech.iter().filter(|t| t.track == track.id) {
             if reached(g, &t.id) {
-                if waiting(g, t) {
-                    break;
-                }
                 continue;
             }
             if pts < threshold(r, t.row) {
@@ -673,10 +673,43 @@ pub fn advance(r: &Rules, g: &mut GameState) {
                 continue;
             }
             reach(g, &t.id);
-            if t.parts.is_some() {
-                break;
-            }
         }
+    }
+}
+
+/// `focus <track>` (293): ticks `track` and unticks every other. `Ok(false)`: already so
+/// (done). Refused as ticking it is (no timeline, the track locked).
+pub fn focus(r: &Rules, g: &mut GameState, track: &str) -> Result<bool, String> {
+    running(g)?;
+    let only = std::collections::BTreeSet::from([track.to_string()]);
+    let Some(t) = content().earth_tech_track(track) else { return Err(format!("earth tech: no track {track:?}")) };
+    if !track_open(r, g, t) {
+        return Err(format!("earth tech: {} is locked", t.name));
+    }
+    if g.saga.earth_tech.ticked == only {
+        return Ok(false);
+    }
+    g.saga.earth_tech.ticked = only;
+    Ok(true)
+}
+
+/// `pick <part>` (293): its row not reached yet, skipped (nothing, the program moves on);
+/// the row already picked, either part, done (a pick holds for the timeline); else the
+/// pick, as the Earth Tech view makes it.
+pub fn pick_line(r: &Rules, g: &mut GameState, part: &str) -> LineOutcome {
+    let Some((row, Some(_))) = content().earth_tech_any(part) else { return LineOutcome::Failed };
+    if !active(g) {
+        return LineOutcome::Failed;
+    }
+    if !reached(g, &row.id) {
+        return LineOutcome::Skipped;
+    }
+    if picked(g, row).is_some() {
+        return LineOutcome::Done;
+    }
+    match pick(r, g, &row.id, part) {
+        Ok(()) => LineOutcome::Ran,
+        Err(_) => LineOutcome::Failed,
     }
 }
 
@@ -687,10 +720,16 @@ fn running(g: &GameState) -> Result<(), String> {
     Ok(())
 }
 
+/// The funnel can be `percent`: a multiple of `funnel_step`, 0 to 100 (the slider's steps;
+/// a program's `send science` checks the same, 293).
+pub fn funnel_step_ok(r: &Rules, percent: u32) -> bool {
+    percent <= 100 && percent.is_multiple_of(r.p.earth_tech.funnel_step)
+}
+
 /// Sets the funnel to `percent` of science income: a multiple of `funnel_step`, 0 to 100.
 pub fn set_funnel(r: &Rules, g: &mut GameState, percent: u32) -> Result<(), String> {
     running(g)?;
-    if percent > 100 || !percent.is_multiple_of(r.p.earth_tech.funnel_step) {
+    if !funnel_step_ok(r, percent) {
         return Err(format!("earth tech: the funnel takes steps of {}%, 0 to 100", r.p.earth_tech.funnel_step));
     }
     g.saga.earth_tech.funnel = percent;
@@ -712,8 +751,7 @@ pub fn set_track(r: &Rules, g: &mut GameState, track: &str, on: bool) -> Result<
     Ok(())
 }
 
-/// Picks `part` on a waiting branch: it holds for the timeline, and the track's later
-/// upgrades its points have come to are reached at once.
+/// Picks `part` on a waiting branch: it holds for the timeline.
 pub fn pick(r: &Rules, g: &mut GameState, upgrade: &str, part: &str) -> Result<(), String> {
     running(g)?;
     let Some(t) = content().earth_tech(upgrade) else { return Err(format!("earth tech: no upgrade {upgrade:?}")) };

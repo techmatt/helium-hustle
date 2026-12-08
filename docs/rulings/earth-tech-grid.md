@@ -33,8 +33,8 @@ Earth Tech's rows and where. The rest of Earth Tech (tracks, pacing, control, th
   one launcher with a picked good, loading 2 a segment a day and launching a full 100 when the
   energy on hand (at most the cap: Batteries hold it) covers its 200 pulse, a full launch for 270's count; the Lunar Land Grant is
   ×1.25 on every land gain (purchases, a run's starting land); the Fusion Accord multiplies
-  Helium-3's demand at launch, past the ceiling; Creative Frenzy's science is Research Labs'
-  (`science_output_mult`'s scope); the Fusion Plant's ignition is 200 energy (277; 271's 750,
+  Helium-3's demand at launch, past the ceiling; Creative Frenzy's science (Fringe R7 once
+  Bootstrap is built, 293, below) is Research Labs' (`science_output_mult`'s scope); the Fusion Plant's ignition is 200 energy (277; 271's 750,
   5× a Battery's cap, read −4% credits bought against barred, 200 +6.5%); a "Pick one" the design leaves unnamed reads "Pick one".
 - **The row grid (Matt, Dec 5; 268).** **12 shared rows:** every track has the same 12 rows,
   lined up across tracks; row k's threshold is `total × (k/12)^exponent`, `total` 100,000
@@ -73,3 +73,12 @@ Earth Tech's rows and where. The rest of Earth Tech (tracks, pacing, control, th
   building (Fuel Cell Array; Meditation Garden) or a small bonus (Credits +5%; Fund −10%). Why:
   a player who needs the building can take it, and one who doesn't still gains. Only these
   two: Matt designs the other building rows' choices later.
+- **Bootstrap at Fringe row 7 (Matt, 2026-12-07; 293; placeholder name).** A `forever`
+  project at Fringe R7, working as R9 does ("100 starting science"): the row opens the
+  project; once it is built, for good, the row gives its present effect, Creative Frenzy, and
+  the project is no longer offered. Until then Creative Frenzy is unavailable; that is
+  accepted. The second deliberate exception to "no replacement nodes" (264,
+  [earth-tech.md](earth-tech.md)). Price: a placeholder set relative to R9's project,
+  affordable within a run or two by a player who has reached the row. What it unlocks (the
+  startup program and timeline-running program lines): [programs.md](programs.md),
+  *Bootstrap*. *Default (293):* half R9's price on each cost.

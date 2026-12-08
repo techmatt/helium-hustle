@@ -65,7 +65,7 @@ step (`cost_math`).
 owns (`economy::pausable`): `set_active` below the count owned is refused for one with no
 upkeep (the Solar Panel, Battery, Storage Depot, Microwave Receiver, Recreation Dome and
 Lava-Tube Vault), its card shows no run-fewer/run-more buttons (the view's `pausable`), and a
-program's `pause` and `resume` take only buildings with upkeep ([programs.md](programs.md)).
+program's `run` line takes only buildings with upkeep ([programs-verbs.md](programs-verbs.md)).
 
 **Once only.** A building with `max_count` 1 can't be bought while one is owned (*Buy*'s
 `max_count`): the Microwave Receiver, an expensive building at a flat price (`cost_scaling` 1;

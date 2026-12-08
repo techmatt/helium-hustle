@@ -284,7 +284,7 @@ pub fn script_step(s: &mut Session, allowed: &Allowed) {
 /// at baseline), not a rule. The build guard leaves out the count on purpose:
 /// with two pads owned the `build` is done, and still takes its step.
 fn guard_lines(allowed: &Allowed) -> Vec<Entry> {
-    let clause = |reading: Reading, cmp: Cmp, value: i64| Clause { reading, cmp, value: Fx::from_int(value) };
+    let clause = |reading: Reading, cmp: Cmp, value: i64| Clause::new(reading, cmp, Fx::from_int(value));
     let mut lines = vec![
         Entry::new(Op::If { when: Condition { first: clause(Reading::FreeProcessors, Cmp::Gt, 0), rest: None } }),
         Entry::new(Op::Act { verb: Verb::AssignProcessors, target: None, tab: Some(0), amount: Some(Amount::All) })

@@ -346,6 +346,8 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: Block) -> Result<(
             | Reading::IdlePads
             | Reading::DaysSincePurchase
             | Reading::RunDay
+            | Reading::RunNumber
+            | Reading::Timeline
             | Reading::Year
             | Reading::YearsToArrival
             | Reading::AlertLevel
@@ -387,9 +389,22 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: Block) -> Result<(
             if e.indented {
                 return Err("an if can't sit inside another if".to_string());
             }
+            // `% N` (293): only on the three counts, N at least 1.
+            let modulo = |cl: &Clause| -> Result<(), String> {
+                match cl.modulo {
+                    None => Ok(()),
+                    Some(0) => Err("% 0: a remainder needs a number from 1".to_string()),
+                    Some(_) if !cl.reading.takes_modulo() => {
+                        Err("% goes only on run day, run number and timeline".to_string())
+                    }
+                    Some(_) => Ok(()),
+                }
+            };
             one(&when.first.reading)?;
+            modulo(&when.first)?;
             if let Some(j) = &when.rest {
                 one(&j.clause.reading)?;
+                modulo(&j.clause)?;
             }
         }
         Op::Else {} => {
@@ -442,19 +457,28 @@ pub fn locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
             if !if_unlocked(g) {
                 return Some("if isn't open yet (Conditional Logic)".to_string());
             }
-            let researched =
-                when.first.reading.researched() || when.rest.as_ref().is_some_and(|j| j.clause.reading.researched());
-            if researched && !super::research::opens_program_readings(g) {
+            let clauses = || std::iter::once(&when.first).chain(when.rest.as_ref().map(|j| &j.clause));
+            if clauses().any(|cl| cl.reading.researched()) && !super::research::opens_program_readings(g) {
                 return Some("its reading needs research first".to_string());
+            }
+            if clauses().any(|cl| cl.reading.bootstrap() || cl.modulo.is_some()) && !bootstrap_open(g) {
+                return Some(BOOTSTRAP_LOCKED.to_string());
             }
             None
         }
         // Open whenever `if` is: no unlock of its own.
         Op::Else {} => (!if_unlocked(g)).then(|| "if isn't open yet (Conditional Logic)".to_string()),
-        Op::Build { building, .. } | Op::Act { verb: Verb::Pause | Verb::Resume, target: Some(building), .. } => c
+        Op::Build { building, .. } | Op::Act { verb: Verb::Run, target: Some(building), .. } => c
             .building(building)
             .filter(|b| !super::economy::unlocked(g, b))
             .map(|b| format!("{} isn't unlocked this run", b.name)),
+        Op::Act { verb: Verb::SetMassDriver, .. } => c
+            .building(super::shipments::MASS_DRIVER)
+            .filter(|b| !super::economy::unlocked(g, b))
+            .map(|b| format!("{} isn't unlocked this run", b.name)),
+        Op::Act { verb: Verb::Focus | Verb::Pick | Verb::SendScience | Verb::LoadCortex, .. } => {
+            (!bootstrap_open(g)).then(|| BOOTSTRAP_LOCKED.to_string())
+        }
         Op::Act { verb: Verb::Fund, target, .. } => {
             if !r.p.programs.fund_verb {
                 return Some("the fund verb is off".to_string());
@@ -476,7 +500,7 @@ pub fn locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
     }
 }
 
-/// What each verb's slots take (docs/rules/programs.md, *Verbs*): a slot the
+/// What each verb's slots take (docs/rules/programs-verbs.md): a slot the
 /// verb has no use for must be empty, and an amount is never 0.
 fn check_act(
     r: &Rules,
@@ -498,7 +522,12 @@ fn check_act(
     let (target_ok, wants_tab, amount_rule) = match verb {
         Verb::LaunchPads | Verb::LoadPads => (target.is_none_or(traded), false, Takes::No),
         Verb::SetPads => (target.is_some_and(traded), false, Takes::Required),
-        Verb::Pause | Verb::Resume => (target.is_some_and(|b| c.building(b).is_some()), false, Takes::Optional),
+        Verb::Run => (target.is_some_and(|b| c.building(b).is_some()), false, Takes::Required),
+        Verb::SetMassDriver => (target.is_some_and(traded), false, Takes::No),
+        Verb::Focus => (target.is_some_and(|t| c.earth_tech_track(t).is_some()), false, Takes::No),
+        Verb::Pick => (target.is_some_and(|p| matches!(c.earth_tech_any(p), Some((_, Some(_))))), false, Takes::No),
+        Verb::SendScience => (target.is_none(), false, Takes::Required),
+        Verb::LoadCortex => (target.is_some_and(|s| !s.trim().is_empty()), false, Takes::No),
         Verb::Research => (target.is_some_and(|i| i == CHEAPEST || c.research_item(i).is_some()), false, Takes::No),
         Verb::LoadProgram => (target.is_some_and(|s| !s.trim().is_empty()), true, Takes::No),
         Verb::AssignProcessors => (target.is_none(), true, Takes::Required),
@@ -506,15 +535,20 @@ fn check_act(
         Verb::Fund => (target.is_some_and(|p| c.project(p).is_some()), false, Takes::Optional),
     };
     // The verb as the player writes it (`assign processors`), not its Rust name.
-    let what =
-        serde_json::to_value(verb).ok().and_then(|v| v.as_str().map(|s| s.replace('_', " "))).unwrap_or_default();
+    let what = verb_words(verb);
     if !target_ok {
         return Err(format!("{what}: no such target {target:?}"));
     }
     // Only a building that can be switched off (269: one with upkeep).
-    if let (Verb::Pause | Verb::Resume, Some(b)) = (verb, target.and_then(|t| c.building(t))) {
+    if let (Verb::Run, Some(b)) = (verb, target.and_then(|t| c.building(t))) {
         if !super::economy::pausable(b) {
             return Err(format!("{what} {}: it has no upkeep, so it always runs", b.name));
+        }
+    }
+    // The funnel's own steps (the slider's), 0 to 100.
+    if let (Verb::SendScience, Some(Amount::N(n))) = (verb, amount) {
+        if !super::earth_tech::funnel_step_ok(r, n) {
+            return Err(format!("{what}: steps of {}%, 0 to 100", r.p.earth_tech.funnel_step));
         }
     }
     match (wants_tab, tab) {
@@ -528,12 +562,39 @@ fn check_act(
     match (amount_rule, amount) {
         (Takes::No, Some(_)) => Err(format!("{what} takes no amount")),
         (Takes::Required, None) => Err(format!("{what} needs an amount")),
-        (_, Some(Amount::N(0))) if verb != Verb::AssignProcessors && verb != Verb::Fund => {
+        (_, Some(Amount::N(0)))
+            if !matches!(verb, Verb::AssignProcessors | Verb::Fund | Verb::Run | Verb::SendScience) =>
+        {
             Err(format!("{what}: an amount of 0"))
         }
         (_, Some(Amount::All)) if verb == Verb::SetPads => Err(format!("{what}: up to N, not all")),
+        (_, Some(Amount::All)) if verb == Verb::SendScience => Err(format!("{what}: a percent, not all")),
         _ => Ok(()),
     }
+}
+
+/// A verb as the player writes it: `assign processors`, `send science`.
+pub fn verb_words(verb: Verb) -> String {
+    match verb {
+        Verb::SetMassDriver => "set mass driver".to_string(),
+        Verb::LoadProgram => "load".to_string(),
+        _ => serde_json::to_value(verb).ok().and_then(|v| v.as_str().map(|s| s.replace('_', " "))).unwrap_or_default(),
+    }
+}
+
+/// The career flag Bootstrap's project sets (293): it opens `focus`, `pick`, `send
+/// science`, `load cortex`, the run number and timeline readings, `%` and the startup
+/// program.
+pub const BOOTSTRAP_FLAG: &str = "bootstrap";
+
+/// Why a Bootstrap line is locked before it.
+pub const BOOTSTRAP_LOCKED: &str = "needs Bootstrap (Fringe row 7's project)";
+
+/// Bootstrap's lines are open: the Bootstrap flag (held while its `forever` project counts
+/// as completed). Its verbs need nothing more; its readings and `%` sit in an `if`, which
+/// needs program logic as any `if` does.
+pub fn bootstrap_open(g: &GameState) -> bool {
+    super::career::flag_set(g, BOOTSTRAP_FLAG)
 }
 
 fn put_entries(g: &mut GameState, program: u32, entries: &[Entry]) -> Result<(), String> {

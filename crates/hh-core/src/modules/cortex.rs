@@ -873,6 +873,15 @@ pub fn load_blocker(g: &GameState, loadout: u32) -> Option<String> {
     l.cortex.is_none().then(|| format!("{}: no Cortex setup saved", l.name))
 }
 
+/// Loadout `loadout`'s saved setup is already the plan being followed (293: `load
+/// cortex` is then done): its list is the auto-spending's.
+pub fn following(g: &GameState, loadout: u32) -> bool {
+    match (g.career.library.get(loadout as usize).and_then(|l| l.cortex.as_ref()), &g.career.cortex_auto) {
+        (Some(saved), Some(list)) => *list == order_of(saved),
+        _ => false,
+    }
+}
+
 /// The entries a saved setup lists (290): its talent ranks and Theorems, in its order.
 pub fn listed(setup: &CortexSetup) -> u32 {
     order_of(setup).len() as u32

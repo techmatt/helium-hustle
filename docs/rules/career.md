@@ -26,7 +26,7 @@ else a forced one, else a voluntary one a program's `retire` line asked for that
   score, the ideology scores carried into the next run, each adversary's Attention and count
   ([attention.md](attention.md)), the days spent in retirement gaps, peak power, career
   flags (the program instructions' unlocks and Programming among them), the program loadout library
-  ([programs.md](programs.md)), ids researched (this timeline), owned and used, events seen, quests
+  and its startup mark ([programs.md](programs.md)), ids researched (this timeline), owned and used, events seen, quests
   (side quests too) and sub-objectives completed, chain quests started (`started_quests`:
   an `on_start` grant comes once a career; 1.1's 20 propellant is an `on_complete` grant,
   once as the quest completes), `timeline` (global) and `forever` project
@@ -94,8 +94,9 @@ retirement brings the AI back online at once, nothing decays and the calendar ho
 11. Fresh markets: new noise, empty speculator pools, the first burst and rival dumps
     scheduled ([demand.md](demand.md)).
 12. Boredom phase 1.
-13. The later acts' run start (draft, [timeline.md](timeline.md)): a super timeline's
-    carried resources, the reset plan's loads.
+13. The later acts' run start (`timeline::run_start`, [timeline.md](timeline.md)): a super
+    timeline's carried resources (draft), then, while Bootstrap holds, the startup program
+    loaded into Program A ([programs-verbs.md](programs-verbs.md#startup-program)).
 14. The Cortex: its queued plan applies (`cortex::apply_plan`), then every active
     start-of-run talent pays (`cortex::run_start`, [cortex.md](cortex.md)).
 

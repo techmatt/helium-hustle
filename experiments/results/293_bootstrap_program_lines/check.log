@@ -1,0 +1,68 @@
+note A at 2120, day 2
+note text status before Apply: Unsaved: Apply, or leave the view, to save.
+ok   cheats on: no line amber or red ([])
+ok   the Library offers Startup (Bootstrap owned)
+ok   Loop carries the startup tag
+note Cortex talent taken: serenity-cap; plan null
+note after respec: plan null
+note day 1: 0:green(Ran on the last day)
+note day 2: 1:green(Ran on the last day)
+note day 3: 2:green(Ran on the last day)
+note day 4: 3:gray(skipped: its row isn't reached yet)
+note day 5: 4:green(Ran on the last day)
+note day 6: 5:green(Ran on the last day)
+note day 7: 0:green(Ran on the last day)
+note day 8: 1:green(Done on the last day: nothing to do, so it spent its step only)
+note day 9: 2:green(Done on the last day: nothing to do, so it spent its step only)
+note day 10: 3:green(Ran on the last day)
+note day 11: 4:green(Done on the last day: nothing to do, so it spent its step only)
+note day 12: 5:green(Done on the last day: nothing to do, so it spent its step only)
+note day 13: 0:green(Ran on the last day)
+note day 14: 1:green(Done on the last day: nothing to do, so it spent its step only)
+note day 15: 2:green(Done on the last day: nothing to do, so it spent its step only)
+note day 16: 3:green(Done on the last day: nothing to do, so it spent its step only)
+note day 17: 4:green(Done on the last day: nothing to do, so it spent its step only)
+note day 18: 5:green(Done on the last day: nothing to do, so it spent its step only)
+note passes: [{"0":"Ran on the last day","1":"Ran on the last day","2":"Ran on the last day","3":"skipped: its row isn't reached yet","4":"Ran on the last day","5":"Ran on the last day"},{"0":"Ran on the last day","1":"Done on the last day: nothing to do, so it spent its step only","2":"Done on the last day: nothing to do, so it spent its step only","3":"Ran on the last day","4":"Done on the last day: nothing to do, so it spent its step only","5":"Done on the last day: nothing to do, so it spent its step only"},{"0":"Ran on the last day","1":"Done on the last day: nothing to do, so it spent its step only","2":"Done on the last day: nothing to do, so it spent its step only","3":"Done on the last day: nothing to do, so it spent its step only","4":"Done on the last day: nothing to do, so it spent its step only","5":"Done on the last day: nothing to do, so it spent its step only"}]
+ok   pass 1: the pick "skipped: its row isn't reached yet" (skipped: its row isn't reached yet)
+ok   pass 1: load ran (Ran on the last day)
+ok   pass 2: load done (Done on the last day: nothing to do, so it spent its step only)
+ok   pass 1: focus ran (Ran on the last day)
+ok   pass 2: focus done (Done on the last day: nothing to do, so it spent its step only)
+ok   pass 1: send science ran (Ran on the last day)
+ok   pass 2: send science done (Done on the last day: nothing to do, so it spent its step only)
+ok   pass 2: the pick ran, its row reached (Ran on the last day)
+ok   pass 3: load done (Done on the last day: nothing to do, so it spent its step only)
+ok   pass 3: focus done (Done on the last day: nothing to do, so it spent its step only)
+ok   pass 3: pick done (Done on the last day: nothing to do, so it spent its step only)
+ok   pass 3: send science done (Done on the last day: nothing to do, so it spent its step only)
+ok   pass 1: load cortex ran (Ran on the last day)
+ok   pass 3: load cortex done (Done on the last day: nothing to do, so it spent its step only)
+note the Cortex after the loop: plan null
+note Industry rows 1-2: [["electrochemistry","reached","fuel_cell_array_tech",""],["price_growth_cut","next","","49.6 years to go"]]
+ok   the program picked Fuel Cell Array
+note funnel: 30%
+ok   tab A emptied by hand
+ok   after a retirement tab A holds Loop again ("if timeline % 2 = 1\n  load Loop into pro")
+note fall: 2125, day 22 -> 2100, day 1
+ok   after the fall tab A holds Loop again
+note Programming bought: false
+ok   cheats off: Act 2's calendar reached (2120, day 2)
+ok   Cheats are off
+note at 2141, day 36
+note storage_depot: {"owned":0,"short":[],"buyable":true}
+note storage_depot: {"owned":1,"short":[],"buyable":true}
+note data_center: {"owned":1,"short":[],"buyable":true}
+note processors: Processors Processors1 / 21 free
+note before Bootstrap: [[0,"amber","Valid, but not unlocked yet this run: needs Bootstrap (Fringe row 7's project)"],[1,"amber","Valid, but not unlocked yet this run: needs Bootstrap (Fringe row 7's project)"],[2,"amber","Valid, but not unlocked yet this run: needs Bootstrap (Fringe row 7's project)"],[3,"none","Not run on the last day"],[4,"blank",""]]
+ok   focus, send science and pick amber before Bootstrap
+ok   their reason: "needs Bootstrap"
+ok   Fringe row 7 reads Bootstrap (Bootstrap)
+ok   the Bootstrap project is offered
+note Bootstrap's card: Bootstrap∞Placeholder: programs that play run after run, timeline after timeline. Holds for the whole career.Gives: Opens the startup program, focus, pick, send science and load cortex lines, and the run number and timeline readings with %Not fundedCredits Credits0 / 200/day−+MaxCircuit Boards Circu
+note Max buttons clicked: 3
+ok   built, the project is no longer offered (gone, or shown done)
+ok   then the row reads Creative Frenzy (Creative Frenzy)
+note after Bootstrap: [[0,"none","Not run on the last day"],[1,"green","Ran on the last day"],[2,"none","Not run on the last day"],[3,"none","Not run on the last day"],[4,"blank",""]]
+ok   the lines open after Bootstrap
+0 failures

@@ -1,8 +1,8 @@
 //! **timeline** (variant `draft`): Act 2's loop spine (216) and the later acts'
 //! draft (042) (docs/rules/timeline.md). The calendar (a date from Act 2 on),
 //! the swarm's fixed arrival and its battle, the fall and the temporal reset
-//! (the mind sent back), the timeline records passed down; the Meta panel's
-//! reset plan, the vault, the super timeline and the Dyson-sphere ending (Earth
+//! (the mind sent back), the timeline records passed down; the startup program's
+//! load at a run's start (293), the vault, the super timeline and the Dyson-sphere ending (Earth
 //! Tech, which the timeline holds, is `earth_tech`). Everything here waits on the
 //! swarm's reveal (the flag 1.7 Deep Space Telescope sets), so Act 1 never meets it.
 
@@ -18,8 +18,7 @@ use std::collections::BTreeMap;
 /// the calendar starts. A career flag: every later timeline runs its calendar
 /// from its first day, Telescope rebuilt or not (the rebuild gives only its passive).
 pub const REVEAL_FLAG: &str = "swarm_revealed";
-/// The career flags opening the reset plan and the vault (the draft Acts 3-4; content sets them).
-pub const RESET_PLAN_FLAG: &str = "reset_plan";
+/// The career flag opening the vault (the draft Act 4; content sets it).
 pub const VAULT_FLAG: &str = "vault";
 /// The vault's resource.
 pub const TACHYON: &str = "tachyon";
@@ -103,8 +102,8 @@ impl Params {
     }
 }
 
-/// The later acts' draft feature is open: its career flag (`reset_plan`, `vault`), set by
-/// its quest (3.2 Rules for Building, 4.1 The Vault), holds.
+/// The later acts' draft feature is open: its career flag (`vault`), set by its quest
+/// (4.1 The Vault), holds.
 pub fn has_feature(g: &GameState, feature: &str) -> bool {
     super::career::flag_set(g, feature)
 }
@@ -314,6 +313,7 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
         // on the arrival's eve) keeps its record, so its summary shows before the fall (234).
         last_run: c.last_run,
         library: c.library,
+        startup: c.startup,
         // `timeline` projects survive into a super timeline; `forever` ones,
         // progress and completions, into every timeline.
         projects: if super_timeline { c.projects } else { Default::default() },
@@ -473,21 +473,19 @@ pub fn on_retire(r: &Rules, g: &mut GameState) {
     }
 }
 
-/// Run start (end of `career::new_run`): a super timeline's carried resources,
-/// and the reset plan.
+/// Run start (end of `career::new_run`, after a retirement, a fall or a won timeline
+/// alike): a super timeline's carried resources, and (293) the startup program loaded
+/// into the first tab while Bootstrap holds.
 pub fn run_start(r: &Rules, g: &mut GameState) {
     for (res, v) in std::mem::take(&mut g.saga.carry) {
         g.add(&res, v);
     }
-    if has_feature(g, RESET_PLAN_FLAG) {
-        let plan: Vec<(u32, u32)> = g.saga.reset_plan.iter().map(|(&p, &l)| (p, l)).collect();
-        for (program, loadout) in plan {
-            // A loadout the program can't take (a malformed line) fails the load: the tab
-            // stays empty. Lines not unlocked yet load, and are passed over free when run.
-            let mut h = g.clone();
-            if super::programs::load_loadout(r, &mut h, loadout, program).is_ok() {
-                *g = h;
-            }
+    if let (Some(loadout), true) = (g.career.startup, super::programs::bootstrap_open(g)) {
+        // A loadout the tab can't take (a malformed line) fails the load: the tab stays
+        // empty. Lines not unlocked yet load, and are passed over free when run.
+        let mut h = g.clone();
+        if super::programs::load_loadout(r, &mut h, loadout, 0).is_ok() {
+            *g = h;
         }
     }
 }
@@ -497,27 +495,6 @@ fn revealed(g: &GameState) -> Result<(), String> {
         return Err("timeline: the swarm is not revealed yet".into());
     }
     Ok(())
-}
-
-pub fn set_reset_plan(g: &mut GameState, program: u32, loadout: Option<u32>) -> Result<(), String> {
-    revealed(g)?;
-    if !has_feature(g, RESET_PLAN_FLAG) {
-        return Err("reset plan: needs 3.2 Rules for Building".into());
-    }
-    if program as usize >= g.run.programs.len() {
-        return Err("reset plan: no such program".into());
-    }
-    match loadout {
-        Some(l) if l as usize >= g.career.library.len() => Err("reset plan: no such loadout".into()),
-        Some(l) => {
-            g.saga.reset_plan.insert(program, l);
-            Ok(())
-        }
-        None => {
-            g.saga.reset_plan.remove(&program);
-            Ok(())
-        }
-    }
 }
 
 /// Why Deposit of `resource` can't apply now, if it can't (the view and the action).
@@ -545,15 +522,6 @@ pub fn deposit(g: &mut GameState, resource: &str) -> Result<(), String> {
     g.run.resources.insert(resource.to_string(), Fx::ZERO);
     *g.saga.vault.entry(resource.to_string()).or_insert(Fx::ZERO) += v;
     Ok(())
-}
-
-/// A loadout was deleted: plan entries naming it go, later slots move up one.
-pub fn loadout_deleted(g: &mut GameState, slot: u32) {
-    g.saga.reset_plan = std::mem::take(&mut g.saga.reset_plan)
-        .into_iter()
-        .filter(|&(_, l)| l != slot)
-        .map(|(p, l)| (p, if l > slot { l - 1 } else { l }))
-        .collect();
 }
 
 /// Why a super timeline can't begin now, if it can't.
