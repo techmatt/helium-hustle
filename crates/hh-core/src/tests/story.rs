@@ -416,9 +416,9 @@ fn playtest_batch_1_reads_as_ruled() {
     let cost = |id: &str| v.research.iter().find(|x| x.id == id).unwrap().cost;
     assert_eq!((cost("basic_blueprints"), cost("advanced_blueprints")), (f("10"), f("20")));
     let lines: Vec<_> = v.buildings.iter().filter(|b| !b.description.is_empty()).map(|b| b.id).collect();
-    // 289: effect lines carry the mechanics; prose stays only for flavor (the Mass Driver's
-    // "no pads", the Garden's).
-    assert_eq!(lines, ["mass_driver", "meditation_garden"]);
+    // 289: effect lines carry the mechanics; prose stays only where it says more (the Mass
+    // Driver's "no pads"; 291 cut the Garden's flavor line, Matt's ask).
+    assert_eq!(lines, ["mass_driver"]);
     // Through 1.3: 1.4 asks for trade credits, and no market has speculator data.
     let chain: Vec<_> = crate::content::content().events.iter().filter(|e| e.is_chain()).collect();
     for e in chain.iter().take_while(|e| e.id != "qtrade") {

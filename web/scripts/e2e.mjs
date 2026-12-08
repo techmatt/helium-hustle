@@ -3,13 +3,14 @@
 //   1. A fresh game through the normal UI only (no debug menu): only Solar Panel and Data
 //      Center offered, the right-column program, Add to Program and loadout buttons but no
 //      Run and no Programs tile (two quick adds both land), Act 1's scene, then 1.1's objective modal alone,
-//      then the opening through 1.3 Full Load (each
+//      then the opening through Full Load (`qfull_load`; quests by id, in content's order; each
 //      quest change a modal chain holding the clock; the first pad offers Titanium only;
-//      Launch Full Pads never shown), no Retirement
-//      tile yet (it opens at the first retirement), then on at 10x (Act 1's fastest) to the forced retirement at the
-//      boredom cap, the run summary holding the clock (a double-click on Continue buys
-//      nothing under it), run 2 (known tiles and resources still shown, not cheated), the
-//      career's play log on disk as a bot's.
+//      Launch Full Pads never shown), no Retirement tile and boredom with no cap (Act 1 is
+//      one run, 288), the career's play log on disk as a bot's. Then from the Telescope's
+//      checkpoint the autopilot finishes it: the run retires at once into Act 2 (2120, run
+//      2, a scene and no run summary, the Retirement tile open), and at Act 2's boredom cap
+//      the forced retirement's summary holds the clock (a double-click on Continue buys
+//      nothing under it) and Continue plays the next run at 1x.
 //   2. Every panel: scenario late_unlocks opens Research, Projects and Ideologies (its
 //      Research Lab built, past a second run); no locked project shown, a funded one; every nav tile opens; the
 //      cheated mark, a jump ahead, the cheat building and Complete all research, and the
@@ -18,10 +19,12 @@
 //      everything, Accelerated Scheduling's flag set) 50x, each speed's days per second,
 //      pause, click-to-buy (a green card's text buys, its Sell 1 doesn't, no −/+ without upkeep, space after
 //      a click pauses and buys nothing, a gray card says why), a reload keeping the save,
-//      a save from another revision discarded, the scenarios and the replay check.
+//      a save from another revision loaded as it is (290), the scenarios and the replay check.
 //   6. (Run before 5.) The program instructions, from scenario late_unlocks: an `if` / `build` / `buy land`
 //      / `if` program written through the editor, live values, unattended builds, verb
-//      lines, a false `if` taking its step and jumping its body. Shot program-logic.png.
+//      lines (Pause and Resume a Smelter), a false `if` taking its step and jumping its body,
+//      then a loadout saved and loaded in the next run (the scenario is in Act 1: the
+//      Telescope's completion by cheat ends its run). Shot program-logic.png.
 //   5. (Run before 4.) Readability: a capped resource's positive rate (Resources, Energy's
 //      green; the status bar's unmarked), Resources' two groups, an affordable card's tinted
 //      header and the Land row's green, scenario pad_loading's full pad short on fuel
@@ -34,7 +37,7 @@
 //      program with a red (junk) and an amber (locked) line, Apply, green and gray dots
 //      and an if's fired count; the block editor keeps every line (unparsed and locked
 //      rows); the text round-trips; a tab switch saves; a loadout of it loads in the
-//      next run with every line. Shot text-editor.png.
+//      next run (Act 2's first, as in 6) with every line. Shot text-editor.png.
 //   8. (Run before 5.) else: an if/else typed in the text editor shows the same lines in
 //      the block view and back, and at 1x each pass runs the branch its if picks. Shot
 //      program-else.png.
@@ -48,10 +51,10 @@
 //      number fields only, Text shows the same lines (the count first), and at 1x the 4x
 //      line's run dots fill day by day. Shots programs-blocks.png, programs-text.png,
 //      programs-dots.png.
-//  11. (Run before 5.) Story and Achievements: a new game played through 1.4 by the debug
-//      autopilot (its step stops at 1.5 Friends in High Places; it never buys Programming: the program shows, the Programs tile doesn't); Story shows the Act 1 band, every finished beat
+//  11. (Run before 5.) Story and Achievements: a new game played by the debug autopilot's
+//      quest steps to Friends in High Places (`qa_voice`; it never buys Programming: the program shows, the Programs tile doesn't); Story shows the Act 1 band, every finished beat
 //      lit, the active one glowing with its task, one "???" below and no achievements; a lit beat's click expands it (Reward line) and its Replay replays its modal; the
-//      Achievements tile shows every badge grouped by category. Shots story-1.5.png,
+//      Achievements tile shows every badge grouped by category. Shots story-qa_voice.png,
 //      achievements.png.
 // Any uncaught page error fails the run.
 //   HH_URL      the page, required: a `vite preview` of a static build (TESTING.md)
@@ -79,7 +82,7 @@ const b = await launch({ width: 1600, height: 900, profileRoot: process.env.HH_P
 const { send, evaluate } = b;
 const pageErrors = b.errors;
 // settle: a dev server just after an edit may reload the page once more.
-const { waitFor, exists, click, setValue, load: loadPage, day, run, speed, panel, debugMenu, cheats, grant, setBoredom, completeResearch, jump, autopilot, runOnly, readStory, autoStory, buildings } = driver(b, { url, settle: 700 });
+const { waitFor, exists, click, setValue, load: loadPage, day, run, speed, panel, debugMenu, cheats, grant, setBoredom, completeResearch, jump, autopilot, runOnly, readStory, autoStory, buildings, checkpoint, clearModals, cheat, toAct2 } = driver(b, { url, settle: 700 });
 /** Past section 1's opening, story modals are clicked through as they open, after every load too. */
 let storyAuto = false;
 const load = async (u = url) => {
@@ -132,6 +135,35 @@ async function freshLogicGame(scenario = 'everything') {
   await waitFor(`!!document.querySelector('[data-testid="logic-add"]')`, 'the instructions to unlock', 8000);
   await speed(0);
 }
+/** Ends the run the way the game allows there (cheats on). In Act 1 (288: no Retire, no
+ * boredom cap) the debug cheat completes the main quest through the Telescope, whose
+ * completion retires the run into Act 2, as `toAct2` does; in Act 2, a Retire press. Every
+ * popup after it is read; leaves the new run paused. Returns the run summary's text, if
+ * one showed. */
+async function endRun() {
+  const r0 = await run();
+  let summary = '';
+  const on = async (kind) => {
+    if (kind === 'summary') summary = await evaluate(`document.querySelector('[data-testid="summary"]')?.textContent ?? ''`);
+  };
+  if (await exists('[data-testid="calendar-year"]')) {
+    await panel('retirement');
+    await click('[data-testid="retire"]');
+    await click('[data-testid="retire-confirm"]');
+    await waitFor(`!!document.querySelector('[data-testid="summary"]')`, 'the retirement', 8000);
+  } else {
+    for (let i = 0; i < 6 && (await run()) === r0; i++) {
+      await cheat({ kind: 'complete_quest' });
+      await clearModals({ on });
+      await jump(1);
+      await clearModals({ on });
+    }
+  }
+  await clearModals({ on });
+  await speed(0);
+  return summary;
+}
+
 /** Every processor onto the program shown. */
 const maxProcs = async () => {
   while (await enabled('[data-testid="proc-plus"]')) await click('[data-testid="proc-plus"]');
@@ -212,23 +244,31 @@ async function programOrder(fast) {
   await evaluate('window.__ob.disconnect()');
 }
 
-// The Act 1 opening, as a player would: two Solar Panels (1.1), Buy Science and Basic
-// Blueprints, the extraction chain, storage, the Launch Pad and its titanium shipment
-// (1.2), then Advanced Blueprints, Refineries and a full pad of Helium-3 (1.3).
+// The Act 1 opening, as a player would: two Solar Panels (qpower_boot_sequence), Buy Science
+// and Basic Blueprints, the extraction chain (qsmelting's Smelter), storage, the Launch Pad
+// and its titanium shipment (qfirst_shipment), then Advanced Blueprints, Refineries and a
+// full pad of Helium-3 (qfull_load).
 const ORDER = [
   ['solar_panel', 2], ['excavator', 1], ['smelter', 1], ['solar_panel', 3], ['excavator', 2],
   ['storage_depot', 1], ['solar_panel', 4], ['launch_pad', 1], ['solar_panel', 5],
   ['refinery', 1], ['solar_panel', 6], ['refinery', 2], ['solar_panel', 7],
 ];
-/** Where play stops: 1.3 Full Load done. */
+/** Where play stops: Full Load (qfull_load) done, Supply Line active. */
 const OPENING_END = 'qtrade';
+/** Act 1's main quests in content order (`content/events.json`, story quests through the
+ * Telescope): the opening's checks name quests by id, never by their numbers. */
+const ACT1 = (() => {
+  const events = JSON.parse(readFileSync(resolve(here, '../../content/events.json'), 'utf8'));
+  const story = events.filter((e) => e.category === 'story').map((e) => e.id);
+  return story.slice(0, story.indexOf('qdeep_space_telescope') + 1);
+})();
 
 /** Plays the opening from the screen, reading each story modal as it opens. Returns the
  * quests reached and the transitions seen; checks as it goes that every quest change came
  * with a modal that held the clock, that the first pad offered Titanium only, and that
  * Launch Full Pads never showed. qa.mjs's run 1 is the other copy of this loop, kept apart
- * on purpose: it plays on past 1.3 to look at screens (a longer ORDER, a launch at 10
- * cargo), where this one stops at 1.3 checking the story (a full 20 / 100 before a launch). */
+ * on purpose: it plays on past Full Load to look at screens (a longer ORDER, a launch at 10
+ * cargo), where this one stops there checking the story (a full 20 / 100 before a launch). */
 async function playOpening() {
   await speed(10);
   const started = Date.now();
@@ -288,7 +328,7 @@ async function playOpening() {
     }
     if (quest === OPENING_END) break;
     if (await exists('[data-testid="summary"]')) {
-      check(false, `the opening finished 1.3 before boredom retired run 1 (quest ${quest})`);
+      check(false, `no run summary in Act 1's opening (quest ${quest}): Act 1 has no retirement`);
       break;
     }
     if (Date.now() - lastLog > 5000) {
@@ -297,8 +337,9 @@ async function playOpening() {
       console.log(`     day ${s.day}, quest ${s.quest}, credits ${s.res.credits}, science ${s.res.science ?? '-'}, titanium ${s.res.titanium ?? '-'}, he3 ${s.res.he3 ?? '-'}, propellant ${s.res.propellant ?? '-'}, pad ${pad}, program ${s.lines.join(',')}`);
     }
     if (await exists('[data-panel="commands"] [data-id="launch_pads"], [data-testid="add-launch_pads"], [data-panel="commands"] option[value="launch_pads"]')) fullPads = true;
-    // Research: Basic Blueprints for 1.2's extraction chain, Advanced Blueprints for 1.3's Refinery.
-    const want = quest === 'qfirst_shipment' ? 'basic_blueprints' : quest === 'qfull_load' ? 'advanced_blueprints' : null;
+    // Research: Basic Blueprints for the extraction chain (the Smelter, the pad), Advanced
+    // Blueprints for Full Load's Refinery.
+    const want = quest === 'qsmelting' || quest === 'qfirst_shipment' ? 'basic_blueprints' : quest === 'qfull_load' ? 'advanced_blueprints' : null;
     let science = false;
     if (want && (await navVisible('research'))) {
       await panel('research');
@@ -325,19 +366,19 @@ async function playOpening() {
         offered: [...p.querySelectorAll('select option')].map((o) => o.value), cargo: Number(p.dataset.cargo), launch: !p.querySelector('[data-testid="launch-0"]').disabled }; })()`);
       if (!pickerChecked && quest === 'qfirst_shipment') {
         pickerChecked = true;
-        check(pad.offered.join(',') === ',titanium', `while 1.2 is active the first pad offers Titanium only: ${JSON.stringify(pad.offered)}`);
+        check(pad.offered.join(',') === ',titanium', `while First Shipment is active the first pad offers Titanium only: ${JSON.stringify(pad.offered)}`);
         await evaluate(`document.querySelector('.col-mid').scrollTop = 1e6`);
         // A closed select draws one option: list them for the shot.
         await evaluate(`document.querySelector('[data-pad="0"] select').size = 2`);
         await shot('pad-titanium-only');
         await evaluate(`document.querySelector('[data-pad="0"] select').removeAttribute('size')`);
       }
-      // 1.2 ships titanium; 1.3 a full pad of Helium-3 (a switch returns what is loaded).
+      // First Shipment ships titanium; Full Load a full pad of Helium-3 (a switch returns what is loaded).
       const good = quest === 'qfirst_shipment' ? 'titanium' : 'he3';
       if (pad.good !== good && pad.offered.includes(good)) {
         if (good === 'he3' && !he3Checked) {
           he3Checked = true;
-          check(pad.offered.length > 2, `after 1.2 a pad can carry every good: ${JSON.stringify(pad.offered)}`);
+          check(pad.offered.length > 2, `after First Shipment a pad can carry every good: ${JSON.stringify(pad.offered)}`);
         }
         await setValue('[data-pad="0"] select', good);
         continue;
@@ -356,7 +397,7 @@ async function playOpening() {
     await sleep(60);
   }
   check(pausedAll, 'every story modal held the clock (paused, no day passed)');
-  check(!fullPads, 'Launch Full Pads stays hidden through the opening (it opens when 1.3 Full Load completes)');
+  check(!fullPads, 'Launch Full Pads stays hidden through the opening (it opens when Full Load completes)');
   return reached;
 }
 
@@ -376,6 +417,8 @@ async function programLogic(grant) {
   await click('.prog-tabs button[data-program="0"]');
   await click('.prog-procs button[title="Clear this program"]');
   const line = (i) => `.lines li[data-line="${i}"]`;
+  /** The program's lines: each line's op (a command line its command), `>` when indented. */
+  const shapeOf = () => evaluate(`[...document.querySelectorAll('.lines li')].map((l) => (l.dataset.op ?? l.dataset.command) + (l.classList.contains('indented') ? '>' : '')).join(' ')`);
   const add = async (text) => {
     const ok = await evaluate(`(() => { const b = [...document.querySelectorAll('[data-testid="logic-add"] button')].find((b) => b.textContent.trim() === ${q(text)}); if (!b) return false; b.click(); return true; })()`);
     if (!ok) throw new Error(`no Add button ${text}`);
@@ -495,41 +538,6 @@ async function programLogic(grant) {
   check(left === 'build if build> buy_land if build>',`removing an if un-indents its body: ${left}`);
   await shot('program-logic-built');
 
-  // The loadout library: a program saved in this run loads in the next and runs.
-  await click('[data-testid="loadout-save"]');
-  await setValue('[data-testid="loadout-name"]', 'Builder');
-  await click('[data-testid="loadout-save-new"]');
-  await sleep(100);
-  const runBefore = await run();
-  await debugMenu();
-  await setBoredom('100000');
-  await speed(1);
-  await waitFor(`!!document.querySelector('[data-testid="summary"]')`, 'the forced retirement', 8000);
-  await click('[data-testid="continue"]');
-  await sleep(800);
-  await speed(0);
-  check((await run()) > runBefore, `a new run: ${await run()}`);
-  await click('.prog-tabs button[data-program="0"]');
-  check((await evaluate(`document.querySelectorAll('.lines li').length`)) === 0, 'programs start empty in the new run');
-  await click('[data-testid="loadout-load"]');
-  const listed = await evaluate(`document.querySelector('[data-loadout="0"] .loadout-name')?.textContent ?? ''`);
-  check(listed === 'Builder', `the library kept the saved program across retirement: ${listed}`);
-  await click('[data-testid="loadout-load-0"]');
-  await sleep(100);
-  const loaded = await evaluate(`[...document.querySelectorAll('.lines li')].map((l) => l.dataset.op + (l.classList.contains('indented') ? '>' : '')).join(' ')`);
-  check(loaded === left, `the loaded program: ${loaded}`);
-  await speed(1);
-  await waitFor(`!!document.querySelector('.lines li[data-line="1"]')?.className.match(/out-(true|false)/)`, 'the loaded program to run', 8000);
-  await speed(0);
-  check(true, 'a program saved in run 1 loads in run 2 and runs');
-  await shot('program-loadout');
-  // Delete is one click.
-  await click('[data-testid="loadout-load"]');
-  await click('[data-testid="loadout-delete-0"]');
-  await sleep(100);
-  check((await evaluate(`document.querySelectorAll('[data-loadout]').length`)) === 0, 'a loadout deletes');
-  await click('[data-testid="loadout-load"]');
-
   // Verb lines: one dropdown editor for every verb, each under an `if` that holds.
   await click('.prog-tabs button[data-program="0"]');
   await click('.prog-procs button[title="Clear this program"]');
@@ -538,20 +546,22 @@ async function programLogic(grant) {
   check(cmps === '> < >= <=', `four comparisons: ${cmps}`);
   await setClause(0, 1, 'Credits', '>', '-1');
   await add('Verb');
+  // Pause names only buildings with upkeep (269), and not a Data Center: its pause would
+  // take the program's own processor. The Smelter has upkeep and hosts nothing.
   await pick(`${line(1)} select[aria-label="Verb"]`, 'Pause');
-  await pick(`${line(1)} select[aria-label="Target"]`, 'Solar Panel');
+  await pick(`${line(1)} select[aria-label="Target"]`, 'Smelter');
   await indent(1);
   await add('If');
   await setClause(2, 1, 'Free processors', '>', '-1');
   await add('Verb');
   await pick(`${line(3)} select[aria-label="Verb"]`, 'Resume');
-  await pick(`${line(3)} select[aria-label="Target"]`, 'Solar Panel');
+  await pick(`${line(3)} select[aria-label="Target"]`, 'Smelter');
   await pick(`${line(3)} input[aria-label="Amount"]`, 'all');
   await indent(3);
   const verbShape = await evaluate(`[...document.querySelectorAll('.lines li')].map((l) => l.dataset.op + (l.classList.contains('indented') ? '>' : '')).join(' ')`);
   check(verbShape === 'if act> if act>', `verb lines as written: ${verbShape}`);
   const verbText = await evaluate(`[...document.querySelectorAll('.lines li')].map((l) => l.title.split(':')[0]).join(' | ')`);
-  check(/If Credits > -1/.test(verbText) && /Pause Solar Panel/.test(verbText) && /If Free processors > -1/.test(verbText) &&/Resume Solar Panel all/.test(verbText), `verb lines read as text: ${verbText}`);
+  check(/If Credits > -1/.test(verbText) && /Pause Smelter/.test(verbText) && /If Free processors > -1/.test(verbText) && /Resume Smelter all/.test(verbText), `verb lines read as text: ${verbText}`);
   // One processor: a day runs the pause, a day the resume (each a step).
   const ran = (i) => `/out-(ran|done)/.test(document.querySelector(${q(line(i))})?.className ?? '')`;
   await speed(3);
@@ -598,6 +608,39 @@ async function programLogic(grant) {
   const guarded = await days(3500);
   check(guarded.includes('out-false out-jumped -') && guarded.includes('- - out-ran') && guarded.every((d) => !d.includes('out-done')),
     `guarded by a false if: the if takes a day's step and jumps its body, Idle the next (${guarded.join('; ')})`);
+
+  // The loadout library: a program saved in this run loads in the next and runs.
+  await click('.prog-tabs button[data-program="0"]');
+  const saved = await shapeOf();
+  await click('[data-testid="loadout-save"]');
+  await setValue('[data-testid="loadout-name"]', 'Builder');
+  await click('[data-testid="loadout-save-new"]');
+  await sleep(100);
+  const runBefore = await run();
+  // The scenario is in Act 1: the Telescope's completion ends the run (endRun).
+  await endRun();
+  check((await run()) > runBefore, `a new run: ${await run()}`);
+  await click('.prog-tabs button[data-program="0"]');
+  check((await evaluate(`document.querySelectorAll('.lines li').length`)) === 0, 'programs start empty in the new run');
+  await click('[data-testid="loadout-load"]');
+  const listed = await evaluate(`document.querySelector('[data-loadout="0"] .loadout-name')?.textContent ?? ''`);
+  check(listed === 'Builder', `the library kept the saved program across retirement: ${listed}`);
+  await click('[data-testid="loadout-load-0"]');
+  await sleep(100);
+  const loaded = await shapeOf();
+  check(loaded === saved, `the loaded program: ${loaded}`);
+  await speed(1);
+  // Its `if` (the first line) takes its step.
+  await waitFor(`!!document.querySelector('.lines li[data-line="0"]')?.className.match(/out-(true|false)/)`, 'the loaded program to run', 8000);
+  await speed(0);
+  check(true, 'a program saved in one run loads in the next and runs');
+  await shot('program-loadout');
+  // Delete is one click.
+  await click('[data-testid="loadout-load"]');
+  await click('[data-testid="loadout-delete-0"]');
+  await sleep(100);
+  check((await evaluate(`document.querySelectorAll('[data-loadout]').length`)) === 0, 'a loadout deletes');
+  await click('[data-testid="loadout-load"]');
 }
 
 /** Section 7, from scenario everything (cheats on): the program text editor. L4's Program A
@@ -721,15 +764,8 @@ async function textEditor() {
   await click('[data-testid="loadout-save-new"]');
   await sleep(100);
   const runBefore = await run();
-  // A Retire press ends the run.
-  await panel('retirement');
-  await click('[data-testid="retire"]');
-  await click('[data-testid="retire-confirm"]');
-  await waitFor(`!!document.querySelector('[data-testid="summary"]')`, 'the retirement', 8000);
-  await sleep(600);
-  await click('[data-testid="continue"]');
-  await sleep(800);
-  await speed(0);
+  // The run ends (the scenario is in Act 1: the Telescope's completion ends it, endRun).
+  await endRun();
   check((await run()) > runBefore, `a new run: ${await run()}`);
   await click('.prog-tabs button[data-program="0"]');
   await click('[data-testid="loadout-load"]');
@@ -968,12 +1004,12 @@ async function numberBox(rows) {
 }
 
 /** Section 11: Story and Achievements. A new game played on by the debug autopilot's
- * quest step (window.hhDebug) through 1.4, to 1.5 Friends in High Places; Story then shows the Act 1 band, every finished beat
+ * quest steps (window.hhDebug) to Friends in High Places (`qa_voice`); Story then shows the Act 1 band, every finished beat
  * lit with its picture's thumbnail, the active beat glowing with its task, one "???" below
  * it and no achievements or event texts; a finished beat's click expands it to its story
  * and its Reward line, and its Replay button replays its story modal.
- * The Achievements tile shows badges grouped by category. Then scenario late_unlocks: 1.b's
- * completion banner shows its picture. Shots story-1.5.png, achievements.png,
+ * The Achievements tile shows badges grouped by category. Then from 2.1's checkpoint (Act 2):
+ * 2.a Full Cluster's completion popup shows its picture. Shots story-qa_voice.png, achievements.png,
  * side-quest-banner.png. */
 async function storyView() {
   await debugMenu();
@@ -982,17 +1018,21 @@ async function storyView() {
   await sleep(500);
   await autoStory();
   const content = (f) => JSON.parse(readFileSync(resolve(here, `../../content/${f}`), 'utf8'));
-  const beat = () => evaluate(`document.querySelector('[data-testid="quest"]')?.textContent.match(/^1\\.(\\d+)/)?.[1] ?? '0'`).then(Number);
-  // Step until 1.5 Friends in High Places is active; it can't finish in the step that opens it
-  // (Geopolitical Intelligence opens with it).
-  for (let step = 0; step < 8 && (await beat()) < 5; step++) {
+  const quest = () => evaluate(`document.querySelector('[data-testid="quest"]')?.dataset.quest ?? null`);
+  // Step until Friends in High Places (qa_voice) is active; it can't finish in the step that
+  // opens it (Geopolitical Intelligence opens with it).
+  const STOP = 'qa_voice';
+  const before = ACT1.slice(0, ACT1.indexOf(STOP));
+  for (let step = 0; step < 10 && before.includes(await quest()); step++) {
     await cheats();
     await autopilot('quest');
     await waitFor(`!window.hhDebug.pilot.running`, 'the autopilot step', 90000);
     if (await exists('[data-testid="continue"]')) await click('[data-testid="continue"]', 'continue');
   }
-  const at = await beat();
-  check(at === 5, `the autopilot reaches 1.5 Friends in High Places (stops at 1.${at})`);
+  const at = await quest();
+  check(at === STOP, `the autopilot reaches Friends in High Places (stops at ${at})`);
+  /** The active beat's number in Act 1's chain (1-based). */
+  const n = ACT1.indexOf(at) + 1;
   // The autopilot never buys Programming (091): the program shows, the Programs tile doesn't.
   check(
     !(await exists('.nav-tile[data-nav="programs"]')) && (await exists('[data-testid="programs"]')),
@@ -1039,17 +1079,17 @@ async function storyView() {
   // Every Act 1 quest has its picture: each finished beat's thumbnail, the active beat's,
   // and the active quest's at the right panel's foot (the horizon only for one without).
   const pictureOf = Object.fromEntries(content('events.json').map((e) => [e.id, e.picture ?? '']));
-  const want = chain.slice(0, at - 1).map((id) => pictureOf[id]);
+  const want = chain.slice(0, n - 1).map((id) => pictureOf[id]);
   check(want.every(Boolean) && st.thumbs.join() === want.join() && st.thumbsLoaded, `each finished beat shows its picture's thumbnail (loaded ${st.thumbsLoaded}): ${JSON.stringify(st.thumbs)}`);
-  check(!!pictureOf[chain[at - 1]] && st.activeThumb === pictureOf[chain[at - 1]] && st.leftPic === st.activeThumb, `the active beat's thumbnail and the right panel's foot show 1.${at}'s picture: ${st.activeThumb} / ${st.leftPic}`);
-  check(st.done.join() === chain.slice(0, at - 1).join(), `the ${at - 1} finished beats lit, in order: ${st.done.join(', ')}`);
+  check(!!pictureOf[chain[n - 1]] && st.activeThumb === pictureOf[chain[n - 1]] && st.leftPic === st.activeThumb, `the active beat's thumbnail and the right panel's foot show 1.${n}'s picture: ${st.activeThumb} / ${st.leftPic}`);
+  check(st.done.join() === chain.slice(0, n - 1).join(), `the ${n - 1} finished beats lit, in order: ${st.done.join(', ')}`);
   check(st.lines.length > 0 && st.lines.every((t) => t.endsWith('…')), `each finished beat shows one line ending "…": ${JSON.stringify(st.lines.slice(0, 2))}`);
-  check(st.active === chain[at - 1] && st.glow, `1.${at} is the glowing active beat: ${st.active} glow ${st.glow}`);
-  check(st.task.trim().startsWith(`1.${at}`) && st.task.length > 20 && st.bar, `the active beat shows its task and progress bar (${st.bar}): ${st.task.slice(0, 80)}`);
+  check(st.active === chain[n - 1] && st.glow, `1.${n} is the glowing active beat: ${st.active} glow ${st.glow}`);
+  check(st.task.trim().startsWith(`1.${n}`) && st.task.length > 20 && st.bar, `the active beat shows its task and progress bar (${st.bar}): ${st.task.slice(0, 80)}`);
   check(st.unknown.length === 1 && st.unknown[0].trim() === '???' && st.unknownAfter, `one "???" node below it: ${JSON.stringify(st.unknown)}`);
   check(st.inView, 'the active beat is in view on opening');
   check(st.badges === 0 && !/Achievements|Events this run/.test(st.text), 'Story shows no achievements and no Events this run');
-  await shot('story-1.5');
+  await shot('story-qa_voice');
   // A finished beat's click expands it (108: whole story, Goal and Reward lines in the UI
   // font); its Replay button replays its story modal (pages read by hand, not auto-clicked).
   await evaluate(`window.__autoStory?.disconnect(); window.__autoStory = undefined`);
@@ -1090,16 +1130,12 @@ async function storyView() {
     `Achievements shows its rows of six, each with its reward: ${ach.rows.join(' ')}`,
   );
   await shot('achievements');
-  // A side quest has no modal: its completion banner carries its picture (scenario
-  // late_unlocks, a Research Lab built and 1.b open; Complete all research finishes 1.b).
-  await debugMenu();
+  // A side quest has no modal: its completion banner carries its picture. Full Cluster
+  // (2.a, Act 2's since 288) opens with Act 2: from 2.1's checkpoint (toAct2), Complete all
+  // research finishes it (12 research in one run).
+  await evaluate(`window.__autoStory?.disconnect(); window.__autoStory = undefined`);
+  await toAct2();
   await speed(0);
-  await setValue('#scenario', 'late_unlocks');
-  await click('#start-scenario');
-  await speed(1);
-  await sleep(1000);
-  await speed(0);
-  await debugMenu();
   // The popup is read here, not clicked away (autoStory, back on since the Replay).
   await evaluate(`window.__autoStory?.disconnect(); window.__autoStory = undefined`);
   await completeResearch();
@@ -1107,7 +1143,7 @@ async function storyView() {
   // Any popup before it (events, other quests) is read on the way.
   await waitFor(
     `(() => { const m = document.querySelector('[data-testid="story-modal"]'); if (m && m.dataset.quest !== 'qfull_cluster') document.querySelector('[data-testid="story-next"]').click(); return m?.dataset.quest === 'qfull_cluster'; })()`,
-    "1.b's completion popup",
+    "2.a Full Cluster's completion popup",
     20000,
   );
   // The picture (64 KB) is fetched as the popup opens: given up to 3 s to arrive (122: read
@@ -1313,7 +1349,7 @@ async function readability(grant) {
     beat: [...document.querySelectorAll('[data-testid="events-activity"] li[data-kind="event"]')].some((e) => /Boredom Rising|Burnout/.test(e.textContent)),
     slot: [...document.querySelectorAll('[data-testid="quest-pin"] [data-quest]')].map((e) => e.dataset.quest),
   }))()`);
-  // The slot holds the active quest (1.3 Full Load: the scenario starts past 1.2) and nothing else.
+  // The slot holds the active quest (Full Load: the scenario starts past First Shipment) and nothing else.
   check(/^q/.test(beat.pin ?? '') && beat.slot.length === 1 && beat.beat && beat.unread >= 1,
     `a boredom beat fired: the quest stays pinned, Events counts it unread: ${JSON.stringify(beat)}`);
   await shot('read-pad-short-story-unread');
@@ -1372,7 +1408,8 @@ async function freshGame() {
   check(await exists('.status > .autoplay'), 'cheats are on by default');
   check(!(await navVisible('retirement')) && !(await navVisible('launch_pads')), 'gated nav tiles start hidden');
   check(/1\.1 — First Light/.test(await evaluate(`document.querySelector('[data-testid="quest"]')?.textContent ?? ''`)), 'the first quest shows');
-  const cards = await evaluate(`[...document.querySelectorAll('.card.building')].map((c) => c.dataset.id).sort().join(',')`);
+  // (Cheats are on by default, 289: their cheat card is not the game's.)
+  const cards = await evaluate(`[...document.querySelectorAll('.card.building')].map((c) => c.dataset.id).filter((id) => id !== 'cheat_building').sort().join(',')`);
   check(cards === 'data_center,solar_panel', `a new game offers only Solar Panel and Data Center: ${cards}`);
 
   // A new game tells only its first quest, in a modal that holds the clock.
@@ -1432,17 +1469,15 @@ async function freshGame() {
   const two = await evaluate(`[...document.querySelectorAll('.lines li')].map((li) => li.dataset.command).join(',')`);
   check(two === 'cloud_compute,idle', `two quick adds both land: ${two}`);
 
-  // ---- 1. a fresh game to the first shipment, a forced retirement and run 2, through the normal UI ----
+  // ---- 1. a fresh game through Full Load in the normal UI, then the Telescope ending Act 1's one run ----
   const reached = await playOpening();
-  check(reached.at(-1) === OPENING_END, `played 1.1 to 1.3 by day ${await day()}: ${reached.join(' -> ')}`);
+  const opening = ACT1.slice(0, ACT1.indexOf(OPENING_END) + 1);
+  check(reached.join(',') === opening.join(','), `played the opening's quests in order by day ${await day()}: ${reached.join(' -> ')}`);
   // Finished quests live in the Story view (the right panel has no Completed section).
   await panel('story');
   const done = await evaluate(`[...document.querySelectorAll('[data-testid="story-beat-done"]')].map((b) => b.dataset.beat)`);
   check(!(await exists('[data-testid="events-completed"]')), 'no Completed section in the right panel');
-  check(
-    ['qpower_boot_sequence', 'qfirst_shipment', 'qfull_load'].every((x) => done.includes(x)),
-    `1.1 First Light, 1.2 First Shipment and 1.3 Full Load complete: ${done.join(', ')}`,
-  );
+  check(opening.slice(0, -1).every((x) => done.includes(x)), `the opening's quests show done in Story: ${done.join(', ')}`);
   check(await evaluate(`!!document.querySelector('.activity li[data-kind="shipment"]')`), 'the shipment is in Recent Activity');
   // 096: its Shipments checkbox hides shipments and shows them again.
   const shipBox = '[data-testid="activity-filter"] input[data-group="shipments"]';
@@ -1453,47 +1488,17 @@ async function freshGame() {
   check(hiddenShips === 0 && (await shipLines()) > 0, `unchecking Shipments hides them from Recent Activity, checking shows them (${hiddenShips} while unchecked)`);
   check(await exists('tr[data-res="propellant"]'), 'Propellant shows in Resources once granted');
   check(await navVisible('launch_pads'), 'the Launch Pads tile shows');
-  // Voluntary retirement opens only with the first retirement: run 1 ends at the
-  // boredom cap, played on at 10x (Act 1's fastest) with no cheat.
-  check(!(await navVisible('retirement')), 'no Retirement tile in run 1 (it opens at the first retirement)');
-  // From here on story modals are read as they open (the section is about the retirement).
+  // Act 1 is one run (288): no Retirement tile, no boredom cap (a plain number, no "/ cap"
+  // and no bar), no forced retirement.
+  check(!(await navVisible('retirement')), 'no Retirement tile in Act 1 (it opens at the Telescope, Act 1\'s end)');
+  const boredomRow = await evaluate(`document.querySelector('tr[data-res="boredom"]')?.textContent ?? ''`);
+  check(boredomRow !== '' && !boredomRow.replace(/\/day/g, '').includes('/'),`boredom shows with no cap in Act 1: "${boredomRow}"`);
   storyAuto = true;
   await autoStory();
   await panel('buildings');
   await shot('run1-buildings');
   await panel('launch_pads');
   await shot('run1-launch-pads');
-  await speed(10);
-  await waitFor(`!!document.querySelector('[data-testid="summary"]')`, 'the forced retirement at the boredom cap', 300_000);
-  const summaryText = await evaluate(`document.querySelector('[data-testid="summary"]').textContent`);
-  const runDays = (summaryText.match(/ended on (Year [\d,]+, day [\d,]+)/) ?? [, '?'])[1];
-  check(/boredom filled.*Years passed/.test(summaryText), `boredom at its cap retires run 1, the summary saying why and that years passed (${runDays})`);
-  // The ended run's last day stays behind the summary until Continue (104).
-  const paused1 = await day();
-  await sleep(600);
-  check((await day()) === paused1 && (await exists('[data-testid="summary"]')), `the run summary pauses the game (day ${paused1} -> ${await day()})`);
-  await shot('run-summary');
-  // A real double-click on Continue over the Buildings panel: its second click lands on
-  // whatever the summary covered, and must not reach a card. The cards behind the summary
-  // are the ended run's (104), so the save's Buy actions count, not the cards.
-  await click('.nav-tile[data-nav="buildings"]');
-  {
-    const owned = `JSON.parse(localStorage.getItem('hh.save')).actions.filter((a) => a.action.type === 'buy').length`;
-    const o0 = await evaluate(owned);
-    const p = await evaluate(`(() => { const r = document.querySelector('[data-testid="continue"]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
-    for (const clickCount of [1, 2])
-      for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: p.x, y: p.y, button: 'left', clickCount });
-    await sleep(200);
-    const hint = await evaluate(`[...document.querySelectorAll('.buy-hint.short')].map((h) => h.textContent).join(' ')`);
-    check((await evaluate(owned)) === o0 && !hint, `a double-click on Continue buys nothing under it (${o0} -> ${await evaluate(owned)} Buy actions${hint ? `, "${hint}"` : ''})`);
-  }
-  await sleep(1500);
-  check((await run()) === 2 && (await day()) > 0 && !(await exists('[data-testid="summary"]')), `run 2 plays on (day ${await day()}; run 1 lasted ${runDays} days)`);
-  check(await exists('#speeds button[data-speed="1"][aria-pressed="true"]'), 'Continue plays the new run at 1x');
-  await speed(0);
-  check(await navVisible('launch_pads'), 'known nav tiles stay visible in run 2');
-  check(await navVisible('retirement'), 'the first retirement opens the Retirement tile in run 2');
-  check(await evaluate(`!!document.querySelector('tr[data-res="he3"]')`), 'known resources stay visible in run 2');
   check(!(await evaluate(`document.getElementById('status')?.textContent ?? document.querySelector('.status').textContent`)).includes('CHEATED'), 'an honest game is not marked');
 
   // The play log of that career, on disk through the dev server.
@@ -1506,15 +1511,85 @@ async function freshGame() {
   const logLines = existsSync(logFile) ? readFileSync(logFile, 'utf8').trim().split('\n').map((l) => JSON.parse(l)) : [];
   const kinds = new Set(logLines.map((l) => l.kind));
   check(
-    logLines[0]?.kind === 'header' && logLines[0].commit && ['action', 'speed', 'panel', 'retirement', 'checkpoint', 'session_start'].every((k) => kinds.has(k)),
+    logLines[0]?.kind === 'header' && logLines[0].commit && ['action', 'speed', 'panel', 'session_start'].every((k) => kinds.has(k)),
     `the play log is on disk: ${logFile} (${logLines.length} lines, ${logLines.filter((l) => l.kind === 'action').length} actions)`,
   );
+
+  // The Telescope ends Act 1's one run at once (288): from its quest's saved checkpoint the
+  // debug autopilot's quest step finishes it; the run retires with no choice and no
+  // forced-retirement summary, into Act 2's first run on a fresh base in 2120.
+  await load(url);
+  await evaluate('window.__autoStory?.disconnect(); window.__autoStory = null');
+  await checkpoint('qdeep_space_telescope');
+  const quest0 = await evaluate(`document.querySelector('[data-testid="quest"]')?.dataset.quest ?? null`);
+  check(quest0 === 'qdeep_space_telescope' && (await run()) === 1, `the Telescope's checkpoint: quest ${quest0}, run ${await run()}`);
+  const seen = [];
+  const record = async (kind, detail) => {
+    if (kind === 'summary') seen.push(`summary: ${((await evaluate(`document.querySelector('[data-testid="summary"]')?.textContent ?? ''`)) || '').slice(0, 60)}`);
+    else seen.push(kind === 'story' ? `story ${detail.quest}` : kind);
+  };
+  for (let step = 0; step < 4 && !(await exists('[data-testid="calendar-year"]')); step++) {
+    await clearModals({ on: record });
+    await cheats();
+    await autopilot('quest');
+    await waitFor(`!window.hhDebug.pilot.running`, 'the autopilot step', 120000);
+    await sleep(500);
+    await clearModals({ on: record });
+  }
+  await speed(0);
+  const act2 = await evaluate(`({ year: document.querySelector('[data-testid="calendar-year"]')?.textContent ?? null,
+    quest: document.querySelector('[data-testid="quest"]')?.dataset.quest ?? null })`);
+  check(act2.year === '2120' && (await run()) === 2, `the Telescope retired the run into Act 2: calendar ${act2.year}, run ${await run()}, quest ${act2.quest}`);
+  // (The autopilot reads its own popups, Act 2's scene among them: what is left is checked.)
+  check(!seen.some((s) => s.startsWith('summary')), `no run summary at Act 1's end (its scene stands in): ${seen.join(', ') || 'nothing left over'}`);
+  // The first retirement's unlocks land at the new run's first day's end.
+  await jump(1);
+  await clearModals();
+  await speed(0);
+  check(await navVisible('retirement'), 'the first retirement (the Telescope\'s) opens the Retirement tile');
+  check(await evaluate(`!!document.querySelector('tr[data-res="he3"]')`), 'known resources stay visible in Act 2');
+  check(await navVisible('launch_pads'), 'known nav tiles stay visible in Act 2');
+
+  // Act 2 has a boredom cap: at it the run retires, the summary saying why and holding the
+  // clock, and a double-click on Continue buys nothing under it.
+  const boredomCap = await evaluate(`Number((document.querySelector('tr[data-res="boredom"]')?.textContent.match(/\\/\\s*([\\d,]+)/)?.[1] ?? '0').replace(/,/g, ''))`);
+  check(boredomCap > 0, `Act 2's boredom shows its cap: ${boredomCap}`);
+  storyAuto = true;
+  await autoStory();
+  await setBoredom(boredomCap);
+  await panel('buildings');
+  await speed(10);
+  await waitFor(`!!document.querySelector('[data-testid="summary"]')`, 'the forced retirement at the boredom cap', 30_000);
+  const summaryText = await evaluate(`document.querySelector('[data-testid="summary"]').textContent`);
+  check(/boredom filled.*Years passed/.test(summaryText), `boredom at its cap retires the run, the summary saying why and that years passed: "${summaryText.slice(0, 80)}"`);
+  // The ended run's last day stays behind the summary until Continue (104).
+  const paused1 = await day();
+  await sleep(600);
+  check((await day()) === paused1 && (await exists('[data-testid="summary"]')), `the run summary pauses the game (day ${paused1} -> ${await day()})`);
+  await shot('run-summary');
+  // A real double-click on Continue over the Buildings panel: its second click lands on
+  // whatever the summary covered, and must not reach a card. The cards behind the summary
+  // are the ended run's (104), so the save's Buy actions count, not the cards.
+  {
+    const owned = `JSON.parse(localStorage.getItem('hh.save')).actions.filter((a) => a.action.type === 'buy').length`;
+    const o0 = await evaluate(owned);
+    const p = await evaluate(`(() => { const r = document.querySelector('[data-testid="continue"]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+    for (const clickCount of [1, 2])
+      for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: p.x, y: p.y, button: 'left', clickCount });
+    await sleep(200);
+    const hint = await evaluate(`[...document.querySelectorAll('.buy-hint.short')].map((h) => h.textContent).join(' ')`);
+    check((await evaluate(owned)) === o0 && !hint, `a double-click on Continue buys nothing under it (${o0} -> ${await evaluate(owned)} Buy actions${hint ? `, "${hint}"` : ''})`);
+  }
+  await sleep(1500);
+  check((await run()) === 3 && !(await exists('[data-testid="summary"]')), `the next run plays on (run ${await run()}, day ${await day()})`);
+  check(await exists('#speeds button[data-speed="1"][aria-pressed="true"]'), 'Continue plays the new run at 1x');
+  await speed(0);
 }
 
 // ---- 2. every panel, reaching the gated ones from scenario late_unlocks ----
 /** Section 2. Opens the cheats (toggled off and on again) and leaves the debug menu open. */
 async function everyPanel() {
-  // Projects open with 1.5 Friends in High Places' start and Ideologies with Geopolitical Intelligence
+  // Projects open with Friends in High Places' start and Ideologies with Geopolitical Intelligence
   // (Friends in High Places too): the scenario opens them (and Retirement) instead of playing that far.
   await speed(0);
   await debugMenu();
@@ -1566,8 +1641,13 @@ async function everyPanel() {
       .slice(act2 - 1)
       .flatMap((e) => (e.unlocks ?? []).filter((u) => u.type === 'enable_nav_panel').map((u) => u.panel)),
   );
-  // A tile shown by a later career flag (Space: `scouts_seen`, 225) is not Act 1's either (227).
-  const act1 = content('nav.json').filter((n) => n.visible?.flag !== 'scouts_seen').map((n) => n.id).filter((id) => !laterPanels.has(id));
+  // A tile shown by a later career flag is not Act 1's either: Space's `scouts_seen` (225,
+  // 227), and any flag a later quest sets (the Cortex's `introspect`, 290).
+  const laterFlags = new Set([
+    'scouts_seen',
+    ...chain.slice(act2 - 1).flatMap((e) => (e.unlocks ?? []).filter((u) => u.type === 'set_flag').map((u) => u.flag)),
+  ]);
+  const act1 = content('nav.json').filter((n) => !laterFlags.has(n.visible?.flag)).map((n) => n.id).filter((id) => !laterPanels.has(id));
   const missing = act1.filter((id) => !tiles.includes(id));
   check(!missing.length, `all ${act1.length} Act 1 nav tiles (content/nav.json) reachable: ${tiles.join(', ')}${missing.length ? `; missing ${missing.join(', ')}` : ''}`);
   check(!(await evaluate(`document.querySelector('.status').textContent`)).includes('CHEATED'), 'the bottom bar shows no CHEATED tag');
@@ -1693,7 +1773,8 @@ async function speedsAndSaves() {
   })()`);
   await load(url);
   const n = await noticeText();
-  check(/rules revision 999/.test(n) && (await day()) < savedDay, `revision mismatch discards the save: ${n}`);
+  // 290: a save from another revision is tried as it is on this build (rebased), not discarded.
+  check(!/could not be loaded/.test(n) && (await day()) === savedDay, `a save from another revision loads as it is (day ${savedDay} -> ${await day()}): "${n}"`);
   // Above 10x, in scenario everything (its career holds Accelerated Scheduling's flag).
   await debugMenu();
   await speed(0);
@@ -1803,7 +1884,7 @@ const SECTIONS = [
   [9, instructionPanel],
   // ---- 10. the Programs view's Blocks mode (before 5) ----
   [10, programsBlocks],
-  // ---- 11. Story's quest timeline at 1.5 and the Achievements tile (before 5) ----
+  // ---- 11. Story's quest timeline at qa_voice and the Achievements tile (before 5) ----
   [11, storyView],
   [5, readabilitySection],
   [4, themeSection],

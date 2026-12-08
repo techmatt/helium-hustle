@@ -6,7 +6,7 @@ and serving the page: [README.md](README.md). e2e and qa share the DevTools harn
 `pickCommand`, the debug menu): a UI change a helper reads is fixed there once.
 
 **When to run them** (light testing per item, CLAUDE.md): a `web/` change runs `npm test`,
-the web fast lane (`npm run check` then `npm run unit`, ~1.5 s). e2e (~4 min) and qa
+the web fast lane (`npm run check` then `npm run unit`, ~1.5 s). e2e (~3 min) and qa
 (~20 min) run only in a bug hunt or when the prompt asks; an item that changes a helper
 they read still fixes it, unrun. One browser at a time on this machine: several exhaust
 its memory.
@@ -21,27 +21,32 @@ bytes, `await m.default({ module_or_path: readFileSync('src/wasm/hh_wasm_bg.wasm
 protocol (no packages; the harness, shared with qa, is `scripts/cdp.mjs`) against a
 served page: `HH_URL`, required (it exits naming `vite preview` when unset),
 `HH_BROWSER` for a browser off the usual paths, `HH_SHOTS=<dir>` to save PNGs (an item's
-results folder; never copied to the shared screenshots folder unless asked, CLAUDE.md). About
-4 min (252 s): Act 1 plays at 10x, its fastest, so section 1 takes ~2:45 of it (the opening
-to 1.3 ~1 min, then run 1 to the boredom cap ~1:45); sections 2 to 11 take ~1:20.
+results folder; never copied to the shared screenshots folder unless asked, CLAUDE.md).
+About 2:40 (156 s in 291, beside a sim build): section 1 ~1:15 (Act 1's opening at 10x, its
+fastest, to Full Load, then the Telescope's checkpoint and the autopilot into Act 2);
+sections 2 to 11 ~1:20.
 `HH_ONLY=<n>[,<n>...]` runs only those sections (what a skipped one leaves behind is set up
 directly). **What each section checks is `scripts/e2e.mjs`'s header**; in short, run in the
-order 1, 2, 3, 6 to 11, 5, 4. **Section 6 is red** (seen in 286): its verb lines pause a Solar
-Panel, which Pause no longer names (269: only buildings with upkeep); the other ten pass
-(`HH_ONLY=1,2,3,7,8,9,10,11,5,4`, ~3:40).
+order 1, 2, 3, 6 to 11, 5, 4. Quests are named by id in content's order, never by number.
+Act 1 is one run (288): where a section needs a new run from an Act 1 scenario, `endRun()`
+completes the main quest by cheat through the Telescope, whose completion retires the run
+into Act 2 (as the driver's `toAct2` does from an Act 1 checkpoint).
 
-1. A fresh game through the normal UI only, the opening through 1.3 to the forced
-   retirement, the run summary and run 2.
+1. A fresh game through the normal UI only, the opening through Full Load, no Retirement and
+   no boredom cap; then from the Telescope's checkpoint into Act 2 (2120, run 2, no run
+   summary), and at Act 2's boredom cap the forced retirement's summary and the next run.
 2. Every panel (`late_unlocks`), the cheats and the replay check.
-3. Speeds, click-to-buy, a reload keeping the save, another revision's save discarded.
+3. Speeds, click-to-buy, a reload keeping the save, another revision's save loaded as it is (290).
 4. The theme: the toggles move no element's box; a reload keeps it.
 5. Readability: capped rates, Resources' groups, affordable cards, a pad's states, Story.
-6. Program instructions (`programLogic`): an `if` / `build` program through the editor.
+6. Program instructions (`programLogic`): an `if` / `build` program through the editor,
+   verb lines (Pause and Resume a Smelter: Pause names only buildings with upkeep, 269), a
+   loadout in the next run.
 7. Programs, Text mode: a pasted program with red and amber lines, round-tripped.
 8. `else` (`programElse`): text and blocks agree, each pass runs its branch.
 9. The All instructions panel (`instructionPanel`).
 10. The Programs view's Blocks mode (`programsBlocks`).
-11. Story and Achievements (`storyView`), played by the autopilot to 1.6 Friends in High Places.
+11. Story and Achievements (`storyView`), played by the autopilot to Friends in High Places (`qa_voice`).
 
 Any uncaught page error fails the run. Run it against `vite preview` (CLAUDE.md).
 `panel()` closes the debug menu; `grant()` and the other cheats go through `window.hhDebug`
@@ -82,8 +87,8 @@ A story modal refuses every action and speed until read: `readStory()` reads one
   then a year's scene can stop the jump: read it away, jump a day until `arrival-battle`.
 - **Act 2 and First Contact:** the driver's routes. `checkpoint(quest)` loads a quest's saved
   checkpoint (Set current quest), throwing on a stale one's `#notice`; `toAct2({ quest })`
-  reaches Act 2 paused, a day in (default 2.1's checkpoint, 2120; 1.6's has its quest
-  completed); `toFirstContact({ onRetire })` jumps to 2160 with one hand retirement from
+  reaches Act 2 paused, a day in (default 2.1's checkpoint, 2120; from an Act 1 one, such as
+  the Telescope's, its quests are completed by cheat until the Telescope's ends the run); `toFirstContact({ onRetire })` jumps to 2160 with one hand retirement from
   2153; `clearModals({ until, on })` clicks away popups, scenes, summaries and the
   arrival's battle (`on`: a hook per screen, qa's captures). qa's Act 2 phase uses all four.
 - **Act 2 with ideology ranks** (no cheat sets them): `toAct2`, then patch `run.ideology`

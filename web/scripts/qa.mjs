@@ -1,6 +1,6 @@
 // QA checker: drives the game in headless Edge or Chrome over the DevTools protocol (no
 // packages) across several seeds and window widths, the way a player would (a fresh game
-// at speed, buying, programs, launches, every panel, retirement, the run summary, run 2,
+// at speed, buying, programs, launches, every panel, retirement, the run summary, run 3,
 // a reload), captures a screenshot only at meaningful moments (a panel, a story text,
 // the run summary, a new quest), and checks each of them:
 //   overflow   text clipped by its box with no tooltip holding it (an ellipsis even 1 px over), text past its button or
@@ -64,7 +64,7 @@
 //   HH_HEIGHT  the window height (default 900)
 //   HH_THEMES  themes, alternated over seeds and widths (default light,dark)
 //   HH_QA_OUT  output folder (default ../out/qa, wiped first)
-//   HH_RUN2    days of run 2 to play (default 150)
+//   HH_RUN2    days to play of the run after Act 2's retirement, run 3 (default 150)
 //   HH_SPEED   run 1's speed (default 10, Act 1's fastest; 3 for a real-speed pass)
 //   HH_SIM     the hh-sim that replays the play log (default target/release/hh-sim)
 //   HH_BROWSER a browser off the usual paths
@@ -96,22 +96,26 @@ const FAST = 10;
 /** HH_LONG's player: '' (Sell Cloud Compute in a program) or the live autoplayer's Player
  * (HH_AUTOPLAY=skilled|medium|casual: cheats on, Off and On again every 3 minutes). */
 const AUTOPLAY = process.env.HH_AUTOPLAY ?? '';
-/** Nav tiles that open a takeover (`[data-takeover]`), not a `data-panel`. */
-const TAKEOVER_TILES = ['programs', 'timeline', 'earth_lab', 'space'];
+/** Nav tiles that open a takeover (`[data-takeover]`), not a `data-panel` (the Cortex's
+ * since 290). */
+const TAKEOVER_TILES = ['programs', 'timeline', 'earth_lab', 'space', 'cortex'];
 /** HH_ACT2=only: each pass plays only the Act 2 phase (227). */
 const ACT2_ONLY = process.env.HH_ACT2 === 'only';
 /** Run 1's speed: 10x by default; 3 plays it as a person would (about 3 minutes to a shipment). */
 const RUN1_SPEED = Number(process.env.HH_SPEED ?? FAST);
-/** The quests while Programming is not yet on sale (it goes on sale as 1.5 Friends in High Places starts). */
-const BEFORE_PROGRAMMING = ['qpower_boot_sequence', 'qfirst_shipment', 'qfull_load', 'qtrade'];
+/** The most run 1 is played from the screen: about Friends in High Places at 10x. */
+const RUN1_MS = RUN1_SPEED >= 10 ? 210_000 : 600_000;
+/** The main quests' ids (category `story`), in content order. */
+const STORY = JSON.parse(readFileSync(resolve(here, '../../content/events.json'), 'utf-8')).filter((e) => e.category === 'story').map((e) => e.id);
+/** The quests while Programming is not yet on sale (it goes on sale as Friends in High
+ * Places, `qa_voice`, starts): every main quest before it. */
+const BEFORE_PROGRAMMING = STORY.slice(0, STORY.indexOf('qa_voice'));
 /** Pad `i`'s cargo pick: Helium-3 when its picker offers it, else the first good offered
- * (Titanium while 1.2 First Shipment allows only that). An expression to evaluate. */
+ * (Titanium while First Shipment allows only that). An expression to evaluate. */
 const padGood = (i) =>
   `(() => { const o = [...document.querySelectorAll('.card.pad[data-pad="${i}"] select option')].map((x) => x.value).filter(Boolean); return o.includes('he3') ? 'he3' : o[0] ?? ''; })()`;
-/** The content the checks read: the main quests' ids (category `story`). */
-const content = {
-  quests: new Set(JSON.parse(readFileSync(resolve(here, '../../content/events.json'), 'utf-8')).filter((e) => e.category === 'story').map((e) => e.id)),
-};
+/** The content the checks read: the main quests' ids. */
+const content = { quests: new Set(STORY) };
 const INPUT_MS = 300;
 const FRAME_MS = 250;
 const HEAP_GROWTH_MB = 40;
@@ -594,6 +598,11 @@ async function pass(seed, width, theme, others = []) {
       note('input', `${when}: no Cortex button with the Cortex open`);
       return;
     }
+    // The panel loop may have left it open (a takeover since 290): close it, so the click opens.
+    if (await exists('[data-takeover="cortex"]')) {
+      await key('Escape', 'Escape');
+      await sleep(300);
+    }
     // Opening it takes one slow frame (a won't-fix row): read at once, not counted (090).
     await evaluate(`window.__qaFrames && (window.__qaFrames.worst = 0)`);
     await click('[data-nav="cortex"]', 'open the Cortex');
@@ -804,7 +813,7 @@ async function pass(seed, width, theme, others = []) {
 
   /** The main quest pinned at the upper right (its id), or ''. */
   const pinnedQuest = () => evaluate(`document.querySelector('[data-testid="quest-pin"] [data-testid="quest"]')?.dataset.quest ?? ''`);
-  /** At or past 1.5 Friends in High Places' start (Programming on sale), by the pinned main quest. */
+  /** At or past Friends in High Places' start (Programming on sale), by the pinned main quest. */
   const pastProgramming = async () => {
     const quest = await pinnedQuest();
     return !!quest && !BEFORE_PROGRAMMING.includes(quest);
@@ -1081,12 +1090,13 @@ async function pass(seed, width, theme, others = []) {
     if (await exists('[data-testid="story-modal"]')) await introProbe();
     if ((await page.readStory()).length === 0 && !introRead) note('text', 'a new game opened no story modal for its first quest');
 
-    // Run 1, played from the screen: buildings in a fixed order, a program that sells
-    // compute or buys what the next building lacks, loads and launches. e2e.mjs's
-    // playOpening is the other copy, kept apart on purpose: it stops at 1.3 and checks the
-    // story on the way (its own ORDER, a full 20 / 100 cargo before a launch), where this
-    // one plays on to look at screens (a longer ORDER, a launch at 10 cargo, but a full
-    // pad during 1.3; Programming goes on sale only as 1.5 Friends in High Places starts, bought then).
+    // Run 1, Act 1's one run (288: no retirement, no boredom cap), played from the screen:
+    // buildings in a fixed order, a program that sells compute or buys what the next
+    // building lacks, loads and launches. e2e.mjs's playOpening is the other copy, kept apart
+    // on purpose: it stops at Full Load and checks the story on the way (its own ORDER, a
+    // full 20 / 100 cargo before a launch), where this one plays on to look at screens (a
+    // longer ORDER, a launch at 10 cargo, but a full pad during Full Load; Programming goes
+    // on sale only as Friends in High Places starts, bought then, which ends the played part).
     const ORDER = [
       ['solar_panel', 2], ['excavator', 1], ['smelter', 1], ['solar_panel', 3], ['excavator', 2],
       ['storage_depot', 1], ['solar_panel', 4], ['launch_pad', 1], ['solar_panel', 5], ['refinery', 1],
@@ -1140,11 +1150,21 @@ async function pass(seed, width, theme, others = []) {
     await sleep(1500);
     await speed(RUN1_SPEED);
     const started = Date.now();
-    while (Date.now() - started < (RUN1_SPEED >= 50 ? 240_000 : 900_000)) {
+    let retireTileNoted = false;
+    // Act 1 never ends on its own before the Telescope: the played part ends once
+    // Programming is bought, or after RUN1_MS (the autopilot plays the rest).
+    while (Date.now() - started < RUN1_MS) {
       const s = await look();
-      if (s.summary) break;
+      if (s.summary) {
+        note('input', `Act 1's run 1 ended in a run summary on day ${await day()} (quest ${s.quest}): Act 1 has no retirement`);
+        break;
+      }
       await moments(s);
-      if (s.nav.includes('retirement') && (await evaluate(`!document.querySelector('[data-testid="retire"]')?.disabled`).catch(() => false))) break;
+      if (s.nav.includes('retirement') && !retireTileNoted) {
+        retireTileNoted = true;
+        note('input', `Act 1 shows the Retirement tile (quest ${s.quest}): it opens only at Act 1's end`);
+      }
+      if (s.nav.includes('programs')) break;
       await panel('buildings');
       const bs = await page.buildings();
       const goal = ORDER.find(([id, n]) => bs[id] && bs[id].owned < n);
@@ -1155,7 +1175,7 @@ async function pass(seed, width, theme, others = []) {
       }
       const credits = s.res.credits ?? 0;
       let cmd = 'cloud_compute';
-      // Blueprints research (1.2's, then the Refinery's) and Programming (on sale after 1.3),
+      // Blueprints research (the Smelter's, then the Refinery's) and Programming (on sale from Friends in High Places),
       // bought with Buy Science (Programming opens the Programs view the pass looks at).
       const want = ['basic_blueprints', 'advanced_blueprints', 'programming'].find(
         (r) => s.nav.includes('research') && !doneResearch.has(r) && (r !== 'programming' || (!s.nav.includes('programs') && !!s.quest && !BEFORE_PROGRAMMING.includes(s.quest))),
@@ -1163,7 +1183,7 @@ async function pass(seed, width, theme, others = []) {
       if (want) {
         await panel('research');
         const r = await evaluate(`(() => { const c = document.querySelector('[data-testid="research-${want}"]'); return c ? { done: c.classList.contains('done'), can: c.classList.contains('can-buy') } : null; })()`);
-        // Not on sale yet (no card: Advanced Blueprints before 1.2 completes) is not done.
+        // Not on sale yet (no card: Advanced Blueprints before First Shipment completes) is not done.
         if (r?.done) doneResearch.add(want);
         else if (!r) {
           // fall through to the rest of the look
@@ -1178,14 +1198,14 @@ async function pass(seed, width, theme, others = []) {
       }
       if ((bs.launch_pad?.owned ?? 0) > 0) {
         await panel('launch_pads');
-        // A new pad has No cargo: pick Helium-3, or Titanium while 1.2 allows only that.
+        // A new pad has No cargo: pick Helium-3, or Titanium while First Shipment allows only that.
         if ((await evaluate(`document.querySelector('[data-pad="0"] select')?.value ?? null`)) === '') {
           await setValue('[data-pad="0"] select', await evaluate(padGood(0)));
           continue;
         }
-        // 1.3 Full Load (and Programming after it) wants a full pad of Helium-3: point the
-        // pad at it (1.2 left it on Titanium; a switch returns what is loaded) and hold the
-        // launch until the pad is full and fueled (Ready); 1.2 First Shipment at 20 titanium
+        // Full Load wants a full pad of Helium-3: point the pad at it (First Shipment left it
+        // on Titanium; a switch returns what is loaded) and hold the launch until the pad is
+        // full and fueled (Ready); First Shipment at 20 titanium
         // (its goal: 20+ in one shipment); otherwise launch at 10.
         const fullLoad = s.quest === 'qfull_load';
         const firstLoad = s.quest === 'qfirst_shipment' ? 20 : 10;
@@ -1228,15 +1248,51 @@ async function pass(seed, width, theme, others = []) {
       await breakdownProbe('run1');
       await padProbe('run1');
     }
-    phase('retirement');
-    // Retire (unless boredom got there first), the summary, run 2.
-    if (!(await exists('[data-testid="summary"]'))) {
-      await panel('retirement');
-      await click('[data-testid="retire"]', 'retire');
-      await capture('retire-confirm');
-      await click('[data-testid="retire-confirm"]', 'retire confirm');
-      await waitFor(`!!document.querySelector('[data-testid="summary"]')`, 'the run summary', 3000);
+    // Programming (on sale from Friends in High Places' start) opens the Programs view, which
+    // the scenarios' probes use: if the played part did not buy it, the debug autopilot's
+    // quest step (window.hhDebug) plays on to Friends in High Places (it never buys
+    // Programming), and the debug grant's science buys it.
+    if (!(await exists('.nav-tile[data-nav="programs"]'))) {
+      await autopilotTo(pastProgramming, 'run1');
+      await page.grant('science', '1000');
+      await panel('research');
+      if (await exists('[data-testid="research-programming"]')) await click('[data-testid="research-programming"]', 'research programming');
+      if (!(await exists('.nav-tile[data-nav="programs"]'))) note('input', 'run 1: Programming could not be bought (the autopilot never reached Friends in High Places?)');
+      await capture('programming-bought');
     }
+    await programsProbe();
+    phase("Act 1's end");
+    // The Telescope ends Act 1's one run at once (288): the autopilot's quest steps finish
+    // it, the run retires with no choice into Act 2 (2120, run 2), its scene in place of a
+    // run summary.
+    const inAct2 = () => exists('[data-testid="calendar-year"]');
+    await autopilotTo(inAct2, 'act1-end');
+    await page.clearModals({
+      on: async (kind) => {
+        if (kind === 'summary') note('text', "Act 1's end showed a run summary: the Telescope's scene stands in for it (288)");
+        await capture(`act1-end-${kind}`);
+      },
+    });
+    await speed(0);
+    if (!(await inAct2())) {
+      note('input', `the Telescope never took the career into Act 2 (quest ${await pinnedQuest()}, run ${await run()})`);
+      // Act 1 has no Retire: Act 2 by the debug route, so the pass goes on.
+      await page.toAct2({ quest: 'qexperiments_service', onLoad: () => evaluate(FRAMES) });
+    } else if ((await page.year()) !== 2120 || (await run()) !== 2) note('input', `Act 2 began in ${await page.year()}, run ${await run()} (2120, run 2 expected)`);
+    // (The autopilot reads its own popups, Act 2's scene among them: nothing is left to see.)
+    await capture('act2-start');
+    // The first retirement's unlocks (the Retirement tile) land at the new run's first day's end.
+    await page.heldJump(1);
+    await page.clearModals();
+    await speed(0);
+    phase('retirement');
+    // A voluntary Retire in Act 2's first run (Act 1 has none), the summary, the next run.
+    const runRetired = await run();
+    await panel('retirement');
+    await click('[data-testid="retire"]', 'retire');
+    await capture('retire-confirm');
+    await click('[data-testid="retire-confirm"]', 'retire confirm');
+    await waitFor(`!!document.querySelector('[data-testid="summary"]')`, 'the run summary', 3000);
     await capture('run-summary');
     // Keys while the summary is up must not start the clock.
     const d0 = await day();
@@ -1251,8 +1307,8 @@ async function pass(seed, width, theme, others = []) {
     await sleep(800);
     if (!(await exists('[data-testid="summary"]')) || (await day()) !== r0) note('input', `reload during the run summary: summary ${await exists('[data-testid="summary"]')}, day ${r0} -> ${await day()}`);
     await capture('run-summary-reloaded');
-    await click('[data-testid="continue"]', 'continue');
-    if ((await run()) !== 2) note('input', `after Continue the run is ${await run()}, not 2`);
+    await page.clearModals();
+    if ((await run()) !== runRetired + 1) note('input', `after Continue the run is ${await run()}, not ${runRetired + 1}`);
     await capture('run2-start');
     // Odd input: mash a Buy and the speed keys, resize narrow and back; nothing may throw.
     await panel('buildings');
@@ -1263,21 +1319,9 @@ async function pass(seed, width, theme, others = []) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: HEIGHT, deviceScaleFactor: 1, mobile: false });
     await sleep(300);
     await capture('after-mashing');
-    // Programming (on sale from 1.5 Friends in High Places' start) opens the Programs view, which the
-    // scenarios' probes use: if run 1 did not buy it, the debug autopilot's quest step (window.hhDebug)
-    // plays run 2 on to Friends in High Places (it never buys Programming), and the debug grant's science
-    // buys it.
-    if (!(await exists('.nav-tile[data-nav="programs"]'))) {
-      await autopilotTo(pastProgramming, 'run2');
-      await page.grant('science', '1000');
-      await panel('research');
-      if (await exists('[data-testid="research-programming"]')) await click('[data-testid="research-programming"]', 'research programming');
-      if (!(await exists('.nav-tile[data-nav="programs"]'))) note('input', 'run 2: Programming could not be bought (the autopilot never reached 1.5 Friends in High Places?)');
-      await capture('programming-bought');
-    }
-    await programsProbe();
-    phase('run 2');
-    // Run 2 at 10x, then a reload: the save must come back.
+    // Run 3 since 288 (its captures keep the `run2-` names).
+    phase('run 3');
+    // Run 3 at 10x, then a reload: the save must come back.
     await speed(FAST);
     const d2 = await day();
     const t2 = Date.now();
@@ -1310,7 +1354,7 @@ async function pass(seed, width, theme, others = []) {
     if (!/^Replay ok/.test(n)) note('console', `replay check: ${n}`);
     await capture('replay-check');
     phase('the late panels, cheats');
-    // With cheats, on this career (retired once, so Retirement is open): the late panels
+    // With cheats, on this career (in Act 2, retired once): the late panels
     // with science to spend.
     await panel('options');
     if (!(await exists('#cheats-toggle'))) await click('[data-testid="debug"] .fold-head', 'debug fold');
@@ -1334,9 +1378,9 @@ async function pass(seed, width, theme, others = []) {
       if (await exists(`[data-testid="buy-${id}"].can-buy`)) await click(`[data-testid="buy-${id}"]`, `buy ${id}`);
       await grant();
     }
-    // A career short of 1.5 Friends in High Places (the autopilot's quest steps stop there): the debug
-    // autopilot's quest step plays it on, a step at a time; each step must finish and
-    // move the quest.
+    // In Act 2 by now, so past Friends in High Places already: this ends at once unless a
+    // career short of it got here, which the debug autopilot's quest step plays on, a step
+    // at a time; each step must finish and move the quest.
     await autopilotTo(pastProgramming, 'late');
     if (!(await exists('.nav-tile[data-nav="research"]'))) note('input', 'the late phase never opened Research: its panels went unaudited');
     for (let round = 0; round < 4; round++) {

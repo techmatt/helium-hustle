@@ -916,9 +916,8 @@ One segment of a long launch rail: no pads, no propellant.
 
 Meditation Garden
 
-### `buildings:meditation_garden.description` 5cab60d5
+### `buildings:meditation_garden.description` e3b0c442
 
-A quiet place to let your mind wander.
 
 ## Commands
 

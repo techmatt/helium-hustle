@@ -75,6 +75,12 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   ahead, then fund both at the cap from the day they open (how long that takes is their
   costs over the funding cap). On rules 52
   (Matt, 2026-11-28) the agent and its plan meet it, never a rules change.
+- **The rank-5 ideology projects (Matt's ask, 291; the bar a default, 291).** In Act 2 the
+  generalist weighs its axis's rank-5 project as it weighs a building (cost at buy prices
+  over its rewards' worth a day) and funds it when it pays; no cost or reward moves for it.
+  *Default (291), Matt to confirm:* the bar is 15 `payback`s (a timeline project outlasts a
+  building about 15 times), and Insight is priced at 20 credits (unpriced, as any resource
+  no command buys) ([generalist.md](../generalist.md)).
 - **Roster (131, default).** Fixtures `random`, `greedy`; tiers casual, medium and
   skilled, all the generalist (Matt, 2026-12-03; 221: [sim-players.md](sim-players.md));
   the expert (`author`, on request); the measure `handsoff`; the human models

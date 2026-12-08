@@ -58,6 +58,9 @@ collect --timelines 4 --knobs ships=4`, no fortune, the win-rate table at `ratio
 4107-4118 (281: the same read after the diff review's fixes and the strength rescale, the final
 one), 4119-4124 (282: `timelines --timelines 3`, the skilled generalist and `--spec handsoff`,
 when the achievements grid's entries are earned), 4125-4132 (283: `timelines --timelines 2
---player medium --ideology nationalist|humanist`, main vs revision 100, timeline 2's fleet).
+--player medium --ideology nationalist|humanist`, main vs revision 100, timeline 2's fleet),
+4133-4136 (291: `timelines --timelines 3 --player skilled --ideology AXIS`, main's generalist
+vs the one that funds its axis's rank-5 project; 4133 then debugged on), 4137-4140 (291's
+final read: the same, on the finished generalist).
 
-Next free: 4133
+Next free: 4141

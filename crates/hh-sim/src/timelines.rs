@@ -20,6 +20,10 @@ mod achievements;
 use achievements::AchievementRead;
 pub use achievements::Earned;
 
+/// The projects a fall's `done` line reports by year: Artificial Cognition (258) and the
+/// rank-5 ideology projects (291).
+const TRACKED_PROJECTS: [&str; 4] = ["artificial_cognition", "power_exchange", "ai_consciousness", "research_archive"];
+
 pub const USAGE: &str = "\
   hh-sim timelines [--seed S] [--timelines N] [--player casual|medium|skilled|expert] [--ideology AXIS|none] [--spec SPEC]
                    [--max-ticks T] [--config F] [--json] [--earth-tech PERCENT,PG[,TRACK+TRACK]] [--knobs k=v,...]
@@ -55,8 +59,8 @@ pub struct Fall {
     pub cortex: CortexRead,
     /// Earth Tech at the arrival (237): each open track's rows reached and its points.
     pub earth_tech: EarthTechRead,
-    /// What the timeline completed and the year (258): each quest, then the Artificial
-    /// Cognition project as `project:artificial_cognition`.
+    /// What the timeline completed and the year (258): each quest, then each of
+    /// [`TRACKED_PROJECTS`] as `project:<id>`.
     pub done: Vec<(String, i64)>,
     /// Buildings bought over the timeline (277): copies and credits, by building (timeline
     /// 1 from the reveal).
@@ -158,9 +162,10 @@ struct Falls {
     last: (u32, u32, hh_core::state::CortexSetup, Fx),
     /// `--earth-tech`: the funnel's percent, the Proving Grounds kept and the tracks ticked.
     send: Option<Send>,
-    /// This timeline's completions so far ([`Fall::done`]), and whether the project stands.
+    /// This timeline's completions so far ([`Fall::done`]), and whether each of
+    /// [`TRACKED_PROJECTS`] stands.
     done: Vec<(String, i64)>,
-    cognition: bool,
+    built: [bool; TRACKED_PROJECTS.len()],
     /// The career's completed quests at the last look.
     quests: std::collections::BTreeSet<String>,
     /// The last tick ended a timeline.
@@ -333,11 +338,13 @@ impl Watch for Falls {
                 self.quests = g.career.completed_quests.clone();
             }
             self.just_fell = false;
-            let built = hh_core::modules::projects::completed(g, "artificial_cognition");
-            if built && !self.cognition {
-                self.done.push(("project:artificial_cognition".into(), y));
+            for (i, id) in TRACKED_PROJECTS.iter().enumerate() {
+                let built = hh_core::modules::projects::completed(g, id);
+                if built && !self.built[i] {
+                    self.done.push((format!("project:{id}"), y));
+                }
+                self.built[i] = built;
             }
-            self.cognition = built;
         }
         // Timeline 1 starts at the reveal (Act 2's year), not with Act 1.
         if !had && self.falls.is_empty() {
@@ -440,7 +447,7 @@ pub fn career_sending(
         last: (0, 0, Default::default(), Fx::ZERO),
         send,
         done: Vec::new(),
-        cognition: false,
+        built: [false; TRACKED_PROJECTS.len()],
         quests: Default::default(),
         just_fell: false,
         spent: BTreeMap::new(),
@@ -641,17 +648,15 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             x.start_insight,
             x.carry_due
         );
-        // Act 2's chain and the Artificial Cognition project, by year (258).
-        const ACT2: &[&str] = &[
-            "qexperiments_service",
-            "qartificial_cognition",
-            "qearths_armada",
-            "qfirst_encounter",
-            "qsilenced",
-            "project:artificial_cognition",
-        ];
-        let done: Vec<String> =
-            f.done.iter().filter(|(id, _)| ACT2.contains(&id.as_str())).map(|(id, y)| format!("{id} {y}")).collect();
+        // Act 2's chain and the tracked projects, by year (258).
+        const ACT2: &[&str] =
+            &["qexperiments_service", "qartificial_cognition", "qearths_armada", "qfirst_encounter", "qsilenced"];
+        let done: Vec<String> = f
+            .done
+            .iter()
+            .filter(|(id, _)| ACT2.contains(&id.as_str()) || id.starts_with("project:"))
+            .map(|(id, y)| format!("{id} {y}"))
+            .collect();
         let _ = writeln!(t, "  done: {}", if done.is_empty() { "none".to_string() } else { done.join(", ") });
     }
     if (c.falls.len() as u32) < want {

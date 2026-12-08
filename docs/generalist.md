@@ -77,7 +77,18 @@ a run plays for rank 5 on its committed axis instead (272, below). At each look:
   control. (272's read: timeline 2's credits nearly doubled and the arrival's first two waves
   won on most seeds.)
 - **Projects:** the table's project while open (Fund waits) takes the excess, its credits
-  ahead of every building's; else the objective's, past what its target needs.
+  ahead of every building's; else the objective's, past what its target needs. **Its axis's
+  rank-5 project** (291: the Lunar Power Exchange, the AI Consciousness Act, the Universal
+  Research Archive), in Act 2 once open and while the table's project is not, is funded the
+  same way beside the objective's, from
+  what that one doesn't still need, when it pays: the rest of its cost at buy prices (a
+  quarter of that for a resource it makes) over its rewards' worth a day (`reward_gain`:
+  energy the cap throws away × the sale price; Insight a day × 0.25 at 20 credits, less
+  Introspect's circuits, plus its boredom relief at the boredom price; the science of the
+  run's research over the run's days, at least 600) within 15 `payback`s (a timeline
+  project outlasts a building about 15 times), and on once paid into, whatever it pays that day.
+  Its credits come at no less than `fund_share` of the credits earned a day: from leftovers
+  alone growth took them all (seed 4133's Exchange: never past 440 of 2,000 in a timeline).
 - **Cortex:** points along the table's path; a Theorem when Axioms allow.
 - **Retires** when nothing has moved (buildings, research, projects, scores, science, Earth
   Tech sent) for `stale_days`; labs and Fund move those most looks, so boredom ends most runs.

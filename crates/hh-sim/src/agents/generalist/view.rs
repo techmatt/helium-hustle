@@ -526,6 +526,57 @@ pub(super) fn dream_relief(id: &str) -> Fx {
     })
 }
 
+/// Steps a day command `id` runs now, read off the day's rate of what it makes over what a
+/// step makes (291; its yield's multipliers count as more steps, so its costs read high).
+pub(super) fn steps_a_day(v: &View, id: &str) -> Fx {
+    content().command(id).and_then(|c| c.produces.iter().find(|(_, n)| **n > Fx::ZERO)).map_or(Fx::ZERO, |(r, n)| {
+        v.resources.iter().find(|x| x.id == *r).map_or(Fx::ZERO, |x| x.per_day.max(Fx::ZERO)) / *n
+    })
+}
+
+/// Credits a day one project reward is worth now (291: the rank-5 ideology projects), each
+/// kind as the rest of the generalist prices it; kinds it can't price are worth nothing.
+/// - `sell_excess`: what the cap throws away a day, at the reward's price.
+/// - Insight yield ×m: the Insight made a day × (m − 1), at [`INSIGHT_VALUE`].
+/// - A command's extra costs, and a change to its boredom: its steps a day at buy prices and
+///   at [`boredom_price`].
+/// - `keep_research`: the science of the research done this run, priced as a cost's science
+///   is (a share of its buy price once a lab makes it), over the
+///   run's days so far (at least [`RUN_DAYS_FLOOR`]): what each later run would re-buy.
+pub(super) fn reward_gain(v: &View, reward: &ProjectReward) -> Fx {
+    let per_day = |res: &str| v.resources.iter().find(|x| x.id == res);
+    match reward {
+        ProjectReward::SellExcess { resource, credits } => {
+            per_day(resource).map_or(Fx::ZERO, |x| x.overflow * *credits)
+        }
+        ProjectReward::Modifier { key, value } if key == hh_core::modules::cortex::YIELD_KEY => {
+            per_day("insight").map_or(Fx::ZERO, |x| x.per_day.max(Fx::ZERO))
+                * (*value - Fx::ONE)
+                * Fx::from_int(INSIGHT_VALUE)
+        }
+        ProjectReward::CommandCosts { command, costs } => {
+            let step = costs.iter().fold(Fx::ZERO, |a, (r, n)| a + *n * unit_price(r));
+            -(steps_a_day(v, command) * step)
+        }
+        ProjectReward::BoredomModifiers { command_boredom, .. } => {
+            let price = boredom_price(v);
+            command_boredom.iter().fold(Fx::ZERO, |a, (c, x)| a - steps_a_day(v, c) * *x * price)
+        }
+        ProjectReward::KeepResearch => {
+            // Science priced as the project's own science cost is ([`Generalist::worth`]'s
+            // way: a share of its buy price once a lab makes it).
+            let science = v.research.iter().filter(|r| r.done).fold(Fx::ZERO, |a, r| a + r.cost);
+            let price = if owns_maker(v, "science") {
+                unit_price("science").mul_int(MADE_SHARE) / Fx::from_int(100)
+            } else {
+                unit_price("science")
+            };
+            science * price / Fx::from_int((v.day as i64).max(RUN_DAYS_FLOOR))
+        }
+        _ => Fx::ZERO,
+    }
+}
+
 /// A credit command's step in credits: its credits, less its costs but energy at their buy
 /// prices, less the boredom it adds at `price` a point ([`boredom_price`], 277).
 pub(super) fn step_worth(v: &View, c: &hh_core::content::Command, price: Fx) -> Fx {

@@ -15,12 +15,16 @@ The played width and the theme cycle over seeds: 11 at 1280 light, 12 at 1920 li
 1920 dark, so the mouse and key probes meet both widths and each width meets both themes.
 Per pass:
 
-- **Run 1:** a first visit, a new game on the seed (its story modal probed under real keys
-  and mouse), run 1 at 3x then 10x played from the right column's program with every panel,
-  retirement and the summary. Programming is bought in run 1 with Buy Science if run 1
-  reaches 1.6 Friends in High Places, else in run 2 once the debug autopilot's quest step (`window.hhDebug`) reaches it;
-  then the Programs view and the right column's program edited.
-- **Run 2** at 10x, a reload, the replay check, the play log replayed by `hh-sim playlog` (a
+- **Run 1, Act 1's one run (288):** a first visit, a new game on the seed (its story modal
+  probed under real keys and mouse), run 1 at 3x then 10x played from the right column's
+  program with every panel, to Friends in High Places (`qa_voice`), where Programming is
+  bought with Buy Science (else the debug autopilot's quest step, `window.hhDebug`, plays on
+  to it and a grant buys it); then the Programs view and the right column's program edited.
+  A Retirement tile or a run summary in Act 1 is a finding.
+- **Act 1's end:** the autopilot's quest steps finish the Telescope, which retires the run at
+  once into Act 2 (2120, run 2, no run summary); then a Retire in Act 2's first run, the
+  summary (keys and a reload under it), the next run.
+- **That run** at 10x, a reload, the replay check, the play log replayed by `hh-sim playlog` (a
   release build, or `HH_SIM`: a fresh worktree has none, so build it first; rebuild it after
   a content edit), and on the first pass only a second tab and site data blocked.
 - **The live autoplayer** (165, ~20 s): cheats on, every toolbar option taken, On at 10x, a
@@ -52,7 +56,7 @@ Per pass:
   Activity's unread count, an Events popup; `everything`: the takeovers, a program in every
   text-grammar form, project funding steps under a held +; `speculator_crowd`: one good a
   pad, 10-day jumps to the first burst, its line, the card, tracker and pools against
-  Launch Pads' Markets, ~15 s). A career short of 1.5 is played
+  Launch Pads' Markets, ~15 s). A career short of Friends in High Places is played
   on by the autopilot's quest step; after the scenarios its *end* (`window.hhDebug`) plays
   on until 2.3 Earth's Armada (~30 s; the autopilot's fleets don't reach its strength, so it
   is stopped there: `ended: "wall"`) and every later-act panel is audited. The late panels again in the other theme; every
@@ -72,9 +76,9 @@ HH_LONG=12 HH_AUTOPLAY=skilled HH_WIDTHS=1280 npm run qa   # the autoplayer's lo
 
 Progress lines carry the pass's elapsed time (m:ss) at each quest and phase; its summary
 line, the time spent in captures (at the played width and at the others). Where a pass's
-time goes: run 1 ~2:55, run 2 and the late panels ~0:50, the debug scenarios ~1:30,
-*Everything* with the second tab and blocked storage ~1:00, every card ~0:20; inside
-those, captures take ~30 s at the played width and ~45 s at the other.
+time goes (291, one width, on a loaded box: 8:14 in all): run 1 to Act 1's end ~3:55,
+Act 2's retirement, run 3, the late panels and Act 2 ~2:15, the debug scenarios ~1:30,
+*Everything* ~0:20, every card ~0:15; inside those, captures took 63 s at the one width.
 Switch the theme with the page's `setTheme` (`theme.ts`): setting `<html>`'s `data-theme`
 alone recolors the page but leaves the saved choice and the Options toggle behind.
 

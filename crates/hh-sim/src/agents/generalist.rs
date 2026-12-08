@@ -69,7 +69,7 @@
 
 use std::collections::BTreeMap;
 
-use hh_core::content::{content, BuildingEffect, Condition};
+use hh_core::content::{content, BuildingEffect, Condition, ProjectReward};
 use hh_core::modules::shipments::MASS_DRIVER;
 use hh_core::state::Entry;
 use hh_core::view::BuildingView;
@@ -141,6 +141,18 @@ const MAX_SEND: i64 = 200;
 /// The rank on the committed axis an Act 2 run plays for when the main quest asks nothing
 /// it can work on (strategy, 272: a Nationalist rank raises Earth concern a day).
 const ACT2_RANK: i64 = 5;
+/// Credits an Insight is worth to the rank-5 project test (strategy, 291): unpriced, as
+/// a resource no command buys is ([`UNPRICED`]).
+const INSIGHT_VALUE: i64 = UNPRICED;
+/// The fewest run days `keep_research`'s worth is spread over (strategy, 291): early in a
+/// run, the research done so far over a few days would read as a fortune a day; about half
+/// an Act 2 run (1,000-1,500 days in the reads).
+const RUN_DAYS_FLOOR: i64 = 600;
+/// A timeline project's payback bar, in buildings' `payback`s (strategy, 291): a building
+/// lasts its run (about 1,000-1,500 days in the reads) and must pay back in 100 days, about a
+/// twelfth of that; a timeline project lasts the timeline's runs (10-11 runs, 12,000-18,000
+/// days), so the same share is about 15 times the days.
+const LASTING_PAYBACK: i64 = 15;
 /// Days of a maker's upkeep counted in its price when makers of one resource are compared
 /// (strategy, 277).
 const UPKEEP_DAYS: i64 = 100;
@@ -194,6 +206,8 @@ pub struct Generalist {
     aim: Aim,
     gap: u64,
     note: String,
+    /// The rank-5 project funded this look, if any ("; funding ..."), after the note.
+    side_note: String,
     /// What the pads sell each good for, a unit (the config's base values, read once).
     prices: BTreeMap<String, Fx>,
     /// The Mass Driver's numbers (271; the shipments config, read once): cargo a segment
@@ -234,6 +248,7 @@ impl Generalist {
             aim: Aim::Free,
             gap: 1,
             note: String::new(),
+            side_note: String::new(),
             prices: BTreeMap::new(),
             driver: Driver::default(),
         }
@@ -608,10 +623,54 @@ impl Generalist {
         None
     }
 
+    /// Its axis's rank-5 project (291), when it pays: in Act 2, open and not done, the
+    /// rest of its cost at buy prices ([`Self::worth`]'s way) over what its rewards are worth
+    /// a day ([`reward_gain`]) within [`LASTING_PAYBACK`] `payback`s, the bit of everything's
+    /// bar for a building stretched to a timeline's life. With the days it would take, for
+    /// the note.
+    fn rank_project(&self, v: &View) -> Option<(&'static str, i64)> {
+        v.earth_tech.as_ref()?;
+        let p = content()
+            .projects
+            .iter()
+            .find(|p| matches!(&p.unlock, Condition::IdeologyRank { axis, .. } if axis == self.axis))?;
+        let x = v.projects.iter().find(|x| x.id == p.id && x.unlocked && !x.completed)?;
+        let gain = p.rewards.iter().fold(Fx::ZERO, |a, r| a + reward_gain(v, r));
+        // Once paid into, it stays funded while its rewards are worth anything: the gains
+        // read off one day (a full store's overflow, a day's Insight) come and go.
+        let started = x.progress.values().any(|n| *n > Fx::ZERO);
+        if gain <= Fx::ZERO {
+            return started.then_some((p.id.as_str(), i64::MAX));
+        }
+        let left = x.costs.iter().fold(Fx::ZERO, |a, (r, n)| {
+            let rest = (*n - x.progress.get(r).copied().unwrap_or(Fx::ZERO)).max(Fx::ZERO);
+            a + match r.as_str() {
+                "credits" => rest,
+                _ if owns_maker(v, r) => (rest * unit_price(r)).mul_int(MADE_SHARE) / Fx::from_int(100),
+                _ => rest * unit_price(r),
+            }
+        });
+        let days = super::ceil_int(left / gain);
+        (started || days <= self.payback as i64 * LASTING_PAYBACK).then_some((p.id.as_str(), days))
+    }
+
     /// Funds the objective's project from what is past the target's needs: a share of the
-    /// excess each day over the next gap.
-    fn fund_project(&self, p: &mut Player, aim: &Aim, target: Option<&str>) {
+    /// excess each day over the next gap. Its axis's rank-5 project, when it pays
+    /// ([`Self::rank_project`]), is funded the same way beside it, from what the objective's
+    /// project doesn't still need.
+    fn fund_project(&mut self, p: &mut Player, aim: &Aim, target: Option<&str>) {
+        let side_days = self.rank_project(p.view());
+        let side = side_days.map(|s| s.0);
+        let mut side_funded = false;
         let v = p.view();
+        // What the objective's project still needs: the rank-5 one waits for those.
+        let objective_needs: Vec<&String> = v
+            .projects
+            .iter()
+            .filter(|x| x.unlocked && !x.completed && matches!(aim, Aim::Project(id) if id == x.id))
+            .flat_map(|x| x.costs.iter().filter(|(r, n)| x.progress.get(*r).copied().unwrap_or(Fx::ZERO) < **n))
+            .map(|(r, _)| r)
+            .collect();
         let mut want: BTreeMap<String, Fx> =
             target.and_then(|t| v.building(t)).map(|b| b.cost.clone()).unwrap_or_default();
         // The table's project, while open, comes first: the objective's waits for it.
@@ -632,7 +691,9 @@ impl Generalist {
                 Some(id) => id == x.id,
                 None => matches!(aim, Aim::Project(id) if id == x.id),
             };
+            let side = first.is_none() && side == Some(x.id);
             for (res, need) in &x.costs {
+                let ours = ours || (side && !objective_needs.contains(&res));
                 let paid = x.progress.get(res).copied().unwrap_or(Fx::ZERO);
                 let most = x.max_rates.get(res).copied().unwrap_or(Fx::ZERO);
                 let mut hold = want.get(res).copied().unwrap_or(Fx::ZERO);
@@ -646,16 +707,31 @@ impl Generalist {
                     hold = hold.max(science_hold);
                 }
                 let excess = amount(v, res) - hold;
-                let rate = if ours && paid < *need && excess > Fx::ZERO {
+                let mut rate = if ours && paid < *need && excess > Fx::ZERO {
                     (excess / Fx::from_int(self.gap.max(1) as i64)).min(most)
                 } else {
                     Fx::ZERO
                 };
+                // The rank-5 project's credits: at least `fund_share` of the credits earned a
+                // day, as Fund takes its share of the steps (from what is left over alone,
+                // growth spent every credit first: 4133's Power Exchange never got more than 440
+                // of its 2,000 credits in a timeline).
+                if side && ours && res == "credits" && paid < *need && amount(v, res) > Fx::ZERO {
+                    let share = (self.income.rate * Fx::from_int(self.fund_share) / Fx::from_int(100)).max(Fx::ZERO);
+                    rate = rate.max(share).min(most);
+                }
+                side_funded |= side && rate > Fx::ZERO;
                 if x.rates.get(res).copied().unwrap_or(Fx::ZERO) != rate {
                     acts.push(Action::SetProjectRate { project: x.id.to_string(), resource: res.clone(), rate });
                 }
             }
         }
+        self.side_note = match side_days {
+            // i64::MAX days: paid into, worth nothing today (no excess energy to sell).
+            Some((id, i64::MAX)) if side_funded => format!("; funding {id} (paid into)"),
+            Some((id, days)) if side_funded => format!("; funding {id} (pays back in {days} days)"),
+            _ => String::new(),
+        };
         for a in acts {
             let _ = p.apply(&a);
         }
@@ -1116,6 +1192,6 @@ impl Agent for Generalist {
     }
 
     fn note(&self) -> String {
-        self.note.clone()
+        format!("{}{}", self.note, self.side_note)
     }
 }
