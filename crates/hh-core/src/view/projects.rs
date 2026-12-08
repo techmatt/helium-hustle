@@ -45,6 +45,8 @@ pub struct ProjectView {
     pub fund_text: Shown<Option<String>>,
     /// What it gives, one line per reward.
     pub reward_text: Shown<Vec<String>>,
+    /// What it gives, as effect lines (289, `effects::project`): the card's.
+    pub effects: Shown<Vec<super::effects::EffectGroup>>,
 }
 
 /// `skip`: the sim players' view (`view::Shown`), without the texts no sim player reads
@@ -84,6 +86,7 @@ pub(super) fn projects(r: &Rules, g: &GameState, skip: bool) -> Vec<ProjectView>
                 _ => None,
             }),
             reward_text: Shown::new(skip, "reward_text", || reward_text(p)),
+            effects: Shown::new(skip, "effects", || super::effects::project(p)),
         })
         .collect()
 }

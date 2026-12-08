@@ -1368,7 +1368,8 @@ async function readability(grant) {
 async function freshGame() {
   await load(url);
   check((await day()) < 5 && (await run()) === 1, `a fresh game loads: day ${await day()}, run ${await run()}`);
-  check(!(await exists('[data-testid="cheats"]')), 'cheats are off by default');
+  // On by default for now (Matt, 289): their toolbar shows in the status bar.
+  check(await exists('.status > .autoplay'), 'cheats are on by default');
   check(!(await navVisible('retirement')) && !(await navVisible('launch_pads')), 'gated nav tiles start hidden');
   check(/1\.1 — First Light/.test(await evaluate(`document.querySelector('[data-testid="quest"]')?.textContent ?? ''`)), 'the first quest shows');
   const cards = await evaluate(`[...document.querySelectorAll('.card.building')].map((c) => c.dataset.id).sort().join(',')`);
@@ -1517,7 +1518,8 @@ async function everyPanel() {
   // (Friends in High Places too): the scenario opens them (and Retirement) instead of playing that far.
   await speed(0);
   await debugMenu();
-  await click('#cheats-toggle');
+  // On by default for now (289): switched on only if off.
+  if (!(await exists('[data-testid="cheats"]'))) await click('#cheats-toggle');
   check(await exists('[data-testid="cheats"]'), 'the cheats section opens');
   await setValue('#scenario', 'late_unlocks');
   await click('#start-scenario');

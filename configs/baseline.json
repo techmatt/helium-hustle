@@ -186,7 +186,7 @@
         "rationalist_active_per_rank": "0.025",
         "rows": 12,
         "track_total": "100000",
-        "row_exponent": "2"
+        "row_exponent": "1"
       }
     },
     "scouts": {

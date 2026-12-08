@@ -10,10 +10,11 @@
 
 import { Fragment } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import type { CortexEffectView, CortexNodeKind, CortexView } from '../engine';
+import type { CortexEffectView, CortexNodeKind, CortexView, EffectGroup } from '../engine';
 import { held } from '../format';
 import { act, store, type Store } from '../store';
 import { panelText } from './common';
+import { EffectGroups } from './effectLines';
 import type { Takeover } from './Takeover';
 import { LOOP, SECTOR_DEFS, type Spec } from './cortexLayout';
 import { CSS } from './cortexCss';
@@ -78,7 +79,7 @@ const GLYPHS: Record<string, string> = {
 // come from the engine's view (`View.cortex`, content/cortex.json) ----
 type Kind = CortexNodeKind;
 /** `name` is the engine's: a real name when `named`, else the effect text. */
-type Part = { name: string; named: boolean; text: string; glyph: string };
+type Part = { name: string; named: boolean; text: string; lines: EffectGroup[]; glyph: string };
 type Node = {
   id: string;
   sector: string;
@@ -86,6 +87,8 @@ type Node = {
   name: string;
   named: boolean;
   text: string;
+  /** Its effect as effect lines (289: the engine's, one rank's). */
+  lines: EffectGroup[];
   glyph: string;
   /** Its place in the sector's shape, for the tooltip. */
   role: string;
@@ -116,6 +119,7 @@ const sectorIndex = (id: string) => SECTORS.findIndex((s) => s.id === id);
 const sectorOf = (id: string) => SECTORS[sectorIndex(id)];
 const nextSector = (id: string) => SECTORS[(sectorIndex(id) + 1) % SECTORS.length];
 const effectText = (e: CortexEffectView | null) => e?.text ?? 'No effect yet';
+const effectLines = (e: CortexEffectView | null): EffectGroup[] => e?.lines ?? [];
 
 type Theorem = { id: string; name: string; text: string; branches: string[]; cost: number };
 
@@ -141,13 +145,14 @@ function layout(cx: CortexView): void {
       name: v.name,
       named: v.named,
       text: effectText(v.effect),
+      lines: effectLines(v.effect),
       glyph: d.sp.g,
       role: d.sp.role,
       ranks: v.ranks,
       req: v.req,
       all: v.all || undefined,
       ring: d.sp.ring,
-      parts: v.parts.length ? v.parts.map((p, k) => ({ name: p.name, named: p.named, text: effectText(p.effect), glyph: d.sp.pg?.[k] ?? 'axiom' })) : undefined,
+      parts: v.parts.length ? v.parts.map((p, k) => ({ name: p.name, named: p.named, text: effectText(p.effect), lines: effectLines(p.effect), glyph: d.sp.pg?.[k] ?? 'axiom' })) : undefined,
       beat: v.beat ?? undefined,
       x,
       y,
@@ -161,7 +166,7 @@ function layout(cx: CortexView): void {
     if (!na || !nb) continue;
     const r = (Math.hypot(na.x, na.y) + Math.hypot(nb.x, nb.y)) / 2;
     const [x, y] = at(r, center(sectorIndex(v.sector)) + SPAN / 2);
-    placed.push({ id: v.id, sector: v.sector, kind: 'bridge', name: v.name, named: v.named, text: effectText(v.effect), glyph: 'bridge', role: 'bridge', ranks: 1, req: v.req, all: true, x, y, size: NODE_R + 1 });
+    placed.push({ id: v.id, sector: v.sector, kind: 'bridge', name: v.name, named: v.named, text: effectText(v.effect), lines: effectLines(v.effect), glyph: 'bridge', role: 'bridge', ranks: 1, req: v.req, all: true, x, y, size: NODE_R + 1 });
   }
   NODES = placed;
   BY_ID = new Map(NODES.map((n) => [n.id, n]));
@@ -1057,7 +1062,10 @@ function Tip({ n, part, st, tpFree, refusal }: { n: Node; part: number | null; s
           Rank {rank(n.id)} of {n.ranks}
         </div>
       )}
-      {(pp ? pp.named : n.named) && <div class="cx-tip-text">{pp ? pp.text : n.text}</div>}
+      {/* What one rank does, as effect lines (289): the engine's, the cards' style. */}
+      <div class="cx-tip-text">
+        <EffectGroups v={store.view} groups={pp ? pp.lines : n.lines} />
+      </div>
       <div class="cx-tip-cost">Cost: {cost}</div>
       {pendLine && (
         <div class={`cx-tip-pend cx-tip-pend-${pend}`} data-testid="cortex-tip-pending">

@@ -4,19 +4,8 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
 The story side (quest text, Story cards, the right panel, popups, quest pictures) is
 [story-ui.md](story-ui.md); art direction and reference looks, [art.md](art.md).
 
-- **Building lines (2026-11-25).** No building description by default: the stat lines say
-  it. A building gets a line only for a mechanic worth pointing out that its stat lines don't
-  show; rising cost is never one. *Default (093):* only the Arbitrage Engine and the Microwave
-  Receiver have one. An empty `description` shows no line.
-- **Building card values (Matt, 2026-11-28; 145).** Effect lines show what one copy gives
-  this run, every lasting modifier in (research, achievements, projects, quests, Earth Tech,
-  its axis's rank): an Excavator's regolith line includes Regolith Processing's bonus once
-  bought. A modified
-  line carries a small ▲, raised or lowered (no ▼; Matt, 165), and its hover gives the base, one line per modifier naming its
-  source, then the result. Transient states stay out of the number: stalls and shortages
-  keep their chips, and an overclock (a few days) is left out (*default*, 145). A price's
-  hover breaks it down too: base, × per copy bought, ÷ its axis. The engine's view computes
-  it all (`BuildingView::lines`, `cost_math`).
+- **Effect lines, building lines and building card values:** [ui-cards.md](ui-cards.md)
+  (split in 289).
 - **Nothing upcoming is telegraphed (2026-11-25).** UI for something not yet present stays
   hidden until it appears. The speculator column (Launch Pads' Markets) and the Speculators
   card's market table wait for speculators' first burst in the run (093 default:
@@ -84,8 +73,8 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   ~0.4 s at ~10 steps a second, held past ~1.5 s 5 steps a repeat, past 3 s 10, stopping at 0
   or the cap. A rate fully met shows green; one the stock can't supply reads actual / set
   ("9.2 / 15.9 per day", the actual in red), and "Done in N days" counts the actual rate.
-- **Bottom bar and modals (Matt, 2026-11-25).** The status bar's slots have fixed widths, so
-  no value changing width moves the row, and Energy never reads "capped" there. Behind the run
+- **Bottom bar and modals (Matt, 2026-11-25).** The status bar's slots have fixed widths
+  (Act 1's plain boredom number too, 289), so no value changing width moves the row, and Energy never reads "capped" there. Behind the run
   summary the ended run's last day stays on screen until Continue, a reload included (its state
   is saved with the open summary; 124); the summary's sections read
   "Run N" and "Run N+1 starts with", each start value with its change from the ended run's
@@ -150,7 +139,11 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   its other +10/day incomes and −10/day boredom are unchanged. **A lean Cheats menu (Matt,
   2026-12-02; 213):** no grant, set boredom, complete all research, autopilot row or jump
   ahead (the bottom bar's autoplay replaces the autopilot); code nothing else uses goes with
-  its control, no dead code kept (it can be added back). The space battle stays.
+  its control, no dead code kept (it can be added back). The space battle stays. **On by
+  default for now (Matt, 2026-12-07; 289)**, until switched off. On, the Earth Tech and
+  Ideologies views show everything a player sees as "??" (names, texts, pick options) and a
+  track not open yet, dimmed and tagged: display only, nothing recorded, not cheated; an
+  undesigned milestone stays "??".
 - **The autoplayer toolbar (Matt, 2026-11-28; 158):** [sim.md](sim.md), *The live autoplayer*.
 - **Screenshots (2026-11-22; changed 2026-12-04, 245).** Screenshots are for the executor's
   own checks (Matt looks at the game directly): taken only when needed and kept in the

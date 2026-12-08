@@ -5,6 +5,7 @@ import type { ResearchView, View } from '../engine';
 import { held, num, perDay } from '../format';
 import { act, seen, store, type Store } from '../store';
 import { PanelLine, ResChip, Section, cardButton, freshClass, needsStorage, useHideCompleted, useHint } from './common';
+import { EffectGroups } from './effectLines';
 import { KeptChip, ResearchChip } from './icons';
 
 export function Research({ s }: { s: Store }) {
@@ -88,7 +89,8 @@ export function ResearchCard({ v, r, fresh }: { v: View; r: ResearchView; fresh:
         {/* Kept research: the gold ∞ chip where ✓ Done sits, `✓ ∞ Kept` once bought (140). */}
         {r.keep ? <KeptChip done={r.done} /> : r.done && <span class="ok">✓ Done</span>}
       </div>
-      <p class="desc">{r.description}</p>
+      {r.description && <p class="desc">{r.description}</p>}
+      <EffectGroups v={v} groups={r.effects} />
       {!r.done && (
         <div class="card-actions">
           <span>

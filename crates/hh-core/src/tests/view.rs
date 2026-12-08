@@ -272,12 +272,21 @@ fn the_sim_players_view_is_the_full_view_without_what_they_never_read() {
     for b in &mut v.buildings {
         b.cost_math = Shown::Skipped("cost_math");
         b.lines = Shown::Skipped("lines");
+        b.effects = Shown::Skipped("effects");
     }
     for p in &mut v.projects {
         p.unlock_text = Shown::Skipped("unlock_text");
         p.fund_text = Shown::Skipped("fund_text");
         p.reward_text = Shown::Skipped("reward_text");
+        p.effects = Shown::Skipped("effects");
     }
+    for x in &mut v.research {
+        x.effects = Shown::Skipped("effects");
+    }
+    for c in &mut v.commands {
+        c.boredom_math = Shown::Skipped("boredom_math");
+    }
+    assert!(v.earth_tech.is_none() && v.cortex.is_none(), "an Act 1 game: no Earth Tech or Cortex lines");
     assert_eq!(format!("{a:?}"), format!("{v:?}"));
     let read = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| a.next_run.starting_credits));
     assert!(read.is_err(), "reading a left-out field panics");

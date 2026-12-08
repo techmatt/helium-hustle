@@ -7,7 +7,7 @@ use crate::rules::Rules;
 use crate::state::GameState;
 
 /// The research items still on offer, in content order.
-pub(super) fn research(r: &Rules, g: &GameState) -> Vec<ResearchView> {
+pub(super) fn research(r: &Rules, g: &GameState, skip: bool) -> Vec<ResearchView> {
     content()
         .research
         .iter()
@@ -30,6 +30,7 @@ pub(super) fn research(r: &Rules, g: &GameState) -> Vec<ResearchView> {
                 over_cap: economy::over_cap(r, g, &research::needs(r, g, item)),
                 keep: keep::research(g, item),
                 auto: g.career.auto_research.contains(&item.id),
+                effects: super::Shown::new(skip, "effects", || super::effects::research(item)),
             }
         })
         .collect()

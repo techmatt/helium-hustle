@@ -164,6 +164,9 @@ pub struct MilestoneView {
     pub revealed: bool,
     pub on: bool,
     pub text: Option<String>,
+    /// What the slot gives, revealed or not, for Cheats' reveal (P8, Matt, Dec 7; 289: display
+    /// only); none for a slot not designed yet, which stays "??".
+    pub cheat_text: Option<String>,
 }
 
 /// An axis's milestones, in rank order: the project its rank opens (a project's
@@ -179,6 +182,7 @@ pub(super) fn milestones(r: &Rules, g: &GameState, axis: &str) -> Vec<MilestoneV
             let project = content().projects.iter().find(|x| {
                 matches!(&x.unlock, crate::content::Condition::IdeologyRank { axis: a, rank: n } if a == axis && *n == m)
             });
+            let designed = project.is_some() || m == p.passive_rank;
             let text = if let Some(x) = project {
                 // 288: the rank-5 projects open from Act 2 on (`events::holds`).
                 let later = if crate::modules::career::act1(g) { " in Act 2" } else { "" };
@@ -195,7 +199,8 @@ pub(super) fn milestones(r: &Rules, g: &GameState, axis: &str) -> Vec<MilestoneV
             } else {
                 "Not designed yet".to_string()
             };
-            MilestoneView { rank: m, revealed, on: rank >= m, text: revealed.then_some(text) }
+            let cheat_text = designed.then(|| text.clone());
+            MilestoneView { rank: m, revealed, on: rank >= m, text: revealed.then_some(text), cheat_text }
         })
         .collect()
 }

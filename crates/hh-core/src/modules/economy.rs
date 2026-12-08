@@ -352,8 +352,9 @@ pub fn output_adds(g: &GameState) -> Vec<OutputAdd> {
         .research
         .iter()
         .filter(|item| g.run.research.contains(&item.id))
-        .filter_map(|item| match &item.effect {
-            Some(ResearchEffect::BuildingOutputAdd { building, resource, value }) => {
+        .flat_map(|item| item.effects().iter().map(move |e| (item, e)))
+        .filter_map(|(item, e)| match e {
+            ResearchEffect::BuildingOutputAdd { building, resource, value } => {
                 Some(OutputAdd { research: &item.id, building, resource, value: *value })
             }
             _ => None,

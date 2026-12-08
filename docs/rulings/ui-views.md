@@ -40,7 +40,8 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
     fleet strength estimate (Matt, Dec 6; 281: was the warships' costs summed); Compare's best is the most credits earned; an Act 1 gap is as
     wide as its days.
   - **Earth Tech, round 2 (Matt, 2026-12-03; 220).** The design's four categories (Industry,
-    Space, Society; Fringe opened by Dr. Quinn's scene since 248). Three sources: Passive even across all (default: the open ones); Focus,
+    Space, Society; Fringe opened by Dr. Quinn's scene since 248, and not shown at all until
+    it opens, nothing hinting at it: Matt, 2026-12-07; 289). Three sources: Passive even across all (default: the open ones); Focus,
     the Earth Tech record's base plus 0.25% per positive rank summed (246), to the checked;
     Active even across the checked, times Rationalist. Checkboxes stay, drawn as each
     category's emblem in the Cortex's language, lit when checked; nodes are Cortex nodes with

@@ -753,8 +753,8 @@ impl Generalist {
         if let Some(c) = cheapest_research(v, self.focus(v)).filter(|c| self.buys_science_for(v, aim, *c)) {
             want("science", c);
         }
-        // The next research's other costs (Grid Recalibration's titanium, 272: a player that
-        // made none waited on it for good, the funnel shut behind it).
+        // The next research's other costs (`also`; 272: Grid Recalibration's titanium then, a
+        // player that made none waited on it for good, the funnel shut behind it).
         let focus = self.focus(v);
         if let Some(r) = next_research(v, focus).and_then(|(id, _)| v.research.iter().find(|r| r.id == id)) {
             for (res, n) in &r.also {

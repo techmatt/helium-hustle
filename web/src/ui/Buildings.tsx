@@ -9,6 +9,7 @@ import { capitalize, num } from '../format';
 import { act, actAll, gameEpoch, seen, store, type Store } from '../store';
 import { buildingArt } from './cardArt';
 import { AxisMark, CostLine, ResChip, Section, cardButton, freshClass, mathText, name, navShown, needsStorage, ranPercent, shortText, useHint } from './common';
+import { EffectGroups } from './effectLines';
 import { Chip } from './icons';
 import { padsShortOfFuel, shortOfFuelText } from './padState';
 import { inPanelOrder } from './resourceOrder';
@@ -350,6 +351,7 @@ export function Card({ v, b, tags, fresh }: { v: View; b: BuildingView; tags: bo
           <div class="effects">
             <EffectLines v={v} b={b} />
           </div>
+          <EffectGroups v={v} groups={b.effects} />
           {/* The status row's space is always kept, so a card never jumps as a stall comes and goes. */}
           <div class="card-status" data-card-status title={b.starved ? shortText(v, b.starved) : noFuel > 0 ? shortOfFuelText(noFuel) : undefined}>
             {noFuel > 0 && !b.starved ? (

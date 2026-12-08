@@ -306,11 +306,17 @@ fn unlocks_mean_fewer_starter_ships_and_more_types() {
     let at_arrival = |tracks: &[&str], seed: u64| -> Counts {
         let mut g = revealed(&r, seed);
         for t in tracks {
-            // Past each track's second ship row, short of its capstone (255: no draw boost;
+            // Past each track's first ship row, short of its capstone (255: no draw boost;
             // the unlocked types join the pool).
-            g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert(t.to_string(), Fx::from_int(30000));
+            g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert(t.to_string(), Fx::from_int(45000));
         }
         r.advance(&mut g, 1);
+        if tracks.contains(&"industry") {
+            // Industry's first row is a "Pick one" (289): its rows past it wait for the pick.
+            let pick =
+                Action::EarthTechPick { upgrade: "electrochemistry".into(), part: "electrochemistry_credits".into() };
+            r.apply(&mut g, &pick).unwrap();
+        }
         let arrival = g.saga.timeline.as_ref().unwrap().arrival;
         calendar_to(&r, &mut g, arrival - 1);
         let mut by = Counts::new();

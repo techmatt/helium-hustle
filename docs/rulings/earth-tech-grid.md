@@ -12,7 +12,7 @@ Earth Tech's rows and where. The rest of Earth Tech (tracks, pacing, control, th
   Civic Forum, World Congress, the Materials and Power picks, Robotic Shipwrights, Industrial
   Policy, Fire Control, Quiet Mind, Assembly Lines, the old Mass Driver cargo node, every
   Placeholder). **Layout rules:** the 12 shared rows and their thresholds stay; each track
-  skips two rows, scattered: never the same pair twice, never R1, R2 or R12, never a whole
+  skips two rows (Industry one since 289, Grid Recalibration at its R5), scattered: never the same pair twice, never R1, R2 or R12, never a whole
   empty column; capstones at R12, Axioms in R8-R11, second ship rows at R9. **Content rules:**
   buildings, projects and research come only from Earth Tech; upgrades increase scale and
   never replace a function, unless deliberately; an either/or is a tough choice, never one
@@ -21,7 +21,8 @@ Earth Tech's rows and where. The rest of Earth Tech (tracks, pacing, control, th
   labeled a placeholder and checked against the params; per-run bonuses on cheap commands stay
   tiny. **Names:** nothing is named that the design doesn't name. **Off limits:** the Tachyon
   Condenser, Neodymium Mine and Dyson Foundry (under Matt's review). **Artificial Cognition**
-  (Society R2) is the Earth Tech tutorial: its project's unlock moves from the quest to the
+  (Society R1 since 289, swapped with the Meditation Garden at R2 so main quest 2.2 doesn't
+  wait on a late row; Matt, 2026-12-07) is the Earth Tech tutorial: its project's unlock moves from the quest to the
   row, the quest (2.2, "Know thyself") points there and still completes on the project, and
   the row shows its name from the start (270's flag). *(defaults, 271, open to Matt)* A
   "[research]" row opens a science-priced research item (Research panel, kept per run as all
@@ -37,7 +38,10 @@ Earth Tech's rows and where. The rest of Earth Tech (tracks, pacing, control, th
   5× a Battery's cap, read −4% credits bought against barred, 200 +6.5%); a "Pick one" the design leaves unnamed reads "Pick one".
 - **The row grid (Matt, Dec 5; 268).** **12 shared rows:** every track has the same 12 rows,
   lined up across tracks; row k's threshold is `total × (k/12)^exponent`, `total` 100,000
-  and `exponent` 2 as params. A content row names its row (1-12), not a threshold; a track
+  and `exponent` as params. *Matt, 2026-12-07 (289):* `exponent` 1, rows evenly spaced (was
+  2): the squared curve crowded unlocks into Act 2's first retirements, when the player
+  already has plenty to learn; the capstones stay put, and later first ship rows and a weaker
+  early fleet are accepted, no balance chase. A content row names its row (1-12), not a threshold; a track
   may leave a row empty. **Axiom nodes:** five (one each in Industry, Aerospace and Society,
   two in Fringe), each one extra Axiom to the Cortex while held (it resets with the timeline,
   of its branch since 270) plus a nice passive bonus, its add-on. **Add-ons:** a row may carry
@@ -62,4 +66,10 @@ Earth Tech's rows and where. The rest of Earth Tech (tracks, pacing, control, th
   roughly the share a track gets from Earth.
 - **Electrochemistry (Matt, Dec 4; message 8082).** An early-ish Industry row (R1) that opens
   the Fuel Cell Array directly (a key reason to advance Industry early); the Electrochemistry
-  research and the Chemical Energy Initiative are gone, so Fuel Cells are Act 2 only.
+  research and the Chemical Energy Initiative are gone, so Fuel Cells are Act 2 only. Since
+  289 the row is a "Pick one" (below).
+- **A building row as a "Pick one" (Matt, 2026-12-07; 289).** Electrochemistry (Industry R1)
+  and Meditation Garden (Society R2) each became a "Pick one" that keeps its row name: the
+  building (Fuel Cell Array; Meditation Garden) or a small bonus (Credits +5%; Fund −10%). Why:
+  a player who needs the building can take it, and one who doesn't still gains. Only these
+  two: Matt designs the other building rows' choices later.

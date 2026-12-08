@@ -165,7 +165,24 @@ pub fn price(r: &Rules, g: &GameState, item: &Research) -> Fx {
 /// The effects of every research item done this run, in content order (the order
 /// their multipliers apply in, so the products floor the same way everywhere).
 pub fn live_effects(g: &GameState) -> impl Iterator<Item = &'static ResearchEffect> + '_ {
-    content().research.iter().filter(|item| g.run.research.contains(&item.id)).filter_map(|item| item.effect.as_ref())
+    content().research.iter().filter(|item| g.run.research.contains(&item.id)).flat_map(|item| item.effects())
+}
+
+/// The flat surcharge on each new copy of `b` from research done this run (289,
+/// `building_cost_add`), by resource, with the item that adds each, in content order.
+pub fn cost_adds(g: &GameState, b: &str) -> Vec<(&'static str, &'static str, Fx)> {
+    content()
+        .research
+        .iter()
+        .filter(|item| g.run.research.contains(&item.id))
+        .flat_map(|item| item.effects().iter().map(move |e| (item, e)))
+        .filter_map(|(item, e)| match e {
+            ResearchEffect::BuildingCostAdd { buildings, resource, value } if buildings.iter().any(|x| x == b) => {
+                Some((item.id.as_str(), resource.as_str(), *value))
+            }
+            _ => None,
+        })
+        .collect()
 }
 
 /// A research item revealing exact demand is done this run.

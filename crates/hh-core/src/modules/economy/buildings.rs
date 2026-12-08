@@ -51,10 +51,18 @@ pub fn price(r: &Rules, g: &GameState, b: &Building) -> BTreeMap<String, Fx> {
     // Every building's price rounds to whole units, after ÷m for a tagged one, every
     // resource (Matt, 131 and 2026-11-27: what's shown is what's charged).
     let whole = |p: Fx| if p < Fx::MAX { p.round_whole() } else { p };
-    b.cost
+    let mut out: BTreeMap<String, Fx> = b
+        .cost
         .iter()
         .map(|(res, &base)| (res.clone(), factor.and_then(|f| base.checked_mul(f)).map_or(Fx::MAX, whole)))
-        .collect()
+        .collect();
+    // Research surcharges (289, Grid Recalibration's on power plants): flat, after the
+    // growth, the factors and the rounding, the same on every copy.
+    for (_, res, add) in crate::modules::research::cost_adds(g, &b.id) {
+        let p = out.entry(res.to_string()).or_insert(Fx::ZERO);
+        *p = p.saturating_add(add);
+    }
+    out
 }
 
 /// A growth cut (266): a curve's step `s` with only its growth above ×1 scaled by `m`,

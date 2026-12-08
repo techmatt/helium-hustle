@@ -151,18 +151,20 @@ fn unlocks_are_staggered() {
     assert!(!shown(&r, &g).contains(&"overclock_protocols"));
     g.career.completed_quests.insert("qa_voice".into());
     assert!(shown(&r, &g).contains(&"overclock_protocols") && shown(&r, &g).contains(&"programming"));
-    // Process Telemetry waits for Programming (281); Accelerated Scheduling for Act 2.
-    assert!(!shown(&r, &g).contains(&"process_telemetry") && !shown(&r, &g).contains(&"accelerated_scheduling"));
+    // Process Telemetry waits for Artificial Cognition (289; Programming before);
+    // Accelerated Scheduling for Act 2.
     g.career.flags.insert("programming".into());
-    assert!(shown(&r, &g).contains(&"process_telemetry") && !shown(&r, &g).contains(&"accelerated_scheduling"));
+    assert!(!shown(&r, &g).contains(&"process_telemetry") && !shown(&r, &g).contains(&"accelerated_scheduling"));
+    g.career.completed_quests.insert("qartificial_cognition".into());
+    assert!(shown(&r, &g).contains(&"process_telemetry"));
     // A scenario starting with Programming doesn't get Telemetry free: it is bought, not given.
     let rich = r.start(1, Some(crate::scenario::scenario("rich").unwrap()));
     assert!(rich.career.flags.contains("programming") && !rich.career.flags.contains("program_readings"));
     // A row an earlier run bought stays hidden until its `requires` is bought this run (281).
-    g.career.researched.insert("grid_recalibration".into());
-    assert!(!shown(&r, &g).contains(&"grid_recalibration"), "Overclock Protocols not bought this run");
-    g.run.research.insert("overclock_protocols".into());
-    assert!(shown(&r, &g).contains(&"grid_recalibration"));
+    g.career.researched.insert("speculator_analysis".into());
+    assert!(!shown(&r, &g).contains(&"speculator_analysis"), "Market Awareness not bought this run");
+    g.run.research.insert("market_awareness".into());
+    assert!(shown(&r, &g).contains(&"speculator_analysis"));
 }
 
 /// Research groups reveal by this run's triggers, items bought before included: run 2's
@@ -404,7 +406,7 @@ fn side_quest_rewards_are_permanent_modifiers() {
 
 /// Playtest batch 1 (093): 1.4 is trade credits with no speculator data in the
 /// view before speculators come; the Blueprints cost 10 and 20; building cards
-/// carry a line only for a mechanic their stats don't show; the first Research
+/// carry prose only for flavor (289: effect lines show the mechanics); the first Research
 /// Lab opens its research items silently; Regolith Processing digs 50% more.
 #[test]
 fn playtest_batch_1_reads_as_ruled() {
@@ -414,7 +416,9 @@ fn playtest_batch_1_reads_as_ruled() {
     let cost = |id: &str| v.research.iter().find(|x| x.id == id).unwrap().cost;
     assert_eq!((cost("basic_blueprints"), cost("advanced_blueprints")), (f("10"), f("20")));
     let lines: Vec<_> = v.buildings.iter().filter(|b| !b.description.is_empty()).map(|b| b.id).collect();
-    assert_eq!(lines, ["arbitrage_engine", "microwave_receiver", "mass_driver", "meditation_garden"]);
+    // 289: effect lines carry the mechanics; prose stays only for flavor (the Mass Driver's
+    // "no pads", the Garden's).
+    assert_eq!(lines, ["mass_driver", "meditation_garden"]);
     // Through 1.3: 1.4 asks for trade credits, and no market has speculator data.
     let chain: Vec<_> = crate::content::content().events.iter().filter(|e| e.is_chain()).collect();
     for e in chain.iter().take_while(|e| e.id != "qtrade") {
@@ -441,13 +445,7 @@ fn playtest_batch_1_reads_as_ruled() {
     let v = r.view(&g);
     let open: Vec<_> =
         v.projects.iter().filter(|p| p.unlocked).map(|p| (p.id, p.costs["credits"], p.costs["science"])).collect();
-    assert_eq!(
-        open,
-        [
-            ("lunar_cartography", f("1000"), f("500")),
-            ("conditional_logic", f("1000"), f("500")),
-        ]
-    );
+    assert_eq!(open, [("lunar_cartography", f("1000"), f("500")), ("conditional_logic", f("1000"), f("500")),]);
     let sides: Vec<_> = v.side_quests.iter().map(|s| (s.id, s.parent)).collect();
     assert!(sides.is_empty(), "no side quest hangs on a project (P1, 129): {sides:?}");
     // The first Research Lab opens its research silently; Full Cluster waits for Act 2 (288:
@@ -557,7 +555,11 @@ fn the_telescope_retires_act_1s_run_into_2120() {
     // Phases 4 and 5's events stay silent in Act 1.
     assert!(!g.run.events.contains_key("boredom_phase_4") && !g.run.events.contains_key("boredom_phase_5"));
     // Rank-5 projects wait for Act 2, held together.
-    assert!(r.view(&g).projects.iter().all(|p| !["power_exchange", "ai_consciousness", "research_archive"].contains(&p.id) || !p.unlocked));
+    assert!(r
+        .view(&g)
+        .projects
+        .iter()
+        .all(|p| !["power_exchange", "ai_consciousness", "research_archive"].contains(&p.id) || !p.unlocked));
     // The Telescope completes: the run retires the same tick.
     // Paid in full and funded: the day's drain completes it.
     let telescope = crate::content::content().project("deep_space_telescope").unwrap();
@@ -596,7 +598,9 @@ fn the_telescope_retires_act_1s_run_into_2120() {
     r.advance(&mut g, 1);
     assert!(!told(&g), "told on day 0 only");
     assert!(g.career.flags.contains("act2") && g.career.flags.contains("retired"));
-    assert!(g.run.enabled_projects.contains("blueprint_archive") && g.run.enabled_projects.contains("foundation_grant"));
+    assert!(
+        g.run.enabled_projects.contains("blueprint_archive") && g.run.enabled_projects.contains("foundation_grant")
+    );
     let started: Vec<&str> = r.view(&g).side_quests.iter().map(|q| q.id).collect();
     assert!(started.contains(&"qthree_voices"), "{started:?}");
     let v = r.view(&g);
@@ -773,7 +777,9 @@ fn speculators_arrive_with_a_popup_and_the_engine_waits_for_market_awareness() {
 
     let mut g = r.new_game(1);
     g.career.flags.insert("research_lab".into());
-    g.career.completed_quests.extend(["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load"].map(String::from));
+    g.career
+        .completed_quests
+        .extend(["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load"].map(String::from));
     let items: Vec<String> = crate::content::content().research.iter().take(12).map(|x| x.id.clone()).collect();
     g.run.research.extend(items.iter().cloned());
     r.advance(&mut g, 1);

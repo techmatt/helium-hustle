@@ -61,6 +61,29 @@ export interface LineMath {
   value: Fx;
 }
 
+/** One effect line item (hh-core `view::effects::EffectItem`, 289): an icon, a number in its
+ * form, a label. `pct`: `value` is the change (0.5 reads +50%); `add`: signed; `num`: plain;
+ * `name`: the label alone. */
+export interface EffectItem {
+  icon: string | null;
+  form: 'pct' | 'add' | 'num' | 'name';
+  value: Fx;
+  digits: number;
+  label: string;
+  /** The change helps the player (green) or costs them (red). */
+  good: boolean;
+  /** A current value's math (a building's per-copy number with bonuses in), for its hover. */
+  math: LineMath | null;
+}
+
+/** One target and what changes on it (hh-core `view::effects::EffectGroup`, 289): "Fabricator
+ * upgrade:" then its items. `when`: a condition in prose, if any. */
+export interface EffectGroup {
+  target: string;
+  when: string | null;
+  items: EffectItem[];
+}
+
 /** A building card's effect line, per working copy, lasting modifiers in, transient states out. */
 export interface EffectLine extends LineMath {
   kind: 'produces' | 'upkeep' | 'stores' | 'grants';
@@ -93,6 +116,8 @@ export interface BuildingView {
   grants: Amounts;
   /** The card's effect lines at what one copy gives this run, with their math. */
   lines: EffectLine[];
+  /** What one copy does beyond those (289): a command it upgrades, a system, what it opens. */
+  effects: EffectGroup[];
   affordable: boolean;
   /** It owns as many as its limit allows. */
   at_limit: boolean;
@@ -149,6 +174,8 @@ export interface CommandView {
   produces: Amounts;
   /** What one run does to boredom now, signed (negative: it relieves), already × its axis. */
   boredom: Fx;
+  /** Dream's `boredom` as its math (289: base, the Gardens, the Humanist modifier, upgrades); null for the rest. */
+  boredom_math: LineMath | null;
   /** The axis whose boredom tool it is, if any. */
   ideology: string | null;
   /** A per-target command folded into one verb (Buy, Promote, Fund, Overclock) and its target's label. */
@@ -383,6 +410,8 @@ export interface ResearchView {
   keep: Keep;
   /** Flagged to complete on its own once science permits (282: auto-research). */
   auto: boolean;
+  /** What it does, as effect lines (289). */
+  effects: EffectGroup[];
 }
 
 /** A card's scope icon (`ScopeIcon`): kept when the AI retires, kept through
@@ -409,6 +438,9 @@ export interface MilestoneView {
   revealed: boolean;
   on: boolean;
   text: string | null;
+  /** What the slot gives whether revealed or not, for cheats' reveal (Matt, 289; display
+   * only); null for a slot not designed yet. */
+  cheat_text: string | null;
 }
 
 /** An effect in force from an ideology rank (hh-core `view::IdeologyEffect`; its doc says
@@ -452,6 +484,8 @@ export interface ProjectView {
   fund_text: string | null;
   /** What it gives, one line per reward (the engine's text). */
   reward_text: string[];
+  /** What it gives, as effect lines (289): the card's. */
+  effects: EffectGroup[];
 }
 
 export interface ProgressView {
@@ -858,6 +892,8 @@ export interface EarthTechPartView {
   seen_in: number | null;
   /** The project it opens while picked (248: Fringe Institute), by name, or null. */
   unlocks: string | null;
+  /** What it does, as effect lines (289). */
+  effects: EffectGroup[];
 }
 
 /** An Earth Tech upgrade (hh-core `view::UpgradeView`). */
@@ -897,6 +933,9 @@ export interface EarthTechUpgradeView {
   /** The project it opens while held (248: AEGIS, the Swarm Jammer), by name, or null. */
   unlocks: string | null;
   parts: EarthTechPartView[];
+  /** What it does, as effect lines (289; a "Pick one": on its parts), and its add-on's. */
+  effects: EffectGroup[];
+  addon_effects: EffectGroup[];
 }
 
 /** An Earth Tech track (hh-core `view::TrackView`). */
@@ -906,6 +945,8 @@ export interface EarthTechTrackView {
   description: string;
   /** Why it is locked ("Opens with ...", or "Not open yet" for one a scene opens), or null. */
   locked: string | null;
+  /** A scene opens it and it isn't open yet (Fringe before Dr. Quinn's scene): the view hides it whole (289, P7). */
+  hidden: boolean;
   /** It grows on its own and takes Focus (248: Fringe doesn't). */
   passive: boolean;
   points: Fx;
@@ -979,6 +1020,8 @@ export interface CortexEffectView {
   keys: string[];
   /** "Boredom cap +1000". */
   text: string;
+  /** What one rank does, as effect lines (289). */
+  lines: EffectGroup[];
 }
 
 export type CortexNodeKind = 'node' | 'split' | 'end' | 'gate' | 'bridge';

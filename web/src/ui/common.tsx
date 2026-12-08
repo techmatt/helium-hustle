@@ -496,7 +496,12 @@ export function mathText(m: LineMath, show: (x: Fx) => string, digits = 3): stri
   if (m.factors.length === 0) return undefined;
   return [
     `${show(m.base)} base`,
-    ...m.factors.map((f) => `${f.add ? '+' : f.divide ? '÷' : '×'} ${num(f.value, digits)} (${f.label})`),
+    // A negative add (Dream's Gardens, 289) reads "− 0.8", not "+ -0.8".
+    ...m.factors.map((f) => {
+      const neg = f.add && Number(f.value) < 0;
+      const op = f.add ? (neg ? '−' : '+') : f.divide ? '÷' : '×';
+      return `${op} ${num(neg ? -Number(f.value) : f.value, digits)} (${f.label})`;
+    }),
     `= ${show(m.value)}`,
   ].join('\n');
 }

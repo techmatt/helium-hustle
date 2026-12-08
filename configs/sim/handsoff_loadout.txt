@@ -17,8 +17,8 @@
 # `set pads he3 up to` N keeps up with `build launch_pad up to` N (a new pad carries nothing).
 # Loading waits for a little energy; Sell Cloud Compute spends only the energy above half.
 # Then more Science (up to 50 while credits allow) and Process Telemetry with a retirement
-# once the run has bought nothing for 300 days (Process Telemetry shows once Programming is
-# bought, 281; the player's hand backstop still retires a run that stalls first),
+# once the run has bought nothing for 300 days (Process Telemetry, 300 science, shows once
+# quest 2.2 is completed, 289; the player's hand backstop still retires a run that stalls first),
 # Daydreaming (`dream_protocols`) and dreaming when bored. 288's hand edit ships about once a
 # run (seeds 1-2): a weak loadout, not searched.
 seat: 1=all
@@ -59,10 +59,10 @@ if science > 19
   research basic_blueprints
 if science > 49
   research advanced_blueprints
-  research process_telemetry
 if days since a purchase > 299
   retire
 if science > 300
+  research process_telemetry
   research dream_protocols
 if boredom > 50%
   5x dream

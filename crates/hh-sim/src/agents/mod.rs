@@ -635,7 +635,8 @@ mod tiers {
             scenario: None,
             agent,
             retirements: 3,
-            max_ticks: 6000,
+            // 289: casual's Telescope came on day 6,767 (seed 1) once Deep Core Survey went.
+            max_ticks: 8000,
             milestones: &ms,
             objectives: &[],
             trace: false,

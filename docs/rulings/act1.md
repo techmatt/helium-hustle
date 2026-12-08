@@ -71,8 +71,9 @@ beats, quest line, side quests and unlocks, and its pads.
   Self-Maintenance and Extraction: Regolith Processing (more excavator output),
   Panel Efficiency (more energy per Solar Panel; a placeholder, Matt, 2026-12-01)
   and Liquid Cooling (opens Run Simulations, energy and ice into credits, no
-  boredom, meant to pair with the Ice Extractor). Process Telemetry shows once Programming
-  is bought (Matt, Dec 6; 281: placed, its readings lifetime). The first retirement (Act 1's
+  boredom, meant to pair with the Ice Extractor). Process Telemetry is not Act 1's: 300
+  science, shown once quest 2.2 Artificial Cognition completes (Matt, 2026-12-07; 289; 281
+  had it at Programming), its readings lifetime. The first retirement (Act 1's
   end, so Act 2's first run) opens the Retirement panel, and from then on Daydreaming, the
   boredom research and Recreation Dome Blueprints
   with each run's Lab. Each run's speculators' arrival opens the Market Analysis group (Speculator

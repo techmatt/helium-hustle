@@ -48,7 +48,7 @@ fn capitalize(s: &str) -> String {
 }
 
 /// The factors each live source of the modifier `keys` gives (×1 left out).
-fn key_factors(r: &Rules, g: &GameState, keys: &[&str]) -> Vec<Factor> {
+pub(super) fn key_factors(r: &Rules, g: &GameState, keys: &[&str]) -> Vec<Factor> {
     keys.iter()
         .flat_map(|k| crate::modifiers::modifier_sources(r, g, k))
         .map(|(s, value)| Factor { label: s.label(), value, divide: false, add: false })
@@ -153,13 +153,37 @@ fn cost_math(r: &Rules, g: &GameState, b: &Building, cost: &BTreeMap<String, Fx>
     factors.extend(axis_factor(r, g, b, true));
     let keys: Vec<&str> = b.cost_modifiers.iter().map(String::as_str).collect();
     factors.extend(key_factors(r, g, &keys));
-    b.cost
+    let adds = crate::modules::research::cost_adds(g, &b.id);
+    // A research surcharge (289) comes last, after the rounding: a flat `+` on its resource.
+    let surcharge = |res: &str| -> Vec<Factor> {
+        adds.iter()
+            .filter(|(_, x, _)| *x == res)
+            .map(|&(item, _, value)| Factor {
+                label: content().research_item(item).map_or(item, |x| x.name.as_str()).to_string(),
+                value,
+                divide: false,
+                add: true,
+            })
+            .collect()
+    };
+    let mut out: BTreeMap<String, LineMath> = b
+        .cost
         .iter()
         .map(|(res, &base)| {
             let value = cost.get(res).copied().unwrap_or(base);
-            (res.clone(), LineMath { base, factors: factors.clone(), value })
+            let mut f = factors.clone();
+            f.extend(surcharge(res));
+            (res.clone(), LineMath { base, factors: f, value })
         })
-        .collect()
+        .collect();
+    // A surcharge on a resource the row doesn't cost: its own line from a base of 0.
+    for &(_, res, _) in &adds {
+        if !b.cost.contains_key(res) {
+            let value = cost.get(res).copied().unwrap_or(Fx::ZERO);
+            out.insert(res.to_string(), LineMath { base: Fx::ZERO, factors: surcharge(res), value });
+        }
+    }
+    out
 }
 
 /// Every building, in content order.
@@ -196,6 +220,7 @@ pub(super) fn buildings(r: &Rules, g: &GameState, skip: bool) -> Vec<BuildingVie
             BuildingView {
                 cost_math: Shown::new(skip, "cost_math", || cost_math(r, g, b, &cost)),
                 lines: Shown::new(skip, "lines", || lines(r, g, b)),
+                effects: Shown::new(skip, "effects", || super::effects::building(r, g, b)),
                 id: &b.id,
                 name: &b.name,
                 description: &b.description,

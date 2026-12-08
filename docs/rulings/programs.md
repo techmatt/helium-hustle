@@ -127,7 +127,9 @@ The rules as implemented: [rules/programs.md](../rules/programs.md).
 - **Readings (2026-11-22).** One reading per thing, only what the player has
   unlocked ([rules/programs.md](../rules/programs.md)). A capped
   reading's number box has a % / amount unit toggle, no new entries; Energy per day and Days
-  since a purchase are research-unlocked (Process Telemetry, 062's pick); no building counts
+  since a purchase are research-unlocked (Process Telemetry, 062's pick; Matt, 2026-12-07;
+  289: shown once quest 2.2 completes, and its text lists no gauge, as gauges get added over
+  time: the program editor's instruction list names what exists); no building counts
   yet. The golden game runs a short condition program, pinning the interpreter, from the
   `golden_start` scenario with `if` open (049_1). *Defaults (040):* `free processors` is
   granted by active buildings less assigned (what `assign processors ... all` would add);

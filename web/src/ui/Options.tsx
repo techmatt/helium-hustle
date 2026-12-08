@@ -1,5 +1,7 @@
 // Options: the career, keyboard help, and the debug menu (scenario starts, replay check,
-// and the cheats, off by default). Cheats are engine actions, so replay stays exact.
+// and the cheats, on by default for now: Matt, 289). Cheats are engine actions, so replay
+// stays exact; switched on, the Earth Tech and Ideologies views also show what a player
+// sees as "??" (display only, nothing marked cheated).
 
 import { useEffect, useState } from 'preact/hooks';
 import { engine } from '../engine';
@@ -186,7 +188,8 @@ function Debug({ s }: { s: Store }) {
           checked={s.cheatsEnabled}
           onChange={(e) => setCheatsEnabled((e.target as HTMLInputElement).checked)}
         />{' '}
-        Cheats (a cheat marks the game as cheated for good)
+        Cheats (on by default for now; a cheat marks the game as cheated for good; Earth Tech and Ideologies show what's hidden, which marks
+        nothing)
       </label>
       {s.cheatsEnabled && (
         <div class="cheats" data-testid="cheats">

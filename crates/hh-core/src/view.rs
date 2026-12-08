@@ -34,6 +34,7 @@ mod breakdown;
 mod commands;
 mod cortex;
 mod earth_tech;
+pub mod effects;
 mod ideology_effects;
 mod keep;
 mod lab;
@@ -88,7 +89,8 @@ pub struct ResourceView {
 }
 
 /// One factor in a card line's math: `× value` (`÷` when `divide`, `+` when `add`: a flat
-/// addition to the base, listed before the multipliers), named by its source
+/// addition, applied where it is listed: to the base before the multipliers, or a price's
+/// research surcharge last, 289), named by its source
 /// ("Regolith Processing", "Nationalist rank 2", "1.5 per copy, 3 counted").
 #[derive(Debug, Clone, Serialize)]
 pub struct Factor {
@@ -154,6 +156,9 @@ pub struct BuildingView {
     /// The card's effect lines at what one copy gives this run, with their math:
     /// produces, upkeep, stores, then grants, each in resource order.
     pub lines: Shown<Vec<EffectLine>>,
+    /// What one copy does beyond those lines, as effect lines (289, `effects::building`): a
+    /// command it upgrades (the Meditation Garden's Dream), a system, what owning one opens.
+    pub effects: Shown<Vec<effects::EffectGroup>>,
     /// What unlocks it (content).
     pub requires: &'static Requirement,
     /// Buyable now (unlocked, land, price, limit, no cost over a cap).
@@ -193,6 +198,10 @@ pub struct CommandView {
     /// What one run does to boredom now, signed (negative: it relieves),
     /// Dream's and a tagged relief at the axis's modifier.
     pub boredom: Fx,
+    /// Dream's `boredom` as its math (289): the base relief, each upgrade (the Meditation
+    /// Gardens, the Humanist modifier, `dream_relief_mult`'s sources), = the total. None for
+    /// every other command.
+    pub boredom_math: Shown<Option<LineMath>>,
     /// The axis whose boredom tool it is (its relief × that axis), if any.
     pub ideology: Option<Text>,
     /// A per-target command folded into one verb (docs/rulings/programs.md, the flat
@@ -283,6 +292,8 @@ pub struct ResearchView {
     pub keep: Option<Text>,
     /// Flagged to complete on its own once science permits (282, `SetAutoResearch`).
     pub auto: bool,
+    /// What it does, as effect lines (289, `effects::research`).
+    pub effects: Shown<Vec<effects::EffectGroup>>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -805,7 +816,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
     let same_run = next.career.run_number == g.career.run_number;
     let resources = stock::resources(r, g, &next, same_run);
     let buildings = stock::buildings(r, g, skip);
-    let commands = commands::commands(r, g);
+    let commands = commands::commands(r, g, skip);
     let markets = trade::markets(r, g);
     let quest = quests::quest(r, g);
     let side_quests = quests::side_quests(r, g);
@@ -831,9 +842,9 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
             affordable: g.amount(economy::CREDITS) >= Fx::from_int(crate::cheat::CHEAT_BUILDING_COST),
         },
         saga: saga::build(r, g, skip),
-        earth_tech: self::earth_tech::build(r, g, same_run.then_some(&next)),
+        earth_tech: self::earth_tech::build(r, g, same_run.then_some(&next), skip),
         swarm: Shown::new(skip, "swarm", || swarm::build(r, g)),
-        cortex: self::cortex::build(r, g),
+        cortex: self::cortex::build(r, g, skip),
         resources,
         buildings,
         land_price: economy::land_price(r, g),
@@ -858,7 +869,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
         loading_priority: g.run.loading_priority.clone(),
         pad_goods: trade::pad_goods(g),
         markets,
-        research: lab::research(r, g),
+        research: lab::research(r, g, skip),
         ideology: axes(r, g),
         projects: self::projects::projects(r, g, skip),
         live_rewards: self::projects::live_rewards(g),
@@ -880,19 +891,15 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
         career: stats::career(r, g),
         next_run,
         last_run: g.career.last_run.clone(),
-        last_run_why: g
-            .career
-            .last_run
-            .as_ref()
-            .map(|l| {
-                c.message(if l.act1_end {
-                    career::Ending::Act1End.kind()
-                } else if l.forced {
-                    career::Ending::Forced.kind()
-                } else {
-                    career::Ending::Chosen.kind()
-                })
-            }),
+        last_run_why: g.career.last_run.as_ref().map(|l| {
+            c.message(if l.act1_end {
+                career::Ending::Act1End.kind()
+            } else if l.forced {
+                career::Ending::Forced.kind()
+            } else {
+                career::Ending::Chosen.kind()
+            })
+        }),
         run_stats: g.run.stats.clone(),
         boredom: BoredomView {
             amount: g.amount(economy::BOREDOM),

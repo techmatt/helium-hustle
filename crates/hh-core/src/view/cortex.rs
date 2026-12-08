@@ -63,6 +63,8 @@ pub struct EffectView {
     pub keys: Vec<Text>,
     /// "Boredom cap +1000".
     pub text: Text,
+    /// What one rank does, as effect lines (289, `effects::talent`).
+    pub lines: super::Shown<Vec<super::effects::EffectGroup>>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -142,12 +144,16 @@ pub struct SetupSlot {
 
 /// A talent's effect as the view shows it: its row's text and keys (266: Matt's tree; every
 /// number a placeholder).
-fn effect_view(e: Option<&'static TalentEffect>) -> Option<EffectView> {
+fn effect_view(e: Option<&'static TalentEffect>, skip: bool) -> Option<EffectView> {
     let e = e?;
-    Some(EffectView { keys: e.effects.iter().map(|t| t.key.as_str()).collect(), text: &e.text })
+    Some(EffectView {
+        keys: e.effects.iter().map(|t| t.key.as_str()).collect(),
+        text: &e.text,
+        lines: super::Shown::new(skip, "lines", || super::effects::talent(e)),
+    })
 }
 
-pub fn build(r: &Rules, g: &GameState) -> Option<CortexView> {
+pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
     if !cortex::unlocked(g) {
         return None;
     }
@@ -186,7 +192,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<CortexView> {
                 .map(|(k, p)| PartView {
                     name: &n.part_labels[k],
                     named: p.is_some(),
-                    effect: effect_view(c.effect(&format!("{}#{k}", n.id))),
+                    effect: effect_view(c.effect(&format!("{}#{k}", n.id)), skip),
                 })
                 .collect();
             NodeView {
@@ -206,7 +212,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<CortexView> {
                 pick,
                 beat: n.beat.as_deref(),
                 state: cortex::state_of(setup, n, free),
-                effect: if n.kind == NodeKind::Split { None } else { effect_view(c.effect(&n.id)) },
+                effect: if n.kind == NodeKind::Split { None } else { effect_view(c.effect(&n.id), skip) },
                 remove_blocked: if rank > 0 { cortex::remove_blocker(g, &n.id) } else { None },
             }
         })
@@ -223,7 +229,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<CortexView> {
             learned: setup.theorems.contains(&t.id),
             active: active.theorems.contains(&t.id),
             can_learn: cortex::learn_blocker(g, &t.id).is_none(),
-            effect: effect_view(c.effect(&t.id)),
+            effect: effect_view(c.effect(&t.id), skip),
         })
         .collect();
     let loadouts = g

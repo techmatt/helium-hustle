@@ -100,7 +100,7 @@ A building gated on a project (`requires: {"type": "project"}`, [buildings.md](b
 follows the project's scope: it is buildable while the project counts as completed, so a
 timeline's end takes it away with the completion. The Microwave Receiver is gated so, on
 Earth Grid Expansion (Industry row 6's project; 283: Act 1 has no Buy Power). (Fuel Cell Array is gated on the `electrochemistry` flag,
-an Industry Earth Tech row's since 248.) Every Act 2 project is timeline-scoped (Matt, Dec 4).
+an Industry Earth Tech row's since 248, a pick of it since 289.) Every Act 2 project is timeline-scoped (Matt, Dec 4).
 
 **What the player sees.** Each project's view carries its unlock and its rewards as text,
 written by the engine from the row (a gated building shows as "Opens ..."); the Projects
@@ -149,8 +149,8 @@ timeline, at the same cost, for its placeholder passive, `science_output_mult` a
 opened stays: [timeline.md](timeline.md)). **The Telescope's costs** (Matt's; a capstone may
 take four or five resources, any other project at most three): 10,000 credits, 500
 titanium, 500 circuits and 500 science; no minimum ([rulings/projects.md](../rulings/projects.md)).
-In a rebuild its progress carries across a timeline's runs. **Artificial Cognition** (258, Act 2's economic goal, offered while Earth Tech's Society R2
-is held, 271: 25,000 credits, 1,000 titanium, 1,000 circuits, 2,000 science, about 2.5 Telescopes):
+In a rebuild its progress carries across a timeline's runs. **Artificial Cognition** (258, Act 2's economic goal, offered while Earth Tech's Society R1
+is held, R1 since 289, R2 from 271: 25,000 credits, 1,000 titanium, 1,000 circuits, 2,000 science, about 2.5 Telescopes):
 its first completion completes 2.2, whose `introspect` flag opens the Cortex for good
 ([cortex.md](cortex.md)); rebuilt each timeline for `insight_yield_mult` ×1.25. Blueprint Archive (draft: 2,000 credits and 300 science):
 its `starting_research`
@@ -176,8 +176,7 @@ Blueprint Archive, Foundation Grant and Conditional Logic; the rank-5 projects o
 - Conflict: Microwave Receiver gate: see [economy.md](economy.md#port-notes).
 - Changed: the first retirement enables Foundation Grant, and Friends in High Places' start
   the Projects panel (the Godot data had Market Awareness, a quest no longer in the line).
-- Changed (246): Deep Core Survey and Grid Recalibration are research items
-  ([research.md](research.md)); Market Cornering Analysis and Speculator Dossier are global,
+- Changed (246): Grid Recalibration is a research item ([research.md](research.md)); Market Cornering Analysis and Speculator Dossier are global,
   with their Godot costs and effects kept (Matt judges their strength later).
 - Candidate: a `quest_active` gate holds while the quest is active or after it is
   completed (the Deep Space Telescope stays fundable after 1.7 completes).

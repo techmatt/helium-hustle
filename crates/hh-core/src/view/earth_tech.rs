@@ -3,7 +3,8 @@
 
 use serde::Serialize;
 
-use super::Text;
+use super::effects::{self as fx_lines, EffectGroup};
+use super::{Shown, Text};
 use crate::content::content;
 use crate::fx::Fx;
 use crate::modules::earth_tech::{self as et, EARTH_TECH_POINTS};
@@ -75,6 +76,9 @@ pub struct TrackView {
     /// Why it is locked (the quest that opens it, or "Not open yet" for one a scene opens),
     /// or none.
     pub locked: Option<String>,
+    /// A scene opens it and it isn't open yet (Fringe before Dr. Quinn's scene, 248): the view
+    /// hides it whole, nothing hinting at it (Matt, Dec 7; 289, parked P7).
+    pub hidden: bool,
     /// It grows on its own and takes Focus (248: Fringe doesn't).
     pub passive: bool,
     pub points: Fx,
@@ -136,6 +140,10 @@ pub struct UpgradeView {
     /// The project it opens while held (one whose unlock is this row), if any.
     pub unlocks: Option<Text>,
     pub parts: Vec<TechPartView>,
+    /// What it does, as effect lines (289, `effects::tech`; a "Pick one": on its parts), and
+    /// its add-on's.
+    pub effects: Shown<Vec<EffectGroup>>,
+    pub addon_effects: Shown<Vec<EffectGroup>>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -148,6 +156,8 @@ pub struct TechPartView {
     pub seen_in: Option<u32>,
     /// The project it opens while picked (one whose unlock is this part), if any.
     pub unlocks: Option<Text>,
+    /// What it does, as effect lines (289).
+    pub effects: Shown<Vec<EffectGroup>>,
 }
 
 /// The project whose unlock is holding Earth Tech row or part `id` (248), by name.
@@ -163,7 +173,7 @@ fn unlocks(id: &str) -> Option<Text> {
 /// as it would play (the view's peek), when it is this run's: the rates are its,
 /// projected as the stock's are (234: the last played day's read 0 on a run's first day,
 /// and a funnel step while paused showed nothing); else the day just played's.
-pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>) -> Option<EarthTechView> {
+pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> Option<EarthTechView> {
     if !et::active(g) {
         return None;
     }
@@ -224,6 +234,7 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>) -> Option<Earth
                             picked_day: day_of(&p.id),
                             seen_in: s.seen.get(&p.id).copied(),
                             unlocks: unlocks(&p.id),
+                            effects: Shown::new(skip, "effects", || fx_lines::tech(&p.effects, Some(&p.id))),
                         })
                         .collect();
                     UpgradeView {
@@ -255,6 +266,10 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>) -> Option<Earth
                             || (is_open && next == Some(u.id.as_str())),
                         unlocks: unlocks(&u.id),
                         parts,
+                        effects: Shown::new(skip, "effects", || fx_lines::tech(&u.effects, Some(&u.id))),
+                        addon_effects: Shown::new(skip, "addon_effects", || {
+                            u.addon.as_ref().map_or(Vec::new(), |a| fx_lines::tech(&a.effects, None))
+                        }),
                     }
                 })
                 .collect();
@@ -285,6 +300,7 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>) -> Option<Earth
                     // A scene opens it (248): nothing upcoming is telegraphed.
                     Some("Not open yet".to_string())
                 },
+                hidden: !is_open && tr.requires.as_deref().is_none_or(|q| g.career.completed_quests.contains(q)),
                 passive: tr.passive,
                 points: et::points(g, &tr.id),
                 ticked: s.ticked.contains(&tr.id),

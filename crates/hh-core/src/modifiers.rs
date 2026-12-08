@@ -53,16 +53,18 @@ fn sources(key: &str) -> Option<&'static Sources> {
                 }
             }
             for item in &c.research {
-                match &item.effect {
-                    Some(ResearchEffect::Modifier { key: k, value }) => {
-                        ix.entry(k.as_str()).or_default().research.push((&item.id, *value))
-                    }
-                    Some(ResearchEffect::Modifiers { values }) => {
-                        for (k, value) in values {
-                            ix.entry(k.as_str()).or_default().research.push((&item.id, *value));
+                for e in item.effects() {
+                    match e {
+                        ResearchEffect::Modifier { key: k, value } => {
+                            ix.entry(k.as_str()).or_default().research.push((&item.id, *value))
                         }
+                        ResearchEffect::Modifiers { values } => {
+                            for (k, value) in values {
+                                ix.entry(k.as_str()).or_default().research.push((&item.id, *value));
+                            }
+                        }
+                        _ => {}
                     }
-                    _ => {}
                 }
             }
             ix
@@ -98,7 +100,7 @@ pub enum Source {
 }
 
 impl Source {
-    /// The source's display name ("Regolith Processing", "Deep Core Survey ×2").
+    /// The source's display name ("Regolith Processing", "Panel Efficiency ×2").
     pub fn label(self) -> String {
         let c = content();
         match self {

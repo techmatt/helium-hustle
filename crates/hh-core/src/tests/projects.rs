@@ -45,26 +45,6 @@ fn research_needs_visibility_and_science() {
 }
 
 #[test]
-fn research_with_another_cost_needs_and_takes_it() {
-    // Deep Core Survey (246, a run project before): 150 science and 40 regolith (under the
-    // base cap, 50: paid at once, not drained as the project was).
-    let r = rules();
-    let mut g = r.new_game(1);
-    g.run.enabled_panels.insert(crate::modules::research::RESEARCH_PANEL.into());
-    g.run.enabled_panels.insert("projects".into());
-    g.run.events.insert("research_lab_built".into(), 0);
-    let buy = Action::Research { research: "deep_core_survey".into() };
-    set(&mut g, "science", "500");
-    set(&mut g, "regolith", "39");
-    assert!(r.apply(&mut g, &buy).unwrap_err().contains("not enough regolith"));
-    assert!(!r.view(&g).research.iter().find(|x| x.id == "deep_core_survey").unwrap().affordable);
-    set(&mut g, "regolith", "50");
-    r.apply(&mut g, &buy).unwrap();
-    assert_eq!((g.amount("science"), g.amount("regolith")), (f("350"), f("10")));
-    assert_eq!(crate::modifiers::modifier(&r, &g, "extractor_output_mult"), f("1.25"));
-}
-
-#[test]
 fn the_dome_needs_its_blueprints_which_the_archive_discounts_once_bought() {
     use crate::modules::{economy, projects, research};
     let r = rules();

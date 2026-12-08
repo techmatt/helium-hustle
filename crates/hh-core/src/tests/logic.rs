@@ -615,7 +615,8 @@ fn the_researched_readings_open_with_process_telemetry() {
     // nowhere new, 111; science enough): offered last, and readable.
     g.run.enabled_panels.insert(crate::modules::research::RESEARCH_PANEL.into());
     g.career.researched.insert("process_telemetry".into());
-    set(&mut g, "science", "50");
+    g.career.completed_quests.insert("qartificial_cognition".into());
+    set(&mut g, "science", "300");
     r.advance(&mut g, 3);
     r.apply(&mut g, &Action::Research { research: "process_telemetry".into() }).unwrap();
     assert_eq!(g.run.last_purchase, Some(g.run.day), "research is a purchase");

@@ -74,8 +74,11 @@ const MAKERS: &[(&str, &str)] = &[
 ];
 
 /// Research no sim player buys: Programming opens only the UI's Programs view
-/// (the editors), which no sim player uses (docs/rulings/programs.md).
-pub const NEVER_BUY: &[&str] = &["programming"];
+/// (the editors), which no sim player uses (docs/rulings/programs.md); Grid Recalibration
+/// (289, a trade-off: power plants +15% energy, each new one 2,000 credits more) is skipped,
+/// not priced in: the sim players buy power plants by price and would pay the surcharge on
+/// every one.
+pub const NEVER_BUY: &[&str] = &["programming", "grid_recalibration"];
 
 /// Research a sim player may buy (not in [`NEVER_BUY`]).
 pub fn buys_research(id: &str) -> bool {

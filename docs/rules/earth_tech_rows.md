@@ -7,17 +7,17 @@ placeholder**. Matt's rulings: [../rulings/earth-tech-grid.md](../rulings/earth-
 
 ## The grid
 
-Each track skips two rows (blank in the view). "Opens" a building, project or research: the
+Industry skips one row, the other tracks two (blank in the view). "Opens" a building, project or research: the
 row's flag or `earth_tech` unlock makes it available while the row is held (a research shows
 only then: `visible_when: earth_tech`). A row the design leaves unnamed shows an effect label.
 
 | Row | Industry | Aerospace | Society | Fringe |
 |---|---|---|---|---|
-| 1 | Electrochemistry: opens the Fuel Cell Array | Lava-Tube Vault: opens it | Meditation Garden: opens it | Pick one (First Results): Fringe Institute (opens its project) or Fringe Dividends (credits ×1.1) |
-| 2 | Price growth −0.05 | Mass Driver: opens it | Artificial Cognition: opens its project (shown from the start) | Scout Study: 0.2 science a day per scout alive |
+| 1 | Pick one (Electrochemistry): Fuel Cell Array (opens it) or Credits +5% (`credit_income_mult` ×1.05) | Lava-Tube Vault: opens it | Artificial Cognition: opens its project (shown from the start) | Pick one (First Results): Fringe Institute (opens its project) or Fringe Dividends (credits ×1.1) |
+| 2 | Price growth −0.05 | Mass Driver: opens it | Pick one (Meditation Garden): Meditation Garden (opens it) or Fund −10% (`fund_cost_mult` ×0.9) | Scout Study: 0.2 science a day per scout alive |
 | 3 | Tender-class | Momentum Tether: opens its research | Carrier-class | — |
 | 4 | Regolith Electrolysis: opens it | Hornet-class | — | Theorize gives Insight: +0.05 a Theorize |
-| 5 | — | Pick one: Heavy Lift (`cargo_capacity_mult` ×2) or Mass Driver energy −50% (`driver_energy_mult` ×0.5) | Broadcast Tower: opens its project; add-on Promote ×1.1 | — |
+| 5 | Grid Recalibration: opens its research | Pick one: Heavy Lift (`cargo_capacity_mult` ×2) or Mass Driver energy −50% (`driver_energy_mult` ×0.5) | Broadcast Tower: opens its project; add-on Promote ×1.1 | — |
 | 6 | Earth Grid Expansion: opens its project | — | The Fusion Accord: opens its project | Dream +50%: opens its research |
 | 7 | Pick one: Superconductive Data Center (opens it) or Ice Extractors +25% (opens its research) | Lunar Laser Uplink: opens its project | — | Creative Frenzy: Research Labs ×1.25 while boredom is above 75% of its cap |
 | 8 | Industry Axiom (Logic); add-on upkeep ×0.9 | Aerospace Axiom (Vigilance); add-on Load ×1.1 | Society Axiom (Serenity); add-on credits ×1.1 | Fringe Axiom I (Rhetoric); add-on energy ×1.1 |
@@ -34,7 +34,8 @@ Artificial Cognition, Earth Grid Expansion (Buy Power's credits ×0.5), Lunar La
 Cloud Compute's and Run Simulations' pay ×2), Broadcast Tower (every market's demand nudged
 up a day), The Fusion Accord (Helium-3 demand ×1.5 at launch), Lunar Land Grant (land ×1.25),
 Philanthropy Foundation (Fund ×0.5), the career project "100 starting science", the Fringe
-Institute, AEGIS and the Swarm Jammer. Research ([research.md](research.md)): Ice Extractors
+Institute, AEGIS and the Swarm Jammer. Research ([research.md](research.md)): Grid
+Recalibration (800 science: power plants ×1.15, each new one 2,000 credits more, flat), Ice Extractors
 +25% (`ice_extractor_output_mult` ×1.25), Momentum Tether (`launch_fuel_mult` ×0.5: pad
 launches burn half the propellant), Rapid Cycling (`shipment_credit_mult` ×1.2), Dream +50%
 (`dream_relief_mult` ×1.5 and `dream_he3_mult` ×2).
@@ -76,7 +77,12 @@ Institute** opens the Fringe Institute global project ([earth_tech.md](earth_tec
 grants*); **Fringe Dividends** gives `credit_income_mult` ×1.1 on every credit the rules pay
 (`attention::produce`, with the credit record's multiplier).
 
-**Artificial Cognition** (Society R2, 271): the Earth Tech tutorial. Its global project
+**The building picks** (289): Electrochemistry (Industry R1) and Meditation Garden (Society
+R2) are each a "Pick one" that keeps the row's name: the part that opens the building
+(Fuel Cell Array, sets `electrochemistry`; Meditation Garden, sets `meditation_garden`) or a
+small bonus (Credits +5%; Fund −10%). The other building rows open theirs outright.
+
+**Artificial Cognition** (Society R1, 271; row 1 since 289, so quest 2.2 doesn't wait on a late row): the Earth Tech tutorial. Its global project
 ([projects.md](projects.md)) unlocks while the row is held (no longer at quest 2.2's
 activation); quest 2.2 points the player to the row and completes on the project, which opens
 the Cortex for good. The row is `"shown": true`, named from the start.

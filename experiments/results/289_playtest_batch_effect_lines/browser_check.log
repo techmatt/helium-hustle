@@ -1,0 +1,44 @@
+research basic_blueprints: ["Opens buildings: Regolith Excavator, Smelter, Launch Pad, Storage Depot"]
+research advanced_blueprints: ["Opens buildings: Refinery, Fabricator, Research Lab, Battery"]
+research proving_grounds_charter: ["Opens building: Proving Grounds"]
+research overclock_protocols: ["Opens commands: Overclock Mining, Overclock Factories"]
+research overclock_boost: ["Overclock commands: +100% Bonus at most"]
+research geopolitical_intelligence: ["Opens commands: Fund Nationalists, Fund Humanists, Fund Rationalists"]
+research programming: ["Opens: Programs view"]
+earth tech, cheats on: {"tracks":["industry","space","society","fringe(cheat)"],"nodes":["electrochemistry=Fuel Cell Array / Credits +5%","price_growth_cut=Price growth −0.05","tender_yards=Tender-class","regolith_electrolysis_tech=Regolith Electrolysis","grid_recalibration_tech=Grid Recalibration","earth_grid_expansion_tech=Earth Grid Expansion","industry_cooling=Superconductive Data Center / Ice Extractors +25%","industry_axiom=Industry Axiom","dreadnought_yards=Dreadnought-class","fusion_plant_tech=Fusion Plant","total_mobilization=Total Mobilization","lava_tube_vaults=Lava-Tube Vault","mass_driver_tech=Mass Driver","momentum_tether_tech=Momentum Tether","hornet_yards=Hornet-class","space_launch=Heavy Lift / Mass Driver energy −50%","lunar_laser_uplink_tech=Lunar Laser Uplink","space_axiom=Aerospace Axiom","ranger_yards=Ranger-class","rapid_cycling_tech=Rapid Cycling","aegis_program=AEGIS Program","artificial_cognition_tech=Artificial Cognition","meditation_garden_tech=Meditation Garden / Fund −10%","carrier_yards=Carrier-class","broadcast_tower_tech=Broadcast Tower","fusion_accord_tech=The Fusion Accord","society_axiom=Society Axiom","ark_yards=Ark-class","lunar_land_grant_tech=Lunar Land Grant","philanthropy_foundation_tech=Philanthropy Foundation","unity=Unity","fringe_first=Fringe Institute / Fringe Dividends","scout_study=Scout Study","theorize_insight=Theorize gives Insight","dream_research=Dream +50%","creative_frenzy=Creative Frenzy","fringe_axiom_1=Fringe Axiom I","starting_science_tech=100 starting science","fringe_axiom_2=Fringe Axiom II","shorter_retirements=Retirements −40%","swarm_jammer_design=Swarm Jammer"],"qq":0,"fringeText":true}
+et card electrochemistry: Industry · Pick one · Row 1 · 8,333 ptsElectrochemistryFuel Cell ArrayCredits +5%Fuel Cell ArrayEarth's chemists share their fuel cells.Opens building: Fuel Cell ArrayCredits +5%Income:Credits +5% Every credit earned8,331 points to go.Placeholder: numbers
+et lines electrochemistry: ["Opens building: Fuel Cell Array","Income: +5% Every credit earned"]
+et card meditation_garden_tech: Society · Pick one · Row 2 · 16.7K ptsMeditation GardenMeditation GardenFund −10%Meditation GardenA quiet place to let your mind wander.Opens building: Meditation GardenFund −10%Fund commands:Credits −10% Cost16.7K points to go.Placeholder: numbersCheats: a player sees ?? here
+et lines meditation_garden_tech: ["Opens building: Meditation Garden","Fund commands: −10% Cost"]
+et card grid_recalibration_tech: Industry · Upgrade · Row 5 · 41.7K ptsGrid RecalibrationOpens research: Grid Recalibration41.7K points to go.Placeholder: numbersCheats: a player sees ?? here
+et lines grid_recalibration_tech: ["Opens research: Grid Recalibration"]
+et card society_axiom: Society · Serenity Axiom · Row 8 · 66.7K ptsSociety AxiomIt goes with the timeline.Cortex: +1 Serenity Axiom+ add-onIncome:Credits +10% Every credit earned66.7K points to go.Placeholder: numbersCheats: a player sees ?? here
+et lines society_axiom: ["Cortex: +1 Serenity Axiom","Income: +10% Every credit earned"]
+ideology milestones, cheats on: ["5 Opens the Lunar Power Exchange project","10 Shipyard output ×1.2 while rank 10 or more cheats: ??","15 ??","20 ??","5 Opens the AI Consciousness Act project cheats: ??","10 Dream's Helium-3 cost ×0.5 while rank 10 or more cheats: ","15 ??","20 ??","5 Opens the Universal Research Archive project cheats: ??","10 Every Earth Tech gain ×1.2 while rank 10 or more cheats: ","15 ??","20 ??"]
+project blueprint_archive: ["Every run starts with: Basic Blueprints, Advanced Blueprints","Research: −20% Cost of Blueprints research bought before"]
+project foundation_grant: ["Every run starts with: 2 Regolith Excavator, 1 Smelter, 2 Solar Panel"]
+project lunar_cartography: ["Land: −15% Land price"]
+project conditional_logic: ["Gives: Opens if lines in programs"]
+earth tech, cheats off: {"tracks":["industry","space","society"],"nodes":["electrochemistry=Fuel Cell Array / Credits +5%","price_growth_cut=??","tender_yards=??","regolith_electrolysis_tech=??","grid_recalibration_tech=??","earth_grid_expansion_tech=??","industry_cooling=??","industry_axiom=??","dreadnought_yards=??","fusion_plant_tech=??","total_mobilization=??","lava_tube_vaults=Lava-Tube Vault","mass_driver_tech=??","momentum_tether_tech=??","hornet_yards=??","space_launch=??","lunar_laser_uplink_tech=??","space_axiom=??","ranger_yards=??","rapid_cycling_tech=??","aegis_program=??","artificial_cognition_tech=Artificial Cognition","meditation_garden_tech=??","carrier_yards=??","broadcast_tower_tech=??","fusion_accord_tech=??","society_axiom=??","ark_yards=??","lunar_land_grant_tech=??","philanthropy_foundation_tech=??","unity=??"],"qq":28,"fringeText":false}
+ideology milestones, cheats off: ["5 Opens the Lunar Power Exchange project","10 ??","15 ??","20 ??","5 ??","10 ??","15 ??","20 ??","5 ??","10 ??","15 ??","20 ??"]
+jump 0: {"year":2121,"row":"unknown"}
+jump 5: {"year":2132,"row":"unknown"}
+jump 10: {"year":2144,"row":"unknown"}
+jump 15: {"year":2155,"row":"next"}
+jump 20: {"year":2160,"row":"next"}
+garden row: waiting
+artificial cognition row: reached
+garden picked: meditation_garden_build
+garden card (none built): ["Dream upgrade (per garden): −0.4 Boredom"]
+garden owned: (1/1)
+garden card: ["Dream upgrade (per garden): −0.4 Boredom"]
+garden desc: A quiet place to let your mind wander.
+dream_protocols card: null
+dream boredom lines: ["Boredom +0.5 Boredom"]
+cortex button: true
+cortex nodes: 52
+cortex serenity-cap (Boredom cap +1000): ["Boredom: +1,000 Cap"]
+cortex serenity-humanist (Humanist ideology gain +20%): ["Fund Humanists upgrade: +20% Humanist gain"]
+cortex serenity-dream (Dream costs 30% less Energy): ["Dream upgrade: −30% Energy cost"]
+page errors: []
+CHECK-DONE

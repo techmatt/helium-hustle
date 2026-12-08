@@ -11,7 +11,12 @@ upkeep keys: [cortex.md](cortex.md), *Effects*.) The next building of a type cos
 with an `ideology` axis (`m`, that axis's modifier, ideology.md: Recreation Dome, Launch Pad
 and Arbitrage Engine Nationalist; Data Center and Battery Humanist; Research Lab and
 Fabricator Rationalist), then rounded to whole units, halves up, tagged or not (Matt, 131 and
-2026-11-27: what's shown is what's charged). Land is not part of the price, so `m` never touches it. `bonus` counts free
+2026-11-27: what's shown is what's charged). Then each `building_cost_add` of research bought
+this run that names the building adds its flat `value` (289: Grid Recalibration's 2,000
+credits on each new Solar Panel, Fuel Cell Array and Fusion Plant; [research.md](research.md)),
+after the growth, the factors and the rounding, the same on every copy and never multiplied;
+copies already built are untouched, and the price hover lists it last ("+ 2000 (Grid
+Recalibration)"). Land is not part of the price, so `m` never touches it. `bonus` counts free
 buildings granted at run start, so they don't raise the price. Whole powers use `Fx::pow_int`
 (see [the rounding rule](README.md#numbers)). A price past `Fx`'s range is shown as the maximum and is
 never affordable.
@@ -84,6 +89,6 @@ land, ×1.5, 600 credits, 40 titanium and 20 circuits, 3 processors for 3 ice an
 day. **Fusion Plant** (Industry R11): 3 land, 60 energy a day for 1 Helium-3; its price
 includes 200 energy, the ignition. **Mass Driver** (Aerospace R2): a segment of one
 launcher, 6 land, ×1.3, credits, titanium and circuits ([shipments.md](shipments.md), *The Mass
-Driver*). **Meditation Garden** (Society R1): 2 land, 250 credits and 40 regolith, no upkeep;
+Driver*). **Meditation Garden** (Society R2's pick, its Meditation Garden part): 2 land, 250 credits and 40 regolith, no upkeep;
 each working one adds 0.4 to every Dream's relief (`dream_relief`, [dream.md](dream.md)).
-**Fuel Cell Array** (Industry R1): 2 land, ×1.5, 15 energy a day for 1 propellant.
+**Fuel Cell Array** (Industry R1's pick, Electrochemistry's Fuel Cell Array part): 2 land, ×1.5, 15 energy a day for 1 propellant.

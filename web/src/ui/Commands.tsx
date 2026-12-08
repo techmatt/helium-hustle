@@ -5,7 +5,7 @@ import { useState } from 'preact/hooks';
 import type { CommandView, View } from '../engine';
 import { boredomText, commandTip, slotLetter } from '../format';
 import { justMoved, seen, type Store } from '../store';
-import { AxisMark, FlowLines, PanelLine, ResChip, freshClass } from './common';
+import { AxisMark, FlowLines, PanelLine, ResChip, freshClass, mathText } from './common';
 import { editProgram } from './programStore';
 
 export function Commands({ s, program }: { s: Store; program: number }) {
@@ -77,6 +77,12 @@ export function Commands({ s, program }: { s: Store; program: number }) {
   );
 }
 
+/** Dream's relief as its math for the hover (289): every upgrade in, each source named (the
+ * Gardens, the Humanist rank, research and talents); none for another command or unmodified. */
+function dreamHow(c: CommandView): string | undefined {
+  return c.boredom_math ? mathText(c.boredom_math, (x) => boredomText(x)) : undefined;
+}
+
 /** A command card's description and flows (the Commands panel's, the text editor's hover). */
 export function CommandBody({ v, c }: { v: View; c: CommandView }) {
   return (
@@ -88,8 +94,17 @@ export function CommandBody({ v, c }: { v: View; c: CommandView }) {
         {/* Signed: a reducer (Dream, Theorize) reads "−2 Boredom", good news, with the icon of
             the axis that scales it. */}
         {boredomText(c.boredom) && (
-          <div class={`flow ${Number(c.boredom) > 0 ? 'neg' : 'pos'}`} data-testid="command-boredom">
+          <div
+            class={`flow ${Number(c.boredom) > 0 ? 'neg' : 'pos'}${dreamHow(c) ? ' modified' : ''}`}
+            data-testid="command-boredom"
+            title={dreamHow(c)}
+          >
             <ResChip v={v} id="boredom" /> {boredomText(c.boredom)} Boredom
+            {dreamHow(c) && (
+              <span class="mod-mark" aria-label="modified">
+                ▲
+              </span>
+            )}
             {c.ideology && (
               <>
                 {' '}

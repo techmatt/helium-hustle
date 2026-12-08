@@ -8,6 +8,11 @@ boredom's tagged buildings [boredom.md](boredom.md). The rules: [../rules/buildi
   once (a cap of 1); its price stays flat. *Matt, Dec 7 (283):* it opens when the Earth Grid
   Expansion project (Industry row 6) completes, not at Nationalist rank 5; Act 1 has no Buy
   Power.
+- **One output buff a building before any gets a second (Matt, 2026-12-07; 289).** No
+  building gets a second buff before the others have a first: Deep Core Survey (extractors
+  ×1.25) went, as Regolith Processing already buffs Excavators; Precision Lithography
+  (Fabricators +50%, Act 2) took its place. Grid Recalibration left Act 1 for Earth Tech's
+  Industry row 5: power plants +15% energy, each new one a flat 2,000 credits more.
 - **No switching off a building with no upkeep (Matt, Dec 5; 269).** The card has no toggle
   for one, and any action or program verb that would switch it off is refused for it. *Default
   (269):* `resume` is refused for one too, so neither verb offers it.

@@ -158,10 +158,11 @@ fn the_mass_driver_loads_by_segment_and_launches_on_an_energy_pulse() {
     assert_eq!(shipments::driver_energy(&r, &h), f("100"));
 }
 
-/// Society row 2 opens Artificial Cognition's project (its unlock moved from the quest), the
-/// node's name shows from the start, and the quest points to it.
+/// Society row 1 (row 2 until 289's swap with the Meditation Garden) opens Artificial
+/// Cognition's project (its unlock moved from the quest), the node's name shows from the
+/// start, and the quest points to it.
 #[test]
-fn artificial_cognition_opens_from_society_row_2() {
+fn artificial_cognition_opens_from_society_row_1() {
     let r = rules();
     let c = content();
     let p = c.project("artificial_cognition").unwrap();
@@ -170,7 +171,7 @@ fn artificial_cognition_opens_from_society_row_2() {
     let g2 = with_tech(&r, &["artificial_cognition_tech"]);
     assert!(projects::unlocked(&r, &g2, p));
     let row = c.earth_tech("artificial_cognition_tech").unwrap();
-    assert_eq!((row.track.as_str(), row.row, row.shown), ("society", 2, true));
+    assert_eq!((row.track.as_str(), row.row, row.shown), ("society", 1, true));
     let et = r.view(&g).earth_tech.unwrap();
     let u = et.tracks.iter().flat_map(|t| &t.upgrades).find(|u| u.id == "artificial_cognition_tech").unwrap();
     assert!(u.known && !u.reached, "named from the start");
@@ -194,7 +195,7 @@ fn the_grids_rows_do_what_they_say() {
         })
         .unwrap();
     assert!(each > Fx::ZERO);
-    let mut g = with_tech(&r, &["meditation_garden_tech"]);
+    let mut g = with_tech(&r, &["meditation_garden_build"]);
     let base = dream::relief(&r, &g);
     own(&mut g, "meditation_garden", 3);
     assert_eq!(dream::relief(&r, &g) - base, each.mul_int(3) * crate::modules::ideology::modifier(&r, &g, "humanist"));
@@ -216,6 +217,40 @@ fn the_grids_rows_do_what_they_say() {
     assert_eq!(m(&r, &with_tech(&r, &["unity"]), "ideology_cross_mult"), f("0.5"));
     // Fringe Dividends: credits +10%.
     assert_eq!(m(&r, &with_tech(&r, &["fringe_dividends"]), "credit_income_mult"), f("1.1"));
+    // The two building rows' other picks (Matt, Dec 7; 289): Electrochemistry's credits +5%,
+    // the Meditation Garden's Fund −10%; each building only by its own pick.
+    assert_eq!(m(&r, &with_tech(&r, &["electrochemistry_credits"]), "credit_income_mult"), f("1.05"));
+    assert_eq!(m(&r, &with_tech(&r, &["meditation_fund_discount"]), "fund_cost_mult"), f("0.9"));
+    let opens = |id: &str, flag: &str| crate::modules::career::flag_set(&with_tech(&r, &[id]), flag);
+    assert!(
+        opens("fuel_cell_array_tech", "electrochemistry") && !opens("electrochemistry_credits", "electrochemistry")
+    );
+    assert!(
+        opens("meditation_garden_build", "meditation_garden")
+            && !opens("meditation_fund_discount", "meditation_garden")
+    );
+    // Grid Recalibration (289): Industry row 5 opens its research; bought, power plants make
+    // 15% more energy and each new one costs 2,000 credits more, flat.
+    let row = content().earth_tech("grid_recalibration_tech").unwrap();
+    assert_eq!((row.track.as_str(), row.row), ("industry", 5));
+    let mut g = with_tech(&r, &["grid_recalibration_tech"]);
+    let item = content().research_item("grid_recalibration").unwrap();
+    assert!(crate::modules::research::visible(&g, item) && !crate::modules::research::visible(&g0, item));
+    assert_eq!((item.cost, item.also.is_empty()), (f("800"), true));
+    own(&mut g, "solar_panel", 3);
+    let before: Vec<_> = ["solar_panel", "fuel_cell", "fusion_plant"]
+        .iter()
+        .map(|b| crate::modules::economy::price(&r, &g, content().building(b).unwrap()))
+        .collect();
+    g.run.research.insert("grid_recalibration".into());
+    assert_eq!(m(&r, &g, "power_plant_output_mult"), f("1.15"));
+    for (b, was) in ["solar_panel", "fuel_cell", "fusion_plant"].iter().zip(before) {
+        let now = crate::modules::economy::price(&r, &g, content().building(b).unwrap());
+        assert_eq!(now["credits"], was["credits"] + f("2000"), "{b}: flat +2,000 credits");
+        assert_eq!(now.len(), was.len(), "{b}: no other resource");
+    }
+    let excavator = content().building("excavator").unwrap();
+    assert_eq!(crate::modules::economy::price(&r, &g, excavator), crate::modules::economy::price(&r, &g0, excavator));
 }
 
 /// The rows' projects: each opens with its row and, completed, does what the row says.

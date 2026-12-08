@@ -79,8 +79,9 @@ It takes 4 land (most buildings take 1 to 2, a Launch Pad 4), at land's own pric
 
 **The row grid** (Matt, Dec 5; 268). Every track has the same `rows` rows, lined up across
 tracks; row k's threshold is `track_total × (k / rows)^row_exponent` (`earth_tech::threshold`,
-`math::scaled_pow_ratio`), so a track ends at `track_total`. A content row names its row, not
-a threshold; a track may leave a row empty (Society and Fringe do), and a row past `rows` is a
+`math::scaled_pow_ratio`), so a track ends at `track_total`; `row_exponent` is 1 (289), so
+the rows are evenly spaced, row k at `track_total × k / 12`. A content row names its row, not
+a threshold; a track may leave a row empty (each does), and a row past `rows` is a
 load error.
 
 **Upgrades** (`content/earth_tech.json`, one table, every row `"placeholder": true`): each row
@@ -148,7 +149,7 @@ build (Artificial Cognition, [projects.md](projects.md); the rule: [rulings/eart
 | `rationalist_active_per_rank` | 0.025 | 0 to 10 | Active (what the player sends) is multiplied by 1 plus this per positive Rationalist rank. |
 | `rows` | 12 | 1 to 100 | The rows every track shares: an upgrade names its row, 1 to this. |
 | `track_total` | 100000 | 1 to 100000000 | The last row's threshold, a track's end. |
-| `row_exponent` | 2 | 0.1 to 10 | Row k's threshold is `track_total` × (k / rows) to this power. |
+| `row_exponent` | 1 | 0.1 to 10 | Row k's threshold is `track_total` × (k / rows) to this power. |
 <!-- /params -->
 
 ## Content

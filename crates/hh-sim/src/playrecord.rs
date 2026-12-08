@@ -186,7 +186,9 @@ impl Seen {
             }
         }
         for e in g.career.log.iter().skip(self.log.min(now.log)) {
-            if !matches!(e.kind.as_str(), "quest" | "research" | "project") && !crate::milestones::is_retirement(&e.kind) {
+            if !matches!(e.kind.as_str(), "quest" | "research" | "project")
+                && !crate::milestones::is_retirement(&e.kind)
+            {
                 out.push(format!("log:{}:{}", e.kind, e.id));
             }
         }

@@ -151,8 +151,12 @@ fn the_battle_is_lost_and_the_temporal_reset_wipes_what_the_ruling_lists() {
     g.career.achievements.insert("first_profit".into());
     g.career.ideology.insert("humanist".into(), f("40"));
     g.career.adversaries.insert("speculators".into(), Default::default());
-    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("society".into(), f("22000"));
+    // Past the Broadcast Tower (row 5), the Garden's "Pick one" (row 2) picked on the way.
+    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("society".into(), f("45000"));
     r.advance(&mut g, 1);
+    let pick =
+        Action::EarthTechPick { upgrade: "meditation_garden_tech".into(), part: "meditation_garden_build".into() };
+    r.apply(&mut g, &pick).unwrap();
     assert_ne!(
         crate::modifiers::modifier(&r, &g, "promote_effectiveness_mult"),
         f("1"),

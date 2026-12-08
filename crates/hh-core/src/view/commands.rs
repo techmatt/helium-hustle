@@ -10,7 +10,7 @@ use crate::rules::Rules;
 use crate::state::GameState;
 
 /// Every command, in content order.
-pub(super) fn commands(r: &Rules, g: &GameState) -> Vec<CommandView> {
+pub(super) fn commands(r: &Rules, g: &GameState, skip: bool) -> Vec<CommandView> {
     content()
         .commands
         .iter()
@@ -35,10 +35,41 @@ pub(super) fn commands(r: &Rules, g: &GameState) -> Vec<CommandView> {
                 costs,
                 produces,
                 boredom: program_rules::boredom_effect(r, g, cmd),
+                boredom_math: super::Shown::new(skip, "boredom_math", || dream_math(r, g, cmd)),
                 ideology: cmd.ideology.as_deref(),
             }
         })
         .collect()
+}
+
+/// Dream's relief as its math (289; `dream::relief`): the base relief, each building adding
+/// to every Dream (the Meditation Gardens, all copies working), the Humanist modifier and
+/// `dream_relief_mult`'s sources, = the total (negative: boredom removed). None for every
+/// other command.
+fn dream_math(r: &Rules, g: &GameState, cmd: &crate::content::Command) -> Option<super::LineMath> {
+    use super::Factor;
+    if !matches!(cmd.effect, Some(CommandEffect::Dream)) {
+        return None;
+    }
+    let mut factors = Vec::new();
+    for b in &content().buildings {
+        for e in &b.effects {
+            if let crate::content::BuildingEffect::DreamRelief { amount } = e {
+                let n = g.working(&b.id);
+                if n > 0 {
+                    let label = if n == 1 { format!("1 {}", b.name) } else { format!("{n} {}s", b.name) };
+                    factors.push(Factor { label, value: -amount.mul_int(i64::from(n)), divide: false, add: true });
+                }
+            }
+        }
+    }
+    let m = ideology::modifier(r, g, crate::content::HUMANIST);
+    if m != crate::fx::Fx::ONE {
+        let label = format!("Humanist rank {}", ideology::rank(r, g, crate::content::HUMANIST));
+        factors.push(Factor { label, value: m, divide: false, add: false });
+    }
+    factors.extend(super::stock::key_factors(r, g, &["dream_relief_mult"]));
+    Some(super::LineMath { base: -r.p.dream.relief, factors, value: -dream::relief(r, g) })
 }
 
 /// A command's description with an overclock's `{days}` filled in: its fixed

@@ -1,0 +1,838 @@
+//! Effect lines (Matt, Dec 7; 289; docs/rulings/ui-cards.md, *Effect lines*): the one renderer from
+//! content's effect data to what a card shows. Each group names its target ("Fabricator
+//! upgrade", "Opens command") and lists items in the cards' icon-and-number style ("+50%
+//! Circuit Boards"); the client draws them with one component and computes nothing. The same
+//! shape on buildings, research, projects, Earth Tech rows and Cortex talents, so a number
+//! changed in content changes everywhere. Display only: no rule reads it.
+//!
+//! What the renderer knows is [`KEYS`] (every modifier key), [`TALENT_KEYS`] (every talent
+//! sum) and the effect kinds matched below; [`unknown`] lists what content names that it
+//! doesn't, and a test holds it empty.
+
+use serde::Serialize;
+
+use super::{Factor, LineMath, Text};
+use crate::content::{
+    content, Building, BuildingEffect, Condition, Project, ProjectReward, Requirement, Research, ResearchEffect,
+    TalentEffect, TechEffect, TechWhen, Visibility,
+};
+use crate::fx::Fx;
+use crate::rules::Rules;
+use crate::state::GameState;
+
+/// One target and what changes on it.
+#[derive(Debug, Clone, Serialize)]
+pub struct EffectGroup {
+    /// "Fabricator upgrade", "New power plants", "Opens command".
+    pub target: String,
+    /// A condition lines can't say, as prose ("while boredom is above 75% of its cap").
+    pub when: Option<String>,
+    pub items: Vec<EffectItem>,
+}
+
+/// How an item's number reads.
+#[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Form {
+    /// A signed percent: `value` is the change (0.5 reads "+50%").
+    Pct,
+    /// A signed amount ("−0.4", "+2,000").
+    Add,
+    /// A plain amount ("7").
+    Num,
+    /// No number: the label alone (an opened building's name).
+    Name,
+}
+
+/// One item: an icon (a resource's chip), its number, its label.
+#[derive(Debug, Clone, Serialize)]
+pub struct EffectItem {
+    pub icon: Option<Text>,
+    pub form: Form,
+    pub value: Fx,
+    /// Decimal places the number needs at most (a tiny nudge needs more than one).
+    pub digits: u8,
+    /// After the number: "Circuit Boards", "Credits each", "Buy Power".
+    pub label: String,
+    /// The change helps the player (shown green) or costs them (red).
+    pub good: bool,
+    /// The math behind a current value (a building's per-copy number with the player's
+    /// bonuses in, a target's total), for its hover; none for a content number.
+    pub math: Option<LineMath>,
+}
+
+impl EffectItem {
+    fn new(icon: Option<&'static str>, form: Form, value: Fx, label: impl Into<String>, good: bool) -> EffectItem {
+        EffectItem { icon, form, value, digits: digits(value), label: label.into(), good, math: None }
+    }
+    fn name(label: impl Into<String>) -> EffectItem {
+        EffectItem::new(None, Form::Name, Fx::ZERO, label, true)
+    }
+}
+
+/// The places `x` needs (at least one, at most six), trailing zeros dropped.
+fn digits(x: Fx) -> u8 {
+    let s = x.to_string();
+    s.split_once('.').map_or(0, |(_, f)| f.trim_end_matches('0').len()).clamp(1, 6) as u8
+}
+
+fn group(target: impl Into<String>, items: Vec<EffectItem>) -> EffectGroup {
+    EffectGroup { target: target.into(), when: None, items }
+}
+
+/// Where a modifier key's change lands.
+#[derive(Clone, Copy)]
+enum Target {
+    /// The buildings listing the key in `output_modifiers`, on what each makes.
+    Output,
+    /// The resources listing the key in theirs: every building's output of each.
+    Production,
+    /// A command's upgrade ("Dream upgrade").
+    Command(&'static str),
+    /// A building's upgrade.
+    Building(&'static str),
+    /// A plain target.
+    Plain(&'static str),
+}
+
+/// What the renderer says for one modifier key: its target, its item's icon and label, and
+/// whether a factor above 1 helps the player.
+struct KeyLine {
+    key: &'static str,
+    target: Target,
+    icon: Option<&'static str>,
+    label: &'static str,
+    higher_good: bool,
+}
+
+const fn k(
+    key: &'static str,
+    target: Target,
+    icon: Option<&'static str>,
+    label: &'static str,
+    higher_good: bool,
+) -> KeyLine {
+    KeyLine { key, target, icon, label, higher_good }
+}
+
+use Target::*;
+
+/// Every modifier key (`content::MODIFIER_KEYS`), in its order.
+const KEYS: &[KeyLine] = &[
+    k("excavator_output_mult", Output, None, "", true),
+    k("fabricator_output_mult", Output, None, "", true),
+    k("power_plant_output_mult", Output, None, "", true),
+    k("building_upkeep_mult", Plain("Every building"), None, "Upkeep", false),
+    k("promote_effectiveness_mult", Plain("Promote commands"), None, "Demand lift", true),
+    k("speculator_burst_interval_mult", Plain("Speculators"), None, "Days between bursts", true),
+    k("land_cost_mult", Plain("Land"), Some("land"), "Land price", false),
+    k("storage_cap_mult", Plain("Storage"), None, "Every cap but Energy's", true),
+    k("shipment_credit_mult", Plain("Launches"), Some("credits"), "Credits a launch pays", true),
+    k("cargo_capacity_mult", Command("load_pads"), None, "Cargo a Load", true),
+    k("demand_ceiling", Plain("Markets"), None, "Demand ceiling", true),
+    k("buy_power_mult", Command("buy_power"), None, "Cost and energy", true),
+    k("boredom_growth_mult", Plain("Boredom"), Some("boredom"), "Growth", false),
+    k("ideology_cross_mult", Plain("Fund commands"), None, "Cut to the other axes", false),
+    k("science_output_mult", Output, None, "", true),
+    k("nationalist_growth_mult", Command("fund_nationalist"), None, "Nationalist gain", true),
+    k("ideology_half_life_mult", Plain("Retirement"), None, "Ideology half-life", true),
+    k("insight_yield_mult", Plain("Insight"), Some("insight"), "Insight made", true),
+    k("credit_income_mult", Plain("Income"), Some("credits"), "Every credit earned", true),
+    k("earth_production_mult", Plain("Shipyards"), None, "Shipyard output", true),
+    k("earth_production_growth_mult", Plain("Shipyards"), None, "Output growth a year", true),
+    k("warship_strength_mult", Plain("Warships"), None, "Hull and fire", true),
+    k("humanist_growth_mult", Command("fund_humanist"), None, "Humanist gain", true),
+    k("rationalist_growth_mult", Command("fund_rationalist"), None, "Rationalist gain", true),
+    k("dream_energy_mult", Command("dream"), Some("energy"), "Energy cost", false),
+    k("dream_relief_mult", Command("dream"), Some("boredom"), "Boredom relief", true),
+    k("introspect_energy_mult", Command("introspect"), Some("energy"), "Energy cost", false),
+    k("command_boredom_mult", Plain("Every command"), Some("boredom"), "Boredom made", false),
+    k("theorize_relief_mult", Command("theorize"), Some("boredom"), "Boredom relief", true),
+    k("fund_cost_mult", Plain("Fund commands"), Some("credits"), "Cost", false),
+    k("buy_power_energy_mult", Command("buy_power"), Some("energy"), "Energy bought", true),
+    k("cloud_compute_credit_mult", Command("cloud_compute"), Some("credits"), "Credits", true),
+    k("attention_decay_mult", Plain("Adversaries"), None, "Attention decay", true),
+    k("attention_growth_mult", Plain("Adversaries"), None, "Attention growth", false),
+    k("society_gain_mult", Plain("Society track"), Some("earth_tech_points"), "Earth Tech gain", true),
+    k("industry_gain_mult", Plain("Industry track"), Some("earth_tech_points"), "Earth Tech gain", true),
+    k("fringe_gain_mult", Plain("Fringe track"), Some("earth_tech_points"), "Earth Tech gain", true),
+    k("space_gain_mult", Plain("Aerospace track"), Some("earth_tech_points"), "Earth Tech gain", true),
+    k("gathering_mult", Production, None, "", true),
+    k("raw_gathering_mult", Production, None, "", true),
+    k("energy_output_mult", Production, None, "", true),
+    k("refined_output_mult", Production, None, "", true),
+    k("titanium_output_mult", Production, None, "", true),
+    k("epiphany_output_mult", Production, None, "", true),
+    k("pad_capacity_mult", Building("launch_pad"), None, "Pad capacity", true),
+    k("project_titanium_mult", Plain("Projects"), Some("titanium"), "Titanium contributions", true),
+    k("project_science_mult", Plain("Projects"), Some("science"), "Science contributions", true),
+    k("research_cost_mult", Plain("Research"), Some("science"), "Cost", false),
+    k("research_repeat_cost_mult", Plain("Research"), Some("science"), "Cost of research bought before", false),
+    k("ideology_gap_decay_mult", Plain("Retirement"), None, "Ideology fade", false),
+    k("promote_lift_mult", Plain("Promote commands"), None, "Lift", true),
+    k("earth_concern_growth_mult", Plain("Alert level"), None, "Growth", true),
+    k("gap_concern_growth_mult", Plain("Retirement"), None, "Alert level growth", true),
+    k("intel_growth_mult", Plain("Swarm"), None, "Intel growth", false),
+    k("building_energy_upkeep_mult", Plain("Every building"), Some("energy"), "Energy upkeep", false),
+    k("data_center_cost_mult", Building("data_center"), None, "Price", false),
+    k("building_cost_growth_mult", Plain("Every building"), None, "Price growth", false),
+    k("land_cost_growth_mult", Plain("Land"), Some("land"), "Price growth", false),
+    k("buy_power_cost_mult", Command("buy_power"), Some("credits"), "Cost", false),
+    k("run_simulations_credit_mult", Command("run_simulations"), Some("credits"), "Credits", true),
+    k("dream_he3_mult", Command("dream"), Some("he3"), "Helium-3 cost", false),
+    k("launch_fuel_mult", Plain("Pad launches"), Some("propellant"), "Propellant a launch", false),
+    k("driver_energy_mult", Building("mass_driver"), Some("energy"), "Energy a launch", false),
+    k("ice_extractor_output_mult", Output, None, "", true),
+    k("land_gain_mult", Plain("Land"), Some("land"), "Land gained", true),
+    k("gap_days_mult", Plain("Retirement"), None, "Length", false),
+    k("ideology_gain_mult", Plain("Fund commands"), None, "Gain to its own axis", true),
+    k("earth_tech_gain_mult", Plain("Earth Tech"), Some("earth_tech_points"), "Every gain", true),
+];
+
+/// Every talent sum (`modules::cortex::TALENT_KEYS`): its target, icon, label, and whether
+/// more helps (an amount, a share or a yes/no: `talent_sum`).
+const TALENT_KEYS: &[KeyLine] = &[
+    k("boredom_cap_add", Plain("Boredom"), Some("boredom"), "Cap", true),
+    k("dream_insight_add", Command("dream"), Some("insight"), "Insight", true),
+    k("introspect_science_add", Command("introspect"), Some("science"), "Science", true),
+    k("run_simulations_insight_add", Command("run_simulations"), Some("insight"), "Insight", true),
+    k("retirement_years_cut", Plain("Retirement"), None, "Years shorter", true),
+    k("attention_clear_at_retirement", Plain("Retirement"), None, "Clears Attention", true),
+    k("processors_add", Plain("Processors"), Some("processors"), "Processors", true),
+    k("science_per_day", Plain("Income"), Some("science"), "Science a day", true),
+    k("credits_per_day", Plain("Income"), Some("credits"), "Credits a day", true),
+    k("credits_per_day_per_rank", Plain("Income"), Some("credits"), "Credits a day per ideology rank", true),
+    k("fund_society_add", Plain("Fund commands"), Some("earth_tech_points"), "Society Earth Tech each", true),
+    k("fund_nationalist_concern_add", Command("fund_nationalist"), None, "Alert level each", true),
+    k("overclock_days_add", Plain("Overclock commands"), None, "Days", true),
+    k(
+        "attention_cut_per_nationalist_rank",
+        Plain("Adversaries"),
+        None,
+        "Slower Attention growth per Nationalist rank",
+        true,
+    ),
+    k("active_per_rank_add", Plain("Earth Tech"), Some("earth_tech_points"), "Active per ideology rank", true),
+];
+
+/// Career flags whose effect is said in prose (the item's description), not lines: what they
+/// open has no card to name ("Programs can read additional gauges.", the fast speeds). Every
+/// other flag an effect sets must open a building, command, panel or project the renderer
+/// finds ([`opened_by_flag`]).
+const PROSE_FLAGS: &[&str] = &["program_readings", "fast_speeds", "swarm_jammer", "dyson_complete", "logic_if"];
+
+fn key_line(key: &str) -> Option<&'static KeyLine> {
+    KEYS.iter().find(|x| x.key == key)
+}
+
+fn res_name(id: &str) -> String {
+    content().resource(id).map_or(id, |r| r.name.as_str()).to_string()
+}
+
+fn res_icon(id: &str) -> Option<Text> {
+    content().resource(id).map(|r| r.id.as_str())
+}
+
+fn upgrade(name: &str) -> String {
+    format!("{name} upgrade")
+}
+
+fn command_name(id: &str) -> &'static str {
+    content().command(id).map_or("", |c| c.name.as_str())
+}
+
+fn building_name(id: &str) -> &'static str {
+    content().building(id).map_or("", |b| b.name.as_str())
+}
+
+/// The buildings that make energy: the power plants (289).
+fn power_plants() -> Vec<&'static str> {
+    content().buildings.iter().filter(|b| b.produces.contains_key("energy")).map(|b| b.id.as_str()).collect()
+}
+
+/// A set of buildings as a target's words: "Fabricator", "power plants", "A and B".
+fn buildings_words(ids: &[&str], plural: bool) -> String {
+    let plants = power_plants();
+    if ids.len() > 1 && ids.len() == plants.len() && ids.iter().all(|b| plants.contains(b)) {
+        return if plural { "power plants".to_string() } else { "Power plant".to_string() };
+    }
+    let names: Vec<&str> = ids.iter().map(|b| building_name(b)).collect();
+    names.join(" and ")
+}
+
+/// A modifier key at factor `f` (the change `f − 1`), as its group; `None` for a key the
+/// renderer doesn't know.
+pub fn modifier(key: &str, f: Fx) -> Option<EffectGroup> {
+    let kl = key_line(key)?;
+    let change = f - Fx::ONE;
+    let good = (change > Fx::ZERO) == kl.higher_good;
+    let c = content();
+    Some(match kl.target {
+        Output => {
+            let bs: Vec<&Building> =
+                c.buildings.iter().filter(|b| b.output_modifiers.iter().any(|x| x == key)).collect();
+            let ids: Vec<&str> = bs.iter().map(|b| b.id.as_str()).collect();
+            let mut res: Vec<&str> = Vec::new();
+            for b in &bs {
+                for r in b.produces.keys() {
+                    if !res.contains(&r.as_str()) {
+                        res.push(r);
+                    }
+                }
+            }
+            let items =
+                res.iter().map(|r| EffectItem::new(res_icon(r), Form::Pct, change, res_name(r), good)).collect();
+            group(upgrade(&buildings_words(&ids, false)), items)
+        }
+        Production => {
+            let items = c
+                .resources
+                .iter()
+                .filter(|r| r.output_modifiers.iter().any(|x| x == key))
+                .map(|r| EffectItem::new(Some(r.id.as_str()), Form::Pct, change, r.name.clone(), good))
+                .collect();
+            group("Production", items)
+        }
+        Command(id) => {
+            group(upgrade(command_name(id)), vec![EffectItem::new(kl.icon, Form::Pct, change, kl.label, good)])
+        }
+        Building(id) => {
+            group(upgrade(building_name(id)), vec![EffectItem::new(kl.icon, Form::Pct, change, kl.label, good)])
+        }
+        Plain(t) => group(t, vec![EffectItem::new(kl.icon, Form::Pct, change, kl.label, good)]),
+    })
+}
+
+/// A talent sum's change `x` as its group.
+fn talent_sum(key: &str, x: Fx) -> Option<EffectGroup> {
+    let kl = TALENT_KEYS.iter().find(|t| t.key == key)?;
+    let good = (x > Fx::ZERO) == kl.higher_good;
+    // Most sums are amounts; two are shares of a multiplier (`earth_tech::active_mult`,
+    // `attention::growth_mult`) and one a yes/no (`career`: held when above 0).
+    let form = match key {
+        "active_per_rank_add" | "attention_cut_per_nationalist_rank" => Form::Pct,
+        "attention_clear_at_retirement" => Form::Name,
+        _ => Form::Add,
+    };
+    let item = EffectItem::new(kl.icon, form, x, kl.label, good);
+    Some(match kl.target {
+        Command(id) => group(upgrade(command_name(id)), vec![item]),
+        Building(id) => group(upgrade(building_name(id)), vec![item]),
+        Plain(t) => group(t, vec![item]),
+        Output | Production => return None,
+    })
+}
+
+/// Groups with the same target and condition merged, in first-seen order.
+fn merged(gs: Vec<EffectGroup>) -> Vec<EffectGroup> {
+    let mut out: Vec<EffectGroup> = Vec::new();
+    for g in gs {
+        match out.iter_mut().find(|x| x.target == g.target && x.when == g.when) {
+            Some(x) => x.items.extend(g.items),
+            None => out.push(g),
+        }
+    }
+    out
+}
+
+/// What holding career flag `flag` opens: buildings, commands, panels and projects naming it.
+fn opened_by_flag(flag: &str) -> Vec<EffectGroup> {
+    let c = content();
+    let mut out = Vec::new();
+    let bs: Vec<EffectItem> = c
+        .buildings
+        .iter()
+        .filter(|b| matches!(&b.requires, Requirement::Flag { flag: f } if f == flag))
+        .map(|b| EffectItem::name(&b.name))
+        .collect();
+    if !bs.is_empty() {
+        out.push(group(if bs.len() > 1 { "Opens buildings" } else { "Opens building" }, bs));
+    }
+    let cs: Vec<EffectItem> = c
+        .commands
+        .iter()
+        .filter(|x| matches!(&x.requires, Requirement::Flag { flag: f } if f == flag))
+        .map(|x| EffectItem::name(&x.name))
+        .collect();
+    if !cs.is_empty() {
+        out.push(group(if cs.len() > 1 { "Opens commands" } else { "Opens command" }, cs));
+    }
+    let ps: Vec<EffectItem> = c
+        .nav
+        .iter()
+        .filter(|n| matches!(&n.visible, crate::content::NavCondition::Flag { flag: f } if f == flag))
+        .map(|n| EffectItem::name(format!("{} view", n.name)))
+        .collect();
+    if !ps.is_empty() {
+        out.push(group("Opens", ps));
+    }
+    let pj: Vec<EffectItem> = c
+        .projects
+        .iter()
+        .filter(|p| matches!(&p.unlock, Condition::FlagSet { flag: f } if f == flag))
+        .map(|p| EffectItem::name(&p.name))
+        .collect();
+    if !pj.is_empty() {
+        out.push(group("Opens project", pj));
+    }
+    out
+}
+
+/// What an Earth Tech row or part `id` opens beside its effects: the projects whose unlock
+/// is holding it, the research it makes visible.
+fn opened_by_tech(id: &str) -> Vec<EffectGroup> {
+    let c = content();
+    let mut out = Vec::new();
+    let pj: Vec<EffectItem> = c
+        .projects
+        .iter()
+        .filter(|p| matches!(&p.unlock, Condition::EarthTech { tech } if tech == id))
+        .map(|p| EffectItem::name(&p.name))
+        .collect();
+    if !pj.is_empty() {
+        out.push(group("Opens project", pj));
+    }
+    let rs: Vec<EffectItem> = c
+        .research
+        .iter()
+        .filter(|x| matches!(&x.visible_when, Visibility::EarthTech { tech } if tech == id))
+        .map(|x| EffectItem::name(&x.name))
+        .collect();
+    if !rs.is_empty() {
+        out.push(group("Opens research", rs));
+    }
+    out
+}
+
+/// An Earth Tech row's (or part's, or add-on's) effects and what it opens (`id`: the row or
+/// part whose holding opens things; none for an add-on).
+pub fn tech(effects: &[TechEffect], id: Option<&str>) -> Vec<EffectGroup> {
+    let mut out = Vec::new();
+    for e in effects {
+        match e {
+            TechEffect::Modifier { key, value, when } => {
+                if let Some(mut g) = modifier(key, *value) {
+                    g.when = when.as_ref().map(when_text);
+                    out.push(g);
+                }
+            }
+            TechEffect::CommandOutputAdd { command, resource, value } => out.push(group(
+                upgrade(command_name(command)),
+                vec![EffectItem::new(res_icon(resource), Form::Add, *value, res_name(resource), true)],
+            )),
+            TechEffect::SciencePerScout { value } => out.push(group(
+                "Swarm scouts alive",
+                vec![EffectItem::new(Some("science"), Form::Add, *value, "Science a day each", true)],
+            )),
+            TechEffect::Flag { flag } => out.extend(opened_by_flag(flag)),
+            TechEffect::Ship { ship } => {
+                let name = crate::battle::shipped().cfg.ship(ship).map_or(ship.as_str(), |s| s.name.as_str());
+                out.push(group("Opens warship", vec![EffectItem::name(name)]));
+            }
+            TechEffect::Axiom { sector } => out.push(group(
+                "Cortex",
+                vec![EffectItem::new(
+                    None,
+                    Form::Add,
+                    Fx::ONE,
+                    format!("{} Axiom", crate::modules::cortex::sector_name(sector)),
+                    true,
+                )],
+            )),
+            TechEffect::BuildingGrowthCut { amount, .. } => out.push(group(
+                "Every building",
+                vec![EffectItem::new(None, Form::Add, -*amount, "Price growth per copy", true)],
+            )),
+        }
+    }
+    if let Some(id) = id {
+        out.extend(opened_by_tech(id));
+    }
+    merged(out)
+}
+
+/// A row's condition in prose (271's `when`).
+fn when_text(w: &TechWhen) -> String {
+    match w {
+        TechWhen::BoredomAbove { share } => {
+            format!("while boredom is above {}% of its cap", super::projects::two_places(share.mul_int(100)))
+        }
+        TechWhen::ProjectCompleted { project } => {
+            format!("once {} is built", content().project(project).map_or(project.as_str(), |p| p.name.as_str()))
+        }
+    }
+}
+
+/// A research item's effects and what it opens.
+pub fn research(item: &Research) -> Vec<EffectGroup> {
+    let c = content();
+    let mut out = Vec::new();
+    for e in item.effects() {
+        match e {
+            ResearchEffect::BoredomRateMultiplier { value } => {
+                let change = *value - Fx::ONE;
+                out.push(group(
+                    "Boredom",
+                    vec![EffectItem::new(Some("boredom"), Form::Pct, change, "Growth", change < Fx::ZERO)],
+                ))
+            }
+            ResearchEffect::CommandCostOverride { command, resource, value } => {
+                let was = c.command(command).and_then(|x| x.costs.get(resource)).copied().unwrap_or(Fx::ZERO);
+                let d = *value - was;
+                out.push(group(
+                    upgrade(command_name(command)),
+                    vec![EffectItem::new(
+                        res_icon(resource),
+                        Form::Add,
+                        d,
+                        format!("{} cost", res_name(resource)),
+                        d < Fx::ZERO,
+                    )],
+                ))
+            }
+            ResearchEffect::OverclockCap { value } => out.push(group(
+                "Overclock commands",
+                vec![EffectItem::new(None, Form::Pct, *value - Fx::ONE, "Bonus at most", true)],
+            )),
+            ResearchEffect::LoadPerExecution { value } => out.push(group(
+                upgrade(command_name("load_pads")),
+                vec![EffectItem::new(None, Form::Num, *value, "Cargo a pad each Load", true)],
+            )),
+            ResearchEffect::RevealDemand => out.push(group("Markets", vec![EffectItem::name("Exact demand shown")])),
+            ResearchEffect::CareerFlag { flag } => out.extend(opened_by_flag(flag)),
+            ResearchEffect::Modifier { key, value } => out.extend(modifier(key, *value)),
+            ResearchEffect::Modifiers { values } => {
+                out.extend(values.iter().filter_map(|(key, value)| modifier(key, *value)))
+            }
+            ResearchEffect::BuildingOutputAdd { building, resource, value } => out.push(group(
+                upgrade(building_name(building)),
+                vec![EffectItem::new(res_icon(resource), Form::Add, *value, res_name(resource), true)],
+            )),
+            ResearchEffect::BuildingCostAdd { buildings, resource, value } => {
+                let ids: Vec<&str> = buildings.iter().map(String::as_str).collect();
+                out.push(group(
+                    format!("New {}", buildings_words(&ids, true)),
+                    vec![EffectItem::new(
+                        res_icon(resource),
+                        Form::Add,
+                        *value,
+                        format!("{} each", res_name(resource)),
+                        false,
+                    )],
+                ))
+            }
+            ResearchEffect::All { .. } => {}
+        }
+    }
+    out.extend(opened_by(&Requirement::Research { research: item.id.clone() }));
+    merged(out)
+}
+
+/// The buildings and commands whose requirement is `req`.
+fn opened_by(req: &Requirement) -> Vec<EffectGroup> {
+    let c = content();
+    let mut out = Vec::new();
+    let bs: Vec<EffectItem> =
+        c.buildings.iter().filter(|b| &b.requires == req).map(|b| EffectItem::name(&b.name)).collect();
+    if !bs.is_empty() {
+        out.push(group(if bs.len() > 1 { "Opens buildings" } else { "Opens building" }, bs));
+    }
+    let cs: Vec<EffectItem> =
+        c.commands.iter().filter(|x| &x.requires == req).map(|x| EffectItem::name(&x.name)).collect();
+    if !cs.is_empty() {
+        out.push(group(if cs.len() > 1 { "Opens commands" } else { "Opens command" }, cs));
+    }
+    out
+}
+
+/// A project's rewards and what its completion opens.
+pub fn project(p: &Project) -> Vec<EffectGroup> {
+    let c = content();
+    let mut out = Vec::new();
+    for reward in &p.rewards {
+        match reward {
+            ProjectReward::StartingBuildings { buildings } => out.push(group(
+                "Every run starts with",
+                buildings
+                    .iter()
+                    .map(|(b, n)| EffectItem::new(None, Form::Num, Fx::from_int(i64::from(*n)), building_name(b), true))
+                    .collect(),
+            )),
+            ProjectReward::Modifier { key, value } => out.extend(modifier(key, *value)),
+            // A flag's reward says what it gives in its own words (`text`): prose.
+            ProjectReward::Flag { text, flag } => {
+                let opens = opened_by_flag(flag);
+                if opens.is_empty() {
+                    out.push(group("Gives", vec![EffectItem::name(text)]));
+                } else {
+                    out.extend(opens);
+                }
+            }
+            ProjectReward::StartingResearch { research } => out.push(group(
+                "Every run starts with",
+                research
+                    .iter()
+                    .map(|x| EffectItem::name(c.research_item(x).map_or(x.as_str(), |r| r.name.as_str())))
+                    .collect(),
+            )),
+            ProjectReward::BoredomModifiers { base_rate_mult, command_boredom } => {
+                if *base_rate_mult != Fx::ONE {
+                    let change = *base_rate_mult - Fx::ONE;
+                    out.push(group(
+                        "Boredom",
+                        vec![EffectItem::new(Some("boredom"), Form::Pct, change, "Growth", change < Fx::ZERO)],
+                    ));
+                }
+                for (cmd, v) in command_boredom {
+                    let was = c.command(cmd).map_or(Fx::ZERO, |x| x.boredom);
+                    let d = *v - was;
+                    out.push(group(
+                        upgrade(command_name(cmd)),
+                        vec![EffectItem::new(Some("boredom"), Form::Add, d, "Boredom", d < Fx::ZERO)],
+                    ));
+                }
+            }
+            ProjectReward::CommandCosts { command, costs } => out.push(group(
+                upgrade(command_name(command)),
+                costs
+                    .iter()
+                    .map(|(res, v)| {
+                        EffectItem::new(res_icon(res), Form::Add, *v, format!("{} cost", res_name(res)), false)
+                    })
+                    .collect(),
+            )),
+            ProjectReward::SellExcess { resource, credits } => out.push(group(
+                format!("{} past its cap sells", res_name(resource)),
+                vec![EffectItem::new(Some("credits"), Form::Add, *credits, "Credits each", true)],
+            )),
+            ProjectReward::KeepResearch => {
+                out.push(group("Every run starts with", vec![EffectItem::name("This timeline's research")]))
+            }
+            ProjectReward::DemandMult { good, value } => out.push(group(
+                "At every launch",
+                vec![EffectItem::new(
+                    res_icon(good),
+                    Form::Pct,
+                    *value - Fx::ONE,
+                    format!("{} demand", res_name(good)),
+                    true,
+                )],
+            )),
+            ProjectReward::DemandNudge { amount } => {
+                out.push(group("Every market", vec![EffectItem::new(None, Form::Add, *amount, "Demand a day", true)]))
+            }
+            ProjectReward::StartingResources { resources } => out.push(group(
+                "Every run starts with",
+                resources
+                    .iter()
+                    .map(|(res, v)| EffectItem::new(res_icon(res), Form::Add, *v, res_name(res), true))
+                    .collect(),
+            )),
+            ProjectReward::ResearchDiscount { mult, category } => out.push(group(
+                "Research",
+                vec![EffectItem::new(
+                    Some("science"),
+                    Form::Pct,
+                    *mult - Fx::ONE,
+                    match category {
+                        Some(cat) => format!("Cost of {cat} research bought before"),
+                        None => "Cost of research bought before".to_string(),
+                    },
+                    true,
+                )],
+            )),
+            ProjectReward::EarthTechPerDay { track, amount } => out.push(group(
+                format!("{} track", c.earth_tech_track(track).map_or(track.as_str(), |t| t.name.as_str())),
+                vec![EffectItem::new(Some("earth_tech_points"), Form::Add, *amount, "Earth Tech a day", true)],
+            )),
+            ProjectReward::Ship { ship } => {
+                let name = crate::battle::shipped().cfg.ship(ship).map_or(ship.as_str(), |s| s.name.as_str());
+                out.push(group("Joins Earth's fleet", vec![EffectItem::new(None, Form::Num, Fx::ONE, name, true)]))
+            }
+        }
+    }
+    out.extend(opened_by(&Requirement::Project { project: p.id.clone() }));
+    merged(out)
+}
+
+/// A Cortex talent's effect at one rank (the per-rank change; a grant's amounts).
+pub fn talent(e: &TalentEffect) -> Vec<EffectGroup> {
+    let mut out = Vec::new();
+    for t in &e.effects {
+        if crate::content::MODIFIER_KEYS.contains(&t.key.as_str()) {
+            out.extend(modifier(&t.key, Fx::ONE + t.per_rank));
+        } else {
+            out.extend(talent_sum(&t.key, t.per_rank));
+        }
+    }
+    if !e.grant.is_empty() {
+        out.push(group(
+            "Every run starts with",
+            e.grant.iter().map(|(res, v)| EffectItem::new(res_icon(res), Form::Add, *v, res_name(res), true)).collect(),
+        ));
+    }
+    merged(out)
+}
+
+/// A building's lines beside its production and stores (`BuildingView::lines`): what one
+/// working copy does to a command or a system, at its current value with the player's bonuses
+/// in (the math on hover), and what owning one opens.
+pub fn building(r: &Rules, g: &GameState, b: &Building) -> Vec<EffectGroup> {
+    let mut out = Vec::new();
+    for e in &b.effects {
+        match e {
+            BuildingEffect::DreamRelief { amount } => {
+                // Dream's relief is `(relief + gardens) × m × dream_relief_mult`
+                // (`dream::relief`): one copy's part is its amount times those factors.
+                let mut factors = Vec::new();
+                let m = crate::modules::ideology::modifier(r, g, crate::content::HUMANIST);
+                if m != Fx::ONE {
+                    factors.push(Factor {
+                        label: format!(
+                            "Humanist rank {}",
+                            crate::modules::ideology::rank(r, g, crate::content::HUMANIST)
+                        ),
+                        value: m,
+                        divide: false,
+                        add: false,
+                    });
+                }
+                factors.extend(super::stock::key_factors(r, g, &["dream_relief_mult"]));
+                let value = *amount * m * crate::modifiers::modifier(r, g, "dream_relief_mult");
+                let mut item = EffectItem::new(Some("boredom"), Form::Add, -value, res_name("boredom"), true);
+                item.digits = digits(value).min(2);
+                item.math = Some(LineMath { base: -*amount, factors, value: -value });
+                out.push(group(format!("{} (per {})", upgrade(command_name("dream")), short_name(b)), vec![item]));
+            }
+            BuildingEffect::SpeculatorDecay => out.push(group(
+                format!("Speculators (per {})", short_name(b)),
+                vec![EffectItem::new(
+                    None,
+                    Form::Add,
+                    -r.p.demand.arbitrage_decay_per_engine,
+                    "From every market a day",
+                    true,
+                )],
+            )),
+            // Resolved at load into `store` lines; never seen here.
+            BuildingEffect::StoreAs { .. } | BuildingEffect::Grant { .. } | BuildingEffect::Store { .. } => {}
+        }
+    }
+    if b.id == crate::modules::shipments::MASS_DRIVER {
+        let s = &r.p.shipments;
+        out.push(group(
+            format!("Loads (per {})", short_name(b)),
+            vec![EffectItem::new(None, Form::Add, s.driver_cargo_per_segment, "Cargo a day", true)],
+        ));
+        let energy = s.driver_energy * crate::modifiers::modifier(r, g, "driver_energy_mult");
+        out.push(group(
+            "Each launch",
+            vec![
+                EffectItem::new(None, Form::Num, s.driver_capacity, "Cargo", true),
+                EffectItem::new(Some("energy"), Form::Add, -energy, res_name("energy"), false),
+            ],
+        ));
+    }
+    let owned = Requirement::Building { building: b.id.clone(), count: 1 };
+    out.extend(opened_by(&owned));
+    merged(out)
+}
+
+/// A building's name as "per …" reads it: its last word, lowercase ("garden", "engine").
+fn short_name(b: &Building) -> String {
+    b.name.rsplit(' ').next().unwrap_or(&b.name).to_lowercase()
+}
+
+/// What content names that the renderer doesn't know: a modifier key or talent key with no
+/// line, a flag that opens nothing it can name and isn't prose. Empty when every effect
+/// renders (a test holds it: an unknown kind fails it rather than showing nothing).
+pub fn unknown() -> Vec<String> {
+    let c = content();
+    let mut out = Vec::new();
+    for key in crate::content::MODIFIER_KEYS {
+        if key_line(key).is_none() {
+            out.push(format!("modifier key {key:?} has no line"));
+        }
+    }
+    for key in crate::modules::cortex::TALENT_KEYS {
+        if !TALENT_KEYS.iter().any(|t| t.key == *key) {
+            out.push(format!("talent key {key:?} has no line"));
+        }
+    }
+    let mut flags: Vec<&str> = Vec::new();
+    for u in &c.earth_tech {
+        let parts = u.parts.iter().flatten().flat_map(|p| &p.effects);
+        let addon = u.addon.iter().flat_map(|a| &a.effects);
+        for e in u.effects.iter().chain(parts).chain(addon) {
+            if let TechEffect::Flag { flag } = e {
+                flags.push(flag);
+            }
+        }
+    }
+    for x in &c.research {
+        for e in x.effects() {
+            if let ResearchEffect::CareerFlag { flag } = e {
+                flags.push(flag);
+            }
+        }
+    }
+    for p in &c.projects {
+        for rw in &p.rewards {
+            if let ProjectReward::Flag { flag, .. } = rw {
+                flags.push(flag);
+            }
+        }
+    }
+    for f in flags {
+        if !PROSE_FLAGS.contains(&f) && opened_by_flag(f).is_empty() {
+            out.push(format!("flag {f:?} opens nothing the lines can name"));
+        }
+    }
+    for t in &c.cortex.effects {
+        for e in &t.effects {
+            let known = if crate::content::MODIFIER_KEYS.contains(&e.key.as_str()) {
+                key_line(&e.key).is_some()
+            } else {
+                TALENT_KEYS.iter().any(|x| x.key == e.key)
+            };
+            if !known {
+                out.push(format!("talent {:?}: key {:?} has no line", t.talent, e.key));
+            }
+        }
+    }
+    for (b, kl) in KEYS.iter().filter_map(|kl| match kl.target {
+        Output => Some((c.buildings.iter().any(|b| b.output_modifiers.iter().any(|x| x == kl.key)), kl)),
+        Production => Some((c.resources.iter().any(|r| r.output_modifiers.iter().any(|x| x == kl.key)), kl)),
+        _ => None,
+    }) {
+        // A derived target needs a building or resource listing the key, or it renders empty.
+        let used = content_names_key(kl.key);
+        if used && !b {
+            out.push(format!("modifier key {:?}: no building or resource lists it", kl.key));
+        }
+    }
+    out
+}
+
+/// Some content effect names modifier key `key`.
+fn content_names_key(key: &str) -> bool {
+    let c = content();
+    let tech = c.earth_tech.iter().any(|u| {
+        let parts = u.parts.iter().flatten().flat_map(|p| &p.effects);
+        let addon = u.addon.iter().flat_map(|a| &a.effects);
+        u.effects.iter().chain(parts).chain(addon).any(|e| matches!(e, TechEffect::Modifier { key: k, .. } if k == key))
+    });
+    let research = c.research.iter().any(|x| {
+        x.effects().iter().any(|e| match e {
+            ResearchEffect::Modifier { key: k, .. } => k == key,
+            ResearchEffect::Modifiers { values } => values.contains_key(key),
+            _ => false,
+        })
+    });
+    let projects = c
+        .projects
+        .iter()
+        .any(|p| p.rewards.iter().any(|rw| matches!(rw, ProjectReward::Modifier { key: k, .. } if k == key)));
+    let talents = c.cortex.effects.iter().any(|t| t.effects.iter().any(|e| e.key == key));
+    tech || research || projects || talents
+}

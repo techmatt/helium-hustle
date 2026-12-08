@@ -7,6 +7,7 @@ import type { ProjectView, View } from '../engine';
 import { num } from '../format';
 import { act, justMoved, seen, store, type Store } from '../store';
 import { Bar, PanelLine, ResChip, Section, freshClass, name, numBelow, panelText, useHideCompleted } from './common';
+import { EffectGroups } from './effectLines';
 import { panelEntries } from './resourceOrder';
 import { projectArt } from './cardArt';
 import { ScopeIcon } from './icons';
@@ -137,14 +138,10 @@ export function Project({ v, p, fresh }: { v: View; p: ProjectView; fresh: Set<s
       <div class="card-body">
         {art && <img class="card-art" src={art} alt="" width={96} height={96} draggable={false} />}
         <div class="card-text">
-          <p class="desc">{p.description}</p>
+          {p.description && <p class="desc">{p.description}</p>}
           {locked && <p class="muted small">Locked: {p.unlock_text}</p>}
           {!locked && p.fund_text && <p class="muted small" data-testid="project-fund-rank">{p.fund_text}</p>}
-          {p.reward_text.map((t, i) => (
-            <p class="small" key={i}>
-              Reward: {t}
-            </p>
-          ))}
+          <EffectGroups v={v} groups={p.effects} />
           {p.repeatable && p.completions > 0 && (
             <p class="ok small">
               Completed {p.completions} {p.completions === 1 ? 'time' : 'times'}

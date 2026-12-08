@@ -52,7 +52,9 @@ fn objectives_play_the_reference_scenario_to_its_end_condition() {
     let sc = format!("{}/../../reference/scenarios/run1_fresh.json", env!("CARGO_MANIFEST_DIR"));
     let out = run(&args(&["objectives", &sc, "--config", &c, "--seed", "1"])).unwrap();
     // 288: Act 1 has no forced retirement; the scenario's own end (boredom 100) ends the read.
-    for want in ["first_ship", "quest qpower_boot_sequence", "quest qfirst_shipment", "end condition (boredom >= 100): tick"] {
+    for want in
+        ["first_ship", "quest qpower_boot_sequence", "quest qfirst_shipment", "end condition (boredom >= 100): tick"]
+    {
         assert!(out.contains(want), "{want}: {out}");
     }
 }
@@ -135,12 +137,12 @@ const PINNED: &[(&str, u64, &str)] = &[
     ("random", 2, "4ca265b7b9ec0489"),
     ("greedy", 1, "100f4c08537d74bc"),
     ("greedy", 2, "d3de96c446965cf0"),
-    ("author", 1, "bcda022869fb0376"),
-    ("author", 2, "6fac09e2a179e0ef"),
-    ("casual", 1, "72304a0b2dbe6a20"),
-    ("casual", 2, "ff0f2ed8cbc186cd"),
-    ("handsoff", 1, "2505245fe74c9dca"),
-    ("handsoff", 2, "2736e80f453368f3"),
+    ("author", 1, "fa74921968b47048"),
+    ("author", 2, "279aa71114a1f232"),
+    ("casual", 1, "67d8453535860b20"),
+    ("casual", 2, "70590f1924f410fd"),
+    ("handsoff", 1, "f68be8e3279a32d9"),
+    ("handsoff", 2, "a1133d5264016b23"),
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run
@@ -303,7 +305,7 @@ fn the_full_view_plays_the_ladders_pinned_games() {
 /// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
 /// run after the one `if` was open in, where the loadout file plays, ships and
 /// buys. A new loadout file moves the pin: `python scripts/set_pins.py` copies it.
-const HANDSOFF_PIN: &str = "43d0384454a78725";
+const HANDSOFF_PIN: &str = "db8120dd6dde1df2";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~1-4 s)"]

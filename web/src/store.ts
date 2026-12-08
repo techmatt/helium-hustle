@@ -206,7 +206,8 @@ export const store: Store = {
   storyPages: [],
   hideSeenPopups: storageGet(HIDE_SEEN_POPUPS_KEY) !== '0',
   skips: Object.fromEntries(DEV_SKIPS.map((k) => [k.id, (storageGet(skipKey(k.id)) ?? (k.on ? '1' : '0')) === '1'])) as Record<DevSkip, boolean>,
-  cheatsEnabled: storageGet(CHEATS_KEY) === '1',
+  // On unless switched off (Matt, 289: on by default for now).
+  cheatsEnabled: storageGet(CHEATS_KEY) !== '0',
   fastCheat: storageGet(FAST_CHEAT_KEY) !== '0',
   seed: '0',
   scenario: null,

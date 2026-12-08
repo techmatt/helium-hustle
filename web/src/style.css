@@ -475,6 +475,15 @@ ul.plain {
 .status:has(> .status-sandbox) > .status-when.revealed {
   width: 300px;
 }
+/* Act 1's plain boredom number (no cap, 288), in the bar and the takeover strip: a fixed slot,
+   digits of one width, room for num()'s longest ("-9,999", "999.9K"), so the bar beside it
+   keeps its width as boredom grows. */
+.status-boredom-plain {
+  display: inline-block;
+  width: 8ch;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
 .status-rate {
   /* Room for "−1,234.5/day (short)". */
   width: 156px;
@@ -1148,6 +1157,24 @@ tr.is-new td:first-child {
 .desc {
   margin: 0;
   color: var(--muted);
+}
+/* Effect lines (289, effectLines.tsx): a target line ("Fabricator upgrade:"), then its items
+   in the cards' icon-and-number style. */
+.effect-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+}
+.effect-groups.dim {
+  opacity: 0.6;
+}
+.effect-target {
+  color: var(--muted);
+  font-size: 13px;
+}
+.effect-when {
+  font-style: italic;
 }
 /* A building or project card's picture (cardArt.ts): a 96 px cut-out on the card color,
    beside its text. */
@@ -4299,10 +4326,34 @@ button.go:hover:not(:disabled) {
   font-style: italic;
   color: var(--et-ph);
 }
+/* Cheats' reveal (289; the Earth Tech and Ideologies views): what a player sees as "??", or
+   not at all (a track not open yet), shows dimmed and tagged. */
+.cheat-tag {
+  font-size: 10.5px;
+  font-style: italic;
+  color: var(--neg);
+}
+.et-n.et-cheat .et-nname,
+.axis-milestone-cheat {
+  font-style: italic;
+}
+.et-row.et-cheat {
+  opacity: 0.6;
+}
 /* A row's add-on (268): a second, smaller effect, labeled as such. */
 .et-card-addon {
   font-size: 11.5px;
   color: var(--et-muted);
+}
+/* A row's effect lines (289), a "Pick one"'s under each part's name. */
+.et-card-lines,
+.et-card-part {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.et-card-part-name {
+  font-weight: 600;
 }
 /* The rows' shared scale (268): laid out as a track row is (same columns, borders and
    padding), so each row's threshold sits over its column of slots. */

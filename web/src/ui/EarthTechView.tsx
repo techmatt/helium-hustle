@@ -10,14 +10,17 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { EarthTechTrackView, EarthTechUpgradeView, EarthTechView as ETView, View } from '../engine';
 import { capitalize, num } from '../format';
-import { act, type Store } from '../store';
+import { act, store, type Store } from '../store';
 import { PanelLine, Section, navShown } from './common';
+import { EffectGroups, groupText } from './effectLines';
 import {
   calendarText,
   funnelStep,
   newlyReached,
+  hiddenTrack,
   nextUpgrade,
   reachedIds,
+  shownTracks,
   slotsOf,
   targetNames,
   toGoText,
@@ -77,7 +80,9 @@ function EarthTechView({ s }: { s: Store }) {
     const fresh = newlyReached(reached.current, et);
     reached.current = reachedIds(et);
     const last = fresh[fresh.length - 1];
-    if (last) setPopup({ key: Date.now(), name: last.u.name, text: last.u.parts.length ? 'Pick one: ' + last.u.parts.map((p) => p.name).join(' or ') : last.u.description, track: last.t.name });
+    // A plain row's popup says what it does: its prose, else its effect lines in words (289).
+    const says = (u: EarthTechUpgradeView) => u.description || u.effects.map(groupText).join('; ');
+    if (last) setPopup({ key: Date.now(), name: last.u.name, text: last.u.parts.length ? 'Pick one: ' + last.u.parts.map((p) => p.name).join(' or ') : says(last.u), track: last.t.name });
   }, [et]);
   useEffect(() => {
     if (!popup) return;
@@ -94,6 +99,10 @@ function EarthTechView({ s }: { s: Store }) {
     );
   }
   const cal: Cal = { start: v.saga.start_year, perYear: v.saga.days_per_year };
+  // Cheats on (Matt, 289): everything a player sees as "??" shows, marked, and a hidden track
+  // too; display only, from the view (no action, nothing recorded as seen).
+  const reveal = s.cheatsEnabled;
+  const tracks = shownTracks(et, reveal);
   const open = et.tracks.filter((t) => !t.locked);
   const anyTicked = open.some((t) => t.ticked);
   const goesTo = targetNames(et).join(', ');
@@ -101,7 +110,7 @@ function EarthTechView({ s }: { s: Store }) {
   const slots = Math.max(1, et.thresholds.length);
   return (
     <div class="xv et-view" data-view="earth-tech">
-      <Defs tracks={et.tracks} />
+      <Defs tracks={tracks} />
       <Header v={v} et={et} />
       {!anyTicked ? (
         <p class="et-hint" data-testid="et-hint">
@@ -112,13 +121,18 @@ function EarthTechView({ s }: { s: Store }) {
           <PanelLine id="earth_tech.ticked" vars={{ tracks: goesTo }} />
         </p>
       )}
+      {reveal && (
+        <p class="et-hint et-cheat-note" data-testid="et-cheat-note">
+          Cheats: what a player doesn't see yet shows dimmed and marked; display only.
+        </p>
+      )}
       <div class="et-rows">
         <Scale et={et} />
-        {et.tracks.map((t) => (
-          <TrackRow key={t.id} t={t} slots={slots} cal={cal} />
+        {tracks.map((t) => (
+          <TrackRow key={t.id} t={t} slots={slots} cal={cal} reveal={reveal} />
         ))}
       </div>
-      <Breakdown et={et} />
+      <Breakdown et={et} tracks={tracks} />
       {popup && (
         <div class="et-popup card" role="status" data-testid="et-popup" key={popup.key}>
           <div class="et-popup-head">
@@ -253,7 +267,7 @@ function Header({ v, et }: { v: View; et: ETView }) {
   );
 }
 
-function TrackRow({ t, slots, cal }: { t: EarthTechTrackView; slots: number; cal: Cal }) {
+function TrackRow({ t, slots, cal, reveal }: { t: EarthTechTrackView; slots: number; cal: Cal; reveal: boolean }) {
   const next = nextUpgrade(t);
   const toGo = toGoText(t, cal.perYear);
   const pts = n(t.points);
@@ -275,7 +289,7 @@ function TrackRow({ t, slots, cal }: { t: EarthTechTrackView; slots: number; cal
   // A track with no upgrades draws no chain.
   const end = t.upgrades.length ? x(t.upgrades[t.upgrades.length - 1].row) : 0;
   return (
-    <div class={`et-row${t.ticked ? ' checked' : ''}${t.locked ? ' locked' : ''}`} data-category={t.id} style={{ '--cat': color(t.id) }}>
+    <div class={`et-row${t.ticked ? ' checked' : ''}${t.locked ? ' locked' : ''}${hiddenTrack(t) ? ' et-cheat' : ''}`} data-category={t.id} style={{ '--cat': color(t.id) }}>
       <div class="et-label">
         <Emblem t={t} />
         <div class="et-label-text">
@@ -288,6 +302,11 @@ function TrackRow({ t, slots, cal }: { t: EarthTechTrackView; slots: number; cal
           <span class="muted small" data-testid={`et-points-${t.id}`}>
             {num(t.points)} pts
           </span>
+          {hiddenTrack(t) && (
+            <span class="cheat-tag" data-testid={`et-cheat-hidden-${t.id}`} title="Cheats: a player doesn't see this track until it opens">
+              cheats: hidden, not open
+            </span>
+          )}
           {!t.locked && (
             <span class="muted small et-lever" data-testid={`et-lever-${t.id}`} title={t.lever_text}>
               {t.lever_rows > 0 ? `${t.lever_text}: ×${n(t.lever).toFixed(2)}` : t.lever_text}
@@ -328,6 +347,7 @@ function TrackRow({ t, slots, cal }: { t: EarthTechTrackView; slots: number; cal
               behind={u === next && waitsOn(t, u) !== null}
               toGo={u === next ? toGo : null}
               cal={cal}
+              reveal={reveal}
             />
           ) : (
             <EmptySlot key={`empty-${i + 1}`} row={i + 1} left={`${x(i + 1)}%`} />
@@ -408,6 +428,7 @@ function Node({
   behind,
   toGo,
   cal,
+  reveal,
 }: {
   t: EarthTechTrackView;
   u: EarthTechUpgradeView;
@@ -417,20 +438,23 @@ function Node({
   behind: boolean;
   toGo: string | null;
   cal: Cal;
+  reveal: boolean;
 }) {
   const [part, setPart] = useState<number | null>(null);
   const lab = upgradeLabel(u);
   const branch = u.parts.length > 0;
   const st: NodeState = t.locked ? 'locked' : u.waiting ? 'waiting' : u.reached ? 'reached' : behind ? 'behind' : isNext ? 'next' : lab.unknown ? 'unknown' : 'seen';
-  const known = !lab.unknown;
+  // Cheats' reveal (289): a "??" node shows its name, parts and text, marked `et-cheat`.
+  const cheat = reveal && lab.unknown;
+  const known = !lab.unknown || cheat;
   const picked = u.parts.findIndex((p) => p.picked);
-  const shownName = branch ? (picked >= 0 ? u.parts[picked].name : known ? u.parts.map((p) => p.name).join(' / ') : '??') : lab.text;
+  const shownName = branch ? (picked >= 0 ? u.parts[picked].name : known ? u.parts.map((p) => p.name).join(' / ') : '??') : cheat ? u.name : lab.text;
   const pick = (i: number) => {
     if (u.waiting) act({ type: 'earth_tech_pick', upgrade: u.id, part: u.parts[i].id });
   };
   return (
     <div
-      class={`et-n et-${st}${branch ? ' et-branch' : ''}${u.capstone ? ' et-capstone' : ''}${u.waiting ? ' et-click' : ''} side-${side}`}
+      class={`et-n et-${st}${branch ? ' et-branch' : ''}${u.capstone ? ' et-capstone' : ''}${u.waiting ? ' et-click' : ''}${cheat ? ' et-cheat' : ''} side-${side}`}
       style={{ left }}
       data-node={u.id}
       data-state={st}
@@ -445,13 +469,18 @@ function Node({
           {shownName}
         </span>
         {lab.seen && <span class="et-seen-in" title={`seen in timeline ${u.seen_in}`}>seen in timeline {u.seen_in}</span>}
+        {cheat && (
+          <span class="cheat-tag" title="Cheats: a player sees ?? here">
+            cheats: ??
+          </span>
+        )}
         {toGo && (
           <span class={`et-togo${behind ? ' behind' : ''}`} data-testid="et-togo">
             {toGo}
           </span>
         )}
       </span>
-      <Card t={t} u={u} st={st} known={known} picked={picked} part={part} cal={cal} />
+      <Card t={t} u={u} st={st} known={known} cheat={cheat} picked={picked} part={part} cal={cal} />
     </div>
   );
 }
@@ -501,7 +530,7 @@ function Socket({
               transform={`translate(${p === 0 ? -1.6 : 1.6} 0)`}
               role={st === 'waiting' ? 'button' : undefined}
               tabIndex={st === 'waiting' ? 0 : undefined}
-              aria-label={st === 'waiting' ? `Pick ${pp.name}: ${pp.description}` : undefined}
+              aria-label={st === 'waiting' ? `Pick ${pp.name}${pp.description ? `: ${pp.description}` : ''}` : undefined}
               onMouseEnter={() => onPart(p)}
               onFocus={() => onPart(p)}
               onClick={() => onPick(p)}
@@ -560,11 +589,30 @@ function Socket({
 
 /** The hover card, in the Cortex's: track and threshold, name, the effect, what it needs,
  * when it was reached, the state line, and the placeholder mark. */
-function Card({ t, u, st, known, picked, part, cal }: { t: EarthTechTrackView; u: EarthTechUpgradeView; st: NodeState; known: boolean; picked: number; part: number | null; cal: Cal }) {
+function Card({
+  t,
+  u,
+  st,
+  known,
+  cheat,
+  picked,
+  part,
+  cal,
+}: {
+  t: EarthTechTrackView;
+  u: EarthTechUpgradeView;
+  st: NodeState;
+  known: boolean;
+  cheat: boolean;
+  picked: number;
+  part: number | null;
+  cal: Cal;
+}) {
   const pp = part !== null ? u.parts[part] : picked >= 0 ? u.parts[picked] : null;
   const branch = u.parts.length > 0;
   const name = !known ? `?? (${branch ? 'a pick of two' : 'an upgrade'})` : pp ? pp.name : u.name;
-  const text = !known ? null : pp ? pp.description : branch ? u.parts.map((q) => `${q.name}: ${q.description}`).join(' · ') : u.description;
+  // The prose lines can't say (289: a condition, story text); the effect lines below say the rest.
+  const text = !known ? null : pp ? pp.description : branch ? null : u.description;
   const when = (day: number) => calendarText(day, cal.start, cal.perYear);
   let line: string;
   let tone = 'muted';
@@ -612,14 +660,29 @@ function Card({ t, u, st, known, picked, part, cal }: { t: EarthTechTrackView; u
         </span>
       )}
       {text && <span class="et-card-text">{text}</span>}
-      {known && u.addon && (
-        <span class="et-card-addon" data-testid="et-addon">
-          + add-on: {u.addon}
+      {/* What it does, as effect lines (289): the hovered or picked part's, else each part's
+          under its name, else the row's. */}
+      {known && (
+        <span class="et-card-lines" data-testid="et-lines">
+          {pp ? (
+            <EffectGroups v={store.view} groups={pp.effects} />
+          ) : branch ? (
+            u.parts.map((q) => (
+              <span class="et-card-part" key={q.id}>
+                <span class="et-card-part-name">{q.name}</span>
+                {q.description && <span class="et-card-text">{q.description}</span>}
+                <EffectGroups v={store.view} groups={q.effects} />
+              </span>
+            ))
+          ) : (
+            <EffectGroups v={store.view} groups={u.effects} />
+          )}
         </span>
       )}
-      {known && (pp ? pp.unlocks : u.unlocks) && (
-        <span class="et-card-cost" data-testid="et-unlocks">
-          Opens the global project {pp ? pp.unlocks : u.unlocks}
+      {known && u.addon_effects.length > 0 && (
+        <span class="et-card-addon" data-testid="et-addon">
+          + add-on{u.addon ? `: ${u.addon}` : ''}
+          <EffectGroups v={store.view} groups={u.addon_effects} />
         </span>
       )}
       {u.requires && (
@@ -637,13 +700,14 @@ function Card({ t, u, st, known, picked, part, cal }: { t: EarthTechTrackView; u
       {u.seen_in !== null && !u.reached && <span class="et-card-cost">Seen in timeline {u.seen_in}</span>}
       <span class={`et-card-why ${tone}`}>{line}</span>
       {u.placeholder && <span class="et-card-ph">Placeholder: numbers</span>}
+      {cheat && <span class="et-card-ph cheat-tag">Cheats: a player sees ?? here</span>}
     </span>
   );
 }
 
 /** The income breakdown, folded like Stats' sections: the next day's Earth Tech (projected,
  * 234) by source, then each track's. */
-function Breakdown({ et }: { et: ETView }) {
+function Breakdown({ et, tracks }: { et: ETView; tracks: EarthTechTrackView[] }) {
   const open = et.passive_tracks;
   // Every open passive track keeps the same passive, and Focus splits evenly over the
   // checked ones: the engine's per-track values, read off the first of each.
@@ -669,8 +733,8 @@ function Breakdown({ et }: { et: ETView }) {
               {row('Passive in all', rate(n(et.passive)))}
               {n(et.focus) > 0 && row(`Less Focus (${pct(n(et.focus_share))})`, `−${rate(n(et.focus))}`)}
               {row(`Each of ${open} open tracks that grow on their own`, rate(n(kept)), 'et-sum')}
-              {et.tracks.filter((t) => t.locked).map((t) => row(`${t.name} (locked)`, rate(0)))}
-              {et.tracks.filter((t) => !t.locked && !t.passive).map((t) => row(`${t.name} (no growth of its own)`, rate(0)))}
+              {tracks.filter((t) => t.locked).map((t) => row(`${t.name} (locked)`, rate(0)))}
+              {tracks.filter((t) => !t.locked && !t.passive).map((t) => row(`${t.name} (no growth of its own)`, rate(0)))}
             </tbody>
           </table>
         </div>
@@ -732,7 +796,7 @@ function Breakdown({ et }: { et: ETView }) {
               </tr>
             </thead>
             <tbody>
-              {et.tracks.map((t) => (
+              {tracks.map((t) => (
                 <tr key={t.id} data-category={t.id}>
                   <td>
                     <span class="xv-swatch" style={{ background: color(t.id) }} /> {t.name}
@@ -747,12 +811,12 @@ function Breakdown({ et }: { et: ETView }) {
               ))}
               <tr class="et-sum">
                 <td>All tracks</td>
-                <td class="num">{et.tracks.reduce((a, t) => a + n(t.from_passive), 0).toFixed(3)}</td>
+                <td class="num">{tracks.reduce((a, t) => a + n(t.from_passive), 0).toFixed(3)}</td>
                 <td class="num">{n(et.focus).toFixed(3)}</td>
                 <td class="num" colSpan={2}>
                   {n(et.active).toFixed(2)} (Active, ×{+n(et.active_mult).toFixed(3)})
                 </td>
-                <td class="num">{et.tracks.reduce((a, t) => a + n(t.from_project), 0).toFixed(2)}</td>
+                <td class="num">{tracks.reduce((a, t) => a + n(t.from_project), 0).toFixed(2)}</td>
                 <td class="num" />
               </tr>
             </tbody>

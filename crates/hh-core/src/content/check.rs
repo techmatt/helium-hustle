@@ -142,21 +142,42 @@ impl Content {
             );
             need(r.visible_when.ids_ok(self), format!("{w}: bad visible_when"));
             need(r.reveal_when.ids_ok(self), format!("{w}: bad reveal_when"));
-            if let Some(ResearchEffect::CommandCostOverride { command, resource, .. }) = &r.effect {
-                need(self.command(command).is_some() && res(resource), format!("{w}: bad override"));
-            }
-            if let Some(ResearchEffect::Modifiers { values }) = &r.effect {
+            if let Some(ResearchEffect::All { effects }) = &r.effect {
+                // No career flag inside: buying, Kept and the flag lookups read a flag only
+                // as a row's whole effect (`modules::research`).
                 need(
-                    !values.is_empty() && values.keys().all(|k| modifier(k)),
-                    format!("research {:?}: unknown modifier", r.id),
+                    !effects.is_empty()
+                        && !effects
+                            .iter()
+                            .any(|e| matches!(e, ResearchEffect::All { .. } | ResearchEffect::CareerFlag { .. })),
+                    format!("{w}: an `all` holds plain effects, at least one, no career flag"),
                 );
             }
-            if let Some(ResearchEffect::Modifier { key, .. }) = &r.effect {
-                need(modifier(key), format!("{w}: unknown modifier {key:?}"));
-            }
-            if let Some(ResearchEffect::BuildingOutputAdd { building, resource, .. }) = &r.effect {
-                let makes = self.building(building).is_some_and(|b| b.produces.contains_key(resource));
-                need(makes, format!("{w}: {building:?} doesn't make {resource:?}"));
+            for e in r.effects() {
+                match e {
+                    ResearchEffect::CommandCostOverride { command, resource, .. } => {
+                        need(self.command(command).is_some() && res(resource), format!("{w}: bad override"))
+                    }
+                    ResearchEffect::Modifiers { values } => need(
+                        !values.is_empty() && values.keys().all(|k| modifier(k)),
+                        format!("research {:?}: unknown modifier", r.id),
+                    ),
+                    ResearchEffect::Modifier { key, .. } => {
+                        need(modifier(key), format!("{w}: unknown modifier {key:?}"))
+                    }
+                    ResearchEffect::BuildingOutputAdd { building, resource, .. } => {
+                        let makes = self.building(building).is_some_and(|b| b.produces.contains_key(resource));
+                        need(makes, format!("{w}: {building:?} doesn't make {resource:?}"));
+                    }
+                    ResearchEffect::BuildingCostAdd { buildings, resource, value } => need(
+                        !buildings.is_empty()
+                            && buildings.iter().all(|b| self.building(b).is_some())
+                            && res(resource)
+                            && *value > Fx::ZERO,
+                        format!("{w}: building_cost_add: known buildings, a resource, a positive value"),
+                    ),
+                    _ => {}
+                }
             }
         }
         for e in &self.events {

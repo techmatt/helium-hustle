@@ -48,9 +48,11 @@ pub(crate) const FILES: &[(&str, &str)] = &[
 
 /// The modifier keys rewards may name (docs/rules/modifiers.md).
 pub const MODIFIER_KEYS: &[&str] = &[
-    "extractor_output_mult",
     "excavator_output_mult",
-    "solar_output_mult",
+    // 289: Precision Lithography's Fabricators; Grid Recalibration's power plants (Solar
+    // Panel, Fuel Cell Array, Fusion Plant).
+    "fabricator_output_mult",
+    "power_plant_output_mult",
     "building_upkeep_mult",
     "promote_effectiveness_mult",
     "speculator_burst_interval_mult",
@@ -339,6 +341,37 @@ pub enum ResearchEffect {
         resource: String,
         value: Fx,
     },
+    /// Each new copy of every building in `buildings` costs `value` more `resource`, flat:
+    /// added after the price's growth, rounding and every factor, the same for every copy
+    /// (289: Grid Recalibration's surcharge on power plants; `economy::price`). Copies
+    /// already built are untouched.
+    BuildingCostAdd {
+        buildings: Vec<String>,
+        resource: String,
+        value: Fx,
+    },
+    /// Several effects at once, each as on its own (289: Grid Recalibration's output and
+    /// surcharge). Never nested.
+    All {
+        effects: Vec<ResearchEffect>,
+    },
+}
+
+impl ResearchEffect {
+    /// Its plain effects: an `all`'s parts in order, else itself.
+    pub fn leaves(&self) -> &[ResearchEffect] {
+        match self {
+            ResearchEffect::All { effects } => effects,
+            one => std::slice::from_ref(one),
+        }
+    }
+}
+
+impl Research {
+    /// Its plain effects ([`ResearchEffect::leaves`]), none for an item without one.
+    pub fn effects(&self) -> &[ResearchEffect] {
+        self.effect.as_ref().map_or(&[], ResearchEffect::leaves)
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

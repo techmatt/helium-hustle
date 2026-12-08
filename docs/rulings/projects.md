@@ -6,7 +6,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
 - **Project scopes (2026-11-21; 246).** A project's `scope` is `timeline` or `forever`
   (replacing `tier`; the player calls `timeline` ones **global projects**). **No run-only
   projects (Matt, 2026-12-04; 246):** every project lasts the timeline; Deep Core Survey
-  and Grid Recalibration became research (costs bounded: usually science alone, sometimes
+  (gone since 289) and Grid Recalibration became research (costs bounded: usually science alone, sometimes
   science plus one, at most two, other resources), Market Cornering and Speculator Dossier
   global with their effects for now. **Faction projects (246):** reaching rank N in a
   timeline opens that faction's rank-N projects for the timeline; any run of it funds them

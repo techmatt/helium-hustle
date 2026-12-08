@@ -13,9 +13,12 @@ after the victory it says Earth Tech ended with the victory. It is drawn in the 
 
 The design's four: **Industry, Aerospace (Space until 270), Society, Fringe** (`content/earth_tech_tracks.json`).
 Each takes a Cortex sector's color (Industry Logistics' amber, Aerospace Serenity's blue, Society
-Logic's green, Fringe Vigilance's violet), `--et-<id>` in `style.css`. A locked track shows
-"Opens with <quest>", or "Not open yet" for one a scene opens (Fringe in timeline 1 before Dr.
-Quinn's forum scene: nothing upcoming telegraphed), gets nothing and can't be ticked. Fringe,
+Logic's green, Fringe Vigilance's violet), `--et-<id>` in `style.css`. A track a quest opens
+shows "Opens with <quest>" until then, gets nothing and can't be ticked. A track a scene opens
+(Fringe: Dr. Quinn's forum scene in timeline 1, open from day 0 in later ones) isn't shown at
+all until it opens (Matt, 2026-12-07; 289): no row, tick box, lever line, breakdown row or name
+in the targets text; nothing upcoming telegraphed. The view knows one by the engine's track
+`hidden` (`earthTechData.ts`, `hiddenTrack`). Fringe,
 open, says "no growth of its own, no Focus" under its points (248). Every track ends in its
 **capstone** (248): a larger node with a gold glow and a "Capstone" tag; its card's kind line
 reads Capstone.
@@ -58,6 +61,10 @@ the engine's `held_back`) or "waits for <quest>" (its `requires`, not done).
   by ideology rank; funnel; Proving Grounds; Active times the Rationalist multiplier) and
   each track's rate by source, a project's daily grant (the Fringe Institute's) its own column.
 - **Unlock popup:** an upgrade reached while the view is open pops up briefly.
+- **Cheats' reveal** (Matt, 2026-12-07; 289): with Cheats on, every "??" node shows its name,
+  effect, pick options and card, its name in italics, tagged "cheats: ??", and a track not
+  open yet shows, dimmed and tagged "cheats: hidden, not open". Display only, from the view's
+  `name`, `description` and `parts`: no action, nothing recorded as seen, not cheated.
 - **Nav dot:** the tile shows the green dot (`dot-ready`) while a branch waits for a pick.
 
 **The Cortex** (268): its Axioms line adds "(N from Earth Tech)" while Earth Tech's Axiom nodes

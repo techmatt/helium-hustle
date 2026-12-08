@@ -165,16 +165,27 @@ export function Ideologies({ s }: { s: Store }) {
               </div>
               {/* Milestones (283): each slot's rank, and what it gives once any timeline reached it. */}
               <ul class="plain axis-milestones" data-testid={`axis-milestones-${a.axis}`}>
-                {a.milestones.map((m) => (
-                  <li
-                    key={m.rank}
-                    class={`axis-milestone${m.on ? ' axis-milestone-on' : ''}${m.revealed ? '' : ' muted'}`}
-                    data-rank={m.rank}
-                    data-revealed={m.revealed ? '1' : '0'}
-                  >
-                    <span class="axis-milestone-rank">{m.rank}</span> {m.text ?? '??'}
-                  </li>
-                ))}
+                {a.milestones.map((m) => {
+                  // Cheats on (Matt, 289): an unrevealed slot's text shows, marked; display only.
+                  // One not designed yet has none and stays "??".
+                  const cheat = s.cheatsEnabled && m.text === null && m.cheat_text != null;
+                  return (
+                    <li
+                      key={m.rank}
+                      class={`axis-milestone${m.on ? ' axis-milestone-on' : ''}${m.revealed ? '' : ' muted'}${cheat ? ' axis-milestone-cheat' : ''}`}
+                      data-rank={m.rank}
+                      data-revealed={m.revealed ? '1' : '0'}
+                    >
+                      <span class="axis-milestone-rank">{m.rank}</span> {cheat ? m.cheat_text : (m.text ?? '??')}
+                      {cheat && (
+                        <span class="cheat-tag" title="Cheats: a player sees ?? here">
+                          {' '}
+                          cheats: ??
+                        </span>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
               <div class="axis-best muted">Career best rank: {v.career.max_ideology_ranks[a.axis] ?? 0}</div>
             </div>

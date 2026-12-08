@@ -101,7 +101,7 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md).
 - **Earth Tech, follow-up (Matt, 2026-12-03; 224).** The Cortex's unlock was Introspection,
   an early Society upgrade; since 258 it is quest 2.2 Artificial Cognition's project
   ([act2.md](act2.md), *Act 2's main quest line*), and Introspection's slot was Quiet Mind (gone in 271's grid;
-  the project now opens from Society R2). The Consensus Engine, Meta-Controller and Temporal Vault
+  the project now opens from Society R1, since 289). The Consensus Engine, Meta-Controller and Temporal Vault
   are deleted (never approved). *(defaults, 224)* Their quests (3.1, 3.2, 4.1) ask for
   400, 1,000 and 2,000 Earth Tech made in a timeline (kept in 248: what the player sends
   kept its scale); 3.2 and 4.1 set the `reset_plan` and

@@ -35,8 +35,8 @@ Visibility is checked only at purchase: an item that was shown and stops being s
 falls back) can't be bought until it holds again.
 
 **Price** in science: `cost` (ideology ranks don't touch it), and the row's `also`, other
-resources it costs beside science (at most two, checked at load; 246: Deep Core Survey's 40
-regolith, Grid Recalibration's 15 titanium: under the base caps, as the price is paid at once), paid at purchase and short of any, not buyable.
+resources it costs beside science (at most two, checked at load; under the base caps, as the
+price is paid at once; no content row uses it since 289), paid at purchase and short of any, not buyable.
 Every cost is × the Cortex's `research_cost_mult`, and × `research_repeat_cost_mult` for an
 item bought in an ended timeline ([cortex.md](cortex.md), *Effects*). Only the science price is discounted. If the item was bought
 in an earlier run, each live `research_discount` project reward whose
@@ -69,7 +69,17 @@ count as bought from day 0 of every run while the project counts as completed ([
 - `modifier` (`key`, `value`): multiplies the modifier `key` by `value`, one more source in
   the shared modifier framework ([README.md](README.md), *Modifiers*). Regolith Processing
   (100 science, category *Extraction*, visible once this run's Research Lab is built): `excavator_output_mult`
-  1.5, so Regolith Excavators make 50% more ([economy.md](economy.md)).
+  1.5, so Regolith Excavators make 50% more ([economy.md](economy.md)). Precision Lithography
+  (250 science, *Extraction*, visible once `swarm_revealed` is set, so from Act 2, once this
+  run's Research Lab is built; 289): `fabricator_output_mult` 1.5, so Fabricators make 50% more
+  (0.75 circuits a day each; one buff a building: [../rulings/buildings.md](../rulings/buildings.md)).
+- `building_cost_add` (`buildings`, `resource`, `value`): each new copy of each named building
+  costs `value` more of the resource, flat ([buildings.md](buildings.md), *Price*).
+- `all` (`effects`): several effects at once, each as on its own; never nested, never a
+  `career_flag` (a flag is read only as a row's whole effect). Grid
+  Recalibration (800 science, *Extraction*, shown while Earth Tech's Industry row 5 is held;
+  289): `power_plant_output_mult` 1.15, so every Solar Panel, Fuel Cell Array and Fusion
+  Plant makes 15% more energy, and a `building_cost_add` of 2,000 credits on each new one.
 - `building_output_add` (`building`, `resource`, `value`): each copy of the building makes
   `value` more of the resource, added to its `produces` before the output factor
   ([economy.md](economy.md)). Panel Efficiency (placeholder, *Extraction*, shown as Regolith
@@ -87,8 +97,9 @@ count as bought from day 0 of every run while the project counts as completed ([
   visible once `swarm_revealed` is set, so from Act 2) sets `fast_speeds`, a career flag a
   timeline's end keeps: the view's `fast_speeds` opens the 50x and 200x game speeds in the UI
   (display only; no rule reads it; the web Cheats menu's toggle, on by default, offers them too).
-  Process Telemetry (50 science, visible once the `programming` flag is set, so once
-  Programming is bought (281); category *Program Analysis*) sets `program_readings`: programs' `energy per day` and `days
+  Process Telemetry (300 science, visible once quest 2.2 Artificial Cognition is completed,
+  289; category *Program Analysis*; "Programs can read additional gauges.", none listed, as
+  gauges get added over time) sets `program_readings`: programs' `energy per day` and `days
   since a purchase` readings open for good ([programs.md](programs.md); 278, Matt: program
   unlocks last a lifetime). Electrochemistry is
   an Industry Earth Tech row since 248 ([earth_tech.md](earth_tech.md)). The UI marks every
@@ -123,12 +134,12 @@ Every number is on the content rows: costs, visibility thresholds and effect val
 
 ## Content
 
-`content/research.json`: 29 rows (four opened by Earth Tech rows, 271: a `visible_when`
+`content/research.json`: 29 rows (five opened by Earth Tech rows, 271: a `visible_when`
 `earth_tech {tech}`, shown while the row is held; one with a `modifiers` effect, several
 keys at once: [earth_tech_rows.md](earth_tech_rows.md)), each with `cost`, optional `also`, optional `requires`, optional `effect`,
 `visible_when`, `reveal_when`, a `category` and a placeholder `description`. A group (a
 category) is revealed by its rows' `reveal_when`, a trigger of this run (the same on each row,
-but for Recreation Dome Blueprints):
+but for Recreation Dome Blueprints and Grid Recalibration, revealed always, so shown with its Earth Tech row before a Lab):
 
 | Group | Revealed |
 |---|---|
@@ -148,12 +159,12 @@ Research Lab is built) the Recreation Dome, through those buildings' `requires`
 |---|---|
 | Its group revealed | Regolith Processing, Panel Efficiency, Liquid Cooling (200 science, *Self-Maintenance*; no effect of its own: Run Simulations `requires` it, [commands.md](commands.md)), Market Awareness |
 | First retirement (flag `retired`; Act 1's end, so from Act 2's first run, 288) | Daydreaming (Dream Protocols) and Thought Experiments (300 science, *Self-Maintenance*: Theorize, [commands.md](commands.md)); Stress Tolerance and Efficient Dreaming once it is bought |
+| Quest 2.2 Artificial Cognition completed | Process Telemetry (above) |
 | Market Awareness bought | Speculator Analysis and Trade Promotion; Shipping Efficiency at 10 shipments |
 | Quest 1.6 Friends in High Places starts | Geopolitical Intelligence, Programming |
-| 1.6 completes | Overclock Protocols; Overclock Boost and Grid Recalibration (100 science and 15 titanium: Solar Panels ×1.15) once it is bought |
-| The Projects panel open, its group revealed | Deep Core Survey (150 science and 40 regolith, *Extraction*: extractors ×1.25) |
+| 1.6 completes | Overclock Protocols; Overclock Boost once it is bought |
 | 1.7 Deep Space Telescope completes | Novelty Simulation (draft, [timeline.md](timeline.md)) |
-| Flag `swarm_revealed` (Act 2) | Accelerated Scheduling (above); Proving Grounds Charter (250, *Blueprints*, no effect: the Proving Grounds' `requires`, [earth_tech.md](earth_tech.md)) |
+| Flag `swarm_revealed` (Act 2) | Accelerated Scheduling (above); Precision Lithography (above, once its group is revealed); Proving Grounds Charter (250, *Blueprints*, no effect: the Proving Grounds' `requires`, [earth_tech.md](earth_tech.md)) |
 
 Propellant Synthesis shows with the propellant discovery event (its shipment count: `content/events.json`), once its group is. Act 2's side quest 2.a
 Full Cluster's `research_count` counts the items bought this run (Archive-granted Blueprints

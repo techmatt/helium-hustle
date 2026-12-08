@@ -11,9 +11,9 @@ Rationalist `earth_tech_gain_mult` ×1.2.
 
 | Key | Source | Applies to |
 |---|---|---|
-| `extractor_output_mult` | Deep Core Survey (research) | Regolith Excavator and Ice Extractor output |
 | `excavator_output_mult` | Regolith Processing (research) | Regolith Excavator output |
-| `solar_output_mult` | Grid Recalibration (research) | Solar Panel output |
+| `fabricator_output_mult` | Precision Lithography (research) | Fabricator output |
+| `power_plant_output_mult` | Grid Recalibration (research, from Earth Tech) | Solar Panel, Fuel Cell Array and Fusion Plant output |
 | `building_upkeep_mult` | Earth Tech (the Industry Axiom's add-on) | every building's upkeep |
 | `promote_effectiveness_mult` | Market Cornering (global), Earth Tech (the Broadcast Tower's add-on) | Promote's demand effect |
 | `speculator_burst_interval_mult` | Speculator Dossier (global) | days between speculator bursts |
@@ -26,7 +26,7 @@ Rationalist `earth_tech_gain_mult` ×1.2.
 | `buy_power_mult` | career peak power ([career.md](career.md)) | Buy Power's cost and output |
 | `boredom_growth_mult` | Cortex | boredom growth |
 | `ideology_cross_mult` | Earth Tech (Unity: ×0.5), Cortex | Fund's cross-penalty on the other axes |
-| `credit_income_mult` | Fringe Dividends, Society Axiom (Earth Tech), Cortex | Every credit the rules pay |
+| `credit_income_mult` | Fringe Dividends, Electrochemistry's Credits +5% pick, Society Axiom (Earth Tech), Cortex | Every credit the rules pay |
 | `earth_production_mult` | Earth Tech (Total Mobilization, Industry's track passive), shipments ([production.md](production.md)), Cortex | Earth's warship points a year |
 | `earth_concern_growth_mult`, `intel_growth_mult` | Cortex talents; Earth Tech (Society's and Fringe's track passives) | The alert level's and the swarm's intel growth ([scouts.md](scouts.md)) |
 | `earth_production_growth_mult` | none since 271 (its growth rows went) | Shipyard output's growth a year |
@@ -37,7 +37,7 @@ Rationalist `earth_tech_gain_mult` ×1.2.
 | `insight_yield_mult` | Humanist ranks; Cortex talents; Artificial Cognition and the AI Consciousness Act (global) | Insight made ([cortex.md](cortex.md)) |
 | `earth_tech_gain_mult` | Rationalist's rank-10 passive (283) | every point every Earth Tech track gains ([earth_tech.md](earth_tech.md)) |
 | the four `<track>_gain_mult` keys; `energy_output_mult`, `titanium_output_mult` | Cortex talents; Earth Tech (the Fringe Axioms' add-ons) | each its one rule: [cortex.md](cortex.md), *Effects*; [earth_tech.md](earth_tech.md) |
-| The rest (`humanist_growth_mult` to `land_cost_growth_mult` in `MODIFIER_KEYS`) | Cortex talents; Earth Tech's projects and research too for `fund_cost_mult`, `cloud_compute_credit_mult`, `dream_relief_mult` | each its one rule: [cortex.md](cortex.md), *Effects* |
+| The rest (`humanist_growth_mult` to `land_cost_growth_mult` in `MODIFIER_KEYS`) | Cortex talents; Earth Tech's projects and research too for `fund_cost_mult` (and the Meditation Garden row's Fund −10% pick), `cloud_compute_credit_mult`, `dream_relief_mult` | each its one rule: [cortex.md](cortex.md), *Effects* |
 | 271's keys (`buy_power_cost_mult` to `gap_days_mult`) | Earth Tech's grid: its projects, research and rows; Achievements row 2 for `gap_days_mult` (282) | each its one rule: [earth_tech_rows.md](earth_tech_rows.md) |
 
 A building lists the keys that multiply its output (`output_modifiers`), and may list keys

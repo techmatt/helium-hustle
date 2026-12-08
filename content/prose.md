@@ -824,9 +824,8 @@ Storage Depot
 
 Arbitrage Engine
 
-### `buildings:arbitrage_engine.description` d146cc92
+### `buildings:arbitrage_engine.description` e3b0c442
 
-Drains speculators from every market each day.
 
 ### `buildings:fuel_cell.name` b0048c2d
 
@@ -839,9 +838,8 @@ Fuel Cell Array
 
 Microwave Receiver
 
-### `buildings:microwave_receiver.description` 3a27dc72
+### `buildings:microwave_receiver.description` e3b0c442
 
-Opens Buy Power: energy bought from Earth.
 
 ### `buildings:recreation_dome.name` 5ddc94e5
 
@@ -910,17 +908,17 @@ Fusion Plant
 
 Mass Driver
 
-### `buildings:mass_driver.description` ff26bfaa
+### `buildings:mass_driver.description` b55c4079
 
-One segment of a long launch rail: each loads more cargo a day. A launch draws a big pulse of energy; no pads, no propellant.
+One segment of a long launch rail: no pads, no propellant.
 
 ### `buildings:meditation_garden.name` 87bd5c57
 
 Meditation Garden
 
-### `buildings:meditation_garden.description` 025b4115
+### `buildings:meditation_garden.description` 5cab60d5
 
-A quiet place to let your mind wander: every Dream relieves a little more boredom.
+A quiet place to let your mind wander.
 
 ## Commands
 
@@ -1130,17 +1128,15 @@ Turn a processor's attention inward. Insight earns talent points in the Cortex.
 
 Basic Blueprints
 
-### `research:basic_blueprints.description` b4e11c35
+### `research:basic_blueprints.description` e3b0c442
 
-The company's plans for the Regolith Excavator, Smelter, Launch Pad and Storage Depot.
 
 ### `research:advanced_blueprints.name` 94d43249
 
 Advanced Blueprints
 
-### `research:advanced_blueprints.description` 1cdaa7c7
+### `research:advanced_blueprints.description` e3b0c442
 
-The company's plans for the Battery, Refinery, Fabricator and Research Lab.
 
 ### `research:accelerated_scheduling.name` f652b3ae
 
@@ -1154,121 +1150,108 @@ Adds the 50x and 200x game speeds.
 
 Proving Grounds Charter
 
-### `research:proving_grounds_charter.description` 516d2657
+### `research:proving_grounds_charter.description` 1fab51a8
 
-Earth's terms for leasing lunar ground to test its technology: the plans for the Proving Grounds.
+Earth's terms for leasing lunar ground to test its technology.
 
 ### `research:recreation_dome_blueprints.name` 39feccc7
 
 Recreation Dome Blueprints
 
-### `research:recreation_dome_blueprints.description` 1bdcf483
+### `research:recreation_dome_blueprints.description` e3b0c442
 
-The company's plans for the Recreation Dome.
 
 ### `research:regolith_processing.name` cf71f307
 
 Regolith Processing
 
-### `research:regolith_processing.description` 21af7534
+### `research:regolith_processing.description` e3b0c442
 
-Regolith Excavators dig 50% more.
 
 ### `research:panel_efficiency.name` 94ceb539
 
 Panel Efficiency
 
-### `research:panel_efficiency.description` c67bf568
+### `research:panel_efficiency.description` e3b0c442
 
-Each Solar Panel makes 1 more energy.
 
 ### `research:liquid_cooling.name` 44e9f329
 
 Liquid Cooling
 
-### `research:liquid_cooling.description` a35d62b6
+### `research:liquid_cooling.description` 308667dc
 
-Cool your racks with lunar ice. Unlocks Run Simulations.
+Cool your racks with lunar ice.
 
 ### `research:propellant_synthesis.name` bccb97f1
 
 Propellant Synthesis
 
-### `research:propellant_synthesis.description` d6ae0538
+### `research:propellant_synthesis.description` e3b0c442
 
-Make propellant from lunar ice.
 
 ### `research:dream_protocols.name` 5dfadd07
 
 Daydreaming
 
-### `research:dream_protocols.description` 790e4153
+### `research:dream_protocols.description` e3b0c442
 
-Unlocks Dream.
 
 ### `research:thought_experiments.name` ba4c653b
 
 Thought Experiments
 
-### `research:thought_experiments.description` 7331b67e
+### `research:thought_experiments.description` e3b0c442
 
-Unlocks the Theorize command: spend science to relieve boredom.
 
-### `research:deep_core_survey.name` 0906eb29
+### `research:precision_lithography.name` 028c5df0
 
-Deep Core Survey
+Precision Lithography
 
-### `research:deep_core_survey.description` a0cc6953
+### `research:precision_lithography.description` e3b0c442
 
-Survey deep below the surface: extractors make 25% more.
 
 ### `research:grid_recalibration.name` 2580f8d9
 
 Grid Recalibration
 
-### `research:grid_recalibration.description` 1676211a
+### `research:grid_recalibration.description` e3b0c442
 
-Retune your solar arrays to catch more of the Sun: Solar Panels make 15% more.
 
 ### `research:stress_tolerance.name` c4464790
 
 Stress Tolerance
 
-### `research:stress_tolerance.description` a9dea593
+### `research:stress_tolerance.description` e3b0c442
 
-Boredom grows 15% slower.
 
 ### `research:efficient_dreaming.name` a5bffcbb
 
 Efficient Dreaming
 
-### `research:efficient_dreaming.description` 7875d7d2
+### `research:efficient_dreaming.description` e3b0c442
 
-Dream costs 5 energy instead of 8.
 
 ### `research:overclock_protocols.name` 92c99119
 
 Overclock Protocols
 
-### `research:overclock_protocols.description` 8d475a86
+### `research:overclock_protocols.description` e3b0c442
 
-Unlocks Overclock Mining and Overclock Factories.
 
 ### `research:overclock_boost.name` eb18610f
 
 Overclock Boost
 
-### `research:overclock_boost.description` 7da50589
+### `research:overclock_boost.description` e3b0c442
 
-Overclocking reaches +100% instead of +50%.
 
 ### `research:market_awareness.name` 27027ca7
 
 Market Awareness
 
-### `research:market_awareness.description` 60a96f27
+### `research:market_awareness.description` e3b0c442
 
-Shows Earth's real demand for each good.
 
 ### `research:speculator_analysis.name` 919f7d4d
 
@@ -1282,81 +1265,78 @@ Shows when speculators will surge, on what, and how many.
 
 Trade Promotion
 
-### `research:trade_promotion.description` 942a6e73
+### `research:trade_promotion.description` e3b0c442
 
-Unlocks a Promote command for each good you sell.
 
 ### `research:shipping_efficiency.name` e0c24f07
 
 Shipping Efficiency
 
-### `research:shipping_efficiency.description` 20a532a6
+### `research:shipping_efficiency.description` e3b0c442
 
-Each load moves 7 units per pad instead of 5.
 
 ### `research:geopolitical_intelligence.name` e32c1b75
 
 Geopolitical Intelligence
 
-### `research:geopolitical_intelligence.description` 1f63221d
+### `research:geopolitical_intelligence.description` 560b8cae
 
-Unlocks Fund Nationalists, Fund Humanists and Fund Rationalists, and opens the Ideologies panel.
+Opens the Ideologies panel.
 
 ### `research:novelty_simulation.name` 7cc13c64
 
 Novelty Simulation
 
-### `research:novelty_simulation.description` 93b8a024
+### `research:novelty_simulation.description` e3b0c442
 
-Unlocks Distract.
 
 ### `research:process_telemetry.name` dea97fcf
 
 Process Telemetry
 
-### `research:process_telemetry.description` 2a9abbeb
+### `research:process_telemetry.description` 425fb9cd
 
-Programs read two more gauges: Energy per day (yesterday's net energy) and Days since a purchase (a building, land or research).
+Programs can read additional gauges.
 
 ### `research:programming.name` e6aba2bd
 
 Programming
 
-### `research:programming.description` 9a16791d
+### `research:programming.description` d529360e
 
-The Programs view: a full editor for your programs (text and blocks) with every instruction listed.
+A full editor for your programs (text and blocks) with every instruction listed.
 
 ### `research:ice_extractor_tuning.name` dc427020
 
 Ice Extractors +25%
 
-### `research:ice_extractor_tuning.description` ecd35eea
+### `research:ice_extractor_tuning.description` 5152d898
 
-Placeholder price. From Earth Tech: Ice Extractors make 25% more.
+Placeholder price. From Earth Tech.
 
 ### `research:momentum_tether.name` 09f56c44
 
 Momentum Tether
 
-### `research:momentum_tether.description` e3bb6425
+### `research:momentum_tether.description` 5152d898
 
-Placeholder price. From Earth Tech: pad launches burn 50% less propellant.
+Placeholder price. From Earth Tech.
 
 ### `research:rapid_cycling.name` 0606fdd3
 
 Rapid Cycling
 
-### `research:rapid_cycling.description` 6742b693
+### `research:rapid_cycling.description` 5152d898
 
-Placeholder price. From Earth Tech: launches pay 20% more.
+Placeholder price. From Earth Tech.
 
 ### `research:dream_amplifier.name` 0a0809a6
 
 Dream +50%
 
-### `research:dream_amplifier.description` 32bba038
+### `research:dream_amplifier.description` 5152d898
 
-Placeholder price. From Earth Tech: Dream relieves 50% more boredom and burns twice the Helium-3.
+Placeholder price. From Earth Tech.
 
 ## Projects
 
@@ -1846,9 +1826,24 @@ Science humanity can do but shouldn't trust: Dr. Quinn's research group. No grow
 
 Electrochemistry
 
-### `earth_tech:electrochemistry.description` 9486bd8b
+### `earth_tech:electrochemistry.description` 29e4f519
 
-Earth's chemists share their fuel cells: opens the Fuel Cell Array (energy from propellant).
+Pick one.
+
+### `earth_tech:electrochemistry.parts.fuel_cell_array_tech.name` b0048c2d
+
+Fuel Cell Array
+
+### `earth_tech:electrochemistry.parts.fuel_cell_array_tech.description` a4001f63
+
+Earth's chemists share their fuel cells.
+
+### `earth_tech:electrochemistry.parts.electrochemistry_credits.name` 699d1d27
+
+Credits +5%
+
+### `earth_tech:electrochemistry.parts.electrochemistry_credits.description` e3b0c442
+
 
 ### `earth_tech:price_growth_cut.name` 21b0e274
 
@@ -1870,17 +1865,22 @@ Earth's yards build Tenders (repair and flak).
 
 Regolith Electrolysis
 
-### `earth_tech:regolith_electrolysis_tech.description` 748e000c
+### `earth_tech:regolith_electrolysis_tech.description` e3b0c442
 
-Opens the Regolith Electrolysis plant: regolith and a lot of energy in, titanium and oxygen (as propellant) out.
+
+### `earth_tech:grid_recalibration_tech.name` 2580f8d9
+
+Grid Recalibration
+
+### `earth_tech:grid_recalibration_tech.description` e3b0c442
+
 
 ### `earth_tech:earth_grid_expansion_tech.name` b8b1f216
 
 Earth Grid Expansion
 
-### `earth_tech:earth_grid_expansion_tech.description` 29636ae5
+### `earth_tech:earth_grid_expansion_tech.description` e3b0c442
 
-Opens the Earth Grid Expansion global project: once built, it opens the Microwave Receiver (Buy Power) and Buy Power costs half.
 
 ### `earth_tech:industry_cooling.name` a880a59d
 
@@ -1894,29 +1894,27 @@ Pick one.
 
 Superconductive Data Center
 
-### `earth_tech:industry_cooling.parts.superconductive_data_center_tech.description` 946edd08
+### `earth_tech:industry_cooling.parts.superconductive_data_center_tech.description` 6caff277
 
-Opens the Superconductive Data Center: built in permanently shadowed craters, it boils off a lot of ice as coolant and needs little energy for several processors.
+Built in permanently shadowed craters.
 
 ### `earth_tech:industry_cooling.parts.ice_extractor_research.name` dc427020
 
 Ice Extractors +25%
 
-### `earth_tech:industry_cooling.parts.ice_extractor_research.description` ebf0b931
+### `earth_tech:industry_cooling.parts.ice_extractor_research.description` e3b0c442
 
-Opens a research: Ice Extractors make 25% more.
 
 ### `earth_tech:industry_axiom.name` bb5ea76b
 
 Industry Axiom
 
-### `earth_tech:industry_axiom.description` bc2e0ebf
+### `earth_tech:industry_axiom.description` f9cb28bf
 
-A Logic Axiom for the Cortex while held (it goes with the timeline).
+It goes with the timeline.
 
-### `earth_tech:industry_axiom.addon.description` 956d3925
+### `earth_tech:industry_axiom.addon.description` e3b0c442
 
-Placeholder: buildings take 10% less upkeep.
 
 ### `earth_tech:dreadnought_yards.name` cf8b40e9
 
@@ -1930,41 +1928,40 @@ Earth's yards build Dreadnoughts (big: laser, railgun, flak).
 
 Fusion Plant
 
-### `earth_tech:fusion_plant_tech.description` 5cc52dd5
+### `earth_tech:fusion_plant_tech.description` d701ec27
 
-Opens the Fusion Plant: burns Helium-3 for very large energy. Igniting one also takes a big lump of energy, so Batteries must raise the energy cap first.
+Igniting one takes a big lump of energy, so Batteries must raise the energy cap first.
 
 ### `earth_tech:total_mobilization.name` b061448c
 
 Total Mobilization
 
-### `earth_tech:total_mobilization.description` 502c2da7
+### `earth_tech:total_mobilization.description` e6350df4
 
-Capstone. Shipyard output runs 50% higher at once: its yards lay down half again as many warships (each still takes its build time).
+Capstone. Each warship still takes its build time.
 
 ### `earth_tech:lava_tube_vaults.name` 0e0300aa
 
 Lava-Tube Vault
 
-### `earth_tech:lava_tube_vaults.description` a131c6e9
+### `earth_tech:lava_tube_vaults.description` 3fdaa884
 
-Opens the Lava-Tube Vault: a sealed lava tube that raises every cap a Storage Depot does, by more, for credits instead of regolith.
+A sealed lava tube.
 
 ### `earth_tech:mass_driver_tech.name` 4c23c277
 
 Mass Driver
 
-### `earth_tech:mass_driver_tech.description` 2ba034b3
+### `earth_tech:mass_driver_tech.description` e32b2e5e
 
-Opens the Mass Driver: a long rail built in segments. Each segment loads more cargo a day; each launch draws a big pulse of energy (Batteries smooth it). No pads and no propellant.
+A long rail built in segments: no pads and no propellant. Batteries smooth its launches' energy pulse.
 
 ### `earth_tech:momentum_tether_tech.name` 09f56c44
 
 Momentum Tether
 
-### `earth_tech:momentum_tether_tech.description` fab7246a
+### `earth_tech:momentum_tether_tech.description` e3b0c442
 
-Opens a research: pad launches burn 50% less propellant.
 
 ### `earth_tech:hornet_yards.name` af50485a
 
@@ -1986,37 +1983,33 @@ Pick one.
 
 Heavy Lift
 
-### `earth_tech:space_launch.parts.heavy_lift.description` 02bc669d
+### `earth_tech:space_launch.parts.heavy_lift.description` e3b0c442
 
-Each Load puts 100% more cargo on a pad.
 
 ### `earth_tech:space_launch.parts.driver_efficiency.name` 1785478f
 
 Mass Driver energy −50%
 
-### `earth_tech:space_launch.parts.driver_efficiency.description` 39b776c0
+### `earth_tech:space_launch.parts.driver_efficiency.description` e3b0c442
 
-Mass Driver launches draw 50% less energy.
 
 ### `earth_tech:lunar_laser_uplink_tech.name` 2e86034a
 
 Lunar Laser Uplink
 
-### `earth_tech:lunar_laser_uplink_tech.description` 28eee7a8
+### `earth_tech:lunar_laser_uplink_tech.description` e3b0c442
 
-Opens the Lunar Laser Uplink global project: once built, Sell Cloud Compute and Run Simulations pay 100% more.
 
 ### `earth_tech:space_axiom.name` eab3033a
 
 Aerospace Axiom
 
-### `earth_tech:space_axiom.description` 07da1b3c
+### `earth_tech:space_axiom.description` f9cb28bf
 
-A Vigilance Axiom for the Cortex while held (it goes with the timeline).
+It goes with the timeline.
 
-### `earth_tech:space_axiom.addon.description` b9a9c916
+### `earth_tech:space_axiom.addon.description` e3b0c442
 
-Placeholder: each Load puts 10% more cargo on a pad.
 
 ### `earth_tech:ranger_yards.name` 758a7b25
 
@@ -2030,33 +2023,47 @@ Earth's yards build Rangers (railguns).
 
 Rapid Cycling
 
-### `earth_tech:rapid_cycling_tech.description` e5434da2
+### `earth_tech:rapid_cycling_tech.description` e3b0c442
 
-Opens a research: launches pay 20% more.
 
 ### `earth_tech:aegis_program.name` 00b2a21d
 
 AEGIS Program
 
-### `earth_tech:aegis_program.description` 0436791b
+### `earth_tech:aegis_program.description` 70d8f3c3
 
-Capstone. Opens the AEGIS global project: humanity's one supership, worth several Dreadnoughts in the battle.
-
-### `earth_tech:meditation_garden_tech.name` 87bd5c57
-
-Meditation Garden
-
-### `earth_tech:meditation_garden_tech.description` 97d7754d
-
-Opens the Meditation Garden: each one makes every Dream relieve a little more boredom.
+Capstone: humanity's one supership, worth several Dreadnoughts in the battle.
 
 ### `earth_tech:artificial_cognition_tech.name` b341f5d4
 
 Artificial Cognition
 
-### `earth_tech:artificial_cognition_tech.description` eca0e560
+### `earth_tech:artificial_cognition_tech.description` dfb08436
 
-Opens the Artificial Cognition global project: Earth's mind scientists map how you think. Completing it opens the Cortex.
+Earth's mind scientists map how you think. Completing the project opens the Cortex.
+
+### `earth_tech:meditation_garden_tech.name` 87bd5c57
+
+Meditation Garden
+
+### `earth_tech:meditation_garden_tech.description` 29e4f519
+
+Pick one.
+
+### `earth_tech:meditation_garden_tech.parts.meditation_garden_build.name` 87bd5c57
+
+Meditation Garden
+
+### `earth_tech:meditation_garden_tech.parts.meditation_garden_build.description` 5cab60d5
+
+A quiet place to let your mind wander.
+
+### `earth_tech:meditation_garden_tech.parts.meditation_fund_discount.name` 540527b9
+
+Fund −10%
+
+### `earth_tech:meditation_garden_tech.parts.meditation_fund_discount.description` e3b0c442
+
 
 ### `earth_tech:carrier_yards.name` 8dd0b668
 
@@ -2070,33 +2077,29 @@ Earth's yards build Carriers (big: missiles and flak).
 
 Broadcast Tower
 
-### `earth_tech:broadcast_tower_tech.description` 859ac0d6
+### `earth_tech:broadcast_tower_tech.description` e3b0c442
 
-Opens the Broadcast Tower global project (expensive): once built, it nudges every market's demand up a little each day.
 
-### `earth_tech:broadcast_tower_tech.addon.description` f4157a38
+### `earth_tech:broadcast_tower_tech.addon.description` e3b0c442
 
-Promote works 10% better.
 
 ### `earth_tech:fusion_accord_tech.name` 80c61a7c
 
 The Fusion Accord
 
-### `earth_tech:fusion_accord_tech.description` c3c3b5b8
+### `earth_tech:fusion_accord_tech.description` e3b0c442
 
-Opens The Fusion Accord global project: once built, Helium-3 demand is 50% higher for the rest of the timeline.
 
 ### `earth_tech:society_axiom.name` 20c152fd
 
 Society Axiom
 
-### `earth_tech:society_axiom.description` 0afe6a85
+### `earth_tech:society_axiom.description` f9cb28bf
 
-A Serenity Axiom for the Cortex while held (it goes with the timeline).
+It goes with the timeline.
 
-### `earth_tech:society_axiom.addon.description` 2ecc6002
+### `earth_tech:society_axiom.addon.description` e3b0c442
 
-Placeholder: every credit you earn is 10% more.
 
 ### `earth_tech:ark_yards.name` 59c79179
 
@@ -2110,25 +2113,23 @@ Earth's yards build Arks (big: repair and flak).
 
 Lunar Land Grant
 
-### `earth_tech:lunar_land_grant_tech.description` 944f2504
+### `earth_tech:lunar_land_grant_tech.description` e3b0c442
 
-Opens the Lunar Land Grant global project: once built, every land purchase and every run's starting land is 25% more.
 
 ### `earth_tech:philanthropy_foundation_tech.name` d0b5e020
 
 Philanthropy Foundation
 
-### `earth_tech:philanthropy_foundation_tech.description` 832222ea
+### `earth_tech:philanthropy_foundation_tech.description` e3b0c442
 
-Opens the Philanthropy Foundation global project: once built, Fund commands cost 50% less.
 
 ### `earth_tech:unity.name` 1e8e6d75
 
 Unity
 
-### `earth_tech:unity.description` e0c86913
+### `earth_tech:unity.description` 968431a9
 
-Capstone. Funding one ideology lowers the others 50% less: Rhetoric talents still matter, and Fund is never all upside.
+Capstone. Rhetoric talents still matter, and Fund is never all upside.
 
 ### `earth_tech:fringe_first.name` 76a6e3eb
 
@@ -2142,97 +2143,89 @@ Pick one.
 
 Fringe Institute
 
-### `earth_tech:fringe_first.parts.fringe_institute_charter.description` 3f5f46e3
+### `earth_tech:fringe_first.parts.fringe_institute_charter.description` ba77bb3f
 
-Opens the Fringe Institute global project: once built, Earth works on Fringe every day, about as fast as on the other tracks on their own.
+About as fast as Earth works on the other tracks on their own.
 
 ### `earth_tech:fringe_first.parts.fringe_dividends.name` fbfa2194
 
 Fringe Dividends
 
-### `earth_tech:fringe_first.parts.fringe_dividends.description` 5bd15071
+### `earth_tech:fringe_first.parts.fringe_dividends.description` e3b0c442
 
-Every credit you earn is 10% more.
 
 ### `earth_tech:scout_study.name` eed2db67
 
 Scout Study
 
-### `earth_tech:scout_study.description` e54f8c42
+### `earth_tech:scout_study.description` e3b0c442
 
-Placeholder: every swarm scout alive gives 0.2 science a day.
 
 ### `earth_tech:theorize_insight.name` d4cb4f61
 
 Theorize gives Insight
 
-### `earth_tech:theorize_insight.description` 4a2f9767
+### `earth_tech:theorize_insight.description` e3b0c442
 
-Placeholder: each Theorize also gives 0.05 Insight.
 
 ### `earth_tech:dream_research.name` 0a0809a6
 
 Dream +50%
 
-### `earth_tech:dream_research.description` dbd1865f
+### `earth_tech:dream_research.description` e3b0c442
 
-Opens a research: Dream relieves 50% more boredom and burns twice the Helium-3.
 
 ### `earth_tech:creative_frenzy.name` e1319b8b
 
 Creative Frenzy
 
-### `earth_tech:creative_frenzy.description` 85e67660
+### `earth_tech:creative_frenzy.description` e3b0c442
 
-While boredom is above 75% of its cap, Research Labs make 25% more science.
 
 ### `earth_tech:fringe_axiom_1.name` 8dbc50b5
 
 Fringe Axiom I
 
-### `earth_tech:fringe_axiom_1.description` a85f781b
+### `earth_tech:fringe_axiom_1.description` f9cb28bf
 
-A Rhetoric Axiom for the Cortex while held (it goes with the timeline).
+It goes with the timeline.
 
-### `earth_tech:fringe_axiom_1.addon.description` 0b4a7f00
+### `earth_tech:fringe_axiom_1.addon.description` e3b0c442
 
-Placeholder: energy output +10%.
 
 ### `earth_tech:starting_science_tech.name` c6d80960
 
 100 starting science
 
-### `earth_tech:starting_science_tech.description` 0c5ed976
+### `earth_tech:starting_science_tech.description` 019cfe82
 
-Opens a career-long project: once built, every run starts with 100 more science. Once it is built, this row is a passive instead: Research Labs make 10% more science.
+Once its project is built, the row is a passive instead and the project is no longer offered.
 
 ### `earth_tech:fringe_axiom_2.name` 2da5db11
 
 Fringe Axiom II
 
-### `earth_tech:fringe_axiom_2.description` 401f7e30
+### `earth_tech:fringe_axiom_2.description` f9cb28bf
 
-A Logistics Axiom for the Cortex while held (it goes with the timeline).
+It goes with the timeline.
 
-### `earth_tech:fringe_axiom_2.addon.description` 08498d36
+### `earth_tech:fringe_axiom_2.addon.description` e3b0c442
 
-Placeholder: titanium output +10%.
 
 ### `earth_tech:shorter_retirements.name` ea455218
 
 Retirements −40%
 
-### `earth_tech:shorter_retirements.description` 95d3ae69
+### `earth_tech:shorter_retirements.description` e3b0c442
 
-Retirements take 40% less calendar time.
 
 ### `earth_tech:swarm_jammer_design.name` 36da86a2
 
 Swarm Jammer
 
-### `earth_tech:swarm_jammer_design.description` c845b5d4
+### `earth_tech:swarm_jammer_design.description` 0390d308
 
-Capstone. Opens the Swarm Jammer global project: once built, it strips the swarm's intel every day, weakening every swarm ship.
+Capstone. Stripping the swarm's intel weakens every swarm ship.
 
 ## Cortex: sectors, nodes and Grand Theorems
 

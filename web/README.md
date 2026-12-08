@@ -135,8 +135,8 @@ keep its box.
   sees the change (`storage` event), stops and says to reload.
 - **Debug menu** (Options → Debug): the theme, a scenario (`scenarios/`) or a new game from
   a seed; *Check replay* replays the record in wasm and compares fingerprints; the debug info line
-  (`#debug-info`). **Cheats** (off by
-  default, `hh.cheats`): **Set current quest** (docs/rulings/sim.md), the mock views,
+  (`#debug-info`). **Cheats** (on by default for now, 289; `hh.cheats` '0' switches them off):
+  the Earth Tech and Ideologies views' reveal of what's hidden (display only), **Set current quest** (docs/rulings/sim.md), the mock views,
   the space battle, the checkpoints, the **cheat building** (a *Cheat Fountain* card on
   Buildings; hh-core `cheat.rs`), the autoplayer. Engine actions:
   replay stays exact; any cheat marks the save cheated (debug info only), the autopilot
