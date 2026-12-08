@@ -4,7 +4,7 @@
 //! (the mind sent back), the timeline records passed down; the Meta panel's
 //! reset plan, the vault, the super timeline and the Dyson-sphere ending (Earth
 //! Tech, which the timeline holds, is `earth_tech`). Everything here waits on the
-//! swarm's reveal (the flag 1.6 Deep Space Telescope sets), so Act 1 never meets it.
+//! swarm's reveal (the flag 1.7 Deep Space Telescope sets), so Act 1 never meets it.
 
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
 use crate::config::ModuleConfig;
@@ -142,7 +142,9 @@ pub fn year(r: &Rules, g: &GameState) -> Option<i64> {
 fn start_timeline(r: &Rules, g: &mut GameState, number: u32, super_timeline: bool) {
     let p = &r.p.timeline;
     let strength = strength(r, g);
-    let day = if number == 1 { day_of_year(r, p.act2_year) } else { 0 };
+    // Timeline 1 starts the eve of `act2_year`: the tick that starts it moves it a day, so
+    // the run Act 1's end opens reads 2120, day 1 on its day 0 (288).
+    let day = if number == 1 { day_of_year(r, p.act2_year).saturating_sub(1) } else { 0 };
     let arrival = if super_timeline {
         p.super_arrival_days
     } else {
@@ -161,7 +163,7 @@ fn start_timeline(r: &Rules, g: &mut GameState, number: u32, super_timeline: boo
     g.note("timeline", &format!("timeline_{number}"));
 }
 
-/// The last step of the day: the calendar starts at the discovery (1.6),
+/// The last step of the day: the calendar starts at the discovery (1.7),
 /// Earth Tech has its day (`earth_tech::day`), the calendar advances and
 /// meets the swarm on its day (not in Sandbox: the date stands).
 pub fn tick(r: &Rules, g: &mut GameState) {

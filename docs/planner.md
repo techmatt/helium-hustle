@@ -13,14 +13,15 @@ It is the program author ([author.md](author.md)), always: the planner decides *
 research**, in place of a plan's build order, labs and research. Programs, pads, Dream,
 the projects funded, Fund's command and retirement stay the author's.
 
-The expert plays it on the three-run arc (`agents::expert`:
+The expert plays it on Act 1's one run (288; `agents::expert`:
 `author:econ=1,cond=0,commit=<axis>,fund_procs=3,plan=econ_arc,strat=<the axis's stored
 start, else career>`), run only when Matt asks (`hh-sim strategy`, the toolbar's expert,
 `--agents expert`); the hands-off player plays it at medium's looks until `if` opens
 (`agents::expert_medium`). The plan
 (`configs/sim/plans/econ_arc.json`, built in) is hand-written and holds only what stays the
-author's: the projects each run funds, the credits they leave for fuel, run 2's retirement
-at rank 5, the Telescope's shares, the market program. `strat=<start>` names the stored
+author's: the projects it funds (Lunar Cartography from Full Load, the Telescope from every
+surplus from Friends in High Places on), the credits they leave for fuel, the Telescope's
+shares, the market program; one Act 1 run, with no retire phase and no `run:` phases. `strat=<start>` names the stored
 strategies it plays (`career` with none stored: `Strategy::default()`; another start must be stored). **Tools off** (191): `tool=0`
 plays with no boredom tool, `promote=0` with no Promote (the author's knobs, so an
 `--agents` spec, e.g. `expert=author:...,tool=0,promote=0`).
@@ -79,8 +80,8 @@ saturation fades), fuel bought when none is made, then **the credit commands the
 allows** (`earn`), most credits a step first, each as far as the energy and what the
 buildings make of its inputs go (a bought input costs a step and most of the pay, so
 inputs are made). A good whose Promote command is open sells at `promoted` demand with one
-processor on the author's market program. While a rank is the goal and the run is paying,
-Fund is seated on as many processors as gain the most score a day. The run's days left are
+processor on the author's market program. While a rank is the goal and the run is paying
+(from run `rank_run`, 1 since 288: the arc's run 2 before), Fund is seated on as many processors as gain the most score a day. The run's days left are
 boredom's growth plus what the steps add a day.
 
 **The spare steps** run the allowed credit command worth the most a step now, counting
@@ -134,7 +135,8 @@ script, `configs/sim/reference_opening.json` (a plan with `only`): two Solar Pan
 Excavators, a Smelter, a Launch Pad, two Refineries, the two Blueprints; nothing bought past
 it, no project, Fund, market or construction program. `hh-sim axes --reference` plays it on
 a fork from the start of run 1 and of `--last-run`'s run, and prints both beside each other
-with 189's bars (the launch share and the arc need `--window DAYS --follow --last-run N`):
+with 189's bars (the launch share and the arc need `--window DAYS --follow --last-run N`;
+the bars' run 3 is from the three-run arc, and since 288 runs 2 on are Act 2's):
 
 ```sh
 hh-sim axes --skills skilled --axes nationalist --seeds 8 --first-seed S --window 100000 --follow --last-run 3 --reference

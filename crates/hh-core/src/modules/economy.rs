@@ -205,10 +205,10 @@ pub fn shown(g: &GameState, res: &crate::content::Resource) -> bool {
 
 /// `resource`'s storage cap now: its base plus every working (active, upkeep-paid)
 /// building's `store` effect, times `storage_cap_mult` for everything but energy.
-/// Boredom's is the boredom module's. `None` is uncapped.
+/// Boredom's is the boredom module's (none in Act 1, 288). `None` is uncapped.
 pub fn cap(r: &Rules, g: &GameState, resource: &str) -> Option<Fx> {
     if resource == BOREDOM {
-        return Some(super::boredom::cap(r, g));
+        return super::boredom::cap(r, g);
     }
     let base = content().resource(resource)?.cap?;
     let cap = base + stored(g, resource);

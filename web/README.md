@@ -71,8 +71,9 @@ Three columns, a status bar:
   progress (docs/rulings/story-ui.md, *Right panel*); at the foot the quest picture (else
   the horizon), Recent Activity filling the height above it (Show all).
 - **Bottom:** the calendar line ("Timeline 1 · 2125, day 354 · Run 5"; before the reveal date
-  and run; years until arrival only in Space and the Timeline view, 258), Boredom and Energy bars with their rates
-  ("cap tomorrow" the day before a forced retirement); with Cheats on, the autoplayer's
+  and run; years until arrival only in Space and the Timeline view, 258), Boredom and Energy with their rates
+  (in Act 1 boredom is a plain number with its daily rate; from Act 2 a bar against its cap,
+  "cap tomorrow" the day before a forced retirement); with Cheats on, the autoplayer's
   On/Off and Click through (`ui/Autoplay.tsx`, below).
 - **Takeover views** (`Takeover.tsx`, listed in `ui/App.tsx`): a large view over the middle
   and right columns, under a slim strip with the day, key resources and

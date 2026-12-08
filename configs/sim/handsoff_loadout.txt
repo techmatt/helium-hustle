@@ -9,24 +9,32 @@
 # the binding input: everything is one tab, energy consumers stop at what solar carries,
 # and no Fabricator or Data Center is built (a second processor buys steps, not energy).
 #
-# Titanium first (a run starts with none: Buy Titanium until a Smelter makes it), then a
-# Solar Panel whenever credits allow (its titanium cost caps how fast), Excavators and a
-# Smelter, then one Launch Pad and a Refinery for He-3. `set pads he3 up to` N keeps up
-# with `build launch_pad up to` N (a new pad carries nothing). Loading waits for a little
-# energy; Sell Cloud Compute spends only the energy above half. Then Science (up to 50 while
-# credits allow), the Blueprints (done at once in a run where the Blueprint Archive project
-# already granted them) and Process Telemetry with a retirement once the run has bought
-# nothing for 300 days (Process Telemetry shows once Programming is bought, 281; the player's
-# hand backstop still retires a run that stalls first), Daydreaming (`dream_protocols`) and
-# dreaming when bored.
+# Titanium first (a run starts with none: Buy Titanium until a Smelter makes it), then
+# Science to 50 and both Blueprints (288: its runs are Act 2's now, the first after Act 1's
+# one run, and the Blueprint Archive that granted them in run 1 is an Act 2 project; before
+# the Blueprints its runs retired stale), up to three Solar Panels (more ate the credits the
+# Science needed), Excavators and a Smelter, then one Launch Pad and a Refinery for He-3.
+# `set pads he3 up to` N keeps up with `build launch_pad up to` N (a new pad carries nothing).
+# Loading waits for a little energy; Sell Cloud Compute spends only the energy above half.
+# Then more Science (up to 50 while credits allow) and Process Telemetry with a retirement
+# once the run has bought nothing for 300 days (Process Telemetry shows once Programming is
+# bought, 281; the player's hand backstop still retires a run that stalls first),
+# Daydreaming (`dream_protocols`) and dreaming when bored. 288's hand edit ships about once a
+# run (seeds 1-2): a weak loadout, not searched.
 seat: 1=all
 [1]
 if free processors > 0
   assign processors 1 all
 if titanium < 10 and credits > 60
   5x buy_titanium
+if science < 50 and credits > 40
+  5x buy_science
+if science > 19
+  research basic_blueprints
+if science > 49
+  research advanced_blueprints
 if credits > 20
-  build solar_panel
+  build solar_panel up to 3
 if credits > 50
   build excavator up to 4
   build smelter up to 1

@@ -85,7 +85,7 @@ fn put(m: &mut Numbers, k: impl Into<String>, v: Fx) {
 fn rule_numbers(r: &Rules, g: &GameState) -> Numbers {
     let mut m = Numbers::new();
     let c = content();
-    put(&mut m, "boredom cap", boredom::cap(r, g));
+    put(&mut m, "boredom cap", boredom::cap_value(r, g));
     put(&mut m, "boredom growth multiplier", boredom::multiplier(r, g));
     put(&mut m, "processors", g.amount("processors"));
     put(&mut m, "pad capacity", shipments::pad_capacity(r, g));

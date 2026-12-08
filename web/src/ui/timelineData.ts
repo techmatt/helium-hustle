@@ -118,6 +118,7 @@ export function endedText(why: string | null): string | null {
   const t: Record<string, string> = {
     retired: 'Retired',
     forced_retirement: 'Boredom cap',
+    act1_end: 'Telescope finished',
     fell: 'Earth fell',
     won: 'Resonator destroyed',
     super: 'Super timeline',

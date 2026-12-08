@@ -110,7 +110,15 @@ pub(super) fn project_done(r: &Rules, g: &GameState) -> Vec<ProjectDoneView> {
     // The log is in time order: this run's entries are its tail, back to another run's
     // entry or a timeline's end (a new timeline starts again at run 1).
     let start = g.career.log.iter().rposition(|e| e.run != run || e.kind == "timeline_end").map_or(0, |i| i + 1);
-    let notes: Vec<_> = g.career.log[start..].iter().filter(|e| e.kind == "project").collect();
+    // Act 1's end (288): the Telescope completes on the tick that retires the run, so on the
+    // new run's day 0 the completions of that tick are still told (the Telescope's card).
+    let act1_end = (g.run.day == 0 && g.career.last_run.as_ref().is_some_and(|l| l.act1_end))
+        .then(|| g.career.log.iter().rev().find(|e| e.kind == "act1_end"))
+        .flatten();
+    let ended = act1_end.into_iter().flat_map(|end| {
+        g.career.log[..start].iter().filter(move |e| e.kind == "project" && e.run == end.run && e.tick == end.tick)
+    });
+    let notes: Vec<_> = ended.chain(g.career.log[start..].iter().filter(|e| e.kind == "project")).collect();
     notes
         .iter()
         .enumerate()

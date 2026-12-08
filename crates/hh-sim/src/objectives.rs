@@ -91,8 +91,9 @@ pub fn holds(o: &Objective, s: &Session) -> Result<bool, String> {
     })
 }
 
-/// Plays the scenario on `config` from `seed` until the first run's forced
-/// retirement (or `max_ticks`); returns the report.
+/// Plays the scenario on `config` from `seed` until its end condition (boredom at the
+/// scenario's threshold: the Godot run's end; 288: Act 1 has no forced retirement), a
+/// retirement, or `max_ticks`; returns the report.
 pub fn run(path: &str, text: &str, config: &Config, seed: u64, max_ticks: u64) -> Result<String, String> {
     let sc: OptimizerScenario = serde_json::from_str(text).map_err(|e| format!("{path}: {e}"))?;
     if sc.end_condition.kind != "boredom" {
@@ -113,7 +114,7 @@ pub fn run(path: &str, text: &str, config: &Config, seed: u64, max_ticks: u64) -
     let end_at = fx(sc.end_condition.threshold)?;
     let mut hit: BTreeMap<String, u64> = BTreeMap::new();
     let mut end_tick = None;
-    while s.state.career.retirements == 0 && s.state.tick < max_ticks {
+    while s.state.career.retirements == 0 && end_tick.is_none() && s.state.tick < max_ticks {
         play_allowed(&mut s, 1, Policy::Script, &allowed);
         if s.state.career.retirements > 0 {
             break;

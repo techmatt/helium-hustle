@@ -41,21 +41,22 @@ credits, a building count) is not seen.
 | M1 | First Light: self-sustaining energy | 2 Solar Panels owned (quest 1.1 First Light) | capability | run 1, day 0–350 |
 | M2 | First Shipment: full pipeline working | first shipment launched | event | run 1, day 250–700 |
 | M3 | Program Awakening: first meaningful automation | 2 Data Centers owned: a second processor (no quest asks for it) | capability | runs 1–2 |
-| M4 | First Retirement | first retirement, forced or chosen | event | end of run 1 (its day: run 1's length bands, below) |
+| M4 | First Retirement | first retirement (since 288 always Act 1's end, at the Telescope) | event | end of run 1 (its day: run 1's length bands, below) |
 | M5 | Positive Credit Flow | credits earned in the run over the last 100 days ≥ 25 a day | rate | runs 2–4 |
 | M6 | Speed Becomes Useful: automation + speed synergy | 3 Data Centers owned and credits earned ≥ 100 a day over 100 days | capability + rate | runs 3–5 |
 | M7 | Boredom Management: Dream and research extend runs | Dream run once in the career and Stress Tolerance bought in the run | event + capability | runs 4–8 |
 | M8 | Diversified Trade | 3 different goods launched in one run | event | runs 5–8 |
 | M9 | Credit Surplus | 20,000 credits held | stockpile (credits are uncapped) | runs 5–10 |
 | M10 | Market Manipulation: Promote + Disrupt active | a Promote and Disrupt Speculators each run once in the career | event | runs 6–10 |
-| M11 | First Major Project (persistent) | a global (`timeline`) project completed | event | run 3 (the arc) |
+| M11 | First Major Project (persistent) | a global (`timeline`) project completed | event | run 1 (Act 1 is one run) |
 | M12 | Adversary Subverted: speculators managed | an Arbitrage Engine owned | capability | runs 8–15 (design doc; not re-set) |
-| M13 | Ideology Influence: rank 3+ in an axis | the career's best rank on any axis ≥ 3 | counter | by run 2 (the arc) |
-| M14 | Timeline Unlocked: Arc 1 → Arc 2 | quest 1.6 Deep Space Telescope completed (the swarm's reveal) | event | run 3 (the arc) |
+| M13 | Ideology Influence: rank 3+ in an axis | the career's best rank on any axis ≥ 3 | counter | run 1 (Act 1 is one run) |
+| M14 | Timeline Unlocked: Arc 1 → Arc 2 | quest 1.7 Deep Space Telescope completed (the swarm's reveal) | event | end of run 1 (Act 1 is one run) |
 
-M11, M13 and M14's targets follow the three-run arc (rulings/projects.md: run 2 reaches rank 5,
-run 3 completes the Telescope, the first `timeline` project), which replaced the design doc's
-runs 8–20 for Act 1's end. The config's bands for them are still the design doc's; all are
+M11, M13 and M14's targets follow Act 1 as one run (rulings/act1.md, 288: the Telescope's
+completion retires run 1, so M4 and M14 fall on the same day), which replaced the three-run
+arc and, before it, the design doc's runs 8–20 for Act 1's end. M5–M10's run bands are the
+design doc's and predate it. The config's bands for them are still the design doc's; all are
 paused (*The judge*), so nothing reads them until the judge is rebased.
 
 **Judgment calls** (candidates; the data may move them):
@@ -113,7 +114,7 @@ written for:
   reached (`judge.late_percent`), or that no seed reached in a career long enough to reach it;
 - a run-1 milestone (M1, M2) whose median day falls outside its day window;
 - run 1's median length outside its player's band (`author` 800–1,100 ticks, `casual`
-  1,300–1,700);
+  1,300–1,700; set when boredom ended run 1: since 288 it ends at the Telescope);
 - the author's run 1 outside 25–35 real minutes under `mixed`, or not judged because the spec
   names no human model.
 

@@ -616,7 +616,15 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
   // record through the fall, so its summary shows first, the fall after its Continue (234).
   const fellRetired =
     endedBefore !== undefined && v.saga.ended > endedBefore && lastRunBefore !== undefined && JSON.stringify(v.last_run ?? null) !== lastRunBefore;
-  if (before !== undefined && (v.run > before || fellRetired) && v.last_run && !reset) {
+  if (before !== undefined && v.run > before && v.last_run?.act1_end && !reset) {
+    // Act 1's end (288): the Telescope's completion retired the run. The act scene tells it
+    // (its retirement slide), so no run summary: the ended run's last day is told first
+    // (the Telescope's payoff), then the scene; its pages hold the clock (`openStory`).
+    justEnded = endedState ? engine.view(endedState) : null;
+    playlog.log('retirement', { ended: v.last_run.run, forced: v.last_run.forced, days: v.last_run.days, act1_end: true });
+    checkpoint();
+    save();
+  } else if (before !== undefined && (v.run > before || fellRetired) && v.last_run && !reset) {
     // A run just ended: show its summary with the clock stopped; Continue plays the new
     // run at 1x, whatever speed was set before (Matt, 117).
     store.summary = v.last_run;

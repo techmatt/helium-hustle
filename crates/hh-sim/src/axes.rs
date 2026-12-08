@@ -1,6 +1,6 @@
 //! `hh-sim axes`: the committed ideology players (130; on plans, 148), one per axis
 //! at each skill, each playing a career until this run's rank on its axis first
-//! reaches 5 (quest 1.5 Friends in High Places' bar) or `--runs` runs end.
+//! reaches 5 (quest 1.6 Friends in High Places' bar) or `--runs` runs end.
 //!
 //! - **skilled**: the generalist committed to the axis (`agents::skilled`:
 //!   `generalist:commit=k`; 221), from a new game; `--knobs` are the generalist's.
@@ -10,7 +10,7 @@
 //!
 //! Each case prints the run and day rank 5 was first reached, the projects
 //! completed by then, and each run's length and best score on the axis as a
-//! share of the rank-5 score, with the days 1.4 Supply Line was done (`trade@`), Fund
+//! share of the rank-5 score, with the days 1.5 Supply Line was done (`trade@`), Fund
 //! opened (`fund@`) and each project completed that run (`ba@1012`, from the
 //! career log), then the global projects done at its end (`[ba lc]`). Cases run
 //! in parallel (`--threads`). `--window DAYS` (178) plays each case on from rank 5 to the
@@ -36,7 +36,7 @@ use tables::*;
 /// The rank the players race to.
 const RANK: i64 = career::LANDMARK_RANK;
 
-/// Quest 1.4 Supply Line, whose completion starts 1.5 Friends in High Places.
+/// Quest 1.5 Supply Line, whose completion starts 1.6 Friends in High Places.
 const TRADE: &str = "qtrade";
 
 /// A project's initials, for the runs column (`blueprint_archive`: `ba`).
@@ -94,7 +94,7 @@ pub(crate) struct Run {
     pub(crate) cut: bool,
     /// The day its Fund command was first open at a look.
     fund_day: Option<u64>,
-    /// The day quest 1.4 Supply Line was first seen done at a look (Friends in High Places' start).
+    /// The day quest 1.5 Supply Line was first seen done at a look (Friends in High Places' start).
     trade_day: Option<u64>,
     /// Global projects completed in the career at its end.
     projects: Vec<String>,
@@ -211,7 +211,7 @@ struct Race {
     rest_of_reached: bool,
     /// The window under way: the run's `produced` at its start and at the last day.
     win: Option<(Window, Made, Made)>,
-    /// Stop once this run ends (`--last-run`: the three-run arc's run 3).
+    /// Stop once this run ends (`--last-run`: the last run whose window is read).
     last_run: Option<u32>,
     /// [`Read::reference`].
     reference: bool,
@@ -330,16 +330,33 @@ impl career::Watch for Race {
             }
         }
         if self.follow && self.case.capstone_at.is_none() && hh_core::modules::projects::completed(g, capstone_id()) {
-            self.case.capstone_at = Some((g.career.run_number, g.run.day, g.tick));
+            // The Telescope ends Act 1's run the tick it completes (288): then it was the run
+            // just closed, on its last day.
+            let ended = (g.career.run_number != run).then(|| crate::milestones::last_retirement(g)).flatten();
+            self.case.capstone_at = Some(match ended {
+                Some(e) => (run, e.day, g.tick),
+                None => (g.career.run_number, g.run.day, g.tick),
+            });
         }
         if g.career.run_number != run {
             self.note_run(s);
             self.reference(s)?;
             let g = &s.state;
-            // The run ended (chosen or forced): `retirements` rose either way.
-            let forced = crate::milestones::last_retirement(g).is_some_and(|e| e.kind == "forced_retirement");
+            // The run ended (chosen, forced, or Act 1's end): `retirements` rose either way.
+            let last = crate::milestones::last_retirement(g);
+            let kind = last.map(|e| e.kind.as_str());
+            let forced = kind.is_some_and(|k| k != "retired");
+            if let Some((w, _, _)) = &mut self.win {
+                if w.capstone.is_none() && hh_core::modules::projects::completed(g, capstone_id()) {
+                    w.capstone = last.map(|e| e.day.saturating_sub(w.start_day));
+                }
+            }
             if self.win.is_some() {
-                self.close_window(if forced { "forced" } else { "retired" });
+                self.close_window(match kind {
+                    Some("act1_end") => "act1_end",
+                    _ if forced => "forced",
+                    _ => "retired",
+                });
                 self.from = s.state.career.log.len();
                 return Ok(());
             }
@@ -407,7 +424,8 @@ pub(crate) struct Read {
     pub window: Option<u64>,
     /// `--follow` (178): with `--window`, play on until the capstone completes.
     pub follow: bool,
-    /// `--last-run N` (180): stop once run N ends (the three-run arc: run 3).
+    /// `--last-run N` (180): stop once run N ends, the run whose window is read (since 288
+    /// Act 1 is run 1).
     pub last_run: Option<u32>,
     /// `--reference` (189): each case also plays the reference opening from the start of
     /// run 1 and of `--last-run`'s run.

@@ -278,7 +278,10 @@ impl Generalist {
     /// growth.
     fn tool_seats(&self, v: &View, aim: &Aim, spare: u32) -> u32 {
         let Some(tool) = self.boredom_tool(v).filter(|t| command_unlocked(v, t)) else { return 0 };
-        if matches!(aim, Aim::Project(_)) || v.boredom.amount.mul_int(100) < v.boredom.cap.mul_int(self.tool_at) {
+        // Act 1 has no cap (288): no seat on the tool.
+        if matches!(aim, Aim::Project(_))
+            || v.boredom.cap.is_none_or(|c| v.boredom.amount.mul_int(100) < c.mul_int(self.tool_at))
+        {
             return 0;
         }
         // A step it can't pay for fails: no seat until its inputs are on hand.
@@ -633,6 +636,12 @@ impl Generalist {
                 let paid = x.progress.get(res).copied().unwrap_or(Fx::ZERO);
                 let most = x.max_rates.get(res).copied().unwrap_or(Fx::ZERO);
                 let mut hold = want.get(res).copied().unwrap_or(Fx::ZERO);
+                // A target costing more than the resource's cap can't be bought from it:
+                // nothing is held for it (288: Act 1's one long run priced a Solar Panel past
+                // titanium's cap, and the Telescope waited on it for good).
+                if cap(v, res).is_some_and(|c| hold > c) {
+                    hold = Fx::ZERO;
+                }
                 if res == "science" {
                     hold = hold.max(science_hold);
                 }

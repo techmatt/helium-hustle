@@ -1,6 +1,6 @@
 {
   "name": "cortex",
-  "description": "The Cortex (223): everything's base in Act 2 (1.6 through 2.2 done), the Cortex's `introspect` flag set (as 2.2 Artificial Cognition sets it), 1,500 Insight (22 talent points free) and Introspect on the first program, so the Cortex view and Insight's meter show at once.",
+  "description": "The Cortex (223): everything's base in Act 2 (1.7 through 2.2 done), the Cortex's `introspect` flag set (as 2.2 Artificial Cognition sets it), 1,500 Insight (22 talent points free) and Introspect on the first program, so the Cortex view and Insight's meter show at once.",
   "start": {
     "tick": 0,
     "flags": [

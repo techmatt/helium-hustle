@@ -24,20 +24,21 @@ use crate::milestones::{Milestones, Tracker};
 
 /// The default drivers, `|`-separated: the autopilot plays the first and moves
 /// to the next (round the list) once [`STALL`] ticks pass with no step met.
-/// First the side-content driver (206, `agents/side.rs`): the expert committed
-/// to the Nationalist on its stored strategies, with the layer that goes after open side
-/// quests and milestones (since 200 nothing else plays side content; second in the list,
-/// it came in only after the author's stall, too late in run 1 to rank the other axes).
+/// First the expert committed to the Nationalist on its stored strategies (288: Act 1 is
+/// one run, and the side-content driver first starved its energy on Cloud Compute before
+/// 1.5 with nothing to end the run, so no step was met until the stall moved on). Then the
+/// side-content driver (206, `agents/side.rs`): the same expert with the layer that goes
+/// after open side quests and milestones (since 200 nothing else plays side content).
 /// Then the author uncommitted, kept on in a run while it lasts and dreaming from
 /// the first boredom (the boost's slow boredom never reaches its usual threshold),
-/// shipping every good made (`diversify`); then the expert committed to each
+/// shipping every good made (`diversify`); then the expert committed to each other
 /// axis in turn on its stored strategies (203: the uncommitted author stalls before
 /// the Telescope; the committed ones finish the main quests and, in turn, rank on
 /// each axis). Every driver plays past Act 1 (`acts=9`, 203): since the plain
 /// author's removal (200) the author is the planner, whose later-act hand
 /// (`agents/arc.rs`) is off unless `acts` names a later act. They stay the expert's
 /// (221): they chase side content and later acts the generalist does not play.
-pub const DEFAULT_AGENT: &str = "side:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career,acts=9|author:stale_days=4000,dream_at=1,diversify=1,acts=9|author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career,acts=9|author:econ=1,cond=0,commit=2,fund_procs=3,plan=econ_arc,strat=career_humanist,acts=9|author:econ=1,cond=0,commit=3,fund_procs=3,plan=econ_arc,strat=career_rationalist,acts=9";
+pub const DEFAULT_AGENT: &str = "author:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career,acts=9|side:econ=1,cond=0,commit=1,fund_procs=3,plan=econ_arc,strat=career,acts=9|author:stale_days=4000,dream_at=1,diversify=1,acts=9|author:econ=1,cond=0,commit=2,fund_procs=3,plan=econ_arc,strat=career_humanist,acts=9|author:econ=1,cond=0,commit=3,fund_procs=3,plan=econ_arc,strat=career_rationalist,acts=9";
 
 /// Ticks with no step met before the autopilot changes driver (4,000 cut
 /// a global project short on one seed in six; 8,000 met every step on six).
@@ -535,7 +536,7 @@ mod tests {
         let mut ap = Autopilot::new(g, ms, &medium, target, None, 50_000, &[]).unwrap();
         let st = ap.step(u64::MAX);
         assert!(st.reached, "{st:?}");
-        assert_eq!(st.aim.len(), 3, "the three quests before 1.4: {:?}", st.aim);
+        assert_eq!(st.aim.len(), 4, "the four quests before 1.5 (Smelting, 288's P2): {:?}", st.aim);
         assert_eq!(hh_core::modules::events::active_quest(ap.state()).unwrap().id, "qtrade");
         assert_eq!(ap.state().boost, None, "no boost");
         assert!(Target::parse("current:qbig_launch").is_err(), "a side quest is no main quest");

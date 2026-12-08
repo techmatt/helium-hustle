@@ -152,8 +152,11 @@ impl Maker<'_> {
                 let Some(p) = content().project(id) else { continue };
                 if projects::completions(g, p) > 0 {
                     // Done: the candidate of this run is the checkpoint (none if it opened
-                    // and finished between two looks).
-                    if let Some((_, c)) = self.pending.remove(&n.id).filter(|(r, _)| *r == run) {
+                    // and finished between two looks). The Telescope ends Act 1's run the
+                    // tick it completes (288): then it was the run just closed.
+                    let act1_end = g.career.last_run.as_ref().is_some_and(|l| l.act1_end);
+                    let finished_in = |r: u32| r == run || (act1_end && r + 1 == run);
+                    if let Some((_, c)) = self.pending.remove(&n.id).filter(|(r, _)| finished_in(*r)) {
                         self.out.push(c);
                         self.taken.insert(n.id.clone());
                     }

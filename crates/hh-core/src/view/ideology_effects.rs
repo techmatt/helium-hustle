@@ -180,7 +180,9 @@ pub(super) fn milestones(r: &Rules, g: &GameState, axis: &str) -> Vec<MilestoneV
                 matches!(&x.unlock, crate::content::Condition::IdeologyRank { axis: a, rank: n } if a == axis && *n == m)
             });
             let text = if let Some(x) = project {
-                format!("Opens the {} project", x.name)
+                // 288: the rank-5 projects open from Act 2 on (`events::holds`).
+                let later = if crate::modules::career::act1(g) { " in Act 2" } else { "" };
+                format!("Opens the {} project{later}", x.name)
             } else if m == p.passive_rank {
                 let parts: Vec<String> = p
                     .passives

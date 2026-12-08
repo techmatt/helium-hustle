@@ -1,8 +1,16 @@
 # Boredom (module `boredom`, variant `phased`)
 
 Boredom is the clock on a run: a speed governor, not a punishment (Matt, 129). It grows every day at a rate set by how long the run has
-lasted, and when it reaches its cap the run ends in forced retirement ([career.md](career.md)).
-Growth is the first step of [the day](README.md#the-day); the retirement check is the last.
+lasted, and from Act 2 on, when it reaches its cap the run ends in forced retirement
+([career.md](career.md)). Growth is the first step of [the day](README.md#the-day); the retirement check is the last.
+
+**Act 1 has no cap (Matt, 288).** Act 1 is the career before the Deep Space Telescope's
+completion sets `swarm_revealed` (`career::act1`). In it `boredom::cap` is none, so boredom
+grows without limit: no clamp from above, no forced retirement, and no escalation (the
+factor is 1). Growth is otherwise unchanged: Burnout starts it, commands add theirs from
+day 0. The view's `boredom.cap` is null then, and the web shows boredom as a plain number
+with its daily rate (no "/ cap", no bar). The phase 4 and 5 events need the career flag
+`act2` ([events.md](events.md)), so they don't fire in Act 1.
 
 ## Rules
 
@@ -26,7 +34,8 @@ rate = phase_rates[phase - 1] × multiplier × escalation_per_year ^ years
 where the run's day is the day before this tick's day count rises (the first tick of a run
 grows at day 0's rate), and `years` is the full years (`days_per_year`, the economy's, 365)
 since the last phase started: 0 before it. So each full year after the last phase starts
-multiplies its rate once more: no fixed relief outlasts it. Growth is added straight to boredom; it is not production
+multiplies its rate once more: no fixed relief outlasts it. In Act 1 `years` counts as 0
+(`boredom::escalation_now`). Growth is added straight to boredom; it is not production
 and does not count in the day's flows.
 
 **Rate multiplier.** The product of, in this order (each `Fx` product rounded by the one rule
@@ -49,7 +58,7 @@ command product, so it never causes the output-cap skip.
 (`boredom_sources`, the Stats view's Boredom section): `growth` and `command:<id>` per
 command (Dream's included).
 
-**Cap.** `cap = base_cap + Σ store(boredom) × m + c` over *working* buildings (active, upkeep
+**Cap** (from Act 2 on; `boredom::cap_value`). `cap = base_cap + Σ store(boredom) × m + c` over *working* buildings (active, upkeep
 paid), `c` the Cortex's `boredom_cap_add` ([cortex.md](cortex.md), *Effects*), `m` each building's tagged axis's modifier (1 untagged): each working Recreation Dome
 adds its content `store` of 100 × m(Nationalist), and that is all a Dome does to boredom
 (its daily relief is gone, Matt, 191). The `storage_cap_mult` modifier does not apply to
@@ -57,10 +66,10 @@ boredom. The cap is computed on demand, so buying, selling or idling a dome move
 
 **Clamp.** Like energy, and unlike the other capped resources (which may sit over their
 caps, economy.md, *Over-cap stock*), boredom is cut to its cap in the end-of-tick clamp
-([economy.md](economy.md)), and lifted to zero if below it. Between ticks boredom can sit
+([economy.md](economy.md)) from Act 2 on (in Act 1 it is only lifted to zero), and lifted to zero if below it. Between ticks boredom can sit
 above the cap (after a dome is sold or idled); the next tick's clamp cuts it back.
 
-**Forced retirement.** After the tick's last step (the run's day count has risen), if
+**Forced retirement** (from Act 2 on). After the tick's last step (the run's day count has risen), if
 `boredom >= cap` the run retires (`forced`) and the next run starts within the same tick
 ([career.md](career.md)). Because of the clamp, reaching the cap and passing it are the same.
 Lowering the cap below current boredom (selling or idling domes) retires the run on the next
@@ -86,7 +95,7 @@ None. Boredom moves only through the day and commands.
 
 `phase_days` must start at 0 and rise, one per rate (a load error otherwise). With no
 modifiers, a run's boredom on a day is the sum of each phase's rate times its days so far,
-and the run is forced to retire on the day that sum reaches the cap; the run Burnout fires
+and (from Act 2 on) the run is forced to retire on the day that sum reaches the cap; the run Burnout fires
 in misses the growth of the days before it, so it reaches the cap a little later. Command
 boredom brings either sooner.
 
@@ -96,7 +105,7 @@ boredom brings either sooner.
 `content/buildings.json` `store` effects on boredom (Recreation Dome);
 `content/research.json` `boredom_rate_multiplier` effects; `content/projects.json`
 `boredom_modifiers` rewards; `content/commands.json` per-command `boredom`;
-`content/events.json` `boredom_phase` triggers (phase 2 to 5 messages).
+`content/events.json` `boredom_phase` triggers (phase 2 to 5 messages; 4 and 5 also need flag `act2`).
 
 ## Port notes
 

@@ -172,7 +172,7 @@ pub struct Brain {
     slow_makers: bool,
     quick: i64,
     margin: i64,
-    /// The first run that goes for the quest's ideology rank (the three-run arc: run 2).
+    /// The first run that goes for the quest's ideology rank (288: run 1, Act 1 being one run).
     rank_run: u32,
     /// The last act whose quests it follows (Act 1: nothing of Act 2 is built for).
     acts: u32,
@@ -310,7 +310,7 @@ impl Brain {
             slow_makers: k.get("slow_makers", 1) != 0,
             quick: k.get("quick", 250).max(0),
             margin: k.get("margin", 250).max(0),
-            rank_run: k.get("rank_run", 2).max(1) as u32,
+            rank_run: k.get("rank_run", 1).max(1) as u32,
             acts: k.get("acts", 1).max(1) as u32,
             replan: k.get("replan", 30).max(1) as u64,
             fit: k.get("fit", 70).clamp(1, 100),
@@ -470,10 +470,12 @@ impl Brain {
         } else {
             Fx::ONE
         };
+        // Act 1 has no cap (288): its run never runs out of days.
+        let Some(cap) = v.boredom.cap else { return Fx::from_int(FAR) };
         let mut b = v.boredom.amount;
         let mut d = v.day as i64;
         let step = 10;
-        while b < v.boredom.cap + cap_add && d - (v.day as i64) < FAR {
+        while b < cap + cap_add && d - (v.day as i64) < FAR {
             let growth = if started || d >= burnout { phase(d) * scale } else { Fx::ZERO };
             b += (growth + extra) * Fx::from_int(step);
             d += step;

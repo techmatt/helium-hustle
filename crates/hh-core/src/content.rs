@@ -1179,7 +1179,7 @@ pub struct Message {
 
 /// The messages the view reads: the run summary's line on why the run ended, the
 /// boredom phases' shared effect line, and why a building's last copy can't be sold.
-pub const MESSAGES: &[&str] = &["forced_retirement", "retired", "boredom_growth", "last_unsellable"];
+pub const MESSAGES: &[&str] = &["forced_retirement", "retired", "act1_end", "boredom_growth", "last_unsellable"];
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Content {

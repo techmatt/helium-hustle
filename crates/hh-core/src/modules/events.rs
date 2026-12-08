@@ -69,7 +69,19 @@ pub fn active_quest(g: &GameState) -> Option<&'static Event> {
         .find(|e| !g.career.completed_quests.contains(&e.id) && triggered(g, e))
 }
 
-/// A side quest has started: its trigger has happened (it may be completed too).
+/// A chain quest added before one already completed (P2 of 288: Smelting before First
+/// Shipment) counts as completed: a save or scenario past it never goes back for it.
+/// Called on load and at a scenario's start.
+pub fn fill_chain(g: &mut GameState) {
+    let chain: Vec<&'static Event> = content().events.iter().filter(|e| e.is_chain()).collect();
+    if let Some(last) = chain.iter().rposition(|e| g.career.completed_quests.contains(&e.id)) {
+        for e in &chain[..last] {
+            g.career.completed_quests.insert(e.id.clone());
+        }
+    }
+}
+
+/// A side quest has started:its trigger has happened (it may be completed too).
 pub fn side_started(g: &GameState, e: &Event) -> bool {
     e.is_side() && triggered(g, e)
 }
@@ -97,8 +109,12 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
         Condition::IdeologyRankAny { rank } => {
             crate::content::AXES.iter().any(|a| super::ideology::rank(r, g, a) >= *rank)
         }
+        // 288: never in Act 1, which has no timeline to hold a best: the rank-5 projects
+        // open together from Act 2's first run.
         Condition::IdeologyRank { axis, rank } => {
-            best_rank(g, axis) >= *rank && super::ideology::rank(r, g, axis) >= rank_to_fund(r, *rank)
+            !super::career::act1(g)
+                && best_rank(g, axis) >= *rank
+                && super::ideology::rank(r, g, axis) >= rank_to_fund(r, *rank)
         }
         Condition::ProjectCompletedAny { scope } => {
             content().projects.iter().any(|p| p.scope == *scope && super::projects::completions(g, p) > 0)
@@ -363,7 +379,14 @@ pub(crate) fn force_complete(r: &Rules, g: &mut GameState) -> Result<(), String>
             g.career.completed_sub_objectives.insert(sub_key(&q.id, &s.id));
         }
     }
+    let act1 = super::career::act1(g);
     complete(g, q);
+    if act1 && !super::career::act1(g) {
+        // The Telescope's completion ends Act 1's run here too (288), and timeline 1 starts
+        // as the tick's last step starts it in play, so the new run's day 0 reads 2120, day 1.
+        super::career::retire_as(r, g, super::career::Ending::Act1End);
+        super::timeline::tick(r, g);
+    }
     Ok(())
 }
 

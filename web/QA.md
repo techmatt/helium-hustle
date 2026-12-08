@@ -18,7 +18,7 @@ Per pass:
 - **Run 1:** a first visit, a new game on the seed (its story modal probed under real keys
   and mouse), run 1 at 3x then 10x played from the right column's program with every panel,
   retirement and the summary. Programming is bought in run 1 with Buy Science if run 1
-  reaches 1.5 Friends in High Places, else in run 2 once the debug autopilot's quest step (`window.hhDebug`) reaches it;
+  reaches 1.6 Friends in High Places, else in run 2 once the debug autopilot's quest step (`window.hhDebug`) reaches it;
   then the Programs view and the right column's program edited.
 - **Run 2** at 10x, a reload, the replay check, the play log replayed by `hh-sim playlog` (a
   release build, or `HH_SIM`: a fresh worktree has none, so build it first; rebuild it after

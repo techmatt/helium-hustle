@@ -3,6 +3,7 @@
 use super::support::{buy, own};
 use super::{baseline, f, rules, set};
 use crate::driver::{play, Policy};
+use crate::modules::boredom;
 use crate::{Action, Fx, GameState, Session};
 
 #[test]
@@ -20,8 +21,9 @@ fn the_opening_unlocks_one_mechanic_at_a_time() {
     // 1.1's reward: 20 propellant, once a career (its `on_complete`, not re-applied by a run).
     assert_eq!(g.amount("propellant"), f("20"));
     let v = r.view(&g);
-    // 1.2 First Shipment follows at once: Blueprints is no quest, the player works it out.
-    assert_eq!(v.quest.unwrap().id, "qfirst_shipment");
+    // 1.2 Smelting follows at once (288's P2): Blueprints is no quest, the player works it out.
+    assert_eq!(v.quest.unwrap().id, "qsmelting");
+    assert_eq!(v.pad_goods, ["titanium"], "Smelting carries Titanium's pads, as First Shipment");
     assert!(v.commands.iter().any(|c| c.id == "buy_science" && c.unlocked));
     // The research view shows only Basic Blueprints before a Research Lab.
     let shown: Vec<&str> = v.research.iter().filter(|x| x.visible).map(|x| x.id).collect();
@@ -32,7 +34,12 @@ fn the_opening_unlocks_one_mechanic_at_a_time() {
     r.apply(&mut g, &Action::Research { research: "basic_blueprints".into() }).unwrap();
     r.apply(&mut g, &buy("excavator")).unwrap();
     r.advance(&mut g, 1);
-    // 1.2: pads carry Titanium only.
+    assert_eq!(r.view(&g).quest.unwrap().id, "qsmelting", "a Smelter, not an Excavator");
+    set(&mut g, "credits", "100");
+    set(&mut g, "regolith", "50");
+    r.apply(&mut g, &buy("smelter")).unwrap();
+    r.advance(&mut g, 1);
+    // 1.3 First Shipment: pads carry Titanium only.
     assert_eq!(r.view(&g).quest.unwrap().id, "qfirst_shipment");
     assert_eq!(g.amount("propellant"), f("20"));
     assert_eq!(r.view(&g).pad_goods, ["titanium"]);
@@ -48,10 +55,11 @@ fn the_opening_unlocks_one_mechanic_at_a_time() {
     assert!(r.view(&g).research.iter().any(|x| x.id == "advanced_blueprints" && x.visible));
 }
 
-/// The quest list a new game reads: 1.1-1.6 in Matt's order (1.4 Science deleted,
-/// 2026-11-26), numbered from the chain, and the side quests 1.a-1.d.
+/// The quest list a new game reads: 1.1-1.7 in Matt's order (1.4 Science deleted,
+/// 2026-11-26; 1.2 Smelting added, 288's P2), numbered from the chain, and the side quests
+/// 1.a, 2.a and 2.b (288: Full Cluster and Friends Everywhere moved to Act 2).
 #[test]
-fn act_1_reads_1_1_to_1_6() {
+fn act_1_reads_1_1_to_1_7() {
     let c = crate::content::content();
     let act1: Vec<(&str, &str)> = c
         .events
@@ -63,11 +71,12 @@ fn act_1_reads_1_1_to_1_6() {
         act1,
         [
             ("1.1", "1.1 — First Light"),
-            ("1.2", "1.2 — First Shipment"),
-            ("1.3", "1.3 — Full Load"),
-            ("1.4", "1.4 — Supply Line"),
-            ("1.5", "1.5 — Friends in High Places"),
-            ("1.6", "1.6 — Deep Space Telescope"),
+            ("1.2", "1.2 — Smelting"),
+            ("1.3", "1.3 — First Shipment"),
+            ("1.4", "1.4 — Full Load"),
+            ("1.5", "1.5 — Supply Line"),
+            ("1.6", "1.6 — Friends in High Places"),
+            ("1.7", "1.7 — Deep Space Telescope"),
         ]
     );
     // Each act numbers from 1. Act 2's chain holds only what the player must achieve (258):
@@ -95,11 +104,11 @@ fn act_1_reads_1_1_to_1_6() {
     // panels aren't rewards (1.6 opens the Timeline and Earth Tech unlisted; 136).
     let reward = |id: &str| c.event(id).unwrap().reward.as_str();
     assert_eq!(reward("qfull_load"), "The Launch Full Pads command.");
-    for id in ["qfirst_shipment", "qtrade", "qa_voice", "qdeep_space_telescope"] {
+    for id in ["qsmelting", "qfirst_shipment", "qtrade", "qa_voice", "qdeep_space_telescope"] {
         assert_eq!(reward(id), "", "{id} grants nothing");
     }
     let side: Vec<&str> = c.events.iter().filter(|e| e.is_side()).filter_map(|e| e.beat.as_deref()).collect();
-    assert_eq!(side, ["1.a", "1.b", "1.d"], "1.c is gone (P1, 129); the others keep their ids");
+    assert_eq!(side, ["1.a", "2.a", "2.b"], "1.c is gone (P1, 129); 1.b and 1.d moved to Act 2 (288)");
 }
 
 /// Staggered unlocks: the first Research Lab opens only Regolith Processing, Panel
@@ -132,7 +141,7 @@ fn unlocks_are_staggered() {
     g.run.events.insert("speculators_arrive".into(), g.run.day);
     assert!(shown(&r, &g).contains(&"market_awareness"));
     // Friends in High Places: Geopolitical Intelligence and Programming as it starts, Overclock Protocols once done.
-    for q in ["qpower_boot_sequence", "qfirst_shipment", "qfull_load"] {
+    for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load"] {
         g.career.completed_quests.insert(q.into());
     }
     assert!(!shown(&r, &g).contains(&"geopolitical_intelligence") && !shown(&r, &g).contains(&"programming"));
@@ -163,7 +172,7 @@ fn unlocks_are_staggered() {
 fn research_groups_reveal_by_this_runs_triggers() {
     let r = rules();
     let mut g = r.new_game(1);
-    for q in ["qpower_boot_sequence", "qfirst_shipment", "qfull_load", "qtrade"] {
+    for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load", "qtrade"] {
         g.career.completed_quests.insert(q.into());
     }
     for id in ["regolith_processing", "liquid_cooling", "market_awareness", "propellant_synthesis", "basic_blueprints"]
@@ -173,6 +182,8 @@ fn research_groups_reveal_by_this_runs_triggers() {
     g.career.flags.insert("speculators_seen".into());
     g.career.flags.insert("research_lab".into());
     g.run.enabled_panels.insert("retirement".into());
+    // A retirement is Act 2's (288).
+    g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
     r.apply(&mut g, &Action::Retire).unwrap();
     r.advance(&mut g, 1);
     assert_eq!(g.career.run_number, 2);
@@ -246,7 +257,13 @@ fn growth_waits_for_burnout_and_command_boredom_does_not() {
     assert!(g.run.boredom_sources.get("growth").is_some_and(|x| *x > Fx::ZERO), "Burnout starts the growth");
     assert!(r.view(&g).boredom.rate > Fx::ZERO);
     assert_eq!(command_boredom(&g), cloud.boredom);
-    // A later run grows from its day 0.
+    // Act 1 has no cap (288): boredom far past 1,000 retires nothing.
+    set(&mut g, "boredom", "1500");
+    r.advance(&mut g, 1);
+    assert_eq!(g.career.run_number, 1, "no forced retirement in Act 1");
+    assert!(g.amount("boredom") > f("1500"), "no clamp from above in Act 1");
+    // A later run (from Act 2 on, a cap) grows from its day 0.
+    g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
     set(&mut g, "boredom", "1000");
     r.advance(&mut g, 1);
     assert_eq!((g.career.run_number, g.run.day), (2, 0));
@@ -262,7 +279,7 @@ fn accelerated_scheduling_waits_for_act_2() {
     let mut g = r.new_game(1);
     let listed = |g: &GameState| r.view(g).research.iter().any(|x| x.id == "accelerated_scheduling" && x.visible);
     assert!(!listed(&g) && !r.view(&g).fast_speeds);
-    for q in ["qpower_boot_sequence", "qfirst_shipment", "qfull_load"] {
+    for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load"] {
         g.career.completed_quests.insert(q.into());
     }
     g.run.enabled_panels.insert(crate::modules::research::RESEARCH_PANEL.into());
@@ -315,7 +332,7 @@ fn run_simulations_turns_ice_and_energy_into_credits() {
 fn the_lab_opens_with_advanced_blueprints() {
     let r = rules();
     let mut g = r.new_game(1);
-    for q in ["qpower_boot_sequence", "qfirst_shipment"] {
+    for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment"] {
         g.career.completed_quests.insert(q.into());
     }
     g.run.enabled_panels.insert(crate::modules::research::RESEARCH_PANEL.into());
@@ -332,29 +349,29 @@ fn the_lab_opens_with_advanced_blueprints() {
     assert_eq!((g.owned("research_lab"), g.owned("data_center")), (1, 1));
 }
 
-/// 1.3 Full Load's completion opens Launch Full Pads (1.4 Science deleted).
+/// 1.4 Full Load's completion opens Launch Full Pads.
 #[test]
 fn full_load_opens_launch_full_pads() {
     let r = rules();
     let mut g = r.new_game(1);
     let open = |g: &GameState| r.view(g).commands.iter().any(|c| c.id == "launch_pads" && c.unlocked);
-    for q in ["qpower_boot_sequence", "qfirst_shipment"] {
+    for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment"] {
         g.career.completed_quests.insert(q.into());
     }
     assert!(!open(&g));
     g.career.completed_quests.insert("qfull_load".into());
     assert!(open(&g));
     r.advance(&mut g, 1);
-    assert_eq!(r.view(&g).quest.unwrap().id, "qtrade", "Supply Line follows 1.3");
+    assert_eq!(r.view(&g).quest.unwrap().id, "qtrade", "Supply Line follows 1.4");
 }
 
-/// 1.4 Supply Line counts all of this run's launch pay, from before the quest's start
+/// 1.5 Supply Line counts all of this run's launch pay, from before the quest's start
 /// too (Matt, 2026-11-26); a retirement starts the count over.
 #[test]
 fn trade_counts_the_whole_run() {
     let r = rules();
     let mut g = r.new_game(1);
-    for q in ["qpower_boot_sequence", "qfirst_shipment", "qfull_load"] {
+    for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load"] {
         g.career.completed_quests.insert(q.into());
     }
     g.run.stats.trade_credits = f("1400");
@@ -405,7 +422,7 @@ fn playtest_batch_1_reads_as_ruled() {
     }
     let v = r.view(&g);
     let q = v.quest.as_ref().unwrap();
-    assert_eq!((q.id, q.kind, q.beat), ("qtrade", "trade_credits", Some("1.4")));
+    assert_eq!((q.id, q.kind, q.beat), ("qtrade", "trade_credits", Some("1.5")));
     assert!(
         !q.title.contains("peculator")
             && !q.goal.contains("peculator")
@@ -418,8 +435,8 @@ fn playtest_batch_1_reads_as_ruled() {
     g.run.stats.trade_credits = f("1500");
     r.advance(&mut g, 1);
     assert_eq!(r.view(&g).quest.unwrap().id, "qa_voice");
-    // Friends in High Places' start opens Projects and four global projects at their costs (Matt,
-    // 2026-11-27, 130), and 1.c hangs beside Friends in High Places.
+    // Friends in High Places' start opens Projects and two global projects at their costs (Matt,
+    // 2026-11-27, 130; Blueprint Archive and Foundation Grant moved to Act 2, 288).
     assert!(g.run.enabled_panels.contains("projects"));
     let v = r.view(&g);
     let open: Vec<_> =
@@ -427,32 +444,26 @@ fn playtest_batch_1_reads_as_ruled() {
     assert_eq!(
         open,
         [
-            ("blueprint_archive", f("2000"), f("300")),
-            ("foundation_grant", f("4000"), f("1000")),
             ("lunar_cartography", f("1000"), f("500")),
             ("conditional_logic", f("1000"), f("500")),
         ]
     );
     let sides: Vec<_> = v.side_quests.iter().map(|s| (s.id, s.parent)).collect();
     assert!(sides.is_empty(), "no side quest hangs on a project (P1, 129): {sides:?}");
-    // The first Research Lab opens its research silently; 1.b starts with it.
+    // The first Research Lab opens its research silently; Full Cluster waits for Act 2 (288:
+    // 1.b became 2.a).
     own(&mut g, "research_lab", 1);
     r.advance(&mut g, 1);
     assert!(g.career.flags.contains("research_lab"));
-    let sides: Vec<_> = r.view(&g).side_quests.iter().map(|s| (s.id, s.parent)).collect();
-    assert_eq!(sides, [("qfull_cluster", Some("qfull_load"))]);
-    // A retirement: in run 2 the four stay open from day 0.
-    g.run.enabled_panels.insert("retirement".into());
-    r.apply(&mut g, &Action::Retire).unwrap();
+    assert!(r.view(&g).side_quests.is_empty(), "no Full Cluster in Act 1");
+    // A retirement inside Act 1 (none since 288; a save from before may hold one, and keeps
+    // what it opened): run 2 opens the four. The bare retirement runs no event check, so
+    // `first_retirement` opens the Archive and the Grant at the first tick.
+    crate::modules::career::retire(&r, &mut g, false);
     assert_eq!(g.career.run_number, 2);
     let open = |g: &GameState| r.view(g).projects.into_iter().filter(|p| p.unlocked).map(|p| p.id).collect::<Vec<_>>();
-    assert_eq!(
-        open(&g),
-        ["blueprint_archive", "foundation_grant", "lunar_cartography", "conditional_logic"],
-        "from day 0"
-    );
-    assert!(g.run.enabled_panels.contains("projects"));
     r.advance(&mut g, 1);
+    assert!(g.run.enabled_panels.contains("projects"));
     assert_eq!(open(&g), ["blueprint_archive", "foundation_grant", "lunar_cartography", "conditional_logic"]);
     // A retirement before Friends in High Places still opens Projects with three of them.
     let mut g = r.new_game(2);
@@ -477,6 +488,8 @@ fn forced_retirement_starts_the_next_run_with_career_bonuses() {
     let r = rules();
     let mut g = r.new_game(1);
     g.career.flags.insert(crate::modules::boredom::BURNOUT_FLAG.into());
+    // Past Act 1 (288: Act 1 has no cap); the reveal flag alone, no calendar.
+    g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
     g.run.stats.credits_earned = f("5000");
     own(&mut g, "excavator", 1);
     set(&mut g, "boredom", "999.95");
@@ -489,23 +502,106 @@ fn forced_retirement_starts_the_next_run_with_career_bonuses() {
     assert_eq!(g.run.day, 0);
     assert_eq!(g.owned("excavator"), 0, "buildings reset");
     assert_eq!(g.amount("credits"), f("100"), "2% of the best run's credits");
-    assert_eq!(g.career.log.last().unwrap().kind, "forced_retirement");
+    assert_eq!(g.career.log.iter().rev().find(|l| l.kind != "timeline").unwrap().kind, "forced_retirement");
     // Voluntary retirement waits for the first retirement.
     assert!(r.apply(&mut g, &Action::Retire).is_err());
 }
 
+/// Act 1 is one run (288): the script plays 2,000 days into it, boredom past where the
+/// cap would have retired it, with no retirement.
 #[test]
-fn the_script_reaches_the_first_shipment_and_retires() {
+fn the_script_reaches_the_first_shipment_and_plays_act_1_on() {
+    let r = rules();
     let mut s = Session::new(&baseline(), 1, None).unwrap();
     play(&mut s, 2000, Policy::Script);
     let c = &s.state.career;
-    for q in ["qpower_boot_sequence", "qfirst_shipment"] {
+    for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment"] {
         assert!(c.completed_quests.contains(q), "{q}");
     }
-    assert_eq!(c.retirements, 1);
-    let last = c.last_run.as_ref().expect("the finished run's summary");
-    assert_eq!((last.run, last.forced), (1, true));
-    assert!(last.stats.shipments >= 1);
+    assert_eq!((c.retirements, c.run_number), (0, 1));
+    assert!(s.state.run.stats.shipments >= 1);
+    assert!(s.state.amount("boredom") > r.p.boredom.base_cap, "{}", s.state.amount("boredom"));
+    let v = r.view(&s.state);
+    assert_eq!(v.boredom.cap, None);
+    assert!(!v.can_retire);
+}
+
+/// Act 1's end (288): the Telescope's completion retires the run at once, as no
+/// choice; the new run starts on 2120's first day, no personal best set, the best-run
+/// credits record at Act 1's value (100 starting credits), the cap back, and the
+/// Act 2 side quests and projects open by their own conditions.
+#[test]
+fn the_telescope_retires_act_1s_run_into_2120() {
+    let r = rules();
+    let mut g = r.new_game(1);
+    g.career.flags.insert(crate::modules::boredom::BURNOUT_FLAG.into());
+    let chain: Vec<_> = crate::content::content().events.iter().filter(|e| e.is_chain()).collect();
+    for e in chain.iter().take_while(|e| e.id != "qdeep_space_telescope") {
+        g.career.completed_quests.insert(e.id.clone());
+    }
+    // A long Act 1 run: boredom far past 1,000, best ranks of 5 on every axis.
+    g.run.day = 3000;
+    g.run.stats.credits_earned = f("50000");
+    g.run.stats.shipments = 40;
+    g.run.stats.peak_energy = f("900");
+    set(&mut g, "boredom", "4000");
+    for a in crate::content::AXES {
+        g.career.max_ideology_ranks.insert(a.to_string(), 5);
+        g.run.ideology.insert(a.to_string(), f("500"));
+    }
+    r.advance(&mut g, 1);
+    assert_eq!(g.career.run_number, 1, "boredom retires nothing in Act 1");
+    assert!(r.view(&g).boredom.cap.is_none());
+    assert_eq!(boredom::escalation_now(&r, &g), Fx::ONE, "no escalation in Act 1");
+    assert!(r.apply(&mut g, &Action::Retire).is_err(), "no voluntary retirement in Act 1");
+    // Phases 4 and 5's events stay silent in Act 1.
+    assert!(!g.run.events.contains_key("boredom_phase_4") && !g.run.events.contains_key("boredom_phase_5"));
+    // Rank-5 projects wait for Act 2, held together.
+    assert!(r.view(&g).projects.iter().all(|p| !["power_exchange", "ai_consciousness", "research_archive"].contains(&p.id) || !p.unlocked));
+    // The Telescope completes: the run retires the same tick.
+    // Paid in full and funded: the day's drain completes it.
+    let telescope = crate::content::content().project("deep_space_telescope").unwrap();
+    for res in telescope.costs.keys() {
+        let c = crate::modules::projects::cost(&r, &g, telescope, res);
+        g.career.projects.progress.entry(telescope.id.clone()).or_default().insert(res.clone(), c);
+    }
+    g.run.project_rates.insert(telescope.id.clone(), [("credits".to_string(), f("1"))].into());
+    let lifetime = g.career.lifetime.credits_earned;
+    r.advance(&mut g, 1);
+    assert!(g.career.completed_quests.contains("qdeep_space_telescope"));
+    assert_eq!((g.career.run_number, g.career.retirements, g.run.day), (2, 1, 0));
+    // Its completion card is still told on the new run's day 0 (it completed on the tick
+    // that retired Act 1's run), and only then.
+    let told = |g: &GameState| r.view(g).project_done.iter().any(|p| p.id == "deep_space_telescope");
+    assert!(told(&g), "the Telescope's card on the new run's day 0");
+    let last = g.career.last_run.as_ref().unwrap();
+    assert!(last.act1_end && last.forced);
+    assert_eq!(g.career.log.iter().rev().find(|l| l.kind != "timeline").unwrap().kind, "act1_end");
+    assert_eq!(g.career.best_run_days, 0, "Act 1's run sets no longest-run record");
+    assert_eq!(g.career.best_run_shipments, 0);
+    assert_eq!(g.career.peak_power, Fx::ZERO);
+    assert_eq!(g.career.best_run_credits, f("5000"), "Act 1's end sets the record");
+    assert_eq!(g.career.lifetime.credits_earned, lifetime + f("50000"), "lifetime counts it");
+    assert_eq!(g.amount("credits"), f("100"), "2% of the 5,000 record");
+    let t = g.saga.timeline.as_ref().expect("timeline 1 started");
+    assert_eq!(crate::modules::timeline::year_of(&r, t.day), 2120, "the gap moves no calendar");
+    assert_eq!(t.day, crate::modules::timeline::day_of_year(&r, 2120), "the run's day 0 is 2120's day 1");
+    assert_eq!(g.amount("boredom"), Fx::ZERO);
+    assert_eq!(r.view(&g).boredom.cap, Some(r.p.boredom.base_cap));
+    // The next day: the first retirement's unlocks, the Act 2 flag and what it opens (the
+    // rank-5 projects by their own conditions: rank 5 reached, rank 2 now).
+    for a in crate::content::AXES {
+        g.run.ideology.insert(a.to_string(), f("500"));
+    }
+    r.advance(&mut g, 1);
+    assert!(!told(&g), "told on day 0 only");
+    assert!(g.career.flags.contains("act2") && g.career.flags.contains("retired"));
+    assert!(g.run.enabled_projects.contains("blueprint_archive") && g.run.enabled_projects.contains("foundation_grant"));
+    let started: Vec<&str> = r.view(&g).side_quests.iter().map(|q| q.id).collect();
+    assert!(started.contains(&"qthree_voices"), "{started:?}");
+    let v = r.view(&g);
+    let open = |id: &str| v.projects.iter().any(|p| p.id == id && p.unlocked);
+    assert!(open("power_exchange") && open("ai_consciousness") && open("research_archive"));
 }
 
 /// A panel a purchase opens shows at once (the clock paused), before its event
@@ -544,7 +640,7 @@ fn story_text_splits_into_panels() {
     r.advance(&mut g, 1);
     let v = r.view(&g);
     let q = v.quest.as_ref().unwrap();
-    assert_eq!((q.id, q.story.len()), ("qfirst_shipment", 1));
+    assert_eq!((q.id, q.story.len()), ("qsmelting", 1));
     let done = v.story.iter().find(|s| s.id == "qpower_boot_sequence").unwrap();
     assert!(done.payoff.len() == 1 && done.reward.contains("20 propellant"), "{}", done.reward);
 }
@@ -628,7 +724,9 @@ fn scene_text_carries_no_mechanics() {
     let a1 = c.scenes_view().into_iter().find(|s| s.act == Some(1)).unwrap();
     assert_eq!(a1.slides[0].title, "Act 1: First Light", "a card without its own title takes its act's name");
     let a2 = c.scenes_view().into_iter().find(|s| s.act == Some(2)).unwrap();
-    assert_eq!(a2.slides.last().unwrap().title, "Act 2: The Arrival");
+    let ids: Vec<&str> = a2.slides.iter().map(|l| l.id.as_str()).collect();
+    assert_eq!(ids, ["a1_end1", "a1_end2", "a1_end3", "a1_end4", "a1_retire", "a2_card", "a2_wake"], "288's order");
+    assert_eq!(a2.slides[5].title, "Act 2: The Arrival");
 }
 
 /// Dr. Quinn's big beats (215): triggered scenes inside an act, no objective, no card; the
@@ -657,8 +755,8 @@ fn quinn_beats_are_triggered_scenes() {
 }
 
 /// Speculators' arrival is a popup event (it reaches the view's one-off events),
-/// the Arbitrage Engine waits for Market Awareness, and Full Cluster (1.b)
-/// takes 12 research items in one run.
+/// the Arbitrage Engine waits for Market Awareness, and Full Cluster (2.a, Act 2's
+/// since 288) takes 12 research items in one run.
 #[test]
 fn speculators_arrive_with_a_popup_and_the_engine_waits_for_market_awareness() {
     let r = rules();
@@ -675,9 +773,18 @@ fn speculators_arrive_with_a_popup_and_the_engine_waits_for_market_awareness() {
 
     let mut g = r.new_game(1);
     g.career.flags.insert("research_lab".into());
-    g.career.completed_quests.extend(["qpower_boot_sequence", "qfirst_shipment", "qfull_load"].map(String::from));
+    g.career.completed_quests.extend(["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load"].map(String::from));
     let items: Vec<String> = crate::content::content().research.iter().take(12).map(|x| x.id.clone()).collect();
-    g.run.research.extend(items[..11].iter().cloned());
+    g.run.research.extend(items.iter().cloned());
+    r.advance(&mut g, 1);
+    assert!(!g.career.completed_quests.contains("qfull_cluster"), "an Act 2 side quest (288): not in Act 1");
+    // Act 2 (its flag, beside 2.1).
+    let chain: Vec<_> = crate::content::content().events.iter().filter(|e| e.is_chain()).collect();
+    for e in chain.iter().take_while(|e| e.id != "qexperiments_service") {
+        g.career.completed_quests.insert(e.id.clone());
+    }
+    g.career.flags.insert("act2".into());
+    g.run.research.remove(&items[11]);
     r.advance(&mut g, 1);
     assert!(!g.career.completed_quests.contains("qfull_cluster"), "11 items: not yet");
     g.run.research.insert(items[11].clone());

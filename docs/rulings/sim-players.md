@@ -14,7 +14,9 @@ split from [sim.md](sim.md) (188).
   the autoplayer's fourth Player choice, last and
   never the default; the judge's tiers are the generalist too. The hands-off measure's
   pre-`if` player stays the expert at medium's looks: on the generalist its loadout's run 2
-  never researches (it needs the Blueprint Archive the expert finishes in run 1), a red
+  never researches (under the multi-run Act 1 of 221 it needed the Blueprint Archive the
+  expert finished in run 1; since 288 the Archive is an Act 2 project and the loadout buys
+  both Blueprints itself), a red
   test (221).
 - **The players work as a pair (Matt, 2026-12-03; 222).** The expert does the specialized,
   very clever techniques, with as much learning and search time as it needs. The generalist
@@ -29,7 +31,8 @@ split from [sim.md](sim.md) (188).
   **Special cases** for this game are allowed, kept in one short, readable table
   (*default, 221:* Rust, `agents/generalist/cases.rs`). The no-content-names rule binds the
   expert only.
-- **The bar (Matt, 2026-12-03; 221).** The generalist builds the Telescope by run 5. Other
+- **The bar (Matt, 2026-12-03; 221).** The generalist builds the Telescope by run 5 (since
+  288 Act 1 is one run, so it builds it in run 1 or not at all; the bar is not restated). Other
   numbers are readouts, not bars: a rules tweak that slows the generalist fails nothing.
   *Default (221, open):* the bar is a readout (`hh-sim generalist`) and the report, no test.
   **Act 2:** the generalist need only get through Act 1 well; it may use the autoplay's
@@ -73,7 +76,8 @@ split from [sim.md](sim.md) (188).
   logs: a fixed, obvious build script played by the engine from the state the compared run
   starts from. The bars it sets (8 fresh seeds): median credits a day strictly above it in
   run 1 and run 3; launches pay more than half of run 3's credits, any export good; the arc
-  holds on at least 7 of 8 seeds. If a measure conflicts with the goal, the goal wins and
+  holds on at least 7 of 8 seeds (set on the three-run arc; since 288 Act 1 is one run, and
+  these run-3 bars are not restated). If a measure conflicts with the goal, the goal wins and
   both are reported. *Default (189):* the script is two Solar Panels, Excavators, a Smelter,
   a Launch Pad and two Refineries, fuel bought (`configs/sim/reference_opening.json`).
 - **Tiers keep their intent (Matt, 2026-12-01; 200).** Casual slower than medium, medium
@@ -82,7 +86,7 @@ split from [sim.md](sim.md) (188).
   *Hands-off*). With no ideology every tier commits to the Nationalist, as skilled does.
 - **Players run plans (Matt, 2026-11-28; 147; the expert's since 221).** *What to do* is a
   plan (data: phases keyed to landmarks, never days); *how to play it* is the agent. The
-  expert plays the one hand-written arc plan, the planner under the author choosing what to
+  expert plays the one hand-written arc plan (since 288 one Act 1 run, [sim.md](sim.md)), the planner under the author choosing what to
   build and research. *Sparse looks (Matt, 2026-11-28; 154):* at a look every player
   resolves a whole purchase chain (buys what the target needs, inputs included, from
   credits past the price) and never leaves a dependency for the next look; casual leans on
@@ -91,6 +95,7 @@ split from [sim.md](sim.md) (188).
   include land, as a casual human glancing in would.
 - **The Telescope in run 2 is fine (Matt, Dec 5; 255, parked P1).** A skilled player
   finishing the Telescope in run 2 is fine; most new players will be far worse than the
-  skilled sim. The Telescope debug checkpoint (`telescope_run`, was `run3_telescope`) takes
+  skilled sim. Since 288 Act 1 is one run, so the Telescope always finishes in run 1 and its checkpoint
+  is taken there (the checkpoint maker matches the run Act 1's end just closed). The Telescope debug checkpoint (`telescope_run`, was `run3_telescope`) takes
   the run that finishes the Telescope, whichever run that is, instead of searching for rare
   run-3 seeds ([../checkpoints.md](../checkpoints.md)).

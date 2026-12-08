@@ -13,9 +13,9 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
   warm tan tint with no border. No monospace and no blue strip, anywhere. "Goal: …" reads the
   same done or not (no "Done" label: a ✓ on the card's title says it). A reward is a
   headline, not an inventory: only what the player actually gets (a granted command,
-  building, resource or lasting bonus; 1.3: "The Launch Full Pads command."), never research
+  building, resource or lasting bonus; 1.4: "The Launch Full Pads command."), never research
   merely appearing on the market (players find it by the unread dots; Matt, 2026-11-26);
-  secondary effects go unlisted; panels aren't rewards (Matt, 2026-11-28, 136: 1.6 opens the
+  secondary effects go unlisted; panels aren't rewards (Matt, 2026-11-28, 136: 1.7 opens the
   Timeline panel and the Experiment Lab with no Reward line; 138: 1.1's line drops the
   Research panel, naming Buy Science and the propellant, though the panel still opens); a quest that grants nothing shows no reward line at all (no
   "None."). No how-to hints (Matt, 2026-11-26): quests carry no `hints` and nothing shows
@@ -32,7 +32,7 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
   you, is the subject); pressure comes from someone wanting something, never a general truth;
   each fact causes the next, plain and concrete with a little dry wit; no maxims or closing
   morals; a payoff reports an event and who reacted. A page break (`--`) marks a real
-  narrative break only: a jump in time or place, or a reveal that lands on its own (1.6's
+  narrative break only: a jump in time or place, or a reveal that lands on its own (1.7's
   payoff closing "You know this is no random event…"), never a sentence or two put on their
   own page; a short story or payoff is one page. No content text (quests, events, cards,
   names) carries a "DRAFT" marker: later acts' text is a plain, short working draft until
@@ -119,7 +119,7 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
   completion popup shows its reward, then it leaves the right panel. **Each quest boundary
   is two modals** (Matt, 2026-11-28, 139; main and side): the finished quest's *completion*
   (its title marked complete, its conclusion text (`payoff`) if any, then its Reward, no line
-  when it has none: 1.5, 1.6), then the next quest's *intro* (its story panels, then its
+  when it has none: 1.2, 1.6, 1.7), then the next quest's *intro* (its story panels, then its
   Goal only, never another quest's reward; a side quest's popup from the right panel too; an
   act's first quest gets its act scene instead: *Act scenes*).
   A quest with neither payoff nor reward still gets its completion, its title alone

@@ -180,7 +180,8 @@ impl Scenario {
             }
             crate::modules::events::fire(g, e);
         }
-        // A scenario past 1.5 Friends in High Places' start starts with Programming bought.
+        crate::modules::events::fill_chain(g);
+        // A scenario past 1.6 Friends in High Places' start starts with Programming bought.
         crate::modules::research::grant_flags_due(g);
         for (p, entries) in g.run.programs.iter_mut().zip(&self.start.programs) {
             p.entries = entries.clone();

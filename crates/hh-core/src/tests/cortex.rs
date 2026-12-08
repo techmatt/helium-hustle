@@ -165,7 +165,9 @@ fn a_retirement_keeps_the_cortex_and_a_fall_wipes_it_carrying_a_share_of_the_bes
     assert!(cortex::unlocked(&g), "Introspect stays open for good");
 }
 
+/// A chosen retirement, past Act 1 (288: none in it).
 fn retire(r: &crate::Rules, g: &mut GameState) {
+    g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
     g.run.enabled_panels.insert("retirement".into());
     r.apply(g, &Action::Retire).unwrap();
 }

@@ -16,7 +16,7 @@ as much (they start from that day, not day 0), and processors gained go to the f
 errors naming them. `hh-sim run --scenario NAME` (or `--scenario-file F`) and the web
 debug menu use them. A record carries its scenario in full, so a later edit to the file
 can't change an old record. `everything` (first, the menu's default) is Matt's test-all
-start: Act 1's beats 1.1-1.5 and 1.a, 1.b and 1.d done, every Act 1 view open, a rich working base;
+start: Act 1's beats 1.1-1.6 and 1.a done, Act 2's side quests 2.a and 2.b too, every Act 1 view open, a rich working base;
 the rest serve tests and e2e (`golden_start` the golden; `story_acts`, every chain quest
 before Act 5's done, shows Story's five act bands; `cortex`, Act 2 with the `introspect` flag and
 1,500 Insight, the Cortex view; these two copy `everything`'s resources (`cortex` adds Insight)

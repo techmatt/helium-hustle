@@ -263,13 +263,14 @@ for (const [file, dir] of [['buildings', 'buildings'], ['projects', 'projects'],
   const stems = new Set(readdirSync(new URL(`../src/assets/${dir}/`, import.meta.url)).map((f) => f.replace(/\.(webp|svg)$/, '')));
   for (const r of rows) assert.ok(stems.has(r.id), `${file}.json ${r.id}: no src/assets/${dir}/${r.id}.webp or .svg`);
 }
-// Every Act 1 quest (1.1-1.6: the chain before Act 2's opener, numbered by the engine; the
-// side quests 1.a, 1.b and 1.d: 1.c, Blueprints for Everyone, went in 129) carries one.
+// Every Act 1 quest (1.1-1.7: the chain before Act 2's opener, numbered by the engine, 1.2
+// Smelting since 288; the side quest 1.a: 1.c, Blueprints for Everyone, went in 129, and 288
+// moved 1.b and 1.d to Act 2 as 2.a and 2.b) carries one.
 const events = JSON.parse(readFileSync(new URL('../../content/events.json', import.meta.url), 'utf8'));
 const act2 = JSON.parse(readFileSync(new URL('../../content/acts.json', import.meta.url), 'utf8')).find((a) => a.act === 2).opens_with;
 const chain = events.filter((e) => e.category === 'story');
 const act1 = [...chain.slice(0, chain.findIndex((e) => e.id === act2)), ...events.filter((e) => /^1\./.test(e.beat ?? ''))];
-assert.equal(act1.length, 9, 'Act 1 has 9 quests');
+assert.equal(act1.length, 8, 'Act 1 has 8 quests');
 for (const e of act1) assert.ok(e.picture, `${e.beat ?? e.title} ${e.id} carries a picture`);
 
 // The nav grid's tiles (Matt, 2026-11-26): the open ones packed in content order, no blank

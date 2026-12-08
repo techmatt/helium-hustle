@@ -10,7 +10,7 @@ use crate::{Action, Fx, Rules};
 fn game(r: &Rules) -> GameState {
     let mut g = logic_open(r);
     g.run.enabled_panels.insert(crate::modules::research::RESEARCH_PANEL.into());
-    // Launch Full Pads opens with 1.3 Full Load.
+    // Launch Full Pads opens with 1.4 Full Load.
     g.career.completed_quests.insert("qfull_load".into());
     g
 }
@@ -213,6 +213,9 @@ fn retire_fails_until_retiring_is_allowed_then_retires_at_the_days_end() {
     let mut g = game(&r);
     assert_eq!(run_one(&r, &mut g, act(Verb::Retire, None, None, None)), O::Failed);
     g.run.enabled_panels.insert(career::RETIREMENT_PANEL.into());
+    // Never in Act 1 (288), its panel open or not.
+    assert!(career::retire_blocker(&g).is_some());
+    g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
     put(&r, &mut g, vec![act(Verb::Retire, None, None, None)]).unwrap();
     let run = g.career.run_number;
     r.advance(&mut g, 1);

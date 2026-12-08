@@ -140,7 +140,7 @@ the building has a mechanic its stat lines don't show (now the Arbitrage Engine 
 Microwave Receiver). A run opens with only the Solar Panel and Data Center buildable: the
 Regolith Excavator, Smelter, Launch Pad and Storage Depot require research Basic Blueprints,
 and the Battery, Refinery, Fabricator and Research Lab Advanced Blueprints ([research.md](research.md);
-quest 1.2 First Shipment needs the first, and its completion shows the second). The Recreation
+quest 1.3 First Shipment needs the first, and its completion shows the second). The Recreation
 Dome requires research Recreation Dome Blueprints, shown from the first retirement
 ([research.md](research.md)). The Regolith Excavator makes 2 regolith a day
 (`excavator_output_mult`, 1.5 with research Regolith Processing). The Refinery's upkeep is

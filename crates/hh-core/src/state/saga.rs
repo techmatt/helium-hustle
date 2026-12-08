@@ -360,7 +360,8 @@ pub struct RunMark {
     pub best_launch: Fx,
     pub peak_energy: Fx,
     pub buildings: u32,
-    /// Why it ended: `retired`, `forced_retirement`, or the timeline's outcome (`fell`, ...).
+    /// Why it ended: `retired`, `forced_retirement`, `act1_end` (288), or the timeline's
+    /// outcome (`fell`, ...).
     pub ended: Option<String>,
 }
 

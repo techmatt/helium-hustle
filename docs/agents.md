@@ -14,7 +14,7 @@ Each player has one job (131): balance work reads the tiers, the fixtures guard 
 | `greedy` | **Fixture**: the builder alone (no programs, projects or retirement) | ladder, `PINNED` |
 | `casual` (`agents::casual(k)`: skilled's spec plus `min_gap=110`) | **Casual tier** (200, 221): the generalist at sparse looks (`agents::CASUAL_GAP`) | ladder, the judge (`balance.json`), the live autoplayer, `hh-sim generalist` |
 | `medium` (`agents::medium(k)`: skilled's spec plus `min_gap=15`) | **Medium tier** (200, 221): the generalist at sparser looks than skilled (`agents::MEDIUM_GAP`) | ladder, the judge, `axes` medium, the live autoplayer, `hh-sim generalist` |
-| `handsoff` | **Measure**: Act 1's exit, automation alone ([rulings/sim.md](rulings/sim.md)); the expert at medium's looks (Nationalist) until `if` opens (221: its loadout needs the Blueprint Archive the expert finishes in run 1); its own read starts with `if` open (`experiments/handsoff.json`, 203) | `handsoff.json`'s *Hands-off* (the ladder's reads it against the generalist medium), `HANDSOFF_PIN` |
+| `handsoff` | **Measure**: Act 1's exit, automation alone ([rulings/sim.md](rulings/sim.md)); the expert at medium's looks (Nationalist) until `if` opens (221: its loadout needed the Blueprint Archive the expert then finished in run 1; an Act 2 project since 288); its own read starts with `if` open (`experiments/handsoff.json`, 203) | `handsoff.json`'s *Hands-off* (the ladder's reads it against the generalist medium), `HANDSOFF_PIN` |
 | skilled (`agents::skilled(k)`: `generalist:commit=k`) | **Skilled tier** (Matt, 2026-12-03; 221), the generalist at full strength (below): the default player everywhere | `axes` skilled, `vs-human --skilled`, the live autoplayer's skilled, Set current quest and the checkpoints (Nationalist when no axis is named), `hh-sim generalist` |
 | expert (`agents::expert(k)`: `author:econ=1,cond=0,commit=k,fund_procs=3,plan=econ_arc,strat=<start>`) | **The expert** (Matt, 191; on request since 221): the planner under the author ([planner.md](planner.md)) on its stored strategies ([strategies.md](strategies.md)); `tool=0,promote=0` plays it with no boredom tool and no Promote | the live autoplayer's last choice, `ECON_PIN`, `strategy`, `--agent` |
 | reference opening (`axes::REFERENCE_SPEC`) | **Yardstick** (189): the author on a fixed script ([planner.md](planner.md)) | `axes --reference` |
@@ -28,7 +28,8 @@ careers (`vs-human --skilled` sets one beside it).
 ## Plans (`agents/plan.rs`)
 
 Matt's ruling (2026-11-28): players run plans. One plan is committed, the hand-written
-three-run arc `econ_arc` (`configs/sim/plans/econ_arc.json`, built in; planner.md), and
+`econ_arc` (`configs/sim/plans/econ_arc.json`, built in; planner.md), since 288 one Act 1
+run (no retire phase, no `run:` phases), and
 the expert plays it (the generalist tiers play none; a `plan=<path>.json` still plays any
 plan file). A **plan** is data
 (serde JSON): phases in order, each starting at a landmark (`start`, `quest:<id>` done,
@@ -96,10 +97,10 @@ author reads none of it: it buys the planner's pick through `buy.rs`'s `try_buy`
 
 Every player (random, greedy, the generalist, the author and those built on it) has one fixed hand on pads:
 a pad with No cargo, or a first pad on another good (empty, or its cargo fits back in the
-stockpile), carries the first good a pad may carry now (`pad_goods`: Titanium during 1.2,
+stockpile), carries the first good a pad may carry now (`pad_goods`: Titanium during 1.2 and 1.3,
 then He-3; `agents::pick_cargo`, each look; the golden script re-points every empty pad
-likewise). Until Launch Full Pads opens (1.3), every player hand-launches a full pad or one
-holding a `launch_cargo` quest's amount (`agents::hand_launch`; so 1.3, a full pad of He-3,
+likewise). Until Launch Full Pads opens (1.4), every player hand-launches a full pad or one
+holding a `launch_cargo` quest's amount (`agents::hand_launch`; so 1.4, a full pad of He-3,
 always needs a Refinery and a hand look), and a pad it empties takes
 its cargo pick in the same look (else the standing cycle reloads the old good). The hands-off loadout
 sets `set pads he3 up to 1`.
@@ -124,8 +125,8 @@ income a day between its last two looks; other costs at the view's `per_day`); t
 research it wants is affordable; boredom reaches `dream_at`; the pad's cooldown ends; a stale
 run would retire. The soonest not already true is its gap, clamped to
 `min_gap`..`max_gap`; `max_gap` covers what it can't foresee (events, demand, stalls). Greedy
-waits for its target or `max_gap`; random looks every `every` ticks; a forced retirement wakes
-any player. Looks are sparse past `hand_gap`, where the author writes the standing cycle.
+waits for its target or `max_gap`; random looks every `every` ticks; a forced retirement (Act 2 on) or
+Act 1's end wakes any player. Looks are sparse past `hand_gap`, where the author writes the standing cycle.
 
 **The hands-off player** (`handsoff.rs`): its programs are data,
 `configs/sim/handsoff_loadout.txt` (the form: `agents/loadout.rs`; its tabs: the file's

@@ -134,6 +134,7 @@ fn the_power_exchange_sells_energy_past_its_cap_at_the_clamp() {
 fn the_research_archive_starts_each_run_with_the_timelines_research() {
     let r = rules();
     let mut g = r.new_game(1);
+    g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
     g.career.researched.insert("basic_blueprints".into());
     g.run.enabled_panels.insert("retirement".into());
     r.apply(&mut g, &crate::Action::Retire).unwrap();

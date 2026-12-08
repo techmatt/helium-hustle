@@ -45,8 +45,8 @@ The rules as implemented: [rules/programs.md](../rules/programs.md).
   building, research item or project) is kept (loaded, pasted or set) and skipped for free,
   like a note; a locked `if` skips its body free too. The amber status stays (both modes).
 - **Program logic unlocks (2026-11-21).** `if` is not available from the start: a cheap
-  global project offered from Friends in High Places' start (2026-11-26; or a first retirement before it)
-  unlocks it. **Lifetime unlocks (Matt, Dec 6; 278, replacing 2026-11-24's timeline-long
+  global project offered from Friends in High Places' start (2026-11-26; and from the first
+  retirement, which since 288 is Act 1's end) unlocks it. **Lifetime unlocks (Matt, Dec 6; 278, replacing 2026-11-24's timeline-long
   `if`):** Conditional Logic and every other unlock that adds program syntax or readings,
   once bought, stay for good across runs and timelines, like the time control: Conditional
   Logic is a `forever` project, Process Telemetry's readings a career flag.
@@ -65,7 +65,7 @@ The rules as implemented: [rules/programs.md](../rules/programs.md).
   loading pads still tops up partially (not a purchase); fractions from production rates
   stay.
 - **Programming (2026-11-25, replacing 2026-11-24's).** **Programming** is a research-view
-  item (placeholder price), on sale from quest 1.5 Friends in High Places' start on (Matt, 2026-11-26); not a quest
+  item (placeholder price), on sale from quest 1.6 Friends in High Places' start on (Matt, 2026-11-26); not a quest
   task. Buying it is permanent: a career flag (`programming`) that survives retirement and
   a timeline's end, like `swarm_revealed`; once bought it never shows again. It hides only
   the Programs nav tile and its view (Text | Blocks, the all-instructions panel); the

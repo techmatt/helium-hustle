@@ -15,7 +15,7 @@ them, the gap decays the Attention ([career.md](career.md)), and a timeline's en
 | Adversary | Entity | Driver | Attention rises by |
 |---|---|---|---|
 | speculators | speculator | credits earned | each credit produced (a launch's pay, a command's or a building's credits; not grants, rewards, refunds or starting credits) × `speculator_per_credit` |
-| rivals | crew | land claimed | each Buy Land's land (`land_per_purchase`) × `rival_per_land`, by hand or program, once the career flag `swarm_revealed` is set (Act 2, quest 1.6 done; `attention::RIVALS_FROM_FLAG`); none before |
+| rivals | crew | land claimed | each Buy Land's land (`land_per_purchase`) × `rival_per_land`, by hand or program, once the career flag `swarm_revealed` is set (Act 2, quest 1.7 done; `attention::RIVALS_FROM_FLAG`); none before |
 
 **Marks.** The `n`-th entity's mark is `*_first × *_step^(n−1)`: the Attention at which it
 can arrive.

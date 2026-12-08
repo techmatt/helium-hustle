@@ -22,9 +22,12 @@ placeholders (174).
 
 ## Act 1: the lunar operation (draft-playable)
 
-Skill: from clicking commands to programs that run whole runs. The chain is 1.1 to 1.6 in order, each opening one mechanic at a time, and marks
-only significant things; 1.a, 1.b and 1.d are side quests that complete beside it, never hold it up,
-and give permanent rewards. A new game can build only Solar Panels and Data Centers. Each chain
+Skill: from clicking commands to programs that run a whole run. **Act 1 is one run** (Matt,
+288; [rulings/act1.md](rulings/act1.md)): boredom has no cap, no retirement is possible, and
+1.7's completion retires the run at once ([rules/career.md](rules/career.md), *Act 1's
+end*). The chain is 1.1 to 1.7 in order, each opening one mechanic at a time, and marks
+only significant things; 1.a is a side quest that completes beside it, never holds it up,
+and gives a permanent reward. A new game can build only Solar Panels and Data Centers. Each chain
 quest's transition is a story modal in the UI (its `story` and `payoff` panels in
 `content/events.json`, Matt's text; no doc copies them; [rules/events-display.md](rules/events-display.md)). The Opens columns are the design's, by hand; `hh-sim gates` lists what each
 quest opens as built (its unlocks, the `requires`, research and projects gated on it). The
@@ -33,14 +36,13 @@ conditions' and rewards' numbers are content's (`content/events.json`).
 | Beat | Quest (id) | Trigger | Condition | Opens | Status |
 |---|---|---|---|---|---|
 | 1.1 First Light | `qpower_boot_sequence` | game start | Solar Panels owned | the Buy Science command and the research view (Basic Blueprints shows: the Excavator, Smelter, Launch Pad and Storage Depot; nothing asks for it); done, a launch's Propellant once a career (the first launch's) | aligned |
-| 1.2 First shipment | `qfirst_shipment` | 1.1 | one launch carrying titanium | while it is active pads carry Titanium only, and a partial pad launches by hand from its card; done, Advanced Blueprints (Battery, Refinery, Fabricator, Research Lab) goes on sale | aligned |
-| 1.3 Full load | `qfull_load` | 1.2 | one launch carrying a full pad of He-3 | (teaches He-3, the claim's real export); the Launch Full Pads command | aligned |
-| 1.4 Supply Line | `qtrade` | 1.3 | credits from launches this run (from before the quest's start too) | nothing. Speculators arrive on their own (drawn by credits earned, [attention.md](rules/attention.md)) | draft |
-| 1.5 Friends in High Places | `qa_voice` | 1.4 | rank 5 on any ideology axis this run | on start, Geopolitical Intelligence (Fund, the Ideologies panel) and Programming (research, bought once for the career: the Programs view, the full editor; programs, Add to Program and loadouts are open from day 1); done, Overclock Protocols | draft |
-| 1.6 Deep Space Telescope | `qdeep_space_telescope` | 1.5 | the Deep Space Telescope global project (Act 1's capstone, four costs sized from the skilled player's run 3 with its boredom tool and Promote off; progress carries across runs) | Act 2: the `swarm_revealed` flag, the calendar (2120 in timeline 1), the Timeline view, Earth Tech, the rivals | draft |
-| 1.a Big launch | `qbig_launch` (side) | the `speculators_seen` flag (beside 1.4) | one launch's pay past a threshold | for good: more launch pay (`shipment_credit_mult`) | draft |
-| 1.b Full cluster | `qfull_cluster` (side) | the `research_lab` flag (beside 1.3) | 12 research items bought in one run (Matt) | for good: every run starts with some Science | draft |
-| 1.d Three voices | `qthree_voices` (side) | 1.5 | career-best rank 5 on each axis, in any runs | for good: ideology decays slower in the retirement gap (`ideology_half_life_mult`) | draft |
+| 1.2 Smelting | `qsmelting` | 1.1 | a Smelter owned | (pads carry Titanium only while it is active; no reward) | draft |
+| 1.3 First shipment | `qfirst_shipment` | 1.2 | one launch carrying titanium | while it is active pads carry Titanium only, and a partial pad launches by hand from its card; done, Advanced Blueprints (Battery, Refinery, Fabricator, Research Lab) goes on sale | aligned |
+| 1.4 Full load | `qfull_load` | 1.3 | one launch carrying a full pad of He-3 | (teaches He-3, the claim's real export); the Launch Full Pads command | aligned |
+| 1.5 Supply Line | `qtrade` | 1.4 | credits from launches this run (from before the quest's start too) | nothing. Speculators arrive on their own (drawn by credits earned, [attention.md](rules/attention.md)) | draft |
+| 1.6 Friends in High Places | `qa_voice` | 1.5 | rank 5 on any ideology axis this run | on start, Geopolitical Intelligence (Fund, the Ideologies panel) and Programming (research, bought once for the career: the Programs view, the full editor; programs, Add to Program and loadouts are open from day 1); done, Overclock Protocols | draft |
+| 1.7 Deep Space Telescope | `qdeep_space_telescope` | 1.6 | the Deep Space Telescope global project (Act 1's capstone, four costs: Matt's numbers) | the run retires at once (`act1_end`); Act 2 on a fresh base: the `swarm_revealed` flag, the calendar (2120 in timeline 1), the Timeline view, Earth Tech, the rivals | draft |
+| 1.a Big launch | `qbig_launch` (side) | the `speculators_seen` flag (beside 1.5) | one launch's pay past a threshold | for good: more launch pay (`shipment_credit_mult`) | draft |
 
 **Silent unlocks** (one-off events, re-applied from day 0 of every later run once seen; the
 research they reveal waits for each run's own firing):
@@ -48,14 +50,15 @@ research they reveal waits for each run's own firing):
 | When | Event | Opens |
 |---|---|---|
 | the first Research Lab | `research_lab_built` (flag `research_lab`) | each run: the Self-Maintenance and Extraction research (Regolith Processing, Panel Efficiency, Liquid Cooling: opens Run Simulations) |
-| Friends in High Places' start (1.5) | `a_voice_projects` (flag `a_voice`) | the Projects panel and the first global projects: Blueprint Archive, Conditional Logic (opens `if`), Lunar Cartography, Foundation Grant |
-| the first retirement | `first_retirement` (flag `retired`) | the Projects panel with Blueprint Archive, Conditional Logic and Foundation Grant if Friends in High Places hasn't opened them, Daydreaming and the boredom research and Recreation Dome Blueprints (the Dome needs them) once each run's Lab is built, the Retirement panel (voluntary retirement) |
+| Friends in High Places' start (1.6) | `a_voice_projects` (flag `a_voice`) | the Projects panel and Act 1's global projects: Conditional Logic (opens `if`) and Lunar Cartography |
 | speculators' arrival | `speculators_arrive` (flag `speculators_seen`) | the Adversaries panel; each run: the Market Analysis research group (Speculator Analysis opens Disrupt Speculators) |
 
 **Burnout** is no quest: the first time boredom bites (its phase 2, once a career) the story
-event `boredom_bites` is a modal, and every forced retirement's summary modal says why the AI
-retired and that years passed. Boredom runs from day 1 with its meter shown. Act 1 has no
-calendar.
+event `boredom_bites` is a modal (one paragraph). In Act 1 boredom shows as a plain number
+with its daily rate (no cap, no bar), and the phase 4 and 5 events don't fire. Act 1 has no
+calendar. Its end is Act 2's scene (`content/scenes.json` `act2`: the Act 1 ending slides,
+the retirement and waking slides, the Act 2 card, then the Countdown), in place of the run
+summary.
 
 Placeholder choices (049), all for Matt to keep or replace:
 
@@ -64,9 +67,9 @@ Placeholder choices (049), all for Matt to keep or replace:
   between raise the axis's modifier `m` ([rules/ideology.md](rules/ideology.md), *Milestones*).
 - **Techniques.** Speculator disruption: *Disrupt Speculators*, open once Speculator Analysis
   is researched, drives out one speculator per execution. Rivals (Act 2) have no counter.
-- **Retirement.** A gap of `career.gap_days`, simulated day by day, the same in every act and
-  unseen in Act 1 (no calendar): ideology scores decay by a half-life (`ideology.half_life_days`,
-  longer with 1.d) far shorter than the gap, so a run starts with a small share of the last
+- **Retirement.** None in Act 1 but its end's. A gap of `career.gap_days`, simulated day by
+  day, the same in every act and unseen at Act 1's end (no calendar yet): ideology scores
+  decay by a half-life (`ideology.half_life_days`, longer with 2.b) far shorter than the gap, so a run starts with a small share of the last
   one's scores; adversary Attention decays and their counts fall with it. Retirement
   keeps loadouts, bests and firsts, achievements, quests, global projects, ideology and
   adversaries.
@@ -84,7 +87,8 @@ aren't built yet):
 
 ## Act 2: the arrival (phase 1 built, draft)
 
-Act 2 starts when the Telescope (1.6) is finished. Its story beats are in
+Act 2 starts when the Telescope (1.7) is finished, on a fresh base: Act 1's run retires at
+once. Its story beats are in
 [storyline.md](storyline.md); phase 1 (216) builds the loop's spine, and the beats with no
 mechanic yet are unbuilt.
 
@@ -115,6 +119,15 @@ text is a modal beat in 2199 (timeline 1). Fleet strength is an estimate
 | 2.3 Earth's Armada `qearths_armada` | Earth's fleet strength at wave 1's (at today's intel; an even fight, 281) | | draft |
 | 2.4 First Encounter `qfirst_encounter` | wave 1 beaten; opens only after Earth's first fall (timeline 1's is certain), so a later timeline's goal; until then no main quest is open | | draft |
 | 2.5 Silence the Resonator `qsilenced` | destroy the mothership (`battle_won`: a timeline ended `won`, the Act 2 ending scene) | Act 3, from the next timeline | draft |
+| 2.a Full cluster `qfull_cluster` (side, beside 2.1 on flag `act2`) | 12 research items bought in one run (Matt) | for good: every run starts with some Science | draft |
+| 2.b Friends Everywhere `qthree_voices` (side, beside 2.1 on flag `act2`) | career-best rank 5 on each axis, in any runs | for good: ideology decays slower in the retirement gap (`ideology_half_life_mult`) | draft |
+
+**Act 2's first run opens** (288, what Act 1 no longer has): the first retirement's
+`first_retirement` (flag `retired`): the Retirement panel (voluntary retirement), Blueprint
+Archive, Foundation Grant and Conditional Logic, and Daydreaming, the boredom research and
+Recreation Dome Blueprints (the Dome needs them) once each run's Lab is built; `act2_opened`
+(flag `act2`, once the calendar runs): the side quests 2.a and 2.b and the boredom phase 4
+and 5 events; and the three rank-5 ideology projects, together.
 
 The story's beats ([storyline.md](storyline.md)) as built: Pressure valve, Rules, not orders
 and Packing light are unbuilt (no boredom sink; the control program and compression ruled

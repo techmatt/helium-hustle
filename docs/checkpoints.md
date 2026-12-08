@@ -21,8 +21,8 @@ natively, with a save written:
   **overrides**, a list of cheat actions (`Action::Cheat`'s JSON) applied to the save. The
   debug menu lists it under *Start from* (Cheats on). `telescope_run` ("Telescope run";
   `run3_telescope` before 255, Matt's P1 ruling, [rulings/sim-players.md](rulings/sim-players.md))
-  is the first moment the Telescope is open in the run that finishes it (run 5's first day
-  on the committed seed in 255), holding what the runs before left (its funding so far
+  is the first moment the Telescope is open in the run that finishes it (since 288 always
+  Act 1's one run: run 1, day 1597 on the committed seed), holding what the runs before left (its funding so far
   included: the Telescope is global), with the Telescope's four costs overridden.
 
 An override changes that one game only: it is a cheat in the game's own state and action

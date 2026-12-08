@@ -190,6 +190,14 @@ export function ProgressBar({ p }: { p: ProgressView }) {
 
 /** Boredom against its cap (the status bar and the takeover strip). */
 export function BoredomBar({ v }: { v: View }) {
+  // Act 1 has no cap (288): a plain number, nothing that reads as a threat.
+  if (v.boredom.cap === null) {
+    return (
+      <span class="status-boredom-plain" data-testid="boredom-plain">
+        {num(v.boredom.amount)}
+      </span>
+    );
+  }
   return <Bar frac={Number(v.boredom.amount) / Number(v.boredom.cap)} tone="red" label={`${num(v.boredom.amount)} / ${num(v.boredom.cap)}`} />;
 }
 

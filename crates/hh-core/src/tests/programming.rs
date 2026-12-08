@@ -1,4 +1,4 @@
-//! Programming (089, 091): a research-view item on sale once 1.5 Friends in High Places starts
+//! Programming (089, 091): a research-view item on sale once 1.6 Friends in High Places starts
 //! (111), bought once for the career (a career flag), opening the Programs nav
 //! tile (the editors) and nothing else: programs run from day 1.
 
@@ -18,8 +18,8 @@ fn research_shown(r: &crate::Rules, g: &GameState, id: &str) -> bool {
     r.view(g).research.iter().any(|x| x.id == id && x.visible)
 }
 
-/// The chain quests before 1.5 Friends in High Places.
-const BEFORE_A_VOICE: [&str; 4] = ["qpower_boot_sequence", "qfirst_shipment", "qfull_load", "qtrade"];
+/// The chain quests before 1.6 Friends in High Places.
+const BEFORE_A_VOICE: [&str; 5] = ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load", "qtrade"];
 
 /// A game with the research panel open and Friends in High Places started, science to spare.
 fn past_a_voice(r: &crate::Rules) -> GameState {
@@ -37,7 +37,7 @@ fn programming_is_sold_from_a_voice_and_bought_once_for_the_career() {
     g.run.enabled_panels.insert(research::RESEARCH_PANEL.into());
     set(&mut g, "science", "500");
     assert!(!nav_shown(&r, &g, "programs"), "a new game has no Programs tile");
-    g.career.completed_quests.extend(BEFORE_A_VOICE[..3].iter().map(|q| q.to_string()));
+    g.career.completed_quests.extend(BEFORE_A_VOICE[..4].iter().map(|q| q.to_string()));
     super::support::own(&mut g, "research_lab", 1);
     r.advance(&mut g, 1);
     assert!(!research_shown(&r, &g, FLAG), "not on sale after 1.3 or with the first lab");
@@ -51,7 +51,8 @@ fn programming_is_sold_from_a_voice_and_bought_once_for_the_career() {
     assert!(nav_shown(&r, &g, "programs"), "the Programs tile opens");
     assert!(!research_shown(&r, &g, FLAG), "never shown again once bought");
     assert!(!r.view(&g).research.iter().any(|x| x.id == FLAG), "not even as done in the run it was bought");
-    // A retirement keeps it, and it never goes back on sale.
+    // A retirement (Act 2's: 288) keeps it, and it never goes back on sale.
+    g.career.flags.insert(timeline::REVEAL_FLAG.into());
     g.run.enabled_panels.insert("retirement".into());
     r.apply(&mut g, &Action::Retire).unwrap();
     assert!(nav_shown(&r, &g, "programs"), "kept across a retirement");

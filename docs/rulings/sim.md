@@ -7,16 +7,12 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   separate, occasional human model that maps ticks to real minutes ([agents.md](../agents.md)).
 - **Sim players are proxies (Matt, 2026-11-30; 178).** When a sim player under-plays (a weak
   economy, never funding something, stalling), fix the player. Never size content down to fit
-  it. *The skilled players play Act 1's three-run arc (Matt, 2026-11-30; 180; the arc:
-  [projects.md](projects.md)):* each `axis_<axis>_skilled` search (the arc-plan search, removed in 199) scored, after rank 5 by run
-  2 (within the parity bars, below), the Telescope completed by the end of run 3, then the
-  career days to rank 5 and to the Telescope, summed (*default, 180*). Plans may key phases to
-  `run:2` (run 2 before 1.5: economy where it pays) and `run:3` beside 178's post-1.5 phase
-  (`quest:qa_voice`). *Run 2 retires at rank 5 (Matt, 2026-11-30; 180, replacing his first
-  answer to hold it open with Dream):* run 2 is not held open with Dream or a boredom tool (a
-  little Telescope funding in it is fine, not the plan); run 3 is the payoff, its economy
-  built and the Telescope funded from it, and the search's effort goes into run 3's phase
-  (a phase's `retire`: the run retires as soon as it can). *Defaults (180):* a phase's
+  it. *The skilled players play Act 1 as one run (Matt, 2026-12-07; 288, replacing 180's
+  three-run arc and its run-2 retirement at rank 5; [act1.md](act1.md)):* Act 1 has no
+  boredom cap and no retirement, and the Telescope's completion ends its run. The expert's
+  plan (`configs/sim/plans/econ_arc.json`) is one Act 1 run: Lunar Cartography funded from
+  Full Load, the Telescope paid from every surplus from Friends in High Places on; no
+  retire phase and no `run:` phases. *Defaults (180):* a phase's
   `sustain` means Dream for a committed player too, who then buys a Refinery when nothing
   makes He-3; once a phase's build order is done, nothing else is bought while the capstone
   owes credits; (the oracle is removed, 199). While a phase's build order is short and still progressing, an act
@@ -24,14 +20,15 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   pauses once the capstone needs none of what it makes (*defaults, 178*). *Arc plans (Matt,
   2026-11-30; 183 to 186; removed, 199):* the skilled axis players ran searched integer
   vectors for the whole arc, farmed on remote workers; 185 re-sized the Telescope from them.
-  *Since 191* the skilled tier and the Telescope's sizing are the planner
+  *Since 191* the skilled tier is the planner
   under the author's ([sim-players.md](sim-players.md), [projects.md](projects.md)).
 - **Agent code is player code (022, default).** Sim agents' numbers (knob defaults, weights,
   caps) are strategy, not rules, so CLAUDE.md's "no defaults in code" does not cover them; a
   number that mirrors a config or content value says so in a comment.
 - **Hands-off measure (036, default; redefined 2026-11-22).** "Runs are smooth" (Act 1's exit)
   is read by the `handsoff` player: it loads the best known loadout at every reset; its only
-  hand move is a stale-run retirement (`stale_days` with nothing bought), a backstop since 062's `retire` line.
+  hand move is a stale-run retirement (`stale_days` with nothing bought), a backstop since 062's `retire` line
+  (from Act 2: Act 1 refuses every retirement, 288).
   Its programs are data, a loadout file in the repo, updated when the rules or the best
   loadout change; runs until `if` opens (and that one) are the expert's at medium's looks
   (221); Conditional Logic lasts a lifetime (278), so `if` stays open after that. Its
@@ -60,9 +57,11 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   to the axis (medium at its sparser looks; *since 245* it runs its axis's tool command,
   Dream or Theorize, as the Nationalist buys Domes); `axes` reports each axis's
   result against the bars below, so a weak or broken axis shows as a number. The bars were
-  set on the expert (the planner under the author, 191): skilled run 1 finishes Blueprint
-  Archive and Lunar Cartography but ends under ~80% of the rank-5 score; run 2 reaches rank 5
-  on every axis, each axis's day within ±15% of the three-axis mean. Medium (from
+  set on the expert (the planner under the author, 191) when Act 1 was three runs: skilled
+  run 1 finishes Blueprint Archive and Lunar Cartography but ends under ~80% of the rank-5
+  score; run 2 reaches rank 5 on every axis, each axis's day within ±15% of the three-axis
+  mean. Since 288 Act 1 is one run and the Archive is Act 2's, so the run-1 and run-2 bars
+  no longer match the game (not restated yet). Medium (from
   Blueprint Archive, Lunar Cartography and Foundation Grant done): rank 5 within one run.
   Levers: `rank_base_score` for when (38.5 since 245), per-axis tool strength for parity (nudges removed, 242), Fund
   identical on every axis. 
@@ -72,7 +71,7 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   whether the skilled player is at or ahead of each logged human career; behind on a run-1
   milestone is a warning (kind `human`, `warning_checks.py --human`), never gating.
 - **Projects in skilled run 1 (Matt, 2026-11-27; 131).** Projects open at Friends in High Places' start;
-  finishing Blueprint Archive and Lunar Cartography in run 1 is the player's job: bank
+  finishing Lunar Cartography in run 1 (Blueprint Archive is Act 2's since 288) is the player's job: bank
   ahead, then fund both at the cap from the day they open (how long that takes is their
   costs over the funding cap). On rules 52
   (Matt, 2026-11-28) the agent and its plan meet it, never a rules change.

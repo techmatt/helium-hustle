@@ -3,6 +3,15 @@
 use super::{baseline, f, rules};
 use crate::{scenario, Action, Fx, Record, Session};
 
+/// Completes the chain by cheat through the Deep Space Telescope: Act 1's run retires
+/// (288), and the game is in Act 2, recorded so it replays.
+fn to_act2(s: &mut Session) {
+    while crate::modules::career::act1(&s.state) {
+        s.apply(&Action::Cheat { cheat: crate::Cheat::CompleteQuest }).unwrap();
+    }
+    s.advance(1);
+}
+
 #[test]
 fn cheats_apply_through_actions_mark_the_game_and_replay() {
     let r = rules();
@@ -28,12 +37,16 @@ fn cheats_apply_through_actions_mark_the_game_and_replay() {
     assert!(warnings.is_empty(), "{warnings:?}");
     assert_eq!(g.fingerprint(), s.state.fingerprint());
     assert!(r.view(&g).cheated);
-    // Boredom set to the cap retires the run on the next tick.
-    let cap = r.view(&s.state).boredom.cap;
+    // Past Act 1 (288: Act 1 has no cap), boredom set to the cap retires the run on the
+    // next tick.
+    assert_eq!(r.view(&s.state).boredom.cap, None, "Act 1: no cap");
+    to_act2(&mut s);
+    assert_eq!(s.state.career.run_number, 2, "the Telescope retired Act 1's run");
+    let cap = r.view(&s.state).boredom.cap.expect("Act 2: a cap");
     s.apply(&cheat(crate::Cheat::SetBoredom { amount: cap + f("5") })).unwrap();
     assert_eq!(s.state.amount("boredom"), cap);
     s.advance(1);
-    assert_eq!(s.state.career.run_number, 2);
+    assert_eq!(s.state.career.run_number, 3);
     assert!(s.state.cheated, "the mark outlives the run");
 }
 
@@ -94,8 +107,9 @@ fn the_cheat_building_adds_a_thousand_credits_and_ten_to_every_other_shown_incom
     assert!(warnings.is_empty(), "{warnings:?}");
     assert_eq!(g.fingerprint(), s.state.fingerprint());
     assert!(g.cheated);
-    s.apply(&Action::Retire).unwrap();
-    s.advance(1);
+    // No retiring in Act 1 (288): the Telescope's completion ends the run.
+    assert!(s.apply(&Action::Retire).is_err());
+    to_act2(&mut s);
     assert_eq!((s.state.career.run_number, s.state.run.cheat_buildings), (2, 0));
 }
 
@@ -159,9 +173,12 @@ fn project_costs_override_a_rows_costs_in_that_game_only_and_replay() {
     // Another game is on the row's costs; this one keeps the override over a retirement.
     let other = Session::new(&baseline(), 14, None).unwrap();
     assert_eq!(crate::modules::projects::costs(&other.rules, &other.state, p), row);
+    // Act 1 has no cap (288): the Telescope's completion retires its run.
     s.apply(&Action::Cheat { cheat: crate::Cheat::SetBoredom { amount: f("1000000") } }).unwrap();
     s.advance(2);
-    assert_eq!(s.state.career.run_number, 2, "boredom at its cap retires the run");
+    assert_eq!(s.state.career.run_number, 1, "no cap in Act 1");
+    to_act2(&mut s);
+    assert_eq!(s.state.career.run_number, 2, "the Telescope retired the run");
     assert!(crate::modules::projects::costs(&s.rules, &s.state, p).values().all(|v| *v == f("20000")));
     let (g, warnings) = Record::from_json(&s.record().to_json()).unwrap().replay().unwrap();
     assert!(warnings.is_empty(), "{warnings:?}");

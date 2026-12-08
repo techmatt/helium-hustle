@@ -8,9 +8,12 @@ use crate::content::content;
 use crate::modules::{boredom, economy, ideology, programs};
 use crate::{Action, Fx, GameState, Rules};
 
+/// Burnout fired, past Act 1 (288: the cap, its retirement and the escalation are Act 2's
+/// on; the reveal flag alone, no calendar yet).
 fn burnt(r: &Rules) -> GameState {
     let mut g = r.new_game(1);
     g.career.flags.insert(boredom::BURNOUT_FLAG.into());
+    g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
     g
 }
 
@@ -61,9 +64,9 @@ fn the_dome_lifts_the_cap_by_nationalist_rank_with_no_daily_relief_and_its_purch
     let r = rules();
     let mut g = burnt(&r);
     own(&mut g, "recreation_dome", 1);
-    assert_eq!(boredom::cap(&r, &g), f("1100"));
+    assert_eq!(boredom::cap(&r, &g), Some(f("1100")));
     g.run.ideology.insert("nationalist".into(), f("50"));
-    assert_eq!(boredom::cap(&r, &g), f("1110"), "100 × 1.1");
+    assert_eq!(boredom::cap(&r, &g), Some(f("1110")), "100 × 1.1");
     set(&mut g, "boredom", "10");
     let rate = boredom::rate(&r, &g);
     r.advance(&mut g, 1);

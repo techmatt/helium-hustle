@@ -325,9 +325,16 @@ impl Tracker {
     }
 }
 
-/// The career log's latest retirement, chosen or forced.
+/// The career log's latest retirement, chosen or forced (Act 1's end's among the forced:
+/// no choice, 288).
 pub fn last_retirement(g: &GameState) -> Option<&hh_core::state::LogEntry> {
-    g.career.log.iter().rev().find(|e| e.kind == "retired" || e.kind == "forced_retirement")
+    g.career.log.iter().rev().find(|e| is_retirement(&e.kind))
+}
+
+/// A career log kind that is a retirement: chosen (`retired`), or forced by boredom or
+/// Act 1's end (288).
+pub fn is_retirement(kind: &str) -> bool {
+    matches!(kind, "retired" | "forced_retirement" | "act1_end")
 }
 
 /// When each milestone and long goal was first met, read as a career plays: one home

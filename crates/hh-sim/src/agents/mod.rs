@@ -220,7 +220,7 @@ pub fn skilled(commit: Option<usize>) -> String {
 }
 
 /// The expert (Matt, 2026-12-03; 221): today's search-then-play player, the planner under
-/// the author (docs/planner.md) on its three-run arc plan and the career strategies
+/// the author (docs/planner.md) on its one-run Act 1 plan and the career strategies
 /// searched for its axis when stored (`strategy::career_key`), else the first axis's.
 /// Run only when Matt asks (`hh-sim strategy`, the toolbar's expert, `--agents`).
 /// Fund gets three seats (191).
@@ -475,9 +475,9 @@ pub fn pick_branches(p: &mut Player) {
     }
 }
 
-/// Before Launch Full Pads opens (1.3 Full Load's completion), a player launches pads by
+/// Before Launch Full Pads opens (1.4 Full Load's completion), a player launches pads by
 /// hand from their cards: a full one, or one carrying what the active
-/// `launch_cargo` quest asks for (1.2's 20 titanium). Player strategy.
+/// `launch_cargo` quest asks for (1.3's 20 titanium). Player strategy.
 pub fn hand_launch(p: &mut Player) {
     let v = p.view();
     if command_unlocked(v, roles::launch()) {
@@ -643,13 +643,15 @@ mod tiers {
         play(&g).unwrap()
     }
 
-    /// How far a career got: projects done, then its best rank on the axis it funds.
-    fn reach(r: &GameResult) -> (usize, i64) {
-        (r.projects.len(), r.best_ranks.values().copied().max().unwrap_or(0))
+    /// How far a career got: projects done, then its best rank on the axis it funds, then
+    /// how soon Act 1's one run ended (288: the Telescope ends it; never, last).
+    fn reach(r: &GameResult) -> (usize, i64, std::cmp::Reverse<u64>) {
+        let act1 = r.runs.first().map_or(u64::MAX, |run| run.ticks);
+        (r.projects.len(), r.best_ranks.values().copied().max().unwrap_or(0), std::cmp::Reverse(act1))
     }
 
     /// The tiers keep their order (200; the generalist handicapped by looks since 221): over a
-    /// three-run career casual gets less far than medium, medium no farther than skilled
+    /// career casual gets less far (or ends Act 1 later) than medium, medium no farther than skilled
     /// (200, Matt's call);
     /// casual still buys research in run 1 (its bar since the plain author went, Matt's
     /// call: the old "past the Blueprints" went with casual's plan).

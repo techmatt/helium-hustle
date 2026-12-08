@@ -138,10 +138,10 @@ pub(crate) fn outcomes(g: &crate::GameState) -> Vec<Option<crate::state::LineOut
 // The golden constants: update all four together on a `RULES_REVISION` bump
 // with `python scripts/set_golden.py` (it also sets `GOLDEN_*` in
 // scripts/wasm-smoke.mjs); never type them (README, *Rules changes*).
-const GOLDEN_REVISION: u32 = 100;
-const GOLDEN_FINGERPRINT: &str = "bffbfbb19ab2bf6e";
-const GOLDEN_CONTENT_HASH: &str = "516ef6839bb3ab1f";
-const GOLDEN_CONFIG_HASH: &str = "46eb0c1770f7aa3c";
+const GOLDEN_REVISION: u32 = 101;
+const GOLDEN_FINGERPRINT: &str = "6e9d29a74ae5f01a";
+const GOLDEN_CONTENT_HASH: &str = "4dcc3d6ad3d4248f";
+const GOLDEN_CONFIG_HASH: &str = "3bfbe619aa901562";
 
 /// The golden game, played once per test binary and shared by the tests that read it
 /// (286: each played its own, ~1.5 s apiece).
@@ -156,7 +156,9 @@ fn golden_game() {
     assert_eq!(s.state.tick, GOLDEN_TICKS);
     let c = &s.state.career;
     assert!(c.completed_quests.contains("qfirst_shipment"), "the golden game ships");
-    assert!(c.retirements >= 1, "the golden game retires");
+    // 288: Act 1 is one run, so the golden game's boredom passes the cap it once retired at.
+    assert_eq!(c.retirements, 0, "the golden game plays Act 1 as one run");
+    assert!(s.state.amount("boredom") > crate::Fx::from_int(1000), "boredom past 1,000, no retirement");
     assert_eq!((RULES_REVISION, s.state.fingerprint().as_str()), (GOLDEN_REVISION, GOLDEN_FINGERPRINT));
     assert_eq!(content_hash(), GOLDEN_CONTENT_HASH);
     assert_eq!(baseline().hash(), GOLDEN_CONFIG_HASH);

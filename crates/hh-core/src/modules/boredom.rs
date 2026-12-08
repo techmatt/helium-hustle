@@ -1,7 +1,8 @@
 //! **boredom**: once Burnout has fired in the career, boredom grows each day by
 //! the phase of the run's day count, times the stacked rate modifiers (a command's flat boredom
 //! counts from the first day); its cap is a base plus Recreation Domes;
-//! reaching the cap forces retirement (`career`) (docs/rules/boredom.md).
+//! reaching the cap forces retirement (`career`). Act 1 has no cap and no escalation (288)
+//! (docs/rules/boredom.md).
 
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
 use crate::config::ModuleConfig;
@@ -63,10 +64,16 @@ pub fn phase(r: &Rules, day: u64) -> u32 {
     r.p.boredom.phase_days.iter().filter(|&&d| d <= day).count() as u32
 }
 
-/// The boredom cap: the base, plus the talents' `boredom_cap_add`, plus every working
-/// (active, upkeep-paid) building's `store` on boredom, each × its tagged axis's modifier
-/// (the Recreation Dome).
-pub fn cap(r: &Rules, g: &GameState) -> Fx {
+/// The boredom cap, `None` in Act 1 (288: Act 1 has no cap, so no clamp from above and
+/// no forced retirement; `career::act1`). From Act 2 on: [`cap_value`].
+pub fn cap(r: &Rules, g: &GameState) -> Option<Fx> {
+    (!super::career::act1(g)).then(|| cap_value(r, g))
+}
+
+/// The boredom cap as Act 2 on has it: the base, plus the talents' `boredom_cap_add`, plus
+/// every working (active, upkeep-paid) building's `store` on boredom, each × its tagged
+/// axis's modifier (the Recreation Dome).
+pub fn cap_value(r: &Rules, g: &GameState) -> Fx {
     let mut cap = r.p.boredom.base_cap.saturating_add(super::cortex::bonus(g, "boredom_cap_add"));
     for b in &content().buildings {
         let n = g.working(&b.id) as i64;
@@ -132,7 +139,17 @@ pub fn escalation(r: &Rules, day: u64) -> Fx {
     r.p.boredom.escalation_per_year.pow_int(years_past_last_phase(r, day)).unwrap_or(Fx::MAX)
 }
 
-/// Boredom's clock: the run's days less those played in Sandbox (`cheat.rs`), so a run
+/// Today's escalation factor as the run grows by it: 1 in Act 1 (288) or before the last
+/// phase, else [`escalation`] at boredom's clock.
+pub fn escalation_now(r: &Rules, g: &GameState) -> Fx {
+    if super::career::act1(g) {
+        Fx::ONE
+    } else {
+        escalation(r, clock(g))
+    }
+}
+
+/// Boredom's clock:the run's days less those played in Sandbox (`cheat.rs`), so a run
 /// switched out of Sandbox resumes boredom's phase and escalation where they froze. The
 /// phase, escalation and every view of them read this, never `run.day` itself.
 pub fn clock(g: &GameState) -> u64 {
@@ -149,12 +166,12 @@ pub fn rate(r: &Rules, g: &GameState) -> Fx {
 }
 
 /// Phase `i`'s (0-based) growth a day under this run's multiplier, the last phase times its
-/// escalation today (before the last phase the escalation is 1).
+/// escalation today (before the last phase the escalation is 1; none in Act 1, 288).
 pub fn phase_rate(r: &Rules, g: &GameState, i: usize) -> Fx {
     let rates = &r.p.boredom.phase_rates;
     let base = rates[i] * multiplier(r, g);
     if i + 1 == rates.len() {
-        base.checked_mul(escalation(r, clock(g))).unwrap_or(Fx::MAX)
+        base.checked_mul(escalation_now(r, g)).unwrap_or(Fx::MAX)
     } else {
         base
     }
@@ -169,7 +186,8 @@ pub fn grow(r: &Rules, g: &mut GameState) {
     g.track("growth", BOREDOM, v, Fx::ZERO);
 }
 
-/// Boredom reached its cap: the run must end (checked after the tick's clamp).
+/// Boredom reached its cap: the run must end (checked after the tick's clamp). Never in
+/// Act 1, which has no cap.
 pub fn at_cap(r: &Rules, g: &GameState) -> bool {
-    g.amount(BOREDOM) >= cap(r, g)
+    cap(r, g).is_some_and(|c| g.amount(BOREDOM) >= c)
 }

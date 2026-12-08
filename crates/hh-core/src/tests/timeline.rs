@@ -48,7 +48,9 @@ fn the_calendar_starts_in_act2_year_and_retirements_cost_the_gap() {
     r.advance(&mut g, 1);
     let t = g.saga.timeline.clone().unwrap();
     let act2 = timeline::day_of_year(&r, r.p.timeline.act2_year);
-    assert_eq!((t.number, t.day), (1, act2 + 2), "timeline 1 starts at the reveal, on Act 2's first day");
+    // The reveal's tick starts it on 2120's eve and moves it to 2120's first day (288), and
+    // the tick here one more.
+    assert_eq!((t.number, t.day), (1, act2 + 1), "timeline 1 starts at the reveal, on Act 2's first day");
     assert_eq!(t.arrival, timeline::day_of_year(&r, r.p.timeline.arrival_year), "a fixed date");
     let v = r.view(&g);
     assert_eq!((v.saga.year, v.saga.arrival_year), (Some(r.p.timeline.act2_year), Some(r.p.timeline.arrival_year)));
@@ -66,10 +68,10 @@ fn nothing_counts_toward_the_swarm_before_the_first_discovery() {
     let mut g = r.new_game(7);
     g.career.completed_quests.insert("qpower_boot_sequence".into());
     r.advance(&mut g, 10);
-    g.run.enabled_panels.insert("retirement".into());
-    r.apply(&mut g, &Action::Retire).unwrap();
+    // A retirement inside Act 1 (none since 288; a save from before may hold one).
+    crate::modules::career::retire(&r, &mut g, false);
     r.advance(&mut g, 10);
-    assert!(crate::state::is_default(&g.saga), "neither days nor retirements count before 1.6");
+    assert!(crate::state::is_default(&g.saga), "neither days nor retirements count before 1.7");
     let v = r.view(&g);
     assert!(!v.saga.revealed && v.saga.days_left.is_none() && v.saga.year.is_none(), "no calendar shows");
     // The discovery starts the calendar that day, in Act 2's year, however many retirements came before.
@@ -77,7 +79,8 @@ fn nothing_counts_toward_the_swarm_before_the_first_discovery() {
     r.advance(&mut g, 1);
     assert!(!crate::modules::projects::completed(&g, "deep_space_telescope"));
     let years = r.p.timeline.arrival_year - r.p.timeline.act2_year;
-    assert_eq!(r.view(&g).saga.days_left, Some((years * r.p.economy.days_per_year) as u64 - 1));
+    // The discovery's day is 2120's first (288): the whole span to the arrival is left.
+    assert_eq!(r.view(&g).saga.days_left, Some((years * r.p.economy.days_per_year) as u64));
 }
 
 /// Retires `n` times (each moves the calendar one gap).
@@ -231,7 +234,7 @@ fn a_forced_retirement_into_the_fall_keeps_its_run_record() {
     let arrival = g.saga.timeline.as_ref().unwrap().arrival;
     g.saga.timeline.as_mut().unwrap().day = arrival - 100;
     let run = g.career.run_number;
-    let cap = crate::modules::boredom::cap(&r, &g);
+    let cap = crate::modules::boredom::cap(&r, &g).expect("Act 2: a cap");
     g.run.resources.insert("boredom".into(), cap);
     r.advance(&mut g, 1);
     assert_eq!(g.saga.ended, 1, "the same tick falls");
@@ -407,7 +410,9 @@ fn global_projects_effects_last_as_long_as_their_completion() {
         g.career.completed_quests.insert(q.into());
         g.career.seen_events.insert(q.into());
     }
-    // The first global projects are offered from Friends in High Places' start (a day's events).
+    // The first global projects are offered from Friends in High Places' start, the Blueprint
+    // Archive from the first retirement (Act 1's end, 288) (a day's events).
+    g.career.retirements = 1;
     r.advance(&mut g, 1);
     for id in ["conditional_logic", "blueprint_archive", "deep_space_telescope"] {
         finish(&r, &mut g, id);

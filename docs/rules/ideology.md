@@ -69,7 +69,9 @@ Act 2 goal, 15 possible but not required, 20+ end-game.
 | Rationalist | Universal Research Archive: every run starts owning the timeline's research | Every Earth Tech gain (`earth_tech_gain_mult`) ×1.2 |
 
 Ranks 15 and 20 are undesigned: their slots show, "Not designed yet" once reached. A rank-5
-project opens and funds as every `ideology_rank` project ([projects.md](projects.md)). A
+project opens and funds as every `ideology_rank` project ([projects.md](projects.md)): never
+in Act 1, so the three open together from Act 2's first run (288), and meanwhile the card's
+rank-5 milestone reads "Opens the X project in Act 2". A
 passive is the `passive_<axis>` param, modifier keys and factors, a source of the shared
 modifier framework ([modifiers.md](modifiers.md)) while on.
 
@@ -83,15 +85,15 @@ holds it.
 Retire), each axis's best rank and best score in the career are raised to the current ones (they start at 0, so a negative axis leaves them at 0).
 Despite the name they are a timeline's: a timeline's end clears them (`timeline::end_timeline`).
 Three `timeline` (global) projects open on the best rank (rank 5 on an axis opens its
-project for the timeline, funded at rank 2 or more: [projects.md](projects.md)), and side quest 1.d Friends Everywhere needs a best rank of 5
-on each axis, so separate runs can reach it ([events.md](events.md)). Quest 1.5 Friends in High Places reads
+project for the timeline, funded at rank 2 or more: [projects.md](projects.md)), and Act 2's side quest 2.b Friends Everywhere needs a best rank of 5
+on each axis, so separate runs can reach it ([events.md](events.md)). Quest 1.6 Friends in High Places reads
 this run's rank instead: 5 on any axis.
 
 **Carried scores and the gap.** A retirement keeps the run's scores in the career. Through
 the retirement gap's `gap_days` days ([career.md](career.md)) each is multiplied each day by
 `0.5^(1 / (half_life_days × ideology_half_life_mult))` (fractional, through `libm`, floored
 to 10^-6): proportional decay toward 0, one half-life for all three axes. The modifier is
-side quest 1.d Friends Everywhere's reward (×2 once it is completed). The Cortex's
+side quest 2.b Friends Everywhere's reward (×2 once it is completed). The Cortex's
 `ideology_gap_decay_mult` then scales the day's loss, 1 minus that factor. A new run starts
 each axis at its carried score.
 A run keeps `0.5^(gap_days / half-life)` of the last run's scores (more with Friends
@@ -129,7 +131,7 @@ Geopolitical Intelligence research.
 The three axes are fixed ids in code (`content::AXES`), named by content rows:
 `content/commands.json` `fund` effects and `ideology` (Dream, Theorize);
 `content/buildings.json` `ideology` (tagged buildings); `content/projects.json` `ideology_rank` unlocks; `content/events.json`
-`ideology_rank_any` (1.5) and `ideology_rank_each` (1.d) conditions and the `ideologies`
+`ideology_rank_any` (1.6) and `ideology_rank_each` (2.b) conditions and the `ideologies`
 panel (Political Currents event).
 The passives are config (`passive_<axis>`); the milestone projects are content rows.
 

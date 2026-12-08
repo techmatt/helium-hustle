@@ -26,7 +26,7 @@ is refused), so one set of conditions serves quests and projects. Today's rows u
 | `unlock` | Holds when |
 |---|---|
 | `project_enabled` | an event's `enable_project` enabled the project this run (seen events re-apply at run start) |
-| `ideology_rank` | opened and held (Matt, 246): this timeline's best rank on `axis` (the career's best, which a timeline's end clears; recorded at step 14, so the day after) reached `rank`, and the run's rank on it now is at least `rank / rank_fund_divisor` (2) rounded down. The faction projects open at 5 and fund at 2 or more in any run of the timeline, the opening run included; a new timeline must reach 5 again. The card says both ranks |
+| `ideology_rank` | never in Act 1 (288: the three rank-5 projects open together from Act 2's first run; the Ideologies card's rank-5 milestone reads "Opens the X project in Act 2" meanwhile). Then opened and held (Matt, 246): this timeline's best rank on `axis` (the career's best, which a timeline's end clears; recorded at step 14, so the day after) reached `rank`, and the run's rank on it now is at least `rank / rank_fund_divisor` (2) rounded down. The faction projects open at 5 and fund at 2 or more in any run of the timeline, the opening run included; a new timeline must reach 5 again. The card says both ranks |
 | `quest_active` | the quest is active now or completed in any run |
 | `research_completed` | the item is bought this run ([research.md](research.md)) |
 | `flag_set` | the flag holds: a career flag, or a live `flag` reward's (below) |
@@ -142,20 +142,14 @@ all `timeline` but two `forever`: Fringe's starting science and, since 278, Cond
 `rewards` (none repeats yet; no row has `min_days`); names and descriptions are the Godot
 placeholders but for the draft rows (049): Conditional Logic (1,000 credits and 500 science;
 its reward the `logic_if` flag that opens `if`, [programs.md](programs.md)) and the
-Deep Space Telescope, Act 1's capstone (offered once quest 1.6 is active; its first
-completion completes 1.6; rebuilt each timeline, at the same cost, for its placeholder
-passive, `science_output_mult` and `nationalist_growth_mult` ×1.1, and only that: the
-calendar runs without it, and what 1.6 opened stays: [timeline.md](timeline.md)).
-**The Telescope's costs** (Matt, 177; a capstone may take four or five resources, any other
-project at most three): 10,000 credits and 500 titanium for its structure, 500 circuits
-for its detectors, 500 science for observing programs and analysis; no minimum. Matt's
-numbers (2026-12-02; 207), one cost shared by the three axes, picked with the sim's skilled
-player in mind as far better than a human, not cut to it: 500 each, not his first 1,000,
-because the skilled player did not finish the Telescope reasonably easily in run 3 at 1,000
-([rulings/projects.md](../rulings/projects.md)). Titanium, circuits and science sit under the
-sanity floor (twice the largest cost of that resource among Act 1's other projects), which
-for the Telescope is a reported check, not a bound. Progress carries across runs within a
-timeline. **Artificial Cognition** (258, Act 2's economic goal, offered while Earth Tech's Society R2
+Deep Space Telescope, Act 1's capstone (offered once quest 1.7 is active; its first
+completion completes 1.7 and ends Act 1's one run, [career.md](career.md); rebuilt each
+timeline, at the same cost, for its placeholder passive, `science_output_mult` and
+`nationalist_growth_mult` ×1.1, and only that: the calendar runs without it, and what 1.7
+opened stays: [timeline.md](timeline.md)). **The Telescope's costs** (Matt's; a capstone may
+take four or five resources, any other project at most three): 10,000 credits, 500
+titanium, 500 circuits and 500 science; no minimum ([rulings/projects.md](../rulings/projects.md)).
+In a rebuild its progress carries across a timeline's runs. **Artificial Cognition** (258, Act 2's economic goal, offered while Earth Tech's Society R2
 is held, 271: 25,000 credits, 1,000 titanium, 1,000 circuits, 2,000 science, about 2.5 Telescopes):
 its first completion completes 2.2, whose `introspect` flag opens the Cortex for good
 ([cortex.md](cortex.md)); rebuilt each timeline for `insight_yield_mult` ×1.25. Blueprint Archive (draft: 2,000 credits and 300 science):
@@ -171,21 +165,22 @@ and 1,000 titanium; AI Consciousness Act 2,000 credits, 1,000 circuits and 1,000
 Universal Research Archive (283: a real investment from timeline 3 on, not calibrated on
 timeline 1) 30,000 credits, 1,500 science and 1,500 circuits. Funded at the caps, a project takes the longest of its costs
 over their caps, in days (or its own minimum, where it has a longer one). **Where they open.** The Projects panel, where a player sees them, opens
-at Friends in High Places' start (quest 1.5; the silent `a_voice_projects` event, a `quest_active`
-condition) with Blueprint Archive, Conditional Logic, Lunar Cartography and Foundation
-Grant (each `project_enabled`); a first retirement before it (the silent `first_retirement`
-event, [events.md](events.md)) opens the panel with all of those but Lunar Cartography.
+at Friends in High Places' start (quest 1.6; the silent `a_voice_projects` event, a `quest_active`
+condition) with Conditional Logic and Lunar Cartography (each `project_enabled`). Act 1 has
+those and the Telescope only (288). The first retirement, Act 1's end (the silent
+`first_retirement` event at Act 2's first run, [events.md](events.md)), opens the panel with
+Blueprint Archive, Foundation Grant and Conditional Logic; the rank-5 projects open from Act 2.
 
 ## Port notes
 
 - Conflict: Microwave Receiver gate: see [economy.md](economy.md#port-notes).
-- Changed: Friends in High Places' start (and the first retirement) enables Foundation Grant and the
-  Projects panel (the Godot data had Market Awareness, a quest no longer in the line).
+- Changed: the first retirement enables Foundation Grant, and Friends in High Places' start
+  the Projects panel (the Godot data had Market Awareness, a quest no longer in the line).
 - Changed (246): Deep Core Survey and Grid Recalibration are research items
   ([research.md](research.md)); Market Cornering Analysis and Speculator Dossier are global,
   with their Godot costs and effects kept (Matt judges their strength later).
 - Candidate: a `quest_active` gate holds while the quest is active or after it is
-  completed (the Deep Space Telescope stays fundable after 1.6 completes).
+  completed (the Deep Space Telescope stays fundable after 1.7 completes).
 - Candidate: a project's `command_boredom` values replace the commands' own boredom per
   execution rather than adding to it; the AI Consciousness Act's only entry is Introspect's
   (283; it replaced Cloud Compute's ×1.5).

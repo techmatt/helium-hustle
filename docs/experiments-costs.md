@@ -23,17 +23,17 @@ preview` (`npx vite build --minify false` names the functions).
 no tier). Hands-off loadouts the same way: `--agents "a=handsoff:loadout=out/x/a.txt,..."`
 plays each file for the built-in `configs/sim/handsoff_loadout.txt` (no commas in a path).
 
-**Past run 1** (1.5, 1.6, the Telescope) read a player on an axis (`trace --agents
+**Act 1's late quests** (1.6, 1.7, the Telescope) read a player on an axis (`trace --agents
 skilled`, or a spec with `commit` 1 Nationalist, 2 Humanist, 3 Rationalist; the expert's
-`strat=` names its stored strategies). After 1.5: `axes --skills skilled --window DAYS`
-plays each case on from rank 5 to its retirement (or DAYS) and tables what it made and when
-the Telescope finished (178); the three-run arc (180): `--window 100000 --follow --last-run
-3` tables what the Telescope was paid by run 3's end (run 3's net: that less *After rank
-5*). A funding wall: `trace --agents <spec> --at T` at run 3's last tick (`progress:`).
+`strat=` names its stored strategies). After 1.6: `axes --skills skilled --window DAYS`
+plays each case on from rank 5 (or DAYS) and tables what it made and when the Telescope
+finished (178). The three-run arc's read (180, `--follow --last-run 3`) is gone with the arc:
+Act 1 is one run (288), ended by the Telescope. A funding wall: `trace --agents <spec> --at
+T` at a tick late in the Act 1 run (`progress:`).
 Between two ticks: `trace --at T` twice (`run produced:`); `--at` also prints research,
 each axis's score, rank and modifier, and boredom by source.
 
-**Tuning a committed player (`hh-sim axes`):** a three-run career is about a second or
+**Tuning a committed player (`hh-sim axes`):** a career of a few runs is about a second or
 less (release, one thread; no rollouts; what a search of the expert's strategies costs:
 [strategies.md](strategies.md)). **Act 2:** `hh-sim timelines --timelines 2` (the skilled
 player through a fall into timeline 2; with Earth Tech's rows

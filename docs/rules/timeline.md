@@ -4,15 +4,15 @@ Act 2's loop (216, phase 1: the calendar, the arrival, the temporal reset and th
 records; the arrival's battle is [arrival.md](arrival.md)) and, still **draft**, Acts 3 to 5's mechanics (the repel, entanglement, the
 vault, the super timeline, the ending): placeholder numbers and text, for Matt to keep, cut
 or rewrite. The story they serve is [../arc.md](../arc.md) and
-[../storyline.md](../storyline.md). Nothing here runs before the swarm's reveal (quest 1.6),
+[../storyline.md](../storyline.md). Nothing here runs before the swarm's reveal (quest 1.7),
 so Act 1 doesn't see it.
 
 ## Rules
 
-**The reveal.** Act 1's last beat, quest 1.6 Deep Space Telescope, completes when the Deep
+**The reveal.** Act 1's last beat, quest 1.7 Deep Space Telescope, completes when the Deep
 Space Telescope global project first does ([events.md](events.md)). It sets the career flag
-`swarm_revealed`, opens the Timeline and Earth Tech panels, and Act 2 begins; all of
-that stays for the career. The Telescope itself is a `timeline` project: a timeline's end
+`swarm_revealed`, opens the Timeline and Earth Tech panels, retires Act 1's one run at once
+([career.md](career.md), *Act 1's end*), and Act 2 begins; all of that stays for the career. The Telescope itself is a `timeline` project: a timeline's end
 takes it, and re-funding it brings back only its passive ([projects.md](projects.md)). The
 draft `quiet_days` condition counts days this run since the player's last order (`Run.last_order`:
 the run's day of the last applied action other than a cheat; programs don't count).
@@ -21,11 +21,14 @@ the run's day of the last applied action other than a cheat; programs don't coun
 ([earth_tech.md](earth_tech.md)) and its
 calendar day, `Timeline.day`, counted from the first day of `start_year` (2100). The year is
 `start_year + day / days_per_year` (economy's 365): a day is still a tick. Timeline 1 starts
-at the reveal on `act2_year`'s (2120) first day; every later timeline starts on day 0, 2100.
-Act 1 has no calendar: before the reveal no day and no retirement counts (the UI dates Act 1
-2100 to 2120 however many retirements it took), so a player who never finishes the Telescope
-never reaches a timeline's end. Every later timeline runs its calendar whether or not the
-Telescope has been rebuilt. **Each retirement moves the calendar by the retirement gap**,
+at the reveal (step 17 of the reveal's tick, after Act 1's end retired the run) on the eve
+of `act2_year` (2120), then moves a day as every timeline start does, so Act 2's first
+run's day 0 reads 2120, day 1; every later timeline starts on day 0, 2100. (A CompleteQuest
+cheat that finishes the Telescope runs that last step itself, so the same holds.) Act 1 has no
+calendar (the UI dates it 2100 to 2120): its end's gap moves none, as no timeline exists yet
+(`timeline::on_retire` returns), and a player who never finishes the Telescope never reaches
+a timeline's end. Every later timeline runs its calendar whether or not the Telescope has
+been rebuilt. **Each later retirement moves the calendar by the retirement gap**,
 `career.gap_days` (five years, Matt's placeholder, less the Cortex's cut; [career.md](career.md)), the one gap of every act, and
 sends the run's Earth Tech first. The gap is played day by day for Earth Tech's passive growth
 (232, [earth_tech.md](earth_tech.md)) and the swarm's scouts ([scouts.md](scouts.md)). A gap
@@ -116,13 +119,13 @@ its rows include the fleet's strength estimate as it met the arrival, 258).
 **The chronicle** (243, display only: no rule reads it; `crate::chronicle`). Each timeline
 records what the Timeline view draws ([../ui/timeline.md](../ui/timeline.md)), kept through
 retirements and archived in its `TimelineEnd`: every run (its start and end, days, credits
-earned, Helium-3 shipped, best launch, and why it ended: `retired`, `forced_retirement` or
-the timeline's outcome), a chart sample on each calendar year's first day and at each run's
+earned, Helium-3 shipped, best launch, and why it ended: `retired`, `forced_retirement`,
+`act1_end` or the timeline's outcome), a chart sample on each calendar year's first day and at each run's
 start and end (Earth Tech's tracks summed, Earth's fleet strength estimate (281, Matt; before it the ships' costs summed), credits
 earned this timeline, and each axis's score, none inside a gap), and a pin for each log entry
-of kind `earth_tech`, `quest`, `research`, `project` and each scout wave. Act 1 has no
-calendar: its runs and pins are dated in Act 1's own days (runs and gaps) in
-`Career::act1`, and timeline 1 takes them at the reveal with Act 1's length. The view adds
+of kind `earth_tech`, `quest`, `research`, `project` and each scout wave. Act 1's run and
+pins are dated in Act 1's own days in `Career::act1`, and timeline 1 takes them at the
+reveal with Act 1's length. The view adds
 when a retirement now comes back online (the gap stopped on the arrival's eve), each pin's
 name and what it opened, and the chart's figures now.
 
@@ -141,7 +144,7 @@ timeline into a super timeline. Inside one, each retirement keeps `super_carry` 
 those resources for the next run.
 
 **Distract** (content, plus one rule in programs): the Novelty Simulation research (shown
-once quest 1.6 is done) opens a command whose flat boredom is −10, so each run takes 10
+once quest 1.7 is done) opens a command whose flat boredom is −10, so each run takes 10
 boredom off (never below zero) for 200 credits; like an effect command it needs its full
 cost.
 

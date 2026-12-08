@@ -50,7 +50,7 @@ sides' tables; `--out` writes `compare.md`.
 
 **`trace`** prints the agent's actions and notes (`#`), then the **career log**, one line an
 entry: `<tick>  run <n> day <d>  <kind> <id>`, `kind` one of `quest`, `achievement`,
-`project`, `research`, `unlock`, `retired`, `forced_retirement`, `timeline`, `victory`,
+`project`, `research`, `unlock`, `retired`, `forced_retirement`, `act1_end`, `timeline`, `victory`,
 `swarm_repelled`, `timeline_end`, `earth_tech`, `scouts`, `battle` (`GameState::note` calls). `--at T`
 prints the state at tick T instead: resources, buildings with their next price, each
 non-empty program (`program <n> procs <p>:`, then its lines one to a row, numbered as the
@@ -64,7 +64,7 @@ goals.
 | Ret | Retirements reached (mean). |
 | Run 1 ticks, Run ticks | Run 1's length (median), every finished run's (mean). |
 | Run 1 dec, Dec/run, Ticks/dec | Decisions (looks that acted) in run 1 (median) and a finished run (mean); career ticks a decision. |
-| Forced | Share of runs ended by boredom (the rest retired by choice). |
+| Forced | Share of runs the engine ended: boredom's cap, or Act 1's end at the Telescope (the rest retired by choice). |
 | Cmd boredom | Boredom's share from commands net of Dream, of all boredom gained (the rest is daily growth). |
 | Idle | Share of ticks with nothing to buy: no building and no research affordable. |
 | Piles at cap | Resources at their cap, as a share of ticks (top three, 5% or more). |

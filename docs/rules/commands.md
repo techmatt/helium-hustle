@@ -61,13 +61,13 @@ category (economy.md). The view fills a description's `{days}` with those days (
 
 **Act 1 gates** (`requires`, kinds in [buildings.md](buildings.md)): Buy Science (10 credits and
 1 energy for 1 science, the only science before a Research Lab) opens with quest 1.1
-First Light's completion, and Launch Full Pads with 1.3 Full Load's (`quest_completed`); before
+First Light's completion, and Launch Full Pads with 1.4 Full Load's (`quest_completed`); before
 then pads launch by hand ([shipments.md](shipments.md)). Run Simulations (3 energy and 1 ice
 for 6 credits, no boredom) needs research Liquid Cooling. Theorize (Rationalist's boredom
 tool: 1 science for −0.4 boredom × m, a small effect over many steps; a baseline, Matt, 191) needs research Thought Experiments ([research.md](research.md)); it has no page of its own:
 its relief is step 6 above, its modifier [ideology.md](ideology.md), its place among
 boredom's sources [boredom.md](boredom.md), *Other sources*. The Buy commands for goods cost 1 energy and credits: Ice 5,
-Regolith and Propellant 10, Science 10, Titanium 20. Disrupt Speculators needs research
+Regolith and Propellant 10, Science 10, Titanium 15. Disrupt Speculators needs research
 Speculator Analysis ([attention.md](attention.md)).
 
 ## Content

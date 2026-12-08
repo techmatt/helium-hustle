@@ -436,7 +436,7 @@ pub struct LogEntry {
     pub run: u32,
     pub day: u64,
     /// `quest`, `achievement`, `project`, `research`, `unlock`, `retired`,
-    /// `forced_retirement`, and the timeline's: `timeline` (id `timeline_N`),
+    /// `forced_retirement`, `act1_end` (the Telescope's retirement, 288), and the timeline's: `timeline` (id `timeline_N`),
     /// `victory` (`swarm_overloaded`), `swarm_repelled` (`false_victory`),
     /// `timeline_end` (the outcome) and `earth_tech` (the tech's id); the swarm's
     /// `scouts` (`wave_W_N`, `escaped_N`, `destroyed_N`) and the arrival's `battle`
@@ -587,6 +587,10 @@ pub struct LastRun {
     pub run: u32,
     pub days: u64,
     pub forced: bool,
+    /// Act 1's end (288): the Deep Space Telescope's completion retired it, no choice
+    /// (`forced` is set too). The act scene tells it, not a run summary.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub act1_end: bool,
     pub stats: RunStats,
     /// Each axis's rank when it ended.
     pub ideology_ranks: BTreeMap<String, i64>,
@@ -634,6 +638,7 @@ impl GameState {
             serde_json::from_str(json).map_err(bad)?
         };
         crate::modules::research::grant_past_flags(&mut g);
+        crate::modules::events::fill_chain(&mut g);
         Ok(g)
     }
 
@@ -780,7 +785,7 @@ impl GameState {
         };
         self.career.log.push(e);
         crate::chronicle::note(self, kind, id);
-        if !matches!(kind, "retired" | "forced_retirement") {
+        if !matches!(kind, "retired" | "forced_retirement" | "act1_end") {
             self.activity(kind, id, None, None);
         }
     }

@@ -320,7 +320,9 @@ function StatusBar({ s }: { s: Store }) {
       <BoredomBar v={v} />
       <span class="status-rate">
         {/* The day that retires the run has no rate to show: say what comes. */}
-        {v.retires_next ? <span class="neg">cap tomorrow</span> : perDay(bored?.per_day ?? '0', 2)}
+        {/* In Act 1 (no cap, 288) the only retirement is the Telescope's, which the act
+            scene tells. */}
+        {v.retires_next ? v.boredom.cap === null ? '—' : <span class="neg">cap tomorrow</span> : perDay(bored?.per_day ?? '0', 2)}
       </span>
       <span class="status-label">Energy</span>
       <Bar

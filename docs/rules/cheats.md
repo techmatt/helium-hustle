@@ -7,7 +7,8 @@ The cheats are actions (`Action::Cheat`, `cheat.rs`), so a cheated game replays 
 (the web debug menu offers the cheat building, Set current quest and the checkpoints; the
 Retirement page's Test modes box, Sandbox; the rest are for tests and the browser scripts,
 web/README.md): **grant** adds to a resource up to its cap (not processors or boredom),
-**set boredom** sets it up to its cap (at the cap the run retires on the next tick), and
+**set boredom** sets it up to its cap (at the cap the run retires on the next tick; Act 1
+has no cap, so any amount), and
 **jump ahead** marks a jump whose days then pass as usual, **complete research** finishes
 every research item not done this run (free; known to the career as if bought, so later
 runs see it), **complete quest** completes the active main quest as play would (its
@@ -58,7 +59,8 @@ play goes on from where it stands. It is no accelerator. While it is on:
   Tech made. The Space view's per-day rates (intel, alert level, keels) still show what a
   running calendar would do.
 - **The run can't retire** (`career::retire_blocker`: the Retire button, a program's
-  `retire` line, so no autoplayer's stale-run retirement either).
+  `retire` line, so no autoplayer's stale-run retirement either), but for Act 1's end: the
+  Telescope's completion retires the run in Sandbox too.
 - **Nothing counts toward records:** the timeline's credits earned, Fund investment (its
   records) and launches (shipyard output, [production.md](production.md)) don't grow, nor the best ideology ranks and scores (they track again once it is
   off: quests and projects read them). A run with any Sandbox day sets no best-run record (best run days, credits and shipments, peak power;

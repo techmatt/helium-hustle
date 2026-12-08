@@ -100,6 +100,7 @@ Debug only, one bot (`live::Seat`) with its drivers. The **autopilot** (`autopil
 default boost through `window.hhDebug`, [rules](rules/cheats.md)) plays on toward the **next milestone**, the **next
 main-quest step**, **everything** or a main quest made **current** (steps: `configs/sim/milestones.json` and the `story`
 events not `never`); its drivers (`DEFAULT_AGENT`) switch after a long stall. The first is
+the expert on the Nationalist (288: first, it plays Act 1's one run through), the second
 the **side driver** (`side:<author knobs>`, `agents/side.rs`, 206): the expert with a
 layer that, each look, pursues the first open side quest (the view's) or milestone it knows
 (a building owned, research, commands used, a research count, a rank on every axis, one
@@ -176,7 +177,9 @@ view and act only through actions.
 ## `objectives`
 
 Plays a Godot optimizer scenario file (`reference/scenarios/*.json`) with the script,
-limited to its buildings and commands, until run 1's forced retirement, and prints each
+limited to its buildings and commands, until its end condition (boredom at the scenario's
+threshold, the Godot run's end; Act 1 has no forced retirement, 288), a retirement or
+`max_ticks`, and prints each
 objective's tick against its window (`in`, `early`, `late`, `not hit`), the end condition
 and the career log. Objective types: `building`, `resource`, `event` `shipment_complete`,
 `boredom_N`. About 0.2 s.

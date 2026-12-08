@@ -38,7 +38,7 @@ fn days_to_retire(r: &Rules, g: &mut GameState, most: u64) -> Option<u64> {
 fn sandbox_plays_past_boredoms_retirement_with_the_date_held_then_resumes() {
     let r = rules();
     let mut g = setup(&r, 5);
-    let cap = boredom::cap(&r, &g);
+    let cap = boredom::cap(&r, &g).expect("Act 2: a cap");
     cheat(&r, &mut g, Cheat::SetBoredom { amount: cap - Fx::ONE });
     let retires = days_to_retire(&r, &mut g.clone(), 5000).expect("without Sandbox boredom retires the run");
 

@@ -41,7 +41,7 @@ Panel, which Pause no longer names (269: only buildings with upkeep); the other 
 8. `else` (`programElse`): text and blocks agree, each pass runs its branch.
 9. The All instructions panel (`instructionPanel`).
 10. The Programs view's Blocks mode (`programsBlocks`).
-11. Story and Achievements (`storyView`), played by the autopilot to 1.5 Friends in High Places.
+11. Story and Achievements (`storyView`), played by the autopilot to 1.6 Friends in High Places.
 
 Any uncaught page error fails the run. Run it against `vite preview` (CLAUDE.md).
 `panel()` closes the debug menu; `grant()` and the other cheats go through `window.hhDebug`

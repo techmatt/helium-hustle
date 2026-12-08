@@ -140,6 +140,7 @@
       "variant": "arc1",
       "params": {
         "credits_bonus_fraction": "0.02",
+        "act1_best_run_credits": "5000",
         "boredom_resilience_base": "0.995",
         "boredom_resilience_period": "400",
         "gap_days": 1825,

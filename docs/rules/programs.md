@@ -64,7 +64,7 @@ reading's unit. One reading per thing (`state::Reading`, JSON `kind`):
 
 | Reading | Reads | Resources |
 |---|---|---|
-| `percent` (`resource`) | Fill: `amount / cap × 100` (`amount` as below), past 100 over the cap. | A capped resource or boredom (of its cap, boredom.md). |
+| `percent` (`resource`) | Fill: `amount / cap × 100` (`amount` as below), past 100 over the cap. | A capped resource or boredom (of its cap, boredom.md; Act 1 has none, so a boredom percent reads nothing and its clause is false until Act 2: the editor offers boredom's amount there). |
 | `amount` (`resource`) | What the day's clamp would leave (`economy::kept`): today's production at most to the cap. | Any resource but land and processors. |
 | `free_processors` | Processors active buildings grant that no program holds (`processors_free`): `> 0` exactly when `assign processors <tab> all` would add some. | |
 | `free_land` | Land not built on. | |

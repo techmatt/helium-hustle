@@ -26,6 +26,12 @@ pub static DEF: ModuleDef = ModuleDef {
                 "starting credits: this fraction of the best run's credits earned (whole credits)",
             ),
             param(
+                "act1_best_run_credits",
+                K::Fx,
+                Some(("0", "100000000")),
+                "the best run's credits record Act 1's end sets (its one run sets no record of its own)",
+            ),
+            param(
                 "boredom_resilience_base",
                 K::Fx,
                 Some(("0.000001", "1")),
@@ -63,6 +69,7 @@ pub static DEF: ModuleDef = ModuleDef {
 #[derive(Clone)]
 pub struct Params {
     pub credits_bonus_fraction: Fx,
+    pub act1_best_run_credits: Fx,
     pub boredom_resilience_base: Fx,
     pub boredom_resilience_period: Fx,
     pub gap_days: u64,
@@ -74,6 +81,7 @@ impl Params {
     pub fn new(mc: &ModuleConfig) -> Result<Params, String> {
         Ok(Params {
             credits_bonus_fraction: mc.fx("credits_bonus_fraction"),
+            act1_best_run_credits: mc.fx("act1_best_run_credits"),
             boredom_resilience_base: mc.fx("boredom_resilience_base"),
             boredom_resilience_period: mc.fx("boredom_resilience_period"),
             gap_days: mc.int("gap_days") as u64,
@@ -101,6 +109,33 @@ pub fn buy_power_mult(r: &Rules, g: &GameState) -> Fx {
 pub fn starting_credits(r: &Rules, g: &GameState) -> Fx {
     let v = g.career.best_run_credits * r.p.career.credits_bonus_fraction;
     Fx::from_int(v.floor_int())
+}
+
+/// Act 1 (288): the career before the Deep Space Telescope's completion, which sets
+/// `swarm_revealed` (once a career). Act 1 is one run: boredom has no cap and no
+/// escalation, and no retirement but the Telescope's ([`act1_end`]).
+pub fn act1(g: &GameState) -> bool {
+    !flag_set(g, super::timeline::REVEAL_FLAG)
+}
+
+/// How a run ends: chosen (the Retire action, a program's `retire` line), forced by
+/// boredom at its cap, or Act 1's end (288: the Telescope retires its run at once).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Ending {
+    Chosen,
+    Forced,
+    Act1End,
+}
+
+impl Ending {
+    /// Its log and chronicle kind, and its `content/messages.json` row.
+    pub fn kind(self) -> &'static str {
+        match self {
+            Ending::Chosen => "retired",
+            Ending::Forced => "forced_retirement",
+            Ending::Act1End => "act1_end",
+        }
+    }
 }
 
 /// A flag holds: a career flag (an event's or a command's, kept for the
@@ -161,16 +196,21 @@ pub fn new_run(r: &Rules, g: &mut GameState) {
     crate::chronicle::run_start(r, g);
 }
 
+/// Ends the run, chosen or forced by boredom: [`retire_as`].
+pub fn retire(r: &Rules, g: &mut GameState, forced: bool) {
+    retire_as(r, g, if forced { Ending::Forced } else { Ending::Chosen });
+}
+
 /// Ends the run: its stats fold into the career (lifetime totals, personal
 /// bests), the retirement is logged, and the next run starts.
-pub fn retire(r: &Rules, g: &mut GameState, forced: bool) {
+pub fn retire_as(r: &Rules, g: &mut GameState, ending: Ending) {
     // The run's Earth Tech reaches Earth before the gap is measured (271: a row reached by
     // the send, Fringe R11's `gap_days_mult`, then shortens the career's gap and the
     // calendar's alike; its upgrades date from the retirement).
     if !g.saga.victory && g.saga.timeline.is_some() {
         super::earth_tech::send(r, g);
     }
-    close_run(r, g, forced);
+    close_run(r, g, ending);
     // What the gap's days bring (a scout wave, an escape, an Earth Tech upgrade reached)
     // is noted into the ended run's feed: it opens the new run's feed, dated its day 0
     // (227: it was dropped with the ended run).
@@ -190,28 +230,38 @@ pub fn retire(r: &Rules, g: &mut GameState, forced: bool) {
 /// credits, resilience, Buy Power, ideology ranks) reads only these.
 pub fn next_run_preview(r: &Rules, g: &GameState) -> GameState {
     let mut h = g.clone();
-    close_run(r, &mut h, false);
+    close_run(r, &mut h, Ending::Chosen);
     super::ideology::carry_in(&mut h);
     h
 }
 
 /// A retirement's first part: the run's stats fold into the career, then the gap.
-fn close_run(r: &Rules, g: &mut GameState, forced: bool) {
+fn close_run(r: &Rules, g: &mut GameState, ending: Ending) {
     // The career bests see the run's last scores, whatever moved them since the last
     // tick's end (134: a rank reached between days was shown, never recorded). The best
-    // ideology ranks gate quests and projects, so they track again once Sandbox is off (a
-    // run can't retire in it); a run with Sandbox days sets no best-run record
-    // (`cheat::sandboxed`).
-    super::ideology::track(r, g);
-    let bests = !crate::cheat::sandboxed(g);
-    crate::chronicle::run_end(r, g, if forced { "forced_retirement" } else { "retired" });
+    // ideology ranks gate quests and projects, so they track again once Sandbox is off; a
+    // run retired with Sandbox on (only Act 1's end can do that, 288) records none, as its
+    // days recorded none. A run with Sandbox days sets no best-run record
+    // (`cheat::sandboxed`), nor does Act 1's one run (288: its record is set below).
+    if !g.run.sandbox {
+        super::ideology::track(r, g);
+    }
+    let act1_end = ending == Ending::Act1End;
+    let bests = !crate::cheat::sandboxed(g) && !act1_end;
+    crate::chronicle::run_end(r, g, ending.kind());
     let s = g.run.stats.clone();
     let day = g.run.day;
-    g.note(if forced { "forced_retirement" } else { "retired" }, "");
+    g.note(ending.kind(), "");
     let ideology_ranks =
         crate::content::AXES.iter().map(|&a| (a.to_string(), super::ideology::rank(r, g, a))).collect();
-    g.career.last_run =
-        Some(crate::state::LastRun { run: g.career.run_number, days: day, forced, stats: s.clone(), ideology_ranks });
+    g.career.last_run = Some(crate::state::LastRun {
+        run: g.career.run_number,
+        days: day,
+        forced: ending != Ending::Chosen,
+        act1_end,
+        stats: s.clone(),
+        ideology_ranks,
+    });
     let c = &mut g.career;
     c.lifetime.credits_earned = c.lifetime.credits_earned.saturating_add(s.credits_earned);
     c.lifetime.shipments += s.shipments;
@@ -224,6 +274,11 @@ fn close_run(r: &Rules, g: &mut GameState, forced: bool) {
         c.best_run_credits = c.best_run_credits.max(s.credits_earned);
         c.best_run_shipments = c.best_run_shipments.max(s.shipments);
         c.peak_power = c.peak_power.max(s.peak_energy);
+    }
+    if act1_end {
+        // 288: timeline 1's later runs start with credits from a mediocre run's record
+        // until one beats it (a timeline's end clears it, as every record).
+        c.best_run_credits = r.p.career.act1_best_run_credits;
     }
     c.retirements += 1;
     c.run_number += 1;
@@ -282,10 +337,15 @@ pub fn gap_len(r: &Rules, g: &GameState) -> u64 {
     u64::try_from(Fx::from_int(days).checked_mul(m).unwrap_or(Fx::MAX).floor_int().max(0)).unwrap_or(0)
 }
 
-/// Why the player can't retire now, if they can't: retiring needs the retirement panel
-/// unlocked, and none is possible from the swarm's arrival on (232). The
+/// Why the player can't retire now, if they can't: none in Act 1 (288), retiring needs the
+/// retirement panel unlocked, and none is possible from the swarm's arrival on (232). The
 /// view's `can_retire`, the Retire action and a program's `retire` line all ask this.
 pub fn retire_blocker(g: &GameState) -> Option<&'static str> {
+    if act1(g) {
+        // 288: Act 1 is one run, ended only by the Telescope (a save from an earlier rule
+        // with the panel open included).
+        return Some("retire: not in Act 1 (the Deep Space Telescope ends its run)");
+    }
     if !g.run.enabled_panels.contains(RETIREMENT_PANEL) {
         return Some("retire: not unlocked yet");
     }

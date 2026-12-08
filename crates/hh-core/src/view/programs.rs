@@ -257,8 +257,11 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView]) -> 
     for res in shown().filter(|x| x.cap.is_some() && !own(x.id)) {
         add(Reading::Percent { resource: res.id.to_string() }, res.name.to_string());
     }
+    // Boredom as a percent of its cap; in Act 1, which has none (288), as an amount.
     for res in shown().filter(|x| x.id == economy::BOREDOM) {
-        add(Reading::Percent { resource: res.id.to_string() }, res.name.to_string());
+        let resource = res.id.to_string();
+        let reading = if res.cap.is_some() { Reading::Percent { resource } } else { Reading::Amount { resource } };
+        add(reading, res.name.to_string());
     }
     for res in shown().filter(|x| x.cap.is_none() && !own(x.id)) {
         add(Reading::Amount { resource: res.id.to_string() }, res.name.to_string());

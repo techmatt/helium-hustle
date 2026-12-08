@@ -4,8 +4,15 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
 The game's other rulings are in [game.md](game.md); the rules themselves in
 [rules/boredom.md](../rules/boredom.md) and [rules/ideology.md](../rules/ideology.md).
 
-- **Boredom is a speed governor, not a punishment (Matt, 2026-11-27; 129).** Through Acts 1
-  and 2 it is an escalating, ongoing crisis to plan around: good boredom control makes runs
+- **No boredom cap in Act 1 (Matt, 2026-12-07; 288, replacing this page's Act 1 parts).**
+  Act 1 is one run ([act1.md](act1.md)): boredom grows as before (Burnout starts the daily
+  growth, commands add theirs) with no cap, no clamp from above and no forced retirement,
+  and no voluntary retirement either. It shows as a plain number with its daily rate: no
+  "/ 1,000", no bar, nothing that reads as a threat. Boredom Critical and Cognitive Collapse
+  Imminent (phases 4 and 5) don't fire in Act 1; Burnout keeps only its first paragraph.
+  *Default, not Matt's (288):* the yearly escalation is off in Act 1.
+- **Boredom is a speed governor, not a punishment (Matt, 2026-11-27; 129).** From Act 2 on
+  it is an escalating, ongoing crisis to plan around: good boredom control makes runs
   long, never infinite. Each ideology has its own boredom tool, and embracing that path is the
   easier (not the required) route to rank 5. Simplicity prior: the same rule for every
   ideology.
@@ -14,7 +21,7 @@ The game's other rulings are in [game.md](game.md); the rules themselves in
   0.495 is not).
 - **Escalation (2026-11-27; 129).** After the last boredom phase the growth rate is
   multiplied by a fixed factor each year (`boredom.escalation_per_year`, a placeholder), so no fixed relief outlasts
-  it. Boredom phases are restated in years where that reads better (dates: [ui.md](ui.md)).
+  it (off in Act 1, 288's default). Boredom phases are restated in years where that reads better (dates: [ui.md](ui.md)).
 - **One modifier per axis (2026-11-27; 129).** `m = 1.1^rank`, negative ranks symmetric
   (below 1, never zero); each axis's ×m shows on its Ideologies card. It does exactly two
   things: its tagged buildings (its boredom building among them) cost ÷m, land
@@ -33,7 +40,7 @@ The game's other rulings are in [game.md](game.md); the rules themselves in
 - **Rank thresholds 30% lower (Matt, 2026-12-04; 245; a placeholder in his 25-40%).** Rank 5
   should be somewhat easier, since unskilled players would find the old thresholds too hard
   now that only Fund moves ideology: `rank_base_score` 55 → 38.5, so 39 / 96 / 180 / 310 /
-  510 (were 55 / 140 / 260 / 450 / 730). Rank-5 quests (1.5, 1.d) keep their wording.
+  510 (were 55 / 140 / 260 / 450 / 730). Rank-5 quests (1.6, 2.b) keep their wording.
 - **AI Consciousness Act (Matt, Dec 7; 283, replacing 131's Cloud Compute ×1.5 and
   growth ×0.85).** Humanist's rank-5 project: once completed, Introspect gives more Insight,
   relieves a little boredom, and each Introspect also costs a few circuits (introspection
@@ -74,7 +81,8 @@ The game's other rulings are in [game.md](game.md); the rules themselves in
 - **Milestones (Matt, Dec 7; 283, replacing 2026-11-21's major ranks).** Milestones at 5 /
   10 / 15 / 20 per axis, each giving exactly one thing; the per-rank ×1.1 stays, valuable on
   its own. Rank 10 is an Act 2 goal, 15 possible but not required, 20+ end-game. Rank 5: a
-  timeline project (opens at best rank 5 this timeline, funds at floor(5/2) = 2): Humanist
+  timeline project (opens at best rank 5 this timeline, funds at floor(5/2) = 2; Matt, 288:
+  the three open together from Act 2's first run, none in Act 1): Humanist
   the AI Consciousness Act, Nationalist one selling excess power (the Lunar Power Exchange:
   energy past the cap at the day's end sells at a modest rate, no boredom, well below Sell
   Cloud Compute's per energy), Rationalist the Universal Research Archive (each run starts

@@ -10,7 +10,7 @@ number is a placeholder**; the scaffold is the point, not the balance. The view:
 ## Rules
 
 **When.** Earth Tech runs while a timeline does: from Act 2's start in timeline 1 (the reveal,
-quest 1.6) and from the first day (day 0) of every later timeline. No project unlocks it; the Earth Tech nav
+quest 1.7) and from the first day (day 0) of every later timeline. No project unlocks it; the Earth Tech nav
 tile opens with the reveal. Nothing of it runs in Act 1.
 
 **Tracks** (`content/earth_tech_tracks.json`): Industry, Aerospace (id `space`; Space until 270), Society and Fringe. A track

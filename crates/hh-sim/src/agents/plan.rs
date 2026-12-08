@@ -13,8 +13,7 @@ use serde::{Deserialize, Serialize};
 
 use super::author::Directives;
 
-/// The expert's plan (`plan=econ_arc`; 189): the
-/// three-run arc, hand-written, built in (native and wasm play the committed file).
+/// The expert's plan (`plan=econ_arc`; 189): Act 1's one run (288), hand-written, built in (native and wasm play the committed file).
 pub const ECON_ARC: &str = "econ_arc";
 const ECON_ARC_JSON: &str = include_str!("../../../../configs/sim/plans/econ_arc.json");
 
@@ -95,8 +94,8 @@ pub struct Phase {
     pub hold: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stale_days: Option<u64>,
-    /// Retire as soon as the run can (180: Act 1's three-run arc, run 2 retiring at rank 5,
-    /// its 1.6 phase's).
+    /// Retire as soon as the run can (180). No Act 1 phase uses it since 288 (Act 1 is one
+    /// run, with no Retire); a plan may still use it after Act 1.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub retire: bool,
     /// The capstone's share of each resource's surplus, in percent (183).
@@ -123,8 +122,8 @@ pub fn met(v: &View, landmark: &str) -> bool {
         Some(("building", rest)) => rest.rsplit_once(':').is_some_and(|(id, n)| {
             n.parse::<u32>().is_ok_and(|n| v.buildings.iter().any(|b| b.id == id && b.owned >= n))
         }),
-        // `run:<n>`: this is run `n` or a later one (180: run 2's build-up before rank 5 and
-        // run 3's Telescope, the three-run arc, docs/rulings/sim.md).
+        // `run:<n>`: this is run `n` or a later one (180; since 288 Act 1 is run 1, so a
+        // later run is Act 2's).
         Some(("run", n)) => n.parse::<u32>().is_ok_and(|n| v.run >= n),
         Some(_) => false,
     }

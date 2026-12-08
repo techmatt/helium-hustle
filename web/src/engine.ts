@@ -674,6 +674,8 @@ export interface LastRun {
   run: number;
   days: number;
   forced: boolean;
+  /** Act 1's end (288): the Telescope retired it; the act scene tells it, no run summary. */
+  act1_end?: boolean;
   stats: RunStats;
   ideology_ranks: Record<string, number>;
 }
@@ -788,7 +790,7 @@ export interface RunMark {
   best_launch: Fx;
   peak_energy: Fx;
   buildings: number;
-  /** `retired`, `forced_retirement`, or the timeline's outcome; null while it plays. */
+  /** `retired`, `forced_retirement`, `act1_end`, or the timeline's outcome; null while it plays. */
   ended: string | null;
 }
 
@@ -1202,7 +1204,8 @@ export interface View {
   run_stats: RunStats;
   boredom: {
     amount: Fx;
-    cap: Fx;
+    /** Null in Act 1 (288): no cap, boredom shows as a plain number. */
+    cap: Fx | null;
     rate: Fx;
     phase: number;
     phases: number;

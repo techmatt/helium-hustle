@@ -186,7 +186,7 @@ impl Seen {
             }
         }
         for e in g.career.log.iter().skip(self.log.min(now.log)) {
-            if !matches!(e.kind.as_str(), "quest" | "research" | "project" | "retired" | "forced_retirement") {
+            if !matches!(e.kind.as_str(), "quest" | "research" | "project") && !crate::milestones::is_retirement(&e.kind) {
                 out.push(format!("log:{}:{}", e.kind, e.id));
             }
         }
@@ -256,7 +256,7 @@ impl Recorder {
         if new_run {
             if let Some(e) = last_retirement(g) {
                 let per_day = if e.day > 0 { self.earned.to_f64() / e.day as f64 } else { 0.0 };
-                let reason = Some(if e.kind == "forced_retirement" { "forced" } else { "chosen" }.to_string());
+                let reason = Some(if e.kind == "retired" { "chosen" } else { "forced" }.to_string());
                 let summary = g.career.last_run.as_ref().map(|l| RunSummary {
                     buildings_built: l.stats.buildings_built,
                     research: l.stats.research_completed,
@@ -530,7 +530,14 @@ mod tests {
         let ms = Milestones::from_json(include_str!("../../../configs/sim/milestones.json")).unwrap();
         let mut played = Session::new(&config, 7, None).unwrap();
         hh_core::driver::play(&mut played, 2000, hh_core::driver::Policy::Script);
-        assert!(played.state.career.retirements > 0, "the scripted career retires");
+        // Act 1 is one run (288): the chain completed by cheat through the Telescope
+        // retires it.
+        while hh_core::modules::career::act1(&played.state) {
+            let cheat = hh_core::Action::Cheat { cheat: hh_core::Cheat::CompleteQuest };
+            played.apply(&cheat).unwrap();
+        }
+        played.advance(1);
+        assert!(played.state.career.retirements > 0, "the career retires");
         let rec = record_actions(&config, 7, None, &played.record().actions, played.state.tick, &ms).unwrap();
         let has = |p: &str| rec.events.iter().any(|(e, _)| e.starts_with(p));
         for p in ["quest_start:", "quest_done:", "research:", "first:", "fired:", "adversary:"] {

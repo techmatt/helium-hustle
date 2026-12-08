@@ -75,7 +75,9 @@ fn the_dome_needs_its_blueprints_which_the_archive_discounts_once_bought() {
     let res = Action::Research { research: item.id.clone() };
     g.run.enabled_panels.insert(research::RESEARCH_PANEL.into());
     assert!(r.apply(&mut g, &res).unwrap_err().contains("not available"), "hidden before the first retirement");
-    // Run 2: the blueprint shows at 300 science; the Dome waits for it.
+    // Run 2 (a retirement is Act 2's: 288): the blueprint shows at 300 science; the Dome
+    // waits for it.
+    g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
     g.run.enabled_panels.insert("retirement".into());
     r.apply(&mut g, &Action::Retire).unwrap();
     r.advance(&mut g, 1);
@@ -224,6 +226,12 @@ fn a_rank_5_project_is_fundable_at_rank_2_in_a_later_run_not_in_a_new_timeline()
     let rank_at = |g: &mut GameState, score: &str| {
         g.run.ideology.insert("nationalist".into(), f(score));
     };
+    rank_at(&mut g, "510");
+    r.advance(&mut g, 1);
+    assert!(!projects::unlocked(&r, &g, p), "rank 5 in Act 1: not opened (288)");
+    // From Act 2 (the reveal flag alone here; no calendar until a tick past it).
+    g.career.flags.insert(timeline::REVEAL_FLAG.into());
+    g.career.max_ideology_ranks.clear();
     rank_at(&mut g, "310");
     r.advance(&mut g, 1);
     assert!(!projects::unlocked(&r, &g, p), "rank 4: not opened");

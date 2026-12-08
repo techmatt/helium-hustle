@@ -1,10 +1,13 @@
 # Career (module `career`, variant `arc1`)
 
-A game is a career of runs. A run ends in retirement, forced when boredom reaches its cap
-([boredom.md](boredom.md)) or chosen by the player; the next run starts at once with a fresh
-operation, and a few career bonuses earned from personal bests. Forced retirement is the last
-step of [the day](README.md#the-day), and so is a voluntary one a program's `retire` line
-asked for that day (programs.md); the Retire action retires between days.
+A game is a career of runs. **Act 1 is one run** (Matt, 288): `career::act1` holds until the
+Deep Space Telescope quest's completion sets `swarm_revealed`, and that completion retires
+the run at once (*Act 1's end*, below). From Act 2 on a run ends in retirement, forced when
+boredom reaches its cap ([boredom.md](boredom.md)) or chosen by the player; the next run
+starts at once with a fresh operation, and a few career bonuses earned from personal bests.
+A retirement inside a tick is step 16 of [the day](README.md#the-day): Act 1's end first,
+else a forced one, else a voluntary one a program's `retire` line asked for that day
+(programs.md); the Retire action retires between days.
 
 ## Rules
 
@@ -28,10 +31,10 @@ asked for that day (programs.md); the Retire action retires between days.
   an `on_start` grant comes once a career; 1.1's 20 propellant is an `on_complete` grant,
   once as the quest completes), `timeline` (global) and `forever` project
   progress and completions, the Cortex's setup ([cortex.md](cortex.md)), achievements, the log, and the last finished run's summary
-  (display: its number, length, whether forced, stats and final ranks, for the UI's run
-  summary).
+  (display: its number, length, whether forced, whether Act 1's end, stats and final ranks,
+  for the UI's run summary).
 
-**Retirement.** `retire` logs `retired` or `forced_retirement`, records the run's summary,
+**Retirement.** `retire_as` logs `retired`, `forced_retirement` or `act1_end`, records the run's summary,
 folds the run into the
 career (adds the run's stats and day count to the lifetime totals, raises each personal best
 it beats, counts a retirement, raises the run number), keeps the run's ideology scores in
@@ -39,16 +42,31 @@ the career, runs the retirement gap (below), moves the calendar by the same gap 
 swarm is discovered ([timeline.md](timeline.md)), then starts a new run. The run's day
 count at retirement is its length (a forced retirement counts the tick it happened on).
 
+**Act 1's end.** At step 16, if Act 1 held at the tick's start and no longer does (the
+Telescope quest completed at step 12), the run retires as `act1_end`
+(`career::Ending::Act1End`), Sandbox or not, before the forced and voluntary checks; the
+player has no choice, and Act 2 always starts on a fresh base. It is a normal retirement
+(lifetime totals, retirements and run number count; the gap's ideology decay and Attention
+run; `first_retirement` fires at Act 2's first run) except: `LastRun.act1_end` (and `forced`)
+is true, the message row is `act1_end` (`content/messages.json`), and it sets no best-run
+record (`best_run_days`, `best_run_credits`, `best_run_shipments`, `peak_power`); then it sets
+`best_run_credits` to `act1_best_run_credits` (5,000 in the baseline: 100 starting credits at
+0.02), so timeline 1's later runs start with credits from it until one beats it. Later
+timelines start with the record at 0, as every timeline end clears it. The calendar: no
+timeline exists when this retirement runs, so its gap moves no calendar
+(`timeline::on_retire` returns without one); step 17 then starts timeline 1 at `act2_year`
+and moves it a day, so the new run's day 0 reads 2120, day 1 ([timeline.md](timeline.md)).
+
 **The retirement gap** (draft). Between runs `gap_days` days pass, less a year
 (`days_per_year`) for each of the Cortex's `retirement_years_cut` (`career::gap_len`, at
 least 0; [cortex.md](cortex.md), *Effects*), then × `gap_days_mult` rounded down (Earth
 Tech's Fringe R11, ×0.6; 271), simulated one by one, in which only the slow systems run: each carried ideology score is multiplied by
 `0.5^(1 / (half_life_days × ideology_half_life_mult))` each day ([ideology.md](ideology.md):
-what is left is `0.5^(gap_days / half-life)` of each score, more once side quest 1.d Friends
+what is left is `0.5^(gap_days / half-life)` of each score, more once Act 2 side quest 2.b Friends
 Everywhere lengthens the half-life), and each adversary's Attention decays day by day,
 its count then dropping to what the Attention still holds ([attention.md](attention.md));
 with the Cortex's Low profile it then clears whole. The career counts the gap's days. It is
-the one gap of every act: unseen in Act 1 (no calendar), and from Act 2 on the same days
+the one gap of every act: unseen at Act 1's end (no calendar yet), and from Act 2 on the same days
 move the calendar (a retirement costs five years, Matt's placeholder, one less with Serenity's talent). From the swarm's arrival (232, [arrival.md](arrival.md)) the gap is 0 days: a forced
 retirement brings the AI back online at once, nothing decays and the calendar holds.
 
@@ -66,7 +84,7 @@ retirement brings the AI back online at once, nothing decays and the calendar ho
 5. Bonus buildings from completed projects (`starting_buildings` rewards): owned and active, outside the cost curve
    ([buildings.md](buildings.md)), taking no land.
 6. Every building now held is recorded as owned in the career.
-7. Each seen event's unlocks are reapplied (panels, buildings, projects, side quest 1.b's 50
+7. Each seen event's unlocks are reapplied (panels, buildings, projects, side quest 2.a's 50
    science; [events.md](events.md)).
 8. Live `starting_research` project rewards' items counted as bought
    (`projects::grant_starting_research`, [research.md](research.md)).
@@ -98,10 +116,11 @@ to run 1, keeping less than a retirement does: [timeline.md](timeline.md).
 ## Actions
 
 - **Retire** (`{"type": "retire"}`): voluntary retirement, exactly as a forced one but logged
-  `retired`. Illegal until the `retirement` panel is enabled this run, which the silent
-  `first_retirement` event does at the first retirement (forced by boredom); seen events
-  reapply it at every later run start. Refused from the swarm's arrival (232:
-  no retirement from then on).
+  `retired`. Refused in Act 1 ("not in Act 1"; `career::retire_blocker`, which a program's
+  `retire` line and the view's `can_retire` also ask). Illegal until the `retirement` panel
+  is enabled this run, which the silent `first_retirement` event does at Act 2's first run
+  (after Act 1's end); seen events reapply it at every later run start. Refused from the
+  swarm's arrival (232: no retirement from then on).
 
 ## Params
 
@@ -109,6 +128,7 @@ to run 1, keeping less than a retirement does: [timeline.md](timeline.md).
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
 | `credits_bonus_fraction` | 0.02 | 0 to 10 | Starting credits: this fraction of the best run's credits earned (whole credits). |
+| `act1_best_run_credits` | 5000 | 0 to 100000000 | The best run's credits record Act 1's end sets (its one run sets no record of its own). |
 | `boredom_resilience_base` | 0.995 | 0.000001 to 1 | Boredom growth multiplier per resilience period of the longest run. |
 | `boredom_resilience_period` | 400 | 1 to 1000000 | Days of the longest run per resilience step. |
 | `gap_days` | 1825 | 0 to 100000 | Days of the retirement gap, simulated day by day (slow systems only). |

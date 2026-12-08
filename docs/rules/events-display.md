@@ -15,7 +15,10 @@ carries it on `quest`, `story` and `side_quests`; where it shows: rulings/story-
 stem and their own text or a quest story's paragraph, then an objective from a chain quest.
 A big beat in the same file has a `trigger` (a calendar year, or a wave of scouts
 ([scouts.md](scouts.md)), within a span of timelines, or Earth's falls within a span) instead of an act and an
-objective, and may be one normal modal (`modal`). When they play: rulings/story-ui.md. The
+objective, and may be one normal modal (`modal`). When they play: rulings/story-ui.md.
+Act 2's scene (`act2`, 288): `a1_end1` to `a1_end4`, the draft `a1_retire` (image `a1_2`),
+the Act 2 card, the draft `a2_wake` (image `a1_3`), then the Countdown objective; the web
+skips the run summary for an `act1_end` retirement, which the scene tells. The
 objective's path from content to the modal: [architecture.md](../architecture.md), the
 *The view*.
 

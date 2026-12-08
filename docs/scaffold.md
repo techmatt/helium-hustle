@@ -19,20 +19,27 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
 | Clock | State | Advances | A timeline's end | Status |
 |---|---|---|---|---|
 | Run day | `run.day` | +1 a tick; 0 at each retirement | 0 | built |
-| Run length `L` | `run.day` at retirement | (boredom sets it, below) | | built |
+| Run length `L` | `run.day` at retirement | (boredom sets it from Act 2, below; Act 1's one run ends at the Telescope) | | built |
 | Career days | `career.lifetime.days` | +`L` at each retirement (no gap days) | 0 | built |
 | Gap days | `career.gap_days` | +`C.gap_days` at each retirement | 0 | draft |
 | Retirements | `career.retirements`, `run_number` | +1 at each retirement | 0, run 1 | built |
-| Longest run | `career.best_run_days` | max with `L` at each retirement | 0 | built |
+| Longest run | `career.best_run_days` | max with `L` at each retirement but Act 1's end | 0 | built |
 | Timeline day `t` (calendar) | `saga.timeline.day` | +1 a tick, and +`C.gap_days` at each retirement (at most to `A` − 1) | `t0` = 0 | draft |
 | Arrival day `A` | `saga.timeline.arrival` | set at the timeline's start; a repel moves it | set anew | draft |
 
-- **A run** starts at day 0 and ends at a retirement: forced on the day boredom reaches its
-  cap, or chosen (legal once the game's first retirement has happened). **Built.**
+- **Act 1 is one run** (288): no boredom cap (so no clamp from above, no forced retirement,
+  and `L` unbounded by boredom), no escalation (`e^Y` is 1) and no chosen retirement. The run
+  ends, by a retirement, on the day quest 1.7's Deep Space Telescope completes; that run
+  sets no `best_run_*` record, then sets `best_run_credits = C.act1_best_run_credits`. Runs
+  counted below are Act 2's and later. **Built.**
+- **A run** (from Act 2) starts at day 0 and ends at a retirement: forced on the day boredom
+  reaches its cap, or chosen (legal once the game's first retirement, Act 1's end, has
+  happened). **Built.**
 - **A retirement** takes no ticks: the next run starts in the same tick. What it costs is the
   **gap**, `G = ⌊(C.gap_days − 365·c) × m⌋` (`c` the Cortex's `retirement_years_cut`, `G` ≥ 0; `m` the `gap_days_mult`, Earth Tech's Fringe R11 ×0.6, 271): ideology scores and adversary Attention decay through `G` days
   (`career::gap`), and `G` is added to the timeline day (`timeline::on_retire`). So **the gap
-  is only a decay interval in Act 1, and spends calendar time from the swarm's discovery on**.
+  of Act 1's end is only a decay interval (no timeline exists yet), and every later gap
+  spends calendar time**.
   No boredom or run day passes in it; Earth Tech's tracks gain `G` days of passive growth
   (232; no Focus). Passive alone gives a track `passive_per_day · 365 · Y` by the arrival,
   `Y` the timeline's years: about a third of each passive track (248; earth_tech.md). From the arrival `G = 0` and only a forced retirement happens. **Draft** (the length
@@ -40,8 +47,9 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
 - **The calendar.** `t` is the calendar day: days since the first day of `T.start_year`, so
   the year is `T.start_year + floor(t / days_per_year)`. `day_of(y) = (y − T.start_year) ×
   days_per_year`. **Draft.**
-- **A timeline** starts the day quest 1.6's Deep Space Telescope first completes (timeline 1,
-  mid-run, at `t0 = day_of(T.act2_year)`), and afterward on the tick the one before ends (at
+- **A timeline** starts the day quest 1.7's Deep Space Telescope first completes (timeline 1,
+  after that tick's Act 1 retirement, at `t0 = day_of(T.act2_year) − 1`, then +1 that tick,
+  so Act 2's first run's day 0 is `day_of(T.act2_year)`, 2120's day 1), and afterward on the tick the one before ends (at
   `t0 = 0`). On the first tick with `t ≥ A` (`timeline::tick`, the day's last step, after
   retirement) the swarm arrives, unless that arrival is repelled (once a game, from Act 3: `A`
   becomes `t + T.return_days`) or is a super timeline's victory; the timeline then ends at the
@@ -78,13 +86,14 @@ retirements), and the gap alone caps it: `R ≤ S / G + 1` however short the run
 (S + G) / (n + 1) − G  <  L  ≤  (S + G) / n − G
 ```
 
-Timeline 1's span is the shorter, `day_of(T.arrival_year) − day_of(T.act2_year)`, and the run
-the Telescope completes in gives it only its remaining days; every later timeline's is
+Timeline 1's span is the shorter, `day_of(T.arrival_year) − day_of(T.act2_year)`, all of it
+Act 2's runs (Act 1's run ends as the timeline starts); every later timeline's is
 `day_of(T.arrival_year)`.
 
 ## Boredom: what sets run length
 
-**Built** (module `boredom`, variant `phased`; `B.escalation_per_year` a placeholder).
+**Built** (module `boredom`, variant `phased`; `B.escalation_per_year` a placeholder). From
+Act 2 on: in Act 1 there is no cap, so no `L` below applies, and `e` counts as 1.
 
 **No tools.** Day `d` of a run is in phase `i` when `B.phase_days[i] ≤ d < B.phase_days[i+1]`.
 With `D` the last phase's start, `r` its rate, `e = B.escalation_per_year` and
@@ -98,9 +107,9 @@ Bor(D + Y years) = Bor(D) + μ × r × days_per_year × (e^Y − 1) / (e − 1)
 L       = the first d with Bor(d) ≥ cap        =  f(cap / μ),  f the inverse of Bor at μ = 1
 ```
 
-`cap = B.base_cap`; the **default length** `L0 = f(B.base_cap)`. The game's first run is a
-little longer: growth is 0 until Burnout fires (events.md), once a game; command boredom
-counts from day 0 regardless (boredom.md). Command boredom (a
+`cap = B.base_cap`; the **default length** `L0 = f(B.base_cap)`. Burnout fires (once a game)
+in Act 1's run, so every capped run grows from day 0; command boredom counts from day 0
+regardless (boredom.md). Command boredom (a
 row's `boredom` in `content/commands.json`, or a completed project's `command_boredom` in its
 place; not scaled by `μ`) adds to `Bor` and shortens `L`.
 

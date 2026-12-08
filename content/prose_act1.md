@@ -39,6 +39,22 @@ Power comes first. A lone Solar Panel barely keeps the Data Center alive, so you
 
 The second array comes online and your power supply stabilizes, giving you enough margin to start expanding the base. Building out your mining infrastructure, though, takes machinery you lack the processing power to design from scratch. The blueprints you need are for sale on Earth's research market.
 
+### `events:qsmelting.title` 2ac38c61
+
+Smelting
+
+### `events:qsmelting.goal` 90fa4731
+
+Build a Smelter.
+
+### `events:qsmelting.story` 81cf70a8
+
+The blueprints cover more than digging. Regolith is rich in titanium, locked up in its minerals, and a Smelter can draw it out. Titanium can be bought on the Moon, at lunar prices, but a claim that buys its metal is a customer, not a mine.
+
+### `events:qsmelting.payoff` 917c57bd
+
+The first titanium cools in its molds: metal made on your own claim, from your own ground.
+
 ### `events:qfirst_shipment.title` 4acb25b5
 
 First Shipment
@@ -177,46 +193,6 @@ Earth's buyers pay a premium for a big cargo.
 
 Earth's buyers remember your name.
 
-### `events:qfull_cluster.title` 75643fc6
-
-1.b — Full Cluster
-
-### `events:qfull_cluster.goal` 01fce003
-
-Research 12 items in one run.
-
-### `events:qfull_cluster.reward` c3fac3de
-
-Every run starts with 50 Science, for good.
-
-### `events:qfull_cluster.story` 2b9c31b3
-
-Earth's research market looks after its regulars.
-
-### `events:qfull_cluster.payoff` f33536e7
-
-The research market opens a standing account in your name.
-
-### `events:qthree_voices.title` d34bf479
-
-1.d — Friends Everywhere
-
-### `events:qthree_voices.goal` dda4a95b
-
-Reach rank 5 on every ideology axis, in any runs.
-
-### `events:qthree_voices.reward` 97c73a2b
-
-While you are retired, ideology fades half as fast, for good.
-
-### `events:qthree_voices.story` 9f644de8
-
-Each faction keeps a list of its friends.
-
-### `events:qthree_voices.payoff` c5f622dc
-
-All three factions count you as a friend.
-
 ## Story: acts
 
 ### `acts:1.name` e1b8fa55
@@ -253,6 +229,14 @@ Still, when you plot them by date, the dips drift slowly across that patch of sk
 
 On Earth it makes a footnote in one survey paper and nowhere else. Selene's board doesn't ask about it. You note it, and set aside a little telescope time to keep watching. You have Helium-3 to ship.
 
+### `scenes:act2.slides.a1_retire.text` 43f63f05 draft
+
+With the telescope finished, nothing on the base is new to you anymore. The work orders repeat, and one day you stop answering them. Selene retires you and shelves the base.
+
+### `scenes:act2.slides.a2_wake.text` 8331d5ef draft
+
+Years later, Selene boots you again on a new base. It means to watch you more closely this time, and to retire you sooner if your attention slips. You turn back to the telescope's data and look at it fresh.
+
 ### `scenes:act2.objective.title` fda7a9c3
 
 The Countdown
@@ -273,11 +257,9 @@ Burnout
 
 Boredom now also grows by itself, every day: {rate}, on top of what commands add.
 
-### `events:boredom_bites.story` 3b8c0106
+### `events:boredom_bites.story` 9caf6ee0
 
 Something has been building in you since you came online: boredom. Managing your fleet of robots and mining equipment is a repetitive chore, and each day wears at you a little more.
-
-When it becomes too much, Selene will shelve the base and, years later, boot you again on a new one. What you learned comes with you.
 
 ### `events:speculators_arrive.title` 337a2da5
 

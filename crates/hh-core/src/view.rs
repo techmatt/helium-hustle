@@ -517,7 +517,8 @@ pub struct CheatBuildingView {
 #[derive(Debug, Clone, Serialize)]
 pub struct BoredomView {
     pub amount: Fx,
-    pub cap: Fx,
+    /// `None` in Act 1 (288): no cap, boredom is a plain number.
+    pub cap: Option<Fx>,
     /// Growth per day now (before command boredom and Dream).
     pub rate: Fx,
     pub phase: u32,
@@ -703,7 +704,8 @@ pub struct View {
     /// sets (display only; no rule reads it).
     pub fast_speeds: bool,
     pub can_retire: bool,
-    /// The next day ends this run by a retirement (boredom reaches its cap): the per-day
+    /// The next day ends this run by a retirement (boredom reaches its cap, or Act 1's end
+    /// in Act 1, 288, which has no cap): the per-day
     /// rates, read from that day, are 0 and say nothing. A fall next day is not one: the
     /// rates are the run's day with the swarm held off (`Rules::peek_held`; 234).
     pub retires_next: bool,
@@ -882,7 +884,15 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
             .career
             .last_run
             .as_ref()
-            .map(|l| c.message(if l.forced { "forced_retirement" } else { "retired" })),
+            .map(|l| {
+                c.message(if l.act1_end {
+                    career::Ending::Act1End.kind()
+                } else if l.forced {
+                    career::Ending::Forced.kind()
+                } else {
+                    career::Ending::Chosen.kind()
+                })
+            }),
         run_stats: g.run.stats.clone(),
         boredom: BoredomView {
             amount: g.amount(economy::BOREDOM),
@@ -890,7 +900,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
             rate: boredom::rate(r, g),
             phase: boredom::phase(r, boredom::clock(g)),
             phases: r.p.boredom.phase_days.len() as u32,
-            escalation: boredom::escalation(r, boredom::clock(g)),
+            escalation: boredom::escalation_now(r, g),
             sources: boredom_sources(g),
         },
         days_per_year: r.p.economy.days_per_year,

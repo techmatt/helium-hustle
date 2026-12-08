@@ -81,6 +81,8 @@ impl Rules {
     /// One day, in this order (docs/rules/README.md, *The day*).
     fn tick(&self, g: &mut GameState) {
         g.tick += 1;
+        // 288: the Telescope's completion today (step 12 sets the reveal) ends Act 1's run.
+        let act1 = career::act1(g);
         economy::fold_flow_average(self, g);
         g.run.today = Default::default();
         // The stock as the day begins: the day's rate is the day's change.
@@ -125,7 +127,11 @@ impl Rules {
         }
         cortex::promote(self, g);
         g.run.day += 1;
-        if sandbox {
+        if act1 && !career::act1(g) {
+            // Act 1's end (288): Selene retires the run at once, no choice, Sandbox or not;
+            // timeline 1 starts below, on the new run's first day, the gap not counted.
+            career::retire_as(self, g, career::Ending::Act1End);
+        } else if sandbox {
             g.run.sandbox_days += 1;
         } else if boredom::at_cap(self, g) {
             career::retire(self, g, true);

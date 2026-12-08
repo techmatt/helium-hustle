@@ -18,7 +18,8 @@ fn act_1_runs_pass_to_timeline_1_and_a_fall_archives_the_chronicle() {
     let mut g = r.new_game(7);
     g.career.completed_quests.insert("qpower_boot_sequence".into());
     r.advance(&mut g, 20);
-    retire(&r, &mut g);
+    // A retirement inside Act 1 (288: none since, but a save from before may hold one).
+    crate::modules::career::retire(&r, &mut g, false);
     r.advance(&mut g, 10);
     // Act 1: no calendar, so its runs are dated in its own days (runs and gaps).
     let act1 = &g.career.act1;
@@ -47,7 +48,9 @@ fn act_1_runs_pass_to_timeline_1_and_a_fall_archives_the_chronicle() {
     assert!(!c.samples.is_empty(), "the calendar's first sample");
 
     // A retirement in the calendar: the run closes on its day, the gap's years sample
-    // without scores, the next run opens after the gap.
+    // without scores, the next run opens after the gap. A day on first, off 2120's first
+    // day (288: the reveal's), so the gap's five year starts fall inside it.
+    r.advance(&mut g, 1);
     let day = g.saga.timeline.as_ref().unwrap().day;
     set(&mut g, "boredom", "0");
     retire(&r, &mut g);

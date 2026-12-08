@@ -80,11 +80,13 @@ Its stages, *The objective*, *Cost*, the `learn` branch and the held-out guard:
 
 Accepted for now (Matt, 199 and 200); not to be chased without a new ruling.
 
-- **The Nationalist's Telescope comes latest of the three** (run 3, titanium its last cost
-  to fill; 207's reads), more than a quarter later than before the Telescope's 207 costs.
+- **The Nationalist's Telescope comes latest of the three** (titanium its last cost to
+  fill; 207's reads on the three-run arc, run 3), more than a quarter later than before the
+  Telescope's 207 costs. Not re-read since 288 made Act 1 one run.
 - **The Nationalist's career researches Propellant Synthesis but never builds the
-  simulations line** (200): its run 3 finishes the Telescope without it. From
-  `run3_telescope`, run 3 built the line (stored as `telescope_run`, run 3's; 255 moved it).
+  simulations line** (200, on the three-run arc): its run 3 finished the Telescope without
+  it; from `run3_telescope`, run 3 built the line (stored as `telescope_run`; 255 moved it).
+  Not re-read since 288.
 - **Goal growth looks one chain ahead** (199): it starts on a searched day, not when the
   model says the credit engine is big enough; the career score now picks that day by what
   the run after pays.

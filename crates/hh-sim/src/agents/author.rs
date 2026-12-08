@@ -855,12 +855,13 @@ impl Author {
             }
         }
         // Dream, while the run still builds.
-        let bored = v.boredom.amount.mul_int(100) >= v.boredom.cap.mul_int(self.dream_at);
+        // Act 1 has no cap (288): never bored enough to Dream.
+        let bored = v.boredom.cap.is_some_and(|c| v.boredom.amount.mul_int(100) >= c.mul_int(self.dream_at));
         let building = v.day.saturating_sub(self.built_day) < self.stale_days;
         if let Some(tool) = self.dir.tool_command() {
             // Holding boredom down: Dream (or the committed axis's Theorize)
             // from a third of the cap ([`sustain_dreamers`] processors).
-            let third = v.boredom.amount.mul_int(3) >= v.boredom.cap;
+            let third = v.boredom.cap.is_some_and(|c| v.boredom.amount.mul_int(3) >= c);
             // Theorize spends science: not while Fund's research (or the
             // Blueprints before it) waits on it.
             let spends_science =
@@ -1063,8 +1064,8 @@ impl Author {
                 sooner(&mut soon, t);
             }
         }
-        if command_unlocked(v, roles::dream()) {
-            let at = v.boredom.cap.mul_ratio(self.dream_at, 100);
+        if let Some(cap) = v.boredom.cap.filter(|_| command_unlocked(v, roles::dream())) {
+            let at = cap.mul_ratio(self.dream_at, 100);
             if let Some(t) = super::ticks_to(v.boredom.amount, at, v.boredom.rate) {
                 sooner(&mut soon, t);
             }
@@ -1135,7 +1136,7 @@ impl Agent for Author {
             self.built_day = day;
         }
         let v = p.view();
-        // A plan phase's `retire` (180: run 2 retires at rank 5, Act 1's three-run arc).
+        // A plan phase's `retire` (180; no Act 1 phase uses it since 288).
         // Under the planner (189) a run earning above its own average is not stale.
         let earning = self.brain.above_average(v);
         if v.can_retire

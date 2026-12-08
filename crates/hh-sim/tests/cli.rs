@@ -47,11 +47,12 @@ fn json_output_parses() {
 }
 
 #[test]
-fn objectives_play_the_reference_scenario_to_a_forced_retirement() {
+fn objectives_play_the_reference_scenario_to_its_end_condition() {
     let c = baseline();
     let sc = format!("{}/../../reference/scenarios/run1_fresh.json", env!("CARGO_MANIFEST_DIR"));
     let out = run(&args(&["objectives", &sc, "--config", &c, "--seed", "1"])).unwrap();
-    for want in ["first_ship", "quest qpower_boot_sequence", "quest qfirst_shipment", "forced_retirement"] {
+    // 288: Act 1 has no forced retirement; the scenario's own end (boredom 100) ends the read.
+    for want in ["first_ship", "quest qpower_boot_sequence", "quest qfirst_shipment", "end condition (boredom >= 100): tick"] {
         assert!(out.contains(want), "{want}: {out}");
     }
 }
@@ -85,8 +86,13 @@ fn root(p: &str) -> String {
     format!("{}/../../{p}", env!("CARGO_MANIFEST_DIR"))
 }
 
+/// Medium's spec under the `author` label: the tables' player that ends Act 1's run (288:
+/// the bare `author`, committed to no axis, never funds 1.5's rank and plays on to the cap).
+const MEDIUM: &str = "author=generalist:commit=1,min_gap=15";
+
 /// A small grid: the given players, the mixed human model, 2 seeds, careers
-/// of 2 retirements.
+/// of 2 retirements, at most 12,000 ticks (288: a player that never finishes the Telescope
+/// plays Act 1's one run to the cap; the finishing ones' two retirements end by ~8,700).
 fn grid(cmd: &str, agents: &str, extra: &[&str]) -> Vec<String> {
     let (spec, humans, milestones, config) = (
         root("experiments/balance.json"),
@@ -111,6 +117,8 @@ fn grid(cmd: &str, agents: &str, extra: &[&str]) -> Vec<String> {
         "2".into(),
         "--retirements".into(),
         "2".into(),
+        "--max-ticks".into(),
+        "12000".into(),
     ];
     a.extend(extra.iter().map(|s| s.to_string()));
     a
@@ -123,16 +131,16 @@ fn grid(cmd: &str, agents: &str, extra: &[&str]) -> Vec<String> {
 /// all. `python scripts/set_pins.py` copies them from the test's `games.jsonl`.
 /// (The handsoff rows play only the author's runs: [`HANDSOFF_PIN`] pins its loadout.)
 const PINNED: &[(&str, u64, &str)] = &[
-    ("random", 1, "c46c8171b11d2b1f"),
-    ("random", 2, "a16416a9efca138a"),
-    ("greedy", 1, "82a8a1cab2067c95"),
-    ("greedy", 2, "e8cacfcb2e6236eb"),
-    ("author", 1, "e2861a031405e484"),
-    ("author", 2, "e90eb9d2feafea57"),
-    ("casual", 1, "78951f3d43db9cd4"),
-    ("casual", 2, "390b64bb08427eb3"),
-    ("handsoff", 1, "6058c7f554d8e79c"),
-    ("handsoff", 2, "876133b50e488f40"),
+    ("random", 1, "c431dcd13799ba43"),
+    ("random", 2, "4ca265b7b9ec0489"),
+    ("greedy", 1, "100f4c08537d74bc"),
+    ("greedy", 2, "d3de96c446965cf0"),
+    ("author", 1, "bcda022869fb0376"),
+    ("author", 2, "6fac09e2a179e0ef"),
+    ("casual", 1, "72304a0b2dbe6a20"),
+    ("casual", 2, "ff0f2ed8cbc186cd"),
+    ("handsoff", 1, "2505245fe74c9dca"),
+    ("handsoff", 2, "2736e80f453368f3"),
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run
@@ -239,7 +247,10 @@ fn the_ladder_writes_results_and_plays_the_pinned_games() {
     for line in games.lines() {
         let v: serde_json::Value = serde_json::from_str(line).unwrap();
         assert_eq!(v["replay_ok"], true, "{line}");
-        assert_eq!(v["retirements"], 2);
+        // Random and greedy never finish the Telescope, so Act 1's one run plays to the
+        // grid's cap (288); the others end it and retire once more.
+        let ends_act1 = !matches!(v["cell"]["agent"].as_str(), Some("random" | "greedy"));
+        assert_eq!(v["retirements"], if ends_act1 { 2 } else { 0 }, "{}", v["cell"]["agent"]);
         // Players skip stretches that need no decision.
         let (ticks, looks, decisions) =
             (v["ticks"].as_u64().unwrap(), v["looks"].as_u64().unwrap(), v["decisions"].as_u64().unwrap());
@@ -292,7 +303,7 @@ fn the_full_view_plays_the_ladders_pinned_games() {
 /// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
 /// run after the one `if` was open in, where the loadout file plays, ships and
 /// buys. A new loadout file moves the pin: `python scripts/set_pins.py` copies it.
-const HANDSOFF_PIN: &str = "d3f31ccea973b63d";
+const HANDSOFF_PIN: &str = "43d0384454a78725";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~1-4 s)"]
@@ -324,7 +335,7 @@ fn the_handsoff_loadout_ships_and_buys_after_if_opens() {
 fn real_time_is_a_projection_that_changes_no_game() {
     let fp = |humans: &str| {
         let dir = root(&format!("out/hh-sim-tests/humans-{}", humans.replace(',', "-")));
-        let mut a = grid("experiment", "author", &["--out", &dir]);
+        let mut a = grid("experiment", MEDIUM, &["--out", &dir]);
         let i = a.iter().position(|x| x == "--humans").unwrap();
         a[i + 1] = humans.into();
         let out = run(&a).unwrap();
@@ -350,7 +361,7 @@ fn real_time_is_a_projection_that_changes_no_game() {
 fn a_game_is_the_same_whatever_the_thread_count() {
     let fp = |threads: &str| {
         let dir = root(&format!("out/hh-sim-tests/threads{threads}"));
-        run(&grid("experiment", "author,random", &["--out", &dir, "--threads", threads])).unwrap();
+        run(&grid("experiment", &format!("{MEDIUM},random"), &["--out", &dir, "--threads", threads])).unwrap();
         let games = std::fs::read_to_string(format!("{dir}/games.jsonl")).unwrap();
         games
             .lines()
@@ -365,9 +376,9 @@ fn a_game_is_the_same_whatever_the_thread_count() {
 
 #[test]
 fn compare_pairs_two_configs_on_the_same_seeds() {
-    let out = run(&grid("compare", "author", &["--set", "boredom.base_cap=250"])).unwrap();
+    let out = run(&grid("compare", MEDIUM, &["--set", "ideology.rank_base_score=10"])).unwrap();
     assert!(out.contains("## Paired") && out.contains("run 1 ticks") && out.contains("# Side B"), "{out}");
-    // A shorter boredom cap ends run 1 sooner.
+    // Cheaper ranks reach 1.5's rank 5 sooner, so the Telescope ends Act 1's run sooner (288).
     let line = out.lines().find(|l| l.contains("| run 1 ticks |")).unwrap();
     assert!(line.contains("| -"), "{line}");
 }
@@ -452,7 +463,7 @@ fn the_planner_under_the_author_and_the_reference_opening_play() {
 /// `planner/under.rs` or of the author's hooks keeps it; a change to how it plays, or a
 /// new search of the `career` strategies, moves it: `python scripts/set_pins.py` copies the
 /// new one in.
-const ECON_PIN: &str = "82079e4c0b1aa64e";
+const ECON_PIN: &str = "f9aff908b375d762";
 
 #[test]
 fn the_planner_under_the_author_is_pinned() {
@@ -475,7 +486,7 @@ fn the_planner_under_the_author_is_pinned() {
 /// The generalist's own play, pinned (221): 1,000 days of run 1 on seed 1. A refactor of
 /// `agents/generalist.rs` or its cases table keeps it; a change to how it plays moves it:
 /// `python scripts/set_pins.py` copies the new one.
-const GENERALIST_PIN: &str = "2cae604f8d97905a";
+const GENERALIST_PIN: &str = "e95c7a6ac4efb901";
 
 #[test]
 fn the_generalist_is_pinned() {

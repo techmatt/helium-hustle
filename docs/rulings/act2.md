@@ -9,9 +9,10 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
 - **Act 2's projects (Matt, Dec 4; message 8082).** Every Act 2 project is timeline-scoped
   (global): a fall takes it; eternal projects come in Act 3+.
 - **Calendar (Matt, 2026-12-02; 216).** 365 days a year; a day is still a tick. A retirement
-  costs 5 years (placeholder, until talents shorten it). Act 1 always spans 2100 to 2120,
-  however many retirements, and the calendar is hidden in Act 1. Act 2's start sets the date
-  to 2120 in timeline 1, which runs to the arrival; every later timeline runs from 2100. The
+  costs 5 years (placeholder, until talents shorten it). Act 1 always spans 2100 to 2120 and
+  is one run (Matt, 2026-12-07; 288): the calendar is hidden in it, and the retirement at its
+  end moves no calendar. Act 2's start sets the date to 2120 on Act 2's first run's first
+  day in timeline 1, which runs to the arrival; every later timeline runs from 2100. The
   arrival is a fixed date, about 2200, replacing the draft's countdown from the Telescope and
   the push from Earth Tech and research; it does not move between timelines in Act 2. The
   player sees the arrival date clearly from Act 2's start in timeline 1 and from the first day (day 0) of

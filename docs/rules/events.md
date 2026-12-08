@@ -4,8 +4,8 @@ Events are the quest chain ("Breadcrumbs", the `story` rows, in file order), sid
 (the `side` rows) and one-off events (the `ongoing` rows). Each has a trigger, a condition
 and unlock effects that open buildings, panels, projects or flags. A chain quest's number
 is derived at load from its place in the chain (`act.k`: the `k`th quest of an act, `acts.json`),
-its `beat` and the head of its title (`1.2 — First Shipment`), never written in the data; a side
-quest carries its own `beat` (`1.a` to `1.d`; [../arc.md](../arc.md) maps beats to quests). No
+its `beat` and the head of its title (`1.3 — First Shipment`), never written in the data; a side
+quest carries its own `beat` (`1.a`, `2.a`, `2.b`; [../arc.md](../arc.md) maps beats to quests). No
 rule reads them. Events are checked at step 12 of
 [the day](README.md#the-day), after the clamp; their unlocks are re-applied at the start
 of every run.
@@ -34,7 +34,7 @@ of every run.
 | `never` | never |
 | `all_of` | every sub-objective is latched (below) |
 | `ideology_rank_any` | some axis's current rank this run is at least `rank` |
-| `ideology_rank` | this timeline's best rank on `axis` reached `rank` and the run's rank is at least `rank / rank_fund_divisor` (2) rounded down (246; [projects.md](projects.md)) |
+| `ideology_rank` | never in Act 1 (288); else this timeline's best rank on `axis` reached `rank` and the run's rank is at least `rank / rank_fund_divisor` (2) rounded down (246; [projects.md](projects.md)) |
 | `project_completed_any` | any project of `scope` (`run`, `timeline`, `forever`) is completed (unused) |
 | `project_enabled` | an event's `enable_project` enabled the project this run |
 | `quest_active` | the quest is active now or completed in any run |
@@ -51,7 +51,7 @@ of every run.
 | `research_count` | at least `count` research items are bought this run (any, the Blueprint Archive's included) |
 | `ideology_rank_each` | this timeline's best rank on every axis is at least `rank` (a timeline's end clears the bests) |
 | `project_completed` | the project is completed ([projects.md](projects.md)) |
-| `calendar_year`, `battle_won`, `quiet_days`, `earth_tech_points`, `earth_tech`, `timelines_ended`, `swarm_repelled`, `vault_holds`, `super_timeline`, `victory` | the later acts': [timeline.md](timeline.md), [earth_tech.md](earth_tech.md). `calendar_year` and `quiet_days` are unused; `battle_won`: a timeline ended `won` ([arrival.md](arrival.md)) |
+| `calendar_year`, `battle_won`, `quiet_days`, `earth_tech_points`, `earth_tech`, `timelines_ended`, `swarm_repelled`, `vault_holds`, `super_timeline`, `victory` | the later acts': [timeline.md](timeline.md), [earth_tech.md](earth_tech.md). `calendar_year` holds once a calendar runs and reads `year` or later (`act2_opened`'s 2100); `quiet_days` is unused; `battle_won`: a timeline ended `won` ([arrival.md](arrival.md)) |
 | `fleet_share`, `wave_won` | 258: Earth's fleet strength at least `share` of wave 1's; the arrival's wave `wave` beaten, this timeline or an ended one ([arrival.md](arrival.md)) |
 
 **The quest chain.** The active quest is the first `story` row in file order that is not
@@ -68,7 +68,10 @@ complete-quest cheat completes the waiting quest). Each check:
 3. The chain stops at the first active quest whose condition doesn't hold.
 
 Quests complete once per career. Their conditions read this run, so progress that isn't
-latched (cumulative He-3, shipments, science made) starts over after a retirement.
+latched (cumulative He-3, shipments, science made) starts over after a retirement. A chain
+quest added before a completed one (1.2 Smelting, 288) counts completed in a save or
+scenario past it: `events::fill_chain`, on load and at a scenario's start, completes every
+chain quest before the last completed one.
 
 **Quest start.** The first time a chain quest becomes active in the career (as the check
 reaches it), its `on_start` grants are added to the run's stock, once: a retirement doesn't
@@ -76,8 +79,8 @@ repeat them (career `started_quests`); no quest has one now. **Quest completion:
 quest's `on_complete` grants are added as it completes, once a career (unlike its `unlocks`,
 a new run doesn't re-apply them; a scenario's starting quests don't: its resources are its
 file's). 1.1 First Light's 20 Propellant, the first launch's, is the one.
-While a chain quest naming `pad_goods` is active, a pad may be set only to those goods (1.2:
-Titanium; [shipments.md](shipments.md)).
+While a chain quest naming `pad_goods` is active, a pad may be set only to those goods (1.2
+Smelting and 1.3 First Shipment: Titanium; [shipments.md](shipments.md)).
 
 **Side quests.** After the one-off events (so a flag one sets starts a side quest the same
 day), each `side` row in file order that is not completed completes if its trigger has
@@ -151,20 +154,23 @@ Triggers, conditions and unlocks are content (`content/events.json`).
 
 ## Content
 
-`content/events.json`, 35 rows; the file holds each row's trigger, condition and unlocks.
+`content/events.json`, 37 rows; the file holds each row's trigger, condition and unlocks.
 
-- **Twenty `story`:** Act 1's beats 1.1 First Light to 1.6 Deep Space Telescope (the swarm's
-  reveal; [../arc.md](../arc.md)), Act 2's 2.1 to 2.5, then the draft 3.1 to 5.2 and the
-  Epilogue.
-- **Three `side`**, each with a permanent reward: 1.a Big Launch and 1.d Friends Everywhere a
-  `modifier`, 1.b Full Cluster a `grant` (50 Science, so every later run starts with it).
-  1.a and 1.b hang beside a chain quest on a flag a one-off sets; 1.d follows 1.5's
-  completion. There is no 1.c (cut in 129; the Blueprint Archive project stays).
-- **Twelve `ongoing`:** three silent ones that set flags and open panels and projects
-  (`research_lab_built`, `first_retirement`, `a_voice_projects`); the Speculators and Rival
+- **Twenty-one `story`:** Act 1's beats 1.1 First Light, 1.2 Smelting, ... 1.7 Deep Space
+  Telescope (the swarm's reveal, which ends Act 1's one run: [career.md](career.md);
+  [../arc.md](../arc.md)), Act 2's 2.1 to 2.5, then the draft 3.1 to 5.2 and the Epilogue.
+- **Three `side`**, each with a permanent reward: 1.a Big Launch and 2.b Friends Everywhere a
+  `modifier`, 2.a Full Cluster a `grant` (50 Science, so every later run starts with it).
+  1.a hangs beside 1.5 Supply Line on `speculators_seen`; 2.a and 2.b hang beside 2.1 on
+  `act2` (Act 2's side quests, 288).
+- **Thirteen `ongoing`:** four silent ones that set flags and open panels and projects
+  (`research_lab_built`; `act2_opened`, setting `act2` once a calendar runs, so never on Act
+  1's last day, as the calendar starts after the events' check; `first_retirement`;
+  `a_voice_projects`: Projects with Conditional Logic and Lunar Cartography); the Speculators and Rival
   AI arrivals (the first sets `speculators_seen`); Burnout (`boredom_bites`: boredom phase 2, `once`, setting the `burnout` flag
   that starts boredom, [boredom.md](boredom.md)); Political Currents; propellant discovery;
-  boredom phases 2 to 5 (phase 2 skips Burnout's run: `event_not_fired`). All but Burnout
+  boredom phases 2 to 5 (phase 2 skips Burnout's run: `event_not_fired`; 4 and 5 need flag
+  `act2`, so not in Act 1). All but Burnout
   and the phases trigger at `game_start` in any run, so once seen they re-apply their
   unlocks from each run's day 0 (*Run start*).
 

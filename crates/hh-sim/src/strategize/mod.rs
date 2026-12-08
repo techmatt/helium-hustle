@@ -395,8 +395,10 @@ fn regenerate(rest: &[String]) -> Result<String, Fail> {
         let found = &f.starts[key];
         let start = if strategy::is_career(key) { "new" } else { key.as_str() };
         let first = found.seeds.first().copied().unwrap_or(1);
-        // A career is searched for the arc's three runs, and one more where the career
-        // found leaves its last run's goal undone on most search seeds (207: `--extend`).
+        // A career is searched for three runs: since 288, Act 1's one run and the two Act 2
+        // runs after it (the stored strategies are stale, regenerated only on Matt's
+        // request), and one more where the career found leaves its last run's goal undone
+        // on most search seeds (207: `--extend`).
         let runs = if strategy::is_career(key) { 3 } else { 1 };
         // The stored career played on these rules on its search seeds (207): one that no
         // longer ends a run on every seed is searched cold.

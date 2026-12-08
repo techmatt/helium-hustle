@@ -76,7 +76,7 @@ count as bought from day 0 of every run while the project counts as completed ([
   Processing is): each Solar Panel makes 1 more energy.
 - `career_flag` (`flag`): buying it sets the career flag `flag`, which retirements and a
   timeline's end keep (research lasts a run or forever, never a timeline: Matt, Dec 4;
-  message 8082); while the flag holds the item never shows. Programming (200 science, visible once quest 1.5
+  message 8082); while the flag holds the item never shows. Programming (200 science, visible once quest 1.6
   Friends in High Places starts, from then on, category *Programs*) sets
   `programming`. The `programming` flag shows
   the Programs nav tile (`nav.json`, a `flag` condition) and with it the Programs view (the
@@ -138,8 +138,8 @@ but for Recreation Dome Blueprints):
 
 The *Blueprints* category comes first: Basic Blueprints (10 science, always visible; no quest asks for it) unlocks the Regolith
 Excavator, Smelter, Launch Pad and Storage Depot, Advanced Blueprints (20, visible once
-quest 1.2 First Shipment is completed) the Battery, Refinery, Fabricator and Research Lab, and
-Recreation Dome Blueprints (300, placeholder, visible from the first retirement, once its run's
+quest 1.3 First Shipment is completed) the Battery, Refinery, Fabricator and Research Lab, and
+Recreation Dome Blueprints (300, placeholder, visible from the first retirement, Act 1's end, once its run's
 Research Lab is built) the Recreation Dome, through those buildings' `requires`
 ([economy.md](economy.md)). Within a revealed group, items open by their `visible_when`
 ([events.md](events.md)):
@@ -147,15 +147,15 @@ Research Lab is built) the Recreation Dome, through those buildings' `requires`
 | When | Shows |
 |---|---|
 | Its group revealed | Regolith Processing, Panel Efficiency, Liquid Cooling (200 science, *Self-Maintenance*; no effect of its own: Run Simulations `requires` it, [commands.md](commands.md)), Market Awareness |
-| First retirement (flag `retired`) | Daydreaming (Dream Protocols) and Thought Experiments (300 science, *Self-Maintenance*: Theorize, [commands.md](commands.md)); Stress Tolerance and Efficient Dreaming once it is bought |
+| First retirement (flag `retired`; Act 1's end, so from Act 2's first run, 288) | Daydreaming (Dream Protocols) and Thought Experiments (300 science, *Self-Maintenance*: Theorize, [commands.md](commands.md)); Stress Tolerance and Efficient Dreaming once it is bought |
 | Market Awareness bought | Speculator Analysis and Trade Promotion; Shipping Efficiency at 10 shipments |
-| Quest 1.5 Friends in High Places starts | Geopolitical Intelligence, Programming |
-| 1.5 completes | Overclock Protocols; Overclock Boost and Grid Recalibration (100 science and 15 titanium: Solar Panels ×1.15) once it is bought |
+| Quest 1.6 Friends in High Places starts | Geopolitical Intelligence, Programming |
+| 1.6 completes | Overclock Protocols; Overclock Boost and Grid Recalibration (100 science and 15 titanium: Solar Panels ×1.15) once it is bought |
 | The Projects panel open, its group revealed | Deep Core Survey (150 science and 40 regolith, *Extraction*: extractors ×1.25) |
-| 1.6 Deep Space Telescope completes | Novelty Simulation (draft, [timeline.md](timeline.md)) |
+| 1.7 Deep Space Telescope completes | Novelty Simulation (draft, [timeline.md](timeline.md)) |
 | Flag `swarm_revealed` (Act 2) | Accelerated Scheduling (above); Proving Grounds Charter (250, *Blueprints*, no effect: the Proving Grounds' `requires`, [earth_tech.md](earth_tech.md)) |
 
-Propellant Synthesis shows with the propellant discovery event (its shipment count: `content/events.json`), once its group is. Side quest 1.b
+Propellant Synthesis shows with the propellant discovery event (its shipment count: `content/events.json`), once its group is. Act 2's side quest 2.a
 Full Cluster's `research_count` counts the items bought this run (Archive-granted Blueprints
 included); Market Awareness only reveals demand, and Speculator Analysis opens Disrupt
 Speculators ([demand.md](demand.md)). The `research` panel
@@ -169,7 +169,7 @@ id is fixed in code (`research::RESEARCH_PANEL`). Unlocks live on the unlocked r
 - Conflict: Overclock cap. The Godot command text said "+200%" (rewritten to the engine's caps); Overclock Boost's data says the
   cap goes from 150% to 200%. The engine has a base cap of 1.5 in config
   (`programs.overclock_base_cap`) and Overclock Boost's `overclock_cap` 2.
-- Changed: Geopolitical Intelligence shows once quest 1.5 Friends in High Places starts (the handoffs had
+- Changed: Geopolitical Intelligence shows once quest 1.6 Friends in High Places starts (the handoffs had
   QAutomate, the data QMarket, a quest no longer in the line).
 - Conflict: the data's research `unlocks_commands` lists duplicate each command's own
   `requires`. Dropped: the command's `requires` is the one home.

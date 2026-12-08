@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **100** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **101** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -9,8 +9,9 @@ data and prose disagreed the data won: each page's *Port notes*,
 
 You are an AI running helium-3 mining on the Moon. Buildings extract and process
 resources, all competing for energy; programs of commands run on processors; launch pads
-ship goods to Earth for credits at a demand that moves; boredom rises until it forces
-retirement, and the career keeps what you learned for the next run.
+ship goods to Earth for credits at a demand that moves. Act 1 is one run, ended by the Deep
+Space Telescope; from Act 2 boredom rises until it forces retirement, and the career keeps
+what you learned for the next run.
 
 ## Modules
 
@@ -19,7 +20,7 @@ table is generated from `REGISTRY` and the baseline (`hh-sim params --write`; a 
 
 | Module | Variant | Page | What |
 |---|---|---|---|
-| `boredom` | `phased` | [boredom.md](boredom.md) | Growth by phase of the run's day, the cap, forced retirement. |
+| `boredom` | `phased` | [boredom.md](boredom.md) | Growth by phase of the run's day, the cap and forced retirement (none in Act 1). |
 | `economy` | `arc1` | [economy.md](economy.md), [buildings.md](buildings.md) | Resources, caps, buildings and their daily resolution, land; prices, buying, selling, switching off (buildings.md). |
 | `demand` | `arc1` | [demand.md](demand.md) | Demand per tradeable good: noise, speculators, rivals, saturation, Promote. |
 | `attention` | `entities` | [attention.md](attention.md) | **Draft** Each adversary's Attention and count of entities (speculators, crews): what draws them in and drives them out. |
@@ -45,7 +46,7 @@ counts it. Each tick, in this order (`Rules::tick`, `rules.rs`):
 
 1. Yesterday's flows fold into the breakdown's rolling average and the day's record
    clears (economy; display only).
-2. **Boredom** grows by the phase rate, escalated past the last phase (boredom); then the
+2. **Boredom** grows by the phase rate, escalated past the last phase from Act 2 on (boredom); then the
    debug **cheat building**, if
    bought, makes and relieves ([cheats.md](cheats.md); Sandbox freezes boredom and the
    calendar there).
@@ -64,7 +65,7 @@ counts it. Each tick, in this order (`Rules::tick`, `rules.rs`):
     present (demand); then Scout Study's science (earth_tech_rows).
 11. The day's **rate** per resource is kept for the Resources panel's per-day number (programs),
     then the **clamp**: today's production past a cap cut (a stock over its cap keeps what it
-    held without it), energy and boredom cut to their caps, the cut counted as overflow, and
+    held without it), energy and boredom cut to their caps (boredom has none in Act 1), the cut counted as overflow, and
     every resource lifted to zero (economy, *Over-cap stock*).
 12. **Quests, side quests and events** check their conditions (events); then
     **auto-research** buys the flagged items it can (achievements).
@@ -72,8 +73,10 @@ counts it. Each tick, in this order (`Rules::tick`, `rules.rs`):
 14. **Ideology** bests are recorded in the career (ideology); a queued **Cortex** addition
     starts once a point is free for it (cortex).
 15. The run's **day** count rises.
-16. Boredom at its cap **forces retirement**; otherwise a program's `retire` line that ran today
-    retires the run voluntarily, after sending the run's Earth Tech. The next run starts at once (career).
+16. If the Telescope's quest completed today (Act 1 held at the tick's start and no longer
+    does), the run **retires as Act 1's end**, Sandbox or not. Otherwise boredom at its cap
+    **forces retirement**, or a program's `retire` line that ran today retires the run
+    voluntarily, after sending the run's Earth Tech. The next run starts at once (career).
 17. **Timeline** (after the reveal): Earth Tech's day (earth_tech), the calendar moves a day,
     the swarm's scouts and Earth's warships have it (scouts); from the arrival date, repair
     and the wave due: Earth falls with its fleet, the timeline is won with the mothership (arrival).
@@ -89,7 +92,7 @@ counts it. Each tick, in this order (`Rules::tick`, `rules.rs`):
 `projects::drain`; 9 `shipments::driver_day`, `shipments::tick`; 10 `demand::bursts`,
 `earth_tech::scout_science`; 11 `programs::note_day_net`, `economy::clamp`; 12
 `events::check`, `achievements::auto_research`; 13 `achievements::check`; 14
-`ideology::track`, `cortex::promote`; 16 `career::retire` (`earth_tech::send`, `close_run`,
+`ideology::track`, `cortex::promote`; 16 `career::retire_as` (`earth_tech::send`, `close_run`,
 `timeline::on_retire` for the gap, `new_run`); 17 `timeline::tick`; 18
 `events::trim_activity`. A run's income must land by step 10 for the day's rate to count it
 (`scout_study_science_lands_in_the_days_rate`). Two traps: a launch inside the tick (a
@@ -103,7 +106,7 @@ the page of the module that takes them (`crates/hh-core/src/action.rs` has them 
 ## Content
 
 `content/*.json`, embedded in `hh-core`: resources (17), buildings (26), commands (25),
-research (29), events (35: twenty the quest chain, three side quests), projects (22),
+research (29), events (37: twenty-one the quest chain, three side quests), projects (22),
 achievements (30) in 5 rows (`achievement_rows.json`), rivals (4), Earth Tech upgrades (40, `earth_tech*.json`), the Cortex
 (`cortex*.json`), the UI's nav tiles (`nav.json`, 19: when each panel's tile
 shows; display only) and the acts (`acts.json`, 5: each act's name and opening chain quest,
