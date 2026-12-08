@@ -1,6 +1,8 @@
-# Earner (Program B, one processor): a loop that is all earning, no bookkeeping, so
-# its every step pays (the economy's loop spends half its steps on lines with nothing
-# to do). It also takes Industry row 1's pick, credit income x1.05 (a "Pick one" row
-# gives nothing until picked; skipped until the row is reached).
-pick electrochemistry_credits
-20x cloud_compute
+# Earner (Program B, every processor but the economy's): credits while short, AEGIS funded
+# at the full rate (the project opens at Aerospace row 12), and Introspect for the Cortex's
+# points (the best timeline's Insight record carries 0.2 into the next). 10 a pass is the
+# mark: 5 or 20 cost fleet.
+if credits < 3000
+  20x cloud_compute
+fund aegis all
+10x introspect

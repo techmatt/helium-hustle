@@ -66,6 +66,9 @@ programs and `--reference`, 20 timelines), 4147-4152 (294: the same, v6 on the f
 4153-4158 (294's final read: the shipped programs and `--reference`, 20 timelines),
 4159-4162 (295: `timelines --timelines 3` on main, the played days), 4163-4166 (295:
 `--knobs fringe=1` with a passive track ticked too; superseded), 4167-4170 (295's final read:
-`--knobs fringe=1`, Fringe alone).
+`--knobs fringe=1`, Fringe alone), 4171-4176 (296: the 58-line checkpoint set and
+`--reference`, paired, 20 timelines), 4177-4182 (296: the 34-line set W and `--reference`,
+paired, 20 timelines), 4183-4188 (296's final read: the shipped 30-line set and
+`--reference`, paired, 20 timelines).
 
-Next free: 4171
+Next free: 4189

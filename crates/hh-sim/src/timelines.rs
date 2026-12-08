@@ -21,8 +21,9 @@ use achievements::AchievementRead;
 pub use achievements::Earned;
 
 /// The projects a fall's `done` line reports by year: Artificial Cognition (258) and the
-/// rank-5 ideology projects (291).
-const TRACKED_PROJECTS: [&str; 4] = ["artificial_cognition", "power_exchange", "ai_consciousness", "research_archive"];
+/// rank-5 ideology projects (291), and AEGIS (296: the hands-free programs fund it).
+const TRACKED_PROJECTS: [&str; 5] =
+    ["artificial_cognition", "power_exchange", "ai_consciousness", "research_archive", "aegis"];
 
 pub const USAGE: &str = "\
   hh-sim timelines [--seed S] [--timelines N] [--player casual|medium|skilled|expert] [--ideology AXIS|none] [--spec SPEC]

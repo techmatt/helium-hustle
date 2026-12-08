@@ -3,9 +3,11 @@
 //! 2's first run until the mothership is destroyed; the score is the timelines it took.
 //!
 //! The player: the generalist plays from a new game through Act 1. At Act 2's first run
-//! the set is put in the library (each program with the Cortex setup saved beside it),
-//! Programming and Conditional Logic are owned (granted when the career lacks them), and
-//! from then on:
+//! the set is put in the library (each program with the Cortex setup saved beside it) and
+//! the start's unlocks are granted where the career lacks them ([`grant`]). The new start
+//! (296, the default) owns Bootstrap: the hand loads the startup program for that first run,
+//! marks it startup, and never acts again. The old start (`--old-start`, 294's) owns only
+//! Programming and Conditional Logic, and from then on:
 //! - **before Bootstrap** the player's hand does only what Bootstrap's lines would do: it
 //!   loads the startup program into Program A at each run's start, and at each look it plays
 //!   the lines Bootstrap still locks, as if they were open: `focus`, `pick`, `send science`,
@@ -38,14 +40,20 @@ use crate::{load_config, usage, Fail, BASELINE};
 pub const DIR: &str = "configs/sim/handsfree";
 
 pub const USAGE: &str = "\
-  hh-sim handsfree [--programs DIR] [--seed S | --seeds A,B,...] [--timelines N] [--threads T] [--quiet] [--trace] [--reference]
-                                                   the hands-free benchmark (294, docs/handsfree.md): the programs in DIR
-                                                   (default configs/sim/handsfree) play from Act 2's first run until the
-                                                   mothership is destroyed or N timelines (default 20) end; per timeline
-                                                   what it specialized in, the records, the fleet and the arrival, then the
-                                                   score (timelines to the win) and the programs' length; --quiet: the
-                                                   score lines only; --trace: a line per run; --reference: the generalist
-                                                   plays on with no hand-over, scored the same way (the yardstick)
+  hh-sim handsfree [--programs DIR] [--seed S | --seeds A,B,...] [--timelines N] [--threads T] [--quiet] [--trace]
+                   [--old-start | --reference [--granted]] [--config PATH] [--without program_readings,bootstrap,introspect]
+                                                   the hands-free benchmark (294, 296; docs/handsfree.md): the programs in
+                                                   DIR (default configs/sim/handsfree) play from Act 2's first run, owning
+                                                   every programming unlock and the Cortex, until the mothership is
+                                                   destroyed or N timelines (default 20) end; per timeline what it
+                                                   specialized in, the records, the fleet and the arrival, the growth
+                                                   table, then the score (timelines to the win) and the programs' length;
+                                                   --quiet: the growth table and score lines only; --trace: a line per run;
+                                                   --old-start: 294's start (Programming and Conditional Logic only, the
+                                                   rest earned, Bootstrap's lines by hand); --reference: the generalist
+                                                   plays on with no hand-over (the yardstick); --granted: with the new
+                                                   start's unlocks; --config: another config (default the baseline);
+                                                   --without: the new start less those flags (an ablation read)
 ";
 
 /// One saved program of the set: its name (the file's stem), lines and Cortex setup.
@@ -140,10 +148,16 @@ pub fn read_set(dir: &str) -> Result<Set, String> {
 
 /// The hand-over at Act 2's first run (the watch's, before that run's first tick): the set
 /// into the library (any earlier slots cleared, as a player tidying it), each setup beside
-/// its program, and Programming and Conditional Logic owned. Returns what it granted.
+/// its program, and the start's unlocks owned ([`grant_without`]). Returns what it granted.
 /// A set the game would refuse (too many programs, a name too long, a program badly formed:
 /// an `else` out of place, too many lines) is an error here, not a panic mid-career.
-fn hand_over(r: &Rules, g: &mut hh_core::GameState, set: &Set) -> Result<Vec<&'static str>, String> {
+fn hand_over(
+    r: &Rules,
+    g: &mut hh_core::GameState,
+    set: &Set,
+    old_start: bool,
+    without: &[&str],
+) -> Result<Vec<&'static str>, String> {
     let pr = r.view(g);
     if set.programs.len() > pr.library_slots {
         return Err(format!("{} programs; the library holds {}", set.programs.len(), pr.library_slots));
@@ -163,14 +177,41 @@ fn hand_over(r: &Rules, g: &mut hh_core::GameState, set: &Set) -> Result<Vec<&'s
             cortex: p.cortex.as_ref().map(|order| CortexSetup { order: order.clone(), ..Default::default() }),
         })
         .collect();
+    Ok(grant_without(g, old_start, without))
+}
+
+/// The start's unlocks, each granted where the career lacks it; returns those granted.
+/// 296's start (the default): every programming unlock (Process Telemetry's readings and
+/// Bootstrap's lines too) and Artificial Cognition's permanent one (Introspect, the Cortex
+/// and its free point). Its timeline project stays unbuilt. The old start (294's): only
+/// Programming and Conditional Logic, the rest earned.
+fn grant(g: &mut hh_core::GameState, old_start: bool) -> Vec<&'static str> {
+    grant_without(g, old_start, &[])
+}
+
+/// [`grant`] less the flags in `without` (`--without`, an ablation read: the parts of the
+/// head start one at a time).
+fn grant_without(g: &mut hh_core::GameState, old_start: bool, without: &[&str]) -> Vec<&'static str> {
+    let flags: &[&'static str] = if old_start {
+        &["programming", prog::LOGIC_FLAG, prog::IF_FLAG]
+    } else {
+        &[
+            "programming",
+            prog::LOGIC_FLAG,
+            prog::IF_FLAG,
+            hh_core::modules::research::PROGRAM_READINGS_FLAG,
+            prog::BOOTSTRAP_FLAG,
+            hh_core::modules::cortex::UNLOCK_FLAG,
+        ]
+    };
     let mut granted = Vec::new();
-    for f in ["programming", prog::LOGIC_FLAG, prog::IF_FLAG] {
+    for &f in flags.iter().filter(|f| !without.contains(f)) {
         if !hh_core::modules::career::flag_set(g, f) {
             g.career.flags.insert(f.to_string());
             granted.push(f);
         }
     }
-    Ok(granted)
+    granted
 }
 
 /// Act 2's first run: Act 1 is over and a run has started since.
@@ -380,8 +421,10 @@ impl Agent for HandsFree {
             return;
         }
         let g = p.state();
-        if prog::bootstrap_open(g) {
-            // Bootstrap built: the startup program takes over the run starts.
+        let open = prog::bootstrap_open(g);
+        if open && self.loaded.is_some() {
+            // Bootstrap built (the old start, mid-career): the startup program takes over
+            // the run starts.
             let at = slot(g, &self.startup, false).expect("the startup program is in the library");
             let _ = p.apply(&Action::SetStartup { loadout: Some(at) });
             self.marked = true;
@@ -405,6 +448,13 @@ impl Agent for HandsFree {
             let free = prog::free(p.state());
             let have = p.state().run.programs[0].processors;
             let _ = p.apply(&Action::SetProcessors { program: 0, processors: have + free });
+            if open {
+                // The new start: Bootstrap owned from the hand-over, so after this first run's
+                // load the startup mark does the rest and the hand never acts again.
+                p.apply(&Action::SetStartup { loadout: Some(at) }).expect("the startup mark takes");
+                self.marked = true;
+                return;
+            }
         }
         // Bootstrap's lines by hand; a load may bring more, so a few passes.
         for _ in 0..4 {
@@ -461,6 +511,8 @@ pub struct Specialty {
     /// The funnel's percents and the ticked tracks seen.
     pub funnel: BTreeSet<u32>,
     pub focus: BTreeSet<String>,
+    /// The most talent points earned at once (Insight's, the grid's and the unlock's).
+    pub points: u32,
     /// The records after its end: Earth Tech and Insight (credits and ranks are the fall's).
     pub et_record: Fx,
     pub insight_record: Fx,
@@ -472,7 +524,7 @@ struct Watcher {
     set: Set,
     handed: Arc<AtomicBool>,
     granted: Option<Vec<&'static str>>,
-    /// The hand-over's tick and timeline, and Bootstrap built: (timeline, run).
+    /// The hand-over's tick and timeline, and Bootstrap first open: (timeline, run).
     start: Option<(u64, u32)>,
     bootstrap: Option<(u32, u32)>,
     now: Specialty,
@@ -481,6 +533,12 @@ struct Watcher {
     trace: Option<(Vec<String>, String)>,
     /// `--reference`: no hand-over, the generalist plays on (the yardstick).
     reference: bool,
+    /// `--old-start`: 294's hand-over (Programming and Conditional Logic only).
+    old_start: bool,
+    /// `--reference --granted`: the yardstick given the new start's unlocks at Act 2.
+    granted_reference: bool,
+    /// `--without`: flags of the new start left out (an ablation read).
+    without: Vec<String>,
 }
 
 /// A run as it stands (`--trace`): its timeline, number and day, credits and science on hand,
@@ -491,7 +549,7 @@ fn run_line(r: &Rules, g: &hh_core::GameState) -> String {
         g.run.buildings.iter().filter(|(_, h)| h.owned > 0).map(|(id, h)| format!("{id} {}", h.owned)).collect();
     owned.sort();
     format!(
-        "t{} run {} day {} (calendar day {}): credits {} (earned {}), science {}, ET made {}, research {}, boredom {}, energy {}, regolith {}, He-3 {}, N rank {} (score {}), alert {}%, launches {}, ships {}, rows in{}+sp{} | {}",
+        "t{} run {} day {} (calendar day {}): credits {} (earned {}), science {}, ET made {}, research {}, boredom {}, energy {}, regolith {}, He-3 {}, N rank {} (score {}), alert {}%, launches {}, ships {}, rows in{}+sp{}, processors {}, Insight {}, talents {}, AEGIS paid {} | {}",
         tl.map_or(0, |t| t.number),
         g.career.run_number,
         g.run.day,
@@ -512,17 +570,39 @@ fn run_line(r: &Rules, g: &hh_core::GameState) -> String {
         tl.map_or(0, |t| t.swarm.ships.len()),
         hh_core::modules::earth_tech::rows_reached(g, "industry"),
         hh_core::modules::earth_tech::rows_reached(g, "space"),
+        g.amount("processors").floor_int(),
+        g.amount("insight").floor_int(),
+        hh_core::modules::cortex::spent(&g.career.cortex),
+        aegis_paid(g),
         owned.join(", ")
     )
+}
+
+/// AEGIS's progress, each cost paid so far (`-` when nothing is paid or it is done).
+fn aegis_paid(g: &hh_core::GameState) -> String {
+    let c = hh_core::content::content();
+    let Some(p) = c.project("aegis") else { return "-".into() };
+    if hh_core::modules::projects::completed(g, "aegis") {
+        return "done".into();
+    }
+    match hh_core::modules::projects::progress(g, p) {
+        Some(m) if !m.is_empty() => m.iter().map(|(k, v)| format!("{k} {}", v.floor_int())).collect::<Vec<_>>().join(" "),
+        _ => "-".into(),
+    }
 }
 
 impl Watcher {
     /// The hand-over, once Act 2's first run has started.
     fn hand_over_now(&mut self, s: &mut Session) -> Result<(), String> {
         if !self.reference && self.granted.is_none() && act2(&s.state) {
-            self.granted = Some(hand_over(&s.rules, &mut s.state, &self.set)?);
+            let without: Vec<&str> = self.without.iter().map(String::as_str).collect();
+            self.granted = Some(hand_over(&s.rules, &mut s.state, &self.set, self.old_start, &without)?);
             self.start = Some((s.state.tick, s.state.saga.timeline.as_ref().map_or(0, |t| t.number)));
             self.handed.store(true, Ordering::Relaxed);
+        } else if self.reference && self.granted_reference && self.granted.is_none() && act2(&s.state) {
+            // `--reference --granted`: the generalist plays on with the new start's unlocks.
+            self.granted = Some(grant(&mut s.state, false));
+            self.start = Some((s.state.tick, s.state.saga.timeline.as_ref().map_or(0, |t| t.number)));
         }
         Ok(())
     }
@@ -552,6 +632,9 @@ impl Watch for Watcher {
             if hh_core::modules::earth_tech::active(g) {
                 self.now.funnel.insert(g.saga.earth_tech.funnel);
                 self.now.focus.extend(g.saga.earth_tech.ticked.iter().cloned());
+            }
+            if hh_core::modules::cortex::unlocked(g) {
+                self.now.points = self.now.points.max(hh_core::modules::cortex::points(&s.rules, g).earned);
             }
             if self.bootstrap.is_none() && prog::bootstrap_open(g) {
                 self.bootstrap = Some((g.saga.timeline.as_ref().map_or(0, |t| t.number), g.career.run_number));
@@ -644,17 +727,36 @@ impl Result1 {
     }
 }
 
+/// What a career starts Act 2 with.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Start {
+    /// 296's: every programming unlock and Artificial Cognition's permanent one.
+    New,
+    /// `--old-start`: 294's, Programming and Conditional Logic only (Bootstrap's lines by hand).
+    Old,
+    /// `--reference --granted`: the generalist plays on, given the new start's unlocks.
+    Granted,
+}
+
+/// How a career is played: its length and what it starts Act 2 with.
+#[derive(Debug, Clone)]
+pub struct Opts {
+    /// Timelines at most (it stops at the first win), and a tick bound.
+    pub want: u32,
+    pub max_ticks: u64,
+    /// `--trace`: a line per run.
+    pub trace: bool,
+    /// `--reference`: the generalist plays on.
+    pub reference: bool,
+    pub start: Start,
+    /// `--without`: flags of the new start left out.
+    pub without: Vec<String>,
+}
+
 /// Plays one career: the generalist to Act 2, then the set, through `want` timelines or the
 /// first win.
-pub fn career(
-    config: &hh_core::Config,
-    seed: u64,
-    set: &Set,
-    want: u32,
-    max_ticks: u64,
-    trace: bool,
-    reference: bool,
-) -> Result<Result1, String> {
+pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Result<Result1, String> {
+    let Opts { want, max_ticks, trace, reference, start, ref without } = *o;
     #[cfg(not(target_arch = "wasm32"))]
     let clock = std::time::Instant::now();
     let mut s = Session::new(config, seed, None)?;
@@ -679,6 +781,9 @@ pub fn career(
         done: Vec::new(),
         trace: trace.then(Default::default),
         reference,
+        old_start: start == Start::Old,
+        granted_reference: start == Start::Granted,
+        without: without.clone(),
     };
     drive(&mut s, &mut agent, max_ticks, &mut w)?;
     #[cfg(not(target_arch = "wasm32"))]
@@ -713,17 +818,24 @@ fn join<T: std::fmt::Display>(xs: impl IntoIterator<Item = T>) -> String {
 pub fn report(r: &Rules, c: &Result1, set: Option<&Set>, quiet: bool) -> String {
     let mut t = String::new();
     if !quiet {
-        let handed = match c.start {
-            Some((tick, tl)) => format!("hand-over at tick {tick} (timeline {tl}), granted [{}]", c.granted.join(", ")),
-            None => "no hand-over (the generalist plays on)".to_string(),
+        let handed = match (c.start, set.is_some()) {
+            (Some((tick, tl)), true) => {
+                format!("hand-over at tick {tick} (timeline {tl}), granted [{}]", c.granted.join(", "))
+            }
+            (Some((tick, tl)), false) => format!(
+                "no hand-over (the generalist plays on), granted [{}] at tick {tick} (timeline {tl})",
+                c.granted.join(", ")
+            ),
+            (None, _) => "no hand-over (the generalist plays on)".to_string(),
         };
+        // Open, not built: under the new start Bootstrap is granted at the hand-over.
         let _ = writeln!(
             t,
-            "seed {}: {} ticks, {:.1}s; {handed}; Bootstrap built {}",
+            "seed {}: {} ticks, {:.1}s; {handed}; Bootstrap open {}",
             c.seed,
             c.ticks,
             c.wall_s,
-            c.bootstrap.map_or("never".to_string(), |(tl, run)| format!("in timeline {tl}, run {run}"))
+            c.bootstrap.map_or("never".to_string(), |(tl, run)| format!("from timeline {tl}, run {run}"))
         );
         for l in &c.runs {
             let _ = writeln!(t, "  {l}");
@@ -773,6 +885,42 @@ pub fn report(r: &Rules, c: &Result1, set: Option<&Set>, quiet: bool) -> String 
             );
         }
     }
+    // The growth table (296): a line per timeline, kept under --quiet. Fleet strength at the
+    // arrival, the most talent points earned, the records after the fall in order (credit
+    // multiplier, ideology ranks, Earth Tech, Insight), credits a run, wave 1's ratio.
+    let _ = writeln!(t, "seed {} tl | fleet | points | credits x | ranks | ET rec | Insight rec | credits/run | wave 1", c.seed);
+    let mut per_run = Vec::new();
+    for (f, sp) in c.falls.iter().zip(&c.specialty) {
+        let e = &f.end;
+        let ranks: Vec<String> = f
+            .ranks
+            .iter()
+            .filter(|(_, k)| **k != 0)
+            .map(|(a, k)| format!("{}{k}", a.chars().next().unwrap_or('?').to_ascii_uppercase()))
+            .collect();
+        let cpr = e.credits_earned.floor_int() / i64::from(f.runs.max(1));
+        if e.number > 1 {
+            per_run.push(cpr);
+        }
+        let w1 = e
+            .battles
+            .iter()
+            .find(|w| w.wave == 1)
+            .map_or("-".to_string(), |w| format!("x{:.2}", hh_core::view::battle_summary(r, w).ratio.to_f64()));
+        let _ = writeln!(
+            t,
+            "seed {} t{:<2} | {:>4} | {:>2} | x{:.3} | {} | {} | {} | {} | {w1}",
+            c.seed,
+            e.number,
+            e.fleet_strength.floor_int(),
+            sp.points,
+            f.credit_mult.to_f64(),
+            if ranks.is_empty() { "-".to_string() } else { ranks.join(" ") },
+            sp.et_record.floor_int(),
+            sp.insight_record.floor_int(),
+            cpr
+        );
+    }
     let score = match c.won() {
         Some(n) => format!("won in timeline {n}"),
         None => {
@@ -789,19 +937,24 @@ pub fn report(r: &Rules, c: &Result1, set: Option<&Set>, quiet: bool) -> String 
         .collect();
     let won = fights.iter().filter(|x| x.3).count();
     let best =
-        fights.iter().max_by_key(|x| x.2).map(|x| format!("x{} (t{} w{})", x.2.round_to(Fx::from_f64(0.01)), x.0, x.1));
+        fights.iter().max_by_key(|x| x.2).map(|x| format!("x{:.2} (t{} w{})", x.2.to_f64(), x.0, x.1));
     let w1: Vec<Fx> = fights.iter().filter(|x| x.1 == 1).map(|x| x.2).collect();
     let mean =
         if w1.is_empty() { Fx::ZERO } else { w1.iter().fold(Fx::ZERO, |a, x| a + *x) / Fx::from_int(w1.len() as i64) };
     let strength: Vec<String> = c.falls.iter().map(|f| f.end.fleet_strength.floor_int().to_string()).collect();
+    // Timeline 1 is mostly Act 1's generalist: the means start at timeline 2.
+    let later: Vec<i64> = c.falls.iter().filter(|f| f.end.number > 1).map(|f| f.end.fleet_strength.floor_int()).collect();
+    let avg = |v: &[i64]| if v.is_empty() { 0 } else { v.iter().sum::<i64>() / v.len() as i64 };
     let _ = writeln!(
         t,
-        "seed {} waves won {won} of {}; best ratio {}; mean wave-1 ratio x{}; fleet strength by timeline {}",
+        "seed {} waves won {won} of {}; best ratio {}; mean wave-1 ratio x{:.2}; fleet strength by timeline {}; mean fleet (t2 on) {}; mean credits a run (t2 on) {}",
         c.seed,
         fights.len(),
         best.unwrap_or("-".into()),
-        mean.round_to(Fx::from_f64(0.01)),
-        strength.join(" ")
+        mean.to_f64(),
+        strength.join(" "),
+        avg(&later),
+        avg(&per_run)
     );
     let _ = writeln!(t, "seed {} score: {score}; {}", c.seed, length_text(set));
     t
@@ -820,7 +973,9 @@ fn length_text(set: Option<&Set>) -> String {
 
 pub fn run(args: &[String]) -> Result<String, Fail> {
     let (mut seeds, mut want, mut threads, mut quiet, mut trace) = (vec![1u64], 20u32, 1usize, false, false);
-    let mut reference = false;
+    let (mut reference, mut old_start, mut granted) = (false, false, false);
+    let mut config_path = BASELINE.to_string();
+    let mut without: Vec<String> = Vec::new();
     let mut dir = DIR.to_string();
     let mut it = args.iter();
     while let Some(a) = it.next() {
@@ -835,16 +990,44 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             "--quiet" => quiet = true,
             "--trace" => trace = true,
             "--reference" => reference = true,
+            "--old-start" => old_start = true,
+            "--granted" => granted = true,
+            "--config" => config_path = val()?,
+            "--without" => without = val()?.split(',').map(|s| s.trim().to_string()).collect(),
             "help" | "--help" => return Ok(USAGE.into()),
             s => return usage(format!("handsfree: unknown argument {s}")),
         }
     }
+    if granted && !reference {
+        return usage("handsfree: --granted goes with --reference");
+    }
+    if old_start && reference {
+        return usage("handsfree: --old-start is the programs' start, not the reference's");
+    }
+    let start = if old_start {
+        Start::Old
+    } else if granted {
+        Start::Granted
+    } else {
+        Start::New
+    };
+    const PARTS: [&str; 3] = [
+        hh_core::modules::research::PROGRAM_READINGS_FLAG,
+        prog::BOOTSTRAP_FLAG,
+        hh_core::modules::cortex::UNLOCK_FLAG,
+    ];
+    if let Some(w) = without.iter().find(|w| !PARTS.contains(&w.as_str())) {
+        return usage(format!("handsfree: --without {w}: one of {}", PARTS.join(", ")));
+    }
+    if !without.is_empty() && (start != Start::New || reference) {
+        return usage("handsfree: --without leaves parts out of the new start only");
+    }
     let set = read_set(&dir).map_err(Fail::Usage)?;
-    let config = load_config(BASELINE)?;
+    let config = load_config(&config_path)?;
     let rules = Rules::new(&config).map_err(Fail::Check)?;
-    let results: Vec<Result<Result1, String>> = crate::pool::par_map(seeds.len(), threads, |j| {
-        career(&config, seeds[j], &set, want, 4_000_000, trace, reference)
-    });
+    let opts = Opts { want, max_ticks: 4_000_000, trace, reference, start, without };
+    let results: Vec<Result<Result1, String>> =
+        crate::pool::par_map(seeds.len(), threads, |j| career(&config, seeds[j], &set, &opts));
     let mut t = String::new();
     let mut scores = Vec::new();
     for r in results {
@@ -898,5 +1081,21 @@ mod tests {
             }
         }
         assert!(set.length() > 0);
+    }
+
+    /// The new start owns every programming unlock and the Cortex (its free point too); the
+    /// old start only Programming and Conditional Logic; nothing is granted twice.
+    #[test]
+    fn the_starts_grant_their_unlocks_once() {
+        let config = load_config(&format!("{}/../../{BASELINE}", env!("CARGO_MANIFEST_DIR"))).unwrap();
+        let mut s = Session::new(&config, 1, None).unwrap();
+        let mut old = s.state.clone();
+        assert_eq!(grant(&mut old, true), ["programming", prog::LOGIC_FLAG, prog::IF_FLAG]);
+        assert!(!prog::bootstrap_open(&old) && !hh_core::modules::cortex::unlocked(&old));
+        assert_eq!(grant(&mut s.state, false).len(), 6);
+        assert!(prog::bootstrap_open(&s.state) && hh_core::modules::cortex::unlocked(&s.state));
+        assert_eq!(hh_core::modules::cortex::bonus_points(&s.rules, &s.state), 1);
+        assert!(hh_core::modules::career::flag_set(&s.state, hh_core::modules::research::PROGRAM_READINGS_FLAG));
+        assert!(grant(&mut s.state, false).is_empty(), "nothing is granted twice");
     }
 }

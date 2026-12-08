@@ -132,11 +132,15 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   (203_1); while it meets every step, it requires them all (206: the side driver,
   [simulator.md](../simulator.md), *Accelerators*, plays side content; the autopilot's
   only, never a tier). A side step it stops reaching drops back to the printed list.
-- **The hands-free benchmark (Matt, 2026-12-07; 294).** Saved programs played from Act 2's
-  first run, the hand doing only what Bootstrap's lines would ([handsfree.md](../handsfree.md)).
-  *Executor defaults (294, until Matt rules):* Programming and Conditional Logic granted at
-  the hand-over if missing; Cortex setups written straight into the library; the generalist
-  plays live to Act 2.
+- **The hands-free benchmark (Matt, 2026-12-07; 294; 296).** Saved programs played from
+  Act 2's first run ([handsfree.md](../handsfree.md)). Since 296 (Matt, Dec 8) the start owns
+  every programming unlock and Artificial Cognition's permanent unlock (Introspect, the
+  Cortex and its free point), not the timeline project, and the programs alone act; 294's
+  start (the hand doing only what Bootstrap's lines would) stays as `--old-start`.
+  *Executor defaults (294, 296, until Matt rules):* the unlocks granted at the hand-over if
+  missing (Bootstrap as the career flag, Process Telemetry as its flag, so never re-bought);
+  Cortex setups written straight into the library; the generalist plays live to Act 2;
+  `--reference` is the plain generalist (`--granted` gives it the new start's unlocks).
 - **Warning checks.** Surfaced, never gating; which are on: `scripts/warning_checks.py`'s docstring.
 - **Judge paused (Matt, 2026-11-27).** The judge's M2-M14 lines and run 1's length bands
   (ticks and real minutes) for author and casual are off (`judge.paused` in

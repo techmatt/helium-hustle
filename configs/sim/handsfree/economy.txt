@@ -1,107 +1,23 @@
-# Economy: every run's build-up, launches and earning, looping (chained in by the
-# hypervisor). Steps are scarce (one a processor a day) and energy bounds earning: a
-# Sell Cloud Compute step pays 5 credits for 2 energy. A Data Center unpaid (energy
-# short) stops its processor, so a deficit spirals: one processor, every step failing.
-# No line can read energy a day before Process Telemetry, so consumers are built only
-# while the energy store is over half full, panels whenever affordable. A done `build
-# ... up to` or `research` line still costs its step.
-# The first extra processor to the earner (Program B), the rest here.
-assign processors 2 1
-assign processors 1 all
-# Every line costs a step, done or not: with too little to buy anything, only earn.
-# Otherwise earn only from energy above the Mass Driver's 200 (the store holds 300
-# with 4 Batteries): no reading tells whether a Mass Driver is owned.
-if credits < 200
-  40x cloud_compute
-if science < 10 and credits > 99
-  10x buy_science
-research basic_blueprints
-if titanium < 12 and credits > 35
-  6x buy_titanium
-build solar_panel up to 3
-build excavator up to 2
+# Economy (Program A, one processor): power, the mining chain, three Labs, then whatever
+# research is cheapest (the only research line: it is how the set reaches Proving Grounds'
+# charter), the Mass Driver on He-3, and Proving Grounds up
+# to 12 through run 7 (their Earth Tech carries Industry to its capstone, Total
+# Mobilization, and Aerospace to row 12, which opens AEGIS).
+if energy per day < 3
+  build solar_panel
 build smelter up to 1
-# A depot early: titanium's cap is 20, a second Data Center costs 30.
-build storage_depot up to 1
-if energy > 285 or credits < 300
-  20x cloud_compute
-if science < 20 and credits > 120
-  10x buy_science
-research advanced_blueprints
-research geopolitical_intelligence
-# No line reads whether a research is done: a later one waits for the stock its
-# forerunner would have spent (Geopolitical Intelligence, 400, opens Fund).
-if science > 400
-  research proving_grounds_charter
-  research recreation_dome_blueprints
-# Ice for Fabricators; titanium (15 credits each) for a Data Center's 30 and the
-# panels (the cap is 20 plus 25 a depot: the 7th panel's 68 needs 2 depots, the 8th's
-# 102 needs 4), the rest from the Smelter.
-if ice < 20 and credits > 60
-  10x buy_ice
-if titanium < 35 and credits > 200
-  10x buy_titanium
-# Supply: processors (a Data Center with a panel: a step a day, 5 credits), Labs
-# (a science a day; each eats 0.2 circuits, a Fabricator makes 0.5), panels and
-# depots, as credits allow.
-if credits > 150
-  build fabricator up to 1
-  build data_center up to 2
-  build research_lab up to 1
-  build solar_panel up to 5
-  build research_lab up to 2
-  build solar_panel up to 6
-  build data_center up to 3
-  build storage_depot up to 2
-if titanium < 110 and credits > 700
-  10x buy_titanium
-# Launches are the fleet's lever: each one this timeline raises Earth's yards' output
-# (+25% at most, half of it by 60), and a ship built early gains longest. The Mass
-# Driver (Aerospace row 2) takes no steps: it loads He-3 from the stock (Refineries,
-# 1 a day each for 5 regolith; 2 Excavators feed one) and fires at 100 cargo when 200 energy is on hand.
-if energy > 50 and credits > 350
-  build battery up to 4
-  build mass_driver up to 1
-  build excavator up to 4
-  build refinery up to 1
-  build excavator up to 6
-  build refinery up to 2
-  build excavator up to 8
-  build refinery up to 3
+build fabricator up to 1
+build research_lab up to 3
+if run day > 250
+  research cheapest
+build battery up to 2
+build mass_driver up to 1
 set mass driver he3
-if credits > 600
-  build solar_panel up to 8
-  build storage_depot up to 4
-if credits > 1000
-  build solar_panel up to 10
-  build storage_depot up to 6
-if energy > 285
-  20x cloud_compute
-# Demand: each consumer only with energy to spare.
-if energy > 50 and credits > 150
-  build excavator up to 4
-if energy > 50 and credits > 600
-  build proving_grounds up to 1
-# Proving Grounds: 2 Earth Tech a day each (price x1.1 a copy): Aerospace's rows
-# sooner (the Mass Driver at row 2, warships +2% a row).
-if energy > 50 and credits > 1000
-  build fabricator up to 2
-  build data_center up to 5
-  build proving_grounds up to 3
-# Boredom grows on its own, faster each year, and its cap ends the run: Recreation
-# Domes (no upkeep) raise the cap, so a run plays more days between the gaps.
-if credits > 900
-  build recreation_dome up to 2
-# Nationalist rank speeds the alert (0.05 a day a rank on the base 0.1, the retirement
-# gap's days at the retired run's ranks), so Earth's yards reach full output sooner:
-# about +13% fleet over no funding. Funds take the energy and credits launches would
-# need: tried gated above the Mass Driver's 200 energy instead, the yards gained 2% and
-# the fleet lost 10%.
-if energy > 40 and credits > 150
-  30x fund_nationalist
-if free land < 4 and credits > 300
+build refinery up to 1
+build excavator up to 4
+build recreation_dome up to 5
+build storage_depot up to 4
+if energy per day > 3 and run number < 8
+  build proving_grounds up to 12
+if free land < 3
   buy land
-if energy > 285
-  20x cloud_compute
-if boredom > 97%
-  retire
